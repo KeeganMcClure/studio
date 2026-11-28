@@ -29,7 +29,7 @@ The bible wins over this spec (`studio-bible/studio.md`, Specs).
 
 | Screen | Mockup |
 | --- | --- |
-| Visitor chat | **To draw** before part A |
+| Visitor chat | `visitor-v1` (approved Nov 25, 2026) |
 | Neighborhood | `neighborhood-v1` (approved Nov 26, 2026) |
 
 ## Part A: Visits
