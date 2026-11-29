@@ -152,7 +152,11 @@
   // ---------- Priya: ER nurse. Long black side braid, teal scrubs with a badge, rose sneakers, Biscuit's leash ----------
   var Pr = { sk: ['#e4b48d', '#c99068', '#ab7451', '#8a5a3c'], hair: ['#5a4440', '#3a2a27', '#261b19'],
     sc: ['#9ad6cd', '#66b8ae', '#46958c', '#2f706a'], shoe: ['#f39bb0', '#e46f8b', '#b44f63'], leash: '#e46f6a' };
-  function braid(x0) { [[17, 3], [20, 2], [23, 2], [26, 2]].forEach(function (q, i) { e(x0, q[0], 2, 2, O); e(x0, q[0], 1, 1, i % 2 ? Pr.hair[1] : Pr.hair[0]); }); r(x0 - 1, 28, 2, 1, Pr.shoe[1]); r(x0 - 1, 29, 2, 2, O); r(x0 - 1, 29, 1, 1, Pr.hair[1]); }
+  function braid(x0) { // a slim three-strand braid, 3 px wide: crossing plaits that alternate light and dark, a rose tie, a small tuft
+    for (var y = 16; y < 27; y++) { var k = (y - 16) % 3; r(x0 - 1, y, 3, 1, O); r(x0, y, 1, 1, k === 0 ? Pr.hair[0] : k === 1 ? Pr.hair[1] : Pr.hair[2]); if (k === 0) r(x0 - 1, y, 1, 1, Pr.hair[1]); }
+    r(x0 - 1, 27, 3, 1, O); r(x0, 27, 1, 1, Pr.shoe[1]);
+    r(x0 - 1, 28, 3, 2, O); r(x0, 28, 1, 1, Pr.hair[1]); r(x0 - 1, 30, 1, 1, O); r(x0 + 1, 30, 1, 1, O);
+  }
   function priya(t, o) {
     var back = o.back;
     e(10, 10, 8, 8, O); e(10, 10, 7, 7, Pr.hair[1]); e(8, 6, 4, 2, Pr.hair[0]); r(10, 3, 1, 4, Pr.hair[2]);
@@ -178,7 +182,7 @@
     r(1, 20, 2, 4, O); r(1, 20, 1, 3, Pr.sc[0]); r(17, 20, 2, 4, O); r(18, 20, 1, 3, Pr.sc[2]);
     r(1, 24, 2, 6, O); r(1, 24, 1, 5, Pr.sk[1]); r(17, 24, 2, 6, O); r(18, 24, 1, 5, Pr.sk[2]);
     r(1, 29, 2, 2, Pr.sk[1]); r(17, 29, 2, 2, Pr.sk[2]);
-    if (back) braid(4); else braid(16);
+    if (back) braid(5); else braid(15);
     // scrub pants and rose sneakers
     r(4, 30, 12, 6, O); r(5, 30, 5, 5, Pr.sc[1]); r(5, 30, 2, 5, Pr.sc[0]); r(10, 30, 5, 5, Pr.sc[2]); r(10, 31, 1, 4, Pr.sc[3]);
     if (!back) { r(9, 30, 1, 2, '#fff6ea'); r(11, 30, 1, 2, '#fff6ea'); }
