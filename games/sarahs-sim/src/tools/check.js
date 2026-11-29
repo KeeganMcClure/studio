@@ -1074,6 +1074,11 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       SS.wear(G, 'sarah', 'pleated-skirt'); if (G.save.coins !== 430) out.push('a new piece in Life does not cost its price: ' + G.save.coins);
       SS.wear(G, 'sarah', 'pleated-skirt'); SS.wear(G, 'sarah', 'pleated-skirt'); if (G.save.coins !== 430) out.push('a piece she owns costs again');
       G.save.coins = 10; SS.wear(G, 'sarah', 'long-wool-coat'); if (SS.outfitOf(G, 'sarah').coat) out.push('a piece she can\'t afford still goes on');
+      // the name opens a list of everyone in this home, made people too, and picks one
+      G.openMode('sandbox'); SS.openCreator(G); SS.creatorDone(G, 'Robin'); G.menu.who = 'sarah'; G.menu.list = true; G.menu.listCur = 0;
+      if (SS.styleWho(G).length !== 3) out.push('the name list does not hold Sarah, Keegan and the made person');
+      SS.stylePress(G, 'down'); SS.stylePress(G, 'a'); if (G.menu.who !== 'keegan' || G.menu.list) out.push('the name list does not pick Keegan');
+      G.menu.list = true; G.menu.listCur = 2; SS.stylePress(G, 'a'); if (G.menu.who === 'keegan') out.push('the name list does not pick a made person');
       // Ralph's bowtie
       G.menu = null; SS.ralphBow(G); G.confirmPick(1); if (!G.save.ralphBow) out.push('Ralph\'s bowtie does not go on');
       return out;

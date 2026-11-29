@@ -4123,13 +4123,13 @@ var SS = window.SS = window.SS || {};
       var bc = b.getContext('2d'); bc.setTransform(1, 0, 0, 1, OFF[0], OFF[1]);
       drawGround(bc, W, 0, look);
       if (F > 0) {
-        // every floor below, with its walls as the walls button says, so the home reads as one building (Keegan, Nov 26: with
-        // only the floor just below, and its walls always down, an upper floor looked like it floated over the one under it)
-        for (var fb = 0; fb < F; fb++) drawFloorLayer(bc, W, fb, o, null, true);
-        // dim everything drawn so far (the floor below and the ground), then draw the flight up undimmed
+        // every floor below, with its walls always up, so the home reads as one solid building under the floor she's on, and
+        // nothing of the rooms below shows through, whatever the walls button says for this floor (Keegan, Nov 29; Nov 26: an
+        // upper floor over lower walls cut down looked like it floated)
+        var below = {}; for (var kk in o) below[kk] = o[kk]; below.walls = 'up';
+        for (var fb = 0; fb < F; fb++) drawFloorLayer(bc, W, fb, below, null, true);
+        // dim everything drawn so far (the floors below and the ground)
         bc.save(); bc.setTransform(1, 0, 0, 1, 0, 0); bc.globalCompositeOperation = 'source-atop'; bc.fillStyle = 'rgba(34,23,31,.55)'; bc.fillRect(0, 0, WORLD[0], WORLD[1]); bc.restore();
-        var fl = []; if (o.walls !== 'up') W.stairs.forEach(function (s) { if (s.floor === F - 1) stairItems(W, SS.vstair(s), (F - 1) * FH, fl); });
-        fl.forEach(function (it) { it.draw(bc); });   // the flight up, undimmed (with the walls up, the walls below hide it)
       }
       drawFloorTiles(bc, W, F, F * FH);
       BASE.key = key;
@@ -7463,8 +7463,23 @@ var SS = window.SS = window.SS || {};
     // builds (spec 003, part B): the body widened from the middle out, keeping every pixel crisp
     var BW = { broad: [[38, 96, 2]], curvy: [[66, 100, 2], [46, 66, 1]], sturdy: [[38, 116, 2]] }[L.build];
     if (BW) BW.forEach(function (b) { widen(cx2, b[0], b[1], b[2]); });
+    soften(cx2);
     var n = Object.keys(FIG); if (n.length > 80) FIG = {};
     return (FIG[key] = cv);
+  }
+  // round every outside corner of the outline by a pixel, so the figure reads soft, not blocky (spec 002, Art)
+  function soften(c) {
+    var im = c.getImageData(0, 0, FIG_W, FIG_H), d = im.data, Wd = FIG_W;
+    var ink = function (x, y) { if (x < 0 || y < 0 || x >= Wd || y >= FIG_H) return false; var i = (y * Wd + x) * 4; return d[i + 3] === 255 && d[i] === 59 && d[i + 1] === 36 && d[i + 2] === 48; };
+    var empty = function (x, y) { if (x < 0 || y < 0 || x >= Wd || y >= FIG_H) return true; return d[(y * Wd + x) * 4 + 3] < 128; };
+    var cut = [];
+    for (var y = 0; y < FIG_H; y++) for (var x = 0; x < Wd; x++) {
+      if (!ink(x, y)) continue;
+      var u = empty(x, y - 1), dn = empty(x, y + 1), l = empty(x - 1, y), rt = empty(x + 1, y);
+      if ((u && l && !dn && !rt) || (u && rt && !dn && !l) || (dn && l && !u && !rt) || (dn && rt && !u && !l)) cut.push((y * Wd + x) * 4);
+    }
+    cut.forEach(function (i) { d[i + 3] = 0; });
+    c.putImageData(im, 0, 0);
   }
   function widen(c, y0, y1, k) {
     var src = c.getImageData(0, y0, FIG_W, y1 - y0), out = c.createImageData(FIG_W, y1 - y0), mid = 25;
@@ -7492,22 +7507,25 @@ var SS = window.SS = window.SS || {};
       function r(px, py, w, h, cc) { if (pass === 0) R(px - 1, py - 1, w + 2, h + 2, INK); else R(px, py, w, h, cc); }
       function e(cx, cy, rx, ry, cc) { if (pass === 0) E(cx, cy, rx + 1, ry + 1, INK); else E(cx, cy, rx, ry, cc); }
       var legs = function () {
-        if (side) { r(20, 80, 10, 29, legsBare ? S[2] : B[2]); r(18, 80, 10, 29, legsBare ? S[1] : B[1]); return; }
-        if (legsBare) { r(15, 80, 8, 29, S[1]); r(27, 80, 8, 29, S[2]); }
-        else { r(14, 80, 10, 29, B[1]); r(26, 80, 10, 29, B[2]); }
+        // shaped legs: wider at the thigh, narrower below the knee (spec 002: no blocky bodies)
+        var lc = legsBare ? S : B;
+        if (side) { r(21, 80, 9, 14, lc[2]); r(21, 94, 8, 14, lc[2]); r(18, 80, 11, 14, lc[1]); r(19, 94, 9, 4, lc[1]); r(19, 98, 8, 10, lc[1]); r(18, 99, 1, 5, lc[1]); return; }
+        if (legsBare) { r(15, 80, 8, 14, S[1]); r(16, 94, 7, 15, S[1]); r(27, 80, 8, 14, S[2]); r(27, 94, 7, 15, S[2]); }
+        else { r(14, 80, 10, 16, B[1]); r(15, 96, 9, 13, B[1]); r(26, 80, 10, 16, B[2]); r(26, 96, 9, 13, B[2]); }
         if (bottomShort) { r(14, 76, 10, 12, B[1]); r(26, 76, 10, 12, B[2]); }
       };
       var shoes = function () {
         var s = Sh || S;
-        if (side) { r(17, 107, 15, 9, s[1]); return; }
-        r(13, 107, 12, 9, s[1]); r(25, 107, 12, 9, s[2]);
+        if (side) { r(18, 107, 10, 9, s[1]); r(27, 109, 6, 7, s[1]); return; }   // heel to toe, the toe forward
+        r(14, 107, 11, 9, s[1]); r(13, 110, 1, 6, s[1]); r(25, 107, 11, 9, s[2]); r(36, 110, 1, 6, s[2]);
       };
       legs(); shoes();
       // arms
       var armC = longSleeve ? (Cc || T) : null;
       if (!side) {
-        if (armC) { r(5, 45 + bob, 8, 33, armC[1]); r(37, 45 + bob, 8, 33, armC[2]); }
-        else { r(5, 48 + bob, 6, 30, S[1]); r(39, 48 + bob, 6, 30, S[2]); }
+        // arms narrow from the shoulder to the wrist
+        if (armC) { r(5, 45 + bob, 8, 19, armC[1]); r(6, 64 + bob, 7, 14, armC[1]); r(37, 45 + bob, 8, 19, armC[2]); r(37, 64 + bob, 7, 14, armC[2]); }
+        else { r(5, 48 + bob, 6, 16, S[1]); r(6, 64 + bob, 5, 14, S[1]); r(39, 48 + bob, 6, 16, S[2]); r(39, 64 + bob, 5, 14, S[2]); }
         e(8, 79 + bob, 3, 3, S[1]); e(42, 79 + bob, 3, 3, S[2]);
       }
       // the bottom's waist, a skirt or a dress
@@ -7520,19 +7538,55 @@ var SS = window.SS = window.SS || {};
       } else if (side) r(17, 72, 16, 10, B[1]); else r(13, 72, 24, 10, B[1]);
       // the top
       if (!Dr) {
-        if (side) { r(17, 44 + bob, 16, 31, T[1]); if (!longSleeve) r(20, 45 + bob, 10, 12, T[1]); }
-        else { r(12, 44 + bob, 26, 31, T[1]); if (!longSleeve) { r(5, 45 + bob, 9, 12, T[1]); r(36, 45 + bob, 9, 12, T[1]); } }
+        // a torso with rounded shoulders and a gentle waist; from the side, a chest in front and a curve at the small of the back
+        for (var ty = 44; ty < 75; ty++) {
+          var sh2 = ty === 44 ? 2 : ty === 45 ? 1 : 0, wst = ty >= 62 && ty <= 69 ? 1 : 0;
+          if (side) r(17 + sh2 + (ty >= 58 && ty <= 66 ? 1 : 0), ty + bob, 16 - sh2 * 2 + (ty >= 48 && ty <= 57 ? 1 : 0) - (ty >= 58 && ty <= 66 ? 1 : 0) - wst, 1, T[1]);
+          else r(12 + sh2 + wst, ty + bob, 26 - (sh2 + wst) * 2, 1, T[1]);
+        }
+        if (!side && !longSleeve) { r(6, 45 + bob, 8, 12, T[1]); r(36, 45 + bob, 8, 12, T[1]); }
       }
       // a coat over it: long, to the knee
       if (Cc) { if (side) r(16, 43 + bob, 18, 52, Cc[1]); else r(11, 43 + bob, 28, 52, Cc[1]); }
       // from the side, the near arm hangs in front of the body
-      if (side) { if (armC) r(21, 45 + bob, 8, 33, armC[2]); else { r(22, 48 + bob, 6, 30, S[1]); if (!Dr) r(20, 45 + bob, 10, 12, T[1]); } e(25, 79 + bob, 3, 3, S[1]); }
       // neck and head (the hair behind it first)
       if (side) r(22, 37, 7, 9, S[2]); else r(21, 37, 8, 9, S[2]);
       hairBack(pass, e, r);
       var hs = { round: [12, 13], oval: [11, 14], heart: [12, 12], square: [12, 12] }[L.face] || [12, 13];
-      if (side) { e(26, 25, hs[0] - 1, hs[1], S[1]); r(36, 26, 2, 3, S[1]); if (L.face === 'square') r(20, 28, 15, 9, S[1]); }
+      if (side) { // the head in profile (spec 002, side views): forehead, nose, lips and chin on the front edge, row by row
+        for (var py = 12; py <= 38; py++) { var dy = (py - 25) / 13, xl = Math.round(25 - 11 * Math.sqrt(Math.max(0, 1 - dy * dy))), xr = profileEdge(py); if (py > 35) xl = Math.max(xl, 23); r(xl, py, xr - xl + 1, 1, S[1]); }
+      }
       else { e(25, 25, hs[0], hs[1], S[1]); if (L.face === 'square') r(14, 27, 23, 9, S[1]); if (L.face === 'heart') e(25, 31, 9, 7, S[1]); }
+    }
+    // the front edge of the head in profile, by row: forehead, brow, nose, lips, chin, jaw (the face shape and nose change it)
+    function profileEdge(y) {
+      var PR = { 12: 32, 13: 33, 14: 34, 15: 35, 16: 35, 17: 36, 18: 36, 19: 36, 20: 36, 21: 36, 22: 36, 23: 37, 24: 38, 25: 39, 26: 40, 27: 41, 28: 41, 29: 39, 30: 37, 31: 37, 32: 37, 33: 36, 34: 36, 35: 35, 36: 35, 37: 33, 38: 30 };
+      var x = PR[y] || 30;
+      if ((L.nose === 'long' || L.nose === 'pointed') && y >= 25 && y <= 28) x += 1;
+      if (L.nose === 'pointed' && y === 27) x += 1;
+      if (L.nose === 'wide' && y >= 28 && y <= 29) x = Math.max(x, 40);
+      if (L.face === 'square' && y >= 34) x += 1;
+      if (L.face === 'heart' && y >= 36) x -= 1;
+      if (L.lips === 'full' && (y === 32 || y === 33)) x += 1;
+      return x;
+    }
+    // from the side, the near arm hangs in front of the body, outlined over it: a sleeve (short or long), the arm and the hand
+    function sideArm() {
+      var armC = longSleeve ? (Cc || T) : null, top = Dr ? 40 : 44;
+      function box(x, y, w, h, col) { R(x - 1, y - 1, w + 2, h + 2, INK); R(x, y, w, h, col); }
+      E(25, 80 + bob, 4, 4, INK); E(25, 80 + bob, 3, 3, S[1]); R(24, 78 + bob, 2, 1, S[0]); R(26, 82 + bob, 1, 1, S[2]);
+      if (armC) {
+        box(21, 45 + bob, 8, 33, armC[1]); R(21, 45 + bob, 2, 31, armC[0]); R(27, 47 + bob, 2, 29, armC[2]); R(21, 76 + bob, 8, 2, armC[3]);
+        if (!Cc && Tk === 'flannel') for (var ay = 49; ay < 76; ay += 5) R(21, ay + bob, 8, 1, '#b8434a');
+        if (!Cc && Tk === 'flannel') R(24, 45 + bob, 1, 31, '#e9e4dc');
+        R(22, 60 + bob, 6, 1, armC[2]);   // the bend at the elbow
+        E(25, 80 + bob, 4, 4, INK); E(25, 80 + bob, 3, 3, S[1]); R(24, 78 + bob, 2, 1, S[0]); R(23, 77 + bob, 4, 1, armC[3]);
+        return;
+      }
+      box(22, top + bob, 6, 78 - top, S[1]); R(22, top + 1 + bob, 2, 76 - top, S[0]); R(27, top + 2 + bob, 1, 74 - top, S[2]); R(23, 63 + bob, 4, 1, S[2]);
+      E(25, 80 + bob, 4, 4, INK); E(25, 80 + bob, 3, 3, S[1]); R(24, 78 + bob, 2, 1, S[0]); R(26, 82 + bob, 1, 1, S[2]);
+      if (!Dr) { box(20, 45 + bob, 10, 12, T[1]); R(20, 45 + bob, 3, 11, T[0]); R(28, 46 + bob, 2, 10, T[2]); R(20, 56 + bob, 10, 1, T[3]); }
+      else { R(23, top + bob, 2, 5, Dr[2]); }
     }
     function hairBack(pass, e, r) {
       var st = o.hair;
@@ -7580,7 +7634,8 @@ var SS = window.SS = window.SS || {};
         R(17, 44 + bob, 4, 29, T[0]); R(30, 46 + bob, 3, 29, T[2]); R(17, 74, 16, 1, T[3]);
         if (!longSleeve) { R(20, 56 + bob, 10, 1, T[3]); R(20, 45 + bob, 3, 11, T[0]); }
       } else {
-        R(12, 44 + bob, 5, 29, T[0]); R(32, 46 + bob, 6, 29, T[2]); R(13, 74, 24, 1, T[3]);
+        for (var sy = 44; sy < 73; sy++) { var ins = (sy === 44 ? 2 : sy === 45 ? 1 : 0) + (sy >= 62 && sy <= 69 ? 1 : 0); R(12 + ins, sy + bob, 5 - ins, 1, T[0]); if (sy >= 46) R(32, sy + bob, 6 - ins, 1, T[2]); }   // light and shade follow the waist
+        R(13, 74, 24, 1, T[3]);
         if (!longSleeve) { R(5, 45 + bob, 4, 11, T[0]); R(39, 45 + bob, 6, 11, T[2]); R(5, 56 + bob, 9, 1, T[3]); R(36, 56 + bob, 9, 1, T[3]); R(11, 46 + bob, 1, 10, INK); R(38, 46 + bob, 1, 10, INK); }
         if (!back) { R(20, 44 + bob, 10, 2, T[3]); R(21, 44 + bob, 8, 1, S[2]); } else R(21, 44 + bob, 8, 1, T[3]);
       }
@@ -7616,20 +7671,34 @@ var SS = window.SS = window.SS || {};
         R(5, 76 + bob, 8, 2, Cc[3]); R(37, 76 + bob, 8, 2, Cc[3]);
       }
     }
+    if (side) sideArm();
     // ---------- the head (the look: Sarah's and Keegan's own faces, or a made person's parts, spec 003) ----------
     var st = o.hair, isK = !!L.beard, EC = L.eye || ['#7f9fae', '#5d7c8a'], lipC = L.lip || '#c8707c';
     if (side) {
-      E(28, 22, 5, 5, S[0]);
+      E(30, 21, 5, 4, S[0]); R(36, 18, 1, 5, S[0]);   // light on the cheek and forehead
       var es = L.eyes === 'small' ? 2 : L.eyes === 'round' ? 4 : 3;
-      R(30, 23, 3, es, '#fbf7f4'); R(31, 23, 2, es, EC[0]); R(31, 23, 1, 1, '#fff'); R(29, 21, 4, 1, L.brow || H[2]);
-      if (L.eyes === 'lashes') R(33, 22, 1, 1, INK); if (L.eyes === 'sleepy') R(30, 23, 3, 1, S[2]);
-      if (L.nose === 'long' || L.nose === 'pointed') { R(36, 26, 3, 3, S[1]); R(38, 28, 1, 1, S[2]); } else R(37, 29, 1, 1, S[2]);
-      R(33, 33, L.lips === 'small' ? 2 : 3, L.lips === 'full' ? 2 : 1, lipC);
-      E(22, 27, 2, 3, S[2]); R(22, 27, 1, 2, S[3]);
-      if (L.hoops) R(22, 30, 1, 3, '#e7bb4f');
-      if (L.freckles) { [[33, 29], [35, 30]].forEach(function (p) { R(p[0], p[1], 1, 1, '#dc9a7c'); }); }
-      if (L.blush) R(32, 31, 2, 1, S[4] || '#f2aaa2');
-      if (isK) { R(23, 27, 4, 8, BEARD[1]); E(30, 35, 6, 3, BEARD[1]); R(26, 31, 10, 4, BEARD[1]); R(33, 32, 3, 1, lipC); R(37, 28, 1, 1, '#eef1f3'); for (var bk = 0; bk < 6; bk++) R(25 + bk * 2, 33 + (bk % 2), 1, 1, BEARD[2]); }
+      R(31, 22, 4, 1, INK); R(32, 23, 3, es, '#fbf7f4'); R(33, 23, 2, es, EC[0]); R(34, 24, 1, Math.max(1, es - 1), EC[1]); R(33, 23, 1, 1, '#fff'); R(32, 23 + es, 3, 1, S[2]);
+      R(31, 20, 5, 1, L.brow || H[2]); R(35, 19, 1, 1, L.brow || H[2]);
+      if (L.eyes === 'lashes') { R(35, 21, 1, 1, INK); R(36, 22, 1, 1, INK); } if (L.eyes === 'sleepy') R(32, 23, 3, 1, S[2]);
+      // the nose's underside and nostril, the mouth, the chin and jaw
+      var nx = profileEdge(28); R(nx - 1, 29, 2, 1, S[2]); R(nx - 2, 28, 1, 1, S[3]); R(nx - 3, 25, 1, 3, S[0]);
+      var lx = profileEdge(32);
+      if (L.lips === 'small') R(lx - 1, 32, 2, 1, lipC);
+      else { R(lx - 2, 32, 3, 1, lipC); if (L.lips === 'full') R(lx - 2, 33, 3, 1, lipC); else R(lx - 1, 33, 2, 1, lipC); }
+      R(lx - 3, 32, 1, 1, S[3]);
+      R(31, 36, 4, 1, S[2]); R(26, 37, 7, 1, S[2]); R(34, 35, 1, 1, S[2]);
+      E(24, 27, 2, 3, S[2]); R(24, 26, 1, 3, S[3]); R(25, 25, 1, 1, S[0]);   // the ear
+      if (L.hoops) { R(24, 30, 1, 3, '#e7bb4f'); R(25, 32, 1, 1, '#e7bb4f'); }
+      if (L.freckles) [[33, 28], [35, 29], [31, 29], [34, 30]].forEach(function (p) { R(p[0], p[1], 1, 1, '#dc9a7c'); });
+      if (L.blush !== false && !isK) R(31, 30, 3, 1, S[4] || '#f2aaa2');
+      if (isK) { // his beard, trimmed to the jaw: sideburn, cheek, chin, with the mustache over his lips
+        R(24, 22, 4, 7, BEARD[1]);
+        for (var by = 29; by <= 38; by++) { var bx0 = by < 31 ? 25 : 24, bx1 = by < 31 ? 30 : profileEdge(by) + (by > 33 ? 1 : 0); R(bx0, by, bx1 - bx0 + 1, 1, BEARD[1]); }
+        R(24, 39, 10, 1, BEARD[3]); R(35, 38, 1, 1, BEARD[3]);
+        for (var bk = 0; bk < 8; bk++) R(25 + bk * 1.5, 31 + (bk % 3) * 2, 1, 1, BEARD[2]);
+        R(lx - 4, 31, 5, 1, BEARD[2]); R(lx - 2, 32, 3, 1, lipC); R(nx - 1, 27, 1, 1, '#eef1f3');   // the mustache, his lips, his nose stud
+        E(24, 27, 2, 3, S[2]); R(24, 26, 1, 3, S[3]);
+      }
       sideHair();
     } else if (!back) {
       E(22, 22, 7, 7, S[0]);
@@ -7701,18 +7770,46 @@ var SS = window.SS = window.SS || {};
       if (st === 'locs') { E(25, 22, 15, 14, H[2]); R(9, 22, 32, 28, H[2]); ropes(9, 41, 12, 50, H[3], H[1]); }
     }
     function sideHair() {
+      // the hair over the crown, from the nape up to a hairline over the forehead and down to the temple, row by row
+      function crown(front, low) { var F = { 10: 27, 11: 31, 12: 33, 13: 34, 14: 35, 15: front, 16: front - 1, 17: 31, 18: 29, 19: 28 }; for (var y = 10; y <= 19; y++) { var dy = (y - 22) / 13, xl = Math.round(23 - 11 * Math.sqrt(Math.max(0, 1 - dy * dy))); R(xl, y, F[y] - xl + 1, 1, H[2]); } R(xl, 20, 14, low - 20, H[2]); R(15, 11, 12, 2, H[1]); R(13, 13, 3, 6, H[1]); R(27, 12, 5, 1, H[1]); }
+      function strands(x0, y0, x1, y1, n, col) { c.strokeStyle = col; c.lineWidth = 1; for (var k = 0; k < n; k++) { var dx = k * 3; c.beginPath(); c.moveTo(x0 + dx + .5, y0 + .5); c.quadraticCurveTo(x0 + dx + 2.5, (y0 + y1) / 2, x1 + dx * .4 + .5, y1 + .5); c.stroke(); } }
       if (st === 'bald') { E(22, 16, 4, 2, S[0]); return; }
-      if (st === 'buzz' || st === 'crop') { E(24, 19, 11, 8, H[2]); R(15, 14, 20, 4, H[2]); R(16, 14, 14, 1, H[1]); R(15, 18, 5, 9, H[2]); if (st === 'crop') R(18, 12, 16, 3, H[1]); return; }
-      R(16, 12, 20, 5, H[2]); R(18, 12, 12, 1, H[1]); R(14, 15, 7, 16, H[2]); R(15, 16, 2, 12, H[1]);
-      if (st === 'pinned') { E(19, 6, 6, 5, H[1]); R(17, 9, 6, 2, '#7fa7a0'); wave(14, 22, 16, H[3], H[1]); }
-      if (st === 'bob') { R(12, 17, 12, 20, H[2]); R(12, 37, 12, 1, H[3]); R(31, 15, 5, 4, H[2]); }
-      if (st === 'curls') { wave(13, 22, 30, H[3], H[1]); wave(17, 26, 28, H[3], null); }
-      if (st === 'pony') { R(9, 18, 6, 26, H[2]); R(10, 19, 2, 24, H[1]); R(13, 17, 4, 3, '#7fa7a0'); }
-      if (st === 'straight') { R(11, 17, 13, 36, H[2]); R(12, 18, 2, 32, H[1]); R(11, 52, 13, 1, H[3]); }
-      if (st === 'afro') { E(22, 18, 16, 15, H[2]); E(18, 11, 8, 5, H[1]); for (var a3 = 0; a3 < 16; a3++) R(8 + (a3 * 7) % 26, 5 + (a3 * 5) % 24, 1, 1, H[3]); }
-      if (st === 'bun') { E(24, 3, 6, 5, H[1]); R(21, 8, 8, 2, '#e46f8b'); }
-      if (st === 'braids') braid(14, 28, 56, H[3], H[1]);
-      if (st === 'locs') { R(10, 17, 15, 34, H[2]); ropes(10, 25, 17, 51, H[3], H[1]); }
+      if (st === 'buzz' || st === 'crop') {
+        crown(34, 30); R(13, 26, 11, 6, H[2]); R(22, 21, 4, 4, H[2]);   // close at the back and above the ear
+        for (var i = 0; i < 8; i++) R(15 + (i * 5) % 18, 13 + (i * 3) % 14, 1, 1, H[3]);
+        if (st === 'crop') { R(17, 10, 16, 3, H[1]); R(31, 12, 4, 2, H[1]); R(20, 9, 8, 1, H[1]); }
+        return;
+      }
+      if (st === 'pinned') { // curls pinned up into a bun at the back of the crown, loose curls at the nape and a tendril by the ear
+        crown(35, 34);
+        strands(13, 33, 17, 9, 4, H[3]);
+        E(18, 6, 6, 5, H[1]); E(17, 5, 3, 2, H[0]); c.strokeStyle = H[3]; c.beginPath(); c.arc(18.5, 6.5, 3, .3, 4.2); c.stroke(); R(18, 10, 7, 2, '#7fa7a0'); R(19, 10, 3, 1, '#a8cbc0');
+        wave(12, 24, 16, H[3], H[1]); wave(15, 28, 13, H[3], null); wave(10, 30, 10, H[3], H[1]);
+        wave(27, 18, 12, H[3], H[1]);   // the tendril in front of her ear
+        return;
+      }
+      if (st === 'bob') { // a rounded bob to the jaw, the fringe over the forehead, cut straight at the bottom
+        crown(36, 37); R(14, 20, 14, 18, H[2]); R(26, 17, 4, 21, H[2]); R(14, 37, 16, 1, H[3]);
+        for (var b2 = 15; b2 < 29; b2 += 3) R(b2, 22, 1, 14, H[3]); R(15, 20, 2, 16, H[1]); R(30, 13, 4, 6, H[2]); R(31, 14, 2, 1, H[1]);
+        return;
+      }
+      if (st === 'curls') { // long curls down her back, framing the face
+        crown(35, 36);
+        wave(12, 22, 32, H[3], H[1]); wave(16, 26, 30, H[3], null); wave(20, 24, 28, H[3], H[1]); wave(9, 30, 24, H[3], H[1]);
+        wave(27, 18, 18, H[3], H[1]);
+        return;
+      }
+      if (st === 'pony') { // sleek to a scrunchie at the back, the tail swinging down
+        crown(35, 31); strands(15, 30, 13, 15, 4, H[3]);
+        R(10, 15, 5, 4, '#7fa7a0'); R(11, 15, 2, 1, '#a8cbc0');
+        R(8, 19, 6, 22, H[2]); R(9, 20, 2, 20, H[1]); R(13, 20, 1, 20, H[3]); R(9, 41, 4, 2, H[2]); R(10, 43, 2, 2, H[3]);
+        return;
+      }
+      if (st === 'straight') { crown(35, 34); R(11, 17, 15, 36, H[2]); R(12, 18, 2, 32, H[1]); for (var s4 = 15; s4 < 26; s4 += 3) R(s4, 20, 1, 31, H[3]); R(11, 52, 15, 1, H[3]); return; }
+      if (st === 'afro') { E(22, 18, 16, 15, H[2]); E(18, 11, 8, 5, H[1]); for (var a3 = 0; a3 < 16; a3++) R(8 + (a3 * 7) % 26, 5 + (a3 * 5) % 24, 1, 1, H[3]); return; }
+      if (st === 'bun') { crown(35, 31); strands(14, 30, 20, 8, 4, H[3]); E(24, 3, 6, 5, H[1]); E(23, 2, 3, 2, H[0]); R(21, 8, 8, 2, '#e46f8b'); return; }
+      if (st === 'braids') { crown(35, 31); strands(14, 30, 15, 12, 3, H[3]); braid(14, 28, 56, H[3], H[1]); return; }
+      if (st === 'locs') { crown(35, 34); R(10, 17, 15, 34, H[2]); ropes(10, 25, 17, 51, H[3], H[1]); return; }
     }
     function cap() { // a cap sits over the hair and hides its top (Claude default)
       var K = Hat;
@@ -7853,7 +7950,7 @@ var SS = window.SS = window.SS || {};
     R(W / 2 - nw / 2, cy, nw, 15, '#fff6ea'); R(W / 2 - nw / 2, cy + 14, nw, 1, P.trayEdge); txt(name, W / 2 - 4, cy + 4, P.ink, 7, 'center');
     R(W / 2 + nw / 2 - 10, cy + 6, 5, 1, P.ink); R(W / 2 + nw / 2 - 9, cy + 7, 3, 1, P.ink); R(W / 2 + nw / 2 - 8, cy + 8, 1, 1, P.ink);
     if (G.styleGig) drawOutfitBanner(G, W);
-    else hit(G, W / 2 - nw / 2 - 4, cy - 2, nw + 8, 19, function () { var ks = SS.styleWho(G); m.who = ks[(ks.indexOf(m.who) + 1) % ks.length]; m.face = 0; m.page = 0; m.cur = 0; });
+    else hit(G, W / 2 - nw / 2 - 4, cy - 2, nw + 8, 19, function () { m.list = !m.list; m.listCur = Math.max(0, SS.styleWho(G).indexOf(m.who)); });
     R(W - 56, cy, 22, 15, '#fff6ea'); R(W - 56, cy + 14, 22, 1, P.trayEdge); SS.heart(W - 48, cy + 5, P.rose);
     hit(G, W - 58, cy - 2, 24, 19, function () { G.toast('OUTFIT FAVORITES COME NEXT', 1700, 'Saving a look and its picture come in the next outfits part.'); });
     R(W - 30, cy, 22, 15, '#fff6ea'); R(W - 30, cy + 14, 22, 1, P.trayEdge); R(W - 24, cy + 5, 10, 7, P.ink); R(W - 21, cy + 3, 4, 2, P.ink); R(W - 21, cy + 6, 4, 4, '#fff6ea'); R(W - 20, cy + 7, 2, 2, P.ink);
@@ -7887,7 +7984,23 @@ var SS = window.SS = window.SS || {};
       hit(G, sx, sy, 55, 28, function () { m.cur = idx; pickCard(G, it); }, { styleCard: it });
     });
     SS.drawStyleDrag(G);
+    if (m.list) drawNameList(G, W, cy + 17);
   };
+  // the name opens a short list of the people in this home, made people included (spec 002, part A)
+  function pickWho(G, who) { var m = G.menu; m.who = who; m.face = 0; m.page = 0; m.cur = 0; m.list = false; }
+  function drawNameList(G, W, y) {
+    var c = G.c, R = SS.R, m = G.menu, list = SS.styleWho(G), rh = 18, w = 124, x = Math.round(W / 2 - w / 2), h = list.length * rh + 6;
+    SS.hit(G, 0, 0, W, G.H, function () { m.list = false; });   // a tap anywhere else closes it
+    SS.card(x, y, w, h); SS.hit(G, x, y, w, h, function () {});
+    list.forEach(function (who, i) {
+      var ry = y + 3 + i * rh, on = i === m.listCur, here = who === m.who;
+      if (on) { R(x + 3, ry, w - 6, rh - 2, P.rose); R(x + 3, ry, w - 6, 1, P.roseHi); }
+      var img = SS.figure(G, who, 0, 0); c.drawImage(img, 13, 10, 26, 16, x + 6, ry, 26, 16);
+      SS.txt(SS.personName(G, who), x + 36, ry + 5, on ? '#fff' : P.ink, 6);
+      if (here) SS.check(x + w - 16, ry + 4, on ? '#fff' : '#437a47');
+      SS.hit(G, x + 3, ry, w - 6, rh - 1, function () { pickWho(G, who); });
+    });
+  }
   // an outfit gig's banner (spec 008; the gig-v1 banner): who it's for, the likes ticking off, and Hand in
   function drawOutfitBanner(G, W) {
     var c = G.c, R = SS.R, txt = SS.txt, g = G.styleGig, o = g.offer, m = SS.outfitMatches(G), x = 4, y = 44, w = W - 8, h = 30;
@@ -7901,6 +8014,7 @@ var SS = window.SS = window.SS || {};
   // buttons: left and right move along the cards, up and down change the tab, A puts on (or takes off), Select spins, B closes
   SS.stylePress = function (G, k) {
     var m = G.menu, list = SS.styleCards(G, m.who, m.tab);
+    if (m.list) { var ppl = SS.styleWho(G); if (k === 'up') m.listCur = (m.listCur + ppl.length - 1) % ppl.length; if (k === 'down') m.listCur = (m.listCur + 1) % ppl.length; if (k === 'a') pickWho(G, ppl[m.listCur]); if (k === 'b' || k === 'start') m.list = false; return; }
     if (k === 'b' || k === 'start') { SS.closeStyle(G); return; }
     if (k === 'select') { SS.spinStyle(G, 1); return; }
     if (k === 'up' || k === 'down') { var i = TABS.indexOf(m.tab); m.tab = TABS[(i + (k === 'down' ? 1 : TABS.length - 1)) % TABS.length]; m.cur = 0; m.page = 0; m.focus = true; return; }
@@ -8428,7 +8542,7 @@ var SS = window.SS = window.SS || {};
 (function () {
   var P = SS.P, R = SS.R, txt = SS.txt;
   function rand(a, b) { return a + Math.random() * (b - a); }
-  function cap(s) { return s.charAt(0) + s.slice(1).toLowerCase(); }
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase(); }
 
   // ---------- the party days (spec 009, part A's days): day, the holiday whose pieces it uses, the card's header ----------
   var DAYS = [

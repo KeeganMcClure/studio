@@ -16,7 +16,7 @@
 (function () {
   var P = SS.P, R = SS.R, txt = SS.txt;
   function rand(a, b) { return a + Math.random() * (b - a); }
-  function cap(s) { return s.charAt(0) + s.slice(1).toLowerCase(); }
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase(); }
 
   // ---------- the party days (spec 009, part A's days): day, the holiday whose pieces it uses, the card's header ----------
   var DAYS = [
