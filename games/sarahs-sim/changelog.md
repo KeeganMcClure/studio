@@ -2,6 +2,67 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Nov 29, 2026: the neighbors' drawings and holiday parties (Dev)
+
+The neighbors from `neighbors-v1` and parties (spec 009, part C) from `party-v1`, both approved Nov 29. The street (spec 008, part C) and the other three stories wait until Keegan has played Dot's story on the phone (spec 008, build order step 2).
+
+### What was built
+
+- **The neighbors,** ported from `neighbors-v1`'s drawing code into `src/neighbors.js`. They are Marco, Jules, Theo, Priya and Biscuit, plus Dot's walking figure and back view. Dot's hall drawing is unchanged. The art stays in Sarah's Sim, since no other game uses these people. Each person comes in three sizes:
+  - **Hall size, 3x,** in the Visitor chat, holding their prop. Marco and Jules stand side by side, and Biscuit stands beside Priya on the leash.
+  - **Knock bubble:** one face box per visitor at the door, with the head at 1.25x. Marco and Jules share a bubble, and Biscuit has his own box in Priya's, with his head at 2x.
+  - **Walking figure, 1x,** in the home, with front, back and two walk frames. These are built the same way as Sarah's and Keegan's: split at the hip from the mockup's table, one leg lifted and a one-pixel bob, then flipped for the other direction. Biscuit walks side-on, with three frames and a wagging tail.
+  - The Gig screen's pictures now show Marco and Jules, Theo and Priya in place of their initials.
+- **The Party card:** on a holiday day in Life, when she opens the game, the card shows over the dimmed home. The top bar stays bright, as in the mockup.
+  - It has the holiday's name in the header, bunting, a face box for each neighbor she has met, "THROW A PARTY?" with its line, then **Invite everyone** (balloons) and **Not this time** (the mug).
+  - The cursor starts on Not this time, and B is Not this time too. Both rows can be tapped.
+  - If she says Not this time, it asks again the next time she opens the game that day. Once she's thrown a party, it stops asking for the day. It doesn't show until she has met at least one neighbor.
+  - Christmas Eve counts from 5 PM, the same as its day dressing.
+- **Invite everyone:**
+  - That holiday's decorations go up for the day. For Christmas that's the garland, the stockings and cookies; pieces she already has out aren't doubled.
+  - Each group knocks at the front door, with the knock bubble showing over it. They come in one group at a time, about 25 to 40 seconds apart, so a full block arrives over two or three minutes.
+  - Guests mingle as walking figures, stopping in different spots around the ground floor. Biscuit trots after Priya.
+  - Every few seconds someone talks in a small speech card over their head. They use a holiday line pool, or react to a piece of hers nearby ("I love your club armchair!"). Lines don't repeat until the pool runs out. Tapping a guest makes them say something, and tapping Biscuit gets a heart.
+  - Each guest brings a small piece from that holiday's set. It goes into her storage and is hers all year, and the toast names it. Gifts come once per party day; Biscuit doesn't bring one.
+  - After about four minutes with everyone there, they say thanks and head out the front door.
+  - Parties never cost coins and nothing can go wrong. No visitor knocks during a party.
+- **Birthdays:**
+  - **On his,** the card says "THROW KEEGAN A PARTY?", with green bunting and balloons. Guests wish him happy birthday as they come in and gather near him.
+  - **On hers,** the card says "A PARTY FOR YOU?". The cake comes out first, with a "The cake comes first" toast, and the first guest knocks a little later. Guests gather near her.
+- **A full house of visitors** fires when four or more guests are in the home at once.
+- **Sandbox:** a **Throw a party** row in the Start menu, drawn like the other rows with the balloons icon, starts a party any time. Left and right on the card, or a tap on the holiday's name, picks any holiday's decorations.
+- **Who comes:** the neighbors she has met, meaning she has let them in at least once. Today that's only Dot. Marco and Jules, Theo and Priya (with Biscuit) join on their own once their stories let them in. Friends and family (spec 008, part D) plug into the same guest list when they're built.
+
+### What's left
+
+- The other three neighbors' stories (spec 008, part B), the street (part C), real friends and family (part D) and Invite over (part E). These wait for Keegan's playtest of Dot's story.
+- The party lines and the gift pieces are placeholders (*Claude draft*), ready for Keegan's own lines.
+- Party guests stay on the ground floor and stand rather than sit. A party isn't saved mid-way, so if she closes the game the guests are gone when she comes back. Her gifts and "thrown today" are saved.
+
+### Checks
+
+- `npm run check` passes, with a new parties section:
+  - the card shows only on a holiday day, only once she's met someone, and on Christmas Eve only from the evening;
+  - the cursor starts on Not this time, and B closes the card without a party;
+  - Invite everyone works by tap;
+  - Dot comes in and stands inside, nobody she hasn't met comes, and nothing costs coins;
+  - each guest brings one gift, and Dot doesn't bring a second one the same day;
+  - once all four households are met, they arrive at least 30 seconds apart, Biscuit comes with Priya, and the full-house moment fires. With Dot alone it doesn't;
+  - the guests head home;
+  - his birthday asks for his party and someone wishes him happy birthday. Her birthday puts the cake out before any guest;
+  - the Sandbox row picks another holiday and puts up its decorations, and Life has no party row;
+  - every neighbor's walk and back frames differ from the front, and Biscuit walks and wags.
+- The contact sheet now has every neighbor in every pose and Biscuit's frames both ways. There are new screens: `screen-party` and `screen-party-guests`.
+- The part A check's "Start, then Title" now presses Up once, since Sandbox's menu has a ninth row.
+
+### Changes from the spec
+
+- **Sandbox guests:** nobody visits in Sandbox, so a Sandbox party invites the neighbors she's met in Life, and Dot if she hasn't met anyone yet. That way a Sandbox party is never empty.
+- **The Sandbox card** has small left and right arrows by the holiday's name, plus one extra hint line, so she can pick any holiday's decorations. This isn't in `party-v1`.
+- **A Sandbox party** started from the menu still opens with the cursor on Not this time, as the card always does.
+- **Who's at the party** is shown by face boxes only, up to six. A bigger guest list, once friends and family come, will need a small change to the card.
+- **No bible To do line** covers this work, so nothing is ticked.
+
 ## Nov 28, 2026: visitors, with Dot's story (Dev)
 
 Spec 008, part A, with part B for one neighbor (build order step 2), from `visitor-v1` (approved Nov 25, per the bible's screen list). Playtest gate: Keegan plays this before the other three stories and the street.

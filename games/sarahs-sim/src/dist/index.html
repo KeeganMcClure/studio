@@ -878,6 +878,7 @@ var SS = window.SS = window.SS || {};
     book: function (x, y, k, k2) { R(x + 1, y + 1, 10, 10, k); R(x + 3, y + 2, 7, 8, k2); R(x + 2, y + 1, 1, 10, k2); heartTiny(x + 5, y + 4, k); },
     backup: function (x, y, k, k2) { R(x + 1, y + 6, 10, 5, k); R(x + 2, y + 7, 8, 1, k2); R(x + 5, y, 2, 5, k); R(x + 3, y + 3, 6, 1, k); R(x + 4, y + 4, 4, 1, k); },
     title: function (x, y, k, k2) { R(x + 5, y, 2, 12, k); R(x + 2, y + 3, 8, 1, k); R(x + 3, y + 2, 1, 3, k2); R(x + 8, y + 2, 1, 3, k2); R(x + 1, y + 5, 10, 1, k); R(x + 4, y + 8, 4, 1, k2); R(x + 3, y + 9, 6, 1, k); },
+    party: function (x, y, k) { SS.balloonsIcon(x, y + 1, k === '#fff'); },   // the Party card's balloons (party.js)
     menu: function (x, y, k) { R(x + 1, y + 2, 10, 2, k); R(x + 1, y + 5, 10, 2, k); R(x + 1, y + 8, 10, 2, k); },
     undo: function (x, y, k) { c.strokeStyle = k; c.lineWidth = 1.5; c.beginPath(); c.arc(x + 6.5, y + 7, 4, -2.8, 1.6); c.stroke(); c.lineWidth = 1; R(x + 1, y + 2, 1, 4, k); R(x + 1, y + 5, 4, 1, k); }
   };
@@ -2220,7 +2221,7 @@ var SS = window.SS = window.SS || {};
 //     out; Christmas morning puts gifts under her tree (or a little tree if she hasn't placed one): one holds Keegan's note, each
 //     of the others is a free Christmas piece; the cats wear tiny Santa hats; Keegan makes a special breakfast. She can keep any
 //     day-dressing piece; the rest go away the next day. Gifts never repeat in the same year (saved).
-// Parties (part C) wait for the Visitor screens (spec 008). The note is private data (a placeholder in the repo).
+// Parties (part C) are in party.js. The note is private data (a placeholder in the repo).
 (function () {
   var C = SS.CATALOG, INK = 'rgba(59,36,48,.85)';
   function R(c, x, y, w, h, col) { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
@@ -2355,7 +2356,7 @@ var SS = window.SS = window.SS || {};
     var today = m === 11 && day === 24 && h >= 17 ? 'eve' : m === 11 && day === 25 ? 'xmas' : SS.holidayToday(d);
     G.partyHat = today === 'sarah-bday' ? 'pink' : today === 'keegan-bday' ? 'green' : null;   // the cats in party hats (bible, Birthdays)
     // yesterday's dressing goes away, unless she kept it
-    W.pieces.filter(function (p) { return p.dress && p.dress !== today + '.' + d.getFullYear(); }).forEach(function (p) { W.remove(p); });
+    W.pieces.filter(function (p) { return p.dress && p.dress !== today + '.' + d.getFullYear() && p.dress !== SS.partyKey(d); }).forEach(function (p) { W.remove(p); });
     G.xmasDay = m === 11 && day === 25;
     // first snow: the first time she opens the game on or after Dec 21 (a weather moment)
     var winterYear = m === 11 ? d.getFullYear() : d.getFullYear() - 1, snowKey = 'snow.' + winterYear;
@@ -2406,6 +2407,19 @@ var SS = window.SS = window.SS || {};
     halloween: ['HAPPY HALLOWEEN', 'A jack-o\'-lantern glows and paper bats are up.'],
     thanksgiving: ['HAPPY THANKSGIVING', 'A harvest table. Cook a feast with Keegan.']
   };
+  // a party's decorations (part C, party.js): that holiday's day dressing, only for today, on top of her design. Pieces she
+  // already has out aren't doubled. Christmas brings the garland, the stockings and cookies.
+  var PARTY_DRESS = { christmas: [['holiday-garland', 'wall'], ['stockings', 'wall'], ['cookies-and-milk', 'table']] };
+  SS.partyKey = function (d) { return 'party.' + d.toDateString(); };
+  SS.partyDressing = function (G, hol) {
+    var key = SS.partyKey(SS.now()), n = 0;
+    (PARTY_DRESS[hol] || DRESS[hol] || []).forEach(function (q) {
+      if (G.W.pieces.some(function (p) { return p.id === q[0]; })) return;
+      var o = {}; o[q[1]] = true; o.near = q[2]; var pc = place(G, q[0], o, key); if (pc) { n++; if (SS.DEF[q[0]].lamp) pc.lit = true; }
+    });
+    G.changed(true); return n;
+  };
+  SS.placeDressing = function (G, id, o) { return place(G, id, o, SS.partyKey(SS.now())); };
   // tap any day-dressing piece to keep it: it joins her catalog for free (spec 009, part B)
   SS.keepDressing = function (G, p) { p.dress = null; if (G.save.made.indexOf(p.id) < 0) G.save.made.push(p.id); G.changed(true); };
   // put a day-dressing piece near something, on a wall, a table or the floor; it's marked as dressing for that day
@@ -2730,6 +2744,7 @@ var SS = window.SS = window.SS || {};
   }
   SS.person = function (c, who, x, y, o) {
     o = o || {};
+    if (SS.NEIGHBOR_INFO && SS.NEIGHBOR_INFO[who]) { SS.neighbor(c, who, x, y, o); return; }   // the neighbors (neighbors.js)
     var pose = o.pose || 'stand', img;
     if (pose === 'lie') { // lying down: the drawing turned on its side, head toward the pillow
       img = posed(who, 'stand', false, o.look, o.arms);
@@ -2882,6 +2897,347 @@ var SS = window.SS = window.SS || {};
   };
   SS.catSize = function (who, pose) { var i = catImg(who, pose || 'sit'); return [i.width, i.height]; };
   SS.drawSarahSprite = sarahSprite; SS.drawKeeganSprite = keeganSprite;
+})();
+
+</script>
+<script>/* neighbors.js */
+// Sarah's Sim: the neighbors (bible, The block; spec 008; spec 009 part C), ported from mockups/neighbors-v1 (approved Nov 29).
+//   Marco and Jules, Theo, Priya with Biscuit, and Dot's walking figure and back view. Each person is one drawing on the same
+//   frame as Sarah and Keegan (about 20 x 40 at 1x, light from the upper left, dark outline on the shadow side), used at three
+//   sizes:
+//     - hall size, 3x, in the Visitor chat, holding their prop (Dot's flowers, Marco's box, Theo's plant, Priya's leash):
+//         SS.drawNeighbor(c, who, X, Y, S, t, {prop, back})   (Biscuit: {frame, flip})
+//     - the knock bubble and the party card: the head in a face box, 1.25x (Biscuit's at 2x): SS.neighborFace(c, who, x, y, size, t)
+//     - the walking figure, 1x, in the home: SS.neighbor(c, who, x, y, {pose, back, flip, t}), built like SS.person: the walk
+//       splits at the hip (the PEOPLE table), lifts one leg and bobs a pixel; flipped for the other way. Biscuit walks side-on
+//       with frames 0, 1 and 2 and his tail wagging.
+//   Dot's hall drawing stays as it was (SS.drawDot in sprites.js). The art stays in this game: no other game uses these people.
+//   SS.NEIGHBORS: who comes to the door together, keyed like the visitor stories (spec 008): Marco and Jules knock as one, and
+//   Biscuit comes with Priya.
+(function () {
+  var c, X0, Y0, S;
+  var O = '#3b2430';
+  function r(x, y, w, h, col) { c.fillStyle = col; c.fillRect(X0 + x * S, Y0 + y * S, w * S, h * S); }
+  function e(cx, cy, rx, ry, col) { for (var yy = -ry; yy <= ry; yy++) { var hw = Math.round(rx * Math.sqrt(Math.max(0, 1 - (yy * yy) / (ry * ry)))); r(cx - hw, cy + yy, hw * 2 + 1, 1, col); } }
+  function at(ctx, x, y, s) { c = ctx; X0 = x; Y0 = y; S = s; }
+  function eyes(ex, ey, look) { // 2 x 2 dark eyes with a glint; look shifts the glint (Theo glances away)
+    ex.forEach(function (x) { r(x, ey, 2, 2, O); r(x + (look || 0), ey, 1, 1, '#fff'); });
+  }
+
+  // ---------- Marco: late 20s, warm brown skin, short curly top with a fade, tidy mustache, olive chore jacket, khakis ----------
+  var M = { sk: ['#c08a63', '#9e6a47', '#80523a', '#643d2a'], hair: ['#5a4648', '#3a2c2e', '#271d1f'],
+    jk: ['#a3a86a', '#83884d', '#666b3a', '#4b4f2a'], tee: '#f7f3ec', teeSh: '#dcd5cb', kh: ['#e6cfa4', '#d1b585', '#b39668'],
+    box: ['#f0cd93', '#d9a86a', '#b5844a'], tape: '#e8dcbf' };
+  function marco(t, o) {
+    var back = o.back;
+    e(10, 10, 8, 9, O);
+    e(10, 12, 7, 7, M.sk[1]); if (!back) e(8, 11, 4, 4, M.sk[0]);
+    r(2, 10, 2, 3, M.sk[2]); r(16, 10, 2, 3, M.sk[2]); r(2, 10, 1, 1, O); r(17, 12, 1, 1, O);
+    // curly top: a row of tight curls over a short fade at the sides
+    e(10, 5, 7, 4, O); e(10, 5, 6, 3, M.hair[1]);
+    [[5, 3], [8, 2], [11, 2], [14, 3], [6, 5], [10, 4], [13, 5]].forEach(function (p, i) { r(p[0], p[1], 2, 1, i < 4 ? M.hair[0] : M.hair[2]); });
+    r(3, 6, 2, 4, M.hair[2]); r(15, 6, 2, 4, M.hair[2]); r(4, 8, 1, 2, M.sk[2]); r(15, 8, 1, 2, M.sk[3]);
+    if (back) { // the back of the head: curls down to a clean nape
+      e(10, 11, 7, 6, O); e(10, 11, 6, 5, M.hair[1]); e(8, 9, 3, 2, M.hair[0]); [[6, 12], [10, 13], [13, 11]].forEach(function (p) { r(p[0], p[1], 2, 1, M.hair[2]); });
+      r(5, 16, 10, 3, M.sk[2]); r(5, 16, 10, 1, M.hair[2]);
+    } else {
+      r(5, 8, 3, 1, M.hair[2]); r(12, 8, 3, 1, M.hair[2]);
+      eyes([6, 12], 10);
+      r(10, 12, 1, 2, M.sk[2]); r(9, 14, 3, 1, M.sk[2]);
+      r(7, 15, 6, 1, M.hair[1]); r(8, 16, 4, 1, '#fff6ea'); r(7, 16, 1, 1, M.sk[3]); r(12, 16, 1, 1, M.sk[3]); // mustache and a big grin
+      r(5, 17, 1, 1, M.sk[2]); r(14, 17, 1, 1, M.sk[2]); r(9, 18, 2, 1, M.sk[2]);
+    }
+    r(8, 18, 4, 2, M.sk[2]);
+    // olive chore jacket over a white tee
+    r(2, 19, 16, 13, O); r(3, 19, 14, 12, M.jk[1]); r(3, 19, 4, 11, M.jk[0]); r(14, 20, 3, 11, M.jk[2]);
+    if (!back) {
+      r(8, 19, 4, 11, M.tee); r(11, 20, 1, 10, M.teeSh); r(7, 19, 1, 12, M.jk[3]); r(12, 19, 1, 12, M.jk[3]);
+      r(4, 22, 3, 3, M.jk[2]); r(4, 22, 3, 1, M.jk[3]); r(5, 21, 1, 2, '#e7bb4f'); // chest pocket with a carpenter's pencil
+      r(13, 26, 3, 3, M.jk[2]); r(13, 26, 3, 1, M.jk[3]);
+    } else { r(9, 20, 1, 10, M.jk[2]); r(3, 19, 14, 1, M.jk[3]); }
+    r(0, 20, 2, 10, O); r(0, 20, 1, 9, M.jk[1]); r(18, 20, 2, 10, O); r(19, 20, 1, 9, M.jk[2]);
+    r(0, 29, 2, 2, M.sk[1]); r(18, 29, 2, 2, M.sk[2]);
+    r(3, 30, 14, 2, O); r(4, 30, 12, 1, '#5a3a2a'); r(9, 30, 2, 1, '#e7bb4f'); // belt
+    // khakis and white sneakers
+    r(4, 31, 12, 7, O); r(5, 31, 5, 6, M.kh[0]); r(10, 31, 5, 6, M.kh[1]); r(10, 32, 1, 5, M.kh[2]);
+    r(4, 37, 6, 5, O); r(5, 37, 4, 3, '#f3efe8'); r(5, 38, 2, 1, '#fffaf3'); r(5, 41, 5, 1, '#8a7f75');
+    r(10, 37, 6, 5, O); r(11, 37, 4, 3, '#cfc8bd'); r(10, 41, 5, 1, '#8a7f75');
+    if (o.prop && !back) { // a moving box, held in front
+      r(3, 22, 14, 11, O); r(4, 23, 12, 9, M.box[1]); r(4, 23, 12, 2, M.box[0]); r(13, 25, 3, 7, M.box[2]); r(9, 23, 2, 9, M.tape);
+      r(5, 27, 3, 1, '#6b4250'); r(5, 29, 2, 1, '#6b4250'); r(4, 31, 12, 1, M.box[2]);
+      r(2, 26, 2, 3, O); r(2, 26, 1, 2, M.sk[1]); r(16, 26, 2, 3, O); r(16, 26, 1, 2, M.sk[2]);
+    }
+  }
+
+  // ---------- Jules: late 20s, olive skin, dark hair up in a bun with a coral headscarf, lavender sweater over the bump ----------
+  var J = { sk: ['#f4d4b4', '#dfb28e', '#c3936e', '#a37656'], hair: ['#7a5444', '#583a2e', '#3d281f'], scarf: ['#f2958c', '#e46f6a', '#b84f4f'],
+    sw: ['#e3d2f2', '#c9addf', '#a98ac6', '#83679f'], leg: ['#5a4f58', '#463d45', '#332c33'], shoe: ['#9cc1b6', '#7fa7a0', '#5d8580'] };
+  function jules(t, o) {
+    var back = o.back;
+    // the bun, off to one side, and the hair
+    e(14, 2, 3, 2, O); e(14, 2, 2, 1, J.hair[1]); r(13, 1, 2, 1, J.hair[0]);
+    e(10, 10, 8, 8, O); e(10, 10, 7, 7, J.hair[1]); e(8, 7, 4, 3, J.hair[0]);
+    if (back) {
+      e(10, 11, 6, 6, O); e(10, 11, 5, 5, J.hair[1]); e(9, 9, 3, 2, J.hair[0]); r(8, 15, 4, 2, J.hair[2]); r(8, 17, 4, 1, J.sk[2]);
+    } else {
+      e(10, 12, 6, 6, O); e(10, 12, 5, 5, J.sk[1]); e(9, 11, 3, 3, J.sk[0]);
+      r(4, 8, 3, 2, J.hair[1]); r(13, 8, 3, 2, J.hair[2]); r(9, 6, 3, 2, J.hair[1]); // soft part and wisps
+      eyes([7, 12], 11); r(6, 10, 1, 1, O); r(14, 10, 1, 1, O);
+      r(5, 14, 1, 1, '#eb9e98'); r(15, 14, 1, 1, '#eb9e98'); r(10, 13, 1, 1, J.sk[2]);
+      r(9, 15, 3, 1, '#c8707c'); r(8, 14, 1, 1, '#a85a66'); r(12, 14, 1, 1, '#a85a66');
+      r(4, 13, 1, 1, '#e7bb4f'); r(16, 13, 1, 1, '#e7bb4f');
+    }
+    r(3, 8, 2, 8, J.hair[2]); r(15, 8, 2, 8, J.hair[2]); r(3, 15, 1, 2, J.hair[2]); r(16, 15, 1, 2, J.hair[2]);
+    // coral headscarf tied across the top, knot showing on the left
+    r(3, 4, 14, 3, O); r(4, 4, 12, 2, J.scarf[1]); r(4, 4, 5, 1, J.scarf[0]); r(13, 5, 3, 1, J.scarf[2]);
+    [[6, 5], [10, 4], [14, 5]].forEach(function (p) { r(p[0], p[1], 1, 1, '#fff6ea'); });
+    r(2, 3, 2, 2, O); r(2, 3, 1, 1, J.scarf[0]); r(1, 5, 2, 2, O); r(1, 5, 1, 1, J.scarf[1]);
+    r(8, 17, 4, 2, J.sk[2]);
+    // an oversized lavender sweater, round over the baby bump
+    r(3, 18, 14, 9, O); r(4, 18, 12, 9, J.sw[1]); r(4, 18, 5, 8, J.sw[0]); r(13, 19, 3, 8, J.sw[2]);
+    if (!back) { r(8, 18, 4, 1, J.sw[3]); r(9, 19, 2, 1, J.sk[2]); }
+    e(10, 28, 7, 5, O); e(10, 28, 6, 4, J.sw[1]);
+    if (!back) { e(8, 27, 3, 2, J.sw[0]); r(14, 27, 2, 4, J.sw[2]); r(12, 31, 3, 1, J.sw[2]); }
+    else { r(4, 27, 12, 5, J.sw[1]); r(13, 27, 3, 5, J.sw[2]); }
+    r(4, 32, 12, 1, J.sw[3]);
+    r(1, 19, 2, 11, O); r(1, 19, 1, 10, J.sw[0]); r(17, 19, 2, 11, O); r(18, 19, 1, 10, J.sw[2]);
+    if (!back) { r(4, 27, 3, 2, O); r(5, 27, 3, 1, J.sk[1]); r(5, 28, 2, 1, J.sk[2]); } // her hand resting on the bump
+    else r(1, 29, 2, 2, J.sk[1]);
+    r(17, 29, 2, 2, J.sk[2]);
+    // leggings and sage slip-ons
+    r(5, 33, 10, 5, O); r(6, 33, 3, 5, J.leg[0]); r(11, 33, 3, 5, J.leg[1]); r(9, 33, 2, 4, J.leg[2]);
+    r(4, 37, 6, 3, O); r(5, 37, 4, 2, J.shoe[0]); r(5, 39, 4, 1, J.shoe[2]);
+    r(10, 37, 6, 3, O); r(11, 37, 4, 2, J.shoe[1]); r(11, 39, 4, 1, J.shoe[2]);
+  }
+
+  // ---------- Theo: shy painter. Mustard beanie, shaggy fringe, striped tee, paint-flecked denim overalls, a little plant ----------
+  var T = { sk: ['#fde3d3', '#f2c8b3', '#dca792', '#c08b78'], hair: ['#e9d49a', '#cbb06c', '#a68b4b', '#7b6536'],
+    hat: ['#f3d38a', '#e7b75f', '#c78f3e', '#9a6a2a'], tee: '#f3ead8', stripe: '#6b86a6', ov: ['#9dbbd8', '#7896bb', '#5c789c', '#435a78'],
+    boot: ['#a8775a', '#8a5d44', '#6b4632'] };
+  function theo(t, o) {
+    var back = o.back;
+    e(10, 11, 8, 8, O); e(10, 11, 7, 7, T.hair[2]);
+    if (back) {
+      e(10, 12, 6, 6, O); e(10, 12, 5, 5, T.hair[1]); e(8, 10, 3, 2, T.hair[0]); [[5, 15], [9, 17], [13, 15]].forEach(function (p) { r(p[0], p[1], 3, 2, O); r(p[0], p[1], 2, 1, T.hair[2]); });
+      r(7, 18, 6, 1, T.sk[2]);
+    } else {
+      e(10, 13, 6, 6, O); e(10, 13, 5, 5, T.sk[1]); e(9, 12, 3, 3, T.sk[0]);
+      eyes([7, 12], 12, 1); // glancing off to the side, a bit shy
+      r(5, 15, 2, 1, '#f2a0a0'); r(14, 15, 2, 1, '#f2a0a0'); r(10, 14, 1, 1, T.sk[2]);
+      r(9, 16, 2, 1, '#b86a62'); r(11, 15, 1, 1, '#b86a62');
+      // the shaggy fringe, falling over one brow
+      r(5, 8, 8, 3, T.hair[1]); r(6, 8, 3, 1, T.hair[0]); r(5, 11, 2, 1, T.hair[2]); r(9, 11, 3, 1, T.hair[2]); r(12, 9, 2, 2, T.hair[2]);
+      r(4, 9, 1, 6, T.hair[2]); r(15, 9, 2, 6, T.hair[3]); r(3, 13, 2, 3, T.hair[2]); r(15, 14, 2, 2, T.hair[3]);
+    }
+    // mustard beanie with a folded cuff
+    e(10, 4, 7, 4, O); e(10, 4, 6, 3, T.hat[1]); e(8, 3, 3, 1, T.hat[0]); r(13, 3, 3, 3, T.hat[2]);
+    r(2, 6, 16, 3, O); r(3, 6, 14, 2, T.hat[2]); r(3, 6, 6, 1, T.hat[1]); [5, 8, 11, 14].forEach(function (x) { r(x, 6, 1, 2, T.hat[3]); });
+    r(8, 19, 4, 1, T.sk[2]);
+    // striped long-sleeve tee under denim overalls
+    r(3, 20, 14, 11, O); r(4, 20, 12, 10, T.tee); for (var y = 21; y < 30; y += 2) r(4, y, 12, 1, T.stripe);
+    r(1, 21, 2, 10, O); r(1, 21, 1, 9, T.tee); r(17, 21, 2, 10, O); r(18, 21, 1, 9, '#ddd0b8');
+    for (var y2 = 22; y2 < 30; y2 += 2) { r(1, y2, 1, 1, T.stripe); r(18, y2, 1, 1, '#4f6680'); }
+    r(1, 30, 2, 2, T.sk[1]); r(17, 30, 2, 2, T.sk[2]);
+    if (!back) {
+      r(5, 20, 2, 5, T.ov[2]); r(13, 20, 2, 5, T.ov[3]); r(5, 23, 1, 1, '#e7bb4f'); r(14, 23, 1, 1, '#e7bb4f');
+      r(5, 24, 10, 6, O); r(6, 24, 8, 6, T.ov[1]); r(6, 24, 3, 6, T.ov[0]); r(12, 25, 2, 5, T.ov[2]); r(8, 25, 4, 2, T.ov[2]); // bib and pocket
+    } else { r(5, 20, 2, 10, T.ov[2]); r(13, 20, 2, 10, T.ov[3]); r(7, 22, 6, 1, T.ov[2]); }
+    r(4, 30, 12, 7, O); r(5, 30, 5, 6, T.ov[1]); r(5, 30, 2, 6, T.ov[0]); r(10, 30, 5, 6, T.ov[2]); r(10, 31, 1, 5, T.ov[3]);
+    r(5, 35, 5, 1, T.ov[0]); r(10, 35, 5, 1, T.ov[1]); // rolled cuffs
+    // paint flecks
+    [[7, 26, '#e46f8b'], [11, 28, '#ffd56b'], [6, 32, '#7fa7a0'], [12, 33, '#e46f8b'], [8, 34, '#ffd56b'], [13, 21, '#e46f8b']].forEach(function (p) { if (!back || p[1] > 29) r(p[0], p[1], 1, 1, p[2]); });
+    r(4, 36, 6, 5, O); r(5, 36, 4, 3, T.boot[0]); r(5, 36, 2, 1, '#c9997a'); r(5, 40, 5, 1, T.boot[2]);
+    r(10, 36, 6, 5, O); r(11, 36, 4, 3, T.boot[1]); r(10, 40, 5, 1, T.boot[2]);
+    if (o.prop && !back) { // a little potted plant, held close
+      r(12, 22, 3, 3, '#437a47'); r(15, 21, 2, 3, '#6aa361'); r(13, 20, 2, 2, '#8fc47b'); r(16, 20, 1, 1, '#8fc47b');
+      r(11, 25, 7, 6, O); r(12, 25, 5, 5, '#d98a6f'); r(12, 25, 5, 1, '#e8a28c'); r(15, 26, 2, 4, '#b86a55');
+      r(10, 27, 2, 2, T.sk[1]); r(17, 27, 2, 2, T.sk[2]);
+    }
+  }
+
+  // ---------- Priya: ER nurse. Long black side braid, teal scrubs with a badge, rose sneakers, Biscuit's leash ----------
+  var Pr = { sk: ['#e4b48d', '#c99068', '#ab7451', '#8a5a3c'], hair: ['#5a4440', '#3a2a27', '#261b19'],
+    sc: ['#9ad6cd', '#66b8ae', '#46958c', '#2f706a'], shoe: ['#f39bb0', '#e46f8b', '#b44f63'], leash: '#e46f6a' };
+  function braid(x0) { // a slim three-strand braid, 3 px wide: crossing plaits that alternate light and dark, a rose tie, a small tuft
+    for (var y = 16; y < 27; y++) { var k = (y - 16) % 3; r(x0 - 1, y, 3, 1, O); r(x0, y, 1, 1, k === 0 ? Pr.hair[0] : k === 1 ? Pr.hair[1] : Pr.hair[2]); if (k === 0) r(x0 - 1, y, 1, 1, Pr.hair[1]); }
+    r(x0 - 1, 27, 3, 1, O); r(x0, 27, 1, 1, Pr.shoe[1]);
+    r(x0 - 1, 28, 3, 2, O); r(x0, 28, 1, 1, Pr.hair[1]); r(x0 - 1, 30, 1, 1, O); r(x0 + 1, 30, 1, 1, O);
+  }
+  function priya(t, o) {
+    var back = o.back;
+    e(10, 10, 8, 8, O); e(10, 10, 7, 7, Pr.hair[1]); e(8, 6, 4, 2, Pr.hair[0]); r(10, 3, 1, 4, Pr.hair[2]);
+    if (back) {
+      e(10, 11, 6, 6, O); e(10, 11, 5, 5, Pr.hair[1]); e(8, 9, 3, 2, Pr.hair[0]); r(7, 15, 6, 3, Pr.hair[1]); r(7, 17, 6, 1, Pr.hair[2]);
+    } else {
+      e(10, 12, 6, 6, O); e(10, 12, 5, 5, Pr.sk[1]); e(9, 11, 3, 3, Pr.sk[0]);
+      r(5, 7, 5, 2, Pr.hair[1]); r(11, 7, 5, 2, Pr.hair[2]); r(4, 9, 2, 5, Pr.hair[1]); r(15, 9, 2, 5, Pr.hair[2]);
+      r(6, 9, 3, 1, Pr.hair[2]); r(12, 9, 3, 1, Pr.hair[2]);
+      eyes([7, 12], 11); r(7, 13, 2, 1, Pr.sk[2]); r(12, 13, 2, 1, Pr.sk[2]); // a night shift shows under the eyes
+      r(10, 13, 1, 1, Pr.sk[2]); r(8, 15, 4, 1, '#9c4f58'); r(9, 16, 2, 1, Pr.sk[2]);
+      r(4, 13, 1, 1, '#e7bb4f'); r(16, 13, 1, 1, '#e7bb4f');
+    }
+    r(8, 17, 4, 2, Pr.sk[2]);
+    // teal scrubs: V neck, chest pocket with a pen, a badge on a rose lanyard
+    r(3, 19, 14, 12, O); r(4, 19, 12, 11, Pr.sc[1]); r(4, 19, 4, 10, Pr.sc[0]); r(13, 20, 3, 10, Pr.sc[2]);
+    if (!back) {
+      r(8, 19, 4, 1, Pr.sk[2]); r(9, 20, 2, 1, Pr.sk[2]); r(8, 20, 1, 1, Pr.sc[3]); r(11, 20, 1, 1, Pr.sc[3]); r(9, 21, 2, 1, Pr.sc[3]);
+      r(5, 23, 3, 3, Pr.sc[2]); r(5, 23, 3, 1, Pr.sc[3]); r(6, 22, 1, 2, '#e46f8b');
+      r(7, 19, 1, 4, Pr.shoe[1]); r(12, 19, 1, 4, Pr.shoe[1]); r(8, 23, 1, 1, Pr.shoe[1]); r(11, 23, 1, 1, Pr.shoe[1]); r(9, 24, 2, 1, Pr.shoe[1]);
+      r(9, 25, 3, 3, '#fff6ea'); r(9, 25, 3, 1, '#9cc1b6'); r(10, 27, 1, 1, '#c9bfb2');
+    } else r(4, 19, 12, 1, Pr.sc[2]);
+    r(1, 20, 2, 4, O); r(1, 20, 1, 3, Pr.sc[0]); r(17, 20, 2, 4, O); r(18, 20, 1, 3, Pr.sc[2]);
+    r(1, 24, 2, 6, O); r(1, 24, 1, 5, Pr.sk[1]); r(17, 24, 2, 6, O); r(18, 24, 1, 5, Pr.sk[2]);
+    r(1, 29, 2, 2, Pr.sk[1]); r(17, 29, 2, 2, Pr.sk[2]);
+    if (back) braid(5); else braid(15);
+    // scrub pants and rose sneakers
+    r(4, 30, 12, 6, O); r(5, 30, 5, 5, Pr.sc[1]); r(5, 30, 2, 5, Pr.sc[0]); r(10, 30, 5, 5, Pr.sc[2]); r(10, 31, 1, 4, Pr.sc[3]);
+    if (!back) { r(9, 30, 1, 2, '#fff6ea'); r(11, 30, 1, 2, '#fff6ea'); }
+    r(4, 35, 6, 4, O); r(5, 35, 4, 2, Pr.shoe[0]); r(5, 35, 2, 1, '#ffd0dc'); r(5, 38, 5, 1, '#fff6ea');
+    r(10, 35, 6, 4, O); r(11, 35, 4, 2, Pr.shoe[1]); r(10, 38, 5, 1, '#e8dccd');
+    if (o.prop && !back) { r(18, 28, 2, 1, Pr.leash); r(19, 29, 1, 3, Pr.leash); r(18, 31, 1, 1, Pr.leash); } // the leash loop in her hand
+  }
+
+  // ---------- Dot: her visitor-v1 drawing (SS.drawDot in sprites.js), plus a back view for walking ----------
+  var D = { hair: ['#f4f1f5', '#d9d3dc', '#b5adb9'], card: ['#9cc1a0', '#7fa784', '#5d8565'], sk: ['#f6d2b8', '#e8b898', '#cf9a7c'] };
+  function dot(t, o) {
+    SS.drawDot(c, X0, Y0, S, o.back ? 1 : t, !o.prop);
+    if (!o.back) return;
+    e(10, 12, 6, 6, O); e(10, 12, 5, 5, D.hair[1]); e(9, 10, 3, 2, D.hair[0]); r(7, 15, 6, 2, D.hair[2]); r(8, 17, 4, 1, D.sk[2]);
+    r(4, 20, 12, 11, D.card[1]); r(4, 20, 4, 10, D.card[0]); r(13, 21, 3, 10, D.card[2]); r(4, 20, 12, 1, D.card[2]); r(9, 21, 1, 9, D.card[2]);
+    r(12, 20, 2, 3, '#f39bb0'); // the scarf's tail, at the back now
+  }
+
+  // ---------- Biscuit: Priya's goofy rescue dog. Side view facing left, 24 x 18. frame 0 stand, 1 and 2 walk ----------
+  var B = { fur: ['#f6d7a4', '#e3ad66', '#c38845', '#96622c'], white: '#fff6ea', whiteSh: '#e8dccd', collar: '#e46f6a', tag: '#e7bb4f' };
+  function biscuit(t, o) {
+    var f = o.frame || 0, wag = (t % 2) ? 1 : 0, bob = f === 2 ? 1 : 0;
+    function leg(x, lift, col) { r(x, 13 - lift, 3, 5, O); r(x + 1, 13 - lift, 1, 4, col); r(x, 17 - lift, 3, 1, O); r(x + 1, 16 - lift, 1, 1, B.white); }
+    // far legs (darker), then body
+    leg(10, f === 1 ? 1 : 0, B.fur[2]); leg(19, f === 2 ? 1 : 0, B.fur[2]);
+    // tail, up and wagging
+    var tx = 21 + wag; r(tx, 3 + bob, 2, 6, O); r(tx + 1, 4 + bob, 1, 4, B.fur[1]); r(tx + 1, 2 + bob, 2, 2, O); r(tx + 1, 3 + bob, 1, 1, B.white);
+    e(15, 10 + bob, 8, 4, O); e(15, 10 + bob, 7, 3, B.fur[1]); e(14, 9 + bob, 5, 1, B.fur[0]); r(10, 12 + bob, 11, 1, B.fur[2]); r(19, 8 + bob, 3, 4, B.fur[2]);
+    // near legs
+    leg(8, f === 2 ? 1 : 0, B.fur[1]); leg(17, f === 1 ? 1 : 0, B.fur[1]);
+    // head, one ear up and one flopped
+    r(8, 0 + bob, 3, 4, O); r(9, 1 + bob, 1, 2, B.fur[2]);
+    e(6, 7 + bob, 5, 5, O); e(6, 7 + bob, 4, 4, B.fur[1]); e(5, 5 + bob, 2, 2, B.fur[0]);
+    r(9, 3 + bob, 4, 5, O); r(10, 4 + bob, 2, 3, B.fur[3]);
+    r(0, 7 + bob, 5, 5, O); r(1, 7 + bob, 4, 4, B.white); r(1, 10 + bob, 4, 1, B.whiteSh); r(0, 7 + bob, 2, 2, O); r(1, 7 + bob, 1, 1, '#7a5a60');
+    r(2, 11 + bob, 2, 2, '#e46f8b'); r(2, 12 + bob, 2, 1, '#b44f63'); // tongue out
+    r(4, 5 + bob, 2, 2, O); r(4, 5 + bob, 1, 1, '#fff');
+    r(5, 11 + bob, 4, 3, B.white); r(6, 13 + bob, 2, 1, B.whiteSh);
+    r(6, 10 + bob, 5, 1, B.collar); r(7, 11 + bob, 1, 1, B.tag);
+  }
+
+  // ---------- the frames: drawn once at 1x, then posed the same way as SS.person in sprites.js ----------
+  var PEOPLE = SS.NEIGHBOR_INFO = {
+    dot: { fn: dot, w: 20, h: 40, hip: 34, name: 'DOT' },
+    marco: { fn: marco, w: 20, h: 42, hip: 33, name: 'MARCO' },
+    jules: { fn: jules, w: 20, h: 40, hip: 34, name: 'JULES' },
+    theo: { fn: theo, w: 20, h: 41, hip: 33, name: 'THEO' },
+    priya: { fn: priya, w: 20, h: 39, hip: 32, name: 'PRIYA' },
+    biscuit: { dog: true, w: 24, h: 18, name: 'BISCUIT' }
+  };
+  // who comes to the door together, keyed like the visitor stories (spec 008): one knock bubble, a face box each
+  SS.NEIGHBORS = {
+    dot: { people: ['dot'], faces: ['dot'] },
+    'marco-jules': { people: ['marco', 'jules'], faces: ['marco', 'jules'] },
+    theo: { people: ['theo'], faces: ['theo'] },
+    priya: { people: ['priya'], dog: 'biscuit', faces: ['priya', 'biscuit'] }
+  };
+  var CACHE = {};
+  function cv(w, h) { var k = document.createElement('canvas'); k.width = w; k.height = h; return k; }
+  function baseImg(who, back) {
+    var key = who + (back ? 'B' : 'F'); if (CACHE[key]) return CACHE[key];
+    var p = PEOPLE[who], k = cv(p.w + 2, p.h + 2), g = k.getContext('2d');
+    at(g, 1, 1, 1); p.fn(1, { back: back, prop: false });   // (t 1: Dot's eyes open)
+    return (CACHE[key] = k);
+  }
+  // a pose from the base drawing, as sprites.js builds Sarah's: the walk lifts one leg and bobs the body a pixel
+  function posed(who, pose, back) {
+    if (pose !== 'walk1' && pose !== 'walk2') pose = 'stand';
+    var key = who + pose + (back ? 'B' : 'F'); if (CACHE[key]) return CACHE[key];
+    var p = PEOPLE[who], b = baseImg(who, back), W = b.width, H = b.height, hip = p.hip + 1, k = cv(W, H), g = k.getContext('2d'), mid = Math.floor(W / 2);
+    if (pose === 'stand') g.drawImage(b, 0, 0);
+    else {
+      g.drawImage(b, 0, 0, W, hip, 0, 1, W, hip);
+      var lift = pose === 'walk1' ? 0 : mid;
+      g.drawImage(b, 0, hip, mid, H - hip, 0, hip - (lift === 0 ? 1 : 0), mid, H - hip);
+      g.drawImage(b, mid, hip, W - mid, H - hip, mid, hip - (lift === mid ? 1 : 0), W - mid, H - hip);
+    }
+    return (CACHE[key] = k);
+  }
+  function dogImg(frame, wag) {
+    var key = 'dog' + frame + wag; if (CACHE[key]) return CACHE[key];
+    var k = cv(26, 20), g = k.getContext('2d'); at(g, 1, 1, 1); biscuit(wag, { frame: frame }); return (CACHE[key] = k);
+  }
+  SS.neighborPosed = posed; SS.dogImg = dogImg;
+
+  // the walking figure in the home, 1x: x, y is where the feet touch the floor (as SS.person)
+  SS.neighbor = function (ctx, who, x, y, o) {
+    o = o || {};
+    var t = o.t !== undefined ? o.t : performance.now(), img, dx, dy;
+    if (PEOPLE[who].dog) {
+      var frame = o.pose === 'walk1' ? 1 : o.pose === 'walk2' ? 2 : 0;
+      img = dogImg(frame, Math.floor(t / 200) % 2);
+      ctx.fillStyle = 'rgba(90,45,40,.25)'; ctx.beginPath(); ctx.ellipse(x, y, 10, 3, 0, 0, 7); ctx.fill();
+      dx = Math.round(x - img.width / 2); dy = Math.round(y - img.height + 2);
+    } else {
+      img = posed(who, o.pose, o.back);
+      var bob = (o.pose || 'stand') === 'stand' && window.StudioRig && StudioRig.idle(t, who.length) ? 1 : 0;
+      ctx.fillStyle = 'rgba(90,45,40,.25)'; ctx.beginPath(); ctx.ellipse(x, y, 8, 3, 0, 0, 7); ctx.fill();
+      dx = Math.round(x - img.width / 2); dy = Math.round(y - img.height + 2 + bob);
+    }
+    if (o.flip) { ctx.save(); ctx.translate(dx + img.width, dy); ctx.scale(-1, 1); ctx.drawImage(img, 0, 0); ctx.restore(); }
+    else ctx.drawImage(img, dx, dy);
+  };
+  // the hall size (3x in the Visitor chat), or any size: drawn straight from the drawing, with the prop
+  SS.drawNeighbor = function (ctx, who, X, Y, s, t, o) {
+    o = o || {};
+    if (PEOPLE[who].dog) {
+      if (o.flip) { ctx.save(); ctx.translate(X + 24 * s, Y); ctx.scale(-1, 1); at(ctx, 0, 0, s); biscuit(t || 0, o); ctx.restore(); }
+      else { at(ctx, X, Y, s); biscuit(t || 0, o); }
+      return;
+    }
+    at(ctx, X, Y, s); PEOPLE[who].fn(t || 0, o);
+  };
+  // a face box (the knock bubble's 26 px, the party card's 24 px): the head at 1.25x, Biscuit's at 2x, on a sage backing
+  SS.neighborFace = function (ctx, who, x, y, size, t) {
+    size = size || 26;
+    ctx.save(); ctx.beginPath(); ctx.rect(x, y, size, size); ctx.clip();
+    ctx.fillStyle = '#e6efdf'; ctx.fillRect(x, y, size, size);
+    var ox = size >= 26 ? -2 : -1;
+    if (who === 'biscuit') { at(ctx, x + (size >= 26 ? 1 : 0), y + 1, 2); biscuit(t || 0, { frame: 0 }); }
+    else { at(ctx, x + ox, y + (who === 'theo' ? -1 : 0), 1.25); PEOPLE[who].fn(t || 1, { prop: false }); }
+    ctx.restore();
+  };
+  // the knock bubble at the door (visitor-v1, neighbors-v1): one face box per visitor, then KNOCK KNOCK. Returns its size.
+  SS.knockBubble = function (ctx, x, y, faces, t) {
+    var P = SS.P, w = 8 + faces.length * 28 + 38;
+    SS.card(x, y, w, 34);
+    ctx.fillStyle = P.tray; ctx.beginPath(); ctx.moveTo(x + 14, y + 33); ctx.lineTo(x + 26, y + 33); ctx.lineTo(x + 20, y + 42); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = P.rose; ctx.beginPath(); ctx.moveTo(x + 14, y + 33.5); ctx.lineTo(x + 20, y + 42); ctx.lineTo(x + 26, y + 33.5); ctx.stroke();
+    faces.forEach(function (f, i) { SS.neighborFace(ctx, f, x + 4 + i * 28, y + 4, 26, t); });
+    var j = t % 2, tx = x + 8 + faces.length * 28;
+    SS.txt('KNOCK', tx - 2, y + 8 + j, P.ink, 6); SS.txt('KNOCK', tx, y + 19 - j, P.ink, 6);
+    return [w, 42];
+  };
+  // the hall in the Visitor chat: the visitor, or the two of them, holding their props; Biscuit beside Priya on the leash
+  SS.drawHallVisitor = function (ctx, key, feet, t) {
+    var N = SS.NEIGHBORS[key] || { people: [key] }, sh = function (x, w) { ctx.fillStyle = 'rgba(90,45,40,.25)'; ctx.beginPath(); ctx.ellipse(x, feet, w / 2, w / 6, 0, 0, 7); ctx.fill(); };
+    if (key === 'dot') { sh(160, 46); SS.drawDot(ctx, 130, feet - 120, 3, t); return; }
+    if (N.people.length === 2) { // Marco and Jules, side by side
+      N.people.forEach(function (who, i) { var x = 104 + i * 70; sh(x + 30, 46); SS.drawNeighbor(ctx, who, x, feet - PEOPLE[who].h * 3 + 3, 3, t, { prop: true }); });
+      return;
+    }
+    var who = N.people[0], px = N.dog ? 98 : 130;
+    sh(px + 30, 46); SS.drawNeighbor(ctx, who, px, feet - PEOPLE[who].h * 3 + 3, 3, t, { prop: true });
+    if (N.dog) { // Biscuit at the same 3x, on the leash (neighbors-v1)
+      var dx = 164, dy = feet - 17 * 3; sh(dx + 36, 60); SS.drawNeighbor(ctx, N.dog, dx, dy, 3, t, { frame: 0 });
+      ctx.strokeStyle = '#e46f6a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(px + 19 * 3 + 1, feet - 39 * 3 + 32 * 3); ctx.quadraticCurveTo(px + 66, feet - 10, dx + 8 * 3, dy + 11 * 3); ctx.stroke(); ctx.lineWidth = 1;
+    }
+  };
 })();
 
 </script>
@@ -4140,13 +4496,14 @@ var SS = window.SS = window.SS || {};
       var pose = walking ? (beat === 0 ? 'walk1' : beat === 2 ? 'walk2' : (a.kind === 'cat' ? 'walk2' : 'stand')) : a.pose;
       // facings are kept in the home's own directions; the view turns them (view.js). Standing still, people face the front
       var fc = SS.vface(a.flip, walking && a.back);
-      if (a.kind === 'person' && !walking && fc.back) fc = { flip: !fc.flip, back: false };   // standing or sitting still, people show their faces, as they always have, turned the nearer way
+      if (a.kind !== 'cat' && !walking && fc.back) fc = { flip: !fc.flip, back: false };   // standing or sitting still, people show their faces, as they always have, turned the nearer way
       var lieAt = null;
       if (a.kind === 'person' && pose === 'lie' && a.on && SS.G && SS.G.W.byUid[a.on] && SS.G.W.def(SS.G.W.byUid[a.on]).use === 'bed') lieAt = drawLie(c, a, SS.G.W.byUid[a.on], fc.flip);
       else if (a.kind === 'person' && pose === 'bath') drawBath(c, a, p, fc.flip);
-      else if (a.kind === 'person') SS.person(c, a.who, p[0], p[1], { pose: pose, back: fc.back, flip: fc.flip, t: performance.now(), arms: walking ? null : a.arms, seatH: a.z || 0 });
+      else if (a.kind === 'dog') SS.neighbor(c, a.who, p[0], p[1], { pose: walking ? (beat === 0 ? 'walk1' : beat === 2 ? 'walk2' : 'stand') : 'stand', flip: !SS.vface(a.flip, a.back).flip });   // Biscuit is drawn facing left, the cats right
+      else if (a.kind !== 'cat') SS.person(c, a.who, p[0], p[1], { pose: pose, back: fc.back, flip: fc.flip, t: performance.now(), arms: walking ? null : a.arms, seatH: a.z || 0 });   // Sarah, Keegan, and party guests (party.js)
       else SS.cat(c, a.who, p[0], p[1], { pose: walking ? (beat < 2 ? 'walk1' : 'walk2') : a.pose, flip: SS.vface(a.flip, a.back).flip, hat: SS.G && (SS.G.xmasDay || SS.G.partyHat), bow: a.who === 'ralph' && SS.G && SS.G.save && !!SS.G.save.ralphBow });
-      var headY = p[1] - (a.kind === 'cat' ? 22 : (a.pose === 'sit' ? (a.who === 'sarah' ? 32 : 36) : a.pose === 'lie' ? 16 : a.pose === 'bath' ? 34 : 42));
+      var headY = p[1] - (a.kind === 'cat' || a.kind === 'dog' ? 22 : (a.pose === 'sit' ? (a.who === 'sarah' ? 32 : 36) : a.pose === 'lie' ? 16 : a.pose === 'bath' ? 34 : 42));
       a.lieHead = lieAt;   // where her head rests on screen (the checks read it)
       if (lieAt) { p = [lieAt[0], p[1]]; headY = lieAt[1]; }   // in bed: bubbles and the bar sit over the head on the pillow
       if (a.bar) { // the slim progress bar over her head
@@ -4441,8 +4798,12 @@ var SS = window.SS = window.SS || {};
       if (a.on && !G.W.byUid[a.on]) getUp(G.W, a);   // her seat was moved or put away
     });
     if (G.mode === 'life') { runActions(G, dt); SS.tickNeeds(G, dt); keeganDay(G, dt); SS.tickPhone(G, dt); }
+    if (G.party) SS.partyTick(G, dt);   // guests arriving and mingling (party.js)
   };
   SS.agentGetUp = function (G, a) { getUp(G.W, a); };
+  // party guests (party.js): a new walking figure in the home, and walking one to the nearest tile that passes goal(f, x, y)
+  SS.addAgent = function (G, who, kind, f, x, y) { var a = Agent(who, kind, f, x, y); G.agents.push(a); return a; };
+  SS.walkAgent = function (G, a, goal) { return walkTo(G.W, a, goal); };
   SS.seatSarah = function (G, p, pose) { seatOn(G.W, G.people.sarah, p, pose); };
 
   // ---------- Sarah's actions (spec 006, part B, Starter actions) ----------
@@ -5983,11 +6344,14 @@ var SS = window.SS = window.SS || {};
   function hit(G, x, y, w, h, fn) { G.hits.push({ x: x, y: y, w: w, h: h, fn: fn }); }
   function heart(c, x, y, on) { var col = on ? P.rose : '#e8dccd'; R(x + 1, y, 2, 1, col); R(x + 4, y, 2, 1, col); R(x, y + 1, 7, 2, col); R(x + 1, y + 3, 5, 1, col); R(x + 2, y + 4, 3, 1, col); R(x + 3, y + 5, 1, 1, col); }
   function bigHeart(c, x, y, on) { var col = on ? P.rose : '#e8dccd', s = 3; [[1, 0, 2, 1], [4, 0, 2, 1], [0, 1, 7, 2], [1, 3, 5, 1], [2, 4, 3, 1], [3, 5, 1, 1]].forEach(function (q) { R(x + q[0] * s, y + q[1] * s, q[2] * s, q[3] * s, col); }); }
-  // a neighbor's picture: Dot as drawn (visitor-v1); the others wait for their drawings (spec 008), so a soft card with initials
+  // a neighbor's picture: Dot as drawn (visitor-v1); the others from neighbors-v1 (neighbors.js)
   function portrait(G, who, x, y, w, h) {
-    var c = G.c; R(x, y, w, h, '#3b2430'); R(x + 1, y + 1, w - 2, h - 2, who === 'dot' ? '#cfe3d3' : '#f1dcc8');
+    var c = G.c; R(x, y, w, h, '#3b2430'); R(x + 1, y + 1, w - 2, h - 2, '#cfe3d3');
     if (who === 'dot') { c.save(); c.beginPath(); c.rect(x + 1, y + 1, w - 2, h - 2); c.clip(); var S = Math.max(1, Math.floor((w - 4) / 20)); SS.drawDot(c, x + Math.round((w - 20 * S) / 2), y + 3, S, G.t, true); c.restore(); return; }
-    var ini = { mj: 'M&J', theo: 'T', priya: 'P' }[who]; txt(ini, x + w / 2, y + h / 2 - 4, P.soft, who === 'mj' ? 6 : 9, 'center');
+    // the others' faces from neighbors-v1: Marco and Jules side by side
+    var faces = { mj: ['marco', 'jules'], theo: ['theo'], priya: ['priya'] }[who] || []; c.save(); c.beginPath(); c.rect(x + 1, y + 1, w - 2, h - 2); c.clip();
+    faces.forEach(function (f, i) { var S = Math.max(1, Math.floor((w - 4) / 20 / faces.length * 2) / 2); SS.drawNeighbor(c, f, x + Math.round((w - 20 * S * faces.length) / 2) + i * 20 * S, y + 3, S, G.t, {}); });
+    c.restore();
   }
   SS.drawGigOffer = function (G, W, H) {
     var c = G.c, m = G.menu, o = POOL[m.offers[m.cur]], wh = WHO[o.who];
@@ -6332,7 +6696,9 @@ var SS = window.SS = window.SS || {};
 
   // ---------- the Start menu (start-menu-v1) ----------
   var ROWS = [['BACK TO HOME', 'home'], ['PEOPLE', 'people', 1], ['HOMES', 'homes', 1], ['FAVORITES', 'fav', 1], ['CAMERA', 'camera'], ['MEMORY BOOK', 'book', 1], ['MAKE A BACKUP', 'backup'], ['TITLE', 'title']];
-  SS.MENU_ROWS = ROWS;
+  // Sandbox adds Throw a party, before Make a backup (spec 009, part C)
+  SS.menuRows = function (G) { if (!G || G.mode !== 'sandbox') return ROWS; var r = ROWS.slice(); r.splice(6, 0, ['THROW A PARTY', 'party']); return r; };
+  Object.defineProperty(SS, 'MENU_ROWS', { get: function () { return SS.menuRows(SS.G); } });
   SS.drawMenu = function (G, W, H) {
     var c = G.c, m = G.menu;
     if (m.kind === 'book') return SS.drawBook(G, W, H);   // the memory book (book.js)
@@ -6345,10 +6711,11 @@ var SS = window.SS = window.SS || {};
     if (m.kind === 'creator') return SS.drawCreator(G, W, H);   // the Creator (creator.js)
     if (m.kind === 'people') return SS.drawPeople(G, W, H);
     if (m.kind === 'visit') return SS.drawVisit(G, W, H);   // a visitor's chat in the front hall (visitors.js)
+    if (m.kind === 'party') return SS.drawPartyCard(G, W, H);   // the Party card (party.js)
     R(0, 0, W, H, 'rgba(34,18,28,.62)');   // the home dims and holds still behind the menu
     hit(G, 0, 0, W, H, function () { G.closeMenu(); });
     if (m.kind === 'start') {
-      var rh = H < 250 ? 15 : 17, w = 184, h = 22 + ROWS.length * rh + 18, x = (W - w) / 2, y = Math.max(4, Math.round((H - h) / 2) - 6);
+      var ROWS = SS.menuRows(G), rh = H < 250 ? 15 : 17, w = 184, h = 22 + ROWS.length * rh + 18, x = (W - w) / 2, y = Math.max(4, Math.round((H - h) / 2) - 6);
       SS.frame(x, y, w, h); SS.header(x, y, w, 'MENU', G.mode === 'life' ? 'LIFE' : 'SANDBOX');
       hit(G, x, y, w, h, function () {}, { block: true });
       ROWS.forEach(function (r, i) {
@@ -7988,7 +8355,7 @@ var SS = window.SS = window.SS || {};
   // ---------- the knock ----------
   // who's due: Dot on her first day, then one story visit a day; after the story, now and then with an ordinary gig
   SS.visitorDue = function (G) {
-    if (G.mode !== 'life' || G.away || G.gig) return null;
+    if (G.mode !== 'life' || G.away || G.gig || G.party) return null;   // no knocks during a party
     var v = V(G, 'dot'); if (v.last === today()) return null;
     return 'dot';
   };
@@ -8068,10 +8435,9 @@ var SS = window.SS = window.SS || {};
     var door = null; Wd.walls[0].forEach(function (s) { if (s.op === 'door' && s.ext && (!door || s.y > door.y)) door = s; });
     var bx = 100, by = 40;
     if (door && G.floor === 0) { var q = SS.vp(door.x + .5, door.y, 50), sc = toScreen(q[0], q[1]); bx = Math.max(4, Math.min(W - 80, Math.round(sc[0] - 36))); by = Math.max(26, Math.round(sc[1] - 42)); }
-    SS.card(bx, by, 72, 34); c.fillStyle = P.tray; c.beginPath(); c.moveTo(bx + 30, by + 33); c.lineTo(bx + 42, by + 33); c.lineTo(bx + 36, by + 42); c.closePath(); c.fill();
-    c.save(); c.beginPath(); c.rect(bx + 4, by + 4, 26, 26); c.clip(); R(bx + 4, by + 4, 26, 26, '#e6efdf'); SS.drawDotHead(c, bx + 2, by + 4, 1.25, t); c.restore();
-    var j = t % 2; txt('KNOCK', bx + 34, by + 8 + j, P.ink, 6); txt('KNOCK', bx + 36, by + 19 - j, P.ink, 6);
-    hit(G, bx, by, 72, 42, function () { SS.letIn(G); });
+    // one face box per visitor at the door: Marco and Jules share a bubble, Biscuit has his own box in Priya's (neighbors-v1)
+    var faces = (SS.NEIGHBORS[K.who] || { faces: [K.who] }).faces, bw = SS.knockBubble(c, bx, by, faces, t)[0];
+    hit(G, bx, by, bw, 42, function () { SS.letIn(G); });
     // Let in or Not now
     var cy = G.viewBottom - 64; SS.card(8, cy, W - 16, 56);
     txt(CAST[K.who].name + ' IS AT THE DOOR', W / 2, cy + 7, P.ink, 6, 'center');
@@ -8087,7 +8453,7 @@ var SS = window.SS = window.SS || {};
     var fl = hall(c, W, H, t), feet = fl + 46;
     var sh = function (x, y, w) { c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); c.ellipse(x, y, w / 2, w / 6, 0, 0, 7); c.fill(); };
     sh(58, feet, 44); SS.drawSarahSprite(c, 31, feet - 114, 3, t, false, 'orange', 'bun');
-    sh(160, feet, 46); SS.drawDot(c, 130, feet - 120, 3, t);
+    SS.drawHallVisitor(c, m.who, feet, t);   // the visitor at 3x with their prop (neighbors.js)
     SS.drawTopBar(G, W);
     // the dialog box: name tab, hearts and Friends; two lines at a time; then the ask with two choices
     var lines = m.asking ? m.ask || ['Have you got time for a little job, dear?'] : m.lines.slice(m.i, m.i + 2), choices = m.asking ? ['I\'d love to!', 'Maybe another time'] : null;
@@ -8157,6 +8523,326 @@ var SS = window.SS = window.SS || {};
 })();
 
 </script>
+<script>/* party.js */
+// Sarah's Sim parties (spec 009, part C; mockups/party-v1, approved Nov 29; the guests from mockups/neighbors-v1).
+//   The card: on a holiday day in Life, when she opens the game, a menu card over the dimmed home: the holiday in the header,
+//     bunting, a face box for each neighbor she has met, "THROW A PARTY?", then Invite everyone and Not this time. The cursor
+//     starts on Not this time, and B is Not this time too. Rows can be tapped. Once she's thrown one, it doesn't ask again that day.
+//   Invite everyone: the neighbors she has met (and friends and family, once spec 008 part D adds them to SS.PARTY_FRIENDS)
+//     knock and come in through the front door one group at a time, over a few minutes. They walk in, mingle around the home,
+//     chat from a holiday line pool and react to her design. Each guest who arrives brings a small holiday piece, once per
+//     party day (saved). Parties never cost coins and can't go wrong (pillar 3). After a while everyone heads home.
+//   Birthdays: on hers and his, the party is for that person: the guests gather round them and the lines are for them. His is
+//     St. Patrick's green; on hers the cake comes out first.
+//   Four or more guests in at once fires "A full house of visitors" (spec 008, part E).
+//   Sandbox: a Throw a party row in the Start menu starts one any time; left and right on the card pick any holiday's
+//     decorations. In Sandbox nobody knocks with a story, so the neighbors she has met in Life come (and Dot, if nobody yet).
+//   Met: a neighbor is met once she has let them in (their visit record, spec 008). Only Dot's story is built so far, so today
+//     that's just Dot; Marco and Jules, Theo and Priya (with Biscuit) join on their own once their stories let them in.
+(function () {
+  var P = SS.P, R = SS.R, txt = SS.txt;
+  function rand(a, b) { return a + Math.random() * (b - a); }
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase(); }
+
+  // ---------- the party days (spec 009, part A's days): day, the holiday whose pieces it uses, the card's header ----------
+  var DAYS = [
+    ['eve', 'christmas', 'CHRISTMAS EVE'], ['xmas', 'christmas', 'CHRISTMAS'], ['newyear', 'newyear', 'NEW YEAR\'S EVE'],
+    ['valentines', 'valentines', 'VALENTINE\'S DAY'], ['keegan-bday', 'keegan-bday', 'KEEGAN\'S BIRTHDAY'], ['spring', 'spring', 'FIRST WARM DAY'],
+    ['july4', 'july4', 'FOURTH OF JULY'], ['anniversary', 'anniversary', 'ANNIVERSARY'], ['sarah-bday', 'sarah-bday', 'SARAH\'S BIRTHDAY'],
+    ['halloween', 'halloween', 'HALLOWEEN'], ['thanksgiving', 'thanksgiving', 'THANKSGIVING']
+  ];
+  var DAY = {}; DAYS.forEach(function (d) { DAY[d[0]] = { day: d[0], hol: d[1], name: d[2] }; });
+  SS.PARTY_DAYS = DAYS.map(function (d) { return d[0]; });
+  // today's party day, if it's one: Christmas Eve from the evening (as its day dressing), Christmas, or a holiday's day
+  SS.partyDayFor = function (d) {
+    var m = d.getMonth(), day = d.getDate();
+    if (m === 11 && day === 24) return d.getHours() >= 17 ? DAY.eve : null;
+    if (m === 11 && day === 25) return DAY.xmas;
+    var k = SS.holidayToday(d); return k && DAY[k] ? DAY[k] : null;
+  };
+  function recKey() { return SS.now().toDateString(); }   // one party day per date: gifts once a day, whichever holiday
+  function rec(G, day) { var S = G.save, all = S.party || (S.party = {}); return all[recKey(day)] || (all[recKey(day)] = { gave: [] }); }
+
+  // ---------- who comes ----------
+  // friends and family (spec 008, part D) add themselves here when they're built: { key, people: [...], faces: [...], met(G) }
+  SS.PARTY_FRIENDS = SS.PARTY_FRIENDS || [];
+  function metIn(save, key) { var v = save && (save.visit || {})[key]; return !!v && (v.step > 0 || v.pts > 0); }
+  SS.partyGuests = function (G) {
+    var saves = [G.save]; if (G.mode === 'sandbox') saves.push(SS.modeSave('life'));
+    var out = Object.keys(SS.NEIGHBORS).filter(function (k) { return saves.some(function (s) { return metIn(s, k); }); }).map(function (k) { var N = SS.NEIGHBORS[k]; return { key: k, people: N.people, dog: N.dog, faces: N.faces }; });
+    SS.PARTY_FRIENDS.forEach(function (f) { if (f.met(G)) out.push(f); });
+    if (!out.length && G.mode === 'sandbox') out.push({ key: 'dot', people: ['dot'], faces: ['dot'] });   // a Sandbox party is never empty
+    return out;
+  };
+  function nameOf(who) { return (SS.NEIGHBOR_INFO[who] || {}).name || who.toUpperCase(); }
+  function groupName(g) { return g.people.map(function (w) { return cap(nameOf(w)); }).join(' and '); }
+
+  // ---------- the card (party-v1) ----------
+  // Life: on a holiday day, when she opens the game (game.js, openMode), unless she's thrown one today or has met nobody yet
+  SS.askParty = function (G) {
+    if (G.mode !== 'life' || G.away || G.gig || G.party) return false;
+    var pd = SS.partyDayFor(SS.now()); if (!pd) return false;
+    if (((G.save.party || {})[recKey(pd.day)] || {}).thrown) return false;
+    if (!SS.partyGuests(G).length) return false;
+    G.menu = { kind: 'party', cur: 1, day: pd.day };
+    return true;
+  };
+  // Sandbox: the Start menu's Throw a party row, any day, any holiday's decorations (today's if it's one, else Christmas Eve)
+  SS.openPartyCard = function (G) {
+    if (G.party) { G.menu = null; G.toast('THE PARTY IS ON', 1600, 'Everyone is already here.'); return; }
+    var pd = SS.partyDayFor(SS.now());
+    G.menu = { kind: 'party', cur: 1, day: pd ? pd.day : 'eve', pick: true };
+  };
+  SS.partyPick = function (G, i) { var m = G.menu; G.menu = null; if (i === 0) SS.startParty(G, m.day); };
+  SS.partyTurn = function (G, n) { var m = G.menu; if (!m.pick) return; var i = DAYS.findIndex(function (d) { return d[0] === m.day; }); m.day = DAYS[(i + n + DAYS.length) % DAYS.length][0]; };
+  SS.partyPress = function (G, k) {
+    var m = G.menu;
+    if (k === 'up' || k === 'down') m.cur = 1 - m.cur;
+    else if (k === 'left' || k === 'right') SS.partyTurn(G, k === 'left' ? -1 : 1);
+    else if (k === 'a') SS.partyPick(G, m.cur);
+    else if (k === 'b' || k === 'start') SS.partyPick(G, 1);
+  };
+  // bunting across the top of the card: the game's accents, or St. Patrick's green for his birthday
+  function bunting(c, x, y, w, t, green) {
+    var cols = green ? ['#4f9a5c', '#e7b75f', '#8fc47b', '#3f6e4a', '#a8d88a', '#f3d38a'] : ['#e46f8b', '#e7b75f', '#7fa7a0', '#f39bb0', '#9cc1b6', '#f3d38a'];
+    c.strokeStyle = '#b38a8f'; c.lineWidth = 1; c.beginPath(); c.moveTo(x, y + .5); c.quadraticCurveTo(x + w / 2, y + 7.5, x + w, y + .5); c.stroke();
+    for (var i = 0, n = Math.floor(w / 13); i < n; i++) {
+      var fx = x + 6 + i * 13, sag = Math.round(7 * (1 - Math.pow((fx - x - w / 2) / (w / 2), 2)) * .5), sw = (Math.floor(t / 2) + i) % 4 === 0 ? 1 : 0;
+      c.fillStyle = cols[i % cols.length]; c.beginPath(); c.moveTo(fx - 4, y + sag + 1); c.lineTo(fx + 4, y + sag + 1); c.lineTo(fx + sw, y + sag + 9); c.closePath(); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(fx - 3, y + sag + 1, 3, 1);
+    }
+  }
+  // 12 x 12 row icons (party-v1): two balloons for a party; a cozy mug for a quiet night in
+  var BAL = ['..ooo..', '.obbbo.', 'obhbbbo', 'obhbbso', 'obbbbso', '.obbso.', '..oso..', '...o...', '..oko..'];
+  SS.balloonsIcon = function (x, y, on, green) {
+    function one(bx, by, base, shade) {
+      BAL.forEach(function (row, j) { for (var i = 0; i < 7; i++) { var ch = row[i]; if (ch === '.') continue;
+        R(bx + i, by + j, 1, 1, ch === 'o' ? '#3b2430' : ch === 'h' ? '#fff8ee' : ch === 's' || ch === 'k' ? shade : base); } });
+    }
+    var str = on ? '#fff' : '#6b4250';
+    one(x - 1, y - 3, on ? '#f3d38a' : green ? '#4f9a5c' : '#e46f8b', on ? '#c78f3e' : green ? '#3f6e4a' : '#b44f63');
+    one(x + 6, y - 1, on ? '#9cc1b6' : '#e7b75f', on ? '#5d8580' : '#c78f3e');
+    R(x + 2, y + 6, 1, 2, str); R(x + 3, y + 8, 1, 2, str); R(x + 4, y + 10, 1, 2, str); R(x + 5, y + 12, 1, 1, str);
+    R(x + 9, y + 8, 1, 2, str); R(x + 8, y + 10, 1, 2, str); R(x + 7, y + 12, 1, 1, str); R(x + 6, y + 13, 1, 1, str);
+    R(x + 5, y + 13, 1, 1, '#e46f8b'); R(x + 7, y + 13, 1, 1, '#e46f8b'); R(x + 6, y + 14, 1, 1, str);
+  };
+  function mug(x, y, k, on) {
+    var m = on ? '#fff' : '#7fa7a0';
+    R(x + 3, y, 1, 2, on ? '#ffd0dc' : '#b38a8f'); R(x + 6, y + 1, 1, 2, on ? '#ffd0dc' : '#b38a8f');
+    R(x + 1, y + 4, 8, 7, m); R(x + 1, y + 4, 8, 1, on ? '#ffd0dc' : '#a8cbc0'); R(x + 9, y + 5, 2, 1, m); R(x + 10, y + 6, 1, 3, m); R(x + 9, y + 8, 2, 1, m);
+    R(x, y + 11, 11, 1, k);
+  }
+  function row(G, x, y, w, label, icon, on, green, fn) {
+    var c = G.c, rh = 19;
+    if (on) { R(x, y, w, rh, P.rose); R(x, y, w, 1, P.roseHi); R(x, y + rh - 1, w, 1, P.roseSh); }
+    else { R(x, y, w, rh, P.cell); R(x, y + rh - 1, w, 1, P.trayEdge); }
+    if (icon === 'balloons') SS.balloonsIcon(x + 6, y + 3, on, green); else mug(x + 6, y + 3, on ? '#fff' : P.ink, on);
+    txt(label, x + 24, y + 6, on ? '#fff' : P.ink, 7);
+    if (on) { c.fillStyle = '#fff'; c.beginPath(); c.moveTo(x + w - 14, y + 5); c.lineTo(x + w - 9, y + 9.5); c.lineTo(x + w - 14, y + 14); c.closePath(); c.fill(); }
+    SS.hit(G, x, y, w, rh, fn);
+  }
+  SS.drawPartyCard = function (G, W, H) {
+    var c = G.c, m = G.menu, t = G.t, D = DAY[m.day], green = m.day === 'keegan-bday';
+    R(0, 0, W, H, 'rgba(34,18,28,.62)');   // the home dims and holds still behind the card
+    SS.hit(G, 0, 0, W, H, function () {});
+    var n0 = G.hits.length; SS.drawTopBar(G, W); G.hits.length = n0;   // the top bar stays bright over the dim (party-v1), but takes no taps
+    SS.use(c);
+    var w = 208, h = m.pick ? 202 : 194, x = Math.round((W - w) / 2), y = Math.max(30, Math.round((H - h) / 2) - 6);
+    SS.frame(x, y, w, h); SS.header(x, y, w, 'PARTY', m.pick ? null : D.name);
+    if (m.pick) { // Sandbox: any holiday's decorations, with left and right
+      var sw = SS.tw(D.name, 6), sx = x + w - 18;
+      txt(D.name, sx, y + 8, P.soft, 6, 'right'); SS.chev(sx + 4, y + 7, P.rose);
+      var lx = sx - sw - 9; R(lx + 3, y + 7, 1, 7, P.rose); R(lx + 2, y + 8, 1, 5, P.rose); R(lx + 1, y + 9, 1, 3, P.rose); R(lx, y + 10, 1, 1, P.rose);
+      SS.hit(G, lx - 6, y + 2, 16, 16, function () { SS.partyTurn(G, -1); });
+      SS.hit(G, sx - sw, y + 2, sw + 16, 16, function () { SS.partyTurn(G, 1); });
+    }
+    bunting(c, x + 8, y + 23, w - 16, t, green);
+    var faces = []; SS.partyGuests(G).forEach(function (g) { (g.faces || g.people).forEach(function (f) { faces.push(f); }); });
+    faces = faces.slice(0, 6);
+    var gx = x + Math.round((w - faces.length * 30 + 4) / 2);
+    faces.forEach(function (f, i) { var fx = gx + i * 30, fy = y + 40 + ((Math.floor(t / 3) + i) % 6 === 0 ? -1 : 0); R(fx - 1, fy - 1, 26, 26, P.trayEdge); SS.neighborFace(c, f, fx, fy, 24, t); });
+    SS.use(c);
+    txt(m.day === 'keegan-bday' ? 'THROW KEEGAN A PARTY?' : m.day === 'sarah-bday' ? 'A PARTY FOR YOU?' : 'THROW A PARTY?', x + w / 2, y + 74, P.ink, 8, 'center');
+    SS.vt('Your neighbors drop by over a few', x + w / 2, y + 88, P.soft, 13, 'center');
+    SS.vt('minutes, each with a little gift.', x + w / 2, y + 100, P.soft, 13, 'center');
+    row(G, x + 8, y + 122, w - 16, 'INVITE EVERYONE', 'balloons', m.cur === 0, green, function () { m.cur = 0; SS.partyPick(G, 0); });
+    row(G, x + 8, y + 145, w - 16, 'NOT THIS TIME', 'mug', m.cur === 1, green, function () { m.cur = 1; SS.partyPick(G, 1); });
+    txt('A PICKS · B IS NOT THIS TIME', x + w / 2, y + 176, P.soft, 5, 'center');
+    if (m.pick) txt('LEFT AND RIGHT: ANOTHER HOLIDAY', x + w / 2, y + 186, P.soft, 5, 'center');
+  };
+
+  // ---------- the chat: a holiday line pool, lines for a birthday, and reactions to her design (placeholders, Claude draft) ----------
+  var LINES = {
+    christmas: ['Merry Christmas, Sarah!', 'It smells like cookies in here.', 'I brought you a little something.', 'Your tree looks lovely.', 'Is it snowing? It feels like snow.', 'The cats look so festive.'],
+    newyear: ['Almost a new year!', 'Who\'s staying up for midnight?', 'Cheers to this year!', 'Any resolutions, Sarah?'],
+    valentines: ['Happy Valentine\'s Day!', 'Love is in the air in here.', 'You two are too cute.'],
+    'keegan-bday': ['Happy birthday, Keegan!', 'Another year wiser, Keegan.', 'Green suits you, Keegan.', 'Make a wish, birthday boy!'],
+    spring: ['It\'s finally warm out!', 'I can smell the flowers.', 'Spring at last.'],
+    july4: ['Happy Fourth!', 'Are you watching the fireworks?', 'The grill smells great.'],
+    anniversary: ['Happy anniversary, you two!', 'How many years now?', 'You two are the sweetest.'],
+    'sarah-bday': ['Happy birthday, Sarah!', 'That cake looks amazing.', 'Make a wish, Sarah!', 'You only look a day older.'],
+    halloween: ['Trick or treat!', 'Spooky in here. I love it.', 'Who are you dressing up as?'],
+    thanksgiving: ['Happy Thanksgiving!', 'I\'m so thankful for this street.', 'Something smells wonderful.'],
+    any: ['Thanks for having us!', 'It\'s so cozy in here.', 'Your home looks amazing.', 'What a lovely party.']
+  };
+  var REACT = ['I love your {p}!', 'Where did you find that {p}?', 'That {p} is so you.', 'The {p} is perfect there.', 'Ooh, a {p}. Very nice.'];
+  var MINE = { dot: 'Your plants look happy, dear.', marco: 'We\'re still unpacking boxes!', jules: 'The baby\'s kicking. It\'s the music!', theo: 'The light in here is nice to paint.', priya: 'Biscuit, no! Not the cats!' };
+  function pickLine(G, a) {
+    var Pt = G.party, pool;
+    if (Math.random() < .4) { // react to something of hers nearby (spec 009, part C)
+      var W = G.W, near = W.pieces.filter(function (p) { var d = W.def(p); if (p.dress || d.kind === 'wall' || d.tab === 'none' || W.floorOf(p) !== a.f) return false; var ft = W.foot(p.host ? W.hostOf(p) : p); return Math.abs((ft[0] + ft[2]) / 2 - a.x) < 3 && Math.abs((ft[1] + ft[3]) / 2 - a.y) < 3; });
+      if (near.length) { var p = near[Math.floor(Math.random() * near.length)]; return REACT[Math.floor(Math.random() * REACT.length)].replace('{p}', SS.DEF[p.id].name.toLowerCase()); }
+    }
+    pool = (LINES[Pt.hol] || []).concat(LINES.any); if (MINE[a.who]) pool.push(MINE[a.who]);
+    var left = pool.filter(function (l) { return Pt.said.indexOf(l) < 0; }); if (!left.length) { Pt.said = []; left = pool.slice(); }   // no repeats until the pool runs out
+    var l = left[Math.floor(Math.random() * left.length)]; Pt.said.push(l); return l;
+  }
+  function say(G, a, line) { var Pt = G.party; Pt.talk = { a: a, text: line || pickLine(G, a), until: Pt.t + 4 }; Pt.heard.push(Pt.talk.text); if (Pt.heard.length > 30) Pt.heard.shift(); }
+
+  // ---------- the party ----------
+  SS.startParty = function (G, day) {
+    var D = DAY[day] || DAY.eve, r = rec(G, D.day);
+    r.thrown = true;
+    G.menu = null; G.bubble = null; G.knock = null;
+    var n = SS.partyDressing(G, D.hol);   // that holiday's decorations, for today (holidays.js)
+    G.party = { day: D.day, hol: D.hol, queue: SS.partyGuests(G), t: 0, next: 6, knock: null, said: [], talk: null, talkNext: 4, gifts: [], heard: [], honoree: day === 'keegan-bday' ? 'keegan' : day === 'sarah-bday' ? 'sarah' : null };
+    if (day === 'sarah-bday') { // on her birthday the cake comes out first
+      var cake = G.W.pieces.filter(function (p) { return p.id === 'birthday-cake'; })[0] || SS.placeDressing(G, 'birthday-cake', { table: true });
+      G.party.next = 12; G.party.cake = cake ? cake.uid : null;
+      G.toast('THE CAKE COMES FIRST', 3000, 'Candles lit, and the neighbors are on their way.');
+    } else if (day === 'keegan-bday') G.toast('A PARTY FOR KEEGAN', 2600, 'Green for St. Patrick\'s Day. The neighbors are on their way.');
+    else G.toast('PARTY TIME', 2200, n ? 'Decorations are up, and the neighbors are on their way.' : 'The neighbors are on their way.');
+    G.changed(true);
+  };
+  // the front door, from inside and out (the knock bubble shows over it)
+  function frontDoor(W) {
+    var door = null; W.walls[0].forEach(function (s) { if (s.op === 'door' && s.ext && (!door || s.y > door.y)) door = s; });
+    if (!door) return null;
+    var lo = door.axis === 'x' ? [door.x, door.y - 1] : [door.x - 1, door.y], hi = [door.x, door.y];
+    return { seg: door, inside: door.a ? lo : hi, outside: door.a ? hi : lo };
+  }
+  SS.frontDoor = function (G) { return frontDoor(G.W); };
+  function arrive(G, g) {
+    var W = G.W, Pt = G.party, door = frontDoor(W), r = rec(G, Pt.day);
+    var start = door ? door.outside : StudioMove.nearestOpen(W.ax + 4, W.ay + 8, W.lot, W.lot, function (x, y) { return W.walkable(0, x, y); });
+    var into = door ? door.inside : start, lead = null, got = [];
+    g.people.forEach(function (who, i) {
+      var a = SS.addAgent(G, who, 'guest', 0, start[0], start[1]);
+      a.speed = who === 'dot' ? 1.5 : 2; a.delay = i * .9; a.into = into; a.guest = true; a.wait = 0;
+      if (!lead) lead = a;
+      // a small holiday gift from each guest, once per party day (saved)
+      if (r.gave.indexOf(who) < 0) { var id = giftFor(G, Pt.hol); if (id) { r.gave.push(who); G.save.stored.push({ id: id, sw: 0, props: true }); if (G.save.made.indexOf(id) < 0) G.save.made.push(id); got.push(SS.DEF[id].name.toLowerCase()); Pt.gifts.push({ who: who, id: id }); } }
+    });
+    if (g.dog) { var d = SS.addAgent(G, g.dog, 'dog', 0, start[0], start[1]); d.speed = 2.6; d.delay = .4; d.into = into; d.guest = true; d.follow = lead; d.wait = 0; }
+    var they = g.people.length > 1;
+    G.toast(groupName(g).toUpperCase() + (they ? ' ARE' : ' IS') + ' HERE', 2600, got.length ? (they ? 'They' : (g.key === 'dot' ? 'She' : 'They')) + ' brought you ' + got.map(function (s) { return 'a ' + s; }).join(' and ') + '. It\'s in your storage.' : 'Come on in!');
+    G.changed(true);
+  }
+  function giftFor(G, hol) {
+    var set = SS.CATALOG.filter(function (d) { return d.tab === 'holiday' && d.holiday === hol && d.id !== 'christmas-tree'; }).map(function (d) { return d.id; });
+    if (!set.length) return null;
+    var given = G.party.gifts.map(function (q) { return q.id; }), left = set.filter(function (id) { return given.indexOf(id) < 0; }); if (!left.length) left = set;
+    return left[Math.floor(Math.random() * left.length)];
+  }
+  function guests(G) { return G.agents.filter(function (a) { return a.guest; }); }
+  // somewhere to stand: near the birthday person half the time, else any open floor in the home
+  function wander(G, a) {
+    var W = G.W, Pt = G.party, hon = Pt.honoree && G.people[Pt.honoree], others = G.agents.filter(function (o) { return o !== a; });
+    var free = function (f, x, y) { return !others.some(function (o) { return o.f === f && Math.floor(o.x) === x && Math.floor(o.y) === y; }); };
+    if (hon && hon.f === 0 && Math.random() < .5) {
+      var ht = hon.tile(); if (SS.walkAgent(G, a, function (f, x, y) { return f === 0 && Math.abs(x - ht.x) + Math.abs(y - ht.y) <= 2 && (x !== ht.x || y !== ht.y) && free(f, x, y); })) return;
+    }
+    for (var k = 0; k < 20; k++) {
+      var gx = W.ax + Math.floor(Math.random() * W.home.w), gy = W.ay + Math.floor(Math.random() * W.home.d);
+      if (!W.walkable(0, gx, gy) || !free(0, gx, gy)) continue;
+      if (SS.walkAgent(G, a, function (f, x, y) { return f === 0 && x === gx && y === gy; })) return;
+    }
+  }
+  SS.partyTick = function (G, dt) {
+    var Pt = G.party; Pt.t += dt;
+    // the next group knocks, then comes in a moment later
+    if (Pt.queue.length && !Pt.knock && Pt.t >= Pt.next) Pt.knock = { g: Pt.queue.shift(), t: Pt.t };
+    if (Pt.knock && Pt.t - Pt.knock.t >= 2.5) { arrive(G, Pt.knock.g); Pt.knock = null; Pt.next = Pt.t + rand(25, 40); if (!Pt.queue.length) Pt.lastAt = Pt.t; }
+    var gs = guests(G);
+    gs.forEach(function (a) {
+      if (a.delay > 0) { a.delay -= dt; return; }
+      if (!a.inside && !a.entered) { // in through the front door
+        a.entered = true; a.path = [{ f: 0, x: a.into[0] + .5, y: a.into[1] + .5, z: 0 }];
+        a.arrive = function () { a.inside = true; a.wait = rand(.5, 2); if (a.kind === 'guest') { a.bubble = { icon: 'heart', until: performance.now() + 1500 }; if (Pt.honoree) say(G, a, 'Happy birthday, ' + cap(Pt.honoree) + '!'); else if (!Pt.talk || Pt.t > Pt.talk.until) say(G, a, 'Hello! Thanks for having us!'); } };
+        return;
+      }
+      if (!a.inside || a.path.length) return;
+      if (a.leaving) return;
+      if (a.kind === 'dog') { // Biscuit stays near Priya, tail going
+        var o = a.follow; if (!o || G.agents.indexOf(o) < 0) return;
+        a.wait -= dt; if (a.wait > 0) return; a.wait = .5;
+        if (Math.hypot(o.x - a.x, o.y - a.y) > 1.6) { var ot = o.tile(); SS.walkAgent(G, a, function (f, x, y) { return f === o.f && Math.abs(x - ot.x) + Math.abs(y - ot.y) === 1; }); }
+        return;
+      }
+      a.wait -= dt; if (a.wait > 0) return;
+      a.wait = 2;   // (if there's nowhere to go just now, try again in a moment)
+      wander(G, a); if (a.path.length) a.arrive = function () { a.wait = rand(6, 14); };
+    });
+    // A full house of visitors: four or more guests in at once (spec 008, part E)
+    if (gs.filter(function (a) { return a.kind === 'guest' && a.inside; }).length >= 4) SS.moment(G, 'full-house');
+    // someone says something every few seconds
+    Pt.talkNext -= dt;
+    if (Pt.talkNext <= 0) { var in2 = gs.filter(function (a) { return a.kind === 'guest' && a.inside && !a.leaving; }); if (in2.length) say(G, in2[Math.floor(Math.random() * in2.length)]); Pt.talkNext = rand(5, 9); }
+    if (Pt.talk && Pt.t > Pt.talk.until) Pt.talk = null;
+    // after a few minutes with everyone here, they say goodbye and head home
+    if (Pt.lastAt !== undefined && !Pt.ending && Pt.t > Pt.lastAt + 240) SS.endParty(G);
+    if (Pt.ending) {
+      gs.forEach(function (a, i) {
+        if (a.leaving || a.delay > 0 || !a.inside) return;
+        if (a.kind === 'dog') { if (a.follow && a.follow.leaving) leave(G, a); return; }
+        if (Pt.t > Pt.ending + i * 2) leave(G, a);
+      });
+      if (!guests(G).length) { G.party = null; G.toast('WHAT A PARTY', 2600, 'Everyone headed home happy.'); }
+    }
+  };
+  function leave(G, a) {
+    var door = frontDoor(G.W); a.leaving = true;
+    var gone = function () { var i = G.agents.indexOf(a); if (i >= 0) G.agents.splice(i, 1); };
+    if (!door) { gone(); return; }
+    var out = door.outside;
+    if (SS.walkAgent(G, a, function (f, x, y) { return f === 0 && x === door.inside[0] && y === door.inside[1]; })) a.arrive = function () { a.path = [{ f: 0, x: out[0] + .5, y: out[1] + .5, z: 0 }]; a.arrive = gone; };
+    else gone();
+  }
+  SS.endParty = function (G) { var Pt = G.party; if (!Pt || Pt.ending) return; Pt.ending = Pt.t; Pt.queue = []; Pt.knock = null; say(G, guests(G).filter(function (a) { return a.kind === 'guest'; })[0] || null, 'Thanks for a lovely party!'); if (!Pt.talk.a) Pt.talk = null; };
+  // a tap on a guest: they say something to her; Biscuit just wags
+  SS.partyTap = function (G, a) {
+    if (!G.party) return;
+    if (a.kind === 'dog') { a.bubble = { icon: 'heart', until: performance.now() + 1500 }; return; }
+    say(G, a); a.wait = Math.max(a.wait, 3);
+  };
+
+  // ---------- drawn over the home: the knock at the door, and who's talking ----------
+  SS.drawPartyOver = function (G, W, H, toScreen) {
+    var Pt = G.party, c = G.c, t = G.t; if (!Pt) return; SS.use(c);
+    if (Pt.knock && G.floor === 0) {
+      var door = frontDoor(G.W), bx = 100, by = 40, faces = Pt.knock.g.faces || Pt.knock.g.people, bw = 8 + faces.length * 28 + 38;
+      if (door) { var q = SS.vp(door.seg.x + .5, door.seg.y, 50), sc = toScreen(q[0], q[1]); bx = Math.max(4, Math.min(W - bw - 4, Math.round(sc[0] - 20))); by = Math.max(26, Math.round(sc[1] - 42)); }
+      SS.knockBubble(c, bx, by, faces, t);
+    }
+    var T = Pt.talk;
+    if (T && T.a && T.a.f === G.floor && G.agents.indexOf(T.a) >= 0) {
+      var a = T.a, hp = SS.vp(a.x, a.y, a.f * SS.FH + (a.z || 0) + 44), s = toScreen(hp[0], hp[1]);
+      var name = nameOf(a.who), lines = wrap(T.text, 132), w = Math.max(SS.tw(name, 5) + 12, Math.max.apply(null, lines.map(function (l) { return SS.vtw(l, 11); })) + 12), h = 12 + lines.length * 10;
+      var x = Math.round(Math.max(4, Math.min(W - w - 30, s[0] - w / 2)))   /* clear of the view buttons on the right */, y = Math.round(Math.max(26, s[1] - h - 6));
+      SS.card(x, y, w, h);
+      var tx = Math.max(x + 6, Math.min(x + w - 6, s[0])); if (s[1] - 6 > y + h) { c.fillStyle = P.tray; c.beginPath(); c.moveTo(tx - 4, y + h - 1); c.lineTo(tx + 4, y + h - 1); c.lineTo(tx, y + h + 4); c.closePath(); c.fill(); }
+      txt(name, x + 6, y + 4, P.rose, 5);
+      lines.forEach(function (l, i) { SS.vt(l, x + 6, y + 9 + i * 10, P.dark, 11); });
+    }
+  };
+  function wrap(s, maxW) {
+    var words = s.split(' '), out = [], cur = '';
+    words.forEach(function (wd) { var tst = cur ? cur + ' ' + wd : wd; if (SS.vtw(tst, 11) > maxW && cur) { out.push(cur); cur = wd; } else cur = tst; });
+    if (cur) out.push(cur); return out;
+  }
+})();
+
+</script>
 <script>/* game.js */
 // Sarah's Sim: the game. Screens (spec 001, part A): the first-open gift (once only), the title in winter, and the home.
 // The home screen (part B) shows the home in the diagonal view with the top bar, the view controls and the tray; decorating
@@ -8214,12 +8900,13 @@ var SS = window.SS = window.SS || {};
     G.floor = 0; G.walls = 'cut';
     // the view she left this home in (bible, Building, Turning the home); older saves have none and open from the front
     SS.view.L = G.W.lot; SS.view.k = (s.view || 0) % 4; G.turnAnim = null;
-    SS.makeAgents(G); G.sarahF = undefined; G.idle = null; G.hunt = null; G.charging = false; SS.startKeeganDay(G);
+    G.party = null; SS.makeAgents(G); G.sarahF = undefined; G.idle = null; G.hunt = null; G.charging = false; SS.startKeeganDay(G);
     G.sel = null; centerCam(true); SS.startSarahIdle(G); SS.applyHolidays(G); G.pop = null; G._bookDay = null;
     G.screen = 'home';
     G.changed(true);
     if (cur !== 'philly' && s.homes[cur]) SS.goHome(G, cur);
     G.styleGig = null; SS.scheduleKnock(G);   // a visitor may knock after a few minutes (spec 008, part A)
+    SS.askParty(G);   // on a holiday day, the Party card (spec 009, part C; party.js)
   }
   G.changed = function (save, keepSel) {
     G.version = (G.version || 0) + 1;
@@ -8502,6 +9189,7 @@ var SS = window.SS = window.SS || {};
   G.menuPick = function (i) {
     var r = SS.MENU_ROWS[i][1];
     if (r === 'home') G.closeMenu();
+    else if (r === 'party') SS.openPartyCard(G);   // Sandbox: a party any time, any holiday's decorations (spec 009, part C)
     else if (r === 'homes') G.menu = { kind: 'homes', cur: Math.max(0, SS.homeList(G).map(function (h) { return h.id; }).indexOf(G.save.home)), lotCur: 0 };
     else if (r === 'backup') backup();
     else if (r === 'title') { G.changed(true); G.menu = null; G.screen = 'title'; G.titleCur = 0; }
@@ -8579,6 +9267,7 @@ var SS = window.SS = window.SS || {};
       // looking for the charger: a tap on a place it could hide (a sofa, a bed, a cat) is a guess; any other tap stops looking
       // and plays as usual, so walking and the action bubble always work (Sarah's playtest, Nov 26)
       if (G.hunt) { if (SS.huntSpot(G, pick)) { SS.huntTap(G, pick); return; } G.hunt = null; }
+      if (pick && pick.agent && pick.agent.guest) { SS.partyTap(G, pick.agent); return; }   // a party guest says hello (party.js)
       if (pick && pick.agent) {
         if (pick.agent.who === 'sarah') { // her three meters (spec 006, part C), and Charge when her phone needs it (part D)
           openBubble({ agent: pick.agent }, [p.x, p.y - 8]); G.meters = 'sarah';
@@ -8598,6 +9287,7 @@ var SS = window.SS = window.SS || {};
       return;
     }
     // decorating
+    if (pick && pick.agent && pick.agent.guest) { SS.partyTap(G, pick.agent); return; }
     if (pick && pick.agent) {
       if (pick.agent.kind === 'cat') { var a = pick.agent; if (a.who === 'ralph') { SS.ralphBow(G); return; } a.bubble = { icon: '!', until: performance.now() + 1500 }; return; }
       SS.openStyle(G, pick.agent.who); return;   // tap a person to dress them (spec 002, part A)
@@ -8695,6 +9385,7 @@ var SS = window.SS = window.SS || {};
     if (G.menu && G.menu.kind === 'style') { SS.stylePress(G, k); return; }
     if (G.menu && G.menu.kind === 'creator') { SS.creatorPress(G, k); return; }
     if (G.menu && G.menu.kind === 'visit') { SS.visitPress(G, k); return; }
+    if (G.menu && G.menu.kind === 'party') { SS.partyPress(G, k); return; }
     if (G.knock && !G.menu && SS.knockPress(G, k)) return;
     if (G.menu && G.menu.kind === 'people') { SS.peoplePress(G, k); return; }
     if (G.camera && !G.menu && !G.confirm) { // the camera: A takes the picture, B closes, the D-pad slides the view
@@ -8706,7 +9397,7 @@ var SS = window.SS = window.SS || {};
     }
     if (G.menu) {
       var m = G.menu;
-      if (m.kind === 'start') { if (k === 'up') m.cur = (m.cur + 7) % 8; if (k === 'down') m.cur = (m.cur + 1) % 8; if (k === 'a') G.menuPick(m.cur); if (k === 'b' || k === 'start') G.closeMenu(); }
+      if (m.kind === 'start') { var nr = SS.MENU_ROWS.length; if (k === 'up') m.cur = (m.cur + nr - 1) % nr; if (k === 'down') m.cur = (m.cur + 1) % nr; if (k === 'a') G.menuPick(m.cur); if (k === 'b' || k === 'start') G.closeMenu(); }
       else if (m.kind === 'homes' && m.newLot) { if (k === 'up') m.lotCur = (m.lotCur + 2) % 3; if (k === 'down') m.lotCur = (m.lotCur + 1) % 3; if (k === 'a') { G.menu = null; SS.newLot(G, [16, 24, 32][m.lotCur]); } if (k === 'b') m.newLot = false; }
       else if (m.kind === 'homes') { var nh = SS.homeList(G).length + (G.mode === 'sandbox' ? 1 : 0); if (k === 'up') m.cur = (m.cur + nh - 1) % nh; if (k === 'down') m.cur = (m.cur + 1) % nh; if (k === 'a') G.homePick(m.cur); if (k === 'b') G.menu = { kind: 'start', cur: 2 }; if (k === 'start') G.closeMenu(); }
       else if (k === 'b' || k === 'a') G.menu = { kind: 'start', cur: 2 };
@@ -8901,6 +9592,7 @@ var SS = window.SS = window.SS || {};
     if (G.favUse) SS.drawFavBanner(G, W0, H);
     if (G.build.on && !G.gig) SS.drawBuildLabel(G);
     if (G.knock && !G.menu) SS.drawKnock(G, W0, H, toScreen);   // a visitor at the door
+    if (G.party && !G.menu) SS.drawPartyOver(G, W0, H, toScreen);   // party guests knocking and chatting (party.js)
     SS.drawViewControls(G, W0, G.mode === 'life' && (G.act || G.queue.length) ? 40 : 24, H - trayH - 16);
     SS.drawTray(G, W0, H);
     if (G.slideBack) slideBackAnim(now, H);

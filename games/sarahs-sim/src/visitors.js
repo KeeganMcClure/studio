@@ -104,7 +104,7 @@
   // ---------- the knock ----------
   // who's due: Dot on her first day, then one story visit a day; after the story, now and then with an ordinary gig
   SS.visitorDue = function (G) {
-    if (G.mode !== 'life' || G.away || G.gig) return null;
+    if (G.mode !== 'life' || G.away || G.gig || G.party) return null;   // no knocks during a party
     var v = V(G, 'dot'); if (v.last === today()) return null;
     return 'dot';
   };
@@ -184,10 +184,9 @@
     var door = null; Wd.walls[0].forEach(function (s) { if (s.op === 'door' && s.ext && (!door || s.y > door.y)) door = s; });
     var bx = 100, by = 40;
     if (door && G.floor === 0) { var q = SS.vp(door.x + .5, door.y, 50), sc = toScreen(q[0], q[1]); bx = Math.max(4, Math.min(W - 80, Math.round(sc[0] - 36))); by = Math.max(26, Math.round(sc[1] - 42)); }
-    SS.card(bx, by, 72, 34); c.fillStyle = P.tray; c.beginPath(); c.moveTo(bx + 30, by + 33); c.lineTo(bx + 42, by + 33); c.lineTo(bx + 36, by + 42); c.closePath(); c.fill();
-    c.save(); c.beginPath(); c.rect(bx + 4, by + 4, 26, 26); c.clip(); R(bx + 4, by + 4, 26, 26, '#e6efdf'); SS.drawDotHead(c, bx + 2, by + 4, 1.25, t); c.restore();
-    var j = t % 2; txt('KNOCK', bx + 34, by + 8 + j, P.ink, 6); txt('KNOCK', bx + 36, by + 19 - j, P.ink, 6);
-    hit(G, bx, by, 72, 42, function () { SS.letIn(G); });
+    // one face box per visitor at the door: Marco and Jules share a bubble, Biscuit has his own box in Priya's (neighbors-v1)
+    var faces = (SS.NEIGHBORS[K.who] || { faces: [K.who] }).faces, bw = SS.knockBubble(c, bx, by, faces, t)[0];
+    hit(G, bx, by, bw, 42, function () { SS.letIn(G); });
     // Let in or Not now
     var cy = G.viewBottom - 64; SS.card(8, cy, W - 16, 56);
     txt(CAST[K.who].name + ' IS AT THE DOOR', W / 2, cy + 7, P.ink, 6, 'center');
@@ -203,7 +202,7 @@
     var fl = hall(c, W, H, t), feet = fl + 46;
     var sh = function (x, y, w) { c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); c.ellipse(x, y, w / 2, w / 6, 0, 0, 7); c.fill(); };
     sh(58, feet, 44); SS.drawSarahSprite(c, 31, feet - 114, 3, t, false, 'orange', 'bun');
-    sh(160, feet, 46); SS.drawDot(c, 130, feet - 120, 3, t);
+    SS.drawHallVisitor(c, m.who, feet, t);   // the visitor at 3x with their prop (neighbors.js)
     SS.drawTopBar(G, W);
     // the dialog box: name tab, hearts and Friends; two lines at a time; then the ask with two choices
     var lines = m.asking ? m.ask || ['Have you got time for a little job, dear?'] : m.lines.slice(m.i, m.i + 2), choices = m.asking ? ['I\'d love to!', 'Maybe another time'] : null;

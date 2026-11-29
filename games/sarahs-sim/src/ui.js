@@ -272,7 +272,9 @@
 
   // ---------- the Start menu (start-menu-v1) ----------
   var ROWS = [['BACK TO HOME', 'home'], ['PEOPLE', 'people', 1], ['HOMES', 'homes', 1], ['FAVORITES', 'fav', 1], ['CAMERA', 'camera'], ['MEMORY BOOK', 'book', 1], ['MAKE A BACKUP', 'backup'], ['TITLE', 'title']];
-  SS.MENU_ROWS = ROWS;
+  // Sandbox adds Throw a party, before Make a backup (spec 009, part C)
+  SS.menuRows = function (G) { if (!G || G.mode !== 'sandbox') return ROWS; var r = ROWS.slice(); r.splice(6, 0, ['THROW A PARTY', 'party']); return r; };
+  Object.defineProperty(SS, 'MENU_ROWS', { get: function () { return SS.menuRows(SS.G); } });
   SS.drawMenu = function (G, W, H) {
     var c = G.c, m = G.menu;
     if (m.kind === 'book') return SS.drawBook(G, W, H);   // the memory book (book.js)
@@ -285,10 +287,11 @@
     if (m.kind === 'creator') return SS.drawCreator(G, W, H);   // the Creator (creator.js)
     if (m.kind === 'people') return SS.drawPeople(G, W, H);
     if (m.kind === 'visit') return SS.drawVisit(G, W, H);   // a visitor's chat in the front hall (visitors.js)
+    if (m.kind === 'party') return SS.drawPartyCard(G, W, H);   // the Party card (party.js)
     R(0, 0, W, H, 'rgba(34,18,28,.62)');   // the home dims and holds still behind the menu
     hit(G, 0, 0, W, H, function () { G.closeMenu(); });
     if (m.kind === 'start') {
-      var rh = H < 250 ? 15 : 17, w = 184, h = 22 + ROWS.length * rh + 18, x = (W - w) / 2, y = Math.max(4, Math.round((H - h) / 2) - 6);
+      var ROWS = SS.menuRows(G), rh = H < 250 ? 15 : 17, w = 184, h = 22 + ROWS.length * rh + 18, x = (W - w) / 2, y = Math.max(4, Math.round((H - h) / 2) - 6);
       SS.frame(x, y, w, h); SS.header(x, y, w, 'MENU', G.mode === 'life' ? 'LIFE' : 'SANDBOX');
       hit(G, x, y, w, h, function () {}, { block: true });
       ROWS.forEach(function (r, i) {

@@ -54,12 +54,13 @@
     G.floor = 0; G.walls = 'cut';
     // the view she left this home in (bible, Building, Turning the home); older saves have none and open from the front
     SS.view.L = G.W.lot; SS.view.k = (s.view || 0) % 4; G.turnAnim = null;
-    SS.makeAgents(G); G.sarahF = undefined; G.idle = null; G.hunt = null; G.charging = false; SS.startKeeganDay(G);
+    G.party = null; SS.makeAgents(G); G.sarahF = undefined; G.idle = null; G.hunt = null; G.charging = false; SS.startKeeganDay(G);
     G.sel = null; centerCam(true); SS.startSarahIdle(G); SS.applyHolidays(G); G.pop = null; G._bookDay = null;
     G.screen = 'home';
     G.changed(true);
     if (cur !== 'philly' && s.homes[cur]) SS.goHome(G, cur);
     G.styleGig = null; SS.scheduleKnock(G);   // a visitor may knock after a few minutes (spec 008, part A)
+    SS.askParty(G);   // on a holiday day, the Party card (spec 009, part C; party.js)
   }
   G.changed = function (save, keepSel) {
     G.version = (G.version || 0) + 1;
@@ -342,6 +343,7 @@
   G.menuPick = function (i) {
     var r = SS.MENU_ROWS[i][1];
     if (r === 'home') G.closeMenu();
+    else if (r === 'party') SS.openPartyCard(G);   // Sandbox: a party any time, any holiday's decorations (spec 009, part C)
     else if (r === 'homes') G.menu = { kind: 'homes', cur: Math.max(0, SS.homeList(G).map(function (h) { return h.id; }).indexOf(G.save.home)), lotCur: 0 };
     else if (r === 'backup') backup();
     else if (r === 'title') { G.changed(true); G.menu = null; G.screen = 'title'; G.titleCur = 0; }
@@ -419,6 +421,7 @@
       // looking for the charger: a tap on a place it could hide (a sofa, a bed, a cat) is a guess; any other tap stops looking
       // and plays as usual, so walking and the action bubble always work (Sarah's playtest, Nov 26)
       if (G.hunt) { if (SS.huntSpot(G, pick)) { SS.huntTap(G, pick); return; } G.hunt = null; }
+      if (pick && pick.agent && pick.agent.guest) { SS.partyTap(G, pick.agent); return; }   // a party guest says hello (party.js)
       if (pick && pick.agent) {
         if (pick.agent.who === 'sarah') { // her three meters (spec 006, part C), and Charge when her phone needs it (part D)
           openBubble({ agent: pick.agent }, [p.x, p.y - 8]); G.meters = 'sarah';
@@ -438,6 +441,7 @@
       return;
     }
     // decorating
+    if (pick && pick.agent && pick.agent.guest) { SS.partyTap(G, pick.agent); return; }
     if (pick && pick.agent) {
       if (pick.agent.kind === 'cat') { var a = pick.agent; if (a.who === 'ralph') { SS.ralphBow(G); return; } a.bubble = { icon: '!', until: performance.now() + 1500 }; return; }
       SS.openStyle(G, pick.agent.who); return;   // tap a person to dress them (spec 002, part A)
@@ -535,6 +539,7 @@
     if (G.menu && G.menu.kind === 'style') { SS.stylePress(G, k); return; }
     if (G.menu && G.menu.kind === 'creator') { SS.creatorPress(G, k); return; }
     if (G.menu && G.menu.kind === 'visit') { SS.visitPress(G, k); return; }
+    if (G.menu && G.menu.kind === 'party') { SS.partyPress(G, k); return; }
     if (G.knock && !G.menu && SS.knockPress(G, k)) return;
     if (G.menu && G.menu.kind === 'people') { SS.peoplePress(G, k); return; }
     if (G.camera && !G.menu && !G.confirm) { // the camera: A takes the picture, B closes, the D-pad slides the view
@@ -546,7 +551,7 @@
     }
     if (G.menu) {
       var m = G.menu;
-      if (m.kind === 'start') { if (k === 'up') m.cur = (m.cur + 7) % 8; if (k === 'down') m.cur = (m.cur + 1) % 8; if (k === 'a') G.menuPick(m.cur); if (k === 'b' || k === 'start') G.closeMenu(); }
+      if (m.kind === 'start') { var nr = SS.MENU_ROWS.length; if (k === 'up') m.cur = (m.cur + nr - 1) % nr; if (k === 'down') m.cur = (m.cur + 1) % nr; if (k === 'a') G.menuPick(m.cur); if (k === 'b' || k === 'start') G.closeMenu(); }
       else if (m.kind === 'homes' && m.newLot) { if (k === 'up') m.lotCur = (m.lotCur + 2) % 3; if (k === 'down') m.lotCur = (m.lotCur + 1) % 3; if (k === 'a') { G.menu = null; SS.newLot(G, [16, 24, 32][m.lotCur]); } if (k === 'b') m.newLot = false; }
       else if (m.kind === 'homes') { var nh = SS.homeList(G).length + (G.mode === 'sandbox' ? 1 : 0); if (k === 'up') m.cur = (m.cur + nh - 1) % nh; if (k === 'down') m.cur = (m.cur + 1) % nh; if (k === 'a') G.homePick(m.cur); if (k === 'b') G.menu = { kind: 'start', cur: 2 }; if (k === 'start') G.closeMenu(); }
       else if (k === 'b' || k === 'a') G.menu = { kind: 'start', cur: 2 };
@@ -741,6 +746,7 @@
     if (G.favUse) SS.drawFavBanner(G, W0, H);
     if (G.build.on && !G.gig) SS.drawBuildLabel(G);
     if (G.knock && !G.menu) SS.drawKnock(G, W0, H, toScreen);   // a visitor at the door
+    if (G.party && !G.menu) SS.drawPartyOver(G, W0, H, toScreen);   // party guests knocking and chatting (party.js)
     SS.drawViewControls(G, W0, G.mode === 'life' && (G.act || G.queue.length) ? 40 : 24, H - trayH - 16);
     SS.drawTray(G, W0, H);
     if (G.slideBack) slideBackAnim(now, H);
