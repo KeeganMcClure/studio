@@ -73,6 +73,7 @@ These rows already exist in the bible's Screens table. This PR points them at th
 - Rows: Back to home, People, Homes, Favorites, Camera, Memory book (spec 007), Make a backup, Title.
 - **People** lists the people in this home as cards, each with their portrait, their name and what they're doing right now (like "Reading a book"), and a Style button that opens Style for them (spec 002). **New person** at the bottom opens the Creator (spec 003). (`start-menu-v1`, Keegan, Nov 25.)
 - **Homes** lists her homes in this mode as cards: the Philly home and any she has built (spec 004), with the lot size. The one she's in says "You are here", and the others have Go. In Sandbox, **New lot** sits at the bottom (spec 004).
+  - Until the street is built (spec 008, part C), Homes also lists the street's three empty lots. Once the street is built, she finds empty lots on the street, and a lot joins Homes only after she builds on it (Keegan, Nov 29).
 - Each row is a plain menu row with an icon, on the game's menu surface (bible, Art). The menu dims the home behind it and nothing moves while it's open. A line at the bottom says when the game last saved ("Saved just now").
 
 **Saves** (bible, Saves): autosave after every change and on close; one save per mode; favorites and the gift kept once for the whole game; a save version from the first build, with upgrade steps after; backups as a file saved to Files, and Import a save reads one back. A backup holds every mode, the favorites and the gift. Importing asks first, then replaces what's on the phone.

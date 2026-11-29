@@ -41,14 +41,15 @@ The holiday calendar follows the real date on her phone. Each holiday has a **se
 | New Year's Eve | Dec 26 to Jan 1 | Dec 31 evening | 2 |
 | Valentine's Day | Feb 1 to 14 | Feb 14 | 3 |
 | Keegan's birthday (St. Patrick's Day) | Mar 10 to 17 | Mar 17 | 4 |
-| Spring's first warm day | first day of spring | Mar 20 | 5 |
+| Spring's first warm day | Mar 20 to Apr 30 | Mar 20 | 5 |
 | Fourth of July | Jun 27 to Jul 4 | Jul 4 | 6 |
-| Anniversary | Jul 10 | Jul 10 | 7 |
-| Sarah's birthday | Aug 31 | Aug 31 | 8 |
+| Anniversary | Jul 3 to 10 | Jul 10 | 7 |
+| Sarah's birthday | Aug 24 to 31 | Aug 31 | 8 |
 | Halloween | Oct 1 to 31 | Oct 31 | 9 |
 | Thanksgiving | the week of the fourth Thursday of November | the fourth Thursday | 10 |
 | First snow | the first winter day she opens the game | the same | with Christmas |
 
+- **Longer seasons** (Nov 29, from the Dev build): spring, the anniversary and Sarah's birthday have a season longer than their day, so their pieces are on sale for more than one day. The anniversary and both birthdays run the week before.
 - **Build order:** the bible says Christmas comes first, then Valentine's, Halloween, Thanksgiving and more. The rest of the order is a *Claude default* that follows the calendar after Christmas, so each holiday is ready before its date comes round. Every holiday is aimed at Dec 25, as everything is.
 - **The street in season:**
   - Christmas brings lights on every stoop and wreaths on the doors.
