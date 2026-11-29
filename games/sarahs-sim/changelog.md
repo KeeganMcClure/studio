@@ -2,6 +2,96 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Nov 29, 2026: sitting, rebuilt from sit-v1 (Dev)
+
+From `mockups/sit-v1` (approved Nov 29, PR #309) and the bible's Sitting rules. It closes the Bugs line "Sitting looks silly" and the To do item "Sitting".
+
+### What was built
+
+- **Front sit** (sofa, armchair, window seat, and any chair not at a table):
+  - the body is exactly as drawn down to the hips;
+  - under it, a short lap with the thigh tops lit, two knees, shins straight down, and the standing feet side by side;
+  - the legs drop a fixed 12 rows for Keegan and 11 for Sarah, whatever the seat's height;
+  - the arms stay as drawn, with the hands at the sides.
+- **Back sit** (at a desk or dining table):
+  - a chair pulled up to a desk, a dining table, the kitchen island or a bistro table turns to face it, and the person faces it too;
+  - when the table is on the far side, they're seen from behind: the back of the head and shirt, elbows out, hands hidden on the desk;
+  - the desk chair's back draws over their lower back, and their legs are hidden under the desk;
+  - from the other side of a table they face you, and the table draws over their lap.
+- **Low sit** (floor cushion, rug): cross-legged, knees out wide, a shoe at each knee, from the mockup's pixel maps.
+- **Draw order:**
+  - the seat never draws over the person, except the desk chair's back seen from behind;
+  - a table nearer the camera does draw over them.
+- **Size:**
+  - sitting people are drawn at the standing drawing's scale, with the head never higher than when they stand on the same spot;
+  - the bubble and progress bar now sit over the head as it's drawn.
+- **Also:** in Sandbox, the closed tray's right-hand label is now "CATALOG", so it no longer runs into the Build tab.
+
+### Checks
+
+- `npm run check` passes, with new checks:
+  - a sitting person's head is never higher than when standing on the same spot, for every seat height and all three sits;
+  - the front sit reaches the floor, and the low sit has its knees out;
+  - Keegan at the desk is seen from behind, in a chair facing the desk;
+  - every dining chair in the starting home is at the table.
+- The contact sheet shows the front, back and low sits.
+
+### Changes from the mockup
+
+- In the mockup, people sit with their hips on the seat, which puts their heads a few pixels higher than when standing. The bible says sitting is never taller, so their hips sit at standing hip height and settle a little into the cushion. On a narrow chair that can read close to standing; worth a look on the phone.
+
+## Nov 29, 2026: floors below keep their walls up (Dev)
+
+Keegan's playtest on the phone: on floor 3 with the walls cut away, the rooms below showed through.
+
+### What was built
+
+- **The floors below** the one she's on now always draw with their walls fully up, so they read as the solid brick storeys of one building, with nothing inside showing through.
+- **The floor she's on** still follows the walls button (up, cut away or down).
+- The separate flight of stairs drawn over the floor below is gone: the walls below hide it now. She still sees the stairs through the stairwell on her own floor.
+
+### Changes from before
+
+- This replaces the Nov 26 rule, where the floors below followed the walls button too.
+
+### Checks
+
+- `npm run check` passes. Checked by eye at 430 × 932 on floor 3 with the walls cut away.
+
+## Nov 29, 2026: Style side views, softer bodies, the name list (Dev)
+
+From the Designer's Nov 28 review (PR #306): spec 002, Style side views and part A's name list. Plus Keegan's notes: "side views don't have noses" and "make sure the bodies aren't too blocky".
+
+### What was built
+
+- **Side views with the same detail as the front and back** (`style-v1`):
+  - **The face in profile:** forehead, a clear nose that sticks out, lips, chin and jaw.
+    - The eye, brow and ear sit where a profile has them.
+    - The Creator's nose, lip and face shapes change the profile.
+    - Keegan's beard follows his jaw, with his mustache and nose stud.
+  - **Hair from the side:**
+    - Sarah's pinned-up curls go into the bun with its scrunchie, with curls at the nape and a tendril by her ear;
+    - the bob is cut at the jaw, with its fringe;
+    - long curls fall down her back, and the ponytail swings from its scrunchie;
+    - every other style is drawn from the side too.
+  - **The near arm** hangs in front of the body with its own outline, sleeve, elbow and hand.
+- **Softer bodies, in every view:**
+  - every outside corner of the outline is rounded;
+  - shoulders are rounded and the waist is gentle;
+  - arms narrow to the wrist;
+  - legs are wider at the thigh and slimmer below the knee;
+  - shoes have a rounded toe, and from the side, a heel and a toe pointing forward.
+- **The name list:** the name at the top of Style opens a short list of everyone in the home, each with their face, made people included. Pick one to dress them. Up and down with A work too, and B closes it.
+
+### Not changed yet (the Designer's later items)
+
+- The street's empty lots stay in Homes until the street is built.
+- The desk keeps offering all four neighbors' gigs until their stories are built.
+
+### Checks
+
+- `npm run check` passes. The outfits section also checks that the name list shows Sarah, Keegan and a made person, and picks each.
+
 ## Nov 29, 2026: the neighbors' drawings and holiday parties (Dev)
 
 The neighbors from `neighbors-v1` and parties (spec 009, part C) from `party-v1`, both approved Nov 29. The street (spec 008, part C) and the other three stories wait until Keegan has played Dot's story on the phone (spec 008, build order step 2).

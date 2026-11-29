@@ -1482,15 +1482,32 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       if (!end || end[0] !== tgt.x || end[1] !== tgt.y) bad.push('view ' + k + ': tapping tile ' + tgt.x + ',' + tgt.y + ' walks Sarah to ' + JSON.stringify(end));
     }
     await page.evaluate(() => { SS.view.k = 0; SSG.openMode('sandbox'); });
-    // sitting (Keegan, Nov 26): the hips at the seat, and the legs below them, not feet on the seat (the sit drawing reaches
-    // below the point she sits at, and is wider than her body: the thighs come forward)
+    // sitting (Keegan, Nov 29; mockups/sit-v1): nobody sits taller than they stand on the same spot, in any pose or seat height;
+    // the front sit has legs down to the floor, and the low sit is wider than the body (knees out)
     const sitOk = await page.evaluate(() => { const out = [];
-      const drawn = o => { const c = document.createElement('canvas'); c.width = 60; c.height = 80; const x = c.getContext('2d'); SS.person(x, o.who, 30, 50, o);
-        const d = x.getImageData(0, 0, 60, 80).data; let below = 0, l = 60, r = 0; for (let y = 0; y < 80; y++) for (let xx = 0; xx < 60; xx++) if (d[(y * 60 + xx) * 4 + 3] > 200) { if (y > 51) below++; l = Math.min(l, xx); r = Math.max(r, xx); } return { below, w: r - l }; };
-      ['sarah', 'keegan'].forEach(w => { const stand = drawn({ who: w, pose: 'stand' }); [5, 13, 17].forEach(h => { const sit = drawn({ who: w, pose: 'sit', seatH: h });
-        if (sit.below < 10) out.push(w + ' sitting on a seat ' + h + ' px high has no legs below the seat');
-        if (h >= 9 && sit.w < stand.w + 2) out.push(w + ' sitting on a seat ' + h + ' px high has no lap coming forward'); }); }); return out; });
+      const drawn = (o, y) => { const c = document.createElement('canvas'); c.width = 60; c.height = 90; const x = c.getContext('2d'); const top = SS.person(x, o.who, 30, y, o);
+        const d = x.getImageData(0, 0, 60, 90).data; let t = 90, b = 0, l = 60, r = 0; for (let yy = 0; yy < 90; yy++) for (let xx = 0; xx < 60; xx++) if (d[(yy * 60 + xx) * 4 + 3] > 200) { t = Math.min(t, yy); b = Math.max(b, yy); l = Math.min(l, xx); r = Math.max(r, xx); } return { top, t, b, w: r - l }; };
+      ['sarah', 'keegan'].forEach(w => { const floor = 70, stand = drawn({ who: w, pose: 'stand' }, floor);
+        [4, 12, 13, 15, 17].forEach(h => ['front', 'back', 'low'].forEach(mode => { if (mode === 'low' && h > 8) return; if (mode !== 'low' && h < 9) return;
+          const sit = drawn({ who: w, pose: 'sit', seatH: h, sit: mode }, floor - h);
+          if (sit.t < stand.t) out.push(w + ' sitting (' + mode + ', seat ' + h + ' px) is taller than standing: head at ' + sit.t + ', standing ' + stand.t);
+          if (mode === 'front' && sit.b < floor - 1) out.push(w + ' sitting at the front has no legs down to the floor');
+          if (mode === 'low' && sit.w < stand.w + 4) out.push(w + ' sitting cross-legged has no knees out');
+        })); }); return out; });
     sitOk.forEach(o => bad.push(o));
+    // at a desk or table the chair faces it, and so does the person: from the front of the room they're seen from behind
+    await page.evaluate(() => { const G = SSG; G.openMode('sandbox'); SS.view.k = 0; G.knock = null; const K = G.people.keegan, ch = G.W.pieces.find(p => p.id === 'desk-chair'); K.path = []; K.f = G.W.floorOf(ch); SS.seatPerson(G, K, ch, 'sit'); G.setFloor(K.f); G.floor = K.f; G.version++; });
+    await page.waitForTimeout(200);
+    const desk = await page.evaluate(() => { const G = SSG, K = G.people.keegan, out = []; if (!K.on) { const ch0 = G.W.pieces.find(p => p.id === 'desk-chair'); K.path = []; SS.seatPerson(G, K, ch0, 'sit'); }
+      K.draw(document.createElement('canvas').getContext('2d'), SS.vp(K.x, K.y, K.f * SS.FH + (K.z || 0)));   // one frame of him, as the home draws him
+      const ch = G.W.byUid[K.on], tb = SS.tableFor(G.W, ch);
+      if (!tb || !/desk/.test(tb.p.id)) out.push('the desk chair is not found pulled up to the desk');
+      const front = [[0, 1], [-1, 0], [0, -1], [1, 0]][ch.r || 0]; if (tb && (front[0] !== tb.dir[0] || front[1] !== tb.dir[1])) out.push('the desk chair does not face the desk');
+      if (K.sitMode !== 'back') out.push('Keegan at the desk is not seen from behind (' + K.sitMode + ')');
+      const head = K.top, stand = SS.person(document.createElement('canvas').getContext('2d'), 'keegan', 0, SS.vp(K.x, K.y, K.f * SS.FH)[1], { pose: 'stand' }); if (head < stand) out.push('Keegan at the desk sits taller than he stands');
+      G.W.pieces.filter(p => p.id === 'dining-chair').forEach(p => { const t = SS.tableFor(G.W, p); if (!t) out.push('a dining chair is not at the table'); });
+      return out; });
+    desk.forEach(o => bad.push(o));
     // lying in bed (Keegan, Nov 26): both heads rest on the bed, not off its side, in every view
     await page.evaluate(() => { const G = SSG; SS.setClock(8, 20); G.openMode('life'); SS.stopSarahIdle(G); SS.stopActions(G); G.kday = null;
       const bed = G.W.pieces.find(p => G.W.def(p).use === 'bed' && G.W.def(p).w >= 2); SS.chooseAction(G, { piece: bed }, SS.ACTIONS.bed.find(a => a.name === 'LIE IN'));
@@ -1567,9 +1584,10 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       });
       // people and cats in every pose, at 2x
       let x = 4, y = Math.ceil(defs.length / 2) * ch + 8; c.save(); c.scale(2, 2);
-      ['sarah', 'keegan'].forEach(who => ['stand', 'walk1', 'walk2', 'sit'].forEach(pose => [false, true].forEach(back => { SS.person(c, who, x + 12, y / 2 + 46, { pose, back }); x += 26; })));
+      ['sarah', 'keegan'].forEach(who => ['stand', 'walk1', 'walk2', 'sit'].forEach(pose => [false, true].forEach(back => { SS.person(c, who, x + 12, y / 2 + 46 - (pose === 'sit' ? 13 : 0), pose === 'sit' ? { pose, seatH: 13, sit: back ? 'back' : 'front' } : { pose, back }); x += 26; })));   // sitting: front, and from behind at a desk (sit-v1)
       x = 4; ['louie', 'ralph'].forEach(who => ['sit', 'loaf', 'curl', 'walk1', 'walk2'].forEach(pose => { SS.cat(c, who, x + 20, y / 2 + 92, { pose }); x += 38; }));
       SS.person(c, 'sarah', x + 30, y / 2 + 92, { pose: 'lie' });
+      x += 60; ['sarah', 'keegan'].forEach(who => { SS.person(c, who, x + 16, y / 2 + 92 - 4, { pose: 'sit', seatH: 4 }); x += 36; });   // cross-legged on a floor cushion (sit-v1)
       // Sarah doomscrolling in all 4 turns, sitting and standing, then lying in bed (spec 006, idle Sarah and her phone)
       x = 4; ['sit', 'stand'].forEach(pose => [[false, false], [false, true], [true, false], [true, true]].forEach(([back, flip]) => { SS.person(c, 'sarah', x + 12, y / 2 + 142, { pose, back, flip, arms: 'phone', t: 0 }); x += 26; }));
       SS.person(c, 'sarah', x + 30, y / 2 + 142, { pose: 'lie', arms: 'phone', t: 0 }); x += 56;

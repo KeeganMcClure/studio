@@ -96,7 +96,7 @@
     var c = G.c, st = G.trayState(), h = SS.TRAY_H[st], y = H - h;
     trayBase(W, y, h);
     hit(G, 0, y, W, h, function () {}, { block: true });
-    if (st === 'closed') { modeTabs(G, y, G.mode === 'life' ? 'TAP TO WALK' : 'HOME: CATALOG'); return y; }
+    if (st === 'closed') { modeTabs(G, y, G.mode === 'life' ? 'TAP TO WALK' : 'CATALOG'); return y; }
     if (st === 'catalog') return catalogTray(G, W, H, y), y;
     if (st === 'build') return SS.drawBuildTray(G, W, H, y, modeTabs), y;
     if (st === 'piece') return pieceTray(G, W, H, y), y;

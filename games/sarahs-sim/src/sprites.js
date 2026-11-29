@@ -254,34 +254,80 @@
     } else c.drawImage(b, 0, 0);
     CACHE[k] = cv; return cv;
   }
-  // sitting (Keegan, Nov 26: the old sit was the standing drawing pushed down, so she seemed to stand on the seat). Her hips
-  // are at the seat; under them her lap (thighs coming toward you, so only a short band), a knee line, then her shins and
-  // boots hang down in front of the seat. On a low seat (a floor cushion) she sits cross-legged, boots out to each side.
+  // ---------- sitting (Keegan, Nov 29; mockups/sit-v1; bible, Homes and people, Sitting) ----------
+  // Sitting people stay the size they stand: the body down to the hips exactly as drawn, then for each seat its own legs.
+  //   front: a short lap with the thigh tops lit, two knees, short shins straight down, the standing feet under them. The
+  //          legs drop a fixed 12 rows (Keegan) or 11 (Sarah), whatever the seat's height.
+  //   back:  at a desk or table, facing it: the back of the head and shirt, elbows out, hands hidden on the desk, no legs.
+  //   low:   on a floor cushion or rug: cross-legged, knees out wide, a shoe at each knee.
   var HIP = { sarah: 29, keegan: 33 };
-  function sitImg(who, back, look, arms, seatH) {
-    var k = 'sit2' + who + (back ? 'B' : 'F') + (look || '') + (arms || '') + seatH; if (CACHE[k]) return CACHE[k];
-    var b = base(who, back, look, arms), W = b.width, H = b.height, hip = HIP[who], low = seatH < 9;
-    var below = low ? 6 : 13, cv = canvas(W + 8, hip + below), c = cv.getContext('2d'), ox = 4;
-    c.drawImage(b, 0, 0, W, hip, ox, 0, W, hip);                                        // head and body down to the hips
-    if (low) { // cross-legged: the lap wide, a boot at each knee
-      c.drawImage(b, 2, hip, W - 4, 3, ox - 2, hip, W + 4, 3);
-      c.fillStyle = C.o; c.fillRect(ox - 2, hip + 3, W + 4, 1);
-      c.drawImage(b, 3, H - 4, 6, 4, ox - 3, hip + 1, 6, 4); c.drawImage(b, W - 9, H - 4, 6, 4, ox + W - 3, hip + 1, 6, 4);
-    } else { // the L of a sitting person: thighs forward toward the way she faces, then the shins drop from the knees
-      var px = b.getContext('2d').getImageData(0, 0, W, H).data, col = function (x, y) { var i = (y * W + x) * 4; return 'rgb(' + px[i] + ',' + px[i + 1] + ',' + px[i + 2] + ')'; };
-      var lit = col(6, hip + 2), shade = col(W - 7, hip + 2), deep = col(Math.floor(W / 2), hip + 3);
-      var x0 = ox + 4, x1 = ox + W + 3;                                                    // hips to knees
-      c.fillStyle = C.o; c.fillRect(x0, hip - 1, x1 - x0 + 1, 5);
-      c.fillStyle = shade; c.fillRect(x0 + 1, hip, x1 - x0 - 1, 3);
-      c.fillStyle = lit; c.fillRect(x0 + 1, hip, x1 - x0 - 1, 1);                          // the top of the thighs, catching the light
-      c.fillStyle = deep; c.fillRect(x0 + 1, hip + 2, x1 - x0 - 1, 1);
-      c.fillStyle = C.o; c.fillRect(x1 - 5, hip + 3, 6, 6);                                // shins, down from the knees
-      c.fillStyle = shade; c.fillRect(x1 - 4, hip + 3, 4, 5); c.fillStyle = lit; c.fillRect(x1 - 4, hip + 3, 1, 5);
-      c.drawImage(b, W - 10, H - 4, 6, 4, x1 - 5, hip + 8, 6, 4);                          // a boot, toes forward
-      c.drawImage(b, 2, 0, W - 4, hip, ox + 2, 0, W - 4, hip);                             // the body again, over the near hip
-    }
-    CACHE[k] = cv; return cv;
+  var BODY = SS.SIT_BODY = {
+    keegan: { W: 22, H: 44, hip: 33, x0: 5, x1: 17, mid: 11, pants: C.denim, bare: true, feet: 40, shin: 39, drop: 12 },
+    sarah: { W: 20, H: 40, hip: 29, x0: 5, x1: 16, mid: 10, pants: C.jeans, bare: false, feet: 36, shin: 34, drop: 11 }
+  };
+  function frontSit(who, look, arms) {
+    var k0 = 'sitF' + who + (look || '') + (arms || ''); if (CACHE[k0]) return CACHE[k0];
+    var b = BODY[who], st = base(who, false, look, arms), P = b.pants, feetH = b.H - b.feet, drop = b.drop;
+    var k = canvas(b.W, b.hip + drop), c = k.getContext('2d');
+    c.drawImage(st, 0, 0, b.W, b.hip, 0, 0, b.W, b.hip);            // head and body down to the hips, as drawn
+    at(c, 0, 0, 1);
+    var h = b.hip, L = b.x0, Rr = b.x1, m = b.mid;
+    R(L - 1, h - 1, Rr - L + 2, 5, C.o);                                      // the lap: thighs coming toward you, a short band
+    R(L, h - 1, m - L, 3, P[0]); R(m + 1, h - 1, Rr - m - 1, 3, P[1]);
+    R(L, h - 1, m - L - 1, 1, b.bare ? '#d2e2f0' : '#8aa6c8'); R(m + 1, h - 1, Rr - m - 2, 1, P[0]);   // light along the thigh tops
+    R(m, h, 1, 2, P[2]);
+    R(L, h + 2, m - L, 1, P[1]); R(m + 1, h + 2, Rr - m - 1, 1, P[2]);
+    var shinTop = h + 4, feetTop = h + drop - feetH, n = feetTop - shinTop;   // knees, shins straight down, the feet side by side
+    for (var i = 0; i < n + 1; i++) c.drawImage(st, 0, b.shin, b.W, 1, 0, shinTop + i, b.W, 1);
+    c.drawImage(st, 0, b.feet, b.W, feetH, 0, feetTop, b.W, feetH);
+    if (b.bare) { R(5, shinTop, 5, 2, C.o); R(6, shinTop, 3, 1, C.sk[0]); R(11, shinTop, 5, 2, C.o); R(12, shinTop, 3, 1, C.sk[1]); R(6, shinTop + 1, 3, 1, C.sk[1]); R(12, shinTop + 1, 3, 1, C.sk[2]); }
+    else { R(6, shinTop, 3, 1, '#8aa6c8'); R(11, shinTop, 3, 1, P[0]); R(9, shinTop, 1, n, C.o); }   // knee highlights
+    CACHE[k0] = k; return k;
   }
+  function backSit(who, look) {
+    var k0 = 'sitB' + who + (look || ''); if (CACHE[k0]) return CACHE[k0];
+    var b = BODY[who], k = canvas(b.W + 4, b.hip + 3), c = k.getContext('2d');
+    at(c, 3, 2, 1);
+    if (who === 'keegan') {
+      R(2, 18, 16, 15, C.o);                                                 // the back of the flannel, the tee's collar at the neck
+      c.save(); c.beginPath(); c.rect(5, 21, 14, 13); c.clip(); plaid(0, 19, 20, 14); c.restore();
+      R(3, 19, 14, 1, C.flannel[3]); R(7, 18, 6, 1, C.tee);
+      R(3, 19, 2, 10, 'rgba(255,255,255,.10)');
+      R(-1, 20, 3, 8, C.o); R(0, 20, 1, 7, C.flannel[1]); R(-1, 27, 3, 1, C.flannel[2]);   // elbows out, forearms forward onto the desk
+      R(18, 20, 3, 8, C.o); R(19, 20, 1, 7, C.flannel[2]); R(18, 27, 3, 1, C.flannel[3]);
+      E(10, 10, 8, 9, C.o); E(10, 10, 7, 8, C.kHair[1]); E(8, 7, 4, 3, C.kHair[0]); R(13, 13, 2, 3, C.kHair[2]);   // the back of his head
+      R(2, 10, 2, 3, C.sk[2]); R(16, 10, 2, 3, C.sk[2]); R(1, 10, 1, 3, C.o); R(18, 10, 1, 3, C.o);
+      R(5, 17, 10, 1, C.sk[2]); R(6, 16, 8, 1, C.kHair[2]);
+      R(4, 31, 12, 2, C.o); R(5, 31, 10, 1, C.denim[1]); R(10, 31, 5, 1, C.denim[2]);
+    } else {
+      var top = look === 'orange' ? [C.orange[1], C.orange[0], C.orange[2], C.orange[3]] : ['#b9505a', '#c9636b', '#9e4049', '#7e3039'];
+      R(3, 17, 13, 11, C.o); R(4, 17, 11, 10, top[0]); R(4, 17, 5, 9, top[1]);   // the back of her top (the cardigan's crochet flowers)
+      if (look !== 'orange') { R(6, 21, 2, 2, '#e7a9c4'); R(11, 20, 2, 2, '#c8a6d8'); R(10, 24, 2, 2, '#f0b3c4'); }
+      R(1, 18, 3, 7, C.o); R(2, 18, 1, 6, top[1]); R(1, 24, 3, 1, top[2]);
+      R(15, 18, 3, 7, C.o); R(16, 18, 1, 6, top[2]); R(15, 24, 3, 1, top[3]);
+      E(9, 11, 7, 7, C.o); E(9, 11, 6, 6, C.sHair[2]); E(7, 9, 4, 3, C.sHair[1]);   // her curls pinned up in a bun, loose curls at the nape
+      [[4, 16], [9, 17], [14, 16]].forEach(function (p, i) { E(p[0], p[1], 2, 2, C.o); E(p[0], p[1], 1, 1, i === 1 ? C.sHair[2] : C.sHair[1]); });
+      E(9, 3, 4, 2, C.o); E(9, 3, 3, 1, C.sHair[1]); R(7, 5, 5, 1, '#7fa7a0');
+      R(3, 14, 1, 2, C.gold); R(15, 14, 1, 2, C.gold);
+      R(4, 27, 11, 2, C.o); R(5, 27, 9, 1, C.jeans[1]);
+    }
+    CACHE[k0] = k; return k;
+  }
+  var LOW = {
+    keegan: ['......oooooooooooooooooooo......', '....ooaaaaaaaaaaobbbbbbbbboo....', '..oosaaaaaaaaaaaobbbbbbbbbbtoo..', '.osssssssssssssttttttttttttttto.', '.owwwyoootttttttttttttttooyxxxo.', '..ooooo..oooooooooooooooo.ooooo.'],
+    sarah: ['......oooooooooooooooooo......', '....ooaaaaaaaaaoabbbbbbbboo...', '..ooaaaaaaaaaaaobbbbbbbbbboo..', '.oaaaaaabbbbbbbbbbbbbbbbbbbbo.', '.owwwyoocccccccccccccccoyxxxo.', '..ooooo.ooooooooooooooo.oooo..']
+  };
+  function lowSit(who, look, arms) {
+    var k0 = 'sitL' + who + (look || '') + (arms || ''); if (CACHE[k0]) return CACHE[k0];
+    var b = BODY[who], st = base(who, false, look, arms), map = LOW[who], k = canvas(map[0].length, b.hip + map.length - 1), c = k.getContext('2d'), o = (map[0].length - b.W) / 2;
+    c.drawImage(st, 0, 0, b.W, b.hip, o, 0, b.W, b.hip);
+    var K = who === 'keegan', P = b.pants;
+    var col = { o: C.o, a: P[0], b: P[1], c: P[2], s: C.sk[1], t: C.sk[2], w: K ? C.shoe : C.boot[0], x: K ? C.shoeSh : C.boot[1], y: K ? C.sole : C.boot[2] };
+    map.forEach(function (row, j) { for (var i = 0; i < row.length; i++) { var ch = row[i]; if (ch !== '.') { c.fillStyle = col[ch]; c.fillRect(i, b.hip - 1 + j, 1, 1); } } });
+    c.fillStyle = K ? '#d2e2f0' : '#8aa6c8'; c.fillRect(7, b.hip, 6, 1);
+    CACHE[k0] = k; return k;
+  }
+  SS.sitImg = function (who, mode, look, arms) { return mode === 'back' ? backSit(who, look) : mode === 'low' ? lowSit(who, look, arms) : frontSit(who, look, arms); };
   SS.person = function (c, who, x, y, o) {
     o = o || {};
     if (SS.NEIGHBOR_INFO && SS.NEIGHBOR_INFO[who]) { SS.neighbor(c, who, x, y, o); return; }   // the neighbors (neighbors.js)
@@ -293,10 +339,24 @@
       c.restore(); return;
     }
     var sit = pose === 'sit';
-    img = sit ? sitImg(who, o.back, o.look, o.arms, Math.round(o.seatH === undefined ? 14 : o.seatH)) : posed(who, pose, o.back, o.look, o.arms);
+    if (sit) { // x, y is the seat point; the floor under it is seatH lower on the screen (spec: sitting never taller than standing)
+      var mode = o.sit || ((o.seatH || 0) < 9 ? 'low' : 'front'), b = BODY[who], floorY = y + (o.seatH || 0);
+      img = SS.sitImg(who, mode, o.look, o.arms);
+      // the hips at standing hip height over the floor, so the head is where it is when standing (never higher)
+      var sdy = mode === 'low' ? Math.round(floorY - b.hip + 1) : Math.round(floorY + 2 - b.H + (mode === 'back' ? 0 : 0));
+      var sdx = Math.round(x - img.width / 2);
+      if (o.flip) { c.save(); c.translate(sdx + img.width, sdy); c.scale(-1, 1); c.drawImage(img, 0, 0); if (o.arms === 'phone' && mode !== 'back') phoneLight(c, mode === 'low' ? (img.width - b.W) / 2 : 0, 0, false, 0, o.t, b.W); c.restore(); }
+      else { c.drawImage(img, sdx, sdy); if (o.arms === 'phone' && mode !== 'back') phoneLight(c, sdx + (mode === 'low' ? (img.width - b.W) / 2 : 0), sdy, false, 0, o.t, b.W); }
+      if (mode !== 'back' && o.t !== undefined && o.arms !== 'phone' && StudioRig.blink(o.t, who === 'sarah' ? 3 : 7)) {
+        var bo = mode === 'low' ? (img.width - b.W) / 2 : 0;
+        (who === 'sarah' ? [7, 12] : [7, 13]).forEach(function (e) { var px = o.flip ? sdx + img.width - bo - e - 2 : sdx + bo + e; c.fillStyle = C.sk[1]; c.fillRect(px, sdy + 12, 2, 2); c.fillStyle = C.o; c.fillRect(px, sdy + 13, 2, 1); });
+      }
+      SS.lastTop = sdy + 2; return sdy + 2;   // where the head starts (for bubbles and the checks)
+    }
+    img = posed(who, pose, o.back, o.look, o.arms);
     var bob = pose === 'stand' && o.t !== undefined && StudioRig.idle(o.t, who === 'sarah' ? 1 : 2) ? 1 : 0;
-    var dx = Math.round(x - img.width / 2), dy = sit ? Math.round(y - HIP[who]) : Math.round(y - img.height + 2 + bob), sx0 = sit ? 4 : 0;
-    if (pose !== 'sit') { c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); c.ellipse(x, y, 8, 3, 0, 0, 7); c.fill(); }
+    var dx = Math.round(x - img.width / 2), dy = Math.round(y - img.height + 2 + bob), sx0 = 0;
+    c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); c.ellipse(x, y, 8, 3, 0, 0, 7); c.fill();
     if (o.flip) { c.save(); c.translate(dx + img.width, dy); c.scale(-1, 1); c.drawImage(img, 0, 0); if (o.arms === 'phone') phoneLight(c, sx0, 0, o.back, 0, o.t, img.width - sx0 * 2); c.restore(); }
     else { c.drawImage(img, dx, dy); if (o.arms === 'phone') phoneLight(c, dx + sx0, dy, o.back, 0, o.t, img.width - sx0 * 2); }
     // blink (art-style.md, Animation: 150 ms every few seconds)
@@ -304,6 +364,7 @@
       var ex = who === 'sarah' ? [7, 12] : [7, 13], ey = 12 + (pose.indexOf('walk') === 0 ? 1 : 0);
       ex.forEach(function (e) { e += sx0; var px = o.flip ? dx + img.width - e - 2 : dx + e; c.fillStyle = who === 'sarah' ? C.sk[1] : C.sk[1]; c.fillRect(px, dy + ey, 2, 2); c.fillStyle = C.o; c.fillRect(px, dy + ey + 1, 2, 1); });
     }
+    SS.lastTop = dy + 2; return dy + 2;
   };
   // the screen's soft glow on her face and the thumb flicking up the screen about once a second (from behind: a glow around her)
   function phoneLight(c, dx, dy, back, sy, t, w) {

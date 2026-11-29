@@ -23,9 +23,21 @@
       if (a.kind === 'person' && pose === 'lie' && a.on && SS.G && SS.G.W.byUid[a.on] && SS.G.W.def(SS.G.W.byUid[a.on]).use === 'bed') lieAt = drawLie(c, a, SS.G.W.byUid[a.on], fc.flip);
       else if (a.kind === 'person' && pose === 'bath') drawBath(c, a, p, fc.flip);
       else if (a.kind === 'dog') SS.neighbor(c, a.who, p[0], p[1], { pose: walking ? (beat === 0 ? 'walk1' : beat === 2 ? 'walk2' : 'stand') : 'stand', flip: !SS.vface(a.flip, a.back).flip });   // Biscuit is drawn facing left, the cats right
-      else if (a.kind !== 'cat') SS.person(c, a.who, p[0], p[1], { pose: pose, back: fc.back, flip: fc.flip, t: performance.now(), arms: walking ? null : a.arms, seatH: a.z || 0 });   // Sarah, Keegan, and party guests (party.js)
+      else if (a.kind !== 'cat') {   // Sarah, Keegan, and party guests (party.js)
+        var sitMode = null, chairBack = null;
+        if (pose === 'sit' && a.face && SS.G) { // at a desk or table: facing it, seen from behind when it's on the far side (sit-v1)
+          var vd = SS.vdir(a.face[0], a.face[1]), away = vd[0] < 0 || vd[1] < 0;
+          sitMode = away ? 'back' : 'front';
+          fc = { flip: vd[0] < 0 || vd[1] > 0, back: away };
+          var ch = SS.G.W.byUid[a.on]; if (away && ch && /desk-chair/.test(ch.id)) chairBack = ch;
+        }
+        a.top = SS.person(c, a.who, p[0], p[1], { pose: pose, back: fc.back, flip: fc.flip, t: performance.now(), arms: walking || sitMode === 'back' ? null : a.arms, seatH: a.z || 0, sit: sitMode });
+        a.sitMode = pose === 'sit' ? (sitMode || ((a.z || 0) < 9 ? 'low' : 'front')) : null;
+        if (chairBack && a.top !== undefined) drawChairBack(c, chairBack, a.top + (SS.SIT_BODY[a.who] || SS.SIT_BODY.sarah).hip - 12);   // the desk chair's back over the lower back
+      }
       else SS.cat(c, a.who, p[0], p[1], { pose: walking ? (beat < 2 ? 'walk1' : 'walk2') : a.pose, flip: SS.vface(a.flip, a.back).flip, hat: SS.G && (SS.G.xmasDay || SS.G.partyHat), bow: a.who === 'ralph' && SS.G && SS.G.save && !!SS.G.save.ralphBow });
-      var headY = p[1] - (a.kind === 'cat' || a.kind === 'dog' ? 22 : (a.pose === 'sit' ? (a.who === 'sarah' ? 32 : 36) : a.pose === 'lie' ? 16 : a.pose === 'bath' ? 34 : 42));
+      var headY = p[1] - (a.kind === 'cat' || a.kind === 'dog' ? 22 : a.pose === 'lie' ? 16 : a.pose === 'bath' ? 34 : 42);
+      if (a.kind === 'person' && a.top !== undefined && (pose === 'sit' || pose === 'stand' || walking)) headY = a.top;   // over the head as it's drawn (sitting is no taller than standing)
       a.lieHead = lieAt;   // where her head rests on screen (the checks read it)
       if (lieAt) { p = [lieAt[0], p[1]]; headY = lieAt[1]; }   // in bed: bubbles and the bar sit over the head on the pillow
       if (a.bar) { // the slim progress bar over her head
@@ -39,6 +51,11 @@
       if (a.extra) a.extra(c, p);
     };
     return a;
+  }
+  // the desk chair's back drawn again over someone seen from behind, from a line across their lower back down (sit-v1)
+  function drawChairBack(c, ch, cutY) {
+    var W = SS.G.W, d = W.def(ch), Z = W.floorOf(ch) * FH, vq = SS.vplace(ch.x, ch.y, ch.r || 0, d.w, d.d), sp = SS.pieceSprite(ch, W, SS.G.t || 0, { rot: vq.rot }), q = SS.I.p(vq.x, vq.y, Z);
+    c.save(); c.beginPath(); c.rect(-5000, cutY, 10000, 5000); c.clip(); c.drawImage(sp.cv, Math.round(q[0] - sp.ox), Math.round(q[1] - sp.oy)); c.restore();
   }
   // lying in bed (Keegan, Nov 26: lying on her side across the screen hung off the bed). The head rests on the pillow and the body is
   // a bump under the covers, both laid along the bed in its own direction, so it reads in every turn of the bed and the home.
@@ -127,7 +144,7 @@
     a.path = waypoints(nodes);
     return true;
   }
-  function getUp(W, a) { if (a.on || a.pose === 'bath' || a.pose === 'sit' || a.pose === 'lie' || a.pose === 'loaf' || a.pose === 'curl') { var u = a.onTile; a.on = null; a.z = 0; a.pose = a.kind === 'cat' ? 'sit' : 'stand'; if (u) { a.x = u[0] + .5; a.y = u[1] + .5; } a.onTile = null; } }
+  function getUp(W, a) { if (a.on || a.pose === 'bath' || a.pose === 'sit' || a.pose === 'lie' || a.pose === 'loaf' || a.pose === 'curl') { var u = a.onTile; a.on = null; a.z = 0; a.pose = a.kind === 'cat' ? 'sit' : 'stand'; if (u) { a.x = u[0] + .5; a.y = u[1] + .5; } a.onTile = null; } a.face = null; a.table = null; }
   function step(a, dt) {
     if (!a.path.length) { if (a.arrive) { var done = a.arrive; a.arrive = null; done(); } return; }   // already there
     var wp = a.path[0];
@@ -161,7 +178,29 @@
     a.onTile = [from.x, from.y]; a.on = p.uid; a.x = best.q[0]; a.y = best.q[1]; a.z = d.kind === 'rug' ? 0 : (d.seat || 12);
     a.pose = pose;
     var r = p.r || 0; a.flip = r === 0 || r === 1; a.back = r === 1 || r === 2;   // face the way the piece faces
+    // a chair pulled up to a desk or table turns to face it, and so does the person (bible, Homes and people, Sitting)
+    a.face = null; a.table = null;
+    var tb = pose === 'sit' ? tableFor(W, p) : null;
+    if (tb) {
+      var want = tb.dir[1] > 0 ? 0 : tb.dir[0] < 0 ? 1 : tb.dir[1] < 0 ? 2 : 3;
+      if ((p.r || 0) !== want) { p.r = want; if (SS.forgetSprite) SS.forgetSprite(p.uid); if (SS.G) SS.G.version = (SS.G.version || 0) + 1; }
+      a.face = tb.dir; a.table = tb.p.uid;
+    }
   }
+  // the desk or table a chair is pulled up to: a table touching the chair's tile, and which way it lies
+  var TABLES = /^(desk|round-dining-table|long-dining-table|kitchen-island|bistro-table|vanity)/;
+  function tableFor(W, p) {
+    var d = W.def(p); if (d.use !== 'chair' || d.w > 1 || d.d > 1 || p.host || p.wall) return null;
+    var cx = p.x + .5, cy = p.y + .5, f = W.floorOf(p), best = null;
+    W.pieces.forEach(function (q) {
+      if (q === p || q.host || q.wall || W.floorOf(q) !== f || !TABLES.test(q.id)) return;
+      var ft = W.foot(q), nx = Math.max(ft[0], Math.min(ft[2], cx)), ny = Math.max(ft[1], Math.min(ft[3], cy)), dx = nx - cx, dy = ny - cy, dd = Math.hypot(dx, dy);
+      if (dd > .55 || dd < .01) return;   // touching the chair's tile on a side
+      if (!best || dd < best.d) best = { d: dd, p: q, dir: Math.abs(dx) >= Math.abs(dy) ? [Math.sign(dx), 0] : [0, Math.sign(dy)] };
+    });
+    return best;
+  }
+  SS.tableFor = tableFor;
 
   // ---------- the cats ----------
   function catThink(G, a, dt) {
@@ -327,6 +366,7 @@
   SS.addAgent = function (G, who, kind, f, x, y) { var a = Agent(who, kind, f, x, y); G.agents.push(a); return a; };
   SS.walkAgent = function (G, a, goal) { return walkTo(G.W, a, goal); };
   SS.seatSarah = function (G, p, pose) { seatOn(G.W, G.people.sarah, p, pose); };
+  SS.seatPerson = function (G, a, p, pose) { seatOn(G.W, a, p, pose); };   // for the checks
 
   // ---------- Sarah's actions (spec 006, part B, Starter actions) ----------
   // dur in seconds. how: 'sit' | 'lie' | 'stand' | 'tub'. soon: shows "Coming soon" in the bubble (parts not built yet)

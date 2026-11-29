@@ -35,7 +35,8 @@ In build priority order. Everything is aimed at Dec 25, 2026. Challenges mode is
   Done Nov 25: set with Keegan and drawn in `mockups/build-v1`. See Building.
 - [x] Nina's wallpaper (Keegan, Nov 26): the Developer builds it from spec 004 Part D and `mockups/papers-nina-v1`. It can go in early as a fixed paper on the home's walls, and it joins the Paper tool's list when the Build screen is built. More named papers will follow.
   Done Nov 28: Nina's wallpaper is in, as a fixed paper on the dining nook's walls. It joins the Paper tool's list when the Build screen is built.
-- [ ] Sitting (Keegan, Nov 29): the Developer rebuilds how people sit from `mockups/sit-v1` (approved Nov 29) and the Sitting rules in Homes and people. It replaces the Nov 26 sitting drawing.
+- [x] Sitting (Keegan, Nov 29): the Developer rebuilds how people sit from `mockups/sit-v1` (approved Nov 29) and the Sitting rules in Homes and people. It replaces the Nov 26 sitting drawing.
+  Done Nov 29: people sit as `sit-v1` draws: from the front on sofas, armchairs and the window seat; from behind at a desk or table, with the chair turned to face it; cross-legged on a floor cushion. Nobody sits taller than they stand.
 - [x] Gameplay: what keeps her coming back beyond designing (Nov 25). See Play.
 - [x] Life mode: prices, coin pay for gigs and chores, and the special sets (the day, needs, job and unlocks are set, see Play).
   Done Nov 25: coins and prices drafted in Play, Life mode, sets in Memory book and Visitors.
@@ -65,7 +66,8 @@ In build priority order. Everything is aimed at Dec 25, 2026. Challenges mode is
 
 ### Bugs
 
-- [ ] Sitting looks silly (Keegan, Nov 29): on the desk chair Keegan's legs stick out sideways in a flat blue L, the chair faces away from the desk, and he sits taller than he stands. Fixed by the Sitting To do item and `mockups/sit-v1`.
+- [x] Sitting looks silly (Keegan, Nov 29): on the desk chair Keegan's legs stick out sideways in a flat blue L, the chair faces away from the desk, and he sits taller than he stands. Fixed by the Sitting To do item and `mockups/sit-v1`.
+  Done Nov 29: fixed by the Sitting rebuild. Keegan sits at the desk facing it, seen from behind, legs under the desk, no taller than standing.
 
 ### Ideas inbox
 
