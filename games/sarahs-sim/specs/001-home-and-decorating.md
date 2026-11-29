@@ -193,6 +193,25 @@ Their future home, a three-floor red-brick rowhouse that matches the title (bibl
 
 **Done when:** a new Sandbox or Life save opens in the furnished Philly home, with all three floors, the cats and the two of them, and every piece in it can be decorated.
 
+## Part G: Quality of life
+
+Picked by Keegan on Nov 29, 2026 (bible, Decorating, Quality of life). These are small changes on screens that already exist, so no new mockup is needed. Each one fits the approved trays' look (`decorate-v1`): a new button is an icon with a word under it, like the others, and color is never the only sign (`studio-bible/ui.md`).
+
+- **Recently used:** the catalog opens on a **Recent** row before the first tab, holding the last 8 different pieces she placed in this mode, newest first. It's empty and hidden in a new save.
+- **Copy colors:** the piece tray gets **Copy colors**. She taps it, then taps any other piece, and that piece takes the same swatch, painted parts and patterns. Parts with the same name (fabric, wood, cushion) copy across different kinds of piece; parts the other piece doesn't have are skipped. It stays on until she taps Done, so she can paint several pieces in a row. Each paste is one Undo step.
+- **Another one:** the piece tray gets **Another one**. It places a copy beside the picked piece, on the nearest free tile or stack spot, with the same turn, colors and props. If nothing is free, it goes to storage with a note. In Life mode, it uses one from storage first, then buys another at its price, showing the price before it buys. Special-set pieces she has only one of can't be copied, and the button says how to earn more.
+- **Storage tab:** a **Storage** tab after Holiday shows every piece she's put away in this mode, with a count badge (×3) and its colors as stored. Dragging one out places it free, since it's already hers. It's also where pieces go after Clear a room or a favorite that doesn't fit.
+- **Hold to grab:** pressing and holding a placed piece for about half a second picks it up, and she drags it straight away. A quick tap still opens its buttons as now. A hold on empty floor still pans the view.
+- **Move a group:** the view buttons get **Group**. She drags a box over the floor, and every piece inside it (and anything stacked on them) glows. Then she drags the group, turns it a quarter turn with the turn button, or puts it all away. The group keeps its layout. If it doesn't fit where she drops it, it slides back. Tapping Done or empty floor ends the group.
+- **Clear a room:** in the piece tray when nothing is picked, or from a long press on the floor, **Clear room** puts every piece in the room she's looking at into storage. It asks first, with the cursor on Keep (`studio-bible/play.md`, No accidental point of no return). It's one Undo step. Walls, floors and wallpaper stay.
+- **My colors:** paint mode shows a row of the last 6 colors she used, across all pieces and in Style too, above the 24-color palette.
+- **Redo:** a Redo button beside Undo steps forward again through what Undo took back, until she makes a new change.
+- **Find Sarah:** in Life mode, tapping Sarah's face in the top bar slides the view to her and switches to her floor. In Sandbox, where the top bar shows the home's name, the face sits at the end of the bar too.
+- **New things dot:** a small rose dot with a white center marks the catalog tab, the card, the memory book row and the Start menu button when something new unlocks there. It clears once she's seen it. The dot has a shape, so it doesn't rely on color.
+- **Bigger text:** a **Bigger text** switch in the Start menu makes every word in the game's cards, trays and bubbles about a third bigger, and the layouts make room for it. It's kept once for the whole game, like favorites. Everything must still fit at 375 × 667 and 320 × 480 with it on.
+
+**Done when:** each change works by touch, and by buttons where it makes sense (Select turns a group, A pastes colors); every new button fits the trays at 430 × 932, 375 × 667 and 320 × 480 with Bigger text on and off; Undo and Redo cover copying, another one, groups and clearing a room; and Recent, Storage, My colors and the dots survive a reload and a backup.
+
 ## The starting catalog
 
 About 80 pieces at launch (bible, Decorating, Catalog size), one sample per tab already approved in `furniture-sheet-v1`. This is a *Claude draft* list. Keegan can swap anything, and more come as needed.
@@ -243,6 +262,7 @@ Ours and Holiday are on top of the 80. Holiday's Christmas set comes first (spec
 3. Parts C and D (placing and colors), with the first 20 pieces, then the rest of the catalog. These add rules and content, so they can go ahead after part B's notes.
 4. Part F (the Philly home). It needs spec 004's walls and floors built first.
 5. Draw and approve the **Favorites** and **Camera** mockups, then part E.
+6. Part G (quality of life, added Nov 29). No new screens, so it can go ahead without waiting for playtest notes. Keegan tries it on the phone after.
 
 ## Claude defaults to confirm
 
