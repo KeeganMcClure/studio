@@ -35,6 +35,7 @@ In build priority order. Everything is aimed at Dec 25, 2026. Challenges mode is
   Done Nov 25: set with Keegan and drawn in `mockups/build-v1`. See Building.
 - [x] Nina's wallpaper (Keegan, Nov 26): the Developer builds it from spec 004 Part D and `mockups/papers-nina-v1`. It can go in early as a fixed paper on the home's walls, and it joins the Paper tool's list when the Build screen is built. More named papers will follow.
   Done Nov 28: Nina's wallpaper is in, as a fixed paper on the dining nook's walls. It joins the Paper tool's list when the Build screen is built.
+- [ ] Sitting (Keegan, Nov 29): the Developer rebuilds how people sit from `mockups/sit-v1` (approved Nov 29) and the Sitting rules in Homes and people. It replaces the Nov 26 sitting drawing.
 - [x] Gameplay: what keeps her coming back beyond designing (Nov 25). See Play.
 - [x] Life mode: prices, coin pay for gigs and chores, and the special sets (the day, needs, job and unlocks are set, see Play).
   Done Nov 25: coins and prices drafted in Play, Life mode, sets in Memory book and Visitors.
@@ -64,7 +65,7 @@ In build priority order. Everything is aimed at Dec 25, 2026. Challenges mode is
 
 ### Bugs
 
-None yet.
+- [ ] Sitting looks silly (Keegan, Nov 29): on the desk chair Keegan's legs stick out sideways in a flat blue L, the chair faces away from the desk, and he sits taller than he stands. Fixed by the Sitting To do item and `mockups/sit-v1`.
 
 ### Ideas inbox
 
@@ -96,6 +97,7 @@ Every screen you can see, in play order (`studio-bible/studio.md`, Screen list).
 | Camera | Take a clean picture of a room or outfit | `specs/001-home-and-decorating.md` | `camera-v1` (approved Nov 25, 2026) |
 | Challenges | Pick a challenge and see how you did | `specs/010-challenges.md` | `challenges-v1` (approved Nov 26, 2026) |
 | Start menu | Save, homes, people, quit to title | `specs/001-home-and-decorating.md` | `start-menu-v1` (approved Nov 25, 2026) |
+| Sitting (on any home screen) | Keegan, Sarah and visitors sitting on sofas, chairs, desks, tables and floor cushions | `specs/001-home-and-decorating.md` | `sit-v1` (approved Nov 29, 2026) |
 
 ## Overview
 
@@ -369,6 +371,11 @@ Set Nov 25, 2026 (Keegan): **client briefs with a twist.** A client wants a room
   - **Keegan:** buzz cut, full beard trimmed to his jaw, open eyes (they only narrow when he grins), nose stud, cap on or off.
   - **Clothes:** their real outfits from Keegan's photos are references for the Style catalog. One must-have: the **ORANGE ROCKS tee**, from Sarah's childhood shirt. Bright orange with white rounded letters, "ORANGE ROCKS" on the front and "AND SO DO I" on the back.
   - **Creator:** lets her make extra people for other homes.
+  - **Sitting** (Keegan, Nov 29; `mockups/sit-v1`): sitting people stay the same size as standing, never taller. They face what they use: a chair at a desk, table or vanity turns to face it, and so do they.
+    - **From the front** (sofa, armchair, window seat): a short lap, two knees, shins straight down and feet side by side in front of the seat. Arms stay as drawn, hands resting on the seat.
+    - **From behind** (at a desk or table): the back of the head and shirt, elbows out, hands on the desk. The desk chair's back covers the lower back, and the legs are hidden under the desk.
+    - **Low seats** (floor cushion, rug): cross-legged, knees out wide, a shoe tucked at each knee.
+    - **What covers them:** a table or desk nearer the camera covers their lap. The seat they sit in never covers them, arms and back included, except a desk chair's back seen from behind.
 - **Other homes** (Keegan, Nov 25): she builds them from scratch on empty lots: walls, doors and rooms, then furniture.
 - **Room size:** rooms and homes can be much bigger than one screen. The approved mockup shows one 10 × 10 tile room only because it fits the screen; the view scrolls over bigger homes. How it scrolls and zooms is set in Building.
 
