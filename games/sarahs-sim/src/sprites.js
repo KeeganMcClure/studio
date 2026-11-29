@@ -284,6 +284,7 @@
   }
   SS.person = function (c, who, x, y, o) {
     o = o || {};
+    if (SS.NEIGHBOR_INFO && SS.NEIGHBOR_INFO[who]) { SS.neighbor(c, who, x, y, o); return; }   // the neighbors (neighbors.js)
     var pose = o.pose || 'stand', img;
     if (pose === 'lie') { // lying down: the drawing turned on its side, head toward the pillow
       img = posed(who, 'stand', false, o.look, o.arms);

@@ -6,7 +6,7 @@
 //     out; Christmas morning puts gifts under her tree (or a little tree if she hasn't placed one): one holds Keegan's note, each
 //     of the others is a free Christmas piece; the cats wear tiny Santa hats; Keegan makes a special breakfast. She can keep any
 //     day-dressing piece; the rest go away the next day. Gifts never repeat in the same year (saved).
-// Parties (part C) wait for the Visitor screens (spec 008). The note is private data (a placeholder in the repo).
+// Parties (part C) are in party.js. The note is private data (a placeholder in the repo).
 (function () {
   var C = SS.CATALOG, INK = 'rgba(59,36,48,.85)';
   function R(c, x, y, w, h, col) { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
@@ -141,7 +141,7 @@
     var today = m === 11 && day === 24 && h >= 17 ? 'eve' : m === 11 && day === 25 ? 'xmas' : SS.holidayToday(d);
     G.partyHat = today === 'sarah-bday' ? 'pink' : today === 'keegan-bday' ? 'green' : null;   // the cats in party hats (bible, Birthdays)
     // yesterday's dressing goes away, unless she kept it
-    W.pieces.filter(function (p) { return p.dress && p.dress !== today + '.' + d.getFullYear(); }).forEach(function (p) { W.remove(p); });
+    W.pieces.filter(function (p) { return p.dress && p.dress !== today + '.' + d.getFullYear() && p.dress !== SS.partyKey(d); }).forEach(function (p) { W.remove(p); });
     G.xmasDay = m === 11 && day === 25;
     // first snow: the first time she opens the game on or after Dec 21 (a weather moment)
     var winterYear = m === 11 ? d.getFullYear() : d.getFullYear() - 1, snowKey = 'snow.' + winterYear;
@@ -192,6 +192,19 @@
     halloween: ['HAPPY HALLOWEEN', 'A jack-o\'-lantern glows and paper bats are up.'],
     thanksgiving: ['HAPPY THANKSGIVING', 'A harvest table. Cook a feast with Keegan.']
   };
+  // a party's decorations (part C, party.js): that holiday's day dressing, only for today, on top of her design. Pieces she
+  // already has out aren't doubled. Christmas brings the garland, the stockings and cookies.
+  var PARTY_DRESS = { christmas: [['holiday-garland', 'wall'], ['stockings', 'wall'], ['cookies-and-milk', 'table']] };
+  SS.partyKey = function (d) { return 'party.' + d.toDateString(); };
+  SS.partyDressing = function (G, hol) {
+    var key = SS.partyKey(SS.now()), n = 0;
+    (PARTY_DRESS[hol] || DRESS[hol] || []).forEach(function (q) {
+      if (G.W.pieces.some(function (p) { return p.id === q[0]; })) return;
+      var o = {}; o[q[1]] = true; o.near = q[2]; var pc = place(G, q[0], o, key); if (pc) { n++; if (SS.DEF[q[0]].lamp) pc.lit = true; }
+    });
+    G.changed(true); return n;
+  };
+  SS.placeDressing = function (G, id, o) { return place(G, id, o, SS.partyKey(SS.now())); };
   // tap any day-dressing piece to keep it: it joins her catalog for free (spec 009, part B)
   SS.keepDressing = function (G, p) { p.dress = null; if (G.save.made.indexOf(p.id) < 0) G.save.made.push(p.id); G.changed(true); };
   // put a day-dressing piece near something, on a wall, a table or the floor; it's marked as dressing for that day

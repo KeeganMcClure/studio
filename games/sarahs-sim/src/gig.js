@@ -101,11 +101,14 @@
   function hit(G, x, y, w, h, fn) { G.hits.push({ x: x, y: y, w: w, h: h, fn: fn }); }
   function heart(c, x, y, on) { var col = on ? P.rose : '#e8dccd'; R(x + 1, y, 2, 1, col); R(x + 4, y, 2, 1, col); R(x, y + 1, 7, 2, col); R(x + 1, y + 3, 5, 1, col); R(x + 2, y + 4, 3, 1, col); R(x + 3, y + 5, 1, 1, col); }
   function bigHeart(c, x, y, on) { var col = on ? P.rose : '#e8dccd', s = 3; [[1, 0, 2, 1], [4, 0, 2, 1], [0, 1, 7, 2], [1, 3, 5, 1], [2, 4, 3, 1], [3, 5, 1, 1]].forEach(function (q) { R(x + q[0] * s, y + q[1] * s, q[2] * s, q[3] * s, col); }); }
-  // a neighbor's picture: Dot as drawn (visitor-v1); the others wait for their drawings (spec 008), so a soft card with initials
+  // a neighbor's picture: Dot as drawn (visitor-v1); the others from neighbors-v1 (neighbors.js)
   function portrait(G, who, x, y, w, h) {
-    var c = G.c; R(x, y, w, h, '#3b2430'); R(x + 1, y + 1, w - 2, h - 2, who === 'dot' ? '#cfe3d3' : '#f1dcc8');
+    var c = G.c; R(x, y, w, h, '#3b2430'); R(x + 1, y + 1, w - 2, h - 2, '#cfe3d3');
     if (who === 'dot') { c.save(); c.beginPath(); c.rect(x + 1, y + 1, w - 2, h - 2); c.clip(); var S = Math.max(1, Math.floor((w - 4) / 20)); SS.drawDot(c, x + Math.round((w - 20 * S) / 2), y + 3, S, G.t, true); c.restore(); return; }
-    var ini = { mj: 'M&J', theo: 'T', priya: 'P' }[who]; txt(ini, x + w / 2, y + h / 2 - 4, P.soft, who === 'mj' ? 6 : 9, 'center');
+    // the others' faces from neighbors-v1: Marco and Jules side by side
+    var faces = { mj: ['marco', 'jules'], theo: ['theo'], priya: ['priya'] }[who] || []; c.save(); c.beginPath(); c.rect(x + 1, y + 1, w - 2, h - 2); c.clip();
+    faces.forEach(function (f, i) { var S = Math.max(1, Math.floor((w - 4) / 20 / faces.length * 2) / 2); SS.drawNeighbor(c, f, x + Math.round((w - 20 * S * faces.length) / 2) + i * 20 * S, y + 3, S, G.t, {}); });
+    c.restore();
   }
   SS.drawGigOffer = function (G, W, H) {
     var c = G.c, m = G.menu, o = POOL[m.offers[m.cur]], wh = WHO[o.who];

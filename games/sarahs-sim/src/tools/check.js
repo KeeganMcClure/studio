@@ -12,7 +12,7 @@
 //   5. part B: zoom, slide, floors and walls by touch and buttons; the cats wander and react to a new piece
 //   6. spec 006: the four light looks at their times; lamps on at 5 PM; walking and every starter action, with the queue of 3
 //   7. every save in test-saves/ opens
-//   8. the contact sheet: every piece in all four turns, Sarah, Keegan, Louie and Ralph in every pose (art-style.md, Animation),
+//   8. the contact sheet: every piece in all four turns, Sarah, Keegan, Louie, Ralph and the neighbors in every pose (art-style.md, Animation),
 //      saved as dist/contact-sheet.png, plus screenshots of each screen at 375 x 667 for the side-by-side with the mockups
 // Still needs a person: playing it on the phone, how it feels, and the look side by side with the mockups.
 // Usage: node tools/build.js && node tools/check.js
@@ -95,7 +95,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     await page.evaluate(() => { const p = SSG.W.pieces.find(q => q.id === 'club-armchair'); SSG.putAway(p); });
     const sbCount = await page.evaluate(() => SSG.W.pieces.length);
     // Start, then Title, by buttons
-    await page.keyboard.press('Enter'); for (let i = 0; i < 7; i++) await page.keyboard.press('ArrowDown'); await page.keyboard.press('z'); await page.waitForTimeout(150);
+    await page.keyboard.press('Enter'); await page.keyboard.press('ArrowUp'); await page.keyboard.press('z'); await page.waitForTimeout(150);   // up from the top wraps to Title, the last row
     if (await page.evaluate(() => SSG.screen) !== 'title') bad.push('Start, then Title, does not go back to the title');
     // the title by tap: Life is the third row now (Continue, Sandbox, Life)
     const rows = await page.evaluate(() => SSG.hits.filter(hh => hh.y > 100).map(hh => [hh.x + hh.w / 2, hh.y + hh.h / 2]));
@@ -1251,6 +1251,120 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('visitors (spec 008 A, B for Dot): the knock after a few minutes, Let in, the hall chat, her four story gigs and pay, her set in two steps, moments, chat pool, friendship', bad);
   }
 
+  // ---------- 6m. parties (spec 009, part C; mockups/party-v1) and the neighbors (mockups/neighbors-v1) ----------
+  {
+    const bad = [];
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const meet = (keys) => page.evaluate(k => { const G = SSG; k.forEach(key => { SS.visitOf(G, key).pts = 1; }); G.changed(true); }, keys);
+    // the card: only on a holiday day, only once she's met someone, cursor on Not this time, B is Not this time
+    let r = await page.evaluate(() => {
+      const G = SSG, out = []; G.confirm = null;
+      SS.setDate(2026, 10, 29); SS.setClock(14, 0); G.openMode('life'); SS.visitOf(G, 'dot').pts = 1; G.changed(true); G.openMode('life');
+      if (G.menu && G.menu.kind === 'party') out.push('the card shows on an ordinary day');
+      SS.setDate(2026, 11, 24); SS.setClock(10, 0); G.openMode('life'); if (G.menu && G.menu.kind === 'party') out.push('the card shows on Christmas Eve morning, before the evening');
+      localStorage.removeItem(SS.PRE + 'life'); SS.setClock(18, 10); G.openMode('life'); if (G.menu && G.menu.kind === 'party') out.push('the card shows before she has met any neighbor');
+      SS.visitOf(G, 'dot').pts = 1; G.changed(true); G.openMode('life');
+      if (!G.menu || G.menu.kind !== 'party') { out.push('the card does not show on Christmas Eve'); return out; }
+      if (G.menu.day !== 'eve') out.push('the card is not for Christmas Eve');
+      if (G.menu.cur !== 1) out.push('the cursor does not start on Not this time');
+      return out;
+    });
+    r.forEach(o => bad.push(o));
+    await page.waitForTimeout(150);
+    await page.screenshot({ path: path.join(DIST, 'screen-party-375x667.png') });
+    await page.keyboard.press('x'); await page.waitForTimeout(60);   // B
+    r = await page.evaluate(() => { const out = [], G = SSG; if (G.menu) out.push('B does not close the card'); if (G.party) out.push('B starts a party'); G.openMode('life'); if (!G.menu || G.menu.kind !== 'party') out.push('Not this time stops the card for the rest of the day'); return out; });
+    r.forEach(o => bad.push(o));
+    await page.waitForTimeout(150);
+    // Invite everyone by touch
+    const row = await page.evaluate(() => { const h = SSG.hits.filter(q => q.w === 192 && q.h === 19); return h.length === 2 ? [h[0].x + 90, h[0].y + 9] : null; });
+    if (!row) bad.push('the card rows cannot be tapped'); else await tapAt(page, row[0], row[1]);
+    r = await page.evaluate(() => {
+      const G = SSG, out = [];
+      if (!G.party) { out.push('Invite everyone does not start a party'); return out; }
+      const c0 = G.save.coins, st0 = G.save.stored.length;
+      const arrive = []; for (let i = 0; i < 20 * 120; i++) { SS.updateAgents(G, .05); G.agents.filter(a => a.guest && a.inside).forEach(a => { if (!arrive.find(q => q[0] === a.who)) arrive.push([a.who, G.party.t]); }); }
+      if (!arrive.find(a => a[0] === 'dot')) out.push('Dot does not come to the party');
+      if (arrive.find(a => a[0] !== 'dot')) out.push('someone she has not met came: ' + arrive.map(a => a[0]).join(','));
+      const dot = G.agents.find(a => a.who === 'dot'); if (dot && !G.W.walkable(0, Math.floor(dot.x), Math.floor(dot.y))) out.push('Dot is not standing inside the home');
+      if (G.save.stored.length !== st0 + 1) out.push('Dot did not bring one gift: ' + (G.save.stored.length - st0));
+      else if (SS.DEF[G.save.stored[G.save.stored.length - 1].id].holiday !== 'christmas') out.push('the gift is not a Christmas piece');
+      if (G.save.coins !== c0) out.push('the party changed her coins');
+      if (SS.hasMoment('full-house')) out.push('a full house fired with one guest');
+      if (!G.party.talk && !G.party.said.length) out.push('nobody chatted');
+      return out;
+    });
+    r.forEach(o => bad.push(o));
+    // gifts once per party day; the others join once they've been met, and four at once is a full house
+    await meet(['marco-jules', 'theo', 'priya']);
+    r = await page.evaluate(() => {
+      const G = SSG, out = [], st0 = G.save.stored.length;
+      G.openMode('life'); if (G.menu && G.menu.kind === 'party') out.push('the card asks again after she threw a party today');
+      SS.startParty(G, 'eve');
+      if (G.party.queue.length !== 4) out.push('the guest list is not the four households she has met: ' + G.party.queue.map(g => g.key).join(','));
+      const times = [], seen = {};
+      for (let i = 0; i < 20 * 260; i++) { SS.updateAgents(G, .05); G.agents.filter(a => a.guest && a.inside).forEach(a => { if (!seen[a.who]) { seen[a.who] = G.party.t; times.push([a.who, G.party.t]); } }); }
+      ['dot', 'marco', 'jules', 'theo', 'priya', 'biscuit'].forEach(w => { if (!seen[w]) out.push(w + ' did not come in'); });
+      if (seen.theo && seen.dot && seen.theo - seen.dot < 30) out.push('the guests do not arrive one at a time over a few minutes');
+      if (G.save.stored.length - st0 !== 4) out.push('Marco, Jules, Theo and Priya did not each bring one gift (Dot already gave today, Biscuit brings none): ' + (G.save.stored.length - st0));
+      if (!SS.hasMoment('full-house')) out.push('four guests at once did not fire A full house of visitors');
+      if (!G.agents.find(a => a.who === 'biscuit' && a.kind === 'dog')) out.push('Biscuit is not with Priya');
+      for (let i = 0; i < 20 * 300 && G.party; i++) SS.updateAgents(G, .05);
+      if (G.party || G.agents.some(a => a.guest)) out.push('the guests never head home');
+      return out;
+    });
+    r.forEach(o => bad.push(o));
+    await page.evaluate(() => { const G = SSG; SS.startParty(G, 'eve'); for (let i = 0; i < 20 * 160; i++) SS.updateAgents(G, .05); G.toastT = null; G.pop = null; G.setFloor(0); G.centerCam(true); const j = G.agents.find(a => a.who === 'jules'); if (j) G.party.talk = { a: j, text: 'I love your club armchair!', until: G.party.t + 99 }; });
+    await page.waitForTimeout(200); await page.screenshot({ path: path.join(DIST, 'screen-party-guests-375x667.png') });
+    // birthdays: his in green, hers with the cake first
+    r = await page.evaluate(() => {
+      const G = SSG, out = [];
+      SS.setDate(2027, 2, 17); SS.setClock(14, 0); G.openMode('life');
+      if (!G.menu || G.menu.kind !== 'party' || G.menu.day !== 'keegan-bday') out.push('his birthday does not ask for his party');
+      SS.partyPick(G, 0); if (!G.party || G.party.honoree !== 'keegan') out.push('his party is not for him');
+      for (let i = 0; i < 20 * 40; i++) SS.updateAgents(G, .05);
+      if (!G.party.heard.some(l => /Keegan/.test(l))) out.push('nobody wishes Keegan a happy birthday');
+      SS.setDate(2027, 7, 31); G.openMode('life');
+      if (!G.menu || G.menu.day !== 'sarah-bday') out.push('her birthday does not ask for her party');
+      SS.partyPick(G, 0);
+      if (!G.W.pieces.some(p => p.id === 'birthday-cake')) out.push('the cake is not out on her birthday');
+      if (!G.toastT || !/CAKE/.test(G.toastT.text)) out.push('her party does not start with the cake');
+      if (G.agents.some(a => a.guest)) out.push('a guest came before the cake');
+      return out;
+    });
+    r.forEach(o => bad.push(o));
+    // Sandbox: a party row in the Start menu, any day, any holiday's decorations
+    r = await page.evaluate(() => {
+      const G = SSG, out = []; SS.setDate(2026, 10, 29); G.openMode('sandbox');
+      G.openMenu(); const i = SS.MENU_ROWS.findIndex(x => x[1] === 'party'); if (i < 0) { out.push('Sandbox has no party row'); return out; }
+      G.menuPick(i); if (!G.menu || G.menu.kind !== 'party' || G.menu.cur !== 1) out.push('the party row does not open the card on Not this time');
+      SS.partyPress(G, 'right'); SS.partyPress(G, 'right'); const day = G.menu.day; if (day === 'eve') out.push('left and right do not pick another holiday');
+      SS.partyPress(G, 'up'); SS.partyPress(G, 'a'); if (!G.party) out.push('Sandbox Invite everyone does not start a party');
+      const hol = G.party.hol; if (hol !== 'newyear') out.push('the Sandbox party is not for the picked holiday: ' + hol);
+      if (!G.W.pieces.some(p => p.dress && SS.DEF[p.id].holiday === 'newyear')) out.push('the picked holiday\'s decorations are not up');
+      for (let i2 = 0; i2 < 20 * 30; i2++) SS.updateAgents(G, .05); if (!G.agents.some(a => a.guest)) out.push('nobody came to the Sandbox party');
+      G.openMode('life'); G.openMenu(); if (SS.MENU_ROWS.some(x => x[1] === 'party')) out.push('Life has the Sandbox party row');
+      SS.setDate(null); SS.setClock(null);
+      return out;
+    });
+    r.forEach(o => bad.push(o));
+    // the neighbors draw at every size with no errors, and the walk frames differ from standing
+    r = await page.evaluate(() => {
+      const out = [], cv = document.createElement('canvas'); cv.width = 200; cv.height = 200; const c = cv.getContext('2d');
+      ['dot', 'marco', 'jules', 'theo', 'priya'].forEach(w => {
+        const a = SS.neighborPosed(w, 'stand', false).toDataURL(), b = SS.neighborPosed(w, 'walk1', false).toDataURL(), k = SS.neighborPosed(w, 'stand', true).toDataURL();
+        if (a === b) out.push(w + ': the walk frame is the same as standing'); if (a === k) out.push(w + ': the back view is the same as the front');
+        SS.drawNeighbor(c, w, 0, 0, 3, 0, { prop: true }); SS.neighborFace(c, w, 0, 0, 26, 0);
+      });
+      if (SS.dogImg(0, 0).toDataURL() === SS.dogImg(1, 0).toDataURL()) out.push('Biscuit does not walk');
+      if (SS.dogImg(0, 0).toDataURL() === SS.dogImg(0, 1).toDataURL()) out.push('Biscuit\'s tail does not wag');
+      return out;
+    });
+    r.forEach(o => bad.push(o));
+    bad.push(...errors); await ctx.close();
+    report('parties (spec 009 C): the card on holiday days, cursor on Not this time, B, tap, guests one at a time, gifts once a day, full house, birthdays, Sandbox row; the neighbors at every size', bad);
+  }
+
   // ---------- 6c. turning the home (bible, Building, Turning the home; spec 001, part B) ----------
   {
     const bad = [];
@@ -1434,7 +1548,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     const { ctx, page, errors } = await fresh({ scale: 1, init: () => localStorage.setItem('ss.gift', '1') });
     const url2 = await page.evaluate(() => {
       const defs = SS.CATALOG, cw = 96, ch = 104, cols = 4 * 2, cv = document.createElement('canvas');
-      const extra = 3 * ch;
+      const extra = 5 * ch;
       cv.width = Math.max(cols * cw, 900); cv.height = Math.ceil(defs.length / 2) * ch + extra; const c = cv.getContext('2d');
       c.fillStyle = '#2a1b24'; c.fillRect(0, 0, cv.width, cv.height);
       defs.forEach((d, i) => {
@@ -1456,6 +1570,9 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       SS.person(c, 'sarah', x + 30, y / 2 + 142, { pose: 'lie', arms: 'phone', t: 0 }); x += 56;
       SS.person(c, 'sarah', x + 30, y / 2 + 142, { pose: 'lie', arms: 'phone', t: 0, flip: true });
       x += 64; SS.bathPerson(c, x, y / 2 + 136, { t: 0 }); x += 36; SS.bathPerson(c, x, y / 2 + 136, { t: 0, flip: true });   // in the bath
+      // the neighbors (neighbors-v1): front, walk, walk, back, back walking, then Biscuit's three frames both ways
+      [['dot', 'marco', 'jules'], ['theo', 'priya']].forEach((row, j) => { x = 4; row.forEach(who => [['stand', false], ['walk1', false], ['walk2', false], ['stand', true], ['walk1', true]].forEach(([pose, back]) => { SS.neighbor(c, who, x + 12, y / 2 + 192 + j * 50, { pose, back, t: 0 }); x += 24; })); });
+      x += 6; [0, 1, 2].forEach(f => [false, true].forEach(flip => { SS.neighbor(c, 'biscuit', x + 14, y / 2 + 242, { pose: ['stand', 'walk1', 'walk2'][f], flip, t: 0 }); x += 30; }));
       c.restore();
       return cv.toDataURL();
     });
