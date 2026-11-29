@@ -52,12 +52,14 @@ In build priority order. Everything is aimed at Dec 25, 2026. Challenges mode is
   Done Nov 25: four neighbors with stories, in Play, Visitors. Real people's stories wait on Keegan's list.
 - [x] Garden: the plant list, how long each takes to grow in real days, how plants change with the seasons, and the mow, weed and water minigames. Plus the house upkeep minigames.
   Done Nov 25: in Play, Garden (the plant list is a starter list Keegan can change).
-- [ ] Memory book: screen mockup (moments approved and rewards set in steps, Nov 25).
+- [x] Memory book: screen mockup (moments approved and rewards set in steps, Nov 25).
+  Done Nov 26: drawn and approved in `mockups/memory-book-v1`, which also covers the Note found screen. Built on Dev Nov 28.
 - [x] Saves: slots per mode, and save export and import (favorites and the camera are set, see Play).
   Done Nov 25: set with Keegan. See Saves.
 - [x] Title and cover: the title screen and the 120 × 80 cover (`studio-bible/launcher.md`).
   Done Nov 25: set with Keegan and drawn in `mockups/title-v1` (winter). See Title and cover. Keegan writes the Christmas line.
-- [ ] Specs: one spec per build part, in this order: the Philly home and decorating (Sandbox), Outfits, Creator, Building, Garden and yard, Life mode (clock, needs, cat care, gigs, coins, idle life), Memory book and notes, Visitors and the neighborhood, Holidays, Challenges.
+- [x] Specs: one spec per build part, in this order: the Philly home and decorating (Sandbox), Outfits, Creator, Building, Garden and yard, Life mode (clock, needs, cat care, gigs, coins, idle life), Memory book and notes, Visitors and the neighborhood, Holidays, Challenges.
+  Done Nov 25: all ten specs are written and merged, `specs/001` to `specs/010`.
 - [ ] Challenges mode: the challenge list, rewards and its screen mockup (built last). (Nov 25: client briefs with a twist; draft list of 14 in Play, Challenges, for Keegan's review; mockup `challenges-v1` approved Nov 26.)
 
 ### Bugs
