@@ -264,13 +264,13 @@
       var bc = b.getContext('2d'); bc.setTransform(1, 0, 0, 1, OFF[0], OFF[1]);
       drawGround(bc, W, 0, look);
       if (F > 0) {
-        // every floor below, with its walls as the walls button says, so the home reads as one building (Keegan, Nov 26: with
-        // only the floor just below, and its walls always down, an upper floor looked like it floated over the one under it)
-        for (var fb = 0; fb < F; fb++) drawFloorLayer(bc, W, fb, o, null, true);
-        // dim everything drawn so far (the floor below and the ground), then draw the flight up undimmed
+        // every floor below, with its walls always up, so the home reads as one solid building under the floor she's on, and
+        // nothing of the rooms below shows through, whatever the walls button says for this floor (Keegan, Nov 29; Nov 26: an
+        // upper floor over lower walls cut down looked like it floated)
+        var below = {}; for (var kk in o) below[kk] = o[kk]; below.walls = 'up';
+        for (var fb = 0; fb < F; fb++) drawFloorLayer(bc, W, fb, below, null, true);
+        // dim everything drawn so far (the floors below and the ground)
         bc.save(); bc.setTransform(1, 0, 0, 1, 0, 0); bc.globalCompositeOperation = 'source-atop'; bc.fillStyle = 'rgba(34,23,31,.55)'; bc.fillRect(0, 0, WORLD[0], WORLD[1]); bc.restore();
-        var fl = []; if (o.walls !== 'up') W.stairs.forEach(function (s) { if (s.floor === F - 1) stairItems(W, SS.vstair(s), (F - 1) * FH, fl); });
-        fl.forEach(function (it) { it.draw(bc); });   // the flight up, undimmed (with the walls up, the walls below hide it)
       }
       drawFloorTiles(bc, W, F, F * FH);
       BASE.key = key;
