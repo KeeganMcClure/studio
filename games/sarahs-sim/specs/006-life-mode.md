@@ -177,7 +177,7 @@ The Cooking screen is a short minigame: chop, stir and plate one of Keegan's nin
 
 **Gigs** (bible, Job: design gigs):
 
-- **Where they come from:** a visitor at the door (spec 008), or Find a gig at the desk, which offers 2 or 3 small jobs from neighbors and friends she has met. Gigs are always available whenever she plays.
+- **Where they come from:** a visitor at the door (spec 008), or Find a gig at the desk, which offers 2 or 3 small jobs from neighbors and friends she has met. Until all four neighbors' stories are built (spec 008), the desk offers gigs from all four, met or not (Keegan, Nov 29). Gigs are always available whenever she plays.
 - **The Gig screen:** a card shows who asked, what they want in one line (for example "a reading corner that feels like fall" or "an outfit for a first date"), the space or person to design for, what they like (2 or 3 tags, like "plants" or "warm colors") and the pay range. It has Accept and Not now buttons.
 - **Doing it:** she designs in the normal Decorate or Style screen, inside the gig's space or on the gig's person, with a small banner showing the ask, the tags and a **Hand in** button.
   - For room gigs, every piece is free to use and goes back when she hands it in, so she doesn't spend her own coins (*Claude default*).

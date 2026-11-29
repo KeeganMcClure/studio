@@ -73,7 +73,7 @@ The bible wins over this spec (`studio-bible/studio.md`, Specs).
 The four stories, their gigs, their homes and their sets are the bible's The block table. This spec makes each beat exact:
 
 - **Visits 1 to 3:** a chat plus that visit's story gig. The gig pays 250 coins (bible, Coins and prices), judged in hearts like any gig (spec 006, part F).
-- **Visit 2:** unlocks the first piece of their set (bible, The block). That also opens their front door for a visit to say hi (part C).
+- **Visit 2:** unlocks the first piece of their set (bible, The block) when its gig is handed in (Nov 29, from the Dev build). That also opens their front door for a visit to say hi (part C).
 - **Visit 4:** the chat ends with the ask for their home. It opens their home for the redo (part C).
 - **Home done:** the rest of the set unlocks, they throw a little thank-you moment in their home, and their story is finished.
 - **After the story:** they keep visiting now and then with ordinary gigs, and they come to Sarah's holiday parties (spec 009).

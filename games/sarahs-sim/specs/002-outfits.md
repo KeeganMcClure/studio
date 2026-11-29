@@ -50,6 +50,7 @@ Follows the approved `style-v1` mockup: the mirror view on top and the wardrobe 
 
 - The person stands about 3 times map size in front of a standing mirror, in the same warm room look (bible, Outfits).
 - Two arrow buttons spin them a quarter turn at a time: front, side, back, other side. A swipe across the person spins too.
+- `style-v1` draws the front and back. The side views match them in detail: the hair's shape and curls from the side, a nose and chin in profile, and the near arm over the body (Keegan, Nov 29).
 - The name at the top opens a short list of the people in this home, so she can dress someone else without leaving.
 - The person breathes and blinks. When a new piece goes on, they do a small happy turn. *Claude default.*
 - Buttons: the heart (save a favorite, part E), the camera (part E) and Done (back to the home).
