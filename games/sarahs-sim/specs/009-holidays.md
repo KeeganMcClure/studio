@@ -29,7 +29,7 @@ The holiday pieces themselves, both furniture and clothes, are drawn as part of 
 
 ## Screens
 
-No new screens. Holidays dress the home, the yard and the street, fill the Holiday tabs and add a small **Party** card (part C). The party card is drawn in the Visitor chat mockup (spec 008).
+No new screens. Holidays dress the home, the yard and the street, fill the Holiday tabs and add a small **Party** card (part C). The party card is drawn in `mockups/party-v1` (approved Nov 29, 2026), and the guests in `mockups/neighbors-v1` (approved Nov 29, 2026).
 
 ## Part A: The holiday calendar
 
