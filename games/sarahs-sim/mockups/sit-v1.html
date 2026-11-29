@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sitting v1</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
+<style>
+body{margin:0;background:#22171f;color:#fff1e2;font:10px "Press Start 2P",monospace;padding:24px;width:1500px}
+h1{font-size:14px;margin:0 0 6px} .sub{font-size:9px;color:#e8b8b0;margin:0 0 18px;line-height:1.7}
+.grid{display:grid;grid-template-columns:repeat(5,288px);gap:12px}
+.cell canvas{background:#2a1b24;display:block;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:8px}
+.cell div{margin-top:8px;font-size:9px;color:#ffd56b;line-height:1.6} .cell span{color:#e8b8b0}
+h2{font-size:12px;margin:26px 0 12px}
+.row{display:flex;gap:24px;align-items:flex-start}
+.row canvas{image-rendering:pixelated;image-rendering:crisp-edges;border-radius:8px}
+ul{margin:0;padding:0 0 0 16px;font-size:9px;line-height:2;color:#fff1e2;width:640px} li span{color:#ffd56b}
+</style></head><body>
+<h1>SARAH'S SIM · SITTING V1</h1>
+<p class="sub">Shown 3x. Same people as the approved people sheet down to the hips; only the legs, back and arms are new.</p>
+<div class="grid" id="g"></div>
+<h2>IN THE STUDY, AT GAME SIZE (3X)</h2>
+<div class="row"><canvas id="s" width="220" height="170" style="width:660px;height:510px"></canvas>
+<ul>
+<li><span>Same size.</span> Sitting people use the standing drawing's scale. Nobody grows.</li>
+<li><span>Face what you use.</span> At a desk, table or vanity, the chair turns to face it, and so do they.</li>
+<li><span>From the front</span> (sofa, armchair, window seat): a short lap, two knees, shins straight down, feet side by side in front of the seat.</li>
+<li><span>From behind</span> (desk, table): back of the head and shirt, elbows out, hands on the desk. The chair back sits in front of the lower back. Legs hide under the desk.</li>
+<li><span>Low seats</span> (floor cushion, rug): cross-legged, knees out, a shoe at each knee.</li>
+<li><span>What's in front, covers.</span> A table or desk nearer the camera draws over them. The seat they sit in never does, arms and back included, except a desk chair's back seen from behind.</li>
+<li><span>Hands</span> rest on the seat beside the lap, or reach the desk from behind.</li>
+</ul></div>
+<script src="louie-v1.js"></script>
+<script src="sit-v1.js"></script>
+<script>
+var t=+(new URLSearchParams(location.search).get('t')||3),cv=[];
+SIT_CELLS.forEach(function(n,i){var d=document.createElement('div');d.className='cell';d.innerHTML='<canvas width="'+n[2]+'" height="'+n[3]+'" style="width:'+(n[2]*3)+'px;height:'+(n[3]*3)+'px"></canvas><div>'+n[0]+'<br><span>'+n[1]+'</span></div>';document.getElementById('g').appendChild(d);cv.push([d.querySelector('canvas'),i]);});
+function draw(){cv.forEach(function(k){drawSitCell(k[0].getContext('2d'),k[1],t);});drawSitScene(document.getElementById('s').getContext('2d'),220,170,t);}
+document.fonts.ready.then(draw);
+if(!new URLSearchParams(location.search).get('still'))setInterval(function(){t++;draw()},250);
+</script></body></html>
