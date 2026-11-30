@@ -63,7 +63,7 @@ Spec 001, part G (bible, Decorating, Quality of life). No new screens: every new
 
 ### Changes from the spec (for Keegan)
 
-- **Two tabs called Storage:** the bible's furniture tab (shelves, cabinets) keeps its name, and her put-away pieces are the new Storage tab with a box icon. Its label line reads "STORAGE: PUT AWAY". Worth a look on the phone. A different name would be a bible change, so it's your call.
+- **Two tabs called Storage:** the bible's furniture tab (shelves, cabinets) keeps its name, and her put-away pieces are the new Storage tab with a box icon. Its label line reads "STORAGE: PUT AWAY". Keegan's call, Nov 30: keep both names.
 - **Clear room's button** sits in the catalog tray (the tray when nothing is picked), where the piece count was. The count moved to the tab's label line when it fits.
 - **Group** takes floor pieces and what's on them. Pieces hung on walls stay where they are.
 - **Bigger text** leaves the top bar and the view buttons at their usual size, so the longest Life time and the 20 px button column still fit. Words that are already 8 px (tabs, titles) stay that size.
