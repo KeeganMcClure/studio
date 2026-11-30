@@ -56,6 +56,8 @@ Picked pitch: `pitches/<round file>.md`, option <letter>, picked <date>.
 | Hidden hotspot | At least one hidden unnatural hotspot that shows only while the lead is High on Mushrooms (Item list, Mushrooms); what it is goes in the secret case file |
 | Motivation moments | 1–2, and which motivation types they aim at. Check the season's spread so all nine types get a moment (Systems → Motivations, Every motivation, every season) |
 | Horrors | Rough count per tier, inside the case budget (SAN loss table) |
+| Reality shifts | Which shift tools it uses (spec 026: changed room, wrong door, loop, out of order, lost time, garble), on which maps and roughly when, or none. What they mean stays in the secret case file |
+| Marks (Season 2) | How many marks it sets and reads, by kind only (spec 025); what they are stays in the secret case file |
 | Ending labels | For example `clean`, `costly`, `worst` |
 | Lantern Boxes and loot | How many boxes; the loot table's size; any case-only items, ordinary or unnatural |
 
