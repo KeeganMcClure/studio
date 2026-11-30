@@ -62,6 +62,7 @@ In build priority order. Everything is aimed at Dec 25, 2026. Challenges mode is
   Done Nov 25: set with Keegan and drawn in `mockups/title-v1` (winter). See Title and cover. Keegan writes the Christmas line.
 - [x] Specs: one spec per build part, in this order: the Philly home and decorating (Sandbox), Outfits, Creator, Building, Garden and yard, Life mode (clock, needs, cat care, gigs, coins, idle life), Memory book and notes, Visitors and the neighborhood, Holidays, Challenges.
   Done Nov 25: all ten specs are written and merged, `specs/001` to `specs/010`.
+- [ ] Quality of life (Keegan, Nov 29): the 12 small changes in Decorating, Quality of life, built from `specs/001-home-and-decorating.md` part G.
 - [ ] Challenges mode: the challenge list, rewards and its screen mockup (built last). (Nov 25: client briefs with a twist; draft list of 14 in Play, Challenges, for Keegan's review; mockup `challenges-v1` approved Nov 26.)
 
 ### Bugs
@@ -391,6 +392,19 @@ Set Nov 25 (Keegan). Mockup: `mockups/decorate-v1` (UI approved; the furniture i
 - **Picking a placed piece:** tap it for turn, move and put-away buttons over it. The tray shows its name, its swatches, Paint, Put away, Move and Done.
 - **Colors:** both quick and free. Each piece has 4 to 6 hand-picked swatches that always look good together. Paint mode lets her color each part (for example fabric, wood, cushion) with any color from a 24-color cozy palette.
 - **Sandbox top bar:** shows the mode and the home's name instead of the day, time and coins.
+- **Quality of life** (Keegan, Nov 29; details in `specs/001-home-and-decorating.md`, part G):
+  - **Recently used:** the catalog opens on a row of the last 8 pieces she placed.
+  - **Copy colors:** copy a piece's colors, then tap another piece to paint it the same.
+  - **Another one:** drops a copy of the picked piece next to it, with the same colors and props.
+  - **Storage tab:** every piece she's put away, with how many of each.
+  - **Hold to grab:** press and hold a placed piece to pick it up and drag it. A quick tap still opens its buttons.
+  - **Move a group:** drag a box around pieces, like a table and its chairs, then move or turn them as one.
+  - **Clear a room:** puts everything in a room away. It asks first, and Undo brings it all back.
+  - **My colors:** paint mode keeps a row of the last 6 colors she used.
+  - **Redo** beside Undo.
+  - **Find Sarah:** tapping her face in the top bar slides the view to her, on whatever floor she's on.
+  - **New things dot:** a small dot on the catalog tab, the memory book row and the Start menu button when something new unlocks.
+  - **Bigger text:** a switch in the Start menu makes the game's words bigger. (Keegan, Nov 29: no left-handed switch.)
 
 ### Furniture art
 
