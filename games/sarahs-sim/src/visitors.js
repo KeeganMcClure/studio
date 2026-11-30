@@ -99,7 +99,7 @@
     if (before < 5 && after >= 5) gift(G, 'snake-plant', 'Dot gave you her favorite plant, a cutting from her own.');
     if (Object.keys(G.save.visit || {}).filter(function (k) { return SS.friendHearts(G, k) >= 3; }).length >= 3) SS.moment(G, 'three-friends');
   }
-  function gift(G, id, line) { G.save.stored.push({ id: id, sw: 0, props: true }); G.toast('A GIFT', 2400, line + ' It\'s in your storage.'); }
+  function gift(G, id, line) { G.save.stored.push({ id: id, sw: 0, props: true }); SS.markNew(G, id); G.toast('A GIFT', 2400, line + ' It\'s in your storage.'); }
 
   // ---------- the knock ----------
   // who's due: Dot on her first day, then one story visit a day; after the story, now and then with an ordinary gig
@@ -151,7 +151,7 @@
     grow(G, who, hearts);
     if (o.story !== v.step) return;
     v.step++;
-    (st.unlock || []).forEach(function (id) { if (v.unlocked.indexOf(id) < 0) v.unlocked.push(id); });
+    (st.unlock || []).forEach(function (id) { if (v.unlocked.indexOf(id) < 0) { v.unlocked.push(id); SS.markNew(G, id); } });
     if (st.unlock && G.mode === 'life') setTimeout(function () { G.toast('NEW IN YOUR CATALOG', 2600, st.unlock.map(function (id) { return SS.DEF[id].name; }).join(', ') + ', from ' + CAST[who].name.charAt(0) + CAST[who].name.slice(1).toLowerCase() + '\'s florist set.'); }, 2300);
     if (o.home) { v.home = 'done'; SS.moment(G, 'neighbor-redone'); SS.moment(G, 'story'); if (Object.keys(CAST).every(function (k) { return V(G, k).home === 'done'; })) SS.moment(G, 'all-stories'); }
     G.changed(true);

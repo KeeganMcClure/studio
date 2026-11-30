@@ -2,6 +2,51 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Nov 30, 2026: quality of life for decorating (Dev)
+
+Spec 001, part G (Keegan's picks, Nov 29). These are small changes to existing screens, so no new mockups.
+
+### What was built
+
+- **Recent:** a tab before Seating with the last 8 different pieces she placed in this mode, newest first. The catalog opens on it, and it's hidden in a new save.
+- **Copy colors:** COPY in the piece tray, then tap other pieces to give them the same colors.
+  - Same kind of piece: the same swatch, paint and patterns.
+  - Different kinds: parts with the same name (fabric, wood, cushion) copy, and the rest are skipped.
+  - A banner shows the colors and Done. Each paste is one Undo step, and A pastes onto the piece in the middle of the view.
+- **Another one:** ANOTHER in the piece tray places a copy beside it, on the nearest free tile, stack spot or stretch of wall, with the same turn, colors and props.
+  - If nothing's free, the copy goes to storage with a note.
+  - In Life it uses one from storage first, then asks before buying another at its price.
+  - Neighbors' set pieces say they come from the story.
+- **Storage tab:** the last tab, with everything she's put away in this mode, grouped with a ×count and drawn in its stored colors. Placing one is free.
+- **Hold to grab:** press and hold a piece for about half a second and it lifts, ready to drag; let go without moving and it goes back down. A quick tap still opens its buttons, and dragging on the floor still slides the view.
+- **Move a group:** GROUP in the view buttons, then drag a box over the floor. Everything inside, with what's stacked on it, glows.
+  - She can drag it, TURN it a quarter turn, or put it all AWAY.
+  - It keeps its layout and slides back if it doesn't fit.
+  - The D-pad moves it, Select turns it, and A, B, Done or a tap on empty floor ends it.
+- **Clear room:** CLEAR ROOM in the catalog tray, or a long press on the floor. It asks first, with the cursor on Keep, then sends every piece in the room to storage as one Undo step. Walls, floors and wallpaper stay.
+- **My colors:** paint mode shows the last 6 colors she used, above the palette, kept for the whole game.
+- **Redo:** a button under Undo steps forward again through what Undo took back, until she makes a new change.
+- **Find Sarah:** her face in the top bar (after the date in Life, before the home's name in Sandbox) slides the view to her and her floor.
+- **New things dot:** a rose dot with a white center marks a new piece's card and its tab, a new memory book moment's row, and the menu button. It clears once she's seen it.
+  - New pieces are crafts, Dot's set pieces, kept holiday dressing and gifts.
+- **Bigger text:** a switch in the Start menu makes every word about a third bigger, and it's kept for the whole game.
+  - Body text in cards, toasts and choices grows fully, and those cards make room.
+  - Labels on buttons grow taller but stay close to their old width, so the approved trays still fit.
+- **Piece tray:** its buttons are now icons with a word under them (PUT AWAY, MOVE, COPY, ANOTHER, DONE), and the tray is 10 px taller. The paint tray is 16 px taller for My colors.
+
+### Checks
+
+- `npm run check` passes, with a new section:
+  - every new button stays on screen at 430 × 932, 375 × 667 and 320 × 480, with Bigger text on and off;
+  - Recent, Copy colors with Undo and Redo, Another one, Storage, Clear room with Undo, groups, My colors, Find Sarah and the dots all work;
+  - hold to grab works by touch;
+  - Recent, the dots and Bigger text are kept after reopening.
+
+### Changes from the spec
+
+- **Two tabs called Storage:** the catalog already has a Storage tab for dressers and cabinets, so the new one is labeled "STORAGE: PUT AWAY". The Designer may want a different name.
+- **Clear room's button** sits at the top right of the catalog tray, where the piece count was. With nothing picked, that's the tray she sees.
+
 ## Nov 29, 2026: sitting, rebuilt from sit-v1 (Dev)
 
 From `mockups/sit-v1` (approved Nov 29, PR #309) and the bible's Sitting rules. It closes the Bugs line "Sitting looks silly" and the To do item "Sitting".

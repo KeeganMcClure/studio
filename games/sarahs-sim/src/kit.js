@@ -21,13 +21,18 @@ var SS = window.SS = window.SS || {};
   var c;
   SS.use = function (ctx) { c = ctx; return SS; };
   var R = SS.R = function (x, y, w, h, col) { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+  // Bigger text (spec 001, part G): every word about a third bigger. Labels grow but keep close to their old width, so the
+  // approved layouts still hold; body text in VT323 grows fully, and the cards that wrap it make room (SS.lh)
   var txt = SS.txt = function (s, x, y, col, size, align) {
-    c.font = (size || 8) + 'px "Press Start 2P", monospace'; c.fillStyle = col; c.textAlign = align || 'left'; c.textBaseline = 'top'; c.fillText(s, Math.round(x), Math.round(y));
+    size = size || 8;
+    if (SS.BIG) { c.font = size + 'px "Press Start 2P", monospace'; var w0 = c.measureText(s).width, big = Math.round(size * 1.33); c.font = big + 'px "Press Start 2P", monospace'; c.fillStyle = col; c.textAlign = align || 'left'; c.textBaseline = 'top'; c.fillText(s, Math.round(x), Math.round(y - (big - size) / 2), w0 * 1.12 + 1); return; }
+    c.font = size + 'px "Press Start 2P", monospace'; c.fillStyle = col; c.textAlign = align || 'left'; c.textBaseline = 'top'; c.fillText(s, Math.round(x), Math.round(y));
   };
+  SS.lh = function (n) { return SS.BIG ? Math.round(n * 1.33) : n; };
   SS.tw = function (s, size) { c.font = (size || 8) + 'px "Press Start 2P", monospace'; return Math.ceil(c.measureText(s).width); };
   // body text in VT323, for anything read for meaning (studio-bible/ui.md, Readable text)
-  var vt = SS.vt = function (s, x, y, col, size, align) { c.font = (size || 12) + 'px "VT323", monospace'; c.fillStyle = col; c.textAlign = align || 'left'; c.textBaseline = 'top'; c.fillText(s, Math.round(x), Math.round(y)); };
-  SS.vtw = function (s, size) { c.font = (size || 12) + 'px "VT323", monospace'; return Math.ceil(c.measureText(s).width); };
+  var vt = SS.vt = function (s, x, y, col, size, align) { c.font = Math.round((size || 12) * (SS.BIG ? 1.33 : 1)) + 'px "VT323", monospace'; c.fillStyle = col; c.textAlign = align || 'left'; c.textBaseline = 'top'; c.fillText(s, Math.round(x), Math.round(y)); };
+  SS.vtw = function (s, size) { c.font = Math.round((size || 12) * (SS.BIG ? 1.33 : 1)) + 'px "VT323", monospace'; return Math.ceil(c.measureText(s).width); };
   var heart = SS.heart = function (x, y, col, s) { s = s || 1; [[1, 0, 2], [4, 0, 2], [0, 1, 7], [0, 2, 7], [1, 3, 5], [2, 4, 3], [3, 5, 1]].forEach(function (r) { R(x + r[0] * s, y + r[1] * s, r[2] * s, s, col); }); };
   SS.rnd = function (i) { var x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
@@ -83,6 +88,7 @@ var SS = window.SS = window.SS || {};
     title: function (x, y, k, k2) { R(x + 5, y, 2, 12, k); R(x + 2, y + 3, 8, 1, k); R(x + 3, y + 2, 1, 3, k2); R(x + 8, y + 2, 1, 3, k2); R(x + 1, y + 5, 10, 1, k); R(x + 4, y + 8, 4, 1, k2); R(x + 3, y + 9, 6, 1, k); },
     party: function (x, y, k) { SS.balloonsIcon(x, y + 1, k === '#fff'); },   // the Party card's balloons (party.js)
     menu: function (x, y, k) { R(x + 1, y + 2, 10, 2, k); R(x + 1, y + 5, 10, 2, k); R(x + 1, y + 8, 10, 2, k); },
+    bigtext: function (x, y, k, k2) { R(x, y + 2, 7, 2, k); R(x + 2, y + 4, 3, 8, k); R(x + 7, y + 6, 5, 1, k2); R(x + 9, y + 7, 1, 5, k2); },
     undo: function (x, y, k) { c.strokeStyle = k; c.lineWidth = 1.5; c.beginPath(); c.arc(x + 6.5, y + 7, 4, -2.8, 1.6); c.stroke(); c.lineWidth = 1; R(x + 1, y + 2, 1, 4, k); R(x + 1, y + 5, 4, 1, k); }
   };
   // catalog tab icons (mockups/decorate-v1), in the bible's tab order
@@ -101,6 +107,8 @@ var SS = window.SS = window.SS || {};
       rugs: function () { R(x + 1, y + 3, 11, 5, k); R(x + 3, y + 4, 7, 3, k2); R(x + 1, y + 8, 1, 2, k); R(x + 11, y + 8, 1, 2, k); },
       wall: function () { R(x + 2, y + 1, 9, 8, k); R(x + 3, y + 2, 7, 6, k2); R(x + 4, y + 5, 3, 2, k); R(x + 7, y + 4, 2, 3, k); },
       decor: function () { R(x + 4, y + 2, 5, 1, k); R(x + 5, y + 3, 3, 1, k); R(x + 3, y + 4, 7, 6, k); R(x + 4, y + 5, 2, 3, k2); },
+      recent: function () { R(x + 2, y + 1, 9, 9, k); R(x + 3, y + 2, 7, 7, k2); R(x + 6, y + 3, 1, 3, k); R(x + 6, y + 6, 3, 1, k); },
+      stored: function () { R(x + 1, y + 4, 11, 6, k); R(x, y + 2, 13, 2, k); R(x + 5, y + 6, 3, 1, k2); R(x + 3, y + 1, 7, 1, k2); },
       holiday: function () { R(x + 6, y + 1, 1, 2, k); R(x + 4, y + 3, 5, 2, k); R(x + 1, y + 4, 11, 2, k); R(x + 3, y + 6, 7, 2, k); R(x + 2, y + 8, 3, 2, k); R(x + 8, y + 8, 3, 2, k); }
     })[tab]();
   };

@@ -46,11 +46,11 @@
     G.mode = mode; G.save = s; G.away = null; G.build.on = false; G.build.drag = null; G.build.wall = null;
     G.W = SS.World(SS.homeData(s, 'philly'), s.pieces, s.roomLook); SS.setLot(G.W.lot);
     s.stored = s.stored || []; s.made = s.made || [];
-    G.undo = []; G.sel = null; G.paint = null; G.hold = null; G.bubble = null; G.menu = null; G.focus = null;
+    G.undo = []; G.redo = []; G.sel = null; G.paint = null; G.hold = null; G.bubble = null; G.menu = null; G.focus = null; G.copy = null; G.group = null;
     G.look = SS.look(SS.now(), mode);
     if (mode === 'sandbox' && !s.savedAt) G.W.pieces.forEach(function (p) { if (SS.DEF[p.id].lamp) p.lit = true; });
     if (mode === 'life') lampPhase(true);
-    G.tray.open = mode === 'sandbox';
+    G.tray.open = mode === 'sandbox'; G.tray.tab = (s.recent || []).length ? 'recent' : 'seating'; G.tray.page = 0;   // the catalog opens on Recent (spec 001, part G)
     G.floor = 0; G.walls = 'cut';
     // the view she left this home in (bible, Building, Turning the home); older saves have none and open from the front
     SS.view.L = G.W.lot; SS.view.k = (s.view || 0) % 4; G.turnAnim = null;
@@ -77,21 +77,31 @@
     }
   };
   // an undo step: the pieces and storage, plus (outside a gig) the home's walls and rooms and her coins (spec 004, part B)
-  G.snapshot = function () {
+  G.stateNow = function () {
     var o = { pieces: G.W.pieces, stored: G.save.stored };
     if (!G.gig) { var rec = (G.save.homes || {})[G.save.home]; o.data = rec && rec.data ? rec.data : null; o.coins = G.save.coins; }
-    G.undo.push(JSON.stringify(o)); if (G.undo.length > 10) G.undo.shift();
+    return JSON.stringify(o);
   };
-  G.doUndo = function () {
-    if (!G.undo.length) { G.toast('NOTHING TO UNDO', 1000); return; }
-    var s = JSON.parse(G.undo.pop());
+  G.snapshot = function () { G.undo.push(G.stateNow()); if (G.undo.length > 10) G.undo.shift(); G.redo = []; };   // a new change ends Redo
+  function restore(s) {
     if (s.data !== undefined && !G.gig) {
       var rec = SS.homeRec(G.save, G.save.home, true);
       if (JSON.stringify(s.data) !== JSON.stringify(rec.data || null)) { if (s.data) rec.data = s.data; else delete rec.data; G.W = SS.World(SS.homeData(G.save, G.save.home), [], SS.curLooks(G)); G.build.wall = null; }
       if (s.coins !== undefined) G.save.coins = s.coins;
     }
-    G.W.pieces = []; G.W.byUid = {}; s.pieces.forEach(function (p) { G.W.add(p); }); G.save.stored = s.stored;
-    G.sel = null; G.paint = null; G.hold = null; G.changed(true); G.toast('UNDONE', 800);
+    G.W.pieces = []; G.W.byUid = {}; s.pieces.forEach(function (p) { SS.forgetSprite(p.uid); G.W.add(p); }); G.save.stored = s.stored;
+    G.sel = null; G.paint = null; G.hold = null; G.group = null; G.changed(true);
+  }
+  G.doUndo = function () {
+    if (!G.undo.length) { G.toast('NOTHING TO UNDO', 1000); return; }
+    (G.redo = G.redo || []).push(G.stateNow());
+    restore(JSON.parse(G.undo.pop())); G.toast('UNDONE', 800);
+  };
+  // Redo steps forward again through what Undo took back, until she makes a new change (spec 001, part G)
+  G.doRedo = function () {
+    if (!G.redo || !G.redo.length) { G.toast('NOTHING TO REDO', 1000); return; }
+    G.undo.push(G.stateNow()); if (G.undo.length > 10) G.undo.shift();
+    restore(JSON.parse(G.redo.pop())); G.toast('REDONE', 800);
   };
   // lamps come on on their own in the evening and go off in the morning; a tap turns one on or off any time (spec 006, part A)
   function lampPhase(force) {
@@ -162,6 +172,12 @@
   };
   G.toggleTray = function () { G.tray.open = !G.tray.open; G.focus = null; G.bubble = null; };
   G.catalogList = function (tab) {
+    var now0 = SS.now(), itemFor = function (d) {
+      var it = { id: d.id, def: d, sw: 0, stored: G.save.stored.filter(function (s) { return s.id === d.id; }).length };
+      if (d.holiday && G.mode === 'life') { if (SS.inSeason(d.holiday, now0)) it.season = 'THIS SEASON'; else if (G.save.made.indexOf(d.id) < 0 && !it.stored) it.away = SS.backIn(d.holiday); }
+      return it;
+    };
+    if (tab === 'recent' || tab === 'stored') return { items: SS.qolList(G, tab, itemFor), total: SS.CATALOG.filter(function (d) { return !d.craft; }).length };   // spec 001, part G (qol.js)
     var defs = SS.CATALOG.filter(function (d) { return d.tab === tab && (!d.craft || G.mode === 'sandbox' || G.save.made.indexOf(d.id) >= 0) && !SS.setLocked(G, d); });   // a neighbor's set waits for their story (spec 008)
     if (tab === 'storage') defs.sort(function (a, b) { return (a.row ? (a.row === 'kitchen' ? 1 : 2) : 0) - (b.row ? (b.row === 'kitchen' ? 1 : 2) : 0); });
     var now = SS.now();
@@ -178,7 +194,7 @@
   G.takeCard = function (it, p) {
     if (it.soon) return;
     if (it.away) { G.toast(it.away, 1600, 'Holiday pieces are in the shop during their holiday\'s season.'); return; }
-    var d = it.def, st = G.gig ? null : G.save.stored.filter(function (s) { return s.id === d.id; })[0];
+    var d = it.def, st = G.gig ? null : it.entry || G.save.stored.filter(function (s) { return s.id === d.id; })[0];   // a Storage card brings its own colors
     if (!st && !SS.canBuy(G, it)) return;   // the shop is the catalog (spec 006, part F)
     G.deselect(); G.bubble = null;
     var inst = { id: d.id, sw: st ? st.sw : 0, props: st ? st.props !== false : true };
@@ -248,13 +264,13 @@
     var H = G.hold, W = G.W;
     checkHold();
     if (!H.ok) { G.toast(H.why === 'DOORWAY' ? 'KEEP DOORWAYS CLEAR' : H.why === 'STAIRS' ? 'KEEP THE STAIRS CLEAR' : 'IT DOESN\'T FIT THERE', 1100); return false; }
-    if (H.from === 'new') G.snapshot(); else G.undo.push(JSON.stringify({ pieces: W.pieces.concat([H.orig]).concat(H.stack), stored: G.save.stored }));
+    if (H.from === 'new') G.snapshot(); else { G.undo.push(JSON.stringify({ pieces: W.pieces.concat([H.orig]).concat(H.stack), stored: G.save.stored })); G.redo = []; }
     var p = H.inst, cd = candOf(H);
     delete p.x; delete p.y; delete p.wall; delete p.host; delete p.spot;
     p.f = cd.f; p.r = SS.DEF[p.id].kind === 'wall' ? 0 : H.r;
     delete p.side; if (cd.wall) { p.wall = cd.wall; if ((cd.side || 1) < 0) p.side = -1; } else if (cd.host) { p.host = cd.host; p.spot = cd.spot; delete p.f; } else { p.x = cd.x; p.y = cd.y; }
     if (H.from === 'move') { W.add(p); H.stack.forEach(function (q) { W.add(q); }); }
-    else { W.add(p); if (H.stored) G.save.stored.splice(G.save.stored.indexOf(H.stored), 1); if (H.price) SS.payFor(G, p, H.price); }
+    else { W.add(p); if (H.stored) G.save.stored.splice(G.save.stored.indexOf(H.stored), 1); if (H.price) SS.payFor(G, p, H.price); SS.noteRecent(G, p.id); }
     if (p.host) p.f = W.floorOf(p);
     SS.forgetSprite(p.uid);
     G.hold = null; G.changed(true);
@@ -297,7 +313,7 @@
     SS.roomEdit(G, p);
     all.forEach(function (q) { G.save.stored.push({ id: q.id, sw: q.sw || 0, colors: q.colors, pats: q.pats, props: q.props, paid: q.paid }); });
     G.W.remove(p); G.sel = null; G.paint = null; G.changed(true);
-    G.toast('PUT AWAY', 1300, 'It waits in its catalog tab, marked with how many are stored.');
+    G.toast('PUT AWAY', 1300, 'It waits in Storage, the last catalog tab, and in its own tab with a count.');
   };
   function turnPiece(p) {
     var d = G.W.def(p); if (d.kind === 'wall') return;
@@ -350,7 +366,8 @@
     else if (r === 'book') SS.openBook(G);
     else if (r === 'fav') SS.openFavorites(G);
     else if (r === 'camera') SS.openCamera(G);
-    else if (r === 'people') SS.openPeople(G);   // the people in this save, and New person (spec 002 part A, spec 003 part A)
+    else if (r === 'people') SS.openPeople(G);
+    else if (r === 'bigtext') { SS.setBigText(!SS.BIG); G.changed(true); G.toast(SS.BIG ? 'BIGGER TEXT ON' : 'BIGGER TEXT OFF', 1400, SS.BIG ? 'Every card and tray reads a third bigger.' : 'Text is back to its usual size.'); }   // spec 001, part G   // the people in this save, and New person (spec 002 part A, spec 003 part A)
     else G.toast(SS.MENU_ROWS[i][0] + ' IS COMING SOON', 1800, { people: 'People and Style come with outfits (spec 002).', fav: 'Favorites come in a later part.', camera: 'The camera comes in a later part.', book: 'The memory book comes in its own part.' }[r]);
   };
   function backup() {
@@ -397,6 +414,8 @@
   // ---------- input: taps ----------
   function uiHit(p) { for (var i = G.hits.length - 1; i >= 0; i--) { var h = G.hits[i]; if (p.x >= h.x && p.x < h.x + h.w && p.y >= h.y && p.y < h.y + h.h) return h; } return null; }
   function onTap(p) {
+    if (G.grabbed) { G.grabbed = false; if (G.hold) placeHold(); return; }   // held and let go without moving: it goes back down
+    if (G.longPressed) { G.longPressed = false; return; }
     if (G.screen === 'gift') { openGift(); return; }
     if (G.screen === 'open') { G.screen = 'title'; return; }
     var h = uiHit(p);
@@ -408,6 +427,8 @@
     var W = G.W, w = toWorld(p);
     if (G.camera) return;   // the camera only frames; taps do nothing
     if (G.build.on) { SS.buildTap(G, w, tileAt(p)); return; }   // building (build.js)
+    if (G.copy) { var cp = SS.pick(G.lastHits || [], w[0], w[1], { noAgents: true }); if (cp && cp.piece) SS.copyPaste(G, cp.piece); else G.toast('TAP A PIECE', 900, 'Or Done to stop copying colors.'); return; }   // Copy colors (qol.js)
+    if (G.group) { if (G.group.stage === 'got') { var gt = tileAt(p); if (!SS.groupTiles(G).some(function (q) { return q[0] === gt[0] && q[1] === gt[1]; })) G.group = null; } return; }   // tapping empty floor ends a group
     if (G.favUse) { SS.favTap(G, tileAt(p)); return; }   // a picked favorite fills the room she taps
     if (G.hold) { // tap the held piece to turn it; tap elsewhere to move it there
       var g = ghostScreen(G.hold), gs = toScreen(g[0], g[1]);
@@ -477,6 +498,8 @@
     if (h && h.card && !h.card.soon) { G.takeCard(h.card, p); drag = { kind: 'hold', fromTray: true }; return; }
     if (h) { drag = { kind: 'none' }; return; }
     if (G.hold) { drag = { kind: 'hold' }; aimHold(p, false); return; }
+    if (G.group && G.group.stage === 'box') { var gb = tileAt(p0); drag = { kind: 'groupbox', a: gb, b: gb }; G.group.box = [gb, gb]; return; }   // Move a group: the box
+    if (G.group && G.group.stage === 'got') { var g0 = tileAt(p0); if (SS.groupTiles(G).some(function (q) { return q[0] === g0[0] && q[1] === g0[1]; })) { drag = { kind: 'groupmove', a: g0 }; G.group.off = [0, 0]; return; } }
     if (G.build.on && SS.buildDragStart(G, tileAt(p0))) { SS.buildDrag(G, tileAt(p)); drag = { kind: 'build' }; return; }   // a room box or a wall line
     // drag a selected piece to move it straight away
     var w = toWorld(p0), pick = SS.pick(G.lastHits || [], w[0], w[1], { noAgents: true });
@@ -487,6 +510,8 @@
     if (!drag) return;
     if (drag.kind === 'hold' && G.hold) aimHold(p, false);
     if (drag.kind === 'build') SS.buildDrag(G, tileAt(p));
+    if (drag.kind === 'groupbox' && G.group) { drag.b = tileAt(p); G.group.box = [drag.a, drag.b]; }
+    if (drag.kind === 'groupmove' && G.group) { var gm = tileAt(p); G.group.off = [gm[0] - drag.a[0], gm[1] - drag.a[1]]; }
     if (drag.kind === 'stylecard' && G.menu) G.menu.drag = { it: drag.it, at: p };
     if (drag.kind === 'pan') { G.cam.x -= (p.x - drag.last.x) / G.cam.zoom; G.cam.y -= (p.y - drag.last.y) / G.cam.zoom; drag.last = p; clampCam(); }
   }
@@ -500,7 +525,10 @@
     if (drag && drag.kind === 'stylecard') { if (G.menu) G.menu.drag = null; var F2 = G.menu && G.menu.fig; if (F2 && p.x > F2.x - 10 && p.x < F2.x + F2.w + 10 && p.y > F2.y && p.y < F2.y + F2.h) SS.stylePick(G, drag.it); drag = null; return; }
     if (drag && drag.kind === 'creatorspin') { if (Math.abs(p.x - drag.x0) > 16 && G.menu && G.menu.kind === 'creator') G.menu.face = (G.menu.face + (p.x < drag.x0 ? 1 : 3)) % 4; drag = null; return; }
     if (drag && drag.kind === 'stylespin') { if (Math.abs(p.x - drag.x0) > 16 && G.menu && G.menu.kind === 'style') SS.spinStyle(G, p.x < drag.x0 ? 1 : -1); drag = null; return; }
+    if (drag && drag.kind === 'groupbox') { if (G.group) { G.group.box = null; SS.groupBox(G, drag.a, drag.b); } drag = null; return; }
+    if (drag && drag.kind === 'groupmove') { if (G.group) { var go = G.group.off || [0, 0]; G.group.off = null; if (go[0] || go[1]) SS.groupMove(G, go[0], go[1]); } drag = null; return; }
     if (drag && drag.kind === 'build') { drag = null; if (p.y > G.H - SS.TRAY_H[G.trayState()]) SS.buildCancel(G); else SS.buildDragEnd(G); return; }
+    G.grabbed = false;
     if (drag && drag.kind === 'hold' && G.hold) {
       // let go to place it; if it doesn't fit, it slides back to the tray (or back where it was)
       if (p.y > G.H - SS.TRAY_H[G.trayState()]) cancelHold(true);
@@ -510,6 +538,27 @@
   }
   function onCancel() { if (drag && drag.kind === 'hold') cancelHold(true); if (drag && drag.kind === 'build') SS.buildCancel(G); drag = null; }
   function onPinch(g) { if (G.screen !== 'home' || G.menu) return; zoomAt(g.scale, g.mid); G.cam.x -= g.dx / G.cam.zoom; G.cam.y -= g.dy / G.cam.zoom; clampCam(); }
+  // Hold to grab (spec 001, part G): press and hold a placed piece about half a second and it lifts, ready to drag; a long press
+  // on empty floor offers Clear room. A quick tap still opens the piece's buttons, and a drag on the floor still slides the view.
+  var press0 = null;
+  function canGrab() { return G.screen === 'home' && !G.menu && !G.confirm && !G.hold && !G.build.on && !G.camera && !G.favUse && !G.copy && !G.group && !(G.mode === 'life' && G.trayState() === 'closed' && !G.gig && !G.away); }
+  ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'].forEach(function (ev) {
+    cv.addEventListener(ev, function (e) {
+      var r = cv.getBoundingClientRect(), p = { x: (e.clientX - r.left) * W0 / r.width, y: (e.clientY - r.top) * G.H / r.height };
+      if (ev === 'pointerdown') {
+        if (!canGrab() || uiHit(p) || p.y > G.viewBottom) { press0 = null; return; }
+        var w = toWorld(p), pk = SS.pick(G.lastHits || [], w[0], w[1], { noAgents: true });
+        press0 = { p: p, at: p, piece: pk && pk.piece, t0: performance.now(), id: e.pointerId };
+        var mine = press0;
+        setTimeout(function () {
+          if (press0 !== mine || Math.hypot(mine.at.x - mine.p.x, mine.at.y - mine.p.y) > 5 || !canGrab()) return;
+          if (mine.piece && G.W.byUid[mine.piece.uid]) { G.startMove(mine.piece); G.grabbed = true; aimHold(mine.at, false); }
+          else if (!mine.piece) { var tl = tileAt(mine.p); G.longPressed = true; SS.clearRoom(G, G.floor, tl[0], tl[1]); }
+        }, mine.piece ? 450 : 650);
+      } else if (press0 && ev === 'pointermove') press0.at = p;
+      else if (ev === 'pointerup' || ev === 'pointercancel') press0 = null;
+    });
+  });
   // raw touches for the cooking step games (hold, stir, chop), in canvas pixels
   ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'].forEach(function (ev) {
     cv.addEventListener(ev, function (e) {
@@ -563,11 +612,17 @@
     if (G.hunt && k === 'b') { G.hunt = null; G.toast('MAYBE LATER', 800); return; }
     if (G.bubble) { var b = G.bubble, nb = Math.max(1, b.actions.length); if (k === 'b') G.meters = null; if (k === 'left' || k === 'up') b.cur = (b.cur + nb - 1) % nb; if (k === 'right' || k === 'down') b.cur = (b.cur + 1) % nb; if (k === 'a') G.doBubble(b.cur); if (k === 'b') G.bubble = null; return; }
     if (G.build.on) { buildPress(k); return; }
+    if (G.copy) { if (k === 'b' || k === 'start') { G.copy = null; return; } if (k === 'a') { var cm = toWorld({ x: W0 / 2, y: (24 + G.viewBottom) / 2 }), cpk = SS.pick(G.lastHits || [], cm[0], cm[1], { noAgents: true }); if (cpk && cpk.piece) SS.copyPaste(G, cpk.piece); return; } if (DIRS[k]) { pan(k); return; } }   // A pastes onto the piece in the middle of the view
+    if (G.group) { // a group: the D-pad moves it a tile, Select turns it, A or B is done
+      if (G.group.stage === 'got' && DIRS[k]) { var D1 = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[k], dv = SS.vdirInv(D1[0], D1[1]); SS.groupMove(G, dv[0], dv[1]); return; }
+      if (k === 'select' && G.group.stage === 'got') { SS.groupMove(G, 0, 0, true); return; }
+      if (k === 'a' || k === 'b') { G.group = null; return; } if (DIRS[k]) { pan(k); return; }
+    }
     if (G.hold) { if (k === 'a') placeHold(); else if (k === 'b') cancelHold(false); else if (k === 'select') turnHold(); else if (DIRS[k]) moveHold(k); return; }
     if (G.focus === 'cards') {
       var T = G.tray, list = G.catalogList(T.tab).items;
       if (k === 'left') T.cur = Math.max(0, T.cur - 1); if (k === 'right') T.cur = Math.min(list.length - 1, T.cur + 1);
-      if (k === 'up' || k === 'down') { var ti = SS.TABS.indexOf(T.tab); T.tab = SS.TABS[(ti + (k === 'down' ? 1 : SS.TABS.length - 1)) % SS.TABS.length]; T.cur = 0; }
+      if (k === 'up' || k === 'down') { var TB = SS.catalogTabs(G), ti = TB.indexOf(T.tab); T.tab = TB[(ti + (k === 'down' ? 1 : TB.length - 1)) % TB.length]; T.cur = 0; }
       T.page = Math.floor(T.cur / 8);
       if (k === 'a' && list[T.cur]) { if (list[T.cur].soon) G.toast('OUR REAL THINGS', 2000, 'They come once Keegan\'s photos are drawn.'); else { G.focus = null; G.takeCard(list[T.cur]); } }
       if (k === 'b') G.focus = null;
@@ -703,6 +758,10 @@
     G.cam.fit(W0, H); G.worldCanvas = world;
     // the room a favorite will fill (or be saved from) glows: the one in the middle of the view (spec 001, part E)
     if (G.favUse) { var mt = tileAt({ x: W0 / 2, y: (24 + G.viewBottom) / 2 }), RM = SS.roomAt(G, G.floor, mt[0], mt[1]); if (RM) glows.push({ tiles: RM.tiles.map(function (k) { return k.split(',').map(Number); }), ok: true }); }
+    if (G.group) { // Move a group: the box she's dragging, then the group's tiles (shifted while she drags them)
+      if (G.group.box) { var gb = G.group.box, gt = []; for (var gx = Math.min(gb[0][0], gb[1][0]); gx <= Math.max(gb[0][0], gb[1][0]); gx++) for (var gy = Math.min(gb[0][1], gb[1][1]); gy <= Math.max(gb[0][1], gb[1][1]); gy++) gt.push([gx, gy]); glows.push({ tiles: gt, ok: true }); }
+      if (G.group.stage === 'got') { var go = G.group.off || [0, 0]; glows.push({ tiles: SS.groupTiles(G).map(function (q) { return [q[0] + go[0], q[1] + go[1]]; }), ok: true }); }
+    }
     var selP = G.sel && W.byUid[G.sel];
     if (selP && !selP.wall && W.floorOf(selP) === G.floor) { var fs = W.foot(selP.host ? W.hostOf(selP) : selP), st = []; for (var sx2 = fs[0]; sx2 < fs[2]; sx2++) for (var sy2 = fs[1]; sy2 < fs[3]; sy2++) st.push([sx2, sy2]); glows.push({ tiles: st, sel: true }); }
     var hits = SS.drawScene(wc, W, { version: G.version + ':' + (G.hold ? G.hold.from : ''), floor: G.floor, walls: G.walls, t: t, look: G.look, agents: G.agents, glows: glows, ghost: ghost, sel: G.sel });
@@ -742,7 +801,7 @@
     });
     if (G.build.on) { SS.drawBuildOver(G, toScreen); if (!G.build.drag && !G.build.wall && !G.menu) SS.txt(G.build.tool === 'room' ? 'DRAG A BOX TO MAKE A ROOM' : G.build.tool === 'wall' ? 'DRAG A LINE TO BUILD A WALL' : G.build.tool === 'erase' ? 'TAP WHAT TO ERASE' : '', W0 / 2, H - trayH - 12, 'rgba(255,241,226,.85)', 5, 'center'); }
     if (G.sleeping) sleepScene(H - trayH, now);
-    if (G.gig) SS.drawGigBanner(G, W0); else SS.drawTopBar(G, W0);   // a gig's banner takes the top bar's place (gig-v1)
+    if (G.gig) SS.drawGigBanner(G, W0); else if (G.copy) SS.drawCopyBanner(G, W0); else if (G.group) SS.drawGroupBanner(G, W0); else SS.drawTopBar(G, W0);   // a gig's banner takes the top bar's place (gig-v1)
     if (G.favUse) SS.drawFavBanner(G, W0, H);
     if (G.build.on && !G.gig) SS.drawBuildLabel(G);
     if (G.knock && !G.menu) SS.drawKnock(G, W0, H, toScreen);   // a visitor at the door
@@ -829,7 +888,7 @@
   document.addEventListener('visibilitychange', function () { if (document.hidden && G.screen === 'home' && G.save) G.changed(true); });
 
   // ---------- start ----------
-  SS.loadAll();
+  SS.loadAll(); SS.BIG = SS.bigText();   // Bigger text is kept for the whole game
   fit();
   if (!SS.giftOpened()) G.screen = 'gift';
   else { G.screen = 'title'; if (SS.wantsBackup()) G.reminder = { cur: 0 }; if (window.Studio && Studio.continued && SS.lastMode()) openMode(SS.lastMode()); }

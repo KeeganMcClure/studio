@@ -8,7 +8,7 @@
   function hit(G, x, y, w, h, fn, o) { var e = { x: x, y: y, w: w, h: h, fn: fn }; if (o) for (var k in o) e[k] = o[k]; G.hits.push(e); return e; }
   SS.hit = hit;
   function trayBase(W, y, h) { R(0, y - 2, W, 2, 'rgba(59,36,48,.25)'); R(0, y, W, h, P.tray); R(0, y, W, 1, '#fffaf3'); }
-  SS.TRAY_H = { closed: 22, catalog: 110, piece: 78, paint: 112 };
+  SS.TRAY_H = { closed: 22, catalog: 110, piece: 88, paint: 128 };
 
   // ---------- top bar ----------
   SS.drawTopBar = function (G, W) {
@@ -18,6 +18,7 @@
       txt('SANDBOX', 19, 8, P.ink, 7);
       var name = G.W.home.name, nw = SS.tw(name, 7) + 22;
       R(W - nw - 4, 4, nw, 15, 'rgba(255,246,234,.95)'); R(W - nw - 4, 18, nw, 1, P.trayEdge); SS.heart(W - nw + 1, 8, P.rose); txt(name, W - nw + 11, 8, P.ink, 7);
+      if (!G.away && G.people) SS.drawSarahFace(G, W - nw - 22, 4);   // Find Sarah (spec 001, part G)
       return;
     }
     // Life: the weekday and date, the time (12-hour, like her phone) and coins (spec 006, part A)
@@ -27,6 +28,7 @@
     if (L.name === 'late night') { c.fillStyle = sun; c.beginPath(); c.arc(11.5, 11.5, 3.5, 0, 7); c.fill(); c.fillStyle = 'rgba(255,246,234,.95)'; c.beginPath(); c.arc(13.5, 10, 3, 0, 7); c.fill(); }
     else { R(8, 8, 7, 7, sun); R(9, 9, 3, 2, '#fff3c4'); }
     txt(s, 19, 8, P.ink, 7);
+    if (!G.away && G.people) SS.drawSarahFace(G, w + 7, 4);   // Find Sarah: her face slides the view to her (spec 001, part G)
     var coins = String(G.save.coins || 0), cw = SS.tw(coins, 8) + 22;
     R(W - cw - 4, 4, cw, 15, 'rgba(255,246,234,.95)'); R(W - cw - 4, 18, cw, 1, P.trayEdge);
     c.fillStyle = '#ffd56b'; c.beginPath(); c.arc(W - cw + 5, 11.5, 4, 0, 7); c.fill(); c.fillStyle = '#c78f3e'; c.beginPath(); c.arc(W - cw + 5, 11.5, 4, 0, 7); c.strokeStyle = '#c78f3e'; c.stroke(); R(W - cw + 3, 9, 2, 2, '#fff3a8');
@@ -72,14 +74,34 @@
     var can = G.undo.length > 0;
     R(x, y, 20, 16, can ? 'rgba(255,246,234,.95)' : 'rgba(255,246,234,.55)'); R(x, y + 15, 20, 1, P.trayEdge); SS.ICONS.undo(x + 4, y + 2, can ? P.ink : P.soft);
     hit(G, x, y, 20, 16, function () { G.doUndo(); });
-    y += 20;
+    y += 18;
+    // redo, beside undo (spec 001, part G): the undo arrow turned the other way
+    var can2 = G.redo && G.redo.length > 0;
+    R(x, y, 20, 16, can2 ? 'rgba(255,246,234,.95)' : 'rgba(255,246,234,.55)'); R(x, y + 15, 20, 1, P.trayEdge);
+    c.save(); c.translate(x + 20, y); c.scale(-1, 1); SS.ICONS.undo(4, 2, can2 ? P.ink : P.soft); c.restore();
+    hit(G, x, y, 20, 16, function () { G.doRedo(); });
+    y += 18;
+    // Group: pick up several pieces together (spec 001, part G)
+    if (!G.build.on && !(G.mode === 'life' && G.trayState() === 'closed' && !G.gig && !G.away)) {
+      var gon = !!G.group; R(x, y, 20, 16, gon ? P.rose : 'rgba(255,246,234,.95)'); R(x, y + 15, 20, 1, P.trayEdge);
+      c.strokeStyle = gon ? '#fff' : P.ink; c.setLineDash([2, 1]); c.strokeRect(x + 3.5, y + 2.5, 13, 9); c.setLineDash([]); R(x + 6, y + 6, 3, 3, gon ? '#fff' : P.ink); R(x + 11, y + 5, 3, 4, gon ? '#fff' : P.ink);
+      if (!small) txt('GROUP', x + 10, y + 12, gon ? '#fff' : P.ink, 3, 'center');
+      hit(G, x, y, 20, 16, function () { if (G.group) G.group = null; else SS.groupStart(G); });
+      y += 18;
+    }
+    y += 2;
     // the menu button in the corner (the Start menu, spec 001, part A)
     R(x, y, 20, 16, 'rgba(255,246,234,.95)'); R(x, y + 15, 20, 1, P.trayEdge); SS.ICONS.menu(x + 4, y + 2, P.ink);
+    if (SS.anyNew(G)) SS.newDot(x + 16, y - 1);   // something new to see in the menu
     hit(G, x, y, 20, 16, function () { G.openMenu(); });
   };
 
   // ---------- tray ----------
-  function modeTabs(G, y, right) {
+  function modeTabs(G, y, right, clear) {
+    if (clear && !G.gig) { // Clear room, for the room in the middle of the view (spec 001, part G)
+      SS.btn(G.W0 - 62, y + 4, 56, 'CLEAR ROOM', false, 12, 4);
+      hit(G, G.W0 - 64, y + 2, 60, 16, function () { var tl = G.tileAt({ x: G.W0 / 2, y: (24 + G.viewBottom) / 2 }); SS.clearRoom(G, G.floor, tl[0], tl[1]); });
+    }
     ['HOME', 'STYLE', 'BUILD'].forEach(function (s, i) {
       var tx = 6 + i * 52, on = G.build.on ? i === 2 : i === 0;
       R(tx, y + 4, 48, 12, on ? P.rose : P.trayEdge); if (on) R(tx, y + 4, 48, 1, P.roseHi);
@@ -103,9 +125,9 @@
     return paintTray(G, W, H, y), y;
   };
   var THUMB = {};
-  SS.thumb = function (id, sw) { // a piece drawn small for its card
-    var k = id + '|' + (sw || 0); if (THUMB[k]) return THUMB[k];
-    var d = SS.DEF[id], tmp = { uid: 'thumb-' + k, id: id, r: 0, sw: sw || 0, props: true, lit: !!d.lamp };
+  SS.thumb = function (id, sw, colors, pats) { // a piece drawn small for its card (in its stored colors, on the Storage tab)
+    var k = id + '|' + (sw || 0) + (colors ? JSON.stringify(colors) : '') + (pats ? JSON.stringify(pats) : ''); if (THUMB[k]) return THUMB[k];
+    var d = SS.DEF[id], tmp = { uid: 'thumb-' + k, id: id, r: 0, sw: sw || 0, props: true, lit: !!d.lamp, colors: colors, pats: pats };
     var sp = SS.pieceSprite(tmp, null, 0, d.kind === 'wall' ? { rot: 0 } : { rot: 0 });
     // trim to what was drawn
     var cv = sp.cv, cx = cv.getContext('2d'), data = cx.getImageData(0, 0, cv.width, cv.height).data, l = cv.width, r = 0, t = cv.height, b = 0;
@@ -114,8 +136,8 @@
     SS.forgetSprite(tmp.uid);
     THUMB[k] = out; return out;
   };
-  function drawThumb(c, id, x, y, w, h, sw) {
-    var th = SS.thumb(id, sw), k = Math.min(w / th.width, h / th.height, 1);
+  function drawThumb(c, id, x, y, w, h, sw, colors, pats) {
+    var th = SS.thumb(id, sw, colors, pats), k = Math.min(w / th.width, h / th.height, 1);
     var dw = Math.round(th.width * k), dh = Math.round(th.height * k);
     c.imageSmoothingEnabled = k < 1; c.imageSmoothingQuality = 'high';
     c.drawImage(th, Math.round(x + (w - dw) / 2), Math.round(y + h - dh), dw, dh);
@@ -123,13 +145,16 @@
   }
   function catalogTray(G, W, H, y) {
     var c = G.c, T = G.tray, list = G.catalogList(T.tab);
-    modeTabs(G, y, list.total + ' PIECES');
-    SS.TABS.forEach(function (tab, i) {
-      var tx = 4 + i * 21.2, on = tab === T.tab;
-      R(tx, y + 20, 19, 16, on ? P.rose : (tab === 'holiday' ? '#fdeccf' : P.cell)); R(tx, y + 35, 19, 1, on ? P.roseSh : P.trayEdge);
-      SS.tabIcon(tab, tx + 3, y + 23, on);
-      if (on) R(tx, y + 37, 19, 2, P.rose);
-      hit(G, tx - 1, y + 18, 21, 20, function () { T.tab = tab; T.page = 0; T.cur = 0; });
+    modeTabs(G, y, null, true);
+    var TB = SS.catalogTabs(G), tw = 232 / TB.length;   // Recent first when it has anything, Storage last (spec 001, part G)
+    if (TB.indexOf(T.tab) < 0) T.tab = TB[0];
+    TB.forEach(function (tab, i) {
+      var tx = 4 + i * tw, on = tab === T.tab, bw = Math.floor(tw - 2);
+      R(tx, y + 20, bw, 16, on ? P.rose : (tab === 'holiday' ? '#fdeccf' : tab === 'recent' || tab === 'stored' ? '#eef3e6' : P.cell)); R(tx, y + 35, bw, 1, on ? P.roseSh : P.trayEdge);
+      SS.tabIcon(tab, tx + Math.round((bw - 13) / 2), y + 23, on);
+      if (on) R(tx, y + 37, bw, 2, P.rose);
+      if (!on && SS.tabHasNew(G, tab)) SS.newDot(tx + bw - 4, y + 21);
+      hit(G, tx - 1, y + 18, tw, 20, function () { T.tab = tab; T.page = 0; T.cur = 0; });
     });
     var pages = Math.max(1, Math.ceil(list.items.length / 8));
     if (T.page >= pages) T.page = pages - 1;
@@ -147,18 +172,19 @@
         hit(G, sx, sy, 55, 27, function () { G.toast('OUR REAL THINGS', 2400, 'They come once Keegan\'s photos are drawn.'); });
         return;
       }
-      drawThumb(c, it.id, sx + 3, sy + 3, 28, 21, it.sw);
+      drawThumb(c, it.id, sx + 3, sy + 3, 28, 21, it.sw, it.colors, it.pats);
+      if (SS.isNew(G, it.id)) { SS.newDot(sx + 48, sy + 2); SS.seeNew(G, it.id); }   // the New things dot
       // small dots for its color choices (bible, Decorating, Catalog tabs)
       it.def.swatches.slice(0, 4).forEach(function (s, k) { var base = s[it.def.parts[0] ? it.def.parts[0][0] : 'x'] || '#c88d5a'; R(sx + 34 + (k % 2) * 9, sy + 5 + Math.floor(k / 2) * 9, 7, 7, '#3b2430'); R(sx + 35 + (k % 2) * 9, sy + 6 + Math.floor(k / 2) * 9, 5, 5, base); });
       if (it.season) { R(sx + 1, sy + 1, 38, 7, P.rose); txt(it.season, sx + 20, sy + 2, '#fff', 4, 'center'); }
-      if (it.away) { R(sx, sy, 55, 27, 'rgba(251,238,221,.7)'); R(sx + 1, sy + 9, 53, 9, P.trayEdge); txt('BACK IN', sx + 27, sy + 10, P.ink, 4, 'center'); txt('DECEMBER', sx + 27, sy + 14, P.ink, 4, 'center'); }
+      if (it.away) { R(sx, sy, 55, 27, 'rgba(251,238,221,.7)'); R(sx + 1, sy + 9, 53, 9, P.trayEdge); txt('BACK IN', sx + 27, sy + 10, P.ink, 4, 'center'); txt(it.away.replace('BACK IN ', ''), sx + 27, sy + 14, P.ink, 4, 'center'); }
       if (it.stored && !G.gig) { R(sx + 33, sy + 19, 20, 7, P.sage[1]); txt('×' + it.stored, sx + 43, sy + 20, '#fff', 5, 'center'); }
       var tag = !it.away && SS.cardTag(G, it);   // its price in Life, FREE during a gig (spec 006, part F)
       if (tag) { var tw2 = SS.tw(tag.text, 4) + (tag.coin ? 8 : 4); R(sx + 2, sy + 19, tw2, 7, tag.bg); if (tag.coin) { R(sx + 3, sy + 20, 5, 5, '#e7bb4f'); R(sx + 4, sy + 21, 3, 3, '#ffd56b'); } txt(tag.text, sx + (tag.coin ? 10 : 4), sy + 21, tag.col, 4); }
       if (focused) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx + 1, sy + 1, 53, 25); c.lineWidth = 1; }
       hit(G, sx, sy, 55, 27, function () { G.takeCard(it); }, { card: it });
     });
-    if (!list.items.length) vt('Nothing here yet.', 8, y + 56, P.soft, 12);
+    if (!list.items.length) vt(T.tab === 'stored' ? 'Nothing put away yet. Put away sends pieces here.' : 'Nothing here yet.', 8, y + 56, P.soft, 12);
   }
   function vt(s, x, y, col, size) { SS.vt(s, x, y, col, size); }
   function pieceTray(G, W, H, y) {
@@ -189,9 +215,23 @@
       txt('PAINT', 211, y + 39, P.ink, 6, 'center');
       hit(G, 176, y + 32, 58, 20, function () { G.paint = { part: 0 }; });
     }
-    SS.btn(6, y + 57, 70, 'PUT AWAY', false); hit(G, 6, y + 55, 70, 18, function () { G.putAway(p); });
-    SS.btn(84, y + 57, 70, 'MOVE', false); hit(G, 84, y + 55, 70, 18, function () { G.startMove(p); });
-    SS.btn(162, y + 57, 72, 'DONE', true); hit(G, 162, y + 55, 72, 18, function () { G.deselect(); });
+    // the buttons: an icon with a word under it (spec 001, part G: Copy colors and Another one join Put away, Move and Done)
+    [['PUT AWAY', 'away', function () { G.putAway(p); }], ['MOVE', 'move', function () { G.startMove(p); }], ['COPY', 'copy', function () { SS.copyStart(G, p); }],
+      ['ANOTHER', 'plus', function () { SS.anotherOne(G, p); }], ['DONE', 'ok', function () { G.deselect(); }]].forEach(function (b, i) {
+      var bx = 6 + i * 46, on = b[1] === 'ok';
+      R(bx, y + 55, 43, 28, on ? P.rose : P.cell); R(bx, y + 82, 43, 1, on ? P.roseSh : P.trayEdge); if (on) R(bx, y + 55, 43, 1, P.roseHi);
+      trayIcon(c, b[1], bx + 15, y + 58, on ? '#fff' : P.ink);
+      txt(b[0], bx + 21, y + 74, on ? '#fff' : P.ink, 4, 'center');
+      hit(G, bx, y + 53, 43, 31, b[2]);
+    });
+  }
+  function trayIcon(c, k, x, y, col) { // 13 x 12 icons for the piece tray
+    var Rr = function (a, b, w, h) { R(x + a, y + b, w, h, col); };
+    if (k === 'away') { Rr(1, 5, 11, 7); Rr(0, 3, 13, 2); Rr(5, 7, 3, 1); Rr(5, 0, 3, 3); }
+    if (k === 'move') { Rr(6, 0, 1, 12); Rr(0, 6, 13, 1); Rr(5, 1, 3, 1); Rr(5, 10, 3, 1); Rr(1, 5, 1, 3); Rr(11, 5, 1, 3); }
+    if (k === 'copy') { Rr(0, 0, 8, 8); R(x + 1, y + 1, 6, 6, P.cell); Rr(4, 4, 8, 8); R(x + 5, y + 5, 6, 6, '#f39bb0'); }
+    if (k === 'plus') { Rr(5, 1, 3, 10); Rr(1, 5, 11, 3); }
+    if (k === 'ok') { Rr(1, 6, 2, 2); Rr(3, 8, 2, 2); Rr(5, 6, 2, 2); Rr(7, 4, 2, 2); Rr(9, 2, 2, 2); }
   }
   function paintTray(G, W, H, y) {
     var c = G.c, p = G.W.byUid[G.sel], d = G.W.def(p), Pt = G.paint, part = d.parts[Pt.part];
@@ -199,11 +239,17 @@
     var n = d.parts.length, bw = Math.floor((228 - 4 * (n - 1)) / n);
     d.parts.forEach(function (pt, i) { SS.btn(6 + i * (bw + 4), y + 18, bw, pt[0].toUpperCase(), i === Pt.part); hit(G, 6 + i * (bw + 4), y + 16, bw, 18, function () { Pt.part = i; }); });
     var cur = (p.colors && p.colors[part[0]]) || (d.swatches[p.sw || 0] || d.swatches[0])[part[0]];
+    var paintOn = function (cc) { G.snapshot(); p.colors = p.colors || {}; d.parts.forEach(function (q) { if (!p.colors[q[0]]) p.colors[q[0]] = (d.swatches[p.sw || 0] || d.swatches[0])[q[0]]; }); p.colors[part[0]] = cc; SS.useColor(cc); G.changed(true); };
+    // My colors: the last 6 she used, above the palette (spec 001, part G)
+    txt('MY COLORS', 6, y + 40, P.soft, 4);
+    var mine = SS.myColors(); if (!mine.length) SS.vt('Colors you paint with show here.', 52, y + 36, P.soft, 11);
+    mine.forEach(function (cc, k) { var sx = 52 + k * 22, sy = y + 37; R(sx, sy, 19, 11, '#3b2430'); R(sx + 1, sy + 1, 17, 9, cc); if (cur === cc) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx - 1, sy - 1, 21, 13); c.lineWidth = 1; } hit(G, sx - 1, sy - 2, 21, 15, function () { paintOn(cc); }); });
+    y += 16;
     SS.PAINT.forEach(function (cc, k) {
       var col = k % 12, row = Math.floor(k / 12), sx = 6 + col * 19.2, sy = y + 37 + row * 17;
       R(sx, sy, 17, 15, '#3b2430'); R(sx + 1, sy + 1, 15, 13, cc); R(sx + 1, sy + 1, 15, 2, 'rgba(255,255,255,.3)');
       if (cur === cc) { c.strokeStyle = '#fff'; c.lineWidth = 2; c.strokeRect(sx - 1, sy - 1, 19, 17); c.strokeStyle = P.rose; c.lineWidth = 1; c.strokeRect(sx - 2.5, sy - 2.5, 22, 20); }
-      hit(G, sx - 1, sy - 1, 19, 17, function () { G.snapshot(); p.colors = p.colors || {}; d.parts.forEach(function (q) { if (!p.colors[q[0]]) p.colors[q[0]] = (d.swatches[p.sw || 0] || d.swatches[0])[q[0]]; }); p.colors[part[0]] = cc; G.changed(true); });
+      hit(G, sx - 1, sy - 1, 19, 17, function () { paintOn(cc); });
     });
     // patterns on fabric parts: the same set as clothes, replacing the fabric texture on that part (spec 001, part D)
     if (part[1] === 'fab') {
@@ -271,7 +317,7 @@
   };
 
   // ---------- the Start menu (start-menu-v1) ----------
-  var ROWS = [['BACK TO HOME', 'home'], ['PEOPLE', 'people', 1], ['HOMES', 'homes', 1], ['FAVORITES', 'fav', 1], ['CAMERA', 'camera'], ['MEMORY BOOK', 'book', 1], ['MAKE A BACKUP', 'backup'], ['TITLE', 'title']];
+  var ROWS = [['BACK TO HOME', 'home'], ['PEOPLE', 'people', 1], ['HOMES', 'homes', 1], ['FAVORITES', 'fav', 1], ['CAMERA', 'camera'], ['MEMORY BOOK', 'book', 1], ['BIGGER TEXT', 'bigtext'], ['MAKE A BACKUP', 'backup'], ['TITLE', 'title']];
   // Sandbox adds Throw a party, before Make a backup (spec 009, part C)
   SS.menuRows = function (G) { if (!G || G.mode !== 'sandbox') return ROWS; var r = ROWS.slice(); r.splice(6, 0, ['THROW A PARTY', 'party']); return r; };
   Object.defineProperty(SS, 'MENU_ROWS', { get: function () { return SS.menuRows(SS.G); } });
@@ -300,6 +346,8 @@
         SS.ICONS[r[1]](x + 10, ry + (rh - 13) / 2 + 1, on ? '#fff' : P.ink, on ? P.roseSh : P.cell);
         txt(r[0], x + 28, ry + (rh - 9) / 2 + 1, on ? '#fff' : P.ink, 7);
         if (r[2]) SS.chev(x + w - 14, ry + (rh - 9) / 2 + 1, on ? '#fff' : P.soft);
+        if (r[1] === 'bigtext') { var bo = SS.BIG; R(x + w - 40, ry + (rh - 11) / 2, 26, 10, bo ? (on ? '#fff' : P.rose) : P.trayEdge); txt(bo ? 'ON' : 'OFF', x + w - 27, ry + (rh - 11) / 2 + 3, bo ? (on ? P.rose : '#fff') : P.ink, 4, 'center'); }
+        if (r[1] === 'book' && SS.bookHasNew()) SS.newDot(x + w - 24, ry + (rh - 5) / 2);
         hit(G, x + 5, ry, w - 10, rh - 1, function () { m.cur = i; G.menuPick(i); });
       });
       var fy = y + 23 + ROWS.length * rh + 3, ago = Math.round((Date.now() - (SS.lastSaved || Date.now())) / 60000);
@@ -363,11 +411,11 @@
 
   // ---------- cards: Coming soon notes, choices ----------
   SS.drawToast = function (G, W, H, T) {
-    var c = G.c, lines = T.line ? wrap(T.line, W - 40) : [], w = W - 24, h = 22 + lines.length * 11;
+    var c = G.c, lines = T.line ? wrap(T.line, W - 40) : [], w = W - 24, h = SS.lh(22) + lines.length * SS.lh(11);
     var x = 12, y = Math.max(26, Math.round(G.viewBottom / 2 - h / 2) - 20);
     var a = Math.min(1, (T.until - performance.now()) / 300); c.globalAlpha = Math.max(0, a);
     SS.card(x, y, w, h); SS.heart(x + 7, y + 7, P.rose); txt(T.text, x + 18, y + 7, P.ink, 6);
-    lines.forEach(function (l, i) { SS.vt(l, x + 8, y + 17 + i * 11, P.ink, 12); });
+    lines.forEach(function (l, i) { SS.vt(l, x + 8, y + SS.lh(17) + i * SS.lh(11), P.ink, 12); });
     c.globalAlpha = 1;
   };
   function wrap(s, maxw) { var words = s.split(' '), out = [], cur = ''; words.forEach(function (w) { var t = cur ? cur + ' ' + w : w; if (SS.vtw(t, 12) > maxw && cur) { out.push(cur); cur = w; } else cur = t; }); if (cur) out.push(cur); return out; }
@@ -375,9 +423,9 @@
   // a choice card: the cursor starts on the safe answer (studio-bible/play.md, No accidental point of no return)
   SS.drawConfirm = function (G, W, H, q) {
     var c = G.c; R(0, 0, W, H, 'rgba(34,18,28,.62)'); hit(G, 0, 0, W, H, function () {}, { block: true });
-    var lines = wrap(q.text, 184), w = 204, h = 30 + lines.length * 12 + 24, x = (W - w) / 2, y = Math.round((H - h) / 2);
+    var lines = wrap(q.text, 184), w = 204, h = 30 + lines.length * SS.lh(12) + 24, x = (W - w) / 2, y = Math.round((H - h) / 2);
     SS.frame(x, y, w, h); SS.header(x, y, w, q.title);
-    lines.forEach(function (l, i) { SS.vt(l, x + 10, y + 24 + i * 12, P.ink, 12); });
+    lines.forEach(function (l, i) { SS.vt(l, x + 10, y + 24 + i * SS.lh(12), P.ink, 12); });
     q.options.forEach(function (o, i) { var bx = x + 10 + i * 94, by = y + h - 22; SS.btn(bx, by, 88, o, i === q.cur, 14); hit(G, bx, by - 2, 88, 18, function () { q.cur = i; G.confirmPick(i); }); });
   };
 })();
