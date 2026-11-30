@@ -30,6 +30,7 @@
     var grew = true; while (grew) { grew = false; W.pieces.forEach(function (p) { if (p.host && !keep[p.uid] && keep[p.host]) { keep[p.uid] = 1; grew = true; } }); }
     return W.pieces.filter(function (p) { return keep[p.uid]; });
   }
+  SS.piecesIn = piecesIn;   // Clear room uses the same rule (qol.js)
   // Save this room
   SS.saveRoom = function (G, f, x, y) {
     var R0 = SS.roomAt(G, f, x, y); if (!R0) { G.toast('THAT\'S NOT A ROOM', 1000); return null; }

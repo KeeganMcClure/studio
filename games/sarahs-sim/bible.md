@@ -62,7 +62,8 @@ In build priority order. Everything is aimed at Dec 25, 2026. Challenges mode is
   Done Nov 25: set with Keegan and drawn in `mockups/title-v1` (winter). See Title and cover. Keegan writes the Christmas line.
 - [x] Specs: one spec per build part, in this order: the Philly home and decorating (Sandbox), Outfits, Creator, Building, Garden and yard, Life mode (clock, needs, cat care, gigs, coins, idle life), Memory book and notes, Visitors and the neighborhood, Holidays, Challenges.
   Done Nov 25: all ten specs are written and merged, `specs/001` to `specs/010`.
-- [ ] Quality of life (Keegan, Nov 29): the 12 small changes in Decorating, Quality of life, built from `specs/001-home-and-decorating.md` part G.
+- [x] Quality of life (Keegan, Nov 29): the 12 small changes in Decorating, Quality of life, built from `specs/001-home-and-decorating.md` part G.
+  Done Nov 30: all 12 are on Dev: Recent, Copy colors, Another one, the Storage tab, hold to grab, Group, Clear room, My colors, Redo, Find Sarah, the new things dot and Bigger text. My colors joins Style when Style's paint mode is built.
 - [ ] Challenges mode: the challenge list, rewards and its screen mockup (built last). (Nov 25: client briefs with a twist; draft list of 14 in Play, Challenges, for Keegan's review; mockup `challenges-v1` approved Nov 26.)
 
 ### Bugs

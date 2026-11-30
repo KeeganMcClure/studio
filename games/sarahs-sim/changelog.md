@@ -2,6 +2,74 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Nov 30, 2026: quality of life, the 12 small changes (Dev)
+
+Spec 001, part G (bible, Decorating, Quality of life). No new screens: every new button is an icon with a word under it, like the view buttons, and nothing relies on color alone. It closes the To do item "Quality of life".
+
+### What was built
+
+- **Recent:** the catalog opens on a Recent tab (a clock) holding the last 8 different pieces she placed in this mode, newest first. It's hidden in a new save. Another one counts too.
+- **Copy colors** (piece tray): tap it, then tap other pieces to paint them the same.
+  - The same kind of piece gets everything exactly: swatch, painted parts and patterns.
+  - Another kind gets the same swatch number, then each part with the same name (fabric, cushion, wood) takes the same color and pattern. Parts it doesn't have are skipped.
+  - Its own tray shows the colors being copied, with Stop copying and Done. It stays on until Done.
+  - Each paste is one Undo step. Buttons: the D-pad moves a target to the next piece, A pastes, B ends it.
+- **Another one** (piece tray): a copy beside the picked piece, with the same turn, colors and props.
+  - A small thing goes on a free spot of the same table first, then a table nearby, then the floor. A wall piece goes along the same wall.
+  - If nothing is free, it goes to storage with a note.
+  - Life: it takes one from storage first. Otherwise it shows the price and asks first (cursor on Not now), then buys it.
+  - Her paintings and crafts in Life, and the Christmas gifts, are one of a kind: the button says so, and how to make another.
+- **Storage tab** (a box, after Holiday): every piece she's put away in this mode.
+  - Same piece in the same colors makes one card with a count (×3), drawn in its stored colors.
+  - A count on the tab shows how many are stored.
+  - Dragging one out places it free, in those colors.
+- **Hold to grab:** hold a placed piece about half a second and it lifts straight into a drag. A white ring fills around her finger while she holds.
+  - A quick tap still opens its buttons.
+  - Holding empty floor offers a Clear room button right there, and moving the finger still slides the view.
+- **Group** (view buttons, a dashed box):
+  - Tap it, then drag a box over the floor. Every piece inside (and what's stacked on them) glows.
+  - Then drag any of them to move the group. It glows rose where it doesn't fit and slides back if dropped there.
+  - Its tray has Turn (a quarter turn around its middle, keeping the layout), Put away and Done. Done or a tap off the group ends it.
+  - Buttons: A starts the box in the middle of the view, the D-pad stretches it, A makes the group. Then the D-pad moves it, Select turns it, A or B ends it.
+  - Each move, turn or put-away is one Undo step.
+- **Clear room** (the catalog tray, where the piece count was, or a long press on the floor): every piece in the room goes to storage.
+  - It asks first, with the cursor on Keep, and says how many pieces.
+  - The walls, floor and wallpaper stay. It's one Undo step.
+- **My colors:** paint mode has a row of the last 6 colors she used, on any piece, above the 24-color palette. It's kept once for the whole game.
+- **Redo:** a Redo button beside Undo (to its left). It steps forward again through what Undo took back, until she makes a new change. A gig and another lot keep their own.
+- **Find Sarah:** Sarah's face sits at the end of the top bar in both modes. A tap slides the view to her and switches to her floor. From another lot it goes home first.
+- **New things dot:** a rose dot with a white center, which marks:
+  - a catalog tab and its card when a piece unlocks (a craft she made, a neighbor's set, a holiday piece coming into season). It clears once she's looked at that page and moved on;
+  - the HOME tab, while the catalog is closed in Life;
+  - the Memory book row and the menu button when a new moment or note is in the book. It clears when she opens the book.
+  - An older save starts with nothing marked.
+- **Bigger text:** a switch row in the Start menu, with ON or OFF written on it. Kept once for the whole game.
+  - Small pixel-font words grow by about a third, up to 9 px. Body text grows by a third.
+  - Toasts, questions and the new trays make room with taller lines.
+  - A word that would no longer fit its button steps back down, never below its usual size.
+- **Saves:** save version 3. The upgrade step backs up older saves, then adds an empty Recent. New keys: `ss.prefs` (Bigger text, My colors). Each mode's save keeps `recent` and `seen`, and the book keeps which moments she's seen. All of it goes in a backup file.
+- **Shared engine:** `engine/gesture.js` has a `hold` callback (hold still for `holdMs`, then turn it into a drag or keep it from counting as a tap), for any game.
+
+### Checks
+
+- `npm run check` passes, with two new sections:
+  - every one of the 12 by touch, and by buttons where it makes sense;
+  - Undo and Redo over copying, Another one, groups and Clear room;
+  - Recent, Storage, My colors, the dots and Bigger text kept after a restart and in a backup;
+  - a version 2 save opens with an empty Recent and nothing marked new;
+  - at 430 × 932, 375 × 667, 375 × 550 and 320 × 480, with Bigger text off and on, every new button is on screen, no two tray buttons overlap, and the view buttons stay clear of the tray.
+- New screens in `src/dist/screen-qol-*.png` (375 × 667 and 320 × 480, both text sizes).
+- The "after a restart" checks re-read storage inside the page. A plain page reload in the test browser sometimes reads `file://` storage from before the last write (it happens on a blank page too), which made them flaky.
+
+### Changes from the spec (for Keegan)
+
+- **Two tabs called Storage:** the bible's furniture tab (shelves, cabinets) keeps its name, and her put-away pieces are the new Storage tab with a box icon. Its label line reads "STORAGE: PUT AWAY". Worth a look on the phone. A different name would be a bible change, so it's your call.
+- **Clear room's button** sits in the catalog tray (the tray when nothing is picked), where the piece count was. The count moved to the tab's label line when it fits.
+- **Group** takes floor pieces and what's on them. Pieces hung on walls stay where they are.
+- **Bigger text** leaves the top bar and the view buttons at their usual size, so the longest Life time and the 20 px button column still fit. Words that are already 8 px (tabs, titles) stay that size.
+- **My colors in Style:** Style has no paint mode yet (spec 002, parts C and D). The row is kept for the whole game, so Style's paint will share it when it's built.
+- **Redo** sits beside Undo to its left, so the button column doesn't grow. Group sits beside Turn when the column is short (small phones, the paint tray).
+
 ## Nov 29, 2026: sitting, rebuilt from sit-v1 (Dev)
 
 From `mockups/sit-v1` (approved Nov 29, PR #309) and the bible's Sitting rules. It closes the Bugs line "Sitting looks silly" and the To do item "Sitting".

@@ -6,17 +6,25 @@
 //   ss.sandbox     Sandbox's save: its home and pieces (and stored pieces), and homes: each built-on home's own walls and rooms
 //                  (version 2, the Build screen) and the pieces in homes other than the Philly home
 //   ss.life        Life's save: its home and pieces, coins, crafts made, the painting pool's shown list
-//   ss.favorites   rooms and outfits, shared by every mode (spec 001, part E, not built yet: kept empty)
+//   ss.favorites   rooms and outfits, shared by every mode (spec 001, part E)
+//   ss.prefs       kept once for the whole game (spec 001, part G): big (the Bigger text switch) and colors (My colors: the
+//                  last 6 paint colors she used, newest first)
+//   Each mode's save also keeps (version 3, spec 001 part G): recent (the last 8 different pieces she placed, newest first)
+//   and seen (the catalog pieces she's already seen, so the new things dot marks only what's new). The book (ss.book) keeps
+//   seenAt, when she last opened it.
 //   ss.backupAt    when she last made a backup file; ss.remindAt  when the title may offer one again
 // A backup file holds every key above (engine/backup.js), so importing on a new phone keeps every mode, the favorites
 // and the gift.
 (function () {
-  var VERSION = SS.SAVE_VERSION = 2;
+  var VERSION = SS.SAVE_VERSION = 3;
   var PRE = SS.PRE = (window.Studio ? Studio.savePrefix('ss.') : 'ss.');
   // upgrade steps: UPGRADES[n] turns a version n save into version n + 1. Old steps are never changed.
   var UPGRADES = {
     // 1 to 2 (Nov 28, the Build screen, spec 004): a save keeps the homes she builds on, apart from the Philly home's pieces
-    1: function (s) { s.homes = s.homes || {}; s.home = s.home || 'philly'; return s; }
+    1: function (s) { s.homes = s.homes || {}; s.home = s.home || 'philly'; return s; },
+    // 2 to 3 (Nov 30, quality of life, spec 001 part G): the Recent row starts empty; seen is filled in with everything she
+    // can already pick the first time the mode opens, so nothing old shows the new things dot
+    2: function (s) { s.recent = s.recent || []; return s; }
   };
   function get(k) { try { return localStorage.getItem(PRE + k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(PRE + k, v); } catch (e) {} }
@@ -31,6 +39,7 @@
     }
     set('version', String(VERSION));
     if (!get('favorites')) set('favorites', '[]');
+    SS.big = SS.prefs().big; if (SS.sizeTrays) SS.sizeTrays();
   };
   SS.modeSave = function (mode) {
     var s = get(mode);
@@ -39,10 +48,13 @@
   };
   // a new save for a mode: the furnished Philly home (spec 001, part F; in Sandbox and Life it starts the same)
   SS.newSave = function (mode) {
-    var s = { v: VERSION, mode: mode, home: 'philly', homes: {}, pieces: SS.World.startPieces(SS.HOMES.philly), stored: [], made: [], started: Date.now() };
+    var s = { v: VERSION, mode: mode, home: 'philly', homes: {}, pieces: SS.World.startPieces(SS.HOMES.philly), stored: [], made: [], recent: [], started: Date.now() };
     if (mode === 'life') { s.coins = 500; s.shown = { painting: [] }; }   // Life starts with 500 coins (spec 006, part A)
     return s;
   };
+  // kept once for the whole game (spec 001, part G): Bigger text and My colors
+  SS.prefs = function () { var o = null; try { o = JSON.parse(get('prefs') || 'null'); } catch (e) {} o = o && typeof o === 'object' ? o : {}; o.colors = Array.isArray(o.colors) ? o.colors : []; o.big = !!o.big; return o; };
+  SS.setPrefs = function (o) { set('prefs', JSON.stringify(o)); SS.big = !!o.big; };
   SS.writeMode = function (mode, s) { s.savedAt = Date.now(); set(mode, JSON.stringify(s)); set('last', mode); SS.lastSaved = Date.now(); };
   SS.hasAnySave = function () { return !!(get('sandbox') || get('life')); };
   SS.lastMode = function () { var m = get('last'); return m && get(m) ? m : (get('life') ? 'life' : get('sandbox') ? 'sandbox' : null); };
@@ -63,5 +75,5 @@
     return StudioBackup.file({ game: 'sarahs-sim', prefix: PRE, version: VERSION, name: name });
   };
   SS.readBackup = function (text) { return StudioBackup.read(text, 'sarahs-sim'); };
-  SS.restoreBackup = function (obj) { StudioBackup.restore(obj, PRE); SS.loadAll(); if (SS.forgetBook) SS.forgetBook(); };
+  SS.restoreBackup = function (obj) { StudioBackup.restore(obj, PRE); SS.loadAll(); if (SS.forgetBook) SS.forgetBook(); SS.big = SS.prefs().big; if (SS.sizeTrays) SS.sizeTrays(); };
 })();

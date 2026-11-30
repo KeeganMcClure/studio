@@ -63,8 +63,12 @@
     var s = SS.store.get('book'); try { BOOK = s ? JSON.parse(s) : null; } catch (e) { BOOK = null; }
     BOOK = BOOK || {}; BOOK.moments = BOOK.moments || {}; BOOK.notes = BOOK.notes || {}; BOOK.photos = BOOK.photos || []; BOOK.rooms = BOOK.rooms || {};
     if (!BOOK.firstPlay) { BOOK.firstPlay = SS.now().getTime(); saveBook(); }
+    // the new things dot (spec 001, part G): each moment and note found gets a number; the book remembers the last one she saw
+    if (BOOK.seq === undefined) { BOOK.seq = 0; BOOK.seenSeq = 0; saveBook(); }
     return BOOK;
   };
+  SS.bookNew = function () { var b = SS.book(); return b.seq > (b.seenSeq || 0); };
+  SS.bookSeen = function () { var b = SS.book(); if (b.seenSeq !== b.seq) { b.seenSeq = b.seq; saveBook(); } };
   function saveBook() { SS.store.set('book', JSON.stringify(BOOK)); }
   SS.saveBookNow = function () { if (BOOK) saveBook(); };
   SS.forgetBook = function () { BOOK = null; SNAP = {}; };   // after an import, read it again
@@ -77,7 +81,8 @@
     var m = BYID[id], b = SS.book(); if (!m || b.moments[id] || !G || !G.W) return false;
     var s = G.people && G.people.sarah;
     focus = focus || (s ? { f: s.f, x: s.x, y: s.y } : { f: G.floor, x: G.W.ax + G.W.home.w / 2, y: G.W.ay + G.W.home.d / 2 });
-    b.moments[id] = { date: SS.now().getTime(), mode: G.mode, snap: recipe(G, focus) };
+    b.seq = (b.seq || 0) + 1;
+    b.moments[id] = { date: SS.now().getTime(), mode: G.mode, snap: recipe(G, focus), n: b.seq };
     saveBook();
     G.pop = { id: id, t0: performance.now() };
     return true;
@@ -156,7 +161,7 @@
   };
   var TABS = CH.map(function (c) { return { k: c.k, col: c.col }; }).concat([{ k: 'notes', col: '#c9a27a' }, { k: 'photos', col: '#5d7fa6' }]);
   SS.BOOK_TABS = TABS.map(function (t) { return t.k; });
-  SS.openBook = function (G, tab, page) { G.bubble = null; G.toastT = null; G.menu = { kind: 'book', tab: tab || 'cats', page: page || 0 }; };
+  SS.openBook = function (G, tab, page) { G.bubble = null; G.toastT = null; G.menu = { kind: 'book', tab: tab || 'cats', page: page || 0 }; SS.bookSeen(); };
   SS.bookPages = function (G, tab) {
     if (tab === 'notes') return Math.max(1, Math.ceil(foundNotes().length / 6));
     if (tab === 'photos') return Math.max(1, Math.ceil(SS.book().photos.length / 4));
@@ -168,7 +173,7 @@
   SS.notesTotal = function () { var pv = window.SS_PRIVATE || {}; return (pv.notes && pv.notes.length) || 20; };
   // a note found: filed in the book (spec 007, part C; the note under the tree is the first, from holidays.js)
   SS.noteFound = function (G, id, where) {
-    var b = SS.book(); if (b.notes[id]) return; b.notes[id] = { found: SS.now().getTime(), where: where || '' }; saveBook();
+    var b = SS.book(); if (b.notes[id]) return; b.seq = (b.seq || 0) + 1; b.notes[id] = { found: SS.now().getTime(), where: where || '', n: b.seq }; saveBook();
     SS.moment(G, 'note-first'); if (id === 'tree') SS.moment(G, 'note-tree');
     if (Object.keys(b.notes).length >= SS.notesTotal()) SS.moment(G, 'notes-all');
   };

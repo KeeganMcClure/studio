@@ -32,7 +32,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
   const browser = await chromium.launch();
   async function fresh(o = {}) {
     const ctx = o.ctx || await browser.newContext({ viewport: { width: o.w || 375, height: o.h || 667 }, hasTouch: true, deviceScaleFactor: o.scale || 1 });
-    if (o.init) await ctx.addInitScript(o.init);
+    if (o.init) await ctx.addInitScript(o.init, o.initArg);
     const page = await ctx.newPage(), errors = [];
     page.on('pageerror', e => errors.push('page error: ' + e.message));
     page.on('console', m => { if (m.type() === 'error' && !/^Failed to load resource/.test(m.text())) errors.push('console: ' + m.text()); });
@@ -1544,6 +1544,357 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     if (await page.evaluate(() => { const s = SS.modeSave('sandbox'); delete s.view; SS.writeMode('sandbox', s); SSG.openMode('sandbox'); return SS.view.k; }) !== 0) bad.push('an older save does not open from the front');
     bad.push(...errors); await ctx.close();
     report('turning the home: the button and Select, the same spot and zoom, near walls cut, taps, placing, stacking, the D-pad and wall sides in all 4 views, saved', bad);
+  }
+
+  // ---------- 6n. quality of life (spec 001, part G) ----------
+  {
+    let { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const bad = [];
+    // a screen point (canvas px) that picks this piece, buttons, and placing a piece by buttons (set again after each reload)
+    const helpers = () => page.evaluate(() => {
+      window.__pt = uid => { const G = SSG; for (let y = 30; y < G.viewBottom - 4; y += 2) for (let x = 4; x < 190; x += 2) { const q = G.cam.toWorld(x, y), k = SS.pick(G.lastHits || [], q[0] - SS.OFF[0], q[1] - SS.OFF[1], { noAgents: true }); if (k && k.piece && k.piece.uid === uid && !G.hits.some(h => x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h)) return [x, y]; } return null; };
+      window.__K = k => document.dispatchEvent(new KeyboardEvent('keydown', { key: { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', a: 'z', b: 'x', sel: 'Backspace' }[k] }));
+      window.__place = id => { const G = SSG, it = SS.TABS.map(t => G.catalogList(t).items).flat().find(i => i.id === id); G.deselect(); G.takeCard(it); for (let i = 0; i < 40 && G.hold && !G.hold.ok; i++) __K(['down', 'right', 'up', 'left'][i % 4]); __K('a'); return !G.hold; };
+    });
+    await helpers();
+    // a reload: the game starts over from what's in storage, in the same page. (A real page reload in the test browser can
+    // read file:// storage from before the last write, even on a blank page, which made these checks flaky.)
+    const reopen = async () => {
+      await page.evaluate(() => { const G = SSG; if (G.screen === 'home' && G.save) G.changed(true); G.screen = 'title'; G.save = null; SS.big = false; SS.forgetBook(); SS.loadAll(); });
+      await page.waitForTimeout(150);
+    };
+    // Recent: hidden in a new save, the last 8 different pieces, newest first, the catalog opens on it, kept after a reload
+    const rec = await page.evaluate(() => {
+      const G = SSG, out = []; G.openMode('sandbox');
+      if (SS.catTabs(G).includes('recent') || G.tray.tab === 'recent') out.push('a new save shows the Recent row');
+      ['mugs', 'book-stack', 'vase-of-flowers', 'picture-frame', 'candles', 'globe', 'fruit-bowl', 'throw-pillow', 'mugs'].forEach(id => { if (!__place(id)) out.push('could not place ' + id); });
+      const r = G.save.recent; if (r.length !== 8 || r[0] !== 'mugs' || r[1] !== 'throw-pillow' || new Set(r).size !== 8) out.push('Recent is not the last 8 different pieces, newest first: ' + r.join());
+      G.tray.open = false; G.toggleTray(); if (G.tray.tab !== 'recent') out.push('the catalog does not open on Recent');
+      if (G.catalogList('recent').items.map(i => i.id).join() !== r.join()) out.push('the Recent row does not show them');
+      return out;
+    });
+    rec.forEach(x => bad.push('Recent: ' + x));
+    await reopen();
+    if (await page.evaluate(() => { SSG.openMode('sandbox'); return SSG.save.recent.length !== 8 || SSG.tray.tab !== 'recent'; })) bad.push('Recent: not kept after a reload');
+
+    // Undo and Redo
+    const ur = await page.evaluate(() => {
+      const G = SSG, out = [], p = G.W.pieces.find(q => q.id === 'club-armchair');
+      G.undo = []; G.select(p); G.snapshot(); p.sw = 3; G.changed(true);
+      G.doUndo(); if ((G.W.byUid[p.uid].sw || 0) === 3) out.push('Undo does not step back');
+      if (!G.redoList().length) out.push('Undo leaves nothing to redo');
+      G.doRedo(); if ((G.W.byUid[p.uid].sw || 0) !== 3) out.push('Redo does not step forward again');
+      G.doUndo(); G.snapshot(); G.changed(true); if (G.redoList().length) out.push('a new change does not clear Redo');
+      return out;
+    });
+    ur.forEach(x => bad.push('Redo: ' + x));
+    await page.waitForTimeout(150);
+    const redoBtn = await page.evaluate(() => { const G = SSG; G.deselect(); G.snapshot(); G.W.pieces[0].sw = 1; G.changed(true); G.doUndo(); return G.redoBtn; });
+    await page.waitForTimeout(80);
+    await tapAt(page, redoBtn.x + 10, redoBtn.y + 8);
+    if (await page.evaluate(() => SSG.redoList().length)) bad.push('Redo: the Redo button beside Undo does nothing');
+
+    // Copy colors: same piece exactly, another kind by part name, one Undo step each, by touch and by A
+    const cp = await page.evaluate(() => {
+      const G = SSG, W = G.W, out = [], arm = W.pieces.find(q => q.id === 'club-armchair'), sofa = W.pieces.find(q => q.id === 'three-seat-sofa');
+      arm.sw = 2; arm.colors = null; delete arm.colors; G.select(arm); G.paint = { part: 0 };
+      const parts = W.def(arm).parts.map(q => q[0]);
+      arm.colors = {}; parts.forEach(n => arm.colors[n] = '#4f6a9e'); arm.pats = { [parts[0]]: 'plaid' }; G.paint = null;
+      SS.startCopy(G, arm); if (G.trayState() !== 'copy') out.push('Copy colors has no tray');
+      const n0 = G.undo.length; SS.pasteColors(G, sofa);
+      const shared = W.def(sofa).parts.map(q => q[0]).filter(n => parts.includes(n));
+      if (!shared.length) out.push('the sofa and armchair share no part names');
+      if (shared.some(n => !sofa.colors || sofa.colors[n] !== '#4f6a9e')) out.push('parts with the same name do not copy across');
+      if (G.undo.length !== n0 + 1) out.push('a paste is not one Undo step');
+      return { out, sofa: sofa.uid, arm: arm.uid };
+    });
+    cp.out.forEach(x => bad.push('Copy colors: ' + x));
+    // a tap on a second armchair-like piece (another one of the same) copies everything exactly
+    const same = await page.evaluate(arm => { const G = SSG, W = G.W, a = W.byUid[arm]; const cd = SS.spotNear(G, a); const q = W.add({ id: a.id, sw: 0, props: true, f: cd.f, x: cd.x, y: cd.y, r: cd.r || 0 }); G.changed(false); return q.uid; }, cp.arm);
+    await page.waitForTimeout(150);
+    const pt = await page.evaluate(u => __pt(u), same);
+    if (!pt) bad.push('Copy colors: could not find the second armchair on screen');
+    else {
+      await tapAt(page, pt[0], pt[1]);
+      const r = await page.evaluate(o => { const W = SSG.W, a = W.byUid[o.arm], b = W.byUid[o.same]; return JSON.stringify([a.sw, a.colors, a.pats]) === JSON.stringify([b.sw, b.colors, b.pats]); }, { arm: cp.arm, same });
+      if (!r) bad.push('Copy colors: a tap on the same kind of piece does not copy everything exactly');
+    }
+    const byA = await page.evaluate(() => { const G = SSG, n = G.undo.length; G.copy.target = null; __K('right'); const t = G.copy.target; __K('a'); const ok = t && G.undo.length === n + 1; __K('b'); return ok && !G.copy; });
+    if (!byA) bad.push('Copy colors: the D-pad and A do not paste, or B does not end it');
+
+    // Another one: beside it, same turn, colors and props; Undo takes it back
+    const an = await page.evaluate(() => {
+      const G = SSG, W = G.W, out = [], a = W.pieces.find(q => q.id === 'club-armchair'); a.props = false; a.r = 1;
+      const okTurn = W.check({ id: a.id, f: a.f, x: a.x, y: a.y, r: 1 }, a).ok; if (!okTurn) a.r = 0;
+      const n = W.pieces.length, u = G.undo.length; SS.anotherOne(G, a);
+      if (W.pieces.length !== n + 1) { out.push('Another one does not add a piece'); return out; }
+      const b = W.pieces[W.pieces.length - 1];
+      if (b.id !== a.id || (b.r || 0) !== (a.r || 0) || JSON.stringify(b.colors) !== JSON.stringify(a.colors) || b.props !== false) out.push('the copy does not keep the turn, colors and props');
+      if (b.f !== a.f || Math.abs(b.x - a.x) + Math.abs(b.y - a.y) > 6) out.push('the copy is not beside it');
+      if (G.undo.length !== u + 1) out.push('Another one is not one Undo step');
+      // a mug on a table goes on a free spot of the same table
+      const mug = W.pieces.find(q => q.id === 'mugs' && q.host); if (mug) { SS.anotherOne(G, mug); const m2 = W.pieces[W.pieces.length - 1]; if (m2.id !== 'mugs' || !(m2.host)) out.push('a stacked piece is not copied onto a stack spot'); }
+      return out;
+    });
+    an.forEach(x => bad.push('Another one: ' + x));
+    // Life: storage first, then it asks the price (on Not now) and buys; her crafts can't be copied
+    const life = await page.evaluate(() => {
+      const G = SSG, out = []; G.openMode('life'); const W = G.W, a = W.pieces.find(q => q.id === 'club-armchair'), price = SS.DEF[a.id].price;
+      G.save.stored.push({ id: a.id, sw: 0 }); const c0 = G.save.coins; SS.anotherOne(G, a);
+      if (G.save.stored.some(s => s.id === a.id) || G.save.coins !== c0) out.push('in Life it does not use one from storage first');
+      SS.anotherOne(G, a); if (!G.confirm || G.confirm.cur !== 0 || !G.confirm.options[1].includes(String(price))) out.push('in Life it does not show the price first, on Not now');
+      G.confirmPick(1); if (G.save.coins !== c0 - price) out.push('buying another one does not pay its price');
+      G.save.made.push(SS.PAINTING_POOL[0]); const pp = { id: SS.PAINTING_POOL[0], sw: 0 }; if (!SS.anotherWhy(G, pp)) out.push('a painting she made can be copied without another in storage');
+      return out;
+    });
+    life.forEach(x => bad.push('Another one in Life: ' + x));
+
+    // the Storage tab: grouped with a count, in its stored colors; dragging one out is free
+    const sto = await page.evaluate(() => {
+      const G = SSG, out = [], W = G.W; G.deselect();
+      const keep = W.pieces.filter(q => q.id === 'dining-chair').slice(0, 2); keep.forEach(q => { q.sw = 1; G.putAway(q); });
+      const it = G.catalogList('stored').items.find(i => i.id === 'dining-chair' && i.sw === 1);
+      if (!it || it.stored < 2) out.push('two of the same put away do not show as one card with ×2');
+      if (!SS.catTabs(G).includes('stored') || SS.catTabs(G).indexOf('stored') !== SS.catTabs(G).indexOf('holiday') + 1) out.push('Storage is not the tab after Holiday');
+      const c0 = G.save.coins; G.takeCard(it); for (let i = 0; i < 40 && G.hold && !G.hold.ok; i++) __K(['down', 'right', 'up', 'left'][i % 4]); __K('a');
+      if (G.hold || G.save.coins !== c0) out.push('a stored piece is not placed free');
+      const placed = W.pieces[W.pieces.length - 1]; if (placed.sw !== 1) out.push('it does not come out in its stored colors');
+      return out;
+    });
+    sto.forEach(x => bad.push('Storage tab: ' + x));
+
+    // hold to grab: a held press picks a piece up to drag at once; a quick tap still opens its buttons
+    await page.evaluate(() => { SSG.openMode('sandbox'); SSG.toastT = null; SSG.cam.zoom = 1; });
+    await page.waitForTimeout(200);
+    const lamp = await page.evaluate(() => SSG.W.pieces.find(q => q.id === 'club-armchair').uid);
+    const lp = await page.evaluate(u => __pt(u), lamp);
+    if (!lp) bad.push('hold to grab: could not find the armchair on screen');
+    else {
+      const b = await page.locator('#cv').boundingBox(), k = b.width / 240;
+      await tapAt(page, lp[0], lp[1]);
+      if (await page.evaluate(u => SSG.sel !== u, lamp)) bad.push('hold to grab: a quick tap no longer opens the buttons');
+      await page.evaluate(() => SSG.deselect());
+      await page.mouse.move(b.x + lp[0] * k, b.y + lp[1] * k); await page.mouse.down(); await page.waitForTimeout(700);
+      if (!(await page.evaluate(() => SSG.hold && SSG.hold.from === 'move'))) bad.push('hold to grab: holding a piece does not pick it up');
+      await page.mouse.move(b.x + (lp[0] + 6) * k, b.y + (lp[1] + 22) * k, { steps: 6 }); await page.mouse.up(); await page.waitForTimeout(100);
+      if (await page.evaluate(() => !!SSG.hold)) bad.push('hold to grab: letting go does not set it down');
+      if (!(await page.evaluate(u => !!SSG.W.byUid[u], lamp)) && !(await page.evaluate(() => SSG.W.pieces.some(q => q.id === 'club-armchair')))) bad.push('hold to grab: the piece was lost');
+      // a hold on empty floor offers Clear room, and a drag after it still slides the view
+      const fl = await page.evaluate(() => { const G = SSG; for (let y = 120; y < G.viewBottom - 10; y += 3) for (let x = 40; x < 180; x += 3) { const q = G.cam.toWorld(x, y), k2 = SS.pick(G.lastHits, q[0] - SS.OFF[0], q[1] - SS.OFF[1], { noAgents: true }), t = G.tileAt({ x, y }); if (!k2 && SS.roomAt(G, G.floor, t[0], t[1]) && !G.hits.some(h => x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h)) return [x, y]; } return null; });
+      if (fl) {
+        await page.mouse.move(b.x + fl[0] * k, b.y + fl[1] * k); await page.mouse.down(); await page.waitForTimeout(700);
+        if (!(await page.evaluate(() => !!SSG.floorChip))) bad.push('hold to grab: a hold on the floor does not offer Clear room');
+        const cy = await page.evaluate(() => SSG.cam.y); await page.mouse.move(b.x + fl[0] * k, b.y + (fl[1] + 40) * k, { steps: 6 }); await page.mouse.up();
+        if (await page.evaluate(c0 => SSG.cam.y === c0, cy)) bad.push('hold to grab: a hold on empty floor no longer slides the view');
+      } else bad.push('hold to grab: no empty floor found');
+    }
+
+    // Group: a box takes the pieces in it and what's stacked on them; move, turn and put away as one; Undo brings it back
+    const gr = await page.evaluate(() => {
+      const G = SSG, W = G.W, out = []; G.deselect(); G.floorChip = null;
+      const t = W.pieces.find(q => q.id === 'round-dining-table');
+      G.groupPick = true; SS.makeGroup(G, { a: [t.x - 1, t.y - 1], b: [t.x + 2, t.y + 2] });
+      if (!G.group) { out.push('the box made no group'); return out; }
+      const all = SS.groupPieces(G), base = SS.groupBase(G);
+      if (!base.some(q => q.id === 'dining-chair') || !all.includes(t)) out.push('the box does not take the table and its chairs');
+      if (W.stacked(t).some(q => !all.includes(q))) out.push('what is stacked on the table is not in the group');
+      if (G.trayState() !== 'group') out.push('the group has no tray');
+      const before = JSON.stringify(base.map(q => [q.x, q.y, q.r || 0])), rel = JSON.stringify(base.map(q => [q.x - t.x, q.y - t.y]));
+      const u0 = G.undo.length;
+      ['left', 'right', 'up', 'down'].some(d => { SS.groupStep(G, d); return JSON.stringify(base.map(q => [q.x, q.y, q.r || 0])) !== before; });
+      if (JSON.stringify(base.map(q => [q.x, q.y, q.r || 0])) === before) out.push('the group does not move with the D-pad (no room any way?)');
+      if (JSON.stringify(base.map(q => [q.x - t.x, q.y - t.y])) !== rel) out.push('moving the group changes its layout');
+      if (G.undo.length !== u0 + 1) out.push('a group move is not one Undo step');
+      G.doUndo(); if (JSON.stringify(SS.groupBase({ W: G.W, group: { uids: base.map(q => q.uid) } }).map(q => [q.x, q.y, q.r || 0])) !== before) out.push('Undo does not bring the group back');
+      G.groupPick = true; SS.makeGroup(G, { a: [t.x - 1, t.y - 1], b: [t.x + 2, t.y + 2] });
+      const r0 = SS.groupBase(G).map(q => q.r || 0).join(); __K('sel');
+      const r1 = SS.groupBase(G).map(q => q.r || 0).join(); if (r0 === r1 && !(G.toastT && /NO ROOM/.test(G.toastT.text))) out.push('Select does not turn the group');
+      const nAll = SS.groupPieces(G).length, s0 = G.save.stored.length; SS.groupAway(G);
+      if (G.save.stored.length !== s0 + nAll || G.group) out.push('putting the group away does not store every piece');
+      G.doUndo(); if (!W.pieces.some(q => q.id === 'round-dining-table') && !G.W.pieces.some(q => q.id === 'round-dining-table')) out.push('Undo does not bring the put-away group back');
+      // Done and a tap on empty floor end it
+      G.groupPick = true; SS.makeGroup(G, { a: [t.x - 1, t.y - 1], b: [t.x + 2, t.y + 2] }); __K('a'); if (G.group) out.push('A (Done) does not end the group');
+      return out;
+    });
+    gr.forEach(x => bad.push('Group: ' + x));
+    // and by touch: the Group button, a box dragged over the floor, then dragging a piece moves the whole group
+    {
+      const gb = await page.evaluate(() => { SSG.deselect(); SSG.group = null; SSG.toastT = null; return SSG.groupBtn; });
+      await tapAt(page, gb.x + 10, gb.y + 8);
+      if (!(await page.evaluate(() => SSG.groupPick))) bad.push('Group: the view button does not start a group');
+      const box = await page.evaluate(() => { const G = SSG, t = G.W.pieces.find(q => q.id === 'round-dining-table'), a = SS.vp(t.x - .5, t.y - .5, 0), c2 = SS.vp(t.x + 2.5, t.y + 2.5, 0); return [G.toScreen(a[0], a[1]), G.toScreen(c2[0], c2[1])]; });
+      const b = await page.locator('#cv').boundingBox(), k = b.width / 240;
+      await page.mouse.move(b.x + box[0][0] * k, b.y + box[0][1] * k); await page.mouse.down(); await page.mouse.move(b.x + box[1][0] * k, b.y + box[1][1] * k, { steps: 8 }); await page.mouse.up();
+      await page.waitForTimeout(100);
+      if (!(await page.evaluate(() => SSG.group && SSG.group.uids.length >= 2))) bad.push('Group: dragging a box by touch does not make a group');
+      else {
+        const t = await page.evaluate(() => SSG.W.pieces.find(q => q.id === 'round-dining-table').uid);
+        await page.waitForTimeout(100);
+        const tp = await page.evaluate(u => __pt(u), t);
+        const before = await page.evaluate(() => JSON.stringify(SS.groupBase(SSG).map(q => [q.x, q.y])));
+        if (tp) {
+          let moved = false;
+          for (const [dx, dy] of [[22, 11], [-22, -11], [22, -11], [-22, 11]]) {
+            await page.mouse.move(b.x + tp[0] * k, b.y + tp[1] * k); await page.mouse.down(); await page.mouse.move(b.x + (tp[0] + dx) * k, b.y + (tp[1] + dy) * k, { steps: 8 }); await page.mouse.up(); await page.waitForTimeout(80);
+            if (await page.evaluate(bf => JSON.stringify(SS.groupBase(SSG).map(q => [q.x, q.y])) !== bf, before)) { moved = true; break; }
+          }
+          if (!moved) bad.push('Group: dragging a piece of the group does not move the group');
+        } else bad.push('Group: could not find the table on screen');
+        await page.evaluate(() => SS.endGroup(SSG));
+      }
+    }
+
+    // Clear room: asks first on Keep, empties the room into storage, one Undo step, walls and floor stay; Redo clears it again
+    const cr = await page.evaluate(() => {
+      const G = SSG, W = G.W, out = [], arm = W.pieces.find(q => q.id === 'club-armchair'), R0 = SS.roomAt(G, arm.f, arm.x, arm.y), n = SS.piecesIn(G, R0).length, s0 = G.save.stored.length, look = JSON.stringify(R0.r);
+      SS.askClearRoom(G, arm.f, arm.x, arm.y); if (!G.confirm || G.confirm.cur !== 0 || G.confirm.options[0] !== 'KEEP') out.push('it does not ask first, on Keep');
+      G.confirmPick(0); if (SS.piecesIn(G, R0).length !== n) out.push('Keep clears the room');
+      SS.askClearRoom(G, arm.f, arm.x, arm.y); const u0 = G.undo.length; G.confirmPick(1);
+      if (SS.piecesIn(G, SS.roomAt(G, arm.f, arm.x, arm.y)).length) out.push('the room is not empty');
+      if (G.save.stored.length < s0 + n) out.push('the pieces did not all go to storage');
+      if (JSON.stringify(SS.roomAt(G, arm.f, arm.x, arm.y).r) !== look) out.push('the floor or wallpaper changed');
+      if (G.undo.length !== u0 + 1) out.push('it is not one Undo step');
+      G.doUndo(); if (SS.piecesIn(G, SS.roomAt(G, arm.f, arm.x, arm.y)).length !== n || G.save.stored.length !== s0) out.push('Undo does not bring it all back');
+      G.doRedo(); if (SS.piecesIn(G, SS.roomAt(G, arm.f, arm.x, arm.y)).length) out.push('Redo does not clear it again');
+      G.doUndo();
+      G.deselect(); G.tray.open = true; return out;
+    });
+    cr.forEach(x => bad.push('Clear room: ' + x));
+    await page.waitForTimeout(100);
+    if (!(await page.evaluate(() => SSG.hits.some(h => h.clear)))) bad.push('Clear room: no Clear room button in the catalog tray');
+
+    // My colors: the last 6, newest first, kept for the whole game and after a reload
+    await page.evaluate(() => { const G = SSG, a = G.W.pieces.find(q => q.id === 'club-armchair'); G.select(a); G.paint = { part: 0 }; });
+    await page.waitForTimeout(100);
+    const pal = await page.evaluate(() => SSG.hits.filter(h => h.w === 19 && h.h === 17).slice(0, 7).map(h => [h.x + 9, h.y + 8]));
+    for (const p of pal) await tapAt(page, p[0], p[1]);
+    const mc = await page.evaluate(() => { const m = SS.myColors(); return { m, want: SS.PAINT.slice(0, 7).reverse().slice(0, 6) }; });
+    if (JSON.stringify(mc.m) !== JSON.stringify(mc.want)) bad.push('My colors: not the last 6 used, newest first: ' + mc.m.join());
+    if (!(await page.evaluate(() => SSG.hits.filter(h => h.mine).length === 6))) bad.push('My colors: paint mode does not show the 6 colors');
+    await reopen();
+    if (await page.evaluate(w => { SSG.openMode('life'); return JSON.stringify(SS.myColors()) !== JSON.stringify(w); }, mc.want)) bad.push('My colors: not kept after a reload, or not shared by every mode');
+
+    // Find Sarah: her face in the top bar slides the view to her and her floor
+    const fs2 = await page.evaluate(() => { const G = SSG, s = G.people.sarah; G.setFloor(2); G.cam.x += 80; G.toastT = null; return { f: s.f, face: G.hits.find(h => h.face) || null }; });
+    await page.waitForTimeout(100);
+    const face = await page.evaluate(() => SSG.hits.find(h => h.face));
+    if (!face) bad.push('Find Sarah: no face in the Life top bar');
+    else {
+      await tapAt(page, face.x + 9, face.y + 9); await page.waitForTimeout(700);
+      const r = await page.evaluate(() => { const G = SSG, s = G.people.sarah, q = SS.vp(s.x, s.y, s.f * SS.FH + 16), sc = G.toScreen(q[0], q[1]); return { floor: G.floor, f: s.f, sc, vb: G.viewBottom }; });
+      if (r.floor !== r.f) bad.push('Find Sarah: the view does not switch to her floor');
+      if (r.sc[0] < 30 || r.sc[0] > 210 || r.sc[1] < 24 || r.sc[1] > r.vb) bad.push('Find Sarah: she is not in view after the slide');
+    }
+    await page.evaluate(() => SSG.openMode('sandbox'));
+    await page.waitForTimeout(150);
+    if (!(await page.evaluate(() => SSG.hits.some(h => h.face && h.x > 200)))) bad.push('Find Sarah: the face is not at the end of the Sandbox top bar');
+
+    // the new things dot: a craft she makes in Life marks Ours and its card until she's seen it; a new moment marks the book row
+    // and the menu button until she opens the book; both kept after a reload
+    const dot = await page.evaluate(() => {
+      localStorage.removeItem(SS.PRE + 'life'); const G = SSG, out = []; G.openMode('life');
+      if (SS.anyCatalogNew(G)) out.push('a save starts with new things marked');
+      const id = SS.PAINTING_POOL.find(x => G.save.made.indexOf(x) < 0); G.save.made.push(id); G.changed(true);
+      if (!SS.tabNew(G, 'ours')) out.push('a new craft does not mark the Ours tab');
+      if (!SS.isNew(G, G.catalogList('ours').items.find(i => i.id === id))) out.push('a new craft does not mark its card');
+      return { out, id };
+    });
+    dot.out.forEach(x => bad.push('new things dot: ' + x));
+    await reopen();
+    const dot2 = await page.evaluate(id => {
+      const G = SSG, out = []; G.openMode('life');
+      if (!SS.tabNew(G, 'ours')) out.push('the dot is not kept after a reload');
+      G.toggleTray(); if (!G.tray.open) G.toggleTray(); G.tray.tab = 'ours'; G.tray.page = 0;
+      return out;
+    }, dot.id);
+    dot2.forEach(x => bad.push('new things dot: ' + x));
+    await page.waitForTimeout(200);
+    await page.evaluate(() => { SSG.tray.tab = 'seating'; });
+    await page.waitForTimeout(200);
+    if (await page.evaluate(() => SS.tabNew(SSG, 'ours'))) bad.push('new things dot: it does not clear once she has seen the card');
+    const bk = await page.evaluate(() => {
+      const G = SSG, out = []; SS.bookSeen();
+      const m = SS.BOOK_TABS.map(t => SS.momentsIn(t)).flat().map(x => x.id).find(x => !SS.hasMoment(x));
+      if (!m || !SS.moment(G, m)) out.push('no moment could fire');
+      if (!SS.menuNew(G)) out.push('a new moment does not mark the menu button');
+      return out;
+    });
+    bk.forEach(x => bad.push('new things dot: ' + x));
+    await page.waitForTimeout(150);
+    if (!(await page.evaluate(() => SS.bookNew()))) bad.push('new things dot: the book dot is lost');
+    await page.evaluate(() => { const G = SSG; G.openMenu(); G.menuPick(SS.MENU_ROWS.findIndex(r => r[1] === 'book')); });
+    if (await page.evaluate(() => SS.bookNew())) bad.push('new things dot: opening the book does not clear it');
+    await page.evaluate(() => { SSG.menu = null; });
+
+    // Bigger text: the Start menu switch, kept for the whole game and after a reload
+    await page.evaluate(() => { const G = SSG; G.openMenu(); G.menuPick(SS.MENU_ROWS.findIndex(r => r[1] === 'text')); });
+    if (!(await page.evaluate(() => SS.big && SS.prefs().big && SSG.menu && SSG.menu.kind === 'start'))) bad.push('Bigger text: the Start menu switch does not turn it on (and keep the menu open)');
+    await reopen();
+    if (!(await page.evaluate(() => SS.big))) bad.push('Bigger text: not kept after a reload');
+
+    // backups keep Recent, Storage, My colors, the dots and Bigger text
+    const bu = await page.evaluate(() => {
+      SSG.openMode('sandbox'); SSG.save.stored.push({ id: 'monstera', sw: 0 }); SSG.changed(true);
+      const keys = StudioBackup.collect(SS.PRE), out = [];
+      const sb = JSON.parse(keys.sandbox || '{}');
+      if (!(sb.recent || []).length) out.push('Recent'); if (!Array.isArray(sb.seen)) out.push('the seen list'); if (!(sb.stored || []).length && !(JSON.parse(keys.life || '{}').stored || []).length) out.push('storage');
+      const pr = JSON.parse(keys.prefs || '{}'); if (!pr.big || !(pr.colors || []).length) out.push('Bigger text or My colors');
+      if (JSON.parse(keys.book || '{}').seq === undefined) out.push('the book dot');
+      localStorage.clear(); StudioBackup.restore({ keys }, SS.PRE); SS.loadAll(); SS.forgetBook();
+      if (!SS.big || SS.myColors().length !== 6) out.push('restoring loses Bigger text or My colors');
+      return out;
+    });
+    bu.forEach(x => bad.push('backup: missing ' + x));
+
+    // an older save (version 2) opens with an empty Recent and nothing marked new
+    const old = await page.evaluate(() => {
+      const out = [], s = SS.newSave('sandbox'); delete s.recent; delete s.seen; s.v = 2;
+      localStorage.setItem(SS.PRE + 'sandbox', JSON.stringify(s)); localStorage.setItem(SS.PRE + 'version', '2'); SS.loadAll();
+      const G = SSG; G.openMode('sandbox'); if (!Array.isArray(G.save.recent) || G.save.recent.length) out.push('Recent is not empty'); if (SS.anyCatalogNew(G)) out.push('it marks old things new');
+      if (!localStorage.getItem(SS.PRE + 'old.v2.sandbox')) out.push('it was not backed up first');
+      return out;
+    });
+    old.forEach(x => bad.push('a version 2 save: ' + x));
+    report('quality of life (spec 001 G): Recent, Copy colors, Another one, Storage, hold to grab, Group, Clear room, My colors, Redo, Find Sarah, the dots, Bigger text; saves and backups', bad.concat(errors));
+    await ctx.close();
+  }
+
+  // every new button fits the trays at each size, with Bigger text off and on (spec 001, part G, Done when)
+  {
+    const bad = [];
+    for (const [w, h] of [[430, 932], [375, 667], [375, 550], [320, 480]]) for (const big of [false, true]) {
+      const { ctx, page, errors } = await fresh({ w, h, init: b => { localStorage.setItem('ss.gift', '1'); localStorage.setItem('ss.prefs', JSON.stringify({ big: b, colors: ['#e46f8b', '#7fa7a0', '#f3d38a', '#8e5a37', '#a9c9e8', '#2f2228'] })); }, initArg: big });
+      const states = {
+        catalog: 'G.deselect(); G.tray.open = true; G.tray.tab = "seating";',
+        recent: 'G.save.recent = ["club-armchair", "monstera"]; G.deselect(); G.tray.open = false; G.toggleTray();',
+        storage: 'G.save.stored.push({ id: "monstera", sw: 0 }); G.deselect(); G.tray.open = true; G.tray.tab = "stored";',
+        piece: 'G.select(G.W.pieces.find(p => p.id === "club-armchair"));',
+        paint: 'G.select(G.W.pieces.find(p => p.id === "club-armchair")); G.paint = { part: 0 };',
+        copy: 'var p = G.W.pieces.find(p => p.id === "club-armchair"); G.select(p); SS.startCopy(G, p); G.toastT = null;',
+        grouppick: 'G.deselect(); G.groupPick = true;',
+        group: 'G.deselect(); G.groupPick = true; var t = G.W.pieces.find(p => p.id === "round-dining-table"); SS.makeGroup(G, { a: [t.x - 1, t.y - 1], b: [t.x + 2, t.y + 2] });',
+        menu: 'G.deselect(); G.openMenu();',
+        confirm: 'G.menu = null; var a = G.W.pieces.find(p => p.id === "club-armchair"); SS.askClearRoom(G, a.f, a.x, a.y);',
+        life: 'G.confirm = null; G.openMode("life"); SS.setClock(23, 59); G.pop = null;'
+      };
+      for (const [name, js] of Object.entries(states)) {
+        // the memory book's pop card slides in from above the screen on purpose; it isn't a tray button
+        await page.evaluate(js => { SS.drawPop = function () {}; const G = SSG; if (G.screen !== 'home') G.openMode('sandbox'); G.toastT = null; new Function('G', js)(G); G.pop = null; }, js);
+        await page.waitForTimeout(120);
+        const out = await page.evaluate(() => { const G = SSG; return G.hits.filter(q => !q.block && q.w < 240 && (q.x < -2 || q.x + q.w > 242 || q.y < -2 || q.y + q.h > G.H + 2)).map(q => Math.round(q.x) + ',' + Math.round(q.y) + ' ' + q.w + 'x' + q.h); });
+        out.forEach(o => bad.push(`${w} x ${h}${big ? ', bigger text' : ''}, ${name}: a button is off the screen at ${o}`));
+        // the trays' buttons don't overlap each other
+        const ov = await page.evaluate(() => { const G = SSG, ty = G.H - SS.TRAY_H[G.trayState()], hs = G.hits.filter(q => !q.block && q.y >= ty && q.w < 230 && !q.card); const o = []; for (let i = 0; i < hs.length; i++) for (let j = i + 1; j < hs.length; j++) { const a = hs[i], b = hs[j], ix = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), iy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y); if (ix > 3 && iy > 3) o.push(`${Math.round(a.x)},${Math.round(a.y)} and ${Math.round(b.x)},${Math.round(b.y)}`); } return o; });
+        ov.forEach(o => bad.push(`${w} x ${h}${big ? ', bigger text' : ''}, ${name}: two tray buttons overlap at ${o}`));
+        // the view buttons stay clear of the tray
+        const vc = await page.evaluate(() => { const G = SSG; if (G.menu || G.confirm) return true; const ty = G.H - SS.TRAY_H[G.trayState()]; return G.menuBtn.y + G.menuBtn.h <= ty; });
+        if (!vc) bad.push(`${w} x ${h}${big ? ', bigger text' : ''}, ${name}: the view buttons run into the tray`);
+        if (w === 375 && h === 667 || w === 320 && h === 480) await page.locator('#cv').screenshot({ path: path.join(DIST, `screen-qol-${name}${big ? '-big' : ''}-${w}x${h}.png`) });
+      }
+      errors.forEach(e => bad.push(`${w} x ${h}: ${e}`));
+      await ctx.close();
+    }
+    report('quality of life (spec 001 G): the new buttons fit at 430 x 932, 375 x 667, 375 x 550 and 320 x 480, with Bigger text off and on', bad);
   }
 
   // ---------- 7. test saves ----------

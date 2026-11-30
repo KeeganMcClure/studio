@@ -594,13 +594,27 @@ button:focus-visible{outline:2px solid var(--scr-hi);outline-offset:2px}
 //     pinchEnd()
 //     cancel()             a drag stopped by a second finger or a cancelled touch
 //     wheel(g)             mouse wheel or trackpad on a computer: the same g as pinch
+//     hold(p)              the finger stayed down without moving for holdMs (default 500): return true to turn it into a
+//                          drag at once (moves then call drag, the lift calls dragEnd, and dragStart is never called),
+//                          'press' to keep it from counting as a tap (a move past the slop still starts a drag), or
+//                          nothing to carry on as if it never happened. Added Nov 30, 2026 (Sarah's Sim, hold to grab).
+//     holdMs               how long a hold is, in ms
 //   })
 // attach returns {dragging(), busy()}: whether a drag, or any gesture, is under way.
 (function () {
   var SLOP = 4;   // canvas px a finger may wander and still count as a tap
 
   function attach(cv, o) {
-    var pts = {}, mode = null, start = null, last = null, pinchLast = null;
+    var pts = {}, mode = null, start = null, last = null, pinchLast = null, holdTimer = null;
+    function stopHold() { if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; } }
+    function startHold() {
+      stopHold(); if (!o.hold) return;
+      holdTimer = setTimeout(function () {
+        holdTimer = null; if (mode !== 'press') return;
+        var r = o.hold(start);
+        if (r === true) mode = 'drag'; else if (r === 'press') mode = 'held';
+      }, o.holdMs || 500);
+    }
     function local(e) {
       var r = cv.getBoundingClientRect();
       return { x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height };
@@ -614,11 +628,13 @@ button:focus-visible{outline:2px solid var(--scr-hi);outline-offset:2px}
       var p = local(e); pts[e.pointerId] = p;
       var t = two();
       if (t) {
+        stopHold();
         if (mode === 'drag' && o.cancel) o.cancel();
         mode = 'pinch'; pinchLast = pinchState(t); return;
       }
       mode = 'press'; start = p; last = p;
       if (o.down && o.down(p)) { mode = 'drag'; if (o.dragStart) o.dragStart(p, p); }
+      else startHold();
     }
     function onMove(e) {
       if (!(e.pointerId in pts)) return;
@@ -629,13 +645,15 @@ button:focus-visible{outline:2px solid var(--scr-hi);outline-offset:2px}
         if (o.pinch) o.pinch({ scale: s.d / pinchLast.d, dx: s.mx - pinchLast.mx, dy: s.my - pinchLast.my, mid: { x: s.mx, y: s.my } });
         pinchLast = s; return;
       }
-      if (mode === 'press' && Math.hypot(p.x - start.x, p.y - start.y) > SLOP) { mode = 'drag'; if (o.dragStart) o.dragStart(start, p); }
+      if ((mode === 'press' || mode === 'held') && Math.hypot(p.x - start.x, p.y - start.y) > SLOP) { stopHold(); mode = 'drag'; if (o.dragStart) o.dragStart(start, p); }
       if (mode === 'drag' && o.drag) o.drag(p);
       last = p;
     }
     function onUp(e) {
       if (!(e.pointerId in pts)) return;
       var p = local(e); delete pts[e.pointerId];
+      stopHold();
+      if (mode === 'held') { mode = null; return; }
       if (mode === 'pinch') { if (!two()) { if (Object.keys(pts).length === 0) { mode = null; if (o.pinchEnd) o.pinchEnd(); } else { mode = 'after'; if (o.pinchEnd) o.pinchEnd(); } } return; }
       if (mode === 'after') { if (!Object.keys(pts).length) mode = null; return; }
       if (e.type === 'pointercancel') { if (mode === 'drag' && o.cancel) o.cancel(); mode = null; return; }
@@ -818,13 +836,36 @@ var SS = window.SS = window.SS || {};
   var c;
   SS.use = function (ctx) { c = ctx; return SS; };
   var R = SS.R = function (x, y, w, h, col) { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
-  var txt = SS.txt = function (s, x, y, col, size, align) {
-    c.font = (size || 8) + 'px "Press Start 2P", monospace'; c.fillStyle = col; c.textAlign = align || 'left'; c.textBaseline = 'top'; c.fillText(s, Math.round(x), Math.round(y));
+  // Bigger text (spec 001, part G): a switch in the Start menu, kept once for the whole game (save.js, ss.prefs). With it on,
+  // every word in the cards, trays and bubbles is drawn about a third bigger. A word that would no longer fit its space (maxW,
+  // or by default the screen's edge) steps back down a pixel at a time, never below its usual size, so nothing spills out.
+  // Bigger words keep their middle on the same line. SS.plain(fn) draws without it (the top bar and the view buttons, which
+  // are icons first and must fit their 20 px column).
+  SS.big = false; var plain = 0;
+  SS.plain = function (fn) { plain++; try { return fn(); } finally { plain--; } };
+  // the pixel font: the small sizes grow by a third, up to 9 px; 8 px and up is already the big size and stays (a tab or a
+  // title would no longer fit its band). Body text (VT323) always grows by a third
+  var bigSize = SS.bigSize = function (size, body) { return !SS.big || plain ? size : body ? Math.round(size * 4 / 3) : size >= 8 ? size : Math.min(9, Math.round(size * 4 / 3)); };
+  SS.lh = function (n) { return SS.big && !plain ? Math.round(n * 4 / 3) : n; };   // a line or row height that grows with the words
+  function room(x, align) { var W = 240; return align === 'center' ? 2 * Math.min(x, W - x) - 2 : align === 'right' ? x - 1 : W - x - 1; }
+  function fitSize(s, base, big, font, maxW) {
+    while (big > base) { c.font = big + font; if (c.measureText(s).width <= maxW) break; big--; }
+    return big;
+  }
+  var PS = 'px "Press Start 2P", monospace', VT = 'px "VT323", monospace';
+  var txt = SS.txt = function (s, x, y, col, size, align, maxW) {
+    size = size || 8; var b = bigSize(size);
+    if (b !== size) { b = fitSize(s, size, b, PS, maxW || room(x, align)); y -= Math.round((b - size) / 2); }
+    c.font = b + PS; c.fillStyle = col; c.textAlign = align || 'left'; c.textBaseline = 'top'; c.fillText(s, Math.round(x), Math.round(y));
   };
-  SS.tw = function (s, size) { c.font = (size || 8) + 'px "Press Start 2P", monospace'; return Math.ceil(c.measureText(s).width); };
+  SS.tw = function (s, size) { c.font = bigSize(size || 8) + PS; return Math.ceil(c.measureText(s).width); };
   // body text in VT323, for anything read for meaning (studio-bible/ui.md, Readable text)
-  var vt = SS.vt = function (s, x, y, col, size, align) { c.font = (size || 12) + 'px "VT323", monospace'; c.fillStyle = col; c.textAlign = align || 'left'; c.textBaseline = 'top'; c.fillText(s, Math.round(x), Math.round(y)); };
-  SS.vtw = function (s, size) { c.font = (size || 12) + 'px "VT323", monospace'; return Math.ceil(c.measureText(s).width); };
+  var vt = SS.vt = function (s, x, y, col, size, align, maxW) {
+    size = size || 12; var b = bigSize(size, true);
+    if (b !== size) { b = fitSize(s, size, b, VT, maxW || room(x, align)); y -= Math.round((b - size) / 2); }
+    c.font = b + VT; c.fillStyle = col; c.textAlign = align || 'left'; c.textBaseline = 'top'; c.fillText(s, Math.round(x), Math.round(y));
+  };
+  SS.vtw = function (s, size) { c.font = bigSize(size || 12, true) + VT; return Math.ceil(c.measureText(s).width); };
   var heart = SS.heart = function (x, y, col, s) { s = s || 1; [[1, 0, 2], [4, 0, 2], [0, 1, 7], [0, 2, 7], [1, 3, 5], [2, 4, 3], [3, 5, 1]].forEach(function (r) { R(x + r[0] * s, y + r[1] * s, r[2] * s, s, col); }); };
   SS.rnd = function (i) { var x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
@@ -836,8 +877,9 @@ var SS = window.SS = window.SS || {};
     c.strokeStyle = 'rgba(228,111,139,.35)'; c.setLineDash([2, 2]); c.strokeRect(x + 2.5, y + 2.5, w - 5, h - 5); c.setLineDash([]);
   };
   SS.header = function (x, y, w, title, sub) {
-    heart(x + 8, y + 7, P.rose); txt(title, x + 19, y + 7, P.ink, 8);
-    if (sub) txt(sub, x + w - 8, y + 8, P.soft, 6, 'right');
+    var sw = sub ? SS.tw(sub, 6) + 6 : 0;
+    heart(x + 8, y + 7, P.rose); txt(title, x + 19, y + 7, P.ink, 8, 'left', w - 27 - sw);
+    if (sub) txt(sub, x + w - 8, y + 8, P.soft, 6, 'right', Math.max(sw - 6, w - 33 - Math.min(SS.tw(title, 8), w - 27 - sw)));
     R(x + 6, y + 19, w - 12, 1, P.trayEdge);
   };
   // a plain card with a single border (the action bubble, the meters, toasts)
@@ -846,7 +888,7 @@ var SS = window.SS = window.SS || {};
   SS.btn = function (x, y, w, s, on, h, size) {
     h = h || 14;
     R(x, y, w, h, on ? P.rose : P.cell); R(x, y + h - 1, w, 1, on ? P.roseSh : P.trayEdge); if (on) R(x, y, w, 1, P.roseHi);
-    txt(s, x + w / 2, y + Math.round((h - (size || 6)) / 2), on ? '#fff' : P.ink, size || 6, 'center');
+    txt(s, x + w / 2, y + Math.round((h - (size || 6)) / 2), on ? '#fff' : P.ink, size || 6, 'center', w - 4);
   };
   SS.chev = function (x, y, col) { R(x, y, 1, 7, col); R(x + 1, y + 1, 1, 5, col); R(x + 2, y + 2, 1, 3, col); R(x + 3, y + 3, 1, 1, col); };
   SS.check = function (x, y, col) { R(x, y + 3, 2, 2, col); R(x + 2, y + 5, 2, 2, col); R(x + 4, y + 3, 2, 2, col); R(x + 6, y + 1, 2, 2, col); R(x + 8, y - 1, 2, 2, col); };
@@ -865,7 +907,7 @@ var SS = window.SS = window.SS || {};
     if (s === 'turn') { c.strokeStyle = ink; c.beginPath(); c.arc(x + w / 2, y + 7, 3.5, -2.6, 2.2); c.stroke(); R(x + w / 2 - 5, y + 2, 3, 1, ink); R(x + w / 2 - 3, y + 2, 1, 3, ink); }
     else if (s === 'move') { R(x + w / 2 - .5, y + 2, 1, 9, ink); R(x + w / 2 - 4.5, y + 6, 9, 1, ink); R(x + w / 2 - 1.5, y + 3, 3, 1, ink); R(x + w / 2 - 1.5, y + 9, 3, 1, ink); R(x + w / 2 - 3.5, y + 5, 1, 3, ink); R(x + w / 2 + 2.5, y + 5, 1, 3, ink); }
     else if (s === 'away') SS.cross(x + w / 2 - 4, y + 3, ink);
-    else txt(s, x + w / 2, y + 4, ink, 5, 'center');
+    else txt(s, x + w / 2, y + 4, ink, 5, 'center', w - 2);
   };
   // 12 x 12 row icons for the Start menu (mockups/start-menu-v1)
   function heartTiny(x, y, col) { R(x, y, 1, 1, col); R(x + 2, y, 1, 1, col); R(x, y + 1, 3, 1, col); R(x + 1, y + 2, 1, 1, col); }
@@ -880,11 +922,24 @@ var SS = window.SS = window.SS || {};
     title: function (x, y, k, k2) { R(x + 5, y, 2, 12, k); R(x + 2, y + 3, 8, 1, k); R(x + 3, y + 2, 1, 3, k2); R(x + 8, y + 2, 1, 3, k2); R(x + 1, y + 5, 10, 1, k); R(x + 4, y + 8, 4, 1, k2); R(x + 3, y + 9, 6, 1, k); },
     party: function (x, y, k) { SS.balloonsIcon(x, y + 1, k === '#fff'); },   // the Party card's balloons (party.js)
     menu: function (x, y, k) { R(x + 1, y + 2, 10, 2, k); R(x + 1, y + 5, 10, 2, k); R(x + 1, y + 8, 10, 2, k); },
-    undo: function (x, y, k) { c.strokeStyle = k; c.lineWidth = 1.5; c.beginPath(); c.arc(x + 6.5, y + 7, 4, -2.8, 1.6); c.stroke(); c.lineWidth = 1; R(x + 1, y + 2, 1, 4, k); R(x + 1, y + 5, 4, 1, k); }
+    undo: function (x, y, k) { c.strokeStyle = k; c.lineWidth = 1.5; c.beginPath(); c.arc(x + 6.5, y + 7, 4, -2.8, 1.6); c.stroke(); c.lineWidth = 1; R(x + 1, y + 2, 1, 4, k); R(x + 1, y + 5, 4, 1, k); },
+    // the quality of life icons (spec 001, part G), drawn in the same 12 x 12 style
+    redo: function (x, y, k) { c.strokeStyle = k; c.lineWidth = 1.5; c.beginPath(); c.arc(x + 5.5, y + 7, 4, 1.54, 5.94); c.stroke(); c.lineWidth = 1; R(x + 10, y + 2, 1, 4, k); R(x + 7, y + 5, 4, 1, k); },
+    group: function (x, y, k, k2) { for (var i = 0; i < 12; i += 3) { R(x + i, y, 2, 1, k); R(x + i, y + 11, 2, 1, k); R(x, y + i, 1, 2, k); R(x + 11, y + i, 1, 2, k); } R(x + 3, y + 4, 3, 4, k2 || k); R(x + 7, y + 3, 2, 5, k2 || k); },
+    copy: function (x, y, k, k2) { R(x, y + 3, 7, 8, k); R(x + 1, y + 4, 5, 6, k2 || '#fff'); R(x + 5, y, 7, 8, k); R(x + 6, y + 1, 5, 6, '#e46f8b'); R(x + 6, y + 4, 5, 3, '#7fa7a0'); },
+    another: function (x, y, k) { R(x, y + 2, 2, 8, k); R(x, y + 6, 6, 2, k); R(x + 5, y + 6, 1, 4, k); R(x + 8, y + 1, 1, 5, k); R(x + 6, y + 3, 5, 1, k); },
+    clear: function (x, y, k) { [[10, 0], [9, 1], [8, 2], [7, 3]].forEach(function (q) { R(x + q[0], y + q[1], 2, 1, k); }); R(x + 4, y + 4, 5, 2, k); R(x + 3, y + 6, 7, 1, k); R(x + 2, y + 7, 8, 4, k); R(x + 1, y + 11, 10, 1, k); R(x + 4, y + 8, 1, 3, '#fbeedd'); R(x + 7, y + 8, 1, 3, '#fbeedd'); },
+    text: function (x, y, k) { R(x, y + 4, 1, 7, k); R(x + 4, y + 4, 1, 7, k); R(x + 1, y + 3, 3, 1, k); R(x + 1, y + 7, 3, 1, k); R(x + 7, y + 7, 1, 4, k); R(x + 10, y + 7, 1, 4, k); R(x + 8, y + 6, 2, 1, k); R(x + 8, y + 9, 2, 1, k); },
+    turn: function (x, y, k) { c.strokeStyle = k; c.lineWidth = 1.5; c.beginPath(); c.arc(x + 6, y + 6.5, 4.5, Math.PI * .95, Math.PI * 2.25); c.stroke(); c.lineWidth = 1; var ax = x + 6 + Math.cos(Math.PI * 2.25) * 4.5, ay = y + 6.5 + Math.sin(Math.PI * 2.25) * 4.5; c.fillStyle = k; c.beginPath(); c.moveTo(ax + 3, ay - 3); c.lineTo(ax + 1, ay + 3); c.lineTo(ax - 4, ay); c.closePath(); c.fill(); },
+    paste: function (x, y, k) { R(x + 2, y + 6, 9, 5, k); R(x + 3, y + 7, 7, 3, '#e46f8b'); R(x + 5, y, 3, 6, k); R(x + 6, y + 1, 1, 4, '#fff6ea'); }
   };
+  // the new things dot (spec 001, part G): a small rose dot with a white center, so it has a shape and color isn't the only sign
+  SS.newDot = function (x, y) { R(x - 3, y - 2, 7, 5, '#fff'); R(x - 2, y - 3, 5, 7, '#fff'); R(x - 2, y - 2, 5, 5, P.rose); R(x - 3, y - 1, 7, 3, P.rose); R(x - 1, y - 3, 3, 7, P.rose); R(x, y - 1, 1, 3, '#fff'); R(x - 1, y, 3, 1, '#fff'); };
   // catalog tab icons (mockups/decorate-v1), in the bible's tab order
   SS.TABS = ['seating', 'tables', 'beds', 'storage', 'lights', 'plants', 'rugs', 'wall', 'decor', 'ours', 'holiday'];
-  SS.TAB_NAMES = { seating: 'SEATING', tables: 'TABLES', beds: 'BEDS', storage: 'STORAGE', lights: 'LIGHTS', plants: 'PLANTS', rugs: 'RUGS', wall: 'WALL', decor: 'DECOR', ours: 'OURS', holiday: 'HOLIDAY' };
+  // spec 001, part G: Recent comes first (hidden while it's empty), and Storage, what she's put away, after Holiday. The
+  // furniture tab "storage" (shelves and cabinets) keeps its id; her put-away pieces are the tab "stored"
+  SS.TAB_NAMES = { recent: 'RECENT', seating: 'SEATING', tables: 'TABLES', beds: 'BEDS', storage: 'STORAGE', lights: 'LIGHTS', plants: 'PLANTS', rugs: 'RUGS', wall: 'WALL', decor: 'DECOR', ours: 'OURS', holiday: 'HOLIDAY', stored: 'STORAGE' };
   SS.tabIcon = function (tab, x, y, on) {
     var k = on ? '#fff' : P.ink, k2 = on ? '#ffd9e2' : P.soft;
     ({
@@ -898,6 +953,8 @@ var SS = window.SS = window.SS || {};
       rugs: function () { R(x + 1, y + 3, 11, 5, k); R(x + 3, y + 4, 7, 3, k2); R(x + 1, y + 8, 1, 2, k); R(x + 11, y + 8, 1, 2, k); },
       wall: function () { R(x + 2, y + 1, 9, 8, k); R(x + 3, y + 2, 7, 6, k2); R(x + 4, y + 5, 3, 2, k); R(x + 7, y + 4, 2, 3, k); },
       decor: function () { R(x + 4, y + 2, 5, 1, k); R(x + 5, y + 3, 3, 1, k); R(x + 3, y + 4, 7, 6, k); R(x + 4, y + 5, 2, 3, k2); },
+      recent: function () { R(x + 3, y + 1, 7, 1, k); R(x + 2, y + 2, 1, 7, k); R(x + 10, y + 2, 1, 7, k); R(x + 3, y + 9, 7, 1, k); R(x + 1, y + 3, 1, 5, k); R(x + 11, y + 3, 1, 5, k); R(x + 6, y + 3, 1, 3, k); R(x + 6, y + 5, 3, 1, k); },
+      stored: function () { R(x + 1, y + 3, 11, 7, k); R(x + 2, y + 4, 9, 5, k2); R(x, y + 1, 13, 2, k); R(x + 5, y + 5, 3, 1, k); },
       holiday: function () { R(x + 6, y + 1, 1, 2, k); R(x + 4, y + 3, 5, 2, k); R(x + 1, y + 4, 11, 2, k); R(x + 3, y + 6, 7, 2, k); R(x + 2, y + 8, 3, 2, k); R(x + 8, y + 8, 3, 2, k); }
     })[tab]();
   };
@@ -4404,17 +4461,25 @@ var SS = window.SS = window.SS || {};
 //   ss.sandbox     Sandbox's save: its home and pieces (and stored pieces), and homes: each built-on home's own walls and rooms
 //                  (version 2, the Build screen) and the pieces in homes other than the Philly home
 //   ss.life        Life's save: its home and pieces, coins, crafts made, the painting pool's shown list
-//   ss.favorites   rooms and outfits, shared by every mode (spec 001, part E, not built yet: kept empty)
+//   ss.favorites   rooms and outfits, shared by every mode (spec 001, part E)
+//   ss.prefs       kept once for the whole game (spec 001, part G): big (the Bigger text switch) and colors (My colors: the
+//                  last 6 paint colors she used, newest first)
+//   Each mode's save also keeps (version 3, spec 001 part G): recent (the last 8 different pieces she placed, newest first)
+//   and seen (the catalog pieces she's already seen, so the new things dot marks only what's new). The book (ss.book) keeps
+//   seenAt, when she last opened it.
 //   ss.backupAt    when she last made a backup file; ss.remindAt  when the title may offer one again
 // A backup file holds every key above (engine/backup.js), so importing on a new phone keeps every mode, the favorites
 // and the gift.
 (function () {
-  var VERSION = SS.SAVE_VERSION = 2;
+  var VERSION = SS.SAVE_VERSION = 3;
   var PRE = SS.PRE = (window.Studio ? Studio.savePrefix('ss.') : 'ss.');
   // upgrade steps: UPGRADES[n] turns a version n save into version n + 1. Old steps are never changed.
   var UPGRADES = {
     // 1 to 2 (Nov 28, the Build screen, spec 004): a save keeps the homes she builds on, apart from the Philly home's pieces
-    1: function (s) { s.homes = s.homes || {}; s.home = s.home || 'philly'; return s; }
+    1: function (s) { s.homes = s.homes || {}; s.home = s.home || 'philly'; return s; },
+    // 2 to 3 (Nov 30, quality of life, spec 001 part G): the Recent row starts empty; seen is filled in with everything she
+    // can already pick the first time the mode opens, so nothing old shows the new things dot
+    2: function (s) { s.recent = s.recent || []; return s; }
   };
   function get(k) { try { return localStorage.getItem(PRE + k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(PRE + k, v); } catch (e) {} }
@@ -4429,6 +4494,7 @@ var SS = window.SS = window.SS || {};
     }
     set('version', String(VERSION));
     if (!get('favorites')) set('favorites', '[]');
+    SS.big = SS.prefs().big; if (SS.sizeTrays) SS.sizeTrays();
   };
   SS.modeSave = function (mode) {
     var s = get(mode);
@@ -4437,10 +4503,13 @@ var SS = window.SS = window.SS || {};
   };
   // a new save for a mode: the furnished Philly home (spec 001, part F; in Sandbox and Life it starts the same)
   SS.newSave = function (mode) {
-    var s = { v: VERSION, mode: mode, home: 'philly', homes: {}, pieces: SS.World.startPieces(SS.HOMES.philly), stored: [], made: [], started: Date.now() };
+    var s = { v: VERSION, mode: mode, home: 'philly', homes: {}, pieces: SS.World.startPieces(SS.HOMES.philly), stored: [], made: [], recent: [], started: Date.now() };
     if (mode === 'life') { s.coins = 500; s.shown = { painting: [] }; }   // Life starts with 500 coins (spec 006, part A)
     return s;
   };
+  // kept once for the whole game (spec 001, part G): Bigger text and My colors
+  SS.prefs = function () { var o = null; try { o = JSON.parse(get('prefs') || 'null'); } catch (e) {} o = o && typeof o === 'object' ? o : {}; o.colors = Array.isArray(o.colors) ? o.colors : []; o.big = !!o.big; return o; };
+  SS.setPrefs = function (o) { set('prefs', JSON.stringify(o)); SS.big = !!o.big; };
   SS.writeMode = function (mode, s) { s.savedAt = Date.now(); set(mode, JSON.stringify(s)); set('last', mode); SS.lastSaved = Date.now(); };
   SS.hasAnySave = function () { return !!(get('sandbox') || get('life')); };
   SS.lastMode = function () { var m = get('last'); return m && get(m) ? m : (get('life') ? 'life' : get('sandbox') ? 'sandbox' : null); };
@@ -4461,7 +4530,7 @@ var SS = window.SS = window.SS || {};
     return StudioBackup.file({ game: 'sarahs-sim', prefix: PRE, version: VERSION, name: name });
   };
   SS.readBackup = function (text) { return StudioBackup.read(text, 'sarahs-sim'); };
-  SS.restoreBackup = function (obj) { StudioBackup.restore(obj, PRE); SS.loadAll(); if (SS.forgetBook) SS.forgetBook(); };
+  SS.restoreBackup = function (obj) { StudioBackup.restore(obj, PRE); SS.loadAll(); if (SS.forgetBook) SS.forgetBook(); SS.big = SS.prefs().big; if (SS.sizeTrays) SS.sizeTrays(); };
 })();
 
 </script>
@@ -5306,8 +5375,12 @@ var SS = window.SS = window.SS || {};
     var s = SS.store.get('book'); try { BOOK = s ? JSON.parse(s) : null; } catch (e) { BOOK = null; }
     BOOK = BOOK || {}; BOOK.moments = BOOK.moments || {}; BOOK.notes = BOOK.notes || {}; BOOK.photos = BOOK.photos || []; BOOK.rooms = BOOK.rooms || {};
     if (!BOOK.firstPlay) { BOOK.firstPlay = SS.now().getTime(); saveBook(); }
+    // the new things dot (spec 001, part G): each moment and note found gets a number; the book remembers the last one she saw
+    if (BOOK.seq === undefined) { BOOK.seq = 0; BOOK.seenSeq = 0; saveBook(); }
     return BOOK;
   };
+  SS.bookNew = function () { var b = SS.book(); return b.seq > (b.seenSeq || 0); };
+  SS.bookSeen = function () { var b = SS.book(); if (b.seenSeq !== b.seq) { b.seenSeq = b.seq; saveBook(); } };
   function saveBook() { SS.store.set('book', JSON.stringify(BOOK)); }
   SS.saveBookNow = function () { if (BOOK) saveBook(); };
   SS.forgetBook = function () { BOOK = null; SNAP = {}; };   // after an import, read it again
@@ -5320,7 +5393,8 @@ var SS = window.SS = window.SS || {};
     var m = BYID[id], b = SS.book(); if (!m || b.moments[id] || !G || !G.W) return false;
     var s = G.people && G.people.sarah;
     focus = focus || (s ? { f: s.f, x: s.x, y: s.y } : { f: G.floor, x: G.W.ax + G.W.home.w / 2, y: G.W.ay + G.W.home.d / 2 });
-    b.moments[id] = { date: SS.now().getTime(), mode: G.mode, snap: recipe(G, focus) };
+    b.seq = (b.seq || 0) + 1;
+    b.moments[id] = { date: SS.now().getTime(), mode: G.mode, snap: recipe(G, focus), n: b.seq };
     saveBook();
     G.pop = { id: id, t0: performance.now() };
     return true;
@@ -5399,7 +5473,7 @@ var SS = window.SS = window.SS || {};
   };
   var TABS = CH.map(function (c) { return { k: c.k, col: c.col }; }).concat([{ k: 'notes', col: '#c9a27a' }, { k: 'photos', col: '#5d7fa6' }]);
   SS.BOOK_TABS = TABS.map(function (t) { return t.k; });
-  SS.openBook = function (G, tab, page) { G.bubble = null; G.toastT = null; G.menu = { kind: 'book', tab: tab || 'cats', page: page || 0 }; };
+  SS.openBook = function (G, tab, page) { G.bubble = null; G.toastT = null; G.menu = { kind: 'book', tab: tab || 'cats', page: page || 0 }; SS.bookSeen(); };
   SS.bookPages = function (G, tab) {
     if (tab === 'notes') return Math.max(1, Math.ceil(foundNotes().length / 6));
     if (tab === 'photos') return Math.max(1, Math.ceil(SS.book().photos.length / 4));
@@ -5411,7 +5485,7 @@ var SS = window.SS = window.SS || {};
   SS.notesTotal = function () { var pv = window.SS_PRIVATE || {}; return (pv.notes && pv.notes.length) || 20; };
   // a note found: filed in the book (spec 007, part C; the note under the tree is the first, from holidays.js)
   SS.noteFound = function (G, id, where) {
-    var b = SS.book(); if (b.notes[id]) return; b.notes[id] = { found: SS.now().getTime(), where: where || '' }; saveBook();
+    var b = SS.book(); if (b.notes[id]) return; b.seq = (b.seq || 0) + 1; b.notes[id] = { found: SS.now().getTime(), where: where || '', n: b.seq }; saveBook();
     SS.moment(G, 'note-first'); if (id === 'tree') SS.moment(G, 'note-tree');
     if (Object.keys(b.notes).length >= SS.notesTotal()) SS.moment(G, 'notes-all');
   };
@@ -5847,6 +5921,7 @@ var SS = window.SS = window.SS || {};
     var grew = true; while (grew) { grew = false; W.pieces.forEach(function (p) { if (p.host && !keep[p.uid] && keep[p.host]) { keep[p.uid] = 1; grew = true; } }); }
     return W.pieces.filter(function (p) { return keep[p.uid]; });
   }
+  SS.piecesIn = piecesIn;   // Clear room uses the same rule (qol.js)
   // Save this room
   SS.saveRoom = function (G, f, x, y) {
     var R0 = SS.roomAt(G, f, x, y); if (!R0) { G.toast('THAT\'S NOT A ROOM', 1000); return null; }
@@ -6533,11 +6608,36 @@ var SS = window.SS = window.SS || {};
   function hit(G, x, y, w, h, fn, o) { var e = { x: x, y: y, w: w, h: h, fn: fn }; if (o) for (var k in o) e[k] = o[k]; G.hits.push(e); return e; }
   SS.hit = hit;
   function trayBase(W, y, h) { R(0, y - 2, W, 2, 'rgba(59,36,48,.25)'); R(0, y, W, h, P.tray); R(0, y, W, 1, '#fffaf3'); }
-  SS.TRAY_H = { closed: 22, catalog: 110, piece: 78, paint: 112 };
+  // spec 001, part G: the piece tray grows a row for Copy colors and Another one, paint mode a row for My colors, and Copy
+  // colors and Group have trays of their own. With Bigger text on, the trays with lines of words grow to make room
+  var TRAY0 = { closed: 22, catalog: 113, piece: 100, paint: 126, copy: 80, group: 80 }, TRAY_BIG = { closed: 0, piece: 4, paint: 4, copy: 16, group: 12 };
+  SS.TRAY_H = {};
+  SS.sizeTrays = function () { for (var k in TRAY0) SS.TRAY_H[k] = TRAY0[k] + (SS.big ? TRAY_BIG[k] || 0 : 0); };
+  SS.sizeTrays();
+  // a button that's an icon with a word under it, like the view buttons and the approved trays (spec 001, part G)
+  SS.iconBtn = function (x, y, w, h, icon, word, on, dim) {
+    R(x, y, w, h, on ? P.rose : P.cell); R(x, y + h - 1, w, 1, on ? P.roseSh : P.trayEdge); if (on) R(x, y, w, 1, P.roseHi);
+    var ink = dim ? P.soft : on ? '#fff' : P.ink;
+    SS.ICONS[icon](Math.round(x + w / 2 - 6), y + Math.max(2, Math.round((h - 19) / 2)), ink, on ? P.roseSh : P.cell);
+    txt(word, x + w / 2, y + h - 6, ink, 4, 'center', w - 2);
+  };
+  // Sarah's face, for Find Sarah in the top bar
+  function sarahFace(x, y) {
+    var img = SS.headImg('sarah', false, null);
+    R(x, y, 16, 15, 'rgba(255,246,234,.95)'); R(x, y + 14, 16, 1, P.trayEdge);
+    G0().c.drawImage(img, 3, 5, 14, 13, x + 1, y + 1, 14, 13);
+  }
+  function G0() { return SS.G; }
 
   // ---------- top bar ----------
-  SS.drawTopBar = function (G, W) {
+  // the top bar keeps its usual size with Bigger text, so the longest time still fits (it's a bar, not a card or tray)
+  SS.drawTopBar = function (G, W) { SS.use(G.c); SS.plain(function () { topBar(G, W); }); };
+  SS.FACE_W = 18;
+  function topBar(G, W) {
     var c = G.c; SS.use(c); R = SS.R; txt = SS.txt;
+    // Find Sarah (spec 001, part G): her face at the end of the bar slides the view to her, on her floor
+    var fx = W - 20; sarahFace(fx, 4); hit(G, fx - 1, 2, 19, 19, function () { SS.findSarah(G); }, { face: true });
+    W -= SS.FACE_W;
     if (G.mode === 'sandbox') {
       R(4, 4, 72, 15, 'rgba(255,246,234,.95)'); R(4, 18, 72, 1, P.trayEdge); R(8, 8, 7, 7, '#7fa7a0'); R(9, 9, 3, 2, '#a8cbc0');
       txt('SANDBOX', 19, 8, P.ink, 7);
@@ -6563,12 +6663,15 @@ var SS = window.SS = window.SS || {};
       R(x, y, 14, 14, i === 0 && G.act ? P.rose : 'rgba(255,246,234,.95)'); R(x, y + 13, 14, 1, i === 0 && G.act ? P.roseSh : P.trayEdge);
       SS.actIcon(c, a.icon, x + 2, y + 3, i === 0 && G.act);
     });
-  };
+  }
 
   // ---------- the view controls ----------
-  SS.drawViewControls = function (G, W, top, bottom) {
+  SS.drawViewControls = function (G, W, top, bottom) { SS.plain(function () { viewControls(G, W, top, bottom); }); };
+  function viewControls(G, W, top, bottom) {
     var c = G.c, x = W - 24, y = top, room = bottom - top, small = room < 150;
-    var fh = small ? 12 : 14;
+    var fh = small ? 12 : 14, wh = small ? 18 : 22;
+    // Group (spec 001, part G) goes under the turn button when the column has room, and beside it when it doesn't
+    var need = fh * 3 + 8 + (wh + 4) * 3 + 20 + 16, beside = need > room;
     R(x, y, 20, fh * 3 + 4, 'rgba(255,246,234,.95)'); R(x, y + fh * 3 + 3, 20, 1, P.trayEdge);
     [3, 2, 1].forEach(function (f, k) {
       var on = f === G.floor + 1, by = y + 2 + k * fh;
@@ -6577,7 +6680,7 @@ var SS = window.SS = window.SS || {};
     });
     y += fh * 3 + 8;
     // the walls button cycles up, cut away and down (bible, Building, View)
-    var wh = small ? 18 : 22; R(x, y, 20, wh, 'rgba(255,246,234,.95)'); R(x, y + wh - 1, 20, 1, P.trayEdge);
+    R(x, y, 20, wh, 'rgba(255,246,234,.95)'); R(x, y + wh - 1, 20, 1, P.trayEdge);
     var hh = G.walls === 'up' ? 10 : G.walls === 'cut' ? 6 : 2, base = y + wh - 8;
     R(x + 4, base - hh, 3, hh, P.ink); R(x + 8, base - hh + 2, 8, Math.max(1, hh - 2), P.soft); R(x + 3, base, 14, 1, P.ink);
     txt(G.walls === 'up' ? 'UP' : G.walls === 'cut' ? 'CUT' : 'DOWN', x + 10, base + 2, P.ink, 4, 'center');
@@ -6592,30 +6695,43 @@ var SS = window.SS = window.SS || {};
     if (!small) txt('TURN', x + 10, y + wh - 7, P.ink, 4, 'center');
     hit(G, x, y, 20, wh, function () { G.turnHome(); });
     G.turnBtn = { x: x, y: y, w: 20, h: wh };
-    y += wh + 4;
-    // undo, the last 10 changes in this home (spec 001, part C, Claude default)
-    var can = G.undo.length > 0;
+    // Group: a dashed box; picked while she's making or moving a group
+    var gx = beside ? x - 22 : x, gy = beside ? y : y + wh + 4, gOn = !!(G.group || G.groupPick);
+    R(gx, gy, 20, wh, gOn ? P.rose : 'rgba(255,246,234,.95)'); R(gx, gy + wh - 1, 20, 1, gOn ? P.roseSh : P.trayEdge);
+    SS.ICONS.group(gx + 4, gy + (small ? 2 : 3), gOn ? '#fff' : P.ink, gOn ? '#ffd9e2' : P.soft);
+    if (!small) txt('GROUP', gx + 10, gy + wh - 7, gOn ? '#fff' : P.ink, 4, 'center');
+    hit(G, gx, gy, 20, wh, function () { if (gOn) SS.endGroup(G); else { G.deselect(); G.copy = null; G.bubble = null; G.groupPick = true; G.tray.open = true; } }, { group: true });
+    G.groupBtn = { x: gx, y: gy, w: 20, h: wh };
+    y += wh + 4 + (beside ? 0 : wh + 4);
+    // undo, the last 10 changes in this home (spec 001, part C, Claude default), with Redo beside it (spec 001, part G)
+    var can = G.undo.length > 0, canR = G.redoList().length > 0;
     R(x, y, 20, 16, can ? 'rgba(255,246,234,.95)' : 'rgba(255,246,234,.55)'); R(x, y + 15, 20, 1, P.trayEdge); SS.ICONS.undo(x + 4, y + 2, can ? P.ink : P.soft);
     hit(G, x, y, 20, 16, function () { G.doUndo(); });
+    R(x - 22, y, 20, 16, canR ? 'rgba(255,246,234,.95)' : 'rgba(255,246,234,.55)'); R(x - 22, y + 15, 20, 1, P.trayEdge); SS.ICONS.redo(x - 18, y + 2, canR ? P.ink : P.soft);
+    hit(G, x - 22, y, 20, 16, function () { G.doRedo(); }, { redo: true });
+    G.redoBtn = { x: x - 22, y: y, w: 20, h: 16 };
     y += 20;
-    // the menu button in the corner (the Start menu, spec 001, part A)
+    // the menu button in the corner (the Start menu, spec 001, part A), with the new things dot when the book has something new
     R(x, y, 20, 16, 'rgba(255,246,234,.95)'); R(x, y + 15, 20, 1, P.trayEdge); SS.ICONS.menu(x + 4, y + 2, P.ink);
+    if (SS.menuNew(G)) SS.newDot(x + 18, y + 2);
     hit(G, x, y, 20, 16, function () { G.openMenu(); });
-  };
+    G.menuBtn = { x: x, y: y, w: 20, h: 16 };
+  }
 
   // ---------- tray ----------
   function modeTabs(G, y, right) {
     ['HOME', 'STYLE', 'BUILD'].forEach(function (s, i) {
       var tx = 6 + i * 52, on = G.build.on ? i === 2 : i === 0;
       R(tx, y + 4, 48, 12, on ? P.rose : P.trayEdge); if (on) R(tx, y + 4, 48, 1, P.roseHi);
-      txt(s, tx + 24, y + 6, on ? '#fff' : P.ink, 8, 'center');
+      txt(s, tx + 24, y + 6, on ? '#fff' : P.ink, 8, 'center', 46);
+      if (i === 0 && G.trayState() === 'closed' && !G.build.on && SS.anyCatalogNew(G)) SS.newDot(tx + 46, y + 5);   // the new things dot (spec 001, part G)
       hit(G, tx, y + 2, 48, 16, function () {
         if (i === 0) { if (G.build.on) SS.leaveBuild(G); else G.toggleTray(); }
         else if (i === 2) { if (!G.build.on) SS.enterBuild(G); }   // the Build tab (spec 004; build.js)
         else G.toast(s + ' IS COMING SOON', 1600, 'Outfits come in their own part.');
       });
     });
-    if (right) txt(right, G.W0 - 6, y + 7, P.soft, 6, 'right');
+    if (right) txt(right, G.W0 - 6, y + 7, P.soft, 6, 'right', G.W0 - 166);
   }
   SS.drawTray = function (G, W, H) {
     var c = G.c, st = G.trayState(), h = SS.TRAY_H[st], y = H - h;
@@ -6625,12 +6741,15 @@ var SS = window.SS = window.SS || {};
     if (st === 'catalog') return catalogTray(G, W, H, y), y;
     if (st === 'build') return SS.drawBuildTray(G, W, H, y, modeTabs), y;
     if (st === 'piece') return pieceTray(G, W, H, y), y;
+    if (st === 'copy') return copyTray(G, W, H, y), y;
+    if (st === 'group') return groupTray(G, W, H, y), y;
     return paintTray(G, W, H, y), y;
   };
   var THUMB = {};
-  SS.thumb = function (id, sw) { // a piece drawn small for its card
-    var k = id + '|' + (sw || 0); if (THUMB[k]) return THUMB[k];
+  SS.thumb = function (id, sw, look) { // a piece drawn small for its card (look: the colors and patterns it was stored in)
+    var k = id + '|' + (sw || 0) + (look && (look.colors || look.pats) ? '|' + JSON.stringify([look.colors || 0, look.pats || 0]) : ''); if (THUMB[k]) return THUMB[k];
     var d = SS.DEF[id], tmp = { uid: 'thumb-' + k, id: id, r: 0, sw: sw || 0, props: true, lit: !!d.lamp };
+    if (look && look.colors) tmp.colors = look.colors; if (look && look.pats) tmp.pats = look.pats;
     var sp = SS.pieceSprite(tmp, null, 0, d.kind === 'wall' ? { rot: 0 } : { rot: 0 });
     // trim to what was drawn
     var cv = sp.cv, cx = cv.getContext('2d'), data = cx.getImageData(0, 0, cv.width, cv.height).data, l = cv.width, r = 0, t = cv.height, b = 0;
@@ -6639,51 +6758,69 @@ var SS = window.SS = window.SS || {};
     SS.forgetSprite(tmp.uid);
     THUMB[k] = out; return out;
   };
-  function drawThumb(c, id, x, y, w, h, sw) {
-    var th = SS.thumb(id, sw), k = Math.min(w / th.width, h / th.height, 1);
+  function drawThumb(c, id, x, y, w, h, sw, look) {
+    var th = SS.thumb(id, sw, look), k = Math.min(w / th.width, h / th.height, 1);
     var dw = Math.round(th.width * k), dh = Math.round(th.height * k);
     c.imageSmoothingEnabled = k < 1; c.imageSmoothingQuality = 'high';
     c.drawImage(th, Math.round(x + (w - dw) / 2), Math.round(y + h - dh), dw, dh);
     c.imageSmoothingEnabled = false;
   }
+  // the tabs the catalog shows: Recent first while it has anything, the bible's tabs, then Storage (spec 001, part G)
+  SS.catTabs = function (G) { return ((G.save.recent || []).length && !G.gig ? ['recent'] : []).concat(SS.TABS, G.gig ? [] : ['stored']); };
   function catalogTray(G, W, H, y) {
-    var c = G.c, T = G.tray, list = G.catalogList(T.tab);
-    modeTabs(G, y, list.total + ' PIECES');
-    SS.TABS.forEach(function (tab, i) {
-      var tx = 4 + i * 21.2, on = tab === T.tab;
-      R(tx, y + 20, 19, 16, on ? P.rose : (tab === 'holiday' ? '#fdeccf' : P.cell)); R(tx, y + 35, 19, 1, on ? P.roseSh : P.trayEdge);
-      SS.tabIcon(tab, tx + 3, y + 23, on);
-      if (on) R(tx, y + 37, 19, 2, P.rose);
-      hit(G, tx - 1, y + 18, 21, 20, function () { T.tab = tab; T.page = 0; T.cur = 0; });
+    var c = G.c, T = G.tray, tabs = SS.catTabs(G);
+    if (tabs.indexOf(T.tab) < 0) { T.tab = 'seating'; T.page = 0; T.cur = 0; }
+    var list = G.catalogList(T.tab);
+    modeTabs(G, y);
+    // Clear room: everything in the room in the middle of the view goes to storage, after a question (spec 001, part G)
+    SS.iconBtn(W - 48, y + 1, 42, 21, 'clear', 'CLEAR ROOM');
+    hit(G, W - 48, y + 1, 42, 21, function () { var mt = G.tileAt({ x: W / 2, y: (24 + G.viewBottom) / 2 }); SS.askClearRoom(G, G.floor, mt[0], mt[1]); }, { clear: true });
+    var ty0 = y + 23, sp = (W - 8) / tabs.length, bw = Math.floor(sp) - 2;
+    tabs.forEach(function (tab, i) {
+      var tx = Math.round(4 + i * sp), on = tab === T.tab;
+      R(tx, ty0, bw, 16, on ? P.rose : (tab === 'holiday' ? '#fdeccf' : tab === 'recent' || tab === 'stored' ? '#f4ece0' : P.cell)); R(tx, ty0 + 15, bw, 1, on ? P.roseSh : P.trayEdge);
+      SS.tabIcon(tab, tx + Math.round((bw - 13) / 2), ty0 + 3, on);
+      if (on) R(tx, ty0 + 17, bw, 2, P.rose);
+      if (tab === 'stored' && G.save.stored.length) { var n = String(G.save.stored.length); SS.plain(function () { var nw = SS.tw(n, 4) + 3; R(tx + bw - nw, ty0 - 2, nw, 6, P.sage[1]); txt(n, tx + bw - nw / 2, ty0 - 1, '#fff', 4, 'center'); }); }
+      if (SS.tabNew(G, tab)) SS.newDot(tx + bw - 2, ty0 + 1);
+      hit(G, tx - 1, ty0 - 2, bw + 2, 20, function () { T.tab = tab; T.page = 0; T.cur = 0; });
     });
     var pages = Math.max(1, Math.ceil(list.items.length / 8));
     if (T.page >= pages) T.page = pages - 1;
-    var label = T.tab === 'ours' ? 'OURS: OUR REAL THINGS' : SS.TAB_NAMES[T.tab] + (T.tab === 'storage' && list.items.slice(T.page * 8, T.page * 8 + 8).some(function (it) { return it.def && it.def.row; }) ? ' · KITCHEN AND BATH' : '');
-    txt(label, 6, y + 42, P.ink, 6);
+    var label = T.tab === 'ours' ? 'OURS: OUR REAL THINGS' : T.tab === 'recent' ? 'RECENT: LAST PLACED' : T.tab === 'stored' ? 'STORAGE: PUT AWAY' : SS.TAB_NAMES[T.tab] + (T.tab === 'storage' && list.items.slice(T.page * 8, T.page * 8 + 8).some(function (it) { return it.def && it.def.row; }) ? ' · KITCHEN AND BATH' : '');
+    var right = pages > 1 ? W - 54 : W - 6;
+    txt(label, 6, y + 45, P.ink, 6, 'left', right - 10);
+    // the piece count (decorate-v1's "80 PIECES") sits after the label when there's room
+    var cnt = T.tab === 'stored' ? G.save.stored.length + ' PUT AWAY' : T.tab === 'recent' ? '' : list.total + ' PIECES', lw = SS.tw(label, 6), cw = SS.tw(cnt, 5);
+    if (cnt && 6 + lw + 8 + cw < right - 2) txt(cnt, right - 2, y + 46, P.soft, 5, 'right');
     if (pages > 1) {
-      txt('‹', W - 46, y + 41, T.page > 0 ? P.ink : P.trayEdge, 7); txt((T.page + 1) + '/' + pages, W - 26, y + 42, P.soft, 6, 'center'); txt('›', W - 12, y + 41, T.page < pages - 1 ? P.ink : P.trayEdge, 7);
-      hit(G, W - 52, y + 37, 18, 14, function () { if (T.page > 0) T.page--; }); hit(G, W - 18, y + 37, 18, 14, function () { if (T.page < pages - 1) T.page++; });
+      txt('‹', W - 46, y + 44, T.page > 0 ? P.ink : P.trayEdge, 7); txt((T.page + 1) + '/' + pages, W - 26, y + 45, P.soft, 6, 'center', 24); txt('›', W - 12, y + 44, T.page < pages - 1 ? P.ink : P.trayEdge, 7);
+      hit(G, W - 52, y + 40, 18, 14, function () { if (T.page > 0) T.page--; }); hit(G, W - 18, y + 40, 18, 14, function () { if (T.page < pages - 1) T.page++; });
     }
-    list.items.slice(T.page * 8, T.page * 8 + 8).forEach(function (it, j) {
-      var col = j % 4, row = Math.floor(j / 4), sx = 5 + col * 58, sy = y + 51 + row * 29, idx = T.page * 8 + j, focused = G.focus === 'cards' && T.cur === idx;
+    var shown = list.items.slice(T.page * 8, T.page * 8 + 8), fresh = [];
+    shown.forEach(function (it, j) {
+      var col = j % 4, row = Math.floor(j / 4), sx = 5 + col * 58, sy = y + 54 + row * 29, idx = T.page * 8 + j, focused = G.focus === 'cards' && T.cur === idx;
       R(sx, sy, 55, 27, focused ? P.blush : P.cell); R(sx, sy + 26, 55, 1, P.trayEdge);
       if (it.soon) { // their real things wait on Keegan's photos (spec 001, part C, Ours)
-        SS.heart(sx + 5, sy + 5, P.rose); txt('COMING', sx + 16, sy + 6, P.ink, 5); txt('SOON', sx + 16, sy + 14, P.ink, 5);
+        SS.heart(sx + 5, sy + 5, P.rose); txt('COMING', sx + 16, sy + 6, P.ink, 5, 'left', 38); txt('SOON', sx + 16, sy + 14, P.ink, 5, 'left', 38);
         hit(G, sx, sy, 55, 27, function () { G.toast('OUR REAL THINGS', 2400, 'They come once Keegan\'s photos are drawn.'); });
         return;
       }
-      drawThumb(c, it.id, sx + 3, sy + 3, 28, 21, it.sw);
-      // small dots for its color choices (bible, Decorating, Catalog tabs)
-      it.def.swatches.slice(0, 4).forEach(function (s, k) { var base = s[it.def.parts[0] ? it.def.parts[0][0] : 'x'] || '#c88d5a'; R(sx + 34 + (k % 2) * 9, sy + 5 + Math.floor(k / 2) * 9, 7, 7, '#3b2430'); R(sx + 35 + (k % 2) * 9, sy + 6 + Math.floor(k / 2) * 9, 5, 5, base); });
-      if (it.season) { R(sx + 1, sy + 1, 38, 7, P.rose); txt(it.season, sx + 20, sy + 2, '#fff', 4, 'center'); }
-      if (it.away) { R(sx, sy, 55, 27, 'rgba(251,238,221,.7)'); R(sx + 1, sy + 9, 53, 9, P.trayEdge); txt('BACK IN', sx + 27, sy + 10, P.ink, 4, 'center'); txt('DECEMBER', sx + 27, sy + 14, P.ink, 4, 'center'); }
-      if (it.stored && !G.gig) { R(sx + 33, sy + 19, 20, 7, P.sage[1]); txt('×' + it.stored, sx + 43, sy + 20, '#fff', 5, 'center'); }
-      var tag = !it.away && SS.cardTag(G, it);   // its price in Life, FREE during a gig (spec 006, part F)
-      if (tag) { var tw2 = SS.tw(tag.text, 4) + (tag.coin ? 8 : 4); R(sx + 2, sy + 19, tw2, 7, tag.bg); if (tag.coin) { R(sx + 3, sy + 20, 5, 5, '#e7bb4f'); R(sx + 4, sy + 21, 3, 3, '#ffd56b'); } txt(tag.text, sx + (tag.coin ? 10 : 4), sy + 21, tag.col, 4); }
+      drawThumb(c, it.id, sx + 3, sy + 3, 28, 21, it.sw, it.fromStore ? it : null);
+      // small dots for its color choices (bible, Decorating, Catalog tabs); a stored piece shows the colors it was put away in
+      if (it.fromStore) { var cols = it.def.parts.slice(0, 4).map(function (q) { return (it.colors && it.colors[q[0]]) || (it.def.swatches[it.sw] || it.def.swatches[0])[q[0]]; }); cols.forEach(function (base, k) { R(sx + 34 + (k % 2) * 9, sy + 5 + Math.floor(k / 2) * 9, 7, 7, '#3b2430'); R(sx + 35 + (k % 2) * 9, sy + 6 + Math.floor(k / 2) * 9, 5, 5, base || '#c88d5a'); }); }
+      else it.def.swatches.slice(0, 4).forEach(function (s, k) { var base = s[it.def.parts[0] ? it.def.parts[0][0] : 'x'] || '#c88d5a'; R(sx + 34 + (k % 2) * 9, sy + 5 + Math.floor(k / 2) * 9, 7, 7, '#3b2430'); R(sx + 35 + (k % 2) * 9, sy + 6 + Math.floor(k / 2) * 9, 5, 5, base); });
+      if (it.season) { R(sx + 1, sy + 1, 38, 7, P.rose); txt(it.season, sx + 20, sy + 2, '#fff', 4, 'center', 36); }
+      if (it.away) { R(sx, sy, 55, 27, 'rgba(251,238,221,.7)'); R(sx + 1, sy + 9, 53, 9, P.trayEdge); txt('BACK IN', sx + 27, sy + 10, P.ink, 4, 'center', 52); txt('DECEMBER', sx + 27, sy + 14, P.ink, 4, 'center', 52); }
+      if (it.stored && !G.gig) { SS.plain(function () { R(sx + 33, sy + 19, 20, 7, P.sage[1]); txt('×' + it.stored, sx + 43, sy + 20, '#fff', 5, 'center'); }); }
+      var tag = !it.away && !it.fromStore && SS.cardTag(G, it);   // its price in Life, FREE during a gig (spec 006, part F)
+      if (tag) { var tw2 = SS.tw(tag.text, 4) + (tag.coin ? 8 : 4); R(sx + 2, sy + 19, tw2, 7, tag.bg); if (tag.coin) { R(sx + 3, sy + 20, 5, 5, '#e7bb4f'); R(sx + 4, sy + 21, 3, 3, '#ffd56b'); } txt(tag.text, sx + (tag.coin ? 10 : 4), sy + 21, tag.col, 4, 'left', 28); }
+      if (T.tab !== 'recent' && T.tab !== 'stored' && SS.isNew(G, it)) { SS.newDot(sx + 52, sy + 3); fresh.push(it.id); }
       if (focused) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx + 1, sy + 1, 53, 25); c.lineWidth = 1; }
       hit(G, sx, sy, 55, 27, function () { G.takeCard(it); }, { card: it });
     });
-    if (!list.items.length) vt('Nothing here yet.', 8, y + 56, P.soft, 12);
+    SS.peekCards(G, T.tab + ':' + T.page, fresh);
+    if (!list.items.length) vt(T.tab === 'stored' ? 'Nothing put away yet.' : 'Nothing here yet.', 8, y + 59, P.soft, 12);
   }
   function vt(s, x, y, col, size) { SS.vt(s, x, y, col, size); }
   function pieceTray(G, W, H, y) {
@@ -6700,7 +6837,7 @@ var SS = window.SS = window.SS || {};
     if (G.mode === 'life' && p.paid && !G.gig) { // sell it back for every coin she paid (spec 006, part F)
       SS.btn(bx2, y + 4, 44, 'SELL', false, 12, 5); hit(G, bx2, y + 2, 44, 16, function () { SS.sellBack(G, p); });
     }
-    txt(d.name.toUpperCase(), 6, y + 22, P.ink, 7);
+    txt(d.name.toUpperCase(), 6, y + 22, P.ink, 7, 'left', 228);
     var part0 = d.parts[0] && d.parts[0][0];
     d.swatches.slice(0, 6).forEach(function (s, k) {
       var sx = 6 + k * 28, sy = y + 34, c1 = StudioIso.ramp(s[part0] || '#c88d5a'), c2 = d.parts[1] ? s[d.parts[1][0]] : c1[0];
@@ -6711,36 +6848,111 @@ var SS = window.SS = window.SS || {};
     });
     if (d.parts.length) {
       R(176, y + 34, 58, 16, P.cell); R(176, y + 49, 58, 1, P.trayEdge); R(179, y + 38, 3, 7, '#8e5a37'); R(178, y + 36, 5, 3, P.rose); R(179, y + 35, 3, 1, '#7fa7a0');
-      txt('PAINT', 211, y + 39, P.ink, 6, 'center');
+      txt('PAINT', 211, y + 39, P.ink, 6, 'center', 44);
       hit(G, 176, y + 32, 58, 20, function () { G.paint = { part: 0 }; });
     }
-    SS.btn(6, y + 57, 70, 'PUT AWAY', false); hit(G, 6, y + 55, 70, 18, function () { G.putAway(p); });
-    SS.btn(84, y + 57, 70, 'MOVE', false); hit(G, 84, y + 55, 70, 18, function () { G.startMove(p); });
-    SS.btn(162, y + 57, 72, 'DONE', true); hit(G, 162, y + 55, 72, 18, function () { G.deselect(); });
+    // Copy colors and Another one (spec 001, part G): icons with a word under them, like the view buttons
+    var by = y + 54, bh = SS.big ? 24 : 22, why = SS.anotherWhy(G, p);
+    if (d.parts.length) { SS.iconBtn(6, by, 112, bh, 'copy', 'COPY COLORS'); hit(G, 6, by, 112, bh, function () { SS.startCopy(G, p); }, { copy: true }); }
+    SS.iconBtn(d.parts.length ? 122 : 6, by, d.parts.length ? 112 : 228, bh, 'another', why ? 'ANOTHER ONE: ONE OF A KIND' : 'ANOTHER ONE', false, !!why);
+    hit(G, d.parts.length ? 122 : 6, by, d.parts.length ? 112 : 228, bh, function () { SS.anotherOne(G, p); }, { another: true });
+    var ry = by + bh + 4;
+    SS.btn(6, ry, 70, 'PUT AWAY', false); hit(G, 6, ry - 2, 70, 18, function () { G.putAway(p); });
+    SS.btn(84, ry, 70, 'MOVE', false); hit(G, 84, ry - 2, 70, 18, function () { G.startMove(p); });
+    SS.btn(162, ry, 72, 'DONE', true); hit(G, 162, ry - 2, 72, 18, function () { G.deselect(); });
+  }
+  // Copy colors (spec 001, part G): what's being copied, and Done. Each tap on a piece pastes; it stays on until Done
+  function copyTray(G, W, H, y) {
+    var C = G.copy, p = G.W.byUid[C.src]; if (!p) { G.copy = null; return; }
+    var d = G.W.def(p), sw = d.swatches[p.sw || 0] || d.swatches[0];
+    SS.ICONS.copy(6, y + 4, P.ink, P.cell); txt('COPY COLORS', 22, y + 6, P.ink, 7, 'left', 120);
+    txt(C.n ? 'PAINTED ' + C.n : 'FROM ' + d.name.toUpperCase(), W - 6, y + 7, P.soft, 5, 'right', 100);
+    var x = 6, ly = y + 21;
+    d.parts.forEach(function (q) {
+      var col = (p.colors && p.colors[q[0]]) || sw[q[0]] || '#c88d5a', pat = p.pats && p.pats[q[0]] && p.pats[q[0]] !== 'plain' ? p.pats[q[0]] : '';
+      var name = q[0].toUpperCase() + (pat ? ' ' + (pat === 'stripes' ? 'STRIPE' : pat.toUpperCase()) : ''), w = Math.max(30, SS.tw(name, 4) + 16);
+      if (x + w > W - 6) return;
+      R(x, ly, w, 14, P.cell); R(x, ly + 13, w, 1, P.trayEdge); R(x + 2, ly + 2, 10, 10, '#3b2430'); R(x + 3, ly + 3, 8, 8, col);
+      txt(name, x + 14, ly + 5, P.ink, 4, 'left', w - 15);
+      x += w + 4;
+    });
+    var tl = y + 39;
+    SS.vtLines('Tap a piece to paint it the same. Each one can be undone, and it stays on until Done.', 6, tl, P.ink, 11, 228, 2);
+    var by = H - 20;
+    SS.btn(6, by, 110, 'STOP COPYING', false); hit(G, 6, by - 2, 110, 18, function () { G.copy = null; });
+    SS.btn(124, by, 110, 'DONE', true); hit(G, 124, by - 2, 110, 18, function () { G.copy = null; G.deselect(); });
+  }
+  // Group (spec 001, part G): first the box, then the group's own buttons
+  function groupTray(G, W, H, y) {
+    var by = H - 20;
+    SS.ICONS.group(6, y + 4, P.ink, P.soft);
+    if (G.groupPick) {
+      txt('GROUP', 22, y + 6, P.ink, 7);
+      var n = G.groupBox ? SS.groupBoxPieces(G, G.groupBox).length : 0;
+      if (G.groupBox) txt(n + (n === 1 ? ' PIECE' : ' PIECES'), W - 6, y + 7, P.soft, 5, 'right', 100);
+      SS.vtLines('Drag a box over the floor around the pieces, like a table and its chairs. Then move, turn or put them away as one.', 6, y + 21, P.ink, 11, 228, 3);
+      SS.btn(6, by, 228, 'CANCEL', false); hit(G, 6, by - 2, 228, 18, function () { SS.endGroup(G); });
+      return;
+    }
+    var all = SS.groupPieces(G), base = SS.groupBase(G);
+    txt('GROUP', 22, y + 6, P.ink, 7);
+    txt(all.length + (all.length === 1 ? ' PIECE' : ' PIECES'), W - 6, y + 7, P.soft, 5, 'right', 120);
+    SS.vtLines('Drag one to move them all.', 6, y + 21, P.ink, 11, 228, 1);
+    var iy = y + 21 + SS.lh(13), ih = by - 4 - iy;
+    if (ih >= 22) {
+      SS.iconBtn(6, iy, 112, ih, 'turn', 'TURN', false); hit(G, 6, iy, 112, ih, function () { SS.groupTurn(G); }, { gturn: true });
+      SS.iconBtn(122, iy, 112, ih, 'clear', 'PUT AWAY', false); hit(G, 122, iy, 112, ih, function () { SS.groupAway(G); }, { gaway: true });
+      SS.btn(6, by, 228, 'DONE', true); hit(G, 6, by - 2, 228, 18, function () { SS.endGroup(G); });
+    } else {
+      SS.btn(6, by, 70, 'TURN', false); hit(G, 6, by - 2, 70, 18, function () { SS.groupTurn(G); }, { gturn: true });
+      SS.btn(84, by, 70, 'PUT AWAY', false); hit(G, 84, by - 2, 70, 18, function () { SS.groupAway(G); }, { gaway: true });
+      SS.btn(162, by, 72, 'DONE', true); hit(G, 162, by - 2, 72, 18, function () { SS.endGroup(G); });
+    }
+    void base;
   }
   function paintTray(G, W, H, y) {
     var c = G.c, p = G.W.byUid[G.sel], d = G.W.def(p), Pt = G.paint, part = d.parts[Pt.part];
-    txt('PAINT: ' + d.name.toUpperCase(), 6, y + 6, P.ink, 7);
+    txt('PAINT: ' + d.name.toUpperCase(), 6, y + 6, P.ink, 7, 'left', 228);
     var n = d.parts.length, bw = Math.floor((228 - 4 * (n - 1)) / n);
     d.parts.forEach(function (pt, i) { SS.btn(6 + i * (bw + 4), y + 18, bw, pt[0].toUpperCase(), i === Pt.part); hit(G, 6 + i * (bw + 4), y + 16, bw, 18, function () { Pt.part = i; }); });
     var cur = (p.colors && p.colors[part[0]]) || (d.swatches[p.sw || 0] || d.swatches[0])[part[0]];
+    var paint = function (cc) { G.snapshot(); p.colors = p.colors || {}; d.parts.forEach(function (q) { if (!p.colors[q[0]]) p.colors[q[0]] = (d.swatches[p.sw || 0] || d.swatches[0])[q[0]]; }); p.colors[part[0]] = cc; SS.useColor(cc); G.changed(true); };
+    // My colors (spec 001, part G): the last 6 colors she used, on any piece, above the palette
+    var mine = SS.myColors(), my = y + 37;
+    txt('MY COLORS', 6, my + 3, P.soft, 5, 'left', 58);
+    if (!mine.length) SS.vt('Colors you use show here.', 66, my - 1, P.soft, 11, 'left', 168);
+    mine.forEach(function (cc, k) {
+      var sx = 66 + k * 28;
+      R(sx, my, 24, 12, '#3b2430'); R(sx + 1, my + 1, 22, 10, cc); R(sx + 1, my + 1, 22, 2, 'rgba(255,255,255,.3)');
+      if (cur === cc) { c.strokeStyle = P.rose; c.lineWidth = 1; c.strokeRect(sx - 1.5, my - 1.5, 27, 15); }
+      hit(G, sx - 2, my - 2, 28, 16, function () { paint(cc); }, { mine: cc });
+    });
     SS.PAINT.forEach(function (cc, k) {
-      var col = k % 12, row = Math.floor(k / 12), sx = 6 + col * 19.2, sy = y + 37 + row * 17;
+      var col = k % 12, row = Math.floor(k / 12), sx = 6 + col * 19.2, sy = y + 52 + row * 17;
       R(sx, sy, 17, 15, '#3b2430'); R(sx + 1, sy + 1, 15, 13, cc); R(sx + 1, sy + 1, 15, 2, 'rgba(255,255,255,.3)');
       if (cur === cc) { c.strokeStyle = '#fff'; c.lineWidth = 2; c.strokeRect(sx - 1, sy - 1, 19, 17); c.strokeStyle = P.rose; c.lineWidth = 1; c.strokeRect(sx - 2.5, sy - 2.5, 22, 20); }
-      hit(G, sx - 1, sy - 1, 19, 17, function () { G.snapshot(); p.colors = p.colors || {}; d.parts.forEach(function (q) { if (!p.colors[q[0]]) p.colors[q[0]] = (d.swatches[p.sw || 0] || d.swatches[0])[q[0]]; }); p.colors[part[0]] = cc; G.changed(true); });
+      hit(G, sx - 1, sy - 1, 19, 17, function () { paint(cc); });
     });
     // patterns on fabric parts: the same set as clothes, replacing the fabric texture on that part (spec 001, part D)
     if (part[1] === 'fab') {
       var curP = (p.pats && p.pats[part[0]]) || 'plain';
       SS.PATTERNS.forEach(function (pn, k) {
-        var sx = 6 + k * 38, on = curP === pn; SS.btn(sx, y + 73, 36, pn === 'stripes' ? 'STRIPE' : pn.toUpperCase(), on, 13, 5);
-        hit(G, sx, y + 72, 36, 15, function () { G.snapshot(); p.pats = p.pats || {}; p.pats[part[0]] = pn; G.changed(true); });
+        var sx = 6 + k * 38, on = curP === pn; SS.btn(sx, y + 88, 36, pn === 'stripes' ? 'STRIPE' : pn.toUpperCase(), on, 13, 5);
+        hit(G, sx, y + 87, 36, 15, function () { G.snapshot(); p.pats = p.pats || {}; p.pats[part[0]] = pn; G.changed(true); });
       });
-    } else SS.vt('Patterns go on fabric parts.', 8, y + 73, P.soft, 11);
-    SS.btn(6, y + 93, 110, 'BACK TO SWATCHES', false); hit(G, 6, y + 91, 110, 18, function () { G.paint = null; });
-    SS.btn(124, y + 93, 110, 'DONE', true); hit(G, 124, y + 91, 110, 18, function () { G.paint = null; G.deselect(); });
+    } else SS.vt('Patterns go on fabric parts.', 8, y + 88, P.soft, 11);
+    var by = H - 19;
+    SS.btn(6, by, 110, 'BACK TO SWATCHES', false); hit(G, 6, by - 2, 110, 18, function () { G.paint = null; });
+    SS.btn(124, by, 110, 'DONE', true); hit(G, 124, by - 2, 110, 18, function () { G.paint = null; G.deselect(); });
   }
+
+  // a long press on the floor (spec 001, part G): Clear room, right where she pressed
+  SS.drawFloorChip = function (G, F) {
+    var w = 48, h = 24, x = Math.max(2, Math.min(G.W0 - w - 26, Math.round(F.x - w / 2))), y = Math.max(24, Math.round(F.y - h - 14));
+    R(x + 1, y + 2, w, h, 'rgba(34,23,31,.35)'); SS.iconBtn(x, y, w, h, 'clear', 'CLEAR ROOM');
+    G.c.strokeStyle = P.rose; G.c.strokeRect(x + .5, y + .5, w - 1, h - 1);
+    hit(G, x, y, w, h, function () { G.floorChip = null; SS.askClearRoom(G, F.f, F.t[0], F.t[1]); }, { floorChip: true });
+  };
 
   // ---------- chips over a piece ----------
   SS.drawChips = function (G, sx, sy, kinds) {
@@ -6796,9 +7008,10 @@ var SS = window.SS = window.SS || {};
   };
 
   // ---------- the Start menu (start-menu-v1) ----------
-  var ROWS = [['BACK TO HOME', 'home'], ['PEOPLE', 'people', 1], ['HOMES', 'homes', 1], ['FAVORITES', 'fav', 1], ['CAMERA', 'camera'], ['MEMORY BOOK', 'book', 1], ['MAKE A BACKUP', 'backup'], ['TITLE', 'title']];
+  // Bigger text (spec 001, part G) is a switch row: picking it turns the words bigger or back, and the menu stays open
+  var ROWS = [['BACK TO HOME', 'home'], ['PEOPLE', 'people', 1], ['HOMES', 'homes', 1], ['FAVORITES', 'fav', 1], ['CAMERA', 'camera'], ['MEMORY BOOK', 'book', 1], ['BIGGER TEXT', 'text'], ['MAKE A BACKUP', 'backup'], ['TITLE', 'title']];
   // Sandbox adds Throw a party, before Make a backup (spec 009, part C)
-  SS.menuRows = function (G) { if (!G || G.mode !== 'sandbox') return ROWS; var r = ROWS.slice(); r.splice(6, 0, ['THROW A PARTY', 'party']); return r; };
+  SS.menuRows = function (G) { if (!G || G.mode !== 'sandbox') return ROWS; var r = ROWS.slice(); r.splice(r.findIndex(function (q) { return q[1] === 'backup'; }), 0, ['THROW A PARTY', 'party']); return r; };
   Object.defineProperty(SS, 'MENU_ROWS', { get: function () { return SS.menuRows(SS.G); } });
   SS.drawMenu = function (G, W, H) {
     var c = G.c, m = G.menu;
@@ -6816,15 +7029,22 @@ var SS = window.SS = window.SS || {};
     R(0, 0, W, H, 'rgba(34,18,28,.62)');   // the home dims and holds still behind the menu
     hit(G, 0, 0, W, H, function () { G.closeMenu(); });
     if (m.kind === 'start') {
-      var ROWS = SS.menuRows(G), rh = H < 250 ? 15 : 17, w = 184, h = 22 + ROWS.length * rh + 18, x = (W - w) / 2, y = Math.max(4, Math.round((H - h) / 2) - 6);
+      var ROWS = SS.menuRows(G), rh = H < 250 ? 15 : 17, w = SS.big ? 204 : 184, h = 22 + ROWS.length * rh + 18, x = (W - w) / 2, y = Math.max(4, Math.round((H - h) / 2) - 6);
       SS.frame(x, y, w, h); SS.header(x, y, w, 'MENU', G.mode === 'life' ? 'LIFE' : 'SANDBOX');
       hit(G, x, y, w, h, function () {}, { block: true });
       ROWS.forEach(function (r, i) {
         var ry = y + 23 + i * rh, on = i === m.cur;
         if (on) { R(x + 5, ry, w - 10, rh - 2, P.rose); R(x + 5, ry, w - 10, 1, P.roseHi); R(x + 5, ry + rh - 3, w - 10, 1, P.roseSh); }
         SS.ICONS[r[1]](x + 10, ry + (rh - 13) / 2 + 1, on ? '#fff' : P.ink, on ? P.roseSh : P.cell);
-        txt(r[0], x + 28, ry + (rh - 9) / 2 + 1, on ? '#fff' : P.ink, 7);
+        var sw2 = r[1] === 'text' ? 30 : 0;
+        txt(r[0], x + 28, ry + (rh - 9) / 2 + 1, on ? '#fff' : P.ink, 7, 'left', w - 46 - sw2);
         if (r[2]) SS.chev(x + w - 14, ry + (rh - 9) / 2 + 1, on ? '#fff' : P.soft);
+        if (r[1] === 'book' && SS.bookNew && SS.bookNew()) SS.newDot(x + w - 22, ry + rh / 2 - 1);   // the new things dot
+        if (r[1] === 'text') { // the switch: a pill with ON or OFF written on it, so color isn't the only sign
+          var bx = x + w - 38, byy = ry + Math.round((rh - 2 - 11) / 2), big = SS.big;
+          R(bx, byy, 30, 11, big ? (on ? '#fff' : P.rose) : (on ? P.roseSh : P.trayEdge)); R(big ? bx + 19 : bx + 1, byy + 1, 10, 9, big ? (on ? P.rose : '#fff') : '#fff');
+          SS.plain(function () { txt(big ? 'ON' : 'OFF', big ? bx + 9 : bx + 20, byy + 3, big ? (on ? P.rose : '#fff') : P.ink, 4, 'center'); });
+        }
         hit(G, x + 5, ry, w - 10, rh - 1, function () { m.cur = i; G.menuPick(i); });
       });
       var fy = y + 23 + ROWS.length * rh + 3, ago = Math.round((Date.now() - (SS.lastSaved || Date.now())) / 60000);
@@ -6888,22 +7108,312 @@ var SS = window.SS = window.SS || {};
 
   // ---------- cards: Coming soon notes, choices ----------
   SS.drawToast = function (G, W, H, T) {
-    var c = G.c, lines = T.line ? wrap(T.line, W - 40) : [], w = W - 24, h = 22 + lines.length * 11;
+    var c = G.c, lines = T.line ? wrap(T.line, W - 40) : [], w = W - 24, lh = SS.lh(11), h = 22 + lines.length * lh + (SS.big ? 3 : 0);
     var x = 12, y = Math.max(26, Math.round(G.viewBottom / 2 - h / 2) - 20);
     var a = Math.min(1, (T.until - performance.now()) / 300); c.globalAlpha = Math.max(0, a);
-    SS.card(x, y, w, h); SS.heart(x + 7, y + 7, P.rose); txt(T.text, x + 18, y + 7, P.ink, 6);
-    lines.forEach(function (l, i) { SS.vt(l, x + 8, y + 17 + i * 11, P.ink, 12); });
+    SS.card(x, y, w, h); SS.heart(x + 7, y + 7, P.rose); txt(T.text, x + 18, y + 7, P.ink, 6, 'left', w - 24);
+    lines.forEach(function (l, i) { SS.vt(l, x + 8, y + 17 + (SS.big ? 3 : 0) + i * lh, P.ink, 12); });
     c.globalAlpha = 1;
   };
   function wrap(s, maxw) { var words = s.split(' '), out = [], cur = ''; words.forEach(function (w) { var t = cur ? cur + ' ' + w : w; if (SS.vtw(t, 12) > maxw && cur) { out.push(cur); cur = w; } else cur = t; }); if (cur) out.push(cur); return out; }
   SS.wrap = wrap;
+  // a few lines of body text, wrapped to a width (at most n lines; the last one ends in … if there's more)
+  SS.vtLines = function (s, x, y, col, size, maxW, n) {
+    var words = s.split(' '), out = [], cur = '';
+    words.forEach(function (w) { var t = cur ? cur + ' ' + w : w; if (SS.vtw(t, size) > maxW && cur) { out.push(cur); cur = w; } else cur = t; }); if (cur) out.push(cur);
+    if (out.length > n) { out = out.slice(0, n); out[n - 1] += '…'; }
+    out.forEach(function (l, i) { SS.vt(l, x, y + i * SS.lh(size), col, size, 'left', maxW); });
+    return out.length;
+  };
   // a choice card: the cursor starts on the safe answer (studio-bible/play.md, No accidental point of no return)
   SS.drawConfirm = function (G, W, H, q) {
     var c = G.c; R(0, 0, W, H, 'rgba(34,18,28,.62)'); hit(G, 0, 0, W, H, function () {}, { block: true });
-    var lines = wrap(q.text, 184), w = 204, h = 30 + lines.length * 12 + 24, x = (W - w) / 2, y = Math.round((H - h) / 2);
+    var lines = wrap(q.text, 184), lh = SS.lh(12), w = 204, h = 30 + lines.length * lh + 24, x = (W - w) / 2, y = Math.round((H - h) / 2);
     SS.frame(x, y, w, h); SS.header(x, y, w, q.title);
-    lines.forEach(function (l, i) { SS.vt(l, x + 10, y + 24 + i * 12, P.ink, 12); });
+    lines.forEach(function (l, i) { SS.vt(l, x + 10, y + 24 + (SS.big ? 2 : 0) + i * lh, P.ink, 12); });
     q.options.forEach(function (o, i) { var bx = x + 10 + i * 94, by = y + h - 22; SS.btn(bx, by, 88, o, i === q.cur, 14); hit(G, bx, by - 2, 88, 18, function () { q.cur = i; G.confirmPick(i); }); });
+  };
+})();
+
+</script>
+<script>/* qol.js */
+// Sarah's Sim: quality of life (spec 001, part G; bible, Decorating, Quality of life). Small changes on screens that already
+// exist, so the buttons follow the approved trays (decorate-v1): an icon with a word under it, and color is never the only sign.
+//   Recent        the catalog opens on the last 8 different pieces she placed in this mode, newest first (hidden while empty)
+//   Copy colors   tap Copy colors, then any other piece: it takes the same swatch, painted parts and patterns. Parts copy by
+//                 name (fabric, wood, cushion) across kinds of piece; parts it doesn't have are skipped. Each paste is an Undo step
+//   Another one   a copy beside the picked piece, same turn, colors and props; to storage with a note when nothing is free.
+//                 Life: one from storage first, then she buys another at its price (asked first). One-of-a-kind pieces can't
+//   Storage tab   every piece she's put away in this mode, grouped with a count (×3) and shown in its stored colors
+//   Group         drag a box over the floor: those pieces (and what's stacked on them) move, turn or go away as one
+//   Clear room    every piece in a room goes to storage, after a question that starts on Keep; one Undo step
+//   My colors     the last 6 paint colors, across every piece (and Style's paint, once it's built), kept for the whole game
+//   Find Sarah    her face in the top bar slides the view to her, on her floor
+//   New things    a rose dot with a white center on a catalog tab, its card, the memory book row and the menu button
+// Redo, hold to grab and Bigger text live where they act: game.js (the undo stack, the hold), kit.js (text) and ui.js (trays).
+(function () {
+  var FH = SS.FH;
+
+  // ---------- Recent ----------
+  SS.markRecent = function (G, id) {
+    var d = SS.DEF[id]; if (!d || d.tab === 'none' || G.gig) return;
+    var r = (G.save.recent || []).filter(function (x) { return x !== id; }); r.unshift(id); G.save.recent = r.slice(0, 8);
+  };
+
+  // ---------- the new things dot ----------
+  // a catalog card is new when she can pick it now and hasn't seen it yet. The first time a mode opens, everything she can
+  // already pick counts as seen, so the dot only ever marks what unlocks after (a craft she made, a neighbor's set, a holiday)
+  function pickable(G) {
+    var out = [];
+    SS.TABS.forEach(function (tab) { G.catalogList(tab, true).items.forEach(function (it) { if (it.id && !it.away) out.push(it.id); }); });
+    return out;
+  }
+  SS.seedSeen = function (G) { if (!Array.isArray(G.save.seen)) G.save.seen = pickable(G); };
+  SS.isNew = function (G, it) { return !!(it && it.id && !it.away && !it.soon && Array.isArray(G.save.seen) && G.save.seen.indexOf(it.id) < 0 && !G.gig); };
+  SS.tabNew = function (G, tab) { if (tab === 'recent' || tab === 'stored' || G.gig) return false; return G.catalogList(tab, true).items.some(function (it) { return SS.isNew(G, it); }); };
+  SS.anyCatalogNew = function (G) { return SS.TABS.some(function (t) { return SS.tabNew(G, t); }); };
+  SS.markSeen = function (G, ids) {
+    var s = G.save.seen, n = 0; if (!Array.isArray(s)) return;
+    ids.forEach(function (id) { if (s.indexOf(id) < 0) { s.push(id); n++; } });
+    if (n) G.changed(true, true);
+  };
+  // the cards on the page she's looking at count as seen once she moves on (another tab or page, or the tray closes)
+  SS.peekCards = function (G, key, ids) {
+    var T = G.tray;
+    if (T.peek && T.peek.key !== key) { SS.markSeen(G, T.peek.ids); T.peek = null; }
+    if (key && ids.length) T.peek = { key: key, ids: ids };
+  };
+  SS.menuNew = function (G) { return !!(SS.bookNew && SS.bookNew()); };
+
+  // ---------- Copy colors ----------
+  // a piece's colors by part name: its swatch, then anything painted over it
+  function colorsOf(p) {
+    var d = SS.DEF[p.id], sw = d.swatches[p.sw || 0] || d.swatches[0], out = {};
+    d.parts.forEach(function (q) { out[q[0]] = (p.colors && p.colors[q[0]]) || sw[q[0]]; });
+    return out;
+  }
+  SS.startCopy = function (G, p) { G.copy = { src: p.uid, target: null, n: 0 }; G.paint = null; G.toast('COPY COLORS', 1600, 'Tap any piece to paint it the same. Tap Done when you\'re finished.'); };
+  SS.pasteColors = function (G, dst) {
+    var C = G.copy, src = C && G.W.byUid[C.src]; if (!src || !dst || dst === src) return false;
+    var sd = SS.DEF[src.id], dd = SS.DEF[dst.id];
+    G.snapshot();
+    if (src.id === dst.id) { // the same piece: everything, exactly
+      dst.sw = src.sw || 0;
+      if (src.colors) dst.colors = JSON.parse(JSON.stringify(src.colors)); else delete dst.colors;
+      if (src.pats) dst.pats = JSON.parse(JSON.stringify(src.pats)); else delete dst.pats;
+    } else { // another kind: the same swatch number, then each part with the same name takes the same color and pattern
+      dst.sw = Math.min(src.sw || 0, dd.swatches.length - 1);
+      var from = colorsOf(src), mine = dd.swatches[dst.sw] || dd.swatches[0], names = dd.parts.map(function (q) { return q[0]; });
+      var shared = names.filter(function (n) { return from[n]; });
+      if (shared.length) { dst.colors = {}; names.forEach(function (n) { dst.colors[n] = from[n] || mine[n]; }); } else delete dst.colors;
+      var pats = {}; dd.parts.forEach(function (q) { var sp = sd.parts.filter(function (r) { return r[0] === q[0]; })[0]; if (q[1] === 'fab' && sp && sp[1] === 'fab' && src.pats && src.pats[q[0]] && src.pats[q[0]] !== 'plain') pats[q[0]] = src.pats[q[0]]; });
+      if (Object.keys(pats).length) dst.pats = pats; else delete dst.pats;
+    }
+    SS.forgetSprite(dst.uid); C.n++; C.target = dst.uid;
+    G.changed(true, true);
+    G.toast('COLORS COPIED', 700);
+    return true;
+  };
+  // buttons: the D-pad moves the target to the nearest piece that way on the screen, A pastes
+  SS.copyAim = function (G, dir) {
+    var C = G.copy, W = G.W, cur = W.byUid[C.target] || W.byUid[C.src]; if (!cur) return;
+    var at = G.pieceScreen(cur), D = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[dir], best = null;
+    W.pieces.forEach(function (q) {
+      if (q === cur || q.uid === C.src || W.floorOf(q) !== G.floor) return;
+      var s = G.pieceScreen(q), dx = s[0] - at[0], dy = s[1] - at[1], along = dx * D[0] + dy * D[1];
+      if (along <= 2) return;
+      var score = along + Math.abs(dx * D[1] - dy * D[0]) * 2;
+      if (!best || score < best.s) best = { s: score, q: q };
+    });
+    if (best) C.target = best.q.uid;
+  };
+
+  // ---------- Another one ----------
+  // one-of-a-kind pieces: her crafts, and gifts, can't be bought again in Life (spec 001, part G)
+  function oneOfAKind(G, d) { return d.tab === 'none' || (G.mode === 'life' && !G.gig && (d.craft || d.tab === 'ours')); }
+  SS.anotherWhy = function (G, p) {
+    var d = SS.DEF[p.id];
+    if (d.tab === 'none') return 'Each gift is one of a kind.';
+    if (!oneOfAKind(G, d)) return null;
+    if (G.save.stored.some(function (s) { return s.id === p.id; })) return null;
+    return d.craft === 'painting' ? 'Paint another at the easel to have two.' : d.craft ? 'Make another at the easel when its season comes round.' : 'Only one of these is yours.';
+  };
+  // the nearest free spot to a piece: a free stack spot first for small things, then the floor nearby, or the same wall
+  SS.spotNear = function (G, p) {
+    var W = G.W, d = SS.DEF[p.id], f = W.floorOf(p), best = null;
+    function tryC(cd, dd) { cd.id = p.id; if (cd.f === undefined && !cd.host) cd.f = f; if ((!best || dd < best.d) && W.check(cd).ok) best = { d: dd, cd: cd }; }
+    if (d.kind === 'wall') {
+      var s0 = p.wall;
+      W.walls[f].forEach(function (s) { if (s.axis !== s0[2]) return; var dd = Math.abs(s.x - s0[0]) + Math.abs(s.y - s0[1]); if (dd === 0 || dd > 8) return; tryC({ wall: [s.x, s.y, s.axis], side: p.side || 1, f: f }, dd); });
+      return best && best.cd;
+    }
+    var near = p.host ? W.hostOf(p) : p, ft = W.foot(near), cx = (ft[0] + ft[2]) / 2, cy = (ft[1] + ft[3]) / 2;
+    if (d.kind === 'small') {
+      if (p.host) { var h = W.hostOf(p); W.def(h).spots.forEach(function (sp, i) { tryC({ host: h.uid, spot: i }, i === p.spot ? 99 : .1 * Math.abs(i - p.spot)); }); if (best) return best.cd; }
+      W.pieces.forEach(function (h) { var hd = W.def(h); if (h === p || W.floorOf(h) !== f || !hd.spots.length) return; hd.spots.forEach(function (sp, i) { var pos = W.spotPos(h, i), dd = Math.hypot(pos.x - cx, pos.y - cy); if (dd < 4) tryC({ host: h.uid, spot: i }, dd); }); });
+      if (best) return best.cd;
+    }
+    var sz = W.size(d, p.r || 0), n = Math.ceil(Math.max(sz[0], sz[1]));
+    for (var r = 1; r <= 6 && !best; r++) for (var dx = -r - n; dx <= r + n; dx++) for (var dy = -r - n; dy <= r + n; dy++) {
+      var x = ft[0] + dx, y = ft[1] + dy;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) > r + n - 1 || (x === p.x && y === p.y)) continue;
+      tryC({ x: x, y: y, r: p.r || 0, f: f }, Math.hypot(x + sz[0] / 2 - cx, y + sz[1] / 2 - cy));
+    }
+    return best && best.cd;
+  };
+  SS.anotherOne = function (G, p, paid) {
+    var d = SS.DEF[p.id], why = SS.anotherWhy(G, p);
+    if (why) { G.toast('ONE OF A KIND', 2200, why); return; }
+    var life = G.mode === 'life' && !G.gig, st = life ? G.save.stored.filter(function (s) { return s.id === p.id; })[0] : null;
+    if (life && !st && !paid) { // she'll buy one: the price shows first, and the question starts on Not now
+      var price = d.price || 0;
+      if ((G.save.coins || 0) < price) { G.toast('NOT ENOUGH COINS', 2000, 'Another one is ' + price + ' coins and you have ' + (G.save.coins || 0) + '.'); return; }
+      G.confirm = { title: 'ANOTHER ONE?', text: d.name + ' costs ' + price + ' coins. You have ' + (G.save.coins || 0) + '.', options: ['NOT NOW', 'BUY ' + price], cur: 0, pick: function (i) { if (i === 1) SS.anotherOne(G, p, true); } };
+      return;
+    }
+    G.snapshot();
+    var q = { id: p.id, sw: p.sw || 0, props: p.props !== false };
+    if (p.colors) q.colors = JSON.parse(JSON.stringify(p.colors)); if (p.pats) q.pats = JSON.parse(JSON.stringify(p.pats));
+    if (d.lamp) q.lit = !!p.lit;
+    if (st) { G.save.stored.splice(G.save.stored.indexOf(st), 1); if (st.paid) q.paid = st.paid; }
+    else if (life) { var pr = d.price || 0; G.save.coins = (G.save.coins || 0) - pr; if (pr) q.paid = pr; }
+    var cd = SS.spotNear(G, p);
+    if (!cd) { G.save.stored.push({ id: q.id, sw: q.sw, colors: q.colors, pats: q.pats, props: q.props, paid: q.paid }); G.changed(true, true); G.toast('NO ROOM NEARBY', 2200, 'It went to storage. Drag it out of the Storage tab.'); return; }
+    if (cd.host) { q.host = cd.host; q.spot = cd.spot; } else if (cd.wall) { q.wall = cd.wall; if ((cd.side || 1) < 0) q.side = -1; q.f = cd.f; q.r = 0; } else { q.x = cd.x; q.y = cd.y; q.r = cd.r || 0; q.f = cd.f; }
+    G.W.add(q); if (q.host) q.f = G.W.floorOf(q);
+    SS.markRecent(G, q.id);
+    G.changed(true, true);
+    if (!G.gig) { SS.catsNotice(G, q); SS.roomEdit(G, q); SS.bookRooms(G); }
+    G.toast(st ? 'ANOTHER ONE, FROM STORAGE' : life ? 'BOUGHT ANOTHER ONE' : 'ANOTHER ONE', 1100, life && !st ? '-' + (d.price || 0) + ' coins' : '');
+  };
+
+  // ---------- the Storage tab ----------
+  // grouped by piece and colors, newest put away first
+  SS.storedItems = function (G) {
+    if (G.gig) return [];
+    var groups = {}, order = [];
+    G.save.stored.forEach(function (s) {
+      var d = SS.DEF[s.id]; if (!d) return;
+      var k = JSON.stringify([s.id, s.sw || 0, s.colors || null, s.pats || null, s.props !== false]);
+      if (!groups[k]) { groups[k] = { id: s.id, def: d, sw: s.sw || 0, colors: s.colors, pats: s.pats, st: s, stored: 0, fromStore: true }; order.unshift(k); }
+      groups[k].stored++; groups[k].st = s;
+    });
+    return order.map(function (k) { return groups[k]; });
+  };
+
+  // ---------- Group ----------
+  // the pieces a box of tiles covers on a floor: every floor piece with a tile in it, and what's stacked on them
+  function floorPiecesIn(G, f, x0, y0, x1, y1) {
+    var W = G.W;
+    return W.pieces.filter(function (p) {
+      if (p.host || p.wall || p.f !== f) return false;
+      var ft = W.foot(p); return ft[0] <= x1 && ft[2] > x0 && ft[1] <= y1 && ft[3] > y0;
+    });
+  }
+  function withStacked(W, list) { var out = list.slice(), i = 0; while (i < out.length) { W.stacked(out[i]).forEach(function (q) { if (out.indexOf(q) < 0) out.push(q); }); i++; } return out; }
+  SS.groupBoxPieces = function (G, B) { var x0 = Math.min(B.a[0], B.b[0]), x1 = Math.max(B.a[0], B.b[0]), y0 = Math.min(B.a[1], B.b[1]), y1 = Math.max(B.a[1], B.b[1]); return withStacked(G.W, floorPiecesIn(G, G.floor, x0, y0, x1, y1)); };
+  SS.makeGroup = function (G, B) {
+    var all = SS.groupBoxPieces(G, B); G.groupBox = null;
+    var base = all.filter(function (p) { return !p.host; });
+    if (!base.length) { G.groupPick = true; G.toast('NOTHING IN THE BOX', 1200, 'Drag a box over the floor around the pieces.'); return; }
+    G.groupPick = false; G.sel = null; G.paint = null;
+    G.group = { uids: base.map(function (p) { return p.uid; }), f: G.floor };
+  };
+  SS.groupPieces = function (G) { var W = G.W, g = G.group; if (!g) return []; return withStacked(W, g.uids.map(function (u) { return W.byUid[u]; }).filter(Boolean)); };
+  SS.groupBase = function (G) { var W = G.W; return G.group ? G.group.uids.map(function (u) { return W.byUid[u]; }).filter(Boolean) : []; };
+  // would these floor pieces fit at these spots, with the rest of the group out of the way?
+  function fits(W, moves) {
+    var saved = W.pieces, set = moves.map(function (m) { return m.p; }), ok = true;
+    W.pieces = saved.filter(function (q) { return set.indexOf(q) < 0; });
+    // rugs first, so the rest can stand on them
+    moves.slice().sort(function (a, b) { return (W.def(b.p).kind === 'rug') - (W.def(a.p).kind === 'rug'); }).forEach(function (m) {
+      if (!ok) return;
+      if (!W.check({ id: m.p.id, f: m.f, x: m.x, y: m.y, r: m.r }).ok) { ok = false; return; }
+      var t = {}; for (var k in m.p) t[k] = m.p[k]; t.x = m.x; t.y = m.y; t.r = m.r; t.f = m.f; W.pieces.push(t);
+    });
+    W.pieces = saved; return ok;
+  }
+  function apply(G, moves) { moves.forEach(function (m) { m.p.x = m.x; m.p.y = m.y; m.p.r = m.r; m.p.f = m.f; SS.forgetSprite(m.p.uid); }); SS.groupPieces(G).forEach(function (q) { SS.forgetSprite(q.uid); }); }
+  // dragging the group: it follows the finger a tile at a time; where it doesn't fit it glows rose, and on letting go it
+  // slides back to where it was
+  SS.groupDragStart = function (G, tile) { var base = SS.groupBase(G); G.group.drag = { from: tile, orig: base.map(function (p) { return { p: p, x: p.x, y: p.y, r: p.r || 0, f: p.f }; }), ok: true }; };
+  SS.groupDragTo = function (G, tile) {
+    var D = G.group.drag; if (!D) return;
+    var dx = tile[0] - D.from[0], dy = tile[1] - D.from[1];
+    if (D.dx === dx && D.dy === dy) return; D.dx = dx; D.dy = dy;
+    var moves = D.orig.map(function (o) { return { p: o.p, x: o.x + dx, y: o.y + dy, r: o.r, f: o.f }; });
+    D.ok = fits(G.W, moves); apply(G, moves); G.changed(false);
+  };
+  SS.groupDragEnd = function (G) {
+    var D = G.group && G.group.drag; if (!D) return; G.group.drag = null;
+    if (!D.dx && !D.dy) return;
+    var now = D.orig.map(function (o) { return { p: o.p, x: o.p.x, y: o.p.y, r: o.p.r || 0, f: o.p.f }; });
+    apply(G, D.orig);   // back where it was, for the undo step
+    if (!D.ok) { G.changed(false); G.toast('IT DOESN\'T FIT THERE', 1100, 'The group slid back.'); return; }
+    G.snapshot(); apply(G, now); G.changed(true, true); afterGroup(G);
+  };
+  function afterGroup(G) { var base = SS.groupBase(G); if (base[0]) { SS.roomEdit(G, base[0]); SS.bookRooms(G); } }
+  // the D-pad moves it a tile (in the direction it points on screen)
+  SS.groupStep = function (G, dir) {
+    var D0 = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[dir], D = SS.vdirInv(D0[0], D0[1]);
+    var moves = SS.groupBase(G).map(function (p) { return { p: p, x: p.x + D[0], y: p.y + D[1], r: p.r || 0, f: p.f }; });
+    if (!fits(G.W, moves)) { G.toast('NO ROOM THAT WAY', 900); return; }
+    G.snapshot(); apply(G, moves); G.changed(true, true); afterGroup(G);
+  };
+  // a quarter turn clockwise, the same way a single piece turns, around the middle of the group
+  SS.groupTurn = function (G) {
+    var W = G.W, base = SS.groupBase(G); if (!base.length) return;
+    var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    base.forEach(function (p) { var ft = W.foot(p); x0 = Math.min(x0, ft[0]); y0 = Math.min(y0, ft[1]); x1 = Math.max(x1, ft[2]); y1 = Math.max(y1, ft[3]); });
+    var cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    var moves = base.map(function (p) {
+      var d = W.def(p), ft = W.foot(p), fx = (ft[0] + ft[2]) / 2, fy = (ft[1] + ft[3]) / 2, r = ((p.r || 0) + 1) % 4;
+      var nx = cx - (fy - cy), ny = cy + (fx - cx), sz = d.kind === 'small' ? [1, 1] : W.size(d, r).map(function (v) { return Math.ceil(v - 1e-6); });
+      return { p: p, x: Math.round(nx - sz[0] / 2), y: Math.round(ny - sz[1] / 2), r: d.kind === 'wall' ? 0 : r, f: p.f };
+    });
+    if (!fits(W, moves)) { G.toast('NO ROOM TO TURN IT HERE', 1200); return; }
+    G.snapshot(); apply(G, moves); G.changed(true, true); afterGroup(G);
+  };
+  // put the whole group away (gig pieces are lent, so they just go back)
+  function storeAll(G, list) {
+    list.forEach(function (q) { if (!G.gig) G.save.stored.push({ id: q.id, sw: q.sw || 0, colors: q.colors, pats: q.pats, props: q.props, paid: q.paid }); });
+    list.filter(function (q) { return !q.host || list.indexOf(G.W.byUid[q.host]) < 0; }).forEach(function (q) { G.W.remove(q); });
+  }
+  SS.groupAway = function (G) {
+    var all = SS.groupPieces(G); if (!all.length) { G.group = null; return; }
+    G.snapshot(); if (!G.gig) SS.roomEdit(G, all[0]); storeAll(G, all); G.group = null; G.changed(true);
+    G.toast('PUT AWAY', 1300, all.length + (all.length === 1 ? ' piece waits' : ' pieces wait') + ' in the Storage tab.');
+  };
+  SS.endGroup = function (G) { if (G.group && G.group.drag) SS.groupDragEnd(G); G.group = null; G.groupPick = false; G.groupBox = null; };
+
+  // ---------- Clear room ----------
+  SS.askClearRoom = function (G, f, x, y) {
+    var R0 = SS.roomAt(G, f, x, y); if (!R0) { G.toast('TAP A ROOM', 1000, 'Clear room empties the room in the middle of the view.'); return; }
+    var list = SS.piecesIn(G, R0); if (!list.length) { G.toast('THIS ROOM IS EMPTY', 1000); return; }
+    var name = (R0.r.name || 'room').toLowerCase();
+    G.confirm = { title: 'CLEAR THIS ROOM?', text: 'All ' + list.length + ' pieces in the ' + name + ' go to storage. The walls, floor and wallpaper stay, and Undo brings it all back.', options: ['KEEP', 'CLEAR ROOM'], cur: 0, pick: function (i) {
+      if (i !== 1) return;
+      G.snapshot(); G.deselect(); G.group = null; if (!G.gig) SS.roomEdit(G, list[0]); storeAll(G, list); G.changed(true);
+      G.toast('ROOM CLEARED', 1500, 'Everything is in the Storage tab. Undo brings it back.');
+    } };
+  };
+
+  // ---------- My colors ----------
+  SS.myColors = function () { return SS.prefs().colors.slice(0, 6); };
+  SS.useColor = function (cc) { var o = SS.prefs(); o.colors = [cc].concat(o.colors.filter(function (x) { return x !== cc; })).slice(0, 6); SS.setPrefs(o); };
+
+  // ---------- Bigger text ----------
+  SS.toggleBig = function (G) { var o = SS.prefs(); o.big = !o.big; SS.setPrefs(o); SS.sizeTrays(); if (G && G.W) G.centerCam(); };
+
+  // ---------- Find Sarah ----------
+  SS.findSarah = function (G) {
+    if (G.gig) { G.toast('SARAH IS AT THIS GIG', 1200, 'Hand it in from the banner to go home.'); return; }
+    if (G.away) { SS.goHome(G, 'philly'); }
+    var s = G.people && G.people.sarah; if (!s) return;
+    G.bubble = null; G.menu = null;
+    if (s.f !== G.floor) G.setFloor(s.f);
+    var q = SS.vp(s.x, s.y, s.f * FH + 16);
+    G.slideTo(q[0], q[1]);
   };
 })();
 
@@ -8992,12 +9502,13 @@ var SS = window.SS = window.SS || {};
     var cur = s.home || 'philly'; s.home = 'philly'; s.homes = s.homes || {};
     G.mode = mode; G.save = s; G.away = null; G.build.on = false; G.build.drag = null; G.build.wall = null;
     G.W = SS.World(SS.homeData(s, 'philly'), s.pieces, s.roomLook); SS.setLot(G.W.lot);
-    s.stored = s.stored || []; s.made = s.made || [];
-    G.undo = []; G.sel = null; G.paint = null; G.hold = null; G.bubble = null; G.menu = null; G.focus = null;
+    s.stored = s.stored || []; s.made = s.made || []; s.recent = s.recent || [];
+    G.undo = []; G.copy = null; G.group = null; G.groupPick = false; G.groupBox = null; G.floorChip = null; G.slide = null; G.tray.peek = null; G.sel = null; G.paint = null; G.hold = null; G.bubble = null; G.menu = null; G.focus = null;
     G.look = SS.look(SS.now(), mode);
     if (mode === 'sandbox' && !s.savedAt) G.W.pieces.forEach(function (p) { if (SS.DEF[p.id].lamp) p.lit = true; });
     if (mode === 'life') lampPhase(true);
     G.tray.open = mode === 'sandbox';
+    SS.seedSeen(G); G.tray.tab = s.recent.length ? 'recent' : 'seating'; G.tray.page = 0; G.tray.cur = 0;   // the catalog opens on Recent (spec 001, part G)
     G.floor = 0; G.walls = 'cut';
     // the view she left this home in (bible, Building, Turning the home); older saves have none and open from the front
     SS.view.L = G.W.lot; SS.view.k = (s.view || 0) % 4; G.turnAnim = null;
@@ -9024,22 +9535,40 @@ var SS = window.SS = window.SS || {};
     }
   };
   // an undo step: the pieces and storage, plus (outside a gig) the home's walls and rooms and her coins (spec 004, part B)
-  G.snapshot = function () {
+  // Redo (spec 001, part G) steps forward again through what Undo took back, until she makes a new change. Its list hangs
+  // off the undo list itself, so a gig or another lot (which keep their own undo lists) keep their own redo too.
+  function curState() {
     var o = { pieces: G.W.pieces, stored: G.save.stored };
     if (!G.gig) { var rec = (G.save.homes || {})[G.save.home]; o.data = rec && rec.data ? rec.data : null; o.coins = G.save.coins; }
-    G.undo.push(JSON.stringify(o)); if (G.undo.length > 10) G.undo.shift();
-  };
+    return JSON.stringify(o);
+  }
+  G.redoList = function () { return G.undo.redo || (G.undo.redo = []); };
+  G.pushUndo = function (json) { G.undo.push(json); if (G.undo.length > 10) G.undo.shift(); G.undo.redo = []; };
+  G.snapshot = function () { G.pushUndo(curState()); };
   G.doUndo = function () {
+    if (G.hold) cancelHold(false); if (G.group) SS.endGroup(G);
     if (!G.undo.length) { G.toast('NOTHING TO UNDO', 1000); return; }
-    var s = JSON.parse(G.undo.pop());
+    var redo = G.redoList(), now = curState();
+    restore(JSON.parse(G.undo.pop())); redo.push(now); G.undo.redo = redo;
+    G.toast('UNDONE', 800);
+  };
+  G.doRedo = function () {
+    if (G.hold) cancelHold(false); if (G.group) SS.endGroup(G);
+    var redo = G.redoList(); if (!redo.length) { G.toast('NOTHING TO REDO', 1000); return; }
+    var now = curState(), next = redo.pop();
+    G.undo.push(now); if (G.undo.length > 10) G.undo.shift(); G.undo.redo = redo;
+    restore(JSON.parse(next));
+    G.toast('REDONE', 800);
+  };
+  function restore(s) {
     if (s.data !== undefined && !G.gig) {
       var rec = SS.homeRec(G.save, G.save.home, true);
       if (JSON.stringify(s.data) !== JSON.stringify(rec.data || null)) { if (s.data) rec.data = s.data; else delete rec.data; G.W = SS.World(SS.homeData(G.save, G.save.home), [], SS.curLooks(G)); G.build.wall = null; }
       if (s.coins !== undefined) G.save.coins = s.coins;
     }
-    G.W.pieces = []; G.W.byUid = {}; s.pieces.forEach(function (p) { G.W.add(p); }); G.save.stored = s.stored;
-    G.sel = null; G.paint = null; G.hold = null; G.changed(true); G.toast('UNDONE', 800);
-  };
+    G.W.pieces = []; G.W.byUid = {}; s.pieces.forEach(function (p) { G.W.add(p); SS.forgetSprite(p.uid); }); G.save.stored = s.stored;
+    G.sel = null; G.paint = null; G.hold = null; G.group = null; G.groupBox = null; if (G.copy && !G.W.byUid[G.copy.src]) G.copy = null; G.changed(true);
+  }
   // lamps come on on their own in the evening and go off in the morning; a tap turns one on or off any time (spec 006, part A)
   function lampPhase(force) {
     var h = SS.now().getHours(), want = h >= 17 || h < 6 ? 'on' : 'off';
@@ -9057,6 +9586,17 @@ var SS = window.SS = window.SS || {};
   }
   function clampCam() { var W = G.W, l = I.p(0, W.lot)[0] + SS.OFF[0] + 40, r = I.p(W.lot, 0)[0] + SS.OFF[0] - 40, t = I.p(0, 0, (G.floor + 1) * FH + 20)[1] + SS.OFF[1], b = I.p(W.lot, W.lot)[1] + SS.OFF[1] - 30; G.cam.clamp(l, t, r, b); }
   G.centerCam = centerCam;
+  // Find Sarah (spec 001, part G): the view slides to a world point, settling in the middle of the room view
+  G.slideTo = function (wx, wy) {
+    var vc = (22 + G.H - SS.TRAY_H[G.trayState()]) / 2;
+    G.slide = { x: wx + SS.OFF[0], y: wy + SS.OFF[1] + (G.H / 2 - vc) / G.cam.zoom };
+  };
+  function slideStep() {
+    var S = G.slide; if (!S) return;
+    G.cam.x += (S.x - G.cam.x) * .25; G.cam.y += (S.y - G.cam.y) * .25;
+    if (Math.abs(S.x - G.cam.x) < .5 && Math.abs(S.y - G.cam.y) < .5) { G.cam.x = S.x; G.cam.y = S.y; G.slide = null; clampCam(); }
+  }
+  G.pieceScreen = function (p) { var q = selTop(p); return toScreen(q[0], q[1]); };
   G.setFloor = function (f) { if (f === G.floor || f >= G.W.floors) return; G.build.wall = null; G.cam.y -= (f - G.floor) * FH; G.floor = f; G.bubble = null; clampCam(); };
   // turning the home a quarter turn clockwise (bible, Building, Turning the home): the same spot stays in the middle of the
   // screen at the same zoom, the walls nearest her follow the view, and the home remembers it (spec 001, part B)
@@ -9104,11 +9644,24 @@ var SS = window.SS = window.SS || {};
   // ---------- the tray ----------
   G.trayState = function () {
     if (G.build.on) return 'build';   // the Build tab (build.js)
+    if (G.copy) return 'copy';   // Copy colors and Group (spec 001, part G; ui.js)
+    if (G.group || G.groupPick) return 'group';
     if (G.sel && G.W.byUid[G.sel]) return G.paint ? 'paint' : 'piece';
     return G.tray.open ? 'catalog' : 'closed';
   };
-  G.toggleTray = function () { G.tray.open = !G.tray.open; G.focus = null; G.bubble = null; };
-  G.catalogList = function (tab) {
+  G.toggleTray = function () {
+    G.tray.open = !G.tray.open; G.focus = null; G.bubble = null;
+    if (G.tray.open && (G.save.recent || []).length) { G.tray.tab = 'recent'; G.tray.page = 0; G.tray.cur = 0; }   // it opens on Recent (spec 001, part G)
+  };
+  // tab 'recent' and 'stored' (spec 001, part G); raw leaves out what only the tray shows (for the new things dot)
+  G.catalogList = function (tab, raw) {
+    if (tab === 'recent' || tab === 'stored') {
+      var base = []; SS.TABS.forEach(function (t) { base = base.concat(G.catalogList(t, true).items); });
+      var byId = {}; base.forEach(function (it) { if (it.id) byId[it.id] = it; });
+      var its = tab === 'recent' ? (G.save.recent || []).map(function (id) { return byId[id]; }).filter(function (it) { return it && !it.away; })
+        : SS.storedItems(G).filter(function (it) { return byId[it.id] || SS.DEF[it.id]; });
+      return { items: its, total: SS.CATALOG.filter(function (d) { return !d.craft; }).length };
+    }
     var defs = SS.CATALOG.filter(function (d) { return d.tab === tab && (!d.craft || G.mode === 'sandbox' || G.save.made.indexOf(d.id) >= 0) && !SS.setLocked(G, d); });   // a neighbor's set waits for their story (spec 008)
     if (tab === 'storage') defs.sort(function (a, b) { return (a.row ? (a.row === 'kitchen' ? 1 : 2) : 0) - (b.row ? (b.row === 'kitchen' ? 1 : 2) : 0); });
     var now = SS.now();
@@ -9118,14 +9671,14 @@ var SS = window.SS = window.SS || {};
       if (d.holiday && G.mode === 'life') { if (SS.inSeason(d.holiday, now)) it.season = 'THIS SEASON'; else if (G.save.made.indexOf(d.id) < 0 && !it.stored) it.away = SS.backIn(d.holiday); }
       return it;
     });
-    if (tab === 'ours') items.unshift({ soon: true });
+    if (tab === 'ours' && !raw) items.unshift({ soon: true });
     return { items: items, total: SS.CATALOG.filter(function (d) { return !d.craft; }).length };
   };
   // taking a card: the piece comes up held in the middle of the view (buttons) or under the finger (a drag)
   G.takeCard = function (it, p) {
     if (it.soon) return;
     if (it.away) { G.toast(it.away, 1600, 'Holiday pieces are in the shop during their holiday\'s season.'); return; }
-    var d = it.def, st = G.gig ? null : G.save.stored.filter(function (s) { return s.id === d.id; })[0];
+    var d = it.def, st = G.gig ? null : it.fromStore && G.save.stored.indexOf(it.st) >= 0 ? it.st : G.save.stored.filter(function (s) { return s.id === d.id; })[0];
     if (!st && !SS.canBuy(G, it)) return;   // the shop is the catalog (spec 006, part F)
     G.deselect(); G.bubble = null;
     var inst = { id: d.id, sw: st ? st.sw : 0, props: st ? st.props !== false : true };
@@ -9136,7 +9689,6 @@ var SS = window.SS = window.SS || {};
     aimHold(at, !p);
   };
   G.startMove = function (p) { // pick a placed piece back up (Move): it lifts off, and goes back if she cancels
-    G.snapshot(); G.undo.pop();
     var orig = JSON.parse(JSON.stringify(p));
     var stack = G.W.stacked(p).map(function (q) { return JSON.parse(JSON.stringify(q)); });
     G.W.remove(p);
@@ -9195,13 +9747,13 @@ var SS = window.SS = window.SS || {};
     var H = G.hold, W = G.W;
     checkHold();
     if (!H.ok) { G.toast(H.why === 'DOORWAY' ? 'KEEP DOORWAYS CLEAR' : H.why === 'STAIRS' ? 'KEEP THE STAIRS CLEAR' : 'IT DOESN\'T FIT THERE', 1100); return false; }
-    if (H.from === 'new') G.snapshot(); else G.undo.push(JSON.stringify({ pieces: W.pieces.concat([H.orig]).concat(H.stack), stored: G.save.stored }));
+    if (H.from === 'new') G.snapshot(); else G.pushUndo(JSON.stringify({ pieces: W.pieces.concat([H.orig]).concat(H.stack), stored: G.save.stored }));
     var p = H.inst, cd = candOf(H);
     delete p.x; delete p.y; delete p.wall; delete p.host; delete p.spot;
     p.f = cd.f; p.r = SS.DEF[p.id].kind === 'wall' ? 0 : H.r;
     delete p.side; if (cd.wall) { p.wall = cd.wall; if ((cd.side || 1) < 0) p.side = -1; } else if (cd.host) { p.host = cd.host; p.spot = cd.spot; delete p.f; } else { p.x = cd.x; p.y = cd.y; }
     if (H.from === 'move') { W.add(p); H.stack.forEach(function (q) { W.add(q); }); }
-    else { W.add(p); if (H.stored) G.save.stored.splice(G.save.stored.indexOf(H.stored), 1); if (H.price) SS.payFor(G, p, H.price); }
+    else { W.add(p); if (H.stored) G.save.stored.splice(G.save.stored.indexOf(H.stored), 1); if (H.price) SS.payFor(G, p, H.price); SS.markRecent(G, p.id); }
     if (p.host) p.f = W.floorOf(p);
     SS.forgetSprite(p.uid);
     G.hold = null; G.changed(true);
@@ -9212,7 +9764,7 @@ var SS = window.SS = window.SS || {};
   }
   function cancelHold(slide) {
     var H = G.hold; if (!H) return;
-    if (H.from === 'move') { G.W.add(H.orig); H.stack.forEach(function (q) { G.W.add(q); }); G.undo.pop(); }
+    if (H.from === 'move') { G.W.add(H.orig); H.stack.forEach(function (q) { G.W.add(q); }); }
     if (slide) G.slideBack = { inst: H.inst, from: toScreen.apply(null, ghostScreen(H)), t0: performance.now() };
     G.hold = null;
   }
@@ -9248,9 +9800,9 @@ var SS = window.SS = window.SS || {};
   };
   function turnPiece(p) {
     var d = G.W.def(p); if (d.kind === 'wall') return;
-    G.snapshot();
-    var r0 = p.r || 0; p.r = (r0 + 1) % 4;
-    if (!p.host) { var ok = G.W.check({ id: p.id, f: p.f, x: p.x, y: p.y, r: p.r }, p).ok; if (!ok) { p.r = r0; G.undo.pop(); G.toast('NO ROOM TO TURN IT HERE', 1200); return; } }
+    var r0 = p.r || 0, r1 = (r0 + 1) % 4;
+    if (!p.host && !G.W.check({ id: p.id, f: p.f, x: p.x, y: p.y, r: r1 }, p).ok) { G.toast('NO ROOM TO TURN IT HERE', 1200); return; }
+    G.snapshot(); p.r = r1;
     G.changed(true);
   }
   // a craft she made: placed near where she made it if there's room (spec 006, part B, Crafts)
@@ -9293,6 +9845,7 @@ var SS = window.SS = window.SS || {};
     else if (r === 'party') SS.openPartyCard(G);   // Sandbox: a party any time, any holiday's decorations (spec 009, part C)
     else if (r === 'homes') G.menu = { kind: 'homes', cur: Math.max(0, SS.homeList(G).map(function (h) { return h.id; }).indexOf(G.save.home)), lotCur: 0 };
     else if (r === 'backup') backup();
+    else if (r === 'text') { SS.toggleBig(G); G.toast(SS.big ? 'BIGGER TEXT ON' : 'BIGGER TEXT OFF', 1200, SS.big ? 'Words in the cards, trays and bubbles are bigger.' : 'Words are back to their usual size.'); }
     else if (r === 'title') { G.changed(true); G.menu = null; G.screen = 'title'; G.titleCur = 0; }
     else if (r === 'book') SS.openBook(G);
     else if (r === 'fav') SS.openFavorites(G);
@@ -9362,6 +9915,19 @@ var SS = window.SS = window.SS || {};
       return;
     }
     var pick = SS.pick(G.lastHits || [], w[0], w[1]);
+    G.floorChip = null;
+    // Copy colors: a tap on another piece paints it the same; Group: a tap off the group ends it (spec 001, part G)
+    if (G.copy) {
+      var pc = SS.pick(G.lastHits || [], w[0], w[1], { noAgents: true });
+      if (pc && pc.piece) { if (pc.piece.uid === G.copy.src) G.toast('THESE ARE THE COLORS BEING COPIED', 1200, 'Tap another piece to paint it the same.'); else SS.pasteColors(G, pc.piece); }
+      return;
+    }
+    if (G.groupPick) { G.toast('DRAG A BOX', 1200, 'Drag a box over the floor around the pieces to move together.'); return; }
+    if (G.group) {
+      var pg = SS.pick(G.lastHits || [], w[0], w[1], { noAgents: true });
+      if (pg && pg.piece && SS.groupPieces(G).indexOf(pg.piece) >= 0) { G.toast('DRAG IT TO MOVE THE GROUP', 1000); return; }
+      SS.endGroup(G); if (pg && pg.piece) G.select(pg.piece); return;
+    }
     var playing = G.mode === 'life' && G.trayState() === 'closed' && !G.gig && !G.away;   // a gig's room is for decorating only
     if (playing) {
       G.bubble = null; G.meters = null;
@@ -9425,6 +9991,13 @@ var SS = window.SS = window.SS || {};
     if (h) { drag = { kind: 'none' }; return; }
     if (G.hold) { drag = { kind: 'hold' }; aimHold(p, false); return; }
     if (G.build.on && SS.buildDragStart(G, tileAt(p0))) { SS.buildDrag(G, tileAt(p)); drag = { kind: 'build' }; return; }   // a room box or a wall line
+    G.floorChip = null; G.press = null;
+    // Group (spec 001, part G): the box, then dragging the group by any of its pieces
+    if (G.groupPick) { var t0 = tileAt(p0); G.groupBox = { a: [t0[0], t0[1]], b: [t0[0], t0[1]] }; drag = { kind: 'groupbox' }; onDrag(p); return; }
+    if (G.group) {
+      var wg = toWorld(p0), pg = SS.pick(G.lastHits || [], wg[0], wg[1], { noAgents: true });
+      if (pg && pg.piece && SS.groupPieces(G).indexOf(pg.piece) >= 0) { SS.groupDragStart(G, tileAt(p0)); drag = { kind: 'groupmove' }; onDrag(p); return; }
+    }
     // drag a selected piece to move it straight away
     var w = toWorld(p0), pick = SS.pick(G.lastHits || [], w[0], w[1], { noAgents: true });
     if (pick && pick.piece && pick.piece.uid === G.sel) { G.startMove(pick.piece); drag = { kind: 'hold', moving: true }; aimHold(p, false); return; }
@@ -9433,6 +10006,8 @@ var SS = window.SS = window.SS || {};
   function onDrag(p) {
     if (!drag) return;
     if (drag.kind === 'hold' && G.hold) aimHold(p, false);
+    if (drag.kind === 'groupbox' && G.groupBox) { var tb = tileAt(p); G.groupBox.b = [tb[0], tb[1]]; }
+    if (drag.kind === 'groupmove' && G.group) SS.groupDragTo(G, tileAt(p));
     if (drag.kind === 'build') SS.buildDrag(G, tileAt(p));
     if (drag.kind === 'stylecard' && G.menu) G.menu.drag = { it: drag.it, at: p };
     if (drag.kind === 'pan') { G.cam.x -= (p.x - drag.last.x) / G.cam.zoom; G.cam.y -= (p.y - drag.last.y) / G.cam.zoom; drag.last = p; clampCam(); }
@@ -9448,6 +10023,8 @@ var SS = window.SS = window.SS || {};
     if (drag && drag.kind === 'creatorspin') { if (Math.abs(p.x - drag.x0) > 16 && G.menu && G.menu.kind === 'creator') G.menu.face = (G.menu.face + (p.x < drag.x0 ? 1 : 3)) % 4; drag = null; return; }
     if (drag && drag.kind === 'stylespin') { if (Math.abs(p.x - drag.x0) > 16 && G.menu && G.menu.kind === 'style') SS.spinStyle(G, p.x < drag.x0 ? 1 : -1); drag = null; return; }
     if (drag && drag.kind === 'build') { drag = null; if (p.y > G.H - SS.TRAY_H[G.trayState()]) SS.buildCancel(G); else SS.buildDragEnd(G); return; }
+    if (drag && drag.kind === 'groupbox') { drag = null; if (!G.groupBox) return; if (p.y > G.H - SS.TRAY_H[G.trayState()]) G.groupBox = null; else SS.makeGroup(G, G.groupBox); return; }
+    if (drag && drag.kind === 'groupmove') { drag = null; if (G.group && G.group.drag && p.y > G.H - SS.TRAY_H[G.trayState()]) G.group.drag.ok = false; SS.groupDragEnd(G); return; }
     if (drag && drag.kind === 'hold' && G.hold) {
       // let go to place it; if it doesn't fit, it slides back to the tray (or back where it was)
       if (p.y > G.H - SS.TRAY_H[G.trayState()]) cancelHold(true);
@@ -9455,7 +10032,30 @@ var SS = window.SS = window.SS || {};
     }
     drag = null;
   }
-  function onCancel() { if (drag && drag.kind === 'hold') cancelHold(true); if (drag && drag.kind === 'build') SS.buildCancel(G); drag = null; }
+  function onCancel() {
+    if (drag && drag.kind === 'hold') cancelHold(true); if (drag && drag.kind === 'build') SS.buildCancel(G);
+    if (drag && drag.kind === 'groupbox') G.groupBox = null;
+    if (drag && drag.kind === 'groupmove' && G.group && G.group.drag) { G.group.drag.ok = false; SS.groupDragEnd(G); }
+    drag = null;
+  }
+  // hold to grab (spec 001, part G): holding a placed piece about half a second picks it up to drag straight away; a quick
+  // tap still opens its buttons. Holding empty floor offers Clear room there, and the view still slides if she moves
+  function decorating() { return G.screen === 'home' && !G.menu && !G.confirm && !G.camera && !G.favUse && !G.build.on && !G.hold && !G.copy && !G.groupPick && !G.group && !G.sleeping && !(G.mode === 'life' && G.trayState() === 'closed' && !G.gig && !G.away); }
+  function onDown(p) {
+    G.press = null;
+    if (!decorating() || uiHit(p)) return false;
+    var w = toWorld(p), pick = SS.pick(G.lastHits || [], w[0], w[1], { noAgents: true });
+    if (pick && pick.piece) G.press = { x: p.x, y: p.y, t0: performance.now() };
+    return false;
+  }
+  function onHold(p) {
+    G.press = null;
+    if (!decorating() || uiHit(p)) return;
+    var w = toWorld(p), pick = SS.pick(G.lastHits || [], w[0], w[1], { noAgents: true });
+    if (pick && pick.piece) { G.bubble = null; G.startMove(pick.piece); drag = { kind: 'hold', moving: true }; aimHold(p, false); return true; }
+    var tl = tileAt(p);
+    if (!pick && SS.roomAt(G, G.floor, tl[0], tl[1])) { G.floorChip = { x: p.x, y: p.y, f: G.floor, t: [tl[0], tl[1]] }; return 'press'; }
+  }
   function onPinch(g) { if (G.screen !== 'home' || G.menu) return; zoomAt(g.scale, g.mid); G.cam.x -= g.dx / G.cam.zoom; G.cam.y -= g.dy / G.cam.zoom; clampCam(); }
   // raw touches for the cooking step games (hold, stir, chop), in canvas pixels
   ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'].forEach(function (ev) {
@@ -9466,7 +10066,7 @@ var SS = window.SS = window.SS || {};
       SS.cookPointer(G, ev === 'pointerdown' ? 'down' : ev === 'pointermove' ? 'move' : 'up', p);
     });
   });
-  StudioGesture.attach(cv, { tap: onTap, dragStart: onDragStart, drag: onDrag, dragEnd: onDragEnd, cancel: onCancel, pinch: onPinch, pinchEnd: snapZoom });
+  StudioGesture.attach(cv, { down: onDown, hold: onHold, holdMs: 500, tap: function (p) { G.press = null; onTap(p); }, dragStart: onDragStart, drag: onDrag, dragEnd: onDragEnd, cancel: onCancel, pinch: onPinch, pinchEnd: snapZoom });
 
   // ---------- input: buttons ----------
   function press(k) {
@@ -9504,13 +10104,30 @@ var SS = window.SS = window.SS || {};
       else if (k === 'b' || k === 'a') G.menu = { kind: 'start', cur: 2 };
       return;
     }
-    if (G.toastT && k === 'a' && !G.hold && !G.bubble) { G.toastT = null; return; }
+    if (G.toastT && k === 'a' && !G.hold && !G.bubble && !G.copy && !G.group && !G.groupPick) { G.toastT = null; return; }
     if (k === 'start') { G.openMenu(); return; }
     if (G.meters && k === 'b' && !G.bubble) { G.meters = null; return; }
     if (G.hunt && k === 'b') { G.hunt = null; G.toast('MAYBE LATER', 800); return; }
     if (G.bubble) { var b = G.bubble, nb = Math.max(1, b.actions.length); if (k === 'b') G.meters = null; if (k === 'left' || k === 'up') b.cur = (b.cur + nb - 1) % nb; if (k === 'right' || k === 'down') b.cur = (b.cur + 1) % nb; if (k === 'a') G.doBubble(b.cur); if (k === 'b') G.bubble = null; return; }
     if (G.build.on) { buildPress(k); return; }
     if (G.hold) { if (k === 'a') placeHold(); else if (k === 'b') cancelHold(false); else if (k === 'select') turnHold(); else if (DIRS[k]) moveHold(k); return; }
+    G.floorChip = null;
+    // spec 001, part G with buttons: Group's box (A starts it in the middle of the view, the D-pad stretches it, A makes the
+    // group); a group moves with the D-pad and turns with Select; Copy colors aims with the D-pad and A pastes
+    if (G.groupPick) {
+      var GB = G.groupBox;
+      if (!GB) { if (k === 'a') { var mt = tileAt({ x: W0 / 2, y: (24 + G.viewBottom) / 2 }); G.groupBox = { a: [mt[0], mt[1]], b: [mt[0], mt[1]] }; } else if (k === 'b') G.groupPick = false; else if (DIRS[k]) pan(k); return; }
+      if (DIRS[k]) { var D0g = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[k], Dg = SS.vdirInv(D0g[0], D0g[1]); GB.b = [GB.b[0] + Dg[0], GB.b[1] + Dg[1]]; }
+      if (k === 'a') SS.makeGroup(G, GB); if (k === 'b') G.groupBox = null;
+      return;
+    }
+    if (G.group) { if (DIRS[k]) SS.groupStep(G, k); if (k === 'select') SS.groupTurn(G); if (k === 'a' || k === 'b') SS.endGroup(G); return; }
+    if (G.copy) {
+      if (DIRS[k]) SS.copyAim(G, k);
+      if (k === 'a') { var tg = G.W.byUid[G.copy.target]; if (tg) SS.pasteColors(G, tg); else { SS.copyAim(G, 'right'); if (!G.copy.target) SS.copyAim(G, 'left'); } }
+      if (k === 'b') { G.copy = null; G.deselect(); }
+      return;
+    }
     if (G.focus === 'cards') {
       var T = G.tray, list = G.catalogList(T.tab).items;
       if (k === 'left') T.cur = Math.max(0, T.cur - 1); if (k === 'right') T.cur = Math.min(list.length - 1, T.cur + 1);
@@ -9650,6 +10267,12 @@ var SS = window.SS = window.SS || {};
     G.cam.fit(W0, H); G.worldCanvas = world;
     // the room a favorite will fill (or be saved from) glows: the one in the middle of the view (spec 001, part E)
     if (G.favUse) { var mt = tileAt({ x: W0 / 2, y: (24 + G.viewBottom) / 2 }), RM = SS.roomAt(G, G.floor, mt[0], mt[1]); if (RM) glows.push({ tiles: RM.tiles.map(function (k) { return k.split(',').map(Number); }), ok: true }); }
+    // Group's box and the group, and Copy colors' target (spec 001, part G)
+    var footTiles = function (p) { var fs = W.foot(p.host ? W.hostOf(p) : p), out = []; for (var x2 = fs[0]; x2 < fs[2]; x2++) for (var y2 = fs[1]; y2 < fs[3]; y2++) out.push([x2, y2]); return out; };
+    if (G.groupBox) { var gb = G.groupBox, bt = []; for (var bx = Math.min(gb.a[0], gb.b[0]); bx <= Math.max(gb.a[0], gb.b[0]); bx++) for (var by = Math.min(gb.a[1], gb.b[1]); by <= Math.max(gb.a[1], gb.b[1]); by++) bt.push([bx, by]); glows.push({ tiles: bt, ok: true }); SS.groupBoxPieces(G, gb).forEach(function (q) { if (!q.host) glows.push({ tiles: footTiles(q), sel: true }); }); }
+    if (G.group) SS.groupBase(G).forEach(function (q) { glows.push(G.group.drag ? { tiles: footTiles(q), ok: G.group.drag.ok } : { tiles: footTiles(q), sel: true }); });
+    var tgt = G.copy && W.byUid[G.copy.target];
+    if (tgt && !tgt.wall && W.floorOf(tgt) === G.floor) glows.push({ tiles: footTiles(tgt), ok: true });
     var selP = G.sel && W.byUid[G.sel];
     if (selP && !selP.wall && W.floorOf(selP) === G.floor) { var fs = W.foot(selP.host ? W.hostOf(selP) : selP), st = []; for (var sx2 = fs[0]; sx2 < fs[2]; sx2++) for (var sy2 = fs[1]; sy2 < fs[3]; sy2++) st.push([sx2, sy2]); glows.push({ tiles: st, sel: true }); }
     var hits = SS.drawScene(wc, W, { version: G.version + ':' + (G.hold ? G.hold.from : ''), floor: G.floor, walls: G.walls, t: t, look: G.look, agents: G.agents, glows: glows, ghost: ghost, sel: G.sel });
@@ -9669,7 +10292,8 @@ var SS = window.SS = window.SS || {};
       markFit(gs[0] + 30, Math.max(24, gs[1] - 10), G.hold.ok);
     } else if (G.hold) { var gq2 = ghostScreen(G.hold), gs2 = toScreen(gq2[0], gq2[1] - 26); markFit(gs2[0], gs2[1], G.hold.ok); }
     var sel = G.sel && W.byUid[G.sel];
-    if (sel && !G.paint) {
+    if (tgt) { var tq2 = G.pieceScreen(tgt); SS.R(Math.round(tq2[0]) - 4, Math.round(tq2[1]) - 14, 9, 9, '#3b2430'); SS.ICONS.paste(Math.round(tq2[0]) - 6, Math.round(tq2[1]) - 26, '#fff'); markFit(tq2[0], tq2[1] - 14, true); }
+    if (sel && !G.paint && !G.copy) {
       var sw = selTop(sel), ss = toScreen(sw[0], sw[1]);
       var chips = []; if (W.def(sel).kind !== 'wall') chips.push({ icon: 'turn', fn: function () { turnPiece(sel); } });
       chips.push({ icon: 'move', fn: function () { G.startMove(sel); } }, { icon: 'away', fn: function () { G.putAway(sel); } });
@@ -9677,8 +10301,14 @@ var SS = window.SS = window.SS || {};
     }
     // the hint line
     var hint = G.build.on ? '' : G.hold ? (G.hold.ok ? 'DRAG TO MOVE · TAP IT TO TURN · OK PLACES' : (G.hold.why === 'DOORWAY' ? 'KEEP DOORWAYS CLEAR' : G.hold.why === 'NEEDS A WINDOW' ? 'CURTAINS GO ON A WINDOW' : G.hold.why === 'STAIRS' ? 'KEEP THE STAIRS CLEAR' : 'IT DOESN\'T FIT HERE'))
+      : G.copy ? 'TAP A PIECE TO PAINT IT THE SAME' : G.groupPick ? (G.groupBox ? 'LET GO TO MAKE THE GROUP' : 'DRAG A BOX OVER THE PIECES') : G.group ? (G.group.drag && !G.group.drag.ok ? 'IT DOESN\'T FIT HERE' : 'DRAG ONE TO MOVE THEM ALL')
       : G.trayState() === 'catalog' ? 'DRAG A PIECE INTO THE ROOM' : G.trayState() === 'closed' && G.mode === 'life' && !G.away ? 'TAP THE FLOOR TO WALK · TAP THINGS TO DO' : G.sel ? 'TAP A SWATCH · PAINT ANY PART' : '';
-    if (hint && !G.menu) SS.txt(hint, W0 / 2, H - trayH - 12, 'rgba(255,241,226,.85)', 5, 'center');
+    if (hint && !G.menu) SS.txt(hint, W0 / 2, H - trayH - 12, 'rgba(255,241,226,.85)', 5, 'center', 196);
+    // holding a piece: a ring fills around the finger until it lifts (hold to grab, spec 001, part G)
+    if (G.press) { var pk = (now - G.press.t0) / 500; if (pk > 1.2) G.press = null; else if (pk > .2) { c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 2; c.beginPath(); c.arc(G.press.x, G.press.y, 9, -Math.PI / 2, -Math.PI / 2 + Math.min(1, pk) * Math.PI * 2); c.stroke(); c.lineWidth = 1; } }
+    // a long press on the floor: Clear room, right there
+    if (G.floorChip && !G.menu) SS.drawFloorChip(G, G.floorChip);
+    if (G.tray.peek && G.trayState() !== 'catalog') SS.peekCards(G, null, []);
     // the charger hunt's hint: a bouncing marker over the spot, the first time (spec 006, part D)
     SS.huntMarks(G).forEach(function (hm, i) {
       if (hm.f !== G.floor) return;
@@ -9757,6 +10387,7 @@ var SS = window.SS = window.SS || {};
           if (!G.gig && !G.away) SS.bookTick(G);
           SS.knockTick(G);
         }
+        slideStep();
         if (G.zoomTo) { G.cam.zoom += (G.zoomTo - G.cam.zoom) * .3; if (Math.abs(G.zoomTo - G.cam.zoom) < .01) { G.cam.zoom = G.zoomTo; G.zoomTo = null; } }
         if (!G.gig && !G.away) SS.updateAgents(G, dt);   // during a gig she's in their room; her home waits as it was
         if (G.menu && G.menu.kind === 'cook') SS.cookTick(G, dt);
@@ -9772,8 +10403,9 @@ var SS = window.SS = window.SS || {};
   }
 
   // save on close (studio-bible/saves.md)
-  window.addEventListener('pagehide', function () { if (G.screen === 'home' && G.save) G.changed(true); });
-  document.addEventListener('visibilitychange', function () { if (document.hidden && G.screen === 'home' && G.save) G.changed(true); });
+  function closing() { if (G.group && G.group.drag) { G.group.drag.ok = false; SS.groupDragEnd(G); } if (G.screen === 'home' && G.save) G.changed(true); }
+  window.addEventListener('pagehide', closing);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) closing(); });
 
   // ---------- start ----------
   SS.loadAll();

@@ -11,13 +11,27 @@
 //     pinchEnd()
 //     cancel()             a drag stopped by a second finger or a cancelled touch
 //     wheel(g)             mouse wheel or trackpad on a computer: the same g as pinch
+//     hold(p)              the finger stayed down without moving for holdMs (default 500): return true to turn it into a
+//                          drag at once (moves then call drag, the lift calls dragEnd, and dragStart is never called),
+//                          'press' to keep it from counting as a tap (a move past the slop still starts a drag), or
+//                          nothing to carry on as if it never happened. Added Nov 30, 2026 (Sarah's Sim, hold to grab).
+//     holdMs               how long a hold is, in ms
 //   })
 // attach returns {dragging(), busy()}: whether a drag, or any gesture, is under way.
 (function () {
   var SLOP = 4;   // canvas px a finger may wander and still count as a tap
 
   function attach(cv, o) {
-    var pts = {}, mode = null, start = null, last = null, pinchLast = null;
+    var pts = {}, mode = null, start = null, last = null, pinchLast = null, holdTimer = null;
+    function stopHold() { if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; } }
+    function startHold() {
+      stopHold(); if (!o.hold) return;
+      holdTimer = setTimeout(function () {
+        holdTimer = null; if (mode !== 'press') return;
+        var r = o.hold(start);
+        if (r === true) mode = 'drag'; else if (r === 'press') mode = 'held';
+      }, o.holdMs || 500);
+    }
     function local(e) {
       var r = cv.getBoundingClientRect();
       return { x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height };
@@ -31,11 +45,13 @@
       var p = local(e); pts[e.pointerId] = p;
       var t = two();
       if (t) {
+        stopHold();
         if (mode === 'drag' && o.cancel) o.cancel();
         mode = 'pinch'; pinchLast = pinchState(t); return;
       }
       mode = 'press'; start = p; last = p;
       if (o.down && o.down(p)) { mode = 'drag'; if (o.dragStart) o.dragStart(p, p); }
+      else startHold();
     }
     function onMove(e) {
       if (!(e.pointerId in pts)) return;
@@ -46,13 +62,15 @@
         if (o.pinch) o.pinch({ scale: s.d / pinchLast.d, dx: s.mx - pinchLast.mx, dy: s.my - pinchLast.my, mid: { x: s.mx, y: s.my } });
         pinchLast = s; return;
       }
-      if (mode === 'press' && Math.hypot(p.x - start.x, p.y - start.y) > SLOP) { mode = 'drag'; if (o.dragStart) o.dragStart(start, p); }
+      if ((mode === 'press' || mode === 'held') && Math.hypot(p.x - start.x, p.y - start.y) > SLOP) { stopHold(); mode = 'drag'; if (o.dragStart) o.dragStart(start, p); }
       if (mode === 'drag' && o.drag) o.drag(p);
       last = p;
     }
     function onUp(e) {
       if (!(e.pointerId in pts)) return;
       var p = local(e); delete pts[e.pointerId];
+      stopHold();
+      if (mode === 'held') { mode = null; return; }
       if (mode === 'pinch') { if (!two()) { if (Object.keys(pts).length === 0) { mode = null; if (o.pinchEnd) o.pinchEnd(); } else { mode = 'after'; if (o.pinchEnd) o.pinchEnd(); } } return; }
       if (mode === 'after') { if (!Object.keys(pts).length) mode = null; return; }
       if (e.type === 'pointercancel') { if (mode === 'drag' && o.cancel) o.cancel(); mode = null; return; }
