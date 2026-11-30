@@ -205,7 +205,7 @@
       a.speed = who === 'dot' ? 1.5 : 2; a.delay = i * .9; a.into = into; a.guest = true; a.wait = 0;
       if (!lead) lead = a;
       // a small holiday gift from each guest, once per party day (saved)
-      if (r.gave.indexOf(who) < 0) { var id = giftFor(G, Pt.hol); if (id) { r.gave.push(who); G.save.stored.push({ id: id, sw: 0, props: true }); if (G.save.made.indexOf(id) < 0) G.save.made.push(id); got.push(SS.DEF[id].name.toLowerCase()); Pt.gifts.push({ who: who, id: id }); } }
+      if (r.gave.indexOf(who) < 0) { var id = giftFor(G, Pt.hol); if (id) { r.gave.push(who); G.save.stored.push({ id: id, sw: 0, props: true }); SS.markNew(G, id); if (G.save.made.indexOf(id) < 0) G.save.made.push(id); got.push(SS.DEF[id].name.toLowerCase()); Pt.gifts.push({ who: who, id: id }); } }
     });
     if (g.dog) { var d = SS.addAgent(G, g.dog, 'dog', 0, start[0], start[1]); d.speed = 2.6; d.delay = .4; d.into = into; d.guest = true; d.follow = lead; d.wait = 0; }
     var they = g.people.length > 1;

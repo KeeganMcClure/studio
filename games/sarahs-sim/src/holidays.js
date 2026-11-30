@@ -206,7 +206,7 @@
   };
   SS.placeDressing = function (G, id, o) { return place(G, id, o, SS.partyKey(SS.now())); };
   // tap any day-dressing piece to keep it: it joins her catalog for free (spec 009, part B)
-  SS.keepDressing = function (G, p) { p.dress = null; if (G.save.made.indexOf(p.id) < 0) G.save.made.push(p.id); G.changed(true); };
+  SS.keepDressing = function (G, p) { p.dress = null; if (G.save.made.indexOf(p.id) < 0) { G.save.made.push(p.id); SS.markNew(G, p.id); } G.changed(true); };
   // put a day-dressing piece near something, on a wall, a table or the floor; it's marked as dressing for that day
   function place(G, id, o, k) {
     var W = G.W, near = o.near ? (typeof o.near === 'number' ? W.byUid[o.near] : W.pieces.filter(function (p) { return p.id === o.near; })[0]) : null;
@@ -235,7 +235,7 @@
     var p = { id: id, sw: 0, props: true };
     if (SS.DEF[id].kind === 'wall') { if (!SS.placeNear(G, id, W.pieces.filter(function (q) { return q.id === 'christmas-tree'; })[0] || W.pieces[0])) {} }
     else { p.f = spot.f; p.x = spot.x; p.y = spot.y; p.r = 0; if (W.check(p).ok) W.add(p); else SS.placeNear(G, id, W.pieces[0]); }
-    if (S.made.indexOf(id) < 0) S.made.push(id);
+    if (S.made.indexOf(id) < 0) { S.made.push(id); SS.markNew(G, id); }
     G.changed(true);
     G.toast('A GIFT: ' + SS.DEF[id].name.toUpperCase(), 2600, 'It\'s yours to keep and place anywhere.');
   };

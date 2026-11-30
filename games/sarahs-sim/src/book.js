@@ -156,7 +156,7 @@
   };
   var TABS = CH.map(function (c) { return { k: c.k, col: c.col }; }).concat([{ k: 'notes', col: '#c9a27a' }, { k: 'photos', col: '#5d7fa6' }]);
   SS.BOOK_TABS = TABS.map(function (t) { return t.k; });
-  SS.openBook = function (G, tab, page) { G.bubble = null; G.toastT = null; G.menu = { kind: 'book', tab: tab || 'cats', page: page || 0 }; };
+  SS.openBook = function (G, tab, page) { G.bubble = null; G.toastT = null; if (SS.bookSeen) SS.bookSeen(); G.menu = { kind: 'book', tab: tab || 'cats', page: page || 0 }; };
   SS.bookPages = function (G, tab) {
     if (tab === 'notes') return Math.max(1, Math.ceil(foundNotes().length / 6));
     if (tab === 'photos') return Math.max(1, Math.ceil(SS.book().photos.length / 4));

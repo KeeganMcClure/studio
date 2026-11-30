@@ -588,7 +588,7 @@
     var left = ids.filter(function (id) { return shown.indexOf(id) < 0; });
     if (!left.length) { shown.length = 0; left = ids.slice(); }
     var id = left[Math.floor(Math.random() * left.length)]; shown.push(id);
-    if (S.made.indexOf(id) < 0) S.made.push(id);
+    if (S.made.indexOf(id) < 0) { S.made.push(id); SS.markNew(G, id); }
     var placed = SS.placeNear(G, id, near);
     G.changed(true, true);
     G.toast((SS.DEF[id].name).toUpperCase() + '!', 2200, placed ? 'IT\'S UP NEARBY, AND IN YOUR OURS TAB.' : 'IT\'S IN YOUR OURS TAB.');

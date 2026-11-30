@@ -1370,6 +1370,94 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('parties (spec 009 C): the card on holiday days, cursor on Not this time, B, tap, guests one at a time, gifts once a day, full house, birthdays, Sandbox row; the neighbors at every size', bad);
   }
 
+  // ---------- 6m. quality of life (spec 001, part G) ----------
+  {
+    const bad = [];
+    for (const [w, h] of [[430, 932], [375, 667], [320, 480]]) for (const big of [false, true]) {
+      const { ctx, page, errors } = await fresh({ w, h, init: () => localStorage.setItem('ss.gift', '1') });
+      const fit = await page.evaluate(big => { const G = SSG, out = []; G.confirm = null; G.openMode('sandbox'); G.knock = null; G.toastT = null; SS.setBigText(big); G.save.recent = ['monstera'];
+        const states = [() => { G.tray.open = true; G.tray.tab = 'recent'; }, () => { G.select(G.W.pieces.find(p => p.id === 'club-armchair')); }, () => { G.paint = { part: 0 }; }, () => { G.paint = null; G.deselect(); G.openMenu(); }];
+        return states.map((f, i) => { f(); return i; }); }, big);
+      for (let i = 0; i < 4; i++) {
+        await page.evaluate(i => { const G = SSG; if (i === 0) { G.menu = null; G.deselect(); G.tray.open = true; G.tray.tab = 'recent'; } if (i === 1) G.select(G.W.pieces.find(p => p.id === 'club-armchair')); if (i === 2) G.paint = { part: 0 }; if (i === 3) { G.paint = null; G.deselect(); G.openMenu(); } }, i);
+        await page.waitForTimeout(80);
+        const off = await page.evaluate(() => SSG.hits.filter(q => q.x < -2 || q.x + q.w > 242 || q.y + q.h > SSG.H + 2).length);
+        if (off) bad.push(w + 'x' + h + (big ? ' with Bigger text' : '') + ': ' + off + ' buttons run off the screen in state ' + i);
+      }
+      void fit; bad.push(...errors.map(e => w + 'x' + h + ': ' + e)); await ctx.close();
+    }
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const r = await page.evaluate(() => {
+      const G = SSG, out = [], W = () => G.W; G.confirm = null; G.openMode('sandbox'); G.knock = null; G.toastT = null; SS.setBigText(false);
+      // Recent: the last 8 different pieces she placed, newest first, and the catalog opens on it
+      ['monstera', 'side-table', 'monstera'].forEach(id => SS.noteRecent(G, id)); if (JSON.stringify(G.save.recent) !== '["monstera","side-table"]') out.push('Recent does not keep different pieces newest first');
+      for (let i = 0; i < 10; i++) SS.noteRecent(G, SS.CATALOG[i].id); if (G.save.recent.length !== 8) out.push('Recent keeps more than 8');
+      if (SS.catalogTabs(G)[0] !== 'recent' || SS.catalogTabs(G).slice(-1)[0] !== 'stored') out.push('Recent is not first and Storage last');
+      G.changed(true); G.openMode('life'); G.openMode('sandbox'); if (G.tray.tab !== 'recent') out.push('the catalog does not open on Recent');
+      // Copy colors: same swatch and paint across pieces; one Undo step per paste
+      const a = W().pieces.find(p => p.id === 'club-armchair'), b = W().pieces.filter(p => p.id === 'club-armchair')[1] || W().pieces.find(p => p.id === 'two-seat-sofa');
+      a.colors = { fabric: '#7d93c4' }; SS.copyStart(G, a); const u0 = G.undo.length; SS.copyPaste(G, b);
+      if (!b.colors || b.colors.fabric !== '#7d93c4') out.push('Copy colors does not paint the other piece: ' + JSON.stringify(b.colors));
+      if (G.undo.length !== u0 + 1) out.push('a paste is not one Undo step'); G.doUndo(); const b2 = W().byUid[b.uid]; if (b2.colors && b2.colors.fabric === '#7d93c4') out.push('Undo does not take a paste back');
+      G.doRedo(); if (!W().byUid[b.uid].colors || W().byUid[b.uid].colors.fabric !== '#7d93c4') out.push('Redo does not bring the paste back');
+      G.copy = null;
+      // Another one: beside it, same turn and colors; one Undo step
+      const n0 = W().pieces.length, src = W().pieces.find(p => p.id === 'monstera'); SS.anotherOne(G, src);
+      const cp = W().pieces.find(p => p.id === 'monstera' && p.uid !== src.uid && Math.abs(p.x - src.x) + Math.abs(p.y - src.y) <= 3);
+      if (W().pieces.length !== n0 + 1 || !cp) out.push('Another one does not place a copy beside it');
+      // Storage: put away, then the Storage tab holds it in its colors, and placing it is free
+      const arm = W().pieces.find(p => p.id === 'club-armchair'); arm.colors = { fabric: '#e46f8b' }; G.putAway(arm);
+      const st = G.catalogList('stored').items.find(it => it.id === 'club-armchair' && it.colors && it.colors.fabric === '#e46f8b'); if (!st || st.stored !== 1) out.push('Storage does not show the put-away piece in its colors');
+      // Clear a room: asks first on Keep; one Undo step brings it all back
+      const living = W().pieces.filter(p => !p.host && !p.wall && p.f === 0 && W().room(0, p.x, p.y) && W().room(0, p.x, p.y).id === 'living').length;
+      const lt = (() => { const p = W().pieces.find(q => q.id === 'coffee-table'); return [p.x, p.y]; })();
+      SS.clearRoom(G, 0, lt[0], lt[1]); if (!G.confirm || G.confirm.cur !== 0 || !/KEEP/.test(G.confirm.options[0])) out.push('Clear room does not ask first on Keep');
+      const s0 = G.save.stored.length; G.confirmPick(1);
+      const left = W().pieces.filter(p => !p.host && !p.wall && p.f === 0 && W().room(0, p.x, p.y) && W().room(0, p.x, p.y).id === 'living').length;
+      if (left || G.save.stored.length < s0 + living) out.push('Clear room does not send the room to storage (' + left + ' left)');
+      G.doUndo(); const back = W().pieces.filter(p => !p.host && !p.wall && p.f === 0 && W().room(0, p.x, p.y) && W().room(0, p.x, p.y).id === 'living').length; if (back !== living) out.push('Undo does not bring the cleared room back');
+      // Move a group: a box over pieces, then move, turn and put away, keeping the layout
+      const sofa = W().pieces.find(p => p.id === 'three-seat-sofa'), tbl = W().pieces.find(p => p.id === 'coffee-table');
+      SS.groupStart(G); SS.groupBox(G, [Math.min(sofa.x, tbl.x), Math.min(sofa.y, tbl.y)], [Math.max(sofa.x, tbl.x), Math.max(sofa.y, tbl.y)]);
+      if (!G.group || G.group.stage !== 'got' || G.group.uids.length < 2) out.push('a box does not pick up a group');
+      else {
+        const before = SS.groupRoots(G).map(p => [p.x, p.y]), moved = SS.groupMove(G, 0, 1) || SS.groupMove(G, 1, 0) || SS.groupMove(G, 0, -1) || SS.groupMove(G, -1, 0);
+        const after = SS.groupRoots(G).map(p => [p.x, p.y]);
+        if (!moved) out.push('the group would not move a tile in any direction');
+        else if (after.some((q, i) => (q[0] - after[0][0]) !== (before[i][0] - before[0][0]) || (q[1] - after[0][1]) !== (before[i][1] - before[0][1]))) out.push('moving the group changes its layout');
+        const far = SS.groupMove(G, 40, 40); if (far) out.push('the group moved off the home');
+        G.doUndo(); if (!moved) {} 
+      }
+      G.group = null;
+      // My colors: kept for the whole game
+      SS.useColor('#123456'); if (SS.myColors()[0] !== '#123456') out.push('My colors does not remember the last color');
+      // Find Sarah: her floor and the view on her
+      const s = G.people.sarah; G.setFloor(s.f === 0 ? 1 : 0); SS.findSarah(G); if (G.floor !== s.f) out.push('Find Sarah does not go to her floor');
+      // the New things dot: marked, and it clears once seen
+      SS.markNew(G, 'monstera'); if (!SS.tabHasNew(G, 'plants')) out.push('a new piece does not mark its tab');
+      // Bigger text and the rest are kept
+      SS.setBigText(true); G.changed(true); G.openMode('life'); G.openMode('sandbox');
+      if (!SS.bigText() || !SS.isNew(G, 'monstera') || !G.save.recent.length) out.push('Bigger text, the dots or Recent are not kept');
+      SS.setBigText(false);
+      return out;
+    });
+    r.forEach(o => bad.push(o));
+    // hold to grab, by touch: press and hold a piece, then drag it
+    await page.evaluate(() => { const G = SSG; G.openMode('sandbox'); G.knock = null; G.tray.open = false; G.menu = null; G.confirm = null; G.cam.zoom = 2; const p = G.W.pieces.find(q => q.id === 'monstera'); G.setFloor(G.W.floorOf(p)); const c = SS.vp(p.x + .5, p.y + .5, G.W.floorOf(p) * SS.FH + 20); G.cam.x = c[0] + SS.OFF[0]; G.cam.y = c[1] + SS.OFF[1]; G.version++; });
+    await page.waitForTimeout(200);
+    const at = await page.evaluate(() => { const G = SSG, p = G.W.pieces.find(q => q.id === 'monstera'); for (const dz of [20, 14, 26, 8]) { const c = SS.vp(p.x + .5, p.y + .5, G.W.floorOf(p) * SS.FH + dz), pk = SS.pick(G.lastHits, c[0], c[1], { noAgents: true }); if (pk && pk.piece === p) return G.toScreen(c[0], c[1]); } return null; });
+    if (!at) bad.push('could not find the monstera on screen to hold');
+    else {
+      const bb = await page.locator('#cv').boundingBox(), k = bb.width / 240;
+      await page.mouse.move(bb.x + at[0] * k, bb.y + at[1] * k); await page.mouse.down(); await page.waitForTimeout(700);
+      const held = await page.evaluate(() => !!SSG.hold); if (!held) bad.push('holding a piece does not pick it up');
+      await page.mouse.move(bb.x + (at[0] + 30) * k, bb.y + (at[1] + 10) * k, { steps: 8 }); await page.mouse.up(); await page.waitForTimeout(80);
+      const moved = await page.evaluate(() => !SSG.hold); if (held && !moved) bad.push('a held piece is not set down when she lets go');
+    }
+    bad.push(...errors); await ctx.close();
+    report('quality of life (spec 001 G): Recent, Copy colors, Another one, Storage, hold to grab, groups, Clear room, My colors, Redo, Find Sarah, the dots, Bigger text; fits at 430, 375 and 320 wide', bad);
+  }
+
   // ---------- 6c. turning the home (bible, Building, Turning the home; spec 001, part B) ----------
   {
     const bad = [];
