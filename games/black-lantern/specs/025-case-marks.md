@@ -16,7 +16,7 @@ What each mark is, and which case reads it, is part of the secret story. This sp
 | --- | --- |
 | How much of Season 2 is one story (Nov 25) | Every case builds on the others; the agency arc is the spotlight |
 | Any order? (Nov 25) | Yes: any order, and each case marks the ones after it |
-| How you see a mark (Nov 29) | Waiting on Keegan's card. This spec is written with the recommended pick, the red string on the board (step 4); the PR is updated if the pick changes |
+| How you see a mark (Nov 30) | A red string on the board, with a `TIED TO` line (step 4) |
 
 ## Bible sections this spec relies on
 
@@ -72,7 +72,7 @@ Every mark belongs to one of four kinds. The kind is public; what the mark means
 - **Not a surprise loss:** a choice that sets a mark plays as normal. The game doesn't flag "this will matter later." That's the dread. But a choice that closes something in this case still follows the usual Go on / Not yet rule (Gameplay loop; `studio-bible/play.md`).
 - **Game over:** a reopened case clears only the marks it set itself, since you haven't closed it. Marks from other closed cases stay.
 
-### 4. Seeing a mark on the board (recommended pick; see Keegan's calls)
+### 4. Seeing a mark on the board (Keegan picked Nov 30)
 
 - When the board opens and a card's case reads a mark set by a closed case, a **red string** runs from the closed case's keepsake (spec 024) to that card's pin. One string for each earlier case that marked it, so a card can have two or three.
 - The card's description box gets one line under the hook: `TIED TO: GOOD MANNERS` (the earlier case's title, or `LANTERN nn`). Two earlier cases read `TIED TO: GOOD MANNERS · LOT 83`. It never says what the mark is.
