@@ -91,7 +91,8 @@ Finished items move to `todo-archive.md` next to this file (since Nov 23, 2026),
     Done Nov 25: the Season 2 section is in Story, with Keegan's seven calls from Nov 25.
   - [x] Season 2 readiness 2 of 7: spec for how cases mark each other (what a closed case carries into later ones, in any order) and the save fields it needs
     Done Nov 29: spec 025 sets how cases leave marks on each other: four kinds, how many each case sets and reads, no dead ends, the red string on the board, and one new save field.
-  - [ ] Season 2 readiness 3 of 7: spec for the reality shift tools any case can use (rooms that change, wrong doors, scenes out of order, garbled names and faces), with the rule that a shift never strands the party
+  - [x] Season 2 readiness 3 of 7: spec for the reality shift tools any case can use (rooms that change, wrong doors, scenes out of order, garbled names and faces), with the rule that a shift never strands the party
+    Done Nov 30: spec 026 sets the six shift tools (changed room, wrong door, loop, out of order, lost time, garble), the never-stranded and always-readable rules, and one new save field.
   - [x] Season 2 readiness 4 of 7: art direction for the yellow creep and Carcosa, with a mockup Keegan approves, and the palette accents added to Art
     Done Nov 25: Keegan approved the Season 2 look mockup; its rules and colors are in Art → Season 2 look.
   - [ ] Season 2 readiness 5 of 7: the Developer writes Season 2's secret story (agency arc, 9 personal arcs, home scene touches) in `story/`, from Keegan's notes, and reports only "fits" or what's needed
@@ -100,6 +101,7 @@ Finished items move to `todo-archive.md` next to this file (since Nov 23, 2026),
 - [ ] Seasonal case board, Season 1 (spec 024): keepsakes for each Season 1 case and the Season 1 season pieces, the leaves and lantern moving, Big Hat's changing note, and the save step that remembers each closed case's spot
 - [ ] Seasonal case board, Season 2 (spec 024, step 8): Season 2's board colors, season pieces, motion, the board acting wrong and Big Hat's notes, built with Season 2's art kits (Season 2 readiness 7); each Season 2 case spec names its keepsake
 - [ ] Case marks (spec 025): the marks machinery for Season 2: each case's sets and reads lists, the season's mark list, the red string and TIED TO line on the board, the thread icon in the Case file, one new save step and the build check. With Season 2, after Season 1's finale
+- [ ] Reality shift tools (spec 026): map states, the exit table, the loop breaker, early scenes, lost time and garble, with the never-stranded build check, one new save step and a stand-in test case. With Season 2, after Season 1's finale
 
 ## Bugs
 
