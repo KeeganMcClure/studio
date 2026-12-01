@@ -2,6 +2,40 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 1, 2026: bug fix, a new outfit didn't show in the home (Dev)
+
+Keegan's report: after picking a new outfit on the Style screen and going back to the house, Sarah still wore the old one.
+
+### What was wrong
+
+- Style was already changing her real outfit (not a copy), and the save was already running, so the outfit was kept through a reload.
+- The problem was the small sprite in the home. It was still a fixed drawing that never looked at her outfit, so it always showed the same clothes. Making it read the outfit is spec 002 part F, which was listed under What's left on Nov 26.
+
+### What was built
+
+- **The map sprite wears what Style says** (spec 002, part F): Sarah and Keegan in the home now wear their Style hair, top, coat, dress, bottoms, shoes and cap, in each piece's swatch colors. The change shows the moment Style closes, and after a reload.
+  - It's drawn in every pose: standing, walking, front and back, sitting on a chair, at a desk seen from behind, cross-legged on a cushion, and the head in bed.
+  - The Find Sarah face in the top bar shows her current hairstyle.
+  - Sarah's hairstyles on the map: pinned up, loose bob, long curls and ponytail. Keegan's are buzz cut, short crop and bald, in his chosen hair color. A cap hides her bun.
+  - The ORANGE ROCKS tee shows its print as a small light patch, front and back (spec 002, Prints).
+  - New memory book snapshots keep what they were wearing.
+- *Claude defaults:* with no top on, the map sprite wears a plain white tee. With no bottom on, it wears plain grey shorts. With no shoes on, the feet are bare.
+
+### Deviations and what's left
+
+- Sarah in the home now starts in the ORANGE ROCKS tee, not the rose cardigan, because that's her starting Style outfit. Keegan now starts in jeans, not jean shorts, for the same reason.
+- Memory book snapshots taken before today still show the old fixed clothes.
+- Part F isn't finished:
+  - Paint and patterns will show on the map once parts C and D are built.
+  - The "everyday" and "sleep" outfits aren't built yet.
+  - Side facings are the front view flipped, as every map sprite already is.
+
+### Checks
+
+- `npm run check` passes. The outfits section now also checks two things:
+  - a new outfit and hairstyle change Sarah's sprite in the home straight away;
+  - after a page reload she's still wearing them, in Style and in the home.
+
 ## Nov 30, 2026: quality of life for decorating (Dev)
 
 Spec 001, part G (Keegan's picks, Nov 29). These are small changes to existing screens, so no new mockups.

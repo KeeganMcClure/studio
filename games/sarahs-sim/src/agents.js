@@ -6,6 +6,8 @@
 //   bar over her head shows how long is left. One action at a time, up to 3 lined up. Tapping anywhere else stops it.
 (function () {
   var FH = SS.FH;
+  // what Sarah or Keegan wears on the map: their Style outfit, read fresh every frame (spec 002, part F); null for anyone else
+  SS.mapOutfit = function (who) { var G = SS.G; return G && G.save && SS.outfitOf && (who === 'sarah' || who === 'keegan') ? SS.outfitOf(G, who) : null; };
   function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
   function rand(a, b) { return a + Math.random() * (b - a); }
 
@@ -31,7 +33,7 @@
           fc = { flip: vd[0] < 0 || vd[1] > 0, back: away };
           var ch = SS.G.W.byUid[a.on]; if (away && ch && /desk-chair/.test(ch.id)) chairBack = ch;
         }
-        a.top = SS.person(c, a.who, p[0], p[1], { pose: pose, back: fc.back, flip: fc.flip, t: performance.now(), arms: walking || sitMode === 'back' ? null : a.arms, seatH: a.z || 0, sit: sitMode });
+        a.top = SS.person(c, a.who, p[0], p[1], { outfit: SS.mapOutfit(a.who), pose: pose, back: fc.back, flip: fc.flip, t: performance.now(), arms: walking || sitMode === 'back' ? null : a.arms, seatH: a.z || 0, sit: sitMode });
         a.sitMode = pose === 'sit' ? (sitMode || ((a.z || 0) < 9 ? 'low' : 'front')) : null;
         if (chairBack && a.top !== undefined) drawChairBack(c, chairBack, a.top + (SS.SIT_BODY[a.who] || SS.SIT_BODY.sarah).hip - 12);   // the desk chair's back over the lower back
       }
@@ -71,7 +73,7 @@
     var feet = M.wp(u, d.d - .2), fv = SS.vxy(feet[0], feet[1]), headNear = hv[0] + hv[1] > fv[0] + fv[1];
     var ramp = d.parts.some(function (q) { return q[0] === 'quilt'; }) ? M.ramp('quilt') : StudioIso.ramp(a.who === 'sarah' ? '#c9636b' : '#3c6a55');
     var mound = function () { SS.I.box(c, vr[0], vr[1], vr[2] - vr[0], vr[3] - vr[1], 4, Z + top, [ramp[0], ramp[1], ramp[2]], { hi: false }); };
-    var hp = SS.vp(hw[0], hw[1], Z + top + 1), img = SS.headImg(a.who, headNear, null), dx = Math.round(hp[0] - img.width / 2), dy = Math.round(hp[1] - img.height + 4);   // sunk into the pillow, the covers up to the chin
+    var hp = SS.vp(hw[0], hw[1], Z + top + 1), img = SS.headImg(a.who, headNear, SS.wornKey(SS.mapOutfit(a.who))), dx = Math.round(hp[0] - img.width / 2), dy = Math.round(hp[1] - img.height + 4);   // sunk into the pillow, the covers up to the chin
     var head = function () {
       c.save();
       if (headNear) { // the headboard stands between her and the pillow: show only what rises over it

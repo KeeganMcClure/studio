@@ -96,7 +96,7 @@
     W.pieces.forEach(function (p) { var h = p.host && W.hostOf(p); while (h && !keep[p.uid]) { if (keep[h.uid]) keep[p.uid] = 1; h = h.host && W.hostOf(h); } });
     var pieces = W.pieces.filter(function (p) { return keep[p.uid]; }).map(function (p) { var q = {}; for (var k in p) if (k !== 'work') q[k] = p[k]; return JSON.parse(JSON.stringify(q)); });
     var agents = (G.agents || []).filter(function (a) { return a.f === f.f && Math.abs(a.x - f.x) < 4.5 && Math.abs(a.y - f.y) < 4.5; }).map(function (a) {
-      return { kind: a.kind, who: a.who, x: a.x, y: a.y, z: a.z || 0, pose: a.path && a.path.length ? 'stand' : a.pose, flip: !!a.flip, back: false, on: a.on || null, arms: a.arms || null };
+      return { kind: a.kind, who: a.who, x: a.x, y: a.y, z: a.z || 0, pose: a.path && a.path.length ? 'stand' : a.pose, flip: !!a.flip, back: false, on: a.on || null, arms: a.arms || null, outfit: a.kind === 'person' && SS.mapOutfit(a.who) ? JSON.parse(JSON.stringify(SS.mapOutfit(a.who))) : null };
     });
     return { home: G.save.home, data: SS.builtData(G), f: f.f, x: f.x, y: f.y, k: SS.view.k, pieces: pieces, agents: agents, xmas: !!G.xmasDay, looks: SS.curLooks(G) };
   }
@@ -119,7 +119,7 @@
         draw: function (c, p) {
           if (a.kind === 'cat') SS.cat(c, a.who, p[0], p[1], { pose: a.pose === 'walk1' || a.pose === 'walk2' ? 'sit' : a.pose, flip: a.flip, hat: r.xmas });
           else if (a.pose === 'bath') SS.bathPerson(c, p[0], p[1] - 7, { flip: a.flip, t: 0 });
-          else SS.person(c, a.who, p[0], p[1], { pose: a.pose === 'walk1' || a.pose === 'walk2' ? 'stand' : a.pose, flip: a.flip, t: 0, arms: a.arms, seatH: a.z });
+          else SS.person(c, a.who, p[0], p[1], { outfit: a.outfit || null, pose: a.pose === 'walk1' || a.pose === 'walk2' ? 'stand' : a.pose, flip: a.flip, t: 0, arms: a.arms, seatH: a.z });
         } };
     });
     var cv = document.createElement('canvas'); cv.width = SS.WORLD[0]; cv.height = SS.WORLD[1];
