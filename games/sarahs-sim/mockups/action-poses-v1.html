@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Action poses v1</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
+<style>
+body{margin:0;background:#22171f;color:#fff1e2;font:10px "Press Start 2P",monospace;padding:24px;width:1400px}
+h1{font-size:14px;margin:0 0 6px} .sub{font-size:9px;color:#e8b8b0;margin:0 0 18px;line-height:1.7;width:1340px}
+.grid{display:grid;grid-template-columns:repeat(4,336px);gap:14px}
+.cell canvas{background:#2a1b24;display:block;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:8px}
+.cell div{margin-top:8px;font-size:9px;color:#ffd56b;line-height:1.6;min-height:28px} .cell span{color:#e8b8b0}
+h2{font-size:12px;margin:28px 0 12px}
+.row{display:flex;gap:24px;align-items:flex-start}
+.row canvas{flex:none;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:8px}
+ul{margin:0;padding:0 0 0 16px;font-size:9px;line-height:2;color:#fff1e2} li span{color:#ffd56b}
+table{border-collapse:collapse;font-size:9px;line-height:1.8;width:1340px} td,th{border-bottom:1px solid #4a3340;padding:6px 10px;text-align:left;vertical-align:top} th{color:#ffd56b;font-weight:normal}
+.k{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px;border:1px solid #3b2430}
+</style></head><body>
+<h1>SARAH'S SIM · ACTION POSES V1 · BATCH 1</h1>
+<p class="sub">Hug, kiss, eat at the table, pet a cat, give a cat a treat. Shown 3x, playing at the game's beat (4 beats a second). The people are today's map sprites wearing Style outfits; only the arms, the kneel, the eyes and the kiss foot are new. Every pose has a front and a back drawing, and the other two views are those flipped, the same as walking. The slim bar is the action's progress bar, where it sits in each pose.</p>
+<div class="grid" id="g"></div>
+
+<h2>PARTS MAP: WHAT TAKES WHICH COLOR</h2>
+<p class="sub"><span class="k" style="background:#5d9de8"></span>Top (or coat): the torso and the sleeves. Long sleeves, hoodies and coats run the sleeve color down the whole reaching arm; a tee stops after 3 px; a slip dress has bare arms. <span class="k" style="background:#6cc35c"></span>Bottoms: legs, the kneeling thigh and both knees (jeans). A skirt drapes over the knees, shorts cover the thigh tops, and below that the legs are bare. <span class="k" style="background:#c47ff0"></span>Shoes: both feet, the sole of the kneeling foot from behind, the popped foot's sole in the kiss. <span class="k" style="background:#f5c842"></span>Cap: as today. Hair: all four of Sarah's styles and Keegan's buzz, crop and bald, as today. Skin: hands, bare arms, bare legs.</p>
+
+<h2>A KITCHEN AT GAME SIZE (3X)</h2>
+<div class="row"><canvas id="s" width="240" height="170" style="width:720px;height:510px"></canvas>
+<ul style="width:600px">
+<li><span>Never taller.</span> Every pose stays inside the standing size. The kneel is 4 px lower.</li>
+<li><span>Hug and kiss are one picture of the pair</span>, so the two always line up. The far one faces you, the near one's back is to you, standing a step closer down the floor. Their heads touch; the far one's face shows over the near one's shoulder.</li>
+<li><span>Kiss:</span> the hug, closer. They lean in 2 px (1 beat each), hold for 6 beats while a heart pops and her foot kicks up behind, then lean back out. Eyes shut and a stronger blush on whoever faces you. Tasteful: nothing more.</li>
+<li><span>Eat:</span> the table sit from sit-v1. Fork to mouth every 4 beats, a chew between bites. The plate goes full, half, crumbs; the fork lands on the plate when it's done. The plate leaves when she gets up.</li>
+<li><span>Pet:</span> she kneels by the cat on the side she faces. Her hand strokes head to neck; the cat shuts its eyes, leans 1 px into the hand and purrs (little lines, since there's no sound).</li>
+<li><span>Treat:</span> the same kneel, her hand lower with a fish treat. The cat leans in, the treat is gone, a lick, happy eyes.</li>
+<li><span>The bar</span> sits over the highest head: centered on the pair for hug and kiss, and over her lowered head for the kneel.</li>
+</ul></div>
+
+<h2>WHAT EACH ONE NEEDS</h2>
+<table>
+<tr><th>Action</th><th>New body pose?</th><th>New prop or piece animation</th><th>Who</th></tr>
+<tr><td>Hug</td><td>Yes: the pair picture, front + back, arms around each other</td><td>One small heart rising (replaces the two heart bubbles)</td><td>Sarah and Keegan</td></tr>
+<tr><td>Kiss</td><td>Yes: the hug, closer, heads leaning in, her foot popping</td><td>Two hearts, closed eyes, stronger blush</td><td>Sarah and Keegan</td></tr>
+<tr><td>Eat a meal</td><td>Partly: the existing table sit, plus a fork arm and a chew</td><td>The plate on the table, in 3 stages, and a cup</td><td>Anyone (Keegan shown too)</td></tr>
+<tr><td>Pet a cat</td><td>Yes: the kneel and a reaching arm</td><td>The cat: eyes shut, leans in, purr lines</td><td>Anyone, with Louie or Ralph</td></tr>
+<tr><td>Treat a cat</td><td>Yes: the same kneel, hand lower</td><td>The fish treat; the cat leans in and licks</td><td>Anyone, with Louie or Ralph</td></tr>
+</table>
+
+<script src="louie-v1.js"></script>
+<script src="ralph-v1.js"></script>
+<script src="action-poses-v1.js"></script>
+<script>
+var q=new URLSearchParams(location.search),t=+(q.get('t')||3),cv=[];
+POSE_CELLS.forEach(function(n,i){var d=document.createElement('div');d.className='cell';d.innerHTML='<canvas width="'+n[2]+'" height="'+n[3]+'" style="width:'+(n[2]*3)+'px;height:'+(n[3]*3)+'px"></canvas><div>'+n[0]+'<br><span>'+n[1]+'</span></div>';document.getElementById('g').appendChild(d);cv.push([d.querySelector('canvas'),i]);});
+function draw(){cv.forEach(function(k){drawPoseCell(k[0].getContext('2d'),k[1],t);});drawPoseScene(document.getElementById('s').getContext('2d'),240,170,t);}
+document.fonts.ready.then(draw);
+if(!q.get('still'))setInterval(function(){t++;draw()},250);
+</script></body></html>
