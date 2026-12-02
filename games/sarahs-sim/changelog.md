@@ -2,6 +2,61 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 2, 2026: the whole wardrobe, all 60 pieces (Dev)
+
+Spec 002, build order step 2: the rest of the bible's Clothing list. Keegan asked on Dec 2 for the next parts to be built back to back, with his playtest at the end.
+
+### What was built
+
+- **All 60 pieces on the bible's list**, 34 of them marked with hearts from their photos.
+  - Tops (16, coats and cardigans included): the rose crochet-flower cardigan, the leopard sweater, the cream turtleneck, the slate-blue puffer vest, the mauve-pink tee, the navy plaid cardigan, three camp shirts, the white button-down with a navy tie, a plain tee, the cable-knit sweater and a tank top.
+  - Bottoms (9): light cuffed jeans, light-wash jean shorts, blue chino shorts, wide-leg trousers, overalls, soft joggers and leggings.
+  - Dresses (7): the eyelet sundress, the burgundy long-sleeve mini, a wrap dress, a sweater dress, an overall dress over a tee, and a party dress with a full skirt.
+  - Coats (4): the floral puffer, the denim sherpa jacket with her pins, and a raincoat with a hood.
+  - Shoes (8): strappy heels, slippers, sneakers, rain boots, sandals and cozy socks.
+  - Extras (11): clear and tortoiseshell glasses, gold hoops, the gold claw clip, the pink cap, the cream cap with a brown brim, dark sunglasses, a beanie, a scarf and a tote bag.
+  - Holiday (5): the red tartan Christmas pajamas with lace trim, an ugly Christmas sweater, a Santa hat, a witch hat and a Valentine's heart sweater.
+- **Pieces from their photos start in their real look:** the leopard spots, the cardigan's plaid, the camp shirts' floral, print and stripes, the sundress's florals, the puffer's flowers, and the pajamas' tartan. She can still change any of them.
+- **Each piece is drawn in all four turns and on the map sprite**, from a few traits on the same body:
+  - sleeve length; the collar (crew, turtleneck, a shirt collar with buttons, or a V);
+  - the knit's motif (cables, hearts or a Christmas band);
+  - a coat's length and whether it has sleeves; quilting, the sherpa collar, the hood;
+  - cuffs, wide or slim legs, the overalls' bib;
+  - a dress's sleeves, length and flare, a sash, ribbing, lace, and the pajamas' pants;
+  - each kind of shoe and hat.
+- **New extras slots,** one piece each: glasses, earrings, a hair clip, a scarf and a bag. Sunglasses swap for glasses.
+- **Every new piece takes the Style tools:**
+  - swatches, paint on each of its named parts, and the six patterns;
+  - tees, tanks and hoodies take her own prints.
+- **The Holiday tab** (spec 009):
+  - in Life, a holiday's clothes are for sale in their season (Christmas in December, Halloween in October, Valentine's in early February), and a bought piece stays hers after;
+  - Sandbox has all five any time.
+- **Dot's outfit gigs:** a sweater now counts as warm, and sneakers, slippers, rain boots and cozy socks count as comfy shoes.
+- **The brush chip** on a worn card moved below the swatch dots, so it no longer covers one.
+
+### What's left
+
+- Part E: outfit favorites and the Style camera.
+- More holiday clothes come with each holiday set after Christmas (bible).
+- Sarah's own look already has her gold hoops, so the Gold hoops piece mostly matters for Keegan and made people.
+
+### Checks
+
+- `npm run check` passes:
+  - every one of the 60 pieces takes each swatch, paint on each part and the six patterns, in every turn it can be seen from;
+  - glasses and earrings aren't seen from behind, and the tote isn't seen from the side;
+  - the list holds 60 pieces with 34 hearts;
+  - the leopard sweater starts in leopard;
+  - each extra has its own slot;
+  - the pajamas replace the top and bottom;
+  - the Holiday tab follows the season in Life, and Sandbox shows all five.
+- The check found one drawing bug, now fixed: the witch hat's cone was drawn as solid outline, so its color and patterns didn't show.
+
+### Changes from the spec
+
+- The rose crochet-flower cardigan, both cardigans, the vest, the puffer, the jacket and the raincoat sit in the coat slot over a top. They stay under the Tops tab, as the bible puts coats there.
+- The overall dress and the pajamas are each one piece in the dress slot. The overall dress has its own tee drawn under it.
+
 ## Dec 2, 2026: outfits, colors, paint, patterns and her own prints (Dev)
 
 Spec 002, parts C and D, from `mockups/style-v1` (frames 2 and 3). Keegan picked this as the next build on Dec 2. It's built with the 10 pieces that exist; the other 50 come next.

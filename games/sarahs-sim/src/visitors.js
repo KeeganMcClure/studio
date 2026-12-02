@@ -160,8 +160,8 @@
   // ---------- an outfit gig: dress their person on the Style screen (spec 006 part F, outfit gigs; spec 002) ----------
   var GUEST = { face: 'oval', eyes: 'lashes', eye: 6, nose: 'button', lips: 'smile', lip: 4, build: 'slim', skin: 2, blush: true, freckles: true };
   var OUT_LIKES = SS.OUTFIT_LIKES = {
-    warm: { label: 'warm', test: function (o) { return !!o.coat || (o.top && /hoodie|flannel/.test(SS.CLOTHES.filter(function (d) { return d.id === o.top.id; })[0].kind)); } },
-    'comfy-shoes': { label: 'comfy shoes', test: function (o) { return !!(o.shoes && /hightops|boots/.test(SS.CLOTHES.filter(function (d) { return d.id === o.shoes.id; })[0].kind)); } },
+    warm: { label: 'warm', test: function (o) { return !!o.coat || (o.top && /hoodie|flannel|sweater/.test(SS.CLOTHES.filter(function (d) { return d.id === o.top.id; })[0].kind)); } },
+    'comfy-shoes': { label: 'comfy shoes', test: function (o) { return !!(o.shoes && /hightops|boots|sneakers|slippers|socks|rainboots/.test(SS.CLOTHES.filter(function (d) { return d.id === o.shoes.id; })[0].kind)); } },
     color: { label: 'bright', test: function (o) { return ['top', 'dress', 'coat'].some(function (k) { if (!o[k]) return false; var d = SS.CLOTHES.filter(function (q) { return q.id === o[k].id; })[0], c = d.sw[o[k].sw || 0][1], n = parseInt(c.slice(1), 16), R0 = n >> 16 & 255, G0 = n >> 8 & 255, B0 = n & 255, mx = Math.max(R0, G0, B0), mn = Math.min(R0, G0, B0); return mx - mn > 90; }); } }
   };
   SS.startOutfitGig = function (G, o) {

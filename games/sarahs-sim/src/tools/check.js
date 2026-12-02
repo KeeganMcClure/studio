@@ -1790,19 +1790,28 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       // every piece takes each swatch, paint on each part and each of the six patterns, on all four sides (part C, Done when)
       SS.CLOTHES.forEach(d => {
         G.save.style.sarah = { hair: 'pinned' }; SS.wear(G, 'sarah', d.id); const o = SS.outfitOf(G, 'sarah');   // each piece on its own
-        const slot = d.slot, parts = SS.partsOf(d);
+        const slot = d.slot, parts = SS.partsOf(d), seen = faces.filter(f => !({ glasses: [2], ears: [2], bag: [1, 3] }[slot] || []).includes(f));
+        const keepStart = JSON.stringify(o[slot]);
         SS.setSwatch(G, 'sarah', slot, 0); const base = faces.map(fig);
         d.sw.forEach((sw, i) => { if (!i) return; SS.setSwatch(G, 'sarah', slot, i); if (faces.every(f => fig(f) === base[f])) out.push(d.name + ': swatch ' + (i + 1) + ' changes nothing'); });
         SS.setSwatch(G, 'sarah', slot, 0);
-        parts.forEach(pt => { SS.paintPart(G, 'sarah', slot, pt, '#4f9a5c'); if (faces.every(f => fig(f) === base[f])) out.push(d.name + ': painting the ' + pt + ' changes nothing'); SS.setSwatch(G, 'sarah', slot, 0); });
-        SS.paintPart(G, 'sarah', slot, parts[0], '#4f9a5c'); const painted = faces.map(fig);
-        faces.forEach(f => { if (painted[f] === base[f]) out.push(d.name + ': its paint does not show from turn ' + f); });
+        parts.forEach(pt => { SS.paintPart(G, 'sarah', slot, pt, '#5a2d82'); if (faces.every(f => fig(f) === base[f])) out.push(d.name + ': painting the ' + pt + ' changes nothing'); SS.setSwatch(G, 'sarah', slot, 0); });
+        SS.paintPart(G, 'sarah', slot, parts[0], '#5a2d82'); const painted = faces.map(fig);
+        seen.forEach(f => { if (painted[f] === base[f]) out.push(d.name + ': its paint does not show from turn ' + f); });
         SS.setSwatch(G, 'sarah', slot, 0);
-        SS.PATTERNS.slice(1).forEach(pn => { SS.setPattern(G, 'sarah', slot, parts[0], pn); faces.forEach(f => { if (fig(f) === base[f]) out.push(d.name + ': ' + pn + ' does not show from turn ' + f); }); });
+        if (SS.takesPattern(parts[0])) SS.PATTERNS.slice(1).forEach(pn => { SS.setPattern(G, 'sarah', slot, parts[0], pn); seen.forEach(f => { if (fig(f) === base[f]) out.push(d.name + ': ' + pn + ' does not show from turn ' + f); }); });
         if (o[slot] && o[slot].colors) out.push(d.name + ': a pattern added paint');
         SS.setSwatch(G, 'sarah', slot, 0);
         if (o[slot] && (o[slot].pats || o[slot].colors)) out.push(d.name + ': a swatch does not clear paint and patterns');
       });
+      // the whole clothing list (bible: 60 pieces), pieces from their photos marked, a real pattern to start, the extras slots
+      if (SS.CLOTHES.length !== 60) out.push('the wardrobe has ' + SS.CLOTHES.length + ' pieces, not 60');
+      if (SS.CLOTHES.filter(d => d.ours).length !== 34) out.push('the pieces from their photos are ' + SS.CLOTHES.filter(d => d.ours).length + ', not the 34 hearts on the list');
+      G.save.style.sarah = { hair: 'pinned' }; SS.wear(G, 'sarah', 'leopard-sweater'); if (((SS.outfitOf(G, 'sarah').top.pats || {}).body || {}).p !== 'leopard') out.push('the leopard sweater does not start in leopard');
+      ['clear-glasses', 'gold-hoops', 'gold-claw-clip', 'scarf', 'tote-bag', 'beanie'].forEach(id => SS.wear(G, 'sarah', id)); const ox = SS.outfitOf(G, 'sarah');
+      if (!['glasses', 'ears', 'clip', 'scarf', 'bag', 'hat'].every(k => ox[k])) out.push('the extras do not each take their own slot');
+      SS.wear(G, 'sarah', 'dark-sunglasses'); if (ox.glasses.id !== 'dark-sunglasses') out.push('sunglasses do not swap for glasses');
+      SS.wear(G, 'sarah', 'christmas-pajamas'); if (ox.top || ox.bottom) out.push('the pajamas do not replace the top and bottom');
       // trims take paint but no pattern; the hem and the sole are trims
       if (SS.takesPattern('sole') || !SS.takesPattern('body')) out.push('the trims that take no pattern are wrong');
       // her own prints (part D): two lines of up to 6 letters, front and back, in the letter color, on a tee and a hoodie
@@ -1842,6 +1851,18 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       return out;
     });
     bad.push(...ui);
+    // the Holiday tab in Life (spec 009): a holiday's clothes in their season, kept after; Sandbox has them all
+    const hol = await page.evaluate(() => {
+      const G = SSG, out = []; G.menu = null; G.openMode('life'); G.knock = null; G.menu = null;
+      const ids = () => SS.styleCards(G, 'sarah', 'holiday').map(c => c.piece.id);
+      SS.setDate(2026, 6, 1); if (ids().length) out.push('in July, Life sells holiday clothes: ' + ids().join(', '));
+      SS.setDate(2026, 11, 10); if (!ids().includes('santa-hat') || ids().includes('witch-hat')) out.push('in December, Life does not sell just the Christmas clothes: ' + ids().join(', '));
+      G.save.coins = 999; SS.wear(G, 'sarah', 'santa-hat'); SS.setDate(2026, 6, 1); if (!ids().includes('santa-hat')) out.push('a bought Santa hat is not kept after Christmas');
+      SS.setDate(null); G.openMode('sandbox'); if (ids().length !== 5) out.push('Sandbox does not show all 5 holiday pieces');
+      G.knock = null; G.menu = null; SS.openStyle(G, 'sarah'); if (!SS.outfitOf(G, 'sarah').top) SS.wear(G, 'sarah', 'orange-rocks-tee');
+      return out;
+    });
+    bad.push(...hol);
     for (const [w, h] of [[430, 932], [375, 667], [320, 480]]) for (const big of [false, true]) {
       await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(80);
       const off = await page.evaluate(async big => {
