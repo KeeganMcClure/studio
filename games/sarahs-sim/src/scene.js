@@ -267,7 +267,7 @@
     if (d.use === 'bowl') anim = SS.G && SS.G.catFull ? 1 : 0;
     if (d.use === 'litter') anim = SS.G && SS.G.litterLow ? 1 : 0;
     var free = W ? d.spots.map(function (_, i) { return W.spotFree(p, i) ? 1 : 0; }).join('') : '';
-    var grow = d.plant && SS.plantKey ? SS.plantKey(p) : d.yard === 'out' && SS.gardenSeason ? SS.gardenSeason() : '';   // a plant's stage, thirst and snow; winter on yard pieces (spec 005)
+    var grow = d.plant && SS.plantKey ? SS.plantKey(p) : (d.yard === 'out' || d.seasonal) && SS.gardenSeason ? SS.gardenSeason() : '';   // a plant's stage, thirst and snow; winter on yard pieces (spec 005)
     return [grow, p.id, p.r || 0, p.wall ? p.wall[2] : '', p.sw || 0, JSON.stringify(p.colors || 0), JSON.stringify(p.pats || 0), p.props === false ? 0 : 1, p.lit ? 1 : 0, p.work ? 1 : 0, free, anim].join('|');
   };
   SS.pieceSprite = function (p, W, t, place) {

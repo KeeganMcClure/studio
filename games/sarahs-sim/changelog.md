@@ -2,6 +2,39 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 2, 2026: the memory book, part D: the reward pieces (Dev)
+
+Spec 007 part D, with the bible's rewards table (a Claude draft).
+
+### What was built
+
+- **24 reward pieces** across 7 chapters, at 3, 6 and 10 moments each:
+  - **The cats:** a pair of cat beds · a gallery wall of cat art · a big cat tree.
+  - **Garden:** a tiered birdbath · a garden bench with string lights over it · a rose arbor.
+  - **Kitchen:** a herb rail · open shelves and a breakfast nook · a retro fridge (it works as a fridge).
+  - **Holidays:** a garland for every season (its colors change with the season) · an ornament shelf · a lit-up holiday village.
+  - **Home:** a mood board · a sewing corner and a dress form · a drafting table.
+  - **Friends:** floor cushions · a snack table and string lights · a record player console.
+  - **The two of us:** a cozy throw · a "home" sign · a wall of pictures of the two of them.
+  - Each has 4 swatches and works with paint mode and all four turns. The yard ones go in the yard tabs.
+- **Life:**
+  - When a chapter reaches a step, its pieces join the catalog free (YOURS on the card), with a small ribbon on their cards and the New dot.
+  - A **New in your catalog** card lists them, with LATER and **PLACE IT**. PLACE IT picks the first piece up to place, and goes to the yard for a yard piece.
+  - Moments from Sandbox count toward Life's steps, since it's one book.
+- **Sandbox** has every reward piece from the start.
+- **The book's ribbon line** now reads "A birdbath is yours · next at 6", and "All three are in your catalog" at the end, instead of "coming in an update".
+- New check: `rewards (spec 007 D)` in `npm run check`.
+
+### Deviations from the spec
+
+- **The Garden rewards are fancier versions** of the plain birdbath, bench and lights in the Garden decor tab: a tiered birdbath, and a bench with lights strung over it. Both are in the catalog (see the part B and C notes).
+- **The Friends record player is a console with records**, since the catalog already has a plain record player.
+- **No mockup was drawn for the reward pieces.** They're drawn in code to the furniture sheet's standard, like the rest of the catalog. They're worth a look in the holistic playtest.
+
+### What is left
+
+- Nothing in spec 007 is left to build. The real notes wait on Keegan's writing.
+
 ## Dec 2, 2026: the memory book, part C: Keegan's notes hidden around the home (Dev)
 
 Spec 007 part C. Built on placeholder notes: Keegan's real notes go in the private data file at the final build (spec 007, Privacy), and the Notes for Sarah sheet is still his to write (bible To do).

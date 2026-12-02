@@ -2405,6 +2405,51 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('notes (spec 007 C): first-month notes every 3 days, dated notes from their day and waiting, the glow, Look, the paper, filed once, moving to a similar piece, Sandbox too, Every note found, the tree note after Christmas', bad);
   }
 
+  // ---------- 6w. the memory book's reward pieces (spec 007, part D) ----------
+  {
+    const bad = [];
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-07-13&clock=10:00' });
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], wait = ms => new Promise(r => setTimeout(r, ms));
+      const all = [].concat(...Object.values(SS.REWARD_PIECES).map(st => [].concat(...st)));
+      if (Object.keys(SS.REWARD_PIECES).length !== 7 || Object.values(SS.REWARD_PIECES).some(st => st.length !== 3)) out.push('not 7 chapters of 3 steps');
+      // every piece draws in all four turns, with 4 to 6 swatches
+      all.forEach(id => { const d = SS.DEF[id]; if (!d) { out.push(id + ' is missing'); return; } if (d.swatches.length < 4 || d.swatches.length > 6) out.push(id + ' has ' + d.swatches.length + ' swatches'); for (let rot = 0; rot < 4; rot++) { try { SS.pieceSprite({ uid: 'rw-' + id + rot, id, sw: rot % d.swatches.length, r: rot, lit: true }, null, 0, { rot }); SS.forgetSprite('rw-' + id + rot); } catch (e) { out.push(id + ' turn ' + rot + ': ' + e.message); } } });
+      // Sandbox already has every piece
+      G.confirm = null; G.openMode('sandbox'); G.knock = null; G.menu = null; G.pop = null;
+      const inCat = id => G.catalogList(SS.DEF[id].tab).items.some(it => it.id === id);
+      if (!all.every(inCat)) out.push('Sandbox is missing reward pieces: ' + all.filter(id => !inCat(id)).join(', '));
+      // Life: none until a step is reached
+      G.openMode('life'); G.knock = null; G.menu = null; G.pop = null;
+      if (all.some(inCat)) out.push('Life has reward pieces before any step');
+      const b = SS.book(), garden = SS.momentsIn('garden').map(m => m.id || m[1] || m);
+      const give = n => { garden.slice(0, n).forEach(id => { b.moments[id] = b.moments[id] || { date: Date.now(), mode: 'sandbox' }; }); };
+      give(3); G.menu = null; await wait(1300);   // moments made in Sandbox count for Life (one book)
+      if (!G.menu || G.menu.kind !== 'reward' || G.menu.ids.join() !== 'tiered-birdbath') out.push('3 Garden moments do not bring the reward card for the birdbath: ' + JSON.stringify(G.menu && G.menu.ids));
+      if (!inCat('tiered-birdbath')) out.push('the birdbath is not in the Life catalog at 3 moments');
+      const card = G.catalogList('ydecor').items.find(it => it.id === 'tiered-birdbath');
+      if (!card || SS.cardTag(G, card).text !== 'YOURS') out.push('a reward piece is not free');
+      // Place it now: the piece comes up to place, in the yard
+      SS.placeReward(G); if (!G.hold || G.hold.inst.id !== 'tiered-birdbath' || !G.yard) out.push('Place it does not pick up the birdbath in the yard'); G.cancelHold(); SS.leaveYard(G);
+      give(6); G.menu = null; await wait(1300);
+      if (!G.menu || G.menu.ids.join() !== 'lights-bench') out.push('6 moments do not bring the bench and lights: ' + JSON.stringify(G.menu && G.menu.ids));
+      G.menu = null; give(10); await wait(1300);
+      if (!G.menu || G.menu.ids.join() !== 'rose-arbor') out.push('10 moments do not bring the rose arbor: ' + JSON.stringify(G.menu && G.menu.ids));
+      SS.rewardPress(G, 'b'); if (G.menu) out.push('B does not close the reward card');
+      if (SS.rewardsCheck(G)) out.push('a reward card comes twice');
+      // two pieces in one step come together
+      SS.momentsIn('home').slice(0, 6).forEach(m => { const id = m.id || m[1] || m; b.moments[id] = { date: Date.now() }; }); await wait(1300);
+      if (!G.menu || ['mood-board', 'sewing-table', 'dress-form'].some(id => G.menu.ids.indexOf(id) < 0)) out.push('a step with two pieces does not bring both: ' + JSON.stringify(G.menu && G.menu.ids));
+      G.menu = null; G.changed(true); return out;
+    });
+    bad.push(...r);
+    await page.evaluate(() => { SSG.screen = 'title'; SSG.W = null; SSG.save = null; SS.forgetBook(); });   // reopened from what's stored (a page reload drops storage in this harness)
+    const kept = await page.evaluate(() => { SSG.openMode('life'); return ['tiered-birdbath', 'rose-arbor', 'dress-form'].every(id => SSG.save.made.indexOf(id) >= 0); });
+    if (!kept) bad.push('reward pieces are not kept after reopening');
+    bad.push(...errors); await ctx.close();
+    report('rewards (spec 007 D): 24 pieces in 7 chapters at 3, 6 and 10 moments, every turn, Sandbox has them, Life unlocks them free with the New in your catalog card and Place it, Sandbox moments count, kept', bad);
+  }
+
   // ---------- 7. test saves ----------
   {
     const dir = path.join(__dirname, '..', 'test-saves'), bad = [];
