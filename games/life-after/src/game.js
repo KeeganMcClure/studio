@@ -9,7 +9,7 @@
   U.g = g;
 
   // ================= saves (studio-bible/saves.md; spec 001, 8) =================
-  var VERSION = 3;
+  var VERSION = 4;
   var key = function (k) { return Studio.savePrefix('la.') + k; };   // dev.la.* on the Dev shelf
   var store = {
     get: function (k, d) { try { var v = localStorage.getItem(key(k)); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -36,6 +36,20 @@
         run.v = 3;
         if (run.town) { run.town.piles = run.town.piles || {}; run.town.torch = false; }
         if (run.surv && run.surv.bag) { var w = run.surv.bag.items.filter(function (it) { return LAI.ITEMS[it.id] && LAI.ITEMS[it.id].kind === 'weapon'; })[0]; if (w && !run.surv.bag.items.some(function (it) { return it.hand; })) w.hand = 1; }
+      }
+      return { run: run, record: o.record };
+    },
+    // 4 (part C, survival and fights): the hammer and nails split into a Hammer and 12 Nails (Keegan, Dec 2, 2026);
+    // the survivor gets wounds, infection, vices and SAN state; zombies are placed fresh from the seed, away from you
+    4: function (o) {
+      var run = o.run;
+      if (run) {
+        run.v = 4;
+        var split = function (list) { if (!list) return; for (var i = list.length - 1; i >= 0; i--) if (list[i] && list[i].id === 'hammer') list.splice(i + 1, 0, { id: 'nails', n: 12 }); };
+        if (run.surv && run.surv.bag) split(run.surv.bag.items);
+        if (run.town) { for (var k in run.town.spots) split(run.town.spots[k]); for (var k2 in run.town.piles) split(run.town.piles[k2]); }
+        if (run.surv) { run.surv.fx = null; run.surv.wounds = []; }
+        run.zeds = null;
       }
       return { run: run, record: o.record };
     }
@@ -223,6 +237,8 @@
     j.items.forEach(function (it) { if (D.ITEMS[it[0]].bag && !worn) worn = it[0]; else items.push(it[0] === 'flashlight' ? { id: it[0], n: it[1], charge: 480 } : { id: it[0], n: it[1] }); });
     // the job's weapon starts in your hand (mockup 07: In hand)
     var wpn = items.filter(function (it) { return D.ITEMS[it.id].kind === 'weapon'; })[0]; if (wpn) wpn.hand = 1;
+    // a job's gun starts loaded with its rounds (survivor.md: a revolver with 6 rounds, a rifle with 3)
+    if (wpn && D.ITEMS[wpn.id].gun) { var am = items.filter(function (it) { return it.id === D.ITEMS[wpn.id].ammo; })[0]; if (am) { wpn.ld = Math.min(am.n, LAF.GUNS[wpn.id][3]); am.n -= wpn.ld; if (am.n <= 0) items.splice(items.indexOf(am), 1); } }
     S.run = {
       v: 3, seed: seed, typedSeed: !!W0.typed, preset: W0.preset, seasonPick: W0.season, season: season, startSeason: season,
       clock: { day: 1, min: 7 * 60 },
@@ -236,7 +252,9 @@
       seen: { intro: false }
     };
     S.dice = StudioSeed.stream(StudioSeed.hash(seed + ':dice'));
+    V.fresh(S.run.surv);
     newTown();
+    S.run.zeds = Z.fresh(); if (window.LA_PEACE) S.run.zeds.peace = 1; var tw = S.run.town; Z.ensure({ sec: tw.sec, in: tw.inside, x: tw.x, y: tw.y });
     save();
     go('map');
   }
@@ -280,6 +298,25 @@
       U.help('A pick');
     },
     press: function (k) { U.listPress(k, this.items(), titleSt); }
+  };
+  // death until part D (spec 003, Wiring): a plain screen, "You died. Day X." with New world; the run is gone
+  var deadSt = { sel: 0 };
+  var CAUSE = { bite: 'A bite did it.', scratch: 'They got to you.', turned: 'The bite took you. You turned.', starved: 'You starved.', bled: 'You bled out.', wounds: 'Your wounds were too much.' };
+  screens.dead = {
+    enter: function () { deadSt.sel = 0; },
+    items: function () { return [{ lines: ['New world'], a: function () { S.dead = null; newWorld(); } }, { lines: ['Title'], a: function () { S.dead = null; go('title'); } }]; },
+    draw: function () {
+      var W = U.W, H = U.H, d = S.dead || { day: 1 };
+      R(g, '#0c0e10', 0, 0, W, H);
+      g.font = '16px "Press Start 2P"'; g.textBaseline = 'top';
+      var t1 = 'You died.', w1 = g.measureText(t1).width; g.fillStyle = P.red[3]; g.fillText(t1, Math.round((W - w1) / 2) + 1, Math.round(H / 3) + 1); g.fillStyle = '#e8dcc0'; g.fillText(t1, Math.round((W - w1) / 2), Math.round(H / 3));
+      U.center('Day ' + d.day + '.', Math.round(H / 3) + 26, F16, P.dim);
+      if (d.cause && CAUSE[d.cause]) U.center(CAUSE[d.cause], Math.round(H / 3) + 44, F12, P.dim);
+      var items = this.items(), h = items.length * 23 + 10;
+      U.list({ x: Math.round((W - 122) / 2), y: H - h - 22, w: 122, h: h }, items, deadSt);
+      U.help('A pick');
+    },
+    press: function (k) { U.listPress(k, this.items(), deadSt); }
   };
   function newWorld() { W0 = { preset: 'standard', season: 'Random', seed: (Math.random() * 1e9) | 0, typed: false }; rs = StudioSeed.stream(StudioSeed.hash(W0.seed + ':build')); B = blank(); go('world'); }
   function importSave() {
@@ -537,6 +574,8 @@
     if (d.stack > 1 && it.w == null) b.items.forEach(function (s) { if (left && s.id === it.id && s.n < d.stack) { var k = Math.min(d.stack - s.n, left); s.n += k; left -= k; took += k; } });
     while (left > 0 && used() + d.slots <= cap()) { var k2 = Math.min(d.stack, left), o = Object.assign({}, it, { n: k2 }); if (d.food && d.keeps) o.made = S.run.clock.day; b.items.push(o); left -= k2; took += k2; }
     if (it.id === 'roadmap' && took) S.run.town.roads.strip = true;
+    // finding a keepsake lifts you, 5 to 10 SAN, once each (spec 003, 10)
+    if (took && (it.id === 'photo' || it.id === 'mixtape') && !it.found) { it.found = 1; b.items.forEach(function (o) { if (o.id === it.id) o.found = 1; }); var up = 5 + S.dice.int(6); V.san(up); U.toast('You hold onto it a moment. SAN +' + up + '.'); }
     return took;
   }
   function slow() { return bag().worn && IT[bag().worn].slow; }
@@ -550,14 +589,14 @@
     trip: 'Hours on the open road between towns. Nowhere to hide out there.',
     clean: 'This part of town is nearly picked clean. I\'ll have to go farther.'
   };
-  function note(id) {
+  function note(id, text) {
     var sv = S.run.surv; if (sv.notes.some(function (n) { return n.id === id; })) return;
-    sv.notes.push({ id: id, day: S.run.clock.day, min: S.run.clock.min, sec: S.run.town ? S.run.town.sec : 'houses', text: NOTES[id] });
-    U.toast('New note: ' + NOTES[id], 3200);
+    text = text || NOTES[id];
+    sv.notes.push({ id: id, day: S.run.clock.day, min: S.run.clock.min, sec: S.run.town ? S.run.town.sec : 'houses', text: text });
+    U.toast('New note: ' + text, 3200);
   }
 
   // ---- the clock (spec 002, 3 and 13; bible, Difficulty presets) ----
-  var HUNGER = { gentle: 100 / 72, standard: 100 / 48, harsh: 100 / 36 }, SLEEP = { gentle: 100 / 36, standard: 100 / 30, harsh: 100 / 24 };
   function duskHour(season) { return season === 'Summer' ? 21 : season === 'Winter' ? 17 : 19; }
   // how dark it is, 0 (day) to 1 (night): dark comes on over the hour after dusk and lifts over the hour before dawn (6 AM)
   function darkness() {
@@ -567,13 +606,20 @@
     if (m < 360) return 1 - (m - 300) / 60;
     return 0;
   }
-  function pass(min) {
-    var c = S.run.clock, n = S.run.surv.needs, sv = S.run.surv, older = sv.looks.age === 2 ? 1.1 : 1;
-    var wasLight = darkness() < 0.05;
-    c.min += min;
-    while (c.min >= 1440) { c.min -= 1440; c.day++; newDay(); }
-    n.hunger = Math.max(0, n.hunger - HUNGER[S.run.preset] * min / 60);
-    n.sleep = Math.max(0, n.sleep - SLEEP[S.run.preset] * older * min / 60);
+  function pass(min, rest) {
+    if (!S.run) return;
+    var c = S.run.clock;
+    var wasLight = darkness() < 0.05, wasDark = darkness() > 0.5;
+    // the clock runs a day at a time, so midnight's costs land on the right day
+    var left = min;
+    while (left > 0) {
+      var step = Math.min(left, 1440 - c.min); c.min += step; left -= step;
+      var r = V.tick(step, rest);
+      if (r.dead && !S.dying) { S.dying = r.dead; }
+      if (r.passOut) S.passOut = true;
+      if (c.min >= 1440) { c.min -= 1440; c.day++; newDay(); V.midnight(); if (S.run.zeds) Z.newDay(); }
+    }
+    if (S.run.zeds && wasDark !== darkness() > 0.5) Z.daylight();
     // a lit flashlight burns its batteries: 8 hours a pair, and the next pair goes in by itself
     if (S.run.town && S.run.town.flash) {
       var fl = bag().items.filter(function (it) { return it.id === 'flashlight'; })[0], left = min;
@@ -606,6 +652,172 @@
   function trait(id) { var t = S.run.surv.traits; return t.good.indexOf(id) >= 0 || t.bad.indexOf(id) >= 0; }
   function halve(min, why) { return why ? Math.ceil(min / 2) : min; }
 
+  // ================= SURVIVAL AND FIGHTS (spec 003) =================
+  // src/survival.js keeps the needs, SAN, wounds and infection; src/fight.js the dead and the fight rules;
+  // src/fight-draw.js draws them. The clock and the turns meet here: every action is turns of 1 minute.
+  var V = LAV.make({
+    run: function () { return S.run; }, note: function (id, t) { note(id, t); }, toast: function (t, ms) { U.toast(t, ms); },
+    trait: function (id) { return trait(id); }, dark: function () { return darkness(); }, outside: function () { return S.run.town && S.run.town.inside < 0; },
+    dice: function () { return S.dice; }, has: function (id) { return hasItem(id); }, take1: function (id) { return takeOne(id); },
+    take: function (it) { var b = bag(), i = b.items.indexOf(it); if (i >= 0 && --it.n <= 0) b.items.splice(i, 1); }, count: function (id) { return count(id); }
+  });
+  var Z = LAF.make({
+    run: function () { return S.run; }, town: function () { return town(); }, get me() { return me; }, dark: function () { return darkness(); }, dice: function () { return S.dice; },
+    toast: function (t, ms) { U.toast(t, ms); }, note: function (id, t) { note(id, t); }, trait: function (id) { return trait(id); }, V: V,
+    bag: function () { return bag(); }, take1: function (id) { return takeOne(id); }, count: function (id) { return count(id); }, has: function (id) { return hasItem(id); },
+    lit: function () { return S.run.town.flash || S.run.town.torch; }, flash: function () { return S.run.town.flash; },
+    lightR: function () { var t = S.run.town; return t.torch ? Math.max(6, vision()) : vision(); }
+  });
+  var FD = LAFD.make({
+    U: U, run: function () { return S.run; }, get me() { return me; }, dark: function () { return darkness(); }, dice: function () { return S.dice; }, V: V,
+    held: function (k) { return StudioInput.held(k); }, running: function () { return !!run0.on; }, runOK: function () { return runOK(); },
+    mixtape: function () { return S.run.surv.fx.play === 'cassette'; }, count: function (id) { return count(id); },
+    note: function (id, t) { note(id, t); }, toast: function (t, ms) { U.toast(t, ms); },
+    lightR: function () { var t = S.run.town; return t.torch ? Math.max(6, vision()) : vision(); },
+    open: function (x, y) { return openAt(x, y) && !(here() ? false : sec().doorAt[y * 60 + x]); },
+    shade: function (x, y) { var Sx = sec(); for (var k in StudioMove.DIRS) { var d = StudioMove.DIRS[k], q = Sx.g[(y + d[1]) * 60 + x + d[0]]; if (q === LAT.G.BUILD || q === LAT.G.TREE || q === LAT.G.HEDGE) return true; } return false; },
+    boxButton: function (k) { boxButton(k); }
+  }, Z);
+  // running (spec 003, 8): hold B and a direction with one of them within 3 tiles; 3 turns (the athlete 4, Bad Knee 2,
+  // a sprained ankle 1 less), then 10 turns of walking before you can run again
+  var run0 = { on: false, half: 0 };
+  function runMax() { return 3 + (S.run.surv.job === 'athlete' ? 1 : 0) - (trait('badKnee') ? 1 : 0) - (V.ankle() ? 1 : 0); }
+  function runOK() { var fx = S.run.surv.fx; return !(fx.runCool > 0) && (fx.runLeft == null || fx.runLeft > 0) && !Z.grabber() && Z.near(3).length > 0; }
+  // the noise of a step: walk 2, less with the Sneak skill (1 for every 2 levels, down to 1); Soft steps makes it 1
+  function walkRing() { var sk = S.run.surv.skills.sneak; return V.can('Soft steps') ? 1 : Math.max(1, 2 - Math.floor(sk / 2)); }
+  var carry = 0;
+  // an action took min minutes and made a ring: the world takes its turns. With the dead close, one turn a minute;
+  // with nothing near, the clock jumps and the far ones drift. o.stop: stop early when one comes into sight or hits you.
+  function spend(min, ring, o) {
+    o = o || {};
+    if (!S.run) return { done: false };
+    if (!S.run.zeds) { Z.ensure({ sec: S.run.town.sec, in: S.run.town.inside, x: me.x, y: me.y }); }
+    var k = V.slowK(); if (k !== 1 && min) { carry += min * (k - 1); var extra = Math.floor(carry); carry -= extra; min += extra; }
+    var close = Z.nearAny(20);
+    if (!close || o.fast) {
+      pass(min, o.rest);
+      var r0 = Z.turn(ring);
+      if (min >= 10) Z.drift(min - 1);
+      return after(r0, o) || { done: true, took: min };
+    }
+    for (var i = 0; i < Math.max(1, min); i++) {
+      if (min) pass(1, o.rest);
+      var r = Z.turn(i === 0 ? ring : 0);
+      var stop = after(r, o);
+      if (stop) return Object.assign(stop, { took: i + 1 });
+      if (!S.run) return { done: false };
+    }
+    return { done: true, took: min };
+  }
+  // after each turn: hits on you, the first sight of them, notes and danger marks, phantoms, SAN at zero, death
+  function after(r, o) {
+    if (!S.run) return { done: false };
+    var t = S.run.town;
+    if (r.hits.length) {
+      var worst = r.hits.filter(function (h) { return h.k === 'bite'; })[0] || r.hits.filter(function (h) { return h.k === 'scratch'; })[0] || r.hits[0];
+      U.toast(worst.text + (r.hits.length > 1 ? ' (' + r.hits.length + ' attacks)' : ''), 2600);
+      S.lastHit = worst.k;
+    }
+    var seen = Z.inSpace().filter(Z.visible);
+    if (seen.length) note('zombie', 'One of them. It was a person once. It hasn\'t seen me yet, or maybe it has.');
+    if (Z.ring && Z.ring.r >= 2 && seen.some(function (z) { return Z.dist(z.x, z.y, me.x, me.y) <= 10; })) note('ring', 'Every sound I make carries. They turn toward it.');
+    // a place where you saw 3 or more of them marks itself dangerous
+    var p = here();
+    if (p) { var zm = S.run.zeds.seenAt, ids = zm[p.id] = zm[p.id] || []; seen.forEach(function (z) { if (ids.indexOf(z.id) < 0) ids.push(z.id); }); if (ids.length >= 3) t.marks[p.id] = 'dangerous'; }
+    FD.turn();
+    if (S.run.surv.needs.health <= 0 || S.dying) { die(S.dying || (S.lastHit ? S.lastHit : 'wounds')); return { done: false, dead: true }; }
+    if (S.passOut && !o.rest) { S.passOut = false; passOut(); return { done: false }; }
+    if (S.run.surv.needs.san <= 0 && !o.ctl) { loseControl(); return { done: false }; }
+    if (o.stop && (r.hits.length || r.saw || (o.rest && r.heard === 0 && seen.some(function (z) { return !Z.unaware(z); })))) return { done: false, stopped: true };
+    return null;
+  }
+  // sleep runs out: you pass out where you stand for 4 hours (spec 003, 9)
+  function passOut() {
+    V.san(-10, 'pass');
+    U.toast('Your legs give out. You pass out where you stand.', 3200);
+    note('passout', 'I passed out on my feet. Anything could have found me.');
+    for (var i = 0; i < 240 && S.run; i += 10) { var r = spend(10, 0, { rest: 'sleep', fast: !Z.nearAny(20) }); if (r && r.dead) return; }
+    if (S.run) U.toast('You come to. ' + clockText(S.run.clock.min) + '.');
+  }
+  // at 0 SAN you lose control for 3 turns: freeze, or run from the nearest one (Calm only freezes); then SAN is 10
+  function loseControl() {
+    var sv = S.run.surv, near = Z.near(8)[0], runAway = !trait('calm') && near && S.dice.int(2);
+    U.toast(runAway ? 'You can\'t think. You run.' : 'You can\'t think. You freeze.', 2600);
+    for (var i = 0; i < 3 && S.run; i++) {
+      if (runAway) {
+        var best = null, bd = -1;
+        ['up', 'down', 'left', 'right'].forEach(function (k) { var d = StudioMove.DIRS[k], nx = me.x + d[0], ny = me.y + d[1]; if (!openAt(nx, ny) || Z.at(nx, ny) || (!here() && sec().doorAt[ny * 60 + nx])) return; var dd = Z.dist(nx, ny, near.x, near.y); if (dd > bd) { bd = dd; best = [nx, ny, k]; } });
+        if (best) { StudioMove.place(me, best[0], best[1], best[2]); S.run.town.x = me.x; S.run.town.y = me.y; S.run.town.dir = me.dir; }
+        spend(1, 4, { ctl: true });
+      } else spend(1, 0, { ctl: true });
+    }
+    if (S.run) { sv.needs.san = Math.max(sv.needs.san, 10); save(); }
+  }
+  // death until part D: a plain screen, "You died. Day X." with New world; la.run is cleared (spec 003, Wiring)
+  function die(cause) {
+    if (!S.run || S.scr === 'dead') return;
+    var day = S.run.clock.day;
+    S.dead = { day: day, cause: cause, name: S.run.surv.name };
+    S.run = null; S.dying = null; S.passOut = false; S.ask = null; store.del('run');
+    mapMenu = null; lootSt = null; mapNote = null;
+    go('dead');
+  }
+  // what happens when you walk into the tile ahead with B held, or step while grabbed (spec 003, 3 and 8)
+  function boxButton(k) {
+    if (k === 'a') { fightA(); return; }
+    if (k === 'aim') { var r = Z.aim(); if (r) { U.toast(r.text); spend(1, 0); save(); } return; }
+    if (k === 'reload') { var rl = Z.reload(); if (rl) { U.toast(rl.text); if (!rl.free) spend(1, 0); save(); } else U.toast('No rounds for it.'); return; }
+    if (k === 'shove') { var tg = Z.target(); if (tg && tg.next && V.can('Shove')) { var sr = Z.shove(tg.z); U.toast(sr.text); spend(1, sr.ring); save(); } return; }
+  }
+  // A with one of them in reach: swing or shoot (spec 003, 5); returns false when there's nothing to hit
+  function fightA() {
+    var tg = Z.target(); if (!tg) return false;
+    var r = Z.attack(); if (!r) return false;
+    if (r.text) U.toast(r.text);
+    if (r.min || r.ring) spend(r.min || 1, r.ring);
+    if (S.run) save();
+    return true;
+  }
+  // a body to search: a killed one leaves 0 to 1 things (spec 003, 2: searching takes 10 minutes)
+  function searchBody(b) {
+    if (b.searched) { if (!b.items.length) { U.toast('Nothing more on them.'); return; } lootSt = { list: b.items, title: 'ON THE BODY', sel: 0 }; return; }
+    var r = spend(10, 2, { stop: true });
+    if (!S.run) return;
+    if (!r.done) { U.toast('You stop. Something\'s coming.'); return; }
+    b.searched = 1; save();
+    if (!b.items.length) { U.toast('Nothing on them.'); return; }
+    lootSt = { list: b.items, title: 'ON THE BODY', sel: 0 };
+  }
+  // the Bag's USE for medicine, vices and players, and its SET DOWN for the boombox
+  // the boombox, set down and turned on, rings 10 every turn for 6 hours: they walk to it (spec 003, 7)
+  function setDownBoombox(it) {
+    if (!(it.charge > 0)) { if (!hasItem('batteriesD')) { U.toast('It needs D batteries.'); return false; } takeOne('batteriesD'); it.charge = 360; }
+    var b = bag(), i = b.items.indexOf(it); if (i >= 0) b.items.splice(i, 1);
+    it.on = Math.min(360, it.charge); it.charge = 0; dropItem(it);
+    U.toast('You set it down and turn it up. Loud.', 2600); note('boombox', 'Music, loud, in a dead town. They\'ll all come to it.');
+    spend(1, 10); if (S.run) save(); return true;
+  }
+  function useItem(it) {
+    var r = V.use(it);
+    if (!r) return false;
+    if (r.sleep) { deepSleep(r.sleep); return true; }
+    if (r.min) spend(r.min, 0);
+    save(); return true;
+  }
+  function deepSleep(min) {
+    for (var i = 0; i < min && S.run; i += 10) { var r = spend(10, 0, { rest: 'sleep', fast: !Z.nearAny(20) }); if (r && r.dead) return; }
+    if (S.run) { S.run.surv.fx.groggy = 120; U.toast('You wake groggy. ' + clockText(S.run.clock.min) + '.'); save(); }
+  }
+  // finding a dead person, or gore up close, costs 5 SAN the first time (spec 003, 10)
+  function goreCheck() {
+    var Sx = sec(), p = here(), sv = S.run.surv;
+    var spots = p ? p.spots.map(function (si) { return Sx.spots[si]; }) : Sx.spots.filter(function (s) { return s.place < 0; });
+    spots.forEach(function (s) {
+      if (s.kind !== 'body' || sv.gore[s.id]) return;
+      if (Math.abs(s.x - me.x) <= 1 && Math.abs(s.y - me.y) <= 1) { sv.gore[s.id] = 1; V.san(-5, 'gore'); note('dead', 'Someone dead, right there. I made myself look.'); }
+    });
+  }
+
   // ---- walking ----
   var mv = { held: [] }, me = {}, mapMenu = null, mapNote = null, menuSt = { sel: 0 }, codeSt = { sel: 0 }, waitSt = { sel: 0, h: 2 }, lootSt = null;
   function openAt(x, y) {
@@ -630,11 +842,10 @@
     else { if (x < 0 || y < 0 || x >= 60 || y >= 60) return false; var dp = Sx.doorAt[y * 60 + x]; if (dp) L = Sx.places[dp - 1].lock; }
     return L >= 0 && !t.locks[Sx.locks[L].id];
   }
-  var bumpT = 0;
+  var bumpT = 0, stepMode = 'walk';
   function arrive() {
-    var t = S.run.town, Sx = sec(), p = here();
+    var t = S.run.town, Sx = sec(), p = here(), fx = S.run.surv.fx;
     t.x = me.x; t.y = me.y; t.dir = me.dir;
-    pass(slow() ? 2 : 1);
     if (p) {
       if (p.inside.exit.x === me.x && p.inside.exit.y === me.y) leave();
     } else {
@@ -642,7 +853,43 @@
       if (dp) enter(dp - 1);
       else lookAround();
     }
-    save();
+    goreCheck();
+    // the step's turn (spec 003, 1, 7, 8): walking, sneaking (2 minutes, a ring of 1) or running (2 tiles a turn, a ring of 4)
+    var stepMin = slow() || V.ankle() ? 2 : 1;
+    if (stepMode === 'run') {
+      run0.half++;
+      if (run0.half >= 2 || !runOK() && run0.half) { run0.half = 0; fx.runLeft = (fx.runLeft == null ? runMax() : fx.runLeft) - 1; if (fx.runLeft <= 0) { fx.runCool = 10; U.toast('You\'re out of breath.'); } spend(1, 4); }
+    } else {
+      run0.half = 0;
+      if (fx.runCool > 0) { fx.runCool--; if (!fx.runCool) fx.runLeft = runMax(); }
+      if (stepMode === 'sneak') {
+        // a turn sneaking within 6 tiles of one that hasn't noticed you counts toward Sneak (spec 003, 14)
+        if (Z.near(6).some(function (z) { return Z.unaware(z); })) V.used('sneak');
+        spend(Math.max(2, stepMin), 1);
+      } else spend(stepMin, walkRing());
+    }
+    if (S.run) save();
+  }
+  // before each step: walk, sneak (B held) or run (B held with one within 3 tiles); a grab holds you once; one of them
+  // in the way stops you (you face it)
+  function stepOK(x, y) {
+    var held = StudioInput.held('b');
+    if (Z.at(x, y)) { if (performance.now() - bumpT > 1500) { bumpT = performance.now(); U.toast('One of them is right there. A to hit it.'); } return false; }
+    var gz = Z.grabber();
+    if (gz && Z.man(x, y, gz.x, gz.y) > 1) {
+      Z.letGo(); U.toast('It has hold of you. You can\'t pull free.'); spend(1, 2); if (S.run) save(); return false;
+    }
+    if (held && runOK()) { stepMode = 'run'; run0.on = true; }
+    else { stepMode = held ? 'sneak' : 'walk'; run0.on = false; }
+    return true;
+  }
+  // running into a wall: a fall can turn your ankle, and very rarely break your arm (spec 003, 12)
+  function runBump() {
+    if (!StudioInput.held('b') || !runOK() || performance.now() - bumpT < 1500) return;
+    bumpT = performance.now();
+    var r = S.dice.next();
+    if (r < 0.02) V.addWound('arm'); else if (r < 0.2) V.addWound('ankle'); else return;
+    spend(1, 3); if (S.run) save();
   }
   function enter(pi) {
     var t = S.run.town, p = sec().places[pi];
@@ -692,12 +939,13 @@
   }
   function travel(ex, min, bike) {
     var t = S.run.town, from = t.sec, lane = me.y - ex.y0;
-    pass(min);
+    pass(min); if (!S.run) return;
     t.sec = ex.to; t.inside = -1; t.roads.strip = true;
     var back = sec().exits.filter(function (e) { return e.to === from; })[0];
     var x = back.x, y = back.y0 + lane;
     StudioMove.place(me, x, y, back.dir === 'left' ? 'right' : 'left'); t.x = x; t.y = y; t.dir = me.dir;
     if (bike) { t.bike = { sec: t.sec, taken: true, x: x + (back.dir === 'left' ? 1 : -1), y: back.y0 - 1 }; if (!LAT.passOut(sec(), t.bike.x, t.bike.y)) t.bike.y = back.y1 + 1; }
+    if (S.run.zeds) { Z.drift(min); Z.turn(0); }
     note('trip'); lookAround(); save();
   }
 
@@ -711,7 +959,9 @@
     var Sx = sec(), s = Sx.spots[si], t = S.run.town;
     if (s.lock >= 0 && !t.locks[Sx.locks[s.lock].id]) { lockMenu(s.lock); return; }
     if (!spotItems(s)) {
-      pass(searchTime(s));
+      var sr = spend(searchTime(s), 2, { stop: true });
+      if (!S.run) return;
+      if (!sr.done) { U.toast('You stop searching. Something\'s coming.'); return; }
       t.spots[s.id] = s.items.map(function (it) { return Object.assign({}, it); });
       if (s.place >= 0) mark(s.place);
       save();
@@ -747,13 +997,16 @@
     var key = bag().items.filter(function (it) { return it.id === 'key' && it.lock === L.id || it.id === 'carkeys' && L.car != null && it.car === L.car; })[0];
     var steady = trait('steadyHands'), fix = sv.skills.fixing, picks = hasItem('lockpicks');
     var tool = FORCE_TOOLS.map(function (id) { return bag().items.filter(function (it) { return it.id === id; })[0]; }).filter(Boolean)[0];
-    var done = function (how, min, text) { S.ask = null; pass(min); t.locks[L.id] = how; save(); U.toast(text); };
+    var done = function (how, min, text, ring) { S.ask = null; t.locks[L.id] = how; if (ring) V.used('fixing'); spend(min, ring || 0); if (!S.run) return; save(); U.toast(text); };
     if (key) ch.push({ label: 'Use the ' + (key.id === 'carkeys' ? 'car keys' : 'key'), run: function () { done('open', 0, 'The key turns.'); } });
     if (picks || fix >= 3) {
       var chance = Math.min(95, 40 + 10 * fix), pm = halve(20, steady);
       ch.push({ label: 'Pick it (' + pm + ' min, ' + chance + '%)', run: function () {
-        S.ask = null; pass(pm);
-        if (S.dice.next() * 100 < chance) { t.locks[L.id] = 'open'; U.toast('Click. It opens.'); } else U.toast("The lock won't give.");
+        S.ask = null; V.used('fixing');
+        var ok = S.dice.next() * 100 < chance;
+        var pr = spend(pm, 0, { stop: true }); if (!S.run) return;
+        if (!pr.done) { U.toast('You stop picking. Something\'s coming.'); save(); return; }
+        if (ok) { t.locks[L.id] = 'open'; U.toast('Click. It opens.'); } else U.toast("The lock won't give.");
         save();
       } });
     }
@@ -762,10 +1015,10 @@
       ch.push({ label: 'Force it with the ' + IT[tool.id].name.split(' ')[0].toLowerCase() + ' (' + fm + ' min, loud)', run: function () {
         tool.w = (tool.w == null ? 100 : tool.w) - 10;
         var broke = tool.w <= 0; if (broke) bag().items.splice(bag().items.indexOf(tool), 1);
-        done('broken', fm, broke ? 'It gives, and your ' + IT[tool.id].name.split(' ')[0].toLowerCase() + ' breaks.' : 'It gives with a crack. That was loud.');
+        done('broken', fm, broke ? 'It gives, and your ' + IT[tool.id].name.split(' ')[0].toLowerCase() + ' breaks.' : 'It gives with a crack. That was loud.', 6);
       } });
     }
-    if (L.what === 'door' || L.what === 'room') ch.push({ label: 'Kick it (10 min, very loud)', run: function () { done('broken', 10, 'The door bursts in. That was very loud.'); } });
+    if (L.what === 'door' || L.what === 'room') ch.push({ label: 'Kick it (10 min, very loud)', run: function () { done('broken', 10, 'The door bursts in. That was very loud.', 8); } });
     ch.push({ label: 'Leave it', no: true, run: function () { S.ask = null; } });
     // the cursor starts on the key if you have it, otherwise on Leave it (play.md, No accidental point of no return)
     S.ask = { text: 'Locked: ' + L.name + '.', sel: key ? 0 : ch.length - 1, choices: ch };
@@ -774,7 +1027,9 @@
 
   // ---- A on the map: search, open a lock, take the bike ----
   function act() {
+    if (fightA()) return;
     var t = S.run.town, Sx = sec(), p = here(), a = StudioMove.ahead(me), ax = a[0], ay = a[1];
+    var body = Z.bodyAt(ax, ay) || Z.bodyAt(me.x, me.y); if (body) { searchBody(body); return; }
     if (openPile(ax, ay)) return;
     if (!actAhead(t, Sx, p, ax, ay)) openPile(me.x, me.y);
   }
@@ -850,11 +1105,15 @@
       var W0 = p ? p.inside.W : 60, H0 = p ? p.inside.H : 60;
       var at = open(t.x, t.y) ? [t.x, t.y] : StudioMove.nearestOpen(t.x, t.y, W0, H0, open) || [t.x, t.y];
       StudioMove.place(me, at[0], at[1], t.dir || 'down'); t.x = me.x; t.y = me.y;
-      mv.held = []; mapMenu = null; lootSt = null;
+      // an upgraded part B save: survival state, and a fresh set of zombies from the seed, away from you (spec 003, Wiring)
+      if (!S.run.surv.fx) V.fresh(S.run.surv);
+      if (!S.run.zeds) { if (window.LA_PEACE) S.run.zeds = Object.assign(Z.fresh(), { peace: 1 }); Z.ensure({ sec: t.sec, in: t.inside, x: t.x, y: t.y }); }
+      mv.held = []; mapMenu = null; lootSt = null; stepMode = 'walk';
       if (!t.woke) { mapNote = ["Weeks since it started.", "It's quiet out there."]; }
       lookAround(); save();
     },
     tick: function () {
+      if (!S.run) return;
       lifeTick();
       if (mapMenu || mapNote || S.ask || lootSt) return;
       StudioMove.update(me, StudioMove.last(mv.held), {
@@ -863,12 +1122,13 @@
           if (x < 0 || y < 0 || x >= W0 || y >= H0) { edge(x, y); return false; }
           var ok = openAt(x, y);
           if (!ok && lockedAt(x, y) && performance.now() - bumpT > 1500) { bumpT = performance.now(); U.toast('Locked. Press A to look closer.'); }
-          return ok;
+          if (!ok) { runBump(); return false; }
+          return stepOK(x, y);
         },
         busy: function () { return false; },
         arrive: arrive
       });
-      if (!me.mv) S.run.town.dir = me.dir;
+      if (S.run && !me.mv) S.run.town.dir = me.dir;
     },
     draw: function (now) {
       var W = U.W, H = U.H, sv = S.run.surv, t = S.run.town, Sx = sec(), p = here(), k = darkness();
@@ -879,9 +1139,12 @@
         var key = Sx.id + p.id; if (!insideCache[key]) insideCache[key] = LA.insideMap(Sx, p);
         mw = p.inside.W * T; mh = p.inside.H * T; cam = camFor(mw, mh); ox = -cam[0]; oy = -cam[1];
         g.drawImage(insideCache[key], ox, oy);
-        drawPiles(ox, oy, null);
-        if (p.bike && bikeAt(p, p.bike.x, p.bike.y)) drawBike(ox + p.bike.x * T, oy + p.bike.y * T);
-        drawMe(ox, oy);
+        var ilist = [];
+        drawPiles(ox, oy, ilist);
+        if (p.bike && bikeAt(p, p.bike.x, p.bike.y)) ilist.push({ y: p.bike.y * T + T, f: function () { drawBike(ox + p.bike.x * T, oy + p.bike.y * T); } });
+        FD.sprites(ilist, ox, oy, now);
+        ilist.push({ y: me.py + T + 0.5, f: function () { drawMe(ox, oy); } });
+        ilist.sort(function (a, b2) { return a.y - b2.y; }).forEach(function (e) { e.f(); });
       } else {
         if (!groundCache[Sx.id]) groundCache[Sx.id] = LA.townGround(Sx);
         mw = 60 * T; mh = 60 * T; cam = camFor(mw, mh); ox = -cam[0]; oy = -cam[1];
@@ -904,6 +1167,8 @@
         }
       }
       drawGlows(Sx, p, ox, oy, now, k);
+      // the fight marks, over the dark at night (spec 003; mockup 10-fights)
+      FD.over(ox, oy, now);
       // Nearsighted by day: past 6 tiles the world is shapes (spec 002, 5)
       if (trait('nearsighted') && k < 0.5 && !p) blurFar(ox + me.px + 8, oy + me.py + 8, 6 * T);
       if (!p) lifeFor(Sx).bits.forEach(function (b) { R(g, b.c, b.x, b.y + Math.sin(b.ph) * 3, 2, 1); });
@@ -912,8 +1177,12 @@
       var hh2 = LA.hud(g, W, { portrait: portraitOf(sv, moodOf(n)), food: n.hunger, hp: n.health, rest: n.sleep, san: n.san, day: S.run.clock.day, clock: clockText(S.run.clock.min), season: S.run.season.toUpperCase(), seasonCol: { Spring: '#8aa850', Summer: '#c8a050', Fall: '#c87a3a', Winter: '#a8c4d0' }[S.run.season] });
       g.font = F12; var tab = (p ? p.name : Sx.name).toUpperCase(), tw = g.measureText(tab).width + 8;
       R(g, '#14181a', 3, hh2 + 1, tw, 11); R(g, '#4e5854', 3, hh2 + 11, tw, 1); U.text(tab, 7, hh2 + 1, F12, P.dim);
-      if (t.flash || t.torch) { R(g, '#14181a', tw + 5, hh2 + 1, 40, 11); U.text(t.torch ? 'TORCH LIT' : 'LIGHT ON', tw + 9, hh2 + 1, F12, P.warm); }
-      U.hit(0, 0, W, H, function (x, y) { tapWalk(x - ox, y - oy); });
+      var tx2 = tw + 5;
+      if (t.flash || t.torch) { R(g, '#14181a', tw + 5, hh2 + 1, 40, 11); U.text(t.torch ? 'TORCH LIT' : 'LIGHT ON', tw + 9, hh2 + 1, F12, P.warm); tx2 += 42; }
+      FD.tabs(hh2 + 1, tx2);
+      // tap the map to walk; tap one of the dead to pick it as your target
+      U.hit(0, 0, W, H, function (x, y) { var z = Z.at(Math.floor((x - ox) / T), Math.floor((y - oy + 6) / T)); if (z && Z.visible(z)) { Z.pick = z.id; return; } tapWalk(x - ox, y - oy); });
+      if (!lootSt && !mapNote && !mapMenu && !S.ask) { var bt = FD.box(); FD.grit(hh2, bt); } else FD.grit(hh2, H);
       if (lootSt) drawLoot();
       if (mapNote) { U.narrate(mapNote); U.hit(0, 0, W, H, function () { closeNote(); }); }
       if (mapMenu) drawMapMenu();
@@ -952,6 +1221,7 @@
     var b = t.bike; if (b && b.x != null && b.sec === t.sec) list.push({ y: b.y * T + T, f: function () { drawBike(ox + b.x * T, oy + b.y * T); } });
     drawPiles(ox, oy, list);
     var d = L.dog; list.push({ y: d.py + T, f: function () { LA.dog(g, ox + d.px + 1, oy + d.py + 14, d.flip, d.mv ? Math.floor(d.f / 4) : (d.f >> 4) % 6 < 3 ? 0 : 4); } });
+    FD.sprites(list, ox, oy, now);
     list.push({ y: me.py + T + 0.5, f: function () { drawMe(ox, oy); } });
     list.sort(function (a, b2) { return a.y - b2.y; }).forEach(function (e) { e.f(); });
     if (canopy) {
@@ -1038,7 +1308,7 @@
     ];
     if (mapMenu === 'wait') return [
       { lines: ['Hours'], value: waitSt.h, lr: function (d) { waitSt.h = Math.max(1, Math.min(10, waitSt.h + d)); } },
-      { lines: ['Wait ' + waitSt.h + ' hour' + (waitSt.h === 1 ? '' : 's')], red: true, a: function () { pass(waitSt.h * 60); mapMenu = null; lookAround(); save(); U.toast('You wait. It\'s ' + clockText(S.run.clock.min) + '.'); } }
+      { lines: ['Wait ' + waitSt.h + ' hour' + (waitSt.h === 1 ? '' : 's')], red: true, a: function () { mapMenu = null; waitHours(waitSt.h); } }
     ];
     var out = [
       { lines: ['Party'], a: function () { mapMenu = null; go('party'); } },
@@ -1048,6 +1318,18 @@
     out.push({ lines: ['Save code'], a: function () { mapMenu = 'code'; codeSt.sel = 0; } });
     out.push({ lines: ['Quit to title'], a: function () { save(); mapMenu = null; go('title'); } });
     return out;
+  }
+  // Wait (Start → Wait) stops at once if one of them comes into sight or a noise wakes you (spec 003, Wiring)
+  function waitHours(h) {
+    var left = h * 60, stopped = false;
+    while (left > 0 && S.run) {
+      var r = spend(Math.min(10, left), 0, { rest: 'wait', stop: true, fast: !Z.nearAny(20) }); left -= Math.min(10, left);
+      if (r.dead) return;
+      if (!r.done || Z.near(8).some(function (z) { return !Z.unaware(z); })) { stopped = true; break; }
+    }
+    if (!S.run) return;
+    lookAround(); save();
+    U.toast(stopped ? 'You stop waiting. Something\'s out there. It\'s ' + clockText(S.run.clock.min) + '.' : 'You wait. It\'s ' + clockText(S.run.clock.min) + '.', 2600);
   }
   function toggleLight() {
     var t = S.run.town, fl = bag().items.filter(function (it) { return it.id === 'flashlight'; })[0];
@@ -1080,7 +1362,11 @@
   // ================= THE BAG (L) and its Recipes page (src/bag.js; spec 002, 8 to 10) =================
   var C = {
     run: function () { return S.run; }, bag: bag, count: count, has: hasItem, give: give, used: used, cap: cap, slow: slow,
-    pass: function (m) { pass(m); }, save: save, halve: halve, trait: trait, clockText: clockText, go: go,
+    pass: function (m, ring) { spend(m, ring || 0); }, save: function () { if (S.run) save(); },
+    used0: function (sk) { V.used(sk); }, useText: function (it) { return V.useText(it); }, useItem: function (it) { return useItem(it); },
+    ate: function (it) { V.ate(it); }, shots: function (id) { return LAF.GUNS[id] ? LAF.GUNS[id][3] : 0; },
+    reload: function (it) { it.hand = 1; bag().items.forEach(function (o) { if (o !== it) delete o.hand; }); var r = Z.reload(); if (!r) { U.toast('No rounds for it.'); return false; } U.toast(r.text); if (!r.free) spend(1, 0); if (S.run) save(); return true; },
+    setDown: function (it) { return setDownBoombox(it); }, halve: halve, trait: trait, clockText: clockText, go: go,
     takeItem: function (it) { var b = bag(), i = b.items.indexOf(it); if (i >= 0 && --it.n <= 0) b.items.splice(i, 1); },
     dropItem: function (it) { dropItem(it); },
     choose: function (text, choices, sel) { S.ask = { text: text, sel: sel || 0, choices: choices }; },
@@ -1120,7 +1406,9 @@
           LA.icon(c, b[0], bx, by, b[3]); U.text(b[1], bx + 9, by - 2, F12, P.marker);
           R(c, '#86683c', bx + 32, by + 1, 42, 5); R(c, b[3], bx + 32, by + 1, Math.round(42 * b[2] / 100), 5);
         });
-        U.text(sv.wounds.length ? sv.wounds.length + ' wounds' : 'No wounds', r.x + 10, r.y + 62, F16, P.marker);
+        var stl = V.status(), stt = stl.length ? stl.slice(0, 2).join(', ') + (stl.length > 2 ? ' +' + (stl.length - 2) : '') : 'No wounds';
+        c.font = F16; while (c.measureText(stt).width > r.w - 90 && stt.length > 4) stt = stt.slice(0, -2);
+        U.text(stt, r.x + 10, r.y + 62, F16, stl.length ? P.markR : P.marker);
         var pr = D.PRESETS.filter(function (p) { return p.id === S.run.preset; })[0];
         U.text(pr.name, r.x + r.w - 10 - U.width(pr.name, F16), r.y + 62, F16, P.markR);
       },
@@ -1202,6 +1490,9 @@
       scr: function () { return S.scr; }, go: go, me: function () { return me; }, ask: function () { return S.ask; },
       menu: function () { return mapMenu; }, note: function () { return mapNote; }, loot: function () { return lootSt; },
       town: town, sec: sec, here: here, darkness: darkness, pass: pass, clockText: clockText, cap: cap, used: used, give: give,
+      // the part A and B checks play without the dead: no zombies are placed or added
+      peace: function () { var zd = S.run.zeds || Z.fresh(); zd.peace = 1; zd.list = []; S.run.zeds = zd; save(); },
+      Z: function () { return Z; }, V: function () { return V; }, FD: function () { return FD; }, spend: spend, die: die, run0: run0, stepOK: stepOK, arrive: arrive, waitHours: waitHours, boxButton: boxButton, fightA: fightA,
       seenTile: seenTile, vision: vision, bag: function () { return BAG; }, book: function () { return BOOK; }, maps: function () { return MAPS; }, edge: edge, pileAt: pileAt, C: C,
       // the same moves the screens make, without walking every step: the checks use these to play a week fast
       act: {
