@@ -41,5 +41,13 @@ window.SS_PRIVATE = {
   },
   hugs: ['A warm hug.'],
   kisses: ['A kiss.'],
-  people: []
+  // real friends and family who visit (spec 008, part D). Each row: id, name, rel (a few words on the knock card), look and
+  // outfit in the Creator's shape (spec 003), pool (their chat lines), gift (the line when they bring one). PLACEHOLDER rows
+  // only: dummy people with dummy lines. The real people, with their names and photos, are in Keegan's private files.
+  people: [
+    { id: 'friend', name: 'A friend', rel: 'A placeholder friend', look: { face: 'oval', eyes: 'round', eye: 2, nose: 'button', lips: 'smile', lip: 1, build: 'slim', skin: 3 },
+      outfit: { hair: 'curls', shade: 3, top: { id: 'plain-tee', sw: 3 }, bottom: { id: 'straight-jeans', sw: 1 } }, pool: ['A placeholder line.', 'Another placeholder line.', 'A third placeholder line.'] },
+    { id: 'family', name: 'Family', rel: 'Placeholder family', look: { face: 'round', eyes: 'almond', eye: 1, nose: 'button', lips: 'smile', lip: 0, build: 'slim', skin: 1 },
+      outfit: { hair: 'bob', shade: 0, top: { id: 'plain-tee', sw: 1 }, bottom: { id: 'soft-joggers', sw: 0 } }, pool: ['A placeholder family line.', 'Another placeholder family line.'] }
+  ]
 };

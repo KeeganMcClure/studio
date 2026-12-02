@@ -115,7 +115,9 @@
     var free = open.filter(function (k) { var v = V(G, k); return v.last !== today() && v.wait !== today(); });
     var story = free.filter(function (k) { return V(G, k).step < CAST[k].story.length; }).sort(function (a, b) { return V(G, a).step - V(G, b).step; });
     if (story.length && S.storyDay !== today()) return story[0];
-    var done = free.filter(function (k) { return V(G, k).step >= CAST[k].story.length; });
+    // real friends and family, and people she made who live in a home she built (part D): ordinary visits only
+    var extra = SS.extraVisitors ? SS.extraVisitors(G).filter(function (k) { var v = V(G, k); return v.last !== today() && v.wait !== today(); }) : [];
+    var done = free.filter(function (k) { return V(G, k).step >= CAST[k].story.length; }).concat(extra);
     if (!done.length) return null;
     var d = SS.now(), h = d.getDate() + d.getMonth() * 31; if (h % 2) return null;   // now and then: about every other day
     return done[h % done.length];
@@ -167,7 +169,7 @@
     v.step++;
     (st.unlock || []).forEach(function (id) { if (v.unlocked.indexOf(id) < 0) { v.unlocked.push(id); SS.markNew(G, id); } });
     if (st.unlock && G.mode === 'life') setTimeout(function () { G.toast('NEW IN YOUR CATALOG', 2600, st.unlock.map(function (id) { return SS.DEF[id].name; }).join(', ') + ', from ' + nm(who) + (who === 'dot' ? '\'s florist set.' : '.')); }, 2300);
-    if (o.home) { v.home = 'done'; SS.moment(G, 'neighbor-redone'); SS.moment(G, 'story'); if (Object.keys(CAST).every(function (k) { return V(G, k).home === 'done'; })) SS.moment(G, 'all-stories'); }
+    if (o.home) { v.home = 'done'; SS.moment(G, 'neighbor-redone'); SS.moment(G, 'story'); if ((SS.STORY_ORDER || Object.keys(CAST)).every(function (k) { return V(G, k).home === 'done'; })) SS.moment(G, 'all-stories'); }
     G.changed(true);
   };
 

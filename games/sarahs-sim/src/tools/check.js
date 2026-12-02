@@ -2616,6 +2616,45 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('the sleep outfit (spec 002 F, 006): worn late at night and in bed in Life, the moon on the Style screen edits it alone, not in Sandbox, kept', bad);
   }
 
+  // ---------- 6aa. real friends and family, and people she makes, as visitors (spec 008, part D) ----------
+  {
+    const bad = [];
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-07-13&clock=12:00' });
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30))));
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null;
+      const real = SS.realPeople(); if (real.length < 2) out.push('the placeholder has under 2 real people');
+      // a placeholder real person knocks, chats from their own pool, and brings a small gig of theirs
+      const key = 'rp-' + real[0].id; SS.forceKnock(G, key); await frame();
+      SS.letIn(G); if (!G.menu || G.menu.kind !== 'visit' || G.menu.story) out.push('a real person\'s visit is not an ordinary chat');
+      else if (!G.menu.lines.some(l => real[0].pool.some(q => l.indexOf(q.split(' ')[0]) >= 0))) out.push('a real person does not chat from their own pool');
+      await frame();
+      for (let i = 0; i < 6 && !G.menu.asking; i++) SS.visitNext(G); SS.visitPick(G, 0);
+      if (!G.menu || G.menu.kind !== 'gig' || !G.menu.offers.every(k => SS.GIGS[k].who === key)) out.push('a real person does not offer their own small gig');
+      G.menu = null;
+      // they come by on their own now and then (no story)
+      const real0 = SS.now; let T = new Date(2026, 6, 13, 12).getTime(); SS.now = () => new Date(T);
+      ['dot', 'marco-jules', 'priya', 'theo'].forEach(k => { const v = SS.visitOf(G, k); v.step = 4; v.home = 'done'; });
+      const seen = {}; for (let d = 0; d < 20; d++) { T += 864e5; const w = SS.visitorDue(G); if (w) seen[w] = 1; }
+      if (!Object.keys(seen).some(k => k.indexOf('rp-') === 0)) out.push('real people never drop by: ' + Object.keys(seen));
+      // a person she made, once they live in a home she built, drops by with a gig
+      G.save.people = [{ id: 'p1', name: 'Robin', look: { face: 'oval', eyes: 'round', skin: 2 }, outfit: { hair: 'bob', shade: 1, top: { id: 'plain-tee', sw: 0 }, bottom: { id: 'straight-jeans', sw: 0 } } }];
+      if (SS.extraVisitors(G).indexOf('mp-p1') >= 0) out.push('a made person with no home visits');
+      G.save.people[0].home = 'lot-small';
+      if (SS.extraVisitors(G).indexOf('mp-p1') < 0) out.push('a made person living in a built home does not visit');
+      SS.forceKnock(G, 'mp-p1'); SS.letIn(G); await frame(); for (let i = 0; i < 6 && !G.menu.asking; i++) SS.visitNext(G); SS.visitPick(G, 0);
+      if (!G.menu || G.menu.kind !== 'gig' || SS.GIGS[G.menu.offers[0]].who !== 'mp-p1') out.push('a made person does not drop by with a gig');
+      else { SS.acceptGig(G, G.menu.offers[0]); SS.handIn(G); await frame(); SS.gigDone(G); if (G.gig) out.push('a made person\'s gig does not finish'); }
+      SS.now = real0; G.menu = null; G.changed(true); return out;
+    });
+    bad.push(...r);
+    // the repo holds placeholders only (spec 007, Privacy)
+    const ph = require('fs').readFileSync(path.join(__dirname, '..', 'private.example.js'), 'utf8');
+    if (!/PLACEHOLDER/.test(ph) || !/people: \[/.test(ph)) bad.push('the private placeholder does not describe real people');
+    bad.push(...errors); await ctx.close();
+    report('real people (spec 008 D): placeholder friends and family knock, chat from their own pool and bring small gigs now and then; a made person in a built home drops by with a gig; placeholders only', bad);
+  }
+
   // ---------- 7. test saves ----------
   {
     const dir = path.join(__dirname, '..', 'test-saves'), bad = [];
