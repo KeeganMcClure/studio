@@ -34,7 +34,7 @@
     }
   }
   function clipPlaid(cx, cy, cw, ch, x0, y0, w, h, F, line) { ctx.save(); ctx.beginPath(); ctx.rect(X + cx * S, Y + cy * S, cw * S, ch * S); ctx.clip(); plaid(x0, y0, w, h, F, line); ctx.restore(); }
-  function line8(x0, y0, x1, y1) { var p = [], dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1, err = dx + dy; for (;;) { p.push([x0, y0]); if (x0 === x1 && y0 === y1) break; var e2 = 2 * err; if (e2 >= dy) { err += dy; x0 += sx; } if (e2 <= dx) { err += dx; y0 += sy; } } return p; }
+  function line8(x0, y0, x1, y1) { x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1); var p = [], dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1, err = dx + dy; for (;;) { p.push([x0, y0]); if (x0 === x1 && y0 === y1) break; var e2 = 2 * err; if (e2 >= dy) { err += dy; x0 += sx; } if (e2 <= dx) { err += dx; y0 += sy; } } return p; }
 
   // ---------- the game's map sprite parts (src/sprites.js, Dec 2 build; unchanged) ----------
   function sarahHead(st) {
@@ -508,6 +508,13 @@
   var CW = 112, CH = 100;
   window.POSE_CELLS = CELLS.map(function (k) { return [k[0], k[1], CW, CH]; });
   window.drawPoseCell = function (ctx2, i, t) { c = ctx2; c.imageSmoothingEnabled = false; c.fillStyle = '#2a1b24'; c.fillRect(0, 0, CW, CH); CELLS[i][2](t || 0); };
+
+  // shared with later action-pose sheets (action-poses-v2 and on): the same people, parts and scene helpers
+  window.POSE_KIT = { C: C, OUT: OUT, FRAME: FRAME, KNEEL: KNEEL, OX0: OX0, OY0: OY0, figure: figure, place: place, reach: reach, limb: limb, hand: hand, line8: line8,
+    at: at, R: function (x, y, w, h, col) { R(x, y, w, h, col); }, E: function (a, b, d, e, f) { E(a, b, d, e, f); }, eyes: eyes, cat: function () { return cat.apply(null, arguments); }, heart: heart, bar: bar,
+    iso: iso, up: up, poly: poly, P: P, line: line, box: box, shadow: shadow, eShadow: eShadow, room: room, rug: rug, clipTo: clipTo, mirror: mirror,
+    use: function (ctx2, ox, oy) { c = ctx2; if (ox != null) { OX = ox; OY = oy; } }, get: function () { return { c: c, OX: OX, OY: OY }; },
+    WOOD: WOOD, DARK: DARK, ROSE: ROSE, INK: INK, cellRoom: cellRoom, worn: worn };
 
   // ---------- a kitchen at game size: Keegan eating, Sarah petting Louie, then a hug ----------
   window.drawPoseScene = function (ctx2, W, H, t) {
