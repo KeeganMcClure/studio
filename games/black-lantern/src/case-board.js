@@ -10,7 +10,10 @@
 const BW=BLS.BOARD;
 const CB_COL={frame:'#3a2418',frameLo:'#24160f',cork:'#8a5a32',corkLo:'#5e3a20',dots:['#6a4224','#a26c3e','#74492a'],
  paper:PC.cream,paperShut:'#c9bc9c',file:'#7a6a4a',town:'#8a3a22',hint:'#9a92c8',sticky:PC.mus,stickyInk:'#3a2418',
- shadow:'rgba(18,14,24,.55)',folder:'#17141c',pinAg:'#7a1a18',seal:'#b02a22',agInk:'#c9bc9c',ring:'rgba(58,36,24,.45)',ringLo:'rgba(58,36,24,.2)',pinShut:'#7a6a4a',bRed:'#6e2e24',keyInk:'#fbe8d8'};
+ shadow:'rgba(18,14,24,.55)',folder:'#17141c',pinAg:'#7a1a18',seal:'#b02a22',agInk:'#c9bc9c',ring:'rgba(58,36,24,.45)',ringLo:'rgba(58,36,24,.2)',pinShut:'#7a6a4a',bRed:'#6e2e24',keyInk:'#fbe8d8',trim:PC.cream,head:PC.gold};
+// a season's board colors (spec 024, step 5) sit on top of these; Season 1 has none of its own, so it keeps them exactly
+const CB_BASE=Object.assign({},CB_COL);
+function boardColors(s){const set=boardSet(s);Object.assign(CB_COL,CB_BASE,set&&set.colors||{})}
 
 // ================= CASES AND THE SEASON SAVE =================
 // Each case file calls registerCase({id, card, opening}) once it has loaded. card: {file, title, town, place, hook:[2 lines], pin}.
@@ -83,6 +86,7 @@ function boardTargets(L){const s=loadSeason(),t=[];
 function board(o={}){
  const t=boardTargets(boardLayout()),first=t.findIndex(x=>x.kind==='card'&&!x.shut);
  CB={from:o.from||'team',sel:first>=0?first:0,stamp:o.stamp?{id:o.stamp,t0:performance.now()+300}:null};
+ const set=boardSet(loadSeason());if(set&&set.wrong){const seed=(Math.random()*4294967296)>>>0;CB.wrong={seed,sel0:CB.sel,t0:performance.now()+1500+seed%2500}}
  G=Object.assign(G,{busy:0,mode:'board',scene:null});
  enter();ban.hidden=true;run(boardIntro);  // the stamp's slide, an agency unlock, or the season's end (season.js)
 }
@@ -139,8 +143,8 @@ function drawDecor(L,s,back){
  cx.restore();
 }
 // Big Hat's note: the season's line for how many regular cases have closed (spec 024, step 3); MORE ON THE WAY for a
-// season with no data file, or none of its regular cases built yet (Season 2 until its first case lands)
-function stickyLines(s){const d=seasonDef(s.season);if(!d||!(d.regular||[]).some(id=>caseById(id)))return BW.stickyMore;const n=d.board&&d.board.notes;
+// season with no data file, or with no note lines and none of its regular cases built yet
+function stickyLines(s){const d=seasonDef(s.season),n=d&&d.board&&d.board.notes;if(!d||!n&&!(d.regular||[]).some(id=>caseById(id)))return BW.stickyMore;
  return n&&n.length?n[Math.min(s.closed|0,n.length-1)]:BW.sticky}
 // the note's spot on the cork, as drawn (tilted a little), so a season piece can keep off it
 function stickyRect(L,s){const r=L.agency,h=Math.min(r.h,stickyLines(s).length*9+6);return{x:r.x-2,y:r.y-3,w:r.w,h:h+6}}
@@ -212,7 +216,19 @@ function keepClashes(){const L=boardLayout(),s=loadSeason(),t=boardTargets(L),K=
  K.front.forEach(o=>{const r={x:o.x,y:o.y,w:o.p.w,h:o.p.h};if(avoid.some(a=>StudioGaps.hits(r,a)))bad.push(o.p.id||'piece')});
  return{bad,keeps:K.back.filter(o=>o.K).length,pieces:K.front.length+K.back.filter(o=>o.p).length}}
 function drawPin(x,y,col){cbDisc(x+.5,y+.5,5,PC.dark);cbDisc(x+.5,y+.5,4,col);cx.fillStyle='rgba(0,0,0,.3)';cx.fillRect(x+1,y+1,3,3);cx.fillStyle=col;cx.fillRect(x-2,y-2,3,3);pR(x-2,y-2,2,2,'#fff6dc')}
-function drawCard(c,r,on,now){
+// the board acting wrong (spec 024, step 4), only in a season whose set turns it on: picked as you come back to the
+// board, never while the cursor moves. One open card hangs crooked, one pin has moved, and once one title garbles for
+// about 300 ms. Never the selected card, the box, the header or the hints.
+function boardWrong(t){const W=CB.wrong;if(!W||W.picked)return;W.picked=true;
+ const tied=new Set((CB.strings||[]).map(o=>o.x2+','+o.y2)),open=t.filter((x,i)=>x.kind==='card'&&!x.agency&&!x.shut&&i!==W.sel0);
+ const pick=(l,k)=>l.length?l[(W.seed>>>k)%l.length].id:null;
+ W.crook=pick(open,0);W.deg=(W.seed&1?1:-1)*(2+(W.seed>>>3)%2);
+ W.pin=pick(open.filter(x=>x.id!==W.crook&&!tied.has((x.r.x+Math.round(x.r.w/2)-1)+','+x.r.y)),5);W.pd=[(W.seed>>>9)&1?3:-3,(W.seed>>>10)%3];
+ W.garble=pick(open,12)}
+function drawCard(c,r,on,now){const W=CB.wrong;
+ if(!W||on||W.crook!==c.id||c.agency)return drawCardIn(c,r,on,now);
+ cx.save();cx.translate(r.x+r.w/2,r.y+r.h/2);cx.rotate(W.deg*Math.PI/180);cx.translate(-(r.x+r.w/2),-(r.y+r.h/2));drawCardIn(c,r,on,now);cx.restore()}
+function drawCardIn(c,r,on,now){
  const W=r.w,H=r.h,lift=on?2:0,x=r.x-lift;let y=r.y-lift;
  if(c.agency&&CB.thud){const p=clamp((now-CB.thud.t0)/220,0,1);y-=Math.round((1-p)*14)}  // the folder pins on with a thud
  if(!c.agency&&CB.drop){const p=clamp((now-CB.drop.t0)/250,0,1);if(p<1&&!c.shut)y-=Math.round((1-p)*10)}
@@ -225,8 +241,10 @@ function drawCard(c,r,on,now){
   else if(c.finale&&H>=36)pT(BW.finale,x+5,y+H-11,PC.gold,11);  // a short card still says FINALE, under its one title line
   cbDisc(x+W-9,y+H-9,6,CB_COL.seal);cbDisc(x+W-9,y+H-9,4,'#8a1a18');pR(x+W-10,y+H-12,2,5,'#f0c070');return}
  pBox(x,y,W,H,c.shut?CB_COL.paperShut:CB_COL.paper,PC.dark);
- drawPin(x+Math.round(W/2)-1,y,c.shut?CB_COL.pinShut:c.c.card.pin);
- const fade=c.shut?.55:1,tw=W-10,lines=cbWrap(c.c.card.title,tw,14,2);
+ const bw=CB.wrong,pd=bw&&!on&&bw.pin===c.id?bw.pd:[0,0];
+ drawPin(x+Math.round(W/2)-1+pd[0],y+pd[1],c.shut?CB_COL.pinShut:c.c.card.pin);
+ const gar=bw&&!on&&bw.garble===c.id&&CB.sel===bw.sel0&&now>=bw.t0&&now<bw.t0+300;  // garbled for one moment, then back
+ const fade=c.shut?.55:1,tw=W-10,lines=cbWrap(gar?StudioShift.garble(c.c.card.title,bw.seed):c.c.card.title,tw,14,2);
  cbText(`${BW.file} ${String(c.c.card.file).padStart(2,'0')}`,x+5,y+6,CB_COL.file,11,VTf,fade);
  lines.forEach((l,i)=>cbText(l,x+5,y+16+i*11,PC.navy,14,VTf,fade));
  cbText(c.c.card.town,x+5,y+18+lines.length*11,CB_COL.town,11,VTf,fade);
@@ -243,6 +261,9 @@ function drawPile(r,on,n){
  pR(x+3,y+r.h,r.w-6,2,CB_COL.shadow);if(on){cx.strokeStyle=PC.gold;cx.lineWidth=2;cx.strokeRect(x-2,y-2,r.w+2,r.h+2)}
  cx.save();cx.translate(x+24,y+Math.round(r.h/2)-5);cx.rotate(-8*Math.PI/180);const w=pW(BW.stamp,6,PXf)+6;pR(-w/2,-6,w,12,PC.rust);pR(-w/2+1,-5,w-2,10,'rgba(201,188,156,.9)');pT(BW.stamp,-w/2+3,-3,PC.rust,6,PXf);cx.restore();
  const t=fillT(n===1?BW.file1:BW.files,{n});pT(t,x+r.w-8-pW(t,12),y+r.h-16,PC.navy,12)}
+// the light over the board dims and flickers now and then, in a season whose set asks for it (spec 024, step 8): steps of
+// 300 ms, never a flash, and never over the selected card, the box or the header
+function boardDim(s,now){const set=boardSet(s);if(!set||!set.dim)return 0;return[.1,.18,.07,.14][Math.floor(now/300)%40]||0}
 // the gold arrow cursor (the mockup's 10 × 8 pixel arrow), pointing at the selected card
 function drawCursor(r,now){
  const x=Math.max(0,r.x-14)+(Math.floor(now/400)%2),y=r.y+20;
@@ -258,8 +279,8 @@ function drawDesc(L,t){
  const right=VW-3,x0=3,inner=VW-6-14;
  // tab with the case title, then the box
  const tw=Math.min(VW-12,pW(c.card.title,14)+10);
- pR(6,L.tabY,tw,13,PC.cream);pR(7,L.tabY+1,tw-2,13,PC.navy);pT(c.card.title,11,L.tabY,PC.gold,14);
- pBox(x0,L.descY,VW-6,L.boxH,PC.navy,PC.cream);pR(7,L.descY,tw-2,1,PC.navy);
+ pR(6,L.tabY,tw,13,CB_COL.trim);pR(7,L.tabY+1,tw-2,13,PC.navy);pT(c.card.title,11,L.tabY,PC.gold,14);
+ pBox(x0,L.descY,VW-6,L.boxH,PC.navy,CB_COL.trim);pR(7,L.descY,tw-2,1,PC.navy);
  // largest size that fits the place line and both hook lines across the box
  const lines=[c.card.place,...c.card.hook];let fs=14;while(fs>11&&lines.some(l=>pW(l,fs)>inner))fs--;
  const lh=fs-1,ty=L.descY+3+Math.max(0,Math.floor((L.boxH-16-3*lh)/3));
@@ -283,8 +304,8 @@ function drawPlaque(r,on,n){
  drawPin(x+Math.round(r.w/2)-1,y,'#b8955a')}
 function drawPlaqueDesc(L){
  const right=VW-3,ms=memorial(),W=BLS.DEBRIEF,tw=pW(W.memorial,14)+10;
- pR(6,L.tabY,tw,13,PC.cream);pR(7,L.tabY+1,tw-2,13,PC.navy);pT(W.memorial,11,L.tabY,PC.gold,14);
- pBox(3,L.descY,VW-6,L.boxH,PC.navy,PC.cream);pR(7,L.descY,tw-2,1,PC.navy);
+ pR(6,L.tabY,tw,13,CB_COL.trim);pR(7,L.tabY+1,tw-2,13,PC.navy);pT(W.memorial,11,L.tabY,PC.gold,14);
+ pBox(3,L.descY,VW-6,L.boxH,PC.navy,CB_COL.trim);pR(7,L.descY,tw-2,1,PC.navy);
  ms.slice(-2).reverse().forEach((x,i)=>pT(pFit(`${String(x.name).split(' ')[0].toUpperCase()} · ${W.how[x.how]||x.how||''}`,VW-20,14),10,L.descY+4+i*13,i?PC.lav:PC.cream,14));
  const ky=L.descY+L.boxH-13,hits=[];let kx=right-7-pW(BW.back,12);pT(BW.back,kx,ky-1,CB_COL.hint,12);kx-=13;drawKey(kx,ky,'B');hits.push({k:'b',x:kx-2,y:ky-3,w:right-kx,h:16});
  const bx=kx-8-pW(W.memA,12);pT(W.memA,bx,ky-1,CB_COL.hint,12);kx=bx-13;drawKey(kx,ky,'A');hits.push({k:'a',x:kx-2,y:ky-3,w:bx+pW(W.memA,12)-kx+4,h:16});CB.hits=hits}
@@ -324,6 +345,7 @@ function drawSeasonEnd(L,s){
  if(!CB.busy)pT(BW.endKeys,(VW-pW(BW.endKeys,13))/2,L.descY+L.boxH-16,PC.lav,13);
 }
 function drawBoard(){
+ boardColors(loadSeason());
  if(CB.mem)return drawMemorial();
  if(CB.files)return drawFiles();
  const now=performance.now(),L=boardLayout(),s=loadSeason(),t=boardTargets(L),mem=memorial();if(CB.sel>=t.length)CB.sel=Math.max(0,t.length-1);
@@ -331,7 +353,7 @@ function drawBoard(){
  pR(0,0,VW,VH,PC.navy);drawCork(L);
  // header bar: SEASON n · CASE BOARD on the left, CLOSED n (regular cases) on the right
  const h=L.hdr,cl=`${BW.closed} ${s.closed}`;
- if(CB.end){drawSeasonEnd(L,s);pBox(h.x,h.y,h.w,h.h,'rgba(27,31,51,.95)',PC.cream);pT(`${BW.season} ${s.season} · ${BW.title}`,h.x+6,h.y+3,PC.gold,15);pT(cl,h.x+h.w-6-pW(cl,15),h.y+3,PC.lav,15);CB.hits=[];return}
+ if(CB.end){drawSeasonEnd(L,s);pBox(h.x,h.y,h.w,h.h,'rgba(27,31,51,.95)',CB_COL.trim);pT(`${BW.season} ${s.season} · ${BW.title}`,h.x+6,h.y+3,CB_COL.head,15);pT(cl,h.x+h.w-6-pW(cl,15),h.y+3,PC.lav,15);CB.hits=[];return}
  cx.save();cx.beginPath();cx.rect(L.cork.x,L.cork.y-6,L.cork.w,L.cork.h+6);cx.clip();
  drawDecor(L,s,keeps.back);
  const draw=(x,on)=>{if(x.kind==='card'){
@@ -339,23 +361,25 @@ function drawBoard(){
    let r=x.r;if(x.shut&&CB.stamp&&CB.stamp.id===x.id){const p=clamp((now-CB.stamp.t0-650)/350,0,1);if(p>=1)return;r={x:r.x+(L.pile.x-r.x)*p,y:r.y+(L.pile.y-r.y)*p,w:r.w,h:r.h}}
    drawCard(x,r,on,now)}
   else if(x.kind==='pile')drawPile(x.r,on,closedList(s).length);else drawPlaque(x.r,on,mem.length)};
+ boardWrong(t);
  t.forEach((x,i)=>{if(i!==CB.sel)draw(x,false)});if(t[CB.sel])draw(t[CB.sel],true);
  drawKeeps(keeps.front,now);  // season pieces hang over card edges, never over text
  CB.strings.forEach(t=>{if(t.knot){pR(t.x2+3,t.y2-2,2,1,MARK_RED);pR(t.x2+4,t.y2-1,1,2,MARK_RED)}});  // each string's end, tied round the card's pin
+ const dim=boardDim(s,now);if(dim){pR(L.cork.x,L.cork.y-6,L.cork.w,L.cork.h+6,`rgba(18,13,20,${dim})`);if(t[CB.sel])draw(t[CB.sel],true)}  // the light dims; the selected card stays exact
  cx.restore();
  const sel=t[CB.sel];if(sel)drawCursor(sel.kind==='card'?sel.r:Object.assign({},sel.r,{y:sel.r.y-Math.max(0,20-sel.r.h/2)}),now);
- pBox(h.x,h.y,h.w,h.h,'rgba(27,31,51,.95)',PC.cream);
- pT(`${BW.season} ${s.season} · ${BW.title}`,h.x+6,h.y+3,PC.gold,15);pT(cl,h.x+h.w-6-pW(cl,15),h.y+3,PC.lav,15);
+ pBox(h.x,h.y,h.w,h.h,'rgba(27,31,51,.95)',CB_COL.trim);
+ pT(`${BW.season} ${s.season} · ${BW.title}`,h.x+6,h.y+3,CB_COL.head,15);pT(cl,h.x+h.w-6-pW(cl,15),h.y+3,PC.lav,15);
  if(!sel){drawEmptyDesc(L);return}
  if(sel.kind==='plaque')drawPlaqueDesc(L);else if(sel.kind==='pile')drawPileDesc(L,s);else drawDesc(L,sel);
 }
 // nothing on the board yet (a new season with nothing carried over): the box still shows, with B BACK
-function drawEmptyDesc(L){const right=VW-3;pBox(3,L.descY,VW-6,L.boxH,PC.navy,PC.cream);pT(BW.empty,10,L.descY+6,PC.cream,14);
+function drawEmptyDesc(L){const right=VW-3;pBox(3,L.descY,VW-6,L.boxH,PC.navy,CB_COL.trim);pT(BW.empty,10,L.descY+6,PC.cream,14);
  const ky=L.descY+L.boxH-13,kx=right-7-pW(BW.back,12);pT(BW.back,kx,ky-1,CB_COL.hint,12);drawKey(kx-13,ky,'B');CB.hits=[{k:'b',x:kx-15,y:ky-3,w:right-kx+15,h:16}]}
 function drawPileDesc(L,s){
  const right=VW-3,fs=closedList(s),tw=pW(BW.closedFiles,14)+10;
- pR(6,L.tabY,tw,13,PC.cream);pR(7,L.tabY+1,tw-2,13,PC.navy);pT(BW.closedFiles,11,L.tabY,PC.gold,14);
- pBox(3,L.descY,VW-6,L.boxH,PC.navy,PC.cream);pR(7,L.descY,tw-2,1,PC.navy);
+ pR(6,L.tabY,tw,13,CB_COL.trim);pR(7,L.tabY+1,tw-2,13,PC.navy);pT(BW.closedFiles,11,L.tabY,PC.gold,14);
+ pBox(3,L.descY,VW-6,L.boxH,PC.navy,CB_COL.trim);pR(7,L.descY,tw-2,1,PC.navy);
  fs.slice(0,2).forEach((f,i)=>pT(pFit(f.c?f.c.card.title:f.id,VW-20,14),10,L.descY+4+i*13,i?PC.lav:PC.cream,14));
  const ky=L.descY+L.boxH-13,hits=[];let kx=right-7-pW(BW.back,12);pT(BW.back,kx,ky-1,CB_COL.hint,12);kx-=13;drawKey(kx,ky,'B');hits.push({k:'b',x:kx-2,y:ky-3,w:right-kx,h:16});
  const bx=kx-8-pW(BLS.DEBRIEF.memA,12);pT(BLS.DEBRIEF.memA,bx,ky-1,CB_COL.hint,12);kx=bx-13;drawKey(kx,ky,'A');hits.push({k:'a',x:kx-2,y:ky-3,w:bx+pW(BLS.DEBRIEF.memA,12)-kx+4,h:16});CB.hits=hits}

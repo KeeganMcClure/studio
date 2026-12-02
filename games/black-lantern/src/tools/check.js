@@ -86,6 +86,7 @@ const KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'z', 'x', 'q', 
     await ctx.close();
   }
   failed += await checkMarks(browser);
+  failed += await checkBoardSets(browser);
   failed += await checkSaves(browser);
   await browser.close();
   failed += await checkBattleBacks();
@@ -104,6 +105,37 @@ async function checkMarks(browser) {
   console.log(`${bad.length ? 'FAIL' : 'ok  '} case marks (${seasons} season${seasons === 1 ? '' : 's'} with marks) and reality shifts (${shifting} case${shifting === 1 ? '' : 's'} walked in every map state)`);
   bad.forEach(p => console.log('     - ' + p));
   await page.close();
+  return bad.length;
+}
+
+// Each season's board set (spec 024): its season pieces and keepsakes never cover what they mustn't, at every size, with
+// every case on the board closed. Seasons with few built cases borrow the Dev test season's stand-ins for the check.
+async function checkBoardSets(browser) {
+  const bad = [];
+  let sets = 0;
+  for (const [w, h] of SIZES) {
+    const page = await (await browser.newContext({ viewport: { width: w, height: h } })).newPage();
+    const errors = []; page.on('pageerror', e => errors.push(e.message));
+    await page.goto(url); await page.waitForTimeout(400);
+    await page.evaluate(() => { Studio.channel = 'dev'; localStorage.setItem('bl.settings', JSON.stringify({ fast: false, testSeason: true })); BLG.newSeason(); });
+    const ns = await page.evaluate(() => Object.keys(SEASONS).filter(k => k !== 'test' && SEASONS[k].board));
+    sets = ns.length;
+    for (const n of ns) for (const closed of [1, 3, 6]) {
+      const r = await page.evaluate(([n, closed]) => {
+        SEASONS.test.board = SEASONS[n].board; const s = freshSeason(1); store.set(seasonKey(), s);
+        const L = loadSeason(), ids = L.slots.filter(Boolean).slice(0, closed);
+        ids.forEach((id, i) => { L.cases[id] = Object.assign(L.cases[id] || {}, { state: 'closed', ending: 'clean', at: i + 1, spot: L.slots.indexOf(id) }); });
+        L.closed = ids.length; store.set(seasonKey(), L); board({ from: 'title' }); CB.busy = 0;
+        return keepClashes().bad;
+      }, [n, closed]);
+      await page.waitForTimeout(60);
+      if (r.length) bad.push(`Season ${n} at ${w} x ${h} with ${closed} closed: a season piece covers ${r.join(', ')}`);
+    }
+    if (errors.length) bad.push(`at ${w} x ${h}: ${errors.join('; ')}`);
+    await page.close();
+  }
+  console.log(`${bad.length ? 'FAIL' : 'ok  '} board sets (${sets} season${sets === 1 ? '' : 's'}, at every size, with 1, 3 and every case closed)`);
+  bad.forEach(p => console.log('     - ' + p));
   return bad.length;
 }
 
