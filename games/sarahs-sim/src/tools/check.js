@@ -2858,6 +2858,41 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('the neighbors\' special sets (sets-v1): 12 pieces in 4 turns with props on and off, Dot\'s two redrawn, one piece at visit 2 and the rest with the home, old ids carried over, paint at the studio easel', bad);
   }
 
+  // ---------- action poses: the four finishing touches (Keegan's pick, Dec 2: the gaps against action-poses-v1 to v3) ----------
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const bad = await page.evaluate(async () => { const out = [], G = SSG; SS.setClock(13, 0); G.openMode('life'); G.knock = null;
+      const s = G.people.sarah, K = G.people.keegan, cv = () => document.createElement('canvas').getContext('2d');
+      const draw = a => a.draw(cv(), SS.vp(a.x, a.y, a.f * SS.FH + (a.z || 0)));
+      const start = (tg, a) => { SS.stopSarahIdle(G); SS.stopActions(G); G.kday = null; SS.chooseAction(G, tg, a); let t = 0; while (G.act && !G.act.started && t < 80) { SS.updateAgents(G, .05); t += .05; } return G.act && G.act.started; };
+      const finish = () => { let t = 0; while (G.act && t < 40) { SS.updateAgents(G, .05); t += .05; } };
+      // the petted cat shuts its eyes and leans into her hand
+      { const cat = G.cats.ralph; if (!start({ agent: cat }, SS.ACTIONS.cat.find(x => x.fx === 'pet'))) out.push('petting did not start'); else {
+        let happy = false, lean = false; for (let i = 0; i < 40 && G.act; i++) { SS.updateAgents(G, .05); if (cat.petFx && cat.petFx.happy) happy = true; if (cat.petFx && cat.petFx.lean) lean = true; draw(cat); }
+        if (!happy) out.push('the petted cat never shuts its eyes'); if (!lean) out.push('the petted cat never leans into her hand'); finish(); if (cat.petFx) out.push('the cat keeps its petted look after'); } }
+      // the hug's bar sits over the pair, between the two of them
+      { if (!start({ agent: K }, SS.ACTIONS.keegan.find(x => x.fx === 'hug'))) out.push('the hug did not start'); else {
+        let over = 0; for (let i = 0; i < 20 && G.act; i++) { SS.updateAgents(G, .05); draw(K); draw(s); if (s.barPos) { const ps = SS.vp(s.x, s.y, 0)[0], pk = SS.vp(K.x, K.y, 0)[0]; if (s.barPos.x > Math.min(ps, pk) - 1 && s.barPos.x < Math.max(ps, pk) + 1 && Math.abs(s.barPos.x - ps) > .5) over++; } }
+        if (!over) out.push('the hug bar does not sit over the pair'); finish(); if (s.barPos) out.push('the bar stays placed over the pair after the hug'); } }
+      // painting from behind the easel shows the back of the canvas; from in front, the picture
+      { const easel = G.W.pieces.find(p => G.W.def(p).use === 'easel'); if (!easel) out.push('no easel'); else {
+        if (!start({ piece: easel }, SS.ACTIONS.easel.find(x => x.fx === 'paint'))) out.push('painting did not start'); else {
+          SS.updateAgents(G, .5); const behind = s.act && s.act.back; if (!!easel.canvasBack === !!behind) out.push('the easel shows the wrong side of the canvas (she is ' + (behind ? 'facing it' : 'behind it') + ')');
+          const a = SS.pieceSprite(easel, G.W, 0, { rot: 0 }).cv.toDataURL(); easel.canvasBack = !easel.canvasBack; SS.forgetSprite(easel.uid); const b = SS.pieceSprite(easel, G.W, 0, { rot: 0 }).cv.toDataURL(); easel.canvasBack = !easel.canvasBack; SS.forgetSprite(easel.uid);
+          if (a === b) out.push('the back of the canvas draws the same as its front'); finish(); if (easel.canvasBack) out.push('the easel keeps the back of the canvas after'); } } }
+      // Keegan typing at the desk: lines of text fill the screen, and it goes back when he stops
+      { SS.stopActions(G); G.kday = null; const keep = window.SS_PRIVATE.idleLife, row = { text: 'Doing school work', at: 'desk' }; window.SS_PRIVATE.idleLife = { morning: [row], daytime: [row], evening: [row], lateNight: [row] };
+        SS.startKeeganDay(G); window.SS_PRIVATE.idleLife = keep; const seen = new Set(); let desk = null;
+        for (let i = 0; i < 60 && !(K.act && K.act.kind === 'type'); i++) SS.updateAgents(G, .05);
+        for (let i = 0; i < 14; i++) { await new Promise(r => setTimeout(r, 260)); SS.updateAgents(G, .05); desk = G.W.pieces.find(p => p.id === 'desk'); if (desk) seen.add(desk.typing || 0); }   // his idle poses keep real time
+        if ([...seen].filter(x => x).length < 3) out.push('the desk screen does not fill with text as he types (' + [...seen].join(',') + ')');
+        if (desk) { const a = SS.pieceSprite(desk, G.W, 0, { rot: 0 }).cv.toDataURL(), t0 = desk.typing; desk.typing = 0; SS.forgetSprite(desk.uid); const b = SS.pieceSprite(desk, G.W, 0, { rot: 0 }).cv.toDataURL(); desk.typing = t0; SS.forgetSprite(desk.uid); if (a === b) out.push('the text on the screen does not draw'); }
+        G.kday.left = 0; SS.updateAgents(G, .05); for (let i = 0; i < 40; i++) SS.updateAgents(G, .05); if (desk && desk.typing && !(G.kday && G.kday.at === 'desk')) out.push('the screen keeps its text after he stops'); }
+      return out; });
+    bad.push(...errors); await ctx.close();
+    report('action poses, the four finishing touches: the petted cat shuts its eyes and leans in, the hug bar over the pair, the back of the canvas from behind the easel, text on the desk screen', bad);
+  }
+
   // ---------- 7. test saves ----------
   {
     const dir = path.join(__dirname, '..', 'test-saves'), bad = [];

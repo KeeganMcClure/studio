@@ -37,11 +37,13 @@
         a.sitMode = pose === 'sit' ? (sitMode || ((a.z || 0) < 9 ? 'low' : 'front')) : null;
         if (chairBack && a.top !== undefined) drawChairBack(c, chairBack, a.top + (SS.SIT_BODY[a.who] || SS.SIT_BODY.sarah).hip - 12);   // the desk chair's back over the lower back
       }
+      else if (a.petFx && !walking && SS.catPose) SS.catPose(c, a.who, p[0], p[1], { flip: SS.vface(a.flip, a.back).flip, happy: a.petFx.happy, lean: a.petFx.lean, lick: a.petFx.lick });   // petted: eyes shut, leaning in (action-poses-v1)
       else SS.cat(c, a.who, p[0], p[1], { pose: walking ? (beat < 2 ? 'walk1' : 'walk2') : a.pose, flip: SS.vface(a.flip, a.back).flip, hat: SS.G && (SS.G.xmasDay || SS.G.partyHat), bow: a.who === 'ralph' && SS.G && SS.G.save && !!SS.G.save.ralphBow });
       var headY = p[1] - (a.kind === 'cat' || a.kind === 'dog' ? 22 : a.pose === 'lie' ? 16 : a.pose === 'bath' ? 34 : 42);
       if (a.kind === 'person' && a.top !== undefined && (pose === 'sit' || pose === 'stand' || walking)) headY = a.top;   // over the head as it's drawn (sitting is no taller than standing)
       a.lieHead = lieAt;   // where her head rests on screen (the checks read it)
       if (lieAt) { p = [lieAt[0], p[1]]; headY = lieAt[1]; }   // in bed: bubbles and the bar sit over the head on the pillow
+      if (a.bar && a.barPos && a.act && /^hug/.test(a.act.kind)) { p = [a.barPos.x, p[1]]; headY = a.barPos.y; }   // a hug or a kiss: over the pair
       if (a.bar) { // the slim progress bar over her head
         var w = 18, k = Math.min(1, a.bar.k);
         c.fillStyle = '#3b2430'; c.fillRect(Math.round(p[0] - w / 2 - 1), Math.round(headY - 6), w + 2, 4);
@@ -344,12 +346,13 @@
   // Keegan's idle life as poses: stirring at the stove, typing at the desk, gaming on the sofa (the TV on), reading at the shelf
   function keeganPose(G, K, kd) {
     var W = G.W, p = kd.piece && W.byUid[kd.piece], beat = Math.floor(performance.now() / 250);
+    if (G.typingDesk && !(kd.at === 'desk' && K.pose === 'sit' && !K.path.length)) { var dk0 = W.byUid[G.typingDesk]; if (dk0) { dk0.typing = 0; SS.forgetSprite(dk0.uid); G.version++; } G.typingDesk = null; }   // the screen goes back when he stops
     var tvOff = function () { if (kd.tv && W.byUid[kd.tv]) { W.byUid[kd.tv].lit = false; G.version++; } kd.tv = null; };
     if (!p || K.path.length || (kd.at !== 'stove' && kd.at !== 'bookshelf' && K.on !== p.uid && kd.at !== 'desk')) { K.act = null; if (kd.tv && kd.at !== 'sofa') tvOff(); return; }
     var q = SS.vp(p.x + .5, p.y + .5, 0), me = SS.vp(K.x, K.y, 0), flip = q[0] < me[0], behind = q[1] < me[1];
     if (kd.at === 'stove') K.act = { kind: 'arms', name: behind ? 'stirBack' : 'stir', back: behind, flip: flip, t: beat % 4 };
     else if (kd.at === 'bookshelf') K.act = { kind: 'arms', name: behind ? 'readBack' : 'read', back: behind, flip: flip, t: beat % 16 };
-    else if (kd.at === 'desk' && K.pose === 'sit') K.act = { kind: 'type', t: beat % 6 };
+    else if (kd.at === 'desk' && K.pose === 'sit') { K.act = { kind: 'type', t: beat % 6 }; var tb = SS.tableFor(W, p), dk = tb && tb.p; if (dk) { var ty = 1 + beat % 12; if (dk.typing !== ty) { dk.typing = ty; G.typingDesk = dk.uid; SS.forgetSprite(dk.uid); G.version++; } } }   // lines of text fill the screen
     else if (kd.at === 'sofa' && K.pose === 'sit') {
       K.act = /gam|play/i.test(kd.text) ? { kind: 'game', t: beat % 6 } : null;
       if (K.act && !kd.tv) { var tv = W.pieces.filter(function (x) { return W.def(x).use === 'tv' && W.floorOf(x) === K.f; })[0]; if (tv) { tv.lit = true; kd.tv = tv.uid; G.version++; } }   // the TV on while he plays
@@ -546,7 +549,7 @@
   function finishJob(G, cancelled) {
     var s = G.people.sarah, A = G.act, W = G.W; if (!A) return;
     var a = A.job.act, tg = A.job.target;
-    s.bar = null; s.bubble = null; s.extra = null; s.act = null; if (G.people.keegan) { G.people.keegan.act = null; G.people.keegan.extra = null; } if (tg.agent) { tg.agent.extra = null; }
+    s.bar = null; s.bubble = null; s.extra = null; s.act = null; s.barPos = null; if (tg.agent) tg.agent.petFx = null; if (tg.piece && tg.piece.canvasBack) { tg.piece.canvasBack = false; SS.forgetSprite(tg.piece.uid); } if (G.people.keegan) { G.people.keegan.act = null; G.people.keegan.extra = null; } if (tg.agent) { tg.agent.extra = null; }
     if (A.tv) A.tv.lit = false;
     if (tg.piece && tg.piece.work) { tg.piece.work = false; }
     if (tg.piece && (tg.piece.level !== undefined || tg.piece.clumps !== undefined)) { delete tg.piece.level; delete tg.piece.clumps; SS.forgetSprite(tg.piece.uid); }   // the bowl and the litter box follow the cats' needs again
@@ -568,6 +571,7 @@
     tx = Math.max(W / 2 + 2, Math.min(W / 2 + 16, tx)); ty = Math.max(g.aY + 2, Math.min(floor - 2, ty));   // a cat still on its way never stretches the arm
     s.act = { kind: 'kneel', flip: ddx < 0, back: ddy < -2, tx: Math.round(tx), ty: Math.round(ty), treat: treat && beat % 8 < 2 };
     cat.flip = ddx > 0;   // facing her
+    var tk = beat % 8; cat.petFx = treat ? { happy: tk >= 4, lean: tk >= 2 && tk < 6 ? 1 : 0, lick: tk >= 4 && tk < 6 } : { happy: stroke, lean: stroke ? 1 : 0 };   // eyes shut and leaning into her hand
     cat.extra = !treat && stroke ? function (c, p) { SS.purr(c, p[0] + (ddx > 0 ? -12 : 9), p[1] - top + 6, beat); } : null;
   }
   // the hug and the kiss: the far one faces you, the near one's back is to you; the kiss leans in, a heart pops and her foot kicks up
@@ -584,6 +588,7 @@
       var Wf = far.who === 'sarah' ? 20 : 22, Hf = far.who === 'sarah' ? 40 : 44, ox = Math.round(fp[0] - (Wf + 28) / 2) + 14 + 1, oy = Math.round(fp[1] - Hf + 2) + 2;
       SS.hugHands(c, far.who, SS.mapWear(G, far.who), ox, oy, dx, flip, fp[0]);
       var hx = fp[0] + (flip ? -dx / 2 : dx / 2), top = Math.min(fp[1] - Hf, (near.lastP || fp)[1] - (near.who === 'sarah' ? 40 : 44));
+      s.barPos = { x: hx, y: top + 2 }; top -= 7;   // the bar sits centered over the pair (action-poses-v1); the hearts rise above it
       if (kiss) { var k2 = beat % 12; if (k2 >= 3 && k2 <= 10) SS.poseHeart(c, hx, top - 2 - (k2 - 3), 1, k2 > 8 ? .5 : 1); if (k2 >= 5 && k2 <= 10) SS.poseHeart(c, hx + 7, top + 2 - (k2 - 5), 1, .7); }
       else { var r = beat % 8; SS.poseHeart(c, hx + 2, top - r, 1, r > 5 ? .45 : 1); }
     };
@@ -595,7 +600,7 @@
     var ft = W.foot(tg.host ? W.hostOf(tg) : tg) || [tg.x, tg.y, tg.x + 1, tg.y + 1], q = SS.vp((ft[0] + ft[2]) / 2, (ft[1] + ft[3]) / 2, 0), me = SS.vp(s.x, s.y, 0), ddx = q[0] - me[0], ddy = q[1] - me[1];
     var flip = ddx < 0, behind = ddy < 0, k = Math.min(1, A.t / (A.dur || a.dur));
     if (a.fx === 'read') { s.act = { kind: 'arms', name: behind ? 'readBack' : 'read', back: behind, flip: flip, t: beat % 16 }; var out = beat >= 1 && k < .95; if (!!tg.out !== out) { tg.out = out; SS.forgetSprite(tg.uid); G.version++; } }
-    if (a.fx === 'paint' || a.fx === 'craft') { s.act = { kind: 'arms', name: behind ? 'paintBack' : 'paint', back: behind, flip: flip, t: beat % 4 }; var st = 1 + Math.min(2, Math.floor(k * 3)); if (tg.work !== st) { tg.work = st; SS.forgetSprite(tg.uid); G.version++; } }
+    if (a.fx === 'paint' || a.fx === 'craft') { s.act = { kind: 'arms', name: behind ? 'paintBack' : 'paint', back: behind, flip: flip, t: beat % 4 }; var st = 1 + Math.min(2, Math.floor(k * 3)); if (tg.work !== st || !!tg.canvasBack !== !behind) { tg.work = st; tg.canvasBack = !behind; SS.forgetSprite(tg.uid); G.version++; } }
     if (a.fx === 'snack') { var reaching = k < .4, open = reaching && k > .05; s.act = reaching ? { kind: 'arms', name: 'snackReach', back: true, flip: flip } : { kind: 'arms', name: 'snackEat', back: false, flip: flip, t: beat % 4, stage: Math.min(2, Math.floor((k - .4) / .6 * 3)) }; if (!!tg.open !== open) { tg.open = open; SS.forgetSprite(tg.uid); G.version++; } }
     if (a.fx === 'fill' || a.fx === 'scoop') { // kneeling at the bowl (the kibble bag tipped over it) or at the litter box (the scoop)
       var g = SS.SPR.GEO[s.who], Wd = s.who === 'sarah' ? 20 : 22, floor = g.fY + 4, ax = Wd / 2 - 1 + Math.min(16, Math.abs(ddx)), ay = floor + Math.max(-6, Math.min(6, ddy));

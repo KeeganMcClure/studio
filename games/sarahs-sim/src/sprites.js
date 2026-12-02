@@ -631,6 +631,19 @@
   SS.drawDotHead = function (ctx, X, Y, S, t) { c = ctx; dotHead(X, Y, S, t || 0); };
   SS.personSize = function (who) { var b = base(who, false); return [b.width, b.height]; };
 
+  // a cat in an action pose (action-poses-v1): eyes shut (happy), the head leaning a pixel toward a hand, a lick
+  SS.catPose = function (c, who, x, y, o) {
+    o = o || {};
+    var K = CATS[who], rows = K.sit, pal = K.pal, w = rows[0].length, h = rows.length, lean = o.lean || 0, fl = o.flip ? -1 : 1, x0 = Math.round(x - w / 2);
+    c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); c.ellipse(x, y, w * .38, 3, 0, 0, 7); c.fill();
+    for (var j = 0; j < h; j++) for (var i = 0; i < w; i++) {
+      var ch = rows[j][i]; if (ch === '.' || !pal[ch]) continue;
+      if (o.happy && (ch === 'k' || ch === 'e' || ch === 'E')) ch = 'o';
+      var px = o.flip ? w - 1 - i : i, dx = j < 11 ? lean * fl : 0;   // the head leans; the body stays put
+      c.fillStyle = pal[ch]; c.fillRect(x0 + px + dx, Math.round(y - h + 1 + j), 1, 1);
+    }
+    if (o.lick) { c.fillStyle = '#e2828f'; c.fillRect(Math.round(x + lean * fl - 1), Math.round(y - h + 11), 2, 1); }
+  };
   var CATS = {
     louie: { pal: LPAL, sit: LSIT, loaf: LLOAF, curl: LCURL },
     ralph: { pal: RPAL, sit: RSIT }
