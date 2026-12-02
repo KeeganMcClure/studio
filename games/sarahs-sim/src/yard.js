@@ -12,9 +12,9 @@
   function post(M, u, v, h, part, s) { s = s || .1; return M.box(u - s / 2, v - s / 2, s, s, h, 0, part); }
 
   // ---------- the yard tabs (mockups/yard-v1: beds, paths, fences, decor, structures; seeds and pots come with part B) ----------
-  var TABS = SS.YARD_TABS = ['ybeds', 'ypaths', 'yfences', 'ydecor', 'ystruct'];
+  var TABS = SS.YARD_TABS = ['ybeds', 'ypaths', 'yfences', 'ydecor', 'ystruct', 'yseeds', 'ypots'];
   SS.TAB_NAMES.ybeds = 'BEDS AND PLANTERS'; SS.TAB_NAMES.ypaths = 'PATHS AND PATIO'; SS.TAB_NAMES.yfences = 'FENCES AND GATES';
-  SS.TAB_NAMES.ydecor = 'GARDEN DECOR'; SS.TAB_NAMES.ystruct = 'STRUCTURES';
+  SS.TAB_NAMES.ydecor = 'GARDEN DECOR'; SS.TAB_NAMES.ystruct = 'STRUCTURES'; SS.TAB_NAMES.yseeds = 'SEEDS'; SS.TAB_NAMES.ypots = 'POTS';
   var baseIcon = SS.tabIcon;
   SS.tabIcon = function (tab, x, y, on) {
     var k = on ? '#fff' : P.ink, k2 = on ? '#ffd9e2' : P.soft;
@@ -23,6 +23,8 @@
       ypaths: function () { SS.R(x + 1, y + 7, 4, 3, k); SS.R(x + 5, y + 4, 4, 3, k); SS.R(x + 9, y + 1, 3, 3, k); },
       yfences: function () { for (var i = 0; i < 4; i++) SS.R(x + 1 + i * 3, y + 1, 2, 9, k); SS.R(x, y + 3, 13, 1, k2); SS.R(x, y + 7, 13, 1, k2); },
       ydecor: function () { SS.R(x + 2, y + 1, 9, 2, k); SS.R(x + 5, y + 3, 3, 6, k); SS.R(x + 3, y + 9, 7, 1, k); },
+      yseeds: function () { SS.R(x + 3, y, 7, 10, k); SS.R(x + 4, y + 1, 5, 2, k2); SS.R(x + 6, y + 4, 1, 4, k2); SS.R(x + 5, y + 4, 3, 2, k2); },
+      ypots: function () { SS.R(x + 3, y + 6, 7, 4, k); SS.R(x + 2, y + 5, 9, 1, k); SS.R(x + 6, y + 1, 1, 4, k); SS.R(x + 4, y + 1, 2, 2, k); SS.R(x + 7, y + 2, 2, 2, k); },
       ystruct: function () { SS.R(x + 2, y + 5, 9, 5, k); for (var i = 0; i < 4; i++) SS.R(x + 2 + i, y + 4 - i, 9 - i * 2, 1, k); SS.R(x + 5, y + 7, 3, 3, k2); }
     }[tab];
     if (I) I(); else baseIcon(tab, x, y, on);
@@ -160,12 +162,19 @@
     var b = M.box(.04, .08, w - .08, .84, 9, 0, 'wood');
     M.on(b, function (c) { for (var k = 1; k < 3; k++) SS.line(c, M.p(.04, .92, k * 3), M.p(w - .04, .92, k * 3), 'rgba(59,36,48,.35)'); });
     M.box(.12, .16, w - .24, .68, 1, 8, 'soil', { line: false, tex: 'none' });
+    snowTop(M, .12, .16, w - .24, .68, 9);
   }
-  add({ id: 'raised-bed', name: 'Raised bed', tab: 'ybeds', yard: 'out', w: 2, d: 1, kind: 'floor', h: 10, price: 120, garden: 2,
+  // winter snow on top of an outdoor piece (spec 005, part B, Seasons; mockups/yard-v1 frame 3), not on its card
+  function snowTop(M, u, v, w, d, h) {
+    if (!M.inst || String(M.inst.uid).indexOf('thumb') === 0 || SS.gardenSeason() !== 'winter') return;
+    M.spr(u + w / 2, v + d / 2, h, function (c) { var a = M.p(u, v, h), b = M.p(u + w, v, h), e = M.p(u + w, v + d, h), f = M.p(u, v + d, h); c.fillStyle = '#f4f1fb'; c.beginPath(); c.moveTo(a[0], a[1] - 1); c.lineTo(b[0], b[1] - 1); c.lineTo(e[0], e[1] - 1); c.lineTo(f[0], f[1] - 1); c.closePath(); c.fill(); }, [Math.max(w, d) / 2, 2]);
+  }
+  SS.snowTop = snowTop;
+  add({ id: 'raised-bed', name: 'Raised bed', tab: 'ybeds', yard: 'out', w: 2, d: 1, kind: 'floor', h: 10, price: 120, garden: 2, top: 9, spots: [[.5, .5], [1.5, .5]],
     parts: [['wood', 'wood'], ['soil', 'fab']], swatches: WOOD, draw: function (M) { bed(M, 2); } });
-  add({ id: 'long-bed', name: 'Long raised bed', tab: 'ybeds', yard: 'out', w: 3, d: 1, kind: 'floor', h: 10, price: 170, garden: 3,
+  add({ id: 'long-bed', name: 'Long raised bed', tab: 'ybeds', yard: 'out', w: 3, d: 1, kind: 'floor', h: 10, price: 170, garden: 3, top: 9, spots: [[.5, .5], [1.5, .5], [2.5, .5]],
     parts: [['wood', 'wood'], ['soil', 'fab']], swatches: WOOD, draw: function (M) { bed(M, 3); } });
-  add({ id: 'planter-box', name: 'Planter box', tab: 'ybeds', yard: 'any', w: 1, d: 1, kind: 'floor', h: 14, price: 70, garden: 1,
+  add({ id: 'planter-box', name: 'Planter box', tab: 'ybeds', yard: 'any', w: 1, d: 1, kind: 'floor', h: 14, price: 70, garden: 1, top: 13, spots: [[.5, .5]],
     parts: [['box', 'wood'], ['soil', 'fab']], swatches: [{ box: '#e46f8b', soil: '#6b452d' }, { box: '#7fa7a0', soil: '#5e3b25' }, { box: '#f3e6d6', soil: '#6b452d' }, { box: '#4f6a9e', soil: '#6b452d' }, { box: '#a8683f', soil: '#5e3b25' }],
     draw: function (M) {
       M.shadow(.12, .12, .76, .76);
@@ -173,14 +182,14 @@
       M.box(.12, .12, .76, .76, 10, 4, 'box');
       M.box(.2, .2, .6, .6, 1, 13, 'soil', { line: false, tex: 'none' });
     } });
-  add({ id: 'clay-pot', name: 'Big clay pot', tab: 'ybeds', yard: 'any', w: 1, d: 1, kind: 'floor', h: 14, price: 40, garden: 1,
+  add({ id: 'clay-pot', name: 'Big clay pot', tab: 'ybeds', yard: 'any', w: 1, d: 1, kind: 'floor', h: 14, price: 40, garden: 1, top: 13, spots: [[.5, .5]],
     parts: [['pot', 'metal']], swatches: [{ pot: '#c96f45' }, { pot: '#e6d3b0' }, { pot: '#7fa7a0' }, { pot: '#3b3236' }, { pot: '#e46f8b' }],
     draw: function (M) {
       M.eshadow(.5, .55, 7);
       M.cyl(.5, .5, .24, 10, 0, 'pot'); M.cyl(.5, .5, .28, 3, 10, 'pot');
       M.spr(.5, .5, 13, function (c, x, y) { c.fillStyle = '#6b452d'; c.beginPath(); c.ellipse(x, y, 5, 2, 0, 0, 7); c.fill(); }, [.2, 2]);
     } });
-  add({ id: 'half-barrel', name: 'Half-barrel planter', tab: 'ybeds', yard: 'any', w: 1, d: 1, kind: 'floor', h: 14, price: 60, garden: 1,
+  add({ id: 'half-barrel', name: 'Half-barrel planter', tab: 'ybeds', yard: 'any', w: 1, d: 1, kind: 'floor', h: 14, price: 60, garden: 1, top: 12, spots: [[.5, .5]],
     parts: [['wood', 'wood'], ['bands', 'metal']], swatches: [{ wood: '#8e5a37', bands: '#3b3236' }, { wood: '#cf9d68', bands: '#55311d' }, { wood: '#a8683f', bands: '#7d7f86' }, { wood: '#5e3b25', bands: '#c78f3e' }],
     draw: function (M) {
       M.eshadow(.5, .55, 9);
@@ -309,14 +318,14 @@
     } });
 
   // structures
-  add({ id: 'greenhouse', name: 'Greenhouse', tab: 'ystruct', yard: 'out', w: 2, d: 2, kind: 'floor', h: 44, price: 900, greenhouse: true,
+  add({ id: 'greenhouse', name: 'Greenhouse', tab: 'ystruct', yard: 'out', w: 2, d: 2, kind: 'floor', h: 44, price: 900, greenhouse: true, garden: 6, top: 12, spots: [[.35, .5], [.35, 1], [.35, 1.5], [1.65, .5], [1.65, 1], [1.65, 1.5]],
     parts: [['frame', 'metal'], ['table', 'wood']], swatches: [{ frame: '#fff1e2', table: '#a8683f' }, { frame: '#3d6b5c', table: '#cf9d68' }, { frame: '#3b3236', table: '#a8683f' }, { frame: '#e46f8b', table: '#f3e6d6' }],
     draw: function (M) {
       M.shadow(0, 0, 2, 2);
       M.box(.04, .04, 1.92, 1.92, 3, 0, 'table');
       // the planting tables inside, then the glass over them
       M.box(.15, .15, .4, 1.7, 9, 3, 'table'); M.box(1.45, .15, .4, 1.7, 9, 3, 'table');
-      [[.3, .5], [.3, 1], [.3, 1.5], [1.7, .5], [1.7, 1], [1.7, 1.5]].forEach(function (q) { M.spr(q[0], q[1], 12, function (c, x, y) { R(c, x - 2, y - 3, 4, 3, '#5f9a54'); R(c, x - 1, y - 4, 2, 1, '#8fd08c'); }, [.1, 4]); });
+      [[.35, .5], [.35, 1], [.35, 1.5], [1.65, .5], [1.65, 1], [1.65, 1.5]].forEach(function (q) { M.spr(q[0], q[1], 12, function (c, x, y) { c.fillStyle = '#6b452d'; c.beginPath(); c.ellipse(x, y, 3, 1.3, 0, 0, 7); c.fill(); }, [.1, 2]); });   // a soil patch for each spot
       var g = M.box(.04, .04, 1.92, 1.92, 30, 3, 'rgba(214,241,250,.38)', { tex: 'none', cols: ['rgba(230,248,252,.45)', 'rgba(190,226,236,.38)', 'rgba(170,210,226,.42)'] });
       M.on(g, function (c) {
         var F = M.ramp('frame');

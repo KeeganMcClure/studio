@@ -127,6 +127,9 @@
       if (cand.host) {
         var host = W.byUid[cand.host], hd = host && W.def(host);
         if (!host || d.kind !== 'small' || !hd.spots[cand.spot]) return { ok: false, why: 'NO SPOT' };
+        // plants go only on garden spots, and garden spots take only plants (spec 005, part B); in Life, its season
+        if (!!d.plant !== !!hd.garden) return { ok: false, why: d.plant ? 'NEEDS A BED' : 'NO SPOT' };
+        if (d.plant && SS.G && SS.G.mode === 'life' && !SS.plantInSeason(SS.PLANTS.filter(function (q) { return q.id === d.plant; })[0], hd.greenhouse || !!W.room(W.floorOf(host) || 0, host.x, host.y))) return { ok: false, why: 'SEASON' };
         if (!W.spotFree(host, cand.spot, except)) return { ok: false, why: 'TAKEN' };
         return { ok: true };
       }
@@ -143,6 +146,7 @@
         }
         return { ok: true };
       }
+      if (d.plant) return { ok: false, why: 'NEEDS A BED' };
       var sz = W.size(d, cand.r || 0), x1 = cand.x + (d.kind === 'small' ? 1 : Math.ceil(sz[0] - 1e-6)), y1 = cand.y + (d.kind === 'small' ? 1 : Math.ceil(sz[1] - 1e-6));
       var oc = W.occ(cand.f, except), res = W.reserved[cand.f];
       for (var x = cand.x; x < x1; x++) for (var y = cand.y; y < y1; y++) {
