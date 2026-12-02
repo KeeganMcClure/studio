@@ -426,6 +426,7 @@
     }
     if (target.door) return ACTIONS.backdoor;
     var d = G.W.def(target.piece), own = d.use ? ACTIONS[d.use] : null;
+    if (SS.noteOn && SS.noteOn(G, target.piece)) return [{ name: 'LOOK', icon: 'heart', fx: 'look', instant: true }].concat(own || []);   // a note from Keegan hides here (spec 007, part C)
     if (target.piece.dress && d.use !== 'gift') return [{ name: 'KEEP IT', icon: 'heart', fx: 'keep', instant: true }].concat(own || []);   // day dressing she can keep (spec 009)
     return own;
   };

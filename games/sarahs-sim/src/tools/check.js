@@ -2348,6 +2348,63 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('chores (spec 005 D): all eight played to the end with one thumb at 375 and 320, 3 sparkles and 40 coins once a day, Done early, Ralph leaves, the stubborn weed, Louie in the basket, Water waters the yard, the sparkle and Not now, seasons, Sandbox Chores', bad);
   }
 
+  // ---------- 6v. Keegan's notes hidden around the home (spec 007, part C) ----------
+  {
+    const bad = [];
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-01-05&clock=10:00' });
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], DAY = 864e5, frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30))));
+      const real = SS.now; let T = new Date(2026, 0, 5, 10).getTime(); SS.now = () => new Date(T);
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null;
+      const b = SS.book(); b.firstPlay = new Date(2026, 0, 5).getTime();
+      const ids = () => SS.findableNotes(G).map(q => q.n.id).sort().join(',');
+      if (SS.noteRows().length < 4) out.push('the placeholder has under 4 notes');
+      // first-month notes: one every 3 days from her first day
+      if (ids() !== '') out.push('notes are findable on her first day: ' + ids());
+      T += 2 * DAY; if (ids() !== '') out.push('a first-month note shows after 2 days');
+      T += DAY; if (ids() !== 'first-1') out.push('the first first-month note is not findable on day 3: ' + ids());
+      T += 3 * DAY; if (ids() !== 'first-1,first-2') out.push('the second is not findable on day 6: ' + ids());
+      // it glows on its piece; tapping it shows Look; Look opens the paper, files it and fires First note found
+      G.floor = (G.W.floorOf(SS.notePiece(G, SS.noteRows().find(n => n.id === 'first-1'))) || 0); await frame();
+      const glow = G.hits.filter(h => /openBubble/.test(h.fn.toString()));
+      if (!glow.length) out.push('a findable note does not glow on its piece');
+      else {
+        const p1 = SS.notePiece(G, SS.noteRows().find(n => n.id === 'first-1'));
+        G.openBubble({ piece: p1 }, [100, 100]);
+        if (!G.bubble || G.bubble.actions[0].name !== 'LOOK') out.push('tapping the note\'s piece does not show Look');
+        else { G.doBubble(0); if (!G.menu || G.menu.kind !== 'note' || G.menu.id !== 'first-1') out.push('Look does not open the Note found paper'); }
+        if (!b.notes['first-1']) out.push('a found note is not filed in the book');
+        if (!b.moments['note-first']) out.push('First note found is not a moment');
+        G.menu = null;
+        if (SS.findableNotes(G).some(q => q.n.id === 'first-1')) out.push('a found note can be found again');
+      }
+      // a note whose piece is gone moves to a similar one (a dresser note to a bookshelf)
+      const n2 = { id: 'test-move', at: 'dresser', month: 1, lines: ['x'] }; SS_PRIVATE.notes.push(n2);
+      G.W.pieces.filter(q => /dresser|drawer|chest|wardrobe|nightstand/.test(q.id) || SS.DEF[q.id].use === 'wardrobe').forEach(q => G.W.remove(q));
+      const mv = SS.notePiece(G, n2); if (!mv || SS.DEF[mv.id].use !== 'bookshelf') out.push('a dresser note with no dresser does not move to a bookshelf: ' + (mv && mv.id));
+      SS_PRIVATE.notes.pop(); delete b.noteAt['test-move'];
+      // a dated note: from its date on, and it waits after the day passes
+      T = new Date(2026, 6, 9, 10).getTime(); if (ids().indexOf('pillow-jul') >= 0) out.push('the Jul 10 note shows on Jul 9');
+      T = new Date(2026, 6, 10, 9).getTime(); if (ids().indexOf('pillow-jul') < 0) out.push('the Jul 10 note does not show on Jul 10');
+      T = new Date(2026, 6, 20, 9).getTime(); if (ids().indexOf('pillow-jul') < 0) out.push('the Jul 10 note does not wait after its day');
+      if (SS.notePiece(G, SS.noteRows().find(n => n.id === 'pillow-jul')).id.indexOf('bed') < 0 && SS.DEF[SS.notePiece(G, SS.noteRows().find(n => n.id === 'pillow-jul')).id].use !== 'bed') out.push('the pillow note is not on a bed');
+      // Sandbox finds them too, from the same book
+      G.openMode('sandbox'); G.menu = null; if (ids().indexOf('pillow-jul') < 0) out.push('Sandbox does not have the notes');
+      // every note found
+      T = new Date(2026, 8, 30, 9).getTime(); SS.noteRows().forEach(n => { if (!b.notes[n.id]) SS.showNote(G, n.id, true); }); G.menu = null;
+      if (b.moments['notes-all']) out.push('Every note found fires before the tree note');
+      SS.showNote(G, 'tree', true); G.menu = null; if (!b.moments['notes-all']) out.push('Every note found does not fire');
+      SS.now = real; return out;
+    });
+    bad.push(...r); bad.push(...errors); await ctx.close();
+    // first opened after Christmas: the note under the tree waits for her
+    const late = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-12-28&clock=10:00' });
+    const lr = await late.page.evaluate(async () => { const G = SSG; G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; await new Promise(r => setTimeout(r, 1300)); return G.W.pieces.some(p => p.id === 'christmas-gift' && p.note); });
+    if (!lr) bad.push('first opened on Dec 28, the note under the tree is not waiting');
+    bad.push(...late.errors); await late.ctx.close();
+    report('notes (spec 007 C): first-month notes every 3 days, dated notes from their day and waiting, the glow, Look, the paper, filed once, moving to a similar piece, Sandbox too, Every note found, the tree note after Christmas', bad);
+  }
+
   // ---------- 7. test saves ----------
   {
     const dir = path.join(__dirname, '..', 'test-saves'), bad = [];

@@ -179,7 +179,7 @@
   SS.bookTurn = function (G, d) { var m = G.menu; var n = SS.bookPages(G, m.tab); m.page = Math.max(0, Math.min(n - 1, m.page + d)); };
   SS.bookTab = function (G, d) { var m = G.menu, i = SS.BOOK_TABS.indexOf(m.tab); m.tab = SS.BOOK_TABS[(i + d + SS.BOOK_TABS.length) % SS.BOOK_TABS.length]; m.page = 0; };
   function foundNotes() { var n = SS.book().notes; return Object.keys(n).map(function (k) { return { id: k, at: n[k].found, where: n[k].where }; }).sort(function (a, b) { return a.at - b.at; }); }
-  SS.notesTotal = function () { var pv = window.SS_PRIVATE || {}; return (pv.notes && pv.notes.length) || 20; };
+  SS.notesTotal = function () { var n = SS.noteRows ? SS.noteRows().length : 0; return n ? n + 1 : 20; };   // the hidden notes plus the one under the tree (spec 007, part C)
   // a note found: filed in the book (spec 007, part C; the note under the tree is the first, from holidays.js)
   SS.noteFound = function (G, id, where) {
     var b = SS.book(); if (b.notes[id]) return; b.notes[id] = { found: SS.now().getTime(), where: where || '' }; saveBook();

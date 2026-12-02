@@ -2,6 +2,37 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 2, 2026: the memory book, part C: Keegan's notes hidden around the home (Dev)
+
+Spec 007 part C. Built on placeholder notes: Keegan's real notes go in the private data file at the final build (spec 007, Privacy), and the Notes for Sarah sheet is still his to write (bible To do).
+
+### What was built
+
+- **Each note is a row in the private data:** its text and signature, a few words for the book ("On her pillow"), the kind of piece it hides in, and when it can be found. The placeholder file explains the shape at the top, with 6 dummy rows.
+- **Dated notes** become findable on their date, from the first open that day. They wait until she finds them, even after the day passes. Only dates from her first day of play on count.
+- **First-month notes:** one more becomes findable every 3 real days, counted from her first day of play.
+- **Where:**
+  - Each note hides in a kind of piece: a bed, a dresser, a sofa, a bookshelf, the fridge, a desk, a frame, a jar, a coat hook, a gift or a chair.
+  - If that piece isn't in the home, it moves to a similar one (a dresser note goes to a wardrobe, then a bookshelf). Then it tries any drawer or shelf, so it's never lost.
+  - Once a note is on a piece, it stays there.
+- **Finding one:**
+  - A findable note glows softly on its piece, with a folded paper peeking out. On her very first note the glow is brighter.
+  - Tapping it shows **LOOK** in the action bubble, first in line. LOOK opens the Note found paper.
+  - The note is filed in the book, and the moments fire: First note found, and Every note found once all of them are in, the tree note included.
+  - Each note is found once, in Life or Sandbox, since it's one book.
+- **Christmas:** if her first open is after Christmas, the gift with the note under the tree waits for her that first time. It goes by the tree if there is one, otherwise by the sofa.
+- New check: `notes (spec 007 C)` in `npm run check`, which moves the clock through each rule.
+
+### Deviations from the spec
+
+- **The first first-month note shows on day 3**, not day 1, so it doesn't land on the same day as the tree note. The spec says "every 3 real days, counted from her first day".
+- **She doesn't walk over to open it.** Look opens the paper straight away, as with the tree gift.
+
+### What is left
+
+- Keegan writes the real notes in the Notes for Sarah sheet. They go into `src/private.js` (git ignores it) with the shape in `private.example.js`.
+- Part D, the reward pieces.
+
 ## Dec 2, 2026: the yard, part D: the eight chores (Dev)
 
 Spec 005 part D, from `mockups/minigame-v1`.
