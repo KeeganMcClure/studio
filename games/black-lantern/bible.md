@@ -86,7 +86,8 @@ Finished items move to `todo-archive.md` next to this file (since Nov 23, 2026),
   Done Nov 25: every agency case and the finale are built and in the season data file, and a Dev playtest ran from New game through the finale and the season end screen to Season 2's board.
 - [x] Kinder overstepping (bible, Skills and menus → Overstepping and cover stories, Nov 24, 2026; spec 007 step 4): a held cover story drops overstepping one step even if it climbed, a clean case with a held story drops two, and Federal agents no longer end the case: they're a very hard fight, then the case goes on with overstepping back at Local chief. Old saves keep their current step
   Done Nov 24: the Federal agents are now a hard fight that doesn't end the case (win it and overstepping drops back to Local chief), and a held cover story drops overstepping one step, or two after a clean case. The cover story box names both steps.
-- [ ] Season 2 readiness (Keegan, Nov 25, 2026): design work for Season 2, an original King in Yellow season (Story → Season 2). Paper first, now; nothing in Season 2 is built until "Later agency cases and the finale" is done. One item per chat, in order; tick this when all seven are done
+- [x] Season 2 readiness (Keegan, Nov 25, 2026): design work for Season 2, an original King in Yellow season (Story → Season 2). Paper first, now; nothing in Season 2 is built until "Later agency cases and the finale" is done. One item per chat, in order; tick this when all seven are done
+  Done Dec 2: all seven design steps for Season 2 are done (specs 024 to 034 and the secret story); building starts after "Later agency cases and the finale".
   - [x] Season 2 readiness 1 of 7: Season 2 section in the bible (Story → Season 2)
     Done Nov 25: the Season 2 section is in Story, with Keegan's seven calls from Nov 25.
   - [x] Season 2 readiness 2 of 7: spec for how cases mark each other (what a closed case carries into later ones, in any order) and the save fields it needs
@@ -99,7 +100,8 @@ Finished items move to `todo-archive.md` next to this file (since Nov 23, 2026),
     Done Dec 2: Season 2's secret story is written and kept in `story/`, with what each pitch slot needs passed to the Designer.
   - [x] Season 2 readiness 6 of 7: pitch rounds and a case spec for each of Season 2's regular cases, plus the agency case frames
     Done Dec 2: six pitch rounds picked, a case spec for each of Season 2's six regular cases (Still Life, Sunrise Service, Golden Years, High Water, Phase Four, Ghost Light), and the agency case frames (spec 027).
-  - [ ] Season 2 readiness 7 of 7: art kits for the picked cases and Carcosa, Shared Shelf first
+  - [x] Season 2 readiness 7 of 7: art kits for the picked cases and Carcosa, Shared Shelf first
+    Done Dec 2: spec 034 lists eight Shared Shelf kits for the six cases, what stays case art, and Black Lantern's own yellow creep, Carcosa and Season 2 board kit.
 - [ ] Seasonal case board, Season 1 (spec 024): keepsakes for each Season 1 case and the Season 1 season pieces, the leaves and lantern moving, Big Hat's changing note, and the save step that remembers each closed case's spot
 - [ ] Seasonal case board, Season 2 (spec 024, step 8): Season 2's board colors, season pieces, motion, the board acting wrong and Big Hat's notes, built with Season 2's art kits (Season 2 readiness 7); each Season 2 case spec names its keepsake
 - [ ] Case marks (spec 025): the marks machinery for Season 2: each case's sets and reads lists, the season's mark list, the red string and TIED TO line on the board, the thread icon in the Case file, one new save step and the build check. With Season 2, after Season 1's finale
