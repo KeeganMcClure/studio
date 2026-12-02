@@ -59,7 +59,7 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v)
 // in order, bringing old saves forward before anything reads them. Before upgrading, the old
 // saves are copied to bl.backup. Rules: never change an old step; a new save shape gets a new
 // step and SAVE_V goes up by one. Saves from before numbering count as version 0.
-const SAVE_V=15;
+const SAVE_V=16;
 const fillAgent=a=>{if(!a||typeof a!=='object'||Array.isArray(a))return null;const d=newAgent();
   const o=Object.assign(d,a);o.look=Object.assign(newAgent().look,a.look||{});o.stats=Object.assign(newAgent().stats,a.stats||{});
   if(!o.picks||typeof o.picks!=='object')o.picks={};if(!Array.isArray(o.bonds))o.bonds=[];if(!Array.isArray(o.motives))o.motives=[];return o};
@@ -269,6 +269,14 @@ const UPGRADES={
     if(!s||typeof s!=='object'||Array.isArray(s))return;
     if(!Array.isArray(s.marks))s.marks=[];
     store.set(K('season'),s);
+  },
+  // 15 → 16 (Dec 2, 2026, spec 026, reality shift tools): the case checkpoint keeps its shifts (bl.game's fs.shift: each
+  // shifted map's state, loops' laps, scenes played early, the way back through wrong doors). Older checkpoints had none.
+  16(){
+    const g=store.get(K('game'),null);if(g===null)return;
+    try{const o=JSON.parse(g);if(!o||typeof o!=='object'||!o.fs||typeof o.fs!=='object')return;  // a checkpoint with no field state yet gets its shifts when it opens
+      if(!o.fs.shift||typeof o.fs.shift!=='object')o.fs.shift={maps:{},loops:{},early:{},back:{}};store.set(K('game'),JSON.stringify(o))}
+    catch(e){}  // an unreadable checkpoint is set aside by the game itself, as before
   }
 };
 function upgradeSaves(){
