@@ -55,4 +55,15 @@
   screen.parentNode.insertBefore(wrap, screen);
   var slot = wrap.querySelector('[data-screen]');
   slot.parentNode.replaceChild(screen, slot);
+
+  // No page zoom (Keegan, Dec 2, 2026). iPhone Safari can still zoom the whole page on a quick double tap on bare space (around
+  // the handheld, above or below it) or on a pinch there. Buttons, the D-pad and everything inside the game screen (a canvas, or a
+  // game's own menus) are left alone, so fast double presses and taps still count and each game's own pinch (engine/gesture.js, touch events) still works.
+  var lastEnd = 0;
+  document.addEventListener('touchend', function (e) {
+    var now = Date.now(), t = e.target, own = t && t.closest && t.closest('#screen, button, [data-pad], input, textarea, select, a, label');
+    if (!own && now - lastEnd < 350) e.preventDefault();
+    lastEnd = now;
+  }, { passive: false });
+  ['gesturestart', 'gesturechange', 'dblclick'].forEach(function (ev) { document.addEventListener(ev, function (e) { e.preventDefault(); }, { passive: false }); });
 })();

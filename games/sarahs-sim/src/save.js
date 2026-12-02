@@ -8,6 +8,8 @@
 //   ss.life        Life's save: its home and pieces, coins, crafts made, the painting pool's shown list
 //   ss.favorites   rooms and outfits, shared by every mode (spec 001, part E, not built yet: kept empty)
 //   ss.backupAt    when she last made a backup file; ss.remindAt  when the title may offer one again
+//   ss.book        the memory book (book.js); ss.photo.<id>  each of her camera photos in the book, one key each (Dec 1 sweep:
+//                  photos are the only thing that grows big, so they live apart and a full phone never stops the rest saving)
 // A backup file holds every key above (engine/backup.js), so importing on a new phone keeps every mode, the favorites
 // and the gift.
 (function () {
@@ -19,8 +21,13 @@
     1: function (s) { s.homes = s.homes || {}; s.home = s.home || 'philly'; return s; }
   };
   function get(k) { try { return localStorage.getItem(PRE + k); } catch (e) { return null; } }
-  function set(k, v) { try { localStorage.setItem(PRE + k, v); } catch (e) {} }
-  SS.store = { get: get, set: set };
+  // a save that doesn't fit (the phone's space for the page is full) keeps the last copy that did, and says so gently
+  // (SS.saveFailed, game.js) instead of failing without a sign. quiet: the caller tells her itself.
+  function set(k, v, quiet) { try { localStorage.setItem(PRE + k, v); return true; } catch (e) { if (!quiet && SS.saveFailed) SS.saveFailed(k); return false; } }
+  function del(k) { try { localStorage.removeItem(PRE + k); } catch (e) {} }
+  // is there room for n more characters, and some to spare? (tries it, then takes it back)
+  function room(n) { var k = PRE + 'room.check'; try { localStorage.setItem(k, new Array(n + 1).join('.')); localStorage.removeItem(k); return true; } catch (e) { try { localStorage.removeItem(k); } catch (e2) {} return false; } }
+  SS.store = { get: get, set: set, del: del, room: room };
 
   SS.loadAll = function () {
     var v = +get('version') || 0, has = get('sandbox') || get('life');
@@ -43,7 +50,7 @@
     if (mode === 'life') { s.coins = 500; s.shown = { painting: [] }; }   // Life starts with 500 coins (spec 006, part A)
     return s;
   };
-  SS.writeMode = function (mode, s) { s.savedAt = Date.now(); set(mode, JSON.stringify(s)); set('last', mode); SS.lastSaved = Date.now(); };
+  SS.writeMode = function (mode, s) { s.savedAt = Date.now(); if (set(mode, JSON.stringify(s))) { set('last', mode); SS.lastSaved = Date.now(); } };
   SS.hasAnySave = function () { return !!(get('sandbox') || get('life')); };
   SS.lastMode = function () { var m = get('last'); return m && get(m) ? m : (get('life') ? 'life' : get('sandbox') ? 'sandbox' : null); };
   SS.giftOpened = function () { return get('gift') === '1'; };

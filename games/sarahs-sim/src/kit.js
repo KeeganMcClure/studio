@@ -23,9 +23,10 @@ var SS = window.SS = window.SS || {};
   var R = SS.R = function (x, y, w, h, col) { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
   // Bigger text (spec 001, part G): every word about a third bigger. Labels grow but keep close to their old width, so the
   // approved layouts still hold; body text in VT323 grows fully, and the cards that wrap it make room (SS.lh)
-  var txt = SS.txt = function (s, x, y, col, size, align) {
+  // fit: in Bigger text, keep a label to its usual width (taller letters only), for boxes sized to the words (the top bar)
+  var txt = SS.txt = function (s, x, y, col, size, align, fit) {
     size = size || 8;
-    if (SS.BIG) { c.font = size + 'px "Press Start 2P", monospace'; var w0 = c.measureText(s).width, big = Math.round(size * 1.33); c.font = big + 'px "Press Start 2P", monospace'; c.fillStyle = col; c.textAlign = align || 'left'; c.textBaseline = 'top'; c.fillText(s, Math.round(x), Math.round(y - (big - size) / 2), w0 * 1.12 + 1); return; }
+    if (SS.BIG) { c.font = size + 'px "Press Start 2P", monospace'; var w0 = c.measureText(s).width, big = Math.round(size * 1.33); c.font = big + 'px "Press Start 2P", monospace'; c.fillStyle = col; c.textAlign = align || 'left'; c.textBaseline = 'top'; c.fillText(s, Math.round(x), Math.round(y - (big - size) / 2), fit ? w0 + 1 : w0 * 1.12 + 1); return; }
     c.font = size + 'px "Press Start 2P", monospace'; c.fillStyle = col; c.textAlign = align || 'left'; c.textBaseline = 'top'; c.fillText(s, Math.round(x), Math.round(y));
   };
   SS.lh = function (n) { return SS.BIG ? Math.round(n * 1.33) : n; };
@@ -87,6 +88,7 @@ var SS = window.SS = window.SS || {};
     backup: function (x, y, k, k2) { R(x + 1, y + 6, 10, 5, k); R(x + 2, y + 7, 8, 1, k2); R(x + 5, y, 2, 5, k); R(x + 3, y + 3, 6, 1, k); R(x + 4, y + 4, 4, 1, k); },
     title: function (x, y, k, k2) { R(x + 5, y, 2, 12, k); R(x + 2, y + 3, 8, 1, k); R(x + 3, y + 2, 1, 3, k2); R(x + 8, y + 2, 1, 3, k2); R(x + 1, y + 5, 10, 1, k); R(x + 4, y + 8, 4, 1, k2); R(x + 3, y + 9, 6, 1, k); },
     party: function (x, y, k) { SS.balloonsIcon(x, y + 1, k === '#fff'); },   // the Party card's balloons (party.js)
+    chores: function (x, y, k, k2) { R(x + 5, y, 2, 8, k); R(x + 1, y + 8, 10, 2, k); R(x + 1, y + 10, 1, 2, k2); R(x + 4, y + 10, 1, 2, k2); R(x + 7, y + 10, 1, 2, k2); R(x + 10, y + 10, 1, 2, k2); },   // a broom (spec 005, part D)
     menu: function (x, y, k) { R(x + 1, y + 2, 10, 2, k); R(x + 1, y + 5, 10, 2, k); R(x + 1, y + 8, 10, 2, k); },
     bigtext: function (x, y, k, k2) { R(x, y + 2, 7, 2, k); R(x + 2, y + 4, 3, 8, k); R(x + 7, y + 6, 5, 1, k2); R(x + 9, y + 7, 1, 5, k2); },
     undo: function (x, y, k) { c.strokeStyle = k; c.lineWidth = 1.5; c.beginPath(); c.arc(x + 6.5, y + 7, 4, -2.8, 1.6); c.stroke(); c.lineWidth = 1; R(x + 1, y + 2, 1, 4, k); R(x + 1, y + 5, 4, 1, k); }

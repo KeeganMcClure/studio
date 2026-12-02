@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Action poses v2</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
+<style>
+body{margin:0;background:#22171f;color:#fff1e2;font:10px "Press Start 2P",monospace;padding:24px;width:1400px}
+h1{font-size:14px;margin:0 0 6px} .sub{font-size:9px;color:#e8b8b0;margin:0 0 18px;line-height:1.7;width:1340px}
+.grid{display:grid;grid-template-columns:repeat(4,336px);gap:14px}
+.cell canvas{background:#2a1b24;display:block;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:8px}
+.cell div{margin-top:8px;font-size:9px;color:#ffd56b;line-height:1.6;min-height:28px} .cell span{color:#e8b8b0}
+h2{font-size:12px;margin:28px 0 12px}
+.row{display:flex;gap:24px;align-items:flex-start}
+.row canvas{flex:none;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:8px}
+ul{margin:0;padding:0 0 0 16px;font-size:9px;line-height:2;color:#fff1e2} li span{color:#ffd56b}
+table{border-collapse:collapse;font-size:9px;line-height:1.8;width:1340px} td,th{border-bottom:1px solid #4a3340;padding:6px 10px;text-align:left;vertical-align:top} th{color:#ffd56b;font-weight:normal}
+.k{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px;border:1px solid #3b2430}
+</style></head><body>
+<h1>SARAH'S SIM · ACTION POSES V2 · BATCH 2</h1>
+<p class="sub">Read at a bookshelf, paint (and seasonal craft) at the easel, a snack from the fridge, open a gift. Shown 3x, playing at the game's beat. Built on action-poses-v1 (approved Dec 2): the same people in any Style outfit, the same arms and hands, the same kneel, the same front and back drawings flipped for four views, and the progress bar over the highest head.</p>
+<div class="grid" id="g"></div>
+
+<h2>CHRISTMAS MORNING AT GAME SIZE (3X)</h2>
+<div class="row"><canvas id="s" width="240" height="170" style="width:720px;height:510px"></canvas>
+<ul style="width:600px">
+<li><span>Never taller.</span> Reaching for a shelf stops at shoulder height. The lid and the sparkles can fly higher, because they're props, not her.</li>
+<li><span>Read:</span> she takes a book from the shelf (1 beat, and the gap shows on the shelf), reads, and puts it back at the end. From the front she holds it open at her chest with her eyes lowered, and a page turns every 6 beats. From behind she faces the shelf with her head bowed.</li>
+<li><span>Paint:</span> the brush hand dabs every 2 beats and the other hand holds the palette. From the front she stands behind the easel and you see the back of the canvas. From behind you see the picture, which fills in over the action: sky, then hills, then a sun and flowers.</li>
+<li><span>Seasonal craft:</span> the same pose and easel, with a holiday picture.</li>
+<li><span>Snack:</span> the fridge door swings out, the inside lights up, and light spills on the floor (there's no sound, so the light shows the door is open). She leans in and reaches in, then the door shuts. She turns around and eats an apple standing: whole, bitten, then the core.</li>
+<li><span>Open a gift:</span> she kneels at the box. Her hands tug the ribbon, the lid pops off with a sparkle, and she holds up what was inside with happy eyes and a heart. The open box stays until she gets up.</li>
+</ul></div>
+
+<h2>WHAT EACH ONE NEEDS</h2>
+<table>
+<tr><th>Action</th><th>New body pose?</th><th>New prop or piece animation</th><th>Who</th></tr>
+<tr><td>Read</td><td>Yes: book held at the chest (front), head bowed at the shelf (back), and a shoulder-high reach</td><td>The book (in the shelf's colors) and the gap on the shelf while it's out</td><td>Anyone (Keegan shown too)</td></tr>
+<tr><td>Paint and seasonal craft</td><td>Yes: brush arm and palette hand</td><td>The easel's picture fills in, in 3 stages (a holiday picture for crafts)</td><td>Anyone</td></tr>
+<tr><td>Snack</td><td>Partly: leaning in to reach, then the v1 eating arm while standing</td><td>Fridge door opens, inside light, light on the floor, door shuts; the apple in 3 stages</td><td>Anyone</td></tr>
+<tr><td>Open a gift</td><td>Partly: the v1 kneel, with hands on the box, then holding the item up</td><td>Ribbon tug, lid pops and lands, sparkle, tissue paper, the item</td><td>Sarah (Christmas gifts)</td></tr>
+</table>
+
+<script src="louie-v1.js"></script>
+<script src="ralph-v1.js"></script>
+<script src="action-poses-v1.js"></script>
+<script src="action-poses-v2.js"></script>
+<script>
+var q=new URLSearchParams(location.search),t=+(q.get('t')||3),cv=[];
+POSE2_CELLS.forEach(function(n,i){var d=document.createElement('div');d.className='cell';d.innerHTML='<canvas width="'+n[2]+'" height="'+n[3]+'" style="width:'+(n[2]*3)+'px;height:'+(n[3]*3)+'px"></canvas><div>'+n[0]+'<br><span>'+n[1]+'</span></div>';document.getElementById('g').appendChild(d);cv.push([d.querySelector('canvas'),i]);});
+function draw(){cv.forEach(function(k){drawPose2Cell(k[0].getContext('2d'),k[1],t);});drawPose2Scene(document.getElementById('s').getContext('2d'),240,170,t);}
+document.fonts.ready.then(draw);
+if(!q.get('still'))setInterval(function(){t++;draw()},250);
+</script></body></html>

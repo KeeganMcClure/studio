@@ -2,6 +2,882 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 2, 2026: Challenges (Dev)
+
+Spec 010, from `mockups/challenges-v1`, with the bible's draft list of 14. Keegan's call on Dec 2: build the draft list now, and change rows later. Each challenge is one data row.
+
+### What was built
+
+- **The board** (frame 1):
+  - **CHALLENGES** on the title screen opens a cork board with a pinned card per challenge. All 14 are open.
+  - Each card shows the client's face, the kind (Room or Outfit), the title, the twist on a pink strip with a ribbon, her best stars and "NEW" or "2/3".
+  - Six cards a page, with "8 MORE ›".
+  - Tap a card to pick it, and tap again (or START) to begin. BACK returns to the title.
+  - The header counts finished challenges with a ribbon, gold when all 14 are done.
+- **Doing one** (frame 2):
+  - **Rooms:** a ready empty room of the right size, with the full catalog, all free.
+  - **The garden party:** an empty yard with the yard tabs.
+  - **Outfits:** Style on Sarah. The matching pajamas dress Keegan, then Sarah.
+  - **Grandma's kitchen** starts with her three old pieces in place.
+  - **The banner:** the client, the brief, the twist checked live with a tick and a word ("Throws 2 of 3", "Spent 640 of 800", "Seats 4 of 6"), and HAND IN.
+  - B asks **Save and leave**, and the work waits for next time.
+  - A challenge never touches her homes or her coins.
+- **The twists**, all 14:
+  - Room twists: a fireplace and 3 throws; bed, kitchen and seating in one room; a budget of 800; one color family; 12 plants or more; a nap and play spot for both cats; keep the three old pieces; string lights and seats for 6; 8 pieces at most.
+  - Outfit twists: something red; a coat and boots; dress as a season; both outfits match; three colors at most.
+- **Stars** (frame 3):
+  - 1 for the basics (somewhere to sit, light and a little decor; or a full outfit with shoes).
+  - 2 with the twist.
+  - 3 with 2 of the client's 3 hidden likes.
+  - They fill in one by one over a picture of her design. The client's line gives one hint toward a missing star, and only her best counts.
+- **Rewards**, into her Life catalog (free, YOURS):
+  - The first finish gives a themed piece: a stone fireplace, a kitchenette, a thrifted armchair, a macramé hanging, a plant ladder, a cat hammock, grandma's hutch, a fire pit, a candlelit table set, an umbrella stand, a costume trunk, matching mugs, a drafting lamp, a reading nook bench.
+  - The first 3 stars give a framed ribbon in the challenge's color.
+  - All 14 finished give a design studio sign.
+- New check: `challenges (spec 010)` in `npm run check`, at 375 × 667 and 320 × 480.
+
+### Deviations from the spec
+
+- **The stone fireplace is both challenge 1's must-have and its reward**, as in the mockup. Challenge spaces have the full catalog, so it's there to place. Her Life catalog gets it after the first finish.
+- **The outfit model is Sarah**, or Keegan and Sarah for the pajamas. Swapping to a made person isn't built.
+- **Her finished design is kept with the challenge**, and starting it again opens it. Adding it to the memory book as a photo isn't built.
+- **The yard challenge's lot shows the plain front path**, like an empty lot.
+
+### What is left
+
+- Keegan's review of the 14 challenges and their rewards (bible To do, still open).
+- Swapping the outfit model, and a design's photo into the memory book.
+
+## Dec 2, 2026: visitors, part D: real friends and family, and people she makes (Dev)
+
+Spec 008 part D. Built on placeholders (Keegan's call, Dec 2): the real people, with their names, photos and chat lines, go in the private data file at the final build (spec 007, Privacy). Nothing real is in the repo.
+
+### What was built
+
+- **Real friends and family are rows in the private data.** Each row has a name, a few words for the knock card, a look and outfit in the Creator's shape, their own chat lines and an optional gift line. The placeholder file explains the shape, with 2 dummy people.
+- **They visit in Life like anyone else:**
+  - a knock with their face, a short chat from their own lines, and a small gig of theirs;
+  - no four-part story, as a Claude default (a story can be added once Keegan writes one);
+  - they drop by on their own now and then, after the neighbors' story visits.
+  - Sarah's mom can be one of the rows.
+- **People she makes in the Creator** visit the same way once they live in a home she built, with chats from a general pool and a small gig.
+- **They're drawn as their full Style figure** in the front hall, on the knock and on their gig cards. Their small gigs (a reading spot, a guest corner, a breakfast nook) also show up at Keegan's desk.
+- New check: `real people (spec 008 D)` in `npm run check`.
+- Fixed along the way: "Every neighbor's story" now counts the four neighbors only, not every visitor.
+
+### Deviations from the spec
+
+- **Real people and made people don't come to parties yet.** Only Sarah, Keegan and the neighbors have small map figures that walk around the home. People drawn from a Creator look need those first.
+
+### What is left
+
+- Keegan's real list, with a photo or notes for each person, put into `src/private.js` (git ignores it) in the shape in `private.example.js`.
+- Map figures for real and made people, so they can come to parties.
+
+## Dec 2, 2026: the sleep outfit (Dev)
+
+Spec 002 part F's sleep outfit, used by spec 006's late night.
+
+### What was built
+
+- **Sarah and Keegan each keep a sleep outfit**, next to their everyday one. It starts as a soft tee, joggers and slippers, with their everyday hair. Those pieces are already theirs, so it costs nothing in Life.
+- **In Life they wear it late at night** (10 PM to 6 AM) **and while asleep in bed.** The rest of the day, it's their everyday outfit. Sandbox has no clock, so it doesn't change by the hour.
+- **The Style screen has a sun at the top left.** Tapping it turns to a moon, and the screen dresses the sleep outfit instead. Tap again for everyday. Each saves on its own, and favorites work on both.
+- New check: `the sleep outfit (spec 002 F, 006)` in `npm run check`.
+- The Dec 1 sweep's map check now runs at 2 PM. It used the real clock, so at night it would have seen the sleep outfit.
+
+### Deviations from the spec
+
+- **The sun and moon button is new on the Style screen.** `style-v1` has no spot for choosing which outfit to dress, so it sits at the top left, opposite the heart and camera.
+
+## Dec 2, 2026: the street, and Invite over (Dev)
+
+Spec 008 part C, and part E's Invite over, from `mockups/neighborhood-v1` (approved Nov 26). The street's drawing code is ported from the mockup.
+
+### What was built
+
+- **The street:**
+  - One short Philly block in the home's view, in the approved order: a large lot, Priya, a small lot, Dot, home, Marco and Jules, a medium lot, Theo on the corner, and the pocket park across the street.
+  - It follows the real season: blossoms in spring, green in summer, orange leaves, mums and pumpkins in fall, and snow with string lights in winter.
+  - At dusk it dims, and at night the windows, door lamps and street lamps glow.
+  - Marco and Jules's window shows boxes until their home is done, and Biscuit waits on Priya's stoop once they've met.
+- **Getting there:**
+  - Tap the front door and pick **GO OUTSIDE**, in Life and Sandbox. The back door still goes to the yard.
+  - A door now wins over a piece standing in front of it, so it can always be tapped.
+- **Walking:**
+  - Tap a home, or the block strip at the bottom, or use the D-pad left and right. Sarah walks there, and the view follows her.
+  - Then that home's card opens. B closes the card, and B again goes back in.
+- **The cards:**
+  - **Home:** GO IN and INVITE.
+  - **A neighbor's home:** their face, friendship hearts and where their story is.
+    - **KNOCK** opens from their second visit. She says hi with a short chat, back to the street after, and First visit next door fires.
+    - **REDO HOME** appears once visit 4 has asked. The first time it's the story's 600-coin gig. After that it's free changes, opening with her design as she left it.
+    - **INVITE OVER** before then.
+  - **An empty lot:** its size and **BUILD HERE**, which opens Build there. Once she's built on it, the card offers GO IN and BUILD.
+  - The street bar has GO IN, INVITE, and MAP (the Homes list).
+- **Invite over** (part E's Claude default): everyone she's met comes over, like a party without a holiday. Four households at once counts for A full house of visitors, as at a holiday party.
+- New check: `the street (spec 008 C, E)` in `npm run check`, at 375 × 667 and 320 × 480, including a real tap on the front door in Sandbox.
+
+### Deviations from the spec
+
+- **Saying hi happens in the front-hall chat**, not inside their home. Their homes are only built as the redo's room.
+- **Visit 4's ask still opens the redo straight away**, as before, and the street's REDO HOME is there too, if she says "another time".
+- **MAP opens the Homes list.** The mockup's MAP had no screen of its own.
+- **Story visits still come to her door**, not from walking on the street.
+- **Neighbors don't walk on the street.** Only Sarah does.
+
+### What is left
+
+- Part D, real friends and family: waits on Keegan's list.
+
+## Dec 2, 2026: visitors, part B: Marco and Jules, Priya and Theo (Dev)
+
+Spec 008 part B for the other three neighbors (Dot's was built Nov 28), with the bible's The block beats. This was waiting on a playtest of Dot's story; Keegan's call on Dec 2 was to keep building and test it all at the end.
+
+### What was built
+
+- **Three more stories, four visits each**, from the bible's beats. The chat lines are a Claude draft, like Dot's.
+  - **Marco and Jules:**
+    1. a cozy corner behind the boxes;
+    2. a "we live here now" living room;
+    3. outfits for the baby shower (Jules, then Marco);
+    4. the nursery, as their home redo.
+  - **Priya:**
+    1. Biscuit runs into the yard, and she asks for a spot for him (Louie grumbles, Ralph leaves);
+    2. off-duty clothes that aren't scrubs;
+    3. a calm corner for after night shifts;
+    4. a calm bedroom and reading nook.
+  - **Theo:**
+    1. an outfit for selling at the market;
+    2. a painting spot by his window;
+    3. a sharp outfit for opening night;
+    4. his studio into a gallery-ready loft.
+  - Visits 1 to 3 pay 250 coins and the home pays 600, as with Dot. Sandbox plays them for no coins.
+- **Their sets**, 12 new pieces drawn in code:
+  - **Soft nursery:** a crib with a teddy, a mobile, a rocking chair, a cloud rug.
+  - **Artist loft:** a studio easel, a paint-splattered rug, a hanging gallery wall, a loft daybed.
+  - **Cozy calm:** blackout curtains, a calm reading chair, a tea cart, a dog bed for Biscuit.
+  - Visit 2's gig unlocks the first piece, and the finished home unlocks the rest. Sandbox has them all.
+- **Outfit gigs dress the neighbors themselves**, each with their own look. Marco and Jules's gig dresses Jules, then Marco, and the hearts count both.
+  - New likes for outfits: comfy, dark colors, dressed up, a hat.
+  - The banner says who it's for.
+- **Pacing** (a Claude default):
+  - Dot comes first.
+  - Each next neighbor starts once the one before has done their first gig, in this order: Dot, Marco and Jules, Priya, Theo.
+  - There's one story visit a day in all, and the one furthest behind goes first.
+  - After their stories, they drop by about every other day with an ordinary gig of their own.
+- **Moments:** every neighbor's story finished fires once all four homes are done. All four households come to parties once she's met them.
+- **Chat lines wrap to the dialog box**, with Bigger text too, and the ask's box grows to fit. Before, a long line could run past the right edge.
+- New check: `stories (spec 008 B)` in `npm run check`. Two older checks were updated: the starting catalog counts leave out the new sets, and Dot's chat may take one more press now that it wraps.
+
+### Deviations from the spec
+
+- **Biscuit runs into the yard in the chat's words**, not on the map. The neighbors don't walk outside yet. The street (part C) comes next.
+- **The redo of their homes opens straight from visit 4's ask**, as with Dot. The street, where she'd knock on their door, is part C.
+
+### What is left
+
+- Part C, the street.
+- Part D, real friends and family: waits on Keegan's list.
+- Part E's Invite over.
+
+## Dec 2, 2026: the memory book, part D: the reward pieces (Dev)
+
+Spec 007 part D, with the bible's rewards table (a Claude draft).
+
+### What was built
+
+- **24 reward pieces** across 7 chapters, at 3, 6 and 10 moments each:
+  - **The cats:** a pair of cat beds · a gallery wall of cat art · a big cat tree.
+  - **Garden:** a tiered birdbath · a garden bench with string lights over it · a rose arbor.
+  - **Kitchen:** a herb rail · open shelves and a breakfast nook · a retro fridge (it works as a fridge).
+  - **Holidays:** a garland for every season (its colors change with the season) · an ornament shelf · a lit-up holiday village.
+  - **Home:** a mood board · a sewing corner and a dress form · a drafting table.
+  - **Friends:** floor cushions · a snack table and string lights · a record player console.
+  - **The two of us:** a cozy throw · a "home" sign · a wall of pictures of the two of them.
+  - Each has 4 swatches and works with paint mode and all four turns. The yard ones go in the yard tabs.
+- **Life:**
+  - When a chapter reaches a step, its pieces join the catalog free (YOURS on the card), with a small ribbon on their cards and the New dot.
+  - A **New in your catalog** card lists them, with LATER and **PLACE IT**. PLACE IT picks the first piece up to place, and goes to the yard for a yard piece.
+  - Moments from Sandbox count toward Life's steps, since it's one book.
+- **Sandbox** has every reward piece from the start.
+- **The book's ribbon line** now reads "A birdbath is yours · next at 6", and "All three are in your catalog" at the end, instead of "coming in an update".
+- New check: `rewards (spec 007 D)` in `npm run check`.
+
+### Deviations from the spec
+
+- **The Garden rewards are fancier versions** of the plain birdbath, bench and lights in the Garden decor tab: a tiered birdbath, and a bench with lights strung over it. Both are in the catalog (see the part B and C notes).
+- **The Friends record player is a console with records**, since the catalog already has a plain record player.
+- **No mockup was drawn for the reward pieces.** They're drawn in code to the furniture sheet's standard, like the rest of the catalog. They're worth a look in the holistic playtest.
+
+### What is left
+
+- Nothing in spec 007 is left to build. The real notes wait on Keegan's writing.
+
+## Dec 2, 2026: the memory book, part C: Keegan's notes hidden around the home (Dev)
+
+Spec 007 part C. Built on placeholder notes: Keegan's real notes go in the private data file at the final build (spec 007, Privacy), and the Notes for Sarah sheet is still his to write (bible To do).
+
+### What was built
+
+- **Each note is a row in the private data:** its text and signature, a few words for the book ("On her pillow"), the kind of piece it hides in, and when it can be found. The placeholder file explains the shape at the top, with 6 dummy rows.
+- **Dated notes** become findable on their date, from the first open that day. They wait until she finds them, even after the day passes. Only dates from her first day of play on count.
+- **First-month notes:** one more becomes findable every 3 real days, counted from her first day of play.
+- **Where:**
+  - Each note hides in a kind of piece: a bed, a dresser, a sofa, a bookshelf, the fridge, a desk, a frame, a jar, a coat hook, a gift or a chair.
+  - If that piece isn't in the home, it moves to a similar one (a dresser note goes to a wardrobe, then a bookshelf). Then it tries any drawer or shelf, so it's never lost.
+  - Once a note is on a piece, it stays there.
+- **Finding one:**
+  - A findable note glows softly on its piece, with a folded paper peeking out. On her very first note the glow is brighter.
+  - Tapping it shows **LOOK** in the action bubble, first in line. LOOK opens the Note found paper.
+  - The note is filed in the book, and the moments fire: First note found, and Every note found once all of them are in, the tree note included.
+  - Each note is found once, in Life or Sandbox, since it's one book.
+- **Christmas:** if her first open is after Christmas, the gift with the note under the tree waits for her that first time. It goes by the tree if there is one, otherwise by the sofa.
+- New check: `notes (spec 007 C)` in `npm run check`, which moves the clock through each rule.
+
+### Deviations from the spec
+
+- **The first first-month note shows on day 3**, not day 1, so it doesn't land on the same day as the tree note. The spec says "every 3 real days, counted from her first day".
+- **She doesn't walk over to open it.** Look opens the paper straight away, as with the tree gift.
+
+### What is left
+
+- Keegan writes the real notes in the Notes for Sarah sheet. They go into `src/private.js` (git ignores it) with the shape in `private.example.js`.
+- Part D, the reward pieces.
+
+## Dec 2, 2026: the yard, part D: the eight chores (Dev)
+
+Spec 005 part D, from `mockups/minigame-v1`.
+
+### What was built
+
+- **The shared frame** (from the mockup):
+  - a header card with the job, an icon, a word and the progress bar with its percent;
+  - the spot, zoomed in;
+  - a hint and DONE at the bottom.
+  - There's no timer and no way to fail. Bigger text makes the hint a step smaller, so it never runs under DONE.
+- **The end card:**
+  - 1 to 3 sparkles: 3 for a full job, 2 from three-quarters done, 1 for less.
+  - The coins and PLAY AGAIN / BACK HOME.
+  - In Life it pays 20, 30 or 40 coins, once a real day per chore. A replay says "Already paid today", and Sandbox says "Just for fun".
+- **The eight chores:**
+  - **Mow:** drag the mower over the long grass, and mowed rows turn to light and dark stripes. Ralph leaves the yard as soon as the mower starts.
+  - **Weed:** drag each weed up and away. One stubborn weed takes two tugs.
+  - **Water:** hold the can over each drooping plant until it perks up. When it's done, every outdoor plant in her real yard is watered too.
+  - **Rake:** sweep the leaves into one pile. Louie often jumps in at the end, and the rating stays.
+  - **Shovel snow:** drag along the path to the back door, and the snow piles up at the edges.
+  - **Dishes:** scrub the grime off each of 4 plates, then tap to rinse. The stack wobbles but never falls.
+  - **Vacuum:** drag over the dust bunnies. Ralph slowly leaves the room as soon as it starts.
+  - **Fold laundry:** fold each piece twice, then onto the stack. About one time in three, Louie is asleep in the basket and has to be lifted out first.
+- **Finding them in Life:**
+  - A soft sparkle shows on a chore's spot when it's ready:
+    - the lawn, the beds and a plant, in the yard view;
+    - the kitchen sink, the middle of the house, and the laundry basket, indoors.
+  - Tapping the sparkle asks **Do it / Not now**, with the cursor on Not now.
+  - A chore is ready again after a day or a few, counted from the last time she finished it.
+  - Mowing and weeding show from spring to fall, raking in fall and shoveling in winter. Leaving one does nothing bad.
+- **Sandbox:** a **Chores** row in the Start menu lists all eight, to play any time for fun.
+- New check: `chores (spec 005 D)` in `npm run check`. It plays all eight to the end with real touches at 375 × 667 and 320 × 480, and checks the pay, replays, Done early, the cats, the Water chore, the sparkle and Not now, the seasons and the Sandbox list.
+
+### Deviations from the spec
+
+- **Dishes are ready once a day**, not after Keegan cooks. Keegan's cooking schedule is part of idle life, which isn't built yet.
+- **The vacuum sparkle sits in the middle of the ground floor**, since vacuuming has no piece of its own to sit on.
+- **Laundry needs the laundry basket placed** in the home. Without one, its sparkle doesn't show. Sandbox can still play it from the menu.
+
+### What is left
+
+- Linking the dishes to Keegan's cooking, once idle life is built.
+
+## Dec 2, 2026: the yard, parts B and C: plants, seasons and the Garden moments (Dev)
+
+Spec 005 parts B and C, from `mockups/yard-v1` frames 2 and 3.
+
+### What was built
+
+- **27 plants**, the bible's starter list, each one data row (spec 005, Plant data):
+  - spring: tulips, daffodils, peas, lettuce, strawberries;
+  - summer: sunflowers, roses, tomatoes, peppers, zucchini, basil;
+  - fall: mums, pumpkins, kale, onions;
+  - winter: holly, poinsettia, winter greens, a potted pine;
+  - all year: mint, rosemary, salad greens, monstera, pothos, snake plant, succulents and the red mushroom planter.
+- **Two new yard tabs, as in the mockup:**
+  - **Seeds** (packets) and **Pots** (plants sold potted).
+  - Three cards a row, each with its packet, name, price and days. The heading names the season, like "SEEDS: SUMMER".
+  - Seeds out of season wait at the end of the list, marked "BACK IN MARCH".
+- **Planting:**
+  - Drag a packet, or pick it with A, and it goes into the nearest free spot. A raised bed has 2 spots, a long bed 3, a planter, pot or barrel 1, and the greenhouse 6 on its tables.
+  - Plants only go in beds and pots, and bed spots only take plants.
+  - In Life a packet costs 5 to 20 coins.
+- **Four stages**, each drawn: a seed mound with a marker stick showing the plant, a sprout, a leafy clump, and Ready (in bloom, ripe or full size). They're split evenly over the plant's real days.
+- **Water:**
+  - About 20 minutes of play empties a plant's water. A thirsty plant droops, pales and stops growing until she waters it, then perks right up.
+  - While she's away it keeps growing and the water doesn't move.
+  - Nothing ever dies, and the clock going back never shrinks a plant.
+- **The plant's card** (frame 2):
+  - its name, "Planted Jul 10 · ready in 2 days", the four stages, and the water bar with a word for how it's doing ("Thirsty, paused");
+  - the buttons WATER IT, PICK or CUT when it's Ready, MOVE and DONE.
+  - In Life, tapping a plant in the yard opens its card.
+- **Harvest:**
+  - Pick sends veggies and herbs to the pantry, and the Cooking screen reads it: peppers and onions count for the nachos' "Peppers and onion".
+  - Herbs and greens grow back from Sprout. Other veggies leave the spot free.
+  - Cut turns a Ready flower into a vase of it. The vase waits in Storage, to go anywhere indoors.
+- **Seasons**, on the spec's dates (spring from March 20, summer from June 21, fall from September 22, winter from December 21):
+  - Outdoors she can plant only the current season's seeds, plus the all-year list outside winter. The greenhouse and indoor pots take the all-year list any time.
+  - In winter the outdoor beds rest under snow: plants stop where they are and pick up again in spring. Beds and plants show snow on top.
+  - Winter plants in pots keep growing outside, and the greenhouse and houseplants grow all year.
+- **Rain:** about one spring or summer day in three, the first open of the day brings a soft shower that waters every outdoor plant.
+- **Sandbox:** every plant is free and any season. A plant goes in Ready, and the stage chips set any stage. There's no water to track.
+- **All 10 Garden moments** (part C): first seed, first sprout, first bloom, first harvest, a full bed, a houseplant grows up, the greenhouse goes up, snow on the beds, a pumpkin grown in fall, and plants from all four seasons.
+- New check: `plants (spec 005 B, C)` in `npm run check`. It covers each rule above, with the clock moved forward and back. Two older checks now skip plants: plants need a bed, and they have no color swatches.
+
+### Deviations from the spec
+
+- **The season starts on the spec's dates, not the mockup's.** The mockup shows "SEEDS: SUMMER" on June 13, but the spec's summer starts June 21. I followed the spec.
+- **Plants have no color swatches or paint mode.** A plant's colors are its own.
+- **Watering is the WATER IT button**, not a watering can she carries. Sarah doesn't walk outside yet (see part A's notes). The same goes for picking.
+- **Reward pieces:** the bible lists a birdbath and a garden bench with string lights as Garden chapter rewards (spec 007 part D, not built yet). Spec 005 part A puts a birdbath, a bench and lights in the Garden decor tab, so they're in the catalog now. When the rewards are built, they can be their own special versions.
+
+### What is left
+
+- **Part D, the eight chores.**
+- **The reward pieces** for 3, 6 and 10 Garden moments (spec 007, part D).
+- **Idle life:** Sarah found watering out back on a Life morning (the Life mode spec picks when).
+- **Plants' bounce and sparkle when watered.** For now a note says "PERKED RIGHT UP".
+
+## Dec 2, 2026: the yard, part A: laying out the yard (Dev)
+
+Spec 005 part A, from `mockups/yard-v1`.
+
+### What was built
+
+- **Getting there:**
+  - A Yard button with a little tree, on the right of the home screen.
+  - **GO TO THE YARD** on the back door works now. It used to say Coming soon.
+  - In the yard, the tabs read HOME, STYLE and YARD, as in the mockup. HOME takes her back inside, with the view, walls and floor she left.
+- **The yard view:**
+  - The home turns half a turn, so the back yard faces her, as in the mockup.
+  - The walls go up, and the view sits on the yard a little closer in.
+  - She can still pinch, slide and turn.
+  - The view she had inside is what's saved.
+- **Five yard tabs:**
+  - Beds and planters: a raised bed, a long raised bed, a planter box, a big clay pot and a half-barrel.
+  - Paths and patio: ground to paint, a wide stone step and an outdoor rug.
+  - Fences and gates: a picket fence, a tall board fence, an iron railing, a garden gate and a low hedge.
+  - Garden decor: a birdbath with a robin, a garden bench, a bistro table and chairs, a string-light post, a garden lantern, a bird feeder and a sundial.
+  - Structures: a greenhouse with planting tables and a garden shed.
+  - Every piece has 4 to 6 swatches and works with paint mode, turning, moving, Undo and Life prices, like indoor pieces.
+- **Ground:**
+  - Pick lawn, soil, stones, gravel, brick, patio or deck on the Paths tab.
+  - Then tap or drag across the yard to paint it. Tap the card again to stop.
+  - Ground only goes outside the house. Undo takes it back, and it's saved with each home.
+- **Indoors or out:**
+  - Yard pieces stand only on open ground ("IT GOES OUTSIDE, IN THE YARD").
+  - Pots, planters, the bench, the bistro set and the lantern can go indoors too.
+  - Indoor furniture can't go in the yard.
+  - A room built over a yard piece sends it to storage, so nothing is lost.
+- **The Philly yard** starts as a plain lawn with a tall board fence down the far side. The fence is added the first time she goes out, as ordinary pieces she can move or put away.
+- New check: `the yard (spec 005 A)` in `npm run check`, at 375 × 667 and 320 × 480. It covers a real tap and a real drag painting the ground. The old check that "GO TO THE YARD" says Coming soon now expects the yard.
+
+### Deviations from the spec
+
+- **The Yard button sits in the right-hand column** with the view buttons. The home screen has no room for a fourth tab next to HOME, STYLE and BUILD. In the yard, the third tab reads YARD, as in the mockup.
+- **Ground is free in Life mode.** The bible prices floors and walls, but not yard ground. The yard pieces cost coins like other pieces.
+- **The fence runs down one side only.** The mockup's near sides are open so the yard can be seen. A fence across the near edge hid the whole yard in the turned view.
+
+### What is left
+
+- **The cats in the yard:** napping in the sun and watching birds. Sarah and the cats still only walk indoors.
+- **The upper floors and roof seen from the yard.** The yard view shows the ground floor only, like the Build screen.
+- **The greenhouse as a walk-in room.** For now it's a placed piece with planting tables. Planting in it comes with part B.
+- **Seeds, plants, water, seasons and moments** (parts B and C), then **the chores** (part D).
+
+## Dec 2, 2026: Build, doors, windows, floors, papers, upper floors and stairs (Dev)
+
+Spec 004, parts C, D and E (build order steps 2 and 3), from `build-v1`.
+
+### What was built
+
+- **Doors** (Door tool): wood, glass, Dutch, arched, French (2 wide) and sliding (2 wide).
+  - Tap a wall to put one in. Tap a door that's already there to change its kind or color.
+  - A door can't go where it would block stairs or where furniture stands. A short note says why.
+  - **Front door:** the first outside door on the ground floor is the front door, where visitors knock. FRONT DOOR in the tray, then a tap on another outside door, moves it.
+- **Windows** (Window tool): sash, tall, round, wide (2), bay (2) and window seat (2), on either side of any wall.
+- **Colors:** each door and window takes one of 6 colors from the tray.
+- **Floors** (Floor tool): planks, oak, walnut, herringbone, checkered, tile, hex, carpet, cork and stone. A tap on a room fills it. Each takes a palette color.
+- **Papers** (Paper tool): plain paint, stripes, floral, dots, gingham, wainscot, brick, paneling and Nina's wallpaper. A tap on a room papers its inside walls. Each takes a palette color.
+- **Floors 2 and 3:** the floor buttons go up to 3 floors. A room upstairs must sit over a room below ("IT WOULD HANG IN THE AIR").
+- **Stairs** (Stairs tool): straight (1 × 4), L-turn (2 × 3), spiral (2 × 2) and ladder (1 × 1).
+  - TURN turns them 4 ways.
+  - They need a room above to step off into. They cut a stairwell with a banister in the floor above.
+  - Erasing them closes the stairwell.
+- **Erase** takes out stairs, doors and windows as well as walls and floor tiles.
+- **Naming:** tap the home's name on the Build tabs to name it.
+- **Moment:** "A whole new home finished" fires the first time a built home has at least 3 rooms, a front door, a window in every room and furniture in every room.
+- **Life prices:** doors and windows cost 50 coins each, and erasing gives the coins back.
+- New check: `building (spec 004 C, D, E)` in `npm run check`.
+
+### Fixed along the way
+
+- With Bigger text on, the stairs tray ran off the screen. It's now shorter at 430, 375 and 320 wide.
+
+### Deviations from the spec
+
+- **Doors and windows go on with a tap on the wall**, not by dragging a card onto it. The tap is easier on the small screen. The red cross shows as a short note instead of on a ghost.
+- **One color per door or window**, not separate paint parts (frame, door, glass trim).
+- **A paper tap papers the whole room.** Each wall side can't have its own paper yet.
+- **The floor tool fills a room with a tap.** Dragging across single tiles isn't built.
+
+### What is left
+
+- Separate paint parts for doors and windows.
+- A paper for each wall side.
+- The flat roof on top of the highest floor.
+- The dimmed floor below on an empty upper floor.
+- Drawing the L-turn, spiral and ladder to the `build-v1` standard. They're drawn in code at the same scale, but have no approved mockup yet.
+
+## Dec 2, 2026: the Creator, fine tuning, ages, extras and where people live (Dev)
+
+Spec 003, parts C, D and E, and the rest of the shapes (build order steps 2 and 3), from `mockups/creator-v1` frames 2 and 3.
+
+### What was built
+
+- **The Age tab** (`creator-v1` frame 2):
+  - **Age:** kid, teen, adult and elder, each its own size.
+    - A kid is about three-quarters of an adult's height, and a teen nine-tenths. The body loses rows while the head keeps its size, so a kid reads young rather than shrunk.
+    - An elder stoops a little, and starts with grey hair and smile lines.
+  - **Gender:** woman, man or nonbinary. Each sets the pronouns: tap to switch between she/her, he/him and they/them, or EDIT to type her own (up to 3 short words).
+  - **Ten sliders, 7 steps each, two at a time** with ‹ 1/5 ›: eye spacing, eye size, eye height, brow height, nose size, lip fullness, jaw width, cheeks, height and build. A slider follows the thumb.
+  - **Four switches:** freckles, dimples, smile lines and a tooth gap.
+  - **RESET** sets the sliders back to the middle.
+- **The More tab** (`creator-v1` frame 3), with seven sub-tabs:
+  - makeup: eyeliner, shadow, mascara, lipstick and blush, in palette colors;
+  - freckles: none, light, some or lots, and rosy cheeks;
+  - facial hair: stubble, mustache, goatee, short beard, full beard or sideburns, in the hair color or its own;
+  - glasses: round, square, cat-eye, big, thin or half-rim, in any of 8 colors, with tinted lenses;
+  - piercings: ear studs or hoops, a nose stud or ring, brow and lip, in gold or silver;
+  - tattoos: 8 designs (heart, flower, cat, star, moon, swallow, vine and a small word) on 6 spots (forearm, upper arm, wrist, ankle, neck and shoulder), in any of 6 inks;
+  - birthmarks: a dot, an oval, a heart or a splash, moved with a drag on the person.
+- **Tattoos and birthmarks show only on bare skin.** Each pixel checks it's skin, so a hoodie covers a forearm tattoo and a tank top shows it.
+- **The rest of the shapes:**
+  - faces: long, diamond, wide and soft;
+  - eyes: hooded, upturned, downturned, wide and monolid;
+  - noses: snub, Roman, flat and small;
+  - lips: heart, wide, pout and thin;
+  - hairstyles: pixie, shag, wavy bob, side part, curly top, twists, space buns, half up, top knot, long waves, fade, and curls with a headband.
+  - The list is now 8, 10, 8, 8 and 24. Each new hairstyle is drawn on the shape of one of the first twelve, with its own details in every turn.
+- **Where made people go (part E):**
+  - After Done, a name and Style, a card asks WHERE DO THEY LIVE?: any home she's built in this mode, or No home yet.
+  - People shows where each one lives, and an EDIT button opens them in the Creator again. Done saves the changes onto the same person and asks about their home again.
+  - Keegan and Sarah never open in the Creator.
+- **Memory book:** the first person made is now the Friends chapter's moment.
+
+### What's left
+
+- Made people visiting with ordinary gigs and chats comes with spec 008, part D.
+- Made people don't walk the map: only Sarah and Keegan have map sprites.
+- With buttons, the Age tab's left and right move one slider and A goes to the next. The More tab's choices are by touch, with left and right changing the sub-tab.
+
+### Checks
+
+- `npm run check` passes, with a new Creator section:
+  - every slider changes the person (face sliders from the front and side, eye spacing from the front only, height and build from all four), and Undo steps back through each;
+  - every switch changes the face;
+  - kid is shorter than teen, and teen shorter than adult;
+  - an elder starts grey with smile lines;
+  - pronouns change and can be typed;
+  - every extra goes on, takes its color and comes off;
+  - a tattoo shows on bare skin, takes its ink, and hides under a sleeve;
+  - a birthmark moves with a drag;
+  - Done, then Style, then the card, then moving into a built home;
+  - editing again changes the same person, Sarah never opens in the Creator, and the moment fires;
+  - the Age and More trays fit at 3 sizes with Bigger text.
+- The earlier Creator check now runs through all the new shapes.
+
+### Changes from the spec and mockup
+
+- **The tattoo designs** follow the spec's list (swallow, vine, a small word), not the mockup's (arrow, anchor, wave).
+- **The bottom row** keeps Random, Undo and Done. The mockup shows Reset and Next on the Age tab and None and Done on More, so RESET sits in the Age tab and NONE in the tattoo and birthmark sub-tabs.
+- **A kid is about three-quarters** of an adult's height, not two-thirds: with the head kept its own size, two-thirds left the legs too short to read.
+
+## Dec 2, 2026: outfit favorites and the Style camera (Dev)
+
+Spec 002, part E, with `mockups/favorites-v1` frame 3. That finishes spec 002 except the sleep outfit (below).
+
+### What was built
+
+- **The heart in Style** opens a card of outfits:
+  - **SAVE THIS OUTFIT** keeps the whole look as a favorite:
+    - every piece, color, pattern and print, and the hairstyle;
+    - a short default name like "Cozy Sunday", which she can change in the phone's text box.
+  - **Any saved look** goes straight onto whoever is on the Style screen.
+  - The piece tray's FAVORITE opens the same card.
+- **Favorites, Outfits tab** (Start, then Favorites), as `favorites-v1` frame 3:
+  - each look on its person in front of the mirror room, with its name and who it was saved on;
+  - "PICK, THEN A PERSON": she picks a look, then the People list asks WHO WEARS IT?, and Style opens on that person wearing it.
+- **Favorites work across the whole game:** they're kept once with the room favorites, in every home and mode, on anyone.
+  - On Sarah, a look keeps her ginger.
+  - Anyone keeps their own hairstyle if the look's isn't one of theirs (Sarah's four, Keegan's three).
+- **In Life,** pieces she doesn't own show their total price first: BUY ALL pays for them, and ONLY MINE leaves them off.
+- **The Style camera:** a clean picture of the person in the mirror room, with no tray, bar or buttons.
+  - It goes to her phone through the share sheet, and a small copy goes into the memory book's Photos, like a room picture.
+  - "Keegan's outfit" and the date show under the print.
+- **Memory book moments that now happen:**
+  - First outfit designed: the first change she makes in Style.
+  - The ORANGE ROCKS tee, worn: Sarah puts it on.
+  - First favorite saved also counts an outfit.
+
+### What's left
+
+- The sleep outfit for spec 006 (spec 002, part F, *Claude default*): pajamas now exist, so it's ready to build with Life's late-night idle life.
+
+### Checks
+
+- `npm run check` passes, with a new section:
+  - the heart keeps every color, pattern and the hairstyle;
+  - a look saved on Sarah goes onto Keegan and a made person in Life (the spec's Done when);
+  - Sarah keeps her ginger, and hairstyles that aren't someone's own stay off;
+  - Only mine and Buy all in Life;
+  - the Style picture has no tray, goes into the book, and A closes it;
+  - the ORANGE ROCKS moment fires;
+  - the Outfits tab, then WHO WEARS IT?, then Style on them, and it fits the screen.
+- **Two real bugs, found and fixed while building:**
+  - two looks saved in the same instant showed the same picture, because the picture was kept by save time only;
+  - the earlier outfits check reloaded the page and could fail at random, like the reloads found in the Dec 1 sweep. It now reopens from storage.
+
+### Changes from the mockup
+
+- The tiles show Sarah and Keegan as their crisp map sprites (`people-v1`) rather than a shrunken big figure, which blurred at that size. A made person shows the big figure at half size, head to knee.
+
+## Dec 2, 2026: the whole wardrobe, all 60 pieces (Dev)
+
+Spec 002, build order step 2: the rest of the bible's Clothing list. Keegan asked on Dec 2 for the next parts to be built back to back, with his playtest at the end.
+
+### What was built
+
+- **All 60 pieces on the bible's list**, 34 of them marked with hearts from their photos.
+  - Tops (16, coats and cardigans included): the rose crochet-flower cardigan, the leopard sweater, the cream turtleneck, the slate-blue puffer vest, the mauve-pink tee, the navy plaid cardigan, three camp shirts, the white button-down with a navy tie, a plain tee, the cable-knit sweater and a tank top.
+  - Bottoms (9): light cuffed jeans, light-wash jean shorts, blue chino shorts, wide-leg trousers, overalls, soft joggers and leggings.
+  - Dresses (7): the eyelet sundress, the burgundy long-sleeve mini, a wrap dress, a sweater dress, an overall dress over a tee, and a party dress with a full skirt.
+  - Coats (4): the floral puffer, the denim sherpa jacket with her pins, and a raincoat with a hood.
+  - Shoes (8): strappy heels, slippers, sneakers, rain boots, sandals and cozy socks.
+  - Extras (11): clear and tortoiseshell glasses, gold hoops, the gold claw clip, the pink cap, the cream cap with a brown brim, dark sunglasses, a beanie, a scarf and a tote bag.
+  - Holiday (5): the red tartan Christmas pajamas with lace trim, an ugly Christmas sweater, a Santa hat, a witch hat and a Valentine's heart sweater.
+- **Pieces from their photos start in their real look:** the leopard spots, the cardigan's plaid, the camp shirts' floral, print and stripes, the sundress's florals, the puffer's flowers, and the pajamas' tartan. She can still change any of them.
+- **Each piece is drawn in all four turns and on the map sprite**, from a few traits on the same body:
+  - sleeve length; the collar (crew, turtleneck, a shirt collar with buttons, or a V);
+  - the knit's motif (cables, hearts or a Christmas band);
+  - a coat's length and whether it has sleeves; quilting, the sherpa collar, the hood;
+  - cuffs, wide or slim legs, the overalls' bib;
+  - a dress's sleeves, length and flare, a sash, ribbing, lace, and the pajamas' pants;
+  - each kind of shoe and hat.
+- **New extras slots,** one piece each: glasses, earrings, a hair clip, a scarf and a bag. Sunglasses swap for glasses.
+- **Every new piece takes the Style tools:**
+  - swatches, paint on each of its named parts, and the six patterns;
+  - tees, tanks and hoodies take her own prints.
+- **The Holiday tab** (spec 009):
+  - in Life, a holiday's clothes are for sale in their season (Christmas in December, Halloween in October, Valentine's in early February), and a bought piece stays hers after;
+  - Sandbox has all five any time.
+- **Dot's outfit gigs:** a sweater now counts as warm, and sneakers, slippers, rain boots and cozy socks count as comfy shoes.
+- **The brush chip** on a worn card moved below the swatch dots, so it no longer covers one.
+
+### What's left
+
+- Part E: outfit favorites and the Style camera.
+- More holiday clothes come with each holiday set after Christmas (bible).
+- Sarah's own look already has her gold hoops, so the Gold hoops piece mostly matters for Keegan and made people.
+
+### Checks
+
+- `npm run check` passes:
+  - every one of the 60 pieces takes each swatch, paint on each part and the six patterns, in every turn it can be seen from;
+  - glasses and earrings aren't seen from behind, and the tote isn't seen from the side;
+  - the list holds 60 pieces with 34 hearts;
+  - the leopard sweater starts in leopard;
+  - each extra has its own slot;
+  - the pajamas replace the top and bottom;
+  - the Holiday tab follows the season in Life, and Sandbox shows all five.
+- The check found one drawing bug, now fixed: the witch hat's cone was drawn as solid outline, so its color and patterns didn't show.
+
+### Changes from the spec
+
+- The rose crochet-flower cardigan, both cardigans, the vest, the puffer, the jacket and the raincoat sit in the coat slot over a top. They stay under the Tops tab, as the bible puts coats there.
+- The overall dress and the pajamas are each one piece in the dress slot. The overall dress has its own tee drawn under it.
+
+## Dec 2, 2026: outfits, colors, paint, patterns and her own prints (Dev)
+
+Spec 002, parts C and D, from `mockups/style-v1` (frames 2 and 3). Keegan picked this as the next build on Dec 2. It's built with the 10 pieces that exist; the other 50 come next.
+
+### What was built
+
+- **Opening a piece's colors:** there are three ways in.
+  - A small brush chip on a worn piece's card.
+  - A tap on the piece on the person (cap, top, coat or dress, bottom, shoes).
+  - A on a worn card, with the buttons.
+- **The piece tray** (`style-v1` frame 2):
+  - the piece's name;
+  - its swatches, where one tap swaps the whole piece and clears its paint and patterns;
+  - PAINT PARTS;
+  - the six patterns, each shown in the piece's own colors;
+  - TAKE OFF, EDIT PRINT (on tees and hoodies) and DONE.
+  - FAVORITE says outfit favorites come next (part E).
+- **Paint parts:**
+  - Each piece's parts are named on buttons:
+    - tee: body, sleeves, collar;
+    - flannel: shirt, sleeves, tee;
+    - hoodie: body, sleeves, hood;
+    - coat: coat, sleeves, buttons;
+    - jeans: denim, button;
+    - skirt: skirt, hem;
+    - dress: dress, straps;
+    - boots and high-tops: the boot or canvas, and the sole;
+    - cap: crown, brim.
+  - Any color from the 24-color palette, with My colors above it.
+  - Each part can take a pattern, except trims (collar, hem, straps, sole, buttons, button).
+  - COLOR 2 paints the pattern's second color. It starts cream, or ink on a light piece.
+- **Patterns** follow the body's light and shade and wrap around the sides, in all four turns.
+  - A pattern replaces the flannel's tartan on the part it's on.
+  - Each person's copy of a piece keeps its own colors.
+- **Her own prints** (`style-v1` frame 3):
+  - FRONT and BACK; picking one turns the person to show it.
+  - Two lines of up to 6 letters, typed with the phone's keyboard: tap a line.
+  - The letters: A to Z, 0 to 9, ! ? ', a heart (type <3) and a star (type *), in one rounded style.
+  - Seven letter colors, CLEAR and DONE.
+  - The ORANGE ROCKS tee starts with ORANGE ROCKS on the front and AND SO DO I on the back, and she can change it.
+- **On the map:** the map sprites wear the paint, each piece's main pattern, and a print as a small light patch.
+- **Buttons:**
+  - Piece tray: left and right try the swatches, up and down the patterns, A opens Paint parts, and B is Done.
+  - Paint tray: up and down pick the part, left and right move along the palette, A paints, and B goes back.
+  - Print tray: left and right pick front or back, up and down the line, A types it, and Select changes the letter color.
+- **Prices:** paint, patterns and prints are free in Life. Only the pieces cost coins.
+
+### What's left
+
+- **The other 50 pieces on the list:** they come next and take these tools as they're added.
+- **Part E:** outfit favorites and the Style camera.
+- **Patterns on the map:** they show on each piece's main part only. Sitting, the lap and the back at a desk show the pattern's main color without the pattern.
+
+### Checks
+
+- `npm run check` passes, with a new outfits section:
+  - every piece takes each of its swatches, paint on each part, and each of the six patterns, in all four turns;
+  - a swatch clears paint and patterns;
+  - the print letters are filtered as the spec lists;
+  - the ORANGE ROCKS tee starts with its print;
+  - new front and back lines, the letter color and Clear all show;
+  - a hoodie takes a print, and jeans don't;
+  - the map sprite wears the paint and the pattern;
+  - it's all kept after reopening;
+  - the brush chip, a tap on the person and A on a worn card open the tray, and A and B work inside it;
+  - every tray fits at 430, 375 and 320 wide, with Bigger text on and off.
+- The check found one bug, now fixed: with a dress on and no top, Style stopped with an error while drawing.
+
+### Changes from the spec and mockup
+
+- **TAKE OFF** is a button in the piece tray; the mockup has only EDIT PRINT and DONE there. With buttons, A on a worn card now opens its colors, so TAKE OFF is how buttons take a piece off. A tap on the card still takes it off.
+- **The second pattern color** is picked with a COLOR 2 switch in the paint tray (spec: *Claude default*, two colors she picks).
+- **Typing a print line** uses the phone's own text box, the same way the Creator names a person, one line at a time.
+
+## Dec 2, 2026: the full bug sweep, and outfits on the map (Dev)
+
+The Designer's Dec 1 bug sweep prompt (144 items), before Keegan's next phone playtest. It's testing and fixing only, plus spec 002 part F, which Keegan moved up (below).
+
+### Built: spec 002, part F (the person in the home)
+
+- **Order change:** Keegan's call, Dec 1: part F is built ahead of parts C to E, so the spec's build order changes for this one part.
+- **Replaces the Dec 1 outfit fix** (below, PR #319). Two sessions built part F at the same time. Keegan chose this version on Dec 2, so it replaces that drawing code. That entry's check, the home sprite wearing the outfit straight away and after a reload, stays and passes.
+- **What she wears in Style is what they wear on the map:** Sarah's and Keegan's map sprites are drawn from their Style outfit, in the same `people-v1` shapes:
+  - the top, with a tee's print as two light lines;
+  - a flannel's plaid in its own color;
+  - a hoodie's strings and pocket;
+  - a dress with thin straps and bare arms;
+  - a coat open down the front;
+  - jeans, a pleated skirt or soft shorts;
+  - boots, high-tops or bare feet;
+  - a cap;
+  - Sarah's four hairstyles (always ginger), and Keegan's buzz cut, crop or bald, in his hair color.
+- **Every pose wears it:** all four facings, standing and walking, the three sits, from behind at a desk, doomscrolling, lying down, and the head on the pillow (the cap comes off in bed). After the bath she steps out dressed.
+- **It shows straight away** and is kept after reopening. Sarah's starting outfit draws pixel for pixel as `people-v1` draws it.
+- **Also dressed:** Find Sarah's face in the top bar, Keegan in the cooking screen and Sarah in the visitor chat.
+- **Memory book snapshots** keep the outfit worn that day.
+- **Unchanged:** Ralph's bowtie still shows.
+- **The contact sheet** has two new rows: four outfits in every pose.
+- **What's left in part F:** the "sleep" outfit (spec 002 part F, *Claude default*). It's for spec 006 to use and has no pajama piece yet, so it waits for parts C to E and the rest of the 60 pieces.
+
+### Fails found and fixed
+
+- **Sarah from behind had Keegan's hair** (found under H 114 and 118): when she walked away from the camera, her head was drawn with Keegan's dark brown hair. She now shows her own curls, bun, bob, long curls or ponytail from behind.
+- **The view reset on every open** (B 25, and B 26 by Keegan's pick, Dec 2):
+  - Each home now keeps where she was looking: the zoom, the slide, the floor and the walls button (up, cut away or down).
+  - It comes back after the title and Continue, after reopening, and after a backup import.
+  - It's kept per home, so each lot remembers its own view.
+  - Before, every open went back to floor 1 with the walls cut away. Keegan chose to remember both.
+- **The tree note could be lost** (C 67): opening Keegan's gift took it from under the tree straight away, but the note only went in the book on PUT IN THE BOOK. Closing the app on the Note found paper lost it for good. The note now goes in the book as soon as it opens.
+- **Running out of space** (D 78). This was a real risk on her iPhone:
+  - The problem:
+    - each photo is about 40 KB of text (64 KB at most), so 60 photos come to about 2.4 million characters, roughly 4.8 MB;
+    - Safari keeps about 5 MB for the page;
+    - all the photos sat inside the one memory book save;
+    - and a save that didn't fit failed without a sign.
+  - What would have happened: once the phone filled up, new moments, notes and photos would have quietly stopped saving, and her homes could have too.
+  - Now each photo has its own key, so the book stays small.
+  - A new photo is only kept if there's room to spare for her homes. If there isn't, a gentle note says so ("NO ROOM FOR THIS PHOTO", and she can still Share it to her phone).
+  - Any save that doesn't fit keeps the last one that did, and says so gently ("NO ROOM TO SAVE"). Nothing already saved is lost.
+  - Older books move their photos out on their own the first time they open.
+  - The sizes, at their fullest:
+    - every moment, 90 photos, 8 made people and every lot: the book is 196 KB without photos;
+    - each mode is about 9 KB;
+    - My colors and the rest are under 1 KB;
+    - each photo is 40 KB on average, 64 KB at most;
+    - with Safari's limit stood in for, about 48 photos fit before the "no room" note (it depends on how busy the photos are).
+- **The camera said every photo went into the book** (found with D 78): it now says NOT ADDED TO THE BOOK when she picks Not this one at 60 photos, or when there's no room.
+- **B skipped a step** (E 80, 85, 93):
+  - the memory book opened from the Start menu closed all the way to the home, and now goes back to the Start menu;
+  - Style opened from Start, then People, went home, and now goes back to People (HOME and Start still go straight home);
+  - leaving the Creator by B goes back to People.
+- **Turning the phone sideways** (F 97): the room was too short for its buttons (Group, Undo, Redo and the menu went under the tray). A cream card now asks her to turn it back upright, and the game comes back to full height when she does.
+- **Bigger text cut off the time** (F 100): at 430 wide the Life top bar read "7:00 P", the M under Sarah's face. The top bar's words now keep their usual width, with taller letters, like the tray labels. The paint tray's My colors hint ran 4 px off the right edge, so it's shorter with Bigger text on ("Your colors show here.").
+- **Long-press and rubber-band on iPhone** (F 99): the shared shell now turns off the long-press callout and the page's rubber-band scroll for every game (`engine/shell.css`). Text select and double-tap zoom were already off.
+- **The last dish picked** (B 41) now saves right away, not only at the next change.
+
+### What was checked, and how
+
+- **A 1 to 6 (outfits kept):** Pass, by script.
+  - Each mode keeps its own outfits, after the title, reopening and an import.
+  - A Life purchase stays owned, with the coins still spent.
+- **B 8 to 50 (leave and come back):** a script made changes in both modes, then compared everything saved after the title and Continue, reopening, and a backup, clearing the site and importing.
+  - The changes: a piece's swatch, paint, pattern and props, the home's turn, zoom and slide, Style, hair, a made person, the bowtie, My colors, Bigger text and Recent.
+  - Everything came back, except the view: zoom, slide, floor and walls (fixed, above).
+  - The rest of B is covered by the existing checks, which all pass: storage, stacks, wall pieces, Build, lots, coins, Dot, gigs, holidays, parties, the book, the dots and favorites.
+  - The pools don't repeat across reopening.
+- **C 51 to 69 (closing partway through):** checked in the code.
+  - Pass: everything but 67 (fixed).
+  - The C 69 premise doesn't hold: Style, the Creator, the book, favorites, the camera, cooking and Build are all menus over the home screen, so save on close already runs from every one of them.
+  - A party's guests are gone and its gifts kept; a gig saves her own home and pays nothing.
+  - The Creator drops an unsaved draft after asking, and a confirm card applies nothing.
+- **D 70 to 79 (saves):**
+  - 70 to 76 and 79: Pass, by the existing checks and the code. A broken, empty or other game's file gives a kind message; Not yet changes nothing.
+  - 78: fixed (above).
+  - 77 (the iPhone share sheet): not tested, it needs the phone.
+- **E 80 to 94 (getting around):**
+  - Fixed: B one step (above).
+  - Knocks wait while a screen is open, and the memory book pop card waits for the home.
+  - 91 and 92 (pop-ups over screens, fast taps) were only spot-checked by script. They need the phone.
+- **F 95 to 102 (iPhone 15 Pro Max):**
+  - At 430 × 932 with a 59 px top and 34 px bottom safe area, the main screens sit inside the safe area, with Bigger text off and on.
+  - A script found no word running off the screen at 430, 375 and 320 wide, Bigger text on and off, with a 12-letter made person, a long favorite name and the longest piece name. That's checked automatically now.
+  - Not tested, they need the phone: Safari's toolbar shown and hidden (96), the real keyboard (98, though a shrink and grow back returns to full height), and the real iPhone (102).
+- **G 103 to 107 (touch):** the list is below.
+  - 104 to 107 (gestures fighting, taps behind people) are covered by the existing touch checks but need the phone to judge by feel.
+- **H 108 to 118 (earlier bugs):**
+  - The existing checks for each still pass.
+  - New: the back-of-head fix.
+  - 116: a screenshot of Sarah on a lone dining chair went to Keegan. She reads close to standing there, as the Nov 29 entry warned.
+- **I 119 to 137 (features):** every existing feature check passes.
+- **J 138 to 144 (time):**
+  - Lamps change on their own while open.
+  - A holiday that starts while the game is open dresses the home on the next open, never twice.
+  - Needs use the frame time, not the clock, so changing the phone's clock or time zone doesn't drain them.
+  - An hour-long session and daylight saving weren't run in real time.
+
+### Touch targets under 44 pt (G 103)
+
+Measured at 430 × 932, where 1 game pixel is 1.575 pt, so 44 pt is about 28 game pixels.
+
+| Where | Size (pt) |
+| --- | --- |
+| Find Sarah's face | 27 × 27 |
+| View buttons: floors 1, 2 and 3 | 32 × 22 each |
+| View buttons: walls and turn | 32 × 35 |
+| View buttons: group, undo, redo, menu | 32 × 25 |
+| Piece chips over a piece (the same at every zoom) | 28 × 27 |
+| Tray tabs (Home, Style, Build) | 76 × 25 |
+| Catalog tab icons | 30 × 32 |
+| Catalog page arrows | 28 × 22 |
+| Catalog cards | 87 × 43 |
+| Piece tray buttons (Put away, Move, Copy, Another, Done) | 44 × 32 |
+| Paint part buttons | 115 × 28 |
+| The 24-color palette | 30 × 27 each |
+| My colors | 57 × 24 |
+| Style tab icons | 46 × 32 |
+| Style spin arrows | 54 × 41 |
+| Style name | 102 × 30 |
+| Style heart and camera | 38 × 30 |
+| Creator tabs | 41 × 25 |
+| Creator shape cards | 87 × 41 |
+| Creator Random, Undo, Done | 114 × 28 |
+| Start menu rows | 274 × 25 |
+| Memory book chapter tabs | 28 × 33 |
+| Memory book corner arrows | 32 × 28 and 38 × 28 |
+| Memory book Close | 98 × 25 |
+| Confirm card choices | 139 × 28 |
+| Build tool icons | 46 × 35 |
+
+The charger question marks, party guests and Biscuit are tapped on their sprites, which are 30 to 60 pt.
+
+### Also: no page zoom on a double tap (Keegan, Dec 2)
+
+- The body and buttons already blocked double-tap zoom, but a quick double tap on bare space could still zoom the whole page on an iPhone, and so could a pinch there.
+  - Bare space means around the handheld, or above and below it.
+- The shared shell (`engine/shell.js` and `shell.css`, every game) now stops both.
+- Buttons, the D-pad and everything inside the game screen are left alone, so two fast presses of A still both count, and the room's own pinch to zoom still works.
+- The launcher's shelf has the same guard.
+- Checked by script: on bare space the second tap is stopped, on A both taps go through, and a page pinch is stopped. It still needs a try on the real phone.
+
+### Checks
+
+- `npm run check` passes, with a new section for this sweep:
+  - outfits on the map in every pose;
+  - Sarah's start outfit matching `people-v1`;
+  - no Keegan hair on Sarah from behind;
+  - the bowtie;
+  - the tree note kept;
+  - photos in their own keys;
+  - a full phone, where the photo is refused gently, the home still saves, and a failed save keeps the old copy and says so;
+  - the view kept, floor and walls included;
+  - B one step back;
+  - sideways;
+  - Bigger text fitting at three sizes.
+- The memory book check now expects B to go back to the Start menu it was opened from.
+
+### Changes from the spec
+
+- Part F was built before parts C to E (Keegan, Dec 1).
+- The "turn it upright" card is a small new card, not a new screen. The sweep allowed asking her to turn the phone back.
+## Dec 1, 2026: bug fix, a new outfit didn't show in the home (Dev)
+
+Keegan's report: after picking a new outfit on the Style screen and going back to the house, Sarah still wore the old one.
+
+### What was wrong
+
+- Style was already changing her real outfit (not a copy), and the save was already running, so the outfit was kept through a reload.
+- The problem was the small sprite in the home. It was still a fixed drawing that never looked at her outfit, so it always showed the same clothes. Making it read the outfit is spec 002 part F, which was listed under What's left on Nov 26.
+
+### What was built
+
+- **The map sprite wears what Style says** (spec 002, part F): Sarah and Keegan in the home now wear their Style hair, top, coat, dress, bottoms, shoes and cap, in each piece's swatch colors. The change shows the moment Style closes, and after a reload.
+  - It's drawn in every pose: standing, walking, front and back, sitting on a chair, at a desk seen from behind, cross-legged on a cushion, and the head in bed.
+  - The Find Sarah face in the top bar shows her current hairstyle.
+  - Sarah's hairstyles on the map: pinned up, loose bob, long curls and ponytail. Keegan's are buzz cut, short crop and bald, in his chosen hair color. A cap hides her bun.
+  - The ORANGE ROCKS tee shows its print as a small light patch, front and back (spec 002, Prints).
+  - New memory book snapshots keep what they were wearing.
+- *Claude defaults:* with no top on, the map sprite wears a plain white tee. With no bottom on, it wears plain grey shorts. With no shoes on, the feet are bare.
+
+### Deviations and what's left
+
+- Sarah in the home now starts in the ORANGE ROCKS tee, not the rose cardigan, because that's her starting Style outfit. Keegan now starts in jeans, not jean shorts, for the same reason.
+- Memory book snapshots taken before today still show the old fixed clothes.
+- Part F isn't finished:
+  - Paint and patterns will show on the map once parts C and D are built.
+  - The "everyday" and "sleep" outfits aren't built yet.
+  - Side facings are the front view flipped, as every map sprite already is.
+
+### Checks
+
+- `npm run check` passes. The outfits section now also checks two things:
+  - a new outfit and hairstyle change Sarah's sprite in the home straight away;
+  - after a page reload she's still wearing them, in Style and in the home.
+
 ## Nov 30, 2026: quality of life for decorating (Dev)
 
 Spec 001, part G (Keegan's picks, Nov 29). These are small changes to existing screens, so no new mockups.
@@ -44,7 +920,7 @@ Spec 001, part G (Keegan's picks, Nov 29). These are small changes to existing s
 
 ### Changes from the spec
 
-- **Two tabs called Storage:** the catalog already has a Storage tab for dressers and cabinets, so the new one is labeled "STORAGE: PUT AWAY". The Designer may want a different name.
+- **Two tabs called Storage:** the catalog already has a Storage tab for dressers and cabinets, so the new one is labeled "STORAGE: PUT AWAY". Keegan's call, Nov 30: keep both names.
 - **Clear room's button** sits at the top right of the catalog tray, where the piece count was. With nothing picked, that's the tray she sees.
 
 ## Nov 29, 2026: sitting, rebuilt from sit-v1 (Dev)

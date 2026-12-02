@@ -15,12 +15,22 @@ body{margin:0}
    --safe-top and --safe-bottom only exist so the check can stand in for a notched phone. */
 .wrap{padding-top:max(4px,var(--safe-top,env(safe-area-inset-top,0px)));padding-bottom:max(4px,var(--safe-bottom,env(safe-area-inset-bottom,0px)))}
 #cv{position:absolute;left:0;top:0;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none;display:block}
+/* A phone turned sideways (Dec 1 sweep): the room is too short for its buttons, so a card asks her to turn it back upright.
+   Only on a short screen (a phone), never on a computer. The tray card's colors (bible, Palette). */
+#upright{display:none}
+@media (orientation:landscape) and (max-height:520px){
+  #upright{display:flex;position:fixed;inset:0;z-index:50;align-items:center;justify-content:center;background:#22171f}
+  #upright div{background:#fff6ea;border:3px solid #e46f8b;outline:1px dashed #f39bb0;outline-offset:-8px;border-radius:6px;padding:22px 26px;
+    color:#6b4250;font:12px/2 var(--px);text-align:center;max-width:70vw}
+  #upright b{display:block;color:#e46f8b;font-weight:normal;margin-bottom:6px}
+}
 </style>
 </head><body>
 <div class="screen" id="screen" data-brand="SARAH'S SIM" data-brand-sub="FOR SARAH" data-shoulders="off"
   data-label-select="Select: turn" data-label-start="Start: menu">
   <canvas id="cv" aria-label="Sarah's Sim"></canvas>
 </div>
+<div id="upright" role="alert"><div><b>&#9829; TURN IT UPRIGHT</b>Sarah's Sim plays with the phone held upright.<br>Turn it back to keep playing.</div></div>
 <script src="../../../engine/shell.js"></script>
 <script src="../../../engine/studio.js"></script>
 <script src="../../../engine/input.js"></script>
@@ -39,6 +49,9 @@ body{margin:0}
 <script src="catalog2.js"></script>
 <script src="catalog3.js"></script>
 <script src="holidays.js"></script>
+<script src="yard.js"></script>
+<script src="plants.js"></script>
+<script src="chores.js"></script>
 <script src="sprites.js"></script>
 <script src="neighbors.js"></script>
 <script src="title.js"></script>
@@ -51,6 +64,8 @@ body{margin:0}
 <script src="agents.js"></script>
 <script src="phone.js"></script>
 <script src="book.js"></script>
+<script src="notes.js"></script>
+<script src="rewards.js"></script>
 <script src="shop.js"></script>
 <script src="keep.js"></script>
 <script src="cooking.js"></script>
@@ -60,7 +75,11 @@ body{margin:0}
 <script src="style.js"></script>
 <script src="creator.js"></script>
 <script src="visitors.js"></script>
+<script src="neighbors2.js"></script>
+<script src="people.js"></script>
+<script src="challenges.js"></script>
 <script src="party.js"></script>
+<script src="street.js"></script>
 <script src="qol.js"></script>
 <script src="game.js"></script>
 </body></html>

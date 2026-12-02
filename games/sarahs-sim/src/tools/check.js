@@ -145,9 +145,9 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     home.bad.forEach(t => bad.push('a starting piece breaks the placing rules: ' + t));
     home.nouse.forEach(t => bad.push('nobody can get to ' + t));
     // the starting catalog: every tab holds spec 001's draft list (plus the easel, the cat bowls and the litter box)
-    const tabs = await page.evaluate(() => { const n = {}; SS.CATALOG.filter(d => !d.craft).forEach(d => { n[d.tab] = (n[d.tab] || 0) + 1; }); return n; });
+    const tabs = await page.evaluate(() => { const n = {}; SS.CATALOG.filter(d => !d.craft && (!d.set || d.set === 'dot')).forEach(d => { n[d.tab] = (n[d.tab] || 0) + 1; }); return n; });
     const want = { seating: 11, tables: 10, beds: 6, storage: 12, lights: 7, plants: 8, rugs: 6, wall: 10, decor: 17, holiday: 27 };   // plus Dot's florist set in seating, tables, plants and decor (spec 008)   // holiday: the tree, the Christmas set, and two pieces for each of the year's other 9 holidays (spec 009)   // decor: 13 + the easel + the cat bowls and litter box (spec 006, part D)
-    const few = await page.evaluate(() => SS.CATALOG.filter(d => !d.craft && d.tab !== 'none' && (d.swatches.length < 4 || d.swatches.length > 6)).map(d => d.id + ' (' + d.swatches.length + ')'));
+    const few = await page.evaluate(() => SS.CATALOG.filter(d => !d.craft && !d.plant && d.tab !== 'none' && (d.swatches.length < 4 || d.swatches.length > 6)).map(d => d.id + ' (' + d.swatches.length + ')'));
     few.forEach(id => bad.push('swatches should be 4 to 6 (spec 001, part D): ' + id));
     Object.keys(want).forEach(t => { if (tabs[t] !== want[t]) bad.push(`the ${t} tab has ${tabs[t] || 0} pieces, the starting list has ${want[t]}`); });
     report('part F: the furnished Philly home on 3 floors, the cats and the two of them, everything reachable', bad.concat(errors));
@@ -450,7 +450,8 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     });
     cats.forEach(a => bad.push(a));
     if (await page.evaluate(() => { SSG.openMode('sandbox'); return !!SS.lowNeed(SSG, 'sarah') || SSG.mode !== 'sandbox'; })) bad.push('Sandbox has needs');
-    const soon = await page.evaluate(() => { const need = ['GO TO', 'VIDEO-CALL', 'WIND DOWN']; const all = [].concat.apply([], Object.keys(SS.ACTIONS).map(k => SS.ACTIONS[k])); return need.filter(n => !all.some(a => a.name === n && a.soon)); });
+    // GO TO THE YARD opens the yard now (spec 005, part A; checked in 6s)
+    const soon = await page.evaluate(() => { const need = ['VIDEO-CALL', 'WIND DOWN']; const all = [].concat.apply([], Object.keys(SS.ACTIONS).map(k => SS.ACTIONS[k])); return need.filter(n => !all.some(a => a.name === n && a.soon)); });
     soon.forEach(n => bad.push(n + ' does not show Coming soon'));
     report('spec 006: four light looks, lamps at 5 PM, walking up the stairs, every starter action, crafts, the queue; needs; together actions; the cats\' needs; Keegan\'s day; her phone', bad.concat(errors));
     await ctx.close();
@@ -680,7 +681,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       await page.keyboard.press('ArrowDown'); await page.waitForTimeout(40);
       if (await page.evaluate(() => SSG.menu.tab) !== 'notes') bad.push(w + ' x ' + h + ': down on the D-pad does not go to the next chapter');
       await page.keyboard.press('x'); await page.waitForTimeout(40);
-      if (await page.evaluate(() => !!SSG.menu)) bad.push(w + ' x ' + h + ': B does not close the book');
+      if (await page.evaluate(() => !SSG.menu || SSG.menu.kind !== 'start')) bad.push(w + ' x ' + h + ': B does not close the book back to the Start menu it was opened from');   // one step back (Dec 1 sweep, E 85 and 93)
       if (w === 430) { await page.evaluate(() => SS.openBook(SSG, 'us', 0)); await page.waitForTimeout(300); await page.screenshot({ path: path.join(DIST, 'screen-memory-book-430x932.png') }); await page.evaluate(() => { SSG.menu = null; }); }
     }
     // the bookshelf's bubble has Memory book
@@ -1095,8 +1096,20 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     if (await page.evaluate(() => (SS.outfitOf(SSG, 'sarah').bottom || {}).id) !== 'pleated-skirt') bad.push('dragging a card onto the person does not put it on');
     await page.mouse.move(bb.x + (pts.fig[0] + 30) * k, bb.y + (pts.fig[1] - 20) * k); await page.mouse.down(); await page.mouse.move(bb.x + (pts.fig[0] - 30) * k, bb.y + (pts.fig[1] - 20) * k, { steps: 6 }); await page.mouse.up();
     if (await page.evaluate(() => SSG.menu.face) !== 1) bad.push('a swipe across the person does not spin them');
+    // part F (Keegan's bug, Dec 1): what she puts on in Style is what she wears in the home, straight away and after a reload
+    const mapSarah = () => page.evaluate(() => { const G = SSG, a = G.people.sarah; a.path = []; a.pose = 'stand'; a.bubble = null; a.bar = null; a.arms = null;
+      const c = document.createElement('canvas'); c.width = 40; c.height = 60; a.draw(c.getContext('2d'), [20, 56]); return c.toDataURL(); });
+    await page.evaluate(() => { const G = SSG; G.menu = null; G.openMode('sandbox'); G.menu = null; G.confirm = null; });
+    const before = await mapSarah();
+    await page.evaluate(() => { const G = SSG; SS.openStyle(G, 'sarah'); SS.wear(G, 'sarah', 'pink-slip-dress'); SS.setHair(G, 'sarah', 'pony'); SS.closeStyle ? SS.closeStyle(G) : (G.menu = null); G.menu = null; });
+    const after = await mapSarah();
+    if (after === before) bad.push('a new outfit in Style does not show on Sarah in the home');
+    await page.evaluate(() => { SSG.changed(true); SSG.screen = 'title'; SSG.W = null; SSG.save = null; });   // reopened from what's stored (a page reload sometimes drops storage in this harness, Dec 1 sweep)
+    const kept = await page.evaluate(() => { const G = SSG; G.confirm = null; G.openMode('sandbox'); G.menu = null; G.confirm = null; const o = SS.outfitOf(G, 'sarah'); return (o.dress || {}).id === 'pink-slip-dress' && o.hair === 'pony'; });
+    if (!kept) bad.push('the outfit is not kept after a reload');
+    else if (await mapSarah() !== after) bad.push('after a reload, Sarah in the home is not wearing what she had on');
     bad.push(...errors); await ctx.close();
-    report('outfits (spec 002 A, B): Style from a person, a wardrobe and People, four turns at 375 x 667 and 320 x 480, 10 pieces on and off by tap and drag, layers, ginger hair, prices, kept, the bowtie', bad);
+    report('outfits (spec 002 A, B, F): Style from a person, a wardrobe and People, four turns at 375 x 667 and 320 x 480, 10 pieces on and off by tap and drag, layers, ginger hair, prices, kept, the bowtie; the home sprite wears it at once and after a reload', bad);
   }
 
   // ---------- 6j. the Creator (spec 003, parts A and B) ----------
@@ -1214,7 +1227,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     await tapAt(page, btn[0], btn[1]); await page.waitForTimeout(100);
     if (await page.evaluate(() => SSG.menu && SSG.menu.kind) !== 'visit') bad.push('Let in does not open the chat');
     await page.screenshot({ path: path.join(DIST, 'screen-visitor-375x667.png') });
-    for (let i = 0; i < 2; i++) { await page.keyboard.press('z'); await page.waitForTimeout(40); }   // A turns the chat, two lines at a time
+    for (let i = 0; i < 4 && !(await page.evaluate(() => SSG.menu && SSG.menu.asking)); i++) { await page.keyboard.press('z'); await page.waitForTimeout(40); }   // A turns the chat, two lines at a time (wrapped to the box)
     const asking = await page.evaluate(() => SSG.menu && SSG.menu.asking);
     if (!asking) bad.push('the chat does not end with her ask');
     const story = await page.evaluate(() => {
@@ -1634,6 +1647,1088 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('turning the home: the button and Select, the same spot and zoom, near walls cut, taps, placing, stacking, the D-pad and wall sides in all 4 views, saved', bad);
   }
 
+  // ---------- 6n. the Dec 1 bug sweep: outfits on the map (spec 002, part F) and each fixed Fail ----------
+  {
+    const bad = [];
+    {
+      const { ctx, page, errors } = await fresh({ w: 430, h: 932, init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-12-10&clock=14:00' });   // daytime: late at night they're in their sleep outfits
+      const r = await page.evaluate(() => {
+        const G = SSG, out = []; G.confirm = null; G.openMode('life'); G.knock = null; G.toastT = null; G.menu = null;
+        const draw = (who, o) => { const c = document.createElement('canvas'); c.width = 60; c.height = 70; const x = c.getContext('2d'); if (o.head) x.drawImage(SS.headImg(who, !!o.back, o.look), 10, 10); else SS.person(x, who, 30, 64, o); return x.getImageData(0, 0, 60, 70).data; };
+        const has = (d, hex) => { const v = [1, 3, 5].map(i => parseInt(hex.substr(i, 2), 16)); for (let i = 0; i < d.length; i += 4) if (d[i + 3] === 255 && d[i] === v[0] && d[i + 1] === v[1] && d[i + 2] === v[2]) return true; return false; };
+        const same = (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; };
+        // Sarah's starting outfit draws exactly as people-v1 (the ORANGE ROCKS tee, jeans, boots)
+        if (!same(draw('sarah', { look: 'orange' }), draw('sarah', { look: SS.mapWear(G, 'sarah') }))) out.push('Sarah\'s starting outfit no longer matches people-v1 on the map');
+        // a change in Style shows on the map straight away, in every pose and facing
+        const before = draw('sarah', { look: SS.mapWear(G, 'sarah') });
+        SS.wear(G, 'sarah', 'lilac-hoodie'); SS.wear(G, 'sarah', 'pleated-skirt'); SS.setHair(G, 'sarah', 'bob');
+        const lilac = SS.CLOTHES.find(c => c.id === 'lilac-hoodie').sw[0][1], skirt = SS.CLOTHES.find(c => c.id === 'pleated-skirt').sw[0][1];
+        const look = SS.mapWear(G, 'sarah');
+        if (same(before, draw('sarah', { look }))) out.push('a change in Style does not change the map sprite');
+        const poses = { stand: { pose: 'stand' }, walk: { pose: 'walk1' }, 'from behind': { pose: 'walk2', back: true }, 'turned': { pose: 'stand', flip: true }, 'front sit': { pose: 'sit', seatH: 14 }, 'back sit': { pose: 'sit', sit: 'back', seatH: 14 }, 'low sit': { pose: 'sit', seatH: 4 }, doomscrolling: { pose: 'stand', arms: 'phone' }, 'doomscrolling sitting': { pose: 'sit', seatH: 14, arms: 'phone' }, lying: { pose: 'lie' } };
+        Object.keys(poses).forEach(k => { const d = draw('sarah', Object.assign({ look, t: 1 }, poses[k])); if (!has(d, lilac)) out.push('Sarah ' + k + ' does not wear the hoodie'); if (!/back sit/.test(k) && !has(d, skirt)) out.push('Sarah ' + k + ' does not wear the skirt'); });
+        // the head on the pillow wears her hairstyle, without the cap; Keegan's cap and hair color show on the map
+        SS.wear(G, 'keegan', 'black-cap'); const cap = SS.CLOTHES.find(c => c.id === 'black-cap').sw[0][1];
+        if (!has(draw('keegan', { look: SS.mapWear(G, 'keegan') }), cap)) out.push('Keegan\'s cap does not show on the map');
+        if (has(draw('keegan', { head: 1, look: SS.mapWear(G, 'keegan', true) }), cap)) out.push('Keegan wears his cap in bed');
+        // Sarah seen from behind has her own hair, never Keegan's (the walk away drew his head on her before the sweep)
+        if (has(draw('sarah', { pose: 'walk1', back: true, look: null }), '#4a3226') || has(draw('sarah', { pose: 'walk1', back: true, look }), '#4a3226')) out.push('Sarah from behind has Keegan\'s hair');
+        // the live agents draw in the outfit (agents.js passes it), and it's kept after reopening
+        G.changed(true); return { out, key: look.k };
+      });
+      bad.push(...r.out);
+      await page.evaluate(() => { SSG.screen = 'title'; SSG.W = null; SSG.save = null; SS.forgetBook(); });   // reopened from what's stored (a page reload drops storage in this harness)
+      const kept = await page.evaluate(() => { SSG.openMode('life'); return SS.mapWear(SSG, 'sarah').k; });
+      if (kept !== r.key) bad.push('the outfit on the map is not kept after reopening');
+      // Ralph's bowtie still shows
+      const bow = await page.evaluate(() => { const d = o => { const c = document.createElement('canvas'); c.width = 40; c.height = 30; SS.cat(c.getContext('2d'), 'ralph', 20, 28, o); return c.toDataURL(); }; return d({ pose: 'sit', bow: true }) !== d({ pose: 'sit' }); });
+      if (!bow) bad.push('Ralph\'s bowtie does not show');
+      bad.push(...errors); await ctx.close();
+    }
+    {
+      // the tree note is in the book as soon as it's found: closing the app on the Note found paper never loses it (C 67)
+      const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-12-25&clock=09:00' });
+      await page.evaluate(() => { const G = SSG; G.confirm = null; G.openMode('life'); G.menu = null; const g = G.W.pieces.find(p => p.id === 'christmas-gift' && p.note); if (g) SS.openGift(G, g); });
+      const shown = await page.evaluate(() => SSG.menu && SSG.menu.kind === 'note');
+      if (!shown) bad.push('the tree note did not open on Christmas morning');
+      await page.evaluate(() => { SSG.screen = 'title'; SSG.W = null; SSG.save = null; SS.forgetBook(); });   // reopened from what's stored (a page reload drops storage in this harness)
+      if (!(await page.evaluate(() => !!SS.book().notes.tree))) bad.push('closing the app on the Note found paper loses the tree note');
+      // the camera's note says whether the photo went into the book
+      bad.push(...errors); await ctx.close();
+    }
+    {
+      // photos live in their own keys; when the phone's space runs out, a photo is refused gently and her home still saves (D 78)
+      const init = () => {
+        localStorage.setItem('ss.gift', '1');
+        const raw = Storage.prototype.setItem; window.__cap = 1e9;
+        Storage.prototype.setItem = function (k, v) { let n = 0; for (let i = 0; i < this.length; i++) { const kk = this.key(i); if (kk !== k) n += kk.length + this.getItem(kk).length; } if (n + k.length + String(v).length > window.__cap) { const e = new Error('full'); e.name = 'QuotaExceededError'; throw e; } return raw.call(this, k, v); };
+      };
+      const { ctx, page, errors } = await fresh({ w: 430, h: 932, init });
+      const r = await page.evaluate(async () => {
+        const G = SSG, out = []; G.confirm = null; G.openMode('life'); G.menu = null; G.knock = null;
+        const frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+        await frame(); SS.openCamera(G); SS.snap(G); const shot = G.camera.shot; G.camera = null;
+        const p = SS.book().photos.slice(-1)[0];
+        if (!p || !localStorage.getItem(SS.PRE + 'photo.' + p.id)) out.push('a photo is not kept in its own key');
+        if (/data:image/.test(localStorage.getItem(SS.PRE + 'book'))) out.push('the book still holds photo pictures');
+        if (!shot.inBook) out.push('the camera does not say the photo went into the book');
+        // fill the phone's space: the next photo is refused with a note, and the home still saves
+        let used = 0; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); used += k.length + localStorage.getItem(k).length; }
+        window.__cap = used + 200000;
+        await frame(); SS.openCamera(G); SS.snap(G); const shot2 = G.camera.shot; G.camera = null;
+        if (shot2.inBook) out.push('a photo was kept with no room to spare for the home');
+        if (!G.toastT || !/NO ROOM/.test(G.toastT.text)) out.push('no gentle note when there is no room for a photo');
+        const t0 = JSON.parse(localStorage.getItem(SS.PRE + 'life')).savedAt; G.W.pieces[0].sw = 2; G.changed(true);
+        if (JSON.parse(localStorage.getItem(SS.PRE + 'life')).savedAt === t0) out.push('the home stops saving once photos fill the space');
+        // a save that can't fit keeps the last one that did, and says so
+        window.__cap = 10; G.toastT = null; const keep = localStorage.getItem(SS.PRE + 'life'); G.W.pieces[0].sw = 3; G.changed(true);
+        if (localStorage.getItem(SS.PRE + 'life') !== keep) out.push('a failed save changed what was saved');
+        if (!G.toastT || !/NO ROOM TO SAVE/.test(G.toastT.text)) out.push('a failed save says nothing');
+        window.__cap = 1e9;
+        // a book from before the sweep, with pictures inside it, moves them to their own keys
+        const b = JSON.parse(localStorage.getItem(SS.PRE + 'book')); b.photos.push({ id: 'phold', data: shot.small, date: 1, ch: null }); localStorage.setItem(SS.PRE + 'book', JSON.stringify(b)); SS.forgetBook();
+        if (SS.book().photos.find(q => q.id === 'phold').data || localStorage.getItem(SS.PRE + 'photo.phold') !== shot.small) out.push('an older book\'s photos do not move to their own keys');
+        return out;
+      });
+      bad.push(...r, ...errors); await ctx.close();
+    }
+    {
+      // the view's zoom, slide, floor and walls are kept per home after reopening (B 25; B 26, Keegan, Dec 2)
+      const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+      const a = await page.evaluate(() => { const G = SSG; G.confirm = null; G.openMode('sandbox'); G.setFloor(2); G.walls = 'up'; G.cam.zoom = 1.75; G.cam.x += 24; G.cam.y -= 18; G.changed(true); return [G.cam.zoom, Math.round(G.cam.x), Math.round(G.cam.y), G.floor, G.walls].join(); });
+      await page.evaluate(() => { SSG.screen = 'title'; SSG.W = null; SSG.save = null; SS.forgetBook(); });   // reopened from what's stored (a page reload drops storage in this harness)
+      const b = await page.evaluate(() => { const G = SSG; G.openMode('sandbox'); return [G.cam.zoom, Math.round(G.cam.x), Math.round(G.cam.y), G.floor, G.walls].join(); });
+      if (a !== b) bad.push('the zoom, slide, floor and walls are not kept after reopening: ' + a + ' then ' + b);
+      // B goes back one step: the book and Style back to where she came from (E 85, 80, 93)
+      await page.evaluate(() => { const G = SSG; G.menu = { kind: 'start', cur: 5 }; G.menuPick(SS.MENU_ROWS.findIndex(r => r[1] === 'book')); });
+      await page.keyboard.press('x'); await page.waitForTimeout(50);
+      const back = await page.evaluate(() => SSG.menu && SSG.menu.kind);
+      if (back !== 'start') bad.push('B in the memory book opened from Start does not go back to Start (' + back + ')');
+      const back2 = await page.evaluate(() => { const G = SSG; G.menu = null; SS.openPeople(G); SS.openStyle(G, 'keegan'); return 1; });
+      await page.keyboard.press('x'); await page.waitForTimeout(50);
+      if (await page.evaluate(() => SSG.menu && SSG.menu.kind) !== 'people') bad.push('B in Style opened from People does not go back to People');
+      await page.evaluate(() => { SSG.menu = null; SS.openPeople(SSG); SS.openCreator(SSG); }); void back2;
+      await page.keyboard.press('x'); await page.waitForTimeout(50); await page.keyboard.press('ArrowRight'); await page.keyboard.press('z'); await page.waitForTimeout(50);
+      if (await page.evaluate(() => SSG.menu && SSG.menu.kind) !== 'people') bad.push('leaving the Creator by B does not go back to People');
+      bad.push(...errors); await ctx.close();
+    }
+    {
+      // a phone turned sideways asks to be turned back; upright it plays (F 97)
+      const { ctx, page, errors } = await fresh({ w: 932, h: 430, init: () => localStorage.setItem('ss.gift', '1') });
+      if (!(await page.locator('#upright').isVisible())) bad.push('turned sideways, nothing asks her to turn the phone back');
+      await page.setViewportSize({ width: 430, height: 932 }); await page.waitForTimeout(200);
+      if (await page.locator('#upright').isVisible()) bad.push('upright, the turn-it-back card still shows');
+      if (await page.evaluate(() => SSG.H) < 400) bad.push('the game does not grow back to full height after turning upright');
+      bad.push(...errors); await ctx.close();
+    }
+    // Bigger text: no word runs off the screen on the main screens, the longest date and big coins in the top bar included (F 100)
+    for (const [w, h] of [[430, 932], [375, 667], [320, 480]]) {
+      const { ctx, page, errors } = await fresh({ w, h, init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-12-30&clock=00:59' });
+      const off = await page.evaluate(async () => {
+        const G = SSG, out = new Set(); G.confirm = null; SS.setBigText(true);
+        const wrapT = name => { const f = SS[name]; SS[name] = function (s, x, y, col, size, align, fit) { const c = G.c; f.apply(this, arguments); let wd; if (name === 'txt') { c.font = (size || 8) + 'px "Press Start 2P", monospace'; const w0 = c.measureText(String(s)).width; wd = fit ? w0 + 1 : w0 * 1.12 + 1; } else wd = c.measureText(String(s)).width; const x0 = align === 'center' ? x - wd / 2 : align === 'right' ? x - wd : x; if (x0 < -1 || x0 + wd > 241) out.add(G.__scene + ': ' + s); }; };
+        wrapT('txt'); wrapT('vt');
+        const frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 40))));
+        const scenes = [['Life', () => { G.openMode('life'); G.save.coins = 12345; G.knock = null; G.menu = null; }], ['made person', () => { SS.openCreator(G); SS.creatorDone(G, 'Bartholomewz'); }], ['Style', () => SS.openStyle(G, SS.madePeople(G)[0].id)],
+          ['People', () => { G.menu = null; SS.openPeople(G); }], ['Start menu', () => { G.menu = { kind: 'start', cur: 0 }; }], ['book', () => { G.menu = null; SS.openBook(G); }], ['catalog', () => { G.menu = null; G.tray.open = true; }],
+          ['piece', () => G.select(G.W.pieces.slice().sort((a, b) => SS.DEF[b.id].name.length - SS.DEF[a.id].name.length)[0])], ['paint', () => { G.paint = { part: 0 }; }], ['Sandbox', () => { G.paint = null; G.deselect(); G.openMode('sandbox'); }]];
+        for (const [k, fn] of scenes) { G.__scene = k; fn(); await frame(); }
+        SS.setBigText(false); return [...out];
+      });
+      off.forEach(o => bad.push(`${w}x${h} with Bigger text, off the screen: ${o}`)); bad.push(...errors); await ctx.close();
+    }
+    report('the Dec 1 bug sweep: outfits on the map in every pose (spec 002 F), the tree note kept, photos in their own keys and a full phone, the view kept, B one step back, sideways, Bigger text fits', bad);
+  }
+
+  // ---------- 6o. outfits: colors, paint, patterns and prints (spec 002, parts C and D; mockups/style-v1) ----------
+  {
+    const bad = [];
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const r = await page.evaluate(() => {
+      const G = SSG, out = []; G.confirm = null; G.openMode('sandbox'); G.knock = null; G.menu = null; SS.openStyle(G, 'sarah');
+      const fig = (f) => SS.figure(G, 'sarah', f, 0).toDataURL();
+      const faces = [0, 1, 2, 3];
+      // every piece takes each swatch, paint on each part and each of the six patterns, on all four sides (part C, Done when)
+      SS.CLOTHES.forEach(d => {
+        G.save.style.sarah = { hair: 'pinned' }; SS.wear(G, 'sarah', d.id); const o = SS.outfitOf(G, 'sarah');   // each piece on its own
+        const slot = d.slot, parts = SS.partsOf(d), seen = faces.filter(f => !({ glasses: [2], ears: [2], bag: [1, 3] }[slot] || []).includes(f));
+        const keepStart = JSON.stringify(o[slot]);
+        SS.setSwatch(G, 'sarah', slot, 0); const base = faces.map(fig);
+        d.sw.forEach((sw, i) => { if (!i) return; SS.setSwatch(G, 'sarah', slot, i); if (faces.every(f => fig(f) === base[f])) out.push(d.name + ': swatch ' + (i + 1) + ' changes nothing'); });
+        SS.setSwatch(G, 'sarah', slot, 0);
+        parts.forEach(pt => { SS.paintPart(G, 'sarah', slot, pt, '#5a2d82'); if (faces.every(f => fig(f) === base[f])) out.push(d.name + ': painting the ' + pt + ' changes nothing'); SS.setSwatch(G, 'sarah', slot, 0); });
+        SS.paintPart(G, 'sarah', slot, parts[0], '#5a2d82'); const painted = faces.map(fig);
+        seen.forEach(f => { if (painted[f] === base[f]) out.push(d.name + ': its paint does not show from turn ' + f); });
+        SS.setSwatch(G, 'sarah', slot, 0);
+        if (SS.takesPattern(parts[0])) SS.PATTERNS.slice(1).forEach(pn => { SS.setPattern(G, 'sarah', slot, parts[0], pn); seen.forEach(f => { if (fig(f) === base[f]) out.push(d.name + ': ' + pn + ' does not show from turn ' + f); }); });
+        if (o[slot] && o[slot].colors) out.push(d.name + ': a pattern added paint');
+        SS.setSwatch(G, 'sarah', slot, 0);
+        if (o[slot] && (o[slot].pats || o[slot].colors)) out.push(d.name + ': a swatch does not clear paint and patterns');
+      });
+      // the whole clothing list (bible: 60 pieces), pieces from their photos marked, a real pattern to start, the extras slots
+      if (SS.CLOTHES.length !== 60) out.push('the wardrobe has ' + SS.CLOTHES.length + ' pieces, not 60');
+      if (SS.CLOTHES.filter(d => d.ours).length !== 34) out.push('the pieces from their photos are ' + SS.CLOTHES.filter(d => d.ours).length + ', not the 34 hearts on the list');
+      G.save.style.sarah = { hair: 'pinned' }; SS.wear(G, 'sarah', 'leopard-sweater'); if (((SS.outfitOf(G, 'sarah').top.pats || {}).body || {}).p !== 'leopard') out.push('the leopard sweater does not start in leopard');
+      ['clear-glasses', 'gold-hoops', 'gold-claw-clip', 'scarf', 'tote-bag', 'beanie'].forEach(id => SS.wear(G, 'sarah', id)); const ox = SS.outfitOf(G, 'sarah');
+      if (!['glasses', 'ears', 'clip', 'scarf', 'bag', 'hat'].every(k => ox[k])) out.push('the extras do not each take their own slot');
+      SS.wear(G, 'sarah', 'dark-sunglasses'); if (ox.glasses.id !== 'dark-sunglasses') out.push('sunglasses do not swap for glasses');
+      SS.wear(G, 'sarah', 'christmas-pajamas'); if (ox.top || ox.bottom) out.push('the pajamas do not replace the top and bottom');
+      // trims take paint but no pattern; the hem and the sole are trims
+      if (SS.takesPattern('sole') || !SS.takesPattern('body')) out.push('the trims that take no pattern are wrong');
+      // her own prints (part D): two lines of up to 6 letters, front and back, in the letter color, on a tee and a hoodie
+      if (SS.printLine('hello world') !== 'HELLO' || SS.printLine('i <3 u*') !== 'I ♥ U★' || SS.printLine('ok?!\'#') !== 'OK?!\'') out.push('the print letters are not filtered as the spec lists: ' + SS.printLine('i <3 u*'));
+      SS.wear(G, 'sarah', 'orange-rocks-tee'); const p0 = SS.printOf(SS.outfitOf(G, 'sarah'));
+      if (!p0 || p0.front.join(' ') !== 'ORANGE ROCKS' || p0.back.join(' ') !== 'AND SO DO I') out.push('the ORANGE ROCKS tee does not start with its print');
+      const f0 = fig(0), b0 = fig(2);
+      SS.setPrintLine(G, 'sarah', 'front', 0, 'SARAH'); if (fig(0) === f0) out.push('a new front line does not show on the tee');
+      SS.setPrintLine(G, 'sarah', 'back', 1, 'XO'); if (fig(2) === b0) out.push('a new back line does not show on the tee');
+      const c1 = fig(0); SS.setPrintColor(G, 'sarah', '#e46f8b'); if (fig(0) === c1) out.push('the letter color does not change the print');
+      SS.clearPrint(G, 'sarah', 'front'); if (SS.printOf(SS.outfitOf(G, 'sarah')).front.join('')) out.push('Clear does not clear the front');
+      SS.wear(G, 'sarah', 'lilac-hoodie'); const h0 = fig(0); SS.setPrintLine(G, 'sarah', 'front', 0, 'COZY'); if (fig(0) === h0) out.push('a hoodie does not take a print');
+      if (SS.canPrint(SS.CLOTHES.find(c => c.id === 'straight-jeans'))) out.push('jeans offer a print');
+      // the map sprite wears the paint and the pattern (part F with C)
+      const m0 = JSON.stringify(SS.mapWear(G, 'sarah')); SS.paintPart(G, 'sarah', 'top', 'body', '#4f9a5c'); SS.setPattern(G, 'sarah', 'top', 'body', 'dots');
+      const mw = SS.mapWear(G, 'sarah'); if (JSON.stringify(mw) === m0 || !mw.pats.length) out.push('the map sprite does not wear the paint and pattern');
+      const draw = look => { const c = document.createElement('canvas'); c.width = 40; c.height = 60; SS.person(c.getContext('2d'), 'sarah', 20, 56, { look }); return c.toDataURL(); };
+      const withPat = draw(mw); SS.setPattern(G, 'sarah', 'top', 'body', 'plain'); if (draw(SS.mapWear(G, 'sarah')) === withPat) out.push('the pattern does not show on the map sprite');
+      SS.setPattern(G, 'sarah', 'top', 'body', 'dots');
+      G.changed(true); window.__kept = JSON.stringify(SS.outfitOf(G, 'sarah'));
+      return out;
+    });
+    bad.push(...r);
+    // kept after reopening, per mode
+    await page.evaluate(() => { SSG.screen = 'title'; SSG.W = null; SSG.save = null; });
+    if (await page.evaluate(() => { SSG.openMode('sandbox'); return JSON.stringify(SS.outfitOf(SSG, 'sarah')) === window.__kept; }) !== true) bad.push('paint, patterns and prints are not kept after reopening');
+    // the trays: the brush chip, a tap on the person, A on a worn card, Paint parts by A, every tray fits with Bigger text
+    const ui = await page.evaluate(async () => {
+      const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      G.menu = null; SS.openStyle(G, 'sarah'); G.menu.tab = 'tops'; await frame();
+      const chip = G.hits.filter(h => h.w === 20 && h.h === 17).pop(); if (!chip) out.push('a worn card has no brush chip'); else { chip.fn(); if (!G.menu.edit) out.push('the brush chip does not open the piece tray'); }
+      G.menu.edit = null; await frame(); const F = G.menu.fig; const tapFig = G.hits.filter(h => h.x === F.x + 6).pop(); if (tapFig) tapFig.fn({ x: F.x + 26, y: F.y + 60 }); if (!G.menu.edit || G.menu.edit.slot !== 'top') out.push('a tap on her top does not open its colors');
+      SS.stylePress(G, 'a'); if (G.menu.edit.mode !== 'paint') out.push('A in the piece tray does not open Paint parts');
+      SS.stylePress(G, 'right'); SS.stylePress(G, 'a'); if (!(SS.outfitOf(G, 'sarah').top.colors || {}).body) out.push('A in the paint tray does not paint');
+      SS.stylePress(G, 'b'); SS.stylePress(G, 'b'); if (G.menu.edit) out.push('B does not go back out of the trays');
+      G.menu.cur = SS.styleCards(G, 'sarah', 'tops').findIndex(it => it.piece && it.piece.id === SS.outfitOf(G, 'sarah').top.id); SS.stylePress(G, 'a'); if (!G.menu.edit) out.push('A on a worn card does not open its colors');
+      return out;
+    });
+    bad.push(...ui);
+    // the Holiday tab in Life (spec 009): a holiday's clothes in their season, kept after; Sandbox has them all
+    const hol = await page.evaluate(() => {
+      const G = SSG, out = []; G.menu = null; G.openMode('life'); G.knock = null; G.menu = null;
+      const ids = () => SS.styleCards(G, 'sarah', 'holiday').map(c => c.piece.id);
+      SS.setDate(2026, 6, 1); if (ids().length) out.push('in July, Life sells holiday clothes: ' + ids().join(', '));
+      SS.setDate(2026, 11, 10); if (!ids().includes('santa-hat') || ids().includes('witch-hat')) out.push('in December, Life does not sell just the Christmas clothes: ' + ids().join(', '));
+      G.save.coins = 999; SS.wear(G, 'sarah', 'santa-hat'); SS.setDate(2026, 6, 1); if (!ids().includes('santa-hat')) out.push('a bought Santa hat is not kept after Christmas');
+      SS.setDate(null); G.openMode('sandbox'); if (ids().length !== 5) out.push('Sandbox does not show all 5 holiday pieces');
+      G.knock = null; G.menu = null; SS.openStyle(G, 'sarah'); if (!SS.outfitOf(G, 'sarah').top) SS.wear(G, 'sarah', 'orange-rocks-tee');
+      return out;
+    });
+    bad.push(...hol);
+    for (const [w, h] of [[430, 932], [375, 667], [320, 480]]) for (const big of [false, true]) {
+      await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(80);
+      const off = await page.evaluate(async big => {
+        const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); SS.setBigText(big);
+        for (const mode of ['piece', 'paint', 'print']) { SS.editPiece(G, 'top'); G.menu.edit.mode = mode; await frame(); G.hits.forEach(q => { if (q.x < -2 || q.x + q.w > 242 || q.y + q.h > G.H + 2) out.push(mode + ' tray: a button runs off the screen'); }); }
+        SS.setBigText(false); return [...new Set(out)];
+      }, big);
+      off.forEach(o => bad.push(`${w}x${h}${big ? ' with Bigger text' : ''}: ${o}`));
+    }
+    bad.push(...errors); await ctx.close();
+    report('outfits (spec 002 C, D): every piece takes each swatch, paint on each part and the six patterns in all four turns; her own prints front and back; the map wears them; kept; the trays by tap and buttons, fitting at 3 sizes', bad);
+  }
+
+  // ---------- 6p. outfit favorites and the Style camera (spec 002, part E; mockups/favorites-v1 frame 3) ----------
+  {
+    const bad = [];
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const r = await page.evaluate(() => {
+      const G = SSG, out = []; G.confirm = null; G.openMode('sandbox'); G.knock = null; G.menu = null; SS.openStyle(G, 'sarah');
+      // the heart saves the whole outfit: pieces, colors, patterns, the print and the hairstyle, with a short default name
+      SS.wear(G, 'sarah', 'cable-sweater'); SS.wear(G, 'sarah', 'wide-leg-trousers'); SS.paintPart(G, 'sarah', 'top', 'body', '#7d93c4'); SS.setPattern(G, 'sarah', 'bottom', 'trousers', 'stripes'); SS.setHair(G, 'sarah', 'pony');
+      G.menu.favs = { cur: 0 }; SS.stylePress(G, 'a');
+      const fav = SS.favorites().filter(f => f.kind === 'outfit').pop();
+      if (!fav || !fav.name || fav.who !== 'SARAH') out.push('the heart does not save the outfit with a name');
+      else if (fav.outfit.top.colors.body !== '#7d93c4' || fav.outfit.bottom.pats.trousers.p !== 'stripes' || fav.outfit.hair !== 'pony') out.push('the favorite does not keep every color, pattern and the hairstyle');
+      if (!SS.hasMoment('favorite') || !SS.hasMoment('outfit')) out.push('the memory book moments for a favorite and a first outfit do not fire');
+      // it goes onto Keegan and a made person in another mode (part E, Done when)
+      G.openMode('life'); G.knock = null; G.menu = null; G.save.coins = 5000; G.save.clothes = SS.CLOTHES.map(d => d.id);
+      const i = SS.favorites().findIndex(f => f.name === fav.name);
+      SS.openStyle(G, 'keegan'); SS.useOutfit(G, 'keegan', i); const ok = SS.outfitOf(G, 'keegan');
+      if (ok.top.id !== 'cable-sweater' || ok.top.colors.body !== '#7d93c4' || (ok.bottom.pats || {}).trousers.p !== 'stripes') out.push('the favorite does not go onto Keegan in Life');
+      if (ok.hair === 'pony') out.push('Keegan took a hairstyle that isn\'t one of his');
+      G.menu = null; SS.openCreator(G); SS.creatorDone(G, 'Robin'); const robin = SS.madePeople(G).slice(-1)[0].id; G.menu = null; SS.openStyle(G, robin); SS.useOutfit(G, robin, i);
+      if (SS.outfitOf(G, robin).top.id !== 'cable-sweater' || SS.outfitOf(G, robin).hair !== 'pony') out.push('the favorite does not go onto a made person');
+      // on Sarah, a favorite from someone with another hair color keeps her ginger
+      SS.setHair(G, robin, 'straight', 3); const f2 = SS.saveOutfit(G, robin); const i2 = SS.favorites().length - 1;
+      SS.openStyle(G, 'sarah'); SS.useOutfit(G, 'sarah', i2); const so = SS.outfitOf(G, 'sarah');
+      if (so.shade !== undefined || SS.hairColors(G, 'sarah')[1] !== '#d9904f') out.push('Sarah does not keep her ginger');
+      if (so.hair === 'straight') out.push('Sarah took a hairstyle that isn\'t one of her four');
+      void f2;
+      // in Life, pieces she doesn't own show their price first: Only mine leaves them off, Buy all pays
+      G.save.clothes = []; G.save.coins = 1000; SS.useOutfit(G, 'sarah', i);
+      if (!G.confirm || !/coins/.test(G.confirm.text)) out.push('in Life, an outfit with pieces she doesn\'t own does not show their price');
+      else { G.confirmPick(0); if (SS.outfitOf(G, 'sarah').top || G.save.coins !== 1000) out.push('Only mine still put on pieces she doesn\'t own'); }
+      SS.useOutfit(G, 'sarah', i); const price = SS.CLOTHES.find(d => d.id === 'cable-sweater').price + SS.CLOTHES.find(d => d.id === 'wide-leg-trousers').price + SS.CLOTHES.find(d => d.id === fav.outfit.shoes.id).price;
+      G.confirmPick(1); if (G.save.coins !== 1000 - price || (SS.outfitOf(G, 'sarah').top || {}).id !== 'cable-sweater') out.push('Buy all does not pay for the pieces and put them on: ' + G.save.coins);
+      // the Style camera: a clean picture of the person, no tray or buttons, into the book's Photos
+      const n0 = SS.book().photos.length, shot = SS.styleSnap(G);
+      if (SS.book().photos.length !== n0 + 1 || !shot.inBook) out.push('the Style camera does not put its picture in the book');
+      if (shot.img.height !== (G.H - SS.STYLE_TRAY - 20) * 3) out.push('the Style picture has the tray in it');
+      SS.stylePress(G, 'a'); if (G.menu.shot) out.push('A does not close the Style picture');
+      // the ORANGE ROCKS tee, worn
+      SS.wear(G, 'sarah', 'orange-rocks-tee'); if (SS.outfitOf(G, 'sarah').top.id === 'orange-rocks-tee' && !SS.hasMoment('orange-rocks')) out.push('wearing the ORANGE ROCKS tee is not a memory book moment');
+      return out;
+    });
+    bad.push(...r);
+    // the Favorites screen's Outfits tab: pick a look, then a person; Style opens on them wearing it
+    const tab = await page.evaluate(async () => {
+      const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      G.menu = null; G.openMode('sandbox'); G.knock = null; G.menu = null; SS.openFavorites(G); G.menu.tab = 'outfits'; await frame();
+      const tiles = G.hits.filter(h => h.w > 80 && h.h === 62); if (!tiles.length) { out.push('the Outfits tab shows no saved looks'); return out; }
+      tiles[0].fn(); if (!G.menu || G.menu.kind !== 'people' || G.menu.outfit === undefined) { out.push('picking a look does not ask who wears it'); return out; }
+      SS.peoplePress(G, 'down'); SS.peoplePress(G, 'a');
+      if (!G.menu || G.menu.kind !== 'style' || G.menu.who !== 'keegan' || SS.outfitOf(G, 'keegan').top.id !== 'cable-sweater') out.push('the person picked does not open in Style wearing the look');
+      G.menu = null; SS.openFavorites(G); G.menu.tab = 'outfits'; await frame();
+      G.hits.forEach(q => { if (q.x < -2 || q.x + q.w > 242 || q.y + q.h > G.H + 2) out.push('a button runs off the Outfits tab'); });
+      return [...new Set(out)];
+    });
+    bad.push(...tab, ...errors); await ctx.close();
+    report('outfit favorites and the Style camera (spec 002 E): the heart saves every detail, it goes onto Keegan and a made person in another mode, ginger kept, Life prices, a clean picture into the book, the Outfits tab', bad);
+  }
+
+  // ---------- 6q. the Creator: fine tuning, ages, gender, extras, and where made people go (spec 003, parts C, D and E) ----------
+  {
+    const bad = [];
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const r = await page.evaluate(() => {
+      const G = SSG, out = []; G.confirm = null; G.openMode('sandbox'); G.knock = null; G.menu = null; SS.openCreator(G);
+      const m = G.menu, fig = f => SS.figure(G, 'draft', f, 0).toDataURL(), all4 = () => [0, 1, 2, 3].map(fig);
+      // each slider changes the face or body (face sliders from the front and side; height and build from all four), and Undo steps back
+      SS.CREATOR_SLIDERS.forEach(([k, name]) => {
+        const b = all4(), u0 = m.undo.length; SS.creatorTune(G, k, 3); const hi = all4(); SS.creatorTune(G, k, -3); const lo = all4();
+        const faces = k === 'height' || k === 'build' ? [0, 1, 2, 3] : k === 'eyeGap' ? [0] : [0, 1];   // eye spacing can't be seen in profile
+        faces.forEach(f => { if (hi[f] === b[f] && lo[f] === b[f]) out.push(name + ' does not change turn ' + f); });
+        if (k !== 'eyeGap' && k !== 'cheek' && k !== 'jaw' && k !== 'noseSize' && k !== 'lipFull' && k !== 'eyeSize') { SS.creatorTune(G, k, 1); if (fig(0) === b[0] && k !== 'eyeY' && k !== 'browY') out.push(name + ' does nothing at one step'); }
+        while (m.undo.length > u0) SS.creatorUndo(G); if (fig(0) !== b[0]) out.push('Undo does not step back through ' + name);
+      });
+      SS.CREATOR_SWITCHES.forEach(([k, name]) => { const b = fig(0); SS.creatorTune(G, k === 'freckles' ? 'freckles' : 'sw.' + k, !(k === 'freckles' ? m.p.look.freckles : (m.p.look.switches || {})[k])); if (fig(0) === b) out.push(name + ' does not change the face'); SS.creatorUndo(G); });
+      // each age has its own size: kid shorter than teen, shorter than adult; an elder starts grey with smile lines
+      const tall = a => { SS.creatorTune(G, 'age', a); const c = SS.figure(G, 'draft', 0, 0), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (d[(y * c.width + x) * 4 + 3] > 200) return c.height - y; return 0; };
+      const hk = tall('kid'), ht = tall('teen'), ha = tall('adult');
+      if (!(hk < ht && ht < ha)) out.push('the ages are not each their own size: kid ' + hk + ', teen ' + ht + ', adult ' + ha);
+      if (hk > ha * .8) out.push('a kid is ' + Math.round(hk / ha * 100) + '% of an adult, not about two-thirds to three-quarters');
+      tall('elder'); if (m.p.outfit.shade !== 13 || !m.p.look.switches.lines) out.push('an elder does not start grey with smile lines');
+      SS.creatorTune(G, 'age', 'adult');
+      // gender sets pronouns; they can be changed or typed
+      SS.creatorTune(G, 'gender', 'nonbinary'); if (m.p.look.pronouns !== 'they/them') out.push('nonbinary does not set they/them');
+      SS.creatorTune(G, 'pronouns', 'ze/zir'); if (m.p.look.pronouns !== 'ze/zir') out.push('typed pronouns are not kept');
+      // every extra goes on, takes a color and comes off
+      const ex = (fn) => { const b = fig(0); SS.creatorExtra(G, fn); return fig(0) !== b; };
+      [['makeup', X => { X.makeup = { lipstick: '#7a3a3e', shadow: '#9c7bb4', liner: true, mascara: true, blush: '#e07a8e' }; }], ['freckles', X => { X.freckles = 3; X.rosy = true; }],
+        ['facial hair', X => { X.facial = { s: 'full' }; }], ['glasses', X => { X.glasses = { f: 'cat', col: '#e46f8b', tint: true }; }], ['piercings', X => { X.pierce = { ears: 'hoops', nose: 'ring', brow: true, lip: true, metal: 'silver' }; }]].forEach(([n, fn]) => { if (!ex(fn)) out.push('putting on ' + n + ' changes nothing'); });
+      if (!ex(X => { X.facial.col = '#b56a34'; })) out.push('the beard does not take its own color');
+      if (!ex(X => { X.glasses.col = '#4f6a9e'; })) out.push('the glasses do not take a color');
+      if (!ex(X => { X.pierce.metal = 'gold'; })) out.push('piercings do not change metal');
+      if (!ex(X => { X.makeup = {}; X.freckles = 0; X.rosy = false; X.facial = null; X.glasses = null; X.pierce = {}; })) out.push('taking the extras off changes nothing');
+      // a tattoo shows on bare skin and hides under a sleeve; a birthmark moves with a drag
+      m.p.outfit.top = { id: 'tank-top', sw: 0 }; const bt = fig(0);
+      SS.creatorExtra(G, X => { X.tattoos = { forearm: { d: 'swallow', ink: '#b8434a' } }; }); if (fig(0) === bt) out.push('a tattoo on the forearm does not show on bare skin');
+      const tt = fig(0); SS.creatorExtra(G, X => { X.tattoos.forearm.ink = '#3c6a55'; }); if (fig(0) === tt) out.push('a tattoo does not take its ink color');
+      m.p.outfit.top = { id: 'lilac-hoodie', sw: 0 }; const hs = fig(0); SS.creatorExtra(G, X => { X.tattoos = {}; }); if (fig(0) !== hs) out.push('a tattoo shows through a long sleeve');
+      SS.creatorExtra(G, X => { X.marks = [{ s: 'heart', x: 31, y: 29 }]; }); m.tab = 'more'; m.sub = 'marks'; m.fig = { x: 0, y: 0, w: 52, h: 124 }; const mb = fig(0);
+      SS.creatorDragMark(G, { x: 20, y: 31 }); const mk = m.p.look.extras.marks[0]; if (mk.x !== 20 || mk.y !== 31 || fig(0) === mb) out.push('a birthmark does not move with a drag');
+      // part E: Done, a name, Style, then where they live; the first one is the Friends moment
+      SS.newLot(G, 16); SS.leaveBuild(G); const away = G.save.home; G.W.lot; SS.goHome(G, 'philly');
+      const rec0 = G.save.homes[away]; rec0.data.floors[0].rooms.push({ name: 'Studio', x0: 2, y0: 2, x1: 6, y1: 6, floor: 'oak', paper: 'cream' });
+      G.menu = null; SS.openCreator(G); SS.creatorDone(G, 'Wren'); const id = SS.madePeople(G).slice(-1)[0].id;
+      if (!SS.hasMoment('creator')) out.push('the first person made is not a memory book moment');
+      if (!G.menu || G.menu.kind !== 'style' || G.menu.who !== id) out.push('Done does not open Style for them');
+      SS.closeStyle(G, true); if (!G.menu || G.menu.kind !== 'movein') out.push('after Style, no card asks where they live');
+      else { const homes = SS.moveInHomes(G); if (!homes.some(h => h.id === away)) out.push('the built home is not on the card: ' + JSON.stringify(homes.map(h => h.id))); SS.moveIn(G, id, away); if (SS.madePeople(G).find(q => q.id === id).home !== away) out.push('moving in does not keep their home'); }
+      // edited again later from People, and Keegan and Sarah are never opened in the Creator
+      SS.openPeople(G); SS.openCreator(G, id); if (!G.menu || G.menu.kind !== 'creator' || G.menu.edit !== id) out.push('a made person does not open in the Creator again');
+      else { SS.creatorTune(G, 'age', 'teen'); SS.creatorDone(G, 'Wren Two'); const rec = SS.madePeople(G).find(q => q.id === id); if (rec.look.age !== 'teen' || rec.name !== 'WREN TWO' || SS.madePeople(G).length !== 1) out.push('editing again does not save the changes onto the same person'); }
+      G.menu = null; SS.openCreator(G, 'sarah'); if (G.menu && G.menu.kind === 'creator') out.push('Sarah opened in the Creator');
+      G.changed(true); return out;
+    });
+    bad.push(...r);
+    // the Age and More trays fit, at 3 sizes, with Bigger text on and off
+    for (const [w, h] of [[430, 932], [375, 667], [320, 480]]) for (const big of [false, true]) {
+      await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(80);
+      const off = await page.evaluate(async big => {
+        const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); SS.setBigText(big); G.menu = null; SS.openCreator(G);
+        const tabs = [['age', null]].concat(SS.CREATOR_EXTRAS.map(s => ['more', s]));
+        for (const [t, sb] of tabs) { G.menu.tab = t; G.menu.sub = sb; await frame(); G.hits.forEach(q => { if (q.x < -2 || q.x + q.w > 242 || q.y + q.h > G.H + 2) out.push(t + (sb ? ' ' + sb : '') + ': a button runs off the screen'); }); }
+        SS.setBigText(false); G.menu = null; return [...new Set(out)];
+      }, big);
+      off.forEach(o => bad.push(`${w}x${h}${big ? ' with Bigger text' : ''}: ${o}`));
+    }
+    bad.push(...errors); await ctx.close();
+    report('the Creator (spec 003 C, D, E): every slider and switch with Undo, the four ages, pronouns, every extra on, colored and off, tattoos under sleeves, birthmarks by drag, Done to Style to a home, edited again, the moment; fits', bad);
+  }
+
+  // ---------- 6r. building: doors, windows, floors, papers, upper floors, stairs and moving in (spec 004, parts C, D and E) ----------
+  {
+    const bad = [];
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const r = await page.evaluate(() => {
+      const G = SSG, B = G.build, out = []; G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.save.coins = 20000; SS.newLot(G, 24);
+      const D0 = () => SS.toLotForm(SS.homeData(G.save, G.save.home)), room = (f, a, b, c, d) => { const r0 = SS._build.roomEdit(D0(), f, a, b, c, d, 'cream'); if (!r0.D) return r0.why; SS.buildCommit(G, r0.D); return true; };
+      room(0, 2, 2, 10, 8); room(0, 10, 2, 16, 8); room(0, 2, 8, 10, 14);
+      const seg = (x, y, a) => G.W.seg(0, x, y, a), coins = () => G.save.coins;
+      // every door and window kind snaps onto a wall (an outside wall and a wall between rooms), and can be recolored
+      SS.DOOR_KINDS.forEach(([k, , n], i) => { B.tool = 'door'; B.door = k; B.doorCol = null; const s0 = i < 3 ? seg(3 + i * 2, 2, 'x') : seg(10, 2 + (i - 3) * 2, 'y'); const c0 = coins(); SS.placeOnWall(G, s0);
+        const s1 = G.W.seg(0, s0.x, s0.y, s0.axis); if (!s1 || s1.op !== 'door' || (s1.door || {}).style !== k) out.push('the ' + k + ' door does not snap onto the wall');
+        if (c0 - coins() !== 50 * n) out.push('the ' + k + ' door costs ' + (c0 - coins()) + ' coins, not ' + 50 * n); });
+      B.doorCol = '#e46f8b'; B.door = 'wood'; SS.placeOnWall(G, seg(3, 2, 'x')); if ((seg(3, 2, 'x').door || {}).col !== '#e46f8b') out.push('a door cannot be recolored');
+      SS.WINDOW_KINDS.forEach(([k, , n], i) => { B.tool = 'window'; B.win = k; B.winCol = null; const s0 = seg(2, 2 + (i < 3 ? i * 2 : 0), 'y') && i < 3 ? seg(2, 3 + i * 2, 'y') : seg(3 + (i - 3) * 2, 14, 'x'); SS.placeOnWall(G, s0);
+        const s1 = G.W.seg(0, s0.x, s0.y, s0.axis); if (!s1 || !s1.win || s1.win.style !== k || s1.win.len !== n) out.push('the ' + k + ' window does not snap onto the wall'); });
+      B.winCol = '#3b3236'; B.win = 'sash'; SS.placeOnWall(G, seg(2, 3, 'y')); if ((seg(2, 3, 'y').win || {}).col !== '#3b3236') out.push('a window cannot be recolored');
+      // can't block: furniture beside the wall, or the stairs
+      const p = { id: 'side-table', f: 0, x: 12, y: 7, r: 0 }; G.W.add(p); B.tool = 'door'; B.door = 'wood'; B.doorCol = null; const t0 = G.toastT; SS.placeOnWall(G, seg(12, 8, 'x'));
+      if (seg(12, 8, 'x').op === 'door' || !/FURNITURE/.test((G.toastT || {}).text || '')) out.push('a door went where furniture stands'); G.W.remove(p); void t0;
+      // the first outside door is the front door; she can change it, and visitors use it
+      const fr0 = SS.homeData(G.save, G.save.home).front; if (!fr0) out.push('the first outside door is not the front door');
+      B.pickFront = true; SS.placeOnWall(G, seg(12, 2, 'x').op === 'door' ? seg(12, 2, 'x') : G.W.walls[0].find(q => q.op === 'door' && q.ext && !(q.x === fr0[0] && q.y === fr0[1])));
+      const fr1 = SS.homeData(G.save, G.save.home).front; if (!fr1 || (fr1[0] === fr0[0] && fr1[1] === fr0[1] && fr1[2] === fr0[2])) out.push('she cannot change which door is the front door');
+      const fd = SS.frontDoor(G); if (!fd || fd.seg.x !== fr1[0] || fd.seg.y !== fr1[1]) out.push('visitors do not use the front door she chose');
+      // erasing a door gives its coins back
+      B.tool = 'erase'; const c1 = coins(), ds = G.W.walls[0].find(q => q.op === 'door' && (q.door || {}).style === 'dutch'); SS.buildTap(G, [0, 0], [ds.x, ds.y]); void ds;
+      // floors and papers by room, in the palette
+      B.tool = 'floor'; SS.FLOOR_KINDS.forEach(k => { B.floorKind = k; B.floorCol = null; SS.buildTap(G, [0, 0], [5, 5]); if (G.W.room(0, 5, 5).floor !== k) out.push('the floor tool does not lay ' + k); });
+      B.floorCol = '#7fa7a0'; SS.buildTap(G, [0, 0], [5, 5]); if (G.W.room(0, 5, 5).floorCol !== '#7fa7a0') out.push('a floor does not take the palette');
+      B.tool = 'paper'; SS.PAPER_KINDS.forEach(k => { B.paperKind = k; B.paperCol = '#9cc1b6'; SS.buildTap(G, [0, 0], [12, 5]); const rr = G.W.room(0, 12, 5); if (rr.paper !== k || !SS.paperOf(rr)) out.push('the paper tool does not paper with ' + k); });
+      // upper floors: rooms sit over rooms below, up to 3 floors
+      if (room(1, 2, 16, 6, 20) !== 'IT WOULD HANG IN THE AIR') out.push('an upstairs room can hang in the air');
+      if (room(1, 2, 2, 10, 14) !== true || room(2, 2, 2, 10, 8) !== true) out.push('rooms cannot be built on floors 2 and 3');
+      if (G.W.floors !== 3) out.push('the home does not have three floors');
+      // each kind of stairs, with a stairwell above, and erasing closes it
+      G.setFloor(0); B.tool = 'stairs';
+      [['straight', 3, 12, 0], ['lturn', 6, 12, 0], ['spiral', 4, 6, 0], ['ladder', 13, 6, 0]].forEach(([k, x, y, rt], i) => { B.stairs = k; B.stairRot = rt; const ok = SS.placeStairs(G, x, y);
+        if (k === 'ladder') { if (ok) out.push('stairs went where there is no room above'); return; }
+        if (!ok) { out.push(k + ' stairs could not be placed: ' + (G.toastT || {}).text); return; }
+        const st = G.W.stairs[G.W.stairs.length - 1]; if (!st.tiles.every(q => G.W.wellAt(1, q[0], q[1]))) out.push(k + ' stairs leave no stairwell above'); });
+      G.setFloor(1); B.stairs = 'ladder'; if (!SS.placeStairs(G, 9, 3)) out.push('a ladder could not be placed: ' + (G.toastT || {}).text);
+      G.setFloor(0); B.tool = 'erase'; const n0 = G.W.stairs.length; SS.buildTap(G, [0, 0], [3, 12]); if (G.W.stairs.length !== n0 - 1 || G.W.wellAt(1, 3, 11)) out.push('erasing stairs does not close the stairwell');
+      // part E: naming, and a whole new home finished
+      SS.nameHome(G, 'Lake house'); if (SS.homeData(G.save, G.save.home).name !== 'LAKE HOUSE') out.push('the home cannot be named');
+      if (!SS.hasMoment('first-wall')) out.push('the first wall on an empty lot is not a moment');
+      return out;
+    });
+    bad.push(...r, ...errors); await ctx.close();
+    report('building (spec 004 C, D, E): every door and window kind on a wall, recolored, priced, blocked by furniture, the front door, floors and papers in the palette, upper floors, four kinds of stairs and stairwells, naming, moments', bad);
+  }
+
+  // ---------- 6s. the yard as a design space (spec 005, part A; mockups/yard-v1) ----------
+  {
+    const bad = [];
+    for (const [w, h] of [[375, 667], [320, 480]]) {
+      const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), w, h, q: '?date=2026-06-13&clock=09:40' });
+      const r = await page.evaluate(async (sz) => {
+        const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30))));
+        G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.save.coins = 20000;
+        const k0 = SS.view.k, w0 = G.walls; await frame();
+        // the Yard button on the home screen, and out the back door from the action bubble
+        if (!G.hits.some(q => q.x > G.W0 - 30 && q.fn.toString().indexOf('enterYard') >= 0)) out.push(sz + ': no Yard button on the home screen');
+        const bd = SS.ACTIONS.backdoor[0]; G.bubble = { target: { door: {} }, actions: [bd], cur: 0 }; G.doBubble(0);
+        if (!G.yard) { out.push(sz + ': the back door does not go to the yard'); return out; }
+        if (SS.view.k !== 2 || G.walls !== 'up' || G.floor !== 0) out.push(sz + ': the yard view is not turned to the back yard with the walls up');
+        if (JSON.stringify(SS.catalogTabs(G)) !== JSON.stringify(SS.YARD_TABS)) out.push(sz + ': the yard catalog has the wrong tabs');
+        await frame();
+        // nothing off screen in the tray, on each tab
+        for (const t of SS.YARD_TABS) { G.tray.tab = t; G.tray.page = 0; await frame(); G.hits.forEach(q => { if (q.x < -2 || q.x + q.w > G.W0 + 2 || q.y + q.h > G.H + 2) out.push(sz + ': ' + t + ' has a button off screen'); }); }
+        // every yard piece: in its tab, 4 to 6 swatches, fits on open ground in all four turns, draws, and is refused indoors unless it's a pot
+        const W = G.W, open = SS.yardTiles(W), defs = SS.CATALOG.filter(d => d.yard && !d.plant);   // plants go in beds (6t)
+        SS.YARD_TABS.forEach(t => { if (t !== 'ypaths' && t !== 'yseeds' && t !== 'ypots' && defs.filter(d => d.tab === t).length < 2) out.push(sz + ': the ' + t + ' tab has under 2 pieces'); });
+        for (const d of defs) {
+          if (d.swatches.length < 4 || d.swatches.length > 6) out.push(d.id + ' has ' + d.swatches.length + ' swatches');
+          for (let r = 0; r < 4; r++) {
+            const spot = open.find(q => W.check({ id: d.id, f: 0, x: q[0], y: q[1], r }).ok);
+            if (!spot) { out.push(d.id + ' fits nowhere in the yard at turn ' + r); continue; }
+            const p = W.add({ id: d.id, f: 0, x: spot[0], y: spot[1], r, sw: r % d.swatches.length }); G.changed(); await frame(); W.remove(p);
+          }
+          const inside = W.check({ id: d.id, f: 0, x: W.ax + 2, y: W.ay + 6, r: 0 });
+          if (d.yard === 'out' && (inside.ok || inside.why !== 'OUTDOORS')) out.push(d.id + ' can go indoors');
+        }
+        if (!W.check({ id: 'clay-pot', f: 0, x: W.ax + 2, y: W.ay + 6, r: 0 }).ok) out.push('a pot cannot go indoors');
+        if (W.check({ id: 'loveseat', f: 0, x: open[0][0], y: open[0][1], r: 0 }).ok) out.push('a sofa can go in the yard');
+        // placing a bed by the tray, as she would, and its Life price
+        G.tray.tab = 'ybeds'; G.tray.page = 0; const c0 = G.save.coins;
+        G.takeCard(G.catalogList('ybeds').items.find(it => it.id === 'raised-bed'));
+        const K = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', a: 'z' }, P = k => document.dispatchEvent(new KeyboardEvent('keydown', { key: K[k] }));
+        for (let i = 0; i < 60 && G.hold && !G.hold.ok; i++) P(['down', 'right', 'up', 'left'][Math.floor(i / 3) % 4]);
+        P('a');
+        const bed = W.pieces.find(p => p.id === 'raised-bed');
+        if (!bed) out.push(sz + ': a raised bed from the tray does not go down in the yard');
+        else if (c0 - G.save.coins !== 120) out.push(sz + ': a raised bed costs ' + (c0 - G.save.coins) + ' coins, not 120');
+        // ground: tap and drag paint it, the house refuses it, Undo takes it back
+        G.tray.tab = 'ypaths'; await frame();
+        const card = G.catalogList('ypaths').items.find(it => it.ground === 'stones'); G.takeCard(card);
+        if (G.brush !== 'stones') out.push(sz + ': the stones card does not pick the ground');
+        const free = open.filter(q => q[1] < 2 && !W.occ(0)[q[0] + ',' + q[1]]).slice(0, 3);
+        G.snapshot(); free.forEach(q => SS.paintGround(G, q[0], q[1]));
+        const gr = () => (G.save.homes.philly || {}).ground || {};
+        if (!free.every(q => gr()[q[0] + ',' + q[1]] === 'stones')) out.push(sz + ': painting stones does not lay them');
+        if (SS.paintGround(G, W.ax + 2, W.ay + 6)) out.push(sz + ': ground paints inside the house');
+        G.doUndo(); if (free.some(q => gr()[q[0] + ',' + q[1]])) out.push(sz + ': Undo does not take the ground back');
+        G.doRedo(); G.brush = 'patio'; SS.paintGround(G, free[0][0], free[0][1]); G.brush = 'lawn'; SS.paintGround(G, free[1][0], free[1][1]);
+        if (gr()[free[0][0] + ',' + free[0][1]] !== 'patio' || gr()[free[1][0] + ',' + free[1][1]]) out.push(sz + ': patio and lawn do not repaint the ground');
+        G.brush = null; await frame();
+        // HOME brings her back inside, just as she left it
+        G.toggleTray(); G.toggleTray(); await frame();
+        const homeTab = G.hits.find(q => q.fn.toString().indexOf('leaveYard') >= 0);
+        if (!homeTab) out.push(sz + ': no HOME tab in the yard'); else homeTab.fn();
+        if (G.yard || SS.view.k !== k0 || G.walls !== w0) out.push(sz + ': HOME does not bring back the inside view');
+        G.changed(true);
+        return out;
+      }, w + 'x' + h);
+      bad.push(...r);
+      // a real tap and a real drag paint the ground (in the yard, with the gravel card picked)
+      const pts = await page.evaluate(() => { const G = SSG; SS.enterYard(G); G.tray.tab = 'ypaths'; SS.pickGround(G, 'gravel'); G.toastT = null;
+        const W = G.W, ts = SS.yardTiles(W).filter(q => q[1] === 1 && q[0] >= W.ax + 1 && q[0] <= W.ax + 4 && !W.occ(0)[q[0] + ',' + q[1]]);
+        return ts.map(q => { const v = SS.vp(q[0] + .5, q[1] + .5, 0); return { t: q, s: G.toScreen(v[0], v[1]) }; }); });
+      const box = await page.locator('#cv').boundingBox(), kk = box.width / 240;
+      if (pts.length >= 3) {
+        await tapAt(page, pts[0].s[0], pts[0].s[1]);
+        await page.mouse.move(box.x + pts[1].s[0] * kk, box.y + pts[1].s[1] * kk); await page.mouse.down();
+        for (let i = 1; i <= 8; i++) { const a = pts[1].s, z = pts[pts.length - 1].s; await page.mouse.move(box.x + (a[0] + (z[0] - a[0]) * i / 8) * kk, box.y + (a[1] + (z[1] - a[1]) * i / 8) * kk); await page.waitForTimeout(20); }
+        await page.mouse.up(); await page.waitForTimeout(80);
+        const g = await page.evaluate(() => (SSG.save.homes.philly || {}).ground || {});
+        if (g[pts[0].t.join(',')] !== 'gravel') bad.push(w + 'x' + h + ': a tap on the yard does not paint the ground');
+        if (pts.slice(1).some(q => g[q.t.join(',')] !== 'gravel')) bad.push(w + 'x' + h + ': a drag across the yard does not paint every tile: ' + JSON.stringify(pts.map(q => g[q.t.join(',')] || '-')));
+      } else bad.push(w + 'x' + h + ': no free yard tiles to paint');
+      await page.evaluate(() => { SSG.brush = null; SS.leaveYard(SSG); SSG.changed(true); });
+      // kept after reopening
+      await page.evaluate(() => { SSG.screen = 'title'; SSG.W = null; SSG.save = null; SS.forgetBook(); });   // reopened from what's stored (a page reload drops storage in this harness)
+      const kept = await page.evaluate(() => { SSG.openMode('life'); const g = (SSG.save.homes.philly || {}).ground || {}; return [Object.values(g).indexOf('patio') >= 0, SSG.W.pieces.some(p => p.id === 'raised-bed')]; });
+      if (!kept[0]) bad.push(w + 'x' + h + ': the yard\'s ground is not kept after reopening');
+      if (!kept[1]) bad.push(w + 'x' + h + ': the raised bed is not kept after reopening');
+      if (w === 375) await page.evaluate(() => SS.enterYard(SSG)).then(() => page.waitForTimeout(150)).then(() => page.screenshot({ path: 'dist/screen-yard-375x667.png' }));
+      bad.push(...errors); await ctx.close();
+    }
+    report('the yard (spec 005 A): the Yard button and the back door, the turned view, five tabs, every piece in all four turns and only outdoors but pots, ground by tap and drag with Undo, Life prices, HOME back in, kept; fits at 375 and 320', bad);
+  }
+
+  // ---------- 6t. plants and how they grow, and the garden's moments (spec 005, parts B and C; mockups/yard-v1 frames 2 and 3) ----------
+  {
+    const bad = [];
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-07-13&clock=09:40' });
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], DAY = 864e5, frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30))));
+      let T = SS.now().getTime(); const real = SS.now; SS.now = () => new Date(T);
+      const at = (y, m, d) => { const q = new Date(T); q.setFullYear(y, m - 1, d); T = q.getTime(); };
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.save.coins = 20000; SS.enterYard(G); G.pop = null;
+      const W = G.W, tick = () => SS.gardenTick(G), K = k => document.dispatchEvent(new KeyboardEvent('keydown', { key: { a: 'z' }[k] }));
+      const moments = () => SS.book().moments;
+      // the Seeds tab: this season's seeds first, the others wait ("Back in March"), and can't be taken
+      const seeds = G.catalogList('yseeds').items;
+      if (!seeds.length || seeds[0].away) out.push('the Seeds tab does not start with this season\'s seeds');
+      const tul = seeds.find(i => i.id === 'plant-tulips'); if (!tul || tul.away !== 'BACK IN MARCH') out.push('spring tulips do not say Back in March in July: ' + (tul && tul.away));
+      G.takeCard(tul); if (G.hold) { out.push('an out-of-season seed can be taken'); G.cancelHold(); }
+      if (SS.catalogTabs(G).indexOf('yseeds') < 0 || SS.catalogTabs(G).indexOf('ypots') < 0) out.push('no Seeds and Pots tabs in the yard');
+      // planting by the card and A: it goes into a bed, costs its price, starts as a seed with full water, and is a moment
+      const bed = W.add({ id: 'raised-bed', f: 0, x: 6, y: 1, r: 0, sw: 0 }), c0 = G.save.coins;
+      G.takeCard(seeds.find(i => i.id === 'plant-peppers')); K('a');
+      const pep = W.pieces.find(q => q.id === 'plant-peppers');
+      if (!pep || pep.host !== bed.uid) { out.push('a pepper seed does not go into the bed'); return out; }
+      if (c0 - G.save.coins !== 10) out.push('a packet of pepper seeds costs ' + (c0 - G.save.coins) + ' coins, not 10');
+      if (SS.plantStage(pep) !== 0 || pep.w !== 1) out.push('a new plant is not a seed with full water');
+      if (!moments().seed) out.push('First seed planted is not a moment');
+      // plants need a bed; garden spots take only plants
+      if (W.check({ id: 'plant-peppers', f: 0, x: 2, y: 2, r: 0 }).why !== 'NEEDS A BED') out.push('a plant can go on the bare ground');
+      if (W.check({ id: 'small-succulent', host: bed.uid, spot: 1 }).ok) out.push('a houseplant decor piece can go on a bed spot');
+      // two real days away: it grows, and the water doesn't move
+      T += 2 * DAY; tick();
+      if (SS.plantStage(pep) < 1 || pep.w !== 1) out.push('away for 2 days, it does not grow, or its water ran down: stage ' + SS.plantStage(pep) + ', water ' + pep.w);
+      if (!moments().sprout) out.push('First sprout is not a moment');
+      // playing: about 20 minutes uses its water; it droops and stops growing; watering perks it up
+      for (let i = 0; i < 1210 && pep.w > 0; i++) { T += 1000; tick(); }
+      if (pep.w > 0) out.push('20 minutes of play does not use up the water'); else if (SS.plantKey(pep).indexOf('d') < 0) out.push('a thirsty plant does not droop');
+      const g0 = pep.g; T += DAY; tick(); if (pep.g !== g0) out.push('a thirsty plant keeps growing');
+      SS.waterPlant(G, pep); if (pep.w !== 1 || SS.plantKey(pep).indexOf('d') >= 0) out.push('watering does not perk it up');
+      // never dies: weeks away, it's still there
+      T += 30 * DAY; tick(); if (!W.byUid[pep.uid]) out.push('a plant left alone for a month is gone');
+      if (SS.plantStage(pep) !== 3) out.push('peppers are not Ready after their 4 days');
+      // the clock going back never shrinks a plant
+      const g1 = pep.g; T -= 5 * DAY; tick(); if (pep.g < g1) out.push('the clock going back shrinks a plant'); T += 5 * DAY; tick();
+      // the plant's card (frame 2): name, planted date, stages, water, Pick
+      G.select(pep); await frame();
+      const tr = G.hits.filter(h => h.y > G.H - 90);
+      if (!tr.some(h => /pickPlant/.test(h.fn.toString()))) out.push('a Ready pepper has no Pick button');
+      tr.forEach(h => { if (h.x < -1 || h.x + h.w > G.W0 + 1 || h.y + h.h > G.H + 1) out.push('the plant card has a button off screen'); });
+      SS.pickPlant(G, pep);
+      if (W.byUid[pep.uid]) out.push('picked peppers stay in the bed');
+      if (!(G.save.pantry || {}).peppers || !SS.pantryHas('Peppers and onion')) out.push('picked peppers do not reach the pantry for cooking');
+      if (!moments().harvest) out.push('First harvest is not a moment');
+      // herbs grow back from Sprout
+      const basil = W.add({ id: 'plant-basil', host: bed.uid, spot: 0, f: 0 }); SS.plantPlaced(G, basil); T += 3 * DAY; tick();
+      SS.pickPlant(G, basil); if (!W.byUid[basil.uid] || SS.plantStage(basil) !== 1) out.push('picked basil does not grow back from Sprout');
+      // a Ready flower: Cut makes a vase in storage
+      const sun = W.add({ id: 'plant-sunflowers', host: bed.uid, spot: 1, f: 0 }); SS.plantPlaced(G, sun); T += 6 * DAY; tick();
+      if (!moments().bloom) out.push('First bloom is not a moment');
+      SS.cutFlower(G, sun); if (W.byUid[sun.uid] || !G.save.stored.some(q => q.id === 'vase-sunflowers')) out.push('cutting a sunflower does not make a vase in storage');
+      if (!SS.DEF['vase-sunflowers'] || SS.DEF['vase-sunflowers'].kind !== 'small') out.push('the vase is not a small piece for indoors');
+      // a full bed
+      const b2 = W.add({ id: 'raised-bed', f: 0, x: 9, y: 1, r: 0, sw: 0 });
+      ['plant-tomatoes', 'plant-zucchini'].forEach((id, i) => { const q = W.add({ id, host: b2.uid, spot: i, f: 0 }); SS.plantPlaced(G, q); });
+      T += 5 * DAY; tick(); if (!moments()['bed-full']) out.push('A full garden bed is not a moment');
+      // the greenhouse, and a houseplant indoors
+      const gh = W.add({ id: 'greenhouse', f: 0, x: 12, y: 0, r: 0, sw: 0 }); tick(); if (!moments().greenhouse) out.push('The greenhouse going up is not a moment');
+      const ghPlant = W.add({ id: 'plant-mint', host: gh.uid, spot: 0, f: 0 }); SS.plantPlaced(G, ghPlant);
+      const pot = W.add({ id: 'clay-pot', f: 0, x: W.ax + 2, y: W.ay + 6, r: 0, sw: 0 });
+      const mon = W.add({ id: 'plant-monstera', host: pot.uid, spot: 0, f: 0 }); SS.plantPlaced(G, mon); T += 8 * DAY; tick();
+      if (!moments().houseplant) out.push('A houseplant grows up is not a moment');
+      // fall: a pumpkin
+      at(2026, 10, 1); tick();
+      const b3 = W.add({ id: 'raised-bed', f: 0, x: 2, y: 2, r: 0, sw: 0 });
+      if (W.check({ id: 'plant-tomatoes', host: b3.uid, spot: 0 }).why !== 'SEASON') out.push('summer tomatoes can go in outdoors in October');
+      const pk = W.add({ id: 'plant-pumpkins', host: b3.uid, spot: 0, f: 0 }); SS.plantPlaced(G, pk); T += 6 * DAY; tick();
+      if (!moments().pumpkin) out.push('A pumpkin grown in fall is not a moment');
+      // winter: outdoor beds rest under snow (a plant stops where it is), the greenhouse keeps growing, winter pots grow outdoors
+      at(2026, 12, 21); tick();
+      if (!moments()['snow-beds']) out.push('Snow on the beds is not a moment on Dec 21');
+      const kale = W.add({ id: 'plant-kale', host: b3.uid, spot: 1, f: 0 }); kale.t0 = kale.at = T; kale.g = 1; kale.w = 1;   // planted in fall, caught by winter
+      const kg = kale.g; T += 2 * DAY; tick();
+      if (kale.g !== kg || SS.plantKey(kale).indexOf('s') < 0) out.push('a fall plant does not rest under the snow in winter');
+      const mg = ghPlant.g; ghPlant.g = 1; ghPlant.at = T; T += DAY; tick(); if (!(ghPlant.g > 1)) out.push('the greenhouse does not keep growing in winter'); void mg;
+      const cp = W.add({ id: 'clay-pot', f: 0, x: 3, y: 0, r: 0, sw: 0 });
+      if (!W.check({ id: 'plant-potted-pine', host: cp.uid, spot: 0 }).ok) out.push('a potted pine cannot go in a pot outdoors in winter');
+      if (W.check({ id: 'plant-tomatoes', host: cp.uid, spot: 0 }).ok) out.push('tomatoes can go in outdoors in winter');
+      const pine = W.add({ id: 'plant-potted-pine', host: cp.uid, spot: 0, f: 0 }); SS.plantPlaced(G, pine); T += 8 * DAY; tick();
+      if (SS.plantStage(pine) !== 3) out.push('a winter plant outdoors does not grow in winter');
+      // spring: the resting plant picks up where it stopped
+      at(2027, 3, 21); tick(); const let1 = W.add({ id: 'plant-lettuce', host: bed.uid, spot: 1, f: 0 }); SS.plantPlaced(G, let1); T += 3 * DAY; tick();
+      if (SS.plantStage(kale) !== 3) out.push('a plant under the snow does not pick up again in spring');
+      if (!moments()['four-seasons']) out.push('Plants from all four seasons is not a moment: ' + JSON.stringify(G.save.grown));
+      // rain on some spring and summer days fills every outdoor plant, and only once a day
+      let rained = false; for (let d = 0; d < 12 && !rained; d++) { T += DAY; W.pieces.forEach(q => { if (SS.DEF[q.id].plant) q.w = 0; }); G.save.rainDay = null; rained = SS.gardenRain(G); }
+      if (!rained) out.push('it never rains in spring');
+      else if (W.pieces.some(q => SS.DEF[q.id].plant && !SS.plantSheltered(W, q) && q.w !== 1)) out.push('rain does not water every outdoor plant');
+      else if (SS.gardenRain(G)) out.push('it rains twice in a day');
+      G.deselect(); G.changed(true); await frame();
+      SS.now = real;
+      return out;
+    });
+    bad.push(...r);
+    // Sandbox: every plant goes in Ready, any season, and the stage chips set it
+    const sb = await page.evaluate(async () => {
+      const G = SSG, out = []; G.openMode('sandbox'); G.menu = null; SS.enterYard(G);
+      const W = G.W, bed = W.add({ id: 'long-bed', f: 0, x: 5, y: 2, r: 0, sw: 0 });
+      G.tray.tab = 'yseeds'; if (G.catalogList('yseeds').items.some(i => i.away)) out.push('Sandbox has seeds out of season');
+      const tul = W.add({ id: 'plant-tulips', host: bed.uid, spot: 0, f: 0 }); SS.plantPlaced(G, tul);
+      if (SS.plantStage(tul) !== 3) out.push('Sandbox does not put a plant in Ready');
+      SS.setPlantStage(G, tul, 1); if (SS.plantStage(tul) !== 1) out.push('the Sprout chip does not set the stage in Sandbox');
+      G.select(tul); await new Promise(r => setTimeout(r, 80));
+      if (G.hits.filter(h => /setPlantStage/.test(h.fn.toString())).length !== 4) out.push('Sandbox has no stage chips');
+      // every plant draws at every stage, thirsty and under snow, without an error
+      SS.PLANTS.forEach(row => { for (let st = 0; st < 4; st++) { const c = document.createElement('canvas').getContext('2d'); try { SS.drawPlantAt(c, 20, 30, row, st, st === 2, st === 1); } catch (e) { out.push(row.id + ' stage ' + st + ': ' + e.message); } } });
+      if (SS.PLANTS.length < 25) out.push('only ' + SS.PLANTS.length + ' plants');
+      G.deselect(); G.changed(true); return out;
+    });
+    bad.push(...sb);
+    // kept after reopening
+    await page.evaluate(() => { SSG.screen = 'title'; SSG.W = null; SSG.save = null; SS.forgetBook(); });   // reopened from what's stored (a page reload drops storage in this harness)
+    const kept = await page.evaluate(() => { SSG.openMode('life'); const p = SSG.W.pieces.find(q => q.id === 'plant-kale'); return p ? [p.g > 0, p.t0 > 0, p.w] : null; });
+    if (!kept || !kept[0] || !kept[1]) bad.push('a plant\'s growth is not kept after reopening: ' + JSON.stringify(kept));
+    bad.push(...errors); await ctx.close();
+    report('plants (spec 005 B, C): seeds in season, planting by card, growing while away, thirst during play, droop and water, never dies, the clock going back, Pick to the pantry, herbs regrow, Cut to a vase, winter rest and the greenhouse, rain, Sandbox stages, all 10 Garden moments, kept', bad);
+  }
+
+  // ---------- 6u. the eight chores (spec 005, part D; mockups/minigame-v1) ----------
+  {
+    const bad = [];
+    for (const [w, h] of [[375, 667], [320, 480]]) {
+      const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), w, h, q: '?date=2026-07-13&clock=09:40' });
+      const r = await page.evaluate(async (sz) => {
+        const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30))));
+        G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; G.save.coins = 100;
+        const P = (t, q) => SS.chorePointer(G, t, { x: q[0], y: q[1] });
+        const drag = pts => { P('down', pts[0]); pts.forEach(q => P('move', q)); P('up', pts[pts.length - 1]); };
+        const at = (x, y) => SS.choreIso(x, y);
+        // play each one to the end, with one thumb, the way the rules say
+        const SOLVE = {
+          mow: m => { const pts = []; for (let j = 0; j < m.n; j++) for (let i = 0; i < m.n; i++) pts.push(at((j % 2 ? m.n - 1 - i : i) + .5, j + .5)); drag(pts); },
+          vacuum: m => drag(m.dust.map(d => at(d.x, d.y))),
+          weed: m => m.weeds.forEach(wd => { for (let k = 0; k < 3 && !wd.out; k++) { const q = at(wd.x, wd.y); drag([q, [q[0], q[1] - 15], [q[0], q[1] - 40]]); } }),
+          water: m => m.plants.forEach(pl => { P('down', at(pl.x, pl.y)); P('move', at(pl.x, pl.y)); for (let k = 0; k < 6; k++) SS.choreWaterTick(G, .2); P('up', at(pl.x, pl.y)); }),
+          rake: m => drag(m.leaves.map(l => at(l.x, l.y))),
+          shovel: m => drag(m.path.map(c => at(c.x + .5, c.y + .5))),
+          dishes: m => { for (let k = 0; k < 4 && !m.end; k++) { const cx = G.W0 / 2, cy = Math.round(40 + (G.H - 70) * .48); const pts = []; m.spots.forEach(sp => { const sx = cx + Math.cos(sp.a) * sp.r, sy = cy + Math.sin(sp.a) * sp.r * .55; for (let n = 0; n < 12; n++) pts.push([sx + (n % 2 ? 6 : -6), sy]); }); drag(pts); P('down', [cx, cy]); P('up', [cx, cy]); } },
+          laundry: m => { if (m.cat) { P('down', [70, G.H - 62]); P('up', [70, G.H - 62]); } for (let k = 0; k < 15 && !m.end; k++) drag([[60, 140], [100, 140], [150, 140]]); }
+        };
+        for (const ch of SS.CHORES) {
+          SS.openChore(G, ch.id); await frame(); const m = G.menu;
+          if (!G.hits.some(q => /choreDone/.test(q.fn.toString()))) out.push(sz + ' ' + ch.id + ': no Done button');
+          G.hits.forEach(q => { if (!q.block && (q.x < -1 || q.x + q.w > G.W0 + 1 || q.y + q.h > G.H + 1)) out.push(sz + ' ' + ch.id + ': a button off screen'); });
+          if (ch.id === 'laundry' && m.cat) { drag([[60, 140], [150, 140]]); if (m.fold || m.stack) out.push('laundry folds before Louie is lifted out of the basket'); }
+          if (ch.id === 'weed') { const st = m.weeds.find(q => q.tugs > 1), q0 = at(st.x, st.y); drag([q0, [q0[0], q0[1] - 40]]); if (st.out) out.push('the stubborn weed comes out in one tug'); }
+          const c0 = G.save.coins;
+          SOLVE[ch.id](m); await frame();
+          if (!m.end) { out.push(sz + ' ' + ch.id + ': does not finish when the job is done (' + Math.round(m.pct * 100) + '%)'); SS.choreDone(G); }
+          else if (m.end.r !== 3) out.push(sz + ' ' + ch.id + ': a full job rates ' + m.end.r + ' sparkles');
+          if (sz === '375x667' && G.save.coins - c0 !== 40) out.push(ch.id + ': a tidy job pays ' + (G.save.coins - c0) + ' coins, not 40');
+          await frame();
+          if (!G.hits.some(q => /choreAgain/.test(q.fn.toString())) || !G.hits.some(q => /choreBack/.test(q.fn.toString()))) out.push(ch.id + ': no Play again or Back home');
+          // play again: no more coins today; Done early is 1 sparkle
+          SS.choreAgain(G); const c1 = G.save.coins; SS.choreDone(G);
+          if (G.menu.end.r !== 1 || G.save.coins !== c1) out.push(ch.id + ': playing again pays again, or Done early does not rate 1 sparkle');
+          SS.choreBack(G);
+          if (G.menu) out.push(ch.id + ': Back home does not close it');
+        }
+        // the cats: Ralph leaves the yard when the mower starts
+        SS.openChore(G, 'mow'); const mm = G.menu; drag([at(3, 3), at(4, 3)]); if (!mm.started) out.push('the mower starting does not send Ralph off'); SS.choreBack(G);
+        // the Water chore waters the whole yard
+        SS.enterYard(G); const W = G.W, bed = W.add({ id: 'raised-bed', f: 0, x: 6, y: 1, r: 0, sw: 0 }), pl = W.add({ id: 'plant-tomatoes', host: bed.uid, spot: 0, f: 0 }); SS.plantPlaced(G, pl); pl.w = 0;
+        G.save.choreDay = {}; SS.openChore(G, 'water'); await frame(); SOLVE.water(G.menu); await frame(); if (pl.w !== 1) out.push('the Water chore does not water the yard'); SS.choreBack(G);
+        // finding them in Life: a sparkle on the yard when the lawn is long; tapping it asks, with the cursor on Not now
+        G.save.choreDone = { mow: SS.now().getTime() - 4 * 864e5 }; G.toggleTray(); await frame();
+        const sp = G.hits.find(q => /askChore/.test(q.fn.toString()));
+        if (!sp) out.push(sz + ': no sparkle on the long lawn in the yard');
+        else { sp.fn(); if (!G.confirm || G.confirm.cur !== 0 || G.confirm.options[0] !== 'NOT NOW') out.push('the chore sparkle does not ask Do it / Not now with the cursor on Not now'); else { G.confirm.pick(1); G.confirm = null; if (!G.menu || G.menu.id !== 'mow') out.push('Do it does not start mowing'); SS.choreBack(G); } }
+        G.save.choreDone = { mow: SS.now().getTime() }; if (SS.choreReady(G, 'mow')) out.push('a lawn mowed today is ready again');
+        // seasons: no mowing in winter, shoveling only in winter, raking in fall
+        const real = SS.now; SS.now = () => new Date(2026, 11, 28, 10); G.save.choreDone = {};
+        const ready = id => { G.save.choreStart = 1; return SS.choreReady(G, id); };
+        if (ready('mow') || ready('weed') || ready('rake') || !ready('shovel')) out.push('the seasonal chores show up out of season in winter');
+        SS.now = () => new Date(2026, 9, 10, 10); if (!ready('rake') || ready('shovel')) out.push('raking does not show up in fall');
+        SS.now = real; SS.leaveYard(G);
+        // Sandbox: Chores in the Start menu, all eight, for fun
+        G.openMode('sandbox'); G.menu = null; const rows = SS.menuRows(G).map(x => x[1]);
+        if (rows.indexOf('chores') < 0) out.push('Sandbox has no Chores in the Start menu');
+        else { G.menu = { kind: 'start', cur: rows.indexOf('chores') }; G.menuPick(rows.indexOf('chores')); await frame();
+          if (!G.menu || G.menu.kind !== 'chores' || G.hits.filter(q => /openChore/.test(q.fn.toString())).length !== 8) out.push('the Chores list does not hold all eight');
+          SS.openChore(G, 'shovel'); await frame(); const s0 = G.save.coins; SOLVE.shovel(G.menu); if (!G.menu.end || G.menu.end.life || G.save.coins !== s0) out.push('a Sandbox chore pays coins'); SS.choreBack(G); }
+        G.menu = null; G.changed(true);
+        return out;
+      }, w + 'x' + h);
+      bad.push(...r);
+      if (w === 375) { await page.evaluate(() => { SS.openChore(SSG, 'mow'); }); await page.waitForTimeout(150); await page.screenshot({ path: 'dist/screen-chore-375x667.png' }); }
+      bad.push(...errors); await ctx.close();
+    }
+    report('chores (spec 005 D): all eight played to the end with one thumb at 375 and 320, 3 sparkles and 40 coins once a day, Done early, Ralph leaves, the stubborn weed, Louie in the basket, Water waters the yard, the sparkle and Not now, seasons, Sandbox Chores', bad);
+  }
+
+  // ---------- 6v. Keegan's notes hidden around the home (spec 007, part C) ----------
+  {
+    const bad = [];
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-01-05&clock=10:00' });
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], DAY = 864e5, frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30))));
+      const real = SS.now; let T = new Date(2026, 0, 5, 10).getTime(); SS.now = () => new Date(T);
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null;
+      const b = SS.book(); b.firstPlay = new Date(2026, 0, 5).getTime();
+      const ids = () => SS.findableNotes(G).map(q => q.n.id).sort().join(',');
+      if (SS.noteRows().length < 4) out.push('the placeholder has under 4 notes');
+      // first-month notes: one every 3 days from her first day
+      if (ids() !== '') out.push('notes are findable on her first day: ' + ids());
+      T += 2 * DAY; if (ids() !== '') out.push('a first-month note shows after 2 days');
+      T += DAY; if (ids() !== 'first-1') out.push('the first first-month note is not findable on day 3: ' + ids());
+      T += 3 * DAY; if (ids() !== 'first-1,first-2') out.push('the second is not findable on day 6: ' + ids());
+      // it glows on its piece; tapping it shows Look; Look opens the paper, files it and fires First note found
+      G.floor = (G.W.floorOf(SS.notePiece(G, SS.noteRows().find(n => n.id === 'first-1'))) || 0); await frame();
+      const glow = G.hits.filter(h => /openBubble/.test(h.fn.toString()));
+      if (!glow.length) out.push('a findable note does not glow on its piece');
+      else {
+        const p1 = SS.notePiece(G, SS.noteRows().find(n => n.id === 'first-1'));
+        G.openBubble({ piece: p1 }, [100, 100]);
+        if (!G.bubble || G.bubble.actions[0].name !== 'LOOK') out.push('tapping the note\'s piece does not show Look');
+        else { G.doBubble(0); if (!G.menu || G.menu.kind !== 'note' || G.menu.id !== 'first-1') out.push('Look does not open the Note found paper'); }
+        if (!b.notes['first-1']) out.push('a found note is not filed in the book');
+        if (!b.moments['note-first']) out.push('First note found is not a moment');
+        G.menu = null;
+        if (SS.findableNotes(G).some(q => q.n.id === 'first-1')) out.push('a found note can be found again');
+      }
+      // a note whose piece is gone moves to a similar one (a dresser note to a bookshelf)
+      const n2 = { id: 'test-move', at: 'dresser', month: 1, lines: ['x'] }; SS_PRIVATE.notes.push(n2);
+      G.W.pieces.filter(q => /dresser|drawer|chest|wardrobe|nightstand/.test(q.id) || SS.DEF[q.id].use === 'wardrobe').forEach(q => G.W.remove(q));
+      const mv = SS.notePiece(G, n2); if (!mv || SS.DEF[mv.id].use !== 'bookshelf') out.push('a dresser note with no dresser does not move to a bookshelf: ' + (mv && mv.id));
+      SS_PRIVATE.notes.pop(); delete b.noteAt['test-move'];
+      // a dated note: from its date on, and it waits after the day passes
+      T = new Date(2026, 6, 9, 10).getTime(); if (ids().indexOf('pillow-jul') >= 0) out.push('the Jul 10 note shows on Jul 9');
+      T = new Date(2026, 6, 10, 9).getTime(); if (ids().indexOf('pillow-jul') < 0) out.push('the Jul 10 note does not show on Jul 10');
+      T = new Date(2026, 6, 20, 9).getTime(); if (ids().indexOf('pillow-jul') < 0) out.push('the Jul 10 note does not wait after its day');
+      if (SS.notePiece(G, SS.noteRows().find(n => n.id === 'pillow-jul')).id.indexOf('bed') < 0 && SS.DEF[SS.notePiece(G, SS.noteRows().find(n => n.id === 'pillow-jul')).id].use !== 'bed') out.push('the pillow note is not on a bed');
+      // Sandbox finds them too, from the same book
+      G.openMode('sandbox'); G.menu = null; if (ids().indexOf('pillow-jul') < 0) out.push('Sandbox does not have the notes');
+      // every note found
+      T = new Date(2026, 8, 30, 9).getTime(); SS.noteRows().forEach(n => { if (!b.notes[n.id]) SS.showNote(G, n.id, true); }); G.menu = null;
+      if (b.moments['notes-all']) out.push('Every note found fires before the tree note');
+      SS.showNote(G, 'tree', true); G.menu = null; if (!b.moments['notes-all']) out.push('Every note found does not fire');
+      SS.now = real; return out;
+    });
+    bad.push(...r); bad.push(...errors); await ctx.close();
+    // first opened after Christmas: the note under the tree waits for her
+    const late = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-12-28&clock=10:00' });
+    const lr = await late.page.evaluate(async () => { const G = SSG; G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; await new Promise(r => setTimeout(r, 1300)); return G.W.pieces.some(p => p.id === 'christmas-gift' && p.note); });
+    if (!lr) bad.push('first opened on Dec 28, the note under the tree is not waiting');
+    bad.push(...late.errors); await late.ctx.close();
+    report('notes (spec 007 C): first-month notes every 3 days, dated notes from their day and waiting, the glow, Look, the paper, filed once, moving to a similar piece, Sandbox too, Every note found, the tree note after Christmas', bad);
+  }
+
+  // ---------- 6w. the memory book's reward pieces (spec 007, part D) ----------
+  {
+    const bad = [];
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-07-13&clock=10:00' });
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], wait = ms => new Promise(r => setTimeout(r, ms));
+      const all = [].concat(...Object.values(SS.REWARD_PIECES).map(st => [].concat(...st)));
+      if (Object.keys(SS.REWARD_PIECES).length !== 7 || Object.values(SS.REWARD_PIECES).some(st => st.length !== 3)) out.push('not 7 chapters of 3 steps');
+      // every piece draws in all four turns, with 4 to 6 swatches
+      all.forEach(id => { const d = SS.DEF[id]; if (!d) { out.push(id + ' is missing'); return; } if (d.swatches.length < 4 || d.swatches.length > 6) out.push(id + ' has ' + d.swatches.length + ' swatches'); for (let rot = 0; rot < 4; rot++) { try { SS.pieceSprite({ uid: 'rw-' + id + rot, id, sw: rot % d.swatches.length, r: rot, lit: true }, null, 0, { rot }); SS.forgetSprite('rw-' + id + rot); } catch (e) { out.push(id + ' turn ' + rot + ': ' + e.message); } } });
+      // Sandbox already has every piece
+      G.confirm = null; G.openMode('sandbox'); G.knock = null; G.menu = null; G.pop = null;
+      const inCat = id => G.catalogList(SS.DEF[id].tab).items.some(it => it.id === id);
+      if (!all.every(inCat)) out.push('Sandbox is missing reward pieces: ' + all.filter(id => !inCat(id)).join(', '));
+      // Life: none until a step is reached
+      G.openMode('life'); G.knock = null; G.menu = null; G.pop = null;
+      if (all.some(inCat)) out.push('Life has reward pieces before any step');
+      const b = SS.book(), garden = SS.momentsIn('garden').map(m => m.id || m[1] || m);
+      const give = n => { garden.slice(0, n).forEach(id => { b.moments[id] = b.moments[id] || { date: Date.now(), mode: 'sandbox' }; }); };
+      give(3); G.menu = null; await wait(1300);   // moments made in Sandbox count for Life (one book)
+      if (!G.menu || G.menu.kind !== 'reward' || G.menu.ids.join() !== 'tiered-birdbath') out.push('3 Garden moments do not bring the reward card for the birdbath: ' + JSON.stringify(G.menu && G.menu.ids));
+      if (!inCat('tiered-birdbath')) out.push('the birdbath is not in the Life catalog at 3 moments');
+      const card = G.catalogList('ydecor').items.find(it => it.id === 'tiered-birdbath');
+      if (!card || SS.cardTag(G, card).text !== 'YOURS') out.push('a reward piece is not free');
+      // Place it now: the piece comes up to place, in the yard
+      SS.placeReward(G); if (!G.hold || G.hold.inst.id !== 'tiered-birdbath' || !G.yard) out.push('Place it does not pick up the birdbath in the yard'); G.cancelHold(); SS.leaveYard(G);
+      give(6); G.menu = null; await wait(1300);
+      if (!G.menu || G.menu.ids.join() !== 'lights-bench') out.push('6 moments do not bring the bench and lights: ' + JSON.stringify(G.menu && G.menu.ids));
+      G.menu = null; give(10); await wait(1300);
+      if (!G.menu || G.menu.ids.join() !== 'rose-arbor') out.push('10 moments do not bring the rose arbor: ' + JSON.stringify(G.menu && G.menu.ids));
+      SS.rewardPress(G, 'b'); if (G.menu) out.push('B does not close the reward card');
+      if (SS.rewardsCheck(G)) out.push('a reward card comes twice');
+      // two pieces in one step come together
+      SS.momentsIn('home').slice(0, 6).forEach(m => { const id = m.id || m[1] || m; b.moments[id] = { date: Date.now() }; }); await wait(1300);
+      if (!G.menu || ['mood-board', 'sewing-table', 'dress-form'].some(id => G.menu.ids.indexOf(id) < 0)) out.push('a step with two pieces does not bring both: ' + JSON.stringify(G.menu && G.menu.ids));
+      G.menu = null; G.changed(true); return out;
+    });
+    bad.push(...r);
+    await page.evaluate(() => { SSG.screen = 'title'; SSG.W = null; SSG.save = null; SS.forgetBook(); });   // reopened from what's stored (a page reload drops storage in this harness)
+    const kept = await page.evaluate(() => { SSG.openMode('life'); return ['tiered-birdbath', 'rose-arbor', 'dress-form'].every(id => SSG.save.made.indexOf(id) >= 0); });
+    if (!kept) bad.push('reward pieces are not kept after reopening');
+    bad.push(...errors); await ctx.close();
+    report('rewards (spec 007 D): 24 pieces in 7 chapters at 3, 6 and 10 moments, every turn, Sandbox has them, Life unlocks them free with the New in your catalog card and Place it, Sandbox moments count, kept', bad);
+  }
+
+  // ---------- 6x. the other three neighbors' stories (spec 008, part B) ----------
+  {
+    const bad = [];
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-07-13&clock=10:00' });
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], DAY = 864e5;
+      const real = SS.now; let T = new Date(2026, 6, 13, 10).getTime(); SS.now = () => new Date(T);
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; G.save.coins = 0;
+      const V = k => SS.visitOf(G, k), due = () => SS.visitorDue(G);
+      // pacing: Dot first; each next neighbor once the one before has visited; one story visit a day
+      if (due() !== 'dot') out.push('Dot is not first: ' + due());
+      SS.forceKnock(G, 'dot'); SS.letIn(G); G.menu = null;
+      if (due() !== null) out.push('a second story visit the same day: ' + due());
+      T += DAY; if (due() !== 'dot') out.push('Marco and Jules come before Dot\'s first gig is done: ' + due());
+      V('dot').step = 1; if (due() !== 'marco-jules') out.push('Marco and Jules do not come after Dot\'s first gig: ' + due()); V('dot').step = 0;
+      if (SS.setLocked(G, SS.DEF.crib) !== true) out.push('the nursery set is not locked in Life before the story');
+      // each story from visit 1 to a finished home, with its pay and its set in two steps
+      const play = (who) => {
+        const res = [];
+        for (let st = 0; st < 4; st++) {
+          G.save.storyDay = null; V(who).last = null; SS.forceKnock(G, who); SS.letIn(G);
+          for (let n = 0; n < 12 && !G.menu.asking; n++) SS.visitNext(G);
+          const c0 = G.save.coins; SS.visitPick(G, 0);
+          if (!G.gig) { res.push(who + ' visit ' + (st + 1) + ' starts no gig'); return res; }
+          if (G.gig.outfit) {
+            const first = G.styleGig.name; SS.handInOutfit(G);
+            if (who === 'marco-jules' && (first !== 'JULES' || !G.styleGig || G.styleGig.name !== 'MARCO')) res.push('Marco and Jules\'s outfit gig does not dress Jules, then Marco');
+            for (let k = 0; k < 2 && G.menu && G.menu.kind === 'style'; k++) SS.handInOutfit(G);
+          } else SS.handIn(G);
+          if (!G.menu || G.menu.kind !== 'gigdone') { res.push(who + ' visit ' + (st + 1) + ' cannot be handed in'); return res; }
+          SS.gigDone(G);
+          const pay = G.save.coins - c0; if (pay !== (st === 3 ? 600 : 250)) res.push(who + ' visit ' + (st + 1) + ' pays ' + pay);
+          if (V(who).step !== st + 1) res.push(who + ' visit ' + (st + 1) + ' does not move the story on');
+          if (st === 1 && V(who).unlocked.length !== 1) res.push(who + ': visit 2 does not unlock the first piece of the set');
+          if (st === 3 && V(who).unlocked.length !== 4) res.push(who + ': the finished home does not unlock the rest of the set');
+        }
+        if (V(who).home !== 'done') res.push(who + '\'s home is not done');
+        return res;
+      };
+      ['dot', 'marco-jules', 'priya', 'theo'].forEach(k => out.push(...play(k)));
+      if (!SS.book().moments['all-stories']) out.push('Every neighbor\'s story finished is not a moment');
+      if (SS.setLocked(G, SS.DEF['loft-daybed'])) out.push('Theo\'s set is still locked after his story');
+      // after their stories, they keep coming with ordinary gigs
+      let ord = 0; for (let d = 0; d < 6; d++) { T += DAY; const w = due(); if (w) ord++; }
+      if (!ord) out.push('nobody drops by after the stories');
+      SS.forceKnock(G, 'marco-jules'); SS.letIn(G); G.menu.asking = true; SS.visitPick(G, 0);
+      if (!G.menu || G.menu.kind !== 'gig' || !G.menu.offers.length || SS.GIGS[G.menu.offers[0]].who !== 'mj') out.push('an ordinary visit from Marco and Jules does not offer their gig');
+      G.menu = null;
+      // they all come to parties once met
+      if (SS.partyGuests(G).length !== 4) out.push('the party guest list is not all four households: ' + SS.partyGuests(G).length);
+      // every chat line fits the dialog box, at both text sizes
+      [false, true].forEach(big => { SS.setBigText(big); Object.keys(SS.VISITORS).forEach(k => SS.VISITORS[k].story.forEach((st, i) => { SS.wrapChat(st.lines, 210).concat(SS.wrapChat(st.ask, 210)).forEach(l => { if (SS.vtw(l, 13) > 212) out.push(k + ' ' + i + ' has a line too wide: ' + l); }); })); });
+      SS.setBigText(false);
+      SS.now = real; G.changed(true); return out;
+    });
+    bad.push(...r);
+    // Sandbox: their sets are all there
+    const sb = await page.evaluate(() => { SSG.openMode('sandbox'); SSG.menu = null; return ['crib', 'loft-easel', 'tea-cart', 'biscuit-bed'].filter(id => SS.setLocked(SSG, SS.DEF[id])); });
+    if (sb.length) bad.push('Sandbox locks set pieces: ' + sb.join(', '));
+    bad.push(...errors); await ctx.close();
+    report('stories (spec 008 B): Marco and Jules, Priya and Theo from visit 1 to a finished home, 250 and 600 coins, their sets in two steps, the two-person outfit gig, pacing one a day in turn, ordinary visits after, parties, every line fits, Sandbox sets', bad);
+  }
+
+  // ---------- 6y. the street (spec 008, part C; mockups/neighborhood-v1) and Invite over (part E) ----------
+  {
+    const bad = [];
+    for (const [w, h] of [[375, 667], [320, 480]]) {
+      const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), w, h, q: '?date=2026-10-20&clock=15:30' });
+      const r = await page.evaluate(async (sz) => {
+        const G = SSG, out = [], wait = ms => new Promise(r => setTimeout(r, ms)), frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30))));
+        G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; G.save.coins = 0;
+        // the front door: Go outside
+        const fd = SS.frontDoor(G).seg; G.openBubble({ door: { f: 0, x: fd.x, y: fd.y, front: true } }, [100, 100]);
+        if (!G.bubble || G.bubble.actions[0].fx !== 'outside' || G.bubble.title !== 'FRONT DOOR') out.push(sz + ': the front door does not offer Go outside');
+        else G.doBubble(0);
+        if (!G.menu || G.menu.kind !== 'street') { out.push(sz + ': Go outside does not open the street'); return out; }
+        const P = SS.STREET_PLOTS, m = G.menu;
+        if (P.map(q => q.k === 'lot' ? q.size : q.who).join() !== 'LARGE,priya,SMALL,dot,sarah,mj,MEDIUM,theo') out.push('the street is not in the approved order');
+        if (P[m.sel].who !== 'sarah') out.push('she does not step out at her own home');
+        await frame(); G.hits.forEach(q => { if (!q.block && (q.x < -1 || q.x + q.w > G.W0 + 1 || q.y + q.h > G.H + 1)) out.push(sz + ': a button off the street screen'); });
+        // walking: a tap on Dot's home walks her there, then her card
+        SS.streetWalk(G, 3); if (m.to !== 3) out.push('a tap does not walk her to a home');
+        for (let i = 0; i < 40 && m.to !== null; i++) await frame();
+        if (!m.card || m.sel !== 3) out.push('she does not arrive at Dot\'s with her card');
+        await frame(); G.hits.forEach(q => { if (!q.block && (q.x < -1 || q.x + q.w > G.W0 + 1 || q.y + q.h > G.H + 1)) out.push(sz + ': a button off Dot\'s card'); });
+        // before visit 2 nobody answers; after it, Knock says hi and fires the moment
+        SS.sayHi(G, 'dot'); if (G.menu.kind !== 'street') out.push('Knock opens before their second visit');
+        const v = SS.visitOf(G, 'dot'); v.step = 2; v.pts = 3;
+        SS.sayHi(G, 'dot'); if (G.menu.kind !== 'visit' || !G.menu.hi) out.push('Knock does not say hi after visit 2');
+        for (let i = 0; i < 6 && G.menu.kind === 'visit'; i++) SS.visitNext(G);
+        if (!G.menu || G.menu.kind !== 'street') out.push('saying hi does not end back on the street');
+        if (!SS.book().moments['visit-neighbor']) out.push('First visit next door is not a moment');
+        // visit 4's ask opens their home: Redo home is the story's 600-coin gig; after it, free changes with her design kept
+        v.step = 3; v.last = null; G.save.storyDay = null; const back = G.menu; SS.forceKnock(G, 'dot'); SS.letIn(G); G.menu = back;
+        if (v.home !== 'open') out.push('visit 4 does not open Dot\'s home');
+        SS.redoHome(G, 'dot'); if (!G.gig || G.gig.offer.story !== 3) out.push('Redo home is not her story\'s big gig');
+        else { G.W.add({ id: 'wicker-chair', f: 0, x: G.W.ax + 1, y: G.W.ay + 1, r: 0, sw: 0 }); SS.handIn(G); SS.gigDone(G); }
+        if (G.save.coins !== 600 || v.home !== 'done') out.push('the redo does not pay 600 and finish her home: ' + G.save.coins + ' ' + v.home);
+        if (!(v.design || []).some(p => p.id === 'wicker-chair')) out.push('her design is not kept in Dot\'s home');
+        SS.redoHome(G, 'dot'); if (!G.gig || !G.W.pieces.some(p => p.id === 'wicker-chair')) out.push('going back to Dot\'s does not open her design');
+        else { SS.handIn(G); const c0 = G.save.coins; SS.gigDone(G); if (G.save.coins !== c0) out.push('changing Dot\'s home again pays'); }
+        // an empty lot: Build here
+        SS.openStreet(G); SS.streetWalk(G, 6); SS.streetArrive(G);
+        const acts = SS.streetActions(G, 6).map(a => a[0]); if (acts[0] !== 'BUILD HERE') out.push('an empty lot does not offer Build here: ' + acts);
+        SS.streetActions(G, 6)[0][1](); if (G.save.home !== 'lot-medium' || !G.build.on) out.push('Build here does not open Build on the medium lot');
+        SS.leaveBuild(G);
+        // back out, and home: Go in
+        SS.openStreet(G); if (SS.STREET_PLOTS[G.menu.sel].size !== 'MEDIUM') out.push('stepping out of the lot is not at the lot');
+        SS.streetWalk(G, 4); SS.streetArrive(G); SS.streetActions(G, 4)[0][1]();
+        if (G.menu || G.save.home !== 'philly') out.push('Go in does not bring her home');
+        // the D-pad walks and B steps back
+        SS.openStreet(G); SS.streetPress(G, 'right'); if (G.menu.sel !== 5) out.push('the D-pad does not walk along the street');
+        SS.streetArrive(G); SS.streetPress(G, 'b'); if (G.menu.card) out.push('B does not close the card'); SS.streetPress(G, 'b'); if (G.menu) out.push('B does not leave the street');
+        // Invite over: everyone she's met comes over
+        SS.openStreet(G); SS.streetWalk(G, 4); SS.streetArrive(G); SS.inviteOver(G);
+        if (!G.party || !G.party.invite || !G.party.queue.length || G.menu) out.push('Invite over does not bring the neighbors she\'s met');
+        G.party = null; G.changed(true); return out;
+      }, w + 'x' + h);
+      bad.push(...r);
+      // Sandbox: tapping the front door works too
+      const pt = await page.evaluate(() => { const G = SSG; G.openMode('sandbox'); G.menu = null; G.party = null; G.tray.open = false; G.walls = 'cut'; const s = SS.frontDoor(G).seg; G.floor = 0; const q = SS.vp(s.x + .5, s.y, 16); return G.toScreen(q[0], q[1]); });
+      await page.waitForTimeout(100); await tapAt(page, pt[0], pt[1]);
+      const sbx = await page.evaluate(() => SSG.bubble && SSG.bubble.title);
+      if (sbx !== 'FRONT DOOR') bad.push(w + 'x' + h + ': tapping the front door in Sandbox does not offer Go outside (' + sbx + ')');
+      if (w === 375) { await page.evaluate(() => { SSG.bubble = null; SS.openStreet(SSG); }); await page.waitForTimeout(200); await page.screenshot({ path: 'dist/screen-street-375x667.png' }); }
+      bad.push(...errors); await ctx.close();
+    }
+    report('the street (spec 008 C, E): Go outside from the front door, the approved order, walking by tap and D-pad, cards, Knock after visit 2 and the moment, Redo home for 600 then free with her design kept, Build here, Go in, Invite over, fits at 375 and 320, Sandbox door', bad);
+  }
+
+  // ---------- 6z. the sleep outfit (spec 002, part F; spec 006) ----------
+  {
+    const bad = [];
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-07-13&clock=23:30' });
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], wait = ms => new Promise(r => setTimeout(r, ms));
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; await wait(1200);
+      const top = who => (SS.sleepTime(G) && !(G.menu && G.menu.kind === 'style') ? SS.sleepOutfitOf(G, who) : SS.outfitOf(G, who)).top.id;
+      if (!SS.sleepTime(G)) out.push('11:30 PM is not sleep time in Life');
+      if (top('sarah') !== 'plain-tee' || top('keegan') !== 'plain-tee') out.push('they are not in their sleep outfits late at night');
+      if (SS.mapWear(G, 'sarah').k === SS.wearDesc(SS.outfitOf(G, 'sarah'), SS.hairColors(G, 'sarah'), 'sarah').k) out.push('the map does not show the sleep outfit late at night');
+      // the moon on the Style screen edits the sleep outfit only
+      SS.openStyle(G, 'sarah'); await wait(100);
+      const moon = G.hits.find(h => /SLEEP OUTFIT/.test(h.fn.toString()));
+      if (!moon) out.push('no sun and moon on the Style screen'); else moon.fn();
+      if (!G.menu.sleep) out.push('the moon does not switch to the sleep outfit');
+      const day0 = JSON.stringify(G.save.style.sarah);
+      SS.outfitOf(G, 'sarah').top = { id: 'mauve-tee', sw: 0 }; G.changed(true);
+      if (G.save.sleep.sarah.top.id !== 'mauve-tee' || JSON.stringify(G.save.style.sarah) !== day0) out.push('editing the sleep outfit changes the everyday one');
+      G.menu = null;
+      // daytime: the everyday outfit; in bed: the sleep one
+      const real = SS.now; SS.now = () => new Date(2026, 6, 14, 14, 0); G.look = SS.look(SS.now(), 'life');
+      if (SS.sleepTime(G)) out.push('2 PM is sleep time');
+      G.sleeping = true; if (!SS.sleepTime(G)) out.push('asleep in bed is not sleep time'); G.sleeping = false;
+      SS.now = real;
+      // Sandbox: no pajamas just for the hour
+      G.openMode('sandbox'); G.menu = null; G.look = SS.look(SS.now(), 'sandbox'); if (SS.sleepTime(G)) out.push('Sandbox changes clothes by the hour');
+      G.openMode('life'); G.menu = null; G.changed(true); return out;
+    });
+    bad.push(...r);
+    await page.evaluate(() => { SSG.screen = 'title'; SSG.W = null; SSG.save = null; SS.forgetBook(); });   // reopened from what's stored (a page reload drops storage in this harness)
+    if (!(await page.evaluate(() => { SSG.openMode('life'); return SSG.save.sleep && SSG.save.sleep.sarah.top.id === 'mauve-tee'; }))) bad.push('the sleep outfit is not kept');
+    bad.push(...errors); await ctx.close();
+    report('the sleep outfit (spec 002 F, 006): worn late at night and in bed in Life, the moon on the Style screen edits it alone, not in Sandbox, kept', bad);
+  }
+
+  // ---------- 6aa. real friends and family, and people she makes, as visitors (spec 008, part D) ----------
+  {
+    const bad = [];
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-07-13&clock=12:00' });
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30))));
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null;
+      const real = SS.realPeople(); if (real.length < 2) out.push('the placeholder has under 2 real people');
+      // a placeholder real person knocks, chats from their own pool, and brings a small gig of theirs
+      const key = 'rp-' + real[0].id; SS.forceKnock(G, key); await frame();
+      SS.letIn(G); if (!G.menu || G.menu.kind !== 'visit' || G.menu.story) out.push('a real person\'s visit is not an ordinary chat');
+      else if (!G.menu.lines.some(l => real[0].pool.some(q => l.indexOf(q.split(' ')[0]) >= 0))) out.push('a real person does not chat from their own pool');
+      await frame();
+      for (let i = 0; i < 6 && !G.menu.asking; i++) SS.visitNext(G); SS.visitPick(G, 0);
+      if (!G.menu || G.menu.kind !== 'gig' || !G.menu.offers.every(k => SS.GIGS[k].who === key)) out.push('a real person does not offer their own small gig');
+      G.menu = null;
+      // they come by on their own now and then (no story)
+      const real0 = SS.now; let T = new Date(2026, 6, 13, 12).getTime(); SS.now = () => new Date(T);
+      ['dot', 'marco-jules', 'priya', 'theo'].forEach(k => { const v = SS.visitOf(G, k); v.step = 4; v.home = 'done'; });
+      const seen = {}; for (let d = 0; d < 20; d++) { T += 864e5; const w = SS.visitorDue(G); if (w) seen[w] = 1; }
+      if (!Object.keys(seen).some(k => k.indexOf('rp-') === 0)) out.push('real people never drop by: ' + Object.keys(seen));
+      // a person she made, once they live in a home she built, drops by with a gig
+      G.save.people = [{ id: 'p1', name: 'Robin', look: { face: 'oval', eyes: 'round', skin: 2 }, outfit: { hair: 'bob', shade: 1, top: { id: 'plain-tee', sw: 0 }, bottom: { id: 'straight-jeans', sw: 0 } } }];
+      if (SS.extraVisitors(G).indexOf('mp-p1') >= 0) out.push('a made person with no home visits');
+      G.save.people[0].home = 'lot-small';
+      if (SS.extraVisitors(G).indexOf('mp-p1') < 0) out.push('a made person living in a built home does not visit');
+      SS.forceKnock(G, 'mp-p1'); SS.letIn(G); await frame(); for (let i = 0; i < 6 && !G.menu.asking; i++) SS.visitNext(G); SS.visitPick(G, 0);
+      if (!G.menu || G.menu.kind !== 'gig' || SS.GIGS[G.menu.offers[0]].who !== 'mp-p1') out.push('a made person does not drop by with a gig');
+      else { SS.acceptGig(G, G.menu.offers[0]); SS.handIn(G); await frame(); SS.gigDone(G); if (G.gig) out.push('a made person\'s gig does not finish'); }
+      SS.now = real0; G.menu = null; G.changed(true); return out;
+    });
+    bad.push(...r);
+    // the repo holds placeholders only (spec 007, Privacy)
+    const ph = require('fs').readFileSync(path.join(__dirname, '..', 'private.example.js'), 'utf8');
+    if (!/PLACEHOLDER/.test(ph) || !/people: \[/.test(ph)) bad.push('the private placeholder does not describe real people');
+    bad.push(...errors); await ctx.close();
+    report('real people (spec 008 D): placeholder friends and family knock, chat from their own pool and bring small gigs now and then; a made person in a built home drops by with a gig; placeholders only', bad);
+  }
+
+  // ---------- 6ab. Challenges (spec 010; mockups/challenges-v1) ----------
+  {
+    const bad = [];
+    for (const [w, h] of [[375, 667], [320, 480]]) {
+      const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), w, h, q: '?date=2026-07-13&clock=12:00' });
+      const r = await page.evaluate(async (sz) => {
+        const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30))));
+        G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.save.coins = 321; G.changed(true); const lifeCoins = G.save.coins;
+        G.openMode('sandbox'); G.menu = null; const sbN = G.W.pieces.length;
+        // the board from the title, all 14 open
+        G.screen = 'title'; SS.openChallenges(G); await frame();
+        if (!G.menu || G.menu.kind !== 'board') { out.push(sz + ': Challenges does not open the board'); return out; }
+        if (SS.CHALLENGES.length !== 14) out.push('not 14 challenges');
+        G.hits.forEach(q => { if (!q.block && (q.x < -1 || q.x + q.w > G.W0 + 1 || q.y + q.h > G.H + 1)) out.push(sz + ': a button off the board'); });
+        if (!G.hits.some(q => /startChallenge/.test(q.fn.toString()))) out.push('no Start on the board');
+        const W = () => G.W, add = (id, x, y, r) => { const q = { id, f: 0, x: G.W.ax + x, y: G.W.ay + y, r: r || 0, sw: 0 }; if (G.W.check(q).ok) { G.W.add(q); return true; } return false; };
+        const stars = () => SS.challengeCheck(G, G.chal).stars;
+        // 1: the twist checked live, then 3 stars with both rewards
+        SS.startChallenge(G, 1); await frame();
+        if (!G.gig || !G.hits.some(q => /challengeHandIn/.test(q.fn.toString()))) out.push(sz + ': no challenge banner with Hand in');
+        add('loveseat', 1, 3); add('floor-lamp', 0, 0);
+        G.W.add({ id: 'framed-print', f: 0, wall: [G.W.ax + 3, G.W.ay, 'x'], side: 1 });
+        if (SS.challengeCheck(G, G.chal).tw.ok) out.push('the fireplace twist is met with no fireplace');
+        add('stone-fireplace', 2, 0); add('knit-throw', 4, 2); add('knit-throw', 5, 2);
+        if (SS.challengeCheck(G, G.chal).tw.rows[1][1] !== 'Throws 2 of 3') out.push('the throws count does not show 2 of 3: ' + SS.challengeCheck(G, G.chal).tw.rows[1][1]);
+        add('knit-throw', 4, 4); add('wool-rug', 2, 2) || add('round-rug', 2, 2);
+        const ck1 = SS.challengeCheck(G, G.chal); if (!ck1.tw.ok || !ck1.base.ok) out.push('challenge 1 is not met: ' + JSON.stringify(ck1));
+        SS.handIn(G); await frame();
+        if (!G.menu || G.menu.kind !== 'chalres') out.push('Hand in does not show the result card');
+        else { if (G.menu.stars < 2) out.push('a met twist rates under 2 stars'); if (!SS.challengeOwns('stone-fireplace')) out.push('the first finish does not give its piece'); if (G.menu.stars === 3 && !SS.challengeOwns('ribbon-1')) out.push('3 stars do not give the ribbon'); }
+        SS.challengeDone(G); if (!G.menu || G.menu.kind !== 'board' || G.gig) out.push('Done does not go back to the board');
+        if (SS.challengeRec(1).best < 2) out.push('the best stars are not kept');
+        // only the best counts
+        SS.startChallenge(G, 1); G.W.pieces.slice().forEach(p => G.W.remove(p)); SS.handIn(G); SS.challengeDone(G);
+        if (SS.challengeRec(1).best < 2) out.push('a worse try lowers the best stars');
+        // 3: the budget, 14: the piece limit
+        SS.startChallenge(G, 3); G.W.pieces.slice().forEach(p => G.W.remove(p)); add('loveseat', 1, 3); add('floor-lamp', 0, 0); add('bookshelf', 3, 0);
+        const sp = G.W.pieces.reduce((a, p) => a + (SS.DEF[p.id].price || 0), 0);
+        if (SS.challengeCheck(G, G.chal).tw.ok !== (sp <= 800)) out.push('the budget twist is wrong at ' + sp);
+        SS.challengeSaveLeave(G);
+        // save and leave keeps the work; starting again brings it back
+        SS.startChallenge(G, 3); if (G.W.pieces.length !== 3) out.push('Save and leave does not keep the work in progress: ' + G.W.pieces.length); SS.challengeSaveLeave(G);
+        SS.startChallenge(G, 14); G.W.pieces.slice().forEach(p => G.W.remove(p)); for (let i = 0; i < 9; i++) add('small-succulent', i % 4, 1 + Math.floor(i / 4));
+        if (SS.challengeCheck(G, G.chal).tw.ok) out.push('9 pieces meet the 8-piece limit'); SS.challengeSaveLeave(G);
+        // 7: her three old pieces start in the room and must stay
+        SS.startChallenge(G, 7); const keep = SS.challengeCheck(G, G.chal).tw.ok; G.W.remove(G.W.pieces.find(p => p.id === 'kitchen-stool'));
+        if (!keep || SS.challengeCheck(G, G.chal).tw.ok) out.push('challenge 7\'s three old pieces are not checked'); SS.challengeSaveLeave(G);
+        // 8: a yard, with string lights and seats for six
+        SS.startChallenge(G, 8); if (SS.catalogTabs(G)[0] !== SS.YARD_TABS[0] || G.W.rooms[0] && Object.keys(G.W.rooms[0]).length) out.push('the garden party is not an empty yard with yard tabs');
+        ['lights-bench', 'garden-bench', 'bistro-set', 'light-post', 'birdbath'].forEach((id, i) => add(id, (i % 2) * 3, Math.floor(i / 2) * 2));
+        const ck8 = SS.challengeCheck(G, G.chal); if (!ck8.tw.ok) out.push('string lights and six seats are not met: ' + JSON.stringify(ck8.tw.rows)); SS.challengeSaveLeave(G);
+        // 9: an outfit on Sarah, something red
+        SS.startChallenge(G, 9); if (!G.styleGig || G.menu.kind !== 'style') out.push('an outfit challenge does not open Style');
+        const red = SS.CLOTHES.find(c => c.slot === 'top' && c.sw.some(x => /^#(d2|e4|c8|b8)[0-5]/i.test(x[1])));
+        if (red) { G.styleGig.outfit.top = { id: red.id, sw: red.sw.findIndex(x => /^#(d2|e4|c8|b8)[0-5]/i.test(x[1])) }; if (!SS.challengeCheck(G, G.chal).tw.ok) out.push('a red top is not something red: ' + red.id); }
+        SS.handInOutfit(G); if (!G.menu || G.menu.kind !== 'chalres') out.push('handing in an outfit challenge shows no result'); SS.challengeDone(G);
+        // 12: matching pajamas on both
+        SS.startChallenge(G, 12); const pj = { id: 'christmas-pajamas', sw: 0 }; G.styleGig.outfit.dress = pj; delete G.styleGig.outfit.top; delete G.styleGig.outfit.bottom; SS.handInOutfit(G);
+        if (!G.styleGig || G.styleGig.name !== 'SARAH') out.push('matching pajamas does not dress both');
+        else { G.styleGig.outfit.dress = { id: 'christmas-pajamas', sw: 0 }; delete G.styleGig.outfit.top; delete G.styleGig.outfit.bottom; if (!SS.challengeCheck(G, G.chal).tw.ok) out.push('matching pajamas do not match'); G.styleGig.outfit.dress = { id: 'christmas-pajamas', sw: 1 }; if (SS.challengeCheck(G, G.chal).tw.ok) out.push('different colors still match'); SS.handInOutfit(G); SS.challengeDone(G); }
+        // her homes and coins are never touched; her Life catalog gets the reward
+        if (G.W.pieces.length !== sbN) out.push('a challenge changed her Sandbox home');
+        SS.leaveBoard(G); G.openMode('life'); G.menu = null;
+        if (G.save.coins !== lifeCoins) out.push('a challenge changed her coins');
+        if (!G.catalogList('decor').items.some(it => it.id === 'stone-fireplace')) out.push('the reward is not in her Life catalog');
+        G.changed(true); return out;
+      }, w + 'x' + h);
+      bad.push(...r);
+      if (w === 375) { await page.evaluate(() => { SSG.screen = 'title'; SS.openChallenges(SSG); }); await page.waitForTimeout(200); await page.screenshot({ path: 'dist/screen-challenges-375x667.png' }); }
+      bad.push(...errors); await ctx.close();
+    }
+    report('challenges (spec 010): the board from the title, 14 open, twists checked live (fireplace and throws, budget, piece limit, old pieces, string lights and seats, red, matching), stars and best only, rewards into Life, save and leave, an empty yard, outfits, homes and coins untouched, fits at 375 and 320', bad);
+  }
+
   // ---------- 7. test saves ----------
   {
     const dir = path.join(__dirname, '..', 'test-saves'), bad = [];
@@ -1658,7 +2753,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     const { ctx, page, errors } = await fresh({ scale: 1, init: () => localStorage.setItem('ss.gift', '1') });
     const url2 = await page.evaluate(() => {
       const defs = SS.CATALOG, cw = 96, ch = 104, cols = 4 * 2, cv = document.createElement('canvas');
-      const extra = 5 * ch;
+      const extra = 8 * ch;
       cv.width = Math.max(cols * cw, 900); cv.height = Math.ceil(defs.length / 2) * ch + extra; const c = cv.getContext('2d');
       c.fillStyle = '#2a1b24'; c.fillRect(0, 0, cv.width, cv.height);
       defs.forEach((d, i) => {
@@ -1684,6 +2779,15 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       // the neighbors (neighbors-v1): front, walk, walk, back, back walking, then Biscuit's three frames both ways
       [['dot', 'marco', 'jules'], ['theo', 'priya']].forEach((row, j) => { x = 4; row.forEach(who => [['stand', false], ['walk1', false], ['walk2', false], ['stand', true], ['walk1', true]].forEach(([pose, back]) => { SS.neighbor(c, who, x + 12, y / 2 + 192 + j * 50, { pose, back, t: 0 }); x += 24; })); });
       x += 6; [0, 1, 2].forEach(f => [false, true].forEach(flip => { SS.neighbor(c, 'biscuit', x + 14, y / 2 + 242, { pose: ['stand', 'walk1', 'walk2'][f], flip, t: 0 }); x += 30; }));
+      // part F (Dec 1 sweep): the outfits from Style on the map: stand, walk away, turned, sit, sit from behind, cross-legged, phone, lying
+      SSG.openMode('sandbox'); const st = SSG.save.style = {};
+      const OUT = { sarah: [{ hair: 'bob', top: { id: 'lilac-hoodie', sw: 0 }, bottom: { id: 'pleated-skirt', sw: 1 }, shoes: { id: 'canvas-high-tops', sw: 1 }, hat: { id: 'black-cap', sw: 1 } }, { hair: 'curls', dress: { id: 'pink-slip-dress', sw: 0 }, coat: { id: 'long-wool-coat', sw: 0 }, shoes: { id: 'tan-suede-boots', sw: 2 } }],
+        keegan: [{ hair: 'crop', shade: 5, top: { id: 'orange-rocks-tee', sw: 2 }, bottom: { id: 'straight-jeans', sw: 2 }, shoes: { id: 'tan-suede-boots', sw: 1 }, hat: { id: 'black-cap', sw: 0 } }, { hair: 'bald', top: { id: 'lilac-hoodie', sw: 1 }, coat: { id: 'long-wool-coat', sw: 1 }, bottom: { id: 'straight-jeans', sw: 1 } }] };
+      [['sarah', 0], ['sarah', 1], ['keegan', 0], ['keegan', 1]].forEach(([who, n], j) => {
+        st[who] = OUT[who][n]; const look = SS.mapWear(SSG, who); x = 4 + (j % 2) * 230; const yy = y / 2 + 300 + Math.floor(j / 2) * 56;
+        [{ pose: 'stand' }, { pose: 'walk1', back: true }, { pose: 'walk2', flip: true }, { pose: 'sit', seatH: 13, sit: 'front' }, { pose: 'sit', seatH: 13, sit: 'back' }, { pose: 'sit', seatH: 4 }, who === 'sarah' ? { pose: 'stand', arms: 'phone' } : null].forEach(o => { if (!o) return; SS.person(c, who, x + 12, yy - (o.pose === 'sit' ? o.seatH : 0), Object.assign({ look, t: 0 }, o)); x += 26; });
+        SS.person(c, who, x + 26, yy, { pose: 'lie', look });
+      });
       c.restore();
       return cv.toDataURL();
     });

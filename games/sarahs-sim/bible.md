@@ -37,6 +37,10 @@ In build priority order. Everything is aimed at Dec 25, 2026. Challenges mode is
   Done Nov 28: Nina's wallpaper is in, as a fixed paper on the dining nook's walls. It joins the Paper tool's list when the Build screen is built.
 - [x] Sitting (Keegan, Nov 29): the Developer rebuilds how people sit from `mockups/sit-v1` (approved Nov 29) and the Sitting rules in Homes and people. It replaces the Nov 26 sitting drawing.
   Done Nov 29: people sit as `sit-v1` draws: from the front on sofas, armchairs and the window seat; from behind at a desk or table, with the chair turned to face it; cross-legged on a floor cushion. Nobody sits taller than they stand.
+- [ ] Action poses, batch 1 (Keegan, Dec 2): the Developer builds Hug, Kiss, Eat at the table, Pet a cat and Treat a cat from `mockups/action-poses-v1` (approved Dec 2) and the Action poses rules in Homes and people. They replace the bubbles-only versions. Batches 2 (Read, Paint, Snack, Open a gift) and 3 (the cats' bowl, the litter box, Keegan's idle life) follow once they are drawn and approved.
+- [ ] Action poses, batch 2 (Keegan, Dec 2): the Developer builds Read at a bookshelf, Paint and Seasonal craft at the easel, Snack at the fridge and Open a gift from `mockups/action-poses-v2` (approved Dec 2) and the Action poses rules in Homes and people. They replace the still book, the 1-pixel brush, the bubbles-only snack and the gift that shows no action.
+- [ ] Action poses, batch 3 (Keegan, Dec 2): the Developer builds Fill the cats' bowl, Scoop the litter, and Keegan's idle life (stirring at the stove, typing at the desk, gaming on the sofa with a controller and the TV on, reading with the v2 book) from `mockups/action-poses-v3` (approved Dec 2) and the Action poses rules in Homes and people.
+- [ ] Neighbors' special sets (Keegan, Dec 2): the Developer adds the soft nursery, artist loft and cozy calm pieces from `mockups/sets-v1` (approved Dec 2) to the catalog, unlocked by each neighbor's story, and swaps in the redrawn potting bench and wicker chair for Dot's set.
 - [x] Gameplay: what keeps her coming back beyond designing (Nov 25). See Play.
 - [x] Life mode: prices, coin pay for gigs and chores, and the special sets (the day, needs, job and unlocks are set, see Play).
   Done Nov 25: coins and prices drafted in Play, Life mode, sets in Memory book and Visitors.
@@ -102,6 +106,9 @@ Every screen you can see, in play order (`studio-bible/studio.md`, Screen list).
 | Challenges | Pick a challenge and see how you did | `specs/010-challenges.md` | `challenges-v1` (approved Nov 26, 2026) |
 | Start menu | Save, homes, people, quit to title | `specs/001-home-and-decorating.md` | `start-menu-v1` (approved Nov 25, 2026) |
 | Sitting (on any home screen) | Keegan, Sarah and visitors sitting on sofas, chairs, desks, tables and floor cushions | `specs/001-home-and-decorating.md` | `sit-v1` (approved Nov 29, 2026) |
+| Action poses, batch 1 (on any home screen) | Hug, kiss, eat at the table, pet and treat a cat | `specs/006-life-mode.md` | `action-poses-v1` (approved Dec 2, 2026) |
+| Action poses, batch 2 (on any home screen) | Read, paint and seasonal craft, snack at the fridge, open a gift | `specs/006-life-mode.md` | `action-poses-v2` (approved Dec 2, 2026) |
+| Action poses, batch 3 (on any home screen) | Fill the cats' bowl, scoop the litter, Keegan's idle life | `specs/006-life-mode.md` | `action-poses-v3` (approved Dec 2, 2026) |
 
 ## Overview
 
@@ -380,6 +387,22 @@ Set Nov 25, 2026 (Keegan): **client briefs with a twist.** A client wants a room
     - **From behind** (at a desk or table): the back of the head and shirt, elbows out, hands on the desk. The desk chair's back covers the lower back, and the legs are hidden under the desk.
     - **Low seats** (floor cushion, rug): cross-legged, knees out wide, a shoe tucked at each knee.
     - **What covers them:** a table or desk nearer the camera covers their lap. The seat they sit in never covers them, arms and back included, except a desk chair's back seen from behind.
+  - **Action poses** (Keegan, Dec 2; `mockups/action-poses-v1`): a Life action shows on the body, not only in a bubble. The same people as standing, in whatever Style outfit they wear, with only what the action needs redrawn (arms, legs, eyes).
+    - **Never taller:** like sitting, a pose stays inside the standing size.
+    - **Four views:** each pose has a front drawing and a back drawing, and the other two views are those flipped, like walking.
+    - **Clothes follow the parts:** a reaching arm keeps the top's sleeve color (all the way down for long sleeves, hoodies and coats, a short way for a tee, none for a slip dress). Knees and legs take the bottoms, a skirt drapes over the knees, and feet take the shoes.
+    - **Hug and kiss:** one picture of the pair. The one farther away faces the camera, and the nearer one has their back to it. Their heads touch, and the farther one's hands meet on the nearer one's back. The kiss is the hug drawn closer: they lean in, a heart pops, and her foot kicks up behind her, then they lean back out. Tasteful, never more (Romance).
+    - **Eat:** the table sit, with a fork going to the mouth and a chew between bites. The plate goes full, half, then crumbs, and leaves when she gets up.
+    - **Pet and treat a cat:** she kneels, one knee down, 4 px lower than standing, with the cat beside her on the side she faces. Petting: the cat shuts its eyes, leans into her hand and shows purr lines, because the game has no sound. Treat: her hand holds out a treat, the cat eats it and licks.
+    - **Read** (`action-poses-v2`): she takes a book from the shelf, which shows a gap until she puts it back. A reach for a shelf stops at shoulder height. From the front she holds the book open at her chest with her eyes lowered, and a page turns now and then. From behind she faces the shelf with her head bowed.
+    - **Paint and seasonal craft:** the brush hand dabs and the other hand holds a palette. From the front she stands behind the easel and you see the back of the canvas. From behind you see the picture fill in, in 3 stages. A seasonal craft uses the same pose with a holiday picture.
+    - **Snack:** the fridge door swings out, the inside lights up and light spills on the floor, so the open door shows without sound. She leans in and reaches in, the door shuts, then she eats the snack standing, in 3 stages.
+    - **Open a gift:** she kneels at the box, tugs the ribbon, the lid pops off with a sparkle and lands beside it, and she holds up what was inside with happy eyes. Props such as the lid and sparkles may rise above her head; she never does.
+    - **Fill the cats' bowl** (`action-poses-v3`): she kneels with the kibble bag tipped over the bowl, kibble falls in a short stream, and the bowl fills in 3 steps. A cat comes and waits.
+    - **Scoop the litter:** she kneels at the box. The scoop dips, lifts a clump and drops it in a little bag in her other hand. The clumps go one by one, and the litter ends smooth.
+    - **Keegan's idle life:** at the stove he stirs the pot round and round, steam rises and the burner glows. At the desk he uses the desk sit with tapping forearms, and text appears on the screen. On the sofa he uses the sofa sit with a controller at his lap, and the TV turns on while he plays. He reads with the v2 book. In bed he keeps the lying pose.
+    - **The TV** has an on state (a picture and a glow on the floor) used whenever someone watches or games, and it turns off when they stop.
+    - **The progress bar** sits over the highest head: centered over the pair for hug and kiss, and over her lowered head when she kneels.
 - **Other homes** (Keegan, Nov 25): she builds them from scratch on empty lots: walls, doors and rooms, then furniture.
 - **Room size:** rooms and homes can be much bigger than one screen. The approved mockup shows one 10 × 10 tile room only because it fits the screen; the view scrolls over bigger homes. How it scrolls and zooms is set in Building.
 

@@ -12,6 +12,7 @@
   // ---------- favorites ----------
   SS.favorites = function () { try { return JSON.parse(SS.store.get('favorites') || '[]'); } catch (e) { return []; } };
   function saveFavs(list) { SS.store.set('favorites', JSON.stringify(list)); }
+  SS.saveFavs = saveFavs;
   var WORDS = ['Cozy', 'Sunny', 'Snug', 'Sweet', 'Dreamy', 'Happy', 'Quiet', 'Lovely'];
   // the room a lot tile is in, with its tiles and the corner they start from
   SS.roomAt = function (G, f, x, y) {
@@ -109,8 +110,18 @@
       hit(tx, y + 22, tw, 13, function () { m.tab = i === 0 ? 'rooms' : 'outfits'; m.page = 0; m.cur = 0; });
     });
     var gy = y + 40, gw = (w - 18) / 2;
-    if (m.tab === 'outfits') {
-      SS.vt('Outfit favorites come with Style:', W / 2, gy + 20, P.soft, 11, 'center'); SS.vt('save one with the heart there.', W / 2, gy + 32, P.soft, 11, 'center');
+    if (m.tab === 'outfits') { // favorites-v1 frame 3: each look on its person, the name and who it was saved on; pick, then a person
+      var outs = all.map(function (f, i) { return { fav: f, i: i }; }).filter(function (o) { return o.fav.kind === 'outfit'; });
+      var per2 = rows * 2, pages2 = Math.max(1, Math.ceil(outs.length / per2)); m.page = Math.min(m.page, pages2 - 1); m.cur = Math.max(0, Math.min(m.cur, outs.length - 1));
+      if (!outs.length) { SS.vt('Save a look with the heart', W / 2, gy + 20, P.soft, 11, 'center'); SS.vt('on the Style screen.', W / 2, gy + 32, P.soft, 11, 'center'); }
+      outs.slice(m.page * per2, m.page * per2 + per2).forEach(function (it, j) {
+        var k = m.page * per2 + j, tx = x + 6 + (j % 2) * (gw + 6), ty = gy + Math.floor(j / 2) * (tileH + 6), sel = k === m.cur;
+        R(tx, ty, gw, tileH, sel ? '#fde3ea' : P.cell); if (sel) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(tx, ty, gw, tileH); c.lineWidth = 1; }
+        c.imageSmoothingEnabled = false; c.drawImage(SS.outfitPicture(it.fav, Math.round(gw - 6), 36), tx + 3, ty + 3);
+        txt(it.fav.name.toUpperCase().slice(0, 18), tx + 3, ty + 43, P.ink, 4); txt(it.fav.who || '', tx + 3, ty + 52, P.soft, 4);
+        hit(tx, ty, gw, tileH, function () { m.cur = k; SS.pickOutfitFavorite(G, it.i); });
+      });
+      if (pages2 > 1) { SS.vt((m.page + 1) + ' / ' + pages2, x + w - 10, y + h - 15, P.soft, 10, 'right'); }
     } else {
       var items = all.map(function (f, i) { return { fav: f, i: i }; }).filter(function (o) { return o.fav.kind === 'room'; }).concat([{ save: true }]);
       var per = rows * 2, pages = Math.max(1, Math.ceil(items.length / per)); m.page = Math.min(m.page, pages - 1); m.cur = Math.min(m.cur, items.length - 1);
@@ -132,18 +143,21 @@
       if (pages > 1) { SS.vt((m.page + 1) + ' / ' + pages, x + w - 10, y + h - 15, P.soft, 10, 'right'); }
     }
     SS.backHint(x + 8, y + h - 16); hit(x + 4, y + h - 18, 60, 16, function () { G.menu = { kind: 'start', cur: 3 }; });
-    if (m.tab === 'rooms') txt('PICK, THEN TAP A ROOM', x + w - 8, y + h - 13, P.soft, 4, 'right');
+    txt(m.tab === 'rooms' ? 'PICK, THEN TAP A ROOM' : 'PICK, THEN A PERSON', x + w - 8, y + h - 13, P.soft, 4, 'right');
   };
   SS.favPress = function (G, k) {
-    var m = G.menu, items = SS.favorites().filter(function (f) { return f.kind === 'room'; }).length + 1;
+    var m = G.menu, items = m.tab === 'outfits' ? Math.max(1, SS.favorites().filter(function (f) { return f.kind === 'outfit'; }).length) : SS.favorites().filter(function (f) { return f.kind === 'room'; }).length + 1;
     if (k === 'b' || k === 'start') { G.menu = { kind: 'start', cur: 3 }; return; }
     if (k === 'left' || k === 'right') { if (m.tab === 'outfits' && k === 'left') { m.tab = 'rooms'; return; } if (m.tab === 'rooms' && k === 'right' && m.cur % 2 === 1) { m.tab = 'outfits'; return; } m.cur = Math.max(0, Math.min(items - 1, m.cur + (k === 'left' ? -1 : 1))); }
     if (k === 'up') m.cur = Math.max(0, m.cur - 2); if (k === 'down') m.cur = Math.min(items - 1, m.cur + 2);
     var per = 2 * Math.max(1, Math.min(3, Math.floor((G.H - 130) / 68))); m.page = Math.floor(m.cur / per);
+    if (k === 'a' && m.tab === 'outfits') { var ol = SS.favorites().map(function (f, i) { return { f: f, i: i }; }).filter(function (o) { return o.f.kind === 'outfit'; }); if (ol[m.cur]) SS.pickOutfitFavorite(G, ol[m.cur].i); }
     if (k === 'a' && m.tab === 'rooms') { var list = SS.favorites().map(function (f, i) { return { f: f, i: i }; }).filter(function (o) { return o.f.kind === 'room'; }); if (m.cur >= list.length) SS.startSaveRoom(G); else SS.pickFavorite(G, list[m.cur].i); }
   };
   // picked: the menu closes, a banner shows it, and the room she taps fills (the one in the middle of the view glows)
   SS.pickFavorite = function (G, i) { G.menu = null; G.favUse = { i: i }; };
+  // an outfit favorite from the Start menu: then pick a person (the People list), and Style opens on them wearing it (spec 002 E)
+  SS.pickOutfitFavorite = function (G, i) { if (G.away || G.gig) { G.toast('DRESS UP AT HOME', 1400, 'Outfits go on at home.'); return; } G.menu = { kind: 'people', cur: 0, outfit: i }; };
   SS.startSaveRoom = function (G) { G.menu = null; G.favUse = { save: true }; };
   SS.favCancel = function (G) { G.favUse = null; };
   SS.favTap = function (G, tl) {
@@ -188,7 +202,7 @@
   SS.cameraFrame = function (G, W, H) { var top = 40, bottom = H - 64; return { x: 8, y: top, w: W - 16, h: Math.max(60, bottom - top) }; };
   SS.drawCamera = function (G, W, H) {
     var c = G.c, C = G.camera, fr = SS.cameraFrame(G, W, H), hit = function (x, y, w, h, fn) { G.hits.push({ x: x, y: y, w: w, h: h, fn: fn }); };
-    if (C.shot) return drawShot(G, W, H, C.shot);
+    if (C.shot) return drawShot(G, W, H, C.shot, function () { G.camera = null; });
     // everything outside the picture darkens; corner marks and a faint thirds grid show exactly what she'll get
     c.fillStyle = 'rgba(20,12,18,.78)'; c.fillRect(0, 0, W, fr.y); c.fillRect(0, fr.y + fr.h, W, H - fr.y - fr.h); c.fillRect(0, fr.y, fr.x, fr.h); c.fillRect(fr.x + fr.w, fr.y, W - fr.x - fr.w, fr.h);
     c.fillStyle = 'rgba(255,255,255,.12)'; [1, 2].forEach(function (k) { c.fillRect(fr.x + Math.round(fr.w * k / 3), fr.y, 1, fr.h); c.fillRect(fr.x, fr.y + Math.round(fr.h * k / 3), fr.w, 1); });
@@ -218,10 +232,15 @@
     var sc = small.getContext('2d'); sc.imageSmoothingEnabled = false; sc.drawImage(out, 0, 0, small.width, small.height);
     var d = SS.now(), shot = { img: out, small: small.toDataURL('image/png'), t0: performance.now(), date: d.getTime(), saved: null, name: G.W.home.name };
     G.camera.shot = shot;
-    var file = (G.W.home.name || 'our-place').toLowerCase().replace(/[^a-z]+/g, '-') + '-' + d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) + '.png';
-    shot.file = file;
+    SS.keepShot(G, shot, G.W.home.name || 'our-place');
+  };
+  // a picture just taken (the room camera, or the Style camera, spec 002 part E): to her phone through the share sheet, and a
+  // small copy into the memory book's Photos (up to 60; it asks before the oldest goes)
+  SS.keepShot = function (G, shot, name) {
+    var d = new Date(shot.date);
+    shot.file = String(name).toLowerCase().replace(/[^a-z]+/g, '-') + '-' + d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) + '.png';
     var keepIt = function () { SS.addPhoto(G, shot); };
-    if (SS.book().photos.length >= 60) G.confirm = { title: 'THE BOOK IS FULL', text: 'The memory book keeps 60 photos. Put this one in place of the oldest?', options: ['NOT THIS ONE', 'REPLACE'], cur: 0, pick: function (i) { if (i === 1) { SS.book().photos.shift(); keepIt(); } } };
+    if (SS.book().photos.length >= 60) G.confirm = { title: 'THE BOOK IS FULL', text: 'The memory book keeps 60 photos. Put this one in place of the oldest?', options: ['NOT THIS ONE', 'REPLACE'], cur: 0, pick: function (i) { if (i === 1) { SS.dropOldestPhoto(); keepIt(); } } };
     else keepIt();
     SS.sharePhoto(G, shot);
   };
@@ -230,10 +249,13 @@
     shot.img.toBlob(function (blob) { if (!blob) { shot.saved = 'cancelled'; return; } StudioBackup.saveFile(blob, shot.file).then(function (how) { shot.saved = how; }); }, 'image/png');
   };
   SS.addPhoto = function (G, shot) {
-    var b = SS.book(); b.photos.push({ id: 'ph' + shot.date, data: shot.small, date: shot.date, ch: null }); SS.saveBookNow();
-    SS.moment(G, 'photo');
+    if (!SS.keepPhoto(shot.small, shot.date)) { // the phone's space for the game is nearly full: her homes and book still save
+      shot.full = true; G.toast('NO ROOM FOR THIS PHOTO', 3600, 'The phone is out of space for the memory book\'s photos. Share it to keep it on your phone.'); return false;
+    }
+    shot.inBook = true; SS.moment(G, 'photo'); return true;
   };
-  function drawShot(G, W, H, S) {
+  SS.drawShot = function (G, W, H, S, done) { drawShot(G, W, H, S, done); };
+  function drawShot(G, W, H, S, done) {
     var c = G.c, age = Math.min(1, (performance.now() - S.t0) / 350), e = age * age * (3 - 2 * age), hit = function (x, y, w, h, fn) { G.hits.push({ x: x, y: y, w: w, h: h, fn: fn }); };
     R(0, 0, W, H, 'rgba(34,18,28,' + (.55 * e).toFixed(2) + ')'); hit(0, 0, W, H, function () {});
     // the print: dropped in, tilted a little, the home's name and the date under it
@@ -250,9 +272,9 @@
     R(nx + 2, ny + 3, nw, 52, 'rgba(34,23,31,.35)'); R(nx, ny, nw, 52, P.tray); c.strokeStyle = P.rose; c.setLineDash([3, 2]); c.strokeRect(nx + .5, ny + .5, nw - 1, 51); c.setLineDash([]);
     var ok = S.saved !== 'cancelled';
     SS.check(nx + 8, ny + 7, P.sage[1]); txt(ok ? 'SAVED TO YOUR PHOTOS' : 'NOT SAVED TO PHOTOS', nx + 22, ny + 8, P.ink, 5);
-    SS.check(nx + 8, ny + 18, P.sage[1]); txt('ADDED TO THE MEMORY BOOK', nx + 22, ny + 19, P.ink, 5);
+    if (S.inBook) SS.check(nx + 8, ny + 18, P.sage[1]); txt(S.inBook ? 'ADDED TO THE MEMORY BOOK' : 'NOT ADDED TO THE BOOK', nx + 22, ny + 19, P.ink, 5);
     var bw = (nw - 18) / 2;
     R(nx + 6, ny + 32, bw, 14, P.cell); txt('SHARE', nx + 6 + bw / 2, ny + 36, P.ink, 6, 'center'); hit(nx + 6, ny + 30, bw, 18, function () { SS.sharePhoto(G, S); });
-    R(nx + 12 + bw, ny + 32, bw, 14, P.rose); R(nx + 12 + bw, ny + 45, bw, 1, P.roseSh); txt('DONE', nx + 12 + bw + bw / 2, ny + 36, '#fff', 6, 'center'); hit(nx + 12 + bw, ny + 30, bw, 18, function () { G.camera = null; });
+    R(nx + 12 + bw, ny + 32, bw, 14, P.rose); R(nx + 12 + bw, ny + 45, bw, 1, P.roseSh); txt('DONE', nx + 12 + bw + bw / 2, ny + 36, '#fff', 6, 'center'); hit(nx + 12 + bw, ny + 30, bw, 18, done);
   }
 })();

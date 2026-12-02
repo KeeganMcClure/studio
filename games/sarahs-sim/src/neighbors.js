@@ -301,6 +301,7 @@
   };
   // a face box (the knock bubble's 26 px, the party card's 24 px): the head at 1.25x, Biscuit's at 2x, on a sage backing
   SS.neighborFace = function (ctx, who, x, y, size, t) {
+    if (SS.drawFigureFace && SS.drawFigureFace(ctx, who, x, y, size, t)) return;   // a real person or one she made (people.js)
     size = size || 26;
     ctx.save(); ctx.beginPath(); ctx.rect(x, y, size, size); ctx.clip();
     ctx.fillStyle = '#e6efdf'; ctx.fillRect(x, y, size, size);
@@ -322,6 +323,7 @@
   };
   // the hall in the Visitor chat: the visitor, or the two of them, holding their props; Biscuit beside Priya on the leash
   SS.drawHallVisitor = function (ctx, key, feet, t) {
+    if (SS.drawFigureVisitor && SS.drawFigureVisitor(ctx, key, feet, t)) return;   // their Style figure (people.js)
     var N = SS.NEIGHBORS[key] || { people: [key] }, sh = function (x, w) { ctx.fillStyle = 'rgba(90,45,40,.25)'; ctx.beginPath(); ctx.ellipse(x, feet, w / 2, w / 6, 0, 0, 7); ctx.fill(); };
     if (key === 'dot') { sh(160, 46); SS.drawDot(ctx, 130, feet - 120, 3, t); return; }
     if (N.people.length === 2) { // Marco and Jules, side by side

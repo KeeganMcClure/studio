@@ -55,7 +55,7 @@
     // the view she left this home in (bible, Building, Turning the home); older saves have none and open from the front
     SS.view.L = G.W.lot; SS.view.k = (s.view || 0) % 4; G.turnAnim = null;
     G.party = null; SS.makeAgents(G); G.sarahF = undefined; G.idle = null; G.hunt = null; G.charging = false; SS.startKeeganDay(G);
-    G.sel = null; centerCam(true); SS.startSarahIdle(G); SS.applyHolidays(G); G.pop = null; G._bookDay = null;
+    G.sel = null; centerCam(true); G.restoreCam(s.cam); SS.startSarahIdle(G); SS.applyHolidays(G); G.pop = null; G._bookDay = null;
     G.screen = 'home';
     G.changed(true);
     if (cur !== 'philly' && s.homes[cur]) SS.goHome(G, cur);
@@ -73,13 +73,18 @@
       var strip = function (all) { return all.map(function (p) { var q = {}; for (var k in p) if (k !== 'work') q[k] = p[k]; return q; }); };
       G.save.pieces = strip(withHold(homeW));
       if (G.away && !G.gig) SS.homeRec(G.save, G.save.home, true).pieces = strip(withHold(G.W));
+      if (G.away && !G.gig && SS.checkNewHome) SS.checkNewHome(G);   // furniture in every room can finish a new home (spec 004, part E)
+      // where she was looking (zoom, slide, floor and walls), per home, so it opens just as she left it (Dec 1 sweep; the floor
+      // and walls: Keegan, Dec 2)
+      var here = G.yard ? camRec(G.yard.cam, G.yard.floor, G.yard.walls) : camRec(G.cam, G.floor, G.walls);   // in the yard, the view she'll go back to
+      if (!G.gig) { if (G.away) { G.save.cam = camRec(G.away.cam, G.away.floor, G.away.walls); SS.homeRec(G.save, G.save.home, true).cam = here; } else G.save.cam = here; }
       SS.writeMode(G.mode, G.save);
     }
   };
   // an undo step: the pieces and storage, plus (outside a gig) the home's walls and rooms and her coins (spec 004, part B)
   G.stateNow = function () {
     var o = { pieces: G.W.pieces, stored: G.save.stored };
-    if (!G.gig) { var rec = (G.save.homes || {})[G.save.home]; o.data = rec && rec.data ? rec.data : null; o.coins = G.save.coins; }
+    if (!G.gig) { var rec = (G.save.homes || {})[G.save.home]; o.data = rec && rec.data ? rec.data : null; o.coins = G.save.coins; o.ground = rec && rec.ground || null; }
     return JSON.stringify(o);
   };
   G.snapshot = function () { G.undo.push(G.stateNow()); if (G.undo.length > 10) G.undo.shift(); G.redo = []; };   // a new change ends Redo
@@ -88,6 +93,7 @@
       var rec = SS.homeRec(G.save, G.save.home, true);
       if (JSON.stringify(s.data) !== JSON.stringify(rec.data || null)) { if (s.data) rec.data = s.data; else delete rec.data; G.W = SS.World(SS.homeData(G.save, G.save.home), [], SS.curLooks(G)); G.build.wall = null; }
       if (s.coins !== undefined) G.save.coins = s.coins;
+      if (s.ground !== undefined) { if (s.ground) rec.ground = s.ground; else delete rec.ground; }   // the yard's ground (spec 005, part A)
     }
     G.W.pieces = []; G.W.byUid = {}; s.pieces.forEach(function (p) { SS.forgetSprite(p.uid); G.W.add(p); }); G.save.stored = s.stored;
     G.sel = null; G.paint = null; G.hold = null; G.group = null; G.changed(true);
@@ -111,6 +117,14 @@
 
   // ---------- the camera ----------
   function houseCenter(f) { var W = G.W; return SS.vp(W.ax + W.home.w / 2, W.ay + W.home.d / 2, f * FH + 18); }
+  // the view's spot and zoom, kept as seen from the first floor (each floor up slides the view one storey)
+  function camRec(cam, f, walls) { return { x: Math.round(cam.x), y: Math.round(cam.y + (f || 0) * FH), z: Math.round(cam.zoom * 1000) / 1000, f: f || 0, w: walls }; }
+  G.restoreCam = function (r) {
+    if (!r || !(r.z > 0)) return;
+    if (r.f > 0 && r.f < G.W.floors) G.floor = r.f;
+    if (r.w === 'up' || r.w === 'cut' || r.w === 'down') G.walls = r.w;
+    G.cam.zoom = r.z; G.cam.x = r.x; G.cam.y = r.y - G.floor * FH; G.zoomTo = null; clampCam();
+  };
   function centerCam(reset) {
     var q = houseCenter(G.floor);
     if (reset) G.cam.zoom = 1;   // the whole floor at the approved look's own scale (look-iso-v1: 22 px tiles); pinch in for a corner
@@ -119,15 +133,16 @@
     G.cam.x = q[0] + SS.OFF[0] - 10; G.cam.y = q[1] + SS.OFF[1] + (G.H / 2 - vc) / G.cam.zoom;
   }
   function clampCam() { var W = G.W, l = I.p(0, W.lot)[0] + SS.OFF[0] + 40, r = I.p(W.lot, 0)[0] + SS.OFF[0] - 40, t = I.p(0, 0, (G.floor + 1) * FH + 20)[1] + SS.OFF[1], b = I.p(W.lot, W.lot)[1] + SS.OFF[1] - 30; G.cam.clamp(l, t, r, b); }
-  G.centerCam = centerCam;
-  G.setFloor = function (f) { if (f === G.floor || f >= G.W.floors) return; G.build.wall = null; G.cam.y -= (f - G.floor) * FH; G.floor = f; G.bubble = null; clampCam(); };
+  G.centerCam = centerCam; G.clampCam = clampCam;
+  // building, there's one empty floor above to build on (spec 004, part D)
+  G.setFloor = function (f) { if (G.yard || f === G.floor || f >= (G.build.on ? Math.min(3, G.W.floors + 1) : G.W.floors)) return; G.build.wall = null; G.cam.y -= (f - G.floor) * FH; G.floor = f; G.bubble = null; clampCam(); };
   // turning the home a quarter turn clockwise (bible, Building, Turning the home): the same spot stays in the middle of the
   // screen at the same zoom, the walls nearest her follow the view, and the home remembers it (spec 001, part B)
   G.turnHome = function () {
     if (!G.W || G.screen !== 'home') return;
     var Z = G.floor * FH, v = I.tile(G.cam.x - SS.OFF[0], G.cam.y - SS.OFF[1], Z), w = SS.vinv(v[0], v[1]);
     var snap = document.createElement('canvas'); snap.width = W0; snap.height = G.H; snap.getContext('2d').drawImage(cv, 0, 0, cv.width, cv.height, 0, 0, W0, G.H);
-    SS.view.k = (SS.view.k + 1) % 4; if (G.away) SS.homeRec(G.save, G.save.home, true).view = SS.view.k; else G.save.view = SS.view.k;
+    SS.view.k = (SS.view.k + 1) % 4; if (G.yard) { /* the yard's own turn; the home's comes back on leaving */ } else if (G.away) SS.homeRec(G.save, G.save.home, true).view = SS.view.k; else G.save.view = SS.view.k;
     var v2 = SS.vxy(w[0], w[1]), q = I.p(v2[0], v2[1], Z);
     G.cam.x = q[0] + SS.OFF[0]; G.cam.y = q[1] + SS.OFF[1]; clampCam();
     G.turnAnim = { t0: performance.now(), img: snap };
@@ -178,7 +193,7 @@
       return it;
     };
     if (tab === 'recent' || tab === 'stored') return { items: SS.qolList(G, tab, itemFor), total: SS.CATALOG.filter(function (d) { return !d.craft; }).length };   // spec 001, part G (qol.js)
-    var defs = SS.CATALOG.filter(function (d) { return d.tab === tab && (!d.craft || G.mode === 'sandbox' || G.save.made.indexOf(d.id) >= 0) && !SS.setLocked(G, d); });   // a neighbor's set waits for their story (spec 008)
+    var defs = SS.CATALOG.filter(function (d) { return d.tab === tab && (!d.craft || G.mode === 'sandbox' || G.save.made.indexOf(d.id) >= 0 || (SS.challengeOwns && SS.challengeOwns(d.id))) && !SS.setLocked(G, d); });   // a neighbor's set waits for their story (spec 008)
     if (tab === 'storage') defs.sort(function (a, b) { return (a.row ? (a.row === 'kitchen' ? 1 : 2) : 0) - (b.row ? (b.row === 'kitchen' ? 1 : 2) : 0); });
     var now = SS.now();
     var items = defs.map(function (d) {
@@ -188,12 +203,17 @@
       return it;
     });
     if (tab === 'ours') items.unshift({ soon: true });
+    if (tab === 'ypaths') items = SS.yardGroundCards().concat(items);
+    // seeds and pots out of season wait, "Back in June" (spec 005, part B, Seasons; mockups/yard-v1 frame 3)
+    if (G.mode === 'life') items.forEach(function (it) { var row = it.def && it.def.plant && SS.PLANTS.filter(function (q) { return q.id === it.def.plant; })[0]; if (!row) return; var s = SS.gardenSeason(); if (row.seasons.indexOf(s) < 0 && row.seasons.indexOf('all') < 0) it.away = 'BACK IN ' + { spring: 'MARCH', summer: 'JUNE', fall: 'SEPTEMBER', winter: 'DECEMBER' }[row.seasons[0]]; });
+    if (tab === 'yseeds' || tab === 'ypots') items.sort(function (a, b) { return (a.away ? 1 : 0) - (b.away ? 1 : 0); });   // this season's first   // ground to paint comes first (spec 005, part A)
     return { items: items, total: SS.CATALOG.filter(function (d) { return !d.craft; }).length };
   };
   // taking a card: the piece comes up held in the middle of the view (buttons) or under the finger (a drag)
   G.takeCard = function (it, p) {
     if (it.soon) return;
-    if (it.away) { G.toast(it.away, 1600, 'Holiday pieces are in the shop during their holiday\'s season.'); return; }
+    if (it.ground) { SS.pickGround(G, it.ground); return; }
+    if (it.away) { G.toast(it.away, 1600, it.def && it.def.plant ? 'Seeds go in during their own season.' : 'Holiday pieces are in the shop during their holiday\'s season.'); return; }
     var d = it.def, st = G.gig ? null : it.entry || G.save.stored.filter(function (s) { return s.id === d.id; })[0];   // a Storage card brings its own colors
     if (!st && !SS.canBuy(G, it)) return;   // the shop is the catalog (spec 006, part F)
     G.deselect(); G.bubble = null;
@@ -220,6 +240,7 @@
     var H = G.hold, d = SS.DEF[H.inst.id], f = G.floor, W = G.W;
     H.f = f;
     if (d.kind === 'wall') { H.cand = nearestWall(p, f, d); checkHold(); return; }
+    if (d.plant) { var gs = nearestGardenSpot(p, H, center); H.cand = gs ? { host: gs.p.uid, spot: gs.spot } : { x: -9, y: -9 }; checkHold(); return; }   // plants find the nearest free bed spot (spec 005, part B)
     if (d.kind === 'small' && !center) { // over a table, counter, dresser or shelf with a free spot: it stacks there
       var host = hostUnder(p, H);
       if (host) { H.cand = { host: host.p.uid, spot: host.spot }; checkHold(); return; }
@@ -233,6 +254,19 @@
       if (best) { x = best.x; y = best.y; }
     }
     H.cand = { x: x, y: y }; checkHold();
+  }
+  function nearestGardenSpot(p, H, center) {
+    var W = G.W, w = center ? toWorld({ x: W0 / 2, y: G.viewBottom / 2 + 10 }) : toWorld(p), best = null;
+    W.pieces.forEach(function (host) {
+      var hd = W.def(host); if (!hd.garden || W.floorOf(host) !== G.floor) return;
+      hd.spots.forEach(function (sp, i) {
+        if (!W.spotFree(host, i)) return;
+        var pos = W.spotPos(host, i), q = SS.vp(pos.x, pos.y, W.floorOf(host) * FH + pos.z), dd = Math.hypot(q[0] - w[0], q[1] - w[1]);
+        if (!W.check({ id: H.inst.id, host: host.uid, spot: i }).ok) dd += 400;   // out of season there: only if nothing else is free
+        if (!best || dd < best.d) best = { d: dd, p: host, spot: i };
+      });
+    });
+    return best;
   }
   function hostUnder(p, H) {
     var w = toWorld(p), pick = SS.pick(G.lastHits || [], w[0], w[1], { noAgents: true }), W = G.W;
@@ -263,14 +297,14 @@
   function placeHold() {
     var H = G.hold, W = G.W;
     checkHold();
-    if (!H.ok) { G.toast(H.why === 'DOORWAY' ? 'KEEP DOORWAYS CLEAR' : H.why === 'STAIRS' ? 'KEEP THE STAIRS CLEAR' : 'IT DOESN\'T FIT THERE', 1100); return false; }
+    if (!H.ok) { G.toast(H.why === 'DOORWAY' ? 'KEEP DOORWAYS CLEAR' : H.why === 'STAIRS' ? 'KEEP THE STAIRS CLEAR' : H.why === 'OUTDOORS' ? 'IT GOES OUTSIDE' : H.why === 'NEEDS A BED' ? 'PLANT IT IN A BED OR A POT' : H.why === 'SEASON' ? 'NOT ITS SEASON OUT HERE' : 'IT DOESN\'T FIT THERE', 1100); return false; }
     if (H.from === 'new') G.snapshot(); else { G.undo.push(JSON.stringify({ pieces: W.pieces.concat([H.orig]).concat(H.stack), stored: G.save.stored })); G.redo = []; }
     var p = H.inst, cd = candOf(H);
     delete p.x; delete p.y; delete p.wall; delete p.host; delete p.spot;
     p.f = cd.f; p.r = SS.DEF[p.id].kind === 'wall' ? 0 : H.r;
     delete p.side; if (cd.wall) { p.wall = cd.wall; if ((cd.side || 1) < 0) p.side = -1; } else if (cd.host) { p.host = cd.host; p.spot = cd.spot; delete p.f; } else { p.x = cd.x; p.y = cd.y; }
     if (H.from === 'move') { W.add(p); H.stack.forEach(function (q) { W.add(q); }); }
-    else { W.add(p); if (H.stored) G.save.stored.splice(G.save.stored.indexOf(H.stored), 1); if (H.price) SS.payFor(G, p, H.price); SS.noteRecent(G, p.id); }
+    else { W.add(p); if (H.stored) G.save.stored.splice(G.save.stored.indexOf(H.stored), 1); if (H.price) SS.payFor(G, p, H.price); SS.noteRecent(G, p.id); if (SS.DEF[p.id].plant && p.g === undefined && !G.gig) SS.plantPlaced(G, p); }
     if (p.host) p.f = W.floorOf(p);
     SS.forgetSprite(p.uid);
     G.hold = null; G.changed(true);
@@ -342,6 +376,7 @@
   // ---------- the Start menu ----------
   G.openMenu = function () {
     cancelHold(false); G.bubble = null;
+    if (G.gig && G.gig.offer.challenge) { G.confirm = { title: 'SAVE AND LEAVE?', text: 'Your work waits on the board for next time.', options: ['KEEP GOING', 'SAVE AND LEAVE'], cur: 0, pick: function (i) { if (i === 1) SS.challengeSaveLeave(G); } }; return; }
     if (G.gig) { G.confirm = { title: 'LEAVE THIS GIG?', text: 'You can hand it in from the banner. Leaving now pays nothing, and you can find another gig at the desk.', options: ['KEEP GOING', 'LEAVE'], cur: 0, pick: function (i) { if (i === 1) SS.gigQuit(G); } }; return; }
     G.menu = { kind: 'start', cur: 0 };
   };
@@ -359,7 +394,8 @@
   G.menuPick = function (i) {
     var r = SS.MENU_ROWS[i][1];
     if (r === 'home') G.closeMenu();
-    else if (r === 'party') SS.openPartyCard(G);   // Sandbox: a party any time, any holiday's decorations (spec 009, part C)
+    else if (r === 'party') SS.openPartyCard(G);
+    else if (r === 'chores') SS.openChoreList(G);   // Sandbox: every chore, for fun (spec 005, part D)   // Sandbox: a party any time, any holiday's decorations (spec 009, part C)
     else if (r === 'homes') G.menu = { kind: 'homes', cur: Math.max(0, SS.homeList(G).map(function (h) { return h.id; }).indexOf(G.save.home)), lotCur: 0 };
     else if (r === 'backup') backup();
     else if (r === 'title') { G.changed(true); G.menu = null; G.screen = 'title'; G.titleCur = 0; }
@@ -391,17 +427,21 @@
     if (!acts && !isSarah) { G.toast('NOTHING TO DO WITH THIS YET', 1000); return; }
     // Sarah's bubble: her name and what she's doing, with her phone battery under it (spec 006, part C, What she's doing)
     var doing = isSarah && SS.sarahDoing(G);
-    var title = isSarah ? 'SARAH' + (doing ? ' · ' + doing.toUpperCase() : '') : target.agent ? (target.agent.who.toUpperCase() + (target.agent.who === 'keegan' ? ' · AT HIS DESK' : '')) : target.door ? 'BACK DOOR' : SS.DEF[target.piece.id].name.toUpperCase();
+    var title = isSarah ? 'SARAH' + (doing ? ' · ' + doing.toUpperCase() : '') : target.agent ? (target.agent.who.toUpperCase() + (target.agent.who === 'keegan' ? ' · AT HIS DESK' : '')) : target.door ? (target.door.front ? 'FRONT DOOR' : 'BACK DOOR') : SS.DEF[target.piece.id].name.toUpperCase();
     if (target.agent && target.agent.who === 'keegan') title = 'KEEGAN' + (G.kday ? ' · ' + G.kday.text.toUpperCase() : '');
     G.bubble = { target: target, actions: acts || [], cur: 0, tip: tip, title: title, sub: isSarah ? 'PHONE ' + Math.round(SS.phoneOf(G) * 100) + '% BATTERY' : null };
   }
+  G.openBubble = openBubble;
   G.doBubble = function (i) {
     var b = G.bubble; if (!b) return; var a = b.actions[i]; if (!a) { G.bubble = null; return; } G.bubble = null;
     if (a.soon) { G.toast(a.name + (a.sub ? ' ' + a.sub : '') + ': COMING SOON', 1800, a.soon); return; }
     if (a.fx === 'charge') { G.meters = null; SS.startHunt(G); return; }
     if (a.fx === 'book') { G.meters = null; SS.openBook(G); return; }
     if (a.fx === 'cook') { G.meters = null; SS.openCooking(G); return; }   // the Cooking screen (spec 006, part E)
-    if (a.fx === 'gig') { SS.findGigs(G); return; }   // gigs at the desk (spec 006, part F)
+    if (a.fx === 'gig') { SS.findGigs(G); return; }
+    if (a.fx === 'look') { G.meters = null; SS.lookNote(G, b.target.piece); return; }   // Keegan's note (spec 007, part C)
+    if (a.fx === 'outside') { G.meters = null; SS.openStreet(G); return; }   // the street (spec 008, part C)
+    if (a.fx === 'yard') { G.meters = null; SS.enterYard(G); return; }   // out the back door (spec 005, part A)   // gigs at the desk (spec 006, part F)
     if (a.fx === 'style') { G.meters = null; SS.openStyle(G, a.who || 'sarah'); return; }   // the Style screen (spec 002)
     if (a.fx === 'bow') { G.meters = null; SS.ralphBow(G); return; }
     if (a.fx === 'keep') { SS.keepDressing(G, b.target.piece); G.toast('IT\'S YOURS TO KEEP', 1500); return; }
@@ -427,6 +467,7 @@
     var W = G.W, w = toWorld(p);
     if (G.camera) return;   // the camera only frames; taps do nothing
     if (G.build.on) { SS.buildTap(G, w, tileAt(p)); return; }   // building (build.js)
+    if (G.brush) { var bt = tileAt(p, 0); G.snapshot(); if (!SS.paintGround(G, bt[0], bt[1])) { G.undo.pop(); G.toast('PAINT THE OPEN GROUND', 1000, 'Ground goes outside the house.'); } return; }   // ground in the yard (yard.js)
     if (G.copy) { var cp = SS.pick(G.lastHits || [], w[0], w[1], { noAgents: true }); if (cp && cp.piece) SS.copyPaste(G, cp.piece); else G.toast('TAP A PIECE', 900, 'Or Done to stop copying colors.'); return; }   // Copy colors (qol.js)
     if (G.group) { if (G.group.stage === 'got') { var gt = tileAt(p); if (!SS.groupTiles(G).some(function (q) { return q[0] === gt[0] && q[1] === gt[1]; })) G.group = null; } return; }   // tapping empty floor ends a group
     if (G.favUse) { SS.favTap(G, tileAt(p)); return; }   // a picked favorite fills the room she taps
@@ -450,6 +491,9 @@
         }
         openBubble({ agent: pick.agent }, [p.x, p.y - 8]); G.meters = pick.agent.who === 'keegan' ? 'keegan' : null; return;
       }
+      var dr0 = backDoorAt(w); if (dr0) { openBubble({ door: dr0 }, [p.x, p.y]); return; }   // a door to outside wins over a piece in front of it
+      if (pick && pick.piece && W.def(pick.piece).plant) { G.select(pick.piece); return; }   // a plant: its card (mockups/yard-v1 frame 2)
+      if (pick && pick.piece && SS.noteOn(G, pick.piece)) { openBubble({ piece: pick.piece }, [p.x, p.y - 8]); return; }
       if (pick && pick.piece) { var d = W.def(pick.piece); if (d.use) { openBubble({ piece: pick.piece }, [p.x, p.y - 8]); return; } }
       var door = backDoorAt(w); if (door) { openBubble({ door: door }, [p.x, p.y]); return; }
       // tap the floor to walk Sarah there
@@ -467,12 +511,15 @@
       if (pick.agent.kind === 'cat') { var a = pick.agent; if (a.who === 'ralph') { SS.ralphBow(G); return; } a.bubble = { icon: '!', until: performance.now() + 1500 }; return; }
       SS.openStyle(G, pick.agent.who); return;   // tap a person to dress them (spec 002, part A)
     }
+    var dr = !G.gig && backDoorAt(w); if (dr) { openBubble({ door: dr }, [p.x, p.y]); return; }   // a door to outside, in Sandbox too (spec 008 part C, spec 005 part A); its tap box is small, so it wins over a piece in front
     if (pick && pick.piece) { G.select(pick.piece); return; }
     G.deselect(); G.focus = null;
   }
   function backDoorAt(w) {
     var W = G.W, f = G.floor, hit = null;
-    W.walls[f].forEach(function (s) { if (s.op !== 'door' || !s.ext || !s.b) return; var q = SS.vp(s.x + .5, s.y, f * FH + 16); if (Math.abs(q[0] - w[0]) < 10 && Math.abs(q[1] - w[1]) < 18) hit = { f: f, x: s.x, y: s.y }; });
+    var fd = SS.frontDoor ? SS.frontDoor(G) : null;
+    W.walls[f].forEach(function (s) { if (s.op !== 'door' || !s.ext || (!s.b && !(fd && fd.seg === s))) return; var q = SS.vp(s.x + .5, s.y, f * FH + 16); if (Math.abs(q[0] - w[0]) < 10 && Math.abs(q[1] - w[1]) < 18) hit = { f: f, x: s.x, y: s.y }; });
+    if (hit && fd && fd.seg.x === hit.x && fd.seg.y === hit.y && fd.seg.f === hit.f) hit.front = true;
     return hit;
   }
   SS.walkSarah = function (G, f, x, y) {
@@ -487,7 +534,11 @@
   var drag = null;
   function onDragStart(p0, p) {
     if (G.screen === 'home' && G.menu && (G.menu.kind === 'book' || (G.menu.kind === 'cook' && G.menu.state === 'recipe'))) { drag = { kind: 'swipe', x0: p0.x }; return; }
-    if (G.screen === 'home' && G.menu && G.menu.kind === 'creator' && !G.confirm) { drag = p0.y < G.H - SS.CREATOR_TRAY ? { kind: 'creatorspin', x0: p0.x } : { kind: 'none' }; return; }
+    if (G.screen === 'home' && G.menu && G.menu.kind === 'creator' && !G.confirm) {
+      var ch = uiHit(p0); if (ch && ch.slider) { drag = { kind: 'slider', h: ch }; return; }   // a tuning slider follows the thumb (spec 003, part C)
+      if (SS.creatorDragMark && p0.y < G.H - SS.CREATOR_TRAY && SS.creatorDragMark(G, p0)) { drag = { kind: 'mark' }; return; }   // a birthmark moves with a drag (part D)
+      drag = p0.y < G.H - SS.CREATOR_TRAY ? { kind: 'creatorspin', x0: p0.x } : { kind: 'none' }; return;
+    }
     if (G.screen === 'home' && G.menu && G.menu.kind === 'style' && !G.confirm) { // Style: drag a card onto the person, or swipe across them to spin
       var sh = uiHit(p0); if (sh && sh.styleCard) { drag = { kind: 'stylecard', it: sh.styleCard, at: p }; return; }
       var F = G.menu.fig; if (F && p0.y < G.H - SS.STYLE_TRAY) { drag = { kind: 'stylespin', x0: p0.x }; return; }
@@ -500,6 +551,7 @@
     if (G.hold) { drag = { kind: 'hold' }; aimHold(p, false); return; }
     if (G.group && G.group.stage === 'box') { var gb = tileAt(p0); drag = { kind: 'groupbox', a: gb, b: gb }; G.group.box = [gb, gb]; return; }   // Move a group: the box
     if (G.group && G.group.stage === 'got') { var g0 = tileAt(p0); if (SS.groupTiles(G).some(function (q) { return q[0] === g0[0] && q[1] === g0[1]; })) { drag = { kind: 'groupmove', a: g0 }; G.group.off = [0, 0]; return; } }
+    if (G.brush) { G.snapshot(); var b0 = tileAt(p0, 0); SS.paintGround(G, b0[0], b0[1]); drag = { kind: 'brush' }; return; }   // drag to paint the yard's ground
     if (G.build.on && SS.buildDragStart(G, tileAt(p0))) { SS.buildDrag(G, tileAt(p)); drag = { kind: 'build' }; return; }   // a room box or a wall line
     // drag a selected piece to move it straight away
     var w = toWorld(p0), pick = SS.pick(G.lastHits || [], w[0], w[1], { noAgents: true });
@@ -510,9 +562,12 @@
     if (!drag) return;
     if (drag.kind === 'hold' && G.hold) aimHold(p, false);
     if (drag.kind === 'build') SS.buildDrag(G, tileAt(p));
+    if (drag.kind === 'brush') { var bt2 = tileAt(p, 0); SS.paintGround(G, bt2[0], bt2[1]); }
     if (drag.kind === 'groupbox' && G.group) { drag.b = tileAt(p); G.group.box = [drag.a, drag.b]; }
     if (drag.kind === 'groupmove' && G.group) { var gm = tileAt(p); G.group.off = [gm[0] - drag.a[0], gm[1] - drag.a[1]]; }
     if (drag.kind === 'stylecard' && G.menu) G.menu.drag = { it: drag.it, at: p };
+    if (drag.kind === 'mark' && G.menu && G.menu.kind === 'creator') SS.creatorDragMark(G, p);
+    if (drag.kind === 'slider' && G.menu && G.menu.kind === 'creator') { var sh = drag.h, nv = Math.max(-3, Math.min(3, Math.round(((p.x - sh.tx) / sh.tw) * 6) - 3)); if (((G.menu.p.look.tune || {})[sh.slider] || 0) !== nv) SS.creatorTune(G, sh.slider, nv); }
     if (drag.kind === 'pan') { G.cam.x -= (p.x - drag.last.x) / G.cam.zoom; G.cam.y -= (p.y - drag.last.y) / G.cam.zoom; drag.last = p; clampCam(); }
   }
   function onDragEnd(p) {
@@ -523,6 +578,7 @@
       drag = null; return;
     }
     if (drag && drag.kind === 'stylecard') { if (G.menu) G.menu.drag = null; var F2 = G.menu && G.menu.fig; if (F2 && p.x > F2.x - 10 && p.x < F2.x + F2.w + 10 && p.y > F2.y && p.y < F2.y + F2.h) SS.stylePick(G, drag.it); drag = null; return; }
+    if (drag && (drag.kind === 'slider' || drag.kind === 'mark')) { drag = null; return; }
     if (drag && drag.kind === 'creatorspin') { if (Math.abs(p.x - drag.x0) > 16 && G.menu && G.menu.kind === 'creator') G.menu.face = (G.menu.face + (p.x < drag.x0 ? 1 : 3)) % 4; drag = null; return; }
     if (drag && drag.kind === 'stylespin') { if (Math.abs(p.x - drag.x0) > 16 && G.menu && G.menu.kind === 'style') SS.spinStyle(G, p.x < drag.x0 ? 1 : -1); drag = null; return; }
     if (drag && drag.kind === 'groupbox') { if (G.group) { G.group.box = null; SS.groupBox(G, drag.a, drag.b); } drag = null; return; }
@@ -563,8 +619,9 @@
   ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'].forEach(function (ev) {
     cv.addEventListener(ev, function (e) {
       if (G.menu && G.menu.kind === 'creator' && ev === 'pointerdown') G.menu.downAt = performance.now();   // holding Random (creator.js)
-      if (!G.menu || G.menu.kind !== 'cook') return;
+      if (!G.menu || (G.menu.kind !== 'cook' && G.menu.kind !== 'chore')) return;
       var r = cv.getBoundingClientRect(), p = { x: (e.clientX - r.left) * W0 / r.width, y: (e.clientY - r.top) * G.H / r.height };
+      if (G.menu.kind === 'chore') { SS.chorePointer(G, ev === 'pointerdown' ? 'down' : ev === 'pointermove' ? 'move' : 'up', p); return; }   // chores (chores.js)
       SS.cookPointer(G, ev === 'pointerdown' ? 'down' : ev === 'pointermove' ? 'move' : 'up', p);
     });
   });
@@ -578,11 +635,17 @@
     if (G.screen === 'title') { titlePress(k); return; }
     if (G.menu && G.menu.kind === 'book') { // pages with left and right, chapters with up and down, B closes (spec 007, part B)
       if (k === 'left') SS.bookTurn(G, -1); if (k === 'right') SS.bookTurn(G, 1); if (k === 'up') SS.bookTab(G, -1); if (k === 'down') SS.bookTab(G, 1);
-      if (k === 'b' || k === 'start') G.menu = null; return;
+      if (k === 'b') SS.closeBook(G); else if (k === 'start') G.menu = null; return;
     }
     if (G.menu && G.menu.kind === 'note') { if (k === 'a' || k === 'b') SS.closeNote(G); return; }
     if (G.menu && G.menu.kind === 'fav') { SS.favPress(G, k); return; }
     if (G.menu && G.menu.kind === 'cook') { SS.cookPress(G, k); return; }
+    if (G.menu && G.menu.kind === 'chore') { SS.chorePress(G, k); return; }
+    if (G.menu && G.menu.kind === 'chores') { SS.choreListPress(G, k); return; }
+    if (G.menu && G.menu.kind === 'reward') { SS.rewardPress(G, k); return; }
+    if (G.menu && G.menu.kind === 'street') { SS.streetPress(G, k); return; }
+    if (G.menu && G.menu.kind === 'board') { SS.boardPress(G, k); return; }
+    if (G.menu && G.menu.kind === 'chalres') { SS.resultPress(G, k); return; }
     if (G.menu && G.menu.kind === 'gig') { SS.gigOfferPress(G, k); return; }
     if (G.menu && G.menu.kind === 'gigdone') { SS.gigDonePress(G, k); return; }
     if (G.menu && G.menu.kind === 'style') { SS.stylePress(G, k); return; }
@@ -591,6 +654,7 @@
     if (G.menu && G.menu.kind === 'party') { SS.partyPress(G, k); return; }
     if (G.knock && !G.menu && SS.knockPress(G, k)) return;
     if (G.menu && G.menu.kind === 'people') { SS.peoplePress(G, k); return; }
+    if (G.menu && G.menu.kind === 'movein') { SS.moveInPress(G, k); return; }
     if (G.camera && !G.menu && !G.confirm) { // the camera: A takes the picture, B closes, the D-pad slides the view
       if (G.camera.shot) { if (k === 'a' || k === 'b') G.camera = null; return; }
       if (k === 'a') SS.snap(G); else if (k === 'b' || k === 'start') G.camera = null; else if (k === 'select') G.cycleWalls(); else if (DIRS[k]) pan(k); return;
@@ -623,7 +687,7 @@
       var T = G.tray, list = G.catalogList(T.tab).items;
       if (k === 'left') T.cur = Math.max(0, T.cur - 1); if (k === 'right') T.cur = Math.min(list.length - 1, T.cur + 1);
       if (k === 'up' || k === 'down') { var TB = SS.catalogTabs(G), ti = TB.indexOf(T.tab); T.tab = TB[(ti + (k === 'down' ? 1 : TB.length - 1)) % TB.length]; T.cur = 0; }
-      T.page = Math.floor(T.cur / 8);
+      T.page = Math.floor(T.cur / (T.tab === 'yseeds' || T.tab === 'ypots' ? 6 : 8));
       if (k === 'a' && list[T.cur]) { if (list[T.cur].soon) G.toast('OUR REAL THINGS', 2000, 'They come once Keegan\'s photos are drawn.'); else { G.focus = null; G.takeCard(list[T.cur]); } }
       if (k === 'b') G.focus = null;
       return;
@@ -634,7 +698,7 @@
     var playing = G.mode === 'life' && G.trayState() === 'closed' && !G.gig && !G.away;
     if (playing && DIRS[k]) { stepSarah(k); return; }
     if (playing && k === 'a') { nearbyBubble(); return; }
-    if (k === 'a' && G.trayState() === 'catalog') { G.focus = 'cards'; G.tray.cur = G.tray.page * 8; return; }
+    if (k === 'a' && G.trayState() === 'catalog') { G.focus = 'cards'; G.tray.cur = G.tray.page * (G.tray.tab === 'yseeds' || G.tray.tab === 'ypots' ? 6 : 8); return; }
     if (k === 'b' && G.mode === 'life' && G.tray.open) { G.toggleTray(); return; }
     if (DIRS[k]) pan(k);
   }
@@ -688,7 +752,7 @@
   }
   function titlePick(r) {
     if (r.k === 'continue') openMode(SS.lastMode());
-    else if (r.k === 'challenges') G.toast('CHALLENGES ARE COMING SOON', 1800, 'They\'re built last, after everything else.');
+    else if (r.k === 'challenges') SS.openChallenges(G);   // spec 010 (challenges.js)
     else openMode(r.k);
   }
   function titlePress(k) {
@@ -764,7 +828,7 @@
     }
     var selP = G.sel && W.byUid[G.sel];
     if (selP && !selP.wall && W.floorOf(selP) === G.floor) { var fs = W.foot(selP.host ? W.hostOf(selP) : selP), st = []; for (var sx2 = fs[0]; sx2 < fs[2]; sx2++) for (var sy2 = fs[1]; sy2 < fs[3]; sy2++) st.push([sx2, sy2]); glows.push({ tiles: st, sel: true }); }
-    var hits = SS.drawScene(wc, W, { version: G.version + ':' + (G.hold ? G.hold.from : ''), floor: G.floor, walls: G.walls, t: t, look: G.look, agents: G.agents, glows: glows, ghost: ghost, sel: G.sel });
+    var hits = SS.drawScene(wc, W, { version: G.version + ':' + (G.hold ? G.hold.from : ''), floor: G.floor, walls: G.walls, t: t, look: G.look, agents: G.agents, glows: glows, ghost: ghost, sel: G.sel, ground: SS.groundOf(G) });
     G.lastHits = hits;
     var src = G.cam.src();
     c.imageSmoothingEnabled = false;
@@ -788,8 +852,8 @@
       SS.drawChips(G, ss[0], Math.max(24, ss[1] - 18), chips);
     }
     // the hint line
-    var hint = G.build.on ? '' : G.hold ? (G.hold.ok ? 'DRAG TO MOVE · TAP IT TO TURN · OK PLACES' : (G.hold.why === 'DOORWAY' ? 'KEEP DOORWAYS CLEAR' : G.hold.why === 'NEEDS A WINDOW' ? 'CURTAINS GO ON A WINDOW' : G.hold.why === 'STAIRS' ? 'KEEP THE STAIRS CLEAR' : 'IT DOESN\'T FIT HERE'))
-      : G.trayState() === 'catalog' ? 'DRAG A PIECE INTO THE ROOM' : G.trayState() === 'closed' && G.mode === 'life' && !G.away ? 'TAP THE FLOOR TO WALK · TAP THINGS TO DO' : G.sel ? 'TAP A SWATCH · PAINT ANY PART' : '';
+    var hint = G.build.on ? '' : G.hold ? (G.hold.ok ? 'DRAG TO MOVE · TAP IT TO TURN · OK PLACES' : (G.hold.why === 'DOORWAY' ? 'KEEP DOORWAYS CLEAR' : G.hold.why === 'NEEDS A WINDOW' ? 'CURTAINS GO ON A WINDOW' : G.hold.why === 'STAIRS' ? 'KEEP THE STAIRS CLEAR' : G.hold.why === 'OUTDOORS' ? 'IT GOES OUTSIDE, IN THE YARD' : G.hold.why === 'NEEDS A BED' ? 'PLANT IT IN A BED OR A POT' : G.hold.why === 'SEASON' ? 'NOT ITS SEASON OUT HERE' : 'IT DOESN\'T FIT HERE'))
+      : G.trayState() === 'catalog' ? (G.brush ? 'TAP OR DRAG TO PAINT THE GROUND' : G.yard ? 'DRAG A PIECE INTO THE YARD' : 'DRAG A PIECE INTO THE ROOM') : G.trayState() === 'closed' && G.mode === 'life' && !G.away ? 'TAP THE FLOOR TO WALK · TAP THINGS TO DO' : G.sel ? (G.W.byUid[G.sel] && SS.DEF[G.W.byUid[G.sel].id].plant ? (G.mode === 'life' ? 'WATER IT · PICK OR CUT IT WHEN IT\'S READY' : 'TAP A STAGE TO GROW IT') : 'TAP A SWATCH · PAINT ANY PART') : '';
     if (hint && !G.menu) SS.txt(hint, W0 / 2, H - trayH - 12, 'rgba(255,241,226,.85)', 5, 'center');
     // the charger hunt's hint: a bouncing marker over the spot, the first time (spec 006, part D)
     SS.huntMarks(G).forEach(function (hm, i) {
@@ -799,6 +863,8 @@
       SS.R(mx - 5, my - 11, 11, 10, '#3b2430'); SS.R(mx - 4, my - 10, 9, 8, SS.P.rose); SS.txt('?', mx + 1, my - 9, '#fff', 6, 'center');
       SS.R(mx - 1, my - 2, 3, 2, SS.P.rose); SS.R(mx, my, 1, 2, SS.P.rose);
     });
+    SS.drawChoreSparkles(G, toScreen);
+    if (!G.build.on && !G.gig) SS.drawNoteGlows(G, toScreen, selTop);   // a note from Keegan, glowing softly (spec 007, part C)   // a chore ready on its spot (spec 005, part D)
     if (G.build.on) { SS.drawBuildOver(G, toScreen); if (!G.build.drag && !G.build.wall && !G.menu) SS.txt(G.build.tool === 'room' ? 'DRAG A BOX TO MAKE A ROOM' : G.build.tool === 'wall' ? 'DRAG A LINE TO BUILD A WALL' : G.build.tool === 'erase' ? 'TAP WHAT TO ERASE' : '', W0 / 2, H - trayH - 12, 'rgba(255,241,226,.85)', 5, 'center'); }
     if (G.sleeping) sleepScene(H - trayH, now);
     if (G.gig) SS.drawGigBanner(G, W0); else if (G.copy) SS.drawCopyBanner(G, W0); else if (G.group) SS.drawGroupBanner(G, W0); else SS.drawTopBar(G, W0);   // a gig's banner takes the top bar's place (gig-v1)
@@ -866,7 +932,9 @@
         if (now - lastSecond > 1000) {
           lastSecond = now; G.look = SS.look(SS.now(), G.mode); if (G.mode === 'life') lampPhase(false);
           var today = SS.now().toDateString() + SS.now().getHours(); if (G._bookDay !== today) { G._bookDay = today; SS.bookDay(G); }   // dated moments (spec 007)
-          if (!G.gig && !G.away) SS.bookTick(G);
+          if (!G.gig && !G.away) { SS.bookTick(G); SS.treeNoteWaits(G); }
+          SS.rewardsCheck(G);   // the memory book's rewards (spec 007, part D)
+          if (!G.gig) { SS.gardenTick(G); SS.gardenRain(G); }   // plants grow, thirst and rest; rain some spring and summer days (spec 005)
           SS.knockTick(G);
         }
         if (G.zoomTo) { G.cam.zoom += (G.zoomTo - G.cam.zoom) * .3; if (Math.abs(G.zoomTo - G.cam.zoom) < .01) { G.cam.zoom = G.zoomTo; G.zoomTo = null; } }
@@ -875,6 +943,7 @@
         var sf = G.away ? G.sarahF : G.people.sarah.f; if (G.mode === 'life' && G.sarahF !== undefined && sf !== G.sarahF && sf !== G.floor) G.setFloor(sf); G.sarahF = sf;   // follow her up and down the stairs
         drawHome(H, t, now);
         if (!G.menu && !(G.camera && G.camera.shot)) SS.drawPop(G, W0);   // a new memory book moment slides in at the top (spec 007, part A)
+        if (G.rain && !G.menu) SS.drawRain(G, c, W0, H - SS.TRAY_H[G.trayState()], now);   // the soft shower (spec 005, part B)
         if (G.menu) SS.drawMenu(G, W0, H);
       }
       if (G.toastT) { if (now > G.toastT.until) G.toastT = null; else SS.drawToast(G, W0, H, G.toastT); }
@@ -883,6 +952,13 @@
     requestAnimationFrame(loop);
   }
 
+  // a save that didn't fit (the phone's space for the page is full): the last copy that did is kept, and she's told gently,
+  // at most once a minute (Dec 1 sweep; SS.store.set, save.js)
+  var warnedAt = -1e9;
+  SS.saveFailed = function () {
+    if (performance.now() - warnedAt < 60000) return; warnedAt = performance.now();
+    G.toast('NO ROOM TO SAVE', 4200, 'The phone is out of space for the game, so this last change isn\'t kept yet. Everything saved before it is safe.');
+  };
   // save on close (studio-bible/saves.md)
   window.addEventListener('pagehide', function () { if (G.screen === 'home' && G.save) G.changed(true); });
   document.addEventListener('visibilitychange', function () { if (document.hidden && G.screen === 'home' && G.save) G.changed(true); });

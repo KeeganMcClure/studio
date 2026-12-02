@@ -15,9 +15,9 @@
     var c = G.c; SS.use(c); R = SS.R; txt = SS.txt;
     if (G.mode === 'sandbox') {
       R(4, 4, 72, 15, 'rgba(255,246,234,.95)'); R(4, 18, 72, 1, P.trayEdge); R(8, 8, 7, 7, '#7fa7a0'); R(9, 9, 3, 2, '#a8cbc0');
-      txt('SANDBOX', 19, 8, P.ink, 7);
+      SS.txt('SANDBOX', 19, 8, P.ink, 7, null, true);
       var name = G.W.home.name, nw = SS.tw(name, 7) + 22;
-      R(W - nw - 4, 4, nw, 15, 'rgba(255,246,234,.95)'); R(W - nw - 4, 18, nw, 1, P.trayEdge); SS.heart(W - nw + 1, 8, P.rose); txt(name, W - nw + 11, 8, P.ink, 7);
+      R(W - nw - 4, 4, nw, 15, 'rgba(255,246,234,.95)'); R(W - nw - 4, 18, nw, 1, P.trayEdge); SS.heart(W - nw + 1, 8, P.rose); SS.txt(name, W - nw + 11, 8, P.ink, 7, null, true);
       if (!G.away && G.people) SS.drawSarahFace(G, W - nw - 22, 4);   // Find Sarah (spec 001, part G)
       return;
     }
@@ -27,12 +27,12 @@
     var sun = L.name === 'late night' ? '#8fa6d8' : L.name === 'evening' ? '#f2a65a' : L.name === 'morning' ? '#ffb760' : '#ffd56b';
     if (L.name === 'late night') { c.fillStyle = sun; c.beginPath(); c.arc(11.5, 11.5, 3.5, 0, 7); c.fill(); c.fillStyle = 'rgba(255,246,234,.95)'; c.beginPath(); c.arc(13.5, 10, 3, 0, 7); c.fill(); }
     else { R(8, 8, 7, 7, sun); R(9, 9, 3, 2, '#fff3c4'); }
-    txt(s, 19, 8, P.ink, 7);
+    SS.txt(s, 19, 8, P.ink, 7, null, true);   // fitted: Bigger text never runs it under her face (Dec 1 sweep)
     if (!G.away && G.people) SS.drawSarahFace(G, w + 7, 4);   // Find Sarah: her face slides the view to her (spec 001, part G)
     var coins = String(G.save.coins || 0), cw = SS.tw(coins, 8) + 22;
     R(W - cw - 4, 4, cw, 15, 'rgba(255,246,234,.95)'); R(W - cw - 4, 18, cw, 1, P.trayEdge);
     c.fillStyle = '#ffd56b'; c.beginPath(); c.arc(W - cw + 5, 11.5, 4, 0, 7); c.fill(); c.fillStyle = '#c78f3e'; c.beginPath(); c.arc(W - cw + 5, 11.5, 4, 0, 7); c.strokeStyle = '#c78f3e'; c.stroke(); R(W - cw + 3, 9, 2, 2, '#fff3a8');
-    txt(coins, W - cw + 13, 8, P.ink, 8);
+    SS.txt(coins, W - cw + 13, 8, P.ink, 8, null, true);
     // the action she's doing and up to 3 lined up, as small icons by the top bar (spec 006, part B)
     var list = (G.act ? [G.act.job.act] : []).concat(G.queue.map(function (j) { return j.act; }));
     list.forEach(function (a, i) {
@@ -89,6 +89,14 @@
       hit(G, x, y, 20, 16, function () { if (G.group) G.group = null; else SS.groupStart(G); });
       y += 18;
     }
+    // the Yard button (spec 005, part A): out to the yard behind the house; the HOME tab brings her back in
+    if (!G.build.on && !G.yard && !G.gig && G.W && SS.yardTiles(G.W).length) {
+      R(x, y, 20, 16, 'rgba(255,246,234,.95)'); R(x, y + 15, 20, 1, P.trayEdge);
+      R(x + 9, y + 8, 2, 5, '#8e5a37'); c.fillStyle = '#5f9a54'; c.beginPath(); c.arc(x + 10, y + 6, 4, 0, 7); c.fill(); R(x + 8, y + 4, 2, 1, '#8fd08c');
+      if (!small) txt('YARD', x + 10, y + 12, P.ink, 3, 'center');
+      hit(G, x, y, 20, 16, function () { SS.enterYard(G); });
+      y += 18;
+    }
     y += 2;
     // the menu button in the corner (the Start menu, spec 001, part A)
     R(x, y, 20, 16, 'rgba(255,246,234,.95)'); R(x, y + 15, 20, 1, P.trayEdge); SS.ICONS.menu(x + 4, y + 2, P.ink);
@@ -98,15 +106,16 @@
 
   // ---------- tray ----------
   function modeTabs(G, y, right, clear) {
-    if (clear && !G.gig) { // Clear room, for the room in the middle of the view (spec 001, part G)
+    if (clear && !G.gig && !G.yard) { // Clear room, for the room in the middle of the view (spec 001, part G)
       SS.btn(G.W0 - 62, y + 4, 56, 'CLEAR ROOM', false, 12, 4);
       hit(G, G.W0 - 64, y + 2, 60, 16, function () { var tl = G.tileAt({ x: G.W0 / 2, y: (24 + G.viewBottom) / 2 }); SS.clearRoom(G, G.floor, tl[0], tl[1]); });
     }
-    ['HOME', 'STYLE', 'BUILD'].forEach(function (s, i) {
-      var tx = 6 + i * 52, on = G.build.on ? i === 2 : i === 0;
+    ['HOME', 'STYLE', G.yard ? 'YARD' : 'BUILD'].forEach(function (s, i) {   // in the yard, the third tab is the Yard (mockups/yard-v1)
+      var tx = 6 + i * 52, on = G.build.on || G.yard ? i === 2 : i === 0;
       R(tx, y + 4, 48, 12, on ? P.rose : P.trayEdge); if (on) R(tx, y + 4, 48, 1, P.roseHi);
       txt(s, tx + 24, y + 6, on ? '#fff' : P.ink, 8, 'center');
       hit(G, tx, y + 2, 48, 16, function () {
+        if (G.yard) { if (i === 0) SS.leaveYard(G); else if (i === 2) G.toggleTray(); else G.toast(s + ' IS COMING SOON', 1600, 'Outfits come in their own part.'); return; }
         if (i === 0) { if (G.build.on) SS.leaveBuild(G); else G.toggleTray(); }
         else if (i === 2) { if (!G.build.on) SS.enterBuild(G); }   // the Build tab (spec 004; build.js)
         else G.toast(s + ' IS COMING SOON', 1600, 'Outfits come in their own part.');
@@ -156,39 +165,44 @@
       if (!on && SS.tabHasNew(G, tab)) SS.newDot(tx + bw - 4, y + 21);
       hit(G, tx - 1, y + 18, tw, 20, function () { T.tab = tab; T.page = 0; T.cur = 0; });
     });
-    var pages = Math.max(1, Math.ceil(list.items.length / 8));
+    var wide = T.tab === 'yseeds' || T.tab === 'ypots', per = wide ? 6 : 8, cols = wide ? 3 : 4, cw = wide ? 75 : 55;   // seeds and pots: three wider cards a row (mockups/yard-v1)
+    var pages = Math.max(1, Math.ceil(list.items.length / per));
     if (T.page >= pages) T.page = pages - 1;
-    var label = T.tab === 'ours' ? 'OURS: OUR REAL THINGS' : SS.TAB_NAMES[T.tab] + (T.tab === 'storage' && list.items.slice(T.page * 8, T.page * 8 + 8).some(function (it) { return it.def && it.def.row; }) ? ' · KITCHEN AND BATH' : '');
+    var label = T.tab === 'ours' ? 'OURS: OUR REAL THINGS' : T.tab === 'yseeds' || T.tab === 'ypots' ? SS.TAB_NAMES[T.tab] + ': ' + SS.gardenSeason().toUpperCase() : SS.TAB_NAMES[T.tab] + (T.tab === 'storage' && list.items.slice(T.page * 8, T.page * 8 + 8).some(function (it) { return it.def && it.def.row; }) ? ' · KITCHEN AND BATH' : '');
     txt(label, 6, y + 42, P.ink, 6);
     if (pages > 1) {
       txt('‹', W - 46, y + 41, T.page > 0 ? P.ink : P.trayEdge, 7); txt((T.page + 1) + '/' + pages, W - 26, y + 42, P.soft, 6, 'center'); txt('›', W - 12, y + 41, T.page < pages - 1 ? P.ink : P.trayEdge, 7);
       hit(G, W - 52, y + 37, 18, 14, function () { if (T.page > 0) T.page--; }); hit(G, W - 18, y + 37, 18, 14, function () { if (T.page < pages - 1) T.page++; });
     }
-    list.items.slice(T.page * 8, T.page * 8 + 8).forEach(function (it, j) {
-      var col = j % 4, row = Math.floor(j / 4), sx = 5 + col * 58, sy = y + 51 + row * 29, idx = T.page * 8 + j, focused = G.focus === 'cards' && T.cur === idx;
-      R(sx, sy, 55, 27, focused ? P.blush : P.cell); R(sx, sy + 26, 55, 1, P.trayEdge);
+    list.items.slice(T.page * per, T.page * per + per).forEach(function (it, j) {
+      var col = j % cols, row = Math.floor(j / cols), sx = 5 + col * (cw + 3), sy = y + 51 + row * 29, idx = T.page * per + j, focused = G.focus === 'cards' && T.cur === idx;
+      R(sx, sy, cw, 27, focused ? P.blush : P.cell); R(sx, sy + 26, cw, 1, P.trayEdge);
+      if (it.ground) { SS.drawGroundCard(G, it, sx, sy); if (focused) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx + 1, sy + 1, 53, 25); c.lineWidth = 1; } hit(G, sx, sy, 55, 27, function () { SS.pickGround(G, it.ground); }); return; }   // ground for the yard (yard.js)
       if (it.soon) { // their real things wait on Keegan's photos (spec 001, part C, Ours)
         SS.heart(sx + 5, sy + 5, P.rose); txt('COMING', sx + 16, sy + 6, P.ink, 5); txt('SOON', sx + 16, sy + 14, P.ink, 5);
         hit(G, sx, sy, 55, 27, function () { G.toast('OUR REAL THINGS', 2400, 'They come once Keegan\'s photos are drawn.'); });
         return;
       }
+      if (it.def.plant) { var ptag = !it.away && SS.cardTag(G, it); SS.drawPlantCard(G, it, sx, sy, ptag && ptag.coin ? ptag : null); } else   // a seed packet or a pot (plants.js)
       drawThumb(c, it.id, sx + 3, sy + 3, 28, 21, it.sw, it.colors, it.pats);
+      if (it.def.reward) SS.rewardRibbon(c, sx + 2, sy + 1);   // a memory book reward (spec 007, part D)
       if (SS.isNew(G, it.id)) { SS.newDot(sx + 48, sy + 2); SS.seeNew(G, it.id); }   // the New things dot
       // small dots for its color choices (bible, Decorating, Catalog tabs)
-      it.def.swatches.slice(0, 4).forEach(function (s, k) { var base = s[it.def.parts[0] ? it.def.parts[0][0] : 'x'] || '#c88d5a'; R(sx + 34 + (k % 2) * 9, sy + 5 + Math.floor(k / 2) * 9, 7, 7, '#3b2430'); R(sx + 35 + (k % 2) * 9, sy + 6 + Math.floor(k / 2) * 9, 5, 5, base); });
+      if (it.def.parts.length) it.def.swatches.slice(0, 4).forEach(function (s, k) { var base = s[it.def.parts[0] ? it.def.parts[0][0] : 'x'] || '#c88d5a'; R(sx + 34 + (k % 2) * 9, sy + 5 + Math.floor(k / 2) * 9, 7, 7, '#3b2430'); R(sx + 35 + (k % 2) * 9, sy + 6 + Math.floor(k / 2) * 9, 5, 5, base); });
       if (it.season) { R(sx + 1, sy + 1, 38, 7, P.rose); txt(it.season, sx + 20, sy + 2, '#fff', 4, 'center'); }
-      if (it.away) { R(sx, sy, 55, 27, 'rgba(251,238,221,.7)'); R(sx + 1, sy + 9, 53, 9, P.trayEdge); txt('BACK IN', sx + 27, sy + 10, P.ink, 4, 'center'); txt(it.away.replace('BACK IN ', ''), sx + 27, sy + 14, P.ink, 4, 'center'); }
+      if (it.away) { R(sx, sy, cw, 27, 'rgba(251,238,221,.7)'); R(sx + 1, sy + 9, cw - 2, 9, P.trayEdge); txt('BACK IN', sx + cw / 2, sy + 10, P.ink, 4, 'center'); txt(it.away.replace('BACK IN ', ''), sx + cw / 2, sy + 14, P.ink, 4, 'center'); }
       if (it.stored && !G.gig) { R(sx + 33, sy + 19, 20, 7, P.sage[1]); txt('×' + it.stored, sx + 43, sy + 20, '#fff', 5, 'center'); }
-      var tag = !it.away && SS.cardTag(G, it);   // its price in Life, FREE during a gig (spec 006, part F)
+      var tag = !it.away && !it.def.plant && SS.cardTag(G, it);   // its price in Life, FREE during a gig (spec 006, part F)
       if (tag) { var tw2 = SS.tw(tag.text, 4) + (tag.coin ? 8 : 4); R(sx + 2, sy + 19, tw2, 7, tag.bg); if (tag.coin) { R(sx + 3, sy + 20, 5, 5, '#e7bb4f'); R(sx + 4, sy + 21, 3, 3, '#ffd56b'); } txt(tag.text, sx + (tag.coin ? 10 : 4), sy + 21, tag.col, 4); }
-      if (focused) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx + 1, sy + 1, 53, 25); c.lineWidth = 1; }
-      hit(G, sx, sy, 55, 27, function () { G.takeCard(it); }, { card: it });
+      if (focused) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx + 1, sy + 1, cw - 2, 25); c.lineWidth = 1; }
+      hit(G, sx, sy, cw, 27, function () { G.takeCard(it); }, { card: it });
     });
     if (!list.items.length) vt(T.tab === 'stored' ? 'Nothing put away yet. Put away sends pieces here.' : 'Nothing here yet.', 8, y + 56, P.soft, 12);
   }
   function vt(s, x, y, col, size) { SS.vt(s, x, y, col, size); }
   function pieceTray(G, W, H, y) {
     var c = G.c, p = G.W.byUid[G.sel], d = G.W.def(p);
+    if (d.plant && p.g !== undefined) return SS.drawPlantTray(G, W, H, y, modeTabs);   // a plant's own card (spec 005, part B)
     modeTabs(G, y);
     if (G.hasProps(d)) { // the Props switch (spec 001, part C, Props)
       var on = p.props !== false; SS.btn(W - 66, y + 4, 60, on ? 'PROPS ON' : 'PROPS OFF', on, 12, 5);
@@ -242,7 +256,7 @@
     var paintOn = function (cc) { G.snapshot(); p.colors = p.colors || {}; d.parts.forEach(function (q) { if (!p.colors[q[0]]) p.colors[q[0]] = (d.swatches[p.sw || 0] || d.swatches[0])[q[0]]; }); p.colors[part[0]] = cc; SS.useColor(cc); G.changed(true); };
     // My colors: the last 6 she used, above the palette (spec 001, part G)
     txt('MY COLORS', 6, y + 40, P.soft, 4);
-    var mine = SS.myColors(); if (!mine.length) SS.vt('Colors you paint with show here.', 52, y + 36, P.soft, 11);
+    var mine = SS.myColors(); if (!mine.length) SS.vt(SS.BIG ? 'Your colors show here.' : 'Colors you paint with show here.', 52, y + 36, P.soft, 11);   // shorter in Bigger text, so it fits (Dec 1 sweep)
     mine.forEach(function (cc, k) { var sx = 52 + k * 22, sy = y + 37; R(sx, sy, 19, 11, '#3b2430'); R(sx + 1, sy + 1, 17, 9, cc); if (cur === cc) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx - 1, sy - 1, 21, 13); c.lineWidth = 1; } hit(G, sx - 1, sy - 2, 21, 15, function () { paintOn(cc); }); });
     y += 16;
     SS.PAINT.forEach(function (cc, k) {
@@ -319,7 +333,7 @@
   // ---------- the Start menu (start-menu-v1) ----------
   var ROWS = [['BACK TO HOME', 'home'], ['PEOPLE', 'people', 1], ['HOMES', 'homes', 1], ['FAVORITES', 'fav', 1], ['CAMERA', 'camera'], ['MEMORY BOOK', 'book', 1], ['BIGGER TEXT', 'bigtext'], ['MAKE A BACKUP', 'backup'], ['TITLE', 'title']];
   // Sandbox adds Throw a party, before Make a backup (spec 009, part C)
-  SS.menuRows = function (G) { if (!G || G.mode !== 'sandbox') return ROWS; var r = ROWS.slice(); r.splice(6, 0, ['THROW A PARTY', 'party']); return r; };
+  SS.menuRows = function (G) { if (!G || G.mode !== 'sandbox') return ROWS; var r = ROWS.slice(); r.splice(6, 0, ['THROW A PARTY', 'party'], ['CHORES', 'chores', 1]); return r; };   // and Chores, for fun (spec 005, part D)
   Object.defineProperty(SS, 'MENU_ROWS', { get: function () { return SS.menuRows(SS.G); } });
   SS.drawMenu = function (G, W, H) {
     var c = G.c, m = G.menu;
@@ -332,8 +346,15 @@
     if (m.kind === 'style') return SS.drawStyle(G, W, H);   // the Style screen (style.js)
     if (m.kind === 'creator') return SS.drawCreator(G, W, H);   // the Creator (creator.js)
     if (m.kind === 'people') return SS.drawPeople(G, W, H);
+    if (m.kind === 'movein') return SS.drawMoveIn(G, W, H);
     if (m.kind === 'visit') return SS.drawVisit(G, W, H);   // a visitor's chat in the front hall (visitors.js)
     if (m.kind === 'party') return SS.drawPartyCard(G, W, H);   // the Party card (party.js)
+    if (m.kind === 'chore') return SS.drawChore(G, W, H);
+    if (m.kind === 'street') return SS.drawStreet(G, W, H);
+    if (m.kind === 'board') return SS.drawBoard(G, W, H);   // Challenges (challenges.js)
+    if (m.kind === 'chalres') return SS.drawChallengeResult(G, W, H);   // the street (street.js)
+    if (m.kind === 'reward') return SS.drawRewardCard(G, W, H);   // New in your catalog (rewards.js)   // a chore (chores.js)
+    if (m.kind === 'chores') return SS.drawChoreList(G, W, H);
     R(0, 0, W, H, 'rgba(34,18,28,.62)');   // the home dims and holds still behind the menu
     hit(G, 0, 0, W, H, function () { G.closeMenu(); });
     if (m.kind === 'start') {

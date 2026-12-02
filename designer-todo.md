@@ -17,3 +17,18 @@ Tick an item when it's done and add one indented `Done <date>:` line under it. W
   Done Nov 25: closed on your call. Season 1 has its 6 regular cases, all specced and built, and the finale (spec 015) is built too.
 - [x] Update the status lines on merged specs that still read draft or waiting for merge: Black Lantern 015 and 023, Rushlight 008, Life After 001 to 004.
   Done Nov 24: all seven now read "approved (studio PR #<n>), ready to build". Most other Black Lantern and Rushlight specs still read draft or waiting for merge too; they weren't on this list.
+- [ ] Sarah's Sim: draw the missing action poses (Keegan, Dec 2, 2026: Designer draws them first, then the Developer builds them, as sitting did with `sit-v1`). Today these Life actions have no pose:
+  - Only bubbles or a tiny prop:
+    - Hug and Kiss: heart bubbles over both heads, standing apart;
+    - Pet and Treat a cat: a bubble, no reaching down;
+    - Snack: bubbles, and the fridge stays shut;
+    - Read: a small book shape that never moves;
+    - Paint and Seasonal craft: a 1-pixel brush beside her.
+  - Nothing at all, she just stands while the bar fills:
+    - Eat: standing up, not at the table;
+    - Fill the bowl;
+    - Scoop the litter;
+    - Open a gift;
+    - Watch a show when tapped on the TV itself.
+  - Keegan's idle life: he sits or stands at the right piece, with no stirring at the stove, typing at the desk, controller while gaming, or book while reading, and the TV stays off for his gaming.
+  - Already drawn and fine: the bath, lying in bed, the three sits, doomscrolling, the cat's feather wand, and the TV flicker while she watches from the sofa.

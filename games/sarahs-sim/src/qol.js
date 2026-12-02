@@ -12,7 +12,7 @@
 
   // ---------- the catalog's tabs: Recent first (when there's anything in it), Storage last ----------
   SS.TAB_NAMES.recent = 'RECENT'; SS.TAB_NAMES.stored = 'STORAGE: PUT AWAY';
-  SS.catalogTabs = function (G) { var r = G.gig ? [] : (G.save.recent || []).length ? ['recent'] : []; return r.concat(SS.TABS).concat(G.gig ? [] : ['stored']); };
+  SS.catalogTabs = function (G) { if (G.yard) return SS.YARD_TABS; if (SS.challengeTabs && SS.challengeTabs(G)) return SS.YARD_TABS; var r = G.gig ? [] : (G.save.recent || []).length ? ['recent'] : []; return r.concat(SS.TABS).concat(G.gig ? [] : ['stored']); };
   SS.noteRecent = function (G, id) { if (G.gig) return; var r = G.save.recent || (G.save.recent = []), i = r.indexOf(id); if (i >= 0) r.splice(i, 1); r.unshift(id); if (r.length > 8) r.length = 8; };
   // a card for the Recent or Storage tab, shaped like the catalog's own (game.js)
   SS.qolList = function (G, tab, base) {
@@ -197,7 +197,7 @@
   };
   SS.drawSarahFace = function (G, x, y) { // a little face button in the top bar
     R(x, y, 15, 15, 'rgba(255,246,234,.95)'); R(x, y + 14, 15, 1, P.trayEdge);
-    var img = SS.headImg ? SS.headImg('sarah', false, null) : null;
+    var img = SS.headImg ? SS.headImg('sarah', false, SS.mapWear ? SS.mapWear(G, 'sarah') : null) : null;
     if (img) { var c = G.c; c.save(); c.beginPath(); c.rect(x + 1, y + 1, 13, 13); c.clip(); c.drawImage(img, Math.round(x + 7.5 - img.width / 2), y + 1); c.restore(); }
     SS.hit(G, x - 1, y - 1, 17, 17, function () { SS.findSarah(G); });
   };

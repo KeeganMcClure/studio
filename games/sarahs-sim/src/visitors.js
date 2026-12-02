@@ -89,14 +89,17 @@
       pool: ['The tulips came up early this year.', 'Ralph sat on my step all morning. I didn\'t mind.', 'My granddaughter asked about you again.', 'Rain tomorrow, my knees say.', 'I pressed a flower from your window box.', 'The guest room is the nicest room I have now.', 'I found my old florist apron. Still fits!', 'Louie gave me a look today. A very judging look.']
     }
   };
+  function nm(who) { return CAST[who].short || (CAST[who].name.charAt(0) + CAST[who].name.slice(1).toLowerCase()); }
+  SS.visitorName = nm;
+  var GIG_WHO = { 'marco-jules': 'mj' };   // the ordinary gig pool calls them mj (gig.js)
   function V(G, who) { var S = G.save, all = S.visit || (S.visit = {}); return all[who] || (all[who] = { step: 0, last: null, said: [], unlocked: [], pts: 0, home: 'closed' }); }
   SS.visitOf = V;
   SS.friendHearts = function (G, who) { var v = (G.save.visit || {})[who], pts = (v ? v.pts : 0) + ((G.save.friends || {})[who] || 0); return Math.min(5, 1 + Math.floor(pts / 2)); };
   function today() { return SS.now().toDateString(); }
   function grow(G, who, n) {
     var before = SS.friendHearts(G, who); V(G, who).pts += n; var after = SS.friendHearts(G, who);
-    if (before < 3 && after >= 3) { SS.moment(G, 'visitor-gift'); gift(G, 'vase-of-flowers', CAST[who].name.charAt(0) + CAST[who].name.slice(1).toLowerCase() + ' brought you flowers from her garden.'); }
-    if (before < 5 && after >= 5) gift(G, 'snake-plant', 'Dot gave you her favorite plant, a cutting from her own.');
+    if (before < 3 && after >= 3) { SS.moment(G, 'visitor-gift'); gift(G, 'vase-of-flowers', CAST[who].gift || nm(who) + ' brought you flowers from her garden.'); }
+    if (before < 5 && after >= 5) gift(G, 'snake-plant', who === 'dot' ? 'Dot gave you her favorite plant, a cutting from her own.' : nm(who) + ' gave you a cutting of a favorite plant.');
     if (Object.keys(G.save.visit || {}).filter(function (k) { return SS.friendHearts(G, k) >= 3; }).length >= 3) SS.moment(G, 'three-friends');
   }
   function gift(G, id, line) { G.save.stored.push({ id: id, sw: 0, props: true }); SS.markNew(G, id); G.toast('A GIFT', 2400, line + ' It\'s in your storage.'); }
@@ -105,8 +108,19 @@
   // who's due: Dot on her first day, then one story visit a day; after the story, now and then with an ordinary gig
   SS.visitorDue = function (G) {
     if (G.mode !== 'life' || G.away || G.gig || G.party) return null;   // no knocks during a party
-    var v = V(G, 'dot'); if (v.last === today()) return null;
-    return 'dot';
+    // the four in turn (spec 008, part B; Claude default): Dot first, and each next neighbor once the one before has visited.
+    // One story visit a day in all; after their stories they drop by now and then with an ordinary gig
+    var order = SS.STORY_ORDER || ['dot'], S = G.save, open = [];
+    for (var i = 0; i < order.length; i++) { var k = order[i]; if (i > 0 && V(G, order[i - 1]).step < 1 && !V(G, k).step) break; open.push(k); }
+    var free = open.filter(function (k) { var v = V(G, k); return v.last !== today() && v.wait !== today(); });
+    var story = free.filter(function (k) { return V(G, k).step < CAST[k].story.length; }).sort(function (a, b) { return V(G, a).step - V(G, b).step; });
+    if (story.length && S.storyDay !== today()) return story[0];
+    // real friends and family, and people she made who live in a home she built (part D): ordinary visits only
+    var extra = SS.extraVisitors ? SS.extraVisitors(G).filter(function (k) { var v = V(G, k); return v.last !== today() && v.wait !== today(); }) : [];
+    var done = free.filter(function (k) { return V(G, k).step >= CAST[k].story.length; }).concat(extra);
+    if (!done.length) return null;
+    var d = SS.now(), h = d.getDate() + d.getMonth() * 31; if (h % 2) return null;   // now and then: about every other day
+    return done[h % done.length];
   };
   SS.scheduleKnock = function (G) { G.knockAt = performance.now() + (120 + Math.random() * 180) * 1000; G.knock = null; G.knocked = false; };
   SS.knockTick = function (G) {
@@ -124,24 +138,26 @@
     else { // an ordinary visit: two lines from the pool, never repeating until it's used up
       var pool = CAST[who].pool, left = pool.filter(function (l) { return v.said.indexOf(l) < 0; }); if (left.length < 2) { v.said = []; left = pool.slice(); }
       lines = []; for (var i = 0; i < 2; i++) { var l = left.splice(Math.floor(Math.random() * left.length), 1)[0]; lines.push(l); v.said.push(l); }
-      lines.push('Have you got time for a little job, dear?');
+      lines.push(who === 'dot' ? 'Have you got time for a little job, dear?' : 'Have you got time for a little job?');
     }
-    v.last = today(); grow(G, who, 1); G.changed(true);
+    v.last = today(); if (story) G.save.storyDay = today(); if (story && v.step === 3 && v.home !== 'done') v.home = 'open';   // visit 4's ask opens their home (part C) grow(G, who, 1); G.changed(true);
     G.bubble = null; G.meters = null;
     G.menu = { kind: 'visit', who: who, lines: wrapAll(lines), i: 0, story: !!story, cur: 0, ask: story ? story.ask : null };
   };
-  function wrapAll(lines) { var out = []; lines.forEach(function (l) { out.push(l); }); return out; }
+  // the chat's lines, wrapped to the dialog box (Bigger text wraps sooner)
+  function wrapAll(lines, maxw) { maxw = maxw || 210; var words = lines.join(' ').split(' '), out = [], cur = ''; words.forEach(function (w) { var t = cur ? cur + ' ' + w : w; if (SS.vtw(t, 13) > maxw && cur) { out.push(cur); cur = w; } else cur = t; }); if (cur) out.push(cur); return out; }
+  SS.wrapChat = wrapAll;
   // the chat: two lines at a time; then the ask and its choices
   SS.visitNext = function (G) {
     var m = G.menu; if (m.asking) return;
     m.i += 2;
-    if (m.i >= m.lines.length) { m.asking = true; m.cur = 0; }
+    if (m.i >= m.lines.length) { if (m.hi) { G.menu = m.back || null; return; } m.asking = true; m.cur = 0; }   // saying hi ends back on the street
   };
   SS.visitPick = function (G, i) {
     var m = G.menu, who = m.who, v = V(G, who);
     G.menu = null;
-    if (i !== 0) { G.toast('ANOTHER TIME, THEN', 1400, CAST[who].name.charAt(0) + CAST[who].name.slice(1).toLowerCase() + ' will ask again on her next visit.'); v.last = null; v.wait = today(); return; }
-    if (!m.story) { SS.findGigs(G, who); return; }
+    if (i !== 0) { G.toast('ANOTHER TIME, THEN', 1400, nm(who) + (CAST[who].they ? ' will ask again next visit.' : ' will ask again on the next visit.')); v.last = null; v.wait = today(); if (m.story) G.save.storyDay = null; return; }
+    if (!m.story) { SS.findGigs(G, GIG_WHO[who] || who); return; }
     var st = CAST[who].story[v.step], o = JSON.parse(JSON.stringify(st.gig)); o.who = who; o.story = v.step;
     if (o.kind === 'outfit') SS.startOutfitGig(G, o); else SS.startGig(G, o);
   };
@@ -152,29 +168,49 @@
     if (o.story !== v.step) return;
     v.step++;
     (st.unlock || []).forEach(function (id) { if (v.unlocked.indexOf(id) < 0) { v.unlocked.push(id); SS.markNew(G, id); } });
-    if (st.unlock && G.mode === 'life') setTimeout(function () { G.toast('NEW IN YOUR CATALOG', 2600, st.unlock.map(function (id) { return SS.DEF[id].name; }).join(', ') + ', from ' + CAST[who].name.charAt(0) + CAST[who].name.slice(1).toLowerCase() + '\'s florist set.'); }, 2300);
-    if (o.home) { v.home = 'done'; SS.moment(G, 'neighbor-redone'); SS.moment(G, 'story'); if (Object.keys(CAST).every(function (k) { return V(G, k).home === 'done'; })) SS.moment(G, 'all-stories'); }
+    if (st.unlock && G.mode === 'life') setTimeout(function () { G.toast('NEW IN YOUR CATALOG', 2600, st.unlock.map(function (id) { return SS.DEF[id].name; }).join(', ') + ', from ' + nm(who) + (who === 'dot' ? '\'s florist set.' : '.')); }, 2300);
+    if (o.home) { v.home = 'done'; SS.moment(G, 'neighbor-redone'); SS.moment(G, 'story'); if ((SS.STORY_ORDER || Object.keys(CAST)).every(function (k) { return V(G, k).home === 'done'; })) SS.moment(G, 'all-stories'); }
     G.changed(true);
   };
 
   // ---------- an outfit gig: dress their person on the Style screen (spec 006 part F, outfit gigs; spec 002) ----------
   var GUEST = { face: 'oval', eyes: 'lashes', eye: 6, nose: 'button', lips: 'smile', lip: 4, build: 'slim', skin: 2, blush: true, freckles: true };
+  function kindOf(o, k) { if (!o[k]) return ''; var d = SS.CLOTHES.filter(function (q) { return q.id === o[k].id; })[0]; return d ? d.kind : ''; }
+  function lum(o, k) { if (!o[k]) return 1; var d = SS.CLOTHES.filter(function (q) { return q.id === o[k].id; })[0], c = d && d.sw[o[k].sw || 0] ? d.sw[o[k].sw || 0][1] : '#ffffff', n = parseInt(c.slice(1), 16); return ((n >> 16 & 255) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11) / 255; }
   var OUT_LIKES = SS.OUTFIT_LIKES = {
-    warm: { label: 'warm', test: function (o) { return !!o.coat || (o.top && /hoodie|flannel/.test(SS.CLOTHES.filter(function (d) { return d.id === o.top.id; })[0].kind)); } },
-    'comfy-shoes': { label: 'comfy shoes', test: function (o) { return !!(o.shoes && /hightops|boots/.test(SS.CLOTHES.filter(function (d) { return d.id === o.shoes.id; })[0].kind)); } },
+    comfy: { label: 'comfy', test: function (o) { return /hoodie|sweater|cardigan|flannel|joggers|leggings|pajamas|sweaterdress|wrap/.test(kindOf(o, 'top') + ' ' + kindOf(o, 'bottom') + ' ' + kindOf(o, 'dress')); } },
+    dark: { label: 'dark colors', test: function (o) { var ks = ['top', 'bottom', 'dress', 'coat'].filter(function (k) { return o[k]; }); return ks.length > 0 && ks.filter(function (k) { return lum(o, k) < .4; }).length * 2 >= ks.length; } },
+    dressy: { label: 'dressed up', test: function (o) { return !!o.dress || /coat|jacket|vest|shirt/.test(kindOf(o, 'coat') + ' ' + kindOf(o, 'top')) || /heels|boots/.test(kindOf(o, 'shoes')); } },
+    hat: { label: 'a hat', test: function (o) { return !!o.hat; } },
+    warm: { label: 'warm', test: function (o) { return !!o.coat || (o.top && /hoodie|flannel|sweater/.test(SS.CLOTHES.filter(function (d) { return d.id === o.top.id; })[0].kind)); } },
+    'comfy-shoes': { label: 'comfy shoes', test: function (o) { return !!(o.shoes && /hightops|boots|sneakers|slippers|socks|rainboots/.test(SS.CLOTHES.filter(function (d) { return d.id === o.shoes.id; })[0].kind)); } },
     color: { label: 'bright', test: function (o) { return ['top', 'dress', 'coat'].some(function (k) { if (!o[k]) return false; var d = SS.CLOTHES.filter(function (q) { return q.id === o[k].id; })[0], c = d.sw[o[k].sw || 0][1], n = parseInt(c.slice(1), 16), R0 = n >> 16 & 255, G0 = n >> 8 & 255, B0 = n & 255, mx = Math.max(R0, G0, B0), mn = Math.min(R0, G0, B0); return mx - mn > 90; }); } }
   };
-  SS.startOutfitGig = function (G, o) {
-    G.styleGig = { offer: o, look: GUEST, outfit: { hair: 'curls', shade: 6, top: { id: 'orange-rocks-tee', sw: 3 }, bottom: { id: 'straight-jeans', sw: 2 } } };
+  // a person to dress: Dot's granddaughter, or one of the neighbors themselves (neighbors2.js, SS.GUEST_LOOKS); a gig with two
+  // people (Marco and Jules) dresses them one after the other, and the hearts count both
+  function guestOf(o, i) {
+    var g = o.guests ? o.guests[i] : { who: 'granddaughter', name: 'HER GRANDDAUGHTER', likes: o.likes };
+    var L = (SS.GUEST_LOOKS || {})[g.who];
+    return { name: g.name, likes: g.likes, look: L ? JSON.parse(JSON.stringify(L.look)) : GUEST, outfit: L ? JSON.parse(JSON.stringify(L.outfit)) : { hair: 'curls', shade: 6, top: { id: 'orange-rocks-tee', sw: 3 }, bottom: { id: 'straight-jeans', sw: 2 } } };
+  }
+  function dressNext(G, o, i, done) {
+    var g = guestOf(o, i);
+    G.styleGig = { offer: o, idx: i, done: done || [], name: g.name, likes: g.likes, look: g.look, outfit: g.outfit };
     SS.openStyle(G, 'guest'); G.menu.tab = 'tops';
+  }
+  SS.startOutfitGig = function (G, o) {
+    dressNext(G, o, 0);
     G.gig = { offer: o, outfit: true, home: { W: G.W }, start: Date.now() };
-    G.toast('DRESS DOT\'S GRANDDAUGHTER', 2200, 'Pieces are lent free. Hand it in from the banner.');
+    G.toast('DRESS ' + (o.guests ? o.guests[0].name : 'DOT\'S GRANDDAUGHTER'), 2200, 'Pieces are lent free. Hand it in from the banner.');
   };
-  SS.outfitMatches = function (G) { var o = G.styleGig.outfit; return G.styleGig.offer.likes.map(function (k) { return OUT_LIKES[k].test(o); }); };
+  SS.outfitMatches = function (G) { var o = G.styleGig.outfit; return G.styleGig.likes.map(function (k) { return OUT_LIKES[k].test(o); }); };
   SS.handInOutfit = function (G) {
-    var m = SS.outfitMatches(G), n = m.filter(Boolean).length, hearts = Math.max(1, n), o = G.styleGig.offer;
-    var img = SS.figure(G, 'guest', 0, 0);
-    G.menu = { kind: 'gigdone', hearts: hearts, pay: G.mode === 'life' ? 250 : 0, missed: o.likes.filter(function (k, i) { return !m[i]; }), outfitImg: img, img: null };
+    var g = G.styleGig, o = g.offer, m = SS.outfitMatches(G), done = g.done.concat([{ m: m, likes: g.likes, img: SS.figure(G, 'guest', 0, 0), outfit: JSON.parse(JSON.stringify(g.outfit)) }]);
+    if (o.guests && g.idx + 1 < o.guests.length) { dressNext(G, o, g.idx + 1, done); G.toast('NOW ' + o.guests[g.idx + 1].name, 1800, 'Their look is handed in. One more to dress.'); return; }
+    if (o.challenge) { SS.challengeHandIn(G); return; }   // a challenge's result card (challenges.js)
+    var all = [], likes = []; done.forEach(function (q) { all = all.concat(q.m); likes = likes.concat(q.likes); });
+    var n = all.filter(Boolean).length, hearts = Math.max(1, Math.round(n * 3 / all.length));
+    G.menu = { kind: 'gigdone', hearts: hearts, pay: G.mode === 'life' ? 250 : 0, missed: likes.filter(function (k, i) { return !all[i]; }), outfitImg: done[done.length - 1].img, img: null };
   };
 
   // ---------- drawing: the knock over the front door, and the hall chat (visitor-v1) ----------
@@ -201,13 +237,13 @@
     c.fillStyle = '#22171f'; c.fillRect(0, 0, W, H); hit(G, 0, 0, W, H, function () { if (!m.asking) SS.visitNext(G); });
     var fl = hall(c, W, H, t), feet = fl + 46;
     var sh = function (x, y, w) { c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); c.ellipse(x, y, w / 2, w / 6, 0, 0, 7); c.fill(); };
-    sh(58, feet, 44); SS.drawSarahSprite(c, 31, feet - 114, 3, t, false, 'orange', 'bun');
+    sh(58, feet, 44); SS.drawSarahSprite(c, 31, feet - 114, 3, t, false, 'orange', 'bun', null, SS.mapWear ? SS.mapWear(G, 'sarah') : null);
     SS.drawHallVisitor(c, m.who, feet, t);   // the visitor at 3x with their prop (neighbors.js)
     SS.drawTopBar(G, W);
     // the dialog box: name tab, hearts and Friends; two lines at a time; then the ask with two choices
-    var lines = m.asking ? m.ask || ['Have you got time for a little job, dear?'] : m.lines.slice(m.i, m.i + 2), choices = m.asking ? ['I\'d love to!', 'Maybe another time'] : null;
-    if (m.asking && !m.story) lines = ['Have you got time for a little job, dear?'];
-    var bh = choices ? 84 : 62, by = H - bh - 4, name = CAST[m.who].name;
+    var lines = m.asking ? wrapAll(m.ask || ['Have you got time for a little job, dear?'], W - 30) : m.lines.slice(m.i, m.i + 2), choices = m.asking ? ['I\'d love to!', 'Maybe another time'] : null;
+    if (m.asking && !m.story) lines = wrapAll([m.who === 'dot' ? 'Have you got time for a little job, dear?' : 'Have you got time for a little job?'], W - 30);
+    var bh = choices ? 14 + lines.length * 13 + 42 : 62, by = H - bh - 4, name = CAST[m.who].name;   // the ask grows to fit its lines (Bigger text too)
     R(4, by, W - 8, bh, P.tray); R(4, by + bh - 1, W - 8, 1, P.trayEdge); c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(5, by + 1, W - 10, bh - 2); c.lineWidth = 1;
     c.font = '7px "Press Start 2P", monospace'; var tw = Math.ceil(c.measureText(name).width) + 14;
     R(10, by - 13, tw, 14, P.rose); R(10, by - 13, tw, 1, P.roseHi); txt(name, 17, by - 9, '#fff', 7);
@@ -216,7 +252,7 @@
     SS.vt('Friends', tw + 66, by - 13, P.soft, 11);
     lines.forEach(function (l, i) { SS.vt(l, 14, by + 6 + i * 13, '#3b2430', 13); });
     if (choices) choices.forEach(function (ch, i) {
-      var cy = by + 34 + i * 20, sel = i === m.cur;
+      var cy = by + 10 + lines.length * 13 + i * 20, sel = i === m.cur;
       R(18, cy, W - 36, 17, sel ? '#fde3ea' : '#fbeedd'); R(18, cy + 16, W - 36, 1, P.trayEdge); if (sel) { c.strokeStyle = P.rose; c.strokeRect(18.5, cy + .5, W - 37, 16); c.fillStyle = P.rose; c.beginPath(); c.moveTo(24, cy + 4); c.lineTo(30, cy + 8.5); c.lineTo(24, cy + 13); c.closePath(); c.fill(); }
       SS.vt(ch, 36, cy + 2, P.ink, 13);
       hit(G, 18, cy - 1, W - 36, 19, function () { SS.visitPick(G, i); });

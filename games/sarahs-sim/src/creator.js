@@ -3,18 +3,19 @@
 //   nose, lips, hair, body, skin and more. Each tab has a row of shapes and a row of colors; Random rolls a whole new person
 //   from hand-made sets that go together (or only the open tab, when she holds it), Undo steps back through the last 20
 //   changes, and Done asks for a name and opens Style for the new person (bible, Creator).
-//   Part B's starting lists, half the shapes to start (build order step 1): 4 faces, 5 eyes with 12 eye colors, 4 noses,
-//   4 lips with 10 lip colors, 12 hairstyles with 16 natural shades, 4 builds and 16 skin tones. Age, gender and the extras
-//   (the Age and More tabs, part D) and fine tuning (part C) come next.
+//   The starting lists (spec 003 build order step 2): 8 faces, 10 eyes with 12 eye colors, 8 noses, 8 lips with 10 lip colors,
+//   24 hairstyles with 16 natural shades, 4 builds and 16 skin tones. The Age tab (part C and D): kid, teen, adult or elder, the
+//   gender and pronouns, ten 7-step sliders and four switches. The More tab (part D): makeup, freckles, facial hair, glasses,
+//   piercings, tattoos on six spots and birthmarks moved by a drag. Part E: after Style, where they live; edit them again from People.
 //   Keegan and Sarah are never opened here: they're restyled in Style (spec 003, part E, Claude default).
 (function () {
   var P = SS.P;
   var TABS = SS.CREATOR_TABS = ['age', 'face', 'eyes', 'nose', 'lips', 'hair', 'body', 'skin', 'more'];
   var LISTS = {
-    face: { key: 'face', shapes: ['round', 'oval', 'heart', 'square'], names: ['ROUND', 'OVAL', 'HEART', 'SQUARE'] },
-    eyes: { key: 'eyes', shapes: ['almond', 'round', 'sleepy', 'lashes', 'small'], names: ['ALMOND', 'ROUND', 'SLEEPY', 'LASHES', 'SMALL'], color: 'eye', colors: function () { return SS.EYE_COLORS.map(function (c) { return c[0]; }); } },
-    nose: { key: 'nose', shapes: ['button', 'long', 'wide', 'pointed'], names: ['BUTTON', 'LONG', 'WIDE', 'POINTED'] },
-    lips: { key: 'lips', shapes: ['smile', 'full', 'small', 'soft'], names: ['SMILE', 'FULL', 'SMALL', 'SOFT'], color: 'lip', colors: function () { return SS.LIP_COLORS; } },
+    face: { key: 'face', shapes: ['round', 'oval', 'heart', 'square', 'long', 'diamond', 'wide', 'soft'], names: ['ROUND', 'OVAL', 'HEART', 'SQUARE', 'LONG', 'DIAMOND', 'WIDE', 'SOFT'] },
+    eyes: { key: 'eyes', shapes: ['almond', 'round', 'sleepy', 'lashes', 'small', 'hooded', 'upturned', 'downturned', 'wide', 'monolid'], names: ['ALMOND', 'ROUND', 'SLEEPY', 'LASHES', 'SMALL', 'HOODED', 'UPTURN', 'DOWNTURN', 'WIDE', 'MONOLID'], color: 'eye', colors: function () { return SS.EYE_COLORS.map(function (c) { return c[0]; }); } },
+    nose: { key: 'nose', shapes: ['button', 'long', 'wide', 'pointed', 'snub', 'roman', 'flat', 'small'], names: ['BUTTON', 'LONG', 'WIDE', 'POINTED', 'SNUB', 'ROMAN', 'FLAT', 'SMALL'] },
+    lips: { key: 'lips', shapes: ['smile', 'full', 'small', 'soft', 'heart', 'wide', 'pout', 'thin'], names: ['SMILE', 'FULL', 'SMALL', 'SOFT', 'HEART', 'WIDE', 'POUT', 'THIN'], color: 'lip', colors: function () { return SS.LIP_COLORS; } },
     hair: { key: 'hair', shapes: Object.keys(SS.HAIRSTYLES), color: 'shade', colors: function () { return SS.HAIR_SHADES.map(function (c) { return c[1]; }); } },
     body: { key: 'build', shapes: ['slim', 'broad', 'curvy', 'sturdy'], names: ['SLIM', 'BROAD', 'CURVY', 'STURDY'] },
     skin: { key: null, shapes: [], color: 'skin', colors: function () { return SS.SKINS.map(function (c) { return c[1]; }); } }
@@ -43,12 +44,15 @@
     if (all || only === 'hair') { out.outfit.hair = pick(LISTS.hair.shapes); out.outfit.shade = Math.random() < .08 ? pick(GREY) : pick(set.shade); }
     return out;
   }
-  SS.openCreator = function (G) {
+  SS.openCreator = function (G, editId) {
     if (G.away || G.gig) { G.toast('MAKE PEOPLE AT HOME', 1600, 'The Creator opens from People at home.'); return; }
     G.bubble = null; if (G.cancelHold) G.cancelHold(false); G.deselect();
-    var p = { look: { face: 'oval', eyes: 'almond', eye: 1, nose: 'button', lips: 'smile', lip: 0, build: 'slim', skin: 8, blush: true },
+    var rec = editId && SS.madePeople(G).filter(function (q) { return q.id === editId; })[0];
+    if (editId && !rec) return;   // Keegan and Sarah are never opened here (spec 003, part E)
+    var p = rec ? { look: JSON.parse(JSON.stringify(rec.look)), outfit: JSON.parse(JSON.stringify(SS.outfitOf(G, editId))) } : { look: { face: 'oval', eyes: 'almond', eye: 1, nose: 'button', lips: 'smile', lip: 0, build: 'slim', skin: 8, blush: true },
       outfit: { hair: 'locs', shade: 1, top: { id: 'lilac-hoodie', sw: 1 }, bottom: { id: 'straight-jeans', sw: 0 }, shoes: { id: 'tan-suede-boots', sw: 0 } } };
-    G.menu = { kind: 'creator', p: p, tab: 'face', page: 0, face: 0, undo: [], cur: 0 };
+    if (!rec) { p.look.age = 'adult'; p.look.gender = 'woman'; p.look.pronouns = 'she/her'; }
+    G.menu = { kind: 'creator', p: p, tab: 'face', page: 0, face: 0, undo: [], cur: 0, edit: rec ? rec.id : null, back: G.menu && G.menu.kind === 'people' ? { kind: 'people', cur: G.menu.cur } : null };
   };
   function remember(m) { m.undo.push(JSON.stringify(m.p)); if (m.undo.length > 20) m.undo.shift(); }
   SS.creatorSet = function (G, key, val) {
@@ -67,6 +71,14 @@
   // Done: a name, then Style for the new person (bible, Creator)
   SS.creatorDone = function (G, name) {
     var m = G.menu, list = SS.madePeople(G);
+    if (m.edit) { // editing someone she made: the changes, a new name if she wants one, then Style, then where they live
+      var rec = list.filter(function (q) { return q.id === m.edit; })[0]; if (!rec) return;
+      if (name === undefined && !navigator.webdriver && window.prompt) { var t2 = window.prompt('Their name', rec.name.charAt(0) + rec.name.slice(1).toLowerCase()); if (t2 === null) return; name = t2; }
+      if (name) rec.name = String(name).trim().slice(0, 12).toUpperCase() || rec.name;
+      rec.look = m.p.look; (G.save.style || (G.save.style = {}))[rec.id] = m.p.outfit;
+      G.changed(true); G.moveIn = rec.id; SS.openStyle(G, rec.id); G.toast('ALL SET, ' + rec.name, 1400);
+      return rec.id;
+    }
     if (name === undefined) {
       var used = list.map(function (q) { return q.name; }), def = NAMES.filter(function (n) { return used.indexOf(n) < 0; })[0] || 'FRIEND';
       name = def;
@@ -76,6 +88,8 @@
     var k = 1; while (list.some(function (q) { return q.id === 'p' + k; })) k++;
     var id = 'p' + k;
     list.push({ id: id, name: name, look: m.p.look, home: null, made: Date.now() });
+    SS.moment(G, 'creator');   // the memory book's Friends chapter: the first person made (spec 003, part E)
+    G.moveIn = id;   // after Style, a card asks where they live
     var S = G.save; (S.style || (S.style = {}))[id] = m.p.outfit;
     G.changed(true);
     SS.openStyle(G, id);
@@ -84,7 +98,7 @@
   };
 
   // ---------- drawing ----------
-  var TRAY = SS.CREATOR_TRAY = 132;
+  var TRAY = SS.CREATOR_TRAY = 132;   // (creator-v1)
   var ZOOM = { face: 1, eyes: 1, nose: 1, lips: 1 };
   // a card's picture: the person with that one choice, cropped to the part
   function crop(G, m, key, val, x, y, w, h) {
@@ -131,11 +145,9 @@
       hit(G, tx, y + 2, tw, 16, function () { m.tab = tb; m.page = 0; m.cur = 0; });
     });
     var L = LISTS[m.tab], cy = y + 20;
-    if (!L) {
-      txt(m.tab === 'age' ? 'AGE AND GENDER' : 'MORE: THE EXTRAS', 6, cy + 2, P.ink, 6);
-      SS.vt(m.tab === 'age' ? 'Kid, teen, adult and elder, and pronouns,' : 'Makeup, beards, glasses, piercings, tattoos', 8, cy + 16, P.ink, 12);
-      SS.vt(m.tab === 'age' ? 'come in the next Creator part.' : 'and birthmarks come in the next Creator part.', 8, cy + 28, P.soft, 12);
-    } else {
+    if (m.tab === 'age') drawAge(G, W, cy);
+    else if (m.tab === 'more') drawMore(G, W, cy);
+    else {
       var cur = L.key ? (L.key === 'hair' ? m.p.outfit.hair : m.p.look[L.key]) : null;
       txt(m.tab === 'skin' ? 'SKIN' : m.tab.toUpperCase(), 6, cy + 1, P.ink, 6);
       txt(L.shapes.length ? L.shapes.length + ' SHAPES' : SS.SKINS.length + ' TONES', W - 6, cy + 1, P.soft, 5, 'right');
@@ -172,12 +184,132 @@
     SS.btn(8 + bw, by, bw - 2, 'UNDO', false); hit(G, 8 + bw, by - 2, bw - 2, 18, function () { SS.creatorUndo(G); });
     SS.btn(10 + bw * 2, by, bw - 2, 'DONE', true); hit(G, 10 + bw * 2, by - 2, bw - 2, 18, function () { SS.creatorDone(G); });
   };
+  // ---------- part C and D trays (creator-v1 frames 2 and 3) ----------
+  var AGES = ['kid', 'teen', 'adult', 'elder'], GENDERS = ['woman', 'man', 'nonbinary'], PRON = { woman: 'she/her', man: 'he/him', nonbinary: 'they/them' };
+  var SLIDERS = SS.CREATOR_SLIDERS = [['eyeGap', 'EYE SPACING'], ['eyeSize', 'EYE SIZE'], ['eyeY', 'EYE HEIGHT'], ['browY', 'BROW HEIGHT'], ['noseSize', 'NOSE SIZE'], ['lipFull', 'LIP FULLNESS'], ['jaw', 'JAW WIDTH'], ['cheek', 'CHEEKS'], ['height', 'HEIGHT'], ['build', 'BUILD']];
+  var SWITCHES = SS.CREATOR_SWITCHES = [['freckles', 'FRECKLES'], ['dimples', 'DIMPLES'], ['lines', 'SMILE LINES'], ['gap', 'TOOTH GAP']];
+  var SUBS = SS.CREATOR_EXTRAS = ['makeup', 'freck', 'beard', 'glass', 'pierce', 'tattoo', 'marks'], SUBN = { makeup: 'MAKEUP', freck: 'FRECK', beard: 'BEARD', glass: 'GLASS', pierce: 'PIERCE', tattoo: 'TATTOO', marks: 'MARKS' };
+  var INKS = ['#3b4a6e', '#3b3236', '#b8434a', '#3c6a55', '#7a5c92', '#c78f3e'], MAKEUP_COLS = ['#c8707c', '#b85a64', '#e07a8e', '#7a3a3e', '#9c7bb4', '#7fa7a0', '#d9904f', '#3b3236', '#f2aaa2', '#e8b85a'];
+  // set a tuning slider, a switch, the age or gender, or an extra (all one Undo step each)
+  SS.creatorTune = function (G, key, val) {
+    var m = G.menu, L = m.p.look; remember(m);
+    if (key === 'age') { L.age = val; if (val === 'elder' && !L.agedOnce) { L.agedOnce = 1; m.p.outfit.shade = 13; (L.switches = L.switches || {}).lines = true; } }   // elders start grey with smile lines (Claude default)
+    else if (key === 'gender') { L.gender = val; L.pronouns = PRON[val]; }
+    else if (key === 'pronouns') L.pronouns = String(val).toLowerCase().slice(0, 24);
+    else if (key === 'freckles') L.freckles = !!val;
+    else if (key.indexOf('sw.') === 0) (L.switches = L.switches || {})[key.slice(3)] = !!val;
+    else (L.tune = L.tune || {})[key] = Math.max(-3, Math.min(3, val));
+    m.happy = performance.now();
+  };
+  SS.creatorExtra = function (G, fn) { var m = G.menu; remember(m); m.p.look.extras = m.p.look.extras || {}; fn(m.p.look.extras); m.happy = performance.now(); };
+  function slider(G, x, y, w, key, name) {
+    var R = SS.R, m = G.menu, v = (m.p.look.tune || {})[key] || 0, k = (v + 3) / 6;
+    SS.txt(name, x, y, P.ink, 4);
+    R(x, y + 9, w, 3, '#f3d2c4'); R(x, y + 9, Math.round(w * k), 3, P.rose);
+    for (var i = 0; i <= 6; i++) R(x + Math.round(w * i / 6), y + 13, 1, 2, P.trayEdge);
+    var kx = Math.round(x + w * k - 4); R(kx, y + 6, 9, 9, P.ink); R(kx + 1, y + 7, 7, 7, '#fff'); R(kx + 3, y + 9, 3, 3, P.rose);
+    SS.hit(G, x - 4, y + 2, w + 8, 16, function (p) { var nv = p ? Math.round(((p.x - x) / w) * 6) - 3 : v + 1; SS.creatorTune(G, key, Math.max(-3, Math.min(3, nv))); }, { slider: key, tx: x, tw: w });
+  }
+  function drawAge(G, W, cy) {
+    var m = G.menu, L = m.p.look, R = SS.R, txt = SS.txt, hit = SS.hit, age = L.age || 'adult', gen = L.gender || 'woman';
+    txt('AGE', 6, cy + 4, P.soft, 5);
+    AGES.forEach(function (a, i) { var bx = 40 + i * 49; SS.btn(bx, cy, 46, a.toUpperCase(), a === age, 12, 5); hit(G, bx, cy - 2, 46, 16, function () { SS.creatorTune(G, 'age', a); }); });
+    txt('GENDER', 6, cy + 18, P.soft, 5);
+    GENDERS.forEach(function (g, i) { var bx = 40 + i * 65, bw = 62; SS.btn(bx, cy + 14, bw, g.toUpperCase(), g === gen, 12, 5); hit(G, bx, cy + 12, bw, 16, function () { SS.creatorTune(G, 'gender', g); }); });
+    // two sliders at a time, paged (the mockup's tune row), then the switches and the pronouns
+    var pg = m.tunePage || 0, pages = Math.ceil(SLIDERS.length / 2);
+    SLIDERS.slice(pg * 2, pg * 2 + 2).forEach(function (sl, i) { slider(G, 8 + i * 112, cy + 30, 96, sl[0], sl[1]); });
+    txt('‹ ' + (pg + 1) + '/' + pages + ' ›', W - 6, cy + 30, P.soft, 4, 'right'); hit(G, W - 44, cy + 26, 42, 12, function () { m.tunePage = (pg + 1) % pages; });
+    var sx = 6; SWITCHES.forEach(function (swc) {
+      var on = swc[0] === 'freckles' ? !!L.freckles : !!(L.switches || {})[swc[0]], w = swc[1].length * 4 + 16;
+      R(sx, cy + 52, w, 11, on ? P.rose : P.cell); R(sx + 2, cy + 55, 5, 5, on ? '#fff' : P.trayEdge); txt(swc[1], sx + 10, cy + 55, on ? '#fff' : P.ink, 4);
+      hit(G, sx, cy + 50, w, 15, function () { SS.creatorTune(G, swc[0] === 'freckles' ? 'freckles' : 'sw.' + swc[0], !on); }); sx += w + 3;
+    });
+    var pr = (L.pronouns || PRON[gen]).toUpperCase();
+    txt(pr, 6, cy + 71, P.ink, 5); hit(G, 4, cy + 67, pr.length * 5 + 6, 14, function () { var list = ['she/her', 'he/him', 'they/them'], i = list.indexOf(L.pronouns || PRON[gen]); SS.creatorTune(G, 'pronouns', list[(i + 1) % 3]); });
+    txt('TAP TO CHANGE', 6 + pr.length * 5 + 6, cy + 72, P.soft, 4);
+    txt('EDIT', W - 64, cy + 71, P.rose, 5); hit(G, W - 68, cy + 67, 30, 14, function () { var typed = null; try { if (!navigator.webdriver && window.prompt) typed = window.prompt('Pronouns (up to 3 short words, like ze/zir)', L.pronouns || PRON[gen]); } catch (e) {} if (typed && typed.trim()) SS.creatorTune(G, 'pronouns', typed.trim().split(/\s+/).slice(0, 3).join(' ')); });
+    txt('RESET', W - 6, cy + 71, P.ink, 5, 'right'); hit(G, W - 26, cy + 67, 26, 14, function () { remember(m); L.tune = {}; m.happy = performance.now(); });
+  }
+  function chipRow(G, x, y, items, on, fn, w) {
+    var hit = SS.hit, bx = x; items.forEach(function (it, i) { var bw = w || Math.max(24, it[1].length * 4 + 8); SS.btn(bx, y, bw, it[1], on(it[0]), 11, 4); var bx0 = bx; hit(G, bx0, y - 2, bw, 15, function () { fn(it[0]); }); bx += bw + 3; });
+  }
+  function colorRow(G, x, y, cols, cur, fn) {
+    var R = SS.R, c = G.c; cols.forEach(function (col, i) { var sx = x + i * 17; R(sx, y, 15, 11, '#3b2430'); R(sx + 1, y + 1, 13, 9, col); if (col === cur) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx - 1, y - 1, 17, 13); c.lineWidth = 1; } SS.hit(G, sx - 1, y - 2, 17, 15, function () { fn(col); }); });
+  }
+  function drawMore(G, W, cy) {
+    var m = G.menu, X = m.p.look.extras || {}, txt = SS.txt, sub = m.sub || 'makeup', tw = (W - 8) / SUBS.length;
+    SUBS.forEach(function (sb, i) { var tx = 4 + i * tw; SS.btn(tx + 1, cy - 1, tw - 2, SUBN[sb], sb === sub, 11, 4); SS.hit(G, tx, cy - 3, tw, 15, function () { m.sub = sb; }); });
+    var y = cy + 14, ex = function (fn) { SS.creatorExtra(G, fn); };
+    if (sub === 'makeup') {
+      var mk = X.makeup || {}, item = m.mkItem || 'lipstick';
+      chipRow(G, 6, y, [['liner', 'EYELINER'], ['shadow', 'SHADOW'], ['mascara', 'MASCARA'], ['lipstick', 'LIPSTICK'], ['blush', 'BLUSH']], function (k) { return !!mk[k]; }, function (k) { m.mkItem = k; ex(function (X2) { var M = X2.makeup = X2.makeup || {}; M[k] = M[k] ? null : (k === 'liner' || k === 'mascara' ? true : MAKEUP_COLS[0]); }); });
+      txt('COLOR FOR ' + item.toUpperCase(), 6, y + 18, P.soft, 4);
+      colorRow(G, 6, y + 26, MAKEUP_COLS, mk[item], function (col) { if (item === 'liner' || item === 'mascara') return; ex(function (X2) { (X2.makeup = X2.makeup || {})[item] = col; }); });
+    } else if (sub === 'freck') {
+      txt('FRECKLES', 6, y + 2, P.soft, 4);
+      chipRow(G, 50, y, [[0, 'NONE'], [1, 'LIGHT'], [2, 'SOME'], [3, 'LOTS']], function (k) { return (X.freckles || 0) === k; }, function (k) { ex(function (X2) { X2.freckles = k; }); }, 40);
+      chipRow(G, 6, y + 18, [['rosy', 'ROSY CHEEKS']], function () { return !!X.rosy; }, function () { ex(function (X2) { X2.rosy = !X2.rosy; }); });
+    } else if (sub === 'beard') {
+      var fh = X.facial || {};
+      chipRow(G, 6, y, [[null, 'NONE'], ['stubble', 'STUBBLE'], ['mustache', 'MUSTACHE'], ['goatee', 'GOATEE']], function (k) { return (fh.s || null) === k; }, function (k) { ex(function (X2) { X2.facial = { s: k, col: (X2.facial || {}).col }; }); });
+      chipRow(G, 6, y + 15, [['short', 'SHORT BEARD'], ['full', 'FULL BEARD'], ['sideburns', 'SIDEBURNS']], function (k) { return fh.s === k; }, function (k) { ex(function (X2) { X2.facial = { s: k, col: (X2.facial || {}).col }; }); });
+      txt('COLOR', 6, y + 33, P.soft, 4); chipRow(G, 36, y + 30, [[null, 'HAIR']], function () { return !fh.col; }, function () { ex(function (X2) { if (X2.facial) X2.facial.col = null; }); }, 28);
+      colorRow(G, 70, y + 30, SS.HAIR_SHADES.slice(0, 9).map(function (h) { return h[2]; }), fh.col, function (col) { ex(function (X2) { X2.facial = X2.facial || { s: 'stubble' }; X2.facial.col = col; }); });
+    } else if (sub === 'glass') {
+      var gl = X.glasses || {};
+      chipRow(G, 6, y, [[null, 'NONE'], ['round', 'ROUND'], ['square', 'SQUARE'], ['cat', 'CAT-EYE'], ['big', 'BIG'], ['thin', 'THIN'], ['half', 'HALF']], function (k) { return (gl.f || null) === k; }, function (k) { ex(function (X2) { X2.glasses = { f: k, col: (X2.glasses || {}).col || '#3b2430', tint: (X2.glasses || {}).tint }; }); }, 30);
+      colorRow(G, 6, y + 18, ['#3b2430', '#a8743f', '#c9c2c6', '#e46f8b', '#4f6a9e', '#e7bb4f', '#3c6a55', '#9c7bb4'], gl.col, function (col) { ex(function (X2) { X2.glasses = X2.glasses || { f: 'round' }; X2.glasses.col = col; }); });
+      chipRow(G, 150, y + 18, [['tint', 'TINTED LENSES']], function () { return !!gl.tint; }, function () { ex(function (X2) { X2.glasses = X2.glasses || { f: 'round', col: '#3b2430' }; X2.glasses.tint = !X2.glasses.tint; }); });
+    } else if (sub === 'pierce') {
+      var pc = X.pierce || {};
+      chipRow(G, 6, y, [['studs', 'EAR STUDS'], ['hoops', 'EAR HOOPS']], function (k) { return pc.ears === k; }, function (k) { ex(function (X2) { var Q = X2.pierce = X2.pierce || {}; Q.ears = Q.ears === k ? null : k; }); });
+      chipRow(G, 6, y + 15, [['stud', 'NOSE STUD'], ['ring', 'NOSE RING']], function (k) { return pc.nose === k; }, function (k) { ex(function (X2) { var Q = X2.pierce = X2.pierce || {}; Q.nose = Q.nose === k ? null : k; }); });
+      chipRow(G, 120, y + 15, [['brow', 'BROW'], ['lip', 'LIP']], function (k) { return !!pc[k]; }, function (k) { ex(function (X2) { var Q = X2.pierce = X2.pierce || {}; Q[k] = !Q[k]; }); });
+      chipRow(G, 6, y + 30, [['gold', 'GOLD'], ['silver', 'SILVER']], function (k) { return (pc.metal || 'gold') === k; }, function (k) { ex(function (X2) { (X2.pierce = X2.pierce || {}).metal = k; }); }, 44);
+    } else if (sub === 'tattoo') {
+      var spot = m.spot || 'forearm', tats = X.tattoos || {}, curT = tats[spot];
+      var designs = Object.keys(SS.TATTOOS);
+      designs.forEach(function (dn, i) {
+        var bx = 6 + (i % 4) * 57, by = y + Math.floor(i / 4) * 14, on = curT && curT.d === dn;
+        SS.btn(bx, by, 54, dn.toUpperCase(), on, 12, 4); SS.hit(G, bx, by - 1, 54, 14, function () { ex(function (X2) { var T = X2.tattoos = X2.tattoos || {}; T[spot] = { d: dn, ink: (T[spot] || {}).ink || INKS[0] }; }); });
+      });
+      txt('SPOT', 6, y + 33, P.soft, 4);
+      chipRow(G, 26, y + 30, [['forearm', 'ARM'], ['upper', 'UPPER'], ['wrist', 'WRIST'], ['ankle', 'ANKLE'], ['neck', 'NECK'], ['shoulder', 'SHOULDR']], function (k) { return spot === k; }, function (k) { m.spot = k; }, 30);
+      colorRow(G, 6, y + 45, INKS, curT && curT.ink, function (col) { ex(function (X2) { var T = X2.tattoos = X2.tattoos || {}; if (T[spot]) T[spot].ink = col; }); });
+      SS.btn(112, y + 45, 46, 'NONE', false, 11, 4); SS.hit(G, 112, y + 43, 46, 15, function () { ex(function (X2) { if (X2.tattoos) delete X2.tattoos[spot]; }); });
+      SS.vt('Clothes cover them.', 164, y + 42, P.soft, 10);
+    } else {
+      var mks = X.marks || [];
+      chipRow(G, 6, y, [['dot', 'DOT'], ['oval', 'OVAL'], ['heart', 'HEART'], ['splash', 'SPLASH']], function (k) { return mks.length && mks[mks.length - 1].s === k; }, function (k) { ex(function (X2) { var Mk = X2.marks = X2.marks || []; if (Mk.length >= 3) Mk.shift(); Mk.push({ s: k, x: 31, y: 30 }); }); }, 40);
+      SS.btn(178, y, 56, 'NONE', false, 11, 4); SS.hit(G, 178, y - 2, 56, 15, function () { ex(function (X2) { X2.marks = []; }); });
+      SS.vt('Drag on the person to move the newest one.', 8, y + 16, P.soft, 11);
+      if (mks.length) { var last = mks[mks.length - 1]; SS.txt('← ↑ ↓ → MOVE IT TOO', 8, y + 32, P.soft, 4); void last; }
+    }
+  }
+  // a birthmark is moved with a drag on the person (game.js hands the drag over)
+  SS.creatorDragMark = function (G, p) {
+    var m = G.menu, X = m.p.look.extras, F = m.fig; if (!X || !X.marks || !X.marks.length || !F || m.tab !== 'more' || (m.sub || 'makeup') !== 'marks') return false;
+    var k = F.w / 52, mk = X.marks[X.marks.length - 1], fx = Math.round((p.x - F.x) / k), fy = Math.round((p.y - F.y) / k);
+    if (m.face === 3) fx = 51 - fx;
+    mk.x = Math.max(0, Math.min(50, fx)); mk.y = Math.max(0, Math.min(122, fy)); m.happy = 0; return true;
+  };
   // buttons: up and down change the tab, left and right move along the shapes, A picks, Select spins, B goes back
   SS.creatorPress = function (G, k) {
     var m = G.menu, L = LISTS[m.tab];
-    if (k === 'b' || k === 'start') { G.confirm = { title: 'LEAVE THE CREATOR?', text: 'This person isn\'t saved yet. Tap Done to keep them.', options: ['KEEP GOING', 'LEAVE'], cur: 0, pick: function (i) { if (i === 1) G.menu = null; } }; return; }
+    if (k === 'b' || k === 'start') { G.confirm = { title: 'LEAVE THE CREATOR?', text: 'This person isn\'t saved yet. Tap Done to keep them.', options: ['KEEP GOING', 'LEAVE'], cur: 0, pick: function (i) { if (i === 1) G.menu = k === 'b' && G.menu && G.menu.back || null; } }; return; }   // B: back to People
     if (k === 'select') { m.face = (m.face + 1) % 4; return; }
     if (k === 'up' || k === 'down') { var i = TABS.indexOf(m.tab); m.tab = TABS[(i + (k === 'down' ? 1 : TABS.length - 1)) % TABS.length]; m.cur = 0; m.page = 0; m.focus = true; return; }
+    if (m.tab === 'age') { // left and right: the slider; A: the next slider
+      var sl = SLIDERS[m.tuneI || 0];
+      if (k === 'left' || k === 'right') SS.creatorTune(G, sl[0], ((m.p.look.tune || {})[sl[0]] || 0) + (k === 'right' ? 1 : -1));
+      if (k === 'a') { m.tuneI = ((m.tuneI || 0) + 1) % SLIDERS.length; m.tunePage = Math.floor(m.tuneI / 2); }
+      return;
+    }
+    if (m.tab === 'more') { // left and right: the extras' sub-tabs; on Marks, A adds a dot and the D-pad... (moving it is by drag)
+      var si = SUBS.indexOf(m.sub || 'makeup'); if (k === 'left' || k === 'right') m.sub = SUBS[(si + (k === 'right' ? 1 : SUBS.length - 1)) % SUBS.length];
+      return;
+    }
     var n = L ? (L.shapes.length || L.colors().length) : 0;
     if (k === 'left') { m.focus = true; m.cur = Math.max(0, m.cur - 1); }
     if (k === 'right') { m.focus = true; m.cur = Math.min(Math.max(0, n - 1), m.cur + 1); }
@@ -185,23 +317,53 @@
     if (k === 'a' && L) { if (L.shapes.length) SS.creatorSet(G, L.key, L.shapes[m.cur]); else SS.creatorSet(G, L.color, m.cur); }
   };
 })();
+// where a made person lives (spec 003, part E, Claude default): after Style, a card lists the built homes in this mode, or No home yet
+(function () {
+  var P = SS.P;
+  SS.moveInHomes = function (G) { return SS.homeList(G).filter(function (h) { return h.id !== 'philly' && h.rooms > 0; }); };
+  SS.openMoveIn = function (G, who) { var rec = SS.madePeople(G).filter(function (q) { return q.id === who; })[0]; if (!rec) return false; var homes = SS.moveInHomes(G); G.menu = { kind: 'movein', who: who, cur: Math.max(0, homes.map(function (h) { return h.id; }).indexOf(rec.home)) }; return true; };
+  SS.moveIn = function (G, who, homeId) {
+    var rec = SS.madePeople(G).filter(function (q) { return q.id === who; })[0]; if (!rec) return;
+    rec.home = homeId || null; G.moveIn = null; G.menu = null; G.changed(true);
+    var h = homeId && SS.moveInHomes(G).filter(function (q) { return q.id === homeId; })[0];
+    G.toast(h ? rec.name + ' MOVES IN' : 'NO HOME YET', 1800, h ? 'They live at ' + h.name + ' now.' : 'They wait in People for a home.');
+  };
+  SS.drawMoveIn = function (G, W, H) {
+    var m = G.menu, R = SS.R, txt = SS.txt, hit = SS.hit, homes = SS.moveInHomes(G).concat([{ id: null, name: 'No home yet' }]), rec = SS.madePeople(G).filter(function (q) { return q.id === m.who; })[0];
+    R(0, 0, W, H, 'rgba(34,18,28,.62)'); hit(G, 0, 0, W, H, function () {}, { block: true });
+    var w = 200, rh = 18, h = 40 + homes.length * rh + 6, x = (W - w) / 2, y = Math.max(8, Math.round((H - h) / 2));
+    SS.frame(x, y, w, h); SS.header(x, y, w, 'WHERE DO THEY LIVE?', rec ? rec.name : '');
+    SS.vt(homes.length > 1 ? 'Pick a home you’ve built.' : 'Build a home first, then move them in.', x + 8, y + 20, P.soft, 11);
+    homes.forEach(function (hm, i) {
+      var ry = y + 36 + i * rh, on = i === m.cur;
+      if (on) { R(x + 4, ry, w - 8, rh - 2, P.rose); R(x + 4, ry, w - 8, 1, P.roseHi); }
+      txt(String(hm.name).toUpperCase(), x + 12, ry + 5, on ? '#fff' : P.ink, 6);
+      hit(G, x + 4, ry, w - 8, rh - 1, function () { SS.moveIn(G, m.who, hm.id); });
+    });
+  };
+  SS.moveInPress = function (G, k) { var m = G.menu, homes = SS.moveInHomes(G).concat([{ id: null }]); if (k === 'up') m.cur = (m.cur + homes.length - 1) % homes.length; if (k === 'down') m.cur = (m.cur + 1) % homes.length; if (k === 'a') SS.moveIn(G, m.who, homes[m.cur].id); if (k === 'b' || k === 'start') SS.moveIn(G, m.who, null); };
+})();
 // the People list (Start menu): Sarah, Keegan and the people she's made, each opening Style, and New person (spec 003, part A)
 (function () {
   var P = SS.P;
   function rows(G) { return SS.styleWho(G).concat(['new']); }
   SS.openPeople = function (G) { G.menu = { kind: 'people', cur: 0 }; };
-  function pickRow(G, i) { var r = rows(G)[i]; if (r === 'new') SS.openCreator(G); else SS.openStyle(G, r); }
+  function pickRow(G, i) {
+    var r = rows(G)[i], fav = G.menu && G.menu.outfit;   // an outfit favorite picked first: it goes on the person she picks (spec 002 E)
+    if (r === 'new') { SS.openCreator(G); return; }
+    SS.openStyle(G, r); if (fav !== undefined && SS.useOutfit) SS.useOutfit(G, r, fav);
+  }
   SS.peoplePress = function (G, k) {
     var m = G.menu, n = rows(G).length;
     if (k === 'up') m.cur = (m.cur + n - 1) % n; if (k === 'down') m.cur = (m.cur + 1) % n;
-    if (k === 'a') pickRow(G, m.cur); if (k === 'b') G.menu = { kind: 'start', cur: 1 }; if (k === 'start') G.menu = null;
+    if (k === 'a') pickRow(G, m.cur); if (k === 'b') G.menu = m.outfit !== undefined ? { kind: 'fav', tab: 'outfits', page: 0, cur: 0 } : { kind: 'start', cur: 1 }; if (k === 'start') G.menu = null;
   };
   SS.drawPeople = function (G, W, H) {
     var c = G.c, m = G.menu, R = SS.R, txt = SS.txt, hit = SS.hit, list = rows(G);
     R(0, 0, W, H, 'rgba(34,18,28,.62)'); hit(G, 0, 0, W, H, function () { G.menu = null; });
     var per = H < 300 ? 5 : 6, top = Math.floor(Math.min(m.cur, list.length - 2) / per) * per, shown = list.slice(top, top + per);
     var w = 204, rh = 28, h = 24 + shown.length * rh + 22, x = (W - w) / 2, y = Math.max(4, Math.round((H - h) / 2) - 6);
-    SS.frame(x, y, w, h); SS.header(x, y, w, 'PEOPLE', G.mode === 'life' ? 'LIFE' : 'SANDBOX');
+    SS.frame(x, y, w, h); SS.header(x, y, w, m.outfit !== undefined ? 'WHO WEARS IT?' : 'PEOPLE', G.mode === 'life' ? 'LIFE' : 'SANDBOX');
     hit(G, x, y, w, h, function () {}, { block: true });
     shown.forEach(function (who, j) {
       var i = top + j, cx = x + 6, cy = y + 23 + j * rh, on = m.cur === i;
@@ -210,9 +372,11 @@
       // their face, from the mirror figure
       var img = SS.figure(G, who, 0, 0); c.drawImage(img, 13, 8, 26, 22, cx + 4, cy + 1, 26, 22);
       txt(SS.personName(G, who), cx + 36, cy + 5, P.ink, 7);
-      txt(who === 'sarah' || who === 'keegan' ? 'LIVES HERE · STYLE' : 'MADE BY YOU · STYLE', cx + 36, cy + 15, P.soft, 5);
-      SS.chev(cx + w - 22, cy + 8, on ? P.rose : P.soft);
+      var rec = SS.madePeople(G).filter(function (q) { return q.id === who; })[0], where = rec && rec.home && (SS.moveInHomes(G).filter(function (hm) { return hm.id === rec.home; })[0] || {}).name;
+      txt(who === 'sarah' || who === 'keegan' ? 'LIVES HERE · STYLE' : (where ? 'LIVES AT ' + String(where).toUpperCase().slice(0, 14) : 'NO HOME YET') + ' · STYLE', cx + 36, cy + 15, P.soft, 5);
       hit(G, cx, cy, w - 12, rh - 3, function () { m.cur = i; pickRow(G, i); });
+      if (rec && m.outfit === undefined) { SS.btn(cx + w - 46, cy + 6, 30, 'EDIT', false, 12, 5); hit(G, cx + w - 48, cy + 2, 36, 20, function () { m.cur = i; SS.openCreator(G, who); }); }   // open them in the Creator again (part E)
+      else SS.chev(cx + w - 22, cy + 8, on ? P.rose : P.soft);
     });
     SS.backHint(x + 8, y + h - 16); hit(G, x + 4, y + h - 18, 60, 16, function () { G.menu = { kind: 'start', cur: 1 }; });
   };
