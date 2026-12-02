@@ -71,7 +71,7 @@
     SS.HOMES.gig = home;
     G.gig = { k: k, offer: o, home: { W: G.W, agents: G.agents, floor: G.floor, view: SS.view.k, undo: G.undo, cam: { x: G.cam.x, y: G.cam.y, zoom: G.cam.zoom }, walls: G.walls, tray: G.tray.open }, start: Date.now() };
     G.menu = null; G.sel = null; G.hold = null; G.paint = null;
-    G.W = SS.World(home, []); G.agents = []; G.floor = 0; SS.view.k = 0; G.undo = []; G.walls = 'cut'; G.tray.open = true; G.tray.tab = 'seating'; G.tray.page = 0;
+    G.W = SS.World(home, []); (o.keep || []).forEach(function (p) { G.W.add(JSON.parse(JSON.stringify(p))); }); G.agents = []; G.floor = 0;   // a home redo opens with her design kept (spec 008, part C) SS.view.k = 0; G.undo = []; G.walls = 'cut'; G.tray.open = true; G.tray.tab = 'seating'; G.tray.page = 0;
     SS.view.L = G.W.lot; G.centerCam(true); G.changed(false);
   };
   function leave(G) {
@@ -83,13 +83,14 @@
     if (G.hold) return;
     var pic = { home: 'gig', f: 0, x: G.W.ax + o.w / 2, y: G.W.ay + o.d / 2, k: SS.view.k, pieces: JSON.parse(JSON.stringify(G.W.pieces)), agents: [], span: 22 * Math.max(o.w, o.d) + 30 };
     var missed = o.likes.filter(function (k, i) { return !m[i]; });
-    var pay = o.story !== undefined ? (G.mode === 'life' ? (o.pay || 250) : 0) : [100, 150, 200][hearts - 1];   // story gigs pay 250 (a home 600); Sandbox's story pays none
+    var pay = o.free ? 0 : o.story !== undefined ? (G.mode === 'life' ? (o.pay || 250) : 0) : [100, 150, 200][hearts - 1];   // story gigs pay 250 (a home 600); Sandbox's story pays none
     G.menu = { kind: 'gigdone', hearts: hearts, pay: pay, missed: missed, pic: pic, img: null };
   };
   SS.gigDone = function (G) {
     var r = G.menu, o = G.gig.offer, S = G.save; G.menu = null;
     S.coins = (S.coins || 0) + r.pay; S.friends = S.friends || {};
     if (o.story === undefined) S.friends[o.who] = (S.friends[o.who] || 0) + r.hearts;   // more hearts, more friendship (spec 008, part A)
+    if ((o.home || o.free) && SS.visitOf) SS.visitOf(G, o.who).design = JSON.parse(JSON.stringify(G.W.pieces.map(function (p) { var q = {}; for (var k in p) if (k !== 'work') q[k] = p[k]; return q; })));   // their home keeps her design
     if (G.gig.outfit) { G.gig = null; G.styleGig = null; } else leave(G);
     SS.moment(G, 'gig');
     if (o.story !== undefined) SS.storyGigDone(G, o, r.hearts);

@@ -2,6 +2,46 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 2, 2026: the street, and Invite over (Dev)
+
+Spec 008 part C, and part E's Invite over, from `mockups/neighborhood-v1` (approved Nov 26). The street's drawing code is ported from the mockup.
+
+### What was built
+
+- **The street:**
+  - One short Philly block in the home's view, in the approved order: a large lot, Priya, a small lot, Dot, home, Marco and Jules, a medium lot, Theo on the corner, and the pocket park across the street.
+  - It follows the real season: blossoms in spring, green in summer, orange leaves, mums and pumpkins in fall, and snow with string lights in winter.
+  - At dusk it dims, and at night the windows, door lamps and street lamps glow.
+  - Marco and Jules's window shows boxes until their home is done, and Biscuit waits on Priya's stoop once they've met.
+- **Getting there:**
+  - Tap the front door and pick **GO OUTSIDE**, in Life and Sandbox. The back door still goes to the yard.
+  - A door now wins over a piece standing in front of it, so it can always be tapped.
+- **Walking:**
+  - Tap a home, or the block strip at the bottom, or use the D-pad left and right. Sarah walks there, and the view follows her.
+  - Then that home's card opens. B closes the card, and B again goes back in.
+- **The cards:**
+  - **Home:** GO IN and INVITE.
+  - **A neighbor's home:** their face, friendship hearts and where their story is.
+    - **KNOCK** opens from their second visit. She says hi with a short chat, back to the street after, and First visit next door fires.
+    - **REDO HOME** appears once visit 4 has asked. The first time it's the story's 600-coin gig. After that it's free changes, opening with her design as she left it.
+    - **INVITE OVER** before then.
+  - **An empty lot:** its size and **BUILD HERE**, which opens Build there. Once she's built on it, the card offers GO IN and BUILD.
+  - The street bar has GO IN, INVITE, and MAP (the Homes list).
+- **Invite over** (part E's Claude default): everyone she's met comes over, like a party without a holiday. Four households at once counts for A full house of visitors, as at a holiday party.
+- New check: `the street (spec 008 C, E)` in `npm run check`, at 375 × 667 and 320 × 480, including a real tap on the front door in Sandbox.
+
+### Deviations from the spec
+
+- **Saying hi happens in the front-hall chat**, not inside their home. Their homes are only built as the redo's room.
+- **Visit 4's ask still opens the redo straight away**, as before, and the street's REDO HOME is there too, if she says "another time".
+- **MAP opens the Homes list.** The mockup's MAP had no screen of its own.
+- **Story visits still come to her door**, not from walking on the street.
+- **Neighbors don't walk on the street.** Only Sarah does.
+
+### What is left
+
+- Part D, real friends and family: waits on Keegan's list.
+
 ## Dec 2, 2026: visitors, part B: Marco and Jules, Priya and Theo (Dev)
 
 Spec 008 part B for the other three neighbors (Dot's was built Nov 28), with the bible's The block beats. This was waiting on a playtest of Dot's story; Keegan's call on Dec 2 was to keep building and test it all at the end.
