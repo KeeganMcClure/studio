@@ -1440,3 +1440,281 @@ Each skill's lines play for both choices; Special Training then plays one Bond l
 1.
    - Your locker's been used. The recruit left a gum wrapper and a photo of a dog.
    - You keep the dog.
+
+## Season 2 additions (Dec 2, 2026)
+
+**Spoilers, for the Developer only.** Written by the Developer for Season 2 readiness 5, alongside `SPOILERS-agency-arc-season-2.md` and `arcs-season-2.md`. Never quote or summarize these in public text. Keegan's voice (Voice); every pronoun a token.
+
+A new season clears the played list (spec 008, Part C), so every Season 1 scene above can come back in Season 2. These additions put Season 2 on top of them, and grow one pool the season outgrows. Every pool below follows Picks from a pool don't repeat (`studio-bible/play.md`): nothing replays until the rest of its pool has played, and the memory lasts the season, in `bl.season.played`, like the pools above.
+
+### Why two more Close scenes per Bond type
+
+Season 2 has nine breaks (six regular cases and three agency cases). Close has 7 scenes per Bond type, so an agent who visits the same Close Bond every break would see two repeats. The two scenes below join each type's Close pool from Season 2 on, making 9. Strained, Fraying, Back to Nature and the rest are fine as they are (Back to Nature gets three more below anyway).
+
+### Fulfill Responsibilities: Season 2 Close scenes
+
+#### Partner
+
+8.
+   - {B} has started a puzzle on the dining table. Two thousand pieces. A lake at sunset.
+   - **BOND:** Don't touch the sky. I sorted the sky.
+   - **AGENT:** It's all the same yellow.
+   - **BOND:** That's why I sorted it.
+   - You do the border together till one in the morning.
+   - Neither of you mentions that the box has one sun on it and the table has two.
+
+9.
+   - {B} washed the good sheets. The ones nobody's allowed to sit on in jeans.
+   - **BOND:** You smell like a hospital again.
+   - **AGENT:** Waiting room. Not the inside part.
+   - **BOND:** Okay. Okay. Come here.
+   - You fall asleep in the middle of a sentence. {B} finishes it for you, out loud, to the ceiling.
+   - It's what you were going to say.
+
+#### Kid
+
+8.
+   - {B} is doing a school project on the solar system. Styrofoam balls, a coat hanger, glitter glue.
+   - **BOND:** Mrs. Petty says we only get one sun.
+   - **AGENT:** Mrs. Petty's right.
+   - **BOND:** I put two. One's for backup.
+   - You help hang Saturn. You leave the backup sun up. It isn't hurting anybody.
+
+9.
+   - {B} wants to play restaurant. You're the customer. {B} is the waiter, the chef and a very strict manager.
+   - **BOND:** Sir. You can't have dessert first. It's the rules.
+   - **AGENT:** Whose rules?
+   - **BOND:** The manager's. The manager is also me. I'm mean.
+   - You eat a plastic hamburger very slowly while {B} watches to make sure you chew. Five stars.
+
+#### Parent
+
+8.
+   - {B} has every photo album out on the kitchen table, sticky pages and all.
+   - **BOND:** I'm writing names on the backs. While I still know them.
+   - **AGENT:** You know them.
+   - **BOND:** Today I do. Who's this? With the perm?
+   - It's you. You don't say. You write your own name on the back of yourself, in {B.their} good pen.
+
+9.
+   - {B} wants the gutters cleaned. {B} could pay a kid. {B} wants you on the ladder.
+   - **BOND:** Your grandfather fell off that ladder in '79.
+   - **AGENT:** Great. Thanks.
+   - **BOND:** He was fine. He was drunk. You're not drunk. Go.
+   - From the roof you can see three counties and a yellow kite stuck in the neighbor's oak.
+   - It's been up there since spring. Nobody on this street has a kid.
+
+#### Sibling
+
+8.
+   - {B} drives you to the old high school. The gym's coming down.
+   - **BOND:** They're auctioning the bleachers. I want the row where you threw up at homecoming.
+   - **AGENT:** That was you.
+   - **BOND:** That's not how Mom tells it.
+   - You buy row F for forty dollars. It's in {B.their} garage now. Sometimes you both sit on it.
+
+9.
+   - {B} found the camcorder tapes from when you were kids, and a man in a strip mall who converts them.
+   - On the laptop: you, eight, in a bath-towel cape, announcing a play you wrote. {B} is the dragon.
+   - **BOND:** You never gave me a line.
+   - **AGENT:** Dragons don't talk.
+   - **BOND:** This one had stuff to say.
+   - You watch it twice. The second time, {B} says the dragon's lines out loud. They're pretty good.
+
+#### Friend
+
+8.
+   - Karaoke night. {B} signed you both up without asking, for a power ballad, as a duet.
+   - **BOND:** You take the high part.
+   - **AGENT:** There's no low part.
+   - **BOND:** Then you're carrying us.
+   - You don't hit one note. The bar stands up for you anyway. Mostly the bartender.
+
+9.
+   - {B} is moving two towns over and owns more books than anybody who says they don't read.
+   - **BOND:** Careful, that's the cookbooks. I don't cook. They're sentimental.
+   - Forty boxes, three flights. {B} pays in pizza and a hug that goes on a while.
+   - **BOND:** You look tired. Not regular tired.
+   - **AGENT:** Stairs.
+   - **BOND:** Sure. Stairs.
+
+#### Ex
+
+8.
+   - {B} calls because the dog you used to share is turning twelve, and the dog would want you there.
+   - **BOND:** It's not a party. It's a cake. It's a dog cake.
+   - It's peanut butter and pumpkin. The dog eats half of it off your shoe.
+   - **BOND:** It's good you came. For the dog.
+   - **AGENT:** For the dog.
+
+9.
+   - {B} needs a ride to the airport at five in the morning. Everybody else {B} knows said no.
+   - **BOND:** You were always good at five in the morning. It was the other hours.
+   - At departures {B} gets out, then knocks on your window.
+   - **BOND:** You still say "drive safe" in your sleep?
+   - **AGENT:** I don't know. Nobody's there to hear it.
+   - {B} nods like that's an answer. Maybe it is.
+
+#### Coworker
+
+8.
+   - {B} has organized a retirement party for somebody in accounting nobody's ever met. You go for the sheet cake.
+   - **BOND:** Sign the card. Write something personal.
+   - **AGENT:** I don't know her.
+   - **BOND:** Nobody does. Write "We'll miss your energy."
+   - Forty signatures. Forty "your energy." She cries reading it. You think she means it.
+
+9.
+   - {B} sends a screenshot of the daily word game you two have been doing by text since spring.
+   - Today's answer is a word neither of you has ever seen.
+   - **BOND:** Is that even English?
+   - **AGENT:** Look it up.
+   - **BOND:** I did. Nothing. Not even the weird dictionary.
+   - The next day it's a normal word again. CRANE. You both get it in two. Neither of you brings up the other one.
+
+#### Mentor
+
+8.
+   - {B} is teaching you to fly-fish in a river that's mostly rocks.
+   - **BOND:** It's not about the fish. It's about the waiting. Then it's about the fish.
+   - You catch a boot. {B} says it counts.
+   - **BOND:** Write it in the log. Date, place, boot.
+   - The log goes back forty years in {B.their} handwriting. Lots of boots.
+
+9.
+   - {B} hands you a stack of old notebooks. Field notes, lecture notes, grocery lists.
+   - **BOND:** For when I'm gone. Don't make a face. Everybody's going.
+   - **AGENT:** Not soon.
+   - **BOND:** Soon is a word for people with calendars. Read the green one first.
+   - The green one is all about you. Your first year. Every mistake, and next to each one: "Good."
+
+### Back to Nature: Season 2 vignettes (join the pool from Season 2 on, making 12)
+
+10.
+   - A fishing pier at dusk. Sun in the sky, sun on the water, and a little off to the side, another one.
+   - An old man two rods down says "Sundog," packs up his bucket and leaves early.
+
+11.
+   - A state park in the off-season. The visitor center has a diorama: a stuffed lynx, a stuffed owl, a fake stone.
+   - The little plaque under them is in a language you can almost read. You read it twice. You almost can.
+
+12.
+   - You lie in a field all afternoon and watch clouds. One looks exactly like a crown.
+   - Then like a person. Then like a crown again. You go home a little early.
+
+### The season's touch
+
+- **When:** once per break, on the first home scene of the break, one extra narration box plays before its result card. Never on a Bond's last scene, the funeral, Sabbatical screens or a Breaking Point box.
+- **Which pool:** by the season's regular cases closed when the break starts. Early: 0–1. Middle: 2–3. Late: 4 or more. The finale's break uses its own line instead (below).
+- **Memory:** whole party, for the season, in `bl.season.played` (key `s2touch`). Each tier is its own pool and doesn't repeat until all of it has played. The tiers are sized for the breaks that fall in them: 1 early, 3 middle, 5 late.
+- **Who it's about:** always the agent whose scene it is (`{A}`, or "you"), never the Bond, so it fits any choice, with or without a Bond.
+
+**Early:**
+
+1.
+   - On the drive home, a playbill stapled to a telephone pole. The rain's taken the title.
+   - It's still up next week. Nobody in town is putting on a play.
+
+2.
+   - Your mail has a flyer in it: AUDITIONS. No theater, no date, no address.
+   - Just AUDITIONS, and the name of your street.
+
+3.
+   - The car radio plays a song you almost know. At home you hum it doing the dishes.
+   - You hum it for three days. You never get past the second line.
+
+4.
+   - The light over your kitchen sink has gone yellow. You change the bulb.
+   - New bulb, same yellow.
+
+**Middle:**
+
+1.
+   - Somebody's chalked a sign on the sidewalk outside your place. Kids, probably. It isn't a hopscotch.
+   - It's gone by morning. Your shoes have chalk on them.
+
+2.
+   - You catch yourself answering a phone that didn't ring.
+   - You say "Yes. Yes. I know my lines." Then you hang up and stand there.
+
+3.
+   - A stranger in the cereal aisle stops you to say you were wonderful last night.
+   - You were asleep last night. You're almost sure.
+
+4.
+   - Your calendar has a Thursday circled. You don't use the calendar.
+   - The circle's in yellow pencil. You don't own a yellow pencil.
+
+5.
+   - There's a ticket stub in your coat pocket. ADMIT ONE.
+   - You don't go to things.
+
+**Late:**
+
+1.
+   - At a red light, the driver next to you is mouthing along to something.
+   - It's the same words you were thinking. The light changes. Neither of you moves for a second.
+
+2.
+   - You wake up standing in the kitchen, dressed to go out somewhere nice.
+   - The clock says four. It's still dark. You get undressed slowly, like someone might be watching.
+
+3.
+   - The sun goes down. Twenty minutes later it goes down again.
+   - The second time, you're the only one on the street who looks up.
+
+4.
+   - In the bathroom mirror, your face takes a second to arrive.
+
+5.
+   - The neighbors' kid asks what part you're playing.
+   - You say "Me." The kid laughs like that's a good one.
+
+6.
+   - A yellow rag is tied to your car's antenna. You cut it off and throw it out.
+   - Next morning there's a new one, tied the same way. It's the knot you use.
+
+**The finale's break (one line, every agent's first scene, by how the finale ended):**
+
+- **clean:** The light over the sink is white again. You didn't change the bulb.
+- **costly:** Somewhere there's a beach. You can hear it in the shower. It sounds like somebody holding their breath for you.
+- **worst:** The playbill's back on the telephone pole. The title's back too. You don't let yourself read it.
+
+### A name that isn't yours (garble at home)
+
+- **When:** at most once per break, across the whole party: the first scene of the break whose agent is below 40 SAN or an account. Only in a scene with a Bond.
+- **What:** the Bond's first line calls the agent by a role's name instead of theirs. The name types garbled and settles to the agent's own name before the box finishes (spec 026, Garble passes). The Log keeps the agent's name. The Bond never notices; the narration never mentions it.
+- **Pool (whole party, for the season):** Cassilda, Camilla (Chambers, public domain), and our own: Ismay, Orrin, Valery, Sorel.
+
+### Accounts at home
+
+- **When:** an agent marked `account` (agency arc file, Accounts) gets one box after their scene's first box, at most once per break for that agent. It plays in any scene, with or without a Bond.
+- **Pool (per agent, for the season):**
+
+1.
+   - You sign a receipt and stop halfway. Your own name looks like somebody else's handwriting.
+
+2.
+   - At the gas station somebody says "Thank you, hon," and you look behind you for whoever she means.
+
+3.
+   - You dream about a long table with place cards. Yours is there, spelled right.
+   - Somebody's already sitting in your seat.
+
+4.
+   - You practice your name in the car at a red light, like a word in another language.
+   - The light changes. Somebody honks. You were doing so well.
+
+### The one who walked (after LANTERN 05, only if an agent walked out on the water)
+
+- **When:** that agent's first home scene after LANTERN 05, then at most once per break after it, from this pool (per agent, for the season). It plays after the scene's first box, and stands in for the account box if both are due.
+
+1.
+   - Your hair still smells like lake water. You've washed it four times.
+
+2.
+   - You know how the last scene ends. You don't know how you know.
+   - You won't say it out loud, even alone, even in the truck.
+
+3.
+   - Your shoes are wet every morning. The floor around them is dry.
