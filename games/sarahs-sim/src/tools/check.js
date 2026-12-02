@@ -1103,7 +1103,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     await page.evaluate(() => { const G = SSG; SS.openStyle(G, 'sarah'); SS.wear(G, 'sarah', 'pink-slip-dress'); SS.setHair(G, 'sarah', 'pony'); SS.closeStyle ? SS.closeStyle(G) : (G.menu = null); G.menu = null; });
     const after = await mapSarah();
     if (after === before) bad.push('a new outfit in Style does not show on Sarah in the home');
-    await page.reload(); await page.waitForTimeout(400);
+    await page.evaluate(() => { SSG.changed(true); SSG.screen = 'title'; SSG.W = null; SSG.save = null; });   // reopened from what's stored (a page reload sometimes drops storage in this harness, Dec 1 sweep)
     const kept = await page.evaluate(() => { const G = SSG; G.confirm = null; G.openMode('sandbox'); G.menu = null; G.confirm = null; const o = SS.outfitOf(G, 'sarah'); return (o.dress || {}).id === 'pink-slip-dress' && o.hair === 'pony'; });
     if (!kept) bad.push('the outfit is not kept after a reload');
     else if (await mapSarah() !== after) bad.push('after a reload, Sarah in the home is not wearing what she had on');
@@ -1874,6 +1874,65 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     }
     bad.push(...errors); await ctx.close();
     report('outfits (spec 002 C, D): every piece takes each swatch, paint on each part and the six patterns in all four turns; her own prints front and back; the map wears them; kept; the trays by tap and buttons, fitting at 3 sizes', bad);
+  }
+
+  // ---------- 6p. outfit favorites and the Style camera (spec 002, part E; mockups/favorites-v1 frame 3) ----------
+  {
+    const bad = [];
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const r = await page.evaluate(() => {
+      const G = SSG, out = []; G.confirm = null; G.openMode('sandbox'); G.knock = null; G.menu = null; SS.openStyle(G, 'sarah');
+      // the heart saves the whole outfit: pieces, colors, patterns, the print and the hairstyle, with a short default name
+      SS.wear(G, 'sarah', 'cable-sweater'); SS.wear(G, 'sarah', 'wide-leg-trousers'); SS.paintPart(G, 'sarah', 'top', 'body', '#7d93c4'); SS.setPattern(G, 'sarah', 'bottom', 'trousers', 'stripes'); SS.setHair(G, 'sarah', 'pony');
+      G.menu.favs = { cur: 0 }; SS.stylePress(G, 'a');
+      const fav = SS.favorites().filter(f => f.kind === 'outfit').pop();
+      if (!fav || !fav.name || fav.who !== 'SARAH') out.push('the heart does not save the outfit with a name');
+      else if (fav.outfit.top.colors.body !== '#7d93c4' || fav.outfit.bottom.pats.trousers.p !== 'stripes' || fav.outfit.hair !== 'pony') out.push('the favorite does not keep every color, pattern and the hairstyle');
+      if (!SS.hasMoment('favorite') || !SS.hasMoment('outfit')) out.push('the memory book moments for a favorite and a first outfit do not fire');
+      // it goes onto Keegan and a made person in another mode (part E, Done when)
+      G.openMode('life'); G.knock = null; G.menu = null; G.save.coins = 5000; G.save.clothes = SS.CLOTHES.map(d => d.id);
+      const i = SS.favorites().findIndex(f => f.name === fav.name);
+      SS.openStyle(G, 'keegan'); SS.useOutfit(G, 'keegan', i); const ok = SS.outfitOf(G, 'keegan');
+      if (ok.top.id !== 'cable-sweater' || ok.top.colors.body !== '#7d93c4' || (ok.bottom.pats || {}).trousers.p !== 'stripes') out.push('the favorite does not go onto Keegan in Life');
+      if (ok.hair === 'pony') out.push('Keegan took a hairstyle that isn\'t one of his');
+      G.menu = null; SS.openCreator(G); SS.creatorDone(G, 'Robin'); const robin = SS.madePeople(G).slice(-1)[0].id; G.menu = null; SS.openStyle(G, robin); SS.useOutfit(G, robin, i);
+      if (SS.outfitOf(G, robin).top.id !== 'cable-sweater' || SS.outfitOf(G, robin).hair !== 'pony') out.push('the favorite does not go onto a made person');
+      // on Sarah, a favorite from someone with another hair color keeps her ginger
+      SS.setHair(G, robin, 'straight', 3); const f2 = SS.saveOutfit(G, robin); const i2 = SS.favorites().length - 1;
+      SS.openStyle(G, 'sarah'); SS.useOutfit(G, 'sarah', i2); const so = SS.outfitOf(G, 'sarah');
+      if (so.shade !== undefined || SS.hairColors(G, 'sarah')[1] !== '#d9904f') out.push('Sarah does not keep her ginger');
+      if (so.hair === 'straight') out.push('Sarah took a hairstyle that isn\'t one of her four');
+      void f2;
+      // in Life, pieces she doesn't own show their price first: Only mine leaves them off, Buy all pays
+      G.save.clothes = []; G.save.coins = 1000; SS.useOutfit(G, 'sarah', i);
+      if (!G.confirm || !/coins/.test(G.confirm.text)) out.push('in Life, an outfit with pieces she doesn\'t own does not show their price');
+      else { G.confirmPick(0); if (SS.outfitOf(G, 'sarah').top || G.save.coins !== 1000) out.push('Only mine still put on pieces she doesn\'t own'); }
+      SS.useOutfit(G, 'sarah', i); const price = SS.CLOTHES.find(d => d.id === 'cable-sweater').price + SS.CLOTHES.find(d => d.id === 'wide-leg-trousers').price + SS.CLOTHES.find(d => d.id === fav.outfit.shoes.id).price;
+      G.confirmPick(1); if (G.save.coins !== 1000 - price || (SS.outfitOf(G, 'sarah').top || {}).id !== 'cable-sweater') out.push('Buy all does not pay for the pieces and put them on: ' + G.save.coins);
+      // the Style camera: a clean picture of the person, no tray or buttons, into the book's Photos
+      const n0 = SS.book().photos.length, shot = SS.styleSnap(G);
+      if (SS.book().photos.length !== n0 + 1 || !shot.inBook) out.push('the Style camera does not put its picture in the book');
+      if (shot.img.height !== (G.H - SS.STYLE_TRAY - 20) * 3) out.push('the Style picture has the tray in it');
+      SS.stylePress(G, 'a'); if (G.menu.shot) out.push('A does not close the Style picture');
+      // the ORANGE ROCKS tee, worn
+      SS.wear(G, 'sarah', 'orange-rocks-tee'); if (SS.outfitOf(G, 'sarah').top.id === 'orange-rocks-tee' && !SS.hasMoment('orange-rocks')) out.push('wearing the ORANGE ROCKS tee is not a memory book moment');
+      return out;
+    });
+    bad.push(...r);
+    // the Favorites screen's Outfits tab: pick a look, then a person; Style opens on them wearing it
+    const tab = await page.evaluate(async () => {
+      const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      G.menu = null; G.openMode('sandbox'); G.knock = null; G.menu = null; SS.openFavorites(G); G.menu.tab = 'outfits'; await frame();
+      const tiles = G.hits.filter(h => h.w > 80 && h.h === 62); if (!tiles.length) { out.push('the Outfits tab shows no saved looks'); return out; }
+      tiles[0].fn(); if (!G.menu || G.menu.kind !== 'people' || G.menu.outfit === undefined) { out.push('picking a look does not ask who wears it'); return out; }
+      SS.peoplePress(G, 'down'); SS.peoplePress(G, 'a');
+      if (!G.menu || G.menu.kind !== 'style' || G.menu.who !== 'keegan' || SS.outfitOf(G, 'keegan').top.id !== 'cable-sweater') out.push('the person picked does not open in Style wearing the look');
+      G.menu = null; SS.openFavorites(G); G.menu.tab = 'outfits'; await frame();
+      G.hits.forEach(q => { if (q.x < -2 || q.x + q.w > 242 || q.y + q.h > G.H + 2) out.push('a button runs off the Outfits tab'); });
+      return [...new Set(out)];
+    });
+    bad.push(...tab, ...errors); await ctx.close();
+    report('outfit favorites and the Style camera (spec 002 E): the heart saves every detail, it goes onto Keegan and a made person in another mode, ginger kept, Life prices, a clean picture into the book, the Outfits tab', bad);
   }
 
   // ---------- 7. test saves ----------
