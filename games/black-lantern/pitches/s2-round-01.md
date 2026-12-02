@@ -2,6 +2,8 @@
 
 Written 2026-12-02 by the Game Designer (Story → Adding a new case, step 2; Season 2 readiness 6). Three options for Season 2's slot R1. Option B was replaced on Dec 2: the first B (two men in black going door to door) repeated Good Manners, so it's out. Keegan picks one; the other two stay here and can come back in a later round or season.
 
+**Picked:** B, Still Life (Keegan, Dec 2, 2026). Case spec: `specs/028-still-life.md`.
+
 **The slot** (from the Developer's Season 2 plan, public part only): a small northern town, snowed in · deep winter · motivation moments for Family and Curiosity · the case sets a People mark (spec 025) · no reality shift tool required (spec 026).
 
 **Season 2's mood** (Story → Season 2): our own King in Yellow season. The play, the Yellow Sign and Carcosa come from Chambers (1895) and Bierce; nothing comes from *Impossible Landscapes* or later works. Regular cases stand on their own and play in any order, with the yellow creep in the dressing (Art → Season 2 look).
