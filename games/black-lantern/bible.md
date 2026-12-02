@@ -103,6 +103,7 @@ Finished items move to `todo-archive.md` next to this file (since Nov 23, 2026),
 - [ ] Seasonal case board, Season 2 (spec 024, step 8): Season 2's board colors, season pieces, motion, the board acting wrong and Big Hat's notes, built with Season 2's art kits (Season 2 readiness 7); each Season 2 case spec names its keepsake
 - [ ] Case marks (spec 025): the marks machinery for Season 2: each case's sets and reads lists, the season's mark list, the red string and TIED TO line on the board, the thread icon in the Case file, one new save step and the build check. With Season 2, after Season 1's finale
 - [ ] Reality shift tools (spec 026): map states, the exit table, the loop breaker, early scenes, lost time and garble, with the never-stranded build check, one new save step and a stand-in test case. With Season 2, after Season 1's finale
+- [ ] Season 2 agency cases and the finale (spec 027): every Season 2 agency case, built one at a time in arc order, each in a part A and a part B, on the frame from specs 014 and 015 with Season 2's additions (marks read, shift tools, Carcosa). Tick this when the season data file has them all and a Dev playtest runs from Season 2's board to its season end screen
 
 ## Bugs
 
