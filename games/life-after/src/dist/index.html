@@ -214,7 +214,8 @@ button:focus-visible{outline:2px solid var(--scr-hi);outline-offset:2px}
 // direction also counts as held until the finger lifts, slides off or the touch is cancelled.
 // A, B, L, R, Start and Select fire on tap. Keys are ignored while a text field has focus, and Enter or
 // Escape there only closes the phone keyboard. Leaving the window lets go of every direction.
-// Later (Running, hold B): add an "is this button held?" query here so every game shares it.
+//   StudioInput.held(kind)   true while that button is held down ('a' 'b' 'l' 'r' 'start' 'select' or a direction),
+//                            by finger or key (first used by Life After spec 003: hold B to sneak, B + a direction to run).
 (function () {
   var DIRS = ['up', 'down', 'left', 'right'];
   var KEYS = {
@@ -225,6 +226,8 @@ button:focus-visible{outline:2px solid var(--scr-hi);outline-offset:2px}
   var REPEAT_AFTER = 320, REPEAT_EVERY = 85;
   var typing = function () { var el = document.activeElement; return !!(el && el.tagName === 'INPUT'); };
 
+  var down = {};
+  function held(k) { return !!down[k]; }
   function start(o) {
     var press = o.press, walking = o.walking || function () { return false; }, hold = o.hold || function () {};
     var $ = function (s) { return document.querySelector(s); };
@@ -232,11 +235,11 @@ button:focus-visible{outline:2px solid var(--scr-hi);outline-offset:2px}
     // D-pad with hold-repeat
     document.querySelectorAll('[data-pad]').forEach(function (b) {
       var t1, t2, d = b.dataset.pad;
-      var stop = function () { clearTimeout(t1); clearInterval(t2); b.classList.remove('down'); if (walking()) hold(d, false); };
+      var stop = function () { clearTimeout(t1); clearInterval(t2); b.classList.remove('down'); down[d] = false; if (walking()) hold(d, false); };
       b.addEventListener('pointerdown', function (e) {
         e.preventDefault();
         if (typing()) document.activeElement.blur();
-        b.classList.add('down');
+        b.classList.add('down'); down[d] = true;
         if (walking()) hold(d, true);
         press(d);
         t1 = setTimeout(function () { t2 = setInterval(function () { press(d); }, REPEAT_EVERY); }, REPEAT_AFTER);
@@ -247,7 +250,10 @@ button:focus-visible{outline:2px solid var(--scr-hi);outline-offset:2px}
 
     // A, B, L, R, Start, Select: on tap
     [['#bA', 'a'], ['#bB', 'b'], ['#bL', 'l'], ['#bR', 'r'], ['#bStart', 'start'], ['#bSel', 'select']].forEach(function (p) {
-      var el = $(p[0]); if (el) el.addEventListener('click', function () { press(p[1]); });   // L and R may be left out (shell.js)
+      var el = $(p[0]); if (!el) return;   // L and R may be left out (shell.js)
+      el.addEventListener('click', function () { press(p[1]); });
+      el.addEventListener('pointerdown', function () { down[p[1]] = true; });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { el.addEventListener(ev, function () { down[p[1]] = false; }); });
     });
 
     // Keyboard, for testing on a computer
@@ -259,15 +265,15 @@ button:focus-visible{outline:2px solid var(--scr-hi);outline-offset:2px}
         return;
       }
       var k = KEYS[e.key]; if (!k) return;
-      e.preventDefault();
+      e.preventDefault(); down[k] = true;
       if (walking() && DIRS.indexOf(k) >= 0) { if (e.repeat) return; hold(k, true); }
       press(k);
     });
-    document.addEventListener('keyup', function (e) { var k = KEYS[e.key]; if (k && DIRS.indexOf(k) >= 0) hold(k, false); });
-    window.addEventListener('blur', function () { DIRS.forEach(function (d) { hold(d, false); }); });
+    document.addEventListener('keyup', function (e) { var k = KEYS[e.key]; if (k) down[k] = false; if (k && DIRS.indexOf(k) >= 0) hold(k, false); });
+    window.addEventListener('blur', function () { down = {}; DIRS.forEach(function (d) { hold(d, false); }); });
   }
 
-  window.StudioInput = { start: start, KEYS: KEYS };
+  window.StudioInput = { start: start, held: held, KEYS: KEYS };
 })();
 
 </script>
@@ -860,6 +866,53 @@ button:focus-visible{outline:2px solid var(--scr-hi);outline-offset:2px}
     return -1;
   }
   window.StudioNearest = { step: step, at: at };
+})();
+
+</script>
+<script>/* ../../../engine/sight.js */
+// Studio sight: who can see what on a grid of tiles, through walls and doors, for any game with sneaking
+// (first built for Life After spec 003, 7: zombies see in a cone; walls and closed doors block sight).
+// Knows nothing about any game: the game says which tiles block sight.
+//
+//   StudioSight.clear(x0, y0, x1, y1, blocks)   true when no tile between the two (ends left out) blocks sight.
+//                                               blocks(x, y) -> true for a wall, a closed door, anything opaque.
+//                                               The line is walked both ways, and either way being clear counts,
+//                                               so A sees B exactly when B sees A.
+//   StudioSight.inCone(o, tx, ty)               true when the tile is inside o's cone, ignoring walls:
+//                                               o = {x, y, dir, range, deg}; dir 'up' 'down' 'left' 'right' or [dx, dy];
+//                                               range in tiles (straight line); deg the cone's full width (90 = 45 each side).
+//                                               The tile o stands on is never in its own cone.
+//   StudioSight.sees(o, tx, ty, blocks)         inCone and clear
+//   StudioSight.cone(o, blocks)                 every tile o can see, as [[x, y], ...] (for drawing a cone)
+(function () {
+  var DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+  function line(x0, y0, x1, y1, blocks) {
+    var dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1, err = dx - dy, x = x0, y = y0;
+    while (true) {
+      if (x === x1 && y === y1) return true;
+      var e2 = 2 * err;
+      if (e2 > -dy) { err -= dy; x += sx; }
+      if (e2 < dx) { err += dx; y += sy; }
+      if (x === x1 && y === y1) return true;
+      if (blocks(x, y)) return false;
+    }
+  }
+  function clear(x0, y0, x1, y1, blocks) { return line(x0, y0, x1, y1, blocks) || line(x1, y1, x0, y0, blocks); }
+  function inCone(o, tx, ty) {
+    var dx = tx - o.x, dy = ty - o.y;
+    if (!dx && !dy) return false;
+    if (dx * dx + dy * dy > o.range * o.range + 0.5) return false;
+    var d = typeof o.dir === 'string' ? DIRS[o.dir] : o.dir, len = Math.sqrt(dx * dx + dy * dy);
+    var cos = (dx * d[0] + dy * d[1]) / len;
+    return cos >= Math.cos((o.deg || 90) / 2 * Math.PI / 180) - 1e-9;
+  }
+  function sees(o, tx, ty, blocks) { return inCone(o, tx, ty) && clear(o.x, o.y, tx, ty, blocks); }
+  function cone(o, blocks) {
+    var out = [], r = Math.ceil(o.range);
+    for (var y = o.y - r; y <= o.y + r; y++) for (var x = o.x - r; x <= o.x + r; x++) if (sees(o, x, y, blocks)) out.push([x, y]);
+    return out;
+  }
+  window.StudioSight = { clear: clear, inCone: inCone, sees: sees, cone: cone, DIRS: DIRS };
 })();
 
 </script>
@@ -2022,7 +2075,9 @@ LA.streetSign=function(g,dy,on,vac){
     batteriesAA: function (g) { cells(g, ['#c8a040', '#a88030', '#7a5a20', '#5a4018'], 4, 3, 11); },
     crowbar: function (g) { diag(g, 3, 17, 14, 2, ['#e07a46', '#c8302e', '#9a2222', '#6e1818']); R(g, '#c8302e', 15, 2, 4, 2); R(g, '#9a2222', 18, 4, 1, 2); R(g, '#6e1818', 2, 16, 2, 3); },
     lockpicks: function (g) { bag(g, BLACK, 3, 8, 14, 9); for (var i = 0; i < 4; i++) R(g, MET[i % 2], 5 + i * 3, 2, 1, 7); px(g, MET[0], 6, 2); px(g, MET[0], 12, 3); },
-    hammer: function (g) { diag(g, 3, 17, 10, 2, WOOD); box(g, 9, 3, 9, 4, DARK); R(g, DARK[0], 9, 3, 9, 1); [[3, 4], [5, 3], [3, 7]].forEach(function (n) { R(g, MET[1], n[0], n[1], 1, 4); R(g, MET[0], n[0] - 1, n[1], 3, 1); }); },
+    hammer: function (g) { diag(g, 3, 17, 10, 2, WOOD); box(g, 9, 3, 9, 4, DARK); R(g, DARK[0], 9, 3, 9, 1); R(g, DARK[3], 17, 4, 1, 2); },
+    // nails (Keegan, Dec 2, 2026): a torn paper box with a spill of nails in front
+    nails: function (g) { box(g, 4, 6, 11, 10, PAPER); R(g, '#c8503a', 5, 9, 9, 3); R(g, PAPER[0], 6, 10, 2, 1); R(g, PAPER[3], 4, 6, 11, 1); [[3, 15, 0], [7, 16, 1], [12, 15, 0], [16, 13, 1], [15, 17, 0]].forEach(function (n) { if (n[2]) { R(g, MET[1], n[0], n[1], 4, 1); R(g, MET[0], n[0], n[1] - 1, 1, 3); } else { R(g, MET[1], n[0] + 1, n[1] - 3, 1, 4); R(g, MET[0], n[0], n[1] - 3, 3, 1); } }); for (var i = 0; i < 3; i++) { R(g, MET[0], 6 + i * 3, 3, 1, 3); R(g, MET[1], 5 + i * 3, 3, 3, 1); } },
     lighter: function (g) { box(g, 7, 6, 7, 12, ['#e07a46', '#c8302e', '#9a2222', '#6e1818']); box(g, 7, 3, 7, 3, MET); px(g, '#ffd070', 9, 1); px(g, '#ffb43a', 9, 2); },
     radio: function (g) { box(g, 2, 7, 16, 11, BLACK); R(g, MET[2], 4, 9, 7, 7); for (var j = 9; j < 16; j += 2) R(g, BLACK[3], 4, j, 7, 1); R(g, '#e8c060', 12, 9, 4, 2); vol(g, 14, 14, 1.6, 1.6, MET); R(g, MET[1], 15, 1, 1, 6); },
     roadmap: function (g) { [[2, '#e8e0d0'], [7, '#d8d0c0'], [12, '#e8e0d0']].forEach(function (f) { R(g, f[1], f[0], 4, 6, 13); }); R(g, '#c8503a', 3, 9, 15, 1); R(g, '#4e6a86', 9, 5, 1, 11); R(g, '#8ca060', 13, 12, 3, 3); R(g, '#a8a090', 7, 4, 1, 13); R(g, '#a8a090', 12, 4, 1, 13); },
@@ -2204,6 +2259,114 @@ LA.streetSign=function(g,dy,on,vac){
 })();
 
 </script>
+<script>/* ../assets/zombie-art.js */
+// Life After: the dead, drawn from the same body rig as people (assets/look.js, person and portrait), with gore on top
+// (bible, Art: Gore; Zombies show who they were; spec 003, 2). No twins: each one differs by parts (art-style.md).
+// Also bodies left on the ground, and the low SAN phantoms (spec 003, 11). window.LAZA.
+//
+//   LAZA.ROLES                       the eight who-they-were, with a short name for the bottom box ("Mail carrier")
+//   LAZA.opts(z)                     drawing options for LA.person / LA.portrait from a zombie {k, role, v}
+//   LAZA.sprite(z, face, step)       an 18 x 30 map sprite (cached), or 30 x 18 for a crawler
+//   LAZA.portrait(z)                 the 64 x 64 face, for the bottom box's frame (cached)
+//   LAZA.body(g, x, y, z)            a killed one lying on its tile, x, y the tile's top left
+//   LAZA.phantom(g, x, y, a)         a figure that isn't there: a dark shape standing in a shadow
+(function () {
+  var P = LA.P, R = LA.R, px = LA.px, mix = LA.mix, ramp = LA.ramp;
+  var C4 = function (c) { return ramp(c); };
+  // who they were: their clothes hint at their loot (spec 003, 2)
+  var ROLES = {
+    mail: { name: 'Mail carrier', o: { top: P.mail, legs: P.navy, shorts: 1, bag: 1 } },
+    nurse: { name: 'Nurse', o: { top: C4('#c8ccc4'), legs: C4('#c8ccc4'), hairStyle: 'long' } },
+    farmer: { name: 'Farmer', o: { top: P.red, overalls: 1, legs: P.over, cap: P.cap } },
+    cook: { name: 'Cook', o: { top: C4('#e0dccc'), apron: C4('#c8c4b4'), legs: C4('#3e3e44'), hairStyle: 'buzz' } },
+    kid: { name: 'Kid in a team jersey', o: { top: C4('#e8d070'), number: '#3a2a10', shorts: 1, legs: C4('#4a4a50'), short: 1 } },
+    business: { name: 'Businessman', o: { top: C4('#3e4250'), tag: 1, legs: C4('#3e4250'), hairStyle: 'part' } },
+    trucker: { name: 'Trucker', o: { top: C4('#a83e2e'), cap: C4('#3e5a8a'), legs: P.jeans, patch: 1 } },
+    church: { name: 'Churchgoer', o: { top: C4('#6e5a7e'), legs: C4('#6e5a7e'), hairStyle: 'pony' } }
+  };
+  var HAIRS = [P.hairD, C4('#2a2624'), C4('#6a4a30'), C4('#9a4a2a'), C4('#c8a860'), P.hairG];
+  // dead skin: the grey-green of the reference sheet (mockup 06), leaning a little toward the living tone they had
+  var LIVE = ['#ecc4a4', '#d8a880', '#c8926a', '#b08a60', '#8e5e44', '#6a4430'];
+  function skin(z) {
+    // the DEAD ramp of the sprite reference (#a8aa88), with a trace of the living tone; a fresh turn keeps more of it
+    var base = LIVE[z.v % 6], s = ramp(z.k === 'fresh' ? mix(base, '#a8aa88', 0.62) : mix('#a8aa88', base, 0.14));
+    if (z.k === 'frozen') s = s.map(function (c) { return mix(c, '#c8dce8', 0.35); });
+    return s;
+  }
+  function opts(z) {
+    var r = ROLES[z.role] || ROLES.mail, o = Object.assign({ kind: 'zom' }, r.o), v = z.v;
+    o.skin = skin(z);
+    o.hair = HAIRS[(v >> 3) % HAIRS.length];
+    if (!o.hairStyle && !o.cap) o.hairStyle = ['short', 'curly', 'bald', 'mullet'][(v >> 5) % 4];
+    o.lean = [1, 0, -1][(v >> 7) % 3];
+    o.gore = z.k === 'fresh' ? 'light' : (v >> 9) % 3 === 0 ? 'heavy' : 'light';
+    if (z.k !== 'fresh' && z.role !== 'kid' && (v >> 11) % 6 === 0) o.arm = 'noR';
+    if (z.k === 'frozen') o.top = o.top.map(function (c) { return mix(c, '#c8dce8', 0.3); });
+    // clothes darken and stain with time; a fresh turn's are clean (spec 003, 2: cleaner clothes)
+    if (z.k !== 'fresh') o.top = o.top.map(function (c, i) { return mix(c, '#3a3628', 0.12 + (v >> 13) % 3 * 0.05); });
+    return o;
+  }
+  var cache = {};
+  function key(z, extra) { return z.role + ':' + z.v + ':' + z.k + ':' + extra; }
+  function flip(c) { var m = document.createElement('canvas'); m.width = c.width; m.height = c.height; var mg = m.getContext('2d'); mg.translate(c.width, 0); mg.scale(-1, 1); mg.drawImage(c, 0, 0); return m; }
+  function sprite(z, face, step) {
+    var k = key(z, face + step);
+    if (cache[k]) return cache[k];
+    var o = Object.assign(opts(z), { face: face === 'left' ? 'right' : face, step: step });
+    var c = LA.person(o);
+    if (z.k === 'crawl') c = crawler(c, z);
+    else if (z.k !== 'frozen') gore(c, z);
+    else frost(c);
+    if (face === 'left') c = flip(c);
+    return (cache[k] = c);
+  }
+  // more gore on top of the rig's: a torn hem, a dark stain down the front, exposed bone at the jaw (bible, Art: Gore)
+  function gore(c, z) {
+    var g = c.getContext('2d'), v = z.v, X = 2, Y = 2 + (z.role === 'kid' ? 3 : 0);
+    if (z.k === 'fresh') { px(g, P.blood, X + 8, Y + 9); return; }
+    if ((v >> 2) % 2) { R(g, P.bloodD, X + 9, Y + 14, 1, 4); px(g, P.blood, X + 9, Y + 13); }
+    if ((v >> 4) % 3 === 0) { px(g, P.out, X + 4, Y + 18); px(g, P.out, X + 6, Y + 18); }
+    if ((v >> 6) % 4 === 0) { px(g, P.bone, X + 6, Y + 9); px(g, P.bone, X + 7, Y + 9); }
+  }
+  function frost(c) {
+    var g = c.getContext('2d'); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(200,224,240,.18)'; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'source-over';
+    px(g, '#f0f8ff', 8, 4); px(g, '#f0f8ff', 5, 12); px(g, '#f0f8ff', 11, 16);
+  }
+  // a crawler: the same body on its belly, reaching ahead, legs trailing; a smear behind it (30 x 18)
+  function crawler(src, z) {
+    var c = document.createElement('canvas'); c.width = 30; c.height = 18; var g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+    R(g, 'rgba(74,18,16,.5)', 0, 13, 9, 2);
+    g.save(); g.translate(15, 9); g.rotate(Math.PI / 2); g.drawImage(src, 0, 0, 18, 22, -9, -13, 18, 22); g.restore();
+    R(g, P.bloodD, 6, 12, 3, 1); px(g, P.bone, 24, 7);
+    return c;
+  }
+  function portrait(z) {
+    var k = key(z, 'por'); if (cache[k]) return cache[k];
+    var o = opts(z);
+    var c = LA.portrait({ zom: 1, skin: o.skin, top: o.top, hair: o.hair, hairStyle: o.hairStyle, cap: o.cap, apron: o.apron, tag: o.tag, number: o.number, overalls: o.overalls, back: ['#46605e', '#34484a', '#22302e'] });
+    if (z.k !== 'fresh') { var g = c.getContext('2d'); R(g, P.bloodD, 38, 36, 2, 5); px(g, P.blood, 38, 35); R(g, P.bone, 24, 24, 2, 1); }
+    return (cache[k] = c);
+  }
+  // a killed one: lying on its side across the tile, a dark pool under it
+  function body(g, x, y, z) {
+    var c = sprite({ k: 'sham', role: z.role, v: z.v }, 'right', 0);
+    g.fillStyle = 'rgba(74,18,16,.55)'; g.beginPath(); g.ellipse(x + 9, y + 11, 9, 3.5, 0, 0, 7); g.fill();
+    g.save(); g.translate(x + 9, y + 8); g.rotate(-Math.PI / 2); g.drawImage(c, 0, 4, 18, 24, -9, -12, 18, 24); g.restore();
+  }
+  // a phantom: a dark, faceless figure, a little see-through so a careful eye can tell (spec 003, 11)
+  function phantom(g, x, y, a) {
+    g.save(); g.globalAlpha = a;
+    g.fillStyle = '#0a0c0e';
+    g.beginPath(); g.ellipse(x + 8, y + 6, 4.5, 5, 0, 0, 7); g.fill();
+    R(g, '#0a0c0e', x + 3, y + 10, 10, 10); R(g, '#0a0c0e', x + 4, y + 20, 3, 8); R(g, '#0a0c0e', x + 9, y + 20, 3, 8);
+    R(g, '#0a0c0e', x + 1, y + 11, 2, 8); R(g, '#0a0c0e', x + 13, y + 11, 2, 8);
+    g.globalAlpha = a * 0.8; px(g, '#c8c4aa', x + 6, y + 6); px(g, '#c8c4aa', x + 9, y + 6);
+    g.restore();
+  }
+  window.LAZA = { ROLES: ROLES, opts: opts, sprite: sprite, portrait: portrait, body: body, phantom: phantom };
+})();
+
+</script>
 <script>/* items.js */
 // Life After items: every item in items.md (part of the bible) as data, with the numbers from spec 002 (8, 9).
 // kind sets how it stacks (spec 002, 8): food, med, part and the small consumables up to 5 in a slot; ammo up to 30;
@@ -2255,7 +2418,7 @@ LA.streetSign=function(g,dy,on,vac){
     // tools and light
     ['flashlight', 'Flashlight (Beamline)', 'tool', 1, { light: 1 }], ['batteriesD', 'D batteries', 'small', 1],
     ['crowbar', 'Crowbar', 'tool', 1, { force: 1 }], ['lockpicks', 'Lockpicks', 'tool', 1],
-    ['hammer', 'Hammer and nails', 'tool', 1, { force: 1 }], ['canopener', 'Can opener', 'tool', 1],
+    ['hammer', 'Hammer', 'tool', 1, { force: 1 }], ['nails', 'Nails', 'part', 1, { box: [6, 16], stack: 40 }], ['canopener', 'Can opener', 'tool', 1],
     ['lighter', 'Lighter (Flint King)', 'tool', 1], ['radio', 'Battery radio', 'tool', 1], ['roadmap', 'Road map', 'tool', 1],
     ['fieldguide', 'Field guide', 'tool', 1, { teaches: ['willowTea', 'yarrow'] }], ['rod', 'Fishing rod', 'tool', 2],
     ['snare', 'Snare wire', 'tool', 1], ['seeds', 'Seed packets', 'small', 1], ['feed', 'Animal feed', 'small', 1],
@@ -2290,7 +2453,7 @@ LA.streetSign=function(g,dy,on,vac){
   var SHORT = { bat: 'Slugger bat', flashlight: 'Beamline flashlight', painkillers: 'Relievo painkillers', jerky: 'Trail Boss jerky',
     lighter: 'Flint King lighter', cigarettes: 'Marlo Reds', whiskey: 'Old Ridge whiskey', chocolate: 'Cocoa Joe bar', beans: 'Farmstead beans',
     cassette: 'Soundwave player', water: 'Clear Springs water', cereal: 'Crunch Bunch cereal', soda: 'Kola King soda',
-    hammer: 'Hammer and nails', fireaxe: 'Fire axe', magFixer: 'Home Fixer', magPrepper: 'Backyard Prepper', batteriesD: 'D batteries', batteriesAA: 'AA batteries' };
+    hammer: 'Hammer', fireaxe: 'Fire axe', magFixer: 'Home Fixer', magPrepper: 'Backyard Prepper', batteriesD: 'D batteries', batteriesAA: 'AA batteries' };
   // what each thing is for, in a line or two (items.md's What it does, in plain words)
   var TEXT = {
     bandage: 'Stops bleeding and closes a deep cut.', alcohol: 'Cleans a wound so it doesn\'t get infected.', painkillers: 'Less slowdown from wounds for a day.',
@@ -2304,7 +2467,7 @@ LA.streetSign=function(g,dy,on,vac){
     pistol: 'More shots before a reload, less damage. Very loud.',
     rifleAmmo: 'For the hunting rifle.', revolverAmmo: 'For the revolver.', arrows: 'For the hunting bow.', shells: 'For the pump shotgun.', pistolAmmo: 'For the 9mm pistol.',
     flashlight: 'Light at night, in a cone in front of you.', batteriesD: 'Power for the flashlight, the radio and the boombox.', crowbar: 'Forces locks.',
-    lockpicks: 'Opens locks quietly.', hammer: 'Forces locks. The nails go into crafting.', canopener: 'Opens cans fast and quietly.', lighter: 'Lights fires, torches and cigarettes.',
+    lockpicks: 'Opens locks quietly.', hammer: 'Drives nails. Can force a lock.', nails: '4 make a nail bat. Used up.', canopener: 'Opens cans fast and quietly.', lighter: 'Lights fires, torches and cigarettes.',
     radio: 'A day\'s warning of weather and events.', roadmap: 'Shows the roads between sections.', fieldguide: 'Know-how for wild food and remedies.',
     rod: 'Catch fish at the lake.', snare: 'Set in the woods; check it the next day for meat.', seeds: 'Plant in a garden plot.', feed: 'Feeds hens and goats.',
     fannypack: '2 more slots.', backpack: '6 more slots.', duffel: '8 more slots, but every step takes 2 minutes.', hikingpack: '10 more slots.',
@@ -2320,8 +2483,8 @@ LA.streetSign=function(g,dy,on,vac){
   // the first recipes (items.md; spec 002, 10). parts: [item, how many] used up; tools: kept. where: can't be made in town.
   var RECIPES = [
     { id: 'torch', name: 'Torch', parts: [['rags', 1], ['wood', 1]], tools: ['lighter'], makes: 'torch' },
-    { id: 'weaponFix', name: 'Weapon fix', parts: [['ducttape', 1]], fix: 2, text: 'Puts 2 wear marks back on a weapon or tool.' },
-    { id: 'nailBat', name: 'Nail bat', parts: [['bat', 1]], tools: ['hammer'], makes: 'nailbat', text: 'Hits harder. Wears the bat faster.' },
+    { id: 'weaponFix', name: 'Weapon fix', parts: [['ducttape', 1]], fix: 30, text: 'Puts back almost a third of a weapon or tool\'s wear. Jury-rig (Fixing 5) makes it like new.' },
+    { id: 'nailBat', name: 'Nail bat', parts: [['bat', 1], ['nails', 4]], tools: ['hammer'], makes: 'nailbat', text: 'Hits harder. Wears the bat faster.' },
     { id: 'canAlarm', name: 'Can alarm', parts: [['cans', 3], ['rope', 1]], makes: 'canalarm' },
     { id: 'firebomb', name: 'Firebomb', parts: [['bottle', 1], ['gasoline', 1], ['rags', 1]], makes: 'firebomb' },
     { id: 'ragBandage', name: 'Rag bandage', parts: [['rags', 1], ['water', 1]], makes: 'ragbandage' },
@@ -2333,7 +2496,7 @@ LA.streetSign=function(g,dy,on,vac){
   var ITEMS = {};
   LIST.forEach(function (r) {
     var o = Object.assign({ id: r[0], name: r[1], kind: r[2], slots: r[3] }, r[4] || {});
-    o.stack = STACK[o.kind];
+    o.stack = o.stack || STACK[o.kind];
     o.short = SHORT[o.id] || o.name; o.text = TEXT[o.id] || '';
     if (CELLS[o.id]) { o.cell = CELLS[o.id][0]; o.hours = CELLS[o.id][1]; }
     // a wear mark: melee weapons and the tools that wear when you force a lock (spec 002, 7 and 8)
@@ -2373,8 +2536,8 @@ LA.streetSign=function(g,dy,on,vac){
   var JOBS = [
     { id: 'nurse', name: 'Nurse', skills: { medicine: 3, talk: 1, cooking: 1 }, items: [['bandage', 2], ['painkillers', 1]],
       itemText: '2 bandages, painkillers', extra: 'Knows the rag bandage recipe', recipes: ['torch', 'ragBandage'], outfit: 'scrubs' },
-    { id: 'mechanic', name: 'Mechanic', skills: { fixing: 3, melee: 1, outdoors: 1 }, items: [['ducttape', 1], ['hammer', 1]],
-      itemText: 'Duct tape, hammer and nails', extra: 'Starts dead cars faster; knows the weapon fix', recipes: ['torch', 'weaponFix'], outfit: 'coverall' },
+    { id: 'mechanic', name: 'Mechanic', skills: { fixing: 3, melee: 1, outdoors: 1 }, items: [['ducttape', 1], ['hammer', 1], ['nails', 12]],
+      itemText: 'Duct tape, hammer, 12 nails', extra: 'Starts dead cars faster; knows the weapon fix', recipes: ['torch', 'weaponFix'], outfit: 'coverall' },
     { id: 'farmer', name: 'Farmer', skills: { outdoors: 3, fixing: 1, cooking: 1 }, items: [['seeds', 1], ['hatchet', 1]],
       itemText: 'Seed packets, hatchet', extra: 'Knows the garden plot and both natural remedies', recipes: ['torch', 'gardenPlot', 'willowTea', 'yarrow'], outfit: 'overalls' },
     { id: 'cop', name: 'Cop', skills: { guns: 3, melee: 1, talk: 1 }, items: [['revolver', 1], ['revolverAmmo', 6], ['flashlight', 1]],
@@ -2389,8 +2552,8 @@ LA.streetSign=function(g,dy,on,vac){
       itemText: 'Baseball bat, fanny pack', extra: 'Gets 1 extra step when fleeing', recipes: ['torch', 'nailBat'], outfit: 'jersey' },
     { id: 'homeless', name: 'Homeless', skills: { outdoors: 2, sneak: 2, talk: 1 }, items: [['duffel', 1], ['rags', 1], ['lighter', 1]],
       itemText: 'Duffel bag, rags, lighter', extra: 'Sleeping rough costs no SAN, and you find 1 extra item in alleys, bins and camps', recipes: ['torch', 'canAlarm'], outfit: 'layers' },
-    { id: 'construction', name: 'Construction worker', skills: { fixing: 2, melee: 2, outdoors: 1 }, items: [['crowbar', 1], ['hammer', 1]],
-      itemText: 'Crowbar, hammer and nails', extra: 'Board-ups and big builds take half the time', recipes: ['torch'], outfit: 'vest' },
+    { id: 'construction', name: 'Construction worker', skills: { fixing: 2, melee: 2, outdoors: 1 }, items: [['crowbar', 1], ['hammer', 1], ['nails', 12]],
+      itemText: 'Crowbar, hammer, 12 nails', extra: 'Board-ups and big builds take half the time', recipes: ['torch'], outfit: 'vest' },
     { id: 'veteran', name: 'Army veteran', skills: { guns: 2, melee: 1, sneak: 1, medicine: 1 }, items: [['rifle', 1], ['rifleAmmo', 3], ['bandage', 1]],
       itemText: 'Hunting rifle with 3 rounds, bandages', extra: 'Reloading never costs a turn', recipes: ['torch', 'firebomb'], outfit: 'fatigues' },
     { id: 'clerk', name: 'Store clerk', skills: { talk: 2, sneak: 1, fixing: 1, cooking: 1 }, items: [['fannypack', 1], ['soda', 2], ['chocolate', 1]],
@@ -2768,7 +2931,7 @@ LA.streetSign=function(g,dy,on,vac){
     closet: [['backpack', 1], ['fannypack', 1], ['duffel', 0.6], ['rags', 2], ['golfclub', 1], ['bat', 0.8], ['hockey', 0.8], ['flashlight', 1], ['photo', 1], ['cards', 0.6], ['mixtape', 1], ['magFixer', 0.4], ['magPrepper', 0.4], ['boombox', 0.3], ['revolver', 0.12]],
     nightstand: [['batteriesD', 1], ['batteriesAA', 1], ['painkillers', 1], ['photo', 1.5], ['cigarettes', 1], ['pills', 0.8], ['flashlight', 1], ['mixtape', 0.6], ['cassette', 0.5], ['drawing', 1], ['revolverAmmo', 0.4], ['pistolAmmo', 0.3], ['pistol', 0.1], ['pocketpixel', 0.3]],
     dresser: [['rags', 2], ['photo', 1], ['cards', 1], ['cigarettes', 0.6], ['whiskey', 0.4], ['drawing', 0.8]],
-    workbench: [['hammer', 2], ['ducttape', 2], ['rope', 2], ['crowbar', 1], ['hatchet', 1], ['lockpicks', 0.1], ['snare', 0.5], ['wood', 2], ['gasoline', 1], ['batteriesD', 1], ['flashlight', 0.8], ['magFixer', 0.4]],
+    workbench: [['hammer', 2], ['nails', 2], ['ducttape', 2], ['rope', 2], ['crowbar', 1], ['hatchet', 1], ['lockpicks', 0.1], ['snare', 0.5], ['wood', 2], ['gasoline', 1], ['batteriesD', 1], ['flashlight', 0.8], ['magFixer', 0.4]],
     gshelf: [['wood', 2], ['gasoline', 1.5], ['rope', 1], ['cans', 2], ['seeds', 1], ['shovel', 1], ['fireaxe', 0.15], ['machete', 0.4], ['pipe', 1], ['batteriesD', 1], ['radio', 0.5], ['rifleAmmo', 0.3], ['rifle', 0.08]],
     trunk: [['firstaid', 1], ['rope', 1], ['gasoline', 1], ['duffel', 0.3], ['crowbar', 0.5], ['bat', 0.5], ['water', 1.2], ['jerky', 1], ['beans', 0.6], ['flashlight', 0.6], ['rags', 1], ['roadmap', 0.3]],
     glovebox: [['roadmap', 1], ['flashlight', 0.8], ['batteriesD', 0.6], ['cigarettes', 1], ['lighter', 1], ['painkillers', 0.6], ['mixtape', 1], ['pistolAmmo', 0.2], ['chocolate', 0.6]],
@@ -2778,7 +2941,7 @@ LA.streetSign=function(g,dy,on,vac){
     register: [['cigarettes', 1], ['lighter', 1], ['batteriesAA', 0.5], ['chocolate', 1], ['cards', 0.3]],
     backroom: [['water', 2], ['soda', 1], ['rags', 1], ['cans', 1], ['flashlight', 0.5], ['ducttape', 1], ['firstaid', 0.5], ['cereal', 0.5], ['beans', 1]],
     barnFood: [['beans', 3], ['ravioli', 3], ['cereal', 2], ['water', 2], ['soda', 1], ['chocolate', 1]],
-    barnHard: [['hammer', 1], ['ducttape', 2], ['rope', 2], ['crowbar', 1], ['batteriesD', 2], ['flashlight', 1], ['lighter', 1], ['snare', 1], ['seeds', 1], ['wood', 1], ['canopener', 1], ['fireaxe', 0.4], ['machete', 0.4], ['shovel', 0.5]],
+    barnHard: [['hammer', 1], ['nails', 2], ['ducttape', 2], ['rope', 2], ['crowbar', 1], ['batteriesD', 2], ['flashlight', 1], ['lighter', 1], ['snare', 1], ['seeds', 1], ['wood', 1], ['canopener', 1], ['fireaxe', 0.4], ['machete', 0.4], ['shovel', 0.5]],
     barnPharm: [['bandage', 2], ['alcohol', 2], ['painkillers', 2], ['firstaid', 1], ['pills', 0.5], ['splint', 0.3]],
     barnGoods: [['backpack', 1.5], ['fannypack', 1.5], ['duffel', 1], ['hikingpack', 0.2], ['boombox', 0.6], ['cassette', 0.6], ['pocketpixel', 0.6], ['vhs', 1], ['rags', 1], ['batteriesAA', 1]],
     motelCloset: [['backpack', 0.6], ['duffel', 0.4], ['rags', 1], ['bandage', 0.6], ['cigarettes', 0.5]],
@@ -2802,7 +2965,7 @@ LA.streetSign=function(g,dy,on,vac){
     officeDesk: [['photo', 1], ['lighter', 1], ['painkillers', 0.6], ['whiskey', 0.3], ['cigarettes', 0.3], ['batteriesD', 0.5]],
     churchPantry: [['beans', 3], ['ravioli', 3], ['cereal', 2], ['water', 2], ['canopener', 0.5]],
     shedShelf: [['shovel', 1], ['rope', 1], ['gasoline', 1], ['seeds', 1], ['wood', 1]],
-    shedBench: [['hammer', 1], ['wood', 1], ['snare', 0.6], ['ducttape', 0.6], ['hatchet', 0.5]],
+    shedBench: [['hammer', 1], ['nails', 1.5], ['wood', 1], ['snare', 0.6], ['ducttape', 0.6], ['hatchet', 0.5]],
     gunCounter: [], pawnCase: [], axeCase: []
   };
   // spots that can take more food if a section comes up short (spec 002, 6, How much food)
@@ -2810,7 +2973,7 @@ LA.streetSign=function(g,dy,on,vac){
 
   World.prototype.item = function (r, id, S) {
     var d = I[id], it = { id: id, n: 1 };
-    if (d.kind === 'ammo') { var b = d.box, n = b[0] + r.int(b[1] - b[0] + 1); n = Math.round(n * (this.preset === 'gentle' ? 1.5 : this.preset === 'harsh' ? 0.5 : 1)); it.n = Math.max(1, n); }
+    if (d.box) { var b = d.box, n = b[0] + r.int(b[1] - b[0] + 1); if (d.kind === 'ammo') n = Math.round(n * (this.preset === 'gentle' ? 1.5 : this.preset === 'harsh' ? 0.5 : 1)); it.n = Math.max(1, n); }
     if (d.kind === 'weapon' && !d.gun || d.kind === 'tool' && (d.force || id === 'hatchet')) it.w = 35 + r.int(66);
     if (id === 'flashlight') it.charge = r.int(3) ? 60 * (1 + r.int(8)) : 0;
     return it;
@@ -3254,6 +3417,1164 @@ LA.streetSign=function(g,dy,on,vac){
 })();
 
 </script>
+<script>/* survival.js */
+// Life After: survival rules for your survivor (spec 003, 9 to 15): needs at their low points, SAN and its costs and
+// lifts, vices and hooks, wounds, infection, medicine, skills growing with use and spoiled food. Pure rules on
+// run.surv; the game passes in what it needs (C). window.LAV.
+//
+//   var V = LAV.make(C)    C: {run(), note(id, text), toast(text, ms), trait(id), dark(), outside(), give(), take(it), count(id), has(id), dice()}
+//   V.fresh(surv)          fills in what part C adds to a survivor (new worlds and the save upgrade)
+//   V.tick(min, rest)      the clock moved min minutes ('wait', 'sleep' or nothing): needs, bleeding, infection,
+//                          healing, timers. Returns {dead: cause} or {passOut: true} or {}.
+//   V.midnight()           a day ended: the no-comfort and craving costs, hooks
+//   V.san(n, why)          lose (n < 0) or gain SAN; why: 'gore', 'fear', 'dark', 'kill', 'bite', 'pass' or nothing
+//   V.hitMod(gun)          what your state does to a hit chance, in points (low sleep, drunk, low SAN, a broken arm, Nearsighted)
+//   V.slowK()              how much longer actions take (1, or 1.25 when sleepy or groggy)
+//   V.ringAdd()            what your state adds to every noise ring (drunk +2)
+//   V.used(skill, what)    a use that counts toward the next level (spec 003, 14)
+//   V.hurt(kind)           a zombie's scratch or bite landed (spec 003, 4)
+//   V.use(it)              the Bag's USE: medicine, vices and the players. Returns true when it did something.
+//   V.ate(it)              after eating: SAN from chocolate and Kola King, a spoiled meal's sickness
+//   V.status()             short lines for the party card: wounds, Infected, Sick, Drunk, Hooked
+(function () {
+  var IT = LAI.ITEMS;
+  var COST = { gentle: 0.5, standard: 1, harsh: 1.5 };
+  var HEAL_NIGHT = { gentle: 15, standard: 10, harsh: 5 };
+  var HUNGER = { gentle: 100 / 72, standard: 100 / 48, harsh: 100 / 36 }, SLEEP = { gentle: 100 / 36, standard: 100 / 30, harsh: 100 / 24 };
+  var LEVEL = [10, 20, 35, 55, 80];
+  var VICES = ['cigarettes', 'whiskey', 'pills'];
+  var SKILL_LINE = { guns: 'with a gun', sneak: 'at moving quietly', medicine: 'at patching people up', fixing: 'with my hands', outdoors: 'at living rough', cooking: 'at cooking', talk: 'with people' };
+  var ABILITY_TEXT = {
+    Shove: 'I can shove one off me. Walk into it.', Sweep: 'One swing can take two of them.', 'Steady shot': 'If I take a breath and aim, I hit more.',
+    Headshot: 'An aimed shot drops them for good.', 'Soft steps': 'Even walking, I\'m quiet now.', Vanish: 'Out of their sight, they lose me fast.',
+    'Field care': 'Rags will do for a bandage or a splint.', 'Clean the bite': 'A bite cleaned and bound inside the hour might not turn.',
+    Hotwire: 'I could start a car without keys. No car yet.', 'Jury-rig': 'I can fix a weapon up like new.', Tracker: 'I can read their tracks now.',
+    'Read the sky': 'I can read the sky. No use yet.', 'Stretch it': 'I could make a meal go further. No one to share with yet.',
+    'Comfort food': 'A hot dinner would do me good.', 'Read people': 'I\'d read a stranger\'s mood. No one around.', 'Silver tongue': 'I could talk my way out of a lot. No one to talk to.'
+  };
+
+  function make(C) {
+    var V = {};
+    function run() { return C.run(); }
+    function sv() { return run().surv; }
+    function abs() { var c = run().clock; return (c.day - 1) * 1440 + c.min; }
+    function k() { return COST[run().preset] || 1; }
+    V.abs = abs;
+
+    V.fresh = function (s) {
+      s.fx = Object.assign({ drunk: 0, groggy: 0, pain: 0, abx: 0, sick: 0, cig: 0, play: null, night: 0, killDay: 0, kills: 0, comfort: 0, low: 0, ctl: 0, growl: 0, yawn: 0, sleepCarry: 0 }, s.fx || {});
+      s.vice = s.vice || {};
+      VICES.forEach(function (v) { s.vice[v] = s.vice[v] || { last: -9, streak: 0, hooked: false }; });
+      if (s.traits.bad.indexOf('smoker') >= 0) s.vice.cigarettes.hooked = true;
+      s.wounds = (s.wounds || []).filter(function (w) { return w && w.k; });
+      s.inf = s.inf || null;
+      s.gore = s.gore || {};
+      s.uses = s.uses || {};
+      ['melee', 'guns', 'sneak', 'medicine', 'fixing', 'outdoors', 'cooking', 'talk'].forEach(function (id) { if (s.uses[id] == null) s.uses[id] = 0; });
+      return s;
+    };
+
+    // ---- SAN (spec 003, 10) ----
+    V.san = function (n, why) {
+      var s = sv(), x = n;
+      if (n < 0) {
+        x *= k();
+        if ((why === 'gore' || why === 'fear') && C.trait('brave')) x /= 2;
+        if ((why === 'dark' || why === 'fear') && C.trait('jumpy')) x *= 1.5;
+      }
+      s.needs.san = Math.max(0, Math.min(100, s.needs.san + x));
+      if (s.needs.san <= 30 && !s.fx.low) { s.fx.low = 1; C.note('lowsan', 'My hands won\'t stop shaking. I keep seeing things in the corners.'); }
+      if (s.needs.san > 40) s.fx.low = 0;
+      return x;
+    };
+    function comfort() { sv().fx.comfort = run().clock.day; }
+    V.comfort = comfort;
+
+    // ---- the clock moved (spec 003, 9, 12, 13) ----
+    V.tick = function (min, rest) {
+      var s = sv(), n = s.needs, fx = s.fx, older = s.looks.age === 2 ? 1.1 : 1, out = {};
+      var sick = fx.sick > 0;
+      // hunger and sleep drop at the preset's rates; sick doubles hunger and adds half to sleep; sleeping refills sleep
+      n.hunger = Math.max(0, n.hunger - HUNGER[run().preset] * (sick ? 2 : 1) * min / 60);
+      if (rest === 'sleep') n.sleep = Math.min(100, n.sleep + 12.5 * min / 60);
+      else n.sleep = Math.max(0, n.sleep - SLEEP[run().preset] * older * (sick ? 1.5 : 1) * min / 60);
+      // healing comes only from rest: a full night about 10 (Part D), waiting half as much
+      if (rest) n.health = Math.min(100, n.health + HEAL_NIGHT[run().preset] / 480 * min * (rest === 'sleep' ? 1 : 0.5));
+      // starving: 2 health an hour
+      if (n.hunger <= 0) n.health -= 2 * min / 60;
+      // wounds: a cut bleeds until bound; an infected wound drains; healing timers run
+      var now = abs();
+      s.wounds.forEach(function (w) {
+        if (w.k === 'cut' && !w.band) n.health -= min / 10;
+        if (w.k === 'infected' && !(fx.abx > 0)) n.health -= min / 60;
+        if (w.k === 'cut' && !w.clean && !w.rolled && now - w.at >= 1440) {
+          w.rolled = 1;
+          if (C.dice().next() < 0.2) { s.wounds.push({ k: 'infected', at: now, left: null }); C.toast('The cut is hot and swollen. It\'s infected.', 3000); C.note('infected', 'The cut went bad. It\'s hot to the touch. I need antibiotics.'); }
+        }
+        if (w.left != null) w.left -= min;
+      });
+      s.wounds = s.wounds.filter(function (w) { if (w.left != null && w.left <= 0) { C.toast(woundName(w) + ' has healed.'); return false; } return true; });
+      // infection from a bite: you know at 6 hours, health drops 3 an hour from 12 unless antibiotics hold it
+      if (s.inf) {
+        var t = now - s.inf.at;
+        if (!s.inf.known && t >= 360) { s.inf.known = 1; C.toast('You\'re burning up.', 3000); C.note('fever', 'I\'m burning up. The bite. It\'s in me.'); }
+        if (t >= 720 && !(fx.abx > 0)) n.health -= 3 * Math.min(min, t - 720 + min) / 60;
+      }
+      // timers
+      ['drunk', 'groggy', 'pain', 'abx', 'sick', 'cig'].forEach(function (id) { if (fx[id] > 0) fx[id] = Math.max(0, fx[id] - min); });
+      // music and the handheld lift SAN while they play and eat their batteries (spec 003, 10)
+      if (fx.play) playTick(min);
+      // each hour outside at night costs 2 SAN (Jumpy 1.5 times)
+      if (C.outside() && C.dark() > 0.5 && !rest) { fx.night += min; while (fx.night >= 60) { fx.night -= 60; V.san(-2, 'dark'); } }
+      // body cues: a growl at 30 hunger, a yawn at 40 sleep
+      if (n.hunger <= 30 && !fx.growl) { fx.growl = 1; C.toast('Your stomach growls.'); C.note('hungry', 'My stomach won\'t shut up. I need to eat.'); }
+      if (n.hunger > 40) fx.growl = 0;
+      if (n.sleep <= 40 && !fx.yawn) { fx.yawn = 1; C.toast('You yawn. Everything feels slow.'); C.note('tired', 'I can barely keep my eyes open. Everything takes longer.'); }
+      if (n.sleep > 50) fx.yawn = 0;
+      if (n.health <= 0) { n.health = 0; out.dead = s.inf && now - s.inf.at >= 720 ? 'turned' : n.hunger <= 0 ? 'starved' : s.wounds.some(function (w) { return w.k === 'cut' && !w.band; }) ? 'bled' : 'wounds'; return out; }
+      if (n.sleep <= 0 && rest !== 'sleep') out.passOut = true;
+      return out;
+    };
+    function playTick(min) {
+      var s = sv(), fx = s.fx, b = s.bag.items, dev = b.filter(function (it) { return it.id === fx.play; })[0];
+      if (!dev || fx.play === 'cassette' && !C.has('mixtape')) { fx.play = null; return; }
+      var left = min;
+      while (left > 0) {
+        if (!(dev.charge > 0)) { if (C.take1('batteriesAA')) dev.charge = 360; else { fx.play = null; C.toast('The batteries die.'); return; } }
+        var u = Math.min(left, dev.charge); dev.charge -= u; left -= u;
+        V.san((fx.play === 'cassette' ? 3 : 2) * u / 60);
+      }
+      comfort();
+    }
+    V.midnight = function () {
+      var s = sv(), day = run().clock.day - 1;   // the day that just ended
+      // a day with no hot meal and no comfort costs 5
+      if (s.fx.comfort < day) V.san(-5);
+      VICES.forEach(function (v) {
+        var x = s.vice[v];
+        if (x.hooked && x.last < day) { V.san(-5); C.toast(v === 'cigarettes' ? 'You need a smoke.' : v === 'whiskey' ? 'You need a drink.' : 'You can\'t settle without a pill.', 3000); }
+        if (x.last < day) x.streak = 0;
+      });
+    };
+    function vice(v) {
+      var s = sv(), x = s.vice[v], day = run().clock.day;
+      if (x.last === day) return;
+      x.streak = x.last === day - 1 ? x.streak + 1 : 1; x.last = day;
+      if (x.streak >= 3 && !x.hooked) { x.hooked = true; C.note('hooked:' + v, v === 'cigarettes' ? 'Three days running. I\'m hooked on these now.' : v === 'whiskey' ? 'Three nights in a row. I need a drink to get through it now.' : 'I can\'t sleep without the pills anymore.'); }
+    }
+
+    // ---- what your state does to the fight (spec 003, 5, 9, 10, 12) ----
+    V.hitMod = function (gun) {
+      var s = sv(), m = 0;
+      if (s.needs.sleep <= 40) m -= 10;
+      if (s.fx.drunk > 0) m -= 10;
+      if (s.needs.san < 30) m -= s.needs.san < 15 ? 15 : 10;
+      if (s.wounds.some(function (w) { return w.k === 'arm'; })) m -= 20;
+      if (gun && C.trait('nearsighted')) m -= 10;
+      return m;
+    };
+    V.slowK = function () { var s = sv(); return s.needs.sleep <= 40 || s.fx.groggy > 0 ? 1.25 : 1; };
+    V.ringAdd = function () { return sv().fx.drunk > 0 ? 2 : 0; };
+    V.ankle = function () { return sv().wounds.some(function (w) { return w.k === 'ankle'; }) && !(sv().fx.pain > 0); };
+    V.arm = function () { return sv().wounds.some(function (w) { return w.k === 'arm'; }); };
+
+    // ---- skills grow with use (spec 003, 14; survivor.md, Getting better) ----
+    V.need = function (skill) { var lv = sv().skills[skill]; if (lv >= 5) return Infinity; return Math.round(LEVEL[lv] * (C.trait('quickLearner') ? 0.75 : C.trait('stubborn') ? 1.25 : 1)); };
+    V.used = function (skill, what) {
+      var s = sv(); if (s.skills[skill] >= 5) return;
+      s.uses[skill] = (s.uses[skill] || 0) + 1;
+      if (s.uses[skill] < V.need(skill)) return;
+      s.uses[skill] = 0; s.skills[skill]++;
+      var lv = s.skills[skill], w = (what || '').toLowerCase(),
+        line = 'I\'m getting better ' + (skill === 'melee' ? (!w || w === 'fists' || w === 'my fists' ? 'with my fists' : 'with a ' + w) : SKILL_LINE[skill]) + '.';
+      C.note('lvl:' + skill + ':' + lv, line);
+      var ab = LAD.ABILITIES[skill];
+      if (lv === 3 || lv === 5) { var name = ab[lv === 3 ? 0 : 1]; C.note('ab:' + name, name + '. ' + ABILITY_TEXT[name]); }
+    };
+    V.can = function (ability) {
+      var s = sv();
+      for (var id in LAD.ABILITIES) { var i = LAD.ABILITIES[id].indexOf(ability); if (i >= 0) return s.skills[id] >= (i ? 5 : 3); }
+      return false;
+    };
+
+    // ---- damage to you (spec 003, 4) ----
+    var DMG = { gentle: [5, 15, 0.25], standard: [10, 20, 0.5], harsh: [15, 30, 0.75] };
+    function woundName(w) { return { cut: 'The deep cut', ankle: 'Your ankle', arm: 'Your arm', infected: 'The infected wound' }[w.k]; }
+    V.woundName = woundName;
+    V.addWound = function (kind) {
+      var s = sv(), now = abs();
+      if (kind === 'cut') { s.wounds.push({ k: 'cut', at: now, band: 0, clean: 0, left: null }); C.note('cut', 'It cut me deep. It won\'t stop bleeding. I need to bind it.'); }
+      if (kind === 'ankle') { if (s.wounds.some(function (w) { return w.k === 'ankle'; })) return; s.wounds.push({ k: 'ankle', at: now, left: 3 * 1440 }); C.toast('You turn your ankle.', 2600); }
+      if (kind === 'arm') { if (s.wounds.some(function (w) { return w.k === 'arm'; })) return; s.wounds.push({ k: 'arm', at: now, left: null }); C.toast('Something cracks in your arm.', 2600); C.note('arm', 'My arm is broken. I can\'t swing anything big. It needs a splint.'); }
+    };
+    V.hurt = function (kind) {
+      var s = sv(), D = DMG[run().preset] || DMG.standard, r = C.dice();
+      if (kind === 'scratch') { s.needs.health -= D[0]; if (r.next() < 0.1) V.addWound('cut'); return D[0]; }
+      s.needs.health -= D[1];
+      V.san(-5, 'fear');
+      C.note('bite', 'It bit me. I saw the teeth go in. Now I wait and see.');
+      if (r.next() < D[2] && !s.inf) s.inf = { at: abs(), known: 0, bite: abs() };
+      s.lastBite = abs();
+      if (r.next() < 0.3) V.addWound('cut');
+      return D[1];
+    };
+
+    // ---- the Bag's USE (spec 003, 10 and 12) ----
+    function medK() { var s = sv(); return 1 + 0.1 * s.skills.medicine + (s.job === 'nurse' ? 0.2 : 0); }
+    function heal(n) { var s = sv(); s.needs.health = Math.min(100, s.needs.health + n); }
+    function treated() { V.used('medicine'); }
+    function bleeding() { return sv().wounds.filter(function (w) { return w.k === 'cut' && !w.band; })[0]; }
+    function dirty() { return sv().wounds.filter(function (w) { return w.k === 'cut' && !w.clean && !w.rolled; })[0]; }
+    // a bite cleaned and bound inside the hour may not turn (Clean the bite, Medicine 5)
+    function biteCheck(what) {
+      var s = sv(); if (!s.lastBite || abs() - s.lastBite > 60 || !V.can('Clean the bite')) return;
+      s.biteCare = s.biteCare || { at: s.lastBite };
+      if (s.biteCare.at !== s.lastBite) s.biteCare = { at: s.lastBite };
+      s.biteCare[what] = 1;
+      if (s.biteCare.band && s.biteCare.clean && !s.biteCare.done) {
+        s.biteCare.done = 1;
+        if (s.inf && C.dice().next() < 0.5) { s.inf = null; }
+        C.toast('You clean the bite and bind it tight. Now you wait.', 3000);
+      }
+    }
+    V.useText = function (it) {
+      var id = it.id, s = sv();
+      if (id === 'cassette') return s.fx.play === 'cassette' ? 'STOP' : 'PLAY';
+      if (id === 'pocketpixel') return s.fx.play === 'pocketpixel' ? 'STOP' : 'PLAY';
+      if (id === 'cigarettes') return 'SMOKE';
+      if (id === 'whiskey') return 'DRINK';
+      if (id === 'pills') return 'TAKE';
+      if (id === 'water' && dirty()) return 'CLEAN CUT';
+      if (IT[id].kind === 'med' || id === 'rags' && V.can('Field care') && (bleeding() || s.wounds.some(function (w) { return w.k === 'arm' && !w.splint; }))) return 'USE';
+      return null;
+    };
+    V.use = function (it) {
+      var s = sv(), id = it.id, fx = s.fx, cut = bleeding();
+      if (id === 'cassette' || id === 'pocketpixel') {
+        if (fx.play === id) { fx.play = null; C.toast('You switch it off.'); return true; }
+        if (id === 'cassette' && !C.has('mixtape')) { C.toast('You need a tape to play.'); return false; }
+        if (!(it.charge > 0) && !C.has('batteriesAA')) { C.toast('No AA batteries.'); return false; }
+        fx.play = id; C.toast(id === 'cassette' ? 'The tape hisses, then the music comes. You hear less around you.' : 'The little screen lights up.'); comfort(); return { min: 0 };
+      }
+      if (id === 'cigarettes') { if (!C.has('lighter')) { C.toast('You need a lighter.'); return false; } C.take(it); V.san(6); vice('cigarettes'); fx.cig = 10; comfort(); C.toast('You smoke one down. SAN +6. The tip glows.'); return { min: 5 }; }
+      if (id === 'whiskey') { C.take(it); V.san(12); vice('whiskey'); fx.drunk = 120; comfort(); C.toast('It burns going down. SAN +12. You\'re drunk.'); C.note('drunk', 'The whiskey helps. My hands are clumsy, and I\'m loud.'); return { min: 5 }; }
+      if (id === 'pills') { C.take(it); V.san(5); vice('pills'); comfort(); C.toast('You swallow a pill. The world goes soft.'); return { min: 0, sleep: 480 }; }
+      if (id === 'water' && dirty()) { var d = dirty(); d.clean = 1; C.take(it); biteCheck('clean'); treated(); C.toast('You wash the cut out.'); return { min: 5 }; }
+      if (id === 'bandage' || id === 'ragbandage' || id === 'rags' && V.can('Field care') && cut) {
+        if (!cut) { C.toast(s.lastBite && abs() - s.lastBite <= 60 && V.can('Clean the bite') ? 'You bind the bite.' : 'Nothing is bleeding.'); if (s.lastBite && abs() - s.lastBite <= 60 && V.can('Clean the bite')) { C.take(it); biteCheck('band'); treated(); return { min: 5 }; } return false; }
+        C.take(it); cut.band = 1; cut.left = Math.round(3 * 1440 * (id === 'bandage' ? 1 / medK() : 1.2)); heal(Math.round((id === 'bandage' ? 5 : 2) * medK()));
+        biteCheck('band'); treated(); C.toast('You bind the cut. The bleeding stops.'); return { min: 5 };
+      }
+      if (id === 'alcohol') {
+        var dc = dirty(), inf = s.wounds.filter(function (w) { return w.k === 'infected'; })[0];
+        if (!dc && !(s.lastBite && abs() - s.lastBite <= 60)) { C.toast(inf ? 'Too late for that. It needs antibiotics.' : 'Nothing to clean.'); return false; }
+        C.take(it); if (dc) dc.clean = 1; biteCheck('clean'); treated(); C.toast('It stings like fire. Clean.'); return { min: 5 };
+      }
+      if (id === 'painkillers' || id === 'willowTea') {
+        if (s.needs.health >= 100 && !s.wounds.length) { C.toast('You\'re not hurt.'); return false; }
+        C.take(it); fx.pain = id === 'painkillers' ? 1440 : 480; heal(Math.round((id === 'painkillers' ? 3 : 1) * medK())); treated(); C.toast('The ache backs off.'); return { min: 1 };
+      }
+      if (id === 'antibiotics') {
+        var iw = s.wounds.filter(function (w) { return w.k === 'infected'; })[0];
+        if (!iw && !(s.inf && s.inf.known)) { C.toast('No fever, no infection. Better save them.'); return false; }
+        C.take(it); fx.abx = 1440; if (iw) iw.left = 2 * 1440; treated();
+        C.toast(iw ? 'The antibiotics start to work.' : 'The fever eases. It\'s still in you.', 3000); return { min: 1 };
+      }
+      if (id === 'splint' || id === 'rags' && V.can('Field care')) {
+        var arm = s.wounds.filter(function (w) { return w.k === 'arm' && !w.splint; })[0], ank = s.wounds.filter(function (w) { return w.k === 'ankle' && !w.splint; })[0];
+        if (!arm && !ank) { C.toast('Nothing needs a splint.'); return false; }
+        C.take(it); if (arm) { arm.splint = 1; arm.left = Math.round(7 * 1440 / medK()); } else { ank.splint = 1; ank.left = Math.round(ank.left / 2); }
+        treated(); C.toast('You splint it tight.'); return { min: 10 };
+      }
+      if (id === 'firstaid') {
+        if (!cut && !dirty() && s.needs.health >= 100) { C.toast('You\'re not hurt.'); return false; }
+        C.take(it);
+        if (cut) { cut.band = 1; cut.left = Math.round(3 * 1440 / medK()); }
+        var dd = dirty(); if (dd) dd.clean = 1;
+        fx.pain = 1440; heal(Math.round(8 * medK())); biteCheck('band'); biteCheck('clean'); treated();
+        C.toast('You patch yourself up with the kit.'); return { min: 5 };
+      }
+      if (id === 'cure') { C.toast('Not yet. You don\'t know what it is.'); return false; }
+      if (id === 'yarrow') { if (!cut) { C.toast('Nothing is bleeding.'); return false; } C.take(it); cut.band = 1; cut.left = Math.round(4 * 1440); treated(); C.toast('The poultice slows the bleeding.'); return { min: 5 }; }
+      return false;
+    };
+    // after eating (spec 003, 10 and 15)
+    V.ate = function (it) {
+      var s = sv();
+      if (it.id === 'chocolate') { V.san(3); comfort(); }
+      if (it.id === 'soda') { V.san(1); comfort(); }
+      if (it.id === 'spoiled') {
+        if (C.trait('ironGut') || C.dice().next() >= 0.5) { V.used('outdoors'); return; }
+        s.fx.sick = C.trait('weakStomach') ? 1440 : 720;
+        C.toast('Your stomach turns. You\'re sick.', 3000); C.note('sick', 'That food was bad. I\'m sick. I\'m hungry and tired all the time.');
+      }
+    };
+    V.status = function () {
+      var s = sv(), out = [];
+      s.wounds.forEach(function (w) { out.push({ cut: w.band ? 'Bound cut' : 'Bleeding cut', ankle: 'Sprained ankle', arm: w.splint ? 'Splinted arm' : 'Broken arm', infected: 'Infected wound' }[w.k]); });
+      if (s.inf && s.inf.known) out.push('Infected');
+      if (s.fx.sick > 0) out.push('Sick');
+      if (s.fx.drunk > 0) out.push('Drunk');
+      if (s.fx.groggy > 0) out.push('Groggy');
+      VICES.forEach(function (v) { if (s.vice[v].hooked) out.push('Hooked: ' + { cigarettes: 'smokes', whiskey: 'drink', pills: 'pills' }[v]); });
+      return out;
+    };
+    V.HEAL_NIGHT = HEAL_NIGHT;
+    return V;
+  }
+  window.LAV = { make: make };
+})();
+
+</script>
+<script>/* fight.js */
+// Life After: zombies and fights on the map (spec 003, 1 to 8): turns, the four kinds, how a zombie chooses its move,
+// its attacks, your attacks with every weapon and gun, noise rings, sight cones and the next-step marks' plans.
+// Rules only; src/fight-draw.js draws them. Line of sight is shared (engine/sight.js). window.LAF.
+//
+//   var Z = LAF.make(C)   C: {run(), town(), sec(), here(), me, dark(), dice(), toast(), note(id, text), trait(id), V,
+//                             bag(), take1(id), count(id), has(id), lit(), abs()}
+//   Z.ensure(away)        places each section's zombies from the seed the first time (away: keep them off this tile)
+//   Z.inSpace()           the zombies in the space you're in (outside, or inside this place)
+//   Z.turn(ring, why)     one turn of the world after your action: your noise ring first, then every zombie within
+//                         20 tiles acts (the rest every 10th turn). Returns {hits: [...], saw: zombie, heard: n}
+//   Z.target()            what A would hit now: {z, gun, chance, sure, reach, why} or null
+//   Z.attack()            you swing or shoot at the target: {ring, min, killed} or null
+//   Z.reload()            fill the gun in your hand from your rounds
+//   Z.shove(z)            push it back a tile (Melee 3)
+//   Z.near(r)             zombies within r tiles of you, in your space, that you can see
+//   Z.bodyAt(x, y)        a killed one's body on that tile, in your space
+(function () {
+  var IT = LAI.ITEMS, DIRS = StudioMove.DIRS;
+  // spec 003, 5: [damage low, high, reach, noise ring, wear in hits, to-hit bonus]
+  var MELEE = {
+    fists: [3, 5, 1, 2, 0, 0], knife: [6, 9, 1, 2, 25, 0], bat: [10, 14, 1, 3, 40, 0], nailbat: [13, 17, 1, 3, 35, 0], pipe: [11, 15, 1, 3, 70, 0],
+    fireaxe: [16, 22, 1, 4, 60, 0], machete: [11, 15, 1, 2, 45, 0], hatchet: [10, 14, 1, 3, 45, 0], golfclub: [9, 13, 2, 3, 20, 0],
+    shovel: [9, 12, 1, 3, 60, 0], hockey: [7, 10, 1, 3, 25, 10], cleaver: [14, 18, 1, 2, 20, 0], crowbar: [7, 10, 1, 3, 80, 0],
+    // not in spec 003's table: the pitchfork is in items.md with the longest reach (Claude's call: a golf club's reach, a pipe's hit)
+    pitchfork: [10, 14, 2, 3, 40, 0]
+  };
+  // [damage low, high, range, shots]
+  var GUNS = { revolver: [30, 40, 5, 6], pistol: [22, 30, 6, 15], rifle: [45, 60, 10, 4], shotgun: [30, 40, 3, 5] };
+  var HP = { sham: [24, 34], fresh: [20, 28], crawl: [12, 18], frozen: [24, 34] };
+  var TOUGH = { gentle: 0.8, standard: 1, harsh: 1.3 };
+  var HIT_PRESET = { gentle: 10, standard: 0, harsh: -10 };
+  var ROLES = ['mail', 'nurse', 'farmer', 'cook', 'kid', 'business', 'trucker', 'church'];
+  // what each one carried (spec 003, 2: their outfit hints at their loot): 0 to 1 items
+  var CARRY = {
+    mail: ['soda', 'photo', 'chocolate'], nurse: ['bandage', 'painkillers', 'alcohol'], farmer: ['seeds', 'jerky', 'lighter'],
+    cook: ['knife', 'beans', 'cleaver'], kid: ['chocolate', 'drawing', 'cards'], business: ['cigarettes', 'whiskey', 'photo'],
+    trucker: ['jerky', 'lighter', 'cigarettes'], church: ['photo', 'water', 'chocolate']
+  };
+
+  function make(C) {
+    var Z = {};
+    function run() { return C.run(); }
+    function zs() { return run().zeds; }
+    function T() { return run().town; }
+    function dist(ax, ay, bx, by) { var dx = ax - bx, dy = ay - by; return Math.sqrt(dx * dx + dy * dy); }
+    function man(ax, ay, bx, by) { return Math.abs(ax - bx) + Math.abs(ay - by); }
+    // a zombie's or your place on the section's grid: inside a building counts as its door
+    function secPos(sec, inn, x, y) { if (inn < 0) return [x, y]; var p = C.town()[sec].places[inn]; return [p.door.x, p.door.y]; }
+    function meIn() { return T().inside; }
+    function mePos() { return secPos(T().sec, T().inside, C.me.x, C.me.y); }
+
+    // ---- placing them (spec 003, 2) ----
+    function hp(k, r) { var h = HP[k], t = TOUGH[run().preset] || 1; return Math.round((h[0] + r.int(h[1] - h[0] + 1)) * t); }
+    function newZ(r, sec, inn, x, y, kind) {
+      var k = kind || (r.int(10) === 0 ? 'crawl' : r.int(6) === 0 ? 'fresh' : 'sham');
+      if (inn >= 0 && k === 'crawl') k = 'sham';
+      var z = { id: zs().next++, k: k, sec: sec, in: inn, x: x, y: y, d: ['up', 'down', 'left', 'right'][r.int(4)], role: ROLES[r.int(8)], v: r.int(1 << 16), t: r.int(3), aw: 0, tx: null };
+      z.hp = z.max = hp(k === 'frozen' ? 'sham' : k, r);
+      return z;
+    }
+    function openOut(S, x, y) { return LAT.passOut(S, x, y) && !S.doorAt[y * 60 + x] && !S.spotAt[y * 60 + x]; }
+    function openIn(ins, x, y) { return LAT.passIn(ins, x, y) && !ins.spotAt[y * ins.W + x] && !(ins.exit.x === x && ins.exit.y === y); }
+    function place(sec, away) {
+      var S = C.town()[sec], r = StudioSeed.stream(StudioSeed.hash(run().seed + ':zeds:' + sec)), list = [], n = 40 + r.int(11);
+      var taken = {}, wake = sec === 'houses' ? C.town().houses.wake.place : -1;
+      var far = function (x, y, inn) { if (!away || away.sec !== sec) return true; var a = secPos(sec, away.in, away.x, away.y), b = secPos(sec, inn, x, y); return dist(a[0], a[1], b[0], b[1]) >= 10 && !(inn >= 0 && inn === away.in); };
+      // about a third stand still indoors by day and come out at dusk
+      var indoors = Math.round(n / 3), guard = 0;
+      while (list.length < indoors && guard++ < 400) {
+        var pi = r.int(S.places.length), p = S.places[pi]; if (pi === wake) continue;
+        var ins = p.inside, x = 1 + r.int(ins.W - 2), y = 2 + r.int(ins.H - 3), key = pi + ':' + x + ':' + y;
+        if (!openIn(ins, x, y) || taken[key] || !far(x, y, pi)) continue;
+        taken[key] = 1; var z = newZ(r, sec, pi, x, y); z.night = 1; z.home = pi; list.push(z);
+      }
+      guard = 0;
+      while (list.length < n && guard++ < 4000) {
+        var ox = 1 + r.int(58), oy = 1 + r.int(58), k2 = '-1:' + ox + ':' + oy;
+        if (!openOut(S, ox, oy) || taken[k2] || !far(ox, oy, -1)) continue;
+        taken[k2] = 1; list.push(newZ(r, sec, -1, ox, oy));
+      }
+      // winter: about half the shamblers outside are frozen where they stand (spec 003, 2)
+      if (run().season === 'Winter') list.forEach(function (z) { if (z.in < 0 && z.k === 'sham' && r.int(2)) z.k = 'frozen'; });
+      return list;
+    }
+    Z.fresh = function () { return { next: 1, list: [], bodies: [], turn: 0, placed: {}, day: run().clock.day, dusk: 0, seenAt: {} }; };
+    // one more of them, where o says (the checks and the look screenshots use this): o = {sec, in, x, y, k, ...}
+    Z.spawn = function (o) { var z = newZ(C.dice(), o.sec, o.in, o.x, o.y, o.k); Object.assign(z, o); zs().list.push(z); return z; };
+    Z.ensure = function (away) {
+      if (!run().zeds) run().zeds = Z.fresh();
+      if (zs().peace) return;
+      ['houses', 'strip'].forEach(function (sec) { if (!zs().placed[sec]) { zs().placed[sec] = 1; zs().list = zs().list.concat(place(sec, away)); } });
+    };
+    Z.inSec = function () { var s = T().sec; return zs().list.filter(function (z) { return z.sec === s; }); };
+    Z.inSpace = function () { var s = T().sec, i = T().inside; return zs().list.filter(function (z) { return z.sec === s && z.in === i; }); };
+    Z.at = function (x, y) { var s = T().sec, i = T().inside; for (var n = 0, L = zs().list; n < L.length; n++) { var z = L[n]; if (z.sec === s && z.in === i && z.x === x && z.y === y) return z; } return null; };
+    function zAt(sec, inn, x, y, not) { for (var n = 0, L = zs().list; n < L.length; n++) { var z = L[n]; if (z !== not && z.sec === sec && z.in === inn && z.x === x && z.y === y) return z; } return null; }
+
+    // ---- what blocks sight and steps (spec 003, 7: walls and closed doors) ----
+    var G = LAT.G, F = LAT.F;
+    function blocker(sec, inn) {
+      var S = C.town()[sec];
+      if (inn < 0) return function (x, y) { if (x < 0 || y < 0 || x >= 60 || y >= 60) return true; var g = S.g[y * 60 + x]; return g === G.BUILD || g === G.TREE || g === G.HEDGE; };
+      var ins = S.places[inn].inside;
+      return function (x, y) { if (x < 0 || y < 0 || x >= ins.W || y >= ins.H) return true; var t = ins.t[y * ins.W + x]; return t === F.WALL || t === F.BACK || t === F.IDOOR && !(C.me.x === x && C.me.y === y && T().inside === inn); };
+    }
+    Z.blocker = blocker;
+    function lockedDoor(sec, inn, x, y) {
+      var S = C.town()[sec], L = -1;
+      if (inn < 0) { var dp = S.doorAt[y * 60 + x]; if (dp) L = S.places[dp - 1].lock; }
+      else { var ins = S.places[inn].inside, di = ins.doorAt[y * ins.W + x]; if (di) L = ins.doors[di - 1].lock; }
+      return L >= 0 && !T().locks[S.locks[L].id];
+    }
+    // can a zombie step here? (never onto you, another zombie, a wall or a locked door)
+    function walk(z, x, y) {
+      var S = C.town()[z.sec];
+      if (z.in < 0) { if (!LAT.passOut(S, x, y) || S.spotAt[y * 60 + x]) return false; }
+      else { var ins = S.places[z.in].inside; if (!LAT.passIn(ins, x, y) || ins.spotAt[y * ins.W + x]) return false; }
+      if (lockedDoor(z.sec, z.in, x, y)) return false;
+      if (T().sec === z.sec && T().inside === z.in && C.me.x === x && C.me.y === y) return false;
+      return !zAt(z.sec, z.in, x, y, z);
+    }
+
+    // ---- speed (spec 003, 2) ----
+    function moves(z) {
+      if (z.k === 'frozen') return false;
+      if (z.k === 'fresh') return true;
+      if (z.k === 'crawl') return z.t % 2 === 0;
+      var h = run().clock.min / 60, season = run().season;
+      if (season === 'Summer' && h >= 12 && h < 18) return true;
+      if (season === 'Winter' && z.in < 0) return z.t % 3 === 0;
+      return z.t % 3 !== 2;
+    }
+
+    // ---- sight (spec 003, 7) ----
+    function sightRange() {
+      var dark = C.dark() > 0.5, r = dark ? 3 : 6;
+      if (dark && C.lit()) r = 10;
+      else if (dark && run().surv.fx.cig > 0) r = Math.max(r, 5);
+      return r;
+    }
+    Z.sightRange = sightRange;
+    function seesYou(z) {
+      if (z.k === 'frozen' || z.down > 0) return false;
+      if (z.sec !== T().sec || z.in !== T().inside) return false;
+      return StudioSight.sees({ x: z.x, y: z.y, dir: z.d, range: sightRange(), deg: 90 }, C.me.x, C.me.y, blocker(z.sec, z.in));
+    }
+    Z.seesYou = seesYou;
+    Z.cone = function (z) { return StudioSight.cone({ x: z.x, y: z.y, dir: z.d, range: C.dark() > 0.5 ? 3 : 6, deg: 90 }, blocker(z.sec, z.in)); };
+    // can you see it? By day within 9 tiles in a clear line; at night only in your own light. A crawler only within 2.
+    Z.visible = function (z) {
+      if (z.sec !== T().sec || z.in !== T().inside) return false;
+      var d = dist(z.x, z.y, C.me.x, C.me.y);
+      if (z.k === 'crawl' && d > 2.3) return false;
+      if (T().inside < 0 && C.dark() > 0.5) {
+        var r = C.lightR();
+        if (d > r + 0.5 && !(C.flash() && StudioSight.inCone({ x: C.me.x, y: C.me.y, dir: C.me.dir, range: 7.5, deg: 70 }, z.x, z.y))) return false;
+      } else if (d > 9.5) return false;
+      return StudioSight.clear(C.me.x, C.me.y, z.x, z.y, blocker(z.sec, z.in));
+    };
+
+    // ---- noise (spec 003, 6) ----
+    // A ring of r tiles from where you are. Night +2, drunk +2; from inside a building it's 2 smaller past the walls.
+    Z.ring = null;
+    function emit(r, src) {
+      if (r <= 0) return 0;
+      var heard = 0;
+      zs().list.forEach(function (z) {
+        if (z.sec !== src.sec || z.k === 'frozen') return;
+        var ok;
+        // a ring reaches every tile within it, as drawn (mockup 10); but the sneak's ring of 1 is quiet and wakes nobody,
+        // even beside you, so you can creep up behind one for the sure kill (mockup 10, night; spec 003, 5)
+        if (r < 2) return;
+        if (z.in === src.in) ok = dist(z.x, z.y, src.x, src.y) <= r + 0.5;
+        else {
+          var a = secPos(src.sec, src.in, src.x, src.y), b = secPos(z.sec, z.in, z.x, z.y), lose = (src.in >= 0 ? 2 : 0) + (z.in >= 0 ? 2 : 0);
+          ok = dist(a[0], a[1], b[0], b[1]) <= r - lose + 0.5;
+        }
+        // a noise is remembered: it walks to where it came from, even if it can't move this turn (spec 003, 7)
+        if (ok) { z.heard = { in: src.in, x: src.x, y: src.y }; z.hT = zs().turn; z.tx = z.heard; heard++; }
+      });
+      return heard;
+    }
+    Z.emit = function (r, src) { return emit(r, src); };
+    // night makes every ring 2 bigger (spec 003, 6), except the sneak's ring of 1, which mockup 10 shows staying 1 at
+    // night (a question for Keegan); drunk adds 2 to every ring
+    Z.ringSize = function (base) { if (!base) return 0; return base + (C.dark() > 0.5 && base > 1 ? 2 : 0) + C.V.ringAdd(); };
+
+    // ---- moving (spec 003, 3) ----
+    // a walk-distance map from you, in your space, so a zombie that sees you comes around furniture and walls
+    var field = null;
+    function buildField() {
+      var sec = T().sec, inn = T().inside, S = C.town()[sec], W = inn < 0 ? 60 : S.places[inn].inside.W, H = inn < 0 ? 60 : S.places[inn].inside.H;
+      var d = new Int16Array(W * H).fill(-1), q = [[C.me.x, C.me.y]], i = 0;
+      d[C.me.y * W + C.me.x] = 0;
+      var probe = { sec: sec, in: inn };
+      while (i < q.length) {
+        var c = q[i++], cd = d[c[1] * W + c[0]]; if (cd >= 26) continue;
+        for (var k in DIRS) {
+          var nx = c[0] + DIRS[k][0], ny = c[1] + DIRS[k][1]; if (nx < 0 || ny < 0 || nx >= W || ny >= H || d[ny * W + nx] >= 0) continue;
+          var ok = inn < 0 ? LAT.passOut(S, nx, ny) && !S.spotAt[ny * 60 + nx] && !S.doorAt[ny * 60 + nx] : LAT.passIn(S.places[inn].inside, nx, ny) && !S.places[inn].inside.spotAt[ny * W + nx];
+          if (!ok || lockedDoor(sec, inn, nx, ny)) continue;
+          d[ny * W + nx] = cd + 1; q.push([nx, ny]);
+        }
+      }
+      field = { sec: sec, in: inn, W: W, H: H, d: d };
+    }
+    function stepToward(z, gx, gy, useField) {
+      var useF = useField && field && field.sec === z.sec && field.in === z.in && field.d[z.y * field.W + z.x] >= 0;
+      var cur = useF ? field.d[z.y * field.W + z.x] : dist(z.x, z.y, gx, gy), best = null, bs = 1e9;
+      // a fixed order per zombie, so the next-step mark shows exactly the step it will take
+      var order = ['up', 'right', 'down', 'left', 'up', 'right', 'down'].slice(z.id % 4, z.id % 4 + 4);
+      order.forEach(function (k) {
+        var nx = z.x + DIRS[k][0], ny = z.y + DIRS[k][1];
+        if (!walk(z, nx, ny)) return;
+        var s;
+        if (useF) { var fd = field.d[ny * field.W + nx]; s = fd < 0 ? 999 : fd; } else s = dist(nx, ny, gx, gy);
+        if (s < bs) { bs = s; best = k; }
+      });
+      if (!best || bs >= 999) return null;
+      // never a step away; with no map to follow, a sideways slide round a corner is fine
+      if (useF ? bs >= cur : bs > cur + 0.75) return null;
+      return best;
+    }
+    // the goal in its own space: where it's headed, through a door when that's in another space
+    function goalIn(z, g) {
+      if (g.in === z.in) return [g.x, g.y];
+      var S = C.town()[z.sec];
+      if (z.in >= 0) { var ex = S.places[z.in].inside.exit; return [ex.x, ex.y]; }
+      var p = S.places[g.in]; return [p.door.x, p.door.y];
+    }
+    function cross(z) {
+      var S = C.town()[z.sec];
+      if (z.in >= 0) {
+        var p = S.places[z.in], ex = p.inside.exit;
+        if (z.x === ex.x && z.y === ex.y) { var ox = p.door.x, oy = p.door.y + 1; if (!zAt(z.sec, -1, ox, oy) && !(T().sec === z.sec && T().inside < 0 && C.me.x === ox && C.me.y === oy)) { z.in = -1; z.x = ox; z.y = oy; z.d = 'down'; z.jump = 1; } }
+        return;
+      }
+      var dp = S.doorAt[z.y * 60 + z.x];
+      if (dp) { var q = S.places[dp - 1], ix = q.inside.exit.x, iy = q.inside.exit.y - 1; if (!zAt(z.sec, dp - 1, ix, iy) && !(T().sec === z.sec && T().inside === dp - 1 && C.me.x === ix && C.me.y === iy)) { z.in = dp - 1; z.x = ix; z.y = iy; z.d = 'up'; z.jump = 1; } }
+    }
+    // the move it would make now (spec 003, 3): you, a noise, the last place it saw or heard, or a wander
+    function choose(z, dry) {
+      var sees = seesYou(z), turn = zs().turn;
+      if (sees) return { k: 'you', g: { in: T().inside, x: C.me.x, y: C.me.y }, field: true };
+      if (z.heard && turn - z.hT <= 1) return { k: 'noise', g: z.heard };
+      if (z.tx) return { k: 'last', g: z.tx };
+      if (z.home != null && z.night) {
+        var dark = C.dark() > 0.5;
+        if (dark && z.in >= 0) return { k: 'out', g: { in: -1, x: C.town()[z.sec].places[z.in].door.x, y: C.town()[z.sec].places[z.in].door.y + 3 } };
+        if (!dark && z.in !== z.home) { var hp0 = C.town()[z.sec].places[z.home]; return { k: 'home', g: { in: z.home, x: hp0.inside.exit.x, y: hp0.inside.exit.y - 2 } }; }
+        if (!dark) return { k: 'still' };
+      }
+      return { k: 'wander' };
+    }
+    function act(z, out) {
+      z.t++;
+      if (z.down > 0) { z.down--; return; }
+      if (z.k === 'frozen') return;
+      var adj = z.sec === T().sec && z.in === T().inside && man(z.x, z.y, C.me.x, C.me.y) === 1;
+      if (!moves(z)) { if (seesYou(z)) { z.aw = 1; z.tx = { in: T().inside, x: C.me.x, y: C.me.y }; face(z, C.me.x, C.me.y); } return; }
+      // next to you at the start of its turn: it attacks, if it knows you're there (it sees you, or it was after you or a
+      // noise); one that hasn't noticed you just carries on, so you can creep up behind it
+      if (adj && (seesYou(z) || z.tx || z.grab)) { face(z, C.me.x, C.me.y); z.aw = 1; z.tx = { in: T().inside, x: C.me.x, y: C.me.y }; out.hits.push(bite(z)); return; }
+      var c = choose(z);
+      if (c.k === 'you') { if (!z.aw && !z.seen) out.saw = out.saw || z; z.aw = 1; z.seen = 1; z.tx = c.g; }
+      else if (c.k === 'noise') { z.aw = 1; z.tx = c.g; }
+      if (c.k === 'still') return;
+      if (c.k === 'wander') {
+        if (C.dice().int(3)) return;
+        var k = ['up', 'down', 'left', 'right'][C.dice().int(4)], nx = z.x + DIRS[k][0], ny = z.y + DIRS[k][1];
+        if (z.in < 0 && C.town()[z.sec].doorAt[ny * 60 + nx]) return;
+        if (walk(z, nx, ny)) { trail(z); z.x = nx; z.y = ny; } z.d = k; return;
+      }
+      var gl = goalIn(z, c.g), st = stepToward(z, gl[0], gl[1], c.field);
+      if (c.k === 'last' && z.in === c.g.in && z.x === c.g.x && z.y === c.g.y) { z.tx = null; return; }
+      if (!st) {
+        // stuck: a door or the way out may be right here
+        if (z.in === c.g.in && man(z.x, z.y, gl[0], gl[1]) <= 1 && c.k !== 'you') z.tx = null;
+        return;
+      }
+      var tx = z.x + DIRS[st][0], ty = z.y + DIRS[st][1];
+      z.d = st;
+      if (!walk(z, tx, ty)) return;
+      trail(z); z.x = tx; z.y = ty;
+      if (z.in >= 0 || C.town()[z.sec].doorAt[z.y * 60 + z.x]) {
+        var wantOther = c.g.in !== z.in;
+        if (wantOther) cross(z);
+      }
+      if (c.k === 'last' && z.in === c.g.in && z.x === c.g.x && z.y === c.g.y) z.tx = null;
+    }
+    function trail(z) { z.tr = (z.tr || []).concat([[z.x, z.y, z.in]]).slice(-4); }
+    function face(z, x, y) { var dx = x - z.x, dy = y - z.y; z.d = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); }
+    // its attack: 50% miss, 35% scratch, 15% bite (spec 003, 3)
+    function bite(z) {
+      var r = C.dice().next(), name = LAZA.ROLES[z.role].name.toLowerCase();
+      if (r < 0.5) return { z: z, k: 'miss', text: 'The ' + name + ' grabs at you and misses.' };
+      if (r < 0.85) { var d = C.V.hurt('scratch'); return { z: z, k: 'scratch', text: 'The ' + name + ' claws you. Health -' + d + '.' }; }
+      var d2 = C.V.hurt('bite'); z.grab = 1; run().surv.fx.grab = z.id;
+      return { z: z, k: 'bite', text: 'The ' + name + ' bites you. Health -' + d2 + '. It has hold of you.' };
+    }
+    Z.grabber = function () { var id = run().surv.fx.grab; if (!id) return null; var z = zs().list.filter(function (q) { return q.id === id; })[0]; if (!z || z.sec !== T().sec || z.in !== T().inside || man(z.x, z.y, C.me.x, C.me.y) > 1) { run().surv.fx.grab = 0; return null; } return z; };
+    Z.letGo = function () { run().surv.fx.grab = 0; zs().list.forEach(function (z) { z.grab = 0; }); };
+
+    // ---- one turn of the world (spec 003, 1) ----
+    Z.turn = function (ring, opt) {
+      opt = opt || {};
+      var out = { hits: [], saw: null, heard: 0 };
+      zs().turn++;
+      var src = { sec: T().sec, in: T().inside, x: C.me.x, y: C.me.y };
+      var r = ring ? Z.ringSize(ring) : 0;
+      Z.ring = r ? { sec: src.sec, in: src.in, x: src.x, y: src.y, r: r, turn: zs().turn } : null;
+      if (r) out.heard = emit(r, src);
+      // the boombox, set down and on, rings 10 every turn where it stands
+      boomboxes();
+      buildField();
+      var mp = mePos(), turn = zs().turn, sec = T().sec;
+      zs().list.forEach(function (z) {
+        z.aw = 0; z.px0 = z.x; z.py0 = z.y; z.in0 = z.in; z.jump = 0;
+        if (z.sec !== sec) return;
+        var p = secPos(z.sec, z.in, z.x, z.y), near = dist(p[0], p[1], mp[0], mp[1]) <= 20;
+        if (near || (turn + z.id) % 10 === 0) act(z, out);
+        if (z.heard && turn - z.hT <= 0) z.aw = 1;
+      });
+      Z.plans();
+      return out;
+    };
+    // what a zombie in your space will do next turn if you stand still: step to a tile, or hit you (the next-step marks)
+    Z.plans = function () {
+      Z.inSpace().forEach(function (z) {
+        z.plan = null;
+        if (z.k === 'frozen' || z.down > 0) return;
+        var t0 = z.t; z.t++; var mv = moves(z); z.t = t0;
+        if (!mv) return;
+        if (man(z.x, z.y, C.me.x, C.me.y) === 1 && (seesYou(z) || z.tx || z.grab)) { z.plan = { atk: 1, x: C.me.x, y: C.me.y }; return; }
+        var c = choose(z, true);
+        if (c.k === 'still' || c.k === 'wander') return;
+        var gl = goalIn(z, c.g), st = stepToward(z, gl[0], gl[1], c.field);
+        if (st) z.plan = { x: z.x + DIRS[st][0], y: z.y + DIRS[st][1], d: st };
+      });
+    };
+    function boomboxes() {
+      var t = T(), pre = t.sec + ':';
+      for (var key in t.piles) {
+        if (key.indexOf(pre) !== 0) continue;
+        t.piles[key].forEach(function (it) {
+          if (it.id === 'boombox' && it.on > 0) {
+            it.on--; var xy = key.split(':'); emit(10, { sec: t.sec, in: +xy[1], x: +xy[2], y: +xy[3] });
+            if (it.on <= 0) { it.on = 0; }
+          }
+        });
+      }
+    }
+    // long waits and trips: the section drifts without a turn for every minute
+    Z.drift = function (min) {
+      var n = Math.min(40, Math.floor(min / 10)), sec = T().sec, out = { hits: [], saw: null };
+      for (var i = 0; i < n; i++) { zs().turn++; zs().list.forEach(function (z) { if (z.sec === sec && (z.in !== T().inside || dist(z.x, z.y, C.me.x, C.me.y) > 20)) act(z, out); }); }
+    };
+    // dusk and dawn: the ones that stand indoors by day come out; far ones go straight to it
+    Z.daylight = function () {
+      var dark = C.dark() > 0.5, sec = T().sec, mp = mePos();
+      zs().list.forEach(function (z) {
+        if (z.home == null || !z.night || z.tx) return;
+        var p = secPos(z.sec, z.in, z.x, z.y); if (z.sec === sec && dist(p[0], p[1], mp[0], mp[1]) <= 20) return;
+        var S = C.town()[z.sec], hp0 = S.places[z.home];
+        if (dark && z.in >= 0) { var spot = StudioMove.nearestOpen(hp0.door.x, hp0.door.y + 2, 60, 60, function (x, y) { return openOut(S, x, y) && !zAt(z.sec, -1, x, y); }); if (spot) { z.in = -1; z.x = spot[0]; z.y = spot[1]; } }
+        if (!dark && z.in < 0) { var ins = hp0.inside, sp = StudioMove.nearestOpen(ins.exit.x, ins.exit.y - 2, ins.W, ins.H, function (x, y) { return openIn(ins, x, y) && !zAt(z.sec, z.home, x, y); }); if (sp) { z.in = z.home; z.x = sp[0]; z.y = sp[1]; } }
+      });
+    };
+    // a new day: 2 to 4 fresh turns walk into each section from its edges (spec 003, 2); winter freezes, spring thaws
+    Z.newDay = function () {
+      var r = C.dice(), season = run().season;
+      if (zs().peace) return;
+      ['houses', 'strip'].forEach(function (sec) {
+        var S = C.town()[sec], n = 2 + r.int(3);
+        for (var i = 0, guard = 0; i < n && guard < 200; guard++) {
+          var side = r.int(4), x = side === 0 ? 1 : side === 1 ? 58 : 1 + r.int(58), y = side === 2 ? 1 : side === 3 ? 58 : 1 + r.int(58);
+          if (!openOut(S, x, y) || zAt(sec, -1, x, y)) continue;
+          if (sec === T().sec && T().inside < 0 && dist(x, y, C.me.x, C.me.y) < 8) continue;
+          var z = newZ(r, sec, -1, x, y, 'fresh'); z.tx = { in: -1, x: 20 + r.int(20), y: 20 + r.int(20) }; zs().list.push(z); i++;
+        }
+      });
+      zs().list.forEach(function (z) {
+        if (season === 'Winter' && z.in < 0 && z.k === 'sham' && r.int(2)) z.k = 'frozen';
+        if (season !== 'Winter' && z.k === 'frozen') { z.thaw = (z.thaw || 0) + 1; if (z.thaw >= 1 + r.int(2)) z.k = 'sham'; }
+      });
+    };
+
+    // ---- your attacks (spec 003, 5) ----
+    function hand() { var b = C.bag().items; for (var i = 0; i < b.length; i++) if (b[i].hand) return b[i]; return null; }
+    Z.hand = hand;
+    // what you fight with: a broken arm can't use a 2-slot weapon or a gun, so it's fists
+    function weapon() {
+      var w = hand();
+      if (!w) return { id: 'fists', it: null, m: MELEE.fists };
+      var d = IT[w.id];
+      if (C.V.arm() && (d.slots > 1 || d.gun)) return { id: 'fists', it: null, m: MELEE.fists, arm: 1 };
+      if (d.gun) { if (!GUNS[w.id]) return { id: 'fists', it: null, m: MELEE.fists }; return { id: w.id, it: w, gun: GUNS[w.id] }; }
+      return { id: w.id, it: w, m: MELEE[w.id] || MELEE.fists };
+    }
+    Z.weapon = weapon;
+    function behind(z) {
+      // you're behind it or at its side: not in the half it faces
+      var d = DIRS[z.d], dx = C.me.x - z.x, dy = C.me.y - z.y;
+      return dx * d[0] + dy * d[1] <= 0;
+    }
+    function unaware(z) { return !z.aw && !seesYou(z); }
+    Z.pick = null;
+    function lineTarget(range, needClear) {
+      var d = DIRS[C.me.dir];
+      for (var s = 1; s <= range; s++) {
+        var x = C.me.x + d[0] * s, y = C.me.y + d[1] * s, z = Z.at(x, y);
+        if (z) return z;
+        if (blocker(T().sec, T().inside)(x, y)) return null;
+      }
+      return null;
+    }
+    Z.target = function () {
+      var w = weapon(), list = Z.inSpace();
+      if (!list.length) return null;
+      var z = null, reach = w.gun ? w.gun[2] : w.m[2];
+      if (Z.pick) { var pz = list.filter(function (q) { return q.id === Z.pick; })[0]; if (pz && Z.visible(pz) && inReach(pz, w)) z = pz; else if (!pz) Z.pick = null; }
+      if (!z) z = lineTarget(reach, true);
+      if (z && !Z.visible(z)) z = null;
+      if (!z) {
+        // nearest you can reach; for melee, next to you; for a gun, in range and in sight
+        var best = null, bd = 1e9;
+        list.forEach(function (q) { if (!Z.visible(q) || !inReach(q, w)) return; var d = dist(q.x, q.y, C.me.x, C.me.y); if (d < bd) { bd = d; best = q; } });
+        z = best;
+      }
+      if (!z) return null;
+      return info(z, w);
+    };
+    function inReach(z, w) {
+      var d = dist(z.x, z.y, C.me.x, C.me.y);
+      if (w.gun) return d <= w.gun[2] + 0.5 && StudioSight.clear(C.me.x, C.me.y, z.x, z.y, blocker(z.sec, z.in));
+      if (man(z.x, z.y, C.me.x, C.me.y) === 1) return true;
+      if (w.m[2] >= 2 && (z.x === C.me.x || z.y === C.me.y) && man(z.x, z.y, C.me.x, C.me.y) === 2) {
+        var mx = (z.x + C.me.x) / 2, my = (z.y + C.me.y) / 2; return !blocker(z.sec, z.in)(mx, my) && !Z.at(mx, my);
+      }
+      return false;
+    }
+    Z.inReach = function (z) { return inReach(z, weapon()); };
+    function info(z, w) {
+      var s = run().surv, pre = HIT_PRESET[run().preset] || 0, sure = false, ch;
+      var aimed = run().surv.fx.aim === z.id;
+      if (w.gun) {
+        ch = 50 + 5 * s.skills.guns + pre + C.V.hitMod(true) + (aimed ? 25 : 0) + (unaware(z) ? 10 : 0);
+        if (aimed && C.V.can('Headshot')) sure = true;
+      } else {
+        ch = (w.id === 'fists' ? 70 : 65 + 5 * s.skills.melee) + pre + w.m[5] + C.V.hitMod(false) + (unaware(z) ? 10 : 0);
+        // from behind or the side, unaware: a sure kill, at the weapon's reach (a golf club's 2 tiles too)
+        if (unaware(z) && behind(z)) sure = true;
+      }
+      ch = Math.max(5, Math.min(95, Math.round(ch)));
+      if (sure) ch = 100;
+      return { z: z, w: w, gun: !!w.gun, chance: ch, sure: sure, aimed: aimed, aware: !unaware(z), next: man(z.x, z.y, C.me.x, C.me.y) === 1 };
+    }
+    function kill(z, how) {
+      var L = zs().list; L.splice(L.indexOf(z), 1);
+      var r = C.dice(), carry = r.int(2) ? [{ id: CARRY[z.role][r.int(3)], n: 1 }] : [];
+      zs().bodies.push({ sec: z.sec, in: z.in, x: z.x, y: z.y, role: z.role, v: z.v, items: carry, searched: 0 });
+      if (run().surv.fx.grab === z.id) Z.letGo();
+      // SAN: your first kill of the day costs 5, then 1 each (spec 003, 10)
+      var fx = run().surv.fx;
+      if (fx.killDay !== run().clock.day) { fx.killDay = run().clock.day; C.V.san(-5, 'kill'); } else C.V.san(-1, 'kill');
+      fx.kills = (fx.kills || 0) + 1;
+      C.note('kill', 'I put one down. It was a ' + LAZA.ROLES[z.role].name.toLowerCase() + ' once. I can\'t think about that.');
+    }
+    function roll(a, b) { return a + C.dice().int(b - a + 1); }
+    Z.attack = function () {
+      var tg = Z.target(); if (!tg) return null;
+      var z = tg.z, w = tg.w, fx = run().surv.fx;
+      face2(z);
+      var out = { ring: 0, min: 1, killed: false, text: '' }, name = LAZA.ROLES[z.role].name.toLowerCase();
+      if (tg.gun) {
+        var gun = w.it, G2 = w.gun;
+        if (!(gun.ld > 0)) { var rl = Z.reload(); if (!rl) { C.toast('Click. Out of rounds.'); out.ring = 1; return out; } return rl; }
+        gun.ld--; out.ring = 15; fx.aim = 0;
+        var targets = w.id === 'shotgun' ? coneTargets(z, G2[2]) : [z];
+        var hits = 0;
+        targets.forEach(function (q) {
+          var inf = info(q, w), ok = tg.sure && q === z || C.dice().int(100) < inf.chance;
+          if (!ok) return;
+          hits++; C.V.used('guns');
+          var dmg = tg.sure && q === z ? q.hp : roll(G2[0], G2[1]);
+          q.hp -= dmg; q.aw = 1; q.tx = { in: T().inside, x: C.me.x, y: C.me.y };
+          if (w.id === 'shotgun') q.down = 1;
+          if (q.hp <= 0) { kill(q); out.killed = true; }
+        });
+        out.text = hits ? (out.killed ? 'BANG. The ' + name + ' drops.' : 'BANG. You hit the ' + name + '.') : 'BANG. You miss.';
+        C.note('gun', 'The shot rang off every wall in town. Everything heard that.');
+        return out;
+      }
+      // melee
+      var m = w.m, sure = tg.sure;
+      out.ring = sure ? 2 : m[3]; // a sure kill is quiet: a ring of 2 (spec 003, 5; mockup 10)
+      if (Z.grabber() === z) Z.letGo();
+      if (!sure && C.dice().int(100) >= tg.chance) { out.text = 'You swing at the ' + name + ' and miss.'; z.aw = 1; z.tx = { in: T().inside, x: C.me.x, y: C.me.y }; return out; }
+      var dmg = sure ? z.hp : Math.round(roll(m[0], m[1]) * (tg.aware ? 1 : 1.25));
+      z.hp -= dmg; z.aw = 1; z.tx = { in: T().inside, x: C.me.x, y: C.me.y };
+      C.V.used('melee', w.it ? IT[w.id].short.replace(/^Slugger /, '') : 'my fists');
+      wear(w);
+      var also = null;
+      if (z.hp <= 0) { kill(z); out.killed = true; out.text = sure ? 'You take the ' + name + ' from behind. Quiet.' : 'The ' + name + ' goes down.'; }
+      else {
+        out.text = 'You hit the ' + name + '.';
+        if (w.id === 'shovel') push(z);
+      }
+      // Sweep (Melee 5): the same swing hits a second one next to you
+      if (C.V.can('Sweep') && !sure) {
+        also = Z.inSpace().filter(function (q) { return q !== z && man(q.x, q.y, C.me.x, C.me.y) === 1; })[0];
+        if (also) { var d2 = roll(m[0], m[1]); also.hp -= d2; also.aw = 1; if (also.hp <= 0) { kill(also); out.text += ' The swing takes another down.'; } else out.text += ' The swing catches another.'; }
+      }
+      return out;
+    };
+    function face2(z) { var dx = z.x - C.me.x, dy = z.y - C.me.y; C.me.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); T().dir = C.me.dir; }
+    function coneTargets(z, range) {
+      var dir = [z.x - C.me.x, z.y - C.me.y];
+      return Z.inSpace().filter(function (q) { return Z.visible(q) && StudioSight.sees({ x: C.me.x, y: C.me.y, dir: dir, range: range, deg: 90 }, q.x, q.y, blocker(q.sec, q.in)); });
+    }
+    function wear(w) {
+      if (!w.it || !w.m[4]) return;
+      var it = w.it; it.w = (it.w == null ? 100 : it.w) - 100 / w.m[4];
+      if (it.w <= 0.01) {
+        var b = C.bag().items; b.splice(b.indexOf(it), 1);
+        C.toast('Your ' + IT[it.id].short.toLowerCase() + ' breaks.', 2600);
+      }
+    }
+    function push(z) {
+      var dx = z.x - C.me.x, dy = z.y - C.me.y, nx = z.x + dx, ny = z.y + dy;
+      if (walk(z, nx, ny)) { z.x = nx; z.y = ny; z.jump = 0; }
+    }
+    // Shove (Melee 3): walk into one to push it back a tile, quietly; it breaks a grab
+    Z.shove = function (z) { push(z); if (Z.grabber()) Z.letGo(); z.aw = 1; return { ring: 1, min: 1, text: 'You shove the ' + LAZA.ROLES[z.role].name.toLowerCase() + ' back.' }; };
+    Z.reload = function () {
+      var w = hand(); if (!w || !IT[w.id].gun || !GUNS[w.id]) return null;
+      var shots = GUNS[w.id][3], have = C.count(IT[w.id].ammo), need = shots - (w.ld || 0);
+      if (!need) { C.toast('It\'s full.'); return null; }
+      if (!have) return null;
+      var n = Math.min(need, have); for (var i = 0; i < n; i++) C.take1(IT[w.id].ammo);
+      w.ld = (w.ld || 0) + n;
+      // the army veteran never spends a turn reloading
+      var free = run().surv.job === 'veteran';
+      return { ring: 0, min: free ? 0 : 1, free: free, text: 'You load ' + n + ' round' + (n === 1 ? '' : 's') + '.' };
+    };
+    // Steady shot (Guns 3): spend a turn aiming at the target for a much better chance
+    Z.aim = function () { var tg = Z.target(); if (!tg || !tg.gun || !C.V.can('Steady shot')) return null; run().surv.fx.aim = tg.z.id; return { ring: 0, min: 1, text: 'You take aim.' }; };
+    Z.near = function (r) { return Z.inSpace().filter(function (z) { return Z.visible(z) && dist(z.x, z.y, C.me.x, C.me.y) <= r + 0.5; }); };
+    Z.nearAny = function (r) { var mp = mePos(); return Z.inSec().some(function (z) { var p = secPos(z.sec, z.in, z.x, z.y); return dist(p[0], p[1], mp[0], mp[1]) <= r; }); };
+    Z.bodyAt = function (x, y) { var s = T().sec, i = T().inside; return zs().bodies.filter(function (b) { return b.sec === s && b.in === i && b.x === x && b.y === y; })[0] || null; };
+    Z.bodies = function () { var s = T().sec, i = T().inside; return zs().bodies.filter(function (b) { return b.sec === s && b.in === i; }); };
+    Z.dist = dist; Z.man = man; Z.unaware = unaware; Z.behind = behind; Z.info = function (z) { return info(z, weapon()); };
+    return Z;
+  }
+  window.LAF = { make: make, MELEE: MELEE, GUNS: GUNS };
+})();
+
+</script>
+<script>/* fight-draw.js */
+// Life After: fights drawn on the map (spec 003; mockup 10-fights). The dead on the map, the next-step marks,
+// the aware tag, sight cones, the noise ring, the picked target's bracket, the tabs under the top bar and the bottom
+// box; and low SAN's grit, phantoms and fake marks (spec 003, 11). Red is for the dead; cyan stays for usable things.
+// window.LAFD.
+//
+//   var D = LAFD.make(C, Z)   C: the game's helpers (U, run(), me, dark(), here(), sec(), V, held(), mixtape())
+//   D.sprites(list, ox, oy, now)   adds each zombie you can see and each body to the map's back-to-front list
+//   D.over(ox, oy, now)            cones, ring, marks, tags, brackets, phantoms (drawn over the dark at night)
+//   D.grit()                       low SAN grit, under the top bar and the box
+//   D.tabs(y, x)                   the weapon and SNEAKING tabs beside the place tab; returns the next x
+//   D.box()                        the bottom box when the dead are close; returns its top, or the screen's height
+//   D.turn()                       after each world turn: phantoms come and go, fake marks move
+(function () {
+  var P = LA.P, R = LA.R, px = LA.px, T = 16, DIRS = StudioMove.DIRS;
+  var RED = '#e8483a', REDD = '#9a2a20', WARM = P.warm;
+  function make(C, Z) {
+    var D = {}, U = C.U, disp = {}, ph = null, fakes = [], fakeRing = null, iconC = {};
+    var F8 = U.F8, F12 = U.F12, F16 = U.F16;
+    function run() { return C.run(); }
+    function san() { return run().surv.needs.san; }
+
+    // ---- the dead on the map, gliding a tile per step like you do ----
+    function pos(z) {
+      var d = disp[z.id], tx = z.x * T, ty = z.y * T;
+      if (!d || d.in !== z.in || Math.abs(d.x - tx) > 40 || Math.abs(d.y - ty) > 40) d = disp[z.id] = { x: tx, y: ty, in: z.in, f: 0 };
+      var mv = d.x !== tx || d.y !== ty;
+      if (mv) { d.x += Math.sign(tx - d.x) * Math.min(1.6, Math.abs(tx - d.x)); d.y += Math.sign(ty - d.y) * Math.min(1.6, Math.abs(ty - d.y)); d.f++; }
+      d.mv = mv; return d;
+    }
+    D.sprites = function (list, ox, oy, now) {
+      Z.bodies().forEach(function (b) {
+        list.push({ y: b.y * T + 4, f: function () { LAZA.body(U.g, ox + b.x * T - 1, oy + b.y * T + 2, b); } });
+      });
+      Z.inSpace().forEach(function (z) {
+        var d = pos(z);
+        if (!Z.visible(z)) return;
+        list.push({ y: d.y + T, f: function () {
+          var g = U.g, step = d.mv ? (Math.floor(d.f / 5) % 2) + 1 : 0, sp = LAZA.sprite(z, z.d, z.k === 'crawl' ? 0 : step);
+          if (z.k === 'crawl') { LA.shadow(g, ox + d.x + 8, oy + d.y + 14, 9, 0.32); g.drawImage(sp, ox + d.x - 7, oy + d.y - 2); return; }
+          var bob = z.down > 0 ? 6 : 0;
+          LA.shadow(g, ox + d.x + 8, oy + d.y + 14, 6, 0.38); g.drawImage(sp, ox + d.x - 1, oy + d.y - 14 + bob);
+        } });
+      });
+    };
+    D.disp = function (z) { return disp[z.id] || { x: z.x * T, y: z.y * T }; };
+
+    // ---- the marks ----
+    // tile corners: four small L shapes; a chevron in the middle pointing the way it comes
+    // tile corners: four small L shapes with a shadow, as mockup 10 draws them
+    function corners(g, x, y, col, a) {
+      g.globalAlpha = a;
+      [[0, 0, 1, 1], [T - 4, 0, -1, 1], [0, T - 4, 1, -1], [T - 4, T - 4, -1, -1]].forEach(function (c) {
+        var X = x + c[0] + (c[2] < 0 ? 3 : 0), Y = y + c[1] + (c[3] < 0 ? 3 : 0);
+        R(g, 'rgba(10,12,14,.55)', c[2] > 0 ? X + 1 : X - 2, Y + 1, 4, 1);
+        R(g, col, c[2] > 0 ? X : X - 3, Y, 4, 1); R(g, col, X, c[3] > 0 ? Y : Y - 3, 1, 4);
+      });
+      g.globalAlpha = 1;
+    }
+    // a small chevron in the middle of the tile, pointing the way it comes (mockup 10)
+    function chevron(g, x, y, dir, col, a) {
+      g.globalAlpha = a; var d = DIRS[dir], mx = x + 8, my = y + 8;
+      for (var i = 0; i < 3; i++) {
+        var s2 = i - 1;
+        if (d[1]) { var yy = my + (d[1] > 0 ? -s2 * s2 + 1 : s2 * s2 - 1) - 1; px(g, col, mx + s2 * 2, yy); px(g, col, mx + s2 * 2 + 1, yy); }
+        else { var xx = mx + (d[0] > 0 ? -s2 * s2 + 1 : s2 * s2 - 1) - 1; px(g, col, xx, my + s2 * 2); px(g, col, xx, my + s2 * 2 + 1); }
+      }
+      g.globalAlpha = 1;
+    }
+    function tag(g, x, y) { // the aware tag: a small red flag with a ! over the head
+      R(g, 'rgba(10,12,14,.5)', x + 1, y + 1, 7, 9); R(g, RED, x, y, 7, 9); R(g, REDD, x, y + 8, 7, 1); R(g, '#f4e8d0', x + 3, y + 2, 1, 4); R(g, '#f4e8d0', x + 3, y + 7, 1, 1);
+      px(g, RED, x + 3, y + 9);
+    }
+    // the sight cone: a faint red wedge, 90 degrees, fading out to its range, with dashed edges (mockup 10). Walls and
+    // closed doors cut it: the wedge is clipped to the tiles it can really see.
+    var ANG = { right: 0, down: Math.PI / 2, left: Math.PI, up: -Math.PI / 2 };
+    function cone(g, z, ox, oy) {
+      var tiles = Z.cone(z); if (!tiles.length) return;
+      var d = pos(z), night = C.dark() > 0.5, a = night ? 1 : 0.8, range = night ? 3 : 6, r = range * T, cx = ox + d.x + 8, cy = oy + d.y + 8, ang = ANG[z.d];
+      g.save();
+      g.beginPath(); tiles.forEach(function (t) { g.rect(ox + t[0] * T, oy + t[1] * T, T, T); }); g.clip();
+      var gr = g.createRadialGradient(cx, cy, 4, cx, cy, r); gr.addColorStop(0, 'rgba(224,80,58,' + (0.2 * a) + ')'); gr.addColorStop(1, 'rgba(224,80,58,' + (0.04 * a) + ')');
+      g.fillStyle = gr; g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, r + 8, ang - Math.PI / 4, ang + Math.PI / 4); g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(224,80,58,' + (0.45 * a) + ')'; g.lineWidth = 1; g.setLineDash([2, 3]); g.beginPath();
+      [-1, 1].forEach(function (s2) { g.moveTo(cx, cy); g.lineTo(cx + Math.cos(ang + s2 * Math.PI / 4) * r, cy + Math.sin(ang + s2 * Math.PI / 4) * r); });
+      g.stroke(); g.restore();
+    }
+    // the noise ring: pale dashes at the ring's edge, in tiles, and a faint wash inside (mockup 10: the game has no sound)
+    function ring(g, r, x, y, ox, oy, a, fake) {
+      var cx = ox + x * T + 8, cy = oy + y * T + 8, rad = (r + 0.5) * T;
+      if (C.mixtape()) rad = Math.max(T * 1.5, rad - T);
+      g.save(); g.globalAlpha = a;
+      g.fillStyle = 'rgba(232,220,192,.07)'; g.beginPath(); g.arc(cx, cy, rad, 0, 7); g.fill();
+      var n = Math.max(12, Math.round(rad * 2 * Math.PI / 7)), off = fake ? 0.5 : 0;
+      for (var i = 0; i < n; i++) { var t = (i + off) / n * Math.PI * 2, X = cx + Math.cos(t) * rad, Y = cy + Math.sin(t) * rad * 0.92; R(g, 'rgba(10,12,14,.45)', X, Y + 1, 3, 1); R(g, '#e8dcc0', X - 1, Y, 3, 1); }
+      var r2 = rad - 5; for (var k = 0; k < n; k += 2) { var t2 = (k + 0.5) / n * Math.PI * 2; px(g, 'rgba(232,220,192,.55)', cx + Math.cos(t2) * r2, cy + Math.sin(t2) * r2 * 0.92); }
+      g.restore();
+    }
+    // the picked target: a thin box round it, red when it can fight back, warm for a sure kill (cyan stays for usable things)
+    function bracket(g, x, y, w, h, col) { g.strokeStyle = col; g.lineWidth = 1; g.strokeRect(Math.round(x) + 0.5, Math.round(y) + 0.5, w, h); }
+    D.over = function (ox, oy, now) {
+      var g = U.g, list = Z.inSpace(), seen = list.filter(Z.visible), t = C.run().town;
+      // Tracker (Outdoors 3): their tracks on the ground
+      if (C.V.can('Tracker')) list.forEach(function (z) { (z.tr || []).forEach(function (p, i) { if (p[2] !== z.in) return; g.globalAlpha = 0.25 + i * 0.08; R(g, '#3a2a1e', ox + p[0] * T + 5, oy + p[1] * T + 9, 2, 3); R(g, '#3a2a1e', ox + p[0] * T + 9, oy + p[1] * T + 6, 2, 3); g.globalAlpha = 1; }); });
+      seen.forEach(function (z) { if (!Z.unaware(z) || z.k !== 'frozen') cone(g, z, ox, oy); });
+      // the noise ring, for one turn
+      var rg = Z.ring;
+      if (rg && rg.sec === t.sec && rg.in === t.inside && C.run().zeds.turn - rg.turn <= 0) ring(g, rg.r, rg.x, rg.y, ox, oy, 1);
+      if (fakeRing && fakeRing.in === t.inside) ring(g, fakeRing.r, fakeRing.x, fakeRing.y, ox, oy, 0.6, true);
+      // next-step marks: red corners and a chevron the way it comes; fake ones a little fainter
+      seen.forEach(function (z) {
+        if (!z.plan) return;
+        var x = ox + z.plan.x * T, y = oy + z.plan.y * T;
+        corners(g, x, y, RED, 0.95);
+        if (z.plan.atk) { var dx = C.me.x - z.x, dy = C.me.y - z.y; chevron(g, x, y, Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'), RED, 0.95); }
+        else chevron(g, x, y, z.plan.d, RED, 0.95);
+      });
+      fakes.forEach(function (f) { if (f.in !== t.inside) return; var x = ox + f.x * T, y = oy + f.y * T; corners(g, x, y, RED, 0.55); chevron(g, x, y, f.d, RED, 0.55); });
+      // aware tags
+      seen.forEach(function (z) { if (Z.unaware(z)) return; var d = pos(z); tag(g, ox + d.x + 4, oy + d.y - 26 + (z.k === 'crawl' ? 16 : 0)); });
+      // the picked target
+      var tg = Z.target();
+      if (tg) { var d2 = pos(tg.z); if (tg.z.k === 'crawl') bracket(g, ox + d2.x - 8, oy + d2.y - 2, 31, 19, tg.sure ? WARM : RED); else bracket(g, ox + d2.x - 2, oy + d2.y - 15, 19, 30, tg.sure ? WARM : RED); }
+      // a phantom, standing in a shadow at the edge of sight
+      if (ph && ph.in === t.inside) LAZA.phantom(g, ox + ph.x * T, oy + ph.y * T - 14, 0.55 + 0.1 * Math.sin(now / 400));
+    };
+    // ---- low SAN grit: very light from 50, growing as SAN drops (bible, Art: Low SAN). Never over text or the HUD. ----
+    D.grit = function (top, bottom) {
+      var s = san(); if (s >= 50) return;
+      var g = U.g, k = (50 - s) / 50, n = Math.round(30 + 260 * k), seed = Math.floor(performance.now() / 160);
+      g.fillStyle = 'rgba(8,8,6,' + (0.25 + 0.35 * k).toFixed(2) + ')';
+      for (var i = 0; i < n; i++) { var h = (seed * 9301 + i * 49297) % 233280, x = (h * 7) % U.W, y = top + (h * 13) % Math.max(1, bottom - top); g.fillRect(x, y, 1 + (i % 3 === 0 ? 1 : 0), 1); }
+      // the edges darken a little, like tired eyes
+      var gr = g.createRadialGradient(U.W / 2, (top + bottom) / 2, 60, U.W / 2, (top + bottom) / 2, 180);
+      gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,' + (0.35 * k).toFixed(2) + ')');
+      g.fillStyle = gr; g.fillRect(0, top, U.W, bottom - top);
+    };
+    // ---- phantoms and fake marks come and go with each turn (spec 003, 11) ----
+    var UNEASY = ['Something moved by the {x}.', 'Was that someone by the {x}?', 'I saw a shape near the {x}. Gone now.', 'Someone\'s standing by the {x}. No. Nobody.'];
+    var NEAR = ['pump', 'fence', 'car', 'mailbox', 'corner', 'window', 'door', 'trees'];
+    D.turn = function () {
+      var s = san(), t = run().town, r = C.dice();
+      fakes = []; fakeRing = null;
+      if (ph) { ph.left--; var dd = Z.dist(ph.x, ph.y, C.me.x, C.me.y); if (ph.left <= 0 || dd < ph.d - 0.5 || ph.in !== t.inside) ph = null; else ph.d = dd; }
+      if (s < 50 && !ph && r.next() < (s < 30 ? 0.06 : 0.03)) spawnPhantom(s, r);
+      if (s < 30) {
+        var n = r.int(3);
+        for (var i = 0; i < n; i++) { var f = openNear(2, 5, r); if (f) fakes.push({ x: f[0], y: f[1], d: ['up', 'down', 'left', 'right'][r.int(4)], in: t.inside }); }
+        if (r.int(8) === 0) { var c = openNear(3, 6, r); if (c) fakeRing = { x: c[0], y: c[1], r: 2 + r.int(3), in: t.inside }; }
+      }
+    };
+    function openNear(a, b, r) {
+      for (var tries = 0; tries < 20; tries++) {
+        var ang = r.next() * 6.283, d = a + r.next() * (b - a), x = Math.round(C.me.x + Math.cos(ang) * d), y = Math.round(C.me.y + Math.sin(ang) * d);
+        if (C.open(x, y) && !Z.at(x, y)) return [x, y];
+      }
+      return null;
+    }
+    function spawnPhantom(s, r) {
+      var dark = C.dark() > 0.5, t = run().town;
+      // in a shadow at the edge of sight; from 15, out in the street even by day
+      var lo = dark ? C.lightR() + 0.5 : 5, hi = dark ? C.lightR() + 2.5 : 8;
+      var spot = openNear(lo, hi, r); if (!spot) return;
+      if (!dark && s >= 15 && t.inside < 0) { var B = C.shade; if (B && !B(spot[0], spot[1])) return; }
+      ph = { x: spot[0], y: spot[1], in: t.inside, left: 4 + r.int(4), d: Z.dist(spot[0], spot[1], C.me.x, C.me.y) };
+      C.note('phantom', 'There was someone standing there. Then there wasn\'t. I\'m so tired.');
+      C.toast(UNEASY[r.int(UNEASY.length)].replace('{x}', NEAR[r.int(NEAR.length)]), 2600);
+    };
+    D.phantom = function () { return ph; };
+
+    // ---- the tabs under the top bar: your weapon and its wear (or the gun and its rounds), and SNEAKING ----
+    function smallIcon(id) {
+      if (iconC[id]) return iconC[id];
+      var c = document.createElement('canvas'); c.width = 20; c.height = 20; var g = c.getContext('2d'); g.imageSmoothingEnabled = false; LAIC.draw(g, id, 0, 0); return (iconC[id] = c);
+    }
+    // wear marks, as mockup 10: four small bars, warm, red at a quarter left (spec 003, 5)
+    function marks(g, x, y, it, hgt) {
+      var w = it.w == null ? 100 : it.w, n = Math.ceil(w / 25), low = n <= 1;
+      for (var k = 0; k < 4; k++) { var on = k < n; R(g, on ? (low ? RED : WARM) : '#2a3234', x + k * 5, y, 3, hgt || 6); if (on) R(g, 'rgba(255,255,255,.3)', x + k * 5, y, 3, 1); }
+    }
+    D.weaponLine = function () {
+      var w = Z.weapon();
+      if (w.id === 'fists') return { id: null, name: w.arm ? 'Fists (arm)' : 'Fists' };
+      var d = LAI.ITEMS[w.id];
+      if (w.gun) return { id: w.id, name: d.short, gun: 1, ld: w.it.ld || 0, shots: w.gun[3], spare: C.count(d.ammo) };
+      return { id: w.id, name: d.short, it: w.it, ring: w.m[3] };
+    };
+    // tabs under the top bar (mockup 10): the place (drawn by the game), then what's in your hand with its icon and wear
+    // (or the gun and its rounds) once one of them is within 6 tiles, then SNEAKING (or RUNNING) while B is held
+    D.tabs = function (y, x) {
+      var g = U.g; g.font = F12;
+      if (Z.near(6).length || D.closeAny()) {
+        var wl = D.weaponLine(), txt = (wl.gun ? wl.name + ' ' + wl.ld + '/' + wl.shots : wl.name).toUpperCase();
+        var w = Math.ceil(g.measureText(txt).width) + 8 + (wl.id ? 16 : 0) + (wl.it ? 22 : 0);
+        R(g, '#14181a', x, y, w, 12); R(g, '#4e5854', x, y + 11, w, 1);
+        var tx = x + 4;
+        if (wl.id) { g.save(); g.beginPath(); g.rect(tx - 2, y, 16, 11); g.clip(); g.drawImage(smallIcon(wl.id), 0, 0, 20, 20, tx - 2, y, 14, 14); g.restore(); tx += 16; }
+        U.text(txt, tx, y, F12, WARM); tx += Math.ceil(g.measureText(txt).width) + 4;
+        if (wl.it) marks(g, tx, y + 3, wl.it, 4);
+        x += w + 2;
+      }
+      if (C.held('b')) {
+        var running = C.running(), st = running ? 'RUNNING' : 'SNEAKING', w2 = Math.ceil(g.measureText(st).width) + 8;
+        R(g, '#14181a', x, y, w2, 12); R(g, running ? RED : '#9aa094', x, y + 11, w2, 1); U.text(st, x + 4, y, F12, running ? RED : P.text);
+        x += w2 + 2;
+      }
+      return x;
+    };
+    D.closeAny = function () { return Z.inSpace().some(function (z) { return Z.visible(z) && Z.dist(z.x, z.y, C.me.x, C.me.y) <= 6.5; }); };
+
+    // ---- the bottom box (bible, Combat: the target, your weapon, its wear and your chance before you swing) ----
+    var KIND = { sham: 'SHAMBLER', fresh: 'FRESH TURN', crawl: 'CRAWLER', frozen: 'FROZEN' };
+    D.subject = function () {
+      var tg = Z.target();
+      if (tg) return tg;
+      var near = Z.near(6).sort(function (a, b) { return Z.dist(a.x, a.y, C.me.x, C.me.y) - Z.dist(b.x, b.y, C.me.x, C.me.y); })[0];
+      return near ? { z: near, out: true, aware: !Z.unaware(near) } : null;
+    };
+    D.state = function (s) {
+      var z = s.z, d = Z.man(z.x, z.y, C.me.x, C.me.y);
+      if (z.k === 'frozen') return 'frozen still';
+      if (Z.grabber() === z) return 'has hold of you';
+      if (Z.unaware(z)) return 'hasn\'t seen you';
+      if (d === 1) return 'next to you';
+      if (Z.unaware(z)) return 'hasn\'t seen you';
+      return Math.round(Z.dist(z.x, z.y, C.me.x, C.me.y)) + ' tiles off';
+    };
+    // the keys for this moment, along the box's foot (mockup 10: "A swing    B+dir run    L bag"); each is tappable
+    D.buttons = function (s) {
+      var out = [], wl = D.weaponLine(), hand = Z.hand();
+      if (s && !s.out) {
+        if (s.gun && !(hand && hand.ld > 0)) out.push(['A reload', 'a']);
+        else out.push([s.gun ? 'A shoot' : s.sure ? 'A strike' : 'A swing', 'a']);
+        if (s.gun && C.V.can('Steady shot') && !s.aimed) out.push(['Aim', 'aim']);
+        if (s.next && !s.gun && !s.sure && C.V.can('Shove')) out.push(['Shove', 'shove']);
+      }
+      if (wl.gun && hand && (hand.ld || 0) < wl.shots && wl.spare && !(s && !s.out && !(hand.ld > 0))) out.push(['Reload', 'reload']);
+      out.push([C.runOK() ? 'B+dir run' : 'Hold B sneak', null]);
+      if (out.length < 4) out.push(['L bag', 'bag']);
+      return out;
+    };
+    // the bottom box (mockup 10; bible, Combat): the target in a frame with its kind and who it was, your weapon's icon,
+    // name, wear and ring, the chance large on the right, and the keys along its foot
+    D.box = function () {
+      var s = D.subject(); if (!s) return U.H;
+      var g = U.g, W = U.W, h = 62, x = 3, y = U.H - h - 3, w = W - 6, z = s.z, warm = s.sure && !s.out;
+      R(g, 'rgba(0,0,0,.4)', x + 2, y + 2, w, h); R(g, P.card, x, y, w, h); R(g, P.line, x, y, w, 1); R(g, P.line, x, y, 1, h); R(g, '#4e5854', x, y + h - 1, w, 1); R(g, '#4e5854', x + w - 1, y, 1, h);
+      U.hit(x, y, w, h, function () {});
+      // the target, standing in a small frame
+      R(g, '#4e5854', x + 4, y + 4, 26, 34); R(g, '#22302e', x + 5, y + 5, 24, 32); R(g, '#2e3e3c', x + 5, y + 27, 24, 10);
+      var sp = LAZA.sprite(z, z.k === 'crawl' ? 'right' : 'down', 0);
+      if (z.k === 'crawl') g.drawImage(sp, 0, 0, 30, 18, x + 5, y + 18, 24, 14); else { g.save(); g.beginPath(); g.rect(x + 5, y + 5, 24, 32); g.clip(); g.drawImage(sp, x + 8, y + 5); g.restore(); }
+      U.text(KIND[z.k], x + 36, y + 6, F8, s.out ? P.dim : warm ? WARM : RED);
+      var sub = LAZA.ROLES[z.role].name + ' · ' + D.state(s), cx = x + w - 62;
+      g.font = F12; while (g.measureText(sub).width > cx - x - 42 && sub.indexOf(' ') > 0) sub = sub.replace(/,? [^ ]+$/, '');
+      U.text(sub, x + 36, y + 14, F12, P.dim);
+      // your weapon: its icon, name and wear, and its ring
+      var wl = D.weaponLine(), wy = y + 28;
+      R(g, '#22302e', x + 35, wy - 1, 22, 22);
+      if (wl.id) g.drawImage(smallIcon(wl.id), x + 36, wy); else { R(g, '#c8a888', x + 42, wy + 7, 8, 6); R(g, '#a8886a', x + 42, wy + 12, 8, 1); }
+      var wn = wl.name + (wl.gun ? '  ' + wl.ld + '/' + wl.shots + (wl.spare ? ' +' + wl.spare : '') : '');
+      g.font = F12; while (g.measureText(wn).width > cx - x - 68 && wn.length > 3) wn = wn.slice(0, -1);
+      U.text(wn, x + 61, wy, F12, P.text);
+      var rt = '· ring ' + (wl.gun ? 15 : s.sure && !s.out ? 2 : wl.ring || 2), rx = x + 61;
+      if (wl.it) { marks(g, rx, wy + 13, wl.it); rx += 23; }
+      U.text(rt, rx, wy + 10, F12, P.dim);
+      // the chance, big, in its own panel on the right
+      R(g, '#4e5854', cx - 4, y + 5, 1, 42);
+      if (!s.out) {
+        g.font = '14px "Press Start 2P"'; g.textBaseline = 'top'; var ct = s.chance + '%', cw = g.measureText(ct).width;
+        g.fillStyle = warm ? WARM : P.text; g.fillText(ct, cx + (60 - cw) / 2, y + 12);
+        var lab = warm ? 'sure kill' : 'to hit'; U.text(lab, cx + (60 - U.width(lab, F12)) / 2, y + 30, F12, P.dim);
+      } else { var nr = 'not in reach'; U.text(nr, cx + (60 - U.width(nr, F12)) / 2, y + 20, F12, P.dim); }
+      // the keys for this moment, centred along the foot; a tap on one does it
+      R(g, '#1c2224', x + 1, y + h - 12, w - 2, 11);
+      var keys = D.buttons(s), gap = 16, tw = keys.reduce(function (n, k) { return n + U.width(k[0], F12); }, 0) + gap * (keys.length - 1), kx = x + Math.round((w - tw) / 2);
+      keys.forEach(function (k) {
+        var kw = Math.ceil(U.width(k[0], F12));
+        U.text(k[0], kx, y + h - 12, F12, k[1] ? P.text : P.dim);
+        if (k[1]) (function (b) { U.hit(kx - 4, y + h - 13, kw + 8, 13, function () { C.boxButton(b); }); })(k[1]);
+        kx += kw + gap;
+      });
+      return y;
+    };
+    return D;
+  }
+  window.LAFD = { make: make };
+})();
+
+</script>
 <script>/* ui.js */
 // Life After screens kit: everything is drawn on the 240 px canvas, on the cardboard menu surface (bible.md, Art,
 // Menu surface; mockup 05). Cards with a cursor, worked by the D-pad or by tapping (controls.md: tapping a menu row
@@ -3505,7 +4826,7 @@ LA.streetSign=function(g,dy,on,vac){
         }
       });
       C.pass(min);
-      if (r.fix) { target.w = Math.min(100, target.w + 25 * r.fix); U.toast('The ' + IT[target.id].short.toLowerCase() + ' is good for a while longer.'); }
+      if (r.fix) { target.w = C.run().surv.skills.fixing >= 5 ? 100 : Math.min(100, target.w + r.fix); if (C.used0) C.used0('fixing'); U.toast('The ' + IT[target.id].short.toLowerCase() + ' is good for a while longer.'); }
       else {
         var made = { id: r.makes, n: 1 };
         if (from) { if (from.w != null) made.w = from.w; if (from.hand) made.hand = 1; }
@@ -3588,11 +4909,13 @@ LA.streetSign=function(g,dy,on,vac){
     rules.eat = function (it) {
       var d = IT[it.id], n = C.run().surv.needs;
       if (d.can && !canTool()) { U.toast('You need a can opener or a knife to open it.'); return false; }
-      var min = rules.eatTime(it);
-      C.takeItem(it); C.pass(min);
+      var min = rules.eatTime(it), knife = d.can && canTool() === 'knife';
+      C.takeItem(it);
       n.hunger = Math.min(100, n.hunger + d.food);
       U.toast('You eat the ' + d.short.toLowerCase() + '. Hunger +' + d.food + '. (' + min + ' min)');
-      C.save(); return true;
+      if (C.ate) C.ate(it);
+      C.pass(min, knife ? 3 : 0);
+      if (C.run()) C.save(); return true;
     };
     // reading a how-to magazine or the field guide teaches its recipes: 30 minutes, 15 for the teacher (spec 002, 10)
     rules.read = function (it) {
@@ -3622,11 +4945,10 @@ LA.streetSign=function(g,dy,on,vac){
       if (it.id === 'torch' && it.lit) { delete it.lit; C.lights().set('torch', false); }
       C.dropItem(it); U.toast('You leave the ' + IT[it.id].short.toLowerCase() + ' here.'); C.save(); return true;
     };
-    rules.use = function (it) {
-      var d = IT[it.id];
-      if (d.kind === 'med') { U.toast('You\'re not hurt.'); return false; }
-      return false;
-    };
+    // medicine, vices and the players: the rules live in src/survival.js (spec 003, 9 to 13)
+    rules.use = function (it) { return C.useItem ? C.useItem(it) : false; };
+    rules.reload = function (it) { return C.reload ? C.reload(it) : false; };
+    rules.setDown = function (it) { return C.setDown ? C.setDown(it) : false; };
     // a torch burns 2 hours once lit and needs the lighter; only one light at a time
     rules.light = function (it) {
       var L = C.lights();
@@ -3644,7 +4966,10 @@ LA.streetSign=function(g,dy,on,vac){
     rules.actions = function (it) {
       var d = IT[it.id], out = [];
       if (d.food) out.push(['EAT', rules.eat]);
-      if (d.kind === 'med') out.push(['USE', rules.use]);
+      var ut = C.useText ? C.useText(it) : d.kind === 'med' ? 'USE' : null;
+      if (ut) out.push([ut, rules.use]);
+      if (d.gun && C.count(d.ammo) && (it.ld || 0) < (C.shots ? C.shots(it.id) : 0)) out.push(['RELOAD', rules.reload]);
+      if (it.id === 'boombox') out.push(['SET DOWN', rules.setDown]);
       if (d.kind === 'weapon') out.push(it.hand ? ['PUT AWAY', rules.unequip] : ['EQUIP', rules.equip]);
       if (it.id === 'flashlight') out.push([C.lights().flash ? 'TURN OFF' : 'TURN ON', rules.light]);
       if (it.id === 'torch') out.push([it.lit ? 'PUT OUT' : 'LIGHT', rules.light]);
@@ -4083,7 +5408,7 @@ LA.streetSign=function(g,dy,on,vac){
   U.g = g;
 
   // ================= saves (studio-bible/saves.md; spec 001, 8) =================
-  var VERSION = 3;
+  var VERSION = 4;
   var key = function (k) { return Studio.savePrefix('la.') + k; };   // dev.la.* on the Dev shelf
   var store = {
     get: function (k, d) { try { var v = localStorage.getItem(key(k)); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -4110,6 +5435,20 @@ LA.streetSign=function(g,dy,on,vac){
         run.v = 3;
         if (run.town) { run.town.piles = run.town.piles || {}; run.town.torch = false; }
         if (run.surv && run.surv.bag) { var w = run.surv.bag.items.filter(function (it) { return LAI.ITEMS[it.id] && LAI.ITEMS[it.id].kind === 'weapon'; })[0]; if (w && !run.surv.bag.items.some(function (it) { return it.hand; })) w.hand = 1; }
+      }
+      return { run: run, record: o.record };
+    },
+    // 4 (part C, survival and fights): the hammer and nails split into a Hammer and 12 Nails (Keegan, Dec 2, 2026);
+    // the survivor gets wounds, infection, vices and SAN state; zombies are placed fresh from the seed, away from you
+    4: function (o) {
+      var run = o.run;
+      if (run) {
+        run.v = 4;
+        var split = function (list) { if (!list) return; for (var i = list.length - 1; i >= 0; i--) if (list[i] && list[i].id === 'hammer') list.splice(i + 1, 0, { id: 'nails', n: 12 }); };
+        if (run.surv && run.surv.bag) split(run.surv.bag.items);
+        if (run.town) { for (var k in run.town.spots) split(run.town.spots[k]); for (var k2 in run.town.piles) split(run.town.piles[k2]); }
+        if (run.surv) { run.surv.fx = null; run.surv.wounds = []; }
+        run.zeds = null;
       }
       return { run: run, record: o.record };
     }
@@ -4297,6 +5636,8 @@ LA.streetSign=function(g,dy,on,vac){
     j.items.forEach(function (it) { if (D.ITEMS[it[0]].bag && !worn) worn = it[0]; else items.push(it[0] === 'flashlight' ? { id: it[0], n: it[1], charge: 480 } : { id: it[0], n: it[1] }); });
     // the job's weapon starts in your hand (mockup 07: In hand)
     var wpn = items.filter(function (it) { return D.ITEMS[it.id].kind === 'weapon'; })[0]; if (wpn) wpn.hand = 1;
+    // a job's gun starts loaded with its rounds (survivor.md: a revolver with 6 rounds, a rifle with 3)
+    if (wpn && D.ITEMS[wpn.id].gun) { var am = items.filter(function (it) { return it.id === D.ITEMS[wpn.id].ammo; })[0]; if (am) { wpn.ld = Math.min(am.n, LAF.GUNS[wpn.id][3]); am.n -= wpn.ld; if (am.n <= 0) items.splice(items.indexOf(am), 1); } }
     S.run = {
       v: 3, seed: seed, typedSeed: !!W0.typed, preset: W0.preset, seasonPick: W0.season, season: season, startSeason: season,
       clock: { day: 1, min: 7 * 60 },
@@ -4310,7 +5651,9 @@ LA.streetSign=function(g,dy,on,vac){
       seen: { intro: false }
     };
     S.dice = StudioSeed.stream(StudioSeed.hash(seed + ':dice'));
+    V.fresh(S.run.surv);
     newTown();
+    S.run.zeds = Z.fresh(); if (window.LA_PEACE) S.run.zeds.peace = 1; var tw = S.run.town; Z.ensure({ sec: tw.sec, in: tw.inside, x: tw.x, y: tw.y });
     save();
     go('map');
   }
@@ -4354,6 +5697,25 @@ LA.streetSign=function(g,dy,on,vac){
       U.help('A pick');
     },
     press: function (k) { U.listPress(k, this.items(), titleSt); }
+  };
+  // death until part D (spec 003, Wiring): a plain screen, "You died. Day X." with New world; the run is gone
+  var deadSt = { sel: 0 };
+  var CAUSE = { bite: 'A bite did it.', scratch: 'They got to you.', turned: 'The bite took you. You turned.', starved: 'You starved.', bled: 'You bled out.', wounds: 'Your wounds were too much.' };
+  screens.dead = {
+    enter: function () { deadSt.sel = 0; },
+    items: function () { return [{ lines: ['New world'], a: function () { S.dead = null; newWorld(); } }, { lines: ['Title'], a: function () { S.dead = null; go('title'); } }]; },
+    draw: function () {
+      var W = U.W, H = U.H, d = S.dead || { day: 1 };
+      R(g, '#0c0e10', 0, 0, W, H);
+      g.font = '16px "Press Start 2P"'; g.textBaseline = 'top';
+      var t1 = 'You died.', w1 = g.measureText(t1).width; g.fillStyle = P.red[3]; g.fillText(t1, Math.round((W - w1) / 2) + 1, Math.round(H / 3) + 1); g.fillStyle = '#e8dcc0'; g.fillText(t1, Math.round((W - w1) / 2), Math.round(H / 3));
+      U.center('Day ' + d.day + '.', Math.round(H / 3) + 26, F16, P.dim);
+      if (d.cause && CAUSE[d.cause]) U.center(CAUSE[d.cause], Math.round(H / 3) + 44, F12, P.dim);
+      var items = this.items(), h = items.length * 23 + 10;
+      U.list({ x: Math.round((W - 122) / 2), y: H - h - 22, w: 122, h: h }, items, deadSt);
+      U.help('A pick');
+    },
+    press: function (k) { U.listPress(k, this.items(), deadSt); }
   };
   function newWorld() { W0 = { preset: 'standard', season: 'Random', seed: (Math.random() * 1e9) | 0, typed: false }; rs = StudioSeed.stream(StudioSeed.hash(W0.seed + ':build')); B = blank(); go('world'); }
   function importSave() {
@@ -4611,6 +5973,8 @@ LA.streetSign=function(g,dy,on,vac){
     if (d.stack > 1 && it.w == null) b.items.forEach(function (s) { if (left && s.id === it.id && s.n < d.stack) { var k = Math.min(d.stack - s.n, left); s.n += k; left -= k; took += k; } });
     while (left > 0 && used() + d.slots <= cap()) { var k2 = Math.min(d.stack, left), o = Object.assign({}, it, { n: k2 }); if (d.food && d.keeps) o.made = S.run.clock.day; b.items.push(o); left -= k2; took += k2; }
     if (it.id === 'roadmap' && took) S.run.town.roads.strip = true;
+    // finding a keepsake lifts you, 5 to 10 SAN, once each (spec 003, 10)
+    if (took && (it.id === 'photo' || it.id === 'mixtape') && !it.found) { it.found = 1; b.items.forEach(function (o) { if (o.id === it.id) o.found = 1; }); var up = 5 + S.dice.int(6); V.san(up); U.toast('You hold onto it a moment. SAN +' + up + '.'); }
     return took;
   }
   function slow() { return bag().worn && IT[bag().worn].slow; }
@@ -4624,14 +5988,14 @@ LA.streetSign=function(g,dy,on,vac){
     trip: 'Hours on the open road between towns. Nowhere to hide out there.',
     clean: 'This part of town is nearly picked clean. I\'ll have to go farther.'
   };
-  function note(id) {
+  function note(id, text) {
     var sv = S.run.surv; if (sv.notes.some(function (n) { return n.id === id; })) return;
-    sv.notes.push({ id: id, day: S.run.clock.day, min: S.run.clock.min, sec: S.run.town ? S.run.town.sec : 'houses', text: NOTES[id] });
-    U.toast('New note: ' + NOTES[id], 3200);
+    text = text || NOTES[id];
+    sv.notes.push({ id: id, day: S.run.clock.day, min: S.run.clock.min, sec: S.run.town ? S.run.town.sec : 'houses', text: text });
+    U.toast('New note: ' + text, 3200);
   }
 
   // ---- the clock (spec 002, 3 and 13; bible, Difficulty presets) ----
-  var HUNGER = { gentle: 100 / 72, standard: 100 / 48, harsh: 100 / 36 }, SLEEP = { gentle: 100 / 36, standard: 100 / 30, harsh: 100 / 24 };
   function duskHour(season) { return season === 'Summer' ? 21 : season === 'Winter' ? 17 : 19; }
   // how dark it is, 0 (day) to 1 (night): dark comes on over the hour after dusk and lifts over the hour before dawn (6 AM)
   function darkness() {
@@ -4641,13 +6005,20 @@ LA.streetSign=function(g,dy,on,vac){
     if (m < 360) return 1 - (m - 300) / 60;
     return 0;
   }
-  function pass(min) {
-    var c = S.run.clock, n = S.run.surv.needs, sv = S.run.surv, older = sv.looks.age === 2 ? 1.1 : 1;
-    var wasLight = darkness() < 0.05;
-    c.min += min;
-    while (c.min >= 1440) { c.min -= 1440; c.day++; newDay(); }
-    n.hunger = Math.max(0, n.hunger - HUNGER[S.run.preset] * min / 60);
-    n.sleep = Math.max(0, n.sleep - SLEEP[S.run.preset] * older * min / 60);
+  function pass(min, rest) {
+    if (!S.run) return;
+    var c = S.run.clock;
+    var wasLight = darkness() < 0.05, wasDark = darkness() > 0.5;
+    // the clock runs a day at a time, so midnight's costs land on the right day
+    var left = min;
+    while (left > 0) {
+      var step = Math.min(left, 1440 - c.min); c.min += step; left -= step;
+      var r = V.tick(step, rest);
+      if (r.dead && !S.dying) { S.dying = r.dead; }
+      if (r.passOut) S.passOut = true;
+      if (c.min >= 1440) { c.min -= 1440; c.day++; newDay(); V.midnight(); if (S.run.zeds) Z.newDay(); }
+    }
+    if (S.run.zeds && wasDark !== darkness() > 0.5) Z.daylight();
     // a lit flashlight burns its batteries: 8 hours a pair, and the next pair goes in by itself
     if (S.run.town && S.run.town.flash) {
       var fl = bag().items.filter(function (it) { return it.id === 'flashlight'; })[0], left = min;
@@ -4680,6 +6051,175 @@ LA.streetSign=function(g,dy,on,vac){
   function trait(id) { var t = S.run.surv.traits; return t.good.indexOf(id) >= 0 || t.bad.indexOf(id) >= 0; }
   function halve(min, why) { return why ? Math.ceil(min / 2) : min; }
 
+  // ================= SURVIVAL AND FIGHTS (spec 003) =================
+  // src/survival.js keeps the needs, SAN, wounds and infection; src/fight.js the dead and the fight rules;
+  // src/fight-draw.js draws them. The clock and the turns meet here: every action is turns of 1 minute.
+  var V = LAV.make({
+    run: function () { return S.run; }, note: function (id, t) { note(id, t); }, toast: function (t, ms) { U.toast(t, ms); },
+    trait: function (id) { return trait(id); }, dark: function () { return darkness(); }, outside: function () { return S.run.town && S.run.town.inside < 0; },
+    dice: function () { return S.dice; }, has: function (id) { return hasItem(id); }, take1: function (id) { return takeOne(id); },
+    take: function (it) { var b = bag(), i = b.items.indexOf(it); if (i >= 0 && --it.n <= 0) b.items.splice(i, 1); }, count: function (id) { return count(id); }
+  });
+  var Z = LAF.make({
+    run: function () { return S.run; }, town: function () { return town(); }, get me() { return me; }, dark: function () { return darkness(); }, dice: function () { return S.dice; },
+    toast: function (t, ms) { U.toast(t, ms); }, note: function (id, t) { note(id, t); }, trait: function (id) { return trait(id); }, V: V,
+    bag: function () { return bag(); }, take1: function (id) { return takeOne(id); }, count: function (id) { return count(id); }, has: function (id) { return hasItem(id); },
+    lit: function () { return S.run.town.flash || S.run.town.torch; }, flash: function () { return S.run.town.flash; },
+    lightR: function () { var t = S.run.town; return t.torch ? Math.max(6, vision()) : vision(); }
+  });
+  var FD = LAFD.make({
+    U: U, run: function () { return S.run; }, get me() { return me; }, dark: function () { return darkness(); }, dice: function () { return S.dice; }, V: V,
+    held: function (k) { return StudioInput.held(k); }, running: function () { return !!run0.on; }, runOK: function () { return runOK(); },
+    mixtape: function () { return S.run.surv.fx.play === 'cassette'; }, count: function (id) { return count(id); },
+    note: function (id, t) { note(id, t); }, toast: function (t, ms) { U.toast(t, ms); },
+    lightR: function () { var t = S.run.town; return t.torch ? Math.max(6, vision()) : vision(); },
+    open: function (x, y) { return openAt(x, y) && !(here() ? false : sec().doorAt[y * 60 + x]); },
+    shade: function (x, y) { var Sx = sec(); for (var k in StudioMove.DIRS) { var d = StudioMove.DIRS[k], q = Sx.g[(y + d[1]) * 60 + x + d[0]]; if (q === LAT.G.BUILD || q === LAT.G.TREE || q === LAT.G.HEDGE) return true; } return false; },
+    boxButton: function (k) { boxButton(k); }
+  }, Z);
+  // running (spec 003, 8): hold B and a direction with one of them within 3 tiles; 3 turns (the athlete 4, Bad Knee 2,
+  // a sprained ankle 1 less), then 10 turns of walking before you can run again
+  var run0 = { on: false, half: 0 };
+  function runMax() { return 3 + (S.run.surv.job === 'athlete' ? 1 : 0) - (trait('badKnee') ? 1 : 0) - (V.ankle() ? 1 : 0); }
+  // B + a direction runs only when one that's after you is within 3 tiles; beside one that hasn't noticed you, B sneaks
+  // (Claude's call, to tell sneaking and running apart: spec 003, 7 and 8, and its open question)
+  function runOK() { var fx = S.run.surv.fx; return !(fx.runCool > 0) && (fx.runLeft == null || fx.runLeft > 0) && !Z.grabber() && Z.near(3).some(function (z) { return !Z.unaware(z); }); }
+  // the noise of a step: walk 2, less with the Sneak skill (1 for every 2 levels, down to 1); Soft steps makes it 1
+  function walkRing() { var sk = S.run.surv.skills.sneak; return V.can('Soft steps') ? 1 : Math.max(1, 2 - Math.floor(sk / 2)); }
+  var carry = 0;
+  // an action took min minutes and made a ring: the world takes its turns. With the dead close, one turn a minute;
+  // with nothing near, the clock jumps and the far ones drift. o.stop: stop early when one comes into sight or hits you.
+  function spend(min, ring, o) {
+    o = o || {};
+    if (!S.run) return { done: false };
+    if (!S.run.zeds) { Z.ensure({ sec: S.run.town.sec, in: S.run.town.inside, x: me.x, y: me.y }); }
+    var k = V.slowK(); if (k !== 1 && min) { carry += min * (k - 1); var extra = Math.floor(carry); carry -= extra; min += extra; }
+    var close = Z.nearAny(20);
+    if (!close || o.fast) {
+      pass(min, o.rest);
+      var r0 = Z.turn(ring);
+      if (min >= 10) Z.drift(min - 1);
+      return after(r0, o) || { done: true, took: min };
+    }
+    for (var i = 0; i < Math.max(1, min); i++) {
+      if (min) pass(1, o.rest);
+      var r = Z.turn(i === 0 ? ring : 0);
+      var stop = after(r, o);
+      if (stop) return Object.assign(stop, { took: i + 1 });
+      if (!S.run) return { done: false };
+    }
+    return { done: true, took: min };
+  }
+  // after each turn: hits on you, the first sight of them, notes and danger marks, phantoms, SAN at zero, death
+  function after(r, o) {
+    if (!S.run) return { done: false };
+    var t = S.run.town;
+    if (r.hits.length) {
+      var worst = r.hits.filter(function (h) { return h.k === 'bite'; })[0] || r.hits.filter(function (h) { return h.k === 'scratch'; })[0] || r.hits[0];
+      U.toast(worst.text + (r.hits.length > 1 ? ' (' + r.hits.length + ' attacks)' : ''), 2600);
+      S.lastHit = worst.k;
+    }
+    var seen = Z.inSpace().filter(Z.visible);
+    if (seen.length) note('zombie', 'One of them. It was a person once. It hasn\'t seen me yet, or maybe it has.');
+    if (Z.ring && Z.ring.r >= 2 && seen.some(function (z) { return Z.dist(z.x, z.y, me.x, me.y) <= 10; })) note('ring', 'Every sound I make carries. They turn toward it.');
+    // a place where you saw 3 or more of them marks itself dangerous
+    var p = here();
+    if (p) { var zm = S.run.zeds.seenAt, ids = zm[p.id] = zm[p.id] || []; seen.forEach(function (z) { if (ids.indexOf(z.id) < 0) ids.push(z.id); }); if (ids.length >= 3) t.marks[p.id] = 'dangerous'; }
+    FD.turn();
+    if (S.run.surv.needs.health <= 0 || S.dying) { die(S.dying || (S.lastHit ? S.lastHit : 'wounds')); return { done: false, dead: true }; }
+    if (S.passOut && !o.rest) { S.passOut = false; passOut(); return { done: false }; }
+    if (S.run.surv.needs.san <= 0 && !o.ctl) { loseControl(); return { done: false }; }
+    if (o.stop && (r.hits.length || r.saw || (o.rest && r.heard === 0 && seen.some(function (z) { return !Z.unaware(z); })))) return { done: false, stopped: true };
+    return null;
+  }
+  // sleep runs out: you pass out where you stand for 4 hours (spec 003, 9)
+  function passOut() {
+    V.san(-10, 'pass');
+    U.toast('Your legs give out. You pass out where you stand.', 3200);
+    note('passout', 'I passed out on my feet. Anything could have found me.');
+    for (var i = 0; i < 240 && S.run; i += 10) { var r = spend(10, 0, { rest: 'sleep', fast: !Z.nearAny(20) }); if (r && r.dead) return; }
+    if (S.run) U.toast('You come to. ' + clockText(S.run.clock.min) + '.');
+  }
+  // at 0 SAN you lose control for 3 turns: freeze, or run from the nearest one (Calm only freezes); then SAN is 10
+  function loseControl() {
+    var sv = S.run.surv, near = Z.near(8)[0], runAway = !trait('calm') && near && S.dice.int(2);
+    U.toast(runAway ? 'You can\'t think. You run.' : 'You can\'t think. You freeze.', 2600);
+    for (var i = 0; i < 3 && S.run; i++) {
+      if (runAway) {
+        var best = null, bd = -1;
+        ['up', 'down', 'left', 'right'].forEach(function (k) { var d = StudioMove.DIRS[k], nx = me.x + d[0], ny = me.y + d[1]; if (!openAt(nx, ny) || Z.at(nx, ny) || (!here() && sec().doorAt[ny * 60 + nx])) return; var dd = Z.dist(nx, ny, near.x, near.y); if (dd > bd) { bd = dd; best = [nx, ny, k]; } });
+        if (best) { StudioMove.place(me, best[0], best[1], best[2]); S.run.town.x = me.x; S.run.town.y = me.y; S.run.town.dir = me.dir; }
+        spend(1, 4, { ctl: true });
+      } else spend(1, 0, { ctl: true });
+    }
+    if (S.run) { sv.needs.san = Math.max(sv.needs.san, 10); save(); }
+  }
+  // death until part D: a plain screen, "You died. Day X." with New world; la.run is cleared (spec 003, Wiring)
+  function die(cause) {
+    if (!S.run || S.scr === 'dead') return;
+    var day = S.run.clock.day;
+    S.dead = { day: day, cause: cause, name: S.run.surv.name };
+    S.run = null; S.dying = null; S.passOut = false; S.ask = null; store.del('run');
+    mapMenu = null; lootSt = null; mapNote = null;
+    go('dead');
+  }
+  // what happens when you walk into the tile ahead with B held, or step while grabbed (spec 003, 3 and 8)
+  function boxButton(k) {
+    if (k === 'a') { fightA(); return; }
+    if (k === 'aim') { var r = Z.aim(); if (r) { U.toast(r.text); spend(1, 0); save(); } return; }
+    if (k === 'reload') { var rl = Z.reload(); if (rl) { U.toast(rl.text); if (!rl.free) spend(1, 0); save(); } else U.toast('No rounds for it.'); return; }
+    if (k === 'bag') { mv.held = []; go('bag', 'bag'); return; }
+    if (k === 'shove') { var tg = Z.target(); if (tg && tg.next && V.can('Shove')) { var sr = Z.shove(tg.z); U.toast(sr.text); spend(1, sr.ring); save(); } return; }
+  }
+  // A with one of them in reach: swing or shoot (spec 003, 5); returns false when there's nothing to hit
+  function fightA() {
+    var tg = Z.target(); if (!tg) return false;
+    var r = Z.attack(); if (!r) return false;
+    if (r.text) U.toast(r.text);
+    if (r.min || r.ring) spend(r.min || 1, r.ring);
+    if (S.run) save();
+    return true;
+  }
+  // a body to search: a killed one leaves 0 to 1 things (spec 003, 2: searching takes 10 minutes)
+  function searchBody(b) {
+    if (b.searched) { if (!b.items.length) { U.toast('Nothing more on them.'); return; } lootSt = { list: b.items, title: 'ON THE BODY', sel: 0 }; return; }
+    var r = spend(10, 2, { stop: true });
+    if (!S.run) return;
+    if (!r.done) { U.toast('You stop. Something\'s coming.'); return; }
+    b.searched = 1; save();
+    if (!b.items.length) { U.toast('Nothing on them.'); return; }
+    lootSt = { list: b.items, title: 'ON THE BODY', sel: 0 };
+  }
+  // the Bag's USE for medicine, vices and players, and its SET DOWN for the boombox
+  // the boombox, set down and turned on, rings 10 every turn for 6 hours: they walk to it (spec 003, 7)
+  function setDownBoombox(it) {
+    if (!(it.charge > 0)) { if (!hasItem('batteriesD')) { U.toast('It needs D batteries.'); return false; } takeOne('batteriesD'); it.charge = 360; }
+    var b = bag(), i = b.items.indexOf(it); if (i >= 0) b.items.splice(i, 1);
+    it.on = Math.min(360, it.charge); it.charge = 0; dropItem(it);
+    U.toast('You set it down and turn it up. Loud.', 2600); note('boombox', 'Music, loud, in a dead town. They\'ll all come to it.');
+    spend(1, 10); if (S.run) save(); return true;
+  }
+  function useItem(it) {
+    var r = V.use(it);
+    if (!r) return false;
+    if (r.sleep) { deepSleep(r.sleep); return true; }
+    if (r.min) spend(r.min, 0);
+    save(); return true;
+  }
+  function deepSleep(min) {
+    for (var i = 0; i < min && S.run; i += 10) { var r = spend(10, 0, { rest: 'sleep', fast: !Z.nearAny(20) }); if (r && r.dead) return; }
+    if (S.run) { S.run.surv.fx.groggy = 120; U.toast('You wake groggy. ' + clockText(S.run.clock.min) + '.'); save(); }
+  }
+  // finding a dead person, or gore up close, costs 5 SAN the first time (spec 003, 10)
+  function goreCheck() {
+    var Sx = sec(), p = here(), sv = S.run.surv;
+    var spots = p ? p.spots.map(function (si) { return Sx.spots[si]; }) : Sx.spots.filter(function (s) { return s.place < 0; });
+    spots.forEach(function (s) {
+      if (s.kind !== 'body' || sv.gore[s.id]) return;
+      if (Math.abs(s.x - me.x) <= 1 && Math.abs(s.y - me.y) <= 1) { sv.gore[s.id] = 1; V.san(-5, 'gore'); note('dead', 'Someone dead, right there. I made myself look.'); }
+    });
+  }
+
   // ---- walking ----
   var mv = { held: [] }, me = {}, mapMenu = null, mapNote = null, menuSt = { sel: 0 }, codeSt = { sel: 0 }, waitSt = { sel: 0, h: 2 }, lootSt = null;
   function openAt(x, y) {
@@ -4704,11 +6244,10 @@ LA.streetSign=function(g,dy,on,vac){
     else { if (x < 0 || y < 0 || x >= 60 || y >= 60) return false; var dp = Sx.doorAt[y * 60 + x]; if (dp) L = Sx.places[dp - 1].lock; }
     return L >= 0 && !t.locks[Sx.locks[L].id];
   }
-  var bumpT = 0;
+  var bumpT = 0, stepMode = 'walk', botB = false;
   function arrive() {
-    var t = S.run.town, Sx = sec(), p = here();
+    var t = S.run.town, Sx = sec(), p = here(), fx = S.run.surv.fx;
     t.x = me.x; t.y = me.y; t.dir = me.dir;
-    pass(slow() ? 2 : 1);
     if (p) {
       if (p.inside.exit.x === me.x && p.inside.exit.y === me.y) leave();
     } else {
@@ -4716,7 +6255,43 @@ LA.streetSign=function(g,dy,on,vac){
       if (dp) enter(dp - 1);
       else lookAround();
     }
-    save();
+    goreCheck();
+    // the step's turn (spec 003, 1, 7, 8): walking, sneaking (2 minutes, a ring of 1) or running (2 tiles a turn, a ring of 4)
+    var stepMin = slow() || V.ankle() ? 2 : 1;
+    if (stepMode === 'run') {
+      run0.half++;
+      if (run0.half >= 2 || !runOK() && run0.half) { run0.half = 0; fx.runLeft = (fx.runLeft == null ? runMax() : fx.runLeft) - 1; if (fx.runLeft <= 0) { fx.runCool = 10; U.toast('You\'re out of breath.'); } spend(1, 4); }
+    } else {
+      run0.half = 0;
+      if (fx.runCool > 0) { fx.runCool--; if (!fx.runCool) fx.runLeft = runMax(); }
+      if (stepMode === 'sneak') {
+        // a turn sneaking within 6 tiles of one that hasn't noticed you counts toward Sneak (spec 003, 14)
+        if (Z.near(6).some(function (z) { return Z.unaware(z); })) V.used('sneak');
+        spend(Math.max(2, stepMin), 1);
+      } else spend(stepMin, walkRing());
+    }
+    if (S.run) save();
+  }
+  // before each step: walk, sneak (B held) or run (B held with one within 3 tiles); a grab holds you once; one of them
+  // in the way stops you (you face it)
+  function stepOK(x, y) {
+    var held = StudioInput.held('b') || botB;
+    if (Z.at(x, y)) { if (performance.now() - bumpT > 1500) { bumpT = performance.now(); U.toast('One of them is right there. A to hit it.'); } return false; }
+    var gz = Z.grabber();
+    if (gz && Z.man(x, y, gz.x, gz.y) > 1) {
+      Z.letGo(); U.toast('It has hold of you. You can\'t pull free.'); spend(1, 2); if (S.run) save(); return false;
+    }
+    if (held && runOK()) { stepMode = 'run'; run0.on = true; }
+    else { stepMode = held ? 'sneak' : 'walk'; run0.on = false; }
+    return true;
+  }
+  // running into a wall: a fall can turn your ankle, and very rarely break your arm (spec 003, 12)
+  function runBump() {
+    if (!StudioInput.held('b') || !runOK() || performance.now() - bumpT < 1500) return;
+    bumpT = performance.now();
+    var r = S.dice.next();
+    if (r < 0.02) V.addWound('arm'); else if (r < 0.2) V.addWound('ankle'); else return;
+    spend(1, 3); if (S.run) save();
   }
   function enter(pi) {
     var t = S.run.town, p = sec().places[pi];
@@ -4766,12 +6341,13 @@ LA.streetSign=function(g,dy,on,vac){
   }
   function travel(ex, min, bike) {
     var t = S.run.town, from = t.sec, lane = me.y - ex.y0;
-    pass(min);
+    pass(min); if (!S.run) return;
     t.sec = ex.to; t.inside = -1; t.roads.strip = true;
     var back = sec().exits.filter(function (e) { return e.to === from; })[0];
     var x = back.x, y = back.y0 + lane;
     StudioMove.place(me, x, y, back.dir === 'left' ? 'right' : 'left'); t.x = x; t.y = y; t.dir = me.dir;
     if (bike) { t.bike = { sec: t.sec, taken: true, x: x + (back.dir === 'left' ? 1 : -1), y: back.y0 - 1 }; if (!LAT.passOut(sec(), t.bike.x, t.bike.y)) t.bike.y = back.y1 + 1; }
+    if (S.run.zeds) { Z.drift(min); Z.turn(0); }
     note('trip'); lookAround(); save();
   }
 
@@ -4785,7 +6361,9 @@ LA.streetSign=function(g,dy,on,vac){
     var Sx = sec(), s = Sx.spots[si], t = S.run.town;
     if (s.lock >= 0 && !t.locks[Sx.locks[s.lock].id]) { lockMenu(s.lock); return; }
     if (!spotItems(s)) {
-      pass(searchTime(s));
+      var sr = spend(searchTime(s), 2, { stop: true });
+      if (!S.run) return;
+      if (!sr.done) { U.toast('You stop searching. Something\'s coming.'); return; }
       t.spots[s.id] = s.items.map(function (it) { return Object.assign({}, it); });
       if (s.place >= 0) mark(s.place);
       save();
@@ -4821,13 +6399,16 @@ LA.streetSign=function(g,dy,on,vac){
     var key = bag().items.filter(function (it) { return it.id === 'key' && it.lock === L.id || it.id === 'carkeys' && L.car != null && it.car === L.car; })[0];
     var steady = trait('steadyHands'), fix = sv.skills.fixing, picks = hasItem('lockpicks');
     var tool = FORCE_TOOLS.map(function (id) { return bag().items.filter(function (it) { return it.id === id; })[0]; }).filter(Boolean)[0];
-    var done = function (how, min, text) { S.ask = null; pass(min); t.locks[L.id] = how; save(); U.toast(text); };
+    var done = function (how, min, text, ring) { S.ask = null; t.locks[L.id] = how; if (ring) V.used('fixing'); spend(min, ring || 0); if (!S.run) return; save(); U.toast(text); };
     if (key) ch.push({ label: 'Use the ' + (key.id === 'carkeys' ? 'car keys' : 'key'), run: function () { done('open', 0, 'The key turns.'); } });
     if (picks || fix >= 3) {
       var chance = Math.min(95, 40 + 10 * fix), pm = halve(20, steady);
       ch.push({ label: 'Pick it (' + pm + ' min, ' + chance + '%)', run: function () {
-        S.ask = null; pass(pm);
-        if (S.dice.next() * 100 < chance) { t.locks[L.id] = 'open'; U.toast('Click. It opens.'); } else U.toast("The lock won't give.");
+        S.ask = null; V.used('fixing');
+        var ok = S.dice.next() * 100 < chance;
+        var pr = spend(pm, 0, { stop: true }); if (!S.run) return;
+        if (!pr.done) { U.toast('You stop picking. Something\'s coming.'); save(); return; }
+        if (ok) { t.locks[L.id] = 'open'; U.toast('Click. It opens.'); } else U.toast("The lock won't give.");
         save();
       } });
     }
@@ -4836,10 +6417,10 @@ LA.streetSign=function(g,dy,on,vac){
       ch.push({ label: 'Force it with the ' + IT[tool.id].name.split(' ')[0].toLowerCase() + ' (' + fm + ' min, loud)', run: function () {
         tool.w = (tool.w == null ? 100 : tool.w) - 10;
         var broke = tool.w <= 0; if (broke) bag().items.splice(bag().items.indexOf(tool), 1);
-        done('broken', fm, broke ? 'It gives, and your ' + IT[tool.id].name.split(' ')[0].toLowerCase() + ' breaks.' : 'It gives with a crack. That was loud.');
+        done('broken', fm, broke ? 'It gives, and your ' + IT[tool.id].name.split(' ')[0].toLowerCase() + ' breaks.' : 'It gives with a crack. That was loud.', 6);
       } });
     }
-    if (L.what === 'door' || L.what === 'room') ch.push({ label: 'Kick it (10 min, very loud)', run: function () { done('broken', 10, 'The door bursts in. That was very loud.'); } });
+    if (L.what === 'door' || L.what === 'room') ch.push({ label: 'Kick it (10 min, very loud)', run: function () { done('broken', 10, 'The door bursts in. That was very loud.', 8); } });
     ch.push({ label: 'Leave it', no: true, run: function () { S.ask = null; } });
     // the cursor starts on the key if you have it, otherwise on Leave it (play.md, No accidental point of no return)
     S.ask = { text: 'Locked: ' + L.name + '.', sel: key ? 0 : ch.length - 1, choices: ch };
@@ -4848,7 +6429,9 @@ LA.streetSign=function(g,dy,on,vac){
 
   // ---- A on the map: search, open a lock, take the bike ----
   function act() {
+    if (fightA()) return;
     var t = S.run.town, Sx = sec(), p = here(), a = StudioMove.ahead(me), ax = a[0], ay = a[1];
+    var body = Z.bodyAt(ax, ay) || Z.bodyAt(me.x, me.y); if (body) { searchBody(body); return; }
     if (openPile(ax, ay)) return;
     if (!actAhead(t, Sx, p, ax, ay)) openPile(me.x, me.y);
   }
@@ -4908,7 +6491,8 @@ LA.streetSign=function(g,dy,on,vac){
 
   // ---- the map screen ----
   function camFor(mw, mh) {
-    var W = U.W, H = U.H, vh = H - TOP, cx, cy;
+    // with the fight box up, you stay in the middle of the map above it (mockup 10)
+    var W = U.W, H = U.H, box = S.scr === 'map' && S.run && S.run.zeds && !lootSt && !mapMenu && FD.subject() ? 65 : 0, vh = H - TOP - box, cx, cy;
     cx = mw <= W ? (mw - W) / 2 : Math.max(0, Math.min(mw - W, me.px + 8 - W / 2));
     if (mh <= vh) cy = (mh - vh) / 2 - TOP;
     else cy = Math.max(-TOP + 8, Math.min(mh - H, me.py + 8 - TOP - vh / 2));
@@ -4924,11 +6508,15 @@ LA.streetSign=function(g,dy,on,vac){
       var W0 = p ? p.inside.W : 60, H0 = p ? p.inside.H : 60;
       var at = open(t.x, t.y) ? [t.x, t.y] : StudioMove.nearestOpen(t.x, t.y, W0, H0, open) || [t.x, t.y];
       StudioMove.place(me, at[0], at[1], t.dir || 'down'); t.x = me.x; t.y = me.y;
-      mv.held = []; mapMenu = null; lootSt = null;
+      // an upgraded part B save: survival state, and a fresh set of zombies from the seed, away from you (spec 003, Wiring)
+      if (!S.run.surv.fx) V.fresh(S.run.surv);
+      if (!S.run.zeds) { if (window.LA_PEACE) S.run.zeds = Object.assign(Z.fresh(), { peace: 1 }); Z.ensure({ sec: t.sec, in: t.inside, x: t.x, y: t.y }); }
+      mv.held = []; mapMenu = null; lootSt = null; stepMode = 'walk';
       if (!t.woke) { mapNote = ["Weeks since it started.", "It's quiet out there."]; }
       lookAround(); save();
     },
     tick: function () {
+      if (!S.run) return;
       lifeTick();
       if (mapMenu || mapNote || S.ask || lootSt) return;
       StudioMove.update(me, StudioMove.last(mv.held), {
@@ -4937,12 +6525,13 @@ LA.streetSign=function(g,dy,on,vac){
           if (x < 0 || y < 0 || x >= W0 || y >= H0) { edge(x, y); return false; }
           var ok = openAt(x, y);
           if (!ok && lockedAt(x, y) && performance.now() - bumpT > 1500) { bumpT = performance.now(); U.toast('Locked. Press A to look closer.'); }
-          return ok;
+          if (!ok) { runBump(); return false; }
+          return stepOK(x, y);
         },
         busy: function () { return false; },
         arrive: arrive
       });
-      if (!me.mv) S.run.town.dir = me.dir;
+      if (S.run && !me.mv) S.run.town.dir = me.dir;
     },
     draw: function (now) {
       var W = U.W, H = U.H, sv = S.run.surv, t = S.run.town, Sx = sec(), p = here(), k = darkness();
@@ -4953,9 +6542,12 @@ LA.streetSign=function(g,dy,on,vac){
         var key = Sx.id + p.id; if (!insideCache[key]) insideCache[key] = LA.insideMap(Sx, p);
         mw = p.inside.W * T; mh = p.inside.H * T; cam = camFor(mw, mh); ox = -cam[0]; oy = -cam[1];
         g.drawImage(insideCache[key], ox, oy);
-        drawPiles(ox, oy, null);
-        if (p.bike && bikeAt(p, p.bike.x, p.bike.y)) drawBike(ox + p.bike.x * T, oy + p.bike.y * T);
-        drawMe(ox, oy);
+        var ilist = [];
+        drawPiles(ox, oy, ilist);
+        if (p.bike && bikeAt(p, p.bike.x, p.bike.y)) ilist.push({ y: p.bike.y * T + T, f: function () { drawBike(ox + p.bike.x * T, oy + p.bike.y * T); } });
+        FD.sprites(ilist, ox, oy, now);
+        ilist.push({ y: me.py + T + 0.5, f: function () { drawMe(ox, oy); } });
+        ilist.sort(function (a, b2) { return a.y - b2.y; }).forEach(function (e) { e.f(); });
       } else {
         if (!groundCache[Sx.id]) groundCache[Sx.id] = LA.townGround(Sx);
         mw = 60 * T; mh = 60 * T; cam = camFor(mw, mh); ox = -cam[0]; oy = -cam[1];
@@ -4978,6 +6570,8 @@ LA.streetSign=function(g,dy,on,vac){
         }
       }
       drawGlows(Sx, p, ox, oy, now, k);
+      // the fight marks, over the dark at night (spec 003; mockup 10-fights)
+      FD.over(ox, oy, now);
       // Nearsighted by day: past 6 tiles the world is shapes (spec 002, 5)
       if (trait('nearsighted') && k < 0.5 && !p) blurFar(ox + me.px + 8, oy + me.py + 8, 6 * T);
       if (!p) lifeFor(Sx).bits.forEach(function (b) { R(g, b.c, b.x, b.y + Math.sin(b.ph) * 3, 2, 1); });
@@ -4986,8 +6580,12 @@ LA.streetSign=function(g,dy,on,vac){
       var hh2 = LA.hud(g, W, { portrait: portraitOf(sv, moodOf(n)), food: n.hunger, hp: n.health, rest: n.sleep, san: n.san, day: S.run.clock.day, clock: clockText(S.run.clock.min), season: S.run.season.toUpperCase(), seasonCol: { Spring: '#8aa850', Summer: '#c8a050', Fall: '#c87a3a', Winter: '#a8c4d0' }[S.run.season] });
       g.font = F12; var tab = (p ? p.name : Sx.name).toUpperCase(), tw = g.measureText(tab).width + 8;
       R(g, '#14181a', 3, hh2 + 1, tw, 11); R(g, '#4e5854', 3, hh2 + 11, tw, 1); U.text(tab, 7, hh2 + 1, F12, P.dim);
-      if (t.flash || t.torch) { R(g, '#14181a', tw + 5, hh2 + 1, 40, 11); U.text(t.torch ? 'TORCH LIT' : 'LIGHT ON', tw + 9, hh2 + 1, F12, P.warm); }
-      U.hit(0, 0, W, H, function (x, y) { tapWalk(x - ox, y - oy); });
+      var tx2 = tw + 5;
+      if (t.flash || t.torch) { R(g, '#14181a', tw + 5, hh2 + 1, 40, 11); U.text(t.torch ? 'TORCH LIT' : 'LIGHT ON', tw + 9, hh2 + 1, F12, P.warm); tx2 += 42; }
+      FD.tabs(hh2 + 1, tx2);
+      // tap the map to walk; tap one of the dead to pick it as your target
+      U.hit(0, 0, W, H, function (x, y) { var z = Z.at(Math.floor((x - ox) / T), Math.floor((y - oy + 6) / T)); if (z && Z.visible(z)) { Z.pick = z.id; return; } tapWalk(x - ox, y - oy); });
+      if (!lootSt && !mapNote && !mapMenu && !S.ask) { var bt = FD.box(); FD.grit(hh2, bt); } else FD.grit(hh2, H);
       if (lootSt) drawLoot();
       if (mapNote) { U.narrate(mapNote); U.hit(0, 0, W, H, function () { closeNote(); }); }
       if (mapMenu) drawMapMenu();
@@ -5026,6 +6624,7 @@ LA.streetSign=function(g,dy,on,vac){
     var b = t.bike; if (b && b.x != null && b.sec === t.sec) list.push({ y: b.y * T + T, f: function () { drawBike(ox + b.x * T, oy + b.y * T); } });
     drawPiles(ox, oy, list);
     var d = L.dog; list.push({ y: d.py + T, f: function () { LA.dog(g, ox + d.px + 1, oy + d.py + 14, d.flip, d.mv ? Math.floor(d.f / 4) : (d.f >> 4) % 6 < 3 ? 0 : 4); } });
+    FD.sprites(list, ox, oy, now);
     list.push({ y: me.py + T + 0.5, f: function () { drawMe(ox, oy); } });
     list.sort(function (a, b2) { return a.y - b2.y; }).forEach(function (e) { e.f(); });
     if (canopy) {
@@ -5112,7 +6711,7 @@ LA.streetSign=function(g,dy,on,vac){
     ];
     if (mapMenu === 'wait') return [
       { lines: ['Hours'], value: waitSt.h, lr: function (d) { waitSt.h = Math.max(1, Math.min(10, waitSt.h + d)); } },
-      { lines: ['Wait ' + waitSt.h + ' hour' + (waitSt.h === 1 ? '' : 's')], red: true, a: function () { pass(waitSt.h * 60); mapMenu = null; lookAround(); save(); U.toast('You wait. It\'s ' + clockText(S.run.clock.min) + '.'); } }
+      { lines: ['Wait ' + waitSt.h + ' hour' + (waitSt.h === 1 ? '' : 's')], red: true, a: function () { mapMenu = null; waitHours(waitSt.h); } }
     ];
     var out = [
       { lines: ['Party'], a: function () { mapMenu = null; go('party'); } },
@@ -5122,6 +6721,18 @@ LA.streetSign=function(g,dy,on,vac){
     out.push({ lines: ['Save code'], a: function () { mapMenu = 'code'; codeSt.sel = 0; } });
     out.push({ lines: ['Quit to title'], a: function () { save(); mapMenu = null; go('title'); } });
     return out;
+  }
+  // Wait (Start → Wait) stops at once if one of them comes into sight or a noise wakes you (spec 003, Wiring)
+  function waitHours(h) {
+    var left = h * 60, stopped = false;
+    while (left > 0 && S.run) {
+      var r = spend(Math.min(10, left), 0, { rest: 'wait', stop: true, fast: !Z.nearAny(20) }); left -= Math.min(10, left);
+      if (r.dead) return;
+      if (!r.done || Z.near(8).some(function (z) { return !Z.unaware(z); })) { stopped = true; break; }
+    }
+    if (!S.run) return;
+    lookAround(); save();
+    U.toast(stopped ? 'You stop waiting. Something\'s out there. It\'s ' + clockText(S.run.clock.min) + '.' : 'You wait. It\'s ' + clockText(S.run.clock.min) + '.', 2600);
   }
   function toggleLight() {
     var t = S.run.town, fl = bag().items.filter(function (it) { return it.id === 'flashlight'; })[0];
@@ -5154,7 +6765,11 @@ LA.streetSign=function(g,dy,on,vac){
   // ================= THE BAG (L) and its Recipes page (src/bag.js; spec 002, 8 to 10) =================
   var C = {
     run: function () { return S.run; }, bag: bag, count: count, has: hasItem, give: give, used: used, cap: cap, slow: slow,
-    pass: function (m) { pass(m); }, save: save, halve: halve, trait: trait, clockText: clockText, go: go,
+    pass: function (m, ring) { spend(m, ring || 0); }, save: function () { if (S.run) save(); },
+    used0: function (sk) { V.used(sk); }, useText: function (it) { return V.useText(it); }, useItem: function (it) { return useItem(it); },
+    ate: function (it) { V.ate(it); }, shots: function (id) { return LAF.GUNS[id] ? LAF.GUNS[id][3] : 0; },
+    reload: function (it) { it.hand = 1; bag().items.forEach(function (o) { if (o !== it) delete o.hand; }); var r = Z.reload(); if (!r) { U.toast('No rounds for it.'); return false; } U.toast(r.text); if (!r.free) spend(1, 0); if (S.run) save(); return true; },
+    setDown: function (it) { return setDownBoombox(it); }, halve: halve, trait: trait, clockText: clockText, go: go,
     takeItem: function (it) { var b = bag(), i = b.items.indexOf(it); if (i >= 0 && --it.n <= 0) b.items.splice(i, 1); },
     dropItem: function (it) { dropItem(it); },
     choose: function (text, choices, sel) { S.ask = { text: text, sel: sel || 0, choices: choices }; },
@@ -5194,7 +6809,9 @@ LA.streetSign=function(g,dy,on,vac){
           LA.icon(c, b[0], bx, by, b[3]); U.text(b[1], bx + 9, by - 2, F12, P.marker);
           R(c, '#86683c', bx + 32, by + 1, 42, 5); R(c, b[3], bx + 32, by + 1, Math.round(42 * b[2] / 100), 5);
         });
-        U.text(sv.wounds.length ? sv.wounds.length + ' wounds' : 'No wounds', r.x + 10, r.y + 62, F16, P.marker);
+        var stl = V.status(), stt = stl.length ? stl.slice(0, 2).join(', ') + (stl.length > 2 ? ' +' + (stl.length - 2) : '') : 'No wounds';
+        c.font = F16; while (c.measureText(stt).width > r.w - 90 && stt.length > 4) stt = stt.slice(0, -2);
+        U.text(stt, r.x + 10, r.y + 62, F16, stl.length ? P.markR : P.marker);
         var pr = D.PRESETS.filter(function (p) { return p.id === S.run.preset; })[0];
         U.text(pr.name, r.x + r.w - 10 - U.width(pr.name, F16), r.y + 62, F16, P.markR);
       },
@@ -5276,12 +6893,23 @@ LA.streetSign=function(g,dy,on,vac){
       scr: function () { return S.scr; }, go: go, me: function () { return me; }, ask: function () { return S.ask; },
       menu: function () { return mapMenu; }, note: function () { return mapNote; }, loot: function () { return lootSt; },
       town: town, sec: sec, here: here, darkness: darkness, pass: pass, clockText: clockText, cap: cap, used: used, give: give,
+      // the part A and B checks play without the dead: no zombies are placed or added
+      peace: function () { var zd = S.run.zeds || Z.fresh(); zd.peace = 1; zd.list = []; S.run.zeds = zd; save(); },
+      Z: function () { return Z; }, V: function () { return V; }, FD: function () { return FD; }, spend: spend, die: die, run0: run0, stepOK: stepOK, arrive: arrive, waitHours: waitHours, boxButton: boxButton, fightA: fightA,
       seenTile: seenTile, vision: vision, bag: function () { return BAG; }, book: function () { return BOOK; }, maps: function () { return MAPS; }, edge: edge, pileAt: pileAt, C: C,
       // the same moves the screens make, without walking every step: the checks use these to play a week fast
       act: {
         // stand on a tile (inside a place, or outside with inside = -1), charging 1 minute a step for steps taken
         at: function (inside, x, y, steps) { var t = S.run.town; t.inside = inside; StudioMove.place(me, x, y, 'up'); t.x = x; t.y = y; if (steps) pass(steps * (slow() ? 2 : 1)); lookAround(); save(); },
         face: function (dir) { me.dir = dir; S.run.town.dir = dir; },
+        // one real step, as the D-pad makes it (b: as if B were held: sneak, or run with one of them close)
+        step: function (dir, b) {
+          var d = StudioMove.DIRS[dir], x = me.x + d[0], y = me.y + d[1], p = here(), W0 = p ? p.inside.W : 60, H0 = p ? p.inside.H : 60;
+          me.dir = dir; S.run.town.dir = dir;
+          if (x < 0 || y < 0 || x >= W0 || y >= H0 || !openAt(x, y)) return false;
+          botB = !!b; var ok = stepOK(x, y); botB = false; if (!ok) return false;
+          StudioMove.place(me, x, y, dir); arrive(); return true;
+        },
         a: function () { act(); }, enter: function (pi) { enter(pi); save(); }, leave: function () { leave(); save(); }, travel: function (to, bike) { var ex = sec().exits.filter(function (e) { return e.to === to; })[0]; StudioMove.place(me, ex.x, ex.y0, ex.dir); travel(ex, bike ? 60 : 180, bike); },
         takeAll: function () { if (!lootSt) return 0; var it = lootItems(), all = it[it.length - 2]; all.a(); lootSt = null; return 1; },
         lockMenu: lockMenu, toggleLight: toggleLight, closeNote: function () { if (mapNote) closeNote(); }, mark: mark

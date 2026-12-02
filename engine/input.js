@@ -12,7 +12,8 @@
 // direction also counts as held until the finger lifts, slides off or the touch is cancelled.
 // A, B, L, R, Start and Select fire on tap. Keys are ignored while a text field has focus, and Enter or
 // Escape there only closes the phone keyboard. Leaving the window lets go of every direction.
-// Later (Running, hold B): add an "is this button held?" query here so every game shares it.
+//   StudioInput.held(kind)   true while that button is held down ('a' 'b' 'l' 'r' 'start' 'select' or a direction),
+//                            by finger or key (first used by Life After spec 003: hold B to sneak, B + a direction to run).
 (function () {
   var DIRS = ['up', 'down', 'left', 'right'];
   var KEYS = {
@@ -23,6 +24,8 @@
   var REPEAT_AFTER = 320, REPEAT_EVERY = 85;
   var typing = function () { var el = document.activeElement; return !!(el && el.tagName === 'INPUT'); };
 
+  var down = {};
+  function held(k) { return !!down[k]; }
   function start(o) {
     var press = o.press, walking = o.walking || function () { return false; }, hold = o.hold || function () {};
     var $ = function (s) { return document.querySelector(s); };
@@ -30,11 +33,11 @@
     // D-pad with hold-repeat
     document.querySelectorAll('[data-pad]').forEach(function (b) {
       var t1, t2, d = b.dataset.pad;
-      var stop = function () { clearTimeout(t1); clearInterval(t2); b.classList.remove('down'); if (walking()) hold(d, false); };
+      var stop = function () { clearTimeout(t1); clearInterval(t2); b.classList.remove('down'); down[d] = false; if (walking()) hold(d, false); };
       b.addEventListener('pointerdown', function (e) {
         e.preventDefault();
         if (typing()) document.activeElement.blur();
-        b.classList.add('down');
+        b.classList.add('down'); down[d] = true;
         if (walking()) hold(d, true);
         press(d);
         t1 = setTimeout(function () { t2 = setInterval(function () { press(d); }, REPEAT_EVERY); }, REPEAT_AFTER);
@@ -45,7 +48,10 @@
 
     // A, B, L, R, Start, Select: on tap
     [['#bA', 'a'], ['#bB', 'b'], ['#bL', 'l'], ['#bR', 'r'], ['#bStart', 'start'], ['#bSel', 'select']].forEach(function (p) {
-      var el = $(p[0]); if (el) el.addEventListener('click', function () { press(p[1]); });   // L and R may be left out (shell.js)
+      var el = $(p[0]); if (!el) return;   // L and R may be left out (shell.js)
+      el.addEventListener('click', function () { press(p[1]); });
+      el.addEventListener('pointerdown', function () { down[p[1]] = true; });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { el.addEventListener(ev, function () { down[p[1]] = false; }); });
     });
 
     // Keyboard, for testing on a computer
@@ -57,13 +63,13 @@
         return;
       }
       var k = KEYS[e.key]; if (!k) return;
-      e.preventDefault();
+      e.preventDefault(); down[k] = true;
       if (walking() && DIRS.indexOf(k) >= 0) { if (e.repeat) return; hold(k, true); }
       press(k);
     });
-    document.addEventListener('keyup', function (e) { var k = KEYS[e.key]; if (k && DIRS.indexOf(k) >= 0) hold(k, false); });
-    window.addEventListener('blur', function () { DIRS.forEach(function (d) { hold(d, false); }); });
+    document.addEventListener('keyup', function (e) { var k = KEYS[e.key]; if (k) down[k] = false; if (k && DIRS.indexOf(k) >= 0) hold(k, false); });
+    window.addEventListener('blur', function () { down = {}; DIRS.forEach(function (d) { hold(d, false); }); });
   }
 
-  window.StudioInput = { start: start, KEYS: KEYS };
+  window.StudioInput = { start: start, held: held, KEYS: KEYS };
 })();

@@ -91,7 +91,9 @@
     batteriesAA: function (g) { cells(g, ['#c8a040', '#a88030', '#7a5a20', '#5a4018'], 4, 3, 11); },
     crowbar: function (g) { diag(g, 3, 17, 14, 2, ['#e07a46', '#c8302e', '#9a2222', '#6e1818']); R(g, '#c8302e', 15, 2, 4, 2); R(g, '#9a2222', 18, 4, 1, 2); R(g, '#6e1818', 2, 16, 2, 3); },
     lockpicks: function (g) { bag(g, BLACK, 3, 8, 14, 9); for (var i = 0; i < 4; i++) R(g, MET[i % 2], 5 + i * 3, 2, 1, 7); px(g, MET[0], 6, 2); px(g, MET[0], 12, 3); },
-    hammer: function (g) { diag(g, 3, 17, 10, 2, WOOD); box(g, 9, 3, 9, 4, DARK); R(g, DARK[0], 9, 3, 9, 1); [[3, 4], [5, 3], [3, 7]].forEach(function (n) { R(g, MET[1], n[0], n[1], 1, 4); R(g, MET[0], n[0] - 1, n[1], 3, 1); }); },
+    hammer: function (g) { diag(g, 3, 17, 10, 2, WOOD); box(g, 9, 3, 9, 4, DARK); R(g, DARK[0], 9, 3, 9, 1); R(g, DARK[3], 17, 4, 1, 2); },
+    // nails (Keegan, Dec 2, 2026): a torn paper box with a spill of nails in front
+    nails: function (g) { box(g, 4, 6, 11, 10, PAPER); R(g, '#c8503a', 5, 9, 9, 3); R(g, PAPER[0], 6, 10, 2, 1); R(g, PAPER[3], 4, 6, 11, 1); [[3, 15, 0], [7, 16, 1], [12, 15, 0], [16, 13, 1], [15, 17, 0]].forEach(function (n) { if (n[2]) { R(g, MET[1], n[0], n[1], 4, 1); R(g, MET[0], n[0], n[1] - 1, 1, 3); } else { R(g, MET[1], n[0] + 1, n[1] - 3, 1, 4); R(g, MET[0], n[0], n[1] - 3, 3, 1); } }); for (var i = 0; i < 3; i++) { R(g, MET[0], 6 + i * 3, 3, 1, 3); R(g, MET[1], 5 + i * 3, 3, 3, 1); } },
     lighter: function (g) { box(g, 7, 6, 7, 12, ['#e07a46', '#c8302e', '#9a2222', '#6e1818']); box(g, 7, 3, 7, 3, MET); px(g, '#ffd070', 9, 1); px(g, '#ffb43a', 9, 2); },
     radio: function (g) { box(g, 2, 7, 16, 11, BLACK); R(g, MET[2], 4, 9, 7, 7); for (var j = 9; j < 16; j += 2) R(g, BLACK[3], 4, j, 7, 1); R(g, '#e8c060', 12, 9, 4, 2); vol(g, 14, 14, 1.6, 1.6, MET); R(g, MET[1], 15, 1, 1, 6); },
     roadmap: function (g) { [[2, '#e8e0d0'], [7, '#d8d0c0'], [12, '#e8e0d0']].forEach(function (f) { R(g, f[1], f[0], 4, 6, 13); }); R(g, '#c8503a', 3, 9, 15, 1); R(g, '#4e6a86', 9, 5, 1, 11); R(g, '#8ca060', 13, 12, 3, 3); R(g, '#a8a090', 7, 4, 1, 13); R(g, '#a8a090', 12, 4, 1, 13); },
