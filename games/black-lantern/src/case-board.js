@@ -59,10 +59,15 @@ const CARD_W=69,CARD_H=59;
 function boardLayout(){
  const boxH=VH>=300?72:VH>=255?64:58;                 // the description box: all three lines and the key hints always fit
  const descY=VH-3-boxH,tabY=descY-12,hdr={x:3,y:3,w:VW-6,h:20};
- const cork={x:4,y:hdr.y+hdr.h+4,w:VW-8};cork.h=Math.max(2*CARD_H+50,tabY+4-cork.y);
- const bh=clamp(cork.h-2*CARD_H-18,32,48),free=Math.max(0,cork.h-bh-2*CARD_H-20),gx=Math.floor((cork.w-12-3*CARD_W)/2);
- const y0=cork.y+6+Math.floor(free/3),y1=y0+CARD_H+4+Math.floor(free/3),by=cork.y+cork.h-bh-4;
- const spots=[0,1,2,3,4,5].map(i=>({x:cork.x+6+(i%3)*(CARD_W+gx),y:i<3?y0:y1,w:CARD_W,h:CARD_H}));
+ const cork={x:4,y:hdr.y+hdr.h+4,w:VW-8},room=tabY+4-cork.y,gx=Math.floor((cork.w-12-3*CARD_W)/2);
+ let ch=CARD_H,bh,y0,y1,by;
+ if(room>=2*CARD_H+50){cork.h=room;bh=clamp(cork.h-2*CARD_H-18,32,48);const free=Math.max(0,cork.h-bh-2*CARD_H-20);
+  y0=cork.y+6+Math.floor(free/3);y1=y0+CARD_H+4+Math.floor(free/3);by=cork.y+cork.h-bh-4}
+ else{  // too short for that (320 x 440): the bottom row still ends above the description tab, 36 tall so a finale
+  // folder keeps FINALE and a four-line note fits; the gaps close up and the cards give up their spare paper at the
+  // bottom (52 still holds the file number, two title lines and the town)
+  cork.h=room;ch=clamp(Math.floor((room-4-5-2-36)/2),52,CARD_H);y0=cork.y+5;y1=y0+ch+1;by=y1+ch+1;bh=cork.y+cork.h-4-by}
+ const spots=[0,1,2,3,4,5].map(i=>({x:cork.x+6+(i%3)*(CARD_W+gx),y:i<3?y0:y1,w:CARD_W,h:ch}));
  const pile={x:cork.x+6,y:by,w:66,h:bh},plaque={x:cork.x+Math.round((cork.w-58)/2),y:by+Math.max(0,Math.round((bh-28)/2)),w:58,h:Math.min(28,bh)};
  const agency={x:spots[2].x,y:by,w:CARD_W,h:bh};
  return{hdr,cork,descY,tabY,boxH,spots,pile,plaque,agency};
@@ -126,23 +131,25 @@ function drawCork(L){
 }
 // the coffee ring and Big Hat's sticky note: not cases, just the board. An open agency case covers the note.
 function drawDecor(L,s,back){
- const c=L.cork,rx=c.x+c.w-40,ry=L.spots[3].y+CARD_H-6;
+ const c=L.cork,rx=c.x+c.w-40,ry=L.spots[3].y+L.spots[3].h-6;
  cx.lineWidth=3;cx.strokeStyle=CB_COL.ring;cx.beginPath();cx.arc(rx,ry,13,Math.PI*.35,Math.PI*1.85);cx.stroke();
  cx.strokeStyle=CB_COL.ringLo;cx.beginPath();cx.arc(rx,ry,13,-Math.PI*.15,Math.PI*.35);cx.stroke();
  drawKeeps(back);  // the keepsakes sit under the note and the cards
  if(CB&&CB.strings)CB.strings.forEach(t=>StudioMarks.string(cx,t.x1,t.y1,t.x2,t.y2,MARK_RED,MARK_DARK,t.qx,t.qy));  // the red strings (spec 025), under the cards too
  if(openAgency(s))return;
- const r=L.agency,lines=stickyLines(s),h=Math.min(r.h,lines.length*9+6);
+ const r=L.agency,lines=stickyLines(s),{h,lh}=stickySize(r,lines);
  cx.save();cx.translate(r.x+r.w/2,r.y+h/2);cx.rotate(3*Math.PI/180);cx.translate(-r.w/2,-h/2);
  pR(2,2,r.w-6,h,'rgba(18,14,24,.5)');pBox(0,0,r.w-6,h,CB_COL.sticky,PC.dark);
- lines.forEach((l,i)=>pT(l,4,1+i*9,CB_COL.stickyInk,11));
+ lines.forEach((l,i)=>pT(l,4,1+i*lh,CB_COL.stickyInk,11));
  cx.restore();
 }
 // Big Hat's note: the season's line for how many regular cases have closed (spec 024, step 3)
 function stickyLines(s){const d=seasonDef(s.season);if(!d)return BW.stickyMore;const n=d.board&&d.board.notes;
  return n&&n.length?n[Math.min(s.closed|0,n.length-1)]:BW.sticky}
 // the note's spot on the cork, as drawn (tilted a little), so a season piece can keep off it
-function stickyRect(L,s){const r=L.agency,h=Math.min(r.h,stickyLines(s).length*9+6);return{x:r.x-2,y:r.y-3,w:r.w,h:h+6}}
+function stickyRect(L,s){const r=L.agency,{h}=stickySize(r,stickyLines(s));return{x:r.x-2,y:r.y-3,w:r.w,h:h+6}}
+// the note's height and line step: 9 px lines, or 8 px ones when the bottom row is too short for those (320 x 440)
+function stickySize(r,lines){const lh=lines.length*9+6<=r.h?9:8;return{lh,h:Math.min(r.h,lines.length*lh+(lh===9?6:4))}}
 
 // ================= KEEPSAKES AND SEASON PIECES (spec 024) =================
 // Each closed case leaves its keepsake where its card hung (cases[id].spot), and a season piece goes up beside it, in

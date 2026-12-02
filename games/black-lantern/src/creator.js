@@ -781,13 +781,15 @@ function drawBodies(){
   const m=typeof BLA!=='undefined'?trim(BLA.sprite(S.a,'down',0,0).c):null,b=typeof BLB!=='undefined'?trim(BLB.back(S.a)):null;
   // fit, biggest first: 2x with the hint line, 2x without it, then 1x; on short screens (tight) the profession under
   // the face goes (it's on the line above the list too) and the face box and backstory box pack closer; at 320 x 480
-  // (tight 2) the face keeps only its own frame and BACKSTORY sits at the start of the text
+  // (tight 2) the face keeps only its own frame and BACKSTORY sits at the start of the text; last, on the shortest
+  // screens (320 x 440 with a long backstory), both step down to half size (spec 023: scaled to fit its box, still one
+  // phone pixel a game pixel at 2x), first with their MAP and BATTLE labels and then without them (tight 3)
   const box=$('#bodies'),scr=screen.classList;
-  for(const [k,hint,tight] of [[2,1,0],[2,0,0],[2,0,1],[1,1,0],[1,0,0],[1,0,1],[1,0,2]]){
+  for(const [k,hint,tight] of [[2,1,0],[2,0,0],[2,0,1],[1,1,0],[1,0,0],[1,0,1],[1,0,2],[.5,0,2],[.5,0,3]]){
     // the battle back (48 x 60 since spec 023) also fits the column's width beside the map sprite: at the same scale
     // when it fits, else in half steps down to 1x (1.5x is 3 phone pixels a game pixel at 2x, so it stays crisp)
-    const room=under.clientWidth-4-(m?m.w*k:0)-10,kb=b?Math.max(1,Math.min(k,Math.floor(room/b.w*2)/2)):k;
-    scr.toggle('idtight',tight>0);scr.toggle('idtight2',tight>1);under.classList.toggle('nohint',!hint);put(cm,m,k);put(cb,b,kb);
+    const room=under.clientWidth-4-(m?m.w*k:0)-10,kb=b?Math.max(Math.min(1,k),Math.min(k,Math.floor(room/b.w*2)/2)):k;
+    scr.toggle('idtight',tight>0);scr.toggle('idtight2',tight>1);scr.toggle('idtight3',tight>2);under.classList.toggle('nohint',!hint);put(cm,m,k);put(cb,b,kb);
     if(box.getBoundingClientRect().top>=under.getBoundingClientRect().top-.5)break}}
 // the sprite files load after this one: draw the preview again once they're in
 window.addEventListener('load',()=>{if(S.step==='identity')drawBodies()});
