@@ -145,7 +145,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     home.bad.forEach(t => bad.push('a starting piece breaks the placing rules: ' + t));
     home.nouse.forEach(t => bad.push('nobody can get to ' + t));
     // the starting catalog: every tab holds spec 001's draft list (plus the easel, the cat bowls and the litter box)
-    const tabs = await page.evaluate(() => { const n = {}; SS.CATALOG.filter(d => !d.craft).forEach(d => { n[d.tab] = (n[d.tab] || 0) + 1; }); return n; });
+    const tabs = await page.evaluate(() => { const n = {}; SS.CATALOG.filter(d => !d.craft && (!d.set || d.set === 'dot')).forEach(d => { n[d.tab] = (n[d.tab] || 0) + 1; }); return n; });
     const want = { seating: 11, tables: 10, beds: 6, storage: 12, lights: 7, plants: 8, rugs: 6, wall: 10, decor: 17, holiday: 27 };   // plus Dot's florist set in seating, tables, plants and decor (spec 008)   // holiday: the tree, the Christmas set, and two pieces for each of the year's other 9 holidays (spec 009)   // decor: 13 + the easel + the cat bowls and litter box (spec 006, part D)
     const few = await page.evaluate(() => SS.CATALOG.filter(d => !d.craft && !d.plant && d.tab !== 'none' && (d.swatches.length < 4 || d.swatches.length > 6)).map(d => d.id + ' (' + d.swatches.length + ')'));
     few.forEach(id => bad.push('swatches should be 4 to 6 (spec 001, part D): ' + id));
@@ -1227,7 +1227,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     await tapAt(page, btn[0], btn[1]); await page.waitForTimeout(100);
     if (await page.evaluate(() => SSG.menu && SSG.menu.kind) !== 'visit') bad.push('Let in does not open the chat');
     await page.screenshot({ path: path.join(DIST, 'screen-visitor-375x667.png') });
-    for (let i = 0; i < 2; i++) { await page.keyboard.press('z'); await page.waitForTimeout(40); }   // A turns the chat, two lines at a time
+    for (let i = 0; i < 4 && !(await page.evaluate(() => SSG.menu && SSG.menu.asking)); i++) { await page.keyboard.press('z'); await page.waitForTimeout(40); }   // A turns the chat, two lines at a time (wrapped to the box)
     const asking = await page.evaluate(() => SSG.menu && SSG.menu.asking);
     if (!asking) bad.push('the chat does not end with her ask');
     const story = await page.evaluate(() => {
@@ -2448,6 +2448,69 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     if (!kept) bad.push('reward pieces are not kept after reopening');
     bad.push(...errors); await ctx.close();
     report('rewards (spec 007 D): 24 pieces in 7 chapters at 3, 6 and 10 moments, every turn, Sandbox has them, Life unlocks them free with the New in your catalog card and Place it, Sandbox moments count, kept', bad);
+  }
+
+  // ---------- 6x. the other three neighbors' stories (spec 008, part B) ----------
+  {
+    const bad = [];
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-07-13&clock=10:00' });
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], DAY = 864e5;
+      const real = SS.now; let T = new Date(2026, 6, 13, 10).getTime(); SS.now = () => new Date(T);
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; G.save.coins = 0;
+      const V = k => SS.visitOf(G, k), due = () => SS.visitorDue(G);
+      // pacing: Dot first; each next neighbor once the one before has visited; one story visit a day
+      if (due() !== 'dot') out.push('Dot is not first: ' + due());
+      SS.forceKnock(G, 'dot'); SS.letIn(G); G.menu = null;
+      if (due() !== null) out.push('a second story visit the same day: ' + due());
+      T += DAY; if (due() !== 'dot') out.push('Marco and Jules come before Dot\'s first gig is done: ' + due());
+      V('dot').step = 1; if (due() !== 'marco-jules') out.push('Marco and Jules do not come after Dot\'s first gig: ' + due()); V('dot').step = 0;
+      if (SS.setLocked(G, SS.DEF.crib) !== true) out.push('the nursery set is not locked in Life before the story');
+      // each story from visit 1 to a finished home, with its pay and its set in two steps
+      const play = (who) => {
+        const res = [];
+        for (let st = 0; st < 4; st++) {
+          G.save.storyDay = null; V(who).last = null; SS.forceKnock(G, who); SS.letIn(G);
+          for (let n = 0; n < 12 && !G.menu.asking; n++) SS.visitNext(G);
+          const c0 = G.save.coins; SS.visitPick(G, 0);
+          if (!G.gig) { res.push(who + ' visit ' + (st + 1) + ' starts no gig'); return res; }
+          if (G.gig.outfit) {
+            const first = G.styleGig.name; SS.handInOutfit(G);
+            if (who === 'marco-jules' && (first !== 'JULES' || !G.styleGig || G.styleGig.name !== 'MARCO')) res.push('Marco and Jules\'s outfit gig does not dress Jules, then Marco');
+            for (let k = 0; k < 2 && G.menu && G.menu.kind === 'style'; k++) SS.handInOutfit(G);
+          } else SS.handIn(G);
+          if (!G.menu || G.menu.kind !== 'gigdone') { res.push(who + ' visit ' + (st + 1) + ' cannot be handed in'); return res; }
+          SS.gigDone(G);
+          const pay = G.save.coins - c0; if (pay !== (st === 3 ? 600 : 250)) res.push(who + ' visit ' + (st + 1) + ' pays ' + pay);
+          if (V(who).step !== st + 1) res.push(who + ' visit ' + (st + 1) + ' does not move the story on');
+          if (st === 1 && V(who).unlocked.length !== 1) res.push(who + ': visit 2 does not unlock the first piece of the set');
+          if (st === 3 && V(who).unlocked.length !== 4) res.push(who + ': the finished home does not unlock the rest of the set');
+        }
+        if (V(who).home !== 'done') res.push(who + '\'s home is not done');
+        return res;
+      };
+      ['dot', 'marco-jules', 'priya', 'theo'].forEach(k => out.push(...play(k)));
+      if (!SS.book().moments['all-stories']) out.push('Every neighbor\'s story finished is not a moment');
+      if (SS.setLocked(G, SS.DEF['loft-daybed'])) out.push('Theo\'s set is still locked after his story');
+      // after their stories, they keep coming with ordinary gigs
+      let ord = 0; for (let d = 0; d < 6; d++) { T += DAY; const w = due(); if (w) ord++; }
+      if (!ord) out.push('nobody drops by after the stories');
+      SS.forceKnock(G, 'marco-jules'); SS.letIn(G); G.menu.asking = true; SS.visitPick(G, 0);
+      if (!G.menu || G.menu.kind !== 'gig' || !G.menu.offers.length || SS.GIGS[G.menu.offers[0]].who !== 'mj') out.push('an ordinary visit from Marco and Jules does not offer their gig');
+      G.menu = null;
+      // they all come to parties once met
+      if (SS.partyGuests(G).length !== 4) out.push('the party guest list is not all four households: ' + SS.partyGuests(G).length);
+      // every chat line fits the dialog box, at both text sizes
+      [false, true].forEach(big => { SS.setBigText(big); Object.keys(SS.VISITORS).forEach(k => SS.VISITORS[k].story.forEach((st, i) => { SS.wrapChat(st.lines, 210).concat(SS.wrapChat(st.ask, 210)).forEach(l => { if (SS.vtw(l, 13) > 212) out.push(k + ' ' + i + ' has a line too wide: ' + l); }); })); });
+      SS.setBigText(false);
+      SS.now = real; G.changed(true); return out;
+    });
+    bad.push(...r);
+    // Sandbox: their sets are all there
+    const sb = await page.evaluate(() => { SSG.openMode('sandbox'); SSG.menu = null; return ['crib', 'loft-easel', 'tea-cart', 'biscuit-bed'].filter(id => SS.setLocked(SSG, SS.DEF[id])); });
+    if (sb.length) bad.push('Sandbox locks set pieces: ' + sb.join(', '));
+    bad.push(...errors); await ctx.close();
+    report('stories (spec 008 B): Marco and Jules, Priya and Theo from visit 1 to a finished home, 250 and 600 coins, their sets in two steps, the two-person outfit gig, pacing one a day in turn, ordinary visits after, parties, every line fits, Sandbox sets', bad);
   }
 
   // ---------- 7. test saves ----------

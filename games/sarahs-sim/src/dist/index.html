@@ -8297,6 +8297,7 @@ var SS = window.SS = window.SS || {};
     theo: { name: 'THEO', she: 'HE', rel: 'The painter on the corner' },
     priya: { name: 'PRIYA', she: 'SHE', rel: 'The nurse with Biscuit' }
   };
+  WHO['marco-jules'] = WHO.mj;   // their story's gigs use the visitor key (spec 008, part B)
   // ordinary room gigs (a Claude default pool): who, the ask, where, the room's size, floor and paper, and three likes
   var POOL = [
     { who: 'dot', ask: 'A reading corner that feels like fall', where: 'Her sunroom, by the big windows', w: 5, d: 5, floor: 'planks', paper: 'honey', likes: ['plants', 'warm', 'books'] },
@@ -8389,7 +8390,7 @@ var SS = window.SS = window.SS || {};
     var c = G.c; R(x, y, w, h, '#3b2430'); R(x + 1, y + 1, w - 2, h - 2, '#cfe3d3');
     if (who === 'dot') { c.save(); c.beginPath(); c.rect(x + 1, y + 1, w - 2, h - 2); c.clip(); var S = Math.max(1, Math.floor((w - 4) / 20)); SS.drawDot(c, x + Math.round((w - 20 * S) / 2), y + 3, S, G.t, true); c.restore(); return; }
     // the others' faces from neighbors-v1: Marco and Jules side by side
-    var faces = { mj: ['marco', 'jules'], theo: ['theo'], priya: ['priya'] }[who] || []; c.save(); c.beginPath(); c.rect(x + 1, y + 1, w - 2, h - 2); c.clip();
+    var faces = { mj: ['marco', 'jules'], 'marco-jules': ['marco', 'jules'], theo: ['theo'], priya: ['priya'] }[who] || []; c.save(); c.beginPath(); c.rect(x + 1, y + 1, w - 2, h - 2); c.clip();
     faces.forEach(function (f, i) { var S = Math.max(1, Math.floor((w - 4) / 20 / faces.length * 2) / 2); SS.drawNeighbor(c, f, x + Math.round((w - 20 * S * faces.length) / 2) + i * 20 * S, y + 3, S, G.t, {}); });
     c.restore();
   }
@@ -8419,6 +8420,7 @@ var SS = window.SS = window.SS || {};
   SS.gigOfferPress = function (G, k) { var m = G.menu; if (k === 'left') m.cur = (m.cur + m.offers.length - 1) % m.offers.length; if (k === 'right') m.cur = (m.cur + 1) % m.offers.length; if (k === 'a') SS.acceptGig(G, m.offers[m.cur]); if (k === 'b') G.menu = null; };
   // the banner while she designs (gig-v1, middle): who it's for, the ask, the likes ticking off, Hand in
   SS.drawGigBanner = function (G, W) {
+    if (G.gig.outfit) return;   // an outfit gig has its own banner on the Style screen
     var c = G.c, g = G.gig, o = g.offer, m = SS.gigMatches(G), x = 4, y = 4, w = W - 32, h = 50;
     R(x + 2, y + 3, w, h, 'rgba(34,23,31,.35)'); R(x, y, w, h, P.tray); c.strokeStyle = P.rose; c.strokeRect(x + .5, y + .5, w - 1, h - 1);
     portrait(G, o.who, x + 4, y + 4, 26, 26);
@@ -9820,7 +9822,7 @@ var SS = window.SS = window.SS || {};
     ['#8a8288', '#6f686e', '#575157', '#403b40'], ['#bcb6ba', '#a19aa0', '#857f85', '#69636a'], ['#e9e5e8', '#d6d0d4', '#bcb5bb', '#9d969d'], ['#d9737b', '#b9505a', '#8e3a44', '#682a32']];
   var PEOPLE = SS.STYLE_PEOPLE = { sarah: 'SARAH', keegan: 'KEEGAN' };
   SS.madePeople = function (G) { return G.save.people || (G.save.people = []); };
-  SS.personName = function (G, who) { if (PEOPLE[who]) return PEOPLE[who]; if (who === 'guest') return 'HER GRANDDAUGHTER'; if (who === 'draft') return 'NEW PERSON'; var p = SS.madePeople(G).filter(function (q) { return q.id === who; })[0]; return p ? p.name.toUpperCase() : who.toUpperCase(); };
+  SS.personName = function (G, who) { if (PEOPLE[who]) return PEOPLE[who]; if (who === 'guest') return (G.styleGig && G.styleGig.name) || 'HER GRANDDAUGHTER'; if (who === 'draft') return 'NEW PERSON'; var p = SS.madePeople(G).filter(function (q) { return q.id === who; })[0]; return p ? p.name.toUpperCase() : who.toUpperCase(); };
   SS.styleWho = function (G) { return Object.keys(PEOPLE).concat(SS.madePeople(G).map(function (q) { return q.id; })); };
   // a person's look: Sarah's and Keegan's own faces (bible, Homes and people), or a made person's parts (spec 003, creator.js)
   var LOOKS = {
@@ -10781,7 +10783,7 @@ var SS = window.SS = window.SS || {};
     if (G.styleGig) drawOutfitBanner(G, W);
     else hit(G, W / 2 - nw / 2 - 4, cy - 2, nw + 8, 19, function () { m.list = !m.list; m.listCur = Math.max(0, SS.styleWho(G).indexOf(m.who)); });
     R(W - 56, cy, 22, 15, '#fff6ea'); R(W - 56, cy + 14, 22, 1, P.trayEdge); SS.heart(W - 48, cy + 5, P.rose);
-    hit(G, W - 58, cy - 2, 24, 19, function () { if (!G.styleGig) { m.favs = { cur: 0 }; m.list = false; } else G.toast('IT\'S DOT\'S LOOK', 1400, 'Favorites are for your own people.'); });
+    hit(G, W - 58, cy - 2, 24, 19, function () { if (!G.styleGig) { m.favs = { cur: 0 }; m.list = false; } else G.toast('IT\'S THEIR LOOK', 1400, 'Favorites are for your own people.'); });
     R(W - 30, cy, 22, 15, '#fff6ea'); R(W - 30, cy + 14, 22, 1, P.trayEdge); R(W - 24, cy + 5, 10, 7, P.ink); R(W - 21, cy + 3, 4, 2, P.ink); R(W - 21, cy + 6, 4, 4, '#fff6ea'); R(W - 20, cy + 7, 2, 2, P.ink);
     hit(G, W - 32, cy - 2, 24, 19, function () { SS.styleSnap(G); });
     // ---------- the wardrobe tray ----------
@@ -11050,8 +11052,8 @@ var SS = window.SS = window.SS || {};
   function drawOutfitBanner(G, W) {
     var c = G.c, R = SS.R, txt = SS.txt, g = G.styleGig, o = g.offer, m = SS.outfitMatches(G), x = 4, y = 44, w = W - 8, h = 30;
     R(x + 2, y + 3, w, h, 'rgba(34,23,31,.35)'); R(x, y, w, h, P.tray); c.strokeStyle = P.rose; c.strokeRect(x + .5, y + .5, w - 1, h - 1);
-    txt('FOR DOT', x + 6, y + 4, P.soft, 4); SS.vt(o.ask.length > 40 ? o.ask.slice(0, 39) + '…' : o.ask, x + 40, y, P.ink, 11);
-    var tx = x + 6; o.likes.forEach(function (k, i) { c.font = '10px "VT323", monospace'; var tw = Math.ceil(c.measureText(SS.OUTFIT_LIKES[k].label).width) + 12; R(tx, y + 15, tw, 10, m[i] ? '#e8f3dd' : P.cell); if (m[i]) SS.check(tx + 1, y + 16, '#437a47'); SS.vt(SS.OUTFIT_LIKES[k].label, tx + 9, y + 14, m[i] ? '#437a47' : P.soft, 10); tx += tw + 3; });
+    var forT = 'FOR ' + (g.name || (o.who && SS.VISITORS[o.who] ? SS.VISITORS[o.who].name : 'DOT')), fx = x + 10 + SS.tw(forT, 4), ask = o.ask; txt(forT, x + 6, y + 4, P.soft, 4); while (ask.length > 8 && SS.vtw(ask, 11) > x + w - 6 - fx) ask = ask.slice(0, -2).replace(/…$/, '') + '…'; SS.vt(ask, fx, y, P.ink, 11);   // who it's for, then the ask cut to fit
+    var tx = x + 6; g.likes.forEach(function (k, i) { c.font = '10px "VT323", monospace'; var tw = Math.ceil(c.measureText(SS.OUTFIT_LIKES[k].label).width) + 12; R(tx, y + 15, tw, 10, m[i] ? '#e8f3dd' : P.cell); if (m[i]) SS.check(tx + 1, y + 16, '#437a47'); SS.vt(SS.OUTFIT_LIKES[k].label, tx + 9, y + 14, m[i] ? '#437a47' : P.soft, 10); tx += tw + 3; });
     R(x + w - 54, y + 14, 50, 12, P.rose); R(x + w - 54, y + 25, 50, 1, P.roseSh); txt('HAND IN', x + w - 29, y + 17, '#fff', 5, 'center');
     SS.hit(G, x + w - 56, y + 12, 54, 16, function () { SS.handInOutfit(G); });
   }
@@ -11581,14 +11583,17 @@ var SS = window.SS = window.SS || {};
       pool: ['The tulips came up early this year.', 'Ralph sat on my step all morning. I didn\'t mind.', 'My granddaughter asked about you again.', 'Rain tomorrow, my knees say.', 'I pressed a flower from your window box.', 'The guest room is the nicest room I have now.', 'I found my old florist apron. Still fits!', 'Louie gave me a look today. A very judging look.']
     }
   };
+  function nm(who) { return CAST[who].short || (CAST[who].name.charAt(0) + CAST[who].name.slice(1).toLowerCase()); }
+  SS.visitorName = nm;
+  var GIG_WHO = { 'marco-jules': 'mj' };   // the ordinary gig pool calls them mj (gig.js)
   function V(G, who) { var S = G.save, all = S.visit || (S.visit = {}); return all[who] || (all[who] = { step: 0, last: null, said: [], unlocked: [], pts: 0, home: 'closed' }); }
   SS.visitOf = V;
   SS.friendHearts = function (G, who) { var v = (G.save.visit || {})[who], pts = (v ? v.pts : 0) + ((G.save.friends || {})[who] || 0); return Math.min(5, 1 + Math.floor(pts / 2)); };
   function today() { return SS.now().toDateString(); }
   function grow(G, who, n) {
     var before = SS.friendHearts(G, who); V(G, who).pts += n; var after = SS.friendHearts(G, who);
-    if (before < 3 && after >= 3) { SS.moment(G, 'visitor-gift'); gift(G, 'vase-of-flowers', CAST[who].name.charAt(0) + CAST[who].name.slice(1).toLowerCase() + ' brought you flowers from her garden.'); }
-    if (before < 5 && after >= 5) gift(G, 'snake-plant', 'Dot gave you her favorite plant, a cutting from her own.');
+    if (before < 3 && after >= 3) { SS.moment(G, 'visitor-gift'); gift(G, 'vase-of-flowers', CAST[who].gift || nm(who) + ' brought you flowers from her garden.'); }
+    if (before < 5 && after >= 5) gift(G, 'snake-plant', who === 'dot' ? 'Dot gave you her favorite plant, a cutting from her own.' : nm(who) + ' gave you a cutting of a favorite plant.');
     if (Object.keys(G.save.visit || {}).filter(function (k) { return SS.friendHearts(G, k) >= 3; }).length >= 3) SS.moment(G, 'three-friends');
   }
   function gift(G, id, line) { G.save.stored.push({ id: id, sw: 0, props: true }); SS.markNew(G, id); G.toast('A GIFT', 2400, line + ' It\'s in your storage.'); }
@@ -11597,8 +11602,17 @@ var SS = window.SS = window.SS || {};
   // who's due: Dot on her first day, then one story visit a day; after the story, now and then with an ordinary gig
   SS.visitorDue = function (G) {
     if (G.mode !== 'life' || G.away || G.gig || G.party) return null;   // no knocks during a party
-    var v = V(G, 'dot'); if (v.last === today()) return null;
-    return 'dot';
+    // the four in turn (spec 008, part B; Claude default): Dot first, and each next neighbor once the one before has visited.
+    // One story visit a day in all; after their stories they drop by now and then with an ordinary gig
+    var order = SS.STORY_ORDER || ['dot'], S = G.save, open = [];
+    for (var i = 0; i < order.length; i++) { var k = order[i]; if (i > 0 && V(G, order[i - 1]).step < 1 && !V(G, k).step) break; open.push(k); }
+    var free = open.filter(function (k) { var v = V(G, k); return v.last !== today() && v.wait !== today(); });
+    var story = free.filter(function (k) { return V(G, k).step < CAST[k].story.length; }).sort(function (a, b) { return V(G, a).step - V(G, b).step; });
+    if (story.length && S.storyDay !== today()) return story[0];
+    var done = free.filter(function (k) { return V(G, k).step >= CAST[k].story.length; });
+    if (!done.length) return null;
+    var d = SS.now(), h = d.getDate() + d.getMonth() * 31; if (h % 2) return null;   // now and then: about every other day
+    return done[h % done.length];
   };
   SS.scheduleKnock = function (G) { G.knockAt = performance.now() + (120 + Math.random() * 180) * 1000; G.knock = null; G.knocked = false; };
   SS.knockTick = function (G) {
@@ -11616,13 +11630,15 @@ var SS = window.SS = window.SS || {};
     else { // an ordinary visit: two lines from the pool, never repeating until it's used up
       var pool = CAST[who].pool, left = pool.filter(function (l) { return v.said.indexOf(l) < 0; }); if (left.length < 2) { v.said = []; left = pool.slice(); }
       lines = []; for (var i = 0; i < 2; i++) { var l = left.splice(Math.floor(Math.random() * left.length), 1)[0]; lines.push(l); v.said.push(l); }
-      lines.push('Have you got time for a little job, dear?');
+      lines.push(who === 'dot' ? 'Have you got time for a little job, dear?' : 'Have you got time for a little job?');
     }
-    v.last = today(); grow(G, who, 1); G.changed(true);
+    v.last = today(); if (story) G.save.storyDay = today(); grow(G, who, 1); G.changed(true);
     G.bubble = null; G.meters = null;
     G.menu = { kind: 'visit', who: who, lines: wrapAll(lines), i: 0, story: !!story, cur: 0, ask: story ? story.ask : null };
   };
-  function wrapAll(lines) { var out = []; lines.forEach(function (l) { out.push(l); }); return out; }
+  // the chat's lines, wrapped to the dialog box (Bigger text wraps sooner)
+  function wrapAll(lines, maxw) { maxw = maxw || 210; var words = lines.join(' ').split(' '), out = [], cur = ''; words.forEach(function (w) { var t = cur ? cur + ' ' + w : w; if (SS.vtw(t, 13) > maxw && cur) { out.push(cur); cur = w; } else cur = t; }); if (cur) out.push(cur); return out; }
+  SS.wrapChat = wrapAll;
   // the chat: two lines at a time; then the ask and its choices
   SS.visitNext = function (G) {
     var m = G.menu; if (m.asking) return;
@@ -11632,8 +11648,8 @@ var SS = window.SS = window.SS || {};
   SS.visitPick = function (G, i) {
     var m = G.menu, who = m.who, v = V(G, who);
     G.menu = null;
-    if (i !== 0) { G.toast('ANOTHER TIME, THEN', 1400, CAST[who].name.charAt(0) + CAST[who].name.slice(1).toLowerCase() + ' will ask again on her next visit.'); v.last = null; v.wait = today(); return; }
-    if (!m.story) { SS.findGigs(G, who); return; }
+    if (i !== 0) { G.toast('ANOTHER TIME, THEN', 1400, nm(who) + (CAST[who].they ? ' will ask again next visit.' : ' will ask again on the next visit.')); v.last = null; v.wait = today(); if (m.story) G.save.storyDay = null; return; }
+    if (!m.story) { SS.findGigs(G, GIG_WHO[who] || who); return; }
     var st = CAST[who].story[v.step], o = JSON.parse(JSON.stringify(st.gig)); o.who = who; o.story = v.step;
     if (o.kind === 'outfit') SS.startOutfitGig(G, o); else SS.startGig(G, o);
   };
@@ -11644,29 +11660,48 @@ var SS = window.SS = window.SS || {};
     if (o.story !== v.step) return;
     v.step++;
     (st.unlock || []).forEach(function (id) { if (v.unlocked.indexOf(id) < 0) { v.unlocked.push(id); SS.markNew(G, id); } });
-    if (st.unlock && G.mode === 'life') setTimeout(function () { G.toast('NEW IN YOUR CATALOG', 2600, st.unlock.map(function (id) { return SS.DEF[id].name; }).join(', ') + ', from ' + CAST[who].name.charAt(0) + CAST[who].name.slice(1).toLowerCase() + '\'s florist set.'); }, 2300);
+    if (st.unlock && G.mode === 'life') setTimeout(function () { G.toast('NEW IN YOUR CATALOG', 2600, st.unlock.map(function (id) { return SS.DEF[id].name; }).join(', ') + ', from ' + nm(who) + (who === 'dot' ? '\'s florist set.' : '.')); }, 2300);
     if (o.home) { v.home = 'done'; SS.moment(G, 'neighbor-redone'); SS.moment(G, 'story'); if (Object.keys(CAST).every(function (k) { return V(G, k).home === 'done'; })) SS.moment(G, 'all-stories'); }
     G.changed(true);
   };
 
   // ---------- an outfit gig: dress their person on the Style screen (spec 006 part F, outfit gigs; spec 002) ----------
   var GUEST = { face: 'oval', eyes: 'lashes', eye: 6, nose: 'button', lips: 'smile', lip: 4, build: 'slim', skin: 2, blush: true, freckles: true };
+  function kindOf(o, k) { if (!o[k]) return ''; var d = SS.CLOTHES.filter(function (q) { return q.id === o[k].id; })[0]; return d ? d.kind : ''; }
+  function lum(o, k) { if (!o[k]) return 1; var d = SS.CLOTHES.filter(function (q) { return q.id === o[k].id; })[0], c = d && d.sw[o[k].sw || 0] ? d.sw[o[k].sw || 0][1] : '#ffffff', n = parseInt(c.slice(1), 16); return ((n >> 16 & 255) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11) / 255; }
   var OUT_LIKES = SS.OUTFIT_LIKES = {
+    comfy: { label: 'comfy', test: function (o) { return /hoodie|sweater|cardigan|flannel|joggers|leggings|pajamas|sweaterdress|wrap/.test(kindOf(o, 'top') + ' ' + kindOf(o, 'bottom') + ' ' + kindOf(o, 'dress')); } },
+    dark: { label: 'dark colors', test: function (o) { var ks = ['top', 'bottom', 'dress', 'coat'].filter(function (k) { return o[k]; }); return ks.length > 0 && ks.filter(function (k) { return lum(o, k) < .4; }).length * 2 >= ks.length; } },
+    dressy: { label: 'dressed up', test: function (o) { return !!o.dress || /coat|jacket|vest|shirt/.test(kindOf(o, 'coat') + ' ' + kindOf(o, 'top')) || /heels|boots/.test(kindOf(o, 'shoes')); } },
+    hat: { label: 'a hat', test: function (o) { return !!o.hat; } },
     warm: { label: 'warm', test: function (o) { return !!o.coat || (o.top && /hoodie|flannel|sweater/.test(SS.CLOTHES.filter(function (d) { return d.id === o.top.id; })[0].kind)); } },
     'comfy-shoes': { label: 'comfy shoes', test: function (o) { return !!(o.shoes && /hightops|boots|sneakers|slippers|socks|rainboots/.test(SS.CLOTHES.filter(function (d) { return d.id === o.shoes.id; })[0].kind)); } },
     color: { label: 'bright', test: function (o) { return ['top', 'dress', 'coat'].some(function (k) { if (!o[k]) return false; var d = SS.CLOTHES.filter(function (q) { return q.id === o[k].id; })[0], c = d.sw[o[k].sw || 0][1], n = parseInt(c.slice(1), 16), R0 = n >> 16 & 255, G0 = n >> 8 & 255, B0 = n & 255, mx = Math.max(R0, G0, B0), mn = Math.min(R0, G0, B0); return mx - mn > 90; }); } }
   };
-  SS.startOutfitGig = function (G, o) {
-    G.styleGig = { offer: o, look: GUEST, outfit: { hair: 'curls', shade: 6, top: { id: 'orange-rocks-tee', sw: 3 }, bottom: { id: 'straight-jeans', sw: 2 } } };
+  // a person to dress: Dot's granddaughter, or one of the neighbors themselves (neighbors2.js, SS.GUEST_LOOKS); a gig with two
+  // people (Marco and Jules) dresses them one after the other, and the hearts count both
+  function guestOf(o, i) {
+    var g = o.guests ? o.guests[i] : { who: 'granddaughter', name: 'HER GRANDDAUGHTER', likes: o.likes };
+    var L = (SS.GUEST_LOOKS || {})[g.who];
+    return { name: g.name, likes: g.likes, look: L ? JSON.parse(JSON.stringify(L.look)) : GUEST, outfit: L ? JSON.parse(JSON.stringify(L.outfit)) : { hair: 'curls', shade: 6, top: { id: 'orange-rocks-tee', sw: 3 }, bottom: { id: 'straight-jeans', sw: 2 } } };
+  }
+  function dressNext(G, o, i, done) {
+    var g = guestOf(o, i);
+    G.styleGig = { offer: o, idx: i, done: done || [], name: g.name, likes: g.likes, look: g.look, outfit: g.outfit };
     SS.openStyle(G, 'guest'); G.menu.tab = 'tops';
+  }
+  SS.startOutfitGig = function (G, o) {
+    dressNext(G, o, 0);
     G.gig = { offer: o, outfit: true, home: { W: G.W }, start: Date.now() };
-    G.toast('DRESS DOT\'S GRANDDAUGHTER', 2200, 'Pieces are lent free. Hand it in from the banner.');
+    G.toast('DRESS ' + (o.guests ? o.guests[0].name : 'DOT\'S GRANDDAUGHTER'), 2200, 'Pieces are lent free. Hand it in from the banner.');
   };
-  SS.outfitMatches = function (G) { var o = G.styleGig.outfit; return G.styleGig.offer.likes.map(function (k) { return OUT_LIKES[k].test(o); }); };
+  SS.outfitMatches = function (G) { var o = G.styleGig.outfit; return G.styleGig.likes.map(function (k) { return OUT_LIKES[k].test(o); }); };
   SS.handInOutfit = function (G) {
-    var m = SS.outfitMatches(G), n = m.filter(Boolean).length, hearts = Math.max(1, n), o = G.styleGig.offer;
-    var img = SS.figure(G, 'guest', 0, 0);
-    G.menu = { kind: 'gigdone', hearts: hearts, pay: G.mode === 'life' ? 250 : 0, missed: o.likes.filter(function (k, i) { return !m[i]; }), outfitImg: img, img: null };
+    var g = G.styleGig, o = g.offer, m = SS.outfitMatches(G), done = g.done.concat([{ m: m, likes: g.likes, img: SS.figure(G, 'guest', 0, 0) }]);
+    if (o.guests && g.idx + 1 < o.guests.length) { dressNext(G, o, g.idx + 1, done); G.toast('NOW ' + o.guests[g.idx + 1].name, 1800, 'Their look is handed in. One more to dress.'); return; }
+    var all = [], likes = []; done.forEach(function (q) { all = all.concat(q.m); likes = likes.concat(q.likes); });
+    var n = all.filter(Boolean).length, hearts = Math.max(1, Math.round(n * 3 / all.length));
+    G.menu = { kind: 'gigdone', hearts: hearts, pay: G.mode === 'life' ? 250 : 0, missed: likes.filter(function (k, i) { return !all[i]; }), outfitImg: done[done.length - 1].img, img: null };
   };
 
   // ---------- drawing: the knock over the front door, and the hall chat (visitor-v1) ----------
@@ -11697,9 +11732,9 @@ var SS = window.SS = window.SS || {};
     SS.drawHallVisitor(c, m.who, feet, t);   // the visitor at 3x with their prop (neighbors.js)
     SS.drawTopBar(G, W);
     // the dialog box: name tab, hearts and Friends; two lines at a time; then the ask with two choices
-    var lines = m.asking ? m.ask || ['Have you got time for a little job, dear?'] : m.lines.slice(m.i, m.i + 2), choices = m.asking ? ['I\'d love to!', 'Maybe another time'] : null;
-    if (m.asking && !m.story) lines = ['Have you got time for a little job, dear?'];
-    var bh = choices ? 84 : 62, by = H - bh - 4, name = CAST[m.who].name;
+    var lines = m.asking ? wrapAll(m.ask || ['Have you got time for a little job, dear?'], W - 30) : m.lines.slice(m.i, m.i + 2), choices = m.asking ? ['I\'d love to!', 'Maybe another time'] : null;
+    if (m.asking && !m.story) lines = wrapAll([m.who === 'dot' ? 'Have you got time for a little job, dear?' : 'Have you got time for a little job?'], W - 30);
+    var bh = choices ? 14 + lines.length * 13 + 42 : 62, by = H - bh - 4, name = CAST[m.who].name;   // the ask grows to fit its lines (Bigger text too)
     R(4, by, W - 8, bh, P.tray); R(4, by + bh - 1, W - 8, 1, P.trayEdge); c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(5, by + 1, W - 10, bh - 2); c.lineWidth = 1;
     c.font = '7px "Press Start 2P", monospace'; var tw = Math.ceil(c.measureText(name).width) + 14;
     R(10, by - 13, tw, 14, P.rose); R(10, by - 13, tw, 1, P.roseHi); txt(name, 17, by - 9, '#fff', 7);
@@ -11708,7 +11743,7 @@ var SS = window.SS = window.SS || {};
     SS.vt('Friends', tw + 66, by - 13, P.soft, 11);
     lines.forEach(function (l, i) { SS.vt(l, 14, by + 6 + i * 13, '#3b2430', 13); });
     if (choices) choices.forEach(function (ch, i) {
-      var cy = by + 34 + i * 20, sel = i === m.cur;
+      var cy = by + 10 + lines.length * 13 + i * 20, sel = i === m.cur;
       R(18, cy, W - 36, 17, sel ? '#fde3ea' : '#fbeedd'); R(18, cy + 16, W - 36, 1, P.trayEdge); if (sel) { c.strokeStyle = P.rose; c.strokeRect(18.5, cy + .5, W - 37, 16); c.fillStyle = P.rose; c.beginPath(); c.moveTo(24, cy + 4); c.lineTo(30, cy + 8.5); c.lineTo(24, cy + 13); c.closePath(); c.fill(); }
       SS.vt(ch, 36, cy + 2, P.ink, 13);
       hit(G, 18, cy - 1, W - 36, 19, function () { SS.visitPick(G, i); });
@@ -11761,6 +11796,212 @@ var SS = window.SS = window.SS || {};
     [[206, -26, 4], [213, -31, 4], [209, -38, 3]].forEach(function (l) { c.fillStyle = P.leafHi; c.beginPath(); c.ellipse(l[0], fl + l[1], l[2], l[2] * .5, .4, 0, 7); c.fill(); });
     return fl;
   }
+})();
+
+</script>
+<script>/* neighbors2.js */
+// Sarah's Sim: the other three neighbors' stories and sets (spec 008, part B; bible, Visitors, The block). Dot's is in
+// visitors.js; this adds Marco and Jules, Priya (with Biscuit) and Theo to the same cast, with the same four beats:
+// visits 1 to 3 are a chat and a story gig (250 coins), visit 2's gig unlocks the first piece of their set, visit 4 asks for
+// their home (one big gig, 600), and when it's done the rest of the set unlocks. The chat lines are a Claude draft from the
+// bible's beats. Outfit gigs dress them on the Style screen (visitors.js, SS.startOutfitGig).
+(function () {
+  var INK = 'rgba(59,36,48,.85)';
+  function add(def) { def.parts = def.parts || []; def.swatches = def.swatches || [{}]; def.spots = def.spots || []; SS.CATALOG.push(def); SS.DEF[def.id] = def; return def; }
+  function R(c, x, y, w, h, col) { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
+  function E(c, x, y, rx, ry, col) { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, Math.max(.5, rx), Math.max(.5, ry), 0, 0, 7); c.fill(); }
+  function legs(M, u0, v0, u1, v1, s, h, part) { [[u0, v0], [u1 - s, v0], [u0, v1 - s], [u1 - s, v1 - s]].forEach(function (q) { M.box(q[0], q[1], s, s, h, 0, part, { hi: false }); }); }
+
+  // ---------- Marco and Jules: soft nursery ----------
+  add({ id: 'crib', name: 'Crib', tab: 'beds', set: 'marco-jules', w: 2, d: 1, kind: 'floor', h: 30, price: 340,
+    parts: [['wood', 'wood'], ['sheet', 'fab']], swatches: [{ wood: '#fff1e2', sheet: '#bfe3ef' }, { wood: '#cf9d68', sheet: '#fde3ea' }, { wood: '#9cc1b6', sheet: '#fff6ea' }, { wood: '#e6d3b0', sheet: '#f3d38a' }],
+    draw: function (M) {
+      M.shadow(.05, .1, 1.9, .8);
+      legs(M, .08, .12, 1.92, .88, .07, 26, 'wood');
+      M.box(.1, .14, 1.8, .72, 4, 8, 'wood'); M.box(.14, .18, 1.72, .64, 3, 12, 'sheet');
+      M.box(.08, .12, 1.84, .05, 2, 26, 'wood'); M.box(.08, .83, 1.84, .05, 2, 24, 'wood');
+      M.spr(1, .85, 12, function (c) { for (var u = .2; u < 1.85; u += .14) { var a = M.p(u, .86, 0), b = M.p(u, .86, 12); R(c, a[0], b[1], 1, a[1] - b[1], M.ramp('wood')[2]); } }, [1, 14]);
+      if (M.props()) M.spr(1.5, .5, 15, function (c, x, y) { E(c, x, y - 3, 3, 3, '#c9a27a'); E(c, x - 2, y - 6, 1.5, 1.5, '#c9a27a'); E(c, x + 2, y - 6, 1.5, 1.5, '#c9a27a'); R(c, x - 1, y - 3, 1, 1, INK); R(c, x + 1, y - 3, 1, 1, INK); }, [.1, 8]);
+    } });
+  add({ id: 'baby-mobile', name: 'Mobile', tab: 'wall', set: 'marco-jules', w: 1, d: .3, kind: 'wall', mount: 30, h: 30, price: 120, moves: 'sway', anim: 24,
+    parts: [['arm', 'wood']], swatches: [{ arm: '#fff1e2' }, { arm: '#cf9d68' }, { arm: '#9cc1b6' }, { arm: '#e46f8b' }],
+    draw: function (M, t) {
+      M.box(.45, 0, .1, .25, 2, 26, 'arm');
+      M.spr(.5, .3, 26, function (c, x, y) {
+        var sw = Math.sin((t || 0) / 4) * 2; R(c, x - 8, y, 16, 1, M.ramp('arm')[1]);
+        [[-8, 10, '#f3d38a', 'star'], [0, 14, '#fff6ea', 'cloud'], [8, 9, '#bfe3ef', 'moon']].forEach(function (q) { var px = x + q[0] + sw * (q[0] ? 1 : -1) * .5; R(c, px, y, 1, q[1], 'rgba(59,36,48,.4)'); if (q[3] === 'cloud') { E(c, px, y + q[1] + 2, 4, 2, q[2]); E(c, px - 2, y + q[1] + 1, 2, 2, q[2]); } else { R(c, px - 2, y + q[1], 4, 4, q[2]); R(c, px - 1, y + q[1] - 1, 2, 6, q[2]); } });
+      }, [.3, 20]);
+    } });
+  add({ id: 'rocking-chair', name: 'Rocking chair', tab: 'seating', set: 'marco-jules', w: 1, d: 1, kind: 'floor', h: 36, price: 260, use: 'chair', seat: 13, nap: true,
+    parts: [['wood', 'wood'], ['cushion', 'fab']], swatches: [{ wood: '#fff1e2', cushion: '#bfe3ef' }, { wood: '#8e5a37', cushion: '#f39bb0' }, { wood: '#cf9d68', cushion: '#f3d38a' }, { wood: '#9cc1b6', cushion: '#fff6ea' }],
+    draw: function (M) {
+      M.shadow(.15, .1, .7, .8);
+      [.18, .76].forEach(function (u) { M.spr(u + .03, .5, 0, function (c) { var a = M.p(u, .05, 2), b = M.p(u, .95, 2), m = M.p(u, .5, -2); c.strokeStyle = M.ramp('wood')[2]; c.lineWidth = 2; c.beginPath(); c.moveTo(a[0], a[1]); c.quadraticCurveTo(m[0], m[1] + 4, b[0], b[1]); c.stroke(); c.lineWidth = 1; }, [.5, 4]); });
+      legs(M, .18, .2, .82, .8, .06, 12, 'wood');
+      M.box(.16, .2, .68, .62, 3, 12, 'wood'); M.box(.2, .24, .6, .54, 2, 15, 'cushion');
+      M.box(.16, .16, .68, .08, 22, 14, 'wood');
+      M.spr(.5, .2, 18, function (c, x, y) { for (var k = -2; k <= 2; k++) R(c, x + k * 3, y - 14, 1, 14, M.ramp('wood')[2]); }, [.35, 16]);
+    } });
+  add({ id: 'cloud-rug', name: 'Cloud rug', tab: 'rugs', set: 'marco-jules', w: 2, d: 2, kind: 'rug', h: 1, price: 160,
+    parts: [['rug', 'fab']], swatches: [{ rug: '#fff6ea' }, { rug: '#bfe3ef' }, { rug: '#fde3ea' }, { rug: '#f3e6d6' }],
+    draw: function (M) {
+      M.spr(1, 1, 0, function (c) {
+        var Rr = M.ramp('rug');
+        [[1, 1, 18, 9], [.55, .9, 10, 6], [1.45, 1.05, 11, 6], [1, .6, 10, 5], [1.05, 1.4, 11, 5]].forEach(function (q) { var p = M.p(q[0], q[1], 1); E(c, p[0], p[1] + 1, q[2], q[3], 'rgba(59,36,48,.18)'); });
+        [[1, 1, 18, 9], [.55, .9, 10, 6], [1.45, 1.05, 11, 6], [1, .6, 10, 5], [1.05, 1.4, 11, 5]].forEach(function (q) { var p = M.p(q[0], q[1], 1); E(c, p[0], p[1], q[2], q[3], Rr[1]); });
+        var t = M.p(.9, .8, 1); E(c, t[0], t[1], 6, 2, Rr[0]);
+      }, [1, 2]);
+    } });
+
+  // ---------- Theo: artist loft ----------
+  add({ id: 'loft-easel', name: 'Studio easel', tab: 'decor', set: 'theo', w: 1, d: 1, kind: 'floor', h: 58, price: 220,
+    parts: [['wood', 'wood']], swatches: [{ wood: '#cf9d68' }, { wood: '#8e5a37' }, { wood: '#fff1e2' }, { wood: '#3b3236' }],
+    draw: function (M) {
+      M.eshadow(.5, .55, 9);
+      M.spr(.5, .5, 0, function (c, x, y) {
+        var W = M.ramp('wood');
+        SS.line(c, [x - 8, y], [x - 1, y - 54], W[2]); SS.line(c, [x + 8, y], [x + 1, y - 54], W[2]); SS.line(c, [x, y + 2], [x, y - 50], W[1]);
+        R(c, x - 11, y - 20, 22, 2, W[1]);
+        R(c, x - 10, y - 46, 20, 26, '#fff6ea'); c.strokeStyle = INK; c.strokeRect(x - 10.5, y - 46.5, 21, 27);
+        E(c, x - 3, y - 36, 5, 4, '#7fa7a0'); E(c, x + 4, y - 30, 4, 3, '#e46f8b'); R(c, x - 8, y - 26, 16, 3, '#f3d38a');
+      }, [.3, 58]);
+    } });
+  add({ id: 'splatter-rug', name: 'Paint-splattered rug', tab: 'rugs', set: 'theo', w: 2, d: 2, kind: 'rug', h: 1, price: 130,
+    parts: [['rug', 'fab']], swatches: [{ rug: '#f3e6d6' }, { rug: '#e6d3b0' }, { rug: '#d6e4f3' }, { rug: '#3b3236' }],
+    draw: function (M) {
+      var r = M.box(.1, .1, 1.8, 1.8, 1, 0, 'rug');
+      M.on(r, function (c) { var cols = ['#e46f8b', '#7fa7a0', '#f3d38a', '#4f6a9e', '#e8862e']; for (var i = 0; i < 14; i++) { var p = M.p(.25 + ((i * 37) % 15) / 10, .25 + ((i * 53) % 15) / 10, 1); E(c, p[0], p[1], 1.5 + (i % 3), 1 + (i % 2), cols[i % 5]); } });
+    } });
+  add({ id: 'hanging-gallery', name: 'Hanging gallery wall', tab: 'wall', set: 'theo', w: 2, d: .12, kind: 'wall', mount: 20, h: 34, price: 240,
+    parts: [['frames', 'wood']], swatches: [{ frames: '#2f2228' }, { frames: '#fff1e2' }, { frames: '#cf9d68' }, { frames: '#e7bb4f' }],
+    draw: function (M) {
+      M.box(.02, 0, 1.96, .04, 1, 32, 'frames');
+      [[.1, .6, 14, 30, '#7fa7a0', '#f3d38a'], [.7, 1.3, 10, 30, '#e46f8b', '#4f6a9e'], [1.4, 1.9, 16, 30, '#f3d38a', '#e8862e'], [.25, .55, 0, 11, '#4f6a9e', '#fff6ea'], [1.45, 1.8, 2, 13, '#e8862e', '#7fa7a0']].forEach(function (q) {
+        M.box(q[0], 0, q[1] - q[0], .06, q[3] - q[2], q[2], 'frames');
+        M.spr((q[0] + q[1]) / 2, .07, q[2] + 2, function (c) { var a = M.p(q[0] + .05, .07, q[3] - 2), b = M.p(q[1] - .05, .07, q[3] - 2), d = M.p(q[0] + .05, .07, q[2] + 2), e = M.p(q[1] - .05, .07, q[2] + 2); c.fillStyle = q[4]; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.lineTo(e[0], e[1]); c.lineTo(d[0], d[1]); c.fill(); E(c, (a[0] + e[0]) / 2, (a[1] + e[1]) / 2, 3, 2.4, q[5]); }, [(q[1] - q[0]) / 2, q[3] - q[2]]);
+      });
+      M.spr(1, .05, 32, function (c) { [.35, 1, 1.65].forEach(function (u) { var a = M.p(u, .05, 33), b = M.p(u, .05, 30); SS.line(c, a, b, INK); }); }, [1, 2]);
+    } });
+  add({ id: 'loft-daybed', name: 'Loft daybed', tab: 'beds', set: 'theo', w: 2, d: 1, kind: 'floor', h: 24, price: 420, use: 'bed', nap: true,
+    parts: [['frame', 'metal'], ['bedding', 'fab']], swatches: [{ frame: '#3b3236', bedding: '#e8862e' }, { frame: '#fff1e2', bedding: '#7fa7a0' }, { frame: '#c78f3e', bedding: '#e46f8b' }, { frame: '#3b3236', bedding: '#f3e6d6' }],
+    draw: function (M) {
+      M.shadow(.05, .05, 1.9, .9);
+      legs(M, .08, .1, 1.92, .9, .06, 8, 'frame');
+      M.box(.06, .08, 1.88, .82, 6, 8, 'bedding');
+      M.box(.06, .08, 1.88, .1, 22, 0, 'frame'); M.box(.06, .08, .08, .82, 18, 0, 'frame'); M.box(1.86, .08, .08, .82, 18, 0, 'frame');
+      [[.3, '#f3d38a'], [.75, '#e46f8b'], [1.3, '#7fa7a0']].forEach(function (q) { M.box(q[0], .2, .36, .18, 8, 14, q[1], { tex: 'fab' }); });
+    } });
+
+  // ---------- Priya: cozy calm ----------
+  add({ id: 'blackout-curtains', name: 'Blackout curtains', tab: 'wall', set: 'priya', w: 2, d: .2, kind: 'wall', mount: 4, h: 46, price: 180, window: true,
+    parts: [['fabric', 'fab']], swatches: [{ fabric: '#3d4a6b' }, { fabric: '#3d6b5c' }, { fabric: '#5d4060' }, { fabric: '#2f2228' }],
+    draw: function (M) {
+      M.box(-.05, 0, 2.1, .1, 2, 44, '#3b3236');
+      M.box(0, .05, .45, .1, 42, 2, 'fabric'); M.box(1.55, .05, .45, .1, 42, 2, 'fabric');
+      M.spr(1, .1, 2, function (c) { var F = M.ramp('fabric'); [.12, .3, 1.68, 1.86].forEach(function (u) { SS.line(c, M.p(u, .15, 2), M.p(u, .15, 42), F[2]); }); }, [1, 42]);
+    } });
+  add({ id: 'calm-reading-chair', name: 'Calm reading chair', tab: 'seating', set: 'priya', w: 1, d: 1, kind: 'floor', h: 34, price: 300, use: 'chair', seat: 13, nap: true,
+    parts: [['fabric', 'fab'], ['legs', 'wood']], swatches: [{ fabric: '#9cc1b6', legs: '#cf9d68' }, { fabric: '#c8a6d8', legs: '#fff1e2' }, { fabric: '#3d4a6b', legs: '#8e5a37' }, { fabric: '#f3e6d6', legs: '#55311d' }],
+    draw: function (M) {
+      M.shadow(.08, .08, .84, .84);
+      legs(M, .14, .14, .86, .86, .06, 6, 'legs');
+      M.box(.1, .12, .8, .76, 8, 6, 'fabric'); M.box(.14, .2, .72, .6, 4, 14, 'fabric');
+      M.box(.1, .1, .8, .16, 26, 6, 'fabric'); M.box(.1, .1, .14, .78, 14, 6, 'fabric'); M.box(.76, .1, .14, .78, 14, 6, 'fabric');
+      if (M.props()) M.box(.3, .35, .4, .3, 4, 18, '#fff6ea', { tex: 'fab' });
+    } });
+  add({ id: 'tea-cart', name: 'Tea cart', tab: 'tables', set: 'priya', w: 1, d: 1, kind: 'floor', h: 30, top: 24, price: 200, spots: [[.5, .5]],
+    parts: [['frame', 'metal'], ['shelf', 'wood']], swatches: [{ frame: '#c78f3e', shelf: '#fff1e2' }, { frame: '#3b3236', shelf: '#cf9d68' }, { frame: '#9cc1b6', shelf: '#fff6ea' }, { frame: '#e46f8b', shelf: '#fff1e2' }],
+    draw: function (M, t, free) {
+      M.shadow(.1, .15, .8, .7);
+      legs(M, .12, .18, .88, .82, .04, 24, 'frame');
+      M.box(.1, .16, .8, .68, 2, 6, 'shelf'); M.box(.1, .16, .8, .68, 2, 22, 'shelf');
+      M.spr(.12, .82, 0, function (c, x, y) { E(c, x, y - 2, 3, 3, '#3b2430'); E(c, x, y - 2, 1, 1, '#8e8a90'); }, [.1, 4]);
+      if (M.props() && (!free || free(0))) M.spr(.5, .5, 24, function (c, x, y) { E(c, x - 2, y - 4, 5, 4, '#fff6ea'); R(c, x + 2, y - 6, 4, 2, '#fff6ea'); R(c, x - 3, y - 9, 3, 2, '#fff6ea'); R(c, x + 6, y - 2, 3, 2, '#e46f8b'); }, [.2, 10]);
+      if (M.props()) M.spr(.5, .5, 8, function (c, x, y) { [['#9cc1b6', -6], ['#f3d38a', 0], ['#e46f8b', 5]].forEach(function (q) { R(c, x + q[1], y - 5, 4, 5, q[0]); R(c, x + q[1], y - 6, 4, 1, '#fff6ea'); }); }, [.3, 6]);
+    } });
+  add({ id: 'biscuit-bed', name: 'Dog bed for Biscuit', tab: 'decor', set: 'priya', w: 1, d: 1, kind: 'floor', h: 12, price: 90,
+    parts: [['bed', 'fab'], ['cushion', 'fab']], swatches: [{ bed: '#c96f45', cushion: '#f3e6d6' }, { bed: '#4f6a9e', cushion: '#f3d38a' }, { bed: '#7fa7a0', cushion: '#fff6ea' }, { bed: '#e46f8b', cushion: '#fde3ea' }],
+    draw: function (M) {
+      M.eshadow(.5, .55, 11);
+      M.box(.1, .15, .8, .7, 7, 0, 'bed'); M.box(.18, .23, .64, .54, 3, 4, 'cushion');
+      if (M.props()) M.spr(.65, .45, 7, function (c, x, y) { R(c, x - 3, y - 2, 7, 2, '#f7f3ea'); R(c, x - 4, y - 3, 2, 4, '#f7f3ea'); R(c, x + 3, y - 3, 2, 4, '#f7f3ea'); }, [.1, 4]);
+    } });
+
+  // ---------- the stories (Claude draft lines from the bible's beats) ----------
+  var V = SS.VISITORS;
+  V['marco-jules'] = {
+    name: 'MARCO & JULES', rel: 'The couple next door', short: 'Marco and Jules', they: true,
+    story: [
+      { lines: ['Hi! Sorry, we\'re behind the boxes. I\'m Marco,', 'this is Jules. We just moved in next door.', 'We\'ve been living out of boxes for a month.', 'We can\'t even find the couch.'],
+        ask: ['Could you make us one cozy corner to sit in?', 'Just one spot that feels like home.'],
+        gig: { kind: 'room', ask: 'One cozy corner to sit in, finally', where: 'Behind their wall of boxes', w: 5, d: 4, floor: 'planks', paper: 'cream', likes: ['seating', 'rug', 'lights'] } },
+      { lines: ['We sat in that corner every night this week.', 'Jules says it\'s the first time it felt like', 'we live here now. So, about the rest of it.'],
+        ask: ['Would you do the whole living room? A real', '"we live here now" room.'],
+        gig: { kind: 'room', ask: 'A "we live here now" living room', where: 'Their front room', w: 6, d: 5, floor: 'planks', paper: 'sage', likes: ['seating', 'table', 'art'] },
+        unlock: ['cloud-rug'] },
+      { lines: ['Nothing fits Jules anymore, and Marco only', 'owns band shirts. The baby shower is soon.', 'We need to look like grown-ups. Ish.'],
+        ask: ['Would you dress us both? Comfy for Jules,', 'and a dad look for Marco.'],
+        gig: { kind: 'outfit', ask: 'Comfy for Jules, a dad look for Marco', where: 'For the baby shower',
+          guests: [{ who: 'jules', name: 'JULES', likes: ['comfy', 'comfy-shoes', 'color'] }, { who: 'marco', name: 'MARCO', likes: ['warm', 'comfy-shoes', 'dark'] }] } },
+      { lines: ['The baby\'s coming in a few weeks!', 'And the nursery is still a room full of boxes.', 'We\'re a little bit panicking.'],
+        ask: ['Would you come over and make the nursery?', 'And maybe help us unpack the rest?'],
+        gig: { kind: 'room', ask: 'The nursery, and the last boxes unpacked', where: 'Their nursery', w: 6, d: 5, floor: 'planks', paper: 'cream', likes: ['soft', 'rug', 'lights'], pay: 600, home: true },
+        unlock: ['crib', 'baby-mobile', 'rocking-chair'] }
+    ],
+    pool: ['Jules found the couch. It was in the bathroom.', 'We painted the nursery door yellow.', 'Marco is learning lullabies on the guitar.', 'Your cats stared at us through the window. We waved.', 'We finally unpacked the last box. It was mugs.', 'The baby kicks whenever the music\'s on.', 'Marco built the crib backward. Twice.', 'We hung your picture over the couch.'],
+    gift: 'Marco and Jules brought you a little plant.'
+  };
+  V.priya = {
+    name: 'PRIYA', rel: 'The nurse with Biscuit', short: 'Priya',
+    story: [
+      { lines: ['BISCUIT! Oh no, I\'m so sorry. He got loose', 'and ran straight into your yard. I\'m Priya,', 'from down the street. He thinks your yard is his.', 'Louie grumbled at him. Ralph just... left.'],
+        ask: ['He\'s never had a proper bed. Would you', 'make him a spot of his own?'],
+        gig: { kind: 'room', ask: 'A spot for Biscuit to curl up', where: 'Her living room, Biscuit\'s favorite', w: 4, d: 4, floor: 'planks', paper: 'honey', likes: ['soft', 'rug', 'warm'] } },
+      { lines: ['Biscuit sleeps in it every day now. Thank you.', 'I work nights in the ER, and I realized', 'I own scrubs and one sad sweatshirt.'],
+        ask: ['Would you help me look like a person on my', 'days off? Anything that isn\'t scrubs.'],
+        gig: { kind: 'outfit', ask: 'Off-duty clothes that aren\'t scrubs', where: 'For her days off', guests: [{ who: 'priya', name: 'PRIYA', likes: ['comfy', 'color', 'comfy-shoes'] }] },
+        unlock: ['biscuit-bed'] },
+      { lines: ['After a night shift my head is so loud.', 'I get home at seven in the morning and I', 'can\'t switch off. Biscuit tries his best.'],
+        ask: ['Could you make me a calm corner for winding', 'down after work?'],
+        gig: { kind: 'room', ask: 'A calm corner to wind down after a night shift', where: 'Her bedroom window', w: 5, d: 4, floor: 'planks', paper: 'sage', likes: ['cool', 'soft', 'lights'] } },
+      { lines: ['I slept eight hours! In a row! It was that', 'corner. So I\'m going to be greedy.', 'The rest of my bedroom is a mess.'],
+        ask: ['Would you do the whole bedroom, and a', 'little reading nook? I\'d owe you forever.'],
+        gig: { kind: 'room', ask: 'A calm bedroom and a reading nook', where: 'Priya\'s bedroom', w: 6, d: 5, floor: 'planks', paper: 'sage', likes: ['bed', 'books', 'cool'], pay: 600, home: true },
+        unlock: ['blackout-curtains', 'calm-reading-chair', 'tea-cart'] }
+    ],
+    pool: ['Biscuit learned to sit. Mostly.', 'Long shift. Very long shift. I\'m fine!', 'Biscuit says hi to Louie. Louie does not.', 'I made tea and actually drank it hot.', 'The ER had a cat in today. Not as cute as yours.', 'Biscuit ate a sock. He\'s fine. The sock is not.', 'I read a whole chapter before bed!', 'Your yard smells like flowers. Biscuit agrees.'],
+    gift: 'Priya brought you flowers on her way home from work.'
+  };
+  V.theo = {
+    name: 'THEO', rel: 'The painter on the corner', short: 'Theo',
+    story: [
+      { lines: ['Oh. Hi. I\'m Theo, I paint, on the corner.', 'Sorry. I practiced this. I\'m selling at the', 'market this weekend, my first time, and', 'I don\'t know what painters wear. To be seen.'],
+        ask: ['Would you help me pick an outfit for the', 'market? Something that says "buy my art"?'],
+        gig: { kind: 'outfit', ask: 'An outfit for selling paintings at the market', where: 'For the weekend market', guests: [{ who: 'theo', name: 'THEO', likes: ['color', 'comfy-shoes', 'hat'] }] } },
+      { lines: ['I sold four paintings. Four! People talked', 'to me and I talked back. Mostly about my', 'plants, but still. Now I want to paint more.'],
+        ask: ['Could you set me up a spot by the window to', 'paint in? The light there is perfect.'],
+        gig: { kind: 'room', ask: 'A spot by the window to paint in', where: 'His tiny studio', w: 4, d: 4, floor: 'planks', paper: 'cream', likes: ['art', 'lights', 'plants'] },
+        unlock: ['splatter-rug'] },
+      { lines: ['I got into an art show. A real one, with', 'wine in little cups. Opening night is Friday.', 'I might actually faint.'],
+        ask: ['Would you dress me for opening night?', 'Something sharp. I\'ll try not to faint in it.'],
+        gig: { kind: 'outfit', ask: 'A sharp outfit for opening night', where: 'For his first art show', guests: [{ who: 'theo', name: 'THEO', likes: ['dark', 'dressy', 'warm'] }] } },
+      { lines: ['The show went well. Someone wants to visit', 'my studio to see more work. My studio is', 'paint, plants and a mattress on the floor.'],
+        ask: ['Would you turn it into a loft I could show', 'people? I\'ll paint you something, I promise.'],
+        gig: { kind: 'room', ask: 'His studio into a gallery-ready loft', where: 'Theo\'s loft', w: 6, d: 6, floor: 'planks', paper: 'lilac', likes: ['art', 'seating', 'lights'], pay: 600, home: true },
+        unlock: ['loft-easel', 'hanging-gallery', 'loft-daybed'] }
+    ],
+    pool: ['I talked to a stranger today. On purpose.', 'My fern has a name now. It\'s Gerald.', 'I painted your cats from memory. Badly.', 'Someone bought the blue one!', 'I\'m trying a new color. It\'s called "brave".', 'The light was perfect this morning.', 'I hung one of mine by the window. Like you said.', 'I bought a second plant. Gerald seems jealous.'],
+    gift: 'Theo brought you a tiny painting of your home.'
+  };
+  SS.STORY_ORDER = ['dot', 'marco-jules', 'priya', 'theo'];
+
+  // ---------- the looks of the people she dresses in outfit gigs ----------
+  SS.GUEST_LOOKS = {
+    jules: { look: { face: 'oval', eyes: 'lashes', eye: 3, nose: 'button', lips: 'smile', lip: 2, build: 'curvy', skin: 4, blush: true }, outfit: { hair: 'curls', shade: 1, top: { id: 'orange-rocks-tee', sw: 0 }, bottom: { id: 'straight-jeans', sw: 0 } } },
+    marco: { look: { face: 'square', eyes: 'round', eye: 1, nose: 'straight', lips: 'smile', lip: 1, build: 'broad', skin: 3 }, outfit: { hair: 'fade', shade: 0, top: { id: 'orange-rocks-tee', sw: 1 }, bottom: { id: 'straight-jeans', sw: 1 } } },
+    theo: { look: { face: 'long', eyes: 'round', eye: 2, nose: 'straight', lips: 'smile', lip: 3, build: 'slim', skin: 1, freckles: true }, outfit: { hair: 'shag', shade: 2, top: { id: 'orange-rocks-tee', sw: 2 }, bottom: { id: 'straight-jeans', sw: 2 } } },
+    priya: { look: { face: 'oval', eyes: 'lashes', eye: 4, nose: 'button', lips: 'smile', lip: 2, build: 'slim', skin: 5 }, outfit: { hair: 'topknot', shade: 0, top: { id: 'orange-rocks-tee', sw: 3 }, bottom: { id: 'straight-jeans', sw: 0 } } }
+  };
 })();
 
 </script>

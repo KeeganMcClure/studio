@@ -14,6 +14,7 @@
     theo: { name: 'THEO', she: 'HE', rel: 'The painter on the corner' },
     priya: { name: 'PRIYA', she: 'SHE', rel: 'The nurse with Biscuit' }
   };
+  WHO['marco-jules'] = WHO.mj;   // their story's gigs use the visitor key (spec 008, part B)
   // ordinary room gigs (a Claude default pool): who, the ask, where, the room's size, floor and paper, and three likes
   var POOL = [
     { who: 'dot', ask: 'A reading corner that feels like fall', where: 'Her sunroom, by the big windows', w: 5, d: 5, floor: 'planks', paper: 'honey', likes: ['plants', 'warm', 'books'] },
@@ -106,7 +107,7 @@
     var c = G.c; R(x, y, w, h, '#3b2430'); R(x + 1, y + 1, w - 2, h - 2, '#cfe3d3');
     if (who === 'dot') { c.save(); c.beginPath(); c.rect(x + 1, y + 1, w - 2, h - 2); c.clip(); var S = Math.max(1, Math.floor((w - 4) / 20)); SS.drawDot(c, x + Math.round((w - 20 * S) / 2), y + 3, S, G.t, true); c.restore(); return; }
     // the others' faces from neighbors-v1: Marco and Jules side by side
-    var faces = { mj: ['marco', 'jules'], theo: ['theo'], priya: ['priya'] }[who] || []; c.save(); c.beginPath(); c.rect(x + 1, y + 1, w - 2, h - 2); c.clip();
+    var faces = { mj: ['marco', 'jules'], 'marco-jules': ['marco', 'jules'], theo: ['theo'], priya: ['priya'] }[who] || []; c.save(); c.beginPath(); c.rect(x + 1, y + 1, w - 2, h - 2); c.clip();
     faces.forEach(function (f, i) { var S = Math.max(1, Math.floor((w - 4) / 20 / faces.length * 2) / 2); SS.drawNeighbor(c, f, x + Math.round((w - 20 * S * faces.length) / 2) + i * 20 * S, y + 3, S, G.t, {}); });
     c.restore();
   }
@@ -136,6 +137,7 @@
   SS.gigOfferPress = function (G, k) { var m = G.menu; if (k === 'left') m.cur = (m.cur + m.offers.length - 1) % m.offers.length; if (k === 'right') m.cur = (m.cur + 1) % m.offers.length; if (k === 'a') SS.acceptGig(G, m.offers[m.cur]); if (k === 'b') G.menu = null; };
   // the banner while she designs (gig-v1, middle): who it's for, the ask, the likes ticking off, Hand in
   SS.drawGigBanner = function (G, W) {
+    if (G.gig.outfit) return;   // an outfit gig has its own banner on the Style screen
     var c = G.c, g = G.gig, o = g.offer, m = SS.gigMatches(G), x = 4, y = 4, w = W - 32, h = 50;
     R(x + 2, y + 3, w, h, 'rgba(34,23,31,.35)'); R(x, y, w, h, P.tray); c.strokeStyle = P.rose; c.strokeRect(x + .5, y + .5, w - 1, h - 1);
     portrait(G, o.who, x + 4, y + 4, 26, 26);

@@ -204,7 +204,7 @@
     ['#8a8288', '#6f686e', '#575157', '#403b40'], ['#bcb6ba', '#a19aa0', '#857f85', '#69636a'], ['#e9e5e8', '#d6d0d4', '#bcb5bb', '#9d969d'], ['#d9737b', '#b9505a', '#8e3a44', '#682a32']];
   var PEOPLE = SS.STYLE_PEOPLE = { sarah: 'SARAH', keegan: 'KEEGAN' };
   SS.madePeople = function (G) { return G.save.people || (G.save.people = []); };
-  SS.personName = function (G, who) { if (PEOPLE[who]) return PEOPLE[who]; if (who === 'guest') return 'HER GRANDDAUGHTER'; if (who === 'draft') return 'NEW PERSON'; var p = SS.madePeople(G).filter(function (q) { return q.id === who; })[0]; return p ? p.name.toUpperCase() : who.toUpperCase(); };
+  SS.personName = function (G, who) { if (PEOPLE[who]) return PEOPLE[who]; if (who === 'guest') return (G.styleGig && G.styleGig.name) || 'HER GRANDDAUGHTER'; if (who === 'draft') return 'NEW PERSON'; var p = SS.madePeople(G).filter(function (q) { return q.id === who; })[0]; return p ? p.name.toUpperCase() : who.toUpperCase(); };
   SS.styleWho = function (G) { return Object.keys(PEOPLE).concat(SS.madePeople(G).map(function (q) { return q.id; })); };
   // a person's look: Sarah's and Keegan's own faces (bible, Homes and people), or a made person's parts (spec 003, creator.js)
   var LOOKS = {
@@ -1165,7 +1165,7 @@
     if (G.styleGig) drawOutfitBanner(G, W);
     else hit(G, W / 2 - nw / 2 - 4, cy - 2, nw + 8, 19, function () { m.list = !m.list; m.listCur = Math.max(0, SS.styleWho(G).indexOf(m.who)); });
     R(W - 56, cy, 22, 15, '#fff6ea'); R(W - 56, cy + 14, 22, 1, P.trayEdge); SS.heart(W - 48, cy + 5, P.rose);
-    hit(G, W - 58, cy - 2, 24, 19, function () { if (!G.styleGig) { m.favs = { cur: 0 }; m.list = false; } else G.toast('IT\'S DOT\'S LOOK', 1400, 'Favorites are for your own people.'); });
+    hit(G, W - 58, cy - 2, 24, 19, function () { if (!G.styleGig) { m.favs = { cur: 0 }; m.list = false; } else G.toast('IT\'S THEIR LOOK', 1400, 'Favorites are for your own people.'); });
     R(W - 30, cy, 22, 15, '#fff6ea'); R(W - 30, cy + 14, 22, 1, P.trayEdge); R(W - 24, cy + 5, 10, 7, P.ink); R(W - 21, cy + 3, 4, 2, P.ink); R(W - 21, cy + 6, 4, 4, '#fff6ea'); R(W - 20, cy + 7, 2, 2, P.ink);
     hit(G, W - 32, cy - 2, 24, 19, function () { SS.styleSnap(G); });
     // ---------- the wardrobe tray ----------
@@ -1434,8 +1434,8 @@
   function drawOutfitBanner(G, W) {
     var c = G.c, R = SS.R, txt = SS.txt, g = G.styleGig, o = g.offer, m = SS.outfitMatches(G), x = 4, y = 44, w = W - 8, h = 30;
     R(x + 2, y + 3, w, h, 'rgba(34,23,31,.35)'); R(x, y, w, h, P.tray); c.strokeStyle = P.rose; c.strokeRect(x + .5, y + .5, w - 1, h - 1);
-    txt('FOR DOT', x + 6, y + 4, P.soft, 4); SS.vt(o.ask.length > 40 ? o.ask.slice(0, 39) + '…' : o.ask, x + 40, y, P.ink, 11);
-    var tx = x + 6; o.likes.forEach(function (k, i) { c.font = '10px "VT323", monospace'; var tw = Math.ceil(c.measureText(SS.OUTFIT_LIKES[k].label).width) + 12; R(tx, y + 15, tw, 10, m[i] ? '#e8f3dd' : P.cell); if (m[i]) SS.check(tx + 1, y + 16, '#437a47'); SS.vt(SS.OUTFIT_LIKES[k].label, tx + 9, y + 14, m[i] ? '#437a47' : P.soft, 10); tx += tw + 3; });
+    var forT = 'FOR ' + (g.name || (o.who && SS.VISITORS[o.who] ? SS.VISITORS[o.who].name : 'DOT')), fx = x + 10 + SS.tw(forT, 4), ask = o.ask; txt(forT, x + 6, y + 4, P.soft, 4); while (ask.length > 8 && SS.vtw(ask, 11) > x + w - 6 - fx) ask = ask.slice(0, -2).replace(/…$/, '') + '…'; SS.vt(ask, fx, y, P.ink, 11);   // who it's for, then the ask cut to fit
+    var tx = x + 6; g.likes.forEach(function (k, i) { c.font = '10px "VT323", monospace'; var tw = Math.ceil(c.measureText(SS.OUTFIT_LIKES[k].label).width) + 12; R(tx, y + 15, tw, 10, m[i] ? '#e8f3dd' : P.cell); if (m[i]) SS.check(tx + 1, y + 16, '#437a47'); SS.vt(SS.OUTFIT_LIKES[k].label, tx + 9, y + 14, m[i] ? '#437a47' : P.soft, 10); tx += tw + 3; });
     R(x + w - 54, y + 14, 50, 12, P.rose); R(x + w - 54, y + 25, 50, 1, P.roseSh); txt('HAND IN', x + w - 29, y + 17, '#fff', 5, 'center');
     SS.hit(G, x + w - 56, y + 12, 54, 16, function () { SS.handInOutfit(G); });
   }

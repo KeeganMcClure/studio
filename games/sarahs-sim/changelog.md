@@ -2,6 +2,57 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 2, 2026: visitors, part B: Marco and Jules, Priya and Theo (Dev)
+
+Spec 008 part B for the other three neighbors (Dot's was built Nov 28), with the bible's The block beats. This was waiting on a playtest of Dot's story; Keegan's call on Dec 2 was to keep building and test it all at the end.
+
+### What was built
+
+- **Three more stories, four visits each**, from the bible's beats. The chat lines are a Claude draft, like Dot's.
+  - **Marco and Jules:**
+    1. a cozy corner behind the boxes;
+    2. a "we live here now" living room;
+    3. outfits for the baby shower (Jules, then Marco);
+    4. the nursery, as their home redo.
+  - **Priya:**
+    1. Biscuit runs into the yard, and she asks for a spot for him (Louie grumbles, Ralph leaves);
+    2. off-duty clothes that aren't scrubs;
+    3. a calm corner for after night shifts;
+    4. a calm bedroom and reading nook.
+  - **Theo:**
+    1. an outfit for selling at the market;
+    2. a painting spot by his window;
+    3. a sharp outfit for opening night;
+    4. his studio into a gallery-ready loft.
+  - Visits 1 to 3 pay 250 coins and the home pays 600, as with Dot. Sandbox plays them for no coins.
+- **Their sets**, 12 new pieces drawn in code:
+  - **Soft nursery:** a crib with a teddy, a mobile, a rocking chair, a cloud rug.
+  - **Artist loft:** a studio easel, a paint-splattered rug, a hanging gallery wall, a loft daybed.
+  - **Cozy calm:** blackout curtains, a calm reading chair, a tea cart, a dog bed for Biscuit.
+  - Visit 2's gig unlocks the first piece, and the finished home unlocks the rest. Sandbox has them all.
+- **Outfit gigs dress the neighbors themselves**, each with their own look. Marco and Jules's gig dresses Jules, then Marco, and the hearts count both.
+  - New likes for outfits: comfy, dark colors, dressed up, a hat.
+  - The banner says who it's for.
+- **Pacing** (a Claude default):
+  - Dot comes first.
+  - Each next neighbor starts once the one before has done their first gig, in this order: Dot, Marco and Jules, Priya, Theo.
+  - There's one story visit a day in all, and the one furthest behind goes first.
+  - After their stories, they drop by about every other day with an ordinary gig of their own.
+- **Moments:** every neighbor's story finished fires once all four homes are done. All four households come to parties once she's met them.
+- **Chat lines wrap to the dialog box**, with Bigger text too, and the ask's box grows to fit. Before, a long line could run past the right edge.
+- New check: `stories (spec 008 B)` in `npm run check`. Two older checks were updated: the starting catalog counts leave out the new sets, and Dot's chat may take one more press now that it wraps.
+
+### Deviations from the spec
+
+- **Biscuit runs into the yard in the chat's words**, not on the map. The neighbors don't walk outside yet. The street (part C) comes next.
+- **The redo of their homes opens straight from visit 4's ask**, as with Dot. The street, where she'd knock on their door, is part C.
+
+### What is left
+
+- Part C, the street.
+- Part D, real friends and family: waits on Keegan's list.
+- Part E's Invite over.
+
 ## Dec 2, 2026: the memory book, part D: the reward pieces (Dev)
 
 Spec 007 part D, with the bible's rewards table (a Claude draft).
