@@ -18,6 +18,7 @@ Keegan's call, Nov 24: work the list top to bottom, switching games as it goes. 
    Part A and the cover merged Nov 24 (PR #216). Keegan's call, Nov 25: no phone notes on part A, since there isn't enough to play yet; part B goes ahead without them, and his first phone notes come after part B. Parts B to D still wait on the Designer's mockups for their "To draw" screens (Fights, Bag, Map screen, Notebook, Hideout, Attack, Death).
    Part B's town (sections, clock, night, searching, locks) built Nov 25, ahead of the mockups by Keegan's call. The rest of part B waits for the Bag, Map screen and Notebook mockups.
    Part B done Dec 3, 2026: the Bag, items and crafting, the Notebook and the Map screen merged to Dev; Keegan's first phone notes can come now. Parts C and D wait on the Designer's Fights, Hideout, Attack and Death mockups.
+   Part C ready to build Dec 2, 2026: Keegan approved the Fights mockup (`10-fights-v1`). Dev prompt: `handoffs/life-after-part-c-dev-prompt.md`. Part D still waits on the Hideout, Attack and Death mockups.
 7. - [x] Black Lantern: the Gleaner's 1 px sprite bug (cosmetic).
    Done Nov 24: fixed and merged.
 
