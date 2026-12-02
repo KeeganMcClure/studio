@@ -110,6 +110,8 @@ Finished items move to `todo-archive.md` next to this file (since Nov 23, 2026),
 - [ ] Sunrise Service part B (spec 029): the secret case file first, then its story, the door, fights, boss, marks and endings
 - [ ] Golden Years part A (spec 030): its maps and art, Desert Rose and its hall with each room's past-room state, the courtyard and the town, townsfolk, residents and the keepsake, walkable with stand-in scripts. With Season 2, after Season 1's finale
 - [ ] Golden Years part B (spec 030): the secret case file first, then its story, the changing rooms, fights, boss, marks and endings
+- [ ] High Water part A (spec 031): its maps and art, the lock and dam full and drained, the river, Main Street under the bluff, the towboat, townsfolk and the keepsake, walkable with stand-in scripts. With Season 2, after Season 1's finale
+- [ ] High Water part B (spec 031): the secret case file first, then its story, fights, boss, marks and endings
 
 ## Bugs
 
