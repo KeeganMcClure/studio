@@ -14,10 +14,12 @@
 //      (a checkpoint paused mid-debrief, spec 007, first reopens at its debrief step);
 //      then New game (asking first when a case is closed) → Pick a team → Your team → START shows the board with
 //      Still Harvest open, B goes back to Your team, and the roster is kept; every closed case has its board spot
-//      (spec 024), and at every size no season piece covers a card's text or pin, the pile, the plaque or the note
+//      (spec 024), and at every size no season piece covers a card's text or pin, the pile, the plaque or the note;
+//      every season has its marks list, holding only marks from closed cases (spec 025)
 //   7. the battle backs' contact sheet (spec 023; tools/battle-backs-sheet.js) is written to dist/contact-sheet-battle-backs.png:
 //      every profession on both builds, every hair style, the lead with the lantern and Downed. Each drawing must be the
 //      same size, not blank, a slim build exactly 8 px narrower at the waist, and the lantern must show only when not Downed
+//   8. case marks (spec 025): no case reads a mark nobody in its season sets, and each regular case reads at least 2
 // Still needs a person: the changed part playing start to finish, text and typos, the fun check.
 // Usage: node tools/build.js && node tools/check.js
 const { chromium } = require('playwright');
@@ -82,12 +84,26 @@ const KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'z', 'x', 'q', 
     failed += all.length;
     await ctx.close();
   }
+  failed += await checkMarks(browser);
   failed += await checkSaves(browser);
   await browser.close();
   failed += await checkBattleBacks();
   console.log(failed ? `\n${failed} problem(s) found.` : '\nAll automatic checks passed.');
   process.exit(failed ? 1 : 0);
 })();
+
+// 8. case marks (spec 025): every season's cases read only marks some case in that season sets, each regular case reads
+//    at least 2 from at least 2 others, and every mark is on the season's list (the Dev test season included)
+async function checkMarks(browser) {
+  const page = await (await browser.newContext({ viewport: { width: 375, height: 667 } })).newPage();
+  await page.goto(url); await page.waitForTimeout(400);
+  const bad = await page.evaluate(() => seasonMarkProblems());
+  const seasons = await page.evaluate(() => Object.keys(SEASONS).filter(k => SEASONS[k].marks).length);
+  console.log(`${bad.length ? 'FAIL' : 'ok  '} case marks (${seasons} season${seasons === 1 ? '' : 's'} with marks)`);
+  bad.forEach(p => console.log('     - ' + p));
+  await page.close();
+  return bad.length;
+}
 
 // Loads each test save into a fresh phone, then plays a little from it
 async function checkSaves(browser) {
@@ -113,6 +129,10 @@ async function checkSaves(browser) {
     // covers a card's text or pin, the pile, the plaque or the note (keepsakes sit behind the cards)
     const spotless = await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('bl.season') || 'null'); return s && s.cases ? Object.entries(s.cases).filter(([, e]) => e && e.state === 'closed' && e.spot === undefined).map(([id]) => id) : []; });
     if (spotless.length) problems.push('closed cases with no board spot after upgrading: ' + spotless.join(', '));
+    // case marks (spec 025): every upgraded season has its marks list, and only closed cases have left marks in it
+    const mk = await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('bl.season') || 'null'); if (!s) return null; return { list: Array.isArray(s.marks), open: (s.marks || []).filter(m => !(s.cases[m.by] && s.cases[m.by].state === 'closed')).map(m => m.id) }; });
+    if (mk && !mk.list) problems.push('the season has no marks list after upgrading');
+    if (mk && mk.open.length) problems.push('marks left by cases that are not closed: ' + mk.open.join(', '));
     if (name !== 'damaged saves') for (const [w, h] of SIZES) {
       await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(150);
       const k = await page.evaluate(() => keepClashes());

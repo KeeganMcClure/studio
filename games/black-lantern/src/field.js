@@ -36,7 +36,7 @@ function itemDef(k){const c=caseById(G.case),ci=c&&c.items;return FI[k]||(ci&&ci
 // cid: the case the item came from, for a key two cases share (a hidden item, read in a later case)
 function itemNoun(k,cid){const c=cid&&caseById(cid),d=c&&c.items&&c.items[k]||itemDef(k),n=String(d.name||'thing');if(d.noun)return d.noun;
  const m=n.match(/^(?:the|an?) (.+)$/i);return'the '+(m?m[1]:n.charAt(0).toLowerCase()+n.slice(1))}
-function newItem(k,o={}){const d=itemDef(k);const it={k,u:o.u??(d.uses||1)};if(o.kit)it.kit=o.kit;if(d.pin)it.pin=1;return it}
+function newItem(k,o={}){const d=itemDef(k);const it={k,u:o.u??(d.uses||1)};if(o.kit)it.kit=o.kit;if(d.pin)it.pin=1;if(o.from)it.from=o.from;return it}
 const isWeap=it=>!!itemDef(it.k).w;
 const isWorn=it=>!!itemDef(it.k).worn;
 function gearOf(m){const a=m.a;if(!a.gear||!Array.isArray(a.gear.w))a.gear={w:[],eq:0,it:[],worn:[]};const g=a.gear;g.it=g.it||[];g.worn=g.worn||[];return g}
@@ -70,7 +70,7 @@ function detailOf(it,m){
  if(d.w){const W=B.WEAP[d.w],base=skillVal(m.a,W.skill);out.push(`${BLS.diceOf(W)} · ${W.skill} ${base}%${W.hit?' '+W.hit:''} · ${W.loud?'Loud':W.silent?'silent':'quiet'}${W.extra?' · '+W.extra:''}`)}
  else out.push(d.desc);
  if(it.kit&&!it.u)out.push(IU.spent);
- if(it.kit)out.push(IU.kit);if(it.pin)out.push(IU.pin);if(d.loud||(d.w&&B.WEAP[d.w].loud))out.push(IU.bang);
+ if(it.kit)out.push(IU.kit);if(it.pin)out.push(IU.pin);if(it.from)out.push(fillT(IU.fromCase,{c:markCaseName(it.from)}));if(d.loud||(d.w&&B.WEAP[d.w].loud))out.push(IU.bang);
  return out.join(' ')}
 // a found item goes to the lead's slots if there's room, otherwise the backpack (Item display, Pickups)
 async function pickup(k,o={}){
@@ -694,6 +694,7 @@ async function giveFlow(m,r){
 // small pixel icons: lantern (kit), pin (case-only), bang (Loud)
 function icoLantern(x,y,c){pR(x+1,y,3,1,c);pR(x,y+1,5,5,c);pR(x+1,y+2,3,3,'#fff1c4');pR(x+1,y+6,3,1,c)}
 function icoPin(x,y,c){pR(x+1,y,3,3,c);pR(x,y+1,5,1,c);pR(x+2,y+3,1,4,PC.cream)}
+function icoThread(x,y,c){pR(x+1,y,3,1,c);pR(x,y+1,1,2,c);pR(x+4,y+1,1,2,c);pR(x+1,y+3,3,1,c);pR(x+2,y+4,1,1,c);pR(x+3,y+5,1,1,c);pR(x+2,y+6,1,1,c)}  // a red thread: a clue or item from an earlier case (spec 025)
 function icoBang(x,y,c){pR(x+2,y,1,5,c);pR(x+2,y+6,1,1,c);pR(x,y+2,1,1,c);pR(x+4,y+2,1,1,c)}
 function icoSkull(x,y,c){pR(x+1,y,5,4,c);pR(x,y+1,7,3,c);pR(x+1,y+2,2,1,PC.navy);pR(x+4,y+2,2,1,PC.navy);pR(x+2,y+4,3,2,c);pR(x+2,y+5,1,1,PC.navy);pR(x+4,y+5,1,1,PC.navy)}
 function drawScr(){
@@ -720,7 +721,7 @@ function drawScr(){
   const d=itemDef(r.it.k),spent=r.it.kit&&!r.it.u;
   pT(pFit((r.eq?'E ':'')+rowName(r.it),170,15),18,y-2,spent?PC.dim:r.eq?PC.gold:PC.cream,15);
   let ix=228;const W=d.w&&B.WEAP[d.w];
-  if(d.loud||(W&&W.loud)){ix-=7;icoBang(ix,y+3,PC.pump)}if(r.it.pin){ix-=7;icoPin(ix,y+3,PC.pink)}if(r.it.kit){ix-=7;icoLantern(ix,y+3,PC.mus)}
+  if(d.loud||(W&&W.loud)){ix-=7;icoBang(ix,y+3,PC.pump)}if(r.it.pin){ix-=7;icoPin(ix,y+3,PC.pink)}if(r.it.from){ix-=7;icoThread(ix,y+3,MARK_RED)}if(r.it.kit){ix-=7;icoLantern(ix,y+3,PC.mus)}
   s.hits.push({x:6,y,w:228,h:RH,fn:()=>{if(s.sel===j)scrPress('a');else s.sel=j}});
  });
  const dy=top+listH+3,r=rows[s.sel];pBox(4,dy,232,detH,PC.deep,PC.cream,2);
@@ -736,7 +737,7 @@ function pageLines(rules){
  if(!rules){
   const c=caseById(G.case),next=c&&c.next?c.next():'';
   L.push([MMW.next,PC.mus]);add(next||'—',PC.gold);L.push(['',PC.dim]);
-  L.push([`${MMW.clues} (${G.clues.length})`,PC.mus]);if(!G.clues.length)add(MMW.noClues,PC.lav);G.clues.forEach(cl=>add('• '+cl.text,PC.cream));
+  L.push([`${MMW.clues} (${G.clues.length})`,PC.mus]);if(!G.clues.length)add(MMW.noClues,PC.lav);G.clues.forEach(cl=>{if(cl.from){add(cl.text,PC.cream,'thread');add(fillT(IU.fromCase,{c:markCaseName(cl.from)}),PC.lav,'sub')}else add('• '+cl.text,PC.cream)});
   // INTEL (spec 013): Big Hat's answers at the briefing, one line each, below the clues and not counted as clues
   const tops=(c&&c.intel)||[],got=intelOf().map(k=>tops.find(t=>t.id===k)).filter(Boolean);
   if(got.length){L.push(['',PC.dim]);L.push([MMW.intel,PC.mus]);got.forEach(t=>add('• '+t.note,PC.cream))}
@@ -754,7 +755,8 @@ function drawPage(){
  const lines=pageLines(s.rules),RH=13,top=26,avail=Math.floor((VH-top-20)/RH);s.top=clamp(s.top,0,Math.max(0,lines.length-avail));
  pBox(4,top,232,avail*RH+4,PC.card,PC.dim);
  lines.slice(s.top,s.top+avail).forEach(([t,col,ico],k)=>{const y=top+2+k*RH;let x=10;
-  if(ico){if(ico==='lantern')icoLantern(x,y+3,PC.mus);else if(ico==='pin')icoPin(x,y+3,PC.pink);else if(ico==='bang')icoBang(x,y+3,PC.pump);else{const n=+ico.slice(5);for(let q=0;q<n;q++)icoSkull(x+q*8,y+3,PC.cream);x+=n*8-8}x+=14}
+  if(ico==='thread'){icoThread(x,y+3,MARK_RED);x+=8}else if(ico==='sub')x+=8;
+  else if(ico){if(ico==='lantern')icoLantern(x,y+3,PC.mus);else if(ico==='pin')icoPin(x,y+3,PC.pink);else if(ico==='bang')icoBang(x,y+3,PC.pump);else{const n=+ico.slice(5);for(let q=0;q<n;q++)icoSkull(x+q*8,y+3,PC.cream);x+=n*8-8}x+=14}
   pT(t,x,y-2,col,15)});
  pT(s.rules?MMW.rulesKeys:MMW.pageKeys,8,top+avail*RH+6,PC.dim,14);
 }

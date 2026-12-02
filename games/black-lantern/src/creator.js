@@ -59,7 +59,7 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v)
 // in order, bringing old saves forward before anything reads them. Before upgrading, the old
 // saves are copied to bl.backup. Rules: never change an old step; a new save shape gets a new
 // step and SAVE_V goes up by one. Saves from before numbering count as version 0.
-const SAVE_V=14;
+const SAVE_V=15;
 const fillAgent=a=>{if(!a||typeof a!=='object'||Array.isArray(a))return null;const d=newAgent();
   const o=Object.assign(d,a);o.look=Object.assign(newAgent().look,a.look||{});o.stats=Object.assign(newAgent().stats,a.stats||{});
   if(!o.picks||typeof o.picks!=='object')o.picks={};if(!Array.isArray(o.bonds))o.bonds=[];if(!Array.isArray(o.motives))o.motives=[];return o};
@@ -260,6 +260,14 @@ const UPGRADES={
     Object.entries(s.cases).filter(([id,e])=>e&&typeof e==='object'&&e.state==='closed').sort((a,b)=>(a[1].at|0)-(b[1].at|0)).forEach(([id,e])=>{
       if(/^(lantern-\d+|test-l\d+)$/.test(id)){if(e.spot===undefined)e.spot='agency';return}
       if(e.spot===undefined){const j=slots.indexOf(id);e.spot=j>=0?j:n%6}n++});
+    store.set(K('season'),s);
+  },
+  // 14 → 15 (Dec 2, 2026, spec 025, case marks): the season keeps the marks its closed cases left (bl.season.marks,
+  // [{id, by}]). Older seasons had none, so they start with an empty list.
+  15(){
+    const s=store.get(K('season'),null);
+    if(!s||typeof s!=='object'||Array.isArray(s))return;
+    if(!Array.isArray(s.marks))s.marks=[];
     store.set(K('season'),s);
   }
 };

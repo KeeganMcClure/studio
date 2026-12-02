@@ -92,3 +92,34 @@ async function devPinAgency(){
  const c=caseById(a.id),name=`${W.lantern} ${String(c.card.file).padStart(2,'0')}`;
  const r=await ask('',W.devQ,[fillT(W.devPin,{n:name}),W.devClose]);if(r!==0||!CB)return;
  s.agency.push({id:a.id,played:false});store.set(seasonKey(),s);await boardIntro()}
+
+// ---- case marks (spec 025) ----
+// A case lists marks:{sets:[{id, ending?}], reads:[ids]} when it registers. A set with an ending (or a list of them) is
+// set when the case closes that way; one without is set by the case's own script with setMark(id) while it plays. Those
+// wait in the checkpoint (G.fs.marks) until the case closes, so a game over or a reopened case loses only its own.
+// Marks live in bl.season.marks as [{id, by}] and clear with the season. Engine side: engine/marks.js.
+const MARK_RED='#c8322a',MARK_DARK='#5a1210';
+function marksOf(c){const m=c&&c.marks||{};return{sets:(Array.isArray(m.sets)?m.sets:[]).map(x=>typeof x==='string'?{id:x}:x).filter(x=>x&&x.id),reads:(Array.isArray(m.reads)?m.reads:[]).filter(Boolean)}}
+function applyMarks(s,id,ending,pending){const M=marksOf(caseById(id));s.marks=StudioMarks.clearBy(s.marks,id);
+ M.sets.forEach(x=>{const hit=x.ending?[].concat(x.ending).includes(ending):(pending||[]).includes(x.id);if(hit)s.marks=StudioMarks.add(s.marks,x.id,id)})}
+// while a case plays: set one of its own marks (it counts once the case closes)
+function setMark(id){const c=caseById(G.case);if(!c||!marksOf(c).sets.some(x=>x.id===id&&!x.ending)){console.warn('setMark: '+id+' is not one of '+G.case+'\'s marks');return false}
+ G.fs.marks=Array.isArray(G.fs.marks)?G.fs.marks:[];if(!G.fs.marks.includes(id))G.fs.marks.push(id);return true}
+// a mark set by a closed case other than this one; markFrom: which case set it (or null)
+function markFrom(id){const s=loadSeason(),by=StudioMarks.by(s.marks,id);return by&&by!==G.case&&s.cases[by]&&s.cases[by].state==='closed'?by:null}
+const hasMark=id=>!!markFrom(id);
+// a closed case's name for TIED TO and "From ...": its title, or LANTERN nn for an agency case
+function markCaseTag(id){const c=caseById(id);if(!c)return String(id).toUpperCase();return isAgencyId(loadSeason(),id)?`${BLS.BOARD.lantern} ${String(c.card.file).padStart(2,'0')}`:c.card.title}
+function markCaseName(id){const t=markCaseTag(id);return/^LANTERN /.test(t)?t:t.toLowerCase().replace(/(^|[\s-])\S/g,m=>m.toUpperCase())}
+// the closed cases whose marks this case reads (the red strings on the board)
+function caseTies(s,id){return StudioMarks.ties(s.marks,marksOf(caseById(id)).reads,by=>by!==id&&s.cases[by]&&s.cases[by].state==='closed'&&!!caseById(by))}
+// while a case opens: a clue (or an item) that starts already found because of a mark, with its red thread
+function clueFromMark(markId,clueId,text){const by=markFrom(markId);if(!by)return false;clue(clueId,text,by);return true}
+function itemFromMark(markId,k){const by=markFrom(markId);if(!by||G.fs.pack.some(it=>it.k===k&&it.from===by))return false;G.fs.pack.push(newItem(k,{from:by}));return true}
+// the build check (spec 025, step 7): each season's cases and marks list
+function seasonMarkProblems(){const out=[];
+ for(const key in SEASONS){const d=SEASONS[key],ids=[...(d.regular||[]),...(d.agency||[]).map(a=>a.id)].filter(id=>caseById(id));
+  const jobs=ids.map(id=>{const M=marksOf(caseById(id));return{id,regular:(d.regular||[]).includes(id),sets:M.sets.map(x=>x.id),reads:M.reads}});
+  if(!jobs.some(j=>j.sets.length||j.reads.length)&&!d.marks)continue;  // a season with no marks (Season 1)
+  StudioMarks.check(jobs,Array.isArray(d.marks)?d.marks:null).forEach(p=>out.push(`season ${key}: ${p}`))}
+ return out}
