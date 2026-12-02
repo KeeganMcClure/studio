@@ -416,24 +416,28 @@
   add({ id: 'cat-bowls', name: 'Cat bowls', tab: 'decor', w: 1, d: 1, kind: 'small', h: 6, price: 30, use: 'bowl',
     parts: [['bowls', 'plain']], swatches: [{ bowls: '#7fa7a0' }, { bowls: '#e46f8b' }, { bowls: '#fff1e2' }, { bowls: '#f3d38a' }],
     draw: function (M) { small(M, function (c, x, y) {
-      var B = M.ramp('bowls'), full = SS.G && SS.G.catFull;
+      var B = M.ramp('bowls'), lv = M.inst && M.inst.level, full = lv !== undefined ? lv >= 1 : SS.G && SS.G.catFull;   // level 0, 1, 2 while she fills it (action-poses-v3)
       [[-4, '#a9c9e8'], [4, null]].forEach(function (b) { c.fillStyle = B[2]; c.beginPath(); c.ellipse(x + b[0], y - 1, 4, 2, 0, 0, 7); c.fill(); c.fillStyle = B[1]; c.beginPath(); c.ellipse(x + b[0], y - 2, 4, 1.8, 0, 0, 7); c.fill();
         c.fillStyle = b[1] || (full ? '#b9804f' : B[3]); c.beginPath(); c.ellipse(x + b[0], y - 2.3, 2.6, 1, 0, 0, 7); c.fill(); if (!b[1] && full) { R(c, x + b[0] - 1, y - 3, 1, 1, '#8e5a37'); R(c, x + b[0] + 1, y - 3, 1, 1, '#dca474'); } });
     }, [.2, 5]); } });
+  // the litter box: its clumps go one by one while she scoops (action-poses-v3)
   add({ id: 'litter-box', name: 'Litter box', tab: 'decor', w: 1, d: 1, kind: 'floor', h: 10, price: 60, use: 'litter',
     parts: [['box', 'plain']], swatches: [{ box: '#9cc1b6' }, { box: '#e6d3b0' }, { box: '#f39bb0' }, { box: '#d9d0c4' }],
     draw: function (M) {
       M.shadow(.15, .2, .7, .6);
       var b = M.box(.15, .2, .7, .6, 7, 0, 'box');
-      M.on(b, function (c) { var clean = !(SS.G && SS.G.litterLow); SS.poly(c, [M.p(.22, .27, 6), M.p(.78, .27, 6), M.p(.78, .73, 6), M.p(.22, .73, 6)], '#e8d9b8'); if (!clean) [[.35, .4], [.6, .55], [.45, .62]].forEach(function (q) { var p = M.p(q[0], q[1], 6); R(c, p[0], p[1], 2, 1, '#b9a17a'); }); });
+      M.on(b, function (c) { var cl = M.inst && M.inst.clumps, clean = cl !== undefined ? cl === 0 : !(SS.G && SS.G.litterLow), nC = cl !== undefined ? cl : 3; SS.poly(c, [M.p(.22, .27, 6), M.p(.78, .27, 6), M.p(.78, .73, 6), M.p(.22, .73, 6)], '#e8d9b8'); if (!clean) [[.35, .4], [.6, .55], [.45, .62]].slice(0, nC).forEach(function (q) { var p = M.p(q[0], q[1], 6); R(c, p[0], p[1], 2, 1, '#b9a17a'); }); });
     } });
   // a meal Keegan made (spec 006, part D): it goes on the table with a sparkle, and Sarah can eat it. Not in the catalog.
   add({ id: 'plated-meal', name: 'Dinner Keegan made', tab: 'none', w: 1, d: 1, kind: 'small', h: 8, price: 0, use: 'meal', moves: 'twinkle', anim: 8,
     parts: [], swatches: [{}],
     draw: function (M, t) { small(M, function (c, x, y) {
       c.fillStyle = '#fff6ea'; c.beginPath(); c.ellipse(x, y - 2, 6, 3, 0, 0, 7); c.fill(); c.fillStyle = '#e8dccd'; c.beginPath(); c.ellipse(x, y - 1.5, 6, 2.6, 0, 0, Math.PI); c.fill();
-      R(c, x - 3, y - 4, 3, 2, '#c96f45'); R(c, x, y - 4, 3, 2, '#f3d38a'); R(c, x - 1, y - 5, 2, 1, '#6aa361'); R(c, x + 2, y - 3, 2, 1, '#e46f6a');
-      if (t % 8 < 5) { var sx = x + [-6, 5, -2, 4, 0][t % 5], sy = y - 9 - (t % 3) * 2; R(c, sx, sy, 1, 3, '#fff3a8'); R(c, sx - 1, sy + 1, 3, 1, '#fff3a8'); }
+      var ea = (M.inst && M.inst.eaten) || 0;   // full, half, then crumbs (action-poses-v1)
+      if (ea === 0) { R(c, x - 3, y - 4, 3, 2, '#c96f45'); R(c, x, y - 4, 3, 2, '#f3d38a'); R(c, x - 1, y - 5, 2, 1, '#6aa361'); R(c, x + 2, y - 3, 2, 1, '#e46f6a'); }
+      else if (ea === 1) { R(c, x - 2, y - 4, 3, 2, '#c96f45'); R(c, x + 1, y - 3, 2, 1, '#e46f6a'); }
+      else { R(c, x - 2, y - 3, 1, 1, '#c96f45'); R(c, x + 1, y - 2, 1, 1, '#f3d38a'); R(c, x, y - 4, 1, 1, '#6aa361'); }
+      if (!ea && t % 8 < 5) { var sx = x + [-6, 5, -2, 4, 0][t % 5], sy = y - 9 - (t % 3) * 2; R(c, sx, sy, 1, 3, '#fff3a8'); R(c, sx - 1, sy + 1, 3, 1, '#fff3a8'); }
     }, [.2, 10]); } });
   SS.DEF = {}; C.forEach(function (d) { SS.DEF[d.id] = d; });
 })();

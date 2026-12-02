@@ -2,6 +2,60 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 2, 2026: Neighbors' special sets (Dev)
+
+From `mockups/sets-v1` (approved Dec 2), spec 008 Part B and the bible's The block.
+
+### What was built
+
+- **The 12 pieces**, copied from the sheet into a new `sets.js`, in the catalog's own tabs:
+  - **Soft nursery** (Marco and Jules): crib, cloud mobile (it sways), rocking chair, cloud rug.
+  - **Artist loft** (Theo): studio easel, paint-splattered rug, hanging gallery wall, loft daybed.
+  - **Cozy calm** (Priya): blackout curtains (on a window), wingback reading chair, tea cart (the teapot steams), Biscuit's dog bed.
+- These replace the stand-in drawings I made for the stories last week.
+- **Uses:** the chairs and the daybed seat people, the crib, chairs and beds are nap spots for the cats, the curtains go on windows, and the studio easel works with the Paint pose. When she paints on it, the canvas starts blank and his plant painting fills in over 3 steps.
+- **Dot's potting bench and wicker chair:** the new drawings replace the old ones. The ids are the same, so saved homes keep them.
+- **Unlocks:** the same as Dot's, one piece at visit 2 and the rest when their home is done:
+  - Visit 2 (Claude default): the rocking chair for Marco and Jules, the studio easel for Theo, and the dog bed for Priya (it matches her first gig).
+  - All sets are open in Sandbox.
+- **Old saves:** six stand-ins had different ids (`crib`, `baby-mobile`, `loft-easel`, `hanging-gallery`, `calm-reading-chair`, `biscuit-bed`). A save upgrade (version 3) moves placed, stored, unlocked and kept-favorite pieces to the new ids.
+- **Every turn checked:** each piece in all four turns with props on and off, alone and in a room with the camera turned. There were no drawing-order problems to fix.
+- A new check for the sets.
+- **A fix in action poses:** drawing the bowl or litter pose without a target froze the page. It now falls back to a spot in front of her knees.
+
+### What's left
+
+- Nothing for this To do.
+
+### Changes from the spec
+
+- The three stories were already built (spec 008 Part B), so the Life unlocks work now, not only in Sandbox.
+- The studio easel and the wicker chair are drawn as one picture that faces the camera at every turn, as on the sheet. The game's other easel works the same way. People sit facing the camera in armchairs anyway.
+- An old stand-in dog bed was one tile wide, and the new one is two. In an old save it can overlap a neighboring piece until it's moved.
+
+## Dec 2, 2026: Action poses, batches 1 to 3 (Dev)
+
+From `mockups/action-poses-v1`, `-v2` and `-v3` (approved Dec 2) and the Action poses rules in Homes and people.
+
+### What was built
+
+- **Batch 1:** Hug (near and far, with a lean and hearts), Kiss, Eat at the table (she sits on the nearest chair and the plate empties in stages), Pet a cat and Treat a cat (she kneels, and her reach stays near the cat).
+- **Batch 2:** Read at a bookshelf (open book, a gap on the shelf), Paint and Seasonal craft at the easel (the canvas fills in three steps), Snack at the fridge (the door opens, reach then eat), and Open a gift (by hand, the lid comes off).
+- **Batch 3:** Fill the cats' bowl (kneel with the tipped bag, three fill steps), Scoop the litter (the clumps go one by one), and Keegan's idle life: stirring at the stove, typing at the desk, gaming on the sofa with the TV on (it turns off when he stops) and reading with the batch 2 book.
+- Front and back versions for each pose, by which way the person faces.
+- Checks for all three batches.
+
+### Deviations from the mockups
+
+- The easel from the front doesn't show the back of the canvas.
+- The desk screen glows, but the text on it isn't drawn.
+- The petted cat shows purr lines, but not the closed eyes or the lean.
+- The progress bar stays over Sarah during a hug.
+
+### Left to do
+
+- The small mockup details above.
+
 ## Dec 2, 2026: Challenges (Dev)
 
 Spec 010, from `mockups/challenges-v1`, with the bible's draft list of 14. Keegan's call on Dec 2: build the draft list now, and change rows later. Each challenge is one data row.

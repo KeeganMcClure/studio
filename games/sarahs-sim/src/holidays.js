@@ -42,7 +42,9 @@
   // a gift under the tree on Christmas morning: not in the catalog
   add({ id: 'christmas-gift', name: 'A gift', tab: 'none', w: 1, d: 1, kind: 'small', h: 12, price: 0, use: 'gift',
     parts: [], swatches: [{}],
-    draw: function (M) { var col = ['#e46f8b', '#7fa7a0', '#e7bb4f', '#7d93c4'][(M.inst && M.inst.gift || 0) % 4]; M.box(.25, .3, .5, .45, 9, 0, col); M.spr(.5, .52, 9, function (c, x, y) { R(c, x - 1, y - 1, 2, 2, '#fff1e2'); R(c, x - 4, y - 2, 3, 2, '#fff1e2'); R(c, x + 1, y - 2, 3, 2, '#fff1e2'); }, [.05, 3]); } });
+    draw: function (M) { var col = ['#e46f8b', '#7fa7a0', '#e7bb4f', '#7d93c4'][(M.inst && M.inst.gift || 0) % 4];
+      if (M.inst && M.inst.opened === 2) { M.box(.25, .3, .5, .45, 8, 0, col); M.box(.3, .35, .4, .35, 1, 7, '#fff6ea'); M.box(.75, .5, .3, .3, 2, 0, col); M.spr(.5, .5, 12, function (c, x, y) { R(c, x - 1, y - 6, 1, 4, '#fff6c8'); R(c, x - 3, y - 4, 5, 1, '#fff6c8'); R(c, x + 4, y - 9, 1, 1, '#fff6c8'); }, [.2, 8]); return; }   // the lid off beside the box, a sparkle (action-poses-v2)
+      M.box(.25, .3, .5, .45, 9, 0, col); M.spr(.5, .52, 9, function (c, x, y) { R(c, x - 1, y - 1, 2, 2, '#fff1e2'); R(c, x - 4, y - 2, 3, 2, '#fff1e2'); R(c, x + 1, y - 2, 3, 2, '#fff1e2'); }, [.05, 3]); } });
 
   // ---------- the rest of the year (spec 009, build order step 3: each holiday's pieces, in calendar order) ----------
   function ball(c, x, y, r, col, hi) { c.fillStyle = 'rgba(59,36,48,.85)'; c.beginPath(); c.arc(x, y, r + 1, 0, 7); c.fill(); c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); R(c, x - r / 2, y - r / 2, 2, 2, hi || 'rgba(255,255,255,.6)'); }

@@ -222,7 +222,11 @@
         line(c, [x - 7, y], [x - 1, y - 40], W[2], 2); line(c, [x + 7, y], [x + 1, y - 40], W[1], 2); line(c, [x, y - 2], [x, y - 38], W[2], 1);
         R(c, x - 9, y - 16, 18, 2, W[1]);
         R(c, x - 9, y - 36, 18, 20, '#3b2430'); R(c, x - 8, y - 35, 16, 18, Cv[1]); R(c, x - 8, y - 35, 16, 2, Cv[0]);
-        if (work) { R(c, x - 7, y - 25, 14, 7, '#9cc1b6'); R(c, x - 6, y - 32, 5, 5, '#f3d38a'); R(c, x + 1, y - 29, 5, 4, '#e46f8b'); }
+        var st = work === true ? 3 : work || 0, craft = M.inst && M.inst.craftPic;   // the picture fills in: sky, then hills, then a sun and flowers (action-poses-v2)
+        if (st >= 1) R(c, x - 7, y - 34, 14, 9, craft ? '#f6ead0' : '#bfe3f0');
+        if (st >= 2) R(c, x - 7, y - 25, 14, 7, craft ? '#f6ead0' : '#9cc1b6');
+        if (st >= 3 && !craft) { R(c, x - 6, y - 32, 5, 5, '#f3d38a'); R(c, x + 1, y - 22, 2, 2, '#e46f8b'); R(c, x - 3, y - 21, 2, 2, '#f39bb0'); }
+        if (craft && st >= 1) { c.strokeStyle = '#3d6b4c'; c.lineWidth = 3; c.beginPath(); c.arc(x, y - 26, 5, 0, Math.PI * 2 * Math.min(1, st / 3)); c.stroke(); c.lineWidth = 1; if (st >= 3) { R(c, x - 2, y - 21, 4, 2, '#d2363c'); R(c, x - 3, y - 32, 1, 1, '#d2363c'); R(c, x + 3, y - 28, 1, 1, '#d2363c'); } }   // a holiday wreath for a seasonal craft
         if (M.props()) { R(c, x + 6, y - 18, 4, 2, '#e46f8b'); R(c, x + 4, y - 18, 2, 2, '#7fa7a0'); }
       }, [.3, 42]);
     } });
