@@ -1,6 +1,6 @@
-# Spec 033: Second Act
+# Spec 033: Ghost Light
 
-Status: proposed, Developer check done Dec 2; waiting for Keegan to pick a new title, then his merge · Written 2026-12-02 by the Game Designer · Game: Black Lantern · To do: Second Act part A and part B
+Status: proposed, waiting for Keegan's merge (Developer check done and title picked Dec 2) · Written 2026-12-02 by the Game Designer · Game: Black Lantern · To do: Ghost Light part A and part B
 
 ## In plain words
 
@@ -8,20 +8,20 @@ Ashby is a hill town of brick and maples in Pennsylvania, in October, around Ash
 
 What it feels like to play: autumn on a small campus, all leaves and late-night coffee, with a play eating its cast from the inside. By day it's rehearsals, a director with something to prove, students who love the show too much, and a trail back through the trunk's owners. By night the ghost light burns on the empty stage and the dorm rooms aren't rooms anymore. Persuade, Occult and Empathy carry it, opening night is the clock, and the hardest choice may be whether the show goes on.
 
-Picked pitch: [`pitches/s2-round-06.md`](../pitches/s2-round-06.md), option A, picked Dec 2, 2026.
+Picked pitch: [`pitches/s2-round-06.md`](../pitches/s2-round-06.md), option A (pitched as Second Act), picked Dec 2, 2026. Keegan renamed it Ghost Light the same day, after the Developer's check.
 
 **Spoiler rule:** this spec gives only structure and mechanics. It never says what the script is, who wrote it, what the rooms become, what happened at Simon's last school, or how it ends. That goes in the secret case file (Story → Adding a new case, step 5).
 
 ## Before merge
 
-This case leans hardest on Season 2's own play (Story → Season 2, Sources), so the Developer checked it against the secret agency arc on Dec 2, 2026. The check is done: its rules are in Must stay true, and the case takes a new title (Keegan picks it). The spec merges once the title is in.
+This case leans hardest on Season 2's own play (Story → Season 2, Sources), so the Developer checked it against the secret agency arc on Dec 2, 2026. The check is done: its rules are in Must stay true, and the case took a new title, Ghost Light (Keegan, Dec 2, 2026).
 
 ## The card
 
 | Field | Value |
 | --- | --- |
 | File number | `FILE 12` |
-| Title | `SECOND ACT` |
+| Title | `GHOST LIGHT` |
 | Town (on the card) | `ASHBY` |
 | Place line | `FALL PLAY · ASHBY COLLEGE, PA` |
 | Hook, line 1 | `The fall play has no author's name.` |
@@ -30,7 +30,7 @@ This case leans hardest on Season 2's own play (Story → Season 2, Sources), so
 | Heaviest themes | Students in danger (never harmed on screen), obsession, a teacher's past mistakes, losing yourself in a role |
 | Season slot | Regular case, Season 2, slot R6 |
 
-The card's words live in `cases/second-act.js`'s text block (`caseCard`), as for every case (spec 004, step 3).
+The card's words live in `cases/ghost-light.js`'s text block (`caseCard`), as for every case (spec 004, step 3).
 
 ## Bible sections this spec relies on
 
@@ -101,9 +101,9 @@ Autumn on a small campus: brick halls, white trim, maples in red and gold, leave
 
 ## What to build
 
-### Part A: maps and art (To do: Second Act part A)
+### Part A: maps and art (To do: Ghost Light part A)
 
-- A new `cases/second-act.js` with its `caseCard` and `registerCase`, and its entry in `seasons/season-2.js` as a regular case, with its `marks.sets` and `marks.reads` lists left empty until part B (spec 025, step 7).
+- A new `cases/ghost-light.js` with its `caseCard` and `registerCase`, and its entry in `seasons/season-2.js` as a regular case, with its `marks.sets` and `marks.reads` lists left empty until part B (spec 025, step 7).
 - Every map above, drawn in the 3/4 view at Wide scale, with day and night versions as listed and the low-SAN look below 40 (spec 005), with the yellow creep on top.
 - Each room in Hale Hall built with its everyday and changed state, using the map states from the shift tools (spec 026), with stand-in triggers so both can be walked.
 - Every townsperson, with map sprites and portraits.
@@ -111,9 +111,9 @@ Autumn on a small campus: brick halls, white trim, maples in red and gold, leave
 - Stand-in scripts so each map can be walked and every door goes where it should, with a placeholder briefing. No clues, fights or story yet.
 - The case's own art goes on its Asset Library page first (Story → Adding a new case, step 6).
 
-### Part B: story and play (To do: Second Act part B)
+### Part B: story and play (To do: Ghost Light part B)
 
-- **First,** the Developer writes the secret case file, `games/black-lantern/story/cases/second-act.md`, following this spec, the Developer's check above and the season's marks plan: what the script is and where it came from, what the rooms become, what happened at Simon's last school, the clue IDs and what each proves, the deduction, the choices that matter, overstepping marks and how public each is, enemy cards, the boss's phases and weakening choice, the motivation moments, horror tags, what each ending label means, and the marks it sets and reads. Every deduction maps to clue IDs.
+- **First,** the Developer writes the secret case file, `games/black-lantern/story/cases/ghost-light.md`, following this spec, the Developer's check above and the season's marks plan: what the script is and where it came from, what the rooms become, what happened at Simon's last school, the clue IDs and what each proves, the deduction, the choices that matter, overstepping marks and how public each is, enemy cards, the boss's phases and weakening choice, the motivation moments, horror tags, what each ending label means, and the marks it sets and reads. Every deduction maps to clue IDs.
 - **Then** the text block and scripts: the briefing, every scene and line in Keegan's voice, hotspots and their skill options, the rooms' real triggers, the two story fights, the danger zone and its roamers, the boss and its tuning check, items and the Lantern Box, cover stories, the marks, and the debrief's facts and ending label (spec 007).
 - **Arc touches,** if the arc file asks for any, go in quietly and never appear in a commit, the changelog or the bible.
 

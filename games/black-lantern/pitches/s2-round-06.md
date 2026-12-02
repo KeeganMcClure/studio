@@ -2,7 +2,7 @@
 
 Written 2026-12-02 by the Game Designer (Story → Adding a new case, step 2; Season 2 readiness 6). Three options for Season 2's slot R6, the last regular slot. Keegan picks one; the other two stay here and can come back in a later round or season.
 
-**Picked:** A, Second Act (Keegan, Dec 2, 2026). Case spec: `specs/033-second-act.md`, merged only after the Developer's check against the agency arc.
+**Picked:** A, Second Act (Keegan, Dec 2, 2026), renamed **Ghost Light** after the Developer's check. Case spec: `specs/033-ghost-light.md`.
 
 **The slot** (from the Developer's Season 2 plan, public part only): a college town · autumn · motivation moments for Protect the innocent and Redemption · the case sets an Evidence mark (spec 025) · uses the changed room shift tool (spec 026).
 
