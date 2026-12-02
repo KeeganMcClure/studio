@@ -426,7 +426,7 @@
     if (!acts && !isSarah) { G.toast('NOTHING TO DO WITH THIS YET', 1000); return; }
     // Sarah's bubble: her name and what she's doing, with her phone battery under it (spec 006, part C, What she's doing)
     var doing = isSarah && SS.sarahDoing(G);
-    var title = isSarah ? 'SARAH' + (doing ? ' · ' + doing.toUpperCase() : '') : target.agent ? (target.agent.who.toUpperCase() + (target.agent.who === 'keegan' ? ' · AT HIS DESK' : '')) : target.door ? 'BACK DOOR' : SS.DEF[target.piece.id].name.toUpperCase();
+    var title = isSarah ? 'SARAH' + (doing ? ' · ' + doing.toUpperCase() : '') : target.agent ? (target.agent.who.toUpperCase() + (target.agent.who === 'keegan' ? ' · AT HIS DESK' : '')) : target.door ? (target.door.front ? 'FRONT DOOR' : 'BACK DOOR') : SS.DEF[target.piece.id].name.toUpperCase();
     if (target.agent && target.agent.who === 'keegan') title = 'KEEGAN' + (G.kday ? ' · ' + G.kday.text.toUpperCase() : '');
     G.bubble = { target: target, actions: acts || [], cur: 0, tip: tip, title: title, sub: isSarah ? 'PHONE ' + Math.round(SS.phoneOf(G) * 100) + '% BATTERY' : null };
   }
@@ -439,6 +439,7 @@
     if (a.fx === 'cook') { G.meters = null; SS.openCooking(G); return; }   // the Cooking screen (spec 006, part E)
     if (a.fx === 'gig') { SS.findGigs(G); return; }
     if (a.fx === 'look') { G.meters = null; SS.lookNote(G, b.target.piece); return; }   // Keegan's note (spec 007, part C)
+    if (a.fx === 'outside') { G.meters = null; SS.openStreet(G); return; }   // the street (spec 008, part C)
     if (a.fx === 'yard') { G.meters = null; SS.enterYard(G); return; }   // out the back door (spec 005, part A)   // gigs at the desk (spec 006, part F)
     if (a.fx === 'style') { G.meters = null; SS.openStyle(G, a.who || 'sarah'); return; }   // the Style screen (spec 002)
     if (a.fx === 'bow') { G.meters = null; SS.ralphBow(G); return; }
@@ -489,6 +490,7 @@
         }
         openBubble({ agent: pick.agent }, [p.x, p.y - 8]); G.meters = pick.agent.who === 'keegan' ? 'keegan' : null; return;
       }
+      var dr0 = backDoorAt(w); if (dr0) { openBubble({ door: dr0 }, [p.x, p.y]); return; }   // a door to outside wins over a piece in front of it
       if (pick && pick.piece && W.def(pick.piece).plant) { G.select(pick.piece); return; }   // a plant: its card (mockups/yard-v1 frame 2)
       if (pick && pick.piece && SS.noteOn(G, pick.piece)) { openBubble({ piece: pick.piece }, [p.x, p.y - 8]); return; }
       if (pick && pick.piece) { var d = W.def(pick.piece); if (d.use) { openBubble({ piece: pick.piece }, [p.x, p.y - 8]); return; } }
@@ -508,12 +510,15 @@
       if (pick.agent.kind === 'cat') { var a = pick.agent; if (a.who === 'ralph') { SS.ralphBow(G); return; } a.bubble = { icon: '!', until: performance.now() + 1500 }; return; }
       SS.openStyle(G, pick.agent.who); return;   // tap a person to dress them (spec 002, part A)
     }
+    var dr = !G.gig && backDoorAt(w); if (dr) { openBubble({ door: dr }, [p.x, p.y]); return; }   // a door to outside, in Sandbox too (spec 008 part C, spec 005 part A); its tap box is small, so it wins over a piece in front
     if (pick && pick.piece) { G.select(pick.piece); return; }
     G.deselect(); G.focus = null;
   }
   function backDoorAt(w) {
     var W = G.W, f = G.floor, hit = null;
-    W.walls[f].forEach(function (s) { if (s.op !== 'door' || !s.ext || !s.b) return; var q = SS.vp(s.x + .5, s.y, f * FH + 16); if (Math.abs(q[0] - w[0]) < 10 && Math.abs(q[1] - w[1]) < 18) hit = { f: f, x: s.x, y: s.y }; });
+    var fd = SS.frontDoor ? SS.frontDoor(G) : null;
+    W.walls[f].forEach(function (s) { if (s.op !== 'door' || !s.ext || (!s.b && !(fd && fd.seg === s))) return; var q = SS.vp(s.x + .5, s.y, f * FH + 16); if (Math.abs(q[0] - w[0]) < 10 && Math.abs(q[1] - w[1]) < 18) hit = { f: f, x: s.x, y: s.y }; });
+    if (hit && fd && fd.seg.x === hit.x && fd.seg.y === hit.y && fd.seg.f === hit.f) hit.front = true;
     return hit;
   }
   SS.walkSarah = function (G, f, x, y) {
@@ -637,6 +642,7 @@
     if (G.menu && G.menu.kind === 'chore') { SS.chorePress(G, k); return; }
     if (G.menu && G.menu.kind === 'chores') { SS.choreListPress(G, k); return; }
     if (G.menu && G.menu.kind === 'reward') { SS.rewardPress(G, k); return; }
+    if (G.menu && G.menu.kind === 'street') { SS.streetPress(G, k); return; }
     if (G.menu && G.menu.kind === 'gig') { SS.gigOfferPress(G, k); return; }
     if (G.menu && G.menu.kind === 'gigdone') { SS.gigDonePress(G, k); return; }
     if (G.menu && G.menu.kind === 'style') { SS.stylePress(G, k); return; }
