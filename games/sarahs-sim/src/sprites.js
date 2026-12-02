@@ -48,8 +48,8 @@
   var UNDER = ['#fff8ee', '#f7f3ec', '#e9e2d8', '#cfc6b8'], SOFT = ['#fbeedd', '#f3e3d0', '#e3cfb8', '#c9b49a'];   // nothing on top, nothing on the bottom (as in Style)
   // the colors of what covers the legs: pants, or a skirt or dress over bare knees, or soft shorts (for sitting)
   function legWear(D) {
-    if (D.dress) return { r: D.dress, bare: true };
-    if (D.bottom) return { r: D.bottom.r, bare: D.bottom.kind === 'skirt' };
+    if (D.dress) return { r: D.dress, bare: !D.dressPants };
+    if (D.bottom) return { r: D.bottom.r, bare: D.bottom.kind === 'skirt' || D.bottom.kind === 'shorts' };
     return { r: SOFT, bare: true };
   }
   function topRamp(D) { return D.coat || D.dress || (D.top ? D.top.r : UNDER); }
@@ -64,13 +64,13 @@
       R(c0, fy, cw, fh - 1, C.tee); R(c0 + cw - 1, fy + 1, 1, fh - 2, C.teeSh); R(c0 - 1, fy, 1, fh - 1, T.p[3]); R(c0 + cw, fy, 1, fh - 1, T.p[3]);
     } else {
       R(fx, fy, fw, fh, topR[1]); R(fx, fy, 3, fh - 1, topR[0]); R(fx + fw - 3, fy + 1, 3, fh - 1, topR[2]);
-      if (tk === 'dress') { R(fx, fy, fw, 2, sk[1]); R(fx + 1, fy, 1, 2, topR[2]); R(fx + fw - 2, fy, 1, 2, topR[2]); R(fx + 2, fy + 2, fw - 4, 1, topR[0]); }
+      if ((tk === 'dress' && D.dressSleeve === 'none' && !D.dressCrew) || (T && T.sleeve === 'none' && !Dr)) { R(fx, fy, fw, 2, sk[1]); R(fx + 1, fy, 1, 2, topR[2]); R(fx + fw - 2, fy, 1, 2, topR[2]); R(fx + 2, fy + 2, fw - 4, 1, topR[0]); }
       else R(c0, fy, cw, 1, topR[3]);   // the collar
       if (tk === 'hoodie') { R(c0 - 1, fy + 1, 1, 3, '#fff8ee'); R(c0 + cw, fy + 1, 1, 3, '#fff8ee'); R(fx + 2, fy + fh - 4, fw - 4, 3, topR[2]); R(fx + 2, fy + fh - 4, fw - 4, 1, topR[3]); }
       if (T && T.print && !Dr) { R(fx + 2, fy + 3, fw - 4, 1, T.print); R(fx + 2, fy + 5, fw - 4, 1, T.print); R(fx + 3, fy + 4, fw - 6, 1, topR[2]); }   // too small to read: a light patch (spec 002, part D)
     }
     // legs, and what's on them
-    var skirtR = Dr || (B && B.kind === 'skirt' ? B.r : null), pants = !Dr && B && B.kind !== 'skirt' ? B.r : null;
+    var skirtR = (Dr && !D.dressPants) ? Dr : (B && B.kind === 'skirt' ? B.r : null), pants = D.dressPants ? Dr : !Dr && B && B.kind !== 'skirt' && B.kind !== 'shorts' ? B.r : null, shortsR = !Dr && B && B.kind === 'shorts' ? B.r : SOFT;
     var bare = function (y0) { R(g.legs[0], y0, 4, g.fY - y0 + 1, sk[1]); R(g.legs[1], y0, 4, g.fY - y0 + 1, sk[2]); };
     if (pants) { R(g.lX, g.lY, g.lW, g.fY - g.lY + 1, C.o); R(g.L[0], g.lY, g.L[1], g.fY - g.lY, pants[1]); R(g.Rt[0], g.lY, g.Rt[1], g.fY - g.lY, pants[2]); R(g.seam, g.lY + 1, 1, g.fY - g.lY - 1, pants[3]); }
     else if (skirtR) { // a skirt, or a dress's skirt, flaring a little over bare legs
@@ -81,7 +81,7 @@
       if (!Dr) for (var px = g.lX + 3; px < g.lX + g.lW - 3; px += 3) R(px, g.lY + 1, 1, 3, skirtR[2]);   // the pleats
     } else { // nothing on the bottom: soft shorts
       bare(g.lY + 4);
-      R(g.lX, g.lY, g.lW, 5, C.o); R(g.L[0], g.lY, g.L[1], 4, SOFT[1]); R(g.Rt[0], g.lY, g.Rt[1], 4, SOFT[2]); R(g.seam, g.lY + 1, 1, 3, SOFT[3]);
+      R(g.lX, g.lY, g.lW, 5, C.o); R(g.L[0], g.lY, g.L[1], 4, shortsR[1]); R(g.Rt[0], g.lY, g.Rt[1], 4, shortsR[2]); R(g.seam, g.lY + 1, 1, 3, shortsR[3]);
     }
     // shoes (boots, high-tops), or bare feet
     var Sh = D.shoes;
@@ -93,17 +93,19 @@
       else { R(inX, g.fY, g.fW - 2, 2, r[i ? 2 : 1]); if (r[1] !== '#f3efe8') R(inX, g.fY + 2, g.fW - 2, 1, '#f3efe8'); }   // a dark high-top keeps its white toe
       R(soleX, g.fY + 3, g.fW - 1, 1, r[3]);
     });
-    // a coat over it, open down the front, to the top of the knee
+    if (B && B.kind === 'overalls' && !Dr) { R(c0 - 1, fy + 4, cw + 2, fh - 4, C.o); R(c0, fy + 5, cw, fh - 5, B.r[1]); R(fx + 1, fy, 1, 5, B.r[2]); R(fx + fw - 2, fy, 1, 5, B.r[2]); }   // the overalls' bib and straps
+    // a coat over it, open down the front, to the top of the knee (or the hip)
     if (Cc) {
-      var cb = g.lY + 4;
+      var cb = D.coatHip ? g.lY + 1 : g.lY + 4;
       R(g.tx, g.ty, g.tw, cb - g.ty + 1, C.o);
       R(fx, fy, fw, cb - fy, Cc[1]); R(fx, fy, 2, cb - fy, Cc[0]); R(fx + fw - 2, fy + 1, 2, cb - fy - 1, Cc[2]);
       R(c0, fy, cw, g.lY - fy - 2, tk === 'flannel' ? C.tee : topR[1]); R(c0 - 1, fy, 1, cb - fy, Cc[3]); R(c0 + cw, fy, 1, cb - fy, Cc[3]);
       R(fx, cb - 1, fw, 1, Cc[3]);
     }
     // arms: long sleeves (a flannel, a hoodie, a coat), short sleeves, or bare arms under a dress
-    var longS = !!Cc || tk === 'flannel' || tk === 'hoodie', bareArm = !Cc && tk === 'dress';
-    var sl = Cc || (tk === 'flannel' ? [T.p[1], T.p[1], T.p[2]] : !Dr && T && T.s ? T.s : topR), aLit = bareArm ? sk[1] : sl[0], aSh = bareArm ? sk[2] : sl[2];
+    var coatArms = !!Cc && D.coatArms !== false, longS = coatArms || (Dr ? D.dressSleeve === 'long' : (T ? T.sleeve === 'long' : false) || tk === 'flannel' || tk === 'hoodie');
+    var bareArm = !coatArms && (Dr ? D.dressSleeve === 'none' : !!(T && T.sleeve === 'none'));
+    var sl = coatArms ? Cc : (tk === 'flannel' ? [T.p[1], T.p[1], T.p[2]] : !Dr && T && T.s ? T.s : topR), aLit = bareArm ? sk[1] : sl[0], aSh = bareArm ? sk[2] : sl[2];
     if (tk === 'flannel' && !Cc) aLit = T.p[1];
     if (who === 'sarah' && arms === 'phone') { phoneArms(aLit, aSh, longS ? aLit : sk[1], longS ? aSh : sk[2]); return; }
     var n = g.aH - 1, sn = longS ? n : bareArm ? 0 : 3;
@@ -111,6 +113,23 @@
     if (sn) { R(g.aL, g.aY, 1, sn, aLit); R(g.aR + 1, g.aY, 1, sn, aSh); }
     if (sn < n) { R(g.aL, g.aY + sn, 1, n - sn, sk[1]); R(g.aR + 1, g.aY + sn, 1, n - sn, sk[2]); }
     R(g.aL, g.hY, 2, 2, sk[1]); R(g.aR, g.hY, 2, 2, sk[2]); R(g.nail[0], g.nail[1], 1, 1, g.nail[2]);
+    mapExtras(who, D);
+  }
+  // glasses over the eyes, a scarf at the neck, a tote at her side (spec 002's extras, drawn small)
+  function mapExtras(who, D) {
+    var g = GEO[who], ex = who === 'sarah' ? [6, 11] : [6, 12], ey = who === 'sarah' ? 10 : 10;
+    if (D.glasses) { var fr = D.glasses.r[2]; ex.forEach(function (x) { if (D.glasses.sun) R(x - 1, ey, 4, 2, D.glasses.r[3]); R(x - 1, ey - 1, 4, 1, fr); R(x - 1, ey + 2, 4, 1, fr); }); R(ex[0] + 3, ey, ex[1] - ex[0] - 3, 1, fr); }
+    if (D.scarf) { R(g.tx, g.ty - 1, g.tw, 3, C.o); R(g.tx + 1, g.ty - 1, g.tw - 2, 2, D.scarf[1]); R(g.tx + g.tw - 5, g.ty + 1, 3, 6, C.o); R(g.tx + g.tw - 4, g.ty + 1, 1, 5, D.scarf[1]); }
+    if (D.bag) { R(g.aR + 2, g.ty + 4, 5, 6, C.o); R(g.aR + 3, g.ty + 5, 3, 4, D.bag[1]); R(g.aR + 1, g.ty, 1, 5, D.bag[2]); }
+  }
+  // a hat on the map: a cap, a beanie, a Santa hat or a witch hat (dx: Keegan's head sits a pixel to the right)
+  function mapHat(D, dx) {
+    var h = D.hat, k = D.hatKind;
+    if (k === 'beanie') { E(9 + dx, 5, 7, 4, C.o); E(9 + dx, 5, 6, 3, h[1]); R(2 + dx, 6, 15, 3, C.o); R(3 + dx, 6, 13, 2, h[2]); return; }
+    if (k === 'santa') { E(9 + dx, 5, 7, 4, C.o); E(9 + dx, 5, 6, 3, h[1]); R(13 + dx, 1, 4, 3, h[1]); E(17 + dx, 3, 2, 2, '#fff6ea'); R(2 + dx, 6, 15, 3, C.o); R(3 + dx, 6, 13, 2, '#fff6ea'); return; }
+    if (k === 'witch') { for (var yy = 0; yy < 7; yy++) { R(9 + dx - Math.floor(yy / 2) - 1, -1 + yy, Math.floor(yy / 2) * 2 + 3, 1, C.o); R(9 + dx - Math.floor(yy / 2), -1 + yy, Math.floor(yy / 2) * 2 + 1, 1, h[1]); } R(0 + dx, 6, 19, 2, C.o); R(1 + dx, 6, 17, 1, h[2]); return; }
+    if (dx) { R(3, 1, 14, 6, C.o); R(4, 2, 12, 4, h[1]); R(4, 2, 6, 2, h[0]); R(9, 2, 2, 1, h[2]); R(1, 6, 17, 2, C.o); R(2, 6, 15, 1, h[3]); return; }
+    R(3, 1, 13, 6, C.o); R(4, 2, 11, 4, h[1]); R(4, 2, 5, 2, h[0]); R(9, 2, 2, 1, h[2]); R(2, 6, 15, 2, C.o); R(3, 6, 13, 1, h[3]);
   }
   // the back of the head, for each hairstyle (and a cap's crown from behind)
   function sarahBack(D) {
@@ -146,7 +165,7 @@
     if (D) { // dressed from her Style outfit (spec 002, part F)
       dressBody('sarah', D, arms);
       if (st === 'long') { [[3, 19], [3, 23], [15, 19], [15, 23]].forEach(function (q, k) { E(q[0], q[1], 2, 2, C.o); E(q[0], q[1], 1, 1, k < 2 ? C.sHair[1] : C.sHair[2]); }); }
-      if (D.hat) { var h = D.hat; R(3, 1, 13, 6, C.o); R(4, 2, 11, 4, h[1]); R(4, 2, 5, 2, h[0]); R(9, 2, 2, 1, h[2]); R(2, 6, 15, 2, C.o); R(3, 6, 13, 1, h[3]); }
+      if (D.hat) mapHat(D, 0);
       return;
     }
     if (outfit === 'orange') { // ORANGE ROCKS tee
@@ -183,7 +202,7 @@
     E(10, 10, 8, 9, C.o);
     if (!capOn) { E(10, 10, 7, 8, bald ? C.sk[1] : KH[1]); R(6, 3, 5, 1, bald ? C.sk[0] : KH[0]); }
     E(10, 12, 7, 7, C.sk[1]); E(8, 11, 4, 4, C.sk[0]); R(2, 10, 2, 3, C.sk[2]); R(16, 10, 2, 3, C.sk[2]);
-    if (capOn && hat) { R(3, 1, 14, 6, C.o); R(4, 2, 12, 4, hat[1]); R(4, 2, 6, 2, hat[0]); R(9, 2, 2, 1, hat[2]); R(1, 6, 17, 2, C.o); R(2, 6, 15, 1, hat[3]); }
+    if (capOn && hat) mapHat(D, 1);
     else if (capOn) { R(3, 1, 14, 6, C.o); R(4, 2, 12, 4, C.cap[1]); R(4, 2, 6, 2, C.cap[0]); R(1, 6, 17, 2, C.o); R(2, 6, 15, 1, C.brim); R(8, 2, 4, 3, '#2f4a63'); }
     else if (!bald) { R(4, 5, 12, 1, KH[1]); R(4, 6, 3, 1, KH[1]); R(13, 6, 3, 1, KH[1]); R(3, 7, 2, 2, KH[2]); R(15, 7, 2, 2, KH[2]); } // buzz-cut hairline with temples, no band across the forehead
     else { R(6, 4, 3, 1, '#fff1e2'); R(3, 7, 2, 2, C.sk[2]); R(15, 7, 2, 2, C.sk[2]); }   // bald: a little shine
