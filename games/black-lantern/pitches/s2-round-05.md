@@ -2,6 +2,8 @@
 
 Written 2026-12-02 by the Game Designer (Story → Adding a new case, step 2; Season 2 readiness 6). Three options for Season 2's slot R5. Keegan picks one; the other two stay here and can come back in a later round or season.
 
+**Picked:** A, Phase Four (Keegan, Dec 2, 2026). Case spec: `specs/032-phase-four.md`.
+
 **The slot** (from the Developer's Season 2 plan, public part only): a new subdivision on the edge of a growing city · late summer · motivation moments for Find the truth and Family · the case sets a Place mark (spec 025) · uses the wrong door shift tool (spec 026).
 
 **Season 2's mood** (Story → Season 2): our own King in Yellow season, from Chambers (1895) and Bierce only. Regular cases stand on their own and play in any order, with the yellow creep in the dressing (Art → Season 2 look).
