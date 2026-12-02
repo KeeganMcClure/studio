@@ -2,6 +2,22 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 2, 2026: the sleep outfit (Dev)
+
+Spec 002 part F's sleep outfit, used by spec 006's late night.
+
+### What was built
+
+- **Sarah and Keegan each keep a sleep outfit**, next to their everyday one. It starts as a soft tee, joggers and slippers, with their everyday hair. Those pieces are already theirs, so it costs nothing in Life.
+- **In Life they wear it late at night** (10 PM to 6 AM) **and while asleep in bed.** The rest of the day, it's their everyday outfit. Sandbox has no clock, so it doesn't change by the hour.
+- **The Style screen has a sun at the top left.** Tapping it turns to a moon, and the screen dresses the sleep outfit instead. Tap again for everyday. Each saves on its own, and favorites work on both.
+- New check: `the sleep outfit (spec 002 F, 006)` in `npm run check`.
+- The Dec 1 sweep's map check now runs at 2 PM. It used the real clock, so at night it would have seen the sleep outfit.
+
+### Deviations from the spec
+
+- **The sun and moon button is new on the Style screen.** `style-v1` has no spot for choosing which outfit to dress, so it sits at the top left, opposite the heart and camera.
+
 ## Dec 2, 2026: the street, and Invite over (Dev)
 
 Spec 008 part C, and part E's Invite over, from `mockups/neighborhood-v1` (approved Nov 26). The street's drawing code is ported from the mockup.
