@@ -147,7 +147,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     // the starting catalog: every tab holds spec 001's draft list (plus the easel, the cat bowls and the litter box)
     const tabs = await page.evaluate(() => { const n = {}; SS.CATALOG.filter(d => !d.craft).forEach(d => { n[d.tab] = (n[d.tab] || 0) + 1; }); return n; });
     const want = { seating: 11, tables: 10, beds: 6, storage: 12, lights: 7, plants: 8, rugs: 6, wall: 10, decor: 17, holiday: 27 };   // plus Dot's florist set in seating, tables, plants and decor (spec 008)   // holiday: the tree, the Christmas set, and two pieces for each of the year's other 9 holidays (spec 009)   // decor: 13 + the easel + the cat bowls and litter box (spec 006, part D)
-    const few = await page.evaluate(() => SS.CATALOG.filter(d => !d.craft && d.tab !== 'none' && (d.swatches.length < 4 || d.swatches.length > 6)).map(d => d.id + ' (' + d.swatches.length + ')'));
+    const few = await page.evaluate(() => SS.CATALOG.filter(d => !d.craft && !d.plant && d.tab !== 'none' && (d.swatches.length < 4 || d.swatches.length > 6)).map(d => d.id + ' (' + d.swatches.length + ')'));
     few.forEach(id => bad.push('swatches should be 4 to 6 (spec 001, part D): ' + id));
     Object.keys(want).forEach(t => { if (tabs[t] !== want[t]) bad.push(`the ${t} tab has ${tabs[t] || 0} pieces, the starting list has ${want[t]}`); });
     report('part F: the furnished Philly home on 3 floors, the cats and the two of them, everything reachable', bad.concat(errors));
@@ -2078,8 +2078,8 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         // nothing off screen in the tray, on each tab
         for (const t of SS.YARD_TABS) { G.tray.tab = t; G.tray.page = 0; await frame(); G.hits.forEach(q => { if (q.x < -2 || q.x + q.w > G.W0 + 2 || q.y + q.h > G.H + 2) out.push(sz + ': ' + t + ' has a button off screen'); }); }
         // every yard piece: in its tab, 4 to 6 swatches, fits on open ground in all four turns, draws, and is refused indoors unless it's a pot
-        const W = G.W, open = SS.yardTiles(W), defs = SS.CATALOG.filter(d => d.yard);
-        SS.YARD_TABS.forEach(t => { if (t !== 'ypaths' && defs.filter(d => d.tab === t).length < 2) out.push(sz + ': the ' + t + ' tab has under 2 pieces'); });
+        const W = G.W, open = SS.yardTiles(W), defs = SS.CATALOG.filter(d => d.yard && !d.plant);   // plants go in beds (6t)
+        SS.YARD_TABS.forEach(t => { if (t !== 'ypaths' && t !== 'yseeds' && t !== 'ypots' && defs.filter(d => d.tab === t).length < 2) out.push(sz + ': the ' + t + ' tab has under 2 pieces'); });
         for (const d of defs) {
           if (d.swatches.length < 4 || d.swatches.length > 6) out.push(d.id + ' has ' + d.swatches.length + ' swatches');
           for (let r = 0; r < 4; r++) {
@@ -2147,6 +2147,131 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       bad.push(...errors); await ctx.close();
     }
     report('the yard (spec 005 A): the Yard button and the back door, the turned view, five tabs, every piece in all four turns and only outdoors but pots, ground by tap and drag with Undo, Life prices, HOME back in, kept; fits at 375 and 320', bad);
+  }
+
+  // ---------- 6t. plants and how they grow, and the garden's moments (spec 005, parts B and C; mockups/yard-v1 frames 2 and 3) ----------
+  {
+    const bad = [];
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-07-13&clock=09:40' });
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], DAY = 864e5, frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30))));
+      let T = SS.now().getTime(); const real = SS.now; SS.now = () => new Date(T);
+      const at = (y, m, d) => { const q = new Date(T); q.setFullYear(y, m - 1, d); T = q.getTime(); };
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.save.coins = 20000; SS.enterYard(G); G.pop = null;
+      const W = G.W, tick = () => SS.gardenTick(G), K = k => document.dispatchEvent(new KeyboardEvent('keydown', { key: { a: 'z' }[k] }));
+      const moments = () => SS.book().moments;
+      // the Seeds tab: this season's seeds first, the others wait ("Back in March"), and can't be taken
+      const seeds = G.catalogList('yseeds').items;
+      if (!seeds.length || seeds[0].away) out.push('the Seeds tab does not start with this season\'s seeds');
+      const tul = seeds.find(i => i.id === 'plant-tulips'); if (!tul || tul.away !== 'BACK IN MARCH') out.push('spring tulips do not say Back in March in July: ' + (tul && tul.away));
+      G.takeCard(tul); if (G.hold) { out.push('an out-of-season seed can be taken'); G.cancelHold(); }
+      if (SS.catalogTabs(G).indexOf('yseeds') < 0 || SS.catalogTabs(G).indexOf('ypots') < 0) out.push('no Seeds and Pots tabs in the yard');
+      // planting by the card and A: it goes into a bed, costs its price, starts as a seed with full water, and is a moment
+      const bed = W.add({ id: 'raised-bed', f: 0, x: 6, y: 1, r: 0, sw: 0 }), c0 = G.save.coins;
+      G.takeCard(seeds.find(i => i.id === 'plant-peppers')); K('a');
+      const pep = W.pieces.find(q => q.id === 'plant-peppers');
+      if (!pep || pep.host !== bed.uid) { out.push('a pepper seed does not go into the bed'); return out; }
+      if (c0 - G.save.coins !== 10) out.push('a packet of pepper seeds costs ' + (c0 - G.save.coins) + ' coins, not 10');
+      if (SS.plantStage(pep) !== 0 || pep.w !== 1) out.push('a new plant is not a seed with full water');
+      if (!moments().seed) out.push('First seed planted is not a moment');
+      // plants need a bed; garden spots take only plants
+      if (W.check({ id: 'plant-peppers', f: 0, x: 2, y: 2, r: 0 }).why !== 'NEEDS A BED') out.push('a plant can go on the bare ground');
+      if (W.check({ id: 'small-succulent', host: bed.uid, spot: 1 }).ok) out.push('a houseplant decor piece can go on a bed spot');
+      // two real days away: it grows, and the water doesn't move
+      T += 2 * DAY; tick();
+      if (SS.plantStage(pep) < 1 || pep.w !== 1) out.push('away for 2 days, it does not grow, or its water ran down: stage ' + SS.plantStage(pep) + ', water ' + pep.w);
+      if (!moments().sprout) out.push('First sprout is not a moment');
+      // playing: about 20 minutes uses its water; it droops and stops growing; watering perks it up
+      for (let i = 0; i < 1210 && pep.w > 0; i++) { T += 1000; tick(); }
+      if (pep.w > 0) out.push('20 minutes of play does not use up the water'); else if (SS.plantKey(pep).indexOf('d') < 0) out.push('a thirsty plant does not droop');
+      const g0 = pep.g; T += DAY; tick(); if (pep.g !== g0) out.push('a thirsty plant keeps growing');
+      SS.waterPlant(G, pep); if (pep.w !== 1 || SS.plantKey(pep).indexOf('d') >= 0) out.push('watering does not perk it up');
+      // never dies: weeks away, it's still there
+      T += 30 * DAY; tick(); if (!W.byUid[pep.uid]) out.push('a plant left alone for a month is gone');
+      if (SS.plantStage(pep) !== 3) out.push('peppers are not Ready after their 4 days');
+      // the clock going back never shrinks a plant
+      const g1 = pep.g; T -= 5 * DAY; tick(); if (pep.g < g1) out.push('the clock going back shrinks a plant'); T += 5 * DAY; tick();
+      // the plant's card (frame 2): name, planted date, stages, water, Pick
+      G.select(pep); await frame();
+      const tr = G.hits.filter(h => h.y > G.H - 90);
+      if (!tr.some(h => /pickPlant/.test(h.fn.toString()))) out.push('a Ready pepper has no Pick button');
+      tr.forEach(h => { if (h.x < -1 || h.x + h.w > G.W0 + 1 || h.y + h.h > G.H + 1) out.push('the plant card has a button off screen'); });
+      SS.pickPlant(G, pep);
+      if (W.byUid[pep.uid]) out.push('picked peppers stay in the bed');
+      if (!(G.save.pantry || {}).peppers || !SS.pantryHas('Peppers and onion')) out.push('picked peppers do not reach the pantry for cooking');
+      if (!moments().harvest) out.push('First harvest is not a moment');
+      // herbs grow back from Sprout
+      const basil = W.add({ id: 'plant-basil', host: bed.uid, spot: 0, f: 0 }); SS.plantPlaced(G, basil); T += 3 * DAY; tick();
+      SS.pickPlant(G, basil); if (!W.byUid[basil.uid] || SS.plantStage(basil) !== 1) out.push('picked basil does not grow back from Sprout');
+      // a Ready flower: Cut makes a vase in storage
+      const sun = W.add({ id: 'plant-sunflowers', host: bed.uid, spot: 1, f: 0 }); SS.plantPlaced(G, sun); T += 6 * DAY; tick();
+      if (!moments().bloom) out.push('First bloom is not a moment');
+      SS.cutFlower(G, sun); if (W.byUid[sun.uid] || !G.save.stored.some(q => q.id === 'vase-sunflowers')) out.push('cutting a sunflower does not make a vase in storage');
+      if (!SS.DEF['vase-sunflowers'] || SS.DEF['vase-sunflowers'].kind !== 'small') out.push('the vase is not a small piece for indoors');
+      // a full bed
+      const b2 = W.add({ id: 'raised-bed', f: 0, x: 9, y: 1, r: 0, sw: 0 });
+      ['plant-tomatoes', 'plant-zucchini'].forEach((id, i) => { const q = W.add({ id, host: b2.uid, spot: i, f: 0 }); SS.plantPlaced(G, q); });
+      T += 5 * DAY; tick(); if (!moments()['bed-full']) out.push('A full garden bed is not a moment');
+      // the greenhouse, and a houseplant indoors
+      const gh = W.add({ id: 'greenhouse', f: 0, x: 12, y: 0, r: 0, sw: 0 }); tick(); if (!moments().greenhouse) out.push('The greenhouse going up is not a moment');
+      const ghPlant = W.add({ id: 'plant-mint', host: gh.uid, spot: 0, f: 0 }); SS.plantPlaced(G, ghPlant);
+      const pot = W.add({ id: 'clay-pot', f: 0, x: W.ax + 2, y: W.ay + 6, r: 0, sw: 0 });
+      const mon = W.add({ id: 'plant-monstera', host: pot.uid, spot: 0, f: 0 }); SS.plantPlaced(G, mon); T += 8 * DAY; tick();
+      if (!moments().houseplant) out.push('A houseplant grows up is not a moment');
+      // fall: a pumpkin
+      at(2026, 10, 1); tick();
+      const b3 = W.add({ id: 'raised-bed', f: 0, x: 2, y: 2, r: 0, sw: 0 });
+      if (W.check({ id: 'plant-tomatoes', host: b3.uid, spot: 0 }).why !== 'SEASON') out.push('summer tomatoes can go in outdoors in October');
+      const pk = W.add({ id: 'plant-pumpkins', host: b3.uid, spot: 0, f: 0 }); SS.plantPlaced(G, pk); T += 6 * DAY; tick();
+      if (!moments().pumpkin) out.push('A pumpkin grown in fall is not a moment');
+      // winter: outdoor beds rest under snow (a plant stops where it is), the greenhouse keeps growing, winter pots grow outdoors
+      at(2026, 12, 21); tick();
+      if (!moments()['snow-beds']) out.push('Snow on the beds is not a moment on Dec 21');
+      const kale = W.add({ id: 'plant-kale', host: b3.uid, spot: 1, f: 0 }); kale.t0 = kale.at = T; kale.g = 1; kale.w = 1;   // planted in fall, caught by winter
+      const kg = kale.g; T += 2 * DAY; tick();
+      if (kale.g !== kg || SS.plantKey(kale).indexOf('s') < 0) out.push('a fall plant does not rest under the snow in winter');
+      const mg = ghPlant.g; ghPlant.g = 1; ghPlant.at = T; T += DAY; tick(); if (!(ghPlant.g > 1)) out.push('the greenhouse does not keep growing in winter'); void mg;
+      const cp = W.add({ id: 'clay-pot', f: 0, x: 3, y: 0, r: 0, sw: 0 });
+      if (!W.check({ id: 'plant-potted-pine', host: cp.uid, spot: 0 }).ok) out.push('a potted pine cannot go in a pot outdoors in winter');
+      if (W.check({ id: 'plant-tomatoes', host: cp.uid, spot: 0 }).ok) out.push('tomatoes can go in outdoors in winter');
+      const pine = W.add({ id: 'plant-potted-pine', host: cp.uid, spot: 0, f: 0 }); SS.plantPlaced(G, pine); T += 8 * DAY; tick();
+      if (SS.plantStage(pine) !== 3) out.push('a winter plant outdoors does not grow in winter');
+      // spring: the resting plant picks up where it stopped
+      at(2027, 3, 21); tick(); const let1 = W.add({ id: 'plant-lettuce', host: bed.uid, spot: 1, f: 0 }); SS.plantPlaced(G, let1); T += 3 * DAY; tick();
+      if (SS.plantStage(kale) !== 3) out.push('a plant under the snow does not pick up again in spring');
+      if (!moments()['four-seasons']) out.push('Plants from all four seasons is not a moment: ' + JSON.stringify(G.save.grown));
+      // rain on some spring and summer days fills every outdoor plant, and only once a day
+      let rained = false; for (let d = 0; d < 12 && !rained; d++) { T += DAY; W.pieces.forEach(q => { if (SS.DEF[q.id].plant) q.w = 0; }); G.save.rainDay = null; rained = SS.gardenRain(G); }
+      if (!rained) out.push('it never rains in spring');
+      else if (W.pieces.some(q => SS.DEF[q.id].plant && !SS.plantSheltered(W, q) && q.w !== 1)) out.push('rain does not water every outdoor plant');
+      else if (SS.gardenRain(G)) out.push('it rains twice in a day');
+      G.deselect(); G.changed(true); await frame();
+      SS.now = real;
+      return out;
+    });
+    bad.push(...r);
+    // Sandbox: every plant goes in Ready, any season, and the stage chips set it
+    const sb = await page.evaluate(async () => {
+      const G = SSG, out = []; G.openMode('sandbox'); G.menu = null; SS.enterYard(G);
+      const W = G.W, bed = W.add({ id: 'long-bed', f: 0, x: 5, y: 2, r: 0, sw: 0 });
+      G.tray.tab = 'yseeds'; if (G.catalogList('yseeds').items.some(i => i.away)) out.push('Sandbox has seeds out of season');
+      const tul = W.add({ id: 'plant-tulips', host: bed.uid, spot: 0, f: 0 }); SS.plantPlaced(G, tul);
+      if (SS.plantStage(tul) !== 3) out.push('Sandbox does not put a plant in Ready');
+      SS.setPlantStage(G, tul, 1); if (SS.plantStage(tul) !== 1) out.push('the Sprout chip does not set the stage in Sandbox');
+      G.select(tul); await new Promise(r => setTimeout(r, 80));
+      if (G.hits.filter(h => /setPlantStage/.test(h.fn.toString())).length !== 4) out.push('Sandbox has no stage chips');
+      // every plant draws at every stage, thirsty and under snow, without an error
+      SS.PLANTS.forEach(row => { for (let st = 0; st < 4; st++) { const c = document.createElement('canvas').getContext('2d'); try { SS.drawPlantAt(c, 20, 30, row, st, st === 2, st === 1); } catch (e) { out.push(row.id + ' stage ' + st + ': ' + e.message); } } });
+      if (SS.PLANTS.length < 25) out.push('only ' + SS.PLANTS.length + ' plants');
+      G.deselect(); G.changed(true); return out;
+    });
+    bad.push(...sb);
+    // kept after reopening
+    await page.evaluate(() => { SSG.screen = 'title'; SSG.W = null; SSG.save = null; SS.forgetBook(); });   // reopened from what's stored (a page reload drops storage in this harness)
+    const kept = await page.evaluate(() => { SSG.openMode('life'); const p = SSG.W.pieces.find(q => q.id === 'plant-kale'); return p ? [p.g > 0, p.t0 > 0, p.w] : null; });
+    if (!kept || !kept[0] || !kept[1]) bad.push('a plant\'s growth is not kept after reopening: ' + JSON.stringify(kept));
+    bad.push(...errors); await ctx.close();
+    report('plants (spec 005 B, C): seeds in season, planting by card, growing while away, thirst during play, droop and water, never dies, the clock going back, Pick to the pantry, herbs regrow, Cut to a vase, winter rest and the greenhouse, rain, Sandbox stages, all 10 Garden moments, kept', bad);
   }
 
   // ---------- 7. test saves ----------

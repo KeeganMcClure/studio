@@ -2503,9 +2503,9 @@ var SS = window.SS = window.SS || {};
   function post(M, u, v, h, part, s) { s = s || .1; return M.box(u - s / 2, v - s / 2, s, s, h, 0, part); }
 
   // ---------- the yard tabs (mockups/yard-v1: beds, paths, fences, decor, structures; seeds and pots come with part B) ----------
-  var TABS = SS.YARD_TABS = ['ybeds', 'ypaths', 'yfences', 'ydecor', 'ystruct'];
+  var TABS = SS.YARD_TABS = ['ybeds', 'ypaths', 'yfences', 'ydecor', 'ystruct', 'yseeds', 'ypots'];
   SS.TAB_NAMES.ybeds = 'BEDS AND PLANTERS'; SS.TAB_NAMES.ypaths = 'PATHS AND PATIO'; SS.TAB_NAMES.yfences = 'FENCES AND GATES';
-  SS.TAB_NAMES.ydecor = 'GARDEN DECOR'; SS.TAB_NAMES.ystruct = 'STRUCTURES';
+  SS.TAB_NAMES.ydecor = 'GARDEN DECOR'; SS.TAB_NAMES.ystruct = 'STRUCTURES'; SS.TAB_NAMES.yseeds = 'SEEDS'; SS.TAB_NAMES.ypots = 'POTS';
   var baseIcon = SS.tabIcon;
   SS.tabIcon = function (tab, x, y, on) {
     var k = on ? '#fff' : P.ink, k2 = on ? '#ffd9e2' : P.soft;
@@ -2514,6 +2514,8 @@ var SS = window.SS = window.SS || {};
       ypaths: function () { SS.R(x + 1, y + 7, 4, 3, k); SS.R(x + 5, y + 4, 4, 3, k); SS.R(x + 9, y + 1, 3, 3, k); },
       yfences: function () { for (var i = 0; i < 4; i++) SS.R(x + 1 + i * 3, y + 1, 2, 9, k); SS.R(x, y + 3, 13, 1, k2); SS.R(x, y + 7, 13, 1, k2); },
       ydecor: function () { SS.R(x + 2, y + 1, 9, 2, k); SS.R(x + 5, y + 3, 3, 6, k); SS.R(x + 3, y + 9, 7, 1, k); },
+      yseeds: function () { SS.R(x + 3, y, 7, 10, k); SS.R(x + 4, y + 1, 5, 2, k2); SS.R(x + 6, y + 4, 1, 4, k2); SS.R(x + 5, y + 4, 3, 2, k2); },
+      ypots: function () { SS.R(x + 3, y + 6, 7, 4, k); SS.R(x + 2, y + 5, 9, 1, k); SS.R(x + 6, y + 1, 1, 4, k); SS.R(x + 4, y + 1, 2, 2, k); SS.R(x + 7, y + 2, 2, 2, k); },
       ystruct: function () { SS.R(x + 2, y + 5, 9, 5, k); for (var i = 0; i < 4; i++) SS.R(x + 2 + i, y + 4 - i, 9 - i * 2, 1, k); SS.R(x + 5, y + 7, 3, 3, k2); }
     }[tab];
     if (I) I(); else baseIcon(tab, x, y, on);
@@ -2651,12 +2653,19 @@ var SS = window.SS = window.SS || {};
     var b = M.box(.04, .08, w - .08, .84, 9, 0, 'wood');
     M.on(b, function (c) { for (var k = 1; k < 3; k++) SS.line(c, M.p(.04, .92, k * 3), M.p(w - .04, .92, k * 3), 'rgba(59,36,48,.35)'); });
     M.box(.12, .16, w - .24, .68, 1, 8, 'soil', { line: false, tex: 'none' });
+    snowTop(M, .12, .16, w - .24, .68, 9);
   }
-  add({ id: 'raised-bed', name: 'Raised bed', tab: 'ybeds', yard: 'out', w: 2, d: 1, kind: 'floor', h: 10, price: 120, garden: 2,
+  // winter snow on top of an outdoor piece (spec 005, part B, Seasons; mockups/yard-v1 frame 3), not on its card
+  function snowTop(M, u, v, w, d, h) {
+    if (!M.inst || String(M.inst.uid).indexOf('thumb') === 0 || SS.gardenSeason() !== 'winter') return;
+    M.spr(u + w / 2, v + d / 2, h, function (c) { var a = M.p(u, v, h), b = M.p(u + w, v, h), e = M.p(u + w, v + d, h), f = M.p(u, v + d, h); c.fillStyle = '#f4f1fb'; c.beginPath(); c.moveTo(a[0], a[1] - 1); c.lineTo(b[0], b[1] - 1); c.lineTo(e[0], e[1] - 1); c.lineTo(f[0], f[1] - 1); c.closePath(); c.fill(); }, [Math.max(w, d) / 2, 2]);
+  }
+  SS.snowTop = snowTop;
+  add({ id: 'raised-bed', name: 'Raised bed', tab: 'ybeds', yard: 'out', w: 2, d: 1, kind: 'floor', h: 10, price: 120, garden: 2, top: 9, spots: [[.5, .5], [1.5, .5]],
     parts: [['wood', 'wood'], ['soil', 'fab']], swatches: WOOD, draw: function (M) { bed(M, 2); } });
-  add({ id: 'long-bed', name: 'Long raised bed', tab: 'ybeds', yard: 'out', w: 3, d: 1, kind: 'floor', h: 10, price: 170, garden: 3,
+  add({ id: 'long-bed', name: 'Long raised bed', tab: 'ybeds', yard: 'out', w: 3, d: 1, kind: 'floor', h: 10, price: 170, garden: 3, top: 9, spots: [[.5, .5], [1.5, .5], [2.5, .5]],
     parts: [['wood', 'wood'], ['soil', 'fab']], swatches: WOOD, draw: function (M) { bed(M, 3); } });
-  add({ id: 'planter-box', name: 'Planter box', tab: 'ybeds', yard: 'any', w: 1, d: 1, kind: 'floor', h: 14, price: 70, garden: 1,
+  add({ id: 'planter-box', name: 'Planter box', tab: 'ybeds', yard: 'any', w: 1, d: 1, kind: 'floor', h: 14, price: 70, garden: 1, top: 13, spots: [[.5, .5]],
     parts: [['box', 'wood'], ['soil', 'fab']], swatches: [{ box: '#e46f8b', soil: '#6b452d' }, { box: '#7fa7a0', soil: '#5e3b25' }, { box: '#f3e6d6', soil: '#6b452d' }, { box: '#4f6a9e', soil: '#6b452d' }, { box: '#a8683f', soil: '#5e3b25' }],
     draw: function (M) {
       M.shadow(.12, .12, .76, .76);
@@ -2664,14 +2673,14 @@ var SS = window.SS = window.SS || {};
       M.box(.12, .12, .76, .76, 10, 4, 'box');
       M.box(.2, .2, .6, .6, 1, 13, 'soil', { line: false, tex: 'none' });
     } });
-  add({ id: 'clay-pot', name: 'Big clay pot', tab: 'ybeds', yard: 'any', w: 1, d: 1, kind: 'floor', h: 14, price: 40, garden: 1,
+  add({ id: 'clay-pot', name: 'Big clay pot', tab: 'ybeds', yard: 'any', w: 1, d: 1, kind: 'floor', h: 14, price: 40, garden: 1, top: 13, spots: [[.5, .5]],
     parts: [['pot', 'metal']], swatches: [{ pot: '#c96f45' }, { pot: '#e6d3b0' }, { pot: '#7fa7a0' }, { pot: '#3b3236' }, { pot: '#e46f8b' }],
     draw: function (M) {
       M.eshadow(.5, .55, 7);
       M.cyl(.5, .5, .24, 10, 0, 'pot'); M.cyl(.5, .5, .28, 3, 10, 'pot');
       M.spr(.5, .5, 13, function (c, x, y) { c.fillStyle = '#6b452d'; c.beginPath(); c.ellipse(x, y, 5, 2, 0, 0, 7); c.fill(); }, [.2, 2]);
     } });
-  add({ id: 'half-barrel', name: 'Half-barrel planter', tab: 'ybeds', yard: 'any', w: 1, d: 1, kind: 'floor', h: 14, price: 60, garden: 1,
+  add({ id: 'half-barrel', name: 'Half-barrel planter', tab: 'ybeds', yard: 'any', w: 1, d: 1, kind: 'floor', h: 14, price: 60, garden: 1, top: 12, spots: [[.5, .5]],
     parts: [['wood', 'wood'], ['bands', 'metal']], swatches: [{ wood: '#8e5a37', bands: '#3b3236' }, { wood: '#cf9d68', bands: '#55311d' }, { wood: '#a8683f', bands: '#7d7f86' }, { wood: '#5e3b25', bands: '#c78f3e' }],
     draw: function (M) {
       M.eshadow(.5, .55, 9);
@@ -2800,14 +2809,14 @@ var SS = window.SS = window.SS || {};
     } });
 
   // structures
-  add({ id: 'greenhouse', name: 'Greenhouse', tab: 'ystruct', yard: 'out', w: 2, d: 2, kind: 'floor', h: 44, price: 900, greenhouse: true,
+  add({ id: 'greenhouse', name: 'Greenhouse', tab: 'ystruct', yard: 'out', w: 2, d: 2, kind: 'floor', h: 44, price: 900, greenhouse: true, garden: 6, top: 12, spots: [[.35, .5], [.35, 1], [.35, 1.5], [1.65, .5], [1.65, 1], [1.65, 1.5]],
     parts: [['frame', 'metal'], ['table', 'wood']], swatches: [{ frame: '#fff1e2', table: '#a8683f' }, { frame: '#3d6b5c', table: '#cf9d68' }, { frame: '#3b3236', table: '#a8683f' }, { frame: '#e46f8b', table: '#f3e6d6' }],
     draw: function (M) {
       M.shadow(0, 0, 2, 2);
       M.box(.04, .04, 1.92, 1.92, 3, 0, 'table');
       // the planting tables inside, then the glass over them
       M.box(.15, .15, .4, 1.7, 9, 3, 'table'); M.box(1.45, .15, .4, 1.7, 9, 3, 'table');
-      [[.3, .5], [.3, 1], [.3, 1.5], [1.7, .5], [1.7, 1], [1.7, 1.5]].forEach(function (q) { M.spr(q[0], q[1], 12, function (c, x, y) { R(c, x - 2, y - 3, 4, 3, '#5f9a54'); R(c, x - 1, y - 4, 2, 1, '#8fd08c'); }, [.1, 4]); });
+      [[.35, .5], [.35, 1], [.35, 1.5], [1.65, .5], [1.65, 1], [1.65, 1.5]].forEach(function (q) { M.spr(q[0], q[1], 12, function (c, x, y) { c.fillStyle = '#6b452d'; c.beginPath(); c.ellipse(x, y, 3, 1.3, 0, 0, 7); c.fill(); }, [.1, 2]); });   // a soil patch for each spot
       var g = M.box(.04, .04, 1.92, 1.92, 30, 3, 'rgba(214,241,250,.38)', { tex: 'none', cols: ['rgba(230,248,252,.45)', 'rgba(190,226,236,.38)', 'rgba(170,210,226,.42)'] });
       M.on(g, function (c) {
         var F = M.ramp('frame');
@@ -2839,6 +2848,419 @@ var SS = window.SS = window.SS || {};
         tri([a, b, r1, r0], Rr[0]); tri([e, d, r1, r0], Rr[1]); tri([b, d, r1], M.ramp('wall')[2]);
       }, [1, 14]);
     } });
+})();
+
+</script>
+<script>/* plants.js */
+// Sarah's Sim: plants and how they grow (spec 005, parts B and C; mockups/yard-v1 frames 2 and 3).
+// A plant is a small piece that sits on a garden spot: a bed, a planter, a pot or a greenhouse table (the hosts carry
+// `garden` and their spots). Each plant row below is one plant (spec 005, Plant data), so a new plant is a new row.
+// Its state lives on the placed piece: g (growth so far, ms), w (water, 0 to 1), at (the real time it was last brought
+// up to date), t0 (when it was planted). Growing counts real time while she's away; water only runs down while the game is
+// open (about 20 minutes from full to empty); an empty plant droops and stops growing until she waters it. Nothing dies.
+(function () {
+  var C = SS.CATALOG, P = SS.P, INK = 'rgba(59,36,48,.85)';
+  var DAY = SS.DAY_MS = 864e5, WATER_MS = 20 * 60e3;
+  function R(c, x, y, w, h, col) { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
+  function E(c, x, y, rx, ry, col) { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, Math.max(.5, rx), Math.max(.5, ry), 0, 0, 7); c.fill(); }
+
+  // ---------- the seasons (spec 005, part B: the real date, northern hemisphere) ----------
+  SS.gardenSeason = function (d) {
+    d = d || SS.now(); var m = d.getMonth() + 1, day = d.getDate(), md = m * 100 + day;
+    if (md >= 320 && md <= 620) return 'spring';
+    if (md >= 621 && md <= 921) return 'summer';
+    if (md >= 922 && md <= 1220) return 'fall';
+    return 'winter';
+  };
+  var BACK = { spring: 'MARCH', summer: 'JUNE', fall: 'SEPTEMBER', winter: 'DECEMBER' };
+
+  // ---------- the plants: the bible's starter list (Garden, Claude default) ----------
+  // kind: veggie / herb / green / flower / shrub / vine / houseplant. seasons: when it goes in outdoors ('all': the greenhouse and
+  // indoor list, any time). harvest: the pantry item a pick adds. regrow: picks grow back from Sprout. vase: a cut flower's
+  // vase. pot: it's sold potted (the Pots tab). col: its main color (bloom, fruit), leaf: its leaves.
+  var PLANTS = SS.PLANTS = [
+    { id: 'tulips', name: 'Tulips', kind: 'flower', seasons: ['spring'], days: 4, vase: true, price: 15, col: '#e46f8b', leaf: '#6aa361', look: 'tulip' },
+    { id: 'daffodils', name: 'Daffodils', kind: 'flower', seasons: ['spring'], days: 4, vase: true, price: 15, col: '#f7d24a', leaf: '#6aa361', look: 'daffodil' },
+    { id: 'peas', name: 'Peas', kind: 'veggie', seasons: ['spring'], days: 4, harvest: 'peas', price: 10, col: '#8fd08c', leaf: '#5f9a54', look: 'peas' },
+    { id: 'lettuce', name: 'Lettuce', kind: 'green', seasons: ['spring'], days: 2, harvest: 'lettuce', regrow: true, price: 5, col: '#a8d77c', leaf: '#7bb85a', look: 'rosette' },
+    { id: 'strawberries', name: 'Strawberries', kind: 'veggie', seasons: ['spring'], days: 5, harvest: 'strawberries', price: 15, col: '#e2453c', leaf: '#5f9a54', look: 'berries' },
+    { id: 'sunflowers', name: 'Sunflowers', kind: 'flower', seasons: ['summer'], days: 5, vase: true, price: 15, col: '#f7c22e', leaf: '#5f9a54', look: 'sunflower' },
+    { id: 'roses', name: 'Roses', kind: 'shrub', seasons: ['summer'], days: 7, vase: true, price: 20, col: '#d2363c', leaf: '#4f8a5c', look: 'rose' },
+    { id: 'tomatoes', name: 'Tomatoes', kind: 'veggie', seasons: ['summer'], days: 4, harvest: 'tomatoes', price: 10, col: '#e2453c', leaf: '#5f9a54', look: 'vine-fruit' },
+    { id: 'peppers', name: 'Peppers', kind: 'veggie', seasons: ['summer'], days: 4, harvest: 'peppers', price: 10, col: '#d2363c', leaf: '#5f9a54', look: 'pepper' },
+    { id: 'zucchini', name: 'Zucchini', kind: 'veggie', seasons: ['summer'], days: 4, harvest: 'zucchini', price: 10, col: '#3d7a3a', leaf: '#6aa361', look: 'squash' },
+    { id: 'basil', name: 'Basil', kind: 'herb', seasons: ['summer', 'all'], days: 2, harvest: 'basil', regrow: true, price: 5, col: '#6cc35a', leaf: '#4f9a44', look: 'herb' },
+    { id: 'mums', name: 'Mums', kind: 'flower', seasons: ['fall'], days: 4, vase: true, price: 15, col: '#e88a3a', leaf: '#4f8a5c', look: 'mum' },
+    { id: 'pumpkins', name: 'Pumpkins', kind: 'veggie', seasons: ['fall'], days: 5, harvest: 'pumpkin', price: 15, col: '#e8862e', leaf: '#5f9a54', look: 'pumpkin' },
+    { id: 'kale', name: 'Kale', kind: 'green', seasons: ['fall'], days: 2, harvest: 'kale', regrow: true, price: 5, col: '#3d6b4c', leaf: '#2f5a40', look: 'kale' },
+    { id: 'onions', name: 'Onions', kind: 'veggie', seasons: ['fall'], days: 3, harvest: 'onions', price: 10, col: '#c9a0c8', leaf: '#7bb85a', look: 'onion' },
+    { id: 'holly', name: 'Holly', kind: 'shrub', seasons: ['winter'], days: 7, pot: true, price: 20, col: '#d2363c', leaf: '#2f6b45', look: 'holly' },
+    { id: 'poinsettia', name: 'Poinsettia', kind: 'flower', seasons: ['winter'], days: 5, pot: true, vase: true, price: 15, col: '#d2363c', leaf: '#2f6b45', look: 'poinsettia' },
+    { id: 'winter-greens', name: 'Winter greens', kind: 'green', seasons: ['winter'], days: 2, harvest: 'greens', regrow: true, price: 5, col: '#5f9a54', leaf: '#3d6b4c', look: 'rosette' },
+    { id: 'potted-pine', name: 'Potted pine', kind: 'shrub', seasons: ['winter'], days: 7, pot: true, price: 20, col: '#2f6b45', leaf: '#2f6b45', look: 'pine' },
+    { id: 'mint', name: 'Mint', kind: 'herb', seasons: ['all'], days: 2, pot: true, harvest: 'mint', regrow: true, price: 5, col: '#7fd08a', leaf: '#4f9a5c', look: 'herb' },
+    { id: 'rosemary', name: 'Rosemary', kind: 'herb', seasons: ['all'], days: 2, pot: true, harvest: 'rosemary', regrow: true, price: 5, col: '#6a9a7a', leaf: '#4a7a5a', look: 'rosemary' },
+    { id: 'greens', name: 'Salad greens', kind: 'green', seasons: ['all'], days: 1, pot: true, harvest: 'greens', regrow: true, price: 5, col: '#a8d77c', leaf: '#7bb85a', look: 'rosette' },
+    { id: 'monstera', name: 'Monstera', kind: 'houseplant', seasons: ['all'], days: 7, pot: true, price: 20, col: '#3d7a3a', leaf: '#3d7a3a', look: 'monstera' },
+    { id: 'pothos', name: 'Pothos', kind: 'houseplant', seasons: ['all'], days: 5, pot: true, price: 15, col: '#8fbf5a', leaf: '#5f9a44', look: 'pothos' },
+    { id: 'snake-plant', name: 'Snake plant', kind: 'houseplant', seasons: ['all'], days: 7, pot: true, price: 15, col: '#4f7a4a', leaf: '#4f7a4a', look: 'snake' },
+    { id: 'succulents', name: 'Succulents', kind: 'houseplant', seasons: ['all'], days: 5, pot: true, price: 10, col: '#9cc1b6', leaf: '#7fa7a0', look: 'succulent' },
+    { id: 'mushroom', name: 'Red mushroom planter', card: 'RED MUSHROOMS', kind: 'houseplant', seasons: ['all'], days: 5, pot: true, price: 15, col: '#d2363c', leaf: '#6aa361', look: 'mushroom' }
+  ];
+  var BYID = {}; PLANTS.forEach(function (q) { BYID[q.id] = q; });
+  SS.plantRow = function (p) { var d = p && SS.DEF[p.id]; return d && d.plant ? BYID[d.plant] : null; };
+
+  // ---------- state ----------
+  SS.plantFull = function (row) { return row.days * DAY; };
+  SS.plantStage = function (p) { var row = SS.plantRow(p); if (!row) return 0; var g = p.g || 0, D = SS.plantFull(row); return g >= D ? 3 : g >= D * 2 / 3 ? 2 : g >= D / 3 ? 1 : 0; };
+  SS.STAGES = ['SEED', 'SPROUT', 'GROWING', 'READY'];
+  // sheltered: indoors or in the greenhouse; outdoors, a plant not of winter rests under the snow in winter (part B, Seasons)
+  function hostOf(W, p) { return p.host ? W.byUid[p.host] : null; }
+  SS.plantSheltered = function (W, p) {
+    var h = hostOf(W, p); if (!h) return false;
+    if (SS.DEF[h.id].greenhouse) return true;
+    var f = W.floorOf(h); return !!W.room(f || 0, h.x, h.y);
+  };
+  SS.plantResting = function (W, p) {
+    var row = SS.plantRow(p); if (!row || SS.plantSheltered(W, p)) return false;
+    return SS.gardenSeason() === 'winter' && row.seasons.indexOf('winter') < 0;
+  };
+  SS.plantKey = function (p) { var W = SS.G && SS.G.W; return SS.plantStage(p) + (p.w !== undefined && p.w <= 0 ? 'd' : '') + (W && SS.plantResting(W, p) ? 's' : ''); };
+  // can this plant go in now? Outdoors: its own season (or the all-year list outside winter); sheltered: the all-year list
+  // and its season. Sandbox: anything, any time (part B, Sandbox)
+  SS.plantInSeason = function (row, sheltered) {
+    var s = SS.gardenSeason();
+    if (row.seasons.indexOf(s) >= 0) return true;
+    if (row.seasons.indexOf('all') >= 0) return sheltered || s !== 'winter';
+    return false;
+  };
+
+  // ---------- the piece defs ----------
+  function packet(c, x, y, row) { // a seed packet for its card (mockups/yard-v1): paper, a drawing of the plant, a band
+    R(c, x - 6, y - 16, 12, 16, '#3b2430'); R(c, x - 5, y - 15, 10, 14, '#fff6ea'); R(c, x - 5, y - 15, 10, 3, row.col);
+    R(c, x - 1, y - 9, 2, 6, row.leaf); R(c, x - 3, y - 11, 6, 3, row.col); R(c, x - 2, y - 7, 2, 1, row.leaf);
+    R(c, x - 5, y - 3, 10, 1, '#e6d3b0');
+  }
+  function soil(c, x, y) { E(c, x, y + 1, 5, 2, '#5e3b25'); E(c, x, y, 4, 1.6, '#7a5136'); }
+  function leaf(c, x, y, dx, dy, col, w) { c.strokeStyle = col; c.lineWidth = w || 2; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + dx * .3, y + dy * .9, x + dx, y + dy); c.stroke(); c.lineWidth = 1; }
+  // the plant at a stage: 0 seed, 1 sprout, 2 growing, 3 ready. droop leans it and pales it; snow caps it
+  function drawPlant(c, x, y, row, st, droop, snow) {
+    var L = row.leaf, Ld = StudioIso.ramp(L)[2], K = row.col, lean = droop ? 2 : 0;
+    if (droop) { L = '#a6b26a'; Ld = '#7f8a4a'; }
+    if (st === 0) { // a little mound with a marker stick that has a drawing of the plant
+      E(c, x, y, 5, 2.2, '#6b452d'); E(c, x - 1, y - 1, 3, 1.2, '#8a5d3e');
+      R(c, x + 3, y - 10, 1, 9, '#c9a27a'); R(c, x + 1, y - 13, 6, 5, '#fff6ea'); R(c, x + 2, y - 12, 4, 3, K); R(c, x + 3, y - 11, 2, 1, row.leaf);
+    } else if (st === 1) { // two small leaves
+      soil(c, x, y); R(c, x, y - 4, 1, 4, L); leaf(c, x, y - 3, -3 + lean, -2 + lean, L); leaf(c, x + 1, y - 3, 3 + lean, -3 + lean, Ld);
+    } else if (st === 2) { // a leafy clump, no flowers or fruit yet
+      soil(c, x, y);
+      var h = row.kind === 'shrub' || row.look === 'sunflower' ? 14 : row.kind === 'houseplant' ? 12 : 9;
+      R(c, x + lean / 2, y - h, 1, h, Ld);
+      for (var i = 0; i < 4; i++) leaf(c, x + lean / 2, y - h + i * h / 4 + 1, (i % 2 ? 4 : -4) + lean, -2 + lean, i % 2 ? L : Ld);
+      E(c, x + lean, y - h, 2, 1.5, L);
+    } else readyArt(c, x + lean, y, row, L, Ld, K, droop);
+    if (snow) { E(c, x, y - (st >= 2 ? 6 : 1), st >= 2 ? 6 : 5, st >= 2 ? 3 : 2, '#f4f1fb'); R(c, x - 3, y - (st >= 2 ? 8 : 3), 4, 1, '#ffffff'); }
+  }
+  function readyArt(c, x, y, row, L, Ld, K, droop) {
+    var k = StudioIso.ramp(K), lo = row.look;
+    soil(c, x, y);
+    var stem = function (h, col) { R(c, x, y - h, 1, h, col || Ld); };
+    if (lo === 'tulip' || lo === 'daffodil') {
+      [-3, 0, 3].forEach(function (o, i) { var h = 11 + (i % 2) * 2; R(c, x + o, y - h, 1, h, Ld); leaf(c, x + o, y - 2, o < 0 ? -3 : 3, -4, L);
+        if (lo === 'tulip') { R(c, x + o - 1, y - h - 3, 3, 3, k[1]); R(c, x + o - 1, y - h - 4, 1, 1, k[1]); R(c, x + o + 1, y - h - 4, 1, 1, k[1]); R(c, x + o, y - h - 3, 1, 1, k[0]); }
+        else { R(c, x + o - 2, y - h - 2, 5, 2, '#fff3a8'); R(c, x + o - 1, y - h - 3, 3, 3, K); R(c, x + o, y - h - 2, 1, 1, '#e8a32e'); } });
+    } else if (lo === 'sunflower') {
+      stem(24); [6, 12, 17].forEach(function (h, i) { leaf(c, x, y - h, i % 2 ? 5 : -5, -2, L, 3); });
+      for (var a = 0; a < 10; a++) { var an = a / 10 * Math.PI * 2; R(c, x + Math.cos(an) * 4 - 1, y - 28 + Math.sin(an) * 4 - 1, 2, 2, a % 2 ? K : k[0]); }
+      E(c, x, y - 28, 2.5, 2.5, '#6b452d'); R(c, x - 1, y - 29, 1, 1, '#93664a');
+    } else if (lo === 'rose' || lo === 'holly') {
+      E(c, x, y - 8, 7, 6, Ld); E(c, x - 2, y - 10, 5, 4, L); E(c, x + 3, y - 7, 4, 3, L);
+      var dots = lo === 'rose' ? [[-4, -11], [2, -13], [4, -6], [-2, -6], [0, -9]] : [[-3, -9], [-2, -8], [3, -11], [4, -10], [1, -5]];
+      dots.forEach(function (q, i) { if (lo === 'rose') { R(c, x + q[0] - 1, y + q[1] - 1, 3, 3, k[1]); R(c, x + q[0], y + q[1] - 1, 1, 1, k[0]); } else R(c, x + q[0], y + q[1], 2, 2, i % 2 ? K : k[0]); });
+    } else if (lo === 'vine-fruit' || lo === 'peas') {
+      R(c, x + 4, y - 20, 1, 20, '#c9a27a'); R(c, x - 4, y - 20, 1, 20, '#c9a27a'); R(c, x - 4, y - 14, 9, 1, '#c9a27a');
+      for (var j = 0; j < 6; j++) leaf(c, x + (j % 2 ? 3 : -3), y - 3 - j * 3, j % 2 ? 3 : -3, -1, j % 3 ? L : Ld);
+      var fr = [[-2, -8], [2, -12], [-1, -16], [3, -6]];
+      fr.forEach(function (q) { if (lo === 'peas') { R(c, x + q[0], y + q[1], 1, 4, K); R(c, x + q[0] + 1, y + q[1] + 1, 1, 2, '#6aa361'); } else { E(c, x + q[0], y + q[1], 2, 2, K); R(c, x + q[0] - 1, y + q[1] - 1, 1, 1, k[0]); R(c, x + q[0], y + q[1] - 2, 1, 1, Ld); } });
+    } else if (lo === 'pepper') {
+      E(c, x, y - 7, 6, 5, Ld); E(c, x - 1, y - 9, 4, 3, L);
+      [[-3, -5], [3, -6], [0, -3]].forEach(function (q, i) { var col = i === 1 ? '#f7c22e' : K; R(c, x + q[0] - 1, y + q[1] - 1, 3, 4, col); R(c, x + q[0], y + q[1] - 2, 1, 1, Ld); });
+    } else if (lo === 'squash' || lo === 'pumpkin') {
+      E(c, x - 2, y - 5, 6, 3.5, L); E(c, x + 3, y - 4, 4, 3, Ld); leaf(c, x, y - 3, -5, -4, Ld, 2);
+      if (lo === 'pumpkin') { E(c, x + 1, y - 2, 5, 3.5, K); E(c, x + 1, y - 2, 2, 3.5, k[0]); R(c, x + 1, y - 7, 1, 2, '#6b452d'); }
+      else { c.save(); c.translate(x + 2, y - 2); c.rotate(-.35); E(c, 0, 0, 5, 1.8, K); R(c, -3, -1, 3, 1, '#5f9a54'); c.restore(); }
+    } else if (lo === 'berries') {
+      E(c, x, y - 3, 6, 3, Ld); E(c, x - 2, y - 4, 4, 2, L);
+      [[-4, -1], [1, -2], [4, 0]].forEach(function (q) { R(c, x + q[0], y + q[1], 2, 2, K); R(c, x + q[0], y + q[1], 1, 1, '#ffd2c0'); });
+    } else if (lo === 'rosette' || lo === 'kale') {
+      for (var r2 = 0; r2 < 7; r2++) { var an2 = r2 / 7 * Math.PI * 2; E(c, x + Math.cos(an2) * 3.5, y - 4 + Math.sin(an2) * 1.6, 3, 2.2, r2 % 2 ? K : L); }
+      E(c, x, y - 5, 2.5, 2, lo === 'kale' ? Ld : '#d4ef9e');
+      if (lo === 'kale') for (var r3 = 0; r3 < 5; r3++) R(c, x - 4 + r3 * 2, y - 7 + (r3 % 2), 1, 1, '#5c8a6a');
+    } else if (lo === 'onion') {
+      [-3, -1, 1, 3].forEach(function (o, i) { R(c, x + o, y - 10 - (i % 2) * 2, 1, 10 + (i % 2) * 2, L); });
+      E(c, x, y - 1, 3, 2, K); R(c, x - 1, y - 2, 1, 1, '#ead6ea');
+    } else if (lo === 'mum') {
+      E(c, x, y - 5, 6, 3, Ld);
+      for (var m = 0; m < 6; m++) { var px = x - 4 + (m % 3) * 4, py = y - 9 + Math.floor(m / 3) * 3; E(c, px, py, 2, 1.8, K); R(c, px, py - 1, 1, 1, k[0]); }
+    } else if (lo === 'herb' || lo === 'rosemary') {
+      for (var hb = 0; hb < 5; hb++) { var hx = x - 4 + hb * 2; R(c, hx, y - 8 - (hb % 2) * 2, 1, 8 + (hb % 2) * 2, Ld); if (lo === 'herb') { E(c, hx, y - 9 - (hb % 2) * 2, 2, 1.5, K); E(c, hx + 1, y - 5, 1.5, 1, L); } else for (var n = 0; n < 4; n++) R(c, hx + (n % 2 ? 1 : -1), y - 3 - n * 2, 1, 1, K); }
+    } else if (lo === 'poinsettia') {
+      E(c, x, y - 4, 6, 3, Ld);
+      for (var pp = 0; pp < 6; pp++) { var an3 = pp / 6 * Math.PI * 2; leaf(c, x, y - 7, Math.cos(an3) * 5, Math.sin(an3) * 2.5, pp % 2 ? K : k[0], 2); }
+      R(c, x - 1, y - 8, 2, 2, '#f7d24a');
+    } else if (lo === 'pine') {
+      R(c, x, y - 4, 1, 4, '#6b452d');
+      [[0, 7, 6], [3, 5, 4], [6, 3, 3]].forEach(function (q) { c.fillStyle = q[0] ? L : Ld; c.beginPath(); c.moveTo(x - q[1] + .5, y - 4 - q[0]); c.lineTo(x + .5, y - 10 - q[0] - q[2]); c.lineTo(x + q[1] + .5, y - 4 - q[0]); c.closePath(); c.fill(); });
+      R(c, x, y - 21, 1, 1, '#f7d24a');
+    } else if (lo === 'monstera') {
+      [[-5, -12], [4, -14], [0, -18], [-6, -6], [6, -7]].forEach(function (q, i) { R(c, x + q[0] / 2, y + q[1] / 2, 1, -q[1] / 2, Ld); E(c, x + q[0], y + q[1], 4, 2.6, i % 2 ? L : Ld); R(c, x + q[0] - 1, y + q[1], 1, 1, '#a8d77c'); R(c, x + q[0] + 2, y + q[1] - 1, 1, 1, '#a8d77c'); });
+    } else if (lo === 'pothos') {
+      E(c, x, y - 5, 5, 3, L); for (var v = 0; v < 6; v++) E(c, x + (v % 2 ? 4 : -4), y - 3 + v * 1.5, 2, 1.3, v % 2 ? K : Ld);
+    } else if (lo === 'snake') {
+      [[-3, 12], [-1, 16], [1, 14], [3, 10]].forEach(function (q, i) { R(c, x + q[0], y - q[1], 2, q[1], i % 2 ? L : Ld); R(c, x + q[0], y - q[1], 1, q[1], '#c9d88a'); });
+    } else if (lo === 'succulent') {
+      [[-3, -2], [3, -2], [0, -4]].forEach(function (q) { for (var s2 = 0; s2 < 5; s2++) { var an4 = s2 / 5 * Math.PI * 2; E(c, x + q[0] + Math.cos(an4) * 1.6, y + q[1] + Math.sin(an4) * .8, 1.3, 1, s2 % 2 ? K : '#c7dfd6'); } });
+    } else if (lo === 'mushroom') {
+      R(c, x - 1, y - 7, 3, 6, '#fff1e2'); E(c, x, y - 8, 5, 3, K); R(c, x - 3, y - 9, 1, 1, '#fff'); R(c, x + 2, y - 10, 1, 1, '#fff'); R(c, x, y - 9, 1, 1, '#fff');
+      E(c, x + 5, y - 3, 2, 1.2, K); R(c, x + 5, y - 2, 1, 2, '#fff1e2');
+    } else { E(c, x, y - 7, 5, 4, L); }
+    if (droop) R(c, x - 3, y - 2, 7, 1, 'rgba(120,100,60,.35)');
+  }
+  SS.drawPlantAt = drawPlant;
+  PLANTS.forEach(function (row) {
+    var d = { id: 'plant-' + row.id, name: row.name, tab: row.pot ? 'ypots' : 'yseeds', yard: 'any', w: 1, d: 1, kind: 'small', h: 30, price: row.price, plant: row.id,
+      parts: [], swatches: [{}], spots: [],
+      draw: function (M) {
+        var inst = M.inst;
+        M.spr(.5, .5, 0, function (c, x, y) {
+          if (!inst || inst.g === undefined) { // the card: a seed packet, or the plant in its pot (the Pots tab)
+            if (row.pot) { R(c, x - 4, y - 5, 8, 5, '#c96f45'); R(c, x - 5, y - 6, 10, 2, '#d98a5c'); drawPlant(c, x, y - 6, row, 3, false, false); }
+            else packet(c, x, y, row);
+            return;
+          }
+          var W = SS.G && SS.G.W;
+          drawPlant(c, x, y, row, SS.plantStage(inst), inst.w !== undefined && inst.w <= 0, !!(W && SS.plantResting(W, inst)));
+        }, [.3, 30]);
+      } };
+    C.push(d); SS.DEF[d.id] = d;
+  });
+
+  // a vase of a cut flower (part B, Harvest and cutting): a small decor piece for indoors, kept in her storage
+  PLANTS.filter(function (r) { return r.vase; }).forEach(function (row) {
+    var d = { id: 'vase-' + row.id, name: 'Vase of ' + row.name.toLowerCase(), tab: 'decor', w: 1, d: 1, kind: 'small', h: 22, price: 0, craft: true,
+      parts: [['vase', 'metal']], swatches: [{ vase: '#bfe3ef' }, { vase: '#fff1e2' }, { vase: '#e46f8b' }, { vase: '#7fa7a0' }],
+      draw: function (M) {
+        M.eshadow(.5, .55, 4);
+        M.spr(.5, .5, 0, function (c, x, y) {
+          var V = M.ramp('vase'), k = StudioIso.ramp(row.col);
+          R(c, x - 3, y - 8, 6, 8, V[1]); R(c, x - 3, y - 8, 2, 8, V[0]); R(c, x - 2, y - 10, 4, 2, V[2]); R(c, x - 3, y - 1, 6, 1, V[2]);
+          c.strokeStyle = INK; c.strokeRect(x - 3.5, y - 8.5, 7, 8);
+          [[-4, -18], [0, -21], [4, -17], [-2, -15], [2, -14]].forEach(function (q, i) {
+            R(c, x + q[0] / 3, y - 10 + q[1] / 3 + 7, 1, -q[1] / 3 - 4, row.leaf);
+            if (row.look === 'sunflower') { E(c, x + q[0], y + q[1] + 6, 2.5, 2.5, row.col); R(c, x + q[0] - 1, y + q[1] + 5, 2, 2, '#6b452d'); }
+            else { R(c, x + q[0] - 1, y + q[1] + 5, 3, 3, i % 2 ? k[1] : k[0]); }
+          });
+        }, [.2, 22]);
+      } };
+    C.push(d); SS.DEF[d.id] = d;
+  });
+
+  // ---------- planting, growing, watering, picking ----------
+  SS.isGardenHost = function (d) { return !!(d && d.garden); };
+  // a new plant goes in: Life starts it as a seed with full water; Sandbox puts it in Ready (part B, Sandbox)
+  SS.plantPlaced = function (G, p) {
+    var row = SS.plantRow(p); if (!row) return;
+    var now = SS.now().getTime();
+    p.t0 = now; p.at = now; p.w = 1; p.g = G.mode === 'sandbox' ? SS.plantFull(row) : 0;
+    SS.forgetSprite(p.uid);
+    gardenMoment(G, 'seed', p);
+    SS.gardenCheck(G);
+  };
+  function gardenMoment(G, id, p) {
+    if (!SS.moment || G.gig) return;
+    var W = G.W, h = p && hostOf(W, p), foc = h ? { f: W.floorOf(h) || 0, x: h.x + .5, y: h.y + .5 } : null;
+    SS.moment(G, id, foc);
+  }
+  // bring one plant up to now: growing counts real time unless it's thirsty or resting; water runs down only while she's
+  // here (a gap of over a minute is time away). The clock jumping back never shrinks a plant (part B, Saves)
+  function bringUp(G, p, now) {
+    var row = SS.plantRow(p); if (!row || p.g === undefined) return false;
+    var before = SS.plantStage(p), dt = now - (p.at || now); p.at = now;
+    if (dt <= 0 || G.mode !== 'life') return false;
+    var here = dt < 60e3, resting = SS.plantResting(G.W, p);
+    if (p.w > 0 && !resting) p.g = Math.min(SS.plantFull(row), (p.g || 0) + dt);
+    if (here && !resting && p.w > 0) { p.w = Math.max(0, p.w - dt / WATER_MS); if (p.w <= 0) SS.forgetSprite(p.uid); }
+    var after = SS.plantStage(p);
+    if (after !== before) SS.forgetSprite(p.uid);
+    return after !== before ? after : false;
+  }
+  // once a second (game.js): every plant in this home, the moments, the season's first open with snow, and rain
+  SS.gardenTick = function (G) {
+    if (!G.W || G.gig || G.away && false) return;
+    var now = SS.now().getTime(), W = G.W, changed = false;
+    W.pieces.forEach(function (p) {
+      if (!SS.DEF[p.id] || !SS.DEF[p.id].plant) return;
+      var w0 = p.w > 0, st = bringUp(G, p, now);
+      if (st !== false) { changed = true; grew(G, p, st); }
+      if (w0 !== (p.w > 0)) changed = true;
+    });
+    SS.gardenCheck(G);
+    if (changed) G.changed(true, true);
+  };
+  function grew(G, p, st) {
+    var row = SS.plantRow(p);
+    if (st >= 1) gardenMoment(G, 'sprout', p);
+    if (st === 3) {
+      var seen = G.save.grown || (G.save.grown = {});
+      row.seasons.forEach(function (s) { if (s !== 'all') seen[s] = 1; });
+      if (row.kind === 'flower') gardenMoment(G, 'bloom', p);
+      if (row.kind === 'houseplant' && SS.plantSheltered(G.W, p)) gardenMoment(G, 'houseplant', p);
+      if (row.id === 'pumpkins' && SS.gardenSeason() === 'fall') gardenMoment(G, 'pumpkin', p);
+    }
+  }
+  // the moments that look at the whole garden (part C)
+  SS.gardenCheck = function (G) {
+    if (!G.W || G.gig) return;
+    var W = G.W;
+    W.pieces.forEach(function (p) { if (SS.DEF[p.id] && SS.DEF[p.id].plant && SS.plantStage(p) === 3) grewSeen(G, p); });
+    if (W.pieces.some(function (p) { return p.id === 'greenhouse'; })) gardenMoment(G, 'greenhouse');
+    var beds = W.pieces.filter(function (p) { var d = SS.DEF[p.id]; return d && d.garden; });
+    if (SS.gardenSeason() === 'winter' && beds.some(function (b) { return SS.DEF[b.id].yard === 'out' && !W.room(0, b.x, b.y); })) gardenMoment(G, 'snow-beds');
+    beds.forEach(function (b) {
+      var d = SS.DEF[b.id]; if (d.spots.length < 2) return;
+      var kids = W.stacked(b).filter(function (q) { return SS.DEF[q.id].plant && SS.plantStage(q) === 3; });
+      if (kids.length >= d.spots.length) gardenMoment(G, 'bed-full', b);
+    });
+    var seen = G.save.grown || {};
+    if (seen.spring && seen.summer && seen.fall && seen.winter) gardenMoment(G, 'four-seasons');
+  };
+  function grewSeen(G, p) { var row = SS.plantRow(p), seen = G.save.grown || (G.save.grown = {}); row.seasons.forEach(function (s) { if (s !== 'all') seen[s] = 1; }); }
+  SS.waterPlant = function (G, p) {
+    if (G.mode !== 'life') { G.toast('NO WATER NEEDED IN SANDBOX', 1200); return; }
+    bringUp(G, p, SS.now().getTime());
+    var was = p.w; p.w = 1; SS.forgetSprite(p.uid);
+    G.toast(was <= 0 ? 'PERKED RIGHT UP' : 'WATERED', 900);
+    G.changed(true, true);
+  };
+  SS.waterAll = function (G, outdoorsOnly) {
+    var n = 0, now = SS.now().getTime();
+    G.W.pieces.forEach(function (p) { if (!SS.DEF[p.id] || !SS.DEF[p.id].plant) return; if (outdoorsOnly && SS.plantSheltered(G.W, p)) return; bringUp(G, p, now); p.w = 1; SS.forgetSprite(p.uid); n++; });
+    if (n) G.changed(true, true);
+    return n;
+  };
+  // the pantry (part B): what she's picked, which the Cooking screen reads (cooking.js: SS.pantryHas)
+  var VEG = { 'Peppers and onion': ['peppers', 'onions'], 'Shallots': ['onions'], 'Broccolini': ['kale'] };
+  SS.pantryHas = function (name) {
+    var G = SS.G, pan = G && G.save && G.save.pantry; if (!pan) return false;
+    var ids = VEG[name] || [String(name).toLowerCase()];
+    return ids.some(function (k) { return (pan[k] || 0) > 0; });
+  };
+  SS.pickPlant = function (G, p) {
+    var row = SS.plantRow(p); if (!row || SS.plantStage(p) !== 3 || !row.harvest) return false;
+    G.snapshot();
+    var pan = G.save.pantry || (G.save.pantry = {}); pan[row.harvest] = (pan[row.harvest] || 0) + 1;
+    if (row.regrow) { p.g = SS.plantFull(row) / 3; p.at = SS.now().getTime(); SS.forgetSprite(p.uid); }   // herbs and greens grow back from Sprout
+    else { G.W.remove(p); SS.forgetSprite(p.uid); }
+    gardenMoment(G, 'harvest', p);
+    G.deselect(); G.changed(true);
+    G.toast('PICKED ' + row.name.toUpperCase(), 1500, row.regrow ? 'It grows back. It\'s in the pantry for cooking.' : 'It\'s in the pantry for cooking.');
+    return true;
+  };
+  SS.cutFlower = function (G, p) {
+    var row = SS.plantRow(p); if (!row || !row.vase || SS.plantStage(p) !== 3) return false;
+    G.snapshot();
+    G.save.stored.push({ id: 'vase-' + row.id, sw: 0 });
+    if (G.save.made.indexOf('vase-' + row.id) < 0) G.save.made.push('vase-' + row.id);
+    G.W.remove(p); SS.forgetSprite(p.uid);
+    G.deselect(); G.changed(true);
+    G.toast('A VASE OF ' + row.name.toUpperCase(), 1800, 'It\'s in Storage, ready to put anywhere indoors.');
+    return true;
+  };
+  // Sandbox: pick the stage straight from the chips (part B, Sandbox)
+  SS.setPlantStage = function (G, p, st) {
+    var row = SS.plantRow(p); if (!row) return;
+    G.snapshot(); p.g = st === 3 ? SS.plantFull(row) : SS.plantFull(row) * st / 3 + 1; p.at = SS.now().getTime(); p.w = 1;
+    SS.forgetSprite(p.uid); if (st === 3) grew(G, p, 3); else if (st >= 1) grew(G, p, st);
+    G.changed(true, true);
+  };
+
+  // rain in spring and summer, sometimes, when she opens the game: every outdoor plant fills (part B, Water)
+  SS.gardenRain = function (G) {
+    if (G.mode !== 'life' || G.gig) return false;
+    var d = SS.now(), s = SS.gardenSeason(d), day = d.toDateString();
+    if ((s !== 'spring' && s !== 'summer') || G.save.rainDay === day) return false;
+    G.save.rainDay = day;
+    var h = 0; for (var i = 0; i < day.length; i++) h = (h * 31 + day.charCodeAt(i)) % 997;
+    if (h % 3) return false;   // about one day in three
+    SS.waterAll(G, true);
+    G.rain = { t0: performance.now(), until: performance.now() + 6000 };
+    return true;
+  };
+  SS.drawRain = function (G, c, W0, H, now) {
+    var r = G.rain; if (!r) return; if (now > r.until) { G.rain = null; return; }
+    var k = Math.min(1, (r.until - now) / 1200);
+    for (var i = 0; i < 40; i++) { var x = (i * 47 + now / 9 * (1 + i % 3)) % W0, y = (i * 71 + now / 4 * (1 + i % 2)) % H; c.fillStyle = 'rgba(190,220,245,' + (.5 * k).toFixed(2) + ')'; c.fillRect(x, y, 1, 4); }
+  };
+
+  // a seed or pot card (mockups/yard-v1): the packet, the name, its price and how many days it takes
+  SS.drawPlantCard = function (G, it, sx, sy, tag) {
+    var c = G.c, row = BYID[it.def.plant], R2 = SS.R;
+    if (row.pot) { R2(sx + 4, sy + 16, 9, 6, '#c96f45'); R2(sx + 3, sy + 15, 11, 2, '#d98a5c'); drawPlant(c, sx + 8, sy + 15, row, 3, false, false); }
+    else packet(c, sx + 9, sy + 23, row);
+    SS.txt(row.card || row.name.toUpperCase(), sx + 18, sy + 4, P.ink, 4, null, true);
+    if (tag) { R2(sx + 18, sy + 11, 5, 5, '#e7bb4f'); R2(sx + 19, sy + 12, 3, 3, '#ffd56b'); SS.txt(tag.text, sx + 25, sy + 12, P.ink, 4); }
+    SS.txt(row.days + (row.days === 1 ? ' DAY' : ' DAYS'), sx + 18, sy + 19, P.soft, 4);
+  };
+
+  // ---------- the tray for a picked plant (mockups/yard-v1, frame 2) ----------
+  function fmtDate(ms) { var d = new Date(ms), M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']; return M[d.getMonth()] + ' ' + d.getDate(); }
+  SS.plantStatus = function (G, p) {
+    var row = SS.plantRow(p), st = SS.plantStage(p), W = G.W;
+    var left = Math.max(0, SS.plantFull(row) - (p.g || 0)), days = Math.ceil(left / DAY), hrs = Math.ceil(left / 36e5);
+    var when = st === 3 ? 'ready now' : left < DAY ? 'ready in ' + hrs + (hrs === 1 ? ' hour' : ' hours') : 'ready in ' + days + (days === 1 ? ' day' : ' days');
+    var line = (p.t0 ? 'Planted ' + fmtDate(p.t0) + ' · ' : '') + when;
+    var water = G.mode !== 'life' ? 'Sandbox: no watering' : SS.plantResting(W, p) ? 'Resting under the snow' : p.w <= 0 ? 'Thirsty, paused' : p.w > .66 ? 'Happy' : p.w > .33 ? 'Doing fine' : 'Getting thirsty';
+    return { row: row, st: st, line: line, water: water };
+  };
+  SS.drawPlantTray = function (G, W, H, y, modeTabs) {
+    var c = G.c, p = G.W.byUid[G.sel], S = SS.plantStatus(G, p), row = S.row, life = G.mode === 'life';
+    var R2 = SS.R, txt = SS.txt, hit = function (x, yy, w, h, fn) { G.hits.push({ x: x, y: yy, w: w, h: h, fn: fn }); };
+    modeTabs(G, y);
+    // the packet, the name and when it was planted
+    packet(c, 15, y + 39, row);
+    txt(row.name.toUpperCase(), 26, y + 21, P.ink, 7);
+    SS.vt(S.line, 26, y + 30, P.soft, 10);
+    // the four stages; in Sandbox a chip sets it (part B, Sandbox)
+    var cw = Math.floor((W - 12) / 4);
+    SS.STAGES.forEach(function (s, i) {
+      var cx = 6 + i * cw, on = i === S.st, done = i < S.st;
+      R2(cx, y + 42, cw - 3, 12, on ? '#fde3ea' : P.cell); R2(cx, y + 53, cw - 3, 1, on ? P.rose : P.trayEdge);
+      if (on) { c.strokeStyle = P.rose; c.strokeRect(cx + .5, y + 42.5, cw - 4, 11); }
+      txt(s, cx + (cw - 3) / 2, y + 45, on ? P.ink : done ? P.soft : P.trayEdge === P.ink ? P.soft : '#b9a99a', 4, 'center');
+      if (!life) hit(cx, y + 41, cw - 3, 14, function () { SS.setPlantStage(G, p, i); });
+    });
+    // water: a drop, the bar and how it's doing (a word beside the color: studio-bible/ui.md)
+    var wy = y + 58;
+    c.fillStyle = '#4f8fc0'; c.beginPath(); c.moveTo(9, wy); c.lineTo(12, wy + 5); c.arc(9, wy + 5, 3, 0, Math.PI); c.lineTo(6, wy + 5); c.closePath(); c.fill();
+    txt('WATER', 15, wy + 2, P.ink, 5);
+    var bw = 70, bx = 46; R2(bx, wy + 1, bw, 7, '#3b2430'); R2(bx + 1, wy + 2, bw - 2, 5, P.cell);
+    if (life) R2(bx + 1, wy + 2, Math.round((bw - 2) * Math.max(0, Math.min(1, p.w))), 5, p.w <= 0 ? '#e46f8b' : '#7fc4dc');
+    SS.vt(S.water, W - 6 - SS.vtw(S.water, 10), wy, p.w <= 0 && life ? P.rose : P.soft, 10);
+    // the buttons: Water it (Life), Pick or Cut when it's Ready, Move, Done
+    var btns = [];
+    if (S.st === 3 && row.harvest) btns.push(['PICK', function () { SS.pickPlant(G, p); }, true]);
+    if (S.st === 3 && row.vase) btns.push(['CUT', function () { SS.cutFlower(G, p); }, true]);
+    if (life) btns.push(['WATER IT', function () { SS.waterPlant(G, p); }, !btns.length]);
+    btns.push(['MOVE', function () { G.startMove(p); }]);
+    btns.push(['DONE', function () { G.deselect(); }]);
+    var n = btns.length, gw = Math.floor((W - 12 - (n - 1) * 3) / n);
+    btns.forEach(function (b, i) {
+      var bx2 = 6 + i * (gw + 3), on = !!b[2];
+      R2(bx2, y + 71, gw, 14, on ? P.rose : P.cell); R2(bx2, y + 84, gw, 1, on ? P.roseSh : P.trayEdge); if (on) R2(bx2, y + 71, gw, 1, P.roseHi);
+      txt(b[0], bx2 + gw / 2, y + 75, on ? '#fff' : P.ink, 5, 'center', true);
+      hit(bx2, y + 69, gw, 17, b[1]);
+    });
+  };
 })();
 
 </script>
@@ -4385,6 +4807,9 @@ var SS = window.SS = window.SS || {};
       if (cand.host) {
         var host = W.byUid[cand.host], hd = host && W.def(host);
         if (!host || d.kind !== 'small' || !hd.spots[cand.spot]) return { ok: false, why: 'NO SPOT' };
+        // plants go only on garden spots, and garden spots take only plants (spec 005, part B); in Life, its season
+        if (!!d.plant !== !!hd.garden) return { ok: false, why: d.plant ? 'NEEDS A BED' : 'NO SPOT' };
+        if (d.plant && SS.G && SS.G.mode === 'life' && !SS.plantInSeason(SS.PLANTS.filter(function (q) { return q.id === d.plant; })[0], hd.greenhouse || !!W.room(W.floorOf(host) || 0, host.x, host.y))) return { ok: false, why: 'SEASON' };
         if (!W.spotFree(host, cand.spot, except)) return { ok: false, why: 'TAKEN' };
         return { ok: true };
       }
@@ -4401,6 +4826,7 @@ var SS = window.SS = window.SS || {};
         }
         return { ok: true };
       }
+      if (d.plant) return { ok: false, why: 'NEEDS A BED' };
       var sz = W.size(d, cand.r || 0), x1 = cand.x + (d.kind === 'small' ? 1 : Math.ceil(sz[0] - 1e-6)), y1 = cand.y + (d.kind === 'small' ? 1 : Math.ceil(sz[1] - 1e-6));
       var oc = W.occ(cand.f, except), res = W.reserved[cand.f];
       for (var x = cand.x; x < x1; x++) for (var y = cand.y; y < y1; y++) {
@@ -4756,7 +5182,8 @@ var SS = window.SS = window.SS || {};
     if (d.use === 'bowl') anim = SS.G && SS.G.catFull ? 1 : 0;
     if (d.use === 'litter') anim = SS.G && SS.G.litterLow ? 1 : 0;
     var free = W ? d.spots.map(function (_, i) { return W.spotFree(p, i) ? 1 : 0; }).join('') : '';
-    return [p.id, p.r || 0, p.wall ? p.wall[2] : '', p.sw || 0, JSON.stringify(p.colors || 0), JSON.stringify(p.pats || 0), p.props === false ? 0 : 1, p.lit ? 1 : 0, p.work ? 1 : 0, free, anim].join('|');
+    var grow = d.plant && SS.plantKey ? SS.plantKey(p) : d.yard === 'out' && SS.gardenSeason ? SS.gardenSeason() : '';   // a plant's stage, thirst and snow; winter on yard pieces (spec 005)
+    return [grow, p.id, p.r || 0, p.wall ? p.wall[2] : '', p.sw || 0, JSON.stringify(p.colors || 0), JSON.stringify(p.pats || 0), p.props === false ? 0 : 1, p.lit ? 1 : 0, p.work ? 1 : 0, free, anim].join('|');
   };
   SS.pieceSprite = function (p, W, t, place) {
     var d = SS.DEF[p.id], key = SS.spriteKey(p, d, W, t) + '|' + (place.rot || 0);
@@ -7348,40 +7775,43 @@ var SS = window.SS = window.SS || {};
       if (!on && SS.tabHasNew(G, tab)) SS.newDot(tx + bw - 4, y + 21);
       hit(G, tx - 1, y + 18, tw, 20, function () { T.tab = tab; T.page = 0; T.cur = 0; });
     });
-    var pages = Math.max(1, Math.ceil(list.items.length / 8));
+    var wide = T.tab === 'yseeds' || T.tab === 'ypots', per = wide ? 6 : 8, cols = wide ? 3 : 4, cw = wide ? 75 : 55;   // seeds and pots: three wider cards a row (mockups/yard-v1)
+    var pages = Math.max(1, Math.ceil(list.items.length / per));
     if (T.page >= pages) T.page = pages - 1;
-    var label = T.tab === 'ours' ? 'OURS: OUR REAL THINGS' : SS.TAB_NAMES[T.tab] + (T.tab === 'storage' && list.items.slice(T.page * 8, T.page * 8 + 8).some(function (it) { return it.def && it.def.row; }) ? ' · KITCHEN AND BATH' : '');
+    var label = T.tab === 'ours' ? 'OURS: OUR REAL THINGS' : T.tab === 'yseeds' || T.tab === 'ypots' ? SS.TAB_NAMES[T.tab] + ': ' + SS.gardenSeason().toUpperCase() : SS.TAB_NAMES[T.tab] + (T.tab === 'storage' && list.items.slice(T.page * 8, T.page * 8 + 8).some(function (it) { return it.def && it.def.row; }) ? ' · KITCHEN AND BATH' : '');
     txt(label, 6, y + 42, P.ink, 6);
     if (pages > 1) {
       txt('‹', W - 46, y + 41, T.page > 0 ? P.ink : P.trayEdge, 7); txt((T.page + 1) + '/' + pages, W - 26, y + 42, P.soft, 6, 'center'); txt('›', W - 12, y + 41, T.page < pages - 1 ? P.ink : P.trayEdge, 7);
       hit(G, W - 52, y + 37, 18, 14, function () { if (T.page > 0) T.page--; }); hit(G, W - 18, y + 37, 18, 14, function () { if (T.page < pages - 1) T.page++; });
     }
-    list.items.slice(T.page * 8, T.page * 8 + 8).forEach(function (it, j) {
-      var col = j % 4, row = Math.floor(j / 4), sx = 5 + col * 58, sy = y + 51 + row * 29, idx = T.page * 8 + j, focused = G.focus === 'cards' && T.cur === idx;
-      R(sx, sy, 55, 27, focused ? P.blush : P.cell); R(sx, sy + 26, 55, 1, P.trayEdge);
+    list.items.slice(T.page * per, T.page * per + per).forEach(function (it, j) {
+      var col = j % cols, row = Math.floor(j / cols), sx = 5 + col * (cw + 3), sy = y + 51 + row * 29, idx = T.page * per + j, focused = G.focus === 'cards' && T.cur === idx;
+      R(sx, sy, cw, 27, focused ? P.blush : P.cell); R(sx, sy + 26, cw, 1, P.trayEdge);
       if (it.ground) { SS.drawGroundCard(G, it, sx, sy); if (focused) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx + 1, sy + 1, 53, 25); c.lineWidth = 1; } hit(G, sx, sy, 55, 27, function () { SS.pickGround(G, it.ground); }); return; }   // ground for the yard (yard.js)
       if (it.soon) { // their real things wait on Keegan's photos (spec 001, part C, Ours)
         SS.heart(sx + 5, sy + 5, P.rose); txt('COMING', sx + 16, sy + 6, P.ink, 5); txt('SOON', sx + 16, sy + 14, P.ink, 5);
         hit(G, sx, sy, 55, 27, function () { G.toast('OUR REAL THINGS', 2400, 'They come once Keegan\'s photos are drawn.'); });
         return;
       }
+      if (it.def.plant) { var ptag = !it.away && SS.cardTag(G, it); SS.drawPlantCard(G, it, sx, sy, ptag && ptag.coin ? ptag : null); } else   // a seed packet or a pot (plants.js)
       drawThumb(c, it.id, sx + 3, sy + 3, 28, 21, it.sw, it.colors, it.pats);
       if (SS.isNew(G, it.id)) { SS.newDot(sx + 48, sy + 2); SS.seeNew(G, it.id); }   // the New things dot
       // small dots for its color choices (bible, Decorating, Catalog tabs)
-      it.def.swatches.slice(0, 4).forEach(function (s, k) { var base = s[it.def.parts[0] ? it.def.parts[0][0] : 'x'] || '#c88d5a'; R(sx + 34 + (k % 2) * 9, sy + 5 + Math.floor(k / 2) * 9, 7, 7, '#3b2430'); R(sx + 35 + (k % 2) * 9, sy + 6 + Math.floor(k / 2) * 9, 5, 5, base); });
+      if (it.def.parts.length) it.def.swatches.slice(0, 4).forEach(function (s, k) { var base = s[it.def.parts[0] ? it.def.parts[0][0] : 'x'] || '#c88d5a'; R(sx + 34 + (k % 2) * 9, sy + 5 + Math.floor(k / 2) * 9, 7, 7, '#3b2430'); R(sx + 35 + (k % 2) * 9, sy + 6 + Math.floor(k / 2) * 9, 5, 5, base); });
       if (it.season) { R(sx + 1, sy + 1, 38, 7, P.rose); txt(it.season, sx + 20, sy + 2, '#fff', 4, 'center'); }
-      if (it.away) { R(sx, sy, 55, 27, 'rgba(251,238,221,.7)'); R(sx + 1, sy + 9, 53, 9, P.trayEdge); txt('BACK IN', sx + 27, sy + 10, P.ink, 4, 'center'); txt(it.away.replace('BACK IN ', ''), sx + 27, sy + 14, P.ink, 4, 'center'); }
+      if (it.away) { R(sx, sy, cw, 27, 'rgba(251,238,221,.7)'); R(sx + 1, sy + 9, cw - 2, 9, P.trayEdge); txt('BACK IN', sx + cw / 2, sy + 10, P.ink, 4, 'center'); txt(it.away.replace('BACK IN ', ''), sx + cw / 2, sy + 14, P.ink, 4, 'center'); }
       if (it.stored && !G.gig) { R(sx + 33, sy + 19, 20, 7, P.sage[1]); txt('×' + it.stored, sx + 43, sy + 20, '#fff', 5, 'center'); }
-      var tag = !it.away && SS.cardTag(G, it);   // its price in Life, FREE during a gig (spec 006, part F)
+      var tag = !it.away && !it.def.plant && SS.cardTag(G, it);   // its price in Life, FREE during a gig (spec 006, part F)
       if (tag) { var tw2 = SS.tw(tag.text, 4) + (tag.coin ? 8 : 4); R(sx + 2, sy + 19, tw2, 7, tag.bg); if (tag.coin) { R(sx + 3, sy + 20, 5, 5, '#e7bb4f'); R(sx + 4, sy + 21, 3, 3, '#ffd56b'); } txt(tag.text, sx + (tag.coin ? 10 : 4), sy + 21, tag.col, 4); }
-      if (focused) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx + 1, sy + 1, 53, 25); c.lineWidth = 1; }
-      hit(G, sx, sy, 55, 27, function () { G.takeCard(it); }, { card: it });
+      if (focused) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx + 1, sy + 1, cw - 2, 25); c.lineWidth = 1; }
+      hit(G, sx, sy, cw, 27, function () { G.takeCard(it); }, { card: it });
     });
     if (!list.items.length) vt(T.tab === 'stored' ? 'Nothing put away yet. Put away sends pieces here.' : 'Nothing here yet.', 8, y + 56, P.soft, 12);
   }
   function vt(s, x, y, col, size) { SS.vt(s, x, y, col, size); }
   function pieceTray(G, W, H, y) {
     var c = G.c, p = G.W.byUid[G.sel], d = G.W.def(p);
+    if (d.plant && p.g !== undefined) return SS.drawPlantTray(G, W, H, y, modeTabs);   // a plant's own card (spec 005, part B)
     modeTabs(G, y);
     if (G.hasProps(d)) { // the Props switch (spec 001, part C, Props)
       var on = p.props !== false; SS.btn(W - 66, y + 4, 60, on ? 'PROPS ON' : 'PROPS OFF', on, 12, 5);
@@ -11215,14 +11645,17 @@ var SS = window.SS = window.SS || {};
       return it;
     });
     if (tab === 'ours') items.unshift({ soon: true });
-    if (tab === 'ypaths') items = SS.yardGroundCards().concat(items);   // ground to paint comes first (spec 005, part A)
+    if (tab === 'ypaths') items = SS.yardGroundCards().concat(items);
+    // seeds and pots out of season wait, "Back in June" (spec 005, part B, Seasons; mockups/yard-v1 frame 3)
+    if (G.mode === 'life') items.forEach(function (it) { var row = it.def && it.def.plant && SS.PLANTS.filter(function (q) { return q.id === it.def.plant; })[0]; if (!row) return; var s = SS.gardenSeason(); if (row.seasons.indexOf(s) < 0 && row.seasons.indexOf('all') < 0) it.away = 'BACK IN ' + { spring: 'MARCH', summer: 'JUNE', fall: 'SEPTEMBER', winter: 'DECEMBER' }[row.seasons[0]]; });
+    if (tab === 'yseeds' || tab === 'ypots') items.sort(function (a, b) { return (a.away ? 1 : 0) - (b.away ? 1 : 0); });   // this season's first   // ground to paint comes first (spec 005, part A)
     return { items: items, total: SS.CATALOG.filter(function (d) { return !d.craft; }).length };
   };
   // taking a card: the piece comes up held in the middle of the view (buttons) or under the finger (a drag)
   G.takeCard = function (it, p) {
     if (it.soon) return;
     if (it.ground) { SS.pickGround(G, it.ground); return; }
-    if (it.away) { G.toast(it.away, 1600, 'Holiday pieces are in the shop during their holiday\'s season.'); return; }
+    if (it.away) { G.toast(it.away, 1600, it.def && it.def.plant ? 'Seeds go in during their own season.' : 'Holiday pieces are in the shop during their holiday\'s season.'); return; }
     var d = it.def, st = G.gig ? null : it.entry || G.save.stored.filter(function (s) { return s.id === d.id; })[0];   // a Storage card brings its own colors
     if (!st && !SS.canBuy(G, it)) return;   // the shop is the catalog (spec 006, part F)
     G.deselect(); G.bubble = null;
@@ -11249,6 +11682,7 @@ var SS = window.SS = window.SS || {};
     var H = G.hold, d = SS.DEF[H.inst.id], f = G.floor, W = G.W;
     H.f = f;
     if (d.kind === 'wall') { H.cand = nearestWall(p, f, d); checkHold(); return; }
+    if (d.plant) { var gs = nearestGardenSpot(p, H, center); H.cand = gs ? { host: gs.p.uid, spot: gs.spot } : { x: -9, y: -9 }; checkHold(); return; }   // plants find the nearest free bed spot (spec 005, part B)
     if (d.kind === 'small' && !center) { // over a table, counter, dresser or shelf with a free spot: it stacks there
       var host = hostUnder(p, H);
       if (host) { H.cand = { host: host.p.uid, spot: host.spot }; checkHold(); return; }
@@ -11262,6 +11696,19 @@ var SS = window.SS = window.SS || {};
       if (best) { x = best.x; y = best.y; }
     }
     H.cand = { x: x, y: y }; checkHold();
+  }
+  function nearestGardenSpot(p, H, center) {
+    var W = G.W, w = center ? toWorld({ x: W0 / 2, y: G.viewBottom / 2 + 10 }) : toWorld(p), best = null;
+    W.pieces.forEach(function (host) {
+      var hd = W.def(host); if (!hd.garden || W.floorOf(host) !== G.floor) return;
+      hd.spots.forEach(function (sp, i) {
+        if (!W.spotFree(host, i)) return;
+        var pos = W.spotPos(host, i), q = SS.vp(pos.x, pos.y, W.floorOf(host) * FH + pos.z), dd = Math.hypot(q[0] - w[0], q[1] - w[1]);
+        if (!W.check({ id: H.inst.id, host: host.uid, spot: i }).ok) dd += 400;   // out of season there: only if nothing else is free
+        if (!best || dd < best.d) best = { d: dd, p: host, spot: i };
+      });
+    });
+    return best;
   }
   function hostUnder(p, H) {
     var w = toWorld(p), pick = SS.pick(G.lastHits || [], w[0], w[1], { noAgents: true }), W = G.W;
@@ -11292,14 +11739,14 @@ var SS = window.SS = window.SS || {};
   function placeHold() {
     var H = G.hold, W = G.W;
     checkHold();
-    if (!H.ok) { G.toast(H.why === 'DOORWAY' ? 'KEEP DOORWAYS CLEAR' : H.why === 'STAIRS' ? 'KEEP THE STAIRS CLEAR' : H.why === 'OUTDOORS' ? 'IT GOES OUTSIDE' : 'IT DOESN\'T FIT THERE', 1100); return false; }
+    if (!H.ok) { G.toast(H.why === 'DOORWAY' ? 'KEEP DOORWAYS CLEAR' : H.why === 'STAIRS' ? 'KEEP THE STAIRS CLEAR' : H.why === 'OUTDOORS' ? 'IT GOES OUTSIDE' : H.why === 'NEEDS A BED' ? 'PLANT IT IN A BED OR A POT' : H.why === 'SEASON' ? 'NOT ITS SEASON OUT HERE' : 'IT DOESN\'T FIT THERE', 1100); return false; }
     if (H.from === 'new') G.snapshot(); else { G.undo.push(JSON.stringify({ pieces: W.pieces.concat([H.orig]).concat(H.stack), stored: G.save.stored })); G.redo = []; }
     var p = H.inst, cd = candOf(H);
     delete p.x; delete p.y; delete p.wall; delete p.host; delete p.spot;
     p.f = cd.f; p.r = SS.DEF[p.id].kind === 'wall' ? 0 : H.r;
     delete p.side; if (cd.wall) { p.wall = cd.wall; if ((cd.side || 1) < 0) p.side = -1; } else if (cd.host) { p.host = cd.host; p.spot = cd.spot; delete p.f; } else { p.x = cd.x; p.y = cd.y; }
     if (H.from === 'move') { W.add(p); H.stack.forEach(function (q) { W.add(q); }); }
-    else { W.add(p); if (H.stored) G.save.stored.splice(G.save.stored.indexOf(H.stored), 1); if (H.price) SS.payFor(G, p, H.price); SS.noteRecent(G, p.id); }
+    else { W.add(p); if (H.stored) G.save.stored.splice(G.save.stored.indexOf(H.stored), 1); if (H.price) SS.payFor(G, p, H.price); SS.noteRecent(G, p.id); if (SS.DEF[p.id].plant && p.g === undefined && !G.gig) SS.plantPlaced(G, p); }
     if (p.host) p.f = W.floorOf(p);
     SS.forgetSprite(p.uid);
     G.hold = null; G.changed(true);
@@ -11481,6 +11928,7 @@ var SS = window.SS = window.SS || {};
         }
         openBubble({ agent: pick.agent }, [p.x, p.y - 8]); G.meters = pick.agent.who === 'keegan' ? 'keegan' : null; return;
       }
+      if (pick && pick.piece && W.def(pick.piece).plant) { G.select(pick.piece); return; }   // a plant: its card (mockups/yard-v1 frame 2)
       if (pick && pick.piece) { var d = W.def(pick.piece); if (d.use) { openBubble({ piece: pick.piece }, [p.x, p.y - 8]); return; } }
       var door = backDoorAt(w); if (door) { openBubble({ door: door }, [p.x, p.y]); return; }
       // tap the floor to walk Sarah there
@@ -11664,7 +12112,7 @@ var SS = window.SS = window.SS || {};
       var T = G.tray, list = G.catalogList(T.tab).items;
       if (k === 'left') T.cur = Math.max(0, T.cur - 1); if (k === 'right') T.cur = Math.min(list.length - 1, T.cur + 1);
       if (k === 'up' || k === 'down') { var TB = SS.catalogTabs(G), ti = TB.indexOf(T.tab); T.tab = TB[(ti + (k === 'down' ? 1 : TB.length - 1)) % TB.length]; T.cur = 0; }
-      T.page = Math.floor(T.cur / 8);
+      T.page = Math.floor(T.cur / (T.tab === 'yseeds' || T.tab === 'ypots' ? 6 : 8));
       if (k === 'a' && list[T.cur]) { if (list[T.cur].soon) G.toast('OUR REAL THINGS', 2000, 'They come once Keegan\'s photos are drawn.'); else { G.focus = null; G.takeCard(list[T.cur]); } }
       if (k === 'b') G.focus = null;
       return;
@@ -11675,7 +12123,7 @@ var SS = window.SS = window.SS || {};
     var playing = G.mode === 'life' && G.trayState() === 'closed' && !G.gig && !G.away;
     if (playing && DIRS[k]) { stepSarah(k); return; }
     if (playing && k === 'a') { nearbyBubble(); return; }
-    if (k === 'a' && G.trayState() === 'catalog') { G.focus = 'cards'; G.tray.cur = G.tray.page * 8; return; }
+    if (k === 'a' && G.trayState() === 'catalog') { G.focus = 'cards'; G.tray.cur = G.tray.page * (G.tray.tab === 'yseeds' || G.tray.tab === 'ypots' ? 6 : 8); return; }
     if (k === 'b' && G.mode === 'life' && G.tray.open) { G.toggleTray(); return; }
     if (DIRS[k]) pan(k);
   }
@@ -11829,8 +12277,8 @@ var SS = window.SS = window.SS || {};
       SS.drawChips(G, ss[0], Math.max(24, ss[1] - 18), chips);
     }
     // the hint line
-    var hint = G.build.on ? '' : G.hold ? (G.hold.ok ? 'DRAG TO MOVE · TAP IT TO TURN · OK PLACES' : (G.hold.why === 'DOORWAY' ? 'KEEP DOORWAYS CLEAR' : G.hold.why === 'NEEDS A WINDOW' ? 'CURTAINS GO ON A WINDOW' : G.hold.why === 'STAIRS' ? 'KEEP THE STAIRS CLEAR' : G.hold.why === 'OUTDOORS' ? 'IT GOES OUTSIDE, IN THE YARD' : 'IT DOESN\'T FIT HERE'))
-      : G.trayState() === 'catalog' ? (G.brush ? 'TAP OR DRAG TO PAINT THE GROUND' : G.yard ? 'DRAG A PIECE INTO THE YARD' : 'DRAG A PIECE INTO THE ROOM') : G.trayState() === 'closed' && G.mode === 'life' && !G.away ? 'TAP THE FLOOR TO WALK · TAP THINGS TO DO' : G.sel ? 'TAP A SWATCH · PAINT ANY PART' : '';
+    var hint = G.build.on ? '' : G.hold ? (G.hold.ok ? 'DRAG TO MOVE · TAP IT TO TURN · OK PLACES' : (G.hold.why === 'DOORWAY' ? 'KEEP DOORWAYS CLEAR' : G.hold.why === 'NEEDS A WINDOW' ? 'CURTAINS GO ON A WINDOW' : G.hold.why === 'STAIRS' ? 'KEEP THE STAIRS CLEAR' : G.hold.why === 'OUTDOORS' ? 'IT GOES OUTSIDE, IN THE YARD' : G.hold.why === 'NEEDS A BED' ? 'PLANT IT IN A BED OR A POT' : G.hold.why === 'SEASON' ? 'NOT ITS SEASON OUT HERE' : 'IT DOESN\'T FIT HERE'))
+      : G.trayState() === 'catalog' ? (G.brush ? 'TAP OR DRAG TO PAINT THE GROUND' : G.yard ? 'DRAG A PIECE INTO THE YARD' : 'DRAG A PIECE INTO THE ROOM') : G.trayState() === 'closed' && G.mode === 'life' && !G.away ? 'TAP THE FLOOR TO WALK · TAP THINGS TO DO' : G.sel ? (G.W.byUid[G.sel] && SS.DEF[G.W.byUid[G.sel].id].plant ? (G.mode === 'life' ? 'WATER IT · PICK OR CUT IT WHEN IT\'S READY' : 'TAP A STAGE TO GROW IT') : 'TAP A SWATCH · PAINT ANY PART') : '';
     if (hint && !G.menu) SS.txt(hint, W0 / 2, H - trayH - 12, 'rgba(255,241,226,.85)', 5, 'center');
     // the charger hunt's hint: a bouncing marker over the spot, the first time (spec 006, part D)
     SS.huntMarks(G).forEach(function (hm, i) {
@@ -11908,6 +12356,7 @@ var SS = window.SS = window.SS || {};
           lastSecond = now; G.look = SS.look(SS.now(), G.mode); if (G.mode === 'life') lampPhase(false);
           var today = SS.now().toDateString() + SS.now().getHours(); if (G._bookDay !== today) { G._bookDay = today; SS.bookDay(G); }   // dated moments (spec 007)
           if (!G.gig && !G.away) SS.bookTick(G);
+          if (!G.gig) { SS.gardenTick(G); SS.gardenRain(G); }   // plants grow, thirst and rest; rain some spring and summer days (spec 005)
           SS.knockTick(G);
         }
         if (G.zoomTo) { G.cam.zoom += (G.zoomTo - G.cam.zoom) * .3; if (Math.abs(G.zoomTo - G.cam.zoom) < .01) { G.cam.zoom = G.zoomTo; G.zoomTo = null; } }
@@ -11916,6 +12365,7 @@ var SS = window.SS = window.SS || {};
         var sf = G.away ? G.sarahF : G.people.sarah.f; if (G.mode === 'life' && G.sarahF !== undefined && sf !== G.sarahF && sf !== G.floor) G.setFloor(sf); G.sarahF = sf;   // follow her up and down the stairs
         drawHome(H, t, now);
         if (!G.menu && !(G.camera && G.camera.shot)) SS.drawPop(G, W0);   // a new memory book moment slides in at the top (spec 007, part A)
+        if (G.rain && !G.menu) SS.drawRain(G, c, W0, H - SS.TRAY_H[G.trayState()], now);   // the soft shower (spec 005, part B)
         if (G.menu) SS.drawMenu(G, W0, H);
       }
       if (G.toastT) { if (now > G.toastT.until) G.toastT = null; else SS.drawToast(G, W0, H, G.toastT); }

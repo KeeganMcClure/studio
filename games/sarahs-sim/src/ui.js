@@ -165,40 +165,43 @@
       if (!on && SS.tabHasNew(G, tab)) SS.newDot(tx + bw - 4, y + 21);
       hit(G, tx - 1, y + 18, tw, 20, function () { T.tab = tab; T.page = 0; T.cur = 0; });
     });
-    var pages = Math.max(1, Math.ceil(list.items.length / 8));
+    var wide = T.tab === 'yseeds' || T.tab === 'ypots', per = wide ? 6 : 8, cols = wide ? 3 : 4, cw = wide ? 75 : 55;   // seeds and pots: three wider cards a row (mockups/yard-v1)
+    var pages = Math.max(1, Math.ceil(list.items.length / per));
     if (T.page >= pages) T.page = pages - 1;
-    var label = T.tab === 'ours' ? 'OURS: OUR REAL THINGS' : SS.TAB_NAMES[T.tab] + (T.tab === 'storage' && list.items.slice(T.page * 8, T.page * 8 + 8).some(function (it) { return it.def && it.def.row; }) ? ' · KITCHEN AND BATH' : '');
+    var label = T.tab === 'ours' ? 'OURS: OUR REAL THINGS' : T.tab === 'yseeds' || T.tab === 'ypots' ? SS.TAB_NAMES[T.tab] + ': ' + SS.gardenSeason().toUpperCase() : SS.TAB_NAMES[T.tab] + (T.tab === 'storage' && list.items.slice(T.page * 8, T.page * 8 + 8).some(function (it) { return it.def && it.def.row; }) ? ' · KITCHEN AND BATH' : '');
     txt(label, 6, y + 42, P.ink, 6);
     if (pages > 1) {
       txt('‹', W - 46, y + 41, T.page > 0 ? P.ink : P.trayEdge, 7); txt((T.page + 1) + '/' + pages, W - 26, y + 42, P.soft, 6, 'center'); txt('›', W - 12, y + 41, T.page < pages - 1 ? P.ink : P.trayEdge, 7);
       hit(G, W - 52, y + 37, 18, 14, function () { if (T.page > 0) T.page--; }); hit(G, W - 18, y + 37, 18, 14, function () { if (T.page < pages - 1) T.page++; });
     }
-    list.items.slice(T.page * 8, T.page * 8 + 8).forEach(function (it, j) {
-      var col = j % 4, row = Math.floor(j / 4), sx = 5 + col * 58, sy = y + 51 + row * 29, idx = T.page * 8 + j, focused = G.focus === 'cards' && T.cur === idx;
-      R(sx, sy, 55, 27, focused ? P.blush : P.cell); R(sx, sy + 26, 55, 1, P.trayEdge);
+    list.items.slice(T.page * per, T.page * per + per).forEach(function (it, j) {
+      var col = j % cols, row = Math.floor(j / cols), sx = 5 + col * (cw + 3), sy = y + 51 + row * 29, idx = T.page * per + j, focused = G.focus === 'cards' && T.cur === idx;
+      R(sx, sy, cw, 27, focused ? P.blush : P.cell); R(sx, sy + 26, cw, 1, P.trayEdge);
       if (it.ground) { SS.drawGroundCard(G, it, sx, sy); if (focused) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx + 1, sy + 1, 53, 25); c.lineWidth = 1; } hit(G, sx, sy, 55, 27, function () { SS.pickGround(G, it.ground); }); return; }   // ground for the yard (yard.js)
       if (it.soon) { // their real things wait on Keegan's photos (spec 001, part C, Ours)
         SS.heart(sx + 5, sy + 5, P.rose); txt('COMING', sx + 16, sy + 6, P.ink, 5); txt('SOON', sx + 16, sy + 14, P.ink, 5);
         hit(G, sx, sy, 55, 27, function () { G.toast('OUR REAL THINGS', 2400, 'They come once Keegan\'s photos are drawn.'); });
         return;
       }
+      if (it.def.plant) { var ptag = !it.away && SS.cardTag(G, it); SS.drawPlantCard(G, it, sx, sy, ptag && ptag.coin ? ptag : null); } else   // a seed packet or a pot (plants.js)
       drawThumb(c, it.id, sx + 3, sy + 3, 28, 21, it.sw, it.colors, it.pats);
       if (SS.isNew(G, it.id)) { SS.newDot(sx + 48, sy + 2); SS.seeNew(G, it.id); }   // the New things dot
       // small dots for its color choices (bible, Decorating, Catalog tabs)
-      it.def.swatches.slice(0, 4).forEach(function (s, k) { var base = s[it.def.parts[0] ? it.def.parts[0][0] : 'x'] || '#c88d5a'; R(sx + 34 + (k % 2) * 9, sy + 5 + Math.floor(k / 2) * 9, 7, 7, '#3b2430'); R(sx + 35 + (k % 2) * 9, sy + 6 + Math.floor(k / 2) * 9, 5, 5, base); });
+      if (it.def.parts.length) it.def.swatches.slice(0, 4).forEach(function (s, k) { var base = s[it.def.parts[0] ? it.def.parts[0][0] : 'x'] || '#c88d5a'; R(sx + 34 + (k % 2) * 9, sy + 5 + Math.floor(k / 2) * 9, 7, 7, '#3b2430'); R(sx + 35 + (k % 2) * 9, sy + 6 + Math.floor(k / 2) * 9, 5, 5, base); });
       if (it.season) { R(sx + 1, sy + 1, 38, 7, P.rose); txt(it.season, sx + 20, sy + 2, '#fff', 4, 'center'); }
-      if (it.away) { R(sx, sy, 55, 27, 'rgba(251,238,221,.7)'); R(sx + 1, sy + 9, 53, 9, P.trayEdge); txt('BACK IN', sx + 27, sy + 10, P.ink, 4, 'center'); txt(it.away.replace('BACK IN ', ''), sx + 27, sy + 14, P.ink, 4, 'center'); }
+      if (it.away) { R(sx, sy, cw, 27, 'rgba(251,238,221,.7)'); R(sx + 1, sy + 9, cw - 2, 9, P.trayEdge); txt('BACK IN', sx + cw / 2, sy + 10, P.ink, 4, 'center'); txt(it.away.replace('BACK IN ', ''), sx + cw / 2, sy + 14, P.ink, 4, 'center'); }
       if (it.stored && !G.gig) { R(sx + 33, sy + 19, 20, 7, P.sage[1]); txt('×' + it.stored, sx + 43, sy + 20, '#fff', 5, 'center'); }
-      var tag = !it.away && SS.cardTag(G, it);   // its price in Life, FREE during a gig (spec 006, part F)
+      var tag = !it.away && !it.def.plant && SS.cardTag(G, it);   // its price in Life, FREE during a gig (spec 006, part F)
       if (tag) { var tw2 = SS.tw(tag.text, 4) + (tag.coin ? 8 : 4); R(sx + 2, sy + 19, tw2, 7, tag.bg); if (tag.coin) { R(sx + 3, sy + 20, 5, 5, '#e7bb4f'); R(sx + 4, sy + 21, 3, 3, '#ffd56b'); } txt(tag.text, sx + (tag.coin ? 10 : 4), sy + 21, tag.col, 4); }
-      if (focused) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx + 1, sy + 1, 53, 25); c.lineWidth = 1; }
-      hit(G, sx, sy, 55, 27, function () { G.takeCard(it); }, { card: it });
+      if (focused) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx + 1, sy + 1, cw - 2, 25); c.lineWidth = 1; }
+      hit(G, sx, sy, cw, 27, function () { G.takeCard(it); }, { card: it });
     });
     if (!list.items.length) vt(T.tab === 'stored' ? 'Nothing put away yet. Put away sends pieces here.' : 'Nothing here yet.', 8, y + 56, P.soft, 12);
   }
   function vt(s, x, y, col, size) { SS.vt(s, x, y, col, size); }
   function pieceTray(G, W, H, y) {
     var c = G.c, p = G.W.byUid[G.sel], d = G.W.def(p);
+    if (d.plant && p.g !== undefined) return SS.drawPlantTray(G, W, H, y, modeTabs);   // a plant's own card (spec 005, part B)
     modeTabs(G, y);
     if (G.hasProps(d)) { // the Props switch (spec 001, part C, Props)
       var on = p.props !== false; SS.btn(W - 66, y + 4, 60, on ? 'PROPS ON' : 'PROPS OFF', on, 12, 5);

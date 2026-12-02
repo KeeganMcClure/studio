@@ -2,6 +2,62 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 2, 2026: the yard, parts B and C: plants, seasons and the Garden moments (Dev)
+
+Spec 005 parts B and C, from `mockups/yard-v1` frames 2 and 3.
+
+### What was built
+
+- **27 plants**, the bible's starter list, each one data row (spec 005, Plant data):
+  - spring: tulips, daffodils, peas, lettuce, strawberries;
+  - summer: sunflowers, roses, tomatoes, peppers, zucchini, basil;
+  - fall: mums, pumpkins, kale, onions;
+  - winter: holly, poinsettia, winter greens, a potted pine;
+  - all year: mint, rosemary, salad greens, monstera, pothos, snake plant, succulents and the red mushroom planter.
+- **Two new yard tabs, as in the mockup:**
+  - **Seeds** (packets) and **Pots** (plants sold potted).
+  - Three cards a row, each with its packet, name, price and days. The heading names the season, like "SEEDS: SUMMER".
+  - Seeds out of season wait at the end of the list, marked "BACK IN MARCH".
+- **Planting:**
+  - Drag a packet, or pick it with A, and it goes into the nearest free spot. A raised bed has 2 spots, a long bed 3, a planter, pot or barrel 1, and the greenhouse 6 on its tables.
+  - Plants only go in beds and pots, and bed spots only take plants.
+  - In Life a packet costs 5 to 20 coins.
+- **Four stages**, each drawn: a seed mound with a marker stick showing the plant, a sprout, a leafy clump, and Ready (in bloom, ripe or full size). They're split evenly over the plant's real days.
+- **Water:**
+  - About 20 minutes of play empties a plant's water. A thirsty plant droops, pales and stops growing until she waters it, then perks right up.
+  - While she's away it keeps growing and the water doesn't move.
+  - Nothing ever dies, and the clock going back never shrinks a plant.
+- **The plant's card** (frame 2):
+  - its name, "Planted Jul 10 · ready in 2 days", the four stages, and the water bar with a word for how it's doing ("Thirsty, paused");
+  - the buttons WATER IT, PICK or CUT when it's Ready, MOVE and DONE.
+  - In Life, tapping a plant in the yard opens its card.
+- **Harvest:**
+  - Pick sends veggies and herbs to the pantry, and the Cooking screen reads it: peppers and onions count for the nachos' "Peppers and onion".
+  - Herbs and greens grow back from Sprout. Other veggies leave the spot free.
+  - Cut turns a Ready flower into a vase of it. The vase waits in Storage, to go anywhere indoors.
+- **Seasons**, on the spec's dates (spring from March 20, summer from June 21, fall from September 22, winter from December 21):
+  - Outdoors she can plant only the current season's seeds, plus the all-year list outside winter. The greenhouse and indoor pots take the all-year list any time.
+  - In winter the outdoor beds rest under snow: plants stop where they are and pick up again in spring. Beds and plants show snow on top.
+  - Winter plants in pots keep growing outside, and the greenhouse and houseplants grow all year.
+- **Rain:** about one spring or summer day in three, the first open of the day brings a soft shower that waters every outdoor plant.
+- **Sandbox:** every plant is free and any season. A plant goes in Ready, and the stage chips set any stage. There's no water to track.
+- **All 10 Garden moments** (part C): first seed, first sprout, first bloom, first harvest, a full bed, a houseplant grows up, the greenhouse goes up, snow on the beds, a pumpkin grown in fall, and plants from all four seasons.
+- New check: `plants (spec 005 B, C)` in `npm run check`. It covers each rule above, with the clock moved forward and back. Two older checks now skip plants: plants need a bed, and they have no color swatches.
+
+### Deviations from the spec
+
+- **The season starts on the spec's dates, not the mockup's.** The mockup shows "SEEDS: SUMMER" on June 13, but the spec's summer starts June 21. I followed the spec.
+- **Plants have no color swatches or paint mode.** A plant's colors are its own.
+- **Watering is the WATER IT button**, not a watering can she carries. Sarah doesn't walk outside yet (see part A's notes). The same goes for picking.
+- **Reward pieces:** the bible lists a birdbath and a garden bench with string lights as Garden chapter rewards (spec 007 part D, not built yet). Spec 005 part A puts a birdbath, a bench and lights in the Garden decor tab, so they're in the catalog now. When the rewards are built, they can be their own special versions.
+
+### What is left
+
+- **Part D, the eight chores.**
+- **The reward pieces** for 3, 6 and 10 Garden moments (spec 007, part D).
+- **Idle life:** Sarah found watering out back on a Life morning (the Life mode spec picks when).
+- **Plants' bounce and sparkle when watered.** For now a note says "PERKED RIGHT UP".
+
 ## Dec 2, 2026: the yard, part A: laying out the yard (Dev)
 
 Spec 005 part A, from `mockups/yard-v1`.
