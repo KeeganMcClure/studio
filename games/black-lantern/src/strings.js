@@ -410,6 +410,9 @@ const RECRUITW={ask:'Big Hat calls. "Lost one. I\'m sending a replacement. Pick.
 // Stat jobs (Bible: Agent creator, Worked out from stats) and weird hobbies (a bonus pick in a skill outside the profession)
 const STATJOB={STR:'HP = (STR + CON) ÷ 2. STR 13+ adds +1 Melee damage.',CON:'HP = (STR + CON) ÷ 2. Roll CON × 5 to shrug off Poisoned or Sickened, and to keep from retching.',DEX:'Sets turn order in a fight.',INT:'Once per case, stuck on a deduction, roll INT × 5 for a Hunch.',POW:'WP = POW. SAN = POW × 5. Breaking Point = SAN − POW.',CHA:'Each Bond starts at CHA.'};
 const HOBBY={'Firearms':'shoots skeet on Sundays','Melee':'boxes on weekends','Dodge':'has never been tagged at dodgeball','Athletics':'runs marathons','Search':'finds everyone\'s lost keys','Persuade':'could sell sand at the beach','Forensics':'watches true crime with a notebook','Occult':'reads tarot','History':'haunts the county archive','Science':'keeps a lab in the basement','Empathy':'can tell when you\'re lying','Bureaucracy':'loves a form in triplicate','Stealth':'never makes the floorboards creak','Survival':'hunts every fall','First Aid':'carries bandages for everyone','Medicine':'almost finished med school','Computers':'builds {a.their} own computers','Craft':'fixes anything with a wrench'};
+// ---------- REALITY SHIFTS (spec 026) ----------
+const SHIFT={label:'The place isn\'t how you left it',oneWay:'This door won\'t open again from the other side.',goOn:'Go on',notYet:'Not yet',
+ loopBreak:'You come round again, and this time the way out is just there. Like it always was.',early:'??:??',settled:'LATER',gap:'— — —'};
 // ---------- CASE BOARD (Bible: Story, Case board; spec 004) ----------
 const BOARD={
  season:'SEASON',title:'CASE BOARD',closed:'CLOSED',briefing:'BRIEFING',back:'BACK',stamp:'CLOSED',file:'FILE',
@@ -589,5 +592,5 @@ const INJURIES=[null,
 const BRIEF={ask:'Two questions. Make \'em count.',none:'No questions',noQ:'Good. I like you. Don\'t make it weird.',two:'That\'s two.',banner:'CASE FILE: INTEL ADDED',skip:'B SKIP'};
 const STEPNAME={profession:'JOB',stats:'STATS',skills:'SKILLS',identity:'IDENTITY',bonds:'BONDS',motives:'MOTIVATIONS',dossier:'DOSSIER',title:'BLACK LANTERN',roster:'ROSTER',team:'YOUR TEAM',pick:'PICK A TEAM',confirm:'NEW GAME'};
 const STEPSHORT={profession:'JOB',stats:'STATS',skills:'SKILL',identity:'ID',bonds:'BOND',motives:'WHY',dossier:'FILE'};
-return {pron,proOf,PRONOUNS,BUILDS,PROW_UI,CODENAMES,MOTKEY,CODEW,BRIEF,ROAMW,SKILLS,SKILLJOB,PROFS,ABILTXT,TEAMS,STATS,STATNAME,FEAT,RELS,RELTXT,FIRST,LAST,MOTIVES,MOTTXT,ADJ,NOUN,HAIRCN,HAIRS,EYES,EYEC,ACC,OUTCN,CREEP,ITEMDEF,WEAP,WEAPTXT,diceOf,ITEMS,KIT,KITUSES,ITEMUI,DISORDERS,SANW,TIERS,KINDS,SKILLOPT,AUTOPERK,SKILLW,MAPMENU,OVERSTEP,RECRUITS,RECRUITW,DIS,STEPNAME,STEPSHORT,STATJOB,HOBBY,STATUS,PARTY,BOARD,MAPHUD,BATTLEW,MOVES,INJURIES,DEBRIEF,UNLOCKS,HOMEW,NINE};
+return {pron,proOf,PRONOUNS,BUILDS,PROW_UI,CODENAMES,MOTKEY,CODEW,BRIEF,ROAMW,SKILLS,SKILLJOB,PROFS,ABILTXT,TEAMS,STATS,STATNAME,FEAT,RELS,RELTXT,FIRST,LAST,MOTIVES,MOTTXT,ADJ,NOUN,HAIRCN,HAIRS,EYES,EYEC,ACC,OUTCN,CREEP,ITEMDEF,WEAP,WEAPTXT,diceOf,ITEMS,KIT,KITUSES,ITEMUI,DISORDERS,SANW,TIERS,KINDS,SKILLOPT,AUTOPERK,SKILLW,MAPMENU,OVERSTEP,RECRUITS,RECRUITW,DIS,STEPNAME,STEPSHORT,STATJOB,HOBBY,STATUS,PARTY,BOARD,SHIFT,MAPHUD,BATTLEW,MOVES,INJURIES,DEBRIEF,UNLOCKS,HOMEW,NINE};
 })();

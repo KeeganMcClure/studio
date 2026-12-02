@@ -19,7 +19,8 @@
 //   7. the battle backs' contact sheet (spec 023; tools/battle-backs-sheet.js) is written to dist/contact-sheet-battle-backs.png:
 //      every profession on both builds, every hair style, the lead with the lantern and Downed. Each drawing must be the
 //      same size, not blank, a slim build exactly 8 px narrower at the waist, and the lantern must show only when not Downed
-//   8. case marks (spec 025): no case reads a mark nobody in its season sets, and each regular case reads at least 2
+//   8. case marks (spec 025): no case reads a mark nobody in its season sets, and each regular case reads at least 2;
+//      reality shifts (spec 026): every case's every mix of map states has a way to the next goal and back to its hub
 // Still needs a person: the changed part playing start to finish, text and typos, the fun check.
 // Usage: node tools/build.js && node tools/check.js
 const { chromium } = require('playwright');
@@ -97,9 +98,10 @@ const KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'z', 'x', 'q', 
 async function checkMarks(browser) {
   const page = await (await browser.newContext({ viewport: { width: 375, height: 667 } })).newPage();
   await page.goto(url); await page.waitForTimeout(400);
-  const bad = await page.evaluate(() => seasonMarkProblems());
+  const bad = await page.evaluate(() => seasonMarkProblems().concat(shiftProblems().map(p => 'never stranded: ' + p)));
+  const shifting = await page.evaluate(() => CASES.filter(c => c.shifts).length);
   const seasons = await page.evaluate(() => Object.keys(SEASONS).filter(k => SEASONS[k].marks).length);
-  console.log(`${bad.length ? 'FAIL' : 'ok  '} case marks (${seasons} season${seasons === 1 ? '' : 's'} with marks)`);
+  console.log(`${bad.length ? 'FAIL' : 'ok  '} case marks (${seasons} season${seasons === 1 ? '' : 's'} with marks) and reality shifts (${shifting} case${shifting === 1 ? '' : 's'} walked in every map state)`);
   bad.forEach(p => console.log('     - ' + p));
   await page.close();
   return bad.length;
@@ -133,6 +135,9 @@ async function checkSaves(browser) {
     const mk = await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('bl.season') || 'null'); if (!s) return null; return { list: Array.isArray(s.marks), open: (s.marks || []).filter(m => !(s.cases[m.by] && s.cases[m.by].state === 'closed')).map(m => m.id) }; });
     if (mk && !mk.list) problems.push('the season has no marks list after upgrading');
     if (mk && mk.open.length) problems.push('marks left by cases that are not closed: ' + mk.open.join(', '));
+    // reality shifts (spec 026): a checkpoint with field state keeps its shifts
+    const sh = await page.evaluate(() => { try { const g = JSON.parse(JSON.parse(localStorage.getItem('bl.game') || 'null')); return g && g.fs ? !!(g.fs.shift && typeof g.fs.shift === 'object') : null; } catch (e) { return null; } });
+    if (sh === false) problems.push('the checkpoint has no shift record after upgrading');
     if (name !== 'damaged saves') for (const [w, h] of SIZES) {
       await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(150);
       const k = await page.evaluate(() => keepClashes());
