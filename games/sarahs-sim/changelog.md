@@ -2,6 +2,80 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 2, 2026: outfits, colors, paint, patterns and her own prints (Dev)
+
+Spec 002, parts C and D, from `mockups/style-v1` (frames 2 and 3). Keegan picked this as the next build on Dec 2. It's built with the 10 pieces that exist; the other 50 come next.
+
+### What was built
+
+- **Opening a piece's colors:** there are three ways in.
+  - A small brush chip on a worn piece's card.
+  - A tap on the piece on the person (cap, top, coat or dress, bottom, shoes).
+  - A on a worn card, with the buttons.
+- **The piece tray** (`style-v1` frame 2):
+  - the piece's name;
+  - its swatches, where one tap swaps the whole piece and clears its paint and patterns;
+  - PAINT PARTS;
+  - the six patterns, each shown in the piece's own colors;
+  - TAKE OFF, EDIT PRINT (on tees and hoodies) and DONE.
+  - FAVORITE says outfit favorites come next (part E).
+- **Paint parts:**
+  - Each piece's parts are named on buttons:
+    - tee: body, sleeves, collar;
+    - flannel: shirt, sleeves, tee;
+    - hoodie: body, sleeves, hood;
+    - coat: coat, sleeves, buttons;
+    - jeans: denim, button;
+    - skirt: skirt, hem;
+    - dress: dress, straps;
+    - boots and high-tops: the boot or canvas, and the sole;
+    - cap: crown, brim.
+  - Any color from the 24-color palette, with My colors above it.
+  - Each part can take a pattern, except trims (collar, hem, straps, sole, buttons, button).
+  - COLOR 2 paints the pattern's second color. It starts cream, or ink on a light piece.
+- **Patterns** follow the body's light and shade and wrap around the sides, in all four turns.
+  - A pattern replaces the flannel's tartan on the part it's on.
+  - Each person's copy of a piece keeps its own colors.
+- **Her own prints** (`style-v1` frame 3):
+  - FRONT and BACK; picking one turns the person to show it.
+  - Two lines of up to 6 letters, typed with the phone's keyboard: tap a line.
+  - The letters: A to Z, 0 to 9, ! ? ', a heart (type <3) and a star (type *), in one rounded style.
+  - Seven letter colors, CLEAR and DONE.
+  - The ORANGE ROCKS tee starts with ORANGE ROCKS on the front and AND SO DO I on the back, and she can change it.
+- **On the map:** the map sprites wear the paint, each piece's main pattern, and a print as a small light patch.
+- **Buttons:**
+  - Piece tray: left and right try the swatches, up and down the patterns, A opens Paint parts, and B is Done.
+  - Paint tray: up and down pick the part, left and right move along the palette, A paints, and B goes back.
+  - Print tray: left and right pick front or back, up and down the line, A types it, and Select changes the letter color.
+- **Prices:** paint, patterns and prints are free in Life. Only the pieces cost coins.
+
+### What's left
+
+- **The other 50 pieces on the list:** they come next and take these tools as they're added.
+- **Part E:** outfit favorites and the Style camera.
+- **Patterns on the map:** they show on each piece's main part only. Sitting, the lap and the back at a desk show the pattern's main color without the pattern.
+
+### Checks
+
+- `npm run check` passes, with a new outfits section:
+  - every piece takes each of its swatches, paint on each part, and each of the six patterns, in all four turns;
+  - a swatch clears paint and patterns;
+  - the print letters are filtered as the spec lists;
+  - the ORANGE ROCKS tee starts with its print;
+  - new front and back lines, the letter color and Clear all show;
+  - a hoodie takes a print, and jeans don't;
+  - the map sprite wears the paint and the pattern;
+  - it's all kept after reopening;
+  - the brush chip, a tap on the person and A on a worn card open the tray, and A and B work inside it;
+  - every tray fits at 430, 375 and 320 wide, with Bigger text on and off.
+- The check found one bug, now fixed: with a dress on and no top, Style stopped with an error while drawing.
+
+### Changes from the spec and mockup
+
+- **TAKE OFF** is a button in the piece tray; the mockup has only EDIT PRINT and DONE there. With buttons, A on a worn card now opens its colors, so TAKE OFF is how buttons take a piece off. A tap on the card still takes it off.
+- **The second pattern color** is picked with a COLOR 2 switch in the paint tray (spec: *Claude default*, two colors she picks).
+- **Typing a print line** uses the phone's own text box, the same way the Creator names a person, one line at a time.
+
 ## Dec 2, 2026: the full bug sweep, and outfits on the map (Dev)
 
 The Designer's Dec 1 bug sweep prompt (144 items), before Keegan's next phone playtest. It's testing and fixing only, plus spec 002 part F, which Keegan moved up (below).
