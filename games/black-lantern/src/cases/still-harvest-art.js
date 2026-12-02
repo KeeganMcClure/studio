@@ -363,3 +363,16 @@ return{paint,props,folk,portraits,FOLK,PORT,portraitCanvas,pieces:{SCARECROW,VIC
 })();
 
 window.SHA=SHA;
+
+// The case board keepsake (spec 024, step 7): a small burlap doll with a corn-husk body and a stitched smile, pinned
+// where the case's card hung once it closes. Drawn here with the case's art.
+registerKeepsake('still-harvest',{w:20,h:31,draw(x,y){const D=PC.dark,R=(a,b,w,h,c)=>pR(a,b,w,h,c);
+ kDraw(x,y,20,31,-6,()=>{kShadow(18,30,1,0);
+  R(3,10,14,21,D);R(4,11,12,19,'#bf9f3c');R(4,11,3,19,'#e0c25a');R(5,12,1,17,'#f0d88a');R(9,12,1,18,'#8a7028');R(12,13,2,16,'#a8883a');R(15,11,1,19,'#8a7028');  // the husk body
+  R(3,28,2,3,'#8a7028');R(8,29,2,2,'#bf9f3c');R(14,28,2,3,'#8a7028');  // ragged husk ends
+  R(1,0,18,12,D);R(2,1,16,10,'#b08a52');R(2,1,9,3,'#c9a36a');R(3,1,4,1,'#dcbc84');R(16,2,2,9,'#8a6a3a');R(2,9,16,2,'#9a7642');  // the burlap head
+  for(let i=0;i<4;i++)R(4+i*4,3+(i%2)*4,1,1,'#8a6a3a');  // the weave
+  R(5,4,2,2,D);R(13,4,2,2,D);  // button eyes
+  [[5,8],[7,9],[9,9],[11,9],[13,8]].forEach(([a,b])=>R(a,b,2,1,'#3a2418'));R(4,7,1,1,'#3a2418');R(15,7,1,1,'#3a2418');  // the stitched smile
+  R(0,11,20,2,'#7a5a2a');R(1,11,6,1,'#9a7a3a')});  // the twine at the neck
+ drawPin(x+9,y,PC.mus)}});

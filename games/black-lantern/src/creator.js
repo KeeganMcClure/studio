@@ -59,7 +59,7 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v)
 // in order, bringing old saves forward before anything reads them. Before upgrading, the old
 // saves are copied to bl.backup. Rules: never change an old step; a new save shape gets a new
 // step and SAVE_V goes up by one. Saves from before numbering count as version 0.
-const SAVE_V=13;
+const SAVE_V=14;
 const fillAgent=a=>{if(!a||typeof a!=='object'||Array.isArray(a))return null;const d=newAgent();
   const o=Object.assign(d,a);o.look=Object.assign(newAgent().look,a.look||{});o.stats=Object.assign(newAgent().stats,a.stats||{});
   if(!o.picks||typeof o.picks!=='object')o.picks={};if(!Array.isArray(o.bonds))o.bonds=[];if(!Array.isArray(o.motives))o.motives=[];return o};
@@ -247,6 +247,19 @@ const UPGRADES={
     const nat=[...new Set([...nums(P.nature),...nums(seen&&seen.nature),...party.flatMap(m=>nums(m&&m.a&&m.a.nat))])];if(nat.length)P.nature=nat;
     const use=nums(seen&&seen.use);if(use.length)party.forEach(m=>{const a=m&&m.a;if(a)P['use|'+String(a.id||a.name||'?')]=use.slice()});
     s.played=P;if(!s.playedNow||typeof s.playedNow!=='object'||Array.isArray(s.playedNow))s.playedNow={};
+    store.set(K('season'),s);
+  },
+  // 13 → 14 (Dec 2, 2026, spec 024, the seasonal case board): each closed case remembers the board spot its card hung
+  // in (cases[id].spot, 0 to 5 or 'agency'), so its keepsake goes back there. A case closed before this gets a spot from
+  // the order it closed in, spread across spots 0 to 5 (or its spot still on the board, if its card hadn't slid off
+  // yet), so an old board fills in the same way every time. Agency cases (ids lantern-nn, and the Dev test season's test-ln) go to 'agency'.
+  14(){
+    const s=store.get(K('season'),null);
+    if(!s||typeof s!=='object'||Array.isArray(s)||!s.cases||typeof s.cases!=='object'||Array.isArray(s.cases))return;
+    const slots=Array.isArray(s.slots)?s.slots:[];let n=0;
+    Object.entries(s.cases).filter(([id,e])=>e&&typeof e==='object'&&e.state==='closed').sort((a,b)=>(a[1].at|0)-(b[1].at|0)).forEach(([id,e])=>{
+      if(/^(lantern-\d+|test-l\d+)$/.test(id)){if(e.spot===undefined)e.spot='agency';return}
+      if(e.spot===undefined){const j=slots.indexOf(id);e.spot=j>=0?j:n%6}n++});
     store.set(K('season'),s);
   }
 };

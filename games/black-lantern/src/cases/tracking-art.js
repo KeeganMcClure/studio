@@ -537,3 +537,10 @@ const buffet={
 
 return{paint,props,folk,portraits,fx,tracking,buffet,foilGlint,clip,FOLK,PORT,portraitCanvas};
 })();
+
+// The case board keepsake (spec 024, step 7): the VHS tape with its WE KNOW label.
+registerKeepsake('tracking',{w:40,h:22,draw(x,y){const D=PC.dark,R=(a,b,w,h,c)=>pR(a,b,w,h,c);
+ kDraw(x,y,40,22,7,()=>{kShadow(40,22);R(0,0,40,22,D);R(1,1,38,20,'#26222c');R(1,1,38,1,'#3a3442');R(1,1,1,20,'#3a3442');
+  R(3,4,34,10,'#e8dcc0');R(3,4,34,2,'#ff3fa4');R(3,13,34,1,'#c8bca0');pT('WE KNOW',5,5,'#1b1f33',11);
+  R(8,15,24,5,'#120e18');R(10,16,5,3,'#5a5260');R(25,16,5,3,'#5a5260');R(11,17,3,1,'#8a8290');R(26,17,3,1,'#8a8290')});
+ drawPin(x+20,y+1,'#ff3fa4')}});

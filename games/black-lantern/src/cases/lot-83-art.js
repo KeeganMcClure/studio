@@ -507,3 +507,12 @@ const cooler={
 
 return{paint,props,folk,portraits,fx,cooler,patchGlint,FOLK,PORT,portraitCanvas};
 })();
+
+// The case board keepsake (spec 024, step 7): a torn box flap marked LOT 83 in marker, green mold creeping across it.
+registerKeepsake('lot-83',{w:36,h:24,draw(x,y){const D=PC.dark,R=(a,b,w,h,c)=>pR(a,b,w,h,c);
+ kDraw(x,y,36,24,-4,()=>{kShadow(36,24);R(0,0,36,24,D);R(1,1,34,22,'#b08a5a');R(1,1,34,3,'#c9a46e');R(1,1,1,22,'#c9a46e');R(1,19,34,4,'#8e6a40');
+  for(let i=0;i<6;i++)R(3+i*6,21+(i%2),4,2,D);  // the torn edge
+  R(2,9,32,1,'#9a7848');pT('LOT 83',4,4,'#1b1f33',13);R(4,16,22,1,'#1b1f33');
+  [[24,15,10,5],[30,12,4,4],[19,18,8,3],[32,17,2,3]].forEach(([a,b,w,h])=>{R(a,b,w,h,'#4a7a22');R(a+1,b,w-2,1,'#7fb83a')});  // the mold
+  R(27,16,2,2,'#a8e04a');R(31,13,2,1,'#a8e04a');R(25,18,1,1,'#d8ff7a')});
+ drawPin(x+16,y+1,'#a8e04a')}});

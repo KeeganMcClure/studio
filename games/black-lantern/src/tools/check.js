@@ -13,7 +13,8 @@
 //      version 4); a checkpoint, once finished, shows the board with Still Harvest stamped CLOSED and CLOSED n+1
 //      (a checkpoint paused mid-debrief, spec 007, first reopens at its debrief step);
 //      then New game (asking first when a case is closed) → Pick a team → Your team → START shows the board with
-//      Still Harvest open, B goes back to Your team, and the roster is kept
+//      Still Harvest open, B goes back to Your team, and the roster is kept; every closed case has its board spot
+//      (spec 024), and at every size no season piece covers a card's text or pin, the pile, the plaque or the note
 //   7. the battle backs' contact sheet (spec 023; tools/battle-backs-sheet.js) is written to dist/contact-sheet-battle-backs.png:
 //      every profession on both builds, every hair style, the lead with the lantern and Downed. Each drawing must be the
 //      same size, not blank, a slim build exactly 8 px narrower at the waist, and the lantern must show only when not Downed
@@ -108,6 +109,16 @@ async function checkSaves(browser) {
     await page.waitForTimeout(600);
     const st = await page.evaluate(() => ({ v: localStorage.getItem('bl.version'), backup: !!localStorage.getItem('bl.backup'), roster: JSON.parse(localStorage.getItem('bl.roster') || '[]').length, rows: [...document.querySelectorAll('#list .row')].map(r => r.innerText.replace(/\s+/g, ' ')) }));
     if (+st.v !== want) problems.push(`save version is ${st.v}, should be ${want}`);
+    // the seasonal board (spec 024, step 6): every closed case knows its board spot, and at every size no season piece
+    // covers a card's text or pin, the pile, the plaque or the note (keepsakes sit behind the cards)
+    const spotless = await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('bl.season') || 'null'); return s && s.cases ? Object.entries(s.cases).filter(([, e]) => e && e.state === 'closed' && e.spot === undefined).map(([id]) => id) : []; });
+    if (spotless.length) problems.push('closed cases with no board spot after upgrading: ' + spotless.join(', '));
+    if (name !== 'damaged saves') for (const [w, h] of SIZES) {
+      await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(150);
+      const k = await page.evaluate(() => keepClashes());
+      if (k.bad.length) problems.push(`at ${w} x ${h} a season piece covers something on the board: ${k.bad.join(', ')}`);
+    }
+    await page.setViewportSize({ width: 375, height: 667 }); await page.waitForTimeout(150);
     const from = +(save.keys['bl.version'] || 0);  // a save already at the current version has nothing to back up
     if (from < want && !st.backup) problems.push('no bl.backup of the old saves');
     let n = 0; try { n = JSON.parse(save.keys['bl.roster'] || '[]').length; } catch (e) {}
@@ -190,6 +201,9 @@ async function checkBoard(page, name, save, inCase, from) {
     // an agency case (spec 009, step 3) closes without raising CLOSED
     const want = s && (s.agency || []).some(a => a.id === cid) ? before : before + 1;
     if (!s || !s.cases[cid] || s.cases[cid].state !== 'closed' || s.closed !== want) problems.push(`after a finish ${cid} should be closed with CLOSED ${want}`);
+    if (s && s.cases[cid] && s.cases[cid].spot === undefined) problems.push(`after a finish ${cid} has no board spot for its keepsake`);
+    const k = await page.evaluate(() => keepClashes());
+    if (k.bad.length) problems.push('after a finish a season piece covers something on the board: ' + k.bad.join(', '));
     await page.screenshot({ path: path.join(__dirname, '..', 'dist', `check-board-closed-${tag}.png`) });
     await page.keyboard.press('x'); await pause(300);
     if (await board() || await page.evaluate(() => BL.S.step) !== 'title') problems.push('B on the board after a finish did not go to the title');
