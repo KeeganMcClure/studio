@@ -2,6 +2,105 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 2, 2026: action poses, batch 3: the cats' bowl, the litter box and Keegan's idle life (Dev)
+
+Built from `mockups/action-poses-v3` (approved Dec 2) on top of batches 1 and 2. This finishes the action poses.
+
+### What was built
+
+- **Fill the cats' bowl.** She kneels with the kibble bag in both hands, tipped over the bowl, and kibble falls in a short stream.
+  - The bowl fills in 3 steps: empty, half, heaped.
+  - A cat comes over and waits by the bowl, then is free to eat when she's done.
+- **Scoop the litter.** She kneels at the box with a scoop in one hand and a little bag in the other. The scoop dips, lifts a clump and drops it in the bag.
+  - The clumps go one by one, and the litter ends smooth with a sparkle.
+- **Keegan's idle life:**
+  - **At the stove** he stirs the pot round and round, one circle every 4 beats. The burner under the pot glows red, and the stove's steam rises as before.
+  - **At the desk** he uses the desk sit. From behind, his forearms tap out of step and lines of text fill the screen. From the front, his face is lit blue and his eyes move along the lines.
+  - **Gaming on the sofa** he uses the sofa sit with a controller at his lap and thumbs flicking, and the TV's light flickers on his face. The TV turns on when he starts and off when he stops.
+  - **Reading** at the bookshelf uses batch 2's read pose, so the shelf shows a gap too.
+  - **In bed** he keeps the lying pose.
+- **The TV's on state** now also throws a soft glow on the floor in front of it. It's the same on state used when anyone watches (so tapping the TV to watch shows it too).
+- New check: `action poses, batch 3` in `npm run check`. It covers never taller, the 4 px kneel, the bowl's 3 steps and the waiting cat, the clumps, and each idle pose in its place. It also checks the desk's text, the burner, and the TV turning on and off. The poses are on the contact sheet.
+
+### Deviations from the spec
+
+- **From the front at the stove,** the stove nearer you covers his stirring hand. Only his eyes lowered to the pot show. The mockup draws the hand over the stove.
+- **The mounted TV** gets no floor glow yet, only the TV stand. Its picture still plays when it's on.
+- **Gaming from behind** (the sofa facing away from you) isn't shown. People on a sofa always face you in the game, as before, so the front gaming pose is used.
+
+### What is left
+
+- Nothing in the action poses. The Developer's next Sarah's Sim work is the leftover from spec 008 part D: map figures for real and made people, so they can come to parties.
+
+## Dec 2, 2026: action poses, batch 2: read, paint, seasonal craft, snack and open a gift (Dev)
+
+Built from `mockups/action-poses-v2` (approved Dec 2) on top of batch 1's people, arms and kneel. They replace the still book, the 1-pixel brush, the bubbles-only snack and the gift that showed no action.
+
+### What was built
+
+- **Read at a bookshelf.** She faces the shelf and reaches for a book, at shoulder height, never higher. The shelf shows a gap where it was.
+  - She turns round and reads with the book open at her chest, eyes lowered, and a page turns every 6 beats.
+  - At the end she faces the shelf again, puts it back, and the gap fills.
+  - When the shelf is nearer you than she is, she reads with her back to you instead, head bowed.
+- **Paint and seasonal craft at the easel.** The brush hand dabs and the other hand holds a palette.
+  - **From the front** she stands behind the easel, and you see the back of the canvas.
+  - **From behind** you see the picture fill in, in 3 stages: sky, then hills, then a sun and flowers.
+  - A seasonal craft uses the same pose with a holiday picture (the wreath from the mockup).
+- **Snack at the fridge.** The fridge door swings out, the inside lights up and light spills on the floor, so the open door shows without sound. She leans in and reaches in, then the door shuts.
+  - She turns round and eats an apple standing: whole, bitten, then the core, with a chew between bites.
+  - The snack bubbles are gone.
+- **Open a gift.** She kneels at the box, and the ribbon's loops twitch as she tugs.
+  - The lid pops off with sparkles and lands beside the box.
+  - She holds up what was inside at her chest with happy eyes, and a heart rises.
+  - The open box stays until she gets up, then the real present appears as before.
+- **Four views and the bar** as in batch 1: front and back drawings flipped for the other two, and the bar over her head.
+- New check: `action poses, batch 2` in `npm run check`. It covers never taller, the shelf's gap, the fridge opening and shutting, the 3 picture stages, the wreath, the apple and the gift opening. The poses are on the contact sheet too.
+
+### Deviations from the spec
+
+- **What she holds up from a gift is always the mockup's red sweater,** as a stand-in for any present. The real present still appears when she gets up.
+- **The seasonal craft's canvas is always the mockup's wreath,** in every season. The finished craft is still the season's own.
+- **The book is always the mockup's teal one,** not picked from that shelf's colors.
+- **The fridge's open door and the light on the floor only show from the side its door faces,** like the magnets on it.
+
+### What is left
+
+- Batch 3: the cats' bowl, the litter box and Keegan's idle life (with the TV on while he games).
+
+## Dec 2, 2026: action poses, batch 1: hug, kiss, eat, pet and treat (Dev)
+
+Built from `mockups/action-poses-v1` (approved Dec 2) and the Action poses rules in the bible (Homes and people). They replace the bubbles-only versions.
+
+### What was built
+
+- **A new part, `src/poses.js`.** It draws the people as the game already does, in whatever Style outfit they wear, and only redraws what an action needs: arms that reach, hands, a kneel, closed or happy eyes, a stronger blush, a head that leans, and a foot that pops up.
+  - **Never taller:** every pose stays inside the standing size. The kneel is 4 px lower.
+  - **Clothes follow the parts:** a hoodie, a flannel or a coat runs its sleeve all the way down a reaching arm, a tee stops after 3 px, and a slip dress leaves the arms bare. The knees take the bottoms, and a skirt or dress drapes over them.
+- **Hug and kiss are one picture of the pair.** Whoever is farther up the floor faces you, and the nearer one has their back to you, a step closer. Their heads touch and the far one's hands meet on the near one's back. One small heart rises for a hug.
+  - **The kiss** is the hug closer: they lean in, hold while a heart pops and her foot kicks up behind her, then lean back out. Eyes shut, and a stronger blush on whoever faces you.
+  - The progress bar sits centered over the pair. The two heart bubbles are gone.
+- **Pet and treat a cat:** she kneels with the cat beside her on the side she faces.
+  - **Petting:** her hand strokes its head and neck, and the cat shuts its eyes, leans into her hand and shows purr lines.
+  - **Treat:** her hand holds out a fish treat, then the cat eats it and licks, with happy eyes.
+  - The bar sits over her lowered head. The bubbles are gone.
+- **Eat at the table:** when she taps dinner, she walks to a free chair pulled up to that table and sits (the table sit from sit-v1).
+  - **From the front:** the fork goes plate to mouth, with a chew between bites.
+  - **From behind:** her elbow lifts on each bite and her head dips.
+  - The plate goes full, half, then crumbs, and leaves when she gets up.
+- **Four views:** each pose has a front and a back drawing, and the other two are those flipped.
+- New check: `action poses, batch 1` in `npm run check`. It covers never taller, the 4 px kneel, any outfit, the sleeve rules, and the pair, kneel and table sit in Life. The poses are on the contact sheet too.
+
+### Deviations from the spec
+
+- **Keegan never eats at the table in the game yet.** The eat pose works for him (it's on the contact sheet), but no action sits him down for a meal.
+- **With no free chair at the table, she still eats standing** as before, with no fork pose.
+- **The cat is drawn beside her while she pets it,** as in the mockup, not on its own tile. In a tight corner, a piece nearer the camera (a Christmas tree, say) can cover the cat.
+- **Keegan's back in the hug** is the game's existing walking-away back, so the white tee strip shows down his flannel. The mockup's back has no strip.
+
+### What is left
+
+- Batches 2 and 3 of the action poses.
+
 ## Dec 2, 2026: visitors, part D: real friends and family, and people she makes (Dev)
 
 Spec 008 part D. Built on placeholders (Keegan's call, Dec 2): the real people, with their names, photos and chat lines, go in the private data file at the final build (spec 007, Privacy). Nothing real is in the repo.

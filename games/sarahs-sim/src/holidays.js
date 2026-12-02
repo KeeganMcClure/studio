@@ -42,7 +42,13 @@
   // a gift under the tree on Christmas morning: not in the catalog
   add({ id: 'christmas-gift', name: 'A gift', tab: 'none', w: 1, d: 1, kind: 'small', h: 12, price: 0, use: 'gift',
     parts: [], swatches: [{}],
-    draw: function (M) { var col = ['#e46f8b', '#7fa7a0', '#e7bb4f', '#7d93c4'][(M.inst && M.inst.gift || 0) % 4]; M.box(.25, .3, .5, .45, 9, 0, col); M.spr(.5, .52, 9, function (c, x, y) { R(c, x - 1, y - 1, 2, 2, '#fff1e2'); R(c, x - 4, y - 2, 3, 2, '#fff1e2'); R(c, x + 1, y - 2, 3, 2, '#fff1e2'); }, [.05, 3]); } });
+    draw: function (M) { var col = ['#e46f8b', '#7fa7a0', '#e7bb4f', '#7d93c4'][(M.inst && M.inst.gift || 0) % 4], st = (M.inst && M.inst.stage) || 0; M.box(.25, .3, .5, .45, 9, 0, col);
+      if (st >= 3) { // opened (action-poses-v2): the dark inside with tissue paper, and the lid on the floor beside it
+        M.spr(.5, .52, 9, function (c, x, y) { R(c, x - 5, y - 2, 10, 4, '#8a2f45'); R(c, x - 4, y - 2, 3, 2, '#fff6ea'); R(c, x + 1, y - 1, 3, 2, '#f6ead0'); }, [.05, 3]);
+        M.spr(1.05, .7, 0, function (c, x, y) { R(c, x - 5, y - 4, 10, 4, '#3b2430'); R(c, x - 4, y - 4, 8, 2, col); R(c, x - 4, y - 2, 8, 1, 'rgba(0,0,0,.2)'); R(c, x - 1, y - 4, 2, 3, '#fff1e2'); }, [.05, 4]);
+        return; }
+      var tg = st === 1 ? 1 : st === 2 ? -1 : 0;   // she tugs the ribbon: its loops twitch
+      M.spr(.5, .52, 9, function (c, x, y) { R(c, x - 1, y - 1, 2, 2, '#fff1e2'); R(c, x - 4 - Math.max(0, tg), y - 2, 3, 2, '#fff1e2'); R(c, x + 1 + Math.max(0, tg), y - 2, 3, 2, '#fff1e2'); if (tg) { R(c, x - 3 - Math.max(0, tg), y + 1, 1, 2, '#fff1e2'); R(c, x + 2 + Math.max(0, tg), y + 1, 1, 2, '#fff1e2'); } }, [.05, 3]); } });
 
   // ---------- the rest of the year (spec 009, build order step 3: each holiday's pieces, in calendar order) ----------
   function ball(c, x, y, r, col, hi) { c.fillStyle = 'rgba(59,36,48,.85)'; c.beginPath(); c.arc(x, y, r + 1, 0, 7); c.fill(); c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); R(c, x - r / 2, y - r / 2, 2, 2, hi || 'rgba(255,255,255,.6)'); }

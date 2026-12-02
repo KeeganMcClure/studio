@@ -177,6 +177,7 @@
       var b = M.box(.1, .2, 1.8, .6, 12, 3, 'wood');
       [[.12, .22], [1.78, .22], [.12, .7], [1.78, .7]].forEach(function (q) { M.box(q[0], q[1], .08, .08, 3, 0, 'wood', { hi: false }); });
       M.on(b, function (c) { if (M.vis('+v')) { line(c, M.p(1, .8, 3), M.p(1, .8, 15), 'rgba(59,36,48,.35)'); [.5, 1.5].forEach(function (u) { var k = M.p(u, .8, 10); R(c, k[0], k[1], 2, 1, '#e7bb4f'); }); } });
+      if (M.inst && M.inst.lit && M.vis('+v')) SS.poly(M.c || null, [M.p(.1, .85, 0), M.p(1.9, .85, 0), M.p(2.2, 2.2, 0), M.p(-.2, 2.2, 0)], 'rgba(143,208,255,.16)');   // on: its light on the floor (action-poses-v3)
       var tv = M.box(.35, .38, 1.3, .1, 22, 15, 'screen');
       M.on(tv, function (c) {
         var on = M.inst && M.inst.lit;
@@ -222,7 +223,17 @@
         line(c, [x - 7, y], [x - 1, y - 40], W[2], 2); line(c, [x + 7, y], [x + 1, y - 40], W[1], 2); line(c, [x, y - 2], [x, y - 38], W[2], 1);
         R(c, x - 9, y - 16, 18, 2, W[1]);
         R(c, x - 9, y - 36, 18, 20, '#3b2430'); R(c, x - 8, y - 35, 16, 18, Cv[1]); R(c, x - 8, y - 35, 16, 2, Cv[0]);
-        if (work) { R(c, x - 7, y - 25, 14, 7, '#9cc1b6'); R(c, x - 6, y - 32, 5, 5, '#f3d38a'); R(c, x + 1, y - 29, 5, 4, '#e46f8b'); }
+        var st = (M.inst && M.inst.stage) || 0, back = Math.floor(st / 10) % 10 === 1, craft = st >= 100, k = st ? st % 10 - 1 : 0;   // stage: 1 + fill (0-2), +10 seen from behind, +100 a craft   // she's painting (action-poses-v2)
+        if (work && back) { R(c, x - 8, y - 35, 16, 18, '#e6d3b0'); R(c, x - 7, y - 34, 14, 16, '#d4bd94'); for (var i = 0; i < 14; i++) { R(c, x - 7 + i, y - 34 + Math.round(i * 15 / 13), 1, 1, 'rgba(120,80,40,.4)'); R(c, x + 6 - i, y - 34 + Math.round(i * 15 / 13), 1, 1, 'rgba(120,80,40,.4)'); } }   // its back, from behind the easel
+        else if (work && craft) { // a wreath with a bow, filling in
+          for (var a = 0; a < 6.28; a += .35) R(c, Math.round(x + Math.cos(a) * 5) - 1, Math.round(y - 26 + Math.sin(a) * 5) - 1, 2, 2, k >= 1 ? '#3f7a4a' : '#9cc1b6');
+          if (k >= 1) [[0, 1], [2, 4], [4, 1.5], [5.4, 3]].forEach(function (b) { R(c, Math.round(x + Math.cos(b[0]) * 5), Math.round(y - 26 + Math.sin(b[0]) * 5), 1, 1, '#e46f6a'); });
+          if (k >= 2) { R(c, x - 2, y - 22, 5, 2, '#c9504c'); R(c, x - 1, y - 20, 1, 2, '#c9504c'); R(c, x + 1, y - 20, 1, 2, '#c9504c'); }
+        } else if (work && st) { // sky, then hills, then a sun and flowers
+          R(c, x - 8, y - 35, 16, 9, '#bfe3f0');
+          if (k >= 1) { R(c, x - 8, y - 26, 16, 9, '#8fc48a'); R(c, x - 6, y - 27, 8, 2, '#8fc48a'); R(c, x, y - 24, 8, 7, '#6fae6a'); }
+          if (k >= 2) { R(c, x + 3, y - 33, 3, 3, '#f3d38a'); R(c, x - 5, y - 20, 1, 1, '#e46f8b'); R(c, x - 2, y - 19, 1, 1, '#fff'); R(c, x + 2, y - 18, 1, 1, '#e46f8b'); R(c, x + 5, y - 21, 1, 1, '#f3d38a'); }
+        } else if (work) { R(c, x - 7, y - 25, 14, 7, '#9cc1b6'); R(c, x - 6, y - 32, 5, 5, '#f3d38a'); R(c, x + 1, y - 29, 5, 4, '#e46f8b'); }
         if (M.props()) { R(c, x + 6, y - 18, 4, 2, '#e46f8b'); R(c, x + 4, y - 18, 2, 2, '#7fa7a0'); }
       }, [.3, 42]);
     } });

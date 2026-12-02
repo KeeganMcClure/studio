@@ -153,7 +153,9 @@
       M.box(.1, .15, .08, .75, 19, 0, 'wood');
       M.box(.05, .1, 1.9, .85, 3, 19, 'wood');
       if (M.props()) {
-        if (free(1)) M.spr(1.0, .4, 22, function (c, x, y) { R(c, x - 7, y - 1, 14, 2, '#3b3236'); R(c, x - 6, y - 10, 12, 9, '#3b3236'); R(c, x - 5, y - 9, 10, 7, '#7d93c4'); R(c, x - 4, y - 8, 5, 2, '#a9c9e8'); }, [.3, 12]);
+        if (free(1)) M.spr(1.0, .4, 22, function (c, x, y) { R(c, x - 7, y - 1, 14, 2, '#3b3236'); R(c, x - 6, y - 10, 12, 9, '#3b3236'); R(c, x - 5, y - 9, 10, 7, '#7d93c4'); R(c, x - 4, y - 8, 5, 2, '#a9c9e8');
+          var st = M.inst && M.inst.stage; if (st) { R(c, x - 5, y - 9, 10, 7, '#8fd0ff'); for (var r = 0; r < 3; r++) { var w = Math.min(8, Math.max(0, (st - 1) * 3 - r * 8)); if (w) R(c, x - 4, y - 8 + r * 2, w, 1, '#3d5480'); } R(c, x - 4 + ((st * 3) % 8), y - 8 + 2 * Math.min(2, Math.floor((st - 1) / 4)), 1, 1, '#e46f8b'); }   // he types: lines of text appear (action-poses-v3)
+        }, [.3, 12]);
         if (free(2)) mug(M, 1.55, .45, 22, '#7fa7a0', t, true);
         if (free(0)) { book(M, .25, .4, 22, .35, .25, '#e46f8b'); book(M, .27, .42, 24, .3, .2, '#f3d38a'); }
       }
@@ -214,6 +216,7 @@
           for (var k = 0; k < 11 && u < 1.8; k++) {
             if (r === 1 && u > 1.25) break;
             var bw = .1 + ((k * 7 + r) % 3) * .03, bh = 8 + ((k * 5 + r * 3) % 4), q = M.p(u, .551, z);
+            if (r === 1 && k === 3 && M.inst && M.inst.stage) { u += bw + .02; continue; }   // a book out while she reads it (action-poses-v2)
             SS.poly(c, [q, M.p(u + bw, .551, z), M.p(u + bw, .551, z + bh), M.p(u, .551, z + bh)], cols[(k + r * 3) % 8]);
             line(c, M.p(u, .551, z), M.p(u, .551, z + bh), 'rgba(255,255,255,.3)');
             u += bw + .02;
@@ -262,6 +265,17 @@
         if (M.vis('+v')) { line(c, M.p(.06, .95, 36), M.p(.94, .95, 36), 'rgba(59,36,48,.4)'); var a = M.p(.82, .95, 40); R(c, a[0], a[1] - 10, 2, 9, h[1]); a = M.p(.82, .95, 20); R(c, a[0], a[1] - 12, 2, 11, h[1]);
           if (M.props()) { var m = M.p(.3, .95, 50); R(c, m[0], m[1] - 4, 6, 7, '#fff'); R(c, m[0] + 1, m[1] - 2, 4, 1, '#d9853f'); R(c, m[0] + 1, m[1], 3, 1, '#d9853f'); R(c, m[0] + 2, m[1] - 6, 2, 2, '#e46f8b'); var m2 = M.p(.55, .95, 30); R(c, m2[0], m2[1] - 3, 5, 6, '#fff6ea'); R(c, m2[0] + 1, m2[1] - 2, 3, 1, '#7fa7a0'); R(c, m2[0] + 1, m2[1], 3, 1, '#7fa7a0'); } }
         if (M.vis('+u')) { line(c, M.p(.95, .06, 36), M.p(.95, .94, 36), 'rgba(59,36,48,.3)'); }
+        if (M.inst && M.inst.stage && M.vis('+v')) { // the door swung out (action-poses-v2): the inside lit, shelves, food, light on the floor
+          SS.poly(c, [M.p(.1, .95, 0), M.p(.9, .95, 0), M.p(1.2, 2, 0), M.p(-.2, 2, 0)], 'rgba(255,240,190,.35)');
+          SS.poly(c, [M.p(.1, .95, 3), M.p(.9, .95, 3), M.p(.9, .95, 34), M.p(.1, .95, 34)], '#fff3c8');
+          [11, 20, 28].forEach(function (z) { line(c, M.p(.1, .95, z), M.p(.9, .95, z), 'rgba(170,140,90,.6)'); });
+          var q = M.p(.25, .95, 12); R(c, q[0] - 1, q[1] - 6, 3, 6, '#f7f3ec'); R(c, q[0] - 1, q[1] - 6, 3, 1, '#7d93c4');
+          var q2 = M.p(.5, .95, 21); R(c, q2[0], q2[1] - 3, 3, 3, '#c9504c'); R(c, q2[0] + 3, q2[1] - 3, 3, 3, '#e46f6a'); R(c, q2[0] + 1, q2[1] - 4, 1, 1, '#5f9a5c');
+          var q3 = M.p(.72, .95, 29); R(c, q3[0], q3[1] - 3, 4, 3, '#f9b3c4'); R(c, q3[0], q3[1] - 3, 4, 1, '#fff');
+          var B = M.ramp('body'); SS.poly(c, [M.p(.05, .95, 0), M.p(.05, 1.7, 0), M.p(.05, 1.7, 54), M.p(.05, .95, 54)], B[1]);   // the door, turned out toward the room on its hinge
+          line(c, M.p(.05, 1.7, 0), M.p(.05, 1.7, 54), '#3b2430'); line(c, M.p(.05, .95, 54), M.p(.05, 1.7, 54), '#3b2430');
+          var d1 = M.p(.05, 1.3, 30); R(c, d1[0] - 2, d1[1] - 8, 3, 2, '#f3d38a'); R(c, d1[0] - 2, d1[1] - 16, 3, 2, '#7fa7a0');
+        }
       });
     } });
   add({ id: 'stove', name: 'Stove', tab: 'storage', row: 'kitchen', w: 1, d: 1, kind: 'floor', h: 30, price: 420, use: 'stove', moves: 'steam', anim: 4,
@@ -272,7 +286,7 @@
       var b = M.box(.02, .1, .96, .82, 19, 0, 'body');
       M.on(b, function (c) { if (M.vis('+v')) { var q = SS.fq(M, .14, .86, 4, 13, .921); SS.poly(c, q, '#3b3236'); SS.poly(c, SS.fq(M, .22, .78, 6, 11, .922), 'rgba(255,170,100,.35)'); line(c, M.p(.2, .92, 15), M.p(.8, .92, 15), '#c7ced2', 2); [.25, .42, .58, .75].forEach(function (u) { var k = M.p(u, .92, 17); R(c, k[0], k[1], 1, 1, '#3b3236'); }); } });
       var tp = M.box(0, .06, 1, .9, 3, 19, 'top');
-      M.on(tp, function (c) { [[.28, .3], [.72, .3], [.28, .72], [.72, .72]].forEach(function (q, k) { var p = M.p(q[0], q[1], 22); c.fillStyle = '#5a5054'; c.beginPath(); c.ellipse(p[0], p[1], 4, 2, 0, 0, 7); c.fill(); c.strokeStyle = '#8f8a86'; c.stroke(); }); });
+      M.on(tp, function (c) { var on = M.inst && M.inst.stage; [[.28, .3], [.72, .3], [.28, .72], [.72, .72]].forEach(function (q, k) { var p = M.p(q[0], q[1], 22); c.fillStyle = '#5a5054'; c.beginPath(); c.ellipse(p[0], p[1], 4, 2, 0, 0, 7); c.fill(); c.strokeStyle = on && k === 2 ? '#e46f6a' : '#8f8a86'; c.stroke(); }); });   // the burner under the pot glows while he cooks (action-poses-v3)
       if (M.props()) M.spr(.28, .72, 22, function (c, x, y) { c.fillStyle = '#3b3236'; c.beginPath(); c.ellipse(x, y - 1, 6, 3, 0, 0, 7); c.fill(); c.fillStyle = '#5a5054'; c.beginPath(); c.ellipse(x, y - 2, 5, 2.2, 0, 0, 7); c.fill(); R(c, x - 2, y - 3, 2, 1, '#d2363c'); R(c, x + 1, y - 3, 2, 1, '#6aa361'); R(c, x + 5, y - 2, 6, 2, '#3b3236'); steam(c, [x, y - 4], t); }, [.25, 6]);
     } });
   add({ id: 'bath-tub', name: 'Bath tub', tab: 'storage', row: 'bath', w: 2, d: 1, kind: 'floor', h: 22, price: 520, use: 'tub', seat: 10,

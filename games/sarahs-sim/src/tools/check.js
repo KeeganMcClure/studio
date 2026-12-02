@@ -2655,6 +2655,168 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('real people (spec 008 D): placeholder friends and family knock, chat from their own pool and bring small gigs now and then; a made person in a built home drops by with a gig; placeholders only', bad);
   }
 
+  // ---------- action poses, batch 1 (bible, Homes and people, Action poses; mockups/action-poses-v1) ----------
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const bad = [];
+    // the drawings: never taller than standing, the kneel 4 px lower, every view, any outfit
+    const art = await page.evaluate(() => { const out = [], G = SSG; G.openMode('life');
+      const box = fn => { const c = document.createElement('canvas'); c.width = 120; c.height = 110; const x = c.getContext('2d'); const r = fn(x); const d = x.getImageData(0, 0, 120, 110).data; let t = 110, b = 0, n = 0; for (let yy = 0; yy < 110; yy++) for (let xx = 0; xx < 120; xx++) if (d[(yy * 120 + xx) * 4 + 3] > 200) { t = Math.min(t, yy); b = Math.max(b, yy); n++; } return { t, b, n, r }; };
+      const OUT = { sarah: [null, { hair: 'curls', top: { id: 'lilac-hoodie', sw: 0 }, bottom: { id: 'pleated-skirt', sw: 1 }, shoes: { id: 'canvas-high-tops', sw: 1 } }, { hair: 'bob', dress: { id: 'pink-slip-dress', sw: 0 } }, { hair: 'pony', top: { id: 'orange-rocks-tee', sw: 0 }, coat: { id: 'long-wool-coat', sw: 0 }, bottom: { id: 'straight-jeans', sw: 2 }, shoes: { id: 'tan-suede-boots', sw: 2 }, hat: { id: 'black-cap', sw: 1 } }],
+        keegan: [null, { hair: 'bald', top: { id: 'orange-rocks-tee', sw: 2 }, shoes: { id: 'tan-suede-boots', sw: 1 } }, { hair: 'crop', top: { id: 'lilac-hoodie', sw: 1 }, bottom: { id: 'straight-jeans', sw: 0 }, hat: { id: 'black-cap', sw: 0 } }] };
+      const st = G.save.style = G.save.style || {}, keep = { sarah: st.sarah, keegan: st.keegan };
+      const look = (who, o) => { st[who] = o || keep[who]; return SS.mapWear(G, who); };
+      for (let i = 0; i < 4; i++) {
+        const LS = look('sarah', OUT.sarah[i]), LK = look('keegan', OUT.keegan[Math.min(i, 2)]);
+        const standS = box(x => SS.person(x, 'sarah', 60, 90, { pose: 'stand', look: LS })), standK = box(x => SS.person(x, 'keegan', 60, 90, { pose: 'stand', look: LK }));
+        ['sarah', 'keegan'].forEach(far => [false, true].forEach(flip => [0, 3, 5, 9].forEach(beat => [false, true].forEach(kiss => {
+          const r = box(x => SS.drawPair(x, far, 60, 90 - (far === 'sarah' ? 0 : 0), flip, kiss, beat, far === 'sarah' ? LS : LK, far === 'sarah' ? LK : LS));
+          const stand = far === 'sarah' ? standS : standK;
+          if (r.t < stand.t) out.push('outfit ' + i + ': the ' + (kiss ? 'kiss' : 'hug') + ' with ' + far + ' facing you (beat ' + beat + (flip ? ', flipped' : '') + ') is taller than ' + far + ' standing');
+          if (r.b > 90 + 12) out.push('outfit ' + i + ': the pair is drawn below the floor');
+        }))));
+        [false, true].forEach(back => [false, true].forEach(flip => ['louie', 'ralph'].forEach(cat => [false, true].forEach(treat => [0, 2, 4].forEach(beat => {
+          const r = box(x => SS.drawCatPose(x, 'sarah', LS, cat, 50, 90, back, flip, beat, treat));
+          const me = box(x => { const f = SS.POSE.figure('sarah', LS, back, { up: SS.POSE.KNEEL, legs: 'kneel' }); SS.POSE.place(x, f, 60, 90, flip); });
+          if (me.t !== standS.t + 4) out.push('outfit ' + i + ': kneeling (' + (back ? 'back' : 'front') + ') is not 4 px lower than standing (' + me.t + ' vs ' + standS.t + ')');
+          if (r.r.top < standS.t) out.push('outfit ' + i + ': petting ' + cat + ' is taller than standing');
+          if (r.b > 92) out.push('outfit ' + i + ': kneeling goes below the floor');
+        })))));
+        ['sarah', 'keegan'].forEach(who => ['front', 'back'].forEach(mode => [0, 2].forEach(beat => { const L = who === 'sarah' ? LS : LK, stand = who === 'sarah' ? standS : standK;
+          const r = box(x => SS.drawEat(x, who, 60, 90 - 13, { look: L, sit: mode, seatH: 13 }, beat));
+          if (r.t < stand.t) out.push('outfit ' + i + ': ' + who + ' eating (' + mode + ') is taller than standing');
+          if (!r.n) out.push('outfit ' + i + ': ' + who + ' eating (' + mode + ') draws nothing'); })));
+      }
+      // clothes follow the parts: a hoodie's sleeve all the way down, a tee's 3 px, none for a slip dress
+      const n = o => SS.POSE.sleeve(look('sarah', o)).n;
+      if (n(OUT.sarah[1]) < 20) out.push('a hoodie does not run its sleeve down the reaching arm');
+      if (n(OUT.sarah[2]) !== 0) out.push('a slip dress does not leave the arms bare');
+      if (n({ hair: 'pinned', top: { id: 'orange-rocks-tee', sw: 0 }, bottom: { id: 'straight-jeans', sw: 0 } }) !== 3) out.push('a tee does not stop its sleeve after 3 px');
+      st.sarah = keep.sarah; st.keegan = keep.keegan;
+      return out; });
+    bad.push(...art);
+    // in Life: a hug and a kiss are one picture with hearts (no bubbles), petting and treating kneel with the cat beside her,
+    // and eating sits her at the table while the plate goes full, half, crumbs
+    const life = await page.evaluate(() => { const out = [], G = SSG; SS.setClock(13, 0); G.openMode('life'); G.knock = null;
+      const run = (tg, a, mid) => { SS.stopSarahIdle(G); SS.stopActions(G); G.kday = null; SS.chooseAction(G, tg, a); let t = 0; while (G.act && !G.act.started && t < 80) { SS.updateAgents(G, .05); t += .05; } if (!G.act || !G.act.started) return 'did not start'; let k = 0; while (G.act && k < a.dur * 2 + 2) { SS.updateAgents(G, .05); k += .05; if (mid && G.act) mid(G.act.t / (G.act.dur || a.dur)); } return null; };
+      const s = G.people.sarah, K = G.people.keegan, draw = who => { const a = G.people[who] || G.cats[who]; a.draw(document.createElement('canvas').getContext('2d'), SS.vp(a.x, a.y, a.f * SS.FH + (a.z || 0))); return a; };
+      ['hug', 'kiss'].forEach(fx => { let seen = false, bub = false, both = 0;
+        const e = run({ agent: K }, SS.ACTIONS.keegan.find(x => x.fx === fx), () => { if (s.apose && s.apose.kind === 'pair' && K.apose && K.apose.kind === 'pair') seen = true; if (s.bubble || K.bubble) bub = true; draw('sarah'); draw('keegan'); if (s.top !== undefined && K.top !== undefined && s.top === K.top) both++; });
+        if (e) out.push(fx + ' ' + e); if (!seen) out.push('the ' + fx + ' is not drawn as one picture of the pair'); if (bub) out.push('the ' + fx + ' still shows bubbles'); if (!both) out.push('the ' + fx + ' bar does not sit over the pair'); if (s.apose || K.apose) out.push('the ' + fx + ' pose stays after it ends'); });
+      ['pet', 'treat'].forEach(fx => { let seen = false, hid = false; const cat = G.cats.ralph;
+        const e = run({ agent: cat }, SS.ACTIONS.cat.find(x => x.fx === fx), () => { if (s.apose && s.apose.kind === fx) seen = true; if (cat.poseHide) hid = true; draw('sarah'); });
+        if (e) out.push(fx + ' ' + e); if (!seen) out.push(fx + ': she does not kneel by the cat'); if (!hid) out.push(fx + ': the cat is not drawn beside her'); if (cat.poseHide || s.apose) out.push(fx + ': the pose stays after it ends'); });
+      { const meal = SS.serveMeal(G, true); if (!meal) out.push('no meal to eat'); else {
+        const stages = new Set(); let sat = false, chair = SS.mealChairs(G, meal).length;
+        const e = run({ piece: meal }, SS.ACTIONS.meal[0], () => { if (G.act && G.act.started) { stages.add(meal.stage); if (s.pose === 'sit' && s.apose && s.apose.kind === 'eat') sat = true; draw('sarah'); } });
+        if (e) out.push('eat ' + e); if (!chair) out.push('no chair is pulled up to the table with the meal');
+        if (chair && !sat) out.push('she does not sit at the table to eat'); if (!(stages.has(0) && stages.has(1) && stages.has(2))) out.push('the plate does not go full, half, crumbs: ' + [...stages].join(','));
+        if (G.W.byUid[meal.uid]) out.push('the plate does not leave when she gets up'); if (s.pose === 'sit') out.push('she stays sitting after eating'); } }
+      return out; });
+    bad.push(...life);
+    // every view turn draws the poses with no errors
+    await page.evaluate(() => { const G = SSG; for (let k = 0; k < 4; k++) { SS.view.k = k; ['sarah', 'keegan'].forEach(w => G.people[w].draw(document.createElement('canvas').getContext('2d'), [100, 100])); } SS.view.k = 0; });
+    bad.push(...errors); await ctx.close();
+    report('action poses, batch 1 (action-poses-v1): hug and kiss as one picture of the pair, the kneel to pet and treat a cat, eating at the table with the plate going; never taller, any outfit', bad);
+  }
+
+  // ---------- action poses, batch 2 (mockups/action-poses-v2) ----------
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const bad = [];
+    const art = await page.evaluate(() => { const out = [], G = SSG; G.openMode('life');
+      const box = fn => { const c = document.createElement('canvas'); c.width = 120; c.height = 110; const x = c.getContext('2d'); fn(x); const d = x.getImageData(0, 0, 120, 110).data; let t = 110, n = 0; for (let yy = 0; yy < 110; yy++) for (let xx = 0; xx < 120; xx++) if (d[(yy * 120 + xx) * 4 + 3] > 200) { t = Math.min(t, yy); n++; } return { t, n }; };
+      ['sarah', 'keegan'].forEach(who => { const L = SS.mapWear(G, who), stand = box(x => SS.person(x, who, 60, 90, { pose: 'stand', look: L }));
+        ['read', 'paint', 'craft', 'snack', 'gift'].forEach(kind => [false, true].forEach(back => [false, true].forEach(flip => [0, 1, 5, 9, 30].forEach(beat => [.02, .3, .6, .99].forEach(k => {
+          const r = box(x => SS.drawStandPose(x, who, L, kind, 60, 90, back, flip, beat, k));
+          if (!r.n) out.push(who + ' ' + kind + ' draws nothing');
+          // props (the lid, sparkles, the heart) may rise; she never does: the body alone is checked through the pose's own top
+          let top = 0; box(x => { const q = SS.drawStandPose(x, who, L, kind, 60, 90, back, flip, beat, k); top = q.top; });
+          if (top < stand.t) out.push(who + ' ' + kind + (back ? ' from behind' : '') + ' (beat ' + beat + ') is taller than standing: ' + top + ' vs ' + stand.t);
+        }))))); });
+      return [...new Set(out)]; });
+    bad.push(...art);
+    const life = await page.evaluate(() => { const out = [], G = SSG; SS.setClock(13, 0); G.openMode('life'); G.knock = null;
+      const s = G.people.sarah;
+      const run = (tg, a, mid) => { SS.stopSarahIdle(G); SS.stopActions(G); G.kday = null; SS.chooseAction(G, tg, a); let t = 0; while (G.act && !G.act.started && t < 80) { SS.updateAgents(G, .05); t += .05; } if (!G.act || !G.act.started) return 'did not start'; let k = 0; while (G.act && k < a.dur * 2 + 2) { SS.updateAgents(G, .05); k += .05; if (mid && G.act) mid(G.act.t / (G.act.dur || a.dur)); } return null; };
+      const piece = use => G.W.pieces.find(p => G.W.def(p).use === use);
+      const draw = () => s.draw(document.createElement('canvas').getContext('2d'), SS.vp(s.x, s.y, s.f * SS.FH + (s.z || 0)));
+      [['bookshelf', 'read', [0, 1]], ['easel', 'paint', null], ['easel', 'craft', null], ['fridge', 'snack', [0, 1]]].forEach(([use, fx, want]) => {
+        const pc = piece(use); if (!pc) { out.push('no ' + use + ' in the home'); return; }
+        const seen = new Set(), stg = new Set(); let bub = false;
+        const e = run({ piece: pc }, SS.ACTIONS[use].find(x => x.fx === fx), () => { if (s.apose) seen.add(s.apose.kind); stg.add(pc.stage || 0); if (s.bubble || s.extra) bub = true; draw(); });
+        if (e) out.push(fx + ' ' + e);
+        if (!seen.size) out.push(fx + ': no pose');
+        if (bub) out.push(fx + ': still shows the old bubble or stand-in prop');
+        if (want) want.forEach(w => { if (!stg.has(w)) out.push(fx + ': the ' + use + ' never shows state ' + w + ' (' + [...stg].join(',') + ')'); });
+        if (fx === 'paint' || fx === 'craft') { const fills = new Set([...stg].filter(x => x).map(x => x % 10)); if (fills.size < 3) out.push(fx + ': the picture does not fill in 3 stages'); if (fx === 'craft' && ![...stg].some(x => x >= 100)) out.push('the seasonal craft does not paint a holiday picture'); }
+        if (pc.stage) out.push(fx + ': the ' + use + ' stays changed after'); if (s.apose) out.push(fx + ': the pose stays after');
+      });
+      // snack: she eats it after the door shuts: whole, bitten, core
+      { const ap = new Set(); for (let b = 0; b < 24; b++) ap.add(SS.posePhase('snack', b, b / 24).apple); if (![0, 1, 2].every(x => ap.has(x))) out.push('the snack is not eaten whole, bitten, core'); }
+      // a gift: she kneels, tugs the ribbon, the lid comes off, and the open box stays until she gets up
+      { const t = G.W.pieces.find(p => p.id === 'christmas-tree') || G.W.pieces[0]; SS.placeNear(G, 'christmas-gift', t); const gift = G.W.pieces.find(p => p.id === 'christmas-gift');
+        if (!gift) out.push('could not place a gift to open'); else { const stg = new Set(); let kneel = false;
+          const e = run({ piece: gift }, SS.ACTIONS.gift[0], () => { stg.add(gift.stage || 0); if (s.apose && s.apose.kind === 'gift') kneel = true; draw(); });
+          if (e) out.push('gift ' + e); if (!kneel) out.push('she does not kneel to open the gift'); [1, 3].forEach(w => { if (!stg.has(w)) out.push('the gift never shows state ' + w); }); } }
+      return out; });
+    bad.push(...life);
+    bad.push(...errors); await ctx.close();
+    report('action poses, batch 2 (action-poses-v2): reading with the book and the shelf\'s gap, painting with the picture filling in, the seasonal craft, the fridge opening and the apple, kneeling to open a gift; never taller', bad);
+  }
+
+  // ---------- action poses, batch 3 (mockups/action-poses-v3) ----------
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const bad = [];
+    const art = await page.evaluate(() => { const out = [], G = SSG; G.openMode('life');
+      const top = fn => { const c = document.createElement('canvas'); c.width = 120; c.height = 110; const x = c.getContext('2d'); const r = fn(x); const d = x.getImageData(0, 0, 120, 110).data; let t = 110, n = 0; for (let yy = 0; yy < 110; yy++) for (let xx = 0; xx < 120; xx++) if (d[(yy * 120 + xx) * 4 + 3] > 200) { t = Math.min(t, yy); n++; } return { t, n, r }; };
+      ['sarah', 'keegan'].forEach(who => { const L = SS.mapWear(G, who), stand = top(x => SS.person(x, who, 60, 90, { pose: 'stand', look: L }));
+        ['bowl', 'litter', 'stir'].forEach(kind => [false, true].forEach(back => [false, true].forEach(flip => [0, 1, 2, 3].forEach(beat => [.1, .5, .9].forEach(k => {
+          const r = top(x => SS.drawStandPose(x, who, L, kind, 60, 90, back, flip, beat, k));
+          if (!r.n) out.push(who + ' ' + kind + ' draws nothing');
+          if (r.r.top < stand.t) out.push(who + ' ' + kind + ' is taller than standing');
+          if (kind !== 'stir' && r.t !== stand.t + 4 + (back ? 1 : 0)) out.push(who + ' ' + kind + (back ? ' from behind' : '') + ': the kneel is not 4 px lower (' + r.t + ' vs ' + stand.t + ')');
+        })))));
+        ['type', 'game'].forEach(kind => ['front', 'back'].forEach(m => [0, 1].forEach(beat => { const r = top(x => SS.drawSitPose(x, who, 60, 90 - 13, { look: L, sit: m, seatH: 13 }, kind, beat)); if (r.t < stand.t) out.push(who + ' ' + kind + ' (' + m + ') sits taller than he stands'); if (!r.n) out.push(who + ' ' + kind + ' draws nothing'); })));
+      });
+      return [...new Set(out)]; });
+    bad.push(...art);
+    const life = await page.evaluate(() => { const out = [], G = SSG; SS.setClock(13, 0); G.openMode('life'); G.knock = null;
+      const s = G.people.sarah, K = G.people.keegan;
+      const run = (tg, a, mid) => { SS.stopSarahIdle(G); SS.stopActions(G); G.kday = null; SS.chooseAction(G, tg, a); let t = 0; while (G.act && !G.act.started && t < 80) { SS.updateAgents(G, .05); t += .05; } if (!G.act || !G.act.started) return 'did not start'; let k = 0; while (G.act && k < a.dur * 2 + 2) { SS.updateAgents(G, .05); k += .05; if (mid && G.act) mid(); } return null; };
+      const draw = a => a.draw(document.createElement('canvas').getContext('2d'), SS.vp(a.x, a.y, a.f * SS.FH + (a.z || 0)));
+      // the bowl fills in 3 steps and a cat comes and waits; the litter's clumps go one by one and it ends smooth
+      [['bowl', 'fill', [1, 2, 3]], ['litter', 'scoop', [5, 4, 3, 2, 1]]].forEach(([use, fx, want]) => {
+        const pc = G.W.pieces.find(p => G.W.def(p).use === use); if (!pc) { out.push('no ' + use + ' in the home'); return; }
+        const stg = new Set(); let kneel = false, waiter = false, bub = false;
+        const e = run({ piece: pc }, SS.ACTIONS[use][0], () => { stg.add(pc.stage || 0); if (s.apose && s.apose.kind === (use === 'bowl' ? 'bowl' : 'litter')) kneel = true; if (G.act && G.act.waiter) waiter = true; if (s.bubble) bub = true; draw(s); });
+        if (e) out.push(fx + ' ' + e); if (!kneel) out.push(fx + ': she does not kneel');
+        want.forEach(w => { if (!stg.has(w)) out.push(fx + ': the ' + use + ' never shows step ' + w + ' (' + [...stg].join(',') + ')'); });
+        if (use === 'bowl' && !waiter) out.push('no cat comes to wait by the bowl');
+        if (pc.stage) out.push(fx + ': the ' + use + ' stays changed after');
+      });
+      // Keegan's idle life: each place gets its pose, the desk's screen fills with text, the TV is on while he games and off after
+      const want = { stove: 'stir', desk: 'type', sofa: 'game', bookshelf: 'read' };
+      Object.keys(want).forEach(at => {
+        SS.stopActions(G); G.kday = null; SS.keeganIdleOff(G);
+        const pool = (window.SS_PRIVATE.idleLife.daytime.concat(window.SS_PRIVATE.idleLife.evening, window.SS_PRIVATE.idleLife.morning)).find(x => x.at === at);
+        const keep = window.SS_PRIVATE.idleLife; window.SS_PRIVATE.idleLife = { morning: [pool], daytime: [pool], evening: [pool], lateNight: [pool] };
+        SS.startKeeganDay(G); window.SS_PRIVATE.idleLife = keep;
+        let t = 0; while ((!K.apose || K.path.length) && t < 60) { SS.updateAgents(G, .05); t += .05; }
+        if (!K.apose || K.apose.kind !== want[at]) { out.push('Keegan at the ' + at + ' does not ' + want[at] + ' (' + (K.apose && K.apose.kind) + ')'); return; }
+        const stg = new Set(); for (let i = 0; i < 40; i++) { SS.updateAgents(G, .05); stg.add(K.apose && K.apose.piece ? K.apose.piece.stage : -1); draw(K); }
+        if (at === 'desk' && stg.size < 3) out.push('the desk screen does not fill with text as he types');
+        if (at === 'stove' && !stg.has(1)) out.push('the burner does not glow while he cooks');
+        if (at === 'sofa') { const tv = G.W.pieces.find(p => G.W.def(p).use === 'tv' && G.W.floorOf(p) === K.f); if (tv && !tv.lit) out.push('the TV is not on while he games'); G.kday.left = 0; SS.updateAgents(G, .05); if (tv && tv.lit && !(K.apose && K.apose.kind === 'game')) out.push('the TV stays on after he stops gaming'); }
+      });
+      SS.keeganIdleOff(G);
+      return out; });
+    bad.push(...life);
+    bad.push(...errors); await ctx.close();
+    report('action poses, batch 3 (action-poses-v3): filling the bowl in 3 steps with a cat waiting, scooping the litter clump by clump, Keegan stirring, typing with text on the screen, gaming with the TV on, reading', bad);
+  }
+
   // ---------- 7. test saves ----------
   {
     const dir = path.join(__dirname, '..', 'test-saves'), bad = [];
@@ -2679,7 +2841,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     const { ctx, page, errors } = await fresh({ scale: 1, init: () => localStorage.setItem('ss.gift', '1') });
     const url2 = await page.evaluate(() => {
       const defs = SS.CATALOG, cw = 96, ch = 104, cols = 4 * 2, cv = document.createElement('canvas');
-      const extra = 8 * ch;
+      const extra = 12 * ch;
       cv.width = Math.max(cols * cw, 900); cv.height = Math.ceil(defs.length / 2) * ch + extra; const c = cv.getContext('2d');
       c.fillStyle = '#2a1b24'; c.fillRect(0, 0, cv.width, cv.height);
       defs.forEach((d, i) => {
@@ -2714,6 +2876,13 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         [{ pose: 'stand' }, { pose: 'walk1', back: true }, { pose: 'walk2', flip: true }, { pose: 'sit', seatH: 13, sit: 'front' }, { pose: 'sit', seatH: 13, sit: 'back' }, { pose: 'sit', seatH: 4 }, who === 'sarah' ? { pose: 'stand', arms: 'phone' } : null].forEach(o => { if (!o) return; SS.person(c, who, x + 12, yy - (o.pose === 'sit' ? o.seatH : 0), Object.assign({ look, t: 0 }, o)); x += 26; });
         SS.person(c, who, x + 26, yy, { pose: 'lie', look });
       });
+      // the action poses (action-poses-v1): hug and kiss both ways, petting and treating front and back, eating front and back
+      { const LS = SS.mapWear(SSG, 'sarah'), LK = SS.mapWear(SSG, 'keegan'); let xx = 30; const yy = y / 2 + 440;
+        [['sarah', false, 0], ['keegan', true, 0], ['sarah', false, 5], ['keegan', false, 5]].forEach(([far, kiss, b]) => { SS.drawPair(c, far, xx, yy, false, !!b, b, far === 'sarah' ? LS : LK, far === 'sarah' ? LK : LS); xx += 44; });
+        [[false, false], [true, false], [false, true], [true, true]].forEach(([back, treat]) => { SS.drawCatPose(c, 'sarah', LS, treat ? 'ralph' : 'louie', xx, yy, back, false, 2, treat); xx += 46; });
+        [['sarah', 'front'], ['sarah', 'back'], ['keegan', 'front'], ['keegan', 'back']].forEach(([w, m]) => { SS.drawEat(c, w, xx, yy - 13, { look: w === 'sarah' ? LS : LK, sit: m, seatH: 13 }, 0); xx += 28; });
+        xx = 30; ['read', 'paint', 'snack', 'gift'].forEach(kind => [[false, 0, .5], [true, 0, .02], [false, 9, .7]].forEach(([back, b, k]) => { SS.drawStandPose(c, 'sarah', LS, kind, xx, yy + 50, back, false, b, k); xx += 26; }));
+        xx = 30; [['bowl', 'sarah'], ['litter', 'sarah'], ['stir', 'keegan']].forEach(([kind, w]) => [false, true].forEach(back => { SS.drawStandPose(c, w, w === 'sarah' ? LS : LK, kind, xx, yy + 100, back, false, 1, .5); xx += 28; })); ['type', 'game'].forEach(kind => ['front', 'back'].forEach(m => { SS.drawSitPose(c, 'keegan', xx, yy + 100 - 13, { look: LK, sit: m, seatH: 13 }, kind, 1); xx += 28; })); }
       c.restore();
       return cv.toDataURL();
     });

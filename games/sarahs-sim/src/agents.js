@@ -19,7 +19,9 @@
       // facings are kept in the home's own directions; the view turns them (view.js). Standing still, people face the front
       var fc = SS.vface(a.flip, walking && a.back);
       if (a.kind !== 'cat' && !walking && fc.back) fc = { flip: !fc.flip, back: false };   // standing or sitting still, people show their faces, as they always have, turned the nearer way
-      var lieAt = null;
+      var lieAt = null, ap = !walking && a.kind !== 'cat' ? a.apose : null, apLook = ap && SS.mapWear ? SS.mapWear(SS.G, a.who) : null;   // an action pose (poses.js)
+      if (a.poseHide && !walking) { a.top = undefined; return; }   // drawn in someone's action pose (the cat she pets)
+      if (ap && ap.kind === 'pair' && apLook) { drawPair(c, a, p, ap, apLook); return; }
       if (a.kind === 'person' && pose === 'lie' && a.on && SS.G && SS.G.W.byUid[a.on] && SS.G.W.def(SS.G.W.byUid[a.on]).use === 'bed') lieAt = drawLie(c, a, SS.G.W.byUid[a.on], fc.flip);
       else if (a.kind === 'person' && pose === 'bath') drawBath(c, a, p, fc.flip);
       else if (a.kind === 'dog') SS.neighbor(c, a.who, p[0], p[1], { pose: walking ? (beat === 0 ? 'walk1' : beat === 2 ? 'walk2' : 'stand') : 'stand', flip: !SS.vface(a.flip, a.back).flip });   // Biscuit is drawn facing left, the cats right
@@ -31,13 +33,18 @@
           fc = { flip: vd[0] < 0 || vd[1] > 0, back: away };
           var ch = SS.G.W.byUid[a.on]; if (away && ch && /desk-chair/.test(ch.id)) chairBack = ch;
         }
-        a.top = SS.person(c, a.who, p[0], p[1], { pose: pose, back: fc.back, flip: fc.flip, t: performance.now(), arms: walking || sitMode === 'back' ? null : a.arms, seatH: a.z || 0, sit: sitMode, look: SS.mapWear ? SS.mapWear(SS.G, a.who) : null });   // in their Style outfit (spec 002, part F)
+        var po = { pose: pose, back: fc.back, flip: fc.flip, t: performance.now(), arms: walking || sitMode === 'back' ? null : a.arms, seatH: a.z || 0, sit: sitMode, look: SS.mapWear ? SS.mapWear(SS.G, a.who) : null };   // in their Style outfit (spec 002, part F)
+        if (ap && apLook && (ap.kind === 'pet' || ap.kind === 'treat')) { var fp = SS.vface(a.flip, a.back); a.top = SS.drawCatPose(c, a.who, apLook, ap.cat.who, p[0], p[1], fp.back, fp.flip, beatOf(ap), ap.kind === 'treat').top; }
+        else if (ap && apLook && STAND_POSES[ap.kind]) { var fs = SS.vface(a.flip, a.back), rr = SS.drawStandPose(c, a.who, apLook, ap.kind, p[0], p[1], fs.back, fs.flip, beatOf(ap), ap.A ? ap.A.t / (ap.A.dur || 1) : 0); a.top = rr ? rr.top : SS.person(c, a.who, p[0], p[1], po); }
+        else if (ap && ap.kind === 'eat' && pose === 'sit') a.top = SS.drawEat(c, a.who, p[0], p[1], po, beatOf(ap));
+        else if (ap && (ap.kind === 'type' || ap.kind === 'game') && pose === 'sit') a.top = SS.drawSitPose(c, a.who, p[0], p[1], po, ap.kind, beatOf(ap));
+        else a.top = SS.person(c, a.who, p[0], p[1], po);
         a.sitMode = pose === 'sit' ? (sitMode || ((a.z || 0) < 9 ? 'low' : 'front')) : null;
         if (chairBack && a.top !== undefined) drawChairBack(c, chairBack, a.top + (SS.SIT_BODY[a.who] || SS.SIT_BODY.sarah).hip - 12);   // the desk chair's back over the lower back
       }
       else SS.cat(c, a.who, p[0], p[1], { pose: walking ? (beat < 2 ? 'walk1' : 'walk2') : a.pose, flip: SS.vface(a.flip, a.back).flip, hat: SS.G && (SS.G.xmasDay || SS.G.partyHat), bow: a.who === 'ralph' && SS.G && SS.G.save && !!SS.G.save.ralphBow });
       var headY = p[1] - (a.kind === 'cat' || a.kind === 'dog' ? 22 : a.pose === 'lie' ? 16 : a.pose === 'bath' ? 34 : 42);
-      if (a.kind === 'person' && a.top !== undefined && (pose === 'sit' || pose === 'stand' || walking)) headY = a.top;   // over the head as it's drawn (sitting is no taller than standing)
+      if (a.kind === 'person' && a.top !== undefined && (pose === 'sit' || pose === 'stand' || walking || ap)) headY = a.top;   // over the head as it's drawn (sitting is no taller than standing)
       a.lieHead = lieAt;   // where her head rests on screen (the checks read it)
       if (lieAt) { p = [lieAt[0], p[1]]; headY = lieAt[1]; }   // in bed: bubbles and the bar sit over the head on the pillow
       if (a.bar) { // the slim progress bar over her head
@@ -51,6 +58,22 @@
       if (a.extra) a.extra(c, p);
     };
     return a;
+  }
+  var STAND_POSES = { read: 1, paint: 1, craft: 1, snack: 1, gift: 1, bowl: 1, litter: 1, stir: 1 };   // action-poses-v2 and v3
+  var POSE_OF = { read: 'read', paint: 'paint', craft: 'craft', snack: 'snack', open: 'gift', fill: 'bowl', scoop: 'litter' };
+  function beatOf(ap) { return Math.floor(((ap.A && ap.A.t) || 0) * 4); }   // the game's beat (4 a second) since the action began
+  // hug and kiss (action-poses-v1): one picture of the pair, drawn by the nearer of the two. The far one faces you.
+  function drawPair(c, a, p, ap, look) {
+    var o = ap.other, op = SS.vp(o.x, o.y, o.f * FH + (o.z || 0));
+    if (op[1] > p[1] + .01 || (Math.abs(op[1] - p[1]) <= .01 && a.who !== 'sarah')) return;   // the other one is nearer: they draw it (and set both heads' tops)
+    var oLook = SS.mapWear(SS.G, o.who); if (!oLook) return;
+    var far = Math.abs(op[1] - p[1]) <= .01 ? o : o, flip = p[0] < op[0], mx = (p[0] + op[0]) / 2, my = (p[1] + op[1]) / 2, sg = flip ? -1 : 1;
+    c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); c.ellipse(mx, my + 1, 13, 4, 0, 0, 7); c.fill();
+    var res = SS.drawPair(c, far.who, mx - sg * 5, my - 3, flip, ap.kiss, beatOf(ap), far === o ? oLook : look, far === o ? look : oLook);
+    var s = a.who === 'sarah' ? a : o, top = res.top;
+    if (s.bar) { SS.POSE.bar(c, res.cx, top, s.bar.k); top -= 7; }
+    SS.pairHearts(c, res.cx, top - 2, beatOf(ap), ap.kiss);
+    a.top = res.top; o.top = res.top;
   }
   // the desk chair's back drawn again over someone seen from behind, from a line across their lower back down (sit-v1)
   function drawChairBack(c, ch, cutY) {
@@ -144,7 +167,7 @@
     a.path = waypoints(nodes);
     return true;
   }
-  function getUp(W, a) { if (a.on || a.pose === 'bath' || a.pose === 'sit' || a.pose === 'lie' || a.pose === 'loaf' || a.pose === 'curl') { var u = a.onTile; a.on = null; a.z = 0; a.pose = a.kind === 'cat' ? 'sit' : 'stand'; if (u) { a.x = u[0] + .5; a.y = u[1] + .5; } a.onTile = null; } a.face = null; a.table = null; }
+  function getUp(W, a) { if (a.on || a.pose === 'bath' || a.pose === 'sit' || a.pose === 'lie' || a.pose === 'loaf' || a.pose === 'curl') { var u = a.onTile; a.on = null; a.z = 0; a.pose = a.kind === 'cat' ? 'sit' : 'stand'; if (u) { a.x = u[0] + .5; a.y = u[1] + .5; } a.onTile = null; } a.face = null; a.table = null; if (a.apose && a.apose.idle && SS.G) idleOff(SS.G); }
   function step(a, dt) {
     if (!a.path.length) { if (a.arrive) { var done = a.arrive; a.arrive = null; done(); } return; }   // already there
     var wp = a.path[0];
@@ -309,7 +332,25 @@
     var left = pool.filter(function (x) { return sh.indexOf(x.text) < 0; }); if (!left.length) { sh.length = 0; left = pool.slice(); }
     var a = left[Math.floor(Math.random() * left.length)]; sh.push(a.text); return a;
   }
+  // Keegan's idle life in poses (action-poses-v3): stirring at the stove, typing at the desk, gaming on the sofa with the TV on,
+  // reading with the v2 book. In bed he keeps the lying pose.
+  var IDLE_POSE = { stove: 'stir', desk: 'type', sofa: 'game', bookshelf: 'read' };
+  function idlePose(G, p) {
+    var K = G.people.keegan, kd = G.kday, W = G.W; if (!kd || !IDLE_POSE[kd.at]) return;
+    if (kd.at === 'sofa' && !/gam/i.test(kd.text)) return;
+    kd.t = 0; kd.dur = kd.dur || kd.left;
+    if (kd.at === 'desk') { var tb = tableFor(W, p); if (tb) p = tb.p; }   // the desk's screen, not the chair
+    K.apose = { kind: IDLE_POSE[kd.at], A: kd, idle: true, piece: p };
+    if (kd.at === 'sofa') { var tv = W.pieces.filter(function (q) { return W.def(q).use === 'tv' && W.floorOf(q) === K.f; })[0]; if (tv) { tv.lit = true; kd.tv = tv.uid; G.version++; } }
+  }
+  function idleOff(G) {
+    var K = G.people.keegan, kd = G.kday, W = G.W;
+    if (K.apose && K.apose.idle) { var pc = K.apose.piece; if (pc && pc.stage) { pc.stage = 0; G.version++; } K.apose = null; }
+    if (kd && kd.tv) { var tv = W.byUid[kd.tv]; if (tv && !(G.act && G.act.tv === tv)) { tv.lit = false; G.version++; } kd.tv = null; }
+  }
+  SS.keeganIdleOff = idleOff;
   function startActivity(G, first) {
+    idleOff(G);
     var K = G.people.keegan, W = G.W, act = pickActivity(G);
     if (!act) return;
     var spots = W.pieces.filter(function (p) { var u = W.def(p).use; return (u === act.at || (act.at === 'desk' && u === 'desk')) && W.useTiles(p).length; });
@@ -317,7 +358,7 @@
     var p = spots[Math.floor(Math.random() * spots.length)];
     G.kday = { text: act.text, at: act.at, busy: !!act.busy, left: (5 + Math.random() * 10) * 60, piece: p ? p.uid : null };
     if (!p) return;
-    var settle = function () { var d = W.def(p); if (d.seat && act.at !== 'stove' && act.at !== 'bookshelf') seatOn(W, K, p, d.use === 'bed' ? 'lie' : 'sit'); K.bubble = act.at === 'bed' ? { icon: 'z' } : null; if (act.at === 'stove') callRalph(G, p); };
+    var settle = function () { var d = W.def(p); if (d.seat && act.at !== 'stove' && act.at !== 'bookshelf') seatOn(W, K, p, d.use === 'bed' ? 'lie' : 'sit'); K.bubble = act.at === 'bed' ? { icon: 'z' } : null; if (act.at === 'stove') callRalph(G, p); idlePose(G, p); };
     getUp(W, K);
     if (first) { var ut = W.useTiles(p)[0]; if (ut) { K.f = W.floorOf(p); K.x = ut[0] + .5; K.y = ut[1] + .5; K.path = []; settle(); } }
     else if (walkTo(W, K, function (f, x, y) { return f === W.floorOf(p) && W.useTiles(p).some(function (q) { return q[0] === x && q[1] === y; }); })) K.arrive = settle;
@@ -337,13 +378,19 @@
   }
   SS.serveMeal = serveMeal;
   SS.callRalph = function (G, near) { callRalph(G, near); };
-  function startActivityBack(G) { var K = G.people.keegan, W = G.W, p = W.byUid[G.kday.piece]; if (walkTo(W, K, function (f, x, y) { return f === W.floorOf(p) && W.useTiles(p).some(function (q) { return q[0] === x && q[1] === y; }); })) K.arrive = function () { var d = W.def(p); if (d.seat && G.kday.at !== 'stove' && G.kday.at !== 'bookshelf') seatOn(W, K, p, d.use === 'bed' ? 'lie' : 'sit'); }; }
+  function startActivityBack(G) { var K = G.people.keegan, W = G.W, p = W.byUid[G.kday.piece]; if (walkTo(W, K, function (f, x, y) { return f === W.floorOf(p) && W.useTiles(p).some(function (q) { return q[0] === x && q[1] === y; }); })) K.arrive = function () { var d = W.def(p); if (d.seat && G.kday.at !== 'stove' && G.kday.at !== 'bookshelf') seatOn(W, K, p, d.use === 'bed' ? 'lie' : 'sit'); idlePose(G, p); }; }
   SS.startKeeganDay = function (G) { if (G.mode === 'life') { G.kday = null; startActivity(G, true); } };
   function keeganDay(G, dt) {
     var K = G.people.keegan, kd = G.kday;
     if (!kd) return;
     if (G.act && (G.act.job.act.together || G.act.job.act.both)) return;   // he's with her
     kd.left -= dt;
+    if (K.apose && K.apose.idle) { kd.t = (kd.t || 0) + dt; var ip = K.apose.piece, ib = Math.floor(kd.t * 4), ins = 0;
+      if (K.apose.kind === 'stir') ins = 1;
+      if (K.apose.kind === 'type') ins = 1 + ib % 12;
+      if (K.apose.kind === 'read') ins = SS.posePhase('read', ib, kd.t / (kd.dur || 1)).gap ? 1 : 0;
+      if (ip && ip.stage !== ins && G.W.byUid[ip.uid]) { ip.stage = ins; G.version++; }
+      if (kd.tv && G.W.byUid[kd.tv] && !G.W.byUid[kd.tv].lit) { G.W.byUid[kd.tv].lit = true; G.version++; } }
     if (kd.left > 0) return;
     if (kd.at === 'stove' && /cook|dinner|breakfast|lunch/i.test(kd.text)) serveMeal(G);
     startActivity(G, false);
@@ -454,8 +501,17 @@
     var W = G.W;
     if (tg.agent) { var t = tg.agent.tile(); return [[t.x + 1, t.y], [t.x, t.y + 1], [t.x - 1, t.y], [t.x, t.y - 1]].filter(function (q) { return W.walkable(t.f, q[0], q[1]) && !W.wallBetween(t.f, t.x, t.y, q[0], q[1]); }).map(function (q) { return [t.f, q[0], q[1]]; }); }
     if (tg.door) return [[tg.door.f, tg.door.x, tg.door.y]];
-    var p = tg.piece, f = W.floorOf(p); return W.useTiles(p).map(function (q) { return [f, q[0], q[1]]; });
+    var p = tg.piece, f = W.floorOf(p);
+    var ch = W.def(p).use === 'meal' ? mealChairs(G, p) : [];   // eat at the table: walk to a chair pulled up to it (action-poses-v1)
+    if (ch.length) return [].concat.apply([], ch.map(function (q) { var ff = W.floorOf(q); return W.useTiles(q).map(function (u) { return [ff, u[0], u[1]]; }); }));
+    return W.useTiles(p).map(function (q) { return [f, q[0], q[1]]; });
   }
+  // the free chairs pulled up to the table a meal sits on
+  function mealChairs(G, meal) {
+    var W = G.W, host = meal.host && W.byUid[meal.host]; if (!host) return [];
+    return W.pieces.filter(function (q) { if (W.def(q).use !== 'chair' || !W.useTiles(q).length) return false; var t = tableFor(W, q); return t && t.p.uid === host.uid && !G.agents.some(function (o) { return o.on === q.uid && o !== G.people.sarah; }); });
+  }
+  SS.mealChairs = mealChairs;
   function startJob(G, job) {
     var s = G.people.sarah, W = G.W;
     var goals = targetTiles(G, job.target);
@@ -518,19 +574,36 @@
     }
     if (a.fx === 'chat' || a.fx === 'hug' || a.fx === 'kiss') { var K = G.people.keegan; A.keegan = A.keegan || { seat: K.on, tile: K.onTile }; getUp(W, K); var kx = s.x - K.x, ky = s.y - K.y; if (Math.abs(kx) + Math.abs(ky) > .01) { K.flip = (kx - ky) < 0; K.back = (kx + ky) < 0; } else { K.flip = !s.flip; K.back = !s.back; } }
     if (a.fx === 'pet' || a.fx === 'treat' || a.fx === 'play') { var cat = tg.agent; getUp(W, cat); cat.flip = !s.flip; }
+    // the action poses (poses.js, action-poses-v1): the pair for a hug or a kiss, the kneel by a cat, the table sit to eat
+    if (a.fx === 'hug' || a.fx === 'kiss') { var Kp = G.people.keegan; s.apose = { kind: 'pair', other: Kp, kiss: a.fx === 'kiss', A: A }; Kp.apose = { kind: 'pair', other: s, kiss: a.fx === 'kiss', A: A }; }
+    if (a.fx === 'pet' || a.fx === 'treat') { s.apose = { kind: a.fx, cat: tg.agent, A: A }; tg.agent.poseHide = true; }
+    if (POSE_OF[a.fx]) s.apose = { kind: POSE_OF[a.fx], A: A, piece: tg.piece };
+    if (a.fx === 'fill') { // a cat comes over and waits by the bowl (action-poses-v3)
+      var cw = [G.cats.ralph, G.cats.louie].filter(function (k) { return k.f === W.floorOf(tg.piece) && !k.held; })[0];
+      if (cw) { getUp(W, cw); cw.held = true; A.waiter = cw; var bx = tg.piece.x, by = tg.piece.y, st0 = s.tile();
+        if (walkTo(W, cw, function (f, x, y) { return f === W.floorOf(tg.piece) && Math.abs(x - bx) + Math.abs(y - by) <= 2 && !(x === st0.x && y === st0.y) && !(x === bx && y === by); })) cw.arrive = function () { cw.pose = 'sit'; var dx = bx + .5 - cw.x, dy = by + .5 - cw.y; cw.flip = (dx - dy) < 0; cw.back = (dx + dy) < 0; }; }
+    }
+    if (a.fx === 'eat') {
+      var here = s.tile(), chs = mealChairs(G, tg.piece).filter(function (q) { return W.floorOf(q) === here.f && W.useTiles(q).some(function (u) { return u[0] === here.x && u[1] === here.y; }); });
+      if (chs.length) { seatOn(W, s, chs[0], 'sit'); A.sat = true; }
+      s.apose = { kind: 'eat', A: A }; tg.piece.stage = 0;
+    }
     s.bar = { k: 0 };
   }
   function finishJob(G, cancelled) {
     var s = G.people.sarah, A = G.act, W = G.W; if (!A) return;
     var a = A.job.act, tg = A.job.target;
-    s.bar = null; s.bubble = null; s.extra = null;
+    s.bar = null; s.bubble = null; s.extra = null; s.apose = null; G.people.keegan.apose = null;
+    if (tg.agent) tg.agent.poseHide = false;
+    if (tg.piece && tg.piece.stage) { tg.piece.stage = 0; G.version++; }
     if (A.tv) A.tv.lit = false;
     if (tg.piece && tg.piece.work) { tg.piece.work = false; }
+    if (A.waiter) { A.waiter.held = false; A.waiter.wait = Math.min(A.waiter.wait, .5); }
     if (A.louie) { A.louie.held = false; A.louie.z = 0; A.louie.wait = 2; }
     if (tg.agent && tg.agent.kind === 'cat') { tg.agent.held = false; tg.agent.wait = 3; }
     if (A.keegan) { var K = G.people.keegan; K.bubble = null; K.extra = null; K.path = []; K.arrive = null; getUp(W, K); var seat = A.keegan.seat && W.byUid[A.keegan.seat]; if (G.kday && G.kday.piece && W.byUid[G.kday.piece]) { G.kday.left = Math.max(G.kday.left, 60); startActivityBack(G); seat = null; } if (seat && !seat.host) { var ut = W.useTiles(seat)[0]; if (ut) { K.f = W.floorOf(seat); K.x = ut[0] + .5; K.y = ut[1] + .5; } seatOn(W, K, seat, 'sit'); } }
     if (!cancelled && A.started) effect(G, a, tg);
-    if (a.how === 'sit' || a.how === 'lie' || a.how === 'tub') getUp(W, s);
+    if (a.how === 'sit' || a.how === 'lie' || a.how === 'tub' || A.sat) getUp(W, s);
     G.act = null;
     if (G.sleeping) G.sleeping = false;
   }
@@ -546,15 +619,20 @@
     if (a.together || a.both) SS.fillNeeds(G, 'keegan', a.fill, step / dur);
     var now = performance.now();
     // the short animations, made from the sprites (plain stand-ins until each gets its own frames)
-    if (a.fx === 'pet' || a.fx === 'hug') s.bubble = { icon: 'heart' };
-    if (a.fx === 'treat') { s.bubble = { icon: 'treat' }; if (A.t > 2) A.job.target.agent.bubble = { icon: 'heart', until: now + 1500 }; }
+    if (a.fx === 'eat' && A.job.target.piece) { var stg = SS.eatStage(A.t / dur); if (A.job.target.piece.stage !== stg) A.job.target.piece.stage = stg; }   // the plate: full, half, crumbs
     if (a.fx === 'play') { var tgt = A.job.target.agent; tgt.pose = Math.floor(A.t * 2) % 2 ? 'sit' : 'loaf'; s.extra = function (c, p) { var k = Math.sin(A.t * 5); c.strokeStyle = '#8e5a37'; c.beginPath(); c.moveTo(p[0] + 4, p[1] - 22); c.lineTo(p[0] + 14 + k * 3, p[1] - 30); c.stroke(); c.fillStyle = '#e46f8b'; c.fillRect(Math.round(p[0] + 13 + k * 3), Math.round(p[1] - 32), 3, 4); }; }
     if (a.fx === 'chat') { var K = G.people.keegan; var talk = Math.floor(A.t / 1.4) % 2; s.bubble = talk ? { icon: 'dots' } : null; K.bubble = talk ? null : { icon: Math.floor(A.t / 2.8) % 2 ? 'heart' : 'dots' }; }
-    if (a.fx === 'hug' || a.fx === 'kiss') { var K2 = G.people.keegan; K2.bubble = { icon: 'heart' }; s.bubble = { icon: 'heart' }; }
     if (a.together) { var K3 = G.people.keegan; if (!A.waitK && Math.floor(A.t / 3) % 2) K3.bubble = { icon: 'heart' }; else K3.bubble = null; }
-    if (a.fx === 'read') s.extra = function (c, p) { c.fillStyle = '#7fa7a0'; c.fillRect(Math.round(p[0] - 4), Math.round(p[1] - 24), 8, 5); c.fillStyle = '#fff6ea'; c.fillRect(Math.round(p[0] - 3), Math.round(p[1] - 23), 6, 3); };
-    if (a.fx === 'snack') s.bubble = { icon: Math.floor(A.t * 2) % 2 ? 'treat' : 'heart' };
-    if (a.fx === 'paint' || a.fx === 'craft') s.extra = function (c, p) { var k = Math.floor(A.t * 3) % 2; c.fillStyle = '#8e5a37'; c.fillRect(Math.round(p[0] + (s.flip ? -8 : 6)), Math.round(p[1] - 22 - k), 1, 5); c.fillStyle = '#e46f8b'; c.fillRect(Math.round(p[0] + (s.flip ? -8 : 6)), Math.round(p[1] - 23 - k), 1, 1); };
+    if (s.apose && STAND_POSES[s.apose.kind] && A.job.target.piece) { // the piece moves with her (action-poses-v2): the shelf's gap, the canvas filling, the fridge door, the gift
+      var pc = A.job.target.piece, ph = SS.posePhase(s.apose.kind, Math.floor(A.t * 4), A.t / dur), ns = 0;
+      if (s.apose.kind === 'read') ns = ph.gap ? 1 : 0;
+      if (s.apose.kind === 'snack') ns = ph.open ? 1 : 0;
+      if (s.apose.kind === 'gift') ns = ph.open ? 3 : ph.tug;
+      if (s.apose.kind === 'bowl') ns = 1 + ph.level;
+      if (s.apose.kind === 'litter') ns = 1 + ph.clumps;
+      if (s.apose.kind === 'paint' || s.apose.kind === 'craft') ns = 1 + ph.fill + (SS.vface(s.flip, s.back).back ? 0 : 10) + (s.apose.kind === 'craft' ? 100 : 0);
+      if (pc.stage !== ns) { pc.stage = ns; G.version++; }
+    }
     if (a.how === 'lie') s.bubble = { icon: 'z' };
     if (a.sleep) G.sleeping = true;
     if (A.t >= dur) finishJob(G, false);
