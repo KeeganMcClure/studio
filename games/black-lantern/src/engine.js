@@ -119,7 +119,7 @@ function renderMenu(){const m=menu;if(!m)return;
  if(m.onSel)m.onSel(m.sel);posMenu();const on=menuEl.querySelector('.gi.on');if(on)on.scrollIntoView({block:'nearest'})}
 function posMenu(){if(menuEl.hidden)return;let b=6;const bx=dhost.querySelector('.bld'),tab=bx&&bx.querySelector('.bld-tab');
  if(G.mode==='battle'&&!hud.hidden)b=hud.offsetHeight+8;else if(bx)b=bx.offsetHeight+(tab?tab.offsetHeight:0)+10;menuEl.style.bottom=b+'px'}
-function choose(items,o={}){if(G.cut)G.cut.skip=false;const first=Math.max(0,items.findIndex(it=>!(it&&it.dis)));return new Promise(res=>{menu={items,sel:o.sel??first,res,cancel:o.cancel,title:o.title,desc:o.desc,onSel:o.onSel,inBox:o.inBox};renderMenu()})}
+function choose(items,o={}){if(G.cut)G.cut.skip=false;const first=Math.max(0,items.findIndex(it=>!(it&&it.dis)));return new Promise(res=>{menu={items,sel:o.sel??first,res,cancel:o.cancel,pause:!!o.pause,title:o.title,desc:o.desc,onSel:o.onSel,inBox:o.inBox};renderMenu()})}
 function closeMenu(v){const m=menu;menu=null;menuEl.hidden=true;StudioMenu.unlock(menuEl);if(m.inBox&&box){box.choices=null;box.dis=null}if(Bt)Bt.hover=-1;m.res(v)}
 // ask(name, text, opts, o): a question in the dialog box. o.sel starts the cursor on that row (a negative number counts
 // from the end). A point of no return (studio-bible/play.md) passes NOT_YET, so the cursor starts on its last row, Not
@@ -461,6 +461,19 @@ function restore(s){const o=JSON.parse(s);G.case=o.case||(CASES[0]&&CASES[0].id)
 function enter(){G.active=true;scr.classList.add('gaming');fit();cancelAnimationFrame(raf);clock.reset();raf=requestAnimationFrame(loop)}
 function leave(){G.active=false;PM=null;CB=null;SCR=null;cancelAnimationFrame(raf);scr.classList.remove('gaming','glitch');scr.style.filter='';$('#vig').style.opacity=0;box=null;boxKey='';dhost.replaceChildren();menuEl.hidden=true;hud.hidden=true;if(dlg)clearTimeout(dlg.to);dlg=null;menu=null;Bt=null;held=[];G.cut=null}
 function quit(){checkpoint();leave();B.goto('title');B.render()}
+// Save on close (bible, Systems → Saving: "autosaves at checkpoints and on close"). When the page is hidden or closed
+// (swiped away, locked, Home), the game saves like the map menu's Save row, but only when it's at rest: walking the map
+// with nothing open, or sitting on the map menu's list. Mid-dialog, mid-roll, mid-fight or mid-scene the last checkpoint
+// stands, so nothing half-done is saved and nothing can double (bug sweep, Dec 2, 2026).
+function atRest(){
+ if(!G.active||G.mode!=='world'||!G.M||G.mv||dlg||PM||SCR||Bt||CB||G.cut||G.db)return false;
+ if(typeof fieldDue==='function'&&fieldDue())return false;
+ if(menu)return !!(menu.pause&&G.busy===1);  // the map menu's own list, opened from the walk
+ return !G.busy;
+}
+function saveOnClose(){try{if(atRest())checkpoint()}catch(e){console.error(e)}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveOnClose()});
+window.addEventListener('pagehide',saveOnClose);
 // The end of a case (spec 004, step 5; spec 007): the case is stamped closed in bl.season and the case board opens with
 // the CLOSED stamp landing on its card. A case passes its ending label (spec 006 C6: clean, costly, worst...) and the
 // facts the debrief used; both save with the case in bl.season. The debrief (debrief.js) calls this as its last step.
@@ -538,5 +551,5 @@ menuEl.addEventListener('click',e=>{const el=e.target.closest('.gi');if(!el||!me
 window.addEventListener('load',()=>{if(window.Studio&&Studio.continued&&!G.active)resume()});
 window.BLG={start,resume,input,hold,recruitBuilt:a=>recruitBuilt(a),get active(){return G.active},
  board:o=>board(Object.assign({stamp:o&&o.from==='finish'?B.S.stampCase:null},o)),seasonClosed:()=>seasonClosed(),seasonNo:()=>loadSeason().season,newSeason:()=>newSeason(),_t:{hp:(i,n)=>{party[i].hp=n},status:(i,k)=>{const m=party[i];m.st=m.st||[];if(!m.st.includes(k))m.st.push(k)},
- box:()=>box&&box.text||"",skipBox:()=>{if(dlg){if(!dlg.done)finishType();if(dlg)closeDlg()}},hot:h=>run(()=>hotspot(h,'test')),run:fn=>run(()=>fn({party,G,lead,horror,trigger,addStatus,pickup,loseAgent,say})),scr:()=>SCR&&SCR.kind,lead:()=>G.lead|0,fight:t=>run(async()=>{const r=await battle(t);if(r==='lose')await gameOver()}),go:(m,x,y)=>goMap(m,x,y,'right'),G:()=>G,party:()=>party,boss:()=>run(bossIntro),finish:()=>finish(),board:()=>CB,
+ atRest:()=>atRest(),saveOnClose:()=>saveOnClose(),box:()=>box&&box.text||"",skipBox:()=>{if(dlg){if(!dlg.done)finishType();if(dlg)closeDlg()}},hot:h=>run(()=>hotspot(h,'test')),run:fn=>run(()=>fn({party,G,lead,horror,trigger,addStatus,pickup,loseAgent,say})),scr:()=>SCR&&SCR.kind,lead:()=>G.lead|0,fight:t=>run(async()=>{const r=await battle(t);if(r==='lose')await gameOver()}),go:(m,x,y)=>goMap(m,x,y,'right'),G:()=>G,party:()=>party,boss:()=>run(bossIntro),finish:()=>finish(),board:()=>CB,
  bt:()=>Bt?{ui:Bt.ui?Bt.ui.kind:null,sel:Bt.ui?Bt.ui.sel:null,rows:Bt.ui&&Bt.ui.rows?Bt.ui.rows.map(r=>r.label+(r.dis?'*':'')):null,round:Bt.round,msg:Bt.msg,en:Bt.en.map(e=>[e.name,e.hp,e.dead||e.gone]),party:party.map(m=>[m.name,m.hp,m.wp,m.san,!!m.ko,!!m.dead])}:null}};

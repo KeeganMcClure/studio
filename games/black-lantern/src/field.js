@@ -531,7 +531,7 @@ async function pauseMenu(){
  for(;;){
   // Dev build only (never Release): a row that finishes the case at once, just above the last row
   const dev=!!(window.Studio&&Studio.channel==='dev'),R=MMW.rows,rows=[...R.slice(0,-1),...(dev?[MMW.dev]:[]),R[R.length-1]];
-  const r=await choose(rows,{cancel:true,title:MMW.title+' · '+G.M.name,sel:Math.min(pauseMenu.sel|0,rows.length-1)});
+  const r=await choose(rows,{cancel:true,pause:true,title:MMW.title+' · '+G.M.name,sel:Math.min(pauseMenu.sel|0,rows.length-1)});
   if(r<0){pauseMenu.sel=0;return}const w=rows[r];pauseMenu.sel=r;
   if(w===MMW.dev){pauseMenu.sel=0;const c=caseById(G.case);if(c&&c.facts&&c.label){const l=c.label();await debrief(l,c.facts(l))}else finish();return}  // plays the real debrief (spec 007)
   if(w===R[0])await openParty();

@@ -20,6 +20,8 @@
 //      every profession on both builds, every hair style, the lead with the lantern and Downed. Each drawing must be the
 //      same size, not blank, a slim build exactly 8 px narrower at the waist, and the lantern must show only when not Downed
 //   8. case marks (spec 025): no case reads a mark nobody in its season sets, and each regular case reads at least 2
+//   9. save on close (bug sweep, Dec 2, 2026): hiding the page while walking saves where the lead stands; hiding it
+//      mid-dialog or inside Party keeps the last checkpoint
 // Still needs a person: the changed part playing start to finish, text and typos, the fun check.
 // Usage: node tools/build.js && node tools/check.js
 const { chromium } = require('playwright');
@@ -85,6 +87,7 @@ const KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'z', 'x', 'q', 
     await ctx.close();
   }
   failed += await checkMarks(browser);
+  failed += await checkCloseSave(browser);
   failed += await checkSaves(browser);
   await browser.close();
   failed += await checkBattleBacks();
@@ -103,6 +106,38 @@ async function checkMarks(browser) {
   bad.forEach(p => console.log('     - ' + p));
   await page.close();
   return bad.length;
+}
+
+// 9. save on close (bible, Systems → Saving): the game saves when the page is hidden, but only at rest
+async function checkCloseSave(browser) {
+  const ctx = await browser.newContext({ viewport: { width: 375, height: 667 }, hasTouch: true });
+  const page = await ctx.newPage(), problems = [];
+  page.on('pageerror', e => problems.push('page error: ' + e.message));
+  const save = JSON.parse(fs.readFileSync(path.join(SAVES, '2026-11-23-manners-mid-chapter.json'), 'utf8'));
+  await page.goto(url);
+  await page.evaluate(keys => { localStorage.clear(); for (const [k, v] of Object.entries(keys)) localStorage.setItem(k, v); }, save.keys);
+  await page.reload(); await page.waitForTimeout(500);
+  await page.locator('#list .row', { hasText: 'Continue' }).first().click(); await page.waitForTimeout(500);
+  await page.evaluate(() => BLG._t.skipBox()); await page.waitForTimeout(150);
+  const hide = () => page.evaluate(() => { Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
+  const spot = () => page.evaluate(() => { const g = JSON.parse(JSON.parse(localStorage.getItem('bl.game'))); return g.map + ' ' + g.x + ',' + g.y; });
+  const before = await spot();
+  for (const k of ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'ArrowRight']) { await page.keyboard.down(k); await page.waitForTimeout(350); await page.keyboard.up(k); await page.waitForTimeout(250); }
+  const here = await page.evaluate(() => { const G = BLG._t.G(); return G.map + ' ' + G.x + ',' + G.y; });
+  await hide();
+  if (await spot() !== here) problems.push(`hiding the page while walking should save at ${here} (saved: ${await spot()}, before: ${before})`);
+  // mid-dialog: the last checkpoint stands
+  await page.evaluate(() => { BLG._t.run(async ({ say }) => { await say('', 'A line long enough to still be typing.'); }); }); await page.waitForTimeout(100);
+  if (await page.evaluate(() => BLG._t.atRest())) problems.push('mid-dialog counts as at rest, so closing could save half-way');
+  await page.evaluate(() => BLG._t.skipBox()); await page.waitForTimeout(200);
+  await page.keyboard.press('Enter'); await page.waitForTimeout(200);
+  if (!await page.evaluate(() => BLG._t.atRest())) problems.push('the map menu should count as at rest (like its Save row)');
+  await page.keyboard.press('z'); await page.waitForTimeout(200);
+  if (await page.evaluate(() => BLG._t.atRest())) problems.push('inside Party counts as at rest');
+  console.log(`${problems.length ? 'FAIL' : 'ok  '} save on close`);
+  problems.forEach(p => console.log('     - ' + p));
+  await ctx.close();
+  return problems.length;
 }
 
 // Loads each test save into a fresh phone, then plays a little from it
