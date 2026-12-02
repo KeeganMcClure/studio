@@ -42,8 +42,9 @@
     W.walls = home.floors.map(function (fl, f) {
       var segs = [], key = {};
       var open = {}, wins = {}, single = {};
-      fl.openings.forEach(function (o) { open[(o[0] + ax) + ',' + (o[1] + ay) + o[2]] = o[3]; });
-      fl.windows.forEach(function (o) { for (var k = 0; k < o[3]; k++) wins[(o[2] === 'x' ? (o[0] + k + ax) + ',' + (o[1] + ay) : (o[0] + ax) + ',' + (o[1] + k + ay)) + o[2]] = { start: k === 0, end: k === o[3] - 1, len: o[3], k: k }; });
+      var dstyle = {};   // doors and windows can carry a style and a color (spec 004, part C): [.., style, color]
+      fl.openings.forEach(function (o) { var k = (o[0] + ax) + ',' + (o[1] + ay) + o[2]; open[k] = o[3]; if (o[4] || o[5]) dstyle[k] = { style: o[4] || null, col: o[5] || null }; });
+      fl.windows.forEach(function (o) { for (var k = 0; k < o[3]; k++) wins[(o[2] === 'x' ? (o[0] + k + ax) + ',' + (o[1] + ay) : (o[0] + ax) + ',' + (o[1] + k + ay)) + o[2]] = { start: k === 0, end: k === o[3] - 1, len: o[3], k: k, style: o[4] || null, col: o[5] || null }; });
       (fl.walls || []).forEach(function (o) { single[(o[0] + ax) + ',' + (o[1] + ay) + o[2]] = 1; });
       for (var x = 0; x <= W.lot; x++) for (var y = 0; y <= W.lot; y++) {
         [['x', x, y - 1, x, y], ['y', x - 1, y, x, y]].forEach(function (e) {
@@ -55,7 +56,7 @@
           var op = open[k];
           if (op === 'open' && !one) return;
           if (op === 'open') op = null;
-          var s = { f: f, x: x, y: y, axis: e[0], a: a, b: b, ext: !a !== !b, op: op || null, win: wins[k] || null, single: !!one };
+          var s = { f: f, x: x, y: y, axis: e[0], a: a, b: b, ext: !a !== !b, op: op || null, win: wins[k] || null, single: !!one, door: dstyle[k] || null };
           // a back wall: an outside wall on the far sides of the house (the ones that stay up when walls are cut away)
           s.back = s.ext && !a;
           segs.push(s); key[k] = s;

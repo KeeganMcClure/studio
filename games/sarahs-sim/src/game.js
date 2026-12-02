@@ -73,6 +73,7 @@
       var strip = function (all) { return all.map(function (p) { var q = {}; for (var k in p) if (k !== 'work') q[k] = p[k]; return q; }); };
       G.save.pieces = strip(withHold(homeW));
       if (G.away && !G.gig) SS.homeRec(G.save, G.save.home, true).pieces = strip(withHold(G.W));
+      if (G.away && !G.gig && SS.checkNewHome) SS.checkNewHome(G);   // furniture in every room can finish a new home (spec 004, part E)
       // where she was looking (zoom, slide, floor and walls), per home, so it opens just as she left it (Dec 1 sweep; the floor
       // and walls: Keegan, Dec 2)
       if (!G.gig) { if (G.away) { G.save.cam = camRec(G.away.cam, G.away.floor, G.away.walls); SS.homeRec(G.save, G.save.home, true).cam = camRec(G.cam, G.floor, G.walls); } else G.save.cam = camRec(G.cam, G.floor, G.walls); }
@@ -131,7 +132,8 @@
   }
   function clampCam() { var W = G.W, l = I.p(0, W.lot)[0] + SS.OFF[0] + 40, r = I.p(W.lot, 0)[0] + SS.OFF[0] - 40, t = I.p(0, 0, (G.floor + 1) * FH + 20)[1] + SS.OFF[1], b = I.p(W.lot, W.lot)[1] + SS.OFF[1] - 30; G.cam.clamp(l, t, r, b); }
   G.centerCam = centerCam;
-  G.setFloor = function (f) { if (f === G.floor || f >= G.W.floors) return; G.build.wall = null; G.cam.y -= (f - G.floor) * FH; G.floor = f; G.bubble = null; clampCam(); };
+  // building, there's one empty floor above to build on (spec 004, part D)
+  G.setFloor = function (f) { if (f === G.floor || f >= (G.build.on ? Math.min(3, G.W.floors + 1) : G.W.floors)) return; G.build.wall = null; G.cam.y -= (f - G.floor) * FH; G.floor = f; G.bubble = null; clampCam(); };
   // turning the home a quarter turn clockwise (bible, Building, Turning the home): the same spot stays in the middle of the
   // screen at the same zoom, the walls nearest her follow the view, and the home remembers it (spec 001, part B)
   G.turnHome = function () {

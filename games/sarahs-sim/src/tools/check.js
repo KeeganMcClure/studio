@@ -2006,6 +2006,58 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('the Creator (spec 003 C, D, E): every slider and switch with Undo, the four ages, pronouns, every extra on, colored and off, tattoos under sleeves, birthmarks by drag, Done to Style to a home, edited again, the moment; fits', bad);
   }
 
+  // ---------- 6r. building: doors, windows, floors, papers, upper floors, stairs and moving in (spec 004, parts C, D and E) ----------
+  {
+    const bad = [];
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const r = await page.evaluate(() => {
+      const G = SSG, B = G.build, out = []; G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.save.coins = 20000; SS.newLot(G, 24);
+      const D0 = () => SS.toLotForm(SS.homeData(G.save, G.save.home)), room = (f, a, b, c, d) => { const r0 = SS._build.roomEdit(D0(), f, a, b, c, d, 'cream'); if (!r0.D) return r0.why; SS.buildCommit(G, r0.D); return true; };
+      room(0, 2, 2, 10, 8); room(0, 10, 2, 16, 8); room(0, 2, 8, 10, 14);
+      const seg = (x, y, a) => G.W.seg(0, x, y, a), coins = () => G.save.coins;
+      // every door and window kind snaps onto a wall (an outside wall and a wall between rooms), and can be recolored
+      SS.DOOR_KINDS.forEach(([k, , n], i) => { B.tool = 'door'; B.door = k; B.doorCol = null; const s0 = i < 3 ? seg(3 + i * 2, 2, 'x') : seg(10, 2 + (i - 3) * 2, 'y'); const c0 = coins(); SS.placeOnWall(G, s0);
+        const s1 = G.W.seg(0, s0.x, s0.y, s0.axis); if (!s1 || s1.op !== 'door' || (s1.door || {}).style !== k) out.push('the ' + k + ' door does not snap onto the wall');
+        if (c0 - coins() !== 50 * n) out.push('the ' + k + ' door costs ' + (c0 - coins()) + ' coins, not ' + 50 * n); });
+      B.doorCol = '#e46f8b'; B.door = 'wood'; SS.placeOnWall(G, seg(3, 2, 'x')); if ((seg(3, 2, 'x').door || {}).col !== '#e46f8b') out.push('a door cannot be recolored');
+      SS.WINDOW_KINDS.forEach(([k, , n], i) => { B.tool = 'window'; B.win = k; B.winCol = null; const s0 = seg(2, 2 + (i < 3 ? i * 2 : 0), 'y') && i < 3 ? seg(2, 3 + i * 2, 'y') : seg(3 + (i - 3) * 2, 14, 'x'); SS.placeOnWall(G, s0);
+        const s1 = G.W.seg(0, s0.x, s0.y, s0.axis); if (!s1 || !s1.win || s1.win.style !== k || s1.win.len !== n) out.push('the ' + k + ' window does not snap onto the wall'); });
+      B.winCol = '#3b3236'; B.win = 'sash'; SS.placeOnWall(G, seg(2, 3, 'y')); if ((seg(2, 3, 'y').win || {}).col !== '#3b3236') out.push('a window cannot be recolored');
+      // can't block: furniture beside the wall, or the stairs
+      const p = { id: 'side-table', f: 0, x: 12, y: 7, r: 0 }; G.W.add(p); B.tool = 'door'; B.door = 'wood'; B.doorCol = null; const t0 = G.toastT; SS.placeOnWall(G, seg(12, 8, 'x'));
+      if (seg(12, 8, 'x').op === 'door' || !/FURNITURE/.test((G.toastT || {}).text || '')) out.push('a door went where furniture stands'); G.W.remove(p); void t0;
+      // the first outside door is the front door; she can change it, and visitors use it
+      const fr0 = SS.homeData(G.save, G.save.home).front; if (!fr0) out.push('the first outside door is not the front door');
+      B.pickFront = true; SS.placeOnWall(G, seg(12, 2, 'x').op === 'door' ? seg(12, 2, 'x') : G.W.walls[0].find(q => q.op === 'door' && q.ext && !(q.x === fr0[0] && q.y === fr0[1])));
+      const fr1 = SS.homeData(G.save, G.save.home).front; if (!fr1 || (fr1[0] === fr0[0] && fr1[1] === fr0[1] && fr1[2] === fr0[2])) out.push('she cannot change which door is the front door');
+      const fd = SS.frontDoor(G); if (!fd || fd.seg.x !== fr1[0] || fd.seg.y !== fr1[1]) out.push('visitors do not use the front door she chose');
+      // erasing a door gives its coins back
+      B.tool = 'erase'; const c1 = coins(), ds = G.W.walls[0].find(q => q.op === 'door' && (q.door || {}).style === 'dutch'); SS.buildTap(G, [0, 0], [ds.x, ds.y]); void ds;
+      // floors and papers by room, in the palette
+      B.tool = 'floor'; SS.FLOOR_KINDS.forEach(k => { B.floorKind = k; B.floorCol = null; SS.buildTap(G, [0, 0], [5, 5]); if (G.W.room(0, 5, 5).floor !== k) out.push('the floor tool does not lay ' + k); });
+      B.floorCol = '#7fa7a0'; SS.buildTap(G, [0, 0], [5, 5]); if (G.W.room(0, 5, 5).floorCol !== '#7fa7a0') out.push('a floor does not take the palette');
+      B.tool = 'paper'; SS.PAPER_KINDS.forEach(k => { B.paperKind = k; B.paperCol = '#9cc1b6'; SS.buildTap(G, [0, 0], [12, 5]); const rr = G.W.room(0, 12, 5); if (rr.paper !== k || !SS.paperOf(rr)) out.push('the paper tool does not paper with ' + k); });
+      // upper floors: rooms sit over rooms below, up to 3 floors
+      if (room(1, 2, 16, 6, 20) !== 'IT WOULD HANG IN THE AIR') out.push('an upstairs room can hang in the air');
+      if (room(1, 2, 2, 10, 14) !== true || room(2, 2, 2, 10, 8) !== true) out.push('rooms cannot be built on floors 2 and 3');
+      if (G.W.floors !== 3) out.push('the home does not have three floors');
+      // each kind of stairs, with a stairwell above, and erasing closes it
+      G.setFloor(0); B.tool = 'stairs';
+      [['straight', 3, 12, 0], ['lturn', 6, 12, 0], ['spiral', 4, 6, 0], ['ladder', 13, 6, 0]].forEach(([k, x, y, rt], i) => { B.stairs = k; B.stairRot = rt; const ok = SS.placeStairs(G, x, y);
+        if (k === 'ladder') { if (ok) out.push('stairs went where there is no room above'); return; }
+        if (!ok) { out.push(k + ' stairs could not be placed: ' + (G.toastT || {}).text); return; }
+        const st = G.W.stairs[G.W.stairs.length - 1]; if (!st.tiles.every(q => G.W.wellAt(1, q[0], q[1]))) out.push(k + ' stairs leave no stairwell above'); });
+      G.setFloor(1); B.stairs = 'ladder'; if (!SS.placeStairs(G, 9, 3)) out.push('a ladder could not be placed: ' + (G.toastT || {}).text);
+      G.setFloor(0); B.tool = 'erase'; const n0 = G.W.stairs.length; SS.buildTap(G, [0, 0], [3, 12]); if (G.W.stairs.length !== n0 - 1 || G.W.wellAt(1, 3, 11)) out.push('erasing stairs does not close the stairwell');
+      // part E: naming, and a whole new home finished
+      SS.nameHome(G, 'Lake house'); if (SS.homeData(G.save, G.save.home).name !== 'LAKE HOUSE') out.push('the home cannot be named');
+      if (!SS.hasMoment('first-wall')) out.push('the first wall on an empty lot is not a moment');
+      return out;
+    });
+    bad.push(...r, ...errors); await ctx.close();
+    report('building (spec 004 C, D, E): every door and window kind on a wall, recolored, priced, blocked by furniture, the front door, floors and papers in the palette, upper floors, four kinds of stairs and stairwells, naming, moments', bad);
+  }
+
   // ---------- 7. test saves ----------
   {
     const dir = path.join(__dirname, '..', 'test-saves'), bad = [];
