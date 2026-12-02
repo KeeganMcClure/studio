@@ -1,5 +1,6 @@
 // Life After: the title, a new world, the survivor builder, the party card, saves and the save code (spec 001),
-// and the town: two sections, the clock, day and night, searching and locks, the Bag (src/bag.js) (spec 002, part B). window.LAG.
+// and the town: two sections, the clock, day and night, searching and locks, the Bag (src/bag.js) and the Notebook
+// (src/notebook.js) (spec 002, part B). window.LAG.
 (function () {
   var P = LA.P, R = LA.R, D = LAD, U = LAU;
   var F8 = U.F8, F16 = U.F16, F12 = U.F12;
@@ -1026,7 +1027,7 @@
     U.list({ x: 8, y: y, w: w, h: h }, items, lootSt);
     U.help('A take   B leave');
   }
-  // the Start menu (spec 002, Wiring): Party, Wait, Save code, Quit to title; the notebook waits for its screen.
+  // the Start menu (spec 002, Wiring): Party, Notebook, Wait, Save code, Quit to title.
   // The flashlight is turned on and off in the Bag (spec 002, 5).
   function menuItems() {
     if (mapMenu === 'code') return [
@@ -1039,6 +1040,7 @@
     ];
     var out = [
       { lines: ['Party'], a: function () { mapMenu = null; go('party'); } },
+      { lines: ['Notebook'], a: function () { mapMenu = null; go('notebook', 'notes'); } },
       { lines: ['Wait'], a: function () { mapMenu = 'wait'; waitSt.sel = 0; } }
     ];
     out.push({ lines: ['Save code'], a: function () { mapMenu = 'code'; codeSt.sel = 0; } });
@@ -1086,6 +1088,9 @@
   };
   var BAG = LAS.bag(C);
   screens.bag = BAG.screen;
+  // the Notebook (Start → Notebook): Notes and the same Recipes page (src/notebook.js; spec 002, 11)
+  var BOOK = LAS.notebook(C);
+  screens.notebook = BOOK.screen;
 
   // ================= THE PARTY CARD (spec 001, 6; ui.md, Party menu, one fixed lead) =================
   var plist = StudioParty.list({
@@ -1190,7 +1195,7 @@
       scr: function () { return S.scr; }, go: go, me: function () { return me; }, ask: function () { return S.ask; },
       menu: function () { return mapMenu; }, note: function () { return mapNote; }, loot: function () { return lootSt; },
       town: town, sec: sec, here: here, darkness: darkness, pass: pass, clockText: clockText, cap: cap, used: used, give: give,
-      seenTile: seenTile, vision: vision, bag: function () { return BAG; }, pileAt: pileAt, C: C,
+      seenTile: seenTile, vision: vision, bag: function () { return BAG; }, book: function () { return BOOK; }, pileAt: pileAt, C: C,
       // the same moves the screens make, without walking every step: the checks use these to play a week fast
       act: {
         // stand on a tile (inside a place, or outside with inside = -1), charging 1 minute a step for steps taken

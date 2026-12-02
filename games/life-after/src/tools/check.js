@@ -13,6 +13,7 @@
 //      a survivor plays 7 days of looting without breaking, by which time most of the houses section is looted
 //   6b. the Bag (spec 002, 8 to 10): eating, equipping, wearing, reading, lights, piles, crafting, pages, D-pad and tap,
 //      and the grid at every size with the biggest bag
+//   6c. the Notebook (spec 002, 11): Start → Notebook, scrolling, the Recipes page, L/R and tap, the clock stopped
 //   5. the contact sheet: every survivor sprite in every frame and every portrait mood, in one image
 //      (art-style.md, Animation: Keegan reviews the sheet), saved as dist/contact-sheet.png
 // Still needs a person: playing it on the phone, text and typos, the look side by side with the mockups.
@@ -549,6 +550,48 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     await page.evaluate(() => LAG._t.bag().st.page = 'recipes'); await page.waitForTimeout(150);
     await page.screenshot({ path: path.join(__dirname, '..', 'dist', `recipes-${w}x${h}.png`) });
     report(`${w} x ${h}: the Bag with ${fit.cells} squares at ${fit.s} px (dist/bag-${w}x${h}.png, recipes-${w}x${h}.png)`, [...probs, ...errors]);
+    await ctx.close();
+  }
+
+  // 6c. the Notebook (spec 002, 11): Start → Notebook, Notes with the day and time, scrolling, the shared Recipes page,
+  //     L/R pages, the clock stopped, at every size
+  for (const [w, h] of SIZES) {
+    const { ctx, page, errors } = await fresh({ w, h });
+    const bad = [];
+    await page.evaluate(() => {
+      const t = LAG._t; t.make({ template: 'Rita', seed: 90210 }); t.act.closeNote();
+      const n = t.S().run.surv.notes;
+      for (let i = 0; i < 12; i++) n.push({ id: 'test' + i, day: 1 + (i >> 2), min: 480 + i * 37, sec: 'houses', text: 'Test note ' + (i + 1) + ': the long way round the back of the church, past the shed and the swings.' });
+      LAU.toast('', 1);
+    });
+    const c0 = await page.evaluate(() => LAG._t.S().run.clock.min);
+    // Start, then the Notebook row (the second row)
+    await page.keyboard.press('Enter'); await page.waitForTimeout(80);
+    const rows = await page.evaluate(() => { const t = LAG._t; return t.menu(); });
+    if (rows !== 'menu') bad.push('Start did not open the menu');
+    await page.keyboard.press('ArrowDown'); await page.keyboard.press('z'); await page.waitForTimeout(120);
+    if (await page.evaluate(() => LAG._t.scr()) !== 'notebook') bad.push('Start → Notebook did not open the notebook');
+    await page.screenshot({ path: path.join(__dirname, '..', 'dist', `notebook-${w}x${h}.png`) });
+    // the newest note shows first; Up scrolls back to older ones and stops at the first; Down comes back
+    const max = await page.evaluate(() => LAG._t.book().maxOff());
+    if (max < 1) bad.push('13 notes all fit on one page at ' + LAU.H + ' px, so scrolling was not checked');
+    for (let i = 0; i < max + 5; i++) await page.keyboard.press('ArrowUp');
+    if (await page.evaluate(() => LAG._t.book().st.off) !== max) bad.push('Up did not scroll to the oldest note');
+    for (let i = 0; i < max + 5; i++) await page.keyboard.press('ArrowDown');
+    if (await page.evaluate(() => LAG._t.book().st.off) !== 0) bad.push('Down did not come back to the newest note');
+    // R to Recipes (the same page as the Bag's), L back
+    await page.keyboard.press('w'); await page.waitForTimeout(450);
+    if (await page.evaluate(() => LAG._t.book().st.page) !== 'recipes') bad.push('R did not flip to Recipes');
+    await page.screenshot({ path: path.join(__dirname, '..', 'dist', `notebook-recipes-${w}x${h}.png`) });
+    await page.keyboard.press('q'); await page.waitForTimeout(80);
+    if (await page.evaluate(() => LAG._t.book().st.page) !== 'notes') bad.push('L did not flip back to Notes');
+    // by tap: the RECIPES tab
+    await tapHit(page, '(h => h.y === 0 && h.h === 21 && h.x > 100 && h.x < 200)');
+    if (await page.evaluate(() => LAG._t.book().st.page) !== 'recipes') bad.push('tapping the RECIPES tab did not flip the page');
+    if (await page.evaluate(() => LAG._t.S().run.clock.min) !== c0) bad.push('the notebook moved the clock');
+    await page.keyboard.press('x'); await page.waitForTimeout(80);
+    if (await page.evaluate(() => LAG._t.scr()) !== 'map') bad.push('B did not close the notebook');
+    report(`${w} x ${h}: the Notebook, Notes and Recipes (dist/notebook-${w}x${h}.png, notebook-recipes-${w}x${h}.png)`, [...bad, ...errors]);
     await ctx.close();
   }
 
