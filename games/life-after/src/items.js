@@ -72,15 +72,69 @@
     ['magFixer', 'Home Fixer magazine', 'find', 1, { teaches: ['nailBat'] }],
     ['magPrepper', 'Backyard Prepper magazine', 'find', 1, { teaches: ['canAlarm'] }],
     // a key to one lock (the name says which)
-    ['key', 'Key', 'key', 1]
+    ['key', 'Key', 'key', 1],
+    // things you make (items.md, Crafting parts and first recipes): the recipe's Makes column as items to carry
+    ['canalarm', 'Can alarm', 'tool', 1], ['torch', 'Torch', 'tool', 1, { burn: 120 }],
+    ['firebomb', 'Firebomb', 'small', 1], ['ragbandage', 'Rag bandage', 'med', 1]
   ];
+  // batteries (spec 002, 9): which cells a thing takes and how many hours a pair lasts
+  var CELLS = { flashlight: ['batteriesD', 8], radio: ['batteriesD', 24], boombox: ['batteriesD', 6], cassette: ['batteriesAA', 6], pocketpixel: ['batteriesAA', 6] };
+  // shorter names for the Bag's squares and cards, with the brand first as on the package (mockup 07)
+  var SHORT = { bat: 'Slugger bat', flashlight: 'Beamline flashlight', painkillers: 'Relievo painkillers', jerky: 'Trail Boss jerky',
+    lighter: 'Flint King lighter', cigarettes: 'Marlo Reds', whiskey: 'Old Ridge whiskey', chocolate: 'Cocoa Joe bar', beans: 'Farmstead beans',
+    cassette: 'Soundwave player', water: 'Clear Springs water', cereal: 'Crunch Bunch cereal', soda: 'Kola King soda',
+    hammer: 'Hammer and nails', fireaxe: 'Fire axe', magFixer: 'Home Fixer', magPrepper: 'Backyard Prepper', batteriesD: 'D batteries', batteriesAA: 'AA batteries' };
+  // what each thing is for, in a line or two (items.md's What it does, in plain words)
+  var TEXT = {
+    bandage: 'Stops bleeding and closes a deep cut.', alcohol: 'Cleans a wound so it doesn\'t get infected.', painkillers: 'Less slowdown from wounds for a day.',
+    antibiotics: 'Treats an infected wound. Maybe slows a bite.', splint: 'Lets a broken arm or a bad ankle heal.', firstaid: 'Bandages, painkillers and antiseptic in one.',
+    cure: 'Unlabeled vials. Someone said they stop a bite from turning you.', willowTea: 'A weak painkiller.', yarrow: 'A weak bleeding stop.', pills: 'A deep sleep, then slow and groggy.',
+    ragbandage: 'A weaker bandage.',
+    knife: 'Weak, but a sure quiet kill from behind.', bat: 'The all-rounder.', nailbat: 'Hits harder and leaves more wounds.', pipe: 'Heavy and tough.',
+    fireaxe: 'Strong. Also forces doors.', machete: 'Fast. Long cuts, more bleeding.', hatchet: 'Also chops scrap wood.', golfclub: 'Long reach, breaks quickly.',
+    shovel: 'Shoves a zombie back. Also digs a garden.', hockey: 'Light and quick, but weak.', pitchfork: 'The longest reach. Keeps them off you.', cleaver: 'A big hit, short reach.',
+    rifle: 'Long range, big damage. Very loud.', revolver: 'Short range, quick. Very loud.', bow: 'Quiet. Arrows can be picked back up.', shotgun: 'Hits everything close. Very loud.',
+    pistol: 'More shots before a reload, less damage. Very loud.',
+    rifleAmmo: 'For the hunting rifle.', revolverAmmo: 'For the revolver.', arrows: 'For the hunting bow.', shells: 'For the pump shotgun.', pistolAmmo: 'For the 9mm pistol.',
+    flashlight: 'Light at night, in a cone in front of you.', batteriesD: 'Power for the flashlight, the radio and the boombox.', crowbar: 'Forces locks.',
+    lockpicks: 'Opens locks quietly.', hammer: 'Forces locks. The nails go into crafting.', canopener: 'Opens cans fast and quietly.', lighter: 'Lights fires, torches and cigarettes.',
+    radio: 'A day\'s warning of weather and events.', roadmap: 'Shows the roads between sections.', fieldguide: 'Know-how for wild food and remedies.',
+    rod: 'Catch fish at the lake.', snare: 'Set in the woods; check it the next day for meat.', seeds: 'Plant in a garden plot.', feed: 'Feeds hens and goats.',
+    fannypack: '2 more slots.', backpack: '6 more slots.', duffel: '8 more slots, but every step takes 2 minutes.', hikingpack: '10 more slots.',
+    cigarettes: 'A fast lift. A lit one can be seen at night.', whiskey: 'A big lift, but clumsy while drunk.', weed: 'A lift and calm. Trades very well.',
+    wood: 'For torches, and boarding up later.', ducttape: 'Fixes a worn weapon or tool.', rope: 'For can alarms.', rags: 'For torches, firebombs and rag bandages.',
+    bottle: 'For firebombs.', gasoline: 'For firebombs.', cans: 'For can alarms.',
+    mixtape: 'A cassette with a hand-written label.', photo: 'Someone\'s family, smiling.', drawing: 'A kid drew their house and the sun.',
+    cassette: 'Music on the go. Runs on AA batteries.', boombox: 'Loud. Runs on D batteries.', pocketpixel: 'A handheld game. Runs on AA batteries.',
+    cbradio: 'Talk to other survivors. Raiders can listen too.', camera: 'An instant photo of someone becomes a keepsake.', vhs: 'Needs a TV with power.',
+    cards: 'Worthless now, but some people trade for them.', batteriesAA: 'Power for the cassette player and the Pocket Pixel.', quarters: 'Worthless now.',
+    canalarm: 'Rattles when something walks into it.', torch: 'Light for 2 hours. Fire scares some of them off.', firebomb: 'A fire trap, or thrown fire. Very loud.'
+  };
+  // the first recipes (items.md; spec 002, 10). parts: [item, how many] used up; tools: kept. where: can't be made in town.
+  var RECIPES = [
+    { id: 'torch', name: 'Torch', parts: [['rags', 1], ['wood', 1]], tools: ['lighter'], makes: 'torch' },
+    { id: 'weaponFix', name: 'Weapon fix', parts: [['ducttape', 1]], fix: 2, text: 'Puts 2 wear marks back on a weapon or tool.' },
+    { id: 'nailBat', name: 'Nail bat', parts: [['bat', 1]], tools: ['hammer'], makes: 'nailbat', text: 'Hits harder. Wears the bat faster.' },
+    { id: 'canAlarm', name: 'Can alarm', parts: [['cans', 3], ['rope', 1]], makes: 'canalarm' },
+    { id: 'firebomb', name: 'Firebomb', parts: [['bottle', 1], ['gasoline', 1], ['rags', 1]], makes: 'firebomb' },
+    { id: 'ragBandage', name: 'Rag bandage', parts: [['rags', 1], ['water', 1]], makes: 'ragbandage' },
+    { id: 'gardenPlot', name: 'Garden plot', where: 'Built at your hideout.', text: 'Plant seed packets in spring and summer.' },
+    { id: 'willowTea', name: 'Willow bark tea', where: 'Needs willow bark from the woods.', text: 'A weak painkiller.' },
+    { id: 'yarrow', name: 'Yarrow poultice', where: 'Needs yarrow from the fields.', text: 'A weak bleeding stop.' }
+  ];
+  RECIPES.forEach(function (r) { r.parts = r.parts || []; r.tools = r.tools || []; if (!r.text && r.makes) r.text = TEXT[r.makes]; });
   var ITEMS = {};
   LIST.forEach(function (r) {
     var o = Object.assign({ id: r[0], name: r[1], kind: r[2], slots: r[3] }, r[4] || {});
     o.stack = STACK[o.kind];
+    o.short = SHORT[o.id] || o.name; o.text = TEXT[o.id] || '';
+    if (CELLS[o.id]) { o.cell = CELLS[o.id][0]; o.hours = CELLS[o.id][1]; }
+    // a wear mark: melee weapons and the tools that wear when you force a lock (spec 002, 7 and 8)
+    o.wears = o.wears || (o.id === 'crowbar' || o.id === 'hammer' ? 'slow' : null);
+    o.wearMark = !!(o.wears && !o.gun);
     ITEMS[o.id] = o;
   });
   // how much hunger a meal's worth is (a can of beans), for the food budget (spec 002, 6)
   var MEAL = 40;
-  window.LAI = { ITEMS: ITEMS, STACK: STACK, MEAL: MEAL };
+  window.LAI = { ITEMS: ITEMS, STACK: STACK, MEAL: MEAL, RECIPES: RECIPES };
 })();
