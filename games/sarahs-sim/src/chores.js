@@ -1,0 +1,428 @@
+// Sarah's Sim: the eight chores (spec 005, part D; mockups/minigame-v1). They share one frame: a header card with the job,
+// a progress bar with an icon and a word, the spot zoomed in, a hint and Done at the bottom, and the end card with a tidy
+// rating of 1 to 3 sparkles. No timer and no way to fail. Life pays 20, 30 or 40 coins once a real day per chore; replays
+// are for fun. A chore is a menu screen (G.menu.kind 'chore'); touches come raw from game.js (SS.chorePointer).
+// Finding them (Life): a soft sparkle on the chore's spot when it's ready; tapping it asks Do it / Not now. Sandbox has
+// them all on a Chores row in the Start menu.
+(function () {
+  var c, P = SS.P, INK = 'rgba(59,36,48,.85)';
+  var TW = 36, TH = 18, OX = 120, OY = 90, N = 7;
+  function iso(x, y) { return [OX + (x - y) * TW / 2, OY + (x + y) * TH / 2]; }
+  function inv(p) { var a = (p.x - OX) / (TW / 2), b = (p.y - OY) / (TH / 2); return [(a + b) / 2, (b - a) / 2]; }
+  function poly(pts, fill, stroke) { c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (var i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]); c.closePath(); if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.strokeStyle = stroke; c.lineWidth = 1; c.stroke(); } }
+  function up(p, h) { return [p[0], p[1] - h]; }
+  function R(x, y, w, h, col) { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
+  function E(x, y, rx, ry, col) { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, Math.max(.5, rx), Math.max(.5, ry), 0, 0, 7); c.fill(); }
+  function hash(i, j) { var h = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return h - Math.floor(h); }
+  function txt(s, x, y, col, size, align) { SS.txt(s, x, y, col, size, align); }
+  function vt(s, x, y, col, size, align) { SS.vt(s, x, y, col, size, align); }
+  var C2 = { tray: '#fff6ea', trayEdge: '#e8cdb4', trayInk: '#6b4250', cut: ['#a9d47f', '#8cc06a'], tall: ['#6ea353', '#5c9046', '#4f7f3d'], grassHi: '#c4e39a' };
+  var DAY = 864e5;
+
+  // ---------- the eight chores (the bible's table, made exact in spec 005, part D) ----------
+  var CHORES = SS.CHORES = [
+    { id: 'mow', title: 'MOW THE LAWN', word: 'MOWED', hint: 'Drag the mower in stripes', end: 'LAWN MOWED!', praise: 'Clean stripes, every patch cut', seasons: ['spring', 'summer', 'fall'], every: 3, yard: true },
+    { id: 'weed', title: 'WEED THE BEDS', word: 'PULLED', hint: 'Drag each weed up and away', end: 'BEDS WEEDED!', praise: 'Not a weed left', seasons: ['spring', 'summer', 'fall'], every: 2, yard: true },
+    { id: 'water', title: 'WATER THE GARDEN', word: 'WATERED', hint: 'Hold the can over each plant', end: 'ALL WATERED!', praise: 'Every plant perked up', every: 1, yard: true },
+    { id: 'rake', title: 'RAKE THE LEAVES', word: 'RAKED', hint: 'Sweep the leaves into the pile', end: 'LEAVES RAKED!', praise: 'One big tidy pile', seasons: ['fall'], every: 2, yard: true },
+    { id: 'shovel', title: 'SHOVEL SNOW', word: 'CLEARED', hint: 'Drag along the path to the door', end: 'PATH CLEARED!', praise: 'A clear path to the door', seasons: ['winter'], every: 2, yard: true },
+    { id: 'dishes', title: 'DO THE DISHES', word: 'CLEAN', hint: 'Scrub, then tap to rinse', end: 'DISHES DONE!', praise: 'A shiny stack', every: 1 },
+    { id: 'vacuum', title: 'VACUUM', word: 'DUST GONE', hint: 'Drag over the dust', end: 'ALL VACUUMED!', praise: 'Not a dust bunny left', every: 2 },
+    { id: 'laundry', title: 'FOLD LAUNDRY', word: 'FOLDED', hint: 'Fold it twice, then stack it', end: 'LAUNDRY FOLDED!', praise: 'Neat little stacks', every: 2 }
+  ];
+  var BYID = {}; CHORES.forEach(function (q) { BYID[q.id] = q; });
+  SS.choreInSeason = function (ch) { return !ch.seasons || ch.seasons.indexOf(SS.gardenSeason()) >= 0; };
+  function today() { return SS.now().toDateString(); }
+  SS.choreRating = function (pct) { return pct >= .98 ? 3 : pct >= .75 ? 2 : 1; };
+
+  // ---------- starting one ----------
+  SS.openChore = function (G, id) {
+    var ch = BYID[id]; if (!ch) return;
+    G.bubble = null; G.meters = null; G.deselect && G.deselect(); G.hold = null;
+    var m = { kind: 'chore', id: id, ch: ch, t0: performance.now(), pct: 0, end: null, seed: Math.floor(Math.random() * 1000), back: G.menu && G.menu.kind === 'chores' ? G.menu : null };
+    SETUP[id](m);
+    G.menu = m;
+  };
+  function ensure(m) { m.cells = m.cells || {}; }
+  var SETUP = {
+    mow: function (m) { m.n = 7; m.cells = {}; m.tool = [3.5, 6.5]; },
+    vacuum: function (m) { m.n = 6; m.dust = []; for (var i = 0; i < 12; i++) m.dust.push({ x: .5 + hash(i, m.seed) * 5, y: .5 + hash(m.seed, i * 3) * 5, gone: false }); m.tool = [3, 3]; m.ralph = 0; },
+    weed: function (m) { m.n = 6; m.weeds = []; for (var i = 0; i < 9; i++) m.weeds.push({ x: .6 + (i % 3) * 2 + hash(i, 2) * .6, y: 1.2 + Math.floor(i / 3) * 1.6 + hash(2, i) * .4, tugs: i === 4 ? 2 : 1, out: false, fly: 0 }); },
+    water: function (m) { m.n = 6; var rows = SS.PLANTS.filter(function (r) { return r.kind !== 'houseplant'; }); m.plants = []; for (var i = 0; i < 6; i++) m.plants.push({ x: 1 + (i % 3) * 2, y: 1.3 + Math.floor(i / 3) * 2.6, row: rows[(i * 5 + m.seed) % rows.length], w: 0 }); },
+    rake: function (m) { m.n = 7; m.leaves = []; for (var i = 0; i < 16; i++) m.leaves.push({ x: .5 + hash(i, m.seed) * 6, y: .5 + hash(m.seed, i * 7) * 6, col: ['#e8862e', '#d2363c', '#f7c22e', '#c96f45'][i % 4], inPile: false, t: 0 }); m.pile = [4.8, 4.8]; },
+    shovel: function (m) { m.n = 7; m.path = []; for (var i = 0; i < 7; i++) m.path.push({ x: 3, y: 6 - i, snow: 1 }); for (var j = 0; j < 7; j++) m.path.push({ x: 4, y: 6 - j, snow: 1 }); },
+    dishes: function (m) { m.plates = 4; m.cur = 0; m.stack = 0; m.spots = newSpots(m); m.wob = 0; },
+    laundry: function (m) { m.items = ['shirt', 'pants', 'towel', 'sweater', 'shirt']; m.cur = 0; m.fold = 0; m.stack = 0; m.cat = Math.random() < .34; m.drag = null; }
+  };
+  function newSpots(m) { var s = []; for (var i = 0; i < 5; i++) s.push({ a: hash(i, m.seed + m.cur) * 6.28, r: 6 + hash(m.cur, i) * 14, left: 1 }); return s; }
+
+  // ---------- touches (game.js passes them while a chore is open) ----------
+  SS.chorePointer = function (G, type, p) {
+    var m = G.menu; if (!m || m.kind !== 'chore' || m.end) return;
+    if (p.y < 40 || p.y > G.H - 28) { if (type === 'up') m.down = null; return; }
+    if (type === 'down') m.down = { x: p.x, y: p.y, x0: p.x, y0: p.y, t: performance.now() };
+    if (!m.down) return;
+    var last = { x: m.down.x, y: m.down.y }; m.down.x = p.x; m.down.y = p.y;
+    MOVE[m.id](G, m, type, p, last);
+    if (type === 'up') m.down = null;
+    if (m.pct >= 1 && !m.end) finish(G, m);
+  };
+  function near(a, b, r) { return Math.hypot(a[0] - b[0], a[1] - b[1]) < r; }
+  var MOVE = {
+    mow: function (G, m, type, p) {
+      var q = inv(p); m.tool = q; ensure(m);
+      for (var dx = -.45; dx <= .45; dx += .45) for (var dy = -.45; dy <= .45; dy += .45) { var x = Math.floor(q[0] + dx), y = Math.floor(q[1] + dy); if (x >= 0 && y >= 0 && x < m.n && y < m.n) m.cells[x + ',' + y] = 1; }
+      m.pct = Object.keys(m.cells).length / (m.n * m.n);
+      if (!m.started) { m.started = performance.now(); }
+    },
+    vacuum: function (G, m, type, p) { var q = inv(p); m.tool = q; m.dust.forEach(function (d) { if (!d.gone && near([d.x, d.y], q, .9)) d.gone = true; }); m.pct = m.dust.filter(function (d) { return d.gone; }).length / m.dust.length; if (!m.started) m.started = performance.now(); },
+    weed: function (G, m, type, p) {
+      if (type === 'down') { var q = inv(p); m.grab = null; m.weeds.forEach(function (w) { if (!w.out && near([w.x, w.y], q, .75) && !m.grab) m.grab = w; }); if (m.grab) m.grab.pull = 0; return; }
+      var w = m.grab; if (!w) return;
+      w.pull = Math.max(0, m.down.y0 - p.y);
+      if (w.pull > 26) {
+        if (w.tugs > 1) { w.tugs--; w.loose = performance.now(); m.grab = null; G.toast('A STUBBORN ONE', 700, 'One more tug.'); }
+        else { w.out = true; w.fly = performance.now(); m.grab = null; }
+      }
+      if (type === 'up' && m.grab) { m.grab.pull = 0; m.grab = null; }
+      m.pct = m.weeds.filter(function (q) { return q.out; }).length / m.weeds.length;
+    },
+    water: function (G, m, type, p) {
+      m.can = type === 'up' ? null : inv(p);
+    },
+    rake: function (G, m, type, p, last) {
+      var q = inv(p); m.tool = q;
+      m.leaves.forEach(function (l) { if (!l.inPile && near([l.x, l.y], q, .8)) { l.inPile = true; l.t = performance.now(); l.fx = l.x; l.fy = l.y; } });
+      m.pct = m.leaves.filter(function (l) { return l.inPile; }).length / m.leaves.length;
+    },
+    shovel: function (G, m, type, p) { var q = inv(p); m.tool = q; m.path.forEach(function (s) { if (s.snow > 0 && near([s.x + .5, s.y + .5], q, .75)) s.snow = 0; }); m.pct = m.path.filter(function (s) { return !s.snow; }).length / m.path.length; },
+    dishes: function (G, m, type, p, last) {
+      var cx = G.W0 / 2, cy = plateY(G);
+      var clean = m.spots.every(function (s) { return s.left <= 0; });
+      if (clean) { if (type === 'up' && Math.hypot(p.x - cx, p.y - cy) < 40 && Math.hypot(p.x - m.down.x0, p.y - m.down.y0) < 10) rinse(G, m); return; }
+      var dist = Math.hypot(p.x - last.x, p.y - last.y);
+      m.spots.forEach(function (s) { var sx = cx + Math.cos(s.a) * s.r, sy = cy + Math.sin(s.a) * s.r * .55; if (Math.hypot(p.x - sx, p.y - sy) < 10) s.left = Math.max(0, s.left - dist / 50); });
+      m.pct = (m.stack + .9 * (1 - m.spots.reduce(function (a, s) { return a + s.left; }, 0) / m.spots.length)) / m.plates;
+    },
+    laundry: function (G, m, type, p) {
+      if (m.cat) { if (type === 'up' && Math.hypot(p.x - basketX(G), p.y - basketY(G)) < 30) { m.cat = false; m.catOut = performance.now(); G.toast('LIFTED OUT GENTLY', 900); } return; }
+      if (type !== 'up') return;
+      var dx = p.x - m.down.x0, dy = p.y - m.down.y0;
+      if (Math.hypot(dx, dy) < 26) return;
+      m.fold++; m.flash = performance.now();
+      if (m.fold >= 3) { m.fold = 0; m.cur++; m.stack++; }
+      m.pct = (m.stack + m.fold / 3) / m.items.length;
+    }
+  };
+  function rinse(G, m) { m.stack++; m.cur++; m.wob = performance.now(); m.pct = m.stack / m.plates; if (m.cur < m.plates) m.spots = newSpots(m); }
+  function plateY(G) { return Math.round(40 + (G.H - 70) * .48); }
+  function basketX(G) { return 70; }
+  function basketY(G) { return G.H - 62; }
+
+  // the watering can fills a plant while it's held over it (part D: hold over each plant until it perks up)
+  function waterTick(G, m, dt) {
+    if (!m.can) return;
+    m.plants.forEach(function (q) { if (q.w < 1 && near([q.x, q.y], m.can, .9)) q.w = Math.min(1, q.w + dt / .8); });
+    m.pct = m.plants.reduce(function (a, q) { return a + q.w; }, 0) / m.plants.length;
+  }
+
+  // ---------- the end ----------
+  function finish(G, m) {
+    var r = SS.choreRating(m.pct), life = G.mode === 'life' && !G.gig, paid = 0;
+    var S = G.save, day = S.choreDay || (S.choreDay = {});
+    if (life && day[m.id] !== today()) { paid = [0, 20, 30, 40][r]; day[m.id] = today(); S.coins = (S.coins || 0) + paid; }
+    if (m.pct >= .9) { var last = S.choreDone || (S.choreDone = {}); last[m.id] = SS.now().getTime(); }
+    if (m.id === 'water' && m.pct >= .9) SS.waterAll(G, true);   // the Water chore waters the whole yard
+    if (m.id === 'rake' && Math.random() < .7) m.catJump = performance.now();   // a cat may jump in the pile; the rating stays
+    m.end = { r: r, paid: paid, life: life, already: life && !paid };
+    G.changed(true);
+  }
+  SS.choreDone = function (G) { var m = G.menu; if (m && m.kind === 'chore' && !m.end) finish(G, m); };
+  SS.choreBack = function (G) { var m = G.menu; G.menu = m && m.back ? m.back : null; };
+  SS.choreAgain = function (G) { var m = G.menu; var back = m.back; SS.openChore(G, m.id); G.menu.back = back; };
+
+  // ---------- drawing ----------
+  function header(W, ch, pct) {
+    R(4, 4, W - 8, 34, C2.tray); R(4, 37, W - 8, 1, C2.trayEdge); c.strokeStyle = P.rose; c.strokeRect(4.5, 4.5, W - 9, 33);
+    ICON[ch.id](10, 9);
+    txt(ch.title, 32, 9, C2.trayInk, 7);
+    txt(ch.word, 32, 22, '#8e6670', 5);
+    var bx = 32 + SS.tw(ch.word, 5) + 6, bw = W - 40 - bx;
+    R(bx, 21, bw, 9, '#3b2430'); R(bx + 1, 22, bw - 2, 7, '#e8dccd'); R(bx + 1, 22, Math.round((bw - 2) * pct), 7, '#8cc06a'); R(bx + 1, 22, Math.round((bw - 2) * pct), 2, '#c4e39a');
+    txt(Math.round(pct * 100) + '%', W - 10, 22, C2.trayInk, 6, 'right');
+  }
+  function footer(G, W, H, hint) {
+    R(0, H - 26, W, 26, 'rgba(255,246,234,.95)'); R(0, H - 27, W, 1, C2.trayEdge);
+    var hs = 11; while (hs > 8 && 8 + SS.vtw(hint, hs) > W - 72) hs--;   // Bigger text: a step smaller so it never runs under Done
+    vt(hint, 8, H - 21 + (11 - hs), C2.trayInk, hs);
+    SS.btn(W - 66, H - 22, 60, 'DONE', false, 12, 6);
+    SS.hit(G, W - 68, H - 25, 66, 24, function () { SS.choreDone(G); });
+  }
+  function finger(px, py) { c.fillStyle = 'rgba(255,255,255,.45)'; c.beginPath(); c.arc(px, py, 8, 0, 7); c.fill(); c.strokeStyle = 'rgba(255,255,255,.95)'; c.stroke(); }
+  function sparkleIcon(x, y, on, s) { s = s || 1; var col = on ? '#ffd56b' : '#e8dccd', sh = on ? '#e7a43a' : '#d6c6b4';
+    c.fillStyle = sh; c.beginPath(); for (var p = 0; p < 8; p++) { var r = p % 2 ? 3 * s : 9 * s, an = -Math.PI / 2 + p * Math.PI / 4; c.lineTo(x + Math.cos(an) * r + 1, y + Math.sin(an) * r + 1); } c.fill();
+    c.fillStyle = col; c.beginPath(); for (var q = 0; q < 8; q++) { var r2 = q % 2 ? 3 * s : 9 * s, an2 = -Math.PI / 2 + q * Math.PI / 4; c.lineTo(x + Math.cos(an2) * r2, y + Math.sin(an2) * r2); } c.fill();
+    if (on) R(x - 1, y - 4 * s, 2, 3 * s, '#fffbe0'); }
+  SS.choreSparkle = function (cx, x, y, s) { var k = c; c = cx; sparkleIcon(x, y, true, s); c = k; };
+  var ICON = {
+    mow: function (x, y) { R(x + 2, y + 9, 14, 6, '#e46f6a'); R(x + 2, y + 9, 14, 2, '#f39089'); R(x + 3, y + 15, 4, 4, '#3b2430'); R(x + 11, y + 15, 4, 4, '#3b2430'); R(x + 14, y + 1, 2, 9, '#6b4250'); R(x + 12, y, 6, 2, '#6b4250'); },
+    vacuum: function (x, y) { R(x + 3, y + 8, 10, 9, '#7fa7a0'); R(x + 3, y + 8, 10, 3, '#a8cbc0'); R(x + 4, y + 17, 3, 2, '#3b2430'); R(x + 10, y + 17, 3, 2, '#3b2430'); R(x + 12, y + 1, 2, 9, '#6b4250'); R(x + 11, y, 5, 2, '#6b4250'); },
+    weed: function (x, y) { R(x + 2, y + 13, 14, 5, '#7a5136'); R(x + 8, y + 4, 2, 10, '#5c9046'); R(x + 4, y + 5, 4, 2, '#6ea353'); R(x + 10, y + 3, 4, 2, '#6ea353'); R(x + 8, y + 15, 1, 4, '#c9a27a'); },
+    water: function (x, y) { R(x + 3, y + 8, 10, 9, '#7fa7a0'); R(x + 3, y + 8, 10, 2, '#a8cbc0'); R(x + 13, y + 9, 5, 2, '#7fa7a0'); R(x + 17, y + 7, 2, 2, '#7fa7a0'); R(x + 5, y + 5, 6, 2, '#5d8580'); R(x + 18, y + 11, 1, 2, '#9fd3ea'); R(x + 16, y + 13, 1, 2, '#9fd3ea'); },
+    rake: function (x, y) { R(x + 8, y, 2, 14, '#a8683f'); R(x + 3, y + 13, 12, 2, '#7d7f86'); for (var i = 0; i < 6; i++) R(x + 3 + i * 2, y + 15, 1, 3, '#7d7f86'); R(x + 1, y + 6, 4, 3, '#e8862e'); },
+    shovel: function (x, y) { R(x + 8, y, 2, 11, '#a8683f'); R(x + 6, y, 6, 2, '#a8683f'); R(x + 5, y + 11, 8, 7, '#9ea8b3'); R(x + 5, y + 11, 8, 2, '#c7cfd8'); R(x + 1, y + 16, 4, 3, '#f4f1fb'); },
+    dishes: function (x, y) { E(x + 9, y + 11, 8, 4, '#fff1e2'); E(x + 9, y + 11, 5, 2.5, '#e6d3b0'); R(x + 3, y + 3, 2, 2, '#bfe3ef'); R(x + 13, y + 2, 3, 3, '#bfe3ef'); R(x + 9, y + 4, 1, 1, '#fff'); },
+    laundry: function (x, y) { R(x + 2, y + 13, 14, 5, '#e6d3b0'); R(x + 3, y + 9, 12, 4, '#9cc1b6'); R(x + 3, y + 5, 12, 4, '#e46f8b'); R(x + 3, y + 5, 12, 1, '#f39bb0'); }
+  };
+  function lawn(m, t) {
+    for (var j = 0; j < m.n; j++) for (var i = 0; i < m.n; i++) {
+      var mowed = m.id !== 'mow' || m.cells[i + ',' + j] || (m.end && m.pct >= .98);
+      var a = iso(i, j), b = iso(i + 1, j), cc = iso(i + 1, j + 1), d = iso(i, j + 1);
+      poly([a, b, cc, d], mowed ? C2.cut[(m.id === 'mow' ? j : i + j) % 2] : C2.tall[(i + j) % 2]);
+      if (!mowed) for (var k = 0; k < 8; k++) { var p = iso(i + hash(i * 3 + k, j) * .95, j + hash(i, j * 5 + k) * .95), sw = Math.round(Math.sin((t + k) / 2)); R(p[0], p[1] - 5, 1, 5, C2.tall[2]); R(p[0] + 1 + sw, p[1] - 6, 1, 3, C2.grassHi); R(p[0] - 1, p[1] - 3, 1, 3, C2.tall[0]); }
+      else for (var k2 = 0; k2 < 3; k2++) { var p2 = iso(i + hash(k2, i + j) * .9, j + hash(j, k2 + i) * .9); R(p2[0], p2[1] - 1, 2, 1, j % 2 ? '#7db35e' : '#c4e39a'); }
+    }
+    edge(m.n, '#6b4a30', '#523621');
+    fence(m.n);
+  }
+  function edge(n, a, b) { var D = iso(0, n), C = iso(n, n), B = iso(n, 0); poly([D, C, [C[0], C[1] + 8], [D[0], D[1] + 8]], a); poly([B, C, [C[0], C[1] + 8], [B[0], B[1] + 8]], b); }
+  function fence(n) {
+    for (var x = 0; x < n; x += .34) { var q = iso(x, 0), q2 = iso(x + .34, 0); poly([q, q2, up(q2, 24), up([(q[0] + q2[0]) / 2, (q[1] + q2[1]) / 2], 27), up(q, 24)], ['#e7c79a', '#d8b283', '#c9a271'][Math.round(x * 3) % 3]); }
+    for (var y = 0; y < n; y += .34) { var r = iso(0, y), r2 = iso(0, y + .34); poly([r, r2, up(r2, 24), up([(r[0] + r2[0]) / 2, (r[1] + r2[1]) / 2], 27), up(r, 24)], ['#f0d4aa', '#e7c79a', '#dcbb8c'][Math.round(y * 3) % 3]); }
+    for (var f = 0; f < 18; f++) { var fp = f < 9 ? iso(.3 + f * .7, .15) : iso(.15, .3 + (f - 9) * .7); R(fp[0] - 2, fp[1] - 5, 4, 4, '#5c9046'); R(fp[0] - 1, fp[1] - 7, 3, 3, ['#e46f8b', '#ffd56b', '#c8a6d8', '#f39bb0'][f % 4]); }
+  }
+  function sky(W, H, t, winter) {
+    var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, winter ? '#b9cbe2' : '#9cc8ea'); g.addColorStop(1, winter ? '#eef3f9' : '#d8ecf6'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    [[30, 50, 16], [170, 58, 20]].forEach(function (cl, i) { var x = (cl[0] + t * .4 * (i + 1)) % (W + 40) - 20; c.fillStyle = 'rgba(255,255,255,.85)'; c.beginPath(); c.ellipse(x, cl[1], cl[2], cl[2] * .35, 0, 0, 7); c.ellipse(x + cl[2] * .5, cl[1] - 3, cl[2] * .55, cl[2] * .3, 0, 0, 7); c.fill(); });
+    [[-4, 52, 62, '#9e5a4e'], [58, 40, 70, '#b46a5a'], [128, 58, 58, '#8f5d6b'], [186, 46, 62, '#a8644f']].forEach(function (b) {
+      R(b[0], b[1], b[2], 120, b[3]); R(b[0], b[1] - 3, b[2], 3, winter ? '#ffffff' : '#e9d6c4');
+      for (var wx = b[0] + 6; wx < b[0] + b[2] - 10; wx += 16) for (var wy = b[1] + 8; wy < b[1] + 60; wy += 20) { R(wx, wy, 9, 12, '#efe2d2'); R(wx + 1, wy + 1, 7, 10, '#8fb3cc'); R(wx + 1, wy + 1, 3, 4, '#b9d2e2'); }
+    });
+    // the paving in front of the yard
+    R(0, OY + m0n() * TH / 2, W, H, '#bdb7b0');
+  }
+  var curN = 7; function m0n() { return curN; }
+  function mower(px, py, t) {
+    var j = t % 2; c.fillStyle = 'rgba(40,60,30,.3)'; c.beginPath(); c.ellipse(px, py + 4, 16, 5, 0, 0, 7); c.fill();
+    R(px - 13, py - 10 + j, 26, 12, '#3b2430'); R(px - 12, py - 9 + j, 24, 10, '#e46f6a'); R(px - 12, py - 9 + j, 24, 3, '#f39089'); R(px - 4, py - 13 + j, 8, 4, '#55313f'); R(px - 3, py - 12 + j, 6, 2, '#8e8a90');
+    [[-11, 1], [7, 1]].forEach(function (w) { R(px + w[0], py + w[1], 6, 6, '#2b2226'); R(px + w[0] + 2, py + w[1] + 2, 2, 2, '#8e8a90'); });
+    R(px + 9, py - 30, 2, 22, '#55313f'); R(px + 3, py - 32, 14, 3, '#3b2430'); R(px + 4, py - 31, 12, 1, '#6b4250');
+  }
+  function vacuum(px, py, t) {
+    var j = t % 2; c.fillStyle = 'rgba(90,45,40,.3)'; c.beginPath(); c.ellipse(px, py + 2, 16, 5, 0, 0, 7); c.fill();
+    R(px - 14, py - 4 + j, 28, 6, '#3b2430'); R(px - 13, py - 3 + j, 26, 4, '#5d8580');
+    R(px - 2, py - 30, 3, 28, '#55313f'); R(px - 9, py - 26, 16, 18, '#3b2430'); R(px - 8, py - 25, 14, 16, '#7fa7a0'); R(px - 8, py - 25, 14, 4, '#a8cbc0'); R(px - 5, py - 18, 8, 6, '#5d8580');
+    R(px - 6, py - 34, 12, 4, '#3b2430'); R(px - 5, py - 33, 10, 2, '#6b4250');
+  }
+  function room(m) {
+    var n = m.n;
+    for (var j = 0; j < n; j++) for (var i = 0; i < n; i++) { var a = iso(i, j), b = iso(i + 1, j), cc = iso(i + 1, j + 1), d = iso(i, j + 1); poly([a, b, cc, d], ['#d39a66', '#c88d5a', '#bb8150'][(j * 2 + (i >> 1)) % 3]); c.strokeStyle = '#93603c'; c.beginPath(); c.moveTo(d[0], d[1]); c.lineTo(cc[0], cc[1]); c.stroke(); }
+    var A = iso(0, 0), B = iso(n, 0), D = iso(0, n), C = iso(n, n);
+    poly([A, D, up(D, 56), up(A, 56)], '#ecc1b2'); poly([A, B, up(B, 56), up(A, 56)], '#d9a596');
+    for (var y = 0; y < n; y += .5) { var p = iso(0, y), q = iso(0, y + .25); poly([p, q, up(q, 56), up(p, 56)], '#f3d2c4'); }
+    for (var x = 0; x < n; x += .5) { var p2 = iso(x, 0), q2 = iso(x + .25, 0); poly([p2, q2, up(q2, 56), up(p2, 56)], '#e6b7a8'); }
+    poly([A, D, up(D, 12), up(A, 12)], '#dcab9c'); poly([A, B, up(B, 12), up(A, 12)], '#c78f82');
+    var d0 = iso(4.2, 0), d1 = iso(5.3, 0); poly([d0, d1, up(d1, 42), up(d0, 42)], '#6b4250'); poly([[d0[0] + 2, d0[1] - 1], [d1[0] - 2, d1[1] - 1], up([d1[0] - 2, d1[1]], 39), up([d0[0] + 2, d0[1]], 39)], '#3b2430');
+    edge(n, '#7d4c30', '#5e3822');
+    poly([iso(1, 1.5), iso(4.4, 1.5), iso(4.4, 4.4), iso(1, 4.4)], '#c78f3e'); poly([iso(1.2, 1.7), iso(4.2, 1.7), iso(4.2, 4.2), iso(1.2, 4.2)], '#e7b75f');
+  }
+  function cat(who, x, y, pose, flip) { SS.cat(c, who, x, y, { pose: pose, flip: flip }); }
+
+  SS.drawChore = function (G, W, H) {
+    var m = G.menu, ch = m.ch, now = performance.now(), t = Math.floor(now / 250);
+    c = G.c; SS.hit(G, 0, 0, W, H, function () {}, { block: true });
+    var winter = SS.gardenSeason() === 'winter' || m.id === 'shovel';
+    curN = m.n;
+    TW = Math.floor((W + 90) / m.n); TH = TW / 2;   // a little wider than the screen, as in the mockup
+    OX = W / 2; OY = Math.round(40 + (H - 66 - m.n * TH) / 2) + 14;
+    if (m.id === 'water' && !m.end) waterTick(G, m, Math.min(.1, (now - (m.lt || now)) / 1000));
+    m.lt = now;
+    if (m.pct >= 1 && !m.end) finish(G, m);
+    if (m.id === 'vacuum' || m.id === 'dishes' || m.id === 'laundry') { var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#3a2633'); g.addColorStop(1, '#22171f'); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+    else sky(W, H, t, winter);
+    DRAW[m.id](G, m, W, H, t, now);
+    header(W, ch, Math.min(1, m.pct));
+    if (m.end) doneCard(G, m, W, H, t, now); else footer(G, W, H, ch.hint);
+  };
+  var DRAW = {
+    mow: function (G, m, W, H, t, now) {
+      lawn(m, t);
+      // Ralph leaves the yard as soon as it starts (bible, The cats)
+      var k = m.started ? Math.min(1, (now - m.started) / 4000) : 0;
+      if (k < 1) { var r = iso(1 - k * 2, m.n - .5 + k * 2); cat('ralph', r[0], r[1], k ? (t % 2 ? 'walk1' : 'walk2') : 'sit', true); }
+      var q = iso(m.tool[0], m.tool[1]); mower(q[0], q[1], m.down ? t : 0); if (!m.end) finger(q[0] + 10, q[1] - 31);
+    },
+    vacuum: function (G, m, W, H, t, now) {
+      room(m);
+      m.dust.forEach(function (d, i) { if (d.gone) return; var p = iso(d.x, d.y); E(p[0], p[1] - 2, 4, 2.5, 'rgba(160,150,150,.85)'); R(p[0] - 2, p[1] - 4, 2, 1, '#d6cfcf'); R(p[0] + 2, p[1] - 3, 1, 1, '#7a7070'); });
+      // Ralph slowly leaves the room as soon as it starts
+      var k = m.started ? Math.min(1, (now - m.started) / 6000) : 0;
+      if (k < 1) { var r = iso(4.6 - 0, 3.6 - k * 3.2); cat('ralph', r[0], r[1], k ? (t % 2 ? 'walk1' : 'walk2') : 'sit', false); }
+      var q = iso(m.tool[0], m.tool[1]); vacuum(q[0], q[1], m.down ? t : 0); if (!m.end) finger(q[0] + 2, q[1] - 33);
+    },
+    weed: function (G, m, W, H, t, now) {
+      lawn(m, t);
+      [[.3, .8], [.3, 2.4], [.3, 4.0]].forEach(function (b) { var a = iso(b[0], b[1]), bb = iso(b[0] + 5.6, b[1]), cc = iso(b[0] + 5.6, b[1] + 1.1), d = iso(b[0], b[1] + 1.1); poly([d, cc, up(cc, 5), up(d, 5)], '#a8683f'); poly([up(a, 5), up(bb, 5), up(cc, 5), up(d, 5)], '#7a5136'); });
+      m.weeds.forEach(function (w) {
+        var p = iso(w.x, w.y); p[1] -= 5;
+        if (w.out) { var k = (now - w.fly) / 600; if (k > 1) return; p[1] -= k * 120; }
+        else if (w.pull) p[1] -= w.pull * .6;
+        var wob = w.loose && now - w.loose < 400 ? Math.sin(now / 30) * 2 : 0;
+        R(p[0] + wob, p[1] - 8, 1, 8, '#4f7f3d'); E(p[0] - 3 + wob, p[1] - 6, 3, 1.5, '#6ea353'); E(p[0] + 3 + wob, p[1] - 8, 3, 1.5, '#5c9046'); E(p[0] + wob, p[1] - 10, 2, 2, '#7bb85a');
+        if (w.pull || w.out) { R(p[0], p[1], 1, 4, '#c9a27a'); R(p[0] - 1, p[1] + 3, 1, 2, '#c9a27a'); }
+        if (w.tugs > 1 && !w.out) R(p[0] + 4, p[1] - 14, 2, 2, '#e46f8b');
+      });
+    },
+    water: function (G, m, W, H, t, now) {
+      lawn(m, t);
+      [[.4, .8], [.4, 3.4]].forEach(function (b) { var a = iso(b[0], b[1]), bb = iso(b[0] + 5.2, b[1]), cc = iso(b[0] + 5.2, b[1] + 1), d = iso(b[0], b[1] + 1); poly([d, cc, up(cc, 5), up(d, 5)], '#a8683f'); poly([up(a, 5), up(bb, 5), up(cc, 5), up(d, 5)], '#6b452d'); });
+      m.plants.forEach(function (q) { var p = iso(q.x, q.y); SS.drawPlantAt(c, p[0], p[1] - 5, q.row, 3, q.w < 1, false); if (q.w > 0 && q.w < 1) { R(p[0] - 6, p[1] + 2, 12, 2, '#3b2430'); R(p[0] - 6, p[1] + 2, Math.round(12 * q.w), 2, '#7fc4dc'); } if (q.w >= 1) SS.choreSparkle(c, p[0] + 6, p[1] - 18, .35); });
+      if (m.can) { var cp = iso(m.can[0], m.can[1]); ICON.water(cp[0] - 10, cp[1] - 34); for (var i = 0; i < 4; i++) R(cp[0] + 8 - i, cp[1] - 22 + ((t * 3 + i * 4) % 14), 1, 2, '#9fd3ea'); }
+    },
+    rake: function (G, m, W, H, t, now) {
+      lawn(m, t);
+      var pp = iso(m.pile[0], m.pile[1]), inPile = m.leaves.filter(function (l) { return l.inPile; }).length;
+      E(pp[0], pp[1] - 2, 6 + inPile * .9, 3 + inPile * .45, '#c96f45'); E(pp[0], pp[1] - 4 - inPile * .3, 4 + inPile * .6, 2 + inPile * .35, '#e8862e');
+      m.leaves.forEach(function (l) {
+        var x = l.x, y = l.y;
+        if (l.inPile) { var k = Math.min(1, (now - l.t) / 350); if (k >= 1) return; x = l.fx + (m.pile[0] - l.fx) * k; y = l.fy + (m.pile[1] - l.fy) * k; }
+        var p = iso(x, y); R(p[0] - 2, p[1] - 1, 4, 2, l.col); R(p[0] - 1, p[1] - 2, 2, 1, l.col);
+      });
+      if (m.catJump) { var k2 = Math.min(1, (now - m.catJump) / 900); cat('louie', pp[0], pp[1] - 4 - Math.sin(k2 * Math.PI) * 12, k2 < 1 ? 'stand' : 'lie', false); }
+      if (m.tool && !m.end) { var q = iso(m.tool[0], m.tool[1]); ICON.rake(q[0] - 8, q[1] - 22); finger(q[0], q[1] - 26); }
+    },
+    shovel: function (G, m, W, H, t, now) {
+      for (var j = 0; j < m.n; j++) for (var i = 0; i < m.n; i++) { var a = iso(i, j), b = iso(i + 1, j), cc = iso(i + 1, j + 1), d = iso(i, j + 1); poly([a, b, cc, d], (i + j) % 2 ? '#f4f1fb' : '#eaeaf5'); }
+      edge(m.n, '#8e9aa8', '#6f7a88'); fence(m.n);
+      // the back door the path leads to
+      var d0 = iso(3, 0), d1 = iso(5, 0); poly([d0, d1, up(d1, 40), up(d0, 40)], '#b9584a'); var e0 = iso(3.4, 0), e1 = iso(4.6, 0); poly([e0, e1, up(e1, 32), up(e0, 32)], '#3d6b5c');
+      var piles = 0;
+      m.path.forEach(function (s) { var a = iso(s.x, s.y), b = iso(s.x + 1, s.y), cc = iso(s.x + 1, s.y + 1), d = iso(s.x, s.y + 1); if (!s.snow) { piles++; poly([a, b, cc, d], (s.x + s.y) % 2 ? '#c9c1b5' : '#b8ada0'); } else { poly([up(a, 3), up(b, 3), up(cc, 3), up(d, 3)], '#ffffff'); poly([d, cc, up(cc, 3), up(d, 3)], '#dfe4ef'); } });
+      // snow piles up at the edges
+      var l = iso(2.4, 4), r = iso(5.6, 4); E(l[0], l[1] - 3, 4 + piles * .7, 2 + piles * .4, '#ffffff'); E(r[0], r[1] - 3, 4 + piles * .7, 2 + piles * .4, '#ffffff');
+      if (m.tool && !m.end) { var q = iso(m.tool[0], m.tool[1]); ICON.shovel(q[0] - 8, q[1] - 20); finger(q[0], q[1] - 24); }
+    },
+    dishes: function (G, m, W, H, t, now) {
+      var cx = W / 2, cy = plateY(G);
+      // the sink and the counter
+      R(0, cy - 40, W, 110, '#7fa7a0'); R(0, cy - 40, W, 3, '#a8cbc0'); R(20, cy - 26, W - 40, 80, '#c7cfd8'); R(24, cy - 22, W - 48, 72, '#9ea8b3');
+      // the stack (it wobbles but never falls)
+      var wob = m.wob && now - m.wob < 700 ? Math.sin((now - m.wob) / 40) * 2 * (1 - (now - m.wob) / 700) : 0;
+      for (var s = 0; s < m.stack; s++) { E(W - 38 + wob * (s / 3), cy + 44 - s * 4, 16, 5, '#e6d3b0'); E(W - 38 + wob * (s / 3), cy + 43 - s * 4, 15, 4, '#fff1e2'); }
+      if (m.cur < m.plates) {
+        E(cx, cy + 3, 40, 22, 'rgba(59,36,48,.2)'); E(cx, cy, 40, 22, '#fff1e2'); E(cx, cy, 28, 15, '#f3e6d6'); c.strokeStyle = '#e6d3b0'; c.beginPath(); c.ellipse(cx, cy, 34, 18, 0, 0, 7); c.stroke();
+        m.spots.forEach(function (sp) { if (sp.left <= 0) return; var sx = cx + Math.cos(sp.a) * sp.r, sy = cy + Math.sin(sp.a) * sp.r * .55; c.globalAlpha = sp.left; E(sx, sy, 5, 3, '#c78f3e'); E(sx + 1, sy - 1, 2, 1.5, '#8e5a37'); c.globalAlpha = 1; });
+        var clean = m.spots.every(function (sp) { return sp.left <= 0; });
+        if (clean) { SS.choreSparkle(c, cx + 26, cy - 14, .5); txt('TAP TO RINSE', cx, cy + 30, '#fff', 5, 'center'); }
+        else for (var b = 0; b < 5; b++) E(cx - 30 + ((t * 7 + b * 13) % 60), cy - 20 - (b * 5 + t) % 10, 2, 2, 'rgba(255,255,255,.7)');
+      }
+      if (m.down) finger(m.down.x, m.down.y);
+    },
+    laundry: function (G, m, W, H, t, now) {
+      R(0, 40, W, H, '#c88d5a'); for (var y = 46; y < H; y += 12) R(0, y, W, 1, '#93603c');
+      var bx = basketX(G), by = basketY(G);
+      E(bx, by + 6, 32, 8, 'rgba(59,36,48,.3)'); R(bx - 28, by - 18, 56, 24, '#e6d3b0'); for (var k = -24; k < 28; k += 6) R(bx + k, by - 18, 2, 24, '#d1b98f'); R(bx - 30, by - 20, 60, 4, '#c9a27a');
+      if (m.cat) cat('louie', bx, by - 12, 'curl', false);
+      else if (m.catOut && now - m.catOut < 2500) cat('louie', bx + 48, by + 4, 'sit', false);
+      // the stack
+      for (var s = 0; s < m.stack; s++) { var col = COLS[m.items[s]]; R(W - 64, by - s * 6, 44, 6, '#3b2430'); R(W - 63, by - s * 6 + 1, 42, 4, col); R(W - 63, by - s * 6 + 1, 42, 1, '#fff'); }
+      if (m.cur < m.items.length && !m.cat) {
+        var it = m.items[m.cur], col2 = COLS[it], cx = W / 2, cy = Math.round(40 + (H - 140) / 2) + 30, f = m.fold, w = f === 0 ? 100 : f === 1 ? 56 : 40, h = f === 0 ? 64 : f === 1 ? 64 : 34;
+        R(cx - w / 2 + 2, cy - h / 2 + 3, w, h, 'rgba(59,36,48,.3)'); R(cx - w / 2, cy - h / 2, w, h, col2); R(cx - w / 2, cy - h / 2, w, 3, 'rgba(255,255,255,.4)');
+        if (f === 0 && (it === 'shirt' || it === 'sweater')) { R(cx - w / 2 - 18, cy - h / 2, 18, 22, col2); R(cx + w / 2, cy - h / 2, 18, 22, col2); R(cx - 8, cy - h / 2, 16, 4, '#3b2430'); }
+        if (f === 0 && it === 'pants') { R(cx - 2, cy - h / 2 + 22, 4, h - 22, '#3b2430'); }
+        if (it === 'towel') for (var st = 0; st < 3; st++) R(cx - w / 2, cy + h / 2 - 8 - st * 4, w, 1, 'rgba(255,255,255,.5)');
+        c.strokeStyle = INK; c.strokeRect(cx - w / 2 + .5, cy - h / 2 + .5, w - 1, h - 1);
+        txt(['FOLD IN HALF', 'FOLD AGAIN', 'ONTO THE STACK'][f], cx, cy + h / 2 + 8, '#fff', 5, 'center');
+      } else if (m.cat) txt('LIFT LOUIE OUT FIRST', W / 2, 60, '#fff', 5, 'center');
+      if (m.down) finger(m.down.x, m.down.y);
+    }
+  };
+  var COLS = { shirt: '#9cc1b6', pants: '#4f6a9e', towel: '#f3d38a', sweater: '#e46f8b' };
+
+  function doneCard(G, m, W, H, t, now) {
+    var e = m.end;
+    R(0, 0, W, H, 'rgba(34,23,31,.45)');
+    var w = 196, h = 150, x = (W - w) / 2, y = Math.max(40, (H - h) / 2 - 6);
+    R(x + 3, y + 4, w, h, 'rgba(34,23,31,.4)'); R(x, y, w, h, C2.tray); R(x, y + h - 1, w, 1, C2.trayEdge); c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(x + 1, y + 1, w - 2, h - 2); c.lineWidth = 1;
+    R(x, y, w, 20, P.rose); R(x, y, w, 1, P.roseHi); txt(m.ch.end, x + w / 2, y + 7, '#fff', 8, 'center');
+    [0, 1, 2].forEach(function (k) { var b = k === 1 ? -3 : 0, pop = (t + k * 2) % 6 === 0 ? 1.1 : 1; sparkleIcon(x + 58 + k * 40, y + 42 + b, k < e.r, k < e.r ? pop : 1); });
+    txt(['', 'A GOOD START', 'NICE WORK', 'TIDY JOB'][e.r], x + w / 2, y + 60, C2.trayInk, 7, 'center');
+    vt(e.r === 3 ? m.ch.praise : e.r === 2 ? 'Nearly all of it' : 'Every bit helps', x + w / 2, y + 71, '#8e6670', 11, 'center');
+    R(x + 48, y + 88, 100, 18, '#fbeedd'); R(x + 48, y + 105, 100, 1, C2.trayEdge);
+    if (e.life) { R(x + 63, y + 93, 5, 7, '#c78f3e'); R(x + 62, y + 94, 7, 5, '#c78f3e'); R(x + 63, y + 94, 5, 5, '#f3d38a'); txt(e.paid ? '+' + e.paid : '+0', x + 76, y + 94, C2.trayInk, 8); }
+    else txt('JUST FOR FUN', x + w / 2, y + 94, C2.trayInk, 6, 'center');
+    vt(e.life ? (e.paid ? 'Paid once a day' : 'Already paid today') : 'No coins in Sandbox', x + w / 2, y + 108, '#8e6670', 10, 'center');
+    SS.btn(x + 8, y + 126, 86, 'PLAY AGAIN', false, 16, 6); SS.btn(x + 102, y + 126, 86, 'BACK HOME', true, 16, 6);
+    SS.hit(G, x + 6, y + 124, 90, 20, function () { SS.choreAgain(G); });
+    SS.hit(G, x + 100, y + 124, 90, 20, function () { SS.choreBack(G); });
+  }
+  SS.choreIso = function (x, y) { return iso(x, y); };   // for the checks: where a spot shows (after a frame)
+  SS.choreWaterTick = function (G, dt) { waterTick(G, G.menu, dt); };
+  SS.chorePress = function (G, k) {
+    var m = G.menu; if (!m || m.kind !== 'chore') return;
+    if (m.end) { if (k === 'a' || k === 'b' || k === 'start') SS.choreBack(G); return; }
+    if (k === 'b' || k === 'start') SS.choreDone(G);
+  };
+
+  // ---------- finding them in Life: a sparkle on the spot (part D, How she finds them) ----------
+  // ready when it's in season and it's been long enough since she last did it properly (or never)
+  SS.choreReady = function (G, id) {
+    var ch = BYID[id]; if (!ch || !SS.choreInSeason(ch)) return false;
+    var last = (G.save.choreDone || {})[id] || 0;
+    if (!last) { var first = G.save.choreStart || (G.save.choreStart = SS.now().getTime()); last = first - (ch.every - 1) * DAY; }
+    return SS.now().getTime() - last >= ch.every * DAY;
+  };
+  // where each chore's sparkle goes, in lot tiles on floor 1: the yard ones on the open ground (weeding and watering need
+  // something planted), the dishes at the sink, vacuuming in the middle of the house, laundry at the basket
+  SS.choreSpot = function (G, id) {
+    var W = G.W; if (!W) return null;
+    var piece = function (test) { var p = W.pieces.filter(function (q) { return test(q, SS.DEF[q.id]); })[0]; if (!p) return null; var f = W.floorOf(p) || 0, h = p.host ? W.hostOf(p) : p; return { f: f, x: h.x + .5, y: h.y + .5 }; };
+    if (id === 'mow' || id === 'rake' || id === 'shovel') { var open = SS.yardTiles(W).filter(function (t) { return t[1] < W.ay; }); if (!open.length) return null; var t = open[Math.floor(open.length / 2)]; return { f: 0, x: t[0] + .5, y: t[1] + .5, yard: true }; }
+    if (id === 'weed') { var b = piece(function (q, d) { return d.garden && d.yard === 'out'; }); return b && (b.yard = true, b); }
+    if (id === 'water') { var pl = piece(function (q, d) { return d.plant && !SS.plantSheltered(W, q); }); return pl && (pl.yard = true, pl); }
+    if (id === 'dishes') return piece(function (q, d) { return d.use === 'sink' && d.row === 'kitchen'; });
+    if (id === 'laundry') return piece(function (q) { return q.id === 'laundry-basket'; });
+    if (id === 'vacuum') return { f: 0, x: W.ax + W.home.w / 2, y: W.ay + W.home.d - 2 };
+    return null;
+  };
+  SS.drawChoreSparkles = function (G, toScreen) {
+    if (G.mode !== 'life' || G.gig || G.away || G.build.on || G.menu || G.hold || G.camera) return;
+    var c0 = G.c, t = performance.now();
+    CHORES.forEach(function (ch, i) {
+      if (!SS.choreReady(G, ch.id)) return;
+      var s = SS.choreSpot(G, ch.id); if (!s || s.f !== G.floor || !!s.yard !== !!G.yard) return;
+      var q = SS.vp(s.x, s.y, s.f * SS.FH + 26), p = toScreen(q[0], q[1]), k = .55 + Math.sin(t / 300 + i) * .12;
+      c0.fillStyle = 'rgba(255,241,200,.35)'; c0.beginPath(); c0.arc(p[0], p[1], 9, 0, 7); c0.fill();
+      SS.choreSparkle(c0, p[0], p[1], k);
+      SS.hit(G, p[0] - 11, p[1] - 11, 22, 22, function () { SS.askChore(G, ch.id); });
+    });
+  };
+  SS.askChore = function (G, id) {
+    var ch = BYID[id];
+    G.confirm = { title: ch.title + '?', text: 'About a minute, one thumb. Pays 20 to 40 coins once a day.', options: ['NOT NOW', 'DO IT'], cur: 0, pick: function (i) { if (i === 1) SS.openChore(G, id); } };
+  };
+
+  // ---------- Sandbox: the Chores list from the Start menu ----------
+  SS.openChoreList = function (G) { G.menu = { kind: 'chores', cur: 0 }; };
+  SS.drawChoreList = function (G, W, H) {
+    var m = G.menu; c = G.c;
+    R(0, 0, W, H, 'rgba(34,18,28,.62)'); SS.hit(G, 0, 0, W, H, function () { G.menu = { kind: 'start', cur: 0 }; });
+    var rh = H < 300 ? 22 : 26, w = 196, h = 24 + CHORES.length * rh + 20, x = (W - w) / 2, y = Math.max(4, Math.round((H - h) / 2));
+    SS.frame(x, y, w, h); SS.header(x, y, w, 'CHORES', 'JUST FOR FUN');
+    SS.hit(G, x, y, w, h, function () {}, { block: true });
+    CHORES.forEach(function (ch, i) {
+      var ry = y + 23 + i * rh, on = m.cur === i;
+      R(x + 6, ry, w - 12, rh - 3, on ? P.blush : P.cell); if (on) R(x + 6, ry, 2, rh - 3, P.rose);
+      ICON[ch.id](x + 10, ry + (rh - 22) / 2 + 1);
+      txt(ch.title, x + 34, ry + (rh - 10) / 2, P.ink, 6);
+      SS.hit(G, x + 6, ry, w - 12, rh - 2, function () { m.cur = i; SS.openChore(G, ch.id); });
+    });
+    SS.backHint(x + 8, y + h - 16); SS.hit(G, x + 4, y + h - 18, 60, 16, function () { G.menu = { kind: 'start', cur: 0 }; });
+  };
+  SS.choreListPress = function (G, k) {
+    var m = G.menu, n = CHORES.length;
+    if (k === 'up') m.cur = (m.cur + n - 1) % n; if (k === 'down') m.cur = (m.cur + 1) % n;
+    if (k === 'a') SS.openChore(G, CHORES[m.cur].id); if (k === 'b') G.menu = { kind: 'start', cur: 0 }; if (k === 'start') G.closeMenu();
+  };
+})();

@@ -2,6 +2,50 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 2, 2026: the yard, part D: the eight chores (Dev)
+
+Spec 005 part D, from `mockups/minigame-v1`.
+
+### What was built
+
+- **The shared frame** (from the mockup):
+  - a header card with the job, an icon, a word and the progress bar with its percent;
+  - the spot, zoomed in;
+  - a hint and DONE at the bottom.
+  - There's no timer and no way to fail. Bigger text makes the hint a step smaller, so it never runs under DONE.
+- **The end card:**
+  - 1 to 3 sparkles: 3 for a full job, 2 from three-quarters done, 1 for less.
+  - The coins and PLAY AGAIN / BACK HOME.
+  - In Life it pays 20, 30 or 40 coins, once a real day per chore. A replay says "Already paid today", and Sandbox says "Just for fun".
+- **The eight chores:**
+  - **Mow:** drag the mower over the long grass, and mowed rows turn to light and dark stripes. Ralph leaves the yard as soon as the mower starts.
+  - **Weed:** drag each weed up and away. One stubborn weed takes two tugs.
+  - **Water:** hold the can over each drooping plant until it perks up. When it's done, every outdoor plant in her real yard is watered too.
+  - **Rake:** sweep the leaves into one pile. Louie often jumps in at the end, and the rating stays.
+  - **Shovel snow:** drag along the path to the back door, and the snow piles up at the edges.
+  - **Dishes:** scrub the grime off each of 4 plates, then tap to rinse. The stack wobbles but never falls.
+  - **Vacuum:** drag over the dust bunnies. Ralph slowly leaves the room as soon as it starts.
+  - **Fold laundry:** fold each piece twice, then onto the stack. About one time in three, Louie is asleep in the basket and has to be lifted out first.
+- **Finding them in Life:**
+  - A soft sparkle shows on a chore's spot when it's ready:
+    - the lawn, the beds and a plant, in the yard view;
+    - the kitchen sink, the middle of the house, and the laundry basket, indoors.
+  - Tapping the sparkle asks **Do it / Not now**, with the cursor on Not now.
+  - A chore is ready again after a day or a few, counted from the last time she finished it.
+  - Mowing and weeding show from spring to fall, raking in fall and shoveling in winter. Leaving one does nothing bad.
+- **Sandbox:** a **Chores** row in the Start menu lists all eight, to play any time for fun.
+- New check: `chores (spec 005 D)` in `npm run check`. It plays all eight to the end with real touches at 375 × 667 and 320 × 480, and checks the pay, replays, Done early, the cats, the Water chore, the sparkle and Not now, the seasons and the Sandbox list.
+
+### Deviations from the spec
+
+- **Dishes are ready once a day**, not after Keegan cooks. Keegan's cooking schedule is part of idle life, which isn't built yet.
+- **The vacuum sparkle sits in the middle of the ground floor**, since vacuuming has no piece of its own to sit on.
+- **Laundry needs the laundry basket placed** in the home. Without one, its sparkle doesn't show. Sandbox can still play it from the menu.
+
+### What is left
+
+- Linking the dishes to Keegan's cooking, once idle life is built.
+
 ## Dec 2, 2026: the yard, parts B and C: plants, seasons and the Garden moments (Dev)
 
 Spec 005 parts B and C, from `mockups/yard-v1` frames 2 and 3.
