@@ -15,7 +15,8 @@
     priya: { name: 'PRIYA', she: 'SHE', rel: 'The nurse with Biscuit' }
   };
   WHO['marco-jules'] = WHO.mj;
-  SS.addGigWho = function (k, o) { WHO[k] = o; };   // real people and people she made (people.js)   // their story's gigs use the visitor key (spec 008, part B)
+  SS.addGigWho = function (k, o) { WHO[k] = o; };
+  WHO.challenge = { name: 'CHALLENGE', she: 'THEY', rel: 'A client' };   // challenges (challenges.js)   // real people and people she made (people.js)   // their story's gigs use the visitor key (spec 008, part B)
   // ordinary room gigs (a Claude default pool): who, the ask, where, the room's size, floor and paper, and three likes
   var POOL = [
     { who: 'dot', ask: 'A reading corner that feels like fall', where: 'Her sunroom, by the big windows', w: 5, d: 5, floor: 'planks', paper: 'honey', likes: ['plants', 'warm', 'books'] },
@@ -80,6 +81,7 @@
     G.cam.x = h.cam.x; G.cam.y = h.cam.y; G.cam.zoom = h.cam.zoom; G.gig = null; G.sel = null; G.hold = null; G.paint = null; G.changed(true);
   }
   SS.handIn = function (G) {
+    if (G.gig && G.gig.offer.challenge) { if (!G.hold) SS.challengeHandIn(G); return; }   // a challenge's result card (challenges.js)
     var m = SS.gigMatches(G), n = m.filter(Boolean).length, hearts = Math.max(1, n), o = G.gig.offer;
     if (G.hold) return;
     var pic = { home: 'gig', f: 0, x: G.W.ax + o.w / 2, y: G.W.ay + o.d / 2, k: SS.view.k, pieces: JSON.parse(JSON.stringify(G.W.pieces)), agents: [], span: 22 * Math.max(o.w, o.d) + 30 };
@@ -97,7 +99,8 @@
     if (o.story !== undefined) SS.storyGigDone(G, o, r.hearts);
     G.toast(r.pay ? '+' + r.pay + ' COINS' : 'THANK YOU', 2200, WHO[o.who].name.charAt(0) + WHO[o.who].name.slice(1).toLowerCase() + ' will remember this. Friendship grew.');
   };
-  SS.gigQuit = function (G) { if (G.gig.outfit) { G.gig = null; G.styleGig = null; G.menu = null; } else leave(G); G.toast('GIG LEFT FOR NOW', 1600, 'Find another at the desk any time.'); };
+  SS.leaveGig = function (G) { leave(G); };
+  SS.gigQuit = function (G) { if (G.gig && G.gig.offer.challenge) { G.confirm = null; SS.challengeSaveLeave(G); return; } if (G.gig.outfit) { G.gig = null; G.styleGig = null; G.menu = null; } else leave(G); G.toast('GIG LEFT FOR NOW', 1600, 'Find another at the desk any time.'); };
 
   // ---------- drawing ----------
   var P = SS.P, R = SS.R, txt = SS.txt;
@@ -141,6 +144,7 @@
   // the banner while she designs (gig-v1, middle): who it's for, the ask, the likes ticking off, Hand in
   SS.drawGigBanner = function (G, W) {
     if (G.gig.outfit) return;   // an outfit gig has its own banner on the Style screen
+    if (G.gig.offer.challenge) return SS.drawChallengeBanner(G, W);   // a challenge's banner (challenges.js)
     var c = G.c, g = G.gig, o = g.offer, m = SS.gigMatches(G), x = 4, y = 4, w = W - 32, h = 50;
     R(x + 2, y + 3, w, h, 'rgba(34,23,31,.35)'); R(x, y, w, h, P.tray); c.strokeStyle = P.rose; c.strokeRect(x + .5, y + .5, w - 1, h - 1);
     portrait(G, o.who, x + 4, y + 4, 26, 26);
