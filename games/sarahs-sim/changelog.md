@@ -2,6 +2,53 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 2, 2026: the yard, part A: laying out the yard (Dev)
+
+Spec 005 part A, from `mockups/yard-v1`.
+
+### What was built
+
+- **Getting there:**
+  - A Yard button with a little tree, on the right of the home screen.
+  - **GO TO THE YARD** on the back door works now. It used to say Coming soon.
+  - In the yard, the tabs read HOME, STYLE and YARD, as in the mockup. HOME takes her back inside, with the view, walls and floor she left.
+- **The yard view:**
+  - The home turns half a turn, so the back yard faces her, as in the mockup.
+  - The walls go up, and the view sits on the yard a little closer in.
+  - She can still pinch, slide and turn.
+  - The view she had inside is what's saved.
+- **Five yard tabs:**
+  - Beds and planters: a raised bed, a long raised bed, a planter box, a big clay pot and a half-barrel.
+  - Paths and patio: ground to paint, a wide stone step and an outdoor rug.
+  - Fences and gates: a picket fence, a tall board fence, an iron railing, a garden gate and a low hedge.
+  - Garden decor: a birdbath with a robin, a garden bench, a bistro table and chairs, a string-light post, a garden lantern, a bird feeder and a sundial.
+  - Structures: a greenhouse with planting tables and a garden shed.
+  - Every piece has 4 to 6 swatches and works with paint mode, turning, moving, Undo and Life prices, like indoor pieces.
+- **Ground:**
+  - Pick lawn, soil, stones, gravel, brick, patio or deck on the Paths tab.
+  - Then tap or drag across the yard to paint it. Tap the card again to stop.
+  - Ground only goes outside the house. Undo takes it back, and it's saved with each home.
+- **Indoors or out:**
+  - Yard pieces stand only on open ground ("IT GOES OUTSIDE, IN THE YARD").
+  - Pots, planters, the bench, the bistro set and the lantern can go indoors too.
+  - Indoor furniture can't go in the yard.
+  - A room built over a yard piece sends it to storage, so nothing is lost.
+- **The Philly yard** starts as a plain lawn with a tall board fence down the far side. The fence is added the first time she goes out, as ordinary pieces she can move or put away.
+- New check: `the yard (spec 005 A)` in `npm run check`, at 375 × 667 and 320 × 480. It covers a real tap and a real drag painting the ground. The old check that "GO TO THE YARD" says Coming soon now expects the yard.
+
+### Deviations from the spec
+
+- **The Yard button sits in the right-hand column** with the view buttons. The home screen has no room for a fourth tab next to HOME, STYLE and BUILD. In the yard, the third tab reads YARD, as in the mockup.
+- **Ground is free in Life mode.** The bible prices floors and walls, but not yard ground. The yard pieces cost coins like other pieces.
+- **The fence runs down one side only.** The mockup's near sides are open so the yard can be seen. A fence across the near edge hid the whole yard in the turned view.
+
+### What is left
+
+- **The cats in the yard:** napping in the sun and watching birds. Sarah and the cats still only walk indoors.
+- **The upper floors and roof seen from the yard.** The yard view shows the ground floor only, like the Build screen.
+- **The greenhouse as a walk-in room.** For now it's a placed piece with planting tables. Planting in it comes with part B.
+- **Seeds, plants, water, seasons and moments** (parts B and C), then **the chores** (part D).
+
 ## Dec 2, 2026: Build, doors, windows, floors, papers, upper floors and stairs (Dev)
 
 Spec 004, parts C, D and E (build order steps 2 and 3), from `build-v1`.

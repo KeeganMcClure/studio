@@ -56,7 +56,7 @@
     if ((x + y * 2) % 3 === 0) line(c, P(x, y, Z), P(x, y + 1, Z), ln);
   }
   SS.FLOOR_KINDS = ['planks', 'oak', 'walnut', 'herringbone', 'check', 'hex', 'tile', 'carpet', 'cork', 'stone'];
-  function drawGround(c, W, t, look) { // the lot: grass with a little winter frost, the path to the front, the yard behind
+  function drawGround(c, W, t, look, ground) { // the lot: grass with a little winter frost, the path to the front, the yard behind
     var n = W.lot;
     poly(c, [P(0, 0), P(n, 0), P(n, n), P(0, n)], '#8bbd73');
     for (var i = 0; i < n; i++) for (var j = 0; j < n; j++) {
@@ -64,6 +64,7 @@
       if ((i * 7 + j * 3) % 5 === 0) { var p = P(i + .5, j + .5); R(c, p[0], p[1], 2, 1, '#79a964'); R(c, p[0] + 1, p[1] - 1, 1, 1, '#b9e0a2'); }
       if (look && look.snow && (i * 5 + j * 11) % 4 === 0) { var s = P(i + .3, j + .6); R(c, s[0], s[1], 3, 1, 'rgba(244,241,251,.8)'); }
     }
+    if (ground && SS.drawYardGround) SS.drawYardGround(c, W, ground, P, poly, look);   // the yard's soil, paths and patio (spec 005, part A)
     // the front path from the door to the street
     var ax = W.ax, ay = W.ay;
     for (var y = ay + W.home.d; y < n; y++) poly(c, [P(ax + 1, y), P(ax + 2, y), P(ax + 2, y + 1), P(ax + 1, y + 1)], y % 2 ? '#e3d3bf' : '#d6c3ab');
@@ -300,11 +301,11 @@
     var hits = [];
     // the ground, the floor below (dimmed) and this floor's tiles only change when something is placed or the view
     // changes, so they're drawn once into a layer and reused (o.version counts changes to the home)
-    var key = [F, o.version, look.snow ? 1 : 0, W.pieces.length, SS.view.k, o.walls].join('|');
+    var key = [F, o.version, look.snow ? 1 : 0, W.pieces.length, SS.view.k, o.walls, o.ground ? JSON.stringify(o.ground).length : 0].join('|');
     if (BASE.key !== key) {
       var b = BASE.cv || (BASE.cv = document.createElement('canvas')); b.width = WORLD[0]; b.height = WORLD[1];
       var bc = b.getContext('2d'); bc.setTransform(1, 0, 0, 1, OFF[0], OFF[1]);
-      drawGround(bc, W, 0, look);
+      drawGround(bc, W, 0, look, o.ground);
       if (F > 0) {
         // every floor below, with its walls always up, so the home reads as one solid building under the floor she's on, and
         // nothing of the rooms below shows through, whatever the walls button says for this floor (Keegan, Nov 29; Nov 26: an

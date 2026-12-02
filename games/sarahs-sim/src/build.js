@@ -77,6 +77,7 @@
   // going to another home: her own home (and everyone in it) waits as it was, like a gig (gig.js)
   SS.goHome = function (G, id) {
     var S = G.save; if (G.gig || id === S.home) return;
+    if (G.yard) SS.leaveYard(G);
     G.hold = null; G.sel = null; G.paint = null; G.bubble = null; G.meters = null; G.build.wall = null; G.build.drag = null;
     G.changed(true);
     var keep = { floor: G.floor, view: SS.view.k, undo: G.undo, cam: { x: G.cam.x, y: G.cam.y, zoom: G.cam.zoom }, walls: G.walls };
@@ -361,7 +362,7 @@
   }
 
   // ---------- applying a change ----------
-  var STRUCT = { OUTSIDE: 1, WALL: 1, 'NEEDS A WALL': 1, 'NEEDS A WINDOW': 1, STAIRS: 1, 'NO SPOT': 1 };
+  var STRUCT = { OUTSIDE: 1, OUTDOORS: 1, WALL: 1, 'NEEDS A WALL': 1, 'NEEDS A WINDOW': 1, STAIRS: 1, 'NO SPOT': 1 };
   function candOf(p) { return p.wall ? { id: p.id, f: p.f, wall: p.wall, side: p.side } : { id: p.id, f: p.f, x: p.x, y: p.y, r: p.r || 0 }; }
   function stash(G, W, p, out) { W.stacked(p).forEach(function (q) { stash(G, W, q, out); }); out.push({ id: p.id, sw: p.sw || 0, colors: p.colors, pats: p.pats, props: p.props, paid: p.paid }); }
   // the new data becomes the home: the world is rebuilt, pieces that no longer fit go to storage, everyone stands somewhere
@@ -442,6 +443,7 @@
   var LATER = {};
   SS.TRAY_H.build = 92;
   SS.enterBuild = function (G) {
+    if (G.yard) SS.leaveYard(G);
     if (G.gig) { G.toast('GIGS ARE FOR DECORATING', 1600, 'Their walls stay as they are.'); return; }
     if (G.hold && G.cancelHold) G.cancelHold(false);
     G.deselect(); G.bubble = null; G.meters = null; G.focus = null;
