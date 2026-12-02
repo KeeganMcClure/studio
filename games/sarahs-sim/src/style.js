@@ -246,7 +246,8 @@
     o[d.slot] = { id: d.id, sw: 0 }; if (d.start) for (var sk in d.start) o[d.slot][sk] = JSON.parse(JSON.stringify(d.start[sk]));   // a piece from their photos starts in its real pattern
     if (d.slot === 'dress') { delete o.top; delete o.bottom; }
     if (d.slot === 'top' || d.slot === 'bottom') delete o.dress;
-    if (G.menu && G.menu.kind === 'style') G.menu.happy = performance.now();
+    if (G.menu && G.menu.kind === 'style') { G.menu.happy = performance.now(); if (!G.styleGig) SS.moment(G, 'outfit'); }
+    if (who === 'sarah' && d.id === 'orange-rocks-tee') SS.moment(G, 'orange-rocks');   // the memory book: the ORANGE ROCKS tee, worn
     G.changed(true); return 'on';
   };
   SS.setHair = function (G, who, style, shade) {
@@ -260,7 +261,7 @@
   SS.FIG_SIZE = [52, 124];
   // ---------- part C and D: changing a worn piece (free in Life: only the pieces cost coins) ----------
   function worn(G, who, slot) { return SS.outfitOf(G, who)[slot] || null; }
-  function changedLook(G) { if (G.menu && G.menu.kind === 'style') G.menu.happy = performance.now(); G.changed(true); }
+  function changedLook(G) { if (G.menu && G.menu.kind === 'style') { G.menu.happy = performance.now(); if (!G.styleGig) SS.moment(G, 'outfit'); } G.changed(true); }
   // a swatch swaps the whole piece: its paint and patterns go (spec 002, part C)
   SS.setSwatch = function (G, who, slot, i) { var w = worn(G, who, slot); if (!w) return; w.sw = i; delete w.colors; delete w.pats; changedLook(G); };
   SS.paintPart = function (G, who, slot, part, hex) { var w = worn(G, who, slot); if (!w) return; (w.colors = w.colors || {})[part] = hex; if (SS.useColor) SS.useColor(hex); changedLook(G); };
@@ -1000,9 +1001,9 @@
     if (G.styleGig) drawOutfitBanner(G, W);
     else hit(G, W / 2 - nw / 2 - 4, cy - 2, nw + 8, 19, function () { m.list = !m.list; m.listCur = Math.max(0, SS.styleWho(G).indexOf(m.who)); });
     R(W - 56, cy, 22, 15, '#fff6ea'); R(W - 56, cy + 14, 22, 1, P.trayEdge); SS.heart(W - 48, cy + 5, P.rose);
-    hit(G, W - 58, cy - 2, 24, 19, function () { G.toast('OUTFIT FAVORITES COME NEXT', 1700, 'Saving a look and its picture come in the next outfits part.'); });
+    hit(G, W - 58, cy - 2, 24, 19, function () { if (!G.styleGig) { m.favs = { cur: 0 }; m.list = false; } else G.toast('IT\'S DOT\'S LOOK', 1400, 'Favorites are for your own people.'); });
     R(W - 30, cy, 22, 15, '#fff6ea'); R(W - 30, cy + 14, 22, 1, P.trayEdge); R(W - 24, cy + 5, 10, 7, P.ink); R(W - 21, cy + 3, 4, 2, P.ink); R(W - 21, cy + 6, 4, 4, '#fff6ea'); R(W - 20, cy + 7, 2, 2, P.ink);
-    hit(G, W - 32, cy - 2, 24, 19, function () { G.toast('THE STYLE CAMERA COMES NEXT', 1700, 'For now, the camera in the menu takes the home.'); });
+    hit(G, W - 32, cy - 2, 24, 19, function () { SS.styleSnap(G); });
     // ---------- the wardrobe tray ----------
     var y = trayTop; R(0, y - 2, W, 2, 'rgba(59,36,48,.25)'); R(0, y, W, SS.STYLE_TRAY, P.tray); R(0, y, W, 1, '#fffaf3');
     ['HOME', 'STYLE'].forEach(function (s, i) { var tx = 6 + i * 52; R(tx, y + 4, 48, 12, i === 1 ? P.rose : P.trayEdge); if (i === 1) R(tx, y + 4, 48, 1, P.roseHi); txt(s, tx + 24, y + 6, i === 1 ? '#fff' : P.ink, 8, 'center'); hit(G, tx, y + 2, 48, 16, function () { if (i === 0) SS.closeStyle(G); }); });
@@ -1039,7 +1040,116 @@
     }
     SS.drawStyleDrag(G);
     if (m.list) drawNameList(G, W, cy + 17);
+    if (m.favs) drawOutfitFavs(G, W, H);
+    if (m.shot) SS.drawShot(G, W, H, m.shot, function () { m.shot = null; });
   };
+  // ---------- part E: outfit favorites and the Style camera (spec 002; bible, Play, Keeping designs; favorites-v1 frame 3) ----------
+  // The heart saves the whole outfit (every piece, color, pattern, print and the hairstyle) as a favorite, kept once for the whole
+  // game with the room favorites (ss.favorites). Picking one puts it on whoever is on the Style screen, in any home and any mode.
+  var OUT_NAMES = ['Cozy Sunday', 'Lazy morning', 'Date night', 'Market day', 'Sunny stroll', 'Snow day', 'Movie night', 'Garden day', 'Brunch', 'Night out'];
+  function rawLook(G, who) { var p = SS.madePeople(G).filter(function (q) { return q.id === who; })[0]; return JSON.parse(JSON.stringify(LOOKS[who] || (who === 'draft' && G.menu && G.menu.p ? G.menu.p.look : null) || (who === 'guest' && G.styleGig ? G.styleGig.look : null) || (p ? p.look : LOOKS.sarah))); }
+  SS.saveOutfit = function (G, who, name) {
+    var o = SS.outfitOf(G, who), all = SS.favorites(), used = all.map(function (f) { return f.name; }), nm = name || '';
+    for (var i = 0; !nm || used.indexOf(nm) >= 0; i++) nm = OUT_NAMES[i % OUT_NAMES.length] + (i >= OUT_NAMES.length ? ' ' + (Math.floor(i / OUT_NAMES.length) + 1) : '');
+    var fav = { kind: 'outfit', name: nm, who: SS.personName(G, who), whoId: who, outfit: JSON.parse(JSON.stringify(o)), look: rawLook(G, who), H: SS.hairColors(G, who).slice(), made: Date.now() };
+    all.push(fav); SS.saveFavs(all);
+    SS.moment(G, 'favorite'); SS.moment(G, 'outfit');
+    return fav;
+  };
+  // the pieces in a favorite she doesn't own yet, and their total (Life; spec 006)
+  SS.outfitCost = function (G, fav) {
+    if (G.mode !== 'life' || G.styleGig) return { cost: 0, ids: [] };
+    var have = owned(G), ids = [], cost = 0;
+    SS.WEAR_SLOTS.forEach(function (k) { var w = fav.outfit[k], d = w && BYID[w.id]; if (d && have.indexOf(d.id) < 0 && ids.indexOf(d.id) < 0) { ids.push(d.id); cost += d.price; } });
+    return { cost: cost, ids: ids };
+  };
+  // put a favorite on someone. how: 'buy' pays for what she doesn't own; 'owned' leaves those pieces off. Sarah keeps her ginger,
+  // and anyone keeps their own hairstyle if the favorite's isn't one of theirs (Sarah's four, Keegan's three)
+  SS.applyOutfit = function (G, who, fav, how) {
+    var o = SS.outfitOf(G, who), src = JSON.parse(JSON.stringify(fav.outfit)), cost = SS.outfitCost(G, fav);
+    if (cost.cost && how === 'buy') { if ((G.save.coins || 0) < cost.cost) { G.toast('NOT ENOUGH COINS', 2000, 'These pieces are ' + cost.cost + ' coins and you have ' + (G.save.coins || 0) + '.'); return false; } G.save.coins -= cost.cost; cost.ids.forEach(function (id) { owned(G).push(id); }); }
+    else if (cost.cost) SS.WEAR_SLOTS.forEach(function (k) { if (src[k] && cost.ids.indexOf(src[k].id) >= 0) delete src[k]; });
+    var hair = hairOf(who).indexOf(src.hair) >= 0 ? src.hair : o.hair, shade = o.shade;
+    Object.keys(o).forEach(function (k) { delete o[k]; }); for (var k in src) o[k] = src[k];
+    o.hair = hair; if (who === 'sarah') delete o.shade; else if (src.shade === undefined && shade !== undefined) o.shade = shade;
+    if (G.menu && G.menu.kind === 'style') { G.menu.happy = performance.now(); G.menu.edit = null; }
+    G.changed(true); SS.moment(G, 'outfit'); if (who === 'sarah' && o.top && o.top.id === 'orange-rocks-tee') SS.moment(G, 'orange-rocks');
+    return true;
+  };
+  // pick a favorite for someone: in Life, the price of what she doesn't own comes first
+  SS.useOutfit = function (G, who, i) {
+    var fav = SS.favorites()[i]; if (!fav || fav.kind !== 'outfit') return;
+    var cost = SS.outfitCost(G, fav), go = function (how) { if (SS.applyOutfit(G, who, fav, how)) G.toast(fav.name.toUpperCase(), 1600, 'On ' + SS.personName(G, who).charAt(0) + SS.personName(G, who).slice(1).toLowerCase() + '.'); };
+    if (cost.cost) G.confirm = { title: 'SOME AREN\'T YOURS YET', text: 'The pieces you don\'t own cost ' + cost.cost + ' coins. Buy them all, or wear only what you own?', options: ['ONLY MINE', 'BUY ALL'], cur: 0, pick: function (j) { go(j === 1 ? 'buy' : 'owned'); } };
+    else go();
+  };
+  // a favorite's picture: the person in the outfit, in front of the mirror room (cached)
+  var FPIC = {};
+  SS.outfitPicture = function (fav, w, h) {
+    var k = fav.made + ':' + fav.name + ':' + JSON.stringify(fav.outfit).length + ':' + w + 'x' + h; if (FPIC[k]) return FPIC[k];
+    var cv = document.createElement('canvas'); cv.width = w; cv.height = h; var c = cv.getContext('2d'); c.imageSmoothingEnabled = false;
+    c.fillStyle = '#f3d2c4'; c.fillRect(0, 0, w, h); for (var i = 0; i < w; i += 8) { c.fillStyle = '#efc8b9'; c.fillRect(i, 0, 4, h); }
+    c.fillStyle = '#d39a66'; c.fillRect(0, h - 8, w, 8);
+    if (fav.whoId === 'sarah' || fav.whoId === 'keegan') SS.person(c, fav.whoId, Math.round(w / 2), h - 2, { look: SS.wearDesc(fav.outfit, fav.H, fav.whoId) });   // their own map sprite, crisp (people-v1)
+    else { var fig = SS.figureRaw(fav.look, fav.outfit, fav.H, 0, 0), fh = Math.min(124, (h - 2) * 2); c.drawImage(fig, 0, 0, 52, fh, Math.round(w / 2 - 13), 1, 26, fh / 2); }   // a made person: the big figure at half size, head to knee
+    if (Object.keys(FPIC).length > 60) FPIC = {};
+    return (FPIC[k] = cv);
+  };
+  // the Style camera: a clean picture of the person in the mirror view, no tray or buttons (part E), kept like a room picture
+  SS.styleSnap = function (G) {
+    var m = G.menu, W = G.W0, top = 20, bottom = G.H - SS.STYLE_TRAY, cv = document.createElement('canvas'); cv.width = W; cv.height = bottom - top;
+    var c = cv.getContext('2d'); c.imageSmoothingEnabled = false; c.translate(0, -top);
+    var fl = backdrop(c, W, 0, bottom, G.t), img = SS.figure(G, m.who, m.face, G.t), fx = Math.round(W / 2 - FIG_W / 2), fy = fl + 22 - FIG_H + 4;
+    if (m.face === 3) { c.save(); c.translate(fx + FIG_W, fy); c.scale(-1, 1); c.drawImage(img, 0, 0); c.restore(); } else c.drawImage(img, fx, fy);
+    var out = document.createElement('canvas'); out.width = cv.width * 3; out.height = cv.height * 3; var oc = out.getContext('2d'); oc.imageSmoothingEnabled = false; oc.drawImage(cv, 0, 0, out.width, out.height);
+    var small = document.createElement('canvas'), k = Math.min(1, 140 / cv.width); small.width = Math.round(cv.width * k); small.height = Math.round(cv.height * k); var sc2 = small.getContext('2d'); sc2.imageSmoothingEnabled = false; sc2.drawImage(cv, 0, 0, small.width, small.height);
+    var nm = SS.personName(G, m.who), shot = { img: out, small: small.toDataURL('image/png'), t0: performance.now(), date: SS.now().getTime(), saved: null, name: nm.charAt(0) + nm.slice(1).toLowerCase() + '\'s outfit' };
+    m.shot = shot; SS.keepShot(G, shot, nm + '-outfit');
+    return shot;
+  };
+  // the heart in Style: a card with Save this outfit and the outfit favorites to put on (favorites-v1 frame 3's tiles)
+  function drawOutfitFavs(G, W, H) {
+    var c = G.c, m = G.menu, F = m.favs, R = SS.R, txt = SS.txt, hit = SS.hit, all = SS.favorites();
+    var items = all.map(function (f, i) { return { fav: f, i: i }; }).filter(function (q) { return q.fav.kind === 'outfit'; });
+    items.unshift({ save: true });
+    var w = 200, tileH = 62, rows = Math.max(1, Math.min(3, Math.floor((H - 130) / (tileH + 6)))), per = rows * 2, h = 22 + rows * (tileH + 6) + 24, x = (W - w) / 2, y = Math.max(4, Math.round((H - h) / 2) - 6);
+    var pages = Math.max(1, Math.ceil(items.length / per)); F.cur = Math.max(0, Math.min(F.cur, items.length - 1)); F.page = Math.floor(F.cur / per);
+    R(0, 0, W, H, 'rgba(34,18,28,.62)'); hit(G, 0, 0, W, H, function () { m.favs = null; });
+    SS.frame(x, y, w, h); SS.header(x, y, w, 'OUTFITS', 'EVERY MODE'); hit(G, x, y, w, h, function () {});
+    var gy = y + 22, gw = (w - 18) / 2;
+    items.slice(F.page * per, F.page * per + per).forEach(function (it, j) {
+      var k2 = F.page * per + j, tx = x + 6 + (j % 2) * (gw + 6), ty = gy + Math.floor(j / 2) * (tileH + 6), sel = k2 === F.cur;
+      if (it.save) {
+        c.strokeStyle = P.rose; c.setLineDash([3, 2]); c.strokeRect(tx + .5, ty + .5, gw - 1, tileH - 1); c.setLineDash([]);
+        R(tx + gw / 2 - 1, ty + 14, 3, 13, P.rose); R(tx + gw / 2 - 6, ty + 19, 13, 3, P.rose);
+        txt('SAVE THIS', tx + gw / 2, ty + 34, P.rose, 5, 'center'); txt('OUTFIT', tx + gw / 2, ty + 42, P.rose, 5, 'center');
+        if (sel) { c.strokeStyle = P.roseSh; c.lineWidth = 2; c.strokeRect(tx - 1, ty - 1, gw + 2, tileH + 2); c.lineWidth = 1; }
+        hit(G, tx, ty, gw, tileH, function () { F.cur = k2; saveFromStyle(G); });
+        return;
+      }
+      R(tx, ty, gw, tileH, sel ? '#fde3ea' : P.cell); if (sel) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(tx, ty, gw, tileH); c.lineWidth = 1; }
+      c.drawImage(SS.outfitPicture(it.fav, Math.round(gw - 6), 36), tx + 3, ty + 3);
+      txt(it.fav.name.toUpperCase().slice(0, 18), tx + 3, ty + 43, P.ink, 4); txt(it.fav.who, tx + 3, ty + 52, P.soft, 4);
+      hit(G, tx, ty, gw, tileH, function () { F.cur = k2; m.favs = null; SS.useOutfit(G, m.who, it.i); });
+    });
+    if (pages > 1) SS.vt((F.page + 1) + ' / ' + pages, x + w - 10, y + h - 15, P.soft, 10, 'right');
+    SS.backHint(x + 8, y + h - 16); hit(G, x + 4, y + h - 18, 60, 16, function () { m.favs = null; });
+    txt('PICK TO PUT IT ON', x + w - 8, y + h - 13, P.soft, 4, 'right');
+  }
+  function saveFromStyle(G) {
+    var m = G.menu, fav = SS.saveOutfit(G, m.who);
+    var nm = null; try { if (!navigator.webdriver && window.prompt) nm = window.prompt('Name this outfit', fav.name); } catch (e) {}
+    if (nm && nm.trim()) { var all = SS.favorites(); all[all.length - 1].name = nm.trim().slice(0, 24); SS.saveFavs(all); }
+    m.favs = null; G.toast('SAVED TO FAVORITES', 1800, (nm && nm.trim()) || fav.name);
+  }
+  function outfitFavsPress(G, k) {
+    var m = G.menu, F = m.favs, n = SS.favorites().filter(function (f) { return f.kind === 'outfit'; }).length + 1;
+    if (k === 'b' || k === 'start') { m.favs = null; return; }
+    if (k === 'left') F.cur = Math.max(0, F.cur - 1); if (k === 'right') F.cur = Math.min(n - 1, F.cur + 1);
+    if (k === 'up') F.cur = Math.max(0, F.cur - 2); if (k === 'down') F.cur = Math.min(n - 1, F.cur + 2);
+    if (k === 'a') { if (F.cur === 0) saveFromStyle(G); else { var list = SS.favorites().map(function (f, i) { return { f: f, i: i }; }).filter(function (q) { return q.f.kind === 'outfit'; }); m.favs = null; SS.useOutfit(G, m.who, list[F.cur - 1].i); } }
+  }
+
   // ---------- the piece, paint and print trays (parts C and D; mockups/style-v1 frames 2 and 3) ----------
   // which worn piece is under a point on the big figure (its own rows: cap, top or coat or dress, bottom, shoes)
   function slotAt(o, y) {
@@ -1059,7 +1169,7 @@
   var PRINT_INKS = ['#fff8ee', '#3b2430', '#e46f8b', '#7fa7a0', '#f3d38a', '#4f6a9e', '#c8a6d8'];   // style-v1, the print tray's letter colors
   function drawEdit(G, W, y) {
     var c = G.c, m = G.menu, e = m.edit, R = SS.R, txt = SS.txt, hit = SS.hit, o = SS.outfitOf(G, m.who), w = o[e.slot], d = BYID[w.id], parts = SS.partsOf(d);
-    hit(G, W - 70, y + 2, 66, 16, function () { G.toast('OUTFIT FAVORITES COME NEXT', 1700, 'Saving a look comes in the next outfits part.'); });
+    hit(G, W - 70, y + 2, 66, 16, function () { if (!G.styleGig) m.favs = { cur: 0 }; });
     SS.heart(W - 62, y + 7, P.roseHi); txt('FAVORITE', W - 6, y + 7, P.soft, 6, 'right');
     var main = SS.partRamp(o, e.slot, parts[0]);
     if (e.mode === 'piece') {
@@ -1170,6 +1280,8 @@
   SS.stylePress = function (G, k) {
     var m = G.menu, list = SS.styleCards(G, m.who, m.tab);
     if (m.list) { var ppl = SS.styleWho(G); if (k === 'up') m.listCur = (m.listCur + ppl.length - 1) % ppl.length; if (k === 'down') m.listCur = (m.listCur + 1) % ppl.length; if (k === 'a') pickWho(G, ppl[m.listCur]); if (k === 'b' || k === 'start') m.list = false; return; }
+    if (m.shot) { if (k === 'a' || k === 'b') m.shot = null; return; }
+    if (m.favs) { outfitFavsPress(G, k); return; }
     if (m.edit) { editPress(G, k); return; }
     if (k === 'b' || k === 'start') { SS.closeStyle(G, k === 'b'); return; }
     if (k === 'select') { SS.spinStyle(G, 1); return; }

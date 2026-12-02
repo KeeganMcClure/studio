@@ -190,18 +190,22 @@
   var P = SS.P;
   function rows(G) { return SS.styleWho(G).concat(['new']); }
   SS.openPeople = function (G) { G.menu = { kind: 'people', cur: 0 }; };
-  function pickRow(G, i) { var r = rows(G)[i]; if (r === 'new') SS.openCreator(G); else SS.openStyle(G, r); }
+  function pickRow(G, i) {
+    var r = rows(G)[i], fav = G.menu && G.menu.outfit;   // an outfit favorite picked first: it goes on the person she picks (spec 002 E)
+    if (r === 'new') { SS.openCreator(G); return; }
+    SS.openStyle(G, r); if (fav !== undefined && SS.useOutfit) SS.useOutfit(G, r, fav);
+  }
   SS.peoplePress = function (G, k) {
     var m = G.menu, n = rows(G).length;
     if (k === 'up') m.cur = (m.cur + n - 1) % n; if (k === 'down') m.cur = (m.cur + 1) % n;
-    if (k === 'a') pickRow(G, m.cur); if (k === 'b') G.menu = { kind: 'start', cur: 1 }; if (k === 'start') G.menu = null;
+    if (k === 'a') pickRow(G, m.cur); if (k === 'b') G.menu = m.outfit !== undefined ? { kind: 'fav', tab: 'outfits', page: 0, cur: 0 } : { kind: 'start', cur: 1 }; if (k === 'start') G.menu = null;
   };
   SS.drawPeople = function (G, W, H) {
     var c = G.c, m = G.menu, R = SS.R, txt = SS.txt, hit = SS.hit, list = rows(G);
     R(0, 0, W, H, 'rgba(34,18,28,.62)'); hit(G, 0, 0, W, H, function () { G.menu = null; });
     var per = H < 300 ? 5 : 6, top = Math.floor(Math.min(m.cur, list.length - 2) / per) * per, shown = list.slice(top, top + per);
     var w = 204, rh = 28, h = 24 + shown.length * rh + 22, x = (W - w) / 2, y = Math.max(4, Math.round((H - h) / 2) - 6);
-    SS.frame(x, y, w, h); SS.header(x, y, w, 'PEOPLE', G.mode === 'life' ? 'LIFE' : 'SANDBOX');
+    SS.frame(x, y, w, h); SS.header(x, y, w, m.outfit !== undefined ? 'WHO WEARS IT?' : 'PEOPLE', G.mode === 'life' ? 'LIFE' : 'SANDBOX');
     hit(G, x, y, w, h, function () {}, { block: true });
     shown.forEach(function (who, j) {
       var i = top + j, cx = x + 6, cy = y + 23 + j * rh, on = m.cur === i;

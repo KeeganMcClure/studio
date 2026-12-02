@@ -2,6 +2,55 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 2, 2026: outfit favorites and the Style camera (Dev)
+
+Spec 002, part E, with `mockups/favorites-v1` frame 3. That finishes spec 002 except the sleep outfit (below).
+
+### What was built
+
+- **The heart in Style** opens a card of outfits:
+  - **SAVE THIS OUTFIT** keeps the whole look as a favorite:
+    - every piece, color, pattern and print, and the hairstyle;
+    - a short default name like "Cozy Sunday", which she can change in the phone's text box.
+  - **Any saved look** goes straight onto whoever is on the Style screen.
+  - The piece tray's FAVORITE opens the same card.
+- **Favorites, Outfits tab** (Start, then Favorites), as `favorites-v1` frame 3:
+  - each look on its person in front of the mirror room, with its name and who it was saved on;
+  - "PICK, THEN A PERSON": she picks a look, then the People list asks WHO WEARS IT?, and Style opens on that person wearing it.
+- **Favorites work across the whole game:** they're kept once with the room favorites, in every home and mode, on anyone.
+  - On Sarah, a look keeps her ginger.
+  - Anyone keeps their own hairstyle if the look's isn't one of theirs (Sarah's four, Keegan's three).
+- **In Life,** pieces she doesn't own show their total price first: BUY ALL pays for them, and ONLY MINE leaves them off.
+- **The Style camera:** a clean picture of the person in the mirror room, with no tray, bar or buttons.
+  - It goes to her phone through the share sheet, and a small copy goes into the memory book's Photos, like a room picture.
+  - "Keegan's outfit" and the date show under the print.
+- **Memory book moments that now happen:**
+  - First outfit designed: the first change she makes in Style.
+  - The ORANGE ROCKS tee, worn: Sarah puts it on.
+  - First favorite saved also counts an outfit.
+
+### What's left
+
+- The sleep outfit for spec 006 (spec 002, part F, *Claude default*): pajamas now exist, so it's ready to build with Life's late-night idle life.
+
+### Checks
+
+- `npm run check` passes, with a new section:
+  - the heart keeps every color, pattern and the hairstyle;
+  - a look saved on Sarah goes onto Keegan and a made person in Life (the spec's Done when);
+  - Sarah keeps her ginger, and hairstyles that aren't someone's own stay off;
+  - Only mine and Buy all in Life;
+  - the Style picture has no tray, goes into the book, and A closes it;
+  - the ORANGE ROCKS moment fires;
+  - the Outfits tab, then WHO WEARS IT?, then Style on them, and it fits the screen.
+- **Two real bugs, found and fixed while building:**
+  - two looks saved in the same instant showed the same picture, because the picture was kept by save time only;
+  - the earlier outfits check reloaded the page and could fail at random, like the reloads found in the Dec 1 sweep. It now reopens from storage.
+
+### Changes from the mockup
+
+- The tiles show Sarah and Keegan as their crisp map sprites (`people-v1`) rather than a shrunken big figure, which blurred at that size. A made person shows the big figure at half size, head to knee.
+
 ## Dec 2, 2026: the whole wardrobe, all 60 pieces (Dev)
 
 Spec 002, build order step 2: the rest of the bible's Clothing list. Keegan asked on Dec 2 for the next parts to be built back to back, with his playtest at the end.
