@@ -44,7 +44,7 @@ Spec 001, part G (Keegan's picks, Nov 29). These are small changes to existing s
 
 ### Changes from the spec
 
-- **Two tabs called Storage:** the catalog already has a Storage tab for dressers and cabinets, so the new one is labeled "STORAGE: PUT AWAY". The Designer may want a different name.
+- **Two tabs called Storage:** the catalog already has a Storage tab for dressers and cabinets, so the new one is labeled "STORAGE: PUT AWAY". Keegan's call, Nov 30: keep both names.
 - **Clear room's button** sits at the top right of the catalog tray, where the piece count was. With nothing picked, that's the tray she sees.
 
 ## Nov 29, 2026: sitting, rebuilt from sit-v1 (Dev)
