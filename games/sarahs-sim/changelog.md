@@ -2,6 +2,32 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 2, 2026: visitors, part D: real friends and family, and people she makes (Dev)
+
+Spec 008 part D. Built on placeholders (Keegan's call, Dec 2): the real people, with their names, photos and chat lines, go in the private data file at the final build (spec 007, Privacy). Nothing real is in the repo.
+
+### What was built
+
+- **Real friends and family are rows in the private data.** Each row has a name, a few words for the knock card, a look and outfit in the Creator's shape, their own chat lines and an optional gift line. The placeholder file explains the shape, with 2 dummy people.
+- **They visit in Life like anyone else:**
+  - a knock with their face, a short chat from their own lines, and a small gig of theirs;
+  - no four-part story, as a Claude default (a story can be added once Keegan writes one);
+  - they drop by on their own now and then, after the neighbors' story visits.
+  - Sarah's mom can be one of the rows.
+- **People she makes in the Creator** visit the same way once they live in a home she built, with chats from a general pool and a small gig.
+- **They're drawn as their full Style figure** in the front hall, on the knock and on their gig cards. Their small gigs (a reading spot, a guest corner, a breakfast nook) also show up at Keegan's desk.
+- New check: `real people (spec 008 D)` in `npm run check`.
+- Fixed along the way: "Every neighbor's story" now counts the four neighbors only, not every visitor.
+
+### Deviations from the spec
+
+- **Real people and made people don't come to parties yet.** Only Sarah, Keegan and the neighbors have small map figures that walk around the home. People drawn from a Creator look need those first.
+
+### What is left
+
+- Keegan's real list, with a photo or notes for each person, put into `src/private.js` (git ignores it) in the shape in `private.example.js`.
+- Map figures for real and made people, so they can come to parties.
+
 ## Dec 2, 2026: the sleep outfit (Dev)
 
 Spec 002 part F's sleep outfit, used by spec 006's late night.
