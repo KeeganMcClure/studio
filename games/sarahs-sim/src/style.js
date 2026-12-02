@@ -185,8 +185,13 @@
   var TABS = SS.STYLE_TABS = ['hair', 'tops', 'bottoms', 'dresses', 'shoes', 'extras', 'ours', 'holiday'];
   var TAB_NAMES = { hair: 'HAIR', tops: 'TOPS', bottoms: 'BOTTOMS', dresses: 'DRESSES', shoes: 'SHOES', extras: 'EXTRAS', ours: 'OURS: FROM OUR PHOTOS', holiday: 'HOLIDAY' };
   // hairstyles: Sarah's four (bible, Homes and people), Keegan's buzz cut; the Creator's full list comes with spec 003
-  var SHORT = { pinned: 'PINNED', bob: 'BOB', curls: 'CURLS', pony: 'PONY', buzz: 'BUZZ', crop: 'CROP', bald: 'BALD', straight: 'LONG', afro: 'AFRO', braids: 'BRAIDS', bun: 'BUN', locs: 'LOCS' };
-  var HAIR = SS.HAIRSTYLES = { pinned: 'PINNED UP', bob: 'LOOSE BOB', curls: 'LONG CURLS', pony: 'PONYTAIL', buzz: 'BUZZ CUT', crop: 'SHORT CROP', bald: 'BALD', straight: 'LONG STRAIGHT', afro: 'AFRO', braids: 'TWO BRAIDS', bun: 'HIGH BUN', locs: 'LOCS' };
+  var SHORT = { pinned: 'PINNED', bob: 'BOB', curls: 'CURLS', pony: 'PONY', buzz: 'BUZZ', crop: 'CROP', bald: 'BALD', straight: 'LONG', afro: 'AFRO', braids: 'BRAIDS', bun: 'BUN', locs: 'LOCS',
+    pixie: 'PIXIE', shag: 'SHAG', wavybob: 'WAVY', sidepart: 'PART', curlytop: 'CURLY', twists: 'TWISTS', spacebuns: 'BUNS', halfup: 'HALF', topknot: 'KNOT', waves: 'WAVES', fade: 'FADE', headband: 'BAND' };
+  var HAIR = SS.HAIRSTYLES = { pinned: 'PINNED UP', bob: 'LOOSE BOB', curls: 'LONG CURLS', pony: 'PONYTAIL', buzz: 'BUZZ CUT', crop: 'SHORT CROP', bald: 'BALD', straight: 'LONG STRAIGHT', afro: 'AFRO', braids: 'TWO BRAIDS', bun: 'HIGH BUN', locs: 'LOCS',
+    pixie: 'PIXIE CUT', shag: 'SHAG', wavybob: 'WAVY BOB', sidepart: 'SIDE PART', curlytop: 'CURLY TOP', twists: 'TWISTS', spacebuns: 'SPACE BUNS', halfup: 'HALF UP', topknot: 'TOP KNOT', waves: 'LONG WAVES', fade: 'FADE', headband: 'CURLS AND BAND' };
+  // the rest of the 24 hairstyles (spec 003 build order step 2) are drawn on the shape of one of the first twelve, then their own
+  // details go on top (hairOver in draw): the fringe of a pixie, a shag's choppy ends, a side part, buns, a fade and so on
+  var HAIR_BASE = SS.HAIR_BASE = { pixie: 'crop', shag: 'bob', wavybob: 'bob', sidepart: 'straight', curlytop: 'crop', twists: 'locs', spacebuns: 'bob', halfup: 'straight', topknot: 'bun', waves: 'curls', fade: 'buzz', headband: 'curls' };
   SS.SHORT_HAIR = SHORT;
   // the Creator's hairstyles (spec 003, part B: half of the 24 to start) are the list Style uses; Sarah keeps her own four
   var HAIR_OF = { sarah: ['pinned', 'bob', 'curls', 'pony'], keegan: ['buzz', 'crop', 'bald'], made: Object.keys(HAIR) };
@@ -346,6 +351,10 @@
     return out.replace(/^ +| +$/g, '');
   };
   var FIG_W = 52, FIG_H = 124, FIG = {};
+  // tattoo designs (spec 003, part D: a heart, a flower, a cat, a star, a moon, a swallow, a vine and a small word), 5 px wide
+  var TATS = SS.TATTOOS = { heart: ['#.#', '###', '.#.'], flower: ['.#.', '#.#', '.#.', '.#.'], cat: ['#.#', '###', '###'], star: ['.#.', '###', '.#.', '#.#'],
+    moon: ['.##', '#..', '#..', '.##'], swallow: ['#...#', '.###.', '..#..'], vine: ['#.', '.#', '#.', '.#', '#.'], word: ['#.#.#', '###.#', '#.#.#'] };
+  var MARKS = SS.MARKS = { dot: ['#'], oval: ['##'], heart: ['#.#', '.#.'], splash: ['.#', '##', '#.'] };
   // face: 0 front, 1 side (facing right), 2 back, 3 the other side (side, mirrored)
   SS.figure = function (G, who, face, t) { return figureRaw(SS.lookOf(G, who), SS.outfitOf(G, who), SS.hairColors(G, who), face, t); };
   // any look and outfit (the Creator's cards draw each choice this way)
@@ -355,7 +364,14 @@
     if (FIG[key]) return FIG[key];
     var cv = document.createElement('canvas'); cv.width = FIG_W; cv.height = FIG_H;
     var BW = { broad: [[38, 96, 2]], curvy: [[66, 100, 2], [46, 66, 1]], sturdy: [[38, 116, 2]] }[L.build];
-    var paint = function (cc) { draw(cc, L, o, face === 3 ? 1 : face, t % 8 < 4 ? 0 : 1, H); if (BW) BW.forEach(function (b) { widen(cc, b[0], b[1], b[2]); }); soften(cc); };   // builds (spec 003, part B): widened from the middle out
+    var TU = L.tune || {}, bk = TU.build || 0;
+    var paint = function (cc) {
+      draw(cc, L, o, face === 3 ? 1 : face, t % 8 < 4 ? 0 : 1, H);
+      if (BW) BW.forEach(function (b) { widen(cc, b[0], b[1], b[2]); });   // builds (spec 003, part B): widened from the middle out
+      if (bk > 0) widen(cc, 38, 96, bk); else if (bk < 0) narrow(cc, 40, 96, -bk);   // the build slider (part C)
+      bodyRows(cc, L.age, TU.height || 0);   // ages and the height slider (parts C and D): the body itself gets shorter or longer
+      soften(cc);
+    };
     var cx2 = cv.getContext('2d'); paint(cx2);
     // patterns (part C): the part is found by drawing it again in key colors, then the pattern takes its pixels' light and shade
     SS.patternsOf(o).forEach(function (pt) {
@@ -380,6 +396,34 @@
     cut.forEach(function (i) { d[i + 3] = 0; });
     c.putImageData(im, 0, 0);
   }
+  function narrow(c, y0, y1, k) {
+    var src = c.getImageData(0, y0, FIG_W, y1 - y0), out = c.createImageData(FIG_W, y1 - y0), mid = 25;
+    for (var y = 0; y < y1 - y0; y++) for (var x = 0; x < FIG_W; x++) {
+      var sx = x < mid ? x - k : x > mid ? x + k : mid; if (sx < 0 || sx >= FIG_W) continue;
+      var i = (y * FIG_W + x) * 4, j = (y * FIG_W + sx) * 4; for (var q = 0; q < 4; q++) out.data[i + q] = src.data[j + q];
+    }
+    c.putImageData(out, 0, y0);
+  }
+  // ages (spec 003, part D): a kid is about two-thirds as tall and a teen about nine-tenths, by leaving out rows of the body (the
+  // head stays its size, so a kid reads young, not shrunk); an elder stoops a little. The height slider adds or leaves out leg rows.
+  // The feet stay where they stand.
+  function bodyRows(c, age, h) {
+    var drop = [], add = [], band = function (y0, y1, n) { var out = []; for (var i = 0; i < n; i++) out.push(Math.round(y0 + (y1 - y0) * (i + .5) / n)); return out; };
+    if (age === 'kid') drop = drop.concat(band(82, 108, 16), band(47, 74, 10), band(38, 43, 2));
+    if (age === 'teen') drop = drop.concat(band(84, 106, 4), band(50, 72, 3));
+    if (age === 'elder') drop = drop.concat(band(40, 44, 2));
+    if (h < 0) drop = drop.concat(band(84, 106, -h * 2)); if (h > 0) add = band(86, 104, h * 2);
+    if (!drop.length && !add.length) return;
+    var src = c.getImageData(0, 0, FIG_W, FIG_H), out = c.createImageData(FIG_W, FIG_H), sy = FIG_H - 1, dropped = {}, doubled = {};
+    drop.forEach(function (y) { dropped[y] = 1; }); add.forEach(function (y) { doubled[y] = 1; });
+    for (var oy = FIG_H - 1; oy >= 0 && sy >= 0; ) {
+      if (dropped[sy]) { sy--; continue; }
+      var copies = doubled[sy] ? 2 : 1;
+      for (var k = 0; k < copies && oy >= 0; k++, oy--) for (var x = 0; x < FIG_W; x++) { var i = (oy * FIG_W + x) * 4, j = (sy * FIG_W + x) * 4; for (var q = 0; q < 4; q++) out.data[i + q] = src.data[j + q]; }
+      sy--;
+    }
+    c.putImageData(out, 0, 0);
+  }
   function widen(c, y0, y1, k) {
     var src = c.getImageData(0, y0, FIG_W, y1 - y0), out = c.createImageData(FIG_W, y1 - y0), mid = 25;
     for (var y = 0; y < y1 - y0; y++) for (var x = 0; x < FIG_W; x++) {
@@ -393,6 +437,12 @@
     function E(cx, cy, rx, ry, col) { for (var yy = -ry; yy <= ry; yy++) { var hw = Math.round(rx * Math.sqrt(Math.max(0, 1 - (yy * yy) / (ry * ry)))); R(cx - hw, cy + yy, hw * 2 + 1, 1, col); } }
     function print(s, cx, y, col, sh) { var w = s.length * 4 - 1, x = Math.round(cx - w / 2); for (var i = 0; i < s.length; i++) { var g = GL[s[i]] || GL[' ']; for (var r = 0; r < 5; r++) for (var q = 0; q < 3; q++) if (g[r][q] === '#') { R(x + i * 4 + q, y + r + 1, 1, 1, sh); R(x + i * 4 + q, y + r, 1, 1, col); } } }
     var S = L.skin || SK, side = face === 1, back = face === 2;
+    // fine tuning (spec 003, part C): each slider -3 to 3, the middle the default; big steps change a part's shape, small ones nudge it
+    var TU = L.tune || {}, tv = function (k) { return TU[k] || 0; }, eg = Math.round(tv('eyeGap') / 1.5), ey0 = Math.round(tv('eyeY') / 1.5), by0 = Math.round(tv('browY') / 1.5);
+    if (tv('eyeSize') >= 2) L.eyes = 'round'; else if (tv('eyeSize') <= -2) L.eyes = 'small';
+    if (tv('lipFull') >= 2) L.lips = 'full'; else if (tv('lipFull') <= -2) L.lips = 'small';
+    if (tv('noseSize') >= 2) L.nose = 'wide'; else if (tv('noseSize') <= -2) L.nose = 'pointed';
+    if (tv('jaw') <= -2) L.face = 'heart'; else if (tv('jaw') >= 2) L.face = 'square';
     var col = function (slot) { return SS.partRamp(o, slot); };   // the main part's colors: painted, or the swatch (part C)
     var kind = function (slot) { var w = o[slot]; return w && BYID[w.id] ? BYID[w.id].kind : null; };
     var T = col('top'), Tk = kind('top'), Cc = col('coat'), B = col('bottom'), Bk = kind('bottom'), Dr = col('dress'), Sh = col('shoes'), Shk = kind('shoes'), Hat = col('hat');
@@ -470,11 +520,11 @@
       // neck and head (the hair behind it first)
       if (side) r(22, 37, 7, 9, S[2]); else r(21, 37, 8, 9, S[2]);
       hairBack(pass, e, r);
-      var hs = { round: [12, 13], oval: [11, 14], heart: [12, 12], square: [12, 12] }[L.face] || [12, 13];
+      var hs = { round: [12, 13], oval: [11, 14], heart: [12, 12], square: [12, 12], long: [11, 15], diamond: [11, 13], wide: [14, 12], soft: [13, 13] }[L.face] || [12, 13];
       if (side) { // the head in profile (spec 002, side views): forehead, nose, lips and chin on the front edge, row by row
         for (var py = 12; py <= 38; py++) { var dy = (py - 25) / 13, xl = Math.round(25 - 11 * Math.sqrt(Math.max(0, 1 - dy * dy))), xr = profileEdge(py); if (py > 35) xl = Math.max(xl, 23); r(xl, py, xr - xl + 1, 1, S[1]); }
       }
-      else { e(25, 25, hs[0], hs[1], S[1]); if (L.face === 'square') r(14, 27, 23, 9, S[1]); if (L.face === 'heart') e(25, 31, 9, 7, S[1]); }
+      else { e(25, 25, hs[0], hs[1], S[1]); if (L.face === 'diamond') e(25, 26, 13, 4, S[1]); if (L.face === 'soft') e(25, 31, 11, 6, S[1]); if (L.face === 'square') r(14, 27, 23, 9, S[1]); if (L.face === 'heart') e(25, 31, 9, 7, S[1]); if (tv('jaw') === 1) e(25, 32, 10, 6, S[1]); if (tv('cheek') > 0) e(25, 28, hs[0] + Math.min(2, tv('cheek')), 6, S[1]); }
     }
     // the front edge of the head in profile, by row: forehead, brow, nose, lips, chin, jaw (the face shape and nose change it)
     function profileEdge(y) {
@@ -483,6 +533,12 @@
       if ((L.nose === 'long' || L.nose === 'pointed') && y >= 25 && y <= 28) x += 1;
       if (L.nose === 'pointed' && y === 27) x += 1;
       if (L.nose === 'wide' && y >= 28 && y <= 29) x = Math.max(x, 40);
+      if (L.nose === 'roman' && y >= 23 && y <= 26) x += 1;
+      if ((L.nose === 'snub' || L.nose === 'small') && y >= 26 && y <= 28) x -= 1;
+      if (L.nose === 'flat' && y >= 26 && y <= 27) x -= 1;
+      if (L.face === 'long' && y >= 35) x += 1;
+      if (L.face === 'wide' && y >= 30 && y <= 34) x += 1;
+      if (L.lips === 'pout' && (y === 32 || y === 33)) x += 1;
       if (L.face === 'square' && y >= 34) x += 1;
       if (L.face === 'heart' && y >= 36) x -= 1;
       if (L.lips === 'full' && (y === 32 || y === 33)) x += 1;
@@ -509,7 +565,8 @@
       else R(23, top + bob, 2, 5, T[1]);   // a tank's strap
     }
     function hairBack(pass, e, r) {
-      var st = o.hair;
+      var st = HAIR_BASE[o.hair] || o.hair;
+      if (o.hair === 'spacebuns') { e(14, 8, 6, 5, H[1]); e(36, 8, 6, 5, H[1]); }
       if (st === 'buzz' || st === 'crop') { if (side) e(25, 21, 12, 11, H[2]); else e(25, 21, 13, 11, H[2]); return; }
       if (st === 'pinned') { e(25, 7, 8, 5, H[1]); if (side) { e(19, 5, 6, 5, H[1]); e(23, 24, 15, 16, H[2]); } else e(25, 24, 17, 16, H[2]); if (!side) [[10, 33], [12, 37], [15, 39], [35, 39], [38, 37], [40, 33]].forEach(function (q) { e(q[0], q[1], 3, 3, H[2]); }); }
       if (st === 'bob') { if (side) { e(23, 22, 14, 14, H[2]); r(11, 22, 18, 16, H[2]); } else { e(25, 22, 16, 15, H[2]); r(9, 22, 32, 16, H[2]); } }
@@ -639,12 +696,12 @@
     }
     if (side) sideArm();
     // ---------- the head (the look: Sarah's and Keegan's own faces, or a made person's parts, spec 003) ----------
-    var st = o.hair, isK = !!L.beard, EC = L.eye || ['#7f9fae', '#5d7c8a'], lipC = L.lip || '#c8707c';
+    var st = HAIR_BASE[o.hair] || o.hair, isK = !!L.beard, EC = L.eye || ['#7f9fae', '#5d7c8a'], lipC = L.lip || '#c8707c';
     if (side) {
       E(30, 21, 5, 4, S[0]); R(36, 18, 1, 5, S[0]);   // light on the cheek and forehead
       var es = L.eyes === 'small' ? 2 : L.eyes === 'round' ? 4 : 3;
-      R(31, 22, 4, 1, INK); R(32, 23, 3, es, '#fbf7f4'); R(33, 23, 2, es, EC[0]); R(34, 24, 1, Math.max(1, es - 1), EC[1]); R(33, 23, 1, 1, '#fff'); R(32, 23 + es, 3, 1, S[2]);
-      R(31, 20, 5, 1, L.brow || H[2]); R(35, 19, 1, 1, L.brow || H[2]);
+      R(31, 22 + ey0, 4, 1, INK); R(32, 23 + ey0, 3, es, '#fbf7f4'); R(33, 23 + ey0, 2, es, EC[0]); R(34, 24 + ey0, 1, Math.max(1, es - 1), EC[1]); R(33, 23 + ey0, 1, 1, '#fff'); R(32, 23 + es + ey0, 3, 1, S[2]);
+      R(31, 20 + by0, 5, 1, L.brow || H[2]); R(35, 19 + by0, 1, 1, L.brow || H[2]);
       if (L.eyes === 'lashes') { R(35, 21, 1, 1, INK); R(36, 22, 1, 1, INK); } if (L.eyes === 'sleepy') R(32, 23, 3, 1, S[2]);
       // the nose's underside and nostril, the mouth, the chin and jaw
       var nx = profileEdge(28); R(nx - 1, 29, 2, 1, S[2]); R(nx - 2, 28, 1, 1, S[3]); R(nx - 3, 25, 1, 3, S[0]);
@@ -669,18 +726,28 @@
     } else if (!back) {
       E(22, 22, 7, 7, S[0]);
       frontHair();
-      R(17, 21, 5, 1, L.brow || H[2]); R(28, 21, 5, 1, L.brow || H[2]);
-      [[17, 24], [28, 24]].forEach(function (p) {
+      R(17 - eg, 21 + by0, 5, 1, L.brow || H[2]); R(28 + eg, 21 + by0, 5, 1, L.brow || H[2]);
+      [[17 - eg, 24 + ey0], [28 + eg, 24 + ey0]].forEach(function (p) {
         var ex = p[0], ey = p[1];
         if (L.eyes === 'small') { R(ex + 1, ey + 1, 3, 1, INK); R(ex + 1, ey + 2, 3, 2, '#fbf7f4'); R(ex + 2, ey + 2, 2, 2, EC[0]); R(ex + 2, ey + 2, 1, 1, '#fff'); return; }
         R(ex, ey, 5, 1, INK); R(ex, ey + 1, 5, 3, '#fbf7f4'); R(ex + 1, ey + 1, 3, 3, EC[0]); R(ex + 2, ey + 2, 1, 2, EC[1]); R(ex + 1, ey + 1, 1, 1, '#fff'); R(ex, ey + 4, 5, 1, S[2]);
         if (L.eyes === 'round') { R(ex, ey + 4, 5, 1, '#fbf7f4'); R(ex + 1, ey + 4, 3, 1, EC[1]); R(ex, ey + 5, 5, 1, S[2]); }
         if (L.eyes === 'sleepy') R(ex, ey + 1, 5, 1, S[2]);
         if (L.eyes === 'lashes') { R(ex - 1, ey - 1, 1, 1, INK); R(ex + 5, ey - 1, 1, 1, INK); R(ex + 2, ey - 1, 1, 1, INK); }
+        var outer = ex < 25 ? ex - 1 : ex + 5;   // the outer corner of each eye
+        if (L.eyes === 'hooded') { R(ex, ey - 1, 5, 1, S[2]); R(ex, ey, 5, 1, S[3]); }
+        if (L.eyes === 'upturned') { R(outer, ey - 1, 1, 1, INK); R(outer, ey, 1, 1, INK); }
+        if (L.eyes === 'downturned') { R(outer, ey + 2, 1, 1, INK); R(outer, ey + 3, 1, 1, INK); }
+        if (L.eyes === 'wide') { R(outer, ey, 1, 1, INK); R(outer, ey + 1, 1, 3, '#fbf7f4'); R(outer, ey + 4, 1, 1, S[2]); }
+        if (L.eyes === 'monolid') { R(ex, ey, 5, 1, S[1]); R(ex, ey + 1, 5, 1, INK); R(ex, ey + 3, 5, 1, S[1]); R(ex, ey + 4, 5, 1, S[1]); }
       });
       if (L.nose === 'long') { R(24, 26, 2, 5, S[2]); R(23, 31, 4, 1, S[3]); }
       else if (L.nose === 'wide') { R(24, 28, 2, 2, S[2]); R(22, 30, 6, 1, S[3]); R(22, 29, 1, 1, S[2]); R(27, 29, 1, 1, S[2]); }
       else if (L.nose === 'pointed') { R(25, 26, 1, 4, S[2]); R(24, 30, 3, 1, S[3]); }
+      else if (L.nose === 'snub') { R(24, 29, 2, 2, S[2]); R(23, 30, 1, 1, S[3]); R(26, 30, 1, 1, S[3]); }
+      else if (L.nose === 'roman') { R(25, 24, 1, 6, S[2]); R(24, 27, 1, 2, S[2]); R(23, 31, 4, 1, S[3]); }
+      else if (L.nose === 'flat') { R(23, 29, 4, 1, S[2]); R(22, 30, 6, 1, S[3]); }
+      else if (L.nose === 'small') { R(24, 30, 2, 1, S[2]); }
       else { R(24, 28, 2, 3, S[2]); R(23, 31, 4, 1, S[3]); }
       if (isK) {
         E(25, 33, 11, 6, BEARD[1]); R(14, 27, 3, 6, BEARD[1]); R(33, 27, 3, 6, BEARD[1]); E(25, 31, 6, 2, S[1]);
@@ -692,12 +759,19 @@
         if (L.lips === 'full') { R(21, 33, 8, 2, lipC); R(22, 35, 6, 1, lipC); R(22, 34, 6, 1, '#00000022'); R(23, 33, 4, 1, '#ffffff33'); }
         else if (L.lips === 'small') { R(23, 34, 4, 1, lipC); R(23, 35, 4, 1, S[2]); }
         else if (L.lips === 'soft') { R(21, 34, 8, 1, lipC); R(22, 35, 6, 1, S[2]); }
+        else if (L.lips === 'heart') { R(22, 33, 2, 1, lipC); R(26, 33, 2, 1, lipC); R(21, 34, 8, 1, lipC); R(23, 35, 4, 1, lipC); }
+        else if (L.lips === 'wide') { R(19, 34, 12, 1, lipC); R(21, 35, 8, 1, S[2]); }
+        else if (L.lips === 'pout') { R(22, 33, 6, 1, lipC); R(21, 34, 8, 2, lipC); R(23, 34, 4, 1, '#ffffff33'); }
+        else if (L.lips === 'thin') { R(22, 34, 6, 1, lipC); }
         else { R(21, 34, 8, 1, lipC); R(22, 35, 6, 1, '#fffaf2'); R(20, 33, 1, 1, lipC); R(29, 33, 1, 1, lipC); }
         if (L.hoops) { R(13, 29, 1, 3, '#e7bb4f'); R(36, 29, 1, 3, '#e7bb4f'); }   // gold hoops
       }
     } else backHair();
+    hairOver();
+    faceExtras();
     if (Hat) { if (Hk === 'beanie') beanie(); else if (Hk === 'santa') santa(); else if (Hk === 'witch') witch(); else cap(); }
     extras();
+    skinMarks();
     function wave(px, py, len, dark, lite) { for (var k = 0; k < len; k++) { var oo = [0, 1, 1, 0, -1, -1][k % 6]; R(px + oo, py + k, 1, 1, dark); if (lite) R(px + oo - 1, py + k, 1, 1, lite); } }
     function frontHair() {
       if (st === 'bald') return;
@@ -778,6 +852,94 @@
       if (st === 'braids') { crown(35, 31); strands(14, 30, 15, 12, 3, H[3]); braid(14, 28, 56, H[3], H[1]); return; }
       if (st === 'locs') { crown(35, 34); R(10, 17, 15, 34, H[2]); ropes(10, 25, 17, 51, H[3], H[1]); return; }
     }
+    // the second twelve hairstyles' own details, over their base shape, in every turn
+    function hairOver() {
+      var hs = o.hair; if (!HAIR_BASE[hs]) return;
+      var view = side ? 's' : back ? 'b' : 'f';
+      if (hs === 'pixie') { if (view === 'f') { R(14, 12, 14, 4, H[1]); R(26, 13, 8, 3, H[2]); R(15, 16, 6, 1, H[2]); } else if (view === 's') R(29, 11, 7, 4, H[1]); else R(16, 13, 18, 3, H[1]); }
+      if (hs === 'shag') { var y0 = 36; for (var x = 10; x < 40; x += 4) if (view === 'b' || x < 15 || x > 34) R(x, y0, 2, 3, H[2]); if (view === 'f') { R(13, 15, 24, 2, H[1]); for (var f = 14; f < 36; f += 4) R(f, 17, 2, 2, H[2]); } if (view === 's') for (var x2 = 14; x2 < 30; x2 += 4) R(x2, 37, 2, 3, H[2]); }
+      if (hs === 'wavybob') { if (view === 's') { wave(15, 21, 15, H[3], H[1]); wave(21, 21, 15, H[3], null); } else { wave(12, 20, 16, H[3], H[1]); wave(37, 20, 16, H[3], null); if (view === 'b') { wave(20, 22, 14, H[3], H[1]); wave(30, 22, 14, H[3], null); } } }
+      if (hs === 'sidepart') { if (view === 'f') { R(24, 12, 2, 2, H[2]); R(19, 12, 1, 3, S[1]); R(20, 12, 15, 3, H[1]); R(13, 14, 6, 3, H[2]); } else if (view === 's') R(27, 11, 8, 3, H[1]); }
+      if (hs === 'curlytop') { [[16, 11], [20, 10], [25, 9], [30, 10], [34, 11], [18, 13], [23, 12], [28, 12], [32, 13]].forEach(function (q, i) { var qx = view === 's' ? q[0] - 2 : q[0]; E(qx, q[1], 2, 2, i % 2 ? H[1] : H[3]); R(qx, q[1] - 1, 1, 1, H[0]); }); }   // ringlets over the crown
+      if (hs === 'twists') { var tx0 = view === 's' ? 10 : 8, tx1 = view === 's' ? 26 : 42; for (var tx = tx0; tx < tx1; tx += 3) { if (view === 'f' && tx > 13 && tx < 36) continue; for (var ty = 22; ty < 48; ty += 4) R(tx + (ty % 8 ? 1 : 0), ty, 1, 2, H[1]); } }   // never over the face
+      if (hs === 'spacebuns') { [[14, 8], [36, 8]].forEach(function (b, i) { var bx = view === 's' ? (i ? 30 : 16) : b[0]; E(bx, b[1], 6, 5, INK); E(bx, b[1], 5, 4, H[2]); E(bx - 1, b[1] - 1, 2, 2, H[1]); R(bx - 3, b[1] + 4, 6, 1, '#e46f8b'); }); }
+      if (hs === 'halfup') { if (view === 'b') { E(25, 12, 5, 4, INK); E(25, 12, 4, 3, H[1]); R(21, 15, 8, 1, '#7fa7a0'); } else if (view === 's') { E(15, 11, 4, 3, INK); E(15, 11, 3, 2, H[1]); } else R(20, 7, 10, 2, H[1]); }
+      if (hs === 'topknot') { if (view === 'f') R(19, 8, 12, 2, '#7fa7a0'); else if (view === 'b') R(19, 8, 12, 2, '#7fa7a0'); else R(17, 9, 8, 2, '#7fa7a0'); }
+      if (hs === 'waves') { var wx = view === 's' ? [13, 18] : [11, 15, 35, 39]; wx.forEach(function (x) { R(x, 22, 1, 28, H[1]); }); }
+      if (hs === 'fade') { var fadeC = S[2]; if (view === 'f') { R(13, 14, 3, 6, fadeC); R(34, 14, 3, 6, fadeC); } else if (view === 's') { R(13, 22, 10, 8, fadeC); for (var fx = 13; fx < 23; fx += 2) R(fx, 21, 1, 1, H[3]); } else { R(14, 26, 22, 8, fadeC); for (var fx2 = 14; fx2 < 36; fx2 += 2) R(fx2, 25, 1, 1, H[3]); } }
+      if (hs === 'headband') { var hb = '#e46f8b'; if (view === 'f') { R(13, 11, 24, 3, hb); R(13, 11, 24, 1, '#f39bb0'); } else if (view === 's') { R(18, 9, 16, 3, hb); } else R(12, 10, 26, 3, hb); }
+    }
+    // ---------- the Creator's extras (spec 003, parts C and D): switches, makeup, facial hair, glasses, piercings, tattoos, marks ----------
+    function faceExtras() {
+      if (back) return;
+      var X = L.extras || {}, sw = L.switches || {}, mk = X.makeup || {}, fhx = X.facial, gl = X.glasses, pc = X.pierce || {}, metal = pc.metal === 'silver' ? '#d6d0d4' : '#e7bb4f';
+      var lipY = 34, cheekC = mk.blush || (X.rosy ? '#ec8f98' : null);
+      if (side) {
+        var lx2 = profileEdge(32), ex2 = 32, eyy = 22 + ey0;
+        if (mk.liner) R(ex2 + 3, eyy, 2, 1, INK); if (mk.shadow) R(ex2, eyy - 1, 4, 1, mk.shadow); if (mk.mascara) R(ex2 + 3, eyy - 1, 1, 1, INK);
+        if (mk.lipstick) R(lx2 - 2, 32, 3, 2, mk.lipstick);
+        if (cheekC) R(30, 29, 4, 2, cheekC);
+        if (tv('cheek') > 0) E(30, 28, 2 + tv('cheek'), 2, S[0]); else if (tv('cheek') < 0) R(28, 27, 1, 4, S[2]);   // the cheeks in profile
+        if (sw.dimples) R(lx2 - 4, 33, 1, 1, S[2]); if (sw.lines) R(lx2 - 5, 30, 1, 2, S[2]);
+        if (fhx && fhx.s) { var fc = fhx.col || H[2]; if (fhx.s === 'stubble') for (var sy = 30; sy < 38; sy += 2) for (var sx = 25; sx < profileEdge(sy); sx += 2) R(sx, sy, 1, 1, fc); else { if (fhx.s === 'mustache' || fhx.s === 'goatee' || fhx.s === 'short' || fhx.s === 'full') R(lx2 - 4, 31, 5, 1, fc); if (fhx.s === 'goatee') R(lx2 - 3, 34, 3, 4, fc); if (fhx.s === 'short' || fhx.s === 'full') for (var by2 = 30; by2 <= (fhx.s === 'full' ? 39 : 37); by2++) R(25, by2, profileEdge(by2) - 24, 1, fc); if (fhx.s === 'sideburns' || fhx.s === 'full' || fhx.s === 'short') R(24, 22, 3, 8, fc); } }
+        if (gl && gl.f) { var gc = gl.col || '#3b2430'; if (gl.tint) R(32, eyy, 4, 4, 'rgba(90,70,90,.45)'); R(31, eyy - 1, 6, 1, gc); R(31, eyy + 4, 6, 1, gc); R(31, eyy - 1, 1, 6, gc); R(36, eyy - 1, 1, 6, gc); R(24, eyy + 1, 7, 1, gc); }
+        if (pc.ears) { if (pc.ears === 'hoops') { R(24, 30, 1, 3, metal); R(25, 32, 1, 1, metal); } else R(24, 30, 1, 1, metal); }
+        if (pc.nose) R(profileEdge(28) - 1, pc.nose === 'ring' ? 30 : 28, 1, 1, metal); if (pc.brow) R(34, 19 + by0, 1, 1, metal); if (pc.lip) R(lx2 - 1, 34, 1, 1, metal);
+        return;
+      }
+      var eyes = [[17 - eg, 24 + ey0], [28 + eg, 24 + ey0]];
+      eyes.forEach(function (p, i) {
+        if (mk.shadow) R(p[0], p[1] - 1, 5, 1, mk.shadow);
+        if (mk.liner) { R(p[0], p[1], 5, 1, INK); R(i ? p[0] + 5 : p[0] - 1, p[1] - 1, 1, 1, INK); }
+        if (mk.mascara) { R(p[0], p[1] - 1, 1, 1, INK); R(p[0] + 2, p[1] - 1, 1, 1, INK); R(p[0] + 4, p[1] - 1, 1, 1, INK); }
+      });
+      if (tv('eyeSize') === 1) eyes.forEach(function (p) { R(p[0] + 3, p[1] + 1, 1, 1, '#fff'); });
+      if (cheekC) { R(15, 30, 5, 2, cheekC); R(30, 30, 5, 2, cheekC); }
+      if (tv('cheek') < 0) { R(15, 28, 1, 4, S[2]); R(34, 28, 1, 4, S[2]); }
+      if (tv('jaw') === -1) { R(16, 33, 1, 3, S[2]); R(33, 33, 1, 3, S[2]); }
+      if (tv('noseSize') === 1) R(23, 30, 4, 1, S[3]); if (tv('noseSize') === -1) R(24, 31, 2, 1, S[1]);
+      var fl2 = X.freckles; if (fl2) [[18, 30], [20, 31], [30, 30], [32, 31], [22, 29], [28, 29], [17, 29], [33, 29], [19, 28], [31, 28], [21, 31], [29, 31]].slice(0, fl2 * 4).forEach(function (q) { R(q[0], q[1], 1, 1, '#dc9a7c'); });
+      if (mk.lipstick) { R(21, lipY, 8, 1, mk.lipstick); if (L.lips === 'full') R(21, 33, 8, 1, mk.lipstick); }
+      if (tv('lipFull') === 1) R(22, lipY + 1, 6, 1, mk.lipstick || lipC); if (tv('lipFull') === -1) R(21, lipY, 1, 1, S[1]);
+      if (sw.dimples) { R(19, 34, 1, 1, S[2]); R(30, 34, 1, 1, S[2]); }
+      if (sw.lines) { R(18, 31, 1, 3, S[2]); R(31, 31, 1, 3, S[2]); }
+      if (sw.gap) R(24, lipY, 2, 1, '#fffaf2'), R(25, lipY, 1, 1, INK);
+      if (fhx && fhx.s) {
+        var fcol = fhx.col || H[2];
+        if (fhx.s === 'stubble') for (var yy = 30; yy < 38; yy += 2) for (var xx = 16 + (yy % 4 ? 1 : 0); xx < 35; xx += 2) { if (Math.abs(xx - 25) + (yy - 30) < 13 && !(yy === 34 && xx > 20 && xx < 30)) R(xx, yy, 1, 1, fcol); }
+        if (fhx.s === 'mustache' || fhx.s === 'goatee') R(20, 32, 10, 2, fcol);
+        if (fhx.s === 'goatee') { R(22, 35, 6, 4, fcol); R(23, 39, 4, 1, fcol); }
+        if (fhx.s === 'short' || fhx.s === 'full') { E(25, 33, fhx.s === 'full' ? 11 : 10, fhx.s === 'full' ? 6 : 5, fcol); R(14, 26, 3, 7, fcol); R(33, 26, 3, 7, fcol); E(25, 31, 6, 2, S[1]); R(20, 32, 10, 1, fcol); R(21, lipY, 8, 1, mk.lipstick || lipC); }
+        if (fhx.s === 'sideburns') { R(14, 22, 2, 9, fcol); R(34, 22, 2, 9, fcol); }
+      }
+      if (gl && gl.f) {
+        var gcol = gl.col || '#3b2430';
+        eyes.forEach(function (p) {
+          var x0 = p[0] - 1, y0 = p[1] - 1, w = 7, h = 7;
+          if (gl.f === 'big') { x0--; y0--; w += 2; h += 2; } if (gl.f === 'thin') { h = 6; }
+          if (gl.tint) R(x0 + 1, y0 + 1, w - 2, h - 2, 'rgba(90,70,90,.45)');
+          if (gl.f === 'round') { R(x0 + 1, y0, w - 2, 1, gcol); R(x0 + 1, y0 + h - 1, w - 2, 1, gcol); R(x0, y0 + 1, 1, h - 2, gcol); R(x0 + w - 1, y0 + 1, 1, h - 2, gcol); }
+          else if (gl.f === 'half') { R(x0, y0, w, 2, gcol); }
+          else { R(x0, y0, w, gl.f === 'cat' ? 2 : 1, gcol); R(x0, y0 + h - 1, w, 1, gcol); R(x0, y0, 1, h, gcol); R(x0 + w - 1, y0, 1, h, gcol); if (gl.f === 'cat') { R(x0 - 1, y0 - 1, 1, 1, gcol); R(x0 + w, y0 - 1, 1, 1, gcol); } }
+        });
+        R(22 - eg + 1, 25 + ey0, 6 + eg * 2 - 2, 1, gcol);
+      }
+      if (pc.ears === 'studs') { R(13, 30, 1, 1, metal); R(36, 30, 1, 1, metal); }
+      if (pc.ears === 'hoops') { R(13, 29, 1, 3, metal); R(36, 29, 1, 3, metal); R(12, 31, 1, 2, metal); R(37, 31, 1, 2, metal); }
+      if (pc.nose === 'stud') R(27, 29, 1, 1, metal); if (pc.nose === 'ring') { R(26, 31, 2, 1, metal); R(27, 30, 1, 1, metal); }
+      if (pc.brow) R(32 + eg, 20 + by0, 1, 2, metal); if (pc.lip) R(26, lipY + 1, 1, 1, metal);
+    }
+    // tattoos and birthmarks show only on skin the outfit leaves bare (spec 003, Claude default): each pixel checks it's skin
+    function skinMarks() {
+      var X = L.extras || {}, tats = X.tattoos || {}, marks = X.marks || [];
+      if (!Object.keys(tats).length && !marks.length) return;
+      var img = c.getImageData(0, 0, FIG_W, FIG_H).data, skin = S.slice(0, 4).map(function (h) { return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16); }); });
+      var isSkin = function (x, y) { if (x < 0 || y < 0 || x >= FIG_W || y >= FIG_H) return false; var i = (y * FIG_W + x) * 4; return skin.some(function (s) { return Math.abs(img[i] - s[0]) < 3 && Math.abs(img[i + 1] - s[1]) < 3 && Math.abs(img[i + 2] - s[2]) < 3; }); };
+      var dot = function (x, y, col) { if (isSkin(x, y)) R(x, y, 1, 1, col); };
+      var SPOTS = side ? { forearm: [22, 66], upper: [22, 50], wrist: [23, 74], ankle: [20, 103], neck: [23, 39], shoulder: [21, 46] } : { forearm: [6, 66], upper: [6, 51], wrist: [6, 74], ankle: [16, 103], neck: back ? [22, 39] : [28, 40], shoulder: [14, 40] };
+      Object.keys(tats).forEach(function (spot) { var t = tats[spot], at = SPOTS[spot]; if (!t || !at) return; (TATS[t.d] || TATS.heart).forEach(function (row, j) { for (var i = 0; i < row.length; i++) if (row[i] === '#') dot(at[0] + i, at[1] + j, t.ink || '#3b4a6e'); }); });
+      if (!side) marks.forEach(function (mk) { (MARKS[mk.s] || MARKS.dot).forEach(function (row, j) { for (var i = 0; i < row.length; i++) if (row[i] === '#') dot((back ? FIG_W - 1 - mk.x - i : mk.x + i), mk.y + j, mk.col || '#a8745a'); }); });
+    }
     function beanie() { // a knit beanie: a dome with a ribbed cuff (a bun shows through as a bump)
       var K = Hat, cx = side ? 24 : 25; if (st === 'pinned' || st === 'bun') { E(cx, 6, 6, 4, INK); E(cx, 6, 5, 3, K[1]); }
       E(cx, 14, side ? 13 : 14, 8, INK); E(cx, 14, side ? 12 : 13, 7, K[1]); E(cx - 4, 11, 5, 3, K[0]);
@@ -837,7 +999,9 @@
   // back: B goes one step back (the People list, if she came from it); HOME and Start go home (Dec 1 sweep)
   SS.closeStyle = function (G, back) {
     if (G.styleGig) { G.confirm = { title: 'LEAVE THIS GIG?', text: 'Hand it in from the banner. Leaving now pays nothing.', options: ['KEEP GOING', 'LEAVE'], cur: 0, pick: function (i) { if (i === 1) SS.gigQuit(G); } }; return; }
-    var m = G.menu; G.menu = back && m && m.back || null; G.changed(true);
+    var m = G.menu;
+    if (G.moveIn && m && m.who === G.moveIn && SS.openMoveIn(G, m.who)) { G.changed(true); return; }   // a person just made or edited: where do they live? (spec 003, part E)
+    G.menu = back && m && m.back || null; G.changed(true);
   };
   SS.spinStyle = function (G, d) { var m = G.menu; m.face = (m.face + (d || 1) + 4) % 4; };
   SS.ralphBow = function (G) {
@@ -889,7 +1053,7 @@
   function icon(c, it, x, y, G, who) {
     var R = SS.R;
     if (it.hair || it.shade !== undefined) { // a little head with the hairstyle, or a lock of that color
-      var H = it.shade !== undefined ? SHADES[it.shade] : SS.hairColors(G, who), h = it.hair;
+      var H = it.shade !== undefined ? SHADES[it.shade] : SS.hairColors(G, who), h = HAIR_BASE[it.hair] || it.hair;
       if (it.shade !== undefined) { c.fillStyle = INK; c.beginPath(); c.arc(x + 13, y + 10, 8, 0, 7); c.fill(); c.fillStyle = H[1]; c.beginPath(); c.arc(x + 13, y + 10, 7, 0, 7); c.fill(); R(x + 9, y + 5, 4, 3, H[0]); return; }
       var E = function (cx, cy, rx, ry, col) { for (var yy = -ry; yy <= ry; yy++) { var hw = Math.round(rx * Math.sqrt(Math.max(0, 1 - (yy * yy) / (ry * ry)))); R(cx - hw, cy + yy, hw * 2 + 1, 1, col); } };
       if (h === 'pinned') { E(x + 13, y + 3, 4, 3, H[1]); E(x + 13, y + 10, 9, 8, H[2]); }

@@ -498,7 +498,11 @@
   var drag = null;
   function onDragStart(p0, p) {
     if (G.screen === 'home' && G.menu && (G.menu.kind === 'book' || (G.menu.kind === 'cook' && G.menu.state === 'recipe'))) { drag = { kind: 'swipe', x0: p0.x }; return; }
-    if (G.screen === 'home' && G.menu && G.menu.kind === 'creator' && !G.confirm) { drag = p0.y < G.H - SS.CREATOR_TRAY ? { kind: 'creatorspin', x0: p0.x } : { kind: 'none' }; return; }
+    if (G.screen === 'home' && G.menu && G.menu.kind === 'creator' && !G.confirm) {
+      var ch = uiHit(p0); if (ch && ch.slider) { drag = { kind: 'slider', h: ch }; return; }   // a tuning slider follows the thumb (spec 003, part C)
+      if (SS.creatorDragMark && p0.y < G.H - SS.CREATOR_TRAY && SS.creatorDragMark(G, p0)) { drag = { kind: 'mark' }; return; }   // a birthmark moves with a drag (part D)
+      drag = p0.y < G.H - SS.CREATOR_TRAY ? { kind: 'creatorspin', x0: p0.x } : { kind: 'none' }; return;
+    }
     if (G.screen === 'home' && G.menu && G.menu.kind === 'style' && !G.confirm) { // Style: drag a card onto the person, or swipe across them to spin
       var sh = uiHit(p0); if (sh && sh.styleCard) { drag = { kind: 'stylecard', it: sh.styleCard, at: p }; return; }
       var F = G.menu.fig; if (F && p0.y < G.H - SS.STYLE_TRAY) { drag = { kind: 'stylespin', x0: p0.x }; return; }
@@ -524,6 +528,8 @@
     if (drag.kind === 'groupbox' && G.group) { drag.b = tileAt(p); G.group.box = [drag.a, drag.b]; }
     if (drag.kind === 'groupmove' && G.group) { var gm = tileAt(p); G.group.off = [gm[0] - drag.a[0], gm[1] - drag.a[1]]; }
     if (drag.kind === 'stylecard' && G.menu) G.menu.drag = { it: drag.it, at: p };
+    if (drag.kind === 'mark' && G.menu && G.menu.kind === 'creator') SS.creatorDragMark(G, p);
+    if (drag.kind === 'slider' && G.menu && G.menu.kind === 'creator') { var sh = drag.h, nv = Math.max(-3, Math.min(3, Math.round(((p.x - sh.tx) / sh.tw) * 6) - 3)); if (((G.menu.p.look.tune || {})[sh.slider] || 0) !== nv) SS.creatorTune(G, sh.slider, nv); }
     if (drag.kind === 'pan') { G.cam.x -= (p.x - drag.last.x) / G.cam.zoom; G.cam.y -= (p.y - drag.last.y) / G.cam.zoom; drag.last = p; clampCam(); }
   }
   function onDragEnd(p) {
@@ -534,6 +540,7 @@
       drag = null; return;
     }
     if (drag && drag.kind === 'stylecard') { if (G.menu) G.menu.drag = null; var F2 = G.menu && G.menu.fig; if (F2 && p.x > F2.x - 10 && p.x < F2.x + F2.w + 10 && p.y > F2.y && p.y < F2.y + F2.h) SS.stylePick(G, drag.it); drag = null; return; }
+    if (drag && (drag.kind === 'slider' || drag.kind === 'mark')) { drag = null; return; }
     if (drag && drag.kind === 'creatorspin') { if (Math.abs(p.x - drag.x0) > 16 && G.menu && G.menu.kind === 'creator') G.menu.face = (G.menu.face + (p.x < drag.x0 ? 1 : 3)) % 4; drag = null; return; }
     if (drag && drag.kind === 'stylespin') { if (Math.abs(p.x - drag.x0) > 16 && G.menu && G.menu.kind === 'style') SS.spinStyle(G, p.x < drag.x0 ? 1 : -1); drag = null; return; }
     if (drag && drag.kind === 'groupbox') { if (G.group) { G.group.box = null; SS.groupBox(G, drag.a, drag.b); } drag = null; return; }
@@ -602,6 +609,7 @@
     if (G.menu && G.menu.kind === 'party') { SS.partyPress(G, k); return; }
     if (G.knock && !G.menu && SS.knockPress(G, k)) return;
     if (G.menu && G.menu.kind === 'people') { SS.peoplePress(G, k); return; }
+    if (G.menu && G.menu.kind === 'movein') { SS.moveInPress(G, k); return; }
     if (G.camera && !G.menu && !G.confirm) { // the camera: A takes the picture, B closes, the D-pad slides the view
       if (G.camera.shot) { if (k === 'a' || k === 'b') G.camera = null; return; }
       if (k === 'a') SS.snap(G); else if (k === 'b' || k === 'start') G.camera = null; else if (k === 'select') G.cycleWalls(); else if (DIRS[k]) pan(k); return;

@@ -2,6 +2,70 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 2, 2026: the Creator, fine tuning, ages, extras and where people live (Dev)
+
+Spec 003, parts C, D and E, and the rest of the shapes (build order steps 2 and 3), from `mockups/creator-v1` frames 2 and 3.
+
+### What was built
+
+- **The Age tab** (`creator-v1` frame 2):
+  - **Age:** kid, teen, adult and elder, each its own size.
+    - A kid is about three-quarters of an adult's height, and a teen nine-tenths. The body loses rows while the head keeps its size, so a kid reads young rather than shrunk.
+    - An elder stoops a little, and starts with grey hair and smile lines.
+  - **Gender:** woman, man or nonbinary. Each sets the pronouns: tap to switch between she/her, he/him and they/them, or EDIT to type her own (up to 3 short words).
+  - **Ten sliders, 7 steps each, two at a time** with ‹ 1/5 ›: eye spacing, eye size, eye height, brow height, nose size, lip fullness, jaw width, cheeks, height and build. A slider follows the thumb.
+  - **Four switches:** freckles, dimples, smile lines and a tooth gap.
+  - **RESET** sets the sliders back to the middle.
+- **The More tab** (`creator-v1` frame 3), with seven sub-tabs:
+  - makeup: eyeliner, shadow, mascara, lipstick and blush, in palette colors;
+  - freckles: none, light, some or lots, and rosy cheeks;
+  - facial hair: stubble, mustache, goatee, short beard, full beard or sideburns, in the hair color or its own;
+  - glasses: round, square, cat-eye, big, thin or half-rim, in any of 8 colors, with tinted lenses;
+  - piercings: ear studs or hoops, a nose stud or ring, brow and lip, in gold or silver;
+  - tattoos: 8 designs (heart, flower, cat, star, moon, swallow, vine and a small word) on 6 spots (forearm, upper arm, wrist, ankle, neck and shoulder), in any of 6 inks;
+  - birthmarks: a dot, an oval, a heart or a splash, moved with a drag on the person.
+- **Tattoos and birthmarks show only on bare skin.** Each pixel checks it's skin, so a hoodie covers a forearm tattoo and a tank top shows it.
+- **The rest of the shapes:**
+  - faces: long, diamond, wide and soft;
+  - eyes: hooded, upturned, downturned, wide and monolid;
+  - noses: snub, Roman, flat and small;
+  - lips: heart, wide, pout and thin;
+  - hairstyles: pixie, shag, wavy bob, side part, curly top, twists, space buns, half up, top knot, long waves, fade, and curls with a headband.
+  - The list is now 8, 10, 8, 8 and 24. Each new hairstyle is drawn on the shape of one of the first twelve, with its own details in every turn.
+- **Where made people go (part E):**
+  - After Done, a name and Style, a card asks WHERE DO THEY LIVE?: any home she's built in this mode, or No home yet.
+  - People shows where each one lives, and an EDIT button opens them in the Creator again. Done saves the changes onto the same person and asks about their home again.
+  - Keegan and Sarah never open in the Creator.
+- **Memory book:** the first person made is now the Friends chapter's moment.
+
+### What's left
+
+- Made people visiting with ordinary gigs and chats comes with spec 008, part D.
+- Made people don't walk the map: only Sarah and Keegan have map sprites.
+- With buttons, the Age tab's left and right move one slider and A goes to the next. The More tab's choices are by touch, with left and right changing the sub-tab.
+
+### Checks
+
+- `npm run check` passes, with a new Creator section:
+  - every slider changes the person (face sliders from the front and side, eye spacing from the front only, height and build from all four), and Undo steps back through each;
+  - every switch changes the face;
+  - kid is shorter than teen, and teen shorter than adult;
+  - an elder starts grey with smile lines;
+  - pronouns change and can be typed;
+  - every extra goes on, takes its color and comes off;
+  - a tattoo shows on bare skin, takes its ink, and hides under a sleeve;
+  - a birthmark moves with a drag;
+  - Done, then Style, then the card, then moving into a built home;
+  - editing again changes the same person, Sarah never opens in the Creator, and the moment fires;
+  - the Age and More trays fit at 3 sizes with Bigger text.
+- The earlier Creator check now runs through all the new shapes.
+
+### Changes from the spec and mockup
+
+- **The tattoo designs** follow the spec's list (swallow, vine, a small word), not the mockup's (arrow, anchor, wave).
+- **The bottom row** keeps Random, Undo and Done. The mockup shows Reset and Next on the Age tab and None and Done on More, so RESET sits in the Age tab and NONE in the tattoo and birthmark sub-tabs.
+- **A kid is about three-quarters** of an adult's height, not two-thirds: with the head kept its own size, two-thirds left the legs too short to read.
+
 ## Dec 2, 2026: outfit favorites and the Style camera (Dev)
 
 Spec 002, part E, with `mockups/favorites-v1` frame 3. That finishes spec 002 except the sleep outfit (below).

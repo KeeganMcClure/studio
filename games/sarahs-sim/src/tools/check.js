@@ -1935,6 +1935,77 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('outfit favorites and the Style camera (spec 002 E): the heart saves every detail, it goes onto Keegan and a made person in another mode, ginger kept, Life prices, a clean picture into the book, the Outfits tab', bad);
   }
 
+  // ---------- 6q. the Creator: fine tuning, ages, gender, extras, and where made people go (spec 003, parts C, D and E) ----------
+  {
+    const bad = [];
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const r = await page.evaluate(() => {
+      const G = SSG, out = []; G.confirm = null; G.openMode('sandbox'); G.knock = null; G.menu = null; SS.openCreator(G);
+      const m = G.menu, fig = f => SS.figure(G, 'draft', f, 0).toDataURL(), all4 = () => [0, 1, 2, 3].map(fig);
+      // each slider changes the face or body (face sliders from the front and side; height and build from all four), and Undo steps back
+      SS.CREATOR_SLIDERS.forEach(([k, name]) => {
+        const b = all4(), u0 = m.undo.length; SS.creatorTune(G, k, 3); const hi = all4(); SS.creatorTune(G, k, -3); const lo = all4();
+        const faces = k === 'height' || k === 'build' ? [0, 1, 2, 3] : k === 'eyeGap' ? [0] : [0, 1];   // eye spacing can't be seen in profile
+        faces.forEach(f => { if (hi[f] === b[f] && lo[f] === b[f]) out.push(name + ' does not change turn ' + f); });
+        if (k !== 'eyeGap' && k !== 'cheek' && k !== 'jaw' && k !== 'noseSize' && k !== 'lipFull' && k !== 'eyeSize') { SS.creatorTune(G, k, 1); if (fig(0) === b[0] && k !== 'eyeY' && k !== 'browY') out.push(name + ' does nothing at one step'); }
+        while (m.undo.length > u0) SS.creatorUndo(G); if (fig(0) !== b[0]) out.push('Undo does not step back through ' + name);
+      });
+      SS.CREATOR_SWITCHES.forEach(([k, name]) => { const b = fig(0); SS.creatorTune(G, k === 'freckles' ? 'freckles' : 'sw.' + k, !(k === 'freckles' ? m.p.look.freckles : (m.p.look.switches || {})[k])); if (fig(0) === b) out.push(name + ' does not change the face'); SS.creatorUndo(G); });
+      // each age has its own size: kid shorter than teen, shorter than adult; an elder starts grey with smile lines
+      const tall = a => { SS.creatorTune(G, 'age', a); const c = SS.figure(G, 'draft', 0, 0), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (d[(y * c.width + x) * 4 + 3] > 200) return c.height - y; return 0; };
+      const hk = tall('kid'), ht = tall('teen'), ha = tall('adult');
+      if (!(hk < ht && ht < ha)) out.push('the ages are not each their own size: kid ' + hk + ', teen ' + ht + ', adult ' + ha);
+      if (hk > ha * .8) out.push('a kid is ' + Math.round(hk / ha * 100) + '% of an adult, not about two-thirds to three-quarters');
+      tall('elder'); if (m.p.outfit.shade !== 13 || !m.p.look.switches.lines) out.push('an elder does not start grey with smile lines');
+      SS.creatorTune(G, 'age', 'adult');
+      // gender sets pronouns; they can be changed or typed
+      SS.creatorTune(G, 'gender', 'nonbinary'); if (m.p.look.pronouns !== 'they/them') out.push('nonbinary does not set they/them');
+      SS.creatorTune(G, 'pronouns', 'ze/zir'); if (m.p.look.pronouns !== 'ze/zir') out.push('typed pronouns are not kept');
+      // every extra goes on, takes a color and comes off
+      const ex = (fn) => { const b = fig(0); SS.creatorExtra(G, fn); return fig(0) !== b; };
+      [['makeup', X => { X.makeup = { lipstick: '#7a3a3e', shadow: '#9c7bb4', liner: true, mascara: true, blush: '#e07a8e' }; }], ['freckles', X => { X.freckles = 3; X.rosy = true; }],
+        ['facial hair', X => { X.facial = { s: 'full' }; }], ['glasses', X => { X.glasses = { f: 'cat', col: '#e46f8b', tint: true }; }], ['piercings', X => { X.pierce = { ears: 'hoops', nose: 'ring', brow: true, lip: true, metal: 'silver' }; }]].forEach(([n, fn]) => { if (!ex(fn)) out.push('putting on ' + n + ' changes nothing'); });
+      if (!ex(X => { X.facial.col = '#b56a34'; })) out.push('the beard does not take its own color');
+      if (!ex(X => { X.glasses.col = '#4f6a9e'; })) out.push('the glasses do not take a color');
+      if (!ex(X => { X.pierce.metal = 'gold'; })) out.push('piercings do not change metal');
+      if (!ex(X => { X.makeup = {}; X.freckles = 0; X.rosy = false; X.facial = null; X.glasses = null; X.pierce = {}; })) out.push('taking the extras off changes nothing');
+      // a tattoo shows on bare skin and hides under a sleeve; a birthmark moves with a drag
+      m.p.outfit.top = { id: 'tank-top', sw: 0 }; const bt = fig(0);
+      SS.creatorExtra(G, X => { X.tattoos = { forearm: { d: 'swallow', ink: '#b8434a' } }; }); if (fig(0) === bt) out.push('a tattoo on the forearm does not show on bare skin');
+      const tt = fig(0); SS.creatorExtra(G, X => { X.tattoos.forearm.ink = '#3c6a55'; }); if (fig(0) === tt) out.push('a tattoo does not take its ink color');
+      m.p.outfit.top = { id: 'lilac-hoodie', sw: 0 }; const hs = fig(0); SS.creatorExtra(G, X => { X.tattoos = {}; }); if (fig(0) !== hs) out.push('a tattoo shows through a long sleeve');
+      SS.creatorExtra(G, X => { X.marks = [{ s: 'heart', x: 31, y: 29 }]; }); m.tab = 'more'; m.sub = 'marks'; m.fig = { x: 0, y: 0, w: 52, h: 124 }; const mb = fig(0);
+      SS.creatorDragMark(G, { x: 20, y: 31 }); const mk = m.p.look.extras.marks[0]; if (mk.x !== 20 || mk.y !== 31 || fig(0) === mb) out.push('a birthmark does not move with a drag');
+      // part E: Done, a name, Style, then where they live; the first one is the Friends moment
+      SS.newLot(G, 16); SS.leaveBuild(G); const away = G.save.home; G.W.lot; SS.goHome(G, 'philly');
+      const rec0 = G.save.homes[away]; rec0.data.floors[0].rooms.push({ name: 'Studio', x0: 2, y0: 2, x1: 6, y1: 6, floor: 'oak', paper: 'cream' });
+      G.menu = null; SS.openCreator(G); SS.creatorDone(G, 'Wren'); const id = SS.madePeople(G).slice(-1)[0].id;
+      if (!SS.hasMoment('creator')) out.push('the first person made is not a memory book moment');
+      if (!G.menu || G.menu.kind !== 'style' || G.menu.who !== id) out.push('Done does not open Style for them');
+      SS.closeStyle(G, true); if (!G.menu || G.menu.kind !== 'movein') out.push('after Style, no card asks where they live');
+      else { const homes = SS.moveInHomes(G); if (!homes.some(h => h.id === away)) out.push('the built home is not on the card: ' + JSON.stringify(homes.map(h => h.id))); SS.moveIn(G, id, away); if (SS.madePeople(G).find(q => q.id === id).home !== away) out.push('moving in does not keep their home'); }
+      // edited again later from People, and Keegan and Sarah are never opened in the Creator
+      SS.openPeople(G); SS.openCreator(G, id); if (!G.menu || G.menu.kind !== 'creator' || G.menu.edit !== id) out.push('a made person does not open in the Creator again');
+      else { SS.creatorTune(G, 'age', 'teen'); SS.creatorDone(G, 'Wren Two'); const rec = SS.madePeople(G).find(q => q.id === id); if (rec.look.age !== 'teen' || rec.name !== 'WREN TWO' || SS.madePeople(G).length !== 1) out.push('editing again does not save the changes onto the same person'); }
+      G.menu = null; SS.openCreator(G, 'sarah'); if (G.menu && G.menu.kind === 'creator') out.push('Sarah opened in the Creator');
+      G.changed(true); return out;
+    });
+    bad.push(...r);
+    // the Age and More trays fit, at 3 sizes, with Bigger text on and off
+    for (const [w, h] of [[430, 932], [375, 667], [320, 480]]) for (const big of [false, true]) {
+      await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(80);
+      const off = await page.evaluate(async big => {
+        const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); SS.setBigText(big); G.menu = null; SS.openCreator(G);
+        const tabs = [['age', null]].concat(SS.CREATOR_EXTRAS.map(s => ['more', s]));
+        for (const [t, sb] of tabs) { G.menu.tab = t; G.menu.sub = sb; await frame(); G.hits.forEach(q => { if (q.x < -2 || q.x + q.w > 242 || q.y + q.h > G.H + 2) out.push(t + (sb ? ' ' + sb : '') + ': a button runs off the screen'); }); }
+        SS.setBigText(false); G.menu = null; return [...new Set(out)];
+      }, big);
+      off.forEach(o => bad.push(`${w}x${h}${big ? ' with Bigger text' : ''}: ${o}`));
+    }
+    bad.push(...errors); await ctx.close();
+    report('the Creator (spec 003 C, D, E): every slider and switch with Undo, the four ages, pronouns, every extra on, colored and off, tattoos under sleeves, birthmarks by drag, Done to Style to a home, edited again, the moment; fits', bad);
+  }
+
   // ---------- 7. test saves ----------
   {
     const dir = path.join(__dirname, '..', 'test-saves'), bad = [];
