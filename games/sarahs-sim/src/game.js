@@ -193,7 +193,7 @@
       return it;
     };
     if (tab === 'recent' || tab === 'stored') return { items: SS.qolList(G, tab, itemFor), total: SS.CATALOG.filter(function (d) { return !d.craft; }).length };   // spec 001, part G (qol.js)
-    var defs = SS.CATALOG.filter(function (d) { return d.tab === tab && (!d.craft || G.mode === 'sandbox' || G.save.made.indexOf(d.id) >= 0) && !SS.setLocked(G, d); });   // a neighbor's set waits for their story (spec 008)
+    var defs = SS.CATALOG.filter(function (d) { return d.tab === tab && (!d.craft || G.mode === 'sandbox' || G.save.made.indexOf(d.id) >= 0 || (SS.challengeOwns && SS.challengeOwns(d.id))) && !SS.setLocked(G, d); });   // a neighbor's set waits for their story (spec 008)
     if (tab === 'storage') defs.sort(function (a, b) { return (a.row ? (a.row === 'kitchen' ? 1 : 2) : 0) - (b.row ? (b.row === 'kitchen' ? 1 : 2) : 0); });
     var now = SS.now();
     var items = defs.map(function (d) {
@@ -376,6 +376,7 @@
   // ---------- the Start menu ----------
   G.openMenu = function () {
     cancelHold(false); G.bubble = null;
+    if (G.gig && G.gig.offer.challenge) { G.confirm = { title: 'SAVE AND LEAVE?', text: 'Your work waits on the board for next time.', options: ['KEEP GOING', 'SAVE AND LEAVE'], cur: 0, pick: function (i) { if (i === 1) SS.challengeSaveLeave(G); } }; return; }
     if (G.gig) { G.confirm = { title: 'LEAVE THIS GIG?', text: 'You can hand it in from the banner. Leaving now pays nothing, and you can find another gig at the desk.', options: ['KEEP GOING', 'LEAVE'], cur: 0, pick: function (i) { if (i === 1) SS.gigQuit(G); } }; return; }
     G.menu = { kind: 'start', cur: 0 };
   };
@@ -643,6 +644,8 @@
     if (G.menu && G.menu.kind === 'chores') { SS.choreListPress(G, k); return; }
     if (G.menu && G.menu.kind === 'reward') { SS.rewardPress(G, k); return; }
     if (G.menu && G.menu.kind === 'street') { SS.streetPress(G, k); return; }
+    if (G.menu && G.menu.kind === 'board') { SS.boardPress(G, k); return; }
+    if (G.menu && G.menu.kind === 'chalres') { SS.resultPress(G, k); return; }
     if (G.menu && G.menu.kind === 'gig') { SS.gigOfferPress(G, k); return; }
     if (G.menu && G.menu.kind === 'gigdone') { SS.gigDonePress(G, k); return; }
     if (G.menu && G.menu.kind === 'style') { SS.stylePress(G, k); return; }
@@ -749,7 +752,7 @@
   }
   function titlePick(r) {
     if (r.k === 'continue') openMode(SS.lastMode());
-    else if (r.k === 'challenges') G.toast('CHALLENGES ARE COMING SOON', 1800, 'They\'re built last, after everything else.');
+    else if (r.k === 'challenges') SS.openChallenges(G);   // spec 010 (challenges.js)
     else openMode(r.k);
   }
   function titlePress(k) {

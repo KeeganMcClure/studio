@@ -205,8 +205,9 @@
   };
   SS.outfitMatches = function (G) { var o = G.styleGig.outfit; return G.styleGig.likes.map(function (k) { return OUT_LIKES[k].test(o); }); };
   SS.handInOutfit = function (G) {
-    var g = G.styleGig, o = g.offer, m = SS.outfitMatches(G), done = g.done.concat([{ m: m, likes: g.likes, img: SS.figure(G, 'guest', 0, 0) }]);
+    var g = G.styleGig, o = g.offer, m = SS.outfitMatches(G), done = g.done.concat([{ m: m, likes: g.likes, img: SS.figure(G, 'guest', 0, 0), outfit: JSON.parse(JSON.stringify(g.outfit)) }]);
     if (o.guests && g.idx + 1 < o.guests.length) { dressNext(G, o, g.idx + 1, done); G.toast('NOW ' + o.guests[g.idx + 1].name, 1800, 'Their look is handed in. One more to dress.'); return; }
+    if (o.challenge) { SS.challengeHandIn(G); return; }   // a challenge's result card (challenges.js)
     var all = [], likes = []; done.forEach(function (q) { all = all.concat(q.m); likes = likes.concat(q.likes); });
     var n = all.filter(Boolean).length, hearts = Math.max(1, Math.round(n * 3 / all.length));
     G.menu = { kind: 'gigdone', hearts: hearts, pay: G.mode === 'life' ? 250 : 0, missed: likes.filter(function (k, i) { return !all[i]; }), outfitImg: done[done.length - 1].img, img: null };

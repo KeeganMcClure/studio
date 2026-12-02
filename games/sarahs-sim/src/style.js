@@ -207,7 +207,7 @@
   SS.personName = function (G, who) { if (PEOPLE[who]) return PEOPLE[who]; if (who === 'guest') return (G.styleGig && G.styleGig.name) || 'HER GRANDDAUGHTER'; if (who === 'draft') return 'NEW PERSON'; var p = SS.madePeople(G).filter(function (q) { return q.id === who; })[0]; return p ? p.name.toUpperCase() : who.toUpperCase(); };
   SS.styleWho = function (G) { return Object.keys(PEOPLE).concat(SS.madePeople(G).map(function (q) { return q.id; })); };
   // a person's look: Sarah's and Keegan's own faces (bible, Homes and people), or a made person's parts (spec 003, creator.js)
-  var LOOKS = {
+  var LOOKS = SS.RAW_LOOKS = {
     sarah: { face: 'round', eyes: 'almond', eye: 0, nose: 'button', lips: 'smile', skin: 1, build: 'slim', freckles: true, hoops: true },
     keegan: { face: 'round', eyes: 'almond', eye: 1, nose: 'button', lips: 'smile', skin: 1, build: 'slim', beard: true }
   };
@@ -1007,6 +1007,7 @@
   };
   // back: B goes one step back (the People list, if she came from it); HOME and Start go home (Dec 1 sweep)
   SS.closeStyle = function (G, back) {
+    if (G.styleGig && G.styleGig.offer.challenge) { G.confirm = { title: 'SAVE AND LEAVE?', text: 'Your work waits on the board for next time.', options: ['KEEP GOING', 'SAVE AND LEAVE'], cur: 0, pick: function (i) { if (i === 1) SS.challengeSaveLeave(G); } }; return; }
     if (G.styleGig) { G.confirm = { title: 'LEAVE THIS GIG?', text: 'Hand it in from the banner. Leaving now pays nothing.', options: ['KEEP GOING', 'LEAVE'], cur: 0, pick: function (i) { if (i === 1) SS.gigQuit(G); } }; return; }
     var m = G.menu;
     if (G.moveIn && m && m.who === G.moveIn && SS.openMoveIn(G, m.who)) { G.changed(true); return; }   // a person just made or edited: where do they live? (spec 003, part E)
@@ -1447,6 +1448,7 @@
   }
   // an outfit gig's banner (spec 008; the gig-v1 banner): who it's for, the likes ticking off, and Hand in
   function drawOutfitBanner(G, W) {
+    if (G.styleGig.offer.challenge) { SS.drawChallengeBanner(G, W, 44); return; }   // a challenge's banner (challenges.js)
     var c = G.c, R = SS.R, txt = SS.txt, g = G.styleGig, o = g.offer, m = SS.outfitMatches(G), x = 4, y = 44, w = W - 8, h = 30;
     R(x + 2, y + 3, w, h, 'rgba(34,23,31,.35)'); R(x, y, w, h, P.tray); c.strokeStyle = P.rose; c.strokeRect(x + .5, y + .5, w - 1, h - 1);
     var forT = 'FOR ' + (g.name || (o.who && SS.VISITORS[o.who] ? SS.VISITORS[o.who].name : 'DOT')), fx = x + 10 + SS.tw(forT, 4), ask = o.ask; txt(forT, x + 6, y + 4, P.soft, 4); while (ask.length > 8 && SS.vtw(ask, 11) > x + w - 6 - fx) ask = ask.slice(0, -2).replace(/…$/, '') + '…'; SS.vt(ask, fx, y, P.ink, 11);   // who it's for, then the ask cut to fit

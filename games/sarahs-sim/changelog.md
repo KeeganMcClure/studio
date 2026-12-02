@@ -2,6 +2,52 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 2, 2026: Challenges (Dev)
+
+Spec 010, from `mockups/challenges-v1`, with the bible's draft list of 14. Keegan's call on Dec 2: build the draft list now, and change rows later. Each challenge is one data row.
+
+### What was built
+
+- **The board** (frame 1):
+  - **CHALLENGES** on the title screen opens a cork board with a pinned card per challenge. All 14 are open.
+  - Each card shows the client's face, the kind (Room or Outfit), the title, the twist on a pink strip with a ribbon, her best stars and "NEW" or "2/3".
+  - Six cards a page, with "8 MORE ›".
+  - Tap a card to pick it, and tap again (or START) to begin. BACK returns to the title.
+  - The header counts finished challenges with a ribbon, gold when all 14 are done.
+- **Doing one** (frame 2):
+  - **Rooms:** a ready empty room of the right size, with the full catalog, all free.
+  - **The garden party:** an empty yard with the yard tabs.
+  - **Outfits:** Style on Sarah. The matching pajamas dress Keegan, then Sarah.
+  - **Grandma's kitchen** starts with her three old pieces in place.
+  - **The banner:** the client, the brief, the twist checked live with a tick and a word ("Throws 2 of 3", "Spent 640 of 800", "Seats 4 of 6"), and HAND IN.
+  - B asks **Save and leave**, and the work waits for next time.
+  - A challenge never touches her homes or her coins.
+- **The twists**, all 14:
+  - Room twists: a fireplace and 3 throws; bed, kitchen and seating in one room; a budget of 800; one color family; 12 plants or more; a nap and play spot for both cats; keep the three old pieces; string lights and seats for 6; 8 pieces at most.
+  - Outfit twists: something red; a coat and boots; dress as a season; both outfits match; three colors at most.
+- **Stars** (frame 3):
+  - 1 for the basics (somewhere to sit, light and a little decor; or a full outfit with shoes).
+  - 2 with the twist.
+  - 3 with 2 of the client's 3 hidden likes.
+  - They fill in one by one over a picture of her design. The client's line gives one hint toward a missing star, and only her best counts.
+- **Rewards**, into her Life catalog (free, YOURS):
+  - The first finish gives a themed piece: a stone fireplace, a kitchenette, a thrifted armchair, a macramé hanging, a plant ladder, a cat hammock, grandma's hutch, a fire pit, a candlelit table set, an umbrella stand, a costume trunk, matching mugs, a drafting lamp, a reading nook bench.
+  - The first 3 stars give a framed ribbon in the challenge's color.
+  - All 14 finished give a design studio sign.
+- New check: `challenges (spec 010)` in `npm run check`, at 375 × 667 and 320 × 480.
+
+### Deviations from the spec
+
+- **The stone fireplace is both challenge 1's must-have and its reward**, as in the mockup. Challenge spaces have the full catalog, so it's there to place. Her Life catalog gets it after the first finish.
+- **The outfit model is Sarah**, or Keegan and Sarah for the pajamas. Swapping to a made person isn't built.
+- **Her finished design is kept with the challenge**, and starting it again opens it. Adding it to the memory book as a photo isn't built.
+- **The yard challenge's lot shows the plain front path**, like an empty lot.
+
+### What is left
+
+- Keegan's review of the 14 challenges and their rewards (bible To do, still open).
+- Swapping the outfit model, and a design's photo into the memory book.
+
 ## Dec 2, 2026: visitors, part D: real friends and family, and people she makes (Dev)
 
 Spec 008 part D. Built on placeholders (Keegan's call, Dec 2): the real people, with their names, photos and chat lines, go in the private data file at the final build (spec 007, Privacy). Nothing real is in the repo.
