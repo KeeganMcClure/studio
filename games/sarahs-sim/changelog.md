@@ -2,6 +2,29 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 2, 2026: Action poses, batches 1 to 3 (Dev)
+
+From `mockups/action-poses-v1`, `-v2` and `-v3` (approved Dec 2) and the Action poses rules in Homes and people.
+
+### What was built
+
+- **Batch 1:** Hug (near and far, with a lean and hearts), Kiss, Eat at the table (she sits on the nearest chair and the plate empties in stages), Pet a cat and Treat a cat (she kneels, and her reach stays near the cat).
+- **Batch 2:** Read at a bookshelf (open book, a gap on the shelf), Paint and Seasonal craft at the easel (the canvas fills in three steps), Snack at the fridge (the door opens, reach then eat), and Open a gift (by hand, the lid comes off).
+- **Batch 3:** Fill the cats' bowl (kneel with the tipped bag, three fill steps), Scoop the litter (the clumps go one by one), and Keegan's idle life: stirring at the stove, typing at the desk, gaming on the sofa with the TV on (it turns off when he stops) and reading with the batch 2 book.
+- Front and back versions for each pose, by which way the person faces.
+- Checks for all three batches.
+
+### Deviations from the mockups
+
+- The easel from the front doesn't show the back of the canvas.
+- The desk screen glows, but the text on it isn't drawn.
+- The petted cat shows purr lines, but not the closed eyes or the lean.
+- The progress bar stays over Sarah during a hug.
+
+### Left to do
+
+- The small mockup details above.
+
 ## Dec 2, 2026: Challenges (Dev)
 
 Spec 010, from `mockups/challenges-v1`, with the bible's draft list of 14. Keegan's call on Dec 2: build the draft list now, and change rows later. Each challenge is one data row.

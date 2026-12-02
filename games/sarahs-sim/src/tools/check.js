@@ -2729,6 +2729,100 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('challenges (spec 010): the board from the title, 14 open, twists checked live (fireplace and throws, budget, piece limit, old pieces, string lights and seats, red, matching), stars and best only, rewards into Life, save and leave, an empty yard, outfits, homes and coins untouched, fits at 375 and 320', bad);
   }
 
+  // ---------- 6ac. action poses, batch 1 (bible, Homes and people, Action poses; mockups/action-poses-v1) ----------
+  {
+    const bad = [];
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-07-13&clock=12:00' });
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], wait = ms => new Promise(r => setTimeout(r, ms));
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; G.kday = null;
+      const top = cv => { const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; for (let y = 0; y < cv.height; y++) for (let x = 0; x < cv.width; x++) if (d[(y * cv.width + x) * 4 + 3] > 20) return y; return cv.height; };
+      const has = (cv, hex) => { const n = parseInt(hex.slice(1), 16), d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; for (let i = 0; i < d.length; i += 4) if (d[i] === (n >> 16 & 255) && d[i + 1] === (n >> 8 & 255) && d[i + 2] === (n & 255) && d[i + 3] > 200) return true; return false; };
+      // every pose, for both of them, in a few outfits: never taller than standing; the kneel 4 px lower
+      const outfits = [null, { top: { id: 'lilac-hoodie', sw: 0 } }, { dress: { id: 'christmas-pajamas', sw: 0 }, top: null, bottom: null }];
+      for (const who of ['sarah', 'keegan']) for (const o of outfits) {
+        const keep = JSON.parse(JSON.stringify(SS.outfitOf(G, who))); if (o) Object.assign(SS.outfitOf(G, who), o); Object.keys(SS.outfitOf(G, who)).forEach(k => { if (SS.outfitOf(G, who)[k] === null) delete SS.outfitOf(G, who)[k]; });
+        const D = SS.mapWear(G, who), base = SS.SPR.base(who, false, D), t0 = top(base);
+        const poses = [{ kind: 'kneel', tx: 24, ty: 24 }, { kind: 'kneel', back: true, tx: 24, ty: 28, treat: true }, { kind: 'hugFar', toX: 14, row: who === 'sarah' ? 26 : 28, blush: true, pop: true }, { kind: 'hugNear', back: true, pop: true }];
+        poses.forEach(ps => { const img = SS.poseImg(who, D, ps); if (!img) { out.push(who + ' has no ' + ps.kind + ' pose'); return; } if (img.height !== base.height || top(img) < t0) out.push(who + '\'s ' + ps.kind + ' pose is taller than standing'); if (ps.kind === 'kneel' && top(img) !== t0 + SS.POSE_KNEEL) out.push(who + '\'s kneel is not 4 px lower: ' + (top(img) - t0)); });
+        // a long sleeve runs down the reaching arm
+        if (o && o.top && o.top.id === 'lilac-hoodie') { const sl = SS.SPR.sleeve(D), img = SS.poseImg(who, D, { kind: 'kneel', tx: 26, ty: 22 }); if (!has(img, sl.sh)) out.push(who + '\'s reaching arm does not wear the hoodie\'s sleeve'); }
+        ['front', 'back'].forEach(m => { if (!SS.poseSit(who, m, D, { kind: 'eat', bite: true, chew: true })) out.push(who + ' cannot eat sitting ' + m); });
+        Object.keys(SS.outfitOf(G, who)).forEach(k => delete SS.outfitOf(G, who)[k]); Object.assign(SS.outfitOf(G, who), keep);
+      }
+      // the actions use them: hug and kiss as the pair, pet as the kneel, eat at the table
+      const s = G.people.sarah, K = G.people.keegan, now = () => SS.updateAgents(G, .25);
+      const go = async (target, fx) => { G.act = null; G.queue = []; const act = SS.actionsFor(G, target).find(a => a.fx === fx); SS.chooseAction(G, target, act); for (let i = 0; i < 200 && !(G.act && G.act.started); i++) now(); for (let i = 0; i < 8; i++) now(); return G.act && G.act.started; };
+      if (!(await go({ agent: K }, 'hug'))) out.push('the hug does not start');
+      else { const kinds = [s.act && s.act.kind, K.act && K.act.kind].sort().join(); if (kinds !== 'hugFar,hugNear') out.push('the hug is not one picture of the pair: ' + kinds); if (s.bubble || K.bubble) out.push('the hug still shows only bubbles'); }
+      { G.act = null; G.queue = []; const act = SS.actionsFor(G, { agent: K }).find(a => a.fx === 'kiss'); SS.chooseAction(G, { agent: K }, act); for (let i = 0; i < 200 && !(G.act && G.act.started); i++) now(); let popped = false, posed = false; for (let i = 0; i < 9 && G.act; i++) { now(); if ((s.act || {}).pop) popped = true; if (s.act && K.act) posed = true; } if (!popped) out.push('her foot never pops in the kiss'); if (!posed) out.push('the kiss has no pose'); }
+      const cat = G.cats.louie; cat.f = s.f; cat.x = s.x + 1; cat.y = s.y; cat.path = [];
+      if (await go({ agent: cat }, 'pet')) { if (!s.act || s.act.kind !== 'kneel') out.push('petting is not the kneel'); let purr = false; for (let i = 0; i < 8; i++) { now(); if (cat.extra) purr = true; } if (!purr) out.push('a petted cat shows no purr lines'); }
+      G.act = null; G.queue = []; s.act = null;
+      const meal = SS.serveMeal ? SS.serveMeal(G) : null;
+      const m2 = meal || G.W.pieces.find(p => p.id === 'plated-meal');
+      if (m2) { if (await go({ piece: m2 }, 'eat')) { if (!s.act || s.act.kind !== 'eat') out.push('eating has no fork pose'); if (s.pose !== 'sit') out.push('she does not sit at the table to eat'); for (let i = 0; i < 40 && G.act; i++) now(); if (G.W.byUid[m2.uid]) out.push('the plate does not leave when she gets up'); } }
+      G.act = null; G.changed(true); return out;
+    });
+    bad.push(...r); bad.push(...errors); await ctx.close();
+    report('action poses, batch 1: hug and kiss as one picture of the pair with the foot pop, the kneel 4 px lower for pet and treat with purr lines, eat sitting at the table, sleeves down the arm, never taller, for both of them in any outfit', bad);
+  }
+
+  // ---------- 6ad. action poses, batch 2 (mockups/action-poses-v2): read, paint and craft, snack, open a gift ----------
+  {
+    const bad = [];
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-12-25&clock=09:00' });
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], now = () => SS.updateAgents(G, .25);
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; G.kday = null;
+      const s = G.people.sarah, D = SS.mapWear(G, 'sarah');
+      SS.POSE_ARMS.forEach(n => [false, true].forEach(back => { if (!SS.poseImg('sarah', D, { kind: 'arms', name: n, back, t: 3, kneel: /gift/.test(n), stage: 1 })) out.push('no ' + n + ' drawing'); }));
+      const run = async (piece, fx, probe) => { G.act = null; G.queue = []; const act = SS.actionsFor(G, { piece }).find(a => a.fx === fx); if (!act) { out.push('no ' + fx + ' action'); return; } SS.chooseAction(G, { piece }, act); for (let i = 0; i < 300 && !(G.act && G.act.started); i++) now(); if (!(G.act && G.act.started)) { out.push(fx + ' never starts'); return; } const seen = []; for (let i = 0; i < 400 && G.act; i++) { now(); seen.push(probe()); } return seen; };
+      const find = id => G.W.pieces.find(p => p.id === id || SS.DEF[p.id].use === id);
+      const shelf = find('bookshelf'); let sn = await run(shelf, 'read', () => [s.act && s.act.name, shelf.out]);
+      if (sn) { if (!sn.some(x => /read/.test(x[0] || ''))) out.push('reading shows no book pose'); if (!sn.some(x => x[1])) out.push('the shelf shows no gap while she reads'); if (shelf.out) out.push('the book is not put back'); }
+      const easel = find('easel'); sn = await run(easel, 'paint', () => [s.act && s.act.name, easel.work]);
+      if (sn) { if (!sn.some(x => /paint/.test(x[0] || ''))) out.push('painting shows no brush and palette'); const st = [...new Set(sn.map(x => x[1]).filter(Boolean))]; if (st.length < 3) out.push('the easel picture does not fill in 3 stages: ' + st); }
+      const fridge = find('fridge'); sn = await run(fridge, 'snack', () => [s.act && s.act.name, fridge.open, s.act && s.act.stage]);
+      if (sn) { if (!sn.some(x => x[0] === 'snackReach' && x[1])) out.push('the fridge does not open while she reaches in'); if (!sn.some(x => x[0] === 'snackEat' && !x[1])) out.push('she does not eat the snack with the door shut'); if (new Set(sn.filter(x => x[0] === 'snackEat').map(x => x[2])).size < 3) out.push('the apple is not eaten in 3 stages'); if (fridge.open) out.push('the fridge door stays open'); }
+      const gift = G.W.pieces.find(p => p.id === 'christmas-gift' && !p.note) || G.W.pieces.find(p => p.id === 'christmas-gift');
+      if (gift) { sn = await run(gift, 'open', () => [s.act && s.act.name, s.act && s.act.kneel, gift.opened, s.act && s.act.eyes]); if (sn) { if (!sn.some(x => /gift/.test(x[0] || '') && x[1])) out.push('opening a gift is not the kneel at the box'); if (!sn.some(x => x[2] === 2)) out.push('the lid does not pop off'); if (!sn.some(x => x[3] === 'happy')) out.push('she does not hold it up with happy eyes'); } }
+      else out.push('no gift under the tree on Christmas morning');
+      G.act = null; G.changed(true); return out;
+    });
+    bad.push(...r); bad.push(...errors); await ctx.close();
+    report('action poses, batch 2: read with a book and the shelf gap, paint with brush and palette and the picture in 3 stages, the fridge opens then an apple in 3 bites, the gift: kneel, lid pops, held up', bad);
+  }
+
+  // ---------- 6ae. action poses, batch 3 (mockups/action-poses-v3): the cats' bowl, the litter, Keegan's idle life ----------
+  {
+    const bad = [];
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-07-13&clock=12:00' });
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], now = () => SS.updateAgents(G, .25);
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null;
+      const s = G.people.sarah, K = G.people.keegan;
+      const run = async (piece, fx, probe) => { G.act = null; G.queue = []; const act = SS.actionsFor(G, { piece }).find(a => a.fx === fx); if (!act) { out.push('no ' + fx + ' action'); return; } SS.chooseAction(G, { piece }, act); for (let i = 0; i < 300 && !(G.act && G.act.started); i++) now(); if (!(G.act && G.act.started)) { out.push(fx + ' never starts'); return; } const seen = []; for (let i = 0; i < 400 && G.act; i++) { now(); seen.push(probe()); } return seen; };
+      const bowl = G.W.pieces.find(p => SS.DEF[p.id].use === 'bowl');
+      let sn = await run(bowl, 'fill', () => [s.act && s.act.name, s.act && s.act.kneel, bowl.level]);
+      if (sn) { if (!sn.some(x => /bowl/.test(x[0] || '') && x[1])) out.push('filling the bowl is not the kneel with the bag'); if (new Set(sn.map(x => x[2]).filter(x => x !== undefined)).size < 3) out.push('the bowl does not fill in 3 steps'); if (bowl.level !== undefined) out.push('the bowl does not go back to the cats\' needs'); }
+      const box = G.W.pieces.find(p => SS.DEF[p.id].use === 'litter');
+      sn = await run(box, 'scoop', () => [s.act && s.act.name, box.clumps]);
+      if (sn) { if (!sn.some(x => /litter/.test(x[0] || ''))) out.push('scooping is not the kneel with the scoop'); const cl = sn.map(x => x[1]).filter(x => x !== undefined); if (!cl.includes(3) || !cl.includes(0)) out.push('the clumps do not go one by one: ' + [...new Set(cl)]); }
+      // Keegan's day: at the stove he stirs, at the desk he types, on the sofa he games with the TV on, at the shelf he reads
+      G.act = null; G.queue = [];
+      const at = (where, text) => { const p = G.W.pieces.find(x => where === 'desk' ? x.id === 'desk-chair' : SS.DEF[x.id].use === where); if (!p) return null; G.kday = { text, at: where, busy: false, left: 999, piece: p.uid }; K.path = []; K.f = G.W.floorOf(p); if (SS.DEF[p.id].seat && where !== 'stove' && where !== 'bookshelf') SS.seatPerson(G, K, p, 'sit'); else { const ut = G.W.useTiles(p)[0]; K.on = null; K.pose = 'stand'; K.x = ut[0] + .5; K.y = ut[1] + .5; } now(); return p; };
+      if (at('stove', 'Cooking dinner') && !(K.act && /stir/.test(K.act.name))) out.push('Keegan does not stir at the stove');
+      if (at('desk', 'Doing school work') && !(K.act && K.act.kind === 'type')) out.push('Keegan does not type at the desk');
+      const sofa = at('sofa', 'Gaming');
+      if (sofa) { if (!(K.act && K.act.kind === 'game')) out.push('Keegan does not game on the sofa'); const tv = G.W.pieces.find(x => SS.DEF[x.id].use === 'tv' && G.W.floorOf(x) === K.f); if (tv && !tv.lit) out.push('the TV is not on while he plays'); G.kday.left = 0; SS.updateAgents(G, .25); if (tv && tv.lit && G.kday.at !== 'sofa') out.push('the TV stays on after he stops'); }
+      if (at('bookshelf', 'Reading') && !(K.act && /read/.test(K.act.name))) out.push('Keegan does not read with the book');
+      G.changed(true); return out;
+    });
+    bad.push(...r); bad.push(...errors); await ctx.close();
+    report('action poses, batch 3: the bowl fills in 3 steps from the tipped bag, the litter clumps go one by one, Keegan stirs, types, games with the TV on, and reads', bad);
+  }
+
   // ---------- 7. test saves ----------
   {
     const dir = path.join(__dirname, '..', 'test-saves'), bad = [];

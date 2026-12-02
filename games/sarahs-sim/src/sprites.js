@@ -108,6 +108,7 @@
     var sl = coatArms ? Cc : (tk === 'flannel' ? [T.p[1], T.p[1], T.p[2]] : !Dr && T && T.s ? T.s : topR), aLit = bareArm ? sk[1] : sl[0], aSh = bareArm ? sk[2] : sl[2];
     if (tk === 'flannel' && !Cc) aLit = T.p[1];
     if (who === 'sarah' && arms === 'phone') { phoneArms(aLit, aSh, longS ? aLit : sk[1], longS ? aSh : sk[2]); return; }
+    if (arms === 'none') { mapExtras(who, D); return; }   // an action pose draws its own arms (poses.js)
     var n = g.aH - 1, sn = longS ? n : bareArm ? 0 : 3;
     R(g.aL, g.aY, 2, g.aH, C.o); R(g.aR, g.aY, 2, g.aH, C.o);
     if (sn) { R(g.aL, g.aY, 1, sn, aLit); R(g.aR + 1, g.aY, 1, sn, aSh); }
@@ -477,10 +478,25 @@
     c.fillStyle = look && look.k ? legWear(look).r[0] : K ? '#d2e2f0' : '#8aa6c8'; c.fillRect(7, b.hip, 6, 1);
     CACHE[k0] = k; return k;
   }
+  // what an action pose needs from the map drawing (poses.js): the dressed figure, the parts' places and colors
+  SS.SPR = { base: function (who, back, look, arms) { return base(who, back, look, arms); }, GEO: GEO, C: C, BODY: BODY, legWear: function (D) { return legWear(D); }, topRamp: function (D) { return topRamp(D); },
+    sleeve: function (D) { var T = D.top, Dr = D.dress, Cc = D.coat, tk = Dr ? 'dress' : T ? T.kind : 'tee', topR = Dr || (T ? T.r : UNDER), coatArms = !!Cc && D.coatArms !== false;
+      var longS = coatArms || (Dr ? D.dressSleeve === 'long' : (T ? T.sleeve === 'long' : false) || tk === 'flannel' || tk === 'hoodie'), bare = !coatArms && (Dr ? D.dressSleeve === 'none' : !!(T && T.sleeve === 'none'));
+      var sl = coatArms ? Cc : (tk === 'flannel' ? [T.p[1], T.p[1], T.p[2]] : !Dr && T && T.s ? T.s : topR); return { longS: longS, bare: bare, lit: bare ? C.sk[1] : sl[0], sh: bare ? C.sk[2] : sl[2] }; },
+    frontSit: function (who, look, arms) { return frontSit(who, look, arms); }, backSit: function (who, look) { return backSit(who, look); }, canvas: function (w, h) { return canvas(w, h); } };
   SS.sitImg = function (who, mode, look, arms) { return mode === 'back' ? backSit(who, look) : mode === 'low' ? lowSit(who, look, arms) : frontSit(who, look, arms); };
   SS.person = function (c, who, x, y, o) {
     o = o || {};
     if (SS.NEIGHBOR_INFO && SS.NEIGHBOR_INFO[who]) { SS.neighbor(c, who, x, y, o); return; }   // the neighbors (neighbors.js)
+    if (o.act && o.act.kind !== 'eat' && SS.poseImg) { // an action pose (poses.js): kneel, or one of the hugging pair
+      var pi = SS.poseImg(who, o.look, o.act);
+      if (pi) {
+        var pdx = Math.round(x - pi.width / 2 + (o.act.sx || 0)), pdy = Math.round(y - pi.height + 2);
+        c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); c.ellipse(x, y, 8, 3, 0, 0, 7); c.fill();
+        if (o.flip) { c.save(); c.translate(pdx + pi.width, pdy); c.scale(-1, 1); c.drawImage(pi, 0, 0); c.restore(); } else c.drawImage(pi, pdx, pdy);
+        SS.lastTop = pdy + 2 + (o.act.kind === 'kneel' ? SS.POSE_KNEEL : 0); return SS.lastTop;
+      }
+    }
     var pose = o.pose || 'stand', img;
     if (pose === 'lie') { // lying down: the drawing turned on its side, head toward the pillow
       img = posed(who, 'stand', false, o.look, o.arms);
@@ -491,7 +507,7 @@
     var sit = pose === 'sit';
     if (sit) { // x, y is the seat point; the floor under it is seatH lower on the screen (spec: sitting never taller than standing)
       var mode = o.sit || ((o.seatH || 0) < 9 ? 'low' : 'front'), b = BODY[who], floorY = y + (o.seatH || 0);
-      img = SS.sitImg(who, mode, o.look, o.arms);
+      img = (o.act && /^(eat|type|game)$/.test(o.act.kind) && SS.poseSit && SS.poseSit(who, mode, o.look, o.act)) || SS.sitImg(who, mode, o.look, o.arms);   // eating at the table (poses.js)
       // the hips at standing hip height over the floor, so the head is where it is when standing (never higher)
       var sdy = mode === 'low' ? Math.round(floorY - b.hip + 1) : Math.round(floorY + 2 - b.H + (mode === 'back' ? 0 : 0));
       var sdx = Math.round(x - img.width / 2);

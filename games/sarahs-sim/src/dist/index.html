@@ -1402,6 +1402,7 @@ var SS = window.SS = window.SS || {};
             line(c, M.p(u, .551, z), M.p(u, .551, z + bh), 'rgba(255,255,255,.3)');
             u += bw + .02;
           }
+          if (r === 1 && M.inst && M.inst.out) SS.poly(c, [M.p(.6, .552, z), M.p(.72, .552, z), M.p(.72, .552, z + 11), M.p(.6, .552, z + 11)], '#3b2430');   // a book out while she reads (action-poses-v2)
           if (r === 1) { var pp = M.p(1.55, .551, 19); R(c, pp[0] - 3, pp[1] - 5, 6, 5, '#d98a6f'); for (var vv = 0; vv < 4; vv++) R(c, pp[0] - 4 + vv * 2, pp[1] - 8 + (vv % 2) * 2, 2, 4, '#79a964'); R(c, pp[0] + 2, pp[1] - 2, 1, 6, '#5f8f4e'); }
         });
       });
@@ -1444,7 +1445,8 @@ var SS = window.SS = window.SS || {};
       M.on(b, function (c) {
         var h = M.ramp('handle');
         if (M.vis('+v')) { line(c, M.p(.06, .95, 36), M.p(.94, .95, 36), 'rgba(59,36,48,.4)'); var a = M.p(.82, .95, 40); R(c, a[0], a[1] - 10, 2, 9, h[1]); a = M.p(.82, .95, 20); R(c, a[0], a[1] - 12, 2, 11, h[1]);
-          if (M.props()) { var m = M.p(.3, .95, 50); R(c, m[0], m[1] - 4, 6, 7, '#fff'); R(c, m[0] + 1, m[1] - 2, 4, 1, '#d9853f'); R(c, m[0] + 1, m[1], 3, 1, '#d9853f'); R(c, m[0] + 2, m[1] - 6, 2, 2, '#e46f8b'); var m2 = M.p(.55, .95, 30); R(c, m2[0], m2[1] - 3, 5, 6, '#fff6ea'); R(c, m2[0] + 1, m2[1] - 2, 3, 1, '#7fa7a0'); R(c, m2[0] + 1, m2[1], 3, 1, '#7fa7a0'); } }
+          if (M.inst && M.inst.open) { var o0 = M.p(.08, .96, 4), o1 = M.p(.92, .96, 52); SS.poly(c, [M.p(.1, .96, 6), M.p(.9, .96, 6), M.p(.9, .96, 50), M.p(.1, .96, 50)], '#fff3c4'); [16, 30].forEach(function (z) { line(c, M.p(.12, .96, z), M.p(.88, .96, z), 'rgba(185,160,110,.7)'); }); R(c, M.p(.3, .96, 18)[0], M.p(.3, .96, 18)[1] - 4, 4, 4, '#c9504c'); R(c, M.p(.6, .96, 32)[0], M.p(.6, .96, 32)[1] - 5, 3, 5, '#9cc1b6'); SS.poly(c, [M.p(.92, .96, 2), M.p(1.5, 1.3, 2), M.p(1.5, 1.3, 52), M.p(.92, .96, 54)], M.ramp('body')[1]); void o0; void o1; }   // the door swung out, the inside lit (action-poses-v2)
+          if (M.props() && !(M.inst && M.inst.open)) { var m = M.p(.3, .95, 50); R(c, m[0], m[1] - 4, 6, 7, '#fff'); R(c, m[0] + 1, m[1] - 2, 4, 1, '#d9853f'); R(c, m[0] + 1, m[1], 3, 1, '#d9853f'); R(c, m[0] + 2, m[1] - 6, 2, 2, '#e46f8b'); var m2 = M.p(.55, .95, 30); R(c, m2[0], m2[1] - 3, 5, 6, '#fff6ea'); R(c, m2[0] + 1, m2[1] - 2, 3, 1, '#7fa7a0'); R(c, m2[0] + 1, m2[1], 3, 1, '#7fa7a0'); } }
         if (M.vis('+u')) { line(c, M.p(.95, .06, 36), M.p(.95, .94, 36), 'rgba(59,36,48,.3)'); }
       });
     } });
@@ -1720,7 +1722,11 @@ var SS = window.SS = window.SS || {};
         line(c, [x - 7, y], [x - 1, y - 40], W[2], 2); line(c, [x + 7, y], [x + 1, y - 40], W[1], 2); line(c, [x, y - 2], [x, y - 38], W[2], 1);
         R(c, x - 9, y - 16, 18, 2, W[1]);
         R(c, x - 9, y - 36, 18, 20, '#3b2430'); R(c, x - 8, y - 35, 16, 18, Cv[1]); R(c, x - 8, y - 35, 16, 2, Cv[0]);
-        if (work) { R(c, x - 7, y - 25, 14, 7, '#9cc1b6'); R(c, x - 6, y - 32, 5, 5, '#f3d38a'); R(c, x + 1, y - 29, 5, 4, '#e46f8b'); }
+        var st = work === true ? 3 : work || 0, craft = M.inst && M.inst.craftPic;   // the picture fills in: sky, then hills, then a sun and flowers (action-poses-v2)
+        if (st >= 1) R(c, x - 7, y - 34, 14, 9, craft ? '#f6ead0' : '#bfe3f0');
+        if (st >= 2) R(c, x - 7, y - 25, 14, 7, craft ? '#f6ead0' : '#9cc1b6');
+        if (st >= 3 && !craft) { R(c, x - 6, y - 32, 5, 5, '#f3d38a'); R(c, x + 1, y - 22, 2, 2, '#e46f8b'); R(c, x - 3, y - 21, 2, 2, '#f39bb0'); }
+        if (craft && st >= 1) { c.strokeStyle = '#3d6b4c'; c.lineWidth = 3; c.beginPath(); c.arc(x, y - 26, 5, 0, Math.PI * 2 * Math.min(1, st / 3)); c.stroke(); c.lineWidth = 1; if (st >= 3) { R(c, x - 2, y - 21, 4, 2, '#d2363c'); R(c, x - 3, y - 32, 1, 1, '#d2363c'); R(c, x + 3, y - 28, 1, 1, '#d2363c'); } }   // a holiday wreath for a seasonal craft
         if (M.props()) { R(c, x + 6, y - 18, 4, 2, '#e46f8b'); R(c, x + 4, y - 18, 2, 2, '#7fa7a0'); }
       }, [.3, 42]);
     } });
@@ -2240,24 +2246,28 @@ var SS = window.SS = window.SS || {};
   add({ id: 'cat-bowls', name: 'Cat bowls', tab: 'decor', w: 1, d: 1, kind: 'small', h: 6, price: 30, use: 'bowl',
     parts: [['bowls', 'plain']], swatches: [{ bowls: '#7fa7a0' }, { bowls: '#e46f8b' }, { bowls: '#fff1e2' }, { bowls: '#f3d38a' }],
     draw: function (M) { small(M, function (c, x, y) {
-      var B = M.ramp('bowls'), full = SS.G && SS.G.catFull;
+      var B = M.ramp('bowls'), lv = M.inst && M.inst.level, full = lv !== undefined ? lv >= 1 : SS.G && SS.G.catFull;   // level 0, 1, 2 while she fills it (action-poses-v3)
       [[-4, '#a9c9e8'], [4, null]].forEach(function (b) { c.fillStyle = B[2]; c.beginPath(); c.ellipse(x + b[0], y - 1, 4, 2, 0, 0, 7); c.fill(); c.fillStyle = B[1]; c.beginPath(); c.ellipse(x + b[0], y - 2, 4, 1.8, 0, 0, 7); c.fill();
         c.fillStyle = b[1] || (full ? '#b9804f' : B[3]); c.beginPath(); c.ellipse(x + b[0], y - 2.3, 2.6, 1, 0, 0, 7); c.fill(); if (!b[1] && full) { R(c, x + b[0] - 1, y - 3, 1, 1, '#8e5a37'); R(c, x + b[0] + 1, y - 3, 1, 1, '#dca474'); } });
     }, [.2, 5]); } });
+  // the litter box: its clumps go one by one while she scoops (action-poses-v3)
   add({ id: 'litter-box', name: 'Litter box', tab: 'decor', w: 1, d: 1, kind: 'floor', h: 10, price: 60, use: 'litter',
     parts: [['box', 'plain']], swatches: [{ box: '#9cc1b6' }, { box: '#e6d3b0' }, { box: '#f39bb0' }, { box: '#d9d0c4' }],
     draw: function (M) {
       M.shadow(.15, .2, .7, .6);
       var b = M.box(.15, .2, .7, .6, 7, 0, 'box');
-      M.on(b, function (c) { var clean = !(SS.G && SS.G.litterLow); SS.poly(c, [M.p(.22, .27, 6), M.p(.78, .27, 6), M.p(.78, .73, 6), M.p(.22, .73, 6)], '#e8d9b8'); if (!clean) [[.35, .4], [.6, .55], [.45, .62]].forEach(function (q) { var p = M.p(q[0], q[1], 6); R(c, p[0], p[1], 2, 1, '#b9a17a'); }); });
+      M.on(b, function (c) { var cl = M.inst && M.inst.clumps, clean = cl !== undefined ? cl === 0 : !(SS.G && SS.G.litterLow), nC = cl !== undefined ? cl : 3; SS.poly(c, [M.p(.22, .27, 6), M.p(.78, .27, 6), M.p(.78, .73, 6), M.p(.22, .73, 6)], '#e8d9b8'); if (!clean) [[.35, .4], [.6, .55], [.45, .62]].slice(0, nC).forEach(function (q) { var p = M.p(q[0], q[1], 6); R(c, p[0], p[1], 2, 1, '#b9a17a'); }); });
     } });
   // a meal Keegan made (spec 006, part D): it goes on the table with a sparkle, and Sarah can eat it. Not in the catalog.
   add({ id: 'plated-meal', name: 'Dinner Keegan made', tab: 'none', w: 1, d: 1, kind: 'small', h: 8, price: 0, use: 'meal', moves: 'twinkle', anim: 8,
     parts: [], swatches: [{}],
     draw: function (M, t) { small(M, function (c, x, y) {
       c.fillStyle = '#fff6ea'; c.beginPath(); c.ellipse(x, y - 2, 6, 3, 0, 0, 7); c.fill(); c.fillStyle = '#e8dccd'; c.beginPath(); c.ellipse(x, y - 1.5, 6, 2.6, 0, 0, Math.PI); c.fill();
-      R(c, x - 3, y - 4, 3, 2, '#c96f45'); R(c, x, y - 4, 3, 2, '#f3d38a'); R(c, x - 1, y - 5, 2, 1, '#6aa361'); R(c, x + 2, y - 3, 2, 1, '#e46f6a');
-      if (t % 8 < 5) { var sx = x + [-6, 5, -2, 4, 0][t % 5], sy = y - 9 - (t % 3) * 2; R(c, sx, sy, 1, 3, '#fff3a8'); R(c, sx - 1, sy + 1, 3, 1, '#fff3a8'); }
+      var ea = (M.inst && M.inst.eaten) || 0;   // full, half, then crumbs (action-poses-v1)
+      if (ea === 0) { R(c, x - 3, y - 4, 3, 2, '#c96f45'); R(c, x, y - 4, 3, 2, '#f3d38a'); R(c, x - 1, y - 5, 2, 1, '#6aa361'); R(c, x + 2, y - 3, 2, 1, '#e46f6a'); }
+      else if (ea === 1) { R(c, x - 2, y - 4, 3, 2, '#c96f45'); R(c, x + 1, y - 3, 2, 1, '#e46f6a'); }
+      else { R(c, x - 2, y - 3, 1, 1, '#c96f45'); R(c, x + 1, y - 2, 1, 1, '#f3d38a'); R(c, x, y - 4, 1, 1, '#6aa361'); }
+      if (!ea && t % 8 < 5) { var sx = x + [-6, 5, -2, 4, 0][t % 5], sy = y - 9 - (t % 3) * 2; R(c, sx, sy, 1, 3, '#fff3a8'); R(c, sx - 1, sy + 1, 3, 1, '#fff3a8'); }
     }, [.2, 10]); } });
   SS.DEF = {}; C.forEach(function (d) { SS.DEF[d.id] = d; });
 })();
@@ -2308,7 +2318,9 @@ var SS = window.SS = window.SS || {};
   // a gift under the tree on Christmas morning: not in the catalog
   add({ id: 'christmas-gift', name: 'A gift', tab: 'none', w: 1, d: 1, kind: 'small', h: 12, price: 0, use: 'gift',
     parts: [], swatches: [{}],
-    draw: function (M) { var col = ['#e46f8b', '#7fa7a0', '#e7bb4f', '#7d93c4'][(M.inst && M.inst.gift || 0) % 4]; M.box(.25, .3, .5, .45, 9, 0, col); M.spr(.5, .52, 9, function (c, x, y) { R(c, x - 1, y - 1, 2, 2, '#fff1e2'); R(c, x - 4, y - 2, 3, 2, '#fff1e2'); R(c, x + 1, y - 2, 3, 2, '#fff1e2'); }, [.05, 3]); } });
+    draw: function (M) { var col = ['#e46f8b', '#7fa7a0', '#e7bb4f', '#7d93c4'][(M.inst && M.inst.gift || 0) % 4];
+      if (M.inst && M.inst.opened === 2) { M.box(.25, .3, .5, .45, 8, 0, col); M.box(.3, .35, .4, .35, 1, 7, '#fff6ea'); M.box(.75, .5, .3, .3, 2, 0, col); M.spr(.5, .5, 12, function (c, x, y) { R(c, x - 1, y - 6, 1, 4, '#fff6c8'); R(c, x - 3, y - 4, 5, 1, '#fff6c8'); R(c, x + 4, y - 9, 1, 1, '#fff6c8'); }, [.2, 8]); return; }   // the lid off beside the box, a sparkle (action-poses-v2)
+      M.box(.25, .3, .5, .45, 9, 0, col); M.spr(.5, .52, 9, function (c, x, y) { R(c, x - 1, y - 1, 2, 2, '#fff1e2'); R(c, x - 4, y - 2, 3, 2, '#fff1e2'); R(c, x + 1, y - 2, 3, 2, '#fff1e2'); }, [.05, 3]); } });
 
   // ---------- the rest of the year (spec 009, build order step 3: each holiday's pieces, in calendar order) ----------
   function ball(c, x, y, r, col, hi) { c.fillStyle = 'rgba(59,36,48,.85)'; c.beginPath(); c.arc(x, y, r + 1, 0, 7); c.fill(); c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); R(c, x - r / 2, y - r / 2, 2, 2, hi || 'rgba(255,255,255,.6)'); }
@@ -3826,6 +3838,7 @@ var SS = window.SS = window.SS || {};
     var sl = coatArms ? Cc : (tk === 'flannel' ? [T.p[1], T.p[1], T.p[2]] : !Dr && T && T.s ? T.s : topR), aLit = bareArm ? sk[1] : sl[0], aSh = bareArm ? sk[2] : sl[2];
     if (tk === 'flannel' && !Cc) aLit = T.p[1];
     if (who === 'sarah' && arms === 'phone') { phoneArms(aLit, aSh, longS ? aLit : sk[1], longS ? aSh : sk[2]); return; }
+    if (arms === 'none') { mapExtras(who, D); return; }   // an action pose draws its own arms (poses.js)
     var n = g.aH - 1, sn = longS ? n : bareArm ? 0 : 3;
     R(g.aL, g.aY, 2, g.aH, C.o); R(g.aR, g.aY, 2, g.aH, C.o);
     if (sn) { R(g.aL, g.aY, 1, sn, aLit); R(g.aR + 1, g.aY, 1, sn, aSh); }
@@ -4195,10 +4208,25 @@ var SS = window.SS = window.SS || {};
     c.fillStyle = look && look.k ? legWear(look).r[0] : K ? '#d2e2f0' : '#8aa6c8'; c.fillRect(7, b.hip, 6, 1);
     CACHE[k0] = k; return k;
   }
+  // what an action pose needs from the map drawing (poses.js): the dressed figure, the parts' places and colors
+  SS.SPR = { base: function (who, back, look, arms) { return base(who, back, look, arms); }, GEO: GEO, C: C, BODY: BODY, legWear: function (D) { return legWear(D); }, topRamp: function (D) { return topRamp(D); },
+    sleeve: function (D) { var T = D.top, Dr = D.dress, Cc = D.coat, tk = Dr ? 'dress' : T ? T.kind : 'tee', topR = Dr || (T ? T.r : UNDER), coatArms = !!Cc && D.coatArms !== false;
+      var longS = coatArms || (Dr ? D.dressSleeve === 'long' : (T ? T.sleeve === 'long' : false) || tk === 'flannel' || tk === 'hoodie'), bare = !coatArms && (Dr ? D.dressSleeve === 'none' : !!(T && T.sleeve === 'none'));
+      var sl = coatArms ? Cc : (tk === 'flannel' ? [T.p[1], T.p[1], T.p[2]] : !Dr && T && T.s ? T.s : topR); return { longS: longS, bare: bare, lit: bare ? C.sk[1] : sl[0], sh: bare ? C.sk[2] : sl[2] }; },
+    frontSit: function (who, look, arms) { return frontSit(who, look, arms); }, backSit: function (who, look) { return backSit(who, look); }, canvas: function (w, h) { return canvas(w, h); } };
   SS.sitImg = function (who, mode, look, arms) { return mode === 'back' ? backSit(who, look) : mode === 'low' ? lowSit(who, look, arms) : frontSit(who, look, arms); };
   SS.person = function (c, who, x, y, o) {
     o = o || {};
     if (SS.NEIGHBOR_INFO && SS.NEIGHBOR_INFO[who]) { SS.neighbor(c, who, x, y, o); return; }   // the neighbors (neighbors.js)
+    if (o.act && o.act.kind !== 'eat' && SS.poseImg) { // an action pose (poses.js): kneel, or one of the hugging pair
+      var pi = SS.poseImg(who, o.look, o.act);
+      if (pi) {
+        var pdx = Math.round(x - pi.width / 2 + (o.act.sx || 0)), pdy = Math.round(y - pi.height + 2);
+        c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); c.ellipse(x, y, 8, 3, 0, 0, 7); c.fill();
+        if (o.flip) { c.save(); c.translate(pdx + pi.width, pdy); c.scale(-1, 1); c.drawImage(pi, 0, 0); c.restore(); } else c.drawImage(pi, pdx, pdy);
+        SS.lastTop = pdy + 2 + (o.act.kind === 'kneel' ? SS.POSE_KNEEL : 0); return SS.lastTop;
+      }
+    }
     var pose = o.pose || 'stand', img;
     if (pose === 'lie') { // lying down: the drawing turned on its side, head toward the pillow
       img = posed(who, 'stand', false, o.look, o.arms);
@@ -4209,7 +4237,7 @@ var SS = window.SS = window.SS || {};
     var sit = pose === 'sit';
     if (sit) { // x, y is the seat point; the floor under it is seatH lower on the screen (spec: sitting never taller than standing)
       var mode = o.sit || ((o.seatH || 0) < 9 ? 'low' : 'front'), b = BODY[who], floorY = y + (o.seatH || 0);
-      img = SS.sitImg(who, mode, o.look, o.arms);
+      img = (o.act && /^(eat|type|game)$/.test(o.act.kind) && SS.poseSit && SS.poseSit(who, mode, o.look, o.act)) || SS.sitImg(who, mode, o.look, o.arms);   // eating at the table (poses.js)
       // the hips at standing hip height over the floor, so the head is where it is when standing (never higher)
       var sdy = mode === 'low' ? Math.round(floorY - b.hip + 1) : Math.round(floorY + 2 - b.H + (mode === 'back' ? 0 : 0));
       var sdx = Math.round(x - img.width / 2);
@@ -4366,6 +4394,248 @@ var SS = window.SS = window.SS || {};
   };
   SS.catSize = function (who, pose) { var i = catImg(who, pose || 'sit'); return [i.width, i.height]; };
   SS.drawSarahSprite = sarahSprite; SS.drawKeeganSprite = keeganSprite;
+})();
+
+</script>
+<script>/* poses.js */
+// Sarah's Sim: action poses, batch 1 (bible, Homes and people, Action poses; mockups/action-poses-v1, approved Dec 2).
+// A Life action shows on the body, not only in a bubble. Each pose starts from the map figure as the game draws it, in
+// whatever Style outfit they wear (sprites.js: the same figure with no arms), and redraws only what the action needs: arms
+// that reach (the sleeve color running down the arm, all of it for long sleeves, 3 px for a tee, none for bare arms), the
+// kneel, the eyes, a foot that pops. Never taller than standing. Each pose has a front and a back drawing; the other two
+// views are those flipped. The arm paths, the kneel and the hug's arms are ported from the mockup's drawing code.
+//   kneel (pet and treat a cat): one knee down, 4 px lower, the near hand reaching to the cat beside her
+//   hug and kiss: one picture of the pair: the far one faces you with closed eyes, the near one's back is to you, elbows out;
+//     the far one's forearms cross the near one's back, hands meeting in the middle (drawn over the near one: SS.hugHands)
+//   eat: the table sit with a fork going to the mouth, a chew between bites (SS.poseSit)
+(function () {
+  var MX = 14, K = 4, CACHE = {}, N = 0;
+  var X0 = 0, Y0 = 0, cx = null;
+  function at(c, x, y) { cx = c; X0 = x; Y0 = y; }
+  function R(x, y, w, h, col) { cx.fillStyle = col; cx.fillRect(X0 + x, Y0 + y, w, h); }
+  function line8(x0, y0, x1, y1) { if (!isFinite(x0 + y0 + x1 + y1)) return [];   // a missing target draws no arm, never loops
+    x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1); var p = [], dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1, e = dx - dy; for (;;) { p.push([x0, y0]); if (x0 === x1 && y0 === y1) break; var e2 = 2 * e; if (e2 > -dy) { e -= dy; x0 += sx; } if (e2 < dx) { e += dx; y0 += sy; } } return p; }
+  function C() { return SS.SPR.C; }
+  // an arm along a path, shoulder first
+  function limb(pts, sl, lit) {
+    var n = sl.bare ? 0 : sl.longS ? pts.length : 3, sk = C().sk, o = C().o;
+    pts.forEach(function (p) { R(p[0] - 1, p[1] - 1, 3, 3, o); });
+    pts.forEach(function (p, i) { R(p[0], p[1], 1, 1, i < n ? (lit ? sl.lit : sl.sh) : sk[lit ? 1 : 2]); });
+  }
+  function hand(x, y, lit, who) { var sk = C().sk; R(x - 1, y - 1, 4, 4, C().o); R(x, y, 2, 2, sk[lit ? 1 : 2]); R(x, y, 1, 1, lit ? sk[0] : sk[1]); if (who === 'sarah' && lit) R(x, y + 1, 1, 1, '#e46f8b'); }
+  function reach(x0, y0, x1, y1, sl, lit, who, noHand) { limb(line8(x0, y0, x1, y1), sl, lit); if (!noHand) hand(x1 + (x1 >= x0 ? 0 : -1), y1 - 1, lit, who); }
+  function eyes(who, mode, blush) {
+    var sk = C().sk, o = C().o, E2 = who === 'sarah' ? [[6, 10], [11, 10]] : [[6, 10], [12, 10]];
+    if (mode === 'closed') E2.forEach(function (e, i) { R(e[0], e[1], 2, 2, sk[i ? 1 : 0]); R(e[0], e[1] + 1, 2, 1, o); });
+    if (mode === 'happy') E2.forEach(function (e, i) { R(e[0], e[1], 2, 2, sk[i ? 1 : 0]); R(e[0], e[1] + 1, 1, 1, o); R(e[0] + 1, e[1], 1, 1, o); });
+    if (blush) { var b = '#f2aaa2'; if (who === 'sarah') { R(4, 13, 2, 1, b); R(13, 13, 2, 1, b); } else { R(4, 11, 2, 1, b); R(14, 11, 2, 1, b); } }
+  }
+  function F(who) { var g = SS.SPR.GEO[who]; return { la: g.aL, ra: g.aR, ay: g.aY, ah: g.aH, hand: g.hY, lx: g.lX, ly: g.lY, lw: g.lW, fy: g.fY, fh: 4, fl: g.fX[0], fr: g.fX[1], fw: g.fW, hx: who === 'sarah' ? 9 : 10 }; }
+  function cvs(w, h) { var k = document.createElement('canvas'); k.width = w; k.height = h; return k; }
+  function key(who, D, o) { return who + '|' + (D && D.k) + '|' + JSON.stringify(o); }
+  function keep(k, v) { if (++N > 300) { CACHE = {}; N = 0; } CACHE[k] = v; return v; }
+  // the kneel's legs (the mockup's kneelLegs), in the figure's own pixels
+  function kneelLegs(who, D, f, back, baseImg) {
+    var h = f.ly + K, B = f.fy + f.fh - 1, m = f.lx + Math.floor(f.lw / 2), lw = SS.SPR.legWear(D), sk = C().sk, o = C().o;
+    var L = lw.bare ? sk : lw.r;
+    R(f.lx, h, m - f.lx, B - h + 1, o); R(f.lx - 1, B - 2, m - f.lx + 1, 3, o);
+    R(f.lx + 1, h, m - f.lx - 2, B - h - 1, L[1]); R(f.lx, B - 2, m - f.lx - 1, 2, L[1]); R(f.lx, B - 2, m - f.lx - 1, 1, L[0]);
+    if (back) { var s = D.shoes ? D.shoes.r : sk; R(f.lx - 1, B - 2, m - f.lx + 1, 3, o); R(f.lx, B - 1, m - f.lx - 1, 1, s[3]); R(f.lx, B - 2, m - f.lx - 1, 1, s[2]); }   // from behind, the sole of the kneeling foot
+    var rx = m + 1, rw = f.lx + f.lw - rx;
+    R(rx - 1, h - 1, rw + 1, B - h + 2, o);
+    R(rx, h - 1, rw - 1, B - h - 2, L[2]); if (!back) { R(rx, h - 1, rw - 1, 1, L[0]); R(rx + 1, h, rw - 3, 1, L[1]); }
+    // the right foot, flat on the floor where it stands, taken from the figure itself
+    cx.drawImage(baseImg, f.fr + 1 - 1, f.fy + 2, f.fw + 2, f.fh, X0 + f.fr - 1, Y0 + f.fy, f.fw + 2, f.fh);
+    // a skirt or dress drapes over both knees
+    if (lw.bare && (D.dress || (D.bottom && D.bottom.kind === 'skirt'))) { var r = D.dress || D.bottom.r, y = f.ly - 1 + K; R(f.lx - 1, y, f.lw + 2, 6, o); R(f.lx, y, f.lw, 5, r[1]); R(f.lx, y, 2, 5, r[0]); }
+  }
+  // the foot popping up behind for the kiss: the right foot 3 px higher
+  function popFoot(D, f, back, baseImg) {
+    var m = f.lx + Math.floor(f.lw / 2);
+    cx.clearRect(X0 + m + 1, Y0 + f.fy - 1, f.lx + f.lw - m, f.fh + 1);
+    cx.drawImage(baseImg, f.fr + 1 - 1, f.fy + 2, f.fw + 2, f.fh, X0 + f.fr - 1, Y0 + f.fy - 3, f.fw + 2, f.fh);
+    if (back) { var s = D.shoes ? D.shoes.r : C().sk; R(f.fr + 1, f.fy - 3 + f.fh - 2, f.fw - 2, 1, s[3]); }
+  }
+  // the near one's arms around the far one: elbows out, forearms going away from you
+  function elbowsOut(f, sl) {
+    limb([[f.la + 1, f.ay], [f.la, f.ay + 1], [f.la - 1, f.ay + 2], [f.la - 1, f.ay + 3], [f.la - 1, f.ay + 4], [f.la, f.ay + 5], [f.la + 1, f.ay + 6]], sl, true);
+    limb([[f.ra, f.ay], [f.ra + 1, f.ay + 1], [f.ra + 2, f.ay + 2], [f.ra + 2, f.ay + 3], [f.ra + 2, f.ay + 4], [f.ra + 1, f.ay + 5], [f.ra, f.ay + 6]], sl, false);
+  }
+  // one hanging arm (the other one is busy)
+  function hang(f, sl, side, short) { var x = side ? f.ra : f.la, n = f.ah - (short || 0), sk = C().sk; R(x, f.ay, 2, n, C().o); var lit = side ? sl.sh : sl.lit; R(x + (side ? 1 : 0), f.ay, 1, n - 1, sl.bare ? sk[side ? 2 : 1] : sl.longS ? lit : sk[side ? 2 : 1]); if (!sl.bare && !sl.longS) R(x + (side ? 1 : 0), f.ay, 1, 3, lit); R(x, f.ay + n - 2, 2, 2, sk[side ? 2 : 1]); }
+
+  // ---------- a standing-sized pose picture (kneel, hug far, hug near) ----------
+  // o: { kind, back, tx, ty (the kneel's hand, in the standing figure's pixels), treat, stroke, toX, row, blush, pop }
+  SS.poseImg = function (who, look, o) {
+    if (!look || !look.k || (who !== 'sarah' && who !== 'keegan')) return null;
+    var k = key(who, look, o); if (CACHE[k]) return CACHE[k];
+    var S = SS.SPR, D = look, f = F(who), back = !!o.back, nb = S.base(who, back, D, 'none'), full = S.base(who, back, D), sl = S.sleeve(D), g = S.GEO[who];
+    var W = nb.width, H = nb.height, cv = cvs(W + MX * 2, H), c = cv.getContext('2d');
+    if (o.kind === 'kneel') {
+      c.drawImage(nb, 0, 0, W, g.lY + 2, MX, K, W, g.lY + 2);   // head and body down to the hips, 4 px lower
+      at(c, MX + 1, 2); kneelLegs(who, D, f, back, full);
+      at(c, MX + 1, 2 + K);
+      if (!back) eyes(who, 'happy');
+      hang(f, sl, 0, 3);
+      var tx = o.tx, ty = o.ty - K;
+      reach(f.ra + 1, f.ay + 1, tx, ty, sl, false, who);
+      if (o.treat) { R(tx + 2, ty - 1, 3, 2, C().o); R(tx + 2, ty - 1, 2, 1, '#d9a066'); R(tx + 4, ty - 1, 1, 1, '#b07a48'); }   // a fish treat
+    } else if (o.kind === 'hugFar') {
+      c.drawImage(nb, MX, 0);
+      at(c, MX + 1, 2);
+      if (o.pop) popFoot(D, f, false, full);
+      eyes(who, 'closed', o.blush);
+      limb(line8(f.la, f.ay, f.la, o.row - 1), sl, true); limb(line8(f.la + 1, o.row, o.toX, o.row), sl, true);
+    } else if (o.kind === 'hugNear') {
+      c.drawImage(nb, MX, 0);
+      at(c, MX + 1, 2);
+      if (o.pop) popFoot(D, f, true, full);
+      elbowsOut(f, sl);
+    } else if (o.kind === 'arms') { // batch 2 (action-poses-v2): read, paint, snack and the gift, on the figure as it stands (or kneels)
+      if (o.kneel) { c.drawImage(nb, 0, 0, W, g.lY + 2, MX, K, W, g.lY + 2); at(c, MX + 1, 2); kneelLegs(who, D, f, back, full); at(c, MX + 1, 2 + K); }
+      else { c.drawImage(nb, MX, 0); at(c, MX + 1, 2); }
+      ARMS[o.name](f, sl, who, o.t || 0, o, g);
+      if (!back && o.eyes) eyes(who, o.eyes);
+    } else return null;
+    return keep(k, cv);
+  };
+  // ---------- batch 2's arms and props (the mockup's readFront, paintFront, snackEat, giftArms and their backs) ----------
+  function mid(g) { return g.tx + Math.floor(g.tw / 2); }
+  var BOOK = ['#7fa7a0', '#5f8a83', '#466b65'];
+  function palette(x, y) { var o = C().o; R(x - 1, y - 1, 7, 5, o); R(x, y, 5, 3, '#e8c08e'); R(x + 1, y, 1, 1, '#e46f8b'); R(x + 3, y, 1, 1, '#7d93c4'); R(x + 2, y + 2, 1, 1, '#f3d38a'); R(x + 4, y + 1, 1, 1, '#7fa7a0'); R(x + 1, y + 2, 1, 1, o); }
+  function apple(x, y, st) { var o = C().o; if (st === 2) { R(x, y - 1, 3, 5, o); R(x + 1, y, 1, 3, '#fff1d6'); R(x + 1, y - 2, 1, 1, '#8a5c40'); return; } R(x - 1, y - 1, 5, 5, o); R(x, y, 3, 3, '#c9504c'); if (st === 1) R(x + 2, y, 1, 2, '#fff1d6'); else R(x, y, 1, 1, '#f39b8f'); R(x + 1, y - 2, 1, 1, '#5f9a5c'); }
+  function sweater(x, y) { R(x - 1, y - 1, 9, 6, C().o); R(x, y, 7, 4, '#c9504c'); R(x, y, 7, 1, '#e46f6a'); R(x + 1, y + 2, 5, 1, '#fff6ea'); }
+  function hangR(f, sl) { var sk = C().sk; R(f.ra, f.ay, 2, f.ah, C().o); R(f.ra + 1, f.ay, 1, f.ah - 1, !sl.bare && sl.longS ? sl.sh : sk[2]); if (!sl.bare && !sl.longS) R(f.ra + 1, f.ay, 1, 3, sl.sh); R(f.ra, f.hand, 2, 2, sk[2]); }
+  var ARMS = {
+    read: function (f, sl, who, t, o, g) { var m = mid(g), by = f.ay + 2, cv = BOOK, fl = t % 6, oo = C().o;
+      limb(line8(f.la, f.ay, f.la, f.ay + 3).concat(line8(f.la + 1, f.ay + 4, m - 4, f.ay + 4)), sl, true);
+      limb(line8(f.ra + 1, f.ay, f.ra + 1, f.ay + 3).concat(line8(f.ra, f.ay + 4, m + 4, f.ay + 4)), sl, false);
+      R(m - 4, by - 1, 9, 7, oo); R(m - 3, by, 7, 5, cv[0]); R(m, by, 1, 5, cv[2]); R(m - 3, by + 4, 3, 1, cv[1]); R(m + 1, by + 4, 3, 1, cv[2]);
+      R(m - 2, by + 1, 2, 1, '#e7bb4f'); R(m + 2, by + 1, 1, 1, '#e7bb4f'); R(m - 3, by - 1, 7, 1, '#fff6ea'); R(m - 3, by - 1, 1, 1, oo); R(m + 3, by - 1, 1, 1, oo);
+      if (fl === 3) { R(m - 1, by - 3, 2, 2, oo); R(m - 1, by - 3, 1, 2, '#fff6ea'); } if (fl === 4) { R(m + 1, by - 3, 2, 2, oo); R(m + 2, by - 3, 1, 2, '#fff6ea'); }
+      hand(m - 5, by + 1, true, who); hand(m + 4, by + 1, false, who);
+      var sk = C().sk, E2 = who === 'sarah' ? [[6, 10], [11, 10]] : [[6, 10], [12, 10]]; E2.forEach(function (e, i) { R(e[0], e[1], 2, 1, sk[i ? 1 : 0]); });   // eyes lowered to the page
+    },
+    readBack: function (f, sl, who, t, o) { var k = t % 16;
+      limb([[f.la + 1, f.ay], [f.la, f.ay + 1], [f.la, f.ay + 2], [f.la, f.ay + 3], [f.la + 1, f.ay + 4], [f.la + 2, f.ay + 5]], sl, true);
+      if (k < 2 || k >= 14) reach(f.ra + 1, f.ay, f.ra + 4, f.ay - 3, sl, false, who);   // to the shelf, never above the head
+      else limb([[f.ra, f.ay], [f.ra + 1, f.ay + 1], [f.ra + 1, f.ay + 2], [f.ra + 1, f.ay + 3], [f.ra, f.ay + 4], [f.ra - 1, f.ay + 5]], sl, false);
+    },
+    paint: function (f, sl, who, t) { var d = (t >> 1) % 2;
+      limb(line8(f.la, f.ay, f.la, f.ay + 6), sl, true); palette(f.la - 4, f.ay + 7); hand(f.la, f.ay + 7, true, who);
+      limb(line8(f.ra + 1, f.ay, f.ra + 3, f.ay + 4).concat(line8(f.ra + 3, f.ay + 5, f.ra + 2, f.ay + 2 + d)), sl, false);
+      hand(f.ra + 1, f.ay + 1 + d, false, who); R(f.ra, f.ay - 2 + d, 1, 3, '#8a5c40'); R(f.ra, f.ay - 3 + d, 1, 1, '#e46f8b');
+    },
+    paintBack: function (f, sl, who, t) { var d = (t >> 1) % 2, tx = f.ra + 5, ty = f.ay - 1;
+      limb([[f.la + 1, f.ay], [f.la, f.ay + 1], [f.la, f.ay + 2], [f.la, f.ay + 3], [f.la + 1, f.ay + 4], [f.la + 2, f.ay + 5]], sl, true);
+      reach(f.ra + 1, f.ay, tx + d, ty - d, sl, false, who); R(tx + d + 2, ty - d - 3, 1, 3, '#8a5c40'); R(tx + d + 3, ty - d - 4, 1, 1, '#e46f8b');
+    },
+    snackReach: function (f, sl, who) {
+      limb([[f.la + 1, f.ay], [f.la, f.ay + 1], [f.la, f.ay + 2], [f.la, f.ay + 3], [f.la, f.ay + 4], [f.la, f.ay + 5], [f.la, f.ay + 6]], sl, true); hand(f.la, f.ay + 7, true, who);
+      limb([[f.ra, f.ay], [f.ra + 1, f.ay], [f.ra + 2, f.ay + 1], [f.ra + 2, f.ay + 2], [f.ra + 1, f.ay + 3]], sl, false);   // elbow out, the hand inside the fridge
+    },
+    snackEat: function (f, sl, who, t, o) { var bite = (t % 4) < 2, st = o.stage || 0;
+      if (bite) { limb(line8(f.la, f.ay, f.la, f.ay + 4).concat(line8(f.la + 1, f.ay + 4, f.la + 3, f.ay - 2)), sl, true); hand(f.la + 3, f.ay - 3, true, who); apple(f.la + 5, f.ay - 5, st); }
+      else { limb(line8(f.la, f.ay, f.la, f.ay + 4).concat(line8(f.la + 1, f.ay + 5, f.la + 2, f.ay + 6)), sl, true); hand(f.la + 2, f.ay + 5, true, who); apple(f.la + 4, f.ay + 2, st); }
+      hangR(f, sl);
+    },
+    gift: function (f, sl, who, t, o, g) { var k = t % 16, m = mid(g), row = f.ay + 8;
+      if (k < 6) { reach(f.la, f.ay, m - 3, row, sl, true, who); reach(f.ra + 1, f.ay, m + 3, row, sl, false, who); }
+      else { limb(line8(f.la, f.ay, f.la, f.ay + 3).concat(line8(f.la + 1, f.ay + 4, m - 4, f.ay + 3)), sl, true); limb(line8(f.ra + 1, f.ay, f.ra + 1, f.ay + 3).concat(line8(f.ra, f.ay + 4, m + 4, f.ay + 3)), sl, false);
+        sweater(m - 3, f.ay + 1); hand(m - 5, f.ay + 2, true, who); hand(m + 4, f.ay + 2, false, who); }
+    },
+    giftBack: function (f, sl, who, t) { var k = t % 16;
+      if (k < 6) { limb([[f.la + 1, f.ay], [f.la, f.ay + 1], [f.la, f.ay + 2], [f.la, f.ay + 3], [f.la + 1, f.ay + 4]], sl, true); limb([[f.ra, f.ay], [f.ra + 1, f.ay + 1], [f.ra + 1, f.ay + 2], [f.ra + 1, f.ay + 3], [f.ra, f.ay + 4]], sl, false); }
+      else { limb([[f.la + 1, f.ay], [f.la, f.ay + 1], [f.la, f.ay + 2], [f.la + 1, f.ay + 3], [f.la + 2, f.ay + 3]], sl, true); limb([[f.ra, f.ay], [f.ra + 1, f.ay + 1], [f.ra + 1, f.ay + 2], [f.ra, f.ay + 3], [f.ra - 1, f.ay + 3]], sl, false); R(f.la - 1, f.ay + 1, 1, 3, '#c9504c'); R(f.ra + 2, f.ay + 1, 1, 3, '#c9504c'); }
+    }
+  };
+  // ---------- batch 3 (action-poses-v3): the cats' bowl, the litter, Keegan at the stove ----------
+  function kibbleBag(x, y) { var o = C().o; R(x - 1, y - 1, 8, 9, o); R(x, y, 6, 7, '#d9b48c'); R(x, y, 6, 1, '#e8c9a2'); R(x + 1, y + 2, 4, 3, '#fff6ea'); R(x + 2, y + 3, 1, 1, o); R(x + 3, y + 3, 1, 1, o); R(x + 6, y + 5, 2, 2, o); R(x + 6, y + 5, 1, 1, '#b07a48'); }
+  function scoopTool(x, y, full) { var o = C().o; R(x - 1, y - 6, 3, 6, o); R(x, y - 5, 1, 5, '#e46f8b'); R(x - 2, y - 1, 5, 3, o); R(x - 1, y, 3, 1, '#f9b3c4'); if (full) R(x, y - 1, 1, 1, '#a89480'); }
+  function smallBag(x, y) { R(x - 1, y - 1, 5, 6, C().o); R(x, y, 3, 4, '#f6ead0'); R(x, y, 3, 1, '#fff'); }
+  var CIRCLE = [[0, 0], [1, 0], [1, 1], [0, 1]];
+  // tx, ty: where the bowl or the clumps are on the pose canvas (agents.js); without them, just in front of her knees
+  function target(f, o) { return [isFinite(o.tx) ? o.tx : f.ra + 3, isFinite(o.ty) ? o.ty : f.ay + 10 + K]; }
+  ARMS.bowl = function (f, sl, who, t, o) { var q = target(f, o), tx = q[0], ty = q[1] - K;
+    reach(f.la, f.ay, tx - 1, ty + 3, sl, true, who, true); reach(f.ra + 1, f.ay, tx + 6, ty + 3, sl, false, who, true);
+    kibbleBag(tx, ty); hand(tx - 2, ty + 2, true, who); hand(tx + 6, ty + 3, false, who);
+    for (var i = 0; i < 6; i += 2) R(tx + 7 + ((i + t) % 2), ty + 7 + i + (t % 2), 1, 1, i % 4 ? '#b07a48' : '#d9a066');   // the kibble falling
+  };
+  ARMS.bowlBack = function (f, sl) {
+    limb([[f.la + 1, f.ay], [f.la, f.ay + 1], [f.la - 1, f.ay + 2], [f.la - 1, f.ay + 3], [f.la, f.ay + 4]], sl, true);
+    limb([[f.ra, f.ay], [f.ra + 1, f.ay + 1], [f.ra + 2, f.ay + 2], [f.ra + 2, f.ay + 3], [f.ra + 1, f.ay + 4]], sl, false);
+    R(f.ra + 2, f.ay + 4, 3, 4, C().o); R(f.ra + 2, f.ay + 4, 2, 3, '#d9b48c');
+  };
+  ARMS.litter = function (f, sl, who, t, o) { var q = target(f, o), lift = t % 4 >= 2, tx = q[0], sy = q[1] - K - (lift ? 4 : 0);
+    reach(f.ra + 1, f.ay, tx, sy - 2, sl, false, who); scoopTool(tx + 1, sy + 1, lift);
+    limb(line8(f.la, f.ay, f.la - 1, f.ay + 5), sl, true); hand(f.la - 2, f.ay + 5, true, who); smallBag(f.la - 3, f.ay + 7);
+  };
+  ARMS.litterBack = function (f, sl, who, t) { var lift = t % 4 >= 2;
+    limb([[f.la + 1, f.ay], [f.la, f.ay + 1], [f.la - 1, f.ay + 2], [f.la - 2, f.ay + 3], [f.la - 2, f.ay + 4]], sl, true); smallBag(f.la - 4, f.ay + 5);
+    limb([[f.ra, f.ay], [f.ra + 1, f.ay + 1], [f.ra + 2, f.ay + 2 - (lift ? 1 : 0)], [f.ra + 2, f.ay + 3 - (lift ? 2 : 0)]], sl, false);
+  };
+  ARMS.stirBack = function (f, sl, who, t) { var d = CIRCLE[t % 4], tx = f.ra + 4, ty = f.ay + 2;
+    reach(f.ra + 1, f.ay, tx + d[0], ty + d[1], sl, false, who, true);
+    limb([[f.la + 1, f.ay], [f.la, f.ay + 1], [f.la - 1, f.ay + 2], [f.la - 1, f.ay + 3], [f.la, f.ay + 4], [f.la + 1, f.ay + 5]], sl, true);
+  };
+  ARMS.stir = function (f, sl, who, t) { var d = CIRCLE[t % 4], tx = f.ra + 4, ty = f.ay + 4;
+    reach(f.ra + 1, f.ay, tx + d[0], ty + d[1], sl, false, who); R(tx + d[0] - 1, ty + d[1] - 4, 1, 4, '#c49a6c');   // the wooden spoon
+    hang(f, sl, 0);
+  };
+  SS.POSE_ARMS = Object.keys(ARMS);
+  // the far one's hands on the near one's back, drawn over the near one (the mockup's pair): sprite origin ox, oy on screen
+  SS.hugHands = function (c, who, look, ox, oy, dx, flip, cxs) {
+    if (!look || !look.k) return;
+    var sl = SS.SPR.sleeve(look), row = who === 'sarah' ? 26 : 28, a = who === 'sarah' ? 4 : 5, b = who === 'sarah' ? 16 : 14, mid = dx + (who === 'sarah' ? 10 : 9);
+    c.save(); if (flip) { c.translate(cxs * 2, 0); c.scale(-1, 1); }
+    at(c, ox, oy);
+    limb(line8(dx + a, row, mid - 2, row), sl, true); limb(line8(dx + b, row + 1, mid + 2, row + 1), sl, false);
+    hand(mid - 3, row - 1, true, who); hand(mid + 1, row, false, who);
+    c.restore();
+  };
+  // a small heart, rising (hug: one; kiss: two)
+  SS.poseHeart = function (c, x, y, s, a) {
+    var H = ['.oo.oo.', 'orroRro', 'orrrrro', '.orrro.', '..oro..', '...o...'], col = { o: '#3b2430', r: '#e46f8b', R: '#ffd0dc' };
+    c.save(); c.globalAlpha = a == null ? 1 : a; H.forEach(function (r, j) { for (var i = 0; i < r.length; i++) if (r[i] !== '.') { c.fillStyle = col[r[i]]; c.fillRect(Math.round(x - 3 * s + i * s), Math.round(y - 7 * s + j * s), s, s); } }); c.restore();
+  };
+  // purr lines by a petted cat (the game has no sound)
+  SS.purr = function (c, x, y, t) { if (t % 2) { c.fillStyle = '#fff1e2'; [[0, 0], [1, -1], [2, 0], [0, 3], [1, 2], [2, 3]].forEach(function (q) { c.fillRect(Math.round(x + q[0]), Math.round(y + q[1]), 1, 1); }); } };
+
+  // ---------- the table sit, eating (the mockup's eatFront and eatBack) ----------
+  SS.poseSit = function (who, mode, look, o) {
+    if (!o || !/^(eat|type|game)$/.test(o.kind) || !look || !look.k || (who !== 'sarah' && who !== 'keegan')) return null;
+    var k = key(who, look, o) + mode; if (CACHE[k]) return CACHE[k];
+    var S = SS.SPR, f = F(who), sl = S.sleeve(look), sk = C().sk;
+    if (o.kind === 'type' || o.kind === 'game') { // Keegan's idle life (action-poses-v3): typing at the desk, gaming on the sofa
+      var t = o.t || 0;
+      if (mode === 'back') { var bb = S.backSit(who, look), cb = cvs(bb.width, bb.height), cc = cb.getContext('2d'); cc.drawImage(bb, 0, 0); at(cc, 3, 2);
+        if (o.kind === 'type') { var a1 = t % 2; R(f.la - 1, f.ay + 5 - a1, 3, 1, sl.lit); R(f.ra + 1, f.ay + 4 + a1, 3, 1, sl.sh); }   // forearms tapping, out of step
+        return keep(k, cb); }
+      var fs0 = S.frontSit(who, look, o.kind === 'game' ? 'none' : null), cf = cvs(fs0.width, fs0.height), c3 = cf.getContext('2d'); c3.drawImage(fs0, 0, 0); at(c3, 1, 2);
+      if (o.kind === 'game') { var g0 = S.GEO[who], m0 = mid(g0), y0 = f.ly - 3;
+        limb(line8(f.la, f.ay, f.la, y0 - 1).concat(line8(f.la + 1, y0, m0 - 4, y0)), sl, true); limb(line8(f.ra + 1, f.ay, f.ra + 1, y0 - 1).concat(line8(f.ra, y0, m0 + 4, y0)), sl, false);
+        var oc = C().o; R(m0 - 4, y0 - 2, 9, 5, oc); R(m0 - 3, y0 - 1, 7, 3, '#5a5056'); R(m0 - 2, y0, 1, 1, t % 2 ? '#e46f8b' : '#3b3236'); R(m0 + 2, y0, 1, 1, t % 2 ? '#3b3236' : '#7fa7a0');
+        hand(m0 - 5, y0 - 1, true, who); hand(m0 + 4, y0 - 1, false, who); }
+      R(5, 9, 11, 1, t % 3 ? 'rgba(143,208,255,.35)' : 'rgba(255,214,140,.3)');   // the screen's light on his face
+      var e = t % 6 < 3 ? 0 : 1; R(6 + e, 11, 1, 1, '#fff'); R(12 + e, 11, 1, 1, '#fff');
+      return keep(k, cf);
+    }
+    if (mode === 'back') { // from behind: the fork elbow lifts on each bite, and the head dips a pixel
+      var bs = S.backSit(who, look), cv = cvs(bs.width, bs.height), c = cv.getContext('2d');
+      c.drawImage(bs, 0, o.bite ? 1 : 0, bs.width, bs.height - 1, 0, o.bite ? 1 : 0, bs.width, bs.height - 1);
+      if (o.bite) { c.drawImage(bs, 0, 0, bs.width, 18, 0, 1, bs.width, 18); at(c, 3, 2); limb([[f.la + 1, f.ay], [f.la, f.ay], [f.la - 1, f.ay], [f.la - 2, f.ay + 1], [f.la - 2, f.ay + 2]], sl, true); }
+      return keep(k, cv);
+    }
+    var fs = S.frontSit(who, look, 'none'), cv2 = cvs(fs.width, fs.height), c2 = cv2.getContext('2d');
+    c2.drawImage(fs, 0, 0); at(c2, 1, 2);
+    var up = who === 'sarah' ? 0 : 1;
+    if (o.bite) { reach(f.la, f.ay + 1, f.la, f.ay + 5, sl, true, who, true); limb(line8(f.la + 1, f.ay + 5, f.la + 3, f.ay - 2 + up), sl, true); hand(f.la + 3, f.ay - 4 + up, true, who); R(f.la + 5, f.ay - 6 + up, 1, 2, '#9d969a'); R(f.la + 5, f.ay - 7 + up, 1, 1, '#f3d38a'); }
+    else { reach(f.la, f.ay + 1, f.la + 3, f.ay + 8, sl, true, who); R(f.la + 5, f.ay + 6, 1, 2, '#9d969a'); }
+    R(f.ra, f.ay, 2, f.ah - 2, C().o); R(f.ra + 1, f.ay, 1, f.ah - 2, !sl.bare && sl.longS ? sl.sh : sk[2]); if (!sl.bare && !sl.longS) R(f.ra + 1, f.ay, 1, 3, sl.sh);
+    if (o.chew) { if (who === 'sarah') { R(8, 14, 3, 1, sk[1]); R(9, 14, 1, 1, '#c8707c'); } else { R(8, 15, 4, 1, '#6b4632'); R(9, 15, 2, 1, '#b86a62'); } }
+    return keep(k, cv2);
+  };
+  SS.POSE_KNEEL = K; SS.POSE_MX = MX;
 })();
 
 </script>
@@ -5636,7 +5906,7 @@ var SS = window.SS = window.SS || {};
     if (d.use === 'litter') anim = SS.G && SS.G.litterLow ? 1 : 0;
     var free = W ? d.spots.map(function (_, i) { return W.spotFree(p, i) ? 1 : 0; }).join('') : '';
     var grow = d.plant && SS.plantKey ? SS.plantKey(p) : (d.yard === 'out' || d.seasonal) && SS.gardenSeason ? SS.gardenSeason() : '';   // a plant's stage, thirst and snow; winter on yard pieces (spec 005)
-    return [grow, p.id, p.r || 0, p.wall ? p.wall[2] : '', p.sw || 0, JSON.stringify(p.colors || 0), JSON.stringify(p.pats || 0), p.props === false ? 0 : 1, p.lit ? 1 : 0, p.work ? 1 : 0, free, anim].join('|');
+    return [grow, p.eaten || 0, p.id, p.r || 0, p.wall ? p.wall[2] : '', p.sw || 0, JSON.stringify(p.colors || 0), JSON.stringify(p.pats || 0), p.props === false ? 0 : 1, p.lit ? 1 : 0, (p.work === true ? 3 : p.work || 0) + (p.out ? 'o' : '') + (p.open ? 'O' : '') + (p.opened || '') + (p.craftPic ? 'c' : '') + (p.level !== undefined ? 'l' + p.level : '') + (p.clumps !== undefined ? 'k' + p.clumps : ''), free, anim].join('|');
   };
   SS.pieceSprite = function (p, W, t, place) {
     var d = SS.DEF[p.id], key = SS.spriteKey(p, d, W, t) + '|' + (place.rot || 0);
@@ -6069,7 +6339,9 @@ var SS = window.SS = window.SS || {};
           fc = { flip: vd[0] < 0 || vd[1] > 0, back: away };
           var ch = SS.G.W.byUid[a.on]; if (away && ch && /desk-chair/.test(ch.id)) chairBack = ch;
         }
-        a.top = SS.person(c, a.who, p[0], p[1], { pose: pose, back: fc.back, flip: fc.flip, t: performance.now(), arms: walking || sitMode === 'back' ? null : a.arms, seatH: a.z || 0, sit: sitMode, look: SS.mapWear ? SS.mapWear(SS.G, a.who) : null });   // in their Style outfit (spec 002, part F)
+        var act = walking ? null : a.act; if (act && !/^(eat|type|game)$/.test(act.kind)) fc = { flip: !!act.flip, back: !!act.back };   // an action pose keeps its own view (poses.js)
+        a.top = SS.person(c, a.who, p[0], p[1], { pose: pose, back: fc.back, flip: fc.flip, t: performance.now(), arms: walking || sitMode === 'back' ? null : a.arms, seatH: a.z || 0, sit: sitMode, look: SS.mapWear ? SS.mapWear(SS.G, a.who) : null, act: act });
+        a.lastP = p;   // in their Style outfit (spec 002, part F)
         a.sitMode = pose === 'sit' ? (sitMode || ((a.z || 0) < 9 ? 'low' : 'front')) : null;
         if (chairBack && a.top !== undefined) drawChairBack(c, chairBack, a.top + (SS.SIT_BODY[a.who] || SS.SIT_BODY.sarah).hip - 12);   // the desk chair's back over the lower back
       }
@@ -6377,13 +6649,29 @@ var SS = window.SS = window.SS || {};
   SS.callRalph = function (G, near) { callRalph(G, near); };
   function startActivityBack(G) { var K = G.people.keegan, W = G.W, p = W.byUid[G.kday.piece]; if (walkTo(W, K, function (f, x, y) { return f === W.floorOf(p) && W.useTiles(p).some(function (q) { return q[0] === x && q[1] === y; }); })) K.arrive = function () { var d = W.def(p); if (d.seat && G.kday.at !== 'stove' && G.kday.at !== 'bookshelf') seatOn(W, K, p, d.use === 'bed' ? 'lie' : 'sit'); }; }
   SS.startKeeganDay = function (G) { if (G.mode === 'life') { G.kday = null; startActivity(G, true); } };
+  // Keegan's idle life as poses: stirring at the stove, typing at the desk, gaming on the sofa (the TV on), reading at the shelf
+  function keeganPose(G, K, kd) {
+    var W = G.W, p = kd.piece && W.byUid[kd.piece], beat = Math.floor(performance.now() / 250);
+    var tvOff = function () { if (kd.tv && W.byUid[kd.tv]) { W.byUid[kd.tv].lit = false; G.version++; } kd.tv = null; };
+    if (!p || K.path.length || (kd.at !== 'stove' && kd.at !== 'bookshelf' && K.on !== p.uid && kd.at !== 'desk')) { K.act = null; if (kd.tv && kd.at !== 'sofa') tvOff(); return; }
+    var q = SS.vp(p.x + .5, p.y + .5, 0), me = SS.vp(K.x, K.y, 0), flip = q[0] < me[0], behind = q[1] < me[1];
+    if (kd.at === 'stove') K.act = { kind: 'arms', name: behind ? 'stirBack' : 'stir', back: behind, flip: flip, t: beat % 4 };
+    else if (kd.at === 'bookshelf') K.act = { kind: 'arms', name: behind ? 'readBack' : 'read', back: behind, flip: flip, t: beat % 16 };
+    else if (kd.at === 'desk' && K.pose === 'sit') K.act = { kind: 'type', t: beat % 6 };
+    else if (kd.at === 'sofa' && K.pose === 'sit') {
+      K.act = /gam|play/i.test(kd.text) ? { kind: 'game', t: beat % 6 } : null;
+      if (K.act && !kd.tv) { var tv = W.pieces.filter(function (x) { return W.def(x).use === 'tv' && W.floorOf(x) === K.f; })[0]; if (tv) { tv.lit = true; kd.tv = tv.uid; G.version++; } }   // the TV on while he plays
+    } else K.act = null;
+  }
   function keeganDay(G, dt) {
     var K = G.people.keegan, kd = G.kday;
     if (!kd) return;
     if (G.act && (G.act.job.act.together || G.act.job.act.both)) return;   // he's with her
+    keeganPose(G, K, kd);   // his idle life on his body (action-poses-v3)
     kd.left -= dt;
     if (kd.left > 0) return;
     if (kd.at === 'stove' && /cook|dinner|breakfast|lunch/i.test(kd.text)) serveMeal(G);
+    if (kd.tv && G.W.byUid[kd.tv]) G.W.byUid[kd.tv].lit = false; K.act = null;   // the TV goes off when he stops
     startActivity(G, false);
     if (G.waitK0) { var job = G.waitK0; G.waitK0 = null; SS.chooseAction(G, job.target, job.act); }
   }
@@ -6547,10 +6835,15 @@ var SS = window.SS = window.SS || {};
     var tp = tg.agent ? { x: tg.agent.x, y: tg.agent.y } : tg.piece ? (function () { var ft = W.foot(tg.piece.host ? W.hostOf(tg.piece) : tg.piece.wall ? null : tg.piece) || [0, 0, 0, 0]; return tg.piece.wall ? { x: tg.piece.wall[0] + .5, y: tg.piece.wall[1] } : { x: (ft[0] + ft[2]) / 2, y: (ft[1] + ft[3]) / 2 }; })() : { x: s.x, y: s.y - 1 };
     var dx = tp.x - s.x, dy = tp.y - s.y; s.flip = (dx - dy) < 0; s.back = (dx + dy) < 0;
     if (a.how === 'sit') seatOn(W, s, tg.piece, 'sit');
+    if (a.fx === 'eat' && tg.piece && tg.piece.host) { // eat sitting at the table, on its nearest free chair (action-poses-v1)
+      var tbl = W.byUid[tg.piece.host], chr = null, cd = 1e9;
+      W.pieces.forEach(function (q) { var t = tableFor(W, q); if (!t || t.p !== tbl || (SS.G.agents || []).some(function (o) { return o !== s && o.on === q.uid; })) return; var dd = Math.hypot(q.x + .5 - s.x, q.y + .5 - s.y); if (dd < cd) { cd = dd; chr = q; } });
+      if (chr && cd < 3) seatOn(W, s, chr, 'sit');
+    }
     if (a.how === 'tub') seatOn(W, s, tg.piece, 'bath');   // she sits down in the water (art: sprites.js, the bath)
     if (a.how === 'lie') seatOn(W, s, tg.piece, 'lie');
     if (a.tv) { var tv = W.pieces.filter(function (p) { return W.def(p).use === 'tv' && W.floorOf(p) === s.f; })[0]; if (tv) { tv.lit = true; A.tv = tv; } }
-    if (a.fx === 'paint' || a.fx === 'craft') { tg.piece.work = true; }
+    if (a.fx === 'paint' || a.fx === 'craft') { tg.piece.work = 1; tg.piece.craftPic = a.fx === 'craft'; }
     if (a.fx === 'bath') { // Louie may hop up on the tub edge (bible, Louie)
       var L = G.cats.louie; if (L.f === s.f && Math.random() < .7) { getUp(W, L); L.held = true; var ut = W.useTiles(tg.piece); if (ut[1]) walkTo(W, L, function (f, x, y) { return f === s.f && x === ut[1][0] && y === ut[1][1]; }); L.arrive = function () { L.pose = 'sit'; L.z = 14; SS.moment(G, 'louie-tub', { f: L.f, x: L.x, y: L.y }); L.bubble = { icon: 'heart', until: performance.now() + 2500 }; }; A.louie = L; }
     }
@@ -6561,16 +6854,64 @@ var SS = window.SS = window.SS || {};
   function finishJob(G, cancelled) {
     var s = G.people.sarah, A = G.act, W = G.W; if (!A) return;
     var a = A.job.act, tg = A.job.target;
-    s.bar = null; s.bubble = null; s.extra = null;
+    s.bar = null; s.bubble = null; s.extra = null; s.act = null; if (G.people.keegan) { G.people.keegan.act = null; G.people.keegan.extra = null; } if (tg.agent) { tg.agent.extra = null; }
     if (A.tv) A.tv.lit = false;
     if (tg.piece && tg.piece.work) { tg.piece.work = false; }
+    if (tg.piece && (tg.piece.level !== undefined || tg.piece.clumps !== undefined)) { delete tg.piece.level; delete tg.piece.clumps; SS.forgetSprite(tg.piece.uid); }   // the bowl and the litter box follow the cats' needs again
+    if (tg.piece && (tg.piece.out || tg.piece.open)) { tg.piece.out = false; tg.piece.open = false; SS.forgetSprite(tg.piece.uid); }   // the book goes back, the fridge door shuts
     if (A.louie) { A.louie.held = false; A.louie.z = 0; A.louie.wait = 2; }
     if (tg.agent && tg.agent.kind === 'cat') { tg.agent.held = false; tg.agent.wait = 3; }
     if (A.keegan) { var K = G.people.keegan; K.bubble = null; K.extra = null; K.path = []; K.arrive = null; getUp(W, K); var seat = A.keegan.seat && W.byUid[A.keegan.seat]; if (G.kday && G.kday.piece && W.byUid[G.kday.piece]) { G.kday.left = Math.max(G.kday.left, 60); startActivityBack(G); seat = null; } if (seat && !seat.host) { var ut = W.useTiles(seat)[0]; if (ut) { K.f = W.floorOf(seat); K.x = ut[0] + .5; K.y = ut[1] + .5; } seatOn(W, K, seat, 'sit'); } }
     if (!cancelled && A.started) effect(G, a, tg);
-    if (a.how === 'sit' || a.how === 'lie' || a.how === 'tub') getUp(W, s);
+    if (a.how === 'sit' || a.how === 'lie' || a.how === 'tub' || (a.fx === 'eat' && s.on)) getUp(W, s);
     G.act = null;
     if (G.sleeping) G.sleeping = false;
+  }
+  // the kneel by a cat: her near hand reaches the cat's head (pet: strokes, 2 beats each) or its mouth with a fish treat
+  function kneelPose(G, s, cat, treat, beat) {
+    if (!cat) return; s.bubble = null;
+    var a = SS.vp(s.x, s.y, 0), b = SS.vp(cat.x, cat.y, 0), ddx = b[0] - a[0], ddy = b[1] - a[1], g = SS.SPR && SS.SPR.GEO[s.who]; if (!g) return;
+    var W = s.who === 'sarah' ? 20 : 22, floor = g.fY + 4, catX = W / 2 - 1 + Math.abs(ddx), catY = floor + ddy, top = cat.who === 'ralph' ? 22 : 20, stroke = beat % 4 >= 2;
+    var tx = treat ? catX - 6 : catX - 5 + (stroke ? 2 : 0), ty = treat ? catY - top + 10 : catY - top + 2 + (stroke ? 1 : 0);
+    tx = Math.max(W / 2 + 2, Math.min(W / 2 + 16, tx)); ty = Math.max(g.aY + 2, Math.min(floor - 2, ty));   // a cat still on its way never stretches the arm
+    s.act = { kind: 'kneel', flip: ddx < 0, back: ddy < -2, tx: Math.round(tx), ty: Math.round(ty), treat: treat && beat % 8 < 2 };
+    cat.flip = ddx > 0;   // facing her
+    cat.extra = !treat && stroke ? function (c, p) { SS.purr(c, p[0] + (ddx > 0 ? -12 : 9), p[1] - top + 6, beat); } : null;
+  }
+  // the hug and the kiss: the far one faces you, the near one's back is to you; the kiss leans in, a heart pops and her foot kicks up
+  function hugPose(G, s, k, kiss, beat) {
+    s.bubble = null; k.bubble = null;
+    var vs = SS.vxy(s.x, s.y), vk = SS.vxy(k.x, k.y), sNear = (vs[0] + vs[1]) >= (vk[0] + vk[1]), near = sNear ? s : k, far = sNear ? k : s;
+    var vn = sNear ? vs : vk, vf = sNear ? vk : vs, flip = (vn[0] - vn[1]) - (vf[0] - vf[1]) < 0;
+    var ph = kiss ? beat % 12 : 0, lean = kiss ? (ph < 2 ? ph : ph < 9 ? 2 : 11 - ph) : 0, pop = kiss && ph >= 3 && ph <= 8;
+    var pf = SS.vp(far.x, far.y, 0), pn = SS.vp(near.x, near.y, 0), dist = Math.round(Math.abs(pn[0] - pf[0])), shift = Math.max(0, dist - (far.who === 'sarah' ? 9 : 10)) + lean, dx = dist - shift;
+    far.act = { kind: 'hugFar', flip: flip, toX: dx + (far.who === 'sarah' ? 3 : 4), row: far.who === 'sarah' ? 26 : 28, blush: kiss, pop: pop && far.who === 'sarah' };
+    near.act = { kind: 'hugNear', back: true, flip: flip, pop: pop && near.who === 'sarah', sx: flip ? shift : -shift };
+    near.extra = function (c) {
+      var fp = far.lastP; if (!fp) return;
+      var Wf = far.who === 'sarah' ? 20 : 22, Hf = far.who === 'sarah' ? 40 : 44, ox = Math.round(fp[0] - (Wf + 28) / 2) + 14 + 1, oy = Math.round(fp[1] - Hf + 2) + 2;
+      SS.hugHands(c, far.who, SS.mapWear(G, far.who), ox, oy, dx, flip, fp[0]);
+      var hx = fp[0] + (flip ? -dx / 2 : dx / 2), top = Math.min(fp[1] - Hf, (near.lastP || fp)[1] - (near.who === 'sarah' ? 40 : 44));
+      if (kiss) { var k2 = beat % 12; if (k2 >= 3 && k2 <= 10) SS.poseHeart(c, hx, top - 2 - (k2 - 3), 1, k2 > 8 ? .5 : 1); if (k2 >= 5 && k2 <= 10) SS.poseHeart(c, hx + 7, top + 2 - (k2 - 5), 1, .7); }
+      else { var r = beat % 8; SS.poseHeart(c, hx + 2, top - r, 1, r > 5 ? .45 : 1); }
+    };
+    far.extra = null;
+  }
+  // batch 2 (action-poses-v2): read, paint and seasonal craft, a snack from the fridge, opening a gift
+  function armsPose(G, s, A, a, beat) {
+    var tg = A.job.target.piece, W = G.W; s.bubble = null; s.extra = null; if (!tg) return;
+    var ft = W.foot(tg.host ? W.hostOf(tg) : tg) || [tg.x, tg.y, tg.x + 1, tg.y + 1], q = SS.vp((ft[0] + ft[2]) / 2, (ft[1] + ft[3]) / 2, 0), me = SS.vp(s.x, s.y, 0), ddx = q[0] - me[0], ddy = q[1] - me[1];
+    var flip = ddx < 0, behind = ddy < 0, k = Math.min(1, A.t / (A.dur || a.dur));
+    if (a.fx === 'read') { s.act = { kind: 'arms', name: behind ? 'readBack' : 'read', back: behind, flip: flip, t: beat % 16 }; var out = beat >= 1 && k < .95; if (!!tg.out !== out) { tg.out = out; SS.forgetSprite(tg.uid); G.version++; } }
+    if (a.fx === 'paint' || a.fx === 'craft') { s.act = { kind: 'arms', name: behind ? 'paintBack' : 'paint', back: behind, flip: flip, t: beat % 4 }; var st = 1 + Math.min(2, Math.floor(k * 3)); if (tg.work !== st) { tg.work = st; SS.forgetSprite(tg.uid); G.version++; } }
+    if (a.fx === 'snack') { var reaching = k < .4, open = reaching && k > .05; s.act = reaching ? { kind: 'arms', name: 'snackReach', back: true, flip: flip } : { kind: 'arms', name: 'snackEat', back: false, flip: flip, t: beat % 4, stage: Math.min(2, Math.floor((k - .4) / .6 * 3)) }; if (!!tg.open !== open) { tg.open = open; SS.forgetSprite(tg.uid); G.version++; } }
+    if (a.fx === 'fill' || a.fx === 'scoop') { // kneeling at the bowl (the kibble bag tipped over it) or at the litter box (the scoop)
+      var g = SS.SPR.GEO[s.who], Wd = s.who === 'sarah' ? 20 : 22, floor = g.fY + 4, ax = Wd / 2 - 1 + Math.min(16, Math.abs(ddx)), ay = floor + Math.max(-6, Math.min(6, ddy));
+      var fill = a.fx === 'fill'; s.act = { kind: 'arms', kneel: true, name: (fill ? 'bowl' : 'litter') + (behind ? 'Back' : ''), back: behind, flip: flip, t: beat % 4, tx: Math.round(fill ? ax - 8 : ax - 2), ty: Math.round(fill ? ay - 14 : ay - 4) };
+      if (fill) { var lv = Math.min(2, Math.floor(k * 3)); if (tg.level !== lv) { tg.level = lv; SS.forgetSprite(tg.uid); G.version++; } }
+      else { var cl = Math.max(0, 3 - Math.floor(k * 4)); if (tg.clumps !== cl) { tg.clumps = cl; SS.forgetSprite(tg.uid); G.version++; } }
+    }
+    if (a.fx === 'open') { var kk = beat % 16, holding = beat >= 6; s.act = { kind: 'arms', name: behind ? 'giftBack' : 'gift', kneel: true, back: behind, flip: flip, t: holding ? 8 : beat % 6, eyes: holding ? 'happy' : null }; var op = beat < 4 ? 1 : 2; if (tg.opened !== op) { tg.opened = op; SS.forgetSprite(tg.uid); G.version++; } if (holding) s.bubble = { icon: 'heart' }; void kk; }
   }
   function runActions(G, dt) {
     var s = G.people.sarah;
@@ -6584,15 +6925,17 @@ var SS = window.SS = window.SS || {};
     if (a.together || a.both) SS.fillNeeds(G, 'keegan', a.fill, step / dur);
     var now = performance.now();
     // the short animations, made from the sprites (plain stand-ins until each gets its own frames)
-    if (a.fx === 'pet' || a.fx === 'hug') s.bubble = { icon: 'heart' };
-    if (a.fx === 'treat') { s.bubble = { icon: 'treat' }; if (A.t > 2) A.job.target.agent.bubble = { icon: 'heart', until: now + 1500 }; }
+    var beat = Math.floor(A.t * 4);   // the game's beat: 4 a second (action-poses-v1)
+    if (a.fx === 'pet' || a.fx === 'treat') kneelPose(G, s, A.job.target.agent, a.fx === 'treat', beat);   // kneeling by the cat (poses.js)
+    if (a.fx === 'treat' && A.t > 2) A.job.target.agent.bubble = { icon: 'heart', until: now + 1500 };
     if (a.fx === 'play') { var tgt = A.job.target.agent; tgt.pose = Math.floor(A.t * 2) % 2 ? 'sit' : 'loaf'; s.extra = function (c, p) { var k = Math.sin(A.t * 5); c.strokeStyle = '#8e5a37'; c.beginPath(); c.moveTo(p[0] + 4, p[1] - 22); c.lineTo(p[0] + 14 + k * 3, p[1] - 30); c.stroke(); c.fillStyle = '#e46f8b'; c.fillRect(Math.round(p[0] + 13 + k * 3), Math.round(p[1] - 32), 3, 4); }; }
     if (a.fx === 'chat') { var K = G.people.keegan; var talk = Math.floor(A.t / 1.4) % 2; s.bubble = talk ? { icon: 'dots' } : null; K.bubble = talk ? null : { icon: Math.floor(A.t / 2.8) % 2 ? 'heart' : 'dots' }; }
-    if (a.fx === 'hug' || a.fx === 'kiss') { var K2 = G.people.keegan; K2.bubble = { icon: 'heart' }; s.bubble = { icon: 'heart' }; }
+    if (a.fx === 'hug' || a.fx === 'kiss') hugPose(G, s, G.people.keegan, a.fx === 'kiss', beat);   // one picture of the pair (poses.js)
+    if (a.fx === 'eat') { s.act = { kind: 'eat', bite: beat % 4 >= 2, chew: beat % 4 === 1 }; var ml = A.job.target.piece, st = Math.min(2, Math.floor(A.t / (A.dur || a.dur) * 3)); if (ml && ml.eaten !== st) { ml.eaten = st; SS.forgetSprite(ml.uid); G.version = (G.version || 0) + 1; } }   // fork to mouth; the plate empties
     if (a.together) { var K3 = G.people.keegan; if (!A.waitK && Math.floor(A.t / 3) % 2) K3.bubble = { icon: 'heart' }; else K3.bubble = null; }
-    if (a.fx === 'read') s.extra = function (c, p) { c.fillStyle = '#7fa7a0'; c.fillRect(Math.round(p[0] - 4), Math.round(p[1] - 24), 8, 5); c.fillStyle = '#fff6ea'; c.fillRect(Math.round(p[0] - 3), Math.round(p[1] - 23), 6, 3); };
-    if (a.fx === 'snack') s.bubble = { icon: Math.floor(A.t * 2) % 2 ? 'treat' : 'heart' };
-    if (a.fx === 'paint' || a.fx === 'craft') s.extra = function (c, p) { var k = Math.floor(A.t * 3) % 2; c.fillStyle = '#8e5a37'; c.fillRect(Math.round(p[0] + (s.flip ? -8 : 6)), Math.round(p[1] - 22 - k), 1, 5); c.fillStyle = '#e46f8b'; c.fillRect(Math.round(p[0] + (s.flip ? -8 : 6)), Math.round(p[1] - 23 - k), 1, 1); };
+    if (a.fx === 'read' || a.fx === 'paint' || a.fx === 'craft' || a.fx === 'snack' || a.fx === 'open' || a.fx === 'fill' || a.fx === 'scoop') { armsPose(G, s, A, a, beat); }
+    else if (a.fx === 'read') s.extra = function (c, p) { c.fillStyle = '#7fa7a0'; c.fillRect(Math.round(p[0] - 4), Math.round(p[1] - 24), 8, 5); c.fillStyle = '#fff6ea'; c.fillRect(Math.round(p[0] - 3), Math.round(p[1] - 23), 6, 3); };
+    if (false) s.extra = function (c, p) { var k = Math.floor(A.t * 3) % 2; c.fillStyle = '#8e5a37'; c.fillRect(Math.round(p[0] + (s.flip ? -8 : 6)), Math.round(p[1] - 22 - k), 1, 5); c.fillStyle = '#e46f8b'; c.fillRect(Math.round(p[0] + (s.flip ? -8 : 6)), Math.round(p[1] - 23 - k), 1, 1); };
     if (a.how === 'lie') s.bubble = { icon: 'z' };
     if (a.sleep) G.sleeping = true;
     if (A.t >= dur) finishJob(G, false);
