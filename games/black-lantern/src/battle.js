@@ -20,7 +20,7 @@ function rollS(s){const m=String(s).match(/(\d+)d(\d+)([+-]\d+)?/);if(!m)return 
 // ================= THE FIGHT =================
 // battle(types, o): o.intro, o.hp (the first enemy's HP), o.boss, o.story (a story fight), o.roamer (can flee), o.onStart
 async function battle(types,o={}){
- held=[];
+ held=[];clearTimeout(banner.t);ban.hidden=true;  // an area's name banner never stays over the fight
  const c=caseById(G.case),EN=(c&&c.enemies)||{};
  // the background: a still of the map spot where the fight started (Combat, Basics)
  const bg=document.createElement('canvas');bg.width=VW;bg.height=VH;
@@ -40,7 +40,7 @@ async function battle(types,o={}){
  await later(200);
  await bsay(o.intro||fillT(BTW.start,{e:en.map(e=>e.name).join(', '),v:en.length>1?'close in':'appears'}),1100);
  // horror on sight: each unnatural enemy type is a horror once per case, for all three, with the brace prompt
- for(const t of [...new Set(types)]){const E=EN[t]||{};if(E.horror)await horror(Object.assign({id:'sight:'+t,sight:true,label:`Seeing ${/^The /.test(E.name)?E.name:'the '+E.name}`},E.horror))}
+ for(const t of [...new Set(types)]){const E=EN[t]||{};if(E.horror)await horror(Object.assign({id:'sight:'+t,sight:true,ident:'en:'+t,label:`Seeing ${/^The /.test(E.name)?E.name:'the '+E.name}`},E.horror))}
  if(teamDown())return endBattle('lose');
  // Seen it before (an arc perk, spec 008): the first fight against each kind of enemy shows its weakness, as Identify
  const cur=party.find(m=>!m.gone&&m.a.arc&&m.a.arc.perk==='curious');
@@ -327,10 +327,12 @@ async function itemsList(m){
  const g=gearOf(m),rows=[],acts=[];
  g.w.forEach((it,j)=>{rows.push({label:(j===g.eq?'E ':'')+rowName(it),right:j===g.eq?'':BTW.free,dis:j===g.eq,desc:detailOf(it,m).split('\n')[0]});
   acts.push(async()=>{g.eq=j;refreshW(m);await bsay(fillT(BL_.swap,{n:m.name,wn:m.w.name}),900);return true})});
- g.it.forEach(it=>{const why=itemWhy(m,it);rows.push({label:rowName(it),right:BTW.free,dis:!!why,desc:why||itemDef(it.k).desc});
+ g.it.forEach(it=>{const why=itemWhy(m,it);rows.push({label:rowName(it),right:BTW.free,dis:!!why,desc:why||battleDesc(itemDef(it.k))});
   acts.push(async()=>{const ok=await battleItem(m,it);if(ok){spend(m,it);return true}return false})});
  if(!rows.length){await bsay(BTW.noItems,800);return false}
  for(;;){const i=await uiList(m,'item',rows);if(i<0)return false;const r=await acts[i]();if(r!==false)return r}}
+// in battle an item's two-line box shows only its battle use: a battleDesc, or the desc from "Battle:" on (bug sweep, Dec 2)
+function battleDesc(d){if(d.battleDesc)return d.battleDesc;const t=d.desc||'',m=t.match(/Battle:\s*(.*)$/);return m?m[1].charAt(0).toUpperCase()+m[1].slice(1):t}
 const THROW=['frag','flashbang','molotov','smoke','roadflare'];
 function itemWhy(m,it){const d=itemDef(it.k);if(it.u<=0)return BTW.why.spent;
  if(d.battleUse)return'';
@@ -396,7 +398,7 @@ async function foeTurn(e){
  const mv=pick(pool);
  // a case's own move (e.acts[key]: Good Manners' Mimic): the enemy card plays it
  if(e.acts&&e.acts[mv]){await e.acts[mv](e);return}
- if(mv==='san'){await bsay(e.sanText||'',1400);await horror({spec:e.sanHit||['0','1'],label:e.sanLabel||'The words get inside',kind:'unnatural'});return}
+ if(mv==='san'){await bsay(e.sanText||'',1400);await horror({spec:e.sanHit||['0','1'],label:e.sanLabel||'The words get inside',kind:'unnatural',ident:'en:'+e.t});return}
  if(mv==='all'){await bsay(e.allText||'',1100);for(const m of targetsOf(e,true))await foeHits(e,m,e.allDmg||'1d3');return}
  const t=pickTarget(e);if(!t){await bsay(fillT(BL_.eFumble,{e:e.name}),800);return}
  await foeHits(e,t,e.dmg,{bleed:mv==='bleed'})}

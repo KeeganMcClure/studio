@@ -462,7 +462,7 @@ const DEBRIEF={
  goodbyeEnd:'Big Hat walks {n} out to the car. Says one thing nobody else hears. {n} laughs anyway.',
  how:{'bled out':'Bled out','0 SAN':'Lost to the dark','retired':'Retired'},
  // the memorial plaque on the case board (Keegan picked a plaque, Nov 22)
- memorial:'MEMORIAL',plaque:'IN MEMORY',memCases:'{k} cases',memSeason:'Season {s}',memKeys:'Up/Down: scroll · B: back',memA:'OPEN'
+ memorial:'MEMORIAL',plaque:'IN MEMORY',memCases:'{k} cases',memCase1:'1 case',memSeason:'Season {s}',memKeys:'Up/Down: scroll · B: back',memA:'OPEN'
 };
 // ---------- THE HOME PHASE (spec 008; approved home phase mockup) ----------
 // Screen words only. The scenes and arc beats are in home.js's own text block.

@@ -157,7 +157,7 @@ async function dbOffBooks(){
   // the roll and its cost land before anything shows, then one checkpoint, so closing on these lines never skips them (bug sweep, Dec 2)
   const ms=live(),clean=ms.find(m=>skillVal(m.a,'Bureaucracy')>=90);let who=clean,b=null,x=null,cost=null;
   if(!who&&ms.length){b=ms.slice().sort((a,b)=>chanceOf(b,'Bureaucracy')-chanceOf(a,'Bureaucracy'))[0];x=SR.pct(chanceOf(b,'Bureaucracy'));if(x.ok)who=b;else tried(b,'Bureaucracy')}
-  if(!who){const st=stepsOf(),s2=loadSeason(),cur=s2.overstep|0;if(cur<st.length-1){s2.overstep=cur+1;store.set(seasonKey(),s2);G.fs.climbed=1;cost=fillT(DBW.offCost,{s:st[s2.overstep]})}else cost=DBW.offTop}
+  if(!who){const st=stepsOf(),s2=loadSeason(),cur=s2.overstep|0;if(cur<st.length-1){s2.overstep=cur+1;reqMark(s2,st);store.set(seasonKey(),s2);G.fs.climbed=1;cost=fillT(DBW.offCost,{s:st[s2.overstep]})}else cost=DBW.offTop}
   checkpoint();await say('',DBW.offKept);
   if(x)await say('',resultLine('BUREAUCRACY · '+b.name.toUpperCase(),x),{auto:1100});
   await say('',who?fillT(DBW.offCover,{n:who.name}):cost)}
@@ -171,7 +171,7 @@ async function dbTell(){
  if(x){ok=x.ok;if(!ok&&o.type==='skill')tried(m,o.skill)}  // a failed cover-story roll is a failed try for the teller
  // a pass closes it quietly and drops overstepping (one step, two on a clean case); a fail climbs one (held at the top)
  let climb=false,drop=false;
- if(!ok){if(cur<steps.length-1){sv.overstep=cur+1;climb=true}}
+ if(!ok){if(cur<steps.length-1){sv.overstep=cur+1;reqMark(sv,steps);climb=true}}
  else if(cur>0){sv.overstep=dbDropTo(cur);drop=true}
  store.set(seasonKey(),sv);
  D.cover={story:o.name,who:o.type==='skill'?m.name:null,ok,climb,drop,step:steps[sv.overstep]};D.facts.cover=D.cover;D.step=5;checkpoint();

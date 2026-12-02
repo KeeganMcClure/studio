@@ -570,9 +570,10 @@ function buildFair(){
  if(!N){NP.push(folkNPC({id:'voss',x:28,y:13,dir:'down'},talkVoss),folkNPC({id:'jolene',x:9,y:11,dir:'right'},talkJolene),folkNPC({id:'tanner',x:8,y:11,dir:'up'},talkTanner),
   folkNPC({id:'doe',x:25,y:13,dir:'left'},talkMen),folkNPC({id:'roe',x:26,y:13,dir:'left'},talkMen),
   folkNPC({id:'fairgoer',x:15,y:13,dir:'up'}),folkNPC({id:'fairgoer2',x:21,y:17,dir:'left'}),folkNPC({id:'fairgoer3',x:16,y:21,dir:'down'}))}
- else{NP.push(folkNPC({id:'jolene',x:9,y:12,dir:'right'},talkJolene),folkNPC({id:'fairgoer2',x:21,y:17,dir:'left'}),folkNPC({id:'voss',x:30,y:22,dir:'down',on:()=>!F.boss},talkVossNight));
+ else{NP.push(folkNPC({id:'jolene',x:9,y:11,dir:'right'},talkJolene)  // off the lamp post's tile at 9,12 (bug sweep, Dec 2)
+  ,folkNPC({id:'fairgoer2',x:21,y:17,dir:'left'}),folkNPC({id:'voss',x:30,y:22,dir:'down',on:()=>!F.boss},talkVossNight));
   // Tanner at the top of the wheel until he's down; then with his mother
-  NP.push(folkNPC({id:'tanner',x:7,y:6,dir:'down',on:()=>!F.kept&&!F.tannerWait},()=>Promise.resolve()),folkNPC({id:'tanner',x:8,y:12,dir:'right',on:()=>!!F.kept},()=>play(TEXT.tannerAfter)));
+  NP.push(folkNPC({id:'tanner',x:7,y:6,dir:'down',on:()=>!F.kept&&!F.tannerWait},()=>Promise.resolve()),folkNPC({id:'tanner',x:8,y:11,dir:'right',on:()=>!!F.kept},()=>play(TEXT.tannerAfter)));
   M.roamers=[
    {id:'uwheel',types:['usher'],sprite:'usher',name:'Usher',skulls:1,tags:EN.usher.tags,path:BEAT.wheel,look:'An usher in a red vest walks back and forth at the foot of the Ferris wheel, keeping the line tidy. There is no line.',after:crowdCheck},
    {id:'ubarn',types:['usherhead'],sprite:'usher',name:'Head usher',skulls:2,tags:EN.usher.tags,path:BEAT.barn,look:'A big usher with a flashlight stands guard at the barn ladder, sweeping its beam over nothing.',guard:openBox,after:crowdCheck},

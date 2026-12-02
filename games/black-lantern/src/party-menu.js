@@ -126,40 +126,59 @@ function drawDossier(){
  if(VH-4-y>=32){const hy=VH-4-32;pBox(4,hy,232,32,PC.card,PC.cream,2);pT(PW.keys[0],10,hy+3,PC.lav,15);pT(PW.keys[1],10,hy+16,PC.lav,15)}
 }
 function dossierInfo(m,a,lead,y){
+ // short screens (bug sweep, Dec 2, 2026): the whole backstory must show down to 320 x 440. When it won't fit, the stats
+ // go on one line and the bars sit closer (tight 1), then the face shrinks to half size (tight 2)
+ const pk=a.arc&&a.arc.perk&&BLS.HOMEW.perks[a.arc.perk];
+ const full=a.backstory?pWrap(BLS.pron(a.backstory,{a}),228,15,99).length:1,need=t=>y+(t>1?40:71)+(pk?13:0)+full*12+4+(t?64:84)+(t>1?68:78);
+ const tight=need(0)<=VH-4?0:need(1)<=VH-4?1:2;
+ const main=(a.motives||[])[a.main]||(a.motives||[])[0]||'—';
+ if(tight<2){
  pBox(4,y,68,68,PC.plum,lead?PC.mus:PC.cream,2);cx.drawImage(faceOf(a,2),6,y+2);
  const x=78,right=232;let nr=right;if(lead)nr=pLeadTag(right,y+2)-4;
  pT(pFit(m.name.toUpperCase(),nr-x,10,PXf),x,y+3,PC.gold,10,PXf);
  pT(pFit((profOf(a)||{}).name||'',right-x,17),x,y+15,PC.cream,17);
- pT(PW.main,x,y+33,PC.lav,14);pT(pFit((a.motives||[])[a.main]||(a.motives||[])[0]||'—',right-x,17),x,y+45,PC.cream,17);
+ pT(PW.main,x,y+33,PC.lav,14);pT(pFit(main,right-x,17),x,y+45,PC.cream,17);
  y+=71;
+ }else{
+ pBox(4,y,37,37,PC.plum,lead?PC.mus:PC.cream,2);cx.drawImage(faceOf(a,1),6,y+2);
+ const x=46,right=232;let nr=right;if(lead)nr=pLeadTag(right,y+1)-4;
+ pT(pFit(m.name.toUpperCase(),nr-x,10,PXf),x,y+2,PC.gold,10,PXf);
+ pT(pFit((profOf(a)||{}).name||'',right-x,17),x,y+11,PC.cream,17);
+ const mw=pW(PW.main,14)+4;pT(PW.main,x,y+26,PC.lav,14);pT(pFit(main,right-x-mw,15),x+mw,y+25,PC.cream,15);
+ y+=40;
+ }
  // an arc's signature perk, one line (spec 008, A2)
- const pk=a.arc&&a.arc.perk&&BLS.HOMEW.perks[a.arc.perk];if(pk){pT(pFit(fillT(BLS.HOMEW.perk,{p:pk[0]}),228,15),8,y,PC.gold,15);y+=13}
+ if(pk){pT(pFit(fillT(BLS.HOMEW.perk,{p:pk[0]}),228,15),8,y,PC.gold,15);y+=13}
  // the backstory gets every line the screen has left after the boxes below (148 px); it takes the key hints'
  // room first and is cut short only on screens too small for the whole thing (bug fix: it was cut at 2 lines)
- const fitLines=Math.max(1,Math.floor((VH-4-y-162-4)/12));
+ const fitLines=Math.max(1,Math.floor((VH-4-y-(tight>1?132:tight?142:162)-4)/12));
  const back=a.backstory?pWrap(BLS.pron(a.backstory,{a}),228,15,fitLines):[PW.noBack];
- back.forEach((l,k)=>pT(l,8,y+k*12,a.backstory?PC.lav:PC.dim,15));y+=back.length*12+4;
+ back.forEach((l,k)=>pT(l,8,y+k*12,a.backstory?PC.lav:PC.dim,15));
+ // cut short on a very small screen: tap it to read the whole backstory in the dialog box
+ if(a.backstory&&back.length<full)PM.d.tabs.push({x:4,y,w:232,h:back.length*12,fn:()=>run(async()=>{await say('',BLS.pron(a.backstory,{a}))})});
+ y+=back.length*12+4;
  // HP, WP, SAN with the Breaking Point
- pBox(4,y,232,46,PC.card,PC.dim);
- [['HP',m.hp,m.mhp,m.hp<=3?PC.pump:PC.green,''],['WP',m.wp,m.mwp,PC.mus,''],['SAN',m.san,m.msan,PC.sanbar,` ${PW.bp} ${m.bp}`]].forEach(([l,v,mx,col,ex],k)=>{const ry=y+3+k*14;
+ const rs=tight?12:14;pBox(4,y,232,rs*3+4,PC.card,PC.dim);
+ [['HP',m.hp,m.mhp,m.hp<=3?PC.pump:PC.green,''],['WP',m.wp,m.mwp,PC.mus,''],['SAN',m.san,m.msan,PC.sanbar,` ${PW.bp} ${m.bp}`]].forEach(([l,v,mx,col,ex],k)=>{const ry=y+(tight?1:3)+k*rs;
   pT(l,9,ry,PC.lav,15);pBar(36,ry+4,104,v/mx,col);const s=`${v}/${mx}`;pT(s,146,ry,l==='SAN'&&v<40?PC.pink:PC.cream,15);if(ex)pT(ex,146+pW(s,15),ry,PC.lav,15)});
- y+=50;
- // the six stats
- BLS.STATS.forEach((k,j)=>{const sx=4+j*39;pBox(sx,y,36,30,PC.card,PC.dim);pT(k,sx+(36-pW(k,14))/2,y+1,PC.lav,14);const v=String(a.stats[k]);pT(v,sx+(36-pW(v,18))/2,y+12,PC.cream,18)});
- y+=34;
+ y+=rs*3+8;
+ // the six stats (one line when tight)
+ if(tight){pBox(4,y,232,16,PC.card,PC.dim);BLS.STATS.forEach((k,j)=>{const sx=8+j*38;pT(k,sx,y+1,PC.lav,14);pT(String(a.stats[k]),sx+pW(k,14)+3,y,PC.cream,15)});y+=20}
+ else{BLS.STATS.forEach((k,j)=>{const sx=4+j*39;pBox(sx,y,36,30,PC.card,PC.dim);pT(k,sx+(36-pW(k,14))/2,y+1,PC.lav,14);const v=String(a.stats[k]);pT(v,sx+(36-pW(v,18))/2,y+12,PC.cream,18)});
+ y+=34}
  // weapon, to-hit, disorders (tap for trigger and flare), Adapted marks as pips (spec 006 A4)
  const wn=m.w.name.charAt(0).toUpperCase()+m.w.name.slice(1);
  const dice=`${m.w.dmg[0]}d${m.w.dmg[1]}${m.w.bonus>0?'+'+m.w.bonus:m.w.bonus<0?m.w.bonus:''}`;
- pBox(4,y,232,74,PC.card,PC.dim);
+ const br=tight>1?12:14;pBox(4,y,232,br*5+4,PC.card,PC.dim);
  const dz=(m.dis||[]).map(d=>BLS.DISORDERS[d.k].name+(d.s?` (${d.s})`:'')).join(', ');
- [[PW.equipped,`${wn} · ${dice}`],[PW.toHit,`${m.w.sk||'Firearms'} ${m.w.skill}%`],[PW.disorder,dz||PW.noDis]].forEach(([l,v],k)=>{const ry=y+3+k*14;pT(l,9,ry,PC.lav,15);const t=pFit(v,150,15);pT(t,231-pW(t,15),ry,PC.cream,15)});
- if((m.dis||[]).length)PM.d.tabs.push({x:4,y:y+30,w:232,h:14,fn:()=>run(async()=>{for(const d of m.dis){const D=BLS.DISORDERS[d.k];await say('',`${D.name}. ${fillT(D.trig,{s:d.s||''})} ${D.flare}`)}})});
- const ad=m.adapt||{},ry=y+45;pT(PW.adapted,9,ry,PC.lav,15);let px=231;
+ [[PW.equipped,`${wn} · ${dice}`],[PW.toHit,`${m.w.sk||'Firearms'} ${m.w.skill}%`],[PW.disorder,dz||PW.noDis]].forEach(([l,v],k)=>{const ry=y+(br<14?2:3)+k*br;pT(l,9,ry,PC.lav,15);const t=pFit(v,150,15);pT(t,231-pW(t,15),ry,PC.cream,15)});
+ if((m.dis||[]).length)PM.d.tabs.push({x:4,y:y+2+2*br,w:232,h:br,fn:()=>run(async()=>{for(const d of m.dis){const D=BLS.DISORDERS[d.k];await say('',`${D.name}. ${fillT(D.trig,{s:d.s||''})} ${D.flare}`)}})});
+ const ad=m.adapt||{},ry=y+(br<14?2:3)+3*br;pT(PW.adapted,9,ry,PC.lav,15);let px=231;
  [[PW.adaptH,ad.h|0,ad.H],[PW.adaptV,ad.v|0,ad.V]].forEach(([l,n,done])=>{for(let q=2;q>=0;q--){px-=7;pR(px,ry+5,5,5,done||q<n?PC.mus:PC.plum)}px-=pW(l,14)+3;pT(l,px,ry,PC.lav,14);px-=8});
  // lasting injuries (spec 006 part B): tagged Minor (with cases left), Rehab or Permanent; tap for the penalties
- const inj=injuryTags(a),iy=y+59;pT(PW.injuries,9,iy,PC.lav,15);const it=pFit(inj.length?inj.map(x=>`${x.name} (${x.tag.split(',')[0]})`).join(', '):BLS.BATTLEW.injW.none,150,15);pT(it,231-pW(it,15),iy,inj.length?PC.pump:PC.cream,15);
- if(inj.length)PM.d.tabs.push({x:4,y:iy,w:232,h:14,fn:()=>run(async()=>{for(const x of inj)await say('',`${x.name}. ${x.tag}. ${x.line}.`)})});
- return y+78;
+ const inj=injuryTags(a),iy=y+(br<14?2:3)+4*br;pT(PW.injuries,9,iy,PC.lav,15);const it=pFit(inj.length?inj.map(x=>`${x.name} (${x.tag.split(',')[0]})`).join(', '):BLS.BATTLEW.injW.none,150,15);pT(it,231-pW(it,15),iy,inj.length?PC.pump:PC.cream,15);
+ if(inj.length)PM.d.tabs.push({x:4,y:iy,w:232,h:br,fn:()=>run(async()=>{for(const x of inj)await say('',`${x.name}. ${x.tag}. ${x.line}.`)})});
+ return y+br*5+8;
 }
 function dossierSkills(a,y){
  const rows=skillOrder(a),hint=VH-y>=18*13+36?36:0,rh=Math.min(13,Math.floor((VH-4-hint-y)/rows.length));

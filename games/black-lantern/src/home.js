@@ -584,7 +584,10 @@ async function arcBad(m,A,cast){
  m.dis=m.dis||[];m.dis.push({k});await say('',fillT(BLS.DISORDERS[k].gain,{n:m.name,s:''}),{as:m.name.toUpperCase()})}
 // Shield link (field.js calls it): giving up the Main at a Breaking Point plays the short bad finale; the arc is over
 async function arcShield(m,mot){
- const a=m.a;if(!a.arc||a.arc.m!==mot||a.arc.beat>=3)return;const A=HT.arcs[mot];if(!A)return;
+ const a=m.a;if(!HT.arcs[mot])return;
+ // the Main given up in an agent's first case, before the arc's first beat (bug sweep, Dec 2): the arc starts here, so its bad ending still plays
+ if(!a.arc)a.arc={m:mot,beat:0,ch:[],base:0};
+ if(a.arc.m!==mot||a.arc.beat>=3)return;const A=HT.arcs[mot];
  const cast=arcCast(m,A);await hPlay(A.shield,m,cast);a.arc.beat=3;a.arc.end='bad';a.arc.over=1;await arcBad(m,A,cast);await say('',fillT(HT.arcEnds,{A:m.name}),{as:m.name.toUpperCase()})}
 
 // ================= ONE AGENT'S PICK =================
@@ -741,19 +744,24 @@ function drawHomeList(){
  // the rows share the height the description box doesn't need (Nov 23 playtest: rows were squeezed at the top over a
  // half-empty box). The box is sized to the longest description among the rows, so it doesn't jump as the cursor
  // moves; if the rows still can't get RMIN, it takes what's left and drops lines from its foot.
- const LP=11,RMIN=16,RMAX=24,top=sy+sh+4,room=VH-3-top-2,nr=rows.length;
- const detOf=(r,keys)=>{const out=[];[[r.line,PC.cream],[r.roll,PC.lav]].concat(keys?[[HW.keysFirst,PC.dim]]:[]).forEach(([t,c])=>pWrap(t,220,13,3).forEach(l=>out.push([l,c])));return out};
+ const RMIN=16,RMAX=24,top=sy+sh+4,room=VH-3-top-2,nr=rows.length;let LP=11,FS=13;
+ const detOf=(r,keys)=>{const out=[];[[r.line,PC.cream],[r.roll,PC.lav]].concat(keys?[[HW.keysFirst,PC.dim]]:[]).forEach(([t,c])=>pWrap(t,220,FS,3).forEach(l=>out.push([l,c])));return out};
  const needOf=keys=>Math.max(...rows.map(r=>detOf(r,keys).length))*LP+7;
+ // 320 x 440: if even 14 px rows would drop a line, the box's lines sit closer instead (bug sweep, Dec 2)
+ if(Math.floor((room-needOf(false))/nr)<14){LP=10;FS=12}
  // a short screen (320 × 480, 375 × 550) leaves out the "A: pick" hint, so the rows get 2 px more each
  const keys=Math.floor((room-needOf(true))/nr)>=18,need=needOf(keys);
- const RH=clamp(Math.floor((room-need)/nr),RMIN,RMAX),detH=Math.min(need,room-nr*RH);
+ // the shortest screen (320 x 440) lets the rows go down to 14 px before the box drops a line (bug sweep, Dec 2)
+ const RH=clamp(Math.floor((room-need)/nr),Math.floor((room-need)/nr)>=RMIN?RMIN:14,RMAX),detH=Math.min(need,room-nr*RH);
  rows.forEach((r,k)=>{const y=top+k*RH,on=k===s.sel,mid=y+(RH-2)/2;pBox(4,y,232,RH-2,on?PC.cardOn:PC.card,on?PC.gold:PC.dim);if(on)pT('▶',6,mid-9,PC.gold,14);
-  pT(pFit(r.name,r.odds&&!r.dis?128:160,14),16,mid-9,r.dis?PC.dim:on?PC.gold:PC.cream,14);
-  const tag=r.dis||r.tag,tw=pW(tag,5,PXf)+6,th=Math.min(RH-5,13),tc=r.dis?PC.dim:/BOND|NO WD/.test(tag)&&r.k!=='fr'&&r.k!=='bond'?PC.mus:'#3ff0e8';const ty=Math.round(mid-th/2);pBox(229-tw,ty,tw,th,PC.deep,tc);pT(tag,232-tw,ty+2+Math.round((th-11)/2),tc,5,PXf);
+  const tag=r.dis||r.tag,tw=pW(tag,5,PXf)+6,ow=r.odds&&!r.dis?pW(pFit(r.odds,70,11),11)+4:0;
+  // the name gets all the room the odds and the tag leave (it was fixed at 128 px, so "Fulfill Responsibilities" lost its end)
+  pT(pFit(r.name,226-tw-ow-18,14),16,mid-9,r.dis?PC.dim:on?PC.gold:PC.cream,14);
+  const th=Math.min(RH-5,13),tc=r.dis?PC.dim:/BOND|NO WD/.test(tag)&&r.k!=='fr'&&r.k!=='bond'?PC.mus:'#3ff0e8';const ty=Math.round(mid-th/2);pBox(229-tw,ty,tw,th,PC.deep,tc);pT(tag,232-tw,ty+2+Math.round((th-11)/2),tc,5,PXf);
   if(r.odds&&!r.dis){const o=pFit(r.odds,70,11);pT(o,226-tw-pW(o,11),mid-7,PC.lav,11)}
   s.hits.push({x:4,y,w:232,h:RH-2,fn:()=>{if(s.sel===k)homePress('a');else s.sel=k}})});
  const dy=top+nr*RH+2,r=rows[s.sel];pBox(4,dy,232,detH,PC.deep,PC.cream,2);
- if(r)detOf(r,keys).slice(0,Math.floor((detH-7)/LP)).forEach(([t,c],k)=>pT(t,10,dy+2+k*LP,c,13));
+ if(r)detOf(r,keys).slice(0,Math.floor((detH-7)/LP)).forEach(([t,c],k)=>pT(t,10,dy+2+k*LP,c,FS));
 }
 // ---- the Bond picker (mockup screen 2) ----
 function drawBondPick(){

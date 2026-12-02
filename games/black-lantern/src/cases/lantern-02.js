@@ -460,7 +460,7 @@ const CASE_ITEMS={
    await bsay(fillT(TEXT.handRead,{n:m.name}),1500);
    if(!o.ok){tried(m,sk);await bsay(fillT(TEXT.handFail,{n:m.name}),1000);return true}
    F.shown=1;await bsay(TEXT.handHit,1200);if(t.ph2)await bsay(TEXT.bossShown,1600);return true}},
- compact:{name:'Agnes\'s compact',type:'Tool',kind:'ordinary',pin:1,uses:3,desc:'A gold compact with a mirror in it. Battle: turn it on one enemy, no roll. Things that live in the glass take double damage and are Stunned.',
+ compact:{name:'Agnes\'s compact',type:'Tool',kind:'ordinary',pin:1,uses:3,battleDesc:'One enemy, no roll: things that live in the glass take double damage and are Stunned.',desc:'A gold compact with a mirror in it. Battle: turn it on one enemy, no roll. Things that live in the glass take double damage and are Stunned.',
   battleUse:async m=>{const t=await uiTarget(m,{foes:true,info:e=>e.name});if(!t)return false;
    await bsay(fillT(TEXT.compactUse,{n:m.name}),800);
    if(t.weak!=='glass'){await bsay(fill(TEXT.compactNo,{e:t.name}),900);return true}
@@ -946,7 +946,7 @@ async function brothers(){const F=G.flags;if(F.brothers)return;
  await play(TEXT.brothers1);
  const r=await ask('',TEXT.brothersQ,TEXT.brothersOpts);
  if(r===1){F.brothers='true';await play(TEXT.brothersTrue);if(has('haugen'))await play([TEXT.brothersAlibi]);
-  const s=loadSeason(),st=stepsOf(),cur=s.overstep|0;if(cur<st.length-1){s.overstep=cur+1;store.set(seasonKey(),s);G.fs.climbed=1;await say('',BLS.OVERSTEP.climb[st[s.overstep]]||'')}}
+  const s=loadSeason(),st=stepsOf(),cur=s.overstep|0;if(cur<st.length-1){s.overstep=cur+1;reqMark(s,st);store.set(seasonKey(),s);G.fs.climbed=1;await say('',BLS.OVERSTEP.climb[st[s.overstep]]||'')}}
  else{F.brothers='carry';await play(TEXT.brothersCarry);await horror(HORRORS.brothers)}
  checkpoint()}
 

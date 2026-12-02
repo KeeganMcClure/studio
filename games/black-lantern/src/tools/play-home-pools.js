@@ -21,7 +21,8 @@ const url = 'file://' + path.join(__dirname, '..', 'dist', 'index.html');
   await page.reload(); await page.waitForTimeout(800);
   const up = await page.evaluate(() => ({ v: localStorage.getItem('bl.version'), played: JSON.parse(localStorage.getItem('bl.season')).played, seen: JSON.parse(JSON.parse(localStorage.getItem('bl.game'))).db.home.seen }));
   console.log('old save upgraded:', JSON.stringify(up));
-  if (up.v !== '13' || JSON.stringify(up.played.nature) !== '[1,4]' || up.seen) throw new Error('the old home list did not move to bl.season');
+  const want = fs.readFileSync(path.join(__dirname, '..', 'creator.js'), 'utf8').match(/const SAVE_V=(\d+)/)[1];  // the current save version, not 13
+  if (up.v !== want || JSON.stringify(up.played.nature) !== '[1,4]' || up.seen) throw new Error('the old home list did not move to bl.season');
   if (!Object.keys(up.played).some(k => k.startsWith('use|'))) throw new Error('the old Use list did not move');
   // 2. a fresh game, five breaks
   await page.evaluate(() => localStorage.clear()); await page.reload(); await page.waitForTimeout(600);

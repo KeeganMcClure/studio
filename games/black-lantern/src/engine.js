@@ -73,7 +73,10 @@ function typeNext(d){
  const T=BLD.TIMING,ch=d.text[box.typed-1],nx=d.text[box.typed];
  d.to=setTimeout(()=>typeNext(d),T.letterMs+(/[.!?]/.test(ch)&&!/[.!?]/.test(nx)?T.stopMs:/[,;:]/.test(ch)?T.commaMs:0));
 }
-function finishType(){const d=dlg;clearTimeout(d.to);d.done=true;box.typed=d.text.length;
+// a fast second tap (under 200 ms) after a line finishes showing is ignored, so a double tap never closes a line unread
+// or picks a question's answer before its list is seen (bug sweep, Dec 2, 2026)
+let shownAt=0;const TAP_GUARD=200;
+function finishType(){const d=dlg;clearTimeout(d.to);d.done=true;box.typed=d.text.length;shownAt=performance.now();
  if(d.keep){dlg=null;d.res()}else{box.more=true;if(d.auto)d.to=setTimeout(()=>{if(dlg===d)closeDlg()},d.auto)}}
 function closeDlg(){const d=dlg;dlg=null;clearTimeout(d.to);box=null;d.res()}
 function hideTB(){box=null}
@@ -442,7 +445,9 @@ async function gameOver(){
  const L=lead();
  await say('',L&&L.san<=0?caseWord('gameOverSan'):'Agent {code} doesn\'t get up. The lantern goes out.');
  const r=await ask('','The file stays open.',['Retry from checkpoint','Quit to title']);
- if(r===0){await fade(1);G.cp=dropDue(G.cp);restore(G.cp);await fade(0)}else quit();
+ if(r===0){await fade(1);G.cp=dropDue(G.cp);restore(G.cp);await fade(0)}
+ // Quit keeps the last checkpoint as it was: saving now would keep a lost fight's team alive at 1 HP (bug sweep, Dec 2)
+ else{G.cp=dropDue(G.cp);store.set(B.key('game'),G.cp);leave();B.goto('title');B.render()}
 }
 
 // ================= SAVE / FLOW =================
@@ -529,7 +534,8 @@ function input(k){
  if(CB&&!dlg&&!menu){boardPress(k);return}  // the board's own scenes (an agency unlock, the season end) use the dialog box
  // B in a cutscene already seen skips the rest of its lines (Skip replays, cut above)
  if(k==='b'&&G.cut&&G.cut.seen&&!menu){G.cut.skip=true;if(dlg)closeDlg();return}
- if(dlg){if(k==='a'||k==='b'){if(!dlg.done)finishType();else closeDlg()}return}
+ if(dlg){if(k==='a'||k==='b'){if(!dlg.done)finishType();else if(performance.now()-shownAt>=TAP_GUARD)closeDlg()}return}
+ if(menu&&(k==='a'||k==='b')&&menu.inBox&&performance.now()-shownAt<TAP_GUARD)return;
  if(menu){const n=menu.items.length;
   if(k==='up'){menu.sel=(menu.sel-1+n)%n;renderMenu()}
   else if(k==='down'){menu.sel=(menu.sel+1)%n;renderMenu()}

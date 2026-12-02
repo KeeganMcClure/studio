@@ -237,7 +237,7 @@ async function breakingPoint(m,kind,subj){
   const a=m.a,mots=a.motives||[],bonds=(a.bonds||[]).map((b,j)=>[b,j,bondNow(a,j)]),canLean=bonds.some(x=>x[2]>1);
   const r=await choose([SW.takeDis,{label:SW.giveMot,dis:!mots.length},{label:SW.lean,dis:!canLean}],{title:fillT(SW.bpAsk,{})+' · '+m.name.toUpperCase()});
   if(r===1){const i=await choose(mots.map(x=>x),{cancel:true,title:SW.giveMot.toUpperCase()});if(i<0)continue;
-   const ok=await choose([SW.yes,SW.no],{cancel:true,title:SW.sure});if(ok!==0)continue;
+   const ok=await choose([SW.yes,SW.no],{cancel:true,sel:1,title:SW.sure});if(ok!==0)continue;  // starts on No (play.md: no accidental point of no return)
    const wasMain=i===(a.main|0),gone=mots.splice(i,1)[0];if(i<(a.main|0))a.main--;if(a.main>=mots.length)a.main=0;await say('',fillT(SW.motLine,{n:m.name,m:gone}));
    if(wasMain&&typeof arcShield==='function')await arcShield(m,gone);break}
   if(r===2){const i=await choose(bonds.map(([b,j,s])=>({label:`${b.name} · ${s}`,dis:s<=1})),{cancel:true,title:SW.lean.toUpperCase(),desc:bonds.map(x=>x[2]<=1?SW.bondLow:'')});if(i<0)continue;
@@ -269,10 +269,13 @@ async function hunch(hint){
  const r=await ask('',fillT(MMW.hunchAsk,{n:L.name,p}),[MMW.hunchYes,MMW.hunchNo]);if(r!==0)return false;
  G.fs.hunch=1;const o=SR.pct(p);await say('',resultLine('INT',o),{auto:1000});await say('',o.ok?hint:MMW.hunchFail);return o.ok}
 // Overstepping (Skills and menus): the Luck roll, −20 if someone saw, −40 if public; a fail climbs one step
+// An Agency call (bible, Overstepping: "At the next briefing he refuses requisition for the whole party"): the season
+// remembers it in reqRefused, since a held cover story can drop the step again before that briefing (bug sweep, Dec 2)
+function reqMark(s,steps){const i=steps.indexOf('Agency call');if(i>=0&&(s.overstep|0)>=i)s.reqRefused=1}
 async function overstep(seen){
  if(G.fs.jam&&G.fs.jam[G.map])return false;
  const o=luck(seen==='public'?-40:seen?-20:0);if(o.ok)return false;
- const s=loadSeason(),steps=stepsOf();s.overstep=Math.min(steps.length-1,(s.overstep|0)+1);store.set(seasonKey(),s);G.fs.climbed=1;  // the debrief's drop needs it (spec 007)
+ const s=loadSeason(),steps=stepsOf();s.overstep=Math.min(steps.length-1,(s.overstep|0)+1);reqMark(s,steps);store.set(seasonKey(),s);G.fs.climbed=1;  // the debrief's drop needs it (spec 007)
  await say('',BLS.OVERSTEP.climb[steps[s.overstep]]||'');return true}
 // Federal agents (Skills and menus, Overstepping; Nov 24, 2026): at the next area change the clean-up crew arrives as a
 // very hard human story fight (a case's onArea calls this with its own text and play). Lose and it's the normal game over;
@@ -335,7 +338,7 @@ async function runOpt(o,r,key){
 // works while the lead is High on Mushrooms. Sober, A, the A bubble and the map treat it as plain ground. While it shows,
 // a faint glint hangs over it (hiddenGlints, drawn after the shimmer so it holds still); h.glint(ctx, x, y, now) can
 // draw its own. Later cases reuse the flag; a new kind of reveal (the Scientist's UV lamp) adds its own test to HIDDEN.
-const HIDDEN={mushrooms:()=>tripping(lead())};
+const HIDDEN={mushrooms:()=>tripping(lead())||!!(G.fs&&G.fs.uv&&G.fs.uv[G.map])};  // the Scientist's UV lamp shows them in its area too (bible, Agents: reveals hidden unnatural hotspots in one area)
 const hotShown=h=>!h||typeof h==='function'||!h.hidden||!!(HIDDEN[h.hidden]&&HIDDEN[h.hidden]());
 const hotAt=(M,k)=>{const h=M&&M.O&&M.O[k];return h&&hotShown(h)?h:null};
 function hiddenGlints(camx,camy,now){const M=G.M;if(!M||!M.O)return;
@@ -437,14 +440,18 @@ async function lanternBox(id,items,line){if(G.fs.used['box:'+id]){await say('',R
 // Requisition at the briefing: every agent may roll Bureaucracy once for one catalog item; easy items +20%,
 // throwables +0, heavy gear −20 (Where items come from). Items go in the backpack. After an Agency call, Big Hat says no.
 async function requisition(){
- const s=loadSeason(),steps=stepsOf();if(steps[s.overstep|0]==='Agency call'||steps[s.overstep|0]==='Federal agents'){await say('BIG HAT',RW_.reqRefused);return}
+ const s=loadSeason(),steps=stepsOf();
+ // the Therapy fumble refuses one agent at this briefing only, whether or not they ask (spec 008; it's back the case after)
+ const noReq=new Set(live().filter(m=>m.a.noReq).map(m=>m.a.id));live().forEach(m=>delete m.a.noReq);
+ if(noReq.size){const R=B.S.roster||[];R.forEach(a=>{if(noReq.has(a.id))delete a.noReq});store.set(B.key('roster'),R)}
+ if(s.reqRefused||steps[s.overstep|0]==='Agency call'||steps[s.overstep|0]==='Federal agents'){if(s.reqRefused){delete s.reqRefused;store.set(seasonKey(),s)}await say('BIG HAT',RW_.reqRefused);return}
  const cat=Object.entries(FI).filter(([k,x])=>x.lb&&x.req!=null);
  if((await ask('BIG HAT',RW_.reqAsk,[RW_.reqYes,RW_.reqNo]))!==0)return;
  for(const m of live()){
   const p=k=>chanceOf(m,'Bureaucracy',FI[k].req||0);
   const i=await choose(cat.map(([k,x])=>`${x.name} · ${p(k)}%`).concat([RW_.reqSkip]),{cancel:true,title:fillT(RW_.reqWho,{n:m.name.toUpperCase()}),desc:cat.map(([k,x])=>x.desc).concat([''])});
   if(i<0||i>=cat.length)continue;
-  if(m.a.noReq){delete m.a.noReq;await say('BIG HAT',BLS.HOMEW.noReq);await say('BIG HAT',BLS.HOMEW.noReq2);continue}  // Therapy fumble (spec 008)
+  if(noReq.has(m.a.id)){await say('BIG HAT',BLS.HOMEW.noReq);await say('BIG HAT',BLS.HOMEW.noReq2);continue}  // Therapy fumble (spec 008)
   const [k,x]=cat[i];let o=SR.pct(p(k));if(!o.ok&&await badge(m))o=Object.assign({},o,{ok:true,fumble:false});await say('',resultLine('BUREAUCRACY',o),{auto:1000});
   if(!o.ok){tried(m,'Bureaucracy');await say('BIG HAT',fillT(RW_.reqNoLine,{i:x.name}));continue}
   G.fs.pack.push(newItem(k));await say('BIG HAT',fillT(RW_.reqOk,{i:x.name,n:m.name}));
@@ -471,7 +478,7 @@ function fieldStart(){
  const owe=party.reduce((t,m)=>t+(m.a.osNext|0),0);party.forEach(m=>delete m.a.osNext);
  // the roster's copies too, so reopening before the first checkpoint never charges the same step again (bug sweep, Dec 2)
  if(owe){const R=B.S.roster||[],ids=new Set(party.map(m=>m.a.id));let ch=0;R.forEach(a=>{if(ids.has(a.id)&&a.osNext){delete a.osNext;ch=1}});if(ch)store.set(B.key('roster'),R)}
- if(owe){const s=loadSeason(),st=stepsOf();s.overstep=Math.min(st.length-1,(s.overstep|0)+owe);store.set(seasonKey(),s);G.fs.climbed=1}G.fs.pack=p&&Array.isArray(p.pack)?p.pack.filter(it=>it&&it.k):[];
+ if(owe){const s=loadSeason(),st=stepsOf();s.overstep=Math.min(st.length-1,(s.overstep|0)+owe);reqMark(s,st);store.set(seasonKey(),s);G.fs.climbed=1}G.fs.pack=p&&Array.isArray(p.pack)?p.pack.filter(it=>it&&it.k):[];
  party.forEach(fillMember);party.forEach(m=>kitUp(m,true));
 }
 function fieldRestore(o){G.fs=Object.assign(freshFs(),o.fs||{});if(!o.fs&&o.items)G.fs.pack=oldPack(o.items);G.fs.start=0;party.forEach(fillMember);party.forEach(m=>kitUp(m,false))}
@@ -485,7 +492,7 @@ async function fieldTick(){
  if(G.fs.start){G.fs.start=0;await trigger('start')}
  if(G.fs.area){G.fs.area=0;sceneEnd();await tickStatuses();
   if(G.M.light==='night'){if(!G.fs.night){G.fs.night=1;await trigger('night')}await trigger('subject','the dark')}
-  if(G.fs.recruit.length)await offerRecruit();
+  if(G.fs.recruit.length&&!G.M.boss)await offerRecruit();  // never in a boss area (Losing an agent): they wait for the next area
   roamReset();const c=caseById(G.case);if(c&&c.onArea)await c.onArea()}
 }
 const fieldDue=()=>G.fs&&(G.fs.start||G.fs.area);
@@ -621,7 +628,7 @@ async function useItem(m,it){
   case 'energy':{const t=await who();if(!t)return false;clearStatus(t,'tired');const w=roll(1,4);t.wp=Math.min(t.mwp,t.wp+w);await say('',`${t.name} +${w} WP.`);return true}
   case 'icepack':{const t=await who();if(!t)return false;clearStatus(t,'stun');await heal(t,roll(1,4));return true}
   case 'booze':{const t=await who();if(!t)return false;await addStatus(t,'drunk',{noShrug:true});t.stc.drunk=4;await say('',`${t.name} drinks. Drunk.`);
-   const g=gearOf(m),b=newItem('w_bottle');if(g.w.length<2)g.w.push(b);else G.fs.pack.push(b);return true}
+   const g=gearOf(t),b=newItem('w_bottle');if(g.w.length<2)g.w.push(b);else G.fs.pack.push(b);return true}  // the drinker keeps the bottle
   case 'joint':case 'nerve':case 'uppers':case 'strongpk':case 'coke':case 'shrooms':{const t=await who();if(!t)return false;await drug(t);
    if(d.map==='joint')clearStatus(t,'shaken');if(d.map==='nerve')t.nerve=true;
    if(d.map==='uppers'){clearStatus(t,'tired');const w=roll(1,4);t.wp=Math.min(t.mwp,t.wp+w)}
@@ -633,7 +640,7 @@ async function useItem(m,it){
    await roamMenu(r);return false}  // the roamer's own menu spends the item if it's used
   case 'sedative':{const t=await who(null,flaringAny,MMW.sedateWhy);if(!t)return false;calmFlare(t);await say('',fillT(MMW.sedated,{n:t.name}));return true}
   case 'jammer':G.fs.jam[G.map]=1;await say('','Phones and cameras die all around you.');return true
-  case 'uv':G.fs.uv[G.map]=1;await say('','The UV lamp sweeps the area. Nothing hidden glows here.');return true
+  case 'uv':{G.fs.uv[G.map]=1;const glow=Object.values((G.M&&G.M.O)||{}).some(h=>h&&h.hidden);await say('',glow?'The UV lamp sweeps the area. Something glows that wasn\'t there before.':'The UV lamp sweeps the area. Nothing hidden glows here.');return true}
   case 'hotline':{const cat=Object.entries(FI).filter(([k,x])=>x.lb);
    await say('',IU.hotlineAsk);const i=await choose(cat.map(([k,x])=>`${x.name} · ${x.req>=0?'+':''}${x.req}%`),{cancel:true,title:'HOTLINE'});if(i<0)return false;
    const [k,x]=cat[i],o=SR.pct(chanceOf(m,'Bureaucracy',(x.req||0)+15));await say('',resultLine('BUREAUCRACY',o),{auto:1000});
