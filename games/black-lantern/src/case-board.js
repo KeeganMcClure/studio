@@ -296,7 +296,7 @@ function drawMemorial(){
   pBox(4,y,232,RH-3,PC.card,PC.dim);pR(8,y+4,34,34,PC.plum);if(a)cx.drawImage(faceOf(a,1),9,y+5);
   pT(pFit(String(x.name).split(' ')[0].toUpperCase(),110,16),48,y+1,PC.gold,16);
   const pf=(profOf(a||{prof:x.prof})||{}).name||'';pT(pFit(pf,80,12),231-pW(pFit(pf,80,12),12),y+3,PC.lav,12);
-  pT(`${fillT(W.memCases,{k:x.cases|0})} · ${fillT(W.memSeason,{s:x.season||1})}`,48,y+14,PC.lav,13);
+  pT(`${(x.cases|0)===1?W.memCase1:fillT(W.memCases,{k:x.cases|0})} · ${fillT(W.memSeason,{s:x.season||1})}`,48,y+14,PC.lav,13);
   pT(W.how[x.how]||x.how||'',48,y+26,ret?PC.lav:PC.pink,14)});
  if(ms.length>avail)pT(`${CB.mem.top+1}–${Math.min(ms.length,CB.mem.top+avail)}/${ms.length}`,230-pW(`${CB.mem.top+1}–${Math.min(ms.length,CB.mem.top+avail)}/${ms.length}`,12),VH-16,PC.lav,12);
  pT(W.memKeys,8,VH-16,PC.dim,13);

@@ -704,9 +704,23 @@ V.roster=()=>{
   const rows=S.roster.length?S.roster.map(a=>R(esc(a.name||'Unnamed'),{val:esc(profOf(a)?.name||''),cls:picking&&onTeam(a.id)?'dim':'',a:()=>{
       if(picking){if(onTeam(a.id))return toast('ALREADY ON THE TEAM');const i=S.seatPick;S.team.seats[i]=clone(a);S.team.state[i]='roster';S.team.opt[i]=0;S.seatPick=null;S.sel.team=i;goto('team');return toast(surname(a)+' TAKES SEAT '+(i+1))}
       S.a=clone(a);S.view=true;goto('dossier')}})):[ST('No agents on file yet. Agents are filed when you start a case, or from the Dossier step.')];
+  rows.push(R('Paste agent code',{a:pasteCode}));  // spec 022 Part 1: codes are exported and imported here (bug sweep, Dec 2)
   if(S.roster.length&&!picking)rows.push(R(S.clearArm?'Press A again to shred all':'Shred roster',{cls:'warn',a:()=>{if(S.clearArm){S.roster=[];store.set(K('roster'),[]);S.clearArm=false;toast('ROSTER SHREDDED')}else{S.clearArm=true}}}));
   return{rows,foot:picking?'A: PUT IN SEAT · B: BACK':'A: OPEN FILE · B: BACK',sub:picking?`SEAT ${S.seatPick+1}`:`${S.roster.length} ON FILE`};
 };
+// Paste agent code: a BL1: code (Copy agent code) comes back as a new roster file. A bad code changes nothing. An agent
+// from an older build gets what save step 12 gives older agents (they, broad). In a seat pick it takes that seat.
+function readCode(text){text=String(text||'').replace(/\s+/g,'');if(text.indexOf('BL1:')!==0)return null;
+  try{const o=JSON.parse(decodeURIComponent(escape(atob(text.slice(4)))));return okAgent(o)}catch(e){return null}}
+function pasteCode(){
+  let text=null;try{text=window.prompt('Paste an agent code')}catch(e){}
+  if(text==null||!String(text).trim())return;
+  const a=readCode(text);if(!a)return toast('THAT CODE DOESN\'T LOOK RIGHT');
+  if(!PRONOUNS.includes(a.pro))a.pro='they';if(!BUILDS.includes(a.look.build))a.look.build='broad';
+  (Array.isArray(a.bonds)?a.bonds:[]).forEach(b=>{if(b&&typeof b==='object'&&!PRONOUNS.includes(b.pro))b.pro='they'});
+  a.id=newId();delete a.sab;fileToRoster(a);
+  if(S.seatPick!==null){const i=S.seatPick;S.team.seats[i]=clone(a);S.team.state[i]='roster';S.team.opt[i]=0;S.seatPick=null;S.sel.team=i;goto('team');return toast(surname(a)+' TAKES SEAT '+(i+1))}
+  render();toast('FILED UNDER '+(a.code||a.name||'?'))}
 function copyCode(a){
   const code='BL1:'+btoa(unescape(encodeURIComponent(JSON.stringify(a))));
   const done=()=>{toast('AGENT CODE COPIED')};
