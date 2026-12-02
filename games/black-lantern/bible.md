@@ -112,6 +112,8 @@ Finished items move to `todo-archive.md` next to this file (since Nov 23, 2026),
 - [ ] Golden Years part B (spec 030): the secret case file first, then its story, the changing rooms, fights, boss, marks and endings
 - [ ] High Water part A (spec 031): its maps and art, the lock and dam full and drained, the river, Main Street under the bluff, the towboat, townsfolk and the keepsake, walkable with stand-in scripts. With Season 2, after Season 1's finale
 - [ ] High Water part B (spec 031): the secret case file first, then its story, fights, boss, marks and endings
+- [ ] Phase Four part A (spec 032): its maps and art, Brightwater's streets and houses, the model home, Phase 4's frames and the house on it, the smoke haze, townsfolk and the keepsake, walkable with stand-in scripts and every wrong door working both ways. With Season 2, after Season 1's finale
+- [ ] Phase Four part B (spec 032): the secret case file first, then its story, the doors, fights, boss, marks and endings
 
 ## Bugs
 
