@@ -461,7 +461,7 @@ async function requisition(){
 function setTrail(pts,kind){G.fs.trail=G.fs.trail||{};const t=G.fs.trail[G.map]=G.fs.trail[G.map]||{};t[kind]=pts}
 
 // ================= CASE STATE, START, AREA CHANGES =================
-function freshFs(){return{pack:[],used:{},talked:{},perk:{},log:[],jam:{},uv:{},recruit:[],hunch:0,night:0,ident:[],samples:[],camped:0,charm:0,start:1,flareMap:null,fight:0}}
+function freshFs(){return{shift:StudioShift.fresh(),pack:[],used:{},talked:{},perk:{},log:[],jam:{},uv:{},recruit:[],hunch:0,night:0,ident:[],samples:[],camped:0,charm:0,start:1,flareMap:null,fight:0}}
 function fillMember(m){
  const a=m.a,c=a.cur||{},d=derived(a);
  m.st=Array.isArray(m.st)?m.st:[];m.stc=m.stc||{};m.flare=m.flare||{};m.flared=m.flared||{};
@@ -781,11 +781,11 @@ function drawPage(){
  pT(s.rules?MMW.rulesKeys:MMW.pageKeys,8,top+avail*RH+6,PC.dim,14);
 }
 // ================= LOG (A5): the last 30 boxes, reread in the Lantern Bust box =================
-function logLine(name,text){if(!G.fs||Bt)return;const L=G.fs.log;if(L.length&&L[L.length-1].t===text)return;L.push({n:name||'',t:text});if(L.length>30)L.splice(0,L.length-30)}
+function logLine(name,text){if(!G.fs||Bt)return;const L=G.fs.log;if(L.length&&L[L.length-1].t===text)return;const e={n:name||'',t:text};if(SHIFT_STAMP)Object.assign(e,SHIFT_STAMP);L.push(e);if(L.length>30)L.splice(0,L.length-30)}
 function openLog(){return new Promise(res=>{const L=G.fs.log;if(!L.length){say('',MMW.noLog).then(res);return}SCR={kind:'log',i:L.length-1,done:res,hits:[]};showLog();ban.hidden=true})}
 function showLog(){const e=G.fs.log[SCR.i];box={name:e.n,text:e.t,typed:e.t.length,more:false};boxKey=''}
 function logPress(k){const s=SCR,n=G.fs.log.length;if(k==='up'||k==='l'){s.i=Math.max(0,s.i-1);showLog()}else if(k==='down'||k==='r'){s.i=Math.min(n-1,s.i+1);showLog()}else if(k==='b'||k==='a'&&s.i===n-1){box=null;closeScr()}else if(k==='a'){s.i++;showLog()}}
-function drawLog(){pR(0,0,VW,VH,PC.navy);pBox(4,4,232,18,PC.deep,PC.cream);pT(`${MMW.log} ${SCR.i+1}/${G.fs.log.length}`,10,9,PC.gold,8,PXf);pT(MMW.logKeys,8,26,PC.lav,14)}
+function drawLog(){pR(0,0,VW,VH,PC.navy);pBox(4,4,232,18,PC.deep,PC.cream);const le=G.fs.log[SCR.i];pT(`${MMW.log} ${SCR.i+1}/${G.fs.log.length}`,10,9,PC.gold,8,PXf);if(le&&le.s)pT(le.s,230-pW(le.s,14),5,le.s===SHW.early?PC.pink:PC.lav,14);pT(MMW.logKeys,8,26,PC.lav,14)}  // le.s: an early scene's ??:?? or its settled time (spec 026)
 // taps on the item screens, the case file and the lead card's status icons
 cv.addEventListener('click',e=>{if(!G.active)return;const r=cv.getBoundingClientRect();if(!r.width)return;const x=(e.clientX-r.left)*VW/r.width,y=(e.clientY-r.top)*VH/r.height;
  const hits=SCR?SCR.hits:(!PM&&!dlg&&!menu&&G.mode==='world'&&G.hudHits)||[];for(const h of hits)if(x>=h.x&&x<h.x+h.w&&y>=h.y&&y<h.y+h.h){h.fn();return}});

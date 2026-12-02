@@ -62,6 +62,7 @@ function say(name,text,o={}){
   if(o.auto&&Bt&&fastOn())o.auto=Math.round(o.auto*.5);
   dlg={res,text,done:false,keep:o.keep,auto:o.auto};
   box={name:name||'',text,typed:0,more:false,as:!name&&o.as||''};
+ if(o.garble){box.real=text;box.text=StudioShift.garble(text,text.length)}  // a garbled line types wrong and settles before it finishes (spec 026)
   if(o.instant||o.keep&&o.instant!==false&&Bt){finishType();return}
   typeNext(dlg);
  });
@@ -69,14 +70,14 @@ function say(name,text,o={}){
 // typewriter at the Library's timing: one letter per letterMs, longer stops after . ! ? and , ; :
 function typeNext(d){
  if(dlg!==d||d.done)return;
- box.typed++;if(box.typed>=d.text.length){finishType();return}
+ box.typed++;if(box.real&&box.typed>=d.text.length*.6){box.text=box.real;box.real=null}if(box.typed>=d.text.length){finishType();return}
  const T=BLD.TIMING,ch=d.text[box.typed-1],nx=d.text[box.typed];
  d.to=setTimeout(()=>typeNext(d),T.letterMs+(/[.!?]/.test(ch)&&!/[.!?]/.test(nx)?T.stopMs:/[,;:]/.test(ch)?T.commaMs:0));
 }
 // a fast second tap (under 200 ms) after a line finishes showing is ignored, so a double tap never closes a line unread
 // or picks a question's answer before its list is seen (bug sweep, Dec 2, 2026)
 let shownAt=0;const TAP_GUARD=200;
-function finishType(){const d=dlg;clearTimeout(d.to);d.done=true;box.typed=d.text.length;shownAt=performance.now();
+function finishType(){const d=dlg;clearTimeout(d.to);d.done=true;box.typed=d.text.length;shownAt=performance.now();if(box.real){box.text=box.real;box.real=null}
  if(d.keep){dlg=null;d.res()}else{box.more=true;if(d.auto)d.to=setTimeout(()=>{if(dlg===d)closeDlg()},d.auto)}}
 function closeDlg(){const d=dlg;dlg=null;clearTimeout(d.to);box=null;d.res()}
 function hideTB(){box=null}
@@ -152,7 +153,7 @@ function passable(x,y){const M=G.M;if(x<0||y<0||x>=M.w||y>=M.h)return false;if(B
 // a case's maps come from its registerCase({maps}); Still Harvest's (and the Dev test season's stand-ins) are its MAPS
 const mapsOf=()=>{const c=caseById(G.case);return c&&c.maps||MAPS};
 function goMap(name,x,y,dir,o={}){hud.hidden=true;gEl.classList.remove('battle');if(G.fs&&G.map&&G.map!==name&&!o.restore)G.fs.area=1;G.map=name;G.M=mapsOf()[name]();StudioMove.place(G,x,y,dir);
- banner(G.M.name);}
+ banner(G.M.name);if(!o.restore&&typeof shiftArea==='function')shiftArea();}
 function update(){
  if(G.mode!=='world')return;
  if(!G.busy&&!dlg&&!menu&&!PM&&!SCR&&!G.mv&&fieldDue()){held=[];run(fieldTick);return}  // area-change ticks (field.js)
@@ -247,7 +248,7 @@ function drawMapHud(camx,camy,night){
  // card: face, name, HP numbers and bar, WP · SAN (SAN pink below 40)
  const cw=94,ch=30;let x=3,y=3;if(overlaps(me,[x,y,cw,ch]))y=VH-ch-3;  // never over the lead
  pBox(x,y,cw,ch,PC.navy,PC.cream);pBox(x+3,y+3,20,20,PC.plum,PC.mus);cx.drawImage(headOf(L.a),x+5,y+5);
- const hp=`${L.hp}/${L.mhp}`;pT(pFit(L.name.toUpperCase(),cw-30-pW(hp,13),13),x+26,y+1,PC.gold,13);pT(hp,x+cw-4-pW(hp,13),y+1,PC.cream,13);
+ const hp=`${L.hp}/${L.mhp}`;pT(pFit(garbled(L.name.toUpperCase()),cw-30-pW(hp,13),13),x+26,y+1,PC.gold,13);pT(hp,x+cw-4-pW(hp,13),y+1,PC.cream,13);
  pT(MH.hp,x+26,y+9,PC.lav,11);pBar(x+26+pW(MH.hp,11)+2,y+12,cw-32-pW(MH.hp,11),L.hp/L.mhp,PC.green);
  const wp=`${MH.wp} ${L.wp} · `;pT(wp,x+26,y+18,PC.lav,12);pT(`${MH.san} ${L.san}`,x+26+pW(wp,12),y+18,L.san<LOOK.lowSan?PC.pink:PC.lav,12);
  drawLeadIcons(x,y,cw,ch);  // status icons and the low-health pulse (field.js)

@@ -38,6 +38,7 @@ One item per chat, in order, biggest open decisions first. The Designer ticks th
   Done Nov 24: the title, New world, the 8-step survivor builder, the party card, the stand-in room, saves and the save code are built and on the Dev shelf.
 - [x] Build slice part B, the town: the two sections, the clock, day and night, searching, locks, the bag, items, crafting, the notebook and the map screen (`specs/002-slice-b-the-town.md`).
   Done Dec 3, 2026: the town (Nov 25), then the Bag with items and crafting, the Notebook and the Map screen with the road map, all on Dev. Four questions for Keegan are in `changelog.md`.
+- [ ] Nails for the nail bat (Keegan, Dec 2, 2026): split the hammer and nails into a Hammer and a Nails item that stacks and gets used up. A nail bat takes 4 nails, each build that lists nails takes 4, and fixing a board takes 1. The mechanic and the construction worker start with a hammer and 12 nails. Hammers and nails are found in the hardware store and garages, nails in sheds too (`items.md`, Tools and light). Old saves swap each hammer and nails for a hammer and 12 nails.
 - [ ] Build slice part C, survival and fights: needs, SAN, wounds, infection, zombies, fights, noise, sight and sneaking (`specs/003-slice-c-survival-and-fights.md`).
 - [ ] Build slice part D, the hideout and the end: claiming, builds, sleep, night attacks, the death screen and best runs (`specs/004-slice-d-hideout-and-death.md`).
 
@@ -63,7 +64,7 @@ Every screen you can see, in play order (studio rule: `studio-bible/studio.md`, 
 | Map | Walk the town's sections, with the top bar, search, locks and night | 002 (1 to 7) | `04` |
 | Fights on the map | Turns, zombies, attacks, noise, sneaking, fleeing | 003 (1 to 8) | **To draw** (`01` is an old placeholder) |
 | Bag (L) | Your items, crafting | 002 (8, 10) | `07-bag-rough-v2` (approved Nov 25, 2026) |
-| Map screen (R) | The map of what you've found | 002 (12) | `08-map-screen-rough-v2` (approved Nov 25, 2026) |
+| Map screen (R) | The map of what you've found | 002 (12) | `08-map-screen-rough-v2` (approved Nov 25, 2026). Page 2, the Road map, has no mockup of its own: Keegan OK'd it as built, Dec 2, 2026 |
 | Start menu | Party, Notebook, Wait, Sleep, Claim this place, Save code, Quit to title | 001 (wiring), 002, 004 (wiring) | `05` (same surface) |
 | Party card | You and your companions | 001 (6), `studio-bible/ui.md` | `05` (the taped photo and cards) |
 | Notebook | What you've learned | 002 (11) | `09-notebook-v1` (approved Nov 25, 2026; its Recipes page is also the Bag's) |

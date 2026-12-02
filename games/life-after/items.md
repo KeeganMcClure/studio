@@ -90,7 +90,8 @@ More weapons now, so fights don't repeat. Each one plays a little differently: r
 | D batteries | Power for the flashlight and radio | Gas station, the big-box store |
 | Crowbar | Forces locks faster; quicker searching; a weak weapon | Hardware store, farm sheds |
 | Lockpicks | Opens locks quietly; needs skill | Police station, rare in homes |
-| Hammer and nails | Board up doors and windows; nails for crafting | Hardware store, garages |
+| Hammer | Drives nails for board-ups and builds; can force a lock | Hardware store, garages |
+| Nails | Stack, and get used up: 4 for a nail bat, 4 for each build that lists nails, 1 to fix a board (Keegan, Dec 2, 2026) | Hardware store, garages, sheds |
 | Can opener | Opens cans fast and quietly | Kitchens |
 | Lighter (Flint King) | Lights fires, the stove, cigarettes | Gas station, pockets of the dead |
 | Battery radio | A day's warning of weather and events | Homes, the truck stop |
@@ -136,12 +137,12 @@ Vices lift SAN fast but cost something, and you crave the one you lean on. All o
 
 ## Crafting parts and first recipes
 
-Parts: **scrap wood, duct tape, rope, rags, glass bottles, gasoline, tin cans.**
+Parts: **scrap wood, nails, duct tape, rope, rags, glass bottles, gasoline, tin cans.**
 
 | Recipe | Needs | Makes |
 | --- | --- | --- |
-| Nail bat | Bat + nails | A stronger melee weapon |
-| Board-up | Scrap wood + nails + hammer | Blocks a door or window |
+| Nail bat | Bat + 4 nails | A stronger melee weapon |
+| Board-up | Scrap wood + 4 nails + hammer | Blocks a door or window |
 | Weapon fix | Duct tape | Restores some wear on a melee weapon |
 | Can alarm | Tin cans + rope | Rattles when something walks into it |
 | Torch | Rags + scrap wood + lighter | Light that sees far; a zombie is stunned for 1 turn the first time it sees the flame; burns out |
