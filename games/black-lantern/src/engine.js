@@ -132,7 +132,8 @@ function banner(t,ms=2200){ban.textContent=t;ban.hidden=false;clearTimeout(banne
 // agent, since the lead can't be changed mid-scene (Keegan, Nov 24; field.js hotspot)
 function fade(on){if(on&&G.busy)G.sceneRun=1;fadeEl.style.opacity=on?1:0;return sleep(340)}
 async function run(fn){G.busy=(G.busy||0)+1;try{await fn()}catch(e){console.error(e)}finally{G.busy=Math.max(0,(G.busy||0)-1);if(!G.busy)G.sceneRun=0}}  // never below 0: a case's ending opens the board, which resets it
-function clue(id,text){if(G.clues.some(c=>c.id===id))return;G.clues.push({id,text});banner('NOTEBOOK UPDATED')}
+// from: the case whose mark put this clue here already found (spec 025); it shows a red thread in the Case file
+function clue(id,text,from){if(G.clues.some(c=>c.id===id))return;const c={id,text};if(from)c.from=from;G.clues.push(c);if(!from)banner('NOTEBOOK UPDATED')}
 
 // ================= SANITY =================
 // The low-SAN look (spec 005) follows the lead's SAN every frame in drawWorld, and the lead card shows the number,
@@ -464,7 +465,7 @@ function quit(){checkpoint();leave();B.goto('title');B.render()}
 // the CLOSED stamp landing on its card. A case passes its ending label (spec 006 C6: clean, costly, worst...) and the
 // facts the debrief used; both save with the case in bl.season. The debrief (debrief.js) calls this as its last step.
 function finish(ending,facts){
- store.set(B.key('game'),null);const a=lead().a;const id=G.case;closeCase(id,ending,facts);const counted=!!(G.db&&G.db.counted);G.db=null;B.S.stampCase=id;
+ store.set(B.key('game'),null);const a=lead().a;const id=G.case;closeCase(id,ending,facts,G.fs&&G.fs.marks);const counted=!!(G.db&&G.db.counted);G.db=null;B.S.stampCase=id;
  // every agent in the field carries SAN, disorders, Breaking Point, Adapted marks, skill gains and gear back to the
  // roster, and counts one more case closed; statuses cleared at the debrief's heal-up; the backpack goes to bl.party
  // Minor injuries last through the next case and clear at that case's end-of-case heal-up (Lasting injuries)

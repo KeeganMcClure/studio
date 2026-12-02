@@ -27,13 +27,13 @@ const seasonKey=()=>B.key('season');
 // A fresh season: nothing closed, overstepping at Clean (spec 004, step 6; spec 009, The save). Which cases it holds
 // comes from the season data file (season.js); the six card spots fill from its queue. played and playedNow: the home
 // scenes played this season and this break (spec 008 part C, home.js poolPick), so a new season starts them empty.
-function freshSeason(n=1){return{season:n,cases:{},closed:0,overstep:0,hidden:[],agency:[],ended:false,past:[],carried:[],slots:[null,null,null,null,null,null],played:{},playedNow:{}}}
+function freshSeason(n=1){return{season:n,cases:{},closed:0,overstep:0,hidden:[],agency:[],ended:false,past:[],carried:[],slots:[null,null,null,null,null,null],played:{},playedNow:{},marks:[]}}
 // Reads bl.season. A case the season lists that the save doesn't know yet is added as open (no new save version needed).
 function loadSeason(){
  let s=store.get(seasonKey(),null),changed=false;
  if(!s||typeof s!=='object'||Array.isArray(s)||!s.cases||typeof s.cases!=='object'){s=freshSeason();changed=true}
  if(!Number.isInteger(s.season))s.season=1;if(!Number.isInteger(s.closed))s.closed=0;if(!Number.isInteger(s.overstep))s.overstep=0;if(!Array.isArray(s.hidden))s.hidden=[];
- for(const k of ['agency','past','carried'])if(!Array.isArray(s[k]))s[k]=[];if(typeof s.ended!=='boolean')s.ended=false;
+ for(const k of ['agency','past','carried','marks'])if(!Array.isArray(s[k]))s[k]=[];if(typeof s.ended!=='boolean')s.ended=false;
  for(const k of ['played','playedNow'])if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]={};
  for(const id of seasonCaseIds(s)){const c=caseById(id);if(c&&!s.cases[id]){s.cases[id]={file:c.card.file,state:'open',ending:null};changed=true}}
  if(fillSlots(s))changed=true;
@@ -42,9 +42,11 @@ function loadSeason(){
 }
 // Finishing a case closes it and saves; a regular case raises cases closed by one, an agency case doesn't (Agency arc).
 // How it ended is saved but not shown on the card. `at` orders the CLOSED pile.
-function closeCase(id,ending,facts){const s=loadSeason(),e=s.cases[id];if(!e||e.state==='closed')return false;
+// pending: the marks this case set while it played (spec 025, G.fs.marks); its ending marks are added here too
+function closeCase(id,ending,facts,pending){const s=loadSeason(),e=s.cases[id];if(!e||e.state==='closed')return false;
  e.state='closed';e.ending=ending||'closed';if(facts)e.facts=facts;e.at=Object.values(s.cases).reduce((t,x)=>Math.max(t,x&&x.at|0),0)+1;
  const j=(s.slots||[]).indexOf(id);e.spot=isAgencyId(s,id)?'agency':j>=0?j:(s.closed|0)%6;  // where its keepsake goes (spec 024)
+ applyMarks(s,id,e.ending,pending);
  if(!isAgencyId(s,id))s.closed++;store.set(seasonKey(),s);return true}
 const seasonClosed=()=>{const s=loadSeason();return Math.max(s.closed,Object.values(s.cases).filter(e=>e&&e.state==='closed').length)};
 // New game: a fresh Season 1 over bl.season (past seasons cleared too). The roster and memorial are never touched.
@@ -128,6 +130,7 @@ function drawDecor(L,s,back){
  cx.lineWidth=3;cx.strokeStyle=CB_COL.ring;cx.beginPath();cx.arc(rx,ry,13,Math.PI*.35,Math.PI*1.85);cx.stroke();
  cx.strokeStyle=CB_COL.ringLo;cx.beginPath();cx.arc(rx,ry,13,-Math.PI*.15,Math.PI*.35);cx.stroke();
  drawKeeps(back);  // the keepsakes sit under the note and the cards
+ if(CB&&CB.strings)CB.strings.forEach(t=>StudioMarks.string(cx,t.x1,t.y1,t.x2,t.y2,MARK_RED,MARK_DARK,t.qx,t.qy));  // the red strings (spec 025), under the cards too
  if(openAgency(s))return;
  const r=L.agency,lines=stickyLines(s),h=Math.min(r.h,lines.length*9+6);
  cx.save();cx.translate(r.x+r.w/2,r.y+h/2);cx.rotate(3*Math.PI/180);cx.translate(-r.w/2,-h/2);
@@ -193,6 +196,14 @@ function keepLayout(L,s,t){
    if(got){front.push({p,x:got.x+2,y:got.y+2,turn,i});avoid.push(got)}
    else back.push({p,x:r.x+r.w-p.w-4,y:r.y-Math.round(p.h/2),turn,i})})}
  return{back,front}}
+// the red strings (spec 025): one from each closed case whose marks an open card's case reads, from that case's keepsake
+// (or its spot, when its keepsake isn't showing) to the card's pin. Drawn under the cards, so they never cover text.
+function boardStrings(L,s,t,keeps){const out=[];
+ t.forEach(x=>{if(x.kind!=='card'||x.shut)return;const px=x.r.x+Math.round(x.r.w/2)-1,py=x.r.y;
+  caseTies(s,x.id).forEach(by=>{const k=keeps&&keeps.back.find(o=>o.id===by);let x1,y1;
+   if(k){x1=k.x+Math.round(k.K.w/2);y1=k.y+1}else{const sp=s.cases[by]&&s.cases[by].spot,r=sp==='agency'?L.agency:L.spots[sp];if(!r)return;x1=r.x+Math.round(r.w/2);y1=r.y+Math.round(r.h/2)}
+   out.push({x1,y1,x2:px,y2:py,qx:px+(x1<px?-6:6),qy:Math.max(L.cork.y+1,py-26),knot:true})})});  // it comes into the pin from above, so its end shows
+ return out}
 function drawKeeps(list,now=performance.now()){(list||[]).forEach(o=>{if(o.K)o.K.draw(o.x,o.y,now);else o.p.draw(o.x,o.y,now,o.turn,o.i)})}
 // the build check (spec 024, step 6): every season piece on the board right now that covers something it mustn't
 function keepClashes(){const L=boardLayout(),s=loadSeason(),t=boardTargets(L),K=keepLayout(L,s,t),bad=[];
@@ -259,6 +270,9 @@ function drawDesc(L,t){
  if(sh){kx-=8+pW(BW.closed,12);pT(BW.closed,kx,ky-1,PC.rust,12)}
  else{const bx=kx-8-pW(BW.briefing,12);pT(BW.briefing,bx,ky-1,CB_COL.hint,12);kx=bx-13;drawKey(kx,ky,'A');hits.push({k:'a',x:kx-2,y:ky-3,w:bx+pW(BW.briefing,12)-kx+4,h:16})}
  CB.hits=hits;
+ // TIED TO (spec 025): the closed cases whose marks this case reads, on the left of the key hints' row
+ const ties=t.agency||t.kind==='card'?caseTies(loadSeason(),t.id):[];
+ if(ties.length&&!sh){const tx=`${BW.tiedTo}: ${ties.map(markCaseTag).join(' · ')}`;pT(pFit(tx,Math.max(40,kx-x0-14),12),x0+7,ky-1,MARK_RED,12)}
 }
 // the plaque: small dark wood with a brass edge and two lines of brass letters
 function drawPlaque(r,on,n){
@@ -312,7 +326,7 @@ function drawBoard(){
  if(CB.mem)return drawMemorial();
  if(CB.files)return drawFiles();
  const now=performance.now(),L=boardLayout(),s=loadSeason(),t=boardTargets(L),mem=memorial();if(CB.sel>=t.length)CB.sel=Math.max(0,t.length-1);
- const keeps=CB.end?null:keepLayout(L,s,t);
+ const keeps=CB.end?null:keepLayout(L,s,t);CB.strings=CB.end?[]:boardStrings(L,s,t,keeps);
  pR(0,0,VW,VH,PC.navy);drawCork(L);
  // header bar: SEASON n · CASE BOARD on the left, CLOSED n (regular cases) on the right
  const h=L.hdr,cl=`${BW.closed} ${s.closed}`;
@@ -326,6 +340,7 @@ function drawBoard(){
   else if(x.kind==='pile')drawPile(x.r,on,closedList(s).length);else drawPlaque(x.r,on,mem.length)};
  t.forEach((x,i)=>{if(i!==CB.sel)draw(x,false)});if(t[CB.sel])draw(t[CB.sel],true);
  drawKeeps(keeps.front,now);  // season pieces hang over card edges, never over text
+ CB.strings.forEach(t=>{if(t.knot){pR(t.x2+3,t.y2-2,2,1,MARK_RED);pR(t.x2+4,t.y2-1,1,2,MARK_RED)}});  // each string's end, tied round the card's pin
  cx.restore();
  const sel=t[CB.sel];if(sel)drawCursor(sel.kind==='card'?sel.r:Object.assign({},sel.r,{y:sel.r.y-Math.max(0,20-sel.r.h/2)}),now);
  pBox(h.x,h.y,h.w,h.h,'rgba(27,31,51,.95)',PC.cream);

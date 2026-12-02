@@ -249,7 +249,7 @@ const ITEMUI={title:'ITEMS',pack:'BACKPACK',packRow:'Backpack',empty:'— empty 
  use:'Use',equip:'Equip',stash:'To backpack',take:'Take',give:'Give',wear:'Wear',remove:'Take off',drop:'Leave it',
  kit:'Lantern: kit item, refills each case.',pin:'Pin: case-only item. Big Hat sorts these at the debrief.',bang:'Bang: Loud. Draws roamers.',
  equipped:'Equipped.',full:'Full',giveTo:'GIVE TO',whoUse:'WHO?',battleOnly:'Used in battle.',notFight:'Not something for a fight.',hotOnly:'Used at a hotspot that asks for it.',passive:'Works on its own when it\'s needed.',
- spent:'Used up. Refills next case.',keys:'L/R: agent · A: pick · B: back',packKeys:'A: take · B: back',noRoom:'No room: 8 items already.',noWeapRoom:'Two weapons already.',
+ spent:'Used up. Refills next case.',fromCase:'From {c}.',keys:'L/R: agent · A: pick · B: back',packKeys:'A: take · B: back',noRoom:'No room: 8 items already.',noWeapRoom:'Two weapons already.',
  paranoid:'Won\'t take anything from a teammate right now.',worn1:'Already wearing one.',found:'Found: ',toLead:' It goes to {n}.',toPack:' {n} is full, so it goes in the backpack.',
  hotlineAsk:'Big Hat picks up. "What do you need?"',hotlineNo:'"No." He hangs up.',hotlineOk:'It arrives. Nobody saw who brought it.'};
 // ---------- PARTY MENU (Bible: Skills and menus, Map menu and Quality of life; Systems, Statuses; spec 002) ----------
@@ -418,7 +418,7 @@ const BOARD={
  // Big Hat's note for each season (spec 024, step 3): the first line on a new board, then the next one each time a
  // regular case closes, staying on the last. Jokes about the office, never hints about the story.
  seasonNotes:{1:[['NOBODY','TOUCH MY','CRULLERS.','—BH'],['I COUNT','THE','CRULLERS.','—BH'],['ONE IS','MISSING.','—BH'],['SOMEBODY','TOUCHED MY','CRULLERS.','—BH']]},
- lantern:'LANTERN',finale:'FINALE',empty:'No cases pinned yet.',devQ:'Dev menu.',devPin:'Dev: pin {n} now',devClose:'Close',devNone:'NO AGENCY CASE TO PIN',agencyPlace:'AGENCY CASE',finalePlace:'SEASON FINALE',files:'{n} files',file1:'1 file',closedFiles:'CLOSED FILES',
+ lantern:'LANTERN',finale:'FINALE',tiedTo:'TIED TO',empty:'No cases pinned yet.',devQ:'Dev menu.',devPin:'Dev: pin {n} now',devClose:'Close',devNone:'NO AGENCY CASE TO PIN',agencyPlace:'AGENCY CASE',finalePlace:'SEASON FINALE',files:'{n} files',file1:'1 file',closedFiles:'CLOSED FILES',
  endTitle:'SEASON {n} CLOSED',endRegular:'Cases closed',endAgency:'Agency cases',endLost:'Agents lost',endStep:'Overstepping',endKeys:'A: next season',
  // New game with a closed case (Skills and menus, Quality of life: Confirm what sticks)
  sure:'Can\'t be undone. Sure?',resetLine:'This starts Season 1 over. Your roster stays.',yes:'Yes, start over',no:'No, back to the title'
