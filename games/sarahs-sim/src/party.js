@@ -190,7 +190,8 @@
   };
   // the front door, from inside and out (the knock bubble shows over it)
   function frontDoor(W) {
-    var door = null; W.walls[0].forEach(function (s) { if (s.op === 'door' && s.ext && (!door || s.y > door.y)) door = s; });
+    var door = null, fr = W.home.front; W.walls[0].forEach(function (s) { if (s.op === 'door' && s.ext && (!door || s.y > door.y)) door = s; });
+    if (fr) { var fs = W.seg(0, fr[0], fr[1], fr[2]); if (fs && fs.op === 'door') door = fs; }   // the front door she chose (spec 004, part C); a built home's data is in lot tiles already
     if (!door) return null;
     var lo = door.axis === 'x' ? [door.x, door.y - 1] : [door.x - 1, door.y], hi = [door.x, door.y];
     return { seg: door, inside: door.a ? lo : hi, outside: door.a ? hi : lo };

@@ -2,6 +2,50 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 2, 2026: Build, doors, windows, floors, papers, upper floors and stairs (Dev)
+
+Spec 004, parts C, D and E (build order steps 2 and 3), from `build-v1`.
+
+### What was built
+
+- **Doors** (Door tool): wood, glass, Dutch, arched, French (2 wide) and sliding (2 wide).
+  - Tap a wall to put one in. Tap a door that's already there to change its kind or color.
+  - A door can't go where it would block stairs or where furniture stands. A short note says why.
+  - **Front door:** the first outside door on the ground floor is the front door, where visitors knock. FRONT DOOR in the tray, then a tap on another outside door, moves it.
+- **Windows** (Window tool): sash, tall, round, wide (2), bay (2) and window seat (2), on either side of any wall.
+- **Colors:** each door and window takes one of 6 colors from the tray.
+- **Floors** (Floor tool): planks, oak, walnut, herringbone, checkered, tile, hex, carpet, cork and stone. A tap on a room fills it. Each takes a palette color.
+- **Papers** (Paper tool): plain paint, stripes, floral, dots, gingham, wainscot, brick, paneling and Nina's wallpaper. A tap on a room papers its inside walls. Each takes a palette color.
+- **Floors 2 and 3:** the floor buttons go up to 3 floors. A room upstairs must sit over a room below ("IT WOULD HANG IN THE AIR").
+- **Stairs** (Stairs tool): straight (1 × 4), L-turn (2 × 3), spiral (2 × 2) and ladder (1 × 1).
+  - TURN turns them 4 ways.
+  - They need a room above to step off into. They cut a stairwell with a banister in the floor above.
+  - Erasing them closes the stairwell.
+- **Erase** takes out stairs, doors and windows as well as walls and floor tiles.
+- **Naming:** tap the home's name on the Build tabs to name it.
+- **Moment:** "A whole new home finished" fires the first time a built home has at least 3 rooms, a front door, a window in every room and furniture in every room.
+- **Life prices:** doors and windows cost 50 coins each, and erasing gives the coins back.
+- New check: `building (spec 004 C, D, E)` in `npm run check`.
+
+### Fixed along the way
+
+- With Bigger text on, the stairs tray ran off the screen. It's now shorter at 430, 375 and 320 wide.
+
+### Deviations from the spec
+
+- **Doors and windows go on with a tap on the wall**, not by dragging a card onto it. The tap is easier on the small screen. The red cross shows as a short note instead of on a ghost.
+- **One color per door or window**, not separate paint parts (frame, door, glass trim).
+- **A paper tap papers the whole room.** Each wall side can't have its own paper yet.
+- **The floor tool fills a room with a tap.** Dragging across single tiles isn't built.
+
+### What is left
+
+- Separate paint parts for doors and windows.
+- A paper for each wall side.
+- The flat roof on top of the highest floor.
+- The dimmed floor below on an empty upper floor.
+- Drawing the L-turn, spiral and ladder to the `build-v1` standard. They're drawn in code at the same scale, but have no approved mockup yet.
+
 ## Dec 2, 2026: the Creator, fine tuning, ages, extras and where people live (Dev)
 
 Spec 003, parts C, D and E, and the rest of the shapes (build order steps 2 and 3), from `mockups/creator-v1` frames 2 and 3.

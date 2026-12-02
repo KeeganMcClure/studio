@@ -30,11 +30,32 @@
     check: function (c, x, y, Z) { // kitchen checker, two to a tile (mockups/cooking-v1)
       for (var i = 0; i < 2; i++) for (var j = 0; j < 2; j++) poly(c, [P(x + i / 2, y + j / 2, Z), P(x + i / 2 + .5, y + j / 2, Z), P(x + i / 2 + .5, y + j / 2 + .5, Z), P(x + i / 2, y + j / 2 + .5, Z)], (i + j) % 2 ? '#bcd6c6' : '#eef3ea');
     },
+    oak: function (c, x, y, Z) { plankRow(c, x, y, Z, ['#e6c08e', '#dcb27e', '#d2a672', '#dcb27e'], 'rgba(160,120,80,.7)'); },
+    walnut: function (c, x, y, Z) { plankRow(c, x, y, Z, ['#8a5a3c', '#7d5034', '#6f452c', '#7d5034'], 'rgba(60,34,22,.8)'); },
+    herringbone: function (c, x, y, Z) { // short planks in a zigzag
+      poly(c, [P(x, y, Z), P(x + 1, y, Z), P(x + 1, y + 1, Z), P(x, y + 1, Z)], '#c88d5a');
+      for (var i = 0; i < 4; i++) { var u = i / 4; line(c, P(x + u, y, Z), P(x + u + .25, y + .5, Z), 'rgba(147,96,60,.8)'); line(c, P(x + u + .25, y + .5, Z), P(x + u, y + 1, Z), 'rgba(147,96,60,.8)'); }
+      if ((x + y) % 2) poly(c, [P(x, y, Z), P(x + .25, y, Z), P(x + .5, y + .5, Z), P(x + .25, y + .5, Z)], '#d39a66');
+    },
+    hex: function (c, x, y, Z) { // hexagon tiles, white with grout
+      poly(c, [P(x, y, Z), P(x + 1, y, Z), P(x + 1, y + 1, Z), P(x, y + 1, Z)], '#f2efe8');
+      [[.25, .25], [.75, .25], [.5, .75], [0, .75], [1, .75]].forEach(function (h) { var q = P(x + h[0], y + h[1], Z); R(c, q[0] - 2, q[1], 1, 1, '#cfd6d8'); R(c, q[0] + 2, q[1], 1, 1, '#cfd6d8'); R(c, q[0] - 1, q[1] - 1, 3, 1, '#cfd6d8'); R(c, q[0] - 1, q[1] + 1, 3, 1, '#cfd6d8'); });
+    },
+    carpet: function (c, x, y, Z) { poly(c, [P(x, y, Z), P(x + 1, y, Z), P(x + 1, y + 1, Z), P(x, y + 1, Z)], '#c9b8d6'); for (var i = 0; i < 3; i++) { var q = P(x + .2 + i * .3, y + .3 + (i % 2) * .4, Z); R(c, q[0], q[1], 1, 1, 'rgba(255,255,255,.35)'); } },
+    cork: function (c, x, y, Z) { poly(c, [P(x, y, Z), P(x + 1, y, Z), P(x + 1, y + 1, Z), P(x, y + 1, Z)], '#c9a06a'); for (var i = 0; i < 6; i++) { var q = P(x + ((i * 37) % 10) / 10, y + ((i * 53) % 10) / 10, Z); R(c, q[0], q[1], 1, 1, i % 2 ? '#a87d4a' : '#e0bd8a'); } line(c, P(x, y + 1, Z), P(x + 1, y + 1, Z), 'rgba(120,80,40,.4)'); },
+    stone: function (c, x, y, Z) { var k = (x * 3 + y * 5) % 3; poly(c, [P(x, y, Z), P(x + 1, y, Z), P(x + 1, y + 1, Z), P(x, y + 1, Z)], ['#b9b4ac', '#aaa59d', '#c4bfb6'][k]); line(c, P(x, y + 1, Z), P(x + 1, y + 1, Z), '#8e8981'); line(c, P(x + 1, y, Z), P(x + 1, y + 1, Z), '#8e8981'); },
     tile: function (c, x, y, Z) { // small bath tiles with grout
       poly(c, [P(x, y, Z), P(x + 1, y, Z), P(x + 1, y + 1, Z), P(x, y + 1, Z)], '#e9eef0');
       [.33, .66, 1].forEach(function (k) { line(c, P(x, y + k, Z), P(x + 1, y + k, Z), '#c9d6dc'); line(c, P(x + k, y, Z), P(x + k, y + 1, Z), '#c9d6dc'); });
     }
   };
+  function plankRow(c, x, y, Z, cols, ln) { // planks in another wood (the floor tool)
+    var k = (y * 3 + (x >> 1) + (y % 2)) % 4;
+    poly(c, [P(x, y, Z), P(x + 1, y, Z), P(x + 1, y + 1, Z), P(x, y + 1, Z)], cols[k]);
+    line(c, P(x, y + 1, Z), P(x + 1, y + 1, Z), ln); line(c, P(x, y + .5, Z), P(x + 1, y + .5, Z), ln.replace(/[\d.]+\)$/, '.3)'));
+    if ((x + y * 2) % 3 === 0) line(c, P(x, y, Z), P(x, y + 1, Z), ln);
+  }
+  SS.FLOOR_KINDS = ['planks', 'oak', 'walnut', 'herringbone', 'check', 'hex', 'tile', 'carpet', 'cork', 'stone'];
   function drawGround(c, W, t, look) { // the lot: grass with a little winter frost, the path to the front, the yard behind
     var n = W.lot;
     poly(c, [P(0, 0), P(n, 0), P(n, n), P(0, n)], '#8bbd73');
@@ -52,7 +73,8 @@
     var ax = W.ax, ay = W.ay;
     for (var x = ax; x < ax + W.home.w; x++) for (var y = ay; y < ay + W.home.d; y++) {
       var r = W.room(f, x, y); if (!r || W.wellAt(f, x, y)) continue;
-      FLOORS[r.floor](c, x, y, Z);
+      (FLOORS[r.floor] || FLOORS.planks)(c, x, y, Z);
+      if (r.floorCol) { c.save(); c.globalCompositeOperation = 'multiply'; c.globalAlpha = .55; poly(c, [P(x, y, Z), P(x + 1, y, Z), P(x + 1, y + 1, Z), P(x, y + 1, Z)], r.floorCol); c.restore(); }   // the palette over it (spec 004, part D)
     }
     // the slab edge along the open front sides (upper floors read as floors, mockups/build-v1)
     var vr = SS.vrect(ax, ay, ax + W.home.w, ay + W.home.d), x0 = vr[0], y0 = vr[1], x1 = vr[2], y1 = vr[3];
@@ -80,7 +102,7 @@
     var x0 = s.axis === 'x' ? s.x : s.x - th, x1 = s.axis === 'x' ? s.x + 1 : s.x + th, y0 = s.axis === 'x' ? s.y - th : s.y, y1 = s.axis === 'x' ? s.y + th : s.y + 1;
     var opening = s.op === 'door' || s.op === 'arch', DOORH = 34;
     if (opening && s.op === 'arch' || (opening && s.op === 'door' && !s.ext)) { if (H <= DOORH) return; lo = DOORH; }
-    var paper = s.b ? SS.PAPERS[s.b.paper] : null;
+    var paper = s.b ? SS.paperOf(s.b) : null;
     var A = Q(x0, y0, Z + lo), B = Q(x1, y0, Z + lo), C = Q(x1, y1, Z + lo), D = Q(x0, y1, Z + lo), h = hi - lo;
     var up = function (q) { return [q[0], q[1] - h]; };
     // the visible face: +y for walls along x, +x for walls along y
@@ -121,8 +143,11 @@
     return true;
   }
   function drawWindow(c, s, fa, faceAt, inside, look, t) {
-    var w = s.win, u0 = w.start ? .12 : 0, u1 = w.end ? .88 : 1, b0 = 14, b1 = 38;
-    poly(c, faceAt(u0 - (w.start ? .05 : 0), u1 + (w.end ? .05 : 0), b0 - 2, b1 + 2), '#fff1e2');
+    var w = s.win, st = w.style || 'sash', frame = w.col || '#fff1e2', u0 = w.start ? .12 : 0, u1 = w.end ? .88 : 1, b0 = st === 'tall' ? 6 : st === 'seat' ? 18 : 14, b1 = st === 'tall' ? 42 : 38;
+    if (st === 'round') { u0 = .24; u1 = .76; b0 = 20; b1 = 36; }   // a round window, one tile (spec 004, part C)
+    poly(c, faceAt(u0 - (w.start ? .05 : 0), u1 + (w.end ? .05 : 0), b0 - 2, b1 + 2), frame);
+    if (st === 'bay') poly(c, faceAt(u0 - .08, u1 + .08, b0 - 5, b0 - 2), frame);   // a bay window's deep sill
+    if (st === 'seat' && inside) { poly(c, faceAt(u0 - .05, u1 + .05, 8, 14), '#e46f8b'); poly(c, faceAt(u0 - .05, u1 + .05, 12, 14), '#f39bb0'); }   // a window seat's cushion under it
     var gl = faceAt(u0 + .04, u1 - .04, b0, b1);
     if (inside) {
       var g = c.createLinearGradient(0, gl[3][1] - 4, 0, gl[0][1]); g.addColorStop(0, look.sky[0]); g.addColorStop(1, look.sky[1]);
@@ -142,14 +167,21 @@
       var g2 = c.createLinearGradient(0, gl[3][1], 0, gl[0][1]); g2.addColorStop(0, lit ? '#ffe3a0' : '#bcd3e6'); g2.addColorStop(1, lit ? '#f0a95a' : '#8fb0cc');
       poly(c, gl, g2);
     }
-    var m1 = faceAt(.5, .5, b0, b1); line(c, m1[0], m1[3], '#fff1e2'); var m2 = faceAt(u0, u1, 26, 26); line(c, m2[0], m2[1], '#fff1e2');
+    if (st !== 'round') { var m1 = faceAt(.5, .5, b0, b1); line(c, m1[0], m1[3], frame); var m2 = faceAt(u0, u1, (b0 + b1) / 2, (b0 + b1) / 2); line(c, m2[0], m2[1], frame); }
+    else { var cc = faceAt(.5, .5, 28, 28); c.strokeStyle = frame; c.lineWidth = 2; c.beginPath(); c.ellipse(cc[0][0], cc[0][1], 5, 6, 0, 0, 7); c.stroke(); c.lineWidth = 1; }
     poly(c, faceAt(u0 - (w.start ? .08 : 0), u1 + (w.end ? .08 : 0), b0 - 3, b0 - 1), inside ? '#f1dcc8' : '#f4f1fb');
   }
   function drawDoor(c, s, fa, faceAt, inside) {
-    poly(c, faceAt(.12, .88, 0, 34), '#fff1e2');
+    var D = s.door || {}, st = D.style || 'wood', col = D.col || (s.ext ? '#3d6b5c' : '#b9804f'), lite = SS.rampOf ? SS.rampOf(col)[0] : '#dca474', glass = '#bcd3e6';
+    poly(c, faceAt(.12, .88, 0, st === 'arched' ? 36 : 34), '#fff1e2');
     var leaf = faceAt(.18, .82, 0, 32);
-    poly(c, leaf, s.ext ? '#3d6b5c' : '#b9804f', INK);
-    [[.24, .48, 18, 29], [.52, .76, 18, 29], [.24, .48, 3, 15], [.52, .76, 3, 15]].forEach(function (q) { poly(c, faceAt(q[0], q[1], q[2], q[3]), s.ext ? '#4a7d6c' : '#dca474'); });
+    poly(c, leaf, col, INK);
+    if (st === 'glass' || st === 'french' || st === 'sliding') { // glass panes (French doors and sliding doors, two tiles wide, each tile a leaf)
+      poly(c, faceAt(.24, .76, st === 'glass' ? 16 : 4, 29), glass); if (st !== 'sliding') { var mm = faceAt(.5, .5, st === 'glass' ? 16 : 4, 29); line(c, mm[0], mm[3], col); var mh = faceAt(.24, .76, 17, 17); line(c, mh[0], mh[1], col); }
+      if (st === 'glass') [[.24, .76, 3, 13]].forEach(function (q) { poly(c, faceAt(q[0], q[1], q[2], q[3]), lite); });
+    } else if (st === 'dutch') { [[.24, .76, 18, 29], [.24, .76, 3, 15]].forEach(function (q) { poly(c, faceAt(q[0], q[1], q[2], q[3]), lite); }); var dl = faceAt(.18, .82, 16, 16); line(c, dl[0], dl[1], INK); }
+    else { [[.24, .48, 18, 29], [.52, .76, 18, 29], [.24, .48, 3, 15], [.52, .76, 3, 15]].forEach(function (q) { poly(c, faceAt(q[0], q[1], q[2], q[3]), lite); }); }
+    if (st === 'arched') { poly(c, faceAt(.24, .76, 29, 32), glass); poly(c, faceAt(.3, .7, 32, 34), '#fff1e2'); }
     var k = fa(.72, 16); R(c, k[0], k[1], 2, 2, '#ffd56b');
     if (s.ext && !inside) { var wr = fa(.5, 25); c.strokeStyle = '#3f6e4a'; c.lineWidth = 2; c.beginPath(); c.arc(wr[0], wr[1], 3.5, 0, 7); c.stroke(); c.lineWidth = 1; R(c, wr[0] - 1, wr[1] + 3, 3, 2, '#e46f8b'); }
   }
@@ -166,14 +198,15 @@
   function stairItems(W, s, Z, items) { // a straight flight of steps rising toward its top, two steps a tile
     // Like build-v1: each step is a box with a light nosing on its front edge, and one solid stringer runs along the open
     // side (the +x side of a flight along y, the +y side of a flight along x), so the run reads as one flight, not a stack.
-    var n = s.tiles.length * 2, L = s.tiles.length, dx = s.tiles[1][0] - s.tiles[0][0], dy = s.tiles[1][1] - s.tiles[0][1];
+    if (s.tiles.length === 1) return ladderItems(s, Z, items);
+    var n = s.tiles.length * 2, L = s.tiles.length, dirs = s.tiles.map(function (q, i) { var nx = s.tiles[i + 1] || s.to; return [Math.sign(nx[0] - q[0]), Math.sign(nx[1] - q[1])]; }), dx, dy;   // each tile rises toward the next (L-turns and spirals)
     var rise = function (t) { return FH * ((t / L) * (n / (n + 1)) + 1 / (n + 1)); };   // the stringer's top, t tiles up the flight
     for (var k = 0; k < n; k++) {
-      var tl = s.tiles[Math.floor(k / 2)], half = k % 2;
+      var tl = s.tiles[Math.floor(k / 2)], half = k % 2; dx = dirs[Math.floor(k / 2)][0]; dy = dirs[Math.floor(k / 2)][1];
       var x0 = tl[0] + (dx > 0 ? half * .5 : dx < 0 ? (1 - half) * .5 : 0), y0 = tl[1] + (dy > 0 ? half * .5 : dy < 0 ? (1 - half) * .5 : 0);
       var w = dx ? .5 : 1, d = dy ? .5 : 1;
       var h = FH * (k + 1) / (n + 1);
-      (function (x0, y0, w, d, h, k) {
+      (function (x0, y0, w, d, h, k, dx, dy) {
         items.push({ kind: 'step', x0: x0, x1: x0 + w, y0: y0, y1: y0 + d, z0: Z, z1: Z + h, draw: function (c) {
           I.box(c, x0, y0, w, d, h, Z, ['#ecbd8a', '#c48a58', '#a06a40']);
           // the nosing: the step's front edge, toward the bottom of the flight
@@ -189,8 +222,17 @@
           line(c, Q(a[0], a[1], zA), Q(b[0], b[1], zB), '#55311d');
           if (k === 0) line(c, Q(a[0], a[1], Z), Q(a[0], a[1], zA), '#55311d');
         } });
-      })(x0, y0, w, d, h, k);
+      })(x0, y0, w, d, h, k, dx, dy);
     }
+  }
+  // a ladder (spec 004, part D): two rails leaning up to the floor above, with rungs, over its one tile
+  function ladderItems(s, Z, items) {
+    var t = s.tiles[0], dx = s.to[0] - t[0], dy = s.to[1] - t[1], bx = t[0] + .5 - dx * .35, by = t[1] + .5 - dy * .35, tx = t[0] + .5 + dx * .45, ty = t[1] + .5 + dy * .45;
+    var px = dy ? .3 : 0, py = dx ? .3 : 0;
+    items.push({ kind: 'step', x0: t[0], x1: t[0] + 1, y0: t[1], y1: t[1] + 1, z0: Z, z1: Z + FH, draw: function (c) {
+      [-1, 1].forEach(function (sd) { line(c, Q(bx + px * sd, by + py * sd, Z), Q(tx + px * sd, ty + py * sd, Z + FH), '#8e5a37', 2); });
+      for (var k = 1; k < 8; k++) { var u = k / 8, ax = bx + (tx - bx) * u, ay = by + (ty - by) * u, az = Z + FH * u; line(c, Q(ax - px, ay - py, az), Q(ax + px, ay + py, az), '#c48a58', 2); }
+    } });
   }
   function railItems(W, f, Z, items) { // banisters on the open sides of each stairwell on this floor
     var VS = viewWalls(W, f);

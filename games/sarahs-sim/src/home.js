@@ -143,11 +143,26 @@
     // a floral lattice border along the top, a chair rail, and dark brown wood paneling below. Drawn as its own texture (scene.js).
     nina: { name: 'Nina\'s wallpaper', base: '#f4ecdc', stripe: '#f4ecdc', low: '#4b2f1f', dot: '#b8364c', texture: 'nina' }
   };
+  // a room's paper (spec 004, part D): one of the papers above, or a kind in her own palette color (room.paperCol): plain paint,
+  // stripes, floral, small dots, gingham, a wainscot with paint above, brick or wood paneling. Made once per kind and color.
+  var DYN = {};
+  function shadeHex(hex, k) { var t = k > 0 ? 255 : 30, a = Math.abs(k), o = '#'; for (var i = 0; i < 3; i++) { var v = parseInt(hex.substr(1 + i * 2, 2), 16); v = Math.round(v + (t - v) * a); o += (v < 16 ? '0' : '') + v.toString(16); } return o; }
+  SS.PAPER_KINDS = ['paint', 'stripes', 'floral', 'dots', 'gingham', 'wainscot', 'brick', 'panel', 'nina'];
+  SS.paperOf = function (room) {
+    var k = room.paper, col = room.paperCol;
+    if (!col && SS.PAPERS[k]) return SS.PAPERS[k];
+    col = col || '#ecc1b2'; var key = k + col; if (DYN[key]) return DYN[key];
+    var base = col, light = shadeHex(col, .25), low = shadeHex(col, -.2);
+    var e = k === 'stripes' ? { base: base, stripe: light, low: low, dot: base } : k === 'paint' || !k ? { base: base, stripe: base, low: low, dot: base } : k === 'nina' ? { base: '#f4ecdc', stripe: '#f4ecdc', low: '#4b2f1f', dot: '#b8364c', texture: 'nina' }
+      : { base: base, stripe: base, low: low, dot: base, texture: k + ':' + col };
+    return (DYN[key] = e);
+  };
   // the texture for a paper that has one: a strip as long as the lot and as tall as a wall, at 1 px a game pixel (cached)
   var TEX = {};
   SS.paperTexture = function (name, w, h) {
     var k = name + w + 'x' + h; if (TEX[k]) return TEX[k];
-    var cv = document.createElement('canvas'); cv.width = w; cv.height = h; drawNina(cv.getContext('2d'), 0, 0, w, h);
+    var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    if (name.indexOf(':') > 0) drawKind(cv.getContext('2d'), name.split(':')[0], name.split(':')[1], w, h); else drawNina(cv.getContext('2d'), 0, 0, w, h);
     return (TEX[k] = cv);
   };
   var NINA_PAL = {
@@ -155,6 +170,20 @@
   tan:'#d9bf8c', stem:'#7c9468', border:'#efe6d3', lattice:'#8a9bb0', line:'#6b5a4c',
   wood:'#4b2f1f', woodHi:'#5f3d29', woodLo:'#2f1d13', rail:'#5a3a26', railHi:'#7a5338'
 };
+  // the palette papers drawn as textures: a field down to a chair rail at 14 px from the floor, like the striped papers
+  function drawKind(c, kind, col, w, h) {
+    var light = shadeHex(col, .3), dark = shadeHex(col, -.25), rail = h - 15;
+    var px = function (x, y, cc) { c.fillStyle = cc; c.fillRect(x, y, 1, 1); };
+    c.fillStyle = col; c.fillRect(0, 0, w, h);
+    if (kind === 'floral') for (var y = 4; y < rail - 2; y += 9) for (var x = (y % 18 ? 2 : 7); x < w; x += 10) { px(x, y - 1, light); px(x - 1, y, light); px(x + 1, y, light); px(x, y + 1, light); px(x, y, '#e7bb4f'); px(x + 2, y + 2, dark); }
+    if (kind === 'dots') for (var y2 = 3; y2 < rail - 1; y2 += 6) for (var x2 = (y2 % 12 ? 1 : 4); x2 < w; x2 += 6) px(x2, y2, light);
+    if (kind === 'gingham') for (var y3 = 0; y3 < rail; y3++) for (var x3 = 0; x3 < w; x3++) { var a = (x3 % 6) < 3, b = (y3 % 6) < 3; if (a && b) px(x3, y3, dark); else if (a || b) px(x3, y3, shadeHex(col, -.1)); }
+    if (kind === 'brick') for (var y4 = 0; y4 < h; y4 += 4) { c.fillStyle = light; c.fillRect(0, y4, w, 1); for (var x4 = (y4 % 8 ? 0 : 4); x4 < w; x4 += 8) { c.fillStyle = light; c.fillRect(x4, y4, 1, 4); } }
+    if (kind === 'panel') for (var x5 = 0; x5 < w; x5 += 7) { c.fillStyle = dark; c.fillRect(x5, 0, 1, h); c.fillStyle = light; c.fillRect(x5 + 1, 0, 1, h); }
+    if (kind === 'wainscot') { c.fillStyle = shadeHex(col, -.35); c.fillRect(0, rail - 8, w, h - rail + 8); for (var x6 = 0; x6 < w; x6 += 8) { c.fillStyle = shadeHex(col, -.5); c.fillRect(x6, rail - 8, 1, h - rail + 8); } c.fillStyle = '#fff1e2'; c.fillRect(0, rail - 9, w, 2); }
+    if (kind !== 'brick' && kind !== 'panel' && kind !== 'wainscot') { c.fillStyle = dark; c.fillRect(0, rail, w, h - rail); c.fillStyle = '#fff1e2'; c.fillRect(0, rail - 1, w, 2); }
+    c.fillStyle = '#b9837f'; c.fillRect(0, h - 3, w, 3);
+  }
   function drawNina(c, x0, y0, w, h, P) {
   P = P || NINA_PAL;
   function px(x, y, col) { if (x >= 0 && y >= 0 && x < w && y < h) { c.fillStyle = col; c.fillRect(x0 + x, y0 + y, 1, 1); } }
