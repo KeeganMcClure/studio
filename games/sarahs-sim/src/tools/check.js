@@ -2465,7 +2465,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       if (due() !== null) out.push('a second story visit the same day: ' + due());
       T += DAY; if (due() !== 'dot') out.push('Marco and Jules come before Dot\'s first gig is done: ' + due());
       V('dot').step = 1; if (due() !== 'marco-jules') out.push('Marco and Jules do not come after Dot\'s first gig: ' + due()); V('dot').step = 0;
-      if (SS.setLocked(G, SS.DEF.crib) !== true) out.push('the nursery set is not locked in Life before the story');
+      if (SS.setLocked(G, SS.DEF['nursery-crib']) !== true) out.push('the nursery set is not locked in Life before the story');
       // each story from visit 1 to a finished home, with its pay and its set in two steps
       const play = (who) => {
         const res = [];
@@ -2507,7 +2507,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     });
     bad.push(...r);
     // Sandbox: their sets are all there
-    const sb = await page.evaluate(() => { SSG.openMode('sandbox'); SSG.menu = null; return ['crib', 'loft-easel', 'tea-cart', 'biscuit-bed'].filter(id => SS.setLocked(SSG, SS.DEF[id])); });
+    const sb = await page.evaluate(() => { SSG.openMode('sandbox'); SSG.menu = null; return ['nursery-crib', 'studio-easel', 'tea-cart', 'dog-bed'].filter(id => SS.setLocked(SSG, SS.DEF[id])); });
     if (sb.length) bad.push('Sandbox locks set pieces: ' + sb.join(', '));
     bad.push(...errors); await ctx.close();
     report('stories (spec 008 B): Marco and Jules, Priya and Theo from visit 1 to a finished home, 250 and 600 coins, their sets in two steps, the two-person outfit gig, pacing one a day in turn, ordinary visits after, parties, every line fits, Sandbox sets', bad);
@@ -2821,6 +2821,41 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     });
     bad.push(...r); bad.push(...errors); await ctx.close();
     report('action poses, batch 3: the bowl fills in 3 steps from the tipped bag, the litter clumps go one by one, Keegan stirs, types, games with the TV on, and reads', bad);
+  }
+
+  // ---------- 6af. the neighbors' special sets (mockups/sets-v1): 12 pieces, Dot's two redrawn, unlocks, renamed ids ----------
+  {
+    const bad = [];
+    // a save from before Dec 2 with the stand-in ids: placed, stored and unlocked pieces come back under the new ids
+    const old = { v: 2, mode: 'sandbox', home: 'philly', homes: {}, made: [], started: 1, stored: [{ id: 'biscuit-bed', sw: 0 }], pieces: [{ id: 'crib', f: 0, x: 3, y: 3, r: 0, sw: 0, uid: 900 }, { id: 'loft-easel', f: 0, x: 6, y: 3, r: 1, sw: 1, uid: 901 }] };
+    const { ctx, page, errors } = await fresh({ init: { content: `if (!sessionStorage.getItem('once')) { sessionStorage.setItem('once', '1'); localStorage.setItem('ss.gift', '1'); localStorage.setItem('ss.version', '2'); localStorage.setItem('ss.sandbox', ${JSON.stringify(JSON.stringify(old))}); localStorage.setItem('ss.last', 'sandbox'); }` }, q: '?date=2026-07-13&clock=12:00' });
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], now = () => SS.updateAgents(G, .25);
+      const SETS = { 'marco-jules': ['nursery-crib', 'cloud-mobile', 'rocking-chair', 'cloud-rug'], theo: ['studio-easel', 'splatter-rug', 'gallery-rail', 'loft-daybed'], priya: ['blackout-curtains', 'calm-wingback', 'tea-cart', 'dog-bed'] };
+      const FIRST = { 'marco-jules': 'rocking-chair', theo: 'studio-easel', priya: 'dog-bed' };
+      Object.keys(SETS).forEach(k => SETS[k].forEach(id => { const d = SS.DEF[id]; if (!d) { out.push(id + ' is missing'); return; } if (d.set !== k) out.push(id + ' is not in ' + k + '\'s set'); if (d.swatches.length < 4) out.push(id + ' has ' + d.swatches.length + ' swatches');
+        for (let rot = 0; rot < 4; rot++) [true, false].forEach(props => { try { const sp = SS.pieceSprite({ uid: 'st-' + id + rot + props, id, sw: rot % d.swatches.length, r: rot, props }, null, 0, { rot }); if (sp.cv.width < 4) out.push(id + ' turn ' + rot + ' draws nothing'); SS.forgetSprite('st-' + id + rot + props); } catch (e) { out.push(id + ' turn ' + rot + ': ' + e.message); } }); }));
+      ['crib', 'baby-mobile', 'loft-easel', 'hanging-gallery', 'calm-reading-chair', 'biscuit-bed'].forEach(id => { if (SS.DEF[id]) out.push('the stand-in ' + id + ' is still in the catalog'); });
+      ['potting-bench', 'wicker-chair'].forEach(id => { if (SS.CATALOG.filter(d => d.id === id).length !== 1) out.push(id + ' is in the catalog more than once'); });
+      if (SS.DEF['studio-easel'].use !== 'easel' || SS.DEF['rocking-chair'].use !== 'chair' || !SS.DEF['blackout-curtains'].window || SS.DEF['cloud-mobile'].moves !== 'sway' || SS.DEF['tea-cart'].moves !== 'steam' || !SS.DEF['dog-bed'].nap) out.push('a set piece lost its use, window, moves or nap');
+      // visit 2's gig unlocks one piece, their home the rest
+      Object.keys(SETS).forEach(k => { const st = SS.VISITORS[k].story; if (JSON.stringify(st[1].unlock) !== JSON.stringify([FIRST[k]])) out.push(k + '\'s visit 2 unlocks ' + st[1].unlock); const rest = SETS[k].filter(id => id !== FIRST[k]).sort().join(); if ((st[3].unlock || []).slice().sort().join() !== rest) out.push(k + '\'s home unlocks ' + st[3].unlock); });
+      // the old save came back with the new ids
+      G.openMode('sandbox'); G.menu = null; G.knock = null; G.confirm = null;
+      const ids = G.save.pieces.map(p => p.id);
+      if (!ids.includes('nursery-crib') || !ids.includes('studio-easel')) out.push('the old save lost its set pieces: ' + ids.filter(i => /crib|easel/.test(i)));
+      if (!G.save.stored.some(p => p.id === 'dog-bed')) out.push('the stored dog bed did not take its new id');
+      // painting at the studio easel: the canvas starts blank and fills in 3 steps
+      G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; G.kday = null; G.confirm = null;
+      const W = G.W; let easel = null; for (let y = 0; y < 30 && !easel; y++) for (let x = 0; x < 30 && !easel; x++) { const q = { id: 'studio-easel', f: 0, x, y, r: 0, sw: 0 }; if (W.check(q).ok && W.room(0, x, y + 1) && !W.wallBetween(0, x, y, x, y + 1)) { W.add(q); easel = q; } }
+      if (!easel) out.push('no room for the studio easel'); else {
+        G.act = null; G.queue = []; const act = SS.actionsFor(G, { piece: easel }).find(a => a.fx === 'paint');
+        if (!act) out.push('the studio easel has no Paint'); else { SS.chooseAction(G, { piece: easel }, act); const st = new Set(); for (let i = 0; i < 700 && (G.act || !st.size); i++) { now(); if (easel.work) st.add(easel.work); } if (st.size < 3) out.push('the studio easel does not fill in 3 steps: ' + [...st]); }
+      }
+      G.act = null; G.changed(true); return out;
+    });
+    bad.push(...r); bad.push(...errors); await ctx.close();
+    report('the neighbors\' special sets (sets-v1): 12 pieces in 4 turns with props on and off, Dot\'s two redrawn, one piece at visit 2 and the rest with the home, old ids carried over, paint at the studio easel', bad);
   }
 
   // ---------- 7. test saves ----------
