@@ -6,8 +6,10 @@
 //   Slots (spec 002, Claude default): hair; a top, with a coat over it; a bottom; a dress takes off the top and bottom; shoes;
 //   one extra of each kind. Sarah's hair is always ginger: her hair tab shows styles only.
 //   Ralph's bowtie: tapping Ralph gives "Bowtie on / off" instead of Style.
-//   The first 10 pieces (build order step 1), ORANGE ROCKS tee included. Colors, paint, patterns and prints (parts C, D),
-//   favorites and the camera (part E) come next. The map sprites wear these pieces (part F: SS.mapWear below, drawn in sprites.js).
+//   The first 10 pieces (build order step 1), ORANGE ROCKS tee included. A worn piece's brush chip, a tap on it on the person, or
+//   A on its card opens the piece tray (style-v1, frame 2): swatches, Paint parts (each part, the 24-color palette, My colors,
+//   a pattern in two colors) and Edit print (frame 3: front and back, 2 lines of 6 letters, the letter color), parts C and D.
+//   Favorites and the camera (part E) come next. The map sprites wear these pieces (part F: SS.mapWear below, drawn in sprites.js).
 //   Life: a piece she doesn't have yet shows its price (50 to 150, bible, Coins and prices); a tap buys it and puts it on.
 (function () {
   var P = SS.P;
@@ -38,6 +40,73 @@
       sw: [['#4a4048', '#3a3238', '#2a2428', '#3e7a4f'], ['#f9b3c4', '#e46f8b', '#c55573', '#c55573'], ['#f4ede0', '#e6dccb', '#cbbda7', '#8a5a32']] }
   ];
   var BYID = {}; PIECES.forEach(function (p) { BYID[p.id] = p; });
+  // ---------- parts C and D: colors, paint, patterns and prints (spec 002; mockups/style-v1, the piece and print trays) ----------
+  // Each kind's parts, named on the paint buttons. The first is the main part: the swatch colors it, and the pattern row in the
+  // piece tray patterns it. Parts in NOPAT are trims (soles, buttons) that take paint but no pattern.
+  var PARTS = SS.CLOTH_PARTS = { tee: ['body', 'sleeves', 'collar'], flannel: ['shirt', 'sleeves', 'tee'], hoodie: ['body', 'sleeves', 'hood'],
+    coat: ['coat', 'sleeves', 'buttons'], jeans: ['denim', 'button'], skirt: ['skirt', 'hem'], slip: ['dress', 'straps'],
+    boots: ['boot', 'sole'], hightops: ['canvas', 'sole'], cap: ['crown', 'brim'] };
+  var NOPAT = { button: 1, buttons: 1, sole: 1, straps: 1, collar: 1, hem: 1 };
+  var PRINTS = { tee: 1, hoodie: 1 };   // Edit print (spec 002, part D; Claude default: tees, tanks, sweatshirts, hoodies, sweaters)
+  SS.canPrint = function (d) { return !!(d && PRINTS[d.kind]); };
+  SS.partsOf = function (d) { return d ? PARTS[d.kind] || ['main'] : []; };
+  SS.takesPattern = function (part) { return !NOPAT[part]; };
+  // a 4-step ramp from one painted color: light, the color, shade, dark (the swatch ramps' order)
+  function tint(hex, k) { var t = k > 0 ? 255 : 34, a = Math.abs(k), o = '#'; for (var i = 0; i < 3; i++) { var v = parseInt(hex.substr(1 + i * 2, 2), 16); v = Math.round(v + (t - v) * a); o += (v < 16 ? '0' : '') + v.toString(16); } return o; }
+  var RAMPS = {};
+  SS.rampOf = function (hex) { return RAMPS[hex] || (RAMPS[hex] = [tint(hex, .3), hex, tint(hex, -.2), tint(hex, -.4)]); };
+  // while a pattern's part is being found, that part draws in these key colors (one per step of the ramp)
+  var KEYS = SS.PAT_KEYS = ['#010203', '#020304', '#030405', '#040506'], KEYED = null;
+  SS.keyPart = function (slot, part) { KEYED = slot ? { slot: slot, part: part } : null; };
+  function swOf(w) { var d = BYID[w.id]; return d ? d.sw[w.sw || 0] || d.sw[0] : null; }
+  // the colors of one part of what's worn in a slot: painted, or the swatch's
+  SS.partRamp = function (o, slot, part) {
+    var w = o[slot]; if (!w) return null; var d = BYID[w.id]; if (!d) return null;
+    part = part || SS.partsOf(d)[0];
+    if (KEYED && KEYED.slot === slot && KEYED.part === part) return KEYS;
+    return w.colors && w.colors[part] ? SS.rampOf(w.colors[part]) : swOf(w);
+  };
+  // a trim drawn in one color (a collar line, a sole, a button): painted, or its usual color (fall)
+  SS.partCol = function (o, slot, part, fall) {
+    var w = o[slot]; if (!w) return fall;
+    if (KEYED && KEYED.slot === slot && KEYED.part === part) return KEYS[1];
+    return w.colors && w.colors[part] ? w.colors[part] : fall;
+  };
+  // the six patterns, in two colors (spec 002, part C, Claude default): 'b' where the second color shows. s: the pixel size
+  // (1 on the map sprite, 2 on the big figure), so they read at both sizes and wrap around the body in every turn
+  SS.patAt = function (name, x, y, s) {
+    s = s || 2; var X = Math.floor(x / s), Y = Math.floor(y / s);
+    if (name === 'stripes') return ((Y % 4) + 4) % 4 < 1;
+    if (name === 'plaid') { var u = ((X % 6) + 6) % 6, v = ((Y % 6) + 6) % 6; return u === 0 || v === 0 || (u === 3 && v === 3); }
+    if (name === 'floral') { var cx = ((X + (Math.floor(Y / 5) % 2) * 2) % 5 + 5) % 5, cy = ((Y % 5) + 5) % 5; return (cx === 2 && cy !== 0 && cy !== 4 && cy !== 2) || (cy === 2 && cx !== 0 && cx !== 4 && cx !== 2); }
+    if (name === 'leopard') { var lx = ((X + (Math.floor(Y / 4) % 2) * 3) % 6 + 6) % 6, ly = ((Y % 4) + 4) % 4; return (ly === 1 && (lx === 1 || lx === 3)) || (ly === 2 && lx === 2) || (ly === 0 && lx === 2); }
+    if (name === 'dots') { var dx = ((X + (Math.floor(Y / 3) % 2) * 2) % 4 + 4) % 4, dy = ((Y % 3) + 3) % 3; return dx === 0 && dy === 0; }
+    return false;
+  };
+  // paints a pattern over the pixels of one part: keyed is the same drawing with that part in the key colors. The pattern keeps
+  // the part's light and shade (a key's step picks the step of the color it becomes).
+  SS.patternize = function (cv, keyed, name, rampA, rampB, s) {
+    var w = cv.width, h = cv.height, c = cv.getContext('2d'), out = c.getImageData(0, 0, w, h), k = keyed.getContext('2d').getImageData(0, 0, w, h).data, d = out.data;
+    var rgb = function (hex) { return [1, 3, 5].map(function (i) { return parseInt(hex.substr(i, 2), 16); }); };
+    var A = rampA.map(rgb), B = rampB.map(rgb), any = false;
+    for (var i = 0; i < k.length; i += 4) {
+      if (k[i + 3] < 255 || k[i] > 4 || k[i + 1] !== k[i] + 1 || k[i + 2] !== k[i] + 2 || k[i] < 1) continue;
+      var step = k[i] - 1, px = (i / 4) % w, py = Math.floor(i / 4 / w), col = (SS.patAt(name, px, py, s) ? B : A)[step];
+      d[i] = col[0]; d[i + 1] = col[1]; d[i + 2] = col[2]; d[i + 3] = 255; any = true;
+    }
+    if (any) c.putImageData(out, 0, 0);
+  };
+  // the patterned parts of an outfit: [{slot, part, name, a: ramp, b: ramp}]
+  SS.patternsOf = function (o) {
+    var out = [];
+    ['hat', 'top', 'coat', 'dress', 'bottom', 'shoes'].forEach(function (slot) {
+      var w = o[slot]; if (!w || !w.pats) return;
+      Object.keys(w.pats).forEach(function (part) { var pt = w.pats[part]; if (!pt || !pt.p || pt.p === 'plain') return; out.push({ slot: slot, part: part, name: pt.p, b: SS.rampOf(pt.b || '#fff6ea') }); });
+    });
+    return out;
+  };
+  // the print on a top: her own words, or the piece's own (the ORANGE ROCKS tee starts with its print)
+  SS.printOf = function (o) { var w = o.top, d = w && BYID[w.id]; if (!d || !SS.canPrint(d)) return null; return w.print || d.print || null; };
   var TABS = SS.STYLE_TABS = ['hair', 'tops', 'bottoms', 'dresses', 'shoes', 'extras', 'ours', 'holiday'];
   var TAB_NAMES = { hair: 'HAIR', tops: 'TOPS', bottoms: 'BOTTOMS', dresses: 'DRESSES', shoes: 'SHOES', extras: 'EXTRAS', ours: 'OURS: FROM OUR PHOTOS', holiday: 'HOLIDAY' };
   // hairstyles: Sarah's four (bible, Homes and people), Keegan's buzz cut; the Creator's full list comes with spec 003
@@ -114,20 +183,55 @@
   };
   SS.hairColors = function (G, who) { return who === 'sarah' ? GINGER : SHADES[SS.outfitOf(G, who).shade || 0] || SHADES[0]; };
   SS.FIG_SIZE = [52, 124];
+  // ---------- part C and D: changing a worn piece (free in Life: only the pieces cost coins) ----------
+  function worn(G, who, slot) { return SS.outfitOf(G, who)[slot] || null; }
+  function changedLook(G) { if (G.menu && G.menu.kind === 'style') G.menu.happy = performance.now(); G.changed(true); }
+  // a swatch swaps the whole piece: its paint and patterns go (spec 002, part C)
+  SS.setSwatch = function (G, who, slot, i) { var w = worn(G, who, slot); if (!w) return; w.sw = i; delete w.colors; delete w.pats; changedLook(G); };
+  SS.paintPart = function (G, who, slot, part, hex) { var w = worn(G, who, slot); if (!w) return; (w.colors = w.colors || {})[part] = hex; if (SS.useColor) SS.useColor(hex); changedLook(G); };
+  // a pattern on a part, in the part's color and a second color (cream to start, or ink on a light part)
+  SS.setPattern = function (G, who, slot, part, name) {
+    var w = worn(G, who, slot); if (!w) return; w.pats = w.pats || {};
+    if (!name || name === 'plain') delete w.pats[part];
+    else { var cur = w.pats[part], main = SS.partRamp(SS.outfitOf(G, who), slot, part)[1]; w.pats[part] = { p: name, b: cur && cur.b || (light(main) ? '#3b2430' : '#fff6ea') }; }
+    if (!Object.keys(w.pats).length) delete w.pats;
+    changedLook(G);
+  };
+  SS.setPatColor = function (G, who, slot, part, hex) { var w = worn(G, who, slot), pt = w && w.pats && w.pats[part]; if (!pt) return; pt.b = hex; if (SS.useColor) SS.useColor(hex); changedLook(G); };
+  function light(hex) { var v = [1, 3, 5].map(function (i) { return parseInt(hex.substr(i, 2), 16); }); return v[0] * .3 + v[1] * .59 + v[2] * .11 > 170; }
+  // her own print (part D): front or back, two lines of up to 6 letters, in a color from the palette
+  function printRec(G, who) {
+    var w = worn(G, who, 'top'), d = w && BYID[w.id]; if (!d || !SS.canPrint(d)) return null;
+    if (!w.print) w.print = d.print ? JSON.parse(JSON.stringify(d.print)) : { front: ['', ''], back: ['', ''], col: '#fff8ee' };
+    return w.print;
+  }
+  SS.setPrintLine = function (G, who, side, i, text) { var pr = printRec(G, who); if (!pr) return; pr[side] = pr[side] || ['', '']; pr[side][i] = SS.printLine(text); changedLook(G); };
+  SS.setPrintColor = function (G, who, hex) { var pr = printRec(G, who); if (!pr) return; pr.col = hex; changedLook(G); };
+  SS.clearPrint = function (G, who, side) { var pr = printRec(G, who); if (!pr) return; pr[side] = ['', '']; changedLook(G); };
   // ---------- part F: the person in the home wears what they wear in Style ----------
   // A small description of an outfit for the map sprite (sprites.js draws it small, in the people-v1 shapes): the hair, its
   // colors, and each slot's kind and color ramp. Sarah's and Keegan's map sprites read it every frame, so it's cached by the
   // outfit itself and a change in Style shows straight away.
   function mix(a, b) { var h = function (x, i) { return parseInt(x.substr(1 + i * 2, 2), 16); }, o = '#'; for (var i = 0; i < 3; i++) { var v = Math.round((h(a, i) + h(b, i)) / 2); o += (v < 16 ? '0' : '') + v.toString(16); } return o; }
   var WEAR = {}, WEARN = 0;
+  function wearRaw(o, H, who, noHat) {
+    var pc = function (slot) { var w = o[slot], d = w && BYID[w.id]; return d ? { kind: d.kind, r: SS.partRamp(o, slot).slice(0, 4) } : null; };
+    var T = pc('top'), Cc = pc('coat'), Dr = pc('dress'), Hat = pc('hat');
+    if (T) { var pr = SS.printOf(o); T.print = pr && ((pr.front || []).join('') || (pr.back || []).join('')) ? pr.col : null; T.s = SS.partRamp(o, 'top', 'sleeves').slice(0, 4); }
+    if (T && T.kind === 'flannel') { var pt = o.top.pats && o.top.pats.shirt; if (pt && pt.p && pt.p !== 'plain') T.kind = 'tee'; else T.p = [T.r[1], T.r[2], mix(T.r[2], T.r[3]), T.r[3]]; }   // the map's plaid shades (green: people-v1's own); a pattern replaces the tartan
+    return { hair: o.hair || (who === 'keegan' ? 'buzz' : 'pinned'), H: H.slice(0, 4), top: T, coat: Cc ? Cc.r : null, bottom: pc('bottom'), dress: Dr ? Dr.r : null, shoes: pc('shoes'), hat: noHat || !Hat ? null : Hat.r };
+  }
   SS.wearDesc = function (o, H, who, noHat) {
     var key = who + '|' + JSON.stringify(o) + '|' + H.join() + (noHat ? '|n' : '');
     if (WEAR[key]) return WEAR[key];
-    var pc = function (slot) { var w = o[slot], d = w && BYID[w.id]; return d ? { kind: d.kind, r: (d.sw[w.sw || 0] || d.sw[0]).slice(0, 4), print: d.print ? d.print.col : null } : null; };
-    var T = pc('top'), Cc = pc('coat'), Dr = pc('dress'), Hat = pc('hat');
-    if (T && T.kind === 'flannel') T.p = [T.r[1], T.r[2], mix(T.r[2], T.r[3]), T.r[3]];   // the map's plaid shades (green: people-v1's own)
-    var D = { hair: o.hair || (who === 'keegan' ? 'buzz' : 'pinned'), H: H.slice(0, 4), top: T, coat: Cc ? Cc.r : null, bottom: pc('bottom'), dress: Dr ? Dr.r : null, shoes: pc('shoes'), hat: noHat || !Hat ? null : Hat.r };
-    D.k = '~' + JSON.stringify(D);
+    var D = wearRaw(o, H, who, noHat);
+    D.k = '~' + key;
+    // patterns on each piece's main part (part C): the same outfit again with that part in key colors, for sprites.js
+    var main = function (slot) { var w = o[slot], d = w && BYID[w.id]; return d ? SS.partsOf(d)[0] : null; };
+    D.pats = SS.patternsOf(o).filter(function (pt) { return pt.part === main(pt.slot) && !(noHat && pt.slot === 'hat'); }).map(function (pt) {
+      SS.keyPart(pt.slot, pt.part); var Dk; try { Dk = wearRaw(o, H, who, noHat); } finally { SS.keyPart(null); }
+      return { name: pt.name, a: SS.partRamp(o, pt.slot, pt.part), b: pt.b, D: Dk };
+    });
     if (++WEARN > 200) { WEAR = {}; WEARN = 0; }
     return (WEAR[key] = D);
   };
@@ -140,9 +244,26 @@
   // ---------- the big figure (about 50 x 120, mockups/style-v1), drawn in all four turns ----------
   var SK = ['#fbdcc6', '#f2c3a6', '#dfa184', '#c27f66'];
   var BEARD = ['#8a5c40', '#6b4632', '#503425', '#382419'];
-  var GL = { A: ['.#.', '#.#', '###', '#.#', '#.#'], N: ['#.#', '###', '###', '###', '#.#'], D: ['##.', '#.#', '#.#', '#.#', '##.'], S: ['.##', '#..', '.#.', '..#', '##.'],
-    O: ['.#.', '#.#', '#.#', '#.#', '.#.'], I: ['###', '.#.', '.#.', '.#.', '###'], R: ['##.', '#.#', '##.', '#.#', '#.#'], G: ['.##', '#..', '#.#', '#.#', '.##'],
-    E: ['###', '#..', '##.', '#..', '###'], C: ['.##', '#..', '#..', '#..', '.##'], K: ['#.#', '#.#', '##.', '#.#', '#.#'], ' ': ['...', '...', '...', '...', '...'] };
+  // the print letters: rounded 3 x 5 pixel letters in one style (spec 002, part D, Claude default): A to Z, 0 to 9, a heart, a star, ! ? '
+  var GL = SS.PRINT_FONT = {
+    A: ['.#.', '#.#', '###', '#.#', '#.#'], B: ['##.', '#.#', '##.', '#.#', '##.'], C: ['.##', '#..', '#..', '#..', '.##'], D: ['##.', '#.#', '#.#', '#.#', '##.'],
+    E: ['###', '#..', '##.', '#..', '###'], F: ['###', '#..', '##.', '#..', '#..'], G: ['.##', '#..', '#.#', '#.#', '.##'], H: ['#.#', '#.#', '###', '#.#', '#.#'],
+    I: ['###', '.#.', '.#.', '.#.', '###'], J: ['..#', '..#', '..#', '#.#', '.#.'], K: ['#.#', '#.#', '##.', '#.#', '#.#'], L: ['#..', '#..', '#..', '#..', '###'],
+    M: ['#.#', '###', '###', '#.#', '#.#'], N: ['#.#', '###', '###', '###', '#.#'], O: ['.#.', '#.#', '#.#', '#.#', '.#.'], P: ['##.', '#.#', '##.', '#..', '#..'],
+    Q: ['.#.', '#.#', '#.#', '##.', '.##'], R: ['##.', '#.#', '##.', '#.#', '#.#'], S: ['.##', '#..', '.#.', '..#', '##.'], T: ['###', '.#.', '.#.', '.#.', '.#.'],
+    U: ['#.#', '#.#', '#.#', '#.#', '.##'], V: ['#.#', '#.#', '#.#', '#.#', '.#.'], W: ['#.#', '#.#', '###', '###', '#.#'], X: ['#.#', '#.#', '.#.', '#.#', '#.#'],
+    Y: ['#.#', '#.#', '.#.', '.#.', '.#.'], Z: ['###', '..#', '.#.', '#..', '###'],
+    0: ['.#.', '#.#', '#.#', '#.#', '.#.'], 1: ['.#.', '##.', '.#.', '.#.', '###'], 2: ['##.', '..#', '.#.', '#..', '###'], 3: ['##.', '..#', '.#.', '..#', '##.'],
+    4: ['#.#', '#.#', '###', '..#', '..#'], 5: ['###', '#..', '##.', '..#', '##.'], 6: ['.##', '#..', '##.', '#.#', '.#.'], 7: ['###', '..#', '.#.', '.#.', '.#.'],
+    8: ['.#.', '#.#', '.#.', '#.#', '.#.'], 9: ['.#.', '#.#', '.##', '..#', '##.'],
+    '!': ['.#.', '.#.', '.#.', '...', '.#.'], '?': ['##.', '..#', '.#.', '...', '.#.'], "'": ['.#.', '.#.', '...', '...', '...'],
+    '♥': ['#.#', '###', '###', '.#.', '...'], '★': ['.#.', '###', '.#.', '#.#', '...'], ' ': ['...', '...', '...', '...', '...'] };
+  // what she types becomes print letters: capitals, numbers, ! ? ', a heart (<3 or the heart key) and a star (*); 6 at most
+  SS.printLine = function (s) {
+    s = String(s || '').toUpperCase().replace(/<3/g, '♥').replace(/[❤♡❣]️?/g, '♥').replace(/\*/g, '★').replace(/[‘’]/g, "'");
+    var out = ''; for (var i = 0; i < s.length && out.length < 6; i++) if (GL[s[i]]) out += s[i];
+    return out.replace(/^ +| +$/g, '');
+  };
   var FIG_W = 52, FIG_H = 124, FIG = {};
   // face: 0 front, 1 side (facing right), 2 back, 3 the other side (side, mirrored)
   SS.figure = function (G, who, face, t) { return figureRaw(SS.lookOf(G, who), SS.outfitOf(G, who), SS.hairColors(G, who), face, t); };
@@ -152,11 +273,15 @@
     var key = (face === 2 ? 'b' : face % 2 ? 's' : 'f') + '|' + JSON.stringify(o) + '|' + JSON.stringify(L) + '|' + H[1] + '|' + (t % 8 < 4 ? 0 : 1);
     if (FIG[key]) return FIG[key];
     var cv = document.createElement('canvas'); cv.width = FIG_W; cv.height = FIG_H;
-    var cx2 = cv.getContext('2d'); draw(cx2, L, o, face === 3 ? 1 : face, t % 8 < 4 ? 0 : 1, H);
-    // builds (spec 003, part B): the body widened from the middle out, keeping every pixel crisp
     var BW = { broad: [[38, 96, 2]], curvy: [[66, 100, 2], [46, 66, 1]], sturdy: [[38, 116, 2]] }[L.build];
-    if (BW) BW.forEach(function (b) { widen(cx2, b[0], b[1], b[2]); });
-    soften(cx2);
+    var paint = function (cc) { draw(cc, L, o, face === 3 ? 1 : face, t % 8 < 4 ? 0 : 1, H); if (BW) BW.forEach(function (b) { widen(cc, b[0], b[1], b[2]); }); soften(cc); };   // builds (spec 003, part B): widened from the middle out
+    var cx2 = cv.getContext('2d'); paint(cx2);
+    // patterns (part C): the part is found by drawing it again in key colors, then the pattern takes its pixels' light and shade
+    SS.patternsOf(o).forEach(function (pt) {
+      var kc = document.createElement('canvas'); kc.width = FIG_W; kc.height = FIG_H;
+      SS.keyPart(pt.slot, pt.part); try { paint(kc.getContext('2d')); } finally { SS.keyPart(null); }
+      SS.patternize(cv, kc, pt.name, SS.partRamp(o, pt.slot, pt.part), pt.b, 2);
+    });
     var n = Object.keys(FIG); if (n.length > 80) FIG = {};
     return (FIG[key] = cv);
   }
@@ -187,12 +312,16 @@
     function E(cx, cy, rx, ry, col) { for (var yy = -ry; yy <= ry; yy++) { var hw = Math.round(rx * Math.sqrt(Math.max(0, 1 - (yy * yy) / (ry * ry)))); R(cx - hw, cy + yy, hw * 2 + 1, 1, col); } }
     function print(s, cx, y, col, sh) { var w = s.length * 4 - 1, x = Math.round(cx - w / 2); for (var i = 0; i < s.length; i++) { var g = GL[s[i]] || GL[' ']; for (var r = 0; r < 5; r++) for (var q = 0; q < 3; q++) if (g[r][q] === '#') { R(x + i * 4 + q, y + r + 1, 1, 1, sh); R(x + i * 4 + q, y + r, 1, 1, col); } } }
     var S = L.skin || SK, side = face === 1, back = face === 2;
-    var col = function (slot) { var w = o[slot]; if (!w) return null; var d = BYID[w.id]; return d ? d.sw[w.sw || 0] || d.sw[0] : null; };
+    var col = function (slot) { return SS.partRamp(o, slot); };   // the main part's colors: painted, or the swatch (part C)
     var kind = function (slot) { var w = o[slot]; return w && BYID[w.id] ? BYID[w.id].kind : null; };
     var T = col('top'), Tk = kind('top'), Cc = col('coat'), B = col('bottom'), Bk = kind('bottom'), Dr = col('dress'), Sh = col('shoes'), Shk = kind('shoes'), Hat = col('hat');
     var longSleeve = Tk === 'flannel' || Tk === 'hoodie' || !!Cc, legsBare = !B || Bk === 'skirt';
     var under = !T && !Dr ? ['#fff8ee', '#f7f3ec', '#e9e2d8', '#cfc6b8'] : null;   // nothing on top: a plain undershirt (never bare)
     if (under) { T = under; }
+    // the other parts (part C): sleeves, a coat's sleeves, and trims drawn in one color
+    var Ts = o.top ? SS.partRamp(o, 'top', 'sleeves') || T : T, CcS = Cc ? SS.partRamp(o, 'coat', 'sleeves') || Cc : null;
+    var straps = Dr ? SS.partCol(o, 'dress', 'straps', Dr[2]) : null, patOn = function (slot, part) { var w = o[slot]; return !!(w && w.pats && w.pats[part] && w.pats[part].p && w.pats[part].p !== 'plain'); };
+    var collar = T ? SS.partCol(o, 'top', 'collar', T[3]) : null, teeC = SS.partCol(o, 'top', 'tee', '#f7f3ec'), Th = o.top ? SS.partRamp(o, 'top', 'hood') || T : T;
     if (!B && !Dr) B = ['#fbeedd', '#f3e3d0', '#e3cfb8', '#c9b49a'];   // nothing on the bottom: soft shorts
     var bottomShort = !o.bottom && !Dr;
     // the body's outline pass, then the fill pass (mockups/style-v1: outlines only show on the outside)
@@ -214,7 +343,7 @@
       };
       legs(); shoes();
       // arms
-      var armC = longSleeve ? (Cc || T) : null;
+      var armC = longSleeve ? (CcS || Ts) : null;
       if (!side) {
         // arms narrow from the shoulder to the wrist
         if (armC) { r(5, 45 + bob, 8, 19, armC[1]); r(6, 64 + bob, 7, 14, armC[1]); r(37, 45 + bob, 8, 19, armC[2]); r(37, 64 + bob, 7, 14, armC[2]); }
@@ -237,7 +366,7 @@
           if (side) r(17 + sh2 + (ty >= 58 && ty <= 66 ? 1 : 0), ty + bob, 16 - sh2 * 2 + (ty >= 48 && ty <= 57 ? 1 : 0) - (ty >= 58 && ty <= 66 ? 1 : 0) - wst, 1, T[1]);
           else r(12 + sh2 + wst, ty + bob, 26 - (sh2 + wst) * 2, 1, T[1]);
         }
-        if (!side && !longSleeve) { r(6, 45 + bob, 8, 12, T[1]); r(36, 45 + bob, 8, 12, T[1]); }
+        if (!side && !longSleeve) { r(6, 45 + bob, 8, 12, Ts[1]); r(36, 45 + bob, 8, 12, Ts[1]); }
       }
       // a coat over it: long, to the knee
       if (Cc) { if (side) r(16, 43 + bob, 18, 52, Cc[1]); else r(11, 43 + bob, 28, 52, Cc[1]); }
@@ -265,21 +394,21 @@
     }
     // from the side, the near arm hangs in front of the body, outlined over it: a sleeve (short or long), the arm and the hand
     function sideArm() {
-      var armC = longSleeve ? (Cc || T) : null, top = Dr ? 40 : 44;
+      var armC = longSleeve ? (CcS || Ts) : null, top = Dr ? 40 : 44;
       function box(x, y, w, h, col) { R(x - 1, y - 1, w + 2, h + 2, INK); R(x, y, w, h, col); }
       E(25, 80 + bob, 4, 4, INK); E(25, 80 + bob, 3, 3, S[1]); R(24, 78 + bob, 2, 1, S[0]); R(26, 82 + bob, 1, 1, S[2]);
       if (armC) {
         box(21, 45 + bob, 8, 33, armC[1]); R(21, 45 + bob, 2, 31, armC[0]); R(27, 47 + bob, 2, 29, armC[2]); R(21, 76 + bob, 8, 2, armC[3]);
-        if (!Cc && Tk === 'flannel') for (var ay = 49; ay < 76; ay += 5) R(21, ay + bob, 8, 1, '#b8434a');
-        if (!Cc && Tk === 'flannel') R(24, 45 + bob, 1, 31, '#e9e4dc');
+        if (!Cc && Tk === 'flannel' && !patOn('top', 'sleeves')) for (var ay = 49; ay < 76; ay += 5) R(21, ay + bob, 8, 1, '#b8434a');
+        if (!Cc && Tk === 'flannel' && !patOn('top', 'sleeves')) R(24, 45 + bob, 1, 31, '#e9e4dc');
         R(22, 60 + bob, 6, 1, armC[2]);   // the bend at the elbow
         E(25, 80 + bob, 4, 4, INK); E(25, 80 + bob, 3, 3, S[1]); R(24, 78 + bob, 2, 1, S[0]); R(23, 77 + bob, 4, 1, armC[3]);
         return;
       }
       box(22, top + bob, 6, 78 - top, S[1]); R(22, top + 1 + bob, 2, 76 - top, S[0]); R(27, top + 2 + bob, 1, 74 - top, S[2]); R(23, 63 + bob, 4, 1, S[2]);
       E(25, 80 + bob, 4, 4, INK); E(25, 80 + bob, 3, 3, S[1]); R(24, 78 + bob, 2, 1, S[0]); R(26, 82 + bob, 1, 1, S[2]);
-      if (!Dr) { box(20, 45 + bob, 10, 12, T[1]); R(20, 45 + bob, 3, 11, T[0]); R(28, 46 + bob, 2, 10, T[2]); R(20, 56 + bob, 10, 1, T[3]); }
-      else { R(23, top + bob, 2, 5, Dr[2]); }
+      if (!Dr) { box(20, 45 + bob, 10, 12, Ts[1]); R(20, 45 + bob, 3, 11, Ts[0]); R(28, 46 + bob, 2, 10, Ts[2]); R(20, 56 + bob, 10, 1, Ts[3]); }
+      else { R(23, top + bob, 2, 5, straps); }
     }
     function hairBack(pass, e, r) {
       var st = o.hair;
@@ -307,14 +436,13 @@
     } else { if (side) R(19, 92, 2, 16, S[0]); else { R(16, 92, 2, 16, S[0]); R(33, 92, 1, 16, S[3]); } }
     if (!Dr && Bk !== 'skirt') {
       if (side) { R(17, 80, 16, 1, B[3]); R(29, 73, 2, 6, B[2]); }
-      else { R(13, 80, 24, 1, B[3]); R(24, 73, 1, 7, B[3]); R(22, 73, 6, 2, back ? B[2] : '#e7bb4f'); if (back) { R(15, 82, 7, 6, B[2]); R(28, 82, 7, 6, B[3]); R(15, 82, 7, 1, B[3]); R(28, 82, 7, 1, INK); } }
+      else { R(13, 80, 24, 1, B[3]); R(24, 73, 1, 7, B[3]); R(22, 73, 6, 2, back ? B[2] : SS.partCol(o, 'bottom', 'button', '#e7bb4f')); if (back) { R(15, 82, 7, 6, B[2]); R(28, 82, 7, 6, B[3]); R(15, 82, 7, 1, B[3]); R(28, 82, 7, 1, INK); } }
     }
-    if (Bk === 'skirt' && !Dr) { for (var pl = 0; pl < 7; pl++) { var px = side ? 15 + pl * 3 : 10 + pl * 5; R(px, 74, 1, 17, B[2]); R(px + 1, 74, 1, 17, B[0]); } R(side ? 12 : 8, 91, side ? 26 : 34, 1, B[3]); }
+    if (Bk === 'skirt' && !Dr) { for (var pl = 0; pl < 7; pl++) { var px = side ? 15 + pl * 3 : 10 + pl * 5; R(px, 74, 1, 17, B[2]); R(px + 1, 74, 1, 17, B[0]); } R(side ? 12 : 8, 91, side ? 26 : 34, 1, SS.partCol(o, 'bottom', 'hem', B[3])); }
     // shoes
-    var s2 = Sh || S;
-    if (Shk === 'boots') { if (side) { R(18, 107, 5, 3, s2[0]); R(17, 114, 15, 2, s2[3]); } else { R(14, 107, 4, 3, s2[0]); R(13, 114, 12, 2, s2[3]); R(25, 114, 12, 2, s2[3]); } }
+    var s2 = Sh || S, sole = Sh ? SS.partCol(o, 'shoes', 'sole', s2[3]) : s2[3];
+    if (Shk === 'boots') { if (side) { R(18, 107, 5, 3, s2[0]); R(17, 114, 15, 2, sole); } else { R(14, 107, 4, 3, s2[0]); R(13, 114, 12, 2, sole); R(25, 114, 12, 2, sole); } }
     if (Shk === 'hightops') {
-      var sole = s2[3];
       if (side) { R(17, 113, 15, 3, '#f3efe8'); R(17, 115, 15, 1, sole); R(30, 111, 2, 3, '#f3efe8'); for (var la = 0; la < 3; la++) R(21 + la * 3, 108 + la, 2, 1, '#f3efe8'); }
       else { [13, 25].forEach(function (sx) { R(sx, 113, 12, 3, '#f3efe8'); R(sx, 115, 12, 1, sole); R(sx + 4, 108, 4, 1, '#f3efe8'); R(sx + 4, 110, 4, 1, '#f3efe8'); R(sx + 2, 109, 2, 3, '#d9d2c6'); }); }
     }
@@ -325,43 +453,44 @@
     if (!Dr) {
       if (side) {
         R(17, 44 + bob, 4, 29, T[0]); R(30, 46 + bob, 3, 29, T[2]); R(17, 74, 16, 1, T[3]);
-        if (!longSleeve) { R(20, 56 + bob, 10, 1, T[3]); R(20, 45 + bob, 3, 11, T[0]); }
+        if (!longSleeve) { R(20, 56 + bob, 10, 1, Ts[3]); R(20, 45 + bob, 3, 11, Ts[0]); }
       } else {
         for (var sy = 44; sy < 73; sy++) { var ins = (sy === 44 ? 2 : sy === 45 ? 1 : 0) + (sy >= 62 && sy <= 69 ? 1 : 0); R(12 + ins, sy + bob, 5 - ins, 1, T[0]); if (sy >= 46) R(32, sy + bob, 6 - ins, 1, T[2]); }   // light and shade follow the waist
         R(13, 74, 24, 1, T[3]);
-        if (!longSleeve) { R(5, 45 + bob, 4, 11, T[0]); R(39, 45 + bob, 6, 11, T[2]); R(5, 56 + bob, 9, 1, T[3]); R(36, 56 + bob, 9, 1, T[3]); R(11, 46 + bob, 1, 10, INK); R(38, 46 + bob, 1, 10, INK); }
-        if (!back) { R(20, 44 + bob, 10, 2, T[3]); R(21, 44 + bob, 8, 1, S[2]); } else R(21, 44 + bob, 8, 1, T[3]);
+        if (!longSleeve) { R(5, 45 + bob, 4, 11, Ts[0]); R(39, 45 + bob, 6, 11, Ts[2]); R(5, 56 + bob, 9, 1, Ts[3]); R(36, 56 + bob, 9, 1, Ts[3]); R(11, 46 + bob, 1, 10, INK); R(38, 46 + bob, 1, 10, INK); }
+        if (!back) { R(20, 44 + bob, 10, 2, collar); R(21, 44 + bob, 8, 1, S[2]); } else R(21, 44 + bob, 8, 1, collar);
       }
-      if (Tk === 'flannel') { // tartan lines over a white tee showing at the front
+      if (Tk === 'flannel' && !patOn('top', 'shirt')) { // tartan lines over a white tee showing at the front
         var x0 = side ? 17 : 12, w0 = side ? 16 : 26;
         for (var yy = 47; yy < 74; yy += 5) R(x0, yy + bob, w0, 1, '#b8434a');
         for (var xx = x0 + 3; xx < x0 + w0; xx += 6) R(xx, 44 + bob, 1, 30, '#e9e4dc');
-        if (!back && !side) { R(22, 44 + bob, 6, 30, '#f7f3ec'); R(21, 44 + bob, 1, 30, T[3]); R(28, 44 + bob, 1, 30, T[3]); }
-        var ax0 = side ? 21 : 5, aw = side ? 8 : 8; if (!Cc) for (var ay = 50; ay < 78; ay += 5) { R(ax0, ay + bob, aw, 1, '#b8434a'); if (!side) R(37, ay + bob, 8, 1, '#8e2f36'); }
+        var ax0 = side ? 21 : 5, aw = side ? 8 : 8; if (!Cc && !patOn('top', 'sleeves')) for (var ay = 50; ay < 78; ay += 5) { R(ax0, ay + bob, aw, 1, '#b8434a'); if (!side) R(37, ay + bob, 8, 1, '#8e2f36'); }
       }
+      if (Tk === 'flannel' && !back && !side) { R(22, 44 + bob, 6, 30, teeC); R(21, 44 + bob, 1, 30, T[3]); R(28, 44 + bob, 1, 30, T[3]); }   // the tee under it
       if (Tk === 'hoodie') {
-        if (!back && !side) { R(19, 60 + bob, 12, 8, T[2]); R(19, 60 + bob, 12, 1, T[3]); R(22, 44 + bob, 1, 9, '#fff8ee'); R(27, 44 + bob, 1, 9, '#fff8ee'); }
-        if (back) { R(16, 40, 18, 9, T[2]); R(17, 41, 16, 1, T[1]); }
-        if (side) { R(16, 40, 8, 10, T[2]); R(20, 58 + bob, 8, 7, T[2]); }
-        if (!Cc) { if (side) R(21, 76 + bob, 8, 2, T[3]); else { R(5, 76 + bob, 8, 2, T[3]); R(37, 76 + bob, 8, 2, T[3]); } }
+        if (!back && !side) { R(19, 60 + bob, 12, 8, Th[2]); R(19, 60 + bob, 12, 1, Th[3]); R(22, 44 + bob, 1, 9, '#fff8ee'); R(27, 44 + bob, 1, 9, '#fff8ee'); }
+        if (back) { R(16, 40, 18, 9, Th[2]); R(17, 41, 16, 1, Th[1]); }
+        if (side) { R(16, 40, 8, 10, Th[2]); R(20, 58 + bob, 8, 7, Th[2]); }
+        if (!Cc) { if (side) R(21, 76 + bob, 8, 2, Ts[3]); else { R(5, 76 + bob, 8, 2, Ts[3]); R(37, 76 + bob, 8, 2, Ts[3]); } }
       }
-      var d0 = o.top && BYID[o.top.id];
-      if (d0 && d0.print && !side) d0.print[back ? 'back' : 'front'].forEach(function (s, i) { print(s, 25, 52 + bob + i * 8, d0.print.col, T[3]); });
+      // her own print (part D), or the piece's own; the letters sit on the chest and the back (not readable from the side)
+      var pr = SS.printOf(o), lines = pr && pr[back ? 'back' : 'front'];
+      if (lines && !side) lines.forEach(function (s, i) { if (s) print(s, 25, (Tk === 'hoodie' ? 49 : 52) + bob + i * 8, pr.col, T[3]); });
     }
     if (Dr) {
       if (side) { R(17, 44 + bob, 4, 28, Dr[0]); R(30, 46 + bob, 3, 28, Dr[2]); }
       else { R(13, 44 + bob, 5, 28, Dr[0]); R(32, 46 + bob, 5, 28, Dr[2]); for (var dk = 0; dk < 22; dk += 4) { R(13 - dk / 4 + 2, 74 + dk, 2, 3, Dr[0]); } R(7, 93, 36, 1, Dr[3]); }
       // thin straps over bare shoulders (front and back)
-      if (!side) { R(13, 38 + bob, 24, 6, S[1]); R(15, 38 + bob, 2, 6, Dr[2]); R(33, 38 + bob, 2, 6, Dr[2]); if (!back) { R(18, 44 + bob, 14, 2, Dr[2]); } }
-      else { R(19, 38 + bob, 12, 6, S[1]); R(23, 38 + bob, 2, 6, Dr[2]); }
+      if (!side) { R(13, 38 + bob, 24, 6, S[1]); R(15, 38 + bob, 2, 6, straps); R(33, 38 + bob, 2, 6, straps); if (!back) { R(18, 44 + bob, 14, 2, straps); } }
+      else { R(19, 38 + bob, 12, 6, S[1]); R(23, 38 + bob, 2, 6, straps); }
     }
     if (Cc) {
       if (side) { R(16, 43 + bob, 4, 50, Cc[0]); R(31, 45 + bob, 3, 48, Cc[2]); R(16, 94, 18, 1, Cc[3]); R(21, 45 + bob, 8, 33, Cc[2]); R(21, 76 + bob, 8, 1, Cc[3]); }
       else {
         R(11, 43 + bob, 6, 50, Cc[0]); R(33, 45 + bob, 6, 48, Cc[2]); R(11, 94, 28, 1, Cc[3]);
-        if (!back) { R(21, 43 + bob, 8, 26, T ? T[1] : S[1]); R(20, 43 + bob, 1, 50, Cc[3]); R(29, 43 + bob, 1, 50, Cc[3]); R(17, 43 + bob, 4, 8, Cc[0]); R(29, 43 + bob, 4, 8, Cc[2]); [56, 64, 72].forEach(function (by) { R(30, by + bob, 2, 2, Cc[3]); }); if (Dr) R(21, 43 + bob, 8, 26, Dr[1]); }
+        if (!back) { R(21, 43 + bob, 8, 26, T ? T[1] : S[1]); R(20, 43 + bob, 1, 50, Cc[3]); R(29, 43 + bob, 1, 50, Cc[3]); R(17, 43 + bob, 4, 8, Cc[0]); R(29, 43 + bob, 4, 8, Cc[2]); [56, 64, 72].forEach(function (by) { R(30, by + bob, 2, 2, SS.partCol(o, 'coat', 'buttons', Cc[3])); }); if (Dr) R(21, 43 + bob, 8, 26, Dr[1]); }
         else { R(24, 70, 2, 24, Cc[3]); R(16, 66, 18, 1, Cc[3]); }
-        R(5, 76 + bob, 8, 2, Cc[3]); R(37, 76 + bob, 8, 2, Cc[3]);
+        R(5, 76 + bob, 8, 2, CcS[3]); R(37, 76 + bob, 8, 2, CcS[3]);
       }
     }
     if (side) sideArm();
@@ -505,10 +634,10 @@
       if (st === 'locs') { crown(35, 34); R(10, 17, 15, 34, H[2]); ropes(10, 25, 17, 51, H[3], H[1]); return; }
     }
     function cap() { // a cap sits over the hair and hides its top (Claude default)
-      var K = Hat;
-      if (side) { E(25, 14, 12, 6, INK); E(25, 14, 11, 5, K[1]); R(14, 15, 23, 4, K[1]); R(14, 18, 23, 1, K[2]); R(34, 17, 9, 2, K[3]); R(34, 19, 9, 1, INK); R(18, 10, 6, 2, K[0]); return; }
+      var K = Hat, brim = SS.partCol(o, 'hat', 'brim', K[3]);
+      if (side) { E(25, 14, 12, 6, INK); E(25, 14, 11, 5, K[1]); R(14, 15, 23, 4, K[1]); R(14, 18, 23, 1, K[2]); R(34, 17, 9, 2, brim); R(34, 19, 9, 1, INK); R(18, 10, 6, 2, K[0]); return; }
       E(25, 14, 14, 7, INK); E(25, 14, 13, 6, K[1]); R(12, 15, 26, 5, K[1]); R(12, 19, 26, 1, K[2]); R(17, 9, 8, 3, K[0]); R(24, 8, 2, 2, K[2]);
-      if (!back) { R(13, 20, 24, 3, K[3]); R(13, 22, 24, 1, INK); } else { R(21, 17, 8, 3, '#d9d2c6'); R(22, 18, 6, 1, K[2]); }
+      if (!back) { R(13, 20, 24, 3, brim); R(13, 22, 24, 1, INK); } else { R(21, 17, 8, 3, '#d9d2c6'); R(22, 18, 6, 1, K[2]); }
     }
   }
 
@@ -635,6 +764,8 @@
     if (m.face === 3) { c.save(); c.translate(fx + FIG_W, fy); c.scale(-1, 1); c.drawImage(img, 0, 0); c.restore(); } else c.drawImage(img, fx, fy);
     if (hop > 2) { SS.heart(fx + 4, fy + 6 - hop, P.rose); SS.heart(fx + FIG_W - 10, fy + 2 - hop, P.roseHi); }
     m.fig = { x: fx, y: fy, w: FIG_W, h: FIG_H };
+    // a tap on something they're wearing opens its colors (part C)
+    hit(G, fx + 6, fy + 2, FIG_W - 12, FIG_H - 4, function (p) { var sl = slotAt(SS.outfitOf(G, m.who), p ? p.y - fy : 60); if (sl) SS.editPiece(G, sl); });
     // a swipe across the person spins them (game.js); the arrows spin a quarter turn
     var ay = Math.min(trayTop - 70, fy + 60);
     SS.chip(8, ay, '‹', 22); hit(G, 2, ay - 6, 34, 26, function () { SS.spinStyle(G, -1); });
@@ -653,6 +784,9 @@
     // ---------- the wardrobe tray ----------
     var y = trayTop; R(0, y - 2, W, 2, 'rgba(59,36,48,.25)'); R(0, y, W, SS.STYLE_TRAY, P.tray); R(0, y, W, 1, '#fffaf3');
     ['HOME', 'STYLE'].forEach(function (s, i) { var tx = 6 + i * 52; R(tx, y + 4, 48, 12, i === 1 ? P.rose : P.trayEdge); if (i === 1) R(tx, y + 4, 48, 1, P.roseHi); txt(s, tx + 24, y + 6, i === 1 ? '#fff' : P.ink, 8, 'center'); hit(G, tx, y + 2, 48, 16, function () { if (i === 0) SS.closeStyle(G); }); });
+    if (m.edit && !SS.outfitOf(G, m.who)[m.edit.slot]) m.edit = null;   // it came off
+    if (m.edit) drawEdit(G, W, y);
+    else {
     txt(G.mode === 'life' ? (G.save.coins || 0) + ' COINS' : PIECES.length + ' PIECES', W - 6, y + 7, P.soft, 6, 'right');
     TABS.forEach(function (tb, i) {
       var tx = 4 + i * 29.2, on = tb === m.tab;
@@ -677,10 +811,112 @@
         var pr = priceOf(G, it.piece); if (pr) { R(sx + 2, sy + 19, 22, 7, '#fff6ea'); c.fillStyle = '#ffd56b'; c.fillRect(sx + 3, sy + 20, 4, 4); txt(String(pr), sx + 9, sy + 20, P.ink, 4); }
       } else txt(it.hair ? SHORT[it.hair] : String(it.shade + 1), sx + 41, sy + 11, P.ink, 4, 'center');
       hit(G, sx, sy, 55, 28, function () { m.cur = idx; pickCard(G, it); }, { styleCard: it });
+      // a worn piece's colors, paint, patterns and print (part C): the brush chip on its card
+      if (worn && it.piece) { R(sx + 41, sy + 2, 12, 11, P.rose); R(sx + 41, sy + 12, 12, 1, P.roseSh); brushIcon(sx + 43, sy + 3, '#fff'); hit(G, sx + 37, sy - 2, 20, 17, function () { m.cur = idx; SS.editPiece(G, it.piece.slot); }); }
     });
+    }
     SS.drawStyleDrag(G);
     if (m.list) drawNameList(G, W, cy + 17);
   };
+  // ---------- the piece, paint and print trays (parts C and D; mockups/style-v1 frames 2 and 3) ----------
+  // which worn piece is under a point on the big figure (its own rows: cap, top or coat or dress, bottom, shoes)
+  function slotAt(o, y) {
+    if (y < 24) return o.hat ? 'hat' : null;
+    if (y < 76) return o.coat ? 'coat' : o.dress ? 'dress' : o.top ? 'top' : null;
+    if (y < 106) return o.coat && y < 94 ? 'coat' : o.dress && y < 94 ? 'dress' : o.bottom ? 'bottom' : null;
+    return o.shoes ? 'shoes' : null;
+  }
+  SS.editPiece = function (G, slot) { var m = G.menu; if (!m || m.kind !== 'style' || !SS.outfitOf(G, m.who)[slot]) return; m.edit = { slot: slot, mode: 'piece', part: 0, two: false, side: 'front', line: 0, cur: 0 }; m.list = false; };
+  function brushIcon(x, y, col) { var R = SS.R; R(x + 6, y, 2, 2, col); R(x + 5, y + 2, 2, 2, col); R(x + 4, y + 4, 2, 2, col); R(x + 1, y + 6, 4, 3, col); R(x, y + 8, 2, 1, col); }
+  // a small pattern sample (the piece tray's pattern row): the pattern in the part's color and its second color
+  function patSample(c, x, y, w, h, name, a, b) {
+    for (var yy = 0; yy < h; yy++) for (var xx = 0; xx < w; xx++) { c.fillStyle = name !== 'plain' && SS.patAt(name, xx, yy, 1) ? b : a; c.fillRect(x + xx, y + yy, 1, 1); }
+  }
+  var PRINT_INKS = ['#fff8ee', '#3b2430', '#e46f8b', '#7fa7a0', '#f3d38a', '#4f6a9e', '#c8a6d8'];   // style-v1, the print tray's letter colors
+  function drawEdit(G, W, y) {
+    var c = G.c, m = G.menu, e = m.edit, R = SS.R, txt = SS.txt, hit = SS.hit, o = SS.outfitOf(G, m.who), w = o[e.slot], d = BYID[w.id], parts = SS.partsOf(d);
+    hit(G, W - 70, y + 2, 66, 16, function () { G.toast('OUTFIT FAVORITES COME NEXT', 1700, 'Saving a look comes in the next outfits part.'); });
+    SS.heart(W - 62, y + 7, P.roseHi); txt('FAVORITE', W - 6, y + 7, P.soft, 6, 'right');
+    var main = SS.partRamp(o, e.slot, parts[0]);
+    if (e.mode === 'piece') {
+      txt(d.name.toUpperCase(), 6, y + 21, P.ink, 7, null, true);
+      // swatches: one tap swaps the whole piece
+      d.sw.slice(0, 6).forEach(function (sw, i) {
+        var sx = 6 + i * 24, sy = y + 31, on = (w.sw || 0) === i && !w.colors && !w.pats;
+        R(sx, sy, 21, 14, INK); R(sx + 1, sy + 1, 19, 12, sw[1]); R(sx + 1, sy + 1, 19, 3, sw[0]); R(sx + 1, sy + 10, 19, 3, sw[2]);
+        if (on || (e.cur === i && m.focus)) { c.strokeStyle = on ? P.rose : P.ink; c.lineWidth = 2; c.strokeRect(sx - 1, sy - 1, 23, 16); c.lineWidth = 1; }
+        hit(G, sx - 2, sy - 3, 24, 20, function () { e.cur = i; SS.setSwatch(G, m.who, e.slot, i); });
+      });
+      SS.btn(152, y + 31, 82, 'PAINT PARTS', false); brushIcon(156, y + 34, P.ink); hit(G, 150, y + 27, 86, 22, function () { e.mode = 'paint'; e.part = 0; e.two = false; });
+      // patterns on the main part, each shown in its colors
+      txt('PATTERN', 6, y + 50, P.soft, 5);
+      var curP = (w.pats && w.pats[parts[0]] || {}).p || 'plain', pb = w.pats && w.pats[parts[0]] ? w.pats[parts[0]].b : (light(main[1]) ? '#3b2430' : '#fff6ea');
+      SS.PATTERNS.forEach(function (pn, k) {
+        var sx = 6 + k * 38, sy = y + 58, on = curP === pn;
+        R(sx, sy, 36, 15, on ? P.rose : INK); patSample(c, sx + 2, sy + 2, 32, 11, pn, main[1], pb);
+        hit(G, sx - 1, sy - 3, 38, 21, function () { SS.setPattern(G, m.who, e.slot, parts[0], pn); });
+      });
+      // take it off, her own print, done
+      var btns = [['TAKE OFF', function () { SS.wear(G, m.who, d.id); m.edit = null; }]];
+      if (SS.canPrint(d)) btns.push(['EDIT PRINT', function () { e.mode = 'print'; e.line = 0; }]);
+      btns.push(['DONE', function () { m.edit = null; }]);
+      var bw = Math.floor((228 - 6 * (btns.length - 1)) / btns.length);
+      btns.forEach(function (b, i) { var bx = 6 + i * (bw + 6); SS.btn(bx, y + 84, bw, b[0], i === btns.length - 1); hit(G, bx, y + 80, bw, 24, b[1]); });
+      return;
+    }
+    if (e.mode === 'paint') {
+      var part = parts[e.part] || parts[0], pat = w.pats && w.pats[part], two = e.two && !!pat;
+      txt('PAINT: ' + d.name.toUpperCase(), 6, y + 21, P.ink, 6, null, true);
+      var n = parts.length, pw = Math.floor((228 - 4 * (n - 1)) / n);
+      parts.forEach(function (pt, i) { SS.btn(6 + i * (pw + 4), y + 30, pw, pt.toUpperCase(), i === e.part, 13); hit(G, 6 + i * (pw + 4), y + 27, pw, 19, function () { e.part = i; e.two = false; }); });
+      var cur = two ? pat.b : (w.colors && w.colors[part]) || null;
+      var paintOn = function (hex) { if (two) SS.setPatColor(G, m.who, e.slot, part, hex); else SS.paintPart(G, m.who, e.slot, part, hex); };
+      // My colors (spec 001, part G), then the 24-color palette (spec 001, part D)
+      txt('MY COLORS', 6, y + 48, P.soft, 4);
+      SS.myColors().forEach(function (cc, k) { var sx = 52 + k * 22, sy = y + 46; R(sx, sy, 19, 9, INK); R(sx + 1, sy + 1, 17, 7, cc); if (cur === cc) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx - 1, sy - 1, 21, 11); c.lineWidth = 1; } hit(G, sx - 1, sy - 3, 21, 15, function () { paintOn(cc); }); });
+      SS.PAINT.forEach(function (cc, k) {
+        var col = k % 12, row = Math.floor(k / 12), sx = 6 + col * 19.2, sy = y + 58 + row * 13;
+        R(sx, sy, 17, 12, INK); R(sx + 1, sy + 1, 15, 10, cc); R(sx + 1, sy + 1, 15, 2, 'rgba(255,255,255,.3)');
+        if (cur === cc || (m.focus && e.cur === k)) { c.strokeStyle = cur === cc ? '#fff' : P.ink; c.lineWidth = 2; c.strokeRect(sx - 1, sy - 1, 19, 14); c.lineWidth = 1; }
+        hit(G, sx - 1, sy - 1, 19, 14, function () { e.cur = k; paintOn(cc); });
+      });
+      // a pattern on this part, and its second color (spec 002, part C: two colors she picks)
+      if (SS.takesPattern(part)) {
+        var curP2 = pat ? pat.p : 'plain', base = SS.partRamp(o, e.slot, part)[1], b2 = pat ? pat.b : (light(base) ? '#3b2430' : '#fff6ea');
+        SS.PATTERNS.forEach(function (pn, k) { var sx = 6 + k * 28, sy = y + 86, on = curP2 === pn; R(sx, sy, 26, 11, on ? P.rose : INK); patSample(c, sx + 1, sy + 1, 24, 9, pn, base, b2); hit(G, sx - 1, sy - 2, 28, 15, function () { SS.setPattern(G, m.who, e.slot, part, pn); }); });
+        if (pat) { SS.btn(176, y + 85, 58, two ? 'COLOR 2 ON' : 'COLOR 2', two, 12, 5); hit(G, 174, y + 82, 62, 18, function () { e.two = !e.two; }); }
+      } else SS.vt('No pattern on a ' + part + '.', 6, y + 83, P.soft, 11);
+      SS.btn(6, y + 100, 110, 'BACK', false, 11, 5); hit(G, 6, y + 98, 110, 14, function () { e.mode = 'piece'; });
+      SS.btn(124, y + 100, 110, 'DONE', true, 11, 5); hit(G, 124, y + 98, 110, 14, function () { m.edit = null; });
+      return;
+    }
+    // the print tray: front or back, two short lines, the letter color
+    var pr = SS.printOf(o) || { front: ['', ''], back: ['', ''], col: '#fff8ee' }, lines = pr[e.side] || ['', ''];
+    txt('PRINT: ' + d.name.toUpperCase(), 6, y + 21, P.ink, 6, null, true);
+    ['front', 'back'].forEach(function (sd, i) { SS.btn(6 + i * 58, y + 30, 54, sd.toUpperCase(), e.side === sd, 13); hit(G, 6 + i * 58, y + 27, 54, 19, function () { e.side = sd; m.face = sd === 'back' ? 2 : 0; }); });
+    txt('ROUNDED LETTERS', W - 6, y + 34, P.soft, 4, 'right');
+    R(6, y + 46, 228, 30, '#fff'); c.strokeStyle = P.ink; c.strokeRect(6.5, y + 46.5, 227, 29);
+    [0, 1].forEach(function (i) {
+      var ly = y + 49 + i * 13, on = e.line === i;
+      if (on) R(8, ly - 1, 120, 12, '#fde3ea');
+      txt(lines[i] || (on ? '' : '—'), 12, ly + 2, lines[i] ? P.ink : P.soft, 8);
+      if (on && Math.floor(G.t / 2) % 2) R(12 + SS.tw(lines[i] || '', 8) + 1, ly + 1, 1, 9, P.rose);
+      hit(G, 6, ly - 2, 140, 13, function () { e.line = i; typeLine(G, i); });
+    });
+    txt('2 LINES', W - 10, y + 52, P.soft, 4, 'right'); txt('6 LETTERS EACH', W - 10, y + 60, P.soft, 4, 'right'); txt('TAP A LINE TO TYPE', W - 10, y + 68, P.soft, 4, 'right');
+    txt('LETTERS', 6, y + 84, P.soft, 4);
+    PRINT_INKS.forEach(function (cc, i) { var sx = 50 + i * 26, sy = y + 80; R(sx, sy, 22, 12, INK); R(sx + 1, sy + 1, 20, 10, cc); if (pr.col === cc) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx - 1, sy - 1, 24, 14); c.lineWidth = 1; } hit(G, sx - 2, sy - 3, 26, 18, function () { SS.setPrintColor(G, m.who, cc); }); });
+    SS.btn(6, y + 97, 110, 'CLEAR', false, 12, 5); hit(G, 6, y + 94, 110, 17, function () { SS.clearPrint(G, m.who, e.side); });
+    SS.btn(124, y + 97, 110, 'DONE', true, 12, 5); hit(G, 124, y + 94, 110, 17, function () { e.mode = 'piece'; });
+  }
+  // typing a print line with the phone's keyboard (the same way the Creator names a person)
+  function typeLine(G, i) {
+    var m = G.menu, e = m.edit, pr = SS.printOf(SS.outfitOf(G, m.who)), cur = pr && pr[e.side] ? pr[e.side][i] || '' : '';
+    var typed = null; try { if (!navigator.webdriver && window.prompt) typed = window.prompt('Line ' + (i + 1) + ' of the ' + e.side + ' (up to 6 letters; <3 makes a heart, * a star)', cur); } catch (er) {}
+    if (typed === null) return;
+    SS.setPrintLine(G, m.who, e.side, i, typed);
+  }
+  SS.typePrintLine = typeLine;
   // the name opens a short list of the people in this home, made people included (spec 002, part A)
   function pickWho(G, who) { var m = G.menu; m.who = who; m.face = 0; m.page = 0; m.cur = 0; m.list = false; }
   function drawNameList(G, W, y) {
@@ -710,12 +946,42 @@
   SS.stylePress = function (G, k) {
     var m = G.menu, list = SS.styleCards(G, m.who, m.tab);
     if (m.list) { var ppl = SS.styleWho(G); if (k === 'up') m.listCur = (m.listCur + ppl.length - 1) % ppl.length; if (k === 'down') m.listCur = (m.listCur + 1) % ppl.length; if (k === 'a') pickWho(G, ppl[m.listCur]); if (k === 'b' || k === 'start') m.list = false; return; }
+    if (m.edit) { editPress(G, k); return; }
     if (k === 'b' || k === 'start') { SS.closeStyle(G, k === 'b'); return; }
     if (k === 'select') { SS.spinStyle(G, 1); return; }
     if (k === 'up' || k === 'down') { var i = TABS.indexOf(m.tab); m.tab = TABS[(i + (k === 'down' ? 1 : TABS.length - 1)) % TABS.length]; m.cur = 0; m.page = 0; m.focus = true; return; }
     if (k === 'left') { m.focus = true; m.cur = Math.max(0, m.cur - 1); }
     if (k === 'right') { m.focus = true; m.cur = Math.min(Math.max(0, list.length - 1), m.cur + 1); }
     m.page = Math.floor(m.cur / 8);
-    if (k === 'a' && list[m.cur]) pickCard(G, list[m.cur]);
+    if (k === 'a' && list[m.cur]) { var it = list[m.cur], o = SS.outfitOf(G, m.who); if (it.piece && wearing(o, it.piece)) SS.editPiece(G, it.piece.slot); else pickCard(G, it); }   // A on a worn piece opens its colors (part C)
   };
+  // buttons in the piece, paint and print trays
+  //   piece: left and right try each swatch, up and down each pattern, A opens Paint parts, B or Start is Done
+  //   paint: up and down pick the part, left and right move along the palette, A paints, B goes back
+  //   print: left and right pick front or back, up and down the line, A types it, Select changes the letter color, B goes back
+  function editPress(G, k) {
+    var m = G.menu, e = m.edit, o = SS.outfitOf(G, m.who), w = o[e.slot], d = w && BYID[w.id]; if (!d) { m.edit = null; return; }
+    var parts = SS.partsOf(d); m.focus = true;
+    if (e.mode === 'piece') {
+      if (k === 'b' || k === 'start') { m.edit = null; return; }
+      if (k === 'select') { SS.spinStyle(G, 1); return; }
+      if (k === 'left' || k === 'right') { e.cur = (e.cur + (k === 'right' ? 1 : d.sw.length - 1)) % d.sw.length; SS.setSwatch(G, m.who, e.slot, e.cur); }
+      if (k === 'up' || k === 'down') { var cp = (w.pats && w.pats[parts[0]] || {}).p || 'plain', i = SS.PATTERNS.indexOf(cp); SS.setPattern(G, m.who, e.slot, parts[0], SS.PATTERNS[(i + (k === 'down' ? 1 : SS.PATTERNS.length - 1)) % SS.PATTERNS.length]); }
+      if (k === 'a') { e.mode = 'paint'; e.part = 0; e.cur = 0; }
+      return;
+    }
+    if (e.mode === 'paint') {
+      if (k === 'b') { e.mode = 'piece'; e.cur = w.sw || 0; return; } if (k === 'start') { m.edit = null; return; }
+      if (k === 'select') { SS.spinStyle(G, 1); return; }
+      if (k === 'up' || k === 'down') { e.part = (e.part + (k === 'down' ? 1 : parts.length - 1)) % parts.length; e.two = false; }
+      if (k === 'left' || k === 'right') e.cur = (e.cur + (k === 'right' ? 1 : SS.PAINT.length - 1)) % SS.PAINT.length;
+      if (k === 'a') SS.paintPart(G, m.who, e.slot, parts[e.part], SS.PAINT[e.cur]);
+      return;
+    }
+    if (k === 'b') { e.mode = 'piece'; return; } if (k === 'start') { m.edit = null; return; }
+    if (k === 'left' || k === 'right') { e.side = e.side === 'front' ? 'back' : 'front'; m.face = e.side === 'back' ? 2 : 0; }
+    if (k === 'up' || k === 'down') e.line = 1 - e.line;
+    if (k === 'select') { var pr = SS.printOf(o), ci = PRINT_INKS.indexOf(pr ? pr.col : ''); SS.setPrintColor(G, m.who, PRINT_INKS[(ci + 1) % PRINT_INKS.length]); }
+    if (k === 'a') typeLine(G, e.line);
+  }
 })();

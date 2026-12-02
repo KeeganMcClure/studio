@@ -1779,6 +1779,82 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('the Dec 1 bug sweep: outfits on the map in every pose (spec 002 F), the tree note kept, photos in their own keys and a full phone, the view kept, B one step back, sideways, Bigger text fits', bad);
   }
 
+  // ---------- 6o. outfits: colors, paint, patterns and prints (spec 002, parts C and D; mockups/style-v1) ----------
+  {
+    const bad = [];
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const r = await page.evaluate(() => {
+      const G = SSG, out = []; G.confirm = null; G.openMode('sandbox'); G.knock = null; G.menu = null; SS.openStyle(G, 'sarah');
+      const fig = (f) => SS.figure(G, 'sarah', f, 0).toDataURL();
+      const faces = [0, 1, 2, 3];
+      // every piece takes each swatch, paint on each part and each of the six patterns, on all four sides (part C, Done when)
+      SS.CLOTHES.forEach(d => {
+        G.save.style.sarah = { hair: 'pinned' }; SS.wear(G, 'sarah', d.id); const o = SS.outfitOf(G, 'sarah');   // each piece on its own
+        const slot = d.slot, parts = SS.partsOf(d);
+        SS.setSwatch(G, 'sarah', slot, 0); const base = faces.map(fig);
+        d.sw.forEach((sw, i) => { if (!i) return; SS.setSwatch(G, 'sarah', slot, i); if (faces.every(f => fig(f) === base[f])) out.push(d.name + ': swatch ' + (i + 1) + ' changes nothing'); });
+        SS.setSwatch(G, 'sarah', slot, 0);
+        parts.forEach(pt => { SS.paintPart(G, 'sarah', slot, pt, '#4f9a5c'); if (faces.every(f => fig(f) === base[f])) out.push(d.name + ': painting the ' + pt + ' changes nothing'); SS.setSwatch(G, 'sarah', slot, 0); });
+        SS.paintPart(G, 'sarah', slot, parts[0], '#4f9a5c'); const painted = faces.map(fig);
+        faces.forEach(f => { if (painted[f] === base[f]) out.push(d.name + ': its paint does not show from turn ' + f); });
+        SS.setSwatch(G, 'sarah', slot, 0);
+        SS.PATTERNS.slice(1).forEach(pn => { SS.setPattern(G, 'sarah', slot, parts[0], pn); faces.forEach(f => { if (fig(f) === base[f]) out.push(d.name + ': ' + pn + ' does not show from turn ' + f); }); });
+        if (o[slot] && o[slot].colors) out.push(d.name + ': a pattern added paint');
+        SS.setSwatch(G, 'sarah', slot, 0);
+        if (o[slot] && (o[slot].pats || o[slot].colors)) out.push(d.name + ': a swatch does not clear paint and patterns');
+      });
+      // trims take paint but no pattern; the hem and the sole are trims
+      if (SS.takesPattern('sole') || !SS.takesPattern('body')) out.push('the trims that take no pattern are wrong');
+      // her own prints (part D): two lines of up to 6 letters, front and back, in the letter color, on a tee and a hoodie
+      if (SS.printLine('hello world') !== 'HELLO' || SS.printLine('i <3 u*') !== 'I ♥ U★' || SS.printLine('ok?!\'#') !== 'OK?!\'') out.push('the print letters are not filtered as the spec lists: ' + SS.printLine('i <3 u*'));
+      SS.wear(G, 'sarah', 'orange-rocks-tee'); const p0 = SS.printOf(SS.outfitOf(G, 'sarah'));
+      if (!p0 || p0.front.join(' ') !== 'ORANGE ROCKS' || p0.back.join(' ') !== 'AND SO DO I') out.push('the ORANGE ROCKS tee does not start with its print');
+      const f0 = fig(0), b0 = fig(2);
+      SS.setPrintLine(G, 'sarah', 'front', 0, 'SARAH'); if (fig(0) === f0) out.push('a new front line does not show on the tee');
+      SS.setPrintLine(G, 'sarah', 'back', 1, 'XO'); if (fig(2) === b0) out.push('a new back line does not show on the tee');
+      const c1 = fig(0); SS.setPrintColor(G, 'sarah', '#e46f8b'); if (fig(0) === c1) out.push('the letter color does not change the print');
+      SS.clearPrint(G, 'sarah', 'front'); if (SS.printOf(SS.outfitOf(G, 'sarah')).front.join('')) out.push('Clear does not clear the front');
+      SS.wear(G, 'sarah', 'lilac-hoodie'); const h0 = fig(0); SS.setPrintLine(G, 'sarah', 'front', 0, 'COZY'); if (fig(0) === h0) out.push('a hoodie does not take a print');
+      if (SS.canPrint(SS.CLOTHES.find(c => c.id === 'straight-jeans'))) out.push('jeans offer a print');
+      // the map sprite wears the paint and the pattern (part F with C)
+      const m0 = JSON.stringify(SS.mapWear(G, 'sarah')); SS.paintPart(G, 'sarah', 'top', 'body', '#4f9a5c'); SS.setPattern(G, 'sarah', 'top', 'body', 'dots');
+      const mw = SS.mapWear(G, 'sarah'); if (JSON.stringify(mw) === m0 || !mw.pats.length) out.push('the map sprite does not wear the paint and pattern');
+      const draw = look => { const c = document.createElement('canvas'); c.width = 40; c.height = 60; SS.person(c.getContext('2d'), 'sarah', 20, 56, { look }); return c.toDataURL(); };
+      const withPat = draw(mw); SS.setPattern(G, 'sarah', 'top', 'body', 'plain'); if (draw(SS.mapWear(G, 'sarah')) === withPat) out.push('the pattern does not show on the map sprite');
+      SS.setPattern(G, 'sarah', 'top', 'body', 'dots');
+      G.changed(true); window.__kept = JSON.stringify(SS.outfitOf(G, 'sarah'));
+      return out;
+    });
+    bad.push(...r);
+    // kept after reopening, per mode
+    await page.evaluate(() => { SSG.screen = 'title'; SSG.W = null; SSG.save = null; });
+    if (await page.evaluate(() => { SSG.openMode('sandbox'); return JSON.stringify(SS.outfitOf(SSG, 'sarah')) === window.__kept; }) !== true) bad.push('paint, patterns and prints are not kept after reopening');
+    // the trays: the brush chip, a tap on the person, A on a worn card, Paint parts by A, every tray fits with Bigger text
+    const ui = await page.evaluate(async () => {
+      const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      G.menu = null; SS.openStyle(G, 'sarah'); G.menu.tab = 'tops'; await frame();
+      const chip = G.hits.filter(h => h.w === 20 && h.h === 17).pop(); if (!chip) out.push('a worn card has no brush chip'); else { chip.fn(); if (!G.menu.edit) out.push('the brush chip does not open the piece tray'); }
+      G.menu.edit = null; await frame(); const F = G.menu.fig; const tapFig = G.hits.filter(h => h.x === F.x + 6).pop(); if (tapFig) tapFig.fn({ x: F.x + 26, y: F.y + 60 }); if (!G.menu.edit || G.menu.edit.slot !== 'top') out.push('a tap on her top does not open its colors');
+      SS.stylePress(G, 'a'); if (G.menu.edit.mode !== 'paint') out.push('A in the piece tray does not open Paint parts');
+      SS.stylePress(G, 'right'); SS.stylePress(G, 'a'); if (!(SS.outfitOf(G, 'sarah').top.colors || {}).body) out.push('A in the paint tray does not paint');
+      SS.stylePress(G, 'b'); SS.stylePress(G, 'b'); if (G.menu.edit) out.push('B does not go back out of the trays');
+      G.menu.cur = SS.styleCards(G, 'sarah', 'tops').findIndex(it => it.piece && it.piece.id === SS.outfitOf(G, 'sarah').top.id); SS.stylePress(G, 'a'); if (!G.menu.edit) out.push('A on a worn card does not open its colors');
+      return out;
+    });
+    bad.push(...ui);
+    for (const [w, h] of [[430, 932], [375, 667], [320, 480]]) for (const big of [false, true]) {
+      await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(80);
+      const off = await page.evaluate(async big => {
+        const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); SS.setBigText(big);
+        for (const mode of ['piece', 'paint', 'print']) { SS.editPiece(G, 'top'); G.menu.edit.mode = mode; await frame(); G.hits.forEach(q => { if (q.x < -2 || q.x + q.w > 242 || q.y + q.h > G.H + 2) out.push(mode + ' tray: a button runs off the screen'); }); }
+        SS.setBigText(false); return [...new Set(out)];
+      }, big);
+      off.forEach(o => bad.push(`${w}x${h}${big ? ' with Bigger text' : ''}: ${o}`));
+    }
+    bad.push(...errors); await ctx.close();
+    report('outfits (spec 002 C, D): every piece takes each swatch, paint on each part and the six patterns in all four turns; her own prints front and back; the map wears them; kept; the trays by tap and buttons, fitting at 3 sizes', bad);
+  }
+
   // ---------- 7. test saves ----------
   {
     const dir = path.join(__dirname, '..', 'test-saves'), bad = [];

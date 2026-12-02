@@ -103,7 +103,7 @@
     }
     // arms: long sleeves (a flannel, a hoodie, a coat), short sleeves, or bare arms under a dress
     var longS = !!Cc || tk === 'flannel' || tk === 'hoodie', bareArm = !Cc && tk === 'dress';
-    var sl = Cc || (tk === 'flannel' ? [T.p[1], T.p[1], T.p[2]] : topR), aLit = bareArm ? sk[1] : sl[0], aSh = bareArm ? sk[2] : sl[2];
+    var sl = Cc || (tk === 'flannel' ? [T.p[1], T.p[1], T.p[2]] : !Dr && T && T.s ? T.s : topR), aLit = bareArm ? sk[1] : sl[0], aSh = bareArm ? sk[2] : sl[2];
     if (tk === 'flannel' && !Cc) aLit = T.p[1];
     if (who === 'sarah' && arms === 'phone') { phoneArms(aLit, aSh, longS ? aLit : sk[1], longS ? aSh : sk[2]); return; }
     var n = g.aH - 1, sn = longS ? n : bareArm ? 0 : 3;
@@ -335,8 +335,11 @@
     if (CACHE[k]) return CACHE[k];
     if (++CACHED > 600) { CACHE = {}; CACHED = 0; }   // a long session of restyling never grows without end
     var W = who === 'sarah' ? 20 : 22, H = who === 'sarah' ? 40 : 44, cv = canvas(W, H), c = cv.getContext('2d');
-    if (who === 'sarah') sarahSprite(c, 1, 2, 1, 0, false, look === 'orange' ? 'orange' : null, 'bun', arms, D);
-    else keeganSprite(c, 1, 2, 1, 0, false, D);
+    var drawIt = function (cc, DD) { if (who === 'sarah') sarahSprite(cc, 1, 2, 1, 0, false, look === 'orange' ? 'orange' : null, 'bun', arms, DD); else keeganSprite(cc, 1, 2, 1, 0, false, DD); };
+    drawIt(c, D);
+    // patterns (spec 002, part C): the outfit again with the patterned part in key colors, then the pattern over its pixels
+    if (D && D.pats) D.pats.forEach(function (pt) { var kc = canvas(W, H); drawIt(kc.getContext('2d'), pt.D); SS.patternize(cv, kc, pt.name, pt.a, pt.b, 1); });
+    at(c, 1, 2, 1);
     if (back) { // the back of the head: hair over the face, drawn with the sprite's own hair shapes
       at(c, 1, 2, 1);
       if (who === 'sarah') {
