@@ -534,3 +534,15 @@ const combine={
 
 return{paint,props,folk,portraits,fx,combine,lessonGlint,FOLK,PORT,portraitCanvas};
 })();
+
+// The case board keepsake (spec 024, step 7): a county fair prize ribbon, blue rosette and tails.
+registerKeepsake('good-manners',{w:20,h:32,draw(x,y){const D=PC.dark,R=(a,b,w,h,c)=>pR(a,b,w,h,c);
+ kDraw(x,y,20,32,8,()=>{kShadow(18,30,1,0);
+  R(4,14,5,17,D);R(11,14,5,17,D);R(5,15,3,14,'#2e5cb8');R(5,15,1,14,'#5a86d8');R(12,15,3,14,'#1f3f8a');R(12,15,1,14,'#2e5cb8');  // the tails
+  R(5,29,1,2,D);R(7,29,1,2,D);R(12,29,1,2,D);R(14,29,1,2,D);R(6,29,1,1,'#14172a');R(13,29,1,1,'#14172a');  // V-cut ends
+  cx.fillStyle=D;cx.beginPath();cx.arc(10,9,9.5,0,Math.PI*2);cx.fill();
+  for(let i=0;i<12;i++){const a=i*Math.PI/6;cx.fillStyle=i%2?'#1f3f8a':'#2e5cb8';cx.beginPath();cx.arc(10+Math.cos(a)*6.5,9+Math.sin(a)*6.5,2.6,0,Math.PI*2);cx.fill()}  // the pleats
+  cx.fillStyle='#5a86d8';cx.beginPath();cx.arc(7,5.5,2,0,Math.PI*2);cx.fill();
+  cx.fillStyle='#b8862a';cx.beginPath();cx.arc(10,9,4.5,0,Math.PI*2);cx.fill();cx.fillStyle='#e8c050';cx.beginPath();cx.arc(10,9,3.5,0,Math.PI*2);cx.fill();
+  R(8,7,2,1,'#fff0a8');R(10,6,1,6,'#7a5a14');R(9,7,1,1,'#7a5a14');R(9,11,3,1,'#7a5a14')});  // gold center stamped 1
+ drawPin(x+9,y+2,'#d8b24a')}});

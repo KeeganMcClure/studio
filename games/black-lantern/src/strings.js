@@ -415,6 +415,9 @@ const BOARD={
  season:'SEASON',title:'CASE BOARD',closed:'CLOSED',briefing:'BRIEFING',back:'BACK',stamp:'CLOSED',file:'FILE',
  sticky:['NOBODY','TOUCH MY','CRULLERS.','—BH'],  // Big Hat's sticky note on the cork (mockup)
  stickyMore:['MORE ON','THE WAY.','—BH'],  // a season with no data file yet (spec 009, step 5)
+ // Big Hat's note for each season (spec 024, step 3): the first line on a new board, then the next one each time a
+ // regular case closes, staying on the last. Jokes about the office, never hints about the story.
+ seasonNotes:{1:[['NOBODY','TOUCH MY','CRULLERS.','—BH'],['I COUNT','THE','CRULLERS.','—BH'],['ONE IS','MISSING.','—BH'],['SOMEBODY','TOUCHED MY','CRULLERS.','—BH']]},
  lantern:'LANTERN',finale:'FINALE',empty:'No cases pinned yet.',devQ:'Dev menu.',devPin:'Dev: pin {n} now',devClose:'Close',devNone:'NO AGENCY CASE TO PIN',agencyPlace:'AGENCY CASE',finalePlace:'SEASON FINALE',files:'{n} files',file1:'1 file',closedFiles:'CLOSED FILES',
  endTitle:'SEASON {n} CLOSED',endRegular:'Cases closed',endAgency:'Agency cases',endLost:'Agents lost',endStep:'Overstepping',endKeys:'A: next season',
  // New game with a closed case (Skills and menus, Quality of life: Confirm what sticks)

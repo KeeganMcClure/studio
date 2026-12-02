@@ -473,3 +473,10 @@ const wheelhouse={
 
 return{paint,props,folk,portraits,fx,wheelhouse,mirrorGlint,FOLK,PORT,portraitCanvas};
 })();
+
+// The case board keepsake (spec 024, step 1): one thing from this case, behind the note in the bottom-right spot.
+registerKeepsake('lantern-01',{w:30,h:16,draw(x,y){const D=PC.dark,R=(a,b,w,h,c)=>pR(a,b,w,h,c);
+ kDraw(x,y,30,16,6,()=>{kShadow(30,16);R(0,0,30,16,D);R(1,1,28,14,'#c8b890');R(1,1,28,4,'#8a4436');R(1,1,28,1,'#a85a48');R(1,11,28,4,'#8a4436');
+  R(6,6,14,4,'#4a5636');R(4,7,3,2,'#4a5636');R(20,7,3,2,'#4a5636');R(8,7,1,1,'#c8b890');  // a fish, printed
+  R(24,6,3,4,'#8a4436');[[3,2],[12,8],[22,3],[17,12],[26,9]].forEach(([a,b])=>R(a,b,2,2,'rgba(184,200,216,.55)'))});  // rain spots
+ drawPin(x+14,y+1,'#5ae0d0')}});

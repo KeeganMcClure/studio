@@ -503,3 +503,12 @@ const laundromat={
 
 return{paint,props,folk,portraits,fx,laundromat,seamGlint,FOLK,PORT,portraitCanvas};
 })();
+
+// The case board keepsake (spec 024, step 7): a gas station receipt, the time on it smudged.
+registerKeepsake('lost-hour',{w:16,h:30,draw(x,y){const D=PC.dark,R=(a,b,w,h,c)=>pR(a,b,w,h,c),ink='#5a5a6a';
+ kDraw(x,y,16,30,-7,()=>{kShadow(16,28);R(0,0,16,28,'#9a968a');R(1,1,14,26,'#f2eee2');R(1,1,1,26,'#fffcf2');R(14,1,1,26,'#d6d0c0');
+  for(let i=0;i<4;i++)R(1+i*4,27,3,2,'#f2eee2');  // torn off the roll
+  R(4,3,8,2,ink);R(3,6,10,1,'#8a8a98');  // the station's name
+  R(3,13,5,1,ink);R(10,13,3,1,ink);R(3,16,6,1,ink);R(10,16,3,1,ink);R(3,19,4,1,ink);R(9,19,4,1,ink);R(3,23,10,1,'#8a8a98');
+  cx.fillStyle='rgba(90,90,110,.35)';cx.beginPath();cx.ellipse(8,9.5,6,2.4,-.2,0,Math.PI*2);cx.fill();R(3,9,2,1,'#7a7a8a');R(7,10,4,1,'#8a8aa0')});  // the time, smudged
+ drawPin(x+7,y+1,'#c8b8ff')}});

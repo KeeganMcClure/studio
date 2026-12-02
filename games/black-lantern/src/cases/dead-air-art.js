@@ -566,3 +566,11 @@ const porch={
 
 return{paint,props,folk,portraits,fx,onAir,porch,micGlint,FOLK,PORT,portraitCanvas};
 })();
+
+// The case board keepsake (spec 024, step 7): a station sticker, KHLT 1340, one corner peeling up.
+registerKeepsake('dead-air',{w:32,h:20,draw(x,y){const D=PC.dark,R=(a,b,w,h,c)=>pR(a,b,w,h,c);
+ kDraw(x,y,32,20,-5,()=>{kShadow(30,18);R(1,0,28,18,D);R(0,1,30,16,D);R(1,1,28,16,'#e8e2d0');R(2,2,26,14,'#c83a2e');R(2,2,26,2,'#ff4a3d');R(2,2,1,14,'#e05a48');
+  R(5,5,1,9,'#e8e2d0');R(4,13,3,1,'#e8e2d0');R(3,6,1,1,'#ffb347');R(7,6,1,1,'#ffb347');R(2,4,1,1,'#ffb347');R(8,4,1,1,'#ffb347');  // the tower and its signal
+  pT('KHLT',10,2,'#e8e2d0',11);pT('1340',11,9,'#ffb347',10);
+  R(25,13,4,4,'#c8c0ae');R(25,13,1,1,'#e8e2d0');R(28,16,1,1,PC.dark)});  // the peeling corner
+ drawPin(x+15,y+1,'#ffb347')}});

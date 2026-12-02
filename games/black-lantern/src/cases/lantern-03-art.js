@@ -320,3 +320,9 @@ const payphone={
 
 return{paint,props,folk,portraits,fx,payphone,lilyGlint,FOLK,PORT,portraitCanvas};
 })();
+
+// The case board keepsake (spec 024, step 1): one thing from this case, behind the note in the bottom-right spot.
+registerKeepsake('lantern-03',{w:32,h:12,draw(x,y){const D=PC.dark,R=(a,b,w,h,c)=>pR(a,b,w,h,c);
+ kDraw(x,y,32,12,-12,()=>{for(let i=0;i<7;i++)R(1+i*2,8+(i%2),1,1,'#8a8a90');  // a snapped bead chain
+  R(14,4,17,4,D);R(15,5,13,2,'#e8e4d8');R(15,5,13,1,'#fffcf2');R(28,5,2,2,'#1b1f33');R(15,4,4,1,'#1b1f33');R(14,6,1,1,'#8a8a90')});
+ drawPin(x+22,y+1,'#6a7078')}});

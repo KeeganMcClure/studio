@@ -383,3 +383,10 @@ const icehouse={
 
 return{paint,props,folk,portraits,fx,icehouse,mirrorGlint,FOLK,PORT,portraitCanvas};
 })();
+
+// The case board keepsake (spec 024, step 1): one thing from this case, behind the note in the bottom-right spot.
+registerKeepsake('lantern-02',{w:18,h:24,draw(x,y){const D=PC.dark,R=(a,b,w,h,c)=>pR(a,b,w,h,c);
+ kDraw(x,y,18,24,-8,()=>{kShadow(18,24);R(0,0,18,24,D);R(1,1,16,22,'#3e5a9a');R(1,1,16,1,'#5a7aaa');R(1,1,1,22,'#5a7aaa');
+  R(1,16,16,1,'#1c2830');R(1,17,16,6,'#2e3e48');R(3,18,12,2,'#7a3a30');  // the matchbook's fold and striker
+  pT("BEV'S",3,2,'#e8dcc0',10);R(3,11,12,1,'#b8c4cc');R(5,13,8,1,'#b8c4cc')});
+ drawPin(x+8,y+1,'#b8c4cc')}});

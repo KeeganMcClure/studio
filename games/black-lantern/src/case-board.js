@@ -17,6 +17,12 @@ const CB_COL={frame:'#3a2418',frameLo:'#24160f',cork:'#8a5a32',corkLo:'#5e3a20',
 const CASES=[];
 function registerCase(c){if(c&&c.id&&!CASES.some(x=>x.id===c.id))CASES.push(c)}
 const caseById=id=>CASES.find(c=>c.id===id);
+// Each case's art file calls registerKeepsake(id, {w, h, draw(x, y, now)}) for the keepsake it leaves on the board when it
+// closes (spec 024, step 1): drawn at x, y in a w × h box, its own pin included. kDraw and kShadow help draw them.
+const KEEPS={};
+function registerKeepsake(id,k){if(id&&k&&typeof k.draw==='function'&&k.w>0&&k.h>0)KEEPS[id]=k}
+function kDraw(x,y,w,h,deg,f){cx.save();cx.translate(x+w/2,y+h/2);cx.rotate(deg*Math.PI/180);cx.translate(-w/2,-h/2);f();cx.restore()}
+const kShadow=(w,h,x=0,y=0)=>pR(x+2,y+2,w,h,'rgba(18,14,24,.45)');
 const seasonKey=()=>B.key('season');
 // A fresh season: nothing closed, overstepping at Clean (spec 004, step 6; spec 009, The save). Which cases it holds
 // comes from the season data file (season.js); the six card spots fill from its queue. played and playedNow: the home
@@ -38,6 +44,7 @@ function loadSeason(){
 // How it ended is saved but not shown on the card. `at` orders the CLOSED pile.
 function closeCase(id,ending,facts){const s=loadSeason(),e=s.cases[id];if(!e||e.state==='closed')return false;
  e.state='closed';e.ending=ending||'closed';if(facts)e.facts=facts;e.at=Object.values(s.cases).reduce((t,x)=>Math.max(t,x&&x.at|0),0)+1;
+ const j=(s.slots||[]).indexOf(id);e.spot=isAgencyId(s,id)?'agency':j>=0?j:(s.closed|0)%6;  // where its keepsake goes (spec 024)
  if(!isAgencyId(s,id))s.closed++;store.set(seasonKey(),s);return true}
 const seasonClosed=()=>{const s=loadSeason();return Math.max(s.closed,Object.values(s.cases).filter(e=>e&&e.state==='closed').length)};
 // New game: a fresh Season 1 over bl.season (past seasons cleared too). The roster and memorial are never touched.
@@ -116,17 +123,82 @@ function drawCork(L){
  pR(c.x,c.y,c.w,2,CB_COL.corkLo);pR(c.x,c.y,2,c.h,CB_COL.corkLo);
 }
 // the coffee ring and Big Hat's sticky note: not cases, just the board. An open agency case covers the note.
-function drawDecor(L,s){
+function drawDecor(L,s,back){
  const c=L.cork,rx=c.x+c.w-40,ry=L.spots[3].y+CARD_H-6;
  cx.lineWidth=3;cx.strokeStyle=CB_COL.ring;cx.beginPath();cx.arc(rx,ry,13,Math.PI*.35,Math.PI*1.85);cx.stroke();
  cx.strokeStyle=CB_COL.ringLo;cx.beginPath();cx.arc(rx,ry,13,-Math.PI*.15,Math.PI*.35);cx.stroke();
+ drawKeeps(back);  // the keepsakes sit under the note and the cards
  if(openAgency(s))return;
- const r=L.agency,lines=seasonDef(s.season)?BW.sticky:BW.stickyMore,h=Math.min(r.h,lines.length*9+6);
+ const r=L.agency,lines=stickyLines(s),h=Math.min(r.h,lines.length*9+6);
  cx.save();cx.translate(r.x+r.w/2,r.y+h/2);cx.rotate(3*Math.PI/180);cx.translate(-r.w/2,-h/2);
  pR(2,2,r.w-6,h,'rgba(18,14,24,.5)');pBox(0,0,r.w-6,h,CB_COL.sticky,PC.dark);
  lines.forEach((l,i)=>pT(l,4,1+i*9,CB_COL.stickyInk,11));
  cx.restore();
 }
+// Big Hat's note: the season's line for how many regular cases have closed (spec 024, step 3)
+function stickyLines(s){const d=seasonDef(s.season);if(!d)return BW.stickyMore;const n=d.board&&d.board.notes;
+ return n&&n.length?n[Math.min(s.closed|0,n.length-1)]:BW.sticky}
+// the note's spot on the cork, as drawn (tilted a little), so a season piece can keep off it
+function stickyRect(L,s){const r=L.agency,h=Math.min(r.h,stickyLines(s).length*9+6);return{x:r.x-2,y:r.y-3,w:r.w,h:h+6}}
+
+// ================= KEEPSAKES AND SEASON PIECES (spec 024) =================
+// Each closed case leaves its keepsake where its card hung (cases[id].spot), and a season piece goes up beside it, in
+// the season's list order. Keepsakes sit behind the cards, so a new card in the spot leaves one peeking out; a spot
+// shows its two newest. Season pieces may hang over a card's edge, never over its text or pin, the pile, the plaque or
+// the note (engine/gaps.js finds room); one with no room left tucks in behind the cards. Placement comes from the save
+// alone, so the board looks the same every time it opens, and never from which card is selected.
+const boardSet=s=>{const d=seasonDef(s.season);return d&&d.board||null};
+const kHash=id=>[...String(id)].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7);
+const kPad=(r,a,b=a)=>({x:r.x-a,y:r.y-a,w:r.w+a+b,h:r.h+a+b});
+// what on a card must stay uncovered: its pin and each line of text, wide enough for the selected card's lift
+function cardKeepOut(x){const r=x.r,W=r.w,H=r.h,o=[];
+ if(x.agency||x.shut)return[kPad(r,4,2)];
+ const pin=x.r.x+Math.round(W/2)-1;o.push({x:pin-8,y:r.y-8,w:16,h:16});
+ const lines=cbWrap(x.c.card.title,W-10,14,2),f=`${BW.file} ${String(x.c.card.file).padStart(2,'0')}`;
+ o.push(kPad({x:r.x+4,y:r.y+5,w:pW(f,11)+2,h:10},3,1));
+ lines.forEach((l,i)=>o.push(kPad({x:r.x+4,y:r.y+15+i*11,w:pW(l,14)+2,h:13},3,1)));
+ o.push(kPad({x:r.x+4,y:r.y+17+lines.length*11,w:pW(x.c.card.town,11)+2,h:11},3,1));
+ return o}
+// where a season piece may go for a case closed in spot r, best first: inside an empty spot beside its keepsake, then
+// over the card's corners and edges, then the strip above the top row and the open cork in the bottom row
+function pieceCands(L,r,w,h,empty){const c=[],at=(x,y)=>c.push({x:Math.round(x)-2,y:Math.round(y)-2,w:w+4,h:h+4});
+ if(empty){at(r.x+r.w-w-5,r.y+r.h-h-6);at(r.x+r.w-w-5,r.y+8);at(r.x+r.w-w-5,r.y+Math.round((r.h-h)/2));at(r.x+5,r.y+r.h-h-5)}
+ at(r.x+r.w-w-2,r.y-3);at(r.x+r.w-w+5,r.y+r.h-h+5);at(r.x-5,r.y+r.h-h+5);at(r.x+r.w-Math.round(w/2),r.y+Math.round((r.h-h)/2));
+ at(r.x-Math.round(w/2),r.y+Math.round((r.h-h)/2));at(r.x+Math.round((r.w-w)/2)+14,r.y-h+5);at(r.x+Math.round((r.w-w)/2),r.y+r.h-4);
+ for(let x=L.pile.x+L.pile.w+4;x+w<=L.agency.x-2;x+=6)at(x,L.pile.y+Math.round((L.pile.h-h)/2));
+ for(let x=L.cork.x+3;x+w<=L.cork.x+L.cork.w-3;x+=8)at(x,L.cork.y+3);
+ return c}
+// -> {back: keepsakes and tucked-in pieces, drawn under the note and cards; front: season pieces over them; avoid}
+function keepLayout(L,s,t){
+ const back=[],front=[],shut=closedList(s).slice().reverse(),set=boardSet(s);  // oldest first
+ const spotR=k=>k==='agency'?L.agency:L.spots[k],filled=k=>k==='agency'||!!(s.slots[k]&&caseById(s.slots[k]));
+ const bySpot={};
+ shut.forEach(f=>{const k=f.e.spot;if(KEEPS[f.id]&&(k==='agency'||Number.isInteger(k)&&k>=0&&k<6))(bySpot[k]=bySpot[k]||[]).push(f)});
+ const seen=[];
+ for(const key in bySpot){const k=key==='agency'?key:+key,r=spotR(k),hid=filled(k);
+  bySpot[key].slice(-2).forEach((f,j,list)=>{const K=KEEPS[f.id],h=kHash(f.id);let x,y;
+   if(!hid){x=r.x+5;y=r.y+Math.max(6,Math.round((r.h-K.h)/2)-4)}
+   else{x=r.x+4+(h%3)*Math.max(0,Math.floor((r.w-K.w-8)/2));y=k==='agency'?r.y-Math.round(K.h*.5):r.y+r.h-Math.round(K.h*.5)}
+   if(list.length===2&&j===1){x+=7;y+=5}  // the newer one on top, nudged so the older still peeks out
+   x=clamp(x,r.x-2,r.x+r.w-K.w+2);back.push({K,x,y,id:f.id});if(!hid)seen.push({x:x-1,y:y-2,w:K.w+3,h:K.h+3})})}
+ const P=set&&set.pieces||[];
+ if(P.length){
+  const avoid=[...seen];
+  t.forEach(x=>{if(x.kind==='card')avoid.push(...cardKeepOut(x));else avoid.push(kPad(x.r,4,3))});
+  if(!openAgency(s))avoid.push(stickyRect(L,s));
+  const bounds={x:L.cork.x,y:L.cork.y,w:L.cork.w,h:L.cork.h};
+  shut.forEach((f,i)=>{if(CB&&CB.stamp&&CB.stamp.id===f.id)return;  // it goes up once the card has slid away
+   const p=P[i%P.length],turn=Math.floor(i/P.length)*9,k=f.e.spot,r=spotR(Number.isInteger(k)||k==='agency'?k:i%6);if(!r)return;
+   const got=StudioGaps.place(pieceCands(L,r,p.w,p.h,!filled(k)),avoid,bounds);
+   if(got){front.push({p,x:got.x+2,y:got.y+2,turn,i});avoid.push(got)}
+   else back.push({p,x:r.x+r.w-p.w-4,y:r.y-Math.round(p.h/2),turn,i})})}
+ return{back,front}}
+function drawKeeps(list,now=performance.now()){(list||[]).forEach(o=>{if(o.K)o.K.draw(o.x,o.y,now);else o.p.draw(o.x,o.y,now,o.turn,o.i)})}
+// the build check (spec 024, step 6): every season piece on the board right now that covers something it mustn't
+function keepClashes(){const L=boardLayout(),s=loadSeason(),t=boardTargets(L),K=keepLayout(L,s,t),bad=[];
+ const avoid=[];t.forEach(x=>{if(x.kind==='card')avoid.push(...cardKeepOut(x));else avoid.push(x.r)});if(!openAgency(s))avoid.push(stickyRect(L,s));
+ K.front.forEach(o=>{const r={x:o.x,y:o.y,w:o.p.w,h:o.p.h};if(avoid.some(a=>StudioGaps.hits(r,a)))bad.push(o.p.id||'piece')});
+ return{bad,keeps:K.back.filter(o=>o.K).length,pieces:K.front.length+K.back.filter(o=>o.p).length}}
 function drawPin(x,y,col){cbDisc(x+.5,y+.5,5,PC.dark);cbDisc(x+.5,y+.5,4,col);cx.fillStyle='rgba(0,0,0,.3)';cx.fillRect(x+1,y+1,3,3);cx.fillStyle=col;cx.fillRect(x-2,y-2,3,3);pR(x-2,y-2,2,2,'#fff6dc')}
 function drawCard(c,r,on,now){
  const W=r.w,H=r.h,lift=on?2:0,x=r.x-lift;let y=r.y-lift;
@@ -240,18 +312,20 @@ function drawBoard(){
  if(CB.mem)return drawMemorial();
  if(CB.files)return drawFiles();
  const now=performance.now(),L=boardLayout(),s=loadSeason(),t=boardTargets(L),mem=memorial();if(CB.sel>=t.length)CB.sel=Math.max(0,t.length-1);
+ const keeps=CB.end?null:keepLayout(L,s,t);
  pR(0,0,VW,VH,PC.navy);drawCork(L);
  // header bar: SEASON n · CASE BOARD on the left, CLOSED n (regular cases) on the right
  const h=L.hdr,cl=`${BW.closed} ${s.closed}`;
  if(CB.end){drawSeasonEnd(L,s);pBox(h.x,h.y,h.w,h.h,'rgba(27,31,51,.95)',PC.cream);pT(`${BW.season} ${s.season} · ${BW.title}`,h.x+6,h.y+3,PC.gold,15);pT(cl,h.x+h.w-6-pW(cl,15),h.y+3,PC.lav,15);CB.hits=[];return}
  cx.save();cx.beginPath();cx.rect(L.cork.x,L.cork.y-6,L.cork.w,L.cork.h+6);cx.clip();
- drawDecor(L,s);
+ drawDecor(L,s,keeps.back);
  const draw=(x,on)=>{if(x.kind==='card'){
    // just after a case closes: its stamp lands in its spot, then it slides onto the pile (spec 009, step 2)
    let r=x.r;if(x.shut&&CB.stamp&&CB.stamp.id===x.id){const p=clamp((now-CB.stamp.t0-650)/350,0,1);if(p>=1)return;r={x:r.x+(L.pile.x-r.x)*p,y:r.y+(L.pile.y-r.y)*p,w:r.w,h:r.h}}
    drawCard(x,r,on,now)}
   else if(x.kind==='pile')drawPile(x.r,on,closedList(s).length);else drawPlaque(x.r,on,mem.length)};
  t.forEach((x,i)=>{if(i!==CB.sel)draw(x,false)});if(t[CB.sel])draw(t[CB.sel],true);
+ drawKeeps(keeps.front,now);  // season pieces hang over card edges, never over text
  cx.restore();
  const sel=t[CB.sel];if(sel)drawCursor(sel.kind==='card'?sel.r:Object.assign({},sel.r,{y:sel.r.y-Math.max(0,20-sel.r.h/2)}),now);
  pBox(h.x,h.y,h.w,h.h,'rgba(27,31,51,.95)',PC.cream);
