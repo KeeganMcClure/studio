@@ -19,7 +19,8 @@ body{margin:0}
    The markup comes from engine/shell.js. Loaded by each game's index.html, before the game's own styles,
    and inlined by the game's build, so dist/index.html stays one file. */
 html,body{height:100%}
-body{background:var(--page);color:var(--scr-fg);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html{overscroll-behavior:none;touch-action:manipulation}
+body{background:var(--page);color:var(--scr-fg);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-touch-callout:none;overscroll-behavior:none}
 .wrap{height:100%;display:flex;justify-content:center;box-sizing:border-box;padding-left:max(4px,env(safe-area-inset-left,0px));padding-right:max(4px,env(safe-area-inset-right,0px));padding-block:4px}
 .shell{width:100%;max-width:460px;height:100%;display:flex;flex-direction:column;gap:6px;box-sizing:border-box;padding:6px 12px 10px;border-radius:16px 16px 34px 34px;
   background:linear-gradient(170deg,var(--shell-hi),var(--shell) 40%,var(--shell-lo));box-shadow:inset 0 2px 0 rgba(255,255,255,.18),inset 0 -4px 0 rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.5)}
@@ -93,6 +94,8 @@ button:focus-visible{outline:2px solid var(--scr-hi);outline-offset:2px}
 //        data-label-start="Start: menu">...</div>
 //   <script src="../../../engine/shell.js"><\/script>   (first script, before any game code)
 // Optional labels (spoken by screen readers): data-label-l, -r, -start, -select, -a, -b.
+// data-shoulders="off" leaves out the L and R row, for a game whose bible drops them (Sarah's Sim, Nov 25, 2026);
+// the screen gets that space. engine/input.js skips buttons that aren't there.
 //
 // It wraps the screen in the bezel with the brand strip and the LED (#led), then the shoulder row with
 // L top left and R top right (#bL #bR, spec 003), then the controls row: D-pad ([data-pad]),
@@ -113,10 +116,11 @@ button:focus-visible{outline:2px solid var(--scr-hi);outline-offset:2px}
     '\n  <div class="shell">\n    <div class="bezel">\n' +
     '      <div class="brand"><span><span class="led" id="led"></span>' + esc(d.brand || '') + '</span><span>' + esc(d.brandSub || '') + '</span></div>\n' +
     '      <i data-screen></i>\n    </div>\n' +
+    (d.shoulders === 'off' ? '' :
     '    <div class="shoulders">\n' +
     '      <button class="sh l" id="bL" aria-label="' + lab('L', 'L: previous') + '">L</button>\n' +
     '      <button class="sh r" id="bR" aria-label="' + lab('R', 'R: next') + '">R</button>\n' +
-    '    </div>\n' +
+    '    </div>\n') +
     '    <div class="ctrls">\n' +
     '      <div class="dpad">\n' +
     '        <button class="u" data-pad="up" aria-label="Up">▲</button>\n' +
@@ -139,6 +143,17 @@ button:focus-visible{outline:2px solid var(--scr-hi);outline-offset:2px}
   screen.parentNode.insertBefore(wrap, screen);
   var slot = wrap.querySelector('[data-screen]');
   slot.parentNode.replaceChild(screen, slot);
+
+  // No page zoom (Keegan, Dec 2, 2026). iPhone Safari can still zoom the whole page on a quick double tap on bare space (around
+  // the handheld, above or below it) or on a pinch there. Buttons, the D-pad and everything inside the game screen (a canvas, or a
+  // game's own menus) are left alone, so fast double presses and taps still count and each game's own pinch (engine/gesture.js, touch events) still works.
+  var lastEnd = 0;
+  document.addEventListener('touchend', function (e) {
+    var now = Date.now(), t = e.target, own = t && t.closest && t.closest('#screen, button, [data-pad], input, textarea, select, a, label');
+    if (!own && now - lastEnd < 350) e.preventDefault();
+    lastEnd = now;
+  }, { passive: false });
+  ['gesturestart', 'gesturechange', 'dblclick'].forEach(function (ev) { document.addEventListener(ev, function (e) { e.preventDefault(); }, { passive: false }); });
 })();
 
 </script>
@@ -232,7 +247,7 @@ button:focus-visible{outline:2px solid var(--scr-hi);outline-offset:2px}
 
     // A, B, L, R, Start, Select: on tap
     [['#bA', 'a'], ['#bB', 'b'], ['#bL', 'l'], ['#bR', 'r'], ['#bStart', 'start'], ['#bSel', 'select']].forEach(function (p) {
-      $(p[0]).addEventListener('click', function () { press(p[1]); });
+      var el = $(p[0]); if (el) el.addEventListener('click', function () { press(p[1]); });   // L and R may be left out (shell.js)
     });
 
     // Keyboard, for testing on a computer
@@ -276,8 +291,9 @@ button:focus-visible{outline:2px solid var(--scr-hi);outline-offset:2px}
 //   StudioMove.camera(s, mapW, mapH, vw, vh) [x, y]: follows the lead, stops at the map's edges, centers small maps
 //   StudioMove.nearestOpen(x, y, w, h, open)  [x, y] of the nearest tile (steps on the grid, through walls) where
 //                                            open(x, y) is true, or null: a saved spot that's now a wall moves here
-//   StudioMove.fit(box, canvas)              sizes the canvas 240 px wide and as tall as the box's shape allows
-//                                            (130 to 320), crisp pixels; returns {w, h, boxW, boxH}, or null while hidden
+//   StudioMove.fit(box, canvas, maxH)        sizes the canvas 240 px wide and as tall as the box's shape allows
+//                                            (130 to 320, or to maxH for a game whose bible lifts the cap), crisp
+//                                            pixels; returns {w, h, boxW, boxH}, or null while hidden
 (function () {
   var TILE = 16, STEPF = 10, WALKF = 5;   // a step takes 10 frames (about 6 tiles a second at 60 Hz); frames change every 5
   var VIEW_W = 240, VIEW_MIN_H = 130, VIEW_MAX_H = 320;
@@ -330,10 +346,10 @@ button:focus-visible{outline:2px solid var(--scr-hi);outline-offset:2px}
     return [Math.round(x), Math.round(y)];
   }
 
-  function fit(box, canvas) {
+  function fit(box, canvas, maxH) {
     var r = box.getBoundingClientRect();
     if (!r.width || !r.height) return null;
-    var w = VIEW_W, h = clamp(Math.round(VIEW_W * r.height / r.width), VIEW_MIN_H, VIEW_MAX_H);
+    var w = VIEW_W, h = clamp(Math.round(VIEW_W * r.height / r.width), VIEW_MIN_H, maxH || VIEW_MAX_H);
     canvas.width = w; canvas.height = h;
     canvas.getContext('2d').imageSmoothingEnabled = false;
     return { w: w, h: h, boxW: r.width, boxH: r.height };
@@ -748,6 +764,59 @@ button:focus-visible{outline:2px solid var(--scr-hi);outline-offset:2px}
     } catch (e) { return null; }
   }
   window.StudioCode = { make: make, read: read };
+})();
+
+</script>
+<script>/* ../../../engine/slots.js */
+// Studio slots: a bag drawn as rows of squares, where most things take one square and a few take two, for any game
+// with a grid bag. Set Dec 2, 2026 from Life After spec 002 (8, the Bag). Knows nothing about any game or its drawing.
+//
+//   StudioSlots.layout(sizes, groups, cols)   where each thing sits
+//     sizes:  [1, 1, 2, 1, ...]   squares each thing takes, in bag order
+//     groups: [4, 6]              squares in each group (pockets, then a worn bag); each group starts a new row
+//     cols:   4                   squares in a full row
+//   returns { cells: [{x, y, group, item, first}], rows: [[first cell, count], ...], first: [cell of each thing] }
+//     x, y: the square's column and row (rows count across all groups); item: the thing in it, or -1 when empty;
+//     first: true on the first square of a thing. Things fill squares in order; a two-square thing takes the next two,
+//     even across a row's end. Things that don't fit get first = -1.
+//   StudioSlots.move(L, cur, dir)            the square the cursor goes to from square cur: left and right step
+//     through the squares in order (wrapping), up and down go to the row above or below in the same column, or its
+//     last square when that row is shorter. A two-square thing is one stop: stepping onto its second square goes on past it.
+//   StudioSlots.home(L, cur)                 the first square of the thing in square cur (cur itself when empty)
+(function () {
+  function layout(sizes, groups, cols) {
+    var cells = [], rows = [];
+    groups.forEach(function (n, gi) {
+      for (var i = 0; i < n; i++) {
+        if (i % cols === 0) rows.push([cells.length, Math.min(cols, n - i)]);
+        cells.push({ x: i % cols, y: rows.length - 1, group: gi, item: -1, first: false });
+      }
+    });
+    var at = 0, first = [];
+    sizes.forEach(function (s, k) {
+      if (at + s > cells.length) { first.push(-1); return; }
+      first.push(at);
+      for (var j = 0; j < s; j++) { cells[at + j].item = k; cells[at + j].first = j === 0; }
+      at += s;
+    });
+    return { cells: cells, rows: rows, first: first };
+  }
+  function home(L, cur) { var c = L.cells[cur]; return c && c.item >= 0 ? L.first[c.item] : cur; }
+  function move(L, cur, dir) {
+    var n = L.cells.length; if (!n) return 0;
+    cur = home(L, cur);
+    var c = L.cells[cur];
+    if (dir === 'left' || dir === 'right') {
+      var d = dir === 'left' ? -1 : 1, nx = cur;
+      for (var k = 0; k < n; k++) { nx = (nx + d + n) % n; var h = home(L, nx); if (h !== cur) return h; }
+      return cur;
+    }
+    var ry = c.y + (dir === 'up' ? -1 : 1);
+    if (ry < 0 || ry >= L.rows.length) return cur;
+    var r = L.rows[ry], col = Math.min(c.x, r[1] - 1);
+    return home(L, r[0] + col);
+  }
+  window.StudioSlots = { layout: layout, move: move, home: home };
 })();
 
 </script>
@@ -1816,6 +1885,162 @@ LA.streetSign=function(g,dy,on,vac){
 })();
 
 </script>
+<script>/* ../assets/item-art.js */
+// Life After item icons: every item in items.md as a 20 x 20 pixel icon for the Bag (spec 002, 8), drawn in code.
+// The style is mockup 07 v2's (approved Nov 25, 2026): flat four-tone shapes lit from one light at the upper left, with
+// the game's selective outline. The ten icons the mockup drew (beans, ravioli, soda, water, the bat, the flashlight,
+// the can opener, the painkillers, duct tape, rags) are copied from it; the rest are drawn the same way.
+//   LAIC.draw(g, id, x, y)   draws an item's icon with its top-left at x, y
+//   LAIC.get(id)             the icon's 20 x 20 canvas (cached)
+(function () {
+  var P = LA.P, R = LA.R, px = LA.px, vol = LA.vol, box = LA.box, ramp = LA.ramp;
+  var MET = ['#d8d8d0', '#b4b4ac', '#8e8e86', '#64645e'], WOOD = ['#e8c88a', '#c8a060', '#9a7444', '#6a4e2e'];
+  var DARK = ['#74746c', '#5e5e58', '#46464a', '#2e2e32'], BLACK = ['#5a5a5e', '#3e3e44', '#2a2a2e', '#18181c'];
+  var PAPER = ['#f8f4ea', '#e8e0d0', '#c8c0b0', '#9a9488'], RED = ['#e07a46', '#c8602e', '#9a4426', '#6e301c'];
+  var GREEN = ['#8ca060', '#6e8a4a', '#56703a', '#3e5228'], BLUE = ['#9ab8d0', '#6a86a0', '#4e6a86', '#344c62'];
+  var BROWN = ['#a87e5a', '#84603e', '#644630', '#463222'], GLASS = ['#cfe2ee', '#9ab8d0', '#6e8eaa', '#4e6a86'];
+
+  // ---- shapes ----
+  function can(g, lab, x, y, w, h) { box(g, x, y, w, h, MET); R(g, MET[0], x, y, w, 1); R(g, MET[3], x, y + h - 1, w, 1); for (var i = x; i < x + w; i += 2) px(g, MET[2], i, y + 1); box(g, x, y + 3, w, h - 6, lab); }
+  // a stick from the lower left to the upper right, t pixels thick, len long: light on its upper-left edge
+  function diag(g, x0, y0, len, t, rp) { for (var i = 0; i < len; i++) for (var k = 0; k < t; k++) px(g, k === 0 ? rp[0] : k === t - 1 ? rp[3] : rp[1], x0 + i + k, y0 - i); }
+  function bottle(g, rp, cap, x) { x = x || 6; box(g, x, 7, 8, 11, rp); box(g, x + 2, 3, 4, 4, rp); box(g, x + 2, 1, 4, 2, cap); R(g, rp[0], x + 1, 8, 1, 7); }
+  function book(g, rp, x, y, w, h) { box(g, x, y, w, h, rp); R(g, PAPER[1], x + w - 2, y + 1, 2, h - 2); R(g, PAPER[2], x + w - 1, y + 1, 1, h - 2); R(g, rp[3], x, y, 1, h); }
+  function boxAmmo(g, rp, tip) { box(g, 3, 9, 14, 9, rp); R(g, PAPER[1], 5, 12, 10, 3); for (var i = 0; i < 5; i++) { box(g, 4 + i * 3, 4, 2, 5, ['#e8c060', '#c89a40', '#9a7430', '#6e5220']); R(g, tip, 4 + i * 3, 3, 2, 1); } }
+  function cassette(g, x, y, rp) { box(g, x, y, 14, 9, rp || BLACK); R(g, PAPER[1], x + 2, y + 1, 10, 4); R(g, '#c8503a', x + 2, y + 2, 10, 1); R(g, BLACK[3], x + 3, y + 5, 8, 3); px(g, MET[1], x + 4, y + 6); px(g, MET[1], x + 9, y + 6); }
+  function bag(g, rp, x, y, w, h) { box(g, x, y, w, h, rp); R(g, rp[0], x, y, w, 1); R(g, rp[3], x, y + h - 1, w, 1); }
+  function gun(g, body, stock, len, y) {
+    box(g, 20 - len, y, len - 2, 3, body); R(g, body[0], 20 - len, y, len - 2, 1);
+    if (stock) { box(g, 1, y + 1, 7, 4, stock); R(g, stock[3], 1, y + 5, 3, 1); }
+    R(g, body[2], 9, y + 3, 2, 3);
+  }
+  function cells(g, rp, n, w, h) { for (var i = 0; i < n; i++) { var x = 3 + i * (w + 1); box(g, x, 18 - h, w, h, rp); R(g, MET[1], x + 1, 17 - h, w - 2, 1); R(g, '#c8a040', x, 18 - h + 2, w, 2); } }
+
+  var DRAW = {
+    // ---- the mockup's ten (07 bag v2) ----
+    beans: function (g) { can(g, RED, 4, 2, 12, 16); vol(g, 10, 10, 3, 2.2, ['#f0dcb0', '#d8c08a', '#b8a070', '#8a7650']); px(g, '#6e301c', 9, 10); },
+    ravioli: function (g) { can(g, GREEN, 4, 3, 12, 15); R(g, '#f0d890', 7, 8, 6, 5); R(g, '#d8b868', 7, 12, 6, 1); R(g, '#d8b868', 12, 8, 1, 5); px(g, '#c8503a', 9, 10); px(g, '#c8503a', 10, 10); },
+    soda: function (g) { box(g, 6, 2, 9, 16, ['#e8704a', '#c8502e', '#a03a22', '#74281a']); R(g, MET[1], 6, 2, 9, 2); R(g, MET[3], 6, 17, 9, 1); R(g, '#f0ead8', 6, 8, 9, 3); R(g, '#c8502e', 9, 9, 3, 1); px(g, MET[0], 9, 2); },
+    water: function (g) { box(g, 6, 5, 8, 13, GLASS); box(g, 7, 3, 6, 2, GLASS); box(g, 8, 1, 4, 2, ['#f0f0e8', '#d8d8d0', '#b4b4ac', '#8e8e86']); R(g, '#46647e', 6, 10, 8, 4); R(g, '#7ea6c0', 6, 10, 8, 1); R(g, '#f0f0e8', 8, 6, 1, 3); },
+    bat: function (g) { for (var i = 0; i < 15; i++) { var t = i < 6 ? 2 : i < 11 ? 3 : 4, cx = 3 + i, cy = 17 - i; for (var k = 0; k < t; k++) px(g, k === 0 ? WOOD[0] : k === t - 1 ? WOOD[3] : WOOD[1], cx + k, cy); } R(g, '#3a2c24', 2, 16, 4, 2); R(g, '#5e4a3a', 3, 15, 3, 1); px(g, WOOD[0], 16, 3); },
+    flashlight: function (g) { box(g, 2, 8, 10, 5, DARK); box(g, 11, 6, 5, 9, ['#8a8a80', '#74746c', '#5e5e58', '#46464a']); R(g, '#ffe8a0', 16, 7, 2, 7); R(g, '#fff6d0', 16, 8, 1, 3); R(g, '#c8503a', 6, 8, 2, 1); for (var i = 3; i < 10; i += 2) px(g, '#2e2e32', i, 12); },
+    canopener: function (g) { box(g, 3, 4, 4, 13, MET); box(g, 9, 4, 4, 13, MET); R(g, '#b4582e', 3, 12, 4, 5); R(g, '#b4582e', 9, 12, 4, 5); R(g, '#d06a3a', 3, 12, 1, 5); R(g, '#d06a3a', 9, 12, 1, 5); vol(g, 14, 5, 3, 3, MET); px(g, MET[3], 14, 5); R(g, MET[2], 6, 6, 4, 2); },
+    painkillers: function (g) { box(g, 5, 6, 10, 12, ['#e8a050', '#c87a30', '#9a5a22', '#6e3e18']); box(g, 4, 2, 12, 4, PAPER); R(g, '#f0ead8', 6, 9, 8, 5); R(g, '#c8503a', 7, 10, 6, 1); R(g, '#8a8478', 7, 12, 5, 1); },
+    ducttape: function (g) { vol(g, 10, 10, 7.5, 7.5, ['#dcdedc', '#b8bcb8', '#929692', '#6a6e6a']); vol(g, 10, 10, 3.2, 3.2, ['#c09a64', '#a6824e', '#86683c', '#5e4a2a']); g.clearRect(9, 9, 2, 2); R(g, '#b8bcb8', 14, 15, 4, 4); R(g, '#929692', 14, 18, 4, 1); },
+    rags: function (g) { box(g, 2, 11, 16, 6, ['#d8d0b8', '#bcb59c', '#9a9480', '#74705e']); box(g, 4, 7, 12, 5, BLUE); box(g, 6, 4, 8, 4, RED); R(g, '#74705e', 5, 14, 10, 1); R(g, '#344c62', 6, 10, 8, 1); },
+
+    // ---- food ----
+    cereal: function (g) { box(g, 5, 2, 10, 16, ['#f0d060', '#e0b030', '#b88a20', '#8a6418']); R(g, '#c8503a', 5, 5, 10, 3); R(g, '#f8f0d8', 6, 10, 2, 2); R(g, '#f8f0d8', 9, 12, 2, 2); R(g, '#f8f0d8', 11, 9, 2, 2); R(g, '#8a6418', 5, 2, 10, 1); },
+    jerky: function (g) { bag(g, BROWN, 4, 4, 12, 14); R(g, '#e8c060', 5, 8, 10, 5); R(g, '#8a2a1e', 6, 9, 8, 1); R(g, '#8a2a1e', 6, 11, 5, 1); R(g, BROWN[3], 4, 4, 12, 2); for (var i = 4; i < 16; i += 2) px(g, BROWN[0], i, 4); },
+    eggs: function (g) { box(g, 2, 11, 16, 6, ['#c8c0a8', '#aaa290', '#8a8474', '#6a6658']); [4, 9, 14].forEach(function (x) { vol(g, x, 10, 2.3, 3, ['#f8f0e0', '#e8dcc0', '#c8b898', '#a08e70']); }); },
+    veg: function (g) { for (var i = 0; i < 10; i++) { var w = Math.max(1, 4 - (i >> 2)); R(g, i % 3 ? '#e07a2e' : '#c8602e', 6 + i, 8 + i - (w >> 1), 1, w); } box(g, 3, 3, 4, 5, GREEN); box(g, 6, 2, 3, 5, GREEN); },
+    rawmeat: function (g) { vol(g, 10, 11, 7, 5, ['#e07a7a', '#c84a4a', '#9a2e30', '#6e1e20']); vol(g, 8, 10, 2.5, 1.6, ['#f8e8e0', '#f0d8c8', '#d8b8a8', '#a88878']); R(g, '#f0e8d8', 15, 9, 3, 2); },
+    berries: function (g) { [[7, 9], [11, 8], [9, 12], [13, 12], [6, 13], [10, 15]].forEach(function (b) { vol(g, b[0], b[1], 2.2, 2.2, ['#8a6ab4', '#6a4a94', '#4e3474', '#342250']); }); box(g, 9, 3, 2, 4, GREEN); R(g, GREEN[1], 11, 4, 3, 2); },
+    spoiled: function (g) { can(g, ['#9aa070', '#7e8456', '#626842', '#464a2e'], 4, 4, 12, 14); R(g, '#464a2e', 4, 9, 2, 2); px(g, BLACK[3], 3, 2); px(g, BLACK[3], 15, 1); px(g, BLACK[3], 17, 4); },
+    chocolate: function (g) { box(g, 3, 6, 14, 9, ['#8a5a3a', '#6a4028', '#4e2e1c', '#341e12']); R(g, '#c8503a', 3, 6, 6, 9); R(g, '#e07a46', 3, 6, 6, 1); R(g, '#f0d890', 4, 9, 4, 2); for (var i = 10; i < 17; i += 3) R(g, '#341e12', i, 7, 1, 7); },
+
+    // ---- medicine ----
+    bandage: function (g) { vol(g, 9, 10, 6, 6, PAPER); vol(g, 9, 10, 2, 2, PAPER.slice().reverse()); box(g, 13, 13, 5, 4, PAPER); },
+    alcohol: function (g) { bottle(g, ['#f0f0e8', '#d8d8d0', '#b4b4ac', '#8e8e86'], BLUE); R(g, '#4e6a86', 7, 10, 6, 4); R(g, '#f0f0e8', 8, 11, 4, 1); },
+    antibiotics: function (g) { box(g, 5, 6, 10, 12, PAPER); box(g, 4, 2, 12, 4, BLUE); R(g, '#6a86a0', 6, 9, 8, 5); R(g, '#f8f4ea', 9, 10, 2, 3); R(g, '#f8f4ea', 8, 11, 4, 1); },
+    splint: function (g) { box(g, 4, 2, 4, 16, WOOD); box(g, 12, 2, 4, 16, WOOD); R(g, '#c8503a', 3, 6, 14, 2); R(g, '#c8503a', 3, 13, 14, 2); R(g, '#9a3a22', 3, 7, 14, 1); R(g, '#9a3a22', 3, 14, 14, 1); },
+    firstaid: function (g) { box(g, 2, 5, 16, 12, PAPER); R(g, PAPER[3], 7, 3, 6, 2); R(g, '#c8503a', 8, 7, 4, 8); R(g, '#c8503a', 6, 9, 8, 4); },
+    cure: function (g) { [5, 11].forEach(function (x) { box(g, x, 6, 4, 12, ['#e8f0f0', '#c0d0d4', '#98aab0', '#6e8088']); box(g, x, 3, 4, 3, BLACK); R(g, '#d8e8b0', x + 1, 11, 2, 6); }); },
+    willowTea: function (g) { box(g, 4, 8, 10, 10, ['#e8e0d0', '#c8c0b0', '#a8a090', '#7a7468']); R(g, '#8a6a3a', 5, 9, 8, 2); R(g, '#a8a090', 14, 10, 3, 5); R(g, '#e8e0d0', 15, 11, 1, 3); px(g, MET[1], 7, 5); px(g, MET[1], 8, 4); px(g, MET[1], 10, 5); px(g, MET[1], 11, 3); },
+    yarrow: function (g) { box(g, 3, 9, 14, 8, ['#d8d0b8', '#bcb59c', '#9a9480', '#74705e']); box(g, 5, 4, 3, 6, GREEN); box(g, 9, 3, 3, 7, GREEN); box(g, 13, 5, 3, 5, GREEN); R(g, '#f0ead8', 9, 2, 3, 1); R(g, '#74705e', 3, 12, 14, 1); },
+    pills: function (g) { box(g, 3, 4, 14, 12, ['#d8e0f0', '#b8c4dc', '#98a6c4', '#6e7c9a']); for (var j = 0; j < 2; j++) for (var i = 0; i < 3; i++) vol(g, 6 + i * 4, 8 + j * 4, 1.6, 1.6, ['#8a9ae0', '#6a7ac8', '#4e5ca0', '#344078']); },
+    ragbandage: function (g) { vol(g, 9, 10, 6, 6, ['#d8d0b8', '#bcb59c', '#9a9480', '#74705e']); vol(g, 9, 10, 2, 2, ['#74705e', '#9a9480', '#bcb59c', '#d8d0b8']); box(g, 13, 13, 5, 4, ['#d8d0b8', '#bcb59c', '#9a9480', '#74705e']); R(g, '#6a86a0', 5, 8, 8, 1); },
+
+    // ---- weapons ----
+    knife: function (g) { diag(g, 3, 17, 6, 2, BLACK); diag(g, 9, 11, 9, 2, MET); px(g, MET[0], 18, 2); },
+    nailbat: function (g) { DRAW.bat(g); [[8, 10], [10, 7], [12, 5], [14, 6], [11, 9]].forEach(function (n) { px(g, MET[0], n[0], n[1]); px(g, MET[3], n[0] + 1, n[1] - 1); }); },
+    pipe: function (g) { diag(g, 3, 17, 15, 3, MET); R(g, MET[2], 2, 15, 3, 3); R(g, MET[2], 16, 2, 3, 3); },
+    fireaxe: function (g) { diag(g, 3, 18, 14, 2, ['#e07a46', '#c8503a', '#9a3a22', '#6e2818']); box(g, 12, 1, 7, 6, MET); R(g, MET[0], 18, 1, 1, 6); R(g, '#c8503a', 12, 3, 3, 2); },
+    machete: function (g) { diag(g, 3, 17, 5, 2, BLACK); diag(g, 8, 12, 10, 3, MET); px(g, MET[0], 17, 2); },
+    hatchet: function (g) { diag(g, 4, 17, 11, 2, WOOD); box(g, 12, 3, 6, 6, MET); R(g, MET[0], 17, 3, 1, 6); },
+    golfclub: function (g) { diag(g, 5, 15, 13, 1, MET); R(g, BLACK[1], 16, 2, 3, 4); box(g, 2, 15, 6, 3, MET); R(g, MET[0], 2, 15, 6, 1); },
+    shovel: function (g) { diag(g, 6, 13, 12, 2, WOOD); R(g, BLACK[1], 16, 1, 4, 2); box(g, 2, 12, 6, 7, MET); R(g, MET[3], 4, 18, 2, 1); },
+    hockey: function (g) { diag(g, 6, 14, 12, 2, ['#e8e0d0', '#c8c0b0', '#a8a090', '#7a7468']); box(g, 1, 14, 8, 3, BLACK); R(g, '#c8503a', 12, 6, 3, 1); },
+    pitchfork: function (g) { diag(g, 2, 18, 11, 2, WOOD); box(g, 11, 4, 4, 4, MET); for (var i = 0; i < 3; i++) diag(g, 13 + i * 2 - 2, 6 - i * 0, 5, 1, MET); },
+    cleaver: function (g) { diag(g, 3, 17, 6, 2, WOOD); box(g, 8, 3, 9, 9, MET); R(g, MET[0], 8, 3, 9, 1); R(g, MET[3], 8, 11, 9, 1); px(g, MET[3], 14, 5); },
+    rifle: function (g) { gun(g, DARK, WOOD, 18, 8); },
+    revolver: function (g) { box(g, 7, 6, 11, 3, MET); vol(g, 8, 8, 3, 3, MET); box(g, 3, 9, 4, 8, WOOD); R(g, MET[2], 7, 11, 3, 2); },
+    bow: function (g) { g.strokeStyle = WOOD[2]; g.lineWidth = 2; g.beginPath(); g.arc(4, 10, 10, -1.2, 1.2); g.stroke(); R(g, PAPER[2], 7, 1, 1, 18); },
+    shotgun: function (g) { gun(g, DARK, BROWN, 18, 7); box(g, 11, 10, 5, 2, BROWN); },
+    pistol: function (g) { box(g, 5, 6, 12, 4, BLACK); R(g, BLACK[0], 5, 6, 12, 1); box(g, 6, 10, 4, 8, BLACK); R(g, BLACK[2], 10, 10, 2, 2); },
+    rifleAmmo: function (g) { boxAmmo(g, GREEN, '#b4805a'); },
+    revolverAmmo: function (g) { boxAmmo(g, BLUE, '#b4805a'); },
+    pistolAmmo: function (g) { boxAmmo(g, DARK, '#b4805a'); },
+    shells: function (g) { box(g, 3, 9, 14, 9, RED); R(g, PAPER[1], 5, 12, 10, 3); for (var i = 0; i < 4; i++) { box(g, 4 + i * 3.5, 3, 3, 6, ['#e07a46', '#c8502e', '#9a3a22', '#6e2818']); R(g, '#e8c060', 4 + i * 3.5, 7, 3, 2); } },
+    arrows: function (g) { for (var i = 0; i < 3; i++) { diag(g, 3 + i * 2, 18, 13, 1, WOOD); px(g, MET[1], 16 + i * 2, 4); px(g, MET[0], 17 + i * 2, 4); R(g, '#c8503a', 3 + i * 2, 16, 2, 2); } },
+
+    // ---- tools and light ----
+    batteriesD: function (g) { cells(g, ['#5e5e58', '#46464a', '#2e2e32', '#1c1c20'], 2, 6, 13); },
+    batteriesAA: function (g) { cells(g, ['#c8a040', '#a88030', '#7a5a20', '#5a4018'], 4, 3, 11); },
+    crowbar: function (g) { diag(g, 3, 17, 14, 2, ['#e07a46', '#c8302e', '#9a2222', '#6e1818']); R(g, '#c8302e', 15, 2, 4, 2); R(g, '#9a2222', 18, 4, 1, 2); R(g, '#6e1818', 2, 16, 2, 3); },
+    lockpicks: function (g) { bag(g, BLACK, 3, 8, 14, 9); for (var i = 0; i < 4; i++) R(g, MET[i % 2], 5 + i * 3, 2, 1, 7); px(g, MET[0], 6, 2); px(g, MET[0], 12, 3); },
+    hammer: function (g) { diag(g, 3, 17, 10, 2, WOOD); box(g, 9, 3, 9, 4, DARK); R(g, DARK[0], 9, 3, 9, 1); [[3, 4], [5, 3], [3, 7]].forEach(function (n) { R(g, MET[1], n[0], n[1], 1, 4); R(g, MET[0], n[0] - 1, n[1], 3, 1); }); },
+    lighter: function (g) { box(g, 7, 6, 7, 12, ['#e07a46', '#c8302e', '#9a2222', '#6e1818']); box(g, 7, 3, 7, 3, MET); px(g, '#ffd070', 9, 1); px(g, '#ffb43a', 9, 2); },
+    radio: function (g) { box(g, 2, 7, 16, 11, BLACK); R(g, MET[2], 4, 9, 7, 7); for (var j = 9; j < 16; j += 2) R(g, BLACK[3], 4, j, 7, 1); R(g, '#e8c060', 12, 9, 4, 2); vol(g, 14, 14, 1.6, 1.6, MET); R(g, MET[1], 15, 1, 1, 6); },
+    roadmap: function (g) { [[2, '#e8e0d0'], [7, '#d8d0c0'], [12, '#e8e0d0']].forEach(function (f) { R(g, f[1], f[0], 4, 6, 13); }); R(g, '#c8503a', 3, 9, 15, 1); R(g, '#4e6a86', 9, 5, 1, 11); R(g, '#8ca060', 13, 12, 3, 3); R(g, '#a8a090', 7, 4, 1, 13); R(g, '#a8a090', 12, 4, 1, 13); },
+    fieldguide: function (g) { book(g, GREEN, 4, 2, 12, 16); R(g, '#e8d890', 6, 5, 6, 4); px(g, GREEN[3], 8, 6); px(g, GREEN[3], 9, 7); },
+    rod: function (g) { diag(g, 2, 18, 16, 1, BLACK); vol(g, 6, 13, 2.2, 2.2, MET); g.strokeStyle = PAPER[2]; g.lineWidth = 1; g.beginPath(); g.moveTo(17.5, 2.5); g.lineTo(17.5, 12); g.stroke(); px(g, '#c8503a', 17, 12); },
+    snare: function (g) { g.strokeStyle = MET[1]; g.lineWidth = 1; [7, 5, 3].forEach(function (r) { g.beginPath(); g.ellipse(10, 11, r + 1, r * 0.8, 0, 0, 7); g.stroke(); }); R(g, MET[0], 15, 4, 1, 6); },
+    seeds: function (g) { box(g, 4, 3, 12, 15, PAPER); R(g, '#8ca060', 5, 6, 10, 7); vol(g, 10, 9, 2.5, 2.5, ['#f0d060', '#e0b030', '#b88a20', '#8a6418']); R(g, '#6e8a4a', 5, 15, 10, 1); },
+    feed: function (g) { bag(g, ['#d8c898', '#bca878', '#9a8858', '#746440'], 3, 4, 14, 14); R(g, '#9a8858', 6, 2, 8, 2); R(g, '#c8503a', 6, 9, 8, 3); },
+
+    // ---- bags ----
+    fannypack: function (g) { box(g, 1, 9, 18, 2, BLACK); bag(g, ['#8a6ab4', '#6a4a94', '#4e3474', '#342250'], 4, 7, 12, 8); R(g, MET[1], 5, 9, 10, 1); R(g, '#3ff0e8', 12, 12, 3, 1); },
+    backpack: function (g) { bag(g, RED, 4, 4, 12, 14); box(g, 6, 11, 8, 6, ['#d06a3a', '#b4582e', '#8a4028', '#6a3424']); R(g, BLACK[2], 7, 2, 6, 2); R(g, MET[1], 6, 11, 8, 1); },
+    duffel: function (g) { vol(g, 10, 12, 9, 5, ['#6e8a6a', '#56704e', '#42583e', '#2e3e2a']); R(g, BLACK[2], 6, 5, 8, 2); R(g, BLACK[2], 6, 5, 1, 4); R(g, BLACK[2], 13, 5, 1, 4); R(g, MET[1], 4, 11, 12, 1); },
+    hikingpack: function (g) { bag(g, BLUE, 4, 2, 12, 16); box(g, 5, 10, 10, 6, ['#e8b050', '#c88a30', '#9a6a22', '#6e4a18']); R(g, BLACK[2], 3, 6, 14, 1); vol(g, 10, 3, 4, 2, ['#c8503a', '#a83a2a', '#7a2a1e', '#5a1e14']); },
+
+    // ---- vices and comforts ----
+    cigarettes: function (g) { box(g, 5, 4, 10, 14, PAPER); R(g, '#c8302e', 5, 4, 10, 6); R(g, '#f8f4ea', 8, 6, 4, 2); [6, 9, 12].forEach(function (x) { R(g, '#f8f4ea', x, 1, 2, 3); R(g, '#d8a060', x, 1, 2, 1); }); },
+    whiskey: function (g) { bottle(g, ['#c88a3a', '#a86a22', '#7a4a18', '#5a3412'], BLACK); R(g, '#f0e0b0', 7, 11, 6, 4); R(g, '#7a2a1e', 8, 12, 4, 1); },
+    weed: function (g) { bag(g, ['#e8f0e0', '#c8d8c0', '#a8b8a0', '#7a8870'], 4, 5, 12, 13); vol(g, 10, 12, 4, 3, GREEN); R(g, '#3e5228', 4, 7, 12, 1); },
+
+    // ---- crafting parts ----
+    wood: function (g) { box(g, 2, 4, 16, 4, WOOD); box(g, 3, 9, 15, 4, ['#d8b878', '#b89050', '#8a6a3a', '#5e4428']); box(g, 2, 14, 14, 4, WOOD); px(g, WOOD[3], 6, 5); px(g, WOOD[3], 12, 15); },
+    rope: function (g) { g.lineWidth = 2; [[7, '#d8c08a'], [5, '#b8a070'], [3, '#94805a']].forEach(function (r) { g.strokeStyle = r[1]; g.beginPath(); g.arc(10, 10, r[0], 0, 7); g.stroke(); }); R(g, '#b8a070', 15, 14, 4, 2); },
+    bottle: function (g) { bottle(g, ['#a8d0a0', '#7aa878', '#5a8a5a', '#3e6a40'], ['#a8d0a0', '#7aa878', '#5a8a5a', '#3e6a40']); },
+    gasoline: function (g) { box(g, 3, 5, 14, 13, ['#e07a46', '#c8302e', '#9a2222', '#6e1818']); R(g, '#e8c060', 3, 10, 14, 2); box(g, 13, 1, 3, 4, BLACK); R(g, '#9a2222', 5, 3, 6, 2); },
+    cans: function (g) { can(g, MET, 3, 9, 7, 9); can(g, MET, 10, 9, 7, 9); can(g, MET, 6, 2, 7, 8); },
+
+    // ---- keepsakes and 1990s finds ----
+    mixtape: function (g) { cassette(g, 3, 6); R(g, '#4e6a86', 5, 8, 8, 1); },
+    photo: function (g) { box(g, 3, 3, 14, 15, PAPER); R(g, '#7e9ab4', 5, 5, 10, 9); R(g, '#8ca060', 5, 11, 10, 3); vol(g, 8, 10, 1.5, 2, ['#ecc09a', '#d8a880', '#b47e5e', '#8a5a48']); vol(g, 12, 10, 1.5, 2, ['#ecc09a', '#d8a880', '#b47e5e', '#8a5a48']); },
+    drawing: function (g) { box(g, 2, 3, 16, 14, PAPER); R(g, '#f0c040', 4, 5, 3, 3); R(g, '#c8503a', 9, 9, 5, 4); R(g, '#c8503a', 10, 7, 3, 2); R(g, '#4e6a86', 4, 13, 12, 1); R(g, '#6e8a4a', 5, 10, 1, 3); },
+    carkeys: function (g) { g.strokeStyle = MET[1]; g.lineWidth = 1; g.beginPath(); g.arc(6.5, 6.5, 3.5, 0, 7); g.stroke(); box(g, 9, 8, 3, 8, MET); R(g, MET[2], 11, 12, 2, 1); R(g, MET[2], 11, 14, 2, 1); box(g, 4, 10, 4, 6, BLACK); R(g, '#c8503a', 5, 12, 2, 1); },
+    cassette: function (g) { box(g, 3, 3, 14, 15, BLUE); R(g, BLUE[3], 5, 5, 10, 6); px(g, MET[0], 7, 8); px(g, MET[0], 12, 8); R(g, MET[1], 5, 13, 3, 3); R(g, MET[1], 9, 13, 3, 3); R(g, '#c8503a', 13, 13, 2, 3); },
+    boombox: function (g) { box(g, 1, 6, 18, 11, DARK); vol(g, 5, 12, 3, 3, BLACK); vol(g, 15, 12, 3, 3, BLACK); R(g, MET[1], 8, 9, 4, 5); R(g, MET[2], 4, 3, 12, 1); R(g, MET[2], 4, 3, 1, 3); R(g, MET[2], 15, 3, 1, 3); },
+    pocketpixel: function (g) { box(g, 5, 1, 10, 18, ['#c8c8c0', '#aaaaa2', '#8a8a84', '#6a6a64']); R(g, '#5a6a4a', 6, 3, 8, 6); R(g, '#8a9a6a', 7, 4, 6, 4); R(g, BLACK[2], 6, 12, 3, 1); R(g, BLACK[2], 7, 11, 1, 3); R(g, '#9a2a4a', 11, 12, 2, 2); R(g, '#9a2a4a', 13, 11, 1, 1); },
+    cbradio: function (g) { box(g, 2, 9, 16, 8, BLACK); R(g, MET[1], 4, 11, 4, 2); R(g, '#e8c060', 10, 11, 6, 2); box(g, 14, 2, 4, 6, DARK); g.strokeStyle = BLACK[2]; g.beginPath(); g.moveTo(15.5, 8); g.lineTo(15.5, 9); g.stroke(); },
+    camera: function (g) { box(g, 2, 6, 16, 11, ['#e8e0d0', '#c8c0b0', '#a8a090', '#7a7468']); vol(g, 9, 11, 3.5, 3.5, BLACK); vol(g, 9, 11, 1.5, 1.5, BLUE); R(g, '#c8503a', 14, 8, 2, 2); R(g, BLACK[2], 3, 15, 14, 1); },
+    vhs: function (g) { box(g, 2, 5, 16, 11, BLACK); R(g, PAPER[1], 4, 6, 12, 4); R(g, '#c8503a', 4, 7, 12, 1); R(g, BLACK[3], 5, 11, 10, 3); },
+    cards: function (g) { box(g, 3, 4, 10, 13, PAPER); box(g, 7, 2, 10, 13, ['#f0e0b0', '#d8c890', '#b8a870', '#8a7a50']); R(g, '#4e6a86', 9, 4, 6, 6); vol(g, 12, 7, 1.5, 2, ['#ecc09a', '#d8a880', '#b47e5e', '#8a5a48']); R(g, '#c8503a', 9, 11, 6, 2); },
+    quarters: function (g) { [[7, 12], [12, 10], [9, 7]].forEach(function (c) { vol(g, c[0], c[1], 4, 4, MET); px(g, MET[2], c[0], c[1]); }); },
+    magFixer: function (g) { book(g, ['#e8b050', '#c88a30', '#9a6a22', '#6e4a18'], 4, 2, 12, 16); R(g, '#c8302e', 5, 3, 9, 3); R(g, '#4e6a86', 6, 9, 6, 5); diag(g, 7, 13, 5, 1, DARK); },
+    magPrepper: function (g) { book(g, GREEN, 4, 2, 12, 16); R(g, '#e8e0d0', 5, 3, 9, 3); R(g, '#c8a060', 6, 9, 6, 5); R(g, '#7a5a30', 7, 11, 4, 1); },
+    key: function (g) { g.strokeStyle = '#d8c060'; g.lineWidth = 2; g.beginPath(); g.arc(6, 10, 3.5, 0, 7); g.stroke(); box(g, 9, 9, 9, 2, ['#f0d880', '#d8c060', '#a89040', '#7a6830']); R(g, '#a89040', 14, 11, 2, 3); R(g, '#a89040', 17, 11, 1, 2); R(g, '#c8503a', 1, 3, 4, 3); },
+
+    // ---- things you make (items.md, Crafting parts and first recipes) ----
+    canalarm: function (g) { R(g, '#b8a070', 1, 5, 18, 1); [3, 9, 15].forEach(function (x, i) { R(g, '#b8a070', x + 1, 5, 1, 3 + i); can(g, MET, x, 8 + i, 4, 7); }); },
+    torch: function (g) { diag(g, 3, 18, 10, 2, WOOD); vol(g, 14, 6, 4, 4, ['#d8d0b8', '#bcb59c', '#9a9480', '#74705e']); R(g, '#74705e', 11, 6, 6, 1); },
+    firebomb: function (g) { bottle(g, ['#a8d0a0', '#7aa878', '#5a8a5a', '#3e6a40'], ['#d8d0b8', '#bcb59c', '#9a9480', '#74705e']); R(g, '#e8c060', 7, 12, 6, 5); R(g, '#bcb59c', 9, 0, 3, 3); }
+  };
+  var cache = {};
+  function get(id) {
+    if (cache[id]) return cache[id];
+    var m = LA.mk(20, 20), c = m[0], g = m[1];
+    (DRAW[id] || DRAW.cans)(g);
+    LA.outline(c, g);
+    return (cache[id] = c);
+  }
+  window.LAIC = { get: get, draw: function (g, id, x, y) { g.drawImage(get(id), Math.round(x), Math.round(y)); }, has: function (id) { return !!DRAW[id]; } };
+})();
+
+</script>
 <script>/* items.js */
 // Life After items: every item in items.md (part of the bible) as data, with the numbers from spec 002 (8, 9).
 // kind sets how it stacks (spec 002, 8): food, med, part and the small consumables up to 5 in a slot; ammo up to 30;
@@ -1891,17 +2116,71 @@ LA.streetSign=function(g,dy,on,vac){
     ['magFixer', 'Home Fixer magazine', 'find', 1, { teaches: ['nailBat'] }],
     ['magPrepper', 'Backyard Prepper magazine', 'find', 1, { teaches: ['canAlarm'] }],
     // a key to one lock (the name says which)
-    ['key', 'Key', 'key', 1]
+    ['key', 'Key', 'key', 1],
+    // things you make (items.md, Crafting parts and first recipes): the recipe's Makes column as items to carry
+    ['canalarm', 'Can alarm', 'tool', 1], ['torch', 'Torch', 'tool', 1, { burn: 120 }],
+    ['firebomb', 'Firebomb', 'small', 1], ['ragbandage', 'Rag bandage', 'med', 1]
   ];
+  // batteries (spec 002, 9): which cells a thing takes and how many hours a pair lasts
+  var CELLS = { flashlight: ['batteriesD', 8], radio: ['batteriesD', 24], boombox: ['batteriesD', 6], cassette: ['batteriesAA', 6], pocketpixel: ['batteriesAA', 6] };
+  // shorter names for the Bag's squares and cards, with the brand first as on the package (mockup 07)
+  var SHORT = { bat: 'Slugger bat', flashlight: 'Beamline flashlight', painkillers: 'Relievo painkillers', jerky: 'Trail Boss jerky',
+    lighter: 'Flint King lighter', cigarettes: 'Marlo Reds', whiskey: 'Old Ridge whiskey', chocolate: 'Cocoa Joe bar', beans: 'Farmstead beans',
+    cassette: 'Soundwave player', water: 'Clear Springs water', cereal: 'Crunch Bunch cereal', soda: 'Kola King soda',
+    hammer: 'Hammer and nails', fireaxe: 'Fire axe', magFixer: 'Home Fixer', magPrepper: 'Backyard Prepper', batteriesD: 'D batteries', batteriesAA: 'AA batteries' };
+  // what each thing is for, in a line or two (items.md's What it does, in plain words)
+  var TEXT = {
+    bandage: 'Stops bleeding and closes a deep cut.', alcohol: 'Cleans a wound so it doesn\'t get infected.', painkillers: 'Less slowdown from wounds for a day.',
+    antibiotics: 'Treats an infected wound. Maybe slows a bite.', splint: 'Lets a broken arm or a bad ankle heal.', firstaid: 'Bandages, painkillers and antiseptic in one.',
+    cure: 'Unlabeled vials. Someone said they stop a bite from turning you.', willowTea: 'A weak painkiller.', yarrow: 'A weak bleeding stop.', pills: 'A deep sleep, then slow and groggy.',
+    ragbandage: 'A weaker bandage.',
+    knife: 'Weak, but a sure quiet kill from behind.', bat: 'The all-rounder.', nailbat: 'Hits harder and leaves more wounds.', pipe: 'Heavy and tough.',
+    fireaxe: 'Strong. Also forces doors.', machete: 'Fast. Long cuts, more bleeding.', hatchet: 'Also chops scrap wood.', golfclub: 'Long reach, breaks quickly.',
+    shovel: 'Shoves a zombie back. Also digs a garden.', hockey: 'Light and quick, but weak.', pitchfork: 'The longest reach. Keeps them off you.', cleaver: 'A big hit, short reach.',
+    rifle: 'Long range, big damage. Very loud.', revolver: 'Short range, quick. Very loud.', bow: 'Quiet. Arrows can be picked back up.', shotgun: 'Hits everything close. Very loud.',
+    pistol: 'More shots before a reload, less damage. Very loud.',
+    rifleAmmo: 'For the hunting rifle.', revolverAmmo: 'For the revolver.', arrows: 'For the hunting bow.', shells: 'For the pump shotgun.', pistolAmmo: 'For the 9mm pistol.',
+    flashlight: 'Light at night, in a cone in front of you.', batteriesD: 'Power for the flashlight, the radio and the boombox.', crowbar: 'Forces locks.',
+    lockpicks: 'Opens locks quietly.', hammer: 'Forces locks. The nails go into crafting.', canopener: 'Opens cans fast and quietly.', lighter: 'Lights fires, torches and cigarettes.',
+    radio: 'A day\'s warning of weather and events.', roadmap: 'Shows the roads between sections.', fieldguide: 'Know-how for wild food and remedies.',
+    rod: 'Catch fish at the lake.', snare: 'Set in the woods; check it the next day for meat.', seeds: 'Plant in a garden plot.', feed: 'Feeds hens and goats.',
+    fannypack: '2 more slots.', backpack: '6 more slots.', duffel: '8 more slots, but every step takes 2 minutes.', hikingpack: '10 more slots.',
+    cigarettes: 'A fast lift. A lit one can be seen at night.', whiskey: 'A big lift, but clumsy while drunk.', weed: 'A lift and calm. Trades very well.',
+    wood: 'For torches, and boarding up later.', ducttape: 'Fixes a worn weapon or tool.', rope: 'For can alarms.', rags: 'For torches, firebombs and rag bandages.',
+    bottle: 'For firebombs.', gasoline: 'For firebombs.', cans: 'For can alarms.',
+    mixtape: 'A cassette with a hand-written label.', photo: 'Someone\'s family, smiling.', drawing: 'A kid drew their house and the sun.',
+    cassette: 'Music on the go. Runs on AA batteries.', boombox: 'Loud. Runs on D batteries.', pocketpixel: 'A handheld game. Runs on AA batteries.',
+    cbradio: 'Talk to other survivors. Raiders can listen too.', camera: 'An instant photo of someone becomes a keepsake.', vhs: 'Needs a TV with power.',
+    cards: 'Worthless now, but some people trade for them.', batteriesAA: 'Power for the cassette player and the Pocket Pixel.', quarters: 'Worthless now.',
+    canalarm: 'Rattles when something walks into it.', torch: 'Light for 2 hours. Fire scares some of them off.', firebomb: 'A fire trap, or thrown fire. Very loud.'
+  };
+  // the first recipes (items.md; spec 002, 10). parts: [item, how many] used up; tools: kept. where: can't be made in town.
+  var RECIPES = [
+    { id: 'torch', name: 'Torch', parts: [['rags', 1], ['wood', 1]], tools: ['lighter'], makes: 'torch' },
+    { id: 'weaponFix', name: 'Weapon fix', parts: [['ducttape', 1]], fix: 2, text: 'Puts 2 wear marks back on a weapon or tool.' },
+    { id: 'nailBat', name: 'Nail bat', parts: [['bat', 1]], tools: ['hammer'], makes: 'nailbat', text: 'Hits harder. Wears the bat faster.' },
+    { id: 'canAlarm', name: 'Can alarm', parts: [['cans', 3], ['rope', 1]], makes: 'canalarm' },
+    { id: 'firebomb', name: 'Firebomb', parts: [['bottle', 1], ['gasoline', 1], ['rags', 1]], makes: 'firebomb' },
+    { id: 'ragBandage', name: 'Rag bandage', parts: [['rags', 1], ['water', 1]], makes: 'ragbandage' },
+    { id: 'gardenPlot', name: 'Garden plot', where: 'Built at your hideout.', text: 'Plant seed packets in spring and summer.' },
+    { id: 'willowTea', name: 'Willow bark tea', where: 'Needs willow bark from the woods.', text: 'A weak painkiller.' },
+    { id: 'yarrow', name: 'Yarrow poultice', where: 'Needs yarrow from the fields.', text: 'A weak bleeding stop.' }
+  ];
+  RECIPES.forEach(function (r) { r.parts = r.parts || []; r.tools = r.tools || []; if (!r.text && r.makes) r.text = TEXT[r.makes]; });
   var ITEMS = {};
   LIST.forEach(function (r) {
     var o = Object.assign({ id: r[0], name: r[1], kind: r[2], slots: r[3] }, r[4] || {});
     o.stack = STACK[o.kind];
+    o.short = SHORT[o.id] || o.name; o.text = TEXT[o.id] || '';
+    if (CELLS[o.id]) { o.cell = CELLS[o.id][0]; o.hours = CELLS[o.id][1]; }
+    // a wear mark: melee weapons and the tools that wear when you force a lock (spec 002, 7 and 8)
+    o.wears = o.wears || (o.id === 'crowbar' || o.id === 'hammer' ? 'slow' : null);
+    o.wearMark = !!(o.wears && !o.gun);
     ITEMS[o.id] = o;
   });
   // how much hunger a meal's worth is (a can of beans), for the food budget (spec 002, 6)
   var MEAL = 40;
-  window.LAI = { ITEMS: ITEMS, STACK: STACK, MEAL: MEAL };
+  window.LAI = { ITEMS: ITEMS, STACK: STACK, MEAL: MEAL, RECIPES: RECIPES };
 })();
 
 </script>
@@ -2973,9 +3252,388 @@ LA.streetSign=function(g,dy,on,vac){
 })();
 
 </script>
+<script>/* bag.js */
+// Life After: the Bag (L) with its items and the Recipes page (spec 002, 8, 9 and 10), drawn from mockup 07 bag v2
+// (the bag) and mockup 09 notebook v1 (the Recipes page, which the Notebook shares). Both on the cardboard surface.
+// The rules for what each item does live here too: eating, using, equipping, wearing a bag, reading, dropping, the
+// lights and crafting. game.js hands in what they need (C) and gets back the two screens. window.LAS.
+//
+//   LAS.bag(C)       {screen, rules}: the Bag screen, and its rules for the checks
+//   LAS.recipes(C)   the Recipes page: {draw(top, st), press(k, st), list(), ready(r), make(r)} (also the Notebook's)
+//   LAS.tabs(C, names, on, l, r)   the header with the pages as tabs, and the clock line under it
+(function () {
+  var LAS = window.LAS = window.LAS || {};
+  var P = LA.P, R = LA.R, px = LA.px, K = P.kraft, U = LAU, IT = LAI.ITEMS;
+  var F8 = U.F8, F16 = U.F16, F12 = U.F12, PAPER = '#ece6d8', PAPERD = '#d2ccbe';
+  function wrap(t, font, w) { U.g.font = font; return LA.wrap(U.g, t, w); }
+  function cap1(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  // ---- the header: <L, the pages as tabs, R>, and "Clock stopped · Day 3 · 7:40 AM" under it (mockups 07, 08, 09) ----
+  LAS.tabs = function (C, names, on, l, r) {
+    var g = U.g, W = U.W;
+    R(g, P.card, 0, 0, W, 20); R(g, '#4e5854', 0, 20, W, 1);
+    U.text('<L', 4, 6, F8, P.dim); U.text('R>', W - 20, 6, F8, P.dim);
+    if (l) U.hit(0, 0, 30, 21, l); if (r) U.hit(W - 30, 0, 30, 21, r);
+    g.font = F8; var tw = 0; names.forEach(function (t) { tw += g.measureText(t).width + 16; });
+    var tx = Math.round((W - tw + 6) / 2);
+    names.forEach(function (t, i) {
+      var w = Math.round(g.measureText(t).width) + 10, o = i === on;
+      R(g, o ? P.cardHi : P.card, tx, 3, w, 15); if (o) R(g, P.cyan, tx, 16, w, 2);
+      U.text(t, tx + 5, 7, F8, o ? P.warm : P.dim);
+      (function (i) { U.hit(tx, 0, w, 21, function () { if (i < on && l) l(); else if (i > on && r) r(); }); })(i);
+      tx += w + 6;
+    });
+    var run = C.run(), cl = 'Clock stopped · Day ' + run.clock.day + ' · ' + C.clockText(run.clock.min);
+    U.center(cl, 23, F12, P.dim);
+  };
+  function button(g, x, y, t, on, dim) {
+    g.font = F8; var w = Math.round(g.measureText(t).width) + 14;
+    R(g, 'rgba(60,40,20,.35)', x + 1, y + 1, w, 15); R(g, on ? '#e2c48e' : K[0], x, y, w, 15); R(g, K[3], x, y + 14, w, 1);
+    if (on) { g.strokeStyle = P.cyan; g.lineWidth = 2; g.strokeRect(x - 1, y - 1, w + 2, 17); }
+    U.text(t, x + 7, y + 4, F8, dim ? '#7a5a40' : P.marker);
+    return w;
+  }
+  function tape(g, x, y, w, h) { LA.tape(g, x, y, w, h); }
+
+  // ================= the Recipes page (shared by the Bag and the Notebook) =================
+  LAS.recipes = function (C) {
+    var RP = {};
+    RP.list = function () { var known = C.run().surv.recipes; return LAI.RECIPES.filter(function (r) { return known.indexOf(r.id) >= 0; }); };
+    // things a weapon fix can mend: worn weapons and tools that show a wear mark
+    RP.worn = function () { return C.bag().items.filter(function (it) { return IT[it.id].wearMark && it.w != null && it.w < 100; }); };
+    // each part as a chip: [label, have, need]; need 0 = a tool you keep
+    RP.chips = function (r) {
+      var plain = function (id) { return IT[id].name.replace(/ \(.*\)$/, ''); };
+      var out = r.parts.map(function (p) { return { label: IT[p[0]].short, plain: plain(p[0]), have: C.count(p[0]), need: p[1] }; });
+      r.tools.forEach(function (t) { out.push({ label: plain(t), plain: plain(t), have: C.has(t) ? 1 : 0, need: 0 }); });
+      if (r.fix) out.push({ label: 'Something worn', plain: 'worn weapon or tool', have: RP.worn().length ? 1 : 0, need: 0 });
+      return out;
+    };
+    RP.ready = function (r) { return !r.where && RP.chips(r).every(function (c) { return c.need ? c.have >= c.need : c.have > 0; }); };
+    RP.missing = function (r) {
+      if (r.where) return r.where;
+      return 'Missing: ' + RP.chips(r).filter(function (c) { return c.need ? c.have < c.need : !c.have; }).map(function (c) {
+        return c.need ? (c.need - c.have) + ' ' + c.plain.toLowerCase() : (/^[aeiou]/i.test(c.plain) ? 'an ' : 'a ') + c.plain.toLowerCase();
+      }).join(', ');
+    };
+    RP.uses = function (r) {
+      return 'Uses ' + r.parts.map(function (p) { return (p[1] === 1 && C.count(p[0]) === 1 ? 'your ' : '') + p[1] + ' ' + IT[p[0]].short.toLowerCase(); }).join(', ');
+    };
+    // make it: a small craft takes 15 minutes, half with Steady Hands (spec 002, 3 and 10)
+    RP.make = function (r, target) {
+      if (!RP.ready(r)) { U.toast(RP.missing(r) + '.'); return false; }
+      if (r.fix && !target) {
+        var worn = RP.worn();
+        if (worn.length > 1) {
+          var ch = worn.map(function (it) { return { label: IT[it.id].short + ' (' + Math.ceil(it.w / 25) + ' of 4)', run: function () { C.closeAsk(); RP.make(r, it); } }; });
+          ch.push({ label: 'Not yet', no: true, run: function () { C.closeAsk(); } });
+          C.choose('Fix which one?', ch, ch.length - 1);
+          return false;
+        }
+        target = worn[0];
+      }
+      var min = C.halve(15, C.trait('steadyHands')), b = C.bag(), from = null;
+      r.parts.forEach(function (p) {
+        for (var k = 0; k < p[1]; k++) {
+          for (var i = b.items.length - 1; i >= 0; i--) if (b.items[i].id === p[0]) {
+            var it = b.items[i]; if (r.makes === 'nailbat' && p[0] === 'bat') from = it;
+            if (--it.n <= 0) b.items.splice(i, 1); break;
+          }
+        }
+      });
+      C.pass(min);
+      if (r.fix) { target.w = Math.min(100, target.w + 25 * r.fix); U.toast('The ' + IT[target.id].short.toLowerCase() + ' is good for a while longer.'); }
+      else {
+        var made = { id: r.makes, n: 1 };
+        if (from) { if (from.w != null) made.w = from.w; if (from.hand) made.hand = 1; }
+        if (r.makes === 'torch') made.charge = IT.torch.burn;
+        if (!C.give(made)) { C.dropItem(made); U.toast('You made a ' + IT[r.makes].short.toLowerCase() + '. No room, so it\'s at your feet.'); }
+        else U.toast('You made a ' + IT[r.makes].short.toLowerCase() + '. (' + min + ' min)');
+      }
+      C.save(); return true;
+    };
+    function cardH(r, w) { var gl = wrap(r.text || '', F12, w - 16); return 12 + 11 + (r.where ? 0 : 16) + gl.length * 11 + (RP.ready(r) ? 20 : 14) + 4; }
+    // the cards, as mockup 09's Recipes page: lit white with a Make button when you can, kraft with the missing parts in red when not
+    RP.draw = function (top, st, bottom) {
+      var g = U.g, W = U.W, list = RP.list(), INK = P.marker, RED = P.markR;
+      bottom = bottom || U.H - 16;
+      LA.cardboard(g, 4, top - 3, W - 8, bottom - top + 3);
+      U.text('RECIPES I KNOW', 12, top + 5, F8, RED);
+      var nr = list.filter(RP.ready).length, ct = list.length + ' known · ' + nr + ' ready';
+      U.text(ct, W - 12 - U.width(ct, F12), top + 3, F12, INK);
+      if (st.sel >= list.length) st.sel = Math.max(0, list.length - 1);
+      var x = 10, w = W - 20, y0 = top + 18, room = bottom - 4 - y0, hs = list.map(function (r) { return cardH(r, w); }), ys = [], yy = 0;
+      hs.forEach(function (h) { ys.push(yy); yy += h + 6; });
+      st.off = st.off || 0;
+      if (ys[st.sel] - st.off < 0) st.off = ys[st.sel];
+      if (ys[st.sel] + hs[st.sel] - st.off > room) st.off = ys[st.sel] + hs[st.sel] - room;
+      st.off = Math.max(0, Math.min(st.off, Math.max(0, yy - 6 - room)));
+      if (!list.length) { U.text('No recipes yet.', 14, y0 + 4, F16, INK); return; }
+      g.save(); g.beginPath(); g.rect(4, y0 - 3, W - 8, room + 6); g.clip();
+      list.forEach(function (r, i) {
+        var y = y0 + ys[i] - st.off, h = hs[i], ready = RP.ready(r), on = i === st.sel;
+        if (y > bottom || y + h < y0 - 4) return;
+        R(g, 'rgba(60,40,20,.35)', x + 2, y + 2, w, h); R(g, ready ? PAPER : K[0], x, y, w, h); R(g, ready ? PAPERD : K[2], x, y + h - 1, w, 1); R(g, ready ? PAPERD : K[2], x + w - 1, y, 1, h);
+        if (on) { g.strokeStyle = P.cyan; g.lineWidth = 2; g.strokeRect(x - 1, y - 1, w + 2, h + 2); R(g, P.cyan, x - 6, y + 5, 3, 7); px(g, P.cyan, x - 3, y + 8); }
+        U.text(r.name.toUpperCase(), x + 6, y + 5, F8, RED);
+        var kind = r.where ? 'Not in town' : 'Small craft · ' + C.halve(15, C.trait('steadyHands')) + ' min';
+        U.text(kind, x + w - 6 - U.width(kind, F12), y + 3, F12, INK);
+        var cy = y + 17;
+        if (!r.where) {
+          var cx = x + 6;
+          RP.chips(r).forEach(function (c) {
+            var have = c.need ? c.have >= c.need : c.have > 0, t = c.need ? c.label + ' ' + Math.min(c.have, c.need) + '/' + c.need : c.label, cw = Math.round(U.width(t, F12)) + 14;
+            if (cx + cw > x + w - 4) { cx = x + 6; cy += 15; }
+            R(g, have ? '#e2c48e' : '#e8cfc4', cx, cy, cw, 13); R(g, have ? K[2] : RED, cx, cy + 12, cw, 1);
+            if (have) { R(g, INK, cx + 3, cy + 7, 2, 1); R(g, INK, cx + 4, cy + 8, 1, 1); R(g, INK, cx + 5, cy + 4, 1, 4); R(g, INK, cx + 6, cy + 3, 1, 2); }
+            else { g.strokeStyle = RED; g.lineWidth = 1; g.beginPath(); g.moveTo(cx + 2.5, cy + 3.5); g.lineTo(cx + 7.5, cy + 8.5); g.moveTo(cx + 7.5, cy + 3.5); g.lineTo(cx + 2.5, cy + 8.5); g.stroke(); }
+            U.text(t, cx + 10, cy, F12, have ? INK : RED); cx += cw + 4;
+          });
+          cy += 15;
+        }
+        wrap(r.text || '', F12, w - 16).forEach(function (t, k) { U.text(t, x + 6, cy + k * 11, F12, INK); });
+        if (ready) {
+          var by = y + h - 20, bw = button(g, x + 6, by, 'MAKE', on);
+          U.text(RP.uses(r), x + 6 + bw + 8, by + 2, F12, INK);
+          (function (r, i) { U.hit(x + 6, by, bw, 15, function () { if (st.sel === i) RP.make(r); else st.sel = i; }); })(r, i);
+        } else { var miss = RP.missing(r); U.text(miss, x + w - 6 - U.width(miss, F12), y + h - 14, F12, RED); }
+        (function (i) { U.hits.splice(ready ? U.hits.length - 1 : U.hits.length, 0, { x: x, y: Math.max(y, y0 - 3), w: w, h: h, fn: function () { st.sel = i; } }); })(i);
+      });
+      g.restore();
+      if (st.off > 0) U.text('▲', W - 18, y0 - 2, F8, INK);
+      if (st.off < yy - 6 - room) U.text('▼', W - 18, bottom - 10, F8, INK);
+    };
+    RP.press = function (k, st) {
+      var list = RP.list(); if (!list.length) return false;
+      if (k === 'up') { st.sel = (st.sel - 1 + list.length) % list.length; return true; }
+      if (k === 'down') { st.sel = (st.sel + 1) % list.length; return true; }
+      if (k === 'a') { RP.make(list[st.sel]); return true; }
+      return false;
+    };
+    return RP;
+  };
+
+  // ================= the Bag =================
+  LAS.bag = function (C) {
+    var RP = LAS.recipes(C), st = { page: 'bag', cur: 0, focus: 'grid', btn: 0, rec: { sel: 0 } };
+    var rules = {};
+
+    // ---- what an item does (spec 002, 8 and 9) ----
+    function canTool() { return C.has('canopener') ? 'canopener' : C.has('knife') ? 'knife' : null; }
+    // eating takes 10 minutes; a can needs the can opener (10 minutes) or a knife (20 minutes, a noise ring of 3, part C)
+    rules.eatTime = function (it) { var d = IT[it.id]; return d.can ? (canTool() === 'knife' ? 20 : 10) : 10; };
+    rules.eat = function (it) {
+      var d = IT[it.id], n = C.run().surv.needs;
+      if (d.can && !canTool()) { U.toast('You need a can opener or a knife to open it.'); return false; }
+      var min = rules.eatTime(it);
+      C.takeItem(it); C.pass(min);
+      n.hunger = Math.min(100, n.hunger + d.food);
+      U.toast('You eat the ' + d.short.toLowerCase() + '. Hunger +' + d.food + '. (' + min + ' min)');
+      C.save(); return true;
+    };
+    // reading a how-to magazine or the field guide teaches its recipes: 30 minutes, 15 for the teacher (spec 002, 10)
+    rules.read = function (it) {
+      var d = IT[it.id], known = C.run().surv.recipes, fresh = (d.teaches || []).filter(function (r) { return known.indexOf(r) < 0; });
+      if (!fresh.length) { U.toast('Nothing new in it.'); return false; }
+      var min = C.run().surv.job === 'teacher' ? 15 : 30;
+      C.pass(min);
+      fresh.forEach(function (r) { known.push(r); });
+      var names = fresh.map(function (id) { return LAI.RECIPES.filter(function (r) { return r.id === id; })[0].name.toLowerCase(); });
+      U.toast('You learn the ' + names.join(' and the ') + '. (' + min + ' min)', 3000);
+      C.save(); return true;
+    };
+    rules.equip = function (it) { C.bag().items.forEach(function (o) { delete o.hand; }); it.hand = 1; C.save(); };
+    rules.unequip = function (it) { delete it.hand; C.save(); };
+    // wearing a found bag: the old one comes off into your slots, if everything still fits
+    rules.wear = function (it) {
+      var b = C.bag(), old = b.worn, cap = b.pockets + IT[it.id].bag, after = C.used() - IT[it.id].slots + (old ? IT[old].slots : 0);
+      if (after > cap) { U.toast('Not enough room to swap bags. Drop something first.'); return false; }
+      b.items.splice(b.items.indexOf(it), 1); b.worn = it.id;
+      if (old) b.items.push({ id: old, n: 1 });
+      U.toast('You put on the ' + IT[it.id].short.toLowerCase() + '.'); C.save(); return true;
+    };
+    rules.drop = function (it) {
+      var b = C.bag(), i = b.items.indexOf(it); if (i < 0) return false;
+      b.items.splice(i, 1); delete it.hand;
+      if (it.id === 'flashlight' && C.lights().flash) C.lights().set('flash', false);
+      if (it.id === 'torch' && it.lit) { delete it.lit; C.lights().set('torch', false); }
+      C.dropItem(it); U.toast('You leave the ' + IT[it.id].short.toLowerCase() + ' here.'); C.save(); return true;
+    };
+    rules.use = function (it) {
+      var d = IT[it.id];
+      if (d.kind === 'med') { U.toast('You\'re not hurt.'); return false; }
+      return false;
+    };
+    // a torch burns 2 hours once lit and needs the lighter; only one light at a time
+    rules.light = function (it) {
+      var L = C.lights();
+      if (it.id === 'flashlight') { L.toggleFlash(); return true; }
+      if (it.lit) { delete it.lit; L.set('torch', false); U.toast('You put the torch out.'); C.save(); return true; }
+      if (!C.has('lighter')) { U.toast('You need a lighter.'); return false; }
+      C.bag().items.forEach(function (o) { delete o.lit; }); it.lit = 1; L.set('torch', true); U.toast('The torch catches.'); C.save(); return true;
+    };
+    rules.craftFor = function (it) {
+      var list = RP.list(), i = list.findIndex(function (r) { return r.parts.some(function (p) { return p[0] === it.id; }) || r.tools.indexOf(it.id) >= 0 || r.fix && IT[it.id].wearMark; });
+      if (i < 0) { U.toast('No recipe you know uses it.'); return false; }
+      st.page = 'recipes'; st.rec.sel = i; st.rec.off = null; st.focus = 'grid'; return true;
+    };
+    // the buttons on an item's card, in the order the mockup shows them (the main action first, Drop last)
+    rules.actions = function (it) {
+      var d = IT[it.id], out = [];
+      if (d.food) out.push(['EAT', rules.eat]);
+      if (d.kind === 'med') out.push(['USE', rules.use]);
+      if (d.kind === 'weapon') out.push(it.hand ? ['PUT AWAY', rules.unequip] : ['EQUIP', rules.equip]);
+      if (it.id === 'flashlight') out.push([C.lights().flash ? 'TURN OFF' : 'TURN ON', rules.light]);
+      if (it.id === 'torch') out.push([it.lit ? 'PUT OUT' : 'LIGHT', rules.light]);
+      if (d.teaches) out.push(['READ', rules.read]);
+      if (d.kind === 'bag') out.push(['WEAR', rules.wear]);
+      if (d.kind === 'part' || it.id === 'bat' || (d.wearMark && it.w != null && it.w < 100)) out.push(['CRAFT', rules.craftFor]);
+      out.push(['DROP', rules.drop]);
+      return out;
+    };
+    function kindName(d) {
+      return { food: 'Food', med: 'Medicine', weapon: 'Weapon', ammo: 'Ammo', tool: 'Tool', bag: 'Bag', part: 'Crafting part', keep: 'Keepsake', find: 'Find', key: 'Key' }[d.kind] ||
+        (['cigarettes', 'whiskey', 'weed'].indexOf(d.id) >= 0 ? 'Vice' : 'Supplies');
+    }
+    rules.describe = function (it) {
+      var d = IT[it.id], out = [];
+      if (d.food) {
+        out.push((d.id === 'spoiled' ? 'It smells off' : d.food >= 40 ? 'A solid meal' : d.food >= 20 ? 'A light meal' : 'A snack') + ': Hunger +' + d.food + '.');
+        if (d.can) { var tl = canTool(); out.push(tl === 'canopener' ? 'Opening it takes 10 minutes with your can opener.' : tl === 'knife' ? 'Opening it with your knife takes 20 minutes, and it\'s noisy.' : 'You need a can opener or a knife to open it.'); }
+        if (d.keeps && it.made != null) { var left = d.keeps - (C.run().clock.day - it.made); out.push('Goes stale in ' + left + ' day' + (left === 1 ? '' : 's') + '.'); }
+      } else if (it.id === 'key') out.push('Opens ' + (it.name || 'a lock').replace(/^Key: /, '') + '.');
+      else if (it.id === 'carkeys') out.push('For the ' + C.carLabel(it) + '.');
+      else if (d.teaches) {
+        var known = C.run().surv.recipes, fresh = d.teaches.filter(function (r) { return known.indexOf(r) < 0; });
+        out.push(fresh.length ? 'Reading it takes ' + (C.run().surv.job === 'teacher' ? 15 : 30) + ' minutes and teaches you a recipe.' : 'You know everything in it.');
+      } else if (d.text) out.push(d.text);
+      if (d.cell === 'batteriesD' && it.id === 'flashlight') out.push('Batteries: ' + Math.ceil((it.charge || 0) / 60) + ' h left.' + (C.lights().flash ? ' It\'s on.' : ''));
+      if (it.id === 'torch') out.push(Math.ceil((it.charge == null ? IT.torch.burn : it.charge) / 60 * 2) / 2 + ' h left to burn.' + (it.lit ? ' It\'s lit.' : ''));
+      if (d.wearMark) out.push('Wear: ' + Math.ceil((it.w == null ? 100 : it.w) / 25) + ' of 4 marks left.');
+      if (d.gun) out.push('Rounds carried: ' + C.count(d.ammo) + '.');
+      if (it.hand) out.push('In your hand.');
+      return out;
+    };
+    rules.kindLine = function (it) { var d = IT[it.id]; return kindName(d) + ' · ' + d.slots + ' slot' + (d.slots > 1 ? 's' : '') + (d.stack > 1 ? ' · stacks to ' + d.stack : ''); };
+
+    // ---- the grid's layout: pockets in rows of 4, the worn bag's rows under them; squares shrink to fit the screen ----
+    function lay() {
+      var b = C.bag(), n = b.pockets, bn = b.worn ? IT[b.worn].bag : 0, pr = Math.ceil(n / 4), br = Math.ceil(bn / 4), H = U.H;
+      var L = StudioSlots.layout(b.items.map(function (it) { return IT[it.id].slots; }), bn ? [n, bn] : [n], 4);
+      var py = 35, sizes = [[30, 4], [28, 4], [26, 3], [24, 3], [22, 3], [20, 2]], s = 20, gap = 2, ph = 0, by = 0;
+      for (var i = 0; i < sizes.length; i++) {
+        s = sizes[i][0]; gap = sizes[i][1];
+        by = py + 20 + pr * (s + gap) - gap + 8;
+        ph = (br ? by + 14 + br * (s + gap) - gap : by - 8) + 8 - py;
+        ph = Math.max(ph, (br ? by + 14 : py + 20 + s + 6) - py + 56);
+        if (py + ph + 6 + 64 + 16 <= H) break;
+      }
+      var gx = 10, cells = L.cells.map(function (c, k) {
+        var inBag = c.group === 1, row = inBag ? c.y - pr : c.y;
+        return { x: gx + c.x * (s + gap), y: (inBag ? by + 14 : py + 20) + row * (s + gap) };
+      });
+      return { L: L, s: s, gap: gap, py: py, ph: ph, by: by, br: br, pr: pr, gx: gx, cells: cells, rx: gx + 4 * (s + gap) + 6 };
+    }
+    function picked(G) { var c = G.L.cells[st.cur]; return c && c.item >= 0 ? C.bag().items[c.item] : null; }
+    function slot(g, x, y, w, s, it) {
+      R(g, 'rgba(60,40,20,.35)', x + 1, y + 1, w, s); R(g, it ? '#e2c48e' : K[2], x, y, w, s);
+      R(g, K[3], x, y + s - 1, w, 1); R(g, K[3], x + w - 1, y, 1, s); R(g, K[0], x, y, w, 1); R(g, K[0], x, y, 1, s);
+      if (!it) { for (var i = x + 3; i < x + w - 3; i += 3) { px(g, K[3], i, y + 3); px(g, K[3], i, y + s - 4); } return; }
+      var d = IT[it.id];
+      LAIC.draw(g, it.id, x + ((w - 20) >> 1), y + Math.max(1, (s - 20) >> 1) - (s >= 26 ? 2 : 0));
+      if (it.n > 1) { var t = 'x' + it.n; U.text(t, x + w - U.width(t, F12) - 2, y + s - 11, F12, P.marker); }
+      var marks = d.wearMark ? Math.ceil((it.w == null ? 100 : it.w) / 25) : it.id === 'flashlight' ? Math.ceil((it.charge || 0) / 120) : -1;
+      if (marks >= 0) for (var k = 0; k < 4; k++) R(g, k < marks ? P.marker : K[3], x + 3 + k * 4, y + s - 4, 3, 2);
+      if (it.hand) { R(g, P.markR, x + w - 6, y + 2, 4, 4); }
+      if (it.lit || it.id === 'flashlight' && C.lights().flash) { R(g, '#ffd070', x + 2, y + 2, 3, 3); }
+    }
+    function drawBagPage() {
+      var g = U.g, W = U.W, H = U.H, G = lay(), b = C.bag(), s = G.s, INK = P.marker, RED = P.markR;
+      if (st.cur >= G.L.cells.length) st.cur = Math.max(0, G.L.cells.length - 1);
+      st.cur = StudioSlots.home(G.L, st.cur);
+      LA.cardboard(g, 4, G.py, W - 8, G.ph); tape(g, W - 30, G.py - 2, 20, 5);
+      U.text('POCKETS', G.gx, G.py + 8, F8, RED); if (G.gx + 62 + U.width(b.pockets + ' slots', F12) < G.rx - 4) U.text(b.pockets + ' slots', G.gx + 62, G.py + 6, F12, INK);
+      if (G.br) { var bl = IT[b.worn].short.toUpperCase(); U.text(bl, G.gx, G.by + 2, F8, RED); U.text('+' + IT[b.worn].bag, G.gx + U.width(bl, F8) + 6, G.by, F12, INK); }
+      // the squares: a two-square thing in one row is one wide square
+      G.L.cells.forEach(function (c, k) {
+        var p = G.cells[k], it = c.item >= 0 ? b.items[c.item] : null;
+        if (it && !c.first) { var f = G.L.first[c.item]; if (G.L.cells[f].y === c.y) return; }
+        var wide = it && c.first && IT[it.id].slots > 1 && G.L.cells[k + 1] && G.L.cells[k + 1].y === c.y;
+        var w = wide ? s * 2 + G.gap : s;
+        if (it && !c.first) { g.globalAlpha = 0.5; slot(g, p.x, p.y, w, s, it); g.globalAlpha = 1; }
+        else slot(g, p.x, p.y, w, s, it);
+        var on = st.page === 'bag' && StudioSlots.home(G.L, st.cur) === k;
+        if (on) { g.strokeStyle = P.cyan; g.lineWidth = 2; g.strokeRect(p.x - 1, p.y - 1, w + 2, s + 2); }
+        U.hit(p.x, p.y, w, s, function () { if (st.cur === k && it) { st.focus = 'card'; st.btn = 0; } else { st.cur = k; st.focus = 'grid'; } });
+      });
+      // the right column: in hand, slots used, walk speed (mockup 07)
+      var rx = G.rx, rw = W - 8 - rx, hand = b.items.filter(function (it) { return it.hand; })[0];
+      U.text('IN HAND', rx, G.py + 8, F8, RED);
+      R(g, 'rgba(60,40,20,.35)', rx + 1, G.py + 21, rw - 2, s); R(g, hand ? '#e2c48e' : K[2], rx, G.py + 20, rw - 4, s);
+      if (hand) { LAIC.draw(g, hand.id, rx + 2, G.py + 20 + ((s - 20) >> 1)); var hl = wrap(IT[hand.id].short, F12, rw - 30); hl.slice(0, 2).forEach(function (t, k) { U.text(t, rx + 24, G.py + 20 + (hl.length > 1 ? 3 : 8) + k * 10, F12, INK); }); }
+      else U.text('Nothing', rx + 6, G.py + 20 + (s >> 1) - 6, F12, INK);
+      var ys = G.br ? G.by + 14 : G.py + 20 + s + 6;
+      U.text('Slots', rx, ys, F12, INK); U.text(C.used() + ' of ' + C.cap(), rx, ys + 11, F12, INK);
+      U.text('Walk', rx, ys + 28, F12, INK); U.text((C.slow() ? 2 : 1) + ' min', rx, ys + 39, F12, INK);
+      // the picked item's card, with its actions as buttons
+      var it = picked(G), cy = G.py + G.ph + 6, ch = H - 16 - cy;
+      LA.cardboard(g, 4, cy, W - 8, ch);
+      if (!it) { U.text('An empty slot.', 12, cy + 8, F16, INK); return; }
+      var d = IT[it.id];
+      LAIC.draw(g, it.id, 10, cy + 4);
+      var title = d.short.toUpperCase(); if (U.width(title, F8) > W - 46) U.text(d.short, 32, cy + 3, F16, RED); else U.text(title, 32, cy + 7, F8, RED);
+      U.text(rules.kindLine(it), 32, cy + 16, F12, INK);
+      var body = []; rules.describe(it).forEach(function (l) { body = body.concat(wrap(l, F16, W - 28)); });
+      var acts = rules.actions(it), btY = cy + ch - 22, maxL = Math.max(0, Math.floor((btY - 2 - (cy + 28)) / 13));
+      body.slice(0, maxL).forEach(function (t, k) { U.text(t, 12, cy + 28 + k * 13, F16, INK); });
+      if (st.btn >= acts.length) st.btn = acts.length - 1;
+      var bx = 12;
+      acts.forEach(function (a, i) {
+        var on = st.focus === 'card' && st.btn === i, w = button(g, bx, btY, a[0], on);
+        (function (i, x0) { U.hit(x0, btY, w, 15, function () { st.focus = 'card'; st.btn = i; runAct(); }); })(i, bx);
+        bx += w + 10;
+      });
+    }
+    function runAct() { var G = lay(), it = picked(G); if (!it) { st.focus = 'grid'; return; } var a = rules.actions(it)[st.btn]; if (!a) return; var keep = st.page; a[1](it); if (st.page === keep) st.focus = 'grid'; }
+    function close() { st.focus = 'grid'; C.go('map'); }
+    function toRecipes() { st.page = 'recipes'; st.focus = 'grid'; }
+    function toBag() { st.page = 'bag'; }
+    var screen = {
+      enter: function (page) { st.page = page || 'bag'; st.focus = 'grid'; st.btn = 0; },
+      draw: function () {
+        var g = U.g; R(g, '#101416', 0, 0, U.W, U.H);
+        // the pages in the bible's order (Bag): Recipes, your bag, then each companion's bag (none in this slice)
+        LAS.tabs(C, ['RECIPES', 'BAG'], st.page === 'bag' ? 1 : 0, st.page === 'bag' ? toRecipes : null, st.page === 'recipes' ? toBag : null);
+        if (st.page === 'bag') { drawBagPage(); U.help(st.focus === 'card' ? 'A pick   B back' : 'A use   B back   L/R page'); }
+        else { RP.draw(39, st.rec); U.help('A make   B back   L/R page'); }
+      },
+      press: function (k) {
+        if (k === 'start') { close(); return; }
+        if (st.page === 'recipes') {
+          if (k === 'b') close(); else if (k === 'r') toBag(); else RP.press(k, st.rec);
+          return;
+        }
+        var G = lay();
+        if (st.focus === 'card') {
+          var it = picked(G), n = it ? rules.actions(it).length : 0;
+          if (k === 'b' || k === 'up' || k === 'down') { st.focus = 'grid'; if (k !== 'b') st.cur = StudioSlots.move(G.L, st.cur, k); return; }
+          if (k === 'left') st.btn = (st.btn - 1 + n) % n; else if (k === 'right') st.btn = (st.btn + 1) % n; else if (k === 'a') runAct();
+          return;
+        }
+        if (k === 'b') close();
+        else if (k === 'l') toRecipes();
+        else if (k === 'a') { if (picked(G)) { st.focus = 'card'; st.btn = 0; } }
+        else if (k === 'up' || k === 'down' || k === 'left' || k === 'right') st.cur = StudioSlots.move(G.L, st.cur, k);
+      }
+    };
+    return { screen: screen, rules: rules, recipes: RP, st: st, lay: lay };
+  };
+})();
+
+</script>
 <script>/* game.js */
 // Life After: the title, a new world, the survivor builder, the party card, saves and the save code (spec 001),
-// and the town: two sections, the clock, day and night, searching and locks (spec 002, part B). window.LAG.
+// and the town: two sections, the clock, day and night, searching and locks, the Bag (src/bag.js) (spec 002, part B). window.LAG.
 (function () {
   var P = LA.P, R = LA.R, D = LAD, U = LAU;
   var F8 = U.F8, F16 = U.F16, F12 = U.F12;
@@ -2984,7 +3642,7 @@ LA.streetSign=function(g,dy,on,vac){
   U.g = g;
 
   // ================= saves (studio-bible/saves.md; spec 001, 8) =================
-  var VERSION = 2;
+  var VERSION = 3;
   var key = function (k) { return Studio.savePrefix('la.') + k; };   // dev.la.* on the Dev shelf
   var store = {
     get: function (k, d) { try { var v = localStorage.getItem(key(k)); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -3001,6 +3659,16 @@ LA.streetSign=function(g,dy,on,vac){
         run.v = 2; delete run.map; run.town = null; run.clock = { day: 1, min: 7 * 60 }; run.season = run.startSeason;
         // the job's flashlight comes with batteries in it
         if (run.surv && run.surv.bag) run.surv.bag.items.forEach(function (it) { if (it.id === 'flashlight' && it.charge == null) it.charge = 480; });
+      }
+      return { run: run, record: o.record };
+    },
+    // 3 (part B, the Bag): dropped items lie in piles, a torch can be lit, and the first weapon you carry is in your hand
+    3: function (o) {
+      var run = o.run;
+      if (run) {
+        run.v = 3;
+        if (run.town) { run.town.piles = run.town.piles || {}; run.town.torch = false; }
+        if (run.surv && run.surv.bag) { var w = run.surv.bag.items.filter(function (it) { return LAI.ITEMS[it.id] && LAI.ITEMS[it.id].kind === 'weapon'; })[0]; if (w && !run.surv.bag.items.some(function (it) { return it.hand; })) w.hand = 1; }
       }
       return { run: run, record: o.record };
     }
@@ -3186,8 +3854,10 @@ LA.streetSign=function(g,dy,on,vac){
     // the bag (Part B fills in the rest): pockets, and a bag from the job worn straight away
     var pockets = 4 + (B.good.indexOf('strongBack') >= 0 ? 2 : 0) - (B.bad.indexOf('badBack') >= 0 ? 2 : 0), worn = null, items = [];
     j.items.forEach(function (it) { if (D.ITEMS[it[0]].bag && !worn) worn = it[0]; else items.push(it[0] === 'flashlight' ? { id: it[0], n: it[1], charge: 480 } : { id: it[0], n: it[1] }); });
+    // the job's weapon starts in your hand (mockup 07: In hand)
+    var wpn = items.filter(function (it) { return D.ITEMS[it.id].kind === 'weapon'; })[0]; if (wpn) wpn.hand = 1;
     S.run = {
-      v: 2, seed: seed, typedSeed: !!W0.typed, preset: W0.preset, seasonPick: W0.season, season: season, startSeason: season,
+      v: 3, seed: seed, typedSeed: !!W0.typed, preset: W0.preset, seasonPick: W0.season, season: season, startSeason: season,
       clock: { day: 1, min: 7 * 60 },
       surv: {
         name: B.name, job: B.job, template: B.template, skills: sk, uses: uses, free: Object.assign({}, B.free),
@@ -3474,7 +4144,7 @@ LA.streetSign=function(g,dy,on,vac){
   function newTown() {
     var T0 = town(), w = T0.houses.wake, sv = S.run.surv;
     S.run.town = { sec: 'houses', inside: w.place, x: w.x, y: w.y, dir: 'down', spots: {}, locks: {}, bike: null, marks: {}, seen: {}, seenPlaces: {},
-      roads: { strip: sv.job === 'trucker' || hasItem('roadmap') }, flash: false, woke: false };
+      roads: { strip: sv.job === 'trucker' || hasItem('roadmap') }, flash: false, torch: false, piles: {}, woke: false };
   }
   var seenBits = {};
   function bits(id) {
@@ -3545,6 +4215,12 @@ LA.streetSign=function(g,dy,on,vac){
         if (fl.charge <= 0) { if (takeOne('batteriesD')) { fl.charge = 480; U.toast('New batteries in the flashlight.'); } else { S.run.town.flash = false; U.toast('The flashlight died.'); break; } }
       }
     }
+    // a lit torch burns down: 2 hours, then it's gone
+    if (S.run.town && S.run.town.torch) {
+      var tc = bag().items.filter(function (it) { return it.id === 'torch' && it.lit; })[0];
+      if (!tc) S.run.town.torch = false;
+      else { tc.charge = (tc.charge == null ? IT.torch.burn : tc.charge) - min; if (tc.charge <= 0) { bag().items.splice(bag().items.indexOf(tc), 1); S.run.town.torch = false; U.toast('The torch burns out.'); } }
+    }
     if (wasLight && darkness() > 0.05) note('dusk');
   }
   function newDay() {
@@ -3554,6 +4230,11 @@ LA.streetSign=function(g,dy,on,vac){
     bag().items.forEach(function (it) { var d = IT[it.id]; if (d.keeps && it.made != null && c.day - it.made >= d.keeps) { it.id = 'spoiled'; delete it.made; } });
   }
   function takeOne(id) { var b = bag(); for (var i = 0; i < b.items.length; i++) if (b.items[i].id === id) { if (--b.items[i].n <= 0) b.items.splice(i, 1); return true; } return false; }
+  // ---- piles (spec 002, 8): what you drop stays on that tile, in this section or inside this place ----
+  function pileKey(x, y) { var t = S.run.town; return t.sec + ':' + t.inside + ':' + x + ':' + y; }
+  function pileAt(x, y) { var p = S.run.town.piles[pileKey(x, y)]; return p && p.length ? p : null; }
+  function dropItem(it) { var t = S.run.town, k = pileKey(me.x, me.y); (t.piles[k] = t.piles[k] || []).push(it); }
+  function openPile(x, y) { var p = pileAt(x, y); if (!p) return false; lootSt = { list: p, title: 'ON THE GROUND', sel: 0, pile: pileKey(x, y) }; return true; }
   function clockText(m) { var hh = Math.floor(m / 60), mm = m % 60; return ((hh + 11) % 12 + 1) + ':' + (mm < 10 ? '0' : '') + mm + (hh < 12 ? ' AM' : ' PM'); }
   function trait(id) { var t = S.run.surv.traits; return t.good.indexOf(id) >= 0 || t.bad.indexOf(id) >= 0; }
   function halve(min, why) { return why ? Math.ceil(min / 2) : min; }
@@ -3621,7 +4302,7 @@ LA.streetSign=function(g,dy,on,vac){
   function vision() { return trait('nightOwl') ? 6 : trait('nearsighted') ? 2 : 4; }
   function lookAround() {
     var t = S.run.town; if (t.inside >= 0) return;
-    var k = darkness(), r = k > 0.5 ? vision() : 0;
+    var k = darkness(), r = k > 0.5 ? (t.torch ? Math.max(6, vision()) : vision()) : 0;
     if (!r) { for (var y = t.y - 8; y <= t.y + 8; y++) for (var x = t.x - 8; x <= t.x + 8; x++) see(x, y); return; }
     for (var y2 = t.y - r; y2 <= t.y + r; y2++) for (var x2 = t.x - r; x2 <= t.x + r; x2++) if ((x2 - t.x) * (x2 - t.x) + (y2 - t.y) * (y2 - t.y) <= r * r + 1) see(x2, y2);
     if (t.flash) { var d = StudioMove.DIRS[t.dir]; for (var s = 1; s <= 7; s++) for (var w = -Math.floor(s / 2); w <= Math.floor(s / 2); w++) see(t.x + d[0] * s + d[1] * w, t.y + d[1] * s + d[0] * w); }
@@ -3667,22 +4348,23 @@ LA.streetSign=function(g,dy,on,vac){
       save();
       if (!t.spots[s.id].length) { U.toast(s.kind === 'body' ? 'Nothing on them.' : 'Nothing in the ' + s.name.toLowerCase() + '.'); return; }
     } else if (!t.spots[s.id].length) { U.toast(s.kind === 'body' ? 'You already searched them.' : 'The ' + s.name.toLowerCase() + ' is empty.'); return; }
-    lootSt = { si: si, sel: 0 };
+    lootSt = { list: t.spots[s.id], title: s.name.toUpperCase(), sel: 0 };
   }
   function itemLabel(it) { var d = IT[it.id]; return (it.name || d.name) + (it.n > 1 ? ' ×' + it.n : '') + (it.w != null ? ' (' + Math.max(0, Math.round(it.w)) + '%)' : ''); }
-  function take(si, idx) {
-    var Sx = sec(), s = Sx.spots[si], list = S.run.town.spots[s.id], it = list[idx];
+  function take(list, idx) {
+    var Sx = sec(), it = list[idx];
     var n = give(it);
     if (!n) { U.toast('No room in your bag.'); note('full'); return false; }
     it.n -= n; if (it.n <= 0) list.splice(idx, 1);
+    for (var pk in S.run.town.piles) if (!S.run.town.piles[pk].length) delete S.run.town.piles[pk];
     else { U.toast('No room for the rest.'); note('full'); }
     if (it.id === 'carkeys' && n) U.toast('The keys go with the ' + Sx.props[it.car].label + '.');
     save(); return true;
   }
   function lootItems() {
-    var Sx = sec(), s = Sx.spots[lootSt.si], list = S.run.town.spots[s.id], out = [];
-    list.forEach(function (it, i) { out.push({ lines: [itemLabel(it)], a: function () { take(lootSt.si, i); if (!list.length) lootSt = null; } }); });
-    out.push({ lines: ['Take all'], red: true, a: function () { for (var i = list.length - 1; i >= 0; i--) if (!take(lootSt.si, i)) break; if (!list.length) lootSt = null; } });
+    var list = lootSt.list, out = [];
+    list.forEach(function (it, i) { out.push({ lines: [itemLabel(it)], a: function () { take(list, i); if (!list.length) lootSt = null; } }); });
+    out.push({ lines: ['Take all'], red: true, a: function () { for (var i = list.length - 1; i >= 0; i--) if (!take(list, i)) break; if (!list.length) lootSt = null; } });
     out.push({ lines: ['Leave'], a: function () { lootSt = null; } });
     return out;
   }
@@ -3724,22 +4406,28 @@ LA.streetSign=function(g,dy,on,vac){
   // ---- A on the map: search, open a lock, take the bike ----
   function act() {
     var t = S.run.town, Sx = sec(), p = here(), a = StudioMove.ahead(me), ax = a[0], ay = a[1];
+    if (openPile(ax, ay)) return;
+    if (!actAhead(t, Sx, p, ax, ay)) openPile(me.x, me.y);
+  }
+  // what's on the tile ahead: a bike, a search spot, a locked door. False when there's nothing there to do.
+  function actAhead(t, Sx, p, ax, ay) {
     if (p) {
-      var ins = p.inside; if (ax < 0 || ay < 0 || ax >= ins.W || ay >= ins.H) return;
+      var ins = p.inside; if (ax < 0 || ay < 0 || ax >= ins.W || ay >= ins.H) return false;
       var k = ay * ins.W + ax;
       if (bikeAt(p, ax, ay)) {
-        if (t.bike) { U.toast('Your bike. Ride it from the edge of town.'); return; }
+        if (t.bike) { U.toast('Your bike. Ride it from the edge of town.'); return true; }
         ask('Take the bike? You ride it between sections, and it waits where you leave it.', function () { t.bike = { sec: t.sec, place: p.id, taken: true }; U.toast('The bike is yours. Ride it from the edge of town.'); save(); }, 'Take it');
-        return;
+        return true;
       }
-      if (ins.spotAt[k]) { search(ins.spotAt[k] - 1); return; }
-      if (ins.doorAt[k]) { var L = ins.doors[ins.doorAt[k] - 1].lock; if (L >= 0 && !t.locks[Sx.locks[L].id]) lockMenu(L); }
-      return;
+      if (ins.spotAt[k]) { search(ins.spotAt[k] - 1); return true; }
+      if (ins.doorAt[k]) { var L = ins.doors[ins.doorAt[k] - 1].lock; if (L >= 0 && !t.locks[Sx.locks[L].id]) { lockMenu(L); return true; } }
+      return false;
     }
-    if (ax < 0 || ay < 0 || ax >= 60 || ay >= 60) return;
+    if (ax < 0 || ay < 0 || ax >= 60 || ay >= 60) return false;
     var k2 = ay * 60 + ax;
-    if (Sx.spotAt[k2]) { search(Sx.spotAt[k2] - 1); return; }
-    if (Sx.doorAt[k2]) { var pl = Sx.places[Sx.doorAt[k2] - 1]; if (pl.lock >= 0 && !t.locks[Sx.locks[pl.lock].id]) lockMenu(pl.lock); }
+    if (Sx.spotAt[k2]) { search(Sx.spotAt[k2] - 1); return true; }
+    if (Sx.doorAt[k2]) { var pl = Sx.places[Sx.doorAt[k2] - 1]; if (pl.lock >= 0 && !t.locks[Sx.locks[pl.lock].id]) { lockMenu(pl.lock); return true; } }
+    return false;
   }
 
   // ---- ambient life: a stray dog, crows on the poles, litter on the wind (art-style.md, Maps are alive) ----
@@ -3822,6 +4510,7 @@ LA.streetSign=function(g,dy,on,vac){
         var key = Sx.id + p.id; if (!insideCache[key]) insideCache[key] = LA.insideMap(Sx, p);
         mw = p.inside.W * T; mh = p.inside.H * T; cam = camFor(mw, mh); ox = -cam[0]; oy = -cam[1];
         g.drawImage(insideCache[key], ox, oy);
+        drawPiles(ox, oy, null);
         if (p.bike && bikeAt(p, p.bike.x, p.bike.y)) drawBike(ox + p.bike.x * T, oy + p.bike.y * T);
         drawMe(ox, oy);
       } else {
@@ -3832,7 +4521,7 @@ LA.streetSign=function(g,dy,on,vac){
       }
       // night (spec 002, 5): dark but readable, with pools of light at the neon, your own few tiles and the flashlight
       if (k > 0) {
-        var cxp = ox + me.px + 8, cyp = oy + me.py + 4, pools = [[cxp, cyp, (vision() + 0.5) * T]], cones = [];
+        var cxp = ox + me.px + 8, cyp = oy + me.py + 4, pools = [[cxp, cyp, ((t.torch ? Math.max(6, vision()) : vision()) + 0.5) * T]], cones = [];
         if (t.flash) { var ang = { right: 0, down: Math.PI / 2, left: Math.PI, up: -Math.PI / 2 }[me.dir]; cones.push([cxp, cyp, ang, 7.5 * T, 0.42]); }
         if (!p) Sx.props.forEach(function (q) { if (q.k === 'sign') pools.push([ox + q.x * T + 8, oy + q.y * T - 50, 34]); });
         if (!p) Sx.neon.forEach(function (n, i) { if (i && Math.abs(Sx.neon[i - 1].y - n.y) < 40 && Math.abs(Sx.neon[i - 1].x - n.x) < 60) return; pools.push([ox + n.x + 20, oy + n.y + 6, 30]); });
@@ -3854,7 +4543,7 @@ LA.streetSign=function(g,dy,on,vac){
       var hh2 = LA.hud(g, W, { portrait: portraitOf(sv, moodOf(n)), food: n.hunger, hp: n.health, rest: n.sleep, san: n.san, day: S.run.clock.day, clock: clockText(S.run.clock.min), season: S.run.season.toUpperCase(), seasonCol: { Spring: '#8aa850', Summer: '#c8a050', Fall: '#c87a3a', Winter: '#a8c4d0' }[S.run.season] });
       g.font = F12; var tab = (p ? p.name : Sx.name).toUpperCase(), tw = g.measureText(tab).width + 8;
       R(g, '#14181a', 3, hh2 + 1, tw, 11); R(g, '#4e5854', 3, hh2 + 11, tw, 1); U.text(tab, 7, hh2 + 1, F12, P.dim);
-      if (t.flash) { R(g, '#14181a', tw + 5, hh2 + 1, 40, 11); U.text('LIGHT ON', tw + 9, hh2 + 1, F12, P.warm); }
+      if (t.flash || t.torch) { R(g, '#14181a', tw + 5, hh2 + 1, 40, 11); U.text(t.torch ? 'TORCH LIT' : 'LIGHT ON', tw + 9, hh2 + 1, F12, P.warm); }
       U.hit(0, 0, W, H, function (x, y) { tapWalk(x - ox, y - oy); });
       if (lootSt) drawLoot();
       if (mapNote) { U.narrate(mapNote); U.hit(0, 0, W, H, function () { closeNote(); }); }
@@ -3867,8 +4556,8 @@ LA.streetSign=function(g,dy,on,vac){
       if (k === 'start') { mapMenu = 'menu'; menuSt.sel = 0; mv.held = []; return; }
       if (k === 'select') { U.toast("No one's with you."); return; }
       if (k === 'a' && !me.mv) { act(); return; }
-      // the bag and map screens are still to be drawn (bible, Screens): a short line for now
-      if (k === 'l') { U.toast('Bag: ' + used() + ' of ' + cap() + ' slots used' + (bag().worn ? ', wearing a ' + IT[bag().worn].name.toLowerCase() : ', pockets only') + '.'); return; }
+      // L opens the bag and stops the clock (spec 002, 8); the map screen (R) is still a short line for now
+      if (k === 'l') { mv.held = []; go('bag', 'bag'); return; }
       if (k === 'r') { var Sx = sec(), tt = S.run.town, seenN = Sx.places.filter(function (q) { return tt.seenPlaces[q.id]; }).length, lootN = Sx.places.filter(function (q) { return tt.marks[q.id] === 'looted'; }).length; U.toast(Sx.name + ': ' + seenN + ' places found, ' + lootN + ' looted.'); return; }
     },
     hold: function (dir, on) { if (mapMenu || mapNote || lootSt || S.ask) { mv.held = []; return; } mv.held = StudioMove.hold(mv.held, dir, on); }
@@ -3892,6 +4581,7 @@ LA.streetSign=function(g,dy,on,vac){
       list.push({ y: q.y * T + T, f: function () { LA.townProp(g, Sx, q, sx, sy, now, { night: k > 0.5, season: S.run.season, flick: q.text === 'MOTEL' ? flick.on : 1, flickVac: flick.vac }); } });
     });
     var b = t.bike; if (b && b.x != null && b.sec === t.sec) list.push({ y: b.y * T + T, f: function () { drawBike(ox + b.x * T, oy + b.y * T); } });
+    drawPiles(ox, oy, list);
     var d = L.dog; list.push({ y: d.py + T, f: function () { LA.dog(g, ox + d.px + 1, oy + d.py + 14, d.flip, d.mv ? Math.floor(d.f / 4) : (d.f >> 4) % 6 < 3 ? 0 : 4); } });
     list.push({ y: me.py + T + 0.5, f: function () { drawMe(ox, oy); } });
     list.sort(function (a, b2) { return a.y - b2.y; }).forEach(function (e) { e.f(); });
@@ -3902,12 +4592,26 @@ LA.streetSign=function(g,dy,on,vac){
     }
     L.crows.forEach(function (c) { LA.crow(g, ox + c.x, oy + c.y, c.fly ? Math.floor(c.fly / 6) : c.f, !!c.fly); });
   }
-  // usable things glow cyan (bible, Art): unsearched spots, doors to places not yet looted, a locked lock
+  // piles of dropped things: the top item's icon on the tile, on its shadow. list: draw back to front with the props
+  function drawPiles(ox, oy, list) {
+    var t = S.run.town, pre = t.sec + ':' + t.inside + ':';
+    for (var key in t.piles) {
+      if (key.indexOf(pre) !== 0 || !t.piles[key].length) continue;
+      var xy = key.slice(pre.length).split(':'), x = +xy[0], y = +xy[1], top = t.piles[key][t.piles[key].length - 1];
+      (function (x, y, id) {
+        var f = function () { var sx = ox + x * T - 2, sy = oy + y * T - 5; LA.shadow(g, sx + 10, sy + 18, 7, 0.3); LAIC.draw(g, id, sx, sy); };
+        if (list) list.push({ y: y * T + T - 1, f: f }); else f();
+      })(x, y, top.id);
+    }
+  }
+  // usable things glow cyan (bible, Art): unsearched spots, doors to places not yet looted, a locked lock, piles
   function drawGlows(Sx, p, ox, oy, now, k) {
     var t = S.run.town, a = (k > 0.5 ? 0.85 : 0.55) + 0.25 * Math.sin(now / 300), seeR = k > 0.5 ? (vision() + 3) * T : 1e9;
     var near = function (x, y) { var dx = x - me.px, dy = y - me.py; return dx * dx + dy * dy <= seeR * seeR; };
     g.strokeStyle = 'rgba(63,240,232,' + a.toFixed(2) + ')'; g.lineWidth = 1;
     var box2 = function (x, y, w, h) { g.strokeRect(Math.round(x) + 0.5, Math.round(y) + 0.5, w - 1, h - 1); };
+    var pre = t.sec + ':' + t.inside + ':';
+    for (var pk in t.piles) if (pk.indexOf(pre) === 0 && t.piles[pk].length) { var xy = pk.slice(pre.length).split(':'); if (near(+xy[0] * T, +xy[1] * T)) box2(ox + xy[0] * T, oy + xy[1] * T, T, T); }
     if (p) {
       p.spots.forEach(function (si) { var s = Sx.spots[si]; if (t.spots[s.id] && !t.spots[s.id].length) return; if (t.spots[s.id] && t.spots[s.id].length) return; box2(ox + s.x * T, oy + s.y * T - (s.y < 2 ? 0 : 2), s.w * T, s.h * T + 2); });
       p.inside.doors.forEach(function (d) { if (d.lock >= 0 && !t.locks[Sx.locks[d.lock].id]) box2(ox + d.x * T + 1, oy + d.y * T, 14, T); });
@@ -3947,16 +4651,17 @@ LA.streetSign=function(g,dy,on,vac){
   }
   // what you found: take one, take all, or leave (spec 002, 6), on the cardboard surface
   function drawLoot() {
-    var Sx = sec(), s = Sx.spots[lootSt.si], items = lootItems(), h = Math.min(U.H - 90, items.length * 23 + 12), w = U.W - 16;
+    var items = lootItems(), h = Math.min(U.H - 90, items.length * 23 + 12), w = U.W - 16;
     R(g, 'rgba(8,10,12,.5)', 0, 0, U.W, U.H);
     U.hit(0, 0, U.W, U.H, function () { lootSt = null; });
     var y = Math.max(TOP + 4, U.H - h - 32);
-    R(g, P.card, 8, y - 14, w, 14); U.text(s.name.toUpperCase(), 13, y - 11, F8, P.warm);
+    R(g, P.card, 8, y - 14, w, 14); U.text(lootSt.title, 13, y - 11, F8, P.warm);
     var room = cap() - used(); U.text(room + ' slot' + (room === 1 ? '' : 's') + ' free', 8 + w - 4 - U.width(room + ' slots free', F12), y - 14, F12, P.dim);
     U.list({ x: 8, y: y, w: w, h: h }, items, lootSt);
     U.help('A take   B leave');
   }
-  // the Start menu (spec 002, Wiring): Party, Wait, Save code, Quit to title; the notebook waits for its screen
+  // the Start menu (spec 002, Wiring): Party, Wait, Save code, Quit to title; the notebook waits for its screen.
+  // The flashlight is turned on and off in the Bag (spec 002, 5).
   function menuItems() {
     if (mapMenu === 'code') return [
       { lines: ['Export'], a: function () { save(); typeIn({ title: 'EXPORT', text: 'Copy this code and keep it somewhere safe. Import it to get this world back.', area: true, readonly: true, copy: true, value: exportCode() }); } },
@@ -3970,9 +4675,6 @@ LA.streetSign=function(g,dy,on,vac){
       { lines: ['Party'], a: function () { mapMenu = null; go('party'); } },
       { lines: ['Wait'], a: function () { mapMenu = 'wait'; waitSt.sel = 0; } }
     ];
-    // a stand-in until the bag screen (L) is drawn: the flashlight is turned on and off from here
-    var fl = bag().items.filter(function (it) { return it.id === 'flashlight'; })[0];
-    if (fl) out.push({ lines: ['Flashlight'], value: S.run.town.flash ? 'On' : 'Off', a: function () { toggleLight(); } });
     out.push({ lines: ['Save code'], a: function () { mapMenu = 'code'; codeSt.sel = 0; } });
     out.push({ lines: ['Quit to title'], a: function () { save(); mapMenu = null; go('title'); } });
     return out;
@@ -3982,7 +4684,15 @@ LA.streetSign=function(g,dy,on,vac){
     if (!fl) return;
     if (t.flash) { t.flash = false; save(); return; }
     if (!(fl.charge > 0)) { if (takeOne('batteriesD')) fl.charge = 480; else { U.toast('No batteries.'); return; } }
+    setLight('torch', false);
     t.flash = true; lookAround(); save();
+  }
+  // one light at a time: lighting one puts the other out
+  function setLight(which, on) {
+    var t = S.run.town;
+    if (which === 'torch') { t.torch = on; if (on) t.flash = false; else bag().items.forEach(function (it) { delete it.lit; }); }
+    else { t.flash = on; if (on) { t.torch = false; bag().items.forEach(function (it) { delete it.lit; }); } }
+    lookAround();
   }
   function drawMapMenu() {
     var items = menuItems(), st = mapMenu === 'code' ? codeSt : mapMenu === 'wait' ? waitSt : menuSt, h = items.length * 23 + 10, w = mapMenu === 'wait' ? 140 : 124;
@@ -3996,6 +4706,20 @@ LA.streetSign=function(g,dy,on,vac){
     if (k === 'b' || k === 'start') { mapMenu = mapMenu === 'menu' ? null : 'menu'; return; }
     U.listPress(k, menuItems(), st);
   }
+
+  // ================= THE BAG (L) and its Recipes page (src/bag.js; spec 002, 8 to 10) =================
+  var C = {
+    run: function () { return S.run; }, bag: bag, count: count, has: hasItem, give: give, used: used, cap: cap, slow: slow,
+    pass: function (m) { pass(m); }, save: save, halve: halve, trait: trait, clockText: clockText, go: go,
+    takeItem: function (it) { var b = bag(), i = b.items.indexOf(it); if (i >= 0 && --it.n <= 0) b.items.splice(i, 1); },
+    dropItem: function (it) { dropItem(it); },
+    choose: function (text, choices, sel) { S.ask = { text: text, sel: sel || 0, choices: choices }; },
+    closeAsk: function () { S.ask = null; },
+    carLabel: function (it) { return (it.name || 'Car keys: car').replace(/^Car keys: /, ''); },
+    lights: function () { var t = S.run.town; return { flash: t.flash, torch: t.torch, set: setLight, toggleFlash: toggleLight }; }
+  };
+  var BAG = LAS.bag(C);
+  screens.bag = BAG.screen;
 
   // ================= THE PARTY CARD (spec 001, 6; ui.md, Party menu, one fixed lead) =================
   var plist = StudioParty.list({
@@ -4100,7 +4824,7 @@ LA.streetSign=function(g,dy,on,vac){
       scr: function () { return S.scr; }, go: go, me: function () { return me; }, ask: function () { return S.ask; },
       menu: function () { return mapMenu; }, note: function () { return mapNote; }, loot: function () { return lootSt; },
       town: town, sec: sec, here: here, darkness: darkness, pass: pass, clockText: clockText, cap: cap, used: used, give: give,
-      seenTile: seenTile, vision: vision,
+      seenTile: seenTile, vision: vision, bag: function () { return BAG; }, pileAt: pileAt, C: C,
       // the same moves the screens make, without walking every step: the checks use these to play a week fast
       act: {
         // stand on a tile (inside a place, or outside with inside = -1), charging 1 minute a step for steps taken

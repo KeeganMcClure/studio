@@ -1,0 +1,17 @@
+{
+ "about": "Save version 3, slice part B with the Bag: Kevin the gas station night clerk (template), seed 2026, Winter, Standard. On Day 1 he picked up rags, scrap wood, a lighter and a bat, put the bat in his hand, made a torch on the Recipes page and lit it, dropped a Kola King soda on the bedroom floor as a pile, and stepped out the front door (7:15 AM). Opening it lands on the title with Continue; Continue drops you back on the same tile outside.",
+ "version": 3,
+ "keys": {
+  "la.version": "3",
+  "la.run": "{\"v\":3,\"seed\":2026,\"typedSeed\":true,\"preset\":\"standard\",\"seasonPick\":\"Winter\",\"season\":\"Winter\",\"startSeason\":\"Winter\",\"clock\":{\"day\":1,\"min\":435},\"surv\":{\"name\":\"Kevin\",\"job\":\"clerk\",\"template\":\"Kevin\",\"skills\":{\"melee\":0,\"guns\":0,\"sneak\":1,\"medicine\":0,\"fixing\":1,\"outdoors\":0,\"cooking\":1,\"talk\":2},\"uses\":{\"melee\":0,\"guns\":0,\"sneak\":0,\"medicine\":0,\"fixing\":0,\"outdoors\":0,\"cooking\":0,\"talk\":0},\"free\":{},\"traits\":{\"good\":[\"nightOwl\",\"kind\"],\"bad\":[\"jumpy\",\"weakStomach\"]},\"want\":\"home\",\"looks\":{\"body\":0,\"skin\":1,\"face\":5,\"hairStyle\":2,\"hairColor\":4,\"colors\":3,\"age\":0},\"needs\":{\"hunger\":69.47916666666667,\"health\":100,\"sleep\":79.16666666666667,\"san\":70},\"wounds\":[],\"bag\":{\"pockets\":4,\"worn\":\"fannypack\",\"items\":[{\"id\":\"chocolate\",\"n\":1},{\"id\":\"rags\",\"n\":1},{\"id\":\"lighter\",\"n\":1},{\"id\":\"bat\",\"n\":1,\"hand\":1},{\"id\":\"torch\",\"n\":1,\"charge\":120,\"lit\":1}]},\"recipes\":[\"torch\"],\"notes\":[{\"id\":\"wake\",\"day\":1,\"min\":420,\"sec\":\"houses\",\"text\":\"Weeks since it started. It's quiet out there.\"}]},\"town\":{\"sec\":\"houses\",\"inside\":-1,\"x\":6,\"y\":25,\"dir\":\"down\",\"spots\":{},\"locks\":{},\"bike\":null,\"marks\":{},\"seen\":{\"houses\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPD/BwAAAAAA/38AAAAAAPD/BwAAAAAA/38AAAAAAPD/BwAAAAAA/38AAAAAAPD/BwAAAAAA/38AAAAAAPD/BwAAAAAA/38AAAAAAPD/BwAAAAAA/38AAAAAAPD/BwAAAAAA/38AAAAAAPD/BwAAAAAA/38AAAAAAPD/BwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\"},\"seenPlaces\":{\"hp10\":1},\"roads\":{\"strip\":false},\"flash\":false,\"torch\":true,\"piles\":{\"houses:10:12:4\":[{\"id\":\"soda\",\"n\":2}]},\"woke\":true},\"seen\":{\"intro\":false},\"dice\":{\"seed\":1142743224,\"a\":1142743224,\"n\":0}}",
+  "la.record": "{\"gentle\":[],\"standard\":[],\"harsh\":[]}"
+ },
+ "expect": {
+  "scr": "map",
+  "name": "Kevin",
+  "x": 6,
+  "y": 25,
+  "sec": "houses",
+  "day": 1
+ }
+}
