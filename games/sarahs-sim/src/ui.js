@@ -185,6 +185,7 @@
       }
       if (it.def.plant) { var ptag = !it.away && SS.cardTag(G, it); SS.drawPlantCard(G, it, sx, sy, ptag && ptag.coin ? ptag : null); } else   // a seed packet or a pot (plants.js)
       drawThumb(c, it.id, sx + 3, sy + 3, 28, 21, it.sw, it.colors, it.pats);
+      if (it.def.reward) SS.rewardRibbon(c, sx + 2, sy + 1);   // a memory book reward (spec 007, part D)
       if (SS.isNew(G, it.id)) { SS.newDot(sx + 48, sy + 2); SS.seeNew(G, it.id); }   // the New things dot
       // small dots for its color choices (bible, Decorating, Catalog tabs)
       if (it.def.parts.length) it.def.swatches.slice(0, 4).forEach(function (s, k) { var base = s[it.def.parts[0] ? it.def.parts[0][0] : 'x'] || '#c88d5a'; R(sx + 34 + (k % 2) * 9, sy + 5 + Math.floor(k / 2) * 9, 7, 7, '#3b2430'); R(sx + 35 + (k % 2) * 9, sy + 6 + Math.floor(k / 2) * 9, 5, 5, base); });
@@ -348,7 +349,8 @@
     if (m.kind === 'movein') return SS.drawMoveIn(G, W, H);
     if (m.kind === 'visit') return SS.drawVisit(G, W, H);   // a visitor's chat in the front hall (visitors.js)
     if (m.kind === 'party') return SS.drawPartyCard(G, W, H);   // the Party card (party.js)
-    if (m.kind === 'chore') return SS.drawChore(G, W, H);   // a chore (chores.js)
+    if (m.kind === 'chore') return SS.drawChore(G, W, H);
+    if (m.kind === 'reward') return SS.drawRewardCard(G, W, H);   // New in your catalog (rewards.js)   // a chore (chores.js)
     if (m.kind === 'chores') return SS.drawChoreList(G, W, H);
     R(0, 0, W, H, 'rgba(34,18,28,.62)');   // the home dims and holds still behind the menu
     hit(G, 0, 0, W, H, function () { G.closeMenu(); });

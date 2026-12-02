@@ -284,7 +284,7 @@
     var step = got >= 10 ? 2 : got >= 6 ? 1 : got >= 3 ? 0 : -1;
     if (G.mode !== 'life') return 'In Sandbox, every piece is already yours';
     if (step < 0) return 'Next at 3: ' + chp.rewards[0];
-    return chp.rewards[step] + ': coming in an update';
+    return step >= 2 ? 'All three are in your catalog' : chp.rewards[step] + ' is yours · next at ' + [6, 10][step];   // spec 007, part D
   }
   function chapterPage(G, W, H, m) {
     var chp = SS.chapterOf(m.tab), moms = SS.momentsIn(m.tab), got = SS.chapterCount(m.tab), b = bookFrame(G, W, H, m.tab), x = b.x + 8, w = b.w - 16, book = SS.book();

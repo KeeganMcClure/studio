@@ -636,6 +636,7 @@
     if (G.menu && G.menu.kind === 'cook') { SS.cookPress(G, k); return; }
     if (G.menu && G.menu.kind === 'chore') { SS.chorePress(G, k); return; }
     if (G.menu && G.menu.kind === 'chores') { SS.choreListPress(G, k); return; }
+    if (G.menu && G.menu.kind === 'reward') { SS.rewardPress(G, k); return; }
     if (G.menu && G.menu.kind === 'gig') { SS.gigOfferPress(G, k); return; }
     if (G.menu && G.menu.kind === 'gigdone') { SS.gigDonePress(G, k); return; }
     if (G.menu && G.menu.kind === 'style') { SS.stylePress(G, k); return; }
@@ -923,6 +924,7 @@
           lastSecond = now; G.look = SS.look(SS.now(), G.mode); if (G.mode === 'life') lampPhase(false);
           var today = SS.now().toDateString() + SS.now().getHours(); if (G._bookDay !== today) { G._bookDay = today; SS.bookDay(G); }   // dated moments (spec 007)
           if (!G.gig && !G.away) { SS.bookTick(G); SS.treeNoteWaits(G); }
+          SS.rewardsCheck(G);   // the memory book's rewards (spec 007, part D)
           if (!G.gig) { SS.gardenTick(G); SS.gardenRain(G); }   // plants grow, thirst and rest; rain some spring and summer days (spec 005)
           SS.knockTick(G);
         }
