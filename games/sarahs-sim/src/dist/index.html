@@ -9478,8 +9478,9 @@ var SS = window.SS = window.SS || {};
       var strip = function (all) { return all.map(function (p) { var q = {}; for (var k in p) if (k !== 'work') q[k] = p[k]; return q; }); };
       G.save.pieces = strip(withHold(homeW));
       if (G.away && !G.gig) SS.homeRec(G.save, G.save.home, true).pieces = strip(withHold(G.W));
-      // where she was looking (zoom and slide), per home, so it opens just as she left it (Dec 1 sweep)
-      if (!G.gig) { if (G.away) { G.save.cam = camRec(G.away.cam, G.away.floor); SS.homeRec(G.save, G.save.home, true).cam = camRec(G.cam, G.floor); } else G.save.cam = camRec(G.cam, G.floor); }
+      // where she was looking (zoom, slide, floor and walls), per home, so it opens just as she left it (Dec 1 sweep; the floor
+      // and walls: Keegan, Dec 2)
+      if (!G.gig) { if (G.away) { G.save.cam = camRec(G.away.cam, G.away.floor, G.away.walls); SS.homeRec(G.save, G.save.home, true).cam = camRec(G.cam, G.floor, G.walls); } else G.save.cam = camRec(G.cam, G.floor, G.walls); }
       SS.writeMode(G.mode, G.save);
     }
   };
@@ -9519,8 +9520,13 @@ var SS = window.SS = window.SS || {};
   // ---------- the camera ----------
   function houseCenter(f) { var W = G.W; return SS.vp(W.ax + W.home.w / 2, W.ay + W.home.d / 2, f * FH + 18); }
   // the view's spot and zoom, kept as seen from the first floor (each floor up slides the view one storey)
-  function camRec(cam, f) { return { x: Math.round(cam.x), y: Math.round(cam.y + (f || 0) * FH), z: Math.round(cam.zoom * 1000) / 1000 }; }
-  G.restoreCam = function (r) { if (!r || !(r.z > 0)) return; G.cam.zoom = r.z; G.cam.x = r.x; G.cam.y = r.y - G.floor * FH; G.zoomTo = null; clampCam(); };
+  function camRec(cam, f, walls) { return { x: Math.round(cam.x), y: Math.round(cam.y + (f || 0) * FH), z: Math.round(cam.zoom * 1000) / 1000, f: f || 0, w: walls }; }
+  G.restoreCam = function (r) {
+    if (!r || !(r.z > 0)) return;
+    if (r.f > 0 && r.f < G.W.floors) G.floor = r.f;
+    if (r.w === 'up' || r.w === 'cut' || r.w === 'down') G.walls = r.w;
+    G.cam.zoom = r.z; G.cam.x = r.x; G.cam.y = r.y - G.floor * FH; G.zoomTo = null; clampCam();
+  };
   function centerCam(reset) {
     var q = houseCenter(G.floor);
     if (reset) G.cam.zoom = 1;   // the whole floor at the approved look's own scale (look-iso-v1: 22 px tiles); pinch in for a corner

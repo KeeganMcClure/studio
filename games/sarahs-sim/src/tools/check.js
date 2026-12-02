@@ -1720,12 +1720,12 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       bad.push(...r, ...errors); await ctx.close();
     }
     {
-      // the view's zoom and slide are kept per home after reopening (B 25)
+      // the view's zoom, slide, floor and walls are kept per home after reopening (B 25; B 26, Keegan, Dec 2)
       const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
-      const a = await page.evaluate(() => { const G = SSG; G.confirm = null; G.openMode('sandbox'); G.cam.zoom = 1.75; G.cam.x += 24; G.cam.y -= 18; G.changed(true); return [G.cam.zoom, Math.round(G.cam.x), Math.round(G.cam.y)].join(); });
+      const a = await page.evaluate(() => { const G = SSG; G.confirm = null; G.openMode('sandbox'); G.setFloor(2); G.walls = 'up'; G.cam.zoom = 1.75; G.cam.x += 24; G.cam.y -= 18; G.changed(true); return [G.cam.zoom, Math.round(G.cam.x), Math.round(G.cam.y), G.floor, G.walls].join(); });
       await page.evaluate(() => { SSG.screen = 'title'; SSG.W = null; SSG.save = null; SS.forgetBook(); });   // reopened from what's stored (a page reload drops storage in this harness)
-      const b = await page.evaluate(() => { const G = SSG; G.openMode('sandbox'); return [G.cam.zoom, Math.round(G.cam.x), Math.round(G.cam.y)].join(); });
-      if (a !== b) bad.push('the zoom and slide are not kept after reopening: ' + a + ' then ' + b);
+      const b = await page.evaluate(() => { const G = SSG; G.openMode('sandbox'); return [G.cam.zoom, Math.round(G.cam.x), Math.round(G.cam.y), G.floor, G.walls].join(); });
+      if (a !== b) bad.push('the zoom, slide, floor and walls are not kept after reopening: ' + a + ' then ' + b);
       // B goes back one step: the book and Style back to where she came from (E 85, 80, 93)
       await page.evaluate(() => { const G = SSG; G.menu = { kind: 'start', cur: 5 }; G.menuPick(SS.MENU_ROWS.findIndex(r => r[1] === 'book')); });
       await page.keyboard.press('x'); await page.waitForTimeout(50);

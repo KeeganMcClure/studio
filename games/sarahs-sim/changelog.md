@@ -30,7 +30,11 @@ The Designer's Dec 1 bug sweep prompt (144 items), before Keegan's next phone pl
 ### Fails found and fixed
 
 - **Sarah from behind had Keegan's hair** (found under H 114 and 118): when she walked away from the camera, her head was drawn with Keegan's dark brown hair. She now shows her own curls, bun, bob, long curls or ponytail from behind.
-- **Zoom and slide reset on every open** (B 25): each home now keeps where she was looking, at the zoom she left it, after the title and Continue, after reopening, and after a backup import. It's kept per home, so each lot remembers its own view.
+- **The view reset on every open** (B 25, and B 26 by Keegan's pick, Dec 2):
+  - Each home now keeps where she was looking: the zoom, the slide, the floor and the walls button (up, cut away or down).
+  - It comes back after the title and Continue, after reopening, and after a backup import.
+  - It's kept per home, so each lot remembers its own view.
+  - Before, every open went back to floor 1 with the walls cut away. Keegan chose to remember both.
 - **The tree note could be lost** (C 67): opening Keegan's gift took it from under the tree straight away, but the note only went in the book on PUT IN THE BOOK. Closing the app on the Note found paper lost it for good. The note now goes in the book as soon as it opens.
 - **Running out of space** (D 78). This was a real risk on her iPhone:
   - The problem:
@@ -66,7 +70,7 @@ The Designer's Dec 1 bug sweep prompt (144 items), before Keegan's next phone pl
   - A Life purchase stays owned, with the coins still spent.
 - **B 8 to 50 (leave and come back):** a script made changes in both modes, then compared everything saved after the title and Continue, reopening, and a backup, clearing the site and importing.
   - The changes: a piece's swatch, paint, pattern and props, the home's turn, zoom and slide, Style, hair, a made person, the bowtie, My colors, Bigger text and Recent.
-  - Everything came back, except zoom and slide (fixed) and the floor (item 26, below).
+  - Everything came back, except the view: zoom, slide, floor and walls (fixed, above).
   - The rest of B is covered by the existing checks, which all pass: storage, stacks, wall pieces, Build, lots, coins, Dot, gigs, holidays, parties, the book, the dots and favorites.
   - The pools don't repeat across reopening.
 - **C 51 to 69 (closing partway through):** checked in the code.
@@ -134,10 +138,6 @@ Measured at 430 × 932, where 1 game pixel is 1.575 pt, so 44 pt is about 28 gam
 
 The charger question marks, party guests and Biscuit are tapped on their sprites, which are 30 to 60 pt.
 
-### Asking Keegan
-
-- **The floor and walls button** (B 26): on every open the home starts on floor 1 with the walls cut away, wherever she left it. Left as it is until Keegan says.
-
 ### Checks
 
 - `npm run check` passes, with a new section for this sweep:
@@ -148,7 +148,7 @@ The charger question marks, party guests and Biscuit are tapped on their sprites
   - the tree note kept;
   - photos in their own keys;
   - a full phone, where the photo is refused gently, the home still saves, and a failed save keeps the old copy and says so;
-  - the view kept;
+  - the view kept, floor and walls included;
   - B one step back;
   - sideways;
   - Bigger text fitting at three sizes.
