@@ -7,7 +7,7 @@
 //   one extra of each kind. Sarah's hair is always ginger: her hair tab shows styles only.
 //   Ralph's bowtie: tapping Ralph gives "Bowtie on / off" instead of Style.
 //   The first 10 pieces (build order step 1), ORANGE ROCKS tee included. Colors, paint, patterns and prints (parts C, D),
-//   favorites and the camera (part E) and the map sprites wearing them (part F) come next.
+//   favorites and the camera (part E) come next. The map sprites wear these pieces (part F: SS.mapWear below, drawn in sprites.js).
 //   Life: a piece she doesn't have yet shows its price (50 to 150, bible, Coins and prices); a tap buys it and puts it on.
 (function () {
   var P = SS.P;

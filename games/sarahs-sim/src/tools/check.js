@@ -1095,8 +1095,20 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     if (await page.evaluate(() => (SS.outfitOf(SSG, 'sarah').bottom || {}).id) !== 'pleated-skirt') bad.push('dragging a card onto the person does not put it on');
     await page.mouse.move(bb.x + (pts.fig[0] + 30) * k, bb.y + (pts.fig[1] - 20) * k); await page.mouse.down(); await page.mouse.move(bb.x + (pts.fig[0] - 30) * k, bb.y + (pts.fig[1] - 20) * k, { steps: 6 }); await page.mouse.up();
     if (await page.evaluate(() => SSG.menu.face) !== 1) bad.push('a swipe across the person does not spin them');
+    // part F (Keegan's bug, Dec 1): what she puts on in Style is what she wears in the home, straight away and after a reload
+    const mapSarah = () => page.evaluate(() => { const G = SSG, a = G.people.sarah; a.path = []; a.pose = 'stand'; a.bubble = null; a.bar = null; a.arms = null;
+      const c = document.createElement('canvas'); c.width = 40; c.height = 60; a.draw(c.getContext('2d'), [20, 56]); return c.toDataURL(); });
+    await page.evaluate(() => { const G = SSG; G.menu = null; G.openMode('sandbox'); G.menu = null; G.confirm = null; });
+    const before = await mapSarah();
+    await page.evaluate(() => { const G = SSG; SS.openStyle(G, 'sarah'); SS.wear(G, 'sarah', 'pink-slip-dress'); SS.setHair(G, 'sarah', 'pony'); SS.closeStyle ? SS.closeStyle(G) : (G.menu = null); G.menu = null; });
+    const after = await mapSarah();
+    if (after === before) bad.push('a new outfit in Style does not show on Sarah in the home');
+    await page.reload(); await page.waitForTimeout(400);
+    const kept = await page.evaluate(() => { const G = SSG; G.confirm = null; G.openMode('sandbox'); G.menu = null; G.confirm = null; const o = SS.outfitOf(G, 'sarah'); return (o.dress || {}).id === 'pink-slip-dress' && o.hair === 'pony'; });
+    if (!kept) bad.push('the outfit is not kept after a reload');
+    else if (await mapSarah() !== after) bad.push('after a reload, Sarah in the home is not wearing what she had on');
     bad.push(...errors); await ctx.close();
-    report('outfits (spec 002 A, B): Style from a person, a wardrobe and People, four turns at 375 x 667 and 320 x 480, 10 pieces on and off by tap and drag, layers, ginger hair, prices, kept, the bowtie', bad);
+    report('outfits (spec 002 A, B, F): Style from a person, a wardrobe and People, four turns at 375 x 667 and 320 x 480, 10 pieces on and off by tap and drag, layers, ginger hair, prices, kept, the bowtie; the home sprite wears it at once and after a reload', bad);
   }
 
   // ---------- 6j. the Creator (spec 003, parts A and B) ----------
