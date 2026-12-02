@@ -221,7 +221,7 @@
     var file = (G.W.home.name || 'our-place').toLowerCase().replace(/[^a-z]+/g, '-') + '-' + d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) + '.png';
     shot.file = file;
     var keepIt = function () { SS.addPhoto(G, shot); };
-    if (SS.book().photos.length >= 60) G.confirm = { title: 'THE BOOK IS FULL', text: 'The memory book keeps 60 photos. Put this one in place of the oldest?', options: ['NOT THIS ONE', 'REPLACE'], cur: 0, pick: function (i) { if (i === 1) { SS.book().photos.shift(); keepIt(); } } };
+    if (SS.book().photos.length >= 60) G.confirm = { title: 'THE BOOK IS FULL', text: 'The memory book keeps 60 photos. Put this one in place of the oldest?', options: ['NOT THIS ONE', 'REPLACE'], cur: 0, pick: function (i) { if (i === 1) { SS.dropOldestPhoto(); keepIt(); } } };
     else keepIt();
     SS.sharePhoto(G, shot);
   };
@@ -230,8 +230,10 @@
     shot.img.toBlob(function (blob) { if (!blob) { shot.saved = 'cancelled'; return; } StudioBackup.saveFile(blob, shot.file).then(function (how) { shot.saved = how; }); }, 'image/png');
   };
   SS.addPhoto = function (G, shot) {
-    var b = SS.book(); b.photos.push({ id: 'ph' + shot.date, data: shot.small, date: shot.date, ch: null }); SS.saveBookNow();
-    SS.moment(G, 'photo');
+    if (!SS.keepPhoto(shot.small, shot.date)) { // the phone's space for the game is nearly full: her homes and book still save
+      shot.full = true; G.toast('NO ROOM FOR THIS PHOTO', 3600, 'The phone is out of space for the memory book\'s photos. Share it to keep it on your phone.'); return false;
+    }
+    shot.inBook = true; SS.moment(G, 'photo'); return true;
   };
   function drawShot(G, W, H, S) {
     var c = G.c, age = Math.min(1, (performance.now() - S.t0) / 350), e = age * age * (3 - 2 * age), hit = function (x, y, w, h, fn) { G.hits.push({ x: x, y: y, w: w, h: h, fn: fn }); };
@@ -250,7 +252,7 @@
     R(nx + 2, ny + 3, nw, 52, 'rgba(34,23,31,.35)'); R(nx, ny, nw, 52, P.tray); c.strokeStyle = P.rose; c.setLineDash([3, 2]); c.strokeRect(nx + .5, ny + .5, nw - 1, 51); c.setLineDash([]);
     var ok = S.saved !== 'cancelled';
     SS.check(nx + 8, ny + 7, P.sage[1]); txt(ok ? 'SAVED TO YOUR PHOTOS' : 'NOT SAVED TO PHOTOS', nx + 22, ny + 8, P.ink, 5);
-    SS.check(nx + 8, ny + 18, P.sage[1]); txt('ADDED TO THE MEMORY BOOK', nx + 22, ny + 19, P.ink, 5);
+    if (S.inBook) SS.check(nx + 8, ny + 18, P.sage[1]); txt(S.inBook ? 'ADDED TO THE MEMORY BOOK' : 'NOT ADDED TO THE BOOK', nx + 22, ny + 19, P.ink, 5);
     var bw = (nw - 18) / 2;
     R(nx + 6, ny + 32, bw, 14, P.cell); txt('SHARE', nx + 6 + bw / 2, ny + 36, P.ink, 6, 'center'); hit(nx + 6, ny + 30, bw, 18, function () { SS.sharePhoto(G, S); });
     R(nx + 12 + bw, ny + 32, bw, 14, P.rose); R(nx + 12 + bw, ny + 45, bw, 1, P.roseSh); txt('DONE', nx + 12 + bw + bw / 2, ny + 36, '#fff', 6, 'center'); hit(nx + 12 + bw, ny + 30, bw, 18, function () { G.camera = null; });

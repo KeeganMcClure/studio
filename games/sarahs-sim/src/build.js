@@ -93,7 +93,7 @@
       var rec = SS.homeRec(S, id, true);
       G.W = SS.World(rec.data, rec.pieces || [], rec.roomLook); G.agents = []; G.floor = 0; SS.view.k = (rec.view || 0) % 4;
       G.undo = []; G.walls = 'cut'; G.tray.open = true;
-      SS.view.L = G.W.lot; SS.setLot(G.W.lot); G.centerCam(true);
+      SS.view.L = G.W.lot; SS.setLot(G.W.lot); G.centerCam(true); G.restoreCam(rec.cam);
     }
     G.changed(true);
   };

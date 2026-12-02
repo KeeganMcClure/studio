@@ -15,9 +15,9 @@
     var c = G.c; SS.use(c); R = SS.R; txt = SS.txt;
     if (G.mode === 'sandbox') {
       R(4, 4, 72, 15, 'rgba(255,246,234,.95)'); R(4, 18, 72, 1, P.trayEdge); R(8, 8, 7, 7, '#7fa7a0'); R(9, 9, 3, 2, '#a8cbc0');
-      txt('SANDBOX', 19, 8, P.ink, 7);
+      SS.txt('SANDBOX', 19, 8, P.ink, 7, null, true);
       var name = G.W.home.name, nw = SS.tw(name, 7) + 22;
-      R(W - nw - 4, 4, nw, 15, 'rgba(255,246,234,.95)'); R(W - nw - 4, 18, nw, 1, P.trayEdge); SS.heart(W - nw + 1, 8, P.rose); txt(name, W - nw + 11, 8, P.ink, 7);
+      R(W - nw - 4, 4, nw, 15, 'rgba(255,246,234,.95)'); R(W - nw - 4, 18, nw, 1, P.trayEdge); SS.heart(W - nw + 1, 8, P.rose); SS.txt(name, W - nw + 11, 8, P.ink, 7, null, true);
       if (!G.away && G.people) SS.drawSarahFace(G, W - nw - 22, 4);   // Find Sarah (spec 001, part G)
       return;
     }
@@ -27,12 +27,12 @@
     var sun = L.name === 'late night' ? '#8fa6d8' : L.name === 'evening' ? '#f2a65a' : L.name === 'morning' ? '#ffb760' : '#ffd56b';
     if (L.name === 'late night') { c.fillStyle = sun; c.beginPath(); c.arc(11.5, 11.5, 3.5, 0, 7); c.fill(); c.fillStyle = 'rgba(255,246,234,.95)'; c.beginPath(); c.arc(13.5, 10, 3, 0, 7); c.fill(); }
     else { R(8, 8, 7, 7, sun); R(9, 9, 3, 2, '#fff3c4'); }
-    txt(s, 19, 8, P.ink, 7);
+    SS.txt(s, 19, 8, P.ink, 7, null, true);   // fitted: Bigger text never runs it under her face (Dec 1 sweep)
     if (!G.away && G.people) SS.drawSarahFace(G, w + 7, 4);   // Find Sarah: her face slides the view to her (spec 001, part G)
     var coins = String(G.save.coins || 0), cw = SS.tw(coins, 8) + 22;
     R(W - cw - 4, 4, cw, 15, 'rgba(255,246,234,.95)'); R(W - cw - 4, 18, cw, 1, P.trayEdge);
     c.fillStyle = '#ffd56b'; c.beginPath(); c.arc(W - cw + 5, 11.5, 4, 0, 7); c.fill(); c.fillStyle = '#c78f3e'; c.beginPath(); c.arc(W - cw + 5, 11.5, 4, 0, 7); c.strokeStyle = '#c78f3e'; c.stroke(); R(W - cw + 3, 9, 2, 2, '#fff3a8');
-    txt(coins, W - cw + 13, 8, P.ink, 8);
+    SS.txt(coins, W - cw + 13, 8, P.ink, 8, null, true);
     // the action she's doing and up to 3 lined up, as small icons by the top bar (spec 006, part B)
     var list = (G.act ? [G.act.job.act] : []).concat(G.queue.map(function (j) { return j.act; }));
     list.forEach(function (a, i) {
@@ -242,7 +242,7 @@
     var paintOn = function (cc) { G.snapshot(); p.colors = p.colors || {}; d.parts.forEach(function (q) { if (!p.colors[q[0]]) p.colors[q[0]] = (d.swatches[p.sw || 0] || d.swatches[0])[q[0]]; }); p.colors[part[0]] = cc; SS.useColor(cc); G.changed(true); };
     // My colors: the last 6 she used, above the palette (spec 001, part G)
     txt('MY COLORS', 6, y + 40, P.soft, 4);
-    var mine = SS.myColors(); if (!mine.length) SS.vt('Colors you paint with show here.', 52, y + 36, P.soft, 11);
+    var mine = SS.myColors(); if (!mine.length) SS.vt(SS.BIG ? 'Your colors show here.' : 'Colors you paint with show here.', 52, y + 36, P.soft, 11);   // shorter in Bigger text, so it fits (Dec 1 sweep)
     mine.forEach(function (cc, k) { var sx = 52 + k * 22, sy = y + 37; R(sx, sy, 19, 11, '#3b2430'); R(sx + 1, sy + 1, 17, 9, cc); if (cur === cc) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx - 1, sy - 1, 21, 13); c.lineWidth = 1; } hit(G, sx - 1, sy - 2, 21, 15, function () { paintOn(cc); }); });
     y += 16;
     SS.PAINT.forEach(function (cc, k) {

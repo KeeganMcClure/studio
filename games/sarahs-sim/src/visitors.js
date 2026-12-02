@@ -201,7 +201,7 @@
     c.fillStyle = '#22171f'; c.fillRect(0, 0, W, H); hit(G, 0, 0, W, H, function () { if (!m.asking) SS.visitNext(G); });
     var fl = hall(c, W, H, t), feet = fl + 46;
     var sh = function (x, y, w) { c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); c.ellipse(x, y, w / 2, w / 6, 0, 0, 7); c.fill(); };
-    sh(58, feet, 44); SS.drawSarahSprite(c, 31, feet - 114, 3, t, false, 'orange', 'bun');
+    sh(58, feet, 44); SS.drawSarahSprite(c, 31, feet - 114, 3, t, false, 'orange', 'bun', null, SS.mapWear ? SS.mapWear(G, 'sarah') : null);
     SS.drawHallVisitor(c, m.who, feet, t);   // the visitor at 3x with their prop (neighbors.js)
     SS.drawTopBar(G, W);
     // the dialog box: name tab, hearts and Friends; two lines at a time; then the ask with two choices

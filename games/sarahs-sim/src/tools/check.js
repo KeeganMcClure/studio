@@ -680,7 +680,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       await page.keyboard.press('ArrowDown'); await page.waitForTimeout(40);
       if (await page.evaluate(() => SSG.menu.tab) !== 'notes') bad.push(w + ' x ' + h + ': down on the D-pad does not go to the next chapter');
       await page.keyboard.press('x'); await page.waitForTimeout(40);
-      if (await page.evaluate(() => !!SSG.menu)) bad.push(w + ' x ' + h + ': B does not close the book');
+      if (await page.evaluate(() => !SSG.menu || SSG.menu.kind !== 'start')) bad.push(w + ' x ' + h + ': B does not close the book back to the Start menu it was opened from');   // one step back (Dec 1 sweep, E 85 and 93)
       if (w === 430) { await page.evaluate(() => SS.openBook(SSG, 'us', 0)); await page.waitForTimeout(300); await page.screenshot({ path: path.join(DIST, 'screen-memory-book-430x932.png') }); await page.evaluate(() => { SSG.menu = null; }); }
     }
     // the bookshelf's bubble has Memory book
@@ -1634,6 +1634,139 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('turning the home: the button and Select, the same spot and zoom, near walls cut, taps, placing, stacking, the D-pad and wall sides in all 4 views, saved', bad);
   }
 
+  // ---------- 6n. the Dec 1 bug sweep: outfits on the map (spec 002, part F) and each fixed Fail ----------
+  {
+    const bad = [];
+    {
+      const { ctx, page, errors } = await fresh({ w: 430, h: 932, init: () => localStorage.setItem('ss.gift', '1') });
+      const r = await page.evaluate(() => {
+        const G = SSG, out = []; G.confirm = null; G.openMode('life'); G.knock = null; G.toastT = null; G.menu = null;
+        const draw = (who, o) => { const c = document.createElement('canvas'); c.width = 60; c.height = 70; const x = c.getContext('2d'); if (o.head) x.drawImage(SS.headImg(who, !!o.back, o.look), 10, 10); else SS.person(x, who, 30, 64, o); return x.getImageData(0, 0, 60, 70).data; };
+        const has = (d, hex) => { const v = [1, 3, 5].map(i => parseInt(hex.substr(i, 2), 16)); for (let i = 0; i < d.length; i += 4) if (d[i + 3] === 255 && d[i] === v[0] && d[i + 1] === v[1] && d[i + 2] === v[2]) return true; return false; };
+        const same = (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; };
+        // Sarah's starting outfit draws exactly as people-v1 (the ORANGE ROCKS tee, jeans, boots)
+        if (!same(draw('sarah', { look: 'orange' }), draw('sarah', { look: SS.mapWear(G, 'sarah') }))) out.push('Sarah\'s starting outfit no longer matches people-v1 on the map');
+        // a change in Style shows on the map straight away, in every pose and facing
+        const before = draw('sarah', { look: SS.mapWear(G, 'sarah') });
+        SS.wear(G, 'sarah', 'lilac-hoodie'); SS.wear(G, 'sarah', 'pleated-skirt'); SS.setHair(G, 'sarah', 'bob');
+        const lilac = SS.CLOTHES.find(c => c.id === 'lilac-hoodie').sw[0][1], skirt = SS.CLOTHES.find(c => c.id === 'pleated-skirt').sw[0][1];
+        const look = SS.mapWear(G, 'sarah');
+        if (same(before, draw('sarah', { look }))) out.push('a change in Style does not change the map sprite');
+        const poses = { stand: { pose: 'stand' }, walk: { pose: 'walk1' }, 'from behind': { pose: 'walk2', back: true }, 'turned': { pose: 'stand', flip: true }, 'front sit': { pose: 'sit', seatH: 14 }, 'back sit': { pose: 'sit', sit: 'back', seatH: 14 }, 'low sit': { pose: 'sit', seatH: 4 }, doomscrolling: { pose: 'stand', arms: 'phone' }, 'doomscrolling sitting': { pose: 'sit', seatH: 14, arms: 'phone' }, lying: { pose: 'lie' } };
+        Object.keys(poses).forEach(k => { const d = draw('sarah', Object.assign({ look, t: 1 }, poses[k])); if (!has(d, lilac)) out.push('Sarah ' + k + ' does not wear the hoodie'); if (!/back sit/.test(k) && !has(d, skirt)) out.push('Sarah ' + k + ' does not wear the skirt'); });
+        // the head on the pillow wears her hairstyle, without the cap; Keegan's cap and hair color show on the map
+        SS.wear(G, 'keegan', 'black-cap'); const cap = SS.CLOTHES.find(c => c.id === 'black-cap').sw[0][1];
+        if (!has(draw('keegan', { look: SS.mapWear(G, 'keegan') }), cap)) out.push('Keegan\'s cap does not show on the map');
+        if (has(draw('keegan', { head: 1, look: SS.mapWear(G, 'keegan', true) }), cap)) out.push('Keegan wears his cap in bed');
+        // Sarah seen from behind has her own hair, never Keegan's (the walk away drew his head on her before the sweep)
+        if (has(draw('sarah', { pose: 'walk1', back: true, look: null }), '#4a3226') || has(draw('sarah', { pose: 'walk1', back: true, look }), '#4a3226')) out.push('Sarah from behind has Keegan\'s hair');
+        // the live agents draw in the outfit (agents.js passes it), and it's kept after reopening
+        G.changed(true); return { out, key: look.k };
+      });
+      bad.push(...r.out);
+      await page.evaluate(() => { SSG.screen = 'title'; SSG.W = null; SSG.save = null; SS.forgetBook(); });   // reopened from what's stored (a page reload drops storage in this harness)
+      const kept = await page.evaluate(() => { SSG.openMode('life'); return SS.mapWear(SSG, 'sarah').k; });
+      if (kept !== r.key) bad.push('the outfit on the map is not kept after reopening');
+      // Ralph's bowtie still shows
+      const bow = await page.evaluate(() => { const d = o => { const c = document.createElement('canvas'); c.width = 40; c.height = 30; SS.cat(c.getContext('2d'), 'ralph', 20, 28, o); return c.toDataURL(); }; return d({ pose: 'sit', bow: true }) !== d({ pose: 'sit' }); });
+      if (!bow) bad.push('Ralph\'s bowtie does not show');
+      bad.push(...errors); await ctx.close();
+    }
+    {
+      // the tree note is in the book as soon as it's found: closing the app on the Note found paper never loses it (C 67)
+      const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-12-25&clock=09:00' });
+      await page.evaluate(() => { const G = SSG; G.confirm = null; G.openMode('life'); G.menu = null; const g = G.W.pieces.find(p => p.id === 'christmas-gift' && p.note); if (g) SS.openGift(G, g); });
+      const shown = await page.evaluate(() => SSG.menu && SSG.menu.kind === 'note');
+      if (!shown) bad.push('the tree note did not open on Christmas morning');
+      await page.evaluate(() => { SSG.screen = 'title'; SSG.W = null; SSG.save = null; SS.forgetBook(); });   // reopened from what's stored (a page reload drops storage in this harness)
+      if (!(await page.evaluate(() => !!SS.book().notes.tree))) bad.push('closing the app on the Note found paper loses the tree note');
+      // the camera's note says whether the photo went into the book
+      bad.push(...errors); await ctx.close();
+    }
+    {
+      // photos live in their own keys; when the phone's space runs out, a photo is refused gently and her home still saves (D 78)
+      const init = () => {
+        localStorage.setItem('ss.gift', '1');
+        const raw = Storage.prototype.setItem; window.__cap = 1e9;
+        Storage.prototype.setItem = function (k, v) { let n = 0; for (let i = 0; i < this.length; i++) { const kk = this.key(i); if (kk !== k) n += kk.length + this.getItem(kk).length; } if (n + k.length + String(v).length > window.__cap) { const e = new Error('full'); e.name = 'QuotaExceededError'; throw e; } return raw.call(this, k, v); };
+      };
+      const { ctx, page, errors } = await fresh({ w: 430, h: 932, init });
+      const r = await page.evaluate(async () => {
+        const G = SSG, out = []; G.confirm = null; G.openMode('life'); G.menu = null; G.knock = null;
+        const frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+        await frame(); SS.openCamera(G); SS.snap(G); const shot = G.camera.shot; G.camera = null;
+        const p = SS.book().photos.slice(-1)[0];
+        if (!p || !localStorage.getItem(SS.PRE + 'photo.' + p.id)) out.push('a photo is not kept in its own key');
+        if (/data:image/.test(localStorage.getItem(SS.PRE + 'book'))) out.push('the book still holds photo pictures');
+        if (!shot.inBook) out.push('the camera does not say the photo went into the book');
+        // fill the phone's space: the next photo is refused with a note, and the home still saves
+        let used = 0; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); used += k.length + localStorage.getItem(k).length; }
+        window.__cap = used + 200000;
+        await frame(); SS.openCamera(G); SS.snap(G); const shot2 = G.camera.shot; G.camera = null;
+        if (shot2.inBook) out.push('a photo was kept with no room to spare for the home');
+        if (!G.toastT || !/NO ROOM/.test(G.toastT.text)) out.push('no gentle note when there is no room for a photo');
+        const t0 = JSON.parse(localStorage.getItem(SS.PRE + 'life')).savedAt; G.W.pieces[0].sw = 2; G.changed(true);
+        if (JSON.parse(localStorage.getItem(SS.PRE + 'life')).savedAt === t0) out.push('the home stops saving once photos fill the space');
+        // a save that can't fit keeps the last one that did, and says so
+        window.__cap = 10; G.toastT = null; const keep = localStorage.getItem(SS.PRE + 'life'); G.W.pieces[0].sw = 3; G.changed(true);
+        if (localStorage.getItem(SS.PRE + 'life') !== keep) out.push('a failed save changed what was saved');
+        if (!G.toastT || !/NO ROOM TO SAVE/.test(G.toastT.text)) out.push('a failed save says nothing');
+        window.__cap = 1e9;
+        // a book from before the sweep, with pictures inside it, moves them to their own keys
+        const b = JSON.parse(localStorage.getItem(SS.PRE + 'book')); b.photos.push({ id: 'phold', data: shot.small, date: 1, ch: null }); localStorage.setItem(SS.PRE + 'book', JSON.stringify(b)); SS.forgetBook();
+        if (SS.book().photos.find(q => q.id === 'phold').data || localStorage.getItem(SS.PRE + 'photo.phold') !== shot.small) out.push('an older book\'s photos do not move to their own keys');
+        return out;
+      });
+      bad.push(...r, ...errors); await ctx.close();
+    }
+    {
+      // the view's zoom and slide are kept per home after reopening (B 25)
+      const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+      const a = await page.evaluate(() => { const G = SSG; G.confirm = null; G.openMode('sandbox'); G.cam.zoom = 1.75; G.cam.x += 24; G.cam.y -= 18; G.changed(true); return [G.cam.zoom, Math.round(G.cam.x), Math.round(G.cam.y)].join(); });
+      await page.evaluate(() => { SSG.screen = 'title'; SSG.W = null; SSG.save = null; SS.forgetBook(); });   // reopened from what's stored (a page reload drops storage in this harness)
+      const b = await page.evaluate(() => { const G = SSG; G.openMode('sandbox'); return [G.cam.zoom, Math.round(G.cam.x), Math.round(G.cam.y)].join(); });
+      if (a !== b) bad.push('the zoom and slide are not kept after reopening: ' + a + ' then ' + b);
+      // B goes back one step: the book and Style back to where she came from (E 85, 80, 93)
+      await page.evaluate(() => { const G = SSG; G.menu = { kind: 'start', cur: 5 }; G.menuPick(SS.MENU_ROWS.findIndex(r => r[1] === 'book')); });
+      await page.keyboard.press('x'); await page.waitForTimeout(50);
+      const back = await page.evaluate(() => SSG.menu && SSG.menu.kind);
+      if (back !== 'start') bad.push('B in the memory book opened from Start does not go back to Start (' + back + ')');
+      const back2 = await page.evaluate(() => { const G = SSG; G.menu = null; SS.openPeople(G); SS.openStyle(G, 'keegan'); return 1; });
+      await page.keyboard.press('x'); await page.waitForTimeout(50);
+      if (await page.evaluate(() => SSG.menu && SSG.menu.kind) !== 'people') bad.push('B in Style opened from People does not go back to People');
+      await page.evaluate(() => { SSG.menu = null; SS.openPeople(SSG); SS.openCreator(SSG); }); void back2;
+      await page.keyboard.press('x'); await page.waitForTimeout(50); await page.keyboard.press('ArrowRight'); await page.keyboard.press('z'); await page.waitForTimeout(50);
+      if (await page.evaluate(() => SSG.menu && SSG.menu.kind) !== 'people') bad.push('leaving the Creator by B does not go back to People');
+      bad.push(...errors); await ctx.close();
+    }
+    {
+      // a phone turned sideways asks to be turned back; upright it plays (F 97)
+      const { ctx, page, errors } = await fresh({ w: 932, h: 430, init: () => localStorage.setItem('ss.gift', '1') });
+      if (!(await page.locator('#upright').isVisible())) bad.push('turned sideways, nothing asks her to turn the phone back');
+      await page.setViewportSize({ width: 430, height: 932 }); await page.waitForTimeout(200);
+      if (await page.locator('#upright').isVisible()) bad.push('upright, the turn-it-back card still shows');
+      if (await page.evaluate(() => SSG.H) < 400) bad.push('the game does not grow back to full height after turning upright');
+      bad.push(...errors); await ctx.close();
+    }
+    // Bigger text: no word runs off the screen on the main screens, the longest date and big coins in the top bar included (F 100)
+    for (const [w, h] of [[430, 932], [375, 667], [320, 480]]) {
+      const { ctx, page, errors } = await fresh({ w, h, init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-12-30&clock=00:59' });
+      const off = await page.evaluate(async () => {
+        const G = SSG, out = new Set(); G.confirm = null; SS.setBigText(true);
+        const wrapT = name => { const f = SS[name]; SS[name] = function (s, x, y, col, size, align, fit) { const c = G.c; f.apply(this, arguments); let wd; if (name === 'txt') { c.font = (size || 8) + 'px "Press Start 2P", monospace'; const w0 = c.measureText(String(s)).width; wd = fit ? w0 + 1 : w0 * 1.12 + 1; } else wd = c.measureText(String(s)).width; const x0 = align === 'center' ? x - wd / 2 : align === 'right' ? x - wd : x; if (x0 < -1 || x0 + wd > 241) out.add(G.__scene + ': ' + s); }; };
+        wrapT('txt'); wrapT('vt');
+        const frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 40))));
+        const scenes = [['Life', () => { G.openMode('life'); G.save.coins = 12345; G.knock = null; G.menu = null; }], ['made person', () => { SS.openCreator(G); SS.creatorDone(G, 'Bartholomewz'); }], ['Style', () => SS.openStyle(G, SS.madePeople(G)[0].id)],
+          ['People', () => { G.menu = null; SS.openPeople(G); }], ['Start menu', () => { G.menu = { kind: 'start', cur: 0 }; }], ['book', () => { G.menu = null; SS.openBook(G); }], ['catalog', () => { G.menu = null; G.tray.open = true; }],
+          ['piece', () => G.select(G.W.pieces.slice().sort((a, b) => SS.DEF[b.id].name.length - SS.DEF[a.id].name.length)[0])], ['paint', () => { G.paint = { part: 0 }; }], ['Sandbox', () => { G.paint = null; G.deselect(); G.openMode('sandbox'); }]];
+        for (const [k, fn] of scenes) { G.__scene = k; fn(); await frame(); }
+        SS.setBigText(false); return [...out];
+      });
+      off.forEach(o => bad.push(`${w}x${h} with Bigger text, off the screen: ${o}`)); bad.push(...errors); await ctx.close();
+    }
+    report('the Dec 1 bug sweep: outfits on the map in every pose (spec 002 F), the tree note kept, photos in their own keys and a full phone, the view kept, B one step back, sideways, Bigger text fits', bad);
+  }
+
   // ---------- 7. test saves ----------
   {
     const dir = path.join(__dirname, '..', 'test-saves'), bad = [];
@@ -1658,7 +1791,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     const { ctx, page, errors } = await fresh({ scale: 1, init: () => localStorage.setItem('ss.gift', '1') });
     const url2 = await page.evaluate(() => {
       const defs = SS.CATALOG, cw = 96, ch = 104, cols = 4 * 2, cv = document.createElement('canvas');
-      const extra = 5 * ch;
+      const extra = 8 * ch;
       cv.width = Math.max(cols * cw, 900); cv.height = Math.ceil(defs.length / 2) * ch + extra; const c = cv.getContext('2d');
       c.fillStyle = '#2a1b24'; c.fillRect(0, 0, cv.width, cv.height);
       defs.forEach((d, i) => {
@@ -1684,6 +1817,15 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       // the neighbors (neighbors-v1): front, walk, walk, back, back walking, then Biscuit's three frames both ways
       [['dot', 'marco', 'jules'], ['theo', 'priya']].forEach((row, j) => { x = 4; row.forEach(who => [['stand', false], ['walk1', false], ['walk2', false], ['stand', true], ['walk1', true]].forEach(([pose, back]) => { SS.neighbor(c, who, x + 12, y / 2 + 192 + j * 50, { pose, back, t: 0 }); x += 24; })); });
       x += 6; [0, 1, 2].forEach(f => [false, true].forEach(flip => { SS.neighbor(c, 'biscuit', x + 14, y / 2 + 242, { pose: ['stand', 'walk1', 'walk2'][f], flip, t: 0 }); x += 30; }));
+      // part F (Dec 1 sweep): the outfits from Style on the map: stand, walk away, turned, sit, sit from behind, cross-legged, phone, lying
+      SSG.openMode('sandbox'); const st = SSG.save.style = {};
+      const OUT = { sarah: [{ hair: 'bob', top: { id: 'lilac-hoodie', sw: 0 }, bottom: { id: 'pleated-skirt', sw: 1 }, shoes: { id: 'canvas-high-tops', sw: 1 }, hat: { id: 'black-cap', sw: 1 } }, { hair: 'curls', dress: { id: 'pink-slip-dress', sw: 0 }, coat: { id: 'long-wool-coat', sw: 0 }, shoes: { id: 'tan-suede-boots', sw: 2 } }],
+        keegan: [{ hair: 'crop', shade: 5, top: { id: 'orange-rocks-tee', sw: 2 }, bottom: { id: 'straight-jeans', sw: 2 }, shoes: { id: 'tan-suede-boots', sw: 1 }, hat: { id: 'black-cap', sw: 0 } }, { hair: 'bald', top: { id: 'lilac-hoodie', sw: 1 }, coat: { id: 'long-wool-coat', sw: 1 }, bottom: { id: 'straight-jeans', sw: 1 } }] };
+      [['sarah', 0], ['sarah', 1], ['keegan', 0], ['keegan', 1]].forEach(([who, n], j) => {
+        st[who] = OUT[who][n]; const look = SS.mapWear(SSG, who); x = 4 + (j % 2) * 230; const yy = y / 2 + 300 + Math.floor(j / 2) * 56;
+        [{ pose: 'stand' }, { pose: 'walk1', back: true }, { pose: 'walk2', flip: true }, { pose: 'sit', seatH: 13, sit: 'front' }, { pose: 'sit', seatH: 13, sit: 'back' }, { pose: 'sit', seatH: 4 }, who === 'sarah' ? { pose: 'stand', arms: 'phone' } : null].forEach(o => { if (!o) return; SS.person(c, who, x + 12, yy - (o.pose === 'sit' ? o.seatH : 0), Object.assign({ look, t: 0 }, o)); x += 26; });
+        SS.person(c, who, x + 26, yy, { pose: 'lie', look });
+      });
       c.restore();
       return cv.toDataURL();
     });

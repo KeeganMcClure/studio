@@ -114,6 +114,28 @@
   };
   SS.hairColors = function (G, who) { return who === 'sarah' ? GINGER : SHADES[SS.outfitOf(G, who).shade || 0] || SHADES[0]; };
   SS.FIG_SIZE = [52, 124];
+  // ---------- part F: the person in the home wears what they wear in Style ----------
+  // A small description of an outfit for the map sprite (sprites.js draws it small, in the people-v1 shapes): the hair, its
+  // colors, and each slot's kind and color ramp. Sarah's and Keegan's map sprites read it every frame, so it's cached by the
+  // outfit itself and a change in Style shows straight away.
+  function mix(a, b) { var h = function (x, i) { return parseInt(x.substr(1 + i * 2, 2), 16); }, o = '#'; for (var i = 0; i < 3; i++) { var v = Math.round((h(a, i) + h(b, i)) / 2); o += (v < 16 ? '0' : '') + v.toString(16); } return o; }
+  var WEAR = {}, WEARN = 0;
+  SS.wearDesc = function (o, H, who, noHat) {
+    var key = who + '|' + JSON.stringify(o) + '|' + H.join() + (noHat ? '|n' : '');
+    if (WEAR[key]) return WEAR[key];
+    var pc = function (slot) { var w = o[slot], d = w && BYID[w.id]; return d ? { kind: d.kind, r: (d.sw[w.sw || 0] || d.sw[0]).slice(0, 4), print: d.print ? d.print.col : null } : null; };
+    var T = pc('top'), Cc = pc('coat'), Dr = pc('dress'), Hat = pc('hat');
+    if (T && T.kind === 'flannel') T.p = [T.r[1], T.r[2], mix(T.r[2], T.r[3]), T.r[3]];   // the map's plaid shades (green: people-v1's own)
+    var D = { hair: o.hair || (who === 'keegan' ? 'buzz' : 'pinned'), H: H.slice(0, 4), top: T, coat: Cc ? Cc.r : null, bottom: pc('bottom'), dress: Dr ? Dr.r : null, shoes: pc('shoes'), hat: noHat || !Hat ? null : Hat.r };
+    D.k = '~' + JSON.stringify(D);
+    if (++WEARN > 200) { WEAR = {}; WEARN = 0; }
+    return (WEAR[key] = D);
+  };
+  // what Sarah or Keegan wears on the map right now (noHat: in bed, the cap comes off)
+  SS.mapWear = function (G, who, noHat) {
+    if (!G || !G.save || (who !== 'sarah' && who !== 'keegan')) return null;
+    return SS.wearDesc(SS.outfitOf(G, who), SS.hairColors(G, who), who, noHat);
+  };
 
   // ---------- the big figure (about 50 x 120, mockups/style-v1), drawn in all four turns ----------
   var SK = ['#fbdcc6', '#f2c3a6', '#dfa184', '#c27f66'];
@@ -495,11 +517,13 @@
     if (G.away || G.gig) { G.toast('NOBODY LIVES HERE YET', 1600, 'Sarah and Keegan dress up at home.'); return; }
     G.bubble = null; G.meters = null; if (G.cancelHold) G.cancelHold(false); G.deselect();
     owned(G);
-    G.menu = { kind: 'style', who: who || 'sarah', face: 0, tab: 'tops', page: 0, cur: 0, happy: 0 };
+    var from = G.menu && G.menu.kind === 'people' ? { kind: 'people', cur: G.menu.cur } : null;
+    G.menu = { kind: 'style', who: who || 'sarah', face: 0, tab: 'tops', page: 0, cur: 0, happy: 0, back: from };
   };
-  SS.closeStyle = function (G) {
+  // back: B goes one step back (the People list, if she came from it); HOME and Start go home (Dec 1 sweep)
+  SS.closeStyle = function (G, back) {
     if (G.styleGig) { G.confirm = { title: 'LEAVE THIS GIG?', text: 'Hand it in from the banner. Leaving now pays nothing.', options: ['KEEP GOING', 'LEAVE'], cur: 0, pick: function (i) { if (i === 1) SS.gigQuit(G); } }; return; }
-    G.menu = null; G.changed(true);
+    var m = G.menu; G.menu = back && m && m.back || null; G.changed(true);
   };
   SS.spinStyle = function (G, d) { var m = G.menu; m.face = (m.face + (d || 1) + 4) % 4; };
   SS.ralphBow = function (G) {
@@ -686,7 +710,7 @@
   SS.stylePress = function (G, k) {
     var m = G.menu, list = SS.styleCards(G, m.who, m.tab);
     if (m.list) { var ppl = SS.styleWho(G); if (k === 'up') m.listCur = (m.listCur + ppl.length - 1) % ppl.length; if (k === 'down') m.listCur = (m.listCur + 1) % ppl.length; if (k === 'a') pickWho(G, ppl[m.listCur]); if (k === 'b' || k === 'start') m.list = false; return; }
-    if (k === 'b' || k === 'start') { SS.closeStyle(G); return; }
+    if (k === 'b' || k === 'start') { SS.closeStyle(G, k === 'b'); return; }
     if (k === 'select') { SS.spinStyle(G, 1); return; }
     if (k === 'up' || k === 'down') { var i = TABS.indexOf(m.tab); m.tab = TABS[(i + (k === 'down' ? 1 : TABS.length - 1)) % TABS.length]; m.cur = 0; m.page = 0; m.focus = true; return; }
     if (k === 'left') { m.focus = true; m.cur = Math.max(0, m.cur - 1); }
