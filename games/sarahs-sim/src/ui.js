@@ -89,6 +89,14 @@
       hit(G, x, y, 20, 16, function () { if (G.group) G.group = null; else SS.groupStart(G); });
       y += 18;
     }
+    // the Yard button (spec 005, part A): out to the yard behind the house; the HOME tab brings her back in
+    if (!G.build.on && !G.yard && !G.gig && G.W && SS.yardTiles(G.W).length) {
+      R(x, y, 20, 16, 'rgba(255,246,234,.95)'); R(x, y + 15, 20, 1, P.trayEdge);
+      R(x + 9, y + 8, 2, 5, '#8e5a37'); c.fillStyle = '#5f9a54'; c.beginPath(); c.arc(x + 10, y + 6, 4, 0, 7); c.fill(); R(x + 8, y + 4, 2, 1, '#8fd08c');
+      if (!small) txt('YARD', x + 10, y + 12, P.ink, 3, 'center');
+      hit(G, x, y, 20, 16, function () { SS.enterYard(G); });
+      y += 18;
+    }
     y += 2;
     // the menu button in the corner (the Start menu, spec 001, part A)
     R(x, y, 20, 16, 'rgba(255,246,234,.95)'); R(x, y + 15, 20, 1, P.trayEdge); SS.ICONS.menu(x + 4, y + 2, P.ink);
@@ -98,15 +106,16 @@
 
   // ---------- tray ----------
   function modeTabs(G, y, right, clear) {
-    if (clear && !G.gig) { // Clear room, for the room in the middle of the view (spec 001, part G)
+    if (clear && !G.gig && !G.yard) { // Clear room, for the room in the middle of the view (spec 001, part G)
       SS.btn(G.W0 - 62, y + 4, 56, 'CLEAR ROOM', false, 12, 4);
       hit(G, G.W0 - 64, y + 2, 60, 16, function () { var tl = G.tileAt({ x: G.W0 / 2, y: (24 + G.viewBottom) / 2 }); SS.clearRoom(G, G.floor, tl[0], tl[1]); });
     }
-    ['HOME', 'STYLE', 'BUILD'].forEach(function (s, i) {
-      var tx = 6 + i * 52, on = G.build.on ? i === 2 : i === 0;
+    ['HOME', 'STYLE', G.yard ? 'YARD' : 'BUILD'].forEach(function (s, i) {   // in the yard, the third tab is the Yard (mockups/yard-v1)
+      var tx = 6 + i * 52, on = G.build.on || G.yard ? i === 2 : i === 0;
       R(tx, y + 4, 48, 12, on ? P.rose : P.trayEdge); if (on) R(tx, y + 4, 48, 1, P.roseHi);
       txt(s, tx + 24, y + 6, on ? '#fff' : P.ink, 8, 'center');
       hit(G, tx, y + 2, 48, 16, function () {
+        if (G.yard) { if (i === 0) SS.leaveYard(G); else if (i === 2) G.toggleTray(); else G.toast(s + ' IS COMING SOON', 1600, 'Outfits come in their own part.'); return; }
         if (i === 0) { if (G.build.on) SS.leaveBuild(G); else G.toggleTray(); }
         else if (i === 2) { if (!G.build.on) SS.enterBuild(G); }   // the Build tab (spec 004; build.js)
         else G.toast(s + ' IS COMING SOON', 1600, 'Outfits come in their own part.');
@@ -167,6 +176,7 @@
     list.items.slice(T.page * 8, T.page * 8 + 8).forEach(function (it, j) {
       var col = j % 4, row = Math.floor(j / 4), sx = 5 + col * 58, sy = y + 51 + row * 29, idx = T.page * 8 + j, focused = G.focus === 'cards' && T.cur === idx;
       R(sx, sy, 55, 27, focused ? P.blush : P.cell); R(sx, sy + 26, 55, 1, P.trayEdge);
+      if (it.ground) { SS.drawGroundCard(G, it, sx, sy); if (focused) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx + 1, sy + 1, 53, 25); c.lineWidth = 1; } hit(G, sx, sy, 55, 27, function () { SS.pickGround(G, it.ground); }); return; }   // ground for the yard (yard.js)
       if (it.soon) { // their real things wait on Keegan's photos (spec 001, part C, Ours)
         SS.heart(sx + 5, sy + 5, P.rose); txt('COMING', sx + 16, sy + 6, P.ink, 5); txt('SOON', sx + 16, sy + 14, P.ink, 5);
         hit(G, sx, sy, 55, 27, function () { G.toast('OUR REAL THINGS', 2400, 'They come once Keegan\'s photos are drawn.'); });

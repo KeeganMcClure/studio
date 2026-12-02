@@ -450,7 +450,8 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     });
     cats.forEach(a => bad.push(a));
     if (await page.evaluate(() => { SSG.openMode('sandbox'); return !!SS.lowNeed(SSG, 'sarah') || SSG.mode !== 'sandbox'; })) bad.push('Sandbox has needs');
-    const soon = await page.evaluate(() => { const need = ['GO TO', 'VIDEO-CALL', 'WIND DOWN']; const all = [].concat.apply([], Object.keys(SS.ACTIONS).map(k => SS.ACTIONS[k])); return need.filter(n => !all.some(a => a.name === n && a.soon)); });
+    // GO TO THE YARD opens the yard now (spec 005, part A; checked in 6s)
+    const soon = await page.evaluate(() => { const need = ['VIDEO-CALL', 'WIND DOWN']; const all = [].concat.apply([], Object.keys(SS.ACTIONS).map(k => SS.ACTIONS[k])); return need.filter(n => !all.some(a => a.name === n && a.soon)); });
     soon.forEach(n => bad.push(n + ' does not show Coming soon'));
     report('spec 006: four light looks, lamps at 5 PM, walking up the stairs, every starter action, crafts, the queue; needs; together actions; the cats\' needs; Keegan\'s day; her phone', bad.concat(errors));
     await ctx.close();
@@ -2056,6 +2057,96 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     });
     bad.push(...r, ...errors); await ctx.close();
     report('building (spec 004 C, D, E): every door and window kind on a wall, recolored, priced, blocked by furniture, the front door, floors and papers in the palette, upper floors, four kinds of stairs and stairwells, naming, moments', bad);
+  }
+
+  // ---------- 6s. the yard as a design space (spec 005, part A; mockups/yard-v1) ----------
+  {
+    const bad = [];
+    for (const [w, h] of [[375, 667], [320, 480]]) {
+      const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), w, h, q: '?date=2026-06-13&clock=09:40' });
+      const r = await page.evaluate(async (sz) => {
+        const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30))));
+        G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.save.coins = 20000;
+        const k0 = SS.view.k, w0 = G.walls; await frame();
+        // the Yard button on the home screen, and out the back door from the action bubble
+        if (!G.hits.some(q => q.x > G.W0 - 30 && q.fn.toString().indexOf('enterYard') >= 0)) out.push(sz + ': no Yard button on the home screen');
+        const bd = SS.ACTIONS.backdoor[0]; G.bubble = { target: { door: {} }, actions: [bd], cur: 0 }; G.doBubble(0);
+        if (!G.yard) { out.push(sz + ': the back door does not go to the yard'); return out; }
+        if (SS.view.k !== 2 || G.walls !== 'up' || G.floor !== 0) out.push(sz + ': the yard view is not turned to the back yard with the walls up');
+        if (JSON.stringify(SS.catalogTabs(G)) !== JSON.stringify(SS.YARD_TABS)) out.push(sz + ': the yard catalog has the wrong tabs');
+        await frame();
+        // nothing off screen in the tray, on each tab
+        for (const t of SS.YARD_TABS) { G.tray.tab = t; G.tray.page = 0; await frame(); G.hits.forEach(q => { if (q.x < -2 || q.x + q.w > G.W0 + 2 || q.y + q.h > G.H + 2) out.push(sz + ': ' + t + ' has a button off screen'); }); }
+        // every yard piece: in its tab, 4 to 6 swatches, fits on open ground in all four turns, draws, and is refused indoors unless it's a pot
+        const W = G.W, open = SS.yardTiles(W), defs = SS.CATALOG.filter(d => d.yard);
+        SS.YARD_TABS.forEach(t => { if (t !== 'ypaths' && defs.filter(d => d.tab === t).length < 2) out.push(sz + ': the ' + t + ' tab has under 2 pieces'); });
+        for (const d of defs) {
+          if (d.swatches.length < 4 || d.swatches.length > 6) out.push(d.id + ' has ' + d.swatches.length + ' swatches');
+          for (let r = 0; r < 4; r++) {
+            const spot = open.find(q => W.check({ id: d.id, f: 0, x: q[0], y: q[1], r }).ok);
+            if (!spot) { out.push(d.id + ' fits nowhere in the yard at turn ' + r); continue; }
+            const p = W.add({ id: d.id, f: 0, x: spot[0], y: spot[1], r, sw: r % d.swatches.length }); G.changed(); await frame(); W.remove(p);
+          }
+          const inside = W.check({ id: d.id, f: 0, x: W.ax + 2, y: W.ay + 6, r: 0 });
+          if (d.yard === 'out' && (inside.ok || inside.why !== 'OUTDOORS')) out.push(d.id + ' can go indoors');
+        }
+        if (!W.check({ id: 'clay-pot', f: 0, x: W.ax + 2, y: W.ay + 6, r: 0 }).ok) out.push('a pot cannot go indoors');
+        if (W.check({ id: 'loveseat', f: 0, x: open[0][0], y: open[0][1], r: 0 }).ok) out.push('a sofa can go in the yard');
+        // placing a bed by the tray, as she would, and its Life price
+        G.tray.tab = 'ybeds'; G.tray.page = 0; const c0 = G.save.coins;
+        G.takeCard(G.catalogList('ybeds').items.find(it => it.id === 'raised-bed'));
+        const K = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', a: 'z' }, P = k => document.dispatchEvent(new KeyboardEvent('keydown', { key: K[k] }));
+        for (let i = 0; i < 60 && G.hold && !G.hold.ok; i++) P(['down', 'right', 'up', 'left'][Math.floor(i / 3) % 4]);
+        P('a');
+        const bed = W.pieces.find(p => p.id === 'raised-bed');
+        if (!bed) out.push(sz + ': a raised bed from the tray does not go down in the yard');
+        else if (c0 - G.save.coins !== 120) out.push(sz + ': a raised bed costs ' + (c0 - G.save.coins) + ' coins, not 120');
+        // ground: tap and drag paint it, the house refuses it, Undo takes it back
+        G.tray.tab = 'ypaths'; await frame();
+        const card = G.catalogList('ypaths').items.find(it => it.ground === 'stones'); G.takeCard(card);
+        if (G.brush !== 'stones') out.push(sz + ': the stones card does not pick the ground');
+        const free = open.filter(q => q[1] < 2 && !W.occ(0)[q[0] + ',' + q[1]]).slice(0, 3);
+        G.snapshot(); free.forEach(q => SS.paintGround(G, q[0], q[1]));
+        const gr = () => (G.save.homes.philly || {}).ground || {};
+        if (!free.every(q => gr()[q[0] + ',' + q[1]] === 'stones')) out.push(sz + ': painting stones does not lay them');
+        if (SS.paintGround(G, W.ax + 2, W.ay + 6)) out.push(sz + ': ground paints inside the house');
+        G.doUndo(); if (free.some(q => gr()[q[0] + ',' + q[1]])) out.push(sz + ': Undo does not take the ground back');
+        G.doRedo(); G.brush = 'patio'; SS.paintGround(G, free[0][0], free[0][1]); G.brush = 'lawn'; SS.paintGround(G, free[1][0], free[1][1]);
+        if (gr()[free[0][0] + ',' + free[0][1]] !== 'patio' || gr()[free[1][0] + ',' + free[1][1]]) out.push(sz + ': patio and lawn do not repaint the ground');
+        G.brush = null; await frame();
+        // HOME brings her back inside, just as she left it
+        G.toggleTray(); G.toggleTray(); await frame();
+        const homeTab = G.hits.find(q => q.fn.toString().indexOf('leaveYard') >= 0);
+        if (!homeTab) out.push(sz + ': no HOME tab in the yard'); else homeTab.fn();
+        if (G.yard || SS.view.k !== k0 || G.walls !== w0) out.push(sz + ': HOME does not bring back the inside view');
+        G.changed(true);
+        return out;
+      }, w + 'x' + h);
+      bad.push(...r);
+      // a real tap and a real drag paint the ground (in the yard, with the gravel card picked)
+      const pts = await page.evaluate(() => { const G = SSG; SS.enterYard(G); G.tray.tab = 'ypaths'; SS.pickGround(G, 'gravel'); G.toastT = null;
+        const W = G.W, ts = SS.yardTiles(W).filter(q => q[1] === 1 && q[0] >= W.ax + 1 && q[0] <= W.ax + 4 && !W.occ(0)[q[0] + ',' + q[1]]);
+        return ts.map(q => { const v = SS.vp(q[0] + .5, q[1] + .5, 0); return { t: q, s: G.toScreen(v[0], v[1]) }; }); });
+      const box = await page.locator('#cv').boundingBox(), kk = box.width / 240;
+      if (pts.length >= 3) {
+        await tapAt(page, pts[0].s[0], pts[0].s[1]);
+        await page.mouse.move(box.x + pts[1].s[0] * kk, box.y + pts[1].s[1] * kk); await page.mouse.down();
+        for (let i = 1; i <= 8; i++) { const a = pts[1].s, z = pts[pts.length - 1].s; await page.mouse.move(box.x + (a[0] + (z[0] - a[0]) * i / 8) * kk, box.y + (a[1] + (z[1] - a[1]) * i / 8) * kk); await page.waitForTimeout(20); }
+        await page.mouse.up(); await page.waitForTimeout(80);
+        const g = await page.evaluate(() => (SSG.save.homes.philly || {}).ground || {});
+        if (g[pts[0].t.join(',')] !== 'gravel') bad.push(w + 'x' + h + ': a tap on the yard does not paint the ground');
+        if (pts.slice(1).some(q => g[q.t.join(',')] !== 'gravel')) bad.push(w + 'x' + h + ': a drag across the yard does not paint every tile: ' + JSON.stringify(pts.map(q => g[q.t.join(',')] || '-')));
+      } else bad.push(w + 'x' + h + ': no free yard tiles to paint');
+      await page.evaluate(() => { SSG.brush = null; SS.leaveYard(SSG); SSG.changed(true); });
+      // kept after reopening
+      await page.evaluate(() => { SSG.screen = 'title'; SSG.W = null; SSG.save = null; SS.forgetBook(); });   // reopened from what's stored (a page reload drops storage in this harness)
+      const kept = await page.evaluate(() => { SSG.openMode('life'); const g = (SSG.save.homes.philly || {}).ground || {}; return [Object.values(g).indexOf('patio') >= 0, SSG.W.pieces.some(p => p.id === 'raised-bed')]; });
+      if (!kept[0]) bad.push(w + 'x' + h + ': the yard\'s ground is not kept after reopening');
+      if (!kept[1]) bad.push(w + 'x' + h + ': the raised bed is not kept after reopening');
+      if (w === 375) await page.evaluate(() => SS.enterYard(SSG)).then(() => page.waitForTimeout(150)).then(() => page.screenshot({ path: 'dist/screen-yard-375x667.png' }));
+      bad.push(...errors); await ctx.close();
+    }
+    report('the yard (spec 005 A): the Yard button and the back door, the turned view, five tabs, every piece in all four turns and only outdoors but pots, ground by tap and drag with Undo, Life prices, HOME back in, kept; fits at 375 and 320', bad);
   }
 
   // ---------- 7. test saves ----------

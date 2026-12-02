@@ -395,7 +395,7 @@
     sarah: [{ name: 'CHARGE', sub: 'HER PHONE', icon: 'lamp', fx: 'charge', instant: true }],
     gift: [{ name: 'OPEN', sub: 'THE GIFT', icon: 'heart', dur: 3, how: 'stand', fx: 'open', fill: { fun: .2 } }],
     meal: [{ name: 'EAT', icon: 'snack', dur: 8, how: 'stand', fx: 'eat', fill: { hunger: .6, fun: .05 } }],
-    backdoor: [{ name: 'GO TO', sub: 'THE YARD', icon: 'star', soon: 'The yard comes in its own part.' }]
+    backdoor: [{ name: 'GO TO', sub: 'THE YARD', icon: 'star', fx: 'yard', instant: true }]
   };
   SS.ACTIONS = ACTIONS;
   // what each action reads as at the top of Sarah's bubble while she does it (spec 006, part C, What she's doing)

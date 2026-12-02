@@ -76,14 +76,15 @@
       if (G.away && !G.gig && SS.checkNewHome) SS.checkNewHome(G);   // furniture in every room can finish a new home (spec 004, part E)
       // where she was looking (zoom, slide, floor and walls), per home, so it opens just as she left it (Dec 1 sweep; the floor
       // and walls: Keegan, Dec 2)
-      if (!G.gig) { if (G.away) { G.save.cam = camRec(G.away.cam, G.away.floor, G.away.walls); SS.homeRec(G.save, G.save.home, true).cam = camRec(G.cam, G.floor, G.walls); } else G.save.cam = camRec(G.cam, G.floor, G.walls); }
+      var here = G.yard ? camRec(G.yard.cam, G.yard.floor, G.yard.walls) : camRec(G.cam, G.floor, G.walls);   // in the yard, the view she'll go back to
+      if (!G.gig) { if (G.away) { G.save.cam = camRec(G.away.cam, G.away.floor, G.away.walls); SS.homeRec(G.save, G.save.home, true).cam = here; } else G.save.cam = here; }
       SS.writeMode(G.mode, G.save);
     }
   };
   // an undo step: the pieces and storage, plus (outside a gig) the home's walls and rooms and her coins (spec 004, part B)
   G.stateNow = function () {
     var o = { pieces: G.W.pieces, stored: G.save.stored };
-    if (!G.gig) { var rec = (G.save.homes || {})[G.save.home]; o.data = rec && rec.data ? rec.data : null; o.coins = G.save.coins; }
+    if (!G.gig) { var rec = (G.save.homes || {})[G.save.home]; o.data = rec && rec.data ? rec.data : null; o.coins = G.save.coins; o.ground = rec && rec.ground || null; }
     return JSON.stringify(o);
   };
   G.snapshot = function () { G.undo.push(G.stateNow()); if (G.undo.length > 10) G.undo.shift(); G.redo = []; };   // a new change ends Redo
@@ -92,6 +93,7 @@
       var rec = SS.homeRec(G.save, G.save.home, true);
       if (JSON.stringify(s.data) !== JSON.stringify(rec.data || null)) { if (s.data) rec.data = s.data; else delete rec.data; G.W = SS.World(SS.homeData(G.save, G.save.home), [], SS.curLooks(G)); G.build.wall = null; }
       if (s.coins !== undefined) G.save.coins = s.coins;
+      if (s.ground !== undefined) { if (s.ground) rec.ground = s.ground; else delete rec.ground; }   // the yard's ground (spec 005, part A)
     }
     G.W.pieces = []; G.W.byUid = {}; s.pieces.forEach(function (p) { SS.forgetSprite(p.uid); G.W.add(p); }); G.save.stored = s.stored;
     G.sel = null; G.paint = null; G.hold = null; G.group = null; G.changed(true);
@@ -131,16 +133,16 @@
     G.cam.x = q[0] + SS.OFF[0] - 10; G.cam.y = q[1] + SS.OFF[1] + (G.H / 2 - vc) / G.cam.zoom;
   }
   function clampCam() { var W = G.W, l = I.p(0, W.lot)[0] + SS.OFF[0] + 40, r = I.p(W.lot, 0)[0] + SS.OFF[0] - 40, t = I.p(0, 0, (G.floor + 1) * FH + 20)[1] + SS.OFF[1], b = I.p(W.lot, W.lot)[1] + SS.OFF[1] - 30; G.cam.clamp(l, t, r, b); }
-  G.centerCam = centerCam;
+  G.centerCam = centerCam; G.clampCam = clampCam;
   // building, there's one empty floor above to build on (spec 004, part D)
-  G.setFloor = function (f) { if (f === G.floor || f >= (G.build.on ? Math.min(3, G.W.floors + 1) : G.W.floors)) return; G.build.wall = null; G.cam.y -= (f - G.floor) * FH; G.floor = f; G.bubble = null; clampCam(); };
+  G.setFloor = function (f) { if (G.yard || f === G.floor || f >= (G.build.on ? Math.min(3, G.W.floors + 1) : G.W.floors)) return; G.build.wall = null; G.cam.y -= (f - G.floor) * FH; G.floor = f; G.bubble = null; clampCam(); };
   // turning the home a quarter turn clockwise (bible, Building, Turning the home): the same spot stays in the middle of the
   // screen at the same zoom, the walls nearest her follow the view, and the home remembers it (spec 001, part B)
   G.turnHome = function () {
     if (!G.W || G.screen !== 'home') return;
     var Z = G.floor * FH, v = I.tile(G.cam.x - SS.OFF[0], G.cam.y - SS.OFF[1], Z), w = SS.vinv(v[0], v[1]);
     var snap = document.createElement('canvas'); snap.width = W0; snap.height = G.H; snap.getContext('2d').drawImage(cv, 0, 0, cv.width, cv.height, 0, 0, W0, G.H);
-    SS.view.k = (SS.view.k + 1) % 4; if (G.away) SS.homeRec(G.save, G.save.home, true).view = SS.view.k; else G.save.view = SS.view.k;
+    SS.view.k = (SS.view.k + 1) % 4; if (G.yard) { /* the yard's own turn; the home's comes back on leaving */ } else if (G.away) SS.homeRec(G.save, G.save.home, true).view = SS.view.k; else G.save.view = SS.view.k;
     var v2 = SS.vxy(w[0], w[1]), q = I.p(v2[0], v2[1], Z);
     G.cam.x = q[0] + SS.OFF[0]; G.cam.y = q[1] + SS.OFF[1]; clampCam();
     G.turnAnim = { t0: performance.now(), img: snap };
@@ -201,11 +203,13 @@
       return it;
     });
     if (tab === 'ours') items.unshift({ soon: true });
+    if (tab === 'ypaths') items = SS.yardGroundCards().concat(items);   // ground to paint comes first (spec 005, part A)
     return { items: items, total: SS.CATALOG.filter(function (d) { return !d.craft; }).length };
   };
   // taking a card: the piece comes up held in the middle of the view (buttons) or under the finger (a drag)
   G.takeCard = function (it, p) {
     if (it.soon) return;
+    if (it.ground) { SS.pickGround(G, it.ground); return; }
     if (it.away) { G.toast(it.away, 1600, 'Holiday pieces are in the shop during their holiday\'s season.'); return; }
     var d = it.def, st = G.gig ? null : it.entry || G.save.stored.filter(function (s) { return s.id === d.id; })[0];   // a Storage card brings its own colors
     if (!st && !SS.canBuy(G, it)) return;   // the shop is the catalog (spec 006, part F)
@@ -276,7 +280,7 @@
   function placeHold() {
     var H = G.hold, W = G.W;
     checkHold();
-    if (!H.ok) { G.toast(H.why === 'DOORWAY' ? 'KEEP DOORWAYS CLEAR' : H.why === 'STAIRS' ? 'KEEP THE STAIRS CLEAR' : 'IT DOESN\'T FIT THERE', 1100); return false; }
+    if (!H.ok) { G.toast(H.why === 'DOORWAY' ? 'KEEP DOORWAYS CLEAR' : H.why === 'STAIRS' ? 'KEEP THE STAIRS CLEAR' : H.why === 'OUTDOORS' ? 'IT GOES OUTSIDE' : 'IT DOESN\'T FIT THERE', 1100); return false; }
     if (H.from === 'new') G.snapshot(); else { G.undo.push(JSON.stringify({ pieces: W.pieces.concat([H.orig]).concat(H.stack), stored: G.save.stored })); G.redo = []; }
     var p = H.inst, cd = candOf(H);
     delete p.x; delete p.y; delete p.wall; delete p.host; delete p.spot;
@@ -414,7 +418,8 @@
     if (a.fx === 'charge') { G.meters = null; SS.startHunt(G); return; }
     if (a.fx === 'book') { G.meters = null; SS.openBook(G); return; }
     if (a.fx === 'cook') { G.meters = null; SS.openCooking(G); return; }   // the Cooking screen (spec 006, part E)
-    if (a.fx === 'gig') { SS.findGigs(G); return; }   // gigs at the desk (spec 006, part F)
+    if (a.fx === 'gig') { SS.findGigs(G); return; }
+    if (a.fx === 'yard') { G.meters = null; SS.enterYard(G); return; }   // out the back door (spec 005, part A)   // gigs at the desk (spec 006, part F)
     if (a.fx === 'style') { G.meters = null; SS.openStyle(G, a.who || 'sarah'); return; }   // the Style screen (spec 002)
     if (a.fx === 'bow') { G.meters = null; SS.ralphBow(G); return; }
     if (a.fx === 'keep') { SS.keepDressing(G, b.target.piece); G.toast('IT\'S YOURS TO KEEP', 1500); return; }
@@ -440,6 +445,7 @@
     var W = G.W, w = toWorld(p);
     if (G.camera) return;   // the camera only frames; taps do nothing
     if (G.build.on) { SS.buildTap(G, w, tileAt(p)); return; }   // building (build.js)
+    if (G.brush) { var bt = tileAt(p, 0); G.snapshot(); if (!SS.paintGround(G, bt[0], bt[1])) { G.undo.pop(); G.toast('PAINT THE OPEN GROUND', 1000, 'Ground goes outside the house.'); } return; }   // ground in the yard (yard.js)
     if (G.copy) { var cp = SS.pick(G.lastHits || [], w[0], w[1], { noAgents: true }); if (cp && cp.piece) SS.copyPaste(G, cp.piece); else G.toast('TAP A PIECE', 900, 'Or Done to stop copying colors.'); return; }   // Copy colors (qol.js)
     if (G.group) { if (G.group.stage === 'got') { var gt = tileAt(p); if (!SS.groupTiles(G).some(function (q) { return q[0] === gt[0] && q[1] === gt[1]; })) G.group = null; } return; }   // tapping empty floor ends a group
     if (G.favUse) { SS.favTap(G, tileAt(p)); return; }   // a picked favorite fills the room she taps
@@ -517,6 +523,7 @@
     if (G.hold) { drag = { kind: 'hold' }; aimHold(p, false); return; }
     if (G.group && G.group.stage === 'box') { var gb = tileAt(p0); drag = { kind: 'groupbox', a: gb, b: gb }; G.group.box = [gb, gb]; return; }   // Move a group: the box
     if (G.group && G.group.stage === 'got') { var g0 = tileAt(p0); if (SS.groupTiles(G).some(function (q) { return q[0] === g0[0] && q[1] === g0[1]; })) { drag = { kind: 'groupmove', a: g0 }; G.group.off = [0, 0]; return; } }
+    if (G.brush) { G.snapshot(); var b0 = tileAt(p0, 0); SS.paintGround(G, b0[0], b0[1]); drag = { kind: 'brush' }; return; }   // drag to paint the yard's ground
     if (G.build.on && SS.buildDragStart(G, tileAt(p0))) { SS.buildDrag(G, tileAt(p)); drag = { kind: 'build' }; return; }   // a room box or a wall line
     // drag a selected piece to move it straight away
     var w = toWorld(p0), pick = SS.pick(G.lastHits || [], w[0], w[1], { noAgents: true });
@@ -527,6 +534,7 @@
     if (!drag) return;
     if (drag.kind === 'hold' && G.hold) aimHold(p, false);
     if (drag.kind === 'build') SS.buildDrag(G, tileAt(p));
+    if (drag.kind === 'brush') { var bt2 = tileAt(p, 0); SS.paintGround(G, bt2[0], bt2[1]); }
     if (drag.kind === 'groupbox' && G.group) { drag.b = tileAt(p); G.group.box = [drag.a, drag.b]; }
     if (drag.kind === 'groupmove' && G.group) { var gm = tileAt(p); G.group.off = [gm[0] - drag.a[0], gm[1] - drag.a[1]]; }
     if (drag.kind === 'stylecard' && G.menu) G.menu.drag = { it: drag.it, at: p };
@@ -785,7 +793,7 @@
     }
     var selP = G.sel && W.byUid[G.sel];
     if (selP && !selP.wall && W.floorOf(selP) === G.floor) { var fs = W.foot(selP.host ? W.hostOf(selP) : selP), st = []; for (var sx2 = fs[0]; sx2 < fs[2]; sx2++) for (var sy2 = fs[1]; sy2 < fs[3]; sy2++) st.push([sx2, sy2]); glows.push({ tiles: st, sel: true }); }
-    var hits = SS.drawScene(wc, W, { version: G.version + ':' + (G.hold ? G.hold.from : ''), floor: G.floor, walls: G.walls, t: t, look: G.look, agents: G.agents, glows: glows, ghost: ghost, sel: G.sel });
+    var hits = SS.drawScene(wc, W, { version: G.version + ':' + (G.hold ? G.hold.from : ''), floor: G.floor, walls: G.walls, t: t, look: G.look, agents: G.agents, glows: glows, ghost: ghost, sel: G.sel, ground: SS.groundOf(G) });
     G.lastHits = hits;
     var src = G.cam.src();
     c.imageSmoothingEnabled = false;
@@ -809,8 +817,8 @@
       SS.drawChips(G, ss[0], Math.max(24, ss[1] - 18), chips);
     }
     // the hint line
-    var hint = G.build.on ? '' : G.hold ? (G.hold.ok ? 'DRAG TO MOVE · TAP IT TO TURN · OK PLACES' : (G.hold.why === 'DOORWAY' ? 'KEEP DOORWAYS CLEAR' : G.hold.why === 'NEEDS A WINDOW' ? 'CURTAINS GO ON A WINDOW' : G.hold.why === 'STAIRS' ? 'KEEP THE STAIRS CLEAR' : 'IT DOESN\'T FIT HERE'))
-      : G.trayState() === 'catalog' ? 'DRAG A PIECE INTO THE ROOM' : G.trayState() === 'closed' && G.mode === 'life' && !G.away ? 'TAP THE FLOOR TO WALK · TAP THINGS TO DO' : G.sel ? 'TAP A SWATCH · PAINT ANY PART' : '';
+    var hint = G.build.on ? '' : G.hold ? (G.hold.ok ? 'DRAG TO MOVE · TAP IT TO TURN · OK PLACES' : (G.hold.why === 'DOORWAY' ? 'KEEP DOORWAYS CLEAR' : G.hold.why === 'NEEDS A WINDOW' ? 'CURTAINS GO ON A WINDOW' : G.hold.why === 'STAIRS' ? 'KEEP THE STAIRS CLEAR' : G.hold.why === 'OUTDOORS' ? 'IT GOES OUTSIDE, IN THE YARD' : 'IT DOESN\'T FIT HERE'))
+      : G.trayState() === 'catalog' ? (G.brush ? 'TAP OR DRAG TO PAINT THE GROUND' : G.yard ? 'DRAG A PIECE INTO THE YARD' : 'DRAG A PIECE INTO THE ROOM') : G.trayState() === 'closed' && G.mode === 'life' && !G.away ? 'TAP THE FLOOR TO WALK · TAP THINGS TO DO' : G.sel ? 'TAP A SWATCH · PAINT ANY PART' : '';
     if (hint && !G.menu) SS.txt(hint, W0 / 2, H - trayH - 12, 'rgba(255,241,226,.85)', 5, 'center');
     // the charger hunt's hint: a bouncing marker over the spot, the first time (spec 006, part D)
     SS.huntMarks(G).forEach(function (hm, i) {

@@ -146,6 +146,10 @@
       var sz = W.size(d, cand.r || 0), x1 = cand.x + (d.kind === 'small' ? 1 : Math.ceil(sz[0] - 1e-6)), y1 = cand.y + (d.kind === 'small' ? 1 : Math.ceil(sz[1] - 1e-6));
       var oc = W.occ(cand.f, except), res = W.reserved[cand.f];
       for (var x = cand.x; x < x1; x++) for (var y = cand.y; y < y1; y++) {
+        // yard pieces (spec 005, part A) stand on the lot's open ground, floor 1 only; pots and planters go indoors too
+        var out = cand.f === 0 && x >= 0 && y >= 0 && x < W.lot && y < W.lot && !W.room(0, x, y);
+        if (out && d.yard) { if (oc.solid[x + ',' + y]) return { ok: false, why: 'TAKEN' }; if (res[x + ',' + y]) return { ok: false, why: 'DOORWAY' }; continue; }
+        if (d.yard === 'out' && W.inside(cand.f, x, y)) return { ok: false, why: 'OUTDOORS' };
         if (!W.inside(cand.f, x, y)) return { ok: false, why: W.stairAt(cand.f, x, y) || W.wellAt(cand.f, x, y) ? 'STAIRS' : 'OUTSIDE' };
         if (x > cand.x && W.wallBetween(cand.f, x - 1, y, x, y)) return { ok: false, why: 'WALL' };
         if (y > cand.y && W.wallBetween(cand.f, x, y - 1, x, y)) return { ok: false, why: 'WALL' };
