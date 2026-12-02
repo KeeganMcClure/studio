@@ -17,7 +17,18 @@ window.SS_PRIVATE = {
   },
   // the note in a gift under the tree on Christmas morning (spec 009, part B; spec 007). PLACEHOLDER text only.
   treeNote: { lines: ['A placeholder note under the tree.'], sign: 'Keegan' },
-  notes: [],
+  // Keegan's notes hidden around the home (spec 007, part C). Each row: id; lines and sign (the note itself); where (a few
+  // words in the book, like "On her pillow"); at (the kind of piece it hides in: bed, dresser, sofa, bookshelf, fridge, desk,
+  // frame, jar, coat, gift, chair); and either date: 'MM-DD' (findable from that day on) or month: n (the nth first-month
+  // note, findable 3 x n days after her first day of play). PLACEHOLDER rows only: dummy text, two dates from the public spec.
+  notes: [
+    { id: 'pillow-jul', date: '07-10', at: 'bed', where: 'On her pillow', lines: ['A placeholder note.'], sign: 'Keegan' },
+    { id: 'birthday', date: '08-31', at: 'bed', where: 'On her pillow', lines: ['A placeholder birthday note.'], sign: 'Keegan' },
+    { id: 'first-1', month: 1, at: 'dresser', where: 'In a drawer', lines: ['A placeholder note.'], sign: 'Keegan' },
+    { id: 'first-2', month: 2, at: 'sofa', where: 'Under a pillow', lines: ['A placeholder note.'], sign: 'Keegan' },
+    { id: 'first-3', month: 3, at: 'frame', where: 'Behind a frame', lines: ['A placeholder note.'], sign: 'Keegan' },
+    { id: 'first-4', month: 4, at: 'bookshelf', where: 'In a book', lines: ['A placeholder note.'], sign: 'Keegan' }
+  ],
   // Keegan's idle life (spec 006, part D): what he's busy with at each time of day. Each entry: what the People card and his
   // bubble say, where he does it (a piece's Life use: desk, sofa, stove, bed, bookshelf, chair, tv), and busy: true for things
   // he can't stop (her together action waits until he's done). PLACEHOLDER: generic entries from the bible's public summary

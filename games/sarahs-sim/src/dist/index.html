@@ -799,7 +799,18 @@ window.SS_PRIVATE = {
   },
   // the note in a gift under the tree on Christmas morning (spec 009, part B; spec 007). PLACEHOLDER text only.
   treeNote: { lines: ['A placeholder note under the tree.'], sign: 'Keegan' },
-  notes: [],
+  // Keegan's notes hidden around the home (spec 007, part C). Each row: id; lines and sign (the note itself); where (a few
+  // words in the book, like "On her pillow"); at (the kind of piece it hides in: bed, dresser, sofa, bookshelf, fridge, desk,
+  // frame, jar, coat, gift, chair); and either date: 'MM-DD' (findable from that day on) or month: n (the nth first-month
+  // note, findable 3 x n days after her first day of play). PLACEHOLDER rows only: dummy text, two dates from the public spec.
+  notes: [
+    { id: 'pillow-jul', date: '07-10', at: 'bed', where: 'On her pillow', lines: ['A placeholder note.'], sign: 'Keegan' },
+    { id: 'birthday', date: '08-31', at: 'bed', where: 'On her pillow', lines: ['A placeholder birthday note.'], sign: 'Keegan' },
+    { id: 'first-1', month: 1, at: 'dresser', where: 'In a drawer', lines: ['A placeholder note.'], sign: 'Keegan' },
+    { id: 'first-2', month: 2, at: 'sofa', where: 'Under a pillow', lines: ['A placeholder note.'], sign: 'Keegan' },
+    { id: 'first-3', month: 3, at: 'frame', where: 'Behind a frame', lines: ['A placeholder note.'], sign: 'Keegan' },
+    { id: 'first-4', month: 4, at: 'bookshelf', where: 'In a book', lines: ['A placeholder note.'], sign: 'Keegan' }
+  ],
   // Keegan's idle life (spec 006, part D): what he's busy with at each time of day. Each entry: what the People card and his
   // bubble say, where he does it (a piece's Life use: desk, sofa, stove, bed, bookshelf, chair, tv), and busy: true for things
   // he can't stop (her together action waits until he's done). PLACEHOLDER: generic entries from the bible's public summary
@@ -6443,6 +6454,7 @@ var SS = window.SS = window.SS || {};
     }
     if (target.door) return ACTIONS.backdoor;
     var d = G.W.def(target.piece), own = d.use ? ACTIONS[d.use] : null;
+    if (SS.noteOn && SS.noteOn(G, target.piece)) return [{ name: 'LOOK', icon: 'heart', fx: 'look', instant: true }].concat(own || []);   // a note from Keegan hides here (spec 007, part C)
     if (target.piece.dress && d.use !== 'gift') return [{ name: 'KEEP IT', icon: 'heart', fx: 'keep', instant: true }].concat(own || []);   // day dressing she can keep (spec 009)
     return own;
   };
@@ -6900,7 +6912,7 @@ var SS = window.SS = window.SS || {};
   SS.bookTurn = function (G, d) { var m = G.menu; var n = SS.bookPages(G, m.tab); m.page = Math.max(0, Math.min(n - 1, m.page + d)); };
   SS.bookTab = function (G, d) { var m = G.menu, i = SS.BOOK_TABS.indexOf(m.tab); m.tab = SS.BOOK_TABS[(i + d + SS.BOOK_TABS.length) % SS.BOOK_TABS.length]; m.page = 0; };
   function foundNotes() { var n = SS.book().notes; return Object.keys(n).map(function (k) { return { id: k, at: n[k].found, where: n[k].where }; }).sort(function (a, b) { return a.at - b.at; }); }
-  SS.notesTotal = function () { var pv = window.SS_PRIVATE || {}; return (pv.notes && pv.notes.length) || 20; };
+  SS.notesTotal = function () { var n = SS.noteRows ? SS.noteRows().length : 0; return n ? n + 1 : 20; };   // the hidden notes plus the one under the tree (spec 007, part C)
   // a note found: filed in the book (spec 007, part C; the note under the tree is the first, from holidays.js)
   SS.noteFound = function (G, id, where) {
     var b = SS.book(); if (b.notes[id]) return; b.notes[id] = { found: SS.now().getTime(), where: where || '' }; saveBook();
@@ -7244,6 +7256,105 @@ var SS = window.SS = window.SS || {};
       }).length;
       if (n >= 5) SS.moment(G, 'tree-trimmed', { f: f, x: (ft[0] + ft[2]) / 2, y: (ft[1] + ft[3]) / 2 });
     });
+  };
+})();
+
+</script>
+<script>/* notes.js */
+// Sarah's Sim: Keegan's notes hidden around the home (spec 007, part C).
+// Each note is a row in the private data (SS_PRIVATE.notes; the repo only has placeholder rows, spec 007 Privacy):
+//   { id, lines, sign, where, at, date: 'MM-DD' }   a dated note, findable from that day on (it waits until she finds it)
+//   { id, lines, sign, where, at, month: n }        a first-month note: the nth becomes findable 3 × n days after her first day
+// `at` is the kind of piece it hides in (bed, dresser, sofa, bookshelf, fridge, desk, frame, jar, coat, gift). If that piece
+// isn't in the home, it moves to a similar one, then any drawer or shelf, so a note is never lost. A findable note glows
+// softly on its piece (easier to see the first time); tapping it shows Look, and the Note found paper opens (book.js).
+// Notes come in Life and Sandbox alike, and each is found only once (it's one book).
+(function () {
+  var DAY = 864e5;
+  function rows() { var pv = window.SS_PRIVATE || {}; return (pv.notes || []).filter(function (n) { return n && n.id && n.id !== 'tree'; }); }
+  SS.noteRows = rows;
+  function dayStart(t) { var d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); }
+  SS.firstPlay = function () { var b = SS.book(); if (!b.firstPlay) { b.firstPlay = dayStart(SS.now().getTime()); SS.saveBookNow(); } return b.firstPlay; };
+  // is this note findable now? (found notes never are again)
+  SS.noteFindable = function (n) {
+    var b = SS.book(); if (b.notes[n.id]) return false;
+    var now = SS.now(), first = SS.firstPlay();
+    if (n.date) {
+      var q = n.date.split('-'), m = +q[0] - 1, d = +q[1], y = now.getFullYear();
+      var occ = new Date(y, m, d).getTime(); if (occ > now.getTime()) occ = new Date(y - 1, m, d).getTime();   // its most recent date
+      return occ >= first;   // from her first day of play on; it stays until she finds it
+    }
+    if (n.month) return dayStart(now.getTime()) - first >= 3 * n.month * DAY;
+    return false;
+  };
+  // where a note hides: the pieces of its kind, then similar ones, then any drawer or shelf, then any big piece
+  var KIND = {
+    bed: function (q, d) { return d.use === 'bed'; },
+    dresser: function (q, d) { return /dresser|drawer|chest|wardrobe|nightstand/.test(q.id); },
+    wardrobe: function (q, d) { return d.use === 'wardrobe'; },
+    sofa: function (q, d) { return d.use === 'sofa'; },
+    bookshelf: function (q, d) { return d.use === 'bookshelf'; },
+    fridge: function (q, d) { return d.use === 'fridge'; },
+    desk: function (q, d) { return d.use === 'desk'; },
+    frame: function (q, d) { return d.kind === 'wall' && /frame|art|picture|print|photo|mirror/.test(q.id); },
+    jar: function (q, d) { return /jar|cookie|canister/.test(q.id); },
+    coat: function (q, d) { return /coat|hook|rack/.test(q.id); },
+    gift: function (q, d) { return d.use === 'gift'; },
+    chair: function (q, d) { return d.use === 'chair'; }
+  };
+  var SIMILAR = { bed: ['sofa', 'chair'], dresser: ['wardrobe', 'bookshelf', 'desk'], sofa: ['chair', 'bed'], bookshelf: ['dresser', 'desk'], fridge: ['jar', 'desk'], desk: ['bookshelf', 'dresser'], frame: ['bookshelf', 'dresser'], jar: ['fridge', 'bookshelf'], coat: ['dresser', 'chair'], gift: ['sofa', 'bookshelf'], chair: ['sofa', 'bed'] };
+  function pieceFor(G, n) {
+    var W = G.W, ps = W.pieces.filter(function (q) { return SS.DEF[q.id] && !SS.DEF[q.id].plant; });
+    var b = SS.book(), at = (b.noteAt || (b.noteAt = {}))[n.id];
+    if (at && at.home === G.save.home && W.byUid[at.uid] && W.byUid[at.uid].id === at.id) return W.byUid[at.uid];   // it stays where it was put
+    var kinds = [n.at].concat(SIMILAR[n.at] || []), pick = null;
+    kinds.some(function (k) { var f = KIND[k]; if (!f) return false; pick = ps.filter(function (q) { return f(q, SS.DEF[q.id]); })[0]; return !!pick; });
+    if (!pick) pick = ps.filter(function (q) { var d = SS.DEF[q.id]; return d.tab === 'storage' || d.spots.length; })[0];
+    if (!pick) pick = ps.filter(function (q) { return SS.DEF[q.id].kind === 'floor'; })[0];
+    if (!pick) return null;
+    b.noteAt[n.id] = { home: G.save.home, uid: pick.uid, id: pick.id }; SS.saveBookNow();
+    return pick;
+  };
+  SS.notePiece = pieceFor;
+  // the notes she can find in this home right now, with their pieces
+  SS.findableNotes = function (G) {
+    if (!G.W || G.gig || G.build.on) return [];
+    var out = [];
+    rows().forEach(function (n) { if (!SS.noteFindable(n)) return; var p = pieceFor(G, n); if (p) out.push({ n: n, p: p }); });
+    return out;
+  };
+  SS.noteOn = function (G, piece) { var f = SS.findableNotes(G).filter(function (q) { return q.p === piece; })[0]; return f ? f.n : null; };
+  // the soft glow on a piece holding a note; brighter on her very first note (part C, Finding one)
+  SS.drawNoteGlows = function (G, toScreen, top) {
+    if (G.menu || G.hold || G.camera || G.confirm) return;
+    var c = G.c, t = performance.now(), first = !Object.keys(SS.book().notes).some(function (k) { return k !== 'tree'; });
+    SS.findableNotes(G).forEach(function (q, i) {
+      var W = G.W; if ((W.floorOf(q.p) || 0) !== G.floor) return;
+      var v = top(q.p), s = toScreen(v[0], v[1]), a = (first ? .5 : .28) + Math.sin(t / 500 + i) * (first ? .18 : .1);
+      var g = c.createRadialGradient(s[0], s[1], 1, s[0], s[1], first ? 16 : 11); g.addColorStop(0, 'rgba(255,236,200,' + a.toFixed(2) + ')'); g.addColorStop(1, 'rgba(255,236,200,0)');
+      c.fillStyle = g; c.fillRect(s[0] - 18, s[1] - 18, 36, 36);
+      // a folded paper peeking out
+      SS.R(s[0] - 3, s[1] - 2, 7, 5, '#fff6ea'); SS.R(s[0] - 3, s[1] - 2, 7, 1, '#e8cdb4'); SS.R(s[0] + 1, s[1], 2, 1, '#e46f8b');
+      SS.hit(G, s[0] - 12, s[1] - 12, 24, 24, function () { G.openBubble({ piece: q.p }, [s[0], s[1] - 8]); });
+    });
+  };
+  // Look: Sarah opens it, and the Note found paper unfolds (book.js files it and fires the moments)
+  SS.lookNote = function (G, piece) {
+    var n = SS.noteOn(G, piece); if (!n) return false;
+    var b = SS.book(); if (b.noteAt) delete b.noteAt[n.id];
+    SS.showNote(G, n.id, true);
+    return true;
+  };
+  // the note under the tree waits for her first open, even if that's after Christmas (part C, Christmas)
+  SS.treeNoteWaits = function (G) {
+    if (!G.W || G.gig || G.away || G.save.home !== 'philly' || SS.book().notes.tree || G.save.treeNoteSet) return;
+    var W = G.W;
+    if (W.pieces.some(function (q) { return q.note; })) { G.save.treeNoteSet = true; return; }   // Christmas morning already set it out
+    var d = SS.now(); if (d.getMonth() === 11 && d.getDate() <= 25) return;   // before Christmas it waits for the day itself (holidays.js)
+    var near = W.pieces.filter(function (q) { return q.id === 'christmas-tree'; })[0] || W.pieces.filter(function (q) { return SS.DEF[q.id].use === 'sofa'; })[0] || W.pieces[0];
+    if (!near) return;
+    var g = SS.placeNear(G, 'christmas-gift', near) && W.pieces[W.pieces.length - 1];
+    if (g && g.id === 'christmas-gift') { g.note = true; g.gift = 0; G.save.treeNoteSet = true; G.changed(true); }
   };
 })();
 
@@ -12306,6 +12417,7 @@ var SS = window.SS = window.SS || {};
     if (target.agent && target.agent.who === 'keegan') title = 'KEEGAN' + (G.kday ? ' · ' + G.kday.text.toUpperCase() : '');
     G.bubble = { target: target, actions: acts || [], cur: 0, tip: tip, title: title, sub: isSarah ? 'PHONE ' + Math.round(SS.phoneOf(G) * 100) + '% BATTERY' : null };
   }
+  G.openBubble = openBubble;
   G.doBubble = function (i) {
     var b = G.bubble; if (!b) return; var a = b.actions[i]; if (!a) { G.bubble = null; return; } G.bubble = null;
     if (a.soon) { G.toast(a.name + (a.sub ? ' ' + a.sub : '') + ': COMING SOON', 1800, a.soon); return; }
@@ -12313,6 +12425,7 @@ var SS = window.SS = window.SS || {};
     if (a.fx === 'book') { G.meters = null; SS.openBook(G); return; }
     if (a.fx === 'cook') { G.meters = null; SS.openCooking(G); return; }   // the Cooking screen (spec 006, part E)
     if (a.fx === 'gig') { SS.findGigs(G); return; }
+    if (a.fx === 'look') { G.meters = null; SS.lookNote(G, b.target.piece); return; }   // Keegan's note (spec 007, part C)
     if (a.fx === 'yard') { G.meters = null; SS.enterYard(G); return; }   // out the back door (spec 005, part A)   // gigs at the desk (spec 006, part F)
     if (a.fx === 'style') { G.meters = null; SS.openStyle(G, a.who || 'sarah'); return; }   // the Style screen (spec 002)
     if (a.fx === 'bow') { G.meters = null; SS.ralphBow(G); return; }
@@ -12364,6 +12477,7 @@ var SS = window.SS = window.SS || {};
         openBubble({ agent: pick.agent }, [p.x, p.y - 8]); G.meters = pick.agent.who === 'keegan' ? 'keegan' : null; return;
       }
       if (pick && pick.piece && W.def(pick.piece).plant) { G.select(pick.piece); return; }   // a plant: its card (mockups/yard-v1 frame 2)
+      if (pick && pick.piece && SS.noteOn(G, pick.piece)) { openBubble({ piece: pick.piece }, [p.x, p.y - 8]); return; }
       if (pick && pick.piece) { var d = W.def(pick.piece); if (d.use) { openBubble({ piece: pick.piece }, [p.x, p.y - 8]); return; } }
       var door = backDoorAt(w); if (door) { openBubble({ door: door }, [p.x, p.y]); return; }
       // tap the floor to walk Sarah there
@@ -12726,7 +12840,8 @@ var SS = window.SS = window.SS || {};
       SS.R(mx - 5, my - 11, 11, 10, '#3b2430'); SS.R(mx - 4, my - 10, 9, 8, SS.P.rose); SS.txt('?', mx + 1, my - 9, '#fff', 6, 'center');
       SS.R(mx - 1, my - 2, 3, 2, SS.P.rose); SS.R(mx, my, 1, 2, SS.P.rose);
     });
-    SS.drawChoreSparkles(G, toScreen);   // a chore ready on its spot (spec 005, part D)
+    SS.drawChoreSparkles(G, toScreen);
+    if (!G.build.on && !G.gig) SS.drawNoteGlows(G, toScreen, selTop);   // a note from Keegan, glowing softly (spec 007, part C)   // a chore ready on its spot (spec 005, part D)
     if (G.build.on) { SS.drawBuildOver(G, toScreen); if (!G.build.drag && !G.build.wall && !G.menu) SS.txt(G.build.tool === 'room' ? 'DRAG A BOX TO MAKE A ROOM' : G.build.tool === 'wall' ? 'DRAG A LINE TO BUILD A WALL' : G.build.tool === 'erase' ? 'TAP WHAT TO ERASE' : '', W0 / 2, H - trayH - 12, 'rgba(255,241,226,.85)', 5, 'center'); }
     if (G.sleeping) sleepScene(H - trayH, now);
     if (G.gig) SS.drawGigBanner(G, W0); else if (G.copy) SS.drawCopyBanner(G, W0); else if (G.group) SS.drawGroupBanner(G, W0); else SS.drawTopBar(G, W0);   // a gig's banner takes the top bar's place (gig-v1)
@@ -12794,7 +12909,7 @@ var SS = window.SS = window.SS || {};
         if (now - lastSecond > 1000) {
           lastSecond = now; G.look = SS.look(SS.now(), G.mode); if (G.mode === 'life') lampPhase(false);
           var today = SS.now().toDateString() + SS.now().getHours(); if (G._bookDay !== today) { G._bookDay = today; SS.bookDay(G); }   // dated moments (spec 007)
-          if (!G.gig && !G.away) SS.bookTick(G);
+          if (!G.gig && !G.away) { SS.bookTick(G); SS.treeNoteWaits(G); }
           if (!G.gig) { SS.gardenTick(G); SS.gardenRain(G); }   // plants grow, thirst and rest; rain some spring and summer days (spec 005)
           SS.knockTick(G);
         }
