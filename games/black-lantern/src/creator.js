@@ -52,7 +52,9 @@ const cyc3=(x,d)=>PRONOUNS[(PRONOUNS.indexOf(proOf(x))+d+3)%3];
 // Save keys start with bl. on Release and dev.bl. on Dev (engine/studio.js), so testing never touches the
 // stable saves. Outside the site (the Intake page, the checks) there is no Dev build, so it stays bl.
 const BLP=window.Studio?Studio.savePrefix('bl.'):'bl.',K=k=>BLP+k;
-const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+// A save that doesn't fit (the phone's storage is full) keeps what was saved before and says so (bug sweep, Dec 2, 2026)
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){storeFull();return false}}};
+let fullAt=0;function storeFull(){const n=Date.now();if(n-fullAt<4000)return;fullAt=n;try{toast(BLS.STORAGE_FULL||'STORAGE FULL: NOT SAVED')}catch(e){}}
 
 // ---------- SAVE VERSIONS ----------
 // bl.version holds the save version. On load, every upgrade step above the stored version runs
@@ -278,11 +280,16 @@ function upgradeSaves(){
     if(!keys.length){localStorage.setItem(K('version'),SAVE_V);return}  // fresh phone: nothing to upgrade
     if(v>=SAVE_V)return;  // up to date (or saved by a newer build: leave it alone)
     const old=store.get(K('backup'),null);  // a retry after a failed upgrade keeps the first, untouched copy
-    if(!old||old.from!==v)localStorage.setItem(K('backup'),JSON.stringify({from:v,at:new Date().toISOString(),keys:Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)]))}));
+    // a backup that won't fit (storage full) is skipped, but the upgrade still runs, so the game never plays old-shaped saves
+    if(!old||old.from!==v)try{localStorage.setItem(K('backup'),JSON.stringify({from:v,at:new Date().toISOString(),keys:Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)]))}));}catch(e){console.warn('No room for bl.backup',e)}
     for(v=v+1;v<=SAVE_V;v++){UPGRADES[v]();localStorage.setItem(K('version'),v)}
   }catch(e){console.warn('Save upgrade stopped:',e)}
 }
 upgradeSaves();
+// A checkpoint that can't be read at all is set aside in bl.broken, not dropped, at any save version (bug sweep, Dec 2, 2026)
+(function setAsideBroken(){const raw=localStorage.getItem(K('game'));if(raw==null)return;
+ try{const s=JSON.parse(raw);if(s===null||typeof s==='object'||(typeof s==='string'&&JSON.parse(s)))return}catch(e){}
+ try{localStorage.setItem(K('broken'),raw);localStorage.removeItem(K('game'))}catch(e){}})();
 const D=(()=>{const d=store.get(K('draft'),null);return d&&typeof d==='object'&&!Array.isArray(d)?d:{}})();
 const okAgent=a=>a&&typeof a==='object'&&!Array.isArray(a)&&a.stats&&a.look?a:null;
 const okTeam=t=>t&&Array.isArray(t.seats)&&t.seats.length===3?t:null;

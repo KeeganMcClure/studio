@@ -21,7 +21,8 @@
 //      same size, not blank, a slim build exactly 8 px narrower at the waist, and the lantern must show only when not Downed
 //   8. case marks (spec 025): no case reads a mark nobody in its season sets, and each regular case reads at least 2
 //   9. save on close (bug sweep, Dec 2, 2026): hiding the page while walking saves where the lead stands; hiding it
-//      mid-dialog or inside Party keeps the last checkpoint
+//      mid-dialog or inside Party keeps the last checkpoint; an unreadable checkpoint is set aside in bl.broken; a save
+//      that doesn't fit (storage full) says so and keeps the old checkpoint
 // Still needs a person: the changed part playing start to finish, text and typos, the fun check.
 // Usage: node tools/build.js && node tools/check.js
 const { chromium } = require('playwright');
@@ -134,7 +135,17 @@ async function checkCloseSave(browser) {
   if (!await page.evaluate(() => BLG._t.atRest())) problems.push('the map menu should count as at rest (like its Save row)');
   await page.keyboard.press('z'); await page.waitForTimeout(200);
   if (await page.evaluate(() => BLG._t.atRest())) problems.push('inside Party counts as at rest');
-  console.log(`${problems.length ? 'FAIL' : 'ok  '} save on close`);
+  // a full phone: the save fails, the old checkpoint stays, and a toast says so
+  const full = await page.evaluate(() => { const was = localStorage.getItem('bl.game'); const set = Storage.prototype.setItem;
+    Storage.prototype.setItem = function () { throw new DOMException('full', 'QuotaExceededError'); };
+    let ok; try { ok = store.set('bl.game', 'x'); } finally { Storage.prototype.setItem = set; }
+    return { ok, kept: localStorage.getItem('bl.game') === was, toast: document.getElementById('toast').textContent }; });
+  if (full.ok !== false || !full.kept || !/STORAGE FULL/.test(full.toast)) problems.push('a save on a full phone should fail kindly with a STORAGE FULL toast: ' + JSON.stringify(full));
+  // an unreadable checkpoint is set aside in bl.broken, and the game still opens to the title
+  await page.evaluate(() => localStorage.setItem('bl.game', '{"half a save')); await page.reload(); await page.waitForTimeout(400);
+  const br = await page.evaluate(() => ({ broken: localStorage.getItem('bl.broken'), game: localStorage.getItem('bl.game'), title: BL.S.step }));
+  if (br.broken !== '{"half a save' || br.game !== null || br.title !== 'title') problems.push('an unreadable checkpoint should move to bl.broken: ' + JSON.stringify(br));
+  console.log(`${problems.length ? 'FAIL' : 'ok  '} save on close, storage full, broken checkpoint`);
   problems.forEach(p => console.log('     - ' + p));
   await ctx.close();
   return problems.length;

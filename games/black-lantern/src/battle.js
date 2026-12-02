@@ -132,7 +132,7 @@ async function agentTurn(m){
  Bt.active=m;if(m.dead||m.gone)return;
  // Downed: bleeds out after 3 of their own turns unless Revived (0 HP)
  if(m.ko){m.koT=(m.koT||0)+1;if(m.koT>=2)m.koLong=true;
-  if(m.koT>=3){m.dead=true;await bsay(fillT(BL_.bledOut,{n:m.name}),1400);await trigger('death');return}
+  if(m.koT>=3){m.dead=true;dueLoss(m,'bled out');await bsay(fillT(BL_.bledOut,{n:m.name}),1400);await trigger('death');return}
   await bsay(fillT(BL_.downTurn,{n:m.name,k:3-m.koT===1?BTW.down1:fillT(BTW.downT,{k:3-m.koT})}),1100);return}
  m.defend=false;m.slip=false;m.drawFire=false;m.vanish=false;
  // Bleeding and Poisoned take 1 HP a turn from agents (Combat numbers)
@@ -434,12 +434,12 @@ async function endBattle(res){
  sceneEnd();clearStatusAll('stun');
  if(res==='lose')return'lose';
  // bleeding out is death, for good (0 HP); the lost agent leaves as at 0 SAN
- for(const m of dead){await loseAgent(m,'bled out');if(!party.length)return'lose'}
+ for(const m of dead){await loseAgent(m,'bled out',{noSave:true});if(!party.length)return'lose'}
  // lasting injuries: every agent Downed during the fight who survived it, Revived or not
  for(const m of hurt){if(party.includes(m))await injuryRoll(m,boss||isFinaleCase(G.case));  // +2 in a boss or season finale fight (spec 009)
  if(!party.length)return'lose'}
  // agents who hit 0 SAN in the fight leave when it ends (Losing an agent)
- for(const m of party.filter(m=>m.out||m.san<=0)){await say('',fillT(SW.zero,{n:m.name}));await loseAgent(m,'0 SAN');if(!party.length)return'lose'}
+ for(const m of party.filter(m=>m.out||m.san<=0)){await say('',fillT(SW.zero,{n:m.name}));await loseAgent(m,'0 SAN',{noSave:true});if(!party.length)return'lose'}
  // a roamer's drop: 20% from the case's loot table (field.js lootDrop; spec 006 C4)
  if(res==='win'&&roamer)await lootDrop();
  if(res==='win')G.fights=(G.fights||0)+1;

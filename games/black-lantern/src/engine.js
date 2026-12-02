@@ -58,7 +58,7 @@ function say(name,text,o={}){
  if(G.cut&&G.cut.skip){if(!o.keep){text=fmt(text);logLine(name,text);return Promise.resolve()}G.cut.skip=false}
  return new Promise(res=>{
   if(dlg)clearTimeout(dlg.to);
-  text=fmt(text);logLine(name,text);
+  text=fmt(text);if(!o.nolog)logLine(name,text);
   if(o.auto&&Bt&&fastOn())o.auto=Math.round(o.auto*.5);
   dlg={res,text,done:false,keep:o.keep,auto:o.auto};
   box={name:name||'',text,typed:0,more:false,as:!name&&o.as||''};
@@ -442,7 +442,7 @@ async function gameOver(){
  const L=lead();
  await say('',L&&L.san<=0?caseWord('gameOverSan'):'Agent {code} doesn\'t get up. The lantern goes out.');
  const r=await ask('','The file stays open.',['Retry from checkpoint','Quit to title']);
- if(r===0){await fade(1);restore(G.cp);await fade(0)}else quit();
+ if(r===0){await fade(1);G.cp=dropDue(G.cp);restore(G.cp);await fade(0)}else quit();
 }
 
 // ================= SAVE / FLOW =================
@@ -514,9 +514,10 @@ function resume(){const s=store.get(B.key('game'),null);if(!s)return false;
  try{restore(s)}catch(e){console.warn('Checkpoint would not open:',e);leave();B.goto('title');B.render();B.toast('CHECKPOINT WON\'T OPEN');return false}
  G.cp=s;
  if(G.db){run(runDebrief);return true}  // the debrief picks up at the same step (debrief.js)
+ if(G.fs&&G.fs.dueLoss&&G.fs.dueLoss.length){run(playDueLosses);return true}  // an agent lost in a fight the game closed during (field.js dueLoss)
  // Last time (Quality of life): one box with where you were and the Case file's Next goal
  const c=caseById(G.case),nx=c&&c.next?c.next():'';
- run(()=>say('',fillT(MMW.lastTime,{m:G.M.name})+(nx?'\n'+fillT(MMW.lastNext,{g:nx}):'')));
+ run(()=>say('',fillT(MMW.lastTime,{m:G.M.name})+(nx?'\n'+fillT(MMW.lastNext,{g:nx}):''),{nolog:true}));  // not logged: each Continue would push a real line out of the Log
  return true}
 
 // ================= PAUSE =================

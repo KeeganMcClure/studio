@@ -257,7 +257,7 @@ async function giveDisorder(m,kind,subj){
  await say('',fillT(DZ[pickK].gain,{n:m.name,s:d.s||''}));
 }
 // 0 SAN on the map or in a cutscene: the straight line, and the agent leaves (A6). In a fight they leave when it ends.
-async function zeroSan(m){if(Bt){m.out=true;updHUD();return}await say('',fillT(SW.zero,{n:m.name}));await loseAgent(m,'0 SAN')}
+async function zeroSan(m){if(Bt){m.out=true;dueLoss(m,'0 SAN');updHUD();return}await say('',fillT(SW.zero,{n:m.name}));await loseAgent(m,'0 SAN')}
 // Motivation moments (Motivations): a case marks a moment for a type; it shows when anyone holds it
 const holdersOf=type=>live().filter(m=>(m.a.motives||[]).includes(type));
 async function motivate(m){if(flaring(m,'depression'))return 0;const g=roll(1,4);m.san=Math.min(m.msan,m.san+g);applySan();await say('',fillT(SW.motive,{n:m.name,g}));return g}
@@ -469,6 +469,8 @@ function fieldStart(){
  const p=store.get(B.key('party'),null);G.fs=freshFs();G.fs.step0=loadSeason().overstep|0;  // where overstepping started (spec 007)
  // an arc choice at home can owe a step of overstepping in the next case (spec 008): it climbs now, no roll
  const owe=party.reduce((t,m)=>t+(m.a.osNext|0),0);party.forEach(m=>delete m.a.osNext);
+ // the roster's copies too, so reopening before the first checkpoint never charges the same step again (bug sweep, Dec 2)
+ if(owe){const R=B.S.roster||[],ids=new Set(party.map(m=>m.a.id));let ch=0;R.forEach(a=>{if(ids.has(a.id)&&a.osNext){delete a.osNext;ch=1}});if(ch)store.set(B.key('roster'),R)}
  if(owe){const s=loadSeason(),st=stepsOf();s.overstep=Math.min(st.length-1,(s.overstep|0)+owe);store.set(seasonKey(),s);G.fs.climbed=1}G.fs.pack=p&&Array.isArray(p.pack)?p.pack.filter(it=>it&&it.k):[];
  party.forEach(fillMember);party.forEach(m=>kitUp(m,true));
 }
@@ -489,16 +491,24 @@ async function fieldTick(){
 const fieldDue=()=>G.fs&&(G.fs.start||G.fs.area);
 
 // ================= LOSING AN AGENT (A6) =================
-async function loseAgent(m,how){
+// Deaths stick (bible, Systems → Saving): an agent lost mid-fight is written into the stored checkpoint at once, as a
+// loss still due, so closing the game before the fight ends can't bring them back. Reopening plays the loss (resume);
+// Retry after a game over replays the whole fight, so it drops the due losses (bug sweep, Dec 2, 2026).
+function dueLoss(m,how){try{const o=JSON.parse(G.cp);o.fs=o.fs||{};o.fs.dueLoss=(o.fs.dueLoss||[]).filter(x=>x.id!==m.a.id).concat([{id:m.a.id,how}]);G.cp=JSON.stringify(o);store.set(B.key('game'),G.cp)}catch(e){}}
+function dropDue(s){try{const o=JSON.parse(s);if(o.fs&&o.fs.dueLoss){delete o.fs.dueLoss;return JSON.stringify(o)}}catch(e){}return s}
+async function playDueLosses(){const due=(G.fs&&G.fs.dueLoss)||[];delete G.fs.dueLoss;
+ for(const d of due){const m=party.find(x=>x.a&&x.a.id===d.id&&!x.gone);if(m){await say('',fillT(d.how==='0 SAN'?SW.zero:BL_.bledOut,{n:m.name}));await loseAgent(m,d.how)}}
+ if(due.length&&party.length)checkpoint()}
+async function loseAgent(m,how,o={}){
  const i=party.indexOf(m);if(i<0)return;const wasLead=i===(G.lead|0);m.gone=true;
  // case-only items pass to the lead, so a case never dead-ends; the rest goes with them
  party.splice(i,1);if(!party.length){await gameOver();return}
  if(wasLead)G.lead=Math.min(i,party.length-1);else if((G.lead|0)>i)G.lead--;
  const L=lead(),pins=gearOf(m).it.filter(it=>it.pin);pins.forEach(it=>{if(gearOf(L).it.length<8)gearOf(L).it.push(it);else G.fs.pack.push(it)});gearOf(m).it=gearOf(m).it.filter(it=>!it.pin);
- const mem=store.get(B.key('memorial'),[]);(Array.isArray(mem)?mem:[]).push({name:m.a.name,code:m.a.code,prof:m.a.prof,how,case:G.case,cases:m.a.cases|0,when:new Date().toISOString().slice(0,10),a:JSON.parse(JSON.stringify(carry(m)))});
+ const mem=store.get(B.key('memorial'),[]);if(!(Array.isArray(mem)&&m.a.id&&mem.some(x=>x&&x.a&&x.a.id===m.a.id&&x.case===G.case)))(Array.isArray(mem)?mem:[]).push({name:m.a.name,code:m.a.code,prof:m.a.prof,how,case:G.case,cases:m.a.cases|0,when:new Date().toISOString().slice(0,10),a:JSON.parse(JSON.stringify(carry(m)))});
  store.set(B.key('memorial'),Array.isArray(mem)?mem:[mem]);
  B.S.roster=(B.S.roster||[]).filter(x=>x.id!==m.a.id);store.set(B.key('roster'),B.S.roster);
- G.fs.recruit.push(m.a.prof);applySan();checkpoint();
+ G.fs.recruit.push(m.a.prof);applySan();if(!o.noSave)checkpoint();
 }
 // at the next area change, Big Hat offers three recruits (one shares the lost agent's profession) or the creator
 async function offerRecruit(o={}){  // o.ask: the opening line; o.late: joined at the debrief (no case gains, spec 007)
@@ -513,7 +523,7 @@ async function offerRecruit(o={}){  // o.ask: the opening line; o.late: joined a
   else{a=B.fromTemplate(opts[i]);delete a.first;line=fillT(RW.hat,{p:(profOf(a)||{}).name,n:a.name})}
   G.fs.recruit.shift();
   const m=fillMember(member(a));a.gear=null;gearOf(m);kitUp(m,true);if(o.late)m.late=1;party.push(m);
-  B.S.roster=B.S.roster||[];B.S.roster.unshift(JSON.parse(JSON.stringify(a)));store.set(B.key('roster'),B.S.roster);
+  B.S.roster=B.S.roster||[];B.S.roster.unshift(JSON.parse(JSON.stringify(a)));store.set(B.key('roster'),B.S.roster);checkpoint();  // saved with the roster at once, so closing on the lines below never adds a second recruit
   await say('BIG HAT',line);
   const first=(REC.find(r=>r.prof===a.prof)||{}).first;if(first)await say(m.name.toUpperCase()+' · '+((profOf(a)||{}).name||'').toUpperCase(),first);
   checkpoint();

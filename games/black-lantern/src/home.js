@@ -485,7 +485,7 @@ function sabTick(){
 
 // ================= THE FLOW =================
 async function runHome(){
- const D=G.db;if(!D.counted)caseCounts();
+ const D=G.db;if(!D.counted){caseCounts();checkpoint()}  // counted (and Sabbatical ticked) once, even if the game closes on the first away card
  const H=D.home=D.home||{stage:'away',i:0,b:0,picks:[]};if(!H.picks)H.picks=[];if(!H.stage)H.stage='away';
  G.mode='scene';G.scene='home';HS.card=null;setBg();hud.hidden=true;
  if(H.stage==='away'){for(const x of H.away||[])if(!x.shown){await awayCard(x);x.shown=1;checkpoint()}H.stage='back';checkpoint()}
@@ -505,8 +505,11 @@ async function awayCard(x){
  setBg('sab');castFor({name:m.name,a});
  await hPlay(HT.sabEach,m);
  const rows=[{l:fillT(HW.sanUp,{a:x.from,b:x.to}),chip:StudioChip.die(6,x.g)}];
- if(x.cure){const ds=(a.cur.dis||[]);let i=0;if(ds.length>1){i=await choose(ds.map(d=>BLS.DISORDERS[d.k].name),{title:HW.cureQ});if(i<0)i=0}
-  const d=ds.splice(i,1)[0];store.set(B.key('roster'),B.S.roster);if(d){rows.push({l:fillT(HW.cured,{d:BLS.DISORDERS[d.k].name}),chip:'40%'});await hPlay(HT.sabCure,m)}}
+ if(x.cure){const ds=(a.cur.dis||[]);let d=x.cured?{k:x.cured}:null;
+  // the cure is taken once: x.cured is checkpointed with it, so closing on this card never cures a second disorder
+  if(!d){let i=0;if(ds.length>1){i=await choose(ds.map(d=>BLS.DISORDERS[d.k].name),{title:HW.cureQ});if(i<0)i=0}
+   d=ds.splice(i,1)[0];store.set(B.key('roster'),B.S.roster);if(d){x.cured=d.k;checkpoint()}}
+  if(d){rows.push({l:fillT(HW.cured,{d:BLS.DISORDERS[d.k].name}),chip:'40%'});await hPlay(HT.sabCure,m)}}
  HS.card={title:fillT(HW.awayT,{n:m.name.toUpperCase()}),sub:fillT(HW.sabTag,{k:a.sab&&a.sab.left>0?a.sab.left:0}),rows};
  await say('',x.back?HW.back:fillT(HW.sabTag,{k:a.sab.left}));HS.card=null;setBg();
 }

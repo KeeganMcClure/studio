@@ -153,12 +153,14 @@ async function dbOffBooks(){
  const D=G.db;if(D.off||!offBooksOpen()||isFinaleCase(G.case)){D.off=1;return}
  const i=await ask('BIG HAT',DBW.offAsk,[DBW.offFile,DBW.offKeep]);
  const s=loadSeason();if(!Array.isArray(s.kept))s.kept=[];
- if(i===1){if(!s.kept.includes(G.case))s.kept.push(G.case);store.set(seasonKey(),s);D.off=2;checkpoint();await say('',DBW.offKept);
-  const ms=live(),clean=ms.find(m=>skillVal(m.a,'Bureaucracy')>=90);let who=clean;
-  if(!who&&ms.length){const b=ms.slice().sort((a,b)=>chanceOf(b,'Bureaucracy')-chanceOf(a,'Bureaucracy'))[0],x=SR.pct(chanceOf(b,'Bureaucracy'));
-   await say('',resultLine('BUREAUCRACY · '+b.name.toUpperCase(),x),{auto:1100});if(x.ok)who=b;else tried(b,'Bureaucracy')}
-  if(who)await say('',fillT(DBW.offCover,{n:who.name}));
-  else{const st=stepsOf(),s2=loadSeason(),cur=s2.overstep|0;if(cur<st.length-1){s2.overstep=cur+1;store.set(seasonKey(),s2);G.fs.climbed=1;await say('',fillT(DBW.offCost,{s:st[s2.overstep]}))}else await say('',DBW.offTop)}}
+ if(i===1){if(!s.kept.includes(G.case))s.kept.push(G.case);store.set(seasonKey(),s);D.off=2;
+  // the roll and its cost land before anything shows, then one checkpoint, so closing on these lines never skips them (bug sweep, Dec 2)
+  const ms=live(),clean=ms.find(m=>skillVal(m.a,'Bureaucracy')>=90);let who=clean,b=null,x=null,cost=null;
+  if(!who&&ms.length){b=ms.slice().sort((a,b)=>chanceOf(b,'Bureaucracy')-chanceOf(a,'Bureaucracy'))[0];x=SR.pct(chanceOf(b,'Bureaucracy'));if(x.ok)who=b;else tried(b,'Bureaucracy')}
+  if(!who){const st=stepsOf(),s2=loadSeason(),cur=s2.overstep|0;if(cur<st.length-1){s2.overstep=cur+1;store.set(seasonKey(),s2);G.fs.climbed=1;cost=fillT(DBW.offCost,{s:st[s2.overstep]})}else cost=DBW.offTop}
+  checkpoint();await say('',DBW.offKept);
+  if(x)await say('',resultLine('BUREAUCRACY · '+b.name.toUpperCase(),x),{auto:1100});
+  await say('',who?fillT(DBW.offCover,{n:who.name}):cost)}
  else{D.off=1;checkpoint();await say('',DBW.offFiled)}
  D.off=D.off||1;checkpoint()}
 async function dbCover(){await dbOffBooks();return new Promise(res=>{const st=dbStories();SCR={kind:'db',v:'cover',sel:0,who:dbBest(st[0]),focus:'list',hits:[],done:res};ban.hidden=true})}
