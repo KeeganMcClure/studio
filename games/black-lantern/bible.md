@@ -95,7 +95,8 @@ Finished items move to `todo-archive.md` next to this file (since Nov 23, 2026),
     Done Nov 30: spec 026 sets the six shift tools (changed room, wrong door, loop, out of order, lost time, garble), the never-stranded and always-readable rules, and one new save field.
   - [x] Season 2 readiness 4 of 7: art direction for the yellow creep and Carcosa, with a mockup Keegan approves, and the palette accents added to Art
     Done Nov 25: Keegan approved the Season 2 look mockup; its rules and colors are in Art → Season 2 look.
-  - [ ] Season 2 readiness 5 of 7: the Developer writes Season 2's secret story (agency arc, 9 personal arcs, home scene touches) in `story/`, from Keegan's notes, and reports only "fits" or what's needed
+  - [x] Season 2 readiness 5 of 7: the Developer writes Season 2's secret story (agency arc, 9 personal arcs, home scene touches) in `story/`, from Keegan's notes, and reports only "fits" or what's needed
+    Done Dec 2: Season 2's secret story is written and kept in `story/`, with what each pitch slot needs passed to the Designer.
   - [ ] Season 2 readiness 6 of 7: pitch rounds and a case spec for each of Season 2's regular cases, plus the agency case frames
   - [ ] Season 2 readiness 7 of 7: art kits for the picked cases and Carcosa, Shared Shelf first
 - [ ] Seasonal case board, Season 1 (spec 024): keepsakes for each Season 1 case and the Season 1 season pieces, the leaves and lantern moving, Big Hat's changing note, and the save step that remembers each closed case's spot
