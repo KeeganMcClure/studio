@@ -27,25 +27,110 @@
   function at(c, x, y, s) { ctx = c; X = x; Y = y; S = s; }
   function clipBox(c, x, y, s) { c.save(); c.beginPath(); c.rect(x, y, 64 * s, 64 * s); c.clip(); }
 
-  function plaid(x0, y0, w, h, F, line) { // tartan with a bright line and cream lines (green with red by default)
-    F = F || C.flannel; line = line || C.red;
+  function plaid(x0, y0, w, h, F) { // green tartan with red and cream lines (F: another flannel color, from Style)
+    F = F || C.flannel;
     for (var yy = y0; yy < y0 + h; yy++) for (var xx = x0; xx < x0 + w; xx++) {
       var u = ((xx % 8) + 8) % 8, v = ((yy % 8) + 8) % 8, col = F[1];
       if (u < 2 || v < 2) col = F[2]; if (u < 2 && v < 2) col = F[3];
-      if (u === 5 || v === 5) col = line; if ((xx + 4) % 16 === 0 || (yy + 4) % 16 === 0) col = C.cream;
+      if (u === 5 || v === 5) col = C.red; if ((xx + 4) % 16 === 0 || (yy + 4) % 16 === 0) col = C.cream;
       ctx.fillStyle = col; ctx.fillRect(X + xx * S, Y + yy * S, S, S);
     }
   }
-  // plaid inside a clip box (cx, cy, cw, ch), in sprite pixels
-  function clipPlaid(cx, cy, cw, ch, x0, y0, w, h, F, line) { ctx.save(); ctx.beginPath(); ctx.rect(X + cx * S, Y + cy * S, cw * S, ch * S); ctx.clip(); plaid(x0, y0, w, h, F, line); ctx.restore(); }
-  function sarahSprite(c, x, y, s, t, glasses, outfit, style, arms) {
-    at(c, x, y, s); var st = style || 'bun';
-    sarahHead(st, glasses, arms);
-    sarahBody(outfit, arms);
-    if (st === 'long') sarahLongFront();
+  // ---------- dressed from Style (spec 002, part F: what a person wears in Style is what they wear on the map) ----------
+  // D is a small description of the outfit (style.js, SS.wearDesc): hair, the hair colors H, and for each slot its kind and
+  // its 4-step color ramp (light to dark, the swatch Style uses). The clothes keep the people-v1 shapes: the same torso,
+  // sleeves, legs and shoes, painted in the outfit's colors, so the default outfit looks as approved.
+  var SARAH_HAIR = { pinned: 'bun', bob: 'bob', curls: 'long', pony: 'pony' };
+  var GEO = {
+    sarah: { tx: 3, ty: 17, tw: 13, th: 11, aL: 2, aR: 15, aY: 18, aH: 9, hY: 26, lY: 27, lX: 4, lW: 11, L: [5, 4], Rt: [10, 4], seam: 9, legs: [5, 10], fY: 34, fX: [4, 10], fW: 5, nail: [2, 27, '#e46f8b'] },
+    keegan: { tx: 2, ty: 19, tw: 16, th: 13, aL: 0, aR: 18, aY: 20, aH: 10, hY: 29, lY: 31, lX: 4, lW: 12, L: [5, 5], Rt: [10, 5], seam: 10, legs: [5, 11], fY: 38, fX: [4, 10], fW: 6, nail: [18, 30, '#2a2327'] }
+  };
+  var UNDER = ['#fff8ee', '#f7f3ec', '#e9e2d8', '#cfc6b8'], SOFT = ['#fbeedd', '#f3e3d0', '#e3cfb8', '#c9b49a'];   // nothing on top, nothing on the bottom (as in Style)
+  // the colors of what covers the legs: pants, or a skirt or dress over bare knees, or soft shorts (for sitting)
+  function legWear(D) {
+    if (D.dress) return { r: D.dress, bare: true };
+    if (D.bottom) return { r: D.bottom.r, bare: D.bottom.kind === 'skirt' };
+    return { r: SOFT, bare: true };
   }
-  // her head: hair (bun, bob, pony, long, or none under a cap), face, freckle blush, gold hoops
-  function sarahHead(st, glasses, arms) {
+  function topRamp(D) { return D.coat || D.dress || (D.top ? D.top.r : UNDER); }
+  function dressBody(who, D, arms) {
+    var g = GEO[who], sk = C.sk, fx = g.tx + 1, fw = g.tw - 2, fy = g.ty, fh = g.th - 1;
+    var T = D.top, Dr = D.dress, B = D.bottom, Cc = D.coat, tk = Dr ? 'dress' : T ? T.kind : 'tee', topR = Dr || (T ? T.r : UNDER);
+    var cw = fw % 2 ? 3 : 4, c0 = fx + Math.floor((fw - cw) / 2);
+    // the top: a tee (with its print as two light lines), a flannel over a white tee, a hoodie, or a dress with thin straps
+    R(g.tx, g.ty, g.tw, g.th, C.o);
+    if (tk === 'flannel') {
+      ctx.save(); ctx.beginPath(); ctx.rect(X + fx * S, Y + fy * S, fw * S, fh * S); ctx.clip(); plaid(0, fy, g.tw + 4, fh + 1, T.p); ctx.restore();
+      R(c0, fy, cw, fh - 1, C.tee); R(c0 + cw - 1, fy + 1, 1, fh - 2, C.teeSh); R(c0 - 1, fy, 1, fh - 1, T.p[3]); R(c0 + cw, fy, 1, fh - 1, T.p[3]);
+    } else {
+      R(fx, fy, fw, fh, topR[1]); R(fx, fy, 3, fh - 1, topR[0]); R(fx + fw - 3, fy + 1, 3, fh - 1, topR[2]);
+      if (tk === 'dress') { R(fx, fy, fw, 2, sk[1]); R(fx + 1, fy, 1, 2, topR[2]); R(fx + fw - 2, fy, 1, 2, topR[2]); R(fx + 2, fy + 2, fw - 4, 1, topR[0]); }
+      else R(c0, fy, cw, 1, topR[3]);   // the collar
+      if (tk === 'hoodie') { R(c0 - 1, fy + 1, 1, 3, '#fff8ee'); R(c0 + cw, fy + 1, 1, 3, '#fff8ee'); R(fx + 2, fy + fh - 4, fw - 4, 3, topR[2]); R(fx + 2, fy + fh - 4, fw - 4, 1, topR[3]); }
+      if (T && T.print && !Dr) { R(fx + 2, fy + 3, fw - 4, 1, T.print); R(fx + 2, fy + 5, fw - 4, 1, T.print); R(fx + 3, fy + 4, fw - 6, 1, topR[2]); }   // too small to read: a light patch (spec 002, part D)
+    }
+    // legs, and what's on them
+    var skirtR = Dr || (B && B.kind === 'skirt' ? B.r : null), pants = !Dr && B && B.kind !== 'skirt' ? B.r : null;
+    var bare = function (y0) { R(g.legs[0], y0, 4, g.fY - y0 + 1, sk[1]); R(g.legs[1], y0, 4, g.fY - y0 + 1, sk[2]); };
+    if (pants) { R(g.lX, g.lY, g.lW, g.fY - g.lY + 1, C.o); R(g.L[0], g.lY, g.L[1], g.fY - g.lY, pants[1]); R(g.Rt[0], g.lY, g.Rt[1], g.fY - g.lY, pants[2]); R(g.seam, g.lY + 1, 1, g.fY - g.lY - 1, pants[3]); }
+    else if (skirtR) { // a skirt, or a dress's skirt, flaring a little over bare legs
+      bare(g.lY + 4);
+      R(g.lX, g.lY, g.lW, 3, C.o); R(g.lX - 1, g.lY + 2, g.lW + 2, 3, C.o);
+      R(g.lX + 1, g.lY, g.lW - 2, 2, skirtR[1]); R(g.lX, g.lY + 2, g.lW, 2, skirtR[1]);
+      R(g.lX + 1, g.lY, 2, 2, skirtR[0]); R(g.lX, g.lY + 2, 2, 2, skirtR[0]); R(g.lX + g.lW - 3, g.lY, 2, 4, skirtR[2]);
+      if (!Dr) for (var px = g.lX + 3; px < g.lX + g.lW - 3; px += 3) R(px, g.lY + 1, 1, 3, skirtR[2]);   // the pleats
+    } else { // nothing on the bottom: soft shorts
+      bare(g.lY + 4);
+      R(g.lX, g.lY, g.lW, 5, C.o); R(g.L[0], g.lY, g.L[1], 4, SOFT[1]); R(g.Rt[0], g.lY, g.Rt[1], 4, SOFT[2]); R(g.seam, g.lY + 1, 1, 3, SOFT[3]);
+    }
+    // shoes (boots, high-tops), or bare feet
+    var Sh = D.shoes;
+    g.fX.forEach(function (x, i) {
+      var inX = i && who === 'sarah' ? x : x + 1, soleX = i ? x : x + 1;
+      if (!Sh) { R(x, g.fY + 1, g.fW, 3, C.o); R(inX, g.fY + 1, g.fW - 2, 2, sk[i ? 2 : 1]); return; }
+      var r = Sh.r; R(x, g.fY, g.fW, 4, C.o);
+      if (Sh.kind === 'boots') R(inX, g.fY, g.fW - 2, 3, r[i ? 2 : 1]);
+      else { R(inX, g.fY, g.fW - 2, 2, r[i ? 2 : 1]); if (r[1] !== '#f3efe8') R(inX, g.fY + 2, g.fW - 2, 1, '#f3efe8'); }   // a dark high-top keeps its white toe
+      R(soleX, g.fY + 3, g.fW - 1, 1, r[3]);
+    });
+    // a coat over it, open down the front, to the top of the knee
+    if (Cc) {
+      var cb = g.lY + 4;
+      R(g.tx, g.ty, g.tw, cb - g.ty + 1, C.o);
+      R(fx, fy, fw, cb - fy, Cc[1]); R(fx, fy, 2, cb - fy, Cc[0]); R(fx + fw - 2, fy + 1, 2, cb - fy - 1, Cc[2]);
+      R(c0, fy, cw, g.lY - fy - 2, tk === 'flannel' ? C.tee : topR[1]); R(c0 - 1, fy, 1, cb - fy, Cc[3]); R(c0 + cw, fy, 1, cb - fy, Cc[3]);
+      R(fx, cb - 1, fw, 1, Cc[3]);
+    }
+    // arms: long sleeves (a flannel, a hoodie, a coat), short sleeves, or bare arms under a dress
+    var longS = !!Cc || tk === 'flannel' || tk === 'hoodie', bareArm = !Cc && tk === 'dress';
+    var sl = Cc || (tk === 'flannel' ? [T.p[1], T.p[1], T.p[2]] : topR), aLit = bareArm ? sk[1] : sl[0], aSh = bareArm ? sk[2] : sl[2];
+    if (tk === 'flannel' && !Cc) aLit = T.p[1];
+    if (who === 'sarah' && arms === 'phone') { phoneArms(aLit, aSh, longS ? aLit : sk[1], longS ? aSh : sk[2]); return; }
+    var n = g.aH - 1, sn = longS ? n : bareArm ? 0 : 3;
+    R(g.aL, g.aY, 2, g.aH, C.o); R(g.aR, g.aY, 2, g.aH, C.o);
+    if (sn) { R(g.aL, g.aY, 1, sn, aLit); R(g.aR + 1, g.aY, 1, sn, aSh); }
+    if (sn < n) { R(g.aL, g.aY + sn, 1, n - sn, sk[1]); R(g.aR + 1, g.aY + sn, 1, n - sn, sk[2]); }
+    R(g.aL, g.hY, 2, 2, sk[1]); R(g.aR, g.hY, 2, 2, sk[2]); R(g.nail[0], g.nail[1], 1, 1, g.nail[2]);
+  }
+  // the back of the head, for each hairstyle (and a cap's crown from behind)
+  function sarahBack(D) {
+    var st = D ? SARAH_HAIR[D.hair] || 'bun' : 'bun', H = C.sHair;
+    if (st === 'long') { R(3, 13, 13, 12, C.o); R(4, 13, 11, 11, H[2]); R(4, 13, 4, 10, H[1]); }
+    if (st === 'pony') { R(8, 12, 3, 11, C.o); R(9, 12, 1, 10, H[1]); }
+    E(9, 11, 6, 6, C.o); E(9, 11, 5, 5, H[2]); E(7, 9, 4, 3, H[1]);
+    if (st === 'bob') { R(3, 13, 13, 4, C.o); R(4, 13, 11, 3, H[2]); R(4, 13, 4, 3, H[1]); }
+    else if (st !== 'long') [[4, 16], [9, 17], [14, 16]].forEach(function (p, i) { E(p[0], p[1], 2, 2, C.o); E(p[0], p[1], 1, 1, i === 1 ? H[2] : H[1]); });
+    if (st === 'pony') { R(8, 14, 3, 1, '#7fa7a0'); R(8, 15, 3, 8, C.o); R(9, 15, 1, 7, H[1]); }
+    if (st === 'bun' && !(D && D.hat)) { E(9, 3, 4, 2, C.o); E(9, 3, 3, 1, H[1]); }
+    if (D && D.hat) { var h = D.hat; R(3, 1, 13, 7, C.o); R(4, 2, 11, 5, h[1]); R(4, 2, 4, 2, h[0]); R(7, 6, 5, 1, '#d9d2c6'); }
+  }
+  function keeganBack(D) {
+    var KH = D ? D.H : C.kHair, bald = D && D.hair === 'bald';
+    E(10, 11, 8, 8, C.o); E(10, 11, 7, 7, bald ? C.sk[1] : KH[1]); E(8, 8, 4, 3, bald ? C.sk[0] : KH[0]);
+    if (D && D.hat) { var h = D.hat; R(3, 1, 14, 8, C.o); R(4, 2, 12, 6, h[1]); R(4, 2, 5, 2, h[0]); R(7, 7, 6, 1, '#d9d2c6'); }
+  }
+  function sarahSprite(c, x, y, s, t, glasses, outfit, style, arms, D) {
+    at(c, x, y, s); var st = D ? SARAH_HAIR[D.hair] || 'bun' : style || 'bun';
     if (st === 'bun') { E(9, 3, 4, 2, C.o); E(9, 3, 3, 1, C.sHair[1]); }   // pinned-up curls
     if (st === 'bob') { E(4, 4, 2, 2, C.o); E(9, 2, 3, 2, C.o); E(14, 4, 2, 2, C.o); E(4, 4, 1, 1, C.sHair[1]); E(9, 2, 2, 1, C.sHair[1]); E(14, 4, 1, 1, C.sHair[2]); }
     if (st === 'pony') { [[15, 5], [17, 9], [17, 13], [16, 17]].forEach(function (q, k) { E(q[0], q[1], 2, 2, C.o); E(q[0], q[1], 1, 1, k % 2 ? C.sHair[2] : C.sHair[1]); }); R(15, 3, 2, 2, '#7fa7a0'); }
@@ -58,9 +143,12 @@
     else { R(6, 10, 2, 2, C.o); R(11, 10, 2, 2, C.o); R(6, 10, 1, 1, '#fff'); R(11, 10, 1, 1, '#fff'); }
     if (glasses) { R(5, 9, 4, 1, C.glass); R(10, 9, 4, 1, C.glass); R(5, 12, 4, 1, C.glass); R(10, 12, 4, 1, C.glass); }
     R(5, 13, 1, 1, C.blush); R(13, 13, 1, 1, C.blush); R(8, 14, 3, 1, C.lip); R(4, 14, 1, 2, C.gold); R(14, 14, 1, 2, C.gold);
-  }
-  function sarahLongFront() { [[3, 19], [3, 23], [15, 19], [15, 23]].forEach(function (q, k) { E(q[0], q[1], 2, 2, C.o); E(q[0], q[1], 1, 1, k < 2 ? C.sHair[1] : C.sHair[2]); }); }
-  function sarahBody(outfit, arms) {
+    if (D) { // dressed from her Style outfit (spec 002, part F)
+      dressBody('sarah', D, arms);
+      if (st === 'long') { [[3, 19], [3, 23], [15, 19], [15, 23]].forEach(function (q, k) { E(q[0], q[1], 2, 2, C.o); E(q[0], q[1], 1, 1, k < 2 ? C.sHair[1] : C.sHair[2]); }); }
+      if (D.hat) { var h = D.hat; R(3, 1, 13, 6, C.o); R(4, 2, 11, 4, h[1]); R(4, 2, 5, 2, h[0]); R(9, 2, 2, 1, h[2]); R(2, 6, 15, 2, C.o); R(3, 6, 13, 1, h[3]); }
+      return;
+    }
     if (outfit === 'orange') { // ORANGE ROCKS tee
       R(3, 17, 13, 11, C.o); R(4, 17, 11, 10, C.orange[1]); R(4, 17, 3, 9, C.orange[0]); R(12, 18, 3, 9, C.orange[2]); R(8, 17, 3, 1, C.orange[3]);
       R(6, 20, 7, 1, '#fff8ee'); R(6, 22, 7, 1, '#fff8ee'); R(7, 21, 5, 1, C.orange[2]);
@@ -77,6 +165,7 @@
     // straight jeans and tan boots
     R(4, 27, 11, 8, C.o); R(5, 27, 4, 7, C.jeans[0]); R(10, 27, 4, 7, C.jeans[1]); R(9, 28, 1, 6, C.jeans[2]);
     R(4, 34, 5, 4, C.o); R(5, 34, 3, 3, C.boot[0]); R(5, 37, 4, 1, C.boot[2]); R(10, 34, 5, 4, C.o); R(10, 34, 3, 3, C.boot[1]); R(10, 37, 4, 1, C.boot[2]);
+    if (st === 'long') { [[3, 19], [3, 23], [15, 19], [15, 23]].forEach(function (q, k) { E(q[0], q[1], 2, 2, C.o); E(q[0], q[1], 1, 1, k < 2 ? C.sHair[1] : C.sHair[2]); }); }
   }
   // doomscrolling (spec 006, idle Sarah and her phone): elbows in at her sides, forearms up, both hands holding the phone at
   // chest height with its screen toward her, so from the front you see the back of the phone between her hands
@@ -87,31 +176,25 @@
     R(8, 19, 4, 6, C.o); R(9, 20, 2, 4, '#5a4650'); R(9, 20, 2, 1, '#7a6670');                      // the phone's back, held upright
     R(8, 22, 1, 1, C.sk[1]); R(11, 22, 1, 1, C.sk[2]);                                             // fingers round its edges
   }
-  function keeganSprite(c, x, y, s, t, capOn) {
+  function keeganSprite(c, x, y, s, t, capOn, D) {
     at(c, x, y, s);
-    keeganHead(capOn ? 'cap' : 'buzz', C.kHair);
-    if (capOn) { R(3, 1, 14, 6, C.o); R(4, 2, 12, 4, C.cap[1]); R(4, 2, 6, 2, C.cap[0]); R(1, 6, 17, 2, C.o); R(2, 6, 15, 1, C.brim); R(8, 2, 4, 3, '#2f4a63'); }
-    keeganBody();
-  }
-  // his head: hair ('buzz', 'crop', 'bald', or 'cap' when a cap covers it) in the colors H, face and beard
-  function keeganHead(hair, H) {
-    var hidden = hair === 'cap' || hair === 'bald';
-    if (hair === 'crop') { E(10, 8, 8, 7, C.o); E(10, 8, 7, 6, H[1]); }   // a short crop: a little more height on top
+    var KH = D ? D.H : C.kHair, bald = D && D.hair === 'bald', hat = D ? D.hat : null; if (D) capOn = !!hat;
+    if (D && D.hair === 'crop' && !capOn) { E(10, 7, 8, 6, C.o); E(10, 7, 7, 5, KH[1]); }   // a short crop: a little more on top
     E(10, 10, 8, 9, C.o);
-    if (!hidden) { E(10, 10, 7, 8, H[1]); R(6, 3, 5, 1, H[0]); if (hair === 'crop') { R(5, 2, 7, 1, H[0]); R(12, 3, 3, 1, H[2]); } }
-    else if (hair === 'bald') { E(10, 10, 7, 8, C.sk[1]); E(8, 6, 4, 3, C.sk[0]); R(7, 3, 2, 1, '#fff2e6'); }
+    if (!capOn) { E(10, 10, 7, 8, bald ? C.sk[1] : KH[1]); R(6, 3, 5, 1, bald ? C.sk[0] : KH[0]); }
     E(10, 12, 7, 7, C.sk[1]); E(8, 11, 4, 4, C.sk[0]); R(2, 10, 2, 3, C.sk[2]); R(16, 10, 2, 3, C.sk[2]);
-    if (!hidden) { R(4, 5, 12, 1, H[1]); R(4, 6, 3, 1, H[1]); R(13, 6, 3, 1, H[1]); R(3, 7, 2, 2, H[2]); R(15, 7, 2, 2, H[2]); } // buzz-cut hairline with temples, no band across the forehead
-    if (hair === 'crop') { R(5, 6, 7, 1, H[1]); R(12, 6, 1, 1, H[2]); }   // a short fringe
+    if (capOn && hat) { R(3, 1, 14, 6, C.o); R(4, 2, 12, 4, hat[1]); R(4, 2, 6, 2, hat[0]); R(9, 2, 2, 1, hat[2]); R(1, 6, 17, 2, C.o); R(2, 6, 15, 1, hat[3]); }
+    else if (capOn) { R(3, 1, 14, 6, C.o); R(4, 2, 12, 4, C.cap[1]); R(4, 2, 6, 2, C.cap[0]); R(1, 6, 17, 2, C.o); R(2, 6, 15, 1, C.brim); R(8, 2, 4, 3, '#2f4a63'); }
+    else if (!bald) { R(4, 5, 12, 1, KH[1]); R(4, 6, 3, 1, KH[1]); R(13, 6, 3, 1, KH[1]); R(3, 7, 2, 2, KH[2]); R(15, 7, 2, 2, KH[2]); } // buzz-cut hairline with temples, no band across the forehead
+    else { R(6, 4, 3, 1, '#fff1e2'); R(3, 7, 2, 2, C.sk[2]); R(15, 7, 2, 2, C.sk[2]); }   // bald: a little shine
     R(6, 10, 2, 2, C.o); R(12, 10, 2, 2, C.o); R(6, 10, 1, 1, '#fff'); R(12, 10, 1, 1, '#fff');
     // beard
     R(3, 12, 14, 6, C.o); R(4, 18, 12, 1, C.o); R(4, 12, 12, 6, C.beard[1]); R(4, 12, 4, 3, C.beard[0]); R(12, 15, 3, 3, C.beard[2]);
     R(8, 15, 4, 1, '#b86a62'); R(10, 13, 1, 1, C.sk[2]);
-  }
-  function keeganBody() {
+    if (D) { dressBody('keegan', D, null); return; }   // dressed from his Style outfit (spec 002, part F)
     // flannel over a white tee
     R(2, 19, 16, 13, C.o);
-    clipPlaid(3, 19, 14, 12, 0, 19, 20, 13);
+    at(c, x, y, s); c.save(); c.beginPath(); c.rect(x + 3 * s, y + 19 * s, 14 * s, 12 * s); c.clip(); plaid(0, 19, 20, 13); c.restore();
     R(8, 19, 4, 11, C.tee); R(11, 20, 1, 10, C.teeSh); R(7, 19, 1, 11, C.flannel[3]); R(12, 19, 1, 11, C.flannel[3]);
     R(0, 20, 2, 10, C.o); R(0, 20, 1, 9, C.flannel[1]); R(18, 20, 2, 10, C.o); R(19, 20, 1, 9, C.flannel[2]);
     R(0, 29, 2, 2, C.sk[1]); R(18, 29, 2, 2, C.sk[2]); R(18, 30, 1, 1, C.kNail);
@@ -119,171 +202,6 @@
     R(4, 31, 12, 5, C.o); R(5, 31, 5, 4, C.denim[0]); R(10, 31, 5, 4, C.denim[1]); R(10, 32, 1, 3, C.denim[2]);
     R(5, 36, 4, 3, C.sk[1]); R(11, 36, 4, 3, C.sk[2]);
     R(4, 38, 6, 4, C.o); R(5, 38, 4, 2, C.shoe); R(5, 41, 5, 1, C.sole); R(10, 38, 6, 4, C.o); R(11, 38, 4, 2, C.shoeSh); R(10, 41, 5, 1, C.sole);
-  }
-
-  // ---------- dressed (spec 002, part F): the map sprite wears what Style says, drawn small (people-v1) ----------
-  // An outfit comes in as a look key 'o:{...}' (SS.wornKey), so every cache below stays keyed by a plain string, and a change in
-  // Style is drawn fresh the very next frame. Pieces keep their swatch colors; paint and patterns come with parts C and D.
-  var WORN = {};
-  SS.wornKey = function (o) { return o ? 'o:' + JSON.stringify(o) : null; };
-  function wornOf(look) {
-    if (!look || look.slice(0, 2) !== 'o:') return null;
-    if (!WORN[look]) { if (Object.keys(WORN).length > 60) WORN = {}; try { WORN[look] = JSON.parse(look.slice(2)); } catch (e) { return null; } }
-    return WORN[look];
-  }
-  function worn(w) { // a worn slot {id, sw} -> {d: the piece, p: its 4 colors, light to dark}
-    if (!w || !SS.CLOTHES) return null;
-    var d = SS.CLOTHES.filter(function (q) { return q.id === w.id; })[0]; if (!d) return null;
-    return { d: d, p: d.sw[w.sw || 0] || d.sw[0] };
-  }
-  SS.SARAH_HAIR_MAP = { pinned: 'bun', bob: 'bob', curls: 'long', pony: 'pony' };   // Style's hairstyles to the map sprite's
-  // where each body part sits on the map sprite (Sarah 20 x 40, Keegan 22 x 44, as drawn in people-v1)
-  var FRAME = {
-    sarah: { tx: 3, ty: 17, tw: 13, th: 11, la: 2, ra: 15, ay: 18, ah: 9, hand: 26, lx: 4, ly: 27, lw: 11, lh: 8, fy: 34, fl: 4, fr: 10, fw: 5, fh: 4 },
-    keegan: { tx: 2, ty: 19, tw: 16, th: 13, la: 0, ra: 18, ay: 20, ah: 10, hand: 29, lx: 4, ly: 31, lw: 12, lh: 8, fy: 38, fl: 4, fr: 10, fw: 6, fh: 4 }
-  };
-  var SHORTS = ['#8e8792', '#6f6872', '#57515a', '#403b42'];      // nothing on the bottom: plain grey shorts (Claude default)
-  var UNDER = { d: { kind: 'tee' }, p: ['#fffaf2', C.tee, C.teeSh, '#b9b0a4'] };   // nothing on top: a plain white tee
-  function bareLegs(F, y0) {
-    var m = F.lx + Math.floor(F.lw / 2), w = m - F.lx - 1, h = F.fy - y0 + 1; if (h <= 0) return;
-    R(F.lx + 1, y0, w, h, C.o); R(F.lx + 2, y0, w - 2, h, C.sk[1]); R(m + 1, y0, w, h, C.o); R(m + 2, y0, w - 2, h, C.sk[2]);
-  }
-  function jeans(F, p) {
-    var m = F.lx + Math.floor(F.lw / 2);
-    R(F.lx, F.ly, F.lw, F.lh, C.o); R(F.lx + 1, F.ly, m - F.lx - 1, F.lh - 1, p[1]); R(F.lx + 1, F.ly, 1, F.lh - 2, p[0]);
-    R(m + 1, F.ly, F.lx + F.lw - m - 2, F.lh - 1, p[2]); R(m, F.ly + 1, 1, F.lh - 2, p[3]);
-  }
-  function skirt(F, p) {
-    var y = F.ly - 1, h = 6;
-    bareLegs(F, y + h - 1);
-    R(F.lx - 1, y, F.lw + 2, h, C.o); R(F.lx, y, F.lw, h - 1, p[1]); R(F.lx, y, 2, h - 1, p[0]); R(F.lx + F.lw - 2, y, 2, h - 1, p[2]);
-    for (var i = F.lx + 3; i < F.lx + F.lw - 2; i += 2) R(i, y + 2, 1, h - 3, p[2]);   // the pleats
-  }
-  function shorts(F, p) {
-    bareLegs(F, F.ly + 3);
-    R(F.lx, F.ly, F.lw, 4, C.o); R(F.lx + 1, F.ly, F.lw - 2, 3, p[1]); R(F.lx + Math.floor(F.lw / 2), F.ly + 1, 1, 2, p[3]);
-  }
-  function feet(F, s) {
-    [F.fl, F.fr].forEach(function (x, k) {
-      if (!s) { R(x, F.fy + 1, F.fw, F.fh - 1, C.o); R(x + 1, F.fy + 1, F.fw - 2, F.fh - 2, C.sk[1 + k]); return; }   // bare feet
-      var p = s.p; R(x, F.fy, F.fw, F.fh, C.o);
-      if (s.d.kind === 'boots') { R(x + 1, F.fy, F.fw - 2, F.fh - 1, p[1 + k]); R(x + 1, F.fy + F.fh - 1, F.fw - 1, 1, p[3]); }
-      else { R(x + 1, F.fy, F.fw - 2, F.fh - 2, p[k]); R(x + 1, F.fy + F.fh - 2, F.fw - 2, 1, p[2]); R(x + 1, F.fy + F.fh - 1, F.fw - 1, 1, p[3]); R(x + 2, F.fy + 1, 1, 1, p[2]); }   // high-tops: the toe cap, the rubber sole
-    });
-  }
-  function torso(F, top, dress, back) {
-    var m = F.tx + Math.floor(F.tw / 2), x1 = F.tx + 1, w = F.tw - 2, y = F.ty, h = F.th - 1, p;
-    if (dress) { // a slip dress: bare shoulders and thin straps, falling to the knee and flaring out a pixel
-      p = dress.p; var yb = F.ly + 5;
-      R(F.tx, y, F.tw, yb - y, C.o); R(x1, y, w, 2, C.sk[1]); R(x1, y, 3, 2, C.sk[0]);
-      R(x1, y + 2, w, yb - y - 3, p[1]); R(x1, y + 2, 3, yb - y - 3, p[0]); R(F.tx + F.tw - 4, y + 2, 3, yb - y - 3, p[2]);
-      R(F.tx - 1, F.ly, 1, 5, C.o); R(F.tx + F.tw, F.ly, 1, 5, C.o); R(F.tx, F.ly, 1, 4, p[0]); R(F.tx + F.tw - 1, F.ly, 1, 4, p[2]);
-      R(F.tx + 3, y, 1, 2, p[2]); R(F.tx + F.tw - 4, y, 1, 2, p[2]);
-      if (!back) R(x1 + 2, y + 2, w - 4, 1, p[3]);   // the neckline
-      return;
-    }
-    var t = top || UNDER, k = t.d.kind; p = t.p;
-    R(F.tx, y, F.tw, F.th, C.o);
-    if (k === 'flannel') { // tartan in its own colors, open over a white tee
-      clipPlaid(x1, y, w, h, 0, F.ty, 20, F.th, p, t.p === t.d.sw[0] ? C.red : p[0]);
-      if (!back) { R(m - 2, y, 4, h - 1, C.tee); R(m + 1, y + 1, 1, h - 2, C.teeSh); R(m - 3, y, 1, h - 1, p[3]); R(m + 2, y, 1, h - 1, p[3]); }
-      else R(x1 + 1, y, w - 2, 1, p[3]);
-      return;
-    }
-    R(x1, y, w, h, p[1]); R(x1, y, 3, h - 1, p[0]); R(F.tx + F.tw - 4, y + 1, 3, h - 1, p[2]);
-    if (k === 'hoodie') {
-      if (back) { R(m - 4, y, 9, 4, C.o); R(m - 3, y, 7, 3, p[2]); R(m - 2, y + 1, 5, 1, p[3]); }   // the hood lying down the back
-      else { R(x1 + 1, y, w - 2, 2, p[2]); R(m - 1, y, 3, 1, p[3]); R(m - 2, y + 2, 1, 3, '#fff8ee'); R(m + 2, y + 2, 1, 3, '#fff8ee'); R(x1 + 2, y + h - 4, w - 4, 1, p[3]); R(x1 + 2, y + h - 3, w - 4, 2, p[2]); }   // the hood round the neck, drawstrings, the front pocket
-      R(x1, y + h - 1, w, 1, p[2]);   // the ribbed hem
-      return;
-    }
-    if (back) R(m - 2, y, 5, 1, p[2]); else R(m - 1, y, 3, 1, p[3]);   // the neckline
-    var pr = top && top.d.print;
-    if (pr && (back ? pr.back : pr.front)) { R(m - 3, y + 3, 7, 1, pr.col); R(m - 3, y + 5, 7, 1, pr.col); R(m - 2, y + 4, 5, 1, p[2]); }   // a print: a small light patch (spec 002)
-  }
-  function coat(F, cp, back) { // a long coat over the top, down past the hips
-    var p = cp.p, m = F.tx + Math.floor(F.tw / 2), x1 = F.tx + 1, y = F.ty, yb = F.ly + 5, r = F.tx + F.tw;
-    if (back) {
-      R(F.tx, y, F.tw, yb - y, C.o); R(x1, y, F.tw - 2, yb - y - 1, p[1]); R(x1, y, 2, yb - y - 2, p[0]); R(r - 3, y + 1, 2, yb - y - 2, p[2]);
-      R(x1 + 1, y, F.tw - 4, 1, p[3]); R(m, F.ly, 1, 4, p[3]);   // the collar, the back vent
-      return;
-    }
-    var lw = m - 1 - F.tx, rw = r - (m + 2);   // two front panels, open over what's under
-    R(F.tx, y, lw + 1, yb - y, C.o); R(m + 1, y, r - m - 1, yb - y, C.o);
-    R(x1, y, lw - 1, yb - y - 1, p[1]); R(x1, y, 2, yb - y - 2, p[0]); R(m + 2, y, rw - 1, yb - y - 1, p[2]);
-    R(m - 2, y + 1, 1, 4, p[3]); R(m + 2, y + 1, 1, 4, p[3]);   // lapels
-    R(m - 3, y + 6, 1, 1, p[3]); R(m - 3, y + 9, 1, 1, p[3]);   // buttons
-  }
-  function arms(F, sleeve, longS, who) {
-    var n = sleeve ? (longS ? F.ah - 1 : 3) : 0;
-    R(F.la, F.ay, 2, F.ah, C.o); R(F.ra, F.ay, 2, F.ah, C.o);
-    R(F.la, F.ay, 1, F.ah - 1, C.sk[1]); R(F.ra + 1, F.ay, 1, F.ah - 1, C.sk[2]);
-    if (n) { R(F.la, F.ay, 1, n, sleeve.p[longS ? 1 : 0]); R(F.ra + 1, F.ay, 1, n, sleeve.p[2]); }
-    R(F.la, F.hand, 2, 2, C.sk[1]); R(F.ra, F.hand, 2, 2, C.sk[2]);
-    if (who === 'sarah') R(F.la, F.hand + 1, 1, 1, C.nail); else R(F.ra, F.hand + 1, 1, 1, C.kNail);
-  }
-  function dressBody(who, o, back, armsMode) {
-    var F = FRAME[who], top = worn(o.top), cot = worn(o.coat), dress = worn(o.dress), bot = worn(o.bottom), sh = worn(o.shoes);
-    if (dress) bareLegs(F, F.ly + 4);
-    else if (bot && bot.d.kind === 'skirt') skirt(F, bot.p);
-    else if (bot) jeans(F, bot.p);
-    else shorts(F, SHORTS);
-    feet(F, sh);
-    torso(F, top, dress, back);
-    if (cot) coat(F, cot, back);
-    var sleeve = cot || (dress ? null : top || UNDER), longS = !!cot || !!(sleeve && sleeve.d.kind !== 'tee');
-    if (armsMode === 'phone' && who === 'sarah' && !back) {
-      var p = sleeve && sleeve.p;
-      if (!p) phoneArms(C.sk[1], C.sk[2], C.sk[1], C.sk[2]); else if (longS) phoneArms(p[0], p[2], p[0], p[2]); else phoneArms(p[0], p[2], C.sk[1], C.sk[2]);
-    } else arms(F, sleeve, longS, who);
-  }
-  function cap(who, w, back) { // a cap sits over the hair (as on the Style figure): the brim at the front, a strap at the back
-    var p = w.p, dx = who === 'sarah' ? -1 : 0, dy = who === 'sarah' ? 1 : 0, r = function (x, y, ww, hh, col) { R(x + dx, y + dy, ww, hh, col); };
-    r(3, 1, 14, 6, C.o); r(4, 2, 12, 4, p[1]); r(4, 2, 6, 2, p[0]);
-    if (back) { r(3, 6, 14, 2, C.o); r(4, 6, 12, 1, p[2]); r(8, 5, 4, 1, '#d9d2c6'); }
-    else { r(1, 6, 17, 2, C.o); r(2, 6, 15, 1, p[3]); r(10, 3, 2, 1, p[2]); }
-  }
-  function sarahBack(st) { // the back of her head: the hair over the face, per hairstyle
-    var H = C.sHair, curl = function (q, k) { E(q[0], q[1], 2, 2, C.o); E(q[0], q[1], 1, 1, k % 2 ? H[2] : H[1]); };
-    if (st === 'long') { R(3, 14, 13, 10, C.o); R(4, 14, 11, 9, H[2]); R(4, 14, 4, 8, H[1]); [[5, 23], [9, 24], [13, 23]].forEach(curl); }
-    E(9, 11, 6, 6, C.o); E(9, 11, 5, 5, H[2]); E(7, 9, 4, 3, H[1]);
-    if (st === 'bun' || st === 'none') [[4, 16], [9, 17], [14, 16]].forEach(curl);
-    if (st === 'bob') [[4, 15], [9, 16], [14, 15]].forEach(curl);
-    if (st === 'bun') { E(9, 3, 4, 2, C.o); E(9, 3, 3, 1, H[1]); }
-    if (st === 'pony') { R(8, 4, 3, 2, '#7fa7a0'); [[9, 8], [10, 12], [10, 16], [9, 20]].forEach(curl); }
-  }
-  function keeganBack(H) {
-    E(10, 11, 8, 8, C.o); E(10, 11, 7, 7, H[1]); E(8, 8, 4, 3, H[0]); R(4, 17, 12, 2, C.sk[2]); R(4, 17, 12, 1, C.o); R(2, 10, 2, 3, C.sk[2]); R(16, 10, 2, 3, C.sk[2]);
-  }
-  function keeganHair(o) {
-    if (o.hair === 'bald') return [C.sk[0], C.sk[1], C.sk[2], C.sk[3]];
-    return (SS.HAIR_SHADES && SS.HAIR_SHADES[o.shade || 0]) || C.kHair;
-  }
-  // the whole dressed map sprite, front or back (sides are the front, flipped, as before)
-  function dressedBase(c, who, back, o, armsMode) {
-    var hat = worn(o.hat);
-    at(c, 1, 2, 1);
-    if (who === 'sarah') {
-      var st = SS.SARAH_HAIR_MAP[o.hair] || 'bun'; if (hat && st === 'bun') st = 'none';
-      sarahHead(st, false, back ? null : armsMode);
-      dressBody('sarah', o, back, armsMode);
-      if (back) sarahBack(st); else if (st === 'long') sarahLongFront();
-    } else {
-      var H = keeganHair(o), hair = hat ? 'cap' : o.hair === 'crop' || o.hair === 'bald' ? o.hair : 'buzz';
-      keeganHead(hair, H);
-      dressBody('keegan', o, back, armsMode);
-      if (back) keeganBack(H);
-    }
-    if (hat) cap(who, hat, back);
-  }
-  // the colors of the lap and the legs when sitting: {P: [lit, shade, dark], bare: legs bare below the knee, hi: the light}
-  function lapOf(o) {
-    var dr = worn(o.dress), b = worn(o.bottom), w = dr || b, p = w ? w.p : SHORTS;
-    return { P: [p[1], p[2], p[3]], bare: !(b && !dr && b.d.kind === 'jeans'), hi: p[0] };
-  }
-  function shoeCols(o) {
-    var s = worn(o.shoes); if (!s) return [C.sk[1], C.sk[2], C.sk[3]];
-    return s.d.kind === 'boots' ? [s.p[1], s.p[2], s.p[3]] : [s.p[0], s.p[1], s.p[3]];
   }
   var LPAL = {
     o: '#3b2f33', D: '#4d474d', d: '#625b61', g: '#7f787d', G: '#9d969a', H: '#b5aeb1',
@@ -407,30 +325,30 @@
       c.fillStyle = pal[ch]; c.fillRect(x + i * s, y + j * s, s, s);
     }
   }
-  var CACHE = {};
+  var CACHE = {}, CACHED = 0;
   function canvas(w, h) { var cv = document.createElement('canvas'); cv.width = w; cv.height = h; return cv; }
   // the base drawing of each person, front and back, cached
+  // look: a dressed outfit (SS.wearDesc), or nothing for the people-v1 drawing as approved
+  function lk(look) { return look ? look.k || look : ''; }
   function base(who, back, look, arms) {
-    var k = who + (back ? 'B' : 'F') + (look || '') + (arms || '');
+    var k = who + (back ? 'B' : 'F') + lk(look) + (arms || ''), D = look && typeof look === 'object' ? look : null;
     if (CACHE[k]) return CACHE[k];
-    var W = who === 'sarah' ? 20 : 22, H = who === 'sarah' ? 40 : 44, cv = canvas(W, H), c = cv.getContext('2d'), o = wornOf(look);
-    if (o) { // dressed from Style (part F); old outfit drawings are let go once many have been drawn
-      if (Object.keys(CACHE).length > 400) Object.keys(CACHE).forEach(function (q) { if (q.indexOf('o:') >= 0) delete CACHE[q]; });
-      dressedBase(c, who, back, o, arms); CACHE[k] = cv; return cv;
-    }
-    if (who === 'sarah') sarahSprite(c, 1, 2, 1, 0, false, look === 'orange' ? 'orange' : null, 'bun', arms);
-    else keeganSprite(c, 1, 2, 1, 0, false);
+    if (++CACHED > 600) { CACHE = {}; CACHED = 0; }   // a long session of restyling never grows without end
+    var W = who === 'sarah' ? 20 : 22, H = who === 'sarah' ? 40 : 44, cv = canvas(W, H), c = cv.getContext('2d');
+    if (who === 'sarah') sarahSprite(c, 1, 2, 1, 0, false, look === 'orange' ? 'orange' : null, 'bun', arms, D);
+    else keeganSprite(c, 1, 2, 1, 0, false, D);
     if (back) { // the back of the head: hair over the face, drawn with the sprite's own hair shapes
       at(c, 1, 2, 1);
-      if (who === 'sarah') { E(9, 11, 6, 6, C.o); E(9, 11, 5, 5, C.sHair[2]); E(7, 9, 4, 3, C.sHair[1]); [[4, 16], [9, 17], [14, 16]].forEach(function (p, i) { E(p[0], p[1], 2, 2, C.o); E(p[0], p[1], 1, 1, i === 1 ? C.sHair[2] : C.sHair[1]); }); E(9, 3, 4, 2, C.o); E(9, 3, 3, 1, C.sHair[1]); }
-      if (who === 'sarah' && arms === 'phone') { R(7, 19, 6, 7, '#b9505a'); R(7, 19, 3, 7, '#c9636b'); R(8, 23, 3, 1, '#e7a9c4'); }   // from behind, her back hides the phone
-      else { E(10, 11, 8, 8, C.o); E(10, 11, 7, 7, C.kHair[1]); E(8, 8, 4, 3, C.kHair[0]); R(4, 17, 12, 2, C.sk[2]); R(4, 17, 12, 1, C.o); R(2, 10, 2, 3, C.sk[2]); R(16, 10, 2, 3, C.sk[2]); }
+      if (who === 'sarah') {
+        sarahBack(D);
+        if (arms === 'phone') { var tr = D ? topRamp(D) : ['#c9636b', '#b9505a']; R(7, 19, 6, 7, tr[1]); R(7, 19, 3, 7, tr[0]); if (!D) R(8, 23, 3, 1, '#e7a9c4'); }   // from behind, her back hides the phone
+      } else { keeganBack(D); R(4, 17, 12, 2, C.sk[2]); R(4, 17, 12, 1, C.o); R(2, 10, 2, 3, C.sk[2]); R(16, 10, 2, 3, C.sk[2]); }
     }
     CACHE[k] = cv; return cv;
   }
   // a pose, built from the base drawing: walk frames lift one leg and bob the body a pixel (art-style.md, Animation: 4 beats)
   function posed(who, pose, back, look, arms) {
-    var k = who + pose + (back ? 'B' : 'F') + (look || '') + (arms || '');
+    var k = who + pose + (back ? 'B' : 'F') + lk(look) + (arms || '');
     if (CACHE[k]) return CACHE[k];
     var b = base(who, back, look, arms), W = b.width, H = b.height, hip = who === 'sarah' ? 29 : 33, cv = canvas(W, H), c = cv.getContext('2d'), mid = Math.floor(W / 2);
     if (pose === 'walk1' || pose === 'walk2') {
@@ -457,30 +375,43 @@
     sarah: { W: 20, H: 40, hip: 29, x0: 5, x1: 16, mid: 10, pants: C.jeans, bare: false, feet: 36, shin: 34, drop: 11 }
   };
   function frontSit(who, look, arms) {
-    var k0 = 'sitF' + who + (look || '') + (arms || ''); if (CACHE[k0]) return CACHE[k0];
-    var b = BODY[who], st = base(who, false, look, arms), w = wornOf(look), lap = w ? lapOf(w) : { P: b.pants, bare: b.bare, hi: b.bare ? '#d2e2f0' : '#8aa6c8' };
-    var P = lap.P, feetH = b.H - b.feet, drop = b.drop;
+    var k0 = 'sitF' + who + lk(look) + (arms || ''); if (CACHE[k0]) return CACHE[k0];
+    var b = BODY[who], st = base(who, false, look, arms), P = b.pants, feetH = b.H - b.feet, drop = b.drop, bare = b.bare, hi = b.bare ? '#d2e2f0' : '#8aa6c8';
+    if (look && look.k) { var lw = legWear(look); P = lw.r.slice(1); bare = lw.bare; hi = lw.r[0]; }   // dressed from Style (part F)
     var k = canvas(b.W, b.hip + drop), c = k.getContext('2d');
     c.drawImage(st, 0, 0, b.W, b.hip, 0, 0, b.W, b.hip);            // head and body down to the hips, as drawn
     at(c, 0, 0, 1);
     var h = b.hip, L = b.x0, Rr = b.x1, m = b.mid;
     R(L - 1, h - 1, Rr - L + 2, 5, C.o);                                      // the lap: thighs coming toward you, a short band
     R(L, h - 1, m - L, 3, P[0]); R(m + 1, h - 1, Rr - m - 1, 3, P[1]);
-    R(L, h - 1, m - L - 1, 1, lap.hi); R(m + 1, h - 1, Rr - m - 2, 1, P[0]);   // light along the thigh tops
+    R(L, h - 1, m - L - 1, 1, hi); R(m + 1, h - 1, Rr - m - 2, 1, P[0]);   // light along the thigh tops
     R(m, h, 1, 2, P[2]);
     R(L, h + 2, m - L, 1, P[1]); R(m + 1, h + 2, Rr - m - 1, 1, P[2]);
     var shinTop = h + 4, feetTop = h + drop - feetH, n = feetTop - shinTop;   // knees, shins straight down, the feet side by side
     for (var i = 0; i < n + 1; i++) c.drawImage(st, 0, b.shin, b.W, 1, 0, shinTop + i, b.W, 1);
     c.drawImage(st, 0, b.feet, b.W, feetH, 0, feetTop, b.W, feetH);
-    if (lap.bare) { R(5, shinTop, 5, 2, C.o); R(6, shinTop, 3, 1, C.sk[0]); R(11, shinTop, 5, 2, C.o); R(12, shinTop, 3, 1, C.sk[1]); R(6, shinTop + 1, 3, 1, C.sk[1]); R(12, shinTop + 1, 3, 1, C.sk[2]); }
-    else { R(6, shinTop, 3, 1, lap.hi); R(11, shinTop, 3, 1, P[0]); R(9, shinTop, 1, n, C.o); }   // knee highlights
+    if (bare) { R(5, shinTop, 5, 2, C.o); R(6, shinTop, 3, 1, C.sk[0]); R(11, shinTop, 5, 2, C.o); R(12, shinTop, 3, 1, C.sk[1]); R(6, shinTop + 1, 3, 1, C.sk[1]); R(12, shinTop + 1, 3, 1, C.sk[2]); }
+    else { R(6, shinTop, 3, 1, hi); R(11, shinTop, 3, 1, P[0]); R(m - 1, shinTop, 1, n, C.o); }   // knee highlights
     CACHE[k0] = k; return k;
   }
   function backSit(who, look) {
-    var k0 = 'sitB' + who + (look || ''); if (CACHE[k0]) return CACHE[k0];
-    var b = BODY[who], k = canvas(b.W + 4, b.hip + 3), c = k.getContext('2d'), w = wornOf(look);
+    var k0 = 'sitB' + who + lk(look); if (CACHE[k0]) return CACHE[k0];
+    var b = BODY[who], k = canvas(b.W + 4, b.hip + 3), c = k.getContext('2d'), D = look && look.k ? look : null;
     at(c, 3, 2, 1);
-    if (w) { backSitDressed(who, w); CACHE[k0] = k; return k; }
+    if (D) { // dressed from Style (part F): the back of the top (or coat or dress), elbows out, the back of the hair
+      var g = GEO[who], tr = topRamp(D), Lw = legWear(D).r, flan = !D.coat && !D.dress && D.top && D.top.kind === 'flannel', sx = g.tx, sw2 = g.tw, y0 = g.ty - 1;
+      R(sx, y0, sw2, g.lY - y0 + 2, C.o);
+      if (flan) { c.save(); c.beginPath(); c.rect(3 + sx + 1, 2 + y0 + 1, sw2 - 2, g.lY - y0); c.clip(); plaid(0, y0, 22, g.lY - y0 + 1, D.top.p); c.restore(); }
+      else { R(sx + 1, y0 + 1, sw2 - 2, g.lY - y0, tr[1]); R(sx + 1, y0 + 1, 3, g.lY - y0 - 1, tr[0]); R(sx + sw2 - 4, y0 + 2, 3, g.lY - y0 - 1, tr[2]); }
+      if (D.dress && !D.coat) { R(sx + 1, y0 + 1, sw2 - 2, 2, C.sk[1]); R(sx + 2, y0 + 1, 1, 2, tr[2]); R(sx + sw2 - 3, y0 + 1, 1, 2, tr[2]); }
+      var arm = D.coat ? D.coat : flan ? D.top.p : D.dress ? [C.sk[1], C.sk[1], C.sk[2], C.sk[3]] : tr;
+      R(sx - 2, y0 + 2, 3, 7, C.o); R(sx - 1, y0 + 2, 1, 6, arm[1]); R(sx - 2, y0 + 8, 3, 1, arm[2]);   // elbows out, forearms forward onto the desk
+      R(sx + sw2 - 1, y0 + 2, 3, 7, C.o); R(sx + sw2, y0 + 2, 1, 6, arm[2]); R(sx + sw2 - 1, y0 + 8, 3, 1, arm[3] || arm[2]);
+      if (who === 'keegan') { keeganBack(D); R(2, 10, 2, 3, C.sk[2]); R(16, 10, 2, 3, C.sk[2]); R(1, 10, 1, 3, C.o); R(18, 10, 1, 3, C.o); R(5, 17, 10, 1, C.sk[2]); }
+      else { sarahBack(D); R(3, 14, 1, 2, C.gold); R(15, 14, 1, 2, C.gold); }
+      R(g.lX, g.lY, g.lW, 2, C.o); R(g.lX + 1, g.lY, g.lW - 2, 1, Lw[2]);
+      CACHE[k0] = k; return k;
+    }
     if (who === 'keegan') {
       R(2, 18, 16, 15, C.o);                                                 // the back of the flannel, the tee's collar at the neck
       c.save(); c.beginPath(); c.rect(5, 21, 14, 13); c.clip(); plaid(0, 19, 20, 14); c.restore();
@@ -506,44 +437,28 @@
     }
     CACHE[k0] = k; return k;
   }
-  // at a desk, seen from behind, dressed from Style (part F): the outermost piece's back, elbows out, the hair, a cap
-  function backSitDressed(who, o) {
-    var K = who === 'keegan', F = FRAME[who], dr = worn(o.dress), out = worn(o.coat) || dr || worn(o.top) || UNDER, p = out.p, lap = lapOf(o), hat = worn(o.hat);
-    var bx = K ? 2 : 3, by = K ? 18 : 17, bw = K ? 16 : 13, bh = K ? 15 : 11, m = bx + Math.floor(bw / 2);
-    var st = SS.SARAH_HAIR_MAP[o.hair] || 'bun', H = K ? keeganHair(o) : C.sHair;
-    if (!K && hat && st === 'bun') st = 'none';
-    if (K) keeganHead(hat ? 'cap' : o.hair === 'crop' || o.hair === 'bald' ? o.hair : 'buzz', H); else sarahHead(st, false, null);
-    R(bx, by, bw, bh, C.o); R(bx + 1, by + 1, bw - 2, bh - 2, p[1]); R(bx + 1, by + 1, 4, bh - 3, p[0]);
-    if (out.d.kind === 'flannel') clipPlaid(bx + 1, by + 1, bw - 2, bh - 2, 0, by, 20, bh, p, p === out.d.sw[0] ? C.red : p[0]);
-    if (out.d.kind === 'hoodie') { R(m - 3, by + 1, 7, 3, p[2]); R(m - 2, by + 3, 5, 1, p[3]); }
-    if (!dr) R(bx + 2, by + 1, bw - 4, 1, p[3]);   // the collar
-    var arm = dr ? [C.sk[1], C.sk[2], C.sk[3]] : [p[1], p[2], p[3]], short = !dr && out.d.kind === 'tee';
-    R(bx - 3, by + 2, 3, 8, C.o); R(bx - 2, by + 2, 1, 7, short ? C.sk[1] : arm[0]); R(bx - 3, by + 9, 3, 1, arm[1]);   // elbows out, forearms on the desk
-    R(bx + bw, by + 2, 3, 8, C.o); R(bx + bw + 1, by + 2, 1, 7, short ? C.sk[2] : arm[1]); R(bx + bw, by + 9, 3, 1, arm[2]);
-    if (short) { R(bx - 2, by + 2, 1, 2, p[0]); R(bx + bw + 1, by + 2, 1, 2, p[2]); }
-    R(F.lx, F.ly, F.lw, 2, C.o); R(F.lx + 1, F.ly, F.lw - 2, 1, lap.P[0]);
-    if (K) keeganBack(H); else { sarahBack(st); R(3, 14, 1, 2, C.gold); R(15, 14, 1, 2, C.gold); }
-    if (hat) cap(who, hat, true);
-  }
   var LOW = {
     keegan: ['......oooooooooooooooooooo......', '....ooaaaaaaaaaaobbbbbbbbboo....', '..oosaaaaaaaaaaaobbbbbbbbbbtoo..', '.osssssssssssssttttttttttttttto.', '.owwwyoootttttttttttttttooyxxxo.', '..ooooo..oooooooooooooooo.ooooo.'],
     sarah: ['......oooooooooooooooooo......', '....ooaaaaaaaaaoabbbbbbbboo...', '..ooaaaaaaaaaaaobbbbbbbbbboo..', '.oaaaaaabbbbbbbbbbbbbbbbbbbbo.', '.owwwyoocccccccccccccccoyxxxo.', '..ooooo.ooooooooooooooo.oooo..']
   };
   function lowSit(who, look, arms) {
-    var k0 = 'sitL' + who + (look || '') + (arms || ''); if (CACHE[k0]) return CACHE[k0];
+    var k0 = 'sitL' + who + lk(look) + (arms || ''); if (CACHE[k0]) return CACHE[k0];
     var b = BODY[who], st = base(who, false, look, arms), map = LOW[who], k = canvas(map[0].length, b.hip + map.length - 1), c = k.getContext('2d'), o = (map[0].length - b.W) / 2;
     c.drawImage(st, 0, 0, b.W, b.hip, o, 0, b.W, b.hip);
-    var K = who === 'keegan', w = wornOf(look), P = w ? lapOf(w).P : b.pants, sc = w ? shoeCols(w) : K ? [C.shoe, C.shoeSh, C.sole] : C.boot;
-    var col = { o: C.o, a: P[0], b: P[1], c: P[2], s: C.sk[1], t: C.sk[2], w: sc[0], x: sc[1], y: sc[2] };
+    var K = who === 'keegan', P = b.pants;
+    var col = { o: C.o, a: P[0], b: P[1], c: P[2], s: C.sk[1], t: C.sk[2], w: K ? C.shoe : C.boot[0], x: K ? C.shoeSh : C.boot[1], y: K ? C.sole : C.boot[2] };
+    if (look && look.k) { // dressed from Style (part F): the pants (or a skirt over bare shins) and the shoes
+      var lw = legWear(look), sh = look.shoes ? look.shoes.r : [C.sk[0], C.sk[1], C.sk[2], C.sk[3]];
+      col.a = lw.r[1]; col.b = lw.r[2]; col.c = lw.r[3]; if (!lw.bare) { col.s = lw.r[1]; col.t = lw.r[2]; } col.w = sh[1]; col.x = sh[2]; col.y = sh[3];
+    }
     map.forEach(function (row, j) { for (var i = 0; i < row.length; i++) { var ch = row[i]; if (ch !== '.') { c.fillStyle = col[ch]; c.fillRect(i, b.hip - 1 + j, 1, 1); } } });
-    c.fillStyle = w ? lapOf(w).hi : K ? '#d2e2f0' : '#8aa6c8'; c.fillRect(7, b.hip, 6, 1);
+    c.fillStyle = look && look.k ? legWear(look).r[0] : K ? '#d2e2f0' : '#8aa6c8'; c.fillRect(7, b.hip, 6, 1);
     CACHE[k0] = k; return k;
   }
   SS.sitImg = function (who, mode, look, arms) { return mode === 'back' ? backSit(who, look) : mode === 'low' ? lowSit(who, look, arms) : frontSit(who, look, arms); };
   SS.person = function (c, who, x, y, o) {
     o = o || {};
     if (SS.NEIGHBOR_INFO && SS.NEIGHBOR_INFO[who]) { SS.neighbor(c, who, x, y, o); return; }   // the neighbors (neighbors.js)
-    if (o.outfit && !o.look) o.look = SS.wornKey(o.outfit);   // what they wear in Style (spec 002, part F)
     var pose = o.pose || 'stand', img;
     if (pose === 'lie') { // lying down: the drawing turned on its side, head toward the pillow
       img = posed(who, 'stand', false, o.look, o.arms);
@@ -627,7 +542,7 @@
   };
   // a head and the top of the shoulders, for lying in bed (agents.js draws the body as a bump under the covers)
   SS.headImg = function (who, back, look) {
-    var k = 'head' + who + (back ? 'B' : 'F') + (look || ''); if (CACHE[k]) return CACHE[k];
+    var k = 'head' + who + (back ? 'B' : 'F') + lk(look); if (CACHE[k]) return CACHE[k];
     var b = base(who, back, look), h = who === 'sarah' ? 21 : 23, cv = canvas(b.width, h);
     cv.getContext('2d').drawImage(b, 0, 0, b.width, h, 0, 0, b.width, h);
     CACHE[k] = cv; return cv;

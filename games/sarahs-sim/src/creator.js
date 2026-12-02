@@ -48,7 +48,7 @@
     G.bubble = null; if (G.cancelHold) G.cancelHold(false); G.deselect();
     var p = { look: { face: 'oval', eyes: 'almond', eye: 1, nose: 'button', lips: 'smile', lip: 0, build: 'slim', skin: 8, blush: true },
       outfit: { hair: 'locs', shade: 1, top: { id: 'lilac-hoodie', sw: 1 }, bottom: { id: 'straight-jeans', sw: 0 }, shoes: { id: 'tan-suede-boots', sw: 0 } } };
-    G.menu = { kind: 'creator', p: p, tab: 'face', page: 0, face: 0, undo: [], cur: 0 };
+    G.menu = { kind: 'creator', p: p, tab: 'face', page: 0, face: 0, undo: [], cur: 0, back: G.menu && G.menu.kind === 'people' ? { kind: 'people', cur: G.menu.cur } : null };
   };
   function remember(m) { m.undo.push(JSON.stringify(m.p)); if (m.undo.length > 20) m.undo.shift(); }
   SS.creatorSet = function (G, key, val) {
@@ -175,7 +175,7 @@
   // buttons: up and down change the tab, left and right move along the shapes, A picks, Select spins, B goes back
   SS.creatorPress = function (G, k) {
     var m = G.menu, L = LISTS[m.tab];
-    if (k === 'b' || k === 'start') { G.confirm = { title: 'LEAVE THE CREATOR?', text: 'This person isn\'t saved yet. Tap Done to keep them.', options: ['KEEP GOING', 'LEAVE'], cur: 0, pick: function (i) { if (i === 1) G.menu = null; } }; return; }
+    if (k === 'b' || k === 'start') { G.confirm = { title: 'LEAVE THE CREATOR?', text: 'This person isn\'t saved yet. Tap Done to keep them.', options: ['KEEP GOING', 'LEAVE'], cur: 0, pick: function (i) { if (i === 1) G.menu = k === 'b' && G.menu && G.menu.back || null; } }; return; }   // B: back to People
     if (k === 'select') { m.face = (m.face + 1) % 4; return; }
     if (k === 'up' || k === 'down') { var i = TABS.indexOf(m.tab); m.tab = TABS[(i + (k === 'down' ? 1 : TABS.length - 1)) % TABS.length]; m.cur = 0; m.page = 0; m.focus = true; return; }
     var n = L ? (L.shapes.length || L.colors().length) : 0;

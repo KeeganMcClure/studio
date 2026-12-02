@@ -197,7 +197,7 @@
   };
   SS.drawSarahFace = function (G, x, y) { // a little face button in the top bar
     R(x, y, 15, 15, 'rgba(255,246,234,.95)'); R(x, y + 14, 15, 1, P.trayEdge);
-    var img = SS.headImg ? SS.headImg('sarah', false, SS.wornKey(SS.mapOutfit('sarah'))) : null;
+    var img = SS.headImg ? SS.headImg('sarah', false, SS.mapWear ? SS.mapWear(G, 'sarah') : null) : null;
     if (img) { var c = G.c; c.save(); c.beginPath(); c.rect(x + 1, y + 1, 13, 13); c.clip(); c.drawImage(img, Math.round(x + 7.5 - img.width / 2), y + 1); c.restore(); }
     SS.hit(G, x - 1, y - 1, 17, 17, function () { SS.findSarah(G); });
   };

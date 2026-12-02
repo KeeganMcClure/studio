@@ -55,7 +55,7 @@
     // the view she left this home in (bible, Building, Turning the home); older saves have none and open from the front
     SS.view.L = G.W.lot; SS.view.k = (s.view || 0) % 4; G.turnAnim = null;
     G.party = null; SS.makeAgents(G); G.sarahF = undefined; G.idle = null; G.hunt = null; G.charging = false; SS.startKeeganDay(G);
-    G.sel = null; centerCam(true); SS.startSarahIdle(G); SS.applyHolidays(G); G.pop = null; G._bookDay = null;
+    G.sel = null; centerCam(true); G.restoreCam(s.cam); SS.startSarahIdle(G); SS.applyHolidays(G); G.pop = null; G._bookDay = null;
     G.screen = 'home';
     G.changed(true);
     if (cur !== 'philly' && s.homes[cur]) SS.goHome(G, cur);
@@ -73,6 +73,9 @@
       var strip = function (all) { return all.map(function (p) { var q = {}; for (var k in p) if (k !== 'work') q[k] = p[k]; return q; }); };
       G.save.pieces = strip(withHold(homeW));
       if (G.away && !G.gig) SS.homeRec(G.save, G.save.home, true).pieces = strip(withHold(G.W));
+      // where she was looking (zoom, slide, floor and walls), per home, so it opens just as she left it (Dec 1 sweep; the floor
+      // and walls: Keegan, Dec 2)
+      if (!G.gig) { if (G.away) { G.save.cam = camRec(G.away.cam, G.away.floor, G.away.walls); SS.homeRec(G.save, G.save.home, true).cam = camRec(G.cam, G.floor, G.walls); } else G.save.cam = camRec(G.cam, G.floor, G.walls); }
       SS.writeMode(G.mode, G.save);
     }
   };
@@ -111,6 +114,14 @@
 
   // ---------- the camera ----------
   function houseCenter(f) { var W = G.W; return SS.vp(W.ax + W.home.w / 2, W.ay + W.home.d / 2, f * FH + 18); }
+  // the view's spot and zoom, kept as seen from the first floor (each floor up slides the view one storey)
+  function camRec(cam, f, walls) { return { x: Math.round(cam.x), y: Math.round(cam.y + (f || 0) * FH), z: Math.round(cam.zoom * 1000) / 1000, f: f || 0, w: walls }; }
+  G.restoreCam = function (r) {
+    if (!r || !(r.z > 0)) return;
+    if (r.f > 0 && r.f < G.W.floors) G.floor = r.f;
+    if (r.w === 'up' || r.w === 'cut' || r.w === 'down') G.walls = r.w;
+    G.cam.zoom = r.z; G.cam.x = r.x; G.cam.y = r.y - G.floor * FH; G.zoomTo = null; clampCam();
+  };
   function centerCam(reset) {
     var q = houseCenter(G.floor);
     if (reset) G.cam.zoom = 1;   // the whole floor at the approved look's own scale (look-iso-v1: 22 px tiles); pinch in for a corner
@@ -578,7 +589,7 @@
     if (G.screen === 'title') { titlePress(k); return; }
     if (G.menu && G.menu.kind === 'book') { // pages with left and right, chapters with up and down, B closes (spec 007, part B)
       if (k === 'left') SS.bookTurn(G, -1); if (k === 'right') SS.bookTurn(G, 1); if (k === 'up') SS.bookTab(G, -1); if (k === 'down') SS.bookTab(G, 1);
-      if (k === 'b' || k === 'start') G.menu = null; return;
+      if (k === 'b') SS.closeBook(G); else if (k === 'start') G.menu = null; return;
     }
     if (G.menu && G.menu.kind === 'note') { if (k === 'a' || k === 'b') SS.closeNote(G); return; }
     if (G.menu && G.menu.kind === 'fav') { SS.favPress(G, k); return; }
@@ -883,6 +894,13 @@
     requestAnimationFrame(loop);
   }
 
+  // a save that didn't fit (the phone's space for the page is full): the last copy that did is kept, and she's told gently,
+  // at most once a minute (Dec 1 sweep; SS.store.set, save.js)
+  var warnedAt = -1e9;
+  SS.saveFailed = function () {
+    if (performance.now() - warnedAt < 60000) return; warnedAt = performance.now();
+    G.toast('NO ROOM TO SAVE', 4200, 'The phone is out of space for the game, so this last change isn\'t kept yet. Everything saved before it is safe.');
+  };
   // save on close (studio-bible/saves.md)
   window.addEventListener('pagehide', function () { if (G.screen === 'home' && G.save) G.changed(true); });
   document.addEventListener('visibilitychange', function () { if (document.hidden && G.screen === 'home' && G.save) G.changed(true); });

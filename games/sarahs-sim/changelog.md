@@ -2,6 +2,172 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 2, 2026: the full bug sweep, and outfits on the map (Dev)
+
+The Designer's Dec 1 bug sweep prompt (144 items), before Keegan's next phone playtest. It's testing and fixing only, plus spec 002 part F, which Keegan moved up (below).
+
+### Built: spec 002, part F (the person in the home)
+
+- **Order change:** Keegan's call, Dec 1: part F is built ahead of parts C to E, so the spec's build order changes for this one part.
+- **Replaces the Dec 1 outfit fix** (below, PR #319). Two sessions built part F at the same time. Keegan chose this version on Dec 2, so it replaces that drawing code. That entry's check, the home sprite wearing the outfit straight away and after a reload, stays and passes.
+- **What she wears in Style is what they wear on the map:** Sarah's and Keegan's map sprites are drawn from their Style outfit, in the same `people-v1` shapes:
+  - the top, with a tee's print as two light lines;
+  - a flannel's plaid in its own color;
+  - a hoodie's strings and pocket;
+  - a dress with thin straps and bare arms;
+  - a coat open down the front;
+  - jeans, a pleated skirt or soft shorts;
+  - boots, high-tops or bare feet;
+  - a cap;
+  - Sarah's four hairstyles (always ginger), and Keegan's buzz cut, crop or bald, in his hair color.
+- **Every pose wears it:** all four facings, standing and walking, the three sits, from behind at a desk, doomscrolling, lying down, and the head on the pillow (the cap comes off in bed). After the bath she steps out dressed.
+- **It shows straight away** and is kept after reopening. Sarah's starting outfit draws pixel for pixel as `people-v1` draws it.
+- **Also dressed:** Find Sarah's face in the top bar, Keegan in the cooking screen and Sarah in the visitor chat.
+- **Memory book snapshots** keep the outfit worn that day.
+- **Unchanged:** Ralph's bowtie still shows.
+- **The contact sheet** has two new rows: four outfits in every pose.
+- **What's left in part F:** the "sleep" outfit (spec 002 part F, *Claude default*). It's for spec 006 to use and has no pajama piece yet, so it waits for parts C to E and the rest of the 60 pieces.
+
+### Fails found and fixed
+
+- **Sarah from behind had Keegan's hair** (found under H 114 and 118): when she walked away from the camera, her head was drawn with Keegan's dark brown hair. She now shows her own curls, bun, bob, long curls or ponytail from behind.
+- **The view reset on every open** (B 25, and B 26 by Keegan's pick, Dec 2):
+  - Each home now keeps where she was looking: the zoom, the slide, the floor and the walls button (up, cut away or down).
+  - It comes back after the title and Continue, after reopening, and after a backup import.
+  - It's kept per home, so each lot remembers its own view.
+  - Before, every open went back to floor 1 with the walls cut away. Keegan chose to remember both.
+- **The tree note could be lost** (C 67): opening Keegan's gift took it from under the tree straight away, but the note only went in the book on PUT IN THE BOOK. Closing the app on the Note found paper lost it for good. The note now goes in the book as soon as it opens.
+- **Running out of space** (D 78). This was a real risk on her iPhone:
+  - The problem:
+    - each photo is about 40 KB of text (64 KB at most), so 60 photos come to about 2.4 million characters, roughly 4.8 MB;
+    - Safari keeps about 5 MB for the page;
+    - all the photos sat inside the one memory book save;
+    - and a save that didn't fit failed without a sign.
+  - What would have happened: once the phone filled up, new moments, notes and photos would have quietly stopped saving, and her homes could have too.
+  - Now each photo has its own key, so the book stays small.
+  - A new photo is only kept if there's room to spare for her homes. If there isn't, a gentle note says so ("NO ROOM FOR THIS PHOTO", and she can still Share it to her phone).
+  - Any save that doesn't fit keeps the last one that did, and says so gently ("NO ROOM TO SAVE"). Nothing already saved is lost.
+  - Older books move their photos out on their own the first time they open.
+  - The sizes, at their fullest:
+    - every moment, 90 photos, 8 made people and every lot: the book is 196 KB without photos;
+    - each mode is about 9 KB;
+    - My colors and the rest are under 1 KB;
+    - each photo is 40 KB on average, 64 KB at most;
+    - with Safari's limit stood in for, about 48 photos fit before the "no room" note (it depends on how busy the photos are).
+- **The camera said every photo went into the book** (found with D 78): it now says NOT ADDED TO THE BOOK when she picks Not this one at 60 photos, or when there's no room.
+- **B skipped a step** (E 80, 85, 93):
+  - the memory book opened from the Start menu closed all the way to the home, and now goes back to the Start menu;
+  - Style opened from Start, then People, went home, and now goes back to People (HOME and Start still go straight home);
+  - leaving the Creator by B goes back to People.
+- **Turning the phone sideways** (F 97): the room was too short for its buttons (Group, Undo, Redo and the menu went under the tray). A cream card now asks her to turn it back upright, and the game comes back to full height when she does.
+- **Bigger text cut off the time** (F 100): at 430 wide the Life top bar read "7:00 P", the M under Sarah's face. The top bar's words now keep their usual width, with taller letters, like the tray labels. The paint tray's My colors hint ran 4 px off the right edge, so it's shorter with Bigger text on ("Your colors show here.").
+- **Long-press and rubber-band on iPhone** (F 99): the shared shell now turns off the long-press callout and the page's rubber-band scroll for every game (`engine/shell.css`). Text select and double-tap zoom were already off.
+- **The last dish picked** (B 41) now saves right away, not only at the next change.
+
+### What was checked, and how
+
+- **A 1 to 6 (outfits kept):** Pass, by script.
+  - Each mode keeps its own outfits, after the title, reopening and an import.
+  - A Life purchase stays owned, with the coins still spent.
+- **B 8 to 50 (leave and come back):** a script made changes in both modes, then compared everything saved after the title and Continue, reopening, and a backup, clearing the site and importing.
+  - The changes: a piece's swatch, paint, pattern and props, the home's turn, zoom and slide, Style, hair, a made person, the bowtie, My colors, Bigger text and Recent.
+  - Everything came back, except the view: zoom, slide, floor and walls (fixed, above).
+  - The rest of B is covered by the existing checks, which all pass: storage, stacks, wall pieces, Build, lots, coins, Dot, gigs, holidays, parties, the book, the dots and favorites.
+  - The pools don't repeat across reopening.
+- **C 51 to 69 (closing partway through):** checked in the code.
+  - Pass: everything but 67 (fixed).
+  - The C 69 premise doesn't hold: Style, the Creator, the book, favorites, the camera, cooking and Build are all menus over the home screen, so save on close already runs from every one of them.
+  - A party's guests are gone and its gifts kept; a gig saves her own home and pays nothing.
+  - The Creator drops an unsaved draft after asking, and a confirm card applies nothing.
+- **D 70 to 79 (saves):**
+  - 70 to 76 and 79: Pass, by the existing checks and the code. A broken, empty or other game's file gives a kind message; Not yet changes nothing.
+  - 78: fixed (above).
+  - 77 (the iPhone share sheet): not tested, it needs the phone.
+- **E 80 to 94 (getting around):**
+  - Fixed: B one step (above).
+  - Knocks wait while a screen is open, and the memory book pop card waits for the home.
+  - 91 and 92 (pop-ups over screens, fast taps) were only spot-checked by script. They need the phone.
+- **F 95 to 102 (iPhone 15 Pro Max):**
+  - At 430 × 932 with a 59 px top and 34 px bottom safe area, the main screens sit inside the safe area, with Bigger text off and on.
+  - A script found no word running off the screen at 430, 375 and 320 wide, Bigger text on and off, with a 12-letter made person, a long favorite name and the longest piece name. That's checked automatically now.
+  - Not tested, they need the phone: Safari's toolbar shown and hidden (96), the real keyboard (98, though a shrink and grow back returns to full height), and the real iPhone (102).
+- **G 103 to 107 (touch):** the list is below.
+  - 104 to 107 (gestures fighting, taps behind people) are covered by the existing touch checks but need the phone to judge by feel.
+- **H 108 to 118 (earlier bugs):**
+  - The existing checks for each still pass.
+  - New: the back-of-head fix.
+  - 116: a screenshot of Sarah on a lone dining chair went to Keegan. She reads close to standing there, as the Nov 29 entry warned.
+- **I 119 to 137 (features):** every existing feature check passes.
+- **J 138 to 144 (time):**
+  - Lamps change on their own while open.
+  - A holiday that starts while the game is open dresses the home on the next open, never twice.
+  - Needs use the frame time, not the clock, so changing the phone's clock or time zone doesn't drain them.
+  - An hour-long session and daylight saving weren't run in real time.
+
+### Touch targets under 44 pt (G 103)
+
+Measured at 430 × 932, where 1 game pixel is 1.575 pt, so 44 pt is about 28 game pixels.
+
+| Where | Size (pt) |
+| --- | --- |
+| Find Sarah's face | 27 × 27 |
+| View buttons: floors 1, 2 and 3 | 32 × 22 each |
+| View buttons: walls and turn | 32 × 35 |
+| View buttons: group, undo, redo, menu | 32 × 25 |
+| Piece chips over a piece (the same at every zoom) | 28 × 27 |
+| Tray tabs (Home, Style, Build) | 76 × 25 |
+| Catalog tab icons | 30 × 32 |
+| Catalog page arrows | 28 × 22 |
+| Catalog cards | 87 × 43 |
+| Piece tray buttons (Put away, Move, Copy, Another, Done) | 44 × 32 |
+| Paint part buttons | 115 × 28 |
+| The 24-color palette | 30 × 27 each |
+| My colors | 57 × 24 |
+| Style tab icons | 46 × 32 |
+| Style spin arrows | 54 × 41 |
+| Style name | 102 × 30 |
+| Style heart and camera | 38 × 30 |
+| Creator tabs | 41 × 25 |
+| Creator shape cards | 87 × 41 |
+| Creator Random, Undo, Done | 114 × 28 |
+| Start menu rows | 274 × 25 |
+| Memory book chapter tabs | 28 × 33 |
+| Memory book corner arrows | 32 × 28 and 38 × 28 |
+| Memory book Close | 98 × 25 |
+| Confirm card choices | 139 × 28 |
+| Build tool icons | 46 × 35 |
+
+The charger question marks, party guests and Biscuit are tapped on their sprites, which are 30 to 60 pt.
+
+### Also: no page zoom on a double tap (Keegan, Dec 2)
+
+- The body and buttons already blocked double-tap zoom, but a quick double tap on bare space could still zoom the whole page on an iPhone, and so could a pinch there.
+  - Bare space means around the handheld, or above and below it.
+- The shared shell (`engine/shell.js` and `shell.css`, every game) now stops both.
+- Buttons, the D-pad and everything inside the game screen are left alone, so two fast presses of A still both count, and the room's own pinch to zoom still works.
+- The launcher's shelf has the same guard.
+- Checked by script: on bare space the second tap is stopped, on A both taps go through, and a page pinch is stopped. It still needs a try on the real phone.
+
+### Checks
+
+- `npm run check` passes, with a new section for this sweep:
+  - outfits on the map in every pose;
+  - Sarah's start outfit matching `people-v1`;
+  - no Keegan hair on Sarah from behind;
+  - the bowtie;
+  - the tree note kept;
+  - photos in their own keys;
+  - a full phone, where the photo is refused gently, the home still saves, and a failed save keeps the old copy and says so;
+  - the view kept, floor and walls included;
+  - B one step back;
+  - sideways;
+  - Bigger text fitting at three sizes.
+- The memory book check now expects B to go back to the Start menu it was opened from.
+
+### Changes from the spec
+
+- Part F was built before parts C to E (Keegan, Dec 1).
+- The "turn it upright" card is a small new card, not a new screen. The sweep allowed asking her to turn the phone back.
 ## Dec 1, 2026: bug fix, a new outfit didn't show in the home (Dev)
 
 Keegan's report: after picking a new outfit on the Style screen and going back to the house, Sarah still wore the old one.

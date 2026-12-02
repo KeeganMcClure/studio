@@ -1,6 +1,15 @@
 // Game Shelf launcher: shelf of covers, Continue, Dev/Release toggle, save export and import.
 // Reads games.json, which the build writes from each game's game.json (studio-bible/launcher.md).
 (function () {
+  // No page zoom (Keegan, Dec 2, 2026). iPhone Safari can still zoom the whole page on a quick double tap on bare space (around
+  // the shelf) or on a pinch. Only the page's bare background is guarded, so every tap on the shelf still counts (as engine/shell.js).
+  var lastEnd = 0;
+  document.addEventListener('touchend', function (e) {
+    var now = Date.now(), t = e.target, own = t !== document.body && t !== document.documentElement;   // only the page's bare background
+    if (!own && now - lastEnd < 350) e.preventDefault();
+    lastEnd = now;
+  }, { passive: false });
+  ['gesturestart', 'gesturechange', 'dblclick'].forEach(function (ev) { document.addEventListener(ev, function (e) { e.preventDefault(); }, { passive: false }); });
   var $ = function (id) { return document.getElementById(id); };
   var store = {
     get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },

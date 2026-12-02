@@ -23,9 +23,10 @@ var SS = window.SS = window.SS || {};
   var R = SS.R = function (x, y, w, h, col) { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
   // Bigger text (spec 001, part G): every word about a third bigger. Labels grow but keep close to their old width, so the
   // approved layouts still hold; body text in VT323 grows fully, and the cards that wrap it make room (SS.lh)
-  var txt = SS.txt = function (s, x, y, col, size, align) {
+  // fit: in Bigger text, keep a label to its usual width (taller letters only), for boxes sized to the words (the top bar)
+  var txt = SS.txt = function (s, x, y, col, size, align, fit) {
     size = size || 8;
-    if (SS.BIG) { c.font = size + 'px "Press Start 2P", monospace'; var w0 = c.measureText(s).width, big = Math.round(size * 1.33); c.font = big + 'px "Press Start 2P", monospace'; c.fillStyle = col; c.textAlign = align || 'left'; c.textBaseline = 'top'; c.fillText(s, Math.round(x), Math.round(y - (big - size) / 2), w0 * 1.12 + 1); return; }
+    if (SS.BIG) { c.font = size + 'px "Press Start 2P", monospace'; var w0 = c.measureText(s).width, big = Math.round(size * 1.33); c.font = big + 'px "Press Start 2P", monospace'; c.fillStyle = col; c.textAlign = align || 'left'; c.textBaseline = 'top'; c.fillText(s, Math.round(x), Math.round(y - (big - size) / 2), fit ? w0 + 1 : w0 * 1.12 + 1); return; }
     c.font = size + 'px "Press Start 2P", monospace'; c.fillStyle = col; c.textAlign = align || 'left'; c.textBaseline = 'top'; c.fillText(s, Math.round(x), Math.round(y));
   };
   SS.lh = function (n) { return SS.BIG ? Math.round(n * 1.33) : n; };

@@ -62,10 +62,23 @@
     if (BOOK) return BOOK;
     var s = SS.store.get('book'); try { BOOK = s ? JSON.parse(s) : null; } catch (e) { BOOK = null; }
     BOOK = BOOK || {}; BOOK.moments = BOOK.moments || {}; BOOK.notes = BOOK.notes || {}; BOOK.photos = BOOK.photos || []; BOOK.rooms = BOOK.rooms || {};
-    if (!BOOK.firstPlay) { BOOK.firstPlay = SS.now().getTime(); saveBook(); }
+    // photos kept inside the book (before the Dec 1 sweep) move to their own keys, so the book itself stays small
+    var moved = false; BOOK.photos.forEach(function (p) { if (p.data && SS.store.set('photo.' + p.id, p.data, true)) { delete p.data; moved = true; } });
+    var first = !BOOK.firstPlay; if (first) BOOK.firstPlay = SS.now().getTime();
+    if (moved || first) saveBook();
     return BOOK;
   };
   function saveBook() { SS.store.set('book', JSON.stringify(BOOK)); }
+  // a photo's picture: its own key (or, if it couldn't move yet, still inside the book)
+  SS.photoData = function (p) { return p.data || SS.store.get('photo.' + p.id) || ''; };
+  // keeps a new photo, with room to spare so her homes and the book can always still save (never fills the phone's space)
+  var SPARE = 300000;
+  SS.keepPhoto = function (data, date) {
+    var b = SS.book(), id = 'ph' + date; while (b.photos.some(function (p) { return p.id === id; })) id += 'b';
+    if (!SS.store.room(data.length + SPARE) || !SS.store.set('photo.' + id, data, true)) return null;
+    var p = { id: id, date: date, ch: null }; b.photos.push(p); saveBook(); return p;
+  };
+  SS.dropOldestPhoto = function () { var p = SS.book().photos.shift(); if (p) { SS.store.del('photo.' + p.id); saveBook(); } };
   SS.saveBookNow = function () { if (BOOK) saveBook(); };
   SS.forgetBook = function () { BOOK = null; SNAP = {}; };   // after an import, read it again
   SS.hasMoment = function (id) { return !!SS.book().moments[id]; };
@@ -96,7 +109,7 @@
     W.pieces.forEach(function (p) { var h = p.host && W.hostOf(p); while (h && !keep[p.uid]) { if (keep[h.uid]) keep[p.uid] = 1; h = h.host && W.hostOf(h); } });
     var pieces = W.pieces.filter(function (p) { return keep[p.uid]; }).map(function (p) { var q = {}; for (var k in p) if (k !== 'work') q[k] = p[k]; return JSON.parse(JSON.stringify(q)); });
     var agents = (G.agents || []).filter(function (a) { return a.f === f.f && Math.abs(a.x - f.x) < 4.5 && Math.abs(a.y - f.y) < 4.5; }).map(function (a) {
-      return { kind: a.kind, who: a.who, x: a.x, y: a.y, z: a.z || 0, pose: a.path && a.path.length ? 'stand' : a.pose, flip: !!a.flip, back: false, on: a.on || null, arms: a.arms || null, outfit: a.kind === 'person' && SS.mapOutfit(a.who) ? JSON.parse(JSON.stringify(SS.mapOutfit(a.who))) : null };
+      return { kind: a.kind, who: a.who, x: a.x, y: a.y, z: a.z || 0, pose: a.path && a.path.length ? 'stand' : a.pose, flip: !!a.flip, back: false, on: a.on || null, arms: a.arms || null, wear: a.kind === 'person' && SS.mapWear ? SS.mapWear(G, a.who) : null };   // what they wore that day
     });
     return { home: G.save.home, data: SS.builtData(G), f: f.f, x: f.x, y: f.y, k: SS.view.k, pieces: pieces, agents: agents, xmas: !!G.xmasDay, looks: SS.curLooks(G) };
   }
@@ -119,7 +132,7 @@
         draw: function (c, p) {
           if (a.kind === 'cat') SS.cat(c, a.who, p[0], p[1], { pose: a.pose === 'walk1' || a.pose === 'walk2' ? 'sit' : a.pose, flip: a.flip, hat: r.xmas });
           else if (a.pose === 'bath') SS.bathPerson(c, p[0], p[1] - 7, { flip: a.flip, t: 0 });
-          else SS.person(c, a.who, p[0], p[1], { outfit: a.outfit || null, pose: a.pose === 'walk1' || a.pose === 'walk2' ? 'stand' : a.pose, flip: a.flip, t: 0, arms: a.arms, seatH: a.z });
+          else SS.person(c, a.who, p[0], p[1], { pose: a.pose === 'walk1' || a.pose === 'walk2' ? 'stand' : a.pose, flip: a.flip, t: 0, arms: a.arms, seatH: a.z, look: a.wear || null });
         } };
     });
     var cv = document.createElement('canvas'); cv.width = SS.WORLD[0]; cv.height = SS.WORLD[1];
@@ -156,7 +169,8 @@
   };
   var TABS = CH.map(function (c) { return { k: c.k, col: c.col }; }).concat([{ k: 'notes', col: '#c9a27a' }, { k: 'photos', col: '#5d7fa6' }]);
   SS.BOOK_TABS = TABS.map(function (t) { return t.k; });
-  SS.openBook = function (G, tab, page) { G.bubble = null; G.toastT = null; if (SS.bookSeen) SS.bookSeen(); G.menu = { kind: 'book', tab: tab || 'cats', page: page || 0 }; };
+  SS.openBook = function (G, tab, page) { G.bubble = null; G.toastT = null; if (SS.bookSeen) SS.bookSeen(); G.menu = { kind: 'book', tab: tab || 'cats', page: page || 0, back: G.menu && G.menu.kind === 'start' ? G.menu : null }; };
+  SS.closeBook = function (G) { var m = G.menu; G.menu = m && m.back || null; };   // one step back: the Start menu if she came from it (Dec 1 sweep)
   SS.bookPages = function (G, tab) {
     if (tab === 'notes') return Math.max(1, Math.ceil(foundNotes().length / 6));
     if (tab === 'photos') return Math.max(1, Math.ceil(SS.book().photos.length / 4));
@@ -234,7 +248,7 @@
     var y = b.y + b.h - 18;
     R(b.x + 8, y - 3, b.w - 16, 1, P.pageLine);
     R(b.x + 8, y, 12, 12, P.sage); R(b.x + 8, y + 11, 12, 1, '#5d8580'); txt('B', b.x + 11, y + 3, '#fff', 6); txt('CLOSE', b.x + 24, y + 3, P.soft, 6);
-    G.hits.push({ x: b.x + 4, y: y - 2, w: 62, h: 16, fn: function () { G.menu = null; } });
+    G.hits.push({ x: b.x + 4, y: y - 2, w: 62, h: 16, fn: function () { SS.closeBook(G); } });
     chev(b.x + b.w - 52, y + 2, page > 1 ? P.rose : P.edge, true); txt(page + ' / ' + of, b.x + b.w - 30, y + 3, P.soft, 6, 'center'); chev(b.x + b.w - 14, y + 2, page < of ? P.rose : P.edge, false);
     G.hits.push({ x: b.x + b.w - 60, y: y - 4, w: 20, h: 18, fn: function () { SS.bookTurn(G, -1); } });
     G.hits.push({ x: b.x + b.w - 20, y: y - 4, w: 24, h: 18, fn: function () { SS.bookTurn(G, 1); } });
@@ -351,7 +365,7 @@
     if (m.photo) photoChooser(G, W, H, m);
   }
   var IMG = {};
-  function photoImg(p) { if (!IMG[p.id]) { var im = new Image(); im.src = p.data; IMG[p.id] = im; } return IMG[p.id]; }
+  function photoImg(p) { if (!IMG[p.id]) { var im = new Image(); im.src = SS.photoData(p); IMG[p.id] = im; } return IMG[p.id]; }
   function photoTile(G, p, x, y, w, h, i) {
     var a = (hash(i, 9) - .5) * .05; c.save(); c.translate(x + w / 2, y + h / 2); c.rotate(a); c.translate(-w / 2, -h / 2);
     R(2, 3, w, h, 'rgba(90,60,40,.22)'); R(0, 0, w, h, '#fff'); var im = photoImg(p); c.imageSmoothingEnabled = false; if (im.complete) c.drawImage(im, 3, 3, w - 6, h - 6);
@@ -381,10 +395,13 @@
     var n = (pv.notes || []).filter(function (q) { return q.id === id; })[0];
     return n ? { lines: n.lines, sign: n.sign || 'Keegan', where: n.where || '' } : { lines: ['(a note)'], sign: 'Keegan', where: '' };
   }
-  SS.showNote = function (G, id, fresh) { G.bubble = null; G.toastT = null; G.menu = { kind: 'note', id: id, fresh: !!fresh, back: G.menu && G.menu.kind === 'book' ? G.menu : null }; };
+  SS.showNote = function (G, id, fresh) {
+    G.bubble = null; G.toastT = null; G.menu = { kind: 'note', id: id, fresh: !!fresh, back: G.menu && G.menu.kind === 'book' ? G.menu : null };
+    if (fresh) SS.noteFound(G, id, noteOf(id).where);   // in the book as soon as it's found, so closing the app on the paper never loses it (Dec 1 sweep)
+  };
   SS.closeNote = function (G) {
     var m = G.menu; if (!m || m.kind !== 'note') return;
-    if (m.fresh) { SS.noteFound(G, m.id, noteOf(m.id).where); G.menu = null; G.toast('IN THE BOOK', 1600, 'Read it again any time in Notes.'); }
+    if (m.fresh) { G.menu = null; G.toast('IN THE BOOK', 1600, 'Read it again any time in Notes.'); }
     else G.menu = m.back || null;
   };
   function drawNote(G, W, H, m) {
