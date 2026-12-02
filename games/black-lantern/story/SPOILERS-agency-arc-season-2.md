@@ -199,4 +199,4 @@ All nine motivation types are covered (Bible, Every motivation, every season). T
 
 ## Carry note for the build (not a story secret)
 
-Season 1's finale ending sits in `bl.season.cases['lantern-03'].ending`, and `nextSeason()` (season.js) doesn't carry it into the new season: `past` keeps only counts. Season 2 reads it. Whether to keep it (for example as `past[n].finale`) is a save question for the Designer and Keegan, asked through the Developer's report. Until it's settled, Season 2 reads a missing ending as `clean` (neutral), and still reads the sealed box from any agent's kit (`boxed`).
+Settled Dec 2, 2026 (Keegan picked keeping it): `nextSeason()` now writes the finale's ending into the season's history line as `past[n].finale`. Season 2 reads Season 1's from `past[0].finale`. A line without it (a save that crossed into Season 2 before Dec 2) reads as `clean` (neutral), and the sealed box is still read from any agent's kit (`boxed`).

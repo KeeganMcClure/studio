@@ -74,7 +74,8 @@ function nextSeason(){
  const s=loadSeason(),mem=memorial().filter(x=>x.season===s.season).length,steps=BLS.OVERSTEP.open;
  const agencyShut=(s.agency||[]).filter(a=>s.cases[a.id]&&s.cases[a.id].state==='closed').length;
  s.ended=true;store.set(seasonKey(),s);
- const past=(s.past||[]).concat([{season:s.season,closed:s.closed,agency:agencyShut,lost:mem,step:steps[Math.min(s.overstep|0,steps.length-1)]}]);
+ const fin=agencyDefs(s).find(a=>a.finale),finale=(fin&&s.cases[fin.id]&&s.cases[fin.id].ending)||null;  // how the finale ended, for the next season (Keegan, Dec 2, 2026); an older line without it reads as unknown, so no save step
+ const past=(s.past||[]).concat([{season:s.season,closed:s.closed,agency:agencyShut,lost:mem,step:steps[Math.min(s.overstep|0,steps.length-1)],finale}]);
  const carried=regularIds(s).filter(id=>s.cases[id]&&s.cases[id].state!=='closed');
  const n=freshSeason(s.season+1);n.past=past;n.carried=carried;carried.forEach(id=>{n.cases[id]=Object.assign({},s.cases[id])});
  store.set(seasonKey(),n);
