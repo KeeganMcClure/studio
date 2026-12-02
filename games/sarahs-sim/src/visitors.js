@@ -115,7 +115,9 @@
     var free = open.filter(function (k) { var v = V(G, k); return v.last !== today() && v.wait !== today(); });
     var story = free.filter(function (k) { return V(G, k).step < CAST[k].story.length; }).sort(function (a, b) { return V(G, a).step - V(G, b).step; });
     if (story.length && S.storyDay !== today()) return story[0];
-    var done = free.filter(function (k) { return V(G, k).step >= CAST[k].story.length; });
+    // real friends and family, and people she made who live in a home she built (part D): ordinary visits only
+    var extra = SS.extraVisitors ? SS.extraVisitors(G).filter(function (k) { var v = V(G, k); return v.last !== today() && v.wait !== today(); }) : [];
+    var done = free.filter(function (k) { return V(G, k).step >= CAST[k].story.length; }).concat(extra);
     if (!done.length) return null;
     var d = SS.now(), h = d.getDate() + d.getMonth() * 31; if (h % 2) return null;   // now and then: about every other day
     return done[h % done.length];
@@ -138,7 +140,7 @@
       lines = []; for (var i = 0; i < 2; i++) { var l = left.splice(Math.floor(Math.random() * left.length), 1)[0]; lines.push(l); v.said.push(l); }
       lines.push(who === 'dot' ? 'Have you got time for a little job, dear?' : 'Have you got time for a little job?');
     }
-    v.last = today(); if (story) G.save.storyDay = today(); grow(G, who, 1); G.changed(true);
+    v.last = today(); if (story) G.save.storyDay = today(); if (story && v.step === 3 && v.home !== 'done') v.home = 'open';   // visit 4's ask opens their home (part C) grow(G, who, 1); G.changed(true);
     G.bubble = null; G.meters = null;
     G.menu = { kind: 'visit', who: who, lines: wrapAll(lines), i: 0, story: !!story, cur: 0, ask: story ? story.ask : null };
   };
@@ -149,7 +151,7 @@
   SS.visitNext = function (G) {
     var m = G.menu; if (m.asking) return;
     m.i += 2;
-    if (m.i >= m.lines.length) { m.asking = true; m.cur = 0; }
+    if (m.i >= m.lines.length) { if (m.hi) { G.menu = m.back || null; return; } m.asking = true; m.cur = 0; }   // saying hi ends back on the street
   };
   SS.visitPick = function (G, i) {
     var m = G.menu, who = m.who, v = V(G, who);
@@ -167,7 +169,7 @@
     v.step++;
     (st.unlock || []).forEach(function (id) { if (v.unlocked.indexOf(id) < 0) { v.unlocked.push(id); SS.markNew(G, id); } });
     if (st.unlock && G.mode === 'life') setTimeout(function () { G.toast('NEW IN YOUR CATALOG', 2600, st.unlock.map(function (id) { return SS.DEF[id].name; }).join(', ') + ', from ' + nm(who) + (who === 'dot' ? '\'s florist set.' : '.')); }, 2300);
-    if (o.home) { v.home = 'done'; SS.moment(G, 'neighbor-redone'); SS.moment(G, 'story'); if (Object.keys(CAST).every(function (k) { return V(G, k).home === 'done'; })) SS.moment(G, 'all-stories'); }
+    if (o.home) { v.home = 'done'; SS.moment(G, 'neighbor-redone'); SS.moment(G, 'story'); if ((SS.STORY_ORDER || Object.keys(CAST)).every(function (k) { return V(G, k).home === 'done'; })) SS.moment(G, 'all-stories'); }
     G.changed(true);
   };
 

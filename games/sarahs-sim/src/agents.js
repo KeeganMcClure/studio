@@ -424,7 +424,7 @@
       if (target.agent.who === 'keegan') return ACTIONS.keegan.concat([{ name: 'STYLE', sub: 'HIS OUTFIT', icon: 'heart', fx: 'style', who: 'keegan', instant: true }]);
       return (SS.phoneOf(G) < .99 && !G.charging && !G.hunt ? ACTIONS.sarah : []).concat([{ name: 'STYLE', sub: 'HER OUTFIT', icon: 'heart', fx: 'style', who: 'sarah', instant: true }]);
     }
-    if (target.door) return ACTIONS.backdoor;
+    if (target.door) return target.door.front ? [{ name: 'GO', sub: 'OUTSIDE', icon: 'star', fx: 'outside', instant: true }] : ACTIONS.backdoor;   // the street, or the yard
     var d = G.W.def(target.piece), own = d.use ? ACTIONS[d.use] : null;
     if (SS.noteOn && SS.noteOn(G, target.piece)) return [{ name: 'LOOK', icon: 'heart', fx: 'look', instant: true }].concat(own || []);   // a note from Keegan hides here (spec 007, part C)
     if (target.piece.dress && d.use !== 'gift') return [{ name: 'KEEP IT', icon: 'heart', fx: 'keep', instant: true }].concat(own || []);   // day dressing she can keep (spec 009)

@@ -350,6 +350,7 @@
     if (m.kind === 'visit') return SS.drawVisit(G, W, H);   // a visitor's chat in the front hall (visitors.js)
     if (m.kind === 'party') return SS.drawPartyCard(G, W, H);   // the Party card (party.js)
     if (m.kind === 'chore') return SS.drawChore(G, W, H);
+    if (m.kind === 'street') return SS.drawStreet(G, W, H);   // the street (street.js)
     if (m.kind === 'reward') return SS.drawRewardCard(G, W, H);   // New in your catalog (rewards.js)   // a chore (chores.js)
     if (m.kind === 'chores') return SS.drawChoreList(G, W, H);
     R(0, 0, W, H, 'rgba(34,18,28,.62)');   // the home dims and holds still behind the menu

@@ -14,7 +14,8 @@
     theo: { name: 'THEO', she: 'HE', rel: 'The painter on the corner' },
     priya: { name: 'PRIYA', she: 'SHE', rel: 'The nurse with Biscuit' }
   };
-  WHO['marco-jules'] = WHO.mj;   // their story's gigs use the visitor key (spec 008, part B)
+  WHO['marco-jules'] = WHO.mj;
+  SS.addGigWho = function (k, o) { WHO[k] = o; };   // real people and people she made (people.js)   // their story's gigs use the visitor key (spec 008, part B)
   // ordinary room gigs (a Claude default pool): who, the ask, where, the room's size, floor and paper, and three likes
   var POOL = [
     { who: 'dot', ask: 'A reading corner that feels like fall', where: 'Her sunroom, by the big windows', w: 5, d: 5, floor: 'planks', paper: 'honey', likes: ['plants', 'warm', 'books'] },
@@ -71,7 +72,7 @@
     SS.HOMES.gig = home;
     G.gig = { k: k, offer: o, home: { W: G.W, agents: G.agents, floor: G.floor, view: SS.view.k, undo: G.undo, cam: { x: G.cam.x, y: G.cam.y, zoom: G.cam.zoom }, walls: G.walls, tray: G.tray.open }, start: Date.now() };
     G.menu = null; G.sel = null; G.hold = null; G.paint = null;
-    G.W = SS.World(home, []); G.agents = []; G.floor = 0; SS.view.k = 0; G.undo = []; G.walls = 'cut'; G.tray.open = true; G.tray.tab = 'seating'; G.tray.page = 0;
+    G.W = SS.World(home, []); (o.keep || []).forEach(function (p) { G.W.add(JSON.parse(JSON.stringify(p))); }); G.agents = []; G.floor = 0;   // a home redo opens with her design kept (spec 008, part C) SS.view.k = 0; G.undo = []; G.walls = 'cut'; G.tray.open = true; G.tray.tab = 'seating'; G.tray.page = 0;
     SS.view.L = G.W.lot; G.centerCam(true); G.changed(false);
   };
   function leave(G) {
@@ -83,13 +84,14 @@
     if (G.hold) return;
     var pic = { home: 'gig', f: 0, x: G.W.ax + o.w / 2, y: G.W.ay + o.d / 2, k: SS.view.k, pieces: JSON.parse(JSON.stringify(G.W.pieces)), agents: [], span: 22 * Math.max(o.w, o.d) + 30 };
     var missed = o.likes.filter(function (k, i) { return !m[i]; });
-    var pay = o.story !== undefined ? (G.mode === 'life' ? (o.pay || 250) : 0) : [100, 150, 200][hearts - 1];   // story gigs pay 250 (a home 600); Sandbox's story pays none
+    var pay = o.free ? 0 : o.story !== undefined ? (G.mode === 'life' ? (o.pay || 250) : 0) : [100, 150, 200][hearts - 1];   // story gigs pay 250 (a home 600); Sandbox's story pays none
     G.menu = { kind: 'gigdone', hearts: hearts, pay: pay, missed: missed, pic: pic, img: null };
   };
   SS.gigDone = function (G) {
     var r = G.menu, o = G.gig.offer, S = G.save; G.menu = null;
     S.coins = (S.coins || 0) + r.pay; S.friends = S.friends || {};
     if (o.story === undefined) S.friends[o.who] = (S.friends[o.who] || 0) + r.hearts;   // more hearts, more friendship (spec 008, part A)
+    if ((o.home || o.free) && SS.visitOf) SS.visitOf(G, o.who).design = JSON.parse(JSON.stringify(G.W.pieces.map(function (p) { var q = {}; for (var k in p) if (k !== 'work') q[k] = p[k]; return q; })));   // their home keeps her design
     if (G.gig.outfit) { G.gig = null; G.styleGig = null; } else leave(G);
     SS.moment(G, 'gig');
     if (o.story !== undefined) SS.storyGigDone(G, o, r.hearts);
@@ -107,6 +109,7 @@
     var c = G.c; R(x, y, w, h, '#3b2430'); R(x + 1, y + 1, w - 2, h - 2, '#cfe3d3');
     if (who === 'dot') { c.save(); c.beginPath(); c.rect(x + 1, y + 1, w - 2, h - 2); c.clip(); var S = Math.max(1, Math.floor((w - 4) / 20)); SS.drawDot(c, x + Math.round((w - 20 * S) / 2), y + 3, S, G.t, true); c.restore(); return; }
     // the others' faces from neighbors-v1: Marco and Jules side by side
+    if (SS.drawFigureFace && SS.drawFigureFace(c, who, x, y, w, G.t || 0)) return;   // real people and people she made (people.js)
     var faces = { mj: ['marco', 'jules'], 'marco-jules': ['marco', 'jules'], theo: ['theo'], priya: ['priya'] }[who] || []; c.save(); c.beginPath(); c.rect(x + 1, y + 1, w - 2, h - 2); c.clip();
     faces.forEach(function (f, i) { var S = Math.max(1, Math.floor((w - 4) / 20 / faces.length * 2) / 2); SS.drawNeighbor(c, f, x + Math.round((w - 20 * S * faces.length) / 2) + i * 20 * S, y + 3, S, G.t, {}); });
     c.restore();

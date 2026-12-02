@@ -2,6 +2,88 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 2, 2026: visitors, part D: real friends and family, and people she makes (Dev)
+
+Spec 008 part D. Built on placeholders (Keegan's call, Dec 2): the real people, with their names, photos and chat lines, go in the private data file at the final build (spec 007, Privacy). Nothing real is in the repo.
+
+### What was built
+
+- **Real friends and family are rows in the private data.** Each row has a name, a few words for the knock card, a look and outfit in the Creator's shape, their own chat lines and an optional gift line. The placeholder file explains the shape, with 2 dummy people.
+- **They visit in Life like anyone else:**
+  - a knock with their face, a short chat from their own lines, and a small gig of theirs;
+  - no four-part story, as a Claude default (a story can be added once Keegan writes one);
+  - they drop by on their own now and then, after the neighbors' story visits.
+  - Sarah's mom can be one of the rows.
+- **People she makes in the Creator** visit the same way once they live in a home she built, with chats from a general pool and a small gig.
+- **They're drawn as their full Style figure** in the front hall, on the knock and on their gig cards. Their small gigs (a reading spot, a guest corner, a breakfast nook) also show up at Keegan's desk.
+- New check: `real people (spec 008 D)` in `npm run check`.
+- Fixed along the way: "Every neighbor's story" now counts the four neighbors only, not every visitor.
+
+### Deviations from the spec
+
+- **Real people and made people don't come to parties yet.** Only Sarah, Keegan and the neighbors have small map figures that walk around the home. People drawn from a Creator look need those first.
+
+### What is left
+
+- Keegan's real list, with a photo or notes for each person, put into `src/private.js` (git ignores it) in the shape in `private.example.js`.
+- Map figures for real and made people, so they can come to parties.
+
+## Dec 2, 2026: the sleep outfit (Dev)
+
+Spec 002 part F's sleep outfit, used by spec 006's late night.
+
+### What was built
+
+- **Sarah and Keegan each keep a sleep outfit**, next to their everyday one. It starts as a soft tee, joggers and slippers, with their everyday hair. Those pieces are already theirs, so it costs nothing in Life.
+- **In Life they wear it late at night** (10 PM to 6 AM) **and while asleep in bed.** The rest of the day, it's their everyday outfit. Sandbox has no clock, so it doesn't change by the hour.
+- **The Style screen has a sun at the top left.** Tapping it turns to a moon, and the screen dresses the sleep outfit instead. Tap again for everyday. Each saves on its own, and favorites work on both.
+- New check: `the sleep outfit (spec 002 F, 006)` in `npm run check`.
+- The Dec 1 sweep's map check now runs at 2 PM. It used the real clock, so at night it would have seen the sleep outfit.
+
+### Deviations from the spec
+
+- **The sun and moon button is new on the Style screen.** `style-v1` has no spot for choosing which outfit to dress, so it sits at the top left, opposite the heart and camera.
+
+## Dec 2, 2026: the street, and Invite over (Dev)
+
+Spec 008 part C, and part E's Invite over, from `mockups/neighborhood-v1` (approved Nov 26). The street's drawing code is ported from the mockup.
+
+### What was built
+
+- **The street:**
+  - One short Philly block in the home's view, in the approved order: a large lot, Priya, a small lot, Dot, home, Marco and Jules, a medium lot, Theo on the corner, and the pocket park across the street.
+  - It follows the real season: blossoms in spring, green in summer, orange leaves, mums and pumpkins in fall, and snow with string lights in winter.
+  - At dusk it dims, and at night the windows, door lamps and street lamps glow.
+  - Marco and Jules's window shows boxes until their home is done, and Biscuit waits on Priya's stoop once they've met.
+- **Getting there:**
+  - Tap the front door and pick **GO OUTSIDE**, in Life and Sandbox. The back door still goes to the yard.
+  - A door now wins over a piece standing in front of it, so it can always be tapped.
+- **Walking:**
+  - Tap a home, or the block strip at the bottom, or use the D-pad left and right. Sarah walks there, and the view follows her.
+  - Then that home's card opens. B closes the card, and B again goes back in.
+- **The cards:**
+  - **Home:** GO IN and INVITE.
+  - **A neighbor's home:** their face, friendship hearts and where their story is.
+    - **KNOCK** opens from their second visit. She says hi with a short chat, back to the street after, and First visit next door fires.
+    - **REDO HOME** appears once visit 4 has asked. The first time it's the story's 600-coin gig. After that it's free changes, opening with her design as she left it.
+    - **INVITE OVER** before then.
+  - **An empty lot:** its size and **BUILD HERE**, which opens Build there. Once she's built on it, the card offers GO IN and BUILD.
+  - The street bar has GO IN, INVITE, and MAP (the Homes list).
+- **Invite over** (part E's Claude default): everyone she's met comes over, like a party without a holiday. Four households at once counts for A full house of visitors, as at a holiday party.
+- New check: `the street (spec 008 C, E)` in `npm run check`, at 375 × 667 and 320 × 480, including a real tap on the front door in Sandbox.
+
+### Deviations from the spec
+
+- **Saying hi happens in the front-hall chat**, not inside their home. Their homes are only built as the redo's room.
+- **Visit 4's ask still opens the redo straight away**, as before, and the street's REDO HOME is there too, if she says "another time".
+- **MAP opens the Homes list.** The mockup's MAP had no screen of its own.
+- **Story visits still come to her door**, not from walking on the street.
+- **Neighbors don't walk on the street.** Only Sarah does.
+
+### What is left
+
+- Part D, real friends and family: waits on Keegan's list.
+
 ## Dec 2, 2026: visitors, part B: Marco and Jules, Priya and Theo (Dev)
 
 Spec 008 part B for the other three neighbors (Dot's was built Nov 28), with the bible's The block beats. This was waiting on a playtest of Dot's story; Keegan's call on Dec 2 was to keep building and test it all at the end.

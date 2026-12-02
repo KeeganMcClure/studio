@@ -235,7 +235,16 @@
     return who === 'keegan' ? { hair: 'buzz', shade: 0, top: { id: 'green-flannel', sw: 0 }, bottom: { id: 'straight-jeans', sw: 0 }, shoes: { id: 'canvas-high-tops', sw: 0 } }
       : { hair: 'pinned', top: { id: 'orange-rocks-tee', sw: 0 }, bottom: { id: 'straight-jeans', sw: 0 }, shoes: { id: 'tan-suede-boots', sw: 0 } };
   }
-  SS.outfitOf = function (G, who) { if (who === 'guest' && G.styleGig) return G.styleGig.outfit; if (who === 'draft' && G.menu && G.menu.kind === 'creator') return G.menu.p.outfit; var S = G.save, o = S.style || (S.style = {}); return o[who] || (o[who] = fresh(who)); };
+  // the sleep outfit (spec 002, part F; spec 006): each of the two keeps one, worn late at night in Life and in bed. It starts
+  // as a soft tee, joggers and slippers with their everyday hair; the moon on the Style screen edits it (Claude default)
+  function freshSleep(G, who) {
+    var day = SS.outfitOf(G, who), o = { hair: day.hair, shade: day.shade, top: { id: 'plain-tee', sw: who === 'keegan' ? 1 : 0 }, bottom: { id: 'soft-joggers', sw: who === 'keegan' ? 1 : 0 }, shoes: { id: 'slippers', sw: 0 } };
+    if (G.save.clothes) ['plain-tee', 'soft-joggers', 'slippers'].forEach(function (id) { if (G.save.clothes.indexOf(id) < 0) G.save.clothes.push(id); });   // hers already, never charged
+    return o;
+  }
+  SS.sleepOutfitOf = function (G, who) { var S = G.save, o = S.sleep || (S.sleep = {}); return o[who] || (o[who] = freshSleep(G, who)); };
+  SS.sleepTime = function (G) { return !!G && G.mode === 'life' && !G.gig && (!!G.sleeping || !!(G.look && G.look.name === 'late night')); };
+  SS.outfitOf = function (G, who) { if ((who === 'sarah' || who === 'keegan') && G.menu && G.menu.kind === 'style' && G.menu.sleep && G.menu.who === who) return SS.sleepOutfitOf(G, who); if (who === 'guest' && G.styleGig) return G.styleGig.outfit; if (who === 'draft' && G.menu && G.menu.kind === 'creator') return G.menu.p.outfit; var S = G.save, o = S.style || (S.style = {}); return o[who] || (o[who] = fresh(who)); };
   function owned(G) { var S = G.save; if (!S.clothes) { S.clothes = []; ['sarah', 'keegan'].forEach(function (w) { var o = SS.outfitOf(G, w); SS.WEAR_SLOTS.forEach(function (k) { if (o[k] && S.clothes.indexOf(o[k].id) < 0) S.clothes.push(o[k].id); }); }); } return S.clothes; }
   function priceOf(G, d) { return !G.styleGig && G.mode === 'life' && owned(G).indexOf(d.id) < 0 ? d.price : 0; }
   function wearing(o, d) { var w = o[d.slot]; return !!(w && w.id === d.id); }
@@ -324,7 +333,7 @@
   // what Sarah or Keegan wears on the map right now (noHat: in bed, the cap comes off)
   SS.mapWear = function (G, who, noHat) {
     if (!G || !G.save || (who !== 'sarah' && who !== 'keegan')) return null;
-    return SS.wearDesc(SS.outfitOf(G, who), SS.hairColors(G, who), who, noHat);
+    return SS.wearDesc(SS.sleepTime(G) && !(G.menu && G.menu.kind === 'style') ? SS.sleepOutfitOf(G, who) : SS.outfitOf(G, who), SS.hairColors(G, who), who, noHat);   // pajamas late at night (spec 006)
   };
 
   // ---------- the big figure (about 50 x 120, mockups/style-v1), drawn in all four turns ----------
@@ -1164,6 +1173,12 @@
     R(W / 2 + nw / 2 - 10, cy + 6, 5, 1, P.ink); R(W / 2 + nw / 2 - 9, cy + 7, 3, 1, P.ink); R(W / 2 + nw / 2 - 8, cy + 8, 1, 1, P.ink);
     if (G.styleGig) drawOutfitBanner(G, W);
     else hit(G, W / 2 - nw / 2 - 4, cy - 2, nw + 8, 19, function () { m.list = !m.list; m.listCur = Math.max(0, SS.styleWho(G).indexOf(m.who)); });
+    if (!G.styleGig && (m.who === 'sarah' || m.who === 'keegan')) { // day or sleep outfit: a sun or a moon (spec 002, part F)
+      R(8, cy, 22, 15, m.sleep ? '#3b3560' : '#fff6ea'); R(8, cy + 14, 22, 1, P.trayEdge);
+      if (m.sleep) { c.fillStyle = '#fff3c4'; c.beginPath(); c.arc(19, cy + 7.5, 4, 0, 7); c.fill(); c.fillStyle = '#3b3560'; c.beginPath(); c.arc(21, cy + 6, 3.5, 0, 7); c.fill(); }
+      else { R(16, cy + 5, 6, 6, '#ffd56b'); R(18, cy + 3, 2, 10, '#ffd56b'); R(14, cy + 7, 10, 2, '#ffd56b'); }
+      hit(G, 6, cy - 2, 26, 19, function () { m.sleep = !m.sleep; m.edit = null; G.toast(m.sleep ? 'SLEEP OUTFIT' : 'EVERYDAY OUTFIT', 1100, m.sleep ? 'Worn late at night and in bed, in Life.' : 'Worn the rest of the day.'); });
+    }
     R(W - 56, cy, 22, 15, '#fff6ea'); R(W - 56, cy + 14, 22, 1, P.trayEdge); SS.heart(W - 48, cy + 5, P.rose);
     hit(G, W - 58, cy - 2, 24, 19, function () { if (!G.styleGig) { m.favs = { cur: 0 }; m.list = false; } else G.toast('IT\'S THEIR LOOK', 1400, 'Favorites are for your own people.'); });
     R(W - 30, cy, 22, 15, '#fff6ea'); R(W - 30, cy + 14, 22, 1, P.trayEdge); R(W - 24, cy + 5, 10, 7, P.ink); R(W - 21, cy + 3, 4, 2, P.ink); R(W - 21, cy + 6, 4, 4, '#fff6ea'); R(W - 20, cy + 7, 2, 2, P.ink);

@@ -1651,7 +1651,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
   {
     const bad = [];
     {
-      const { ctx, page, errors } = await fresh({ w: 430, h: 932, init: () => localStorage.setItem('ss.gift', '1') });
+      const { ctx, page, errors } = await fresh({ w: 430, h: 932, init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-12-10&clock=14:00' });   // daytime: late at night they're in their sleep outfits
       const r = await page.evaluate(() => {
         const G = SSG, out = []; G.confirm = null; G.openMode('life'); G.knock = null; G.toastT = null; G.menu = null;
         const draw = (who, o) => { const c = document.createElement('canvas'); c.width = 60; c.height = 70; const x = c.getContext('2d'); if (o.head) x.drawImage(SS.headImg(who, !!o.back, o.look), 10, 10); else SS.person(x, who, 30, 64, o); return x.getImageData(0, 0, 60, 70).data; };
@@ -2511,6 +2511,148 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     if (sb.length) bad.push('Sandbox locks set pieces: ' + sb.join(', '));
     bad.push(...errors); await ctx.close();
     report('stories (spec 008 B): Marco and Jules, Priya and Theo from visit 1 to a finished home, 250 and 600 coins, their sets in two steps, the two-person outfit gig, pacing one a day in turn, ordinary visits after, parties, every line fits, Sandbox sets', bad);
+  }
+
+  // ---------- 6y. the street (spec 008, part C; mockups/neighborhood-v1) and Invite over (part E) ----------
+  {
+    const bad = [];
+    for (const [w, h] of [[375, 667], [320, 480]]) {
+      const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), w, h, q: '?date=2026-10-20&clock=15:30' });
+      const r = await page.evaluate(async (sz) => {
+        const G = SSG, out = [], wait = ms => new Promise(r => setTimeout(r, ms)), frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30))));
+        G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; G.save.coins = 0;
+        // the front door: Go outside
+        const fd = SS.frontDoor(G).seg; G.openBubble({ door: { f: 0, x: fd.x, y: fd.y, front: true } }, [100, 100]);
+        if (!G.bubble || G.bubble.actions[0].fx !== 'outside' || G.bubble.title !== 'FRONT DOOR') out.push(sz + ': the front door does not offer Go outside');
+        else G.doBubble(0);
+        if (!G.menu || G.menu.kind !== 'street') { out.push(sz + ': Go outside does not open the street'); return out; }
+        const P = SS.STREET_PLOTS, m = G.menu;
+        if (P.map(q => q.k === 'lot' ? q.size : q.who).join() !== 'LARGE,priya,SMALL,dot,sarah,mj,MEDIUM,theo') out.push('the street is not in the approved order');
+        if (P[m.sel].who !== 'sarah') out.push('she does not step out at her own home');
+        await frame(); G.hits.forEach(q => { if (!q.block && (q.x < -1 || q.x + q.w > G.W0 + 1 || q.y + q.h > G.H + 1)) out.push(sz + ': a button off the street screen'); });
+        // walking: a tap on Dot's home walks her there, then her card
+        SS.streetWalk(G, 3); if (m.to !== 3) out.push('a tap does not walk her to a home');
+        for (let i = 0; i < 40 && m.to !== null; i++) await frame();
+        if (!m.card || m.sel !== 3) out.push('she does not arrive at Dot\'s with her card');
+        await frame(); G.hits.forEach(q => { if (!q.block && (q.x < -1 || q.x + q.w > G.W0 + 1 || q.y + q.h > G.H + 1)) out.push(sz + ': a button off Dot\'s card'); });
+        // before visit 2 nobody answers; after it, Knock says hi and fires the moment
+        SS.sayHi(G, 'dot'); if (G.menu.kind !== 'street') out.push('Knock opens before their second visit');
+        const v = SS.visitOf(G, 'dot'); v.step = 2; v.pts = 3;
+        SS.sayHi(G, 'dot'); if (G.menu.kind !== 'visit' || !G.menu.hi) out.push('Knock does not say hi after visit 2');
+        for (let i = 0; i < 6 && G.menu.kind === 'visit'; i++) SS.visitNext(G);
+        if (!G.menu || G.menu.kind !== 'street') out.push('saying hi does not end back on the street');
+        if (!SS.book().moments['visit-neighbor']) out.push('First visit next door is not a moment');
+        // visit 4's ask opens their home: Redo home is the story's 600-coin gig; after it, free changes with her design kept
+        v.step = 3; v.last = null; G.save.storyDay = null; const back = G.menu; SS.forceKnock(G, 'dot'); SS.letIn(G); G.menu = back;
+        if (v.home !== 'open') out.push('visit 4 does not open Dot\'s home');
+        SS.redoHome(G, 'dot'); if (!G.gig || G.gig.offer.story !== 3) out.push('Redo home is not her story\'s big gig');
+        else { G.W.add({ id: 'wicker-chair', f: 0, x: G.W.ax + 1, y: G.W.ay + 1, r: 0, sw: 0 }); SS.handIn(G); SS.gigDone(G); }
+        if (G.save.coins !== 600 || v.home !== 'done') out.push('the redo does not pay 600 and finish her home: ' + G.save.coins + ' ' + v.home);
+        if (!(v.design || []).some(p => p.id === 'wicker-chair')) out.push('her design is not kept in Dot\'s home');
+        SS.redoHome(G, 'dot'); if (!G.gig || !G.W.pieces.some(p => p.id === 'wicker-chair')) out.push('going back to Dot\'s does not open her design');
+        else { SS.handIn(G); const c0 = G.save.coins; SS.gigDone(G); if (G.save.coins !== c0) out.push('changing Dot\'s home again pays'); }
+        // an empty lot: Build here
+        SS.openStreet(G); SS.streetWalk(G, 6); SS.streetArrive(G);
+        const acts = SS.streetActions(G, 6).map(a => a[0]); if (acts[0] !== 'BUILD HERE') out.push('an empty lot does not offer Build here: ' + acts);
+        SS.streetActions(G, 6)[0][1](); if (G.save.home !== 'lot-medium' || !G.build.on) out.push('Build here does not open Build on the medium lot');
+        SS.leaveBuild(G);
+        // back out, and home: Go in
+        SS.openStreet(G); if (SS.STREET_PLOTS[G.menu.sel].size !== 'MEDIUM') out.push('stepping out of the lot is not at the lot');
+        SS.streetWalk(G, 4); SS.streetArrive(G); SS.streetActions(G, 4)[0][1]();
+        if (G.menu || G.save.home !== 'philly') out.push('Go in does not bring her home');
+        // the D-pad walks and B steps back
+        SS.openStreet(G); SS.streetPress(G, 'right'); if (G.menu.sel !== 5) out.push('the D-pad does not walk along the street');
+        SS.streetArrive(G); SS.streetPress(G, 'b'); if (G.menu.card) out.push('B does not close the card'); SS.streetPress(G, 'b'); if (G.menu) out.push('B does not leave the street');
+        // Invite over: everyone she's met comes over
+        SS.openStreet(G); SS.streetWalk(G, 4); SS.streetArrive(G); SS.inviteOver(G);
+        if (!G.party || !G.party.invite || !G.party.queue.length || G.menu) out.push('Invite over does not bring the neighbors she\'s met');
+        G.party = null; G.changed(true); return out;
+      }, w + 'x' + h);
+      bad.push(...r);
+      // Sandbox: tapping the front door works too
+      const pt = await page.evaluate(() => { const G = SSG; G.openMode('sandbox'); G.menu = null; G.party = null; G.tray.open = false; G.walls = 'cut'; const s = SS.frontDoor(G).seg; G.floor = 0; const q = SS.vp(s.x + .5, s.y, 16); return G.toScreen(q[0], q[1]); });
+      await page.waitForTimeout(100); await tapAt(page, pt[0], pt[1]);
+      const sbx = await page.evaluate(() => SSG.bubble && SSG.bubble.title);
+      if (sbx !== 'FRONT DOOR') bad.push(w + 'x' + h + ': tapping the front door in Sandbox does not offer Go outside (' + sbx + ')');
+      if (w === 375) { await page.evaluate(() => { SSG.bubble = null; SS.openStreet(SSG); }); await page.waitForTimeout(200); await page.screenshot({ path: 'dist/screen-street-375x667.png' }); }
+      bad.push(...errors); await ctx.close();
+    }
+    report('the street (spec 008 C, E): Go outside from the front door, the approved order, walking by tap and D-pad, cards, Knock after visit 2 and the moment, Redo home for 600 then free with her design kept, Build here, Go in, Invite over, fits at 375 and 320, Sandbox door', bad);
+  }
+
+  // ---------- 6z. the sleep outfit (spec 002, part F; spec 006) ----------
+  {
+    const bad = [];
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-07-13&clock=23:30' });
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], wait = ms => new Promise(r => setTimeout(r, ms));
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; await wait(1200);
+      const top = who => (SS.sleepTime(G) && !(G.menu && G.menu.kind === 'style') ? SS.sleepOutfitOf(G, who) : SS.outfitOf(G, who)).top.id;
+      if (!SS.sleepTime(G)) out.push('11:30 PM is not sleep time in Life');
+      if (top('sarah') !== 'plain-tee' || top('keegan') !== 'plain-tee') out.push('they are not in their sleep outfits late at night');
+      if (SS.mapWear(G, 'sarah').k === SS.wearDesc(SS.outfitOf(G, 'sarah'), SS.hairColors(G, 'sarah'), 'sarah').k) out.push('the map does not show the sleep outfit late at night');
+      // the moon on the Style screen edits the sleep outfit only
+      SS.openStyle(G, 'sarah'); await wait(100);
+      const moon = G.hits.find(h => /SLEEP OUTFIT/.test(h.fn.toString()));
+      if (!moon) out.push('no sun and moon on the Style screen'); else moon.fn();
+      if (!G.menu.sleep) out.push('the moon does not switch to the sleep outfit');
+      const day0 = JSON.stringify(G.save.style.sarah);
+      SS.outfitOf(G, 'sarah').top = { id: 'mauve-tee', sw: 0 }; G.changed(true);
+      if (G.save.sleep.sarah.top.id !== 'mauve-tee' || JSON.stringify(G.save.style.sarah) !== day0) out.push('editing the sleep outfit changes the everyday one');
+      G.menu = null;
+      // daytime: the everyday outfit; in bed: the sleep one
+      const real = SS.now; SS.now = () => new Date(2026, 6, 14, 14, 0); G.look = SS.look(SS.now(), 'life');
+      if (SS.sleepTime(G)) out.push('2 PM is sleep time');
+      G.sleeping = true; if (!SS.sleepTime(G)) out.push('asleep in bed is not sleep time'); G.sleeping = false;
+      SS.now = real;
+      // Sandbox: no pajamas just for the hour
+      G.openMode('sandbox'); G.menu = null; G.look = SS.look(SS.now(), 'sandbox'); if (SS.sleepTime(G)) out.push('Sandbox changes clothes by the hour');
+      G.openMode('life'); G.menu = null; G.changed(true); return out;
+    });
+    bad.push(...r);
+    await page.evaluate(() => { SSG.screen = 'title'; SSG.W = null; SSG.save = null; SS.forgetBook(); });   // reopened from what's stored (a page reload drops storage in this harness)
+    if (!(await page.evaluate(() => { SSG.openMode('life'); return SSG.save.sleep && SSG.save.sleep.sarah.top.id === 'mauve-tee'; }))) bad.push('the sleep outfit is not kept');
+    bad.push(...errors); await ctx.close();
+    report('the sleep outfit (spec 002 F, 006): worn late at night and in bed in Life, the moon on the Style screen edits it alone, not in Sandbox, kept', bad);
+  }
+
+  // ---------- 6aa. real friends and family, and people she makes, as visitors (spec 008, part D) ----------
+  {
+    const bad = [];
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-07-13&clock=12:00' });
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30))));
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null;
+      const real = SS.realPeople(); if (real.length < 2) out.push('the placeholder has under 2 real people');
+      // a placeholder real person knocks, chats from their own pool, and brings a small gig of theirs
+      const key = 'rp-' + real[0].id; SS.forceKnock(G, key); await frame();
+      SS.letIn(G); if (!G.menu || G.menu.kind !== 'visit' || G.menu.story) out.push('a real person\'s visit is not an ordinary chat');
+      else if (!G.menu.lines.some(l => real[0].pool.some(q => l.indexOf(q.split(' ')[0]) >= 0))) out.push('a real person does not chat from their own pool');
+      await frame();
+      for (let i = 0; i < 6 && !G.menu.asking; i++) SS.visitNext(G); SS.visitPick(G, 0);
+      if (!G.menu || G.menu.kind !== 'gig' || !G.menu.offers.every(k => SS.GIGS[k].who === key)) out.push('a real person does not offer their own small gig');
+      G.menu = null;
+      // they come by on their own now and then (no story)
+      const real0 = SS.now; let T = new Date(2026, 6, 13, 12).getTime(); SS.now = () => new Date(T);
+      ['dot', 'marco-jules', 'priya', 'theo'].forEach(k => { const v = SS.visitOf(G, k); v.step = 4; v.home = 'done'; });
+      const seen = {}; for (let d = 0; d < 20; d++) { T += 864e5; const w = SS.visitorDue(G); if (w) seen[w] = 1; }
+      if (!Object.keys(seen).some(k => k.indexOf('rp-') === 0)) out.push('real people never drop by: ' + Object.keys(seen));
+      // a person she made, once they live in a home she built, drops by with a gig
+      G.save.people = [{ id: 'p1', name: 'Robin', look: { face: 'oval', eyes: 'round', skin: 2 }, outfit: { hair: 'bob', shade: 1, top: { id: 'plain-tee', sw: 0 }, bottom: { id: 'straight-jeans', sw: 0 } } }];
+      if (SS.extraVisitors(G).indexOf('mp-p1') >= 0) out.push('a made person with no home visits');
+      G.save.people[0].home = 'lot-small';
+      if (SS.extraVisitors(G).indexOf('mp-p1') < 0) out.push('a made person living in a built home does not visit');
+      SS.forceKnock(G, 'mp-p1'); SS.letIn(G); await frame(); for (let i = 0; i < 6 && !G.menu.asking; i++) SS.visitNext(G); SS.visitPick(G, 0);
+      if (!G.menu || G.menu.kind !== 'gig' || SS.GIGS[G.menu.offers[0]].who !== 'mp-p1') out.push('a made person does not drop by with a gig');
+      else { SS.acceptGig(G, G.menu.offers[0]); SS.handIn(G); await frame(); SS.gigDone(G); if (G.gig) out.push('a made person\'s gig does not finish'); }
+      SS.now = real0; G.menu = null; G.changed(true); return out;
+    });
+    bad.push(...r);
+    // the repo holds placeholders only (spec 007, Privacy)
+    const ph = require('fs').readFileSync(path.join(__dirname, '..', 'private.example.js'), 'utf8');
+    if (!/PLACEHOLDER/.test(ph) || !/people: \[/.test(ph)) bad.push('the private placeholder does not describe real people');
+    bad.push(...errors); await ctx.close();
+    report('real people (spec 008 D): placeholder friends and family knock, chat from their own pool and bring small gigs now and then; a made person in a built home drops by with a gig; placeholders only', bad);
   }
 
   // ---------- 7. test saves ----------
