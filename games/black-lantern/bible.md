@@ -97,7 +97,8 @@ Finished items move to `todo-archive.md` next to this file (since Nov 23, 2026),
     Done Nov 25: Keegan approved the Season 2 look mockup; its rules and colors are in Art → Season 2 look.
   - [x] Season 2 readiness 5 of 7: the Developer writes Season 2's secret story (agency arc, 9 personal arcs, home scene touches) in `story/`, from Keegan's notes, and reports only "fits" or what's needed
     Done Dec 2: Season 2's secret story is written and kept in `story/`, with what each pitch slot needs passed to the Designer.
-  - [ ] Season 2 readiness 6 of 7: pitch rounds and a case spec for each of Season 2's regular cases, plus the agency case frames
+  - [x] Season 2 readiness 6 of 7: pitch rounds and a case spec for each of Season 2's regular cases, plus the agency case frames
+    Done Dec 2: six pitch rounds picked, a case spec for each of Season 2's six regular cases (Still Life, Sunrise Service, Golden Years, High Water, Phase Four, Ghost Light), and the agency case frames (spec 027).
   - [ ] Season 2 readiness 7 of 7: art kits for the picked cases and Carcosa, Shared Shelf first
 - [ ] Seasonal case board, Season 1 (spec 024): keepsakes for each Season 1 case and the Season 1 season pieces, the leaves and lantern moving, Big Hat's changing note, and the save step that remembers each closed case's spot
 - [ ] Seasonal case board, Season 2 (spec 024, step 8): Season 2's board colors, season pieces, motion, the board acting wrong and Big Hat's notes, built with Season 2's art kits (Season 2 readiness 7); each Season 2 case spec names its keepsake
@@ -114,6 +115,8 @@ Finished items move to `todo-archive.md` next to this file (since Nov 23, 2026),
 - [ ] High Water part B (spec 031): the secret case file first, then its story, fights, boss, marks and endings
 - [ ] Phase Four part A (spec 032): its maps and art, Brightwater's streets and houses, the model home, Phase 4's frames and the house on it, the smoke haze, townsfolk and the keepsake, walkable with stand-in scripts and every wrong door working both ways. With Season 2, after Season 1's finale
 - [ ] Phase Four part B (spec 032): the secret case file first, then its story, the doors, fights, boss, marks and endings
+- [ ] Ghost Light part A (spec 033): its maps and art, the quad, the Whitlow Theater, Hale Hall with each room's changed state, Main Street, townsfolk and the keepsake, walkable with stand-in scripts. With Season 2, after Season 1's finale
+- [ ] Ghost Light part B (spec 033): the secret case file first, then its story, the changing rooms, fights, boss, marks and endings
 
 ## Bugs
 

@@ -43,6 +43,7 @@ In build priority order. Everything is aimed at Dec 25, 2026. Challenges mode is
   Done Dec 2: Sarah holds the open book at the shelf (with a gap left on it), paints at the easel as the canvas fills in three steps, eats a snack from the open fridge, and opens a gift by hand.
 - [x] Action poses, batch 3 (Keegan, Dec 2): the Developer builds Fill the cats' bowl, Scoop the litter, and Keegan's idle life (stirring at the stove, typing at the desk, gaming on the sofa with a controller and the TV on, reading with the v2 book) from `mockups/action-poses-v3` (approved Dec 2) and the Action poses rules in Homes and people.
   Done Dec 2: Sarah kneels to fill the cats' bowl in three steps and scoops the litter clump by clump. Keegan stirs at the stove, types at the desk, games on the sofa with the TV on, and reads at the shelf.
+- [ ] Neighbors' special sets (Keegan, Dec 2): the Developer adds the soft nursery, artist loft and cozy calm pieces from `mockups/sets-v1` (approved Dec 2) to the catalog, unlocked by each neighbor's story, and swaps in the redrawn potting bench and wicker chair for Dot's set.
 - [x] Gameplay: what keeps her coming back beyond designing (Nov 25). See Play.
 - [x] Life mode: prices, coin pay for gigs and chores, and the special sets (the day, needs, job and unlocks are set, see Play).
   Done Nov 25: coins and prices drafted in Play, Life mode, sets in Memory book and Visitors.
