@@ -304,20 +304,22 @@ button:focus-visible{outline:2px solid var(--scr-hi);outline-offset:2px}
 
   function update(s, dir, o) {
     var mv = s.mv;
-    if (mv) {
-      mv.t++;
-      var k = mv.t / STEPF;
-      s.px = Math.round((mv.fx + (mv.tx - mv.fx) * k) * TILE);
-      s.py = Math.round((mv.fy + (mv.ty - mv.fy) * k) * TILE);
-      s.anim = (s.anim || 0) + 1;
-      if (mv.t >= STEPF) { s.x = mv.tx; s.y = mv.ty; s.mv = null; o.arrive(); }
-      return;
+    if (!mv) {
+      if (o.busy() || !dir) return;
+      // blocked: turn to face it without moving
+      s.dir = dir;
+      var d = DIRS[dir], nx = s.x + d[0], ny = s.y + d[1];
+      if (!o.passable(nx, ny)) return;
+      // a new step moves on the tick it starts, so a held direction takes exactly STEPF ticks a tile
+      // (it took STEPF + 1 before: about 183 ms instead of 167; Black Lantern bug sweep, Dec 2, 2026)
+      mv = s.mv = { fx: s.x, fy: s.y, tx: nx, ty: ny, t: 0 };
     }
-    if (o.busy() || !dir) return;
-    // blocked: turn to face it without moving
-    s.dir = dir;
-    var d = DIRS[dir], nx = s.x + d[0], ny = s.y + d[1];
-    if (o.passable(nx, ny)) s.mv = { fx: s.x, fy: s.y, tx: nx, ty: ny, t: 0 };
+    mv.t++;
+    var k = mv.t / STEPF;
+    s.px = Math.round((mv.fx + (mv.tx - mv.fx) * k) * TILE);
+    s.py = Math.round((mv.fy + (mv.ty - mv.fy) * k) * TILE);
+    s.anim = (s.anim || 0) + 1;
+    if (mv.t >= STEPF) { s.x = mv.tx; s.y = mv.ty; s.mv = null; o.arrive(); }
   }
 
   function hold(held, dir, on) { held = held.filter(function (x) { return x !== dir; }); if (on) held.push(dir); return held; }
