@@ -2,6 +2,8 @@
 
 Written 2026-12-02 by the Game Designer (Story → Adding a new case, step 2; Season 2 readiness 6). Three options for Season 2's slot R4. Keegan picks one; the other two stay here and can come back in a later round or season.
 
+**Picked:** A, High Water (Keegan, Dec 2, 2026). Case spec: `specs/031-high-water.md`.
+
 **The slot** (from the Developer's Season 2 plan, public part only): a river town with barges and a lock and dam · early summer · motivation moments for Revenge and Duty · the case sets a People mark (spec 025) · no reality shift tool required (spec 026).
 
 **Season 2's mood** (Story → Season 2): our own King in Yellow season, from Chambers (1895) and Bierce only. Regular cases stand on their own and play in any order, with the yellow creep in the dressing (Art → Season 2 look).
