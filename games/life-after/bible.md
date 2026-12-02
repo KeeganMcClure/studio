@@ -36,7 +36,8 @@ One item per chat, in order, biggest open decisions first. The Designer ticks th
   Done Nov 23: Keegan approved the v2 mockups by merging studio PR #170. The palette, top bar card, cardboard menu surface and sprite reference are set; build part A can start.
 - [x] Build slice part A, a new world: the game folder, title, world setup, the survivor builder, saves and the save code (`specs/001-slice-a-new-world.md`).
   Done Nov 24: the title, New world, the 8-step survivor builder, the party card, the stand-in room, saves and the save code are built and on the Dev shelf.
-- [ ] Build slice part B, the town: the two sections, the clock, day and night, searching, locks, the bag, items, crafting, the notebook and the map screen (`specs/002-slice-b-the-town.md`).
+- [x] Build slice part B, the town: the two sections, the clock, day and night, searching, locks, the bag, items, crafting, the notebook and the map screen (`specs/002-slice-b-the-town.md`).
+  Done Dec 3, 2026: the town (Nov 25), then the Bag with items and crafting, the Notebook and the Map screen with the road map, all on Dev. Four questions for Keegan are in `changelog.md`.
 - [ ] Build slice part C, survival and fights: needs, SAN, wounds, infection, zombies, fights, noise, sight and sneaking (`specs/003-slice-c-survival-and-fights.md`).
 - [ ] Build slice part D, the hideout and the end: claiming, builds, sleep, night attacks, the death screen and best runs (`specs/004-slice-d-hideout-and-death.md`).
 

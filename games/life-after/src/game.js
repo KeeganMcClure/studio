@@ -1,6 +1,6 @@
 // Life After: the title, a new world, the survivor builder, the party card, saves and the save code (spec 001),
 // and the town: two sections, the clock, day and night, searching and locks, the Bag (src/bag.js) and the Notebook
-// (src/notebook.js) (spec 002, part B). window.LAG.
+// (src/notebook.js) and the Map screen (src/mapscreen.js) (spec 002, part B). window.LAG.
 (function () {
   var P = LA.P, R = LA.R, D = LAD, U = LAU;
   var F8 = U.F8, F16 = U.F16, F12 = U.F12;
@@ -681,9 +681,11 @@
     if (!ex) return false;
     var to = town()[ex.to], name = to.name === 'Highway strip' ? 'the highway strip' : 'the houses';
     var bike = t.bike && t.bike.sec === t.sec;
-    var ch = [{ label: 'Walk (about 3 hours)', run: function () { S.ask = null; travel(ex, 180, false); } }];
-    if (bike) ch.push({ label: 'Bike (about 1 hour)', run: function () { S.ask = null; travel(ex, 60, true); } });
-    ch.push({ label: 'Not yet', no: true, run: function () { S.ask = null; } });
+    // the road map opens behind the question (spec 002, 2); either way you come back to the map
+    var ch = [{ label: 'Walk (about 3 hours)', run: function () { S.ask = null; go('map'); travel(ex, 180, false); } }];
+    if (bike) ch.push({ label: 'Bike (about 1 hour)', run: function () { S.ask = null; go('map'); travel(ex, 60, true); } });
+    ch.push({ label: 'Not yet', no: true, run: function () { S.ask = null; go('map'); } });
+    go('mapscr', 'road');
     S.ask = { text: 'Walk to ' + name + '? About 3 hours.' + (bike ? ' Bike? About 1 hour.' : ''), sel: ch.length - 1, choices: ch };
     mv.held = [];
     return true;
@@ -923,9 +925,9 @@
       if (k === 'start') { mapMenu = 'menu'; menuSt.sel = 0; mv.held = []; return; }
       if (k === 'select') { U.toast("No one's with you."); return; }
       if (k === 'a' && !me.mv) { act(); return; }
-      // L opens the bag and stops the clock (spec 002, 8); the map screen (R) is still a short line for now
+      // L opens the bag and R the map; both stop the clock (spec 002, 8 and 12)
       if (k === 'l') { mv.held = []; go('bag', 'bag'); return; }
-      if (k === 'r') { var Sx = sec(), tt = S.run.town, seenN = Sx.places.filter(function (q) { return tt.seenPlaces[q.id]; }).length, lootN = Sx.places.filter(function (q) { return tt.marks[q.id] === 'looted'; }).length; U.toast(Sx.name + ': ' + seenN + ' places found, ' + lootN + ' looted.'); return; }
+      if (k === 'r') { mv.held = []; packSeen(); go('mapscr', 'section'); return; }
     },
     hold: function (dir, on) { if (mapMenu || mapNote || lootSt || S.ask) { mv.held = []; return; } mv.held = StudioMove.hold(mv.held, dir, on); }
   };
@@ -1091,6 +1093,11 @@
   // the Notebook (Start → Notebook): Notes and the same Recipes page (src/notebook.js; spec 002, 11)
   var BOOK = LAS.notebook(C);
   screens.notebook = BOOK.screen;
+  // the Map screen (R): This section and the Road map (src/mapscreen.js; spec 002, 2 and 12)
+  C.sec = sec; C.here = here; C.town = town; C.seenTile = seenTile;
+  C.seenCount = function (id) { var b = bits(id), n = 0; for (var i = 0; i < b.length; i++) n += b[i]; return n; };
+  var MAPS = LAS.mapScreen(C);
+  screens.mapscr = MAPS.screen;
 
   // ================= THE PARTY CARD (spec 001, 6; ui.md, Party menu, one fixed lead) =================
   var plist = StudioParty.list({
@@ -1195,7 +1202,7 @@
       scr: function () { return S.scr; }, go: go, me: function () { return me; }, ask: function () { return S.ask; },
       menu: function () { return mapMenu; }, note: function () { return mapNote; }, loot: function () { return lootSt; },
       town: town, sec: sec, here: here, darkness: darkness, pass: pass, clockText: clockText, cap: cap, used: used, give: give,
-      seenTile: seenTile, vision: vision, bag: function () { return BAG; }, book: function () { return BOOK; }, pileAt: pileAt, C: C,
+      seenTile: seenTile, vision: vision, bag: function () { return BAG; }, book: function () { return BOOK; }, maps: function () { return MAPS; }, edge: edge, pileAt: pileAt, C: C,
       // the same moves the screens make, without walking every step: the checks use these to play a week fast
       act: {
         // stand on a tile (inside a place, or outside with inside = -1), charging 1 minute a step for steps taken
