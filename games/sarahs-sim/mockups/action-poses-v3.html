@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Action poses v3</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
+<style>
+body{margin:0;background:#22171f;color:#fff1e2;font:10px "Press Start 2P",monospace;padding:24px;width:1400px}
+h1{font-size:14px;margin:0 0 6px} .sub{font-size:9px;color:#e8b8b0;margin:0 0 18px;line-height:1.7;width:1340px}
+.grid{display:grid;grid-template-columns:repeat(4,336px);gap:14px}
+.cell canvas{background:#2a1b24;display:block;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:8px}
+.cell div{margin-top:8px;font-size:9px;color:#ffd56b;line-height:1.6;min-height:28px} .cell span{color:#e8b8b0}
+h2{font-size:12px;margin:28px 0 12px}
+.row{display:flex;gap:24px;align-items:flex-start}
+.row canvas{flex:none;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:8px}
+ul{margin:0;padding:0 0 0 16px;font-size:9px;line-height:2;color:#fff1e2} li span{color:#ffd56b}
+table{border-collapse:collapse;font-size:9px;line-height:1.8;width:1340px} td,th{border-bottom:1px solid #4a3340;padding:6px 10px;text-align:left;vertical-align:top} th{color:#ffd56b;font-weight:normal}
+.k{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px;border:1px solid #3b2430}
+</style></head><body>
+<h1>SARAH'S SIM · ACTION POSES V3 · BATCH 3</h1>
+<p class="sub">Filling the cats' bowl, scooping the litter, and Keegan's idle life: stirring at the stove, typing at the desk, gaming on the sofa with the TV on. When he reads at the shelf, he uses the approved v2 read pose. Shown 3x, playing at the game's beat. Built on v1 and v2 (approved Dec 2): the same people in any outfit, the same arms, kneel and sitting, front and back drawings flipped for four views, and the bar over the highest head.</p>
+<div class="grid" id="g"></div>
+
+<h2>AN EVENING AT GAME SIZE (3X)</h2>
+<div class="row"><canvas id="s" width="240" height="170" style="width:720px;height:510px"></canvas>
+<ul style="width:600px">
+<li><span>Bowl:</span> she kneels with the kibble bag in both hands, tipped over the bowl. Kibble falls in a short stream, and the bowl fills in 3 steps: empty, half, heaped. A cat comes over and waits.</li>
+<li><span>Litter:</span> she kneels at the box. The scoop dips in, lifts a clump and drops it into a little bag in her other hand. The clumps go one by one, and the litter ends smooth with a sparkle.</li>
+<li><span>Keegan stirs:</span> his near hand turns the spoon round the pot (one circle every 4 beats), and steam rises. The burner under the pot glows red.</li>
+<li><span>Keegan types:</span> the desk sit from sit-v1. His forearms tap out of step with each other, and lines of text appear on the screen. From the front, the monitor hides his chest, his face is lit blue, and his eyes move along the lines.</li>
+<li><span>Keegan games:</span> the sofa sit from sit-v1, never taller than standing. He holds a controller at his lap and his thumbs flick. From behind, the sofa back covers his lower back, as the desk chair does.</li>
+<li><span>The TV</span> turns on when he starts and off when he stops. That's a piece animation: a picture on the screen and a glow on the floor. It's the same one used when anyone taps the TV.</li>
+<li><span>Keegan in bed</span> keeps the approved lying pose. He's resting, so nothing new is needed there.</li>
+</ul></div>
+
+<h2>WHAT EACH ONE NEEDS</h2>
+<table>
+<tr><th>Action</th><th>New body pose?</th><th>New prop or piece animation</th><th>Who</th></tr>
+<tr><td>Fill the bowl</td><td>Partly: the v1 kneel, with both hands on the bag</td><td>The bag, the kibble stream, and the bowl filling in 3 steps</td><td>Anyone</td></tr>
+<tr><td>Scoop the litter</td><td>Partly: the v1 kneel, with the scoop arm and the bag hand</td><td>The scoop, the bag, and clumps disappearing one by one</td><td>Anyone</td></tr>
+<tr><td>Stir (cooking idle)</td><td>Yes: the stirring arm, going round</td><td>Pot steam and a glowing burner</td><td>Keegan (and anyone cooking)</td></tr>
+<tr><td>Type (school work)</td><td>Partly: the desk sit, with tapping forearms</td><td>Text appearing on the screen; a lit face from the front</td><td>Keegan</td></tr>
+<tr><td>Game</td><td>Partly: the sofa sit, with the controller at the lap</td><td>The controller, and the TV switching on and off</td><td>Keegan</td></tr>
+<tr><td>Read (idle)</td><td>No: the v2 read pose</td><td>The v2 book</td><td>Keegan</td></tr>
+</table>
+
+<script src="louie-v1.js"></script>
+<script src="ralph-v1.js"></script>
+<script src="action-poses-v1.js"></script>
+<script src="action-poses-v3.js"></script>
+<script>
+var q=new URLSearchParams(location.search),t=+(q.get('t')||3),cv=[];
+POSE3_CELLS.forEach(function(n,i){var d=document.createElement('div');d.className='cell';d.innerHTML='<canvas width="'+n[2]+'" height="'+n[3]+'" style="width:'+(n[2]*3)+'px;height:'+(n[3]*3)+'px"></canvas><div>'+n[0]+'<br><span>'+n[1]+'</span></div>';document.getElementById('g').appendChild(d);cv.push([d.querySelector('canvas'),i]);});
+function draw(){cv.forEach(function(k){drawPose3Cell(k[0].getContext('2d'),k[1],t);});drawPose3Scene(document.getElementById('s').getContext('2d'),240,170,t);}
+document.fonts.ready.then(draw);
+if(!q.get('still'))setInterval(function(){t++;draw()},250);
+</script></body></html>
