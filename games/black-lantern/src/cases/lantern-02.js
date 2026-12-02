@@ -853,7 +853,7 @@ async function bossFight(o={}){
  E.onHurt=(e,d)=>e.ph2&&!G.flags.shown&&d>0?Math.max(1,d-(e.shield|0)):d;
  E.onTurn=async e=>{if(!e.ph2||e.hp>=e.mhp)return;if(mirrorsCovered()){if(!e.saidNoHeal){e.saidNoHeal=1;await bsay(TEXT.bossNoHeal,1200)}return}const h=Math.min(e.heal|0,e.mhp-e.hp);if(!h)return;e.hp+=h;await bsay(fill(TEXT.bossHeal,{n:h}),1100)};
  E.phase2={at:.5,hit:5,moves:{hit:1,all:1},line:TEXT.bossPhase,on:async e=>{await bsay(G.flags.shown?TEXT.bossShown:TEXT.bossShield,1600);if(has('stillhere')){await bsay(TEXT.bossStill,1600);e.stun=Math.max(e.stun,1)}}};
- const cuts=(right?6:0)+(cov?6:0)+(page?8:0),hp=E.hp-cuts;
+ const cuts=(right?7:0)+(cov?7:0)+(page?8:0),hp=E.hp-cuts;  // each cut 10–15% of the boss's HP (bible, Combat → Bosses; bug sweep, Dec 2: the 6s were under 10%)
  const r=await battle(['agnes'],{boss:true,hp,intro:TEXT.bossIntro,onStart:async()=>{
   if(cuts)await bsay(TEXT.bossThin,1500);
   if(right){G.fs.ident=G.fs.ident||[];if(!G.fs.ident.includes('en:agnes'))G.fs.ident.push('en:agnes');await bsay(TEXT.bossIdent,1500)}

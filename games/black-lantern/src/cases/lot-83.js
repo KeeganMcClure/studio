@@ -862,7 +862,7 @@ async function bossFight(o={}){
  E.phase2={at:.5,hit:5,moves:{all:1,hit:1},line:TEXT.bossPhase,on:async e=>{e.dex=12;
   if(down){if(window.L83B)L83B.held(false);F.pulled=1;await bsay(TEXT.bossPull,1600)}else await bsay(TEXT.bossKeep,1300);
   if(read){await bsay(TEXT.bossName,1600);return}await bsay(fill(TEXT.bossHeal,{n:heal(e,8)}),1300)}};
- const cuts=(down?8:0)+(read?6:0),hp=E.hp-cuts;
+ const cuts=(down?8:0)+(read?7:0),hp=E.hp-cuts;  // each cut 10–15% of the boss's HP (bible, Combat → Bosses; bug sweep, Dec 2: the 6s were under 10%)
  const r=await battle(['lodger'],{boss:true,hp,intro:TEXT.bossIntro,onStart:async()=>{
   if(cuts)await say('',TEXT.bossThin,{auto:1500});
   if(has('ledger')||F.cold){G.fs.ident=G.fs.ident||[];if(!G.fs.ident.includes('en:lodger'))G.fs.ident.push('en:lodger');await say('',has('ledger')?TEXT.bossIdent:TEXT.bossIdentCold,{auto:1600})}}});

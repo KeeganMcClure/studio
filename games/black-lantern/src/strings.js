@@ -247,7 +247,7 @@ const KITUSES={salts:2};
 // Item screens (Item display; Map menu, Items; Party, Give item)
 const ITEMUI={title:'ITEMS',pack:'BACKPACK',packRow:'Backpack',empty:'— empty —',noPack:'The backpack is empty.',weapons:'WEAPONS',slots:'ITEMS',worn:'WORN',
  use:'Use',equip:'Equip',stash:'To backpack',take:'Take',give:'Give',wear:'Wear',remove:'Take off',drop:'Leave it',
- kit:'Lantern: kit item, refills each case.',pin:'Pin: case-only item. Big Hat sorts these at the debrief.',bang:'Bang: Loud. Draws roamers.',
+ kit:'Lantern: kit item, refills each case.',pin:'Pin: case-only item. Big Hat sorts these at the debrief.',bang:'Bang: Loud. Draws roamers.',thread:'Red thread: from an earlier case.',
  equipped:'Equipped.',full:'Full',giveTo:'GIVE TO',whoUse:'WHO?',battleOnly:'Used in battle.',notFight:'Not something for a fight.',hotOnly:'Used at a hotspot that asks for it.',passive:'Works on its own when it\'s needed.',
  spent:'Used up. Refills next case.',fromCase:'From {c}.',keys:'L/R: agent · A: pick · B: back',packKeys:'A: take · B: back',noRoom:'No room: 8 items already.',noWeapRoom:'Two weapons already.',
  paranoid:'Won\'t take anything from a teammate right now.',worn1:'Already wearing one.',found:'Found: ',toLead:' It goes to {n}.',toPack:' {n} is full, so it goes in the backpack.',

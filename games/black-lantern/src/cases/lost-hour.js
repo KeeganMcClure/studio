@@ -1053,7 +1053,7 @@ async function bossFight(o={}){
   take:async e=>{if(await pre(e))return;await take(e,c,S)}};
  E.phase2={at:.5,hit:5,moves:Object.assign({hit:1,all:1},takes?{take:2}:{}),line:TEXT.phase,
   on:async e=>{if(S.counted){await bsay(TEXT.shieldNo,1300);return}const h=Math.min(8,e.mhp-e.hp);e.hp+=h;await bsay(TEXT.shield,1400)}};
- const cuts=(count?6:0)+(car?6:0)+(card?6:0),hp=E.hp-cuts;
+ const cuts=(count?7:0)+(car?7:0)+(card?7:0),hp=E.hp-cuts;  // each cut 10–15% of the boss's HP (bible, Combat → Bosses; bug sweep, Dec 2: the 6s were under 10%)
  const r=await battle(['surveyor'],{boss:true,hp,intro:TEXT.bossIntro,onStart:async()=>{
   const e=Bt.en[0];
   if(cuts)await say('',TEXT.bossThin,{auto:1500});

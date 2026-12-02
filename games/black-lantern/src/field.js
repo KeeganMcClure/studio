@@ -725,7 +725,10 @@ function drawScr(){
  pT(pFit(title,190,16),12,5,PC.gold,16);if(party.length>1){pT('L',222-pW('L R',15)+0,6,PC.lav,15);pT('R',226,6,PC.lav,15);
   s.hits.push({x:200,y:2,w:16,h:22,fn:()=>scrPress('l')},{x:220,y:2,w:16,h:22,fn:()=>scrPress('r')})}
  // rows (scrolling), detail box under them
- const RH=13,detH=46,top=26,avail=Math.max(3,Math.floor((VH-top-detH-22)/RH));
+ // the detail box fits the longest item's whole text (3 lines at least, so it doesn't jump; bug sweep, Dec 2: kit items
+ // like the Snare trap ran past 3 lines and lost the end)
+ const nl=Math.max(3,...rows.filter(r=>r.it).map(r=>pWrap(detailOf(r.it,m),220,15,9).length));
+ const RH=13,detH=nl*13+7,top=26,avail=Math.max(3,Math.floor((VH-top-detH-22)/RH));
  if(s.sel<s.top)s.top=s.sel;if(s.sel>=s.top+avail)s.top=s.sel-avail+1;s.top=clamp(s.top,0,Math.max(0,rows.length-avail));
  const listH=avail*RH+4;pBox(4,top,232,listH,PC.card,PC.dim);
  if(!rows.length)pT(IU.noPack,10,top+2,PC.lav,15);
@@ -742,7 +745,7 @@ function drawScr(){
   s.hits.push({x:6,y,w:228,h:RH,fn:()=>{if(s.sel===j)scrPress('a');else s.sel=j}});
  });
  const dy=top+listH+3,r=rows[s.sel];pBox(4,dy,232,detH,PC.deep,PC.cream,2);
- if(r&&r.it)pWrap(detailOf(r.it,m),220,15,3).forEach((l,k)=>pT(l,10,dy+3+k*13,k?PC.lav:PC.cream,15));
+ if(r&&r.it)pWrap(detailOf(r.it,m),220,15,nl).forEach((l,k)=>pT(l,10,dy+3+k*13,k?PC.lav:PC.cream,15));
  else if(r&&r.pack)pT(IU.packKeys,10,dy+3,PC.lav,15);
  if(VH-(dy+detH)>=16)pT(s.pack?IU.packKeys:IU.keys,8,dy+detH+2,PC.dim,14);
 }
@@ -762,7 +765,7 @@ function pageLines(rules){
   L.push(['',PC.dim]);L.push(['▸ '+MMW.rules+' (A)',PC.lav]);
  }else{
   L.push([MMW.statuses,PC.mus]);Object.values(PST).forEach(x=>add(`${x.name}: ${x.line}`,PC.cream));
-  L.push(['',PC.dim]);L.push([MMW.icons,PC.mus]);add(IU.kit,PC.cream,'lantern');add(IU.pin,PC.cream,'pin');add(IU.bang,PC.cream,'bang');
+  L.push(['',PC.dim]);L.push([MMW.icons,PC.mus]);add(IU.kit,PC.cream,'lantern');add(IU.pin,PC.cream,'pin');add(IU.bang,PC.cream,'bang');add(IU.thread,PC.cream,'thread');
   L.push(['',PC.dim]);L.push([MMW.skulls,PC.mus]);MMW.skullLines.forEach((t,k)=>add(t,PC.cream,'skull'+(k+1)));
  }
  return L}
@@ -773,7 +776,7 @@ function drawPage(){
  pBox(4,top,232,avail*RH+4,PC.card,PC.dim);
  lines.slice(s.top,s.top+avail).forEach(([t,col,ico],k)=>{const y=top+2+k*RH;let x=10;
   if(ico==='thread'){icoThread(x,y+3,MARK_RED);x+=8}else if(ico==='sub')x+=8;
-  else if(ico){if(ico==='lantern')icoLantern(x,y+3,PC.mus);else if(ico==='pin')icoPin(x,y+3,PC.pink);else if(ico==='bang')icoBang(x,y+3,PC.pump);else{const n=+ico.slice(5);for(let q=0;q<n;q++)icoSkull(x+q*8,y+3,PC.cream);x+=n*8-8}x+=14}
+  else if(ico){if(ico==='lantern')icoLantern(x,y+3,PC.mus);else if(ico==='pin')icoPin(x,y+3,PC.pink);else if(ico==='bang')icoBang(x,y+3,PC.pump);else if(ico==='thread')icoThread(x,y+3,MARK_RED);else{const n=+ico.slice(5);for(let q=0;q<n;q++)icoSkull(x+q*8,y+3,PC.cream);x+=n*8-8}x+=14}
   pT(t,x,y-2,col,15)});
  pT(s.rules?MMW.rulesKeys:MMW.pageKeys,8,top+avail*RH+6,PC.dim,14);
 }

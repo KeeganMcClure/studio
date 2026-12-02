@@ -22,7 +22,8 @@
 //   8. case marks (spec 025): no case reads a mark nobody in its season sets, and each regular case reads at least 2
 //   9. save on close (bug sweep, Dec 2, 2026): hiding the page while walking saves where the lead stands; hiding it
 //      mid-dialog or inside Party keeps the last checkpoint; an unreadable checkpoint is set aside in bl.broken; a save
-//      that doesn't fit (storage full) says so and keeps the old checkpoint
+//      that doesn't fit (storage full) says so and keeps the old checkpoint; an agent code pastes back into the roster
+//      (spec 022 Part 1) and a bad one changes nothing
 // Still needs a person: the changed part playing start to finish, text and typos, the fun check.
 // Usage: node tools/build.js && node tools/check.js
 const { chromium } = require('playwright');
@@ -145,7 +146,17 @@ async function checkCloseSave(browser) {
   await page.evaluate(() => localStorage.setItem('bl.game', '{"half a save')); await page.reload(); await page.waitForTimeout(400);
   const br = await page.evaluate(() => ({ broken: localStorage.getItem('bl.broken'), game: localStorage.getItem('bl.game'), title: BL.S.step }));
   if (br.broken !== '{"half a save' || br.game !== null || br.title !== 'title') problems.push('an unreadable checkpoint should move to bl.broken: ' + JSON.stringify(br));
-  console.log(`${problems.length ? 'FAIL' : 'ok  '} save on close, storage full, broken checkpoint`);
+  // agent codes: Copy agent code's BL1: code pastes back as a new roster file; a bad code changes nothing
+  const code = await page.evaluate(() => { const a = JSON.parse(localStorage.getItem('bl.roster'))[0]; localStorage.setItem('bl.roster', '[]'); return 'BL1:' + btoa(unescape(encodeURIComponent(JSON.stringify(a)))); });
+  await page.reload(); await page.waitForTimeout(400);
+  let answer = code; page.on('dialog', d => d.accept(answer));
+  await page.locator('#list .row', { hasText: 'Roster' }).first().click(); await page.waitForTimeout(200);
+  await page.locator('#list .row', { hasText: 'Paste agent code' }).click(); await page.waitForTimeout(200);
+  const n1 = await page.evaluate(() => JSON.parse(localStorage.getItem('bl.roster')).length);
+  answer = 'BL1:not a code'; await page.locator('#list .row', { hasText: 'Paste agent code' }).click(); await page.waitForTimeout(200);
+  const n2 = await page.evaluate(() => JSON.parse(localStorage.getItem('bl.roster')).length);
+  if (n1 !== 1 || n2 !== 1) problems.push(`pasting agent codes: a good code should file 1 agent and a bad one none (got ${n1}, then ${n2})`);
+  console.log(`${problems.length ? 'FAIL' : 'ok  '} save on close, storage full, broken checkpoint, agent codes`);
   problems.forEach(p => console.log('     - ' + p));
   await ctx.close();
   return problems.length;

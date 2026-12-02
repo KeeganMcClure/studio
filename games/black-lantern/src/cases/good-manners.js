@@ -852,7 +852,7 @@ async function bossFight(o={}){
  E.moves=[['hit',5],['all',2],book?['stall',1]:['san',1]].concat(kept?[]:[['mimic',1]]);
  E.acts={mimic,stall:async()=>bsay(TEXT.bossStall,1300)};
  E.phase2={at:.5,hit:5,moves:{all:2,hit:1},line:TEXT.bossPhase,on:async e=>{if(aloud){await bsay(TEXT.bossNoHeal,1300);return}const h=Math.min(8,e.mhp-e.hp);e.hp+=h;await bsay(fill(TEXT.bossHeal,{n:h}),1300)}};
- const cuts=(kept?8:0)+(aloud?8:0)+(torn?6:0),hp=E.hp-cuts;
+ const cuts=(kept?8:0)+(aloud?8:0)+(torn?7:0),hp=E.hp-cuts;  // each cut 10–15% of the boss's HP (bible, Combat → Bosses; bug sweep, Dec 2: the 6s were under 10%)
  const r=await battle(['graduate'],{boss:true,hp,intro:TEXT.bossIntro,onStart:async()=>{
   if(cuts)await say('',TEXT.bossThin,{auto:1500});
   if(has('lesson')){G.fs.ident=G.fs.ident||[];if(!G.fs.ident.includes('en:graduate'))G.fs.ident.push('en:graduate');await say('',TEXT.bossIdent,{auto:1600})}}});
