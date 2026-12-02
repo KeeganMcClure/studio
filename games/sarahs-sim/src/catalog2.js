@@ -223,6 +223,10 @@
         R(c, x - 9, y - 16, 18, 2, W[1]);
         R(c, x - 9, y - 36, 18, 20, '#3b2430'); R(c, x - 8, y - 35, 16, 18, Cv[1]); R(c, x - 8, y - 35, 16, 2, Cv[0]);
         var st = work === true ? 3 : work || 0, craft = M.inst && M.inst.craftPic;   // the picture fills in: sky, then hills, then a sun and flowers (action-poses-v2)
+        if (st && M.inst.canvasBack) { // she stands behind the easel facing you: you see the back of the canvas, its stretcher bars crossed
+          R(c, x - 8, y - 35, 16, 18, '#e6d3b0'); R(c, x - 7, y - 34, 14, 16, '#d4bd94');
+          for (var i = 0; i < 14; i++) { var yy = y - 34 + Math.round(i * 15 / 13); R(c, x - 7 + i, yy, 1, 1, 'rgba(120,80,40,.45)'); R(c, x + 6 - i, yy, 1, 1, 'rgba(120,80,40,.45)'); }
+          st = 0; }
         if (st >= 1) R(c, x - 7, y - 34, 14, 9, craft ? '#f6ead0' : '#bfe3f0');
         if (st >= 2) R(c, x - 7, y - 25, 14, 7, craft ? '#f6ead0' : '#9cc1b6');
         if (st >= 3 && !craft) { R(c, x - 6, y - 32, 5, 5, '#f3d38a'); R(c, x + 1, y - 22, 2, 2, '#e46f8b'); R(c, x - 3, y - 21, 2, 2, '#f39bb0'); }

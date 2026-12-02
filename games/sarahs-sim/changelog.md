@@ -2,6 +2,26 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 2, 2026: action poses, the four finishing touches (Dev)
+
+Keegan's pick (A), Dec 2: keep the action poses on Dev and fill the four gaps the first build listed against the mockups.
+
+### What was built
+
+- **The petted cat shuts its eyes and leans into her hand,** as it shows its purr lines. After a treat it eats it, licks, and shuts its eyes happily.
+- **The hug and kiss bar sits centered over the pair,** not over Sarah. The hearts rise above it.
+- **From in front of the easel** (she's behind it, facing you), you see the back of the canvas with its stretcher bars crossed. From behind her you still see the picture fill in.
+- **Keegan's desk screen fills with lines of text** while he types, with a little cursor. It goes back to the plain screen when he stops.
+- New check: `action poses, the four finishing touches` in `npm run check`.
+
+### Deviations from the spec
+
+- None of these four.
+
+### What is left
+
+- Nothing from these four. The earlier action-pose entries' other notes still stand.
+
 ## Dec 2, 2026: Neighbors' special sets (Dev)
 
 From `mockups/sets-v1` (approved Dec 2), spec 008 Part B and the bible's The block.

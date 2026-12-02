@@ -153,7 +153,9 @@
       M.box(.1, .15, .08, .75, 19, 0, 'wood');
       M.box(.05, .1, 1.9, .85, 3, 19, 'wood');
       if (M.props()) {
-        if (free(1)) M.spr(1.0, .4, 22, function (c, x, y) { R(c, x - 7, y - 1, 14, 2, '#3b3236'); R(c, x - 6, y - 10, 12, 9, '#3b3236'); R(c, x - 5, y - 9, 10, 7, '#7d93c4'); R(c, x - 4, y - 8, 5, 2, '#a9c9e8'); }, [.3, 12]);
+        if (free(1)) M.spr(1.0, .4, 22, function (c, x, y) { R(c, x - 7, y - 1, 14, 2, '#3b3236'); R(c, x - 6, y - 10, 12, 9, '#3b3236'); R(c, x - 5, y - 9, 10, 7, '#7d93c4'); R(c, x - 4, y - 8, 5, 2, '#a9c9e8');
+          var ty = M.inst && M.inst.typing; if (ty) { R(c, x - 5, y - 9, 10, 7, '#8fd0ff'); for (var r = 0; r < 3; r++) { var w = Math.min(8, Math.max(0, (ty - 1) * 3 - r * 8)); if (w) R(c, x - 4, y - 8 + r * 2, w, 1, '#3d5480'); } R(c, x - 4 + ((ty * 3) % 8), y - 8 + 2 * Math.min(2, Math.floor((ty - 1) / 4)), 1, 1, '#e46f8b'); }   // he types: lines of text fill the screen (action-poses-v3)
+        }, [.3, 12]);
         if (free(2)) mug(M, 1.55, .45, 22, '#7fa7a0', t, true);
         if (free(0)) { book(M, .25, .4, 22, .35, .25, '#e46f8b'); book(M, .27, .42, 24, .3, .2, '#f3d38a'); }
       }
