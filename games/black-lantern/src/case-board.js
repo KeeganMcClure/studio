@@ -149,7 +149,7 @@ function stickyLines(s){const d=seasonDef(s.season);if(!d)return BW.stickyMore;c
 // the note's spot on the cork, as drawn (tilted a little), so a season piece can keep off it
 function stickyRect(L,s){const r=L.agency,{h}=stickySize(r,stickyLines(s));return{x:r.x-2,y:r.y-3,w:r.w,h:h+6}}
 // the note's height and line step: 9 px lines, or 8 px ones when the bottom row is too short for those (320 x 440)
-function stickySize(r,lines){const lh=lines.length*9+6<=r.h?9:8;return{lh,h:Math.min(r.h,lines.length*lh+(lh===9?6:4))}}
+function stickySize(r,lines){const lh=(lines.length-1)*9+11<=r.h?9:8;return{lh,h:Math.min(r.h,lines.length*lh+(lh===9?6:4))}}
 
 // ================= KEEPSAKES AND SEASON PIECES (spec 024) =================
 // Each closed case leaves its keepsake where its card hung (cases[id].spot), and a season piece goes up beside it, in

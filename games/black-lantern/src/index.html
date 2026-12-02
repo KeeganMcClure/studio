@@ -224,6 +224,8 @@ canvas.pix,img.pix{image-rendering:pixelated;image-rendering:crisp-edges;backgro
 #game.battle #gdlg .bskip{bottom:auto;top:100%}
 #gdlg .bskip.up{margin-bottom:calc(var(--u) * 10);border-bottom:var(--u) solid #7c86a6}
 #gmenu{right:6px;bottom:6px;min-width:52%;max-width:calc(100% - 12px);max-height:62%;overflow-y:auto;padding:4px 6px}
+/* 320 x 440: the map menu's seven rows and its description line fit whole */
+@media (max-height:450px){#gmenu{max-height:72%}}
 #gmenu .mt{font:7px/1.6 var(--px);color:var(--scr-hi);margin:0 0 2px 2px}
 #gmenu .gi{display:flex;gap:4px;padding:1px 2px;cursor:pointer;white-space:nowrap}
 #gmenu .gi .gc{width:12px;color:var(--scr-hi);flex:none}
