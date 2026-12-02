@@ -104,6 +104,8 @@ Finished items move to `todo-archive.md` next to this file (since Nov 23, 2026),
 - [ ] Still Life part A (spec 028): its maps and art, the town green and the ice palace in snow, the mill, townsfolk and the keepsake, walkable with stand-in scripts. With Season 2, after Season 1's finale
 - [ ] Still Life part B (spec 028): the secret case file first, then its story, fights, boss, marks and endings
 - [ ] Case marks (spec 025): the marks machinery for Season 2: each case's sets and reads lists, the season's mark list, the red string and TIED TO line on the board, the thread icon in the Case file, one new save step and the build check. With Season 2, after Season 1's finale
+- [ ] Sunrise Service part A (spec 029): its maps and art, Little Zion and the other church behind its back door, the graveyard and the crossroads in spring, townsfolk and the keepsake, walkable with stand-in scripts and the door working both ways. With Season 2, after Season 1's finale
+- [ ] Sunrise Service part B (spec 029): the secret case file first, then its story, the door, fights, boss, marks and endings
 - [ ] Reality shift tools (spec 026): map states, the exit table, the loop breaker, early scenes, lost time and garble, with the never-stranded build check, one new save step and a stand-in test case. With Season 2, after Season 1's finale
 - [ ] Season 2 agency cases and the finale (spec 027): every Season 2 agency case, built one at a time in arc order, each in a part A and a part B, on the frame from specs 014 and 015 with Season 2's additions (marks read, shift tools, Carcosa). Tick this when the season data file has them all and a Dev playtest runs from Season 2's board to its season end screen
 
