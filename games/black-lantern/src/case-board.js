@@ -138,8 +138,9 @@ function drawDecor(L,s,back){
  lines.forEach((l,i)=>pT(l,4,1+i*9,CB_COL.stickyInk,11));
  cx.restore();
 }
-// Big Hat's note: the season's line for how many regular cases have closed (spec 024, step 3)
-function stickyLines(s){const d=seasonDef(s.season);if(!d)return BW.stickyMore;const n=d.board&&d.board.notes;
+// Big Hat's note: the season's line for how many regular cases have closed (spec 024, step 3); MORE ON THE WAY for a
+// season with no data file, or none of its regular cases built yet (Season 2 until its first case lands)
+function stickyLines(s){const d=seasonDef(s.season);if(!d||!(d.regular||[]).some(id=>caseById(id)))return BW.stickyMore;const n=d.board&&d.board.notes;
  return n&&n.length?n[Math.min(s.closed|0,n.length-1)]:BW.sticky}
 // the note's spot on the cork, as drawn (tilted a little), so a season piece can keep off it
 function stickyRect(L,s){const r=L.agency,h=Math.min(r.h,stickyLines(s).length*9+6);return{x:r.x-2,y:r.y-3,w:r.w,h:h+6}}
