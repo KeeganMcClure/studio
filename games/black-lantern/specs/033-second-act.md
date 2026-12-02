@@ -1,10 +1,10 @@
 # Spec 033: Second Act
 
-Status: proposed, waiting for the Developer's check against the agency arc (see Before merge), then Keegan's merge · Written 2026-12-02 by the Game Designer · Game: Black Lantern · To do: Second Act part A and part B
+Status: proposed, Developer check done Dec 2; waiting for Keegan to pick a new title, then his merge · Written 2026-12-02 by the Game Designer · Game: Black Lantern · To do: Second Act part A and part B
 
 ## In plain words
 
-Ashby is a hill town of brick and maples in Pennsylvania, in October, around Ashby College: a small liberal arts school with a chapel, a quad, a coffee shop, a used bookstore and the Whitlow Theater, home of the drama department. The fall play is one nobody can trace: a script found in a donated trunk of costumes, with no author's name. A new adjunct, Simon Reyes, left his last school under a cloud and wants this production to put him right, so he cast it fast. Since rehearsals began, the cast's dorm rooms have been turning into rooms nobody built: a throne room's corner, a balcony over a lake. Nora Pike, eighteen, the lead, has stopped sleeping and started answering to her character's name. Opening night is Friday. Big Hat wants the cast kept safe, the script found out, and the show stopped if it has to be.
+Ashby is a hill town of brick and maples in Pennsylvania, in October, around Ashby College: a small liberal arts school with a chapel, a quad, a coffee shop, a used bookstore and the Whitlow Theater, home of the drama department. The fall play is one nobody can trace: a script found in a donated trunk of costumes, with no author's name. A new adjunct, Simon Reyes, left his last school under a cloud and wants this production to put him right, so he cast it fast. Since rehearsals began, the cast's dorm rooms have been turning into rooms nobody built: a throne room's corner, a long gallery hung with portraits. Nora Pike, eighteen, the lead, has stopped sleeping and started answering to her character's name. Opening night is Friday. Big Hat wants the cast kept safe, the script found out, and the show stopped if it has to be.
 
 What it feels like to play: autumn on a small campus, all leaves and late-night coffee, with a play eating its cast from the inside. By day it's rehearsals, a director with something to prove, students who love the show too much, and a trail back through the trunk's owners. By night the ghost light burns on the empty stage and the dorm rooms aren't rooms anymore. Persuade, Occult and Empathy carry it, opening night is the clock, and the hardest choice may be whether the show goes on.
 
@@ -14,7 +14,7 @@ Picked pitch: [`pitches/s2-round-06.md`](../pitches/s2-round-06.md), option A, p
 
 ## Before merge
 
-This case leans hardest on Season 2's own play (Story → Season 2, Sources), so it could cross what the secret agency arc does with it. Before Keegan merges this spec, the Developer reads the arc file and answers in one line: **"fits"**, or what the case must avoid, by public words only (for example "keep the script's title off screen" or "no Carcosa in this case"). Any change goes into this spec as a plain rule, never as a reason. The prompt for that check is in the project files.
+This case leans hardest on Season 2's own play (Story → Season 2, Sources), so the Developer checked it against the secret agency arc on Dec 2, 2026. The check is done: its rules are in Must stay true, and the case takes a new title (Keegan picks it). The spec merges once the title is in.
 
 ## The card
 
@@ -127,6 +127,10 @@ A new case file needs no new save version on its own (spec 004, step 6). The roo
 - Old saves keep opening, every test save included.
 - It plays start to finish with no marks and with any mix of the marks it reads.
 - A changed room never strands the party or loses a hotspot, clue or item (spec 026).
+- The script is not the play itself.
+- The show never reaches its second act on screen.
+- Nora's role is an original one, not a Chambers character.
+- No lake, twin suns, black stars or Carcosa in the changed rooms.
 - The play comes from Chambers' public-domain book only. No text, sign or idea from *Impossible Landscapes*, Delta Green, Chaosium or later works, and no real college.
 - Nothing a player could only learn by playing appears in this spec, the changelog, the bible or a commit message.
 
