@@ -161,6 +161,36 @@ buyer and Severa; level 2 for the hunts, with 2 level picks to their strong skil
 - **New art not yet filed:** the new site tiles (rye, stooks, osiers, causeway planks, boats, graves, ruins, the oven,
   the church front) in `src/site-art.js`.
 
+## Retuning the slice's missed fights (Dec 2, 2026)
+
+The bible To do, set Nov 25: retune the fights to spec 006's own pass marks, keep the targets. Same 3 seeds, 20 runs each, the same careful auto-player. The new numbers live in one table, `TUNE` at the top of the jobs in `content/jobs.js`, which the fights and `tools/tune.js` both read. `tune.js` now builds the Withy Hag, the Noonwife and the Counter from the game's own job code instead of copies.
+
+**New numbers, for the Designer to copy onto the creature cards** (the bible still shows the old ones):
+
+| Fight | Was | Now |
+| --- | --- | --- |
+| The Noonwife | HP 58 · 60% · 1d4+2 | HP 110 · 55% · 1d4+2 (94 after the sexton's early bell) |
+| The Counter | HP 48 · 65% · 1d6+2 | HP 105 · 30% · 1d6 (89 after the nest), Burrow still 1 in 4 |
+| Severa by night | Skittish · 1d4+1 | Steady · 1d6+1 (by day she's unchanged: HP 20 · 1d4+1 · Skittish) |
+| The Withy Hag's 3 smugglers | road bandits (1d3+1, Normal nerve) | 1d3 · Skittish; the leader keeps the road bandit's card and Veteran |
+
+**Results after** (runs with at most 1 merc Downed and nobody dead, deaths, rounds; per seed 0001-A / 4242-C / 9021-M):
+
+- **The Withy Hag, PASSED.** 20/20/20, deaths 0/0/0 (was 1/1/0), 4.3–4.8 rounds.
+- **The wool buyer, PASSED** (unchanged). The client lived in 20/20 on every seed.
+- **The Noonwife, PASSED.**
+  - With the prep: won 20/19/20; at most 1 Downed and nobody dead in 20/18/20; deaths 0/2/0; **8.3–8.5 rounds** (was 4.5–5).
+  - No prep: **won 17/15/15**, so skipping the prep can lose (the noon bell runs out); deaths 1/4/3; 9.8–10.2 rounds.
+- **Severa, PASSED.** No merc died by day or by night. By night she Downs a merc (1 Down in 60 runs), by day never (0 in 60), 2.1–2.4 rounds at night. The margin is thin: one Down.
+- **The Counter, PASSED.**
+  - With the prep: won 20/20/20, at most 1 Downed and nobody dead in 20/20/20, **deaths 0/0/0** (was 1/0/2), **8.3–9.1 rounds** (was 4.2–5.2).
+  - No prep: won 20/19/20, deaths 0/8/0, 9.3–10.8 rounds, so skipping the prep can lose.
+- **Pell, the road fights, the men-at-arms and the Hollow Monk:** re-run on the same seeds, unchanged (their cards weren't touched).
+
+**Why the Counter hits so much softer now:** at level 2 only a company's medic has Medicine 75 for Revive, so a Downed merc nearly always bleeds out. On 4242-C the medic (Sibyl, a hare) has 9 HP, and if she goes down nobody can bring her back. "The careful company loses no one" therefore means a careful company must almost never go down. The Counter now lands fewer, smaller blows over a longer fight instead of a few big ones.
+
+**Still short of the budgets (not one of the To do's targets):** a careful hunt costs 3.3–4.8 SAN, under the hunt SAN budget of 6–10.
+
 ## Spec 007: Part E, the end
 
 - **Tuning check: the Hollow Monk at level 3, PASSED.** 20 runs per seed, the seed's Free Company at level 3, carefully

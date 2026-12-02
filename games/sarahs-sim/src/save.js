@@ -13,12 +13,16 @@
 // A backup file holds every key above (engine/backup.js), so importing on a new phone keeps every mode, the favorites
 // and the gift.
 (function () {
-  var VERSION = SS.SAVE_VERSION = 2;
+  var VERSION = SS.SAVE_VERSION = 3;
   var PRE = SS.PRE = (window.Studio ? Studio.savePrefix('ss.') : 'ss.');
   // upgrade steps: UPGRADES[n] turns a version n save into version n + 1. Old steps are never changed.
+  SS.RENAMED_IDS = [['crib', 'nursery-crib'], ['baby-mobile', 'cloud-mobile'], ['loft-easel', 'studio-easel'], ['hanging-gallery', 'gallery-rail'], ['calm-reading-chair', 'calm-wingback'], ['biscuit-bed', 'dog-bed']];
   var UPGRADES = {
     // 1 to 2 (Nov 28, the Build screen, spec 004): a save keeps the homes she builds on, apart from the Philly home's pieces
-    1: function (s) { s.homes = s.homes || {}; s.home = s.home || 'philly'; return s; }
+    1: function (s) { s.homes = s.homes || {}; s.home = s.home || 'philly'; return s; },
+    // 2 to 3 (Dec 2, the neighbors' sets from mockups/sets-v1): six set pieces drawn as stand-ins took new ids. Placed, stored
+    // and unlocked pieces keep their place under the new id.
+    2: function (s) { var j = JSON.stringify(s); SS.RENAMED_IDS.forEach(function (q) { j = j.split('"' + q[0] + '"').join('"' + q[1] + '"'); }); return JSON.parse(j); }
   };
   function get(k) { try { return localStorage.getItem(PRE + k); } catch (e) { return null; } }
   // a save that doesn't fit (the phone's space for the page is full) keeps the last copy that did, and says so gently
@@ -35,6 +39,7 @@
       // back up the older saves first (studio-bible/saves.md), then run each step above the stored version, in order
       ['sandbox', 'life', 'favorites'].forEach(function (k) { var s = get(k); if (s) set('old.v' + v + '.' + k, s); });
       for (var n = v; n < VERSION; n++) if (UPGRADES[n]) ['sandbox', 'life'].forEach(function (k) { var s = get(k); if (s) set(k, JSON.stringify(UPGRADES[n](JSON.parse(s), k))); });
+      if (v < 3 && get('favorites')) set('favorites', JSON.stringify(UPGRADES[2](JSON.parse(get('favorites')))));   // the kept designs hold piece ids too
     }
     set('version', String(VERSION));
     if (!get('favorites')) set('favorites', '[]');

@@ -11,6 +11,9 @@
 //      every place reachable on foot, joined by the road; every action costs its time; menus stop the clock; night is
 //      dark but readable at every size, with the flashlight and neon; locks; the town's state survives a reload; and
 //      a survivor plays 7 days of looting without breaking, by which time most of the houses section is looted
+//   6b. the Bag (spec 002, 8 to 10): eating, equipping, wearing, reading, lights, piles, crafting, pages, D-pad and tap,
+//      and the grid at every size with the biggest bag
+//   6c. the Notebook (spec 002, 11): Start → Notebook, scrolling, the Recipes page, L/R and tap, the clock stopped
 //   5. the contact sheet: every survivor sprite in every frame and every portrait mood, in one image
 //      (art-style.md, Animation: Keegan reviews the sheet), saved as dist/contact-sheet.png
 // Still needs a person: playing it on the phone, text and typos, the look side by side with the mockups.
@@ -426,6 +429,169 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     if (week.looted < week.total * 0.6) bad.push(`only ${week.looted} of ${week.total} places looted after a week`);
     if (week.day < 2) bad.push('the week ended on day ' + week.day);
     report('part B: the generator, the clock, menus, locks, reloads and a week of looting', [...bad, ...errors]);
+    await ctx.close();
+  }
+
+  // 6b. the Bag (spec 002, 8 to 10): L opens it and stops the clock; eating, equipping, wearing, reading, the lights,
+  //     dropping into piles and picking them back up, crafting on the Recipes page, the grid at every size, by D-pad and tap
+  {
+    const bad = [];
+    let { ctx, page, errors } = await fresh();
+    const r = await page.evaluate(() => {
+      const t = LAG._t, A = t.act, out = [], run = () => t.S().run, m = () => run().clock.day * 1440 + run().clock.min;
+      const B = t.bag(), R = B.rules, items = () => run().surv.bag.items, find = id => items().find(i => i.id === id);
+      t.make({ template: 'Tommy', seed: 4242 }); A.closeNote();
+      // the line cook: knife in hand, a can opener and 2 cans of beans
+      if (!find('knife') || !find('knife').hand) out.push('the job\'s weapon is not in hand at the start');
+      // eat a can with the can opener: 10 minutes, Hunger +40
+      run().surv.needs.hunger = 30; let m0 = m(); R.eat(find('beans'));
+      if (m() - m0 !== 10) out.push('eating a can with the opener took ' + (m() - m0) + ' min');
+      if (Math.round(run().surv.needs.hunger) !== 70) out.push('beans gave hunger ' + run().surv.needs.hunger);
+      if (find('beans').n !== 1) out.push('eating did not use up a can');
+      // without the opener a knife opens it in 20; with neither you can't
+      const op = find('canopener'); items().splice(items().indexOf(op), 1);
+      m0 = m(); R.eat(find('beans')); if (m() - m0 !== 20) out.push('a can opened with the knife took ' + (m() - m0) + ' min');
+      t.give({ id: 'ravioli', n: 1 }); const kn = find('knife'); items().splice(items().indexOf(kn), 1);
+      m0 = m(); if (R.eat(find('ravioli')) || m() !== m0) out.push('ate a can with no opener and no knife');
+      // equip: one weapon in hand at a time
+      t.give({ id: 'bat', n: 1 }); t.give({ id: 'pipe', n: 1 }); R.equip(find('bat')); R.equip(find('pipe'));
+      if (find('bat').hand || !find('pipe').hand) out.push('equipping did not move the weapon in hand');
+      // a duffel bag: wearing it swaps the old bag into your slots and makes every step 2 minutes
+      run().surv.bag.items = items().filter(i => i.id !== 'ravioli');
+      t.give({ id: 'fannypack', n: 1 }); t.give({ id: 'duffel', n: 1 });
+      const worn0 = run().surv.bag.worn; R.wear(find('duffel'));
+      if (run().surv.bag.worn !== 'duffel' || (worn0 && !find(worn0))) out.push('swapping bags failed (' + worn0 + ' -> ' + run().surv.bag.worn + ')');
+      const me = t.me(); A.at(run().town.inside, me.x, me.y, 0); m0 = m(); A.at(run().town.inside, me.x, me.y, 1);
+      if (m() - m0 !== 2) out.push('a step in a duffel bag took ' + (m() - m0) + ' min');
+      // reading a how-to magazine: 30 minutes, a new recipe; reading it again teaches nothing and costs nothing
+      run().surv.recipes = ['torch']; t.give({ id: 'magFixer', n: 1 }); m0 = m(); R.read(find('magFixer'));
+      if (m() - m0 !== 30 || run().surv.recipes.indexOf('nailBat') < 0) out.push('reading took ' + (m() - m0) + ' min and taught ' + run().surv.recipes.join(','));
+      m0 = m(); R.read(find('magFixer')); if (m() !== m0) out.push('reading a known magazine cost time');
+      // crafting a torch: rags + scrap wood + a lighter, 15 minutes; the parts are used up, the lighter kept
+      t.give({ id: 'rags', n: 2 }); t.give({ id: 'wood', n: 1 });
+      const RP = B.recipes, torch = LAI.RECIPES.find(x => x.id === 'torch');
+      if (RP.ready(torch)) out.push('the torch was ready without a lighter');
+      t.give({ id: 'lighter', n: 1 });
+      if (!RP.ready(torch)) out.push('the torch was not ready with every part: ' + RP.missing(torch));
+      m0 = m(); RP.make(torch);
+      if (m() - m0 !== 15) out.push('a small craft took ' + (m() - m0) + ' min');
+      if (!find('torch') || find('wood') || find('rags').n !== 1 || !find('lighter')) out.push('crafting the torch took the wrong parts');
+      // the torch lights, shows more around you at night, and burns out after 2 hours
+      R.light(find('torch')); if (!run().town.torch) out.push('the torch did not light');
+      t.pass(121); if (run().town.torch || find('torch')) out.push('the torch did not burn out after 2 hours');
+      // the nail bat: the bat goes, the nail bat comes in its place (and in hand if the bat was)
+      R.equip(find('bat')); t.give({ id: 'hammer', n: 1 }); RP.make(LAI.RECIPES.find(x => x.id === 'nailBat'));
+      if (find('bat') || !find('nailbat') || !find('nailbat').hand || !find('hammer')) out.push('the nail bat recipe went wrong');
+      // a weapon fix puts 2 wear marks back
+      find('nailbat').w = 40; t.give({ id: 'ducttape', n: 1 }); run().surv.recipes.push('weaponFix'); RP.make(LAI.RECIPES.find(x => x.id === 'weaponFix'));
+      if (find('nailbat').w !== 90 || find('ducttape')) out.push('the weapon fix left wear at ' + find('nailbat').w);
+      // the flashlight turns on in the bag and off again
+      t.give({ id: 'flashlight', n: 1, charge: 480 }); R.light(find('flashlight')); const on = run().town.flash; R.light(find('flashlight'));
+      if (!on || run().town.flash) out.push('the bag did not turn the flashlight on and off');
+      // dropping leaves a pile on this tile; it stays after you walk away, and A picks it back up
+      const x0 = t.me().x, y0 = t.me().y, ins = run().town.inside; R.drop(find('pipe'));
+      if (find('pipe') || !t.pileAt(x0, y0)) out.push('dropping did not leave a pile');
+      return { out, ins, x0, y0 };
+    });
+    bad.push(...r.out);
+    // the pile survives a reload; walk off it, face it, and A opens it
+    await page.reload(); await page.waitForTimeout(600); await page.evaluate(() => LAG._t.go('map')); await page.waitForTimeout(200);
+    const pile = await page.evaluate(o => {
+      const t = LAG._t, A = t.act, run = () => t.S().run, out = [];
+      if (!t.pileAt(o.x0, o.y0)) out.push('the pile was gone after a reload');
+      const p = t.here(), ins = p.inside, D = { right: [1, 0], left: [-1, 0], down: [0, 1], up: [0, -1] }, back = { right: 'left', left: 'right', down: 'up', up: 'down' };
+      const d = Object.keys(D).find(k => LAT.passIn(ins, o.x0 + D[k][0], o.y0 + D[k][1]) && !ins.spotAt[(o.y0 + D[k][1]) * ins.W + o.x0 + D[k][0]]);
+      A.at(o.ins, o.x0 + D[d][0], o.y0 + D[d][1], 1); A.face(back[d]); A.a();
+      if (!t.loot()) out.push('A next to the pile did not open it'); else { A.takeAll(); }
+      if (!run().surv.bag.items.find(i => i.id === 'pipe') || t.pileAt(o.x0, o.y0)) out.push('picking the pile back up failed');
+      return out;
+    }, r);
+    bad.push(...pile);
+    // L opens the bag and stops the clock; the D-pad moves the cursor, A opens the card, B closes it; R/L flip pages
+    await page.evaluate(() => { LAU.toast('', 1); });
+    const c0 = await page.evaluate(() => LAG._t.S().run.clock.min);
+    await page.keyboard.press('q'); await page.waitForTimeout(150);
+    if (await page.evaluate(() => LAG._t.scr()) !== 'bag') bad.push('L did not open the bag');
+    await page.keyboard.press('ArrowRight'); await page.keyboard.press('z'); await page.waitForTimeout(80);
+    if (await page.evaluate(() => LAG._t.bag().st.focus) !== 'card') bad.push('A on an item did not open its actions');
+    await page.keyboard.press('x'); await page.keyboard.press('q'); await page.waitForTimeout(80);
+    if (await page.evaluate(() => LAG._t.bag().st.page) !== 'recipes') bad.push('L in the bag did not flip to Recipes');
+    await page.keyboard.press('w'); await page.waitForTimeout(500);
+    if (await page.evaluate(() => LAG._t.bag().st.page) !== 'bag') bad.push('R on Recipes did not flip back to the bag');
+    if (await page.evaluate(() => LAG._t.S().run.clock.min) !== c0) bad.push('the bag moved the clock');
+    await page.keyboard.press('x'); await page.waitForTimeout(80);
+    if (await page.evaluate(() => LAG._t.scr()) !== 'map') bad.push('B did not close the bag');
+    // by tap: tap a square, tap it again for its card, tap DROP
+    await page.evaluate(() => LAG._t.go('bag', 'bag')); await page.waitForTimeout(120);
+    const n0 = await page.evaluate(() => LAG._t.S().run.surv.bag.items.length);
+    await tapHit(page, '(h => h.w >= 20 && h.w <= 70 && h.h >= 20 && h.h <= 32 && h.y > 40 && h.y < 80 && h.x < 20)'); await tapHit(page, '(h => h.w >= 20 && h.w <= 70 && h.h >= 20 && h.h <= 32 && h.y > 40 && h.y < 80 && h.x < 20)');
+    if (await page.evaluate(() => LAG._t.bag().st.focus) !== 'card') bad.push('tapping a square twice did not open its card');
+    await tapHit(page, '((h, i, a) => h.h === 15 && h.y > 150 && h.x === Math.max(...a.filter(q => q.h === 15 && q.y > 150).map(q => q.x)))');
+    if (await page.evaluate(() => LAG._t.S().run.surv.bag.items.length) !== n0 - 1) bad.push('tapping DROP did not drop the item');
+    report('the Bag: eat, equip, wear, read, lights, piles, crafting, L/R pages, D-pad and tap', [...bad, ...errors]);
+    await ctx.close();
+  }
+  // the Bag at every size: the biggest bag (Strong Back pockets and a hiking pack, 16 squares) still leaves room for the card
+  for (const [w, h] of SIZES) {
+    const { ctx, page, errors } = await fresh({ w, h });
+    const probs = [];
+    const fit = await page.evaluate(() => {
+      const t = LAG._t; t.make({ template: 'Hank', seed: 1 }); t.act.closeNote();
+      const b = t.S().run.surv.bag; b.worn = 'hikingpack';
+      ['beans', 'soda', 'water', 'fireaxe', 'shovel', 'ducttape', 'rags', 'firstaid', 'bat', 'radio', 'lighter'].forEach(id => t.give({ id, n: 1 }));
+      t.go('bag', 'bag'); const G = t.bag().lay();
+      return { pockets: b.pockets, cells: G.L.cells.length, s: G.s, cardTop: G.py + G.ph + 6, H: LAU.H, lost: G.L.first.filter(f => f < 0).length };
+    });
+    await page.waitForTimeout(200);
+    await page.screenshot({ path: path.join(__dirname, '..', 'dist', `bag-${w}x${h}.png`) });
+    if (fit.H - 16 - fit.cardTop < 60) probs.push(`only ${fit.H - 16 - fit.cardTop} px left for the item card`);
+    if (fit.lost) probs.push(fit.lost + ' items had no square');
+    for (const k of ['up', 'down', 'left', 'right']) for (let i = 0; i < 20; i++) await page.keyboard.press({ up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' }[k]);
+    await page.evaluate(() => LAG._t.bag().st.page = 'recipes'); await page.waitForTimeout(150);
+    await page.screenshot({ path: path.join(__dirname, '..', 'dist', `recipes-${w}x${h}.png`) });
+    report(`${w} x ${h}: the Bag with ${fit.cells} squares at ${fit.s} px (dist/bag-${w}x${h}.png, recipes-${w}x${h}.png)`, [...probs, ...errors]);
+    await ctx.close();
+  }
+
+  // 6c. the Notebook (spec 002, 11): Start → Notebook, Notes with the day and time, scrolling, the shared Recipes page,
+  //     L/R pages, the clock stopped, at every size
+  for (const [w, h] of SIZES) {
+    const { ctx, page, errors } = await fresh({ w, h });
+    const bad = [];
+    await page.evaluate(() => {
+      const t = LAG._t; t.make({ template: 'Rita', seed: 90210 }); t.act.closeNote();
+      const n = t.S().run.surv.notes;
+      for (let i = 0; i < 12; i++) n.push({ id: 'test' + i, day: 1 + (i >> 2), min: 480 + i * 37, sec: 'houses', text: 'Test note ' + (i + 1) + ': the long way round the back of the church, past the shed and the swings.' });
+      LAU.toast('', 1);
+    });
+    const c0 = await page.evaluate(() => LAG._t.S().run.clock.min);
+    // Start, then the Notebook row (the second row)
+    await page.keyboard.press('Enter'); await page.waitForTimeout(80);
+    const rows = await page.evaluate(() => { const t = LAG._t; return t.menu(); });
+    if (rows !== 'menu') bad.push('Start did not open the menu');
+    await page.keyboard.press('ArrowDown'); await page.keyboard.press('z'); await page.waitForTimeout(120);
+    if (await page.evaluate(() => LAG._t.scr()) !== 'notebook') bad.push('Start → Notebook did not open the notebook');
+    await page.screenshot({ path: path.join(__dirname, '..', 'dist', `notebook-${w}x${h}.png`) });
+    // the newest note shows first; Up scrolls back to older ones and stops at the first; Down comes back
+    const max = await page.evaluate(() => LAG._t.book().maxOff());
+    if (max < 1) bad.push('13 notes all fit on one page at ' + LAU.H + ' px, so scrolling was not checked');
+    for (let i = 0; i < max + 5; i++) await page.keyboard.press('ArrowUp');
+    if (await page.evaluate(() => LAG._t.book().st.off) !== max) bad.push('Up did not scroll to the oldest note');
+    for (let i = 0; i < max + 5; i++) await page.keyboard.press('ArrowDown');
+    if (await page.evaluate(() => LAG._t.book().st.off) !== 0) bad.push('Down did not come back to the newest note');
+    // R to Recipes (the same page as the Bag's), L back
+    await page.keyboard.press('w'); await page.waitForTimeout(450);
+    if (await page.evaluate(() => LAG._t.book().st.page) !== 'recipes') bad.push('R did not flip to Recipes');
+    await page.screenshot({ path: path.join(__dirname, '..', 'dist', `notebook-recipes-${w}x${h}.png`) });
+    await page.keyboard.press('q'); await page.waitForTimeout(80);
+    if (await page.evaluate(() => LAG._t.book().st.page) !== 'notes') bad.push('L did not flip back to Notes');
+    // by tap: the RECIPES tab
+    await tapHit(page, '(h => h.y === 0 && h.h === 21 && h.x > 100 && h.x < 200)');
+    if (await page.evaluate(() => LAG._t.book().st.page) !== 'recipes') bad.push('tapping the RECIPES tab did not flip the page');
+    if (await page.evaluate(() => LAG._t.S().run.clock.min) !== c0) bad.push('the notebook moved the clock');
+    await page.keyboard.press('x'); await page.waitForTimeout(80);
+    if (await page.evaluate(() => LAG._t.scr()) !== 'map') bad.push('B did not close the notebook');
+    report(`${w} x ${h}: the Notebook, Notes and Recipes (dist/notebook-${w}x${h}.png, notebook-recipes-${w}x${h}.png)`, [...bad, ...errors]);
     await ctx.close();
   }
 

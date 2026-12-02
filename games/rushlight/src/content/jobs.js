@@ -79,8 +79,21 @@ async function takeProof(key,name,unnatural){const b=party.filter(p=>!p.dead).so
   await say('',`${b.name} makes a mess of it. Crude proof will have to do.`)}
  addTrophy({id:'tr-'+key,name,trophy:true,unnatural,pious:true});return true}
 
+// ---- the fights' tuning (bible To do, set Nov 25: retune the slice's missed fights to spec 006's pass marks) ----
+// One table, read by the fights below and by tools/tune.js, so the game and its tuning checks never drift apart.
+const TUNE={
+ // the Noonwife (card: HP 58 · 60% · 1d4+2): longer fights, so a careful hunt lasts 8 to 12 rounds and the noon bell can beat
+ // a company that skipped the prep
+ noon:{hp:110,dex:16,hit:55,dmg:'1d4+2'},
+ // the Counter (card: HP 48 · 65% · 1d6+2): longer and less deadly, so the careful company loses no one; Burrow 1 in 4
+ counter:{hp:105,dex:18,hit:30,dmg:'1d6',burrow:4},
+ // Severa (card: HP 20 · 1d4+1 · Skittish), unchanged by day; at night she holds on (Steady) and her talons bite deeper
+ owl:{hp:20,dex:18,hit:55,dmg:'1d4+1',night:{nerve:'Steady',dmg:'1d6+1'}},
+ // the Withy Hag's three smugglers in costume hit softer (1d3) and bolt sooner (Skittish); the leader keeps the road bandit's card
+ hag:{crew:{dmg:'1d3',nerve:'Skittish'},leader:{dmg:'1d3+1',nerve:'Normal'}}
+};
 // ---- the Withy Hag: false alarm, quick job, at the osier causeway at night ----
-const hagSmuggler=()=>foe('bandit',{fits:['Greedy','Drunk']});
+const hagSmuggler=()=>foe('bandit',Object.assign({fits:['Greedy','Drunk']},TUNE.hag.crew));
 JOB_SCRIPTS.hag={site:'cause',
  init(job){job.next='Find what screams in the withies.';job.tod='night'},
  async arrive(job){bestiary('hag','sighted',{name:'The Withy Hag'})},
@@ -93,7 +106,7 @@ JOB_SCRIPTS.hag={site:'cause',
   if(ch==='cause-boats')out.push({id:'salt',spot:'b',title:'AN UPTURNED BOAT',opts:[{skill:'Search',min:0,verb:'SEARCH',run:async()=>{job.flags.salt=1;await say('',RLT('ST-HAG-SALT'))}}]});
   return out},
  fights(ch,job){if(ch!=='cause-boats')return[];return[{id:'hag',spot:'F',r:3,plate:'THE WITHY HAG ☠☠',show:[{sp:'rat'}],
-  foes:()=>[Object.assign(hagSmuggler(),{name:'The Withy Hag',base:'The Withy Hag',quirk:'Veteran',noQuirk:true,sprite:'hag',leader:true,yieldLine:'ST-HAG-UNMASK'}),hagSmuggler(),hagSmuggler(),hagSmuggler()],
+  foes:()=>[Object.assign(hagSmuggler(),{name:'The Withy Hag',base:'The Withy Hag',quirk:'Veteran',noQuirk:true,sprite:'hag',leader:true,yieldLine:'ST-HAG-UNMASK'},TUNE.hag.leader),hagSmuggler(),hagSmuggler(),hagSmuggler()],
   intro:null,o:()=>({onStart:async()=>{await bsay('Something tall comes out of the withies, screaming.',1400)},onYield:async(e,c)=>{if(e.leader)job.flags.unmasked=1;return null}}),
   pre:async(job)=>hagMeet(job),
   after:async(j,res,st)=>{if(res!=='win')return;j.flags.unmasked=1;bestiary('hag','killed');await say('','The mask comes off the leader. A stoat, sweating, very alive or very dead.');
@@ -135,7 +148,7 @@ async function woolDied(){const r=G.run;r.escort.alive=false;await say('','The w
  const c=r.contracts.find(x=>x.id==='wool');if(c){c.next='Failed. The guild will hear.';await payScreen('wool',{failed:true});await favor('town',-1)}r.escort=null}
 
 // ---- the Noonwife: hunt, at Hollin, at noon ----
-// her card (Creatures): HP 58 · DEX 16 · 60% · 1d4+2 · Wring (ignores armor) and The Question; no HP bar until Identified;
+// her card (Creatures): HP 58 · DEX 16 · 60% · 1d4+2 (retuned in TUNE above) · Wring (ignores armor) and The Question; no HP bar until Identified;
 // a blank face; no shadow; the noon bell ends noon after 12 rounds, a failed attempt, not a failed job
 FOE_AI.noon={async turn(e){const W=e.wring;
   if(W&&!W.dead&&!W.ko&&W.wrung){const d=rollDice('1d4+2');await bsay(`She wrings ${W.name}. ${d}, and no armor helps.`,1100);hurtMerc(W,d,e);return true}
@@ -167,7 +180,7 @@ JOB_SCRIPTS.noon={site:'hollin',
    out.push({id:'shimmer',spot:'k',title:'THE SHIMMER',opts:[{skill:'Search',min:0,verb:'LOOK',roll:false,run:async()=>{await say('',RLT('CR-NOON-SIGN-3'))}}]})}
   return out},
  fights(ch,job){if(ch!=='hollin-field')return[];return[{id:'noonwife',spot:'F',r:3,plate:'??? L3 ☠☠☠',show:[],
-  foes:()=>{const hp=Math.round(58*(1-Math.min(.4,job.hpOff)));return[{name:'The Noonwife',base:'The Noonwife',kind:'Unnatural',lvl:3,hp,dex:16,hit:60,dmg:'1d4+2',sprite:'noonwife',faceless:true,target:true,known:!!(ledger().bestiary.noonwife||{pieces:{}}).pieces.identified,ai:'noon',horror:{tier:'Disturbing',id:'noonwife'},bestiary:'noonwife',weakLine:'Keep her talking until the noon bell.',remedy:null,backfire:'coldiron'}]},
+  foes:()=>{const T=TUNE.noon,hp=Math.round(T.hp*(1-Math.min(.4,job.hpOff)));return[{name:'The Noonwife',base:'The Noonwife',kind:'Unnatural',lvl:3,hp,dex:T.dex,hit:T.hit,dmg:T.dmg,sprite:'noonwife',faceless:true,target:true,known:!!(ledger().bestiary.noonwife||{pieces:{}}).pieces.identified,ai:'noon',horror:{tier:'Disturbing',id:'noonwife'},bestiary:'noonwife',weakLine:'Keep her talking until the noon bell.',remedy:null,backfire:'coldiron'}]},
   o:()=>({target:true,countdown:{label:'NOON BELL',n:12,end:'The noon bell rings. She is gone from the field, and the field is quiet until tomorrow.'},noQuestion:!!job.noQuestion,
    mercPre:noonMerc,extraMoves:m=>[{label:'Hold up iron',right:'tale 3',run:async(mm)=>{await bsay(RLT('ST-NOON-LAUGH'),1500);sortTale('noonwife',3)}}],
    onStart:async()=>{await bsay('A tall shape in white stands up in the rye. It casts no shadow.',1500)}}),
@@ -176,7 +189,7 @@ JOB_SCRIPTS.noon={site:'hollin',
    await takeProof('noonwife','Her headcloth',true);j.resolved=true;await payScreen('noon',{});G.run.job=null}}]}};
 
 // ---- Severa the owl: beast job, quick job, at Sallow End ----
-// HP 20 · DEX 18 · 55% · 1d4+1 · Tough, Lurker, Skittish · Carry off (the smallest merc) · Silent wing at night · a quirk
+// HP 20 · DEX 18 · 55% · 1d4+1 (retuned in TUNE above) · Tough, Lurker, Skittish · Carry off (the smallest merc) · Silent wing at night · a quirk
 FOE_AI.owl={async turn(e){const c=e.carry;
   if(c&&!c.dead){c.carried=false;e.carry=null;if(e.hitSinceLift){await bsay(`Severa lets ${c.name} go short of the rafters.`,900);return true}
    const d=rollDice(Bt.o.rafters?'1d3':'1d6');await bsay(`Severa drops ${c.name}. ${d}.`,1100);hurtMerc(c,d,e);return true}
@@ -196,7 +209,7 @@ JOB_SCRIPTS.owl={site:'sallow',
   return out},
  fights(){return[]}};
 async function owlFight(job,when){const night=when==='night';
- const sev={name:'Severa',base:'Severa',kind:'Beast',lvl:3,hp:20,dex:18,hit:55,dmg:'1d4+1',sprite:'severa',nerve:'Skittish',lurker:night,silent:night,ai:'owl',onHurt:true,fits:['Old','Maneater'],bestiary:'severa'};
+ const T=TUNE.owl,sev={name:'Severa',base:'Severa',kind:'Beast',lvl:3,hp:T.hp,dex:T.dex,hit:T.hit,dmg:night?T.night.dmg:T.dmg,sprite:'severa',nerve:night?T.night.nerve:'Skittish',lurker:night,silent:night,ai:'owl',onHurt:true,fits:['Old','Maneater'],bestiary:'severa'};
  const res=await battle([sev],{bg:night?'night':'dusk',stunFirst:!night,rafters:!night,mercPre:owlMerc,setFight:true});
  if(res==='lose'){await wipe();return}
  if(res!=='win'||(G.lastStats.fled||[]).includes('Severa')){job.next='She flew. She will be back tomorrow night.';G.run.day++;await eatDay();job.used.loft=undefined;job.used.parents=undefined;await say('','Severa is gone into the dark. She\'ll come back tomorrow night, and the job isn\'t done.');return}
@@ -205,11 +218,11 @@ async function owlFight(job,when){const night=when==='night';
  job.resolved=true;await payScreen('owl',{});G.run.job=null}
 
 // ---- the Counter: hunt, at Crookback, overcast ----
-// HP 48 · DEX 18 · 65% · 1d6+2 · Frenzy (two attacks on the loudest merc) · Burrow · a blank face; it comes to the loudest
+// HP 48 · DEX 18 · 65% · 1d6+2 (retuned in TUNE above) · Frenzy (two attacks on the loudest merc) · Burrow · a blank face; it comes to the loudest
 // place on the site: the first Loud action, or the pit if nothing is Loud
 FOE_AI.counter={async turn(e){
   if(e.burrowed){e.burrowed=false;await bsay('The ground opens beside '+loudest(e).name+'.',1000);await foeAttack(e,loudest(e));return true}
-  if(!e.burrowedOnce&&R_.die(4)===1){e.burrowed=true;e.burrowedOnce=true;await bsay('It goes into the ground.',1000);return true}
+  if(!e.burrowedOnce&&R_.die(TUNE.counter.burrow)===1){e.burrowed=true;e.burrowedOnce=true;await bsay('It goes into the ground.',1000);return true}
   e.burrowedOnce=false;const t=loudest(e);if(!t)return true;await bsay('It goes for the loudest of you.',800);await foeAttack(e,t);if(!t.ko&&!t.dead)await foeAttack(e,loudest(e));return true}};
 function loudest(e){const up=party.filter(m=>!m.dead&&!m.ko);return up.find(m=>m===Bt.loudest)||(e.lastHurt&&up.includes(e.lastHurt)?e.lastHurt:up[R_.die(up.length)-1])}
 JOB_SCRIPTS.counter={site:'crook',
@@ -232,7 +245,7 @@ JOB_SCRIPTS.counter={site:'crook',
   if(ch==='crook-ruin')out.push({id:'seed',spot:'e',title:"THE APOTHECARY'S RUIN",line:'ST-COUNT-SEED',opts:[{skill:'Search',min:0,verb:'SPILL THE SEED',roll:false,run:async()=>{job.flags.seed=1;await say('','You spill it in a long trail. The tale says it has to stop and count.')}}]});
   return out},
  fights(ch,job){if(ch!=='crook-ditch')return[];return[{id:'counter-pit',spot:'F',r:1,plate:'??? L3 ☠☠☠',show:[],when:j=>!j.fights.counter&&!j.flags.coming,foes:()=>counterFoes(job),o:()=>counterO(job),pre:async()=>{},after:async(j,res)=>counterAfter(j,res)}]}};
-function counterFoes(job){const hp=Math.round(48*(1-Math.min(.4,job.hpOff)));return[{name:'The Counter',base:'The Counter',kind:'Unnatural',lvl:3,hp,dex:18,hit:65,dmg:'1d6+2',sprite:'counter',faceless:true,target:true,ai:'counter',horror:{tier:'Disturbing',id:'counter'},bestiary:'counter',known:!!(ledger().bestiary.counter||{pieces:{}}).pieces.identified,weakLine:'It hunts by sound. The silent are safe.'}]}
+function counterFoes(job){const T=TUNE.counter,hp=Math.round(T.hp*(1-Math.min(.4,job.hpOff)));return[{name:'The Counter',base:'The Counter',kind:'Unnatural',lvl:3,hp,dex:T.dex,hit:T.hit,dmg:T.dmg,sprite:'counter',faceless:true,target:true,ai:'counter',horror:{tier:'Disturbing',id:'counter'},bestiary:'counter',known:!!(ledger().bestiary.counter||{pieces:{}}).pieces.identified,weakLine:'It hunts by sound. The silent are safe.'}]}
 function counterO(job){return{target:true,stunFirst:!!job.flags.muffled,foesFirstBonus:job.flags.seed?20:0,onStart:async()=>{if(job.flags.seed){await bsay('It followed the seed trail straight to you. It eats as it comes.',1400);sortTale('counter',1)}}}}
 async function counterFight(job){const res=await battle(counterFoes(job),counterO(job));if(res==='lose'){await wipe();return}job.fights.counter=res;await counterAfter(job,res)}
 async function counterAfter(job,res){job.fights.counter=res;if(res!=='win')return;bestiary('counter','killed',{allTales:{1:'legend',2:'legend',3:'true'}});await say('',RLT('CR-COUNT-UNDER'));

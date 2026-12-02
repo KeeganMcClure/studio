@@ -1,5 +1,6 @@
 // Life After: the title, a new world, the survivor builder, the party card, saves and the save code (spec 001),
-// and the town: two sections, the clock, day and night, searching and locks (spec 002, part B). window.LAG.
+// and the town: two sections, the clock, day and night, searching and locks, the Bag (src/bag.js) and the Notebook
+// (src/notebook.js) (spec 002, part B). window.LAG.
 (function () {
   var P = LA.P, R = LA.R, D = LAD, U = LAU;
   var F8 = U.F8, F16 = U.F16, F12 = U.F12;
@@ -8,7 +9,7 @@
   U.g = g;
 
   // ================= saves (studio-bible/saves.md; spec 001, 8) =================
-  var VERSION = 2;
+  var VERSION = 3;
   var key = function (k) { return Studio.savePrefix('la.') + k; };   // dev.la.* on the Dev shelf
   var store = {
     get: function (k, d) { try { var v = localStorage.getItem(key(k)); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -25,6 +26,16 @@
         run.v = 2; delete run.map; run.town = null; run.clock = { day: 1, min: 7 * 60 }; run.season = run.startSeason;
         // the job's flashlight comes with batteries in it
         if (run.surv && run.surv.bag) run.surv.bag.items.forEach(function (it) { if (it.id === 'flashlight' && it.charge == null) it.charge = 480; });
+      }
+      return { run: run, record: o.record };
+    },
+    // 3 (part B, the Bag): dropped items lie in piles, a torch can be lit, and the first weapon you carry is in your hand
+    3: function (o) {
+      var run = o.run;
+      if (run) {
+        run.v = 3;
+        if (run.town) { run.town.piles = run.town.piles || {}; run.town.torch = false; }
+        if (run.surv && run.surv.bag) { var w = run.surv.bag.items.filter(function (it) { return LAI.ITEMS[it.id] && LAI.ITEMS[it.id].kind === 'weapon'; })[0]; if (w && !run.surv.bag.items.some(function (it) { return it.hand; })) w.hand = 1; }
       }
       return { run: run, record: o.record };
     }
@@ -210,8 +221,10 @@
     // the bag (Part B fills in the rest): pockets, and a bag from the job worn straight away
     var pockets = 4 + (B.good.indexOf('strongBack') >= 0 ? 2 : 0) - (B.bad.indexOf('badBack') >= 0 ? 2 : 0), worn = null, items = [];
     j.items.forEach(function (it) { if (D.ITEMS[it[0]].bag && !worn) worn = it[0]; else items.push(it[0] === 'flashlight' ? { id: it[0], n: it[1], charge: 480 } : { id: it[0], n: it[1] }); });
+    // the job's weapon starts in your hand (mockup 07: In hand)
+    var wpn = items.filter(function (it) { return D.ITEMS[it.id].kind === 'weapon'; })[0]; if (wpn) wpn.hand = 1;
     S.run = {
-      v: 2, seed: seed, typedSeed: !!W0.typed, preset: W0.preset, seasonPick: W0.season, season: season, startSeason: season,
+      v: 3, seed: seed, typedSeed: !!W0.typed, preset: W0.preset, seasonPick: W0.season, season: season, startSeason: season,
       clock: { day: 1, min: 7 * 60 },
       surv: {
         name: B.name, job: B.job, template: B.template, skills: sk, uses: uses, free: Object.assign({}, B.free),
@@ -498,7 +511,7 @@
   function newTown() {
     var T0 = town(), w = T0.houses.wake, sv = S.run.surv;
     S.run.town = { sec: 'houses', inside: w.place, x: w.x, y: w.y, dir: 'down', spots: {}, locks: {}, bike: null, marks: {}, seen: {}, seenPlaces: {},
-      roads: { strip: sv.job === 'trucker' || hasItem('roadmap') }, flash: false, woke: false };
+      roads: { strip: sv.job === 'trucker' || hasItem('roadmap') }, flash: false, torch: false, piles: {}, woke: false };
   }
   var seenBits = {};
   function bits(id) {
@@ -569,6 +582,12 @@
         if (fl.charge <= 0) { if (takeOne('batteriesD')) { fl.charge = 480; U.toast('New batteries in the flashlight.'); } else { S.run.town.flash = false; U.toast('The flashlight died.'); break; } }
       }
     }
+    // a lit torch burns down: 2 hours, then it's gone
+    if (S.run.town && S.run.town.torch) {
+      var tc = bag().items.filter(function (it) { return it.id === 'torch' && it.lit; })[0];
+      if (!tc) S.run.town.torch = false;
+      else { tc.charge = (tc.charge == null ? IT.torch.burn : tc.charge) - min; if (tc.charge <= 0) { bag().items.splice(bag().items.indexOf(tc), 1); S.run.town.torch = false; U.toast('The torch burns out.'); } }
+    }
     if (wasLight && darkness() > 0.05) note('dusk');
   }
   function newDay() {
@@ -578,6 +597,11 @@
     bag().items.forEach(function (it) { var d = IT[it.id]; if (d.keeps && it.made != null && c.day - it.made >= d.keeps) { it.id = 'spoiled'; delete it.made; } });
   }
   function takeOne(id) { var b = bag(); for (var i = 0; i < b.items.length; i++) if (b.items[i].id === id) { if (--b.items[i].n <= 0) b.items.splice(i, 1); return true; } return false; }
+  // ---- piles (spec 002, 8): what you drop stays on that tile, in this section or inside this place ----
+  function pileKey(x, y) { var t = S.run.town; return t.sec + ':' + t.inside + ':' + x + ':' + y; }
+  function pileAt(x, y) { var p = S.run.town.piles[pileKey(x, y)]; return p && p.length ? p : null; }
+  function dropItem(it) { var t = S.run.town, k = pileKey(me.x, me.y); (t.piles[k] = t.piles[k] || []).push(it); }
+  function openPile(x, y) { var p = pileAt(x, y); if (!p) return false; lootSt = { list: p, title: 'ON THE GROUND', sel: 0, pile: pileKey(x, y) }; return true; }
   function clockText(m) { var hh = Math.floor(m / 60), mm = m % 60; return ((hh + 11) % 12 + 1) + ':' + (mm < 10 ? '0' : '') + mm + (hh < 12 ? ' AM' : ' PM'); }
   function trait(id) { var t = S.run.surv.traits; return t.good.indexOf(id) >= 0 || t.bad.indexOf(id) >= 0; }
   function halve(min, why) { return why ? Math.ceil(min / 2) : min; }
@@ -645,7 +669,7 @@
   function vision() { return trait('nightOwl') ? 6 : trait('nearsighted') ? 2 : 4; }
   function lookAround() {
     var t = S.run.town; if (t.inside >= 0) return;
-    var k = darkness(), r = k > 0.5 ? vision() : 0;
+    var k = darkness(), r = k > 0.5 ? (t.torch ? Math.max(6, vision()) : vision()) : 0;
     if (!r) { for (var y = t.y - 8; y <= t.y + 8; y++) for (var x = t.x - 8; x <= t.x + 8; x++) see(x, y); return; }
     for (var y2 = t.y - r; y2 <= t.y + r; y2++) for (var x2 = t.x - r; x2 <= t.x + r; x2++) if ((x2 - t.x) * (x2 - t.x) + (y2 - t.y) * (y2 - t.y) <= r * r + 1) see(x2, y2);
     if (t.flash) { var d = StudioMove.DIRS[t.dir]; for (var s = 1; s <= 7; s++) for (var w = -Math.floor(s / 2); w <= Math.floor(s / 2); w++) see(t.x + d[0] * s + d[1] * w, t.y + d[1] * s + d[0] * w); }
@@ -691,22 +715,23 @@
       save();
       if (!t.spots[s.id].length) { U.toast(s.kind === 'body' ? 'Nothing on them.' : 'Nothing in the ' + s.name.toLowerCase() + '.'); return; }
     } else if (!t.spots[s.id].length) { U.toast(s.kind === 'body' ? 'You already searched them.' : 'The ' + s.name.toLowerCase() + ' is empty.'); return; }
-    lootSt = { si: si, sel: 0 };
+    lootSt = { list: t.spots[s.id], title: s.name.toUpperCase(), sel: 0 };
   }
   function itemLabel(it) { var d = IT[it.id]; return (it.name || d.name) + (it.n > 1 ? ' ×' + it.n : '') + (it.w != null ? ' (' + Math.max(0, Math.round(it.w)) + '%)' : ''); }
-  function take(si, idx) {
-    var Sx = sec(), s = Sx.spots[si], list = S.run.town.spots[s.id], it = list[idx];
+  function take(list, idx) {
+    var Sx = sec(), it = list[idx];
     var n = give(it);
     if (!n) { U.toast('No room in your bag.'); note('full'); return false; }
     it.n -= n; if (it.n <= 0) list.splice(idx, 1);
+    for (var pk in S.run.town.piles) if (!S.run.town.piles[pk].length) delete S.run.town.piles[pk];
     else { U.toast('No room for the rest.'); note('full'); }
     if (it.id === 'carkeys' && n) U.toast('The keys go with the ' + Sx.props[it.car].label + '.');
     save(); return true;
   }
   function lootItems() {
-    var Sx = sec(), s = Sx.spots[lootSt.si], list = S.run.town.spots[s.id], out = [];
-    list.forEach(function (it, i) { out.push({ lines: [itemLabel(it)], a: function () { take(lootSt.si, i); if (!list.length) lootSt = null; } }); });
-    out.push({ lines: ['Take all'], red: true, a: function () { for (var i = list.length - 1; i >= 0; i--) if (!take(lootSt.si, i)) break; if (!list.length) lootSt = null; } });
+    var list = lootSt.list, out = [];
+    list.forEach(function (it, i) { out.push({ lines: [itemLabel(it)], a: function () { take(list, i); if (!list.length) lootSt = null; } }); });
+    out.push({ lines: ['Take all'], red: true, a: function () { for (var i = list.length - 1; i >= 0; i--) if (!take(list, i)) break; if (!list.length) lootSt = null; } });
     out.push({ lines: ['Leave'], a: function () { lootSt = null; } });
     return out;
   }
@@ -748,22 +773,28 @@
   // ---- A on the map: search, open a lock, take the bike ----
   function act() {
     var t = S.run.town, Sx = sec(), p = here(), a = StudioMove.ahead(me), ax = a[0], ay = a[1];
+    if (openPile(ax, ay)) return;
+    if (!actAhead(t, Sx, p, ax, ay)) openPile(me.x, me.y);
+  }
+  // what's on the tile ahead: a bike, a search spot, a locked door. False when there's nothing there to do.
+  function actAhead(t, Sx, p, ax, ay) {
     if (p) {
-      var ins = p.inside; if (ax < 0 || ay < 0 || ax >= ins.W || ay >= ins.H) return;
+      var ins = p.inside; if (ax < 0 || ay < 0 || ax >= ins.W || ay >= ins.H) return false;
       var k = ay * ins.W + ax;
       if (bikeAt(p, ax, ay)) {
-        if (t.bike) { U.toast('Your bike. Ride it from the edge of town.'); return; }
+        if (t.bike) { U.toast('Your bike. Ride it from the edge of town.'); return true; }
         ask('Take the bike? You ride it between sections, and it waits where you leave it.', function () { t.bike = { sec: t.sec, place: p.id, taken: true }; U.toast('The bike is yours. Ride it from the edge of town.'); save(); }, 'Take it');
-        return;
+        return true;
       }
-      if (ins.spotAt[k]) { search(ins.spotAt[k] - 1); return; }
-      if (ins.doorAt[k]) { var L = ins.doors[ins.doorAt[k] - 1].lock; if (L >= 0 && !t.locks[Sx.locks[L].id]) lockMenu(L); }
-      return;
+      if (ins.spotAt[k]) { search(ins.spotAt[k] - 1); return true; }
+      if (ins.doorAt[k]) { var L = ins.doors[ins.doorAt[k] - 1].lock; if (L >= 0 && !t.locks[Sx.locks[L].id]) { lockMenu(L); return true; } }
+      return false;
     }
-    if (ax < 0 || ay < 0 || ax >= 60 || ay >= 60) return;
+    if (ax < 0 || ay < 0 || ax >= 60 || ay >= 60) return false;
     var k2 = ay * 60 + ax;
-    if (Sx.spotAt[k2]) { search(Sx.spotAt[k2] - 1); return; }
-    if (Sx.doorAt[k2]) { var pl = Sx.places[Sx.doorAt[k2] - 1]; if (pl.lock >= 0 && !t.locks[Sx.locks[pl.lock].id]) lockMenu(pl.lock); }
+    if (Sx.spotAt[k2]) { search(Sx.spotAt[k2] - 1); return true; }
+    if (Sx.doorAt[k2]) { var pl = Sx.places[Sx.doorAt[k2] - 1]; if (pl.lock >= 0 && !t.locks[Sx.locks[pl.lock].id]) { lockMenu(pl.lock); return true; } }
+    return false;
   }
 
   // ---- ambient life: a stray dog, crows on the poles, litter on the wind (art-style.md, Maps are alive) ----
@@ -846,6 +877,7 @@
         var key = Sx.id + p.id; if (!insideCache[key]) insideCache[key] = LA.insideMap(Sx, p);
         mw = p.inside.W * T; mh = p.inside.H * T; cam = camFor(mw, mh); ox = -cam[0]; oy = -cam[1];
         g.drawImage(insideCache[key], ox, oy);
+        drawPiles(ox, oy, null);
         if (p.bike && bikeAt(p, p.bike.x, p.bike.y)) drawBike(ox + p.bike.x * T, oy + p.bike.y * T);
         drawMe(ox, oy);
       } else {
@@ -856,7 +888,7 @@
       }
       // night (spec 002, 5): dark but readable, with pools of light at the neon, your own few tiles and the flashlight
       if (k > 0) {
-        var cxp = ox + me.px + 8, cyp = oy + me.py + 4, pools = [[cxp, cyp, (vision() + 0.5) * T]], cones = [];
+        var cxp = ox + me.px + 8, cyp = oy + me.py + 4, pools = [[cxp, cyp, ((t.torch ? Math.max(6, vision()) : vision()) + 0.5) * T]], cones = [];
         if (t.flash) { var ang = { right: 0, down: Math.PI / 2, left: Math.PI, up: -Math.PI / 2 }[me.dir]; cones.push([cxp, cyp, ang, 7.5 * T, 0.42]); }
         if (!p) Sx.props.forEach(function (q) { if (q.k === 'sign') pools.push([ox + q.x * T + 8, oy + q.y * T - 50, 34]); });
         if (!p) Sx.neon.forEach(function (n, i) { if (i && Math.abs(Sx.neon[i - 1].y - n.y) < 40 && Math.abs(Sx.neon[i - 1].x - n.x) < 60) return; pools.push([ox + n.x + 20, oy + n.y + 6, 30]); });
@@ -878,7 +910,7 @@
       var hh2 = LA.hud(g, W, { portrait: portraitOf(sv, moodOf(n)), food: n.hunger, hp: n.health, rest: n.sleep, san: n.san, day: S.run.clock.day, clock: clockText(S.run.clock.min), season: S.run.season.toUpperCase(), seasonCol: { Spring: '#8aa850', Summer: '#c8a050', Fall: '#c87a3a', Winter: '#a8c4d0' }[S.run.season] });
       g.font = F12; var tab = (p ? p.name : Sx.name).toUpperCase(), tw = g.measureText(tab).width + 8;
       R(g, '#14181a', 3, hh2 + 1, tw, 11); R(g, '#4e5854', 3, hh2 + 11, tw, 1); U.text(tab, 7, hh2 + 1, F12, P.dim);
-      if (t.flash) { R(g, '#14181a', tw + 5, hh2 + 1, 40, 11); U.text('LIGHT ON', tw + 9, hh2 + 1, F12, P.warm); }
+      if (t.flash || t.torch) { R(g, '#14181a', tw + 5, hh2 + 1, 40, 11); U.text(t.torch ? 'TORCH LIT' : 'LIGHT ON', tw + 9, hh2 + 1, F12, P.warm); }
       U.hit(0, 0, W, H, function (x, y) { tapWalk(x - ox, y - oy); });
       if (lootSt) drawLoot();
       if (mapNote) { U.narrate(mapNote); U.hit(0, 0, W, H, function () { closeNote(); }); }
@@ -891,8 +923,8 @@
       if (k === 'start') { mapMenu = 'menu'; menuSt.sel = 0; mv.held = []; return; }
       if (k === 'select') { U.toast("No one's with you."); return; }
       if (k === 'a' && !me.mv) { act(); return; }
-      // the bag and map screens are still to be drawn (bible, Screens): a short line for now
-      if (k === 'l') { U.toast('Bag: ' + used() + ' of ' + cap() + ' slots used' + (bag().worn ? ', wearing a ' + IT[bag().worn].name.toLowerCase() : ', pockets only') + '.'); return; }
+      // L opens the bag and stops the clock (spec 002, 8); the map screen (R) is still a short line for now
+      if (k === 'l') { mv.held = []; go('bag', 'bag'); return; }
       if (k === 'r') { var Sx = sec(), tt = S.run.town, seenN = Sx.places.filter(function (q) { return tt.seenPlaces[q.id]; }).length, lootN = Sx.places.filter(function (q) { return tt.marks[q.id] === 'looted'; }).length; U.toast(Sx.name + ': ' + seenN + ' places found, ' + lootN + ' looted.'); return; }
     },
     hold: function (dir, on) { if (mapMenu || mapNote || lootSt || S.ask) { mv.held = []; return; } mv.held = StudioMove.hold(mv.held, dir, on); }
@@ -916,6 +948,7 @@
       list.push({ y: q.y * T + T, f: function () { LA.townProp(g, Sx, q, sx, sy, now, { night: k > 0.5, season: S.run.season, flick: q.text === 'MOTEL' ? flick.on : 1, flickVac: flick.vac }); } });
     });
     var b = t.bike; if (b && b.x != null && b.sec === t.sec) list.push({ y: b.y * T + T, f: function () { drawBike(ox + b.x * T, oy + b.y * T); } });
+    drawPiles(ox, oy, list);
     var d = L.dog; list.push({ y: d.py + T, f: function () { LA.dog(g, ox + d.px + 1, oy + d.py + 14, d.flip, d.mv ? Math.floor(d.f / 4) : (d.f >> 4) % 6 < 3 ? 0 : 4); } });
     list.push({ y: me.py + T + 0.5, f: function () { drawMe(ox, oy); } });
     list.sort(function (a, b2) { return a.y - b2.y; }).forEach(function (e) { e.f(); });
@@ -926,12 +959,26 @@
     }
     L.crows.forEach(function (c) { LA.crow(g, ox + c.x, oy + c.y, c.fly ? Math.floor(c.fly / 6) : c.f, !!c.fly); });
   }
-  // usable things glow cyan (bible, Art): unsearched spots, doors to places not yet looted, a locked lock
+  // piles of dropped things: the top item's icon on the tile, on its shadow. list: draw back to front with the props
+  function drawPiles(ox, oy, list) {
+    var t = S.run.town, pre = t.sec + ':' + t.inside + ':';
+    for (var key in t.piles) {
+      if (key.indexOf(pre) !== 0 || !t.piles[key].length) continue;
+      var xy = key.slice(pre.length).split(':'), x = +xy[0], y = +xy[1], top = t.piles[key][t.piles[key].length - 1];
+      (function (x, y, id) {
+        var f = function () { var sx = ox + x * T - 2, sy = oy + y * T - 5; LA.shadow(g, sx + 10, sy + 18, 7, 0.3); LAIC.draw(g, id, sx, sy); };
+        if (list) list.push({ y: y * T + T - 1, f: f }); else f();
+      })(x, y, top.id);
+    }
+  }
+  // usable things glow cyan (bible, Art): unsearched spots, doors to places not yet looted, a locked lock, piles
   function drawGlows(Sx, p, ox, oy, now, k) {
     var t = S.run.town, a = (k > 0.5 ? 0.85 : 0.55) + 0.25 * Math.sin(now / 300), seeR = k > 0.5 ? (vision() + 3) * T : 1e9;
     var near = function (x, y) { var dx = x - me.px, dy = y - me.py; return dx * dx + dy * dy <= seeR * seeR; };
     g.strokeStyle = 'rgba(63,240,232,' + a.toFixed(2) + ')'; g.lineWidth = 1;
     var box2 = function (x, y, w, h) { g.strokeRect(Math.round(x) + 0.5, Math.round(y) + 0.5, w - 1, h - 1); };
+    var pre = t.sec + ':' + t.inside + ':';
+    for (var pk in t.piles) if (pk.indexOf(pre) === 0 && t.piles[pk].length) { var xy = pk.slice(pre.length).split(':'); if (near(+xy[0] * T, +xy[1] * T)) box2(ox + xy[0] * T, oy + xy[1] * T, T, T); }
     if (p) {
       p.spots.forEach(function (si) { var s = Sx.spots[si]; if (t.spots[s.id] && !t.spots[s.id].length) return; if (t.spots[s.id] && t.spots[s.id].length) return; box2(ox + s.x * T, oy + s.y * T - (s.y < 2 ? 0 : 2), s.w * T, s.h * T + 2); });
       p.inside.doors.forEach(function (d) { if (d.lock >= 0 && !t.locks[Sx.locks[d.lock].id]) box2(ox + d.x * T + 1, oy + d.y * T, 14, T); });
@@ -971,16 +1018,17 @@
   }
   // what you found: take one, take all, or leave (spec 002, 6), on the cardboard surface
   function drawLoot() {
-    var Sx = sec(), s = Sx.spots[lootSt.si], items = lootItems(), h = Math.min(U.H - 90, items.length * 23 + 12), w = U.W - 16;
+    var items = lootItems(), h = Math.min(U.H - 90, items.length * 23 + 12), w = U.W - 16;
     R(g, 'rgba(8,10,12,.5)', 0, 0, U.W, U.H);
     U.hit(0, 0, U.W, U.H, function () { lootSt = null; });
     var y = Math.max(TOP + 4, U.H - h - 32);
-    R(g, P.card, 8, y - 14, w, 14); U.text(s.name.toUpperCase(), 13, y - 11, F8, P.warm);
+    R(g, P.card, 8, y - 14, w, 14); U.text(lootSt.title, 13, y - 11, F8, P.warm);
     var room = cap() - used(); U.text(room + ' slot' + (room === 1 ? '' : 's') + ' free', 8 + w - 4 - U.width(room + ' slots free', F12), y - 14, F12, P.dim);
     U.list({ x: 8, y: y, w: w, h: h }, items, lootSt);
     U.help('A take   B leave');
   }
-  // the Start menu (spec 002, Wiring): Party, Wait, Save code, Quit to title; the notebook waits for its screen
+  // the Start menu (spec 002, Wiring): Party, Notebook, Wait, Save code, Quit to title.
+  // The flashlight is turned on and off in the Bag (spec 002, 5).
   function menuItems() {
     if (mapMenu === 'code') return [
       { lines: ['Export'], a: function () { save(); typeIn({ title: 'EXPORT', text: 'Copy this code and keep it somewhere safe. Import it to get this world back.', area: true, readonly: true, copy: true, value: exportCode() }); } },
@@ -992,11 +1040,9 @@
     ];
     var out = [
       { lines: ['Party'], a: function () { mapMenu = null; go('party'); } },
+      { lines: ['Notebook'], a: function () { mapMenu = null; go('notebook', 'notes'); } },
       { lines: ['Wait'], a: function () { mapMenu = 'wait'; waitSt.sel = 0; } }
     ];
-    // a stand-in until the bag screen (L) is drawn: the flashlight is turned on and off from here
-    var fl = bag().items.filter(function (it) { return it.id === 'flashlight'; })[0];
-    if (fl) out.push({ lines: ['Flashlight'], value: S.run.town.flash ? 'On' : 'Off', a: function () { toggleLight(); } });
     out.push({ lines: ['Save code'], a: function () { mapMenu = 'code'; codeSt.sel = 0; } });
     out.push({ lines: ['Quit to title'], a: function () { save(); mapMenu = null; go('title'); } });
     return out;
@@ -1006,7 +1052,15 @@
     if (!fl) return;
     if (t.flash) { t.flash = false; save(); return; }
     if (!(fl.charge > 0)) { if (takeOne('batteriesD')) fl.charge = 480; else { U.toast('No batteries.'); return; } }
+    setLight('torch', false);
     t.flash = true; lookAround(); save();
+  }
+  // one light at a time: lighting one puts the other out
+  function setLight(which, on) {
+    var t = S.run.town;
+    if (which === 'torch') { t.torch = on; if (on) t.flash = false; else bag().items.forEach(function (it) { delete it.lit; }); }
+    else { t.flash = on; if (on) { t.torch = false; bag().items.forEach(function (it) { delete it.lit; }); } }
+    lookAround();
   }
   function drawMapMenu() {
     var items = menuItems(), st = mapMenu === 'code' ? codeSt : mapMenu === 'wait' ? waitSt : menuSt, h = items.length * 23 + 10, w = mapMenu === 'wait' ? 140 : 124;
@@ -1020,6 +1074,23 @@
     if (k === 'b' || k === 'start') { mapMenu = mapMenu === 'menu' ? null : 'menu'; return; }
     U.listPress(k, menuItems(), st);
   }
+
+  // ================= THE BAG (L) and its Recipes page (src/bag.js; spec 002, 8 to 10) =================
+  var C = {
+    run: function () { return S.run; }, bag: bag, count: count, has: hasItem, give: give, used: used, cap: cap, slow: slow,
+    pass: function (m) { pass(m); }, save: save, halve: halve, trait: trait, clockText: clockText, go: go,
+    takeItem: function (it) { var b = bag(), i = b.items.indexOf(it); if (i >= 0 && --it.n <= 0) b.items.splice(i, 1); },
+    dropItem: function (it) { dropItem(it); },
+    choose: function (text, choices, sel) { S.ask = { text: text, sel: sel || 0, choices: choices }; },
+    closeAsk: function () { S.ask = null; },
+    carLabel: function (it) { return (it.name || 'Car keys: car').replace(/^Car keys: /, ''); },
+    lights: function () { var t = S.run.town; return { flash: t.flash, torch: t.torch, set: setLight, toggleFlash: toggleLight }; }
+  };
+  var BAG = LAS.bag(C);
+  screens.bag = BAG.screen;
+  // the Notebook (Start → Notebook): Notes and the same Recipes page (src/notebook.js; spec 002, 11)
+  var BOOK = LAS.notebook(C);
+  screens.notebook = BOOK.screen;
 
   // ================= THE PARTY CARD (spec 001, 6; ui.md, Party menu, one fixed lead) =================
   var plist = StudioParty.list({
@@ -1124,7 +1195,7 @@
       scr: function () { return S.scr; }, go: go, me: function () { return me; }, ask: function () { return S.ask; },
       menu: function () { return mapMenu; }, note: function () { return mapNote; }, loot: function () { return lootSt; },
       town: town, sec: sec, here: here, darkness: darkness, pass: pass, clockText: clockText, cap: cap, used: used, give: give,
-      seenTile: seenTile, vision: vision,
+      seenTile: seenTile, vision: vision, bag: function () { return BAG; }, book: function () { return BOOK; }, pileAt: pileAt, C: C,
       // the same moves the screens make, without walking every step: the checks use these to play a week fast
       act: {
         // stand on a tile (inside a place, or outside with inside = -1), charging 1 minute a step for steps taken

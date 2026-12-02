@@ -108,22 +108,13 @@
     var sl = coatArms ? Cc : (tk === 'flannel' ? [T.p[1], T.p[1], T.p[2]] : !Dr && T && T.s ? T.s : topR), aLit = bareArm ? sk[1] : sl[0], aSh = bareArm ? sk[2] : sl[2];
     if (tk === 'flannel' && !Cc) aLit = T.p[1];
     if (who === 'sarah' && arms === 'phone') { phoneArms(aLit, aSh, longS ? aLit : sk[1], longS ? aSh : sk[2]); return; }
-    if (arms === 'none') { mapExtras(who, D); return; }   // an action pose draws its own arms (poses.js, action-poses-v1)
+    if (arms === 'none') { mapExtras(who, D); return; }   // an action pose draws its own arms (poses.js)
     var n = g.aH - 1, sn = longS ? n : bareArm ? 0 : 3;
     R(g.aL, g.aY, 2, g.aH, C.o); R(g.aR, g.aY, 2, g.aH, C.o);
     if (sn) { R(g.aL, g.aY, 1, sn, aLit); R(g.aR + 1, g.aY, 1, sn, aSh); }
     if (sn < n) { R(g.aL, g.aY + sn, 1, n - sn, sk[1]); R(g.aR + 1, g.aY + sn, 1, n - sn, sk[2]); }
     R(g.aL, g.hY, 2, 2, sk[1]); R(g.aR, g.hY, 2, 2, sk[2]); R(g.nail[0], g.nail[1], 1, 1, g.nail[2]);
     mapExtras(who, D);
-  }
-  // what a reaching arm is painted in (action-poses-v1, Clothes follow the parts): the same sleeve rules as the arms above
-  function armInfo(D) {
-    var T = D.top, Dr = D.dress, Cc = D.coat, tk = Dr ? 'dress' : T ? T.kind : 'tee', topR = Dr || (T ? T.r : UNDER);
-    var coatArms = !!Cc && D.coatArms !== false, longS = coatArms || (Dr ? D.dressSleeve === 'long' : (T ? T.sleeve === 'long' : false) || tk === 'flannel' || tk === 'hoodie');
-    var bareArm = !coatArms && (Dr ? D.dressSleeve === 'none' : !!(T && T.sleeve === 'none'));
-    var sl = coatArms ? Cc : (tk === 'flannel' ? [T.p[1], T.p[1], T.p[2]] : !Dr && T && T.s ? T.s : topR), aLit = bareArm ? C.sk[1] : sl[0], aSh = bareArm ? C.sk[2] : sl[2];
-    if (tk === 'flannel' && !Cc) aLit = T.p[1];
-    return { lit: aLit, sh: aSh, longS: longS, bare: bareArm };
   }
   // glasses over the eyes, a scarf at the neck, a tote at her side (spec 002's extras, drawn small)
   function mapExtras(who, D) {
@@ -205,7 +196,7 @@
     R(8, 19, 4, 6, C.o); R(9, 20, 2, 4, '#5a4650'); R(9, 20, 2, 1, '#7a6670');                      // the phone's back, held upright
     R(8, 22, 1, 1, C.sk[1]); R(11, 22, 1, 1, C.sk[2]);                                             // fingers round its edges
   }
-  function keeganSprite(c, x, y, s, t, capOn, D, arms) {
+  function keeganSprite(c, x, y, s, t, capOn, D) {
     at(c, x, y, s);
     var KH = D ? D.H : C.kHair, bald = D && D.hair === 'bald', hat = D ? D.hat : null; if (D) capOn = !!hat;
     if (D && D.hair === 'crop' && !capOn) { E(10, 7, 8, 6, C.o); E(10, 7, 7, 5, KH[1]); }   // a short crop: a little more on top
@@ -220,7 +211,7 @@
     // beard
     R(3, 12, 14, 6, C.o); R(4, 18, 12, 1, C.o); R(4, 12, 12, 6, C.beard[1]); R(4, 12, 4, 3, C.beard[0]); R(12, 15, 3, 3, C.beard[2]);
     R(8, 15, 4, 1, '#b86a62'); R(10, 13, 1, 1, C.sk[2]);
-    if (D) { dressBody('keegan', D, arms === 'none' ? 'none' : null); return; }   // dressed from his Style outfit (spec 002, part F)
+    if (D) { dressBody('keegan', D, null); return; }   // dressed from his Style outfit (spec 002, part F)
     // flannel over a white tee
     R(2, 19, 16, 13, C.o);
     at(c, x, y, s); c.save(); c.beginPath(); c.rect(x + 3 * s, y + 19 * s, 14 * s, 12 * s); c.clip(); plaid(0, 19, 20, 13); c.restore();
@@ -364,7 +355,7 @@
     if (CACHE[k]) return CACHE[k];
     if (++CACHED > 600) { CACHE = {}; CACHED = 0; }   // a long session of restyling never grows without end
     var W = who === 'sarah' ? 20 : 22, H = who === 'sarah' ? 40 : 44, cv = canvas(W, H), c = cv.getContext('2d');
-    var drawIt = function (cc, DD) { if (who === 'sarah') sarahSprite(cc, 1, 2, 1, 0, false, look === 'orange' ? 'orange' : null, 'bun', arms, DD); else keeganSprite(cc, 1, 2, 1, 0, false, DD, arms); };
+    var drawIt = function (cc, DD) { if (who === 'sarah') sarahSprite(cc, 1, 2, 1, 0, false, look === 'orange' ? 'orange' : null, 'bun', arms, DD); else keeganSprite(cc, 1, 2, 1, 0, false, DD); };
     drawIt(c, D);
     // patterns (spec 002, part C): the outfit again with the patterned part in key colors, then the pattern over its pixels
     if (D && D.pats) D.pats.forEach(function (pt) { var kc = canvas(W, H); drawIt(kc.getContext('2d'), pt.D); SS.patternize(cv, kc, pt.name, pt.a, pt.b, 1); });
@@ -487,10 +478,25 @@
     c.fillStyle = look && look.k ? legWear(look).r[0] : K ? '#d2e2f0' : '#8aa6c8'; c.fillRect(7, b.hip, 6, 1);
     CACHE[k0] = k; return k;
   }
+  // what an action pose needs from the map drawing (poses.js): the dressed figure, the parts' places and colors
+  SS.SPR = { base: function (who, back, look, arms) { return base(who, back, look, arms); }, GEO: GEO, C: C, BODY: BODY, legWear: function (D) { return legWear(D); }, topRamp: function (D) { return topRamp(D); },
+    sleeve: function (D) { var T = D.top, Dr = D.dress, Cc = D.coat, tk = Dr ? 'dress' : T ? T.kind : 'tee', topR = Dr || (T ? T.r : UNDER), coatArms = !!Cc && D.coatArms !== false;
+      var longS = coatArms || (Dr ? D.dressSleeve === 'long' : (T ? T.sleeve === 'long' : false) || tk === 'flannel' || tk === 'hoodie'), bare = !coatArms && (Dr ? D.dressSleeve === 'none' : !!(T && T.sleeve === 'none'));
+      var sl = coatArms ? Cc : (tk === 'flannel' ? [T.p[1], T.p[1], T.p[2]] : !Dr && T && T.s ? T.s : topR); return { longS: longS, bare: bare, lit: bare ? C.sk[1] : sl[0], sh: bare ? C.sk[2] : sl[2] }; },
+    frontSit: function (who, look, arms) { return frontSit(who, look, arms); }, backSit: function (who, look) { return backSit(who, look); }, canvas: function (w, h) { return canvas(w, h); } };
   SS.sitImg = function (who, mode, look, arms) { return mode === 'back' ? backSit(who, look) : mode === 'low' ? lowSit(who, look, arms) : frontSit(who, look, arms); };
   SS.person = function (c, who, x, y, o) {
     o = o || {};
     if (SS.NEIGHBOR_INFO && SS.NEIGHBOR_INFO[who]) { SS.neighbor(c, who, x, y, o); return; }   // the neighbors (neighbors.js)
+    if (o.act && o.act.kind !== 'eat' && SS.poseImg) { // an action pose (poses.js): kneel, or one of the hugging pair
+      var pi = SS.poseImg(who, o.look, o.act);
+      if (pi) {
+        var pdx = Math.round(x - pi.width / 2 + (o.act.sx || 0)), pdy = Math.round(y - pi.height + 2);
+        c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); c.ellipse(x, y, 8, 3, 0, 0, 7); c.fill();
+        if (o.flip) { c.save(); c.translate(pdx + pi.width, pdy); c.scale(-1, 1); c.drawImage(pi, 0, 0); c.restore(); } else c.drawImage(pi, pdx, pdy);
+        SS.lastTop = pdy + 2 + (o.act.kind === 'kneel' ? SS.POSE_KNEEL : 0); return SS.lastTop;
+      }
+    }
     var pose = o.pose || 'stand', img;
     if (pose === 'lie') { // lying down: the drawing turned on its side, head toward the pillow
       img = posed(who, 'stand', false, o.look, o.arms);
@@ -501,7 +507,7 @@
     var sit = pose === 'sit';
     if (sit) { // x, y is the seat point; the floor under it is seatH lower on the screen (spec: sitting never taller than standing)
       var mode = o.sit || ((o.seatH || 0) < 9 ? 'low' : 'front'), b = BODY[who], floorY = y + (o.seatH || 0);
-      img = SS.sitImg(who, mode, o.look, o.arms);
+      img = (o.act && /^(eat|type|game)$/.test(o.act.kind) && SS.poseSit && SS.poseSit(who, mode, o.look, o.act)) || SS.sitImg(who, mode, o.look, o.arms);   // eating at the table (poses.js)
       // the hips at standing hip height over the floor, so the head is where it is when standing (never higher)
       var sdy = mode === 'low' ? Math.round(floorY - b.hip + 1) : Math.round(floorY + 2 - b.H + (mode === 'back' ? 0 : 0));
       var sdx = Math.round(x - img.width / 2);
@@ -658,20 +664,4 @@
   };
   SS.catSize = function (who, pose) { var i = catImg(who, pose || 'sit'); return [i.width, i.height]; };
   SS.drawSarahSprite = sarahSprite; SS.drawKeeganSprite = keeganSprite;
-  // a cat in an action pose (action-poses-v1): eyes shut (happy), the head leaning a pixel or two toward a hand, a lick
-  SS.catPose = function (c, who, x, y, o) {
-    o = o || {};
-    var K = CATS[who], rows = K.sit, pal = K.pal, w = rows[0].length, h = rows.length, lean = o.lean || 0, fl = o.flip ? -1 : 1, x0 = Math.round(x - w / 2);
-    c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); c.ellipse(x, y, w * .38, 3, 0, 0, 7); c.fill();
-    for (var j = 0; j < h; j++) for (var i = 0; i < w; i++) {
-      var ch = rows[j][i]; if (ch === '.' || !pal[ch]) continue;
-      if (o.happy && (ch === 'k' || ch === 'e' || ch === 'E')) ch = 'o';
-      var px = o.flip ? w - 1 - i : i, dx = j < 11 ? lean * fl : 0;   // the head leans; the body stays put
-      c.fillStyle = pal[ch]; c.fillRect(x0 + px + dx, Math.round(y - h + 1 + j), 1, 1);
-    }
-    if (o.lick) { c.fillStyle = '#e2828f'; c.fillRect(Math.round(x + lean * fl - 1), Math.round(y - h + 11), 2, 1); }
-    return { top: Math.round(y - h + 1), w: w, h: h };
-  };
-  // the parts the action poses (poses.js) build on: the same people, the same colors
-  SS.SPR = { C: C, GEO: GEO, BODY: BODY, base: base, legWear: legWear, armInfo: armInfo, cache: CACHE };
 })();

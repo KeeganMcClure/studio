@@ -1,457 +1,239 @@
-// Sarah's Sim action poses (bible, Homes and people, Action poses; mockups/action-poses-v1, approved Dec 2, 2026).
-// A Life action shows on the body, not only in a bubble. The people are the map sprites as sprites.js draws them, in whatever
-// Style outfit they wear (spec 002, part F), with only what the action needs redrawn: arms that reach (1 px of sleeve or skin
-// inside a dark outline, the sleeve color all the way down for long sleeves, hoodies and coats, 3 px for a tee, none for bare
-// arms), hands (2 x 2 skin), a kneel (one knee down, 4 px lower than standing), closed or happy eyes, a stronger blush, a head
-// that leans, and a foot that pops up behind for the kiss. Never taller: every pose stays inside the standing size.
-// Each pose has a front and a back drawing; the other two views are those flipped, like walking. Beats are the game's 4 a second.
+// Sarah's Sim: action poses, batch 1 (bible, Homes and people, Action poses; mockups/action-poses-v1, approved Dec 2).
+// A Life action shows on the body, not only in a bubble. Each pose starts from the map figure as the game draws it, in
+// whatever Style outfit they wear (sprites.js: the same figure with no arms), and redraws only what the action needs: arms
+// that reach (the sleeve color running down the arm, all of it for long sleeves, 3 px for a tee, none for bare arms), the
+// kneel, the eyes, a foot that pops. Never taller than standing. Each pose has a front and a back drawing; the other two
+// views are those flipped. The arm paths, the kneel and the hug's arms are ported from the mockup's drawing code.
+//   kneel (pet and treat a cat): one knee down, 4 px lower, the near hand reaching to the cat beside her
+//   hug and kiss: one picture of the pair: the far one faces you with closed eyes, the near one's back is to you, elbows out;
+//     the far one's forearms cross the near one's back, hands meeting in the middle (drawn over the near one: SS.hugHands)
+//   eat: the table sit with a fork going to the mouth, a chew between bites (SS.poseSit)
 (function () {
-  var KNEEL = 4, OX0 = 16, OY0 = 12, PW = 60, PH = 62;
-  var C, GEO;
-  function kit() { if (!C) { C = SS.SPR.C; GEO = SS.SPR.GEO; } }
-  var ctx, X, Y;
-  function at(c, x, y) { ctx = c; X = x; Y = y; }
-  function R(x, y, w, h, col) { ctx.fillStyle = col; ctx.fillRect(X + x, Y + y, w, h); }
-  function CLR(x, y, w, h) { ctx.clearRect(X + x, Y + y, w, h); }
-  function cv(w, h) { var k = document.createElement('canvas'); k.width = w; k.height = h; return k; }
-  function line8(x0, y0, x1, y1) { x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1); var p = [], dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1, err = dx + dy; for (;;) { p.push([x0, y0]); if (x0 === x1 && y0 === y1) break; var e2 = 2 * err; if (e2 >= dy) { err += dy; x0 += sx; } if (e2 <= dx) { err += dx; y0 += sy; } } return p; }
-
-  // the frame each person is drawn in, in their sprite's own pixels (sprites.js GEO), named as the mockup names them
-  function frame(who) {
-    var g = GEO[who];
-    return { tx: g.tx, ty: g.ty, tw: g.tw, th: g.th, la: g.aL, ra: g.aR, ay: g.aY, ah: g.aH, hand: g.hY, lx: g.lX, ly: g.lY, lw: g.lW, fy: g.fY, fl: g.fX[0], fr: g.fX[1], fw: g.fW, fh: 4,
-      cx: who === 'sarah' ? 9 : 10, foot: who === 'sarah' ? 36 : 40, H: who === 'sarah' ? 40 : 44 };
+  var MX = 14, K = 4, CACHE = {}, N = 0;
+  var X0 = 0, Y0 = 0, cx = null;
+  function at(c, x, y) { cx = c; X0 = x; Y0 = y; }
+  function R(x, y, w, h, col) { cx.fillStyle = col; cx.fillRect(X0 + x, Y0 + y, w, h); }
+  function line8(x0, y0, x1, y1) { if (!isFinite(x0 + y0 + x1 + y1)) return [];   // a missing target draws no arm, never loops
+    x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1); var p = [], dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1, e = dx - dy; for (;;) { p.push([x0, y0]); if (x0 === x1 && y0 === y1) break; var e2 = 2 * e; if (e2 > -dy) { e -= dy; x0 += sx; } if (e2 < dx) { e += dx; y0 += sy; } } return p; }
+  function C() { return SS.SPR.C; }
+  // an arm along a path, shoulder first
+  function limb(pts, sl, lit) {
+    var n = sl.bare ? 0 : sl.longS ? pts.length : 3, sk = C().sk, o = C().o;
+    pts.forEach(function (p) { R(p[0] - 1, p[1] - 1, 3, 3, o); });
+    pts.forEach(function (p, i) { R(p[0], p[1], 1, 1, i < n ? (lit ? sl.lit : sl.sh) : sk[lit ? 1 : 2]); });
   }
-  // what the arms and legs are painted in
-  function sleeve(D) { var a = SS.SPR.armInfo(D); return { lit: a.lit, sh: a.sh, n: a.bare ? 0 : a.longS ? 99 : 3, longS: a.longS }; }
-  function pantsOf(D) { return D.dressPants ? D.dress : !D.dress && D.bottom && D.bottom.kind !== 'skirt' && D.bottom.kind !== 'shorts' ? D.bottom.r : null; }
-  // an arm along a path of pixels, shoulder first
-  function limb(pts, so, lit) {
-    pts.forEach(function (p) { R(p[0] - 1, p[1] - 1, 3, 3, C.o); });
-    pts.forEach(function (p, i) { R(p[0], p[1], 1, 1, i < so.n ? (lit ? so.lit : so.sh) : C.sk[lit ? 1 : 2]); });
-  }
-  function hand(x, y, lit, who) { R(x - 1, y - 1, 4, 4, C.o); R(x, y, 2, 2, C.sk[lit ? 1 : 2]); R(x, y, 1, 1, lit ? C.sk[0] : C.sk[1]); if (who === 'sarah' && lit) R(x, y + 1, 1, 1, C.nail); }
-  function reach(x0, y0, x1, y1, so, lit, who, noHand) { limb(line8(x0, y0, x1, y1), so, lit); if (!noHand) hand(x1 + (x1 >= x0 ? 0 : -1), y1 - 1, lit, who); }
-  // one arm hanging as standing (len rows), as sprites.js draws it
-  function armDown(F, so, side, len, who) {
-    var x = side ? F.ra : F.la, col = side ? 1 : 0; len = len || F.ah;
-    R(x, F.ay, 2, len, C.o);
-    for (var i = 0; i < len - 1; i++) R(x + col, F.ay + i, 1, 1, i < so.n ? (side ? so.sh : so.lit) : C.sk[side ? 2 : 1]);
-    R(x, F.ay + len - 2, 2, 2, C.sk[side ? 2 : 1]);
-    if (len === F.ah && who === 'sarah' && !side) R(x, F.ay + len - 1, 1, 1, C.nail);
-  }
+  function hand(x, y, lit, who) { var sk = C().sk; R(x - 1, y - 1, 4, 4, C().o); R(x, y, 2, 2, sk[lit ? 1 : 2]); R(x, y, 1, 1, lit ? sk[0] : sk[1]); if (who === 'sarah' && lit) R(x, y + 1, 1, 1, '#e46f8b'); }
+  function reach(x0, y0, x1, y1, sl, lit, who, noHand) { limb(line8(x0, y0, x1, y1), sl, lit); if (!noHand) hand(x1 + (x1 >= x0 ? 0 : -1), y1 - 1, lit, who); }
   function eyes(who, mode, blush) {
-    var E2 = who === 'sarah' ? [[6, 10], [11, 10]] : [[6, 10], [12, 10]];
-    if (mode === 'closed') E2.forEach(function (e, i) { R(e[0], e[1], 2, 2, C.sk[i ? 1 : 0]); R(e[0], e[1] + 1, 2, 1, C.o); });
-    if (mode === 'happy') E2.forEach(function (e, i) { R(e[0], e[1], 2, 2, C.sk[i ? 1 : 0]); R(e[0], e[1] + 1, 1, 1, C.o); R(e[0] + 1, e[1], 1, 1, C.o); });
-    if (mode === 'down') E2.forEach(function (e, i) { R(e[0], e[1], 2, 1, C.sk[i ? 1 : 0]); });
-    if (blush) { if (who === 'sarah') { R(4, 13, 2, 1, C.blush); R(13, 13, 2, 1, C.blush); } else { R(4, 11, 2, 1, C.blush); R(14, 11, 2, 1, C.blush); } }
+    var sk = C().sk, o = C().o, E2 = who === 'sarah' ? [[6, 10], [11, 10]] : [[6, 10], [12, 10]];
+    if (mode === 'closed') E2.forEach(function (e, i) { R(e[0], e[1], 2, 2, sk[i ? 1 : 0]); R(e[0], e[1] + 1, 2, 1, o); });
+    if (mode === 'happy') E2.forEach(function (e, i) { R(e[0], e[1], 2, 2, sk[i ? 1 : 0]); R(e[0], e[1] + 1, 1, 1, o); R(e[0] + 1, e[1], 1, 1, o); });
+    if (blush) { var b = '#f2aaa2'; if (who === 'sarah') { R(4, 13, 2, 1, b); R(13, 13, 2, 1, b); } else { R(4, 11, 2, 1, b); R(14, 11, 2, 1, b); } }
   }
-  // a shoe (or a bare foot) at x, y; k: 0 the lit one, 1 the shaded one
-  function foot(F, D, x, y, k) {
-    var Sh = D.shoes;
-    if (!Sh) { R(x, y + 1, F.fw, 3, C.o); R(x + 1, y + 1, F.fw - 2, 2, C.sk[1 + k]); return; }
-    var r = Sh.r; R(x, y, F.fw, 4, C.o);
-    if (Sh.kind === 'boots') R(x + 1, y, F.fw - 2, 3, r[1 + k]);
-    else { R(x + 1, y, F.fw - 2, 2, r[1 + k]); if (r[1] !== '#f3efe8') R(x + 1, y + 2, F.fw - 2, 1, '#f3efe8'); }
-    R(x + (k ? 0 : 1), y + 3, F.fw - 1, 1, r[3]);
-  }
-  // the kneel: one knee down on the floor (the left), one knee up with the foot flat (the right). Knees take the bottoms;
-  // a skirt or a dress drapes over them (drawn after, with the body), shorts cover the tops of the thighs.
-  function kneelLegs(F, D, back) {
-    var h = F.ly + KNEEL, B = F.fy + F.fh - 1, m = F.lx + Math.floor(F.lw / 2), P = pantsOf(D);
-    var L = P ? P : [C.sk[0], C.sk[1], C.sk[2], C.sk[3]];
-    R(F.lx, h, m - F.lx, B - h + 1, C.o); R(F.lx - 1, B - 2, m - F.lx + 1, 3, C.o);
-    R(F.lx + 1, h, m - F.lx - 2, B - h - 1, L[1]); R(F.lx, B - 2, m - F.lx - 1, 2, L[1]); R(F.lx, B - 2, m - F.lx - 1, 1, L[0]);
-    if (back) { var s = D.shoes; R(F.lx - 1, B - 2, m - F.lx + 1, 3, C.o); R(F.lx, B - 1, m - F.lx - 1, 1, s ? s.r[3] : C.sk[3]); R(F.lx, B - 2, m - F.lx - 1, 1, s ? s.r[2] : C.sk[2]); }   // from behind, the sole of the kneeling foot
-    var rx = m + 1, rw = F.lx + F.lw - rx;
-    R(rx - 1, h - 1, rw + 1, B - h + 2, C.o);
+  function F(who) { var g = SS.SPR.GEO[who]; return { la: g.aL, ra: g.aR, ay: g.aY, ah: g.aH, hand: g.hY, lx: g.lX, ly: g.lY, lw: g.lW, fy: g.fY, fh: 4, fl: g.fX[0], fr: g.fX[1], fw: g.fW, hx: who === 'sarah' ? 9 : 10 }; }
+  function cvs(w, h) { var k = document.createElement('canvas'); k.width = w; k.height = h; return k; }
+  function key(who, D, o) { return who + '|' + (D && D.k) + '|' + JSON.stringify(o); }
+  function keep(k, v) { if (++N > 300) { CACHE = {}; N = 0; } CACHE[k] = v; return v; }
+  // the kneel's legs (the mockup's kneelLegs), in the figure's own pixels
+  function kneelLegs(who, D, f, back, baseImg) {
+    var h = f.ly + K, B = f.fy + f.fh - 1, m = f.lx + Math.floor(f.lw / 2), lw = SS.SPR.legWear(D), sk = C().sk, o = C().o;
+    var L = lw.bare ? sk : lw.r;
+    R(f.lx, h, m - f.lx, B - h + 1, o); R(f.lx - 1, B - 2, m - f.lx + 1, 3, o);
+    R(f.lx + 1, h, m - f.lx - 2, B - h - 1, L[1]); R(f.lx, B - 2, m - f.lx - 1, 2, L[1]); R(f.lx, B - 2, m - f.lx - 1, 1, L[0]);
+    if (back) { var s = D.shoes ? D.shoes.r : sk; R(f.lx - 1, B - 2, m - f.lx + 1, 3, o); R(f.lx, B - 1, m - f.lx - 1, 1, s[3]); R(f.lx, B - 2, m - f.lx - 1, 1, s[2]); }   // from behind, the sole of the kneeling foot
+    var rx = m + 1, rw = f.lx + f.lw - rx;
+    R(rx - 1, h - 1, rw + 1, B - h + 2, o);
     R(rx, h - 1, rw - 1, B - h - 2, L[2]); if (!back) { R(rx, h - 1, rw - 1, 1, L[0]); R(rx + 1, h, rw - 3, 1, L[1]); }
-    foot(F, D, F.fr, B - F.fh + 1, 1);
+    // the right foot, flat on the floor where it stands, taken from the figure itself
+    cx.drawImage(baseImg, f.fr + 1 - 1, f.fy + 2, f.fw + 2, f.fh, X0 + f.fr - 1, Y0 + f.fy, f.fw + 2, f.fh);
+    // a skirt or dress drapes over both knees
+    if (lw.bare && (D.dress || (D.bottom && D.bottom.kind === 'skirt'))) { var r = D.dress || D.bottom.r, y = f.ly - 1 + K; R(f.lx - 1, y, f.lw + 2, 6, o); R(f.lx, y, f.lw, 5, r[1]); R(f.lx, y, 2, 5, r[0]); }
   }
-  // the kiss: the far foot pops up behind, 3 px, so the leg looks bent at the knee. It only rises off the floor.
-  function popFoot(F, D, back) {
-    var m = F.lx + Math.floor(F.lw / 2);
-    CLR(m + 1, F.fy - 1, F.lx + F.lw - m, F.fh + 1); CLR(F.fr, F.fy, F.fw, F.fh);
-    var y = F.fy - 3; foot(F, D, F.fr, y, 1);
-    if (back) { var s = D.shoes; R(F.fr + 1, y + F.fh - 2, F.fw - 2, 1, s ? s.r[3] : C.sk[3]); R(F.fr, y + F.fh - 1, F.fw, 1, C.o); }
+  // the foot popping up behind for the kiss: the right foot 3 px higher
+  function popFoot(D, f, back, baseImg) {
+    var m = f.lx + Math.floor(f.lw / 2);
+    cx.clearRect(X0 + m + 1, Y0 + f.fy - 1, f.lx + f.lw - m, f.fh + 1);
+    cx.drawImage(baseImg, f.fr + 1 - 1, f.fy + 2, f.fw + 2, f.fh, X0 + f.fr - 1, Y0 + f.fy - 3, f.fw + 2, f.fh);
+    if (back) { var s = D.shoes ? D.shoes.r : C().sk; R(f.fr + 1, f.fy - 3 + f.fh - 2, f.fw - 2, 1, s[3]); }
   }
+  // the near one's arms around the far one: elbows out, forearms going away from you
+  function elbowsOut(f, sl) {
+    limb([[f.la + 1, f.ay], [f.la, f.ay + 1], [f.la - 1, f.ay + 2], [f.la - 1, f.ay + 3], [f.la - 1, f.ay + 4], [f.la, f.ay + 5], [f.la + 1, f.ay + 6]], sl, true);
+    limb([[f.ra, f.ay], [f.ra + 1, f.ay + 1], [f.ra + 2, f.ay + 2], [f.ra + 2, f.ay + 3], [f.ra + 2, f.ay + 4], [f.ra + 1, f.ay + 5], [f.ra, f.ay + 6]], sl, false);
+  }
+  // one hanging arm (the other one is busy)
+  function hang(f, sl, side, short) { var x = side ? f.ra : f.la, n = f.ah - (short || 0), sk = C().sk; R(x, f.ay, 2, n, C().o); var lit = side ? sl.sh : sl.lit; R(x + (side ? 1 : 0), f.ay, 1, n - 1, sl.bare ? sk[side ? 2 : 1] : sl.longS ? lit : sk[side ? 2 : 1]); if (!sl.bare && !sl.longS) R(x + (side ? 1 : 0), f.ay, 1, 3, lit); R(x, f.ay + n - 2, 2, 2, sk[side ? 2 : 1]); }
 
-  // A person in a pose, drawn into their own canvas. pose: {up, hx, hy, eyes, blush, legs: 'stand' 'kneel' 'pop', arms: 'down' |
-  // function(F, so, who) in the body's pixels, after: function(F, so, who) in the head's pixels}. Returns the canvas and where
-  // their feet are in it (fx, fy) and where the top of their head is (top).
-  var CACHE = {}, CN = 0;
-  function figure(who, D, back, pose, key) {
-    kit();
-    var k0 = key ? who + (back ? 'B' : 'F') + D.k + '|' + key : null; if (k0 && CACHE[k0]) return CACHE[k0];
-    if (++CN > 400) { CACHE = {}; CN = 0; }
-    var F = frame(who), k = cv(PW, PH), c = k.getContext('2d'), up = pose.up || 0, hx = pose.hx || 0, hy = pose.hy || 0;
-    var b = SS.SPR.base(who, back, D, 'none'), so = sleeve(D), legs = pose.legs || 'stand';
-    var bx = OX0 - 1, by = OY0 - 2, headEnd = F.ty + 2;
-    // what of the body rides with it when she kneels: the clothes over the hips (a skirt, a dress, shorts, a long coat)
-    var drape = D.coat && !D.coatHip || (D.dress && !D.dressPants) || (D.bottom && (D.bottom.kind === 'skirt' || D.bottom.kind === 'shorts')) || (!D.dress && !D.bottom);
-    var cut = Math.min(b.height, (legs === 'kneel' ? (drape ? F.ly + 5 : D.coat ? F.ly + 2 : F.ly) : F.H) + 2);
-    at(c, OX0, OY0);
-    if (legs === 'kneel') kneelLegs(F, D, back);
-    c.drawImage(b, 0, headEnd, b.width, cut - headEnd, bx, by + headEnd + up, b.width, cut - headEnd);   // the body
-    if (legs === 'pop') popFoot(F, D, back);
-    c.drawImage(b, 0, 0, b.width, headEnd, bx + hx, by + hy + up, b.width, headEnd);                   // the head
-    at(c, OX0 + hx, OY0 + hy + up); if (!back) eyes(who, pose.eyes, pose.blush);
-    at(c, OX0, OY0 + up);
-    var am = pose.arms || 'down';
-    if (am === 'down') { armDown(F, so, 0, 0, who); armDown(F, so, 1, 0, who); } else am(F, so, who);
-    if (pose.after) { at(c, OX0 + hx, OY0 + hy + up); pose.after(F, so, who); }
-    var out = { cv: k, fx: OX0 + F.cx, fy: OY0 + F.foot, top: OY0 + up + Math.min(0, hy) + 2, so: so, F: F, ox: OX0, oy: OY0 + up };
-    if (k0) CACHE[k0] = out;
-    return out;
-  }
-  // draw a figure with its feet at (px, py), flipped or not; returns where its sprite origin landed (for overlays)
-  function place(c, f, px, py, flip) {
-    var x = Math.round(px - (flip ? PW - f.fx : f.fx)), y = Math.round(py - f.fy);
-    if (flip) { c.save(); c.translate(x + PW, y); c.scale(-1, 1); c.drawImage(f.cv, 0, 0); c.restore(); } else c.drawImage(f.cv, x, y);
-    return [x, y];
-  }
-  function bar(c, cx, headTop, k) {
-    var w = 18; c.fillStyle = '#3b2430'; c.fillRect(Math.round(cx - w / 2 - 1), Math.round(headTop - 6), w + 2, 4);
-    c.fillStyle = '#e8dccd'; c.fillRect(Math.round(cx - w / 2), Math.round(headTop - 5), w, 2);
-    c.fillStyle = '#e46f8b'; c.fillRect(Math.round(cx - w / 2), Math.round(headTop - 5), Math.round(w * Math.min(1, k)), 2);
-  }
-  function heart(c, x, y, a) {
-    var H = ['.oo.oo.', 'ohhohho', 'ohwhhho', 'ohhhhho', '.ohhho.', '..oho..', '...o...'], col = { o: '#3b2430', h: '#e46f8b', w: '#f9b3c4' };
-    c.globalAlpha = a == null ? 1 : a;
-    H.forEach(function (r, j) { for (var i = 0; i < r.length; i++) if (r[i] !== '.') { c.fillStyle = col[r[i]]; c.fillRect(Math.round(x - 3 + i), Math.round(y - 7 + j), 1, 1); } });
-    c.globalAlpha = 1;
-  }
-  SS.poseHeart = heart;
-  function purr(c, x, y, t) { if (t % 2) { c.fillStyle = '#fff1e2'; [[0, 0], [1, -1], [2, 0], [0, 3], [1, 2], [2, 3]].forEach(function (q) { c.fillRect(Math.round(x + q[0]), Math.round(y + q[1]), 1, 1); }); } }
-
-  // ---------- HUG and KISS: one picture of the pair (action-poses-v1) ----------
-  // The far one faces you and the near one's back is to you, a step closer down the floor. Their heads touch; the far one's
-  // forearms come across the near one's back, hands meeting in the middle. The kiss is the hug closer: they lean in 2 px
-  // (1 beat each), hold 6 beats while a heart pops and her foot kicks up behind her, then lean back out. Eyes shut, and a
-  // stronger blush on whoever faces you. Tasteful, nothing more (bible, Romance).
-  var PAIR = {   // per far person: how far the near one stands, and the row the forearms cross at (the far one's pixels)
-    sarah: { dx: 11, kdx: 9, dy: 5, row: 26, from: 3, mid: 10, lit: [4, 16] },
-    keegan: { dx: 12, kdx: 10, dy: 6, row: 28, from: 4, mid: 9, lit: [5, 14] }
+  // ---------- a standing-sized pose picture (kneel, hug far, hug near) ----------
+  // o: { kind, back, tx, ty (the kneel's hand, in the standing figure's pixels), treat, stroke, toX, row, blush, pop }
+  SS.poseImg = function (who, look, o) {
+    if (!look || !look.k || (who !== 'sarah' && who !== 'keegan')) return null;
+    var k = key(who, look, o); if (CACHE[k]) return CACHE[k];
+    var S = SS.SPR, D = look, f = F(who), back = !!o.back, nb = S.base(who, back, D, 'none'), full = S.base(who, back, D), sl = S.sleeve(D), g = S.GEO[who];
+    var W = nb.width, H = nb.height, cv = cvs(W + MX * 2, H), c = cv.getContext('2d');
+    if (o.kind === 'kneel') {
+      c.drawImage(nb, 0, 0, W, g.lY + 2, MX, K, W, g.lY + 2);   // head and body down to the hips, 4 px lower
+      at(c, MX + 1, 2); kneelLegs(who, D, f, back, full);
+      at(c, MX + 1, 2 + K);
+      if (!back) eyes(who, 'happy');
+      hang(f, sl, 0, 3);
+      var tx = o.tx, ty = o.ty - K;
+      reach(f.ra + 1, f.ay + 1, tx, ty, sl, false, who);
+      if (o.treat) { R(tx + 2, ty - 1, 3, 2, C().o); R(tx + 2, ty - 1, 2, 1, '#d9a066'); R(tx + 4, ty - 1, 1, 1, '#b07a48'); }   // a fish treat
+    } else if (o.kind === 'hugFar') {
+      c.drawImage(nb, MX, 0);
+      at(c, MX + 1, 2);
+      if (o.pop) popFoot(D, f, false, full);
+      eyes(who, 'closed', o.blush);
+      limb(line8(f.la, f.ay, f.la, o.row - 1), sl, true); limb(line8(f.la + 1, o.row, o.toX, o.row), sl, true);
+    } else if (o.kind === 'hugNear') {
+      c.drawImage(nb, MX, 0);
+      at(c, MX + 1, 2);
+      if (o.pop) popFoot(D, f, true, full);
+      elbowsOut(f, sl);
+    } else if (o.kind === 'arms') { // batch 2 (action-poses-v2): read, paint, snack and the gift, on the figure as it stands (or kneels)
+      if (o.kneel) { c.drawImage(nb, 0, 0, W, g.lY + 2, MX, K, W, g.lY + 2); at(c, MX + 1, 2); kneelLegs(who, D, f, back, full); at(c, MX + 1, 2 + K); }
+      else { c.drawImage(nb, MX, 0); at(c, MX + 1, 2); }
+      ARMS[o.name](f, sl, who, o.t || 0, o, g);
+      if (!back && o.eyes) eyes(who, o.eyes);
+    } else return null;
+    return keep(k, cv);
   };
-  function elbowsOut(F, so) {
-    limb([[F.la + 1, F.ay], [F.la, F.ay + 1], [F.la - 1, F.ay + 2], [F.la - 1, F.ay + 3], [F.la - 1, F.ay + 4], [F.la, F.ay + 5], [F.la + 1, F.ay + 6]], so, true);
-    limb([[F.ra, F.ay], [F.ra + 1, F.ay + 1], [F.ra + 2, F.ay + 2], [F.ra + 2, F.ay + 3], [F.ra + 2, F.ay + 4], [F.ra + 1, F.ay + 5], [F.ra, F.ay + 5 + 1]], so, false);
-  }
-  function farArms(toX, row) { return function (F, so) { limb(line8(F.la, F.ay, F.la, row - 1), so, true); limb(line8(F.la + 1, row, toX, row), so, true); }; }
-  // far: 'sarah' or 'keegan' (who faces you); x, y: where the far one stands; flip: the near one to the left on screen.
-  // beat: the game's beat since the action began. Returns the pair's top and center, for the bar and the hearts.
-  SS.drawPair = function (c, far, x, y, flip, kiss, beat, Dfar, Dnear) {
-    kit();
-    var near = far === 'sarah' ? 'keegan' : 'sarah', P = PAIR[far];
-    var ph = kiss ? beat % 12 : 0, lean = kiss ? (ph < 2 ? ph : ph < 9 ? 2 : Math.max(0, 11 - ph)) : 0, pop = kiss && ph >= 3 && ph <= 8, sway = kiss ? 0 : (beat >> 1) % 2;
-    var dx = (kiss ? P.kdx : P.dx) - lean, dy = P.dy, row = P.row;
-    var ff = figure(far, Dfar, false, { eyes: 'closed', blush: kiss, hx: far === 'sarah' ? -1 - (kiss ? 0 : sway) : (kiss ? (lean ? 1 : 0) : sway), hy: far === 'keegan' && kiss && lean ? 1 : 0, legs: pop && far === 'sarah' ? 'pop' : 'stand', arms: farArms(dx + P.from, row) }, 'far' + dx + (kiss ? 'k' : '') + sway + lean + (pop ? 'p' : ''));
-    var fn = figure(near, Dnear, true, { hx: kiss ? -lean : 0, hy: near === 'keegan' && kiss && lean ? 1 : 0, legs: pop && near === 'sarah' ? 'pop' : 'stand', arms: elbowsOut }, 'near' + lean + (pop ? 'p' : ''));
-    // the whole picture in one canvas, then flipped as one
-    var pc = cv(PW + 24, PH + 8), q = pc.getContext('2d'), fx = 4 + ff.fx, fy = ff.fy;
-    var o0 = place(q, ff, fx, fy), o1 = place(q, fn, fx + dx, fy + dy);
-    at(q, o0[0] + OX0, o0[1] + OY0); var so = ff.so, m = dx + P.mid;
-    limb(line8(dx + P.lit[0], row, m - 2, row), so, true); limb(line8(dx + P.lit[1], row + 1, m + 2, row + 1), so, false);
-    hand(m - 3, row - 1, true, far); hand(m + 1, row, false, far);
-    var ax = Math.round(x - (flip ? pc.width - fx : fx)), ay = Math.round(y - fy);
-    if (flip) { c.save(); c.translate(ax + pc.width, ay); c.scale(-1, 1); c.drawImage(pc, 0, 0); c.restore(); } else c.drawImage(pc, ax, ay);
-    var top = ay + Math.min(o0[1] + ff.top - 0, o1[1] + fn.top), cx = x + (flip ? -1 : 1) * dx / 2;
-    return { top: top, cx: Math.round(cx), dx: dx, dy: dy };
-  };
-  // the hearts over the pair: one small heart rising for the hug; for the kiss, one that pops and a second after it
-  SS.pairHearts = function (c, x, top, beat, kiss) {
-    var k = beat % 12;
-    if (kiss) { if (k >= 3 && k <= 10) heart(c, x, top - 2 - (k - 3), k > 8 ? .5 : 1); if (k >= 5 && k <= 10) heart(c, x + 7, top + 2 - (k - 5), .7); }
-    else { var r = beat % 8; heart(c, x + 2, top - r, r > 5 ? .45 : 1); }
-  };
-
-  // ---------- PET and TREAT a cat: the kneel (action-poses-v1) ----------
-  // She kneels, one knee down, 4 px lower than standing, with the cat beside her on the side she faces. Pet: her hand strokes
-  // from the top of the head down the neck, 2 beats each; the cat shuts its eyes, leans 1 px into the hand and shows purr lines
-  // (the game has no sound). Treat: her hand lower with a fish treat; the cat leans in, the treat's gone, a lick, happy eyes.
-  var CAT_DX = 17;
-  SS.drawCatPose = function (c, who, D, catWho, x, y, back, flip, beat, treat) {
-    kit();
-    var stroke = (beat % 4) >= 2, tk = beat % 8, F = frame(who), catTop = catWho === 'ralph' ? 22 : 20;
-    var cdx = CAT_DX, cdy = back ? -3 : 2, cx = x + (flip ? -cdx : cdx), cy = y + cdy;
-    var happy = treat ? tk >= 4 : stroke, lean = treat ? (tk >= 2 && tk < 6 ? 1 : 0) : (stroke ? 1 : 0);
-    // the hand's target in her own pixels (unflipped: the cat to her right)
-    var floorRow = F.foot, tx, ty;
-    if (!treat) { tx = F.cx + cdx - 5 + (stroke ? 2 : 0); ty = floorRow + cdy - KNEEL - catTop + 2 + (stroke ? 1 : 0); }
-    else { tx = F.cx + cdx - 6; ty = floorRow + cdy - KNEEL - catTop + 10; }
-    var showTreat = treat && tk < 2;
-    var f = figure(who, D, back, { up: KNEEL, legs: 'kneel', eyes: back ? null : 'happy', arms: function (F2, so, w) {
-      reach(F2.ra + 1, F2.ay + 1, tx, ty, so, false, w);
-      if (showTreat) { R(tx + 2, ty - 1, 3, 2, C.o); R(tx + 2, ty - 1, 2, 1, '#d9a066'); R(tx + 4, ty - 1, 1, 1, '#b07a48'); }
-      armDown(F2, so, 0, F2.ah - 2, w);   // the other hand rests on her knee
-    } }, (treat ? 't' : 'p') + catWho + (stroke ? 1 : 0) + (showTreat ? 's' : ''));
-    c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); c.ellipse(x, y, 8, 3, 0, 0, 7); c.fill();
-    SS.catPose(c, catWho, cx, cy, { happy: happy, lean: lean, lick: treat && tk >= 4 && tk < 6, flip: !flip });
-    if (!treat && stroke) purr(c, cx + (flip ? -12 : 9), cy - catTop + 6, beat);
-    place(c, f, x, y, flip);
-    return { top: Math.round(y - f.fy + f.top) };
-  };
-
-  // ---------- EAT at the table: the table sit from sit-v1 (action-poses-v1) ----------
-  // From the front (at the far side, facing you): the fork hand goes plate to mouth, 2 beats each, and a chew between bites.
-  // From behind (at the near side): the fork elbow lifts on each bite and the head dips 1 px. Draws over the sitting person:
-  // o: what SS.person was given; returns the head top.
-  SS.drawEat = function (c, who, x, y, o, beat) {
-    kit();
-    var bite = (beat % 4) < 2, chew = beat % 4 >= 2, F = frame(who), b = SS.SIT_BODY[who], D = o.look, floorY = y + (o.seatH || 0);
-    if (!D || !D.k) return SS.person(c, who, x, y, o);   // undressed people keep the plain sit
-    var back = o.sit === 'back', so = sleeve(D), flip = !!o.flip;
-    if (back) { // the sit from behind, with the fork elbow lifting and the head dipping
-      var img = SS.sitImg(who, 'back', D), k = cv(img.width, img.height + 1), q = k.getContext('2d');
-      q.drawImage(img, 0, 0, img.width, F.ty + 2, 0, bite ? 1 : 0, img.width, F.ty + 2);
-      q.drawImage(img, 0, F.ty + 2, img.width, img.height - F.ty - 2, 0, F.ty + 2, img.width, img.height - F.ty - 2);
-      if (bite) { at(q, 3, 2); var ex = F.tx - 2, ey = F.ty - 1 + 2; CLR(ex - 1, ey, 3, 8); limb([[F.la + 1, F.ay], [F.la, F.ay], [F.la - 1, F.ay], [F.la - 2, F.ay + 1], [F.la - 2, F.ay + 2], [F.la - 1, F.ay + 3], [F.la, F.ay + 3]], so, true); }
-      var sdy = Math.round(floorY + 2 - b.H), sdx = Math.round(x - img.width / 2);
-      if (flip) { c.save(); c.translate(sdx + k.width, sdy); c.scale(-1, 1); c.drawImage(k, 0, 0); c.restore(); } else c.drawImage(k, sdx, sdy);
-      return sdy + 2;
-    }
-    var key = 'eat' + who + D.k + (bite ? 1 : 0) + (chew ? 1 : 0), img2 = CACHE[key];
-    if (!img2) {
-      var st = SS.sitImg(who, 'front', D, 'none'); img2 = cv(st.width, st.height); var q2 = img2.getContext('2d'); q2.drawImage(st, 0, 0);
-      at(q2, 1, 2); var dy0 = who === 'sarah' ? 0 : 1;
-      if (bite) { reach(F.la, F.ay + 1, F.la, F.ay + 5, so, true, who, true); limb(line8(F.la + 1, F.ay + 5, F.la + 3, F.ay - 2 + dy0), so, true); hand(F.la + 3, F.ay - 4 + dy0, true, who); R(F.la + 5, F.ay - 6 + dy0, 1, 2, '#9d969a'); R(F.la + 5, F.ay - 7 + dy0, 1, 1, '#f3d38a'); }
-      else { reach(F.la, F.ay + 1, F.la + 3, F.ay + 8, so, true, who); R(F.la + 5, F.ay + 6, 1, 2, '#9d969a'); }
-      armDown(F, so, 1, F.ah - 2, who);
-      if (chew) { if (who === 'sarah') { R(8, 14, 3, 1, C.sk[1]); R(9, 14, 1, 1, C.lip); } else { R(8, 15, 4, 1, C.beard[1]); R(9, 15, 2, 1, '#b86a62'); } }
-      CACHE[key] = img2;
-    }
-    var sdy2 = Math.round(floorY + 2 - b.H), sdx2 = Math.round(x - img2.width / 2);
-    if (flip) { c.save(); c.translate(sdx2 + img2.width, sdy2); c.scale(-1, 1); c.drawImage(img2, 0, 0); c.restore(); } else c.drawImage(img2, sdx2, sdy2);
-    return sdy2 + 2;
-  };
-  // the plate on the table: full, half, then crumbs as the meal goes (the meal piece reads p.stage)
-  SS.eatStage = function (k) { return k < 1 / 3 ? 0 : k < 2 / 3 ? 1 : 2; };
-
-  // ---------- batch 2 (mockups/action-poses-v2): read, paint and seasonal craft, snack, open a gift ----------
-  function mid(F) { return F.tx + Math.floor(F.tw / 2); }
-  // READ. front: both hands hold the open book at the chest, eyes lowered, a page turning every 6 beats.
-  // back: facing the shelf, head bowed; reaching to the shelf (never above the shoulder) when she takes it and puts it back.
+  // ---------- batch 2's arms and props (the mockup's readFront, paintFront, snackEat, giftArms and their backs) ----------
+  function mid(g) { return g.tx + Math.floor(g.tw / 2); }
   var BOOK = ['#7fa7a0', '#5f8a83', '#466b65'];
-  function readFront(beat, cover) {
-    return function (F, so, who) {
-      var m = mid(F), by = F.ay + 2, cv0 = cover || BOOK, flick = beat % 6;
-      limb(line8(F.la, F.ay, F.la, F.ay + 3).concat(line8(F.la + 1, F.ay + 4, m - 4, F.ay + 4)), so, true);
-      limb(line8(F.ra + 1, F.ay, F.ra + 1, F.ay + 3).concat(line8(F.ra, F.ay + 4, m + 4, F.ay + 4)), so, false);
-      R(m - 4, by - 1, 9, 7, C.o); R(m - 3, by, 7, 5, cv0[0]); R(m, by, 1, 5, cv0[2]); R(m - 3, by + 4, 3, 1, cv0[1]); R(m + 1, by + 4, 3, 1, cv0[2]);
-      R(m - 2, by + 1, 2, 1, '#e7bb4f'); R(m + 2, by + 1, 1, 1, '#e7bb4f');
-      R(m - 3, by - 1, 7, 1, '#fff6ea'); R(m - 3, by - 1, 1, 1, C.o); R(m + 3, by - 1, 1, 1, C.o);
-      if (flick === 3) { R(m - 1, by - 3, 2, 2, C.o); R(m - 1, by - 3, 1, 2, '#fff6ea'); }
-      if (flick === 4) { R(m + 1, by - 3, 2, 2, C.o); R(m + 2, by - 3, 1, 2, '#fff6ea'); }
+  function palette(x, y) { var o = C().o; R(x - 1, y - 1, 7, 5, o); R(x, y, 5, 3, '#e8c08e'); R(x + 1, y, 1, 1, '#e46f8b'); R(x + 3, y, 1, 1, '#7d93c4'); R(x + 2, y + 2, 1, 1, '#f3d38a'); R(x + 4, y + 1, 1, 1, '#7fa7a0'); R(x + 1, y + 2, 1, 1, o); }
+  function apple(x, y, st) { var o = C().o; if (st === 2) { R(x, y - 1, 3, 5, o); R(x + 1, y, 1, 3, '#fff1d6'); R(x + 1, y - 2, 1, 1, '#8a5c40'); return; } R(x - 1, y - 1, 5, 5, o); R(x, y, 3, 3, '#c9504c'); if (st === 1) R(x + 2, y, 1, 2, '#fff1d6'); else R(x, y, 1, 1, '#f39b8f'); R(x + 1, y - 2, 1, 1, '#5f9a5c'); }
+  function sweater(x, y) { R(x - 1, y - 1, 9, 6, C().o); R(x, y, 7, 4, '#c9504c'); R(x, y, 7, 1, '#e46f6a'); R(x + 1, y + 2, 5, 1, '#fff6ea'); }
+  function hangR(f, sl) { var sk = C().sk; R(f.ra, f.ay, 2, f.ah, C().o); R(f.ra + 1, f.ay, 1, f.ah - 1, !sl.bare && sl.longS ? sl.sh : sk[2]); if (!sl.bare && !sl.longS) R(f.ra + 1, f.ay, 1, 3, sl.sh); R(f.ra, f.hand, 2, 2, sk[2]); }
+  var ARMS = {
+    read: function (f, sl, who, t, o, g) { var m = mid(g), by = f.ay + 2, cv = BOOK, fl = t % 6, oo = C().o;
+      limb(line8(f.la, f.ay, f.la, f.ay + 3).concat(line8(f.la + 1, f.ay + 4, m - 4, f.ay + 4)), sl, true);
+      limb(line8(f.ra + 1, f.ay, f.ra + 1, f.ay + 3).concat(line8(f.ra, f.ay + 4, m + 4, f.ay + 4)), sl, false);
+      R(m - 4, by - 1, 9, 7, oo); R(m - 3, by, 7, 5, cv[0]); R(m, by, 1, 5, cv[2]); R(m - 3, by + 4, 3, 1, cv[1]); R(m + 1, by + 4, 3, 1, cv[2]);
+      R(m - 2, by + 1, 2, 1, '#e7bb4f'); R(m + 2, by + 1, 1, 1, '#e7bb4f'); R(m - 3, by - 1, 7, 1, '#fff6ea'); R(m - 3, by - 1, 1, 1, oo); R(m + 3, by - 1, 1, 1, oo);
+      if (fl === 3) { R(m - 1, by - 3, 2, 2, oo); R(m - 1, by - 3, 1, 2, '#fff6ea'); } if (fl === 4) { R(m + 1, by - 3, 2, 2, oo); R(m + 2, by - 3, 1, 2, '#fff6ea'); }
       hand(m - 5, by + 1, true, who); hand(m + 4, by + 1, false, who);
-    };
-  }
-  function readBack(reaching) {
-    return function (F, so, who) {
-      limb([[F.la + 1, F.ay], [F.la, F.ay + 1], [F.la, F.ay + 2], [F.la, F.ay + 3], [F.la + 1, F.ay + 4], [F.la + 2, F.ay + 5]], so, true);
-      if (reaching) reach(F.ra + 1, F.ay, F.ra + 4, F.ay - 3, so, false, who);
-      else limb([[F.ra, F.ay], [F.ra + 1, F.ay + 1], [F.ra + 1, F.ay + 2], [F.ra + 1, F.ay + 3], [F.ra, F.ay + 4], [F.ra - 1, F.ay + 5]], so, false);
-    };
-  }
-  // PAINT and SEASONAL CRAFT. front: behind the easel (its canvas covers her middle), the brush hand dabbing at the canvas
-  // edge every 2 beats, the palette in the other hand. back: facing the easel, the brush arm up to the canvas.
-  function palette(x, y) { R(x - 1, y - 1, 7, 5, C.o); R(x, y, 5, 3, '#e8c08e'); R(x + 1, y, 1, 1, '#e46f8b'); R(x + 3, y, 1, 1, '#7d93c4'); R(x + 2, y + 2, 1, 1, '#f3d38a'); R(x + 4, y + 1, 1, 1, '#7fa7a0'); R(x + 1, y + 2, 1, 1, C.o); }
-  function paintFront(d) {
-    return function (F, so, who) {
-      limb(line8(F.la, F.ay, F.la, F.ay + 6), so, true); palette(F.la - 4, F.ay + 7); hand(F.la, F.ay + 7, true, who);
-      limb(line8(F.ra + 1, F.ay, F.ra + 3, F.ay + 4).concat(line8(F.ra + 3, F.ay + 5, F.ra + 2, F.ay + 2 + d)), so, false);
-      hand(F.ra + 1, F.ay + 1 + d, false, who); R(F.ra, F.ay - 2 + d, 1, 3, '#8a5c40'); R(F.ra, F.ay - 3 + d, 1, 1, '#e46f8b');
-    };
-  }
-  function paintBack(d, toX, toY) {
-    return function (F, so, who) {
-      limb([[F.la + 1, F.ay], [F.la, F.ay + 1], [F.la, F.ay + 2], [F.la, F.ay + 3], [F.la + 1, F.ay + 4], [F.la + 2, F.ay + 5]], so, true);
-      reach(F.ra + 1, F.ay, toX + d, toY - d, so, false, who);
-      R(toX + d + 2, toY - d - 3, 1, 3, '#8a5c40'); R(toX + d + 3, toY - d - 4, 1, 1, '#e46f8b');
-    };
-  }
-  // SNACK. Reaching into the open fridge (seen from behind: elbow out, the hand inside), then eating an apple standing:
-  // hand to mouth, the apple whole, bitten, then a core.
-  function snackReach(F, so, who) {
-    limb([[F.la + 1, F.ay], [F.la, F.ay + 1], [F.la, F.ay + 2], [F.la, F.ay + 3], [F.la, F.ay + 4], [F.la, F.ay + 5], [F.la, F.ay + 6]], so, true); hand(F.la, F.ay + 7, true, who);
-    limb([[F.ra, F.ay], [F.ra + 1, F.ay], [F.ra + 2, F.ay + 1], [F.ra + 2, F.ay + 2], [F.ra + 1, F.ay + 3]], so, false);
-  }
-  function apple(x, y, st) {
-    if (st === 0) { R(x - 1, y - 1, 5, 5, C.o); R(x, y, 3, 3, '#c9504c'); R(x, y, 1, 1, '#f39b8f'); R(x + 1, y - 2, 1, 1, '#5f9a5c'); }
-    if (st === 1) { R(x - 1, y - 1, 5, 5, C.o); R(x, y, 3, 3, '#c9504c'); R(x + 2, y, 1, 2, '#fff1d6'); R(x + 1, y - 2, 1, 1, '#5f9a5c'); }
-    if (st === 2) { R(x, y - 1, 3, 5, C.o); R(x + 1, y, 1, 3, '#fff1d6'); R(x + 1, y - 2, 1, 1, '#8a5c40'); }
-  }
-  function snackEat(bite, st) {
-    return function (F, so, who) {
-      if (bite) { limb(line8(F.la, F.ay, F.la, F.ay + 4).concat(line8(F.la + 1, F.ay + 4, F.la + 3, F.ay - 2)), so, true); hand(F.la + 3, F.ay - 3, true, who); apple(F.la + 5, F.ay - 5, st); }
-      else { limb(line8(F.la, F.ay, F.la, F.ay + 4).concat(line8(F.la + 1, F.ay + 5, F.la + 2, F.ay + 6)), so, true); hand(F.la + 2, F.ay + 5, true, who); apple(F.la + 4, F.ay + 2, st); }
-      armDown(F, so, 1, 0, who);
-    };
-  }
-  // OPEN A GIFT. She kneels at the box: hands on the ribbon (beats 0-3), the lid pops off with a sparkle (4-5), then she holds
-  // up what was inside at her chest with happy eyes and a heart.
-  function sweater(x, y) { R(x - 1, y - 1, 9, 6, C.o); R(x, y, 7, 4, '#c9504c'); R(x, y, 7, 1, '#e46f6a'); R(x + 1, y + 2, 5, 1, '#fff6ea'); R(x + 2, y + 2, 1, 1, '#c9504c'); R(x + 4, y + 2, 1, 1, '#c9504c'); }
-  function giftArms(k, boxRow) {
-    return function (F, so, who) {
-      var m = mid(F);
-      if (k < 6) { reach(F.la, F.ay, m - 3, boxRow, so, true, who, true); reach(F.ra + 1, F.ay, m + 3, boxRow, so, false, who, true); hand(m - 4, boxRow, true, who); hand(m + 2, boxRow, false, who); }
-      else { limb(line8(F.la, F.ay, F.la, F.ay + 3).concat(line8(F.la + 1, F.ay + 4, m - 4, F.ay + 3)), so, true); limb(line8(F.ra + 1, F.ay, F.ra + 1, F.ay + 3).concat(line8(F.ra, F.ay + 4, m + 4, F.ay + 3)), so, false);
-        sweater(m - 3, F.ay + 1); hand(m - 5, F.ay + 2, true, who); hand(m + 4, F.ay + 2, false, who); }
-    };
-  }
-  function giftArmsBack(k) {
-    return function (F, so) {
-      if (k < 6) { limb([[F.la + 1, F.ay], [F.la, F.ay + 1], [F.la, F.ay + 2], [F.la, F.ay + 3], [F.la + 1, F.ay + 4]], so, true); limb([[F.ra, F.ay], [F.ra + 1, F.ay + 1], [F.ra + 1, F.ay + 2], [F.ra + 1, F.ay + 3], [F.ra, F.ay + 4]], so, false); }
-      else { limb([[F.la + 1, F.ay], [F.la, F.ay + 1], [F.la, F.ay + 2], [F.la + 1, F.ay + 3], [F.la + 2, F.ay + 3]], so, true); limb([[F.ra, F.ay], [F.ra + 1, F.ay + 1], [F.ra + 1, F.ay + 2], [F.ra, F.ay + 3], [F.ra - 1, F.ay + 3]], so, false);
-        R(F.la - 1, F.ay + 1, 1, 3, '#c9504c'); R(F.ra + 2, F.ay + 1, 1, 3, '#c9504c'); }   // the sweater's sleeves peek out at her sides
-    };
-  }
-  function sparkle(c, x, y, k) { var s = k % 2 ? 2 : 3; c.fillStyle = '#fff6c8'; c.fillRect(Math.round(x), Math.round(y - s), 1, s * 2 + 1); c.fillRect(Math.round(x - s), Math.round(y), s * 2 + 1, 1); c.fillStyle = '#fff'; c.fillRect(Math.round(x), Math.round(y), 1, 1); }
-  // ---------- batch 3 (mockups/action-poses-v3): the cats' bowl, the litter box, Keegan's idle life ----------
-  // BOWL: she kneels with the kibble bag in both hands, tipped over the bowl; kibble falls in a short stream.
-  function kibbleBag(x, y, tip) {
-    R(x - 1, y - 1, 8, 9, C.o); R(x, y, 6, 7, '#d9b48c'); R(x, y, 6, 1, '#e8c9a2'); R(x + 1, y + 2, 4, 3, '#fff6ea'); R(x + 2, y + 3, 1, 1, C.o); R(x + 3, y + 3, 1, 1, C.o); R(x + 1, y + 1, 1, 1, '#e8c9a2'); R(x + 4, y + 1, 1, 1, '#e8c9a2');
-    if (tip) { R(x + 6, y + 5, 2, 2, C.o); R(x + 6, y + 5, 1, 1, '#b07a48'); }
-  }
-  function bowlArms(tx, ty) {
-    return function (F, so, who) {
-      reach(F.la, F.ay, tx - 1, ty + 3, so, true, who, true); reach(F.ra + 1, F.ay, tx + 6, ty + 3, so, false, who, true);
-      kibbleBag(tx, ty, true); hand(tx - 2, ty + 2, true, who); hand(tx + 6, ty + 3, false, who);
-    };
-  }
-  function bowlArmsBack(F, so) {
-    limb([[F.la + 1, F.ay], [F.la, F.ay + 1], [F.la - 1, F.ay + 2], [F.la - 1, F.ay + 3], [F.la, F.ay + 4]], so, true);
-    limb([[F.ra, F.ay], [F.ra + 1, F.ay + 1], [F.ra + 2, F.ay + 2], [F.ra + 2, F.ay + 3], [F.ra + 1, F.ay + 4]], so, false);
-    R(F.ra + 2, F.ay + 4, 3, 4, C.o); R(F.ra + 2, F.ay + 4, 2, 3, '#d9b48c');   // the bag's corner past her side
-  }
-  function kibble(c, x, y, beat, len) { for (var i = 0; i < len; i += 2) { c.fillStyle = i % 4 ? '#b07a48' : '#d9a066'; c.fillRect(Math.round(x + ((i + beat) % 2)), Math.round(y + i + (beat % 2)), 1, 1); } }
-  // LITTER: she kneels at the box; the scoop dips (2 beats), lifts a clump (2 beats) and drops it in a little bag.
-  function scoop(x, y, full) { R(x - 1, y - 6, 3, 6, C.o); R(x, y - 5, 1, 5, '#e46f8b'); R(x - 2, y - 1, 5, 3, C.o); R(x - 1, y, 3, 1, '#f9b3c4'); if (full) R(x, y - 1, 1, 1, '#a89480'); }
-  function smallBag(x, y) { R(x - 1, y - 1, 5, 6, C.o); R(x, y, 3, 4, '#f6ead0'); R(x, y, 3, 1, '#fff'); }
-  function litterArms(lift, tx, ty) {
-    return function (F, so, who) {
-      var sy = ty - (lift ? 4 : 0);
-      reach(F.ra + 1, F.ay, tx, sy - 2, so, false, who); scoop(tx + 1, sy + 1, lift);
-      limb(line8(F.la, F.ay, F.la - 1, F.ay + 5), so, true); hand(F.la - 2, F.ay + 5, true, who); smallBag(F.la - 3, F.ay + 7);
-    };
-  }
-  function litterArmsBack(lift) {
-    return function (F, so) {
-      limb([[F.la + 1, F.ay], [F.la, F.ay + 1], [F.la - 1, F.ay + 2], [F.la - 2, F.ay + 3], [F.la - 2, F.ay + 4]], so, true); smallBag(F.la - 4, F.ay + 5);
-      limb([[F.ra, F.ay], [F.ra + 1, F.ay + 1], [F.ra + 2, F.ay + 2 - (lift ? 1 : 0)], [F.ra + 2, F.ay + 3 - (lift ? 2 : 0)]], so, false);
-    };
-  }
-  // STIR (Keegan at the stove): the near hand turns the spoon round the pot, one circle every 4 beats.
-  var CIRCLE = [[0, 0], [1, 1], [0, 2], [-1, 1]];
-  function stirBack(d, tx, ty) {
-    return function (F, so, who) {
-      reach(F.ra + 1, F.ay, tx + d[0], ty + d[1], so, false, who, true);
-      R(tx + d[0] - 1, ty + d[1] - 4, 1, 4, '#c49a6c');   // the wooden spoon's handle
-      limb([[F.la + 1, F.ay], [F.la, F.ay + 1], [F.la - 1, F.ay + 2], [F.la - 1, F.ay + 3], [F.la, F.ay + 4], [F.la + 1, F.ay + 5]], so, true);
-    };
-  }
-  function stirFront(d, tx, ty) {
-    return function (F, so, who) {
-      reach(F.ra + 1, F.ay, tx + d[0], ty + d[1], so, false, who);
-      R(tx + d[0] - 1, ty + d[1] - 4, 1, 4, '#c49a6c');
-      armDown(F, so, 0, 0, who);
-    };
-  }
-  // TYPE (Keegan at the desk, from behind): forearms tapping out of step with each other
-  function typeBack(a) {
-    return function (F, so) {
-      var b = 1 - a;
-      limb([[F.la + 1, F.ay], [F.la, F.ay + 1], [F.la - 1, F.ay + 2], [F.la - 1, F.ay + 3], [F.la - 1, F.ay + 4], [F.la, F.ay + 5 - a], [F.la + 1, F.ay + 5 - a]], so, true);
-      limb([[F.ra, F.ay], [F.ra + 1, F.ay + 1], [F.ra + 2, F.ay + 2], [F.ra + 2, F.ay + 3], [F.ra + 2, F.ay + 4], [F.ra + 1, F.ay + 5 - b], [F.ra, F.ay + 5 - b]], so, false);
-    };
-  }
-  // GAME (Keegan on the sofa): forearms in to the lap with a controller, thumbs flicking on alternate beats
-  function controller(x, y, beat) { R(x - 1, y - 1, 9, 5, C.o); R(x, y, 7, 3, '#5a5056'); R(x, y, 2, 2, '#7f787d'); R(x + 5, y, 2, 2, '#7f787d'); R(x + 1, y + 1, 1, 1, beat % 2 ? '#e46f8b' : '#3b3236'); R(x + 5, y + 1, 1, 1, beat % 2 ? '#3b3236' : '#7fa7a0'); }
-  function gameArms(beat) {
-    return function (F, so, who) {
-      var m = mid(F), y = F.ly - 3;
-      limb(line8(F.la, F.ay, F.la, y - 1).concat(line8(F.la + 1, y, m - 4, y)), so, true);
-      limb(line8(F.ra + 1, F.ay, F.ra + 1, y - 1).concat(line8(F.ra, y, m + 4, y)), so, false);
-      controller(m - 3, y - 1, beat); hand(m - 5, y - 1, true, who); hand(m + 4, y - 1, false, who);
-    };
-  }
-  // the sit poses (eat is SS.drawEat): 'type' at the desk and 'game' on the sofa. o: what SS.person was given.
-  SS.drawSitPose = function (c, who, x, y, o, kind, beat) {
-    kit();
-    var F = frame(who), b = SS.SIT_BODY[who], D = o.look, floorY = y + (o.seatH || 0), mode = o.sit || ((o.seatH || 0) < 9 ? 'low' : 'front');
-    if (!D || !D.k || mode === 'low') return SS.person(c, who, x, y, o);
-    var so = sleeve(D), flip = !!o.flip, img, key, sdy;
-    if (mode === 'back') {
-      var a = beat % 2; key = 'sitB' + kind + who + D.k + a; img = CACHE[key];
-      if (!img) { var st = SS.sitImg(who, 'back', D); img = cv(st.width, st.height); var q = img.getContext('2d'); q.drawImage(st, 0, 0);
-        if (kind === 'type') { at(q, 3, 2); CLR(F.tx - 3, F.ty, 3, 10); CLR(F.tx + F.tw, F.ty, 3, 10); R(F.tx - 1, F.ty, 1, 9, C.o); R(F.tx + F.tw, F.ty, 1, 9, C.o); typeBack(a)(F, so, who); }
-        CACHE[key] = img; }
-      sdy = Math.round(floorY + 2 - b.H);
-    } else {
-      var lit = beat % 3 ? 1 : 0, e = beat % 6 < 3 ? 0 : 1; key = 'sitF' + kind + who + D.k + (kind === 'game' ? beat % 2 + '' + lit : e); img = CACHE[key];
-      if (!img) { var st2 = SS.sitImg(who, 'front', D, kind === 'game' ? 'none' : null); img = cv(st2.width, st2.height); var q2 = img.getContext('2d'); q2.drawImage(st2, 0, 0); at(q2, 1, 2);
-        if (kind === 'game') { gameArms(beat)(F, so, who); R(5, 9, 11, 1, lit ? 'rgba(143,208,255,.3)' : 'rgba(143,208,255,.45)'); }   // the TV's light on his face
-        else { R(5, 9, 11, 1, 'rgba(143,208,255,.35)'); R(6 + e, 11, 1, 1, '#fff'); R(12 + e, 11, 1, 1, '#fff'); }   // the screen's light, his eyes moving along the lines
-        CACHE[key] = img; }
-      sdy = Math.round(floorY + 2 - b.H);
+      var sk = C().sk, E2 = who === 'sarah' ? [[6, 10], [11, 10]] : [[6, 10], [12, 10]]; E2.forEach(function (e, i) { R(e[0], e[1], 2, 1, sk[i ? 1 : 0]); });   // eyes lowered to the page
+    },
+    readBack: function (f, sl, who, t, o) { var k = t % 16;
+      limb([[f.la + 1, f.ay], [f.la, f.ay + 1], [f.la, f.ay + 2], [f.la, f.ay + 3], [f.la + 1, f.ay + 4], [f.la + 2, f.ay + 5]], sl, true);
+      if (k < 2 || k >= 14) reach(f.ra + 1, f.ay, f.ra + 4, f.ay - 3, sl, false, who);   // to the shelf, never above the head
+      else limb([[f.ra, f.ay], [f.ra + 1, f.ay + 1], [f.ra + 1, f.ay + 2], [f.ra + 1, f.ay + 3], [f.ra, f.ay + 4], [f.ra - 1, f.ay + 5]], sl, false);
+    },
+    paint: function (f, sl, who, t) { var d = (t >> 1) % 2;
+      limb(line8(f.la, f.ay, f.la, f.ay + 6), sl, true); palette(f.la - 4, f.ay + 7); hand(f.la, f.ay + 7, true, who);
+      limb(line8(f.ra + 1, f.ay, f.ra + 3, f.ay + 4).concat(line8(f.ra + 3, f.ay + 5, f.ra + 2, f.ay + 2 + d)), sl, false);
+      hand(f.ra + 1, f.ay + 1 + d, false, who); R(f.ra, f.ay - 2 + d, 1, 3, '#8a5c40'); R(f.ra, f.ay - 3 + d, 1, 1, '#e46f8b');
+    },
+    paintBack: function (f, sl, who, t) { var d = (t >> 1) % 2, tx = f.ra + 5, ty = f.ay - 1;
+      limb([[f.la + 1, f.ay], [f.la, f.ay + 1], [f.la, f.ay + 2], [f.la, f.ay + 3], [f.la + 1, f.ay + 4], [f.la + 2, f.ay + 5]], sl, true);
+      reach(f.ra + 1, f.ay, tx + d, ty - d, sl, false, who); R(tx + d + 2, ty - d - 3, 1, 3, '#8a5c40'); R(tx + d + 3, ty - d - 4, 1, 1, '#e46f8b');
+    },
+    snackReach: function (f, sl, who) {
+      limb([[f.la + 1, f.ay], [f.la, f.ay + 1], [f.la, f.ay + 2], [f.la, f.ay + 3], [f.la, f.ay + 4], [f.la, f.ay + 5], [f.la, f.ay + 6]], sl, true); hand(f.la, f.ay + 7, true, who);
+      limb([[f.ra, f.ay], [f.ra + 1, f.ay], [f.ra + 2, f.ay + 1], [f.ra + 2, f.ay + 2], [f.ra + 1, f.ay + 3]], sl, false);   // elbow out, the hand inside the fridge
+    },
+    snackEat: function (f, sl, who, t, o) { var bite = (t % 4) < 2, st = o.stage || 0;
+      if (bite) { limb(line8(f.la, f.ay, f.la, f.ay + 4).concat(line8(f.la + 1, f.ay + 4, f.la + 3, f.ay - 2)), sl, true); hand(f.la + 3, f.ay - 3, true, who); apple(f.la + 5, f.ay - 5, st); }
+      else { limb(line8(f.la, f.ay, f.la, f.ay + 4).concat(line8(f.la + 1, f.ay + 5, f.la + 2, f.ay + 6)), sl, true); hand(f.la + 2, f.ay + 5, true, who); apple(f.la + 4, f.ay + 2, st); }
+      hangR(f, sl);
+    },
+    gift: function (f, sl, who, t, o, g) { var k = t % 16, m = mid(g), row = f.ay + 8;
+      if (k < 6) { reach(f.la, f.ay, m - 3, row, sl, true, who); reach(f.ra + 1, f.ay, m + 3, row, sl, false, who); }
+      else { limb(line8(f.la, f.ay, f.la, f.ay + 3).concat(line8(f.la + 1, f.ay + 4, m - 4, f.ay + 3)), sl, true); limb(line8(f.ra + 1, f.ay, f.ra + 1, f.ay + 3).concat(line8(f.ra, f.ay + 4, m + 4, f.ay + 3)), sl, false);
+        sweater(m - 3, f.ay + 1); hand(m - 5, f.ay + 2, true, who); hand(m + 4, f.ay + 2, false, who); }
+    },
+    giftBack: function (f, sl, who, t) { var k = t % 16;
+      if (k < 6) { limb([[f.la + 1, f.ay], [f.la, f.ay + 1], [f.la, f.ay + 2], [f.la, f.ay + 3], [f.la + 1, f.ay + 4]], sl, true); limb([[f.ra, f.ay], [f.ra + 1, f.ay + 1], [f.ra + 1, f.ay + 2], [f.ra + 1, f.ay + 3], [f.ra, f.ay + 4]], sl, false); }
+      else { limb([[f.la + 1, f.ay], [f.la, f.ay + 1], [f.la, f.ay + 2], [f.la + 1, f.ay + 3], [f.la + 2, f.ay + 3]], sl, true); limb([[f.ra, f.ay], [f.ra + 1, f.ay + 1], [f.ra + 1, f.ay + 2], [f.ra, f.ay + 3], [f.ra - 1, f.ay + 3]], sl, false); R(f.la - 1, f.ay + 1, 1, 3, '#c9504c'); R(f.ra + 2, f.ay + 1, 1, 3, '#c9504c'); }
     }
-    var sdx = Math.round(x - img.width / 2);
-    if (flip) { c.save(); c.translate(sdx + img.width, sdy); c.scale(-1, 1); c.drawImage(img, 0, 0); c.restore(); } else c.drawImage(img, sdx, sdy);
-    return sdy + 2;
   };
+  // ---------- batch 3 (action-poses-v3): the cats' bowl, the litter, Keegan at the stove ----------
+  function kibbleBag(x, y) { var o = C().o; R(x - 1, y - 1, 8, 9, o); R(x, y, 6, 7, '#d9b48c'); R(x, y, 6, 1, '#e8c9a2'); R(x + 1, y + 2, 4, 3, '#fff6ea'); R(x + 2, y + 3, 1, 1, o); R(x + 3, y + 3, 1, 1, o); R(x + 6, y + 5, 2, 2, o); R(x + 6, y + 5, 1, 1, '#b07a48'); }
+  function scoopTool(x, y, full) { var o = C().o; R(x - 1, y - 6, 3, 6, o); R(x, y - 5, 1, 5, '#e46f8b'); R(x - 2, y - 1, 5, 3, o); R(x - 1, y, 3, 1, '#f9b3c4'); if (full) R(x, y - 1, 1, 1, '#a89480'); }
+  function smallBag(x, y) { R(x - 1, y - 1, 5, 6, C().o); R(x, y, 3, 4, '#f6ead0'); R(x, y, 3, 1, '#fff'); }
+  var CIRCLE = [[0, 0], [1, 0], [1, 1], [0, 1]];
+  // tx, ty: where the bowl or the clumps are on the pose canvas (agents.js); without them, just in front of her knees
+  function target(f, o) { return [isFinite(o.tx) ? o.tx : f.ra + 3, isFinite(o.ty) ? o.ty : f.ay + 10 + K]; }
+  ARMS.bowl = function (f, sl, who, t, o) { var q = target(f, o), tx = q[0], ty = q[1] - K;
+    reach(f.la, f.ay, tx - 1, ty + 3, sl, true, who, true); reach(f.ra + 1, f.ay, tx + 6, ty + 3, sl, false, who, true);
+    kibbleBag(tx, ty); hand(tx - 2, ty + 2, true, who); hand(tx + 6, ty + 3, false, who);
+    for (var i = 0; i < 6; i += 2) R(tx + 7 + ((i + t) % 2), ty + 7 + i + (t % 2), 1, 1, i % 4 ? '#b07a48' : '#d9a066');   // the kibble falling
+  };
+  ARMS.bowlBack = function (f, sl) {
+    limb([[f.la + 1, f.ay], [f.la, f.ay + 1], [f.la - 1, f.ay + 2], [f.la - 1, f.ay + 3], [f.la, f.ay + 4]], sl, true);
+    limb([[f.ra, f.ay], [f.ra + 1, f.ay + 1], [f.ra + 2, f.ay + 2], [f.ra + 2, f.ay + 3], [f.ra + 1, f.ay + 4]], sl, false);
+    R(f.ra + 2, f.ay + 4, 3, 4, C().o); R(f.ra + 2, f.ay + 4, 2, 3, '#d9b48c');
+  };
+  ARMS.litter = function (f, sl, who, t, o) { var q = target(f, o), lift = t % 4 >= 2, tx = q[0], sy = q[1] - K - (lift ? 4 : 0);
+    reach(f.ra + 1, f.ay, tx, sy - 2, sl, false, who); scoopTool(tx + 1, sy + 1, lift);
+    limb(line8(f.la, f.ay, f.la - 1, f.ay + 5), sl, true); hand(f.la - 2, f.ay + 5, true, who); smallBag(f.la - 3, f.ay + 7);
+  };
+  ARMS.litterBack = function (f, sl, who, t) { var lift = t % 4 >= 2;
+    limb([[f.la + 1, f.ay], [f.la, f.ay + 1], [f.la - 1, f.ay + 2], [f.la - 2, f.ay + 3], [f.la - 2, f.ay + 4]], sl, true); smallBag(f.la - 4, f.ay + 5);
+    limb([[f.ra, f.ay], [f.ra + 1, f.ay + 1], [f.ra + 2, f.ay + 2 - (lift ? 1 : 0)], [f.ra + 2, f.ay + 3 - (lift ? 2 : 0)]], sl, false);
+  };
+  ARMS.stirBack = function (f, sl, who, t) { var d = CIRCLE[t % 4], tx = f.ra + 4, ty = f.ay + 2;
+    reach(f.ra + 1, f.ay, tx + d[0], ty + d[1], sl, false, who, true);
+    limb([[f.la + 1, f.ay], [f.la, f.ay + 1], [f.la - 1, f.ay + 2], [f.la - 1, f.ay + 3], [f.la, f.ay + 4], [f.la + 1, f.ay + 5]], sl, true);
+  };
+  ARMS.stir = function (f, sl, who, t) { var d = CIRCLE[t % 4], tx = f.ra + 4, ty = f.ay + 4;
+    reach(f.ra + 1, f.ay, tx + d[0], ty + d[1], sl, false, who); R(tx + d[0] - 1, ty + d[1] - 4, 1, 4, '#c49a6c');   // the wooden spoon
+    hang(f, sl, 0);
+  };
+  SS.POSE_ARMS = Object.keys(ARMS);
+  // the far one's hands on the near one's back, drawn over the near one (the mockup's pair): sprite origin ox, oy on screen
+  SS.hugHands = function (c, who, look, ox, oy, dx, flip, cxs) {
+    if (!look || !look.k) return;
+    var sl = SS.SPR.sleeve(look), row = who === 'sarah' ? 26 : 28, a = who === 'sarah' ? 4 : 5, b = who === 'sarah' ? 16 : 14, mid = dx + (who === 'sarah' ? 10 : 9);
+    c.save(); if (flip) { c.translate(cxs * 2, 0); c.scale(-1, 1); }
+    at(c, ox, oy);
+    limb(line8(dx + a, row, mid - 2, row), sl, true); limb(line8(dx + b, row + 1, mid + 2, row + 1), sl, false);
+    hand(mid - 3, row - 1, true, who); hand(mid + 1, row, false, who);
+    c.restore();
+  };
+  // a small heart, rising (hug: one; kiss: two)
+  SS.poseHeart = function (c, x, y, s, a) {
+    var H = ['.oo.oo.', 'orroRro', 'orrrrro', '.orrro.', '..oro..', '...o...'], col = { o: '#3b2430', r: '#e46f8b', R: '#ffd0dc' };
+    c.save(); c.globalAlpha = a == null ? 1 : a; H.forEach(function (r, j) { for (var i = 0; i < r.length; i++) if (r[i] !== '.') { c.fillStyle = col[r[i]]; c.fillRect(Math.round(x - 3 * s + i * s), Math.round(y - 7 * s + j * s), s, s); } }); c.restore();
+  };
+  // purr lines by a petted cat (the game has no sound)
+  SS.purr = function (c, x, y, t) { if (t % 2) { c.fillStyle = '#fff1e2'; [[0, 0], [1, -1], [2, 0], [0, 3], [1, 2], [2, 3]].forEach(function (q) { c.fillRect(Math.round(x + q[0]), Math.round(y + q[1]), 1, 1); }); } };
 
-  // phase of each action from its beat and how far along it is (k: 0 to 1)
-  SS.posePhase = function (kind, beat, k) {
-    if (kind === 'read') { var reach0 = beat < 2 || k > .96; return { reaching: reach0, gap: beat >= 1 && k <= .96 }; }
-    if (kind === 'snack') { var b = Math.min(23, Math.floor(k * 24)); return { open: b >= 2 && b < 10, atFridge: b < 12, apple: b < 12 ? -1 : Math.min(2, Math.floor((b - 12) / 4)) }; }
-    if (kind === 'gift') { var g = Math.min(15, Math.floor(k * 16)); return { k: g, tug: g < 4 ? 1 + (beat % 2) : 0, open: g >= 4 }; }
-    if (kind === 'paint' || kind === 'craft') return { fill: Math.min(2, Math.floor(k * 3)) };
-    if (kind === 'bowl') return { level: Math.min(2, Math.floor(k * 3)) };
-    if (kind === 'litter') return { clumps: 4 - Math.min(4, Math.floor(k * 5)), lift: (beat % 4) >= 2 };
-    return {};
+  // ---------- the table sit, eating (the mockup's eatFront and eatBack) ----------
+  SS.poseSit = function (who, mode, look, o) {
+    if (!o || !/^(eat|type|game)$/.test(o.kind) || !look || !look.k || (who !== 'sarah' && who !== 'keegan')) return null;
+    var k = key(who, look, o) + mode; if (CACHE[k]) return CACHE[k];
+    var S = SS.SPR, f = F(who), sl = S.sleeve(look), sk = C().sk;
+    if (o.kind === 'type' || o.kind === 'game') { // Keegan's idle life (action-poses-v3): typing at the desk, gaming on the sofa
+      var t = o.t || 0;
+      if (mode === 'back') { var bb = S.backSit(who, look), cb = cvs(bb.width, bb.height), cc = cb.getContext('2d'); cc.drawImage(bb, 0, 0); at(cc, 3, 2);
+        if (o.kind === 'type') { var a1 = t % 2; R(f.la - 1, f.ay + 5 - a1, 3, 1, sl.lit); R(f.ra + 1, f.ay + 4 + a1, 3, 1, sl.sh); }   // forearms tapping, out of step
+        return keep(k, cb); }
+      var fs0 = S.frontSit(who, look, o.kind === 'game' ? 'none' : null), cf = cvs(fs0.width, fs0.height), c3 = cf.getContext('2d'); c3.drawImage(fs0, 0, 0); at(c3, 1, 2);
+      if (o.kind === 'game') { var g0 = S.GEO[who], m0 = mid(g0), y0 = f.ly - 3;
+        limb(line8(f.la, f.ay, f.la, y0 - 1).concat(line8(f.la + 1, y0, m0 - 4, y0)), sl, true); limb(line8(f.ra + 1, f.ay, f.ra + 1, y0 - 1).concat(line8(f.ra, y0, m0 + 4, y0)), sl, false);
+        var oc = C().o; R(m0 - 4, y0 - 2, 9, 5, oc); R(m0 - 3, y0 - 1, 7, 3, '#5a5056'); R(m0 - 2, y0, 1, 1, t % 2 ? '#e46f8b' : '#3b3236'); R(m0 + 2, y0, 1, 1, t % 2 ? '#3b3236' : '#7fa7a0');
+        hand(m0 - 5, y0 - 1, true, who); hand(m0 + 4, y0 - 1, false, who); }
+      R(5, 9, 11, 1, t % 3 ? 'rgba(143,208,255,.35)' : 'rgba(255,214,140,.3)');   // the screen's light on his face
+      var e = t % 6 < 3 ? 0 : 1; R(6 + e, 11, 1, 1, '#fff'); R(12 + e, 11, 1, 1, '#fff');
+      return keep(k, cf);
+    }
+    if (mode === 'back') { // from behind: the fork elbow lifts on each bite, and the head dips a pixel
+      var bs = S.backSit(who, look), cv = cvs(bs.width, bs.height), c = cv.getContext('2d');
+      c.drawImage(bs, 0, o.bite ? 1 : 0, bs.width, bs.height - 1, 0, o.bite ? 1 : 0, bs.width, bs.height - 1);
+      if (o.bite) { c.drawImage(bs, 0, 0, bs.width, 18, 0, 1, bs.width, 18); at(c, 3, 2); limb([[f.la + 1, f.ay], [f.la, f.ay], [f.la - 1, f.ay], [f.la - 2, f.ay + 1], [f.la - 2, f.ay + 2]], sl, true); }
+      return keep(k, cv);
+    }
+    var fs = S.frontSit(who, look, 'none'), cv2 = cvs(fs.width, fs.height), c2 = cv2.getContext('2d');
+    c2.drawImage(fs, 0, 0); at(c2, 1, 2);
+    var up = who === 'sarah' ? 0 : 1;
+    if (o.bite) { reach(f.la, f.ay + 1, f.la, f.ay + 5, sl, true, who, true); limb(line8(f.la + 1, f.ay + 5, f.la + 3, f.ay - 2 + up), sl, true); hand(f.la + 3, f.ay - 4 + up, true, who); R(f.la + 5, f.ay - 6 + up, 1, 2, '#9d969a'); R(f.la + 5, f.ay - 7 + up, 1, 1, '#f3d38a'); }
+    else { reach(f.la, f.ay + 1, f.la + 3, f.ay + 8, sl, true, who); R(f.la + 5, f.ay + 6, 1, 2, '#9d969a'); }
+    R(f.ra, f.ay, 2, f.ah - 2, C().o); R(f.ra + 1, f.ay, 1, f.ah - 2, !sl.bare && sl.longS ? sl.sh : sk[2]); if (!sl.bare && !sl.longS) R(f.ra + 1, f.ay, 1, 3, sl.sh);
+    if (o.chew) { if (who === 'sarah') { R(8, 14, 3, 1, sk[1]); R(9, 14, 1, 1, '#c8707c'); } else { R(8, 15, 4, 1, '#6b4632'); R(9, 15, 2, 1, '#b86a62'); } }
+    return keep(k, cv2);
   };
-  // a standing (or kneeling) action pose for kind; back/flip: the view of her; returns {top}
-  SS.drawStandPose = function (c, who, D, kind, x, y, back, flip, beat, k) {
-    kit();
-    var ph = SS.posePhase(kind, beat, k), F = frame(who), f, key;
-    if (kind === 'read') {
-      // she faces the shelf to take the book and put it back; in between she turns round to read
-      var b = ph.reaching ? back : !back;
-      if (!b) f = figure(who, D, false, { eyes: 'down', arms: readFront(beat) }, 'readF' + (beat % 6));
-      else f = figure(who, D, true, { hy: ph.reaching ? 0 : 1, arms: readBack(ph.reaching) }, 'readB' + (ph.reaching ? 1 : 0));
-    } else if (kind === 'paint' || kind === 'craft') {
-      var d = (beat >> 1) % 2;
-      f = back ? figure(who, D, true, { arms: paintBack(d, F.cx + 7, F.foot - 31) }, 'paintB' + d) : figure(who, D, false, { arms: paintFront(d) }, 'paintF' + d);
-    } else if (kind === 'snack') {
-      if (ph.atFridge) { f = figure(who, D, true, { hy: ph.open ? 1 : 0, hx: ph.open ? -1 : 0, arms: ph.open ? snackReach : 'down' }, 'snackB' + (ph.open ? 1 : 0)); }
-      else { var bite = (beat % 4) < 2, chew = !bite; f = figure(who, D, false, { arms: snackEat(bite, ph.apple), after: function () { if (chew) { if (who === 'sarah') { R(8, 14, 3, 1, C.sk[1]); R(9, 14, 1, 1, C.lip); } else { R(8, 15, 4, 1, C.beard[1]); R(9, 15, 2, 1, '#b86a62'); } } } }, 'snackF' + (bite ? 1 : 0) + ph.apple); }
-    } else if (kind === 'gift') {
-      var g = ph.k;
-      f = back ? figure(who, D, true, { up: KNEEL, legs: 'kneel', hy: g < 6 ? 1 : 0, arms: giftArmsBack(g) }, 'giftB' + (g < 6 ? 0 : 1))
-        : figure(who, D, false, { up: KNEEL, legs: 'kneel', eyes: g >= 6 ? 'happy' : 'down', arms: giftArms(g, F.foot - 3) }, 'giftF' + (g < 6 ? 0 : 1));
-    }
-    else if (kind === 'bowl') {
-      f = back ? figure(who, D, true, { up: KNEEL, legs: 'kneel', hy: 1, arms: bowlArmsBack }, 'bowlB')
-        : figure(who, D, false, { up: KNEEL, legs: 'kneel', eyes: 'down', arms: bowlArms(F.cx + 5, F.foot - 13) }, 'bowlF');
-    } else if (kind === 'litter') {
-      f = back ? figure(who, D, true, { up: KNEEL, legs: 'kneel', hy: 1, arms: litterArmsBack(ph.lift) }, 'litB' + (ph.lift ? 1 : 0))
-        : figure(who, D, false, { up: KNEEL, legs: 'kneel', eyes: 'down', arms: litterArms(ph.lift, F.cx + 11, F.foot - 5) }, 'litF' + (ph.lift ? 1 : 0));
-    } else if (kind === 'stir') {
-      var dd = CIRCLE[beat % 4];
-      f = back ? figure(who, D, true, { arms: stirBack(dd, F.cx + 10, F.ay - 2) }, 'stirB' + (beat % 4)) : figure(who, D, false, { eyes: 'down', arms: stirFront(dd, F.cx, F.ay) }, 'stirF' + (beat % 4));
-    }
-    if (!f) return null;
-    c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); c.ellipse(x, y, 8, 3, 0, 0, 7); c.fill();
-    var o = place(c, f, x, y, flip), top = o[1] + f.top;
-    if (kind === 'gift') { // the lid pops with sparkles; then a heart over her
-      var g2 = ph.k, sx = x + (flip ? -1 : 1) * (back ? -2 : 3), sy = y + (back ? -9 : 9);
-      if (g2 === 4 || g2 === 5) { sparkle(c, sx - 6, sy - 16, g2); sparkle(c, sx + 6, sy - 20, g2 + 1); }
-      if (g2 >= 8) heart(c, x + (flip ? -8 : 8), top - 6 - (g2 - 8), g2 > 13 ? .5 : 1);
-    }
-    if (kind === 'bowl' && !back) kibble(c, x + (flip ? -1 : 1) * (F.cx + 5 + 7 - F.cx), y - F.foot + KNEEL + F.foot - 13 + 7, beat, 4);   // from the bag's open corner down to the bowl
-    return { top: top, phase: ph };
-  };
-
-  SS.POSE = { KNEEL: KNEEL, figure: figure, place: place, frame: frame, limb: limb, hand: hand, reach: reach, line8: line8, armDown: armDown, eyes: eyes,
-    at: function (c, x, y) { kit(); at(c, x, y); }, R: function (x, y, w, h, col) { R(x, y, w, h, col); }, bar: bar, heart: heart, purr: purr, sleeve: sleeve, kit: kit, C: function () { kit(); return C; } };
+  SS.POSE_KNEEL = K; SS.POSE_MX = MX;
 })();
