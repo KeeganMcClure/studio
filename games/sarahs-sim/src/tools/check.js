@@ -1651,7 +1651,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
   {
     const bad = [];
     {
-      const { ctx, page, errors } = await fresh({ w: 430, h: 932, init: () => localStorage.setItem('ss.gift', '1') });
+      const { ctx, page, errors } = await fresh({ w: 430, h: 932, init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-12-10&clock=14:00' });   // daytime: late at night they're in their sleep outfits
       const r = await page.evaluate(() => {
         const G = SSG, out = []; G.confirm = null; G.openMode('life'); G.knock = null; G.toastT = null; G.menu = null;
         const draw = (who, o) => { const c = document.createElement('canvas'); c.width = 60; c.height = 70; const x = c.getContext('2d'); if (o.head) x.drawImage(SS.headImg(who, !!o.back, o.look), 10, 10); else SS.person(x, who, 30, 64, o); return x.getImageData(0, 0, 60, 70).data; };
@@ -2578,6 +2578,42 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       bad.push(...errors); await ctx.close();
     }
     report('the street (spec 008 C, E): Go outside from the front door, the approved order, walking by tap and D-pad, cards, Knock after visit 2 and the moment, Redo home for 600 then free with her design kept, Build here, Go in, Invite over, fits at 375 and 320, Sandbox door', bad);
+  }
+
+  // ---------- 6z. the sleep outfit (spec 002, part F; spec 006) ----------
+  {
+    const bad = [];
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-07-13&clock=23:30' });
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], wait = ms => new Promise(r => setTimeout(r, ms));
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; await wait(1200);
+      const top = who => (SS.sleepTime(G) && !(G.menu && G.menu.kind === 'style') ? SS.sleepOutfitOf(G, who) : SS.outfitOf(G, who)).top.id;
+      if (!SS.sleepTime(G)) out.push('11:30 PM is not sleep time in Life');
+      if (top('sarah') !== 'plain-tee' || top('keegan') !== 'plain-tee') out.push('they are not in their sleep outfits late at night');
+      if (SS.mapWear(G, 'sarah').k === SS.wearDesc(SS.outfitOf(G, 'sarah'), SS.hairColors(G, 'sarah'), 'sarah').k) out.push('the map does not show the sleep outfit late at night');
+      // the moon on the Style screen edits the sleep outfit only
+      SS.openStyle(G, 'sarah'); await wait(100);
+      const moon = G.hits.find(h => /SLEEP OUTFIT/.test(h.fn.toString()));
+      if (!moon) out.push('no sun and moon on the Style screen'); else moon.fn();
+      if (!G.menu.sleep) out.push('the moon does not switch to the sleep outfit');
+      const day0 = JSON.stringify(G.save.style.sarah);
+      SS.outfitOf(G, 'sarah').top = { id: 'mauve-tee', sw: 0 }; G.changed(true);
+      if (G.save.sleep.sarah.top.id !== 'mauve-tee' || JSON.stringify(G.save.style.sarah) !== day0) out.push('editing the sleep outfit changes the everyday one');
+      G.menu = null;
+      // daytime: the everyday outfit; in bed: the sleep one
+      const real = SS.now; SS.now = () => new Date(2026, 6, 14, 14, 0); G.look = SS.look(SS.now(), 'life');
+      if (SS.sleepTime(G)) out.push('2 PM is sleep time');
+      G.sleeping = true; if (!SS.sleepTime(G)) out.push('asleep in bed is not sleep time'); G.sleeping = false;
+      SS.now = real;
+      // Sandbox: no pajamas just for the hour
+      G.openMode('sandbox'); G.menu = null; G.look = SS.look(SS.now(), 'sandbox'); if (SS.sleepTime(G)) out.push('Sandbox changes clothes by the hour');
+      G.openMode('life'); G.menu = null; G.changed(true); return out;
+    });
+    bad.push(...r);
+    await page.evaluate(() => { SSG.screen = 'title'; SSG.W = null; SSG.save = null; SS.forgetBook(); });   // reopened from what's stored (a page reload drops storage in this harness)
+    if (!(await page.evaluate(() => { SSG.openMode('life'); return SSG.save.sleep && SSG.save.sleep.sarah.top.id === 'mauve-tee'; }))) bad.push('the sleep outfit is not kept');
+    bad.push(...errors); await ctx.close();
+    report('the sleep outfit (spec 002 F, 006): worn late at night and in bed in Life, the moon on the Style screen edits it alone, not in Sandbox, kept', bad);
   }
 
   // ---------- 7. test saves ----------
