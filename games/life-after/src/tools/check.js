@@ -14,6 +14,7 @@
 //   6b. the Bag (spec 002, 8 to 10): eating, equipping, wearing, reading, lights, piles, crafting, pages, D-pad and tap,
 //      and the grid at every size with the biggest bag
 //   6c. the Notebook (spec 002, 11): Start → Notebook, scrolling, the Recipes page, L/R and tap, the clock stopped
+//   6d. the Map screen (spec 002, 2 and 12): seen places only, picking and marks, the road map, the trip question
 //   5. the contact sheet: every survivor sprite in every frame and every portrait mood, in one image
 //      (art-style.md, Animation: Keegan reviews the sheet), saved as dist/contact-sheet.png
 // Still needs a person: playing it on the phone, text and typos, the look side by side with the mockups.
@@ -592,6 +593,94 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     await page.keyboard.press('x'); await page.waitForTimeout(80);
     if (await page.evaluate(() => LAG._t.scr()) !== 'map') bad.push('B did not close the notebook');
     report(`${w} x ${h}: the Notebook, Notes and Recipes (dist/notebook-${w}x${h}.png, notebook-recipes-${w}x${h}.png)`, [...bad, ...errors]);
+    await ctx.close();
+  }
+
+  // 6d. the Map screen (spec 002, 2 and 12): R opens it and stops the clock; only places you've seen; the D-pad picks a
+  //     place and A changes its mark, which survives a reload; tap; L/R pages; the road map shows the strip only once
+  //     you know it, and your bike; walking off the edge opens the road map with the trip question
+  {
+    const bad = [];
+    let { ctx, page, errors } = await fresh();
+    await page.evaluate(() => { const t = LAG._t, A = t.act; t.make({ template: 'Rita', seed: 1 }); A.closeNote(); A.leave(); LAU.toast('', 1); });
+    const c0 = await page.evaluate(() => LAG._t.S().run.clock.min);
+    await page.keyboard.press('w'); await page.waitForTimeout(150);
+    if (await page.evaluate(() => LAG._t.scr()) !== 'mapscr') bad.push('R did not open the map');
+    const m = await page.evaluate(() => {
+      const t = LAG._t, M = t.maps(), run = t.S().run, out = {};
+      out.listed = M.places().length; out.seen = t.sec().places.filter(p => run.town.seenPlaces[p.id]).length; out.all = t.sec().places.length;
+      out.hidden = M.places().some(p => !run.town.seenPlaces[p.id]);
+      // the strip isn't known yet for a nurse who hasn't been there or found a road map
+      out.strip = run.town.roads.strip;
+      return out;
+    });
+    if (m.listed !== m.seen || m.hidden) bad.push(`the map listed ${m.listed} places but ${m.seen} have been seen`);
+    if (m.listed >= m.all) bad.push('every place showed on day 1, before you saw them');
+    if (m.strip) bad.push('the nurse knew the highway strip on day 1');
+    // the D-pad moves the pick; A cycles the mark: none, looted, promising, danger, none
+    const sel0 = await page.evaluate(() => LAG._t.maps().st.sel);
+    for (const k of ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'ArrowRight']) await page.keyboard.press(k);
+    const sel1 = await page.evaluate(() => LAG._t.maps().st.sel);
+    if (sel0 === sel1 && m.listed > 1) bad.push('the D-pad did not move the pick');
+    const marks = [];
+    for (let i = 0; i < 4; i++) { await page.keyboard.press('z'); await page.waitForTimeout(30); marks.push(await page.evaluate(() => { const M = LAG._t.maps(), p = M.places()[M.st.sel]; return LAG._t.S().run.town.marks[p.id] || 'none'; })); }
+    if (marks.join(',') !== ['looted', 'promising', 'dangerous', 'none'].join(',') && marks.join(',') !== ['promising', 'dangerous', 'none', 'looted'].join(',') && marks.join(',') !== ['dangerous', 'none', 'looted', 'promising'].join(',') && marks.join(',') !== ['none', 'looted', 'promising', 'dangerous'].join(',')) bad.push('A cycled the marks as ' + marks.join(', '));
+    await page.keyboard.press('z'); await page.waitForTimeout(30);
+    const kept = await page.evaluate(() => { const M = LAG._t.maps(), p = M.places()[M.st.sel]; return [p.id, LAG._t.S().run.town.marks[p.id] || 'none']; });
+    await page.screenshot({ path: path.join(__dirname, '..', 'dist', 'mapscreen-375x667.png') });
+    // by tap: a place, then the same place again changes its mark
+    const tm0 = await page.evaluate(() => JSON.stringify(LAG._t.S().run.town.marks));
+    await tapHit(page, '(h => h.y > 50 && h.y < 220 && h.w >= 8 && h.w < 100 && h.h >= 8 && h.h < 60)'); await tapHit(page, '(h => h.y > 50 && h.y < 220 && h.w >= 8 && h.w < 100 && h.h >= 8 && h.h < 60)');
+    if (await page.evaluate(() => JSON.stringify(LAG._t.S().run.town.marks)) === tm0) bad.push('tapping a place twice did not change its mark');
+    // R to the road map, L back; the clock never moved
+    await page.keyboard.press('w'); await page.waitForTimeout(450);
+    if (await page.evaluate(() => LAG._t.maps().st.page) !== 'road') bad.push('R did not flip to the road map');
+    await page.screenshot({ path: path.join(__dirname, '..', 'dist', 'roadmap-375x667.png') });
+    await page.keyboard.press('q'); await page.waitForTimeout(80);
+    if (await page.evaluate(() => LAG._t.maps().st.page) !== 'section') bad.push('L did not flip back to This section');
+    if (await page.evaluate(() => LAG._t.S().run.clock.min) !== c0) bad.push('the map moved the clock');
+    await page.keyboard.press('x'); await page.waitForTimeout(80);
+    if (await page.evaluate(() => LAG._t.scr()) !== 'map') bad.push('B did not close the map');
+    // a hand-set mark survives a reload
+    await page.reload(); await page.waitForTimeout(600);
+    if (await page.evaluate(k => LAG._t.S().run.town.marks[k[0]] || 'none', kept) !== kept[1]) bad.push('a mark set by hand was lost after a reload');
+    await page.evaluate(() => LAG._t.go('map')); await page.waitForTimeout(150);
+    // walking off the edge: the road map opens behind the question; Not yet costs nothing; Walk goes to the strip in 3 hours
+    const trip = await page.evaluate(() => {
+      const t = LAG._t, A = t.act, S = t.sec(), ex = S.exits[0], out = {}, m = () => t.S().run.clock.day * 1440 + t.S().run.clock.min;
+      A.at(-1, ex.x, ex.y0, 0); let m0 = m(); t.edge(ex.x + 1, ex.y0);
+      out.scr = t.scr(); out.page = t.maps().st.page; out.ask = !!t.ask();
+      const no = t.ask().choices.find(c => c.no); no.run(); out.back = t.scr(); out.noCost = m() - m0;
+      t.edge(ex.x + 1, ex.y0); m0 = m(); t.ask().choices[0].run(); out.walk = m() - m0; out.sec = t.S().run.town.sec; out.after = t.scr();
+      out.knows = t.S().run.town.roads.strip;
+      return out;
+    });
+    if (trip.scr !== 'mapscr' || trip.page !== 'road' || !trip.ask) bad.push('walking off the edge did not open the road map with the question');
+    if (trip.back !== 'map' || trip.noCost) bad.push('Not yet did not go back to the map for free');
+    if (trip.walk !== 180 || trip.sec !== 'strip' || trip.after !== 'map') bad.push(`the walk took ${trip.walk} min to ${trip.sec}`);
+    if (!trip.knows) bad.push('the strip was still unknown after walking there');
+    report('the Map screen: R, seen places only, picking, marks, tap, L/R pages, the road map and the trip question', [...bad, ...errors]);
+    await ctx.close();
+  }
+  // the Map screen at every size, with a bike parked and a few marks: screenshots for the look check
+  for (const [w, h] of SIZES) {
+    const { ctx, page, errors } = await fresh({ w, h });
+    const probs = [];
+    await page.evaluate(() => {
+      const t = LAG._t, A = t.act; t.make({ template: 'Hank', seed: 4242 }); A.closeNote(); A.leave();
+      const S = t.sec(), run = t.S().run;
+      for (let y = 0; y < 60; y += 4) for (let x = 0; x < 60; x += 4) A.at(-1, x, y, 0);
+      A.at(-1, 20, S.highway, 0);
+      S.places.slice(0, 6).forEach((p, i) => run.town.marks[p.id] = ['looted', 'promising', 'dangerous'][i % 3]);
+      run.town.bike = { sec: 'houses', taken: true, x: 24, y: S.highway - 1 };
+      t.go('mapscr', 'section'); LAU.toast('', 1);
+    });
+    await page.waitForTimeout(200);
+    if (await blankCanvas(page)) probs.push('the map is blank');
+    await page.screenshot({ path: path.join(__dirname, '..', 'dist', `mapscreen-${w}x${h}.png`) });
+    await page.evaluate(() => { LAG._t.maps().st.page = 'road'; }); await page.waitForTimeout(150);
+    await page.screenshot({ path: path.join(__dirname, '..', 'dist', `roadmap-${w}x${h}.png`) });
+    report(`${w} x ${h}: the Map screen and the road map (dist/mapscreen-${w}x${h}.png, roadmap-${w}x${h}.png)`, [...probs, ...errors]);
     await ctx.close();
   }
 
