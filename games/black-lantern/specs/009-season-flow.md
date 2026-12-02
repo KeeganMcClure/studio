@@ -99,7 +99,7 @@ One new upgrade step, version + 1. Add test saves: one with an agency case unloc
 | --- | --- |
 | `agency` | The agency case ids unlocked so far, and whether each unlock scene has played |
 | `ended` | `true` once the finale has closed and the end screen has been seen |
-| `past` | One short line per finished season: its number, regular cases closed, agency cases closed, agents lost |
+| `past` | One short line per finished season: its number, regular cases closed, agency cases closed, agents lost, and `finale`, the finale's ending label (`clean`, `costly` or `worst`; added Dec 2, 2026, Keegan's pick, so the next season can read it; an older line without it reads as no ending known) |
 | `carried` | Case ids carried over from the last season, open |
 | `slots` | Which case sits in each of the board's six spots (built in the same step, 10; listed here Nov 23, 2026) |
 
