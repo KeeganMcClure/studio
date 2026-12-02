@@ -138,6 +138,15 @@ Measured at 430 × 932, where 1 game pixel is 1.575 pt, so 44 pt is about 28 gam
 
 The charger question marks, party guests and Biscuit are tapped on their sprites, which are 30 to 60 pt.
 
+### Also: no page zoom on a double tap (Keegan, Dec 2)
+
+- The body and buttons already blocked double-tap zoom, but a quick double tap on bare space could still zoom the whole page on an iPhone, and so could a pinch there.
+  - Bare space means around the handheld, or above and below it.
+- The shared shell (`engine/shell.js` and `shell.css`, every game) now stops both.
+- Buttons, the D-pad and everything inside the game screen are left alone, so two fast presses of A still both count, and the room's own pinch to zoom still works.
+- The launcher's shelf has the same guard.
+- Checked by script: on bare space the second tap is stopped, on A both taps go through, and a page pinch is stopped. It still needs a try on the real phone.
+
 ### Checks
 
 - `npm run check` passes, with a new section for this sweep:
