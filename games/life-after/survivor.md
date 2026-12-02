@@ -43,7 +43,7 @@ All 12 are in the first slice. Every job has 5 skill points, a few starting item
 | Job | Skills (5 points) | Starting items | Extra |
 | --- | --- | --- | --- |
 | Nurse | Medicine 3, Talk 1, Cooking 1 | 2 bandages, painkillers | Knows the rag bandage recipe |
-| Mechanic | Fixing 3, Melee 1, Outdoors 1 | Duct tape, hammer and nails | Starts dead cars faster; knows the weapon fix |
+| Mechanic | Fixing 3, Melee 1, Outdoors 1 | Duct tape, hammer, 12 nails | Starts dead cars faster; knows the weapon fix |
 | Farmer | Outdoors 3, Fixing 1, Cooking 1 | Seed packets, hatchet | Knows the garden plot and both natural remedies |
 | Cop | Guns 3, Melee 1, Talk 1 | Revolver with 6 rounds, flashlight | People are more likely to surrender to you |
 | Teacher | Talk 3, Medicine 1, Fixing 1 | School backpack, field guide | Learns recipes from books in half the time |
@@ -51,7 +51,7 @@ All 12 are in the first slice. Every job has 5 skill points, a few starting item
 | Line cook | Cooking 3, Melee 1, Fixing 1 | Kitchen knife, can opener, 2 cans | Can cook on any fire, not only a stove |
 | High school athlete | Melee 3, Sneak 1, Outdoors 1 | Baseball bat, fanny pack | Gets 1 extra step when fleeing |
 | Homeless | Outdoors 2, Sneak 2, Talk 1 | Duffel bag, rags, lighter | Sleeping rough costs no SAN, and you find 1 extra item in alleys, bins and camps |
-| Construction worker | Fixing 2, Melee 2, Outdoors 1 | Crowbar, hammer and nails | Board-ups and big builds take half the time |
+| Construction worker | Fixing 2, Melee 2, Outdoors 1 | Crowbar, hammer, 12 nails | Board-ups and big builds take half the time |
 | Army veteran | Guns 2, Melee 1, Sneak 1, Medicine 1 | Hunting rifle with 3 rounds, bandages | Reloading never costs a turn |
 | Store clerk | Talk 2, Sneak 1, Fixing 1, Cooking 1 | Fanny pack, 2 Kola King sodas, chocolate bar | Searching stores (gas station, big-box store, pharmacy) takes half the time |
 
