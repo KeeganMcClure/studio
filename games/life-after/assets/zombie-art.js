@@ -23,11 +23,11 @@
     church: { name: 'Churchgoer', o: { top: C4('#6e5a7e'), legs: C4('#6e5a7e'), hairStyle: 'pony' } }
   };
   var HAIRS = [P.hairD, C4('#2a2624'), C4('#6a4a30'), C4('#9a4a2a'), C4('#c8a860'), P.hairG];
-  // dead skin: the grey-green of the reference sheet, leaning toward the living tone they had; a fresh turn keeps more of it
+  // dead skin: the grey-green of the reference sheet (mockup 06), leaning a little toward the living tone they had
   var LIVE = ['#ecc4a4', '#d8a880', '#c8926a', '#b08a60', '#8e5e44', '#6a4430'];
   function skin(z) {
-    var base = LIVE[z.v % 6], k = z.k === 'fresh' ? 0.45 : 0.72;
-    var s = ramp(mix(base, P.zom[1], k));
+    // the DEAD ramp of the sprite reference (#a8aa88), with a trace of the living tone; a fresh turn keeps more of it
+    var base = LIVE[z.v % 6], s = ramp(z.k === 'fresh' ? mix(base, '#a8aa88', 0.62) : mix('#a8aa88', base, 0.14));
     if (z.k === 'frozen') s = s.map(function (c) { return mix(c, '#c8dce8', 0.35); });
     return s;
   }

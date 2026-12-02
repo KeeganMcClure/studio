@@ -38,8 +38,10 @@ One item per chat, in order, biggest open decisions first. The Designer ticks th
   Done Nov 24: the title, New world, the 8-step survivor builder, the party card, the stand-in room, saves and the save code are built and on the Dev shelf.
 - [x] Build slice part B, the town: the two sections, the clock, day and night, searching, locks, the bag, items, crafting, the notebook and the map screen (`specs/002-slice-b-the-town.md`).
   Done Dec 3, 2026: the town (Nov 25), then the Bag with items and crafting, the Notebook and the Map screen with the road map, all on Dev. Four questions for Keegan are in `changelog.md`.
-- [ ] Nails for the nail bat (Keegan, Dec 2, 2026): split the hammer and nails into a Hammer and a Nails item that stacks and gets used up. A nail bat takes 4 nails, each build that lists nails takes 4, and fixing a board takes 1. The mechanic and the construction worker start with a hammer and 12 nails. Hammers and nails are found in the hardware store and garages, nails in sheds too (`items.md`, Tools and light). Old saves swap each hammer and nails for a hammer and 12 nails.
-- [ ] Build slice part C, survival and fights: needs, SAN, wounds, infection, zombies, fights, noise, sight and sneaking (`specs/003-slice-c-survival-and-fights.md`).
+- [x] Nails for the nail bat (Keegan, Dec 2, 2026): split the hammer and nails into a Hammer and a Nails item that stacks and gets used up. A nail bat takes 4 nails, each build that lists nails takes 4, and fixing a board takes 1. The mechanic and the construction worker start with a hammer and 12 nails. Hammers and nails are found in the hardware store and garages, nails in sheds too (`items.md`, Tools and light). Old saves swap each hammer and nails for a hammer and 12 nails.
+  Done Dec 2, 2026: the Hammer and Nails are two items now; nails stack, the nail bat and builds use 4, a board fix uses 1, and old saves get a hammer and 12 nails.
+- [x] Build slice part C, survival and fights: needs, SAN, wounds, infection, zombies, fights, noise, sight and sneaking (`specs/003-slice-c-survival-and-fights.md`).
+  Done Dec 2, 2026: zombies walk the town and hunt by sight and sound, fights play on the map as in the Fights mockup, and needs, SAN, wounds, infection and death all work. How long a run lasts still needs tuning (see the changelog).
 - [ ] Build slice part D, the hideout and the end: claiming, builds, sleep, night attacks, the death screen and best runs (`specs/004-slice-d-hideout-and-death.md`).
 
 ### Bugs

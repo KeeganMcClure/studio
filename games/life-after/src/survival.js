@@ -165,7 +165,8 @@
       s.uses[skill] = (s.uses[skill] || 0) + 1;
       if (s.uses[skill] < V.need(skill)) return;
       s.uses[skill] = 0; s.skills[skill]++;
-      var lv = s.skills[skill], line = 'I\'m getting better ' + (skill === 'melee' ? 'with a ' + (what || 'swing').toLowerCase() : SKILL_LINE[skill]) + '.';
+      var lv = s.skills[skill], w = (what || '').toLowerCase(),
+        line = 'I\'m getting better ' + (skill === 'melee' ? (!w || w === 'fists' || w === 'my fists' ? 'with my fists' : 'with a ' + w) : SKILL_LINE[skill]) + '.';
       C.note('lvl:' + skill + ':' + lv, line);
       var ab = LAD.ABILITIES[skill];
       if (lv === 3 || lv === 5) { var name = ab[lv === 3 ? 0 : 1]; C.note('ab:' + name, name + '. ' + ABILITY_TEXT[name]); }

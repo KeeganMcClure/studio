@@ -83,6 +83,8 @@
       return list;
     }
     Z.fresh = function () { return { next: 1, list: [], bodies: [], turn: 0, placed: {}, day: run().clock.day, dusk: 0, seenAt: {} }; };
+    // one more of them, where o says (the checks and the look screenshots use this): o = {sec, in, x, y, k, ...}
+    Z.spawn = function (o) { var z = newZ(C.dice(), o.sec, o.in, o.x, o.y, o.k); Object.assign(z, o); zs().list.push(z); return z; };
     Z.ensure = function (away) {
       if (!run().zeds) run().zeds = Z.fresh();
       if (zs().peace) return;
@@ -165,17 +167,23 @@
       zs().list.forEach(function (z) {
         if (z.sec !== src.sec || z.k === 'frozen') return;
         var ok;
+        // a ring reaches every tile within it, as drawn (mockup 10); but the sneak's ring of 1 is quiet and wakes nobody,
+        // even beside you, so you can creep up behind one for the sure kill (mockup 10, night; spec 003, 5)
+        if (r < 2) return;
         if (z.in === src.in) ok = dist(z.x, z.y, src.x, src.y) <= r + 0.5;
         else {
           var a = secPos(src.sec, src.in, src.x, src.y), b = secPos(z.sec, z.in, z.x, z.y), lose = (src.in >= 0 ? 2 : 0) + (z.in >= 0 ? 2 : 0);
           ok = dist(a[0], a[1], b[0], b[1]) <= r - lose + 0.5;
         }
-        if (ok) { z.heard = { in: src.in, x: src.x, y: src.y }; z.hT = zs().turn; heard++; }
+        // a noise is remembered: it walks to where it came from, even if it can't move this turn (spec 003, 7)
+        if (ok) { z.heard = { in: src.in, x: src.x, y: src.y }; z.hT = zs().turn; z.tx = z.heard; heard++; }
       });
       return heard;
     }
     Z.emit = function (r, src) { return emit(r, src); };
-    Z.ringSize = function (base) { if (!base) return 0; return base + (C.dark() > 0.5 ? 2 : 0) + C.V.ringAdd(); };
+    // night makes every ring 2 bigger (spec 003, 6), except the sneak's ring of 1, which mockup 10 shows staying 1 at
+    // night (a question for Keegan); drunk adds 2 to every ring
+    Z.ringSize = function (base) { if (!base) return 0; return base + (C.dark() > 0.5 && base > 1 ? 2 : 0) + C.V.ringAdd(); };
 
     // ---- moving (spec 003, 3) ----
     // a walk-distance map from you, in your space, so a zombie that sees you comes around furniture and walls
@@ -250,7 +258,9 @@
       if (z.k === 'frozen') return;
       var adj = z.sec === T().sec && z.in === T().inside && man(z.x, z.y, C.me.x, C.me.y) === 1;
       if (!moves(z)) { if (seesYou(z)) { z.aw = 1; z.tx = { in: T().inside, x: C.me.x, y: C.me.y }; face(z, C.me.x, C.me.y); } return; }
-      if (adj) { face(z, C.me.x, C.me.y); z.aw = 1; out.hits.push(bite(z)); return; }
+      // next to you at the start of its turn: it attacks, if it knows you're there (it sees you, or it was after you or a
+      // noise); one that hasn't noticed you just carries on, so you can creep up behind it
+      if (adj && (seesYou(z) || z.tx || z.grab)) { face(z, C.me.x, C.me.y); z.aw = 1; z.tx = { in: T().inside, x: C.me.x, y: C.me.y }; out.hits.push(bite(z)); return; }
       var c = choose(z);
       if (c.k === 'you') { if (!z.aw && !z.seen) out.saw = out.saw || z; z.aw = 1; z.seen = 1; z.tx = c.g; }
       else if (c.k === 'noise') { z.aw = 1; z.tx = c.g; }
@@ -321,7 +331,7 @@
         if (z.k === 'frozen' || z.down > 0) return;
         var t0 = z.t; z.t++; var mv = moves(z); z.t = t0;
         if (!mv) return;
-        if (man(z.x, z.y, C.me.x, C.me.y) === 1) { z.plan = { atk: 1, x: C.me.x, y: C.me.y }; return; }
+        if (man(z.x, z.y, C.me.x, C.me.y) === 1 && (seesYou(z) || z.tx || z.grab)) { z.plan = { atk: 1, x: C.me.x, y: C.me.y }; return; }
         var c = choose(z, true);
         if (c.k === 'still' || c.k === 'wander') return;
         var gl = goalIn(z, c.g), st = stepToward(z, gl[0], gl[1], c.field);
@@ -438,7 +448,8 @@
         if (aimed && C.V.can('Headshot')) sure = true;
       } else {
         ch = (w.id === 'fists' ? 70 : 65 + 5 * s.skills.melee) + pre + w.m[5] + C.V.hitMod(false) + (unaware(z) ? 10 : 0);
-        if (unaware(z) && behind(z) && man(z.x, z.y, C.me.x, C.me.y) === 1) sure = true;
+        // from behind or the side, unaware: a sure kill, at the weapon's reach (a golf club's 2 tiles too)
+        if (unaware(z) && behind(z)) sure = true;
       }
       ch = Math.max(5, Math.min(95, Math.round(ch)));
       if (sure) ch = 100;
@@ -482,7 +493,7 @@
       }
       // melee
       var m = w.m, sure = tg.sure;
-      out.ring = sure ? 1 : m[3];
+      out.ring = sure ? 2 : m[3]; // a sure kill is quiet: a ring of 2 (spec 003, 5; mockup 10)
       if (Z.grabber() === z) Z.letGo();
       if (!sure && C.dice().int(100) >= tg.chance) { out.text = 'You swing at the ' + name + ' and miss.'; z.aw = 1; z.tx = { in: T().inside, x: C.me.x, y: C.me.y }; return out; }
       var dmg = sure ? z.hp : Math.round(roll(m[0], m[1]) * (tg.aware ? 1 : 1.25));

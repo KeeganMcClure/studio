@@ -682,7 +682,9 @@
   // a sprained ankle 1 less), then 10 turns of walking before you can run again
   var run0 = { on: false, half: 0 };
   function runMax() { return 3 + (S.run.surv.job === 'athlete' ? 1 : 0) - (trait('badKnee') ? 1 : 0) - (V.ankle() ? 1 : 0); }
-  function runOK() { var fx = S.run.surv.fx; return !(fx.runCool > 0) && (fx.runLeft == null || fx.runLeft > 0) && !Z.grabber() && Z.near(3).length > 0; }
+  // B + a direction runs only when one that's after you is within 3 tiles; beside one that hasn't noticed you, B sneaks
+  // (Claude's call, to tell sneaking and running apart: spec 003, 7 and 8, and its open question)
+  function runOK() { var fx = S.run.surv.fx; return !(fx.runCool > 0) && (fx.runLeft == null || fx.runLeft > 0) && !Z.grabber() && Z.near(3).some(function (z) { return !Z.unaware(z); }); }
   // the noise of a step: walk 2, less with the Sneak skill (1 for every 2 levels, down to 1); Soft steps makes it 1
   function walkRing() { var sk = S.run.surv.skills.sneak; return V.can('Soft steps') ? 1 : Math.max(1, 2 - Math.floor(sk / 2)); }
   var carry = 0;
@@ -767,6 +769,7 @@
     if (k === 'a') { fightA(); return; }
     if (k === 'aim') { var r = Z.aim(); if (r) { U.toast(r.text); spend(1, 0); save(); } return; }
     if (k === 'reload') { var rl = Z.reload(); if (rl) { U.toast(rl.text); if (!rl.free) spend(1, 0); save(); } else U.toast('No rounds for it.'); return; }
+    if (k === 'bag') { mv.held = []; go('bag', 'bag'); return; }
     if (k === 'shove') { var tg = Z.target(); if (tg && tg.next && V.can('Shove')) { var sr = Z.shove(tg.z); U.toast(sr.text); spend(1, sr.ring); save(); } return; }
   }
   // A with one of them in reach: swing or shoot (spec 003, 5); returns false when there's nothing to hit
@@ -842,7 +845,7 @@
     else { if (x < 0 || y < 0 || x >= 60 || y >= 60) return false; var dp = Sx.doorAt[y * 60 + x]; if (dp) L = Sx.places[dp - 1].lock; }
     return L >= 0 && !t.locks[Sx.locks[L].id];
   }
-  var bumpT = 0, stepMode = 'walk';
+  var bumpT = 0, stepMode = 'walk', botB = false;
   function arrive() {
     var t = S.run.town, Sx = sec(), p = here(), fx = S.run.surv.fx;
     t.x = me.x; t.y = me.y; t.dir = me.dir;
@@ -873,7 +876,7 @@
   // before each step: walk, sneak (B held) or run (B held with one within 3 tiles); a grab holds you once; one of them
   // in the way stops you (you face it)
   function stepOK(x, y) {
-    var held = StudioInput.held('b');
+    var held = StudioInput.held('b') || botB;
     if (Z.at(x, y)) { if (performance.now() - bumpT > 1500) { bumpT = performance.now(); U.toast('One of them is right there. A to hit it.'); } return false; }
     var gz = Z.grabber();
     if (gz && Z.man(x, y, gz.x, gz.y) > 1) {
@@ -1089,7 +1092,8 @@
 
   // ---- the map screen ----
   function camFor(mw, mh) {
-    var W = U.W, H = U.H, vh = H - TOP, cx, cy;
+    // with the fight box up, you stay in the middle of the map above it (mockup 10)
+    var W = U.W, H = U.H, box = S.scr === 'map' && S.run && S.run.zeds && !lootSt && !mapMenu && FD.subject() ? 65 : 0, vh = H - TOP - box, cx, cy;
     cx = mw <= W ? (mw - W) / 2 : Math.max(0, Math.min(mw - W, me.px + 8 - W / 2));
     if (mh <= vh) cy = (mh - vh) / 2 - TOP;
     else cy = Math.max(-TOP + 8, Math.min(mh - H, me.py + 8 - TOP - vh / 2));
@@ -1499,6 +1503,14 @@
         // stand on a tile (inside a place, or outside with inside = -1), charging 1 minute a step for steps taken
         at: function (inside, x, y, steps) { var t = S.run.town; t.inside = inside; StudioMove.place(me, x, y, 'up'); t.x = x; t.y = y; if (steps) pass(steps * (slow() ? 2 : 1)); lookAround(); save(); },
         face: function (dir) { me.dir = dir; S.run.town.dir = dir; },
+        // one real step, as the D-pad makes it (b: as if B were held: sneak, or run with one of them close)
+        step: function (dir, b) {
+          var d = StudioMove.DIRS[dir], x = me.x + d[0], y = me.y + d[1], p = here(), W0 = p ? p.inside.W : 60, H0 = p ? p.inside.H : 60;
+          me.dir = dir; S.run.town.dir = dir;
+          if (x < 0 || y < 0 || x >= W0 || y >= H0 || !openAt(x, y)) return false;
+          botB = !!b; var ok = stepOK(x, y); botB = false; if (!ok) return false;
+          StudioMove.place(me, x, y, dir); arrive(); return true;
+        },
         a: function () { act(); }, enter: function (pi) { enter(pi); save(); }, leave: function () { leave(); save(); }, travel: function (to, bike) { var ex = sec().exits.filter(function (e) { return e.to === to; })[0]; StudioMove.place(me, ex.x, ex.y0, ex.dir); travel(ex, bike ? 60 : 180, bike); },
         takeAll: function () { if (!lootSt) return 0; var it = lootItems(), all = it[it.length - 2]; all.a(); lootSt = null; return 1; },
         lockMenu: lockMenu, toggleLight: toggleLight, closeNote: function () { if (mapNote) closeNote(); }, mark: mark

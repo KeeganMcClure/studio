@@ -2285,11 +2285,11 @@ LA.streetSign=function(g,dy,on,vac){
     church: { name: 'Churchgoer', o: { top: C4('#6e5a7e'), legs: C4('#6e5a7e'), hairStyle: 'pony' } }
   };
   var HAIRS = [P.hairD, C4('#2a2624'), C4('#6a4a30'), C4('#9a4a2a'), C4('#c8a860'), P.hairG];
-  // dead skin: the grey-green of the reference sheet, leaning toward the living tone they had; a fresh turn keeps more of it
+  // dead skin: the grey-green of the reference sheet (mockup 06), leaning a little toward the living tone they had
   var LIVE = ['#ecc4a4', '#d8a880', '#c8926a', '#b08a60', '#8e5e44', '#6a4430'];
   function skin(z) {
-    var base = LIVE[z.v % 6], k = z.k === 'fresh' ? 0.45 : 0.72;
-    var s = ramp(mix(base, P.zom[1], k));
+    // the DEAD ramp of the sprite reference (#a8aa88), with a trace of the living tone; a fresh turn keeps more of it
+    var base = LIVE[z.v % 6], s = ramp(z.k === 'fresh' ? mix(base, '#a8aa88', 0.62) : mix('#a8aa88', base, 0.14));
     if (z.k === 'frozen') s = s.map(function (c) { return mix(c, '#c8dce8', 0.35); });
     return s;
   }
@@ -3585,7 +3585,8 @@ LA.streetSign=function(g,dy,on,vac){
       s.uses[skill] = (s.uses[skill] || 0) + 1;
       if (s.uses[skill] < V.need(skill)) return;
       s.uses[skill] = 0; s.skills[skill]++;
-      var lv = s.skills[skill], line = 'I\'m getting better ' + (skill === 'melee' ? 'with a ' + (what || 'swing').toLowerCase() : SKILL_LINE[skill]) + '.';
+      var lv = s.skills[skill], w = (what || '').toLowerCase(),
+        line = 'I\'m getting better ' + (skill === 'melee' ? (!w || w === 'fists' || w === 'my fists' ? 'with my fists' : 'with a ' + w) : SKILL_LINE[skill]) + '.';
       C.note('lvl:' + skill + ':' + lv, line);
       var ab = LAD.ABILITIES[skill];
       if (lv === 3 || lv === 5) { var name = ab[lv === 3 ? 0 : 1]; C.note('ab:' + name, name + '. ' + ABILITY_TEXT[name]); }
@@ -3811,6 +3812,8 @@ LA.streetSign=function(g,dy,on,vac){
       return list;
     }
     Z.fresh = function () { return { next: 1, list: [], bodies: [], turn: 0, placed: {}, day: run().clock.day, dusk: 0, seenAt: {} }; };
+    // one more of them, where o says (the checks and the look screenshots use this): o = {sec, in, x, y, k, ...}
+    Z.spawn = function (o) { var z = newZ(C.dice(), o.sec, o.in, o.x, o.y, o.k); Object.assign(z, o); zs().list.push(z); return z; };
     Z.ensure = function (away) {
       if (!run().zeds) run().zeds = Z.fresh();
       if (zs().peace) return;
@@ -3893,17 +3896,23 @@ LA.streetSign=function(g,dy,on,vac){
       zs().list.forEach(function (z) {
         if (z.sec !== src.sec || z.k === 'frozen') return;
         var ok;
+        // a ring reaches every tile within it, as drawn (mockup 10); but the sneak's ring of 1 is quiet and wakes nobody,
+        // even beside you, so you can creep up behind one for the sure kill (mockup 10, night; spec 003, 5)
+        if (r < 2) return;
         if (z.in === src.in) ok = dist(z.x, z.y, src.x, src.y) <= r + 0.5;
         else {
           var a = secPos(src.sec, src.in, src.x, src.y), b = secPos(z.sec, z.in, z.x, z.y), lose = (src.in >= 0 ? 2 : 0) + (z.in >= 0 ? 2 : 0);
           ok = dist(a[0], a[1], b[0], b[1]) <= r - lose + 0.5;
         }
-        if (ok) { z.heard = { in: src.in, x: src.x, y: src.y }; z.hT = zs().turn; heard++; }
+        // a noise is remembered: it walks to where it came from, even if it can't move this turn (spec 003, 7)
+        if (ok) { z.heard = { in: src.in, x: src.x, y: src.y }; z.hT = zs().turn; z.tx = z.heard; heard++; }
       });
       return heard;
     }
     Z.emit = function (r, src) { return emit(r, src); };
-    Z.ringSize = function (base) { if (!base) return 0; return base + (C.dark() > 0.5 ? 2 : 0) + C.V.ringAdd(); };
+    // night makes every ring 2 bigger (spec 003, 6), except the sneak's ring of 1, which mockup 10 shows staying 1 at
+    // night (a question for Keegan); drunk adds 2 to every ring
+    Z.ringSize = function (base) { if (!base) return 0; return base + (C.dark() > 0.5 && base > 1 ? 2 : 0) + C.V.ringAdd(); };
 
     // ---- moving (spec 003, 3) ----
     // a walk-distance map from you, in your space, so a zombie that sees you comes around furniture and walls
@@ -3978,7 +3987,9 @@ LA.streetSign=function(g,dy,on,vac){
       if (z.k === 'frozen') return;
       var adj = z.sec === T().sec && z.in === T().inside && man(z.x, z.y, C.me.x, C.me.y) === 1;
       if (!moves(z)) { if (seesYou(z)) { z.aw = 1; z.tx = { in: T().inside, x: C.me.x, y: C.me.y }; face(z, C.me.x, C.me.y); } return; }
-      if (adj) { face(z, C.me.x, C.me.y); z.aw = 1; out.hits.push(bite(z)); return; }
+      // next to you at the start of its turn: it attacks, if it knows you're there (it sees you, or it was after you or a
+      // noise); one that hasn't noticed you just carries on, so you can creep up behind it
+      if (adj && (seesYou(z) || z.tx || z.grab)) { face(z, C.me.x, C.me.y); z.aw = 1; z.tx = { in: T().inside, x: C.me.x, y: C.me.y }; out.hits.push(bite(z)); return; }
       var c = choose(z);
       if (c.k === 'you') { if (!z.aw && !z.seen) out.saw = out.saw || z; z.aw = 1; z.seen = 1; z.tx = c.g; }
       else if (c.k === 'noise') { z.aw = 1; z.tx = c.g; }
@@ -4049,7 +4060,7 @@ LA.streetSign=function(g,dy,on,vac){
         if (z.k === 'frozen' || z.down > 0) return;
         var t0 = z.t; z.t++; var mv = moves(z); z.t = t0;
         if (!mv) return;
-        if (man(z.x, z.y, C.me.x, C.me.y) === 1) { z.plan = { atk: 1, x: C.me.x, y: C.me.y }; return; }
+        if (man(z.x, z.y, C.me.x, C.me.y) === 1 && (seesYou(z) || z.tx || z.grab)) { z.plan = { atk: 1, x: C.me.x, y: C.me.y }; return; }
         var c = choose(z, true);
         if (c.k === 'still' || c.k === 'wander') return;
         var gl = goalIn(z, c.g), st = stepToward(z, gl[0], gl[1], c.field);
@@ -4166,7 +4177,8 @@ LA.streetSign=function(g,dy,on,vac){
         if (aimed && C.V.can('Headshot')) sure = true;
       } else {
         ch = (w.id === 'fists' ? 70 : 65 + 5 * s.skills.melee) + pre + w.m[5] + C.V.hitMod(false) + (unaware(z) ? 10 : 0);
-        if (unaware(z) && behind(z) && man(z.x, z.y, C.me.x, C.me.y) === 1) sure = true;
+        // from behind or the side, unaware: a sure kill, at the weapon's reach (a golf club's 2 tiles too)
+        if (unaware(z) && behind(z)) sure = true;
       }
       ch = Math.max(5, Math.min(95, Math.round(ch)));
       if (sure) ch = 100;
@@ -4210,7 +4222,7 @@ LA.streetSign=function(g,dy,on,vac){
       }
       // melee
       var m = w.m, sure = tg.sure;
-      out.ring = sure ? 1 : m[3];
+      out.ring = sure ? 2 : m[3]; // a sure kill is quiet: a ring of 2 (spec 003, 5; mockup 10)
       if (Z.grabber() === z) Z.letGo();
       if (!sure && C.dice().int(100) >= tg.chance) { out.text = 'You swing at the ' + name + ' and miss.'; z.aw = 1; z.tx = { in: T().inside, x: C.me.x, y: C.me.y }; return out; }
       var dmg = sure ? z.hp : Math.round(roll(m[0], m[1]) * (tg.aware ? 1 : 1.25));
@@ -4322,51 +4334,57 @@ LA.streetSign=function(g,dy,on,vac){
 
     // ---- the marks ----
     // tile corners: four small L shapes; a chevron in the middle pointing the way it comes
+    // tile corners: four small L shapes with a shadow, as mockup 10 draws them
     function corners(g, x, y, col, a) {
-      g.globalAlpha = a; var L = 4;
-      [[0, 0, 1, 1], [T - 1, 0, -1, 1], [0, T - 1, 1, -1], [T - 1, T - 1, -1, -1]].forEach(function (c) { R(g, col, x + c[0] + (c[2] < 0 ? -L + 1 : 0), y + c[1], L, 1); R(g, col, x + c[0], y + c[1] + (c[3] < 0 ? -L + 1 : 0), 1, L); });
+      g.globalAlpha = a;
+      [[0, 0, 1, 1], [T - 4, 0, -1, 1], [0, T - 4, 1, -1], [T - 4, T - 4, -1, -1]].forEach(function (c) {
+        var X = x + c[0] + (c[2] < 0 ? 3 : 0), Y = y + c[1] + (c[3] < 0 ? 3 : 0);
+        R(g, 'rgba(10,12,14,.55)', c[2] > 0 ? X + 1 : X - 2, Y + 1, 4, 1);
+        R(g, col, c[2] > 0 ? X : X - 3, Y, 4, 1); R(g, col, X, c[3] > 0 ? Y : Y - 3, 1, 4);
+      });
       g.globalAlpha = 1;
     }
+    // a small chevron in the middle of the tile, pointing the way it comes (mockup 10)
     function chevron(g, x, y, dir, col, a) {
-      g.globalAlpha = a; var d = DIRS[dir], p = [-d[1], d[0]], tx = x + 7 + d[0] * 2 + (d[0] > 0 ? 1 : 0), ty = y + 7 + d[1] * 2 + (d[1] > 0 ? 1 : 0);
-      for (var k = 0; k < 4; k++) for (var s2 = -1; s2 <= 1; s2 += 2) { var ax = tx - d[0] * k + p[0] * k * s2, ay = ty - d[1] * k + p[1] * k * s2; R(g, col, ax, ay, 1, 1); R(g, col, ax - d[0], ay - d[1], 1, 1); }
+      g.globalAlpha = a; var d = DIRS[dir], mx = x + 8, my = y + 8;
+      for (var i = 0; i < 3; i++) {
+        var s2 = i - 1;
+        if (d[1]) { var yy = my + (d[1] > 0 ? -s2 * s2 + 1 : s2 * s2 - 1) - 1; px(g, col, mx + s2 * 2, yy); px(g, col, mx + s2 * 2 + 1, yy); }
+        else { var xx = mx + (d[0] > 0 ? -s2 * s2 + 1 : s2 * s2 - 1) - 1; px(g, col, xx, my + s2 * 2); px(g, col, xx, my + s2 * 2 + 1); }
+      }
       g.globalAlpha = 1;
     }
     function tag(g, x, y) { // the aware tag: a small red flag with a ! over the head
-      R(g, 'rgba(0,0,0,.4)', x + 1, y + 1, 7, 9); R(g, RED, x, y, 7, 9); R(g, REDD, x, y + 8, 7, 1); R(g, '#fff4e0', x + 3, y + 2, 1, 4); R(g, '#fff4e0', x + 3, y + 7, 1, 1);
-      px(g, RED, x + 3, y + 9); px(g, RED, x + 3, y + 10);
+      R(g, 'rgba(10,12,14,.5)', x + 1, y + 1, 7, 9); R(g, RED, x, y, 7, 9); R(g, REDD, x, y + 8, 7, 1); R(g, '#f4e8d0', x + 3, y + 2, 1, 4); R(g, '#f4e8d0', x + 3, y + 7, 1, 1);
+      px(g, RED, x + 3, y + 9);
     }
-    function dashes(g, x0, y0, x1, y1, col, a) {
-      g.save(); g.globalAlpha = a; g.strokeStyle = col; g.lineWidth = 1; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.restore();
-    }
+    // the sight cone: a faint red wedge, 90 degrees, fading out to its range, with dashed edges (mockup 10). Walls and
+    // closed doors cut it: the wedge is clipped to the tiles it can really see.
+    var ANG = { right: 0, down: Math.PI / 2, left: Math.PI, up: -Math.PI / 2 };
     function cone(g, z, ox, oy) {
       var tiles = Z.cone(z); if (!tiles.length) return;
-      var d = pos(z);
-      g.save(); g.globalAlpha = C.dark() > 0.5 ? 0.2 : 0.13; g.fillStyle = RED;
-      tiles.forEach(function (t) { g.fillRect(ox + t[0] * T, oy + t[1] * T, T, T); });
-      g.restore();
-      // the two dashed edges, out to where a wall cuts them
-      var dd = DIRS[z.d], range = C.dark() > 0.5 ? 3 : 6, cx = ox + d.x + 8, cy = oy + d.y + 8;
-      [-1, 1].forEach(function (s) {
-        var ex = dd[0] - dd[1] * s, ey = dd[1] + dd[0] * s, n = Math.SQRT1_2, len = 0, blk = Z.blocker(z.sec, z.in);
-        for (var k = 1; k <= range; k++) { var tx = z.x + Math.round(ex * n * k), ty = z.y + Math.round(ey * n * k); if (blk(tx, ty)) break; len = k; }
-        if (len) dashes(g, cx, cy, cx + ex * n * len * T, cy + ey * n * len * T, RED, 0.55);
-      });
+      var d = pos(z), night = C.dark() > 0.5, a = night ? 1 : 0.8, range = night ? 3 : 6, r = range * T, cx = ox + d.x + 8, cy = oy + d.y + 8, ang = ANG[z.d];
+      g.save();
+      g.beginPath(); tiles.forEach(function (t) { g.rect(ox + t[0] * T, oy + t[1] * T, T, T); }); g.clip();
+      var gr = g.createRadialGradient(cx, cy, 4, cx, cy, r); gr.addColorStop(0, 'rgba(224,80,58,' + (0.2 * a) + ')'); gr.addColorStop(1, 'rgba(224,80,58,' + (0.04 * a) + ')');
+      g.fillStyle = gr; g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, r + 8, ang - Math.PI / 4, ang + Math.PI / 4); g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(224,80,58,' + (0.45 * a) + ')'; g.lineWidth = 1; g.setLineDash([2, 3]); g.beginPath();
+      [-1, 1].forEach(function (s2) { g.moveTo(cx, cy); g.lineTo(cx + Math.cos(ang + s2 * Math.PI / 4) * r, cy + Math.sin(ang + s2 * Math.PI / 4) * r); });
+      g.stroke(); g.restore();
     }
+    // the noise ring: pale dashes at the ring's edge, in tiles, and a faint wash inside (mockup 10: the game has no sound)
     function ring(g, r, x, y, ox, oy, a, fake) {
-      var cx = ox + x * T + 8, cy = oy + y * T + 8, rad = r * T + 8;
-      if (C.mixtape()) rad = Math.max(T, rad - T);
-      g.save(); g.globalAlpha = a * 0.1; g.fillStyle = '#e8e4d8'; g.beginPath(); g.arc(cx, cy, rad, 0, 7); g.fill();
-      g.globalAlpha = a * 0.75; g.strokeStyle = '#e8e4d8'; g.setLineDash([4, 4]); g.lineDashOffset = fake ? 2 : 0; g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, rad, 0, 7); g.stroke();
+      var cx = ox + x * T + 8, cy = oy + y * T + 8, rad = (r + 0.5) * T;
+      if (C.mixtape()) rad = Math.max(T * 1.5, rad - T);
+      g.save(); g.globalAlpha = a;
+      g.fillStyle = 'rgba(232,220,192,.07)'; g.beginPath(); g.arc(cx, cy, rad, 0, 7); g.fill();
+      var n = Math.max(12, Math.round(rad * 2 * Math.PI / 7)), off = fake ? 0.5 : 0;
+      for (var i = 0; i < n; i++) { var t = (i + off) / n * Math.PI * 2, X = cx + Math.cos(t) * rad, Y = cy + Math.sin(t) * rad * 0.92; R(g, 'rgba(10,12,14,.45)', X, Y + 1, 3, 1); R(g, '#e8dcc0', X - 1, Y, 3, 1); }
+      var r2 = rad - 5; for (var k = 0; k < n; k += 2) { var t2 = (k + 0.5) / n * Math.PI * 2; px(g, 'rgba(232,220,192,.55)', cx + Math.cos(t2) * r2, cy + Math.sin(t2) * r2 * 0.92); }
       g.restore();
-      g.globalAlpha = a * 0.85; U.text(String(r), cx + rad * 0.7 + 2, cy - rad * 0.7 - 6, F12, '#e8e4d8'); g.globalAlpha = 1;
     }
-    function bracket(g, x, y, w, h, col) {
-      var L = 4; R(g, 'rgba(0,0,0,.5)', x + 1, y + 1, L, 1);
-      [[x, y, 1, 1], [x + w - 1, y, -1, 1], [x, y + h - 1, 1, -1], [x + w - 1, y + h - 1, -1, -1]].forEach(function (c) {
-        R(g, col, c[2] > 0 ? c[0] : c[0] - L + 1, c[1], L, 2); R(g, col, c[0] - (c[2] > 0 ? 0 : 1), c[3] > 0 ? c[1] : c[1] - L + 1, 2, L);
-      });
-    }
+    // the picked target: a thin box round it, red when it can fight back, warm for a sure kill (cyan stays for usable things)
+    function bracket(g, x, y, w, h, col) { g.strokeStyle = col; g.lineWidth = 1; g.strokeRect(Math.round(x) + 0.5, Math.round(y) + 0.5, w, h); }
     D.over = function (ox, oy, now) {
       var g = U.g, list = Z.inSpace(), seen = list.filter(Z.visible), t = C.run().town;
       // Tracker (Outdoors 3): their tracks on the ground
@@ -4389,7 +4407,7 @@ LA.streetSign=function(g,dy,on,vac){
       seen.forEach(function (z) { if (Z.unaware(z)) return; var d = pos(z); tag(g, ox + d.x + 4, oy + d.y - 26 + (z.k === 'crawl' ? 16 : 0)); });
       // the picked target
       var tg = Z.target();
-      if (tg) { var d2 = pos(tg.z); bracket(g, ox + d2.x - 2, oy + d2.y - (tg.z.k === 'crawl' ? 2 : 16), 20, tg.z.k === 'crawl' ? 20 : 32, tg.sure ? WARM : RED); }
+      if (tg) { var d2 = pos(tg.z); if (tg.z.k === 'crawl') bracket(g, ox + d2.x - 8, oy + d2.y - 2, 31, 19, tg.sure ? WARM : RED); else bracket(g, ox + d2.x - 2, oy + d2.y - 15, 19, 30, tg.sure ? WARM : RED); }
       // a phantom, standing in a shadow at the edge of sight
       if (ph && ph.in === t.inside) LAZA.phantom(g, ox + ph.x * T, oy + ph.y * T - 14, 0.55 + 0.1 * Math.sin(now / 400));
     };
@@ -4442,9 +4460,10 @@ LA.streetSign=function(g,dy,on,vac){
       if (iconC[id]) return iconC[id];
       var c = document.createElement('canvas'); c.width = 20; c.height = 20; var g = c.getContext('2d'); g.imageSmoothingEnabled = false; LAIC.draw(g, id, 0, 0); return (iconC[id] = c);
     }
-    function marks(g, x, y, it) {
-      var w = it.w == null ? 100 : it.w, n = Math.ceil(w / 25), red = w <= 25;
-      for (var k = 0; k < 4; k++) R(g, k < n ? (red ? RED : '#e8dcc0') : '#4e5854', x + k * 4, y, 3, 2);
+    // wear marks, as mockup 10: four small bars, warm, red at a quarter left (spec 003, 5)
+    function marks(g, x, y, it, hgt) {
+      var w = it.w == null ? 100 : it.w, n = Math.ceil(w / 25), low = n <= 1;
+      for (var k = 0; k < 4; k++) { var on = k < n; R(g, on ? (low ? RED : WARM) : '#2a3234', x + k * 5, y, 3, hgt || 6); if (on) R(g, 'rgba(255,255,255,.3)', x + k * 5, y, 3, 1); }
     }
     D.weaponLine = function () {
       var w = Z.weapon();
@@ -4453,22 +4472,23 @@ LA.streetSign=function(g,dy,on,vac){
       if (w.gun) return { id: w.id, name: d.short, gun: 1, ld: w.it.ld || 0, shots: w.gun[3], spare: C.count(d.ammo) };
       return { id: w.id, name: d.short, it: w.it, ring: w.m[3] };
     };
+    // tabs under the top bar (mockup 10): the place (drawn by the game), then what's in your hand with its icon and wear
+    // (or the gun and its rounds) once one of them is within 6 tiles, then SNEAKING (or RUNNING) while B is held
     D.tabs = function (y, x) {
-      var g = U.g;
+      var g = U.g; g.font = F12;
       if (Z.near(6).length || D.closeAny()) {
-        var wl = D.weaponLine(), txt = wl.gun ? wl.name.toUpperCase() + ' ' + wl.ld + '/' + wl.shots : wl.name.toUpperCase();
-        g.font = F12; var w = (wl.id ? 13 : 0) + Math.ceil(g.measureText(txt).width) + (wl.it ? 20 : 0) + 8;
-        if (x + w > U.W - 3) txt = wl.gun ? wl.ld + '/' + wl.shots : txt;
-        R(g, '#14181a', x, y, w, 12); R(g, REDD, x, y + 11, w, 1);
-        if (wl.id) g.drawImage(smallIcon(wl.id), 0, 0, 20, 20, x + 2, y + 1, 10, 10);
-        U.text(txt, x + (wl.id ? 14 : 4), y + 1, F12, '#e8dcc0');
-        if (wl.it) marks(g, x + w - 19, y + 5, wl.it);
+        var wl = D.weaponLine(), txt = (wl.gun ? wl.name + ' ' + wl.ld + '/' + wl.shots : wl.name).toUpperCase();
+        var w = Math.ceil(g.measureText(txt).width) + 8 + (wl.id ? 16 : 0) + (wl.it ? 22 : 0);
+        R(g, '#14181a', x, y, w, 12); R(g, '#4e5854', x, y + 11, w, 1);
+        var tx = x + 4;
+        if (wl.id) { g.save(); g.beginPath(); g.rect(tx - 2, y, 16, 11); g.clip(); g.drawImage(smallIcon(wl.id), 0, 0, 20, 20, tx - 2, y, 14, 14); g.restore(); tx += 16; }
+        U.text(txt, tx, y, F12, WARM); tx += Math.ceil(g.measureText(txt).width) + 4;
+        if (wl.it) marks(g, tx, y + 3, wl.it, 4);
         x += w + 2;
       }
       if (C.held('b')) {
-        var running = C.running();
-        var st = running ? 'RUNNING' : 'SNEAKING'; g.font = F12; var w2 = Math.ceil(g.measureText(st).width) + 8;
-        R(g, '#14181a', x, y, w2, 12); R(g, running ? RED : '#5a7472', x, y + 11, w2, 1); U.text(st, x + 4, y + 1, F12, running ? RED : '#9ac4c0');
+        var running = C.running(), st = running ? 'RUNNING' : 'SNEAKING', w2 = Math.ceil(g.measureText(st).width) + 8;
+        R(g, '#14181a', x, y, w2, 12); R(g, running ? RED : '#9aa094', x, y + 11, w2, 1); U.text(st, x + 4, y, F12, running ? RED : P.text);
         x += w2 + 2;
       }
       return x;
@@ -4487,55 +4507,65 @@ LA.streetSign=function(g,dy,on,vac){
       var z = s.z, d = Z.man(z.x, z.y, C.me.x, C.me.y);
       if (z.k === 'frozen') return 'frozen still';
       if (Z.grabber() === z) return 'has hold of you';
-      if (d === 1) return Z.unaware(z) ? 'next to you, hasn\'t seen you' : 'next to you';
+      if (Z.unaware(z)) return 'hasn\'t seen you';
+      if (d === 1) return 'next to you';
       if (Z.unaware(z)) return 'hasn\'t seen you';
       return Math.round(Z.dist(z.x, z.y, C.me.x, C.me.y)) + ' tiles off';
     };
+    // the keys for this moment, along the box's foot (mockup 10: "A swing    B+dir run    L bag"); each is tappable
     D.buttons = function (s) {
-      var out = [], wl = D.weaponLine();
+      var out = [], wl = D.weaponLine(), hand = Z.hand();
       if (s && !s.out) {
-        if (s.gun && !(Z.hand() && Z.hand().ld > 0)) out.push(['A', 'RELOAD', 'a']);
-        else out.push(['A', s.gun ? 'SHOOT' : s.sure ? 'KILL' : 'SWING', 'a']);
-        if (s.gun && C.V.can('Steady shot') && !s.aimed) out.push(['', 'AIM', 'aim']);
-      } else out.push(['A', 'LOOK', 'a']);
-      if (wl.gun && Z.hand() && (Z.hand().ld || 0) < wl.shots && wl.spare && !(s && !s.out && !(Z.hand().ld > 0))) out.push(['', 'RELOAD', 'reload']);
-      out.push(['B', C.runOK() ? '+ DIR RUN' : 'HOLD SNEAK', null]);
+        if (s.gun && !(hand && hand.ld > 0)) out.push(['A reload', 'a']);
+        else out.push([s.gun ? 'A shoot' : s.sure ? 'A strike' : 'A swing', 'a']);
+        if (s.gun && C.V.can('Steady shot') && !s.aimed) out.push(['Aim', 'aim']);
+        if (s.next && !s.gun && !s.sure && C.V.can('Shove')) out.push(['Shove', 'shove']);
+      }
+      if (wl.gun && hand && (hand.ld || 0) < wl.shots && wl.spare && !(s && !s.out && !(hand.ld > 0))) out.push(['Reload', 'reload']);
+      out.push([C.runOK() ? 'B+dir run' : 'Hold B sneak', null]);
+      if (out.length < 4) out.push(['L bag', 'bag']);
       return out;
     };
+    // the bottom box (mockup 10; bible, Combat): the target in a frame with its kind and who it was, your weapon's icon,
+    // name, wear and ring, the chance large on the right, and the keys along its foot
     D.box = function () {
       var s = D.subject(); if (!s) return U.H;
-      var g = U.g, W = U.W, h = 58, x = 4, y = U.H - h - 14, w = W - 8, z = s.z;
+      var g = U.g, W = U.W, h = 62, x = 3, y = U.H - h - 3, w = W - 6, z = s.z, warm = s.sure && !s.out;
       R(g, 'rgba(0,0,0,.4)', x + 2, y + 2, w, h); R(g, P.card, x, y, w, h); R(g, P.line, x, y, w, 1); R(g, P.line, x, y, 1, h); R(g, '#4e5854', x, y + h - 1, w, 1); R(g, '#4e5854', x + w - 1, y, 1, h);
       U.hit(x, y, w, h, function () {});
-      // the target in a small frame: its face, its kind, and who it was
-      var fy = y + 5; R(g, s.out ? '#4e5854' : s.sure ? WARM : RED, x + 4, fy, 30, 30); R(g, '#2a3234', x + 5, fy + 1, 28, 28);
-      g.drawImage(LAZA.portrait(z), 14, 8, 38, 38, x + 5, fy + 1, 28, 28);
-      U.text(KIND[z.k], x + 38, y + 5, F8, s.out ? P.dim : RED);
-      var sub = LAZA.ROLES[z.role].name + ' · ' + D.state(s);
-      g.font = F12; while (g.measureText(sub).width > 112 && sub.indexOf(' ') > 0) sub = sub.replace(/,? [^ ]+$/, '');
-      U.text(sub, x + 38, y + 14, F12, P.text);
-      // your weapon: icon, name, wear marks and its ring
-      var wl = D.weaponLine(), wy = y + 25;
-      if (wl.id) g.drawImage(smallIcon(wl.id), 0, 0, 20, 20, x + 38, wy, 12, 12);
+      // the target, standing in a small frame
+      R(g, '#4e5854', x + 4, y + 4, 26, 34); R(g, '#22302e', x + 5, y + 5, 24, 32); R(g, '#2e3e3c', x + 5, y + 27, 24, 10);
+      var sp = LAZA.sprite(z, z.k === 'crawl' ? 'right' : 'down', 0);
+      if (z.k === 'crawl') g.drawImage(sp, 0, 0, 30, 18, x + 5, y + 18, 24, 14); else { g.save(); g.beginPath(); g.rect(x + 5, y + 5, 24, 32); g.clip(); g.drawImage(sp, x + 8, y + 5); g.restore(); }
+      U.text(KIND[z.k], x + 36, y + 6, F8, s.out ? P.dim : warm ? WARM : RED);
+      var sub = LAZA.ROLES[z.role].name + ' · ' + D.state(s), cx = x + w - 62;
+      g.font = F12; while (g.measureText(sub).width > cx - x - 42 && sub.indexOf(' ') > 0) sub = sub.replace(/,? [^ ]+$/, '');
+      U.text(sub, x + 36, y + 14, F12, P.dim);
+      // your weapon: its icon, name and wear, and its ring
+      var wl = D.weaponLine(), wy = y + 28;
+      R(g, '#22302e', x + 35, wy - 1, 22, 22);
+      if (wl.id) g.drawImage(smallIcon(wl.id), x + 36, wy); else { R(g, '#c8a888', x + 42, wy + 7, 8, 6); R(g, '#a8886a', x + 42, wy + 12, 8, 1); }
       var wn = wl.name + (wl.gun ? '  ' + wl.ld + '/' + wl.shots + (wl.spare ? ' +' + wl.spare : '') : '');
-      U.text(wn, x + (wl.id ? 52 : 38), wy, F12, P.text);
-      if (wl.it) marks(g, x + 52, wy + 11, wl.it);
-      var rt = wl.gun ? 'ring 15' : 'ring ' + (s.sure ? 1 : wl.ring || 2);
-      U.text(rt, x + (wl.it ? 72 : 52), wy + 7, F12, P.dim);
-      // the chance, large on the right
+      g.font = F12; while (g.measureText(wn).width > cx - x - 68 && wn.length > 3) wn = wn.slice(0, -1);
+      U.text(wn, x + 61, wy, F12, P.text);
+      var rt = '· ring ' + (wl.gun ? 15 : s.sure && !s.out ? 2 : wl.ring || 2), rx = x + 61;
+      if (wl.it) { marks(g, rx, wy + 13, wl.it); rx += 23; }
+      U.text(rt, rx, wy + 10, F12, P.dim);
+      // the chance, big, in its own panel on the right
+      R(g, '#4e5854', cx - 4, y + 5, 1, 42);
       if (!s.out) {
-        g.font = '16px "Press Start 2P"'; var ct = s.chance + '%', cw = g.measureText(ct).width;
-        g.fillStyle = s.sure ? WARM : '#e8dcc0'; g.textBaseline = 'top'; g.fillText(ct, x + w - 8 - cw, y + 8);
-        var lab = s.sure ? 'sure kill' : 'to hit'; U.text(lab, x + w - 8 - U.width(lab, F12), y + 26, F12, s.sure ? WARM : P.dim);
-      } else { var nr = Z.inReach(z) ? 'in sight' : 'not in reach'; U.text(nr, x + w - 8 - U.width(nr, F12), y + 14, F12, P.dim); }
-      // the buttons for the moment, along its foot
-      var bx = x + 4, by = y + h - 15;
-      D.buttons(s).forEach(function (b) {
-        var t = (b[0] ? b[0] + ' ' : '') + b[1], bw = Math.ceil(U.width(t, F12)) + 8;
-        R(g, b[2] ? '#2a3234' : P.card, bx, by, bw, 12); R(g, b[2] ? '#5e6a66' : '#3a4442', bx, by + 11, bw, 1);
-        U.text(t, bx + 4, by, F12, b[2] ? '#e8dcc0' : P.dim);
-        if (b[2]) (function (k) { U.hit(bx, by, bw, 12, function () { C.boxButton(k); }); })(b[2]);
-        bx += bw + 3;
+        g.font = '14px "Press Start 2P"'; g.textBaseline = 'top'; var ct = s.chance + '%', cw = g.measureText(ct).width;
+        g.fillStyle = warm ? WARM : P.text; g.fillText(ct, cx + (60 - cw) / 2, y + 12);
+        var lab = warm ? 'sure kill' : 'to hit'; U.text(lab, cx + (60 - U.width(lab, F12)) / 2, y + 30, F12, P.dim);
+      } else { var nr = 'not in reach'; U.text(nr, cx + (60 - U.width(nr, F12)) / 2, y + 20, F12, P.dim); }
+      // the keys for this moment, centred along the foot; a tap on one does it
+      R(g, '#1c2224', x + 1, y + h - 12, w - 2, 11);
+      var keys = D.buttons(s), gap = 16, tw = keys.reduce(function (n, k) { return n + U.width(k[0], F12); }, 0) + gap * (keys.length - 1), kx = x + Math.round((w - tw) / 2);
+      keys.forEach(function (k) {
+        var kw = Math.ceil(U.width(k[0], F12));
+        U.text(k[0], kx, y + h - 12, F12, k[1] ? P.text : P.dim);
+        if (k[1]) (function (b) { U.hit(kx - 4, y + h - 13, kw + 8, 13, function () { C.boxButton(b); }); })(k[1]);
+        kx += kw + gap;
       });
       return y;
     };
@@ -6051,7 +6081,9 @@ LA.streetSign=function(g,dy,on,vac){
   // a sprained ankle 1 less), then 10 turns of walking before you can run again
   var run0 = { on: false, half: 0 };
   function runMax() { return 3 + (S.run.surv.job === 'athlete' ? 1 : 0) - (trait('badKnee') ? 1 : 0) - (V.ankle() ? 1 : 0); }
-  function runOK() { var fx = S.run.surv.fx; return !(fx.runCool > 0) && (fx.runLeft == null || fx.runLeft > 0) && !Z.grabber() && Z.near(3).length > 0; }
+  // B + a direction runs only when one that's after you is within 3 tiles; beside one that hasn't noticed you, B sneaks
+  // (Claude's call, to tell sneaking and running apart: spec 003, 7 and 8, and its open question)
+  function runOK() { var fx = S.run.surv.fx; return !(fx.runCool > 0) && (fx.runLeft == null || fx.runLeft > 0) && !Z.grabber() && Z.near(3).some(function (z) { return !Z.unaware(z); }); }
   // the noise of a step: walk 2, less with the Sneak skill (1 for every 2 levels, down to 1); Soft steps makes it 1
   function walkRing() { var sk = S.run.surv.skills.sneak; return V.can('Soft steps') ? 1 : Math.max(1, 2 - Math.floor(sk / 2)); }
   var carry = 0;
@@ -6136,6 +6168,7 @@ LA.streetSign=function(g,dy,on,vac){
     if (k === 'a') { fightA(); return; }
     if (k === 'aim') { var r = Z.aim(); if (r) { U.toast(r.text); spend(1, 0); save(); } return; }
     if (k === 'reload') { var rl = Z.reload(); if (rl) { U.toast(rl.text); if (!rl.free) spend(1, 0); save(); } else U.toast('No rounds for it.'); return; }
+    if (k === 'bag') { mv.held = []; go('bag', 'bag'); return; }
     if (k === 'shove') { var tg = Z.target(); if (tg && tg.next && V.can('Shove')) { var sr = Z.shove(tg.z); U.toast(sr.text); spend(1, sr.ring); save(); } return; }
   }
   // A with one of them in reach: swing or shoot (spec 003, 5); returns false when there's nothing to hit
@@ -6211,7 +6244,7 @@ LA.streetSign=function(g,dy,on,vac){
     else { if (x < 0 || y < 0 || x >= 60 || y >= 60) return false; var dp = Sx.doorAt[y * 60 + x]; if (dp) L = Sx.places[dp - 1].lock; }
     return L >= 0 && !t.locks[Sx.locks[L].id];
   }
-  var bumpT = 0, stepMode = 'walk';
+  var bumpT = 0, stepMode = 'walk', botB = false;
   function arrive() {
     var t = S.run.town, Sx = sec(), p = here(), fx = S.run.surv.fx;
     t.x = me.x; t.y = me.y; t.dir = me.dir;
@@ -6242,7 +6275,7 @@ LA.streetSign=function(g,dy,on,vac){
   // before each step: walk, sneak (B held) or run (B held with one within 3 tiles); a grab holds you once; one of them
   // in the way stops you (you face it)
   function stepOK(x, y) {
-    var held = StudioInput.held('b');
+    var held = StudioInput.held('b') || botB;
     if (Z.at(x, y)) { if (performance.now() - bumpT > 1500) { bumpT = performance.now(); U.toast('One of them is right there. A to hit it.'); } return false; }
     var gz = Z.grabber();
     if (gz && Z.man(x, y, gz.x, gz.y) > 1) {
@@ -6458,7 +6491,8 @@ LA.streetSign=function(g,dy,on,vac){
 
   // ---- the map screen ----
   function camFor(mw, mh) {
-    var W = U.W, H = U.H, vh = H - TOP, cx, cy;
+    // with the fight box up, you stay in the middle of the map above it (mockup 10)
+    var W = U.W, H = U.H, box = S.scr === 'map' && S.run && S.run.zeds && !lootSt && !mapMenu && FD.subject() ? 65 : 0, vh = H - TOP - box, cx, cy;
     cx = mw <= W ? (mw - W) / 2 : Math.max(0, Math.min(mw - W, me.px + 8 - W / 2));
     if (mh <= vh) cy = (mh - vh) / 2 - TOP;
     else cy = Math.max(-TOP + 8, Math.min(mh - H, me.py + 8 - TOP - vh / 2));
@@ -6868,6 +6902,14 @@ LA.streetSign=function(g,dy,on,vac){
         // stand on a tile (inside a place, or outside with inside = -1), charging 1 minute a step for steps taken
         at: function (inside, x, y, steps) { var t = S.run.town; t.inside = inside; StudioMove.place(me, x, y, 'up'); t.x = x; t.y = y; if (steps) pass(steps * (slow() ? 2 : 1)); lookAround(); save(); },
         face: function (dir) { me.dir = dir; S.run.town.dir = dir; },
+        // one real step, as the D-pad makes it (b: as if B were held: sneak, or run with one of them close)
+        step: function (dir, b) {
+          var d = StudioMove.DIRS[dir], x = me.x + d[0], y = me.y + d[1], p = here(), W0 = p ? p.inside.W : 60, H0 = p ? p.inside.H : 60;
+          me.dir = dir; S.run.town.dir = dir;
+          if (x < 0 || y < 0 || x >= W0 || y >= H0 || !openAt(x, y)) return false;
+          botB = !!b; var ok = stepOK(x, y); botB = false; if (!ok) return false;
+          StudioMove.place(me, x, y, dir); arrive(); return true;
+        },
         a: function () { act(); }, enter: function (pi) { enter(pi); save(); }, leave: function () { leave(); save(); }, travel: function (to, bike) { var ex = sec().exits.filter(function (e) { return e.to === to; })[0]; StudioMove.place(me, ex.x, ex.y0, ex.dir); travel(ex, bike ? 60 : 180, bike); },
         takeAll: function () { if (!lootSt) return 0; var it = lootItems(), all = it[it.length - 2]; all.a(); lootSt = null; return 1; },
         lockMenu: lockMenu, toggleLight: toggleLight, closeNote: function () { if (mapNote) closeNote(); }, mark: mark
