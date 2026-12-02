@@ -2274,6 +2274,80 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('plants (spec 005 B, C): seeds in season, planting by card, growing while away, thirst during play, droop and water, never dies, the clock going back, Pick to the pantry, herbs regrow, Cut to a vase, winter rest and the greenhouse, rain, Sandbox stages, all 10 Garden moments, kept', bad);
   }
 
+  // ---------- 6u. the eight chores (spec 005, part D; mockups/minigame-v1) ----------
+  {
+    const bad = [];
+    for (const [w, h] of [[375, 667], [320, 480]]) {
+      const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), w, h, q: '?date=2026-07-13&clock=09:40' });
+      const r = await page.evaluate(async (sz) => {
+        const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30))));
+        G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; G.save.coins = 100;
+        const P = (t, q) => SS.chorePointer(G, t, { x: q[0], y: q[1] });
+        const drag = pts => { P('down', pts[0]); pts.forEach(q => P('move', q)); P('up', pts[pts.length - 1]); };
+        const at = (x, y) => SS.choreIso(x, y);
+        // play each one to the end, with one thumb, the way the rules say
+        const SOLVE = {
+          mow: m => { const pts = []; for (let j = 0; j < m.n; j++) for (let i = 0; i < m.n; i++) pts.push(at((j % 2 ? m.n - 1 - i : i) + .5, j + .5)); drag(pts); },
+          vacuum: m => drag(m.dust.map(d => at(d.x, d.y))),
+          weed: m => m.weeds.forEach(wd => { for (let k = 0; k < 3 && !wd.out; k++) { const q = at(wd.x, wd.y); drag([q, [q[0], q[1] - 15], [q[0], q[1] - 40]]); } }),
+          water: m => m.plants.forEach(pl => { P('down', at(pl.x, pl.y)); P('move', at(pl.x, pl.y)); for (let k = 0; k < 6; k++) SS.choreWaterTick(G, .2); P('up', at(pl.x, pl.y)); }),
+          rake: m => drag(m.leaves.map(l => at(l.x, l.y))),
+          shovel: m => drag(m.path.map(c => at(c.x + .5, c.y + .5))),
+          dishes: m => { for (let k = 0; k < 4 && !m.end; k++) { const cx = G.W0 / 2, cy = Math.round(40 + (G.H - 70) * .48); const pts = []; m.spots.forEach(sp => { const sx = cx + Math.cos(sp.a) * sp.r, sy = cy + Math.sin(sp.a) * sp.r * .55; for (let n = 0; n < 12; n++) pts.push([sx + (n % 2 ? 6 : -6), sy]); }); drag(pts); P('down', [cx, cy]); P('up', [cx, cy]); } },
+          laundry: m => { if (m.cat) { P('down', [70, G.H - 62]); P('up', [70, G.H - 62]); } for (let k = 0; k < 15 && !m.end; k++) drag([[60, 140], [100, 140], [150, 140]]); }
+        };
+        for (const ch of SS.CHORES) {
+          SS.openChore(G, ch.id); await frame(); const m = G.menu;
+          if (!G.hits.some(q => /choreDone/.test(q.fn.toString()))) out.push(sz + ' ' + ch.id + ': no Done button');
+          G.hits.forEach(q => { if (!q.block && (q.x < -1 || q.x + q.w > G.W0 + 1 || q.y + q.h > G.H + 1)) out.push(sz + ' ' + ch.id + ': a button off screen'); });
+          if (ch.id === 'laundry' && m.cat) { drag([[60, 140], [150, 140]]); if (m.fold || m.stack) out.push('laundry folds before Louie is lifted out of the basket'); }
+          if (ch.id === 'weed') { const st = m.weeds.find(q => q.tugs > 1), q0 = at(st.x, st.y); drag([q0, [q0[0], q0[1] - 40]]); if (st.out) out.push('the stubborn weed comes out in one tug'); }
+          const c0 = G.save.coins;
+          SOLVE[ch.id](m); await frame();
+          if (!m.end) { out.push(sz + ' ' + ch.id + ': does not finish when the job is done (' + Math.round(m.pct * 100) + '%)'); SS.choreDone(G); }
+          else if (m.end.r !== 3) out.push(sz + ' ' + ch.id + ': a full job rates ' + m.end.r + ' sparkles');
+          if (sz === '375x667' && G.save.coins - c0 !== 40) out.push(ch.id + ': a tidy job pays ' + (G.save.coins - c0) + ' coins, not 40');
+          await frame();
+          if (!G.hits.some(q => /choreAgain/.test(q.fn.toString())) || !G.hits.some(q => /choreBack/.test(q.fn.toString()))) out.push(ch.id + ': no Play again or Back home');
+          // play again: no more coins today; Done early is 1 sparkle
+          SS.choreAgain(G); const c1 = G.save.coins; SS.choreDone(G);
+          if (G.menu.end.r !== 1 || G.save.coins !== c1) out.push(ch.id + ': playing again pays again, or Done early does not rate 1 sparkle');
+          SS.choreBack(G);
+          if (G.menu) out.push(ch.id + ': Back home does not close it');
+        }
+        // the cats: Ralph leaves the yard when the mower starts
+        SS.openChore(G, 'mow'); const mm = G.menu; drag([at(3, 3), at(4, 3)]); if (!mm.started) out.push('the mower starting does not send Ralph off'); SS.choreBack(G);
+        // the Water chore waters the whole yard
+        SS.enterYard(G); const W = G.W, bed = W.add({ id: 'raised-bed', f: 0, x: 6, y: 1, r: 0, sw: 0 }), pl = W.add({ id: 'plant-tomatoes', host: bed.uid, spot: 0, f: 0 }); SS.plantPlaced(G, pl); pl.w = 0;
+        G.save.choreDay = {}; SS.openChore(G, 'water'); await frame(); SOLVE.water(G.menu); await frame(); if (pl.w !== 1) out.push('the Water chore does not water the yard'); SS.choreBack(G);
+        // finding them in Life: a sparkle on the yard when the lawn is long; tapping it asks, with the cursor on Not now
+        G.save.choreDone = { mow: SS.now().getTime() - 4 * 864e5 }; G.toggleTray(); await frame();
+        const sp = G.hits.find(q => /askChore/.test(q.fn.toString()));
+        if (!sp) out.push(sz + ': no sparkle on the long lawn in the yard');
+        else { sp.fn(); if (!G.confirm || G.confirm.cur !== 0 || G.confirm.options[0] !== 'NOT NOW') out.push('the chore sparkle does not ask Do it / Not now with the cursor on Not now'); else { G.confirm.pick(1); G.confirm = null; if (!G.menu || G.menu.id !== 'mow') out.push('Do it does not start mowing'); SS.choreBack(G); } }
+        G.save.choreDone = { mow: SS.now().getTime() }; if (SS.choreReady(G, 'mow')) out.push('a lawn mowed today is ready again');
+        // seasons: no mowing in winter, shoveling only in winter, raking in fall
+        const real = SS.now; SS.now = () => new Date(2026, 11, 28, 10); G.save.choreDone = {};
+        const ready = id => { G.save.choreStart = 1; return SS.choreReady(G, id); };
+        if (ready('mow') || ready('weed') || ready('rake') || !ready('shovel')) out.push('the seasonal chores show up out of season in winter');
+        SS.now = () => new Date(2026, 9, 10, 10); if (!ready('rake') || ready('shovel')) out.push('raking does not show up in fall');
+        SS.now = real; SS.leaveYard(G);
+        // Sandbox: Chores in the Start menu, all eight, for fun
+        G.openMode('sandbox'); G.menu = null; const rows = SS.menuRows(G).map(x => x[1]);
+        if (rows.indexOf('chores') < 0) out.push('Sandbox has no Chores in the Start menu');
+        else { G.menu = { kind: 'start', cur: rows.indexOf('chores') }; G.menuPick(rows.indexOf('chores')); await frame();
+          if (!G.menu || G.menu.kind !== 'chores' || G.hits.filter(q => /openChore/.test(q.fn.toString())).length !== 8) out.push('the Chores list does not hold all eight');
+          SS.openChore(G, 'shovel'); await frame(); const s0 = G.save.coins; SOLVE.shovel(G.menu); if (!G.menu.end || G.menu.end.life || G.save.coins !== s0) out.push('a Sandbox chore pays coins'); SS.choreBack(G); }
+        G.menu = null; G.changed(true);
+        return out;
+      }, w + 'x' + h);
+      bad.push(...r);
+      if (w === 375) { await page.evaluate(() => { SS.openChore(SSG, 'mow'); }); await page.waitForTimeout(150); await page.screenshot({ path: 'dist/screen-chore-375x667.png' }); }
+      bad.push(...errors); await ctx.close();
+    }
+    report('chores (spec 005 D): all eight played to the end with one thumb at 375 and 320, 3 sparkles and 40 coins once a day, Done early, Ralph leaves, the stubborn weed, Louie in the basket, Water waters the yard, the sparkle and Not now, seasons, Sandbox Chores', bad);
+  }
+
   // ---------- 7. test saves ----------
   {
     const dir = path.join(__dirname, '..', 'test-saves'), bad = [];
