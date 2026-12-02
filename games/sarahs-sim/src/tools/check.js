@@ -2655,6 +2655,80 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('real people (spec 008 D): placeholder friends and family knock, chat from their own pool and bring small gigs now and then; a made person in a built home drops by with a gig; placeholders only', bad);
   }
 
+  // ---------- 6ab. Challenges (spec 010; mockups/challenges-v1) ----------
+  {
+    const bad = [];
+    for (const [w, h] of [[375, 667], [320, 480]]) {
+      const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), w, h, q: '?date=2026-07-13&clock=12:00' });
+      const r = await page.evaluate(async (sz) => {
+        const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30))));
+        G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.save.coins = 321; G.changed(true); const lifeCoins = G.save.coins;
+        G.openMode('sandbox'); G.menu = null; const sbN = G.W.pieces.length;
+        // the board from the title, all 14 open
+        G.screen = 'title'; SS.openChallenges(G); await frame();
+        if (!G.menu || G.menu.kind !== 'board') { out.push(sz + ': Challenges does not open the board'); return out; }
+        if (SS.CHALLENGES.length !== 14) out.push('not 14 challenges');
+        G.hits.forEach(q => { if (!q.block && (q.x < -1 || q.x + q.w > G.W0 + 1 || q.y + q.h > G.H + 1)) out.push(sz + ': a button off the board'); });
+        if (!G.hits.some(q => /startChallenge/.test(q.fn.toString()))) out.push('no Start on the board');
+        const W = () => G.W, add = (id, x, y, r) => { const q = { id, f: 0, x: G.W.ax + x, y: G.W.ay + y, r: r || 0, sw: 0 }; if (G.W.check(q).ok) { G.W.add(q); return true; } return false; };
+        const stars = () => SS.challengeCheck(G, G.chal).stars;
+        // 1: the twist checked live, then 3 stars with both rewards
+        SS.startChallenge(G, 1); await frame();
+        if (!G.gig || !G.hits.some(q => /challengeHandIn/.test(q.fn.toString()))) out.push(sz + ': no challenge banner with Hand in');
+        add('loveseat', 1, 3); add('floor-lamp', 0, 0);
+        G.W.add({ id: 'framed-print', f: 0, wall: [G.W.ax + 3, G.W.ay, 'x'], side: 1 });
+        if (SS.challengeCheck(G, G.chal).tw.ok) out.push('the fireplace twist is met with no fireplace');
+        add('stone-fireplace', 2, 0); add('knit-throw', 4, 2); add('knit-throw', 5, 2);
+        if (SS.challengeCheck(G, G.chal).tw.rows[1][1] !== 'Throws 2 of 3') out.push('the throws count does not show 2 of 3: ' + SS.challengeCheck(G, G.chal).tw.rows[1][1]);
+        add('knit-throw', 4, 4); add('wool-rug', 2, 2) || add('round-rug', 2, 2);
+        const ck1 = SS.challengeCheck(G, G.chal); if (!ck1.tw.ok || !ck1.base.ok) out.push('challenge 1 is not met: ' + JSON.stringify(ck1));
+        SS.handIn(G); await frame();
+        if (!G.menu || G.menu.kind !== 'chalres') out.push('Hand in does not show the result card');
+        else { if (G.menu.stars < 2) out.push('a met twist rates under 2 stars'); if (!SS.challengeOwns('stone-fireplace')) out.push('the first finish does not give its piece'); if (G.menu.stars === 3 && !SS.challengeOwns('ribbon-1')) out.push('3 stars do not give the ribbon'); }
+        SS.challengeDone(G); if (!G.menu || G.menu.kind !== 'board' || G.gig) out.push('Done does not go back to the board');
+        if (SS.challengeRec(1).best < 2) out.push('the best stars are not kept');
+        // only the best counts
+        SS.startChallenge(G, 1); G.W.pieces.slice().forEach(p => G.W.remove(p)); SS.handIn(G); SS.challengeDone(G);
+        if (SS.challengeRec(1).best < 2) out.push('a worse try lowers the best stars');
+        // 3: the budget, 14: the piece limit
+        SS.startChallenge(G, 3); G.W.pieces.slice().forEach(p => G.W.remove(p)); add('loveseat', 1, 3); add('floor-lamp', 0, 0); add('bookshelf', 3, 0);
+        const sp = G.W.pieces.reduce((a, p) => a + (SS.DEF[p.id].price || 0), 0);
+        if (SS.challengeCheck(G, G.chal).tw.ok !== (sp <= 800)) out.push('the budget twist is wrong at ' + sp);
+        SS.challengeSaveLeave(G);
+        // save and leave keeps the work; starting again brings it back
+        SS.startChallenge(G, 3); if (G.W.pieces.length !== 3) out.push('Save and leave does not keep the work in progress: ' + G.W.pieces.length); SS.challengeSaveLeave(G);
+        SS.startChallenge(G, 14); G.W.pieces.slice().forEach(p => G.W.remove(p)); for (let i = 0; i < 9; i++) add('small-succulent', i % 4, 1 + Math.floor(i / 4));
+        if (SS.challengeCheck(G, G.chal).tw.ok) out.push('9 pieces meet the 8-piece limit'); SS.challengeSaveLeave(G);
+        // 7: her three old pieces start in the room and must stay
+        SS.startChallenge(G, 7); const keep = SS.challengeCheck(G, G.chal).tw.ok; G.W.remove(G.W.pieces.find(p => p.id === 'kitchen-stool'));
+        if (!keep || SS.challengeCheck(G, G.chal).tw.ok) out.push('challenge 7\'s three old pieces are not checked'); SS.challengeSaveLeave(G);
+        // 8: a yard, with string lights and seats for six
+        SS.startChallenge(G, 8); if (SS.catalogTabs(G)[0] !== SS.YARD_TABS[0] || G.W.rooms[0] && Object.keys(G.W.rooms[0]).length) out.push('the garden party is not an empty yard with yard tabs');
+        ['lights-bench', 'garden-bench', 'bistro-set', 'light-post', 'birdbath'].forEach((id, i) => add(id, (i % 2) * 3, Math.floor(i / 2) * 2));
+        const ck8 = SS.challengeCheck(G, G.chal); if (!ck8.tw.ok) out.push('string lights and six seats are not met: ' + JSON.stringify(ck8.tw.rows)); SS.challengeSaveLeave(G);
+        // 9: an outfit on Sarah, something red
+        SS.startChallenge(G, 9); if (!G.styleGig || G.menu.kind !== 'style') out.push('an outfit challenge does not open Style');
+        const red = SS.CLOTHES.find(c => c.slot === 'top' && c.sw.some(x => /^#(d2|e4|c8|b8)[0-5]/i.test(x[1])));
+        if (red) { G.styleGig.outfit.top = { id: red.id, sw: red.sw.findIndex(x => /^#(d2|e4|c8|b8)[0-5]/i.test(x[1])) }; if (!SS.challengeCheck(G, G.chal).tw.ok) out.push('a red top is not something red: ' + red.id); }
+        SS.handInOutfit(G); if (!G.menu || G.menu.kind !== 'chalres') out.push('handing in an outfit challenge shows no result'); SS.challengeDone(G);
+        // 12: matching pajamas on both
+        SS.startChallenge(G, 12); const pj = { id: 'christmas-pajamas', sw: 0 }; G.styleGig.outfit.dress = pj; delete G.styleGig.outfit.top; delete G.styleGig.outfit.bottom; SS.handInOutfit(G);
+        if (!G.styleGig || G.styleGig.name !== 'SARAH') out.push('matching pajamas does not dress both');
+        else { G.styleGig.outfit.dress = { id: 'christmas-pajamas', sw: 0 }; delete G.styleGig.outfit.top; delete G.styleGig.outfit.bottom; if (!SS.challengeCheck(G, G.chal).tw.ok) out.push('matching pajamas do not match'); G.styleGig.outfit.dress = { id: 'christmas-pajamas', sw: 1 }; if (SS.challengeCheck(G, G.chal).tw.ok) out.push('different colors still match'); SS.handInOutfit(G); SS.challengeDone(G); }
+        // her homes and coins are never touched; her Life catalog gets the reward
+        if (G.W.pieces.length !== sbN) out.push('a challenge changed her Sandbox home');
+        SS.leaveBoard(G); G.openMode('life'); G.menu = null;
+        if (G.save.coins !== lifeCoins) out.push('a challenge changed her coins');
+        if (!G.catalogList('decor').items.some(it => it.id === 'stone-fireplace')) out.push('the reward is not in her Life catalog');
+        G.changed(true); return out;
+      }, w + 'x' + h);
+      bad.push(...r);
+      if (w === 375) { await page.evaluate(() => { SSG.screen = 'title'; SS.openChallenges(SSG); }); await page.waitForTimeout(200); await page.screenshot({ path: 'dist/screen-challenges-375x667.png' }); }
+      bad.push(...errors); await ctx.close();
+    }
+    report('challenges (spec 010): the board from the title, 14 open, twists checked live (fireplace and throws, budget, piece limit, old pieces, string lights and seats, red, matching), stars and best only, rewards into Life, save and leave, an empty yard, outfits, homes and coins untouched, fits at 375 and 320', bad);
+  }
+
   // ---------- 7. test saves ----------
   {
     const dir = path.join(__dirname, '..', 'test-saves'), bad = [];
