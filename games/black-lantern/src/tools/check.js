@@ -104,7 +104,7 @@ const KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'z', 'x', 'q', 
 
 // 8. case marks (spec 025): every season's cases read only marks some case in that season sets, each regular case reads
 //    at least 2 from at least 2 others, and every mark is on the season's list (the Dev test season included); an
-//    early scene's Log line stays until it settles; TIED TO fits with + n MORE
+//    early scene's Log line stays until it settles; TIED TO fits with + n MORE; nobody stands in a doorway
 async function checkMarks(browser) {
   const page = await (await browser.newContext({ viewport: { width: 375, height: 667 } })).newPage();
   await page.goto(url); await page.waitForTimeout(400);
@@ -128,6 +128,12 @@ async function checkMarks(browser) {
       if (n > 1 && !/MORE/.test(t) && shown < n) out.push(`TIED TO with ${n} cases leaves some out with no + n MORE: ${t}`);
       if (shown > 3 && !/MORE/.test(t)) out.push(`TIED TO lists more than three titles: ${t}`); }
     return out; }));
+  // people in doorways (Season 2 bug sweep, Dec 3, 2026): nobody stands on a door or a landing tile, or fills every tile
+  // beside one, on any map at phases 0 to 4, day or night. Landings: shift exits, plus each goMap(map, x, y) in a case file
+  const landings = {}, cdir = path.join(__dirname, '..', 'cases');
+  fs.readdirSync(cdir).filter(f => /\.js$/.test(f) && !/-art\.js$/.test(f)).forEach(f => {
+    const id = f.replace(/\.js$/, ''); for (const m of fs.readFileSync(path.join(cdir, f), 'utf8').matchAll(/goMap\(\s*'([\w-]+)'\s*,\s*(\d+)\s*,\s*(\d+)/g)) (landings[id] = landings[id] || []).push([m[1], +m[2], +m[3]]); });
+  bad.push(...(await page.evaluate(l => doorProblems(l), landings)).map(p => 'person in a doorway: ' + p));
   const shifting = await page.evaluate(() => CASES.filter(c => c.shifts).length);
   const seasons = await page.evaluate(() => Object.keys(SEASONS).filter(k => SEASONS[k].marks).length);
   console.log(`${bad.length ? 'FAIL' : 'ok  '} case marks (${seasons} season${seasons === 1 ? '' : 's'} with marks) and reality shifts (${shifting} case${shifting === 1 ? '' : 's'} walked in every map state)`);
