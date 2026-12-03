@@ -289,6 +289,30 @@ const BOSSES = {
       delete S.cases['golden-years']; if (s.gy) { S.marks.push({ id: 's2-golden-years.end-' + s.gy, by: 'golden-years' }); S.cases['golden-years'] = { file: 9, state: 'closed', ending: s.gy }; }
       store.set(seasonKey(), S); goMap('lot1', 15, 8, 'down'); },
   },
+  // Ghost Light (spec 033 part B): its weakening choices are the director reached (−7 HP, no phase-2 heal), the typescript
+  // out of the theater (−7 HP, no phase-2 heal) and the lead brought off the stage before the fight (−6 HP; left there,
+  // she's lost from round 7). How High Water ended moves it a step (6 HP) either way ("hw clean", "hw worst"). The cue
+  // sheet makes Identify free. "all" makes every choice. A Season 2 case, so prep pins it in the board's sixth spot.
+  ghostlight: {
+    case: 'ghost-light',
+    entry: 'glBoss',  // ghost-light.js: bossFight without the ending
+    prep: () => { const s = loadSeason(); s.cases['ghost-light'] = { file: 12, state: 'open', ending: null }; s.slots = s.slots || [null, null, null, null, null, null]; s.slots[5] = 'ghost-light'; store.set(seasonKey(), s); },
+    scenarios: [
+      { label: 'none' },
+      { label: 'simon', simon: 1 },
+      { label: 'script', script: 1 },
+      { label: 'nora', nora: 1 },
+      { label: 'hw clean', hw: 'clean' },
+      { label: 'hw worst', hw: 'worst' },
+      { label: 'all', simon: 1, script: 1, nora: 1, cue: 1 },
+      { label: 'all, hw clean', simon: 1, script: 1, nora: 1, cue: 1, hw: 'clean' },
+    ],
+    setup: s => { const F = G.flags; F.ph = 3; F.boss = 0; F.court = 1; F.simonIn = s.simon ? 1 : 0; F.scriptOut = s.script ? 'taken' : null; F.noraBack = s.nora ? 1 : 0; F.noraLost = 0; F.lostAtCourt = 0; F.lateAt = 0; F.deduce = 'half';
+      G.clues = G.clues.filter(c => c.id !== 'cue'); if (s.cue) G.clues.push({ id: 'cue', text: '' }); G.fs.ident = [];
+      const S = loadSeason(); S.marks = (S.marks || []).filter(m => m.by !== 'high-water'); delete S.cases['high-water'];
+      if (s.hw) { S.marks.push({ id: 's2-high-water.end-' + s.hw, by: 'high-water' }); S.cases['high-water'] = { file: 10, state: 'closed', ending: s.hw }; }
+      store.set(seasonKey(), S); goMap('court', 10, 7, 'up'); },
+  },
   // LANTERN 03, the finale (spec 015): its weakening choices are the out-tray burned in the incinerator (−10 HP) and
   // Wren's page torn out (−8 HP), or instead her gift of his true name (−8 HP; read aloud in phase 1 here, which stops
   // phase 2's page storm); the season's own cut is −2 per kept page or hidden item (up to −8) and −4 if the forged page burned

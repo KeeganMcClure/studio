@@ -133,7 +133,8 @@ Finished items move to `todo-archive.md` next to this file (since Nov 23, 2026),
   Done Dec 3: the secret case file is written and the case plays start to finish, with its real doors, four kinds of fight, the boss, its marks and three endings.
 - [x] Ghost Light part A (spec 033): its maps and art, the quad, the Whitlow Theater, Hale Hall with each room's changed state, Main Street, townsfolk and the keepsake, walkable with stand-in scripts. With Season 2, after Season 1's finale
   Done Dec 3: the quad, the Whitlow Theater, Hale Hall with its four changeable rooms, Main Street and the day-trip places, by day and at night; townsfolk with faces; Big Hat's booth; the keepsake program; walkable with stand-in lines. The finale area waits for part B.
-- [ ] Ghost Light part B (spec 033): the secret case file first, then its story, the changing rooms, fights, boss, marks and endings
+- [x] Ghost Light part B (spec 033): the secret case file first, then its story, the changing rooms, fights, boss, marks and endings
+  Done Dec 3: Ghost Light plays start to finish, with its secret case file, the dorm rooms changing for real, opening night in the theater, two story fights, a tuned boss in its own finale area, its marks and all three endings.
 
 ## Bugs
 

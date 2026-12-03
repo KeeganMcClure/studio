@@ -57,7 +57,7 @@ const at=(M,x,y)=>{const r=M.ground[y];return r?r[x]:undefined};
 // ================= THE STILL LAYER =================
 const still={};
 function paint(M){
- const key=M.id+M.light+M.ph+(M.pieces.find(p=>p.k==='room')||{}).changed;if(still[key])return still[key];
+ const key=M.id+M.light+M.ph+(M.pieces.find(p=>p.k==='room')||{}).changed+M.pieces.map(p=>(p.open?'o':'')+(p.list?'l':'')+(p.shut?'s':'')).join('');if(still[key])return still[key];
  return withCreep(M,()=>{
  const W=M.w*T,H=M.h*T,c=K.mk(W,H),g=c.getContext('2d'),img=g.createImageData(W,H),d=img.data,glows=[];
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const tx=(x/T)|0,ty=(y/T)|0;let ch=at(M,tx,ty);
@@ -78,7 +78,7 @@ function paint(M){
  if(M.id==='quad')for(const[x,y,s]of[[8,12,0],[21,22,1],[33,27,2]])CR.sign(g,'chalk',x*T+5,y*T+5,{shape:s});
  return still[key]={c,glows}});
 }
-const BACK=new Set(['room','skyline','stagewall','lowwall']);
+const BACK=new Set(['room','skyline','stagewall','lowwall','arch']);
 const pbox=p=>({x0:p.x*T,x1:(p.x+p.w)*T,y0:p.y*T,fb:(p.y+p.h)*T,w:p.w*T});
 const shadowBelow=(g,x0,x1,fb)=>{g.fillStyle='rgba(30,20,24,.3)';g.fillRect(x0+3,fb,x1-x0,3);g.fillStyle='rgba(30,20,24,.14)';g.fillRect(x0+5,fb+3,x1-x0-2,2)};
 function signOn(g,rect,lines,col,ink,k=1){const[x,y,w,h]=rect,inner=K.signBlank(g,x,y,w,h,col);const L=[].concat(lines),lh=6*k,top=Math.round(inner[1]+(inner[3]-L.length*lh+k)/2);
@@ -185,7 +185,8 @@ const STILL={
  // the stage's back wall: brick painted black with old cue marks, the traveler curtain drawn open, the two stage doors
  stagewall(g,p,M,glows){const W=M.w*T,N=isNight(M);F(g,0,0,W,3*T,'#1a161c');for(let y=2;y<3*T;y+=4)for(let x=((y/4)%2)*5;x<W;x+=10)F(g,x,y,9,3,hsh(x,y,1261)<.5?'#221c24':'#1e1a20');
   for(const[x,y]of[[6*T,1.6*T],[9*T,2.1*T],[13*T,1.5*T],[15*T,2.3*T]]){F(g,x,y,6,1,'#c8c0b0');F(g,x+2,y-2,1,5,'#c8c0b0')}
-  K.curtain(g,4*T,18*T,0,3*T,T,{open:1,col:A.velvet});
+  K.curtain(g,4*T,18*T,0,3*T,T,{open:p.shut?0:1,col:A.velvet});
+  if(p.shut){F(g,10*T,3*T-2,2*T,2,CR.COL.pallid);glows.push([11*T,3*T-2,1.6*T,.45]);F(g,11*T-1,.7*T,2,2.2*T,'rgba(236,230,176,.35)')}
   for(const[x,name]of[[2,'GREEN ROOM'],[19,'COSTUMES']]){wallDoor(g,x*T+1,T-2,M,'#3a3036');F(g,x*T-2,.1*T,T+4,6,'#2a2026')}
   F(g,0,0,T,M.h*T,'#141016');F(g,(M.w-1)*T,0,T,M.h*T,'#141016');F(g,0,(M.h-1)*T,W,T,'#141016');
   // the house's bottom wall: the lobby doors' exit signs and the booth's stair door
@@ -238,7 +239,8 @@ const STILL={
   for(let i=0;i<7;i++){const a=i/7*6.283,x=cx+Math.cos(a)*14,yy=y+Math.sin(a)*4;flame(g,Math.round(x),Math.round(yy)-1)}for(let i=0;i<14;i++)F(g,cx-12+i*2,y+4+(i%3)*2,1,3,'rgba(240,230,200,.7)');glows.push([cx,y,3*T,.55])},
  grandstair(g,p,M,glows){const x0=p.x*T,x1=(p.x+p.w)*T;for(let i=0;i<9;i++){const y=3*T-i*5,ins=i*2;F(g,x0+ins,y-5,x1-x0-ins*2,5,shade('#d8d0c0',-i*.05));F(g,x0+ins,y-5,x1-x0-ins*2,1,'#f0ece0')}
   F(g,x0+20,0,x1-x0-40,3*T-45,'#1a1418');for(const x of[x0+1,x1-5])F(g,x,.2*T,4,2.8*T,'#5a3a22');for(const x of[x0+2,x1-4])F(g,x,.6*T,2,2.4*T,'#c8a040')},
- stairfoot(g,p){const x0=p.x*T,x1=(p.x+p.w)*T,y=p.y*T;for(let i=0;i<3;i++){F(g,x0-i*3,y+i*5,x1-x0+i*6,5,shade('#d8d0c0',-.06*i));F(g,x0-i*3,y+i*5,x1-x0+i*6,1,'#f4f0e6')}F(g,x0+6,y,x1-x0-12,15,'rgba(120,30,50,.55)')},
+ stairfoot(g,p){const x0=p.x*T,x1=(p.x+p.w)*T,y=p.y*T;for(let i=0;i<3;i++){F(g,x0-i*3,y+i*5,x1-x0+i*6,5,shade('#d8d0c0',-.06*i));F(g,x0-i*3,y+i*5,x1-x0+i*6,1,'#f4f0e6')}F(g,x0+6,y,x1-x0-12,15,'rgba(120,30,50,.55)');
+  if(p.list){F(g,x0+22,y+4,12,9,'#f4f0e6');for(let i=0;i<4;i++)F(g,x0+24,y+6+i*2,7-(i%2)*2,1,'#5a5a60');F(g,x0+33,y+5,1,8,'#c8c0b0')}},
  tapestry(g,p){const x=p.x*T+6,w=p.w*T-12,y=.3*T,h=2.4*T;F(g,x-2,y-3,w+4,3,'#8a6a2a');F(g,x,y,w,h,'#4a2a3a');
   for(let j=0;j<h;j+=6)for(let i=0;i<w;i+=6)F(g,x+i+(j/6%2)*3,y+j+2,3,3,hsh(i,j,1291)<.5?'#6a4a3a':'#5a3a40');F(g,x+3,y+3,w-6,h-6,'rgba(200,180,120,.08)');for(let i=0;i<w;i+=3)F(g,x+i,y+h,1,4,'#8a6a2a')},
  runner(g,p){const x0=p.x*T+6,x1=(p.x+p.w)*T-6,y0=p.y*T+4,y1=(p.y+p.h)*T-4;F(g,x0,y0,x1-x0,y1-y0,'#5a1a2a');F(g,x0+3,y0+3,x1-x0-6,y1-y0-6,'#7a2a3a');g.strokeStyle='#a8802a';g.strokeRect(x0+5.5,y0+5.5,x1-x0-11,y1-y0-11)},
@@ -249,15 +251,34 @@ const STILL={
  fireplace(g,p,M,glows){const x0=p.x*T+4,x1=(p.x+p.w)*T-4;F(g,x0,.9*T,x1-x0,2.1*T,'#8a3c24');for(let y=.9*T;y<3*T;y+=4)F(g,x0,y,x1-x0,1,'#6a2a18');F(g,x0-4,.8*T,x1-x0+8,5,'#f0ebe0');
   F(g,x0+12,1.6*T,x1-x0-24,1.4*T,'#1a1210');F(g,x0+16,2.6*T,x1-x0-32,5,'#5a3a2a');F(g,(x0+x1)/2-6,.8*T-12,12,12,'#5a3a24');g.fillStyle='#f4f0e6';g.beginPath();g.arc((x0+x1)/2,.8*T-6,4,0,6.283);g.fill()},
  pphotos(g,p){const x0=p.x*T+4;for(let i=0;i<5;i++){const x=x0+(i%3)*14,y=.5*T+((i/3)|0)*15;F(g,x,y,11,12,'#5a3a24');F(g,x+1,y+1,9,10,i===4?'#c8b898':'#d8d0c0');F(g,x+3,y+3,5,5,'#8a7a6a')}},
- pwin(g,p,M){inWin(g,p.x*T+6,.5*T,p.w*T-12,1.6*T,M,{lace:1})}
+ pwin(g,p,M){inWin(g,p.x*T+6,.5*T,p.w*T-12,1.6*T,M,{lace:1})},
+ // ---- part B ----
+ // the booth's old built-in cabinet: dark oak, a brass plate, shut; open, a dust shape where a binder sat
+ cabinet(g,p){const x=p.x*T+1,y=.3*T,w=T-2,h=2.7*T;F(g,x-1,y-1,w+2,h+2,'#1a1210');F(g,x,y,w,h,'#4a2e1e');F(g,x+2,y+3,w-4,h*.42,'#5a3a24');F(g,x+2,y+h*.5,w-4,h*.42,'#5a3a24');
+  F(g,x+4,y+h*.46,6,3,'#c8a040');if(p.open){F(g,x+2,y+3,w-4,h-6,'#120c0c');F(g,x+4,y+h*.6,w-8,8,'#2a2020');F(g,x+w-3,y+2,4,h-4,'#5a3a24')}else F(g,x+w-5,y+h*.5-2,2,4,'#c8a040')},
+ // the court's arch: pale stone round a dark way through
+ arch(g,p,M,glows){const x0=p.x*T,x1=(p.x+p.w)*T,cx=(x0+x1)/2;F(g,x0,0,x1-x0,3*T,'#d8d0c0');for(let y=0;y<3*T;y+=8)F(g,x0,y,x1-x0,1,'#c0b8a8');
+  g.fillStyle='#0c080e';g.beginPath();g.moveTo(x0+10,3*T);g.lineTo(x0+10,1.4*T);g.quadraticCurveTo(cx,-.2*T,x1-10,1.4*T);g.lineTo(x1-10,3*T);g.fill();
+  F(g,x0-2,0,x1-x0+4,5,'#f0ece0');F(g,x0,3*T-5,x1-x0,5,'#c8c0ae');glows.push([cx,2.4*T,1.6*T,.2])},
+ // the footlights along the court's edge, and past them the Whitlow's dark seats you came in by
+ footlights(g,p,M,glows){const x0=p.x*T,x1=(p.x+p.w)*T,y=p.y*T;F(g,x0,y,x1-x0,6,'#3a2a2a');F(g,x0,y,x1-x0,1,'#c8a040');
+  for(let x=x0+8;x<x1-6;x+=16){F(g,x,y+1,6,3,'#f4eebc');glows.push([x+3,y,1.1*T,.28])}
+  F(g,x0,y+6,x1-x0,p.h*T-6,'#0c080e');// the seat backs: rounded, with gaps, fading into the dark further out
+  for(let j=0;j<3;j++){const yy=y+10+j*7,c=shade('#4a1624',-j*.25);for(let x=x0+4+(j%2)*8;x<x1-12;x+=16){F(g,x+1,yy,8,1,c);F(g,x,yy+1,10,5,c);F(g,x+2,yy+1,6,1,shade(c,.25))}}
+  g.fillStyle='rgba(12,8,14,.45)';g.fillRect(x0,y+20,x1-x0,p.h*T-20)},
+ // the stage-left wing in the court's left wall: a black masking leg, and past it the plain dusty Whitlow
+ wing(g,p){const x=p.x*T,y0=p.y*T,y1=(p.y+p.h)*T;F(g,x,y0-4,T,y1-y0+4,'#3a3036');F(g,x+2,y0,T-4,y1-y0,'#5a4a40');for(let y=y0+2;y<y1;y+=4)F(g,x+3,y,T-6,1,'#4a3a32');F(g,x+T-3,y0-4,3,y1-y0+4,'#141016')},
+ // Room 204's new door in the right wall: hollow-core, fresh paint, a builder's sticker
+ newdoor(g,p){const x=p.x*T,y0=p.y*T-6,h=p.h*T+4;F(g,x,y0-2,T,h+2,'#3a2a24');F(g,x+2,y0,T-3,h,'#e8e4dc');F(g,x+3,y0+3,T-6,h*.4,'#f4f0ea');F(g,x+3,y0+h*.5,T-6,h*.4,'#f4f0ea');
+  F(g,x+4,y0+h*.48,3,3,'#c8c8d0');F(g,x+6,y0+8,6,4,'#e8c84a');F(g,x+7,y0+9,4,1,'#3a3a40');for(let i=0;i<4;i++)F(g,x+2+(i%2)*6,y0-6-i*4,3,3,'rgba(120,120,130,.35)')}
 };
 const M_RUG=['#8a4a3a','#6a5a7a','#7a5a3a'];
 // each room's walls: [color, base board]
 function wallKind(M){return{greenroom:['#4a5a4a','#2a3a2a'],costume:['#e8e0d0','#a8988a'],booth:['#3a3a40','#2a2a30'],hale:['#e8e0c8','#8a7a6a'],
  r201:['#d8d8e0','#a8a0a0'],r202:['#e8d8c8','#a89888'],r203:['#c8d0d8','#8a909a'],r204:['#e0e0d0','#9a9a8a'],
  bookstore:['#d8c8a8','#6a4a32'],archives:['#c8ccc4','#7a7a74'],donor:['#c8b8a0','#6a4a32']}[M.id]||['#e4dcc8','#c8bca4']}
-// a changed room's back wall: grander and older, in pallid light (stand-ins until the case file says what each is)
-function changedWall(g,M,ch,glows){const W=M.w*T,col={throne:'#3a1e2a',gallery:'#2e2a22',ballroom:'#3a3420',stair:'#2a2228'}[ch];
+// a changed room's back wall (and the court's): grander and older, in pallid light
+function changedWall(g,M,ch,glows){const W=M.w*T,col={throne:'#3a1e2a',gallery:'#2e2a22',ballroom:'#3a3420',stair:'#2a2228',court:'#2a2030'}[ch];
  F(g,T,0,W-2*T,3*T,col);for(let x=T;x<W-T;x+=2*T){F(g,x,0,4,3*T,shade(col,.18));F(g,x+1,0,1,3*T,shade(col,.3))}
  F(g,T,0,W-2*T,5,'#8a6a2a');F(g,T,5,W-2*T,2,'#4a3a14');F(g,T,2.75*T,W-2*T,4,'#8a6a2a');
  for(let x=1.6*T;x<W-T;x+=3.2*T)glows.push([x,1.4*T,1.6*T,.3])}
@@ -331,11 +352,21 @@ const SPEC={
  smtable:()=>({size:[64,44,0,0],anchor:[32,42],lights:[[50,4,1.2,.4]],draw({R,E}){R(2,12,60,6,'#3a3a40',{sh:8});R(4,18,3,24,'#2a2a30');R(57,18,3,24,'#2a2a30');
   R(10,6,20,8,'#1a1a20');R(11,6,18,1,'#3a3a40');R(13,8,15,5,'#f4f0e6');for(let y=9;y<13;y+=1.5)R(15,y,10,.5,'#8a8a90');R(10,7,2,6,'#c8c8d0');
   R(50,0,2,12,'#2a2a30');E(50,0,5,3,'#e8c84a');E(38,12,5,3,'#2a2a30');R(36,10,1,3,'#2a2a30');R(40,10,1,3,'#2a2a30')}}),
- car:(t)=>K.sedan('side',t)
+ car:(t)=>K.sedan('side',t),
+ // ---- part B ----
+ // a bare dress form, its gown on the floor
+ formbare:()=>({size:[30,62,0,0],anchor:[15,60],lights:[],draw({R,E}){R(13,40,4,16,'#5a3a24');R(7,56,16,3,'#5a3a24');E(15,8,8,6,'#c8b898');R(8,10,14,30,'#c8b898');E(15,32,9,8,'#c8b898');E(22,58,10,3,'#e8dcc0')}}),
+ // the court: the hooded prompt box, a pale column, a pair of sneakers with the laces tied
+ promptbox:()=>({size:[64,40,0,0],anchor:[32,38],lights:[[32,24,1.1,.3]],draw({R,E}){R(4,18,56,20,'#3a2a34',{sh:8});E(32,18,28,14,'#3a2a34');E(32,20,22,9,'#120c10');R(10,18,44,10,'#120c10');R(20,22,24,6,'#f0e8d0');R(31,22,2,6,'#8a7a6a');R(4,36,56,2,'#c8a040')}}),
+ column:()=>({size:[30,92,0,0],anchor:[15,90],lights:[],draw({R}){R(5,8,20,78,'#e8e2d0',{sh:6});R(18,8,7,78,'#c8c0ae');R(2,4,26,6,'#f4f0e6');R(2,84,26,6,'#d8d0c0');for(let x=8;x<20;x+=4)R(x,12,1,70,'#d8d0c0')}}),
+ sneakers:()=>({size:[30,14,0,0],anchor:[15,12],lights:[],draw({R}){for(const x of[3,16]){R(x,4,11,7,'#e8e4dc',{sh:2});R(x,9,11,2,'#c8c0b0');R(x+2,3,5,3,'#3a6ac8');R(x+3,4,3,1,'#f4f4f0')}}}),
+ // the Lantern Box under a seat in the back row
+ lbox:()=>({size:[24,16,0,0],anchor:[12,14],lights:[],draw({R}){R(3,5,18,9,'#1a1a20',{sh:3});R(3,5,18,2,'#2a2a30');R(10,7,4,5,'#c8a040');R(11,6,2,1,'#c8a040')}})
 };
 const PROPK=new Set(['maple','lamp','bench','car','sundial','seats','ghostlight','smtable','mcounter','coffeepot','minifridge','couch','rack','form','sewing','trunk','lightboard','sounddesk','fountain','recycle','lounge',
- 'bed','desk','plant','guitar','beanbag','laundry','dais','candela','giltchairs','bust','stack','tallstack','bcounter','rarecase','readchair','shelfrow','rtable','cards','film','flatfile','piano','psofa','armchair']);
-const NOSHADOW=new Set(['lamp','seats','candela']);
+ 'bed','desk','plant','guitar','beanbag','laundry','dais','candela','giltchairs','bust','stack','tallstack','bcounter','rarecase','readchair','shelfrow','rtable','cards','film','flatfile','piano','psofa','armchair',
+ 'promptbox','column','sneakers','lbox']);
+const NOSHADOW=new Set(['lamp','seats','candela','sneakers','lbox']);
 function props(M){
  const out=[],N=isNight(M);
  const add=(a,fx,fy,p,o={})=>{const X=Math.round(fx-a.ax),Y=Math.round(fy-a.ay);
@@ -351,7 +382,7 @@ function props(M){
   case'seats':add(get('seats'+p.w+p.aisle,()=>K.theaterSeats(p.w,'back',{aisle:p.aisle,col:'#8a2a3a'})),cx,fy+1,p);if(!N)out[out.length-1].lights=[];break;
   case'ghostlight':{const a=get('ghost'+(p.lit?1:0),()=>K.ghostLight(!!p.lit));add(a,cx,fy,p);if(!p.lit)out[out.length-1].lights=[];break}
   case'rack':add(get('rack'+(p.v|0)+(p.scarf?1:0),()=>SPEC.rack(p.v|0,!!p.scarf)),cx,fy,p);break;
-  case'form':add(get('form'+(p.v|0),()=>SPEC.form(p.v|0)),cx,fy,p);break;
+  case'form':add(p.bare?get('formbare',SPEC.formbare):get('form'+(p.v|0),()=>SPEC.form(p.v|0)),cx,fy,p);break;
   case'bed':add(get('bed'+p.v,()=>SPEC.bed(p.v)),cx,fy,p);break;
   case'desk':{add(get('desk'+p.v,()=>SPEC.desk(p.v)),cx,fy,p);if(!N)out[out.length-1].lights=[];break}
   case'stack':add(get('stack'+(p.v|0),()=>SPEC.stack(p.v|0)),cx,fy,p);break;
@@ -389,7 +420,12 @@ const FOLK={
  // students, baristas, the opening-night crowd and a tech, who don't say much in part A
  f1:{look:{skin:2,hair:0,hairC:0,acc:0},top:'#8a2a3a',pants:'#3a3a44',shoes:'#e8e4dc',mouth:'flat',backpack:'#3a5a8a'},
  f2:{look:{skin:0,hair:4,hairC:2,acc:0},top:'#c8a070',coat:1,inner:'#e8e0d0',pants:'#4a5a6a',shoes:'#5a4a3a',mouth:'smile',scarf:'#3a6a5a'},
- f3:{look:{skin:4,hair:1,hairC:0,acc:0},top:'#1a1a20',pants:'#1a1a20',shoes:'#1a1a20',mouth:'flat',headset:1}
+ f3:{look:{skin:4,hair:1,hairC:0,acc:0},top:'#1a1a20',pants:'#1a1a20',shoes:'#1a1a20',mouth:'flat',headset:1},
+ // part B: Nora in a pale gown from the costume shop, barefoot; the Brandts in their parlor
+ noraC:{look:{skin:0,hair:1,hairC:1,acc:0},top:'#e8dcc0',pants:'#e8dcc0',shoes:'#f0c8a8',iris:'#4a6a5a',mouth:'flat'},
+ carl:{look:{skin:0,hair:2,hairC:5,acc:0},top:'#6a5a3a',coat:1,inner:'#c8b890',pants:'#3a3a44',shoes:'#2a2018',iris:'#4a6a8a',mouth:'flat'},
+ wade:{look:{skin:1,hair:0,hairC:3,acc:0},top:'#8a2a2a',pants:'#4a5a7a',shoes:'#e8e4dc',iris:'#4a6a8a',mouth:'flat'},
+ lonnie:{look:{skin:2,hair:0,hairC:2,acc:0},top:'#5a6a5a',pants:'#5a6a5a',shoes:'#3a2a1a',iris:'#3a2418',mouth:'flat',cap:'#c8a040'}
 };
 // what the template lacks: a headset, a hood, a beanie, huge round glasses, a security cap and a ring of keys, a cat on the
 // shoulder, a beehive, white cotton gloves, a backpack, a scarf
