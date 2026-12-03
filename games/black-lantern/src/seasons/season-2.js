@@ -46,6 +46,8 @@ registerSeason({n:2,board:S2_BOARD,
   's2-sunrise-service.side-hidden','s2-sunrise-service.side-bagged','s2-sunrise-service.side-burned','s2-sunrise-service.door-open','s2-sunrise-service.door-shut',
   's2-golden-years.end-clean','s2-golden-years.end-costly','s2-golden-years.end-worst',
   's2-golden-years.side-hidden','s2-golden-years.side-bagged','s2-golden-years.side-burned','s2-golden-years.kept',
+  's2-high-water.end-clean','s2-high-water.end-costly','s2-high-water.end-worst',
+  's2-high-water.side-hidden','s2-high-water.side-bagged','s2-high-water.side-burned','s2-high-water.saved','s2-high-water.lost',
   {id:'s2-ghost-light.kept',by:'ghost-light'},{id:'s2-ghost-light.end-clean',by:'ghost-light'},{id:'s2-ghost-light.end-worst',by:'ghost-light'},
   {id:'s2-phase-four.end-clean',by:'phase-four'},{id:'s2-phase-four.end-worst',by:'phase-four'}]
 });

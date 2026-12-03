@@ -69,7 +69,7 @@ function paint(M){
  M.pieces.filter(p=>STILL[p.k]).sort((a,b)=>(BACK.has(a.k)?-99:a.y+a.h)-(BACK.has(b.k)?-99:b.y+b.h)).forEach(p=>STILL[p.k](g,p,M,glows));
  return still[key]={c,glows}});
 }
-const BACK=new Set(['room','skyline','boatside']);
+const BACK=new Set(['room','skyline','boatside','chwalls','chgates']);
 const pbox=p=>({x0:p.x*T,x1:(p.x+p.w)*T,y0:p.y*T,fb:(p.y+p.h)*T,w:p.w*T});
 const shadowBelow=(g,x0,x1,fb)=>{g.fillStyle='rgba(30,24,40,.3)';g.fillRect(x0+3,fb,x1-x0,3);g.fillStyle='rgba(30,24,40,.14)';g.fillRect(x0+5,fb+3,x1-x0-2,2)};
 function signOn(g,rect,lines,col,ink,k=1){const[x,y,w,h]=rect,inner=K.signBlank(g,x,y,w,h,col);const L=[].concat(lines),lh=6*k,top=Math.round(inner[1]+(inner[3]-L.length*lh+k)/2);
@@ -168,6 +168,27 @@ const STILL={
   CR.sign(g,'chalk',9*T+3,15*T+5,{shape:1,col:'#d8cc8a'});
   // the water above the upper gates and below the lower gates is walled in: dark lines on the walls' faces
   F(g,11*T,5*T-1,5*T,1,'rgba(10,8,14,.45)');F(g,11*T,26*T,5*T,2,'rgba(10,8,14,.45)')},
+ // ---- the chamber floor (night 2): forty feet down in the drained lock ----
+ // the lower gates across the top: two steel leaves meeting in a shallow V, water spitting from every seam, two culverts
+ chgates(g,p,M,glows){const W=M.w*T,H=3*T;F(g,0,0,W,H,'#2a3238');
+  for(let x=0;x<W;x++){const v=Math.round(Math.abs(x-W/2)*.06);F(g,x,H-6-v,1,6+v,'#1a2026')}
+  for(let x=2*T;x<W-2*T;x+=24){F(g,x,4,2,H-10,'#3a444c');F(g,x+2,4,1,H-10,'#4a545c')}
+  for(let y=8;y<H-8;y+=12)F(g,2*T,y,W-4*T,2,'#3a444c');F(g,W/2-1,0,2,H,'#12161a');
+  for(const cx of[6.5*T,13.5*T]){F(g,cx-10,H-20,20,14,'#0a0c10');F(g,cx-11,H-21,22,2,'#4a545c');for(let i=0;i<6;i++)F(g,cx-9+i*3,H-19,1,12,'#22282e')}
+  for(let i=0;i<40;i++){const x=2*T+hsh(i,1,961)*(W-4*T),y=6+hsh(i,2,961)*(H-14);F(g,x,y,1,3+hsh(i,3,961)*6,'#8aa4b0')}
+  F(g,0,H-2,W,2,'#c8d4d8');glows.push([W/2,T,T*5,.3])},
+ // the black walls each side, slick and streaked; ladders
+ chwalls(g,p,M,glows){const H=M.h*T,W=M.w*T;for(const x0 of[0,W-2*T]){F(g,x0,3*T,2*T,H-3*T,'#1c2228');
+   for(let y=3*T;y<H;y+=2)for(let x=x0;x<x0+2*T;x+=2)if(hsh(x,y,962)<.12)F(g,x,y,1,2+((hsh(x,y,963)*4)|0),'#2e3a40');
+   for(let y=3*T;y<H;y+=T*2)F(g,x0,y,2*T,1,'#12161a');F(g,x0===0?2*T-2:x0,3*T,2,H-3*T,'#3a464c')}
+  for(const[x,y]of[[T-5,4*T],[W-T-5,7*T]]){F(g,x,y,1,5*T,'#6a747c');F(g,x+9,y,1,5*T,'#6a747c');for(let j=0;j<5*T;j+=6)F(g,x,y+j,10,1,'#8a949c')}
+  glows.push([W/2,H*.45,T*6,.2])},
+ // the steel stairs at the bottom, going back up the land wall
+ chstairs(g,p,M){const x0=p.x*T,y0=p.y*T,w=p.w*T,h=p.h*T;F(g,x0,y0,w,h,'#22262c');for(let y=y0;y<y0+h;y+=4){F(g,x0+T,y,2*T,2,'#5a646c');F(g,x0+T,y+2,2*T,1,'#1a1e22')}
+  F(g,x0+T-1,y0,1,h,'#c8c4b8');F(g,x0+3*T,y0,1,h,'#c8c4b8')},
+ // puddles in the mud catching the floodlight
+ puddle(g,p,M){const x0=p.x*T,y0=p.y*T,w=p.w*T;g.fillStyle='#1a2a30';g.beginPath();g.ellipse(x0+w/2,y0+8,w*.45,5,0,0,6.283);g.fill();
+  F(g,x0+w/2-6,y0+6,8,1,'#8aa0a8');F(g,x0+w/2+2,y0+9,4,1,'#5a7078')},
  // the control house: concrete block, a flat roof with an antenna, big windows on the chamber side
  control(g,p,M,glows){const{x0,x1,fb}=pbox(p),N=isNight(M),top=fb-58;K.cinderBlock(g,x0,x1,top,fb,T,{painted:'#c8c4b4'});
   F(g,x0-3,top-7,x1-x0+6,7,'#7a7a80');F(g,x0-3,top-7,x1-x0+6,1,'#9a9aa0');F(g,x0-3,top-1,x1-x0+6,1,'#3a3a40');
@@ -367,6 +388,7 @@ function fx(ctx,o){const M=o.M,now=o.now,N=isNight(M),camx=o.camx||0,camy=o.camy
 const {SKIN}=window.BL;
 const FOLK={
  joe:{look:{skin:0,hair:0,hairC:1,acc:1},top:'#5a6a4a',coat:1,inner:'#8a7a5a',pants:'#3a4a5a',shoes:'#4a3a2a',iris:'#4a5a6a',mouth:'flat',rifle:1},
+ joeu:{look:{skin:0,hair:0,hairC:1,acc:1},top:'#5a6a4a',coat:1,inner:'#8a7a5a',pants:'#3a4a5a',shoes:'#4a3a2a',iris:'#4a5a6a',mouth:'flat'},   // part B: Joe with the rifle put down
  hennessey:{look:{skin:1,hair:3,hairC:6,acc:1},top:'#2a3a5a',coat:1,inner:'#c8c8c0',pants:'#3a3a44',shoes:'#2a2018',iris:'#4a6a8a',mouth:'flat',cap:'#2a3a5a'},
  brandt:{look:{skin:0,hair:2,hairC:5,acc:2},top:'#3a3a44',coat:1,inner:'#c8c0b0',pants:'#2a2a34',shoes:'#2a2018',iris:'#3a4a5a',mouth:'flat',cap:'#f0ece0',beard:'#8a8070'},
  ronnie:{look:{skin:3,hair:1,hairC:0,acc:0},top:'#5a7a9a',pants:'#3a4a5a',shoes:'#5a4a3a',iris:'#3a2418',mouth:'smile',vest:'#e86a2a',hardhat:'#f0ece0'},
@@ -378,7 +400,17 @@ const FOLK={
  // lock crew, grain workers and the bar's regulars who don't say much in part A
  f1:{look:{skin:4,hair:2,hairC:0,acc:0},top:'#5a6a7a',pants:'#3a3a44',shoes:'#4a3a2a',mouth:'flat',vest:'#e86a2a',hardhat:'#f0ece0'},
  f2:{look:{skin:1,hair:1,hairC:2,acc:0},top:'#8a5a3a',pants:'#3a4a5a',shoes:'#4a3a2a',mouth:'flat',hivis:'#d8e83a',mask:1},
- f3:{look:{skin:0,hair:3,hairC:5,acc:1},top:'#6a4a3a',coat:1,inner:'#c8b898',pants:'#3a3a44',shoes:'#2a2018',mouth:'flat',cap:'#3a5a3a'}
+ f3:{look:{skin:0,hair:3,hairC:5,acc:1},top:'#6a4a3a',coat:1,inner:'#c8b898',pants:'#3a3a44',shoes:'#2a2018',mouth:'flat',cap:'#3a5a3a'},
+ // part B: the signers' table's two mates off the towboat
+ buck:{look:{skin:0,hair:1,hairC:5,acc:0},top:'#4a5a6a',pants:'#3a3a44',shoes:'#2a2018',iris:'#4a5a6a',mouth:'flat',knit:'#6a2a2a',beard:'#6a4a30'},
+ merle:{look:{skin:0,hair:2,hairC:5,acc:0},top:'#6a5a4a',pants:'#3a3a44',shoes:'#2a2018',iris:'#4a5a6a',mouth:'flat',cap:'#4a5a3a',beard:'#6a4a30'},
+ // part B: the drowned. Grey-wet skin, river running off them (wet); the 1938 crew in flat caps and canvas coats, Danny in
+ // his life vest; the Walking Boss a size bigger, in a better hat
+ danny:{look:{skin:0,hair:1,hairC:1,acc:0},skin:'#b8bcb0',top:'#5a6a7a',pants:'#3a4a5a',shoes:'#c8c8d0',iris:'#2a3038',mouth:'flat',vest:'#c86a3a',wet:1},
+ d1:{look:{skin:0,hair:0,hairC:0,acc:0},skin:'#a8b0a4',top:'#6a604a',coat:1,inner:'#8a8068',pants:'#3a3a34',shoes:'#2a2420',iris:'#2a3038',mouth:'flat',cap:'#4a4a40',wet:1},
+ d2:{look:{skin:1,hair:0,hairC:0,acc:0},skin:'#b0b4a6',top:'#5a5848',coat:1,inner:'#7a7460',pants:'#34342e',shoes:'#2a2420',iris:'#2a3038',mouth:'flat',cap:'#3a3a34',wet:1},
+ d3:{look:{skin:0,hair:0,hairC:0,acc:0},skin:'#a4aca2',top:'#4a5048',coat:1,inner:'#8a8470',pants:'#2e302a',shoes:'#2a2420',iris:'#2a3038',mouth:'flat',cap:'#5a5444',wet:1},
+ walkingboss:{look:{skin:0,hair:0,hairC:0,acc:0},skin:'#a8aea0',top:'#5a5240',coat:1,inner:'#7a705a',pants:'#2e2c26',shoes:'#2a2420',iris:'#c8c49a',mouth:'flat',fedora:'#3a3428',wet:1,s:.6}
 };
 // what the template lacks: caps, a captain's cap, hard hats, a knit cap, a bucket hat hung with lures, ear protectors,
 // life vests, hi-vis vests, an apron, a dust mask, a beard, Dot's tinted glasses, Joe's rifle
@@ -397,6 +429,9 @@ function topper(Ad,F_,dir,N){const{R,E,C}=Ad;
  if(F_.lures&&dir!=='up'){const L=['#c83a2e','#e8c84a','#3a7ac8','#e8e4d8'];for(let i=0;i<5;i++)R(8+(i%3)*4+(i>2?2:0),25+((i/3)|0)*7,2,3,L[i%4])}
  if(F_.muffs){const c=F_.muffs;if(dir==='side'){C(12,11,5,c);C(12,11,2.5,shade(c,-.3))}else{C(3,11,5,c);C(25,11,5,c);if(dir==='down'){C(3,11,2.5,shade(c,-.3));C(25,11,2.5,shade(c,-.3))}}R(4,0,20,2,'#3a3a40')}
  if(F_.tint&&dir!=='up'){const gl='#a87a3a';if(dir==='down'){for(const gx of[7,16]){C(gx+2.5,12,3,'#5a4a3a');C(gx+2.5,12,2.2,gl);if(N)R(gx+1,11,2,2,A.pallid)}R(12,12,4,1,'#5a4a3a')}else{C(5,12,3,'#5a4a3a');C(5,12,2.2,gl);if(N)R(4,11,2,2,A.pallid)}}
+ if(F_.fedora){const c=F_.fedora;E(14,5,15,4,c);R(6,-3,16,9,c,{sh:3});R(6,3,16,2,shade(c,-.35))}
+ // the drowned: river running off them, a darker wet sheen down the front, drips at the cuffs and hem
+ if(F_.wet){R(6,24,1,14,'#8aa0a8');R(21,24,1,14,'#8aa0a8');for(const[x,y]of[[8,40],[13,44],[19,41],[5,34],[22,35]])R(x,y,1,2,'#9ab4c0');if(dir!=='up')R(11,20,6,1,'#8aa0a8')}
  if(F_.rifle&&N){if(dir==='side'){R(-2,28,26,2,'#2a2a30');R(14,28,10,3,'#6a4a2a');R(18,30,5,4,'#6a4a2a')}else if(dir==='down'){R(2,30,24,2,'#2a2a30');R(16,29,10,4,'#6a4a2a')}else{R(18,4,2,30,'#2a2a30');R(17,24,4,12,'#6a4a2a')}}}
 const fcache=new Map();
 function folk(id,dir,idle=0,M){const N=!!M&&isNight(M)?1:0;

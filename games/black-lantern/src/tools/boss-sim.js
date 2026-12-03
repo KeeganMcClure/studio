@@ -241,6 +241,30 @@ const BOSSES = {
       delete S.cases['still-life']; if (s.sl) { S.marks.push({ id: 's2-still-life.end-' + s.sl, by: 'still-life' }); S.cases['still-life'] = { file: 7, state: 'closed', ending: s.sl }; }
       store.set(seasonKey(), S); goMap('yard', 16, 9, 'up'); },
   },
+  // High Water (spec 031 part B): its weakening choices are the captain's statement (−8 HP, no phase-2 heal), the
+  // lockmaster reached (−8 HP, no phase-2 heal) and Joe come down with the team (−6 HP; left on the wall, he fires from
+  // round 7). How Sunrise Service ended moves it a step (6 HP) either way ("sun clean", "sun worst"). The time book makes
+  // Identify free. "all" makes every choice. A Season 2 case, so prep pins it in the board's fourth spot.
+  walkingboss: {
+    case: 'high-water',
+    entry: 'hwBoss',  // high-water.js: bossFight without the ending
+    prep: () => { const s = loadSeason(); s.cases['high-water'] = { file: 10, state: 'open', ending: null }; s.slots = s.slots || [null, null, null, null, null, null]; s.slots[3] = 'high-water'; store.set(seasonKey(), s); },
+    scenarios: [
+      { label: 'none' },
+      { label: 'confess', confess: 1 },
+      { label: 'reached', reached: 1 },
+      { label: 'joe', joe: 1 },
+      { label: 'sun clean', sun: 'clean' },
+      { label: 'sun worst', sun: 'worst' },
+      { label: 'all', confess: 1, reached: 1, joe: 1, book: 1 },
+      { label: 'all, sun clean', confess: 1, reached: 1, joe: 1, book: 1, sun: 'clean' },
+    ],
+    setup: s => { const F = G.flags; F.ph = 3; F.boss = 0; F.confess = s.confess ? 1 : 0; F.reached = s.reached ? 1 : 0; F.joe = s.joe ? 'reached' : null; F.brandtShot = 0; F.lateAt = 0; F.side = 'taken'; F.deduce = 'half';
+      G.clues = G.clues.filter(c => c.id !== 'timebook'); if (s.book) G.clues.push({ id: 'timebook', text: '' }); G.fs.ident = [];
+      const S = loadSeason(); S.marks = (S.marks || []).filter(m => m.by !== 'sunrise-service'); delete S.cases['sunrise-service'];
+      if (s.sun) { S.marks.push({ id: 's2-sunrise-service.end-' + s.sun, by: 'sunrise-service' }); S.cases['sunrise-service'] = { file: 8, state: 'closed', ending: s.sun }; }
+      store.set(seasonKey(), S); goMap('chamber', 10, 7, 'up'); },
+  },
   // LANTERN 03, the finale (spec 015): its weakening choices are the out-tray burned in the incinerator (−10 HP) and
   // Wren's page torn out (−8 HP), or instead her gift of his true name (−8 HP; read aloud in phase 1 here, which stops
   // phase 2's page storm); the season's own cut is −2 per kept page or hidden item (up to −8) and −4 if the forged page burned
