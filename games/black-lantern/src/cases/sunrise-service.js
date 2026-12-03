@@ -452,7 +452,7 @@ const EN={
  // bossFight() from the case's choices. Weakness: fire, and a bell rung out of time (the handbell stops it a round).
  precentor:{name:'The Precentor',tier:'boss',boss:true,hp:62,dex:10,hit:55,dmg:'1d4+2',allDmg:'1d3',skulls:3,tags:SING,resist:['stun2','poison','bleed'],weak:'fire',
   weakLine:'A singing master in a frock coat, and something keeping time inside it. Fire does double; a bell rung out of time stops it a round. It can\'t be stopped two turns running.',glow:true,face:[34,4,30],
-  moves:[['hit',5],['line',2],['hymn',1]],verb:TEXT.bossFork,allText:TEXT.chorus,sanText:TEXT.hymn,sanHit:['0','1'],die:'lets go of the time',
+  moves:[['hit',5],['line',2],['hymn',1],['chorus',0]],verb:TEXT.bossFork,allText:TEXT.chorus,sanText:TEXT.hymn,sanHit:['0','1'],die:'lets go of the time',
   horror:{tier:'boss',kind:'unnatural',known:true}}
 };
 // the case's horrors: tier, kind, phobia subject; once per case each (SAN loss table). Net budget 6–10 with the two
