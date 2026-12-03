@@ -281,12 +281,12 @@ const HT={
  // good, bad: the finale; shield: the short bad finale after giving up the Main at a Breaking Point.
  arcs:{
   'Protect the innocent':{
-   b1:['11:40 at night. A kid is sitting on your front steps in a superhero hoodie.','Jojo, nine, from two doors down. He\'s not crying. He\'s eating dry cereal from the box.',
+   b1:['11:40 at night. A kid is sitting on your front steps in a Spider-Man hoodie.','Jojo, nine, from two doors down. He\'s not crying. He\'s eating dry Froot Loops from the box.',
     ['JOJO','Mom\'s boyfriend is being loud. I\'m not allowed back till it\'s quiet.'],['JOJO','You have cable? We had cable.'],'Through the wall of the next house: a thump. Then a TV, turned up.'],
    hold1:['Call it in right','You call the non-emergency line, then CPS. You sit with Jojo on the steps till a patrol car comes.','Jojo looks at you like you sold him out. Maybe you did.'],
    slip1:['Handle it yourself','You walk over. Two minutes.','The boyfriend\'s truck leaves with one headlight. Jojo sleeps on your couch. You sleep fine.'],
    b2hold:['Jojo\'s grandma is fighting for custody now. The boyfriend still gets weekends.'],b2slip:['The boyfriend filed an assault complaint. Jojo stopped coming outside.'],
-   b2:['2 a.m. A knock. Jojo, with a bruise he explains too fast.',['JOJO','I fell off the monkey bars. At night.'],['JOJO','Can I sleep on your couch? I won\'t eat anything. Except the cereal.'],['B','You can\'t adopt every stray on the block, {A}.']],
+   b2:['2 a.m. A knock. Jojo, with a bruise he explains too fast.',['JOJO','I fell off the monkey bars. At night.'],['JOJO','Can I sleep on your couch? I won\'t eat anything. Except the Froot Loops.'],['B','You can\'t adopt every stray on the block, {A}.']],
    hold2:['Do it the long way','You drive Jojo to his grandma\'s at 2 a.m. You wake a caseworker. You sign three statements.','Jojo falls asleep in the back seat before you\'re out of the driveway.'],
    slip2:['Let him stay. Tell no one.','He sleeps. Finally. Mouth open, one sock on.','You sit up and watch the door till the sky goes gray.'],
    good:['Grandma\'s porch, a Saturday. Jojo hands you a crayon drawing.','You, with a giant flashlight. Monsters running.',['JOJO','That\'s you. You\'re bigger in it.'],'You are. You\'ll keep it in your wallet till the crayon wears off.'],
@@ -294,7 +294,7 @@ const HT={
    shield:['You drive past the house two doors down.','The porch light is off. It\'s been off for weeks.','You stop driving past.'],
    perk:'protect',dis:'paranoia'},
   'Find the truth':{adult:1,
-   b1:['A memory on the phone: "15 years ago today we lost Danny."','Danny Ruiz. High school. Drowned in a stock pond in 2009. Ruled an accident.','You bring it up. {B} changes the subject too fast.',
+   b1:['A Facebook memory: "15 years ago today we lost Danny."','Danny Ruiz. High school. Drowned in a stock pond in 2009. Ruled an accident.','You bring it up. {B} changes the subject too fast.',
     ['B','He was drunk. Everybody was drunk. That\'s the whole story.'],'Nobody says "that\'s the whole story" about a whole story.'],
    hold1:['Ask his mother first','Mrs. Ruiz says yes over the phone.','Then she cries for a while, politely, and thanks you for calling.'],
    slip1:['Pull the file','Agency access. A sealed sheriff\'s report, in your inbox by lunch.','Page four is missing. Now it\'s a real lead.'],
@@ -538,9 +538,15 @@ async function brokenBonds(m){
 }
 
 // ---- personal arc beats: after the 1st, 3rd and 5th case survived this season (Personal arcs) ----
+// Each season brings its own set of arcs (Personal arcs). An arc remembers the season it started in, so one still running
+// at a season change finishes with its own season's beats; a season whose set isn't in the game yet plays no beats, never
+// an earlier season's again (bug sweep, Dec 3, 2026). Arcs from before this have no season: they began in Season 1.
+const ARC_SETS={1:()=>HT.arcs};
+const seasonNow=()=>loadSeason().season|0||1;
+const arcSet=n=>{const f=ARC_SETS[n|0||1];return f?f():null};
 function arcOf(m){const a=m.a,main=(a.motives||[])[a.main|0];if(!main)return null;
  // a first arc counts from the season's start; a Main changed since starts its arc fresh, counting from the next case
- if(!a.arc)a.arc={m:main,beat:0,ch:[],base:0};else if(a.arc.m!==main&&!a.arc.over)a.arc={m:main,beat:0,ch:[],base:a.sc|0};
+ if(!a.arc)a.arc={m:main,beat:0,ch:[],base:0,season:seasonNow()};else if(a.arc.m!==main&&!a.arc.over)a.arc={m:main,beat:0,ch:[],base:a.sc|0,season:seasonNow()};
  return a.arc.m===main?a.arc:null}
 // who stars: the higher Bond (not broken); an arc that needs an adult skips a Kid; nobody fits: a stand-in
 function arcCast(m,A){const a=m.a,bs=bondsOf(a).filter(x=>x.s>0&&!(A.adult&&x.b.rel==='Kid')).sort((p,q)=>q.s-p.s);
@@ -550,7 +556,7 @@ function arcCast(m,A){const a=m.a,bs=bondsOf(a).filter(x=>x.s>0&&!(A.adult&&x.b.
 async function arcBeat(m){
  const a=m.a,arc=arcOf(m);if(!arc||arc.over||arc.beat>=3)return;
  const n=(a.sc|0)-(arc.base|0);if(![1,3,5].includes(n)||arc.at===n)return;arc.at=n;
- const A=HT.arcs[arc.m];if(!A)return;const cast=arcCast(m,A);castFor(m);setBg(cast.bond?HTYPE(cast.bond.rel):'home',true,'arc');
+ const A=(arcSet(arc.season)||{})[arc.m];if(!A)return;const cast=arcCast(m,A);castFor(m);setBg(cast.bond?HTYPE(cast.bond.rel):'home',true,'arc');
  if(arc.beat===0||arc.beat===1){
   const k=arc.beat===0?1:2;
   if(k===2)await hPlay(arc.ch[0]==='hold'?A.b2hold:A.b2slip,m,cast);
@@ -584,10 +590,10 @@ async function arcBad(m,A,cast){
  m.dis=m.dis||[];m.dis.push({k});await say('',fillT(BLS.DISORDERS[k].gain,{n:m.name,s:''}),{as:m.name.toUpperCase()})}
 // Shield link (field.js calls it): giving up the Main at a Breaking Point plays the short bad finale; the arc is over
 async function arcShield(m,mot){
- const a=m.a;if(!HT.arcs[mot])return;
+ const a=m.a;
  // the Main given up in an agent's first case, before the arc's first beat (bug sweep, Dec 2): the arc starts here, so its bad ending still plays
- if(!a.arc)a.arc={m:mot,beat:0,ch:[],base:0};
- if(a.arc.m!==mot||a.arc.beat>=3)return;const A=HT.arcs[mot];
+ if(!a.arc){if(!(arcSet(seasonNow())||{})[mot])return;a.arc={m:mot,beat:0,ch:[],base:0,season:seasonNow()}}
+ if(a.arc.m!==mot||a.arc.beat>=3)return;const A=(arcSet(a.arc.season)||{})[mot];if(!A)return;
  const cast=arcCast(m,A);await hPlay(A.shield,m,cast);a.arc.beat=3;a.arc.end='bad';a.arc.over=1;await arcBad(m,A,cast);await say('',fillT(HT.arcEnds,{A:m.name}),{as:m.name.toUpperCase()})}
 
 // ================= ONE AGENT'S PICK =================
