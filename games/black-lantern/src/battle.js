@@ -482,10 +482,13 @@ function bLayout(){if(Bt.tall==null)Bt.tall=Math.max(0,...Bt.en.map(spriteH));re
 // below 40 SAN, so the case can shrink its lights; the pink and cyan sour itself is laid on here, fading like the map's.
 // Cached per size and look, so it's painted once; only a sour fade in progress redraws it.
 function battleBackdrop(L){
- const c=caseById(G.case);if(!c||!c.backdrop)return null;
+ const c=caseById(G.case);if(!c)return null;
  const m=party[G.lead|0],low=!!(m&&m.san<LOOK.lowSan),k=StudioLight.fade(Bt.sourF,low,performance.now());
  const key=[Bt.place,Bt.light,low?1:0,VW,L.scene.h,L.enemyY].join('|');
- if(!Bt.bd||Bt.bd.key!==key){let art=null;try{art=c.backdrop(Bt.place,{w:VW,h:L.scene.h,light:Bt.light,low,feet:L.enemyY})}catch(e){}
+ if(!Bt.bd||Bt.bd.key!==key){let art=null;try{if(c.backdrop)art=c.backdrop(Bt.place,{w:VW,h:L.scene.h,light:Bt.light,low,feet:L.enemyY})}catch(e){}
+  // a place with no painted backdrop (only rooms have none) gets the Shared Shelf's plain room, lit for day or night
+  if(!art&&typeof SHELF!=='undefined'&&SHELF.battleRoom){try{const h=L.scene.h,cv=document.createElement('canvas');cv.width=VW;cv.height=h;
+   SHELF.battleRoom(cv.getContext('2d'),VW,h,{horizon:Math.round(Math.max(30,Math.min(L.enemyY-14,h*.5))),light:Bt.light==='night'?'night':'day',low,seed:[...String(Bt.place)].reduce((a,ch)=>a+ch.charCodeAt(0),0)});art=cv}catch(e){art=null}}
   Bt.bd={key,art,out:null,k:-1};if(art){Bt.bd.out=document.createElement('canvas');Bt.bd.out.width=VW;Bt.bd.out.height=L.scene.h}}
  const b=Bt.bd;if(!b.art)return null;
  if(b.k!==k){const x=b.out.getContext('2d');x.clearRect(0,0,VW,L.scene.h);x.drawImage(b.art,0,0);if(k>0)StudioLight.sour(x,k,{pink:LOOK.pink,cyan:LOOK.cyan});b.k=k}
@@ -494,7 +497,7 @@ function battleBackdrop(L){
 const woundStep=e=>e.hp<=e.mhp*.25?2:e.hp<=e.mhp*.5?1:0;
 function drawBattle(){
  const L=bLayout(),t=Bt.t++,u=Bt.ui;Bt.hits=[];
- // background: the case's painted backdrop for this place; a case without one gets the map spot, darkened so the sprites read
+ // background: the case's painted backdrop for this place, or the Shelf's plain room; failing both, the map spot, darkened so the sprites read
  cx.imageSmoothingEnabled=false;const bd=battleBackdrop(L);
  if(bd)cx.drawImage(bd,0,0);
  else{cx.drawImage(Bt.bg,0,0,VW,L.scene.h,0,0,VW,L.scene.h);pR(0,0,VW,L.scene.h,'rgba(14,10,26,.68)');pR(0,L.scene.h-30,VW,30,'rgba(14,10,26,.35)')}

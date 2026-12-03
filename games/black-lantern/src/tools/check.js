@@ -25,6 +25,8 @@
 //      mid-dialog or inside Party keeps the last checkpoint; an unreadable checkpoint is set aside in bl.broken; a save
 //      that doesn't fit (storage full) says so and keeps the old checkpoint; an agent code pastes back into the roster
 //      (spec 022 Part 1) and a bad one changes nothing
+//  10. battle backdrops (bug sweep, Dec 3, 2026): a fight on any map of any case has a backdrop, the case's own or the
+//      Shared Shelf's plain room
 // Still needs a person: the changed part playing start to finish, text and typos, the fun check.
 // Usage: node tools/build.js && node tools/check.js
 const { chromium } = require('playwright');
@@ -91,6 +93,7 @@ const KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'z', 'x', 'q', 
   }
   failed += await checkMarks(browser);
   failed += await checkCloseSave(browser);
+  failed += await checkBackdrops(browser);
   failed += await checkSaves(browser);
   await browser.close();
   failed += await checkBattleBacks();
@@ -165,6 +168,24 @@ async function checkCloseSave(browser) {
 }
 
 // Loads each test save into a fresh phone, then plays a little from it
+// 10. battle backdrops (Combat, Basics, Backgrounds): every map of every case paints one, the case's or the Shelf's plain room
+async function checkBackdrops(browser) {
+  const ctx = await browser.newContext({ viewport: { width: 320, height: 440 } }), page = await ctx.newPage(), problems = [];
+  page.on('pageerror', e => problems.push('page error: ' + e.message));
+  await page.goto(url); await page.waitForTimeout(300);
+  const r = await page.evaluate(() => { const out = [], keep = Bt; let n = 0;
+    for (const c of CASES) { if (!c.maps) continue; G.case = c.id;
+      for (const [id, m] of Object.entries(c.maps)) for (const light of ['day', 'night']) {
+        Bt = { en: [], tall: 64, place: (m && m.bg) || id, light, sourF: {}, bd: null }; n++;
+        try { if (!battleBackdrop(bLayout())) out.push(`${c.id}/${id} (${light}) has no battle backdrop`); } catch (e) { out.push(`${c.id}/${id}: ${e.message}`); } } }
+    Bt = keep; return { out, n }; });
+  problems.push(...r.out);
+  console.log(`${problems.length ? 'FAIL' : 'ok  '} battle backdrops: ${r.n} map and light pairs`);
+  problems.forEach(p => console.log('     - ' + p));
+  await ctx.close();
+  return problems.length;
+}
+
 async function checkSaves(browser) {
   const files = fs.readdirSync(SAVES).filter(f => f.endsWith('.json')).sort();
   const broken = { note: 'damaged saves', keys: { 'bl.roster': '{not json', 'bl.draft': '[1,2', 'bl.game': '"{\\"map\\":\\"nowhere\\"}"', 'bl.sound': 'true' } };
