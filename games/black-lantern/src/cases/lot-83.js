@@ -382,7 +382,7 @@ const EN={
  drone:{name:'Drone',tier:'tough',hp:20,dex:9,hit:50,dmg:'1d4+1',allDmg:'1',skulls:2,tags:['unnatural','living','burns','lightshy','cold'],resist:['bleed'],weak:'cold',
   weakLine:'A nit the size of a cat, full of brine. Cold stops it; it burns; light makes it flinch.',moves:[['hit',3],['san',1]],verb:'slams into',
   sanText:'The Drone hums, warm and low, like a mother humming to a baby in the next room.',sanHit:['0','1'],die:'goes flat like a water balloon',face:[24,8,24],
-  horror:{tier:'disturbing',kind:'unnatural',subj:'grubs'}},
+  horror:{tier:'unsettling',kind:'unnatural',subj:'grubs'}},
  // only if overstepping reaches Federal agents (the same clean-up crew as every case; its sprite is Still Harvest's SHB)
  fed:{name:'Clean-up agent',tier:'ordinary',hp:11,dex:12,hit:55,dmg:'1d4+1',skulls:3,tags:['human','living'],resist:[],weak:'human',weakLine:'Human. A flashbang or a badge will stop him for a second.',
   moves:[['hit',1]],verb:'fires at',die:'goes down and stays down',face:[10,2,20]},
@@ -397,10 +397,10 @@ const EN={
 // three; the rest are the lead's on the map. Phobia subject: grubs (small soft crawling things).
 const HORRORS={
  empty:{id:'empty',tier:'unsettling',kind:'unnatural',subj:'jars',label:TEXT.emptyH},
- tape:{id:'tape',tier:'disturbing',kind:'unnatural',subj:'grubs',label:TEXT.tapeH},
- arm:{id:'arm',tier:'severe',kind:'violence',label:TEXT.armH},
+ tape:{id:'tape',tier:'unsettling',kind:'unnatural',subj:'grubs',label:TEXT.tapeH},
+ arm:{id:'arm',tier:'disturbing',kind:'violence',label:TEXT.armH},
  patch:{id:'patch',tier:'unsettling',kind:'unnatural',label:TEXT.patchH},
- crawler:{id:'crawler',tier:'disturbing',kind:'unnatural',subj:'grubs',label:TEXT.crawlerH},
+ crawler:{id:'crawler',tier:'unsettling',kind:'unnatural',subj:'grubs',label:TEXT.crawlerH},
  nest:{id:'nest',tier:'shattering',kind:'unnatural',all:true,label:TEXT.nestH},
  read:{id:'read',spec:['1d3','1d3'],kind:'unnatural',label:TEXT.readH}
 };
@@ -862,7 +862,7 @@ async function bossFight(o={}){
  E.phase2={at:.5,hit:5,moves:{all:1,hit:1},line:TEXT.bossPhase,on:async e=>{e.dex=12;
   if(down){if(window.L83B)L83B.held(false);F.pulled=1;await bsay(TEXT.bossPull,1600)}else await bsay(TEXT.bossKeep,1300);
   if(read){await bsay(TEXT.bossName,1600);return}await bsay(fill(TEXT.bossHeal,{n:heal(e,8)}),1300)}};
- const cuts=(down?8:0)+(read?6:0),hp=E.hp-cuts;
+ const cuts=(down?8:0)+(read?7:0),hp=E.hp-cuts;  // each cut 10–15% of the boss's HP (bible, Combat → Bosses; bug sweep, Dec 2: the 6s were under 10%)
  const r=await battle(['lodger'],{boss:true,hp,intro:TEXT.bossIntro,onStart:async()=>{
   if(cuts)await say('',TEXT.bossThin,{auto:1500});
   if(has('ledger')||F.cold){G.fs.ident=G.fs.ident||[];if(!G.fs.ident.includes('en:lodger'))G.fs.ident.push('en:lodger');await say('',has('ledger')?TEXT.bossIdent:TEXT.bossIdentCold,{auto:1600})}}});

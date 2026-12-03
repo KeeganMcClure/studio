@@ -237,7 +237,7 @@ async function breakingPoint(m,kind,subj){
   const a=m.a,mots=a.motives||[],bonds=(a.bonds||[]).map((b,j)=>[b,j,bondNow(a,j)]),canLean=bonds.some(x=>x[2]>1);
   const r=await choose([SW.takeDis,{label:SW.giveMot,dis:!mots.length},{label:SW.lean,dis:!canLean}],{title:fillT(SW.bpAsk,{})+' · '+m.name.toUpperCase()});
   if(r===1){const i=await choose(mots.map(x=>x),{cancel:true,title:SW.giveMot.toUpperCase()});if(i<0)continue;
-   const ok=await choose([SW.yes,SW.no],{cancel:true,title:SW.sure});if(ok!==0)continue;
+   const ok=await choose([SW.yes,SW.no],{cancel:true,sel:1,title:SW.sure});if(ok!==0)continue;  // starts on No (play.md: no accidental point of no return)
    const wasMain=i===(a.main|0),gone=mots.splice(i,1)[0];if(i<(a.main|0))a.main--;if(a.main>=mots.length)a.main=0;await say('',fillT(SW.motLine,{n:m.name,m:gone}));
    if(wasMain&&typeof arcShield==='function')await arcShield(m,gone);break}
   if(r===2){const i=await choose(bonds.map(([b,j,s])=>({label:`${b.name} · ${s}`,dis:s<=1})),{cancel:true,title:SW.lean.toUpperCase(),desc:bonds.map(x=>x[2]<=1?SW.bondLow:'')});if(i<0)continue;
@@ -257,7 +257,7 @@ async function giveDisorder(m,kind,subj){
  await say('',fillT(DZ[pickK].gain,{n:m.name,s:d.s||''}));
 }
 // 0 SAN on the map or in a cutscene: the straight line, and the agent leaves (A6). In a fight they leave when it ends.
-async function zeroSan(m){if(Bt){m.out=true;updHUD();return}await say('',fillT(SW.zero,{n:m.name}));await loseAgent(m,'0 SAN')}
+async function zeroSan(m){if(Bt){m.out=true;dueLoss(m,'0 SAN');updHUD();return}await say('',fillT(SW.zero,{n:m.name}));await loseAgent(m,'0 SAN')}
 // Motivation moments (Motivations): a case marks a moment for a type; it shows when anyone holds it
 const holdersOf=type=>live().filter(m=>(m.a.motives||[]).includes(type));
 async function motivate(m){if(flaring(m,'depression'))return 0;const g=roll(1,4);m.san=Math.min(m.msan,m.san+g);applySan();await say('',fillT(SW.motive,{n:m.name,g}));return g}
@@ -269,10 +269,13 @@ async function hunch(hint){
  const r=await ask('',fillT(MMW.hunchAsk,{n:L.name,p}),[MMW.hunchYes,MMW.hunchNo]);if(r!==0)return false;
  G.fs.hunch=1;const o=SR.pct(p);await say('',resultLine('INT',o),{auto:1000});await say('',o.ok?hint:MMW.hunchFail);return o.ok}
 // Overstepping (Skills and menus): the Luck roll, −20 if someone saw, −40 if public; a fail climbs one step
+// An Agency call (bible, Overstepping: "At the next briefing he refuses requisition for the whole party"): the season
+// remembers it in reqRefused, since a held cover story can drop the step again before that briefing (bug sweep, Dec 2)
+function reqMark(s,steps){const i=steps.indexOf('Agency call');if(i>=0&&(s.overstep|0)>=i)s.reqRefused=1}
 async function overstep(seen){
  if(G.fs.jam&&G.fs.jam[G.map])return false;
  const o=luck(seen==='public'?-40:seen?-20:0);if(o.ok)return false;
- const s=loadSeason(),steps=stepsOf();s.overstep=Math.min(steps.length-1,(s.overstep|0)+1);store.set(seasonKey(),s);G.fs.climbed=1;  // the debrief's drop needs it (spec 007)
+ const s=loadSeason(),steps=stepsOf();s.overstep=Math.min(steps.length-1,(s.overstep|0)+1);reqMark(s,steps);store.set(seasonKey(),s);G.fs.climbed=1;  // the debrief's drop needs it (spec 007)
  await say('',BLS.OVERSTEP.climb[steps[s.overstep]]||'');return true}
 // Federal agents (Skills and menus, Overstepping; Nov 24, 2026): at the next area change the clean-up crew arrives as a
 // very hard human story fight (a case's onArea calls this with its own text and play). Lose and it's the normal game over;
@@ -335,7 +338,7 @@ async function runOpt(o,r,key){
 // works while the lead is High on Mushrooms. Sober, A, the A bubble and the map treat it as plain ground. While it shows,
 // a faint glint hangs over it (hiddenGlints, drawn after the shimmer so it holds still); h.glint(ctx, x, y, now) can
 // draw its own. Later cases reuse the flag; a new kind of reveal (the Scientist's UV lamp) adds its own test to HIDDEN.
-const HIDDEN={mushrooms:()=>tripping(lead())};
+const HIDDEN={mushrooms:()=>tripping(lead())||!!(G.fs&&G.fs.uv&&G.fs.uv[G.map])};  // the Scientist's UV lamp shows them in its area too (bible, Agents: reveals hidden unnatural hotspots in one area)
 const hotShown=h=>!h||typeof h==='function'||!h.hidden||!!(HIDDEN[h.hidden]&&HIDDEN[h.hidden]());
 const hotAt=(M,k)=>{const h=M&&M.O&&M.O[k];return h&&hotShown(h)?h:null};
 function hiddenGlints(camx,camy,now){const M=G.M;if(!M||!M.O)return;
@@ -437,14 +440,18 @@ async function lanternBox(id,items,line){if(G.fs.used['box:'+id]){await say('',R
 // Requisition at the briefing: every agent may roll Bureaucracy once for one catalog item; easy items +20%,
 // throwables +0, heavy gear −20 (Where items come from). Items go in the backpack. After an Agency call, Big Hat says no.
 async function requisition(){
- const s=loadSeason(),steps=stepsOf();if(steps[s.overstep|0]==='Agency call'||steps[s.overstep|0]==='Federal agents'){await say('BIG HAT',RW_.reqRefused);return}
+ const s=loadSeason(),steps=stepsOf();
+ // the Therapy fumble refuses one agent at this briefing only, whether or not they ask (spec 008; it's back the case after)
+ const noReq=new Set(live().filter(m=>m.a.noReq).map(m=>m.a.id));live().forEach(m=>delete m.a.noReq);
+ if(noReq.size){const R=B.S.roster||[];R.forEach(a=>{if(noReq.has(a.id))delete a.noReq});store.set(B.key('roster'),R)}
+ if(s.reqRefused||steps[s.overstep|0]==='Agency call'||steps[s.overstep|0]==='Federal agents'){if(s.reqRefused){delete s.reqRefused;store.set(seasonKey(),s)}await say('BIG HAT',RW_.reqRefused);return}
  const cat=Object.entries(FI).filter(([k,x])=>x.lb&&x.req!=null);
  if((await ask('BIG HAT',RW_.reqAsk,[RW_.reqYes,RW_.reqNo]))!==0)return;
  for(const m of live()){
   const p=k=>chanceOf(m,'Bureaucracy',FI[k].req||0);
   const i=await choose(cat.map(([k,x])=>`${x.name} · ${p(k)}%`).concat([RW_.reqSkip]),{cancel:true,title:fillT(RW_.reqWho,{n:m.name.toUpperCase()}),desc:cat.map(([k,x])=>x.desc).concat([''])});
   if(i<0||i>=cat.length)continue;
-  if(m.a.noReq){delete m.a.noReq;await say('BIG HAT',BLS.HOMEW.noReq);await say('BIG HAT',BLS.HOMEW.noReq2);continue}  // Therapy fumble (spec 008)
+  if(noReq.has(m.a.id)){await say('BIG HAT',BLS.HOMEW.noReq);await say('BIG HAT',BLS.HOMEW.noReq2);continue}  // Therapy fumble (spec 008)
   const [k,x]=cat[i];let o=SR.pct(p(k));if(!o.ok&&await badge(m))o=Object.assign({},o,{ok:true,fumble:false});await say('',resultLine('BUREAUCRACY',o),{auto:1000});
   if(!o.ok){tried(m,'Bureaucracy');await say('BIG HAT',fillT(RW_.reqNoLine,{i:x.name}));continue}
   G.fs.pack.push(newItem(k));await say('BIG HAT',fillT(RW_.reqOk,{i:x.name,n:m.name}));
@@ -469,7 +476,9 @@ function fieldStart(){
  const p=store.get(B.key('party'),null);G.fs=freshFs();G.fs.step0=loadSeason().overstep|0;  // where overstepping started (spec 007)
  // an arc choice at home can owe a step of overstepping in the next case (spec 008): it climbs now, no roll
  const owe=party.reduce((t,m)=>t+(m.a.osNext|0),0);party.forEach(m=>delete m.a.osNext);
- if(owe){const s=loadSeason(),st=stepsOf();s.overstep=Math.min(st.length-1,(s.overstep|0)+owe);store.set(seasonKey(),s);G.fs.climbed=1}G.fs.pack=p&&Array.isArray(p.pack)?p.pack.filter(it=>it&&it.k):[];
+ // the roster's copies too, so reopening before the first checkpoint never charges the same step again (bug sweep, Dec 2)
+ if(owe){const R=B.S.roster||[],ids=new Set(party.map(m=>m.a.id));let ch=0;R.forEach(a=>{if(ids.has(a.id)&&a.osNext){delete a.osNext;ch=1}});if(ch)store.set(B.key('roster'),R)}
+ if(owe){const s=loadSeason(),st=stepsOf();s.overstep=Math.min(st.length-1,(s.overstep|0)+owe);reqMark(s,st);store.set(seasonKey(),s);G.fs.climbed=1}G.fs.pack=p&&Array.isArray(p.pack)?p.pack.filter(it=>it&&it.k):[];
  party.forEach(fillMember);party.forEach(m=>kitUp(m,true));
 }
 function fieldRestore(o){G.fs=Object.assign(freshFs(),o.fs||{});if(!o.fs&&o.items)G.fs.pack=oldPack(o.items);G.fs.start=0;party.forEach(fillMember);party.forEach(m=>kitUp(m,false))}
@@ -483,22 +492,30 @@ async function fieldTick(){
  if(G.fs.start){G.fs.start=0;await trigger('start')}
  if(G.fs.area){G.fs.area=0;sceneEnd();await tickStatuses();
   if(G.M.light==='night'){if(!G.fs.night){G.fs.night=1;await trigger('night')}await trigger('subject','the dark')}
-  if(G.fs.recruit.length)await offerRecruit();
+  if(G.fs.recruit.length&&!G.M.boss)await offerRecruit();  // never in a boss area (Losing an agent): they wait for the next area
   roamReset();const c=caseById(G.case);if(c&&c.onArea)await c.onArea()}
 }
 const fieldDue=()=>G.fs&&(G.fs.start||G.fs.area);
 
 // ================= LOSING AN AGENT (A6) =================
-async function loseAgent(m,how){
+// Deaths stick (bible, Systems → Saving): an agent lost mid-fight is written into the stored checkpoint at once, as a
+// loss still due, so closing the game before the fight ends can't bring them back. Reopening plays the loss (resume);
+// Retry after a game over replays the whole fight, so it drops the due losses (bug sweep, Dec 2, 2026).
+function dueLoss(m,how){try{const o=JSON.parse(G.cp);o.fs=o.fs||{};o.fs.dueLoss=(o.fs.dueLoss||[]).filter(x=>x.id!==m.a.id).concat([{id:m.a.id,how}]);G.cp=JSON.stringify(o);store.set(B.key('game'),G.cp)}catch(e){}}
+function dropDue(s){try{const o=JSON.parse(s);if(o.fs&&o.fs.dueLoss){delete o.fs.dueLoss;return JSON.stringify(o)}}catch(e){}return s}
+async function playDueLosses(){const due=(G.fs&&G.fs.dueLoss)||[];delete G.fs.dueLoss;
+ for(const d of due){const m=party.find(x=>x.a&&x.a.id===d.id&&!x.gone);if(m){await say('',fillT(d.how==='0 SAN'?SW.zero:BL_.bledOut,{n:m.name}));await loseAgent(m,d.how)}}
+ if(due.length&&party.length)checkpoint()}
+async function loseAgent(m,how,o={}){
  const i=party.indexOf(m);if(i<0)return;const wasLead=i===(G.lead|0);m.gone=true;
  // case-only items pass to the lead, so a case never dead-ends; the rest goes with them
  party.splice(i,1);if(!party.length){await gameOver();return}
  if(wasLead)G.lead=Math.min(i,party.length-1);else if((G.lead|0)>i)G.lead--;
  const L=lead(),pins=gearOf(m).it.filter(it=>it.pin);pins.forEach(it=>{if(gearOf(L).it.length<8)gearOf(L).it.push(it);else G.fs.pack.push(it)});gearOf(m).it=gearOf(m).it.filter(it=>!it.pin);
- const mem=store.get(B.key('memorial'),[]);(Array.isArray(mem)?mem:[]).push({name:m.a.name,code:m.a.code,prof:m.a.prof,how,case:G.case,cases:m.a.cases|0,when:new Date().toISOString().slice(0,10),a:JSON.parse(JSON.stringify(carry(m)))});
+ const mem=store.get(B.key('memorial'),[]);if(!(Array.isArray(mem)&&m.a.id&&mem.some(x=>x&&x.a&&x.a.id===m.a.id&&x.case===G.case)))(Array.isArray(mem)?mem:[]).push({name:m.a.name,code:m.a.code,prof:m.a.prof,how,case:G.case,cases:m.a.cases|0,when:new Date().toISOString().slice(0,10),a:JSON.parse(JSON.stringify(carry(m)))});
  store.set(B.key('memorial'),Array.isArray(mem)?mem:[mem]);
  B.S.roster=(B.S.roster||[]).filter(x=>x.id!==m.a.id);store.set(B.key('roster'),B.S.roster);
- G.fs.recruit.push(m.a.prof);applySan();checkpoint();
+ G.fs.recruit.push(m.a.prof);applySan();if(!o.noSave)checkpoint();
 }
 // at the next area change, Big Hat offers three recruits (one shares the lost agent's profession) or the creator
 async function offerRecruit(o={}){  // o.ask: the opening line; o.late: joined at the debrief (no case gains, spec 007)
@@ -513,7 +530,7 @@ async function offerRecruit(o={}){  // o.ask: the opening line; o.late: joined a
   else{a=B.fromTemplate(opts[i]);delete a.first;line=fillT(RW.hat,{p:(profOf(a)||{}).name,n:a.name})}
   G.fs.recruit.shift();
   const m=fillMember(member(a));a.gear=null;gearOf(m);kitUp(m,true);if(o.late)m.late=1;party.push(m);
-  B.S.roster=B.S.roster||[];B.S.roster.unshift(JSON.parse(JSON.stringify(a)));store.set(B.key('roster'),B.S.roster);
+  B.S.roster=B.S.roster||[];B.S.roster.unshift(JSON.parse(JSON.stringify(a)));store.set(B.key('roster'),B.S.roster);checkpoint();  // saved with the roster at once, so closing on the lines below never adds a second recruit
   await say('BIG HAT',line);
   const first=(REC.find(r=>r.prof===a.prof)||{}).first;if(first)await say(m.name.toUpperCase()+' · '+((profOf(a)||{}).name||'').toUpperCase(),first);
   checkpoint();
@@ -531,7 +548,7 @@ async function pauseMenu(){
  for(;;){
   // Dev build only (never Release): a row that finishes the case at once, just above the last row
   const dev=!!(window.Studio&&Studio.channel==='dev'),R=MMW.rows,rows=[...R.slice(0,-1),...(dev?[MMW.dev]:[]),R[R.length-1]];
-  const r=await choose(rows,{cancel:true,title:MMW.title+' · '+G.M.name,sel:Math.min(pauseMenu.sel|0,rows.length-1)});
+  const r=await choose(rows,{cancel:true,pause:true,title:MMW.title+' · '+G.M.name,sel:Math.min(pauseMenu.sel|0,rows.length-1)});
   if(r<0){pauseMenu.sel=0;return}const w=rows[r];pauseMenu.sel=r;
   if(w===MMW.dev){pauseMenu.sel=0;const c=caseById(G.case);if(c&&c.facts&&c.label){const l=c.label();await debrief(l,c.facts(l))}else finish();return}  // plays the real debrief (spec 007)
   if(w===R[0])await openParty();
@@ -611,7 +628,7 @@ async function useItem(m,it){
   case 'energy':{const t=await who();if(!t)return false;clearStatus(t,'tired');const w=roll(1,4);t.wp=Math.min(t.mwp,t.wp+w);await say('',`${t.name} +${w} WP.`);return true}
   case 'icepack':{const t=await who();if(!t)return false;clearStatus(t,'stun');await heal(t,roll(1,4));return true}
   case 'booze':{const t=await who();if(!t)return false;await addStatus(t,'drunk',{noShrug:true});t.stc.drunk=4;await say('',`${t.name} drinks. Drunk.`);
-   const g=gearOf(m),b=newItem('w_bottle');if(g.w.length<2)g.w.push(b);else G.fs.pack.push(b);return true}
+   const g=gearOf(t),b=newItem('w_bottle');if(g.w.length<2)g.w.push(b);else G.fs.pack.push(b);return true}  // the drinker keeps the bottle
   case 'joint':case 'nerve':case 'uppers':case 'strongpk':case 'coke':case 'shrooms':{const t=await who();if(!t)return false;await drug(t);
    if(d.map==='joint')clearStatus(t,'shaken');if(d.map==='nerve')t.nerve=true;
    if(d.map==='uppers'){clearStatus(t,'tired');const w=roll(1,4);t.wp=Math.min(t.mwp,t.wp+w)}
@@ -623,7 +640,7 @@ async function useItem(m,it){
    await roamMenu(r);return false}  // the roamer's own menu spends the item if it's used
   case 'sedative':{const t=await who(null,flaringAny,MMW.sedateWhy);if(!t)return false;calmFlare(t);await say('',fillT(MMW.sedated,{n:t.name}));return true}
   case 'jammer':G.fs.jam[G.map]=1;await say('','Phones and cameras die all around you.');return true
-  case 'uv':G.fs.uv[G.map]=1;await say('','The UV lamp sweeps the area. Nothing hidden glows here.');return true
+  case 'uv':{G.fs.uv[G.map]=1;const glow=Object.values((G.M&&G.M.O)||{}).some(h=>h&&h.hidden);await say('',glow?'The UV lamp sweeps the area. Something glows that wasn\'t there before.':'The UV lamp sweeps the area. Nothing hidden glows here.');return true}
   case 'hotline':{const cat=Object.entries(FI).filter(([k,x])=>x.lb);
    await say('',IU.hotlineAsk);const i=await choose(cat.map(([k,x])=>`${x.name} · ${x.req>=0?'+':''}${x.req}%`),{cancel:true,title:'HOTLINE'});if(i<0)return false;
    const [k,x]=cat[i],o=SR.pct(chanceOf(m,'Bureaucracy',(x.req||0)+15));await say('',resultLine('BUREAUCRACY',o),{auto:1000});
@@ -708,7 +725,10 @@ function drawScr(){
  pT(pFit(title,190,16),12,5,PC.gold,16);if(party.length>1){pT('L',222-pW('L R',15)+0,6,PC.lav,15);pT('R',226,6,PC.lav,15);
   s.hits.push({x:200,y:2,w:16,h:22,fn:()=>scrPress('l')},{x:220,y:2,w:16,h:22,fn:()=>scrPress('r')})}
  // rows (scrolling), detail box under them
- const RH=13,detH=46,top=26,avail=Math.max(3,Math.floor((VH-top-detH-22)/RH));
+ // the detail box fits the longest item's whole text (3 lines at least, so it doesn't jump; bug sweep, Dec 2: kit items
+ // like the Snare trap ran past 3 lines and lost the end)
+ const nl=Math.max(3,...rows.filter(r=>r.it).map(r=>pWrap(detailOf(r.it,m),220,15,9).length));
+ const RH=13,detH=nl*13+7,top=26,avail=Math.max(3,Math.floor((VH-top-detH-22)/RH));
  if(s.sel<s.top)s.top=s.sel;if(s.sel>=s.top+avail)s.top=s.sel-avail+1;s.top=clamp(s.top,0,Math.max(0,rows.length-avail));
  const listH=avail*RH+4;pBox(4,top,232,listH,PC.card,PC.dim);
  if(!rows.length)pT(IU.noPack,10,top+2,PC.lav,15);
@@ -725,7 +745,7 @@ function drawScr(){
   s.hits.push({x:6,y,w:228,h:RH,fn:()=>{if(s.sel===j)scrPress('a');else s.sel=j}});
  });
  const dy=top+listH+3,r=rows[s.sel];pBox(4,dy,232,detH,PC.deep,PC.cream,2);
- if(r&&r.it)pWrap(detailOf(r.it,m),220,15,3).forEach((l,k)=>pT(l,10,dy+3+k*13,k?PC.lav:PC.cream,15));
+ if(r&&r.it)pWrap(detailOf(r.it,m),220,15,nl).forEach((l,k)=>pT(l,10,dy+3+k*13,k?PC.lav:PC.cream,15));
  else if(r&&r.pack)pT(IU.packKeys,10,dy+3,PC.lav,15);
  if(VH-(dy+detH)>=16)pT(s.pack?IU.packKeys:IU.keys,8,dy+detH+2,PC.dim,14);
 }
@@ -745,7 +765,7 @@ function pageLines(rules){
   L.push(['',PC.dim]);L.push(['▸ '+MMW.rules+' (A)',PC.lav]);
  }else{
   L.push([MMW.statuses,PC.mus]);Object.values(PST).forEach(x=>add(`${x.name}: ${x.line}`,PC.cream));
-  L.push(['',PC.dim]);L.push([MMW.icons,PC.mus]);add(IU.kit,PC.cream,'lantern');add(IU.pin,PC.cream,'pin');add(IU.bang,PC.cream,'bang');
+  L.push(['',PC.dim]);L.push([MMW.icons,PC.mus]);add(IU.kit,PC.cream,'lantern');add(IU.pin,PC.cream,'pin');add(IU.bang,PC.cream,'bang');add(IU.thread,PC.cream,'thread');
   L.push(['',PC.dim]);L.push([MMW.skulls,PC.mus]);MMW.skullLines.forEach((t,k)=>add(t,PC.cream,'skull'+(k+1)));
  }
  return L}
@@ -756,7 +776,7 @@ function drawPage(){
  pBox(4,top,232,avail*RH+4,PC.card,PC.dim);
  lines.slice(s.top,s.top+avail).forEach(([t,col,ico],k)=>{const y=top+2+k*RH;let x=10;
   if(ico==='thread'){icoThread(x,y+3,MARK_RED);x+=8}else if(ico==='sub')x+=8;
-  else if(ico){if(ico==='lantern')icoLantern(x,y+3,PC.mus);else if(ico==='pin')icoPin(x,y+3,PC.pink);else if(ico==='bang')icoBang(x,y+3,PC.pump);else{const n=+ico.slice(5);for(let q=0;q<n;q++)icoSkull(x+q*8,y+3,PC.cream);x+=n*8-8}x+=14}
+  else if(ico){if(ico==='lantern')icoLantern(x,y+3,PC.mus);else if(ico==='pin')icoPin(x,y+3,PC.pink);else if(ico==='bang')icoBang(x,y+3,PC.pump);else if(ico==='thread')icoThread(x,y+3,MARK_RED);else{const n=+ico.slice(5);for(let q=0;q<n;q++)icoSkull(x+q*8,y+3,PC.cream);x+=n*8-8}x+=14}
   pT(t,x,y-2,col,15)});
  pT(s.rules?MMW.rulesKeys:MMW.pageKeys,8,top+avail*RH+6,PC.dim,14);
 }

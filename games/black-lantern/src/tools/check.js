@@ -21,6 +21,12 @@
 //      same size, not blank, a slim build exactly 8 px narrower at the waist, and the lantern must show only when not Downed
 //   8. case marks (spec 025): no case reads a mark nobody in its season sets, and each regular case reads at least 2;
 //      reality shifts (spec 026): every case's every mix of map states has a way to the next goal and back to its hub
+//   9. save on close (bug sweep, Dec 2, 2026): hiding the page while walking saves where the lead stands; hiding it
+//      mid-dialog or inside Party keeps the last checkpoint; an unreadable checkpoint is set aside in bl.broken; a save
+//      that doesn't fit (storage full) says so and keeps the old checkpoint; an agent code pastes back into the roster
+//      (spec 022 Part 1) and a bad one changes nothing
+//  10. battle backdrops (bug sweep, Dec 3, 2026): a fight on any map of any case has a backdrop, the case's own or the
+//      Shared Shelf's plain room
 // Still needs a person: the changed part playing start to finish, text and typos, the fun check.
 // Usage: node tools/build.js && node tools/check.js
 const { chromium } = require('playwright');
@@ -86,6 +92,8 @@ const KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'z', 'x', 'q', 
     await ctx.close();
   }
   failed += await checkMarks(browser);
+  failed += await checkCloseSave(browser);
+  failed += await checkBackdrops(browser);
   failed += await checkBoardSets(browser);
   failed += await checkSaves(browser);
   await browser.close();
@@ -106,6 +114,58 @@ async function checkMarks(browser) {
   bad.forEach(p => console.log('     - ' + p));
   await page.close();
   return bad.length;
+}
+
+// 9. save on close (bible, Systems → Saving): the game saves when the page is hidden, but only at rest
+async function checkCloseSave(browser) {
+  const ctx = await browser.newContext({ viewport: { width: 375, height: 667 }, hasTouch: true });
+  const page = await ctx.newPage(), problems = [];
+  page.on('pageerror', e => problems.push('page error: ' + e.message));
+  const save = JSON.parse(fs.readFileSync(path.join(SAVES, '2026-11-23-manners-mid-chapter.json'), 'utf8'));
+  await page.goto(url);
+  await page.evaluate(keys => { localStorage.clear(); for (const [k, v] of Object.entries(keys)) localStorage.setItem(k, v); }, save.keys);
+  await page.reload(); await page.waitForTimeout(500);
+  await page.locator('#list .row', { hasText: 'Continue' }).first().click(); await page.waitForTimeout(500);
+  await page.evaluate(() => BLG._t.skipBox()); await page.waitForTimeout(150);
+  const hide = () => page.evaluate(() => { Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
+  const spot = () => page.evaluate(() => { const g = JSON.parse(JSON.parse(localStorage.getItem('bl.game'))); return g.map + ' ' + g.x + ',' + g.y; });
+  const before = await spot();
+  for (const k of ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'ArrowRight']) { await page.keyboard.down(k); await page.waitForTimeout(350); await page.keyboard.up(k); await page.waitForTimeout(250); }
+  const here = await page.evaluate(() => { const G = BLG._t.G(); return G.map + ' ' + G.x + ',' + G.y; });
+  await hide();
+  if (await spot() !== here) problems.push(`hiding the page while walking should save at ${here} (saved: ${await spot()}, before: ${before})`);
+  // mid-dialog: the last checkpoint stands
+  await page.evaluate(() => { BLG._t.run(async ({ say }) => { await say('', 'A line long enough to still be typing.'); }); }); await page.waitForTimeout(100);
+  if (await page.evaluate(() => BLG._t.atRest())) problems.push('mid-dialog counts as at rest, so closing could save half-way');
+  await page.evaluate(() => BLG._t.skipBox()); await page.waitForTimeout(200);
+  await page.keyboard.press('Enter'); await page.waitForTimeout(200);
+  if (!await page.evaluate(() => BLG._t.atRest())) problems.push('the map menu should count as at rest (like its Save row)');
+  await page.keyboard.press('z'); await page.waitForTimeout(200);
+  if (await page.evaluate(() => BLG._t.atRest())) problems.push('inside Party counts as at rest');
+  // a full phone: the save fails, the old checkpoint stays, and a toast says so
+  const full = await page.evaluate(() => { const was = localStorage.getItem('bl.game'); const set = Storage.prototype.setItem;
+    Storage.prototype.setItem = function () { throw new DOMException('full', 'QuotaExceededError'); };
+    let ok; try { ok = store.set('bl.game', 'x'); } finally { Storage.prototype.setItem = set; }
+    return { ok, kept: localStorage.getItem('bl.game') === was, toast: document.getElementById('toast').textContent }; });
+  if (full.ok !== false || !full.kept || !/STORAGE FULL/.test(full.toast)) problems.push('a save on a full phone should fail kindly with a STORAGE FULL toast: ' + JSON.stringify(full));
+  // an unreadable checkpoint is set aside in bl.broken, and the game still opens to the title
+  await page.evaluate(() => localStorage.setItem('bl.game', '{"half a save')); await page.reload(); await page.waitForTimeout(400);
+  const br = await page.evaluate(() => ({ broken: localStorage.getItem('bl.broken'), game: localStorage.getItem('bl.game'), title: BL.S.step }));
+  if (br.broken !== '{"half a save' || br.game !== null || br.title !== 'title') problems.push('an unreadable checkpoint should move to bl.broken: ' + JSON.stringify(br));
+  // agent codes: Copy agent code's BL1: code pastes back as a new roster file; a bad code changes nothing
+  const code = await page.evaluate(() => { const a = JSON.parse(localStorage.getItem('bl.roster'))[0]; localStorage.setItem('bl.roster', '[]'); return 'BL1:' + btoa(unescape(encodeURIComponent(JSON.stringify(a)))); });
+  await page.reload(); await page.waitForTimeout(400);
+  let answer = code; page.on('dialog', d => d.accept(answer));
+  await page.locator('#list .row', { hasText: 'Roster' }).first().click(); await page.waitForTimeout(200);
+  await page.locator('#list .row', { hasText: 'Paste agent code' }).click(); await page.waitForTimeout(200);
+  const n1 = await page.evaluate(() => JSON.parse(localStorage.getItem('bl.roster')).length);
+  answer = 'BL1:not a code'; await page.locator('#list .row', { hasText: 'Paste agent code' }).click(); await page.waitForTimeout(200);
+  const n2 = await page.evaluate(() => JSON.parse(localStorage.getItem('bl.roster')).length);
+  if (n1 !== 1 || n2 !== 1) problems.push(`pasting agent codes: a good code should file 1 agent and a bad one none (got ${n1}, then ${n2})`);
+  console.log(`${problems.length ? 'FAIL' : 'ok  '} save on close, storage full, broken checkpoint, agent codes`);
+  problems.forEach(p => console.log('     - ' + p));
+  await ctx.close();
+  return problems.length;
 }
 
 // Each season's board set (spec 024): its season pieces and keepsakes never cover what they mustn't, at every size, with
@@ -140,6 +200,24 @@ async function checkBoardSets(browser) {
 }
 
 // Loads each test save into a fresh phone, then plays a little from it
+// 10. battle backdrops (Combat, Basics, Backgrounds): every map of every case paints one, the case's or the Shelf's plain room
+async function checkBackdrops(browser) {
+  const ctx = await browser.newContext({ viewport: { width: 320, height: 440 } }), page = await ctx.newPage(), problems = [];
+  page.on('pageerror', e => problems.push('page error: ' + e.message));
+  await page.goto(url); await page.waitForTimeout(300);
+  const r = await page.evaluate(() => { const out = [], keep = Bt; let n = 0;
+    for (const c of CASES) { if (!c.maps) continue; G.case = c.id;
+      for (const [id, m] of Object.entries(c.maps)) for (const light of ['day', 'night']) {
+        Bt = { en: [], tall: 64, place: (m && m.bg) || id, light, sourF: {}, bd: null }; n++;
+        try { if (!battleBackdrop(bLayout())) out.push(`${c.id}/${id} (${light}) has no battle backdrop`); } catch (e) { out.push(`${c.id}/${id}: ${e.message}`); } } }
+    Bt = keep; return { out, n }; });
+  problems.push(...r.out);
+  console.log(`${problems.length ? 'FAIL' : 'ok  '} battle backdrops: ${r.n} map and light pairs`);
+  problems.forEach(p => console.log('     - ' + p));
+  await ctx.close();
+  return problems.length;
+}
+
 async function checkSaves(browser) {
   const files = fs.readdirSync(SAVES).filter(f => f.endsWith('.json')).sort();
   const broken = { note: 'damaged saves', keys: { 'bl.roster': '{not json', 'bl.draft': '[1,2', 'bl.game': '"{\\"map\\":\\"nowhere\\"}"', 'bl.sound': 'true' } };

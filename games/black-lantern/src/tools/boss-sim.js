@@ -36,7 +36,7 @@ const BOSSES = {
     setup: s => { G.rescued = s.rescued; G.flags.deduce = s.names ? 'wrong' : 'right'; G.flags.cider = s.cider ? 1 : 0; delete G.flags.fourthSeen; },
   },
   // Good Manners (spec 010 part B): its weakening choices are Tanner kept (−8 HP, no Mimic), the copybook taken (no class
-  // laugh in phase 1) or read aloud (also −8 HP and no phase-2 heal), and Voss tearing up his copy (−6 HP). The lesson
+  // laugh in phase 1) or read aloud (also −8 HP and no phase-2 heal), and Voss tearing up his copy (−7 HP). The lesson
   // on the curb makes Identify free. "all" makes every choice.
   graduate: {
     case: 'good-manners',
@@ -90,7 +90,7 @@ const BOSSES = {
     setup: s => { const F = G.flags; F.ph = 3; F.carrier = s.carrier; F.light = s.light || null; F.unfolded = s.card ? 1 : 0; delete F.taken; delete F.takenAgent; delete F.folded; delete F.revenge;
       G.clues = G.clues.filter(c => !['memory1', 'memory2'].includes(c.id)); if (s.count) G.clues.push({ id: 'memory1', text: '' }, { id: 'memory2', text: '' }); G.fs.ident = []; goMap('field', 15, 12, 'up'); },
   },
-  // LANTERN 01 (spec 014 part B): its weakening choices are his service record in hand (−6 HP; reading his name, here
+  // LANTERN 01 (spec 014 part B): its weakening choices are his service record in hand (−7 HP; reading his name, here
   // taken as read in phase 1, drops phase 2's shield), the Psalter's page burned (−8 HP, no phase-2 heal) and the right
   // deduction (−6 HP, Identify free, and the van's brine: its weakness, 3 throws). "all" makes every choice. An agency
   // case isn't on the board until it unlocks, so prep pins it first (as the Dev shortcut does).
@@ -170,7 +170,7 @@ const BOSSES = {
       G.clues = G.clues.filter(c => c.id !== 'ebooth'); if (s.ebooth) G.clues.push({ id: 'ebooth', text: '' }); G.fs.ident = []; goMap('radials', 11, 12, 'up'); },
   },
   // LANTERN 03, the finale (spec 015): its weakening choices are the out-tray burned in the incinerator (−10 HP) and
-  // Wren's page torn out (−8 HP), or instead her gift of his true name (−6 HP; read aloud in phase 1 here, which stops
+  // Wren's page torn out (−8 HP), or instead her gift of his true name (−8 HP; read aloud in phase 1 here, which stops
   // phase 2's page storm); the season's own cut is −2 per kept page or hidden item (up to −8) and −4 if the forged page burned
   // in LANTERN 02 ("arc" sets 2 kept, 2 hidden and the burned page). The right deduction makes Identify free. His deals
   // are refused by the AI (the battle asks, and the sim takes the last option). "all" makes every choice.

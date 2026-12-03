@@ -247,7 +247,7 @@ const KITUSES={salts:2};
 // Item screens (Item display; Map menu, Items; Party, Give item)
 const ITEMUI={title:'ITEMS',pack:'BACKPACK',packRow:'Backpack',empty:'— empty —',noPack:'The backpack is empty.',weapons:'WEAPONS',slots:'ITEMS',worn:'WORN',
  use:'Use',equip:'Equip',stash:'To backpack',take:'Take',give:'Give',wear:'Wear',remove:'Take off',drop:'Leave it',
- kit:'Lantern: kit item, refills each case.',pin:'Pin: case-only item. Big Hat sorts these at the debrief.',bang:'Bang: Loud. Draws roamers.',
+ kit:'Lantern: kit item, refills each case.',pin:'Pin: case-only item. Big Hat sorts these at the debrief.',bang:'Bang: Loud. Draws roamers.',thread:'Red thread: from an earlier case.',
  equipped:'Equipped.',full:'Full',giveTo:'GIVE TO',whoUse:'WHO?',battleOnly:'Used in battle.',notFight:'Not something for a fight.',hotOnly:'Used at a hotspot that asks for it.',passive:'Works on its own when it\'s needed.',
  spent:'Used up. Refills next case.',fromCase:'From {c}.',keys:'L/R: agent · A: pick · B: back',packKeys:'A: take · B: back',noRoom:'No room: 8 items already.',noWeapRoom:'Two weapons already.',
  paranoid:'Won\'t take anything from a teammate right now.',worn1:'Already wearing one.',found:'Found: ',toLead:' It goes to {n}.',toPack:' {n} is full, so it goes in the backpack.',
@@ -468,7 +468,7 @@ const DEBRIEF={
  goodbyeEnd:'Big Hat walks {n} out to the car. Says one thing nobody else hears. {n} laughs anyway.',
  how:{'bled out':'Bled out','0 SAN':'Lost to the dark','retired':'Retired'},
  // the memorial plaque on the case board (Keegan picked a plaque, Nov 22)
- memorial:'MEMORIAL',plaque:'IN MEMORY',memCases:'{k} cases',memSeason:'Season {s}',memKeys:'Up/Down: scroll · B: back',memA:'OPEN'
+ memorial:'MEMORIAL',plaque:'IN MEMORY',memCases:'{k} cases',memCase1:'1 case',memSeason:'Season {s}',memKeys:'Up/Down: scroll · B: back',memA:'OPEN'
 };
 // ---------- THE HOME PHASE (spec 008; approved home phase mockup) ----------
 // Screen words only. The scenes and arc beats are in home.js's own text block.
@@ -595,5 +595,7 @@ const INJURIES=[null,
 const BRIEF={ask:'Two questions. Make \'em count.',none:'No questions',noQ:'Good. I like you. Don\'t make it weird.',two:'That\'s two.',banner:'CASE FILE: INTEL ADDED',skip:'B SKIP'};
 const STEPNAME={profession:'JOB',stats:'STATS',skills:'SKILLS',identity:'IDENTITY',bonds:'BONDS',motives:'MOTIVATIONS',dossier:'DOSSIER',title:'BLACK LANTERN',roster:'ROSTER',team:'YOUR TEAM',pick:'PICK A TEAM',confirm:'NEW GAME'};
 const STEPSHORT={profession:'JOB',stats:'STATS',skills:'SKILL',identity:'ID',bonds:'BOND',motives:'WHY',dossier:'FILE'};
-return {pron,proOf,PRONOUNS,BUILDS,PROW_UI,CODENAMES,MOTKEY,CODEW,BRIEF,ROAMW,SKILLS,SKILLJOB,PROFS,ABILTXT,TEAMS,STATS,STATNAME,FEAT,RELS,RELTXT,FIRST,LAST,MOTIVES,MOTTXT,ADJ,NOUN,HAIRCN,HAIRS,EYES,EYEC,ACC,OUTCN,CREEP,ITEMDEF,WEAP,WEAPTXT,diceOf,ITEMS,KIT,KITUSES,ITEMUI,DISORDERS,SANW,TIERS,KINDS,SKILLOPT,AUTOPERK,SKILLW,MAPMENU,OVERSTEP,RECRUITS,RECRUITW,DIS,STEPNAME,STEPSHORT,STATJOB,HOBBY,STATUS,PARTY,BOARD,SHIFT,MAPHUD,BATTLEW,MOVES,INJURIES,DEBRIEF,UNLOCKS,HOMEW,NINE};
+// the toast when a save doesn't fit because the phone's storage is full (creator.js store.set)
+const STORAGE_FULL='STORAGE FULL. NOT SAVED. EXPORT YOUR SAVES';
+return {STORAGE_FULL,pron,proOf,PRONOUNS,BUILDS,PROW_UI,CODENAMES,MOTKEY,CODEW,BRIEF,ROAMW,SKILLS,SKILLJOB,PROFS,ABILTXT,TEAMS,STATS,STATNAME,FEAT,RELS,RELTXT,FIRST,LAST,MOTIVES,MOTTXT,ADJ,NOUN,HAIRCN,HAIRS,EYES,EYEC,ACC,OUTCN,CREEP,ITEMDEF,WEAP,WEAPTXT,diceOf,ITEMS,KIT,KITUSES,ITEMUI,DISORDERS,SANW,TIERS,KINDS,SKILLOPT,AUTOPERK,SKILLW,MAPMENU,OVERSTEP,RECRUITS,RECRUITW,DIS,STEPNAME,STEPSHORT,STATJOB,HOBBY,STATUS,PARTY,BOARD,SHIFT,MAPHUD,BATTLEW,MOVES,INJURIES,DEBRIEF,UNLOCKS,HOMEW,NINE};
 })();

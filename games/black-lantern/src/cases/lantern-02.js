@@ -407,12 +407,12 @@ const EN={
  // the dust sheets (an unnatural story fight at night 3, 2 skulls, 24 HP between them): Smother costs an agent a turn
  sheet:{name:'Dust sheet',tier:'ordinary',hp:12,dex:12,hit:50,dmg:'1d3+1',skulls:2,tags:['unnatural','burns'],resist:['shaken'],weak:'fire',
   weakLine:'Nobody under it. Fire takes it fast: things that burn take double. Nothing in there to scare.',
-  moves:[['hit',3],['smother',2]],verb:'wraps around',die:'drops in a heap of linen',face:[14,4,24],horror:{tier:'disturbing',kind:'unnatural'}},
+  moves:[['hit',3],['smother',2]],verb:'wraps around',die:'drops in a heap of linen',face:[14,4,24],horror:{tier:'unsettling',kind:'unnatural'}},
  // Father Tom's reflection (an unnatural story fight on day 6, 2 skulls, Tough)
  priest:{name:'His reflection',tier:'tough',hp:24,dex:10,hit:55,dmg:'1d4+1',skulls:2,tags:['unnatural','glass'],resist:[],weak:'glass',
   weakLine:'It lives in the glass. Its own face held up to it does double and stuns it.',
   moves:[['hit',3],['san',1]],verb:'reaches for',sanText:TEXT.priestSan,sanHit:['0','1'],die:'goes back into the glass',face:[20,4,26],
-  horror:{tier:'disturbing',kind:'unnatural',subj:'mirrors'}},
+  horror:{tier:'unsettling',kind:'unnatural',subj:'mirrors'}},
  // the seventh night's roamers on Main Street: a neighbor's reflection out walking, and a dog's
  twin:{name:'A reflection',tier:'ordinary',hp:14,dex:11,hit:45,dmg:'1d3+1',skulls:2,tags:['unnatural','glass'],resist:['shaken'],weak:'glass',
   weakLine:'Somebody\'s reflection, out walking. Its own face does double and stops it a turn.',moves:[['hit',1]],verb:'reaches for',die:'goes back into a window',face:[16,2,22],
@@ -445,7 +445,7 @@ const HORRORS={
  vanity:{id:'vanity',tier:'unsettling',kind:'unnatural',subj:'mirrors',label:TEXT.vanityH},
  hall:{id:'hall',tier:'shattering',kind:'unnatural',all:true,subj:'mirrors',label:TEXT.hallH},
  brothers:{id:'brothers',tier:'disturbing',kind:'helplessness',all:true,label:TEXT.brothersCarryH},
- given:{id:'given',tier:'severe',kind:'violence',all:true}
+ given:{id:'given',tier:'disturbing',kind:'violence',all:true}
 };
 // this case's own items (case-only: the pin icon; Big Hat sorts them at the debrief). The diary is the key evidence.
 const holdItem=k=>holderOf(k)||(G.fs.pack||[]).some(it=>it.k===k);
@@ -460,7 +460,7 @@ const CASE_ITEMS={
    await bsay(fillT(TEXT.handRead,{n:m.name}),1500);
    if(!o.ok){tried(m,sk);await bsay(fillT(TEXT.handFail,{n:m.name}),1000);return true}
    F.shown=1;await bsay(TEXT.handHit,1200);if(t.ph2)await bsay(TEXT.bossShown,1600);return true}},
- compact:{name:'Agnes\'s compact',type:'Tool',kind:'ordinary',pin:1,uses:3,desc:'A gold compact with a mirror in it. Battle: turn it on one enemy, no roll. Things that live in the glass take double damage and are Stunned.',
+ compact:{name:'Agnes\'s compact',type:'Tool',kind:'ordinary',pin:1,uses:3,battleDesc:'One enemy, no roll: things that live in the glass take double damage and are Stunned.',desc:'A gold compact with a mirror in it. Battle: turn it on one enemy, no roll. Things that live in the glass take double damage and are Stunned.',
   battleUse:async m=>{const t=await uiTarget(m,{foes:true,info:e=>e.name});if(!t)return false;
    await bsay(fillT(TEXT.compactUse,{n:m.name}),800);
    if(t.weak!=='glass'){await bsay(fill(TEXT.compactNo,{e:t.name}),900);return true}
@@ -853,7 +853,7 @@ async function bossFight(o={}){
  E.onHurt=(e,d)=>e.ph2&&!G.flags.shown&&d>0?Math.max(1,d-(e.shield|0)):d;
  E.onTurn=async e=>{if(!e.ph2||e.hp>=e.mhp)return;if(mirrorsCovered()){if(!e.saidNoHeal){e.saidNoHeal=1;await bsay(TEXT.bossNoHeal,1200)}return}const h=Math.min(e.heal|0,e.mhp-e.hp);if(!h)return;e.hp+=h;await bsay(fill(TEXT.bossHeal,{n:h}),1100)};
  E.phase2={at:.5,hit:5,moves:{hit:1,all:1},line:TEXT.bossPhase,on:async e=>{await bsay(G.flags.shown?TEXT.bossShown:TEXT.bossShield,1600);if(has('stillhere')){await bsay(TEXT.bossStill,1600);e.stun=Math.max(e.stun,1)}}};
- const cuts=(right?6:0)+(cov?6:0)+(page?8:0),hp=E.hp-cuts;
+ const cuts=(right?7:0)+(cov?7:0)+(page?8:0),hp=E.hp-cuts;  // each cut 10–15% of the boss's HP (bible, Combat → Bosses; bug sweep, Dec 2: the 6s were under 10%)
  const r=await battle(['agnes'],{boss:true,hp,intro:TEXT.bossIntro,onStart:async()=>{
   if(cuts)await bsay(TEXT.bossThin,1500);
   if(right){G.fs.ident=G.fs.ident||[];if(!G.fs.ident.includes('en:agnes'))G.fs.ident.push('en:agnes');await bsay(TEXT.bossIdent,1500)}
@@ -946,7 +946,7 @@ async function brothers(){const F=G.flags;if(F.brothers)return;
  await play(TEXT.brothers1);
  const r=await ask('',TEXT.brothersQ,TEXT.brothersOpts);
  if(r===1){F.brothers='true';await play(TEXT.brothersTrue);if(has('haugen'))await play([TEXT.brothersAlibi]);
-  const s=loadSeason(),st=stepsOf(),cur=s.overstep|0;if(cur<st.length-1){s.overstep=cur+1;store.set(seasonKey(),s);G.fs.climbed=1;await say('',BLS.OVERSTEP.climb[st[s.overstep]]||'')}}
+  const s=loadSeason(),st=stepsOf(),cur=s.overstep|0;if(cur<st.length-1){s.overstep=cur+1;reqMark(s,st);store.set(seasonKey(),s);G.fs.climbed=1;await say('',BLS.OVERSTEP.climb[st[s.overstep]]||'')}}
  else{F.brothers='carry';await play(TEXT.brothersCarry);await horror(HORRORS.brothers)}
  checkpoint()}
 

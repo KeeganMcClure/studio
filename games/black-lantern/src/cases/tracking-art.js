@@ -477,6 +477,31 @@ CHERRY:{bg:'#3a2436',f(L,t){const s='#e9b98f',hc='#b94a2c',u='#5a3a5a';
  eye(L,21,28,'#4a6a3a',-1);eye(L,37,28,'#4a6a3a',1);L.r(19,27,9,1,D);L.r(36,27,9,1,D);L.p(18,26,D);L.p(45,26,D);L.r(21,35,6,1,sh(s,-24));L.r(37,35,6,1,sh(s,-24));
  brows(L,sh(hc,-50),24,1);nose(L,s);L.r(19,37,4,2,'#e8857a');L.r(41,37,4,2,'#e8857a');L.e(46,40,1,2,'#e8c84a');
  L.r(28,41,8,1,'#c8304e');if(t)mouth(L,32,41,8,true);else{L.r(28,42,8,1,MR);L.p(27,41,MR);L.p(36,41,MR)}}},
+// Dale: Gideon's nephew, a big soft fella in his twenties, a round face under a red beanie with a pom, a fuzzy chin
+// he's trying to grow into a beard, small worried eyes, a work jacket over a hoodie. Taking the house-sitting very seriously.
+DALE:{bg:'#2e2630',f(L,t){const s='#e0a882',j='#8a5a2a',b='#c8402e',bd=sh(b,-40),fz='#7a4a2a',hy='#c8c0b0';
+ body(L,j);L.tex(j,sh(j,-12),8);L.r(21,46,22,6,hy);L.r(23,46,18,2,sh(hy,-34));L.r(31,51,2,13,'#5a3a1a');L.r(27,50,1,7,'#e8e4d8');L.r(36,50,1,6,'#e8e4d8');L.r(12,56,8,6,sh(j,-28));L.r(44,56,8,6,sh(j,-28));
+ L.r(24,42,16,7,sh(s,-30));ears(L,s,35);head(L,32,34,17,15,s);
+ L.e(32,46,8,3,fz);L.r(27,44,10,2,fz);L.tex(fz,s,4);L.tex(fz,sh(fz,22),5);
+ L.e(32,20,18,10,bd);L.e(31,19,17,9,b);L.r(14,21,36,7,bd);L.r(14,21,36,1,sh(b,18));for(let x=15;x<50;x+=3)L.r(x,22,1,6,sh(b,-62));L.r(18,13,4,3,sh(b,28));
+ L.e(32,7,6,5,sh('#e8e4d8',-30));L.e(31,6,5,4,'#e8e4d8');L.p(29,4,'#ffffff');L.p(31,5,'#ffffff');
+ L.r(20,31,3,1,'#5a3a1a');L.r(23,30,4,1,'#5a3a1a');L.r(37,30,4,1,'#5a3a1a');L.r(41,31,3,1,'#5a3a1a');
+ eye(L,21,32,'#5a4a3a',-1);eye(L,37,32,'#5a4a3a',1);L.r(17,39,4,2,'#e8806e');L.r(43,39,4,2,'#e8806e');nose(L,s,38);
+ if(t)mouth(L,32,42,6,true);else{L.r(30,43,4,1,MR);L.p(29,44,MR);L.p(34,44,MR)}}},
+// Kyle Q.: Dale's buddy, skinny, twenties, a cap on backwards with black hair through the snap gap, a teal puffer vest
+// over a grey hoodie, a silver stud, half-shut eyes and a smirk. Just here for the couch.
+'KYLE Q.':{bg:'#1e2a2e',f(L,t){const s='#c98e62',v='#2a6a5a',vd=sh(v,-26),hd='#5a5a64',hc='#1b1414',c='#1e2440';
+ body(L,hd);L.r(24,46,16,5,sh(hd,-22));L.r(28,50,1,9,'#e8e4d8');L.r(35,50,1,8,'#e8e4d8');
+ L.rm(0,49,22,15,v);L.rm(42,49,22,15,vd);for(let y=52;y<64;y+=4){L.rm(0,y,22,1,sh(v,-18));L.rm(42,y,22,1,sh(vd,-14))}L.r(22,49,1,15,'#c8c0b0');L.r(41,49,1,15,'#c8c0b0');L.rm(6,52,8,1,sh(v,22));
+ L.r(28,43,8,7,sh(s,-30));L.e(20,33,3,5,s);L.p(20,33,sh(s,-30));L.e(44,33,3,5,sh(s,-30));L.r(44,36,2,2,'#c8ccd4');L.p(44,36,'#ffffff');
+ head(L,32,33,12,15,s);L.r(21,36,2,4,sh(s,-18));L.r(41,36,2,4,sh(s,-22));
+ L.r(19,24,3,8,hc);L.r(42,24,3,7,hc);
+ L.e(32,20,14,8,sh(c,-24));L.e(31,19,13,7,c);L.r(18,23,28,3,sh(c,-34));L.r(24,13,6,2,sh(c,26));
+ L.e(32,25,5,4,hc);L.r(28,22,8,2,c);L.r(27,23,10,1,'#8a8e98');L.r(29,23,2,1,'#c8ccd4');L.r(31,27,2,2,sh(hc,30));
+ L.r(22,28,6,1,hc);L.r(36,27,6,1,hc);
+ eye(L,22,30,'#3a2418',-1);eye(L,36,30,'#3a2418',1);L.r(22,30,6,3,sh(s,-22));L.r(36,30,6,3,sh(s,-22));L.r(22,33,6,1,sh(s,-40));L.r(36,33,6,1,sh(s,-40));
+ nose(L,s,37);L.r(28,40,8,1,sh(hc,40));L.tex(sh(hc,40),s,2);
+ if(t)mouth(L,33,41,7,true);else{L.r(29,42,6,1,MR);L.p(35,41,MR);L.p(36,40,sh(s,-30))}}},
 // Ines Park: county records clerk, thirties, black hair in a bun stuck through with pencils, half-moon glasses, a green
 // cardigan with every pocket full of pencils (her weird trait)
 // Royce Kettering: seventies, thin white hair combed over, tinted glasses gone amber, a corduroy blazer over a black

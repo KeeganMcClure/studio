@@ -1286,6 +1286,36 @@ function steeple(build="wood"){const wood=build==="wood",mat=build==="stone"?P.s
   for(let y=8;y<47;y++){const w=Math.max(2,((y-8)/39)*24),x=18-w/2;R(x,y,w,1,(y%4===0)?shade(spire,-.18):spire);R(18,y,w/2,1,shade(spire,-.3));}
   for(let y=14,row=0;y<46;y+=wood?6:5,row++)for(let x=18-((y-8)/39)*12+(wood?0:(row%2)*2);x<18;x+=4)R(x,y,wood?1:2,wood?2:1,shade(spire,wood?.15:.22));
   R(17,2,2,8,P.brass);C(18,3,2.2,P.brass);C(17.4,2.4,.8,shade(P.brass,.5));}};}
-return{T,S,SLOTS,PALETTES,use,pal,RGB,hex,rgba,shade,hsh,mk,art,drawChar,charSprite,SAMPLE_AGENTS,LAMP,BENCH,prop,summerGrass,summerTree,dryDirt,heat,sodium,storefront,signBlank,signText,signWidth,WATERTOWER,trafficLight,gasPump,ranchHouse,porch,mailbox,sedan,floor,innerWall,counter,tableChairs,DESK,BED,shelving,stringLights,booth,ferrisWheel,asphalt,paintLine,bugZap,BUGLIGHT,workLight,VAN_SIGN,van,walkway,metalStairs,numberDoor,windowAC,chainLink,chainLinkSide,pool,dumpster,FRIDGE_FRONT,kitchen,ceilingFan,boxes,washer,springGrass,blossomTree,mud,fog,fogReach,rain,twoLane,twoLaneCurve,guardrail,mileMarker,roadSign,stoneWall,stoneWallSide,COINVIEWER,slope,thicket,creek,hospitalBed,MONITOR,MONITOR_SCREEN,monitorLine,waitingChairs,snow,slush,snowbank,icicles,snowfall,cityStreet,BUSSTOP,BUSSTOP_SIGN,neonSign,neonText,neonFlicker,poleSign,barredWindow,hydrant,crtTV,CRT_SCREEN,vcr,vhsTape,paneling,caneField,tallCane,liveOak,cypress,bayou,bayouEdge,raisedHouse,latticeMast,TOWER_BASE,towerTop,beacon,cinderBlock,porchRadio,DESKMIC,mixBoard,iceWall,iceArch,torch,torchFlame,torchRow,TORCH_TOP,FROZEN_FOUNTAIN,steeple,mixHex,
+/* ===== A PLAIN ROOM FOR BATTLES · v1 piece, added Dec 3, 2026 =====
+   Drawn first for Black Lantern's battle screen (its Season 1 bug sweep): the backdrop for a fight in any room a game has
+   no painted battle background for. Head-on, at battle scale, in canvas pixels; nothing in it ties it to one place. */
+// shared-tiles-battleroom-v1: a plain room seen head-on, filling a w x h canvas: a ceiling band, an inner wall (plain or
+// paneled) with a window on the left and a shut door on the right, a baseboard, and the floor the fighters stand on.
+// o: horizon (y where the wall meets the floor; .55 of h when left out), floor ("wood", "lino", "carpet" or "tile"; "wood"),
+// wall ("plain" or "panel"), col (the wall's paint; P.cream or P.wood), light ("day" or "night"), lamp (false: no hanging
+// lamp), low (true: the lamp's pool shrinks, for a frightened lead), seed (varies the scuffs). Returns the lamp's glow.
+function battleRoom(g,w,h,o={}){const hz=Math.round(o.horizon||h*.55),nt=o.light==="night",ct=Math.max(4,Math.round(hz*.09)),sd=o.seed|0,glows=[];
+  F(g,0,0,w,ct,shade(P.panel,.12));F(g,0,ct-1,w,1,P.outline);
+  if(o.wall==="panel")paneling(g,0,w,ct,hz,o.col,16);else innerWall(g,0,w,ct,hz,"plain",o.col,16);
+  // the window: day shows a pale sky with a sill; night shows the dark with a glint
+  const wx=Math.round(w*.12),ww=Math.round(w*.2),wy=ct+Math.round((hz-ct)*.16),wh=Math.round((hz-ct)*.4),fr=shade(P.woodDark,-.1),sky=nt?shade(P.night,-.25):shade(P.stone,.5);
+  F(g,wx-2,wy-2,ww+4,wh+4,fr);for(let y=0;y<wh;y++)F(g,wx,wy+y,ww,1,nt?sky:shade(sky,-.18*y/wh));
+  if(nt){F(g,wx+3,wy+3,2,1,shade(P.night,.35));F(g,wx+ww-6,wy+wh-5,1,1,shade(P.night,.3));}else F(g,wx+2,wy+2,Math.round(ww*.3),1,shade(sky,.4));
+  F(g,wx+ww/2-1,wy,2,wh,fr);F(g,wx,wy+wh/2-1,ww,2,fr);F(g,wx-4,wy+wh+2,ww+8,3,shade(P.cream,-.08));F(g,wx-4,wy+wh+5,ww+8,1,rgba(P.outline,.4));
+  // the door: shut, two panels and a knob
+  const dw=Math.round(w*.13),dx=Math.round(w*.76),dy=ct+Math.round((hz-ct)*.2),dc=shade(P.wood,-.12);
+  F(g,dx-2,dy-2,dw+4,hz-dy+2,shade(P.outline,.06));F(g,dx,dy,dw,hz-dy,dc);F(g,dx+dw-3,dy,3,hz-dy,shade(dc,-.25));
+  F(g,dx+3,dy+4,dw-8,Math.round((hz-dy)*.36),shade(dc,-.18));F(g,dx+3,dy+Math.round((hz-dy)*.5),dw-8,Math.round((hz-dy)*.4),shade(dc,-.18));F(g,dx+dw-6,dy+Math.round((hz-dy)*.46),2,2,P.brass);
+  // the floor, a little darker toward the wall, with a few scuffs
+  const kind=o.floor||"wood";for(let y=hz;y<h;y++){const k=1-(y-hz)/Math.max(1,h-hz);for(let x=0;x<w;x++){const c=floor(x,y-hz,16,kind);F(g,x,y,1,1,k>.6?shade(c,-.2*(k-.6)/.4):c);}}
+  for(let i=0;i<6;i++){const sx=hsh(i,sd,401)*w,sy=hz+6+hsh(i,sd,402)*(h-hz-8);F(g,sx,sy,4+hsh(i,sd,403)*8,1,rgba(P.outline,.18));}
+  F(g,0,hz,w,3,rgba(P.outline,.35));
+  // the lamp hangs from the ceiling in the middle; at night the room goes dark round its pool
+  const lx=Math.round(w/2),ly=ct+Math.round((hz-ct)*.3);
+  if(o.lamp!==false){F(g,lx,ct,1,ly-ct-3,P.outline);F(g,lx-5,ly-3,11,3,P.panel);F(g,lx-6,ly,13,1,shade(P.panel,-.2));F(g,lx-2,ly+1,5,2,nt?shade(P.light,.4):shade(P.light,-.1));}
+  if(nt){g.globalCompositeOperation="multiply";g.fillStyle=shade(P.night,.35);g.fillRect(0,0,w,h);g.globalCompositeOperation="source-over";}
+  if(o.lamp!==false&&nt){const r=(o.low?.6:1)*Math.max(w,h)*.5;glows.push([lx,ly+2,r,.5]);g.globalCompositeOperation="lighter";light(g,lx,ly+2,r,.5);g.globalCompositeOperation="source-over";}
+  return glows;}
+return{T,S,SLOTS,PALETTES,use,pal,RGB,hex,rgba,shade,hsh,mk,art,drawChar,charSprite,SAMPLE_AGENTS,LAMP,BENCH,prop,summerGrass,summerTree,dryDirt,heat,sodium,storefront,signBlank,signText,signWidth,WATERTOWER,trafficLight,gasPump,ranchHouse,porch,mailbox,sedan,floor,innerWall,counter,tableChairs,DESK,BED,shelving,stringLights,booth,ferrisWheel,asphalt,paintLine,bugZap,BUGLIGHT,workLight,VAN_SIGN,van,walkway,metalStairs,numberDoor,windowAC,chainLink,chainLinkSide,pool,dumpster,FRIDGE_FRONT,kitchen,ceilingFan,boxes,washer,springGrass,blossomTree,mud,fog,fogReach,rain,twoLane,twoLaneCurve,guardrail,mileMarker,roadSign,stoneWall,stoneWallSide,COINVIEWER,slope,thicket,creek,hospitalBed,MONITOR,MONITOR_SCREEN,monitorLine,waitingChairs,snow,slush,snowbank,icicles,snowfall,cityStreet,BUSSTOP,BUSSTOP_SIGN,neonSign,neonText,neonFlicker,poleSign,barredWindow,hydrant,crtTV,CRT_SCREEN,vcr,vhsTape,paneling,caneField,tallCane,liveOak,cypress,bayou,bayouEdge,raisedHouse,latticeMast,TOWER_BASE,towerTop,beacon,cinderBlock,porchRadio,DESKMIC,mixBoard,iceWall,iceArch,torch,torchFlame,torchRow,TORCH_TOP,FROZEN_FOUNTAIN,steeple,mixHex,battleRoom,
   dirtRoad,boardwalk,stoneSidewalk,grass,paint,F,picketFence,wall,roof,windowPane,door,awning,light,dusk,autumn,rr,shell,dialog};
 })();

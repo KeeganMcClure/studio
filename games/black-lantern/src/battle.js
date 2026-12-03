@@ -20,7 +20,7 @@ function rollS(s){const m=String(s).match(/(\d+)d(\d+)([+-]\d+)?/);if(!m)return 
 // ================= THE FIGHT =================
 // battle(types, o): o.intro, o.hp (the first enemy's HP), o.boss, o.story (a story fight), o.roamer (can flee), o.onStart
 async function battle(types,o={}){
- held=[];
+ held=[];clearTimeout(banner.t);ban.hidden=true;  // an area's name banner never stays over the fight
  const c=caseById(G.case),EN=(c&&c.enemies)||{};
  // the background: a still of the map spot where the fight started (Combat, Basics)
  const bg=document.createElement('canvas');bg.width=VW;bg.height=VH;
@@ -40,7 +40,7 @@ async function battle(types,o={}){
  await later(200);
  await bsay(o.intro||fillT(BTW.start,{e:en.map(e=>e.name).join(', '),v:en.length>1?'close in':'appears'}),1100);
  // horror on sight: each unnatural enemy type is a horror once per case, for all three, with the brace prompt
- for(const t of [...new Set(types)]){const E=EN[t]||{};if(E.horror)await horror(Object.assign({id:'sight:'+t,sight:true,label:`Seeing ${/^The /.test(E.name)?E.name:'the '+E.name}`},E.horror))}
+ for(const t of [...new Set(types)]){const E=EN[t]||{};if(E.horror)await horror(Object.assign({id:'sight:'+t,sight:true,ident:'en:'+t,label:`Seeing ${/^The /.test(E.name)?E.name:'the '+E.name}`},E.horror))}
  if(teamDown())return endBattle('lose');
  // Seen it before (an arc perk, spec 008): the first fight against each kind of enemy shows its weakness, as Identify
  const cur=party.find(m=>!m.gone&&m.a.arc&&m.a.arc.perk==='curious');
@@ -132,7 +132,7 @@ async function agentTurn(m){
  Bt.active=m;if(m.dead||m.gone)return;
  // Downed: bleeds out after 3 of their own turns unless Revived (0 HP)
  if(m.ko){m.koT=(m.koT||0)+1;if(m.koT>=2)m.koLong=true;
-  if(m.koT>=3){m.dead=true;await bsay(fillT(BL_.bledOut,{n:m.name}),1400);await trigger('death');return}
+  if(m.koT>=3){m.dead=true;dueLoss(m,'bled out');await bsay(fillT(BL_.bledOut,{n:m.name}),1400);await trigger('death');return}
   await bsay(fillT(BL_.downTurn,{n:m.name,k:3-m.koT===1?BTW.down1:fillT(BTW.downT,{k:3-m.koT})}),1100);return}
  m.defend=false;m.slip=false;m.drawFire=false;m.vanish=false;
  // Bleeding and Poisoned take 1 HP a turn from agents (Combat numbers)
@@ -327,10 +327,12 @@ async function itemsList(m){
  const g=gearOf(m),rows=[],acts=[];
  g.w.forEach((it,j)=>{rows.push({label:(j===g.eq?'E ':'')+rowName(it),right:j===g.eq?'':BTW.free,dis:j===g.eq,desc:detailOf(it,m).split('\n')[0]});
   acts.push(async()=>{g.eq=j;refreshW(m);await bsay(fillT(BL_.swap,{n:m.name,wn:m.w.name}),900);return true})});
- g.it.forEach(it=>{const why=itemWhy(m,it);rows.push({label:rowName(it),right:BTW.free,dis:!!why,desc:why||itemDef(it.k).desc});
+ g.it.forEach(it=>{const why=itemWhy(m,it);rows.push({label:rowName(it),right:BTW.free,dis:!!why,desc:why||battleDesc(itemDef(it.k))});
   acts.push(async()=>{const ok=await battleItem(m,it);if(ok){spend(m,it);return true}return false})});
  if(!rows.length){await bsay(BTW.noItems,800);return false}
  for(;;){const i=await uiList(m,'item',rows);if(i<0)return false;const r=await acts[i]();if(r!==false)return r}}
+// in battle an item's two-line box shows only its battle use: a battleDesc, or the desc from "Battle:" on (bug sweep, Dec 2)
+function battleDesc(d){if(d.battleDesc)return d.battleDesc;const t=d.desc||'',m=t.match(/Battle:\s*(.*)$/);return m?m[1].charAt(0).toUpperCase()+m[1].slice(1):t}
 const THROW=['frag','flashbang','molotov','smoke','roadflare'];
 function itemWhy(m,it){const d=itemDef(it.k);if(it.u<=0)return BTW.why.spent;
  if(d.battleUse)return'';
@@ -396,7 +398,7 @@ async function foeTurn(e){
  const mv=pick(pool);
  // a case's own move (e.acts[key]: Good Manners' Mimic): the enemy card plays it
  if(e.acts&&e.acts[mv]){await e.acts[mv](e);return}
- if(mv==='san'){await bsay(e.sanText||'',1400);await horror({spec:e.sanHit||['0','1'],label:e.sanLabel||'The words get inside',kind:'unnatural'});return}
+ if(mv==='san'){await bsay(e.sanText||'',1400);await horror({spec:e.sanHit||['0','1'],label:e.sanLabel||'The words get inside',kind:'unnatural',ident:'en:'+e.t});return}
  if(mv==='all'){await bsay(e.allText||'',1100);for(const m of targetsOf(e,true))await foeHits(e,m,e.allDmg||'1d3');return}
  const t=pickTarget(e);if(!t){await bsay(fillT(BL_.eFumble,{e:e.name}),800);return}
  await foeHits(e,t,e.dmg,{bleed:mv==='bleed'})}
@@ -434,12 +436,12 @@ async function endBattle(res){
  sceneEnd();clearStatusAll('stun');
  if(res==='lose')return'lose';
  // bleeding out is death, for good (0 HP); the lost agent leaves as at 0 SAN
- for(const m of dead){await loseAgent(m,'bled out');if(!party.length)return'lose'}
+ for(const m of dead){await loseAgent(m,'bled out',{noSave:true});if(!party.length)return'lose'}
  // lasting injuries: every agent Downed during the fight who survived it, Revived or not
  for(const m of hurt){if(party.includes(m))await injuryRoll(m,boss||isFinaleCase(G.case));  // +2 in a boss or season finale fight (spec 009)
  if(!party.length)return'lose'}
  // agents who hit 0 SAN in the fight leave when it ends (Losing an agent)
- for(const m of party.filter(m=>m.out||m.san<=0)){await say('',fillT(SW.zero,{n:m.name}));await loseAgent(m,'0 SAN');if(!party.length)return'lose'}
+ for(const m of party.filter(m=>m.out||m.san<=0)){await say('',fillT(SW.zero,{n:m.name}));await loseAgent(m,'0 SAN',{noSave:true});if(!party.length)return'lose'}
  // a roamer's drop: 20% from the case's loot table (field.js lootDrop; spec 006 C4)
  if(res==='win'&&roamer)await lootDrop();
  if(res==='win')G.fights=(G.fights||0)+1;
@@ -480,10 +482,13 @@ function bLayout(){if(Bt.tall==null)Bt.tall=Math.max(0,...Bt.en.map(spriteH));re
 // below 40 SAN, so the case can shrink its lights; the pink and cyan sour itself is laid on here, fading like the map's.
 // Cached per size and look, so it's painted once; only a sour fade in progress redraws it.
 function battleBackdrop(L){
- const c=caseById(G.case);if(!c||!c.backdrop)return null;
+ const c=caseById(G.case);if(!c)return null;
  const m=party[G.lead|0],low=!!(m&&m.san<LOOK.lowSan),k=StudioLight.fade(Bt.sourF,low,performance.now());
  const key=[Bt.place,Bt.light,low?1:0,VW,L.scene.h,L.enemyY].join('|');
- if(!Bt.bd||Bt.bd.key!==key){let art=null;try{art=c.backdrop(Bt.place,{w:VW,h:L.scene.h,light:Bt.light,low,feet:L.enemyY})}catch(e){}
+ if(!Bt.bd||Bt.bd.key!==key){let art=null;try{if(c.backdrop)art=c.backdrop(Bt.place,{w:VW,h:L.scene.h,light:Bt.light,low,feet:L.enemyY})}catch(e){}
+  // a place with no painted backdrop (only rooms have none) gets the Shared Shelf's plain room, lit for day or night
+  if(!art&&typeof SHELF!=='undefined'&&SHELF.battleRoom){try{const h=L.scene.h,cv=document.createElement('canvas');cv.width=VW;cv.height=h;
+   SHELF.battleRoom(cv.getContext('2d'),VW,h,{horizon:Math.round(Math.max(30,Math.min(L.enemyY-14,h*.5))),light:Bt.light==='night'?'night':'day',low,seed:[...String(Bt.place)].reduce((a,ch)=>a+ch.charCodeAt(0),0)});art=cv}catch(e){art=null}}
   Bt.bd={key,art,out:null,k:-1};if(art){Bt.bd.out=document.createElement('canvas');Bt.bd.out.width=VW;Bt.bd.out.height=L.scene.h}}
  const b=Bt.bd;if(!b.art)return null;
  if(b.k!==k){const x=b.out.getContext('2d');x.clearRect(0,0,VW,L.scene.h);x.drawImage(b.art,0,0);if(k>0)StudioLight.sour(x,k,{pink:LOOK.pink,cyan:LOOK.cyan});b.k=k}
@@ -492,7 +497,7 @@ function battleBackdrop(L){
 const woundStep=e=>e.hp<=e.mhp*.25?2:e.hp<=e.mhp*.5?1:0;
 function drawBattle(){
  const L=bLayout(),t=Bt.t++,u=Bt.ui;Bt.hits=[];
- // background: the case's painted backdrop for this place; a case without one gets the map spot, darkened so the sprites read
+ // background: the case's painted backdrop for this place, or the Shelf's plain room; failing both, the map spot, darkened so the sprites read
  cx.imageSmoothingEnabled=false;const bd=battleBackdrop(L);
  if(bd)cx.drawImage(bd,0,0);
  else{cx.drawImage(Bt.bg,0,0,VW,L.scene.h,0,0,VW,L.scene.h);pR(0,0,VW,L.scene.h,'rgba(14,10,26,.68)');pR(0,L.scene.h-30,VW,30,'rgba(14,10,26,.35)')}
