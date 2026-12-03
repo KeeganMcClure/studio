@@ -48,7 +48,7 @@
     // tools and light
     ['flashlight', 'Flashlight (Beamline)', 'tool', 1, { light: 1 }], ['batteriesD', 'D batteries', 'small', 1],
     ['crowbar', 'Crowbar', 'tool', 1, { force: 1 }], ['lockpicks', 'Lockpicks', 'tool', 1],
-    ['hammer', 'Hammer and nails', 'tool', 1, { force: 1 }], ['canopener', 'Can opener', 'tool', 1],
+    ['hammer', 'Hammer', 'tool', 1, { force: 1 }], ['nails', 'Nails', 'part', 1, { box: [6, 16], stack: 40 }], ['canopener', 'Can opener', 'tool', 1],
     ['lighter', 'Lighter (Flint King)', 'tool', 1], ['radio', 'Battery radio', 'tool', 1], ['roadmap', 'Road map', 'tool', 1],
     ['fieldguide', 'Field guide', 'tool', 1, { teaches: ['willowTea', 'yarrow'] }], ['rod', 'Fishing rod', 'tool', 2],
     ['snare', 'Snare wire', 'tool', 1], ['seeds', 'Seed packets', 'small', 1], ['feed', 'Animal feed', 'small', 1],
@@ -83,7 +83,7 @@
   var SHORT = { bat: 'Slugger bat', flashlight: 'Beamline flashlight', painkillers: 'Relievo painkillers', jerky: 'Trail Boss jerky',
     lighter: 'Flint King lighter', cigarettes: 'Marlo Reds', whiskey: 'Old Ridge whiskey', chocolate: 'Cocoa Joe bar', beans: 'Farmstead beans',
     cassette: 'Soundwave player', water: 'Clear Springs water', cereal: 'Crunch Bunch cereal', soda: 'Kola King soda',
-    hammer: 'Hammer and nails', fireaxe: 'Fire axe', magFixer: 'Home Fixer', magPrepper: 'Backyard Prepper', batteriesD: 'D batteries', batteriesAA: 'AA batteries' };
+    hammer: 'Hammer', fireaxe: 'Fire axe', magFixer: 'Home Fixer', magPrepper: 'Backyard Prepper', batteriesD: 'D batteries', batteriesAA: 'AA batteries' };
   // what each thing is for, in a line or two (items.md's What it does, in plain words)
   var TEXT = {
     bandage: 'Stops bleeding and closes a deep cut.', alcohol: 'Cleans a wound so it doesn\'t get infected.', painkillers: 'Less slowdown from wounds for a day.',
@@ -97,7 +97,7 @@
     pistol: 'More shots before a reload, less damage. Very loud.',
     rifleAmmo: 'For the hunting rifle.', revolverAmmo: 'For the revolver.', arrows: 'For the hunting bow.', shells: 'For the pump shotgun.', pistolAmmo: 'For the 9mm pistol.',
     flashlight: 'Light at night, in a cone in front of you.', batteriesD: 'Power for the flashlight, the radio and the boombox.', crowbar: 'Forces locks.',
-    lockpicks: 'Opens locks quietly.', hammer: 'Forces locks. The nails go into crafting.', canopener: 'Opens cans fast and quietly.', lighter: 'Lights fires, torches and cigarettes.',
+    lockpicks: 'Opens locks quietly.', hammer: 'Drives nails. Can force a lock.', nails: '4 make a nail bat. Used up.', canopener: 'Opens cans fast and quietly.', lighter: 'Lights fires, torches and cigarettes.',
     radio: 'A day\'s warning of weather and events.', roadmap: 'Shows the roads between sections.', fieldguide: 'Know-how for wild food and remedies.',
     rod: 'Catch fish at the lake.', snare: 'Set in the woods; check it the next day for meat.', seeds: 'Plant in a garden plot.', feed: 'Feeds hens and goats.',
     fannypack: '2 more slots.', backpack: '6 more slots.', duffel: '8 more slots, but every step takes 2 minutes.', hikingpack: '10 more slots.',
@@ -113,8 +113,8 @@
   // the first recipes (items.md; spec 002, 10). parts: [item, how many] used up; tools: kept. where: can't be made in town.
   var RECIPES = [
     { id: 'torch', name: 'Torch', parts: [['rags', 1], ['wood', 1]], tools: ['lighter'], makes: 'torch' },
-    { id: 'weaponFix', name: 'Weapon fix', parts: [['ducttape', 1]], fix: 2, text: 'Puts 2 wear marks back on a weapon or tool.' },
-    { id: 'nailBat', name: 'Nail bat', parts: [['bat', 1]], tools: ['hammer'], makes: 'nailbat', text: 'Hits harder. Wears the bat faster.' },
+    { id: 'weaponFix', name: 'Weapon fix', parts: [['ducttape', 1]], fix: 30, text: 'Puts back almost a third of a weapon or tool\'s wear. Jury-rig (Fixing 5) makes it like new.' },
+    { id: 'nailBat', name: 'Nail bat', parts: [['bat', 1], ['nails', 4]], tools: ['hammer'], makes: 'nailbat', text: 'Hits harder. Wears the bat faster.' },
     { id: 'canAlarm', name: 'Can alarm', parts: [['cans', 3], ['rope', 1]], makes: 'canalarm' },
     { id: 'firebomb', name: 'Firebomb', parts: [['bottle', 1], ['gasoline', 1], ['rags', 1]], makes: 'firebomb' },
     { id: 'ragBandage', name: 'Rag bandage', parts: [['rags', 1], ['water', 1]], makes: 'ragbandage' },
@@ -126,7 +126,7 @@
   var ITEMS = {};
   LIST.forEach(function (r) {
     var o = Object.assign({ id: r[0], name: r[1], kind: r[2], slots: r[3] }, r[4] || {});
-    o.stack = STACK[o.kind];
+    o.stack = o.stack || STACK[o.kind];
     o.short = SHORT[o.id] || o.name; o.text = TEXT[o.id] || '';
     if (CELLS[o.id]) { o.cell = CELLS[o.id][0]; o.hours = CELLS[o.id][1]; }
     // a wear mark: melee weapons and the tools that wear when you force a lock (spec 002, 7 and 8)
