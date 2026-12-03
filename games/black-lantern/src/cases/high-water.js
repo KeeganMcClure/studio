@@ -753,7 +753,7 @@ function buildPilot(){const N=isNight(),M=room('pilothouse','PILOTHOUSE',12,7,'w
  put(M,'sticks',4,3,4,1);lookAll(M,row(4,3,4),TEXT.sticks);put(M,'radar',8,3);M.O['8,3']=look(TEXT.radar);put(M,'searchctl',3,3);M.O['3,3']=look(TEXT.searchlight);
  put(M,'pchair',6,4,1,1);M.O['6,4']=look(TEXT.chair);put(M,'charts',10,4);M.O['10,4']=look(TEXT.charts);
  door(M,6,6,'towboat',17,3,'down');
- M.npcs=folkOf(ph()===0?[{id:'brandt',x:2,y:4,dir:'right'}]:ph()===3?[{id:'brandt',x:6,y:5,dir:'up',talkAs:'asleep'}]:[]);
+ M.npcs=folkOf(ph()===0?[{id:'brandt',x:2,y:4,dir:'right'}]:ph()===3?[{id:'brandt',x:5,y:4,dir:'right',talkAs:'asleep'}]:[]);
  M.npcs.forEach(n=>{if(n.talkAs==='asleep')n.talk=()=>said('Lyle Brandt, asleep in the pilot\'s chair with his boots on and the radio talking. An empty pint on the console. He doesn\'t wake.')});
  return M}
 

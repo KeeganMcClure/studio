@@ -518,7 +518,26 @@ BRENT:{bg:'#24303a',f(L,t){const s='#f0c0a0',hc='#8a6a3a',u='#2a4a5a';
  body(L,u);L.r(26,46,12,5,shade(u,.2));L.r(28,46,8,3,sh(s,-30));L.r(38,54,6,4,'#e8e4d8');
  ears(L,s);head(L,32,33,14,15,s);L.e(32,20,15,6,hc);L.r(18,20,3,6,hc);L.r(43,20,3,6,hc);L.r(22,16,16,3,sh(hc,26));L.tex(hc,sh(hc,22),5);
  eye(L,21,29,'#4a6a8a',-1);eye(L,37,29,'#4a6a8a',1);brows(L,sh(hc,-40),25,-1);nose(L,s);
- L.r(24,42,16,1,MR);L.r(25,43,14,2,WH);L.p(23,41,MR);L.p(40,41,MR);if(t)L.r(25,45,14,2,'#d8607a')}}
+ L.r(24,42,16,1,MR);L.r(25,43,14,2,WH);L.p(23,41,MR);L.p(40,41,MR);if(t)L.r(25,45,14,2,'#d8607a')}},
+// Amos Vale, at the head of the table: a dark Sunday coat, a beard, the same smooth wax face as Mrs. Vale
+AMOS:{bg:'#3a3424',f(L,t){const s='#ece6d6',sd='#c8c0ae',hc='#5a3a24',u='#2e2a34';
+ body(L,u);L.r(26,46,12,6,'#e8e2d4');L.r(30,48,4,8,'#1a1418');
+ L.e(33,34,14,16,sd);L.e(31,33,13,15,s);L.e(26,26,5,5,'#f8f4ea');L.e(32,19,15,5,hc);L.r(17,19,3,8,hc);L.r(44,19,3,8,sh(hc,-20));L.tex(hc,sh(hc,-18),4);
+ L.r(23,30,6,1,sd);L.r(36,30,6,1,sd);
+ L.e(32,45,11,6,hc);L.r(22,41,20,2,hc);L.tex(hc,sh(hc,-18),3);
+ L.r(25,39,14,2,'#a83a4a');if(t)L.r(27,42,10,2,'#2a2030')}},
+// Ruth Vale, the elder girl: a black dress, two braids, the family's smooth wax face
+RUTH:{bg:'#3a3424',f(L,t){const s='#ece6d6',sd='#c8c0ae',hc='#8a8478',u='#1e1a22';
+ body(L,u);L.r(27,46,10,4,'#2a2430');
+ L.e(33,35,12,14,sd);L.e(31,34,11,13,s);L.e(27,28,4,4,'#f8f4ea');L.e(32,23,13,6,hc);L.r(18,23,4,14,hc);L.r(42,23,4,14,sh(hc,-20));L.e(20,40,3,5,hc);L.e(44,40,3,5,sh(hc,-20));L.tex(hc,sh(hc,-18),4);
+ L.r(24,32,5,1,sd);L.r(35,32,5,1,sd);
+ L.r(26,41,12,2,'#a83a4a');L.p(25,40,'#a83a4a');L.p(38,40,'#a83a4a');if(t)L.r(28,44,8,2,'#2a2030')}},
+// Thomas Vale, the boy: a brown jacket, short hair, the family's smooth wax face
+THOMAS:{bg:'#3a3424',f(L,t){const s='#ece6d6',sd='#c8c0ae',hc='#5a3a24',u='#5a4a3a';
+ body(L,u);L.r(27,46,10,4,'#e8e2d4');
+ L.e(33,35,12,14,sd);L.e(31,34,11,13,s);L.e(27,28,4,4,'#f8f4ea');L.e(32,23,13,6,hc);L.r(19,23,3,6,hc);L.r(42,23,3,6,sh(hc,-20));L.tex(hc,sh(hc,-18),3);
+ L.r(24,32,5,1,sd);L.r(35,32,5,1,sd);
+ L.r(26,41,12,2,'#a83a4a');L.p(25,40,'#a83a4a');L.p(38,40,'#a83a4a');if(t)L.r(28,44,8,2,'#2a2030')}},
 };
 const pcache={};
 function portraitCanvas(name,open){const k=name+(open?1:0);if(pcache[k])return pcache[k];
