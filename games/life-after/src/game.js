@@ -670,7 +670,7 @@
   });
   var FD = LAFD.make({
     U: U, run: function () { return S.run; }, get me() { return me; }, dark: function () { return darkness(); }, dice: function () { return S.dice; }, V: V,
-    held: function (k) { return StudioInput.held(k); }, running: function () { return !!run0.on; }, runOK: function () { return runOK(); },
+    held: function (k) { return StudioInput.held(k); }, running: function () { return !!run0.on; }, sneaking: function () { return !run0.on && sneakOn(); }, runOK: function () { return runOK(); },
     mixtape: function () { return S.run.surv.fx.play === 'cassette'; }, count: function (id) { return count(id); },
     note: function (id, t) { note(id, t); }, toast: function (t, ms) { U.toast(t, ms); },
     lightR: function () { var t = S.run.town; return t.torch ? Math.max(6, vision()) : vision(); },
@@ -684,7 +684,7 @@
   function runMax() { return 3 + (S.run.surv.job === 'athlete' ? 1 : 0) - (trait('badKnee') ? 1 : 0) - (V.ankle() ? 1 : 0); }
   // B + a direction runs only when one that's after you is within 3 tiles; beside one that hasn't noticed you, B sneaks
   // (Claude's call, to tell sneaking and running apart: spec 003, 7 and 8, and its open question)
-  function runOK() { var fx = S.run.surv.fx; return !(fx.runCool > 0) && (fx.runLeft == null || fx.runLeft > 0) && !Z.grabber() && Z.near(3).some(function (z) { return !Z.unaware(z); }); }
+  function runOK() { var fx = S.run.surv.fx; return !(fx.runCool > 0) && (fx.runLeft == null || fx.runLeft > 0) && !Z.grabber() && Z.near(3).length > 0; }
   // the noise of a step: walk 2, less with the Sneak skill (1 for every 2 levels, down to 1); Soft steps makes it 1
   function walkRing() { var sk = S.run.surv.skills.sneak; return V.can('Soft steps') ? 1 : Math.max(1, 2 - Math.floor(sk / 2)); }
   var carry = 0;
@@ -845,7 +845,7 @@
     else { if (x < 0 || y < 0 || x >= 60 || y >= 60) return false; var dp = Sx.doorAt[y * 60 + x]; if (dp) L = Sx.places[dp - 1].lock; }
     return L >= 0 && !t.locks[Sx.locks[L].id];
   }
-  var bumpT = 0, stepMode = 'walk', botB = false;
+  var bumpT = 0, stepMode = 'walk', botB = false, bRanAt = 0, bUndo = false;
   function arrive() {
     var t = S.run.town, Sx = sec(), p = here(), fx = S.run.surv.fx;
     t.x = me.x; t.y = me.y; t.dir = me.dir;
@@ -873,17 +873,29 @@
     }
     if (S.run) save();
   }
-  // before each step: walk, sneak (B held) or run (B held with one within 3 tiles); a grab holds you once; one of them
-  // in the way stops you (you face it)
+  // before each step: walk, sneak (tap B turns it on and off; Keegan, Dec 2, 2026) or run (B held with one within
+  // 3 tiles); a grab holds you once; one of them in the way stops you (you face it)
+  function sneakOn() { return !!(S.run && S.run.surv.fx.sneak); }
+  function bPress() {
+    var fx = S.run.surv.fx;
+    // a finger's tap lands when it lifts, so a hold that just ran is not a tap; a key lands when it goes down, so a
+    // key held on into a run takes its toggle back (stepOK)
+    if (performance.now() - bRanAt < 400) return;
+    fx.sneak = fx.sneak ? 0 : 1; bUndo = true;
+    U.toast(fx.sneak ? 'Sneaking.' : 'Walking.', 900); save();
+  }
   function stepOK(x, y) {
-    var held = StudioInput.held('b') || botB;
+    var bHeld = StudioInput.held('b'), held = bHeld || botB === true;
     if (Z.at(x, y)) { if (performance.now() - bumpT > 1500) { bumpT = performance.now(); U.toast('One of them is right there. A to hit it.'); } return false; }
     var gz = Z.grabber();
     if (gz && Z.man(x, y, gz.x, gz.y) > 1) {
       Z.letGo(); U.toast('It has hold of you. You can\'t pull free.'); spend(1, 2); if (S.run) save(); return false;
     }
-    if (held && runOK()) { stepMode = 'run'; run0.on = true; }
-    else { stepMode = held ? 'sneak' : 'walk'; run0.on = false; }
+    if (held && runOK()) {
+      stepMode = 'run'; run0.on = true;
+      if (bHeld) { bRanAt = performance.now(); if (bUndo) { S.run.surv.fx.sneak = S.run.surv.fx.sneak ? 0 : 1; } }
+    } else { stepMode = sneakOn() || botB ? 'sneak' : 'walk'; run0.on = false; }
+    bUndo = false;
     return true;
   }
   // running into a wall: a fall can turn your ankle, and very rarely break your arm (spec 003, 12)
@@ -1198,6 +1210,7 @@
       if (k === 'start') { mapMenu = 'menu'; menuSt.sel = 0; mv.held = []; return; }
       if (k === 'select') { U.toast("No one's with you."); return; }
       if (k === 'a' && !me.mv) { act(); return; }
+      if (k === 'b') { bPress(); return; }
       // L opens the bag and R the map; both stop the clock (spec 002, 8 and 12)
       if (k === 'l') { mv.held = []; go('bag', 'bag'); return; }
       if (k === 'r') { mv.held = []; packSeen(); go('mapscr', 'section'); return; }
@@ -1503,12 +1516,13 @@
         // stand on a tile (inside a place, or outside with inside = -1), charging 1 minute a step for steps taken
         at: function (inside, x, y, steps) { var t = S.run.town; t.inside = inside; StudioMove.place(me, x, y, 'up'); t.x = x; t.y = y; if (steps) pass(steps * (slow() ? 2 : 1)); lookAround(); save(); },
         face: function (dir) { me.dir = dir; S.run.town.dir = dir; },
-        // one real step, as the D-pad makes it (b: as if B were held: sneak, or run with one of them close)
+        // one real step, as the D-pad makes it (b true: as if B were held, so run with one of them close, else sneak;
+        // b 'sneak': sneak)
         step: function (dir, b) {
           var d = StudioMove.DIRS[dir], x = me.x + d[0], y = me.y + d[1], p = here(), W0 = p ? p.inside.W : 60, H0 = p ? p.inside.H : 60;
           me.dir = dir; S.run.town.dir = dir;
           if (x < 0 || y < 0 || x >= W0 || y >= H0 || !openAt(x, y)) return false;
-          botB = !!b; var ok = stepOK(x, y); botB = false; if (!ok) return false;
+          botB = b === true ? true : b ? 'sneak' : false; var ok = stepOK(x, y); botB = false; if (!ok) return false;
           StudioMove.place(me, x, y, dir); arrive(); return true;
         },
         a: function () { act(); }, enter: function (pi) { enter(pi); save(); }, leave: function () { leave(); save(); }, travel: function (to, bike) { var ex = sec().exits.filter(function (e) { return e.to === to; })[0]; StudioMove.place(me, ex.x, ex.y0, ex.dir); travel(ex, bike ? 60 : 180, bike); },

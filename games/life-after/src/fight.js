@@ -61,7 +61,7 @@
     function openOut(S, x, y) { return LAT.passOut(S, x, y) && !S.doorAt[y * 60 + x] && !S.spotAt[y * 60 + x]; }
     function openIn(ins, x, y) { return LAT.passIn(ins, x, y) && !ins.spotAt[y * ins.W + x] && !(ins.exit.x === x && ins.exit.y === y); }
     function place(sec, away) {
-      var S = C.town()[sec], r = StudioSeed.stream(StudioSeed.hash(run().seed + ':zeds:' + sec)), list = [], n = 40 + r.int(11);
+      var S = C.town()[sec], r = StudioSeed.stream(StudioSeed.hash(run().seed + ':zeds:' + sec)), list = [], n = 25 + r.int(6);
       var taken = {}, wake = sec === 'houses' ? C.town().houses.wake.place : -1;
       var far = function (x, y, inn) { if (!away || away.sec !== sec) return true; var a = secPos(sec, away.in, away.x, away.y), b = secPos(sec, inn, x, y); return dist(a[0], a[1], b[0], b[1]) >= 10 && !(inn >= 0 && inn === away.in); };
       // about a third stand still indoors by day and come out at dusk
