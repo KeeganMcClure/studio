@@ -420,7 +420,10 @@ const BOARD={
  stickyMore:['MORE ON','THE WAY.','—BH'],  // a season with no data file yet (spec 009, step 5)
  // Big Hat's note for each season (spec 024, step 3): the first line on a new board, then the next one each time a
  // regular case closes, staying on the last. Jokes about the office, never hints about the story.
- seasonNotes:{1:[['NOBODY','TOUCH MY','CRULLERS.','—BH'],['I COUNT','THE','CRULLERS.','—BH'],['ONE IS','MISSING.','—BH'],['SOMEBODY','TOUCHED MY','CRULLERS.','—BH']]},
+ seasonNotes:{1:[['NOBODY','TOUCH MY','CRULLERS.','—BH'],['I COUNT','THE','CRULLERS.','—BH'],['ONE IS','MISSING.','—BH'],['SOMEBODY','TOUCHED MY','CRULLERS.','—BH']],
+  2:[['NEW CORK.','NEW YEAR.','—BH'],['WHO PINNED','THAT UP?','—BH'],['WHO KEEPS','PINNING','THESE UP?','—BH'],['I DIDN\'T','PIN THAT.','—BH']]},
+ // the words on Season 2's season pieces (spec 024, step 8), from Chambers' public-domain play only
+ s2Pieces:{admit:['ADMIT','ONE'],bill:['THE KING','IN YELLOW'],act1:'ACT I',act2:'ACT II'},
  lantern:'LANTERN',finale:'FINALE',tiedTo:'TIED TO',empty:'No cases pinned yet.',devQ:'Dev menu.',devPin:'Dev: pin {n} now',devClose:'Close',devNone:'NO AGENCY CASE TO PIN',agencyPlace:'AGENCY CASE',finalePlace:'SEASON FINALE',files:'{n} files',file1:'1 file',closedFiles:'CLOSED FILES',
  endTitle:'SEASON {n} CLOSED',endRegular:'Cases closed',endAgency:'Agency cases',endLost:'Agents lost',endStep:'Overstepping',endKeys:'A: next season',
  // New game with a closed case (Skills and menus, Quality of life: Confirm what sticks)

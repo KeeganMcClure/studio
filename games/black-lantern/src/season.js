@@ -117,9 +117,11 @@ function caseTies(s,id){return StudioMarks.ties(s.marks,marksOf(caseById(id)).re
 function clueFromMark(markId,clueId,text){const by=markFrom(markId);if(!by)return false;clue(clueId,text,by);return true}
 function itemFromMark(markId,k){const by=markFrom(markId);if(!by||G.fs.pack.some(it=>it.k===k&&it.from===by))return false;G.fs.pack.push(newItem(k,{from:by}));return true}
 // the build check (spec 025, step 7): each season's cases and marks list
+// A case whose part A is built but not its part B (marks.partB: its sets and reads come with its story, spec 025 step 7)
+// isn't held to a regular case's two reads yet; everything else about its marks is still checked.
 function seasonMarkProblems(){const out=[];
  for(const key in SEASONS){const d=SEASONS[key],ids=[...(d.regular||[]),...(d.agency||[]).map(a=>a.id)].filter(id=>caseById(id));
-  const jobs=ids.map(id=>{const M=marksOf(caseById(id));return{id,regular:(d.regular||[]).includes(id),sets:M.sets.map(x=>x.id),reads:M.reads}});
+  const jobs=ids.map(id=>{const c=caseById(id),M=marksOf(c);return{id,regular:(d.regular||[]).includes(id)&&!(c.marks&&c.marks.partB),sets:M.sets.map(x=>x.id),reads:M.reads}});
   if(!jobs.some(j=>j.sets.length||j.reads.length)&&!d.marks)continue;  // a season with no marks (Season 1)
   StudioMarks.check(jobs,Array.isArray(d.marks)?d.marks:null).forEach(p=>out.push(`season ${key}: ${p}`))}
  return out}

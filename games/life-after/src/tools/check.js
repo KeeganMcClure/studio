@@ -15,6 +15,9 @@
 //      and the grid at every size with the biggest bag
 //   6c. the Notebook (spec 002, 11): Start → Notebook, scrolling, the Recipes page, L/R and tap, the clock stopped
 //   6d. the Map screen (spec 002, 2 and 12): seen places only, picking and marks, the road map, the trip question
+//   6e. part C (spec 003, Done when; tools/check-c.js): one shambler easy, two a fight, four run; sneaking by day and the
+//      flashlight at night; a gunshot's reach; a bite that turns; the death screen; the fight screen at every size and
+//      SAN level (dist/fight-*.png); the tuning check, 20 bot runs per preset on 3 seeds (dist/bot-runs.txt)
 //   5. the contact sheet: every survivor sprite in every frame and every portrait mood, in one image
 //      (art-style.md, Animation: Keegan reviews the sheet), saved as dist/contact-sheet.png
 // Still needs a person: playing it on the phone, text and typos, the look side by side with the mockups.
@@ -36,6 +39,8 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
   const browser = await chromium.launch();
   async function fresh(o = {}) {
     const ctx = await browser.newContext({ viewport: { width: o.w || 375, height: o.h || 667 }, hasTouch: true });
+    // parts A and B are checked without the dead (no zombies placed); part C's checks pass zeds: true
+    if (!o.zeds) await ctx.addInitScript(() => { window.LA_PEACE = 1; });
     if (o.init) await ctx.addInitScript(o.init);
     const page = await ctx.newPage(), errors = [];
     page.on('pageerror', e => errors.push('page error: ' + e.message));
@@ -384,7 +389,9 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         return null;
       };
       const unlock = li => { for (let k = 0; k < 4 && !run().town.locks[S.locks[li].id]; k++) { A.lockMenu(li); const q = t.ask(); (q.choices.find(c => /^Use/.test(c.label)) || q.choices.find(c => /^Pick/.test(c.label) && k < 2) || q.choices.find(c => /^Force|^Kick/.test(c.label)) || q.choices[0]).run(); } };
-      const night = () => { if (t.darkness() > 0.5) { const c = run().clock; const to = c.min < 360 ? 360 - c.min : 1440 - c.min + 360; t.pass(to); } };
+      // this week checks looting, not staying alive (part C's bot runs check that): needs are topped up as it goes
+      const fed = () => { const n = run().surv.needs; n.hunger = n.sleep = n.health = n.san = 100; run().surv.wounds = []; run().surv.inf = null; };
+      const night = () => { fed(); if (t.darkness() > 0.5) { const c = run().clock; const to = c.min < 360 ? 360 - c.min : 1440 - c.min + 360; t.pass(to); } };
       // leave the wake house first, then go round the places nearest first
       const first = t.S().run.town.inside;
       const todo = S.places.map((p, i) => i);
@@ -481,11 +488,11 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       R.light(find('torch')); if (!run().town.torch) out.push('the torch did not light');
       t.pass(121); if (run().town.torch || find('torch')) out.push('the torch did not burn out after 2 hours');
       // the nail bat: the bat goes, the nail bat comes in its place (and in hand if the bat was)
-      R.equip(find('bat')); t.give({ id: 'hammer', n: 1 }); RP.make(LAI.RECIPES.find(x => x.id === 'nailBat'));
-      if (find('bat') || !find('nailbat') || !find('nailbat').hand || !find('hammer')) out.push('the nail bat recipe went wrong');
-      // a weapon fix puts 2 wear marks back
+      R.equip(find('bat')); t.give({ id: 'hammer', n: 1 }); t.give({ id: 'nails', n: 6 }); RP.make(LAI.RECIPES.find(x => x.id === 'nailBat'));
+      if (find('bat') || !find('nailbat') || !find('nailbat').hand || !find('hammer') || t.C.count('nails') !== 2) out.push('the nail bat recipe went wrong');
+      // a weapon fix puts back 30% of the full wear (spec 003, 5): 40 → 70
       find('nailbat').w = 40; t.give({ id: 'ducttape', n: 1 }); run().surv.recipes.push('weaponFix'); RP.make(LAI.RECIPES.find(x => x.id === 'weaponFix'));
-      if (find('nailbat').w !== 90 || find('ducttape')) out.push('the weapon fix left wear at ' + find('nailbat').w);
+      if (find('nailbat').w !== 70 || find('ducttape')) out.push('the weapon fix left wear at ' + find('nailbat').w);
       // the flashlight turns on in the bag and off again
       t.give({ id: 'flashlight', n: 1, charge: 480 }); R.light(find('flashlight')); const on = run().town.flash; R.light(find('flashlight'));
       if (!on || run().town.flash) out.push('the bag did not turn the flashlight on and off');
@@ -683,6 +690,10 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report(`${w} x ${h}: the Map screen and the road map (dist/mapscreen-${w}x${h}.png, roadmap-${w}x${h}.png)`, [...probs, ...errors]);
     await ctx.close();
   }
+
+  // 6e. part C (spec 003, Done when): fights, sneaking, a gunshot, a bite, death, the fight screen at every size and
+  //     SAN level, and the tuning check's bot runs (tools/check-c.js)
+  await require('./check-c.js')({ browser, fresh, report, SIZES, TEMPLATES, dist: path.join(__dirname, '..', 'dist') });
 
   // 7. day and night at every size, side by side: screenshots for the look check, and a readability check
   for (const [w, h] of SIZES) {
