@@ -58,10 +58,11 @@ function say(name,text,o={}){
  if(G.cut&&G.cut.skip){if(!o.keep){text=fmt(text);logLine(name,text);return Promise.resolve()}G.cut.skip=false}
  return new Promise(res=>{
   if(dlg)clearTimeout(dlg.to);
-  text=fmt(text);logLine(name,text);
+  text=fmt(text);if(!o.nolog)logLine(name,text);
   if(o.auto&&Bt&&fastOn())o.auto=Math.round(o.auto*.5);
   dlg={res,text,done:false,keep:o.keep,auto:o.auto};
   box={name:name||'',text,typed:0,more:false,as:!name&&o.as||''};
+ if(o.garble){box.real=text;box.text=StudioShift.garble(text,text.length)}  // a garbled line types wrong and settles before it finishes (spec 026)
   if(o.instant||o.keep&&o.instant!==false&&Bt){finishType();return}
   typeNext(dlg);
  });
@@ -69,11 +70,14 @@ function say(name,text,o={}){
 // typewriter at the Library's timing: one letter per letterMs, longer stops after . ! ? and , ; :
 function typeNext(d){
  if(dlg!==d||d.done)return;
- box.typed++;if(box.typed>=d.text.length){finishType();return}
+ box.typed++;if(box.real&&box.typed>=d.text.length*.6){box.text=box.real;box.real=null}if(box.typed>=d.text.length){finishType();return}
  const T=BLD.TIMING,ch=d.text[box.typed-1],nx=d.text[box.typed];
  d.to=setTimeout(()=>typeNext(d),T.letterMs+(/[.!?]/.test(ch)&&!/[.!?]/.test(nx)?T.stopMs:/[,;:]/.test(ch)?T.commaMs:0));
 }
-function finishType(){const d=dlg;clearTimeout(d.to);d.done=true;box.typed=d.text.length;
+// a fast second tap (under 200 ms) after a line finishes showing is ignored, so a double tap never closes a line unread
+// or picks a question's answer before its list is seen (bug sweep, Dec 2, 2026)
+let shownAt=0;const TAP_GUARD=200;
+function finishType(){const d=dlg;clearTimeout(d.to);d.done=true;box.typed=d.text.length;shownAt=performance.now();if(box.real){box.text=box.real;box.real=null}
  if(d.keep){dlg=null;d.res()}else{box.more=true;if(d.auto)d.to=setTimeout(()=>{if(dlg===d)closeDlg()},d.auto)}}
 function closeDlg(){const d=dlg;dlg=null;clearTimeout(d.to);box=null;d.res()}
 function hideTB(){box=null}
@@ -119,7 +123,7 @@ function renderMenu(){const m=menu;if(!m)return;
  if(m.onSel)m.onSel(m.sel);posMenu();const on=menuEl.querySelector('.gi.on');if(on)on.scrollIntoView({block:'nearest'})}
 function posMenu(){if(menuEl.hidden)return;let b=6;const bx=dhost.querySelector('.bld'),tab=bx&&bx.querySelector('.bld-tab');
  if(G.mode==='battle'&&!hud.hidden)b=hud.offsetHeight+8;else if(bx)b=bx.offsetHeight+(tab?tab.offsetHeight:0)+10;menuEl.style.bottom=b+'px'}
-function choose(items,o={}){if(G.cut)G.cut.skip=false;const first=Math.max(0,items.findIndex(it=>!(it&&it.dis)));return new Promise(res=>{menu={items,sel:o.sel??first,res,cancel:o.cancel,title:o.title,desc:o.desc,onSel:o.onSel,inBox:o.inBox};renderMenu()})}
+function choose(items,o={}){if(G.cut)G.cut.skip=false;const first=Math.max(0,items.findIndex(it=>!(it&&it.dis)));return new Promise(res=>{menu={items,sel:o.sel??first,res,cancel:o.cancel,pause:!!o.pause,title:o.title,desc:o.desc,onSel:o.onSel,inBox:o.inBox};renderMenu()})}
 function closeMenu(v){const m=menu;menu=null;menuEl.hidden=true;StudioMenu.unlock(menuEl);if(m.inBox&&box){box.choices=null;box.dis=null}if(Bt)Bt.hover=-1;m.res(v)}
 // ask(name, text, opts, o): a question in the dialog box. o.sel starts the cursor on that row (a negative number counts
 // from the end). A point of no return (studio-bible/play.md) passes NOT_YET, so the cursor starts on its last row, Not
@@ -149,7 +153,7 @@ function passable(x,y){const M=G.M;if(x<0||y<0||x>=M.w||y>=M.h)return false;if(B
 // a case's maps come from its registerCase({maps}); Still Harvest's (and the Dev test season's stand-ins) are its MAPS
 const mapsOf=()=>{const c=caseById(G.case);return c&&c.maps||MAPS};
 function goMap(name,x,y,dir,o={}){hud.hidden=true;gEl.classList.remove('battle');if(G.fs&&G.map&&G.map!==name&&!o.restore)G.fs.area=1;G.map=name;G.M=mapsOf()[name]();StudioMove.place(G,x,y,dir);
- banner(G.M.name);}
+ banner(G.M.name);if(!o.restore&&typeof shiftArea==='function')shiftArea();}
 function update(){
  if(G.mode!=='world')return;
  if(!G.busy&&!dlg&&!menu&&!PM&&!SCR&&!G.mv&&fieldDue()){held=[];run(fieldTick);return}  // area-change ticks (field.js)
@@ -244,7 +248,7 @@ function drawMapHud(camx,camy,night){
  // card: face, name, HP numbers and bar, WP · SAN (SAN pink below 40)
  const cw=94,ch=30;let x=3,y=3;if(overlaps(me,[x,y,cw,ch]))y=VH-ch-3;  // never over the lead
  pBox(x,y,cw,ch,PC.navy,PC.cream);pBox(x+3,y+3,20,20,PC.plum,PC.mus);cx.drawImage(headOf(L.a),x+5,y+5);
- const hp=`${L.hp}/${L.mhp}`;pT(pFit(L.name.toUpperCase(),cw-30-pW(hp,13),13),x+26,y+1,PC.gold,13);pT(hp,x+cw-4-pW(hp,13),y+1,PC.cream,13);
+ const hp=`${L.hp}/${L.mhp}`;pT(pFit(garbled(L.name.toUpperCase()),cw-30-pW(hp,13),13),x+26,y+1,PC.gold,13);pT(hp,x+cw-4-pW(hp,13),y+1,PC.cream,13);
  pT(MH.hp,x+26,y+9,PC.lav,11);pBar(x+26+pW(MH.hp,11)+2,y+12,cw-32-pW(MH.hp,11),L.hp/L.mhp,PC.green);
  const wp=`${MH.wp} ${L.wp} · `;pT(wp,x+26,y+18,PC.lav,12);pT(`${MH.san} ${L.san}`,x+26+pW(wp,12),y+18,L.san<LOOK.lowSan?PC.pink:PC.lav,12);
  drawLeadIcons(x,y,cw,ch);  // status icons and the low-health pulse (field.js)
@@ -442,7 +446,9 @@ async function gameOver(){
  const L=lead();
  await say('',L&&L.san<=0?caseWord('gameOverSan'):'Agent {code} doesn\'t get up. The lantern goes out.');
  const r=await ask('','The file stays open.',['Retry from checkpoint','Quit to title']);
- if(r===0){await fade(1);restore(G.cp);await fade(0)}else quit();
+ if(r===0){await fade(1);G.cp=dropDue(G.cp);restore(G.cp);await fade(0)}
+ // Quit keeps the last checkpoint as it was: saving now would keep a lost fight's team alive at 1 HP (bug sweep, Dec 2)
+ else{G.cp=dropDue(G.cp);store.set(B.key('game'),G.cp);leave();B.goto('title');B.render()}
 }
 
 // ================= SAVE / FLOW =================
@@ -461,6 +467,19 @@ function restore(s){const o=JSON.parse(s);G.case=o.case||(CASES[0]&&CASES[0].id)
 function enter(){G.active=true;scr.classList.add('gaming');fit();cancelAnimationFrame(raf);clock.reset();raf=requestAnimationFrame(loop)}
 function leave(){G.active=false;PM=null;CB=null;SCR=null;cancelAnimationFrame(raf);scr.classList.remove('gaming','glitch');scr.style.filter='';$('#vig').style.opacity=0;box=null;boxKey='';dhost.replaceChildren();menuEl.hidden=true;hud.hidden=true;if(dlg)clearTimeout(dlg.to);dlg=null;menu=null;Bt=null;held=[];G.cut=null}
 function quit(){checkpoint();leave();B.goto('title');B.render()}
+// Save on close (bible, Systems → Saving: "autosaves at checkpoints and on close"). When the page is hidden or closed
+// (swiped away, locked, Home), the game saves like the map menu's Save row, but only when it's at rest: walking the map
+// with nothing open, or sitting on the map menu's list. Mid-dialog, mid-roll, mid-fight or mid-scene the last checkpoint
+// stands, so nothing half-done is saved and nothing can double (bug sweep, Dec 2, 2026).
+function atRest(){
+ if(!G.active||G.mode!=='world'||!G.M||G.mv||dlg||PM||SCR||Bt||CB||G.cut||G.db)return false;
+ if(typeof fieldDue==='function'&&fieldDue())return false;
+ if(menu)return !!(menu.pause&&G.busy===1);  // the map menu's own list, opened from the walk
+ return !G.busy;
+}
+function saveOnClose(){try{if(atRest())checkpoint()}catch(e){console.error(e)}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveOnClose()});
+window.addEventListener('pagehide',saveOnClose);
 // The end of a case (spec 004, step 5; spec 007): the case is stamped closed in bl.season and the case board opens with
 // the CLOSED stamp landing on its card. A case passes its ending label (spec 006 C6: clean, costly, worst...) and the
 // facts the debrief used; both save with the case in bl.season. The debrief (debrief.js) calls this as its last step.
@@ -501,9 +520,10 @@ function resume(){const s=store.get(B.key('game'),null);if(!s)return false;
  try{restore(s)}catch(e){console.warn('Checkpoint would not open:',e);leave();B.goto('title');B.render();B.toast('CHECKPOINT WON\'T OPEN');return false}
  G.cp=s;
  if(G.db){run(runDebrief);return true}  // the debrief picks up at the same step (debrief.js)
+ if(G.fs&&G.fs.dueLoss&&G.fs.dueLoss.length){run(playDueLosses);return true}  // an agent lost in a fight the game closed during (field.js dueLoss)
  // Last time (Quality of life): one box with where you were and the Case file's Next goal
  const c=caseById(G.case),nx=c&&c.next?c.next():'';
- run(()=>say('',fillT(MMW.lastTime,{m:G.M.name})+(nx?'\n'+fillT(MMW.lastNext,{g:nx}):'')));
+ run(()=>say('',fillT(MMW.lastTime,{m:G.M.name})+(nx?'\n'+fillT(MMW.lastNext,{g:nx}):''),{nolog:true}));  // not logged: each Continue would push a real line out of the Log
  return true}
 
 // ================= PAUSE =================
@@ -515,7 +535,8 @@ function input(k){
  if(CB&&!dlg&&!menu){boardPress(k);return}  // the board's own scenes (an agency unlock, the season end) use the dialog box
  // B in a cutscene already seen skips the rest of its lines (Skip replays, cut above)
  if(k==='b'&&G.cut&&G.cut.seen&&!menu){G.cut.skip=true;if(dlg)closeDlg();return}
- if(dlg){if(k==='a'||k==='b'){if(!dlg.done)finishType();else closeDlg()}return}
+ if(dlg){if(k==='a'||k==='b'){if(!dlg.done)finishType();else if(performance.now()-shownAt>=TAP_GUARD)closeDlg()}return}
+ if(menu&&(k==='a'||k==='b')&&menu.inBox&&performance.now()-shownAt<TAP_GUARD)return;
  if(menu){const n=menu.items.length;
   if(k==='up'){menu.sel=(menu.sel-1+n)%n;renderMenu()}
   else if(k==='down'){menu.sel=(menu.sel+1)%n;renderMenu()}
@@ -538,5 +559,5 @@ menuEl.addEventListener('click',e=>{const el=e.target.closest('.gi');if(!el||!me
 window.addEventListener('load',()=>{if(window.Studio&&Studio.continued&&!G.active)resume()});
 window.BLG={start,resume,input,hold,recruitBuilt:a=>recruitBuilt(a),get active(){return G.active},
  board:o=>board(Object.assign({stamp:o&&o.from==='finish'?B.S.stampCase:null},o)),seasonClosed:()=>seasonClosed(),seasonNo:()=>loadSeason().season,newSeason:()=>newSeason(),_t:{hp:(i,n)=>{party[i].hp=n},status:(i,k)=>{const m=party[i];m.st=m.st||[];if(!m.st.includes(k))m.st.push(k)},
- box:()=>box&&box.text||"",skipBox:()=>{if(dlg){if(!dlg.done)finishType();if(dlg)closeDlg()}},hot:h=>run(()=>hotspot(h,'test')),run:fn=>run(()=>fn({party,G,lead,horror,trigger,addStatus,pickup,loseAgent,say})),scr:()=>SCR&&SCR.kind,lead:()=>G.lead|0,fight:t=>run(async()=>{const r=await battle(t);if(r==='lose')await gameOver()}),go:(m,x,y)=>goMap(m,x,y,'right'),G:()=>G,party:()=>party,boss:()=>run(bossIntro),finish:()=>finish(),board:()=>CB,
+ atRest:()=>atRest(),saveOnClose:()=>saveOnClose(),box:()=>box&&box.text||"",skipBox:()=>{if(dlg){if(!dlg.done)finishType();if(dlg)closeDlg()}},hot:h=>run(()=>hotspot(h,'test')),run:fn=>run(()=>fn({party,G,lead,horror,trigger,addStatus,pickup,loseAgent,say})),scr:()=>SCR&&SCR.kind,lead:()=>G.lead|0,fight:t=>run(async()=>{const r=await battle(t);if(r==='lose')await gameOver()}),go:(m,x,y)=>goMap(m,x,y,'right'),G:()=>G,party:()=>party,boss:()=>run(bossIntro),finish:()=>finish(),board:()=>CB,
  bt:()=>Bt?{ui:Bt.ui?Bt.ui.kind:null,sel:Bt.ui?Bt.ui.sel:null,rows:Bt.ui&&Bt.ui.rows?Bt.ui.rows.map(r=>r.label+(r.dis?'*':'')):null,round:Bt.round,msg:Bt.msg,en:Bt.en.map(e=>[e.name,e.hp,e.dead||e.gone]),party:party.map(m=>[m.name,m.hp,m.wp,m.san,!!m.ko,!!m.dead])}:null}};

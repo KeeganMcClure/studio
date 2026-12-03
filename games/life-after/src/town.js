@@ -253,7 +253,7 @@
     closet: [['backpack', 1], ['fannypack', 1], ['duffel', 0.6], ['rags', 2], ['golfclub', 1], ['bat', 0.8], ['hockey', 0.8], ['flashlight', 1], ['photo', 1], ['cards', 0.6], ['mixtape', 1], ['magFixer', 0.4], ['magPrepper', 0.4], ['boombox', 0.3], ['revolver', 0.12]],
     nightstand: [['batteriesD', 1], ['batteriesAA', 1], ['painkillers', 1], ['photo', 1.5], ['cigarettes', 1], ['pills', 0.8], ['flashlight', 1], ['mixtape', 0.6], ['cassette', 0.5], ['drawing', 1], ['revolverAmmo', 0.4], ['pistolAmmo', 0.3], ['pistol', 0.1], ['pocketpixel', 0.3]],
     dresser: [['rags', 2], ['photo', 1], ['cards', 1], ['cigarettes', 0.6], ['whiskey', 0.4], ['drawing', 0.8]],
-    workbench: [['hammer', 2], ['ducttape', 2], ['rope', 2], ['crowbar', 1], ['hatchet', 1], ['lockpicks', 0.1], ['snare', 0.5], ['wood', 2], ['gasoline', 1], ['batteriesD', 1], ['flashlight', 0.8], ['magFixer', 0.4]],
+    workbench: [['hammer', 2], ['nails', 2], ['ducttape', 2], ['rope', 2], ['crowbar', 1], ['hatchet', 1], ['lockpicks', 0.1], ['snare', 0.5], ['wood', 2], ['gasoline', 1], ['batteriesD', 1], ['flashlight', 0.8], ['magFixer', 0.4]],
     gshelf: [['wood', 2], ['gasoline', 1.5], ['rope', 1], ['cans', 2], ['seeds', 1], ['shovel', 1], ['fireaxe', 0.15], ['machete', 0.4], ['pipe', 1], ['batteriesD', 1], ['radio', 0.5], ['rifleAmmo', 0.3], ['rifle', 0.08]],
     trunk: [['firstaid', 1], ['rope', 1], ['gasoline', 1], ['duffel', 0.3], ['crowbar', 0.5], ['bat', 0.5], ['water', 1.2], ['jerky', 1], ['beans', 0.6], ['flashlight', 0.6], ['rags', 1], ['roadmap', 0.3]],
     glovebox: [['roadmap', 1], ['flashlight', 0.8], ['batteriesD', 0.6], ['cigarettes', 1], ['lighter', 1], ['painkillers', 0.6], ['mixtape', 1], ['pistolAmmo', 0.2], ['chocolate', 0.6]],
@@ -263,7 +263,7 @@
     register: [['cigarettes', 1], ['lighter', 1], ['batteriesAA', 0.5], ['chocolate', 1], ['cards', 0.3]],
     backroom: [['water', 2], ['soda', 1], ['rags', 1], ['cans', 1], ['flashlight', 0.5], ['ducttape', 1], ['firstaid', 0.5], ['cereal', 0.5], ['beans', 1]],
     barnFood: [['beans', 3], ['ravioli', 3], ['cereal', 2], ['water', 2], ['soda', 1], ['chocolate', 1]],
-    barnHard: [['hammer', 1], ['ducttape', 2], ['rope', 2], ['crowbar', 1], ['batteriesD', 2], ['flashlight', 1], ['lighter', 1], ['snare', 1], ['seeds', 1], ['wood', 1], ['canopener', 1], ['fireaxe', 0.4], ['machete', 0.4], ['shovel', 0.5]],
+    barnHard: [['hammer', 1], ['nails', 2], ['ducttape', 2], ['rope', 2], ['crowbar', 1], ['batteriesD', 2], ['flashlight', 1], ['lighter', 1], ['snare', 1], ['seeds', 1], ['wood', 1], ['canopener', 1], ['fireaxe', 0.4], ['machete', 0.4], ['shovel', 0.5]],
     barnPharm: [['bandage', 2], ['alcohol', 2], ['painkillers', 2], ['firstaid', 1], ['pills', 0.5], ['splint', 0.3]],
     barnGoods: [['backpack', 1.5], ['fannypack', 1.5], ['duffel', 1], ['hikingpack', 0.2], ['boombox', 0.6], ['cassette', 0.6], ['pocketpixel', 0.6], ['vhs', 1], ['rags', 1], ['batteriesAA', 1]],
     motelCloset: [['backpack', 0.6], ['duffel', 0.4], ['rags', 1], ['bandage', 0.6], ['cigarettes', 0.5]],
@@ -287,7 +287,7 @@
     officeDesk: [['photo', 1], ['lighter', 1], ['painkillers', 0.6], ['whiskey', 0.3], ['cigarettes', 0.3], ['batteriesD', 0.5]],
     churchPantry: [['beans', 3], ['ravioli', 3], ['cereal', 2], ['water', 2], ['canopener', 0.5]],
     shedShelf: [['shovel', 1], ['rope', 1], ['gasoline', 1], ['seeds', 1], ['wood', 1]],
-    shedBench: [['hammer', 1], ['wood', 1], ['snare', 0.6], ['ducttape', 0.6], ['hatchet', 0.5]],
+    shedBench: [['hammer', 1], ['nails', 1.5], ['wood', 1], ['snare', 0.6], ['ducttape', 0.6], ['hatchet', 0.5]],
     gunCounter: [], pawnCase: [], axeCase: []
   };
   // spots that can take more food if a section comes up short (spec 002, 6, How much food)
@@ -295,7 +295,7 @@
 
   World.prototype.item = function (r, id, S) {
     var d = I[id], it = { id: id, n: 1 };
-    if (d.kind === 'ammo') { var b = d.box, n = b[0] + r.int(b[1] - b[0] + 1); n = Math.round(n * (this.preset === 'gentle' ? 1.5 : this.preset === 'harsh' ? 0.5 : 1)); it.n = Math.max(1, n); }
+    if (d.box) { var b = d.box, n = b[0] + r.int(b[1] - b[0] + 1); if (d.kind === 'ammo') n = Math.round(n * (this.preset === 'gentle' ? 1.5 : this.preset === 'harsh' ? 0.5 : 1)); it.n = Math.max(1, n); }
     if (d.kind === 'weapon' && !d.gun || d.kind === 'tool' && (d.force || id === 'hatchet')) it.w = 35 + r.int(66);
     if (id === 'flashlight') it.charge = r.int(3) ? 60 * (1 + r.int(8)) : 0;
     return it;

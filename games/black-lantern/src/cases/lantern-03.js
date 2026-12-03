@@ -332,7 +332,7 @@ const hiddenList=()=>{const s=loadSeason();return Array.isArray(s.hidden)?s.hidd
 // the boss's HP cut (Combat numbers: 10–15% each, at most 40% in all): the out-tray burned −10, her page −8 (or his
 // name given away −6), and the
 // season's own cut (−2 per kept page or hidden item, up to −8; −4 more if the forged page burned in LANTERN 02)
-const CUT={burn:10,page:8,name:6,each:2,arcMax:8,agnes:4,max:31};
+const CUT={burn:10,page:8,name:8,each:2,arcMax:7,agnes:4,max:31};  // each cut 10–15% of 78 (bible, Combat → Bosses; bug sweep, Dec 2)
 function arcCut(){const T=tally();return Math.min(CUT.arcMax,CUT.each*((T.kept|0)+(T.hidden|0)))+(T.arc&&T.arc.agnes==='burn'?CUT.agnes:0)}
 // every 2 hidden items add one more Internal Security roamer in the stacks (at most 2 more)
 const extraRoamers=()=>Math.min(2,Math.floor((tally().hidden|0)/2));

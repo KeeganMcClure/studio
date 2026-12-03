@@ -31,3 +31,38 @@
   regular:['test-a','test-b','test-c'],agency:[{id:caseById('lantern-01')?'lantern-01':'test-l1',at:1},{id:'test-l2',at:2,finale:true}],  // a built first agency case stands in for test-l1, so its real unlock can be tried (spec 014)
   text:{unlock:{'lantern-01':(SEASONS[1]&&SEASONS[1].text.unlock['lantern-01'])||[],'test-l1':['Test agency case. It pins on now.'],'test-l2':['Test finale. It pins on now.']},end:['Test season over.']}});
 })();
+
+// Reality shifts (spec 026): STAND-IN SHIFTS, a Dev-only case that uses all six tools, never shipped to Release.
+// The south road out of town is a wrong door into a hallway that loops (a crack in the wall breaks it, or it breaks on
+// its own on lap 3); coming back, the town has changed; a bell rings before its time and settles later in the Log;
+// waiting at the sign loses time into night; and the lead's name and one of Big Hat's lines garble, then settle.
+(function(){
+ const SX={
+  town:()=>{const M=MAPS.town(),b=mapState('town')==='b',F=G.flags;
+   M.npcs=[];M.light=F.shiftNight?'night':'dusk';M.bg=b?'town-shifted':'town';M.name=b?'MARROW CREEK?':'MARROW CREEK';
+   if(b)[[24,13],[25,13],[26,13],[24,14],[26,14]].forEach(([x,y])=>M.g[y][x]='T');  // a stand of trees where there was none
+   M.O={'12,17':{id:'shiftSign',name:'SIGN',look:async()=>{
+     if(b&&settleScene('bell','DUSK'))await say('','The church bell rings three times. You\'ve heard this exact sound before.');
+     else await say('',b?'WELCOME TO MARROW CREEK. The paint is fresh. It was peeling an hour ago.':'WELCOME TO MARROW CREEK.')},
+    opts:()=>F.shiftNight?[]:[{label:'Wait for dark',run:()=>lostTime(async()=>{F.shiftNight=1;goMap(G.map,G.x,G.y,G.dir,{restore:true})},'It\'s night. Nobody saw you go. Nothing in town has closed.')}],used:()=>!!F.shiftNight}};
+   M.warps=shiftWarps('town');return M},
+  hall:()=>{const W=14,H=7,g=mk(W,H,'.');rect(g,0,0,W,1,'T');rect(g,0,H-1,W,1,'T');rect(g,0,0,1,H,'T');rect(g,W-1,0,1,H,'T');rect(g,0,3,W,1,',');
+   const O={'7,2':{id:'crack',name:'CRACK',look:'A crack in the hedge wall. Light on the other side that isn\'t the same light as here.',
+    opts:()=>StudioShift.broken(G.fs.shift,'hall')?[]:[{use:'sweep',ok:async()=>{await say('','Behind the crack: the town, close enough to touch. The loop is broken.');breakLoop('hall')},fail:()=>say('','Just hedge.')}],used:()=>StudioShift.broken(G.fs.shift,'hall')}};
+   return{name:'THE LONG HEDGE',w:W,h:H,g,O,npcs:[],warps:shiftWarps('hall'),light:'dusk',art:SHA,bg:'hall'}}};
+ registerCase({id:'test-shift',card:{file:94,title:'STAND-IN SHIFTS',town:'TESTVILLE',place:'DEV ONLY · TEST SEASON',hook:['Every reality shift tool, on stand-in maps.','South out of town. Start, Dev: finish case.'],pin:'#c8a850'},
+  maps:SX,marks:{reads:['test.a-clean','test.b-kept']},
+  shifts:{states:{town:['a','b']},hub:'town',goals:['town'],garble:true,
+   exits:{town:{'14,19':{to:'hall',x:1,y:3,dir:'right',wrong:true,notice:'hall',garble:true},'15,19':{to:'hall',x:1,y:3,dir:'right',wrong:true,notice:'hall',garble:true}},
+    hall:{'0,3':{back:true,to:'town',x:14,y:17,dir:'up',shift:['town','b'],notice:'town'},
+     '13,3':{loop:'hall',to:'hall',x:1,y:3,dir:'right',lapLine:'The hedge again. The same crack in it. You\'ve come round.',out:{to:'town',x:14,y:2,dir:'down',shift:['town','b']}}}}},
+  opening:async()=>{await bigHatScene(async()=>{await say('BIG HAT','Stand-in shifts. Head south out of town and see what holds still.');
+    await sayGarbled('BIG HAT','Names won\'t sit right for you in there. Mine included.')});
+   G.mode='world';goMap('town',14,16,'down');
+   await earlyScene('bell',()=>say('','A church bell rings three times. Nobody in town looks up.'));
+   checkpoint();await fade(0)},
+  next:()=>'Go south. Find the crack in the hedge, or keep walking.',items:{},quiet:false,
+  label:()=>'clean',facts:l=>({label:l,clues:[],saved:0,overstep:stepName(),san:party.map(m=>({id:m.a.id,name:m.name,from:m.san0,to:m.san})),items:[],choices:{},tried:[],lost:[]}),
+  debrief:{clues:[],lines:{clean:[['BIG HAT','Shifts held. Sit.']]},stories:[{name:'Nothing happened',skill:'Persuade',verb:'sell it',pass:[['BIG HAT','Nothing happened. Good.']]}],weak:{name:'Kids',pass:[]}}});
+ SEASONS.test.regular.push('test-shift');
+})();

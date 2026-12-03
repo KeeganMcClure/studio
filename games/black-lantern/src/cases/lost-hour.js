@@ -463,11 +463,11 @@ const EN={
  // the stray: a deer that came back wrong, walking backward, a ring burned on its back (a woods roamer)
  stray:{name:'Stray',tier:'ordinary',hp:12,dex:11,hit:45,dmg:'1d3+1',skulls:1,tags:['unnatural','lightshy','beast'],resist:[],weak:'light',
   weakLine:'It came back from the light wrong. It hates ours. A flare, or bear spray, will turn it.',moves:[['hit',1]],verb:'kicks backward at',die:'folds its legs and lies down, and is just a deer',face:[30,6,22],
-  horror:{tier:'disturbing',kind:'unnatural'}},
+  horror:{tier:'unsettling',kind:'unnatural'}},
  // the Orderly: a Measurer's assistant (story fight 2, with one Glim: 29 HP, 2 skulls). "Hold still" costs an agent a turn
  orderly:{name:'Orderly',tier:'tough',hp:22,dex:10,hit:50,dmg:'1d4+1',skulls:2,tags:['unnatural','lightshy'],resist:['poison'],weak:'light',
   weakLine:'A thing that holds you still while the real work is done. Light makes it flinch: a flare Shakens it.',moves:[['hit',3],['hold',1]],verb:'probes',die:'folds down into a wet pale sheet, and then nothing',face:[16,2,22],
-  horror:{tier:'severe',kind:'unnatural',subj:'medical procedures'}},
+  horror:{tier:'disturbing',kind:'unnatural',subj:'medical procedures'}},
  // only if overstepping reaches Federal agents (the same clean-up crew as every case; its sprite is Still Harvest's SHB)
  fed:{name:'Clean-up agent',tier:'ordinary',hp:11,dex:12,hit:55,dmg:'1d4+1',skulls:3,tags:['human','living'],resist:[],weak:'human',weakLine:'Human. A flashbang or a badge will stop him for a second.',
   moves:[['hit',1]],verb:'fires at',die:'goes down and stays down',face:[10,2,20]},
@@ -490,7 +490,7 @@ const HORRORS={
  cut:{id:'cut',tier:'disturbing',kind:'helplessness',subj:'medical procedures',label:TEXT.cutH},
  lamp:{id:'lamp',tier:'shattering',kind:'unnatural',all:true,known:true,label:TEXT.lampH},
  revenge:{id:'revenge',spec:['1d4','1d4'],kind:'violence',all:true,label:TEXT.revengeH},
- hum:{id:'hum',tier:'severe',kind:'helplessness',label:'The hum behind the ear'},
+ hum:{id:'hum',tier:'disturbing',kind:'helplessness',label:'The hum behind the ear'},
  cameo:{id:'cameo:tall',tier:'unsettling',kind:'unnatural',label:TEXT.look.cameoH}
 };
 // this case's own items (case-only: the pin icon; Big Hat sorts them at the debrief). The card is the key evidence.
@@ -1053,7 +1053,7 @@ async function bossFight(o={}){
   take:async e=>{if(await pre(e))return;await take(e,c,S)}};
  E.phase2={at:.5,hit:5,moves:Object.assign({hit:1,all:1},takes?{take:2}:{}),line:TEXT.phase,
   on:async e=>{if(S.counted){await bsay(TEXT.shieldNo,1300);return}const h=Math.min(8,e.mhp-e.hp);e.hp+=h;await bsay(TEXT.shield,1400)}};
- const cuts=(count?6:0)+(car?6:0)+(card?6:0),hp=E.hp-cuts;
+ const cuts=(count?7:0)+(car?7:0)+(card?7:0),hp=E.hp-cuts;  // each cut 10–15% of the boss's HP (bible, Combat → Bosses; bug sweep, Dec 2: the 6s were under 10%)
  const r=await battle(['surveyor'],{boss:true,hp,intro:TEXT.bossIntro,onStart:async()=>{
   const e=Bt.en[0];
   if(cuts)await say('',TEXT.bossThin,{auto:1500});

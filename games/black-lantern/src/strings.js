@@ -247,7 +247,7 @@ const KITUSES={salts:2};
 // Item screens (Item display; Map menu, Items; Party, Give item)
 const ITEMUI={title:'ITEMS',pack:'BACKPACK',packRow:'Backpack',empty:'— empty —',noPack:'The backpack is empty.',weapons:'WEAPONS',slots:'ITEMS',worn:'WORN',
  use:'Use',equip:'Equip',stash:'To backpack',take:'Take',give:'Give',wear:'Wear',remove:'Take off',drop:'Leave it',
- kit:'Lantern: kit item, refills each case.',pin:'Pin: case-only item. Big Hat sorts these at the debrief.',bang:'Bang: Loud. Draws roamers.',
+ kit:'Lantern: kit item, refills each case.',pin:'Pin: case-only item. Big Hat sorts these at the debrief.',bang:'Bang: Loud. Draws roamers.',thread:'Red thread: from an earlier case.',
  equipped:'Equipped.',full:'Full',giveTo:'GIVE TO',whoUse:'WHO?',battleOnly:'Used in battle.',notFight:'Not something for a fight.',hotOnly:'Used at a hotspot that asks for it.',passive:'Works on its own when it\'s needed.',
  spent:'Used up. Refills next case.',fromCase:'From {c}.',keys:'L/R: agent · A: pick · B: back',packKeys:'A: take · B: back',noRoom:'No room: 8 items already.',noWeapRoom:'Two weapons already.',
  paranoid:'Won\'t take anything from a teammate right now.',worn1:'Already wearing one.',found:'Found: ',toLead:' It goes to {n}.',toPack:' {n} is full, so it goes in the backpack.',
@@ -410,6 +410,9 @@ const RECRUITW={ask:'Big Hat calls. "Lost one. I\'m sending a replacement. Pick.
 // Stat jobs (Bible: Agent creator, Worked out from stats) and weird hobbies (a bonus pick in a skill outside the profession)
 const STATJOB={STR:'HP = (STR + CON) ÷ 2. STR 13+ adds +1 Melee damage.',CON:'HP = (STR + CON) ÷ 2. Roll CON × 5 to shrug off Poisoned or Sickened, and to keep from retching.',DEX:'Sets turn order in a fight.',INT:'Once per case, stuck on a deduction, roll INT × 5 for a Hunch.',POW:'WP = POW. SAN = POW × 5. Breaking Point = SAN − POW.',CHA:'Each Bond starts at CHA.'};
 const HOBBY={'Firearms':'shoots skeet on Sundays','Melee':'boxes on weekends','Dodge':'has never been tagged at dodgeball','Athletics':'runs marathons','Search':'finds everyone\'s lost keys','Persuade':'could sell sand at the beach','Forensics':'watches true crime with a notebook','Occult':'reads tarot','History':'haunts the county archive','Science':'keeps a lab in the basement','Empathy':'can tell when you\'re lying','Bureaucracy':'loves a form in triplicate','Stealth':'never makes the floorboards creak','Survival':'hunts every fall','First Aid':'carries bandages for everyone','Medicine':'almost finished med school','Computers':'builds {a.their} own computers','Craft':'fixes anything with a wrench'};
+// ---------- REALITY SHIFTS (spec 026) ----------
+const SHIFT={label:'The place isn\'t how you left it',oneWay:'This door won\'t open again from the other side.',goOn:'Go on',notYet:'Not yet',
+ loopBreak:'You come round again, and this time the way out is just there. Like it always was.',early:'??:??',settled:'LATER',gap:'— — —'};
 // ---------- CASE BOARD (Bible: Story, Case board; spec 004) ----------
 const BOARD={
  season:'SEASON',title:'CASE BOARD',closed:'CLOSED',briefing:'BRIEFING',back:'BACK',stamp:'CLOSED',file:'FILE',
@@ -417,7 +420,10 @@ const BOARD={
  stickyMore:['MORE ON','THE WAY.','—BH'],  // a season with no data file yet (spec 009, step 5)
  // Big Hat's note for each season (spec 024, step 3): the first line on a new board, then the next one each time a
  // regular case closes, staying on the last. Jokes about the office, never hints about the story.
- seasonNotes:{1:[['NOBODY','TOUCH MY','CRULLERS.','—BH'],['I COUNT','THE','CRULLERS.','—BH'],['ONE IS','MISSING.','—BH'],['SOMEBODY','TOUCHED MY','CRULLERS.','—BH']]},
+ seasonNotes:{1:[['NOBODY','TOUCH MY','CRULLERS.','—BH'],['I COUNT','THE','CRULLERS.','—BH'],['ONE IS','MISSING.','—BH'],['SOMEBODY','TOUCHED MY','CRULLERS.','—BH']],
+  2:[['NEW CORK.','NEW YEAR.','—BH'],['WHO PINNED','THAT UP?','—BH'],['WHO KEEPS','PINNING','THESE UP?','—BH'],['I DIDN\'T','PIN THAT.','—BH']]},
+ // the words on Season 2's season pieces (spec 024, step 8), from Chambers' public-domain play only
+ s2Pieces:{admit:['ADMIT','ONE'],bill:['THE KING','IN YELLOW'],act1:'ACT I',act2:'ACT II'},
  lantern:'LANTERN',finale:'FINALE',tiedTo:'TIED TO',empty:'No cases pinned yet.',devQ:'Dev menu.',devPin:'Dev: pin {n} now',devClose:'Close',devNone:'NO AGENCY CASE TO PIN',agencyPlace:'AGENCY CASE',finalePlace:'SEASON FINALE',files:'{n} files',file1:'1 file',closedFiles:'CLOSED FILES',
  endTitle:'SEASON {n} CLOSED',endRegular:'Cases closed',endAgency:'Agency cases',endLost:'Agents lost',endStep:'Overstepping',endKeys:'A: next season',
  // New game with a closed case (Skills and menus, Quality of life: Confirm what sticks)
@@ -462,7 +468,7 @@ const DEBRIEF={
  goodbyeEnd:'Big Hat walks {n} out to the car. Says one thing nobody else hears. {n} laughs anyway.',
  how:{'bled out':'Bled out','0 SAN':'Lost to the dark','retired':'Retired'},
  // the memorial plaque on the case board (Keegan picked a plaque, Nov 22)
- memorial:'MEMORIAL',plaque:'IN MEMORY',memCases:'{k} cases',memSeason:'Season {s}',memKeys:'Up/Down: scroll · B: back',memA:'OPEN'
+ memorial:'MEMORIAL',plaque:'IN MEMORY',memCases:'{k} cases',memCase1:'1 case',memSeason:'Season {s}',memKeys:'Up/Down: scroll · B: back',memA:'OPEN'
 };
 // ---------- THE HOME PHASE (spec 008; approved home phase mockup) ----------
 // Screen words only. The scenes and arc beats are in home.js's own text block.
@@ -589,5 +595,7 @@ const INJURIES=[null,
 const BRIEF={ask:'Two questions. Make \'em count.',none:'No questions',noQ:'Good. I like you. Don\'t make it weird.',two:'That\'s two.',banner:'CASE FILE: INTEL ADDED',skip:'B SKIP'};
 const STEPNAME={profession:'JOB',stats:'STATS',skills:'SKILLS',identity:'IDENTITY',bonds:'BONDS',motives:'MOTIVATIONS',dossier:'DOSSIER',title:'BLACK LANTERN',roster:'ROSTER',team:'YOUR TEAM',pick:'PICK A TEAM',confirm:'NEW GAME'};
 const STEPSHORT={profession:'JOB',stats:'STATS',skills:'SKILL',identity:'ID',bonds:'BOND',motives:'WHY',dossier:'FILE'};
-return {pron,proOf,PRONOUNS,BUILDS,PROW_UI,CODENAMES,MOTKEY,CODEW,BRIEF,ROAMW,SKILLS,SKILLJOB,PROFS,ABILTXT,TEAMS,STATS,STATNAME,FEAT,RELS,RELTXT,FIRST,LAST,MOTIVES,MOTTXT,ADJ,NOUN,HAIRCN,HAIRS,EYES,EYEC,ACC,OUTCN,CREEP,ITEMDEF,WEAP,WEAPTXT,diceOf,ITEMS,KIT,KITUSES,ITEMUI,DISORDERS,SANW,TIERS,KINDS,SKILLOPT,AUTOPERK,SKILLW,MAPMENU,OVERSTEP,RECRUITS,RECRUITW,DIS,STEPNAME,STEPSHORT,STATJOB,HOBBY,STATUS,PARTY,BOARD,MAPHUD,BATTLEW,MOVES,INJURIES,DEBRIEF,UNLOCKS,HOMEW,NINE};
+// the toast when a save doesn't fit because the phone's storage is full (creator.js store.set)
+const STORAGE_FULL='STORAGE FULL. NOT SAVED. EXPORT YOUR SAVES';
+return {STORAGE_FULL,pron,proOf,PRONOUNS,BUILDS,PROW_UI,CODENAMES,MOTKEY,CODEW,BRIEF,ROAMW,SKILLS,SKILLJOB,PROFS,ABILTXT,TEAMS,STATS,STATNAME,FEAT,RELS,RELTXT,FIRST,LAST,MOTIVES,MOTTXT,ADJ,NOUN,HAIRCN,HAIRS,EYES,EYEC,ACC,OUTCN,CREEP,ITEMDEF,WEAP,WEAPTXT,diceOf,ITEMS,KIT,KITUSES,ITEMUI,DISORDERS,SANW,TIERS,KINDS,SKILLOPT,AUTOPERK,SKILLW,MAPMENU,OVERSTEP,RECRUITS,RECRUITW,DIS,STEPNAME,STEPSHORT,STATJOB,HOBBY,STATUS,PARTY,BOARD,SHIFT,MAPHUD,BATTLEW,MOVES,INJURIES,DEBRIEF,UNLOCKS,HOMEW,NINE};
 })();

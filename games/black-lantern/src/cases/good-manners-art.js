@@ -447,6 +447,20 @@ ORVEL:{bg:'#3a3020',f(L,t){const s='#e9b98f',w='#e8e4d8',u='#4a6a8a',cap='#d8d4c
  L.e(32,22,30,5,hd);L.e(31,21,29,4,h);L.r(19,8,26,13,h);L.r(19,8,5,13,sh(h,30));L.r(40,8,5,13,hd);L.r(29,8,6,3,hd);L.r(19,17,26,3,'#7a4a2a');L.tex(h,sh(h,-18),5);
  eye(L,21,28,'#4a6a8a',-1);eye(L,37,28,'#4a6a8a',1);brows(L,'#9a9488',25,-2);nose(L,s);
  L.r(19,42,26,4,MR);L.r(20,42,24,2,WH);for(let x=22;x<44;x+=3)L.p(x,43,'#c8c0b0');L.p(18,41,MR);L.p(45,41,MR);L.p(17,40,sh(s,-30));L.p(46,40,sh(s,-30));if(t)L.r(22,44,20,2,'#a03a4a')}},
+// the co-op's first night man (sprite nightman): a heavy fella in his forties, a red feed cap with the patch picked off
+// (a faded square and the stitch holes), brown sideburns, two days of stubble, a tan work jacket, a toothpick
+'NIGHT MAN':{bg:'#262a36',f(L,t){const s='#e9b98f',hc='#8a5a2b',hd=sh(hc,-30),c='#c0392b',cd=sh(c,-40),u='#a8783a',st='#9a7a62';
+ body(L,u);L.tex(u,sh(u,-14),9);L.r(18,47,10,5,'#5a3a1a');L.r(36,47,10,5,'#4a2e14');L.r(26,48,12,16,'#5a5a64');L.r(26,48,12,2,sh('#5a5a64',-24));L.r(40,54,5,6,sh(u,-28));
+ L.r(25,43,14,8,sh(s,-32));ears(L,s,34);head(L,32,33,16,15,s);
+ L.r(17,26,3,9,hc);L.r(44,26,3,9,hd);
+ L.e(32,44,12,5,sh(s,-14));L.e(32,40,9,3,s);L.r(26,38,12,2,s);L.tex(sh(s,-14),st,3);for(const[x,y]of[[27,40],[30,39],[34,39],[37,40],[22,41],[42,41]])L.p(x,y,st);
+ L.e(31,20,16,7,cd);L.e(30,19,15,6,c);L.r(16,23,32,3,sh(c,-55));L.r(14,25,36,3,cd);L.r(14,25,36,1,sh(c,12));
+ L.r(26,14,12,7,sh(c,22));for(let x=26;x<38;x+=2){L.p(x,14,cd);L.p(x+1,20,cd)}for(let y=15;y<20;y+=2){L.p(26,y,cd);L.p(37,y+1,cd)}L.p(30,17,'#e8e4d8');L.p(31,18,'#e8e4d8');L.r(19,16,4,2,sh(c,30));
+ L.r(21,29,6,1,hd);L.r(37,29,6,1,hd);L.r(27,30,10,1,sh(s,-22));
+ eye(L,21,31,'#4a6a8a',-1);eye(L,37,31,'#4a6a8a',1);L.r(21,31,6,2,sh(s,-24));L.r(37,31,6,2,sh(s,-24));L.r(21,38,6,1,sh(s,-30));L.r(37,38,6,1,sh(s,-30));
+ L.p(32,37,sh(s,-40));L.r(31,38,3,1,sh(s,-40));L.p(30,37,sh(s,10));
+ const tp=(y)=>{for(let k=0;k<9;k++){L.p(36+k,y-(k>>2),'#f0dca0');L.p(36+k,y+1-(k>>2),'#9a7432')}};
+ if(t){mouth(L,31,42,8,true);tp(44)}else{L.r(27,43,9,1,MR);L.p(26,42,MR);tp(43)}}},
 // the two men: perfectly ordinary faces drawn too evenly, black suits, black ties, dark glasses that show nothing.
 // No twins: Doe has a side-parted slick of hair; Roe a black hat and a thinner face.
 'MR. DOE':{bg:'#1b1f33',f(L,t){const s='#e6c8b0',hc='#14101a',su=A.suit;

@@ -52,14 +52,16 @@ const cyc3=(x,d)=>PRONOUNS[(PRONOUNS.indexOf(proOf(x))+d+3)%3];
 // Save keys start with bl. on Release and dev.bl. on Dev (engine/studio.js), so testing never touches the
 // stable saves. Outside the site (the Intake page, the checks) there is no Dev build, so it stays bl.
 const BLP=window.Studio?Studio.savePrefix('bl.'):'bl.',K=k=>BLP+k;
-const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+// A save that doesn't fit (the phone's storage is full) keeps what was saved before and says so (bug sweep, Dec 2, 2026)
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){storeFull();return false}}};
+let fullAt=0;function storeFull(){const n=Date.now();if(n-fullAt<4000)return;fullAt=n;try{toast(BLS.STORAGE_FULL||'STORAGE FULL: NOT SAVED')}catch(e){}}
 
 // ---------- SAVE VERSIONS ----------
 // bl.version holds the save version. On load, every upgrade step above the stored version runs
 // in order, bringing old saves forward before anything reads them. Before upgrading, the old
 // saves are copied to bl.backup. Rules: never change an old step; a new save shape gets a new
 // step and SAVE_V goes up by one. Saves from before numbering count as version 0.
-const SAVE_V=15;
+const SAVE_V=16;
 const fillAgent=a=>{if(!a||typeof a!=='object'||Array.isArray(a))return null;const d=newAgent();
   const o=Object.assign(d,a);o.look=Object.assign(newAgent().look,a.look||{});o.stats=Object.assign(newAgent().stats,a.stats||{});
   if(!o.picks||typeof o.picks!=='object')o.picks={};if(!Array.isArray(o.bonds))o.bonds=[];if(!Array.isArray(o.motives))o.motives=[];return o};
@@ -269,6 +271,14 @@ const UPGRADES={
     if(!s||typeof s!=='object'||Array.isArray(s))return;
     if(!Array.isArray(s.marks))s.marks=[];
     store.set(K('season'),s);
+  },
+  // 15 → 16 (Dec 2, 2026, spec 026, reality shift tools): the case checkpoint keeps its shifts (bl.game's fs.shift: each
+  // shifted map's state, loops' laps, scenes played early, the way back through wrong doors). Older checkpoints had none.
+  16(){
+    const g=store.get(K('game'),null);if(g===null)return;
+    try{const o=JSON.parse(g);if(!o||typeof o!=='object'||!o.fs||typeof o.fs!=='object')return;  // a checkpoint with no field state yet gets its shifts when it opens
+      if(!o.fs.shift||typeof o.fs.shift!=='object')o.fs.shift={maps:{},loops:{},early:{},back:{}};store.set(K('game'),JSON.stringify(o))}
+    catch(e){}  // an unreadable checkpoint is set aside by the game itself, as before
   }
 };
 function upgradeSaves(){
@@ -278,11 +288,16 @@ function upgradeSaves(){
     if(!keys.length){localStorage.setItem(K('version'),SAVE_V);return}  // fresh phone: nothing to upgrade
     if(v>=SAVE_V)return;  // up to date (or saved by a newer build: leave it alone)
     const old=store.get(K('backup'),null);  // a retry after a failed upgrade keeps the first, untouched copy
-    if(!old||old.from!==v)localStorage.setItem(K('backup'),JSON.stringify({from:v,at:new Date().toISOString(),keys:Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)]))}));
+    // a backup that won't fit (storage full) is skipped, but the upgrade still runs, so the game never plays old-shaped saves
+    if(!old||old.from!==v)try{localStorage.setItem(K('backup'),JSON.stringify({from:v,at:new Date().toISOString(),keys:Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)]))}));}catch(e){console.warn('No room for bl.backup',e)}
     for(v=v+1;v<=SAVE_V;v++){UPGRADES[v]();localStorage.setItem(K('version'),v)}
   }catch(e){console.warn('Save upgrade stopped:',e)}
 }
 upgradeSaves();
+// A checkpoint that can't be read at all is set aside in bl.broken, not dropped, at any save version (bug sweep, Dec 2, 2026)
+(function setAsideBroken(){const raw=localStorage.getItem(K('game'));if(raw==null)return;
+ try{const s=JSON.parse(raw);if(s===null||typeof s==='object'||(typeof s==='string'&&JSON.parse(s)))return}catch(e){}
+ try{localStorage.setItem(K('broken'),raw);localStorage.removeItem(K('game'))}catch(e){}})();
 const D=(()=>{const d=store.get(K('draft'),null);return d&&typeof d==='object'&&!Array.isArray(d)?d:{}})();
 const okAgent=a=>a&&typeof a==='object'&&!Array.isArray(a)&&a.stats&&a.look?a:null;
 const okTeam=t=>t&&Array.isArray(t.seats)&&t.seats.length===3?t:null;
@@ -697,9 +712,23 @@ V.roster=()=>{
   const rows=S.roster.length?S.roster.map(a=>R(esc(a.name||'Unnamed'),{val:esc(profOf(a)?.name||''),cls:picking&&onTeam(a.id)?'dim':'',a:()=>{
       if(picking){if(onTeam(a.id))return toast('ALREADY ON THE TEAM');const i=S.seatPick;S.team.seats[i]=clone(a);S.team.state[i]='roster';S.team.opt[i]=0;S.seatPick=null;S.sel.team=i;goto('team');return toast(surname(a)+' TAKES SEAT '+(i+1))}
       S.a=clone(a);S.view=true;goto('dossier')}})):[ST('No agents on file yet. Agents are filed when you start a case, or from the Dossier step.')];
+  rows.push(R('Paste agent code',{a:pasteCode}));  // spec 022 Part 1: codes are exported and imported here (bug sweep, Dec 2)
   if(S.roster.length&&!picking)rows.push(R(S.clearArm?'Press A again to shred all':'Shred roster',{cls:'warn',a:()=>{if(S.clearArm){S.roster=[];store.set(K('roster'),[]);S.clearArm=false;toast('ROSTER SHREDDED')}else{S.clearArm=true}}}));
   return{rows,foot:picking?'A: PUT IN SEAT · B: BACK':'A: OPEN FILE · B: BACK',sub:picking?`SEAT ${S.seatPick+1}`:`${S.roster.length} ON FILE`};
 };
+// Paste agent code: a BL1: code (Copy agent code) comes back as a new roster file. A bad code changes nothing. An agent
+// from an older build gets what save step 12 gives older agents (they, broad). In a seat pick it takes that seat.
+function readCode(text){text=String(text||'').replace(/\s+/g,'');if(text.indexOf('BL1:')!==0)return null;
+  try{const o=JSON.parse(decodeURIComponent(escape(atob(text.slice(4)))));return okAgent(o)}catch(e){return null}}
+function pasteCode(){
+  let text=null;try{text=window.prompt('Paste an agent code')}catch(e){}
+  if(text==null||!String(text).trim())return;
+  const a=readCode(text);if(!a)return toast('THAT CODE DOESN\'T LOOK RIGHT');
+  if(!PRONOUNS.includes(a.pro))a.pro='they';if(!BUILDS.includes(a.look.build))a.look.build='broad';
+  (Array.isArray(a.bonds)?a.bonds:[]).forEach(b=>{if(b&&typeof b==='object'&&!PRONOUNS.includes(b.pro))b.pro='they'});
+  a.id=newId();delete a.sab;fileToRoster(a);
+  if(S.seatPick!==null){const i=S.seatPick;S.team.seats[i]=clone(a);S.team.state[i]='roster';S.team.opt[i]=0;S.seatPick=null;S.sel.team=i;goto('team');return toast(surname(a)+' TAKES SEAT '+(i+1))}
+  render();toast('FILED UNDER '+(a.code||a.name||'?'))}
 function copyCode(a){
   const code='BL1:'+btoa(unescape(encodeURIComponent(JSON.stringify(a))));
   const done=()=>{toast('AGENT CODE COPIED')};
@@ -760,13 +789,15 @@ function drawBodies(){
   const m=typeof BLA!=='undefined'?trim(BLA.sprite(S.a,'down',0,0).c):null,b=typeof BLB!=='undefined'?trim(BLB.back(S.a)):null;
   // fit, biggest first: 2x with the hint line, 2x without it, then 1x; on short screens (tight) the profession under
   // the face goes (it's on the line above the list too) and the face box and backstory box pack closer; at 320 x 480
-  // (tight 2) the face keeps only its own frame and BACKSTORY sits at the start of the text
+  // (tight 2) the face keeps only its own frame and BACKSTORY sits at the start of the text; last, on the shortest
+  // screens (320 x 440 with a long backstory), both step down to half size (spec 023: scaled to fit its box, still one
+  // phone pixel a game pixel at 2x), first with their MAP and BATTLE labels and then without them (tight 3)
   const box=$('#bodies'),scr=screen.classList;
-  for(const [k,hint,tight] of [[2,1,0],[2,0,0],[2,0,1],[1,1,0],[1,0,0],[1,0,1],[1,0,2]]){
+  for(const [k,hint,tight] of [[2,1,0],[2,0,0],[2,0,1],[1,1,0],[1,0,0],[1,0,1],[1,0,2],[.5,0,2],[.5,0,3]]){
     // the battle back (48 x 60 since spec 023) also fits the column's width beside the map sprite: at the same scale
     // when it fits, else in half steps down to 1x (1.5x is 3 phone pixels a game pixel at 2x, so it stays crisp)
-    const room=under.clientWidth-4-(m?m.w*k:0)-10,kb=b?Math.max(1,Math.min(k,Math.floor(room/b.w*2)/2)):k;
-    scr.toggle('idtight',tight>0);scr.toggle('idtight2',tight>1);under.classList.toggle('nohint',!hint);put(cm,m,k);put(cb,b,kb);
+    const room=under.clientWidth-4-(m?m.w*k:0)-10,kb=b?Math.max(Math.min(1,k),Math.min(k,Math.floor(room/b.w*2)/2)):k;
+    scr.toggle('idtight',tight>0);scr.toggle('idtight2',tight>1);scr.toggle('idtight3',tight>2);under.classList.toggle('nohint',!hint);put(cm,m,k);put(cb,b,kb);
     if(box.getBoundingClientRect().top>=under.getBoundingClientRect().top-.5)break}}
 // the sprite files load after this one: draw the preview again once they're in
 window.addEventListener('load',()=>{if(S.step==='identity')drawBodies()});

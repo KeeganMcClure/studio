@@ -243,13 +243,13 @@ const EN={
  crow:{name:'Crowling',tier:'weak',hp:6,dex:14,hit:40,dmg:'1d3',skulls:1,tags:['beast','living','unnatural','lightshy'],resist:[],weak:'light',weakLine:'Light-shy. A road flare will send it reeling.',
   moves:[['hit',1]],verb:'pecks at',die:'bursts into black feathers',face:[4,4,22],horror:{tier:'unsettling',kind:'unnatural',subj:'birds'}},
  husk:{name:'Husk Scout',tier:'ordinary',hp:13,dex:9,hit:45,dmg:'1d3+1',skulls:1,tags:['unnatural','burns'],resist:['shaken'],weak:'fire',weakLine:'Dry straw. Fire takes it fast. Nothing in there to scare.',
-  moves:[['hit',3],['san',1]],verb:'grabs at',sanText:'The Husk Scout recites the Scout Oath. Every word is a name you know.',sanHit:['0','1d2'],die:'comes apart into straw and merit badges',face:[10,0,24],horror:{tier:'disturbing',kind:'unnatural',subj:'scarecrows'}},
+  moves:[['hit',3],['san',1]],verb:'grabs at',sanText:'The Husk Scout recites the Scout Oath. Every word is a name you know.',sanHit:['0','1d2'],die:'comes apart into straw and merit badges',face:[10,0,24],horror:{tier:'unsettling',kind:'unnatural',subj:'scarecrows'}},
  hound:{name:'Bale Hound',tier:'ordinary',hp:15,dex:12,hit:50,dmg:'1d3+1',skulls:2,tags:['beast','unnatural','burns'],resist:['poison'],weak:'fire',weakLine:'A hay bale that thinks it\'s a dog. It burns. Poison does nothing.',
-  moves:[['hit',2],['bleed',1]],verb:'bites',die:'collapses into loose hay',face:[48,0,24],horror:{tier:'disturbing',kind:'unnatural',subj:'dogs'}},
+  moves:[['hit',2],['bleed',1]],verb:'bites',die:'collapses into loose hay',face:[48,0,24],horror:{tier:'unsettling',kind:'unnatural',subj:'dogs'}},
  long:{name:'Long Man',tier:'tough',hp:22,dex:7,hit:55,dmg:'1d4+1',skulls:2,tags:['unnatural'],resist:['bleed'],weak:null,weakLine:'No blood in him to spill. Slow. Hit him before he moves.',
-  moves:[['hit',2],['san',1]],verb:'reaches down for',sanText:'The Long Man bends down and looks at you. Just looks.',sanHit:['0','1d4'],die:'topples like a felled tree',face:[8,0,24],horror:{tier:'disturbing',kind:'unnatural'}},
+  moves:[['hit',2],['san',1]],verb:'reaches down for',sanText:'The Long Man bends down and looks at you. Just looks.',sanHit:['0','1d2'],die:'topples like a felled tree',face:[8,0,24],horror:{tier:'unsettling',kind:'unnatural'}},
  vol:{name:'Volunteer',tier:'tough',hp:24,dex:10,hit:50,dmg:'1d4+1',skulls:2,tags:['unnatural','burns'],resist:[],weak:'fire',weakLine:'A coat stuffed with straw. Keep it away from candles.',
-  moves:[['hit',3],['san',1]],verb:'swings a clipboard at',sanText:'The Volunteer reads your name off the clipboard. Then your mother\'s.',sanHit:['0','1d2'],die:'folds over like an empty coat',face:[11,0,24],horror:{tier:'disturbing',kind:'unnatural',subj:'scarecrows'}},
+  moves:[['hit',3],['san',1]],verb:'swings a clipboard at',sanText:'The Volunteer reads your name off the clipboard. Then your mother\'s.',sanHit:['0','1d2'],die:'folds over like an empty coat',face:[11,0,24],horror:{tier:'unsettling',kind:'unnatural',subj:'scarecrows'}},
  // only if overstepping reaches Federal agents: a very hard human story fight (killing a person costs SAN as usual)
  fed:{name:'Clean-up agent',tier:'ordinary',hp:11,dex:12,hit:55,dmg:'1d4+1',skulls:3,tags:['human','living'],resist:[],weak:'human',weakLine:'Human. A flashbang or a badge will stop him for a second.',
   moves:[['hit',1]],verb:'fires at',die:'goes down and stays down',face:[10,2,20]},
@@ -258,7 +258,7 @@ const EN={
  gleaner:{name:'The Gleaner',tier:'boss',boss:true,hp:65,cut:8,dex:11,hit:60,dmg:'1d4+2',allDmg:'1d3',skulls:3,tags:['unnatural','burns'],resist:['stun2','poison','bleed'],weak:'fire',
   weakLine:'Every harvest this town gave it. Dry as kindling. It can\'t be stunned two turns running.',glow:true,face:[34,2,32],
   records:()=>G.clues.some(c=>c.id==='lore'),
-  moves:[['hit',5],['all',2],['san',1]],verb:'reaps',allText:'The Gleaner sweeps its sickles through the corn!',sanText:TEXT.bossNames,sanHit:['1','1d4'],die:'goes out',
+  moves:[['hit',5],['all',2],['san',1]],verb:'reaps',allText:'The Gleaner sweeps its sickles through the corn!',sanText:TEXT.bossNames,sanHit:['0','1d4'],die:'goes out',
   phase2:{at:.5,hit:5,moves:{all:1},line:TEXT.bossPhase},
   horror:{tier:'boss',kind:'unnatural',subj:'the Gleaner',known:true}}
 };

@@ -153,12 +153,14 @@ async function dbOffBooks(){
  const D=G.db;if(D.off||!offBooksOpen()||isFinaleCase(G.case)){D.off=1;return}
  const i=await ask('BIG HAT',DBW.offAsk,[DBW.offFile,DBW.offKeep]);
  const s=loadSeason();if(!Array.isArray(s.kept))s.kept=[];
- if(i===1){if(!s.kept.includes(G.case))s.kept.push(G.case);store.set(seasonKey(),s);D.off=2;checkpoint();await say('',DBW.offKept);
-  const ms=live(),clean=ms.find(m=>skillVal(m.a,'Bureaucracy')>=90);let who=clean;
-  if(!who&&ms.length){const b=ms.slice().sort((a,b)=>chanceOf(b,'Bureaucracy')-chanceOf(a,'Bureaucracy'))[0],x=SR.pct(chanceOf(b,'Bureaucracy'));
-   await say('',resultLine('BUREAUCRACY · '+b.name.toUpperCase(),x),{auto:1100});if(x.ok)who=b;else tried(b,'Bureaucracy')}
-  if(who)await say('',fillT(DBW.offCover,{n:who.name}));
-  else{const st=stepsOf(),s2=loadSeason(),cur=s2.overstep|0;if(cur<st.length-1){s2.overstep=cur+1;store.set(seasonKey(),s2);G.fs.climbed=1;await say('',fillT(DBW.offCost,{s:st[s2.overstep]}))}else await say('',DBW.offTop)}}
+ if(i===1){if(!s.kept.includes(G.case))s.kept.push(G.case);store.set(seasonKey(),s);D.off=2;
+  // the roll and its cost land before anything shows, then one checkpoint, so closing on these lines never skips them (bug sweep, Dec 2)
+  const ms=live(),clean=ms.find(m=>skillVal(m.a,'Bureaucracy')>=90);let who=clean,b=null,x=null,cost=null;
+  if(!who&&ms.length){b=ms.slice().sort((a,b)=>chanceOf(b,'Bureaucracy')-chanceOf(a,'Bureaucracy'))[0];x=SR.pct(chanceOf(b,'Bureaucracy'));if(x.ok)who=b;else tried(b,'Bureaucracy')}
+  if(!who){const st=stepsOf(),s2=loadSeason(),cur=s2.overstep|0;if(cur<st.length-1){s2.overstep=cur+1;reqMark(s2,st);store.set(seasonKey(),s2);G.fs.climbed=1;cost=fillT(DBW.offCost,{s:st[s2.overstep]})}else cost=DBW.offTop}
+  checkpoint();await say('',DBW.offKept);
+  if(x)await say('',resultLine('BUREAUCRACY · '+b.name.toUpperCase(),x),{auto:1100});
+  await say('',who?fillT(DBW.offCover,{n:who.name}):cost)}
  else{D.off=1;checkpoint();await say('',DBW.offFiled)}
  D.off=D.off||1;checkpoint()}
 async function dbCover(){await dbOffBooks();return new Promise(res=>{const st=dbStories();SCR={kind:'db',v:'cover',sel:0,who:dbBest(st[0]),focus:'list',hits:[],done:res};ban.hidden=true})}
@@ -169,7 +171,7 @@ async function dbTell(){
  if(x){ok=x.ok;if(!ok&&o.type==='skill')tried(m,o.skill)}  // a failed cover-story roll is a failed try for the teller
  // a pass closes it quietly and drops overstepping (one step, two on a clean case); a fail climbs one (held at the top)
  let climb=false,drop=false;
- if(!ok){if(cur<steps.length-1){sv.overstep=cur+1;climb=true}}
+ if(!ok){if(cur<steps.length-1){sv.overstep=cur+1;reqMark(sv,steps);climb=true}}
  else if(cur>0){sv.overstep=dbDropTo(cur);drop=true}
  store.set(seasonKey(),sv);
  D.cover={story:o.name,who:o.type==='skill'?m.name:null,ok,climb,drop,step:steps[sv.overstep]};D.facts.cover=D.cover;D.step=5;checkpoint();
@@ -191,19 +193,21 @@ function dbDrawCover(){
  // a long story name wraps onto a second line and its row grows to fit (no "…"; Keegan, Nov 24), as long as the faces
  // and the pass / fail box still fit below; on a screen too short for that, the old one-line rows come back
  const room=VH-y-(9+50+3+30+3),base=Math.min(23,Math.max(18,Math.floor((VH-y-150)/st.length)));
- let nl=st.map(r=>Math.min(2,pWrap(r.name,170,15,2).length));
+ let nl=st.map(r=>Math.min(3,pWrap(r.name,170,15,3).length));  // up to 3 lines (bug sweep, Dec 2: one name needed 3)
  if(st.reduce((t,r,j)=>t+(base>=21?23:base)+(nl[j]-1)*12,0)>room)nl=nl.map(()=>1);
  const rh=st.map((r,j)=>(base>=21?23:base)+(nl[j]-1)*12);let ry=y;
  st.forEach((r,j)=>{const RH=rh[j],on=j===s.sel,wrap=nl[j]>1;pBox(4,ry,232,RH-2,on?PC.cardOn:PC.card,on?PC.gold:PC.dim);if(on)pT('▶',6,ry+1,PC.gold,14);
   const col=on?PC.gold:r.type==='luck'?PC.lav:PC.cream;
-  if(wrap)pWrap(r.name,170,15,2).forEach((t,k)=>pT(k?pFit(t,170,15):t,16,ry-1+k*12,col,15));else pT(pFit(r.name,170,15),16,ry-1,col,15);
+  if(wrap)pWrap(r.name,170,15,nl[j]).forEach((t,k)=>pT(k?pFit(t,170,15):t,16,ry-1+k*12,col,15));else pT(pFit(r.name,170,15),16,ry-1,col,15);
   const sub=r.type==='luck'?`${DBW.weak} · ${DBW.luck}`:r.type==='safe'?`${r.skill} · ${r.verb}`:`${r.skill} · ${r.verb}`;if(RH>=21)pT(pFit(sub,170,11),16,ry+10+(nl[j]-1)*12,PC.lav,11);
   const p=r.type==='safe'?DBW.safe:dbChance(ms[dbBest(r)],r)+'%';pT(p,229-pW(p,15),ry+(RH-2)/2-8,r.type==='safe'?PC.green:PC.cream,15);
   const hy=ry;s.hits.push({x:4,y:hy,w:232,h:RH-2,fn:()=>{if(s.sel===j)dbPress('a');else{s.sel=j;s.focus='list';s.who=dbBest(st[j])}}});ry+=RH});
  y=ry+2;
  // who tells it: each agent's face and chance for the highlighted story (not for Luck or a safe story)
  const pick=o.type==='skill';
- pT(DBW.who,6,y,pick?PC.lav:PC.dim,6,PXf);y+=9;
+ // rows too short for their skill line (320 x 440) name the highlighted story's skill here instead (bug sweep, Dec 2)
+ const subHid=rh.some(h=>h<21),wl=subHid&&o.type!=='luck'&&o.skill?`${DBW.who} · ${String(o.skill).toUpperCase()}`:DBW.who;
+ pT(pFit(wl,226,6,PXf),6,y,pick?PC.lav:PC.dim,6,PXf);y+=9;
  const cw=(232-(ms.length-1)*3)/ms.length,ch=50;
  ms.forEach((m,i)=>{const bx=4+i*(cw+3),on=pick&&i===s.who,foc=on&&s.focus==='who';
   pBox(bx,y,cw,ch,foc?PC.cardOn:PC.card,on?PC.gold:PC.dim,foc?2:1);

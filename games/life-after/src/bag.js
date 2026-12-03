@@ -87,7 +87,7 @@
         }
       });
       C.pass(min);
-      if (r.fix) { target.w = Math.min(100, target.w + 25 * r.fix); U.toast('The ' + IT[target.id].short.toLowerCase() + ' is good for a while longer.'); }
+      if (r.fix) { target.w = C.run().surv.skills.fixing >= 5 ? 100 : Math.min(100, target.w + r.fix); if (C.used0) C.used0('fixing'); U.toast('The ' + IT[target.id].short.toLowerCase() + ' is good for a while longer.'); }
       else {
         var made = { id: r.makes, n: 1 };
         if (from) { if (from.w != null) made.w = from.w; if (from.hand) made.hand = 1; }
@@ -170,11 +170,13 @@
     rules.eat = function (it) {
       var d = IT[it.id], n = C.run().surv.needs;
       if (d.can && !canTool()) { U.toast('You need a can opener or a knife to open it.'); return false; }
-      var min = rules.eatTime(it);
-      C.takeItem(it); C.pass(min);
+      var min = rules.eatTime(it), knife = d.can && canTool() === 'knife';
+      C.takeItem(it);
       n.hunger = Math.min(100, n.hunger + d.food);
       U.toast('You eat the ' + d.short.toLowerCase() + '. Hunger +' + d.food + '. (' + min + ' min)');
-      C.save(); return true;
+      if (C.ate) C.ate(it);
+      C.pass(min, knife ? 3 : 0);
+      if (C.run()) C.save(); return true;
     };
     // reading a how-to magazine or the field guide teaches its recipes: 30 minutes, 15 for the teacher (spec 002, 10)
     rules.read = function (it) {
@@ -204,11 +206,10 @@
       if (it.id === 'torch' && it.lit) { delete it.lit; C.lights().set('torch', false); }
       C.dropItem(it); U.toast('You leave the ' + IT[it.id].short.toLowerCase() + ' here.'); C.save(); return true;
     };
-    rules.use = function (it) {
-      var d = IT[it.id];
-      if (d.kind === 'med') { U.toast('You\'re not hurt.'); return false; }
-      return false;
-    };
+    // medicine, vices and the players: the rules live in src/survival.js (spec 003, 9 to 13)
+    rules.use = function (it) { return C.useItem ? C.useItem(it) : false; };
+    rules.reload = function (it) { return C.reload ? C.reload(it) : false; };
+    rules.setDown = function (it) { return C.setDown ? C.setDown(it) : false; };
     // a torch burns 2 hours once lit and needs the lighter; only one light at a time
     rules.light = function (it) {
       var L = C.lights();
@@ -226,7 +227,10 @@
     rules.actions = function (it) {
       var d = IT[it.id], out = [];
       if (d.food) out.push(['EAT', rules.eat]);
-      if (d.kind === 'med') out.push(['USE', rules.use]);
+      var ut = C.useText ? C.useText(it) : d.kind === 'med' ? 'USE' : null;
+      if (ut) out.push([ut, rules.use]);
+      if (d.gun && C.count(d.ammo) && (it.ld || 0) < (C.shots ? C.shots(it.id) : 0)) out.push(['RELOAD', rules.reload]);
+      if (it.id === 'boombox') out.push(['SET DOWN', rules.setDown]);
       if (d.kind === 'weapon') out.push(it.hand ? ['PUT AWAY', rules.unequip] : ['EQUIP', rules.equip]);
       if (it.id === 'flashlight') out.push([C.lights().flash ? 'TURN OFF' : 'TURN ON', rules.light]);
       if (it.id === 'torch') out.push([it.lit ? 'PUT OUT' : 'LIGHT', rules.light]);

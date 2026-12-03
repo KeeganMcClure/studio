@@ -734,7 +734,7 @@ async function bossFight(o={}){
  E.onHurt=(e,d)=>e.ph2&&!G.flags.named&&d>0?Math.max(1,d-(e.shield|0)):d;
  E.onTurn=async e=>{if(!e.ph2||e.hp>=e.mhp)return;if(G.flags.burn){if(!e.saidNoHeal){e.saidNoHeal=1;await bsay(TEXT.bossNoHeal,1200)}return}const h=Math.min(e.heal|0,e.mhp-e.hp);if(!h)return;e.hp+=h;await bsay(fill(TEXT.bossHeal,{n:h}),1100)};
  E.phase2={at:.5,hit:5,moves:{hit:1,all:1},line:TEXT.bossPhase,on:async e=>{await bsay(G.flags.named?TEXT.bossNamed:TEXT.bossShield,1600);await talkMoment(e)}};
- const cuts=(rec?6:0)+(burn?8:0)+(right?6:0),hp=E.hp-cuts;
+ const cuts=(rec?7:0)+(burn?8:0)+(right?7:0),hp=E.hp-cuts;  // each cut 10–15% of the boss's HP (bible, Combat → Bosses; bug sweep, Dec 2: the 6s were under 10%)
  const r=await battle(['tenant'],{boss:true,hp,intro:TEXT.bossIntro,onStart:async()=>{
   if(cuts)await bsay(TEXT.bossThin,1500);
   if(right){G.fs.ident=G.fs.ident||[];if(!G.fs.ident.includes('en:tenant'))G.fs.ident.push('en:tenant');await bsay(TEXT.bossIdent,1500)}

@@ -104,12 +104,15 @@ Finished items move to `todo-archive.md` next to this file (since Nov 23, 2026),
     Done Dec 2: spec 034 lists eight Shared Shelf kits for the six cases, what stays case art, and Black Lantern's own yellow creep, Carcosa and Season 2 board kit.
 - [x] Seasonal case board, Season 1 (spec 024): keepsakes for each Season 1 case and the Season 1 season pieces, the leaves and lantern moving, Big Hat's changing note, and the save step that remembers each closed case's spot
   Done Dec 2: each closed case pins its keepsake where its card hung, with a Season 1 piece beside it; the leaves stir, the paper lantern glows, Big Hat's note changes as cases close, and saves remember each closed case's spot.
-- [ ] Seasonal case board, Season 2 (spec 024, step 8): Season 2's board colors, season pieces, motion, the board acting wrong and Big Hat's notes, built with Season 2's art kits (Season 2 readiness 7); each Season 2 case spec names its keepsake
+- [x] Seasonal case board, Season 2 (spec 024, step 8): Season 2's board colors, season pieces, motion, the board acting wrong and Big Hat's notes, built with Season 2's art kits (Season 2 readiness 7); each Season 2 case spec names its keepsake
+  Done Dec 2: Season 2's board has its own colors, six season pieces, the stirring tatter and dimming light, the board acting wrong and Big Hat's four notes. Each case's keepsake comes with its part A.
 - [x] Case marks (spec 025): the marks machinery for Season 2: each case's sets and reads lists, the season's mark list, the red string and TIED TO line on the board, the thread icon in the Case file, one new save step and the build check. With Season 2, after Season 1's finale
   Done Dec 2: cases can now list the marks they leave and the marks they read. A closed case's marks show on the board as a red string to each card that reads them, with a TIED TO line, and a clue or item they bring along shows a red thread in the Case file. Saves keep the season's marks, and the build check catches a case reading a mark nobody sets.
-- [ ] Reality shift tools (spec 026): map states, the exit table, the loop breaker, early scenes, lost time and garble, with the never-stranded build check, one new save step and a stand-in test case. With Season 2, after Season 1's finale
+- [x] Reality shift tools (spec 026): map states, the exit table, the loop breaker, early scenes, lost time and garble, with the never-stranded build check, one new save step and a stand-in test case. With Season 2, after Season 1's finale
+  Done Dec 2: the six shift tools work for any case, with the never-stranded check in the build, save version 16 and a stand-in test case on the Dev test season. Garbled faces aren't built yet (see the changelog).
 - [ ] Season 2 agency cases and the finale (spec 027): every Season 2 agency case, built one at a time in arc order, each in a part A and a part B, on the frame from specs 014 and 015 with Season 2's additions (marks read, shift tools, Carcosa). Tick this when the season data file has them all and a Dev playtest runs from Season 2's board to its season end screen
-- [ ] Still Life part A (spec 028): its maps and art, the town green and the ice palace in snow, the mill, townsfolk and the keepsake, walkable with stand-in scripts. With Season 2, after Season 1's finale
+- [x] Still Life part A (spec 028): its maps and art, the town green and the ice palace in snow, the mill, townsfolk and the keepsake, walkable with stand-in scripts. With Season 2, after Season 1's finale
+  Done Dec 2: Saint-Aurele's maps by day and night are walkable with stand-in lines: Main Street, the town green with the ice palace and its carved figures, the lane, the mill and six rooms. Seven townsfolk with talking faces, Big Hat's ski-hill ticket hut, the carnival button keepsake and Season 2's first yellow creep are in. Fights, story and endings come in part B.
 - [ ] Still Life part B (spec 028): the secret case file first, then its story, fights, boss, marks and endings
 - [ ] Sunrise Service part A (spec 029): its maps and art, Little Zion and the other church behind its back door, the graveyard and the crossroads in spring, townsfolk and the keepsake, walkable with stand-in scripts and the door working both ways. With Season 2, after Season 1's finale
 - [ ] Sunrise Service part B (spec 029): the secret case file first, then its story, the door, fights, boss, marks and endings
@@ -313,8 +316,15 @@ Generic and seasonal art comes from the cross-game [Shared Shelf](https://claude
 | `shared-props-stringlights-v1` | String lights (fair) |
 | `shared-props-booth-v1` | Game booth (fair) |
 | `shared-props-ferriswheel-v1` | Ferris wheel, still and turning (fair) |
+| `shared-tiles-icewall-v1` | Ice wall, plain or lit from inside (winter carnival) |
+| `shared-props-icearch-v1` | Ice arch to walk through (winter carnival) |
+| `shared-props-torchline-v1` | Carnival torch on a pole, lit or out, in a row (winter carnival) |
+| `shared-props-frozenfountain-v1` | Frozen fountain (winter) |
+| `shared-props-steeple-v1` | Steeple: wood, brick or stone |
 
 Added Nov 23, 2026 for Good Manners (spec 012): the 25 pieces above from `shared-tiles-summergrass-v1` down, with six new palette slots (leaf, dry, sodium, asphalt, lino, carpet). The Shelf page is at version 1795453242-e9c0, 48 pieces.
+
+Added Dec 2, 2026 for Still Life (spec 028 part A): the 5 pieces above from `shared-tiles-icewall-v1` down. `shelf.js` is at Shelf version 1796252135-728d.
 
 Not used: `shared-ui-shell-v1` and `shared-ui-dialog-v1` (Rushlight's). Black Lantern keeps its own GBA shell (Tech, Screen and controls) and Lantern Bust dialog box (Faces and sprites).
 
