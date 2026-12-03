@@ -1193,6 +1193,99 @@ function mixBoard(n=6,lit=true){const W_=n*10+12;return{size:[W_,30,0,0],anchor:
   R(0,8,W_,20,b,{sh:6});R(0,8,W_,2,bl);R(0,26,W_,2,shade(b,-.4));
   for(let i=0;i<n;i++){const x=4+i*10;C(x+3,13,1.8,shade(P.text,-.2));C(x+2.5,12.5,.6,P.text);R(x+2,16,2,9,P.outline);R(x,17+((i*5)%6),6,3,i%3===0?P.accent:shade(P.text,-.1));}
   R(W_-12,0,10,8,P.outline);R(W_-11,1,4,6,lit?d:shade(d,-.6));R(W_-6,1,4,6,lit?shade(d,-.1):shade(d,-.6));R(W_-9,3,1,4,P.outline);R(W_-4,2,1,5,P.outline);}};}
-return{T,S,SLOTS,PALETTES,use,pal,RGB,hex,rgba,shade,hsh,mk,art,drawChar,charSprite,SAMPLE_AGENTS,LAMP,BENCH,prop,summerGrass,summerTree,dryDirt,heat,sodium,storefront,signBlank,signText,signWidth,WATERTOWER,trafficLight,gasPump,ranchHouse,porch,mailbox,sedan,floor,innerWall,counter,tableChairs,DESK,BED,shelving,stringLights,booth,ferrisWheel,asphalt,paintLine,bugZap,BUGLIGHT,workLight,VAN_SIGN,van,walkway,metalStairs,numberDoor,windowAC,chainLink,chainLinkSide,pool,dumpster,FRIDGE_FRONT,kitchen,ceilingFan,boxes,washer,springGrass,blossomTree,mud,fog,fogReach,rain,twoLane,twoLaneCurve,guardrail,mileMarker,roadSign,stoneWall,stoneWallSide,COINVIEWER,slope,thicket,creek,hospitalBed,MONITOR,MONITOR_SCREEN,monitorLine,waitingChairs,snow,slush,snowbank,icicles,snowfall,cityStreet,BUSSTOP,BUSSTOP_SIGN,neonSign,neonText,neonFlicker,poleSign,barredWindow,hydrant,crtTV,CRT_SCREEN,vcr,vhsTape,paneling,caneField,tallCane,liveOak,cypress,bayou,bayouEdge,raisedHouse,latticeMast,TOWER_BASE,towerTop,beacon,cinderBlock,porchRadio,DESKMIC,mixBoard,
+
+/* ===== Still Life part A pieces (spec 034) ===== WINTER CARNIVAL, AND A STEEPLE · v1 pieces, added Dec 2, 2026
+   Drawn first for Black Lantern's Still Life (its spec 034 lists the kits): a wall of stacked ice blocks, plain or lit from
+   inside; an ice-block arch to walk through; a torch on a pole, lit or out, set in a row along a path; a town fountain
+   frozen solid with icicles on its rim; and a steeple in two builds, wood frame and brick or stone. No words, crosses or
+   logos on any piece. One new palette slot (a game's palette without it falls back to snow, then text): ice (block ice). */
+SLOTS.push(["ice","clear block ice"]);
+Object.assign(PALETTES.blacklantern,{ice:"#a9d6ea"});
+Object.assign(PALETTES.rushlight,{ice:"#a8c4c4"});
+
+/* ---------- WINTER CARNIVAL (seasonal) ---------- */
+const iceCol=()=>P.ice||slot("snow","text");
+// mixHex(a, b, t): the color t of the way from a to b (0 to 1), for ice tinted by the light inside it.
+function mixHex(a,b,t){const A=RGB(a),B=RGB(b);return hex(A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t,A[2]+(B[2]-A[2])*t);}
+// one ice block's look, shared by the wall and the arch: a few tones of ice, or tinted toward the light inside it
+function iceTone(k,row,lit,deep,seed=0){const ic=iceCol();let c=[ic,shade(ic,-.07),shade(ic,.06)][(hsh(k,row,371+seed)*3)|0];
+  return lit?mixHex(c,lit,Math.min(.85,.35+deep*.45)):c;}
+// shared-tiles-icewall-v1: a wall of stacked ice blocks in pixels, from top to fb (the ground line), for an ice palace, a
+// snow fort or a carnival maze. Blocks in running bond with packed-snow joints, each a little different, a lit top edge, a
+// dark lower edge, and now and then a frozen-in bubble or a crack. o: lit (a color: lit from inside, the blocks glow in it,
+// brightest low and in the middle, and it returns their glows for the light pass), crenel (true: a battlement of blocks
+// along the top), seed (varies the blocks). Plain, it returns [].
+function iceWall(g,x0,x1,top,fb,T=16,o={}){const u=T/16,bw=10*u,bh=6*u,lit=o.lit,sd=o.seed|0,glows=[],sn=slot("snow","text");
+  const jt=lit?shade(lit,-.4):shade(sn,-.14);
+  const body=(xs,y,w,h,row,k)=>{const mid=1-Math.abs(((xs+w/2-x0)/Math.max(1,x1-x0))*2-1),lo=(y-top)/Math.max(1,fb-top),c=iceTone(k,row,lit,(mid+lo)/2,sd);
+    F(g,xs,y,w,h,c);F(g,xs,y,w,u,shade(c,.35));F(g,xs,y+h-u,w,u,shade(c,-.2));F(g,xs+w-u,y+u,u,h-2*u,shade(c,-.1));
+    if(w>4*u&&hsh(k,row,372+sd)<.35)F(g,xs+u+((hsh(k,row,373)*(w-3*u))|0),y+2*u,u,u,shade(c,.55));
+    if(w>6*u&&h>4*u&&hsh(k,row,374+sd)<.22)for(let i=0;i<3;i++)F(g,xs+2*u+i*u,y+h-2*u-i*u,u,u,shade(c,.25));};
+  if(o.crenel)for(let x=x0,k=0;x<x1;x+=2*bw,k++){const xe=Math.min(x+bw,x1);F(g,x,top-bh,xe-x,bh,jt);if(xe-x>2*u)body(x+u,top-bh+u,xe-x-2*u,bh-u,-1,k);}
+  F(g,x0,top,x1-x0,fb-top,jt);
+  for(let y=top,row=0;y<fb;y+=bh,row++){const h=Math.min(bh-u,fb-y-u);if(h<u)break;
+    for(let x=x0-((row%2)*bw/2),k=0;x<x1;x+=bw,k++){const xs=Math.max(x,x0),xe=Math.min(x+bw-u,x1);if(xe-xs>=u)body(xs,y,xe-xs,h,row,k);}}
+  F(g,x0,fb-u,x1-x0,u,shade(sn,-.22));
+  if(lit)for(let x=x0+T;x<x1;x+=2*T)glows.push([x,(top+fb)/2,1.4*T,.32]);
+  return glows;}
+// shared-props-icearch-v1: an arch of ice blocks to walk through, three tiles wide: two block pillars and a ring of wedge
+// blocks over a one-tile opening. Stand it with its feet on the row people walk along; the middle tile stays open.
+// iceArch(lit): lit = a color, lit from inside like the wall (and it lights a little); left out, plain ice by day.
+function iceArch(lit){return{size:[96,100,0,0],anchor:[48,98],lights:lit?[[48,56,1.6,.4]]:[],draw({R,disc,s}){const sn=slot("snow","text"),jt=lit?shade(lit,-.4):shade(sn,-.14);
+  for(const x0 of[0,66]){R(x0,46,30,52,jt);
+    for(let y=46,row=0;y<96;y+=12,row++)for(let x=x0-(row%2)*8,k=0;x<x0+30;x+=16,k++){const xs=Math.max(x,x0),xe=Math.min(x+15,x0+30);if(xe-xs<3)continue;
+      const c=iceTone(k+x0,row,lit,.3+row*.12);R(xs+1,y+1,xe-xs-1,10,c);R(xs+1,y+1,xe-xs-1,2,shade(c,.35));R(xs+1,y+9,xe-xs-1,2,shade(c,-.2));if(hsh(k,row,375)<.3)R(xs+4,y+4,2,2,shade(c,.55));}}
+  const X=48*s+1,Y=48*s+1,ri=18*s,st=Math.PI/7;
+  disc(48,48,48,(d,rr,px,py)=>{if(py+.5>Y||d<ri||d>rr)return null;const a=Math.atan2(Y-py-.5,px+.5-X),seg=Math.min(6,Math.max(0,Math.floor(a/st)));
+    if(Math.abs(a-(seg+.5)*st)>st*.4||d>rr-.8||d<ri+.8)return jt;const c=iceTone(seg,9,lit,.5);return d>rr-2.4*s?shade(c,.32):d<ri+2*s?shade(c,-.18):c;});
+  R(46,0,4,4,shade(iceCol(),.4));R(-2,96,100,4,shade(sn,-.18));}};}
+// shared-props-torchline-v1: a carnival torch on a pole: a plain iron cup on a post wrapped in rope near the top. torch(lit):
+// lit shows the flame and its light; out shows a cold cup with a curl of snow in it. torchFlame(ctx, x, y, now, seed) draws a
+// lit torch's moving flame after the light pass, at its cup's top (TORCH_TOP gives that point in the prop's design pixels).
+// torchRow(x0, y0, x1, y1, every) gives the tile spots of a row of torches along a straight path, every n tiles.
+const TORCH_TOP=[8,8];
+function torch(lit=true){return{size:[16,70,0,0],anchor:[8,68],lights:lit?[[8,6,1.8,.5]]:[],draw({R,C}){const ir=shade(P.panel,.15),rp=P.straw;
+  R(7,14,3,52,P.woodDark,{sh:1});R(5,64,7,4,shade(P.woodDark,-.2));for(let y=18;y<30;y+=3)R(6,y,5,2,y%2?rp:shade(rp,-.2));
+  R(3,8,11,6,ir,{sh:3});R(2,7,13,2,shade(ir,.25));R(4,14,9,2,shade(ir,-.3));
+  if(lit){R(4,4,9,4,P.accent);R(5,1,7,5,P.light);R(7,-1,3,4,shade(P.light,.5));C(8,4,1.4,shade(P.light,.7));}
+  else{R(4,6,9,2,shade(P.panel,-.2));R(5,5,6,2,slot("snow","text"));}}};}
+function torchFlame(ctx,x,y,now=0,seed=0){const t=now/90+seed*7,h=4+Math.round((Math.sin(t)+Math.sin(t*1.7+seed))*1.2),w=3;
+  ctx.fillStyle=rgba(P.accent,.9);ctx.fillRect(Math.round(x-w/2-1),Math.round(y-2),w+2,3);
+  ctx.fillStyle=rgba(P.light,.95);ctx.fillRect(Math.round(x-w/2),Math.round(y-h),w,h);
+  ctx.fillStyle=rgba(shade(P.light,.7),.95);ctx.fillRect(Math.round(x-.5+Math.sin(t*1.3)),Math.round(y-h-1),1,2);
+  if(hsh(seed,(now/140)|0,376)<.3){ctx.fillStyle=rgba(P.light,.8);ctx.fillRect(Math.round(x+Math.sin(t*.7)*2),Math.round(y-h-3-((now/60)%4)),1,1);}}
+function torchRow(x0,y0,x1,y1,every=2){const out=[],n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));
+  for(let i=0;i<=n;i+=every){const t=n?i/n:0;out.push([Math.round(x0+(x1-x0)*t),Math.round(y0+(y1-y0)*t)]);}return out;}
+// shared-props-frozenfountain-v1: a town fountain frozen solid, three tiles wide: a round stone basin with glassy ice in it,
+// a pedestal and a top bowl, the water stopped mid-spill in long icicles from the bowl and short ones along the basin's rim,
+// snow caught on the stone. Stand it on the middle of its bottom tile row.
+const FROZEN_FOUNTAIN={size:[96,76,0,0],anchor:[48,72],lights:[],draw({R,E,C}){const st=P.stone,sl=shade(st,.18),sd=shade(st,-.25),ic=iceCol(),sn=slot("snow","text");
+  E(48,62,46,11,sd);R(2,50,92,12,st,{sh:14});E(48,50,46,12,sl);E(48,51,40,9,ic);E(40,49,20,4,shade(ic,.25));E(58,54,12,2,shade(ic,-.12));
+  for(let x=6;x<92;x+=4){const n=hsh(x,1,377),L=2+((n*6)|0);R(x,60,2,L,shade(ic,.15));R(x,60+L-1,2,1,shade(ic,.45));}
+  for(const[x,w]of[[8,10],[30,14],[62,12],[80,8]])E(x+w/2,40.5,w/2,2,sn);
+  R(42,20,12,32,st,{sh:4});R(42,20,3,32,sl);E(48,52,9,3,ic);
+  E(48,22,17,6,sd);E(48,20,17,5,sl);E(48,20,14,3,ic);E(43,19,5,1.2,shade(ic,.35));
+  for(let x=33;x<64;x+=3){const L=6+((hsh(x,2,377)*14)|0);R(x,24,2,L,shade(ic,.1));R(x,24,1,L,shade(ic,.35));}
+  R(45,6,6,14,st,{sh:2});C(48,6,4,sl);R(47,0,2,8,shade(ic,.3));E(48,17,6,1.5,sn);E(48,3,3,1.2,sn);}};
+// shared-props-steeple-v1: a steeple to stand on a church or chapel roof: a square base, a belfry with louvered openings,
+// a tall spire and a plain ball finial (no cross or vane, so any building can carry it). steeple(build): "wood" (white
+// clapboard, a shingled spire), "brick" (brick with stone trim, a slate spire) or "stone" (stone blocks, a stone spire).
+// Draw its canvas onto the building at the roof's ridge; it's about 1 tile wide and 4 tiles tall at Wide scale.
+function steeple(build="wood"){const wood=build==="wood",mat=build==="stone"?P.stone:build==="brick"?P.brick:P.cream,trim=wood?shade(P.cream,.25):shade(P.stone,build==="stone"?-.15:.3),
+  spire=wood?shade(P.stone,-.25):build==="stone"?shade(P.stone,-.08):shade(P.panel,.22);
+  return{size:[36,132,0,0],anchor:[18,130],lights:[],draw({R,C,E}){
+  const walls=(x,y,w,h)=>{R(x,y,w,h,mat,{sh:Math.round(w*.3)});
+    if(wood){for(let yy=y+3;yy<y+h;yy+=4)R(x,yy,w,1,shade(mat,-.2));R(x,y,2,h,shade(mat,.2));}
+    else for(let yy=y,row=0;yy<y+h;yy+=4,row++){R(x,yy,w,1,shade(mat,-.35));for(let xx=x+(row%2?3:0);xx<x+w;xx+=6)R(xx,yy,1,4,shade(mat,-.3));}
+    if(!wood)for(let yy=y;yy<y+h;yy+=8){R(x,yy,3,4,trim);R(x+w-3,yy+4,3,4,shade(trim,-.3));}};
+  walls(8,80,20,50);R(5,78,26,3,trim);R(5,128,26,2,shade(mat,-.4));
+  C(18,98,4.5,shade(trim,-.1));C(18,98,3.2,P.outline);for(let y=96;y<101;y+=2)R(15,y,6,1,shade(trim,-.25));
+  walls(7,50,22,28);R(4,47,28,4,trim);R(4,47,28,1,shade(trim,.3));
+  R(11,54,14,20,P.outline);E(18,54,7,4,P.outline);for(let y=56;y<74;y+=3)R(11,y,14,1,wood?shade(mat,-.15):shade(trim,-.2));
+  if(!wood){E(18,54,9,6,trim);E(18,54,7,4,P.outline);}
+  for(let y=8;y<47;y++){const w=Math.max(2,((y-8)/39)*24),x=18-w/2;R(x,y,w,1,(y%4===0)?shade(spire,-.18):spire);R(18,y,w/2,1,shade(spire,-.3));}
+  for(let y=14,row=0;y<46;y+=wood?6:5,row++)for(let x=18-((y-8)/39)*12+(wood?0:(row%2)*2);x<18;x+=4)R(x,y,wood?1:2,wood?2:1,shade(spire,wood?.15:.22));
+  R(17,2,2,8,P.brass);C(18,3,2.2,P.brass);C(17.4,2.4,.8,shade(P.brass,.5));}};}
+return{T,S,SLOTS,PALETTES,use,pal,RGB,hex,rgba,shade,hsh,mk,art,drawChar,charSprite,SAMPLE_AGENTS,LAMP,BENCH,prop,summerGrass,summerTree,dryDirt,heat,sodium,storefront,signBlank,signText,signWidth,WATERTOWER,trafficLight,gasPump,ranchHouse,porch,mailbox,sedan,floor,innerWall,counter,tableChairs,DESK,BED,shelving,stringLights,booth,ferrisWheel,asphalt,paintLine,bugZap,BUGLIGHT,workLight,VAN_SIGN,van,walkway,metalStairs,numberDoor,windowAC,chainLink,chainLinkSide,pool,dumpster,FRIDGE_FRONT,kitchen,ceilingFan,boxes,washer,springGrass,blossomTree,mud,fog,fogReach,rain,twoLane,twoLaneCurve,guardrail,mileMarker,roadSign,stoneWall,stoneWallSide,COINVIEWER,slope,thicket,creek,hospitalBed,MONITOR,MONITOR_SCREEN,monitorLine,waitingChairs,snow,slush,snowbank,icicles,snowfall,cityStreet,BUSSTOP,BUSSTOP_SIGN,neonSign,neonText,neonFlicker,poleSign,barredWindow,hydrant,crtTV,CRT_SCREEN,vcr,vhsTape,paneling,caneField,tallCane,liveOak,cypress,bayou,bayouEdge,raisedHouse,latticeMast,TOWER_BASE,towerTop,beacon,cinderBlock,porchRadio,DESKMIC,mixBoard,iceWall,iceArch,torch,torchFlame,torchRow,TORCH_TOP,FROZEN_FOUNTAIN,steeple,mixHex,
   dirtRoad,boardwalk,stoneSidewalk,grass,paint,F,picketFence,wall,roof,windowPane,door,awning,light,dusk,autumn,rr,shell,dialog};
 })();
