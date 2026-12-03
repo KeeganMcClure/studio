@@ -992,9 +992,6 @@ async function bossFight(o={}){
   for(const l of TEXT.kenzieCall)await bsay(Array.isArray(l)?l[0]+': '+l[1]:l,1500);
   const h=Math.min(BOSS_HP.kenzie,cutLeft());Bt.cut=(Bt.cut|0)+h;if(h){await bsay(fill(TEXT.kenzieHit,{h}),1200);await hurtFoe(e,h,null)}
   if(!e.dead){e.stun=Math.max(e.stun,1)}}};
- // with Kenzie there, one big blow in the first phase stops at half, so her call always comes (battle.js only starts
- // phase 2 on a hit that leaves the boss standing)
- E.onHurt=kz?(e,d)=>Bt.phase===1&&!F.called?Math.min(d,Math.max(0,e.hp-Math.floor(e.mhp*.5))):d:null;
  const step=endStep(),start=Math.min(cap(),(sun0?BOSS_HP.sun:0)-step),hp=BOSS_HP.base-Math.max(start,-cap());
  const r=await battle(['sundogqueen'],{boss:true,hp,intro:TEXT.bossIntro,onStart:async()=>{
   Bt.cut=Math.max(0,start);
