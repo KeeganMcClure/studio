@@ -606,7 +606,7 @@ function buildMain(){const N=isNight(),P2=ph()>=3,F=G.flags,M=blank('main','MAIN
  else if(ph()===1){
   // the crew at the doors: the brass-tag man at the towing office (the night 1 fight), Danny at the Lock Tender's, one
   // at the top of the levee steps facing the towboat; the wet footprints on the sidewalk (clue doors)
-  if(!F.check)NP.push(folk({id:'d1',x:18,y:8,dir:'up'},crewAtDoor));
+  if(!F.check)NP.push(folk({id:'d1',x:18,y:8,dir:'up',gate:true},crewAtDoor));
   NP.push(folk({id:'danny',x:25,y:8,dir:'up'},()=>said(has('drowned')?TEXT.dannyLook2:TEXT.dannyLook)),folk({id:'d3',x:24,y:14,dir:'down'},()=>said(TEXT.leveeCrew)));
   hotAll(M,['21,8','22,8','23,8'],printSpot())}
  else NP.push({id:'f3',x:30,y:8,dir:'down',talkAs:'drinker'});

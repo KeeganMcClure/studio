@@ -630,7 +630,7 @@ function buildVestibule(){const M=room('vestibule','VESTIBULE',12,8,'w');
  put(M,'lilies',9,6,2,1);lookAll(M,['9,6','10,6'],TEXT.lilies);
  door(M,5,7,'ridge',14,10,'down');door(M,6,7,'ridge',15,10,'down');
  const NP=[];
- if(wadeHere())NP.push({id:'wade',x:5,y:3,dir:'down',talkAs:'wadeTalk'},{id:'ronnie',x:6,y:3,dir:'down',talkAs:'wadeTalk'},{id:'jimmy',x:7,y:4,dir:'left',talkAs:'wadeTalk'},{id:'deacon',x:2,y:5,dir:'right',talkAs:'wadeTalk'});
+ if(wadeHere())NP.push({id:'wade',x:5,y:3,dir:'down',talkAs:'wadeTalk',gate:true},{id:'ronnie',x:6,y:3,dir:'down',talkAs:'wadeTalk',gate:true},{id:'jimmy',x:7,y:4,dir:'left',talkAs:'wadeTalk'},{id:'deacon',x:2,y:5,dir:'right',talkAs:'wadeTalk'});
  M.npcs=NP.map(n=>folk(n,n.talkAs==='wadeTalk'?wadeScene:TALK[n.id]));
  M.arrive=async()=>{if(wadeHere())await wadeScene()};
  return M}

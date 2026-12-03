@@ -660,7 +660,7 @@ async function actMot(m,r){
   const O=HT.pursueOut;await result(m,r.name,rows,x.ok?(x.crit?O.crit:O.ok):O.fail);return true}
  let which=-1;
  if(o.k==='s'){which=await choose(mots,{cancel:true,title:HW.whichSwap});if(which<0)return false;
-  if(which===(a.main|0)){const ok=await choose([HW.yes,HW.no],{cancel:true,title:fillT(HW.swapSure,{n:m.name})});if(ok!==0)return false}}
+  if(which===(a.main|0)){const ok=await choose([HW.yes,HW.no],{cancel:true,sel:1,title:fillT(HW.swapSure,{n:m.name})});if(ok!==0)return false}}
  const n=await choose(free,{cancel:true,title:HW.newMot});if(n<0)return false;
  const wasMain=which>=0&&which===(a.main|0)||!mots.length;
  if(which>=0)mots[which]=free[n];else mots.push(free[n]);a.motives=mots;
@@ -710,7 +710,7 @@ async function actTrain(m,r){
 // Sabbatical: 1–3 cases, Can't be undone, then the recruit takes the seat and the agent waits in the roster
 async function actSab(m,r){
  const n=await choose(HW.sabN,{cancel:true,title:HW.sabT});if(n<0)return false;
- const ok=await choose([HW.yes,HW.no],{cancel:true,title:fillT(HW.sabSure,{n:m.name,k:HW.sabN[n]})});if(ok!==0)return false;
+ const ok=await choose([HW.yes,HW.no],{cancel:true,sel:1,title:fillT(HW.sabSure,{n:m.name,k:HW.sabN[n]})});if(ok!==0)return false;
  castFor(m);setBg('sab');await hPlay(HT.sabIn,m);
  const i=party.indexOf(m),before=party.length;G.fs.recruit=G.fs.recruit||[];G.fs.recruit.push(m.a.prof);await offerRecruit({ask:HW.sabRecruit,late:true});
  const rec=party.length>before?party.pop():null;if(!rec){return true}
@@ -810,5 +810,5 @@ function homePress(k){
   else if(k==='b'){SCR=null;s.done(null)}else if(k==='a'){const x=all[s.sel];if(s.pay&&x.s<=1)return;SCR=null;s.done(x)}return}
  if(s.v==='back'){if(k==='left'||k==='right')s.sel=1-s.sel;
   else if(k==='a'){s.lock=1;run(async()=>{const nm=s.sel?s.r.name:firstName(s.a),o=s.sel?firstName(s.a):s.r.name;
-   const ok=await choose([HW.yes,HW.no],{cancel:true,title:fillT(HW.backSure,{n:nm,o})});s.lock=0;if(ok===0){SCR=null;s.done(s.sel)}})}}
+   const ok=await choose([HW.yes,HW.no],{cancel:true,sel:1,title:fillT(HW.backSure,{n:nm,o})});s.lock=0;if(ok===0){SCR=null;s.done(s.sel)}})}}
 }
