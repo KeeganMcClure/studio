@@ -535,7 +535,7 @@ const timerUse=async m=>{const t=await uiTarget(m,{foes:true,info:e=>e.name});if
  const h=roll(2,4);await bsay(`Time's up. ${t.name} flinches like a struck bell. ${h} damage.`,1000);await hurtFoe(t,h,m);if(!t.dead)await foeStatus(t,'stun');return true};
 const CASE_ITEMS={
  play:{name:'The yellow book',type:'Evidence',kind:'unnatural',pin:1,passive:1,desc:'A play bound in yellow cloth, out of Harlan Moody\'s suitcase. Heavier than it should be. Don\'t read the second part.'},
- envelope:{name:'Lusk\'s envelope',type:'Evidence',kind:'ordinary',pin:1,passive:1,desc:'Two thousand dollars in twenties, in an envelope with a golf ball printed on it. "First month back."'},
+ envelope:{name:'Lusk\'s envelope',noun:'Lusk\'s envelope',type:'Evidence',kind:'ordinary',pin:1,passive:1,desc:'Two thousand dollars in twenties, in an envelope with a golf ball printed on it. "First month back."'},
  side:{name:'The torn page',type:'Evidence',kind:'unnatural',pin:1,passive:1,desc:'A page torn out of a play, a list of parts. One is underlined in yellow pencil, twice. In the margin, in a careful old hand: L.T.'},
  masterkey:{name:'Master key',type:'Tool',kind:'ordinary',pin:1,passive:1,desc:'Desert Rose\'s master key on a brass tag, out of Mr. Lusk\'s safe. It opens every door in the building that has a lock.'},
  timer:{name:'Kitchen timer',type:'Tool',kind:'unnatural',pin:1,desc:'A tomato-shaped kitchen timer out of a 1955 kitchen. Battle: on anything from the past, 2d4 and it stops a round. No roll.',battleUse:timerUse}
@@ -721,7 +721,7 @@ function buildHall(){const N=isNight(),F=G.flags,p=ph(),M=room('hall','MEMORY CA
   M.roamers=[
    {id:'porter',types:['porter'],sprite:'porter',name:'The porter',skulls:2,tags:PAST_T,path:BEAT.porter,look:'A depot porter in a red cap pushes an empty luggage cart up and down past 106. His face is smooth and pale. He\'s smiling at Mrs. Duarte.',guard:walkInez,after:hallCheck},
    {id:'marm',types:['marm'],sprite:'marm',name:'The schoolmistress',skulls:1,tags:PAST_T,path:BEAT.marm,look:'A tall woman in a grey dress walks the end of the hall, tapping a ruler on each door frame as she passes. Counting heads.',guard:openBox,after:hallCheck},
-   {id:'host',types:['host'],sprite:'host',name:'The host',skulls:1,tags:PAST_T,path:BEAT.host,look:'A man in a wide-lapelled orange suit walks in front of the nurses\' station with a microphone, smiling at a camera that isn\'t there.',guard:null,after:hallCheck}];
+   {id:'host',types:['host'],sprite:'host',name:'The host',skulls:1,tags:PAST_T,path:BEAT.host,look:'A man in a wide-lapelled orange suit walks in front of the nurses\' station with a microphone, smiling at a camera that isn\'t there.',guard:async()=>{if(!has('chart'))await readChart()},after:hallCheck}];
   if(ssOpen())M.roamers.push({id:'stray',types:['stray'],sprite:'stray',name:'The stranger',skulls:1,tags:['unnatural','burns'],path:BEAT.stray,look:TEXT.strayLook,guard:null,after:hallCheck});
   M.danger=true}
  M.arrive=hallArrive;
@@ -991,8 +991,10 @@ async function findGhosts(lines){await play(lines);clue('ghosts',TEXT.cGhosts);c
 function suitcaseSpot(){const F=G.flags;return{name:'SUITCASE',look:()=>said(has('moody')?TEXT.suitcaseDone:TEXT.suitcase),opts:()=>has('moody')?[]:[
   {use:'examine',label:'Look it over',ok:()=>openCase(TEXT.caseExam),fail:()=>said('An old suitcase. The clasps won\'t give for you.')},
   {use:'sweep',label:'Search it',ok:()=>openCase(TEXT.caseSweep),fail:()=>said('Shirts. A razor. You\'re missing something.')}]}}
-async function openCase(lines){const F=G.flags;await play(lines);clue('moody',TEXT.cMoody);checkpoint();
- if(F.pass)return;
+// no checkpoint between the clue and the fight: a game over retries from before the suitcase was opened, so the fight
+// is never skipped (its suitcase has no options once the clue is found)
+async function openCase(lines){const F=G.flags;await play(lines);clue('moody',TEXT.cMoody);
+ if(F.pass){checkpoint();return}
  const r=await battle(['pass1','pass2'],{story:true,intro:TEXT.passIntro});if(r==='lose')return gameOver();
  F.pass=1;await play(TEXT.passDone);rebuild();checkpoint()}
 // ---- the courtyard's fountain, High ----

@@ -387,7 +387,7 @@ const TEXT={
   worst:[['BIG HAT','You broke it. Good. Somebody had to.'],['BIG HAT','Preacher walked off west on the highway in his robe before noon. State police are lookin\'.'],['BIG HAT','They won\'t find him. Sit.']],
   wrong:['BIG HAT','The preacher. You told me the preacher was hidin\' a boy. I\'m puttin\' that on your fridge.'],
   faith:['BIG HAT','Preacher called. Said thank you for kneelin\' with him. You knelt? ...Good.'],
-  fought:['BIG HAT','Three men from a Baptist church filed a complaint with the state folklife office. There ain\'t a state folklife office. I had to make one.'],
+  fought:['BIG HAT','Three churchmen filed a complaint with the state folklife office. There ain\'t a state folklife office. I had to make one.'],
   tanner:['BIG HAT','Kid named Tanner mailed me a drawin\' of a church. Somebody thought I needed it. I needed it.'],
   burned:['BIG HAT','Whatever you burned on that church stove, don\'t tell me. I can smell it on you.'],
   late:['BIG HAT','Next time somethin\'s on a clock, mind the clock.'],

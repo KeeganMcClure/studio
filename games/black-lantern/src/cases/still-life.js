@@ -412,7 +412,7 @@ const saltUse=async m=>{const t=await uiTarget(m,{foes:true,info:e=>e.name});if(
  if(!(t.tags||[]).includes('ice')){await bsay(`${t.name} doesn't care about salt.`,900);return true}
  const h=roll(2,4);await bsay(`The salt hisses into ${t.name}. ${h} damage.`,1000);await hurtFoe(t,h,m);if(!t.dead)await foeStatus(t,'stun');return true};
 const CASE_ITEMS={
- notebook:{name:'Hervé\'s notebook',type:'Evidence',kind:'unnatural',pin:1,passive:1,desc:'A cloth-bound notebook, HERVÉ THIBODEAU · 1945. Palace plans, and between them, in French, in a smaller hand: la glace qui garde. One page torn out.'},
+ notebook:{name:'Hervé\'s notebook',noun:'Hervé\'s notebook',type:'Evidence',kind:'unnatural',pin:1,passive:1,desc:'A cloth-bound notebook, HERVÉ THIBODEAU · 1945. Palace plans, and between them, in French, in a smaller hand: la glace qui garde. One page torn out.'},
  side:{name:'The torn page',type:'Evidence',kind:'unnatural',pin:1,passive:1,desc:'A page of a play in French, a list of lines. One role is underlined in yellow pencil. In the margin, in pencil: Mireille.'},
  rocksalt:{name:'Rock salt',type:'Tool',kind:'ordinary',pin:1,desc:'A sack of rock salt. Battle: on anything made of ice, 2d4 and it stops a round. Thrown with no roll.',battleUse:saltUse}
 };
