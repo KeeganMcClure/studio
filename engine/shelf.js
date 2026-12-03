@@ -1316,6 +1316,123 @@ function battleRoom(g,w,h,o={}){const hz=Math.round(o.horizon||h*.55),nt=o.light
   if(nt){g.globalCompositeOperation="multiply";g.fillStyle=shade(P.night,.35);g.fillRect(0,0,w,h);g.globalCompositeOperation="source-over";}
   if(o.lamp!==false&&nt){const r=(o.low?.6:1)*Math.max(w,h)*.5;glows.push([lx,ly+2,r,.5]);g.globalCompositeOperation="lighter";light(g,lx,ly+2,r,.5);g.globalCompositeOperation="source-over";}
   return glows;}
+/* ===== CHURCHES AND GRAVEYARDS, AND SPRING BLOOM · v1 pieces, added Dec 3, 2026 =====
+   Drawn first for Black Lantern's Sunrise Service (its spec 034, kits 18 and 19; the steeple came earlier, with Still
+   Life): a small frame church front, a row of pews with an aisle runner, a pulpit, headstones in four shapes and a stone
+   wall corner, an iron graveyard gate, and dogwood and redbud trees in bloom, two sizes each. No words or logos on any
+   piece, and no cross on a building; the one cross is a headstone's shape. No new palette slots. */
+
+/* ---------- CHURCHES AND GRAVEYARDS ---------- */
+// shared-tiles-church-v1: a small church front in the 3/4 view, gable end to the street, in pixels: clapboard, a steep
+// roof running back from the front peak, a round vent in the gable, double doors under a little hood with a step, and
+// tall arched windows either side. x0..x1 wide, top = the front peak, fb = the ground line; the roof runs back above top
+// by o.depth (0.3 of the front's height). o: col (the clapboard, P.cream), roof (the shingles, a dark P.stone), doorCol (P.wood), lit (true:
+// the windows glow, for an evening service), pairs (windows each side, 1 or 2). Returns {glows, ridge: [x, y] (where a
+// steeple stands, on the front peak), door: [x0, x1] (the doorway's span), eave (the wall's top)}.
+function churchFront(g,x0,x1,top,fb,T=16,o={}){const u=T/16,w=x1-x0,cx=(x0+x1)/2,h=fb-top,ey=Math.round(top+h*.42),D=Math.round(o.depth||h*.3),c=o.col||P.cream,rc=o.roof||shade(P.stone,-.3),glows=[];
+  // the roof running back from the gable: the left slope lit, the right in shade, shingle rows
+  for(let y=top-D;y<ey;y++){const half=(w/2+3*u),xl=cx-half,xr=cx+half;F(g,xl,y,cx-xl,1,(y-top+D)%(3*u)<u?shade(rc,-.25):shade(rc,.08));F(g,cx,y,xr-cx,1,(y-top+D)%(3*u)<u?shade(rc,-.45):shade(rc,-.22));}
+  F(g,cx-u,top-D,2*u,ey-top+D,shade(rc,.3));
+  // the gable and the wall: clapboard with a lit left edge
+  for(let y=top;y<fb;y++){const hw=y<ey?(w/2)*((y-top)/(ey-top)):w/2,xs=cx-hw,xe=cx+hw;if(xe-xs<1)continue;F(g,xs,y,xe-xs,1,(y-top)%(3*u)===0?shade(c,-.2):(y-top)%(3*u)===u?shade(c,.1):c);}
+  F(g,x1-.22*T,ey,.22*T,fb-ey,rgba(P.outline,.25));F(g,x0,ey,u,fb-ey,P.outline);F(g,x1-u,ey,u,fb-ey,P.outline);
+  // the bargeboards along the gable, and the eave's shadow
+  for(let i=0;i<=ey-top;i++){const k=i/(ey-top),dx=k*(w/2+3*u);F(g,cx-dx-2*u,top+i-u,3*u,2*u,shade(c,.2));F(g,cx+dx-u,top+i-u,3*u,2*u,shade(c,-.15));}
+  F(g,x0,ey,w,u,rgba(P.outline,.3));
+  // a round vent in the gable, louvered
+  const vy=top+(ey-top)*.6,vr=Math.max(3*u,(ey-top)*.16);g.fillStyle=shade(c,-.45);g.beginPath();g.arc(cx,vy,vr+u,0,6.283);g.fill();g.fillStyle=shade(P.panel,.1);g.beginPath();g.arc(cx,vy,vr,0,6.283);g.fill();
+  for(let y=vy-vr+u;y<vy+vr;y+=2*u)F(g,cx-vr+u,y,2*vr-2*u,u,shade(c,-.25));
+  // tall arched windows
+  const ww=Math.round(.42*T),wh=Math.round((fb-ey)*.55),wy=Math.round(ey+(fb-ey)*.16),pairs=o.pairs||(w>7*T?2:1),dw=Math.round(1.3*T),dl=o.door??cx;
+  const arched=(x)=>{const fr=shade(c,-.5),gl=o.lit?P.glass:shade(P.stone,-.15);F(g,x-u,wy+ww/2,ww+2*u,wh-ww/2+u,fr);g.fillStyle=fr;g.beginPath();g.arc(x+ww/2,wy+ww/2,ww/2+u,Math.PI,0);g.fill();
+    F(g,x,wy+ww/2,ww,wh-ww/2,gl);g.fillStyle=gl;g.beginPath();g.arc(x+ww/2,wy+ww/2,ww/2,Math.PI,0);g.fill();
+    if(!o.lit){F(g,x+u,wy+ww/2,u,wh*.4,shade(gl,.35));}else F(g,x,wy+wh*.6,ww,wh*.4,shade(gl,-.18));
+    F(g,x+ww/2-u/2,wy+u,u,wh-u,fr);for(const k of[.35,.7])F(g,x,wy+wh*k,ww,u,fr);F(g,x-2*u,wy+wh,ww+4*u,2*u,shade(c,.2));
+    if(o.lit)glows.push([x+ww/2,wy+wh/2,1.1*T,.32]);};
+  const span=(w/2-dw/2-.3*T),step=span/(pairs+.4);
+  for(let i=0;i<pairs;i++){const off=dw/2+.25*T+step*(i+.5);arched(Math.round(dl-off-ww/2));arched(Math.round(dl+off-ww/2));}
+  // the double doors under a little hood, a stone step
+  const dt=Math.round(fb-(fb-ey)*.62),fr=shade(P.outline,.05),dc=o.doorCol||P.wood;
+  F(g,dl-dw/2-u,dt,dw+2*u,fb-dt,fr);F(g,dl-dw/2,dt+u,dw,fb-dt-u,dc);F(g,dl-u/2,dt+u,u,fb-dt-u,fr);
+  for(const s of[-1,1]){const px=s<0?dl-dw/2+2*u:dl+3*u;F(g,px,dt+3*u,dw/2-5*u,(fb-dt)*.35,shade(dc,-.2));F(g,px,dt+(fb-dt)*.5,dw/2-5*u,(fb-dt)*.38,shade(dc,-.2));F(g,dl+s*2*u-(s<0?u:0),dt+(fb-dt)*.48,u,2*u,P.brass);}
+  for(let i=0;i<=3*u;i++)F(g,dl-dw/2-3*u+i,dt-4*u+i,dw+6*u-2*i,u,shade(c,i?.1:.3));F(g,dl-dw/2-3*u,dt-u,dw+6*u,u,rgba(P.outline,.4));
+  F(g,dl-dw/2-3*u,fb-2*u,dw+6*u,2*u,shade(P.stone,.2));F(g,dl-dw/2-4*u,fb,dw+8*u,u,shade(P.stone,-.2));
+  F(g,x0,fb-u,w,u,rgba(P.outline,.5));
+  return{glows,ridge:[cx,top],door:[dl-dw/2,dl+dw/2],eave:ey};}
+// shared-props-pews-v1: a church pew seen from behind in the 3/4 view (the way a room looks toward its front): the
+// backrest's face, the seat beyond it, a hymnal rack, and carved end panels. pew(n): n tiles long (1 to 4). col: the wood
+// (P.wood when left out). aisleRunner(g, x0, x1, y0, y1, T, col) lays a carpet runner down an aisle, in pixels, with a
+// border (col: P.cloth when left out).
+function pew(n=3,col){const W_=n*32;return{size:[W_+4,44,2,0],anchor:[W_/2,40],lights:[],draw({R,E}){const w=col||P.wood,wl=shade(w,.25),wd=shade(w,-.35);
+  R(4,4,W_-8,6,wl);R(4,4,W_-8,1,shade(wl,.25));                                    // the seat beyond the backrest
+  R(4,10,W_-8,3,shade(w,.15));R(4,13,W_-8,17,w);R(4,13,W_-8,1,shade(w,-.2));       // the top rail, the backrest's face
+  for(let x=10;x<W_-10;x+=8)R(x,15,1,13,shade(w,-.12));                            // the grain of its boards
+  for(let x=12;x<W_-14;x+=28){R(x,22,16,6,wd);R(x+1,22,14,1,shade(wd,-.3));R(x+2,19,4,3,shade(P.cloth,-.1));R(x+7,20,3,2,shade(P.panel,.2));}  // a hymnal rack, books in it
+  R(4,30,W_-8,2,wd);R(8,32,3,8,wd);R(W_-11,32,3,8,wd);
+  for(const x of[0,W_-6]){R(x,6,6,32,shade(w,-.05),{sh:2});E(x+3,6,3,3,shade(w,-.05));R(x+1,6,1,30,shade(w,.2));R(x,38,6,2,wd);}}};}   // end panels with round tops
+function aisleRunner(g,x0,x1,y0,y1,T=16,col){const u=T/16,c=col||P.cloth;F(g,x0,y0,x1-x0,y1-y0,c);
+  for(let y=y0;y<y1;y++)for(let x=x0+2*u;x<x1-2*u;x+=u)if(hsh(x,y,411)<.06)F(g,x,y,u,u,shade(c,.12));
+  F(g,x0+u,y0,u,y1-y0,P.brass);F(g,x1-2*u,y0,u,y1-y0,P.brass);for(let y=y0+2*u;y<y1;y+=4*u){F(g,x0+u,y,u,u,shade(P.brass,-.35));F(g,x1-2*u,y,u,u,shade(P.brass,-.35));}
+  F(g,x0,y0,u,y1-y0,shade(c,-.35));F(g,x1-u,y0,u,y1-y0,shade(c,-.35));}
+// shared-props-pulpit-v1: a pulpit: a wooden stand with a sloped lectern top and an open book on it, a plain recessed
+// front panel (no cross or emblem, so any church, hall or court can use it), a molded base on a low step.
+const PULPIT={size:[48,58,0,0],anchor:[24,56],lights:[],draw({R}){const w=P.wood,wl=shade(w,.25),wd=shade(w,-.35);
+  R(0,50,48,6,shade(P.stoneWarm,-.1),{sh:10});R(0,50,48,1,shade(P.stoneWarm,.2));   // the step
+  R(6,16,36,34,w,{sh:8});R(6,16,3,34,wl);R(4,46,40,4,wd);R(4,14,40,4,wl);R(4,14,40,1,shade(wl,.3));
+  R(12,22,22,20,shade(w,-.18));R(13,23,20,1,shade(w,-.35));R(13,41,20,1,shade(w,.12));R(16,26,14,12,shade(w,-.08));   // the plain recessed panel
+  R(8,6,32,8,shade(w,.1));R(8,6,32,2,wl);R(10,4,28,3,shade(P.text,-.08));R(24,4,1,3,shade(P.text,-.4));R(11,4,12,1,P.text);R(38,8,3,10,P.cloth);}};   // the lectern top, the open book, a ribbon
+// shared-props-headstones-v1: headstone(kind, v): kind "round" (round top), "flat" (a squared, polished newer stone),
+// "cross" (a stone cross on a base) or "old" (a thin worn slab, leaning, with lichen). v = 0, 1, 2 varies the size a little.
+// Each stands on its own grave's mound; it carries no words (a case letters one if it wants). STONE_CORNER: a small
+// stone wall corner, to end a run of stoneWall() or stand alone where an old wall fell.
+function headstone(kind="round",v=0){const k=1+((v|0)%3-1)*.12,st=kind==="flat"?shade(P.stone,.18):kind==="old"?shade(P.stone,-.12):P.stone,sl=shade(st,.3),sd=shade(st,-.32),L=slot("leaf","grass");
+  return{size:[36,50,0,0],anchor:[18,46],lights:[],draw({R,E,C}){E(18,44,15,4,shade(L,-.3));E(18,43,12,3,shade(L,-.12));   // the mound
+   if(kind==="round"){const h=Math.round(26*k);R(8,44-h,20,h,st,{sh:6});C(18,44-h,10,st);R(8,44-h,2,h,sl);C(14,44-h-3,3,sl);R(12,48-h+6,12,1,sd);R(12,48-h+9,10,1,sd);}
+   else if(kind==="flat"){const h=Math.round(20*k);R(4,40,28,5,sd);R(6,44-h,24,h-4,st,{sh:7});R(6,44-h,24,2,sl);R(6,44-h,2,h-4,sl);R(10,48-h,16,1,sd);R(12,51-h,12,1,sd);}
+   else if(kind==="cross"){const h=Math.round(30*k);R(8,38,20,6,sd,{sh:4});R(8,38,20,1,sl);R(15,44-h,6,h-6,st,{sh:2});R(8,50-h,20,6,st,{sh:4});R(15,44-h,2,h-6,sl);R(8,50-h,20,1,sl);}
+   else{const h=Math.round(28*k);for(let y=0;y<h;y++){const lean=Math.round(y*.22),wd=16-Math.max(0,y-(h-4)),x=10+lean+Math.max(0,y-(h-4))/2;R(x,44-y,wd,1,y%7===0?sd:st);R(x+wd-3,44-y,3,1,sd);}
+    for(let i=0;i<9;i++){const yy=hsh(i,v,422)*h;R(12+hsh(i,v,421)*10+yy*.22,44-yy,2,1,shade(L,.1));}R(12,40,14,2,sd);}}};}
+const STONE_CORNER={size:[40,34,0,0],anchor:[20,30],lights:[],draw({R}){const s=P.stone,L=slot("leaf","grass");
+  R(2,26,36,6,shade(s,-.5));for(let row=0;row<4;row++)for(let x=2+(row%2)*4;x<38-row*3;x+=8){const c=[s,shade(s,-.1),shade(s,.1)][(hsh(x,row,423)*3)|0];R(x,22-row*6,7,5,c);R(x,22-row*6,7,1,shade(c,.25));}
+  R(2,4,22,4,shade(s,.15));R(2,4,22,1,shade(s,.4));R(28,16,3,2,shade(L,-.1));R(6,12,4,1,shade(L,.05));}};
+// shared-props-irongate-v1: an iron gate between two stone posts, two tiles wide, to sit in a gap in stoneWall() or
+// picketFence(): bars with spear tips, a scrolled arch over the top, a latch. ironGate(open): false shut, true swung
+// back against the posts (the gap stays clear to walk through). Stand it on the middle of its two tiles.
+function ironGate(open=false){return{size:[72,74,0,0],anchor:[36,70],lights:[],draw({R,C}){const s=P.stone,ir=shade(P.panel,-.1),il=shade(P.panel,.35);
+  for(const x0 of[0,62]){R(x0,22,10,48,s,{sh:3});R(x0,22,10,2,shade(s,.3));R(x0-1,18,12,5,shade(s,.12));R(x0-1,18,12,1,shade(s,.4));C(x0+5,14,4,shade(s,.12));R(x0,66,10,4,shade(s,-.4));}
+  // the scrolled arch over the gap
+  for(let i=0;i<=40;i++){const t=i/40,x=12+t*48,y=26-Math.sin(t*Math.PI)*12;R(x,y,2,2,ir);if(i%10===5)R(x,y-2,1,1,il);}
+  R(12,26,48,2,ir);for(const[x,y]of[[24,20],[48,20]]){C(x,y,2.4,ir);C(x,y,1,shade(P.panel,.6));}
+  if(!open){for(let x=14;x<60;x+=4){R(x,26,2,40,ir);R(x,26,1,40,il);R(x-.5,22,3,4,ir);R(x,21,1,1,il);}   // bars with spear tips
+   for(const y of[34,58])R(12,y,48,2,ir);R(35,26,2,40,shade(ir,-.3));R(32,44,8,4,P.brass);R(33,45,2,2,shade(P.brass,.4));}
+  else for(const[x0,dir]of[[12,1],[60,-1]])for(let i=0;i<4;i++){const x=x0+dir*i*3;R(x-(dir<0?2:0),28-i,2,38+i,ir);R(x-(dir<0?2:0),24-i,2,3,ir);}
+  R(10,66,52,2,rgba(P.outline,.35));}};}
+
+/* ---------- SPRING BLOOM (seasonal) ---------- */
+// shared-props-dogwood-v1: a flowering dogwood in white bloom: a low, spreading tree with its crown in flat tiers, every
+// tier dotted with four-petaled white flowers, a few new leaves between. dogwood(big, v): big = false (a young tree,
+// about 2 tiles) or true (a grown one, about 3), v = 0, 1, 2 varies the tiers. Its canopy box is like summerTree's.
+function dogwood(big=false,v=0){const k=big?1:.72,W_=Math.round(124*k),H_=Math.round(108*k);return{size:[W_,H_,0,0],anchor:[W_/2,H_-4],lights:[],draw({R,E}){
+  const cx=W_/2,wh=shade(P.text,-.02),wl=shade(P.text,.4),wd=shade(P.text,-.22),L=slot("leaf","grass"),bk=shade(P.woodDark,.05);
+  R(cx-3*k,H_-46*k,6*k,42*k,bk,{sh:true});R(cx-8*k,H_-6,16*k,3,P.woodDark);
+  const tiers=[[H_-42*k,50],[H_-60*k,58],[H_-78*k,46],[H_-92*k,26]].map(([y,w],i)=>[y+(hsh(i,v,431)-.5)*4,w*k*(1+(hsh(i,v,432)-.5)*.2)]);
+  tiers.forEach(([y,w],i)=>{for(let j=0;j<10;j++){const t=j/9;R(cx+(i%2?1:-1)*t*w*.6,y+6*k-t*4,2,2,bk);}});              // the limbs out to each tier
+  tiers.forEach(([y,w])=>{E(cx+2,y+3,w,5*k+2,shade(L,-.5));E(cx,y+1,w*.96,4*k+2,shade(L,-.3));E(cx-w*.3,y,w*.5,2*k+1,shade(L,-.12));});
+  const n=Math.round(120*k*k)+24;for(let i=0;i<n;i++){const ti=tiers[(hsh(i,v,433)*tiers.length)|0],an=(hsh(i,v,434)-.5)*2,x=cx+an*ti[1]*.95,y=ti[0]-3+hsh(i,v,435)*7*k;
+   const lit=x<cx+4;R(x-2,y,5,1,lit?wh:wd);R(x,y-2,1,5,lit?wh:wd);R(x-1,y-1,3,3,lit?wh:wd);if(lit)R(x-1,y-1,1,1,wl);R(x,y,1,1,shade(L,.3));}   // four-petaled flowers
+  for(let i=0;i<8;i++)R(cx-30*k+hsh(i,v,436)*60*k,H_-6+hsh(i,v,437)*3,2,1,wh);}};}                                        // petals under it
+// shared-props-redbud-v1: a redbud in bloom: a vase-shaped small tree whose dark, bare branches are crowded with tiny pink
+// buds before its leaves come, a few heart-shaped leaves just opening. redbud(big, v): big = false (about 2 tiles) or
+// true (about 3), v = 0, 1, 2 varies the branches. P.blossom paints the bloom (P.accent where a palette has no blossom).
+function redbud(big=false,v=0){const k=big?1:.72,W_=Math.round(96*k),H_=Math.round(116*k);return{size:[W_,H_,0,0],anchor:[W_/2,H_-4],lights:[],draw({R,E}){
+  const cx=W_/2,B=slot("blossom","accent"),bd=shade(B,-.3),bl=shade(B,.3),L=slot("leaf","grass"),bk=shade(P.woodDark,-.05);
+  R(cx-3*k,H_-40*k,6*k,36*k,bk,{sh:true});R(cx-8*k,H_-6,16*k,3,P.woodDark);
+  const tips=[];for(let b=0;b<7;b++){const an=-Math.PI/2+(b-3)*.32+(hsh(b,v,441)-.5)*.2,len=(48+hsh(b,v,442)*22)*k;let x=cx,y=H_-38*k;
+   for(let s=0;s<len;s+=2){const t=s/len;x+=Math.cos(an+Math.sin(s*.15+b)*.15)*2;y+=Math.sin(an)*2*(1-t*.3);R(x,y,t<.5?3:2,2,bk);if(s>12&&s%6===0)tips.push([x,y,t]);}tips.push([x,y,1]);}
+  tips.forEach(([x,y,t],i)=>{for(let j=0;j<9;j++){const dx=(hsh(i,j,443)-.5)*14*k,dy=(hsh(i,j,444)-.5)*10*k;R(x+dx,y+dy,2,2,x+dx<cx?bl:B);if(hsh(i,j,445)<.3)R(x+dx+1,y+dy+1,1,1,bd);}
+   if(hsh(i,v,446)<.18){E(x+5,y+3,3,2.4,L);R(x+4,y+2,1,1,shade(L,.3));}});                                                  // buds along the twigs, a new leaf here and there
+  for(let i=0;i<9;i++)R(cx-28*k+hsh(i,v,447)*56*k,H_-6+hsh(i,v,448)*3,2,1,B);}};}
 return{T,S,SLOTS,PALETTES,use,pal,RGB,hex,rgba,shade,hsh,mk,art,drawChar,charSprite,SAMPLE_AGENTS,LAMP,BENCH,prop,summerGrass,summerTree,dryDirt,heat,sodium,storefront,signBlank,signText,signWidth,WATERTOWER,trafficLight,gasPump,ranchHouse,porch,mailbox,sedan,floor,innerWall,counter,tableChairs,DESK,BED,shelving,stringLights,booth,ferrisWheel,asphalt,paintLine,bugZap,BUGLIGHT,workLight,VAN_SIGN,van,walkway,metalStairs,numberDoor,windowAC,chainLink,chainLinkSide,pool,dumpster,FRIDGE_FRONT,kitchen,ceilingFan,boxes,washer,springGrass,blossomTree,mud,fog,fogReach,rain,twoLane,twoLaneCurve,guardrail,mileMarker,roadSign,stoneWall,stoneWallSide,COINVIEWER,slope,thicket,creek,hospitalBed,MONITOR,MONITOR_SCREEN,monitorLine,waitingChairs,snow,slush,snowbank,icicles,snowfall,cityStreet,BUSSTOP,BUSSTOP_SIGN,neonSign,neonText,neonFlicker,poleSign,barredWindow,hydrant,crtTV,CRT_SCREEN,vcr,vhsTape,paneling,caneField,tallCane,liveOak,cypress,bayou,bayouEdge,raisedHouse,latticeMast,TOWER_BASE,towerTop,beacon,cinderBlock,porchRadio,DESKMIC,mixBoard,iceWall,iceArch,torch,torchFlame,torchRow,TORCH_TOP,FROZEN_FOUNTAIN,steeple,mixHex,battleRoom,
+  churchFront,pew,aisleRunner,PULPIT,headstone,STONE_CORNER,ironGate,dogwood,redbud,
   dirtRoad,boardwalk,stoneSidewalk,grass,paint,F,picketFence,wall,roof,windowPane,door,awning,light,dusk,autumn,rr,shell,dialog};
 })();

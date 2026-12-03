@@ -5,9 +5,9 @@
       "from": "Shared Shelf",
       "url": "https://claude.ai/artifact/Jmv2FBeGHXczqy7juZW8dL",
       "takes": "the page's <script id=\"shelf-src\"> block, unchanged (the Asset Library core page carries the same file as shelf.js)",
-      "version": "1796256336-355d",
+      "version": "1796258316-bb28",
       "synced": "2026-12-03",
-      "sha256": "57e82ad3aecf245da68873449af71cd9cb2fb6577d35939435855cedaf67f3fe"
+      "sha256": "4be6bba9651fa85e6b8d6613fc093c26103bf4d925333bca5a1b2da3b310cd90"
     },
     "dialog.js": {
       "from": "Asset Library core page",
