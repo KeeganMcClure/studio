@@ -246,6 +246,11 @@ function fx(ctx,o){const M=o.M,now=o.now,N=isNight(M);
   if(N)for(let i=0;i<4;i++){const span=M.w*T+120,x=((now*.09*(1+i*.3)+i*300)%span)-60-o.camx,y=20-o.camy+(i%2)*3;if(i%2){ctx.fillStyle='rgba(255,60,40,.8)';ctx.fillRect(x|0,y|0,3,2);ctx.fillRect((x+30)|0,y|0,3,2)}else{ctx.fillStyle='rgba(255,250,220,.9)';ctx.fillRect(x|0,y|0,3,2);ctx.fillRect((x+5)|0,y|0,3,2)}}
   K.rain(ctx,now,{k:N?.5:.7})}
  if(M.id==='backroom'&&M.set==='b'){ctx.fillStyle='rgba(230,218,140,.08)';ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height)}
+ // the hall's floor is black stone, so the creep's film would leave the lantern's circle darker than the room round it:
+ // the lantern warms its own floor there, so it still reads as the one light you carry
+ if(M.id==='hall'&&N&&o.lantern>0&&typeof G!=='undefined'){const lx=G.px+8-o.camx,ly=G.py+6-o.camy,r=o.lantern,gr=ctx.createRadialGradient(lx,ly,0,lx,ly,r);
+  gr.addColorStop(0,'rgba(255,226,160,.34)');gr.addColorStop(.6,'rgba(255,214,140,.16)');gr.addColorStop(1,'rgba(255,214,140,0)');
+  ctx.globalCompositeOperation='lighter';ctx.fillStyle=gr;ctx.fillRect(lx-r,ly-r,r*2,r*2);ctx.globalCompositeOperation='source-over'}
  CR.fx(ctx,o,lvl(M))}
 
 // ================= TOWNSFOLK ON THE MAP =================
@@ -289,6 +294,8 @@ function topper(Ad,F_,dir,N,sk){const{R,E,C}=Ad;
  if(F_.cap&&!F_.king){const c=F_.cap;if(dir==='side'){R(6,0,16,6,c,{sh:3});R(0,4,8,2,shade(c,-.3))}else if(dir==='up')R(5,0,18,7,c,{sh:3});else{R(5,0,18,6,c,{sh:3});R(7,5,14,2,shade(c,-.3))}}}
 const fcache=new Map();
 function folk(id,dir,idle=0,M){const N=!!M&&isNight(M)?1:0;
+ // the cast from earlier agency cases dance in the hall in their own sprites (LANTERN 04's Dot, LANTERN 05's Kenzie)
+ if(id==='dot'&&window.L04A)return L04A.folk('dot',dir,idle,M);if(id==='kenzie'&&window.L05A)return L05A.folk('kenzie',dir,idle,M);
  const k=id+dir+idle+N;let v=fcache.get(k);if(v)return v;
  if(dir==='right'){const l=folk(id,'left',idle,M),c=K.mk(l.c.width,l.c.height),g=c.getContext('2d');g.translate(c.width,0);g.scale(-1,1);g.drawImage(l.c,0,0);v={c,ax:c.width-l.ax,ay:l.ay}}
  else{const F_=FOLK[id]||FOLK.f1,d=dir==='left'?'side':dir,L=F_.look,sk=SKIN[L.skin];

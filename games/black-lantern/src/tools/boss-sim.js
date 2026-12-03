@@ -380,6 +380,35 @@ const BOSSES = {
       ids.forEach((id, i) => { delete S.cases[id]; const e = s.ends && s.ends[i]; if (e) { S.marks.push({ id: 's2-' + id + '.end-' + e, by: id }); S.cases[id] = { file: 7 + i, state: 'closed', ending: e, at: i + 1 }; } });
       store.set(seasonKey(), S); goMap('shore', 18, 12, 'up'); },
   },
+  // LANTERN 06, the finale (spec 027 part B; spec 015's Season finale boss row): its weakenings are the set struck (−12,
+  // and phase 2 keeps one reach), the lead answering the shore's payphone (−8, no casting on them), the lantern lit
+  // (−10, and +2 on each hit by whoever carries it), Dot's cue (−6, LANTERN 04 dot-home) and the walker's last line
+  // (−6, LANTERN 05 lake-walked). The season's cut: −4 per clean regular ending, +4 per worst (−8 to +8), burned sides
+  // −2, bagged +2. All the cut never passes 31 (40% of 78). "all" makes every choice the case itself offers.
+  kingyellow: {
+    case: 'lantern-06',
+    entry: 'l06Boss',  // lantern-06.js: bossFight without the ending
+    prep: () => { const s = loadSeason(); if (!s.agency.some(a => a.id === 'lantern-06')) s.agency.push({ id: 'lantern-06', played: true }); s.cases['lantern-06'] = { file: 6, state: 'open', ending: null }; store.set(seasonKey(), s); },
+    scenarios: [
+      { label: 'none' },
+      { label: 'struck', struck: 1 },
+      { label: 'phone', phone: 1 },
+      { label: 'lit', lit: 1 },
+      { label: 'two clean', ends: ['clean', 'clean'] },
+      { label: 'two worst', ends: ['worst', 'worst'] },
+      { label: 'all', struck: 1, phone: 1, lit: 1, right: 1 },
+      { label: 'all, dot, walker', struck: 1, phone: 1, lit: 1, right: 1, dot: 1, walker: 1 },
+      { label: 'all, two clean', struck: 1, phone: 1, lit: 1, right: 1, ends: ['clean', 'clean'] },
+    ],
+    setup: s => { const F = G.flags, L = lead(); F.ph = 2; F.boss = 0; F.saidLine = 0; F.almoner = 0; F.freeAdlibs = 0; G.fs.ident = [];
+      F.struck = s.struck ? 1 : 0; F.phoneLead = s.phone ? L.a.id : null; F.lit = s.lit ? 1 : 0; F.litBy = s.lit ? L.a.id : null; F.deduce = s.right ? 'right' : 'half';
+      const S = loadSeason(), ids = ['still-life', 'sunrise-service']; S.marks = (S.marks || []).filter(m => !ids.includes(m.by) && m.by !== 'lantern-04' && m.by !== 'lantern-05');
+      ids.forEach((id, i) => { delete S.cases[id]; const e = s.ends && s.ends[i]; if (e) { S.marks.push({ id: 's2-' + id + '.end-' + e, by: id }); S.cases[id] = { file: 7 + i, state: 'closed', ending: e, at: i + 1 }; } });
+      delete S.cases['lantern-04']; delete S.cases['lantern-05'];
+      if (s.dot) { S.marks.push({ id: 's2-lantern-04.dot-home', by: 'lantern-04' }); S.cases['lantern-04'] = { file: 4, state: 'closed', ending: 'clean', at: 3 }; }
+      if (s.walker) { const w = party.find(m => m !== L) || L; S.marks.push({ id: 's2-lantern-05.lake-walked', by: 'lantern-05' }); S.cases['lantern-05'] = { file: 5, state: 'closed', ending: 'costly', at: 4, facts: { arc: { walker: w.a.id } } }; }
+      store.set(seasonKey(), S); goMap('hall', 12, 9, 'up'); },
+  },
 };
 
 const args = process.argv.slice(2);
