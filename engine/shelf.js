@@ -1958,10 +1958,143 @@ function smokeSky(g,x0,x1,y0,y1,o={}){const col=smokeCol(),N_=!!o.night,gr=g.cre
   g.fillStyle=gr;g.fillRect(x0,y0,x1-x0,y1-y0);
   for(let i=0;i<(x1-x0)/9;i++){const x=x0+hsh(i,1,671)*(x1-x0),y=y0+hsh(i,2,671)*(y1-y0)*.8,l=6+hsh(i,3,671)*18;F(g,x,y,l,1,rgba(N_?P.night:shade(col,-.3),.22));}
   if(o.sun&&!N_){const[sx,sy]=o.sun,r=Math.max(3,(y1-y0)*.16);g.fillStyle=rgba(shade(col,.5),.35);g.beginPath();g.arc(sx,sy,r*2,0,6.283);g.fill();g.fillStyle=shade(P.accent,.25);g.beginPath();g.arc(sx,sy,r,0,6.283);g.fill();g.fillStyle=rgba(shade(col,.7),.5);g.beginPath();g.arc(sx-r*.25,sy-r*.25,r*.45,0,6.283);g.fill();}}
+/* ===== CAMPUS AND THEATER · v1 pieces, added Dec 3, 2026 =====
+   Drawn first for Black Lantern's Ghost Light (its spec 034, kit 24): a two- or three-story brick hall front with white
+   trim and tall windows, stage boards with the apron's lip and footlights (seen from the house and from the wings), a
+   stage curtain open or shut with its valance and the black side legs, a ghost light (a bare bulb in a cage on a stand,
+   lit or out), rows of theater seats with a lit aisle end, and a dorm hallway's pieces (carpet, a bulletin board, a fire
+   door with a blank exit sign) to go with the number doors. No names, words, titles or logos on any piece: the game
+   letters its own signs. A college chapel uses the brick steeple(); maples and leaves are the autumn pieces. */
+
+/* ---------- CAMPUS AND THEATER (seasonal: Campus and theater) ---------- */
+// shared-tiles-brickhall-v1: a college hall's brick front in the 3/4 view, in pixels: x0..x1 wide, rt = the roof's top,
+// fb = the ground line. A low slate hip roof, a white cornice, a string course at each floor, tall white-framed windows
+// with lintels and keystones, a stone base course, and a door with a pediment and fanlight over two steps. o: stories (2
+// or 3; 3 when left out), col (the brick: P.brick), trim (white: P.text), roofCol (slate), door (x of the door's center;
+// the middle when left out; false for no door), single (a single door), doorCol, lit (true: every window lit; a
+// number 0..1: about that share lit, at night), dark (unlit windows dark, at night), seed. Returns {glows, door, eave}.
+function brickHall(g,x0,x1,rt,fb,T=16,o={}){const u=T/16,w=x1-x0,st=o.stories===2?2:3,bk=o.col||P.brick,tr=o.trim||shade(P.text,-.04),rc=o.roofCol||shade(P.stone,-.38),glows=[],sd=o.seed|0;
+  const eave=Math.round(rt+.9*T),base=Math.round(.3*T),fh=(fb-eave-base-4*u)/st,ins0=Math.round(Math.min(w*.2,1.2*T)/u)*u;
+  // the roof: low slate hip, a lit ridge, courses of slate
+  for(let y=rt;y<eave;y+=u){const t=(eave-y)/(eave-rt),ins=Math.round(t*ins0/u)*u,row=((y-rt)/u)|0;F(g,x0-2*u+ins,y,w+4*u-2*ins,u,row%3===2?shade(rc,-.25):rc);
+    if(row%3===1)for(let x=x0-2*u+ins+((row*7)%5)*u;x<x1+2*u-ins;x+=5*u)F(g,x,y,u,u,shade(rc,-.15));}
+  F(g,x0-2*u+ins0,rt,w+4*u-2*ins0,u,shade(rc,.3));
+  // the brick: running bond, each brick a little different
+  F(g,x0,eave,w,fb-eave,shade(bk,-.42));
+  for(let y=eave;y<fb;y+=3*u){const row=((y-eave)/(3*u))|0;for(let x=x0-((row%2)*3*u);x<x1;x+=6*u){const xs=Math.max(x,x0),xe=Math.min(x+5*u,x1);if(xe>xs)F(g,xs,y,xe-xs,2*u,[bk,shade(bk,-.08),shade(bk,.07),shade(bk,-.15)][(hsh(x+sd,y,681)*4)|0]);}}
+  // the white cornice with dentils, a string course at each floor, a stone base course
+  F(g,x0-2*u,eave,w+4*u,3*u,tr);F(g,x0-2*u,eave,w+4*u,u,shade(tr,.25));F(g,x0-2*u,eave+3*u,w+4*u,u,shade(tr,-.45));for(let x=x0;x<x1;x+=4*u)F(g,x,eave+3*u,2*u,2*u,shade(tr,-.15));
+  for(let k=1;k<st;k++){const y=Math.round(eave+4*u+k*fh);F(g,x0,y,w,u,shade(tr,-.08));F(g,x0,y+u,w,u,rgba(P.outline,.3));}
+  F(g,x0,fb-base,w,base,shade(P.stone,.22));F(g,x0,fb-base,w,u,shade(P.stone,.42));for(let x=x0+((sd*3)%7)*u;x<x1;x+=7*u)F(g,x,fb-base+u,u,base-u,shade(P.stone,.05));
+  // the door's bay
+  const hasDoor=o.door!==false,dx=Math.round(o.door||(x0+w/2)),dw=Math.round((o.single?.8:1.3)*T),dh=Math.round(Math.min(fh*.92,1.35*T)),dt=fb-dh;
+  // the windows: tall, white frames with a lintel and keystone, a sill, a muntin cross; none in the door's bay downstairs
+  const n=Math.max(2,Math.floor(w/(1.15*T))),bw=w/n,ww=Math.round(Math.min(.55*T,bw*.5)),wh=Math.round(fh*.56);
+  for(let k=0;k<st;k++){const wy=Math.round(eave+4*u+k*fh+fh*.18);
+    for(let i=0;i<n;i++){const cx=Math.round(x0+bw*(i+.5));if(hasDoor&&k===st-1&&Math.abs(cx-dx)<dw/2+ww/2+3*u)continue;
+      const wx=cx-ww/2,lit=o.lit===true||(typeof o.lit==="number"&&hsh(i,k+sd,682)<o.lit);
+      F(g,wx-2*u,wy-3*u,ww+4*u,2*u,tr);F(g,cx-u,wy-3*u,2*u,3*u,shade(tr,-.18));F(g,wx-u,wy-u,ww+2*u,wh+2*u,tr);
+      if(lit){F(g,wx,wy,ww,wh,P.glass);F(g,wx,wy+wh*.55,ww,wh*.45,shade(P.glass,-.18));glows.push([cx,wy+wh/2,1.0*T,.3]);}
+      else if(o.dark)F(g,wx,wy,ww,wh,shade(P.outline,.14));
+      else{const sk=shade(slot("water","stone"),.2);F(g,wx,wy,ww,wh,sk);F(g,wx,wy+wh*.5,ww,wh*.5,shade(sk,-.22));F(g,wx+u,wy+u,u,wh*.4,shade(sk,.4));}
+      F(g,cx-u/2,wy,u,wh,tr);F(g,wx,Math.round(wy+wh/2),ww,u,tr);F(g,wx-2*u,wy+wh+u,ww+4*u,u,shade(tr,-.2));}}
+  if(hasDoor){// a white surround and pediment, a fanlight, two leaves with panels, brass pulls, two stone steps
+    F(g,dx-dw/2-3*u,dt-3*u,dw+6*u,dh+3*u,tr);
+    for(let y=1;y<=Math.round(.36*T/u);y++){const hw=Math.round((dw/2+4*u)*(1-(y*u)/(.42*T)));F(g,dx-hw,dt-3*u-y*u,2*hw,u,y===1?shade(tr,-.3):tr);}
+    F(g,dx-dw/2,dt,dw,dh,shade(P.outline,.08));const fl=Math.round(.26*T);
+    F(g,dx-dw/2+u,dt+u,dw-2*u,fl,o.lit?P.glass:shade(P.outline,.22));for(const f of[-.3,0,.3])F(g,Math.round(dx+f*dw*.7),dt+u,u,fl,tr);if(o.lit)glows.push([dx,dt+fl,1.1*T,.32]);
+    const lf=o.doorCol||shade(P.wood,-.1),half=o.single?dw-2*u:Math.round(dw/2-1.5*u);
+    for(const lx of o.single?[dx-dw/2+u]:[dx-dw/2+u,dx+u/2]){F(g,lx,dt+fl+2*u,half,dh-fl-2*u,lf);F(g,lx+u,dt+fl+3*u,half-2*u,Math.round((dh-fl)*.36),shade(lf,-.2));F(g,lx+u,dt+fl+Math.round((dh-fl)*.55),half-2*u,Math.round((dh-fl)*.3),shade(lf,-.2));}
+    if(!o.single){F(g,dx-2*u,dt+Math.round(dh*.6),u,2*u,P.brass);F(g,dx+u,dt+Math.round(dh*.6),u,2*u,P.brass);}
+    F(g,dx-dw/2-4*u,fb-4*u,dw+8*u,2*u,shade(P.stone,.3));F(g,dx-dw/2-6*u,fb-2*u,dw+12*u,2*u,shade(P.stone,.15));}
+  F(g,x1-.2*T,eave+4*u,.2*T,fb-eave-4*u,rgba(P.outline,.22));F(g,x0,eave,u,fb-eave,P.outline);F(g,x1-u,eave,u,fb-eave,P.outline);
+  return{glows,door:hasDoor?dx:null,eave};}
+
+// shared-tiles-stage-v1: a stage floor and its edges. stageBoards(x, y, T, o) is a pixel function like grass(): long
+// boards painted dark, running across the stage, scuffed, with a few bits of colored spike tape (o.bare: unpainted wood;
+// o.col: the paint). stageApron(g, x0, x1, y, T, o) draws the stage's front lip seen from the house, in pixels: the nosing
+// along y, the dark riser below it (o.h, .55 tiles) and a row of hooded footlights on the lip (o.lit: lit, returning their
+// glows; o.lights false: none). stageSide(g, x, y0, y1, T, o) is the stage's side edge seen from the wings, a lit nosing
+// and the riser's edge down the screen (o.right: the right-hand edge; o.w: .35 tiles).
+function stageBoards(x,y,T=16,o={}){const u=T/16,nx=(x/u)|0,ny=(y/u)|0,ph=4*u,row=(y/ph)|0,off=((hsh(row,1,691)*48)|0)*u,b=o.col||(o.bare?shade(P.wood,.1):shade(P.panel,.14));
+  if(y%ph===0||(x+off)%(28*u)===0)return shade(b,-.35);
+  if(!o.bare&&hsh(nx>>2,ny>>1,693)<.01)return[P.light,P.text,P.accent][(hsh(nx>>2,ny>>1,694)*3)|0];
+  const n=hsh(nx,ny,692);if(n<.05)return shade(b,.14);if(n>.96)return shade(b,-.12);
+  return[b,shade(b,-.05),shade(b,.05)][(hsh(((x+off)/(28*u))|0,row,695)*3)|0];}
+function stageApron(g,x0,x1,y,T=16,o={}){const u=T/16,h=Math.round(o.h||.55*T),b=o.col||shade(P.panel,.14),glows=[];
+  F(g,x0,y,x1-x0,h,shade(b,-.38));for(let x=x0+Math.round(.75*T);x<x1;x+=Math.round(1.5*T))F(g,x,y+3*u,u,h-3*u,shade(b,-.55));
+  F(g,x0,y,x1-x0,2*u,shade(b,.32));F(g,x0,y+2*u,x1-x0,u,P.outline);F(g,x0,y+h-u,x1-x0,u,rgba(P.outline,.5));
+  if(o.lights!==false)for(let x=x0+Math.round(.5*T);x<x1-2*u;x+=T){F(g,x-3*u,y-3*u,6*u,3*u,shade(P.panel,-.2));F(g,x-3*u,y-3*u,6*u,u,shade(P.panel,.25));
+    F(g,x-2*u,y-u,4*u,u,o.lit?shade(P.light,.45):shade(P.stone,-.1));if(o.lit)glows.push([x,y-5*u,.9*T,.3]);}
+  return glows;}
+function stageSide(g,x,y0,y1,T=16,o={}){const u=T/16,b=o.col||shade(P.panel,.14),w=Math.round(o.w||.35*T),r=!!o.right;
+  F(g,x,y0,w,y1-y0,shade(b,-.38));F(g,r?x:x+w-2*u,y0,2*u,y1-y0,shade(b,.32));F(g,r?x+2*u:x+w-3*u,y0,u,y1-y0,P.outline);}
+
+// shared-props-curtain-v1: a stage curtain in pixels, x0..x1 across, top to fb. curtain(g, x0, x1, top, fb, T, o): two
+// pleated velvet panels with a fringed hem; o.open 0 (shut, the panels meet) to 1 (drawn back to the sides and held with
+// tie-backs), o.valance (a swagged border across the top; on unless false), o.col (P.cloth). curtainLeg(g, x0, x1, top,
+// fb, T, o): a black masking leg at the side of a stage, softly folded (o.col: the black).
+function curtain(g,x0,x1,top,fb,T=16,o={}){const u=T/16,w=x1-x0,c=o.col||P.cloth,op=o.open==null?1:Math.max(0,Math.min(1,o.open)),vh=o.valance===false?0:Math.round(.6*T),pw=Math.max(Math.round(.7*T),Math.round((w/2)*(1-op*.84)));
+  const fold=(x,a,k)=>{const f=Math.sin((x-a)/u*.85+k);return f>.55?shade(c,.18):f<-.5?shade(c,-.34):c;};
+  const panel=(a,b,k)=>{for(let x=a;x<b;x+=u)F(g,x,top+vh,u,fb-top-vh,fold(x,a,k));F(g,a,fb-2*u,b-a,2*u,shade(P.brass,-.15));for(let x=a;x<b;x+=2*u)F(g,x,fb-u,u,u,P.brass);
+    if(op>.3){const ty=Math.round(top+vh+(fb-top-vh)*.56);F(g,a,ty,b-a,2*u,P.brass);F(g,a,ty+2*u,b-a,u,shade(P.brass,-.45));}};
+  panel(x0,x0+pw,0);panel(x1-pw,x1,1.3);
+  if(vh){const sw=Math.max(1,Math.round(w/(2*T)));for(let x=x0;x<x1;x+=u){const k=((x-x0)/w)*sw,sag=Math.round(Math.sin((k%1)*Math.PI)*.2*T);
+    F(g,x,top,u,vh+sag,shade(fold(x,x0,2),-.06));F(g,x,top+vh+sag-u,u,u,P.brass);}}}
+function curtainLeg(g,x0,x1,top,fb,T=16,o={}){const u=T/16,c=o.col||shade(P.panel,-.3);
+  for(let x=x0;x<x1;x+=u){const f=Math.sin((x-x0)/u*.7);F(g,x,top,u,fb-top,f>.6?shade(c,.14):f<-.6?shade(c,-.22):c);}F(g,x0,fb-u,x1-x0,u,P.outline);}
+
+// shared-props-ghostlight-v1: a ghost light, the one bulb left burning on an empty stage: a bare bulb in a wire cage on a
+// pole, on a heavy round foot with casters. ghostLight(lit): lit = true shows the bulb burning (a light 2.6 tiles @ .55);
+// false, out. About 1 x 3 tiles; stand it anywhere on a stage.
+function ghostLight(lit=true){return{size:[28,92,0,0],anchor:[14,90],lights:lit?[[14,11,2.6,.55]]:[],draw({R,C,E}){const m=shade(P.panel,.28),md=shade(m,-.35),ml=shade(m,.3);
+  E(14,86,12,3.5,md);E(14,85,11,3,m);E(11,84,5,1.2,ml);for(const x of[4,14,24])C(x,89,1.6,P.outline);
+  R(13,20,3,65,m,{sh:1});R(13,20,1,65,ml);R(12,52,5,3,md);R(16,56,2,22,md);
+  const b=lit?shade(P.light,.55):shade(P.stone,.45);E(14,11,6.5,8,b);if(lit)E(13,9,3,4,shade(P.light,.85));else E(12,8,2,3,shade(P.stone,.7));
+  R(11,18,7,4,ml);R(11,21,7,1,md);
+  for(const y of[3,9,15])R(6,y,17,1,m);for(const x of[6,14,22])R(x,2,1,17,m);R(13,0,3,2,m);}};}
+
+// shared-props-theaterseats-v1: a row of n theater seats in velvet on a dark frame, with armrests between. face "back":
+// as the house sees them, looking at the stage (the seat backs); "front": as the stage sees them, the seats folded up.
+// o.col (P.cloth), o.aisle ("left", "right" or "both"): a row-end standard with a little aisle light at the foot (a light
+// .5 tiles @ .3 each). One seat a tile wide; leave a gap between rows' ends for the aisle.
+function theaterSeats(n=4,face="back",o={}){const W_=n*32,c=o.col||P.cloth,cl=shade(c,.22),cd=shade(c,-.35),arm=shade(P.panel,.18),sides=o.aisle==="both"?["left","right"]:o.aisle?[o.aisle]:[];
+  return{size:[W_+12,48,6,0],anchor:[W_/2,44],lights:sides.map(s=>[s==="left"?-3:W_+3,40,.5,.3]),draw({R,E}){
+  for(let i=0;i<n;i++){const x=i*32;
+    if(face==="front"){R(x+4,4,24,22,c,{sh:6});R(x+4,4,24,3,cl);R(x+5,26,22,4,shade(c,-.15));R(x+6,30,20,7,cd);R(x+6,30,20,1,shade(cd,.3));R(x+14,37,4,7,arm);}
+    else{E(x+16,9,12,5,cl);R(x+4,9,24,23,c,{sh:7});R(x+4,9,24,2,cl);for(let y=14;y<30;y+=5)R(x+8,y,16,1,shade(c,-.12));R(x+6,32,20,4,cd);R(x+14,36,4,8,arm);}
+    R(x-1,20,3,18,arm);R(x-1,20,3,1,shade(arm,.35));}
+  R(W_-1,20,3,18,arm);R(W_-1,20,3,1,shade(arm,.35));
+  for(const s of sides){const x=s==="left"?-6:W_+1;R(x,14,5,30,shade(P.panel,.08),{sh:2});R(x,14,5,2,shade(P.panel,.35));R(x+1,38,3,2,P.light);}}};}
+
+// shared-tiles-dormhall-v1: a dorm hallway's pieces, used with numberDoor() for the rooms. dormCarpet(x, y, T) is a pixel
+// function: hard-wearing low carpet with a small trellis pattern (P.carpet). bulletinBoard(g, x, y, w, h, T, o): a cork
+// board in a wood frame, with blank flyers pinned to it (o.seed varies them; the game letters any it wants to read).
+// fireDoor(g, cx, dy, fb, T, o): a fire door centered on cx, top at dy, bottom at fb: painted steel (o.col: P.accent), a
+// narrow wired-glass window (o.lit: light behind it), a push bar, a closer arm, a kick plate, and a blank lit exit sign
+// above (o.signCol). Returns the sign's glow.
+function dormCarpet(x,y,T=16){const u=T/16,nx=(x/u)|0,ny=(y/u)|0,c=slot("carpet","cloth"),n=hsh(nx,ny,701);
+  if((nx+ny)%8===0||(nx-ny+8000)%8===0)return shade(c,-.16);
+  if(nx%8===4&&ny%8===0)return shade(P.brass,-.35);
+  return n<.07?shade(c,.1):n>.95?shade(c,-.1):[c,shade(c,-.04),shade(c,.03)][(hsh(nx,ny,703)*3)|0];}
+function bulletinBoard(g,x,y,w,h,T=16,o={}){const u=T/16,cork=shade(P.straw,-.32),fr=P.wood,sd=o.seed|0;
+  F(g,x-2*u,y-2*u,w+4*u,h+4*u,shade(fr,-.2));F(g,x-2*u,y-2*u,w+4*u,u,shade(fr,.25));F(g,x,y,w,h,cork);
+  for(let i=0;i<w*h/(12*u*u);i++)F(g,x+hsh(i,sd,711)*w,y+hsh(i,sd,712)*h,u,u,shade(cork,hsh(i,sd,713)<.5?-.15:.12));
+  const cols=[shade(P.text,-.04),shade(P.light,.3),shade(slot("leaf","grass"),.45),shade(P.accent,.45),shade(slot("water","stone"),.5)],k=Math.max(3,Math.round(w/(6*u)));
+  for(let i=0;i<k;i++){const fw=Math.round((5+hsh(i,sd,714)*5)*u),fh=Math.round((6+hsh(i,sd,715)*5)*u),fx=Math.round(x+u+hsh(i,sd,716)*Math.max(0,w-fw-2*u)),fy=Math.round(y+u+hsh(i,sd,717)*Math.max(0,h-fh-2*u)),c=cols[(hsh(i,sd,718)*cols.length)|0];
+    F(g,fx+u,fy+u,fw,fh,rgba(P.outline,.3));F(g,fx,fy,fw,fh,c);for(let l=fy+2*u;l<fy+fh-u;l+=2*u)F(g,fx+u,l,Math.round((fw-2*u)*(.5+hsh(i,l,719)*.5)),u,shade(c,-.4));F(g,fx+Math.round(fw/2),fy,u,u,[P.accent,P.light,slot("water","stone")][i%3]);}}
+function fireDoor(g,cx,dy,fb,T=16,o={}){const u=T/16,dw=Math.round(T),dx=Math.round(cx-dw/2),c=o.col||shade(P.accent,-.1),cd=shade(c,-.3),m=shade(P.stone,.35),sc=o.signCol||slot("leaf","grass");
+  F(g,dx-2*u,dy-u,dw+4*u,fb-dy+u,shade(P.stone,-.1));F(g,dx,dy,dw,fb-dy,c);F(g,dx,dy,dw,u,shade(c,.25));F(g,dx+dw-2*u,dy,2*u,fb-dy,cd);
+  const wx=dx+3*u,wy=dy+3*u,wh=Math.round((fb-dy)*.32),bar=dy+Math.round((fb-dy)*.52);
+  F(g,wx-u,wy-u,4*u,wh+2*u,shade(c,-.45));F(g,wx,wy,2*u,wh,o.lit?shade(P.light,.2):shade(slot("water","stone"),.1));for(let y=wy+u;y<wy+wh;y+=2*u)F(g,wx,y,2*u,1,rgba(P.outline,.35));
+  F(g,dx+u,bar,dw-2*u,2*u,m);F(g,dx+u,bar+2*u,dw-2*u,u,shade(m,-.4));F(g,dx+2*u,dy+u,Math.round(dw*.55),u,m);F(g,dx+2*u,dy+u,2*u,2*u,shade(m,-.3));F(g,dx+u,fb-3*u,dw-2*u,2*u,m);
+  const sx=cx-4*u,sy=dy-5*u;F(g,sx-u,sy-u,10*u,5*u,P.outline);F(g,sx,sy,8*u,3*u,sc);F(g,sx,sy,8*u,u,shade(sc,.4));
+  return[cx,sy+u,1.0*T,.35];}
 return{T,S,SLOTS,PALETTES,use,pal,RGB,hex,rgba,shade,hsh,mk,art,drawChar,charSprite,SAMPLE_AGENTS,LAMP,BENCH,prop,summerGrass,summerTree,dryDirt,heat,sodium,storefront,signBlank,signText,signWidth,WATERTOWER,trafficLight,gasPump,ranchHouse,porch,mailbox,sedan,floor,innerWall,counter,tableChairs,DESK,BED,shelving,stringLights,booth,ferrisWheel,asphalt,paintLine,bugZap,BUGLIGHT,workLight,VAN_SIGN,van,walkway,metalStairs,numberDoor,windowAC,chainLink,chainLinkSide,pool,dumpster,FRIDGE_FRONT,kitchen,ceilingFan,boxes,washer,springGrass,blossomTree,mud,fog,fogReach,rain,twoLane,twoLaneCurve,guardrail,mileMarker,roadSign,stoneWall,stoneWallSide,COINVIEWER,slope,thicket,creek,hospitalBed,MONITOR,MONITOR_SCREEN,monitorLine,waitingChairs,snow,slush,snowbank,icicles,snowfall,cityStreet,BUSSTOP,BUSSTOP_SIGN,neonSign,neonText,neonFlicker,poleSign,barredWindow,hydrant,crtTV,CRT_SCREEN,vcr,vhsTape,paneling,caneField,tallCane,liveOak,cypress,bayou,bayouEdge,raisedHouse,latticeMast,TOWER_BASE,towerTop,beacon,cinderBlock,porchRadio,DESKMIC,mixBoard,iceWall,iceArch,torch,torchFlame,torchRow,TORCH_TOP,FROZEN_FOUNTAIN,steeple,mixHex,battleRoom,
   churchFront,pew,aisleRunner,PULPIT,headstone,STONE_CORNER,ironGate,dogwood,redbud,
   gravel,gravelEdge,saguaro,paloVerde,stucco,golfCart,handrail,nurseStation,armchair,SIDE_TABLE,wallTV,
   river,riverBank,riverFlow,riprap,levee,concrete,lockWall,lockChamber,damGate,towboat,barge,waterFog,
   sod,dryHill,hills,tractHouse,stakedTree,framing,lumber,portaJohn,sawhorse,safetyFence,MAILKIOSK,surveyFlag,surveyRow,smokeHaze,smokeSky,
+  brickHall,stageBoards,stageApron,stageSide,curtain,curtainLeg,ghostLight,theaterSeats,dormCarpet,bulletinBoard,fireDoor,
   dirtRoad,boardwalk,stoneSidewalk,grass,paint,F,picketFence,wall,roof,windowPane,door,awning,light,dusk,autumn,rr,shell,dialog};
 })();

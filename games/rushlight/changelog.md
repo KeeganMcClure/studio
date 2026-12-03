@@ -4,6 +4,7 @@ What the Developer has built, newest first. Imported from the Build Bible's Chan
 
 | Date | Area | Change |
 | --- | --- | --- |
+| Dec 3, 2026 | Shared | `engine/shelf.js` synced to Shared Shelf version 1796271524-fad8: adds Black Lantern's Campus and theater kit (Ghost Light). Rushlight uses none of it yet; nothing it draws changed, and its `npm run check` passes |
 | Dec 3, 2026 | Shared | `engine/shelf.js` synced to Shared Shelf version 1796269111-8609: adds Black Lantern's New subdivision kit (Phase Four). Rushlight uses none of it yet; nothing it draws changed, and its `npm run check` passes |
 | Dec 3, 2026 | Shared | `engine/shelf.js` synced to Shared Shelf version 1796265853-1720: adds Black Lantern's church, spring, desert and care-home pieces (Dec 3) and the River kit (High Water). Rushlight uses none of them yet; nothing it draws changed, and its `npm run check` passes |
 | Dec 3, 2026 | Shared | `engine/shelf.js` synced to Shared Shelf version 1796256336-355d: adds Black Lantern's winter-carnival pieces (Dec 2) and the plain battle room (Dec 3). Rushlight uses none of them yet; nothing it draws changed, and its `npm run check` passes |
