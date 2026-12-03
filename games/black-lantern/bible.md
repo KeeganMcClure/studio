@@ -124,7 +124,8 @@ Finished items move to `todo-archive.md` next to this file (since Nov 23, 2026),
 - [x] High Water part A (spec 031): its maps and art, the lock and dam full and drained, the river, Main Street under the bluff, the towboat, townsfolk and the keepsake, walkable with stand-in scripts. With Season 2, after Season 1's finale
   Done Dec 3: Port Gideon's Main Street under the bluff, the lock and dam (full by day, drained at night), the river, the towboat and its galley and pilothouse, the grain elevator, the bar, the Varga house and the control house are drawn and walkable by day and night, with the townsfolk, the boat-ramp briefing and the coaster keepsake.
 - [ ] High Water part B (spec 031): the secret case file first, then its story, fights, boss, marks and endings
-- [ ] Phase Four part A (spec 032): its maps and art, Brightwater's streets and houses, the model home, Phase 4's frames and the house on it, the smoke haze, townsfolk and the keepsake, walkable with stand-in scripts and every wrong door working both ways. With Season 2, after Season 1's finale
+- [x] Phase Four part A (spec 032): its maps and art, Brightwater's streets and houses, the model home, Phase 4's frames and the house on it, the smoke haze, townsfolk and the keepsake, walkable with stand-in scripts and every wrong door working both ways. With Season 2, after Season 1's finale
+  Done Dec 3: Brightwater Meadows' streets and houses, the model home, Phase 4's frames and the house on it, four family homes and the county records office are drawn and walkable by day and night under the smoke haze, with the townsfolk, Big Hat's motorhome briefing, the survey-flag keepsake and every wrong door working both ways.
 - [ ] Phase Four part B (spec 032): the secret case file first, then its story, the doors, fights, boss, marks and endings
 - [ ] Ghost Light part A (spec 033): its maps and art, the quad, the Whitlow Theater, Hale Hall with each room's changed state, Main Street, townsfolk and the keepsake, walkable with stand-in scripts. With Season 2, after Season 1's finale
 - [ ] Ghost Light part B (spec 033): the secret case file first, then its story, the changing rooms, fights, boss, marks and endings
@@ -347,6 +348,14 @@ Generic and seasonal art comes from the cross-game [Shared Shelf](https://claude
 | `shared-props-towboat-v1` | Towboat, no name, lit with a searchlight (river) |
 | `shared-props-barge-v1` | Barge: covered, open and loaded, or empty (river) |
 | `shared-effects-waterfog-v1` | Fog that lies on the water only (river) |
+| `shared-tiles-sod-v1` | Fresh sod, dry hillside and dry hills (new subdivision) |
+| `shared-tiles-tracthouse-v1` | Tract house, four floor plans (new subdivision) |
+| `shared-props-stakedtree-v1` | Staked young street tree (new subdivision) |
+| `shared-tiles-framing-v1` | House under construction: slab, frame, wrap (new subdivision) |
+| `shared-props-buildsite-v1` | Lumber, portable toilet, sawhorse, safety fence (new subdivision) |
+| `shared-props-mailkiosk-v1` | Cluster mailbox kiosk (new subdivision) |
+| `shared-props-surveyflag-v1` | Survey stakes with flags (new subdivision) |
+| `shared-effects-smokehaze-v1` | Wildfire smoke haze and smoky sky (new subdivision) |
 
 Added Nov 23, 2026 for Good Manners (spec 012): the 25 pieces above from `shared-tiles-summergrass-v1` down, with six new palette slots (leaf, dry, sodium, asphalt, lino, carpet). The Shelf page is at version 1795453242-e9c0, 48 pieces.
 
@@ -357,6 +366,8 @@ Added Dec 3, 2026 for Sunrise Service (spec 029 part A; spec 034 kits 18 and 19)
 Added Dec 3, 2026 for Golden Years (spec 030 part A; spec 034 kits 20 and 21): the 8 pieces above from `shared-tiles-gravel-v1` down. `shelf.js` is at Shelf version 1796262233-e6aa, 122 pieces.
 
 Added Dec 3, 2026 for High Water (spec 031 part A; spec 034 kit 22): the 7 pieces above from `shared-tiles-river-v1` down. `shelf.js` is at Shelf version 1796265853-1720, 129 pieces.
+
+Added Dec 3, 2026 for Phase Four (spec 032 part A; spec 034 kit 23): the 8 pieces above from `shared-tiles-sod-v1` down, with three new palette slots (sod, smoke, flag). `shelf.js` is at Shelf version 1796269111-8609, 137 pieces.
 
 Not used: `shared-ui-shell-v1` and `shared-ui-dialog-v1` (Rushlight's). Black Lantern keeps its own GBA shell (Tech, Screen and controls) and Lantern Bust dialog box (Faces and sprites).
 
