@@ -128,7 +128,8 @@ Finished items move to `todo-archive.md` next to this file (since Nov 23, 2026),
 - [x] Phase Four part A (spec 032): its maps and art, Brightwater's streets and houses, the model home, Phase 4's frames and the house on it, the smoke haze, townsfolk and the keepsake, walkable with stand-in scripts and every wrong door working both ways. With Season 2, after Season 1's finale
   Done Dec 3: Brightwater Meadows' streets and houses, the model home, Phase 4's frames and the house on it, four family homes and the county records office are drawn and walkable by day and night under the smoke haze, with the townsfolk, Big Hat's motorhome briefing, the survey-flag keepsake and every wrong door working both ways.
 - [ ] Phase Four part B (spec 032): the secret case file first, then its story, the doors, fights, boss, marks and endings
-- [ ] Ghost Light part A (spec 033): its maps and art, the quad, the Whitlow Theater, Hale Hall with each room's changed state, Main Street, townsfolk and the keepsake, walkable with stand-in scripts. With Season 2, after Season 1's finale
+- [x] Ghost Light part A (spec 033): its maps and art, the quad, the Whitlow Theater, Hale Hall with each room's changed state, Main Street, townsfolk and the keepsake, walkable with stand-in scripts. With Season 2, after Season 1's finale
+  Done Dec 3: the quad, the Whitlow Theater, Hale Hall with its four changeable rooms, Main Street and the day-trip places, by day and at night; townsfolk with faces; Big Hat's booth; the keepsake program; walkable with stand-in lines. The finale area waits for part B.
 - [ ] Ghost Light part B (spec 033): the secret case file first, then its story, the changing rooms, fights, boss, marks and endings
 
 ## Bugs
@@ -357,6 +358,12 @@ Generic and seasonal art comes from the cross-game [Shared Shelf](https://claude
 | `shared-props-mailkiosk-v1` | Cluster mailbox kiosk (new subdivision) |
 | `shared-props-surveyflag-v1` | Survey stakes with flags (new subdivision) |
 | `shared-effects-smokehaze-v1` | Wildfire smoke haze and smoky sky (new subdivision) |
+| `shared-tiles-brickhall-v1` | College hall, brick, two or three stories (campus and theater) |
+| `shared-tiles-stage-v1` | Stage boards, the apron with footlights, the side edge (campus and theater) |
+| `shared-props-curtain-v1` | Stage curtain, open or shut, and side legs (campus and theater) |
+| `shared-props-ghostlight-v1` | Ghost light, lit or out (campus and theater) |
+| `shared-props-theaterseats-v1` | Theater seats, from the house or the stage (campus and theater) |
+| `shared-tiles-dormhall-v1` | Dorm hallway: carpet, bulletin board, fire door (campus and theater) |
 
 Added Nov 23, 2026 for Good Manners (spec 012): the 25 pieces above from `shared-tiles-summergrass-v1` down, with six new palette slots (leaf, dry, sodium, asphalt, lino, carpet). The Shelf page is at version 1795453242-e9c0, 48 pieces.
 
@@ -369,6 +376,8 @@ Added Dec 3, 2026 for Golden Years (spec 030 part A; spec 034 kits 20 and 21): t
 Added Dec 3, 2026 for High Water (spec 031 part A; spec 034 kit 22): the 7 pieces above from `shared-tiles-river-v1` down. `shelf.js` is at Shelf version 1796265853-1720, 129 pieces.
 
 Added Dec 3, 2026 for Phase Four (spec 032 part A; spec 034 kit 23): the 8 pieces above from `shared-tiles-sod-v1` down, with three new palette slots (sod, smoke, flag). `shelf.js` is at Shelf version 1796269111-8609, 137 pieces.
+
+Added Dec 3, 2026 for Ghost Light (spec 033 part A; spec 034 kit 24): the 6 pieces above from `shared-tiles-brickhall-v1` down. `shelf.js` is at Shelf version 1796271524-fad8, 143 pieces.
 
 Not used: `shared-ui-shell-v1` and `shared-ui-dialog-v1` (Rushlight's). Black Lantern keeps its own GBA shell (Tech, Screen and controls) and Lantern Bust dialog box (Faces and sprites).
 
