@@ -2,6 +2,22 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 3, 2026: the visitors check no longer fails on some calendar days (check fix, Dev)
+
+### What was fixed
+
+- The Game checks workflow started failing at about midnight UTC on Dec 3, on every PR, with "a second story visit is due the same day" (three times) in the visitors check.
+- Cause: the check ran on the real calendar date. Ordinary visits from friends and family come "now and then", on about every other day of the calendar. Dec 2 was not one of those days, and Dec 3 is. On such a day, a friend's ordinary visit is due right after Dot's story visit, and the check counted it as a second story visit.
+- The game was right. Only the check was wrong. The visitors check now plays on a fixed ordinary day (Jul 13, 2026), as the other neighbors' check already did, so it gives the same result on every date.
+
+### What's left
+
+- Nothing.
+
+### Deviations from the spec
+
+- None. No game code changed.
+
 ## Dec 2, 2026: action poses, the four finishing touches (Dev)
 
 Keegan's pick (A), Dec 2: keep the action poses on Dev and fill the four gaps the first build listed against the mockups.

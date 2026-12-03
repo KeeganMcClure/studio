@@ -1214,10 +1214,12 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
   }
 
   // ---------- 6l. visitors: the knock, the chat and Dot's story (spec 008, part A and part B for Dot) ----------
+  // A fixed date: ordinary visits (real friends) come only on some days of the real calendar, so on those days one would read
+  // as a second story visit. Jul 13 is an ordinary, non-holiday day with none due, like 6x (fix, Dec 3, 2026).
   {
     const bad = [];
     const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
-    await page.evaluate(() => { const G = SSG; G.confirm = null; SS.setClock(14, 0); G.openMode('life'); G.toastT = null; G.pop = null; G.setFloor(0); G.centerCam(true); });
+    await page.evaluate(() => { const G = SSG; G.confirm = null; SS.setDate(2026, 6, 13); SS.setClock(14, 0); G.openMode('life'); G.toastT = null; G.pop = null; G.setFloor(0); G.centerCam(true); });
     // the knock comes on its own after a few minutes of play, at most once per opening
     const k = await page.evaluate(() => { const G = SSG, out = []; if (G.knock) out.push('a knock came straight away'); if (G.knockAt - performance.now() < 110000 || G.knockAt - performance.now() > 310000) out.push('the knock is not set for 2 to 5 minutes in'); G.knockAt = performance.now() - 1; SS.knockTick(G); if (!G.knock || G.knock.who !== 'dot') out.push('Dot does not knock first'); SS.knockNotNow(G); G.knockAt = performance.now() - 1; SS.knockTick(G); if (G.knock) out.push('a second knock came in the same opening'); return out; });
     k.forEach(o => bad.push(o));
@@ -1261,7 +1263,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       // Sandbox: every set piece is there, and story gigs pay nothing
       G.openMode('sandbox'); if (!G.catalogList('plants').items.some(i => i.id === 'big-fern')) out.push('Sandbox does not have the set');
       SS.forceKnock(G, 'dot'); SS.letIn(G); G.menu.asking = true; SS.visitPick(G, 0); if (G.gig) { SS.handIn(G); if (G.menu.pay !== 0) out.push('a Sandbox story gig pays coins'); SS.gigDone(G); }
-      SS.setClock(null);
+      SS.setClock(null); SS.setDate(null);
       return out;
     });
     story.forEach(o => bad.push(o));
