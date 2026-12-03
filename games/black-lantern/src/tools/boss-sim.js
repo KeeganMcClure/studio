@@ -360,6 +360,26 @@ const BOSSES = {
       ids.forEach((id, i) => { delete S.cases[id]; const e = s.ends && s.ends[i]; if (e) { S.marks.push({ id: 's2-' + id + '.end-' + e, by: id }); S.cases[id] = { file: 7 + i, state: 'closed', ending: e, at: i + 1 }; } });
       store.set(seasonKey(), S); goMap('switchboard', 7, 7, 'up'); },
   },
+  // LANTERN 05 (spec 027 part B): its weakenings are a helper's call at half HP (−12, a round's stop) and the false sun
+  // broken before the fight (−10, no heal); the closed regular cases' endings move it (−4 clean, +4 worst).
+  sundogqueen: {
+    case: 'lantern-05',
+    entry: 'l05Boss',  // lantern-05.js: bossFight without the ending
+    prep: () => { const s = loadSeason(); if (!s.agency.some(a => a.id === 'lantern-05')) s.agency.push({ id: 'lantern-05', played: true }); s.cases['lantern-05'] = { file: 5, state: 'open', ending: null }; store.set(seasonKey(), s); },
+    scenarios: [
+      { label: 'none' },
+      { label: 'helper', k: 1 },
+      { label: 'sun', sun: 1 },
+      { label: 'two clean', ends: ['clean', 'clean'] },
+      { label: 'two worst', ends: ['worst', 'worst'] },
+      { label: 'all', k: 1, sun: 1, right: 1 },
+      { label: 'all, two clean', k: 1, sun: 1, right: 1, ends: ['clean', 'clean'] },
+    ],
+    setup: s => { const F = G.flags; F.ph = 3; F.boss = 0; F.called = 0; F.lake = 'broken'; F.kenzie = s.k ? 'with' : null; F.sun = s.sun ? 'hood' : null; F.deduce = s.right ? 'right' : 'half'; F.freeAdlibs = 0; F.dotTip = 0; G.fs.ident = [];
+      const S = loadSeason(), ids = ['still-life', 'sunrise-service']; S.marks = (S.marks || []).filter(m => !ids.includes(m.by));
+      ids.forEach((id, i) => { delete S.cases[id]; const e = s.ends && s.ends[i]; if (e) { S.marks.push({ id: 's2-' + id + '.end-' + e, by: id }); S.cases[id] = { file: 7 + i, state: 'closed', ending: e, at: i + 1 }; } });
+      store.set(seasonKey(), S); goMap('shore', 18, 12, 'up'); },
+  },
 };
 
 const args = process.argv.slice(2);
