@@ -64,9 +64,13 @@ async function lostTime(fn,line){await fade(1);logLine('',SHW.gap);await fn();ch
 
 // ---- 6. garble: the lead card's name, or a dialog line, won't hold still, then settles within a second ----
 // Menus, items, skills, choices, numbers and the Case file never garble. Faces: the speaker's name tab stays right.
-let GARBLE_UNTIL=0;
-function garbleLead(ms=900){GARBLE_UNTIL=performance.now()+Math.min(1000,ms)}
-function garbled(text,now=performance.now()){return now<GARBLE_UNTIL?StudioShift.garble(text,Math.floor(now/300)):text}  // a new scramble every 300 ms at most
+// The second starts when the lead card is next drawn (the HUD hides under a dialog or a menu), so a line that plays on
+// arrival doesn't use it up unseen; one still waiting after 10 seconds is dropped (Season 2 bug sweep, Dec 3, 2026).
+let GARBLE_UNTIL=0,GARBLE_DUE=null;
+function garbleLead(ms=900){GARBLE_DUE={ms:Math.min(1000,ms),at:performance.now()}}
+function garbled(text,now=performance.now()){  // only the lead card calls this, and only while it's showing
+ if(GARBLE_DUE){if(now-GARBLE_DUE.at<10000)GARBLE_UNTIL=now+GARBLE_DUE.ms;GARBLE_DUE=null}
+ return now<GARBLE_UNTIL?StudioShift.garble(text,Math.floor(now/300)):text}  // a new scramble every 300 ms at most
 const sayGarbled=(name,text,o={})=>say(name,text,Object.assign({},o,{garble:true}));
 // low SAN: in a case that garbles, an area change may garble the lead's name, at most once per area
 function shiftArea(){const D=shiftDef(),L=G.active&&party.length&&lead();if(D&&D.garble&&L&&L.san<LOOK.lowSan&&Math.random()<.35)garbleLead(800)}
@@ -83,3 +87,28 @@ function shiftProblems(){const out=[];
    return edges}});
   bad.forEach(p=>out.push(c.id+': '+p))});
  return out}
+
+// ---- people in doorways (npm run check; Season 2 bug sweep, Dec 3, 2026) ----
+// Every map of every case, built at each phase 0 to 4 by day and by night: no person stands on a warp tile or on a tile
+// the party lands on (each shift exit's landing, and each goMap(map, x, y) the case's own code names, passed in by the
+// check), and no warp or landing has every open tile beside it taken by people. A case's own story flags can still put
+// someone elsewhere; this catches the ones its plain phases build. A person who guards a door on purpose, until a talk or
+// a fight moves them, says so with gate:true and is left out.
+function doorProblems(landings={}){const out=[],keep={c:G.case,f:G.flags,fs:G.fs,M:G.M,map:G.map},seen=new Set();
+ const add=(k,p)=>{if(!seen.has(k)){seen.add(k);out.push(p)}};  // each spot once, at the first phase it happens
+ CASES.forEach(c=>{if(!c.maps)return;const land={};
+  (landings[c.id]||[]).forEach(([m,x,y])=>(land[m]=land[m]||[]).push([x,y]));
+  const D=c.shifts;if(D&&D.exits)for(const m in D.exits)for(const k in D.exits[m]){const e=D.exits[m][k];[e,...Object.values(e.states||{}),e.out||{}].forEach(o=>{if(o&&o.to&&Number.isInteger(o.x))(land[o.to]=land[o.to]||[]).push([o.x,o.y])})}
+  for(let ph=0;ph<5;ph++)for(const nt of [0,1]){G.case=c.id;G.flags={ph,nt};G.fs=freshFs();
+   for(const name in c.maps){let M;try{G.map=name;M=c.maps[name]();G.M=M}catch(e){continue}if(!M||!M.g||!Array.isArray(M.npcs))continue;
+    let people;try{people=M.npcs.filter(n=>(!n.on||n.on())&&!n.gate)}catch(e){continue}
+    const who=(x,y)=>people.find(n=>n.x===x&&n.y===y),open=(x,y)=>x>=0&&y>=0&&x<M.w&&y<M.h&&M.g[y]&&!BLOCK.has(M.g[y][x]);
+    const spots=Object.keys(M.warps||{}).map(k=>{const[x,y]=k.split(',').map(Number);return{x,y,kind:'warp'}}).concat((land[name]||[]).map(([x,y])=>({x,y,kind:'landing'})));
+    spots.forEach(({x,y,kind})=>{const k=`${c.id}: ${name} ${x},${y} (${kind}`,at=`${k}, phase ${ph}${nt?' night':''})`,n=who(x,y);
+     if(n){add(k,`${at}: ${n.id} stands on it`);return}
+     // a door two or more warp tiles wide counts as one: the open tiles round the whole of it
+     const isW=(a,b)=>!!(M.warps&&M.warps[a+','+b]),door=[[x,y]],nb=[],has=(l,a,b)=>l.some(([i,j])=>i===a&&j===b);
+     if(isW(x,y))for(let i=0;i<door.length;i++){const[a,b]=door[i];[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{const u=a+dx,v=b+dy;if(isW(u,v)&&!has(door,u,v))door.push([u,v])})}
+     door.forEach(([a,b])=>[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{const u=a+dx,v=b+dy;if(open(u,v)&&!isW(u,v)&&!has(nb,u,v))nb.push([u,v])}));
+     if(nb.length&&nb.every(([a,b])=>who(a,b)))add(k,`${at}: ${nb.map(([a,b])=>who(a,b).id).join(', ')} block${nb.length>1?'':'s'} the only way off it`)})}}});
+ Object.assign(G,{case:keep.c,flags:keep.f,fs:keep.fs,M:keep.M,map:keep.map});return out}
