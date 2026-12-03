@@ -627,8 +627,9 @@ const stand={
   const sx0=mid-96,sx1=mid+96,top=fy-130;R(sx0,top,sx1-sx0,fy-top,'#e8b0a0');for(let y=top;y<fy;y+=6)R(sx0,y,sx1-sx0,1,'#c88a80');R(sx0,top,4,fy-top,'#f4f0e6');R(sx1-4,top,4,fy-top,'#f4f0e6');
   R(sx0-8,top-8,sx1-sx0+16,10,'#f4f0e6');R(sx0-8,top+1,sx1-sx0+16,2,'#c8b8a8');
   const wx=mid-70,wy=top+40,ww=140,wh=74;R(wx-4,wy-4,ww+8,wh+8,'#f4f0e6');R(wx,wy,ww,wh,'#a8a0a0');for(let y=wy;y<wy+wh;y+=5){R(wx,y,ww,1,'#8a8288');R(wx,y+1,ww,1,'#c0b8b8')}
-  R(mid-82,top+10,164,24,'#f4ecd8');R(mid-82,top+10,164,2,'#ffffff');R(mid-82,top+32,164,2,'#c8b8a0');
-  c.save();c.translate(mid,top+16);K.signText(c,'DATE SHAKES',-43,0,'#c84a6a',2);c.restore();K.signText(c,'ICE COLD · NEXT 40 MILES',mid-46,top+28,'#6a4a3a');
+  const sy=Math.max(top+10,1);  // the sign never rides above the top edge on a short screen (272 px), so its words stay whole
+  R(mid-82,sy,164,24,'#f4ecd8');R(mid-82,sy,164,2,'#ffffff');R(mid-82,sy+22,164,2,'#c8b8a0');
+  c.save();c.translate(mid,sy+6);K.signText(c,'DATE SHAKES',-43,0,'#c84a6a',2);c.restore();K.signText(c,'ICE COLD · NEXT 40 MILES',mid-46,sy+18,'#6a4a3a');
   // the bare bulb over him
   R(mid-1,top+2,2,10,'#2a2030');c.fillStyle='#fff2c8';c.beginPath();c.arc(mid,top+15,4,0,6.283);c.fill();
   c.fillStyle='rgba(255,236,190,.1)';c.beginPath();c.moveTo(mid-10,top+18);c.lineTo(mid+10,top+18);c.lineTo(mid+70,fy);c.lineTo(mid-70,fy);c.fill();
