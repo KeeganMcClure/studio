@@ -118,7 +118,8 @@ Finished items move to `todo-archive.md` next to this file (since Nov 23, 2026),
 - [x] Sunrise Service part A (spec 029): its maps and art, Little Zion and the other church behind its back door, the graveyard and the crossroads in spring, townsfolk and the keepsake, walkable with stand-in scripts and the door working both ways. With Season 2, after Season 1's finale
   Done Dec 3: Bellwether's crossroads, Little Zion, the graveyard, the church rooms, the other church, the Moss place and the parsonage are drawn and walkable by day and night, with the townsfolk, Big Hat's fireworks stand, the bulletin keepsake and the back door working both ways.
 - [ ] Sunrise Service part B (spec 029): the secret case file first, then its story, the door, fights, boss, marks and endings
-- [ ] Golden Years part A (spec 030): its maps and art, Desert Rose and its hall with each room's past-room state, the courtyard and the town, townsfolk, residents and the keepsake, walkable with stand-in scripts. With Season 2, after Season 1's finale
+- [x] Golden Years part A (spec 030): its maps and art, Desert Rose and its hall with each room's past-room state, the courtyard and the town, townsfolk, residents and the keepsake, walkable with stand-in scripts. With Season 2, after Season 1's finale
+  Done Dec 3: Saguaro Wells, Desert Rose's lobby, office, dining room and memory-care hall, its eight residents' rooms (four with a past-room state), the courtyard and the west side are drawn and walkable by day and night, with the townsfolk and residents, Big Hat's date-shake stand and the recipe card keepsake.
 - [ ] Golden Years part B (spec 030): the secret case file first, then its story, the changing rooms, fights, boss, marks and endings
 - [ ] High Water part A (spec 031): its maps and art, the lock and dam full and drained, the river, Main Street under the bluff, the towboat, townsfolk and the keepsake, walkable with stand-in scripts. With Season 2, after Season 1's finale
 - [ ] High Water part B (spec 031): the secret case file first, then its story, fights, boss, marks and endings
@@ -330,12 +331,22 @@ Generic and seasonal art comes from the cross-game [Shared Shelf](https://claude
 | `shared-props-irongate-v1` | Iron graveyard gate, shut or open |
 | `shared-props-dogwood-v1` | Dogwood in bloom, two sizes (spring) |
 | `shared-props-redbud-v1` | Redbud in bloom, two sizes (spring) |
+| `shared-tiles-gravel-v1` | Desert gravel yard and stone edging (desert) |
+| `shared-props-saguaro-v1` | Saguaro, one arm or three, and in bloom (desert) |
+| `shared-props-paloverde-v1` | Palo verde, two sizes (desert) |
+| `shared-tiles-stucco-v1` | Stucco wall, flat parapet or clay tile edge (desert) |
+| `shared-props-golfcart-v1` | Golf cart, side and front, any color (desert) |
+| `shared-props-handrail-v1` | Hall handrail, any length, gaps for doors (care home) |
+| `shared-props-nursestation-v1` | Nurses' station and call board (care home) |
+| `shared-props-lounge-v1` | TV lounge: armchairs, side table, wall TV (care home) |
 
 Added Nov 23, 2026 for Good Manners (spec 012): the 25 pieces above from `shared-tiles-summergrass-v1` down, with six new palette slots (leaf, dry, sodium, asphalt, lino, carpet). The Shelf page is at version 1795453242-e9c0, 48 pieces.
 
 Added Dec 2, 2026 for Still Life (spec 028 part A): the 5 pieces above from `shared-tiles-icewall-v1` down. `shelf.js` is at Shelf version 1796252135-728d.
 
 Added Dec 3, 2026 for Sunrise Service (spec 029 part A; spec 034 kits 18 and 19): the 7 pieces above from `shared-tiles-church-v1` down. `shelf.js` is at Shelf version 1796258316-bb28.
+
+Added Dec 3, 2026 for Golden Years (spec 030 part A; spec 034 kits 20 and 21): the 8 pieces above from `shared-tiles-gravel-v1` down. `shelf.js` is at Shelf version 1796262233-e6aa, 122 pieces.
 
 Not used: `shared-ui-shell-v1` and `shared-ui-dialog-v1` (Rushlight's). Black Lantern keeps its own GBA shell (Tech, Screen and controls) and Lantern Bust dialog box (Faces and sprites).
 

@@ -1432,7 +1432,144 @@ function redbud(big=false,v=0){const k=big?1:.72,W_=Math.round(96*k),H_=Math.rou
   tips.forEach(([x,y,t],i)=>{for(let j=0;j<9;j++){const dx=(hsh(i,j,443)-.5)*14*k,dy=(hsh(i,j,444)-.5)*10*k;R(x+dx,y+dy,2,2,x+dx<cx?bl:B);if(hsh(i,j,445)<.3)R(x+dx+1,y+dy+1,1,1,bd);}
    if(hsh(i,v,446)<.18){E(x+5,y+3,3,2.4,L);R(x+4,y+2,1,1,shade(L,.3));}});                                                  // buds along the twigs, a new leaf here and there
   for(let i=0;i<9;i++)R(cx-28*k+hsh(i,v,447)*56*k,H_-6+hsh(i,v,448)*3,2,1,B);}};}
+/* ===== DESERT, AND A CARE HOME · v1 pieces, added Dec 3, 2026 =====
+   Drawn first for Black Lantern's Golden Years (its spec 034, kits 20 and 21): a desert gravel yard with its edging and a
+   few stones, a saguaro cactus with one arm or three, a palo verde tree, a stucco wall with a flat roof edge or a clay tile
+   edge, a plain golf cart with a canopy, a wall handrail for halls, a nurses' station with its monitor and call board,
+   and a TV lounge set (armchairs, a side table, a wall TV). No words or logos on any piece. Three new palette slots (a
+   game's palette without them falls back as noted): sand (stucco and desert ground; cream), terracotta (clay tile and
+   red stucco; brick) and cactus (saguaro and palo verde green; leaf, then grass). */
+SLOTS.push(["sand","stucco, desert ground"],["terracotta","clay tile, red stucco"],["cactus","saguaro, desert green"]);
+Object.assign(PALETTES.blacklantern,{sand:"#d6bf98",terracotta:"#b45f3a",cactus:"#5e7a4c"});
+Object.assign(PALETTES.rushlight,{sand:"#c8b48c",terracotta:"#9a5434",cactus:"#5a6a44"});
+const sandCol=()=>slot("sand","cream"),terraCol=()=>slot("terracotta","brick"),cactusCol=()=>P.cactus||slot("leaf","grass");
+
+/* ---------- DESERT (seasonal) ---------- */
+// shared-tiles-gravel-v1: a desert gravel yard (decomposed granite), a pixel function like grass(): small granules in
+// sand and warm stone, and now and then a fist-sized stone with a lit top and a shadow under it. col: the gravel's tint
+// (P.sand when left out). gravelEdge(g, x0, y0, x1, y1, T) lays a concrete mow strip round a gravel bed, in pixels:
+// the bed's edge on all four sides, with joints, so a yard reads as kept.
+function gravel(x,y,T=16,col){const u=T/16,nx=(x/u)|0,ny=(y/u)|0,b=shade(col||sandCol(),-.14);
+  const cx=(nx/7)|0,cy=(ny/7)|0;if(hsh(cx,cy,451)<.07){const sx=cx*7+2+((hsh(cx,cy,452)*3)|0),sy=cy*7+2+((hsh(cx,cy,453)*3)|0),dx=nx-sx,dy=ny-sy,d=dx*dx+dy*dy*1.4;
+    if(d<=2.6){const s=hsh(cx,cy,454)<.5?shade(P.stoneWarm,.1):shade(b,-.28);return dx+dy<0?shade(s,.32):dx+dy>1?shade(s,-.2):s;}
+    if(dy>0&&dy<=2&&Math.abs(dx)<=1.5)return shade(b,-.3);}
+  const n=hsh(nx>>1,ny>>1,455);
+  if(n<.1)return shade(b,.14);if(n<.17)return shade(b,-.2);if(n<.19)return shade(P.stoneWarm,.2);if(hsh(nx,ny,456)<.04)return shade(b,.3);
+  return[b,shade(b,-.07),shade(b,.07)][(hsh(nx>>1,ny>>1,457)*3)|0];}
+function gravelEdge(g,x0,y0,x1,y1,T=16){const u=T/16,c=shade(P.stoneWarm,.35),cd=shade(c,-.3),run=(x,y,w,h,horiz)=>{F(g,x,y,w,h,c);
+    if(horiz){F(g,x,y+h-u,w,u,cd);for(let i=x+2*T;i<x+w;i+=2*T)F(g,i,y,u,h,cd);}else{F(g,x+w-u,y,u,h,cd);for(let i=y+2*T;i<y+h;i+=2*T)F(g,x,i,w,u,cd);}};
+  const s=2*u;run(x0,y0,x1-x0,s,true);run(x0,y1-s,x1-x0,s,true);run(x0,y0,s,y1-y0,false);run(x1-s,y0,s,y1-y0,false);}
+// shared-props-saguaro-v1: a saguaro cactus: one tall ribbed column with a rounded top, lit from the upper left, spines
+// catching the light along each rib. saguaro(arms, v): arms = 1 (one arm, turned up) or 3 (three, at different heights);
+// v = 0, 1, 2 varies the height and the arms (v 2 wears its late-spring crown of white blossoms). About 1 tile wide and
+// 4 to 5 tiles tall at Wide scale: stand it on its tile, never on a path.
+function saguaro(arms=1,v=0){const k=1-((v|0)%3)*.08,H_=Math.round(150*k);return{size:[76,H_+4,0,0],anchor:[38,H_],lights:[],draw({R,C,E}){
+  const g0=cactusCol(),gl=shade(g0,.28),gd=shade(g0,-.34),sp=shade(g0,.55);
+  const column=(x,y0,y1,w)=>{C(x+w/2,y0+w/2,w/2,g0);R(x,y0+w/2,w,y1-y0-w/2,g0);
+    for(let i=0;i<w;i+=3){const c=i<2?gl:i>w-4?gd:(i/3)%2?shade(g0,-.12):g0;R(x+i,y0+w/2,2,y1-y0-w/2,c);}
+    R(x+w-3,y0+w/2,3,y1-y0-w/2,gd);R(x+1,y0+w/2-1,3,2,gl);C(x+w/2-1,y0+w/2-1,w/3,shade(g0,.12));
+    for(let yy=y0+w/2+3;yy<y1-2;yy+=6)for(let i=2;i<w-3;i+=3)if(hsh(i,yy,461+v)<.3)R(x+i,yy,1,1,sp);};
+  const arm=(side,y,len,up,w)=>{const tx=side<0?38-7-len:38+7,ax=side<0?tx:tx+len-w;
+    R(tx,y,len,w,g0);R(tx,y,len,2,gl);R(tx,y+w-3,len,3,gd);
+    column(ax,y-up,y+w-1,w);};
+  const H=H_-4,top=4,cfg=arms>=3?[[-1,H*.56,17,H*.3],[1,H*.44,18,H*.27],[-1,H*.3,12,H*.14]]:[[1,H*.48,18,H*.3]];
+  cfg.forEach(([s,y,len,up],i)=>arm(s*(v===1&&i===0?-1:1),Math.round(y),len,Math.round(up),i===2?10:12));
+  column(31,top,H_,14);E(38,H_,10,2.4,shade(P.earth,-.3));
+  if(v===2)for(const[x,y]of[[33,top+2],[38,top],[43,top+2],[36,top+5]]){C(x,y,2.2,shade(P.text,-.05));C(x,y,.9,P.light);}}};}
+// shared-props-paloverde-v1: a palo verde: a low desert tree with smooth green bark that forks near the ground, and a
+// thin, airy crown of tiny leaflets you can see the sky through, with a few last yellow flowers. paloVerde(big, v): big
+// = false (about 2 tiles wide) or true (about 3); v = 0, 1, 2 varies the limbs. Its canopy box is like summerTree's.
+function paloVerde(big=false,v=0){const k=big?1:.74,W_=Math.round(120*k),H_=Math.round(116*k);return{size:[W_,H_,0,0],anchor:[W_/2,H_-4],lights:[],draw({R}){
+  const cx=W_/2,bk=shade(cactusCol(),.22),bd=shade(bk,-.3),L=shade(slot("leaf","grass"),.24),ld=shade(L,-.28),fl=shade(P.light,.1);
+  R(cx-4*k,H_-30*k,8*k,26*k,bk,{sh:true});R(cx-3*k,H_-30*k,2,24*k,shade(bk,.25));R(cx-8,H_-7,16,3,P.woodDark);
+  const tips=[];for(let b=0;b<6;b++){const an=-Math.PI/2+(b-2.5)*.34+(hsh(b,v,471)-.5)*.2,len=(52+hsh(b,v,472)*26)*k;let x=cx+(b-2.5),y=H_-28*k;
+    for(let s=0;s<len;s+=2){const t=s/len,a=an+(b-2.5)*t*.18;x+=Math.cos(a)*2;y+=Math.sin(a)*2*(1-t*.35);R(x,y,t<.35?3:2,2,t<.4&&b%2?bd:bk);if(s>16&&s%7===0)tips.push([x,y]);}tips.push([x,y]);}
+  tips.forEach(([x,y],i)=>{for(let j=0;j<20;j++){const dx=(hsh(i,j,473)-.5)*24*k,dy=(hsh(i,j,474)-.5)*13*k;R(x+dx,y+dy,2,1,x+dx<cx+6&&dy<3?L:ld);}
+    for(let j=0;j<3;j++)if(hsh(i,j,475)<.35)R(x+(hsh(i,j,476)-.5)*20*k,y+(hsh(i,j,477)-.5)*10*k,1,1,fl);});
+  for(let i=0;i<10;i++)R(cx-30*k+hsh(i,v,478)*60*k,H_-6+hsh(i,v,479)*3,2,1,ld);}};}
+// shared-tiles-stucco-v1: a stucco wall front in pixels, from top to fb (the ground line): troweled plaster with a fine
+// speckle, a darker splash band at its foot and a shadowed right end, like wall(). o: col (the stucco: P.sand, or
+// P.terracotta for a red wall), edge ("flat": a flat roof's parapet with a cap and a clay scupper now and then; "tile": a
+// clay tile roof edge, half-round tiles hanging over the top), seed (varies the speckle). Returns {face} (the wall's top
+// under its edge), so windows and doors go below it.
+function stucco(g,x0,x1,top,fb,T=16,o={}){const u=T/16,w=x1-x0,c=o.col||sandCol(),sd=o.seed|0,edge=o.edge||"flat";
+  F(g,x0,top,w,fb-top,c);
+  for(let y=top;y<fb;y+=u)for(let x=x0;x<x1;x+=u){const n=hsh((x/u)|0,(y/u)|0,481+sd);if(n<.07)F(g,x,y,u,u,shade(c,.12));else if(n>.95)F(g,x,y,u,u,shade(c,-.1));}
+  for(let i=0;i<w/(3*T);i++){const sx=x0+hsh(i,sd,482)*w,sy=top+hsh(i,sd,483)*(fb-top);for(let j=0;j<5;j++)F(g,sx+j*u*2,sy+j*u*.5,2*u,u,shade(c,-.06));}  // trowel sweeps
+  F(g,x0,fb-.3*T,w,.3*T,shade(c,-.18));F(g,x0,fb-.3*T,w,u,shade(c,-.08));
+  let face=top;
+  if(edge==="tile"){const t=terraCol(),th=Math.round(.45*T);face=top+th;F(g,x0-2*u,top,w+4*u,th-2*u,shade(t,-.25));
+    for(let x=x0-2*u,i=0;x<x1+2*u;x+=4*u,i++){F(g,x,top,3*u,th,i%2?shade(t,-.08):t);F(g,x,top,u,th,shade(t,.25));F(g,x+2*u,top,u,th,shade(t,-.3));g.fillStyle=shade(t,-.4);g.beginPath();g.arc(x+1.5*u,top+th,1.5*u,0,Math.PI);g.fill();}
+    F(g,x0,face,w,2*u,rgba(P.outline,.35));}
+  else{const ch=Math.round(.22*T);face=top+ch;F(g,x0-u,top,w+2*u,ch,shade(c,.1));F(g,x0-u,top,w+2*u,u,shade(c,.35));F(g,x0-u,top+ch-u,w+2*u,u,shade(c,-.25));F(g,x0,face,w,u,rgba(P.outline,.25));
+    for(let x=x0+1.5*T;x<x1-T;x+=3.5*T){const t=terraCol();F(g,x,top+ch-u,3*u,4*u,t);F(g,x,top+ch-u,3*u,u,shade(t,.25));F(g,x+u,top+ch+3*u,u,(fb-top)*.25,rgba(P.outline,.12));}}
+  F(g,x1-.25*T,face,.25*T,fb-face,rgba(P.outline,.22));F(g,x0,top,u,fb-top,P.outline);F(g,x1-u,top,u,fb-top,P.outline);
+  return{face};}
+// shared-props-golfcart-v1: a golf cart, plain, no brand: a low tub with a bench seat, a white canopy on four posts,
+// small wheels. golfCart(face, col): face "side" (nose left; flip the canvas for nose right) or "front"; col: the body
+// (P.cream when left out, or a hex). About 2 tiles long side on.
+function golfCart(face="side",col){const B_=col&&col[0]==="#"?col:(P[col]||P.cream),bd=shade(B_,-.32),bl=shade(B_,.3),cn=shade(P.text,-.04),cnd=shade(cn,-.28),tire=shade(P.outline,.1),hub=shade(P.stone,.35),seat=shade(P.panel,.25);
+  if(face==="front")return{size:[48,64,0,0],anchor:[24,62],lights:[],draw({R,E}){
+    R(2,6,44,5,cn,{sh:8});R(2,6,44,1,shade(cn,.3));R(4,10,3,30,shade(P.panel,.2));R(41,10,3,30,shade(P.panel,.35));
+    R(8,16,32,12,shade(P.stone,.45));R(9,17,30,3,shade(P.stone,.65));R(20,26,8,6,seat);                  // the windshield, the wheel behind it
+    R(4,32,40,18,B_,{sh:8});R(4,32,40,2,bl);R(6,40,8,4,shade(P.light,.2));R(34,40,8,4,shade(P.light,.2));R(14,46,20,4,bd);   // the nose, two lamps
+    for(const x of[2,38]){R(x,48,8,12,tire);R(x+2,52,4,4,hub);}R(6,58,36,2,rgba(P.outline,.4));}};
+  return{size:[80,60,0,0],anchor:[40,58],lights:[],draw({R,C}){
+    R(10,4,64,4,cn,{sh:10});R(10,4,64,1,shade(cn,.3));R(10,7,64,1,cnd);                                    // the canopy
+    R(14,8,3,26,shade(P.panel,.25));R(66,8,3,26,shade(P.panel,.25));R(18,8,2,22,shade(P.panel,.4));
+    R(8,20,10,14,shade(P.stone,.5));R(9,21,2,10,shade(P.stone,.7));                                       // the windshield at the nose
+    R(36,22,30,6,seat,{sh:8});R(60,12,6,16,seat,{sh:2});R(36,22,30,1,shade(seat,.3));                     // the bench seat and its back
+    R(20,26,6,2,shade(P.panel,.2));R(22,22,2,6,shade(P.panel,.2));                                          // the wheel
+    R(4,30,72,14,B_,{sh:12});R(4,30,72,2,bl);R(2,34,6,8,B_);R(4,36,4,3,shade(P.light,.2));R(66,44,12,2,bd); // the tub
+    R(36,32,2,10,bd);R(70,38,8,4,shade(P.panel,.2));                                                       // a door line, the bag rack
+    for(const x of[16,62]){C(x,46,7,tire);C(x,46,3,hub);C(x-1,45,1.2,shade(hub,.4));}R(6,52,72,2,rgba(P.outline,.35));}};}
+
+/* ---------- CARE HOME ---------- */
+// shared-props-handrail-v1: a wall handrail for halls, drawn onto an inner wall in pixels: a round rail on brackets every
+// two tiles, its top lit. handrail(g, x0, x1, y, T, o): y = the rail's top. o: col (the rail, P.wood), ends ("both",
+// "left", "right" or "none": where the rail turns back into the wall at a corner or a door), gaps ([[gx0, gx1], ...]
+// stretches left bare for doors, each end turned back). Bumpers under it (o.bumper: a color) protect the wall from carts.
+function handrail(g,x0,x1,y,T=16,o={}){const u=T/16,c=o.col||P.wood,cl=shade(c,.3),cd=shade(c,-.35),gaps=o.gaps||[],ends=o.ends||"both";
+  const spans=[];let s=x0;gaps.slice().sort((a,b)=>a[0]-b[0]).forEach(([a,b])=>{if(a>s)spans.push([s,a,true,true]);s=Math.max(s,b);});if(s<x1)spans.push([s,x1,true,true]);
+  spans.forEach(([a,b],i)=>{const L=i>0||ends==="both"||ends==="left",Rt=i<spans.length-1||ends==="both"||ends==="right";
+    if(o.bumper){F(g,a,y+4*u,b-a,3*u,o.bumper);F(g,a,y+4*u,b-a,u,shade(o.bumper,.25));}
+    for(let x=a+T;x<b-u;x+=2*T){F(g,x,y+2*u,2*u,3*u,shade(P.stone,.15));F(g,x,y+5*u,2*u,u,rgba(P.outline,.3));}
+    F(g,a+(L?2*u:0),y,b-a-(L?2*u:0)-(Rt?2*u:0),2*u,c);F(g,a+(L?2*u:0),y,b-a-(L?2*u:0)-(Rt?2*u:0),u,cl);F(g,a,y+2*u,b-a,u,rgba(P.outline,.28));
+    if(L){F(g,a,y+u,2*u,2*u,c);F(g,a,y+2*u,u,2*u,cd);}if(Rt){F(g,b-2*u,y+u,2*u,2*u,c);F(g,b-u,y+2*u,u,2*u,cd);}});}
+// shared-props-nursestation-v1: a nurses' station: a low counter with a raised ledge for charts, a desk monitor, a phone
+// and a chart rack, and the call board on a short stand behind it, one light per room. nurseStation(n, calls): n tiles
+// long (2 to 4), calls = the call lights that are on (indexes, 0 up to 7). Lit calls and the monitor give a little light.
+function nurseStation(n=3,calls=[]){const W_=n*32,on=new Set(calls);return{size:[W_+4,72,2,0],anchor:[W_/2,68],lights:[[W_-20,12,.7,.25]].concat(calls.length?[[W_/2,10,.9,.3]]:[]),draw({R,C}){
+  const lam=shade(P.wood,.15),top=shade(P.text,-.08),fr=shade(P.stone,.2);
+  // the call board on its stand: a panel of eight lights
+  R(W_/2-24,2,48,16,shade(P.panel,.15),{sh:6});R(W_/2-22,4,44,12,P.outline);for(let i=0;i<8;i++){const x=W_/2-20+(i%4)*11,y=6+((i/4)|0)*5;R(x,y,8,3,on.has(i)?P.accent:shade(P.panel,.35));if(on.has(i))R(x+1,y,3,1,shade(P.accent,.4));}
+  R(W_/2-2,18,4,14,shade(P.panel,.2));
+  // the monitor and the phone on the back ledge
+  R(W_-34,6,24,18,shade(P.panel,.12),{sh:4});R(W_-32,8,20,13,shade(slot("water","glass"),-.35));for(let i=0;i<3;i++)R(W_-30,10+i*4,10+((i*7)%6),1,shade(slot("water","glass"),.2));R(W_-24,24,6,4,shade(P.panel,.2));
+  R(8,22,12,6,shade(P.panel,.2));R(9,20,10,3,shade(P.panel,.35));
+  for(let i=0;i<4;i++)R(24+i*5,18+((i*3)%4),4,10,i%2?shade(P.cloth,.2):shade(P.cream,.1));                                 // charts in the rack
+  // the raised ledge and the counter's face
+  R(0,28,W_,6,top);R(0,28,W_,1,shade(top,.3));R(0,34,W_,2,fr);
+  R(2,36,W_-4,30,lam,{sh:10});R(2,36,W_-4,1,shade(lam,.25));for(let x=34;x<W_-4;x+=32)R(x,38,1,26,shade(lam,-.25));R(2,64,W_-4,2,shade(lam,-.45));R(0,66,W_,2,rgba(P.outline,.4));}};}
+// shared-props-lounge-v1: a TV lounge set. armchair(col, back): a padded armchair with wooden arms, from the front (back =
+// false) or from behind, facing the TV (back = true); col: the upholstery (P.cloth). SIDE_TABLE: a small table with a lamp
+// on it (the lamp glows) and a stack of magazines. wallTV(g, x, y, T, o): a flat TV on a wall bracket, in pixels, its top
+// left at (x, y), about 2 tiles wide; o.on shows a pale picture and returns its glow; off it is a dark glass with a glint.
+function armchair(col,back=false){const c=col&&col[0]==="#"?col:(P[col]||P.cloth),cl=shade(c,.25),cd=shade(c,-.32),w=P.wood;return{size:[36,42,0,0],anchor:[18,40],lights:[],draw({R}){
+  if(back){R(4,2,28,26,c,{sh:8});R(4,2,28,2,cl);R(8,6,20,1,cd);R(0,16,6,18,w,{sh:2});R(30,16,6,18,shade(w,-.2));R(0,16,6,1,shade(w,.3));R(6,28,24,8,cd);R(2,34,3,6,P.woodDark);R(31,34,3,6,P.woodDark);return;}
+  R(5,2,26,16,c,{sh:7});R(5,2,26,2,cl);R(9,5,18,10,shade(c,-.08));R(4,18,28,9,cl,{sh:7});R(4,18,28,1,shade(cl,.2));
+  R(0,12,6,18,w,{sh:2});R(30,12,6,18,shade(w,-.2));R(0,12,6,1,shade(w,.3));R(30,12,6,1,shade(w,.1));R(4,27,28,7,cd);R(3,34,3,6,P.woodDark);R(30,34,3,6,P.woodDark);}};}
+const SIDE_TABLE={size:[28,52,0,0],anchor:[14,50],lights:[[14,10,1,.35]],draw({R,E}){const w=P.wood;
+  R(2,28,24,4,shade(w,.15),{sh:5});R(2,28,24,1,shade(w,.35));R(4,32,20,10,w,{sh:5});R(4,36,20,1,shade(w,-.3));R(4,42,3,8,P.woodDark);R(21,42,3,8,P.woodDark);
+  R(11,18,6,10,shade(P.stone,.3));E(14,27,6,2,shade(P.stone,.1));R(5,6,18,12,shade(P.text,-.1),{sh:5});R(5,6,18,1,shade(P.text,.2));R(8,16,12,2,shade(P.light,.2));
+  R(16,25,9,3,shade(P.cloth,.25));R(17,24,8,1,shade(P.cream,.15));}};
+function wallTV(g,x,y,T=16,o={}){const u=T/16,w=Math.round(1.9*T),h=Math.round(1.1*T),fr=shade(P.outline,.08);
+  F(g,x+w/2-2*u,y+h,4*u,3*u,shade(P.panel,.2));F(g,x-u,y-u,w+2*u,h+2*u,fr);F(g,x,y,w,h,P.outline);
+  if(o.on){const sc=shade(slot("water","glass"),.35);F(g,x+u,y+u,w-2*u,h-2*u,sc);F(g,x+u,y+h*.6,w-2*u,h*.4-u,shade(sc,-.2));F(g,x+w*.3,y+h*.3,w*.22,h*.28,shade(sc,.3));
+    for(let yy=y+u;yy<y+h-u;yy+=2*u)F(g,x+u,yy,w-2*u,u,rgba(P.outline,.08));return[x+w/2,y+h/2,1.6*T,.32];}
+  F(g,x+2*u,y+2*u,4*u,u,shade(P.panel,.35));F(g,x+2*u,y+3*u,u,3*u,shade(P.panel,.25));return null;}
 return{T,S,SLOTS,PALETTES,use,pal,RGB,hex,rgba,shade,hsh,mk,art,drawChar,charSprite,SAMPLE_AGENTS,LAMP,BENCH,prop,summerGrass,summerTree,dryDirt,heat,sodium,storefront,signBlank,signText,signWidth,WATERTOWER,trafficLight,gasPump,ranchHouse,porch,mailbox,sedan,floor,innerWall,counter,tableChairs,DESK,BED,shelving,stringLights,booth,ferrisWheel,asphalt,paintLine,bugZap,BUGLIGHT,workLight,VAN_SIGN,van,walkway,metalStairs,numberDoor,windowAC,chainLink,chainLinkSide,pool,dumpster,FRIDGE_FRONT,kitchen,ceilingFan,boxes,washer,springGrass,blossomTree,mud,fog,fogReach,rain,twoLane,twoLaneCurve,guardrail,mileMarker,roadSign,stoneWall,stoneWallSide,COINVIEWER,slope,thicket,creek,hospitalBed,MONITOR,MONITOR_SCREEN,monitorLine,waitingChairs,snow,slush,snowbank,icicles,snowfall,cityStreet,BUSSTOP,BUSSTOP_SIGN,neonSign,neonText,neonFlicker,poleSign,barredWindow,hydrant,crtTV,CRT_SCREEN,vcr,vhsTape,paneling,caneField,tallCane,liveOak,cypress,bayou,bayouEdge,raisedHouse,latticeMast,TOWER_BASE,towerTop,beacon,cinderBlock,porchRadio,DESKMIC,mixBoard,iceWall,iceArch,torch,torchFlame,torchRow,TORCH_TOP,FROZEN_FOUNTAIN,steeple,mixHex,battleRoom,
   churchFront,pew,aisleRunner,PULPIT,headstone,STONE_CORNER,ironGate,dogwood,redbud,
+  gravel,gravelEdge,saguaro,paloVerde,stucco,golfCart,handrail,nurseStation,armchair,SIDE_TABLE,wallTV,
   dirtRoad,boardwalk,stoneSidewalk,grass,paint,F,picketFence,wall,roof,windowPane,door,awning,light,dusk,autumn,rr,shell,dialog};
 })();
