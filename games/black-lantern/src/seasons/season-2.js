@@ -52,5 +52,6 @@ registerSeason({n:2,board:S2_BOARD,
   's2-phase-four.side-hidden','s2-phase-four.side-bagged','s2-phase-four.side-burned','s2-phase-four.door-open','s2-phase-four.door-shut',
   's2-ghost-light.end-clean','s2-ghost-light.end-costly','s2-ghost-light.end-worst',
   's2-ghost-light.side-hidden','s2-ghost-light.side-bagged','s2-ghost-light.side-burned','s2-ghost-light.kept',
-  's2-lantern-04.dot-home','s2-lantern-04.dot-forgot','s2-lantern-04.dot-cast']
+  's2-lantern-04.dot-home','s2-lantern-04.dot-forgot','s2-lantern-04.dot-cast',
+  's2-lantern-05.lake-custom','s2-lantern-05.lake-walked','s2-lantern-05.lake-broken']
 });

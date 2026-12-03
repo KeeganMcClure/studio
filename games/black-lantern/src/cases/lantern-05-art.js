@@ -53,7 +53,7 @@ const at=(M,x,y)=>{const r=M.ground[y];return r?r[x]:undefined};
 // ================= THE STILL LAYER =================
 const still={};
 function paint(M){
- const own=M.pieces.find(p=>p.own),key=M.id+M.light+M.ph+(M.late?'L':'')+lvl(M)+(M.pieces.find(p=>p.open)?'o':'')+(own?own.name:'');if(still[key])return still[key];
+ const own=M.pieces.find(p=>p.own),key=M.id+M.light+M.ph+(M.late?'L':'')+lvl(M)+M.pieces.filter(p=>p.open).map(p=>p.k[0]).join('')+(M.oneSun?'1':'')+(M.sunOut?'x':'')+(own?own.name:'');if(still[key])return still[key];
  return withCreep(M,()=>{CUR=M;
  const W=M.w*T,H=M.h*T,c=K.mk(W,H),g=c.getContext('2d'),img=g.createImageData(W,H),d=img.data,glows=[];
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const tx=(x/T)|0,ty=(y/T)|0;let ch=at(M,tx,ty);
@@ -71,7 +71,7 @@ function paint(M){
   if(a==='a'&&b===','){F(g,tx*T,ty*T+T-1,T,1,'#3a3640');F(g,tx*T,ty*T+T,T,1,'#d0ccc0')}}
  if(M.id==='town'||M.id==='shoreroad'){const y0=(M.id==='town'?14:10)*T+7;for(let x=0;x<W;x+=24)F(g,x,y0,12,2,'#d8c060')}
  // the last evening: the two suns' long reflections down the lake (the smaller one's is thinner, and it shivers)
- if(isDusk(M)&&M.water)for(const[wx,wy,ww,wh]of M.water){for(const[sx,k,col]of[[W*.58,1,'#f8d090'],[W*.58+34,.5,A.pallid]])for(let y=wy*T+2;y<(wy+wh)*T;y+=2){const w=(6+((y-wy*T)/(wh*T))*14)*k,jx=(hsh(y,sx|0,5171)-.5)*w;F(g,Math.round(sx+jx-w/2),y,Math.round(w*(.4+hsh(y,1,5172)*.6)),1,col)}}
+ if(isDusk(M)&&M.water)for(const[wx,wy,ww,wh]of M.water){for(const[sx,k,col]of[[W*.58,1,'#f8d090'],[W*.58+34,.5,A.pallid]].slice(0,M.oneSun?1:2))for(let y=wy*T+2;y<(wy+wh)*T;y+=2){const w=(6+((y-wy*T)/(wh*T))*14)*k,jx=(hsh(y,sx|0,5171)-.5)*w;F(g,Math.round(sx+jx-w/2),y,Math.round(w*(.4+hsh(y,1,5172)*.6)),1,col)}}
  M.pieces.filter(p=>PROPK.has(p.k)&&!NOSHADOW.has(p.k)).forEach(p=>{const cx=(p.x+p.w/2)*T+2,cy=(p.y+p.h)*T-2,rx=Math.max(5,p.w*T*.42);
   g.fillStyle='rgba(30,24,30,.24)';g.beginPath();g.ellipse(cx,cy,rx,Math.max(2.5,rx*.28),0,0,6.283);g.fill()});
  M.pieces.filter(p=>STILL[p.k]).sort((a,b)=>(BACK.has(a.k)?-99:a.y+a.h)-(BACK.has(b.k)?-99:b.y+b.h)).forEach(p=>STILL[p.k](g,p,M,glows));
@@ -101,7 +101,7 @@ const STILL={
   gr.addColorStop(0,N?'#0a0c1a':D?A.duskTop:A.skyTop);gr.addColorStop(1,N?'#1a1e2c':D?A.dusk:A.sky);g.fillStyle=gr;g.fillRect(x0,0,x1-x0,fb);
   if(N)for(let i=0;i<(x1-x0)/6;i++)F(g,x0+hsh(i,1,5191)*(x1-x0),hsh(i,2,5191)*fb*.6,1,1,hsh(i,3,5191)<.2?A.pallid:'#c8ccd8');
   else if(!D)for(let i=0;i<5;i++){const y=4+hsh(i,1,5192)*fb*.3,x=x0+hsh(i,2,5192)*(x1-x0);F(g,x,y,40+hsh(i,3,5192)*50,3,'rgba(250,250,250,.7)');F(g,x+10,y-2,22,2,'rgba(250,250,250,.6)')}
-  if(D&&!p.far){const sx=M.w*T*.58,sy=fb-14;sun(g,sx,sy,7,'#f8d090','#fff0c0',22);sun(g,sx+34,sy+2,4,A.pallid,A.tarnished,0)}  // the second one sits off the ring
+  if(D&&!p.far){const sx=M.w*T*.58,sy=fb-14;sun(g,sx,sy,7,'#f8d090','#fff0c0',22);if(!M.oneSun)sun(g,sx+34,sy+2,4,A.pallid,A.tarnished,0)}  // the second one sits off the ring
   // the far shore: a band of pines, then the water line
   for(let x=x0;x<x1;x+=3){const h=10+hsh(x>>2,1,5193)*9+Math.sin(x/53)*3;F(g,x,fb-h,3,h,N?'#0a0e10':D?'#3a2a3a':A.pine);F(g,x+1,fb-h-2,1,2,N?'#0a0e10':D?'#3a2a3a':A.pine)}
   F(g,x0,fb-2,x1-x0,2,N?'#101820':D?'#4a3a48':A.pineD)},
@@ -198,6 +198,9 @@ const STILL={
   if(p.open){F(g,x,y,T,h,'#2a3034');F(g,x+2,y+2,T-4,h-2,'#56636a');F(g,x+2,y+h*.55,T-4,h*.45-2,'#7a7a76');F(g,x,y,3,h,'#6a6a68')}   // open: grey, and grey shingle beyond it
   else{boards(g,x,x+T,y,y+h,'#7a7470');for(const yy of[y+6,y+h-10]){F(g,x-3,yy,T+6,3,'#5a5048');F(g,x+2,yy+1,1,1,'#2a2a2a');F(g,x+T-3,yy+1,1,1,'#2a2a2a')}}
   F(g,x-4,3*T-3,T+8,3,'rgba(110,112,110,.6)')},   // grey sand in front of it
+ sidedoor(g,p){const x=p.x*T+2,y=.8*T,w=T-4,h=2.2*T;F(g,x-2,y-2,w+4,h+2,'#3a3634');
+  if(p.open){F(g,x,y,w,h,'#8ab0c8');F(g,x,y+h*.6,w,h*.4,'#4a6a3a');for(let i=0;i<3;i++)F(g,x+2+i*4,y+4,2,h*.6,'#f0ece0');F(g,x+2+1*4,y+10,2,1,'#2a2a2a');F(g,x,y,2,h,'#6a6a68')}
+  else{F(g,x,y,w,h,'#8a8478');F(g,x+2,y+3,w-4,h*.4,'#9a948a');F(g,x+2,y+h*.5+2,w-4,h*.4,'#9a948a');F(g,x+w-4,y+h*.5,2,2,'#4a4440');F(g,x-1,y+h*.3,w+2,1,'rgba(200,196,180,.6)')}},
  // ---- the shore road and the Point ----
  guardrail(g,p){K.guardrail(g,p.x*T,(p.x+p.w)*T,p.y*T+3,T,{ends:'r'})},
  point(g,p,M){const{x0,x1,y0,fb}=pbox(p);for(let i=0;i<14;i++){const x=x0+hsh(i,1,5221)*(x1-x0),y=y0+hsh(i,2,5221)*(fb-y0);g.fillStyle='rgba(60,50,46,.35)';g.beginPath();g.ellipse(x,y,6+hsh(i,3,5221)*8,3,0,0,6.283);g.fill()}},
@@ -208,14 +211,14 @@ const STILL={
  // ---- the grey shore: a dim sky, black stars, two low suns, the far shore's towers with tatters ----
  csky(g,p,M,glows){const{x0,x1,fb}=pbox(p),gr=g.createLinearGradient(0,0,0,fb);gr.addColorStop(0,'#3a3440');gr.addColorStop(.7,'#5a5048');gr.addColorStop(1,'#6a5e4a');g.fillStyle=gr;g.fillRect(x0,0,x1-x0,fb);
   for(let i=0;i<46;i++){const x=x0+hsh(i,1,5231)*(x1-x0),y=hsh(i,2,5231)*fb*.62,r=hsh(i,3,5231)<.25?2:1;F(g,x-1,y-1,r+2,r+2,'rgba(230,218,140,.12)');F(g,x,y,r,r,A.bruise)}   // black stars, a faint pallid rim round each
-  const sx=(x1-x0)*.42,sy=fb-22;sun(g,sx,sy,10,A.pallid,A.glow,0);sun(g,sx+70,sy+8,6,A.tarnished,'#d8b850',0);glows.push([sx,sy,T*3,.3]);
+  const sx=(x1-x0)*.42,sy=fb-22;sun(g,sx,sy,10,A.pallid,A.glow,0);if(!M.sunOut)sun(g,sx+70,sy+8,6,A.tarnished,'#d8b850',0);else{g.fillStyle='rgba(30,28,34,.55)';g.beginPath();g.ellipse(sx+70,fb-6,12,2,0,0,6.283);g.fill()}glows.push([sx,sy,T*3,.3]);
   // the far shore: dark towers, tatters hanging from them, never walkable
   for(const[tx,tw,th]of[[30,14,40],[60,10,28],[150,18,52],[190,8,30],[300,16,44],[330,10,26],[420,12,36],[470,20,50]]){if(tx>x1)continue;const base=fb-4;F(g,tx,base-th,tw,th,A.bruise);F(g,tx+tw/2-2,base-th-8,4,8,A.bruise);F(g,tx+2,base-th+6,2,3,'#3a2a30');
    for(let i=0;i<3;i++){const rx=tx+2+i*(tw/3),rh=8+hsh(tx,i,5232)*12;F(g,rx,base-th+4,2,rh,A.tarnished);F(g,rx+1,base-th+4+rh,1,3,'#8a7020')}}
   F(g,x0,fb-5,x1-x0,5,'#2a2a2e')},
  fogedge(g,p){const{x0,x1,y0,fb}=pbox(p);const gr=g.createLinearGradient(0,y0,0,fb);gr.addColorStop(0,'rgba(120,124,124,.2)');gr.addColorStop(1,'rgba(150,150,146,.95)');g.fillStyle=gr;g.fillRect(x0,y0,x1-x0,fb-y0)},
  // the town dock's iron lamp, sunk to its shoulders in the grey water, still lit
- sunklamp(g,p,M,glows){const x=p.x*T+8,y=p.y*T+6;F(g,x-1,y,3,12,'#2a2a2e');F(g,x-6,y-8,13,3,'#2a2a2e');F(g,x-5,y-5,11,6,CR.lamp('#f0d890','late'));F(g,x-4,y-5,1,6,'#2a2a2e');F(g,x+3,y-5,1,6,'#2a2a2e');F(g,x-2,y-11,5,3,'#2a2a2e');
+ sunklamp(g,p,M,glows){const x=p.x*T+8,y=p.y*T+6;F(g,x-1,y,3,12,'#2a2a2e');if(p.down){F(g,x-6,y+2,13,3,'#2a2a2e');F(g,x-5,y+5,11,4,'#4a4a3e');F(g,x-8,y+12,17,1,'#3a4248');glows.push([x,y+8,T*1.4,.25]);return}F(g,x-6,y-8,13,3,'#2a2a2e');F(g,x-5,y-5,11,6,CR.lamp('#f0d890','late'));F(g,x-4,y-5,1,6,'#2a2a2e');F(g,x+3,y-5,1,6,'#2a2a2e');F(g,x-2,y-11,5,3,'#2a2a2e');
   F(g,x-8,y+12,17,1,'#3a4248');glows.push([x,y-2,T*2.4,.5])},
  // the ice house's back door standing on the shingle by itself; through it, sawdust and a warm light
  homedoor(g,p){const x=p.x*T,fb=(p.y+1)*T;F(g,x-2,fb-38,T+4,38,'#3a3634');F(g,x,fb-36,T,36,'#c8a870');F(g,x+2,fb-34,T-4,20,'#e8d0a0');F(g,x,fb-36,4,36,'#7a7470');F(g,x+T-3,fb-36,3,36,'#5a5450')}
