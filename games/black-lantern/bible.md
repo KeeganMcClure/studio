@@ -114,7 +114,8 @@ Finished items move to `todo-archive.md` next to this file (since Nov 23, 2026),
 - [x] Still Life part A (spec 028): its maps and art, the town green and the ice palace in snow, the mill, townsfolk and the keepsake, walkable with stand-in scripts. With Season 2, after Season 1's finale
   Done Dec 2: Saint-Aurele's maps by day and night are walkable with stand-in lines: Main Street, the town green with the ice palace and its carved figures, the lane, the mill and six rooms. Seven townsfolk with talking faces, Big Hat's ski-hill ticket hut, the carnival button keepsake and Season 2's first yellow creep are in. Fights, story and endings come in part B.
 - [ ] Still Life part B (spec 028): the secret case file first, then its story, fights, boss, marks and endings
-- [ ] Sunrise Service part A (spec 029): its maps and art, Little Zion and the other church behind its back door, the graveyard and the crossroads in spring, townsfolk and the keepsake, walkable with stand-in scripts and the door working both ways. With Season 2, after Season 1's finale
+- [x] Sunrise Service part A (spec 029): its maps and art, Little Zion and the other church behind its back door, the graveyard and the crossroads in spring, townsfolk and the keepsake, walkable with stand-in scripts and the door working both ways. With Season 2, after Season 1's finale
+  Done Dec 3: Bellwether's crossroads, Little Zion, the graveyard, the church rooms, the other church, the Moss place and the parsonage are drawn and walkable by day and night, with the townsfolk, Big Hat's fireworks stand, the bulletin keepsake and the back door working both ways.
 - [ ] Sunrise Service part B (spec 029): the secret case file first, then its story, the door, fights, boss, marks and endings
 - [ ] Golden Years part A (spec 030): its maps and art, Desert Rose and its hall with each room's past-room state, the courtyard and the town, townsfolk, residents and the keepsake, walkable with stand-in scripts. With Season 2, after Season 1's finale
 - [ ] Golden Years part B (spec 030): the secret case file first, then its story, the changing rooms, fights, boss, marks and endings
@@ -321,10 +322,19 @@ Generic and seasonal art comes from the cross-game [Shared Shelf](https://claude
 | `shared-props-torchline-v1` | Carnival torch on a pole, lit or out, in a row (winter carnival) |
 | `shared-props-frozenfountain-v1` | Frozen fountain (winter) |
 | `shared-props-steeple-v1` | Steeple: wood, brick or stone |
+| `shared-tiles-church-v1` | Small church front, day or lit for an evening service |
+| `shared-props-pews-v1` | Pews, any length, and an aisle runner |
+| `shared-props-pulpit-v1` | Pulpit |
+| `shared-props-headstones-v1` | Headstones: round, flat, cross, old; a stone wall corner |
+| `shared-props-irongate-v1` | Iron graveyard gate, shut or open |
+| `shared-props-dogwood-v1` | Dogwood in bloom, two sizes (spring) |
+| `shared-props-redbud-v1` | Redbud in bloom, two sizes (spring) |
 
 Added Nov 23, 2026 for Good Manners (spec 012): the 25 pieces above from `shared-tiles-summergrass-v1` down, with six new palette slots (leaf, dry, sodium, asphalt, lino, carpet). The Shelf page is at version 1795453242-e9c0, 48 pieces.
 
 Added Dec 2, 2026 for Still Life (spec 028 part A): the 5 pieces above from `shared-tiles-icewall-v1` down. `shelf.js` is at Shelf version 1796252135-728d.
+
+Added Dec 3, 2026 for Sunrise Service (spec 029 part A; spec 034 kits 18 and 19): the 7 pieces above from `shared-tiles-church-v1` down. `shelf.js` is at Shelf version 1796258316-bb28.
 
 Not used: `shared-ui-shell-v1` and `shared-ui-dialog-v1` (Rushlight's). Black Lantern keeps its own GBA shell (Tech, Screen and controls) and Lantern Bust dialog box (Faces and sprites).
 
