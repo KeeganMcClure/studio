@@ -42,6 +42,8 @@ registerSeason({n:2,board:S2_BOARD,
  // mark a case not built yet will set (a built case reads it ahead of time; season.js seasonMarkProblems)
  marks:['s2-still-life.end-clean','s2-still-life.end-costly','s2-still-life.end-worst',
   's2-still-life.side-hidden','s2-still-life.side-bagged','s2-still-life.side-burned','s2-still-life.saved','s2-still-life.lost',
-  {id:'s2-ghost-light.kept',by:'ghost-light'},
+  's2-sunrise-service.end-clean','s2-sunrise-service.end-costly','s2-sunrise-service.end-worst',
+  's2-sunrise-service.side-hidden','s2-sunrise-service.side-bagged','s2-sunrise-service.side-burned','s2-sunrise-service.door-open','s2-sunrise-service.door-shut',
+  {id:'s2-ghost-light.kept',by:'ghost-light'},{id:'s2-ghost-light.end-clean',by:'ghost-light'},{id:'s2-ghost-light.end-worst',by:'ghost-light'},
   {id:'s2-phase-four.end-clean',by:'phase-four'},{id:'s2-phase-four.end-worst',by:'phase-four'}]
 });
