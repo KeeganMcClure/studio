@@ -440,7 +440,19 @@ DALE:{bg:'#3a2a2a',f(L,t){const s='#c98e62',hc='#4a2c1a',u='#8a2a2a';
  body(L,u);L.r(22,48,3,16,'#c8302e');L.r(39,48,3,16,'#c8302e');L.r(28,46,8,4,sh(s,-30));
  ears(L,s);head(L,32,33,15,15,s);L.e(31,21,17,6,'#2a2a34');L.r(14,24,34,3,'#1e1e26');L.r(28,18,8,3,'#c8302e');
  eye(L,21,29,'#3a2418',-1);eye(L,37,29,'#3a2418',1);brows(L,hc,26,1);nose(L,s);L.r(24,39,16,3,hc);L.r(23,41,3,2,hc);L.r(38,41,3,2,hc);
- if(t)mouth(L,32,43,7,true);else L.r(29,44,6,1,MR)}}
+ if(t)mouth(L,32,43,7,true);else L.r(29,44,6,1,MR)}},
+// Caleb Moss: twelve, the boy at the organ: brown hair combed flat for church, a white church shirt and a maroon tie
+CALEB:{bg:'#2e3040',f(L,t){const s='#f4cfa8',hc='#6a4a2a',u='#f4f0e6',ti='#7a2a3a';
+ body(L,u);L.r(28,46,8,3,sh(s,-30));L.r(30,48,4,16,ti);L.r(29,48,6,3,sh(ti,-20));L.r(24,47,4,2,sh(u,-30));L.r(36,47,4,2,sh(u,-30));
+ ears(L,s,35);head(L,32,35,13,14,s);L.e(32,23,14,6,hc);L.r(18,23,4,8,hc);L.r(42,23,4,8,sh(hc,-20));L.r(24,21,12,2,sh(hc,18));
+ eye(L,21,31,'#4a6a8a',-1);eye(L,37,31,'#4a6a8a',1);L.r(21,38,6,1,sh(s,-26));L.r(37,38,6,1,sh(s,-26));brows(L,sh(hc,-30),27,-1);nose(L,s,38);cheeks(L,'#eaa58a');
+ if(t)mouth(L,32,44,5,true);else L.r(30,45,4,1,MR)}},
+// Wade Bell, the deacon's son: thirties, a green feed-store cap, a sunburned neck, stubble, a blue work shirt
+'WADE BELL':{bg:'#2a3430',f(L,t){const s='#e0a878',hc='#5a3a22',u='#5a7a9a',cap='#2e5a3e';
+ body(L,u);L.r(28,46,8,4,sh(s,-30));L.r(24,47,5,3,sh(u,-30));L.r(35,47,5,3,sh(u,-30));L.r(31,50,2,12,sh(u,-40));
+ ears(L,s);head(L,32,33,15,15,s);L.e(31,21,17,6,cap);L.r(14,24,34,3,sh(cap,-30));L.r(27,17,10,3,sh(cap,24));L.r(17,24,3,6,hc);L.r(44,24,3,6,sh(hc,-20));
+ eye(L,21,29,'#4a5a3a',-1);eye(L,37,29,'#4a5a3a',1);brows(L,hc,26,2);nose(L,s);for(const[x,y]of[[24,41],[27,43],[30,44],[34,44],[37,43],[40,41],[26,40],[38,40]])L.p(x,y,sh(s,-50));L.r(19,37,4,2,'#d8806a');L.r(41,37,4,2,'#d8806a');
+ if(t)mouth(L,32,42,7,true);else L.r(28,42,8,1,MR)}}
 };
 const pcache={};
 function portraitCanvas(name,open){const k=name+(open?1:0);if(pcache[k])return pcache[k];
