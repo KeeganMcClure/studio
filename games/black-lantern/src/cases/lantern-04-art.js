@@ -281,7 +281,7 @@ function fx(ctx,o){const M=o.M,now=o.now,W=ctx.canvas.width,H=ctx.canvas.height;
 
 // ================= TOWNSFOLK ON THE MAP =================
 // The Shared Shelf's person template at the agents' size; hair from agent-sprite.js. March on the plains: sheepskin,
-// Carhartt brown, fleece, a letter jacket. About 1 in 3 has a weird trait (Art, Townsfolk): Brodie's push-broom
+// work-jacket brown, fleece, a letter jacket. About 1 in 3 has a weird trait (Art, Townsfolk): Brodie's push-broom
 // mustache, Marla's eyeshade, Ruthie's beehive, Lyle's earmuffs, Earl's key ring, Shirley's ferret.
 const {SKIN}=window.BL;
 const FOLK={

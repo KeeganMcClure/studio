@@ -146,7 +146,7 @@ const STILL={
   for(const wx of[x0+12,x0+44,x1-72,x1-40])win(g,wx,top+8,24,16,M,on,glows,{frame:'#3a2a24'});
   F(g,16*T-12,fb-34,40,6,'#8a2a2a');fdoor(g,16*T+1,fb,14,26,'#3a2418',M,glows,on);
   shadowBelow(g,x0,x1,fb)},
- // ---- Halley Point Lutheran: the Shelf's church front and wood steeple ----
+ // ---- Halley Point Chapel: the Shelf's church front and wood steeple ----
  church(g,p,M,glows){const{x0,x1,y0,fb}=pbox(p),N=isNight(M),top=y0+40;
   const cf=K.churchFront(g,x0+14,x1-14,top,fb,T,{lit:N&&false,col:A.clap,doorCol:'#4a3a5a'});cf.glows.forEach(gl=>glows.push(gl));
   const st=get('steeple',()=>K.steeple('wood')),sx=Math.round(cf.ridge[0]-st.ax),sy=Math.round(cf.ridge[1]+18-st.ay);g.drawImage(st.c,sx,sy);

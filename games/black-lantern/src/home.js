@@ -281,12 +281,12 @@ const HT={
  // good, bad: the finale; shield: the short bad finale after giving up the Main at a Breaking Point.
  arcs:{
   'Protect the innocent':{
-   b1:['11:40 at night. A kid is sitting on your front steps in a Spider-Man hoodie.','Jojo, nine, from two doors down. He\'s not crying. He\'s eating dry Froot Loops from the box.',
+   b1:['11:40 at night. A kid is sitting on your front steps in a superhero hoodie.','Jojo, nine, from two doors down. He\'s not crying. He\'s eating dry cereal from the box.',
     ['JOJO','Mom\'s boyfriend is being loud. I\'m not allowed back till it\'s quiet.'],['JOJO','You have cable? We had cable.'],'Through the wall of the next house: a thump. Then a TV, turned up.'],
    hold1:['Call it in right','You call the non-emergency line, then CPS. You sit with Jojo on the steps till a patrol car comes.','Jojo looks at you like you sold him out. Maybe you did.'],
    slip1:['Handle it yourself','You walk over. Two minutes.','The boyfriend\'s truck leaves with one headlight. Jojo sleeps on your couch. You sleep fine.'],
    b2hold:['Jojo\'s grandma is fighting for custody now. The boyfriend still gets weekends.'],b2slip:['The boyfriend filed an assault complaint. Jojo stopped coming outside.'],
-   b2:['2 a.m. A knock. Jojo, with a bruise he explains too fast.',['JOJO','I fell off the monkey bars. At night.'],['JOJO','Can I sleep on your couch? I won\'t eat anything. Except the Froot Loops.'],['B','You can\'t adopt every stray on the block, {A}.']],
+   b2:['2 a.m. A knock. Jojo, with a bruise he explains too fast.',['JOJO','I fell off the monkey bars. At night.'],['JOJO','Can I sleep on your couch? I won\'t eat anything. Except the cereal.'],['B','You can\'t adopt every stray on the block, {A}.']],
    hold2:['Do it the long way','You drive Jojo to his grandma\'s at 2 a.m. You wake a caseworker. You sign three statements.','Jojo falls asleep in the back seat before you\'re out of the driveway.'],
    slip2:['Let him stay. Tell no one.','He sleeps. Finally. Mouth open, one sock on.','You sit up and watch the door till the sky goes gray.'],
    good:['Grandma\'s porch, a Saturday. Jojo hands you a crayon drawing.','You, with a giant flashlight. Monsters running.',['JOJO','That\'s you. You\'re bigger in it.'],'You are. You\'ll keep it in your wallet till the crayon wears off.'],
@@ -294,7 +294,7 @@ const HT={
    shield:['You drive past the house two doors down.','The porch light is off. It\'s been off for weeks.','You stop driving past.'],
    perk:'protect',dis:'paranoia'},
   'Find the truth':{adult:1,
-   b1:['A Facebook memory: "15 years ago today we lost Danny."','Danny Ruiz. High school. Drowned in a stock pond in 2009. Ruled an accident.','You bring it up. {B} changes the subject too fast.',
+   b1:['A memory on the phone: "15 years ago today we lost Danny."','Danny Ruiz. High school. Drowned in a stock pond in 2009. Ruled an accident.','You bring it up. {B} changes the subject too fast.',
     ['B','He was drunk. Everybody was drunk. That\'s the whole story.'],'Nobody says "that\'s the whole story" about a whole story.'],
    hold1:['Ask his mother first','Mrs. Ruiz says yes over the phone.','Then she cries for a while, politely, and thanks you for calling.'],
    slip1:['Pull the file','Agency access. A sealed sheriff\'s report, in your inbox by lunch.','Page four is missing. Now it\'s a real lead.'],
