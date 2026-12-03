@@ -314,6 +314,28 @@ const BOSSES = {
       if (s.arc) S.cases['lantern-02'] = { file: 2, state: 'closed', ending: 'clean', facts: { arc: { agnes: 'burn' } } }; else delete S.cases['lantern-02'];
       store.set(seasonKey(), S); goMap('basement', 10, 4, 'up'); },
   },
+  // LANTERN 04 (spec 027 part B): its weakening choices are the trunk line cut (−8 HP; phase 2's heal stops and the
+  // all-hit becomes a single lash) and the dispatcher reached before the fight (−8 HP). The season's closed regular cases
+  // move it −4 per clean ending and +4 per worst (−8 to +4); the cut never passes 40%. The right deduction makes Identify
+  // free. "all" makes both choices. prep pins the agency case on the board, as the Dev shortcut does.
+  prompter: {
+    case: 'lantern-04',
+    entry: 'l04Boss',  // lantern-04.js: bossFight without the ending
+    prep: () => { const s = loadSeason(); if (!s.agency.some(a => a.id === 'lantern-04')) s.agency.push({ id: 'lantern-04', played: true }); s.cases['lantern-04'] = { file: 4, state: 'open', ending: null }; store.set(seasonKey(), s); },
+    scenarios: [
+      { label: 'none' },
+      { label: 'trunk', trunk: 1 },
+      { label: 'reached', dot: 1 },
+      { label: 'two clean', ends: ['clean', 'clean'] },
+      { label: 'two worst', ends: ['worst', 'worst'] },
+      { label: 'all', trunk: 1, dot: 1, right: 1 },
+      { label: 'all, two clean', trunk: 1, dot: 1, right: 1, ends: ['clean', 'clean'] },
+    ],
+    setup: s => { const F = G.flags; F.ph = 3; F.boss = 0; F.trunk = s.trunk ? 1 : 0; F.dot = s.dot ? 'home' : null; F.deduce = s.right ? 'right' : 'half'; F.freeAdlib = 0; G.fs.ident = [];
+      const S = loadSeason(), ids = ['still-life', 'sunrise-service']; S.marks = (S.marks || []).filter(m => !ids.includes(m.by));
+      ids.forEach((id, i) => { delete S.cases[id]; const e = s.ends && s.ends[i]; if (e) { S.marks.push({ id: 's2-' + id + '.end-' + e, by: id }); S.cases[id] = { file: 7 + i, state: 'closed', ending: e, at: i + 1 }; } });
+      store.set(seasonKey(), S); goMap('switchboard', 7, 7, 'up'); },
+  },
 };
 
 const args = process.argv.slice(2);
