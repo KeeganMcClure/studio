@@ -169,6 +169,30 @@ const BOSSES = {
       F.woke = {}; F.taken = null; F.circle = 1; F.lucien = 'safe';
       G.clues = G.clues.filter(c => c.id !== 'ebooth'); if (s.ebooth) G.clues.push({ id: 'ebooth', text: '' }); G.fs.ident = []; goMap('radials', 11, 12, 'up'); },
   },
+  // Still Life (spec 028 part B): its weakening choices are Lucien reached (−8 HP, no phase-2 heal), the spring's sluice
+  // shut (−8 HP, no phase-2 heal) and Mr. Pelletier out of the ice before the fight (−6 HP, and nobody for it to call in).
+  // How Phase Four ended moves it a step (6 HP) either way ("phase clean", "phase worst"). The program seen on night 1
+  // makes Identify free. "all" makes every choice. It's a Season 2 case, so prep pins it in the board's first spot.
+  guest: {
+    case: 'still-life',
+    entry: 'slBoss',  // still-life.js: bossFight without the ending
+    prep: () => { const s = loadSeason(); s.cases['still-life'] = { file: 7, state: 'open', ending: null }; s.slots = s.slots || [null, null, null, null, null, null]; s.slots[0] = 'still-life'; store.set(seasonKey(), s); },
+    scenarios: [
+      { label: 'none' },
+      { label: 'reached', reached: 1 },
+      { label: 'shut', shut: 1 },
+      { label: 'pelletier out', pell: 1 },
+      { label: 'phase clean', phase: 'clean' },
+      { label: 'phase worst', phase: 'worst' },
+      { label: 'all', reached: 1, shut: 1, pell: 1, hall: 1 },
+      { label: 'all, phase clean', reached: 1, shut: 1, pell: 1, hall: 1, phase: 'clean' },
+    ],
+    setup: s => { const F = G.flags; F.ph = 3; F.boss = 0; F.reached = s.reached ? 1 : 0; F.shut = s.shut ? 1 : 0; F.pellOut = s.pell ? 1 : 0; F.pellLost = 0; F.hall = 1; F.lateAt = 0; F.side = 'taken';
+      G.clues = G.clues.filter(c => c.id !== 'hall'); if (s.hall) G.clues.push({ id: 'hall', text: '' }); G.fs.ident = [];
+      const S = loadSeason(); S.marks = (S.marks || []).filter(m => m.by !== 'phase-four'); delete S.cases['phase-four'];
+      if (s.phase) { S.marks.push({ id: 's2-phase-four.end-' + s.phase, by: 'phase-four' }); S.cases['phase-four'] = { file: 11, state: 'closed', ending: s.phase }; }
+      store.set(seasonKey(), S); goMap('palacein', 10, 8, 'up'); },
+  },
   // LANTERN 03, the finale (spec 015): its weakening choices are the out-tray burned in the incinerator (−10 HP) and
   // Wren's page torn out (−8 HP), or instead her gift of his true name (−8 HP; read aloud in phase 1 here, which stops
   // phase 2's page storm); the season's own cut is −2 per kept page or hidden item (up to −8) and −4 if the forged page burned

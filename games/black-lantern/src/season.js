@@ -119,9 +119,16 @@ function itemFromMark(markId,k){const by=markFrom(markId);if(!by||G.fs.pack.some
 // the build check (spec 025, step 7): each season's cases and marks list
 // A case whose part A is built but not its part B (marks.partB: its sets and reads come with its story, spec 025 step 7)
 // isn't held to a regular case's two reads yet; everything else about its marks is still checked.
+// A season's marks list holds mark ids, or {id, by} for a mark that one of the season's listed cases will set but that
+// isn't built yet (Dec 2, 2026): until it's built, a stand-in for that case sets those marks, so a case built before it
+// can read them. Once the case is built it must set them itself, and once every case is built the full rule applies.
+const markIds=list=>(Array.isArray(list)?list:[]).map(x=>typeof x==='string'?x:x&&x.id).filter(Boolean);
 function seasonMarkProblems(){const out=[];
- for(const key in SEASONS){const d=SEASONS[key],ids=[...(d.regular||[]),...(d.agency||[]).map(a=>a.id)].filter(id=>caseById(id));
+ for(const key in SEASONS){const d=SEASONS[key],listed=[...(d.regular||[]),...(d.agency||[]).map(a=>a.id)],ids=listed.filter(id=>caseById(id));
   const jobs=ids.map(id=>{const c=caseById(id),M=marksOf(c);return{id,regular:(d.regular||[]).includes(id)&&!(c.marks&&c.marks.partB),sets:M.sets.map(x=>x.id),reads:M.reads}});
   if(!jobs.some(j=>j.sets.length||j.reads.length)&&!d.marks)continue;  // a season with no marks (Season 1)
-  StudioMarks.check(jobs,Array.isArray(d.marks)?d.marks:null).forEach(p=>out.push(`season ${key}: ${p}`))}
+  const owed=(Array.isArray(d.marks)?d.marks:[]).filter(x=>x&&typeof x==='object');
+  owed.forEach(x=>{if(!listed.includes(x.by))out.push(`season ${key}: mark ${x.id} is owed by ${x.by}, which isn't one of the season's cases`)});
+  listed.filter(id=>!caseById(id)).forEach(id=>{const sets=owed.filter(x=>x.by===id).map(x=>x.id);if(sets.length)jobs.push({id,regular:false,sets,reads:[]})});
+  StudioMarks.check(jobs,Array.isArray(d.marks)?markIds(d.marks):null).forEach(p=>out.push(`season ${key}: ${p}`))}
  return out}
