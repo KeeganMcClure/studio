@@ -44,6 +44,8 @@ registerSeason({n:2,board:S2_BOARD,
   's2-still-life.side-hidden','s2-still-life.side-bagged','s2-still-life.side-burned','s2-still-life.saved','s2-still-life.lost',
   's2-sunrise-service.end-clean','s2-sunrise-service.end-costly','s2-sunrise-service.end-worst',
   's2-sunrise-service.side-hidden','s2-sunrise-service.side-bagged','s2-sunrise-service.side-burned','s2-sunrise-service.door-open','s2-sunrise-service.door-shut',
+  's2-golden-years.end-clean','s2-golden-years.end-costly','s2-golden-years.end-worst',
+  's2-golden-years.side-hidden','s2-golden-years.side-bagged','s2-golden-years.side-burned','s2-golden-years.kept',
   {id:'s2-ghost-light.kept',by:'ghost-light'},{id:'s2-ghost-light.end-clean',by:'ghost-light'},{id:'s2-ghost-light.end-worst',by:'ghost-light'},
   {id:'s2-phase-four.end-clean',by:'phase-four'},{id:'s2-phase-four.end-worst',by:'phase-four'}]
 });

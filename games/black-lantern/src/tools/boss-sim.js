@@ -217,6 +217,30 @@ const BOSSES = {
       if (s.ghost) { S.marks.push({ id: 's2-ghost-light.end-' + s.ghost, by: 'ghost-light' }); S.cases['ghost-light'] = { file: 9, state: 'closed', ending: s.ghost }; }
       store.set(seasonKey(), S); goMap('oldridge', 10, 8, 'up'); },
   },
+  // Golden Years (spec 030 part B): its weakening choices are the residents' things given back (−7 HP, no phase-2 heal),
+  // the book off the hall (−7 HP, no phase-2 heal) and Edna back inside before the fight (−6 HP, and nobody for it to
+  // call). How Still Life ended moves it a step (6 HP) either way. The suitcase, the fountain
+  // or the right deduction make Identify free. "all" makes every choice. Prep pins it in the board's third spot.
+  visitor: {
+    case: 'golden-years',
+    entry: 'gyBoss',  // golden-years.js: bossFight without the ending
+    prep: () => { const s = loadSeason(); s.cases['golden-years'] = { file: 9, state: 'open', ending: null }; s.slots = s.slots || [null, null, null, null, null, null]; s.slots[2] = 'golden-years'; store.set(seasonKey(), s); },
+    scenarios: [
+      { label: 'none' },
+      { label: 'returned', returned: 1 },
+      { label: 'book', book: 1 },
+      { label: 'edna in', edna: 1 },
+      { label: 'still life clean', sl: 'clean' },
+      { label: 'still life worst', sl: 'worst' },
+      { label: 'all', returned: 1, book: 1, edna: 1, moody: 1 },
+      { label: 'all, still life clean', returned: 1, book: 1, edna: 1, moody: 1, sl: 'clean' },
+    ],
+    setup: s => { const F = G.flags; F.ph = 3; F.boss = 0; F.returned = s.returned ? 1 : 0; F.bookOut = s.book ? 'taken' : null; F.ednaBack = s.edna ? 1 : 0; F.ednaLost = 0; F.yard = 1; F.lateAt = 0; F.deduce = null;
+      G.clues = G.clues.filter(c => c.id !== 'moody'); if (s.moody) G.clues.push({ id: 'moody', text: '' }); G.fs.ident = [];
+      const S = loadSeason(); S.marks = (S.marks || []).filter(m => m.by !== 'still-life');
+      delete S.cases['still-life']; if (s.sl) { S.marks.push({ id: 's2-still-life.end-' + s.sl, by: 'still-life' }); S.cases['still-life'] = { file: 7, state: 'closed', ending: s.sl }; }
+      store.set(seasonKey(), S); goMap('yard', 16, 9, 'up'); },
+  },
   // LANTERN 03, the finale (spec 015): its weakening choices are the out-tray burned in the incinerator (−10 HP) and
   // Wren's page torn out (−8 HP), or instead her gift of his true name (−8 HP; read aloud in phase 1 here, which stops
   // phase 2's page storm); the season's own cut is −2 per kept page or hidden item (up to −8) and −4 if the forged page burned

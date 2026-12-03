@@ -76,7 +76,7 @@ function paint(M){
  M.pieces.filter(p=>STILL[p.k]).sort((a,b)=>(BACK.has(a.k)?-99:a.y+a.h)-(BACK.has(b.k)?-99:b.y+b.h)).forEach(p=>STILL[p.k](g,p,M,glows));
  return still[key]={c,glows}});
 }
-const BACK=new Set(['room','skyline','courtback']);
+const BACK=new Set(['room','skyline','courtback','farmback','fence']);
 const pbox=p=>({x0:p.x*T,x1:(p.x+p.w)*T,y0:p.y*T,fb:(p.y+p.h)*T,w:p.w*T});
 const shadowBelow=(g,x0,x1,fb)=>{g.fillStyle='rgba(30,24,40,.3)';g.fillRect(x0+3,fb,x1-x0,3);g.fillStyle='rgba(30,24,40,.14)';g.fillRect(x0+5,fb+3,x1-x0-2,2)};
 function signOn(g,rect,lines,col,ink,k=1){const[x,y,w,h]=rect,inner=K.signBlank(g,x,y,w,h,col);const L=[].concat(lines),lh=6*k,top=Math.round(inner[1]+(inner[3]-L.length*lh+k)/2);
@@ -146,6 +146,27 @@ const STILL={
   for(const sx of[0,W-T]){F(g,sx,4*T,T,H-4*T,shade(A.sand,-.08));for(let y=4*T;y<H;y+=4)F(g,sx+(sx?0:T-2),y,2,2,shade(A.sand,-.25));F(g,sx+(sx?0:T-3),4*T,3,H-4*T,'rgba(30,20,30,.25)')}
   F(g,0,H-T,W,T,shade(A.sand,-.12));F(g,0,H-T,W,2,shade(A.sand,.2));for(let x=0;x<W;x+=8)F(g,x,H-T+4,1,T-4,shade(A.sand,-.25));
   CR.sign(g,'chalk',3*T,3.3*T,{shape:2,col:'#d8c47a'})},                                          // the creep: a chalk mark low on the wall
+ // ---- the yard (part B): the back of a 1955 farmhouse at four in the afternoon, and a rail fence round the yard ----
+ farmback(g,p,M,glows){const W=M.w*T,fb=4*T;
+  const gr=g.createLinearGradient(0,0,0,fb);gr.addColorStop(0,'#e8b070');gr.addColorStop(1,'#f4d8a0');g.fillStyle=gr;g.fillRect(0,0,W,fb);
+  mountains(g,0,W,fb-28,false,77);
+  // the house: a shingled roof, white clapboard, two windows with gingham curtains, the kitchen's screen door at x 9
+  const x0=4*T,x1=16*T,eave=fb-44;K.roof(g,x0,x1,eave-14,eave,'#7a5a4a',T,4,true);
+  F(g,x0,eave,x1-x0,fb-eave,'#f0ead8');for(let y=eave;y<fb;y+=3){F(g,x0,y,x1-x0,1,'#fffaf0');F(g,x0,y+2,x1-x0,1,'#c8c0b0')}
+  F(g,x0,eave,1,fb-eave,'#3a3036');F(g,x1-1,eave,1,fb-eave,'#3a3036');
+  for(const wx of[x0+14,x1-38]){F(g,wx-1,eave+8,26,20,'#3a3036');F(g,wx,eave+9,24,18,'#8ab0c8');F(g,wx+11,eave+9,1,18,'#f0ead8');
+   for(let yy=eave+9;yy<eave+27;yy++){F(g,wx,yy,5,1,((yy>>1)&1)?'#e85a5a':'#f4f0e0');F(g,wx+19,yy,5,1,((yy>>1)&1)?'#e85a5a':'#f4f0e0')}}
+  const dx=9*T;F(g,dx-1,fb-34,T+2,34,'#5a4a3a');F(g,dx+1,fb-32,T-2,32,'#ffe2a8');for(let yy=fb-32;yy<fb;yy+=2)F(g,dx+1,yy,T-2,1,'rgba(90,80,70,.35)');
+  for(let xx=dx+1;xx<dx+T-1;xx+=2)F(g,xx,fb-32,1,32,'rgba(90,80,70,.25)');F(g,dx+1,fb-18,T-2,2,'#5a4a3a');F(g,dx+T-4,fb-17,2,2,'#c8c8d0');glows.push([dx+8,fb-14,T*1.2,.35]);
+  F(g,dx-4,fb-2,T+8,2,'#8a7a6a');   // the back step
+  // a rain barrel by the corner, a washtub on a nail
+  F(g,x1-14,fb-16,10,16,'#6a4a2a');F(g,x1-14,fb-12,10,1,'#3a3036');F(g,x1-14,fb-5,10,1,'#3a3036');F(g,x0+46,eave+12,10,6,'#a8a8b0');
+  CR.sign(g,'rag',x0+6,fb-14)},                                                                      // the creep: a yellow rag on the line hook
+ fence(g,p,M){const W=M.w*T,H=M.h*T,w='#8a6a4a',wd='#5a4232';
+  // posts and two rails down both sides and along the bottom, round the yard
+  for(let y=4*T;y<H;y+=T){for(const sx of[4,W-12]){F(g,sx,y,4,T,w);F(g,sx+3,y,1,T,wd)}}
+  for(const sx of[0,W-T])for(const ry of[.3,.7])for(let y=4*T;y<H;y+=1)if((y%T)<T-2)F(g,sx+(sx?2:6),y,8,1,(y%4)?w:wd);
+  for(let x=0;x<W;x+=T){F(g,x+6,H-T,4,T,w);F(g,x+9,H-T,1,T,wd)}for(const ry of[4,10])F(g,0,H-T+ry,W,2,w);F(g,0,H-T+6,W,1,wd)},
  // ---- the west side: Edna's daughter's house, the Palo Verde Apartments ----
  joycehouse(g,p,M,glows){const{x0,x1,y0,fb}=pbox(p),eave=y0+30;K.roof(g,x0,x1,y0+4,eave,A.terracotta,T,3);
   const s=K.stucco(g,x0,x1,eave,fb,T,{seed:7});for(const wx of[x0+12,x0+40,x1-56,x1-30])if(Math.abs(wx+8-(p.door*T+8))>16)blindWin(g,wx,eave+16,16,16,M,glows,false);
@@ -241,7 +262,12 @@ const DECOR={
  resident(g,M,glows){F(g,10.2*T,.5*T,10,8,'#f4f0e0');F(g,10.2*T+1,.5*T+1,8,2,'#c83a2e');F(g,10.2*T+1,.5*T+4,6,1,'#8a8478')},   // a menu taped up: WED · MEATLOAF
  joyceroom(g,M,glows){glows.push(K.windowPane(g,9.6*T,.4*T,1.4*T,1.4*T,T,true))},
  rubenapt(){},
- kitchen(g,M,glows){},school(g,M,glows){F(g,10.3*T,.3*T,4,1.6*T,'#8a8478')},depot(){},den(){}
+ kitchen(g,M,glows){const W=M.w*T,x=W-T,y=5*T-14,op=M.screen==='open';   // the screen door: shut, a dark yard through the mesh; open, the afternoon
+  F(g,x,y,T,T+14,'#5a4a3a');F(g,x+2,y+2,T-4,T+12,op?'#ffd890':'#c8b890');for(let yy=y+2;yy<y+T+14;yy+=2)F(g,x+2,yy,T-4,1,'rgba(70,60,50,.3)');
+  F(g,x+2,y+14,T-4,2,'#5a4a3a');F(g,x+3,y+15,2,2,'#c8c8d0');if(op){F(g,x-2,y+T+12,4,2,'#ffe2a8');glows.push([x+4,y+18,T*1.6,.55])}},
+ school(g,M,glows){F(g,10.3*T,.3*T,4,1.6*T,'#8a8478');
+  if(M.cloak){const y=5*T-14;F(g,0,y,T,T+14,'#4a3a2a');F(g,2,y+2,T-4,T+12,'#2a2a30');F(g,3,y+4,4,T,'#5a6a7a');F(g,8,y+6,4,T-2,'#6a5a4a');   // the cloakroom door: coats on hooks, the street past them
+   F(g,2,y+T+8,T-4,4,'#c8c4bc');glows.push([T*.6,y+T,T*1.2,.3])}},depot(){},den(){}
 };
 
 // ================= STANDING PIECES =================
@@ -309,14 +335,24 @@ const SPEC={
   R(2,18,92,12,shade(a,.1),{sh:20});for(let x=2;x<94;x+=8)R(x,18,2,12,b);R(2,19,92,1,'rgba(255,255,255,.5)');R(0,8,8,26,b);R(88,8,8,26,b);R(4,30,88,4,'#3a281e')}}),
  lavalamp:()=>({size:[22,52,0,0],anchor:[11,50],lights:[[11,20,1.1,.4]],draw({R,E}){R(2,36,18,14,'#6a4a2a',{sh:4});R(6,30,10,6,'#c8a040');E(11,20,5,12,'#d86a2a');E(10,14,3,4,'#e8c84a');E(12,24,2,3,'#e8c84a');R(8,6,6,4,'#c8a040')}}),
  hifi:()=>({size:[34,40,0,0],anchor:[17,38],lights:[],draw({R,E}){R(1,12,32,26,'#6a3a1a',{sh:6});R(1,10,32,3,'#8a5a2a');E(14,8,10,3,'#2a2430');E(14,8,2,1,'#e8c84a');for(let y=16;y<36;y+=3)R(4,y,26,2,'#4a2a12')}}),
+ // the yard (part B): the stock tank, the windmill, the clothesline
+ tank:()=>({size:[132,64,0,0],anchor:[66,60],lights:[],draw({R,E}){const st='#a8b0b4',sd='#7a8488';E(66,44,64,16,sd);R(2,22,128,22,st,{sh:30});
+  E(66,22,64,16,'#c8d0d4');E(66,22,59,13,'#5e646a');E(66,22,56,11,'#6a7076');for(let x=8;x<126;x+=10)R(x,26,1,18,shade(st,-.2));R(2,32,128,2,shade(st,.2))}}),   // grey water that doesn't reflect
+ windmill:()=>({size:[60,140,0,0],anchor:[30,136],lights:[],draw({R}){const m='#6a6a72';
+  for(let y=30;y<134;y++){const t=(y-30)/104,hw=4+t*20;R(30-hw,y,2,1,m);R(28+hw,y,2,1,m)}for(let y=44;y<134;y+=18){const t=(y-30)/104,hw=4+t*20;R(30-hw,y,hw*2+2,1,shade(m,-.2))}
+  R(26,22,10,8,'#7a7a82');R(36,24,16,3,'#8a8a92');R(48,18,8,14,'#c8c8d0');   // the head and the still tail vane
+  for(let i=0;i<12;i++){const a=i/12*6.283,c=Math.cos(a),s=Math.sin(a);for(let r=4;r<22;r++)R(22+c*r,24+s*r,2,1,i%2?'#a8a8b0':'#d8d8e0')}R(20,22,4,4,'#3a3036')}}),
+ clothesline:()=>({size:[80,58,0,0],anchor:[40,54],lights:[],draw({R}){R(2,6,3,48,'#6a4a2a');R(75,6,3,48,'#6a4a2a');R(0,6,8,2,'#6a4a2a');R(72,6,8,2,'#6a4a2a');R(4,9,72,1,'#e8e0d0');
+  R(10,10,22,26,'#f4f0e6',{sh:3});R(10,10,22,1,'#ffffff');R(36,10,18,22,'#f4ecd8',{sh:3});R(58,10,8,10,'#4a6a9a');R(58,20,3,8,'#4a6a9a');R(63,20,3,8,'#4a6a9a');R(59,12,1,4,'#e8c84a')}}),   // sheets, and a little boy's overalls
+ slippers:()=>({size:[24,12,0,0],anchor:[12,10],lights:[],draw({R}){R(2,4,8,5,'#f4e8f0');R(13,3,8,5,'#f4e8f0');R(3,5,6,1,'#e8a8b8');R(14,4,6,1,'#e8a8b8')}}),   // a pair of house slippers
  // the west side's rooms and the town's carts
  bed:()=>K.BED,stove:()=>K.kitchen('stove'),sink:()=>K.kitchen('sink'),fridge:()=>K.kitchen('fridge'),table:()=>K.tableChairs('#e8e0d0'),
  dtable:()=>K.tableChairs('#f4f0e0'),desk:()=>K.DESK,bench:()=>K.BENCH,mailbox:()=>K.mailbox(false),sidetable:()=>K.SIDE_TABLE
 };
 const PROPK=new Set(['saguaro','paloverde','pot','lamp','car','cart','bench','townsign','rosesign','polesign','flag','frontdesk','birdcage','ficus','cooler','sofa','chair','sidetable','desk','files','safe','trophy',
  'dtable','mealcart','station','armchair','hbed','dresser','recliner','bookstack','suitcase','recordplayer','range50','sink50','icebox','dinette','cookiejar','schooldesk','teacherdesk','globe','flagpole',
- 'potstove','depotbench','lockers','console','couch70','lavalamp','hifi','mailbox','boxes','bed','stove','sink','fridge','table','fountain','sail']);
-const NOSHADOW=new Set(['saguaro','paloverde','lamp','sail','flag','polesign']);
+ 'potstove','depotbench','lockers','console','couch70','lavalamp','hifi','mailbox','boxes','bed','stove','sink','fridge','table','fountain','sail','tank','windmill','clothesline','slippers']);
+const NOSHADOW=new Set(['saguaro','paloverde','lamp','sail','flag','polesign','windmill','clothesline','slippers']);
 function props(M){
  const out=[],N=isNight(M);
  const add=(a,fx,fy,p,o={})=>{const X=Math.round(fx-a.ax),Y=Math.round(fy-a.ay);
@@ -329,6 +365,8 @@ function props(M){
   case'saguaro':canopy(get('sg'+p.a+p.v,()=>K.saguaro(p.a||1,p.v|0)),cx,fy+1,p,8);break;
   case'paloverde':canopy(get('pv'+p.a+p.v,()=>K.paloVerde(!!p.a,p.v|0)),cx,fy+1,p,8);break;
   case'sail':canopy(get('sail',SPEC.sail),cx,fy,p,4);break;
+  case'windmill':canopy(get('windmill',SPEC.windmill),cx,fy,p,10);break;
+  case'clothesline':canopy(get('clothesline',SPEC.clothesline),cx,fy,p,4);break;
   case'lamp':{const a=get('lamp',()=>K.LAMP);add(a,cx,fy+1,p,{pool:true});out[out.length-1].lights.push([cx,fy-2,1.8*T,.4,true]);break}
   case'car':add(get('car'+p.tint,()=>K.sedan('side',p.tint)),cx,fy,p);break;
   case'cart':add(get('cart'+p.tint,()=>K.golfCart('side',p.tint)),cx,fy,p);break;
@@ -346,14 +384,16 @@ function props(M){
    out.push({tx:p.x,ty:p.y,x:cx,y:fy+2.1,top:Y,lights:[],draw:(c,ox,oy)=>{F(c,X+5+ox,Y+16+oy,a.c.width-10,10,p.quilt);F(c,X+5+ox,Y+16+oy,a.c.width-10,1,shade(p.quilt,.25));for(let i=0;i<4;i++)F(c,X+7+i*5+ox,Y+19+oy,2,2,shade(p.quilt,-.2))}});break}   // the resident's own quilt
   case'boxes':add(get('boxes'+(p.x%3),()=>K.boxes(p.x%3)),cx,fy,p);break;
   case'fountain':add(get('fountain',SPEC.fountain),cx,fy,p);break;
+  case'dinette':{const a=get('dinette',SPEC.dinette);add(a,cx,fy,p);if(p.book){const X=Math.round(cx-a.ax),Y=Math.round(fy-a.ay);   // part B: a yellow book face down on the table, a card for a bookmark
+    out.push({tx:p.x,ty:p.y,x:cx,y:fy+.1,top:Y,lights:[],draw:(c,ox,oy)=>{F(c,X+14+ox,Y+3+oy,7,4,A.tarnished||'#b8963a');F(c,X+14+ox,Y+3+oy,7,1,'#e8d070');F(c,X+19+ox,Y+1+oy,2,3,'#f4f0e0')}})}break}
   case'console':add(get('console',SPEC.console),cx,fy,p);break;
   default:if(SPEC[p.k])add(get(p.k,SPEC[p.k]),cx,fy,p);
   }}});
  return out}
 
 // ================= LIGHT AND AIR =================
-const OUT=new Set(['town','courtyard','westside']);
-const DECADE={kitchen:'#ffe2a8',school:'#f4ecd0',depot:'#d8ecf8',den:'#ffb060'};
+const OUT=new Set(['town','courtyard','westside','yard']);
+const DECADE={kitchen:'#ffe2a8',school:'#f4ecd0',depot:'#d8ecf8',den:'#ffb060',yard:'#ffc890'};
 function fx(ctx,o){const M=o.M,now=o.now,N=isNight(M),W=ctx.canvas.width,H=ctx.canvas.height;
  // the afternoon heat over the gravel and the road
  if(OUT.has(M.id)&&!N)K.heat(ctx,now,.55);
@@ -391,7 +431,11 @@ const FOLK={
  // visitors, staff and residents who don't say much in part A
  f1:{look:{skin:3,hair:4,hairC:0,acc:0},top:'#5a9aa8',pants:'#e8dcc0',shoes:'#f4f0e6',mouth:'smile',visor:'#e8a07a'},
  f2:{look:{skin:0,hair:6,hairC:5,acc:1},top:'#a8c8a0',coat:1,inner:'#f4f0e6',pants:'#6a6a74',shoes:'#e8e4d8',mouth:'smile',s:.46},
- f3:{look:{skin:4,hair:2,hairC:0,acc:0},top:'#5a8a7a',pants:'#5a8a7a',shoes:'#f4f0e6',mouth:'flat'}
+ f3:{look:{skin:4,hair:2,hairC:0,acc:0},top:'#5a8a7a',pants:'#5a8a7a',shoes:'#f4f0e6',mouth:'flat'},
+ // part B: Edna in her housecoat and slippers; Lusk's security man Boyd and his maintenance man Rudy
+ edna:{look:{skin:0,hair:4,hairC:6,acc:0},top:'#e8a8b8',pants:'#e8a8b8',shoes:'#f4e8f0',iris:'#5a6a7a',mouth:'flat',apron:'#f4f0e6',s:.46},
+ boyd:{look:{skin:1,hair:0,hairC:5,acc:0},top:'#2a2a34',pants:'#5a5a64',shoes:'#2a2018',iris:'#4a5a6a',mouth:'flat',lanyard:'#c8a040'},
+ rudy:{look:{skin:2,hair:2,hairC:0,acc:0},top:'#8a7a5a',pants:'#3a4a5a',shoes:'#4a3a2a',iris:'#3a2418',mouth:'flat',cap:'#c83a2e'}
 };
 // what the template lacks: lanyards, caps and visors, the hats, the tiara and sash, the walker, the shawl and pearls, the
 // bow tie, an apron, a gold watch, the rhinestone glasses (pallid glints at night)
@@ -533,6 +577,24 @@ BONNIE:{bg:'#3a2a2e',f(L,t){const s='#f0c8a0',hc='#b94a2c',u='#e85a6a';
  if(t)mouth(L,32,43,8,true);else{L.r(28,44,8,1,'#c83a4a');L.p(27,43,'#c83a4a');L.p(36,43,'#c83a4a')}}},
 // Clint Varner, the golf-cart dealer: fifties, a goatee, a red western shirt, and a ten-gallon hat far too big for him
 // (his weird trait)
+// part B: Edna Collins, eighty-eight: thin white hair, a pink housecoat with a lace collar, eyes on something far off
+EDNA:{bg:'#3a2e2a',f(L,t){const s='#f2d0b4',hc='#f0ece4',u='#e8a8b8';
+ body(L,u);L.r(24,46,16,4,'#f4f0e6');for(let i=0;i<8;i++)L.p(24+i*2,50,'#f4f0e6');L.r(28,46,8,3,sh(s,-30));
+ ears(L,s);head(L,32,33,13,15,s);L.e(32,21,15,6,hc);L.tex(hc,sh(hc,-20),4);L.r(18,21,3,10,hc);L.r(43,21,3,10,sh(hc,-20));
+ eye(L,21,30,'#7a8a9a',-1);eye(L,37,30,'#7a8a9a',1);brows(L,sh(hc,-40),26,1);nose(L,s,37);wrinkles(L,s);L.tex(s,sh(s,-12),5);
+ if(t)mouth(L,32,43,6,true);else L.r(29,44,6,1,MR)}},
+// Boyd Haskins, Lusk's security man: sixties, an ex-deputy's flat-top gone grey, a heavy jaw, a black polo
+BOYD:{bg:'#24262e',f(L,t){const s='#e0a882',hc='#8a8a8a',u='#2a2a34';
+ body(L,u);L.r(28,46,8,4,sh(s,-30));L.r(36,52,8,4,'#c8a040');
+ ears(L,s);head(L,32,34,15,15,s);L.r(18,18,28,6,hc);L.tex(hc,'#a8a8a8',3);
+ eye(L,21,30,'#4a5a6a',-1);eye(L,37,30,'#4a5a6a',1);brows(L,sh(hc,-40),26,-1);nose(L,s,37);L.r(19,42,26,4,sh(s,-12));
+ if(t)mouth(L,32,43,6,true);else L.r(28,44,8,1,MR)}},
+// Rudy Pino, the maintenance man: thirties, a red ball cap, a moustache, a work shirt with his name on it
+RUDY:{bg:'#2e2a24',f(L,t){const s='#c98e62',hc='#1b1414',u='#8a7a5a',cap='#c83a2e';
+ body(L,u);L.r(28,46,8,4,sh(s,-30));L.r(36,52,10,4,'#f4f0e6');L.r(37,53,8,1,'#3a4a7a');
+ ears(L,s);head(L,32,34,14,15,s);L.e(32,20,16,7,cap);L.r(16,24,32,3,sh(cap,-30));L.r(17,24,4,6,hc);L.r(43,24,4,6,hc);
+ eye(L,21,30,'#3a2418',-1);eye(L,37,30,'#3a2418',1);brows(L,hc,27);nose(L,s,37);L.r(26,40,12,2,hc);
+ if(t)mouth(L,32,43,6,true);else L.r(29,44,6,1,MR)}},
 CLINT:{bg:'#3a3026',f(L,t){const s='#e0a878',hc='#4a2c1a',u='#c84a3a',hat='#e8dcc0';
  body(L,u);L.r(28,46,8,4,sh(s,-30));L.r(20,50,8,3,'#f4f0e6');L.r(36,50,8,3,'#f4f0e6');
  ears(L,s,35);head(L,32,36,14,14,s);L.e(32,22,31,5,hat);L.r(18,6,28,16,hat);L.r(18,18,28,3,'#6a4a2a');L.r(28,6,8,3,sh(hat,-25));L.r(20,6,4,16,sh(hat,20));
