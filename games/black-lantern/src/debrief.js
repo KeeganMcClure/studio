@@ -100,6 +100,8 @@ function dbSort(rows){
  rows.forEach(({it,m})=>{
   if(unnatural(it)&&!it.hidden){bagged.push(it.k);const L=m?gearOf(m).it:G.fs.pack,j=L.indexOf(it);if(j>=0)L.splice(j,1);return}
   it.sorted=1;if(it.hidden){s.hidden.push({k:it.k,case:G.case,who:it.by||(m||lead()).a.name});delete it.hidden;delete it.by}});
+ // a case's own say in what was sorted (registerCase debrief.sorted; Still Life sets a mark by it), before the save
+ if(typeof X.sorted==='function')X.sorted({bagged,hidden:rows.filter(({it})=>it.sorted&&unnatural(it)).map(({it})=>it.k)});
  store.set(seasonKey(),s);D.facts.bagged=bagged;D.step=4;checkpoint();
  const done=SCR.done;SCR=null;
  run(async()=>{for(const k of bagged)if(X.bagged&&X.bagged[k])await dbPlay(X.bagged[k]);done()});

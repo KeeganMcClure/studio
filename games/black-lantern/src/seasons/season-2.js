@@ -38,6 +38,10 @@ registerSeason({n:2,board:S2_BOARD,
   clean:['Season\'s over. Go home.','Cork\'s bare. I took every pin out myself and counted \'em. Counted \'em twice.','Couple dozen people woke up this mornin\' in their own beds and cried about it and don\'t know why.','...Next year somethin\' wet. I can feel it in my knee.'],
   costly:['Season\'s over. Go home.','Somebody\'s standin\' on a beach that ain\'t anywhere, holdin\' a door shut with their whole self.','I put their name on the plaque. Spelled it right. Checked it three times.','...Next year, I\'m gonna ask what\'s on the other side of all that water. I\'m gonna ask polite.'],
   worst:['Season\'s over. I think.','Woke up in my own chair with a pie in my lap. Pumpkin. I don\'t eat pumpkin.','Board\'s full again. I didn\'t pin it. You didn\'t pin it.','...Tide\'s comin\' in somewhere. I can hear it from here.']}},
- // every mark in the season (spec 025, step 7): each case's part B adds its own marks here as it's built
- marks:[]
+ // every mark in the season (spec 025, step 7): each case's part B adds its own marks here as it's built. {id, by} is a
+ // mark a case not built yet will set (a built case reads it ahead of time; season.js seasonMarkProblems)
+ marks:['s2-still-life.end-clean','s2-still-life.end-costly','s2-still-life.end-worst',
+  's2-still-life.side-hidden','s2-still-life.side-bagged','s2-still-life.side-burned','s2-still-life.saved','s2-still-life.lost',
+  {id:'s2-ghost-light.kept',by:'ghost-light'},
+  {id:'s2-phase-four.end-clean',by:'phase-four'},{id:'s2-phase-four.end-worst',by:'phase-four'}]
 });
