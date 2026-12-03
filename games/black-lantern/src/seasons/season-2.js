@@ -48,10 +48,9 @@ registerSeason({n:2,board:S2_BOARD,
   's2-golden-years.side-hidden','s2-golden-years.side-bagged','s2-golden-years.side-burned','s2-golden-years.kept',
   's2-high-water.end-clean','s2-high-water.end-costly','s2-high-water.end-worst',
   's2-high-water.side-hidden','s2-high-water.side-bagged','s2-high-water.side-burned','s2-high-water.saved','s2-high-water.lost',
-  {id:'s2-ghost-light.kept',by:'ghost-light'},{id:'s2-ghost-light.end-clean',by:'ghost-light'},{id:'s2-ghost-light.end-worst',by:'ghost-light'},
   's2-phase-four.end-clean','s2-phase-four.end-costly','s2-phase-four.end-worst',
   's2-phase-four.side-hidden','s2-phase-four.side-bagged','s2-phase-four.side-burned','s2-phase-four.door-open','s2-phase-four.door-shut',
-  's2-lantern-04.dot-home','s2-lantern-04.dot-forgot','s2-lantern-04.dot-cast',
-  {id:'s2-ghost-light.end-costly',by:'ghost-light'},
-  {id:'s2-ghost-light.side-hidden',by:'ghost-light'},{id:'s2-ghost-light.side-bagged',by:'ghost-light'},{id:'s2-ghost-light.side-burned',by:'ghost-light'}]
+  's2-ghost-light.end-clean','s2-ghost-light.end-costly','s2-ghost-light.end-worst',
+  's2-ghost-light.side-hidden','s2-ghost-light.side-bagged','s2-ghost-light.side-burned','s2-ghost-light.kept',
+  's2-lantern-04.dot-home','s2-lantern-04.dot-forgot','s2-lantern-04.dot-cast']
 });
