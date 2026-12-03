@@ -56,7 +56,8 @@ let SHIFT_STAMP=null;
 async function earlyScene(id,fn){const S=shiftS();if(StudioShift.isEarly(S,id)||StudioShift.settled(S,id))return false;
  StudioShift.early(S,id);SHIFT_STAMP={s:SHW.early,e:id};try{await fn()}finally{SHIFT_STAMP=null}checkpoint();return true}
 function settleScene(id,time){const S=shiftS();if(!StudioShift.isEarly(S,id))return false;StudioShift.settle(S,id);
- (G.fs.log||[]).forEach(l=>{if(l.e===id)l.s=time||SHW.settled});checkpoint();return true}
+ // the settled line moves to where its real moment is in the Log, so it's there to read and ages out from then
+ const L=G.fs.log||[],at=L.filter(l=>l.e===id);at.forEach(l=>{l.s=time||SHW.settled});G.fs.log=L.filter(l=>l.e!==id).concat(at);checkpoint();return true}
 
 // ---- 5. lost time: a cut to black, the time of day moves (fn), and a gap in the Log. It never closes anything ----
 async function lostTime(fn,line){await fade(1);logLine('',SHW.gap);await fn();checkpoint();await sleep(400);await fade(0);if(line)await say('',line)}

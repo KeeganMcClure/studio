@@ -781,7 +781,10 @@ function drawPage(){
  pT(s.rules?MMW.rulesKeys:MMW.pageKeys,8,top+avail*RH+6,PC.dim,14);
 }
 // ================= LOG (A5): the last 30 boxes, reread in the Lantern Bust box =================
-function logLine(name,text){if(!G.fs||Bt)return;const L=G.fs.log;if(L.length&&L[L.length-1].t===text)return;const e={n:name||'',t:text};if(SHIFT_STAMP)Object.assign(e,SHIFT_STAMP);L.push(e);if(L.length>30)L.splice(0,L.length-30)}
+function logLine(name,text){if(!G.fs||Bt)return;const L=G.fs.log;if(L.length&&L[L.length-1].t===text)return;const e={n:name||'',t:text};if(SHIFT_STAMP)Object.assign(e,SHIFT_STAMP);L.push(e);
+ // the Log keeps its last 30 lines, but a scene played early (??:??, spec 026) stays until its real moment settles it,
+ // even a night later; once settled it goes the usual way (Season 2 bug sweep, Dec 3, 2026)
+ let n=L.length-30;for(let i=0;i<L.length&&n>0;){if(L[i].e&&StudioShift.isEarly(G.fs.shift,L[i].e))i++;else{L.splice(i,1);n--}}}
 function openLog(){return new Promise(res=>{const L=G.fs.log;if(!L.length){say('',MMW.noLog).then(res);return}SCR={kind:'log',i:L.length-1,done:res,hits:[]};showLog();ban.hidden=true})}
 function showLog(){const e=G.fs.log[SCR.i];box={name:e.n,text:e.t,typed:e.t.length,more:false};boxKey=''}
 function logPress(k){const s=SCR,n=G.fs.log.length;if(k==='up'||k==='l'){s.i=Math.max(0,s.i-1);showLog()}else if(k==='down'||k==='r'){s.i=Math.min(n-1,s.i+1);showLog()}else if(k==='b'||k==='a'&&s.i===n-1){box=null;closeScr()}else if(k==='a'){s.i++;showLog()}}
