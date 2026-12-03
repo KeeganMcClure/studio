@@ -346,7 +346,7 @@ const EN={
  // the Understudies (an unnatural story fight, 2 skulls): grain dust in a suit
  understudy:{name:'Understudy',tier:'ordinary',hp:12,dex:9,hit:45,dmg:'1d3+1',skulls:2,tags:['unnatural','burns','learned'],resist:['shaken'],weak:'fire',weakLine:'Grain dust in a suit. Fire takes it fast. Nothing in there to scare.',
   moves:[['hit',3],['san',1]],verb:'grabs at',sanText:'The Understudy laughs in Hal Grissom\'s laugh. It\'s a good laugh. It\'s exactly right.',sanHit:['0','1d2'],die:'slumps into a heap of grain dust and an empty suit',face:[12,0,24],
-  horror:{tier:'disturbing',kind:'unnatural'}},
+  horror:{tier:'unsettling',kind:'unnatural'}},
  // the fairground's ushers (roamers on night 2): no faces, and afraid of the light
  usher:{name:'Usher',tier:'ordinary',hp:12,dex:10,hit:45,dmg:'1d3+1',skulls:1,tags:['unnatural','lightshy'],resist:[],weak:'light',weakLine:'No face, so no eyes to shut. A road flare sends it reeling.',
   moves:[['hit',1]],verb:'reaches for',die:'folds up like an empty vest',face:[10,0,20],horror:{tier:'unsettling',kind:'unnatural'}},
@@ -360,7 +360,7 @@ const EN={
  // flashbang work on it as on a person)
  graduate:{name:'The Graduate',tier:'boss',boss:true,hp:64,dex:11,hit:60,dmg:'1d4+2',allDmg:'1d3',skulls:3,tags:['unnatural','lightshy','learned'],resist:['stun2','poison','bleed'],weak:'light',asHuman:['badge','flashbang'],
   weakLine:'No lids to shut: a road flare or a flashbang staggers it. Bound by manners, it has to answer a badge. It can\'t be stunned two turns running.',glow:true,face:[34,4,30],
-  moves:[['hit',5],['all',2]],verb:'reaches down for',allText:TEXT.bossRoll,sanText:TEXT.bossNames,sanHit:['1','1d4'],die:'comes apart into copybook pages',
+  moves:[['hit',5],['all',2]],verb:'reaches down for',allText:TEXT.bossRoll,sanText:TEXT.bossNames,sanHit:['0','1d4'],die:'comes apart into copybook pages',
   horror:{tier:'boss',kind:'unnatural',subj:'the Graduate',known:true}}
 };
 // the case's horrors: tier, kind, phobia subject; once per case each (SAN loss table). The schoolroom and the boss are
@@ -368,10 +368,10 @@ const EN={
 const HORRORS={
  heads:{id:'heads',tier:'unsettling',kind:'unnatural',label:TEXT.headsH},
  smiles:{id:'smiles',tier:'unsettling',kind:'helplessness',gore:true,label:TEXT.smilesH},
- room7:{id:'room7',tier:'disturbing',kind:'unnatural',label:TEXT.r7H},
- glasses:{id:'glasses',tier:'severe',kind:'unnatural',all:true,label:'One of them taking its glasses off'},
+ room7:{id:'room7',tier:'unsettling',kind:'unnatural',label:TEXT.r7H},
+ glasses:{id:'glasses',tier:'disturbing',kind:'unnatural',all:true,label:'One of them taking its glasses off'},
  lesson:{id:'lesson',tier:'unsettling',kind:'unnatural',label:'Writing in the air'},
- tanner:{id:'tanner',tier:'severe',kind:'helplessness',label:TEXT.tannerH},
+ tanner:{id:'tanner',tier:'disturbing',kind:'helplessness',label:TEXT.tannerH},
  school:{id:'school',tier:'shattering',kind:'unnatural',all:true,label:TEXT.schoolH},
  aloud:{id:'aloud',tier:'disturbing',kind:'helplessness',label:TEXT.aloudH},
  cameo:{id:'cameo:tall',tier:'unsettling',kind:'unnatural',label:TEXT.cameoH}

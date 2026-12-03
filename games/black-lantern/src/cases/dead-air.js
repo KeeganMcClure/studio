@@ -452,7 +452,7 @@ const EN={
  // the cane's roamers (night 2): townsfolk from 1979, made of cane trash and wire, with a radio for a head
  listener:{name:'Listener',tier:'ordinary',hp:11,dex:9,hit:45,dmg:'1d3+1',skulls:1,tags:['unnatural','lightshy','burns'],resist:['shaken'],weak:'light',
   weakLine:'Cane trash and copper wire, with a radio where its head should be. Light makes it shy; fire takes it fast.',moves:[['hit',1]],verb:'grabs at',die:'falls apart into cane trash and a radio playing nothing',face:[10,0,20],
-  horror:{tier:'disturbing',kind:'unnatural',subj:'voices'}},
+  horror:{tier:'unsettling',kind:'unnatural',subj:'voices'}},
  listener2:{name:'Listener',tier:'ordinary',hp:12,dex:9,hit:45,dmg:'1d3+1',skulls:1,tags:['unnatural','lightshy','burns'],resist:['shaken'],weak:'light',
   weakLine:'Cane trash and copper wire, with a radio where its head should be. Light makes it shy; fire takes it fast.',moves:[['hit',1]],verb:'grabs at',die:'falls apart into cane trash and a radio playing nothing',face:[10,0,20]},
  rowhand:{name:'Rowhand',tier:'ordinary',hp:16,dex:10,hit:50,dmg:'1d4+1',skulls:2,tags:['unnatural','lightshy','burns'],resist:['shaken'],weak:'light',
@@ -464,7 +464,7 @@ const EN={
  // run in bossFight() from the case's choices. Weakness: silence (Miss Odile's static radio stuns it) and fire (burns).
  nightline:{name:'The Night Line',tier:'boss',boss:true,hp:64,dex:10,hit:55,dmg:'1d4+2',allDmg:'1d3',skulls:3,tags:['unnatural','lightshy','silence','burns'],resist:['stun2','poison','bleed'],weak:'silence',
   weakLine:'It lives in the hiss and hates the quiet: a radio playing static, held up to it, stuns it a round. Fire on its cords does double. It can\'t be stunned two turns running.',glow:true,face:[34,4,30],
-  moves:[['hit',5],['all',2],['deadair',1]],verb:TEXT.bossLash,allText:TEXT.bossCallers,sanText:TEXT.bossSan,sanHit:['1','1d4'],die:'goes off the air',
+  moves:[['hit',5],['all',2],['deadair',1]],verb:TEXT.bossLash,allText:TEXT.bossCallers,sanText:TEXT.bossSan,sanHit:['0','1d4'],die:'goes off the air',
   horror:{tier:'boss',kind:'unnatural',subj:'voices',known:true}}
 };
 // the case's horrors: tier, kind, phobia subject; once per case each (SAN loss table). The broadcasts, the cart and the
@@ -473,12 +473,12 @@ const HORRORS={
  show1:{id:'show1',tier:'disturbing',kind:'unnatural',subj:'voices',all:true,label:TEXT.show1H},
  call:{id:'call',spec:['1','1d4'],kind:'unnatural',subj:'voices',label:TEXT.callH},
  note:{id:'note',tier:'unsettling',kind:'helplessness',label:TEXT.noteH},
- cart:{id:'cart',tier:'severe',kind:'helplessness',subj:'voices',all:true,label:TEXT.playH},
+ cart:{id:'cart',tier:'disturbing',kind:'helplessness',subj:'voices',all:true,label:TEXT.playH},
  mic:{id:'mic',tier:'unsettling',kind:'unnatural',label:TEXT.micH},
  named2:{id:'named2',tier:'unsettling',kind:'unnatural',subj:'voices',label:'It said your name again'},
  circle:{id:'circle',tier:'shattering',kind:'unnatural',all:true,label:TEXT.radialsH},
- wake:{id:'wake',tier:'disturbing',kind:'helplessness',label:TEXT.wakeH},
- sink:{id:'sink',tier:'severe',kind:'helplessness',all:true,label:TEXT.sinkH},
+ wake:{id:'wake',tier:'unsettling',kind:'helplessness',label:TEXT.wakeH},
+ sink:{id:'sink',tier:'disturbing',kind:'helplessness',all:true,label:TEXT.sinkH},
  cameo:{id:'cameo:tall',tier:'unsettling',kind:'unnatural',label:TEXT.cameoH}
 };
 // this case's own items (case-only: the pin icon; Big Hat sorts them at the debrief). The cart is the key evidence.

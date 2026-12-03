@@ -407,12 +407,12 @@ const EN={
  // the dust sheets (an unnatural story fight at night 3, 2 skulls, 24 HP between them): Smother costs an agent a turn
  sheet:{name:'Dust sheet',tier:'ordinary',hp:12,dex:12,hit:50,dmg:'1d3+1',skulls:2,tags:['unnatural','burns'],resist:['shaken'],weak:'fire',
   weakLine:'Nobody under it. Fire takes it fast: things that burn take double. Nothing in there to scare.',
-  moves:[['hit',3],['smother',2]],verb:'wraps around',die:'drops in a heap of linen',face:[14,4,24],horror:{tier:'disturbing',kind:'unnatural'}},
+  moves:[['hit',3],['smother',2]],verb:'wraps around',die:'drops in a heap of linen',face:[14,4,24],horror:{tier:'unsettling',kind:'unnatural'}},
  // Father Tom's reflection (an unnatural story fight on day 6, 2 skulls, Tough)
  priest:{name:'His reflection',tier:'tough',hp:24,dex:10,hit:55,dmg:'1d4+1',skulls:2,tags:['unnatural','glass'],resist:[],weak:'glass',
   weakLine:'It lives in the glass. Its own face held up to it does double and stuns it.',
   moves:[['hit',3],['san',1]],verb:'reaches for',sanText:TEXT.priestSan,sanHit:['0','1'],die:'goes back into the glass',face:[20,4,26],
-  horror:{tier:'disturbing',kind:'unnatural',subj:'mirrors'}},
+  horror:{tier:'unsettling',kind:'unnatural',subj:'mirrors'}},
  // the seventh night's roamers on Main Street: a neighbor's reflection out walking, and a dog's
  twin:{name:'A reflection',tier:'ordinary',hp:14,dex:11,hit:45,dmg:'1d3+1',skulls:2,tags:['unnatural','glass'],resist:['shaken'],weak:'glass',
   weakLine:'Somebody\'s reflection, out walking. Its own face does double and stops it a turn.',moves:[['hit',1]],verb:'reaches for',die:'goes back into a window',face:[16,2,22],
@@ -445,7 +445,7 @@ const HORRORS={
  vanity:{id:'vanity',tier:'unsettling',kind:'unnatural',subj:'mirrors',label:TEXT.vanityH},
  hall:{id:'hall',tier:'shattering',kind:'unnatural',all:true,subj:'mirrors',label:TEXT.hallH},
  brothers:{id:'brothers',tier:'disturbing',kind:'helplessness',all:true,label:TEXT.brothersCarryH},
- given:{id:'given',tier:'severe',kind:'violence',all:true}
+ given:{id:'given',tier:'disturbing',kind:'violence',all:true}
 };
 // this case's own items (case-only: the pin icon; Big Hat sorts them at the debrief). The diary is the key evidence.
 const holdItem=k=>holderOf(k)||(G.fs.pack||[]).some(it=>it.k===k);
