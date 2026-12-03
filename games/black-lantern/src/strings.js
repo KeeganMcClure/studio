@@ -277,7 +277,7 @@ const PARTY={
  moods:{close:'Close',strained:'Strained',fraying:'Fraying',broken:'Broken'}
 };
 // ---------- ON THE MAP (spec 005): the lead card, the NIGHT tag and the A bubble ----------
-const MAPHUD={night:'NIGHT',talk:'TALK',look:'LOOK',hp:'HP',wp:'WP',san:'SAN',a:'A'};
+const MAPHUD={night:'NIGHT',unknown:'???',talk:'TALK',look:'LOOK',hp:'HP',wp:'WP',san:'SAN',a:'A'};
 // ---------- DISORDERS (Bible: Systems, Disorders; set Nov 19) ----------
 // trig / flare: the party menu's lines. gain: the straight line at a Breaking Point. line: the flare's dialog line.
 const DISORDERS={
