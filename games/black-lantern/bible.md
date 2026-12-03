@@ -121,7 +121,8 @@ Finished items move to `todo-archive.md` next to this file (since Nov 23, 2026),
 - [x] Golden Years part A (spec 030): its maps and art, Desert Rose and its hall with each room's past-room state, the courtyard and the town, townsfolk, residents and the keepsake, walkable with stand-in scripts. With Season 2, after Season 1's finale
   Done Dec 3: Saguaro Wells, Desert Rose's lobby, office, dining room and memory-care hall, its eight residents' rooms (four with a past-room state), the courtyard and the west side are drawn and walkable by day and night, with the townsfolk and residents, Big Hat's date-shake stand and the recipe card keepsake.
 - [ ] Golden Years part B (spec 030): the secret case file first, then its story, the changing rooms, fights, boss, marks and endings
-- [ ] High Water part A (spec 031): its maps and art, the lock and dam full and drained, the river, Main Street under the bluff, the towboat, townsfolk and the keepsake, walkable with stand-in scripts. With Season 2, after Season 1's finale
+- [x] High Water part A (spec 031): its maps and art, the lock and dam full and drained, the river, Main Street under the bluff, the towboat, townsfolk and the keepsake, walkable with stand-in scripts. With Season 2, after Season 1's finale
+  Done Dec 3: Port Gideon's Main Street under the bluff, the lock and dam (full by day, drained at night), the river, the towboat and its galley and pilothouse, the grain elevator, the bar, the Varga house and the control house are drawn and walkable by day and night, with the townsfolk, the boat-ramp briefing and the coaster keepsake.
 - [ ] High Water part B (spec 031): the secret case file first, then its story, fights, boss, marks and endings
 - [ ] Phase Four part A (spec 032): its maps and art, Brightwater's streets and houses, the model home, Phase 4's frames and the house on it, the smoke haze, townsfolk and the keepsake, walkable with stand-in scripts and every wrong door working both ways. With Season 2, after Season 1's finale
 - [ ] Phase Four part B (spec 032): the secret case file first, then its story, the doors, fights, boss, marks and endings
@@ -339,6 +340,13 @@ Generic and seasonal art comes from the cross-game [Shared Shelf](https://claude
 | `shared-props-handrail-v1` | Hall handrail, any length, gaps for doors (care home) |
 | `shared-props-nursestation-v1` | Nurses' station and call board (care home) |
 | `shared-props-lounge-v1` | TV lounge: armchairs, side table, wall TV (care home) |
+| `shared-tiles-river-v1` | River water (calm, high or fast), its bank and the moving current (river) |
+| `shared-tiles-levee-v1` | Levee with riprap, steps and a flood gauge (river) |
+| `shared-tiles-lockwall-v1` | Lock wall and chamber, full or drained (river) |
+| `shared-props-damgate-v1` | Dam gate bay, shut or open (river) |
+| `shared-props-towboat-v1` | Towboat, no name, lit with a searchlight (river) |
+| `shared-props-barge-v1` | Barge: covered, open and loaded, or empty (river) |
+| `shared-effects-waterfog-v1` | Fog that lies on the water only (river) |
 
 Added Nov 23, 2026 for Good Manners (spec 012): the 25 pieces above from `shared-tiles-summergrass-v1` down, with six new palette slots (leaf, dry, sodium, asphalt, lino, carpet). The Shelf page is at version 1795453242-e9c0, 48 pieces.
 
@@ -347,6 +355,8 @@ Added Dec 2, 2026 for Still Life (spec 028 part A): the 5 pieces above from `sha
 Added Dec 3, 2026 for Sunrise Service (spec 029 part A; spec 034 kits 18 and 19): the 7 pieces above from `shared-tiles-church-v1` down. `shelf.js` is at Shelf version 1796258316-bb28.
 
 Added Dec 3, 2026 for Golden Years (spec 030 part A; spec 034 kits 20 and 21): the 8 pieces above from `shared-tiles-gravel-v1` down. `shelf.js` is at Shelf version 1796262233-e6aa, 122 pieces.
+
+Added Dec 3, 2026 for High Water (spec 031 part A; spec 034 kit 22): the 7 pieces above from `shared-tiles-river-v1` down. `shelf.js` is at Shelf version 1796265853-1720, 129 pieces.
 
 Not used: `shared-ui-shell-v1` and `shared-ui-dialog-v1` (Rushlight's). Black Lantern keeps its own GBA shell (Tech, Screen and controls) and Lantern Bust dialog box (Faces and sprites).
 

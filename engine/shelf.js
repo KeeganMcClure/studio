@@ -1568,8 +1568,206 @@ function wallTV(g,x,y,T=16,o={}){const u=T/16,w=Math.round(1.9*T),h=Math.round(1
   if(o.on){const sc=shade(slot("water","glass"),.35);F(g,x+u,y+u,w-2*u,h-2*u,sc);F(g,x+u,y+h*.6,w-2*u,h*.4-u,shade(sc,-.2));F(g,x+w*.3,y+h*.3,w*.22,h*.28,shade(sc,.3));
     for(let yy=y+u;yy<y+h-u;yy+=2*u)F(g,x+u,yy,w-2*u,u,rgba(P.outline,.08));return[x+w/2,y+h/2,1.6*T,.32];}
   F(g,x+2*u,y+2*u,4*u,u,shade(P.panel,.35));F(g,x+2*u,y+3*u,u,3*u,shade(P.panel,.25));return null;}
+/* ===== RIVER · v1 pieces, added Dec 3, 2026 =====
+   Drawn first for Black Lantern's High Water (its spec 034, kit 22): river water (calm, high and fast) with its bank
+   edges and a moving current, a grass levee with a crown path and riprap, a concrete lock wall with bollards and ladders
+   and the lock chamber between two walls, full or drained, a dam gate bay with its machinery house, gate shut or open, a
+   towboat with a tall pilothouse, a barge (covered or open, empty or loaded, made to lash in a row) and low fog that lies
+   on water only. No names, numbers or logos on any piece. Two new palette slots (a game's palette without them falls back
+   as noted): river (flood water; water, then glass) and concrete (lock and dam concrete; stone). */
+SLOTS.push(["river","river water, flood brown"],["concrete","lock and dam concrete"]);
+Object.assign(PALETTES.blacklantern,{river:"#6b5a3c",concrete:"#9a968a"});
+Object.assign(PALETTES.rushlight,{river:"#5e5236",concrete:"#8e8a7e"});
+const riverCol=()=>P.river||slot("water","glass"),concCol=()=>slot("concrete","stone");
+
+/* ---------- RIVER (seasonal: River) ---------- */
+// shared-tiles-river-v1: river water, a pixel function like grass(). o: kind ("calm": dark and slow, short ripples;
+// "high": a full brown river with swells, streaks and the odd bit of drift; "fast": long foam streaks and boils), dir
+// ("right", "left", "down" or "up": the way it flows, so the streaks run with it). riverBank(g, x0, y0, x1, y1, T, o)
+// draws the bank's wet edge along one side of a water rect in pixels (o.side "top", "bottom", "left" or "right": where the
+// land is), a mud lip, a dark wet band and a broken foam line. riverFlow(ctx, rects, now, o) moves the current: after the
+// scene is drawn, foam dashes slide along the flow over each water rect ([x, y, w, h] canvas pixels); o.kind, o.dir, o.ox,
+// o.oy (the camera, so the dashes stay on the water as it scrolls), o.k (0..1, how many). Whole pixels only.
+function river(x,y,T=16,o={}){const u=T/16,kind=o.kind||"high",d=o.dir||"right",vert=d==="down"||d==="up";
+  const a=((vert?y:x)/u)|0,b=((vert?x:y)/u)|0,W=riverCol(),base=kind==="calm"?shade(W,-.14):kind==="fast"?shade(W,.05):W;
+  const sw=Math.sin(b*.21+Math.sin(a*.031)*1.6)+Math.sin(b*.07-a*.012);
+  const c=sw>1.1?shade(base,.08):sw<-1.2?shade(base,-.1):base;
+  const L=kind==="fast"?30:kind==="high"?18:9,off=hsh(b,0,501)*L,ca=Math.floor((a+off)/L),th=kind==="fast"?.2:kind==="high"?.09:.05;
+  if(hsh(ca,b,502)<th&&((a+off)%L)/L<.55+hsh(ca,b,503)*.35)return shade(c,kind==="fast"?.34:kind==="high"?.2:.12);
+  if(kind!=="calm"){const g=12,gx=Math.floor(a/g),gy=Math.floor(b/7);if(hsh(gx,gy,504)<(kind==="fast"?.16:.07)){const px=(gx+.5)*g,py=(gy+.5)*7,dd=((a-px)/4.6)**2+((b-py)/2.6)**2;
+    if(dd<1)return dd<.3?shade(c,.16):shade(c,.08);}}
+  if(kind==="high"&&hsh(a>>2,b,505)<.007)return shade(P.woodDark,.12);
+  return hsh(a,b,506)<.05?shade(c,-.07):c;}
+function riverBank(g,x0,y0,x1,y1,T=16,o={}){const u=T/16,side=o.side||"top",W=riverCol(),m=slot("mud","earth"),foam=shade(P.text,-.12);
+  const horiz=side==="top"||side==="bottom",n=horiz?x1-x0:y1-y0;
+  for(let i=0;i<n;i+=u){const wob=Math.round((Math.sin(i*.09)+Math.sin(i*.23)*.6)*u),lip=2*u+Math.max(0,wob);
+    const at=(depth,len,col)=>{if(side==="top")F(g,x0+i,y0+depth,u,len,col);else if(side==="bottom")F(g,x0+i,y1-depth-len,u,len,col);
+      else if(side==="left")F(g,x0+depth,y0+i,len,u,col);else F(g,x1-depth-len,y0+i,len,u,col);};
+    at(0,lip,shade(m,-.12));at(lip,u,shade(m,-.35));at(lip+u,2*u,shade(W,-.25));
+    if(hsh(i/u|0,3,511)<.62)at(lip+2*u+(hsh(i/u|0,4,511)<.3?u:0),u,foam);
+    if(hsh(i/u|0,5,511)<.04)at(lip-u,u,shade(P.woodDark,.15));}}
+function riverFlow(ctx,rects,now=0,o={}){const kind=o.kind||"high",d=o.dir||"right",k=o.k==null?1:o.k,ox=o.ox||0,oy=o.oy||0;
+  const spd=(kind==="fast"?.05:kind==="high"?.028:.012),len=kind==="fast"?4:kind==="high"?3:2,foam=shade(P.text,-.1),vert=d==="down"||d==="up",sg=d==="left"||d==="up"?-1:1;
+  ctx.fillStyle=rgba(foam,kind==="calm"?.18:.34);
+  rects.forEach(([x,y,w,h],ri)=>{const n=Math.round(k*w*h/(kind==="fast"?160:kind==="high"?260:520));
+    for(let i=0;i<n;i++){const L=vert?h:w,A=vert?w:h,ph=hsh(i,ri,512)*L,b=Math.floor(hsh(i,ri,513)*A),v=spd*(.7+hsh(i,ri,514)*.6);
+      let t=((ph+sg*now*v+(vert?-oy:-ox)*1)%L+L)%L;const ln=len+((hsh(i,ri,515)*3)|0);if(t>L-ln)continue;
+      if(vert)ctx.fillRect(Math.round(x+b),Math.round(y+t),1,ln);else ctx.fillRect(Math.round(x+t),Math.round(y+b),ln,1);}});}
+
+// shared-tiles-levee-v1: a grass levee along the screen, the river on the near side (below), in pixels: three bands one
+// tile each from top: the land-side slope (grass, facing away, so darker), the crown path (gravel) and the riprap face
+// (broken stone down to the water). levee(g, x0, x1, top, T, o): o.dry (dry grass), o.steps ([x, ...]: concrete steps over
+// the crown), o.gauge (x of a flood gauge post on the riprap, painted in feet with no numbers). Returns {path: [y0, y1],
+// toe} (the crown path's band and the waterline). riprap(x, y, T) is the stone as a pixel function, for a bank anywhere.
+function riprap(x,y,T=16){const u=T/16,nx=(x/u)|0,ny=(y/u)|0,c=5,gx=Math.floor(nx/c+((Math.floor(ny/4))%2)*.5),gy=Math.floor(ny/4),s=shade(P.stone,.08);
+  const lx=nx-(gx-((Math.floor(ny/4))%2)*.5)*c,ly=ny-gy*4,t=hsh(gx,gy,521);
+  if(lx<.6||ly<.6)return shade(P.outline,.18);
+  const k=t<.33?shade(s,-.1):t<.66?shade(P.stoneWarm,.05):s;return ly<1.6&&lx<c-1.4?shade(k,.22):lx>c-1.4?shade(k,-.22):k;}
+function levee(g,x0,x1,top,T=16,o={}){const u=T/16,dry=!!o.dry,L=dry?slot("dry","straw"):slot("leaf","grass");
+  for(let y=top;y<top+T;y+=u)for(let x=x0;x<x1;x+=u){const t=(y-top)/T,n=hsh((x/u)|0,(y/u)|0,522),c=shade(L,-.3+t*.22);F(g,x,y,u,u,n<.12?shade(c,.15):n>.9?shade(c,-.12):c);}
+  F(g,x0,top,x1-x0,u,shade(L,-.45));
+  const p0=top+T,p1=top+2*T;
+  for(let y=p0;y<p1;y+=u)for(let x=x0;x<x1;x+=u){const n=hsh((x/u)|0,(y/u)|0,523),c=shade(P.stoneWarm,.12);F(g,x,y,u,u,n<.15?shade(c,-.18):n>.88?shade(c,.18):(y-p0<2*u||p1-y<=2*u)&&n<.5?shade(L,-.1):c);}
+  F(g,x0,p0+2*u,x1-x0,u,rgba(P.outline,.12));for(let x=x0;x<x1;x+=7*u)if(hsh(x,p0,524)<.5)F(g,x,p0+.5*T,3*u,u,shade(P.stoneWarm,-.12));
+  for(let y=p1;y<p1+T;y+=u)for(let x=x0;x<x1;x+=u)F(g,x,y,u,u,riprap(x,y-p1+((x/T)|0)*7,T));
+  F(g,x0,p1,x1-x0,u,shade(P.stone,.3));F(g,x0,p1+T-2*u,x1-x0,2*u,rgba(slot("mud","earth"),.55));
+  for(const sx of o.steps||[]){F(g,sx,top,T,2*T,concCol());for(let y=top;y<top+2*T;y+=3*u){F(g,sx,y,T,u,shade(concCol(),.2));F(g,sx,y+2*u,T,u,shade(concCol(),-.3));}F(g,sx-u,top,u,2*T,shade(P.panel,.2));F(g,sx+T,top,u,2*T,shade(P.panel,.2));}
+  if(o.gauge!=null){const gx=o.gauge;F(g,gx,p1-.4*T,2*u,1.4*T,shade(P.text,-.05));F(g,gx+2*u,p1-.4*T,u,1.4*T,shade(P.text,-.4));for(let y=p1-.4*T;y<p1+T;y+=2*u)F(g,gx,y,(((y-p1)/(2*u))|0)%4===0?3*u:2*u,u,P.outline);}
+  return{path:[p0,p1],toe:p1+T};}
+
+// shared-tiles-lockwall-v1: a navigation lock, in pixels. lockWall(g, x0, y0, x1, y1, T, o) is a concrete wall top seen from
+// above (any length, either way along the screen): poured concrete, a joint every two tiles, a steel nosing and a yellow
+// line along the edge that faces the chamber (o.edge: "left", "right", "top" or "bottom"), mooring bollards (o.bollards:
+// [[x, y], ...] pixels) and the heads of ladders (o.ladders: [pos, ...] along the edge, pixels). lockChamber(g, x0, y0,
+// x1, y1, T, o) is the chamber between two walls running up the screen: o.full = true fills it with calm water to the
+// brim; false shows it drained, deep: the end wall's face at the top with its slime band and high-water line, the side
+// walls' wet faces, ladder rungs going down (o.ladders: [y, ...] on both faces) and a muddy floor with puddles and a
+// trickle. Full and drained read apart at a glance. Returns {floor: [x0, y0, x1, y1]} (where the drained floor shows).
+function concrete(x,y,T=16){const u=T/16,nx=(x/u)|0,ny=(y/u)|0,c=concCol(),n=hsh(nx,ny,531);
+  if(hsh(nx>>3,ny>>3,532)<.18&&n<.5)return shade(c,-.1);return n<.06?shade(c,-.16):n>.95?shade(c,.14):[c,shade(c,-.04),shade(c,.04)][(hsh(nx,ny,533)*3)|0];}
+function lockWall(g,x0,y0,x1,y1,T=16,o={}){const u=T/16,c=concCol(),horiz=x1-x0>=y1-y0,edges=[].concat(o.edge||[]);
+  for(let y=y0;y<y1;y+=u)for(let x=x0;x<x1;x+=u)F(g,x,y,u,u,concrete(x,y,T));
+  if(horiz)for(let x=x0+2*T;x<x1;x+=2*T)F(g,x,y0,u,y1-y0,shade(c,-.35));else for(let y=y0+2*T;y<y1;y+=2*T)F(g,x0,y,x1-x0,u,shade(c,-.35));
+  for(const e of edges){const st=shade(P.panel,.15),yl=P.light;
+    if(e==="left"){F(g,x0,y0,2*u,y1-y0,st);F(g,x0+3*u,y0,u,y1-y0,yl);}else if(e==="right"){F(g,x1-2*u,y0,2*u,y1-y0,st);F(g,x1-4*u,y0,u,y1-y0,yl);}
+    else if(e==="top"){F(g,x0,y0,x1-x0,2*u,st);F(g,x0,y0+3*u,x1-x0,u,yl);}else{F(g,x0,y1-2*u,x1-x0,2*u,st);F(g,x0,y1-4*u,x1-x0,u,yl);}}
+  for(const p of o.ladders||[]){const e=edges[0]||"right";for(const k of[0,3])
+    if(e==="left"||e==="right"){const ex=e==="left"?x0:x1-3*u;F(g,ex,p+k*u,3*u,u,shade(P.panel,.4));F(g,ex,p+k*u+u,3*u,u,rgba(P.outline,.4));}
+    else{const ey=e==="top"?y0:y1-3*u;F(g,p+k*u,ey,u,3*u,shade(P.panel,.4));F(g,p+k*u+u,ey,u,3*u,rgba(P.outline,.4));}}
+  for(const[bx,by]of o.bollards||[]){F(g,bx-3*u,by+2*u,7*u,2*u,rgba(P.outline,.35));F(g,bx-2*u,by-3*u,5*u,6*u,shade(P.panel,.12));F(g,bx-3*u,by-4*u,7*u,2*u,shade(P.panel,.3));F(g,bx-2*u,by-4*u,2*u,u,shade(P.panel,.55));F(g,bx+2*u,by-3*u,u,6*u,shade(P.panel,-.2));}}
+function lockChamber(g,x0,y0,x1,y1,T=16,o={}){const u=T/16,c=concCol(),w=x1-x0,h=y1-y0,lads=o.ladders||[];
+  if(o.full){for(let y=y0;y<y1;y+=u)for(let x=x0;x<x1;x+=u)F(g,x,y,u,u,river(x,y,T,{kind:"calm",dir:"down"}));
+    F(g,x0,y0,w,2*u,shade(c,-.25));F(g,x0,y0+2*u,w,u,shade(riverCol(),.25));F(g,x0,y0,2*u,h,shade(riverCol(),-.3));F(g,x1-2*u,y0,2*u,h,shade(riverCol(),-.18));
+    for(const ly of lads)for(const lx of[x0,x1-3*u]){F(g,lx,ly,3*u,u,shade(P.panel,.35));F(g,lx,ly+3*u,3*u,u,shade(P.panel,.2));}
+    return{floor:null};}
+  const dep=Math.round(o.depth||1.6*T),sw=Math.round(.4*T),slime=shade(slot("leaf","grass"),-.42),wet=shade(c,-.42);
+  // the floor: mud, puddles that hold a little light, a trickle down the middle, a few stones
+  const md=shade(slot("mud","earth"),-.2),pw=shade(riverCol(),-.18);
+  for(let y=y0+dep;y<y1;y+=u)for(let x=x0;x<x1;x+=u){const nx=(x/u)|0,ny=(y/u)|0,gx=Math.floor(nx/9),gy=Math.floor(ny/7),n=hsh(nx,ny,538);let v=n<.08?shade(md,.14):n>.93?shade(md,-.18):md;
+    if(hsh(gx,gy,539)<.28){const rx=1.8+hsh(gx,gy,540)*3,px=(gx+.3+hsh(gx,gy,541)*.4)*9,py=(gy+.3+hsh(gx,gy,542)*.4)*7,d=((nx-px)/rx)**2+((ny-py)/(rx*.5))**2;if(d<1)v=ny<py-1?shade(pw,.22):pw;else if(d<1.5)v=shade(md,-.25);}
+    F(g,x,y,u,u,v);}
+  const mx=x0+w/2;for(let y=y0+dep;y<y1;y+=u){const dx=Math.round(Math.sin(y*.08)*2*u);F(g,mx+dx-u,y,2*u,u,shade(riverCol(),-.2));if(hsh(3,y/u|0,534)<.25)F(g,mx+dx-u,y,u,u,shade(riverCol(),.2));}
+  // the end wall's face at the top: wet concrete going dark, the slime band, the old high-water line
+  for(let y=y0;y<y0+dep;y+=u){const t=(y-y0)/dep;F(g,x0,y,w,u,shade(c,-.1-t*.45));}
+  F(g,x0,y0+dep*.18,w,u,shade(c,.12));F(g,x0,y0+dep*.55,w,dep*.3,slime);for(let x=x0;x<x1;x+=2*u)if(hsh(x,y0,535)<.6)F(g,x,y0+dep*.85,u,(2+hsh(x,y0,536)*4)*u,slime);
+  F(g,x0,y0+dep-u,w,u,rgba(P.outline,.5));
+  // the side walls' faces: the left faces away from the light, the right toward it; stains and slime down low
+  for(let i=0;i<sw;i+=u){F(g,x0+i,y0,u,h,shade(wet,-.1+i/sw*.2));F(g,x1-sw+i,y0,u,h,shade(c,-.12-i/sw*.2));}F(g,x0+sw,y0+dep,u,h-dep,rgba(P.outline,.5));F(g,x1-sw-u,y0+dep,u,h-dep,rgba(P.outline,.3));
+  for(let y=y0;y<y1;y+=u){if(hsh(1,y/u|0,537)<.3)F(g,x0,y,sw,u,shade(wet,-.12));if(hsh(2,y/u|0,537)<.3)F(g,x1-sw,y,sw,u,shade(c,-.32));}
+  for(let y=y0+Math.round(T*.5);y<y1;y+=Math.round(T*1.6)){F(g,x0,y,sw,u,shade(c,-.15));F(g,x1-sw,y,sw,u,shade(c,0));}
+  for(const ly of lads)for(const lx of[x0,x1-sw]){F(g,lx+u,ly,u,1.5*T,shade(P.panel,.2));F(g,lx+sw-2*u,ly,u,1.5*T,shade(P.panel,.2));for(let r=ly;r<ly+1.5*T;r+=3*u)F(g,lx+u,r,sw-2*u,u,shade(P.panel,.4));}
+  return{floor:[x0+sw,y0+dep,x1-sw,y1]};}
+
+// shared-props-damgate-v1: one gate bay of a dam seen from downstream: two concrete piers, the steel gate between them
+// and its machinery house on top (a small hip-roofed hut with a door, a window and a work lamp). damGate(open, lit):
+// open = false: the gate down, its face ribbed, a little water weeping under; true: the gate raised and the river pouring
+// white through the bay. lit = the hut's window and lamp lit (lights). About 2 tiles wide and 4 tall; set bays side by side.
+function damGate(open=false,lit=false){return{size:[72,124,0,0],anchor:[36,122],lights:lit?[[36,18,1.4,.45],[18,24,.7,.35]]:[],draw({R,E,C}){
+  const c=concCol(),cl=shade(c,.2),cd=shade(c,-.3),st=shade(P.panel,.3),stl=shade(st,.3),W=riverCol(),foam=shade(P.text,-.08);
+  for(const x of[0,60]){R(x,40,12,80,c,{sh:4});R(x,40,2,80,cl);R(x+1,96,10,2,shade(slot("leaf","grass"),-.4));R(x,40,12,3,cl);}
+  R(12,44,48,4,cd);
+  if(open){R(12,48,48,22,st,{sh:10});for(let y=50;y<70;y+=5)R(12,y,48,1,stl);R(12,70,48,4,shade(st,-.35));
+    R(12,74,48,46,shade(W,-.3));for(let x=12;x<60;x+=2){const k=hsh(x,1,541);R(x,74,2,46,k<.45?foam:k<.75?shade(foam,-.22):shade(W,.15));R(x,74+((x*5)%7),2,2,shade(W,-.4));}R(12,74,48,3,shade(W,-.45));
+    for(let i=0;i<8;i++)E(14+i*6,118,4,3,foam);}
+  else{R(12,48,48,62,st,{sh:10});for(let y=52;y<110;y+=7)R(12,y,48,2,stl);for(const x of[22,36,50])R(x,48,2,62,shade(st,-.2));R(12,108,48,3,shade(st,-.35));
+    R(12,111,48,9,shade(W,-.2));for(let x=14;x<58;x+=4)if(hsh(x,0,543)<.6)R(x,112+((x*3)%4),2,2,foam);}
+  // the machinery house on top: a hip roof, a door, a window, a work lamp on a bracket
+  R(6,14,60,28,shade(P.cream,-.05),{sh:12});R(6,14,60,2,shade(P.cream,.2));R(2,40,68,3,cd);
+  R(0,8,72,8,shade(P.panel,.2));R(4,4,64,6,shade(P.panel,.32));R(10,1,52,4,shade(P.panel,.42));R(0,15,72,2,P.outline);
+  R(46,22,12,20,shade(P.panel,.1));R(47,23,10,8,shade(P.panel,.25));R(55,32,2,2,P.brass);
+  R(16,22,16,10,lit?P.glass:shade(P.night,.15));R(16,22,16,2,lit?shade(P.glass,.3):shade(P.night,.3));R(23,22,2,10,shade(P.cream,-.2));
+  R(34,12,4,4,P.panel);R(32,14,8,3,lit?shade(P.light,.4):shade(P.stone,-.1));}};}
+
+// shared-props-towboat-v1: a river towboat side on, bow to the left (flip the canvas for the other way): a square bow with
+// two tall push knees, a low hull with tire fenders, two decks of house, stacks, and a tall pilothouse with wraparound
+// windows and a searchlight on its roof. Plain hull, no name or number. towboat(o): o.col (the hull, P.panel when left
+// out), o.house (the house, P.cream), o.lit (windows lit: lights), o.search (the searchlight on: a strong light, and
+// meta.beam is its lens in design pixels, for a case to sweep a beam from). About 6 tiles long and 4 tall.
+function towboat(o={}){const H_=o.col&&o.col[0]==="#"?o.col:(P[o.col]||P.panel),HS=o.house&&o.house[0]==="#"?o.house:(P[o.house]||P.cream);
+  const lights=[];if(o.lit)lights.push([132,24,1.6,.4],[96,58,1,.3],[150,80,1,.28]);if(o.search)lights.push([122,4,2.6,.6]);
+  return{size:[212,136,0,0],anchor:[106,132],lights,draw({R,E,C,meta}){meta.beam=[122,4];
+  const hd=shade(H_,-.3),hl=shade(H_,.28),hs=shade(HS,-.28),hsl=shade(HS,.2),win=o.lit?P.glass:shade(P.night,.2),winl=o.lit?shade(P.glass,.35):shade(P.night,.42),tire=shade(P.outline,.1);
+  // the hull: low and long, the bow squared off for pushing, a rub rail and the sheer line
+  R(6,100,202,26,H_,{sh:30});R(6,100,202,3,hl);R(6,110,202,2,hd);R(10,124,194,4,shade(hd,-.2));R(200,100,8,22,hd);R(206,104,4,16,hd);
+  for(let x=24;x<196;x+=18){C(x,114,4,tire);C(x-1,113,1.5,shade(tire,.25));}
+  // the push knees at the bow: two tall timber-faced posts
+  for(const x of[2,14]){R(x,60,8,66,shade(H_,.08),{sh:2});R(x,60,8,2,hl);R(x+1,62,2,60,shade(P.woodDark,.15));}R(0,66,24,3,hd);R(0,90,24,3,hd);
+  // the deck rail and the main house
+  for(let x=26;x<206;x+=6)R(x,92,1,8,shade(HS,-.1));R(26,92,180,1,HS);
+  R(54,64,140,36,HS,{sh:24});R(54,64,140,2,hsl);R(54,98,140,2,hs);
+  for(const x of[62,84,106,172])R(x,74,12,10,win),R(x,74,12,2,winl);R(132,72,14,26,shade(P.panel,.15));R(144,84,2,2,P.brass);
+  // the second deck, the stacks, the pilothouse up high
+  R(84,42,96,22,HS,{sh:16});R(84,42,96,2,hsl);for(let x=86;x<178;x+=5)R(x,36,1,6,shade(HS,-.1));R(84,36,96,1,HS);
+  for(const x of[94,112,152])R(x,48,10,8,win),R(x,48,10,2,winl);
+  for(const x of[176,186]){R(x,22,7,42,shade(P.panel,.05),{sh:2});R(x,22,7,3,shade(P.accent,-.1));R(x,20,7,2,P.outline);}
+  R(100,30,52,6,HS);R(96,8,60,24,HS,{sh:12});R(96,8,60,2,hsl);R(100,14,52,12,win);R(100,14,52,3,winl);for(const x of[112,126,140])R(x,14,2,12,HS);
+  R(92,4,68,5,shade(P.panel,.2));R(92,4,68,1,shade(P.panel,.45));
+  // the searchlight and the mast with its running lights
+  R(118,0,8,5,shade(P.panel,.35));R(116,1,3,3,o.search?shade(P.light,.6):shade(P.stone,-.15));
+  R(146,-2,2,8,P.panel);R(144,-4,6,2,P.panel);C(145,-5,1.2,shade(P.accent,.2));C(149,-5,1.2,shade(slot("leaf","grass"),.2));
+  }};}
+
+// shared-props-barge-v1: a river barge side on, made to lash end to end in a row: a long steel box with raked ends, a rub
+// rail and draft marks with no numbers. barge(o): o.covered (rounded hatch covers along the top) or open (a coaming, and
+// with o.loaded a heap of cargo showing over it), o.loaded (sits low in the water) or empty (rides high), o.col (the hull,
+// P.accent when left out: rust red), o.cargo (the heap's color, P.straw: grain), o.lash ("left", "right" or "both": wire
+// lashings at those ends to the next barge). About 6 tiles long. Its anchor is the waterline, so set it on the water.
+function barge(o={}){const B_=o.col&&o.col[0]==="#"?o.col:(P[o.col]||P.accent),fb=o.loaded?12:22,H=fb+16,cg=o.cargo&&o.cargo[0]==="#"?o.cargo:(P[o.cargo]||P.straw);
+  return{size:[200,H+20,0,0],anchor:[100,H+18],lights:[],draw({R,E,C}){const top=20,base=top+fb,bd=shade(B_,-.32),bl=shade(B_,.25),rust=shade(B_,-.18);
+  R(8,top,184,fb,B_,{sh:20});R(8,top,184,2,bl);R(8,top+fb-3,184,3,bd);
+  for(let i=0;i<fb;i++){R(8-Math.round((fb-i)*.4),top+i,Math.round((fb-i)*.4),1,i<2?bl:B_);R(192,top+i,Math.round((fb-i)*.4),1,i<2?bd:shade(B_,-.12));}
+  for(let x=14;x<186;x+=11)if(hsh(x,fb,551)<.6)R(x,top+3+((x*7)%Math.max(2,fb-6)),2,3+((x*3)%4),rust);
+  for(const x of[22,176]){for(let y=top+4;y<base-2;y+=3)R(x,y,y%6===0?3:2,1,shade(P.text,-.1));}
+  R(8,base-2,184,2,shade(riverCol(),-.25));
+  if(o.covered){for(let x=12;x<188;x+=22){R(x,top-10,20,10,shade(B_,.06),{sh:4});R(x,top-10,20,2,bl);R(x+1,top-12,18,2,shade(B_,.15));for(let k=x+4;k<x+20;k+=5)R(k,top-10,1,10,bd);}}
+  else{R(12,top-6,176,6,shade(B_,-.05));R(12,top-6,176,1,bl);if(o.loaded){for(let x=14;x<186;x++){const h=8+Math.sin((x-14)/172*Math.PI)*8+Math.sin(x*.4)*1.2;R(x,top-6-h,1,h,hsh(x,1,552)<.2?shade(cg,.2):hsh(x,2,552)<.15?shade(cg,-.2):cg);}}}
+  const lash=o.lash||"";for(const[s,x0]of[["left",0],["right",192]])if(lash===s||lash==="both"){for(let i=0;i<8;i++){R(x0+i,top+2+Math.round(Math.sin(i/7*Math.PI)*3),1,1,shade(P.stone,.3));R(x0+i,top+6+Math.round(Math.sin(i/7*Math.PI)*2),1,1,shade(P.stone,.15));}
+    C(x0+(s==="left"?10:-2),top-1,2,shade(P.panel,.3));}}};}
+
+/* ---------- WATER FOG (effects) ---------- */
+// shared-effects-waterfog-v1: low fog that lies on water only, after the night darkness (or by day, a pale morning fog).
+// waterFog(ctx, rects, now, o): rects are the water's [x, y, w, h] in canvas pixels; the fog drifts across them, thins at
+// their edges and never spills onto the bank, so the ground and anyone on it stay clear. o: heavy (thick), day (pale and
+// light, for dawn), clear ([[x, y, r], ...]: lights it parts round), ox, oy (the camera, so it drifts with the world), col.
+const WFOG={b:null,m:null};
+function waterFog(ctx,rects,now=0,o={}){const cv=ctx.canvas,w=cv.width,h=cv.height;if(!rects||!rects.length)return;
+  const col=o.col||(o.day?shade(P.text,-.06):slot("fog","night")),hv=!!o.heavy,base=o.day?(hv?.1:.06):(hv?.08:.05),top=o.day?(hv?.24:.16):(hv?.2:.14);
+  for(const k of["b","m"]){if(!WFOG[k])WFOG[k]=mk(w,h);if(WFOG[k].width!==w||WFOG[k].height!==h){WFOG[k].width=w;WFOG[k].height=h;}}
+  const m=WFOG.m.getContext("2d"),b=WFOG.b.getContext("2d"),f=10;m.clearRect(0,0,w,h);m.globalCompositeOperation="lighter";m.fillStyle="rgba(255,255,255,"+(1/f)+")";
+  rects.forEach(([x,y,rw,rh])=>{for(let i=0;i<f;i++){const ww=rw-2*i,hh=rh-2*i;if(ww>0&&hh>0)m.fillRect(Math.round(x+i),Math.round(y+i),Math.round(ww),Math.round(hh));}});
+  m.globalCompositeOperation="source-over";
+  b.globalCompositeOperation="source-over";b.globalAlpha=1;b.clearRect(0,0,w,h);b.fillStyle=rgba(col,base);b.fillRect(0,0,w,h);
+  const t=fogTile(),N=t.width,ox=o.ox||0,oy=o.oy||0;
+  for(const[sp,al,dy]of[[.016,top-base,0],[-.009,(top-base)*.75,61]]){const sx=((-(ox+now*sp))%N+N)%N,sy=((-(oy*.85+dy))%N+N)%N;b.globalAlpha=Math.min(1,al*2.2);
+    for(let y=-sy;y<h;y+=N)for(let x=-sx*2;x<w;x+=N*2)b.drawImage(t,Math.round(x),Math.round(y),N*2,N);}
+  b.globalAlpha=1;b.globalCompositeOperation="source-in";b.fillStyle=col;b.fillRect(0,0,w,h);
+  b.globalCompositeOperation="destination-in";b.drawImage(WFOG.m,0,0);
+  b.globalCompositeOperation="destination-out";
+  (o.clear||[]).forEach(([x,y,r])=>{const gr=b.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,"rgba(0,0,0,.9)");gr.addColorStop(.6,"rgba(0,0,0,.5)");gr.addColorStop(1,"rgba(0,0,0,0)");b.fillStyle=gr;b.fillRect(x-r,y-r,r*2,r*2);});
+  b.globalCompositeOperation="source-over";ctx.drawImage(WFOG.b,0,0);}
 return{T,S,SLOTS,PALETTES,use,pal,RGB,hex,rgba,shade,hsh,mk,art,drawChar,charSprite,SAMPLE_AGENTS,LAMP,BENCH,prop,summerGrass,summerTree,dryDirt,heat,sodium,storefront,signBlank,signText,signWidth,WATERTOWER,trafficLight,gasPump,ranchHouse,porch,mailbox,sedan,floor,innerWall,counter,tableChairs,DESK,BED,shelving,stringLights,booth,ferrisWheel,asphalt,paintLine,bugZap,BUGLIGHT,workLight,VAN_SIGN,van,walkway,metalStairs,numberDoor,windowAC,chainLink,chainLinkSide,pool,dumpster,FRIDGE_FRONT,kitchen,ceilingFan,boxes,washer,springGrass,blossomTree,mud,fog,fogReach,rain,twoLane,twoLaneCurve,guardrail,mileMarker,roadSign,stoneWall,stoneWallSide,COINVIEWER,slope,thicket,creek,hospitalBed,MONITOR,MONITOR_SCREEN,monitorLine,waitingChairs,snow,slush,snowbank,icicles,snowfall,cityStreet,BUSSTOP,BUSSTOP_SIGN,neonSign,neonText,neonFlicker,poleSign,barredWindow,hydrant,crtTV,CRT_SCREEN,vcr,vhsTape,paneling,caneField,tallCane,liveOak,cypress,bayou,bayouEdge,raisedHouse,latticeMast,TOWER_BASE,towerTop,beacon,cinderBlock,porchRadio,DESKMIC,mixBoard,iceWall,iceArch,torch,torchFlame,torchRow,TORCH_TOP,FROZEN_FOUNTAIN,steeple,mixHex,battleRoom,
   churchFront,pew,aisleRunner,PULPIT,headstone,STONE_CORNER,ironGate,dogwood,redbud,
   gravel,gravelEdge,saguaro,paloVerde,stucco,golfCart,handrail,nurseStation,armchair,SIDE_TABLE,wallTV,
+  river,riverBank,riverFlow,riprap,levee,concrete,lockWall,lockChamber,damGate,towboat,barge,waterFog,
   dirtRoad,boardwalk,stoneSidewalk,grass,paint,F,picketFence,wall,roof,windowPane,door,awning,light,dusk,autumn,rr,shell,dialog};
 })();
