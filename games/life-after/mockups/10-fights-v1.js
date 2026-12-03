@@ -62,23 +62,23 @@ function bottom(g,W,H,o){
   // the target, in a small frame
   R(g,'#4e5854',x0+4,y0+4,26,34);R(g,'#22302e',x0+5,y0+5,24,32);R(g,'#2e3e3c',x0+5,y0+27,24,10);g.drawImage(o.sprite,x0+8,y0+5);
   g.textBaseline='top';g.font='8px "Press Start 2P"';g.fillStyle=o.kill?P.warm:THREAT;g.fillText(o.name,x0+36,y0+6);
-  g.font='12px VT323';g.fillStyle=P.dim;g.fillText(o.sub,x0+36,y0+14);
+  g.font='12px VT323';g.fillStyle=P.text;g.fillText(o.sub,x0+36,y0+14);
   // your weapon: its icon, name and wear
   const wy=y0+28;R(g,'#22302e',x0+35,wy-1,22,22);LAIC.draw(g,o.weapon,x0+36,wy);
-  g.font='12px VT323';g.fillStyle=P.text;g.fillText(o.wname,x0+61,wy);wearMarks(g,x0+61,wy+13,o.wear,4);
-  g.fillStyle=P.dim;g.fillText(o.noise,x0+84,wy+10);
+  g.font='16px VT323';g.fillStyle=P.text;g.fillText(o.wname,x0+61,wy-3);wearMarks(g,x0+61,wy+13,o.wear,4);
+  g.font='12px VT323';g.fillStyle=P.text;g.fillText(o.noise,x0+84,wy+10);
   // the chance, big, on the right
   const cx=x0+w-62;R(g,'#4e5854',cx-4,y0+5,1,42);
   g.font='14px "Press Start 2P"';g.fillStyle=o.kill?P.warm:P.text;const ch=o.chance;g.fillText(ch,cx+(60-g.measureText(ch).width)/2,y0+12);
-  g.font='12px VT323';g.fillStyle=P.dim;const lb=o.chanceLabel;g.fillText(lb,cx+(60-g.measureText(lb).width)/2,y0+30);
+  g.font='16px VT323';g.fillStyle=P.text;const lb=o.chanceLabel;g.fillText(lb,cx+(60-g.measureText(lb).width)/2,y0+30);
   // the buttons for this moment
-  R(g,'#1c2224',x0+1,y0+h-12,w-2,11);g.font='12px VT323';g.fillStyle=P.dim;const kh=o.keys;g.fillText(kh,x0+(w-g.measureText(kh).width)/2,y0+h-12);
+  R(g,'#1c2224',x0+1,y0+h-12,w-2,11);g.font='12px VT323';g.fillStyle='#c8ccc0';const kh=o.keys;g.fillText(kh,x0+(w-g.measureText(kh).width)/2,y0+h-12);
 }
 // tabs under the top bar: the place, then what's in your hand (only in fights) or the mode you're in
 function tabs(g,top,list){let x=3;g.font='12px VT323';g.textBaseline='top';
   list.forEach(t=>{const tw=g.measureText(t.text).width+8+(t.icon?16:0)+(t.wear?22:0);R(g,'#14181a',x,top+1,tw,12);R(g,t.edge||'#4e5854',x,top+12,tw,1);
     let tx=x+4;if(t.icon){g.save();g.beginPath();g.rect(tx-2,top+1,16,12);g.clip();g.drawImage(LAIC.get(t.icon),0,0,20,20,tx-2,top+1,14,14);g.restore();tx+=16;}
-    g.fillStyle=t.col||P.dim;g.fillText(t.text,tx,top+1);tx+=g.measureText(t.text).width+4;if(t.wear)wearMarks(g,tx,top+4,t.wear,4);x+=tw+2;});}
+    g.fillStyle=t.col||P.text;g.fillText(t.text,tx,top+1);tx+=g.measureText(t.text).width+4;if(t.wear)wearMarks(g,tx,top+4,t.wear,4);x+=tw+2;});}
 
 function scene(g,W,H,night){
   const {S,gr}=world(),cx=38,cy=32,mapTop=58,mapBot=H-62,ox=Math.round(W/2-(cx*T+8)),oy=Math.round((mapTop+mapBot)/2-(cy*T+8));
