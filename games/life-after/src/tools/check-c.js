@@ -120,7 +120,7 @@ const HELP = () => {
     if (here) { const dx = here.x - me.x, dy = here.y - me.y; A.face(dx > 0 ? 'right' : dx < 0 ? 'left' : dy > 0 ? 'down' : 'up'); Z().pick = here.id; const tg = Z().target(); if (st.log) st.log.push('here ' + JSON.stringify(tg && { sure: tg.sure, id: tg.z.id, aw: tg.aware })); if (tg && tg.sure) { st.sure++; t.fightA(); return true; } return false; }
     const dg = danger(), go = route((x, y) => spots.has(x + ',' + y), (x, y) => dg(x, y) && !spots.has(x + ',' + y));
     if (st.log) st.log.push('go ' + JSON.stringify(go));
-    if (go && go.dir && go.d <= 10) { if (A.step(go.dir, true)) return true; }
+    if (go && go.dir && go.d <= 10) { if (A.step(go.dir, 'sneak')) return true; }
     return false;
   }
   // a full bag: drop what a careful looter wouldn't carry (keepsakes, finds, parts, spare tools, spoiled food)
@@ -164,7 +164,7 @@ const HELP = () => {
       return enterAbove(st);
     }
     // day: loot, sneaking whenever one of them is in sight
-    const quiet = Z().near(9).length > 0, step = d => A.step(d, quiet);
+    const quiet = Z().near(9).length > 0, step = d => A.step(d, !quiet ? false : Z().near(3).some(z => !Z().unaware(z)) ? true : 'sneak');
     if (p) {
       const ins = p.inside, todo = p.spots.map(si => S.spots[si]).filter(sp => !tw.spots[sp.id] && !st.skip[sp.id]);
       if (todo.length) {
@@ -281,11 +281,11 @@ module.exports = async function partC({ browser, fresh, report, SIZES, TEMPLATES
             const me = t.me(), tg = Z().target();
             // one that noticed you and reached you: fight it, one at a time
             if (tg && !Z().unaware(tg.z)) t.fightA();
-            else if (go && go.dir) { if (!A.step(go.dir, true)) t.spend(1, 0); }
+            else if (go && go.dir) { if (!A.step(go.dir, 'sneak')) t.spend(1, 0); }
             else {
               // no safe way yet: step out of any cone you're in (back the way you came first), or keep still
               const out = ['left', 'up', 'down', 'right'].find(k => { const d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[k], x = me.x + d[0], y = me.y + d[1]; return LAT.passOut(t.sec(), x, y) && !t.sec().doorAt[y * 60 + x] && !cone.has(x + ',' + y) && !near(x, y); });
-              if (cone.has(me.x + ',' + me.y) && out) A.step(out, true); else t.spend(1, 0);
+              if (cone.has(me.x + ',' + me.y) && out) A.step(out, 'sneak'); else t.spend(1, 0);
             }
             mark();
           }
@@ -321,6 +321,24 @@ module.exports = async function partC({ browser, fresh, report, SIZES, TEMPLATES
     console.log(`     a gunshot: ${gun.heard} of ${gun.n} heard it, the farthest ${gun.far} tiles off (${gun.in15} within 15 tiles; ${gun.past22} past 22)`);
     if (gun.far < 14 || gun.far > 24) bad.push('a gunshot does not reach about a third of the section: ' + JSON.stringify(gun));
 
+    // B on the map: a tap turns sneaking on and off; held with a direction while one of them is close, it runs and leaves
+    // sneaking as it was (Keegan, Dec 2, 2026)
+    await page.evaluate(() => {
+      const { t, A, run, clear, patch, standOut } = CK;
+      t.make({ template: 'Ray', seed: 21, preset: 'standard' }); A.closeNote(); A.leave(); clear(); run().zeds.peace = 1;
+      const p = patch(1, [30, 30]); standOut(p[0], p[1], 'right'); run().surv.fx.sneak = 0;
+    });
+    const bk = [];
+    await page.keyboard.press('x'); bk.push(await page.evaluate(() => CK.run().surv.fx.sneak));
+    await page.waitForTimeout(500); await page.keyboard.press('x'); bk.push(await page.evaluate(() => CK.run().surv.fx.sneak));
+    const x0 = await page.evaluate(() => { const { t, spawn } = CK, me = t.me(); spawn(me.x - 2, me.y, { k: 'sham', aw: 1, d: 'right', tx: { in: -1, x: me.x, y: me.y } }); return me.x; });
+    await page.waitForTimeout(500); await page.keyboard.down('x'); await page.keyboard.down('ArrowRight');
+    let ran = false; for (let i = 0; i < 14; i++) { await page.waitForTimeout(50); ran = ran || await page.evaluate(() => CK.t.run0.on); } await page.keyboard.up('ArrowRight'); await page.keyboard.up('x'); await page.waitForTimeout(400);
+    const after = await page.evaluate(() => ({ sneak: CK.run().surv.fx.sneak, x: CK.t.me().x, scr: CK.t.scr() }));
+    console.log(`     B: tap on ${bk[0]}, tap off ${bk[1]}; held with a direction and one close: ran ${ran ? 'yes' : 'no'} ${after.x - x0} tiles, sneaking after ${after.sneak}`);
+    if (bk[0] !== 1 || bk[1] !== 0) bad.push('a tap of B does not turn sneaking on and off: ' + bk);
+    if (!ran || after.x - x0 < 2 || after.sneak) bad.push('B held with a direction does not run, or turns sneaking on: ' + JSON.stringify({ ran, after, x0 }));
+
     // an untreated bite that turns
     const bite = await page.evaluate(() => {
       const { t, A, run, V, clear, fed } = CK;
@@ -346,14 +364,13 @@ module.exports = async function partC({ browser, fresh, report, SIZES, TEMPLATES
     // the two frames of mockup 10 (day: a fight with a bat; night: holding B with a machete behind an unaware trucker),
     // then the day frame at SAN 45 and 15 (grit, phantoms, fake marks; the real ones still readable)
     for (const [name, san, night] of [['fight-day', 72, 0], ['fight-night', 58, 1], ['fight-san45', 45, 0], ['fight-san15', 15, 0]]) {
-      if (night) await page.keyboard.down('x');
       const r = await page.evaluate(([san, night]) => {
         const { t, A, run, Z, clear, spawn, faceTo, fed, patch } = CK;
         t.make({ template: 'Ray', seed: 7, preset: 'standard', season: 'Fall' }); A.closeNote(); A.leave(); clear(); run().zeds.peace = 1;
         const s = run().surv; s.bag.items.forEach(o => delete o.hand); s.bag.items.push({ id: night ? 'machete' : 'bat', n: 1, w: night ? 100 : 70, hand: 1 });
         const p = patch(2, [30, 26]); CK.standOut(p[0], p[1], 'right');
         const c = run().clock; t.pass(((night ? 23 * 60 + 39 : 14 * 60 + 14) - c.min + 1440) % 1440);
-        fed(); s.needs.san = san; s.needs.health = night ? 80 : 54; s.fx.low = 1; run().town.flash = false;
+        fed(); s.fx.sneak = night ? 1 : 0; s.needs.san = san; s.needs.health = night ? 80 : 54; s.fx.low = 1; run().town.flash = false;
         const me = t.me(), S = t.sec(), open = (x, y) => LAT.passOut(S, x, y) && !S.doorAt[y * 60 + x] && !Z().at(x, y);
         const at = (dx, dy) => { for (let k = 0; k < 6; k++) { const x = me.x + dx + (k % 2 ? 0 : 0), y = me.y + dy - k; if (open(x, y)) return [x, y]; } return null; };
         const put = (pos, o, face) => { if (!pos) return null; const z = spawn(pos[0], pos[1], o); if (face) faceTo(z, me.x, me.y); return z; };
@@ -375,7 +392,6 @@ module.exports = async function partC({ browser, fresh, report, SIZES, TEMPLATES
       await page.waitForTimeout(3400);
       const file = `${name}-${w}x${h}.png`; shots.push(file);
       await page.locator('#cv').screenshot({ path: path.join(dist, file) });
-      if (night) await page.keyboard.up('x');
       if (!r.z) bad.push(name + ': no zombies in sight for the screenshot');
       if (night && !r.sure) bad.push('night: the trucker with its back to you is not a sure kill');
     }

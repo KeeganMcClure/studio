@@ -13,7 +13,7 @@
 // A, B, L, R, Start and Select fire on tap. Keys are ignored while a text field has focus, and Enter or
 // Escape there only closes the phone keyboard. Leaving the window lets go of every direction.
 //   StudioInput.held(kind)   true while that button is held down ('a' 'b' 'l' 'r' 'start' 'select' or a direction),
-//                            by finger or key (first used by Life After spec 003: hold B to sneak, B + a direction to run).
+//                            by finger or key (first used by Life After spec 003: B + a direction to run).
 (function () {
   var DIRS = ['up', 'down', 'left', 'right'];
   var KEYS = {

@@ -185,7 +185,7 @@
       return { id: w.id, name: d.short, it: w.it, ring: w.m[3] };
     };
     // tabs under the top bar (mockup 10): the place (drawn by the game), then what's in your hand with its icon and wear
-    // (or the gun and its rounds) once one of them is within 6 tiles, then SNEAKING (or RUNNING) while B is held
+    // (or the gun and its rounds) once one of them is within 6 tiles, then SNEAKING (or RUNNING) while sneaking is on (tap B)
     D.tabs = function (y, x) {
       var g = U.g; g.font = F12;
       if (Z.near(6).length || D.closeAny()) {
@@ -198,7 +198,7 @@
         if (wl.it) marks(g, tx, y + 3, wl.it, 4);
         x += w + 2;
       }
-      if (C.held('b')) {
+      if (C.running() || C.sneaking()) {
         var running = C.running(), st = running ? 'RUNNING' : 'SNEAKING', w2 = Math.ceil(g.measureText(st).width) + 8;
         R(g, '#14181a', x, y, w2, 12); R(g, running ? RED : '#9aa094', x, y + 11, w2, 1); U.text(st, x + 4, y, F12, running ? RED : P.text);
         x += w2 + 2;
@@ -234,7 +234,7 @@
         if (s.next && !s.gun && !s.sure && C.V.can('Shove')) out.push(['Shove', 'shove']);
       }
       if (wl.gun && hand && (hand.ld || 0) < wl.shots && wl.spare && !(s && !s.out && !(hand.ld > 0))) out.push(['Reload', 'reload']);
-      out.push([C.runOK() ? 'B+dir run' : 'Hold B sneak', null]);
+      out.push([C.runOK() ? 'B+dir run' : C.sneaking() ? 'B walk' : 'B sneak', null]);
       if (out.length < 4) out.push(['L bag', 'bag']);
       return out;
     };
