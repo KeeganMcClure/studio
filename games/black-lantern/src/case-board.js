@@ -301,8 +301,12 @@ function drawDesc(L,t){
  CB.hits=hits;
  // TIED TO (spec 025): the closed cases whose marks this case reads, on the left of the key hints' row
  const ties=t.agency||t.kind==='card'?caseTies(loadSeason(),t.id):[];
- if(ties.length&&!sh){const tx=`${BW.tiedTo}: ${ties.map(markCaseTag).join(' · ')}`;pT(pFit(tx,Math.max(40,kx-x0-14),12),x0+7,ky-1,MARK_RED,12)}
+ if(ties.length&&!sh)pT(tiedLine(ties,Math.max(40,kx-x0-14)),x0+7,ky-1,MARK_RED,12)
 }
+// TIED TO: up to three titles joined with ·, then + n MORE for the rest, as many whole titles as fit (spec 027)
+function tiedLine(ties,w){const tags=ties.map(markCaseTag),line=k=>`${BW.tiedTo}: ${tags.slice(0,k).join(' · ')}${k<tags.length?' '+fillT(BW.tiedMore,{n:tags.length-k}):''}`;
+ for(let k=Math.min(3,tags.length);k>=1;k--)if(pW(line(k),12)<=w)return line(k);
+ const more=tags.length>1?' '+fillT(BW.tiedMore,{n:tags.length-1}):'';return pFit(`${BW.tiedTo}: ${tags[0]}`,w-pW(more,12),12)+more}
 // the plaque: small dark wood with a brass edge and two lines of brass letters
 function drawPlaque(r,on,n){
  const x=r.x-(on?1:0),y=r.y-(on?1:0);pR(x+2,y+2,r.w,r.h,CB_COL.shadow);if(on)pR(x-2,y-2,r.w+4,r.h+4,PC.gold);

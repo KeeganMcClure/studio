@@ -103,11 +103,31 @@ const KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'z', 'x', 'q', 
 })();
 
 // 8. case marks (spec 025): every season's cases read only marks some case in that season sets, each regular case reads
-//    at least 2 from at least 2 others, and every mark is on the season's list (the Dev test season included)
+//    at least 2 from at least 2 others, and every mark is on the season's list (the Dev test season included); an
+//    early scene's Log line stays until it settles; TIED TO fits with + n MORE
 async function checkMarks(browser) {
   const page = await (await browser.newContext({ viewport: { width: 375, height: 667 } })).newPage();
   await page.goto(url); await page.waitForTimeout(400);
   const bad = await page.evaluate(() => seasonMarkProblems().concat(shiftProblems().map(p => 'never stranded: ' + p)));
+  // Season 2 bug sweep (Dec 3, 2026): a line played early stays in the Log until it settles, however long the night
+  // runs; and TIED TO lists at most three titles, then + n MORE, inside the width it's given (spec 027)
+  bad.push(...await page.evaluate(() => { const out = [], fs0 = G.fs;
+    G.fs = { log: [], shift: StudioShift.early(StudioShift.fresh(), 'sweep') };
+    SHIFT_STAMP = { s: BLS.SHIFT.early, e: 'sweep' }; logLine('', 'early line'); SHIFT_STAMP = null;
+    for (let i = 0; i < 45; i++) logLine('', 'line ' + i);
+    const e = G.fs.log.find(l => l.e === 'sweep');
+    if (!e) out.push('an early scene\'s Log line was trimmed before it settled');
+    else { const fc = G.case; G.case = null; settleScene('sweep', 'NIGHT 2'); G.case = fc; for (let i = 0; i < 5; i++) logLine('', 'more ' + i);
+      const l = G.fs.log.find(l => l.e === 'sweep'); if (!l || l.s !== 'NIGHT 2') out.push('a settled early line is gone from the Log, or still reads ??:??, just after it settles');
+      for (let i = 0; i < 45; i++) logLine('', 'later ' + i); }
+    if (G.fs.log.length > 31) out.push('the Log holds ' + G.fs.log.length + ' lines, more than 30 plus an unsettled early one');
+    G.fs = fs0;
+    const ids = CASES.filter(c => c.card && !/^test/.test(c.id)).slice(0, 6).map(c => c.id);
+    for (const w of [60, 100, 160]) for (let n = 1; n <= ids.length; n++) { const t = tiedLine(ids.slice(0, n), w), shown = (t.match(/ · /g) || []).length + 1;
+      if (pW(t, 12) > w) out.push(`TIED TO with ${n} cases is wider than ${w} px: ${t}`);
+      if (n > 1 && !/MORE/.test(t) && shown < n) out.push(`TIED TO with ${n} cases leaves some out with no + n MORE: ${t}`);
+      if (shown > 3 && !/MORE/.test(t)) out.push(`TIED TO lists more than three titles: ${t}`); }
+    return out; }));
   const shifting = await page.evaluate(() => CASES.filter(c => c.shifts).length);
   const seasons = await page.evaluate(() => Object.keys(SEASONS).filter(k => SEASONS[k].marks).length);
   console.log(`${bad.length ? 'FAIL' : 'ok  '} case marks (${seasons} season${seasons === 1 ? '' : 's'} with marks) and reality shifts (${shifting} case${shifting === 1 ? '' : 's'} walked in every map state)`);

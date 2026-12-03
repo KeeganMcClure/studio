@@ -424,7 +424,7 @@ const BOARD={
   2:[['NEW CORK.','NEW YEAR.','—BH'],['WHO PINNED','THAT UP?','—BH'],['WHO KEEPS','PINNING','THESE UP?','—BH'],['I DIDN\'T','PIN THAT.','—BH']]},
  // the words on Season 2's season pieces (spec 024, step 8), from Chambers' public-domain play only
  s2Pieces:{admit:['ADMIT','ONE'],bill:['THE KING','IN YELLOW'],act1:'ACT I',act2:'ACT II'},
- lantern:'LANTERN',finale:'FINALE',tiedTo:'TIED TO',empty:'No cases pinned yet.',devQ:'Dev menu.',devPin:'Dev: pin {n} now',devClose:'Close',devNone:'NO AGENCY CASE TO PIN',agencyPlace:'AGENCY CASE',finalePlace:'SEASON FINALE',files:'{n} files',file1:'1 file',closedFiles:'CLOSED FILES',
+ lantern:'LANTERN',finale:'FINALE',tiedTo:'TIED TO',tiedMore:'+ {n} MORE',empty:'No cases pinned yet.',devQ:'Dev menu.',devPin:'Dev: pin {n} now',devClose:'Close',devNone:'NO AGENCY CASE TO PIN',agencyPlace:'AGENCY CASE',finalePlace:'SEASON FINALE',files:'{n} files',file1:'1 file',closedFiles:'CLOSED FILES',
  endTitle:'SEASON {n} CLOSED',endRegular:'Cases closed',endAgency:'Agency cases',endLost:'Agents lost',endStep:'Overstepping',endKeys:'A: next season',
  // New game with a closed case (Skills and menus, Quality of life: Confirm what sticks)
  sure:'Can\'t be undone. Sure?',resetLine:'This starts Season 1 over. Your roster stays.',yes:'Yes, start over',no:'No, back to the title'
