@@ -188,7 +188,7 @@ const STILL={
  countymap(g,p){const x=p.x*T+4,y=.4*T,w=p.w*T-8;F(g,x,y,w,1.8*T,'#f0ece0');for(let i=0;i<5;i++)F(g,x+4+i*8,y+4,1,1.8*T-8,'#c8c0b0');F(g,x+6,y+10,w-14,12,'#d8d0a8');for(let i=0;i<7;i++)F(g,x+4+hsh(i,1,4201)*(w-8),y+4+hsh(i,2,4201)*20,2,2,i%3?'#c83a2e':'#3a6aa8')},
  wallclock(g,p){const cx=p.x*T+8,cy=1*T;g.fillStyle='#f4f0e6';g.beginPath();g.arc(cx,cy,6,0,6.283);g.fill();g.strokeStyle='#2a2a30';g.stroke();F(g,cx,cy-4,1,4,'#2a2a30');F(g,cx,cy,3,1,'#2a2a30')},
  steeldoor(g,p,M){const x=p.x*T,y=.5*T,h=2.5*T;F(g,x-2,y-2,T+4,h+2,'#4a4a50');F(g,x,y,T,h,'#7a7e84');F(g,x+2,y+3,T-4,h-6,'#8a8e94');F(g,x+T-4,y+h*.5,3,4,'#3a3a40');
-  signOn(g,[x-10,y+4,T+20,13],['SWITCH','NO ENTRY'],'#f0e04a','#2a2020');if(p.ajar){F(g,x+T-3,y,3,h,'#08060c');F(g,x,3*T-2,T,2,CR.lamp('#fff2c0','late'))}},
+  if(p.ajar){F(g,x+T-3,y,3,h,'#08060c');F(g,x,3*T-2,T,2,CR.lamp('#fff2c0','late'))}signOn(g,[x-10,y+4,T+20,13],['SWITCH','NO ENTRY'],'#f0e04a','#2a2020')},  // the gap first, so the sign stays readable over it
  switchboard(g,p,M,glows){const x0=p.x*T+2,x1=(p.x+p.w)*T-2,y=.2*T,h=2.8*T;F(g,x0,y,x1-x0,h,'#3a2a20');F(g,x0+2,y+2,x1-x0-4,h*.6,'#1a1410');
   for(let r=0;r<5;r++)for(let x=x0+6;x<x1-6;x+=6){const on=hsh(x,r,4211)<.85;F(g,x,y+6+r*6,2,2,on?CR.lamp('#f0e080','late'):'#3a3028')}
   F(g,x0+2,y+h*.62,x1-x0-4,h*.38,'#5a4030');for(let i=0;i<18;i++){const x=x0+8+hsh(i,1,4212)*(x1-x0-16);g.strokeStyle=['#2a2a2a','#5a2a2a','#2a2a4a'][i%3];g.beginPath();g.moveTo(x,y+h*.66);g.quadraticCurveTo(x+(hsh(i,2,4212)-.5)*40,y+h+12,x+(hsh(i,3,4212)-.5)*60,y+h*.66);g.stroke()}
