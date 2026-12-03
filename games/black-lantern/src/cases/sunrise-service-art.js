@@ -83,6 +83,13 @@ function archWin(g,x,y,w,h,mode,glows,M){const fr='#3a3036',gl=mode==='lit'?CR.l
  F(g,x+w/2-.5,y+1,1,h-1,fr);F(g,x,y+h*.45,w,1,fr);F(g,x-2,y+h,w+4,2,'#e8e2d4');
  if(mode==='lit')glows.push([x+w/2,y+h/2,T*1.1,.35])}
 const STILL={
+ // ---- the old ridge (part B): the hour before a sunrise the wrong color, low hills, a pale band coming up ----
+ farsky(g,p,M,glows){const{x0,x1,fb}=pbox(p),cols=['#0a0c18','#141426','#2a2a34','#5a5640','#a89c68','#e6da8c'];for(let i=0;i<cols.length;i++){const a=Math.round(fb*i/cols.length),b=Math.round(fb*(i+1)/cols.length);F(g,x0,a,x1-x0,b-a,cols[i]);for(let x=x0;x<x1;x+=2)F(g,x,b-1,1,1,cols[Math.min(cols.length-1,i+1)])}
+  for(let i=0;i<14;i++)F(g,x0+hsh(i,1,781)*(x1-x0),hsh(i,2,781)*fb*.35,1,1,'#6a6a7a');
+  for(let x=x0;x<x1;x++){const h=6+Math.round(5*Math.sin(x*.05)+3*Math.sin(x*.13+1));F(g,x,fb-h,1,h,'#1a1e1a')}glows.push([(x0+x1)/2,fb-8,T*5,.35])},
+ // the other church's vestry door (part B): narrow, grey boards; ajar on the last night, white noon light round it
+ vestry(g,p,M,glows){const x=p.x*T,y=p.y*T,ajar=!!p.ajar;F(g,x+2,y-6,T-2,2*T+6,'#2a2030');F(g,x+3,y-4,T-4,2*T+4,ajar?'#5a564e':'#4a463e');F(g,x+5,y,T-8,8,'#3a3630');F(g,x+5,y+12,T-8,10,'#3a3630');F(g,x+4,y+14,2,2,'#8a8478');
+  if(ajar){F(g,x+2,y-4,2,2*T+4,'#fff8e0');F(g,x+2,y+2*T-2,T-4,2,'#fff8e0');glows.push([x+4,y+T,T*1.1,.45])}},
  // ---- outdoors: the sky and the hills behind ----
  skyline(g,p,M,glows){const{x0,x1,fb}=pbox(p),N=isNight(M);sky(g,x0,x1,0,fb,N);hills(g,x0,x1,fb,N,M.w*7);
   // over the crossroads, Little Zion small on the ridge above the road, lit at night
@@ -146,7 +153,7 @@ const STILL={
  garden(g,p){const{x0,x1,y0,fb}=pbox(p);for(let y=y0+3;y<fb-2;y+=6){F(g,x0+2,y,x1-x0-4,4,'#6a4a30');F(g,x0+2,y,x1-x0-4,1,'#8a6a48');for(let x=x0+6;x<x1-4;x+=7)F(g,x,y-1,2,2,'#6a9a3a')}
   for(const[k,x]of[[0,x0+4],[1,x0+40],[2,x0+76]]){F(g,x,y0,1,7,'#8a7a5a');F(g,x+1,y0,4,3,['#c8302e','#e8c840','#3a7ac8'][k])}},
  // ---- interiors ----
- room(g,p,M,glows){const W=M.w*T,H=M.h*T,kind={vestibule:['plain','#ece6d6'],sanctuary:['plain','#ece6d6'],otherchurch:['bare',A.bare],fellowship:['plain','#d8d0b8'],churchkitchen:['plain','#e8dcc0'],mosskitchen:['plain','#d8c8a0'],study:['panel','#6a4a32']}[M.id]||['plain','#d8c8a8'];
+ room(g,p,M,glows){const W=M.w*T,H=M.h*T,kind={vestibule:['plain','#ece6d6'],sanctuary:['plain','#ece6d6'],otherchurch:['bare',A.bare],fellowship:['plain','#d8d0b8'],churchkitchen:['plain','#e8dcc0'],mosskitchen:['plain','#d8c8a0'],study:['panel','#6a4a32'],desertroom:['plain','#e8dcc4']}[M.id]||['plain','#d8c8a8'];
   if(kind[0]==='bare'){for(let x=T;x<W-T;x++){const n=hsh(x>>2,1,721);F(g,x,0,1,3*T,x%9===0?'#3a3630':n<.3?'#625e56':n>.8?'#7a756c':A.bare)}for(let i=0;i<30;i++)F(g,T+hsh(i,1,722)*(W-2*T),hsh(i,2,722)*3*T,1,2,'#3a3630');F(g,T,3*T-3,W-2*T,3,'#3a3630')}
   else K.innerWall(g,T,W-T,0,3*T,kind[0],kind[1],T);
   F(g,0,0,T,H,'#1e1826');F(g,T-2,0,2,H-T,'#3a3046');F(g,W-T,0,T,H,'#1e1826');F(g,W-T,0,2,H-T,'#2a2236');
@@ -178,7 +185,16 @@ const DECOR={
  fellowship(g,M,glows){for(const x of[3,10])glows.push(K.windowPane(g,x*T,.3*T,1.6*T,.8*T,T,false))},
  churchkitchen(g,M,glows){glows.push(K.windowPane(g,5*T,.4*T,1.6*T,1.2*T,T,true));for(let i=0;i<5;i++)F(g,7*T+i*4,.8*T,3,10,['#c8402e','#e8c840','#3a7ac8','#6ac8a0','#e58fc0'][i])},
  mosskitchen(g,M,glows){glows.push(K.windowPane(g,2*T,.4*T,1.6*T,1.4*T,T,true));F(g,4.4*T,.6*T,12,10,'#e8e2d0');F(g,4.4*T+2,.6*T+2,8,6,'#6a8aa0')},
- study(g,M,glows){glows.push(K.windowPane(g,10*T,.4*T,1.2*T,1.6*T,T,true))}
+ study(g,M,glows){glows.push(K.windowPane(g,10*T,.4*T,1.2*T,1.6*T,T,true))},
+ // the room behind the vestry door (part B): a care-home room in Saguaro Wells, Arizona, at noon. A wide window of desert:
+ // a saguaro, far mountains, heat on a parking lot, a water tower with the town's initials; a pharmacy calendar
+ desertroom(g,M,glows){const x=6*T,y=.3*T,w=3*T,h=2.3*T;F(g,x-2,y-2,w+4,h+4,'#8a8478');F(g,x,y,w,h,'#9ad0ec');F(g,x,y+h*.45,w,h*.55,'#e6c890');
+  for(let i=0;i<w;i++){const k=Math.round(3*Math.sin(i*.12));F(g,x+i,y+h*.45-3-k,1,3+k,'#b08a6a')}
+  F(g,x+6,y+h*.3,3,h*.4,'#4a7a3a');F(g,x+3,y+h*.38,3,2,'#4a7a3a');F(g,x+3,y+h*.3,2,6,'#4a7a3a');F(g,x+9,y+h*.42,3,2,'#4a7a3a');F(g,x+10,y+h*.34,2,6,'#4a7a3a');
+  F(g,x+30,y+6,10,7,'#c8ccd4');F(g,x+31,y+13,1,10,'#8a8e98');F(g,x+38,y+13,1,10,'#8a8e98');K.signText(g,'SW',x+31,y+7,'#3a4a6a');
+  F(g,x,y+h-6,w,6,'#5a5a62');for(let i=0;i<4;i++)F(g,x+4+i*12,y+h-4,6,1,'#e8e2d0');
+  F(g,x+w/2-1,y,2,h,'#8a8478');glows.push([x+w/2,y+h/2,T*1.8,.3]);
+  F(g,10*T+2,.5*T,12,20,'#f4f0e6');F(g,10*T+2,.5*T,12,8,'#5aa0a0');F(g,10*T+4,.5*T+2,8,4,'#f4f0e6');for(let j=0;j<4;j++)for(let i=0;i<4;i++)F(g,10*T+3+i*3,.5*T+10+j*2.5,2,1,'#8a8478')}
 };
 
 // ================= STANDING PIECES =================
@@ -213,10 +229,13 @@ const SPEC={
   const hang=(x,w,h,c)=>{const y=10+Math.sin((x-6)/150*Math.PI)*6;R(x,y,w,h,c,{sh:3});R(x,y,w,2,shade(c,.2));R(x+2,y-1,2,3,'#d8c8a0');R(x+w-4,y-1,2,3,'#d8c8a0')};
   hang(18,20,26,'#f4f0e6');hang(44,22,34,'#7a8ab8');hang(72,14,16,'#f4f0e6');hang(92,24,30,'#e58fc0');hang(122,12,14,'#3a5a8a')}}),
  // the van for the crew: plain, a hand-lettered card in the side window
+ medcart:()=>({size:[24,40,0,0],anchor:[12,38],lights:[],draw({R}){R(2,4,20,30,'#d8dce4',{sh:5});R(2,4,20,2,'#ffffff');for(let i=0;i<4;i++){R(4,8+i*6,16,5,['#e8e2d0','#8ab0d0','#e8e2d0','#d88a8a'][i]);R(10,10+i*6,4,1,'#5a5a62')}R(3,34,3,4,'#3a3a44');R(18,34,3,4,'#3a3a44')}}),
+ handbells:()=>({size:[64,40,0,0],anchor:[32,38],lights:[],draw({R,E}){R(0,18,64,6,'#3a2a5a',{sh:6});R(0,24,64,14,'#2a1e3e');R(2,30,3,8,'#2a2030');R(59,30,3,8,'#2a2030');
+  for(let i=0;i<6;i++){const s=4+i,x=4+i*10;R(x+s/2-1,16-s*1.6,2,4,'#3a2418');E(x+s/2,18-s*.6,s/2+1,s*.7,'#d6a43a');R(x,18-s*.3,s+1,2,'#e8c860')}}}),
  dummy:()=>({size:[2,2,0,0],anchor:[1,1],lights:[],draw(){}})
 };
 const PROPK=new Set(['dogwood','redbud','cedar','stone','gate','lamp','car','van','pump','bench','mailbox','townsign','nameboard','churchsign','pew','oldpew','pulpit','oldpulpit','piano','organ',
- 'guestbook','rack','lilies','longtable','chairs','baskets','urn','stove','sink','fridge','eggcounter','table','radio','desk','shelf','clothesline','bellrope','hooks','oillamp']);
+ 'guestbook','rack','lilies','longtable','chairs','baskets','urn','stove','sink','fridge','eggcounter','table','radio','desk','shelf','clothesline','bellrope','hooks','oillamp','hbed','medcart','handbells']);
 const NOSHADOW=new Set(['dogwood','redbud','cedar','lamp','bellrope','hooks','oillamp','stone','gate']);
 function props(M){
  const out=[],N=isNight(M);
@@ -264,6 +283,9 @@ function props(M){
   case'desk':add(get('desk',()=>K.DESK),cx,fy,p);break;
   case'shelf':add(get('shelving',()=>K.shelving(true,44)),cx,fy,p);break;
   case'clothesline':add(get('clothes',SPEC.clothesline),cx,fy,p);break;
+  case'hbed':add(get('hbed',()=>K.hospitalBed(true)),cx,fy,p);break;
+  case'medcart':add(get('medcart',SPEC.medcart),cx,fy,p);break;
+  case'handbells':add(get('handbells',SPEC.handbells),cx,fy,p);break;
   // wall fittings, drawn flat (no shadow, behind everyone)
   case'bellrope':dyn(p,cx,0,0,(c,ox,oy)=>{const x=p.x*T+8+ox,sw=Math.round(Math.sin(performance.now()/1900)*1);for(let y=0;y<2.4*T;y+=2)F(c,x+Math.round(sw*y/(2.4*T)),y+oy,2,2,'#c8b890');F(c,x-2+sw,2.4*T+oy,5,6,'#a89870');F(c,x+5,1.6*T+oy,4,3,'#5a5a64')});break;
   case'hooks':dyn(p,cx,0,0,(c,ox,oy)=>{const x=p.x*T+4+ox,y=.6*T+oy;F(c,x,y,40,3,'#6a4a32');F(c,x+2,y+3,10,26,'#5a2a4a');F(c,x+4,y+3,6,2,'#d6a43a');F(c,x+16,y+3,9,8,'#c8d8e8');F(c,x+29,y+3,9,16,'#2e5a9a');F(c,x+29,y+3,9,2,'#e8e2d0')});break;
@@ -283,6 +305,9 @@ function fx(ctx,o){const M=o.M,now=o.now,N=isNight(M),W=ctx.canvas.width,H=ctx.c
  if(M.id==='otherchurch'){ctx.globalCompositeOperation='lighter';ctx.fillStyle=rgba(A.pallid,.05);ctx.fillRect(0,0,W,H);
   for(let i=0;i<16;i++){const t=((now/7000)+i/16)%1,x=(hsh(i,1,752)*M.w*T)-o.camx+Math.sin(now/1300+i)*5,y=(1-t)*M.h*T-o.camy;ctx.fillStyle=rgba(A.glow,.45*(1-Math.abs(t-.5)*2));ctx.fillRect(Math.round(x),Math.round(y),1,1)}
   ctx.globalCompositeOperation='source-over'}
+ // the old ridge (part B): the pale band's light washes everything a little; the desert room is bright with noon
+ if(M.id==='oldridge'){ctx.globalCompositeOperation='lighter';ctx.fillStyle=rgba(A.pallid,.06);ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='source-over'}
+ if(M.id==='desertroom'){ctx.fillStyle='rgba(255,236,190,.05)';ctx.fillRect(0,0,W,H)}
  // the yellow creep (spec 034, kit 25): early to middle here, middle on the far side of the door
  CR.fx(ctx,o,lvl(M))}
 
@@ -304,7 +329,17 @@ const FOLK={
  f1:{look:{skin:3,hair:4,hairC:0,acc:0},top:'#e8c840',coat:1,inner:'#f4f0e6',pants:'#3a3a44',shoes:'#2a2018',mouth:'smile'},
  f2:{look:{skin:1,hair:1,hairC:3,acc:0},top:'#e58fc0',pants:'#e58fc0',shoes:'#f4f0e6',mouth:'smile'},
  f3:{look:{skin:0,hair:0,hairC:2,acc:3},top:'#4a5a6a',coat:1,inner:'#f4f0e6',pants:'#2a2a34',shoes:'#141018',mouth:'flat',tie:'#7a2a3a'},
- f4:{look:{skin:4,hair:6,hairC:0,acc:0},top:'#6ac8a0',pants:'#3a3a44',shoes:'#2a2018',mouth:'open'}
+ f4:{look:{skin:4,hair:6,hairC:0,acc:0},top:'#6ac8a0',pants:'#3a3a44',shoes:'#2a2018',mouth:'open'},
+ // part B: Caleb Moss in his church shirt; the congregation of 1911 in Sunday clothes from a long time ago, grey and
+ // even; Wade Bell's men in work clothes and church shoes
+ caleb:{look:{skin:0,hair:2,hairC:6,acc:0},top:'#f4f0e6',pants:'#3a3a4a',shoes:'#2a2018',iris:'#d8d4c8',mouth:'open',tie:'#7a2a3a',s:.42},
+ old1:{look:{skin:0,hair:0,hairC:1,acc:0},top:'#2a2830',coat:1,inner:'#d8d0b8',pants:'#2a2830',shoes:'#141018',iris:'#a8a090',mouth:'open',tie:'#1a1a1a'},
+ old2:{look:{skin:0,hair:4,hairC:1,acc:0},top:'#3a3040',pants:'#3a3040',shoes:'#141018',iris:'#a8a090',mouth:'open'},
+ old3:{look:{skin:2,hair:3,hairC:0,acc:0},top:'#3a3a32',coat:1,inner:'#d8d0b8',pants:'#2a2a24',shoes:'#141018',iris:'#a8a090',mouth:'open'},
+ old4:{look:{skin:0,hair:6,hairC:5,acc:0},top:'#4a3a3a',pants:'#4a3a3a',shoes:'#141018',iris:'#a8a090',mouth:'open',bonnet:'#2a2830'},
+ wade:{look:{skin:0,hair:0,hairC:2,acc:0},top:'#5a7a9a',pants:'#3b4a6b',shoes:'#141018',iris:'#4a5a3a',mouth:'flat',cap:'#2e5a3e'},
+ ronnie:{look:{skin:1,hair:3,hairC:1,acc:0},top:'#8a3a2e',pants:'#4a4038',shoes:'#141018',iris:'#3a2418',mouth:'flat',cap:'#c89a4a'},
+ jimmy:{look:{skin:0,hair:2,hairC:3,acc:0},top:'#e8e0c8',pants:'#2a2a34',shoes:'#141018',iris:'#3a5a3a',mouth:'flat'}
 };
 // what the template lacks: a tie, ball caps, Miss Opal's hat, Verna's overalls and hen, Dale's suspenders, the deacon's
 // spectacles (pallid glints at night)
@@ -312,6 +347,7 @@ function topper(Ad,F_,dir,N){const{R,E,C}=Ad;
  if(F_.tie&&dir==='down'){R(13,23,2,12,F_.tie);R(12,23,4,2,shade(F_.tie,-.2))}
  if(F_.suspenders&&dir!=='side'){R(9,23,2,16,F_.suspenders);R(17,23,2,16,F_.suspenders)}
  if(F_.overalls){if(dir!=='up'){R(9,28,10,12,F_.overalls,{sh:3});R(9,23,2,6,F_.overalls);R(17,23,2,6,F_.overalls);R(13,31,2,2,'#d6a43a')}R(7,38,14,4,F_.overalls)}
+ if(F_.bonnet){const c=F_.bonnet;if(dir==='side')R(6,-1,16,8,c,{sh:3});else{R(5,-1,18,8,c,{sh:3});if(dir==='down'){R(4,5,2,6,c);R(22,5,2,6,c)}}}
  if(F_.cap){const c=F_.cap;if(dir==='side'){R(6,0,16,6,c,{sh:3});R(0,4,8,2,shade(c,-.3))}else if(dir==='up')R(5,0,18,7,c,{sh:3});else{R(5,0,18,6,c,{sh:3});R(7,5,14,2,shade(c,-.3))}}
  if(F_.bighat){const c=F_.bighat;E(14,4,16,4,c);R(6,-6,16,10,c,{sh:3});R(6,0,16,2,'#b88ac8');C(9,-6,2.4,'#e58fc0');C(14,-8,2.4,'#f4f0e6');C(19,-6,2.4,'#e8c840');C(12,-11,2,'#e58fc0');R(16,-12,2,3,'#4f7a34')}
  if(F_.hen&&dir!=='up'){const x=dir==='side'?2:18;E(x+4,30,5,4,'#f4ecd8');E(x+1,25,2.6,2.6,'#f4ecd8');R(x,22,2,2,'#c8302e');R(x-2,25,2,1,'#e8a830');R(x+7,28,3,4,'#d8ccb0')}
