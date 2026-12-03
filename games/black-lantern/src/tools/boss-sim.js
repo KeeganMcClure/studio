@@ -265,6 +265,30 @@ const BOSSES = {
       if (s.sun) { S.marks.push({ id: 's2-sunrise-service.end-' + s.sun, by: 'sunrise-service' }); S.cases['sunrise-service'] = { file: 8, state: 'closed', ending: s.sun }; }
       store.set(seasonKey(), S); goMap('chamber', 10, 7, 'up'); },
   },
+  // Phase Four (spec 032 part B): its weakening choices are the graves reported (−7 HP, no phase-2 heal), the play off
+  // the table (−7 HP, no phase-2 heal) and Ada home before the fight (−6 HP, and nobody for it to sit down). How Golden
+  // Years ended moves it a step (6 HP) either way. The old stone, the pond High or the right deduction make Identify free.
+  // "all" makes every choice. Prep pins it in the board's fifth spot.
+  landagent: {
+    case: 'phase-four',
+    entry: 'pfBoss',  // phase-four.js: bossFight without the ending
+    prep: () => { const s = loadSeason(); s.cases['phase-four'] = { file: 11, state: 'open', ending: null }; s.slots = s.slots || [null, null, null, null, null, null]; s.slots[4] = 'phase-four'; store.set(seasonKey(), s); },
+    scenarios: [
+      { label: 'none' },
+      { label: 'reported', reported: 1 },
+      { label: 'book', book: 1 },
+      { label: 'ada home', ada: 1 },
+      { label: 'golden years clean', gy: 'clean' },
+      { label: 'golden years worst', gy: 'worst' },
+      { label: 'all', reported: 1, book: 1, ada: 1, monument: 1 },
+      { label: 'all, golden years clean', reported: 1, book: 1, ada: 1, monument: 1, gy: 'clean' },
+    ],
+    setup: s => { const F = G.flags; F.ph = 3; F.boss = 0; F.reported = s.reported ? 1 : 0; F.bookOut = s.book ? 'taken' : null; F.adaBack = s.ada ? 1 : 0; F.adaLost = 0; F.lot = 1; F.lateAt = 0; F.deduce = null;
+      G.clues = G.clues.filter(c => c.id !== 'monument'); if (s.monument) G.clues.push({ id: 'monument', text: '' }); G.fs.ident = [];
+      const S = loadSeason(); S.marks = (S.marks || []).filter(m => m.by !== 'golden-years');
+      delete S.cases['golden-years']; if (s.gy) { S.marks.push({ id: 's2-golden-years.end-' + s.gy, by: 'golden-years' }); S.cases['golden-years'] = { file: 9, state: 'closed', ending: s.gy }; }
+      store.set(seasonKey(), S); goMap('lot1', 15, 8, 'down'); },
+  },
   // LANTERN 03, the finale (spec 015): its weakening choices are the out-tray burned in the incinerator (−10 HP) and
   // Wren's page torn out (−8 HP), or instead her gift of his true name (−8 HP; read aloud in phase 1 here, which stops
   // phase 2's page storm); the season's own cut is −2 per kept page or hidden item (up to −8) and −4 if the forged page burned
