@@ -431,7 +431,7 @@ const EN={
  usher:{name:'The usher',tier:'ordinary',hp:12,dex:10,hit:45,dmg:'1d4',skulls:2,tags:SING,resist:['bleed','poison'],weak:'fire',
   weakLine:'Old paper and pine pitch in a frock coat. Fire takes it fast. A bell rung out of time stops it singing.',moves:[['hit',2],['san',1]],verb:'swings the plate at',
   sanText:'It holds out the plate and waits. Everyone feels they owe it something.',sanHit:['0','1'],sanLabel:'Pass the plate',die:'comes apart in ash and black cloth',face:[10,0,20],
-  horror:{tier:'unsettling',kind:'unnatural'}},
+  horror:{tier:'disturbing',kind:'unnatural'}},
  usher2:{name:'The usher',tier:'ordinary',hp:12,dex:11,hit:45,dmg:'1d4',skulls:2,tags:SING,resist:['bleed','poison'],weak:'fire',
   weakLine:'Old paper and pine pitch in a frock coat. Fire takes it fast. A bell rung out of time stops it singing.',moves:[['hit',2],['san',1]],verb:'reaches the plate toward',
   sanText:'It holds out the plate and waits. Everyone feels they owe it something.',sanHit:['0','1'],sanLabel:'Pass the plate',die:'drops its plate and is gone',face:[10,0,20]},
