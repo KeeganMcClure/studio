@@ -116,6 +116,8 @@
       if (z.in < 0) { if (!LAT.passOut(S, x, y) || S.spotAt[y * 60 + x]) return false; }
       else { var ins = S.places[z.in].inside; if (!LAT.passIn(ins, x, y) || ins.spotAt[y * ins.W + x]) return false; }
       if (lockedDoor(z.sec, z.in, x, y)) return false;
+      // the hideout's builds and boards (spec 004)
+      if (C.solid && C.solid(z.sec, z.in, x, y, 'z')) return false;
       if (T().sec === z.sec && T().inside === z.in && C.me.x === x && C.me.y === y) return false;
       return !zAt(z.sec, z.in, x, y, z);
     }
@@ -198,7 +200,7 @@
         for (var k in DIRS) {
           var nx = c[0] + DIRS[k][0], ny = c[1] + DIRS[k][1]; if (nx < 0 || ny < 0 || nx >= W || ny >= H || d[ny * W + nx] >= 0) continue;
           var ok = inn < 0 ? LAT.passOut(S, nx, ny) && !S.spotAt[ny * 60 + nx] && !S.doorAt[ny * 60 + nx] : LAT.passIn(S.places[inn].inside, nx, ny) && !S.places[inn].inside.spotAt[ny * W + nx];
-          if (!ok || lockedDoor(sec, inn, nx, ny)) continue;
+          if (!ok || lockedDoor(sec, inn, nx, ny) || C.solid && C.solid(sec, inn, nx, ny, 'z')) continue;
           d[ny * W + nx] = cd + 1; q.push([nx, ny]);
         }
       }
@@ -256,6 +258,8 @@
       z.t++;
       if (z.down > 0) { z.down--; return; }
       if (z.k === 'frozen') return;
+      // one left standing still in your hideout waits until it sees you (spec 004, 6 and 7)
+      if (z.still) { if (!seesYou(z)) return; z.still = 0; }
       var adj = z.sec === T().sec && z.in === T().inside && man(z.x, z.y, C.me.x, C.me.y) === 1;
       if (!moves(z)) { if (seesYou(z)) { z.aw = 1; z.tx = { in: T().inside, x: C.me.x, y: C.me.y }; face(z, C.me.x, C.me.y); } return; }
       // next to you at the start of its turn: it attacks, if it knows you're there (it sees you, or it was after you or a
@@ -549,6 +553,10 @@
     Z.nearAny = function (r) { var mp = mePos(); return Z.inSec().some(function (z) { var p = secPos(z.sec, z.in, z.x, z.y); return dist(p[0], p[1], mp[0], mp[1]) <= r; }); };
     Z.bodyAt = function (x, y) { var s = T().sec, i = T().inside; return zs().bodies.filter(function (b) { return b.sec === s && b.in === i && b.x === x && b.y === y; })[0] || null; };
     Z.bodies = function () { var s = T().sec, i = T().inside; return zs().bodies.filter(function (b) { return b.sec === s && b.in === i; }); };
+    Z.at2 = function (sec, inn, x, y) { return zAt(sec, inn, x, y); }; Z.list = function () { return zs().list; }; Z.killZ = function (z) { kill(z); };
+    // for the attack's hit through a board (spec 004, 6): a melee weapon wears; a kill costs SAN as any kill does
+    Z.wear = wear;
+    Z.killCost = function () { var fx = run().surv.fx; if (fx.killDay !== run().clock.day) { fx.killDay = run().clock.day; C.V.san(-5, 'kill'); } else C.V.san(-1, 'kill'); fx.kills = (fx.kills || 0) + 1; };
     Z.dist = dist; Z.man = man; Z.unaware = unaware; Z.behind = behind; Z.info = function (z) { return info(z, weapon()); };
     return Z;
   }

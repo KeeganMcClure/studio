@@ -1,6 +1,7 @@
 // Life After: the title, a new world, the survivor builder, the party card, saves and the save code (spec 001),
 // and the town: two sections, the clock, day and night, searching and locks, the Bag (src/bag.js) and the Notebook
-// (src/notebook.js) and the Map screen (src/mapscreen.js) (spec 002, part B). window.LAG.
+// (src/notebook.js) and the Map screen (src/mapscreen.js) (spec 002, part B); survival and fights (spec 003, part C);
+// the hideout, attacks, sleep and the death screen (spec 004, part D: src/hideout.js, src/hideout-draw.js, src/death.js). window.LAG.
 (function () {
   var P = LA.P, R = LA.R, D = LAD, U = LAU;
   var F8 = U.F8, F16 = U.F16, F12 = U.F12;
@@ -9,7 +10,7 @@
   U.g = g;
 
   // ================= saves (studio-bible/saves.md; spec 001, 8) =================
-  var VERSION = 4;
+  var VERSION = 5;
   var key = function (k) { return Studio.savePrefix('la.') + k; };   // dev.la.* on the Dev shelf
   var store = {
     get: function (k, d) { try { var v = localStorage.getItem(key(k)); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -52,6 +53,13 @@
         run.zeds = null;
       }
       return { run: run, record: o.record };
+    },
+    // 5 (part D, the hideout): no hideout yet, no builds, no big moments; best runs keep the 5 best per preset
+    5: function (o) {
+      var run = o.run, rec = o.record || newRecord();
+      if (run) { run.v = 5; run.hide = null; run.places = {}; run.moments = run.moments || []; run.stats = null; }
+      ['gentle', 'standard', 'harsh'].forEach(function (k) { rec[k] = (rec[k] || []).slice(0, 5); });
+      return { run: run, record: rec };
     }
   };
   function openSaves() {
@@ -240,7 +248,7 @@
     // a job's gun starts loaded with its rounds (survivor.md: a revolver with 6 rounds, a rifle with 3)
     if (wpn && D.ITEMS[wpn.id].gun) { var am = items.filter(function (it) { return it.id === D.ITEMS[wpn.id].ammo; })[0]; if (am) { wpn.ld = Math.min(am.n, LAF.GUNS[wpn.id][3]); am.n -= wpn.ld; if (am.n <= 0) items.splice(items.indexOf(am), 1); } }
     S.run = {
-      v: 3, seed: seed, typedSeed: !!W0.typed, preset: W0.preset, seasonPick: W0.season, season: season, startSeason: season,
+      v: 5, seed: seed, typedSeed: !!W0.typed, preset: W0.preset, seasonPick: W0.season, season: season, startSeason: season,
       clock: { day: 1, min: 7 * 60 },
       surv: {
         name: B.name, job: B.job, template: B.template, skills: sk, uses: uses, free: Object.assign({}, B.free),
@@ -249,7 +257,8 @@
         bag: { pockets: pockets, worn: worn, items: items }, recipes: j.recipes.slice(), notes: []
       },
       town: null,
-      seen: { intro: false }
+      seen: { intro: false },
+      hide: null, places: {}, moments: []
     };
     S.dice = StudioSeed.stream(StudioSeed.hash(seed + ':dice'));
     V.fresh(S.run.surv);
@@ -299,26 +308,12 @@
     },
     press: function (k) { U.listPress(k, this.items(), titleSt); }
   };
-  // death until part D (spec 003, Wiring): a plain screen, "You died. Day X." with New world; the run is gone
-  var deadSt = { sel: 0 };
-  var CAUSE = { bite: 'A bite did it.', scratch: 'They got to you.', turned: 'The bite took you. You turned.', starved: 'You starved.', bled: 'You bled out.', wounds: 'Your wounds were too much.' };
-  screens.dead = {
-    enter: function () { deadSt.sel = 0; },
-    items: function () { return [{ lines: ['New world'], a: function () { S.dead = null; newWorld(); } }, { lines: ['Title'], a: function () { S.dead = null; go('title'); } }]; },
-    draw: function () {
-      var W = U.W, H = U.H, d = S.dead || { day: 1 };
-      R(g, '#0c0e10', 0, 0, W, H);
-      g.font = '16px "Press Start 2P"'; g.textBaseline = 'top';
-      var t1 = 'You died.', w1 = g.measureText(t1).width; g.fillStyle = P.red[3]; g.fillText(t1, Math.round((W - w1) / 2) + 1, Math.round(H / 3) + 1); g.fillStyle = '#e8dcc0'; g.fillText(t1, Math.round((W - w1) / 2), Math.round(H / 3));
-      U.center('Day ' + d.day + '.', Math.round(H / 3) + 26, F16, P.dim);
-      if (d.cause && CAUSE[d.cause]) U.center(CAUSE[d.cause], Math.round(H / 3) + 44, F12, P.dim);
-      var items = this.items(), h = items.length * 23 + 10;
-      U.list({ x: Math.round((W - 122) / 2), y: H - h - 22, w: 122, h: h }, items, deadSt);
-      U.help('A pick');
-    },
-    press: function (k) { U.listPress(k, this.items(), deadSt); }
-  };
-  function newWorld() { W0 = { preset: 'standard', season: 'Random', seed: (Math.random() * 1e9) | 0, typed: false }; rs = StudioSeed.stream(StudioSeed.hash(W0.seed + ':build')); B = blank(); go('world'); }
+  // the death screen and best runs (spec 004, 9 and 10; src/death.js)
+  var DE = LADE.make({ U: U, store: store, newRecord: newRecord, go: go, S: function () { return S; }, newWorld: function (o) { newWorld(o); } });
+  screens.dead = DE.dead;
+  screens.best = DE.best;
+  // o: Same seed from the death screen fills in its seed, preset and season (spec 004, 9)
+  function newWorld(o) { W0 = o ? { preset: o.preset, season: o.season || 'Random', seed: o.seed, typed: true } : { preset: 'standard', season: 'Random', seed: (Math.random() * 1e9) | 0, typed: false }; rs = StudioSeed.stream(StudioSeed.hash(W0.seed + ':build')); B = blank(); go('world'); }
   function importSave() {
     typeIn({ title: 'IMPORT SAVE', text: 'Paste a save code.', area: true, ph: 'LA1:…', ok: 'Import', done: function (v) {
       var o = readCode(v);
@@ -329,25 +324,6 @@
       return '';
     } });
   }
-
-  // ================= BEST RUNS =================
-  var bestSt = { sel: 0 };
-  screens.best = {
-    items: function () {
-      var rec = store.get('record', null) || newRecord();
-      return D.PRESETS.map(function (p) {
-        var list = rec[p.id] || [];
-        return { title: p.name.toUpperCase(), lines: list.length ? list.slice(0, 5).map(function (r, i) { return (i + 1) + '. ' + r.name + ', ' + r.days + ' days'; }) : ['No runs yet.'] };
-      });
-    },
-    draw: function () {
-      R(g, '#101416', 0, 0, U.W, U.H);
-      var top = U.header('BEST RUNS');
-      U.list({ x: 4, y: top + 4, w: U.W - 8, h: U.H - top - 22 }, this.items(), bestSt);
-      U.help('B back');
-    },
-    press: function (k) { if (k === 'b') go('title'); else U.listPress(k, this.items(), bestSt); }
-  };
 
   // ================= NEW WORLD (spec 001, 3) =================
   var worldSt = { sel: 0 };
@@ -570,12 +546,14 @@
   // put an item in the bag: stacks first, then free slots. Returns how many went in.
   function give(it) {
     var d = IT[it.id], b = bag(), left = it.n, took = 0;
+    // a mattress with no room in the bag is dragged: 3 minutes a step, a ring of 3 (spec 004, 2)
+    if (it.id === 'mattress' && used() + d.slots > cap()) { if (S.run.surv.fx.drag) return 0; S.run.surv.fx.drag = 1; U.toast('No room. You drag the mattress behind you.', 2600); return 1; }
     if (d.kind === 'bag' && !b.worn) { b.worn = it.id; U.toast('You put on the ' + d.name.toLowerCase() + '.'); return it.n; }
     if (d.stack > 1 && it.w == null) b.items.forEach(function (s) { if (left && s.id === it.id && s.n < d.stack) { var k = Math.min(d.stack - s.n, left); s.n += k; left -= k; took += k; } });
     while (left > 0 && used() + d.slots <= cap()) { var k2 = Math.min(d.stack, left), o = Object.assign({}, it, { n: k2 }); if (d.food && d.keeps) o.made = S.run.clock.day; b.items.push(o); left -= k2; took += k2; }
     if (it.id === 'roadmap' && took) S.run.town.roads.strip = true;
     // finding a keepsake lifts you, 5 to 10 SAN, once each (spec 003, 10)
-    if (took && (it.id === 'photo' || it.id === 'mixtape') && !it.found) { it.found = 1; b.items.forEach(function (o) { if (o.id === it.id) o.found = 1; }); var up = 5 + S.dice.int(6); V.san(up); U.toast('You hold onto it a moment. SAN +' + up + '.'); }
+    if (took && (it.id === 'photo' || it.id === 'mixtape') && !it.found) { it.found = 1; b.items.forEach(function (o) { if (o.id === it.id) o.found = 1; }); var up = 5 + S.dice.int(6); V.san(up); U.toast('You hold onto it a moment. SAN +' + up + '.'); S.run.surv.fx.keep = 1; moment('Found a keepsake.'); }
     return took;
   }
   function slow() { return bag().worn && IT[bag().worn].slow; }
@@ -591,6 +569,8 @@
   };
   function note(id, text) {
     var sv = S.run.surv; if (sv.notes.some(function (n) { return n.id === id; })) return;
+    // a skill reaching 3 or 5 is a big moment (spec 004, 9)
+    var lv = /^lvl:(\w+):(\d)$/.exec(id); if (lv && (lv[2] === '3' || lv[2] === '5')) moment(DE.skillLine(lv[1], +lv[2]));
     text = text || NOTES[id];
     sv.notes.push({ id: id, day: S.run.clock.day, min: S.run.clock.min, sec: S.run.town ? S.run.town.sec : 'houses', text: text });
     U.toast('New note: ' + text, 3200);
@@ -617,8 +597,11 @@
       var r = V.tick(step, rest);
       if (r.dead && !S.dying) { S.dying = r.dead; }
       if (r.passOut) S.passOut = true;
-      if (c.min >= 1440) { c.min -= 1440; c.day++; newDay(); V.midnight(); if (S.run.zeds) Z.newDay(); }
+      if (c.min >= 1440) { c.min -= 1440; c.day++; newDay(); V.midnight(); if (S.run.zeds) Z.newDay(); HI.midnight(); }
     }
+    HI.passed(min);
+    // the week mark: dawn on day 8 (spec 004, 11)
+    if (!S.run.seen.week && (c.day > 8 || c.day === 8 && c.min >= 360)) { S.run.seen.week = 1; note('week', 'A week. Still here.'); moment('A week. Still here.'); }
     if (S.run.zeds && wasDark !== darkness() > 0.5) Z.daylight();
     // a lit flashlight burns its batteries: 8 hours a pair, and the next pair goes in by itself
     if (S.run.town && S.run.town.flash) {
@@ -659,14 +642,16 @@
     run: function () { return S.run; }, note: function (id, t) { note(id, t); }, toast: function (t, ms) { U.toast(t, ms); },
     trait: function (id) { return trait(id); }, dark: function () { return darkness(); }, outside: function () { return S.run.town && S.run.town.inside < 0; },
     dice: function () { return S.dice; }, has: function (id) { return hasItem(id); }, take1: function (id) { return takeOne(id); },
-    take: function (it) { var b = bag(), i = b.items.indexOf(it); if (i >= 0 && --it.n <= 0) b.items.splice(i, 1); }, count: function (id) { return count(id); }
+    take: function (it) { var b = bag(), i = b.items.indexOf(it); if (i >= 0 && --it.n <= 0) b.items.splice(i, 1); }, count: function (id) { return count(id); },
+    healK: function () { return HI.healK(); }
   });
   var Z = LAF.make({
     run: function () { return S.run; }, town: function () { return town(); }, get me() { return me; }, dark: function () { return darkness(); }, dice: function () { return S.dice; },
     toast: function (t, ms) { U.toast(t, ms); }, note: function (id, t) { note(id, t); }, trait: function (id) { return trait(id); }, V: V,
     bag: function () { return bag(); }, take1: function (id) { return takeOne(id); }, count: function (id) { return count(id); }, has: function (id) { return hasItem(id); },
     lit: function () { return S.run.town.flash || S.run.town.torch; }, flash: function () { return S.run.town.flash; },
-    lightR: function () { var t = S.run.town; return t.torch ? Math.max(6, vision()) : vision(); }
+    lightR: function () { var t = S.run.town; return t.torch ? Math.max(6, vision()) : vision(); },
+    solid: function (sec, inn, x, y, who) { return HI.solid(sec, inn, x, y, who); }
   });
   var FD = LAFD.make({
     U: U, run: function () { return S.run; }, get me() { return me; }, dark: function () { return darkness(); }, dice: function () { return S.dice; }, V: V,
@@ -678,6 +663,68 @@
     shade: function (x, y) { var Sx = sec(); for (var k in StudioMove.DIRS) { var d = StudioMove.DIRS[k], q = Sx.g[(y + d[1]) * 60 + x + d[0]]; if (q === LAT.G.BUILD || q === LAT.G.TREE || q === LAT.G.HEDGE) return true; } return false; },
     boxButton: function (k) { boxButton(k); }
   }, Z);
+
+  // ================= THE HIDEOUT (spec 004) =================
+  // src/hideout.js keeps the rules: claiming, builds, crates, cooking, the night's roll and the attacks;
+  // src/hideout-draw.js draws them and their cards. Sleep is here, since it runs the clock.
+  var sleeping = 0;
+  var HI = LAHO.make({
+    run: function () { return S.run; }, town: function () { return town(); }, get me() { return me; }, dice: function () { return S.dice; },
+    trait: function (id) { return trait(id); }, toast: function (t, ms) { U.toast(t, ms); }, note: function (id, t) { note(id, t); }, save: function () { if (S.run) save(); },
+    moment: function (t) { moment(t); }, count: function (id) { return count(id); }, take1: function (id) { return takeOne(id); },
+    takeItem: function (it) { var b = bag(), i = b.items.indexOf(it); if (i >= 0 && --it.n <= 0) b.items.splice(i, 1); },
+    has: function (id) { return hasItem(id); }, give: function (it) { return give(it); }, bag: function () { return bag(); },
+    drop: function (it) { dropItem(it); }, dropAt: function (x, y, it) { var t = S.run.town, k = t.sec + ':' + t.inside + ':' + x + ':' + y; (t.piles[k] = t.piles[k] || []).push(it); },
+    spend: function (m, ring, o) { return spend(m, ring, o); }, V: V, Z: Z, dark: function () { return darkness(); }, sleeping: function () { return sleeping; },
+    ended: function (how) { if (how === 'slipped') save(); }, openAt: function (x, y) { return openAt(x, y); },
+    step: function (x, y, free) {
+      var dx = x - me.x, dy = y - me.y, dir = dx > 0 ? 'right' : dx < 0 ? 'left' : dy > 0 ? 'down' : 'up';
+      StudioMove.place(me, x, y, dir); var t = S.run.town; t.x = x; t.y = y; t.dir = dir;
+      if (free) return; spend(1, walkRing());
+    },
+    face: function (dir) { me.dir = dir; S.run.town.dir = dir; }, fightA: function () { return fightA(); },
+    wear: function (w) { Z.wear(w); }, killCost: function () { Z.killCost(); },
+    leave: function () { leave(); }, placeOut: function (x, y, dir) { var t = S.run.town; t.inside = -1; StudioMove.place(me, x, y, dir); t.x = x; t.y = y; t.dir = dir; lookAround(); }
+  });
+  var HD = LAHD.make({
+    U: U, run: function () { return S.run; }, S: function () { return S; }, Z: Z, bag: function () { return bag(); }, cap: function () { return cap(); }, used: function () { return used(); },
+    clockText: clockText, dark: function () { return darkness(); }, here: function () { return here(); }, toast: function (t, ms) { U.toast(t, ms); },
+    drop: function (it) { dropItem(it); }, save: function () { if (S.run) save(); }, go: go, mv: function () { mv.held = []; }, sleep: function (h) { sleep(h); }
+  }, HI);
+  screens.crate = HD.crate;
+  function moment(text) { if (S.run) HI.moment(text); }
+  // Start → Sleep: 1 to 10 hours (spec 004, 4). A full night (8 hours) lifts SAN 5, in a real bed 8. Sleeping rough
+  // heals half and costs 5 SAN (the homeless never pay it). You wake to an attack, a hit, or one of them close:
+  // Light Sleeper wakes before it reaches you; Heavy Sleeper only to an alarm or a hit.
+  function sleep(h) {
+    var place = HI.sleepPlace(), sv = S.run.surv, left = h * 60, why = null, start = S.run.clock.day * 1440 + S.run.clock.min;
+    if (place.rough) note('rough', 'Slept rough. Every sound was one of them.');
+    var wake = function (r, seen) {
+      if (r.hits.length) { why = 'hit'; return true; }
+      if (trait('heavySleeper')) return false;
+      var reach = trait('lightSleeper') ? 8 : 2;
+      if (seen.concat(Z.inSpace()).some(function (z) { return !Z.unaware(z) && Z.dist(z.x, z.y, me.x, me.y) <= reach; })) { why = 'near'; return true; }
+      return false;
+    };
+    sleeping = 1; mv.held = [];
+    while (left > 0 && S.run) {
+      var m = Math.min(10, left), r = spend(m, 0, { rest: 'sleep', wake: wake, fast: !Z.nearAny(20) });
+      left -= r.took || m;
+      if (!S.run || r.dead) { sleeping = 0; return; }
+      if (r.attack) { why = 'attack'; var A = S.run.hide && S.run.hide.attack; if (A) A.resume = left; break; }
+      if (r.woke || r.stopped) break;
+    }
+    sleeping = 0;
+    if (!S.run) return;
+    var slept = S.run.clock.day * 1440 + S.run.clock.min - start;
+    // SAN for the night: a full night lifts it; sleeping rough costs 5 (not for the homeless)
+    if (slept >= 480 && !place.rough) V.san(place.bed ? 8 : 5);
+    if (place.rough && slept >= 240 && sv.job !== 'homeless') V.san(-5, 'rough');
+    if (why === 'attack') { save(); return; }
+    U.toast(why === 'hit' ? 'Something has you. You\'re awake.' : why === 'near' ? 'You wake. Something\'s close.' : 'You wake. ' + clockText(S.run.clock.min) + '.', 2600);
+    lookAround(); save();
+  }
+
   // running (spec 003, 8): hold B and a direction with one of them within 3 tiles; 3 turns (the athlete 4, Bad Knee 2,
   // a sprained ankle 1 less), then 10 turns of walking before you can run again
   var run0 = { on: false, half: 0 };
@@ -695,21 +742,32 @@
     if (!S.run) return { done: false };
     if (!S.run.zeds) { Z.ensure({ sec: S.run.town.sec, in: S.run.town.inside, x: me.x, y: me.y }); }
     var k = V.slowK(); if (k !== 1 && min) { carry += min * (k - 1); var extra = Math.floor(carry); carry -= extra; min += extra; }
-    var close = Z.nearAny(20);
-    if (!close || o.fast) {
+    var close = Z.nearAny(20), atk = S.run.hide && S.run.hide.attack;
+    if ((!close || o.fast) && !atk) {
       pass(min, o.rest);
       var r0 = Z.turn(ring);
       if (min >= 10) Z.drift(min - 1);
-      return after(r0, o) || { done: true, took: min };
+      var st0 = after(r0, o) || hideTurn(ring, o);
+      return st0 ? Object.assign(st0, { took: min }) : { done: true, took: min };
     }
     for (var i = 0; i < Math.max(1, min); i++) {
       if (min) pass(1, o.rest);
       var r = Z.turn(i === 0 ? ring : 0);
-      var stop = after(r, o);
+      var stop = after(r, o) || hideTurn(i === 0 ? ring : 0, o);
       if (stop) return Object.assign(stop, { took: i + 1 });
       if (!S.run) return { done: false };
     }
     return { done: true, took: min };
+  }
+  // the hideout after each world turn (spec 004): noise and light that bring an attack, the attack's own turn, and the
+  // attack arriving. A new attack stops what you were doing.
+  function hideTurn(ring, o) {
+    if (!S.run || !S.run.hide) return null;
+    HI.heard(ring); HI.lightCheck();
+    var A = S.run.hide.attack;
+    if (A && A.phase === 'fight' && !o.free) { HI.turn(); if (!S.run) return { done: false, dead: true }; if (S.run.surv.needs.health <= 0) { die('bite'); return { done: false, dead: true }; } }
+    if (HI.due()) { mv.held = []; mapMenu = null; lootSt = null; HD.ui = null; return { done: false, stopped: true, attack: true }; }
+    return null;
   }
   // after each turn: hits on you, the first sight of them, notes and danger marks, phantoms, SAN at zero, death
   function after(r, o) {
@@ -727,9 +785,11 @@
     var p = here();
     if (p) { var zm = S.run.zeds.seenAt, ids = zm[p.id] = zm[p.id] || []; seen.forEach(function (z) { if (ids.indexOf(z.id) < 0) ids.push(z.id); }); if (ids.length >= 3) t.marks[p.id] = 'dangerous'; }
     FD.turn();
+    if ((S.run.surv.fx.kills || 0) > 0 && !S.run.seen.kill1) { S.run.seen.kill1 = 1; moment('First kill.'); }
     if (S.run.surv.needs.health <= 0 || S.dying) { die(S.dying || (S.lastHit ? S.lastHit : 'wounds')); return { done: false, dead: true }; }
     if (S.passOut && !o.rest) { S.passOut = false; passOut(); return { done: false }; }
     if (S.run.surv.needs.san <= 0 && !o.ctl) { loseControl(); return { done: false }; }
+    if (o.wake && o.wake(r, seen)) return { done: false, stopped: true, woke: true };
     if (o.stop && (r.hits.length || r.saw || (o.rest && r.heard === 0 && seen.some(function (z) { return !Z.unaware(z); })))) return { done: false, stopped: true };
     return null;
   }
@@ -755,11 +815,19 @@
     }
     if (S.run) { sv.needs.san = Math.max(sv.needs.san, 10); save(); }
   }
-  // death until part D: a plain screen, "You died. Day X." with New world; la.run is cleared (spec 003, Wiring)
+  // death (spec 004, 9): the life story is worked out, the best runs updated, then la.run is cleared
   function die(cause) {
     if (!S.run || S.scr === 'dead') return;
-    var day = S.run.clock.day;
-    S.dead = { day: day, cause: cause, name: S.run.surv.name };
+    var day = S.run.clock.day, t = S.run.town, where = '';
+    if (t) {
+      var p = here();
+      if (p) where = HI.isHide(t.sec, t.inside) ? 'at ' + (p.kind === 'home' ? 'home' : 'the ' + p.name.replace(/^The /, '')) : p.kind === 'home' ? 'at ' + p.name : 'in the ' + p.name.replace(/^The /, '');
+      else { var st = sec().streets, best = null; (st || []).forEach(function (q) { if (!best || Math.abs(q.y - me.y) < Math.abs(best.y - me.y)) best = q; }); where = best ? 'on ' + best.name : 'on the highway strip'; }
+    }
+    if (cause === 'fire' && !where) where = 'at home';
+    S.dead = DE.story(S.run, cause, where); S.dead.day = day; S.dead.cause = cause;
+    DE.record(S.dead);
+    U.toast('', 1);
     S.run = null; S.dying = null; S.passOut = false; S.ask = null; store.del('run');
     mapMenu = null; lootSt = null; mapNote = null;
     go('dead');
@@ -829,6 +897,7 @@
       var ins = p.inside; if (!LAT.passIn(ins, x, y)) return false;
       var di = ins.doorAt[y * ins.W + x]; if (di) { var L = ins.doors[di - 1].lock; if (L >= 0 && !t.locks[Sx.locks[L].id]) return false; }
       if (bikeAt(p, x, y)) return false;
+      if (HI.solid(t.sec, t.inside, x, y, 'me')) return false;
       return true;
     }
     if (!LAT.passOut(Sx, x, y)) return false;
@@ -862,6 +931,9 @@
     if (stepMode === 'run') {
       run0.half++;
       if (run0.half >= 2 || !runOK() && run0.half) { run0.half = 0; fx.runLeft = (fx.runLeft == null ? runMax() : fx.runLeft) - 1; if (fx.runLeft <= 0) { fx.runCool = 10; U.toast('You\'re out of breath.'); } spend(1, 4); }
+    } else if (fx.drag) {
+      // dragging a mattress: 3 minutes a step and a ring of 3 (spec 004, 2)
+      run0.half = 0; spend(3, 3);
     } else {
       run0.half = 0;
       if (fx.runCool > 0) { fx.runCool--; if (!fx.runCool) fx.runLeft = runMax(); }
@@ -1058,6 +1130,7 @@
         ask('Take the bike? You ride it between sections, and it waits where you leave it.', function () { t.bike = { sec: t.sec, place: p.id, taken: true }; U.toast('The bike is yours. Ride it from the edge of town.'); save(); }, 'Take it');
         return true;
       }
+      if (hideAct(p, ins, ax, ay)) return true;
       if (ins.spotAt[k]) { search(ins.spotAt[k] - 1); return true; }
       if (ins.doorAt[k]) { var L = ins.doors[ins.doorAt[k] - 1].lock; if (L >= 0 && !t.locks[Sx.locks[L].id]) { lockMenu(L); return true; } }
       return false;
@@ -1067,6 +1140,57 @@
     if (Sx.spotAt[k2]) { search(Sx.spotAt[k2] - 1); return true; }
     if (Sx.doorAt[k2]) { var pl = Sx.places[Sx.doorAt[k2] - 1]; if (pl.lock >= 0 && !t.locks[Sx.locks[pl.lock].id]) { lockMenu(pl.lock); return true; } }
     return false;
+  }
+
+  // ---- A in a building: a bed's mattress to take; in your hideout, a build to use, fix or strip, or the Build list
+  // for the door, window or floor you face (spec 004, 2 and mockup 11) ----
+  function mattressKey(p, fi) { return S.run.town.sec + ':' + p.id + ':' + fi; }
+  function hideAct(p, ins, ax, ay) {
+    var t = S.run.town;
+    if (HI.inHide()) {
+      var sp = HI.spot();
+      if (sp && sp.build) { buildMenu(sp.build); return true; }
+      if (sp && sp.op) {
+        var bs = HI.buildsAt(t.sec, t.inside, sp.op.id);
+        if (bs.length) { opMenu(sp, bs); return true; }
+        HD.openBuild(sp); return true;
+      }
+    }
+    // a bed: take the mattress (homes and the motel)
+    var fi = -1; ins.furn.forEach(function (f, i) { if (f.k === 'bed' && ax >= f.x && ax < f.x + (f.w || 1) && ay >= f.y && ay < f.y + (f.h || 1)) fi = i; });
+    if (fi >= 0) {
+      var mk = mattressKey(p, fi), mt = t.mattress = t.mattress || {};
+      if (mt[mk]) { U.toast('Just the frame. The mattress is gone.'); return true; }
+      ask('Take the mattress? It\'s big: 2 slots, or you drag it.', function () { if (give({ id: 'mattress', n: 1 })) { mt[mk] = 1; insideCache = {}; save(); } }, 'Take it');
+      return true;
+    }
+    if (HI.inHide()) { var sp2 = HI.spot(); if (sp2 && sp2.x != null) { HD.openBuild(sp2); return true; } }
+    return false;
+  }
+  // A at a floor build: open the crate, sleep in the bed, cook at the stove; or strip it
+  function buildMenu(b) {
+    var d = LAHO.BY[b.k], ch = [];
+    if (b.k === 'crate') { HD.openCrate(b); return; }
+    if (b.k === 'bed') ch.push({ label: 'Sleep', run: function () { S.ask = null; HD.openSleep(); } });
+    if (b.k === 'stove') {
+      var cans = bag().items.filter(function (it) { return IT[it.id].can; });
+      cans.slice(0, 3).forEach(function (it) { ch.push({ label: 'Cook the ' + IT[it.id].short.toLowerCase() + ' (15 min)', run: function () { S.ask = null; HI.cook(it); } }); });
+      if (!cans.length) ch.push({ label: 'Nothing to cook', run: function () { S.ask = null; } });
+    }
+    ch.push({ label: 'Take it apart (15 min)', run: function () { S.ask = null; HI.strip(b); } });
+    ch.push({ label: 'Leave it', no: true, run: function () { S.ask = null; } });
+    S.ask = { text: d.name + '. ' + d.text.replace('{w}', 'way in'), sel: 0, choices: ch }; mv.held = [];
+  }
+  // A at a door or window with builds on it: fix the board, reset the spikes, build more, strip one
+  function opMenu(sp, bs) {
+    var ch = [], b = bs.filter(function (q) { return q.k === 'board' || q.k === 'block'; })[0], spk = bs.filter(function (q) { return q.k === 'spikes' && q.used; })[0];
+    if (b && HI.fixable(b)) ch.push({ label: 'Fix the board (10 min, 1 nail, +15)', run: function () { S.ask = null; HI.fix(b); } });
+    if (spk) ch.push({ label: 'Reset the spikes (10 min)', run: function () { S.ask = null; HI.resetSpikes(spk); } });
+    if (HI.options(sp).length) ch.push({ label: 'Build here', run: function () { S.ask = null; HD.openBuild(sp); } });
+    bs.forEach(function (q) { ch.push({ label: 'Take down the ' + LAHO.BY[q.k].name.toLowerCase(), run: function () { S.ask = null; HI.strip(q); } }); });
+    ch.push({ label: 'Leave it', no: true, run: function () { S.ask = null; } });
+    var desc = bs.map(function (q) { return LAHO.BY[q.k].name + (q.hp != null ? ' ' + Math.round(q.hp) : ''); }).join(', ');
+    S.ask = { text: sp.op.name + ': ' + desc + '.', sel: 0, choices: ch }; mv.held = [];
   }
 
   // ---- ambient life: a stray dog, crows on the poles, litter on the wind (art-style.md, Maps are alive) ----
@@ -1105,7 +1229,8 @@
   // ---- the map screen ----
   function camFor(mw, mh) {
     // with the fight box up, you stay in the middle of the map above it (mockup 10)
-    var W = U.W, H = U.H, box = S.scr === 'map' && S.run && S.run.zeds && !lootSt && !mapMenu && FD.subject() ? 65 : 0, vh = H - TOP - box, cx, cy;
+    var W = U.W, H = U.H, hb = S.scr === 'map' && S.run && !lootSt && !mapMenu ? HD.bottom() : 0;
+    var box = hb || (S.scr === 'map' && S.run && S.run.zeds && !lootSt && !mapMenu && FD.subject() ? 65 : 0), vh = H - TOP - box, cx, cy;
     cx = mw <= W ? (mw - W) / 2 : Math.max(0, Math.min(mw - W, me.px + 8 - W / 2));
     if (mh <= vh) cy = (mh - vh) / 2 - TOP;
     else cy = Math.max(-TOP + 8, Math.min(mh - H, me.py + 8 - TOP - vh / 2));
@@ -1131,7 +1256,7 @@
     tick: function () {
       if (!S.run) return;
       lifeTick();
-      if (mapMenu || mapNote || S.ask || lootSt) return;
+      if (mapMenu || mapNote || S.ask || lootSt || HD.showing()) return;
       StudioMove.update(me, StudioMove.last(mv.held), {
         passable: function (x, y) {
           var p = here(), W0 = p ? p.inside.W : 60, H0 = p ? p.inside.H : 60;
@@ -1152,12 +1277,18 @@
       R(g, '#0c0e10', 0, 0, W, H);
       var ox, oy, cam, mw, mh;
       if (p) {
-        var key = Sx.id + p.id; if (!insideCache[key]) insideCache[key] = LA.insideMap(Sx, p);
+        // the inside, drawn once per light (day, dusk, night) and per bed stripped of its mattress (spec 004; mockup 11)
+        var phase = k < 0.05 ? 'day' : k < 0.6 ? 'dusk' : 'night', mt = t.mattress || {}, bare = '';
+        p.inside.furn.forEach(function (f, i) { if (f.k === 'bed') { f.bare = !!mt[t.sec + ':' + p.id + ':' + i]; bare += f.bare ? 1 : 0; } });
+        var key = Sx.id + p.id + phase + bare; if (!insideCache[key]) insideCache[key] = LA.interior(Sx, p, phase);
         mw = p.inside.W * T; mh = p.inside.H * T; cam = camFor(mw, mh); ox = -cam[0]; oy = -cam[1];
         g.drawImage(insideCache[key], ox, oy);
+        HD.yard(ox, oy, p, now);
+        HD.walls(ox, oy, p, now);
         var ilist = [];
         drawPiles(ox, oy, ilist);
         if (p.bike && bikeAt(p, p.bike.x, p.bike.y)) ilist.push({ y: p.bike.y * T + T, f: function () { drawBike(ox + p.bike.x * T, oy + p.bike.y * T); } });
+        HD.sprites(ilist, ox, oy, now);
         FD.sprites(ilist, ox, oy, now);
         ilist.push({ y: me.py + T + 0.5, f: function () { drawMe(ox, oy); } });
         ilist.sort(function (a, b2) { return a.y - b2.y; }).forEach(function (e) { e.f(); });
@@ -1168,12 +1299,14 @@
         drawOutside(Sx, ox, oy, now, k);
       }
       // night (spec 002, 5): dark but readable, with pools of light at the neon, your own few tiles and the flashlight
-      if (k > 0) {
+      var atk = S.run.hide && S.run.hide.attack, lit = atk && atk.power > 0 && p && HI.inHide();
+      if (k > 0 && !lit) {
         var cxp = ox + me.px + 8, cyp = oy + me.py + 4, pools = [[cxp, cyp, ((t.torch ? Math.max(6, vision()) : vision()) + 0.5) * T]], cones = [];
         if (t.flash) { var ang = { right: 0, down: Math.PI / 2, left: Math.PI, up: -Math.PI / 2 }[me.dir]; cones.push([cxp, cyp, ang, 7.5 * T, 0.42]); }
+        if (p) pools = pools.concat(HD.pools(ox, oy));
         if (!p) Sx.props.forEach(function (q) { if (q.k === 'sign') pools.push([ox + q.x * T + 8, oy + q.y * T - 50, 34]); });
         if (!p) Sx.neon.forEach(function (n, i) { if (i && Math.abs(Sx.neon[i - 1].y - n.y) < 40 && Math.abs(Sx.neon[i - 1].x - n.x) < 60) return; pools.push([ox + n.x + 20, oy + n.y + 6, 30]); });
-        StudioLight.night(g, { dark: '#0c101a', alpha: 0.84 * k, warm: '#8a7a5a', beam: '#ffecbe', pools: pools, cones: cones });
+        StudioLight.night(g, { dark: '#0c101a', alpha: (p ? 0.74 : 0.84) * k, warm: '#8a7a5a', beam: '#ffecbe', pools: pools, cones: cones });
         if (!p) {
           LA.townNeon(g, Sx, ox, oy, k > 0.5, now);
           var behind = false;
@@ -1182,23 +1315,27 @@
           if (behind) drawMe(ox, oy);
         }
       }
-      drawGlows(Sx, p, ox, oy, now, k);
+      if (!(atk && HI.inHide())) drawGlows(Sx, p, ox, oy, now, k);
       // the fight marks, over the dark at night (spec 003; mockup 10-fights)
       FD.over(ox, oy, now);
+      if (p) HD.over(ox, oy, now);
       // Nearsighted by day: past 6 tiles the world is shapes (spec 002, 5)
       if (trait('nearsighted') && k < 0.5 && !p) blurFar(ox + me.px + 8, oy + me.py + 8, 6 * T);
       if (!p) lifeFor(Sx).bits.forEach(function (b) { R(g, b.c, b.x, b.y + Math.sin(b.ph) * 3, 2, 1); });
       // the top bar card (mockup 04): face, the four bars, day, clock and season; the place on a tab under it
       var n = sv.needs;
       var hh2 = LA.hud(g, W, { portrait: portraitOf(sv, moodOf(n)), food: n.hunger, hp: n.health, rest: n.sleep, san: n.san, day: S.run.clock.day, clock: clockText(S.run.clock.min), season: S.run.season.toUpperCase(), seasonCol: { Spring: '#8aa850', Summer: '#c8a050', Fall: '#c87a3a', Winter: '#a8c4d0' }[S.run.season] });
-      g.font = F12; var tab = (p ? p.name : Sx.name).toUpperCase(), tw = g.measureText(tab).width + 8;
-      R(g, '#14181a', 3, hh2 + 1, tw, 11); R(g, '#4e5854', 3, hh2 + 11, tw, 1); U.text(tab, 7, hh2 + 1, F12, P.dim);
+      // in your hideout the tab carries the home mark; in an attack, the turn, how many are left and your weapon (mockup 12)
+      var tw = HD.tabs(hh2 + 1) - 5;
+      if (tw < 0) { g.font = F12; var tab = (p ? p.name : Sx.name).toUpperCase(); tw = g.measureText(tab).width + 8; R(g, '#14181a', 3, hh2 + 1, tw, 11); R(g, '#4e5854', 3, hh2 + 11, tw, 1); U.text(tab, 7, hh2 + 1, F12, P.dim); }
       var tx2 = tw + 5;
-      if (t.flash || t.torch) { R(g, '#14181a', tw + 5, hh2 + 1, 40, 11); U.text(t.torch ? 'TORCH LIT' : 'LIGHT ON', tw + 9, hh2 + 1, F12, P.warm); tx2 += 42; }
-      FD.tabs(hh2 + 1, tx2);
+      if ((t.flash || t.torch) && tw + 50 < W) { R(g, '#14181a', tw + 5, hh2 + 1, 40, 11); U.text(t.torch ? 'TORCH LIT' : 'LIGHT ON', tw + 9, hh2 + 1, F12, P.warm); tx2 += 42; }
+      if (!(atk && HI.inHide())) FD.tabs(hh2 + 1, tx2);
       // tap the map to walk; tap one of the dead to pick it as your target
       U.hit(0, 0, W, H, function (x, y) { var z = Z.at(Math.floor((x - ox) / T), Math.floor((y - oy + 6) / T)); if (z && Z.visible(z)) { Z.pick = z.id; return; } tapWalk(x - ox, y - oy); });
-      if (!lootSt && !mapNote && !mapMenu && !S.ask) { var bt = FD.box(); FD.grit(hh2, bt); } else FD.grit(hh2, H);
+      // a card at the bottom keeps the short notes above it (mockups 11 and 12)
+      if (!lootSt && !mapNote && !mapMenu && !S.ask && HD.draw()) { FD.grit(hh2, H - HD.bottom()); U.toastLift = HD.bottom(); }
+      else if (!lootSt && !mapNote && !mapMenu && !S.ask) { var bt = FD.box(); FD.grit(hh2, bt); } else FD.grit(hh2, H);
       if (lootSt) drawLoot();
       if (mapNote) { U.narrate(mapNote); U.hit(0, 0, W, H, function () { closeNote(); }); }
       if (mapMenu) drawMapMenu();
@@ -1207,6 +1344,8 @@
       if (mapNote) { if (k === 'a' || k === 'b' || k === 'start') closeNote(); return; }
       if (lootSt) { if (k === 'b') lootSt = null; else U.listPress(k, lootItems(), lootSt); return; }
       if (mapMenu) { mapMenuPress(k); return; }
+      if (HD.press(k)) return;
+      if (k === 'start' && S.run.hide && S.run.hide.attack && HI.inHide()) { U.toast('No time. They\'re at the boards.'); return; }
       if (k === 'start') { mapMenu = 'menu'; menuSt.sel = 0; mv.held = []; return; }
       if (k === 'select') { U.toast("No one's with you."); return; }
       if (k === 'a' && !me.mv) { act(); return; }
@@ -1215,7 +1354,7 @@
       if (k === 'l') { mv.held = []; go('bag', 'bag'); return; }
       if (k === 'r') { mv.held = []; packSeen(); go('mapscr', 'section'); return; }
     },
-    hold: function (dir, on) { if (mapMenu || mapNote || lootSt || S.ask) { mv.held = []; return; } mv.held = StudioMove.hold(mv.held, dir, on); }
+    hold: function (dir, on) { if (mapMenu || mapNote || lootSt || S.ask || HD.showing()) { mv.held = []; return; } mv.held = StudioMove.hold(mv.held, dir, on); }
   };
   function drawMe(ox, oy) {
     var sv = S.run.surv, step = StudioMove.walkFrame(me), sp = spriteOf(sv, me.dir, step), sx = ox + me.px - 1, sy = oy + me.py - 14;
@@ -1330,8 +1469,17 @@
     var out = [
       { lines: ['Party'], a: function () { mapMenu = null; go('party'); } },
       { lines: ['Notebook'], a: function () { mapMenu = null; go('notebook', 'notes'); } },
-      { lines: ['Wait'], a: function () { mapMenu = 'wait'; waitSt.sel = 0; } }
+      { lines: ['Wait'], a: function () { mapMenu = 'wait'; waitSt.sel = 0; } },
+      { lines: ['Sleep'], a: function () { mapMenu = null; HD.openSleep(); } }
     ];
+    // Claim this place, only when you can (spec 004, Wiring); Build in your hideout (mockup 11)
+    var cl = HI.canClaim();
+    if (cl && cl.ok) out.push({ lines: ['Claim this place'], a: function () {
+      mapMenu = null;
+      if (S.run.hide) ask('Leave your old hideout? Its builds stay there.', function () { HI.claim(); }, 'Move here'); else HI.claim();
+    } });
+    if (HI.inHide()) out.push({ lines: ['Build'], a: function () { mapMenu = null; var sp = HI.spot(); if (!sp || sp.build) U.toast('Face a door, a window or an open floor.'); else HD.openBuild(sp); } });
+    if (S.run.surv.fx.drag) out.push({ lines: ['Drop the mattress'], a: function () { mapMenu = null; S.run.surv.fx.drag = 0; dropItem({ id: 'mattress', n: 1 }); save(); } });
     out.push({ lines: ['Save code'], a: function () { mapMenu = 'code'; codeSt.sel = 0; } });
     out.push({ lines: ['Quit to title'], a: function () { save(); mapMenu = null; go('title'); } });
     return out;
@@ -1398,6 +1546,9 @@
   screens.notebook = BOOK.screen;
   // the Map screen (R): This section and the Road map (src/mapscreen.js; spec 002, 2 and 12)
   C.sec = sec; C.here = here; C.town = town; C.seenTile = seenTile;
+  // the hideout's parts of the Bag and the Map screen (spec 004, 1 and 3)
+  C.cookHow = function () { return HI.cookHow(); }; C.cook = function (it) { var ok = HI.cook(it); if (S.run && ok) go('map'); return ok; };
+  C.home = function () { var h = S.run && S.run.hide; return h ? { sec: h.sec, pi: h.pi } : null; };
   C.seenCount = function (id) { var b = bits(id), n = 0; for (var i = 0; i < b.length; i++) n += b[i]; return n; };
   var MAPS = LAS.mapScreen(C);
   screens.mapscr = MAPS.screen;
@@ -1509,7 +1660,8 @@
       town: town, sec: sec, here: here, darkness: darkness, pass: pass, clockText: clockText, cap: cap, used: used, give: give,
       // the part A and B checks play without the dead: no zombies are placed or added
       peace: function () { var zd = S.run.zeds || Z.fresh(); zd.peace = 1; zd.list = []; S.run.zeds = zd; save(); },
-      Z: function () { return Z; }, V: function () { return V; }, FD: function () { return FD; }, spend: spend, die: die, run0: run0, stepOK: stepOK, arrive: arrive, waitHours: waitHours, boxButton: boxButton, fightA: fightA,
+      Z: function () { return Z; }, V: function () { return V; }, FD: function () { return FD; },
+      H: function () { return HI; }, HD: function () { return HD; }, DE: function () { return DE; }, sleep: sleep, moment: moment, hideAct: hideAct, spend: spend, die: die, run0: run0, stepOK: stepOK, arrive: arrive, waitHours: waitHours, boxButton: boxButton, fightA: fightA,
       seenTile: seenTile, vision: vision, bag: function () { return BAG; }, book: function () { return BOOK; }, maps: function () { return MAPS; }, edge: edge, pileAt: pileAt, C: C,
       // the same moves the screens make, without walking every step: the checks use these to play a week fast
       act: {

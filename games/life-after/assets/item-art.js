@@ -141,6 +141,9 @@
     // ---- things you make (items.md, Crafting parts and first recipes) ----
     canalarm: function (g) { R(g, '#b8a070', 1, 5, 18, 1); [3, 9, 15].forEach(function (x, i) { R(g, '#b8a070', x + 1, 5, 1, 3 + i); can(g, MET, x, 8 + i, 4, 7); }); },
     torch: function (g) { diag(g, 3, 18, 10, 2, WOOD); vol(g, 14, 6, 4, 4, ['#d8d0b8', '#bcb59c', '#9a9480', '#74705e']); R(g, '#74705e', 11, 6, 6, 1); },
+    // spec 004's new finds: a bent sheet and a pipe offcut of metal scrap; a rolled mattress tied with cord
+    metal: function (g) { box(g, 2, 8, 12, 9, MET); R(g, MET[0], 2, 8, 12, 1); for (var i = 4; i < 13; i += 4) R(g, MET[2], i, 9, 1, 7); R(g, '#a8683a', 9, 13, 3, 2); box(g, 10, 4, 8, 4, DARK); R(g, DARK[0], 10, 4, 8, 1); R(g, DARK[3], 17, 4, 1, 4); },
+    mattress: function (g) { vol(g, 10, 11, 8, 6, ['#ece6d8', '#d2ccbe', '#b0a898', '#86806e']); for (var i = 4; i < 17; i += 3) R(g, '#b0a898', i, 8, 1, 7); R(g, '#c8503a', 6, 6, 1, 11); R(g, '#c8503a', 13, 6, 1, 11); },
     firebomb: function (g) { bottle(g, ['#a8d0a0', '#7aa878', '#5a8a5a', '#3e6a40'], ['#d8d0b8', '#bcb59c', '#9a9480', '#74705e']); R(g, '#e8c060', 7, 12, 6, 5); R(g, '#bcb59c', 9, 0, 3, 3); }
   };
   var cache = {};

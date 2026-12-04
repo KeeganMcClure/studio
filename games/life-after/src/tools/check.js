@@ -18,6 +18,10 @@
 //   6e. part C (spec 003, Done when; tools/check-c.js): one shambler easy, two a fight, four run; sneaking by day and the
 //      flashlight at night; a gunshot's reach; a bite that turns; the death screen; the fight screen at every size and
 //      SAN level (dist/fight-*.png); the tuning check, 20 bot runs per preset on 3 seeds (dist/bot-runs.txt)
+//   6f. part D (spec 004, Done when; tools/check-d.js and check-d-bots.js): claim, board, a bed and a night's sleep;
+//      the night's odds; attacks with their twists, settled in a line, and while you're away; crates and cooking; the
+//      week mark; death and the best runs; a save made mid-attack; the hideout, attack and death screens at every
+//      size (dist/hideout-*, attack-*, death-*, best-runs-*.png); the tuning check with a hideout (dist/bot-runs-d.txt)
 //   5. the contact sheet: every survivor sprite in every frame and every portrait mood, in one image
 //      (art-style.md, Animation: Keegan reviews the sheet), saved as dist/contact-sheet.png
 // Still needs a person: playing it on the phone, text and typos, the look side by side with the mockups.
@@ -252,7 +256,8 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       await page.evaluate(() => LAG._t.go('map')); await page.waitForTimeout(200);
       const got = await page.evaluate(() => ({ scr: LAG._t.scr(), name: LAG._t.S().run.surv.name, x: LAG._t.me().x, y: LAG._t.me().y, sec: LAG._t.S().run.town && LAG._t.S().run.town.sec, day: LAG._t.S().run.clock.day }));
       // a save from an older version upgrades: the town is built from its seed and the survivor wakes there (spec 002, Saves)
-      const exp = T.version === (await page.evaluate(() => LAG.VERSION)) ? (T.expect || {}) : { name: T.expect && T.expect.name, scr: 'map', sec: 'houses', day: 1 };
+      // from version 4 on, the run carries over as it was (spec 004, Wiring: an old Part C save upgrades with no hideout)
+      const exp = T.version >= 4 ? (T.expect || {}) : { name: T.expect && T.expect.name, scr: 'map', sec: 'houses', day: 1 };
       for (const k in exp) if (got[k] !== exp[k]) probs.push(`${k} is ${got[k]}, expected ${exp[k]}`);
       if (await blankCanvas(page)) probs.push('the town is blank');
     }
@@ -694,6 +699,12 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
   // 6e. part C (spec 003, Done when): fights, sneaking, a gunshot, a bite, death, the fight screen at every size and
   //     SAN level, and the tuning check's bot runs (tools/check-c.js)
   await require('./check-c.js')({ browser, fresh, report, SIZES, TEMPLATES, dist: path.join(__dirname, '..', 'dist') });
+
+  // 6f. part D (spec 004, Done when): claiming, builds, sleep, the odds, attacks and their twists, settled and away
+  //     attacks, crates, the week mark, death and best runs, a save made mid-attack, the screens against mockups 11 to 13
+  //     (tools/check-d.js); and the tuning check's bot runs with the hideout plan (tools/check-d-bots.js)
+  await require('./check-d.js')({ browser, fresh, report, SIZES, dist: path.join(__dirname, '..', 'dist') });
+  if (fs.existsSync(path.join(__dirname, 'check-d-bots.js'))) await require('./check-d-bots.js')({ browser, fresh, report, TEMPLATES, dist: path.join(__dirname, '..', 'dist') });
 
   // 7. day and night at every size, side by side: screenshots for the look check, and a readability check
   for (const [w, h] of SIZES) {

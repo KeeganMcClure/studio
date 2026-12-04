@@ -62,6 +62,8 @@
     // crafting parts
     ['wood', 'Scrap wood', 'part', 1], ['ducttape', 'Duct tape', 'part', 1], ['rope', 'Rope', 'part', 1],
     ['rags', 'Rags', 'part', 1], ['bottle', 'Glass bottle', 'part', 1], ['gasoline', 'Gasoline', 'part', 1], ['cans', 'Tin cans', 'part', 1],
+    // spec 004: metal scrap for the stove; a mattress for the real bed (2 slots, or dragged when there's no room)
+    ['metal', 'Metal scrap', 'part', 1], ['mattress', 'Mattress', 'find', 2],
     // keepsakes and 1990s finds
     ['mixtape', 'Mixtape', 'keep', 1], ['photo', 'Family photo', 'keep', 1], ['drawing', "Kid's drawing", 'keep', 1],
     ['carkeys', 'Car keys', 'keep', 1], ['cassette', 'Cassette player (Soundwave)', 'find', 1], ['boombox', 'Boombox', 'find', 2],
@@ -97,13 +99,14 @@
     pistol: 'More shots before a reload, less damage. Very loud.',
     rifleAmmo: 'For the hunting rifle.', revolverAmmo: 'For the revolver.', arrows: 'For the hunting bow.', shells: 'For the pump shotgun.', pistolAmmo: 'For the 9mm pistol.',
     flashlight: 'Light at night, in a cone in front of you.', batteriesD: 'Power for the flashlight, the radio and the boombox.', crowbar: 'Forces locks.',
-    lockpicks: 'Opens locks quietly.', hammer: 'Drives nails. Can force a lock.', nails: '4 make a nail bat. Used up.', canopener: 'Opens cans fast and quietly.', lighter: 'Lights fires, torches and cigarettes.',
+    lockpicks: 'Opens locks quietly.', hammer: 'Drives nails. Can force a lock.', nails: 'A nail bat takes 4. Each build that needs nails takes 4, and fixing a board takes 1.', canopener: 'Opens cans fast and quietly.', lighter: 'Lights fires, torches and cigarettes.',
     radio: 'A day\'s warning of weather and events.', roadmap: 'Shows the roads between sections.', fieldguide: 'Know-how for wild food and remedies.',
     rod: 'Catch fish at the lake.', snare: 'Set in the woods; check it the next day for meat.', seeds: 'Plant in a garden plot.', feed: 'Feeds hens and goats.',
     fannypack: '2 more slots.', backpack: '6 more slots.', duffel: '8 more slots, but every step takes 2 minutes.', hikingpack: '10 more slots.',
     cigarettes: 'A fast lift. A lit one can be seen at night.', whiskey: 'A big lift, but clumsy while drunk.', weed: 'A lift and calm. Trades very well.',
-    wood: 'For torches, and boarding up later.', ducttape: 'Fixes a worn weapon or tool.', rope: 'For can alarms.', rags: 'For torches, firebombs and rag bandages.',
-    bottle: 'For firebombs.', gasoline: 'For firebombs.', cans: 'For can alarms.',
+    wood: 'For torches, board-ups and the hideout\'s builds.', ducttape: 'Fixes a worn weapon or tool.', rope: 'For can alarms.', rags: 'For torches, firebombs and rag bandages.',
+    bottle: 'For firebombs.', gasoline: 'For firebombs.', cans: 'For can alarms and the can alarm build.',
+    metal: '4 make a stove at your hideout.', mattress: 'With 2 scrap wood, a real bed at your hideout.',
     mixtape: 'A cassette with a hand-written label.', photo: 'Someone\'s family, smiling.', drawing: 'A kid drew their house and the sun.',
     cassette: 'Music on the go. Runs on AA batteries.', boombox: 'Loud. Runs on D batteries.', pocketpixel: 'A handheld game. Runs on AA batteries.',
     cbradio: 'Talk to other survivors. Raiders can listen too.', camera: 'An instant photo of someone becomes a keepsake.', vhs: 'Needs a TV with power.',
