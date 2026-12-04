@@ -200,7 +200,9 @@ async function attack(m,t,o={}){
 function toBack(e){const i=Bt.queue.indexOf(e);if(i>0){Bt.queue.splice(i,1);Bt.queue.push(e)}}
 async function hurtFoe(e,d,src){
  if(e.onHurt)d=e.onHurt(e,d,src);  // a case's own damage rule (LANTERN 01's boss: a shield in its second phase)
- e.hp=Math.max(0,e.hp-d);e.flash=16;e.shk=10;floatOn(e,fillT(BL_.dmgFloat,{h:d}));if(src)e.lastHit=src;
+ // a boss with a second phase can't be killed straight through it: one big hit in phase 1 stops it at 1 HP, so its second
+ // phase (and the case's own change there) always plays (bug sweep, Dec 3, 2026)
+ e.hp=Math.max(e.phase2&&Bt.phase===1&&!e.dead?1:0,e.hp-d);e.flash=16;e.shk=10;floatOn(e,fillT(BL_.dmgFloat,{h:d}));if(src)e.lastHit=src;
  if(e.hp<=0&&!e.dead){e.dead=true;if(e.grapBy){e.grapBy.grap=null;e.grapBy=null}await bsay(fillT(BL_.eDie,{e:e.name,d:e.die||'falls'}),1000);return}
  // a boss's second phase (stand-in until Part C designs the Gleaner's phases)
  if(e.phase2&&Bt.phase===1&&e.hp<=e.mhp*(e.phase2.at||.5)){Bt.phase=2;e.ph2=true;await bsay(e.phase2.line||fillT(BL_.phase,{e:e.name}),1800);if(e.phase2.on)await e.phase2.on(e)}}  // on: the case's own change (a heal)

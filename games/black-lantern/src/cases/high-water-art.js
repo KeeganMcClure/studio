@@ -531,7 +531,19 @@ SKEETER:{bg:'#2a3426',f(L,t){const s='#e0a878',u='#8a7a4a',hat='#6a7a4a';
 WES:{bg:'#26303a',f(L,t){const s='#c98e62',u='#3a3a44',v='#e86a2a';
  body(L,u);L.r(14,50,14,14,v);L.r(36,50,14,14,v);L.r(28,46,8,4,sh(s,-30));
  ears(L,s);head(L,32,34,14,15,s);L.e(32,21,16,9,'#2a3a5a');L.r(16,22,32,5,'#2a3a5a');for(let x=17;x<47;x+=3)L.r(x,23,1,4,'#3a4a6a');
- eye(L,21,31,'#3a2418',-1);eye(L,37,31,'#3a2418',1);brows(L,'#1a1414',27,1);nose(L,s,38);shut(L,t,6)}}
+ eye(L,21,31,'#3a2418',-1);eye(L,37,31,'#3a2418',1);brows(L,'#1a1414',27,1);nose(L,s,38);shut(L,t,6)}},
+// Buck, one of the men at the signing: fifties, a red knit cap, a brown beard going grey, a grey work jacket
+BUCK:{bg:'#2a2e36',f(L,t){const s='#f0c8a8',hc='#9aa0a6',u='#4a5a6a',cap='#6a2a2a',bd='#6a4a30';
+ body(L,u);L.r(28,46,8,4,sh(s,-30));
+ ears(L,s);head(L,32,33,14,15,s);L.e(32,20,17,8,cap);L.r(14,22,36,4,sh(cap,-24));L.tex(cap,sh(cap,-18),3);
+ eye(L,21,29,'#4a5a6a',-1);eye(L,37,29,'#4a5a6a',1);brows(L,hc,25,1);nose(L,s);wrinkles(L,s);
+ L.e(32,44,12,6,bd);L.r(22,39,20,3,bd);L.tex(bd,hc,4);if(t)mouth(L,32,42,6,true);else L.r(29,42,6,1,MR)}},
+// Merle, one of the men at the signing: sixties, a green ball cap, a short beard, a brown canvas jacket
+MERLE:{bg:'#2a3028',f(L,t){const s='#ecc0a0',hc='#9aa0a6',u='#6a5a4a',cap='#4a5a3a',bd='#6a4a30';
+ body(L,u);L.r(26,46,12,5,sh(u,20));L.r(28,46,8,3,sh(s,-30));
+ ears(L,s);head(L,32,34,15,15,s);L.r(17,24,3,6,hc);L.r(44,24,3,6,hc);L.e(32,20,17,7,cap);L.r(13,23,38,3,sh(cap,-24));
+ eye(L,21,30,'#4a5a6a',-1);eye(L,37,30,'#4a5a6a',1);brows(L,hc,26,-1);nose(L,s,37);wrinkles(L,s);
+ L.e(32,45,10,5,bd);L.r(24,40,16,3,bd);L.tex(bd,sh(bd,-20),3);if(t)mouth(L,32,43,6,true);else L.r(29,43,6,1,MR)}},
 };
 const pcache={};
 function portraitCanvas(name,open){const k=name+(open?1:0);if(pcache[k])return pcache[k];

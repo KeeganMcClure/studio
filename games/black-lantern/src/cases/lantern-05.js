@@ -97,7 +97,7 @@ const TEXT={
  bait:'TOLLIVER\'S BAIT & TACKLE. LIVE BAIT · LICENSES · ICE. A plywood fish on the roof.',
  baitShut:'The bait shop\'s dark. A sign in the window: GONE OUT.',
  supper:'THE LAKEVIEW SUPPER CLUB · SINCE 1946. A relish tray on every table, they say.',
- church:'HALLEY POINT LUTHERAN. White clapboard, a steeple, a board out front: ALL WELCOME · SUNDOG DAYS PIE SOCIAL SAT.',
+ church:'HALLEY POINT CHAPEL. White clapboard, a steeple, a board out front: ALL WELCOME · SUNDOG DAYS PIE SOCIAL SAT.',
  churchShut:'Locked. The pastor\'s car isn\'t in the lot.',
  cabin:'One of the Sunset Cabins. Knotty pine and a screen door.',
  cabinShut:'Somebody else\'s cabin. A towel on the line, a radio playing the ball game.',
@@ -638,8 +638,8 @@ function buildSupper(){const N=isNight(),late=!!G.flags.late,M=room('supper','TH
  else NP.push({id:'dodie',x:8,y:5,dir:'down'},{id:'f4',x:3,y:8,dir:'up',talkAs:'summer'});
  M.npcs=folkOf(NP);return M}
 
-// ---- HALLEY POINT LUTHERAN (18 x 14) ----
-function buildChurch(){const M=room('church','HALLEY POINT LUTHERAN',18,14,'w',{alpha:.72,warm:'#fff0c8'});
+// ---- HALLEY POINT CHAPEL (18 x 14) ----
+function buildChurch(){const M=room('church','HALLEY POINT CHAPEL',18,14,'w',{alpha:.72,warm:'#fff0c8'});
  put(M,'organ',1,0,3,3,{walk:1});lookAll(M,row(1,2,3),TEXT.chOrgan);put(M,'sunwindow',7,0,4,3,{walk:1});lookAll(M,row(7,2,4),TEXT.chWindow);
  put(M,'hymnboard',5,0,1,3,{walk:1});M.O['5,2']=look(TEXT.chHymns);put(M,'studydoor',14,0,2,3,{walk:1});lookAll(M,['14,2','15,2'],TEXT.chStudy);
  put(M,'pulpit',8,3,2,1);lookAll(M,['8,3','9,3'],TEXT.chPulpit);

@@ -538,9 +538,15 @@ async function brokenBonds(m){
 }
 
 // ---- personal arc beats: after the 1st, 3rd and 5th case survived this season (Personal arcs) ----
+// Each season brings its own set of arcs (Personal arcs). An arc remembers the season it started in, so one still running
+// at a season change finishes with its own season's beats; a season whose set isn't in the game yet plays no beats, never
+// an earlier season's again (bug sweep, Dec 3, 2026). Arcs from before this have no season: they began in Season 1.
+const ARC_SETS={1:()=>HT.arcs};
+const seasonNow=()=>loadSeason().season|0||1;
+const arcSet=n=>{const f=ARC_SETS[n|0||1];return f?f():null};
 function arcOf(m){const a=m.a,main=(a.motives||[])[a.main|0];if(!main)return null;
  // a first arc counts from the season's start; a Main changed since starts its arc fresh, counting from the next case
- if(!a.arc)a.arc={m:main,beat:0,ch:[],base:0};else if(a.arc.m!==main&&!a.arc.over)a.arc={m:main,beat:0,ch:[],base:a.sc|0};
+ if(!a.arc)a.arc={m:main,beat:0,ch:[],base:0,season:seasonNow()};else if(a.arc.m!==main&&!a.arc.over)a.arc={m:main,beat:0,ch:[],base:a.sc|0,season:seasonNow()};
  return a.arc.m===main?a.arc:null}
 // who stars: the higher Bond (not broken); an arc that needs an adult skips a Kid; nobody fits: a stand-in
 function arcCast(m,A){const a=m.a,bs=bondsOf(a).filter(x=>x.s>0&&!(A.adult&&x.b.rel==='Kid')).sort((p,q)=>q.s-p.s);
@@ -550,7 +556,7 @@ function arcCast(m,A){const a=m.a,bs=bondsOf(a).filter(x=>x.s>0&&!(A.adult&&x.b.
 async function arcBeat(m){
  const a=m.a,arc=arcOf(m);if(!arc||arc.over||arc.beat>=3)return;
  const n=(a.sc|0)-(arc.base|0);if(![1,3,5].includes(n)||arc.at===n)return;arc.at=n;
- const A=HT.arcs[arc.m];if(!A)return;const cast=arcCast(m,A);castFor(m);setBg(cast.bond?HTYPE(cast.bond.rel):'home',true,'arc');
+ const A=(arcSet(arc.season)||{})[arc.m];if(!A)return;const cast=arcCast(m,A);castFor(m);setBg(cast.bond?HTYPE(cast.bond.rel):'home',true,'arc');
  if(arc.beat===0||arc.beat===1){
   const k=arc.beat===0?1:2;
   if(k===2)await hPlay(arc.ch[0]==='hold'?A.b2hold:A.b2slip,m,cast);
@@ -584,10 +590,10 @@ async function arcBad(m,A,cast){
  m.dis=m.dis||[];m.dis.push({k});await say('',fillT(BLS.DISORDERS[k].gain,{n:m.name,s:''}),{as:m.name.toUpperCase()})}
 // Shield link (field.js calls it): giving up the Main at a Breaking Point plays the short bad finale; the arc is over
 async function arcShield(m,mot){
- const a=m.a;if(!HT.arcs[mot])return;
+ const a=m.a;
  // the Main given up in an agent's first case, before the arc's first beat (bug sweep, Dec 2): the arc starts here, so its bad ending still plays
- if(!a.arc)a.arc={m:mot,beat:0,ch:[],base:0};
- if(a.arc.m!==mot||a.arc.beat>=3)return;const A=HT.arcs[mot];
+ if(!a.arc){if(!(arcSet(seasonNow())||{})[mot])return;a.arc={m:mot,beat:0,ch:[],base:0,season:seasonNow()}}
+ if(a.arc.m!==mot||a.arc.beat>=3)return;const A=(arcSet(a.arc.season)||{})[mot];if(!A)return;
  const cast=arcCast(m,A);await hPlay(A.shield,m,cast);a.arc.beat=3;a.arc.end='bad';a.arc.over=1;await arcBad(m,A,cast);await say('',fillT(HT.arcEnds,{A:m.name}),{as:m.name.toUpperCase()})}
 
 // ================= ONE AGENT'S PICK =================
@@ -654,7 +660,7 @@ async function actMot(m,r){
   const O=HT.pursueOut;await result(m,r.name,rows,x.ok?(x.crit?O.crit:O.ok):O.fail);return true}
  let which=-1;
  if(o.k==='s'){which=await choose(mots,{cancel:true,title:HW.whichSwap});if(which<0)return false;
-  if(which===(a.main|0)){const ok=await choose([HW.yes,HW.no],{cancel:true,title:fillT(HW.swapSure,{n:m.name})});if(ok!==0)return false}}
+  if(which===(a.main|0)){const ok=await choose([HW.yes,HW.no],{cancel:true,sel:1,title:fillT(HW.swapSure,{n:m.name})});if(ok!==0)return false}}
  const n=await choose(free,{cancel:true,title:HW.newMot});if(n<0)return false;
  const wasMain=which>=0&&which===(a.main|0)||!mots.length;
  if(which>=0)mots[which]=free[n];else mots.push(free[n]);a.motives=mots;
@@ -704,7 +710,7 @@ async function actTrain(m,r){
 // Sabbatical: 1–3 cases, Can't be undone, then the recruit takes the seat and the agent waits in the roster
 async function actSab(m,r){
  const n=await choose(HW.sabN,{cancel:true,title:HW.sabT});if(n<0)return false;
- const ok=await choose([HW.yes,HW.no],{cancel:true,title:fillT(HW.sabSure,{n:m.name,k:HW.sabN[n]})});if(ok!==0)return false;
+ const ok=await choose([HW.yes,HW.no],{cancel:true,sel:1,title:fillT(HW.sabSure,{n:m.name,k:HW.sabN[n]})});if(ok!==0)return false;
  castFor(m);setBg('sab');await hPlay(HT.sabIn,m);
  const i=party.indexOf(m),before=party.length;G.fs.recruit=G.fs.recruit||[];G.fs.recruit.push(m.a.prof);await offerRecruit({ask:HW.sabRecruit,late:true});
  const rec=party.length>before?party.pop():null;if(!rec){return true}
@@ -804,5 +810,5 @@ function homePress(k){
   else if(k==='b'){SCR=null;s.done(null)}else if(k==='a'){const x=all[s.sel];if(s.pay&&x.s<=1)return;SCR=null;s.done(x)}return}
  if(s.v==='back'){if(k==='left'||k==='right')s.sel=1-s.sel;
   else if(k==='a'){s.lock=1;run(async()=>{const nm=s.sel?s.r.name:firstName(s.a),o=s.sel?firstName(s.a):s.r.name;
-   const ok=await choose([HW.yes,HW.no],{cancel:true,title:fillT(HW.backSure,{n:nm,o})});s.lock=0;if(ok===0){SCR=null;s.done(s.sel)}})}}
+   const ok=await choose([HW.yes,HW.no],{cancel:true,sel:1,title:fillT(HW.backSure,{n:nm,o})});s.lock=0;if(ok===0){SCR=null;s.done(s.sel)}})}}
 }

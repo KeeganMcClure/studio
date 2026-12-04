@@ -606,7 +606,7 @@ function buildMain(){const N=isNight(),P2=ph()>=3,F=G.flags,M=blank('main','MAIN
  else if(ph()===1){
   // the crew at the doors: the brass-tag man at the towing office (the night 1 fight), Danny at the Lock Tender's, one
   // at the top of the levee steps facing the towboat; the wet footprints on the sidewalk (clue doors)
-  if(!F.check)NP.push(folk({id:'d1',x:18,y:8,dir:'up'},crewAtDoor));
+  if(!F.check)NP.push(folk({id:'d1',x:18,y:8,dir:'up',gate:true},crewAtDoor));
   NP.push(folk({id:'danny',x:25,y:8,dir:'up'},()=>said(has('drowned')?TEXT.dannyLook2:TEXT.dannyLook)),folk({id:'d3',x:24,y:14,dir:'down'},()=>said(TEXT.leveeCrew)));
   hotAll(M,['21,8','22,8','23,8'],printSpot())}
  else NP.push({id:'f3',x:30,y:8,dir:'down',talkAs:'drinker'});
@@ -753,7 +753,7 @@ function buildPilot(){const N=isNight(),M=room('pilothouse','PILOTHOUSE',12,7,'w
  put(M,'sticks',4,3,4,1);lookAll(M,row(4,3,4),TEXT.sticks);put(M,'radar',8,3);M.O['8,3']=look(TEXT.radar);put(M,'searchctl',3,3);M.O['3,3']=look(TEXT.searchlight);
  put(M,'pchair',6,4,1,1);M.O['6,4']=look(TEXT.chair);put(M,'charts',10,4);M.O['10,4']=look(TEXT.charts);
  door(M,6,6,'towboat',17,3,'down');
- M.npcs=folkOf(ph()===0?[{id:'brandt',x:2,y:4,dir:'right'}]:ph()===3?[{id:'brandt',x:6,y:5,dir:'up',talkAs:'asleep'}]:[]);
+ M.npcs=folkOf(ph()===0?[{id:'brandt',x:2,y:4,dir:'right'}]:ph()===3?[{id:'brandt',x:5,y:4,dir:'right',talkAs:'asleep'}]:[]);
  M.npcs.forEach(n=>{if(n.talkAs==='asleep')n.talk=()=>said('Lyle Brandt, asleep in the pilot\'s chair with his boots on and the radio talking. An empty pint on the console. He doesn\'t wake.')});
  return M}
 

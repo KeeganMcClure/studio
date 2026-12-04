@@ -556,7 +556,19 @@ LYDIA:{bg:'#2e2836',f(L,t){const s='#f4d0b8',hc='#d8c090',u='#8a6a8a';
 GRACE:{bg:'#24302a',f(L,t){const s='#4e2f1f',hc='#a8a8a8',u='#3a5a4a';
  body(L,u);L.r(26,46,12,6,'#e8e0d0');L.r(28,46,8,3,sh(s,-10));
  ears(L,s);head(L,32,33,14,15,s);L.e(32,20,15,6,hc);L.r(17,20,3,6,hc);L.r(44,20,3,6,hc);L.tex(hc,'#c8c8c8',3);
- eye(L,21,29,'#3a2418',-1);eye(L,37,29,'#3a2418',1);glasses(L,'#6a3a1a');brows(L,hc,25);nose(L,s);shut(L,t,6)}}
+ eye(L,21,29,'#3a2418',-1);eye(L,37,29,'#3a2418',1);glasses(L,'#6a3a1a');brows(L,hc,25);nose(L,s);shut(L,t,6)}},
+// Carl Brandt, Lydia's brother: sixties, big, grey hair cut short, a canvas barn coat with a corduroy collar
+CARL:{bg:'#2e2a22',f(L,t){const s='#ecc0a0',hc='#9aa0a6',u='#6a5a3a';
+ body(L,u);L.r(22,46,20,6,'#8a6a3a');L.r(28,46,8,3,sh(s,-30));
+ ears(L,s);head(L,32,33,16,16,s);L.e(32,19,16,6,hc);L.r(16,19,3,8,hc);L.r(45,19,3,8,hc);L.tex(hc,sh(hc,20),4);
+ eye(L,21,30,'#4a6a8a',-1);eye(L,37,30,'#4a6a8a',1);brows(L,sh(hc,-30),26,-1);nose(L,s,37);wrinkles(L,s);cheeks(L,'#e0907a');
+ if(t)mouth(L,32,43,8,true);else L.r(28,44,8,1,MR)}},
+// Wade, the younger man with the ball bat in the Brandt parlor: a red flannel shirt, a blond crew cut, stubble
+WADE:{bg:'#302424',f(L,t){const s='#e9b98f',hc='#d8b25a',u='#8a2a2a';
+ body(L,u);for(let x=18;x<46;x+=6)L.r(x,50,1,14,sh(u,-24));L.r(28,46,8,4,sh(s,-30));
+ ears(L,s);head(L,32,33,14,15,s);L.e(32,20,15,5,hc);L.r(18,20,3,5,hc);L.r(43,20,3,5,hc);L.tex(hc,sh(hc,-20),3);
+ eye(L,21,29,'#4a6a8a',-1);eye(L,37,29,'#4a6a8a',1);brows(L,sh(hc,-40),25,-1);nose(L,s);stubble(L,sh(hc,-30),14);
+ if(t)mouth(L,32,42,6,true);else L.r(29,43,6,1,MR)}},
 };
 const pcache={};
 function portraitCanvas(name,open){const k=name+(open?1:0);if(pcache[k])return pcache[k];

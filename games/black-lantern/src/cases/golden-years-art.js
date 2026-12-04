@@ -599,7 +599,15 @@ CLINT:{bg:'#3a3026',f(L,t){const s='#e0a878',hc='#4a2c1a',u='#c84a3a',hat='#e8dc
  body(L,u);L.r(28,46,8,4,sh(s,-30));L.r(20,50,8,3,'#f4f0e6');L.r(36,50,8,3,'#f4f0e6');
  ears(L,s,35);head(L,32,36,14,14,s);L.e(32,22,31,5,hat);L.r(18,6,28,16,hat);L.r(18,18,28,3,'#6a4a2a');L.r(28,6,8,3,sh(hat,-25));L.r(20,6,4,16,sh(hat,20));
  eye(L,21,32,'#3a2418',-1);eye(L,37,32,'#3a2418',1);brows(L,hc,28);nose(L,s,39);L.r(28,46,8,4,hc);L.r(26,42,12,2,hc);
- if(t)mouth(L,32,44,10,true);else{L.r(26,44,12,2,MR);L.r(27,44,10,1,WH)}}}
+ if(t)mouth(L,32,44,10,true);else{L.r(26,44,12,2,MR);L.r(27,44,10,1,WH)}}},
+// Chief Dale Pruitt, Saguaro Wells PD: fifties, a straw cowboy hat, mirrored sunglasses, a grey mustache, a tan uniform
+// shirt with a star
+'CHIEF PRUITT':{bg:'#3a3026',f(L,t){const s='#d89a6a',hc='#a8a49a',u='#c8b088',hat='#e0c890';
+ body(L,u);L.r(28,46,8,4,sh(s,-30));L.r(22,48,4,16,sh(u,-28));L.r(38,48,4,16,sh(u,-28));L.e(42,54,3,3,'#e8c84a');L.p(42,54,'#fff0a0');
+ ears(L,s,35);head(L,32,36,14,14,s);L.e(32,22,30,5,hat);L.r(19,8,26,14,hat);L.r(19,18,26,3,'#6a4a2a');L.r(29,8,6,3,sh(hat,-25));
+ L.r(19,30,11,5,'#3a4a5a');L.r(34,30,11,5,'#3a4a5a');L.r(30,31,4,1,'#3a4a5a');L.r(20,31,4,1,'#c8d8e8');L.r(35,31,4,1,'#c8d8e8');
+ brows(L,hc,28);nose(L,s,38);L.r(25,41,14,3,hc);L.r(24,43,3,2,hc);L.r(37,43,3,2,hc);
+ if(t)mouth(L,32,45,7,true);else L.r(29,46,6,1,MR)}}
 };
 const pcache={};
 function portraitCanvas(name,open){const k=name+(open?1:0);if(pcache[k])return pcache[k];
@@ -627,8 +635,9 @@ const stand={
   const sx0=mid-96,sx1=mid+96,top=fy-130;R(sx0,top,sx1-sx0,fy-top,'#e8b0a0');for(let y=top;y<fy;y+=6)R(sx0,y,sx1-sx0,1,'#c88a80');R(sx0,top,4,fy-top,'#f4f0e6');R(sx1-4,top,4,fy-top,'#f4f0e6');
   R(sx0-8,top-8,sx1-sx0+16,10,'#f4f0e6');R(sx0-8,top+1,sx1-sx0+16,2,'#c8b8a8');
   const wx=mid-70,wy=top+40,ww=140,wh=74;R(wx-4,wy-4,ww+8,wh+8,'#f4f0e6');R(wx,wy,ww,wh,'#a8a0a0');for(let y=wy;y<wy+wh;y+=5){R(wx,y,ww,1,'#8a8288');R(wx,y+1,ww,1,'#c0b8b8')}
-  R(mid-82,top+10,164,24,'#f4ecd8');R(mid-82,top+10,164,2,'#ffffff');R(mid-82,top+32,164,2,'#c8b8a0');
-  c.save();c.translate(mid,top+16);K.signText(c,'DATE SHAKES',-43,0,'#c84a6a',2);c.restore();K.signText(c,'ICE COLD · NEXT 40 MILES',mid-46,top+28,'#6a4a3a');
+  const sy=Math.max(top+10,1);  // the sign never rides above the top edge on a short screen (272 px), so its words stay whole
+  R(mid-82,sy,164,24,'#f4ecd8');R(mid-82,sy,164,2,'#ffffff');R(mid-82,sy+22,164,2,'#c8b8a0');
+  c.save();c.translate(mid,sy+6);K.signText(c,'DATE SHAKES',-43,0,'#c84a6a',2);c.restore();K.signText(c,'ICE COLD · NEXT 40 MILES',mid-46,sy+18,'#6a4a3a');
   // the bare bulb over him
   R(mid-1,top+2,2,10,'#2a2030');c.fillStyle='#fff2c8';c.beginPath();c.arc(mid,top+15,4,0,6.283);c.fill();
   c.fillStyle='rgba(255,236,190,.1)';c.beginPath();c.moveTo(mid-10,top+18);c.lineTo(mid+10,top+18);c.lineTo(mid+70,fy);c.lineTo(mid-70,fy);c.fill();
