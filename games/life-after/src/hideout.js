@@ -528,7 +528,8 @@
       if (A.power > 0) A.power--;
       var msgs = push(A);
       // the ones that got in know where you are; the one that was already inside waits until it sees you
-      var t = T0(); H.alive(A).forEach(function (z) { if (!z.still && t.inside === h.pi) { z.tx = { in: h.pi, x: C.me.x, y: C.me.y }; } });
+      // the one already inside comes for you once the rest are dealt with, so every attack ends
+      var t = T0(); H.alive(A).forEach(function (z) { if (z.still && !A.out.length) z.still = 0; if (!z.still && t.inside === h.pi) { z.tx = { in: h.pi, x: C.me.x, y: C.me.y }; } });
       if (msgs.length) C.toast(msgs[msgs.length - 1], 2200);
       H.check();
     };
