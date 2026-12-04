@@ -478,7 +478,14 @@
         if (spk) { spk.used = 1; a.hp -= 15; msgs.push('One steps on the spikes.'); if (a.hp <= 0) { gone(A, a, 'spikes'); return; } }
         if (ft) { var r0 = rec(sec, pi); r0.builds.splice(r0.builds.indexOf(ft), 1); A.fire = { op: op, turns: 5 }; C.Z.emit(8, { sec: sec, in: pi, x: o.x, y: o.y }); msgs.push('The fire trap goes up in the ' + o.name.toLowerCase() + '.'); if (A.spreads) { A.fire.spread = 3; } return; }
         if (A.fire && A.fire.op === op) return; // they won't walk into the fire
-        if (C.Z.at2(sec, pi, o.x, o.y) || C.me.x === o.x && C.me.y === o.y && H.inHide()) return; // the way's blocked
+        // you stand in the way in: the first one there grabs at you through it (half miss, then a scratch, rarely a bite)
+        if (C.me.x === o.x && C.me.y === o.y && H.inHide()) {
+          var rr = dice().next();
+          if (rr < 0.5) msgs.push('One grabs at you through the ' + o.name.toLowerCase() + ' and misses.');
+          else { var dm = C.V.hurt(rr < 0.85 ? 'scratch' : 'bite'); msgs.push('One ' + (rr < 0.85 ? 'claws' : 'bites') + ' you through the ' + o.name.toLowerCase() + '. Health -' + dm + '.'); }
+          return;
+        }
+        if (C.Z.at2(sec, pi, o.x, o.y)) return; // the way's blocked
         var z = C.Z.spawn({ sec: sec, in: pi, x: o.x, y: o.y, k: a.k, hp: a.hp, max: a.max, role: a.role, v: a.v, aw: 1, atk: 1, someone: a.someone, d: o.kind === 'win' ? 'down' : 'up', tx: { in: pi, x: C.me.x, y: C.me.y } });
         z.role = ['mail', 'nurse', 'farmer', 'cook', 'kid', 'business', 'trucker', 'church'][a.role] || 'mail';
         A.out.splice(A.out.indexOf(a), 1); A.inside.push(z.id);

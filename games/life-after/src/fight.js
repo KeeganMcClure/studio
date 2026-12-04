@@ -244,6 +244,8 @@
     function choose(z, dry) {
       var sees = seesYou(z), turn = zs().turn;
       if (sees) return { k: 'you', g: { in: T().inside, x: C.me.x, y: C.me.y }, field: true };
+      // one that got into your hideout in an attack knows where you are, and finds its way round the walls (spec 004, 6)
+      if (z.atk && z.sec === T().sec && z.in === T().inside) return { k: 'you', g: { in: T().inside, x: C.me.x, y: C.me.y }, field: true };
       if (z.heard && turn - z.hT <= 1) return { k: 'noise', g: z.heard };
       if (z.tx) return { k: 'last', g: z.tx };
       if (z.home != null && z.night) {
