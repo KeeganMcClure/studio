@@ -90,7 +90,7 @@ One item per chat, in order, biggest open decisions first. Claude ticks the item
     Done Nov 22: spec 002 (`specs/002-shared-engine-catch-up.md`), which also adds a shared seeded dice stream to `engine/`. Its build is the Shared engine catch-up item below the Development readiness list.
   - [x] Ready 3 of 5: species sheet mockup: the slice's 6 species (mouse, rat, hare, hedgehog, badger, fox), each as a map sprite, a battle back view and a portrait head part, at their heights in Art, Scale. Premade check first
     Done Nov 22: species sheet approved at v3 (`mockups/29-species-sheet-rough-v3`) and filed in the Asset Library as rushlight-sprites-species-v1.
-  - [ ] Ready 4 of 5: slice specs, one per part, each citing the bible sections it uses, with a rough mockup only where a place or screen has no art yet, and the tuning check for each fight it adds. The Developer can build each part once its spec merges
+  - [x] Ready 4 of 5: slice specs, one per part, each citing the bible sections it uses, with a rough mockup only where a place or screen has no art yet, and the tuning check for each fight it adds. The Developer can build each part once its spec merges
     - [x] Part A: new run: Pick a company, the creator for the 6 species and trades, starting kit, run seeds and the dice stream, and the move to the save keys in Tech, Saving (`rl.run`, `rl.ledger`, `rl.draft`) with a save version number
       Done Nov 22: spec 003 (`specs/003-slice-a-new-run.md`). Face parts set in Art, Faces; 33 Draft lines added to the Text Library.
     - [x] Part B: the Withy March: the 8-point cut (which points, the second town, roads and days), the region map and the coin marker, travel and rations, camp and inn, road events
@@ -101,6 +101,7 @@ One item per chat, in order, biggest open decisions first. Claude ticks the item
       Done Nov 22: spec 006 (`specs/006-slice-d-contracts.md`; two builds: D1 the rules, proved on Pell's camp; D2 the six jobs), 30 Draft text lines, and rough mockups of the four other contract sites, approved Nov 22.
     - [x] Part E: the end: the Hollow Monk's signs and den, the kill, the ledger screen, the death screen, and what a wipe carries into the next run
       Done Nov 22: spec 007 (`specs/007-slice-e-the-end.md`). The den at Lowmoor Pit, the kill and the slice's end, burial, the death and ledger screens, and the wipe; 23 Draft lines added to the Text Library.
+    Done Nov 22: all five slice specs (parts A to E, specs 003 to 007) are written and merged.
   - [x] Ready 5 of 5: Text Library sign-off: approve the rows the slice uses (all are Draft today). Drafts work as placeholders while it's built, but the slice's lines are approved before you playtest it
     Done Nov 22: you read all 631 lines and approved them as written; every row in the Text Library is now Approved.
   Done Nov 22: all five steps done. Specs 002–007 are ready for the Developer, starting with the shared engine catch-up below.

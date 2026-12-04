@@ -2,8 +2,8 @@
 // Season 2's data (spec 009, step 1; spec 027): its regular cases in queue order, then its agency cases ({id, at, finale}:
 // the number of closed regular cases that unlocks each, and which is the finale) and Big Hat's lines for each unlock and
 // the season's end, by how the finale ends. Set up the same way as seasons/season-1.js, from the secret arc in story/.
-// None of these cases is built yet: a case listed here that isn't built simply doesn't pin, and an agency case that
-// isn't built never unlocks (season.js checks the case exists).
+// Every case listed here is built. A case listed that isn't built simply doesn't pin, and an agency case that isn't
+// built never unlocks (season.js checks the case exists).
 // Season 2's board set (spec 024, step 8; spec 034 kit 27): the yellow creep's sallow cork and paper, brass pins, the
 // season pieces in order (a ticket stub, the playbill's Act I page, a yellow tatter, the Act II page, a length of yellow
 // thread, a page with its act torn off), the tatter stirring and the light dimming, the board acting wrong, and Big
@@ -16,7 +16,7 @@ const S2_BOARD=(()=>{
   pT(T.admit[0],3,2,INK,10);pT(T.admit[1],6,10,INK,10);R(25,6,4,8,BRASS);R(26,7,2,6,'#7a5a14')});pin(x+27,y+1)}};  // pinned through the stub
  const bill=(id,act,torn)=>{const h=torn?34:44;return{id,w:40,h,draw(x,y,now,turn){kDraw(x,y,40,h,(torn?3:-5)+turn,()=>{kShadow(40,h);
   R(0,0,40,h-3,D);R(1,1,38,h-5,PALE);R(1,1,38,3,SALLOW);
-  for(const [j,l] of T.bill.entries())pT(l,20-Math.round(pW(l,10)/2),7+j*8,INK,10);R(5,25,30,1,BRASS);
+  const z=T.bill.some(l=>pW(l,10)>=36)?9:10;for(const [j,l] of T.bill.entries())pT(l,20-Math.round(pW(l,z)/2),7+j*8,INK,z);  // a title too wide for the paper drops a size, both lines alikeR(5,25,30,1,BRASS);
   if(act)pT(act,20-Math.round(pW(act,10)/2),27,'#7a5a14',10);
   for(let i=0;i<10;i++){const k=(i*5+(torn?2:0))%3;R(1+i*4,h-4,4,k+1,PALE);R(1+i*4,h-4+k+1,4,1,D)}  // the torn bottom edge
   R(1,h-5,1,1,'#b8a95e');R(37,8,1,6,'#d8cc7e')});pin(x+19,y+1)}}};

@@ -550,7 +550,7 @@ const EN={
 // motivation moments.
 const HORRORS={
  draw:{id:'draw',tier:'unsettling',kind:'unnatural',label:TEXT.drawH},
- table:{id:'table',tier:'disturbing',kind:'unnatural',label:TEXT.n1H},
+ table:{id:'table',tier:'unsettling',kind:'unnatural',label:TEXT.n1H},
  book:{id:'book',tier:'disturbing',kind:'unnatural',label:TEXT.bookH},
  graves:{id:'graves',tier:'unsettling',kind:'helplessness',label:TEXT.gravesH},
  agent:{id:'agentHigh',tier:'unsettling',kind:'unnatural',label:TEXT.agentH},
@@ -566,8 +566,8 @@ const vacationUse=async m=>{const t=await uiTarget(m,{foes:true,info:e=>e.name})
 const CASE_ITEMS={
  play:{name:'The play',type:'Evidence',kind:'unnatural',pin:1,passive:1,desc:'A play bound in yellow cloth, off the Vales\' table. Folded in the back, a prospectus: HALI · A CITY ON THE LAKE.'},
  side:{name:'The torn page',type:'Evidence',kind:'unnatural',pin:1,passive:1,desc:'A page torn out of a play, a list of parts. One is underlined in yellow pencil, twice. In the margin, in a round hand: P.D.'},
- vacation:{name:'Order of Vacation',type:'Tool',kind:'ordinary',pin:1,desc:'A certified county copy: the Townsite of Hali, vacated 1902. Battle: on anything of the old town, 2d4 and it stops a round. No roll.',battleUse:vacationUse},
- horse:{name:'Biscuit',type:'Tool',kind:'ordinary',pin:1,passive:1,desc:'Ada\'s stuffed horse, one ear chewed soft. It smells like her own pillow.'}
+ vacation:{name:'Order of Vacation',noun:'the Order of Vacation',type:'Tool',kind:'ordinary',pin:1,desc:'A certified county copy: the Townsite of Hali, vacated 1902. Battle: on anything of the old town, 2d4 and it stops a round. No roll.',battleUse:vacationUse},
+ horse:{name:'Biscuit',noun:'Biscuit',type:'Tool',kind:'ordinary',pin:1,passive:1,desc:'Ada\'s stuffed horse, one ear chewed soft. It smells like her own pillow.'}
 };
 // a roamer's drop: 20% from this loot table (Where items come from, Loot): a new subdivision and a building site
 const LOOT=['energy','bandage','painkillers','coffee','roadflare'];

@@ -72,6 +72,7 @@ In build priority order. Everything is aimed at Dec 25, 2026. Challenges mode is
   Done Nov 25: all ten specs are written and merged, `specs/001` to `specs/010`.
 - [x] Quality of life (Keegan, Nov 29): the 12 small changes in Decorating, Quality of life, built from `specs/001-home-and-decorating.md` part G.
   Done Nov 30: all 12 are in: Recent, Copy colors, Another one, the Storage tab, hold to grab, Move a group, Clear room, My colors, Redo, Find Sarah, the New things dot and Bigger text.
+- [ ] How-to guide (Keegan, Dec 4): the Developer builds the Guide and first-time tips from `specs/011-guide-and-tips.md` and `mockups/guide-v1`, once the mockup is approved. See Guide.
 - [ ] Challenges mode: the challenge list, rewards and its screen mockup (built last). (Nov 25: client briefs with a twist; draft list of 14 in Play, Challenges, for Keegan's review; mockup `challenges-v1` approved Nov 26.)
 
 ### Bugs
@@ -113,6 +114,8 @@ Every screen you can see, in play order (`studio-bible/studio.md`, Screen list).
 | Action poses, batch 1 (on any home screen) | Hug, kiss, eat at the table, pet and treat a cat | `specs/006-life-mode.md` | `action-poses-v1` (approved Dec 2, 2026) |
 | Action poses, batch 2 (on any home screen) | Read, paint and seasonal craft, snack at the fridge, open a gift | `specs/006-life-mode.md` | `action-poses-v2` (approved Dec 2, 2026) |
 | Action poses, batch 3 (on any home screen) | Fill the cats' bowl, scoop the litter, Keegan's idle life | `specs/006-life-mode.md` | `action-poses-v3` (approved Dec 2, 2026) |
+| Guide | Try this next, and a short page for each of 16 topics with Try it | `specs/011-guide-and-tips.md` | `guide-v1`, states `menu`, `contents` and `page` (to approve) |
+| First-time tip (on any screen) | One short tip the first time she opens a screen | `specs/011-guide-and-tips.md` | `guide-v1`, state `tip` (to approve) |
 
 ## Overview
 
@@ -370,6 +373,14 @@ Set Nov 25, 2026 (Keegan): **client briefs with a twist.** A client wants a room
 
 - **Favorites:** she saves outfits and whole rooms as favorites to reuse in any home or mode.
 - **Camera:** a camera button saves a clean picture of a room or outfit to her phone, and she can add it to the memory book.
+
+### Guide
+
+Set Dec 4, 2026 (Keegan): help lives in the game, as a Guide plus first-time tips. Details in `specs/011-guide-and-tips.md`.
+
+- **The Guide:** a Guide row in the Start menu opens a little handbook: **Try this next** (three things she hasn't done yet) and one short page per topic, each with a picture of the real screen, a few plain steps, a tip and a Try it button that takes her there.
+- **First-time tips:** the first time she opens a screen, one short tip points at what to touch. Each shows once, never gets in the way, and a switch in the Guide turns them off or back on.
+- Nothing in the Guide is needed to play, and it never says where Keegan's notes are hidden.
 
 ## Homes and people
 

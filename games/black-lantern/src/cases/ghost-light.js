@@ -153,6 +153,7 @@ const TEXT={
  sealed204:['Room 204\'s door won\'t open. It isn\'t locked. Something\'s leaning on the other side.','Low down, behind it: scratching. Slow. And a smell like a campfire somebody put out with a hose.'],
  under204:'Room 204\'s door, shut tight. Somebody pushed a sheet of paper out under it, from inside. The scratching stops while you look at it.',
  newDoor:'A door in the wall that was never there. Hollow-core, fresh paint, still tacky. A builder\'s sticker on it. It smells like smoke.',
+ newDoorQ:'Go through the new door? It doesn\'t open back into Hale Hall. You\'d leave room 204 and walk back from wherever it comes out.',
  newDoorDo:'You open it. A gust of warm, smoky air, then October again: you\'re on the sidewalk on Main Street. Behind you, a perfectly ordinary door to the post office.',
  neighborLook:'Someone with a housewarming basket walks the stage, slow, stopping at each wing to ask if this is the right house. It smells like smoke. Its face is smooth. It came in through 204.',
  // everyday rooms
@@ -529,8 +530,8 @@ const HORRORS={
 };
 const CASE_ITEMS={
  script:{name:'The typescript',type:'Evidence',kind:'unnatural',pin:1,passive:1,desc:'Eighty-one pages of onionskin tied with a shoelace. THE LAMPLIGHTER\'S COURT, and no name under it. Warm, like it\'s been in somebody\'s lap.'},
- side:{name:'Rosa\'s page',type:'Evidence',kind:'unnatural',pin:1,passive:1,desc:'A page out of a play, older than Walter\'s typescript, a list of parts. One is underlined in yellow pencil, twice. In the margin, in pencil: Rosa.'},
- boothkey:{name:'Walter\'s key',type:'Tool',kind:'ordinary',pin:1,passive:1,desc:'A small brass key on a faded ribbon, stamped WHITLOW. Walter Brandt wore it round his neck for seventy-three years.'}
+ side:{name:'Rosa\'s page',noun:'Rosa\'s page',type:'Evidence',kind:'unnatural',pin:1,passive:1,desc:'A page out of a play, older than Walter\'s typescript, a list of parts. One is underlined in yellow pencil, twice. In the margin, in pencil: Rosa.'},
+ boothkey:{name:'Walter\'s key',noun:'Walter\'s key',type:'Tool',kind:'ordinary',pin:1,passive:1,desc:'A small brass key on a faded ribbon, stamped WHITLOW. Walter Brandt wore it round his neck for seventy-three years.'}
 };
 // a roamer's drop: 20% from this loot table (Where items come from, Loot): a college town in October
 const LOOT=['energy','painkillers','bandage','cigs','booze'];
@@ -764,7 +765,7 @@ function buildRoom(id){const B=changed(id),F=G.flags,kind={r201:'throne',r202:'g
   if(p4Shut())lookAll(M,row(4,3,4),TEXT.stair);else hotAll(M,row(4,3,4),listSpot());
   put(M,'tapestry',1,0,3,3,{walk:1});lookAll(M,row(1,2,3),TEXT.tapestry);put(M,'bust',9,4);M.O['9,4']=look(TEXT.bust);put(M,'candela',2,5);M.O['2,5']=look(TEXT.candles);
   // with an earlier case's mark: a new door in the right wall, out to Main Street
-  if(p4Open()){put(M,'newdoor',11,4,1,2,{walk:1});open(M,11,5);M.O['10,4']=look(TEXT.newDoor);M.warps['11,5']=async()=>{await said(TEXT.newDoorDo);await goTo('main',39,10,'down')}}}
+  if(p4Open()){put(M,'newdoor',11,4,1,2,{walk:1});open(M,11,5);M.O['10,4']=look(TEXT.newDoor);M.warps['11,5']=async()=>{const r=await askNotYet(TEXT.newDoorQ,TEXT.turnOpts);if(r!==0){G.dir={up:'down',down:'up',left:'right',right:'left'}[G.dir];await stepBack();return}await said(TEXT.newDoorDo);await goTo('main',39,10,'down')}}}
  shiftExits(M,id);if(B)lookAll(M,['5,7','7,7'],TEXT.cDoor);
  const NP=[];
  if(id==='r201'&&ph()===1&&!F.noraName)NP.push({id:'noraC',x:5,y:5,dir:'down',talkAs:'noraN1'});
