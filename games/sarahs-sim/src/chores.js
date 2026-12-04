@@ -129,6 +129,7 @@
   // ---------- the end ----------
   function finish(G, m) {
     var r = SS.choreRating(m.pct), life = G.mode === 'life' && !G.gig, paid = 0;
+    SS.guideDid(G, 'chore');   // Try this next (guide.js)
     var S = G.save, day = S.choreDay || (S.choreDay = {});
     if (life && day[m.id] !== today()) { paid = [0, 20, 30, 40][r]; day[m.id] = today(); S.coins = (S.coins || 0) + paid; }
     if (m.pct >= .9) { var last = S.choreDone || (S.choreDone = {}); last[m.id] = SS.now().getTime(); }

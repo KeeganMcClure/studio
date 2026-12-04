@@ -1165,7 +1165,7 @@
     hit(G, fx + 6, fy + 2, FIG_W - 12, FIG_H - 4, function (p) { var sl = slotAt(SS.outfitOf(G, m.who), p ? p.y - fy : 60); if (sl) SS.editPiece(G, sl); });
     // a swipe across the person spins them (game.js); the arrows spin a quarter turn
     var ay = Math.min(trayTop - 70, fy + 60);
-    SS.chip(8, ay, '‹', 22); hit(G, 2, ay - 6, 34, 26, function () { SS.spinStyle(G, -1); });
+    SS.chip(8, ay, '‹', 22); hit(G, 2, ay - 6, 34, 26, function () { SS.spinStyle(G, -1); }, { tip: 'style' });
     SS.chip(W - 30, ay, '›', 22); hit(G, W - 36, ay - 6, 34, 26, function () { SS.spinStyle(G, 1); });
     SS.drawTopBar(G, W);
     // the name opens the people in this home; the heart and camera (part E)

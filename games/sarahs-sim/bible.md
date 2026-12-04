@@ -72,7 +72,8 @@ In build priority order. Everything is aimed at Dec 25, 2026. Challenges mode is
   Done Nov 25: all ten specs are written and merged, `specs/001` to `specs/010`.
 - [x] Quality of life (Keegan, Nov 29): the 12 small changes in Decorating, Quality of life, built from `specs/001-home-and-decorating.md` part G.
   Done Nov 30: all 12 are in: Recent, Copy colors, Another one, the Storage tab, hold to grab, Move a group, Clear room, My colors, Redo, Find Sarah, the New things dot and Bigger text.
-- [ ] How-to guide (Keegan, Dec 4): the Developer builds the Guide and first-time tips from `specs/011-guide-and-tips.md` and `mockups/guide-v1`, once the mockup is approved. See Guide.
+- [x] How-to guide (Keegan, Dec 4): the Developer builds the Guide and first-time tips from `specs/011-guide-and-tips.md` and `mockups/guide-v1`, once the mockup is approved. See Guide.
+  Done Dec 4: the Guide row, the contents with Try this next, all 16 pages with live pictures and Try it, and a first-time tip per screen with the TIPS switch, saved in `ss.guide`.
 - [ ] Challenges mode: the challenge list, rewards and its screen mockup (built last). (Nov 25: client briefs with a twist; draft list of 14 in Play, Challenges, for Keegan's review; mockup `challenges-v1` approved Nov 26.)
 
 ### Bugs

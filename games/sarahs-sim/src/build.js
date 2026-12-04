@@ -497,7 +497,7 @@
       var tx = 4 + i * 29.2, on = t === B.tool;
       R(tx, y + 20, 27, 18, on ? P.rose : (LATER[t] ? '#f3e7da' : '#fbeedd')); R(tx, y + 37, 27, 1, on ? P.roseSh : P.trayEdge);
       c.globalAlpha = LATER[t] && !on ? .55 : 1; toolIcon(i, tx + 8, y + 23, on); c.globalAlpha = 1;
-      hit(G, tx - 1, y + 18, 29, 22, function () { SS.pickTool(G, t); });
+      hit(G, tx - 1, y + 18, 29, 22, function () { SS.pickTool(G, t); }, { tip: 'tool:' + t });
     });
     txt(NAMES[B.tool], 6, y + 43, P.ink, 6);
     var hint = LATER[B.tool] ? 'COMES IN THE NEXT PART' : B.wall ? 'MOVE IT OR ERASE IT' : HINTS[B.tool];

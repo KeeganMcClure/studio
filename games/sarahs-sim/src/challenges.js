@@ -175,7 +175,7 @@
       for (var s = 0; s < 3; s++) star(c, x + 8 + s * 11, y + ch - 9, s < rec.best, .8);
       txt(rec.best ? rec.best + '/3' : 'NEW', x + 42, y + ch - 12, rec.best ? P.ink : P.rose, 5);
       if (rec.best) ribbon(c, x + cw - 10, y + ch - 14, '#e7bb4f');
-      hit(G, x, y, cw, ch, function () { if (m.cur === idx) SS.startChallenge(G, q.id); else m.cur = idx; });
+      hit(G, x, y, cw, ch, function () { if (m.cur === idx) SS.startChallenge(G, q.id); else m.cur = idx; }, j === 0 ? { tip: 'card0' } : null);
     });
     var by = H - 26; R(c, 6, by - 2, W - 12, 22, '#fff6ea');
     SS.btn(10, by + 1, 96, 'START #' + CH[m.cur].id, true, 16, 6); hit(G, 8, by - 1, 100, 20, function () { SS.startChallenge(G, CH[m.cur].id); });

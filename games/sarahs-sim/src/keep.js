@@ -132,7 +132,7 @@
           R(tx + gw / 2 - 1, ty + 14, 3, 13, P.rose); R(tx + gw / 2 - 6, ty + 19, 13, 3, P.rose);
           txt('SAVE THIS', tx + gw / 2, ty + 34, P.rose, 5, 'center'); txt('ROOM', tx + gw / 2, ty + 42, P.rose, 5, 'center');
           if (sel) { c.strokeStyle = P.roseSh; c.lineWidth = 2; c.strokeRect(tx - 1, ty - 1, gw + 2, tileH + 2); c.lineWidth = 1; }
-          hit(tx, ty, gw, tileH, function () { m.cur = k; SS.startSaveRoom(G); });
+          hit(tx, ty, gw, tileH, function () { m.cur = k; SS.startSaveRoom(G); }); G.hits[G.hits.length - 1].tip = 'saveroom';
           return;
         }
         R(tx, ty, gw, tileH, sel ? '#fde3ea' : P.cell); if (sel) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(tx, ty, gw, tileH); c.lineWidth = 1; }

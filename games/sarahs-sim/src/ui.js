@@ -126,7 +126,7 @@
   SS.drawTray = function (G, W, H) {
     var c = G.c, st = G.trayState(), h = SS.TRAY_H[st], y = H - h;
     trayBase(W, y, h);
-    hit(G, 0, y, W, h, function () {}, { block: true });
+    hit(G, 0, y, W, h, function () {}, { block: true, tip: 'tray' });
     if (st === 'closed') { modeTabs(G, y, G.mode === 'life' ? 'TAP TO WALK' : 'CATALOG'); return y; }
     if (st === 'catalog') return catalogTray(G, W, H, y), y;
     if (st === 'build') return SS.drawBuildTray(G, W, H, y, modeTabs), y;
@@ -163,7 +163,7 @@
       SS.tabIcon(tab, tx + Math.round((bw - 13) / 2), y + 23, on);
       if (on) R(tx, y + 37, bw, 2, P.rose);
       if (!on && SS.tabHasNew(G, tab)) SS.newDot(tx + bw - 4, y + 21);
-      hit(G, tx - 1, y + 18, tw, 20, function () { T.tab = tab; T.page = 0; T.cur = 0; });
+      hit(G, tx - 1, y + 18, tw, 20, function () { T.tab = tab; T.page = 0; T.cur = 0; }, { tip: 'tab:' + tab });
     });
     var wide = T.tab === 'yseeds' || T.tab === 'ypots', per = wide ? 6 : 8, cols = wide ? 3 : 4, cw = wide ? 75 : 55;   // seeds and pots: three wider cards a row (mockups/yard-v1)
     var pages = Math.max(1, Math.ceil(list.items.length / per));
@@ -222,7 +222,7 @@
       R(sx, sy, 24, 16, '#3b2430'); R(sx + 1, sy + 1, 22, 14, c1[1]); R(sx + 1, sy + 1, 22, 5, c1[0]); R(sx + 14, sy + 9, 8, 5, c2 || c1[0]);
       var picked = (p.sw || 0) === k && !p.colors && !p.pats;
       if (picked) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx - 2, sy - 2, 28, 20); c.lineWidth = 1; R(sx + 9, sy + 6, 6, 4, '#fff'); R(sx + 10, sy + 7, 4, 2, P.rose); }
-      hit(G, sx - 2, sy - 2, 28, 20, function () { G.snapshot(); p.sw = k; delete p.colors; delete p.pats; G.changed(true); });
+      hit(G, sx - 2, sy - 2, 28, 20, function () { G.snapshot(); p.sw = k; delete p.colors; delete p.pats; G.changed(true); SS.guideDid(G, 'colors'); });
     });
     if (d.parts.length) {
       R(176, y + 34, 58, 16, P.cell); R(176, y + 49, 58, 1, P.trayEdge); R(179, y + 38, 3, 7, '#8e5a37'); R(178, y + 36, 5, 3, P.rose); R(179, y + 35, 3, 1, '#7fa7a0');
@@ -236,7 +236,7 @@
       R(bx, y + 55, 43, 28, on ? P.rose : P.cell); R(bx, y + 82, 43, 1, on ? P.roseSh : P.trayEdge); if (on) R(bx, y + 55, 43, 1, P.roseHi);
       trayIcon(c, b[1], bx + 15, y + 58, on ? '#fff' : P.ink);
       txt(b[0], bx + 21, y + 74, on ? '#fff' : P.ink, 4, 'center');
-      hit(G, bx, y + 53, 43, 31, b[2]);
+      hit(G, bx, y + 53, 43, 31, b[2], i === 0 ? { tip: 'piece' } : null);
     });
   }
   function trayIcon(c, k, x, y, col) { // 13 x 12 icons for the piece tray
@@ -253,7 +253,7 @@
     var n = d.parts.length, bw = Math.floor((228 - 4 * (n - 1)) / n);
     d.parts.forEach(function (pt, i) { SS.btn(6 + i * (bw + 4), y + 18, bw, pt[0].toUpperCase(), i === Pt.part); hit(G, 6 + i * (bw + 4), y + 16, bw, 18, function () { Pt.part = i; }); });
     var cur = (p.colors && p.colors[part[0]]) || (d.swatches[p.sw || 0] || d.swatches[0])[part[0]];
-    var paintOn = function (cc) { G.snapshot(); p.colors = p.colors || {}; d.parts.forEach(function (q) { if (!p.colors[q[0]]) p.colors[q[0]] = (d.swatches[p.sw || 0] || d.swatches[0])[q[0]]; }); p.colors[part[0]] = cc; SS.useColor(cc); G.changed(true); };
+    var paintOn = function (cc) { G.snapshot(); p.colors = p.colors || {}; d.parts.forEach(function (q) { if (!p.colors[q[0]]) p.colors[q[0]] = (d.swatches[p.sw || 0] || d.swatches[0])[q[0]]; }); p.colors[part[0]] = cc; SS.useColor(cc); G.changed(true); SS.guideDid(G, 'colors'); };
     // My colors: the last 6 she used, above the palette (spec 001, part G)
     txt('MY COLORS', 6, y + 40, P.soft, 4);
     var mine = SS.myColors(); if (!mine.length) SS.vt(SS.BIG ? 'Your colors show here.' : 'Colors you paint with show here.', 52, y + 36, P.soft, 11);   // shorter in Bigger text, so it fits (Dec 1 sweep)
@@ -326,14 +326,14 @@
       txt(it.name, bx + 17, by + (it.sub ? 3 : 7), sel ? '#fff' : P.ink, 5); if (it.sub) txt(it.sub, bx + 17, by + 11, sel ? '#fff' : P.ink, 5);
       if (it.soon) { R(bx + bw - 21, by + 1, 20, 6, sel ? '#fff' : P.honey[0]); txt('SOON', bx + bw - 11, by + 2, P.ink, 4, 'center'); }
       if (i === 0) { R(bx + bw - 10, by - 5, 12, 12, '#3b2430'); R(bx + bw - 9, by - 4, 10, 10, P.rose); txt('A', bx + bw - 7, by - 2, '#fff', 6); }
-      hit(G, bx, by, bw, 19, function () { G.doBubble(i); });
+      hit(G, bx, by, bw, 19, function () { G.doBubble(i); }, i === 0 ? { tip: 'bubble' } : null);
     });
   };
 
   // ---------- the Start menu (start-menu-v1) ----------
-  var ROWS = [['BACK TO HOME', 'home'], ['PEOPLE', 'people', 1], ['HOMES', 'homes', 1], ['FAVORITES', 'fav', 1], ['CAMERA', 'camera'], ['MEMORY BOOK', 'book', 1], ['BIGGER TEXT', 'bigtext'], ['MAKE A BACKUP', 'backup'], ['TITLE', 'title']];
+  var ROWS = [['BACK TO HOME', 'home'], ['PEOPLE', 'people', 1], ['HOMES', 'homes', 1], ['FAVORITES', 'fav', 1], ['CAMERA', 'camera'], ['MEMORY BOOK', 'book', 1], ['GUIDE', 'guide', 1], ['BIGGER TEXT', 'bigtext'], ['MAKE A BACKUP', 'backup'], ['TITLE', 'title']];
   // Sandbox adds Throw a party, before Make a backup (spec 009, part C)
-  SS.menuRows = function (G) { if (!G || G.mode !== 'sandbox') return ROWS; var r = ROWS.slice(); r.splice(6, 0, ['THROW A PARTY', 'party'], ['CHORES', 'chores', 1]); return r; };   // and Chores, for fun (spec 005, part D)
+  SS.menuRows = function (G) { if (!G || G.mode !== 'sandbox') return ROWS; var r = ROWS.slice(); r.splice(7, 0, ['THROW A PARTY', 'party'], ['CHORES', 'chores', 1]); return r; };   // and Chores, for fun (spec 005, part D)
   Object.defineProperty(SS, 'MENU_ROWS', { get: function () { return SS.menuRows(SS.G); } });
   SS.drawMenu = function (G, W, H) {
     var c = G.c, m = G.menu;
@@ -355,6 +355,7 @@
     if (m.kind === 'chalres') return SS.drawChallengeResult(G, W, H);   // the street (street.js)
     if (m.kind === 'reward') return SS.drawRewardCard(G, W, H);   // New in your catalog (rewards.js)   // a chore (chores.js)
     if (m.kind === 'chores') return SS.drawChoreList(G, W, H);
+    if (m.kind === 'guide') return SS.drawGuide(G, W, H);   // the Guide (guide.js)
     R(0, 0, W, H, 'rgba(34,18,28,.62)');   // the home dims and holds still behind the menu
     hit(G, 0, 0, W, H, function () { G.closeMenu(); });
     if (m.kind === 'start') {
