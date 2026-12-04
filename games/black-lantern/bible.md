@@ -111,7 +111,7 @@ Finished items move to `todo-archive.md` next to this file (since Nov 23, 2026),
 - [x] Reality shift tools (spec 026): map states, the exit table, the loop breaker, early scenes, lost time and garble, with the never-stranded build check, one new save step and a stand-in test case. With Season 2, after Season 1's finale
   Done Dec 2: the six shift tools work for any case, with the never-stranded check in the build, save version 16 and a stand-in test case on the Dev test season. Garbled faces aren't built yet (see the changelog).
 - [x] Season 2 agency cases and the finale (spec 027): every Season 2 agency case, built one at a time in arc order, each in a part A and a part B, on the frame from specs 014 and 015 with Season 2's additions (marks read, shift tools, Carcosa). Tick this when the season data file has them all and a Dev playtest runs from Season 2's board to its season end screen
-  Done Dec 3: LANTERN 04, LANTERN 05 and the finale are all built and in the season data file, and a playtest ran from Season 2's board through the finale to the season end screen.
+  Done Dec 3: every Season 2 agency case and the finale is built and in the season data file, and a playtest ran from Season 2's board through the finale to the season end screen.
 - [x] Still Life part A (spec 028): its maps and art, the town green and the ice palace in snow, the mill, townsfolk and the keepsake, walkable with stand-in scripts. With Season 2, after Season 1's finale
   Done Dec 2: Saint-Aurele's maps by day and night are walkable with stand-in lines: Main Street, the town green with the ice palace and its carved figures, the lane, the mill and six rooms. Seven townsfolk with talking faces, Big Hat's ski-hill ticket hut, the carnival button keepsake and Season 2's first yellow creep are in. Fights, story and endings come in part B.
 - [x] Still Life part B (spec 028): the secret case file first, then its story, fights, boss, marks and endings
@@ -136,6 +136,7 @@ Finished items move to `todo-archive.md` next to this file (since Nov 23, 2026),
   Done Dec 3: the quad, the Whitlow Theater, Hale Hall with its four changeable rooms, Main Street and the day-trip places, by day and at night; townsfolk with faces; Big Hat's booth; the keepsake program; walkable with stand-in lines. The finale area waits for part B.
 - [x] Ghost Light part B (spec 033): the secret case file first, then its story, the changing rooms, fights, boss, marks and endings
   Done Dec 3: Ghost Light plays start to finish, with its secret case file, the dorm rooms changing for real, opening night in the theater, two story fights, a tuned boss in its own finale area, its marks and all three endings.
+- [ ] Season 2 personal arcs and home scene touches (Keegan, Dec 4, 2026, from the Season 2 bug sweep; Systems → Personal arcs, Home scenes): build Season 2's nine arcs and its home scene touches from `story/` into the game, so Season 2 plays its own arc beats. They were written in Season 2 readiness 5 but never built, so Season 2 plays no arc beats yet
 
 ## Bugs
 

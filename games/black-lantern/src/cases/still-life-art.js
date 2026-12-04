@@ -463,7 +463,21 @@ ARMAND:{bg:'#2e3328',f(L,t){const s='#f0c8a0',hc='#ece8de',u='#8a2a2a',cap='#5a5
  ears(L,s);head(L,32,33,15,15,s);L.r(17,26,3,8,hc);L.r(44,26,3,8,hc);
  L.e(31,20,17,6,sh(cap,-24));L.e(30,19,16,5,cap);L.r(14,23,30,3,sh(cap,-40));L.tex(cap,sh(cap,18),4);
  eye(L,21,29,'#5a6a7a',-1);eye(L,37,29,'#5a6a7a',1);L.r(19,35,8,1,sh(s,-34));L.r(37,35,8,1,sh(s,-34));L.r(22,40,2,4,sh(s,-30));L.r(40,40,2,4,sh(s,-30));
- brows(L,hc,26,-1);nose(L,s,36);if(t)mouth(L,32,42,7,true);else L.r(28,43,8,1,MR)}}
+ brows(L,hc,26,-1);nose(L,s,36);if(t)mouth(L,32,42,7,true);else L.r(28,43,8,1,MR)}},
+// Mr. Pelletier, the neighbor out of the ice: eighties, bald with a white fringe, frost still in his eyebrows, blue lips,
+// a grey wool blanket round his shoulders
+'MR. PELLETIER':{bg:'#2a3440',f(L,t){const s='#e8c8b0',hc='#ece8de',u='#7a7a80',fr='#e6f0f8';
+ body(L,u);for(let x=10;x<56;x+=6)L.r(x,54,3,1,sh(u,-30));L.r(26,46,12,6,sh(u,20));
+ ears(L,s);head(L,32,33,15,16,s);L.e(26,22,6,3,sh(s,18));L.r(16,27,4,9,hc);L.r(44,27,4,9,hc);for(const[x,y]of[[19,26],[45,28],[22,40],[42,40],[18,33]])L.p(x,y,fr);
+ eye(L,21,29,'#7a8a9a',-1);eye(L,37,29,'#7a8a9a',1);brows(L,fr,25,-1);L.r(19,35,8,1,sh(s,-34));L.r(37,35,8,1,sh(s,-34));
+ nose(L,s,36);L.r(31,38,3,1,'#d8a0a8');
+ if(t)mouth(L,32,42,7,true);else L.r(28,43,8,1,'#5a6a9a')}},
+// One of Lucien's cutters: forties, a grey tuque, a frosted brown beard, a canvas coat with the collar up
+CUTTER:{bg:'#2a3036',f(L,t){const s='#e9b98f',b='#8a6a4a',u='#b8985a',cap='#6a6a70';
+ body(L,u);L.r(22,46,6,8,sh(u,-28));L.r(36,46,6,8,sh(u,-28));L.r(26,48,12,16,'#4a4a52');
+ ears(L,s);head(L,32,33,15,15,s);L.e(32,43,13,7,b);L.e(32,45,9,5,sh(b,-20));L.r(25,39,14,2,b);L.tex(b,'#e8eef4',7);
+ tuque(L,cap,24);eye(L,21,29,'#3a4a5a',-1);eye(L,37,29,'#3a4a5a',1);brows(L,sh(b,-30),26,2);nose(L,s,36);cold(L,s);
+ if(t)mouth(L,32,41,7,true);else L.r(28,42,8,1,MR)}}
 };
 const pcache={};
 function portraitCanvas(name,open){const k=name+(open?1:0);if(pcache[k])return pcache[k];
@@ -496,7 +510,8 @@ const hut={
   for(let i=0;i<14;i++){const t=((now/3200)+hsh(i,3,701))%1,x=wx+hsh(i,4,701)*ww,y=wy+hsh(i,5,701)*wh*.6+t*t*18;c.fillStyle=`rgba(255,255,255,${(.9*(1-t)).toFixed(2)})`;c.fillRect(Math.round(x),Math.round(y),t<.1?2:1,t<.1?2:1)}
   R(wx,wy+wh-6,ww,6,'#f4f8fc');R(wx+ww/2-1,wy,2,wh,'#2a1e16');R(wx,wy+wh/2-1,ww,2,'#2a1e16');for(let x=wx;x<wx+ww;x+=4)R(x,wy,3,2+((hsh(x,6,701)*3)|0),'#e8eef4');
   // the price board on the left: faded columns, no real prices left readable
-  const bx=mid-118,by=fy-124;R(bx,by,70,58,'#2e3a2e');R(bx+2,by+2,66,54,'#3a4a3a');K.signText(c,'LIFT TICKETS',bx+9,by+5,'#e8e2c8');
+  const bx=mid-118,by=Math.max(1,fy-124);  // never above the top edge on a short screen (272 px), so its words stay whole
+  R(bx,by,70,58,'#2e3a2e');R(bx+2,by+2,66,54,'#3a4a3a');K.signText(c,'LIFT TICKETS',bx+9,by+5,'#e8e2c8');
   for(let i=0;i<5;i++){R(bx+6,by+16+i*8,32,2,'rgba(232,226,200,.45)');R(bx+48,by+16+i*8,14,2,'rgba(232,226,200,.35)')}
   // the trail map, sun-pale
   R(bx+4,by+66,44,32,'#e8e0c8');R(bx+6,by+68,40,28,'#d8e0e4');c.strokeStyle='#5a7a5a';c.beginPath();c.moveTo(bx+10,by+94);c.lineTo(bx+26,by+70);c.lineTo(bx+42,by+94);c.stroke();
