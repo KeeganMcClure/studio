@@ -42,7 +42,8 @@ One item per chat, in order, biggest open decisions first. The Designer ticks th
   Done Dec 2, 2026: the Hammer and Nails are two items now; nails stack, the nail bat and builds use 4, a board fix uses 1, and old saves get a hammer and 12 nails.
 - [x] Build slice part C, survival and fights: needs, SAN, wounds, infection, zombies, fights, noise, sight and sneaking (`specs/003-slice-c-survival-and-fights.md`).
   Done Dec 2, 2026: zombies walk the town and hunt by sight and sound, fights play on the map as in the Fights mockup, and needs, SAN, wounds, infection and death all work. How long a run lasts still needs tuning (see the changelog).
-- [ ] Build slice part D, the hideout and the end: claiming, builds, sleep, night attacks, the death screen and best runs (`specs/004-slice-d-hideout-and-death.md`).
+- [x] Build slice part D, the hideout and the end: claiming, builds, sleep, night attacks, the death screen and best runs (`specs/004-slice-d-hideout-and-death.md`).
+  Done 2026-12-04: you can claim a building, board it up, build a bed and more, sleep, and fight off night attacks as in the Hideout and Attack mockups; death shows the life story and each preset keeps its 5 best runs. All on Dev. How often attacks come, and how long a run lasts, still need numbers from play (see the changelog).
 
 ### Bugs
 

@@ -290,6 +290,8 @@
     shedBench: [['hammer', 1], ['nails', 1.5], ['wood', 1], ['snare', 0.6], ['ducttape', 0.6], ['hatchet', 0.5]],
     gunCounter: [], pawnCase: [], axeCase: []
   };
+  // the chance of metal scrap in a spot (spec 004, 2)
+  var METAL = { workbench: 0.6, gshelf: 0.6, parts: 0.7, trunk: 0.35, shedShelf: 0.4, barnHard: 0.3 };
   // spots that can take more food if a section comes up short (spec 002, 6, How much food)
   var FOODISH = ['pantry', 'cafPantry', 'churchPantry', 'barnFood', 'gasShelf', 'truckShelf', 'backroom', 'trunk', 'cooler'];
 
@@ -318,6 +320,9 @@
       if (I[id].gun) S.gunPlaced = true;
       addItem(s.items, self.item(r, id, S));
     }
+    // metal scrap (spec 004): garages, PartsPro and car trunks, from its own dice so the rest of the loot stays the same
+    var mc = METAL[s.kind];
+    if (mc) { var rm = stream(this.seed, 'metal:' + s.id); if (rm.next() < mc) addItem(s.items, { id: 'metal', n: 1 + rm.int(3) }); }
   };
   // put an item in a list, stacking it where it can
   function addItem(list, it) {

@@ -66,6 +66,8 @@
       g.save(); g.beginPath(); g.rect(ox, oy, mapW, mapH); g.clip();
       // marks on paper discs at each place's door
       list.forEach(function (p) { var m = tt.marks[p.id]; if (!m) return; var a = at(p.door.x, p.door.y); LAM.disc(g, m, a[0] + 2, a[1] - 2); });
+      // your hideout: a small home mark over its door (spec 004, 1)
+      var hm = C.home && C.home(); if (hm && hm.sec === tt.sec) { var hp = C.sec().places[hm.pi]; if (hp) { var ah = at(hp.door.x, hp.door.y); R(g, '#ece6d8', ah[0] - 7, ah[1] - 15, 12, 10); LA.hb.homeMark(g, ah[0] - 6, ah[1] - 14, P.markR); } } 
       // the picked place, edged in cyan
       if (pick) { var o = outline(pick), a0 = at(o.x, o.y); g.strokeStyle = P.cyan; g.lineWidth = 2; g.strokeRect(a0[0] - 2, a0[1] - 2, o.w * T + 4, o.h * T + 4); }
       // names on taped paper tags, for everything but homes; a tag never covers another

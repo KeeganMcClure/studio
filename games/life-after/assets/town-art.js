@@ -5,7 +5,7 @@
 //                             Also fills S.neon with the signs that glow at night (drawn again on top of the dark).
 //   LA.townProp(g, S, p, sx, sy, now, o)   one prop (tree, car, sign, pump ...) with its foot at screen sx, sy
 //   LA.townNeon(g, S, ox, oy, now, on)     the neon on buildings, lit at night, dead by day
-//   LA.insideMap(S, place)    a canvas of a place's inside map
+//   LA.insideMap(S, place)    a canvas of a place's inside map (parts B and C; part D draws insides with assets/interior.js)
 //   LA.crow(g, x, y, f), LA.dog(g, x, y, flip, f)   the things that move
 (function () {
   var P = LA.P, R = LA.R, px = LA.px, vol = LA.vol, box = LA.box, mk = LA.mk, shadow = LA.shadow, ramp = LA.ramp, mix = LA.mix;
@@ -524,4 +524,6 @@
       default: box(g, X + 1, Y + 1, W - 2, H - 2, METAL);
     }
   }
+  // shared with assets/interior.js (spec 004): the shop, school and church furniture and the plain floors
+  LA.inFurn = furn; LA.inFloor = floorTile; LA.hsh = hsh;
 })();

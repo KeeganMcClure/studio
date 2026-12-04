@@ -113,7 +113,8 @@
   U.drawToast = function (now) {
     if (!note || now > note.until) { note = null; return; }
     var g = U.g; g.font = F16;
-    var lines = LA.wrap(g, note.t, U.W - 28), h = 8 + lines.length * 13, y = U.H - h - 18;
+    var lines = LA.wrap(g, note.t, U.W - 28), h = 8 + lines.length * 13, y = U.H - h - 18 - (U.toastLift || 0);
+    U.toastLift = 0;
     R(g, 'rgba(0,0,0,.4)', 8, y + 2, U.W - 14, h); R(g, '#101416', 6, y, U.W - 12, h); R(g, P.line, 6, y, U.W - 12, 1); R(g, P.line, 6, y, 1, h);
     R(g, '#4e5854', 6, y + h - 1, U.W - 12, 1); R(g, '#4e5854', U.W - 7, y, 1, h);
     lines.forEach(function (l, i) { U.text(l, 12, y + 3 + i * 13, F16, P.text); });

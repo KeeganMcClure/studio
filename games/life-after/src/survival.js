@@ -79,7 +79,8 @@
       if (rest === 'sleep') n.sleep = Math.min(100, n.sleep + 12.5 * min / 60);
       else n.sleep = Math.max(0, n.sleep - SLEEP[run().preset] * older * (sick ? 1.5 : 1) * min / 60);
       // healing comes only from rest: a full night about 10 (Part D), waiting half as much
-      if (rest) n.health = Math.min(100, n.health + HEAL_NIGHT[run().preset] / 480 * min * (rest === 'sleep' ? 1 : 0.5));
+      // a real bed heals half again as much, sleeping rough half (spec 004, 4)
+      if (rest) n.health = Math.min(100, n.health + HEAL_NIGHT[run().preset] / 480 * min * (rest === 'sleep' ? (C.healK ? C.healK() : 1) : 0.5));
       // starving: 2 health an hour
       if (n.hunger <= 0) n.health -= 2 * min / 60;
       // wounds: a cut bleeds until bound; an infected wound drains; healing timers run

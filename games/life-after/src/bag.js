@@ -28,6 +28,7 @@
       (function (i) { U.hit(tx, 0, w, 21, function () { if (i < on && l) l(); else if (i > on && r) r(); }); })(i);
       tx += w + 6;
     });
+    if (!C.run) return;
     var run = C.run(), cl = 'Clock stopped · Day ' + run.clock.day + ' · ' + C.clockText(run.clock.min);
     U.center(cl, 23, F12, P.dim);
   };
@@ -227,6 +228,8 @@
     rules.actions = function (it) {
       var d = IT[it.id], out = [];
       if (d.food) out.push(['EAT', rules.eat]);
+      // a can eaten warm, on a stove, a lit torch for the line cook, or an open fire (spec 004, 3)
+      if (d.can && C.cookHow && C.cookHow()) out.push(['COOK', function (it) { return C.cook(it); }]);
       var ut = C.useText ? C.useText(it) : d.kind === 'med' ? 'USE' : null;
       if (ut) out.push([ut, rules.use]);
       if (d.gun && C.count(d.ammo) && (it.ld || 0) < (C.shots ? C.shots(it.id) : 0)) out.push(['RELOAD', rules.reload]);
