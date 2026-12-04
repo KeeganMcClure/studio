@@ -110,20 +110,32 @@ Finished items move to `todo-archive.md` next to this file (since Nov 23, 2026),
   Done Dec 2: cases can now list the marks they leave and the marks they read. A closed case's marks show on the board as a red string to each card that reads them, with a TIED TO line, and a clue or item they bring along shows a red thread in the Case file. Saves keep the season's marks, and the build check catches a case reading a mark nobody sets.
 - [x] Reality shift tools (spec 026): map states, the exit table, the loop breaker, early scenes, lost time and garble, with the never-stranded build check, one new save step and a stand-in test case. With Season 2, after Season 1's finale
   Done Dec 2: the six shift tools work for any case, with the never-stranded check in the build, save version 16 and a stand-in test case on the Dev test season. Garbled faces aren't built yet (see the changelog).
-- [ ] Season 2 agency cases and the finale (spec 027): every Season 2 agency case, built one at a time in arc order, each in a part A and a part B, on the frame from specs 014 and 015 with Season 2's additions (marks read, shift tools, Carcosa). Tick this when the season data file has them all and a Dev playtest runs from Season 2's board to its season end screen
+- [x] Season 2 agency cases and the finale (spec 027): every Season 2 agency case, built one at a time in arc order, each in a part A and a part B, on the frame from specs 014 and 015 with Season 2's additions (marks read, shift tools, Carcosa). Tick this when the season data file has them all and a Dev playtest runs from Season 2's board to its season end screen
+  Done Dec 3: LANTERN 04, LANTERN 05 and the finale are all built and in the season data file, and a playtest ran from Season 2's board through the finale to the season end screen.
 - [x] Still Life part A (spec 028): its maps and art, the town green and the ice palace in snow, the mill, townsfolk and the keepsake, walkable with stand-in scripts. With Season 2, after Season 1's finale
   Done Dec 2: Saint-Aurele's maps by day and night are walkable with stand-in lines: Main Street, the town green with the ice palace and its carved figures, the lane, the mill and six rooms. Seven townsfolk with talking faces, Big Hat's ski-hill ticket hut, the carnival button keepsake and Season 2's first yellow creep are in. Fights, story and endings come in part B.
-- [ ] Still Life part B (spec 028): the secret case file first, then its story, fights, boss, marks and endings
-- [ ] Sunrise Service part A (spec 029): its maps and art, Little Zion and the other church behind its back door, the graveyard and the crossroads in spring, townsfolk and the keepsake, walkable with stand-in scripts and the door working both ways. With Season 2, after Season 1's finale
-- [ ] Sunrise Service part B (spec 029): the secret case file first, then its story, the door, fights, boss, marks and endings
-- [ ] Golden Years part A (spec 030): its maps and art, Desert Rose and its hall with each room's past-room state, the courtyard and the town, townsfolk, residents and the keepsake, walkable with stand-in scripts. With Season 2, after Season 1's finale
-- [ ] Golden Years part B (spec 030): the secret case file first, then its story, the changing rooms, fights, boss, marks and endings
-- [ ] High Water part A (spec 031): its maps and art, the lock and dam full and drained, the river, Main Street under the bluff, the towboat, townsfolk and the keepsake, walkable with stand-in scripts. With Season 2, after Season 1's finale
-- [ ] High Water part B (spec 031): the secret case file first, then its story, fights, boss, marks and endings
-- [ ] Phase Four part A (spec 032): its maps and art, Brightwater's streets and houses, the model home, Phase 4's frames and the house on it, the smoke haze, townsfolk and the keepsake, walkable with stand-in scripts and every wrong door working both ways. With Season 2, after Season 1's finale
-- [ ] Phase Four part B (spec 032): the secret case file first, then its story, the doors, fights, boss, marks and endings
-- [ ] Ghost Light part A (spec 033): its maps and art, the quad, the Whitlow Theater, Hale Hall with each room's changed state, Main Street, townsfolk and the keepsake, walkable with stand-in scripts. With Season 2, after Season 1's finale
-- [ ] Ghost Light part B (spec 033): the secret case file first, then its story, the changing rooms, fights, boss, marks and endings
+- [x] Still Life part B (spec 028): the secret case file first, then its story, fights, boss, marks and endings
+  Done Dec 3: Still Life plays start to finish: its secret case file, the story over two days and two nights, Big Hat's deduction call, two story fights and the boss with its tuning check, battle art, its marks and its clean, costly and worst endings.
+- [x] Sunrise Service part A (spec 029): its maps and art, Little Zion and the other church behind its back door, the graveyard and the crossroads in spring, townsfolk and the keepsake, walkable with stand-in scripts and the door working both ways. With Season 2, after Season 1's finale
+  Done Dec 3: Bellwether's crossroads, Little Zion, the graveyard, the church rooms, the other church, the Moss place and the parsonage are drawn and walkable by day and night, with the townsfolk, Big Hat's fireworks stand, the bulletin keepsake and the back door working both ways.
+- [x] Sunrise Service part B (spec 029): the secret case file first, then its story, the door, fights, boss, marks and endings
+  Done Dec 3: Sunrise Service plays start to finish, with its secret case file, the door working both ways in every state, two story fights, the last night's roamers, a tuned boss, its marks and all three endings.
+- [x] Golden Years part A (spec 030): its maps and art, Desert Rose and its hall with each room's past-room state, the courtyard and the town, townsfolk, residents and the keepsake, walkable with stand-in scripts. With Season 2, after Season 1's finale
+  Done Dec 3: Saguaro Wells, Desert Rose's lobby, office, dining room and memory-care hall, its eight residents' rooms (four with a past-room state), the courtyard and the west side are drawn and walkable by day and night, with the townsfolk and residents, Big Hat's date-shake stand and the recipe card keepsake.
+- [x] Golden Years part B (spec 030): the secret case file first, then its story, the changing rooms, fights, boss, marks and endings
+  Done Dec 3: Golden Years plays start to finish, two days and two nights, with its clues, the deduction call, the rooms changing for real, the wrong door working both ways, two story fights, a danger zone on the hall, the boss, every ending, its marks and the debrief.
+- [x] High Water part A (spec 031): its maps and art, the lock and dam full and drained, the river, Main Street under the bluff, the towboat, townsfolk and the keepsake, walkable with stand-in scripts. With Season 2, after Season 1's finale
+  Done Dec 3: Port Gideon's Main Street under the bluff, the lock and dam (full by day, drained at night), the river, the towboat and its galley and pilothouse, the grain elevator, the bar, the Varga house and the control house are drawn and walkable by day and night, with the townsfolk, the boat-ramp briefing and the coaster keepsake.
+- [x] High Water part B (spec 031): the secret case file first, then its story, fights, boss, marks and endings
+  Done Dec 3: High Water plays start to finish, with its secret case file, both nights at the lock, two story fights, the last night's roamers, a tuned boss in its own finale area, its marks and all three endings.
+- [x] Phase Four part A (spec 032): its maps and art, Brightwater's streets and houses, the model home, Phase 4's frames and the house on it, the smoke haze, townsfolk and the keepsake, walkable with stand-in scripts and every wrong door working both ways. With Season 2, after Season 1's finale
+  Done Dec 3: Brightwater Meadows' streets and houses, the model home, Phase 4's frames and the house on it, four family homes and the county records office are drawn and walkable by day and night under the smoke haze, with the townsfolk, Big Hat's motorhome briefing, the survey-flag keepsake and every wrong door working both ways.
+- [x] Phase Four part B (spec 032): the secret case file first, then its story, the doors, fights, boss, marks and endings
+  Done Dec 3: the secret case file is written and the case plays start to finish, with its real doors, four kinds of fight, the boss, its marks and three endings.
+- [x] Ghost Light part A (spec 033): its maps and art, the quad, the Whitlow Theater, Hale Hall with each room's changed state, Main Street, townsfolk and the keepsake, walkable with stand-in scripts. With Season 2, after Season 1's finale
+  Done Dec 3: the quad, the Whitlow Theater, Hale Hall with its four changeable rooms, Main Street and the day-trip places, by day and at night; townsfolk with faces; Big Hat's booth; the keepsake program; walkable with stand-in lines. The finale area waits for part B.
+- [x] Ghost Light part B (spec 033): the secret case file first, then its story, the changing rooms, fights, boss, marks and endings
+  Done Dec 3: Ghost Light plays start to finish, with its secret case file, the dorm rooms changing for real, opening night in the theater, two story fights, a tuned boss in its own finale area, its marks and all three endings.
 
 ## Bugs
 
@@ -321,10 +333,56 @@ Generic and seasonal art comes from the cross-game [Shared Shelf](https://claude
 | `shared-props-torchline-v1` | Carnival torch on a pole, lit or out, in a row (winter carnival) |
 | `shared-props-frozenfountain-v1` | Frozen fountain (winter) |
 | `shared-props-steeple-v1` | Steeple: wood, brick or stone |
+| `shared-tiles-church-v1` | Small church front, day or lit for an evening service |
+| `shared-props-pews-v1` | Pews, any length, and an aisle runner |
+| `shared-props-pulpit-v1` | Pulpit |
+| `shared-props-headstones-v1` | Headstones: round, flat, cross, old; a stone wall corner |
+| `shared-props-irongate-v1` | Iron graveyard gate, shut or open |
+| `shared-props-dogwood-v1` | Dogwood in bloom, two sizes (spring) |
+| `shared-props-redbud-v1` | Redbud in bloom, two sizes (spring) |
+| `shared-tiles-gravel-v1` | Desert gravel yard and stone edging (desert) |
+| `shared-props-saguaro-v1` | Saguaro, one arm or three, and in bloom (desert) |
+| `shared-props-paloverde-v1` | Palo verde, two sizes (desert) |
+| `shared-tiles-stucco-v1` | Stucco wall, flat parapet or clay tile edge (desert) |
+| `shared-props-golfcart-v1` | Golf cart, side and front, any color (desert) |
+| `shared-props-handrail-v1` | Hall handrail, any length, gaps for doors (care home) |
+| `shared-props-nursestation-v1` | Nurses' station and call board (care home) |
+| `shared-props-lounge-v1` | TV lounge: armchairs, side table, wall TV (care home) |
+| `shared-tiles-river-v1` | River water (calm, high or fast), its bank and the moving current (river) |
+| `shared-tiles-levee-v1` | Levee with riprap, steps and a flood gauge (river) |
+| `shared-tiles-lockwall-v1` | Lock wall and chamber, full or drained (river) |
+| `shared-props-damgate-v1` | Dam gate bay, shut or open (river) |
+| `shared-props-towboat-v1` | Towboat, no name, lit with a searchlight (river) |
+| `shared-props-barge-v1` | Barge: covered, open and loaded, or empty (river) |
+| `shared-effects-waterfog-v1` | Fog that lies on the water only (river) |
+| `shared-tiles-sod-v1` | Fresh sod, dry hillside and dry hills (new subdivision) |
+| `shared-tiles-tracthouse-v1` | Tract house, four floor plans (new subdivision) |
+| `shared-props-stakedtree-v1` | Staked young street tree (new subdivision) |
+| `shared-tiles-framing-v1` | House under construction: slab, frame, wrap (new subdivision) |
+| `shared-props-buildsite-v1` | Lumber, portable toilet, sawhorse, safety fence (new subdivision) |
+| `shared-props-mailkiosk-v1` | Cluster mailbox kiosk (new subdivision) |
+| `shared-props-surveyflag-v1` | Survey stakes with flags (new subdivision) |
+| `shared-effects-smokehaze-v1` | Wildfire smoke haze and smoky sky (new subdivision) |
+| `shared-tiles-brickhall-v1` | College hall, brick, two or three stories (campus and theater) |
+| `shared-tiles-stage-v1` | Stage boards, the apron with footlights, the side edge (campus and theater) |
+| `shared-props-curtain-v1` | Stage curtain, open or shut, and side legs (campus and theater) |
+| `shared-props-ghostlight-v1` | Ghost light, lit or out (campus and theater) |
+| `shared-props-theaterseats-v1` | Theater seats, from the house or the stage (campus and theater) |
+| `shared-tiles-dormhall-v1` | Dorm hallway: carpet, bulletin board, fire door (campus and theater) |
 
 Added Nov 23, 2026 for Good Manners (spec 012): the 25 pieces above from `shared-tiles-summergrass-v1` down, with six new palette slots (leaf, dry, sodium, asphalt, lino, carpet). The Shelf page is at version 1795453242-e9c0, 48 pieces.
 
 Added Dec 2, 2026 for Still Life (spec 028 part A): the 5 pieces above from `shared-tiles-icewall-v1` down. `shelf.js` is at Shelf version 1796252135-728d.
+
+Added Dec 3, 2026 for Sunrise Service (spec 029 part A; spec 034 kits 18 and 19): the 7 pieces above from `shared-tiles-church-v1` down. `shelf.js` is at Shelf version 1796258316-bb28.
+
+Added Dec 3, 2026 for Golden Years (spec 030 part A; spec 034 kits 20 and 21): the 8 pieces above from `shared-tiles-gravel-v1` down. `shelf.js` is at Shelf version 1796262233-e6aa, 122 pieces.
+
+Added Dec 3, 2026 for High Water (spec 031 part A; spec 034 kit 22): the 7 pieces above from `shared-tiles-river-v1` down. `shelf.js` is at Shelf version 1796265853-1720, 129 pieces.
+
+Added Dec 3, 2026 for Phase Four (spec 032 part A; spec 034 kit 23): the 8 pieces above from `shared-tiles-sod-v1` down, with three new palette slots (sod, smoke, flag). `shelf.js` is at Shelf version 1796269111-8609, 137 pieces.
+
+Added Dec 3, 2026 for Ghost Light (spec 033 part A; spec 034 kit 24): the 6 pieces above from `shared-tiles-brickhall-v1` down. `shelf.js` is at Shelf version 1796271524-fad8, 143 pieces.
 
 Not used: `shared-ui-shell-v1` and `shared-ui-dialog-v1` (Rushlight's). Black Lantern keeps its own GBA shell (Tech, Screen and controls) and Lantern Bust dialog box (Faces and sprites).
 

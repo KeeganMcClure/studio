@@ -318,9 +318,10 @@ async function checkBoard(page, name, save, inCase, from) {
   const pause = ms => page.waitForTimeout(ms);
   let s = await season(), before = 0;
   if (name !== 'damaged saves' || s) {
-    // saves from the Dev build's test season (spec 009) hold only its stand-in cases; every other save has Still Harvest
-    const test = !!(s && s.cases && Object.keys(s.cases).some(k => /^test-/.test(k)));
-    if (!s || !s.cases || (!s.cases['still-harvest'] && !test)) return ['no season save with Still Harvest after upgrading'];
+    // saves from the Dev build's test season (spec 009) hold only its stand-in cases, and a Season 2 save (Still Life's,
+    // Dec 2, 2026) holds Season 2's cases; every other save has Still Harvest
+    const test = !!(s && s.cases && Object.keys(s.cases).some(k => /^test-/.test(k))), later = !!(s && (s.season | 0) > 1);
+    if (!s || !s.cases || (!s.cases['still-harvest'] && !test && !later)) return ['no season save with Still Harvest after upgrading'];
     if (test && (!Array.isArray(s.agency) || !Array.isArray(s.past) || !Array.isArray(s.carried) || typeof s.ended !== 'boolean')) problems.push('a season save is missing agency, past, carried or ended');
     if (from < 4 && (s.cases['still-harvest'].state !== 'open' || s.closed !== 0)) problems.push('an upgraded old save should have Still Harvest open and CLOSED 0');
     before = s.closed;

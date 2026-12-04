@@ -169,6 +169,150 @@ const BOSSES = {
       F.woke = {}; F.taken = null; F.circle = 1; F.lucien = 'safe';
       G.clues = G.clues.filter(c => c.id !== 'ebooth'); if (s.ebooth) G.clues.push({ id: 'ebooth', text: '' }); G.fs.ident = []; goMap('radials', 11, 12, 'up'); },
   },
+  // Still Life (spec 028 part B): its weakening choices are Lucien reached (−8 HP, no phase-2 heal), the spring's sluice
+  // shut (−8 HP, no phase-2 heal) and Mr. Pelletier out of the ice before the fight (−6 HP, and nobody for it to call in).
+  // How Phase Four ended moves it a step (6 HP) either way ("phase clean", "phase worst"). The program seen on night 1
+  // makes Identify free. "all" makes every choice. It's a Season 2 case, so prep pins it in the board's first spot.
+  guest: {
+    case: 'still-life',
+    entry: 'slBoss',  // still-life.js: bossFight without the ending
+    prep: () => { const s = loadSeason(); s.cases['still-life'] = { file: 7, state: 'open', ending: null }; s.slots = s.slots || [null, null, null, null, null, null]; s.slots[0] = 'still-life'; store.set(seasonKey(), s); },
+    scenarios: [
+      { label: 'none' },
+      { label: 'reached', reached: 1 },
+      { label: 'shut', shut: 1 },
+      { label: 'pelletier out', pell: 1 },
+      { label: 'phase clean', phase: 'clean' },
+      { label: 'phase worst', phase: 'worst' },
+      { label: 'all', reached: 1, shut: 1, pell: 1, hall: 1 },
+      { label: 'all, phase clean', reached: 1, shut: 1, pell: 1, hall: 1, phase: 'clean' },
+    ],
+    setup: s => { const F = G.flags; F.ph = 3; F.boss = 0; F.reached = s.reached ? 1 : 0; F.shut = s.shut ? 1 : 0; F.pellOut = s.pell ? 1 : 0; F.pellLost = 0; F.hall = 1; F.lateAt = 0; F.side = 'taken';
+      G.clues = G.clues.filter(c => c.id !== 'hall'); if (s.hall) G.clues.push({ id: 'hall', text: '' }); G.fs.ident = [];
+      const S = loadSeason(); S.marks = (S.marks || []).filter(m => m.by !== 'phase-four'); delete S.cases['phase-four'];
+      if (s.phase) { S.marks.push({ id: 's2-phase-four.end-' + s.phase, by: 'phase-four' }); S.cases['phase-four'] = { file: 11, state: 'closed', ending: s.phase }; }
+      store.set(seasonKey(), S); goMap('palacein', 10, 8, 'up'); },
+  },
+  // Sunrise Service (spec 029 part B): its weakening choices are the pastor reached (−8 HP, no phase-2 heal), the
+  // tunebook out of his hands (−8 HP, no phase-2 heal) and Caleb out before the fight (−6 HP; still inside, he's lost from
+  // round 7). How Ghost Light ended moves it a step (6 HP) either way ("ghost clean", "ghost worst"). The church roll makes
+  // Identify free. "all" makes every choice. A Season 2 case, so prep pins it in the board's second spot.
+  precentor: {
+    case: 'sunrise-service',
+    entry: 'ssBoss',  // sunrise-service.js: bossFight without the ending
+    prep: () => { const s = loadSeason(); s.cases['sunrise-service'] = { file: 8, state: 'open', ending: null }; s.slots = s.slots || [null, null, null, null, null, null]; s.slots[1] = 'sunrise-service'; store.set(seasonKey(), s); },
+    scenarios: [
+      { label: 'none' },
+      { label: 'reached', reached: 1 },
+      { label: 'book', book: 1 },
+      { label: 'caleb out', caleb: 1 },
+      { label: 'ghost clean', ghost: 'clean' },
+      { label: 'ghost worst', ghost: 'worst' },
+      { label: 'all', reached: 1, book: 1, caleb: 1, roll: 1 },
+      { label: 'all, ghost clean', reached: 1, book: 1, caleb: 1, roll: 1, ghost: 'clean' },
+    ],
+    setup: s => { const F = G.flags; F.ph = 3; F.boss = 0; F.reached = s.reached ? 1 : 0; F.book = s.book ? 1 : 0; F.calebOut = s.caleb ? 1 : 0; F.calebLost = 0; F.lateAt = 0; F.side = 'taken'; F.deduce = 'half';
+      G.clues = G.clues.filter(c => c.id !== 'roll'); if (s.roll) G.clues.push({ id: 'roll', text: '' }); G.fs.ident = [];
+      const S = loadSeason(); S.marks = (S.marks || []).filter(m => m.by !== 'ghost-light'); delete S.cases['ghost-light'];
+      if (s.ghost) { S.marks.push({ id: 's2-ghost-light.end-' + s.ghost, by: 'ghost-light' }); S.cases['ghost-light'] = { file: 9, state: 'closed', ending: s.ghost }; }
+      store.set(seasonKey(), S); goMap('oldridge', 10, 8, 'up'); },
+  },
+  // Golden Years (spec 030 part B): its weakening choices are the residents' things given back (−7 HP, no phase-2 heal),
+  // the book off the hall (−7 HP, no phase-2 heal) and Edna back inside before the fight (−6 HP, and nobody for it to
+  // call). How Still Life ended moves it a step (6 HP) either way. The suitcase, the fountain
+  // or the right deduction make Identify free. "all" makes every choice. Prep pins it in the board's third spot.
+  visitor: {
+    case: 'golden-years',
+    entry: 'gyBoss',  // golden-years.js: bossFight without the ending
+    prep: () => { const s = loadSeason(); s.cases['golden-years'] = { file: 9, state: 'open', ending: null }; s.slots = s.slots || [null, null, null, null, null, null]; s.slots[2] = 'golden-years'; store.set(seasonKey(), s); },
+    scenarios: [
+      { label: 'none' },
+      { label: 'returned', returned: 1 },
+      { label: 'book', book: 1 },
+      { label: 'edna in', edna: 1 },
+      { label: 'still life clean', sl: 'clean' },
+      { label: 'still life worst', sl: 'worst' },
+      { label: 'all', returned: 1, book: 1, edna: 1, moody: 1 },
+      { label: 'all, still life clean', returned: 1, book: 1, edna: 1, moody: 1, sl: 'clean' },
+    ],
+    setup: s => { const F = G.flags; F.ph = 3; F.boss = 0; F.returned = s.returned ? 1 : 0; F.bookOut = s.book ? 'taken' : null; F.ednaBack = s.edna ? 1 : 0; F.ednaLost = 0; F.yard = 1; F.lateAt = 0; F.deduce = null;
+      G.clues = G.clues.filter(c => c.id !== 'moody'); if (s.moody) G.clues.push({ id: 'moody', text: '' }); G.fs.ident = [];
+      const S = loadSeason(); S.marks = (S.marks || []).filter(m => m.by !== 'still-life');
+      delete S.cases['still-life']; if (s.sl) { S.marks.push({ id: 's2-still-life.end-' + s.sl, by: 'still-life' }); S.cases['still-life'] = { file: 7, state: 'closed', ending: s.sl }; }
+      store.set(seasonKey(), S); goMap('yard', 16, 9, 'up'); },
+  },
+  // High Water (spec 031 part B): its weakening choices are the captain's statement (−8 HP, no phase-2 heal), the
+  // lockmaster reached (−8 HP, no phase-2 heal) and Joe come down with the team (−6 HP; left on the wall, he fires from
+  // round 7). How Sunrise Service ended moves it a step (6 HP) either way ("sun clean", "sun worst"). The time book makes
+  // Identify free. "all" makes every choice. A Season 2 case, so prep pins it in the board's fourth spot.
+  walkingboss: {
+    case: 'high-water',
+    entry: 'hwBoss',  // high-water.js: bossFight without the ending
+    prep: () => { const s = loadSeason(); s.cases['high-water'] = { file: 10, state: 'open', ending: null }; s.slots = s.slots || [null, null, null, null, null, null]; s.slots[3] = 'high-water'; store.set(seasonKey(), s); },
+    scenarios: [
+      { label: 'none' },
+      { label: 'confess', confess: 1 },
+      { label: 'reached', reached: 1 },
+      { label: 'joe', joe: 1 },
+      { label: 'sun clean', sun: 'clean' },
+      { label: 'sun worst', sun: 'worst' },
+      { label: 'all', confess: 1, reached: 1, joe: 1, book: 1 },
+      { label: 'all, sun clean', confess: 1, reached: 1, joe: 1, book: 1, sun: 'clean' },
+    ],
+    setup: s => { const F = G.flags; F.ph = 3; F.boss = 0; F.confess = s.confess ? 1 : 0; F.reached = s.reached ? 1 : 0; F.joe = s.joe ? 'reached' : null; F.brandtShot = 0; F.lateAt = 0; F.side = 'taken'; F.deduce = 'half';
+      G.clues = G.clues.filter(c => c.id !== 'timebook'); if (s.book) G.clues.push({ id: 'timebook', text: '' }); G.fs.ident = [];
+      const S = loadSeason(); S.marks = (S.marks || []).filter(m => m.by !== 'sunrise-service'); delete S.cases['sunrise-service'];
+      if (s.sun) { S.marks.push({ id: 's2-sunrise-service.end-' + s.sun, by: 'sunrise-service' }); S.cases['sunrise-service'] = { file: 8, state: 'closed', ending: s.sun }; }
+      store.set(seasonKey(), S); goMap('chamber', 10, 7, 'up'); },
+  },
+  // Phase Four (spec 032 part B): its weakening choices are the graves reported (−7 HP, no phase-2 heal), the play off
+  // the table (−7 HP, no phase-2 heal) and Ada home before the fight (−6 HP, and nobody for it to sit down). How Golden
+  // Years ended moves it a step (6 HP) either way. The old stone, the pond High or the right deduction make Identify free.
+  // "all" makes every choice. Prep pins it in the board's fifth spot.
+  landagent: {
+    case: 'phase-four',
+    entry: 'pfBoss',  // phase-four.js: bossFight without the ending
+    prep: () => { const s = loadSeason(); s.cases['phase-four'] = { file: 11, state: 'open', ending: null }; s.slots = s.slots || [null, null, null, null, null, null]; s.slots[4] = 'phase-four'; store.set(seasonKey(), s); },
+    scenarios: [
+      { label: 'none' },
+      { label: 'reported', reported: 1 },
+      { label: 'book', book: 1 },
+      { label: 'ada home', ada: 1 },
+      { label: 'golden years clean', gy: 'clean' },
+      { label: 'golden years worst', gy: 'worst' },
+      { label: 'all', reported: 1, book: 1, ada: 1, monument: 1 },
+      { label: 'all, golden years clean', reported: 1, book: 1, ada: 1, monument: 1, gy: 'clean' },
+    ],
+    setup: s => { const F = G.flags; F.ph = 3; F.boss = 0; F.reported = s.reported ? 1 : 0; F.bookOut = s.book ? 'taken' : null; F.adaBack = s.ada ? 1 : 0; F.adaLost = 0; F.lot = 1; F.lateAt = 0; F.deduce = null;
+      G.clues = G.clues.filter(c => c.id !== 'monument'); if (s.monument) G.clues.push({ id: 'monument', text: '' }); G.fs.ident = [];
+      const S = loadSeason(); S.marks = (S.marks || []).filter(m => m.by !== 'golden-years');
+      delete S.cases['golden-years']; if (s.gy) { S.marks.push({ id: 's2-golden-years.end-' + s.gy, by: 'golden-years' }); S.cases['golden-years'] = { file: 9, state: 'closed', ending: s.gy }; }
+      store.set(seasonKey(), S); goMap('lot1', 15, 8, 'down'); },
+  },
+  // Ghost Light (spec 033 part B): its weakening choices are the director reached (−7 HP, no phase-2 heal), the typescript
+  // out of the theater (−7 HP, no phase-2 heal) and the lead brought off the stage before the fight (−6 HP; left there,
+  // she's lost from round 7). How High Water ended moves it a step (6 HP) either way ("hw clean", "hw worst"). The cue
+  // sheet makes Identify free. "all" makes every choice. A Season 2 case, so prep pins it in the board's sixth spot.
+  ghostlight: {
+    case: 'ghost-light',
+    entry: 'glBoss',  // ghost-light.js: bossFight without the ending
+    prep: () => { const s = loadSeason(); s.cases['ghost-light'] = { file: 12, state: 'open', ending: null }; s.slots = s.slots || [null, null, null, null, null, null]; s.slots[5] = 'ghost-light'; store.set(seasonKey(), s); },
+    scenarios: [
+      { label: 'none' },
+      { label: 'simon', simon: 1 },
+      { label: 'script', script: 1 },
+      { label: 'nora', nora: 1 },
+      { label: 'hw clean', hw: 'clean' },
+      { label: 'hw worst', hw: 'worst' },
+      { label: 'all', simon: 1, script: 1, nora: 1, cue: 1 },
+      { label: 'all, hw clean', simon: 1, script: 1, nora: 1, cue: 1, hw: 'clean' },
+    ],
+    setup: s => { const F = G.flags; F.ph = 3; F.boss = 0; F.court = 1; F.simonIn = s.simon ? 1 : 0; F.scriptOut = s.script ? 'taken' : null; F.noraBack = s.nora ? 1 : 0; F.noraLost = 0; F.lostAtCourt = 0; F.lateAt = 0; F.deduce = 'half';
+      G.clues = G.clues.filter(c => c.id !== 'cue'); if (s.cue) G.clues.push({ id: 'cue', text: '' }); G.fs.ident = [];
+      const S = loadSeason(); S.marks = (S.marks || []).filter(m => m.by !== 'high-water'); delete S.cases['high-water'];
+      if (s.hw) { S.marks.push({ id: 's2-high-water.end-' + s.hw, by: 'high-water' }); S.cases['high-water'] = { file: 10, state: 'closed', ending: s.hw }; }
+      store.set(seasonKey(), S); goMap('court', 10, 7, 'up'); },
+  },
   // LANTERN 03, the finale (spec 015): its weakening choices are the out-tray burned in the incinerator (−10 HP) and
   // Wren's page torn out (−8 HP), or instead her gift of his true name (−8 HP; read aloud in phase 1 here, which stops
   // phase 2's page storm); the season's own cut is −2 per kept page or hidden item (up to −8) and −4 if the forged page burned
@@ -193,6 +337,77 @@ const BOSSES = {
       const S = loadSeason(); S.kept = s.arc ? ['a', 'b'] : []; S.hidden = s.arc ? [{ k: 'x', case: 'a', who: 'A' }, { k: 'y', case: 'b', who: 'B' }] : [];
       if (s.arc) S.cases['lantern-02'] = { file: 2, state: 'closed', ending: 'clean', facts: { arc: { agnes: 'burn' } } }; else delete S.cases['lantern-02'];
       store.set(seasonKey(), S); goMap('basement', 10, 4, 'up'); },
+  },
+  // LANTERN 04 (spec 027 part B): its weakening choices are the trunk line cut (−8 HP; phase 2's heal stops and the
+  // all-hit becomes a single lash) and the dispatcher reached before the fight (−8 HP). The season's closed regular cases
+  // move it −4 per clean ending and +4 per worst (−8 to +4); the cut never passes 40%. The right deduction makes Identify
+  // free. "all" makes both choices. prep pins the agency case on the board, as the Dev shortcut does.
+  prompter: {
+    case: 'lantern-04',
+    entry: 'l04Boss',  // lantern-04.js: bossFight without the ending
+    prep: () => { const s = loadSeason(); if (!s.agency.some(a => a.id === 'lantern-04')) s.agency.push({ id: 'lantern-04', played: true }); s.cases['lantern-04'] = { file: 4, state: 'open', ending: null }; store.set(seasonKey(), s); },
+    scenarios: [
+      { label: 'none' },
+      { label: 'trunk', trunk: 1 },
+      { label: 'reached', dot: 1 },
+      { label: 'two clean', ends: ['clean', 'clean'] },
+      { label: 'two worst', ends: ['worst', 'worst'] },
+      { label: 'all', trunk: 1, dot: 1, right: 1 },
+      { label: 'all, two clean', trunk: 1, dot: 1, right: 1, ends: ['clean', 'clean'] },
+    ],
+    setup: s => { const F = G.flags; F.ph = 3; F.boss = 0; F.trunk = s.trunk ? 1 : 0; F.dot = s.dot ? 'home' : null; F.deduce = s.right ? 'right' : 'half'; F.freeAdlib = 0; G.fs.ident = [];
+      const S = loadSeason(), ids = ['still-life', 'sunrise-service']; S.marks = (S.marks || []).filter(m => !ids.includes(m.by));
+      ids.forEach((id, i) => { delete S.cases[id]; const e = s.ends && s.ends[i]; if (e) { S.marks.push({ id: 's2-' + id + '.end-' + e, by: id }); S.cases[id] = { file: 7 + i, state: 'closed', ending: e, at: i + 1 }; } });
+      store.set(seasonKey(), S); goMap('switchboard', 7, 7, 'up'); },
+  },
+  // LANTERN 05 (spec 027 part B): its weakenings are a helper's call at half HP (−12, a round's stop) and the false sun
+  // broken before the fight (−10, no heal); the closed regular cases' endings move it (−4 clean, +4 worst).
+  sundogqueen: {
+    case: 'lantern-05',
+    entry: 'l05Boss',  // lantern-05.js: bossFight without the ending
+    prep: () => { const s = loadSeason(); if (!s.agency.some(a => a.id === 'lantern-05')) s.agency.push({ id: 'lantern-05', played: true }); s.cases['lantern-05'] = { file: 5, state: 'open', ending: null }; store.set(seasonKey(), s); },
+    scenarios: [
+      { label: 'none' },
+      { label: 'helper', k: 1 },
+      { label: 'sun', sun: 1 },
+      { label: 'two clean', ends: ['clean', 'clean'] },
+      { label: 'two worst', ends: ['worst', 'worst'] },
+      { label: 'all', k: 1, sun: 1, right: 1 },
+      { label: 'all, two clean', k: 1, sun: 1, right: 1, ends: ['clean', 'clean'] },
+    ],
+    setup: s => { const F = G.flags; F.ph = 3; F.boss = 0; F.called = 0; F.lake = 'broken'; F.kenzie = s.k ? 'with' : null; F.sun = s.sun ? 'hood' : null; F.deduce = s.right ? 'right' : 'half'; F.freeAdlibs = 0; F.dotTip = 0; G.fs.ident = [];
+      const S = loadSeason(), ids = ['still-life', 'sunrise-service']; S.marks = (S.marks || []).filter(m => !ids.includes(m.by));
+      ids.forEach((id, i) => { delete S.cases[id]; const e = s.ends && s.ends[i]; if (e) { S.marks.push({ id: 's2-' + id + '.end-' + e, by: id }); S.cases[id] = { file: 7 + i, state: 'closed', ending: e, at: i + 1 }; } });
+      store.set(seasonKey(), S); goMap('shore', 18, 12, 'up'); },
+  },
+  // LANTERN 06, the finale (spec 027 part B; spec 015's Season finale boss row): its weakenings are the set struck (−12,
+  // and phase 2 keeps one reach), the lead answering the shore's payphone (−8, no casting on them), the lantern lit
+  // (−10, and +2 on each hit by whoever carries it), Dot's cue (−6, LANTERN 04 dot-home) and the walker's last line
+  // (−6, LANTERN 05 lake-walked). The season's cut: −4 per clean regular ending, +4 per worst (−8 to +8), burned sides
+  // −2, bagged +2. All the cut never passes 31 (40% of 78). "all" makes every choice the case itself offers.
+  kingyellow: {
+    case: 'lantern-06',
+    entry: 'l06Boss',  // lantern-06.js: bossFight without the ending
+    prep: () => { const s = loadSeason(); if (!s.agency.some(a => a.id === 'lantern-06')) s.agency.push({ id: 'lantern-06', played: true }); s.cases['lantern-06'] = { file: 6, state: 'open', ending: null }; store.set(seasonKey(), s); },
+    scenarios: [
+      { label: 'none' },
+      { label: 'struck', struck: 1 },
+      { label: 'phone', phone: 1 },
+      { label: 'lit', lit: 1 },
+      { label: 'two clean', ends: ['clean', 'clean'] },
+      { label: 'two worst', ends: ['worst', 'worst'] },
+      { label: 'all', struck: 1, phone: 1, lit: 1, right: 1 },
+      { label: 'all, dot, walker', struck: 1, phone: 1, lit: 1, right: 1, dot: 1, walker: 1 },
+      { label: 'all, two clean', struck: 1, phone: 1, lit: 1, right: 1, ends: ['clean', 'clean'] },
+    ],
+    setup: s => { const F = G.flags, L = lead(); F.ph = 2; F.boss = 0; F.saidLine = 0; F.almoner = 0; F.freeAdlibs = 0; G.fs.ident = [];
+      F.struck = s.struck ? 1 : 0; F.phoneLead = s.phone ? L.a.id : null; F.lit = s.lit ? 1 : 0; F.litBy = s.lit ? L.a.id : null; F.deduce = s.right ? 'right' : 'half';
+      const S = loadSeason(), ids = ['still-life', 'sunrise-service']; S.marks = (S.marks || []).filter(m => !ids.includes(m.by) && m.by !== 'lantern-04' && m.by !== 'lantern-05');
+      ids.forEach((id, i) => { delete S.cases[id]; const e = s.ends && s.ends[i]; if (e) { S.marks.push({ id: 's2-' + id + '.end-' + e, by: id }); S.cases[id] = { file: 7 + i, state: 'closed', ending: e, at: i + 1 }; } });
+      delete S.cases['lantern-04']; delete S.cases['lantern-05'];
+      if (s.dot) { S.marks.push({ id: 's2-lantern-04.dot-home', by: 'lantern-04' }); S.cases['lantern-04'] = { file: 4, state: 'closed', ending: 'clean', at: 3 }; }
+      if (s.walker) { const w = party.find(m => m !== L) || L; S.marks.push({ id: 's2-lantern-05.lake-walked', by: 'lantern-05' }); S.cases['lantern-05'] = { file: 5, state: 'closed', ending: 'costly', at: 4, facts: { arc: { walker: w.a.id } } }; }
+      store.set(seasonKey(), S); goMap('hall', 12, 9, 'up'); },
   },
 };
 

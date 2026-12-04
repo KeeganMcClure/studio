@@ -1,15 +1,15 @@
 // Black Lantern · creep.js · the yellow creep (spec 034, kit 25; Bible, Art, Season 2 look). Exposes window.BLC.
 // Season 2's slow wrongness, for any Season 2 case or agency case to put on top of its own art: lamp and window light
 // pulled from warm mustard toward tarnished and pallid, a faint yellow film over the scene at night, and small dressing
-// pieces drawn fresh in code (my own chalk marks, a playbill, a yellow ribbon, a yellow rag). Four strengths: early,
-// early to middle, middle and late; each case spec names its own. Drawn only from Chambers' public-domain book and our own
+// pieces drawn fresh in code (my own chalk marks, a playbill, a yellow ribbon, a yellow rag). Five strengths: early,
+// early to middle, middle, middle to late (added Dec 3, 2026 for Phase Four) and late; each case spec names its own. Drawn only from Chambers' public-domain book and our own
 // mockup: never the Yellow Sign as anyone else drew it, nothing from later works.
 // The creep sits on top of a case's light and never under the lead's lantern: the lantern's circle stays clear of the
 // film, and text, the HUD, people and usable things are never hidden (the film is faint and the dressing is small).
 // The low-SAN sour still goes on top of it (engine.js drawWorld).
 //
 //   BLC.COL                      the Season 2 look's colors: tarnished, pallid, glow (pallid glow), bruise, lake
-//   BLC.level(name)              a strength's numbers: {lamp, film, pools} (name: 'early', 'earlyMid', 'middle', 'late')
+//   BLC.level(name)              a strength's numbers: {lamp, film, pools} (name: 'early', 'earlyMid', 'middle', 'midLate', 'late')
 //   BLC.lamp(hex, name)          a lamp's or a lit window's color with the creep in it (for a case's paint and props)
 //   BLC.fx(ctx, o, name)         call from a case's art fx after the light pass: at night, the film (clear round the
 //                                lantern) and the lamps' pools tinted; by day nothing
@@ -18,7 +18,7 @@
 // Needs nothing but a canvas; loaded after home.js and before the cases (index.html).
 window.BLC=(()=>{
 const COL={tarnished:'#b0962e',pallid:'#e6da8c',glow:'#f4eebc',bruise:'#120d14',lake:'#56636a'};
-const LEVELS={early:{lamp:.38,film:.045,pools:.08},earlyMid:{lamp:.52,film:.07,pools:.11},middle:{lamp:.68,film:.1,pools:.15},late:{lamp:.85,film:.15,pools:.2}};
+const LEVELS={early:{lamp:.38,film:.045,pools:.08},earlyMid:{lamp:.52,film:.07,pools:.11},middle:{lamp:.68,film:.1,pools:.15},midLate:{lamp:.76,film:.125,pools:.175},late:{lamp:.85,film:.15,pools:.2}};
 const level=n=>LEVELS[n]||LEVELS.early;
 const rgb=h=>{const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255]};
 const hex=a=>'#'+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');

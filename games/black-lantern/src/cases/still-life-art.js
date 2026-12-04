@@ -152,10 +152,12 @@ const STILL={
  river(g,p){const{x0,x1,y0}=pbox(p);for(let x=x0;x<x1;x++){const h=3+((hsh(x>>2,1,641)*4)|0);F(g,x,y0-2,1,h,hsh(x,2,641)<.1?'#ffffff':'#e8eef4');F(g,x,y0-2+h,1,1,'#8a9aa8')}
   for(let i=0;i<12;i++){const x=x0+hsh(i,3,641)*(x1-x0);for(let k=0;k<4;k++)F(g,x+k*2,y0-6-k,1,5+k,'#6a5a3a')}},
  // ---- interiors ----
- room(g,p,M,glows){const W=M.w*T,H=M.h*T,kind={workshop:['panel','#7a5a3a'],kitchen:['plain','#d8c8a0'],pelletier:['plain','#b8b8a0'],hall:['plain','#d8d4c4'],records:['panel','#6a5a48'],millin:['plain','#5a4a46']}[M.id]||['plain','#b8a888'];
+ room(g,p,M,glows){const W=M.w*T,H=M.h*T,kind={workshop:['panel','#7a5a3a'],kitchen:['plain','#d8c8a0'],pelletier:['plain','#b8b8a0'],hall:['plain','#d8d4c4'],records:['panel','#6a5a48'],millin:['plain','#5a4a46'],palacein:['ice','#e6da8c']}[M.id]||['plain','#b8a888'];
   if(M.id==='millin'){for(let y=0;y<3*T;y+=3){const row=(y/3)|0;for(let x=T-((row%2)*3);x<W-T;x+=6)F(g,x,y,5,2,[A.mill,shade(A.mill,-.15),'#6a3a2e'][(hsh(x,y,651)*3)|0])}F(g,T,0,W-2*T,3*T,'rgba(10,8,18,.35)')}
+  else if(kind[0]==='ice'){K.iceWall(g,T,W-T,0,3*T,T,{lit:A.pallid,seed:7});glows.push([W/2,1.5*T,W*.6,.45])}  // the palace hall (part B): block ice lit from inside
   else K.innerWall(g,T,W-T,0,3*T,kind[0],kind[1],T);
-  F(g,0,0,T,H,'#1e1826');F(g,T-2,0,2,H-T,'#3a3046');F(g,W-T,0,T,H,'#1e1826');F(g,W-T,0,2,H-T,'#2a2236');
+  const wc=M.id==='palacein'?['#6a7a8a','#c8dcec','#8a9aaa']:['#1e1826','#3a3046','#2a2236'];
+  F(g,0,0,T,H,wc[0]);F(g,T-2,0,2,H-T,wc[1]);F(g,W-T,0,T,H,wc[0]);F(g,W-T,0,2,H-T,wc[2]);
   F(g,0,H-T,W,T,'#1e1826');F(g,T,H-T,W-2*T,2,'#3a3046');
   for(const k of Object.keys(M.warps)){const[x,y]=k.split(',').map(Number);
    if(y===M.h-1){F(g,x*T+1,H-T,T-2,T,'#6a4a3a');F(g,x*T+3,H-T+3,T-6,T-6,'#8a5a3a');for(let i=0;i<4;i++)F(g,x*T+4,H-T+5+i*2,T-8,1,'#5a3a2a')}
@@ -188,11 +190,20 @@ const FIGS={
  skater(R,E,C,i,d,h){E(10,14,6,6,i);R(6,19,12,14,i,{sh:4});R(0,20,8,3,i);R(18,16,10,3,i);R(8,32,4,20,i);R(13,30,12,4,d);R(22,30,4,6,d);R(4,52,12,2,h);R(20,36,8,2,h);C(8,12,1,h)},
  woman(R,E,C,i,d,h){E(14,9,6,7,i);R(10,15,9,10,i,{sh:3});for(let y=25;y<54;y++){const w=10+(y-25)*.5;R(14-w/2,y,w,1,y%5?i:d)}R(20,22,8,4,d);E(24,27,6,4,i);R(21,24,6,1,h);C(12,8,1,h)},
  child(R,E,C,i,d,h){E(9,22,5,6,i);R(5,27,9,13,i,{sh:3});R(6,40,3,14,i);R(10,40,3,14,d);R(13,30,10,2,d);R(20,44,10,6,i);R(18,50,14,2,d);R(19,46,12,1,h);C(8,20,1,h)},
- dog(R,E,C,i,d,h){E(14,40,9,12,i);E(16,24,6,7,i);R(10,18,3,6,i);R(18,18,3,6,d);R(14,30,6,3,d);R(8,48,6,6,i);R(18,48,6,6,d);R(22,44,6,3,i);C(15,23,1,h);R(13,36,5,2,h)}
+ dog(R,E,C,i,d,h){E(14,40,9,12,i);E(16,24,6,7,i);R(10,18,3,6,i);R(18,18,3,6,d);R(14,30,6,3,d);R(8,48,6,6,i);R(18,48,6,6,d);R(22,44,6,3,i);C(15,23,1,h);R(13,36,5,2,h)},
+ // part B: the old man in a work coat, one hand up as if to knock (his face is a real face: a nick in one eyebrow), and
+ // the tall blank figure in a robe that stands in his place on the last night, its face smooth
+ pelletier(R,E,C,i,d,h){E(16,10,6,7,i);R(10,17,13,20,i,{sh:4});R(20,17,3,20,d);R(11,37,5,17,i);R(17,37,5,17,d);R(22,8,4,12,i);R(23,5,3,4,i);
+  R(6,20,4,14,i);R(4,32,3,22,d);R(13,8,2,1,'#5a7a98');R(18,8,2,1,'#5a7a98');R(18,7,1,1,h);R(14,13,5,1,d);R(12,4,9,3,d);C(14,9,1,h)},
+ blank(R,E,C,i,d,h){for(let y=16;y<54;y++){const w=8+(y-16)*.45;R(16-w/2,y,w,1,y%4?i:d)}E(16,9,6,8,'#f4eebc');E(14,7,2,3,'#ffffff');R(9,2,14,4,i);R(9,4,2,12,i);R(21,4,2,12,d);
+  R(4,22,4,18,i);R(24,22,4,18,d)}
 };
 function figure(kind,lit){return{size:[32,62,0,0],anchor:[16,60],lights:[],draw({R,E,C}){const ice=lit?'#e8e0b8':'#cfe8f4',dark=lit?'#b8ac70':'#8ab8d4',hi='#ffffff';
  R(4,54,24,6,lit?'#d8d0a0':'#b8d4e4',{sh:6});R(4,54,24,1,hi);(FIGS[kind]||FIGS.dog)(R,E,C,ice,dark,hi)}}}
 const SPEC={
+ // part B: an ice bench with carved people seated on it, backs straight, facing the stage (away from us)
+ icebench:n=>({size:[n*32,44,0,0],anchor:[n*16,42],lights:[],draw({R,E}){const i='#cfe8f4',d='#8ab8d4',h='#ffffff';R(0,32,n*32,10,d);R(0,32,n*32,2,h);
+  for(let k=0;k<n*2-1;k++){const x=6+k*16;R(x,14,12,18,k%2?d:i);E(x+6,10,5,6,i);R(x+1,15,2,10,h);R(x+3,28,7,4,d)}}}),
  // a snowy spruce: tiers of dark green, each with snow on its upper edge
  pine:()=>({size:[44,92,0,0],anchor:[22,88],lights:[],draw({R}){const g=A.pine,s=snowC();R(19,74,6,14,'#4a3a2a');
   for(let t=0;t<5;t++){const y=8+t*14,w=10+t*7;for(let k=0;k<16;k++){const ww=w*(k/16),yy=y+k;R(22-ww,yy,ww,1,g);R(22,yy,ww,1,shade(g,-.25))}
@@ -235,8 +246,8 @@ const SPEC={
  townsign:()=>({size:[96,44,0,0],anchor:[48,42],lights:[],draw({R}){R(8,20,4,22,'#4a3424');R(84,20,4,22,'#4a3424');R(0,0,96,24,'#2e4a3a',{sh:10});R(2,2,92,20,'#3a5a4a');R(0,0,96,2,'#5a7a6a');R(0,-2,96,3,snowC())}})
 };
 const PROPK=new Set(['woodpile','pine','fig','torch','booth','sculpt','bandstand','fountain','arch','lamp','car','snowbank','mailbox','bench','townsign','blocks','woodpile','logs','loader','fence',
- 'saws','chisels','nbdesk','blockpile','carving','woodstove','tongs','stove','sink','fridge','table','hooks','rug','armchair','photos','clock','radiator','sidetable','notices','piano','longtable','chairs','files','shelf','readtable','bulb','machine','vat','pillar','rolls','chainhoist']);
-const NOSHADOW=new Set(['saws','chisels','hooks','rug','photos','clock','notices','files','bulb','tongs','chainhoist','lamp','pine','arch','fig','torch','snowbank']);
+ 'saws','chisels','nbdesk','blockpile','carving','woodstove','tongs','stove','sink','fridge','table','hooks','rug','armchair','photos','clock','radiator','sidetable','notices','piano','longtable','chairs','files','shelf','readtable','bulb','machine','vat','pillar','rolls','chainhoist','stage','icebench']);
+const NOSHADOW=new Set(['stage','saws','chisels','hooks','rug','photos','clock','notices','files','bulb','tongs','chainhoist','lamp','pine','arch','fig','torch','snowbank']);
 function props(M){
  const out=[],N=isNight(M);
  const add=(a,fx,fy,p,o={})=>{const X=Math.round(fx-a.ax),Y=Math.round(fy-a.ay);
@@ -294,6 +305,9 @@ function props(M){
   case'vat':add(get('vat',SPEC.vat),cx,fy,p);break;
   case'pillar':add(get('pillar',SPEC.pillar),cx,fy,p);break;
   case'rolls':add(get('rolls',SPEC.rolls),cx,fy,p);break;
+  // part B: the palace hall's stage (a low platform of block ice) and its benches, each with carved people seated on it
+  case'stage':dyn(p,cx,p.y*T,0,(c,ox,oy)=>{const x=p.x*T+ox,y=p.y*T+oy,w=p.w*T,h=p.h*T;F(c,x,y+h-10,w,10,'#9ab8cc');F(c,x,y+h-10,w,2,'#ffffff');F(c,x+4,y,w-8,h-10,'#c8dcec');for(let i=0;i<w-8;i+=10)F(c,x+4+i,y+2,1,h-14,'#9ab8cc');F(c,x+4,y,w-8,2,'#ffffff')});break;
+  case'icebench':{const a=get('icebench'+p.w,()=>SPEC.icebench(p.w));add(a,cx,fy,p);break}
   case'bulb':dyn(p,cx,0,0,(c,ox,oy)=>{F(c,cx+ox,oy,1,10,'#3a3834');F(c,cx-2+ox,10+oy,5,4,N?CR.lamp('#fff2c8',lvl(M)):'#fff2c8')},{lights:[[cx,28,3.4*T,.45,true]]});break;
   case'chainhoist':dyn(p,cx,fy,0,(c,ox,oy)=>{const sw=Math.round(Math.sin(performance.now()/1400)*2);for(let y=0;y<fy-10;y+=3)F(c,cx+ox+Math.round(sw*y/fy),y+oy,2,2,'#5a5a64');F(c,cx+ox+sw-3,fy-12+oy,8,6,'#3a3a44');F(c,cx+ox+sw,fy-6+oy,2,4,'#8a8a94')});break;
   // wall fittings and floor pieces, drawn flat (no shadow, behind everyone)

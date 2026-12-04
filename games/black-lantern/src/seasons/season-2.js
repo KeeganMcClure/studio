@@ -38,6 +38,20 @@ registerSeason({n:2,board:S2_BOARD,
   clean:['Season\'s over. Go home.','Cork\'s bare. I took every pin out myself and counted \'em. Counted \'em twice.','Couple dozen people woke up this mornin\' in their own beds and cried about it and don\'t know why.','...Next year somethin\' wet. I can feel it in my knee.'],
   costly:['Season\'s over. Go home.','Somebody\'s standin\' on a beach that ain\'t anywhere, holdin\' a door shut with their whole self.','I put their name on the plaque. Spelled it right. Checked it three times.','...Next year, I\'m gonna ask what\'s on the other side of all that water. I\'m gonna ask polite.'],
   worst:['Season\'s over. I think.','Woke up in my own chair with a pie in my lap. Pumpkin. I don\'t eat pumpkin.','Board\'s full again. I didn\'t pin it. You didn\'t pin it.','...Tide\'s comin\' in somewhere. I can hear it from here.']}},
- // every mark in the season (spec 025, step 7): each case's part B adds its own marks here as it's built
- marks:[]
+ // every mark in the season (spec 025, step 7): each case's part B adds its own marks here as it's built. {id, by} is a
+ // mark a case not built yet will set (a built case reads it ahead of time; season.js seasonMarkProblems)
+ marks:['s2-still-life.end-clean','s2-still-life.end-costly','s2-still-life.end-worst',
+  's2-still-life.side-hidden','s2-still-life.side-bagged','s2-still-life.side-burned','s2-still-life.saved','s2-still-life.lost',
+  's2-sunrise-service.end-clean','s2-sunrise-service.end-costly','s2-sunrise-service.end-worst',
+  's2-sunrise-service.side-hidden','s2-sunrise-service.side-bagged','s2-sunrise-service.side-burned','s2-sunrise-service.door-open','s2-sunrise-service.door-shut',
+  's2-golden-years.end-clean','s2-golden-years.end-costly','s2-golden-years.end-worst',
+  's2-golden-years.side-hidden','s2-golden-years.side-bagged','s2-golden-years.side-burned','s2-golden-years.kept',
+  's2-high-water.end-clean','s2-high-water.end-costly','s2-high-water.end-worst',
+  's2-high-water.side-hidden','s2-high-water.side-bagged','s2-high-water.side-burned','s2-high-water.saved','s2-high-water.lost',
+  's2-phase-four.end-clean','s2-phase-four.end-costly','s2-phase-four.end-worst',
+  's2-phase-four.side-hidden','s2-phase-four.side-bagged','s2-phase-four.side-burned','s2-phase-four.door-open','s2-phase-four.door-shut',
+  's2-ghost-light.end-clean','s2-ghost-light.end-costly','s2-ghost-light.end-worst',
+  's2-ghost-light.side-hidden','s2-ghost-light.side-bagged','s2-ghost-light.side-burned','s2-ghost-light.kept',
+  's2-lantern-04.dot-home','s2-lantern-04.dot-forgot','s2-lantern-04.dot-cast',
+  's2-lantern-05.lake-custom','s2-lantern-05.lake-walked','s2-lantern-05.lake-broken']
 });

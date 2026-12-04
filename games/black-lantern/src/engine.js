@@ -252,11 +252,11 @@ function drawMapHud(camx,camy,night){
  pT(MH.hp,x+26,y+9,PC.lav,11);pBar(x+26+pW(MH.hp,11)+2,y+12,cw-32-pW(MH.hp,11),L.hp/L.mhp,PC.green);
  const wp=`${MH.wp} ${L.wp} · `;pT(wp,x+26,y+18,PC.lav,12);pT(`${MH.san} ${L.san}`,x+26+pW(wp,12),y+18,L.san<LOOK.lowSan?PC.pink:PC.lav,12);
  drawLeadIcons(x,y,cw,ch);  // status icons and the low-health pulse (field.js)
- // NIGHT tag, top right, night maps only
- if(night){const tw=pW(MH.night,13)+19,th=14;let tx=VW-tw-3,ty=3;if(overlaps(me,[tx,ty,tw,th]))ty=VH-th-3;
+ // NIGHT tag, top right, night maps only (a map can name its own: Carcosa's reads ???, Art, Season 2 look)
+ if(night){const tag=G.M&&G.M.nightTag||MH.night,tw=pW(tag,13)+19,th=14;let tx=VW-tw-3,ty=3;if(overlaps(me,[tx,ty,tw,th]))ty=VH-th-3;
   pBox(tx,ty,tw,th,PC.navy,PC.cream);
   [[2,0,3],[1,1,2],[0,2,2],[0,3,2],[0,4,2],[1,5,2],[2,6,3]].forEach(([a,b,w])=>pR(tx+5+a,ty+3+b,w,1,PC.cream));
-  pT(MH.night,tx+14,ty+1,PC.cream,13)}
+  pT(tag,tx+14,ty+1,PC.cream,13)}
  // A bubble over the person or thing the lead faces, only when A would use it now (hidden hotspots stay hidden)
  if(G.busy||G.mv||G.mode!=='world')return;
  const [ax,ay]=StudioMove.ahead(G),M=G.M,n=M.npcs.find(n=>(!n.on||n.on())&&n.x===ax&&n.y===ay);let word,bx,top,bot;
