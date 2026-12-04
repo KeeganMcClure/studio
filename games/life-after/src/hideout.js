@@ -358,6 +358,7 @@
       h.lastOdds = o.pct;
       if (roll < o.pct && !h.pend && !h.attack) {
         var n = 2 + dice().int(5) + Math.floor(Math.max(0, o.pct - 20) / 10);
+        if (run().preset === 'gentle') n = Math.max(2, n - 1); // Keegan, Dec 4: attacks a little easier on Gentle
         h.pend = { at: abs() + dice().int(240), n: n, pct: o.pct };
         stats().attacks++;
       }
