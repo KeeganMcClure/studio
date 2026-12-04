@@ -175,12 +175,14 @@
       for (var s = 0; s < 3; s++) star(c, x + 8 + s * 11, y + ch - 9, s < rec.best, .8);
       txt(rec.best ? rec.best + '/3' : 'NEW', x + 42, y + ch - 12, rec.best ? P.ink : P.rose, 5);
       if (rec.best) ribbon(c, x + cw - 10, y + ch - 14, '#e7bb4f');
-      hit(G, x, y, cw, ch, function () { if (m.cur === idx) SS.startChallenge(G, q.id); else m.cur = idx; });
+      hit(G, x, y, cw, ch, function () { if (m.cur === idx) SS.startChallenge(G, q.id); else m.cur = idx; }, j === 0 ? { tip: 'card0' } : null);
     });
     var by = H - 26; R(c, 6, by - 2, W - 12, 22, '#fff6ea');
-    SS.btn(10, by + 1, 96, 'START #' + CH[m.cur].id, true, 16, 6); hit(G, 8, by - 1, 100, 20, function () { SS.startChallenge(G, CH[m.cur].id); });
-    SS.btn(112, by + 1, 56, 'BACK', false, 16, 6); hit(G, 110, by - 1, 60, 20, function () { SS.leaveBoard(G); });
-    if (pages > 1) { txt((m.page < pages - 1 ? (CH.length - (m.page + 1) * per) + ' MORE ›' : '‹ BACK'), W - 12, by + 6, P.soft, 5, 'right'); hit(G, 172, by - 1, W - 178, 20, function () { m.page = (m.page + 1) % pages; m.cur = m.page * per; }); }
+    SS.btn(8, by + 1, 76, 'START #' + CH[m.cur].id, true, 16, 6); hit(G, 6, by - 1, 80, 20, function () { SS.startChallenge(G, CH[m.cur].id); });
+    SS.btn(88, by + 1, 40, 'BACK', false, 16, 6); hit(G, 86, by - 1, 44, 20, function () { SS.leaveBoard(G); });
+    // the Guide (spec 011; Keegan's pick A, Dec 4): Challenges has no Start menu, so the board has its own GUIDE button
+    SS.btn(132, by + 1, 40, 'GUIDE', false, 16, 6); hit(G, 130, by - 1, 44, 20, function () { SS.openGuide(G); }, { boardGuide: true });
+    if (pages > 1) { txt((m.page < pages - 1 ? (CH.length - (m.page + 1) * per) + ' MORE ›' : '‹ BACK'), W - 12, by + 6, P.soft, 5, 'right'); hit(G, 176, by - 1, W - 182, 20, function () { m.page = (m.page + 1) % pages; m.cur = m.page * per; }); }
   };
   SS.leaveBoard = function (G) { G.menu = null; G.changed(true); G.screen = 'title'; G.titleCur = 0; };
   SS.boardPress = function (G, k) {
@@ -188,7 +190,7 @@
     if (k === 'left') m.cur = Math.max(0, m.cur - 1); if (k === 'right') m.cur = Math.min(CH.length - 1, m.cur + 1);
     if (k === 'up') m.cur = Math.max(0, m.cur - 2); if (k === 'down') m.cur = Math.min(CH.length - 1, m.cur + 2);
     m.page = Math.floor(m.cur / per);
-    if (k === 'a') SS.startChallenge(G, CH[m.cur].id); if (k === 'b' || k === 'start') SS.leaveBoard(G);
+    if (k === 'a') SS.startChallenge(G, CH[m.cur].id); if (k === 'b' || k === 'start') SS.leaveBoard(G); if (k === 'select') SS.openGuide(G);   // Select: the Guide
   };
 
   // ---------- the banner (frame 2): the brief, the twist checked live, Hand in ----------

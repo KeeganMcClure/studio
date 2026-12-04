@@ -180,7 +180,7 @@
     // Random (hold it to roll just this tab), Undo, Done
     var by = y + TRAY - 20, bw = (W - 16) / 3;
     R(6, by, bw - 2, 14, '#fbeedd'); R(6, by + 13, bw - 2, 1, P.trayEdge); R(10, by + 4, 6, 6, P.ink); R(11, by + 5, 1, 1, '#fff'); R(14, by + 8, 1, 1, '#fff'); txt('RANDOM', 6 + bw / 2 + 5, by + 4, P.ink, 6, 'center');
-    hit(G, 6, by - 2, bw - 2, 18, function () { var held = m.downAt && performance.now() - m.downAt > 450; SS.creatorRandom(G, held ? m.tab : null); if (held) G.toast('JUST THE ' + m.tab.toUpperCase(), 800); });
+    hit(G, 6, by - 2, bw - 2, 18, function () { var held = m.downAt && performance.now() - m.downAt > 450; SS.creatorRandom(G, held ? m.tab : null); if (held) G.toast('JUST THE ' + m.tab.toUpperCase(), 800); }, { tip: 'random' });
     SS.btn(8 + bw, by, bw - 2, 'UNDO', false); hit(G, 8 + bw, by - 2, bw - 2, 18, function () { SS.creatorUndo(G); });
     SS.btn(10 + bw * 2, by, bw - 2, 'DONE', true); hit(G, 10 + bw * 2, by - 2, bw - 2, 18, function () { SS.creatorDone(G); });
   };

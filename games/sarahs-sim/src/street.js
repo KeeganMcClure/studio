@@ -358,6 +358,7 @@
     if (G.yard) SS.leaveYard(G);
     var at = PLOTS.filter(function (o) { return o.k === 'lot' ? LOTID[o.size] === G.save.home : o.mine && G.save.home === 'philly'; })[0] || PLOTS[4];
     G.bubble = null; G.meters = null; G.deselect(); G.hold = null;
+    SS.guideDid(G, 'street');   // Try this next (guide.js)
     G.menu = { kind: 'street', x: standX(at), sel: PLOTS.indexOf(at), to: null, card: false, lt: performance.now() };
   };
   SS.streetWalk = function (G, i) {
@@ -462,7 +463,7 @@
     if (!m.card) {
       txt('THE BLOCK', 6, y + 6, P.trayInk, 8); vt('Tap a home to walk there', W - 6, y + 4, '#8e6670', 10, 'right');
       blockStrip(W, y + 19, m.x, o);
-      SS.hit(G, 6, y + 17, W - 12, 26, function (pt) { var tile = (pt.x - 6) / (W - 12) * 31 - 5, best = 0; PLOTS.forEach(function (q, i) { if (Math.abs(standX(q) - tile) < Math.abs(standX(PLOTS[best]) - tile)) best = i; }); SS.streetWalk(G, best); });
+      SS.hit(G, 6, y + 17, W - 12, 26, function (pt) { var tile = (pt.x - 6) / (W - 12) * 31 - 5, best = 0; PLOTS.forEach(function (q, i) { if (Math.abs(standX(q) - tile) < Math.abs(standX(PLOTS[best]) - tile)) best = i; }); SS.streetWalk(G, best); }, { tip: 'strip' });
       var acts = [['GO IN', function () { var mine = PLOTS[m.sel]; if (mine.mine || (mine.k === 'lot' && lotRec(G, mine))) SS.streetActions(G, m.sel)[0][1](); else SS.streetWalk(G, 4); }], ['INVITE', function () { SS.inviteOver(G); }], ['MAP', function () { G.menu = { kind: 'homes', cur: Math.max(0, SS.homeList(G).map(function (h) { return h.id; }).indexOf(G.save.home)), lotCur: 0 }; }]];
       acts.forEach(function (a, i) { var bx = [6, 86, 166][i], bw = i === 2 ? 68 : 74; btn(bx, y + 50, bw, a[0], i === 0); SS.hit(G, bx, y + 48, bw, 18, a[1]); });
       return;

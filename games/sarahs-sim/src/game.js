@@ -309,7 +309,7 @@
     SS.forgetSprite(p.uid);
     G.hold = null; G.changed(true);
     if (G.gig) return true;   // designing a gig: her own home's moments and cats stay out of it
-    if (H.from === 'new') SS.catsNotice(G, p);
+    if (H.from === 'new') { SS.catsNotice(G, p); SS.guideDid(G, 'place'); }   // Try this next (guide.js)
     SS.roomEdit(G, p); SS.bookRooms(G); SS.bookTree(G);   // memory book moments (spec 007, part A)
     return true;
   }
@@ -400,6 +400,7 @@
     else if (r === 'backup') backup();
     else if (r === 'title') { G.changed(true); G.menu = null; G.screen = 'title'; G.titleCur = 0; }
     else if (r === 'book') SS.openBook(G);
+    else if (r === 'guide') SS.openGuide(G);   // the Guide (spec 011; guide.js)
     else if (r === 'fav') SS.openFavorites(G);
     else if (r === 'camera') SS.openCamera(G);
     else if (r === 'people') SS.openPeople(G);
@@ -459,6 +460,7 @@
     if (G.screen === 'gift') { openGift(); return; }
     if (G.screen === 'open') { G.screen = 'title'; return; }
     var h = uiHit(p);
+    if (G.tip && !(h && h.tipCard)) { SS.closeTip(G); h = uiHit(p); if (h && h.tipCard) h = null; }   // a tap anywhere else closes a tip, and still does what it would
     if (h) { h.fn(p); return; }
     if (G.screen !== 'home') return;
     worldTap(p);
@@ -533,6 +535,8 @@
   // ---------- input: drags and pinches ----------
   var drag = null;
   function onDragStart(p0, p) {
+    if (G.tip) SS.closeTip(G);
+    if (G.screen === 'home' && G.menu && G.menu.kind === 'guide' && !G.confirm) { drag = { kind: 'guide', x0: p0.x, y0: p0.y, last: p0 }; SS.guideDrag(G, drag, p); return; }
     if (G.screen === 'home' && G.menu && (G.menu.kind === 'book' || (G.menu.kind === 'cook' && G.menu.state === 'recipe'))) { drag = { kind: 'swipe', x0: p0.x }; return; }
     if (G.screen === 'home' && G.menu && G.menu.kind === 'creator' && !G.confirm) {
       var ch = uiHit(p0); if (ch && ch.slider) { drag = { kind: 'slider', h: ch }; return; }   // a tuning slider follows the thumb (spec 003, part C)
@@ -560,6 +564,7 @@
   }
   function onDrag(p) {
     if (!drag) return;
+    if (drag.kind === 'guide') SS.guideDrag(G, drag, p);
     if (drag.kind === 'hold' && G.hold) aimHold(p, false);
     if (drag.kind === 'build') SS.buildDrag(G, tileAt(p));
     if (drag.kind === 'brush') { var bt2 = tileAt(p, 0); SS.paintGround(G, bt2[0], bt2[1]); }
@@ -571,6 +576,7 @@
     if (drag.kind === 'pan') { G.cam.x -= (p.x - drag.last.x) / G.cam.zoom; G.cam.y -= (p.y - drag.last.y) / G.cam.zoom; drag.last = p; clampCam(); }
   }
   function onDragEnd(p) {
+    if (drag && drag.kind === 'guide') { SS.guideDragEnd(G, drag, p); drag = null; return; }
     if (drag && drag.kind === 'swipe') {
       var dx = p.x - drag.x0;
       if (Math.abs(dx) > 24 && G.menu && G.menu.kind === 'book') SS.bookTurn(G, dx < 0 ? 1 : -1);
@@ -633,6 +639,8 @@
     if (G.screen === 'open') { if (k === 'a' || k === 'b') G.screen = 'title'; return; }
     if (G.confirm) { var q = G.confirm; if (k === 'left' || k === 'right') q.cur = 1 - q.cur; if (k === 'a') G.confirmPick(q.cur); if (k === 'b') G.confirmPick(0); return; }
     if (G.screen === 'title') { titlePress(k); return; }
+    if (G.tip && SS.tipPress(G, k)) return;   // a first-time tip: A or B closes it; anything else works the screen under it (spec 011, part D)
+    if (G.menu && G.menu.kind === 'guide') { SS.guidePress(G, k); return; }   // the Guide (guide.js)
     if (G.menu && G.menu.kind === 'book') { // pages with left and right, chapters with up and down, B closes (spec 007, part B)
       if (k === 'left') SS.bookTurn(G, -1); if (k === 'right') SS.bookTurn(G, 1); if (k === 'up') SS.bookTab(G, -1); if (k === 'down') SS.bookTab(G, 1);
       if (k === 'b') SS.closeBook(G); else if (k === 'start') G.menu = null; return;
@@ -947,6 +955,7 @@
         if (G.menu) SS.drawMenu(G, W0, H);
       }
       if (G.toastT) { if (now > G.toastT.until) G.toastT = null; else SS.drawToast(G, W0, H, G.toastT); }
+      if (G.screen === 'home') { SS.guideTick(G, now); if (G.tip) SS.drawTip(G, W0, H, now); } else G.tip = null;   // first-time tips (guide.js)
       if (G.confirm) SS.drawConfirm(G, W0, H, G.confirm);
     }
     requestAnimationFrame(loop);
@@ -971,5 +980,27 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { SS.forgetAll && SS.forgetAll(); });
   requestAnimationFrame(loop);
   G.openMode = openMode;   // for the checks
+  G.backup = backup;   // the Guide's Try it on Backups
+  // the Guide's pictures (spec 011, part B): the screen drawn live by the game's own drawing code onto a canvas of its own,
+  // with setup(G) changing what's shown for this one picture; every field it touches is put back after, so nothing she sees,
+  // and nothing saved, changes. Returns the canvas (240 x G.H).
+  G.renderShot = function (setup) {
+    var oc = document.createElement('canvas'); oc.width = W0; oc.height = G.H; var oc2 = oc.getContext('2d');
+    var keep = {}, k; for (k in G) keep[k] = G[k];
+    var tray = JSON.stringify(G.tray), build = JSON.stringify(G.build), cam = { x: G.cam.x, y: G.cam.y, zoom: G.cam.zoom }, vk = SS.view.k;
+    var c0 = c, seeNew = SS.seeNew, store = SS.store.set, saveMode = SS.writeMode, ok = true;
+    c = oc2; G.c = oc2; G.hits = []; SS.seeNew = function () {}; SS.store.set = function () { return true; }; SS.writeMode = function () {};
+    try { SS.use(oc2); oc2.imageSmoothingEnabled = false; if (setup) setup(G); drawHome(G.H, G.t, performance.now()); if (G.menu) SS.drawMenu(G, W0, G.H); }
+    catch (e) { ok = false; }
+    finally {
+      c = c0; SS.seeNew = seeNew; SS.store.set = store; SS.writeMode = saveMode; SS.view.k = vk;
+      for (k in G) if (!(k in keep)) delete G[k];
+      for (k in keep) G[k] = keep[k];
+      var t0 = JSON.parse(tray), b0 = JSON.parse(build); for (k in G.tray) delete G.tray[k]; for (k in t0) G.tray[k] = t0[k]; for (k in G.build) delete G.build[k]; for (k in b0) G.build[k] = b0[k];
+      G.cam.x = cam.x; G.cam.y = cam.y; G.cam.zoom = cam.zoom; G.version = (G.version || 0) + 1;
+      SS.use(c);
+    }
+    return ok ? oc : null;
+  };
   G.cancelHold = function (back) { if (G.hold) cancelHold(back); };
 })();

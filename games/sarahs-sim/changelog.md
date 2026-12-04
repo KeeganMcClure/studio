@@ -2,6 +2,56 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 4, 2026: the Guide and first-time tips (spec 011, Dev)
+
+Built from `specs/011-guide-and-tips.md` and `mockups/guide-v1`, which Keegan approved by merging PR #395.
+
+### What was built
+
+- **The GUIDE row** in the Start menu, right after MEMORY BOOK, with the speech-bubble icon and a chevron, in Sandbox and Life. The menu still fits at 320 × 480 in Sandbox, with its extra Throw a party and Chores rows, with Bigger text on and off.
+- **The contents** (part A): Try this next, the 16 topic tiles two across (they scroll on a short screen; a small arrow shows there's more), and the TIPS switch. D-pad: the Try rows, then the tiles, then the switch. A opens, B goes back to the Start menu.
+- **The 16 pages** (part B): the header with "2 OF 16", the picture, numbered steps, the tip in its blush box, B BACK, the page arrows (and swipe), the dots and TRY IT.
+  - The picture is the real screen, drawn live by the game's own drawing code when the page opens. It's never a saved image. The game draws the screen the page talks about, such as the catalog tray, Style, the Creator, the build tools or the recipe card, onto a canvas of its own and crops it. Nothing she sees or has saved changes. The yard and the cats are drawn with the memory book's scene drawing, around the yard and around Louie.
+  - The picture grows on a tall phone and never goes below 72 px. When Bigger text needs more room than a short screen has, the steps and the tip scroll in their own area (swipe up or down, or the D-pad's up and down).
+  - "IN LIFE MODE" is tagged on Life mode and Gigs & chores. Every page can be read in any mode.
+  - TRY IT closes the Guide and opens the place. It's hidden where that place isn't open. In Sandbox, that's Life mode and Gigs & chores. During a gig or a challenge, only Getting around and, in a room, Decorating show it. On another lot, Outfits, New people and Cooking are hidden. In the yard, Holidays is hidden. In Life, Challenges takes her to the board, just like picking Challenges on the title.
+- **Try this next** (part C): three suggestions for the mode she's in, from the spec's lists. Where a memory book moment already tracks an item, the Guide reuses it: outfit, creator, first-wall, seed, favorite, photo, bought, cook-first, gig, visitor and room-finished. The rest are kept in `ss.guide`: place, colors, party, street, chore, bowl and book. Challenges' three items are read from the board's stars. Done items are remembered, so they never come back. When the list runs out, it reads "You've tried everything. Enjoy!"
+- **First-time tips** (part D): one tip per screen in the spec's table, shown once the screen has been open a moment, with a soft pulsing ring and a pointer on the thing it means.
+  - One tip at a time, with a short pause before the next.
+  - Never during the gift, a visitor at the door, a found note, a chore or cooking, the camera, a held piece or a toast.
+  - GOT IT, A, B or any tap closes it. A tap anywhere else still does what it would have done, so the screen under it keeps working.
+  - IN THE GUIDE opens that topic's page, and B there comes back to the screen.
+  - The TIPS switch turns them off. Turning it on again shows each tip once more.
+- **Saves:** the new key `ss.guide` (the switch, the tips seen, the Try items done per mode) is kept once for the whole game. It's in the backup file and comes back with Import a save. An older save or backup with no `ss.guide` opens with tips on and none seen. The save version is unchanged.
+- New checks: `the Guide and first-time tips` in `npm run check`, at 430 × 932, 375 × 667 and 320 × 480, each with Bigger text on and off. They open the Guide from the menu, reach all 16 tiles, turn every page (D-pad and swipe), use TRY IT, close tips by tap and by B, use IN THE GUIDE, flip the TIPS switch, reload, and run the backup and import. Every other check runs with tips held back, so they still test their own screens.
+
+### Changes from the spec
+
+The steps were checked against the build. Where a button's name or place differs, the page uses the build's words:
+
+- **Getting around:** the walls button switches UP, CUT and DOWN (it doesn't only lower them). Start "or the menu button in the corner" opens the menu.
+- **Decorating:** there's no catalog button in the tray. "Tap HOME in the tray to open the catalog." Tip: "Undo takes back your last 10 changes" (Undo keeps 10 steps, not anything).
+- **Outfits:** the tray's STYLE tab still says Coming soon, so step 1 is "Tap a person in the room, or open People in the menu." Step 3: "Tap a piece she's wearing for swatches, PAINT PARTS and patterns." Tip: "EDIT PRINT writes your own words on a plain tee, front and back."
+- **New people:** the sliders are on the AGE tab. DONE asks for a name, then opens Style.
+- **Building:** doors and windows aren't dragged. "Pick DOOR or WINDOW, then tap a wall." "FLOOR and PAPER dress a room you tap." The Build tip says the same.
+- **Yard & garden:** growing over real days and watering are Life only (Sandbox plants are ready at once), so steps 3 and 4 and the yard tip say "In Life". The button is WATER IT.
+- **Life mode:** the meters are ENERGY, HUNGER and FUN.
+- **Gigs & chores:** "Tap the desk for FIND A GIG, or LET IN a visitor", "tap HAND IN", "Tap it, then DO IT". Tip: "SELL gives back every coin you paid for a piece."
+- **The cats:** pet, treat and play are Life only, so step 1 says "In Life".
+- **Cooking:** Keegan's action is COOK TOGETHER.
+- **The street:** "KNOCK, INVITE OVER, or REDO HOME." "Empty lots are yours: tap BUILD HERE."
+- **Memory book:** rewards come at 3, 6 and 10 moments in a chapter, in Life.
+- **Holidays:** in Life, neighbors don't drop by on their own on a holiday. A THROW A PARTY? card asks first.
+- **Faves & photos:** "FAVORITES in the menu has SAVE THIS ROOM." "CAMERA in the menu: the big heart takes the picture." Tip: "Your photos go in the memory book too" (they go in on their own).
+- **Tips:** the piece tip is "Move it or put it away. Swatches and PAINT change its colors." The action bubble tip is "Pick something to do. It fills their ENERGY, HUNGER and FUN" (the meters aren't hearts).
+- **Pictures:** the Gigs & chores picture is the Chores list, because a gig offer can't be drawn without making one. The Faves & photos picture is the Favorites card (no camera frame).
+- No page, tip or Try line says where Keegan's notes are hidden.
+- **The Guide in Challenges** (Keegan's pick A, Dec 4): Challenges has no Start menu, because the board's Start leaves the board and, during a challenge, Start asks "Save and leave?". So the board's bottom line has its own **GUIDE** button, between BACK and the "MORE" link. The START, BACK and GUIDE buttons are a little narrower so all four fit at 240 px, with Bigger text too. Select on the board opens it as well. From the board, the Guide shows Challenges' Try this next, every TRY IT is hidden (those places are in Sandbox and Life), and B goes back to the board.
+
+### What's left
+
+- Keegan plays it on the phone (spec build order, step 4).
+
 ## Dec 3, 2026: the visitors check no longer fails on some calendar days (check fix, Dev)
 
 ### What was fixed

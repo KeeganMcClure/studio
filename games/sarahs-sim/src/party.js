@@ -175,6 +175,7 @@
 
   // ---------- the party ----------
   SS.startParty = function (G, day) {
+    SS.guideDid(G, 'party');   // Try this next (guide.js)
     var D = DAY[day] || DAY.eve, r = rec(G, D.day);
     r.thrown = true;
     G.menu = null; G.bubble = null; G.knock = null;

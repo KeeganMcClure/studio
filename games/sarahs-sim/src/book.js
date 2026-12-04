@@ -169,7 +169,7 @@
   };
   var TABS = CH.map(function (c) { return { k: c.k, col: c.col }; }).concat([{ k: 'notes', col: '#c9a27a' }, { k: 'photos', col: '#5d7fa6' }]);
   SS.BOOK_TABS = TABS.map(function (t) { return t.k; });
-  SS.openBook = function (G, tab, page) { G.bubble = null; G.toastT = null; if (SS.bookSeen) SS.bookSeen(); G.menu = { kind: 'book', tab: tab || 'cats', page: page || 0, back: G.menu && G.menu.kind === 'start' ? G.menu : null }; };
+  SS.openBook = function (G, tab, page) { SS.guideDid(G, 'book'); G.bubble = null; G.toastT = null; if (SS.bookSeen) SS.bookSeen(); G.menu = { kind: 'book', tab: tab || 'cats', page: page || 0, back: G.menu && G.menu.kind === 'start' ? G.menu : null }; };
   SS.closeBook = function (G) { var m = G.menu; G.menu = m && m.back || null; };   // one step back: the Start menu if she came from it (Dec 1 sweep)
   SS.bookPages = function (G, tab) {
     if (tab === 'notes') return Math.max(1, Math.ceil(foundNotes().length / 6));
@@ -234,7 +234,7 @@
       R(tx, ty, on ? 16 : 13, th - 2, on ? P.page : tb.col); R(tx, ty + th - 3, on ? 16 : 13, 1, 'rgba(0,0,0,.18)');
       if (!on) R(tx, ty, 13, 1, 'rgba(255,255,255,.3)');
       tabIcon(tb.k, tx + (on ? 5 : 3), ty + Math.floor((th - 9) / 2), on ? tb.col : '#fff');
-      G.hits.push({ x: tx - 2, y: ty, w: 18, h: th - 1, fn: function () { G.menu.tab = tb.k; G.menu.page = 0; } });
+      G.hits.push({ x: tx - 2, y: ty, w: 18, h: th - 1, fn: function () { G.menu.tab = tb.k; G.menu.page = 0; }, tip: 'booktab' });
     });
     R(x, y + 2, w, h - 1, P.pageSh); R(x + 1, y + 1, w - 1, h - 1, '#f5ead6');
     R(x, y, w, h - 2, P.page);

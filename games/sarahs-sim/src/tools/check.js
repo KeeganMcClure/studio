@@ -30,8 +30,11 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
 
 (async () => {
   const browser = await chromium.launch();
+  // first-time tips (spec 011, part D) stay out of every check but the Guide's own, which asks for them with { tips: true }
+  const newContext = browser.newContext.bind(browser);
+  browser.newContext = async (o = {}) => { const tips = o.tips; delete o.tips; const ctx = await newContext(o); if (!tips) await ctx.addInitScript(() => { window.SS_CHECK_NOTIPS = true; }); return ctx; };
   async function fresh(o = {}) {
-    const ctx = o.ctx || await browser.newContext({ viewport: { width: o.w || 375, height: o.h || 667 }, hasTouch: true, deviceScaleFactor: o.scale || 1 });
+    const ctx = o.ctx || await browser.newContext({ viewport: { width: o.w || 375, height: o.h || 667 }, hasTouch: true, deviceScaleFactor: o.scale || 1, tips: o.tips });
     if (o.init) await ctx.addInitScript(o.init);
     const page = await ctx.newPage(), errors = [];
     page.on('pageerror', e => errors.push('page error: ' + e.message));
@@ -2893,6 +2896,132 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       return out; });
     bad.push(...errors); await ctx.close();
     report('action poses, the four finishing touches: the petted cat shuts its eyes and leans in, the hug bar over the pair, the back of the canvas from behind the easel, text on the desk screen', bad);
+  }
+
+  // ---------- 6ag. the Guide and first-time tips (spec 011; mockups/guide-v1) ----------
+  for (const [w, h] of [[430, 932], [375, 667], [320, 480]]) for (const big of [false, true]) {
+    const init = big ? () => { localStorage.setItem('ss.gift', '1'); localStorage.setItem('ss.bigtext', '1'); } : () => localStorage.setItem('ss.gift', '1');
+    const { ctx, page, errors } = await fresh({ w, h, tips: true, init });
+    const bad = [], frame = () => page.waitForTimeout(120);
+    const inScreen = () => page.evaluate(() => SSG.hits.filter(q => !q.block && !(q.x === 0 && q.y === 0 && q.w === 240)).filter(q => q.x < -1 || q.y < -1 || q.x + q.w > 241 || q.y + q.h > SSG.H + 1).length);
+    const tapHit = async (pick, arg) => { const r = await page.evaluate(pick, arg); if (!r) return false; await tapAt(page, r.x + r.w / 2, r.y + r.h / 2); return true; };
+    // an old save with no ss.guide: tips on, none seen
+    if (await page.evaluate(() => { const g = SS.guideState(); return !(g.tips === true && !Object.keys(g.seen).length); })) bad.push('a save with no ss.guide does not open with tips on and none seen');
+    // part D: the home's tip shows once the home has opened, pointing at the tray
+    await page.evaluate(() => { SSG.openMode('sandbox'); }); await page.waitForTimeout(1400);
+    if (await page.evaluate(() => !SSG.tip || SSG.tip.key !== 'home')) bad.push('the home tip does not show the first time (' + await page.evaluate(() => SSG.tip && SSG.tip.key) + ')');
+    else {
+      if (await inScreen()) bad.push('the tip card runs off the screen');
+      // a tap anywhere else closes it and still works the screen under it: here, a catalog tab
+      await tapHit(() => SSG.hits.find(q => q.tip === 'tab:tables'));
+      const r = await page.evaluate(() => ({ tip: SSG.tip, tab: SSG.tray.tab, seen: SS.guideState().seen.home }));
+      if (r.tip) bad.push('a tap on the tray does not close the tip'); if (r.tab !== 'tables') bad.push('the tap that closed the tip did not reach the tray under it'); if (!r.seen) bad.push('the closed tip is not kept as seen');
+    }
+    // the next tip waits a moment, then B closes it
+    await page.waitForTimeout(3400);
+    if (await page.evaluate(() => !SSG.tip || SSG.tip.key !== 'catalog')) bad.push('the catalog tip does not show after the home tip');
+    else { await page.keyboard.press('x'); await frame(); if (await page.evaluate(() => SSG.tip || !SSG.tray.open)) bad.push('B does not close the tip, or does more than close it'); }
+    // never during the gift, a visitor at the door, a found note, a chore, cooking or the camera
+    const never = await page.evaluate(() => { const G = SSG, out = [], keep = SS.guideState().seen; SS.guideState().seen = {};
+      [['a visitor at the door', () => { G.knock = { t0: performance.now() }; }], ['a found note', () => { G.menu = { kind: 'note' }; }], ['a chore', () => { G.menu = { kind: 'chore' }; }], ['cooking', () => { G.menu = { kind: 'cook', state: 'step' }; }], ['the camera', () => { G.camera = { shot: null }; }]]
+        .forEach(([n, f]) => { const k0 = G.knock, m0 = G.menu, c0 = G.camera; f(); if (SS.tipKeyNow(G)) out.push('a tip could show during ' + n); G.knock = k0; G.menu = m0; G.camera = c0; });
+      SS.guideState().seen = keep; return out; });
+    bad.push(...never);
+    // the Start menu: GUIDE right after MEMORY BOOK, and the menu fits with Sandbox's extra rows
+    await page.evaluate(() => { SSG.toastT = null; SSG.openMenu(); }); await frame();
+    const rows = await page.evaluate(() => SS.MENU_ROWS.map(r => r[1]));
+    if (rows.indexOf('guide') !== rows.indexOf('book') + 1) bad.push('GUIDE is not right after MEMORY BOOK: ' + rows.join(','));
+    if (rows.indexOf('party') < 0 || rows.indexOf('chores') < 0) bad.push('the Sandbox menu lost its party or chores row');
+    if (await inScreen()) bad.push('the Start menu does not fit');
+    const gi = rows.indexOf('guide');
+    await tapHit(i => { const rs = SSG.hits.filter(q => !q.block && q.w > 150 && q.h < 20); return rs[i]; }, gi);
+    await frame();
+    if (await page.evaluate(() => !SSG.menu || SSG.menu.kind !== 'guide' || SSG.menu.view !== 'contents')) bad.push('the GUIDE row does not open the contents');
+    if (await inScreen()) bad.push('the contents does not fit');
+    // every topic tile can be reached, scrolling if the screen is short
+    const tiles = await page.evaluate(() => { const G = SSG, m = G.menu, seen = new Set(); for (let s = 0; s <= (m.max || 0) + 10; s += 8) { m.scroll = s; G.hits = []; SS.drawMenu(G, 240, G.H); G.hits.forEach(q => { if (q.guideTile) seen.add(q.guideTile); }); } m.scroll = 0; return seen.size; });
+    if (tiles !== 16) bad.push('only ' + tiles + ' of 16 topic tiles can be reached');
+    if (await page.evaluate(() => SS.guideTries(SSG, 'sandbox').length !== 3)) bad.push('Try this next does not show three things');
+    // open a page by tapping its tile, then turn every page with the D-pad
+    await frame(); await tapHit(() => SSG.hits.find(q => q.guideTile === 'around'));
+    if (await page.evaluate(() => SSG.menu.view !== 'page' || SSG.menu.topic !== 0)) bad.push('tapping a tile does not open its page');
+    for (let i = 0; i < 16; i++) {
+      await frame();
+      const pg = await page.evaluate(() => { const m = SSG.menu, t = SS.GUIDE_TOPICS[m.topic]; return { id: t.id, ph: m.ph, pic: !!(m.shot && (m.shot.cv || m.shot.pic)), life: !!t.life }; });
+      if (!(pg.ph >= 72)) bad.push(pg.id + ': the picture is shorter than 72 px'); if (!pg.pic) bad.push(pg.id + ': no live picture');
+      if (await inScreen()) bad.push(pg.id + ': the page does not fit');
+      await page.keyboard.press('ArrowRight');
+    }
+    await frame();
+    if (await page.evaluate(() => SSG.menu.topic !== 0)) bad.push('the D-pad does not turn through all 16 pages and back');
+    // a swipe turns the page too
+    const b = await page.locator('#cv').boundingBox(), k = b.width / 240;
+    await page.mouse.move(b.x + 200 * k, b.y + 120 * k); await page.mouse.down(); await page.mouse.move(b.x + 120 * k, b.y + 122 * k, { steps: 6 }); await page.mouse.move(b.x + 60 * k, b.y + 123 * k, { steps: 6 }); await page.mouse.up(); await frame();
+    if (await page.evaluate(() => SSG.menu.topic !== 1)) bad.push('a swipe does not turn the page');
+    // Try it: Life-only places are hidden in Sandbox, with the IN LIFE MODE tag; Decorating opens the catalog
+    const hidden = await page.evaluate(() => ['life', 'gigs'].filter(id => SS.guideCanTry(SSG, id)));
+    if (hidden.length) bad.push('Try it shows for Life-only places in Sandbox: ' + hidden.join(', '));
+    await page.evaluate(() => { SSG.menu.topic = 1; SSG.tray.open = false; }); await frame();
+    await tapHit(() => SSG.hits.find(q => q.guideTry));
+    if (await page.evaluate(() => SSG.menu || !SSG.tray.open)) bad.push('TRY IT on Decorating does not close the Guide and open the catalog');
+    // B on a page goes to the contents, B again to the Start menu
+    await page.evaluate(() => { SS.openGuide(SSG); SSG.menu.view = 'page'; SSG.menu.topic = 3; }); await page.keyboard.press('x'); await frame();
+    if (await page.evaluate(() => SSG.menu.view !== 'contents')) bad.push('B on a page does not go back to the contents');
+    await page.keyboard.press('x'); await frame();
+    if (await page.evaluate(() => !SSG.menu || SSG.menu.kind !== 'start')) bad.push('B on the contents does not go back to the Start menu');
+    // In the guide, from a tip: Style's tip opens the Outfits page, and B comes back to Style
+    await page.evaluate(() => { SSG.menu = null; SSG.tip = null; SS.openStyle(SSG, 'sarah'); }); await page.waitForTimeout(3300);
+    if (await page.evaluate(() => !SSG.tip || SSG.tip.key !== 'style')) bad.push('the Style tip does not show');
+    else {
+      await tapHit(() => SSG.hits.find(q => q.tipGuide));
+      if (await page.evaluate(() => !SSG.menu || SSG.menu.kind !== 'guide' || SS.GUIDE_TOPICS[SSG.menu.topic].id !== 'style')) bad.push('IN THE GUIDE does not open the Outfits page');
+      await page.keyboard.press('x'); await frame();
+      if (await page.evaluate(() => !SSG.menu || SSG.menu.kind !== 'style')) bad.push('B on a page opened from a tip does not come back to Style');
+    }
+    // Try this next: placing a piece ticks it off and the next takes its place; a memory book moment ticks its row too
+    await page.evaluate(() => { SSG.menu = null; SSG.tip = null; SSG.tray.open = true; const it = SSG.catalogList('decor').items.find(q => q.def && q.def.kind === 'small') || SSG.catalogList('seating').items[0]; SSG.takeCard(it); }); await frame();
+    await page.keyboard.press('z'); await frame();
+    const tr = await page.evaluate(() => { SS.moment(SSG, 'outfit'); return SS.guideTries(SSG, 'sandbox').map(r => r[0]); });
+    if (tr.indexOf('place') >= 0) bad.push('placing a piece does not tick off Try this next');
+    if (tr.indexOf('outfit') >= 0) bad.push('the outfit moment does not tick off Design an outfit');
+    if (tr.length !== 3) bad.push('the next item does not take a done one\'s place');
+    if (await page.evaluate(() => SS.guideTries(SSG, 'challenges').map(r => r[0]).join() !== 'c1,c3,c5')) bad.push('Challenges does not list its own three');
+    // Challenges has no Start menu: the board's GUIDE button opens the Guide with Challenges' own Try list, and B goes back to the board
+    await page.evaluate(() => { SSG.menu = null; SSG.screen = 'title'; SS.openChallenges(SSG); SS.guideState().seen.board = 1; }); await frame();
+    if (await inScreen()) bad.push('the board\'s bottom line does not fit with the GUIDE button');
+    await tapHit(() => SSG.hits.find(q => q.boardGuide));
+    const bg = await page.evaluate(() => { const m = SSG.menu; return m && m.kind === 'guide' ? m.ctx + ':' + SS.GUIDE_TOPICS.filter(t => SS.guideCanTry(SSG, t.id)).length : 'none'; });
+    if (bg !== 'challenges:0') bad.push('the board\'s GUIDE button does not open the Guide for Challenges, with Try it hidden (' + bg + ')');
+    await page.keyboard.press('x'); await frame();
+    if (await page.evaluate(() => !SSG.menu || SSG.menu.kind !== 'board')) bad.push('B in the Guide does not go back to the board');
+    await page.evaluate(() => { SSG.openMode('sandbox'); });
+    // the TIPS switch: off stops tips; on again shows each one once more
+    await page.evaluate(() => { SSG.menu = null; SS.openGuide(SSG); }); await frame();
+    await tapHit(() => SSG.hits.find(q => q.guideTips));
+    if (await page.evaluate(() => SS.guideState().tips)) bad.push('the TIPS switch does not turn tips off');
+    await page.evaluate(() => { SSG.menu = null; SSG.toastT = null; SS.guideState().seen = {}; }); await page.waitForTimeout(1500);
+    if (await page.evaluate(() => SSG.tip)) bad.push('a tip shows with tips off');
+    await page.evaluate(() => { SS.setTips(true); });
+    if (await page.evaluate(() => Object.keys(SS.guideState().seen).length)) bad.push('turning tips back on does not show them all again');
+    // saves: ss.guide survives a reload, goes in the backup file and comes back with Import a save
+    await page.evaluate(() => { SS.guideState().seen.home = 1; SS.guideDid(SSG, 'colors'); SSG.changed(true); });
+    await page.reload(); await page.waitForTimeout(400);
+    const kept = await page.evaluate(() => { const g = SS.guideState(); return g.seen.home && g.done.sandbox.indexOf('colors') >= 0 && g.done.sandbox.indexOf('place') >= 0; });
+    if (!kept) bad.push('ss.guide does not survive a reload');
+    const bk = await page.evaluate(() => { const keys = StudioBackup.collect(SS.PRE); if (!keys.guide) return 'no ss.guide in the backup';
+      const obj = { game: 'sarahs-sim', version: SS.SAVE_VERSION, keys: Object.assign({}, keys, { guide: JSON.stringify({ tips: false, seen: { home: 1, book: 1 }, done: { life: ['bowl'] } }) }) };
+      SS.restoreBackup(obj); const g = SS.guideState(); if (g.tips !== false || !g.seen.book || g.done.life[0] !== 'bowl') return 'Import a save does not bring ss.guide back';
+      const old = Object.assign({}, keys); delete old.guide; SS.restoreBackup({ game: 'sarahs-sim', keys: old }); const g2 = SS.guideState(); if (g2.tips !== true || Object.keys(g2.seen).length) return 'an older backup with no ss.guide does not open with tips on and none seen';
+      return ''; });
+    if (bk) bad.push(bk);
+    if (w === 375 && !big) {   // screens for the side-by-side with mockups/guide-v1
+      await page.evaluate(() => { SSG.openMode('sandbox'); SSG.openMenu(); SSG.menu.cur = SS.MENU_ROWS.findIndex(r => r[1] === 'guide'); }); await frame(); await page.screenshot({ path: path.join(DIST, 'screen-guide-menu-375x667.png') });
+      await page.evaluate(() => { SS.openGuide(SSG); }); await frame(); await page.screenshot({ path: path.join(DIST, 'screen-guide-contents-375x667.png') });
+      await page.evaluate(() => { SSG.menu.view = 'page'; SSG.menu.topic = 1; }); await page.waitForTimeout(250); await page.screenshot({ path: path.join(DIST, 'screen-guide-page-375x667.png') });
+      await page.evaluate(() => { SSG.menu = null; SS.guideState().seen = { home: 1 }; SSG.tray.open = true; }); await page.waitForTimeout(3600); await page.screenshot({ path: path.join(DIST, 'screen-guide-tip-375x667.png') });
+    }
+    bad.push(...errors); await ctx.close();
+    report(`${w} x ${h}${big ? ', Bigger text' : ''}: the Guide and first-time tips (spec 011): tips show once and close with any tap, the menu row, contents, 16 pages, Try it, Try this next, the TIPS switch, ss.guide in reloads and backups`, bad);
   }
 
   // ---------- 7. test saves ----------

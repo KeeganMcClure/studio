@@ -10,6 +10,9 @@
 //   ss.backupAt    when she last made a backup file; ss.remindAt  when the title may offer one again
 //   ss.book        the memory book (book.js); ss.photo.<id>  each of her camera photos in the book, one key each (Dec 1 sweep:
 //                  photos are the only thing that grows big, so they live apart and a full phone never stops the rest saving)
+//   ss.guide       the Guide (spec 011, guide.js): the TIPS switch, the first-time tips seen, and the Try this next items done
+//                  in each mode that no memory book moment tracks. Kept once for the whole game; a save without it reads as
+//                  tips on and none seen
 // A backup file holds every key above (engine/backup.js), so importing on a new phone keeps every mode, the favorites
 // and the gift.
 (function () {
@@ -75,5 +78,5 @@
     return StudioBackup.file({ game: 'sarahs-sim', prefix: PRE, version: VERSION, name: name });
   };
   SS.readBackup = function (text) { return StudioBackup.read(text, 'sarahs-sim'); };
-  SS.restoreBackup = function (obj) { StudioBackup.restore(obj, PRE); SS.loadAll(); if (SS.forgetBook) SS.forgetBook(); };
+  SS.restoreBackup = function (obj) { StudioBackup.restore(obj, PRE); SS.loadAll(); if (SS.forgetBook) SS.forgetBook(); if (SS.forgetGuide) SS.forgetGuide(); };
 })();
