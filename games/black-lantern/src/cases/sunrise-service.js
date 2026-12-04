@@ -431,14 +431,14 @@ const EN={
  usher:{name:'The usher',tier:'ordinary',hp:12,dex:10,hit:45,dmg:'1d4',skulls:2,tags:SING,resist:['bleed','poison'],weak:'fire',
   weakLine:'Old paper and pine pitch in a frock coat. Fire takes it fast. A bell rung out of time stops it singing.',moves:[['hit',2],['san',1]],verb:'swings the plate at',
   sanText:'It holds out the plate and waits. Everyone feels they owe it something.',sanHit:['0','1'],sanLabel:'Pass the plate',die:'comes apart in ash and black cloth',face:[10,0,20],
-  horror:{tier:'severe',kind:'unnatural'}},
+  horror:{tier:'unsettling',kind:'unnatural'}},
  usher2:{name:'The usher',tier:'ordinary',hp:12,dex:11,hit:45,dmg:'1d4',skulls:2,tags:SING,resist:['bleed','poison'],weak:'fire',
   weakLine:'Old paper and pine pitch in a frock coat. Fire takes it fast. A bell rung out of time stops it singing.',moves:[['hit',2],['san',1]],verb:'reaches the plate toward',
   sanText:'It holds out the plate and waits. Everyone feels they owe it something.',sanHit:['0','1'],sanLabel:'Pass the plate',die:'drops its plate and is gone',face:[10,0,20]},
  // the other church's roamers (night 2): the head usher guards Caleb at the organ, an usher the Lantern Box, the widow the roll
  headusher:{name:'The head usher',tier:'tough',hp:16,dex:9,hit:50,dmg:'1d4+1',skulls:2,tags:SING,resist:['shaken','bleed'],weak:'fire',
   weakLine:'The tallest of them, white gloves gone yellow. Fire takes it fast; a bell rung out of time stops it singing.',moves:[['hit',1]],verb:'brings the plate down on',die:'folds up into its coat and is ash',face:[12,0,24],
-  horror:{tier:'disturbing',kind:'unnatural'}},
+  horror:{tier:'unsettling',kind:'unnatural'}},
  pewusher:{name:'The usher',tier:'ordinary',hp:10,dex:11,hit:45,dmg:'1d3+1',skulls:1,tags:SING,resist:['shaken','bleed'],weak:'fire',
   weakLine:'Old paper and pine pitch in a frock coat. Fire takes it fast.',moves:[['hit',2],['san',1]],verb:'swings the plate at',
   sanText:'It holds out the plate and waits.',sanHit:['0','1'],sanLabel:'Pass the plate',die:'comes apart in ash and black cloth',face:[10,0,20]},
@@ -458,7 +458,7 @@ const EN={
 // the case's horrors: tier, kind, phobia subject; once per case each (SAN loss table). Net budget 6–10 with the two
 // motivation moments. The door's first trip is the shift's own (shifts.js noticeShift, Disturbing, all).
 const HORRORS={
- voice:{id:'voice',tier:'disturbing',kind:'unnatural',label:TEXT.voiceH},
+ voice:{id:'voice',tier:'unsettling',kind:'unnatural',label:TEXT.voiceH},
  cameo:{id:'cameo:tatters',tier:'unsettling',kind:'unnatural',label:TEXT.cameoH},
  newstone:{id:'newstone',tier:'unsettling',kind:'unnatural',label:TEXT.newH},
  caleb:{id:'caleb',tier:'severe',kind:'helplessness',label:TEXT.calebH},

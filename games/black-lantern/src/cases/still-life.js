@@ -372,14 +372,14 @@ const EN={
  oldman:{name:'The old guest',tier:'ordinary',hp:12,dex:9,hit:45,dmg:'1d4',skulls:2,tags:ICE,resist:['bleed','poison'],weak:'fire',
   weakLine:'Kept in ice for seventy-five years. Fire takes it fast, and rock salt eats it. Nothing in it bleeds.',moves:[['hit',2],['san',1]],verb:'takes the hand of',
   sanText:'The two of them turn together, a waltz, slow, and look at you over each other\'s shoulders.',sanHit:['0','1'],die:'comes apart in grey slush and old cloth',face:[10,0,20],
-  horror:{tier:'severe',kind:'unnatural'}},
+  horror:{tier:'disturbing',kind:'unnatural'}},
  oldwoman:{name:'The old guest',tier:'ordinary',hp:12,dex:10,hit:45,dmg:'1d4',skulls:2,tags:ICE,resist:['bleed','poison'],weak:'fire',
   weakLine:'Kept in ice for seventy-five years. Fire takes it fast, and rock salt eats it. Nothing in it bleeds.',moves:[['hit',2],['san',1]],verb:'lays a cold hand on',
   sanText:'She hums a waltz with no breath behind it.',sanHit:['0','1'],die:'comes apart in grey slush and a dance card',face:[10,0,20]},
  // the green's roamers (night 2): the snow bear guards Mr. Pelletier, the fiddler the Lantern Box, the skater the dog
  snowbear:{name:'Snow bear',tier:'tough',hp:16,dex:8,hit:50,dmg:'1d4+1',skulls:2,tags:ICE,resist:['shaken'],weak:'fire',
   weakLine:'Packed snow on chicken wire, walking. Fire and rock salt take it fast.',moves:[['hit',1]],verb:'swats at',die:'slumps into a heap with a blue ribbon on top',face:[12,0,24],
-  horror:{tier:'disturbing',kind:'unnatural'}},
+  horror:{tier:'unsettling',kind:'unnatural'}},
  fiddler:{name:'The fiddler',tier:'ordinary',hp:10,dex:11,hit:45,dmg:'1d3+1',skulls:1,tags:ICE,resist:['shaken'],weak:'fire',
   weakLine:'A figure off the palace steps. Clear ice. Fire and rock salt take it fast.',moves:[['hit',2],['san',1]],verb:'saws the bow across',
   sanText:'It plays. There\'s no sound. You hear it anyway.',sanHit:['0','1'],die:'shatters on the snow',face:[10,0,20]},
@@ -399,7 +399,7 @@ const EN={
 // motivation moments.
 const HORRORS={
  face:{id:'face',tier:'unsettling',kind:'unnatural',subj:'faces',label:TEXT.faceH},
- dog:{id:'dog',tier:'disturbing',kind:'unnatural',label:TEXT.dogH},
+ dog:{id:'dog',tier:'unsettling',kind:'unnatural',label:TEXT.dogH},
  cameo:{id:'cameo:tatters',tier:'unsettling',kind:'unnatural',label:TEXT.cameoH},
  inblock:{id:'inblock',tier:'unsettling',kind:'unnatural',subj:'faces',label:TEXT.inblockH},
  pell:{id:'pell',tier:'severe',kind:'helplessness',label:TEXT.pellH},
