@@ -50,7 +50,11 @@ const HELP = () => {
       const ch = H().choices(), pick = ch.find(c => c.ok && c.k === 'hit') || ch.find(c => c.ok && c.k === 'through') || ch.find(c => c.ok && c.k === 'fix') || ch.find(c => c.ok && c.k === 'putout');
       if (pick) { H().choose(pick); log.push(pick.k); continue; }
       const z = H().alive(a)[0], me = t.me();
-      if (z) { const p = H().path(me.x, me.y, z.x, z.y); if (p && p.length > 1) { H().walkTo(p[0][0], p[0][1]); log.push('seek'); continue; } }
+      if (z) {
+        const p = H().path(me.x, me.y, z.x, z.y); if (p && p.length > 1) { H().walkTo(p[0][0], p[0][1]); log.push('seek'); continue; }
+        // next to it: turn to face it, as the D-pad does, and hit
+        if (Math.abs(z.x - me.x) + Math.abs(z.y - me.y) === 1) { D4.A.face(z.x > me.x ? 'right' : z.x < me.x ? 'left' : z.y > me.y ? 'down' : 'up'); Z().pick = z.id; const c0 = abs(); t.fightA(); if (run() && abs() === c0) t.spend(1, 0); log.push('face'); continue; }
+      }
       t.spend(1, 0); log.push('wait');
     }
     return log;
@@ -148,7 +152,7 @@ module.exports = async function partD({ browser, fresh, report, SIZES, dist }) {
       for (let i = 0; i < 12; i++) {
         home({ seed: 7 + i, min: 60 }); parts(); onFloor('workbench'); onOps('board'); onOps('fire');
         LAG._t.S().dice = StudioSeed.stream(StudioSeed.hash('twist:' + i));
-        run().surv.needs.health = 100; run().surv.bag.items.push({ id: 'fireaxe', n: 1, hand: 1 });
+        run().surv.needs.health = 100; run().surv.bag.items = run().surv.bag.items.filter(i => !LAI.ITEMS[i.id].gun); run().surv.bag.items.forEach(i => delete i.hand); run().surv.bag.items.push({ id: 'fireaxe', n: 1, hand: 1 });
         const rr = attack(6);
         const a = run().hide.attack;
         if (!a) { out.bad.push('attack ' + i + ' of 6 didn\'t start'); continue; }

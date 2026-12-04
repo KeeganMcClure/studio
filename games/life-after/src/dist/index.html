@@ -5871,7 +5871,20 @@ LA.streetSign=function(g,dy,on,vac){
         if (floorBuild(sec, pi, X, Y) || C.me.x === X && C.me.y === Y) return false;
         if (run().zeds && run().zeds.list.some(function (z) { return z.sec === sec && z.in === pi && z.x === X && z.y === Y; })) return false;
       }
-      return true;
+      // and it mustn't wall off any part of the floor from the way in
+      return reach(sec, pi, null) - w * h === reach(sec, pi, [x, y, w, h]);
+    }
+    // how many floor tiles you can walk to from inside the door, with a build's footprint in the way or not
+    function reach(sec, pi, fp) {
+      var ins = placeOf(sec, pi).inside, W = ins.W, ex = ins.exit, seen = new Uint8Array(W * ins.H), q = [ex.x, ex.y - 1], n = 0;
+      var ok = function (x, y) { return x >= 0 && y >= 0 && x < W && y < ins.H && LAT.passIn(ins, x, y) && !ins.spotAt[y * W + x] && !floorBuild(sec, pi, x, y) && !(fp && x >= fp[0] && x < fp[0] + fp[2] && y >= fp[1] && y < fp[1] + fp[3]); };
+      if (!ok(q[0], q[1])) return 0;
+      seen[q[1] * W + q[0]] = 1;
+      for (var i = 0; i < q.length; i += 2) {
+        n++;
+        for (var k in DIRS) { var nx = q[i] + DIRS[k][0], ny = q[i + 1] + DIRS[k][1]; if (ok(nx, ny) && !seen[ny * W + nx]) { seen[ny * W + nx] = 1; q.push(nx, ny); } }
+      }
+      return n;
     }
     // what can be built at a spot, and what each is missing
     H.options = function (sp) {
@@ -6308,7 +6321,9 @@ LA.streetSign=function(g,dy,on,vac){
     H.choices = function () {
       var h = hide(), A = h.attack, sec = h.sec, pi = h.pi, out = [];
       var tg = C.Z.target();
-      if (tg) out.push({ k: 'hit', a: 'HIT', b: 'The ' + LAZA.ROLES[tg.z.role].name.toLowerCase(), c: tg.chance + '%', ok: 1 });
+      var wq = C.Z.weapon(), dry = wq.gun && !(wq.it.ld > 0) && !C.count(IT[wq.id].ammo);
+      if (tg && dry) out.push({ k: 'hit', a: 'HIT', b: 'Out of rounds', ok: 0 });
+      else if (tg) out.push({ k: 'hit', a: 'HIT', b: 'The ' + LAZA.ROLES[tg.z.role].name.toLowerCase(), c: tg.chance + '%', ok: 1 });
       else {
         var ho = focus(function (o, n, b) { return n && b && b.hp > 0; });
         out.push(ho ? { k: 'through', o: ho, a: 'HIT THROUGH', b: 'Can\'t hit back', c: hitChance() + '%', ok: 1 } : { k: 'through', a: 'HIT THROUGH', b: 'None at a board', ok: 0 });
@@ -6329,7 +6344,8 @@ LA.streetSign=function(g,dy,on,vac){
     H.choose = function (ch) {
       var h = hide(), A = h.attack, sec = h.sec, pi = h.pi;
       if (!ch.ok) { C.toast(ch.b + '.'); return; }
-      if (ch.k === 'hit') { C.fightA(); return; }
+      // a hit always takes your turn, even one that couldn't land (out of rounds, out of reach)
+      if (ch.k === 'hit') { var t0 = abs(); C.fightA(); if (run() && abs() === t0) C.spend(1, 0); return; }
       if (ch.k === 'through') {
         if (!(C.me.x === ch.o.x && C.me.y === ch.o.y) && !walkTo(ch.o.x, ch.o.y)) { if (run() && hide() && hide().attack) { C.toast('You can\'t get there.'); C.spend(1, 0); } return; }
         if (!hide() || !hide().attack) return;
