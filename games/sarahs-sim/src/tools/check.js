@@ -2986,6 +2986,15 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     if (tr.indexOf('outfit') >= 0) bad.push('the outfit moment does not tick off Design an outfit');
     if (tr.length !== 3) bad.push('the next item does not take a done one\'s place');
     if (await page.evaluate(() => SS.guideTries(SSG, 'challenges').map(r => r[0]).join() !== 'c1,c3,c5')) bad.push('Challenges does not list its own three');
+    // Challenges has no Start menu: the board's GUIDE button opens the Guide with Challenges' own Try list, and B goes back to the board
+    await page.evaluate(() => { SSG.menu = null; SSG.screen = 'title'; SS.openChallenges(SSG); SS.guideState().seen.board = 1; }); await frame();
+    if (await inScreen()) bad.push('the board\'s bottom line does not fit with the GUIDE button');
+    await tapHit(() => SSG.hits.find(q => q.boardGuide));
+    const bg = await page.evaluate(() => { const m = SSG.menu; return m && m.kind === 'guide' ? m.ctx + ':' + SS.GUIDE_TOPICS.filter(t => SS.guideCanTry(SSG, t.id)).length : 'none'; });
+    if (bg !== 'challenges:0') bad.push('the board\'s GUIDE button does not open the Guide for Challenges, with Try it hidden (' + bg + ')');
+    await page.keyboard.press('x'); await frame();
+    if (await page.evaluate(() => !SSG.menu || SSG.menu.kind !== 'board')) bad.push('B in the Guide does not go back to the board');
+    await page.evaluate(() => { SSG.openMode('sandbox'); });
     // the TIPS switch: off stops tips; on again shows each one once more
     await page.evaluate(() => { SSG.menu = null; SS.openGuide(SSG); }); await frame();
     await tapHit(() => SSG.hits.find(q => q.guideTips));

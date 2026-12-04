@@ -12969,9 +12969,11 @@ var SS = window.SS = window.SS || {};
       hit(G, x, y, cw, ch, function () { if (m.cur === idx) SS.startChallenge(G, q.id); else m.cur = idx; }, j === 0 ? { tip: 'card0' } : null);
     });
     var by = H - 26; R(c, 6, by - 2, W - 12, 22, '#fff6ea');
-    SS.btn(10, by + 1, 96, 'START #' + CH[m.cur].id, true, 16, 6); hit(G, 8, by - 1, 100, 20, function () { SS.startChallenge(G, CH[m.cur].id); });
-    SS.btn(112, by + 1, 56, 'BACK', false, 16, 6); hit(G, 110, by - 1, 60, 20, function () { SS.leaveBoard(G); });
-    if (pages > 1) { txt((m.page < pages - 1 ? (CH.length - (m.page + 1) * per) + ' MORE ›' : '‹ BACK'), W - 12, by + 6, P.soft, 5, 'right'); hit(G, 172, by - 1, W - 178, 20, function () { m.page = (m.page + 1) % pages; m.cur = m.page * per; }); }
+    SS.btn(8, by + 1, 76, 'START #' + CH[m.cur].id, true, 16, 6); hit(G, 6, by - 1, 80, 20, function () { SS.startChallenge(G, CH[m.cur].id); });
+    SS.btn(88, by + 1, 40, 'BACK', false, 16, 6); hit(G, 86, by - 1, 44, 20, function () { SS.leaveBoard(G); });
+    // the Guide (spec 011; Keegan's pick A, Dec 4): Challenges has no Start menu, so the board has its own GUIDE button
+    SS.btn(132, by + 1, 40, 'GUIDE', false, 16, 6); hit(G, 130, by - 1, 44, 20, function () { SS.openGuide(G); }, { boardGuide: true });
+    if (pages > 1) { txt((m.page < pages - 1 ? (CH.length - (m.page + 1) * per) + ' MORE ›' : '‹ BACK'), W - 12, by + 6, P.soft, 5, 'right'); hit(G, 176, by - 1, W - 182, 20, function () { m.page = (m.page + 1) % pages; m.cur = m.page * per; }); }
   };
   SS.leaveBoard = function (G) { G.menu = null; G.changed(true); G.screen = 'title'; G.titleCur = 0; };
   SS.boardPress = function (G, k) {
@@ -12979,7 +12981,7 @@ var SS = window.SS = window.SS || {};
     if (k === 'left') m.cur = Math.max(0, m.cur - 1); if (k === 'right') m.cur = Math.min(CH.length - 1, m.cur + 1);
     if (k === 'up') m.cur = Math.max(0, m.cur - 2); if (k === 'down') m.cur = Math.min(CH.length - 1, m.cur + 2);
     m.page = Math.floor(m.cur / per);
-    if (k === 'a') SS.startChallenge(G, CH[m.cur].id); if (k === 'b' || k === 'start') SS.leaveBoard(G);
+    if (k === 'a') SS.startChallenge(G, CH[m.cur].id); if (k === 'b' || k === 'start') SS.leaveBoard(G); if (k === 'select') SS.openGuide(G);   // Select: the Guide
   };
 
   // ---------- the banner (frame 2): the brief, the twist checked live, Hand in ----------
@@ -14262,6 +14264,7 @@ var SS = window.SS = window.SS || {};
   // during a gig or a challenge only the room itself is open (spec 011, part B: Try it is hidden where the place isn't open)
   function busy(G) { return !!(G.gig || G.styleGig); }
   function tryOpen(G, t) {
+    var m = G.menu; if (m && m.kind === 'guide' && m.ctx === 'challenges' && !busy(G)) return false;   // from the board, the places are in Sandbox and Life
     if (busy(G)) return t.id === 'around' || (t.id === 'decor' && G.gig && !G.styleGig);
     try { return !!t.can(G); } catch (e) { return false; }
   }
@@ -14356,7 +14359,8 @@ var SS = window.SS = window.SS || {};
   // ---------- opening and closing ----------
   SS.openGuide = function (G) {
     G.bubble = null; G.meters = null;
-    G.menu = { kind: 'guide', view: 'contents', cur: 0, scroll: 0, ctx: ctxMode(G), from: 'menu' };
+    var board = G.menu && G.menu.kind === 'board';   // the board's GUIDE button (Keegan's pick A, Dec 4): B goes back to the board
+    G.menu = { kind: 'guide', view: 'contents', cur: 0, scroll: 0, ctx: ctxMode(G), from: board ? 'board' : 'menu', back: board ? G.menu : null };
   };
   // a page straight from a first-time tip: B comes back to the screen she was on (back: that screen's menu, or none)
   SS.openGuidePage = function (G, id, back) {
@@ -14367,7 +14371,7 @@ var SS = window.SS = window.SS || {};
   function back(G) {
     var m = G.menu;
     if (m.view === 'page' && m.from !== 'tip') { m.view = 'contents'; m.scroll = m.cscroll || 0; return; }
-    if (m.from === 'tip') { G.menu = m.back || null; return; }
+    if (m.from === 'tip' || m.from === 'board') { G.menu = m.back || null; return; }
     var rows = SS.menuRows(G); G.menu = { kind: 'start', cur: Math.max(0, rows.map(function (r) { return r[1]; }).indexOf('guide')) };
   }
   SS.guideBack = back;

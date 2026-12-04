@@ -119,6 +119,7 @@
   // during a gig or a challenge only the room itself is open (spec 011, part B: Try it is hidden where the place isn't open)
   function busy(G) { return !!(G.gig || G.styleGig); }
   function tryOpen(G, t) {
+    var m = G.menu; if (m && m.kind === 'guide' && m.ctx === 'challenges' && !busy(G)) return false;   // from the board, the places are in Sandbox and Life
     if (busy(G)) return t.id === 'around' || (t.id === 'decor' && G.gig && !G.styleGig);
     try { return !!t.can(G); } catch (e) { return false; }
   }
@@ -213,7 +214,8 @@
   // ---------- opening and closing ----------
   SS.openGuide = function (G) {
     G.bubble = null; G.meters = null;
-    G.menu = { kind: 'guide', view: 'contents', cur: 0, scroll: 0, ctx: ctxMode(G), from: 'menu' };
+    var board = G.menu && G.menu.kind === 'board';   // the board's GUIDE button (Keegan's pick A, Dec 4): B goes back to the board
+    G.menu = { kind: 'guide', view: 'contents', cur: 0, scroll: 0, ctx: ctxMode(G), from: board ? 'board' : 'menu', back: board ? G.menu : null };
   };
   // a page straight from a first-time tip: B comes back to the screen she was on (back: that screen's menu, or none)
   SS.openGuidePage = function (G, id, back) {
@@ -224,7 +226,7 @@
   function back(G) {
     var m = G.menu;
     if (m.view === 'page' && m.from !== 'tip') { m.view = 'contents'; m.scroll = m.cscroll || 0; return; }
-    if (m.from === 'tip') { G.menu = m.back || null; return; }
+    if (m.from === 'tip' || m.from === 'board') { G.menu = m.back || null; return; }
     var rows = SS.menuRows(G); G.menu = { kind: 'start', cur: Math.max(0, rows.map(function (r) { return r[1]; }).indexOf('guide')) };
   }
   SS.guideBack = back;

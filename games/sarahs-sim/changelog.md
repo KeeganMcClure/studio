@@ -46,10 +46,10 @@ The steps were checked against the build. Where a button's name or place differs
 - **Tips:** the piece tip is "Move it or put it away. Swatches and PAINT change its colors." The action bubble tip is "Pick something to do. It fills their ENERGY, HUNGER and FUN" (the meters aren't hearts).
 - **Pictures:** the Gigs & chores picture is the Chores list, because a gig offer can't be drawn without making one. The Faves & photos picture is the Favorites card (no camera frame).
 - No page, tip or Try line says where Keegan's notes are hidden.
+- **The Guide in Challenges** (Keegan's pick A, Dec 4): Challenges has no Start menu, because the board's Start leaves the board and, during a challenge, Start asks "Save and leave?". So the board's bottom line has its own **GUIDE** button, between BACK and the "MORE" link. The START, BACK and GUIDE buttons are a little narrower so all four fit at 240 px, with Bigger text too. Select on the board opens it as well. From the board, the Guide shows Challenges' Try this next, every TRY IT is hidden (those places are in Sandbox and Life), and B goes back to the board.
 
 ### What's left
 
-- **The Guide in Challenges:** in Challenges there's no Start menu (the board's Start leaves it, and during a challenge Start asks "Save and leave?"). So the Challenges Try this next list only shows if the Guide is opened there, and today only the board's first-time tip reaches it (IN THE GUIDE opens the Challenges page). Asked Keegan where the Guide should live in Challenges.
 - Keegan plays it on the phone (spec build order, step 4).
 
 ## Dec 3, 2026: the visitors check no longer fails on some calendar days (check fix, Dev)
