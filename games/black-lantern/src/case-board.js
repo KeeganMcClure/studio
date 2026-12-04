@@ -271,11 +271,13 @@ function drawPile(r,on,n){
 // the light over the board dims and flickers now and then, in a season whose set asks for it (spec 024, step 8): steps of
 // 300 ms, never a flash, and never over the selected card, the box or the header
 function boardDim(s,now){const set=boardSet(s);if(!set||!set.dim)return 0;return[.1,.18,.07,.14][Math.floor(now/300)%40]||0}
-// the gold arrow cursor (the mockup's 10 × 8 pixel arrow), pointing at the selected card
+// the gold arrow cursor (the mockup's arrow, made 5 × 9 so it fits between cards), pointing at the selected card
+// It fits the 6 px gap between two cards (bug sweep, Dec 3, 2026; Keegan's pick A), so it never sits on the next card's
+// title or edge, and it's the same size on every target so the board looks the same wherever the cursor is.
 function drawCursor(r,now){
- const x=Math.max(0,r.x-14)+(Math.floor(now/400)%2),y=r.y+20;
- [2,4,6,8,10,8,6,4,2].forEach((w,i)=>pR(x,y+i,w,1,PC.dark));
- [0,1,3,5,7,5,3,1,0].forEach((w,i)=>{if(w)pR(x+1,y+i,w,1,PC.gold)});
+ const x=r.x-6+(Math.floor(now/400)%2),y=r.y+21;
+ [1,2,3,4,5,4,3,2,1].forEach((w,i)=>pR(x,y+i,w,1,PC.dark));
+ [0,0,1,2,3,2,1,0,0].forEach((w,i)=>{if(w)pR(x+1,y+i,w,1,PC.gold)});
 }
 // a round key badge (A rust, B dark red) with its letter drawn in pixels, so it stays crisp at any size
 const KEY_GLYPH={A:['010','101','111','101','101'],B:['110','101','110','101','110']};
