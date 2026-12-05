@@ -181,7 +181,7 @@ Every screen you can see, in play order (studio rule: `studio-bible/studio.md`, 
 | Hiring, shops and services | Hire mercs, buy, rest, heal | 005 (4, 5) | Needed |
 | Map menu | Start: Party and its merc cards, items and the rest of the bible's rows | 002 (4), 004 (3); rows: Skills and menus → Map menu | Needed |
 | Dialog box | Talk, signs, narration, questions | 001, `studio-bible/ui.md` | Needed |
-| Contract site | Walk a job's site with the squad, hotspots, signs, caches; on PC the fights play here too | 006 (D1 1, 4, 5, 6) | 45 shows a fight (approved Dec 5, 2026); walking unseen still needed |
+| Contract site | Walk a job's site with the squad, hotspots, signs, caches; on PC the fights play here too | 006 (D1 1, 4, 5, 6) | 45 (a fight) and 46 (walking unseen), both approved Dec 5, 2026 |
 | Battle | Fight on the grid, where the site or road fight starts | 002 (3), 006 (D1 2) | 45 (approved Dec 5, 2026) |
 | Pay screen | Pay, XP and trophies after a job | 006 (D1 7, 8) | Needed |
 | Bestiary | What the company knows about each creature | 006 (D1 9) | Needed |
@@ -571,6 +571,7 @@ References: from the era, Bosch's hell panels, Bruegel's Triumph of Death, Schon
 - **Close-ups:** crits, kills, Through the eye, Haymaker, the great creature's first appearance and a merc snapping cut to a short shot, about a second and a half: the camera zooms in 2× on the attacker and target with crisp pixels, dark bars close in at the top and bottom, and the roll's result line shows large. Any button skips it, and Settings can turn close-ups off.
 - **On the grid** (as in the mockup): a ring under every fighter (Tallow for the company, Rust for foes), a soft shadow, a short health bar over each head (no numbers on foes until Identified), the selected merc's move squares outlined in Tallow, a dotted aim line, and small shields on the squares that give cover (one bar half, two bars full).
 - **HUD (16:9, as in the mockup):** top left, the round and whose turn, with the selected merc's actions left; top right, the place card (name, day, time of day, purse). Along the bottom: the selected merc's card (portrait on its backing, name, species, trade, level, HP, WP and SAN with labels), the action bar (Shoot or Fight, Skills, Items, Guard, Overwatch, each with its number key), the other mercs' small cards (up to 4) and one key help line. The hit card, on parchment with the wax seal, sits above the bottom right, and a small % tag rides above the target.
+- **Walking a site unseen** (`mockups/46-pc-site-unseen-v1.png`, approved Dec 5, 2026): each enemy's sight squares shaded red with a rust edge, a small eye over each watching head, the squad's Shift-click move shown as dotted paths and ghost rings, and a parchment card that sums up the unseen rules. The top-left card reads UNSEEN in place of the round.
 - **Menus and maps:** the parchment surface, wax-seal cursor and two-step picks carry, laid out wide: the Party menu shows every merc's card side by side, the region map's chart fills the screen, and the dialog box sits along the bottom middle, about 480 px of the canvas wide.
 
 ## World and contracts
