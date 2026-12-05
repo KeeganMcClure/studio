@@ -134,7 +134,9 @@ One item per chat, in order, biggest open decisions first. Claude ticks the item
     Done Dec 5: The grid, at the top of Combat, with the carried basics and Ported rules updated. Retuning the slice's fights is the grid combat spec's job.
   - [x] Contract sites as battlefields (concealment, road fights) and the company growing from 3 to 5 (what earns each seat)
     Done Dec 5: Sites are battlefields (World and contracts, Contracts) and Company size (Mercenaries and items); your picks: a seat for each great creature killed, and the whole squad walks on sites.
-  - [ ] Art and UI for PC: PC Wide sprites, the animation list, close-ups, the 16:9 HUD and menus, the Screens list
+  - [x] Art and UI for PC: PC Wide sprites, the animation list, close-ups, the 16:9 HUD and menus, the Screens list
+    Done Dec 5: PC look in Art, and a PC mockup column in Screens.
+  - [ ] PC look mockups, one screen at a time, each approved before the next: the walking squad on a site (unseen, with enemy sight), a close-up, the town street, the region map, the Party menu and Merc card, Pick a company, the Title, and the rest of the Screens list
   - [ ] Grid combat spec, with its mockups
   - [ ] The PC build plan: specs for the Developer, starting with the split from `engine/`
 
@@ -163,30 +165,31 @@ I am thinking that I want it to be a procedurally generated rogue like where you
 
 ## Screens
 
-Every screen you can see, in play order (studio rule: `studio-bible/studio.md`, Screen list, set Nov 23, 2026). A spec that adds a screen adds its row here. Specs are in `specs/`.
+Every screen you can see, in play order (studio rule: `studio-bible/studio.md`, Screen list, set Nov 23, 2026). A spec that adds a screen adds its row here. Specs are in `specs/`. The PC mockup column (set Dec 5, 2026) says which screens have an approved look for PC; each one needs one before its PC build (`studio-bible/studio.md`, Screen list).
 
-| Screen | What you do there | Spec |
-| --- | --- | --- |
-| Title | New run, Continue, Import, Game shelf; a typed seed | 003 (1, 2) |
-| Pick a company | Pick a company template, roll or build each seat | 003 (3, 4) |
-| Merc creator | Build one merc step by step, faces included | 003 (5, 6) |
-| Muster roll | The whole merc on one page, then Sign on | 003 (7) |
-| Region map | The chart, road card, Key on L, Contracts on R | 004 (3) |
-| Travel, camp and inn | Days on the road, rations, a night's rest | 004 (4, 5) |
-| Road events | Events rolled on each travel day | 004 (6) |
-| Town streets | Walk Harrowford and Saint Ebbe's | 005 (1) |
-| Notice board, givers and the contract card | Read and take contracts | 005 (2, 3), 006 |
-| Hiring, shops and services | Hire mercs, buy, rest, heal | 005 (4, 5) |
-| Map menu | Start: Party and its merc cards, items and the rest of the bible's rows | 002 (4), 004 (3); rows: Skills and menus → Map menu |
-| Dialog box | Talk, signs, narration, questions | 001, `studio-bible/ui.md` |
-| Contract site | Walk a job's site, hotspots, signs, caches | 006 (D1 1, 4, 5, 6) |
-| Battle | Fight in the shell | 002 (3), 006 (D1 2) |
-| Pay screen | Pay, XP and trophies after a job | 006 (D1 7, 8) |
-| Bestiary | What the company knows about each creature | 006 (D1 9) |
-| Lowmoor Pit | The great creature's den and fight | 007 (1, 2) |
-| Burial | Bury a dead merc, or leave them in a ditch | 007 (4) |
-| Death screen | A wipe ends the run, with its seed | 007 (6) |
-| Ledger | One line per merc, one entry per company | 007 (5, 6) |
+| Screen | What you do there | Spec | PC mockup |
+| --- | --- | --- | --- |
+| Title | New run, Continue, Import, Game shelf; a typed seed | 003 (1, 2) | Needed |
+| Pick a company | Pick a company template, roll or build each seat | 003 (3, 4) | Needed |
+| Merc creator | Build one merc step by step, faces included | 003 (5, 6) | Needed |
+| Muster roll | The whole merc on one page, then Sign on | 003 (7) | Needed |
+| Region map | The chart, road card, Key on L, Contracts on R | 004 (3) | Needed |
+| Travel, camp and inn | Days on the road, rations, a night's rest | 004 (4, 5) | Needed |
+| Road events | Events rolled on each travel day | 004 (6) | Needed |
+| Town streets | Walk Harrowford and Saint Ebbe's | 005 (1) | Needed |
+| Notice board, givers and the contract card | Read and take contracts | 005 (2, 3), 006 | Needed |
+| Hiring, shops and services | Hire mercs, buy, rest, heal | 005 (4, 5) | Needed |
+| Map menu | Start: Party and its merc cards, items and the rest of the bible's rows | 002 (4), 004 (3); rows: Skills and menus → Map menu | Needed |
+| Dialog box | Talk, signs, narration, questions | 001, `studio-bible/ui.md` | Needed |
+| Contract site | Walk a job's site with the squad, hotspots, signs, caches; on PC the fights play here too | 006 (D1 1, 4, 5, 6) | 45 shows a fight (approved Dec 5, 2026); walking unseen still needed |
+| Battle | Fight on the grid, where the site or road fight starts | 002 (3), 006 (D1 2) | 45 (approved Dec 5, 2026) |
+| Pay screen | Pay, XP and trophies after a job | 006 (D1 7, 8) | Needed |
+| Bestiary | What the company knows about each creature | 006 (D1 9) | Needed |
+| Lowmoor Pit | The great creature's den and fight | 007 (1, 2) | Needed |
+| Burial | Bury a dead merc, or leave them in a ditch | 007 (4) | Needed |
+| Death screen | A wipe ends the run, with its seed | 007 (6) | Needed |
+| Ledger | One line per merc, one entry per company | 007 (5, 6) | Needed |
+| Settings | Keys, controller, close-ups on or off, window size | None yet | Needed |
 
 ## Overview
 
@@ -559,6 +562,16 @@ References: from the era, Bosch's hell panels, Bruegel's Triumph of Death, Schon
 - **HUD:** two framed cards, the lead (portrait, name, HP, WP, SAN) and the place (name, purse, day), in place of the one-line town and site strips. The site's NEXT line stays under them.
 - **Menus** (`35-look-company-rough-v3`): aged parchment like the region map, with an ink border, stained edges and a wax-seal cursor. No ruled lines: Keegan turned down a ruled ledger as notebook paper. Pick a company becomes two steps like Black Lantern's: the company cards with a text tag each (Keegan kept text over icons), then the three seat cards with Keep, Reroll, Tweak and Rebuild buttons. Kin, motivations and backstory move to Tweak and the Merc card.
 - **Sprites** (`36-sprite-upgrade-rough-v3`): the six species redrawn to the studio Quality bar (four-tone volume, tufted fur, selective outline, rim, real clothes, a lit backing). This replaces the species sheet's flat two-tone shading; the species' shapes, colors and face rules stay. Keegan asked that every sprite in the game meets it, so the folk enemies and the creatures are redrawn too, keeping their approved designs.
+
+**PC look (set Dec 5, 2026, for the PC rework).** Keegan picked the pixel look on a bigger canvas and approved the grid fight mockup (`mockups/45-pc-grid-fight-v1.png`, with its drawing code in `mockups/45-pc-grid-fight-v1/`): Pell's charcoal camp, round 2, Wenzel aiming at a cousin behind a woodpile. Studio rules: `studio-bible/pc-games.md`. Everything above (the look, faces, palette, gore, the Quality bar, the look pass) carries; this is what the PC adds.
+
+- **Scale "PC Wide":** 32 px tiles. Folk are drawn at a design size of 34 × 50 from the approved designs (the species sheet and the folk front views), keeping the three heights (small, middle, tall). Beasts keep Mouse Guard scale: 2 to 4 tiles. Portraits stay 64 × 64, drawn at 1×.
+- **Four facings:** every fighter walks and acts facing the way it moves: front, back and side (the side flipped for left and right). The mockup's front views are the first of the three.
+- **Animation (Keegan's pick: living scene plus close-ups):** idle breathing and a blink every few seconds; a walk cycle for each facing; attack frames for each weapon kind (a melee swing, a bow draw, the crossbow's loose, the hand cannon's kick and smoke, a throw); a hit flinch, a fall to Downed, and a death; creatures as their cards say. Scenery moves on every map: smoke, fire, falling leaves, water, grass and the crows and dogs the look pass asked for.
+- **Close-ups:** crits, kills, Through the eye, Haymaker, the great creature's first appearance and a merc snapping cut to a short shot, about a second and a half: the camera zooms in 2× on the attacker and target with crisp pixels, dark bars close in at the top and bottom, and the roll's result line shows large. Any button skips it, and Settings can turn close-ups off.
+- **On the grid** (as in the mockup): a ring under every fighter (Tallow for the company, Rust for foes), a soft shadow, a short health bar over each head (no numbers on foes until Identified), the selected merc's move squares outlined in Tallow, a dotted aim line, and small shields on the squares that give cover (one bar half, two bars full).
+- **HUD (16:9, as in the mockup):** top left, the round and whose turn, with the selected merc's actions left; top right, the place card (name, day, time of day, purse). Along the bottom: the selected merc's card (portrait on its backing, name, species, trade, level, HP, WP and SAN with labels), the action bar (Shoot or Fight, Skills, Items, Guard, Overwatch, each with its number key), the other mercs' small cards (up to 4) and one key help line. The hit card, on parchment with the wax seal, sits above the bottom right, and a small % tag rides above the target.
+- **Menus and maps:** the parchment surface, wax-seal cursor and two-step picks carry, laid out wide: the Party menu shows every merc's card side by side, the region map's chart fills the screen, and the dialog box sits along the bottom middle, about 480 px of the canvas wide.
 
 ## World and contracts
 
