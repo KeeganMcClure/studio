@@ -130,7 +130,8 @@ One item per chat, in order, biggest open decisions first. Claude ticks the item
     Done Dec 5: studio PR #400.
   - [x] Overview, Tech and Process for PC: the pitch, the platform, controls, own code, saves, builds and the playtest checklist
     Done Dec 5: this bible's Overview, Tech, Process and the Ported rules' Tech rows now describe the PC game.
-  - [ ] Combat on the grid: moving, two actions, sides taking turns, cover and flanking, line of sight and range, Overwatch, each battle move on the grid, Flee, enemy cards, retuning
+  - [x] Combat on the grid: moving, two actions, sides taking turns, cover and flanking, line of sight and range, Overwatch, each battle move on the grid, Flee, enemy cards, retuning
+    Done Dec 5: The grid, at the top of Combat, with the carried basics and Ported rules updated. Retuning the slice's fights is the grid combat spec's job.
   - [ ] Contract sites as battlefields (concealment, road fights) and the company growing from 3 to 5 (what earns each seat)
   - [ ] Art and UI for PC: PC Wide sprites, the animation list, close-ups, the 16:9 HUD and menus, the Screens list
   - [ ] Grid combat spec, with its mockups
@@ -299,9 +300,9 @@ Every Black Lantern system and what happens to it here, grouped by the Black Lan
 
 | Black Lantern rule | Verdict | Why |
 | --- | --- | --- |
-| Head-on layout, big sprites | Carry | Same screen. |
-| 3 in the field, DEX turn order, percentile hits with a result line | Carry | Same engine. |
-| Command menu: Fight, Skills, Items, Guard | Carry | Same. |
+| Head-on layout, big sprites | Change | Set Dec 5, 2026: a top-down grid on the PC, XCOM-style squad tactics (Combat, The grid). Carried Nov 20–Dec 4. |
+| 3 in the field, DEX turn order, percentile hits with a result line | Change | Set Dec 5, 2026: 3 to 5 in the field, sides take turns with two actions each; percentile hits and the result line carry. |
+| Command menu: Fight, Skills, Items, Guard | Carry | Same four, as a PC action bar; Guard gains Overwatch (set Dec 5, 2026). |
 | Willpower cost for special moves | Carry | Same stake. |
 | 0 HP: Downed, bleeds out after 3 turns | Carry | Permadeath makes it bite harder. |
 | Battle moves for Firearms, Melee and Dodge | Change | Firearms becomes Shooting (bow, crossbow, hand cannon), set Nov 20. Burst and Dead eye become Volley and Through the eye. |
@@ -1373,7 +1374,7 @@ Trophies replace Black Lantern's case-only items and Big Hat's sort. The stake i
 | Powder pot | Throwable | 1 use, thrown with Athletics: 1d6 to every enemy; Loud | Uncommon · Peddler · Gunner kit |
 | Thunder pot | Throwable | 1 use, thrown with Athletics: every Folk enemy is Stunned; Loud | Uncommon · Peddler |
 | Fire pot | Throwable | 1 use, thrown with Athletics: 1d8 to one enemy; things that burn take double | Uncommon · Market |
-| Smoke pot | Throwable | 1 use, thrown with Athletics: enemies −20% to hit until the next round; against roamers, Flee succeeds | Uncommon · Apothecary |
+| Smoke pot | Throwable | 1 use, thrown with Athletics: a 3 × 3 cloud that blocks sight until the company's next turn (on the grid, set Dec 5, 2026; was −20% to enemies' hits and a sure Flee) | Uncommon · Apothecary |
 | Rushlight bundle | Throwable | 1 use: on the map, lights a dark area (roamers show; Stealth there gets harder); in battle, one light-shy enemy is Shaken | Common · Market |
 | Bangers | Throwable | 1 use, on the map: a roamer leaves its post, so you slip past with no roll; Loud | Common · Peddler |
 | Caltrops | Tool | 2 uses: the next Folk or Beast enemy to attack this merc in melee is Stunned | Smith · Halberdier kit |
@@ -1391,7 +1392,7 @@ Trophies replace Black Lantern's case-only items and Big Hat's sort. The stake i
 | Buckler | Gear | Takes no weapon slot; Defend takes half +1 off each hit | Common · Market · Smith |
 | Round shield | Gear | Takes a weapon slot; with a one-handed weapon, Defend takes three-quarters off each hit | Smith |
 | Heater | Gear | As the round shield, and the first hit on the bearer each fight takes half off even without Defend; −10% Dodge | Uncommon · Smith |
-| Pavise | Gear | Takes a weapon slot; planting it takes a turn. Planted, the bearer and one ally get −20% to be hit by Shooting, and a merc reloading behind it (crossbow or hand cannon) can't be targeted by Shooting that turn. The one shield usable with a two-handed weapon, since it stands on its own | Uncommon · Smith |
+| Pavise | Gear | Takes a weapon slot; planting it takes a turn (one action on the grid, set Dec 5, 2026). Planted, the bearer and one ally get −20% to be hit by Shooting, and a merc reloading behind it (crossbow or hand cannon) can't be targeted by Shooting that turn. The one shield usable with a two-handed weapon, since it stands on its own | Uncommon · Smith |
 | Sling | Shooting | 1d6; silent | Common · Market · Cutpurse kit |
 | Shortbow | Shooting | 1d8; silent; fires every turn | Common · Bowyer · Poacher kit |
 | Longbow | Shooting | 1d10; silent; two-handed; −20% to hit below STR 12 | Uncommon · Bowyer |
@@ -1520,6 +1521,29 @@ None open.
 
 ## Combat
 
+**The grid (set Dec 5, 2026: Keegan's picks for the PC rework, with Claude's first draft of the numbers, tuned in playtest)**
+
+Fights are turn-based squad tactics on a grid, in the spirit of XCOM. Everything else in this tab (levels, kinds, cards, quirks, builds, weapons, armor, wear, battle moves) and the Carried rules' numbers still hold; this says how they play on the grid.
+
+- **The field:** top-down square tiles (`studio-bible/pc-games.md`, 32 px). A fight plays on the map where it starts: a contract site, or a grid built from the spot on the road or in the wilds. The camera pans; the field can be bigger than the screen.
+- **Sides take turns (Keegan's pick):** the company's turn, then the enemies'. A round is both turns. The side with the highest DEX among its fighters goes first; ties go to the company. Search's On guard means enemies never take the first turn. In the company's turn you act with your mercs in any order and can switch between them freely. In the enemies' turn they act in DEX order, highest first.
+- **Two actions (Keegan's pick):** each merc has 2 actions a turn. Moving is one action. Fight, any skill that costs WP, Defend and Overwatch end the merc's turn, even as the first action. Using an item, swapping a weapon, Reload and planting a pavise take one action and don't end it. Steadying still costs nothing.
+- **Moving:** a move goes up to the merc's Move: 5 squares, 6 at DEX 13 or more, 1 less in plate. Moving twice is a run. A diagonal step counts as one square, but never cuts the corner of something that blocks. Mud, water and brush cost 2 squares a step. Mercs can pass through each other but not through enemies.
+- **Sight:** a fighter sees a square if a line from square center to square center isn't blocked by anything tall (walls, trunks, clamps, full cover). People don't block sight. Night, fog and dark sites cut sight to 6 squares unless lit (Rushlight bundle, a lantern, a fire).
+- **Range:** melee hits the 8 squares around; the halberd and spear also reach a second square in a straight line. Thrown things and pots go up to 6 squares. Sling 8, shortbow 10, crossbow 12, longbow 14, hand cannon 8. A shot up to twice its range is a long shot at −20%; past that it can't be taken.
+- **Cover (Keegan's pick):** something low next to you (woodpile, cart, fence, low wall) is half cover, −20% to hit you; something tall (wall, tree trunk, charcoal clamp, the planted pavise) is full cover, −40%. Cover only counts against shots from its side. A shield on the map shows which squares give it, before you move.
+- **Flanking:** a shot or blow from a side your cover doesn't face ignores the cover and does +1 damage. Melee ignores cover.
+- **Breaking cover:** a hand cannon shot smashes the half cover its target hides behind, hit or miss. Contract targets and great creatures smash any wooden cover they strike through or walk into, and wooden full cover (doors, fences) drops to half cover when a hand cannon or a Powder pot hits it. Stone never breaks.
+- **Overwatch (Guard menu, ends the turn):** the first enemy that moves inside the merc's sight and range in the enemies' turn draws a shot at −10%. With a melee weapon, the merc strikes the first enemy that steps next to them. An Overwatch shot counts as the crossbow's shot for the turn, and a hand cannon needs Reload after it. Folk enemies whose card says so can Overwatch too.
+- **Areas:** anything that hit "every enemy" on the phone now hits every enemy in a 3 × 3 area within range: Volley, the Powder pot, the Thunder pot. A Smoke pot makes a 3 × 3 cloud that blocks sight until the company's next turn. A creature's area attack shows its squares on its card (a line, a cone or a 3 × 3), and a great creature marks the squares at the end of its turn and strikes them at the start of its next, so you can step out.
+- **Battle moves on the grid:** Shove pushes the enemy 1 square away (2 on a crit) and it acts last in the enemies' next turn; pushed into fire, water or a pit, it takes 1d4. Tackle and Grapple need the merc next to the enemy, and a Grappled enemy can't move. Draw fire works on every enemy that can see the merc. Triage heals every merc within 2 squares. Revive, Patch up and Treat need the merc next to the one they help. Show the seal, Intimidate, Cow, Calm, Bind and Speak its name reach 6 squares and need sight.
+- **Enemies choose:** an enemy goes for the best target it can see: a merc out of cover or flanked first, then whoever hurt it last, then the nearest. Beasts and the unnatural go for the nearest. Draw fire and Vanish still force it. A card can say otherwise (Maneater).
+- **Downed:** a Downed merc bleeds out after 3 of the company's turns unless a merc next to them Revives them. A merc can carry a Downed comrade at half Move.
+- **Flee:** roamer fights only. Every map edge you came in by is an exit. A merc who steps onto an exit square leaves the fight; the company has fled once every merc still standing is off. Leaving a Downed merc behind leaves them for dead. Athletics' Outrun gives the merc +2 Move toward an exit and lets them carry a Downed comrade at full Move.
+- **Close-ups (Keegan's pick):** crits, kills, Through the eye, Haymaker, the great creature's first appearance and a merc snapping at 0 SAN cut to a short zoomed-in shot. The art and UI pass sets how they look.
+- **Company size:** the company starts at 3 and grows to 5 (Mercenaries and items). Fights scale with it: each merc over 3 adds one more ordinary enemy to roamer and set fights, and 20% more HP to a contract target or great creature. First draft; the tuning check below runs at 3, 4 and 5.
+- **Fight length carries** (roamers 2–3 rounds, set fights 3–5, contract targets and great creatures 8–12), counting a round as both sides' turns.
+
 **Enemy levels (set Nov 20)**
 
 Every enemy has a level you can see, so the party can weigh a fight before committing to it: fight, sneak, talk, go around or flee.
@@ -1631,7 +1655,7 @@ Black Lantern's boss rules carry, renamed. Each hunt's story decides what each p
 - **Weakening prep:** takes 10–15% off the target's HP or strips one special move, at most 40% in all.
 - **Strengthening prep:** helps the party instead, such as bait that opens the fight with the target Stunned, or a priest's blessing.
 - **No prep:** the hunt is winnable but deadly.
-- **Tuning check carries:** before a hunt ships, Claude runs the target against a mid-level company template. A careful party wins with at most one merc Downed; a party that skipped the prep can lose.
+- **Tuning check carries:** before a hunt ships, Claude runs the target against a mid-level company template, on the grid, at company sizes 3, 4 and 5 (set Dec 5, 2026). A careful party wins with at most one merc Downed; a party that skipped the prep can lose.
 - **Folk contract targets (set Nov 21):** a person at the heart of a contract uses the Tough row at region +2, not the boss row, plus one signature move, and is fought alongside their crew. People die fast, which keeps it grounded; fight length is the set-fight 3–5 rounds. Folk targets never take prep.
 
 **Weapons (set Nov 20)**
@@ -1992,13 +2016,13 @@ Enemy levels, kinds, builds, cards, weapons, armor, wear and status moves are Ru
 
 #### Basics
 
-- **Layout:** head-on, Super Mario RPG spirit. Enemies at the top of the screen facing you; all three mercs in a row along the bottom, backs to the camera, seen from the waist up, inside the GBA shell. Big animated sprites. The background is a still image drawn from the map spot where the fight started.
-- **Company on the field:** all 3 mercs fight at once. No reserve slot. Balance is tuned for 3.
-- **Turn order:** mercs and enemies all act in DEX order, highest first; ties go to mercs. A column of small faces down the left edge shows the next few turns, so it never covers the sprites. Search's On guard means enemies never take the first turn.
+- **Layout (changed Dec 5, 2026):** a top-down grid on the map where the fight starts; see The grid in Combat. Until Dec 4 it was head-on, Super Mario RPG spirit: enemies at the top facing you, the mercs in a row along the bottom, backs to the camera.
+- **Company on the field:** every merc in the company fights at once, 3 to 5 (changed Dec 5, 2026). No reserve slot.
+- **Turn order (changed Dec 5, 2026):** sides take turns, and each merc has two actions; see The grid in Combat. Until Dec 4 every fighter acted in DEX order, shown on a column of faces.
 - **Hit rolls:** each attack is a percentile roll against the merc's skill. No dice animation; a short result line pops up instead, such as SHOOTING 62% · rolled 41 · HIT.
-- **Command menu:** a one-row box along the bottom in the dialog-box style with Fight, Skills, Items and Guard. D-pad or tap. Fight: attack with the equipped weapon, free. Skills: battle unlocks, which cost WP. Items: meds and the like. Guard: Defend (half damage until your next turn), Brace, Retch, or Flee (roamers only).
+- **Command menu:** Fight, Skills, Items and Guard, now an action bar along the bottom of the PC screen, worked by click, number keys or controller (changed Dec 5, 2026; moving is clicking a square). Guard holds Defend, Overwatch, Brace and Retch. Fight: attack with the equipped weapon, free. Skills: battle unlocks, which cost WP. Items: meds and the like. Guard: Defend (half damage until your next turn), Brace, Retch, or Flee (roamers only).
 - **Move cost:** special battle moves cost WP, the same pool used for bracing, so every big move risks the mind later. Costs follow the unlock tier: 40% moves 1 WP, 75% moves 2 WP, 90% moves 3 WP; free perks cost nothing. Healing skills cost WP like any special: Patch up 1, Triage 2, Treat 1, Revive 2, Sedate 1, Identify 1 (−20% in battle; a success also reveals the weakness). Free: Fight, Items, Defend, Retch, Steadying (costs no turn) and Flee. Brace keeps its own 1d4 WP cost. At 0 WP a merc can't use specials or brace, but Fight, Items and Defend still work.
-- **0 HP:** the merc is Downed and bleeds out after 3 of their own turns unless Medicine's Revive gets them up; bleeding out is death, for good. If the fight ends first, they survive at 1 HP. Anyone Downed during a fight, even if Revived, rolls for a lasting injury when it ends (see Lasting injuries below).
+- **0 HP:** the merc is Downed and bleeds out after 3 of the company's turns unless Medicine's Revive gets them up (a merc next to them, on the grid); bleeding out is death, for good. If the fight ends first, they survive at 1 HP. Anyone Downed during a fight, even if Revived, rolls for a lasting injury when it ends (see Lasting injuries below).
 - **0 SAN in a fight:** the merc snaps. You lose control of them, and on each of their turns the game picks one of four at equal odds (25% each): attack themselves (an automatic hit with their weapon), attack a random ally, attack a random enemy, or do nothing. The other mercs can now target them like an enemy. When the fight ends, or they're Downed, they're out of the fight and leave the company. Whoever Downs them makes a Severe violence SAN roll (1/1d6). The other two finish the fight, and fleeing a roamer still works.
 - **Purely turn-based.** No timed hits or real-time inputs. Classic JRPG difficulty: defend, heal and use abilities wisely.
 
@@ -2037,8 +2061,8 @@ Each holds a battle move beside its map unlock. Names follow Rushlight; effects 
 - **Fight length:** roamers 2–3 rounds, set fights 3–5, contract targets and great creatures 8–12. A round is everyone acting once.
 - **Damage:** a level 1 merc has about 10–12 HP. An ordinary enemy hit does 2–4 and a contract target's 3–6, so three or four hits put a merc down, and Defend, Draw fire and healing matter.
 - **Horror on sight:** an unnatural enemy triggers a SAN roll for all 3 mercs when it first appears. Bracing works as in Sanity.
-- **Targeting:** when nothing forces a target (Draw fire, Vanish), an enemy picks a merc at random, but leans toward whoever hurt it last (about half its attacks go there). Downed mercs aren't targeted.
-- **Flee:** roamer fights only. Any merc can pick it on their turn, but the company's lowest Athletics (Downed mercs aside) is what gets rolled: the company is only as fast as its slowest. Athletics' Outrun overrides this. Success ends the fight with no rewards; failure uses up that turn.
+- **Targeting (changed Dec 5, 2026):** enemies choose by what they can see; see Enemies choose under The grid in Combat.
+- **Flee (changed Dec 5, 2026):** roamer fights only, by stepping off an exit square; see The grid in Combat. Until Dec 4 the company rolled its lowest Athletics.
 
 ### Lasting injuries
 
@@ -2104,7 +2128,7 @@ The cells marked Carry in Skills and menus, in full. Once per case reads as once
 | Persuade | 75% | Lean on them: back down a hostile person; can stop a set fight with people before it starts. |
 | Persuade | 90% | Silver tongue: once per rest, one Persuade roll auto-succeeds, plus one free retry on a failed talk each rest. |
 | Athletics | 40% | Climb and jump: reach roofs, cross gaps, take shortcuts. |
-| Athletics | 75% | Outrun: the whole company flees using this merc's Athletics. |
+| Athletics | 75% | Outrun: the whole company flees using this merc's Athletics. On the grid (set Dec 5, 2026): +2 Move toward an exit, and carries a Downed comrade at full Move. |
 | Athletics | 90% | Second wind: once per rest, a failed flee or chase roll succeeds anyway. |
 | Stealth | 40% | Sneak: slip past a roamer. |
 | Stealth | 75% | Blend in: disguise yourself to enter restricted spots or overhear a clue. |
