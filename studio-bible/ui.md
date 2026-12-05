@@ -2,6 +2,7 @@
 
 House rules for every game. Each game's `bible.md` sets its own colors and menu contents.
 Sources: Black Lantern Art (Faces and sprites, Light and mood) and Rushlight Art (Town street, Battle), Nov 15–21, 2026; Screen craft from Keegan's Rushlight playtest and Rushlight spec 008, Nov 23, 2026.
+A PC game follows this file with the screen sizes and inputs in `pc-games.md`.
 
 ## Dialog box ("Lantern Bust" layout)
 

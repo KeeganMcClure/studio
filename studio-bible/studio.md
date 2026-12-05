@@ -6,6 +6,7 @@ The loop for each feature and the bug route are in the README; the Developer's r
 ## Platform and tools
 
 - Every game is a web game (PWA) with GBA-style on-screen controls, played from the iPhone home screen. Delta and ROM builds are out.
+- Exception: a game its bible names as a PC game plays in a desktop browser with mouse, keyboard and controller, and follows `pc-games.md` where it differs from these files (set Dec 5, 2026; Rushlight is the first).
 - Plain HTML canvas on the studio's own engine, which grew out of Black Lantern's. No Phaser or other game framework.
 - All art is drawn in code (see `art-style.md`).
 - Hosting is one free GitHub Pages site: the launcher plus each game at its own path (see `launcher.md`).
@@ -19,7 +20,7 @@ The loop for each feature and the bug route are in the README; the Developer's r
 
 ## Shared engine and spoiler wall
 
-- Anything two games could use (combat, dialogue, saves, input, menus) goes in `engine/`, never inside one game.
+- Anything two games could use (combat, dialogue, saves, input, menus) goes in `engine/`, never inside one game. A PC game keeps its own code instead (`pc-games.md`, Code).
 - Spoiler wall: work on one game never opens another game's story or case files. Fixing shared code means reading only the code file involved.
 - **Shared rules start here (set Nov 23, 2026).** A new rule about screens, controls, UI, art or saves goes into `studio-bible/` first. A game's `bible.md` then adds only its own colors, contents or a named exception. Only rules about one game's story, theme or systems start in that game's bible. Why: full screen was tried and reversed in both games, and the party menu and the corner-portrait rule each started in one game and moved here later.
 
