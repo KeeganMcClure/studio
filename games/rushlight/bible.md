@@ -132,7 +132,8 @@ One item per chat, in order, biggest open decisions first. Claude ticks the item
     Done Dec 5: this bible's Overview, Tech, Process and the Ported rules' Tech rows now describe the PC game.
   - [x] Combat on the grid: moving, two actions, sides taking turns, cover and flanking, line of sight and range, Overwatch, each battle move on the grid, Flee, enemy cards, retuning
     Done Dec 5: The grid, at the top of Combat, with the carried basics and Ported rules updated. Retuning the slice's fights is the grid combat spec's job.
-  - [ ] Contract sites as battlefields (concealment, road fights) and the company growing from 3 to 5 (what earns each seat)
+  - [x] Contract sites as battlefields (concealment, road fights) and the company growing from 3 to 5 (what earns each seat)
+    Done Dec 5: Sites are battlefields (World and contracts, Contracts) and Company size (Mercenaries and items); your picks: a seat for each great creature killed, and the whole squad walks on sites.
   - [ ] Art and UI for PC: PC Wide sprites, the animation list, close-ups, the 16:9 HUD and menus, the Screens list
   - [ ] Grid combat spec, with its mockups
   - [ ] The PC build plan: specs for the Developer, starting with the split from `engine/`
@@ -235,8 +236,8 @@ Every Black Lantern system and what happens to it here, grouped by the Black Lan
 | --- | --- | --- |
 | Case structure: 1–2 hour case, 2–3 placed fights plus a boss | Change | Set Nov 20: cases become contracts, and each template picks its shape (quick job, short case, hunt, road job, faction war contract). |
 | No random encounters | Drop | Set Nov 20: road events are rolled once per travel day, more on longer roads. Sites still show their threats before you go in. |
-| Danger zones and roamers that guard something (fight, sneak or go around) | Carry | Wilds and contract sites still need visible threats with a choice attached. |
-| Fleeing: roll against roamers; story fights and bosses are committed | Carry | Same stake: retreat costs a roll, big fights are committed. |
+| Danger zones and roamers that guard something (fight, sneak or go around) | Carry | Wilds and contract sites still need visible threats with a choice attached. On PC they stand on the site's grid, and sneaking is concealment (World and contracts, Sites are battlefields; set Dec 5, 2026). |
+| Fleeing: roll against roamers; story fights and bosses are committed | Change | Set Dec 5, 2026: fleeing is stepping off an exit square on the grid, no roll; big fights stay committed (Combat, The grid). |
 | Clues and deduction, never a dead end | Change | Set Nov 20: clues live in hunts, where they lead to prep that weakens the creature. Never a dead end still holds. Clues also sort a creature's tales into true and legend (see Creatures). |
 | Time: story beats turn day to night | Change | Set Nov 20: no day clock in a region; days exist only as travel time (1–3 per road), each eating one ration per merc. Each region gets a seeded season. |
 | Choices that branch and rejoin, remembered for the boss and debrief | Carry | Choices that weaken a target or change the pay keep contracts meaningful. |
@@ -554,7 +555,7 @@ References: from the era, Bosch's hell panels, Bruegel's Triumph of Death, Schon
 
 **Look pass (set Nov 23, from Keegan's slice playtest).** The slice looked far below Black Lantern, so the look was redone at the style level; spec 008 builds it. Keegan's picks, each on a rough mockup in `mockups/`:
 
-- **Streets** (`34-look-town-rough-v2`): late autumn sun from the upper left, roofs from the 3/4 view with chimneys and smoke, jettied upper floors, hanging signs, a mud lane with puddles and leaves, dressing by every door, a hedge and pollard willows on the bottom edge, more townsfolk, crows and a dog. Only the lead walks.
+- **Streets** (`34-look-town-rough-v2`): late autumn sun from the upper left, roofs from the 3/4 view with chimneys and smoke, jettied upper floors, hanging signs, a mud lane with puddles and leaves, dressing by every door, a hedge and pollard willows on the bottom edge, more townsfolk, crows and a dog. Only the lead walks (in towns; on sites the whole squad walks, set Dec 5, 2026).
 - **HUD:** two framed cards, the lead (portrait, name, HP, WP, SAN) and the place (name, purse, day), in place of the one-line town and site strips. The site's NEXT line stays under them.
 - **Menus** (`35-look-company-rough-v3`): aged parchment like the region map, with an ink border, stained edges and a wax-seal cursor. No ruled lines: Keegan turned down a ruled ledger as notebook paper. Pick a company becomes two steps like Black Lantern's: the company cards with a text tag each (Keegan kept text over icons), then the three seat cards with Keep, Reroll, Tweak and Rebuild buttons. Kin, motivations and backstory move to Tweak and the Merc card.
 - **Sprites** (`36-sprite-upgrade-rough-v3`): the six species redrawn to the studio Quality bar (four-tone volume, tufted fur, selective outline, rim, real clothes, a lit backing). This replaces the species sheet's flat two-tone shading; the species' shapes, colors and face rules stay. Keegan asked that every sprite in the game meets it, so the folk enemies and the creatures are redrawn too, keeping their approved designs.
@@ -635,7 +636,15 @@ Set Nov 20. Each contract template picks its own shape, and the work splits even
   - **Hunt:** a short case plus clues and prep that weaken the creature.
   - **Road job:** spans two points (an escort, a supply run), with road events on the way.
   - **Faction war contract:** work in a faction's war (details in Factions).
-- **Site maps:** hand-made room chunks per site type (a mine shaft, a keep hall, a bog path). The seed picks and joins 3–5 of them into a site, then places enemies, loot and clues.
+- **Site maps:** hand-made room chunks per site type (a mine shaft, a keep hall, a bog path). The seed picks and joins 3–5 of them into a site, then places enemies, loot and clues. On PC each chunk is a grid with cover placed by hand (set Dec 5, 2026).
+- **Sites are battlefields (set Dec 5, 2026: Keegan's picks, with Claude's first draft of the details):** a fight starts on the site map, where everyone stands, with no cut to a separate screen.
+  - **The whole squad walks** on contract sites, wild sites, the den and road fights: click a square to move the selected merc, or Shift-click (hold the shoulder button on a controller) to move the whole squad, which keeps a loose group around the square. Outside a fight there are no turns. In towns only the lead walks, as before.
+  - **Unseen:** the company comes onto a site unseen. Each enemy shows the squares it can see, shaded red, and roamers walk routes you can watch.
+  - **Spotted:** a merc stepping into a seen square rolls Stealth; a pass keeps them unseen for that step, and each further step in sight rolls again at −20%. A failed roll, or anything Loud (a hand cannon, Bangers, a Powder pot), starts the fight in the enemies' turn.
+  - **Striking first:** while unseen, any merc can open the fight with an attack or a skill, and the fight starts in the company's turn. Mercs can take Overwatch while unseen and keep it through the enemies' first turn, so the company can set an ambush.
+  - **Danger zones and roamers carry:** they guard something, and the company can fight, sneak past or go around. XP for getting past without a fight carries (Systems, Progression).
+  - **Road fights:** road events, night attacks and roamers on roads play on a grid built from the spot: the road, its verges, hedges and whatever stands there. Ambushed means the enemies take the first turn and the company starts bunched in the middle; On guard or a mouse's Light sleeper means normal order.
+  - **Committed fights carry:** a contract target's fight and the great creature's den have no exits, and you go in only by choosing to (`studio-bible/play.md`).
 - **Finding the great creature:** about 3 contracts' worth of signs lead to its den, but only if the party is chasing it. Signs come from hunts, rumors and leads the party follows up, not from unrelated work. Every region's pool holds at least 2 sign-bearing creature jobs, so with the den roamer and tavern rumors, 3 signs are always reachable (set Nov 21).
 - **Work runs out (set Nov 21):** each region's seed holds a fixed pool of 6–8 contracts across its towns, board, giver and war contracts alike, with enough war contracts for one side to win the feud. The great creature isn't one of them. 3–4 are posted at a time, and a new one goes up as one is taken, until the pool is empty; after that only the great creature's trail is left. This caps a region's XP and coin without adding a clock, so a company can't grind a safe region to level 10. Robbing travelers still pays coin, but never XP.
 
@@ -723,7 +732,7 @@ The Crown's debt collectors stay separate (see Debt in Systems).
 - **Hold:** guard a bridge, church or mill through 2–3 waves. No fleeing; Craft's Rig works between waves.
 - **Assassination (set Nov 20):** a short case to kill one named figure on the other side: a reeve, a tithe priest, a guild master, a bandit captain. The way in is quiet (Stealth, an Alchemy poison, Blend in at a market or feast) or loud (a straight fight through the guards). A quiet kill nobody saw counts as 2 war contracts toward the feud; a loud one counts as 1. It is always a crime for the Hue and cry, and if the company is linked to it (a failed Luck roll), the target's faction drops to Hated at once; a priest's death follows the company through the Church. Killing someone who never saw it coming is a violence SAN roll, as with a yielded enemy.
 
-Sieges are cut: too big for 3 mercs.
+Sieges are cut: too big for a company of 3 to 5.
 
 **Open questions**
 
@@ -1236,6 +1245,7 @@ Written from rules already set; no new rules.
 - **Species:** mercenaries come from a large number of species, with more added in expansions. A region's primary species is the most common in its hire pool.
 - **Hire pool (set Nov 20):** each town has a small pool, 2–4 mercenaries, refreshed after each contract. Town type shapes who's in it: war camps have veterans, monasteries have learned folk. Each hire costs a one-time fee scaled by quality, then only daily food (details in Systems).
 - **Shared kit (set Nov 20):** hired mercs are part of the company and hold its items together; nothing is owned privately except a retiring merc's own weapon.
+- **Company size (set Dec 5, 2026, Keegan's pick):** a run starts with 3 seats. Killing a region's great creature earns a seat: the 4th after the first, the 5th after the second; 5 is the most. A new seat is filled from a town's hire pool, the same as replacing the dead. An earned seat stays for the run even when it stands empty. Fights scale with the company's size (Combat, The grid).
 
 **Species (set Nov 20).** Species works like a Pathfinder ancestry: every species gets +2 to one stat and −2 to another, a size class, and one trait that matters in most contracts. Stats still cap at 18.
 
@@ -1931,7 +1941,7 @@ The text below already uses Rushlight's names. This table is for anything still 
 HP and SAN are two health bars: HP heals, SAN mostly doesn't. How SAN comes back, Bonds and the SAN budget are Rushlight's own (see Sanity and the people around the mercs in Systems).
 
 - **SAN hits:** a horror calls for a SAN roll against current SAN, tabletop style: a pass loses a little, a fail loses more. Loss sizes follow the SAN loss table below. Only one halving applies per horror (bracing, Steadying or an Occult perk), so they never stack.
-- **Who rolls:** on the map, only the lead merc (the one walking and looking). In cutscenes and battles, all 3 mercs roll.
+- **Who rolls:** on the map, only the lead merc (the one walking and looking); on a site, the merc who walks into it. In cutscenes and battles, every merc who sees it rolls (changed Dec 5, 2026 for the squad on the grid; was all 3).
 - **Bracing:** before a horror you know is coming, a merc can brace. It costs 1d4 WP and halves any SAN lost from that horror. In battle it also uses the merc's turn; on the map it costs no time.
 - **Willpower Points (WP):** equal to POW. They refill at any rest (see Camp and inn in Systems). Bracing is what gives WP its stake.
 - **Steadying:** a merc with 40% or more in Empathy can roll it when a comrade fails a SAN roll, to shrink that loss. A crit cancels the loss entirely; a success halves it. Once per horror, and it costs no turn. A comrade the merc is Close with gets +20% (see Bonds in Systems).
@@ -2060,7 +2070,7 @@ Each holds a battle move beside its map unlock. Names follow Rushlight; effects 
 - **Health bars:** every enemy shows an HP bar under its sprite, with no numbers. Exact HP (such as 18/30) appears once a merc Identifies that enemy with Occult (rest of the contract) or uses Search's Spot weak point on it (rest of the fight).
 - **Fight length:** roamers 2–3 rounds, set fights 3–5, contract targets and great creatures 8–12. A round is everyone acting once.
 - **Damage:** a level 1 merc has about 10–12 HP. An ordinary enemy hit does 2–4 and a contract target's 3–6, so three or four hits put a merc down, and Defend, Draw fire and healing matter.
-- **Horror on sight:** an unnatural enemy triggers a SAN roll for all 3 mercs when it first appears. Bracing works as in Sanity.
+- **Horror on sight:** an unnatural enemy triggers a SAN roll for every merc who can see it when it first appears (on the grid, set Dec 5, 2026; was all 3). Bracing works as in Sanity.
 - **Targeting (changed Dec 5, 2026):** enemies choose by what they can see; see Enemies choose under The grid in Combat.
 - **Flee (changed Dec 5, 2026):** roamer fights only, by stepping off an exit square; see The grid in Combat. Until Dec 4 the company rolled its lowest Athletics.
 
@@ -2135,7 +2145,7 @@ The cells marked Carry in Skills and menus, in full. Once per case reads as once
 | Stealth | 90% | Ghost: after sneaking past a roamer, also lift what it guards; once per rest, one Stealth roll auto-succeeds. |
 | Survival | 40% | Track: follow footprints or blood trails to hidden spots. |
 | First Aid | 40% | Patch up: heal one merc's HP, once per hurt: each fight or hazard that hurt a merc allows one First Aid try on them (map menu's Skills row). |
-| First Aid | 75% | Triage: heal all 3 mercs at once, a little each. |
+| First Aid | 75% | Triage: heal every merc within 2 squares at once, a little each (on the grid, set Dec 5, 2026; was all 3). |
 | First Aid | 90% | Steady hands: outside a fight, First Aid always succeeds (still once per hurt). |
 | Medicine | 40% | Treat: cure one status such as Bleeding or Poisoned (map menu's Skills row). |
 | Medicine | 75% | Revive: get a Downed merc back on their feet. |
