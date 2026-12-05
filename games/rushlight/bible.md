@@ -125,6 +125,17 @@ One item per chat, in order, biggest open decisions first. Claude ticks the item
 - [x] Retune the slice's missed fights (`dev-notes.md`, spec 006 D2) to spec 006's own pass marks, then re-run every check on the same 3 seeds (set Nov 25: retune the fights, keep the targets). The Noonwife and the Counter get harder, so a hunt lasts 8 to 12 rounds and skipping the prep can lose; a careful company with the prep loses no one to the Counter. The Withy Hag fight kills no one. Severa holds on longer at night, so the night fight Downs a merc more often than the day fight, with no deaths.
   Done Dec 2, 2026: all five fights now pass on the 3 seeds. The Noonwife and the Counter hunts last 8 to 9 rounds, skipping the prep can lose, nobody dies to the Counter or the Withy Hag, and Severa downs a merc only at night. The new numbers are in `dev-notes.md` for the creature cards.
 
+- [ ] PC rework (set Dec 5, 2026): Rushlight moves from the phone to PC, with XCOM-style squad tactics on a grid. Reworked in place, keeping most concepts. Keegan's locked answers and the approved grid fight mockup are in the project files (`rushlight/pc-rework-decisions.md`, `mockups/rushlight/pc-grid-fight-v1.png`). Paper first, one area per PR; nothing goes to the Developer until Sarah's Sim ships
+  - [x] Studio rules for PC games (`studio-bible/pc-games.md`)
+    Done Dec 5: studio PR #400.
+  - [x] Overview, Tech and Process for PC: the pitch, the platform, controls, own code, saves, builds and the playtest checklist
+    Done Dec 5: this bible's Overview, Tech, Process and the Ported rules' Tech rows now describe the PC game.
+  - [ ] Combat on the grid: moving, two actions, sides taking turns, cover and flanking, line of sight and range, Overwatch, each battle move on the grid, Flee, enemy cards, retuning
+  - [ ] Contract sites as battlefields (concealment, road fights) and the company growing from 3 to 5 (what earns each seat)
+  - [ ] Art and UI for PC: PC Wide sprites, the animation list, close-ups, the 16:9 HUD and menus, the Screens list
+  - [ ] Grid combat spec, with its mockups
+  - [ ] The PC build plan: specs for the Developer, starting with the split from `engine/`
+
 ### Bugs
 
 - [x] Text Library: VO-BOARD-2 and any PJ-PELL row that says alive pays double should say alive pays more; bounties pay +50% alive (set Nov 21). Fix when the Text Library is next opened.
@@ -177,12 +188,13 @@ Every screen you can see, in play order (studio rule: `studio-bible/studio.md`, 
 
 ## Overview
 
-**Pitch.** Rushlight is a procedurally generated roguelike for the phone. You run a party of 3 mercenaries across the Empire, a fictional land of woodland creatures with a 1400s Central Europe feel, taking contracts in towns to hunt the things in the dark: cosmic and cryptid creatures most people won't believe in. The pay is never enough, so the party takes what work it can get, and as often as not the fight is with people. Each run crosses a chain of new regions, each with one great creature at its heart; when the whole party is dead, the run is over. The Witcher, with woodland creatures and almost no magic.
+**Pitch.** Rushlight is a procedurally generated roguelike for PC. You run a company of mercenaries, 3 at the start and up to 5, across the Empire, a fictional land of woodland creatures with a 1400s Central Europe feel, taking contracts in towns to hunt the things in the dark: cosmic and cryptid creatures most people won't believe in. The pay is never enough, so the party takes what work it can get, and as often as not the fight is with people. Fights are turn-based squad tactics on a grid, in the spirit of XCOM. Each run crosses a chain of new regions, each with one great creature at its heart; when the whole party is dead, the run is over. The Witcher, with woodland creatures and almost no magic.
 
 **At a glance**
 
 - Personal use, not for sale.
-- Phone-first for an iPhone SE: Black Lantern's GBA-style shell with on-screen buttons, no audio (set Nov 20).
+- PC (set Dec 5, 2026, replacing phone-first): plays in a desktop browser from the studio launcher, with mouse and keyboard plus a controller, and no audio. It follows `studio-bible/pc-games.md`. The phone vertical slice stays on the launcher as a frozen copy.
+- Combat (set Dec 5, 2026): XCOM-style squad tactics on a grid, turn-based. Combat has the details.
 - Built on Black Lantern's rules wherever they fit; the Ported rules tab tracks each one.
 - Title (set Nov 19): Rushlight. A rushlight is a reed dipped in tallow, the poor man's candle: Black Lantern's light, made cheap.
 
@@ -192,7 +204,7 @@ Every screen you can see, in play order (studio rule: `studio-bible/studio.md`, 
 2. **Work to survive.** Every contract is weighed against pay, risk and what shape the party is in.
 3. **Losses stick.** Dead mercenaries stay dead and runs end, so every choice is made knowing that.
 4. **Every system has a stake.** No mechanics for mechanics' sake.
-5. **Short phone sittings.** Any piece of a run can be picked up and put down in a few minutes.
+5. **Short sittings.** Any piece of a run can be picked up and put down in a few minutes. (Was Short phone sittings; the PC game keeps the pace, Dec 5, 2026.)
 6. **Black Lantern's bones.** Reuse a rule before inventing one; invent only where the setting demands it.
 
 **Mature content**
@@ -303,8 +315,8 @@ Every Black Lantern system and what happens to it here, grouped by the Black Lan
 
 | Black Lantern rule | Verdict | Why |
 | --- | --- | --- |
-| Screen and controls: D-pad, A, B, L/R, Start; fits 375 × 550 and 320 × 480 | Carry | Same phone; the GBA shell carries too, reversing the first full-screen plan (set Nov 20). |
-| Code: one self-contained file, window.BL and window.BLG | Change | Set Nov 20: Rushlight's own parts (window.RL and window.RLG) in the studio repo; since Nov 21 anything both games use is shared with Black Lantern through the studio's engine/ (spec 001 first), with both games' checks run on every engine change; the parts are bundled into one self-contained HTML. Seeded generation is new (see Tech). |
+| Screen and controls: D-pad, A, B, L/R, Start; fits 375 × 550 and 320 × 480 | Change | Set Dec 5, 2026: Rushlight moved to PC, so the GBA shell and phone buttons go for mouse, keyboard and controller on a 640 × 360 canvas (`studio-bible/pc-games.md`). Carried Nov 20–Dec 4. |
+| Code: one self-contained file, window.BL and window.BLG | Change | Set Nov 20: Rushlight's own parts (window.RL and window.RLG) in the studio repo; since Nov 21 anything both games use is shared with Black Lantern through the studio's engine/ (spec 001 first), with both games' checks run on every engine change; the parts are bundled into one self-contained HTML. Seeded generation is new (see Tech). Set Dec 5, 2026: Rushlight splits off from engine/ and keeps its own code for PC. |
 | Game file split into parts | Carry | Same reason. |
 | Saving: one slot, autosave, save on close | Carry | Already roguelike. Set Nov 20: also autosaves every screen and battle round, saves the dice position, and keeps the ledger and bestiary in a save of their own that survives a wipe. |
 | Asset Library | Change | Rushlight keeps its own library. Black Lantern's Shared shelf sat inside its own library; generic art now goes on a standalone Shared Shelf page any game reads, add-only with numbered versions, so no game can break another (set Nov 20, see Art across games in Art). |
@@ -2160,17 +2172,18 @@ The items marked Carry in Skills and menus' Quality of life list, in full. The c
 
 ## Tech
 
-Rushlight grew out of Black Lantern's game file and now lives in the studio repo beside it, played on an iPhone SE inside the studio's GBA-style shell (set Nov 20; updated Nov 22).
+Rushlight grew out of Black Lantern's game file and lives in the studio repo beside it. Since Dec 5, 2026 it is a PC game, played in a desktop browser and following `studio-bible/pc-games.md`; it was a phone game in the GBA-style shell from Nov 20 to Dec 4.
 
-**Screen and controls**
+**Screen and controls (set Dec 5, 2026)**
 
-- **GBA shell, as in Black Lantern** (set Nov 20). This reverses the Overview's first full-screen plan, for the same reason Black Lantern reversed it. The three mockups were drawn full screen and get redrawn in the shell (see To do).
-- On-screen buttons carry from Black Lantern: D-pad, A (confirm, talk), B (back), L/R, Start (menu), Select (cycles the lead merc). Tapping menu rows also works. Keyboard: arrows, Z = A, X = B, Q/W = L/R, Enter = Start, Backspace = Select; Space also works as A and Shift as Select (as in `studio-bible/controls.md`, Nov 21).
-- Target: iPhone SE, 375 × 667 (the in-app viewer is shorter). Nothing may be cut off; test at 375 × 550 and 320 × 480 before publishing.
+- **PC, not phone.** A 640 × 360 canvas scaled up crisp, mouse and keyboard first, a controller on every screen, hover tooltips and button hints that follow the device, as in `studio-bible/pc-games.md`. No GBA shell.
+- **Rushlight's own keys** on top of the studio table: Tab (or Select on a controller) cycles the lead merc on the map and the selected merc in a fight; number keys 1 to 9 are the fight's action buttons. The grid combat spec sets the rest of the battle keys (end turn, Overwatch, camera).
+- **The phone layout (Nov 20 to Dec 4)** was Black Lantern's GBA shell with on-screen buttons, sized for an iPhone SE. It lives on in the frozen phone copy only.
 
 **Code**
 
-- **Shared engine, own game parts (updated Nov 22).** Rushlight began on Nov 21 as a clean copy of Black Lantern's kept parts (input, shell, dialog box, portraits, the battle engine, and the stat, roll and SAN code); cases, agency material, Lantern Boxes and requisition, and sound were stripped. Anything both games use lives in the studio's shared `engine/` (set Nov 21; first the shell, input and movement, spec 001), and Rushlight moves onto the rest of the shared parts before the vertical slice (To do, Ready 2 of 5). Neither game may break the other: every change under `engine/` runs both games' automatic checks before it merges. `window.BL` and `window.BLG` become `window.RL` and `window.RLG`. Until a part moves into `engine/`, a fix in one game is copied to the other by hand when it applies. No Black Lantern story or case file ever loads in Rushlight, shared engine or not. window.BLS and window.BLA became window.RLS and window.RLA too; the Shared Shelf script and the dialog box keep their library names.
+- **Own code for PC (set Dec 5, 2026).** Rushlight splits off from the studio's shared `engine/`: it copies the engine parts it uses into `src/` and stops reading `engine/`, so a PC change can't break Black Lantern and the other way round. Fixes are no longer copied between the two games. Before the split (Nov 21 to Dec 4) the rule was the one below.
+- **Shared engine, own game parts (updated Nov 22; ended Dec 5).** Rushlight began on Nov 21 as a clean copy of Black Lantern's kept parts (input, shell, dialog box, portraits, the battle engine, and the stat, roll and SAN code); cases, agency material, Lantern Boxes and requisition, and sound were stripped. Anything both games use lives in the studio's shared `engine/` (set Nov 21; first the shell, input and movement, spec 001), and Rushlight moves onto the rest of the shared parts before the vertical slice (To do, Ready 2 of 5). Neither game may break the other: every change under `engine/` runs both games' automatic checks before it merges. `window.BL` and `window.BLG` become `window.RL` and `window.RLG`. Until a part moves into `engine/`, a fix in one game is copied to the other by hand when it applies. No Black Lantern story or case file ever loads in Rushlight, shared engine or not. window.BLS and window.BLA became window.RLS and window.RLA too; the Shared Shelf script and the dialog box keep their library names.
 - **Source in parts:** shell, engine, generator, content data and art. Content batches touch only the data parts, so a new creature can't break combat. A bundle step joins the parts into one self-contained HTML.
 - Outside assets as in Black Lantern: Google Fonts only (Press Start 2P and VT323), all art drawn in code on canvas, no audio.
 - Edit the existing parts, never rewrite from scratch. After each change: `npm run check`, the Process playtest checklist, commit and push (which puts the build on the launcher's Dev shelf), and a `changelog.md` entry.
@@ -2191,7 +2204,8 @@ Rushlight grew out of Black Lantern's game file and now lives in the studio repo
 
 - One slot, autosave, save on close, deaths stick (carried from Black Lantern). Autosaves on every screen change and every battle round, so any sitting can stop anywhere.
 - Keep saves backward compatible. Any change that would break old saves gets flagged first.
-- **Save code:** Start → Export copies a text code holding `rl.run` and `rl.ledger`; the title screen → Import pastes it back. Safari clearing its data wipes the save, so export before big updates.
+- **Save code:** Start → Export copies a text code holding `rl.run` and `rl.ledger`; the title screen → Import pastes it back. Clearing the browser's data wipes the save, so export before big updates.
+- **PC saves (set Dec 5, 2026):** the PC build saves in the computer browser's storage, with its own save version steps on top of the slice's. Phone saves stay with the frozen phone copy; the save code is how a run could ever move across, and the PC build's first save step says whether it accepts a phone code.
 
 **Asset Library**
 
@@ -2201,7 +2215,7 @@ Rushlight's own [Asset Library](https://claude.ai/artifact/WYgm7Gn8afLE51Pce94yn
 
 **Builds (updated Nov 22)**
 
-The code lives in the studio repo (KeeganMcClure/studio) under `games/rushlight/src/`; the old KeeganMcClure/rushlight repo is the Nov 21 setup copy and is no longer used. Every push to `main` puts the bundled build on the launcher's Dev shelf, which is where you play it (`studio-bible/launcher.md`); Rushlight moves to Release only when you say so. Claude Code works in the repo and runs the checks, and the CLAUDE.md files there carry these Tech and Process rules. Git keeps every version, so there are no separate dated build copies.
+The code lives in the studio repo (KeeganMcClure/studio) under `games/rushlight/src/`; the old KeeganMcClure/rushlight repo is the Nov 21 setup copy and is no longer used. Every push to `main` puts the bundled build on the launcher's Dev shelf, which is where you play it (`studio-bible/launcher.md`); Rushlight moves to Release only when you say so. From the PC rework on, the Dev entry is the PC build with a PC tag on its cover, and the phone slice stays beside it as a frozen copy that is never rebuilt (set Dec 5, 2026). Claude Code works in the repo and runs the checks, and the CLAUDE.md files there carry these Tech and Process rules. Git keeps every version, so there are no separate dated build copies.
 
 ## Process
 
@@ -2211,7 +2225,7 @@ How we build Rushlight, from first idea to a finished run (set Nov 19, 2026, por
 
 1. **Foundations:** design pillars, art direction, this Bible.
 2. **Paper design:** the run loop, the map generator, contracts, money, the ported rules, mercenaries, skills, combat, voice. Cheap to change, so it's settled before code.
-3. **Tech prep:** the game file in parts, the studio's shared engine and GBA-style shell, and the seeded generator, so every later build is cheaper and safer.
+3. **Tech prep:** the game file in parts, the studio's shared engine and GBA-style shell, and the seeded generator, so every later build is cheaper and safer. (Done for the phone slice; the PC rework adds its own code split and the PC screen and controls, Dec 5, 2026.)
 4. **Vertical slice:** one short seeded run with a few towns, a creature hunt and a people job, played start to finish. If one run feels right start to finish, the design works.
 5. **Content production**, repeated per batch: pitch → paper design → art → build → playtest → polish → publish. A batch is a set of hand-made parts: town types, creatures, contract templates, events.
 6. **Upkeep:** fix Bugs, keep old saves working, sort the Ideas inbox.
@@ -2230,13 +2244,13 @@ Updated Nov 22 for the studio's two roles (`studio-bible/studio.md`, Roles).
 **Backups**
 
 - **Game and bible (updated Nov 22):** both live in the studio repo, and git history keeps every version of each, so the old Drive copies (dated builds and bible tab exports) have stopped. Older copies already in the Rushlight backups folder stay as they are.
-- **Your run:** the save lives in your phone's browser and vanishes if Safari data is cleared. Export the save code (Start → Export, see Tech) before big updates.
+- **Your run:** the save lives in your computer's browser and vanishes if its data is cleared. Export the save code (Start → Export, see Tech) before big updates.
 
 **Playtest checklist** (run before every push to Dev)
 
 - Loads with no errors or blank screen.
-- Fits at 375 × 550 and 320 × 480; nothing cut off.
-- Every button works: D-pad, A, B, L/R, Start.
+- Fits at 1280 × 720, 1366 × 768, 1920 × 1080 and 2560 × 1440; nothing cut off (`studio-bible/pc-games.md`).
+- Every screen works with the mouse, with the keyboard and with a controller.
 - The changed part plays start to finish.
 - New runs on 3 different seeds all generate cleanly: every town reachable, every contract board filled, nothing stuck.
 - A run saved mid-way still loads, and a new save works.
