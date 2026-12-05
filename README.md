@@ -19,6 +19,7 @@ studio/
     saves.md           save slots, versions, export and import
     rules-checks.md    what a rules check verifies
     play.md            how every game treats the player
+    pc-games.md        what changes for a game played on PC
   engine/              shared code: combat, dialogue, saves, input
   launcher/            the home screen app and game shelf
   games/

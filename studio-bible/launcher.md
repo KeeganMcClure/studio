@@ -8,6 +8,7 @@ The launcher is the one home screen app. It opens to a shelf of covers; tap one 
 - Drawn in code like all other art, following `art-style.md`, in the game's own palette.
 - The shelf shows two covers per row and scales them up with crisp pixels, like the games.
 - The cover code lives in the game's `assets/` folder.
+- A PC game's cover carries a small PC tag, and a game's frozen phone build can keep its own cover (see `pc-games.md`, Saves and the launcher).
 
 ## Title cards
 

@@ -1,6 +1,7 @@
 # Controls and screen
 
 House rules for every game. Sources: Black Lantern Tech (Screen and controls) and Rushlight Tech (Screen and controls), both Nov 20–21, 2026.
+A PC game follows `pc-games.md` (Screen, Controls) instead of this file (set Dec 5, 2026).
 
 ## Shell
 

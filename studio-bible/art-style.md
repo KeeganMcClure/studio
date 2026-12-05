@@ -2,6 +2,7 @@
 
 House rules for every game. Each game's `bible.md` sets its own look on top: base palette, faces, townsfolk, mood.
 Sources: Black Lantern Art and Rushlight Art (Look, Art across games, Palette), Nov 15–21, 2026; Quality bar and Animation from Keegan's Rushlight review, Nov 23, 2026.
+A PC game takes its scale, mockup frame and animation minimum from `pc-games.md` (Art and text); the rest of this file applies as is.
 
 ## How art is made
 
