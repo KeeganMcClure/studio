@@ -14,13 +14,27 @@
   // pictures into the pack; each batch is switched on here only once it draws every swatch, paint, pattern, turn and pose the
   // code does and has passed the Part H checks. Until then it stays in the file unused. ?art=all in the address previews every
   // delivered picture (for checking a batch before it goes on); ?art=code turns them all off.
-  SS.ART_ON = ['cat-tapestry'];   // the cat tapestry, new Dec 6: one picture, its own colors, nothing to paint
+  SS.ART_ON = [
+    'cat-tapestry',   // the cat tapestry, new Dec 6: one picture, its own colors, nothing to paint
+    // batch 1, the Philly home's furniture (Dec 6): the pieces in the home whose pictures pass the checks and match their
+    // code drawing's design, size and seat. The rest wait: sofas, tables, beds and shelves for their props as pictures; lamps,
+    // plants, the stove and the clock for their code effects; others go back to the art thread (see the changelog)
+    // (the wool rug and framed print were on here until #431 redrew them from the couple's photos smaller than their spots,
+    // the rug 39 px across a 51 px footprint and the print 20 px tall to the code's 28: off until the furniture thread fits them)
+    'round-rug', 'sheepskin', 'bath-mat', 'sink-cabinet', 'vase-of-flowers', 'small-succulent',
+    // batch 2, walls and floors (Dec 6): the seven papers in their own colors or her paint, the planks, check and tile floors
+    // in any paint, the yard's lawn, stones, brick and deck, the wood door and the sash and seat windows (any frame color).
+    // The other paper kinds (paint, stripes, floral, dots...), floors and doors have no pictures yet and stay code
+    'rose', 'sage', 'honey', 'cream', 'blue', 'lilac', 'nina', 'planks', 'check', 'tile',
+    'ground-lawn', 'ground-stones', 'ground-brick', 'ground-deck', 'door-wood', 'window-sash', 'window-seat'
+  ];
   // The batches after the first art prompt (studio PRs #422, #424 and #428, switched on Dec 6): the title street, the Christmas
   // set and the redone Philly pieces that turn, and the indoor decor. Pieces still waiting on props, effects or lit pictures stay
   // code (changelog, Dec 6)
   SS.ART_ON = SS.ART_ON.concat(['balloon-bunch', 'bath-tub', 'bathroom-sink', 'birthday-cake', 'blackout-curtains', 'book-stack', 'braided-rug', 'cat-art-wall', 'cat-toy-basket', 'christmas-wreath', 'cloud-rug', 'cookies-and-milk', 'cork-board', 'cozy-throw', 'curtains', 'dining-chair', 'fruit-bowl', 'gallery-rail', 'gallery-set', 'gift-stack', 'globe', 'green-balloons', 'herb-rail', 'knit-throw', 'laundry-basket', 'little-flags', 'love-frame', 'macrame-hanging', 'matching-mugs', 'mood-board', 'open-shelves', 'ornament-bowl', 'ornament-shelf', 'photo-wall', 'picture-frame', 'poinsettia', 'rose-bouquet', 'runner', 'shamrock-pot', 'splatter-rug', 'stockings', 'studio-sign', 'throw-pillow', 'toilet', 'tulip-pot', 'vase-daffodils', 'vase-mums', 'vase-poinsettia', 'vase-roses', 'vase-sunflowers', 'vase-tulips', 'wardrobe', 'title-street']);
-  var preview = typeof location !== 'undefined' && /[?&]art=all\b/.test(location.search);
-  StudioArt.load(window.SS_ART || null, { allow: preview ? '*' : SS.ART_ON });
+  // ?art=+rose,planks adds those ids to the list, to look at one batch before it goes on
+  var q = typeof location !== 'undefined' ? location.search : '', preview = /[?&]art=all\b/.test(q), plus = (q.match(/[?&]art=\+([^&]*)/) || [])[1];
+  StudioArt.load(window.SS_ART || null, { allow: preview ? '*' : plus ? SS.ART_ON.concat(decodeURIComponent(plus).split(',')) : SS.ART_ON });
   SS.ART = A;
   SS.artVersion = function () { return A.version; };
 
@@ -46,25 +60,20 @@
   var STATE = SS.ART_STATE = {
     plant: function (p) { return SS.plantStage ? 'stage' + SS.plantStage(p) : 'stage0'; }   // thirst, sway and snow stay code
   };
+  // the state pictures an entry lists: its own states, or stage0 to stage<n-1> for one delivered with stages: n
+  function statesOf(e) { if (e.states) return e.states; if (!e.stages) return null; var out = []; for (var i = 0; i < e.stages; i++) out.push('stage' + i); return out; }
   function stateRule(d) { if (d.plant) return STATE.plant; if (d.use && STATE[d.use]) return STATE[d.use]; return null; }
-  // (craft only marks a piece she earned or made, from a reward, a challenge or a craft: it never changes once placed)
-  function changes(d) { return !!(d.plant || /^(bowl|litter|meal|easel)$/.test(d.use || '')); }
-  // does the piece's code drawing put props on it (books, mugs, pillows, shown with the Props switch on)? Found once per piece
-  // by drawing it with a model that notes the question. Such a piece converts only with its props as their own pictures, so
-  // the Props switch never loses what it shows today (spec 012, part D: props)
-  var PROPQ = {};
-  function codeProps(d) {
-    if (d.id in PROPQ) return PROPQ[d.id];
-    var asked = false;
-    try {
-      var cv = document.createElement('canvas'); cv.width = 8; cv.height = 8;
-      var M = SS.Model(cv.getContext('2d'), d, { id: d.id, r: 0, sw: 0, props: true }, { x: 0, y: 0, z: 0, rot: 0 }, 0);
-      var ask = M.props; M.props = function () { asked = true; return ask.apply(this, arguments); };
-      d.draw(M, 0, function () { return true; });
-    } catch (err) { asked = true; }   // can't tell: keep it in code
-    return (PROPQ[d.id] = asked);
+  // what a piece's own drawing reads from the placed piece (M.inst.lit, M.inst.work...): read from its code once, so a piece
+  // that lights up or changes is never drawn from a still picture by mistake
+  var INST = {};
+  function instOf(d) {
+    if (INST[d.id]) return INST[d.id];
+    var src = String(d.draw || ''), out = {}, m, re = /M\.inst\.(\w+)/g;
+    while ((m = re.exec(src))) out[m[1]] = 1;
+    return (INST[d.id] = out);
   }
-  function canLight(d) { return !!(d.lamp || d.use === 'tv'); }
+  function changes(d) { var f = instOf(d); return !!(d.plant || /^(bowl|litter|meal|easel)$/.test(d.use || '') || Object.keys(f).some(function (k) { return k !== 'lit'; })); }
+  function canLight(d) { return !!(d.lamp || d.use === 'tv' || instOf(d).lit); }
   // the code effects drawn over a picture at its fx points (spec 012, part D: moving pieces): each piece's own effect is
   // moved here from its code when that piece converts. kind -> fn(c, x, y, t, p, d, flip)
   var FX = SS.ART_FX = {};
@@ -79,20 +88,36 @@
   };
   // can this piece draw from pictures? Every view, every state, an empty picture (props are their own pictures) and an
   // effect for each moving part, or it stays code in every turn
+  // does the code drawing dress this piece? Drawn once in code with props on and off (turn 0) and compared; kept per id
+  var PROPS = {};
+  function codeHasProps(d) {
+    if (PROPS[d.id] !== undefined) return PROPS[d.id];
+    var was = A.code; A.code = true; PROPS[d.id] = false;
+    try {
+      var a = SS.pieceSprite({ uid: 'props?' + d.id, id: d.id, sw: 0 }, null, 0, { rot: 0 }).cv, b = SS.pieceSprite({ uid: 'props!' + d.id, id: d.id, sw: 0, props: false }, null, 0, { rot: 0 }).cv;
+      var x = a.getContext('2d').getImageData(0, 0, a.width, a.height).data, y = b.getContext('2d').getImageData(0, 0, b.width, b.height).data;
+      if (x.length !== y.length) PROPS[d.id] = true; else for (var i = 0; i < x.length; i += 4) if (x[i + 3] !== y[i + 3] || x[i] !== y[i]) { PROPS[d.id] = true; break; }
+    } catch (err) { PROPS[d.id] = false; }
+    A.code = was;
+    return PROPS[d.id];
+  }
   SS.artPieceReady = function (d) {
     if (!d) return false;   // a picture delivered for a piece the catalog doesn't have yet
     var e = A.entry(d.id); if (!e || (e.kind !== 'piece' && e.kind !== 'plant')) return false;
-    var views = turnViews(e);
-    if (!A.complete(d.id, views)) return false;
+    var views = turnViews(e), states = statesOf(e);
+    // a piece drawn only in stages (stages: n) has no plain picture: its first stage stands for it
+    if (!A.complete(d.id, e.stages ? views.map(function (v) { return v + '.stage0'; }) : views)) return false;
     if (canLight(d) && !e.litFx && !A.complete(d.id, views.map(function (v) { return v + '.lit'; }))) return false;
     if (changes(d)) {
-      if (!stateRule(d) || !e.states) return false;
-      for (var i = 0; i < e.states.length; i++) if (!A.complete(d.id, views.map(function (v) { return v + '.' + e.states[i]; }))) return false;
+      if (!stateRule(d) || !states) return false;
+      for (var i = 0; i < states.length; i++) if (!A.complete(d.id, views.map(function (v) { return v + '.' + states[i]; }))) return false;
     }
     if ((d.anim || d.moves) && !e.fx) return false;
     var fxOk = true; Object.keys(e.fx || {}).forEach(function (v) { (e.fx[v] || []).forEach(function (f) { if (!FX[f.kind]) fxOk = false; }); });
     if (!fxOk) return false;
-    if (codeProps(d) && !(e.props && e.props.length)) return false;
+    // the code dresses it (M.props(): mugs, pillows, books): the picture is empty, so its props must come as their own pictures,
+    // or the props would vanish
+    if (!(e.props && e.props.length) && codeHasProps(d)) return false;
     var propsOk = true; (e.props || []).forEach(function (q) { if (!A.complete(q.id, turnViews(A.entry(q.id) || { views: ['front', 'back'] })) && !A.has(q.id, 'one')) propsOk = false; });
     return propsOk;
   };
@@ -148,13 +173,15 @@
 
   // ---------- papers, floors and yard ground (spec 012, part D, Building) ----------
   // a paper's or floor's colors by part name: base (the chosen color), light, dark, low (the wainscot), and a second color
-  function surfaceColors(e, col, second) {
-    if (!col) return {};
+  // preset: a named paper's own colors (SS.PAPERS: base, stripe, low, dot), used part by part when she hasn't picked a color.
+  // floor: a floor's part, which takes the floor color she picked (none: drawn as delivered, like the code floors)
+  function surfaceColors(e, col, second, preset) {
     var out = {}, sh = SS.shadeHex || function (h) { return h; };
     Object.keys(e.parts || {}).forEach(function (k) {
-      var part = e.parts[k];
-      if (part === 'base' || part === 'paint' || part === 'main') out[part] = col;
-      else if (part === 'light' || part === 'stripe') out[part] = sh(col, .25);
+      var part = e.parts[k]; if (part === 'fixed') return;
+      if (!col) { if (preset && preset[part]) out[part] = preset[part]; return; }
+      if (part === 'base' || part === 'paint' || part === 'main' || part === 'floor') out[part] = col;
+      else if (part === 'light' || part === 'stripe' || part === 'dot') out[part] = sh(col, part === 'dot' ? .3 : .25);
       else if (part === 'dark' || part === 'low') out[part] = sh(col, -.2);
       else if (part === 'second' && second) out[part] = second;
     });
@@ -162,24 +189,42 @@
   }
   SS.artPaper = function (kind) { return A.has(kind, 'one') && (A.entry(kind).kind === 'texture'); };
   // a strip as long and tall as asked, the paper repeated along it and lined up with the floor
-  SS.artPaperTexture = function (kind, col, w, h) { var e = A.entry(kind); return A.tile(kind, 'one', w, h, surfaceColors(e, col)); };
+  SS.artPaperTexture = function (kind, col, w, h) { var e = A.entry(kind), pre = SS.PAPERS && SS.PAPERS[kind]; return A.tile(kind, 'one', w, h, surfaceColors(e, col, null, pre && !pre.texture ? pre : null)); };
   SS.artFloor = function (kind) { return A.has(kind, 'one') && A.entry(kind).kind === 'texture'; };
-  // lays a square texture on one 22 x 11 tile: the picture's square is mapped onto the tile's four corners
-  SS.artTile = function (c, kind, col, a, b, d, alpha) {
+  // lays a floor or ground texture on one 22 x 11 tile. With texelsPerTile (the art threads' floors: 16), the picture is a
+  // seamless repeat and each tile shows its own 16 x 16 window of it, offset by the tile's place (at: [x, y]), so the grain
+  // runs on across tiles; without it, the whole picture is squeezed onto the tile
+  var PAT = {};
+  SS.artTile = function (c, kind, col, a, b, d, alpha, at) {
     var e = A.entry(kind), img = A.paint(kind, 'one', surfaceColors(e, col)); if (!img) return false;
-    c.save(); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.lineTo(b[0] + d[0] - a[0], b[1] + d[1] - a[1]); c.lineTo(d[0], d[1]); c.closePath(); c.clip();
-    c.transform((b[0] - a[0]) / img.width, (b[1] - a[1]) / img.width, (d[0] - a[0]) / img.height, (d[1] - a[1]) / img.height, a[0], a[1]);
-    c.imageSmoothingEnabled = false; if (alpha !== undefined) c.globalAlpha = alpha; c.drawImage(img, 0, 0); c.restore();
+    var n = e.texelsPerTile || 0;
+    c.save(); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.lineTo(b[0] + d[0] - a[0], b[1] + d[1] - a[1]); c.lineTo(d[0], d[1]); c.closePath();
+    c.imageSmoothingEnabled = false; if (alpha !== undefined) c.globalAlpha = alpha;
+    if (n && at) {
+      var pk = kind + '|' + (col || ''), pat = PAT[pk] && PAT[pk].img === img ? PAT[pk].pat : null;
+      if (!pat) { pat = c.createPattern(img, 'repeat'); PAT[pk] = { img: img, pat: pat }; }
+      var ux = (b[0] - a[0]) / n, uy = (b[1] - a[1]) / n, vx = (d[0] - a[0]) / n, vy = (d[1] - a[1]) / n, ox = at[0] * n, oy = at[1] * n;
+      pat.setTransform(new DOMMatrix([ux, uy, vx, vy, a[0] - ux * ox - vx * oy, a[1] - uy * ox - vy * oy]));
+      c.fillStyle = pat; c.fill();
+    } else {
+      c.clip();
+      c.transform((b[0] - a[0]) / img.width, (b[1] - a[1]) / img.width, (d[0] - a[0]) / img.height, (d[1] - a[1]) / img.height, a[0], a[1]);
+      c.drawImage(img, 0, 0);
+    }
+    c.restore();
     return true;
   };
 
   // ---------- doors, windows, stairs ----------
-  // one picture each, drawn flat on the wall's face at its anchor (the face's bottom left), mirrored on walls the other way
-  SS.artOnWall = function (c, id, axis, fa) {
+  // one picture each, drawn upright as delivered and laid on the wall's face at its anchor, stepping down the wall's slope;
+  // on walls that run the other way it runs the other way (engine/art.js drawOnFace)
+  // at: where on the face the anchor goes, [along the tile, height] (the door leaf's edge, a window's sill); colors by part name
+  SS.artOnWall = function (c, id, axis, fa, colors, at) {
     if (!A.has(id, 'front')) return false;
-    var o = fa(0, 0); A.draw(c, id, 'front', o[0], o[1], { flip: axis === 'y' }); return true;
+    var u = at ? at[0] : 0, h = at ? at[1] : 0, o = fa(u, h), o1 = fa(u + 1, h);
+    A.drawOnFace(c, id, 'front', o[0], o[1], [o1[0] - o[0], o1[1] - o[1]], { colors: colors || {} }); return true;
   };
-  SS.artDoor = function (c, s, fa) { var D = s.door || {}, id = 'door-' + (D.style || 'wood'); return SS.artOnWall(c, id, s.axis, fa) && true; };
+  SS.artDoor = function (c, s, fa, col) { var D = s.door || {}, id = 'door-' + (D.style || 'wood'); return SS.artOnWall(c, id, s.axis, fa, { col: col }, [.18, 0]); };
   SS.artWindowId = function (s) { return 'window-' + ((s.win && s.win.style) || 'sash'); };
   SS.artStairs = function (s) { var id = 'stairs-' + (s.kind || 'straight'), e = A.entry(id); return e && A.complete(id, turnViews(e)) ? id : null; };
 
@@ -267,20 +312,26 @@
   };
 
   // ---------- cats, neighbors, the street, the title ----------
-  // a cat pose picture (Louie and Ralph): id <cat>-<pose>, the front view, flipped as the code flips; extras (Ralph's bowtie,
-  // the party and Santa hats) as their own cat-extra pictures at the neck and head points
+  // a cat pose picture (Louie and Ralph), as the art thread delivered them: each game pose has its own picture and view, and
+  // the extras are drawn into the pose (<cat>-santa-<pose>, <cat>-party-<pose>, ralph-bow-<pose>). The side pictures face
+  // right, as the code cats do, and flip the same way. A pose with no picture for what the cat wears now draws in code, so
+  // nothing (the bowtie, a hat) is ever dropped. The party hats are drawn in one color each, Louie's pink (Sarah's birthday)
+  // and Ralph's green (Keegan's), so a cat's party picture is used only on the birthday its hat matches.
+  var CAT_POSE = { sit: ['sit', 'front'], loaf: ['loaf', 'side'], curl: ['curl', 'top'], walk1: ['walk', 'side', 1], walk2: ['walk', 'side', 3] };
+  var PARTY = { louie: 'pink', ralph: 'green' };
+  SS.artCatKey = function (who, pose, o) {
+    var P = CAT_POSE[pose]; if (!P) return null; o = o || {};
+    var extra = o.hat === true ? 'santa-' : o.hat && o.hat === PARTY[who] ? 'party-' : o.hat ? null : '';
+    if (o.bow && who === 'ralph') extra = extra === '' ? 'bow-' : null;   // no picture has both: code
+    if (extra === null) return null;
+    var id = who + '-' + extra + P[0], e = A.entry(id); if (!e) return null;
+    var view = P[1] + (e.frames ? '.f' + Math.min(P[2] || 0, e.frames - 1) : '');
+    return A.has(id, view) ? { id: id, view: view } : null;
+  };
   SS.artCat = function (c, who, pose, x, y, o) {
-    var id = who + '-' + pose; if (!A.has(id, 'front')) return false;
-    var e = A.entry(id);
-    if (o.bow && who === 'ralph' && !(e.neck && A.has('ralph-bowtie', 'front'))) return false;
-    var hat = o.hat ? 'cat-hat-' + (o.hat === true ? 'santa' : o.hat) : null;
-    if (hat && !(e.head && A.has(hat, 'front'))) return false;
-    c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); var sz = A.size(id, 'front'); c.ellipse(x, y, sz[0] * .38, 3, 0, 0, 7); c.fill();
-    A.draw(c, id, 'front', x, y, { flip: o.flip });
-    var an = A.anchor(id, 'front');
-    var put = function (pid, pt) { var dx = pt[0] - an[0], dy = pt[1] - an[1]; A.draw(c, pid, 'front', x + (o.flip ? -dx : dx), y + dy, { flip: o.flip }); };
-    if (o.bow && who === 'ralph') put('ralph-bowtie', e.neck);
-    if (hat) put(hat, e.head);
+    var k = SS.artCatKey(who, pose, o); if (!k) return false;
+    c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); var sz = A.size(k.id, k.view); c.ellipse(x, y, sz[0] * .38, 3, 0, 0, 7); c.fill();
+    A.draw(c, k.id, k.view, x, y, { flip: o.flip });
     return true;
   };
   // a neighbor's whole figure (their looks never change), with its walk

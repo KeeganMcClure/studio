@@ -14,12 +14,12 @@ const fs = require('fs');
 const path = require('path');
 const root = path.join(__dirname, '..');
 const ART = path.join(root, '..', 'assets', 'pixellab');
-const { artFiles } = require('./art-files.js');
+const { artFiles, readList } = require('./art-files.js');
 
 // the art pack: { list: approved entries, png: { "id.view": dataURL, "id.view.parts": dataURL } } and its size in bytes
 function artPack() {
   const file = path.join(ART, 'art.json');
-  const all = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
+  const all = readList(file) || {};   // under the game's ids (tools/art-files.js, ALIAS)
   const list = {}, png = {}; let bytes = 0;
   // code-refs/ and references/ hold design pictures PixelLab was given, never game art
   const folders = fs.existsSync(ART) ? fs.readdirSync(ART).filter(f => f !== 'code-refs' && f !== 'references' && fs.statSync(path.join(ART, f)).isDirectory()) : [];

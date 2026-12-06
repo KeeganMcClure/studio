@@ -14,8 +14,8 @@ Built from `specs/012-pixellab-art-pipeline.md` and the art in studio PRs #422, 
   - The redone Philly pieces (#424): bath tub, bathroom sink, dining chair, toilet and wardrobe.
   - 41 indoor decor pieces from #424 and #428: rugs, wall pictures, curtains, vases, balloons, throws, shelves, small decor and the earned pieces (photo wall, cat art wall, mood board, herb rail, open shelves, ornament shelf, studio sign, matching mugs, cozy throw).
   - Each one passed the art check: every swatch, paint color and pattern, all 4 turns, props on and off, and the 10% size rule. I also compared each against its code drawing on its tiles at every turn.
-- **Props are never lost.** A piece whose code drawing puts props on it (books, mugs, pillows, the gifts under the tree) now converts only once its props come as their own pictures. Before, an empty picture would have hidden them and the Props switch would have done nothing. The game finds these pieces itself by asking the code drawing.
-- **Earned pieces can convert.** The pipeline treated every earned or made piece (rewards, challenges, crafts) as one that changes once placed, so they all stayed code. They don't change, so they're treated like any other piece now.
+- **Props are never lost.** A piece whose code drawing puts props on it (books, mugs, pillows, the gifts under the tree) converts only once its props come as their own pictures. I first built my own test for this; the pipeline's test (#436) does the same job and landed first, so I kept that one.
+- **Earned pieces can convert.** Earned or made pieces (rewards, challenges, crafts) don't change once placed, so they convert like any other piece. #436's rule for pieces that change does the same, so I kept that one too.
 - **A piece drawn a quarter turn round** can say so in `art.json` (`shift`). The bath tub's pictures run across its tiles at turn 0, so its turns start one step on and it lines up at every turn.
 - **The twinkle effect** for pictures with painted bulbs: each bulb goes off one beat in four with a glow when lit, like the code tree. The tree's 24 bulb points are in its `art.json` entry. The tree itself stays code for now (see What's left).
 - **The art check** no longer fails a part that can't be seen from one side, such as a dresser's knobs from the back. A part must still show and recolor in at least one view.
@@ -29,7 +29,7 @@ Built from `specs/012-pixellab-art-pipeline.md` and the art in studio PRs #422, 
 - **Back to the art thread:**
   - **Mirror:** the picture is 18 px wide, where the code mirror is 8, so it fails the 10% rule.
   - **Sun catcher:** its picture has a glass part, but the earned sun catcher it's listed for has no paintable part.
-- **Waiting on prop pictures:** the coffee table, desk, dresser, both sofas, the club armchair, the window seat and the Christmas tree (its gifts). Their pictures are empty and their props haven't been drawn yet.
+- **Waiting on prop pictures:** the coffee table, desk, dresser, both sofas, the club armchair, the window seat and the Christmas tree (its gifts: Keegan's call, Dec 6, keep the tree in code until the gift pictures exist). Their pictures are empty and their props haven't been drawn yet.
 - **Waiting on effects or lit pictures:** pieces that move or light up: candles, candle cluster and trio, mugs (steam), string lights, holiday garland, snow globe, hanging plant, window plants shelf, cloud mobile, the lamps (salt, mushroom, pendant, drafting, jack-o'-lantern) and the TVs. Each needs its effect points (or a lit picture) before it can go on.
 - The round rug, sheepskin, framed print and small succulent belong to the pipeline session's batch 1 (its PR #436), so they switch on there, not here.
 - #423 (plants, papers, floors, doors, tall window) and #429 (Sarah's photo clothes) aren't merged yet.
@@ -61,6 +61,60 @@ The Guide check in `npm run check` (section 6ag) sometimes failed with "ss.guide
 
 - None to the game. The check's rule is unchanged: `ss.guide` still has to survive a real reload and go into the backup.
 - The prompt suggested letting writes settle before the reload. I tried it: waiting until the last write was 6 seconds old still lost the store 3 times in 24, so it isn't a timing problem. The fix is the web server instead.
+
+## Dec 6, 2026: four of their real things from Keegan's photos join the catalog (Dev)
+
+The furniture art thread drew four pieces from the couple's photos (#431). Each one needed a catalog entry before it could be placed. Keegan left the names, tabs and prices to me.
+
+### What was built
+
+- **Digital piano:** 2 × 1, in the Ours tab. It's black, with its bench, and keeps its real colors (no paint), like the cat tapestry.
+- **Round chair:** 1 × 1, in the Ours tab. A rattan tub chair you can sit and nap in. The cushion takes 5 colors and her paint.
+- **Floor mirror:** 1 × 1, in the Ours tab. A tall mirror on an easel stand. The frame takes 5 colors. Using it opens her wardrobe, like the wall mirror.
+- **Garden gnome:** small, in the yard's decor tab, 30 coins. It keeps its real colors, and it can stand outside or in.
+- Each has a code drawing, and the four pictures moved from the pending list into the art list. The check's list of real things now includes the piano and the gnome.
+- Ours pieces are theirs, so like the other Ours things they show YOURS and cost nothing.
+
+### What's left
+
+- **The pictures stay off for now.** They face the other way from the game's turns (the piano's keys show at the code's turn 3, not turn 0). The piano and mirror pictures are also bigger than their spots (the piano is 40 px across, the mirror 37). They went back to the furniture art thread to be mirrored and fitted.
+- The street props from #423 are next.
+
+### Changes from the spec
+
+- The bible keeps their real things in the Ours tab. The gnome is in the yard's decor tab instead, because the yard's catalog has no Ours tab. Without that it couldn't be placed in the yard.
+- The bible's price guide puts a piano at 300 to 600 coins. This one is free because it's in Ours, where all their real things are free.
+
+## Dec 6, 2026: the first PixelLab pictures switched on: Philly furniture, walls and floors (spec 012, step 3, Dev)
+
+The first two batches of PixelLab art now draw in the game. Each one was checked against its code drawing at all four turns, in every swatch and paint, at 430 × 932. `?art=code` still shows the code drawings for comparison.
+
+### What was built
+
+- **Batch 1, Philly furniture:** round rug, sheepskin, bath mat, sink cabinet, vase of flowers and small succulent. These are the home's pieces whose pictures match their code drawing's design, size and seat. The wool rug and framed print were in this batch until the furniture thread redrew them from the couple's photos (#431). The new pictures are smaller than their spots, so they're off again for now.
+- **The cat tapestry** now sits where its code drawing hangs (the anchor fix), now that #431's picture is in the art list.
+- **Batch 2, walls and floors:** the seven wallpapers (rose, sage, honey, cream, blue, lilac and Nina's), in their own colors or Sarah's paint. The planks, check and tile floors, in any paint. The yard's lawn, stones, brick and deck. The wood door, and the sash and seat windows in any frame color.
+- **Doors and windows sit on the wall's slope.** The pictures are drawn upright, so the game steps each pixel column down the wall, the way its own walls are drawn. This works from every side of the house.
+- **Floors and papers tile across the room** without seams, lined up to the grid, instead of each tile being stretched.
+- **The art threads' own names now work.** For example, `sarah-body` is the game's `body-sarah`, `ponytail` is `pony`, and `home-<who>` is `street-<who>`. The build reads them under the game's names, so no picture needs renaming.
+- **Plants that grow** can arrive as `stages: 4` (`<view>.stage0` to `.stage3`). The game picks the picture for the plant's current stage.
+- **Cats as delivered:** each pose has its own picture (sitting facing you, loaf and walk from the side, curled from above). The Santa hat, the party hats and Ralph's bowtie are drawn into the poses. The cats are not switched on yet (batch 3).
+- **Shared recipes:** a set made in one go can share one recipe file (`"recipe": "louie-walk"`).
+
+### What's left
+
+- **Batch 3, the cats,** is next. Then the furniture still waiting:
+  - sofas, tables, beds and shelves need their props (mugs, pillows, books) as pictures, or the props would vanish
+  - lamps, plants, the stove and the clock need their glow, steam and sway effects
+- **Back to the furniture art thread** to fit the redrawn wool rug (39 px across its 51 px footprint) and framed print (20 px tall to the code's 28) to their spots. Also for a redraw: the dining chair (half height), the vanity sink, the toilet (no tank), the curtains (one panel instead of two), the herb pots (one pot instead of three) and the cat bed (flatter than the code's).
+- **Back to the cat art thread:** the party hats are one color per cat, Louie's pink and Ralph's green. The game gives both cats pink on Sarah's birthday and green on Keegan's. Until both colors exist for each cat, a cat whose hat doesn't match draws in code, so no hat is ever the wrong color. There are no hat pictures for the curled pose, and none of Ralph wearing a hat and his bowtie together, so those draw in code too.
+- **People stay in code** until both bodies have every piece of clothing and the map-size pictures. The art check lists what's missing. Keegan's body picture has a hair part the game doesn't color yet; that gets settled with the people batch.
+- The other wallpaper kinds (paint, stripes, floral, dots and more), the other floors and doors, and the stairs have no pictures yet and stay code.
+
+### Changes from the spec
+
+- None. As the spec says, doors and windows are one picture each, mirrored for the other wall direction, and the window glass, glow and view outside stay code (the picture's glass is see-through).
+- One small difference: the seat window uses the sash picture, as the art thread planned, so its frame top sits 3 px higher than the code's shorter seat window.
 
 ## Dec 6, 2026: the cat tapestry, a new wall piece (Dev)
 
