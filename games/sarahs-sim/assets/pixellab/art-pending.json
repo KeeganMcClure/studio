@@ -1,21 +1,4 @@
 {
-  "cat-tapestry": {
-    "kind": "piece",
-    "views": [
-      "one"
-    ],
-    "anchor": {
-      "one": [
-        9,
-        35
-      ]
-    },
-    "parts": {
-      "#000000": "fixed"
-    },
-    "approved": "2026-12-06",
-    "note": "NEW wall piece from the couple's photo; needs a catalog entry (wall, about 1 tile wide). Anchor borrowed from the mirror; fine-tune."
-  },
   "digital-piano": {
     "kind": "piece",
     "views": [
