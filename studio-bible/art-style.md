@@ -6,7 +6,7 @@ A PC game takes its scale, mockup frame and animation minimum from `pc-games.md`
 
 ## How art is made
 
-- All art is drawn in code on canvas. No image files, no pixel art tool.
+- All art is drawn in code on canvas. No image files, no pixel art tool. Exception: a PC game's art is drawn with PixelLab (`pc-games.md`, How PC art is made; set Dec 5, 2026).
 - Mockups are still images by default. Something playable or in-engine only when Keegan approves it first.
 - Every finished asset is saved with its drawing code, so fixes and remakes never start from scratch.
 - Direction is set at the style level, not sprite by sprite. Claude designs new sprites within the rules without asking; only new style rules go to Keegan.
