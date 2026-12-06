@@ -5283,5 +5283,43 @@
     "parts": {},
     "approved": "2026-12-06",
     "note": "Park bench; the winter snow line stays code. Anchor = left foot, iso(x, y)."
+  },
+  "lot-fence": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        30
+      ]
+    },
+    "parts": {},
+    "repeat": [
+      24,
+      12
+    ],
+    "approved": "2026-12-06",
+    "note": "Lot back fence, one 2-tile section (warm tan boards). The game repeats it along the back of the lot every 24 px right and 12 px down; snow caps stay code. Anchor = bottom of the left end, iso(x, y)."
+  },
+  "lot-rail": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        19
+      ]
+    },
+    "parts": {},
+    "repeat": [
+      24,
+      12
+    ],
+    "approved": "2026-12-06",
+    "note": "Low wooden rail along the lot sidewalk, one 2-tile section repeated every 24 px right and 12 px down; the gap in the middle stays as code leaves it. Anchor = bottom of the left end, iso(x, y)."
   }
 }

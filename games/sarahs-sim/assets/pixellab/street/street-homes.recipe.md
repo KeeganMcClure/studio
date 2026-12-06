@@ -10,3 +10,7 @@
 
 - One generate-image-v2 canvas, 128 x 96, all four props side by side (10 gens, 4 tries), reference = the code props (`code-refs/batch6/street/code-props.png`) plus the title rowhouse for style. Pick: try 3, cut apart at the empty columns. Keegan approved Dec 6.
 - street-tree leaves part (#ff0000) is the orange canopy; the game tints it green for spring and summer. lamp-post glass part (#ffff00).
+
+# Lot fences (lot-fence, lot-rail)
+
+- One generate-image-v2 canvas, 64 x 64 (16 tries, 10 gens), reference = the code fences drawn as 2-tile sections (`code-refs/batch6/street/code-fences.png`). Pick: try 1, cut apart. Keegan approved the back fence and rail Dec 6; the park iron fence stays code (Keegan liked the code one better).
