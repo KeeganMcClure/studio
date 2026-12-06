@@ -1800,7 +1800,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -1834,7 +1838,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -1869,7 +1877,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -1903,7 +1915,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -1938,7 +1954,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -1973,7 +1993,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -2002,7 +2026,9 @@
     "approved": "2026-12-06",
     "map": {
       "views": [
-        "front"
+        "front",
+        "front.walk1",
+        "front.walk2"
       ]
     }
   },
@@ -2040,7 +2066,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -2079,7 +2109,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -2119,7 +2153,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -2159,7 +2197,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -2198,7 +2240,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -2236,7 +2282,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -2274,7 +2324,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -5601,7 +5655,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -5639,7 +5697,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -5677,7 +5739,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -5715,7 +5781,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -5753,7 +5823,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -5791,7 +5865,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -5830,7 +5908,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -5868,7 +5950,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -5906,7 +5992,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -5944,7 +6034,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -5982,7 +6076,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -6020,7 +6118,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -6055,7 +6157,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -6093,7 +6199,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -6131,7 +6241,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -6169,7 +6283,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -6207,7 +6325,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -6245,7 +6367,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -6283,7 +6409,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -6321,7 +6451,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -6359,7 +6493,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -6397,7 +6535,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -6435,7 +6577,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -6473,7 +6619,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -6511,7 +6661,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -6549,7 +6703,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -6587,7 +6745,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -6625,7 +6787,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -6663,7 +6829,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -6701,7 +6871,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -6739,7 +6913,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -6774,7 +6952,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -6809,7 +6991,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   }
