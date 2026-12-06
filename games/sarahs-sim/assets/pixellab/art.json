@@ -5650,7 +5650,7 @@
     "bodies": [
       "sarah"
     ],
-    "note": "From Sarah's photos. Redraws the ♥ piece already in the game.",
+    "note": "From Sarah's photos. Redraws the \u2665 piece already in the game.",
     "approved": "2026-12-06",
     "map": {
       "views": [
@@ -5692,7 +5692,7 @@
     "bodies": [
       "sarah"
     ],
-    "note": "From Sarah's photos. Redraws the ♥ piece already in the game.",
+    "note": "From Sarah's photos. Redraws the \u2665 piece already in the game.",
     "approved": "2026-12-06",
     "map": {
       "views": [
@@ -5734,7 +5734,7 @@
     "bodies": [
       "sarah"
     ],
-    "note": "From Sarah's photos. Redraws the ♥ piece already in the game.",
+    "note": "From Sarah's photos. Redraws the \u2665 piece already in the game.",
     "approved": "2026-12-06",
     "map": {
       "views": [
@@ -5776,7 +5776,7 @@
     "bodies": [
       "sarah"
     ],
-    "note": "From Sarah's photos. A new ♥ piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
+    "note": "From Sarah's photos. A new \u2665 piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
     "approved": "2026-12-06",
     "map": {
       "views": [
@@ -5818,7 +5818,7 @@
     "bodies": [
       "sarah"
     ],
-    "note": "From Sarah's photos. A new ♥ piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
+    "note": "From Sarah's photos. A new \u2665 piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
     "approved": "2026-12-06",
     "map": {
       "views": [
@@ -5860,7 +5860,7 @@
     "bodies": [
       "sarah"
     ],
-    "note": "From Sarah's photos. A new ♥ piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
+    "note": "From Sarah's photos. A new \u2665 piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
     "approved": "2026-12-06",
     "map": {
       "views": [
@@ -5903,7 +5903,7 @@
       "keegan",
       "sarah"
     ],
-    "note": "From Sarah's photos. A new ♥ piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
+    "note": "From Sarah's photos. A new \u2665 piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
     "approved": "2026-12-06",
     "map": {
       "views": [
@@ -5945,7 +5945,7 @@
     "bodies": [
       "sarah"
     ],
-    "note": "From Sarah's photos. A new ♥ piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
+    "note": "From Sarah's photos. A new \u2665 piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
     "approved": "2026-12-06",
     "map": {
       "views": [
@@ -8381,5 +8381,220 @@
         "back.walk2"
       ]
     }
+  },
+  "cat-tapestry": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        4,
+        27
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Their cat tapestry (catalog entry added Dec 6). Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off the wall."
+  },
+  "fridge": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        12,
+        47
+      ],
+      "back": [
+        12,
+        47
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#00ff00": "handle",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "retro-fridge": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        11,
+        39
+      ],
+      "back": [
+        11,
+        38
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#00ff00": "handle",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "dog-bed": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        10,
+        9
+      ],
+      "back": [
+        10,
+        9
+      ]
+    },
+    "parts": {
+      "#ff0000": "bolster",
+      "#00ff00": "cushion",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "holiday-village": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        10,
+        15
+      ],
+      "back": [
+        12,
+        16
+      ]
+    },
+    "parts": {
+      "#ff0000": "base",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "cat-tree-big": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        12,
+        53
+      ],
+      "back": [
+        12,
+        51
+      ]
+    },
+    "parts": {
+      "#ff0000": "carpet",
+      "#00ff00": "post",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "pothos-shelf": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        6,
+        7
+      ]
+    },
+    "parts": {
+      "#ff0000": "wood",
+      "#00ff00": "pot",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "date-candles": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        6,
+        9
+      ],
+      "back": [
+        6,
+        9
+      ]
+    },
+    "parts": {
+      "#ff0000": "candles",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "home-sign": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        3,
+        12
+      ]
+    },
+    "parts": {
+      "#ff0000": "board",
+      "#00ff00": "letters",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "party-lights": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        1,
+        6
+      ]
+    },
+    "parts": {
+      "#ff0000": "bulbs",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
   }
 }
