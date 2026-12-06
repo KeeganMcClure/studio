@@ -129,6 +129,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     const known = d.parts.map(p => p[0]);
     partNames.forEach(p => { if (known.indexOf(p) < 0) bad.push(id + ': part "' + p + '" is not one of the piece\'s parts (' + known.join(', ') + ')'); });
     const views = e.views.filter(v => /^(front|back|right|left|one)$/.test(v));
+    partNames.forEach(p => { if (!views.some(v => (StudioArt.parts(id, v) || {})[p])) bad.push(`${id}: part ${p} has no pixels in any view`); });
     views.forEach(v => {
       const P = StudioArt.paint(id, v, {}), im = P.getContext('2d').getImageData(0, 0, P.width, P.height).data;
       const parts = {}; // which pixels are which part, from painting each part alone in pure colors
@@ -138,7 +139,9 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       const looks = d.swatches.map(sw => { const o = {}; partNames.forEach(p => { if (sw[p]) o[p] = sw[p]; }); return o; });
       partNames.forEach(p => ['#e46f8b', '#4f6a9e'].forEach(col => { const o = {}; o[p] = col; looks.push(o); }));
       const fixedIdx = []; { const a = probe(looks[0] || {}), b = probe(Object.fromEntries(partNames.map(p => [p, '#22aa44']))); const ch = new Set(diff(a, b)); for (let i = 0; i < im.length; i += 4) if (im[i + 3] && !ch.has(i)) fixedIdx.push(i); }
+      const shown = StudioArt.parts(id, v) || {};
       partNames.forEach(p => {
+        if (!shown[p]) return;   // not seen from this side (a dresser's knobs from the back); it must show in some view, below
         const a = probe(Object.fromEntries([[p, '#e46f8b']])), b = probe(Object.fromEntries([[p, '#4f6a9e']]));
         if (!diff(a, b).length) bad.push(`${id} ${v}: part ${p} does not change color`);
         parts[p] = true;
@@ -158,7 +161,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       });
       const tv = SS.artTurn(StudioArt.entry(id), rot);
       const ev = StudioArt.entry(id).views, one = ev.indexOf('one') >= 0 && ev.indexOf('front') < 0;
-      if (one ? tv.view !== 'one' || tv.flip !== (rot % 2 === 1) : ev.indexOf('right') < 0 && tv.view !== ['front', 'back', 'back', 'front'][rot]) bad.push(`${id} turn ${rot}: uses ${tv.view}${tv.flip ? ' flipped' : ''}`);
+      if (one ? tv.view !== 'one' || tv.flip !== (rot % 2 === 1) : ev.indexOf('right') < 0 && tv.view !== ['front', 'back', 'back', 'front'][(rot + (StudioArt.entry(id).shift || 0)) % 4]) bad.push(`${id} turn ${rot}: uses ${tv.view}${tv.flip ? ' flipped' : ''}`);
       fab.forEach(part => pats.forEach(name => {
         const plain = AC.sprite({ id, sw: 0 }, rot, false), pp = {}; pp[part] = name;
         const pat = AC.sprite({ id, sw: 0, pats: pp }, rot, false);
@@ -250,6 +253,20 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
           cols.forEach(cl => { const cv = A.paint(id, v, cl); if (!cv || !AC.box(cv)) out.people.push(id + ' ' + v + ': nothing drawn'); });
         })));
         if (!bodies.length) out.info.push(id + ': no body has pictures yet, so it is not stacked');
+      });
+      // coverage: once a body has pictures, every piece that body can wear (the Style tabs, holidays included; a piece drawn for
+      // one body only is left out of the other's wardrobe) needs its picture on that body, or that person stays code
+      ['sarah', 'keegan'].forEach(who => {
+        if (!A.has('body-' + who, 'style.front')) return;
+        SS.CLOTHES.forEach(d => {
+          if (d.only && d.only !== who) return;
+          if (!A.has(d.id, who + '.style.front')) out.people.push(who + ' can wear ' + d.id + ', which has no picture on that body');
+        });
+      });
+      // a cloth picture drawn for one body is a piece only that body wears (style.js, "only")
+      A.ids('cloth').forEach(id => {
+        const e = A.list[id], d = SS.clothById(id); if (!d || !e.bodies) return;
+        ['sarah', 'keegan'].forEach(who => { if (e.bodies.indexOf(who) < 0 && d.only !== (who === 'sarah' ? 'keegan' : 'sarah')) out.list.push(id + ': drawn without the ' + who + ' body, but the game lets ' + who + ' wear it'); });
       });
       out.n = A.ids().length;
       // cooking goes over whole (spec 012): say what keeps it in code

@@ -16,7 +16,7 @@
     eyes: { key: 'eyes', shapes: ['almond', 'round', 'sleepy', 'lashes', 'small', 'hooded', 'upturned', 'downturned', 'wide', 'monolid'], names: ['ALMOND', 'ROUND', 'SLEEPY', 'LASHES', 'SMALL', 'HOODED', 'UPTURN', 'DOWNTURN', 'WIDE', 'MONOLID'], color: 'eye', colors: function () { return SS.EYE_COLORS.map(function (c) { return c[0]; }); } },
     nose: { key: 'nose', shapes: ['button', 'long', 'wide', 'pointed', 'snub', 'roman', 'flat', 'small'], names: ['BUTTON', 'LONG', 'WIDE', 'POINTED', 'SNUB', 'ROMAN', 'FLAT', 'SMALL'] },
     lips: { key: 'lips', shapes: ['smile', 'full', 'small', 'soft', 'heart', 'wide', 'pout', 'thin'], names: ['SMILE', 'FULL', 'SMALL', 'SOFT', 'HEART', 'WIDE', 'POUT', 'THIN'], color: 'lip', colors: function () { return SS.LIP_COLORS; } },
-    hair: { key: 'hair', shapes: Object.keys(SS.HAIRSTYLES), color: 'shade', colors: function () { return SS.HAIR_SHADES.map(function (c) { return c[1]; }); } },
+    hair: { key: 'hair', shapes: SS.MADE_HAIR || Object.keys(SS.HAIRSTYLES), color: 'shade', colors: function () { return SS.HAIR_SHADES.map(function (c) { return c[1]; }); } },
     body: { key: 'build', shapes: ['slim', 'broad', 'curvy', 'sturdy'], names: ['SLIM', 'BROAD', 'CURVY', 'STURDY'] },
     skin: { key: null, shapes: [], color: 'skin', colors: function () { return SS.SKINS.map(function (c) { return c[1]; }); } }
   };
