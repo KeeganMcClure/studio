@@ -12726,7 +12726,8 @@
       ]
     },
     "note": "A visitor hairstyle from Keegan's photos (drawn on the man body). Also the game hairstyle shag (SHAG) for everyone, tinted by the hair shade (Keegan, Dec 6: reuse the photo hair).",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "drawnOn": "man"
   },
   "short-dark-neat": {
     "kind": "hair",
@@ -12765,7 +12766,8 @@
       ]
     },
     "note": "A visitor hairstyle from Keegan's photos (drawn on the man body). Also the game hairstyle crop (SHORT CROP) for everyone, tinted by the hair shade (Keegan, Dec 6: reuse the photo hair).",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "drawnOn": "man"
   },
   "dark-swept-back": {
     "kind": "hair",
@@ -12804,7 +12806,8 @@
       ]
     },
     "note": "A visitor hairstyle from Keegan's photos (drawn on the man body). Also the game hairstyle sidepart (SIDE PART) for everyone, tinted by the hair shade (Keegan, Dec 6: reuse the photo hair).",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "drawnOn": "man"
   },
   "blonde-low-ponytail": {
     "kind": "hair",
@@ -12843,7 +12846,8 @@
       ]
     },
     "note": "A visitor hairstyle from Keegan's photos (drawn on the woman body).",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "drawnOn": "woman"
   },
   "dark-wavy-shoulder": {
     "kind": "hair",
@@ -12882,7 +12886,8 @@
       ]
     },
     "note": "A visitor hairstyle from Keegan's photos (drawn on the woman body).",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "drawnOn": "woman"
   },
   "white-short-curls": {
     "kind": "hair",
@@ -12921,7 +12926,8 @@
       ]
     },
     "note": "A visitor hairstyle from Keegan's photos (drawn on the woman body). Also the game hairstyle curlytop (CURLY TOP) for everyone, tinted by the hair shade (Keegan, Dec 6: reuse the photo hair).",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "drawnOn": "woman"
   },
   "auburn-pixie": {
     "kind": "hair",
@@ -12960,7 +12966,8 @@
       ]
     },
     "note": "A visitor hairstyle from Keegan's photos (drawn on the woman body). Also the game hairstyle pixie (PIXIE CUT) for everyone, tinted by the hair shade (Keegan, Dec 6: reuse the photo hair).",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "drawnOn": "woman"
   },
   "long-blonde-waves": {
     "kind": "hair",
@@ -12999,7 +13006,8 @@
       ]
     },
     "note": "A visitor hairstyle from Keegan's photos (drawn on the woman body). Also the game hairstyle waves (LONG WAVES) for everyone, tinted by the hair shade (Keegan, Dec 6: reuse the photo hair).",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "drawnOn": "woman"
   },
   "long-brown-highlights": {
     "kind": "hair",
@@ -13038,7 +13046,8 @@
       ]
     },
     "note": "A visitor hairstyle from Keegan's photos (drawn on the woman body). Also the game hairstyle straight (LONG STRAIGHT) for everyone, tinted by the hair shade (Keegan, Dec 6: reuse the photo hair).",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "drawnOn": "woman"
   },
   "black-polo": {
     "kind": "cloth",

@@ -343,12 +343,21 @@
     layers.sort(function (a, b) { return ORDER.indexOf(a.slot) - ORDER.indexOf(b.slot); }).forEach(function (ly) {
       if (ly.slot === 'hair' && hatHides(o, v)) return;
       var pp = personPatterns(ly.slot, o) || {};
-      A.draw(c, ly.id, layerView(ly.id, who, v), an[0], an[1], { colors: personColors(ly.slot, o, L, H), patterns: pp.patterns, patternKey: pp.patternKey });
+      var off = ly.slot === 'hair' ? hairOffset(ly.id, who, size, view) : [0, 0];
+      A.draw(c, ly.id, layerView(ly.id, who, v), an[0] + off[0], an[1] + off[1], { colors: personColors(ly.slot, o, L, H), patterns: pp.patterns, patternKey: pp.patternKey });
     });
     SS.artPersonOverlay(c, who, o, L, H, size, view, an);
     if (Object.keys(STACK).length > 120) STACK = {};
     return (STACK[k] = { cv: cv, ax: an[0], ay: an[1] });
   };
+  // photo hair drawn on the other body's head (drawnOn: man or woman, #444) moves onto this one: the man's head sits higher
+  // than Sarah's by these, at Style size (Keegan, Dec 6); the map figure is about a quarter the size, so a quarter of it, rounded
+  var MAN_TO_WOMAN = { style: { front: [2, 16], side: [0, 17], back: [0, 9] }, map: { front: [0, 4], side: [0, 4], back: [0, 2] } };
+  function hairOffset(id, who, size, view) {
+    var e = A.entry(id), on = e && e.drawnOn, body = who === 'sarah' ? 'woman' : 'man'; if (!on || on === body) return [0, 0];
+    var o = (MAN_TO_WOMAN[size] || {})[String(view).split('.')[0]] || [0, 0];
+    return on === 'man' ? o : [-o[0], -o[1]];
+  }
   // a hat hides the hair above its brim (hideHairAbove, per view): the hair layer is skipped where the hat says so
   function hatHides(o, v) { var e = o.hat && A.entry(o.hat.id); return !!(e && e.hideHairAbove && e.hideHairAbove[v] === 'all'); }
 
