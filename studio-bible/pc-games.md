@@ -46,7 +46,7 @@ Every screen can be played start to finish with the mouse alone (plus the keys b
 
 Set Dec 5, 2026, after Keegan's PixelLab tests (a badger kill and a rat hit in the close-up frame, and a hare crossbowman grid sprite) came out well above the code-drawn versions. Keegan picked PixelLab for all of a PC game's art.
 
-- **PixelLab draws the art.** Characters, creatures, close-up busts, portraits, props, tiles and scenery are made with PixelLab (pixellab.ai), an AI pixel art tool, on Keegan's account. Phone games stay drawn in code.
+- **PixelLab draws the art.** Characters, creatures, close-up busts, portraits, props, tiles and scenery are made with PixelLab (pixellab.ai), an AI pixel art tool, on Keegan's account. Phone games stay drawn in code unless their bible says otherwise (Sarah's Sim, Dec 5, 2026).
 - **One style.** Every request uses style images: the game's approved mockups and its approved PixelLab art, with the game's style line (its bible says which). Each new piece is checked side by side with the game's reference sheet before it's used.
 - **Clean-up.** Each image is cut to the game's palette, stray single pixels are removed and the outline is checked against `art-style.md` (dark outline, hard shadow side, no dither or speckle), by hand or by a small clean-up script.
 - **Code still draws** the UI and text, hit effects (flashes, slashes, damage numbers), light and shadow, moving scenery effects, palette swaps for looks and variants, and anything simpler to draw than to request.
