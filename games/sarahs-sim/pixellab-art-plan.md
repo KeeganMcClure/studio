@@ -165,13 +165,13 @@ Everything does not fit before the plan renews (about Jan 5, if it renews a mont
 
 ## Work order (Keegan, Dec 6)
 
-Keegan's call: get as much done before Dec 25 as possible, in order of importance. The art threads work straight down this list, each taking the steps in its own area, and keep going while generations last. Keep about **800 gens in reserve** for redos and fixes. Whatever isn't reached by Dec 25 keeps its code art (the bible's "swap, don't break" rule) and carries on in January. The batches above still say what each piece is; this list says when.
+Keegan's call: get as much done before Dec 25 as possible, in order of importance. The art threads work straight down this list, each taking the steps in its own area (people, cats, furniture, walls and yard), and keep going while generations last. Keep about **800 gens in reserve** for redos and fixes. Whatever isn't reached by Dec 25 keeps its code art (the bible's "swap, don't break" rule) and carries on in January. The batches above still say what each piece is; this list says when.
 
 | # | What | Thread | Gens | Running total (with ~900 used) |
 | --- | --- | --- | --- | --- |
 | 1 | What she sees on Christmas morning: the first-open gift, every piece in the Philly home, and its wallpapers, floors, doors and windows | Furniture, walls | 1,300 | 2,200 |
 | 2 | Sarah and Keegan: body bases, heads, the hair and outfits they start in, walk steps | People | 670 | 2,870 |
-| 3 | Louie and Ralph, with their moves | People | 560 | 3,430 |
+| 3 | Louie and Ralph, with their moves | Cats | 560 | 3,430 |
 | 4 | Christmas: the 9 Christmas pieces, the Christmas pajamas, ugly sweater and Santa hat, the title's Christmas lights | Furniture, people, walls | 250 | 3,680 |
 | 5 | Everyday poses: sitting, sleeping, hug and kiss, eating, cat care, Keegan's idle life | People | 530 | 4,210 |
 | 6 | The rest of the indoor catalog (Christmas holiday pieces already done) | Furniture | 1,500 | 5,710 |
