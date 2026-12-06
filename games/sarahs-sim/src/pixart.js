@@ -14,7 +14,13 @@
   // pictures into the pack; each batch is switched on here only once it draws every swatch, paint, pattern, turn and pose the
   // code does and has passed the Part H checks. Until then it stays in the file unused. ?art=all in the address previews every
   // delivered picture (for checking a batch before it goes on); ?art=code turns them all off.
-  SS.ART_ON = ['cat-tapestry'];   // the cat tapestry, new Dec 6: one picture, its own colors, nothing to paint
+  SS.ART_ON = [
+    'cat-tapestry',   // the cat tapestry, new Dec 6: one picture, its own colors, nothing to paint
+    // batch 1, the Philly home's furniture (Dec 6): the pieces in the home whose pictures pass the checks and match their
+    // code drawing's design, size and seat. The rest wait: sofas, tables, beds and shelves for their props as pictures; lamps,
+    // plants, the stove and the clock for their code effects; others go back to the art thread (see the changelog)
+    'wool-rug', 'round-rug', 'sheepskin', 'bath-mat', 'framed-print', 'sink-cabinet', 'vase-of-flowers', 'small-succulent'
+  ];
   var preview = typeof location !== 'undefined' && /[?&]art=all\b/.test(location.search);
   StudioArt.load(window.SS_ART || null, { allow: preview ? '*' : SS.ART_ON });
   SS.ART = A;
@@ -41,13 +47,35 @@
     plant: function (p) { return SS.plantStage ? 'stage' + SS.plantStage(p) : 'stage0'; }   // thirst, sway and snow stay code
   };
   function stateRule(d) { if (d.plant) return STATE.plant; if (d.use && STATE[d.use]) return STATE[d.use]; return null; }
-  function changes(d) { return !!(d.plant || /^(bowl|litter|meal|easel)$/.test(d.use || '') || d.craft); }
-  function canLight(d) { return !!(d.lamp || d.use === 'tv'); }
+  // what a piece's own drawing reads from the placed piece (M.inst.lit, M.inst.work...): read from its code once, so a piece
+  // that lights up or changes is never drawn from a still picture by mistake
+  var INST = {};
+  function instOf(d) {
+    if (INST[d.id]) return INST[d.id];
+    var src = String(d.draw || ''), out = {}, m, re = /M\.inst\.(\w+)/g;
+    while ((m = re.exec(src))) out[m[1]] = 1;
+    return (INST[d.id] = out);
+  }
+  function changes(d) { var f = instOf(d); return !!(d.plant || /^(bowl|litter|meal|easel)$/.test(d.use || '') || Object.keys(f).some(function (k) { return k !== 'lit'; })); }
+  function canLight(d) { return !!(d.lamp || d.use === 'tv' || instOf(d).lit); }
   // the code effects drawn over a picture at its fx points (spec 012, part D: moving pieces): each piece's own effect is
   // moved here from its code when that piece converts. kind -> fn(c, x, y, t, p, d, flip)
   var FX = SS.ART_FX = {};
   // can this piece draw from pictures? Every view, every state, an empty picture (props are their own pictures) and an
   // effect for each moving part, or it stays code in every turn
+  // does the code drawing dress this piece? Drawn once in code with props on and off (turn 0) and compared; kept per id
+  var PROPS = {};
+  function codeHasProps(d) {
+    if (PROPS[d.id] !== undefined) return PROPS[d.id];
+    var was = A.code; A.code = true; PROPS[d.id] = false;
+    try {
+      var a = SS.pieceSprite({ uid: 'props?' + d.id, id: d.id, sw: 0 }, null, 0, { rot: 0 }).cv, b = SS.pieceSprite({ uid: 'props!' + d.id, id: d.id, sw: 0, props: false }, null, 0, { rot: 0 }).cv;
+      var x = a.getContext('2d').getImageData(0, 0, a.width, a.height).data, y = b.getContext('2d').getImageData(0, 0, b.width, b.height).data;
+      if (x.length !== y.length) PROPS[d.id] = true; else for (var i = 0; i < x.length; i += 4) if (x[i + 3] !== y[i + 3] || x[i] !== y[i]) { PROPS[d.id] = true; break; }
+    } catch (err) { PROPS[d.id] = false; }
+    A.code = was;
+    return PROPS[d.id];
+  }
   SS.artPieceReady = function (d) {
     if (!d) return false;   // a picture delivered for a piece the catalog doesn't have yet
     var e = A.entry(d.id); if (!e || (e.kind !== 'piece' && e.kind !== 'plant')) return false;
@@ -61,6 +89,9 @@
     if ((d.anim || d.moves) && !e.fx) return false;
     var fxOk = true; Object.keys(e.fx || {}).forEach(function (v) { (e.fx[v] || []).forEach(function (f) { if (!FX[f.kind]) fxOk = false; }); });
     if (!fxOk) return false;
+    // the code dresses it (M.props(): mugs, pillows, books): the picture is empty, so its props must come as their own pictures,
+    // or the props would vanish
+    if (!(e.props && e.props.length) && codeHasProps(d)) return false;
     var propsOk = true; (e.props || []).forEach(function (q) { if (!A.complete(q.id, turnViews(A.entry(q.id) || { views: ['front', 'back'] })) && !A.has(q.id, 'one')) propsOk = false; });
     return propsOk;
   };
