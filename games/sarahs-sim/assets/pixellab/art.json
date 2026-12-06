@@ -3122,5 +3122,280 @@
     },
     "approved": "2026-12-06",
     "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "stripes": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "base",
+      "#00ff00": "low",
+      "#000000": "fixed",
+      "#0000ff": "dot"
+    },
+    "repeat": [
+      88,
+      46
+    ],
+    "approved": "2026-12-06",
+    "note": "Paper kind 'stripes' for a room in her own color (room.paperCol): base = paperCol, low = shade(col,-.2), dot = the pattern color (shade of col, or light for dots). Chair rail and baseboard stay as drawn. Same 46 px wall strip as rose."
+  },
+  "floral": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "base",
+      "#00ff00": "low",
+      "#000000": "fixed",
+      "#0000ff": "dot"
+    },
+    "repeat": [
+      88,
+      46
+    ],
+    "approved": "2026-12-06",
+    "note": "Paper kind 'floral' for a room in her own color (room.paperCol): base = paperCol, low = shade(col,-.2), dot = the pattern color (shade of col, or light for dots). Chair rail and baseboard stay as drawn. Same 46 px wall strip as rose."
+  },
+  "dots": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "base",
+      "#00ff00": "low",
+      "#000000": "fixed",
+      "#0000ff": "dot"
+    },
+    "repeat": [
+      88,
+      46
+    ],
+    "approved": "2026-12-06",
+    "note": "Paper kind 'dots' for a room in her own color (room.paperCol): base = paperCol, low = shade(col,-.2), dot = the pattern color (shade of col, or light for dots). Chair rail and baseboard stay as drawn. Same 46 px wall strip as rose."
+  },
+  "gingham": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "base",
+      "#00ff00": "low",
+      "#000000": "fixed",
+      "#0000ff": "dot"
+    },
+    "repeat": [
+      88,
+      46
+    ],
+    "approved": "2026-12-06",
+    "note": "Paper kind 'gingham' for a room in her own color (room.paperCol): base = paperCol, low = shade(col,-.2), dot = the pattern color (shade of col, or light for dots). Chair rail and baseboard stay as drawn. Same 46 px wall strip as rose."
+  },
+  "wainscot": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "base",
+      "#00ff00": "low",
+      "#000000": "fixed"
+    },
+    "repeat": [
+      88,
+      46
+    ],
+    "approved": "2026-12-06",
+    "note": "Paper kind 'wainscot' for a room in her own color (room.paperCol): base = paperCol, low = shade(col,-.2), dot = the pattern color (shade of col, or light for dots). Chair rail and baseboard stay as drawn. Same 46 px wall strip as rose."
+  },
+  "brick": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "base",
+      "#00ff00": "low",
+      "#000000": "fixed"
+    },
+    "repeat": [
+      88,
+      46
+    ],
+    "approved": "2026-12-06",
+    "note": "Paper kind 'brick' for a room in her own color (room.paperCol): base = paperCol, low = shade(col,-.2), dot = the pattern color (shade of col, or light for dots). Chair rail and baseboard stay as drawn. Same 46 px wall strip as rose."
+  },
+  "panel": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "base",
+      "#00ff00": "low",
+      "#000000": "fixed"
+    },
+    "repeat": [
+      88,
+      46
+    ],
+    "approved": "2026-12-06",
+    "note": "Paper kind 'panel' for a room in her own color (room.paperCol): base = paperCol, low = shade(col,-.2), dot = the pattern color (shade of col, or light for dots). Chair rail and baseboard stay as drawn. Same 46 px wall strip as rose."
+  },
+  "herringbone": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "floor"
+    },
+    "repeat": [
+      57,
+      57
+    ],
+    "texelsPerTile": 16,
+    "approved": "2026-12-06",
+    "note": "Floor kind; floorCol multiplies over it like today. Oak and walnut stay code (same planks, other colors)."
+  },
+  "hex": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "floor"
+    },
+    "repeat": [
+      55,
+      61
+    ],
+    "texelsPerTile": 16,
+    "approved": "2026-12-06",
+    "note": "Floor kind; floorCol multiplies over it like today. Oak and walnut stay code (same planks, other colors)."
+  },
+  "carpet": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "floor"
+    },
+    "repeat": [
+      43,
+      40
+    ],
+    "texelsPerTile": 16,
+    "approved": "2026-12-06",
+    "note": "Floor kind; floorCol multiplies over it like today. Oak and walnut stay code (same planks, other colors)."
+  },
+  "cork": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "floor"
+    },
+    "repeat": [
+      61,
+      61
+    ],
+    "texelsPerTile": 16,
+    "approved": "2026-12-06",
+    "note": "Floor kind; floorCol multiplies over it like today. Oak and walnut stay code (same planks, other colors)."
+  },
+  "stone": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "floor"
+    },
+    "repeat": [
+      57,
+      57
+    ],
+    "texelsPerTile": 16,
+    "approved": "2026-12-06",
+    "note": "Floor kind; floorCol multiplies over it like today. Oak and walnut stay code (same planks, other colors)."
   }
 }
