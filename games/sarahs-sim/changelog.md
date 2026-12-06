@@ -2,6 +2,29 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 6, 2026: the Guide's save check no longer fails at random (Dev)
+
+The Guide check in `npm run check` (section 6ag) sometimes failed with "ss.guide does not survive a reload" and "no ss.guide in the backup", at a different screen size each run. Art PRs #418 and #424 were merged past it.
+
+### What was built
+
+- **Found the cause.** I logged the stored keys right before and after the reload. On a failing run every `ss.*` key was gone after it (sandbox, book, last, guide), just as the Designer saw. Then I logged every storage write. The game wrote nothing unusual: no clears, no removals, and nothing at all between the last save and the reload. A second tab opened at points through the check often read an empty store while the game's page still held everything. So the test browser was losing its own copy of the store, and the reload then read that empty copy.
+  - The cause is the `file://` address the check opened the game from. Chromium keeps storage for `file://` pages unreliably. Served over a local web server, 24 of 24 reloads kept everything and every second-tab read matched the page. Over `file://`, about 1 reload in 3 lost it.
+  - It is not the game. A phone opens the game over https, which is the case that never lost a save. So this is not a bug on the phone.
+- **Fixed the check, not the rule.** `tools/check.js` now serves `dist/` from a small local web server (Node's own, nothing to install) and opens the game from it, the way a phone loads it.
+- The test clock (`?clock=` and `?date=`, used by the light and holiday checks) also turns on for the checks' local web server, at 127.0.0.1, in `clock.js`. Before, it only turned on for `file://` and Dev. A phone never opens the game from 127.0.0.1, so the build Sarah plays is unchanged.
+- All 7 `page.reload()` calls in `check.js` now go through one `reload()` helper. It waits for the game to be ready after the reload, as `fresh()` does, instead of a fixed pause.
+- The Guide section passed 6 runs in a row at all 6 screen cases, and the full `npm run check` passed.
+
+### What's left
+
+- Several earlier checks dodge reloads by reopening the save inside the page ("a page reload drops storage in this harness"). They still test the same thing, so I left them as they are. They could go back to real reloads now.
+
+### Changes from the spec
+
+- None to the game. The check's rule is unchanged: `ss.guide` still has to survive a real reload and go into the backup.
+- The prompt suggested letting writes settle before the reload. I tried it: waiting until the last write was 6 seconds old still lost the store 3 times in 24, so it isn't a timing problem. The fix is the web server instead.
+
 ## Dec 4, 2026: the Guide and first-time tips (spec 011, Dev)
 
 Built from `specs/011-guide-and-tips.md` and `mockups/guide-v1`, which Keegan approved by merging PR #395.
