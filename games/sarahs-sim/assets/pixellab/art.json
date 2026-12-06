@@ -11230,5 +11230,6 @@
         40
       ]
     }
-  }
+  },
+  "magenta-slip-dress": {"kind": "cloth", "slot": "dress", "views": ["front", "side", "back"], "anchor": {"front": [44, 163], "side": [44, 163], "back": [44, 163]}, "parts": {"#ff0000": "dress", "#000000": "fixed"}, "bodies": ["keegan", "sarah"], "note": "Clothing list 66, Magenta satin slip dress: the same picture as 27 (pink-slip-dress), worn in magenta. No new art.", "approved": "2026-12-06", "map": {"views": ["front", "back", "front.walk1", "front.walk2", "back.walk1", "back.walk2"]}, "file": "pink-slip-dress"}
 }

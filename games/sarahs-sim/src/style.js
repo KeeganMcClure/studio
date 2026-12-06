@@ -52,7 +52,7 @@
     puffer: ['puffer', 'sleeves'], vest: ['vest'], jacket: ['denim', 'sleeves'], raincoat: ['coat', 'sleeves'], shorts: ['shorts', 'button'], wide: ['trousers', 'button'],
     joggers: ['joggers'], leggings: ['leggings'], overalls: ['denim', 'button'], sundress: ['dress', 'straps'], mini: ['dress'], wrap: ['dress', 'sash'],
     sweaterdress: ['dress'], pinafore: ['dress'], party: ['dress', 'sash'], pajamas: ['set'], heels: ['shoe', 'sole'], slippers: ['slipper'], sneakers: ['shoe', 'sole'],
-    rainboots: ['boot', 'sole'], sandals: ['strap'], socks: ['sock'], beanie: ['knit'], santa: ['hat'], witch: ['hat'], glasses: ['frame'], sunglasses: ['frame'],
+    rainboots: ['boot', 'sole'], sandals: ['strap'], socks: ['sock'], beanie: ['knit'], santa: ['hat'], witch: ['hat'], bucket: ['hat'], glasses: ['frame'], sunglasses: ['frame'],
     hoops: ['gold'], clip: ['clip'], scarf: ['scarf'], tote: ['bag'] });
   // how long a top's sleeves are: tees short, tanks none, the rest long (a piece can say otherwise)
   SS.sleeveOf = function (d) { return d.sleeve || (d.kind === 'tee' ? 'short' : d.kind === 'tank' ? 'none' : 'long'); };
@@ -163,6 +163,47 @@
     { id: 'beanie', name: 'Beanie', tab: 'extras', slot: 'hat', kind: 'beanie', price: 50, sw: rs('#b85b50', '#f3d38a', '#7fa7a0', '#3b3236') },
     { id: 'scarf', name: 'Scarf', tab: 'extras', slot: 'scarf', kind: 'scarf', price: 60, sw: rs('#b85b50', '#3c6a55', '#f3d38a', '#c8a6d8'), start: pat('scarf', 'plaid', '#f3ead8') },
     { id: 'tote-bag', name: 'Tote bag', tab: 'extras', slot: 'bag', kind: 'tote', price: 60, sw: rs('#efe4cf', '#7fa7a0', '#3b3236') },
+    // ♥ pieces added Dec 6 from Sarah's and Keegan's photos and Sarah's TikTok (bible, Clothing list 61 to 99; 79 is a hairstyle).
+    // Each one's parts are named as its picture names them (art.json), so a color painted in code paints the picture too.
+    { id: 'pink-bralette', name: 'Pink bralette', tab: 'tops', slot: 'top', kind: 'tank', ours: true, price: 60, sw: rs('#f2aebf', '#f7f3ec', '#3b3236') },
+    { id: 'black-tee', name: 'Black tee', tab: 'tops', slot: 'top', kind: 'tee', ours: true, price: 60, sw: rs('#3b3236', '#f7f3ec', '#a19aa0') },
+    { id: 'grey-crewneck', name: 'Grey crewneck sweatshirt', tab: 'tops', slot: 'top', kind: 'tee', sleeve: 'long', ours: true, price: 100, sw: rs('#a19aa0', '#34466e', '#efe4cf'),
+      print: { front: ['NYC'], back: [], col: '#f7f3ec' } },
+    { id: 'light-blue-sweatpants', name: 'Light blue wide-leg sweatpants', tab: 'bottoms', slot: 'bottom', kind: 'wide', parts: ['body'], ours: true, price: 80, sw: rs('#a8c4de', '#a19aa0', '#f3d2c4') },
+    { id: 'light-denim-jacket', name: 'Light denim jacket', tab: 'tops', slot: 'coat', kind: 'jacket', len: 'hip', ours: true, price: 130, sw: [['#c9dcee', '#a8c4de', '#8aa9c6', '#6c8aa8']].concat(rs('#3b3236')) },
+    { id: 'magenta-slip-dress', name: 'Magenta satin slip dress', tab: 'dresses', slot: 'dress', kind: 'slip', ours: true, price: 130, sw: rs('#c2407e', '#7e2f3e', '#3b3236') },
+    { id: 'charcoal-hoodie-dress', name: 'Charcoal hoodie dress', tab: 'dresses', slot: 'dress', kind: 'sweaterdress', sleeve: 'long', crew: true, ours: true, price: 120, sw: rs('#4a4550', '#a19aa0', '#c8a6d8') },
+    { id: 'floral-eyelet-crop-top', name: 'Floral eyelet crop top', tab: 'tops', slot: 'top', kind: 'tee', ours: true, price: 80, sw: rs('#f7f3ec', '#f9d7c4', '#c9dcee'), start: pat('body', 'floral', '#e7a9c4') },
+    { id: 'floral-eyelet-midi-skirt', name: 'Floral eyelet midi skirt', tab: 'bottoms', slot: 'bottom', kind: 'skirt', parts: ['body', 'hem'], ours: true, price: 100, sw: rs('#f7f3ec', '#f9d7c4', '#c9dcee'), start: pat('body', 'floral', '#e7a9c4') },
+    { id: 'orange-v-neck-blouse', name: 'Burnt orange V-neck blouse', tab: 'tops', slot: 'top', kind: 'shirt', ours: true, price: 100, sw: rs('#c4642e', '#7e2f3e', '#efe4cf') },
+    { id: 'yellow-crochet-halter', name: 'Butter yellow crochet halter', tab: 'tops', slot: 'top', kind: 'tank', ours: true, price: 80, sw: rs('#f3e09a', '#f7f3ec', '#9cc1b6') },
+    { id: 'ditsy-floral-tie-blouse', name: 'Ditsy floral tie-front blouse', tab: 'tops', slot: 'top', kind: 'shirt', sleeve: 'short', ours: true, price: 100, sw: rs('#f3ead8', '#c9dcee', '#f9d7c4'), start: pat('body', 'floral', '#b85b50') },
+    { id: 'long-cutoff-jean-shorts', name: 'Long cutoff jean shorts', tab: 'bottoms', slot: 'bottom', kind: 'shorts', parts: ['body', 'button'], ours: true, price: 70, sw: [JEANS].concat(rs('#a8c4de', '#3b3236')) },
+    { id: 'white-fisherman-sandals', name: 'White fisherman sandals', tab: 'shoes', slot: 'shoes', kind: 'sandals', parts: ['upper'], ours: true, price: 80, sw: rs('#f7f3ec', '#c9a27a', '#3b3236') },
+    { id: 'blue-satin-shirt-dress', name: 'Blue satin shirt dress', tab: 'dresses', slot: 'dress', kind: 'mini', sleeve: 'short', crew: true, ours: true, price: 140, sw: rs('#6a89c0', '#3b3236', '#c8a6d8') },
+    { id: 'black-sports-bra', name: 'Black sports bra', tab: 'tops', slot: 'top', kind: 'tank', ours: true, price: 60, sw: rs('#3b3236', '#a19aa0', '#e46f8b') },
+    { id: 'grey-sweat-shorts', name: 'Grey sweat shorts', tab: 'bottoms', slot: 'bottom', kind: 'shorts', parts: ['body', 'button'], ours: true, price: 60, sw: rs('#a19aa0', '#3b3236', '#c8a6d8') },
+    { id: 'cream-ribbed-tee', name: 'Cream ribbed tee', tab: 'tops', slot: 'top', kind: 'tee', ours: true, price: 60, sw: rs('#efe4cf', '#3b3236', '#9cc1b6') },
+    { id: 'forest-green-sweater', name: 'Forest green sweater', tab: 'tops', slot: 'top', kind: 'sweater', ours: true, price: 110, sw: rs('#3c6a55', '#7e2f3e', '#efe4cf') },
+    { id: 'yellow-raincoat', name: 'Yellow raincoat', tab: 'tops', slot: 'coat', kind: 'raincoat', parts: ['body', 'sleeves'], ours: true, price: 130, sw: rs('#f3d38a', '#e46f6a', '#7fa7a0') },
+    { id: 'denim-button-shirt', name: 'Denim button shirt', tab: 'tops', slot: 'coat', kind: 'jacket', len: 'hip', parts: ['body', 'sleeves'], ours: true, price: 110, sw: [JEANS].concat(rs('#a8c4de')) },
+    { id: 'coral-tank', name: 'Coral ribbed tank', tab: 'tops', slot: 'top', kind: 'tank', ours: true, price: 50, sw: rs('#ef8a76', '#f7f3ec', '#9cc1b6') },
+    { id: 'hot-pink-jacket', name: 'Hot pink puffer jacket', tab: 'tops', slot: 'coat', kind: 'puffer', len: 'hip', parts: ['body', 'sleeves'], ours: true, price: 150, sw: rs('#e4508b', '#f3d38a', '#7fa7a0') },
+    { id: 'sage-bucket-hat', name: 'Sage bucket hat', tab: 'extras', slot: 'hat', kind: 'bucket', ours: true, price: 50, sw: rs('#a9bf9a', '#efe4cf', '#3b3236') },
+    { id: 'floral-button-shirt', name: 'Navy floral short-sleeve shirt', tab: 'tops', slot: 'coat', kind: 'jacket', len: 'hip', parts: ['body', 'sleeves'], ours: true, price: 110, sw: rs('#34466e', '#3c6a55', '#7e2f3e'), start: pat('body', 'floral', '#f3ead8') },
+    { id: 'white-sneakers', name: 'Chunky white sneakers', tab: 'shoes', slot: 'shoes', kind: 'sneakers', parts: ['upper', 'sole'], ours: true, price: 100, sw: [['#ffffff', '#f3efe8', '#cfc8bd', '#8a7f75']].concat(rs('#3b3236')) },
+    { id: 'pink-mesh-top', name: 'Pink tie-dye mesh top', tab: 'tops', slot: 'top', kind: 'tee', sleeve: 'long', ours: true, price: 80, sw: rs('#f39bb0', '#c8a6d8', '#9cc1b6') },
+    { id: 'black-mini-skirt', name: 'Black mini skirt', tab: 'bottoms', slot: 'bottom', kind: 'skirt', parts: ['body', 'hem'], ours: true, price: 70, sw: rs('#3b3236', '#7e2f3e', '#a8c4de') },
+    { id: 'white-floral-mini-dress', name: 'White floral puff-sleeve mini dress', tab: 'dresses', slot: 'dress', kind: 'mini', sleeve: 'short', crew: true, ours: true, price: 130, sw: rs('#f7f3ec', '#f9d7c4', '#c9dcee'), start: pat('dress', 'floral', '#e46f8b') },
+    { id: 'orange-tee', name: 'Orange tee', tab: 'tops', slot: 'top', kind: 'tee', ours: true, price: 60, sw: rs('#ee8a3c', '#f7f3ec', '#3b3236') },
+    { id: 'green-leggings', name: 'Forest green leggings', tab: 'bottoms', slot: 'bottom', kind: 'leggings', parts: ['body'], ours: true, price: 60, sw: rs('#3c6a55', '#3b3236', '#5d3a5a') },
+    { id: 'black-off-shoulder-dress', name: 'Black off-shoulder mini dress', tab: 'dresses', slot: 'dress', kind: 'mini', sleeve: 'short', ours: true, price: 130, sw: rs('#3b3236', '#7e2f3e', '#34466e') },
+    { id: 'blue-satin-maxi-dress', name: 'Blue satin maxi slip dress', tab: 'dresses', slot: 'dress', kind: 'slip', ours: true, price: 140, sw: rs('#6a89c0', '#c8a6d8', '#3b3236') },
+    { id: 'pink-puff-sleeve-dress', name: 'Hot pink puff-sleeve mini dress', tab: 'dresses', slot: 'dress', kind: 'mini', sleeve: 'short', crew: true, ours: true, price: 130, sw: rs('#e4508b', '#f2aebf', '#7e2f3e') },
+    { id: 'green-work-shirt', name: 'Green and black work shirt', tab: 'tops', slot: 'top', kind: 'shirt', collar: 'shirt', ours: true, price: 110, sw: rs('#3c6a55', '#3b3236', '#34466e') },
+    { id: 'green-cord-cap', name: 'Green corduroy cap', tab: 'extras', slot: 'hat', kind: 'cap', parts: ['hat', 'brim'], ours: true, price: 50, sw: [['#6a8a5a', '#4f6e44', '#3c5634', '#3c5634']] },
+    { id: 'leaf-print-shirt', name: 'White leaf-print short-sleeve shirt', tab: 'tops', slot: 'top', kind: 'shirt', collar: 'shirt', sleeve: 'short', ours: true, price: 100, sw: rs('#f7f3ec', '#efe4cf', '#c9dcee'), start: pat('body', 'dots', '#4f8a6c') },
+    { id: 'khaki-chinos', name: 'Khaki chinos', tab: 'bottoms', slot: 'bottom', kind: 'wide', parts: ['body', 'button'], ours: true, price: 100, sw: rs('#c9b48c', '#5d7fa6', '#3b3236') },
     // holiday (spec 009: in Life, on sale in their season; Sandbox has them all)
     { id: 'christmas-pajamas', name: 'Red tartan Christmas pajamas', tab: 'holiday', holiday: 'christmas', slot: 'dress', kind: 'pajamas', sleeve: 'long', pants: true, crew: true, lace: true, ours: true, price: 140, sw: rs('#b8434a', '#3c6a55'), start: pat('set', 'plaid', '#f3ead8') },
     { id: 'ugly-christmas-sweater', name: 'Ugly Christmas sweater', tab: 'holiday', holiday: 'christmas', slot: 'top', kind: 'sweater', motif: 'xmas', price: 100, sw: rs('#b8434a', '#3c6a55', '#4f6a9e') },
@@ -189,13 +230,15 @@
   var SHORT = { pinned: 'PINNED', bob: 'BOB', curls: 'CURLS', pony: 'PONY', buzz: 'BUZZ', crop: 'CROP', bald: 'BALD', straight: 'LONG', afro: 'AFRO', braids: 'BRAIDS', bun: 'BUN', locs: 'LOCS',
     pixie: 'PIXIE', shag: 'SHAG', wavybob: 'WAVY', sidepart: 'PART', curlytop: 'CURLY', twists: 'TWISTS', spacebuns: 'BUNS', halfup: 'HALF', topknot: 'KNOT', waves: 'WAVES', fade: 'FADE', headband: 'BAND' };
   var HAIR = SS.HAIRSTYLES = { pinned: 'PINNED UP', bob: 'LOOSE BOB', curls: 'LONG CURLS', pony: 'PONYTAIL', buzz: 'BUZZ CUT', crop: 'SHORT CROP', bald: 'BALD', straight: 'LONG STRAIGHT', afro: 'AFRO', braids: 'TWO BRAIDS', bun: 'HIGH BUN', locs: 'LOCS',
-    pixie: 'PIXIE CUT', shag: 'SHAG', wavybob: 'WAVY BOB', sidepart: 'SIDE PART', curlytop: 'CURLY TOP', twists: 'TWISTS', spacebuns: 'SPACE BUNS', halfup: 'HALF UP', topknot: 'TOP KNOT', waves: 'LONG WAVES', fade: 'FADE', headband: 'CURLS AND BAND' };
+    pixie: 'PIXIE CUT', shag: 'SHAG', wavybob: 'WAVY BOB', sidepart: 'SIDE PART', curlytop: 'CURLY TOP', twists: 'TWISTS', spacebuns: 'SPACE BUNS', halfup: 'HALF UP', topknot: 'TOP KNOT', waves: 'LONG WAVES', fade: 'FADE', headband: 'CURLS AND BAND',
+    'messy-updo': 'MESSY UPDO' };   // a ♥ style from Sarah's photos (bible, Clothing list 79): hers only, not one of the Creator's 24
   // the rest of the 24 hairstyles (spec 003 build order step 2) are drawn on the shape of one of the first twelve, then their own
   // details go on top (hairOver in draw): the fringe of a pixie, a shag's choppy ends, a side part, buns, a fade and so on
-  var HAIR_BASE = SS.HAIR_BASE = { pixie: 'crop', shag: 'bob', wavybob: 'bob', sidepart: 'straight', curlytop: 'crop', twists: 'locs', spacebuns: 'bob', halfup: 'straight', topknot: 'bun', waves: 'curls', fade: 'buzz', headband: 'curls' };
+  var HAIR_BASE = SS.HAIR_BASE = { pixie: 'crop', shag: 'bob', wavybob: 'bob', sidepart: 'straight', curlytop: 'crop', twists: 'locs', spacebuns: 'bob', halfup: 'straight', topknot: 'bun', waves: 'curls', fade: 'buzz', headband: 'curls', 'messy-updo': 'pinned' };
   SS.SHORT_HAIR = SHORT;
   // the Creator's hairstyles (spec 003, part B: half of the 24 to start) are the list Style uses; Sarah keeps her own four
-  var HAIR_OF = { sarah: ['pinned', 'bob', 'curls', 'pony'], keegan: ['buzz', 'crop', 'bald'], made: Object.keys(HAIR) };
+  var HAIR_OF = { sarah: ['pinned', 'bob', 'curls', 'pony', 'messy-updo'], keegan: ['buzz', 'crop', 'bald'], made: Object.keys(HAIR).filter(function (h) { return h !== 'messy-updo'; }) };
+  SS.MADE_HAIR = HAIR_OF.made;
   function hairOf(who) { return HAIR_OF[who] || HAIR_OF.made; }
   var GINGER = ['#f0b878', '#d9904f', '#b56a34', '#87471f'];
   // 16 natural shades (spec 003, part B), dark to light, then grey and white
@@ -780,7 +823,7 @@
     } else backHair();
     hairOver();
     faceExtras();
-    if (Hat) { if (Hk === 'beanie') beanie(); else if (Hk === 'santa') santa(); else if (Hk === 'witch') witch(); else cap(); }
+    if (Hat) { if (Hk === 'beanie') beanie(); else if (Hk === 'santa') santa(); else if (Hk === 'witch') witch(); else if (Hk === 'bucket') bucket(); else cap(); }
     extras();
     skinMarks();
     function wave(px, py, len, dark, lite) { for (var k = 0; k < len; k++) { var oo = [0, 1, 1, 0, -1, -1][k % 6]; R(px + oo, py + k, 1, 1, dark); if (lite) R(px + oo - 1, py + k, 1, 1, lite); } }
@@ -871,6 +914,10 @@
       if (hs === 'shag') { var y0 = 36; for (var x = 10; x < 40; x += 4) if (view === 'b' || x < 15 || x > 34) R(x, y0, 2, 3, H[2]); if (view === 'f') { R(13, 15, 24, 2, H[1]); for (var f = 14; f < 36; f += 4) R(f, 17, 2, 2, H[2]); } if (view === 's') for (var x2 = 14; x2 < 30; x2 += 4) R(x2, 37, 2, 3, H[2]); }
       if (hs === 'wavybob') { if (view === 's') { wave(15, 21, 15, H[3], H[1]); wave(21, 21, 15, H[3], null); } else { wave(12, 20, 16, H[3], H[1]); wave(37, 20, 16, H[3], null); if (view === 'b') { wave(20, 22, 14, H[3], H[1]); wave(30, 22, 14, H[3], null); } } }
       if (hs === 'sidepart') { if (view === 'f') { R(24, 12, 2, 2, H[2]); R(19, 12, 1, 3, S[1]); R(20, 12, 15, 3, H[1]); R(13, 14, 6, 3, H[2]); } else if (view === 's') R(27, 11, 8, 3, H[1]); }
+      if (hs === 'messy-updo') { // pinned-up curls, messier: loose curls off the bun and strands falling by her face
+        [[19, 4], [31, 5], [25, 2]].forEach(function (q, i) { var qx = view === 's' ? q[0] - 4 : q[0]; E(qx, q[1], 2, 2, i % 2 ? H[3] : H[1]); });
+        if (view === 'f') { R(13, 19, 1, 8, H[2]); R(14, 26, 1, 2, H[2]); R(36, 19, 1, 8, H[2]); R(35, 26, 1, 2, H[2]); } else if (view === 's') { R(31, 19, 1, 8, H[2]); R(30, 26, 1, 2, H[2]); }
+      }
       if (hs === 'curlytop') { [[16, 11], [20, 10], [25, 9], [30, 10], [34, 11], [18, 13], [23, 12], [28, 12], [32, 13]].forEach(function (q, i) { var qx = view === 's' ? q[0] - 2 : q[0]; E(qx, q[1], 2, 2, i % 2 ? H[1] : H[3]); R(qx, q[1] - 1, 1, 1, H[0]); }); }   // ringlets over the crown
       if (hs === 'twists') { var tx0 = view === 's' ? 10 : 8, tx1 = view === 's' ? 26 : 42; for (var tx = tx0; tx < tx1; tx += 3) { if (view === 'f' && tx > 13 && tx < 36) continue; for (var ty = 22; ty < 48; ty += 4) R(tx + (ty % 8 ? 1 : 0), ty, 1, 2, H[1]); } }   // never over the face
       if (hs === 'spacebuns') { [[14, 8], [36, 8]].forEach(function (b, i) { var bx = view === 's' ? (i ? 30 : 16) : b[0]; E(bx, b[1], 6, 5, INK); E(bx, b[1], 5, 4, H[2]); E(bx - 1, b[1] - 1, 2, 2, H[1]); R(bx - 3, b[1] + 4, 6, 1, '#e46f8b'); }); }
@@ -991,6 +1038,11 @@
         R(bx0 - 1, 60 + bob, 14, 16, INK); R(bx0, 61 + bob, 12, 14, tb[1]); R(bx0, 61 + bob, 12, 2, tb[0]); R(bx0 + 3, 65 + bob, 6, 4, tb[2]);
       }
     }
+    function bucket() { // a bucket hat: a soft round crown and a brim that slopes down all the way round
+      var K = Hat, cx = side ? 24 : 25, hw = side ? 11 : 12;
+      E(cx, 13, hw + 1, 8, INK); E(cx, 13, hw, 7, K[1]); E(cx - 4, 10, 5, 3, K[0]);
+      R(cx - hw - 5, 18, hw * 2 + 10, 5, INK); R(cx - hw - 4, 19, hw * 2 + 8, 3, K[2]); R(cx - hw, 17, hw * 2, 2, K[1]);
+    }
     function cap() { // a cap sits over the hair and hides its top (Claude default)
       var K = Hat, brim = SS.partCol(o, 'hat', 'brim', K[3]);
       if (side) { E(25, 14, 12, 6, INK); E(25, 14, 11, 5, K[1]); R(14, 15, 23, 4, K[1]); R(14, 18, 23, 1, K[2]); R(34, 17, 9, 2, brim); R(34, 19, 9, 1, INK); R(18, 10, 6, 2, K[0]); return; }
@@ -1031,6 +1083,7 @@
     var inLife = G.mode === 'life' && !G.styleGig, have = inLife ? owned(G) : [], now = SS.now();
     return PIECES.filter(function (d) {
       if (tab === 'holiday') return !!d.holiday && (!inLife || have.indexOf(d.id) >= 0 || !SS.inSeason || SS.inSeason(d.holiday, now));
+      if (d.only && d.only !== who && (who === 'sarah' || who === 'keegan')) return false;   // drawn for one body only (its art.json bodies): left out of the other's wardrobe (Keegan, Dec 6)
       return tab === 'ours' ? d.ours : d.tab === tab;
     }).map(function (d) { return { piece: d, name: d.name }; });
   };
@@ -1124,6 +1177,7 @@
     } else if (d.slot === 'hat' && d.kind !== 'cap') {
       if (d.kind === 'beanie') { R(x + 5, y + 4, 16, 13, INK); R(x + 6, y + 5, 14, 7, K[1]); R(x + 6, y + 12, 14, 4, K[2]); for (var rb = 7; rb < 20; rb += 2) R(x + rb, y + 12, 1, 4, K[3]); }
       if (d.kind === 'santa') { for (var sy2 = 0; sy2 < 10; sy2++) R(x + 12 - sy2 / 1.4, y + 3 + sy2, 3 + sy2 * 1.4, 1, K[1]); R(x + 4, y + 13, 18, 4, '#fff6ea'); R(x + 13, y + 1, 4, 4, '#fff6ea'); }
+      if (d.kind === 'bucket') { R(x + 6, y + 4, 14, 10, INK); R(x + 7, y + 5, 12, 9, K[1]); R(x + 2, y + 13, 22, 4, INK); R(x + 3, y + 14, 20, 2, K[2]); }
       if (d.kind === 'witch') { for (var wy = 0; wy < 12; wy++) R(x + 13 - wy / 2.4, y + wy, 2 + wy / 1.2, 1, K[1]); R(x + 2, y + 13, 22, 3, K[2]); R(x + 8, y + 10, 10, 2, '#7fa7a0'); }
     } else if (d.slot === 'glasses') {
       [3, 14].forEach(function (gx) { R(x + gx, y + 6, 9, 8, K[2]); R(x + gx + 1, y + 7, 7, 6, d.kind === 'sunglasses' ? K[3] : '#e8f1f6'); R(x + gx + 2, y + 8, 1, 1, '#fff'); }); R(x + 12, y + 8, 2, 1, K[2]);
