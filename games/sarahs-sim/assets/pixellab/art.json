@@ -2433,5 +2433,694 @@
     },
     "approved": "2026-12-06",
     "note": "Whole 240x360 title frame, drawn at (0,0). Rowhouse (with chimney), both neighbors, stoops, lamp post and sidewalk; sky is transparent. Code still draws the night sky, stars, moon, snow, rain, leaves, fireflies, chimney smoke and window glow behind/over it. The Christmas lights are baked in: fx.one lights.px lists the bulb pixels; the code blinks them by dimming those pixels in December and paints them the unlit garland green the rest of the year."
+  },
+  "plant-seed": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        6,
+        15
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Shared stage picture used by every plant (see each plant entry's stages)."
+  },
+  "plant-sprout": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        4,
+        7
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Shared stage picture used by every plant (see each plant entry's stages)."
+  },
+  "plant-growing-short": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        5,
+        14
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Shared stage picture used by every plant (see each plant entry's stages)."
+  },
+  "plant-growing-tall": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        6,
+        20
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Shared stage picture used by every plant (see each plant entry's stages)."
+  },
+  "plant-tulips": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        7,
+        21
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-short",
+      "3": "plant-tulips"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-daffodils": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        6,
+        20
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-short",
+      "3": "plant-daffodils"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-peas": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        7,
+        24
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-short",
+      "3": "plant-peas"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-lettuce": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        6,
+        11
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-short",
+      "3": "plant-lettuce"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-strawberries": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        7,
+        9
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-short",
+      "3": "plant-strawberries"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-sunflowers": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        8,
+        30
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-tall",
+      "3": "plant-sunflowers"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-roses": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        9,
+        18
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-tall",
+      "3": "plant-roses"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-tomatoes": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        9,
+        24
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-short",
+      "3": "plant-tomatoes"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-peppers": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        6,
+        15
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-short",
+      "3": "plant-peppers"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-zucchini": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        6,
+        12
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-short",
+      "3": "plant-zucchini"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-basil": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        6,
+        17
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-short",
+      "3": "plant-basil"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-mums": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        9,
+        14
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-short",
+      "3": "plant-mums"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-pumpkins": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        9,
+        12
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-short",
+      "3": "plant-pumpkins"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-kale": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        7,
+        12
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-short",
+      "3": "plant-kale"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-onions": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        6,
+        15
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-short",
+      "3": "plant-onions"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-holly": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        8,
+        18
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-tall",
+      "3": "plant-holly"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-poinsettia": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        7,
+        14
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-short",
+      "3": "plant-poinsettia"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-winter-greens": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        8,
+        14
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-short",
+      "3": "plant-winter-greens"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-potted-pine": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        9,
+        25
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-tall",
+      "3": "plant-potted-pine"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-mint": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        8,
+        17
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-short",
+      "3": "plant-mint"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-rosemary": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        5,
+        13
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-short",
+      "3": "plant-rosemary"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-greens": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        7,
+        11
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-short",
+      "3": "plant-greens"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-monstera": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        10,
+        24
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-tall",
+      "3": "plant-monstera"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-pothos": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        9,
+        12
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-tall",
+      "3": "plant-pothos"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-snake-plant": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        6,
+        20
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-tall",
+      "3": "plant-snake-plant"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-succulents": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        8,
+        11
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-tall",
+      "3": "plant-succulents"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-mushroom": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        6,
+        14
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-tall",
+      "3": "plant-mushroom"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
   }
 }
