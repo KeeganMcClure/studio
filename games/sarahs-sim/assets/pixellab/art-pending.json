@@ -63,23 +63,6 @@
     "approved": "2026-12-06",
     "note": "NEW piece from the couple's photos (batch 3); needs a catalog entry. Anchor borrowed from garden-lantern; fine-tune."
   },
-  "porch-flag": {
-    "kind": "piece",
-    "views": [
-      "one"
-    ],
-    "anchor": {
-      "one": [
-        5,
-        20
-      ]
-    },
-    "parts": {
-      "#000000": "fixed"
-    },
-    "approved": "2026-12-06",
-    "note": "NEW piece from the couple's photos (batch 3); needs a catalog entry. Anchor borrowed from framed-print; fine-tune."
-  },
   "ring-lamp": {
     "kind": "piece",
     "views": [
@@ -102,6 +85,74 @@
     },
     "approved": "2026-12-06",
     "note": "NEW piece from the couple's photos (batch 3); needs a catalog entry. Anchor borrowed from table-lamp; fine-tune."
+  },
+  "pet-stairs": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        4,
+        3
+      ],
+      "back": [
+        6,
+        2
+      ]
+    },
+    "parts": {
+      "#ff0000": "stairs",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "NEW piece from Sarah's photos (batch 4); needs a catalog entry. Anchor borrowed from low-cabinet; fine-tune."
+  },
+  "garden-goose": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        8,
+        13
+      ],
+      "back": [
+        7,
+        13
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "NEW piece from Sarah's photos (batch 4); needs a catalog entry. Anchor borrowed from garden-gnome; fine-tune."
+  },
+  "crochet-bouquet": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        6,
+        9
+      ],
+      "back": [
+        6,
+        9
+      ]
+    },
+    "parts": {
+      "#ff0000": "vase",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "NEW piece from Sarah's photos (batch 4); needs a catalog entry. Anchor borrowed from vase-of-flowers; fine-tune."
   },
   "wildflower": {
     "kind": "texture",
