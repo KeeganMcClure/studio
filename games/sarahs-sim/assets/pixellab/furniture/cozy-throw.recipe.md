@@ -1,8 +1,9 @@
 # cozy-throw (PixelLab, game size), Dec 6, 2026
 
-- one view: 15x11 px; code drawing is 15x14; anchor [7, 1]
-- Made with create-1-direction-object (object 520bcc43-b0b4-4af8-929c-17121906bfda, slot a15 of 64), style images = the approved game-size nightstand, side table, vase of flowers and wall clock padded to 24x24, view top-down.
-- Item description: "soft folded fleece throw blanket in plain light grey".
-- Clean-up: alpha cut at 50%, stray bits from neighbouring slots removed, trimmed, shrunk from 21x15 with a box filter, then snapped back to its own colors.
-- Part map: by color. #ff0000 = throw (the description asked for light grey, or pale blue for a second part). Outlines and everything else are fixed.
+Drawn from Sarah's own photos (their real piece). Redraw of the existing piece.
+
+- one: 16x14 px; the code drawing is 15x14; anchor [8, 4]
+- Made with create-8-direction-object (object b119b509-0f87-4be5-96ba-27db1d3ad2b6), view high top-down, 32 px canvas, style image an approved game-size tables piece padded square. one = the south-west turn.
+- Description: "cozy cute soft chunky bubble knit blanket folded in a neat square lying flat on the floor, a big checkerboard pattern of plain light grey squares and cream squares, no furniture, bright and light colors, isometric, soft light from the upper left, dark outline".
+- Part map: #ff0000 = throw (the checker squares that were light grey); cream squares and outlines fixed.
 - Recolor in the game: each part pixel = swatch color x (pixel lightness / the part's mean lightness), per spec 012.

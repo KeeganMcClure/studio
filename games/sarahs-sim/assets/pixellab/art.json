@@ -3729,8 +3729,8 @@
     ],
     "anchor": {
       "one": [
-        7,
-        1
+        8,
+        4
       ]
     },
     "parts": {
@@ -3738,7 +3738,7 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+    "note": "Redrawn from Sarah's photo (their checkered bubble throw). Anchor puts the bottom center on the code drawing's bottom center."
   },
   "matching-mugs": {
     "kind": "piece",
@@ -5897,7 +5897,7 @@
     "bodies": [
       "sarah"
     ],
-    "note": "From Sarah's photos. Redraws the ♥ piece already in the game.",
+    "note": "From Sarah's photos. Redraws the \u2665 piece already in the game.",
     "approved": "2026-12-06",
     "map": {
       "views": [
@@ -5939,7 +5939,7 @@
     "bodies": [
       "sarah"
     ],
-    "note": "From Sarah's photos. Redraws the ♥ piece already in the game.",
+    "note": "From Sarah's photos. Redraws the \u2665 piece already in the game.",
     "approved": "2026-12-06",
     "map": {
       "views": [
@@ -5981,7 +5981,7 @@
     "bodies": [
       "sarah"
     ],
-    "note": "From Sarah's photos. Redraws the ♥ piece already in the game.",
+    "note": "From Sarah's photos. Redraws the \u2665 piece already in the game.",
     "approved": "2026-12-06",
     "map": {
       "views": [
@@ -6023,7 +6023,7 @@
     "bodies": [
       "sarah"
     ],
-    "note": "From Sarah's photos. A new ♥ piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
+    "note": "From Sarah's photos. A new \u2665 piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
     "approved": "2026-12-06",
     "map": {
       "views": [
@@ -6065,7 +6065,7 @@
     "bodies": [
       "sarah"
     ],
-    "note": "From Sarah's photos. A new ♥ piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
+    "note": "From Sarah's photos. A new \u2665 piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
     "approved": "2026-12-06",
     "map": {
       "views": [
@@ -6107,7 +6107,7 @@
     "bodies": [
       "sarah"
     ],
-    "note": "From Sarah's photos. A new ♥ piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
+    "note": "From Sarah's photos. A new \u2665 piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
     "approved": "2026-12-06",
     "map": {
       "views": [
@@ -6150,7 +6150,7 @@
       "keegan",
       "sarah"
     ],
-    "note": "From Sarah's photos. A new ♥ piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
+    "note": "From Sarah's photos. A new \u2665 piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
     "approved": "2026-12-06",
     "map": {
       "views": [
@@ -6192,7 +6192,7 @@
     "bodies": [
       "sarah"
     ],
-    "note": "From Sarah's photos. A new ♥ piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
+    "note": "From Sarah's photos. A new \u2665 piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
     "approved": "2026-12-06",
     "map": {
       "views": [
@@ -10451,19 +10451,19 @@
     ],
     "anchor": {
       "front": [
-        14,
-        23
+        12,
+        17
       ],
       "back": [
-        15,
-        22
+        12,
+        17
       ]
     },
     "parts": {
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "From the couple's photos; catalog entry Dec 6 (Ours tab, the gnome in the yard's decor)."
+    "note": "Catalog entry added Dec 6; fitted to its code drawing (front 40x40 -> 35x35; back 40x40 -> 35x35). Anchor puts the bottom center on the code drawing's bottom center."
   },
   "round-chair": {
     "kind": "piece",
@@ -10473,12 +10473,12 @@
     ],
     "anchor": {
       "front": [
-        13,
-        16
+        10,
+        12
       ],
       "back": [
-        14,
-        16
+        10,
+        13
       ]
     },
     "parts": {
@@ -10486,7 +10486,7 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "From the couple's photos; catalog entry Dec 6 (Ours tab, the gnome in the yard's decor)."
+    "note": "Catalog entry added Dec 6; fitted to its code drawing (front 26x28 -> 21x23; back 27x28 -> 23x24). Anchor puts the bottom center on the code drawing's bottom center."
   },
   "floor-mirror": {
     "kind": "piece",
@@ -10496,12 +10496,12 @@
     ],
     "anchor": {
       "front": [
-        12,
-        43
+        8,
+        49
       ],
       "back": [
-        12,
-        41
+        8,
+        48
       ]
     },
     "parts": {
@@ -10509,7 +10509,7 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "From the couple's photos; catalog entry Dec 6 (Ours tab, the gnome in the yard's decor)."
+    "note": "Catalog entry added Dec 6; fitted to its code drawing (front 37x60 -> 16x60; back 35x59 -> 16x59). Anchor puts the bottom center on the code drawing's bottom center."
   },
   "garden-gnome": {
     "kind": "piece",
@@ -10520,18 +10520,18 @@
     "anchor": {
       "front": [
         4,
-        9
+        8
       ],
       "back": [
         4,
-        9
+        7
       ]
     },
     "parts": {
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "From the couple's photos; catalog entry Dec 6 (Ours tab, the gnome in the yard's decor)."
+    "note": "Catalog entry added Dec 6; fitted to its code drawing (front 10x18 -> 8x15; back 11x18 -> 8x14). Anchor puts the bottom center on the code drawing's bottom center."
   },
   "ugly-christmas-sweater": {
     "kind": "cloth",
@@ -10618,5 +10618,105 @@
     },
     "note": "Clothing list 58. Christmas (work order step 4).",
     "approved": "2026-12-06"
+  },
+  "star-lights": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        -2,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "stars",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "heart-garland": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        1,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "hearts",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "harvest-centerpiece": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        8,
+        5
+      ],
+      "back": [
+        8,
+        4
+      ]
+    },
+    "parts": {
+      "#ff0000": "ribbon",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "autumn-garland": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        -2,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "leaves",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "sparkling-cider": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        4,
+        8
+      ],
+      "back": [
+        2,
+        8
+      ]
+    },
+    "parts": {
+      "#ff0000": "bottle",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
   }
 }
