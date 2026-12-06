@@ -8633,7 +8633,7 @@
       ]
     },
     "note": "keegan-body without tattoos or body hair; wears every keegan-body cloth and keegan-head.",
-    "approved": null
+    "approved": "2026-12-06"
   },
   "short-brown-tousled": {
     "kind": "hair",
@@ -8671,8 +8671,8 @@
         "back.walk2"
       ]
     },
-    "note": "A visitor hairstyle from Keegan's photos (drawn on the man body).",
-    "approved": null
+    "note": "A visitor hairstyle from Keegan's photos (drawn on the man body). Also the game hairstyle shag (SHAG) for everyone, tinted by the hair shade (Keegan, Dec 6: reuse the photo hair).",
+    "approved": "2026-12-06"
   },
   "short-dark-neat": {
     "kind": "hair",
@@ -8710,8 +8710,8 @@
         "back.walk2"
       ]
     },
-    "note": "A visitor hairstyle from Keegan's photos (drawn on the man body).",
-    "approved": null
+    "note": "A visitor hairstyle from Keegan's photos (drawn on the man body). Also the game hairstyle crop (SHORT CROP) for everyone, tinted by the hair shade (Keegan, Dec 6: reuse the photo hair).",
+    "approved": "2026-12-06"
   },
   "dark-swept-back": {
     "kind": "hair",
@@ -8749,8 +8749,8 @@
         "back.walk2"
       ]
     },
-    "note": "A visitor hairstyle from Keegan's photos (drawn on the man body).",
-    "approved": null
+    "note": "A visitor hairstyle from Keegan's photos (drawn on the man body). Also the game hairstyle sidepart (SIDE PART) for everyone, tinted by the hair shade (Keegan, Dec 6: reuse the photo hair).",
+    "approved": "2026-12-06"
   },
   "blonde-low-ponytail": {
     "kind": "hair",
@@ -8789,7 +8789,7 @@
       ]
     },
     "note": "A visitor hairstyle from Keegan's photos (drawn on the woman body).",
-    "approved": null
+    "approved": "2026-12-06"
   },
   "dark-wavy-shoulder": {
     "kind": "hair",
@@ -8828,7 +8828,7 @@
       ]
     },
     "note": "A visitor hairstyle from Keegan's photos (drawn on the woman body).",
-    "approved": null
+    "approved": "2026-12-06"
   },
   "white-short-curls": {
     "kind": "hair",
@@ -8866,8 +8866,8 @@
         "back.walk2"
       ]
     },
-    "note": "A visitor hairstyle from Keegan's photos (drawn on the woman body).",
-    "approved": null
+    "note": "A visitor hairstyle from Keegan's photos (drawn on the woman body). Also the game hairstyle curlytop (CURLY TOP) for everyone, tinted by the hair shade (Keegan, Dec 6: reuse the photo hair).",
+    "approved": "2026-12-06"
   },
   "auburn-pixie": {
     "kind": "hair",
@@ -8905,8 +8905,8 @@
         "back.walk2"
       ]
     },
-    "note": "A visitor hairstyle from Keegan's photos (drawn on the woman body).",
-    "approved": null
+    "note": "A visitor hairstyle from Keegan's photos (drawn on the woman body). Also the game hairstyle pixie (PIXIE CUT) for everyone, tinted by the hair shade (Keegan, Dec 6: reuse the photo hair).",
+    "approved": "2026-12-06"
   },
   "long-blonde-waves": {
     "kind": "hair",
@@ -8944,8 +8944,8 @@
         "back.walk2"
       ]
     },
-    "note": "A visitor hairstyle from Keegan's photos (drawn on the woman body).",
-    "approved": null
+    "note": "A visitor hairstyle from Keegan's photos (drawn on the woman body). Also the game hairstyle waves (LONG WAVES) for everyone, tinted by the hair shade (Keegan, Dec 6: reuse the photo hair).",
+    "approved": "2026-12-06"
   },
   "long-brown-highlights": {
     "kind": "hair",
@@ -8983,8 +8983,8 @@
         "back.walk2"
       ]
     },
-    "note": "A visitor hairstyle from Keegan's photos (drawn on the woman body).",
-    "approved": null
+    "note": "A visitor hairstyle from Keegan's photos (drawn on the woman body). Also the game hairstyle straight (LONG STRAIGHT) for everyone, tinted by the hair shade (Keegan, Dec 6: reuse the photo hair).",
+    "approved": "2026-12-06"
   },
   "black-polo": {
     "kind": "cloth",
@@ -9026,7 +9026,7 @@
       ]
     },
     "note": "A visitor outfit piece from Keegan's photos; not in the wardrobe list.",
-    "approved": null
+    "approved": "2026-12-06"
   },
   "light-blue-button-shirt": {
     "kind": "cloth",
@@ -9068,7 +9068,7 @@
       ]
     },
     "note": "A visitor outfit piece from Keegan's photos; not in the wardrobe list.",
-    "approved": null
+    "approved": "2026-12-06"
   },
   "black-zip-jacket": {
     "kind": "cloth",
@@ -9110,7 +9110,7 @@
       ]
     },
     "note": "A visitor outfit piece from Keegan's photos; not in the wardrobe list.",
-    "approved": null
+    "approved": "2026-12-06"
   },
   "striped-top-cardigan": {
     "kind": "cloth",
@@ -9152,7 +9152,7 @@
       ]
     },
     "note": "A visitor outfit piece from Keegan's photos; not in the wardrobe list.",
-    "approved": null
+    "approved": "2026-12-06"
   },
   "pink-floral-pajama-top": {
     "kind": "cloth",
@@ -9194,7 +9194,7 @@
       ]
     },
     "note": "A visitor outfit piece from Keegan's photos; not in the wardrobe list.",
-    "approved": null
+    "approved": "2026-12-06"
   },
   "pink-floral-pajama-pants": {
     "kind": "cloth",
@@ -9236,6 +9236,6 @@
       ]
     },
     "note": "A visitor outfit piece from Keegan's photos; not in the wardrobe list.",
-    "approved": null
+    "approved": "2026-12-06"
   }
 }

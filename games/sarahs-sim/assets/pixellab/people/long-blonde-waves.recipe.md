@@ -6,3 +6,4 @@ Made in the people thread, Dec 6, 2026, for the visitors from Keegan's photos (p
 - Canvas 88 x 168, anchor [44, 163].
 - Part map: red = hair (tints to the hair shade), green = the lightest 15 percent (highlight), black = the darkest outlines.
 - Map size: free shrink (20 x 40) with walk steps.
+- Also used as one of the game's own hairstyles (see its art.json note), tinted by the hair shade: Keegan's pick, Dec 6.
