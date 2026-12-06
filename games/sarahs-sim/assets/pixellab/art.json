@@ -1796,7 +1796,13 @@
       "#000000": "fixed"
     },
     "note": "Bare skin all over (Keegan, Dec 6), so crop tops, bikini tops and strapless dresses show skin. 88 x 168, feet on row 163.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back"
+      ]
+    }
   },
   "sarah-head": {
     "kind": "head",
@@ -1824,7 +1830,13 @@
       "#000000": "fixed"
     },
     "note": "Blank face; code draws eyes, nose, mouth and the rest. Face points not measured yet: Developer measures (spec 012, Who writes what).",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back"
+      ]
+    }
   },
   "keegan-body": {
     "kind": "body",
@@ -1853,7 +1865,13 @@
       "#000000": "fixed"
     },
     "note": "Bare skin. Green = his chest, belly and forearm hair, colored with his hair shade. His real tattoos (arms and legs only, none on chest, belly or back) are fixed pixels. Leg tattoo designs are placeholders until Keegan sends a photo.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back"
+      ]
+    }
   },
   "keegan-head": {
     "kind": "head",
@@ -1881,7 +1899,13 @@
       "#000000": "fixed"
     },
     "note": "Blank face; code draws the face. Face points not measured yet.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back"
+      ]
+    }
   },
   "pinned": {
     "kind": "hair",
@@ -1910,7 +1934,13 @@
       "#000000": "fixed"
     },
     "note": "Sarah's pinned-up curls. Sarah's hair stays ginger (bible, People): the game keeps today's rule.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back"
+      ]
+    }
   },
   "buzz": {
     "kind": "hair",
@@ -1939,7 +1969,13 @@
       "#000000": "fixed"
     },
     "note": "Keegan's buzz cut.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back"
+      ]
+    }
   },
   "keegan-beard": {
     "kind": "hair",
@@ -1963,7 +1999,12 @@
       "#000000": "fixed"
     },
     "note": "Keegan's own beard (today drawn in code for Keegan). Front and side only: the back view shows no beard.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front"
+      ]
+    }
   },
   "underlayer-top": {
     "kind": "cloth",
@@ -1994,7 +2035,13 @@
       "sarah"
     ],
     "note": "Sarah's plain bra, the top half of the underlayer (spec 012, People, layer 3), drawn only where the game draws its underlayer today.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back"
+      ]
+    }
   },
   "underlayer-bottom": {
     "kind": "cloth",
@@ -2026,7 +2073,13 @@
       "keegan"
     ],
     "note": "Plain underwear, the bottom half of the underlayer: briefs on Sarah, boxers on Keegan. Drawn only where the game draws its underlayer today.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back"
+      ]
+    }
   },
   "orange-rocks-tee": {
     "kind": "cloth",
@@ -2059,7 +2112,13 @@
       "sarah"
     ],
     "note": "Drawn without letters: ORANGE ROCKS and AND SO DO I stay code prints. Print box not measured yet.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back"
+      ]
+    }
   },
   "green-flannel": {
     "kind": "cloth",
@@ -2092,7 +2151,13 @@
       "keegan"
     ],
     "note": "Tartan shirt over a white tee (the tee part shows at the front). Sleeves come out long, not rolled.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back"
+      ]
+    }
   },
   "straight-jeans": {
     "kind": "cloth",
@@ -2124,7 +2189,13 @@
       "keegan"
     ],
     "note": "No separate button part showed up in these pictures, so the jeans are one part (denim).",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back"
+      ]
+    }
   },
   "tan-suede-boots": {
     "kind": "cloth",
@@ -2155,7 +2226,13 @@
     "bodies": [
       "sarah"
     ],
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back"
+      ]
+    }
   },
   "canvas-high-tops": {
     "kind": "cloth",
@@ -2186,7 +2263,13 @@
     "bodies": [
       "keegan"
     ],
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back"
+      ]
+    }
   },
   "title-street": {
     "kind": "scene",
@@ -5010,7 +5093,13 @@
       "sarah"
     ],
     "note": "From Sarah's photos. Redraws the ♥ piece already in the game.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back"
+      ]
+    }
   },
   "pink-cap": {
     "kind": "cloth",
@@ -5041,7 +5130,13 @@
       "sarah"
     ],
     "note": "From Sarah's photos. Redraws the ♥ piece already in the game.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back"
+      ]
+    }
   },
   "lilac-hoodie": {
     "kind": "cloth",
@@ -5072,7 +5167,13 @@
       "sarah"
     ],
     "note": "From Sarah's photos. Redraws the ♥ piece already in the game.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back"
+      ]
+    }
   },
   "pink-bralette": {
     "kind": "cloth",
@@ -5103,7 +5204,13 @@
       "sarah"
     ],
     "note": "From Sarah's photos. A new ♥ piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back"
+      ]
+    }
   },
   "light-blue-sweatpants": {
     "kind": "cloth",
@@ -5134,7 +5241,13 @@
       "sarah"
     ],
     "note": "From Sarah's photos. A new ♥ piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back"
+      ]
+    }
   },
   "light-denim-jacket": {
     "kind": "cloth",
@@ -5165,7 +5278,13 @@
       "sarah"
     ],
     "note": "From Sarah's photos. A new ♥ piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back"
+      ]
+    }
   },
   "black-tee": {
     "kind": "cloth",
@@ -5197,7 +5316,13 @@
       "sarah"
     ],
     "note": "From Sarah's photos. A new ♥ piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back"
+      ]
+    }
   },
   "grey-crewneck": {
     "kind": "cloth",
@@ -5228,7 +5353,13 @@
       "sarah"
     ],
     "note": "From Sarah's photos. A new ♥ piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back"
+      ]
+    }
   },
   "denim-sherpa-jacket": {
     "kind": "cloth",
@@ -5259,7 +5390,13 @@
       "keegan"
     ],
     "note": "From Keegan's photos. Redraws the piece already in the game.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back"
+      ]
+    }
   },
   "black-cap": {
     "kind": "cloth",
@@ -5290,7 +5427,13 @@
       "keegan"
     ],
     "note": "From Keegan's photos. Redraws the piece already in the game.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back"
+      ]
+    }
   },
   "cream-cap": {
     "kind": "cloth",
@@ -5321,7 +5464,13 @@
       "keegan"
     ],
     "note": "From Keegan's photos. Redraws the piece already in the game.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back"
+      ]
+    }
   },
   "plain-tee": {
     "kind": "cloth",
@@ -5352,7 +5501,13 @@
       "keegan"
     ],
     "note": "Plain tee (blank for her own prints), drawn on Keegan first.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back"
+      ]
+    }
   },
   "bob": {
     "kind": "hair",
@@ -5381,7 +5536,13 @@
       "#000000": "fixed"
     },
     "note": "Sarah's loose bob, from a photo of her short curls. Sarah's hair stays ginger (bible, People).",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back"
+      ]
+    }
   },
   "rose-crochet-cardigan": {
     "kind": "cloth",
@@ -5412,7 +5573,13 @@
       "sarah"
     ],
     "note": "Clothing list 2, Rose crochet-flower cardigan over a cream top. From Sarah's photos.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back"
+      ]
+    }
   },
   "leopard-sweater": {
     "kind": "cloth",
@@ -5443,7 +5610,13 @@
       "sarah"
     ],
     "note": "Clothing list 3, Leopard spot sweater. From Sarah's photos.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back"
+      ]
+    }
   },
   "cream-turtleneck": {
     "kind": "cloth",
@@ -5474,7 +5647,13 @@
       "sarah"
     ],
     "note": "Clothing list 5, Cream turtleneck sweater. From Sarah's photos.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back"
+      ]
+    }
   },
   "slate-puffer-vest": {
     "kind": "cloth",
@@ -5505,7 +5684,13 @@
       "sarah"
     ],
     "note": "Clothing list 6, Slate-blue puffer vest. From Sarah's photos.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back"
+      ]
+    }
   },
   "mauve-tee": {
     "kind": "cloth",
@@ -5536,7 +5721,13 @@
       "sarah"
     ],
     "note": "Clothing list 7, Mauve-pink tee. From Sarah's photos.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back"
+      ]
+    }
   },
   "eyelet-sundress": {
     "kind": "cloth",
@@ -5567,7 +5758,13 @@
       "sarah"
     ],
     "note": "Clothing list 26, White eyelet floral sundress. From Sarah's photos.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back"
+      ]
+    }
   },
   "pink-slip-dress": {
     "kind": "cloth",
@@ -5598,7 +5795,13 @@
       "sarah"
     ],
     "note": "Clothing list 27, Pink satin slip dress. From Sarah's photos.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back"
+      ]
+    }
   },
   "burgundy-mini-dress": {
     "kind": "cloth",
@@ -5629,7 +5832,13 @@
       "sarah"
     ],
     "note": "Clothing list 28, Burgundy long-sleeve mini dress. From Sarah's photos.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back"
+      ]
+    }
   },
   "christmas-pajama-top": {
     "kind": "cloth",
@@ -5660,7 +5869,13 @@
       "sarah"
     ],
     "note": "Clothing list 56, Red tartan Christmas pajamas with lace trim and puffed sleeves (top). From Sarah's photos.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back"
+      ]
+    }
   },
   "christmas-pajama-pants": {
     "kind": "cloth",
@@ -5691,7 +5906,13 @@
       "sarah"
     ],
     "note": "Clothing list 56, Red tartan Christmas pajamas (pants). From Sarah's photos.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back"
+      ]
+    }
   },
   "strappy-heels": {
     "kind": "cloth",
@@ -5722,7 +5943,13 @@
       "sarah"
     ],
     "note": "Clothing list 39, Strappy heels. From Sarah's photos.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back"
+      ]
+    }
   },
   "navy-plaid-cardigan": {
     "kind": "cloth",
@@ -5753,7 +5980,13 @@
       "keegan"
     ],
     "note": "Clothing list 9, Navy plaid cardigan. From Keegan's photos.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back"
+      ]
+    }
   },
   "camp-shirt-red-floral": {
     "kind": "cloth",
@@ -5784,7 +6017,13 @@
       "keegan"
     ],
     "note": "Clothing list 10, Camp shirt, red floral. From Keegan's photos.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back"
+      ]
+    }
   },
   "camp-shirt-white-blue": {
     "kind": "cloth",
@@ -5815,7 +6054,13 @@
       "keegan"
     ],
     "note": "Clothing list 11, Camp shirt, white with a blue print. From Keegan's photos.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back"
+      ]
+    }
   },
   "camp-shirt-stripes": {
     "kind": "cloth",
@@ -5846,7 +6091,13 @@
       "keegan"
     ],
     "note": "Clothing list 12, Camp shirt, purple and pink stripes. From Keegan's photos.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back"
+      ]
+    }
   },
   "white-shirt-navy-tie": {
     "kind": "cloth",
@@ -5877,7 +6128,13 @@
       "keegan"
     ],
     "note": "Clothing list 13, White button-down with a navy tie. From Keegan's photos.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back"
+      ]
+    }
   },
   "light-jean-shorts": {
     "kind": "cloth",
@@ -5908,7 +6165,13 @@
       "keegan"
     ],
     "note": "Clothing list 19, Light-wash jean shorts. From Keegan's photos.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back"
+      ]
+    }
   },
   "blue-chino-shorts": {
     "kind": "cloth",
@@ -5939,7 +6202,13 @@
       "keegan"
     ],
     "note": "Clothing list 20, Blue chino shorts. From Keegan's photos.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back"
+      ]
+    }
   },
   "ponytail": {
     "kind": "hair",
@@ -5968,7 +6237,13 @@
       "#000000": "fixed"
     },
     "note": "Sarah's ponytail (bible, People: pinned up, loose bob, long curls, ponytail). From her photos with her curls pulled up.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back"
+      ]
+    }
   },
   "long-curls": {
     "kind": "hair",
@@ -5997,6 +6272,12 @@
       "#000000": "fixed"
     },
     "note": "Sarah's long curls (bible, People). From a childhood photo of her long copper curls.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back"
+      ]
+    }
   }
 }

@@ -7,3 +7,4 @@ Made in the people thread ("Test PixelLab art for Sarah's Sim"), Dec 6, 2026, fr
 - The first try (item 3093bd73, "loose corkscrew curls ... soft volume") came out far too big, so this narrower one replaced it before review.
 - Exported with the free equipment export, cropped at (58, 18) from the 204 x 204 canvas.
 - Part map: hair = red, hi = green (the lightest 15%), dark outlines black. Sarah's hair stays ginger (bible, People).
+- Map size (Dec 6, Keegan's pick: the free shrink): front and back shrunk offline from the Style pictures to the map canvas (Sarah 20 x 40, Keegan 22 x 44) and tidied, with the part map shrunk to match. See the folder README.

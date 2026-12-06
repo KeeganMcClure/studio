@@ -7,3 +7,4 @@ Made in the people thread ("Test PixelLab art for Sarah's Sim"), Dec 6, 2026.
 - Tool: PixelLab equipment make_item (7 generations, all turns) on PixelLab character cc7f2295-99cf-4561-b3dd-a541f76bd872 (Keegan's approved body, head and boxers imported for 0.25 generations; canvas stays 88 x 168, no offset). Slot head, item 3eb168f8. Description: "black trucker baseball cap with a bright green underside of the brim, plain front, worn forward".
 - Exported with the free equipment export (south = front, east = side, north = back). Stray 1-pixel outline bits were removed.
 - Part map: cap = red. The green underbrim and darkest outlines are fixed.
+- Map size (Dec 6, Keegan's pick: the free shrink): front and back shrunk offline from the Style pictures to the map canvas (Sarah 20 x 40, Keegan 22 x 44) and tidied, with the part map shrunk to match. See the folder README.

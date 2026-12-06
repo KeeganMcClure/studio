@@ -7,3 +7,4 @@ Made in the people thread ("Test PixelLab art for Sarah's Sim"), Dec 6, 2026, fr
 - The first try (item 180f795a, "loose chin-length bob of soft tousled curls ... volume on top") came out slightly too big (Keegan, Dec 6), so this smaller one replaced it.
 - Exported with the free equipment export, cropped at (58, 18) from the 204 x 204 canvas.
 - Part map: hair = red, hi = green (the lightest 15%), dark outlines black.
+- Map size (Dec 6, Keegan's pick: the free shrink): front and back shrunk offline from the Style pictures to the map canvas (Sarah 20 x 40, Keegan 22 x 44) and tidied, with the part map shrunk to match. See the folder README.
