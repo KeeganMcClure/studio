@@ -2,6 +2,29 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 6, 2026: four of their real things from Keegan's photos join the catalog (Dev)
+
+The furniture art thread drew four pieces from the couple's photos (#431). Each one needed a catalog entry before it could be placed. Keegan left the names, tabs and prices to me.
+
+### What was built
+
+- **Digital piano:** 2 × 1, in the Ours tab. It's black, with its bench, and keeps its real colors (no paint), like the cat tapestry.
+- **Round chair:** 1 × 1, in the Ours tab. A rattan tub chair you can sit and nap in. The cushion takes 5 colors and her paint.
+- **Floor mirror:** 1 × 1, in the Ours tab. A tall mirror on an easel stand. The frame takes 5 colors. Using it opens her wardrobe, like the wall mirror.
+- **Garden gnome:** small, in the yard's decor tab, 30 coins. It keeps its real colors, and it can stand outside or in.
+- Each has a code drawing, and the four pictures moved from the pending list into the art list. The check's list of real things now includes the piano and the gnome.
+- Ours pieces are theirs, so like the other Ours things they show YOURS and cost nothing.
+
+### What's left
+
+- **The pictures stay off for now.** They face the other way from the game's turns (the piano's keys show at the code's turn 3, not turn 0). The piano and mirror pictures are also bigger than their spots (the piano is 40 px across, the mirror 37). They went back to the furniture art thread to be mirrored and fitted.
+- The street props from #423 are next.
+
+### Changes from the spec
+
+- The bible keeps their real things in the Ours tab. The gnome is in the yard's decor tab instead, because the yard's catalog has no Ours tab. Without that it couldn't be placed in the yard.
+- The bible's price guide puts a piano at 300 to 600 coins. This one is free because it's in Ours, where all their real things are free.
+
 ## Dec 6, 2026: the first PixelLab pictures switched on: Philly furniture, walls and floors (spec 012, step 3, Dev)
 
 The first two batches of PixelLab art now draw in the game. Each one was checked against its code drawing at all four turns, in every swatch and paint, at 430 × 932. `?art=code` still shows the code drawings for comparison.
