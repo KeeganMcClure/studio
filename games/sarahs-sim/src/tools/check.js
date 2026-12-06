@@ -2097,7 +2097,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         const W = G.W, open = SS.yardTiles(W), defs = SS.CATALOG.filter(d => d.yard && !d.plant);   // plants go in beds (6t)
         SS.YARD_TABS.forEach(t => { if (t !== 'ypaths' && t !== 'yseeds' && t !== 'ypots' && defs.filter(d => d.tab === t).length < 2) out.push(sz + ': the ' + t + ' tab has under 2 pieces'); });
         for (const d of defs) {
-          if (d.swatches.length < 4 || d.swatches.length > 6) out.push(d.id + ' has ' + d.swatches.length + ' swatches');
+          if (d.real ? d.swatches.length !== 1 : d.swatches.length < 4 || d.swatches.length > 6) out.push(d.id + ' has ' + d.swatches.length + ' swatches');   // their real things keep one look (Keegan, Dec 6)
           for (let r = 0; r < 4; r++) {
             const spot = open.find(q => W.check({ id: d.id, f: 0, x: q[0], y: q[1], r }).ok);
             if (!spot) { out.push(d.id + ' fits nowhere in the yard at turn ' + r); continue; }
