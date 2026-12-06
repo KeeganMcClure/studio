@@ -153,5 +153,52 @@
     },
     "approved": "2026-12-06",
     "note": "NEW piece from Sarah's photos (batch 4); needs a catalog entry. Anchor borrowed from vase-of-flowers; fine-tune."
+  },
+  "wildflower": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "base",
+      "#00ff00": "low",
+      "#000000": "fixed"
+    },
+    "repeat": [
+      88,
+      46
+    ],
+    "approved": "2026-12-06",
+    "note": "NEW paper kind (Keegan, Dec 6, from Carol's home): watercolor wildflowers on pale paper. Needs an SS.PAPER_KINDS entry plus SS.PAPERS name 'Wildflower'. Paper takes the room's base color, wainscot its low color; flowers, stems, chair rail and baseboard stay as drawn. Same 46 px strip as rose and floral."
+  },
+  "leaves": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "base",
+      "#0000ff": "dot",
+      "#00ff00": "low",
+      "#000000": "fixed"
+    },
+    "repeat": [
+      88,
+      46
+    ],
+    "approved": "2026-12-06",
+    "note": "NEW paper kind (Keegan, Dec 6, from Carol's kitchen): soft leafy branches on cream, lavender as drawn. Needs an SS.PAPER_KINDS entry plus SS.PAPERS name 'Leaves'. Paper = base color, leaves = dot color (pattern shade), wainscot = low color; chair rail and baseboard fixed."
   }
 }
