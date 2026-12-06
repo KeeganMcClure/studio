@@ -27,7 +27,7 @@ The game is about customizing, so the art must bend to every choice. Three rules
 | Stacking small things, sitting, cats napping on pieces | Stack spots, seat heights and nap spots are re-measured on the new art (Developer) | Low |
 | Moving pieces (21: lamps, plants, steam, fire, TV, records, tree lights) | One picture plus code effects. TV on, fire lit and the record player get one extra lit picture each | Low |
 | Day and night light, lamps, lit windows | Code light over the art, as today. Prompts keep light from the upper left | Low |
-| Sizes and the tile grid | Generated at the game's own size (tile 22 × 11, wall 46 tall, map people 20 × 40, Style figure 52 × 124) or exactly 2× with the whole game doubled. One choice for every batch | **High until decided:** furniture tries are about 1.7× the code size and Sarah's turnaround is 80 × 160 |
+| Sizes and the tile grid | Settled Dec 6 (Keegan, PR #414): everything at the game's own size (tile 22 × 11, wall 46 tall, map people 22 × 44), except the dress-up (Style and Creator) people, who stay at the approved size of about 145 px tall on an 88 × 168 canvas | Low: map people at 22 × 44 came out clean |
 | Wall builder: any length, cut away, walls down, turning the home | Wallpapers and walls are flat, seamless textures (11 px per tile) the code slants onto each wall and crops for cut-away. Wall tops and corners stay code | Medium: textures must tile without seams |
 | Wallpaper tool, 9 kinds; floor tool, 10 kinds; all recolorable | Each kind generated once in neutral. Two-color papers (stripes, dots, gingham, floral) come as a two-part mask so both colors stay paintable | Low |
 | Doors (6) and windows (6) snap to walls, 1 or 2 tiles wide, either side | One drawing each, mirrored for the other wall direction; window glow is code | Low |
@@ -189,6 +189,6 @@ Steps 1 to 10 should land before Dec 25 if the small-piece sheets work. If redos
 
 ## Where the running threads should change course
 
-- **People:** the approved turnarounds of Sarah and Keegan are whole dressed characters. Keep them as the likeness and style reference, then make the layers from them: a body base with neutral skin and a plain underlayer, a blank face, then each hair and clothing piece in a neutral color, drawn onto that body. Only 3 Style views and 2 map views are used, at 52 × 124 and 20 × 40 (22 × 44 for Keegan), not 80 × 160, unless the game is doubled.
-- **Furniture:** generate each piece in a light neutral color with no props, draw its back as well as its front, and generate at the game's size (the tries are about 1.7× too big). Small pieces can share a sheet.
+- **People:** the approved turnarounds of Sarah and Keegan are whole dressed characters. Keep them as the likeness and style reference, then make the layers from them: a body base with neutral skin and a plain underlayer, a blank face, then each hair and clothing piece in a neutral color, drawn onto that body. Only 3 Style views and 2 map views are used: the Style views at the approved size (88 × 168 canvas), the map views at 22 × 44 (Keegan's size call, Dec 6).
+- **Furniture:** generate each piece in a light neutral color with no props, draw its back as well as its front, and generate at the game's own size (settled Dec 6). Small pieces can share a sheet.
 - **Walls and yard:** flat textures slanted by the game are right. Generate them in light neutral so the game can tint them, give two-color papers a two-part mask, and make each texture tile seamlessly at 11 px per tile.
