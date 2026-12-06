@@ -354,7 +354,9 @@
     } });
   // their real cat tapestry (Keegan, Dec 6): about 2 tiles of wall, kept in its own colors (no tint parts). The PixelLab
   // picture (assets/pixellab/furniture/cat-tapestry) draws it; this is the code drawing for ?art=code and until it's on.
-  add({ id: 'cat-tapestry', name: 'Cat tapestry', tab: 'wall', w: 2, d: .1, kind: 'wall', mount: 12, h: 28, price: 140,
+  // real: one of their own real things, kept in its real colors, so it has no swatches (Keegan, Dec 6: an exception to the
+  // 4 to 6 swatch rule for their real things)
+  add({ id: 'cat-tapestry', name: 'Cat tapestry', tab: 'wall', w: 2, d: .1, kind: 'wall', mount: 12, h: 28, price: 140, real: true,
     parts: [], swatches: [{}],
     draw: function (M) {
       var b = M.box(.02, 0, 1.96, .04, 25, 0, '#d4d0cb', { hi: false });

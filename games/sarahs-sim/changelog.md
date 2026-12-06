@@ -23,6 +23,8 @@ Keegan asked for a catalog entry for the new cat tapestry the art thread drew fr
 
 - Keegan's note said about 1 tile wide; the picture is 2 tiles wide, and Keegan chose 2 tiles (Dec 6).
 - It's in the wall tab as Keegan asked, though the bible keeps their real things in the Ours tab.
+- **No swatches:** the bible gives every piece 4 to 6 swatches. Keegan chose an exception for their real things, which keep their real colors (Dec 6). The tapestry is marked as one of their real things, and the check now requires it to keep one look. The bible's Decorating line for this exception is the Designer's to add.
+- The wall tab now has 11 pieces, the spec's 10 plus the tapestry, and the check's starting list says so.
 
 ## Dec 6, 2026: the PixelLab art pipeline, with no pictures switched on yet (spec 012, steps 1 and 2, Dev)
 
