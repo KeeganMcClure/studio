@@ -1,794 +1,1222 @@
 {
+  "rose": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "base",
+      "#0000ff": "dot",
+      "#00ff00": "low",
+      "#000000": "fixed"
+    },
+    "repeat": [
+      88,
+      46
+    ],
+    "approved": "2026-12-06",
+    "note": "Wallpaper strip 88 x 46 (8 tiles of 11 px). Paper takes the paper's base color, rosebud petals its dot color, the panel wainscot its low color; chair rail, leaves and baseboard stay as drawn."
+  },
+  "sage": {
+    "kind": "texture",
+    "file": "rose",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "base",
+      "#0000ff": "dot",
+      "#00ff00": "low",
+      "#000000": "fixed"
+    },
+    "repeat": [
+      88,
+      46
+    ],
+    "approved": "2026-12-06",
+    "note": "Uses building/rose.one.png and its part map, recolored with this paper's colors from SS.PAPERS."
+  },
+  "honey": {
+    "kind": "texture",
+    "file": "rose",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "base",
+      "#0000ff": "dot",
+      "#00ff00": "low",
+      "#000000": "fixed"
+    },
+    "repeat": [
+      88,
+      46
+    ],
+    "approved": "2026-12-06",
+    "note": "Uses building/rose.one.png and its part map, recolored with this paper's colors from SS.PAPERS."
+  },
+  "cream": {
+    "kind": "texture",
+    "file": "rose",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "base",
+      "#0000ff": "dot",
+      "#00ff00": "low",
+      "#000000": "fixed"
+    },
+    "repeat": [
+      88,
+      46
+    ],
+    "approved": "2026-12-06",
+    "note": "Uses building/rose.one.png and its part map, recolored with this paper's colors from SS.PAPERS."
+  },
+  "blue": {
+    "kind": "texture",
+    "file": "rose",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "base",
+      "#0000ff": "dot",
+      "#00ff00": "low",
+      "#000000": "fixed"
+    },
+    "repeat": [
+      88,
+      46
+    ],
+    "approved": "2026-12-06",
+    "note": "Uses building/rose.one.png and its part map, recolored with this paper's colors from SS.PAPERS."
+  },
+  "lilac": {
+    "kind": "texture",
+    "file": "rose",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "base",
+      "#0000ff": "dot",
+      "#00ff00": "low",
+      "#000000": "fixed"
+    },
+    "repeat": [
+      88,
+      46
+    ],
+    "approved": "2026-12-06",
+    "note": "Uses building/rose.one.png and its part map, recolored with this paper's colors from SS.PAPERS."
+  },
+  "nina": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "repeat": [
+      88,
+      46
+    ],
+    "approved": "2026-12-06",
+    "note": "Nina's wallpaper, a named paper: drawn as is (no recolor), like SS.paperTexture('nina')."
+  },
+  "planks": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "floor"
+    },
+    "repeat": [
+      62,
+      62
+    ],
+    "texelsPerTile": 16,
+    "approved": "2026-12-06",
+    "note": "Seamless top-down floor, 62 x 62, laid at 16 texels per 22 x 11 tile; recolored by floorCol."
+  },
+  "check": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "floor"
+    },
+    "repeat": [
+      62,
+      62
+    ],
+    "texelsPerTile": 16,
+    "approved": "2026-12-06",
+    "note": "Seamless top-down floor, 62 x 62, laid at 16 texels per 22 x 11 tile; recolored by floorCol."
+  },
+  "tile": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "floor"
+    },
+    "repeat": [
+      62,
+      62
+    ],
+    "texelsPerTile": 16,
+    "approved": "2026-12-06",
+    "note": "Seamless top-down floor, 62 x 62, laid at 16 texels per 22 x 11 tile; recolored by floorCol."
+  },
+  "first-gift-box": {
+    "kind": "scene",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        80,
+        132
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "First-open gift layer on a shared 160 x 144 canvas. Anchor = bottom centre of the box, lines up with (W/2, by + bh) in title.js gift(). The lid and bow layers lift and fade like the code's lid and bow; the tag, TO SARAH, sparkle, snow and confetti stay code."
+  },
+  "first-gift-lid": {
+    "kind": "scene",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        80,
+        132
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "First-open gift layer on a shared 160 x 144 canvas. Anchor = bottom centre of the box, lines up with (W/2, by + bh) in title.js gift(). The lid and bow layers lift and fade like the code's lid and bow; the tag, TO SARAH, sparkle, snow and confetti stay code."
+  },
+  "first-gift-bow": {
+    "kind": "scene",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        80,
+        132
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "First-open gift layer on a shared 160 x 144 canvas. Anchor = bottom centre of the box, lines up with (W/2, by + bh) in title.js gift(). The lid and bow layers lift and fade like the code's lid and bow; the tag, TO SARAH, sparkle, snow and confetti stay code."
+  },
+  "ground-lawn": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "repeat": [
+      56,
+      56
+    ],
+    "texelsPerTile": 16,
+    "approved": "2026-12-06",
+    "note": "Yard ground kind 'lawn' (SS.GROUND_KINDS), seamless top-down, laid at 16 texels per tile; not recolored. Prefixed 'ground-' because 'brick' is also a paper kind."
+  },
+  "ground-stones": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "repeat": [
+      58,
+      58
+    ],
+    "texelsPerTile": 16,
+    "approved": "2026-12-06",
+    "note": "Yard ground kind 'stones' (SS.GROUND_KINDS), seamless top-down, laid at 16 texels per tile; not recolored. Prefixed 'ground-' because 'brick' is also a paper kind."
+  },
+  "ground-brick": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "repeat": [
+      62,
+      62
+    ],
+    "texelsPerTile": 16,
+    "approved": "2026-12-06",
+    "note": "Yard ground kind 'brick' (SS.GROUND_KINDS), seamless top-down, laid at 16 texels per tile; not recolored. Prefixed 'ground-' because 'brick' is also a paper kind."
+  },
+  "ground-deck": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "repeat": [
+      62,
+      62
+    ],
+    "texelsPerTile": 16,
+    "approved": "2026-12-06",
+    "note": "Yard ground kind 'deck' (SS.GROUND_KINDS), seamless top-down, laid at 16 texels per tile; not recolored. Prefixed 'ground-' because 'brick' is also a paper kind."
+  },
+  "door-wood": {
+    "kind": "door",
+    "views": [
+      "front"
+    ],
+    "anchor": {
+      "front": [
+        0,
+        33
+      ]
+    },
+    "parts": {
+      "#ff0000": "col",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Door leaf for style 'wood', 9 x 34 on the wall face, bottom-left at the leaf's .18 point (scene.js drawDoor). Mirrored for the other wall direction. 'col' takes the door color (D.col; the front door's green #3d6b5c works the same way). The cream frame, wreath and arched glass stay code."
+  },
+  "window-sash": {
+    "kind": "window",
+    "views": [
+      "front"
+    ],
+    "anchor": {
+      "front": [
+        0,
+        27
+      ]
+    },
+    "parts": {
+      "#ff0000": "frame"
+    },
+    "approved": "2026-12-06",
+    "note": "One tile of a sash window, 11 x 28, repeated per tile along the window; bottom = sill at b0 - 3. Glass is transparent so the code's sky, rooftops, snow and glow show through. 'frame' takes w.col (default #fff1e2)."
+  },
+  "window-seat": {
+    "kind": "window",
+    "file": "window-sash",
+    "views": [
+      "front"
+    ],
+    "anchor": {
+      "front": [
+        0,
+        27
+      ]
+    },
+    "parts": {
+      "#ff0000": "frame"
+    },
+    "approved": "2026-12-06",
+    "note": "Uses window-sash; the window seat's cushion stays code, as today."
+  },
   "cat-bowtie": {
+    "kind": "cat-extra",
+    "views": [
+      "one"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
     "anchor": {
       "one": [
         8,
         11
       ]
-    },
-    "approved": "2026-12-06",
+    }
+  },
+  "cat-party-hat": {
     "kind": "cat-extra",
+    "views": [
+      "one"
+    ],
     "parts": {
       "#000000": "fixed"
     },
-    "views": [
-      "one"
-    ]
-  },
-  "cat-party-hat": {
+    "approved": "2026-12-06",
     "anchor": {
       "one": [
         8,
         14
       ]
-    },
-    "approved": "2026-12-06",
+    }
+  },
+  "cat-santa-hat": {
     "kind": "cat-extra",
+    "views": [
+      "one"
+    ],
     "parts": {
       "#000000": "fixed"
     },
-    "views": [
-      "one"
-    ]
-  },
-  "cat-santa-hat": {
+    "approved": "2026-12-06",
     "anchor": {
       "one": [
         7,
         14
       ]
-    },
-    "approved": "2026-12-06",
-    "kind": "cat-extra",
+    }
+  },
+  "louie-box": {
+    "kind": "cat",
+    "views": [
+      "front"
+    ],
     "parts": {
       "#000000": "fixed"
     },
-    "views": [
-      "one"
-    ]
-  },
-  "louie-box": {
+    "approved": "2026-12-06",
     "anchor": {
       "front": [
         10,
         19
       ]
     },
-    "approved": "2026-12-06",
-    "kind": "cat",
-    "parts": {
-      "#000000": "fixed"
-    },
-    "views": [
-      "front"
-    ],
     "who": "louie"
   },
   "louie-curl": {
+    "kind": "cat",
+    "views": [
+      "top"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
     "anchor": {
       "top": [
         10,
         18
       ]
     },
-    "approved": "2026-12-06",
-    "kind": "cat",
-    "parts": {
-      "#000000": "fixed"
-    },
-    "views": [
-      "top"
-    ],
     "who": "louie"
   },
   "louie-eat": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
     "anchor": {
       "side": [
         9,
         20
       ]
     },
-    "approved": "2026-12-06",
     "frames": 5,
-    "kind": "cat",
     "loop": [
       1,
       4
-    ],
-    "parts": {
-      "#000000": "fixed"
-    },
-    "views": [
-      "side"
     ],
     "who": "louie"
   },
   "louie-flop": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
     "anchor": {
       "side": [
         12,
         16
       ]
     },
-    "approved": "2026-12-06",
-    "kind": "cat",
-    "parts": {
-      "#000000": "fixed"
-    },
-    "views": [
-      "side"
-    ],
     "who": "louie"
   },
   "louie-lick": {
+    "kind": "cat",
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
     "anchor": {
       "front": [
         11,
         21
       ]
     },
-    "approved": "2026-12-06",
     "frames": 5,
-    "kind": "cat",
     "loop": [
       1,
       4
     ],
-    "parts": {
-      "#000000": "fixed"
-    },
-    "views": [
-      "front"
-    ],
     "who": "louie"
   },
   "louie-loaf": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
     "anchor": {
       "side": [
         10,
         18
       ]
     },
-    "approved": "2026-12-06",
-    "kind": "cat",
-    "parts": {
-      "#000000": "fixed"
-    },
-    "views": [
-      "side"
-    ],
     "who": "louie"
   },
   "louie-party-loaf": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
     "anchor": {
       "side": [
         10,
         18
       ]
     },
-    "approved": "2026-12-06",
-    "kind": "cat",
-    "parts": {
-      "#000000": "fixed"
-    },
-    "views": [
-      "side"
-    ],
     "who": "louie"
   },
   "louie-party-sit": {
+    "kind": "cat",
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
     "anchor": {
       "front": [
         11,
         19
       ]
     },
-    "approved": "2026-12-06",
-    "kind": "cat",
-    "parts": {
-      "#000000": "fixed"
-    },
-    "views": [
-      "front"
-    ],
     "who": "louie"
   },
   "louie-party-sitside": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
     "anchor": {
       "side": [
         8,
         21
       ]
     },
-    "approved": "2026-12-06",
-    "kind": "cat",
-    "parts": {
-      "#000000": "fixed"
-    },
-    "views": [
-      "side"
-    ],
     "who": "louie"
   },
   "louie-party-walk": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
     "anchor": {
       "side": [
         9,
         20
       ]
     },
-    "approved": "2026-12-06",
     "frames": 5,
-    "kind": "cat",
     "loop": [
       1,
       4
     ],
-    "parts": {
-      "#000000": "fixed"
-    },
-    "views": [
-      "side"
-    ],
     "who": "louie"
   },
   "louie-play": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
     "anchor": {
       "side": [
         7,
         21
       ]
     },
-    "approved": "2026-12-06",
     "frames": 5,
-    "kind": "cat",
     "loop": [
       1,
       4
     ],
-    "parts": {
-      "#000000": "fixed"
-    },
-    "views": [
-      "side"
-    ],
     "who": "louie"
   },
   "louie-santa-loaf": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
     "anchor": {
       "side": [
         9,
         16
       ]
     },
-    "approved": "2026-12-06",
-    "kind": "cat",
-    "parts": {
-      "#000000": "fixed"
-    },
-    "views": [
-      "side"
-    ],
     "who": "louie"
   },
   "louie-santa-sit": {
+    "kind": "cat",
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
     "anchor": {
       "front": [
         11,
         20
       ]
     },
-    "approved": "2026-12-06",
-    "kind": "cat",
-    "parts": {
-      "#000000": "fixed"
-    },
-    "views": [
-      "front"
-    ],
     "who": "louie"
   },
   "louie-santa-sitside": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
     "anchor": {
       "side": [
         8,
         20
       ]
     },
-    "approved": "2026-12-06",
-    "kind": "cat",
-    "parts": {
-      "#000000": "fixed"
-    },
-    "views": [
-      "side"
-    ],
     "who": "louie"
   },
   "louie-santa-walk": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
     "anchor": {
       "side": [
         10,
         20
       ]
     },
-    "approved": "2026-12-06",
     "frames": 5,
-    "kind": "cat",
     "loop": [
       1,
       4
     ],
-    "parts": {
-      "#000000": "fixed"
-    },
-    "views": [
-      "side"
-    ],
     "who": "louie"
   },
   "louie-sit": {
+    "kind": "cat",
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
     "anchor": {
       "front": [
         11,
         20
       ]
     },
-    "approved": "2026-12-06",
-    "kind": "cat",
-    "parts": {
-      "#000000": "fixed"
-    },
-    "views": [
-      "front"
-    ],
     "who": "louie"
   },
   "louie-sitside": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
     "anchor": {
       "side": [
         10,
         19
       ]
     },
-    "approved": "2026-12-06",
-    "kind": "cat",
-    "parts": {
-      "#000000": "fixed"
-    },
-    "views": [
-      "side"
-    ],
     "who": "louie"
   },
   "louie-walk": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
     "anchor": {
       "side": [
         10,
         21
       ]
     },
-    "approved": "2026-12-06",
     "frames": 5,
-    "kind": "cat",
     "loop": [
       1,
       4
     ],
-    "parts": {
-      "#000000": "fixed"
-    },
-    "views": [
-      "side"
-    ],
     "who": "louie"
   },
   "ralph-bow-loaf": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
     "anchor": {
       "side": [
         12,
         20
       ]
     },
-    "approved": "2026-12-06",
-    "kind": "cat",
-    "parts": {
-      "#000000": "fixed"
-    },
-    "views": [
-      "side"
-    ],
     "who": "ralph"
   },
   "ralph-bow-sit": {
+    "kind": "cat",
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
     "anchor": {
       "front": [
         10,
         24
       ]
     },
-    "approved": "2026-12-06",
-    "kind": "cat",
-    "parts": {
-      "#000000": "fixed"
-    },
-    "views": [
-      "front"
-    ],
     "who": "ralph"
   },
   "ralph-bow-sitside": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
     "anchor": {
       "side": [
         10,
         24
       ]
     },
-    "approved": "2026-12-06",
-    "kind": "cat",
-    "parts": {
-      "#000000": "fixed"
-    },
-    "views": [
-      "side"
-    ],
     "who": "ralph"
   },
   "ralph-bow-walk": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
     "anchor": {
       "side": [
         12,
         22
       ]
     },
-    "approved": "2026-12-06",
     "frames": 5,
-    "kind": "cat",
     "loop": [
       1,
       4
     ],
-    "parts": {
-      "#000000": "fixed"
-    },
-    "views": [
-      "side"
-    ],
     "who": "ralph"
   },
   "ralph-box": {
+    "kind": "cat",
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
     "anchor": {
       "front": [
         14,
         20
       ]
     },
-    "approved": "2026-12-06",
-    "kind": "cat",
-    "parts": {
-      "#000000": "fixed"
-    },
-    "views": [
-      "front"
-    ],
     "who": "ralph"
   },
   "ralph-curl": {
+    "kind": "cat",
+    "views": [
+      "top"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
     "anchor": {
       "top": [
         14,
         22
       ]
     },
-    "approved": "2026-12-06",
-    "kind": "cat",
-    "parts": {
-      "#000000": "fixed"
-    },
-    "views": [
-      "top"
-    ],
     "who": "ralph"
   },
   "ralph-eat": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
     "anchor": {
       "side": [
         12,
         21
       ]
     },
-    "approved": "2026-12-06",
     "frames": 5,
-    "kind": "cat",
     "loop": [
       1,
       4
-    ],
-    "parts": {
-      "#000000": "fixed"
-    },
-    "views": [
-      "side"
     ],
     "who": "ralph"
   },
   "ralph-flop": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
     "anchor": {
       "side": [
         11,
         21
       ]
     },
-    "approved": "2026-12-06",
     "frames": 5,
-    "kind": "cat",
     "loop": [
       1,
       4
-    ],
-    "parts": {
-      "#000000": "fixed"
-    },
-    "views": [
-      "side"
     ],
     "who": "ralph"
   },
   "ralph-lick": {
+    "kind": "cat",
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
     "anchor": {
       "front": [
         11,
         24
       ]
     },
-    "approved": "2026-12-06",
     "frames": 5,
-    "kind": "cat",
     "loop": [
       1,
       4
     ],
-    "parts": {
-      "#000000": "fixed"
-    },
-    "views": [
-      "front"
-    ],
     "who": "ralph"
   },
   "ralph-loaf": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
     "anchor": {
       "side": [
         12,
         20
       ]
     },
-    "approved": "2026-12-06",
-    "kind": "cat",
-    "parts": {
-      "#000000": "fixed"
-    },
-    "views": [
-      "side"
-    ],
     "who": "ralph"
   },
   "ralph-party-loaf": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
     "anchor": {
       "side": [
         12,
         20
       ]
     },
-    "approved": "2026-12-06",
-    "kind": "cat",
-    "parts": {
-      "#000000": "fixed"
-    },
-    "views": [
-      "side"
-    ],
     "who": "ralph"
   },
   "ralph-party-sit": {
+    "kind": "cat",
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
     "anchor": {
       "front": [
         11,
         24
       ]
     },
-    "approved": "2026-12-06",
-    "kind": "cat",
-    "parts": {
-      "#000000": "fixed"
-    },
-    "views": [
-      "front"
-    ],
     "who": "ralph"
   },
   "ralph-party-sitside": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
     "anchor": {
       "side": [
         11,
         23
       ]
     },
-    "approved": "2026-12-06",
-    "kind": "cat",
-    "parts": {
-      "#000000": "fixed"
-    },
-    "views": [
-      "side"
-    ],
     "who": "ralph"
   },
   "ralph-party-walk": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
     "anchor": {
       "side": [
         12,
         22
       ]
     },
-    "approved": "2026-12-06",
     "frames": 5,
-    "kind": "cat",
     "loop": [
       1,
       4
     ],
-    "parts": {
-      "#000000": "fixed"
-    },
-    "views": [
-      "side"
-    ],
     "who": "ralph"
   },
   "ralph-play": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
     "anchor": {
       "side": [
         10,
         24
       ]
     },
-    "approved": "2026-12-06",
-    "kind": "cat",
-    "parts": {
-      "#000000": "fixed"
-    },
-    "views": [
-      "side"
-    ],
     "who": "ralph"
   },
   "ralph-santa-loaf": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
     "anchor": {
       "side": [
         12,
         20
       ]
     },
-    "approved": "2026-12-06",
-    "kind": "cat",
-    "parts": {
-      "#000000": "fixed"
-    },
-    "views": [
-      "side"
-    ],
     "who": "ralph"
   },
   "ralph-santa-sit": {
+    "kind": "cat",
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
     "anchor": {
       "front": [
         12,
         24
       ]
     },
-    "approved": "2026-12-06",
-    "kind": "cat",
-    "parts": {
-      "#000000": "fixed"
-    },
-    "views": [
-      "front"
-    ],
     "who": "ralph"
   },
   "ralph-santa-sitside": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
     "anchor": {
       "side": [
         10,
         23
       ]
     },
-    "approved": "2026-12-06",
-    "kind": "cat",
-    "parts": {
-      "#000000": "fixed"
-    },
-    "views": [
-      "side"
-    ],
     "who": "ralph"
   },
   "ralph-santa-walk": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
     "anchor": {
       "side": [
         12,
         23
       ]
     },
-    "approved": "2026-12-06",
     "frames": 5,
-    "kind": "cat",
     "loop": [
       1,
       4
-    ],
-    "parts": {
-      "#000000": "fixed"
-    },
-    "views": [
-      "side"
     ],
     "who": "ralph"
   },
   "ralph-sit": {
+    "kind": "cat",
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
     "anchor": {
       "front": [
         10,
         24
       ]
     },
-    "approved": "2026-12-06",
-    "kind": "cat",
-    "parts": {
-      "#000000": "fixed"
-    },
-    "views": [
-      "front"
-    ],
     "who": "ralph"
   },
   "ralph-sitside": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
     "anchor": {
       "side": [
         12,
         23
       ]
     },
-    "approved": "2026-12-06",
-    "kind": "cat",
-    "parts": {
-      "#000000": "fixed"
-    },
-    "views": [
-      "side"
-    ],
     "who": "ralph"
   },
   "ralph-walk": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
     "anchor": {
       "side": [
         12,
         23
       ]
     },
-    "approved": "2026-12-06",
     "frames": 5,
-    "kind": "cat",
     "loop": [
       1,
       4
-    ],
-    "parts": {
-      "#000000": "fixed"
-    },
-    "views": [
-      "side"
     ],
     "who": "ralph"
   }
