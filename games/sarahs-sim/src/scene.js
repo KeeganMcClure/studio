@@ -74,7 +74,7 @@
     var ax = W.ax, ay = W.ay;
     for (var x = ax; x < ax + W.home.w; x++) for (var y = ay; y < ay + W.home.d; y++) {
       var r = W.room(f, x, y); if (!r || W.wellAt(f, x, y)) continue;
-      if (SS.artFloor(r.floor || 'planks')) { SS.artTile(c, r.floor || 'planks', r.floorCol, P(x, y, Z), P(x + 1, y, Z), P(x, y + 1, Z)); continue; }   // a PixelLab floor, recolored (spec 012)
+      if (SS.artFloor(r.floor || 'planks')) { SS.artTile(c, r.floor || 'planks', r.floorCol, P(x, y, Z), P(x + 1, y, Z), P(x, y + 1, Z), undefined, [x, y]); continue; }   // a PixelLab floor, recolored (spec 012)
       (FLOORS[r.floor] || FLOORS.planks)(c, x, y, Z);
       if (r.floorCol) { c.save(); c.globalCompositeOperation = 'multiply'; c.globalAlpha = .55; poly(c, [P(x, y, Z), P(x + 1, y, Z), P(x + 1, y + 1, Z), P(x, y + 1, Z)], r.floorCol); c.restore(); }   // the palette over it (spec 004, part D)
     }
@@ -140,7 +140,7 @@
     if (hi >= SS.WALL_UP && lo === 0) {
       // a window: glass with the sky of this time of day (spec 006, part A: the light looks), snowy rooftops, a sill
       if (s.win) drawWindow(c, s, fa, faceAt, !!paper, look, t);
-      if (s.op === 'door' && !SS.artDoor(c, s, fa)) drawDoor(c, s, fa, faceAt, !!paper);   // a PixelLab door, or the code one
+      if (s.op === 'door') drawDoor(c, s, fa, faceAt, !!paper);
     }
     return true;
   }
@@ -150,7 +150,7 @@
     var art = SS.ART.has(SS.artWindowId(s), 'front');   // a PixelLab window: the code draws only the glass and its light, the picture the rest
     if (!art) poly(c, faceAt(u0 - (w.start ? .05 : 0), u1 + (w.end ? .05 : 0), b0 - 2, b1 + 2), frame);
     if (st === 'bay' && !art) poly(c, faceAt(u0 - .08, u1 + .08, b0 - 5, b0 - 2), frame);   // a bay window's deep sill
-    if (st === 'seat' && inside && !art) { poly(c, faceAt(u0 - .05, u1 + .05, 8, 14), '#e46f8b'); poly(c, faceAt(u0 - .05, u1 + .05, 12, 14), '#f39bb0'); }   // a window seat's cushion under it
+    if (st === 'seat' && inside) { poly(c, faceAt(u0 - .05, u1 + .05, 8, 14), '#e46f8b'); poly(c, faceAt(u0 - .05, u1 + .05, 12, 14), '#f39bb0'); }   // a window seat's cushion under it
     var gl = faceAt(u0 + .04, u1 - .04, b0, b1);
     if (inside) {
       var g = c.createLinearGradient(0, gl[3][1] - 4, 0, gl[0][1]); g.addColorStop(0, look.sky[0]); g.addColorStop(1, look.sky[1]);
@@ -170,7 +170,7 @@
       var g2 = c.createLinearGradient(0, gl[3][1], 0, gl[0][1]); g2.addColorStop(0, lit ? '#ffe3a0' : '#bcd3e6'); g2.addColorStop(1, lit ? '#f0a95a' : '#8fb0cc');
       poly(c, gl, g2);
     }
-    if (art) { SS.artOnWall(c, SS.artWindowId(s), s.axis, fa); return; }
+    if (art) { SS.artOnWall(c, SS.artWindowId(s), s.axis, fa, { frame: frame }, [0, b0 - 3]); return; }   // the frame and sill, one tile at a time
     if (st !== 'round') { var m1 = faceAt(.5, .5, b0, b1); line(c, m1[0], m1[3], frame); var m2 = faceAt(u0, u1, (b0 + b1) / 2, (b0 + b1) / 2); line(c, m2[0], m2[1], frame); }
     else { var cc = faceAt(.5, .5, 28, 28); c.strokeStyle = frame; c.lineWidth = 2; c.beginPath(); c.ellipse(cc[0][0], cc[0][1], 5, 6, 0, 0, 7); c.stroke(); c.lineWidth = 1; }
     poly(c, faceAt(u0 - (w.start ? .08 : 0), u1 + (w.end ? .08 : 0), b0 - 3, b0 - 1), inside ? '#f1dcc8' : '#f4f1fb');
@@ -178,6 +178,8 @@
   function drawDoor(c, s, fa, faceAt, inside) {
     var D = s.door || {}, st = D.style || 'wood', col = D.col || (s.ext ? '#3d6b5c' : '#b9804f'), lite = SS.rampOf ? SS.rampOf(col)[0] : '#dca474', glass = '#bcd3e6';
     poly(c, faceAt(.12, .88, 0, st === 'arched' ? 36 : 34), '#fff1e2');
+    // a PixelLab door (spec 012): the picture is the leaf, in the door's color; the cream frame and the wreath stay code
+    if (SS.artDoor(c, s, fa, col)) { if (s.ext && !inside) wreath(); return; }
     var leaf = faceAt(.18, .82, 0, 32);
     poly(c, leaf, col, INK);
     if (st === 'glass' || st === 'french' || st === 'sliding') { // glass panes (French doors and sliding doors, two tiles wide, each tile a leaf)
@@ -187,7 +189,8 @@
     else { [[.24, .48, 18, 29], [.52, .76, 18, 29], [.24, .48, 3, 15], [.52, .76, 3, 15]].forEach(function (q) { poly(c, faceAt(q[0], q[1], q[2], q[3]), lite); }); }
     if (st === 'arched') { poly(c, faceAt(.24, .76, 29, 32), glass); poly(c, faceAt(.3, .7, 32, 34), '#fff1e2'); }
     var k = fa(.72, 16); R(c, k[0], k[1], 2, 2, '#ffd56b');
-    if (s.ext && !inside) { var wr = fa(.5, 25); c.strokeStyle = '#3f6e4a'; c.lineWidth = 2; c.beginPath(); c.arc(wr[0], wr[1], 3.5, 0, 7); c.stroke(); c.lineWidth = 1; R(c, wr[0] - 1, wr[1] + 3, 3, 2, '#e46f8b'); }
+    if (s.ext && !inside) wreath();
+    function wreath() { var wr = fa(.5, 25); c.strokeStyle = '#3f6e4a'; c.lineWidth = 2; c.beginPath(); c.arc(wr[0], wr[1], 3.5, 0, 7); c.stroke(); c.lineWidth = 1; R(c, wr[0] - 1, wr[1] + 3, 3, 2, '#e46f8b'); }
   }
 
   // this floor's walls as the view sees them (view.js), made once per turn

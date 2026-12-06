@@ -10,3 +10,10 @@ Approved by Keegan Dec 6, 2026 (thread "Redraw Sarah's Sim walls and yard in Pix
 - Lights: the bulbs are part of the picture. art.json fx lists their pixels so the code can blink them in December and show them unlit the rest of the year.
 - Generations: 120 (house + street) + 40 (sidewalk).
 - The exact prompts and seeds are kept with the job records in the thread's project files (mockups/gift-life-sim/pixellab-title-*).
+
+## Seasons (spring, summer, fall), approved Dec 6, 2026
+
+- Spring: PixelLab inpaint-v3 (15 gens a pass) on the winter picture with its sky filled in. Pass 1 mask: the roof and cornice snow band, the chimney cap, the stoops, both door wreaths, the bay window with the tree, the sidewalk and the white sill runs (`code-refs/batch6/title/season-mask.png`); prompt: spring night, no snow, wet sidewalk after rain, a potted plant in the bay window, no wreaths. Pass 2 (`spring-mask2.png`): flower boxes under the windows and the leftover stoop snow. Then the winter sky alpha and a clean-up of stray snowflake pixels.
+- Summer: inpaint-v3 on spring, mask = the sidewalk and neighbor stoops; prompt: a dry warm sidewalk on a summer evening.
+- Fall: inpaint-v3 on summer, mask = sidewalk, stoops and window boxes; prompt: fallen leaves, orange mums, no pumpkins (the code adds pumpkins near Halloween).
+- `title-street.winter.png` is the same picture as `title-street.one.png`.
