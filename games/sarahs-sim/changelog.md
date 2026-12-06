@@ -8,7 +8,8 @@ The first two batches of PixelLab art now draw in the game. Each one was checked
 
 ### What was built
 
-- **Batch 1, Philly furniture:** wool rug, round rug, sheepskin, bath mat, framed print, sink cabinet, vase of flowers and small succulent. These are the home's pieces whose pictures match their code drawing's design, size and seat.
+- **Batch 1, Philly furniture:** round rug, sheepskin, bath mat, sink cabinet, vase of flowers and small succulent. These are the home's pieces whose pictures match their code drawing's design, size and seat. The wool rug and framed print were in this batch until the furniture thread redrew them from the couple's photos (#431). The new pictures are smaller than their spots, so they're off again for now.
+- **The cat tapestry** now sits where its code drawing hangs (the anchor fix), now that #431's picture is in the art list.
 - **Batch 2, walls and floors:** the seven wallpapers (rose, sage, honey, cream, blue, lilac and Nina's), in their own colors or Sarah's paint. The planks, check and tile floors, in any paint. The yard's lawn, stones, brick and deck. The wood door, and the sash and seat windows in any frame color.
 - **Doors and windows sit on the wall's slope.** The pictures are drawn upright, so the game steps each pixel column down the wall, the way its own walls are drawn. This works from every side of the house.
 - **Floors and papers tile across the room** without seams, lined up to the grid, instead of each tile being stretched.
@@ -22,7 +23,7 @@ The first two batches of PixelLab art now draw in the game. Each one was checked
 - **Batch 3, the cats,** is next. Then the furniture still waiting:
   - sofas, tables, beds and shelves need their props (mugs, pillows, books) as pictures, or the props would vanish
   - lamps, plants, the stove and the clock need their glow, steam and sway effects
-- **Back to the furniture art thread** for a redraw: the dining chair (half height), the vanity sink, the toilet (no tank), the curtains (one panel instead of two), the herb pots (one pot instead of three) and the cat bed (flatter than the code's).
+- **Back to the furniture art thread** to fit the redrawn wool rug (39 px across its 51 px footprint) and framed print (20 px tall to the code's 28) to their spots. Also for a redraw: the dining chair (half height), the vanity sink, the toilet (no tank), the curtains (one panel instead of two), the herb pots (one pot instead of three) and the cat bed (flatter than the code's).
 - **Back to the cat art thread:** the party hats are one color per cat, Louie's pink and Ralph's green. The game gives both cats pink on Sarah's birthday and green on Keegan's. Until both colors exist for each cat, a cat whose hat doesn't match draws in code, so no hat is ever the wrong color. There are no hat pictures for the curled pose, and none of Ralph wearing a hat and his bowtie together, so those draw in code too.
 - **People stay in code** until both bodies have every piece of clothing and the map-size pictures. The art check lists what's missing. Keegan's body picture has a hair part the game doesn't color yet; that gets settled with the people batch.
 - The other wallpaper kinds (paint, stripes, floral, dots and more), the other floors and doors, and the stairs have no pictures yet and stay code.

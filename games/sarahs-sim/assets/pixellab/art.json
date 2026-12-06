@@ -5476,5 +5476,22 @@
     },
     "approved": "2026-12-06",
     "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "cat-tapestry": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        4,
+        27
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Wall piece from the couple's photo (catalog: wall tab, 2 tiles, keeps its real colors). Anchor fitted Dec 6 so the picture sits where the code drawing hangs."
   }
 }

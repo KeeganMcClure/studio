@@ -19,7 +19,9 @@
     // batch 1, the Philly home's furniture (Dec 6): the pieces in the home whose pictures pass the checks and match their
     // code drawing's design, size and seat. The rest wait: sofas, tables, beds and shelves for their props as pictures; lamps,
     // plants, the stove and the clock for their code effects; others go back to the art thread (see the changelog)
-    'wool-rug', 'round-rug', 'sheepskin', 'bath-mat', 'framed-print', 'sink-cabinet', 'vase-of-flowers', 'small-succulent',
+    // (the wool rug and framed print were on here until #431 redrew them from the couple's photos smaller than their spots,
+    // the rug 39 px across a 51 px footprint and the print 20 px tall to the code's 28: off until the furniture thread fits them)
+    'round-rug', 'sheepskin', 'bath-mat', 'sink-cabinet', 'vase-of-flowers', 'small-succulent',
     // batch 2, walls and floors (Dec 6): the seven papers in their own colors or her paint, the planks, check and tile floors
     // in any paint, the yard's lawn, stones, brick and deck, the wood door and the sash and seat windows (any frame color).
     // The other paper kinds (paint, stripes, floral, dots...), floors and doors have no pictures yet and stay code
