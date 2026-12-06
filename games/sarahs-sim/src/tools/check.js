@@ -3011,9 +3011,11 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     if (await page.evaluate(() => Object.keys(SS.guideState().seen).length)) bad.push('turning tips back on does not show them all again');
     // saves: ss.guide survives a reload, goes in the backup file and comes back with Import a save
     await page.evaluate(() => { SS.guideState().seen.home = 1; SS.guideDid(SSG, 'colors'); SSG.changed(true); });
-    await page.reload(); await page.waitForTimeout(400);
+    // wait for the game to be up again, not a fixed time: on a busy machine the reload can take longer than 400 ms
+    await page.reload(); await page.waitForFunction(() => window.SSG && window.SS && SS.guideState && window.StudioArt, null, { timeout: 10000 });
+    await page.evaluate(() => StudioArt.ready); await page.waitForTimeout(400);
     const kept = await page.evaluate(() => { const g = SS.guideState(); return g.seen.home && g.done.sandbox.indexOf('colors') >= 0 && g.done.sandbox.indexOf('place') >= 0; });
-    if (!kept) bad.push('ss.guide does not survive a reload');
+    if (!kept) bad.push('ss.guide does not survive a reload (stored: ' + await page.evaluate(() => String(localStorage.getItem(SS.PRE + 'guide')).slice(0, 160) + '; ' + location.search + '; mode ' + (window.SSG && SSG.mode)) + ')');
     const bk = await page.evaluate(() => { const keys = StudioBackup.collect(SS.PRE); if (!keys.guide) return 'no ss.guide in the backup';
       const obj = { game: 'sarahs-sim', version: SS.SAVE_VERSION, keys: Object.assign({}, keys, { guide: JSON.stringify({ tips: false, seen: { home: 1, book: 1 }, done: { life: ['bowl'] } }) }) };
       SS.restoreBackup(obj); const g = SS.guideState(); if (g.tips !== false || !g.seen.book || g.done.life[0] !== 'bowl') return 'Import a save does not bring ss.guide back';
