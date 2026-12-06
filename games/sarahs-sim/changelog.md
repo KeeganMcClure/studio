@@ -2,6 +2,36 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 6, 2026: the first PixelLab pictures switched on: Philly furniture, walls and floors (spec 012, step 3, Dev)
+
+The first two batches of PixelLab art now draw in the game. Each one was checked against its code drawing at all four turns, in every swatch and paint, at 430 × 932. `?art=code` still shows the code drawings for comparison.
+
+### What was built
+
+- **Batch 1, Philly furniture:** wool rug, round rug, sheepskin, bath mat, framed print, sink cabinet, vase of flowers and small succulent. These are the home's pieces whose pictures match their code drawing's design, size and seat.
+- **Batch 2, walls and floors:** the seven wallpapers (rose, sage, honey, cream, blue, lilac and Nina's), in their own colors or Sarah's paint. The planks, check and tile floors, in any paint. The yard's lawn, stones, brick and deck. The wood door, and the sash and seat windows in any frame color.
+- **Doors and windows sit on the wall's slope.** The pictures are drawn upright, so the game steps each pixel column down the wall, the way its own walls are drawn. This works from every side of the house.
+- **Floors and papers tile across the room** without seams, lined up to the grid, instead of each tile being stretched.
+- **The art threads' own names now work.** For example, `sarah-body` is the game's `body-sarah`, `ponytail` is `pony`, and `home-<who>` is `street-<who>`. The build reads them under the game's names, so no picture needs renaming.
+- **Plants that grow** can arrive as `stages: 4` (`<view>.stage0` to `.stage3`). The game picks the picture for the plant's current stage.
+- **Cats as delivered:** each pose has its own picture (sitting facing you, loaf and walk from the side, curled from above). The Santa hat, the party hats and Ralph's bowtie are drawn into the poses. The cats are not switched on yet (batch 3).
+- **Shared recipes:** a set made in one go can share one recipe file (`"recipe": "louie-walk"`).
+
+### What's left
+
+- **Batch 3, the cats,** is next. Then the furniture still waiting:
+  - sofas, tables, beds and shelves need their props (mugs, pillows, books) as pictures, or the props would vanish
+  - lamps, plants, the stove and the clock need their glow, steam and sway effects
+- **Back to the furniture art thread** for a redraw: the dining chair (half height), the vanity sink, the toilet (no tank), the curtains (one panel instead of two), the herb pots (one pot instead of three) and the cat bed (flatter than the code's).
+- **Back to the cat art thread:** the party hats are one color per cat, Louie's pink and Ralph's green. The game gives both cats pink on Sarah's birthday and green on Keegan's. Until both colors exist for each cat, a cat whose hat doesn't match draws in code, so no hat is ever the wrong color. There are no hat pictures for the curled pose, and none of Ralph wearing a hat and his bowtie together, so those draw in code too.
+- **People stay in code** until both bodies have every piece of clothing and the map-size pictures. The art check lists what's missing. Keegan's body picture has a hair part the game doesn't color yet; that gets settled with the people batch.
+- The other wallpaper kinds (paint, stripes, floral, dots and more), the other floors and doors, and the stairs have no pictures yet and stay code.
+
+### Changes from the spec
+
+- None. As the spec says, doors and windows are one picture each, mirrored for the other wall direction, and the window glass, glow and view outside stay code (the picture's glass is see-through).
+- One small difference: the seat window uses the sash picture, as the art thread planned, so its frame top sits 3 px higher than the code's shorter seat window.
+
 ## Dec 6, 2026: the cat tapestry, a new wall piece (Dev)
 
 Keegan asked for a catalog entry for the new cat tapestry the art thread drew from their own photo (PR #431).

@@ -192,8 +192,8 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         switch (e.kind) {
           case 'piece': case 'plant': return !!SS.DEF[id];
           case 'texture': return SS.PAPER_KINDS.indexOf(id) >= 0 || !!(SS.PAPERS && SS.PAPERS[id]) || SS.FLOOR_KINDS.indexOf(id) >= 0 || /^ground-/.test(id);
-          case 'cloth': return !!SS.clothById(id);
-          case 'hair': return !!SS.HAIRSTYLES[id];
+          case 'cloth': return !!SS.clothById(id) || /^under-(top|bottom)$/.test(id);   // the plain underlayer is the game's own (pixart.js layersOf)
+          case 'hair': return !!SS.HAIRSTYLES[id] || /^beard-/.test(id);
           case 'body': case 'head': return /^(body|head|beard)-/.test(id);
           case 'figure': return !!(SS.NEIGHBOR_INFO && SS.NEIGHBOR_INFO[id]);
           case 'door': return /^door-/.test(id);
@@ -206,7 +206,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       };
       const partsFor = (id, e) => {
         if (e.kind === 'piece' || e.kind === 'plant') return PIECE_PARTS(id);
-        if (e.kind === 'cloth') return SS.partsOf(SS.clothById(id));
+        if (e.kind === 'cloth') return /^under-/.test(id) ? ['underlayer'] : SS.partsOf(SS.clothById(id));   // the underlayer keeps its own grey
         if (e.kind === 'body' || e.kind === 'head') return ['skin'];
         if (e.kind === 'hair') return ['hair', 'hi'];
         if (e.kind === 'texture') return ['base', 'paint', 'main', 'light', 'stripe', 'dark', 'low', 'second', 'dot', 'floor'];

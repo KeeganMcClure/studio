@@ -19,7 +19,12 @@
     // batch 1, the Philly home's furniture (Dec 6): the pieces in the home whose pictures pass the checks and match their
     // code drawing's design, size and seat. The rest wait: sofas, tables, beds and shelves for their props as pictures; lamps,
     // plants, the stove and the clock for their code effects; others go back to the art thread (see the changelog)
-    'wool-rug', 'round-rug', 'sheepskin', 'bath-mat', 'framed-print', 'sink-cabinet', 'vase-of-flowers', 'small-succulent'
+    'wool-rug', 'round-rug', 'sheepskin', 'bath-mat', 'framed-print', 'sink-cabinet', 'vase-of-flowers', 'small-succulent',
+    // batch 2, walls and floors (Dec 6): the seven papers in their own colors or her paint, the planks, check and tile floors
+    // in any paint, the yard's lawn, stones, brick and deck, the wood door and the sash and seat windows (any frame color).
+    // The other paper kinds (paint, stripes, floral, dots...), floors and doors have no pictures yet and stay code
+    'rose', 'sage', 'honey', 'cream', 'blue', 'lilac', 'nina', 'planks', 'check', 'tile',
+    'ground-lawn', 'ground-stones', 'ground-brick', 'ground-deck', 'door-wood', 'window-sash', 'window-seat'
   ];
   // ?art=+rose,planks adds those ids to the list, to look at one batch before it goes on
   var q = typeof location !== 'undefined' ? location.search : '', preview = /[?&]art=all\b/.test(q), plus = (q.match(/[?&]art=\+([^&]*)/) || [])[1];
