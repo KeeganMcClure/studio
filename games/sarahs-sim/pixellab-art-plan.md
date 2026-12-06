@@ -145,6 +145,22 @@ Status: **Approved** (Keegan said yes), **In progress** (tries made, waiting on 
 | Menus, tray, top bar, 14 icons, buttons, words | Code draws the UI (bible, Art made with PixelLab) | Stays code | 0 |
 | **Total** | | | **about 790** (about 510 with sheets) |
 
+## PixelLab tools worth using (checked Dec 6)
+
+From PixelLab's own tool list (pixellab.ai/llms.txt and api.pixellab.ai/mcp/docs). Costs marked "?" aren't published; each of those tools takes `estimate=true` for a free quote, so check before a batch.
+
+| Tool | What it does for us | Use it for | Saves |
+| --- | --- | --- | --- |
+| **Character equipment** (experimental): `create_character_state(paperdoll_base=true)`, `make_item`, `take_apart`, `fit_hair`, `recolour` | A bare body (underwear, barefoot, bald) plus clothing and hair items in slots (head, hair, top, bottoms, shoes and more), each drawn on every turn at once. `take_apart` splits a dressed character into a base and items. `fit_hair` redraws hair under a hat. Recolour and rename are free | Body bases (one charge for all turns: 10 up to 84 px, 15 to 112, 25 above). Sarah's and Keegan's approved outfits taken apart into items. Every hairstyle and clothing piece as an item. Caps over hair | ? Likely the biggest saving: one call per item for all views, instead of 5 separate inpaints. If an item costs about what a state does, hair and clothes drop from about 4,700 to about 3,200 |
+| **Animate character** (`animate_character`, with `directions`) | Moves on a character: template clips cost 1 gen per direction (up to about 92 px), custom skeleton poses 2 to 4 per direction. Cats are supported (`body_type="quadruped"`, cat). Pick only the directions we draw | Cat moves (walk, sit, loaf, nap, eat, play, flop). Walk steps and poses on the body bases, south and north only (the rest mirror) | Cats about 430 down to about 60. Poses about 530 down to about 300 |
+| **8-direction objects** (`create_8_direction_object`, `expand_object_to_8_directions`) | All turns of a piece in one charge (10 up to 84 px). Expand turns an approved one-direction piece into all turns | Furniture backs, and the lopsided pieces that need all 4 turns | Up to about 1,000 across the 100 floor pieces, if the backs hold up. Note: a reference image and a style image can't be used together here, so pass the approved front as the reference |
+| **Object states** (`create_object_state`) | A changed copy of a piece ("lit", "taller") grouped with it, 10 per state for every direction | The TV on, the fire lit, plant growth stages | About the same gens, but each state matches its piece exactly |
+| **Palette** (`palette`, `max_colors` on most tools) | Holds a try to a set of colors | Keep every try in the game's palette and neutral range, so less clean-up | Time |
+
+**Not worth it for us:** `dress_animation` (puts items onto a move). Dressing every outfit in every pose would bring back the combos that rule 2 avoids, so the code keeps coloring posed limbs from the outfit. It may still be worth it once, for Sarah's and Keegan's signature looks, if the free estimate is low. Isometric tiles (1 gen each) don't fit our flat, slanted wall and floor textures. There's no resize tool, so the map-size layers still need their own items.
+
+With these tools the whole redo could drop by about 2,000 to 3,000 gens, which may pull step 13 (the Creator) in before Dec 25. The people thread checks the equipment costs with the free estimate first.
+
 ## Saving generations
 
 - **Tiny pieces (found Dec 6):** PixelLab won't make a canvas smaller than 16 px on a side, and 16 px tries shrunk down come out blurry. The doors (leaf about 7 px wide) and windows (about 9 px a tile) hit this, so Keegan is choosing between softened code doors and windows (0 gens, saves about 140) and shrunk PixelLab art. Anything else under 16 px gets the same choice: small props like mugs and candles, glasses and hoops at map size, a seed or sprout. Several tiny things on one 16 px or larger canvas may work; otherwise they stay code, restyled to match.
