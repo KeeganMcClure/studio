@@ -2700,7 +2700,11 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       const r = await page.evaluate(async (sz) => {
         const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30))));
         G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.save.coins = 321; G.changed(true); const lifeCoins = G.save.coins;
-        G.openMode('sandbox'); G.menu = null; const sbN = G.W.pieces.length;
+        G.openMode('sandbox'); G.menu = null;
+        // the note under the tree is set out in any mode once Christmas has passed (spec 007, part C: notes come in Life and
+        // Sandbox alike), on the game's own timer. Let it happen now, so the count below is her home as the game leaves it,
+        // not one the timer can add a gift to halfway through (Dec 6: it did, about 1 run in 20)
+        SS.treeNoteWaits(G); const sbN = G.W.pieces.length;
         // the board from the title, all 14 open
         G.screen = 'title'; SS.openChallenges(G); await frame();
         if (!G.menu || G.menu.kind !== 'board') { out.push(sz + ': Challenges does not open the board'); return out; }

@@ -7,3 +7,12 @@ Made in the people thread ("Test PixelLab art for Sarah's Sim"), Dec 6, 2026. Sh
 - Part map: boot = red, sole = green.
 - Recolor test with zero new generations: last two rows of the sheet.
 - Map size (Dec 6, Keegan's pick: the free shrink): front and back shrunk offline from the Style pictures to the map canvas (Sarah 20 x 40, Keegan 22 x 44) and tidied, with the part map shrunk to match. See the folder README.
+
+## Keegan's body (other-body version, Dec 6, 2026)
+
+Made in the thread "Redraw Sarah's Sim minigames and cooking in PixelLab" so the piece works on both bodies (Keegan's pick, Dec 6: every outfit on both bodies).
+
+- Tool: PixelLab equipment make_item (7 generations, all turns) on PixelLab character cc7f2295-99cf-4561-b3dd-a541f76bd872 (Keegan's Style base), slot shoes. Description: "tan suede ankle boots with a low flat heel and darker brown rubber soles".
+- Exported free (south = front, east = side, north = back), cropped at (74, 34) from the 236 x 236 canvas to 88 x 168, feet on row 163, anchor [44, 163]. Specks under 6 pixels removed.
+- Part map: same colors as the other body's map (#ff0000 = boot, #00ff00 = sole, #000000 = fixed); each pixel takes the part whose color on the other body is closest; dark outlines fixed.
+- Map size: free shrink of the Style front and back (22 x 44, people thread's tools), walk steps split at hip row 33.

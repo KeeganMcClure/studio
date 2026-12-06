@@ -55,7 +55,9 @@ In build priority order. Everything is aimed at Dec 25, 2026. Challenges mode is
   Done Nov 25: about 25 activities across four times of day, in Play, Idle life (the full list is in the private project files).
 - [x] Recipes: Keegan lists the dishes he really cooks for Sarah, with what goes in each, for the cooking minigame.
   Done Nov 25: nine dishes, in Play, Cooking.
-- [ ] More recipes: one more look at Keegan's Recipe Cards doc for dishes to add, before the cooking spec (Keegan, Nov 25).
+- [x] More recipes: one more look at Keegan's Recipe Cards doc for dishes to add, before the cooking spec (Keegan, Nov 25).
+  Done Dec 6: ten more dishes from Keegan's cookbook, in Play, Cooking (19 in all).
+- [ ] Ten more dishes (Keegan, Dec 6): the Developer adds the ten Dec 6 dishes to the cooking minigame, from `specs/006-life-mode.md` part E, with their PixelLab pictures.
 - [ ] Bong reference: Keegan sends a photo of his bong, drawn for the reference sheet with their other real things.
 - [ ] Real people: Keegan sends the list of friends and family to draw in as visitors, with a photo or a few notes on each. They join the reference sheet. (Nov 25: family listed in the private project files; friends and the photos or notes still to come.)
 - [ ] A real friend's story (Keegan, Dec 6): the Developer adds story rows for real people and the Curiosity cabinet set, from `specs/008-visitors-and-neighborhood.md` part D, with a placeholder friend in `private.example.js`. The real friend's row is in the private project files and goes in at the final build. The friend's figure comes from the people art.
@@ -186,7 +188,7 @@ Moments approved by Keegan as starters (Nov 25). The reward pieces are a *Claude
 | --- | --- | --- |
 | The cats | Louie naps on something she placed · Louie sits on the edge of the tub during a bath · Louie chats until he gets a treat · Ralph sprawls on his toy pile · Ralph shows up while Keegan cooks · Ralph steals Louie's warm spot · Ralph slowly leaves when the vacuum starts · first time with the feather wand · Ralph in his red bowtie · both cats asleep together | A pair of cat beds · a gallery wall of cat art and a cat tapestry · a big cat tree |
 | Garden | First seed planted · first sprout · first bloom · first harvest · a full bed · a houseplant grows up · the greenhouse goes up · snow on the beds · a pumpkin grown in fall · plants from all four seasons grown | A birdbath · a garden bench and string lights · a rose arbor |
-| Kitchen | Cooking together for the first time · one moment for each of Keegan's dishes, the first time it's made (9) | A herb rail · open shelves and a breakfast nook · a retro fridge |
+| Kitchen | Cooking together for the first time · one moment for each of Keegan's dishes, the first time it's made (19) | A herb rail · open shelves and a breakfast nook · a retro fridge |
 | Holidays | First snow · the Christmas tree trimmed · Christmas morning · New Year's Eve · Valentine's Day · spring's first warm day · Fourth of July · Halloween costumes · Thanksgiving dinner · Sarah's birthday · Keegan's birthday · a whole year of holidays | A garland for every season · an ornament shelf · a lit-up holiday village |
 | Home | First room finished · first piece bought with coins · first wall built on an empty lot · a whole new home finished · first favorite saved · first photo taken · first outfit designed · the ORANGE ROCKS tee worn · 10 rooms finished · every room in the Philly home redone | A mood board · a sewing corner and a dress form · a drafting table studio |
 | Friends | First visitor · first gig done · first visit to a neighbor's home · first neighbor's home redone · first person made in the creator · a visitor brings a gift · first friend's story finished · three friends made · every neighbor's story finished · a full house of visitors | Floor cushions · a snack table and string lights · a record player |
@@ -327,7 +329,7 @@ Set Nov 25, 2026 (Keegan): Keegan cooks for Sarah all the time, so the game show
 - **Their dishes:** the recipes are Keegan's real dishes (To do). Meals can use veggies from her garden.
 - *Claude default:* the first time they make a dish, it goes in the memory book.
 
-**Recipes** (Keegan, Nov 25: his three, plus the dishes in his Recipe Cards doc). Each one is a few simple steps in the minigame. Store-bought things are plain, with no brand names.
+**Recipes** (Keegan, Nov 25: his three, plus the dishes in his Recipe Cards doc; ten more Dec 6 from his cookbook). Each one is a few simple steps in the minigame. Store-bought things are plain, with no brand names.
 
 | Dish | What goes in | Minigame steps |
 | --- | --- | --- |
@@ -340,6 +342,18 @@ Set Nov 25, 2026 (Keegan): Keegan cooks for Sarah all the time, so the game show
 | Meatball subs | Meatballs, marinara, rolls, provolone | Simmer, toast the rolls, load, melt |
 | Ravioli with chicken sausage | Ravioli, chicken sausage, red and white sauce | Brown the sausage, boil the ravioli, mix the sauces, fold |
 | Chorizo breakfast tacos | Chorizo, eggs, hashbrowns, tortillas, green salsa | Crisp the hashbrowns, cook the chorizo, scramble, fill (one she loved) |
+| Shawarma chicken rigatoni alfredo | Shawarma chicken, rigatoni, alfredo sauce, butter | Sear the chicken, boil the rigatoni, stir in the alfredo and butter, plate |
+| Fried chicken sandwiches | Chicken thighs, pickle juice and buttermilk brine, seasoned flour, buns, pickles, slaw, sauce | Brine the chicken, batter it twice, fry, build the sandwich (double-battered, 5 stars) |
+| Elote cups (esquites) | Corn, mayo and crema, cotija, chili powder, lime | Char the corn, cut it off the cob, stir in the crema, top with cotija, chili and lime |
+| Chicken pot pie | Chicken, mixed veggies, onion, butter, flour, broth, milk, pie crust | Chop the onion, make the gravy, fill the dish, bake the crust |
+| Chili and cornbread | Ground beef, beans, tomatoes, onion, peppers, chili spices, cornbread | Chop, brown the beef, simmer the chili, bake the cornbread |
+| Lasagna soup | Italian sausage, lasagna noodles, marinara, broth, ricotta, mozzarella | Brown the sausage, simmer the broth, break in the noodles, dollop the cheese |
+| Sloppy joe potato skillet | Ground beef, potatoes, onion, peppers, sloppy joe sauce, cheese | Dice the potatoes, crisp them, stir in the beef and sauce, melt the cheese |
+| Japanese curry | Curry roux, chicken, potatoes, carrots, onion, rice | Chop the veggies, brown the chicken, melt in the roux, plate with rice |
+| Marry me chicken pasta | Chicken, pasta, sun-dried tomatoes, garlic, cream, Parmesan | Sear the chicken, boil the pasta, make the cream sauce, toss |
+| Butter chicken | Chicken thighs, yogurt, garam masala, tomato sauce, butter, cream, garlic, ginger, rice | Marinate, sear, simmer in the sauce, plate with rice |
+
+- **More dishes** (Keegan, Dec 6, 2026): the last ten rows come from Keegan's Kitchen hub cookbook (Meals tab, the dishes he has made). Dishes he only wants to make stay off until he makes them.
 
 - *Claude default:* garden veggies (peppers, onions, greens, tomatoes for sauce) can stand in for store-bought ones, and a dish with something from her garden gets a little sparkle.
 
