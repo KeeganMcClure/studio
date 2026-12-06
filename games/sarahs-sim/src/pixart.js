@@ -21,8 +21,9 @@
     // plants, the stove and the clock for their code effects; others go back to the art thread (see the changelog)
     'wool-rug', 'round-rug', 'sheepskin', 'bath-mat', 'framed-print', 'sink-cabinet', 'vase-of-flowers', 'small-succulent'
   ];
-  var preview = typeof location !== 'undefined' && /[?&]art=all\b/.test(location.search);
-  StudioArt.load(window.SS_ART || null, { allow: preview ? '*' : SS.ART_ON });
+  // ?art=+rose,planks adds those ids to the list, to look at one batch before it goes on
+  var q = typeof location !== 'undefined' ? location.search : '', preview = /[?&]art=all\b/.test(q), plus = (q.match(/[?&]art=\+([^&]*)/) || [])[1];
+  StudioArt.load(window.SS_ART || null, { allow: preview ? '*' : plus ? SS.ART_ON.concat(decodeURIComponent(plus).split(',')) : SS.ART_ON });
   SS.ART = A;
   SS.artVersion = function () { return A.version; };
 
@@ -147,13 +148,15 @@
 
   // ---------- papers, floors and yard ground (spec 012, part D, Building) ----------
   // a paper's or floor's colors by part name: base (the chosen color), light, dark, low (the wainscot), and a second color
-  function surfaceColors(e, col, second) {
-    if (!col) return {};
+  // preset: a named paper's own colors (SS.PAPERS: base, stripe, low, dot), used part by part when she hasn't picked a color.
+  // floor: a floor's part, which takes the floor color she picked (none: drawn as delivered, like the code floors)
+  function surfaceColors(e, col, second, preset) {
     var out = {}, sh = SS.shadeHex || function (h) { return h; };
     Object.keys(e.parts || {}).forEach(function (k) {
-      var part = e.parts[k];
-      if (part === 'base' || part === 'paint' || part === 'main') out[part] = col;
-      else if (part === 'light' || part === 'stripe') out[part] = sh(col, .25);
+      var part = e.parts[k]; if (part === 'fixed') return;
+      if (!col) { if (preset && preset[part]) out[part] = preset[part]; return; }
+      if (part === 'base' || part === 'paint' || part === 'main' || part === 'floor') out[part] = col;
+      else if (part === 'light' || part === 'stripe' || part === 'dot') out[part] = sh(col, part === 'dot' ? .3 : .25);
       else if (part === 'dark' || part === 'low') out[part] = sh(col, -.2);
       else if (part === 'second' && second) out[part] = second;
     });
@@ -161,24 +164,42 @@
   }
   SS.artPaper = function (kind) { return A.has(kind, 'one') && (A.entry(kind).kind === 'texture'); };
   // a strip as long and tall as asked, the paper repeated along it and lined up with the floor
-  SS.artPaperTexture = function (kind, col, w, h) { var e = A.entry(kind); return A.tile(kind, 'one', w, h, surfaceColors(e, col)); };
+  SS.artPaperTexture = function (kind, col, w, h) { var e = A.entry(kind), pre = SS.PAPERS && SS.PAPERS[kind]; return A.tile(kind, 'one', w, h, surfaceColors(e, col, null, pre && !pre.texture ? pre : null)); };
   SS.artFloor = function (kind) { return A.has(kind, 'one') && A.entry(kind).kind === 'texture'; };
-  // lays a square texture on one 22 x 11 tile: the picture's square is mapped onto the tile's four corners
-  SS.artTile = function (c, kind, col, a, b, d, alpha) {
+  // lays a floor or ground texture on one 22 x 11 tile. With texelsPerTile (the art threads' floors: 16), the picture is a
+  // seamless repeat and each tile shows its own 16 x 16 window of it, offset by the tile's place (at: [x, y]), so the grain
+  // runs on across tiles; without it, the whole picture is squeezed onto the tile
+  var PAT = {};
+  SS.artTile = function (c, kind, col, a, b, d, alpha, at) {
     var e = A.entry(kind), img = A.paint(kind, 'one', surfaceColors(e, col)); if (!img) return false;
-    c.save(); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.lineTo(b[0] + d[0] - a[0], b[1] + d[1] - a[1]); c.lineTo(d[0], d[1]); c.closePath(); c.clip();
-    c.transform((b[0] - a[0]) / img.width, (b[1] - a[1]) / img.width, (d[0] - a[0]) / img.height, (d[1] - a[1]) / img.height, a[0], a[1]);
-    c.imageSmoothingEnabled = false; if (alpha !== undefined) c.globalAlpha = alpha; c.drawImage(img, 0, 0); c.restore();
+    var n = e.texelsPerTile || 0;
+    c.save(); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.lineTo(b[0] + d[0] - a[0], b[1] + d[1] - a[1]); c.lineTo(d[0], d[1]); c.closePath();
+    c.imageSmoothingEnabled = false; if (alpha !== undefined) c.globalAlpha = alpha;
+    if (n && at) {
+      var pk = kind + '|' + (col || ''), pat = PAT[pk] && PAT[pk].img === img ? PAT[pk].pat : null;
+      if (!pat) { pat = c.createPattern(img, 'repeat'); PAT[pk] = { img: img, pat: pat }; }
+      var ux = (b[0] - a[0]) / n, uy = (b[1] - a[1]) / n, vx = (d[0] - a[0]) / n, vy = (d[1] - a[1]) / n, ox = at[0] * n, oy = at[1] * n;
+      pat.setTransform(new DOMMatrix([ux, uy, vx, vy, a[0] - ux * ox - vx * oy, a[1] - uy * ox - vy * oy]));
+      c.fillStyle = pat; c.fill();
+    } else {
+      c.clip();
+      c.transform((b[0] - a[0]) / img.width, (b[1] - a[1]) / img.width, (d[0] - a[0]) / img.height, (d[1] - a[1]) / img.height, a[0], a[1]);
+      c.drawImage(img, 0, 0);
+    }
+    c.restore();
     return true;
   };
 
   // ---------- doors, windows, stairs ----------
-  // one picture each, drawn flat on the wall's face at its anchor (the face's bottom left), mirrored on walls the other way
-  SS.artOnWall = function (c, id, axis, fa) {
+  // one picture each, drawn upright as delivered and laid on the wall's face at its anchor, stepping down the wall's slope;
+  // on walls that run the other way it runs the other way (engine/art.js drawOnFace)
+  // at: where on the face the anchor goes, [along the tile, height] (the door leaf's edge, a window's sill); colors by part name
+  SS.artOnWall = function (c, id, axis, fa, colors, at) {
     if (!A.has(id, 'front')) return false;
-    var o = fa(0, 0); A.draw(c, id, 'front', o[0], o[1], { flip: axis === 'y' }); return true;
+    var u = at ? at[0] : 0, h = at ? at[1] : 0, o = fa(u, h), o1 = fa(u + 1, h);
+    A.drawOnFace(c, id, 'front', o[0], o[1], [o1[0] - o[0], o1[1] - o[1]], { colors: colors || {} }); return true;
   };
-  SS.artDoor = function (c, s, fa) { var D = s.door || {}, id = 'door-' + (D.style || 'wood'); return SS.artOnWall(c, id, s.axis, fa) && true; };
+  SS.artDoor = function (c, s, fa, col) { var D = s.door || {}, id = 'door-' + (D.style || 'wood'); return SS.artOnWall(c, id, s.axis, fa, { col: col }, [.18, 0]); };
   SS.artWindowId = function (s) { return 'window-' + ((s.win && s.win.style) || 'sash'); };
   SS.artStairs = function (s) { var id = 'stairs-' + (s.kind || 'straight'), e = A.entry(id); return e && A.complete(id, turnViews(e)) ? id : null; };
 

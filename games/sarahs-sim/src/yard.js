@@ -43,7 +43,7 @@
   // one ground tile, drawn on the lot at (x, y). P is the lot's projection, poly its filler
   SS.drawGroundTile = function (c, kind, x, y, Pf, poly) {
     var q = function (a, b) { return Pf(x + a, y + b); }, quad = function (a0, b0, a1, b1, col) { poly(c, [q(a0, b0), q(a1, b0), q(a1, b1), q(a0, b1)], col); };
-    if (SS.artFloor('ground-' + kind) && SS.artTile(c, 'ground-' + kind, null, q(0, 0), q(1, 0), q(0, 1))) return;   // a PixelLab ground texture (spec 012)
+    if (SS.artFloor('ground-' + kind) && SS.artTile(c, 'ground-' + kind, null, q(0, 0), q(1, 0), q(0, 1), undefined, [x, y])) return;   // a PixelLab ground texture (spec 012)
     var seed = (x * 7 + y * 13) % 5;
     if (kind === 'soil') {
       quad(0, 0, 1, 1, '#7a5136');

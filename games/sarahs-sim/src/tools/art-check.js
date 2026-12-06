@@ -190,7 +190,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       const exists = (id, e) => {
         switch (e.kind) {
           case 'piece': case 'plant': return !!SS.DEF[id];
-          case 'texture': return SS.PAPER_KINDS.indexOf(id) >= 0 || SS.FLOOR_KINDS.indexOf(id) >= 0 || /^ground-/.test(id);
+          case 'texture': return SS.PAPER_KINDS.indexOf(id) >= 0 || !!(SS.PAPERS && SS.PAPERS[id]) || SS.FLOOR_KINDS.indexOf(id) >= 0 || /^ground-/.test(id);
           case 'cloth': return !!SS.clothById(id);
           case 'hair': return !!SS.HAIRSTYLES[id];
           case 'body': case 'head': return /^(body|head|beard)-/.test(id);
@@ -208,7 +208,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         if (e.kind === 'cloth') return SS.partsOf(SS.clothById(id));
         if (e.kind === 'body' || e.kind === 'head') return ['skin'];
         if (e.kind === 'hair') return ['hair', 'hi'];
-        if (e.kind === 'texture') return ['base', 'paint', 'main', 'light', 'stripe', 'dark', 'low', 'second'];
+        if (e.kind === 'texture') return ['base', 'paint', 'main', 'light', 'stripe', 'dark', 'low', 'second', 'dot', 'floor'];
         return null;   // props, doors, windows, cats, figures, scenes: any names (drawn as delivered unless the game colors them)
       };
       A.ids().forEach(id => {

@@ -163,6 +163,19 @@
     return true;
   };
   // the box a picture covers when drawn at (x, y): [left, top, right, bottom]
+  // a flat picture (drawn upright, facing you: a door leaf, a window) laid on a wall face that slopes: each pixel column is
+  // drawn 1:1 and dropped by the wall's slope, the way the game's own walls step. along: the face's direction on screen for
+  // one step along the wall, [dx, dy] (fa(1, 0) - fa(0, 0)); where it runs to the left, the picture runs to the left too.
+  A.drawOnFace = function (c, id, view, x, y, along, opts) {
+    opts = opts || {};
+    var cv = A.paint(id, view, opts.colors, opts); if (!cv) return false;
+    var an = A.anchor(id, view), X = Math.round(x), Y = Math.round(y), dir = along[0] < 0 ? -1 : 1, slope = along[0] ? along[1] / along[0] : 0;
+    for (var i = 0; i < cv.width; i++) {
+      var sx = X + (i - an[0]) * dir, dy = Math.round((sx - X) * slope);
+      c.drawImage(cv, i, 0, 1, cv.height, sx, Y - an[1] + dy, 1, cv.height);
+    }
+    return true;
+  };
   A.box = function (id, view, x, y, flip) {
     var s = A.size(id, view); if (!s) return null; var an = A.anchor(id, view);
     var l = flip ? x - (s[0] - 1 - an[0]) : x - an[0], t = y - an[1]; return [l, t, l + s[0], t + s[1]];

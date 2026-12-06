@@ -779,6 +779,19 @@ window.SS_ART = {"list":{"rose":{"kind":"texture","views":["one"],"anchor":{"one
     return true;
   };
   // the box a picture covers when drawn at (x, y): [left, top, right, bottom]
+  // a flat picture (drawn upright, facing you: a door leaf, a window) laid on a wall face that slopes: each pixel column is
+  // drawn 1:1 and dropped by the wall's slope, the way the game's own walls step. along: the face's direction on screen for
+  // one step along the wall, [dx, dy] (fa(1, 0) - fa(0, 0)); where it runs to the left, the picture runs to the left too.
+  A.drawOnFace = function (c, id, view, x, y, along, opts) {
+    opts = opts || {};
+    var cv = A.paint(id, view, opts.colors, opts); if (!cv) return false;
+    var an = A.anchor(id, view), X = Math.round(x), Y = Math.round(y), dir = along[0] < 0 ? -1 : 1, slope = along[0] ? along[1] / along[0] : 0;
+    for (var i = 0; i < cv.width; i++) {
+      var sx = X + (i - an[0]) * dir, dy = Math.round((sx - X) * slope);
+      c.drawImage(cv, i, 0, 1, cv.height, sx, Y - an[1] + dy, 1, cv.height);
+    }
+    return true;
+  };
   A.box = function (id, view, x, y, flip) {
     var s = A.size(id, view); if (!s) return null; var an = A.anchor(id, view);
     var l = flip ? x - (s[0] - 1 - an[0]) : x - an[0], t = y - an[1]; return [l, t, l + s[0], t + s[1]];
@@ -1359,9 +1372,16 @@ var SS = window.SS = window.SS || {};
   // pictures into the pack; each batch is switched on here only once it draws every swatch, paint, pattern, turn and pose the
   // code does and has passed the Part H checks. Until then it stays in the file unused. ?art=all in the address previews every
   // delivered picture (for checking a batch before it goes on); ?art=code turns them all off.
-  SS.ART_ON = ['cat-tapestry'];   // the cat tapestry, new Dec 6: one picture, its own colors, nothing to paint
-  var preview = typeof location !== 'undefined' && /[?&]art=all\b/.test(location.search);
-  StudioArt.load(window.SS_ART || null, { allow: preview ? '*' : SS.ART_ON });
+  SS.ART_ON = [
+    'cat-tapestry',   // the cat tapestry, new Dec 6: one picture, its own colors, nothing to paint
+    // batch 1, the Philly home's furniture (Dec 6): the pieces in the home whose pictures pass the checks and match their
+    // code drawing's design, size and seat. The rest wait: sofas, tables, beds and shelves for their props as pictures; lamps,
+    // plants, the stove and the clock for their code effects; others go back to the art thread (see the changelog)
+    'wool-rug', 'round-rug', 'sheepskin', 'bath-mat', 'framed-print', 'sink-cabinet', 'vase-of-flowers', 'small-succulent'
+  ];
+  // ?art=+rose,planks adds those ids to the list, to look at one batch before it goes on
+  var q = typeof location !== 'undefined' ? location.search : '', preview = /[?&]art=all\b/.test(q), plus = (q.match(/[?&]art=\+([^&]*)/) || [])[1];
+  StudioArt.load(window.SS_ART || null, { allow: preview ? '*' : plus ? SS.ART_ON.concat(decodeURIComponent(plus).split(',')) : SS.ART_ON });
   SS.ART = A;
   SS.artVersion = function () { return A.version; };
 
@@ -1386,13 +1406,35 @@ var SS = window.SS = window.SS || {};
     plant: function (p) { return SS.plantStage ? 'stage' + SS.plantStage(p) : 'stage0'; }   // thirst, sway and snow stay code
   };
   function stateRule(d) { if (d.plant) return STATE.plant; if (d.use && STATE[d.use]) return STATE[d.use]; return null; }
-  function changes(d) { return !!(d.plant || /^(bowl|litter|meal|easel)$/.test(d.use || '') || d.craft); }
-  function canLight(d) { return !!(d.lamp || d.use === 'tv'); }
+  // what a piece's own drawing reads from the placed piece (M.inst.lit, M.inst.work...): read from its code once, so a piece
+  // that lights up or changes is never drawn from a still picture by mistake
+  var INST = {};
+  function instOf(d) {
+    if (INST[d.id]) return INST[d.id];
+    var src = String(d.draw || ''), out = {}, m, re = /M\.inst\.(\w+)/g;
+    while ((m = re.exec(src))) out[m[1]] = 1;
+    return (INST[d.id] = out);
+  }
+  function changes(d) { var f = instOf(d); return !!(d.plant || /^(bowl|litter|meal|easel)$/.test(d.use || '') || Object.keys(f).some(function (k) { return k !== 'lit'; })); }
+  function canLight(d) { return !!(d.lamp || d.use === 'tv' || instOf(d).lit); }
   // the code effects drawn over a picture at its fx points (spec 012, part D: moving pieces): each piece's own effect is
   // moved here from its code when that piece converts. kind -> fn(c, x, y, t, p, d, flip)
   var FX = SS.ART_FX = {};
   // can this piece draw from pictures? Every view, every state, an empty picture (props are their own pictures) and an
   // effect for each moving part, or it stays code in every turn
+  // does the code drawing dress this piece? Drawn once in code with props on and off (turn 0) and compared; kept per id
+  var PROPS = {};
+  function codeHasProps(d) {
+    if (PROPS[d.id] !== undefined) return PROPS[d.id];
+    var was = A.code; A.code = true; PROPS[d.id] = false;
+    try {
+      var a = SS.pieceSprite({ uid: 'props?' + d.id, id: d.id, sw: 0 }, null, 0, { rot: 0 }).cv, b = SS.pieceSprite({ uid: 'props!' + d.id, id: d.id, sw: 0, props: false }, null, 0, { rot: 0 }).cv;
+      var x = a.getContext('2d').getImageData(0, 0, a.width, a.height).data, y = b.getContext('2d').getImageData(0, 0, b.width, b.height).data;
+      if (x.length !== y.length) PROPS[d.id] = true; else for (var i = 0; i < x.length; i += 4) if (x[i + 3] !== y[i + 3] || x[i] !== y[i]) { PROPS[d.id] = true; break; }
+    } catch (err) { PROPS[d.id] = false; }
+    A.code = was;
+    return PROPS[d.id];
+  }
   SS.artPieceReady = function (d) {
     if (!d) return false;   // a picture delivered for a piece the catalog doesn't have yet
     var e = A.entry(d.id); if (!e || (e.kind !== 'piece' && e.kind !== 'plant')) return false;
@@ -1406,6 +1448,9 @@ var SS = window.SS = window.SS || {};
     if ((d.anim || d.moves) && !e.fx) return false;
     var fxOk = true; Object.keys(e.fx || {}).forEach(function (v) { (e.fx[v] || []).forEach(function (f) { if (!FX[f.kind]) fxOk = false; }); });
     if (!fxOk) return false;
+    // the code dresses it (M.props(): mugs, pillows, books): the picture is empty, so its props must come as their own pictures,
+    // or the props would vanish
+    if (!(e.props && e.props.length) && codeHasProps(d)) return false;
     var propsOk = true; (e.props || []).forEach(function (q) { if (!A.complete(q.id, turnViews(A.entry(q.id) || { views: ['front', 'back'] })) && !A.has(q.id, 'one')) propsOk = false; });
     return propsOk;
   };
@@ -1461,13 +1506,15 @@ var SS = window.SS = window.SS || {};
 
   // ---------- papers, floors and yard ground (spec 012, part D, Building) ----------
   // a paper's or floor's colors by part name: base (the chosen color), light, dark, low (the wainscot), and a second color
-  function surfaceColors(e, col, second) {
-    if (!col) return {};
+  // preset: a named paper's own colors (SS.PAPERS: base, stripe, low, dot), used part by part when she hasn't picked a color.
+  // floor: a floor's part, which takes the floor color she picked (none: drawn as delivered, like the code floors)
+  function surfaceColors(e, col, second, preset) {
     var out = {}, sh = SS.shadeHex || function (h) { return h; };
     Object.keys(e.parts || {}).forEach(function (k) {
-      var part = e.parts[k];
-      if (part === 'base' || part === 'paint' || part === 'main') out[part] = col;
-      else if (part === 'light' || part === 'stripe') out[part] = sh(col, .25);
+      var part = e.parts[k]; if (part === 'fixed') return;
+      if (!col) { if (preset && preset[part]) out[part] = preset[part]; return; }
+      if (part === 'base' || part === 'paint' || part === 'main' || part === 'floor') out[part] = col;
+      else if (part === 'light' || part === 'stripe' || part === 'dot') out[part] = sh(col, part === 'dot' ? .3 : .25);
       else if (part === 'dark' || part === 'low') out[part] = sh(col, -.2);
       else if (part === 'second' && second) out[part] = second;
     });
@@ -1475,24 +1522,42 @@ var SS = window.SS = window.SS || {};
   }
   SS.artPaper = function (kind) { return A.has(kind, 'one') && (A.entry(kind).kind === 'texture'); };
   // a strip as long and tall as asked, the paper repeated along it and lined up with the floor
-  SS.artPaperTexture = function (kind, col, w, h) { var e = A.entry(kind); return A.tile(kind, 'one', w, h, surfaceColors(e, col)); };
+  SS.artPaperTexture = function (kind, col, w, h) { var e = A.entry(kind), pre = SS.PAPERS && SS.PAPERS[kind]; return A.tile(kind, 'one', w, h, surfaceColors(e, col, null, pre && !pre.texture ? pre : null)); };
   SS.artFloor = function (kind) { return A.has(kind, 'one') && A.entry(kind).kind === 'texture'; };
-  // lays a square texture on one 22 x 11 tile: the picture's square is mapped onto the tile's four corners
-  SS.artTile = function (c, kind, col, a, b, d, alpha) {
+  // lays a floor or ground texture on one 22 x 11 tile. With texelsPerTile (the art threads' floors: 16), the picture is a
+  // seamless repeat and each tile shows its own 16 x 16 window of it, offset by the tile's place (at: [x, y]), so the grain
+  // runs on across tiles; without it, the whole picture is squeezed onto the tile
+  var PAT = {};
+  SS.artTile = function (c, kind, col, a, b, d, alpha, at) {
     var e = A.entry(kind), img = A.paint(kind, 'one', surfaceColors(e, col)); if (!img) return false;
-    c.save(); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.lineTo(b[0] + d[0] - a[0], b[1] + d[1] - a[1]); c.lineTo(d[0], d[1]); c.closePath(); c.clip();
-    c.transform((b[0] - a[0]) / img.width, (b[1] - a[1]) / img.width, (d[0] - a[0]) / img.height, (d[1] - a[1]) / img.height, a[0], a[1]);
-    c.imageSmoothingEnabled = false; if (alpha !== undefined) c.globalAlpha = alpha; c.drawImage(img, 0, 0); c.restore();
+    var n = e.texelsPerTile || 0;
+    c.save(); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.lineTo(b[0] + d[0] - a[0], b[1] + d[1] - a[1]); c.lineTo(d[0], d[1]); c.closePath();
+    c.imageSmoothingEnabled = false; if (alpha !== undefined) c.globalAlpha = alpha;
+    if (n && at) {
+      var pk = kind + '|' + (col || ''), pat = PAT[pk] && PAT[pk].img === img ? PAT[pk].pat : null;
+      if (!pat) { pat = c.createPattern(img, 'repeat'); PAT[pk] = { img: img, pat: pat }; }
+      var ux = (b[0] - a[0]) / n, uy = (b[1] - a[1]) / n, vx = (d[0] - a[0]) / n, vy = (d[1] - a[1]) / n, ox = at[0] * n, oy = at[1] * n;
+      pat.setTransform(new DOMMatrix([ux, uy, vx, vy, a[0] - ux * ox - vx * oy, a[1] - uy * ox - vy * oy]));
+      c.fillStyle = pat; c.fill();
+    } else {
+      c.clip();
+      c.transform((b[0] - a[0]) / img.width, (b[1] - a[1]) / img.width, (d[0] - a[0]) / img.height, (d[1] - a[1]) / img.height, a[0], a[1]);
+      c.drawImage(img, 0, 0);
+    }
+    c.restore();
     return true;
   };
 
   // ---------- doors, windows, stairs ----------
-  // one picture each, drawn flat on the wall's face at its anchor (the face's bottom left), mirrored on walls the other way
-  SS.artOnWall = function (c, id, axis, fa) {
+  // one picture each, drawn upright as delivered and laid on the wall's face at its anchor, stepping down the wall's slope;
+  // on walls that run the other way it runs the other way (engine/art.js drawOnFace)
+  // at: where on the face the anchor goes, [along the tile, height] (the door leaf's edge, a window's sill); colors by part name
+  SS.artOnWall = function (c, id, axis, fa, colors, at) {
     if (!A.has(id, 'front')) return false;
-    var o = fa(0, 0); A.draw(c, id, 'front', o[0], o[1], { flip: axis === 'y' }); return true;
+    var u = at ? at[0] : 0, h = at ? at[1] : 0, o = fa(u, h), o1 = fa(u + 1, h);
+    A.drawOnFace(c, id, 'front', o[0], o[1], [o1[0] - o[0], o1[1] - o[1]], { colors: colors || {} }); return true;
   };
-  SS.artDoor = function (c, s, fa) { var D = s.door || {}, id = 'door-' + (D.style || 'wood'); return SS.artOnWall(c, id, s.axis, fa) && true; };
+  SS.artDoor = function (c, s, fa, col) { var D = s.door || {}, id = 'door-' + (D.style || 'wood'); return SS.artOnWall(c, id, s.axis, fa, { col: col }, [.18, 0]); };
   SS.artWindowId = function (s) { return 'window-' + ((s.win && s.win.style) || 'sash'); };
   SS.artStairs = function (s) { var id = 'stairs-' + (s.kind || 'straight'), e = A.entry(id); return e && A.complete(id, turnViews(e)) ? id : null; };
 
@@ -3081,7 +3146,7 @@ var SS = window.SS = window.SS || {};
   // one ground tile, drawn on the lot at (x, y). P is the lot's projection, poly its filler
   SS.drawGroundTile = function (c, kind, x, y, Pf, poly) {
     var q = function (a, b) { return Pf(x + a, y + b); }, quad = function (a0, b0, a1, b1, col) { poly(c, [q(a0, b0), q(a1, b0), q(a1, b1), q(a0, b1)], col); };
-    if (SS.artFloor('ground-' + kind) && SS.artTile(c, 'ground-' + kind, null, q(0, 0), q(1, 0), q(0, 1))) return;   // a PixelLab ground texture (spec 012)
+    if (SS.artFloor('ground-' + kind) && SS.artTile(c, 'ground-' + kind, null, q(0, 0), q(1, 0), q(0, 1), undefined, [x, y])) return;   // a PixelLab ground texture (spec 012)
     var seed = (x * 7 + y * 13) % 5;
     if (kind === 'soil') {
       quad(0, 0, 1, 1, '#7a5136');
@@ -6262,7 +6327,7 @@ var SS = window.SS = window.SS || {};
     var ax = W.ax, ay = W.ay;
     for (var x = ax; x < ax + W.home.w; x++) for (var y = ay; y < ay + W.home.d; y++) {
       var r = W.room(f, x, y); if (!r || W.wellAt(f, x, y)) continue;
-      if (SS.artFloor(r.floor || 'planks')) { SS.artTile(c, r.floor || 'planks', r.floorCol, P(x, y, Z), P(x + 1, y, Z), P(x, y + 1, Z)); continue; }   // a PixelLab floor, recolored (spec 012)
+      if (SS.artFloor(r.floor || 'planks')) { SS.artTile(c, r.floor || 'planks', r.floorCol, P(x, y, Z), P(x + 1, y, Z), P(x, y + 1, Z), undefined, [x, y]); continue; }   // a PixelLab floor, recolored (spec 012)
       (FLOORS[r.floor] || FLOORS.planks)(c, x, y, Z);
       if (r.floorCol) { c.save(); c.globalCompositeOperation = 'multiply'; c.globalAlpha = .55; poly(c, [P(x, y, Z), P(x + 1, y, Z), P(x + 1, y + 1, Z), P(x, y + 1, Z)], r.floorCol); c.restore(); }   // the palette over it (spec 004, part D)
     }
@@ -6328,7 +6393,7 @@ var SS = window.SS = window.SS || {};
     if (hi >= SS.WALL_UP && lo === 0) {
       // a window: glass with the sky of this time of day (spec 006, part A: the light looks), snowy rooftops, a sill
       if (s.win) drawWindow(c, s, fa, faceAt, !!paper, look, t);
-      if (s.op === 'door' && !SS.artDoor(c, s, fa)) drawDoor(c, s, fa, faceAt, !!paper);   // a PixelLab door, or the code one
+      if (s.op === 'door') drawDoor(c, s, fa, faceAt, !!paper);
     }
     return true;
   }
@@ -6338,7 +6403,7 @@ var SS = window.SS = window.SS || {};
     var art = SS.ART.has(SS.artWindowId(s), 'front');   // a PixelLab window: the code draws only the glass and its light, the picture the rest
     if (!art) poly(c, faceAt(u0 - (w.start ? .05 : 0), u1 + (w.end ? .05 : 0), b0 - 2, b1 + 2), frame);
     if (st === 'bay' && !art) poly(c, faceAt(u0 - .08, u1 + .08, b0 - 5, b0 - 2), frame);   // a bay window's deep sill
-    if (st === 'seat' && inside && !art) { poly(c, faceAt(u0 - .05, u1 + .05, 8, 14), '#e46f8b'); poly(c, faceAt(u0 - .05, u1 + .05, 12, 14), '#f39bb0'); }   // a window seat's cushion under it
+    if (st === 'seat' && inside) { poly(c, faceAt(u0 - .05, u1 + .05, 8, 14), '#e46f8b'); poly(c, faceAt(u0 - .05, u1 + .05, 12, 14), '#f39bb0'); }   // a window seat's cushion under it
     var gl = faceAt(u0 + .04, u1 - .04, b0, b1);
     if (inside) {
       var g = c.createLinearGradient(0, gl[3][1] - 4, 0, gl[0][1]); g.addColorStop(0, look.sky[0]); g.addColorStop(1, look.sky[1]);
@@ -6358,7 +6423,7 @@ var SS = window.SS = window.SS || {};
       var g2 = c.createLinearGradient(0, gl[3][1], 0, gl[0][1]); g2.addColorStop(0, lit ? '#ffe3a0' : '#bcd3e6'); g2.addColorStop(1, lit ? '#f0a95a' : '#8fb0cc');
       poly(c, gl, g2);
     }
-    if (art) { SS.artOnWall(c, SS.artWindowId(s), s.axis, fa); return; }
+    if (art) { SS.artOnWall(c, SS.artWindowId(s), s.axis, fa, { frame: frame }, [0, b0 - 3]); return; }   // the frame and sill, one tile at a time
     if (st !== 'round') { var m1 = faceAt(.5, .5, b0, b1); line(c, m1[0], m1[3], frame); var m2 = faceAt(u0, u1, (b0 + b1) / 2, (b0 + b1) / 2); line(c, m2[0], m2[1], frame); }
     else { var cc = faceAt(.5, .5, 28, 28); c.strokeStyle = frame; c.lineWidth = 2; c.beginPath(); c.ellipse(cc[0][0], cc[0][1], 5, 6, 0, 0, 7); c.stroke(); c.lineWidth = 1; }
     poly(c, faceAt(u0 - (w.start ? .08 : 0), u1 + (w.end ? .08 : 0), b0 - 3, b0 - 1), inside ? '#f1dcc8' : '#f4f1fb');
@@ -6366,6 +6431,8 @@ var SS = window.SS = window.SS || {};
   function drawDoor(c, s, fa, faceAt, inside) {
     var D = s.door || {}, st = D.style || 'wood', col = D.col || (s.ext ? '#3d6b5c' : '#b9804f'), lite = SS.rampOf ? SS.rampOf(col)[0] : '#dca474', glass = '#bcd3e6';
     poly(c, faceAt(.12, .88, 0, st === 'arched' ? 36 : 34), '#fff1e2');
+    // a PixelLab door (spec 012): the picture is the leaf, in the door's color; the cream frame and the wreath stay code
+    if (SS.artDoor(c, s, fa, col)) { if (s.ext && !inside) wreath(); return; }
     var leaf = faceAt(.18, .82, 0, 32);
     poly(c, leaf, col, INK);
     if (st === 'glass' || st === 'french' || st === 'sliding') { // glass panes (French doors and sliding doors, two tiles wide, each tile a leaf)
@@ -6375,7 +6442,8 @@ var SS = window.SS = window.SS || {};
     else { [[.24, .48, 18, 29], [.52, .76, 18, 29], [.24, .48, 3, 15], [.52, .76, 3, 15]].forEach(function (q) { poly(c, faceAt(q[0], q[1], q[2], q[3]), lite); }); }
     if (st === 'arched') { poly(c, faceAt(.24, .76, 29, 32), glass); poly(c, faceAt(.3, .7, 32, 34), '#fff1e2'); }
     var k = fa(.72, 16); R(c, k[0], k[1], 2, 2, '#ffd56b');
-    if (s.ext && !inside) { var wr = fa(.5, 25); c.strokeStyle = '#3f6e4a'; c.lineWidth = 2; c.beginPath(); c.arc(wr[0], wr[1], 3.5, 0, 7); c.stroke(); c.lineWidth = 1; R(c, wr[0] - 1, wr[1] + 3, 3, 2, '#e46f8b'); }
+    if (s.ext && !inside) wreath();
+    function wreath() { var wr = fa(.5, 25); c.strokeStyle = '#3f6e4a'; c.lineWidth = 2; c.beginPath(); c.arc(wr[0], wr[1], 3.5, 0, 7); c.stroke(); c.lineWidth = 1; R(c, wr[0] - 1, wr[1] + 3, 3, 2, '#e46f8b'); }
   }
 
   // this floor's walls as the view sees them (view.js), made once per turn
