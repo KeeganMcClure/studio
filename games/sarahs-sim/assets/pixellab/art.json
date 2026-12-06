@@ -1800,7 +1800,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -1834,7 +1838,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -1869,7 +1877,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -1903,7 +1915,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -1938,7 +1954,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -1973,7 +1993,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -2002,7 +2026,9 @@
     "approved": "2026-12-06",
     "map": {
       "views": [
-        "front"
+        "front",
+        "front.walk1",
+        "front.walk2"
       ]
     }
   },
@@ -2040,7 +2066,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -2079,7 +2109,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -2119,7 +2153,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -2159,7 +2197,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -2198,7 +2240,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -2236,7 +2282,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -2274,7 +2324,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -5601,7 +5655,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -5639,7 +5697,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -5677,7 +5739,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -5715,7 +5781,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -5753,7 +5823,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -5791,7 +5865,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -5830,7 +5908,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -5868,7 +5950,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -5906,7 +5992,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -5944,7 +6034,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -5982,7 +6076,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -6020,7 +6118,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -6055,7 +6157,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -6093,7 +6199,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -6131,7 +6241,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -6169,7 +6283,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -6207,7 +6325,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -6245,7 +6367,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -6283,7 +6409,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -6321,7 +6451,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -6359,7 +6493,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -6397,7 +6535,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -6435,7 +6577,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -6473,7 +6619,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -6511,7 +6661,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -6549,7 +6703,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -6587,7 +6745,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -6625,7 +6787,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -6663,7 +6829,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -6701,7 +6871,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -6739,7 +6913,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -6774,7 +6952,11 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -6809,7 +6991,1394 @@
     "map": {
       "views": [
         "front",
-        "back"
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "charcoal-hoodie-dress": {
+    "kind": "cloth",
+    "slot": "dress",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "dress",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 67, Charcoal hoodie dress. From Keegan's Drive photos of Sarah.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "floral-eyelet-crop-top": {
+    "kind": "cloth",
+    "slot": "top",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 68, Floral eyelet crop top. From Keegan's Drive photos of Sarah.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "floral-eyelet-midi-skirt": {
+    "kind": "cloth",
+    "slot": "bottom",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 69, Floral eyelet midi skirt. From Keegan's Drive photos of Sarah.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "orange-v-neck-blouse": {
+    "kind": "cloth",
+    "slot": "top",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 70, Burnt orange V-neck blouse. From Keegan's Drive photos of Sarah.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "yellow-crochet-halter": {
+    "kind": "cloth",
+    "slot": "top",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 71, Butter yellow crochet halter. From Keegan's Drive photos of Sarah.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "ditsy-floral-tie-blouse": {
+    "kind": "cloth",
+    "slot": "top",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 72, Ditsy floral tie-front blouse. From Keegan's Drive photos of Sarah.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "long-cutoff-jean-shorts": {
+    "kind": "cloth",
+    "slot": "bottom",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 73, Long cutoff jean shorts. From Keegan's Drive photos of Sarah.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "white-fisherman-sandals": {
+    "kind": "cloth",
+    "slot": "shoes",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "upper",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 74, White fisherman sandals. From Keegan's Drive photos of Sarah.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "blue-satin-shirt-dress": {
+    "kind": "cloth",
+    "slot": "dress",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "dress",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 75, Blue satin shirt dress. From Keegan's Drive photos of Sarah.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "black-sports-bra": {
+    "kind": "cloth",
+    "slot": "top",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 76, Black sports bra. From Keegan's Drive photos of Sarah.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "grey-sweat-shorts": {
+    "kind": "cloth",
+    "slot": "bottom",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 77, Grey sweat shorts. From Keegan's Drive photos of Sarah.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "cream-ribbed-tee": {
+    "kind": "cloth",
+    "slot": "top",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 78, Cream ribbed tee. From Keegan's Drive photos of Sarah.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "messy-updo": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#00ff00": "hi",
+      "#000000": "fixed"
+    },
+    "note": "Clothing list 79, Messy curly updo. From Keegan's Drive photos of Sarah.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "forest-green-sweater": {
+    "kind": "cloth",
+    "slot": "top",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 80, Forest green sweater. From Sarah's public TikTok (Keegan's pick).",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "yellow-raincoat": {
+    "kind": "cloth",
+    "slot": "coat",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 81, Yellow raincoat. From Sarah's public TikTok (Keegan's pick).",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "denim-button-shirt": {
+    "kind": "cloth",
+    "slot": "coat",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 82, Denim button shirt. From Sarah's public TikTok (Keegan's pick).",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "coral-tank": {
+    "kind": "cloth",
+    "slot": "top",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 83, Coral ribbed tank. From Sarah's public TikTok (Keegan's pick).",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "hot-pink-jacket": {
+    "kind": "cloth",
+    "slot": "coat",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 84, Hot pink puffer jacket over a striped sweater. From Sarah's public TikTok (Keegan's pick).",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "sage-bucket-hat": {
+    "kind": "cloth",
+    "slot": "hat",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hat",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 85, Sage bucket hat. From Sarah's public TikTok (Keegan's pick).",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "floral-button-shirt": {
+    "kind": "cloth",
+    "slot": "coat",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 86, Navy floral short-sleeve shirt over a white tank. From Sarah's public TikTok (Keegan's pick).",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "white-sneakers": {
+    "kind": "cloth",
+    "slot": "shoes",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "upper",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 87, Chunky white sneakers. From Sarah's public TikTok (Keegan's pick).",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "pink-mesh-top": {
+    "kind": "cloth",
+    "slot": "top",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 88, Pink tie-dye mesh top. From Sarah's public TikTok (Keegan's pick).",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "black-mini-skirt": {
+    "kind": "cloth",
+    "slot": "bottom",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 89, Black mini skirt. From Sarah's public TikTok (Keegan's pick).",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "white-floral-mini-dress": {
+    "kind": "cloth",
+    "slot": "dress",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "dress",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 90, White floral puff-sleeve mini dress. From Sarah's public TikTok (Keegan's pick).",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "orange-tee": {
+    "kind": "cloth",
+    "slot": "top",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 91, Orange tee. From Sarah's public TikTok (Keegan's pick).",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "green-leggings": {
+    "kind": "cloth",
+    "slot": "bottom",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 92, Forest green leggings. From Sarah's public TikTok (Keegan's pick).",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "black-off-shoulder-dress": {
+    "kind": "cloth",
+    "slot": "dress",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "dress",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 93, Black off-shoulder mini dress. From Sarah's public TikTok (Keegan's pick).",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "blue-satin-maxi-dress": {
+    "kind": "cloth",
+    "slot": "dress",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "dress",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 94, Blue satin maxi slip dress. From Sarah's public TikTok (Keegan's pick).",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "pink-puff-sleeve-dress": {
+    "kind": "cloth",
+    "slot": "dress",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "dress",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 95, Hot pink puff-sleeve mini dress. From Sarah's public TikTok (Keegan's pick).",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "green-work-shirt": {
+    "kind": "cloth",
+    "slot": "top",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "keegan"
+    ],
+    "note": "Clothing list 96, Keegan: green and black work shirt with a yellow stripe. From Keegan's Drive photos of Keegan.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "green-cord-cap": {
+    "kind": "cloth",
+    "slot": "hat",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hat",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "keegan"
+    ],
+    "note": "Clothing list 97, Keegan: green corduroy cap. From Keegan's Drive photos of Keegan.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "leaf-print-shirt": {
+    "kind": "cloth",
+    "slot": "top",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "keegan"
+    ],
+    "note": "Clothing list 98, Keegan: white leaf-print short-sleeve shirt. From Keegan's Drive photos of Keegan.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "khaki-chinos": {
+    "kind": "cloth",
+    "slot": "bottom",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "keegan"
+    ],
+    "note": "Clothing list 99, Keegan: khaki chinos. From Keegan's Drive photos of Keegan.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   }
