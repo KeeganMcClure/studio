@@ -19,7 +19,7 @@ The bible wins over this spec (`studio-bible/studio.md`, Specs).
 | `games/sarahs-sim/bible.md` | Play → Life mode | Who she plays; the three needs; everything pauses while away; gigs; minigames; unlocks; coins and prices; nothing is lost |
 | `games/sarahs-sim/bible.md` | Play → The cats | Full pet care, needs only in Life, never bad, Louie's and Ralph's personalities |
 | `games/sarahs-sim/bible.md` | Play → Romance; Winding down | Flirty with a fade to black; joints, the bong and brownies, played light |
-| `games/sarahs-sim/bible.md` | Play → Cooking | Keegan cooks, cook together, the nine recipes, garden veggies add a sparkle |
+| `games/sarahs-sim/bible.md` | Play → Cooking | Keegan cooks, cook together, the nineteen recipes, garden veggies add a sparkle |
 | `games/sarahs-sim/bible.md` | Play → Visitors | Who brings gigs and what each friendship gives (the visit itself is spec 008) |
 | `games/sarahs-sim/bible.md` | Play → Memory book | Kitchen, cats and two-of-us moments this spec triggers |
 | `games/sarahs-sim/bible.md` | Decorating; Controls and screen; Art | The catalog and tray, touch first, the isometric view, `look-iso-v1` top bar |
@@ -160,7 +160,7 @@ People have three soft needs (bible, Needs):
 
 ## Part E: Cooking
 
-The Cooking screen is a short minigame: chop, stir and plate one of Keegan's nine dishes with him (bible, Cooking).
+The Cooking screen is a short minigame: chop, stir and plate one of Keegan's nineteen dishes with him (bible, Cooking).
 
 - **Starting it:** she taps the stove or the fridge and picks Cook, or taps Keegan while he's cooking and picks Cook together. The recipe card shows the dish, what goes in and its steps.
 - **Playing it:** each step from the bible's Minigame steps column is one short one-thumb game: drag to chop, circle to stir, hold to sear, or tap to stack. A whole dish takes 1 to 2 minutes. Keegan cooks beside her and does the other half of each step.
@@ -170,8 +170,9 @@ The Cooking screen is a short minigame: chop, stir and plate one of Keegan's nin
 - **Moments:** the first time she makes each dish adds a Kitchen chapter moment, with its date (bible, Memory book). Cooking pays no coins (bible, Coins and prices).
 - **Store-bought ingredients** are always in the pantry, with plain names and no brands. Coins never limit what she can cook (*Claude default*).
 - **Sandbox:** she can cook for fun.
+- **The ten Dec 6 dishes** (bible, Cooking, More dishes) use the same four step games: a step named chop, slice, dice or cut is a chop; simmer, boil, stir, mix, toss, marinate, brine or make a sauce is a stir; sear, brown, fry, crisp, char, bake, melt or toast is a hold; fill, layer, plate, build, top, dollop, batter, break in or stack is a stack. Their pictures are in `assets/pixellab/minigames/` (see its README).
 
-**Done when:** each of the nine dishes plays from start to finish at 375 × 667 and 320 × 480. A garden veggie adds the sparkle. The first time she makes a dish, it adds its moment.
+**Done when:** each of the nineteen dishes plays from start to finish at 375 × 667 and 320 × 480. A garden veggie adds the sparkle. The first time she makes a dish, it adds its moment.
 
 ## Part F: Gigs, coins and the shop
 
