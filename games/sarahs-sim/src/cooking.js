@@ -60,7 +60,7 @@
     'lasagna-soup': { 'Italian sausage': 'italian-sausage', 'Lasagna noodles': 'lasagna-noodles', 'Marinara': 'crushed-tomatoes', 'Broth': null, 'Ricotta': 'ricotta', 'Mozzarella': 'mozzarella' },
     'sloppy-joe-skillet': { 'Ground beef': 'ground-beef-browned', 'Potatoes': 'potato', 'Onion': 'yellow-onion', 'Peppers': 'red-pepper', 'Sloppy joe sauce': 'sloppy-joe-sauce', 'Cheese': 'shredded-cheese' },
     'japanese-curry': { 'Curry roux': 'curry-roux', 'Chicken': 'chicken-raw', 'Potatoes': 'potato-cubes', 'Carrots': 'carrot', 'Onion': 'yellow-onion', 'Rice': 'rice-bowl' },
-    'marry-me-pasta': { 'Chicken': 'chicken-raw', 'Pasta': 'penne', 'Sun-dried tomatoes': 'sun-dried-tomatoes', 'Garlic': 'garlic', 'Cream': 'cream', 'Parmesan': 'parmesan' },
+    'marry-me-pasta': { 'Chicken': 'chicken-raw', 'Pasta': 'penne', 'Sun-dried tomatoes': 'sun-dried-tomatoes', 'Garlic': 'garlic', 'Cream': 'heavy-cream', 'Parmesan': 'parmesan' },
     'butter-chicken': { 'Chicken thighs': 'chicken-thighs-raw', 'Yogurt': 'yogurt', 'Garam masala': 'garam-masala', 'Tomato sauce': 'butter-chicken-sauce', 'Butter': 'butter-stick', 'Cream': 'cream', 'Garlic': 'garlic', 'Ginger': 'ginger', 'Rice': 'rice-bowl' }
   };
   var STEP_ART = { hold: ['cast-iron-pan'], stir: ['cast-iron-pan'], chop: ['cutting-board', 'chef-knife'], stack: ['cutting-board'] };

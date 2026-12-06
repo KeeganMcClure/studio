@@ -11924,7 +11924,8 @@
     "approved": "2026-12-06",
     "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
   },
-  "cream": {
+  "heavy-cream": {
+    "file": "cream",
     "kind": "minigame",
     "views": [
       "one"
