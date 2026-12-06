@@ -30,6 +30,86 @@ What the Developer has built, newest first. The Designer reads this before every
 
 - The gothic mirror is 2 wall spots wide, not 1. Its picture is 18 px across, which is over the 10% size rule for 1 spot. Keeping the rule meant giving it 2 spots.
 
+## Dec 6, 2026: bug fix, the cream wallpaper picture was hidden (Dev)
+
+### What was built
+
+- **Fixed:** the cookbook update listed the cream ingredient picture under the same name as the cream wallpaper, so the game only saw one of them. The ingredient is now listed as heavy-cream, using the same picture file, and the cream wallpaper's picture is back.
+- **A guard so it can't happen again:** the build now stops with a clear message if the art list names anything twice.
+
+### What's left
+
+- Nothing for this fix.
+
+### Changes from the spec
+
+- None.
+
+## Dec 6, 2026: ten more dishes from Keegan's cookbook (spec 006, part E, Dev)
+
+Cooking now has all nineteen of Keegan's dishes, from the bible's Cooking table (Dec 6).
+
+### What was built
+
+- **The ten new dishes:** shawarma chicken rigatoni alfredo, fried chicken sandwiches, elote cups, chicken pot pie, chili and cornbread, lasagna soup, sloppy joe potato skillet, Japanese curry, marry me chicken pasta and butter chicken. Each has its ingredients and four steps from the bible.
+- **Each step plays the game its verb calls for** (spec 006, part E): for example "Brine the chicken" stirs, "Batter it twice" stacks, "Cut it off the cob" chops and "Melt in the roux" holds.
+- **Garden veggies:** an onion, peppers or tomatoes from her garden stand in for store-bought ones in the pot pie, chili, sloppy joe skillet and curry, with the garden sparkle.
+- **The first time she makes each one** adds its moment to the memory book's Kitchen chapter (20 Kitchen moments now).
+- **The recipe card grows to fit.** The new dishes have up to 9 ingredients, and a long one ("Pickle juice and buttermilk brine") wraps onto a second line. Checked at 375 × 667 and 320 × 480.
+- **Each new dish has its own plate drawing** in code: pasta in cream sauce, the elote cups, a pot pie crust, a bowl of soup or chili with cornbread, curry or butter chicken with rice, and the sloppy joe skillet in its pan.
+- **The cooking pictures (#440 and the first set) are in the art list:** 113 pictures (19 plated dishes, 10 kitchen pieces and the ingredients), mapped to each dish's ingredients and steps. `extras/` stays unused.
+
+### What's left
+
+- **The cooking screen stays code.** It switches to pictures whole, and three ingredients have no usable picture: broth (pot pie and lasagna soup) and milk (pot pie). Their only pictures are the cartons with made-up lettering, which the game never uses. The art check lists what's missing. Once there are pictures for broth and milk, the screen can switch over.
+
+## Dec 6, 2026: the title street showed only sky (bug fix, Dev)
+
+Found by the Developer on Dev, about an hour after the title street picture switched on (#439). It was never on Release.
+
+### What was built
+
+- **The fix:** the title street picture is the whole 240 × 360 title frame, with its sidewalk line at row 260. The game had been drawing the picture's top edge on the sidewalk line, so the street landed 260 px too low, under the menu and off the screen. Only the sky and floating Christmas lights showed. Now the picture's sidewalk row lands on the game's sidewalk line, at every screen size.
+- **A new art check** draws the title street and compares its house rows with the picture, so this can't slip through again.
+
+### What's left
+
+- Nothing for this bug.
+
+### Changes from the spec
+
+- None.
+
+## Dec 6, 2026: the Dec 6 ♥ clothes join both wardrobes (Clothing list 61 to 99, Dev)
+
+### What was built
+
+- **38 new pieces** in the wardrobe, each with a heart and in the Ours tab. That's Clothing list 61 to 65 and 66 to 99, except 79, which is a hairstyle. Each piece goes in the slot its picture is drawn for, and both Sarah and Keegan can wear it.
+  - Each one is drawn in code from the nearest existing style (a tee, a tank, a shirt, a slip dress and so on), in its photo's colors.
+  - Its colors and paint use the part names its picture uses, so a color she paints will show on the picture too.
+  - Eyelet, ditsy and floral pieces start with the floral pattern. The grey crewneck starts with the print NYC.
+- **The bucket hat (85)** is a new hat shape. It shows on the Style figure, the card and the map.
+- **The magenta slip dress (66)** borrows the pink slip dress picture, as the bible says. No new art.
+- **The messy curly updo (79)** is a fifth hairstyle for Sarah, drawn on her pinned-up curls with loose curls and strands by her face. Like her other styles it's always ginger. It isn't one of the Creator's 24.
+- **A Sarah-only piece is left out of Keegan's wardrobe** (Keegan's rule, Dec 6). A piece marks this when its picture is drawn on her body only.
+  - No wardrobe piece is Sarah-only today. Only her plain underlayer is, and that isn't in the wardrobe.
+  - The art check now catches a picture drawn for one body when the game lets both wear the piece.
+- **People coverage in the art check** now counts every piece each body can wear. Once a body has pictures, any piece it can wear without a picture is listed.
+- **Map pictures and walk steps get packed.** The art build now reads each clothing entry's `map` field (front, back and their walk steps), so those pictures ship with the game. All 1,364 people pictures are on disk.
+- **Shorter names fixed.** Seven clothes the art thread named in full now map to the game's shorter ids (for example camp-shirt-red-floral is camp-shirt-floral). Their pictures were already delivered.
+- The check now expects 98 pieces and 72 hearts, from the bible's list of 99 (one is a hairstyle).
+
+### What's left
+
+- **The pictures don't draw yet.** People switch to pictures in one go, once the face overlay is built and coverage passes (step 5).
+- **The Christmas pajamas stay code.** The picture comes as a top and pants, but the game's pajamas are one piece. They need a call on how to split them, at the people step.
+- **Some earlier pieces' pictures name their parts differently** from the code, for example "knit" where the code has "body". Renaming parts in code would lose colors already painted on saves, so they get mapped at the people step instead.
+
+### Changes from the spec
+
+- The bible lists 99 items. 79 is a hairstyle, so it's in Hair, not the wardrobe.
+- The bucket hat is a new hat shape. The bible doesn't say how it's drawn.
+
 ## Dec 6, 2026: PixelLab pictures switched on for the title street, Christmas pieces, redone Philly pieces and indoor decor (spec 012, Dev)
 
 Built from `specs/012-pixellab-art-pipeline.md` and the art in studio PRs #422, #424 and #428. These pictures now show in the game in place of the code drawings.

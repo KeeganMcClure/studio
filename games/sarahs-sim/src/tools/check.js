@@ -786,7 +786,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       // from the stove's bubble
       const opened = await page.evaluate(() => { const G = SSG, st = G.W.pieces.find(p => p.id === 'stove'); const a = SS.ACTIONS.stove.find(x => x.fx === 'cook'); G.bubble = { target: { piece: st }, actions: [a], cur: 0, tip: [100, 100], title: 'STOVE' }; G.doBubble(0); return G.menu && G.menu.kind === 'cook'; });
       if (!opened) bad.push(w + ' x ' + h + ': Cook on the stove does not open the Cooking screen');
-      for (let dish = 0; dish < 9; dish++) {
+      for (let dish = 0; dish < await page.evaluate(() => SS.DISHES.length); dish++) {
         await page.evaluate(d => { SSG.menu = null; SS.openCooking(SSG, d); }, dish);
         await page.keyboard.press('z');   // COOK
         let ok = false;
@@ -823,7 +823,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       if (!cookBtn) bad.push(w + ' x ' + h + ': the stove\'s piece tray in Sandbox has no Cook');
       bad.push(...errors.map(e => w + ' x ' + h + ': ' + e)); await ctx.close();
     }
-    report('cooking (spec 006 E): the nine dishes play to the end by buttons at 375 x 667 and 320 x 480, moments, serve, eating fills both, Sandbox', bad);
+    report('cooking (spec 006 E): the nineteen dishes play to the end by buttons at 375 x 667 and 320 x 480, moments, serve, eating fills both, Sandbox', bad);
   }
 
   // ---------- 6g. coins, the shop and gigs (spec 006, part F) ----------
@@ -1099,7 +1099,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       if (o().top || o().bottom || !o().dress || !o().coat) out.push('a dress does not replace the top and bottom under a coat: ' + JSON.stringify(o()));
       SS.wear(G, 'sarah', 'lilac-hoodie'); if (o().dress || !o().top) out.push('a top does not take the dress off');
       // Sarah's hair: styles only, always ginger
-      const hair = SS.styleCards(G, 'sarah', 'hair'); if (hair.some(c => c.shade !== undefined) || hair.length !== 4) out.push('Sarah\'s hair tab is not just her 4 styles');
+      const hair = SS.styleCards(G, 'sarah', 'hair'); if (hair.some(c => c.shade !== undefined) || hair.map(c => c.hair).join() !== 'pinned,bob,curls,pony,messy-updo') out.push('Sarah\'s hair tab is not just her styles (her 4 to start and the messy curly updo, Clothing list 79), with no colors');
       SS.setHair(G, 'sarah', 'bob', 3); if (o().shade !== undefined || o().hair !== 'bob') out.push('Sarah\'s hair can be recolored');
       if (!SS.styleCards(G, 'keegan', 'hair').some(c => c.shade !== undefined)) out.push('Keegan\'s hair has no colors');
       if (SS.styleCards(G, 'sarah', 'ours').length < 5 || SS.styleCards(G, 'sarah', 'ours').some(c => !c.piece.ours)) out.push('Ours does not list their real clothes');
@@ -1842,9 +1842,11 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         SS.setSwatch(G, 'sarah', slot, 0);
         if (o[slot] && (o[slot].pats || o[slot].colors)) out.push(d.name + ': a swatch does not clear paint and patterns');
       });
-      // the whole clothing list (bible: 60 pieces), pieces from their photos marked, a real pattern to start, the extras slots
-      if (SS.CLOTHES.length !== 60) out.push('the wardrobe has ' + SS.CLOTHES.length + ' pieces, not 60');
-      if (SS.CLOTHES.filter(d => d.ours).length !== 34) out.push('the pieces from their photos are ' + SS.CLOTHES.filter(d => d.ours).length + ', not the 34 hearts on the list');
+      // the whole clothing list (bible: 99 items, of which 79 is a hairstyle, so 98 pieces), pieces from their photos marked,
+      // a real pattern to start, the extras slots
+      if (SS.CLOTHES.length !== 98) out.push('the wardrobe has ' + SS.CLOTHES.length + ' pieces, not 98');
+      if (SS.CLOTHES.filter(d => d.ours).length !== 72) out.push('the pieces from their photos are ' + SS.CLOTHES.filter(d => d.ours).length + ', not the 72 hearts on the list');
+      if (SS.HAIRSTYLES['messy-updo'] === undefined || SS.MADE_HAIR.indexOf('messy-updo') >= 0) out.push('the messy updo (list 79) is not Sarah\'s own hairstyle');
       G.save.style.sarah = { hair: 'pinned' }; SS.wear(G, 'sarah', 'leopard-sweater'); if (((SS.outfitOf(G, 'sarah').top.pats || {}).body || {}).p !== 'leopard') out.push('the leopard sweater does not start in leopard');
       ['clear-glasses', 'gold-hoops', 'gold-claw-clip', 'scarf', 'tote-bag', 'beanie'].forEach(id => SS.wear(G, 'sarah', id)); const ox = SS.outfitOf(G, 'sarah');
       if (!['glasses', 'ears', 'clip', 'scarf', 'bag', 'hat'].every(k => ox[k])) out.push('the extras do not each take their own slot');
