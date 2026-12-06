@@ -151,7 +151,7 @@ From PixelLab's own tool list (pixellab.ai/llms.txt and api.pixellab.ai/mcp/docs
 
 | Tool | What it does for us | Use it for | Saves |
 | --- | --- | --- | --- |
-| **Character equipment** (experimental): `create_character_state(paperdoll_base=true)`, `make_item`, `take_apart`, `fit_hair`, `recolour` | A bare body (underwear, barefoot, bald) plus clothing and hair items in slots (head, hair, top, bottoms, shoes and more), each drawn on every turn at once. `take_apart` splits a dressed character into a base and items. `fit_hair` redraws hair under a hat. Recolour and rename are free | Body bases (one charge for all turns: 10 up to 84 px, 15 to 112, 25 above). Sarah's and Keegan's approved outfits taken apart into items. Every hairstyle and clothing piece as an item. Caps over hair | ? Likely the biggest saving: one call per item for all views, instead of 5 separate inpaints. If an item costs about what a state does, hair and clothes drop from about 4,700 to about 3,200 |
+| **Character equipment** (experimental): `create_character_state(paperdoll_base=true)`, `make_item`, `take_apart`, `fit_hair`, `recolour` | A bare body (underwear, barefoot, bald) plus clothing and hair items in slots (head, hair, top, bottoms, shoes and more), each drawn on every turn at once. `take_apart` splits a dressed character into a base and items. `fit_hair` redraws hair under a hat. Recolour and rename are free | Body bases (one charge for all turns: 10 up to 84 px, 15 to 112, 25 above). Sarah's and Keegan's approved outfits taken apart into items. Every hairstyle and clothing piece as an item. Caps over hair | Free estimate (Dec 6): **7 gens per item, all turns** (on Sarah's 80 × 160 character). Two sizes per item (dress-up and map), so hair and clothes drop from about 4,700 to about 1,500 with redos |
 | **Animate character** (`animate_character`, with `directions`) | Moves on a character: template clips cost 1 gen per direction (up to about 92 px), custom skeleton poses 2 to 4 per direction. Cats are supported (`body_type="quadruped"`, cat). Pick only the directions we draw | Cat moves (walk, sit, loaf, nap, eat, play, flop). Walk steps and poses on the body bases, south and north only (the rest mirror) | Cats about 430 down to about 60. Poses about 530 down to about 300 |
 | **8-direction objects** (`create_8_direction_object`, `expand_object_to_8_directions`) | All turns of a piece in one charge (10 up to 84 px). Expand turns an approved one-direction piece into all turns | Furniture backs, and the lopsided pieces that need all 4 turns | Up to about 1,000 across the 100 floor pieces, if the backs hold up. Note: a reference image and a style image can't be used together here, so pass the approved front as the reference |
 | **Object states** (`create_object_state`) | A changed copy of a piece ("lit", "taller") grouped with it, 10 per state for every direction | The TV on, the fire lit, plant growth stages | About the same gens, but each state matches its piece exactly |
@@ -159,7 +159,24 @@ From PixelLab's own tool list (pixellab.ai/llms.txt and api.pixellab.ai/mcp/docs
 
 **Not worth it for us:** `dress_animation` (puts items onto a move). Dressing every outfit in every pose would bring back the combos that rule 2 avoids, so the code keeps coloring posed limbs from the outfit. It may still be worth it once, for Sarah's and Keegan's signature looks, if the free estimate is low. Isometric tiles (1 gen each) don't fit our flat, slanted wall and floor textures. There's no resize tool, so the map-size layers still need their own items.
 
-With these tools the whole redo could drop by about 2,000 to 3,000 gens, which may pull step 13 (the Creator) in before Dec 25. The people thread checks the equipment costs with the free estimate first.
+With these tools the whole redo drops by about 4,000 to 5,000 gens, so step 13 (the Creator) should fit before Dec 25. Already-approved layers (Sarah's Style base and starting outfits, PR #420) stay as they are; equipment is for new pieces, checked first on a paperdoll base of Sarah's character to be sure items line up with her approved layers.
+
+## Best practices (from PixelLab's docs, Dec 6)
+
+Every art thread follows these, to get the most out of each generation.
+
+1. **Quote before you spend.** Use `estimate=true` (equipment, states, animation) and the free Pro Flash cost and capability checks before any batch.
+2. **Cheapest tool for the job.** Items 7 per piece (all turns); template animation 1 per direction; Pro Flash inpaint 5 up to 96 px (inpaint v3 is 10); 8-direction objects and character states 10 up to 84 px.
+3. **Stay under the price steps.** Prices jump at 84 and 112 px (characters, objects), 96 and 208 px (Pro Flash) and 256 px (inpaint, priced by the whole canvas, not the mask, so crop the canvas to the area plus a little context). Non-square canvases are priced by shape: keep them wide, not tall, where it fits. At 64 px or less, a try set gives 16 tries.
+4. **Chain the references.** The approved PixelLab art is the reference; once a try is good, it becomes the reference for the next ones. Several style images that share the look beat one. Never use old code art as a style image.
+5. **Write prompts the way the model reads them.** Describe the subject in detail, keep action words simple ("walk", "sit"), use edit verbs (change, add, remove, replace), and use the negative description to block props, text and clutter. Say the view in words ("seen from the front, three-quarter top-down"), because the view settings are weak. Keep "comfy, cozy, cute" and "light neutral colors" in every piece prompt.
+6. **Seeds and recipes.** Save the seed in each recipe so a piece can be remade exactly; run different seeds side by side, up to 20 jobs at once.
+7. **Clean masks and layers.** Masks match the image size exactly and are pure black and white. Pro Flash inpaint can return only the new pixels on a transparent canvas, which is a ready-made layer. Use `context_image` to show the room around a piece.
+8. **Transparency.** Leave `no_background` unset to follow the input; set it off for walls and facades (it erased the bricks once).
+9. **Palette.** Pass the game palette (`palette`, `max_colors`) where a tool takes it (inpaint doesn't), and reduce colors after.
+10. **Animate small first.** Find a good pose with 2 frames, then fill in. Keep the head fixed ("always") so faces stay the same.
+11. **Fix, don't restart.** Make a rough fix by hand, then regenerate from it as the starting image, raising its strength as it gets close. Show one best pick when tries look alike.
+12. **Send images by link.** Use an image URL instead of pasted base64 for anything bigger than a tiny sprite, because base64 gets cut off.
 
 ## Saving generations
 
