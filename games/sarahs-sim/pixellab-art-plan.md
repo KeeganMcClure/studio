@@ -161,10 +161,31 @@ Status: **Approved** (Keegan said yes), **In progress** (tries made, waiting on 
 | Used so far (Dec 6, 5:47 AM UTC) | about 900 |
 | Left this month on Tier 3 | about 9,100 |
 
-Everything does not fit before the plan renews (about Jan 5, if it renews a month after the Dec 5 upgrade). The recommended fit is two phases, keeping the bible's "swap, don't break" rule so the game is always whole:
+Everything does not fit before the plan renews (about Jan 5, if it renews a month after the Dec 5 upgrade).
 
-- **Phase 1, before Dec 25 (about 6,900, leaving about 2,200 spare for redos):** what Sarah sees in her first weeks: batch 1 (Sarah, Keegan, their hair and ♥ clothes), batch 2 (cats), batch 4 (poses), batch 5 (all furniture), batch 6 (building, yard, street, title), with only the Christmas pieces from the Holiday tab.
-- **Phase 2, January (about 4,100):** batch 3 (neighbors, Creator bodies, head shapes, the other 19 hairstyles and 26 clothes), the other holidays, chore minigames and cooking. Until then those stay in code art, so Creator people and neighbors will look different from Sarah and Keegan for a few weeks.
+## Work order (Keegan, Dec 6)
+
+Keegan's call: get as much done before Dec 25 as possible, in order of importance. The art threads work straight down this list, each taking the steps in its own area, and keep going while generations last. Keep about **800 gens in reserve** for redos and fixes. Whatever isn't reached by Dec 25 keeps its code art (the bible's "swap, don't break" rule) and carries on in January. The batches above still say what each piece is; this list says when.
+
+| # | What | Thread | Gens | Running total (with ~900 used) |
+| --- | --- | --- | --- | --- |
+| 1 | What she sees on Christmas morning: the first-open gift, every piece in the Philly home, and its wallpapers, floors, doors and windows | Furniture, walls | 1,300 | 2,200 |
+| 2 | Sarah and Keegan: body bases, heads, the hair and outfits they start in, walk steps | People | 670 | 2,870 |
+| 3 | Louie and Ralph, with their moves | People | 560 | 3,430 |
+| 4 | Christmas: the 9 Christmas pieces, the Christmas pajamas, ugly sweater and Santa hat, the title's Christmas lights | Furniture, people, walls | 250 | 3,680 |
+| 5 | Everyday poses: sitting, sleeping, hug and kiss, eating, cat care, Keegan's idle life | People | 530 | 4,210 |
+| 6 | The rest of the indoor catalog (Christmas holiday pieces already done) | Furniture | 1,500 | 5,710 |
+| 7 | Sarah's other hairstyles and the rest of the ♥ clothes | People | 1,500 | 7,210 |
+| 8 | Yard and garden: ground, beds, fences, yard decor, greenhouse, the 27 plants | Walls and yard, furniture | 730 | 7,940 |
+| 9 | The rest of the building pieces: other papers, floors, doors, windows, stairs | Walls and yard | 250 | 8,190 |
+| 10 | The street: neighbor homes, lots, the park; Dot, Marco, Jules, Theo, Priya and Biscuit, with face boxes | Walls and yard, people | 520 | 8,710 |
+| | *Reserve for redos* | | 800 | 9,510 |
+| 11 | Cooking | Furniture | 220 | after renewal |
+| 12 | Chore minigames | Walls and yard | 290 | after renewal |
+| 13 | The Creator: other bodies, head shapes, the 19 other hairstyles and beards, the other 26 clothes | People | 3,410 | after renewal |
+| 14 | The other holidays, title seasons and the cover | Furniture, walls | 280 | after renewal |
+
+Steps 1 to 10 should land before Dec 25 if the small-piece sheets work. If redos run high, the line moves up the list; if gens are left, threads keep going into 11 and down. Creator people and anything after the line stay in code art until their step lands, so for a while they'll look different from Sarah and Keegan.
 
 ## Where the running threads should change course
 
