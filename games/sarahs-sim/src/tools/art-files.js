@@ -25,7 +25,9 @@ function gameId(id) { return ALIAS[id] || (/^home-/.test(id) ? 'street-' + id.sl
 // the art list as the game reads it: { gameId: entry }. An entry already listed under the game's own id wins over an alias.
 function readList(file) {
   const fs = require('fs'); if (!fs.existsSync(file)) return null;
-  const raw = JSON.parse(fs.readFileSync(file, 'utf8')), out = {};
+  const text = fs.readFileSync(file, 'utf8'), raw = JSON.parse(text), out = {}, seen = {};
+  // JSON.parse keeps only the last of two entries with the same id, so a repeat would hide a picture without a word
+  (text.match(/^  "[^"]+": /gm) || []).forEach(k => { if (seen[k]) throw new Error(file + ' lists ' + k.trim().slice(0, -1) + ' twice'); seen[k] = 1; });
   Object.keys(raw).forEach(id => { const g = gameId(id); if (g === id) out[id] = raw[id]; });
   Object.keys(raw).forEach(id => { const g = gameId(id); if (g !== id && !out[g]) out[g] = Object.assign({}, raw[id], { file: raw[id].file || id, delivered: id }); });
   return out;

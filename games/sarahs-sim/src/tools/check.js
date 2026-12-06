@@ -182,7 +182,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     // their real things keep their own colors (Keegan, Dec 6), and each must stay one look
     const real = await page.evaluate(() => SS.CATALOG.filter(d => d.real).map(d => d.id + ':' + d.swatches.length + ':' + d.parts.length));
     real.forEach(r => { const [id, sw, parts] = r.split(':'); if (sw !== '1' || parts !== '0') bad.push(id + ' is one of their real things, so it keeps one look with nothing to paint'); });
-    const REAL = ['cat-tapestry', 'digital-piano', 'garden-gnome'];   // the tapestry, and from Dec 6's photos the piano and the gnome
+    const REAL = ['cat-tapestry', 'digital-piano', 'garden-gnome', 'fairy-stump', 'garden-goose'];   // the tapestry, and from Dec 6's photos the piano, the gnome, the fairy stump and the goose
     if (real.map(r => r.split(':')[0]).sort().join() !== REAL.slice().sort().join()) bad.push('real things with their own colors: ' + real.join(', ') + ' (only ' + REAL.join(', ') + ' so far)');
     Object.keys(want).forEach(t => { if (tabs[t] !== want[t]) bad.push(`the ${t} tab has ${tabs[t] || 0} pieces, the starting list has ${want[t]}`); });
     report('part F: the furnished Philly home on 3 floors, the cats and the two of them, everything reachable', bad.concat(errors));
@@ -786,7 +786,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       // from the stove's bubble
       const opened = await page.evaluate(() => { const G = SSG, st = G.W.pieces.find(p => p.id === 'stove'); const a = SS.ACTIONS.stove.find(x => x.fx === 'cook'); G.bubble = { target: { piece: st }, actions: [a], cur: 0, tip: [100, 100], title: 'STOVE' }; G.doBubble(0); return G.menu && G.menu.kind === 'cook'; });
       if (!opened) bad.push(w + ' x ' + h + ': Cook on the stove does not open the Cooking screen');
-      for (let dish = 0; dish < 9; dish++) {
+      for (let dish = 0; dish < await page.evaluate(() => SS.DISHES.length); dish++) {
         await page.evaluate(d => { SSG.menu = null; SS.openCooking(SSG, d); }, dish);
         await page.keyboard.press('z');   // COOK
         let ok = false;
@@ -823,7 +823,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       if (!cookBtn) bad.push(w + ' x ' + h + ': the stove\'s piece tray in Sandbox has no Cook');
       bad.push(...errors.map(e => w + ' x ' + h + ': ' + e)); await ctx.close();
     }
-    report('cooking (spec 006 E): the nine dishes play to the end by buttons at 375 x 667 and 320 x 480, moments, serve, eating fills both, Sandbox', bad);
+    report('cooking (spec 006 E): the nineteen dishes play to the end by buttons at 375 x 667 and 320 x 480, moments, serve, eating fills both, Sandbox', bad);
   }
 
   // ---------- 6g. coins, the shop and gigs (spec 006, part F) ----------

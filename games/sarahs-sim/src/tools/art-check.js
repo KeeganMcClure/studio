@@ -20,7 +20,7 @@ const { artFiles, readList } = require('./art-files.js');
 const ROOT = path.join(__dirname, '..');
 const ART = path.join(ROOT, '..', 'assets', 'pixellab');
 const url = 'file://' + path.join(ROOT, 'dist', 'index.html');
-const KINDS = ['piece', 'prop', 'texture', 'door', 'window', 'stair', 'body', 'head', 'hair', 'cloth', 'pose', 'cat', 'cat-extra', 'figure', 'face-box', 'plant', 'scene'];
+const KINDS = ['piece', 'prop', 'texture', 'door', 'window', 'stair', 'body', 'head', 'hair', 'cloth', 'pose', 'cat', 'cat-extra', 'figure', 'face-box', 'plant', 'scene', 'minigame'];   // minigame: the cooking pictures (Dec 6), drawn as delivered
 
 let failed = 0;
 const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${name}`); bad.forEach(p => console.log('     - ' + p)); failed += bad.length; };
@@ -161,7 +161,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       });
       const tv = SS.artTurn(StudioArt.entry(id), rot);
       const ev = StudioArt.entry(id).views, one = ev.indexOf('one') >= 0 && ev.indexOf('front') < 0;
-      if (one ? tv.view !== 'one' || tv.flip !== (rot % 2 === 1) : ev.indexOf('right') < 0 && tv.view !== ['front', 'back', 'back', 'front'][(rot + (StudioArt.entry(id).shift || 0)) % 4]) bad.push(`${id} turn ${rot}: uses ${tv.view}${tv.flip ? ' flipped' : ''}`);
+      if (one ? tv.view !== 'one' || tv.flip !== ((rot + (StudioArt.entry(id).shift || 0)) % 2 === 1) : ev.indexOf('right') < 0 && tv.view !== ['front', 'back', 'back', 'front'][(rot + (StudioArt.entry(id).shift || 0)) % 4]) bad.push(`${id} turn ${rot}: uses ${tv.view}${tv.flip ? ' flipped' : ''}`);
       fab.forEach(part => pats.forEach(name => {
         const plain = AC.sprite({ id, sw: 0 }, rot, false), pp = {}; pp[part] = name;
         const pat = AC.sprite({ id, sw: 0, pats: pp }, rot, false);
@@ -269,6 +269,8 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         ['sarah', 'keegan'].forEach(who => { if (e.bodies.indexOf(who) < 0 && d.only !== (who === 'sarah' ? 'keegan' : 'sarah')) out.list.push(id + ': drawn without the ' + who + ' body, but the game lets ' + who + ' wear it'); });
       });
       out.n = A.ids().length;
+      // cooking goes over whole (spec 012): say what keeps it in code
+      if (SS.cookArtMissing && A.ids().some(id => A.list[id].kind === 'minigame' && A.has(id, 'one'))) { const miss = SS.cookArtMissing(); if (miss.length) out.info.push('cooking stays code until these have pictures: ' + miss.slice(0, 6).join('; ') + (miss.length > 6 ? ' (and ' + (miss.length - 6) + ' more)' : '')); }
       if (A.ids().some(id => /^(body|head|hair|cloth)$/.test(A.list[id].kind)) && !SS.artPersonOverlay) out.info.push('people pictures are listed, but the code face and print overlay is not built yet: people still draw in code');
       return out;
     }, RECOLOR.toString());

@@ -32,6 +32,9 @@
   // set and the redone Philly pieces that turn, and the indoor decor. Pieces still waiting on props, effects or lit pictures stay
   // code (changelog, Dec 6)
   SS.ART_ON = SS.ART_ON.concat(['balloon-bunch', 'bathroom-sink', 'birthday-cake', 'blackout-curtains', 'book-stack', 'braided-rug', 'cat-art-wall', 'christmas-wreath', 'cloud-rug', 'cookies-and-milk', 'cork-board', 'cozy-throw', 'curtains', 'dining-chair', 'fruit-bowl', 'gallery-rail', 'gallery-set', 'gift-stack', 'globe', 'green-balloons', 'herb-rail', 'knit-throw', 'little-flags', 'love-frame', 'macrame-hanging', 'matching-mugs', 'mood-board', 'open-shelves', 'ornament-bowl', 'ornament-shelf', 'photo-wall', 'picture-frame', 'poinsettia', 'rose-bouquet', 'runner', 'shamrock-pot', 'splatter-rug', 'stockings', 'studio-sign', 'throw-pillow', 'toilet', 'tulip-pot', 'vase-daffodils', 'vase-mums', 'vase-poinsettia', 'vase-roses', 'vase-sunflowers', 'vase-tulips', 'wardrobe', 'title-street']);
+  // Dec 6, step 1: six of the seven pieces from the couple's photos (the ring lamp waits for the lamp glow) and
+  // the holiday decor from studio PR #445, which shows with its holiday set (party streamers, paper bats and the gift stay code)
+  SS.ART_ON = SS.ART_ON.concat(['crochet-bouquet', 'egg-chair', 'fairy-stump', 'garden-goose', 'gothic-mirror', 'pet-stairs', 'autumn-garland', 'harvest-centerpiece', 'heart-garland', 'sparkling-cider']);
   // Dec 6, step 7: the summer porch touches from studio PR #446, over the title street (and Sarah's house on the street, once
   // the street's houses switch on)
   SS.ART_ON = SS.ART_ON.concat(['porch-lemon-wreath', 'porch-sunflowers', 'street-porch-lemon-wreath', 'street-porch-sunflowers', 'wildflower', 'leaves']);
