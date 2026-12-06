@@ -11230,5 +11230,1926 @@
         40
       ]
     }
+  },
+  "alfredo-sauce": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        10,
+        36
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "beef-raw": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        15,
+        27
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "beef-seared": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        16,
+        27
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "black-beans": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        14,
+        24
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "bread": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        13,
+        28
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "broccolini": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        14,
+        31
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "burger-bun": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        15,
+        27
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "butter": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        11,
+        21
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "butter-chicken-sauce": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        14,
+        26
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "butter-stick": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        18,
+        28
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "carrot": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        17,
+        33
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "carrot-coins": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        14,
+        25
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "cast-iron-pan": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        26,
+        42
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking kitchen piece (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "chef-knife": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        23,
+        42
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking kitchen piece (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "chicken-cooked": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        16,
+        27
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "chicken-marinade": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        15,
+        26
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "chicken-raw": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        16,
+        27
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "chicken-sausage": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        15,
+        30
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "chicken-thighs-raw": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        15,
+        30
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "chili-powder": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        9,
+        32
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "chili-spices": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        14,
+        26
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "chorizo": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        15,
+        24
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "coleslaw": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        15,
+        26
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "corn-cob": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        16,
+        34
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "corn-kernels": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        14,
+        25
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "cornbread-pan": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        29,
+        45
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking kitchen piece (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "cotija": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        15,
+        27
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "cream": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        14,
+        26
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "crema": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        13,
+        24
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "crushed-tomatoes": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        11,
+        33
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "curry-roux": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        17,
+        26
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "cutting-board": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        26,
+        39
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking kitchen piece (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "dish-beef": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        28,
+        43
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking plated dish (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "dish-burritos": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        25,
+        38
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking plated dish (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "dish-butter-chicken": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        25,
+        42
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking plated dish (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "dish-chili-cornbread": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        26,
+        46
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking plated dish (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "dish-eggs": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        25,
+        37
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking plated dish (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "dish-elote": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        18,
+        39
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking plated dish (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "dish-fried-chicken-sandwiches": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        27,
+        41
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking plated dish (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "dish-japanese-curry": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        26,
+        39
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking plated dish (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "dish-lasagna-soup": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        25,
+        39
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking plated dish (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "dish-marry-me-pasta": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        25,
+        42
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking plated dish (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "dish-nachos": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        28,
+        42
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking plated dish (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "dish-pot-pie": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        25,
+        41
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking plated dish (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "dish-ravioli": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        25,
+        37
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking plated dish (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "dish-sandwiches": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        25,
+        39
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking plated dish (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "dish-shawarma-alfredo": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        25,
+        40
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking plated dish (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "dish-sloppy-joe-skillet": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        30,
+        45
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking plated dish (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "dish-spaghetti": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        25,
+        37
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking plated dish (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "dish-subs": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        25,
+        39
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking plated dish (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "dish-tacos": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        25,
+        38
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking plated dish (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "english-muffin": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        17,
+        24
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "flour-bag": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        15,
+        33
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "flour-bowl": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        23,
+        39
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking kitchen piece (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "fried-egg": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        15,
+        25
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "garam-masala": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        10,
+        32
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "garlic": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        11,
+        26
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "ginger": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        14,
+        26
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "grated-cheese": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        15,
+        23
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "green-peas": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        14,
+        23
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "green-salsa": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        13,
+        23
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "ground-beef-browned": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        14,
+        26
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "ground-beef-raw": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        15,
+        26
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "hashbrown": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        16,
+        26
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "herb-bunch": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        16,
+        33
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "herb-pot": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        17,
+        46
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking kitchen piece (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "hoagie-roll": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        16,
+        33
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "italian-sausage": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        16,
+        31
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "kidney-beans": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        15,
+        24
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "lasagna-noodles": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        18,
+        31
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "lime-wedge": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        11,
+        22
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "meatball": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        10,
+        20
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "mixed-veggies": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        16,
+        27
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "mozzarella": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        18,
+        27
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "onion": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        12,
+        30
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "pantry-jars": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        29,
+        38
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking kitchen piece (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "parmesan": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        14,
+        29
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "penne": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        15,
+        29
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "pepper-grinder": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        7,
+        30
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "peppers-and-onion": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        16,
+        29
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "pickle-slices": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        14,
+        28
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "pickles-jar": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        15,
+        49
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking kitchen piece (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "pie-crust": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        18,
+        30
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "potato": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        14,
+        24
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "potato-cubes": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        15,
+        29
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "provolone": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        15,
+        25
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "ravioli": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        12,
+        25
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "raw-egg": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        8,
+        21
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "red-pepper": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        12,
+        31
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "red-salsa": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        13,
+        22
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "rice-bowl": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        14,
+        32
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "ricotta": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        14,
+        26
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "rigatoni": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        16,
+        29
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "sauce-cup": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        10,
+        22
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "sausage-patty": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        13,
+        20
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "shallot": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        11,
+        29
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "shawarma-chicken": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        17,
+        30
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "shredded-cheese": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        15,
+        23
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "sloppy-joe-sauce": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        15,
+        26
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "soup-pot": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        27,
+        44
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking kitchen piece (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "sour-cream": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        15,
+        20
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "soy-honey-sauce": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        8,
+        34
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "spaghetti": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        16,
+        26
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "sun-dried-tomatoes": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        15,
+        26
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "toast": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        14,
+        29
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "tomato": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        11,
+        24
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "tortilla": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        16,
+        29
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "tortilla-chips": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        15,
+        28
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "utensil-rail": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        27,
+        42
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking kitchen piece (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "whisked-egg": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        15,
+        33
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "white-rice": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        14,
+        22
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "yellow-onion": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        12,
+        31
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "yogurt": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        14,
+        26
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
   }
 }

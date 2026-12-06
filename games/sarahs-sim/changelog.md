@@ -2,6 +2,28 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 6, 2026: ten more dishes from Keegan's cookbook (spec 006, part E, Dev)
+
+Cooking now has all nineteen of Keegan's dishes, from the bible's Cooking table (Dec 6).
+
+### What was built
+
+- **The ten new dishes:** shawarma chicken rigatoni alfredo, fried chicken sandwiches, elote cups, chicken pot pie, chili and cornbread, lasagna soup, sloppy joe potato skillet, Japanese curry, marry me chicken pasta and butter chicken. Each has its ingredients and four steps from the bible.
+- **Each step plays the game its verb calls for** (spec 006, part E): for example "Brine the chicken" stirs, "Batter it twice" stacks, "Cut it off the cob" chops and "Melt in the roux" holds.
+- **Garden veggies:** an onion, peppers or tomatoes from her garden stand in for store-bought ones in the pot pie, chili, sloppy joe skillet and curry, with the garden sparkle.
+- **The first time she makes each one** adds its moment to the memory book's Kitchen chapter (20 Kitchen moments now).
+- **The recipe card grows to fit.** The new dishes have up to 9 ingredients, and a long one ("Pickle juice and buttermilk brine") wraps onto a second line. Checked at 375 × 667 and 320 × 480.
+- **Each new dish has its own plate drawing** in code: pasta in cream sauce, the elote cups, a pot pie crust, a bowl of soup or chili with cornbread, curry or butter chicken with rice, and the sloppy joe skillet in its pan.
+- **The cooking pictures (#440 and the first set) are in the art list:** 113 pictures (19 plated dishes, 10 kitchen pieces and the ingredients), mapped to each dish's ingredients and steps. `extras/` stays unused.
+
+### What's left
+
+- **The cooking screen stays code.** It switches to pictures whole, and three ingredients have no usable picture: broth (pot pie and lasagna soup) and milk (pot pie). Their only pictures are the cartons with made-up lettering, which the game never uses. The art check lists what's missing. Once there are pictures for broth and milk, the screen can switch over.
+
+### Changes from the spec
+
+- None.
+
 ## Dec 6, 2026: four of their real things from Keegan's photos join the catalog (Dev)
 
 The furniture art thread drew four pieces from the couple's photos (#431). Each one needed a catalog entry before it could be placed. Keegan left the names, tabs and prices to me.

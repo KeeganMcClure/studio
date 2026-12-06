@@ -57,7 +57,8 @@ In build priority order. Everything is aimed at Dec 25, 2026. Challenges mode is
   Done Nov 25: nine dishes, in Play, Cooking.
 - [x] More recipes: one more look at Keegan's Recipe Cards doc for dishes to add, before the cooking spec (Keegan, Nov 25).
   Done Dec 6: ten more dishes from Keegan's cookbook, in Play, Cooking (19 in all).
-- [ ] Ten more dishes (Keegan, Dec 6): the Developer adds the ten Dec 6 dishes to the cooking minigame, from `specs/006-life-mode.md` part E, with their PixelLab pictures.
+- [x] Ten more dishes (Keegan, Dec 6): the Developer adds the ten Dec 6 dishes to the cooking minigame, from `specs/006-life-mode.md` part E, with their PixelLab pictures.
+  Done Dec 6: all nineteen dishes play, with their Kitchen moments. The pictures are in the art list; cooking switches to them once broth and milk have pictures.
 - [ ] Bong reference: Keegan sends a photo of his bong, drawn for the reference sheet with their other real things.
 - [ ] Real people: Keegan sends the list of friends and family to draw in as visitors, with a photo or a few notes on each. They join the reference sheet. (Nov 25: family listed in the private project files; friends and the photos or notes still to come.)
 - [ ] A real friend's story (Keegan, Dec 6): the Developer adds story rows for real people and the Curiosity cabinet set, from `specs/008-visitors-and-neighborhood.md` part D, with a placeholder friend in `private.example.js`. The real friend's row is in the private project files and goes in at the final build. The friend's figure comes from the people art.

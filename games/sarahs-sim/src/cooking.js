@@ -1,6 +1,6 @@
 // Sarah's Sim: Cooking (spec 006, part E; bible, Play, Cooking; mockups/cooking-v1).
 //   She taps the stove or the fridge and picks Cook, or taps Keegan and picks Cook together. The recipe card shows one of Keegan's
-//   nine dishes: what goes in, and its steps with how each one plays; swipe (or the arrows, or the D-pad) for the others.
+//   nineteen dishes: what goes in, and its steps with how each one plays; swipe (or the arrows, or the D-pad) for the others.
 //   Each step is one short one-thumb game at the counter, with Keegan beside her doing the other half:
 //     hold  - hold on the pan and let go when the gauge says Just right (with buttons: A starts the heat, A again stops it)
 //     stir  - circle a finger round the pan, three times round (or tap A)
@@ -12,7 +12,7 @@
 //   Cooking pays no coins and store-bought things are always in the pantry, so nothing ever limits what she can cook.
 //   Garden veggies (spec 005) stand in for store-bought ones once the garden is built: SS.pantryHas tells.
 (function () {
-  // ---------- Keegan's nine dishes (bible, Play, Cooking) ----------
+  // ---------- Keegan's nineteen dishes (bible, Play, Cooking) ----------
   var D = [
     { id: 'burritos', name: 'Bean burritos', in: ['Tortillas', 'Beans', 'Rice', 'Cheese', 'Salsa'], steps: [['Warm the beans', 'hold'], ['Warm the tortillas', 'hold'], ['Fill', 'stack'], ['Roll', 'stack']], bits: ['#8a4f3a', '#fff6ea', '#ffcf4a', '#d2363c'], k: 'Grating the cheese' },
     { id: 'spaghetti', name: 'Spaghetti and meatballs', in: ['Spaghetti', 'Meatballs', 'Marinara', 'Parmesan'], steps: [['Boil the pasta', 'stir'], ['Simmer the meatballs in sauce', 'stir'], ['Plate', 'stack'], ['Cheese on top', 'stack']], bits: ['#f3d38a', '#b8402e', '#7a4430', '#fff6ea'], k: 'Making the sauce' },
@@ -22,9 +22,59 @@
     { id: 'sandwiches', name: 'Breakfast sandwiches', in: ['Eggs', 'Sausage', 'Cheese', 'Hashbrowns', 'English muffin'], steps: [['Crisp the hashbrowns', 'hold'], ['Brown the sausage', 'hold'], ['Fry the eggs', 'hold'], ['Stack', 'stack']], bits: ['#e2a840', '#7a4430', '#fffaf0', '#ffc531'], k: 'Toasting the muffins' },
     { id: 'subs', name: 'Meatball subs', in: ['Meatballs', 'Marinara', 'Rolls', 'Provolone'], steps: [['Simmer', 'stir'], ['Toast the rolls', 'hold'], ['Load', 'stack'], ['Melt', 'hold']], bits: ['#7a4430', '#b8402e', '#e2b07e', '#fff1c4'], k: 'Warming the sauce' },
     { id: 'ravioli', name: 'Ravioli with chicken sausage', in: ['Ravioli', 'Chicken sausage', 'Red and white sauce'], steps: [['Brown the sausage', 'hold'], ['Boil the ravioli', 'stir'], ['Mix the sauces', 'stir'], ['Fold', 'stir']], bits: ['#f3d38a', '#c86a4a', '#f6e3d0', '#b8402e'], k: 'Mixing the sauces' },
-    { id: 'tacos', name: 'Chorizo breakfast tacos', in: ['Chorizo', 'Eggs', 'Hashbrowns', 'Tortillas', 'Green salsa'], veg: [], steps: [['Crisp the hashbrowns', 'hold'], ['Cook the chorizo', 'hold'], ['Scramble', 'stir'], ['Fill', 'stack']], bits: ['#b8402e', '#ffd56b', '#e2a840', '#7fae4a', '#fff6ea'], k: 'Warming the tortillas' }
+    { id: 'tacos', name: 'Chorizo breakfast tacos', in: ['Chorizo', 'Eggs', 'Hashbrowns', 'Tortillas', 'Green salsa'], veg: [], steps: [['Crisp the hashbrowns', 'hold'], ['Cook the chorizo', 'hold'], ['Scramble', 'stir'], ['Fill', 'stack']], bits: ['#b8402e', '#ffd56b', '#e2a840', '#7fae4a', '#fff6ea'], k: 'Warming the tortillas' },
+    // the ten from Keegan's cookbook (Keegan, Dec 6; bible, Cooking, More dishes). Each step's game follows its verb (spec 006,
+    // part E): chop, slice, dice, cut -> chop; simmer, boil, stir, mix, toss, marinate, brine, make a sauce -> stir;
+    // sear, brown, fry, crisp, char, bake, melt, toast -> hold; fill, layer, plate, build, top, dollop, batter, break in, stack -> stack
+    { id: 'shawarma-alfredo', name: 'Shawarma chicken rigatoni alfredo', in: ['Shawarma chicken', 'Rigatoni', 'Alfredo sauce', 'Butter'], steps: [['Sear the chicken', 'hold'], ['Boil the rigatoni', 'stir'], ['Stir in the alfredo and butter', 'stir'], ['Plate', 'stack']], bits: ['#c8843a', '#f3d38a', '#fff1d6', '#e8a050'], k: 'Grating the cheese' },
+    { id: 'fried-chicken-sandwiches', name: 'Fried chicken sandwiches', in: ['Chicken thighs', 'Pickle juice and buttermilk brine', 'Seasoned flour', 'Buns', 'Pickles', 'Slaw', 'Sauce'], steps: [['Brine the chicken', 'stir'], ['Batter it twice', 'stack'], ['Fry', 'hold'], ['Build the sandwich', 'stack']], bits: ['#d9953a', '#f3e6c4', '#7fae4a', '#e2b07e'], k: 'Making the slaw' },
+    { id: 'elote', name: 'Elote cups (esquites)', in: ['Corn', 'Mayo and crema', 'Cotija', 'Chili powder', 'Lime'], steps: [['Char the corn', 'hold'], ['Cut it off the cob', 'chop'], ['Stir in the crema', 'stir'], ['Top with cotija, chili and lime', 'stack']], bits: ['#f3cf4a', '#fff6ea', '#d2363c', '#8fc45a'], k: 'Cutting the limes' },
+    { id: 'pot-pie', name: 'Chicken pot pie', in: ['Chicken', 'Mixed veggies', 'Onion', 'Butter', 'Flour', 'Broth', 'Milk', 'Pie crust'], veg: ['Onion'], steps: [['Chop the onion', 'chop'], ['Make the gravy', 'stir'], ['Fill the dish', 'stack'], ['Bake the crust', 'hold']], bits: ['#f0d8b0', '#7fae4a', '#e8a050', '#fff1d6'], k: 'Rolling the crust' },
+    { id: 'chili-cornbread', name: 'Chili and cornbread', in: ['Ground beef', 'Beans', 'Tomatoes', 'Onion', 'Peppers', 'Chili spices', 'Cornbread'], veg: ['Tomatoes', 'Onion', 'Peppers'], steps: [['Chop', 'chop'], ['Brown the beef', 'hold'], ['Simmer the chili', 'stir'], ['Bake the cornbread', 'hold']], bits: ['#9c3a2a', '#7a4430', '#d2363c', '#e7bb4f'], k: 'Mixing the cornbread' },
+    { id: 'lasagna-soup', name: 'Lasagna soup', in: ['Italian sausage', 'Lasagna noodles', 'Marinara', 'Broth', 'Ricotta', 'Mozzarella'], steps: [['Brown the sausage', 'hold'], ['Simmer the broth', 'stir'], ['Break in the noodles', 'stack'], ['Dollop the cheese', 'stack']], bits: ['#b8402e', '#f3d38a', '#fff6ea', '#7a4430'], k: 'Stirring the ricotta' },
+    { id: 'sloppy-joe-skillet', name: 'Sloppy joe potato skillet', in: ['Ground beef', 'Potatoes', 'Onion', 'Peppers', 'Sloppy joe sauce', 'Cheese'], veg: ['Onion', 'Peppers'], steps: [['Dice the potatoes', 'chop'], ['Crisp them', 'hold'], ['Stir in the beef and sauce', 'stir'], ['Melt the cheese', 'hold']], bits: ['#e2a840', '#9c3a2a', '#d2363c', '#ffd56b'], k: 'Cutting the peppers' },
+    { id: 'japanese-curry', name: 'Japanese curry', in: ['Curry roux', 'Chicken', 'Potatoes', 'Carrots', 'Onion', 'Rice'], veg: ['Onion'], steps: [['Chop the veggies', 'chop'], ['Brown the chicken', 'hold'], ['Melt in the roux', 'hold'], ['Plate with rice', 'stack']], bits: ['#a8682a', '#f08a3a', '#f3d38a', '#fff6ea'], k: 'Making the rice' },
+    { id: 'marry-me-pasta', name: 'Marry me chicken pasta', in: ['Chicken', 'Pasta', 'Sun-dried tomatoes', 'Garlic', 'Cream', 'Parmesan'], steps: [['Sear the chicken', 'hold'], ['Boil the pasta', 'stir'], ['Make the cream sauce', 'stir'], ['Toss', 'stir']], bits: ['#e8b060', '#f3d38a', '#b8402e', '#fff1d6'], k: 'Mincing the garlic' },
+    { id: 'butter-chicken', name: 'Butter chicken', in: ['Chicken thighs', 'Yogurt', 'Garam masala', 'Tomato sauce', 'Butter', 'Cream', 'Garlic', 'Ginger', 'Rice'], steps: [['Marinate', 'stir'], ['Sear', 'hold'], ['Simmer in the sauce', 'stir'], ['Plate with rice', 'stack']], bits: ['#e07a3a', '#f3b060', '#fff6ea', '#c8843a'], k: 'Making the rice' }
   ];
   SS.DISHES = D;
+  // ---------- the PixelLab pictures for cooking (assets/pixellab/minigames/README.md) ----------
+  // Cooking switches to pictures whole (spec 012): only once every dish, every ingredient and every step's kitchen piece has
+  // one. Until then the whole screen stays code. An ingredient with null has no picture yet: broth and milk were only drawn
+  // as cartons with made-up lettering, which the game never uses (Keegan, Dec 6).
+  var INGR = {
+    burritos: { 'Tortillas': 'tortilla', 'Beans': 'black-beans', 'Rice': 'white-rice', 'Cheese': 'shredded-cheese', 'Salsa': 'red-salsa' },
+    spaghetti: { 'Spaghetti': 'spaghetti', 'Meatballs': 'meatball', 'Marinara': 'tomato', 'Parmesan': 'parmesan' },
+    eggs: { 'Eggs': 'raw-egg', 'Bread': 'bread', 'Butter': 'butter', 'Pepper': 'pepper-grinder' },
+    beef: { 'Thin-sliced beef': 'beef-raw', 'Broccolini': 'broccolini', 'Shallots': 'shallot', 'Soy-honey sauce': 'soy-honey-sauce', 'Rice': 'white-rice' },
+    nachos: { 'Chips': 'tortilla-chips', 'Chicken': 'chicken-raw', 'Peppers and onion': 'peppers-and-onion', 'Beans': 'black-beans', 'Cheese': 'shredded-cheese', 'Salsa': 'red-salsa' },
+    sandwiches: { 'Eggs': 'fried-egg', 'Sausage': 'sausage-patty', 'Cheese': 'shredded-cheese', 'Hashbrowns': 'hashbrown', 'English muffin': 'english-muffin' },
+    subs: { 'Meatballs': 'meatball', 'Marinara': 'red-salsa', 'Rolls': 'hoagie-roll', 'Provolone': 'provolone' },
+    ravioli: { 'Ravioli': 'ravioli', 'Chicken sausage': 'chicken-sausage', 'Red and white sauce': 'red-salsa' },
+    tacos: { 'Chorizo': 'chorizo', 'Eggs': 'fried-egg', 'Hashbrowns': 'hashbrown', 'Tortillas': 'tortilla', 'Green salsa': 'green-salsa' },
+    'shawarma-alfredo': { 'Shawarma chicken': 'shawarma-chicken', 'Rigatoni': 'rigatoni', 'Alfredo sauce': 'alfredo-sauce', 'Butter': 'butter-stick' },
+    'fried-chicken-sandwiches': { 'Chicken thighs': 'chicken-thighs-raw', 'Pickle juice and buttermilk brine': 'pickles-jar', 'Seasoned flour': 'flour-bowl', 'Buns': 'burger-bun', 'Pickles': 'pickle-slices', 'Slaw': 'coleslaw', 'Sauce': 'sauce-cup' },
+    elote: { 'Corn': 'corn-cob', 'Mayo and crema': 'crema', 'Cotija': 'cotija', 'Chili powder': 'chili-powder', 'Lime': 'lime-wedge' },
+    'pot-pie': { 'Chicken': 'chicken-cooked', 'Mixed veggies': 'mixed-veggies', 'Onion': 'yellow-onion', 'Butter': 'butter-stick', 'Flour': 'flour-bag', 'Broth': null, 'Milk': null, 'Pie crust': 'pie-crust' },
+    'chili-cornbread': { 'Ground beef': 'ground-beef-raw', 'Beans': 'kidney-beans', 'Tomatoes': 'crushed-tomatoes', 'Onion': 'yellow-onion', 'Peppers': 'red-pepper', 'Chili spices': 'chili-spices', 'Cornbread': 'cornbread-pan' },
+    'lasagna-soup': { 'Italian sausage': 'italian-sausage', 'Lasagna noodles': 'lasagna-noodles', 'Marinara': 'crushed-tomatoes', 'Broth': null, 'Ricotta': 'ricotta', 'Mozzarella': 'mozzarella' },
+    'sloppy-joe-skillet': { 'Ground beef': 'ground-beef-browned', 'Potatoes': 'potato', 'Onion': 'yellow-onion', 'Peppers': 'red-pepper', 'Sloppy joe sauce': 'sloppy-joe-sauce', 'Cheese': 'shredded-cheese' },
+    'japanese-curry': { 'Curry roux': 'curry-roux', 'Chicken': 'chicken-raw', 'Potatoes': 'potato-cubes', 'Carrots': 'carrot', 'Onion': 'yellow-onion', 'Rice': 'rice-bowl' },
+    'marry-me-pasta': { 'Chicken': 'chicken-raw', 'Pasta': 'penne', 'Sun-dried tomatoes': 'sun-dried-tomatoes', 'Garlic': 'garlic', 'Cream': 'cream', 'Parmesan': 'parmesan' },
+    'butter-chicken': { 'Chicken thighs': 'chicken-thighs-raw', 'Yogurt': 'yogurt', 'Garam masala': 'garam-masala', 'Tomato sauce': 'butter-chicken-sauce', 'Butter': 'butter-stick', 'Cream': 'cream', 'Garlic': 'garlic', 'Ginger': 'ginger', 'Rice': 'rice-bowl' }
+  };
+  var STEP_ART = { hold: ['cast-iron-pan'], stir: ['cast-iron-pan'], chop: ['cutting-board', 'chef-knife'], stack: ['cutting-board'] };
+  SS.COOK_INGR = INGR;
+  // what still keeps cooking in code: [] once every dish, ingredient and step has a picture that's switched on
+  SS.cookArtMissing = function () {
+    var A = window.StudioArt, has = function (id) { return !!(A && A.has && A.has(id, 'one')); }, out = [];
+    D.forEach(function (d) {
+      if (!has('dish-' + d.id)) out.push(d.name + ': the plated dish');
+      d.in.forEach(function (g) { var id = (INGR[d.id] || {})[g]; if (!id || !has(id)) out.push(d.name + ': ' + g); });
+      d.steps.forEach(function (st) { (STEP_ART[st[1]] || []).forEach(function (id) { if (!has(id)) out.push(d.name + ': ' + st[0] + ' (' + id + ')'); }); });
+    });
+    return out;
+  };
   // the garden's pantry (spec 005): until it's built, nothing comes from the garden
   SS.pantryHas = SS.pantryHas || function () { return false; };
 
@@ -98,10 +148,10 @@
     c.fillStyle = '#efe0f0'; c.beginPath(); c.ellipse(x + 18, y, 10, 6, 0, Math.PI, 0); c.fill();
     var kb = t % 2 ? -3 : 0; R(x + 44, y - 8 + kb, 14, 2, '#d6dde2'); R(x + 44, y - 8 + kb, 14, 1, '#f2f5f7'); R(x + 56, y - 9 + kb, 8, 4, '#3b2430');
   }
-  // the finished dish, seen from a little above: each of the nine its own way
+  // the finished dish, seen from a little above: each its own way
   function dishArt(cx, cy, s, d, t) {
     c.fillStyle = 'rgba(30,20,25,.3)'; c.beginPath(); c.ellipse(cx + 2, cy + 5 * s, 30 * s, 10 * s, 0, 0, 7); c.fill();
-    var pan = d.id === 'nachos' || d.id === 'beef';
+    var pan = d.id === 'nachos' || d.id === 'beef' || d.id === 'sloppy-joe-skillet';
     c.fillStyle = pan ? P.iron[2] : '#d9dde2'; c.beginPath(); c.ellipse(cx, cy, 28 * s, 10 * s, 0, 0, 7); c.fill();
     c.fillStyle = pan ? P.iron[0] : '#fffaf0'; c.beginPath(); c.ellipse(cx, cy - 1 * s, 25 * s, 8 * s, 0, 0, 7); c.fill();
     if (pan) R(cx + 26 * s, cy - 2 * s, 14 * s, 4 * s, P.iron[1]);
@@ -113,7 +163,26 @@
     else if (d.id === 'spaghetti') { c.strokeStyle = B[0]; c.lineWidth = 1.2 * s; for (var q = 0; q < 6; q++) { c.beginPath(); c.ellipse(cx + (q - 3) * 3 * s, cy - 2 * s, 8 * s, 3 * s, q * .5, 0, 5); c.stroke(); } c.lineWidth = 1;
       c.fillStyle = B[1]; c.beginPath(); c.ellipse(cx, cy - 3 * s, 12 * s, 4 * s, 0, 0, 7); c.fill(); [[-6, -4], [2, -5], [7, -2], [-2, -1]].forEach(function (p) { c.fillStyle = B[2]; c.beginPath(); c.arc(cx + p[0] * s, cy + p[1] * s, 2.5 * s, 0, 7); c.fill(); }); Rs(-4, -7, 8, 1, B[3]); }
     else if (d.id === 'eggs') { [-7, 7].forEach(function (x) { Rs(x - 7, -7, 14, 10, B[2]); Rs(x - 6, -6, 12, 8, '#e8b870'); c.fillStyle = B[0]; c.beginPath(); c.ellipse(cx + x * s, cy - 3 * s, 6 * s, 3.5 * s, 0, 0, 7); c.fill(); c.fillStyle = B[1]; c.beginPath(); c.arc(cx + x * s, cy - 3.5 * s, 2 * s, 0, 7); c.fill(); }); }
-    else if (d.id === 'sandwiches' || d.id === 'subs') { [-9, 9].forEach(function (x) { var w = d.id === 'subs' ? 16 : 12; Rs(x - w / 2, -2, w, 4, B[2] || '#e2b07e'); Rs(x - w / 2, -5, w, 3, B[0]); Rs(x - w / 2 + 1, -7, w - 2, 2, B[3] || B[1]); Rs(x - w / 2, -11, w, 4, d.id === 'subs' ? '#e2b07e' : '#e8c890'); Rs(x - w / 2, -11, w, 1, '#f6e0b0'); }); }
+    else if (d.id === 'sandwiches' || d.id === 'subs' || d.id === 'fried-chicken-sandwiches') { [-9, 9].forEach(function (x) { var w = d.id === 'subs' ? 16 : 12; Rs(x - w / 2, -2, w, 4, B[2] || '#e2b07e'); Rs(x - w / 2, -5, w, 3, B[0]); Rs(x - w / 2 + 1, -7, w - 2, 2, B[3] || B[1]); Rs(x - w / 2, -11, w, 4, d.id === 'subs' ? '#e2b07e' : '#e8c890'); Rs(x - w / 2, -11, w, 1, '#f6e0b0'); }); }
+    else if (d.id === 'shawarma-alfredo' || d.id === 'marry-me-pasta') {   // short pasta in a creamy sauce, chicken on top
+      c.fillStyle = B[2]; c.beginPath(); c.ellipse(cx, cy - 2 * s, 18 * s, 5 * s, 0, 0, 7); c.fill();
+      for (var n = 0; n < 16; n++) { var a3 = hash(n, 3) * 6.28, r3 = hash(n, 4) * 14 * s; Rs(Math.cos(a3) * r3 / s - 2, Math.sin(a3) * r3 * .3 / s - 4, 4, 2, B[1]); }
+      [[-6, -6], [4, -5], [-1, -3]].forEach(function (q) { Rs(q[0], q[1], 5, 3, B[0]); Rs(q[0], q[1], 5, 1, 'rgba(255,255,255,.3)'); });
+      if (d.id === 'marry-me-pasta') [[-10, -3], [9, -2], [2, -7]].forEach(function (q) { Rs(q[0], q[1], 2, 2, '#b8402e'); }); }
+    else if (d.id === 'elote') {   // three little cups of corn, crema, cotija and chili
+      [-12, 0, 12].forEach(function (x) { Rs(x - 5, -6, 10, 8, '#fff6ea'); Rs(x - 5, -6, 10, 1, '#e8dccd'); Rs(x - 4, -8, 8, 3, B[0]); Rs(x - 2, -9, 4, 1, B[1]); Rs(x - 1, -8, 1, 1, B[2]); Rs(x + 2, -9, 1, 1, B[3]); }); }
+    else if (d.id === 'pot-pie') {   // a golden crust with a vent cut, gravy at the edge
+      c.fillStyle = '#e8a050'; c.beginPath(); c.ellipse(cx, cy - 3 * s, 20 * s, 6 * s, 0, 0, 7); c.fill(); c.fillStyle = '#f6c070'; c.beginPath(); c.ellipse(cx - 2 * s, cy - 4 * s, 16 * s, 4 * s, 0, 0, 7); c.fill();
+      Rs(-1, -6, 1, 3, '#a8682a'); Rs(-4, -5, 3, 1, '#a8682a'); Rs(2, -5, 3, 1, '#a8682a'); }
+    else if (d.id === 'chili-cornbread' || d.id === 'lasagna-soup') {   // a bowl of soup or chili (with a square of cornbread)
+      c.fillStyle = '#c96f45'; c.beginPath(); c.ellipse(cx - 4 * s, cy - 3 * s, 14 * s, 5 * s, 0, 0, 7); c.fill();
+      c.fillStyle = B[0]; c.beginPath(); c.ellipse(cx - 4 * s, cy - 4 * s, 12 * s, 4 * s, 0, 0, 7); c.fill();
+      for (var e = 0; e < 7; e++) Rs(-12 + hash(e, 2) * 14, -6 + hash(e, 3) * 4, 3, 2, B[1 + e % 3]);
+      if (d.id === 'chili-cornbread') { Rs(12, -8, 9, 7, B[3]); Rs(12, -8, 9, 2, '#f6d87a'); } }
+    else if (d.id === 'japanese-curry' || d.id === 'butter-chicken') {   // rice on one side, the sauce and chicken on the other
+      c.fillStyle = '#fff6ea'; c.beginPath(); c.ellipse(cx - 8 * s, cy - 3 * s, 10 * s, 5 * s, 0, 0, 7); c.fill();
+      c.fillStyle = B[0]; c.beginPath(); c.ellipse(cx + 8 * s, cy - 2 * s, 11 * s, 4 * s, 0, 0, 7); c.fill();
+      for (var f = 0; f < 6; f++) Rs(3 + hash(f, 5) * 10, -4 + hash(f, 6) * 3, 3, 2, B[1 + f % 2]); }
     else { for (var m = 0; m < 14; m++) { var a2 = hash(m, 6) * 6.28, r2 = hash(m, 7) * 16 * s; Rs(Math.cos(a2) * r2 / s - 3, Math.sin(a2) * r2 * .3 / s - 4, 6, 4, B[m % B.length]); } }
     steam(cx, cy - 8 * s, t, 3, 14 * s);
   }
@@ -190,7 +259,17 @@
   function recipe(G, W, H, t, m, d) {
     counterScene(W, H, t, { keegan: true, ralph: true });
     R(0, 0, W, H, 'rgba(34,23,31,.45)');
-    var w = 224, x = (W - w) / 2, steps = d.steps, h = Math.min(H - 16, 150 + steps.length * 20 + 50), y = Math.max(8, Math.round((H - h) / 2));
+    // what goes in: up to 9 rows, a long one wrapped onto a second line (the Dec 6 dishes have more), so the card grows to fit
+    c.font = '11px "VT323", monospace';
+    var rows = [], veg = d.veg || [];
+    d.in.forEach(function (g) {
+      var words = g.split(' '), line = '', first = true;
+      words.forEach(function (wd) { var tryL = line ? line + ' ' + wd : wd; if (line && c.measureText(tryL).width > 108) { rows.push({ g: g, s: line, first: first }); first = false; line = wd; } else line = tryL; });
+      rows.push({ g: g, s: line, first: first });
+    });
+    var anyG = d.in.some(function (g) { return veg.indexOf(g) >= 0 && SS.pantryHas(g); });
+    var inEnd = 50 + rows.length * 9, sy0 = Math.max(124, inEnd + (anyG ? 18 : 2) + 4);
+    var w = 224, x = (W - w) / 2, steps = d.steps, h = Math.min(H - 16, sy0 + 26 + steps.length * 20 + 50), y = Math.max(8, Math.round((H - h) / 2));
     card(x, y, w, h); R(x, y, w, 22, P.rose); R(x, y, w, 1, P.roseHi);
     txt('‹', x + 8, y + 8, '#fff', 8); txt('›', x + w - 16, y + 8, '#fff', 8);
     hit(x, y, 30, 22, function () { m.dish = (m.dish + D.length - 1) % D.length; }); hit(x + w - 30, y, 30, 22, function () { m.dish = (m.dish + 1) % D.length; });
@@ -198,10 +277,10 @@
     vt('Recipe ' + (m.dish + 1) + ' of ' + D.length + ' · swipe for more', x + w / 2, y + 24, P.soft, 11, 'center');
     R(x + 8, y + 38, 82, 58, '#fbeedd'); dishArt(x + 49, y + 72, 1.25, d, t);
     txt('WHAT GOES IN', x + 98, y + 40, P.trayInk, 5);
-    var veg = d.veg || [], anyG = false;
-    d.in.forEach(function (g, i) { var yy = y + 50 + i * 9, fromG = veg.indexOf(g) >= 0 && SS.pantryHas(g); anyG = anyG || fromG; R(x + 99, yy + 4, 3, 3, fromG ? P.leaf : '#d6c6b4'); vt(g, x + 105, yy - 1, P.trayInk, 11); if (fromG) leafIcon(x + 105 + c.measureText(g).width + 3, yy + 1); });
-    if (anyG) { R(x + 98, y + 106, 118, 14, '#e8f3dd'); R(x + 98, y + 119, 118, 1, '#b9d8a0'); leafIcon(x + 102, y + 109); vt('From your garden', x + 114, y + 107, '#437a47', 11); }
-    var sy = y + 124;
+    rows.forEach(function (r, i) { var yy = y + 50 + i * 9, fromG = veg.indexOf(r.g) >= 0 && SS.pantryHas(r.g); if (r.first) R(x + 99, yy + 4, 3, 3, fromG ? P.leaf : '#d6c6b4'); vt(r.s, x + 105, yy - 1, P.trayInk, 11); if (fromG) leafIcon(x + 105 + c.measureText(r.s).width + 3, yy + 1); });
+    var gy = y + Math.max(106, inEnd + 2);
+    if (anyG) { R(x + 98, gy, 118, 14, '#e8f3dd'); R(x + 98, gy + 13, 118, 1, '#b9d8a0'); leafIcon(x + 102, gy + 3); vt('From your garden', x + 114, gy + 1, '#437a47', 11); }
+    var sy = y + sy0;
     R(x + 8, sy, w - 16, 1, P.trayEdge); txt('STEPS', x + 8, sy + 6, P.trayInk, 5); vt('with Keegan', x + 44, sy + 3, P.soft, 11);
     steps.forEach(function (st, i) {
       var yy = sy + 18 + i * 20; R(x + 8, yy, w - 16, 17, i % 2 ? '#fbeedd' : '#fff1e2');
