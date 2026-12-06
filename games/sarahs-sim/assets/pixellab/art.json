@@ -5412,7 +5412,7 @@
       "sarah"
     ],
     "note": "Clothing list 2, Rose crochet-flower cardigan over a cream top. From Sarah's photos.",
-    "approved": null
+    "approved": "2026-12-06"
   },
   "leopard-sweater": {
     "kind": "cloth",
@@ -5443,7 +5443,7 @@
       "sarah"
     ],
     "note": "Clothing list 3, Leopard spot sweater. From Sarah's photos.",
-    "approved": null
+    "approved": "2026-12-06"
   },
   "cream-turtleneck": {
     "kind": "cloth",
@@ -5474,7 +5474,7 @@
       "sarah"
     ],
     "note": "Clothing list 5, Cream turtleneck sweater. From Sarah's photos.",
-    "approved": null
+    "approved": "2026-12-06"
   },
   "slate-puffer-vest": {
     "kind": "cloth",
@@ -5505,7 +5505,7 @@
       "sarah"
     ],
     "note": "Clothing list 6, Slate-blue puffer vest. From Sarah's photos.",
-    "approved": null
+    "approved": "2026-12-06"
   },
   "mauve-tee": {
     "kind": "cloth",
@@ -5536,7 +5536,7 @@
       "sarah"
     ],
     "note": "Clothing list 7, Mauve-pink tee. From Sarah's photos.",
-    "approved": null
+    "approved": "2026-12-06"
   },
   "eyelet-sundress": {
     "kind": "cloth",
@@ -5567,7 +5567,7 @@
       "sarah"
     ],
     "note": "Clothing list 26, White eyelet floral sundress. From Sarah's photos.",
-    "approved": null
+    "approved": "2026-12-06"
   },
   "pink-slip-dress": {
     "kind": "cloth",
@@ -5598,7 +5598,7 @@
       "sarah"
     ],
     "note": "Clothing list 27, Pink satin slip dress. From Sarah's photos.",
-    "approved": null
+    "approved": "2026-12-06"
   },
   "burgundy-mini-dress": {
     "kind": "cloth",
@@ -5629,7 +5629,7 @@
       "sarah"
     ],
     "note": "Clothing list 28, Burgundy long-sleeve mini dress. From Sarah's photos.",
-    "approved": null
+    "approved": "2026-12-06"
   },
   "christmas-pajama-top": {
     "kind": "cloth",
@@ -5660,7 +5660,7 @@
       "sarah"
     ],
     "note": "Clothing list 56, Red tartan Christmas pajamas with lace trim and puffed sleeves (top). From Sarah's photos.",
-    "approved": null
+    "approved": "2026-12-06"
   },
   "christmas-pajama-pants": {
     "kind": "cloth",
@@ -5691,7 +5691,7 @@
       "sarah"
     ],
     "note": "Clothing list 56, Red tartan Christmas pajamas (pants). From Sarah's photos.",
-    "approved": null
+    "approved": "2026-12-06"
   },
   "strappy-heels": {
     "kind": "cloth",
@@ -5722,7 +5722,7 @@
       "sarah"
     ],
     "note": "Clothing list 39, Strappy heels. From Sarah's photos.",
-    "approved": null
+    "approved": "2026-12-06"
   },
   "navy-plaid-cardigan": {
     "kind": "cloth",
@@ -5753,7 +5753,7 @@
       "keegan"
     ],
     "note": "Clothing list 9, Navy plaid cardigan. From Keegan's photos.",
-    "approved": null
+    "approved": "2026-12-06"
   },
   "camp-shirt-red-floral": {
     "kind": "cloth",
@@ -5784,7 +5784,7 @@
       "keegan"
     ],
     "note": "Clothing list 10, Camp shirt, red floral. From Keegan's photos.",
-    "approved": null
+    "approved": "2026-12-06"
   },
   "camp-shirt-white-blue": {
     "kind": "cloth",
@@ -5815,7 +5815,7 @@
       "keegan"
     ],
     "note": "Clothing list 11, Camp shirt, white with a blue print. From Keegan's photos.",
-    "approved": null
+    "approved": "2026-12-06"
   },
   "camp-shirt-stripes": {
     "kind": "cloth",
@@ -5846,7 +5846,7 @@
       "keegan"
     ],
     "note": "Clothing list 12, Camp shirt, purple and pink stripes. From Keegan's photos.",
-    "approved": null
+    "approved": "2026-12-06"
   },
   "white-shirt-navy-tie": {
     "kind": "cloth",
@@ -5877,7 +5877,7 @@
       "keegan"
     ],
     "note": "Clothing list 13, White button-down with a navy tie. From Keegan's photos.",
-    "approved": null
+    "approved": "2026-12-06"
   },
   "light-jean-shorts": {
     "kind": "cloth",
@@ -5908,7 +5908,7 @@
       "keegan"
     ],
     "note": "Clothing list 19, Light-wash jean shorts. From Keegan's photos.",
-    "approved": null
+    "approved": "2026-12-06"
   },
   "blue-chino-shorts": {
     "kind": "cloth",
@@ -5939,7 +5939,7 @@
       "keegan"
     ],
     "note": "Clothing list 20, Blue chino shorts. From Keegan's photos.",
-    "approved": null
+    "approved": "2026-12-06"
   },
   "ponytail": {
     "kind": "hair",
@@ -5968,7 +5968,7 @@
       "#000000": "fixed"
     },
     "note": "Sarah's ponytail (bible, People: pinned up, loose bob, long curls, ponytail). From her photos with her curls pulled up.",
-    "approved": null
+    "approved": "2026-12-06"
   },
   "long-curls": {
     "kind": "hair",
@@ -5997,6 +5997,6 @@
       "#000000": "fixed"
     },
     "note": "Sarah's long curls (bible, People). From a childhood photo of her long copper curls.",
-    "approved": null
+    "approved": "2026-12-06"
   }
 }
