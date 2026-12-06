@@ -75,6 +75,7 @@ In build priority order. Everything is aimed at Dec 25, 2026. Challenges mode is
   Done Nov 30: all 12 are in: Recent, Copy colors, Another one, the Storage tab, hold to grab, Move a group, Clear room, My colors, Redo, Find Sarah, the New things dot and Bigger text.
 - [x] How-to guide (Keegan, Dec 4): the Developer builds the Guide and first-time tips from `specs/011-guide-and-tips.md` and `mockups/guide-v1`, once the mockup is approved. See Guide.
   Done Dec 4: the Guide row, the contents with Try this next, all 16 pages with live pictures and Try it, and a first-time tip per screen with the TIPS switch, saved in `ss.guide`.
+- [ ] Five new ♥ clothes (Keegan, Dec 6): the Developer adds pieces 61 to 65 in Outfits, Clothing list, to the wardrobe with hearts and the Ours tab, using their PixelLab pictures and part maps (art.json). The grey crewneck starts with the print NYC.
 - [ ] PixelLab redo (Keegan, Dec 5): every piece of art is redrawn with PixelLab and swapped in batch by batch, each batch approved by Keegan before the Developer builds it. See Art, Art made with PixelLab. Batches in order: 1 Sarah and Keegan (4 views, hair and outfits), 2 the cats and Biscuit, 3 the neighbors and Creator parts, 4 action poses, 5 furniture by catalog tab, 6 walls, floors, yard, street and title. The Developer switches the game to the pictures from `specs/012-pixellab-art-pipeline.md`, with code art kept for anything not yet drawn.
 - [x] Cat tapestry (Keegan, Dec 6): a catalog entry for their real cat tapestry, the new wall piece from the PixelLab art (PR #431): the wall tab, about 2 tiles wide, its own colors with nothing to tint, the anchor fine-tuned.
   Done Dec 6: in the wall tab at 140 coins, 2 tiles wide. It draws from its PixelLab picture, mirrored on walls the other way, with a code drawing kept for comparing.
@@ -549,6 +550,14 @@ The starting list, approved by Keegan on Nov 25 (60 pieces). ♥ marks a piece f
 58. Santa hat
 59. Halloween witch hat
 60. Valentine's heart sweater
+
+#### Added Dec 6 from Sarah's photos (5)
+Keegan's pick, Dec 6: five more ♥ pieces from the Drive photos, drawn in PixelLab (`assets/pixellab/people`, art.json).
+61. ♥ Pink bralette (Tops)
+62. ♥ Black tee (Tops)
+63. ♥ Grey crewneck sweatshirt (Tops; the photo's NEW YORK CITY print is too long for her 6-letter print lines, so it starts with the print NYC)
+64. ♥ Light blue wide-leg sweatpants (Bottoms)
+65. ♥ Light denim jacket (Coats)
 
 ## Creator
 
