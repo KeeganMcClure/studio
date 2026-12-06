@@ -49,6 +49,7 @@
   // can this piece draw from pictures? Every view, every state, an empty picture (props are their own pictures) and an
   // effect for each moving part, or it stays code in every turn
   SS.artPieceReady = function (d) {
+    if (!d) return false;   // a picture delivered for a piece the catalog doesn't have yet
     var e = A.entry(d.id); if (!e || (e.kind !== 'piece' && e.kind !== 'plant')) return false;
     var views = turnViews(e);
     if (!A.complete(d.id, views)) return false;

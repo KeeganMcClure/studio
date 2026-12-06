@@ -122,6 +122,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
   // the recolor check for one converted piece (real or made up): returns problems
   const RECOLOR = (id) => {
     const bad = [], d = SS.DEF[id], e = StudioArt.entry(id);
+    if (!d) return [id + ': no piece with this id in the catalog yet, so it is not drawn'];
     if (!SS.artPieceReady(d)) return [id + ': listed but not ready to draw (a view, state, prop or effect is missing), so it stays code'];
     const partNames = Object.values(e.parts || {}).filter(p => p !== 'fixed');
     const known = d.parts.map(p => p[0]);
