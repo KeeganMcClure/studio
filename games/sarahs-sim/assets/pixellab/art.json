@@ -5134,5 +5134,90 @@
     "texelsPerTile": 16,
     "approved": "2026-12-06",
     "note": "Stairs stay code-built step by step (straight, L-turn, spiral; depth sorting and turns unchanged). Only each step's top face is filled with the planks texture, tinted by the stair wood color. Risers, stringer and the ladder stay code shading. Keegan's pick Dec 6."
+  },
+  "home-priya": {
+    "kind": "scene",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        4,
+        124
+      ]
+    },
+    "parts": {
+      "#ffff00": "glass"
+    },
+    "approved": "2026-12-06",
+    "note": "Street rowhouse, whole block (front, side, roof) at game size. Anchor = front-left ground corner, iso(o.x, 0). Glass tints to the night window color (lit or dark; Priya keeps blackout). Snow, string lights, wreath, door lamp glow and name tags stay code on top."
+  },
+  "home-dot": {
+    "kind": "scene",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        4,
+        124
+      ]
+    },
+    "parts": {
+      "#ffff00": "glass"
+    },
+    "approved": "2026-12-06",
+    "note": "Street rowhouse, whole block (front, side, roof) at game size. Anchor = front-left ground corner, iso(o.x, 0). Glass tints to the night window color (lit or dark; Priya keeps blackout). Snow, string lights, wreath, door lamp glow and name tags stay code on top."
+  },
+  "home-sarah": {
+    "kind": "scene",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        4,
+        124
+      ]
+    },
+    "parts": {
+      "#ffff00": "glass"
+    },
+    "approved": "2026-12-06",
+    "note": "Street rowhouse, whole block (front, side, roof) at game size. Anchor = front-left ground corner, iso(o.x, 0). Glass tints to the night window color (lit or dark; Priya keeps blackout). Snow, string lights, wreath, door lamp glow and name tags stay code on top. Ralph is in the lower window, so skip the code cat."
+  },
+  "home-mj": {
+    "kind": "scene",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        4,
+        124
+      ]
+    },
+    "parts": {
+      "#ffff00": "glass"
+    },
+    "approved": "2026-12-06",
+    "note": "Street rowhouse, whole block (front, side, roof) at game size. Anchor = front-left ground corner, iso(o.x, 0). Glass tints to the night window color (lit or dark; Priya keeps blackout). Snow, string lights, wreath, door lamp glow and name tags stay code on top."
+  },
+  "home-theo": {
+    "kind": "scene",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        4,
+        124
+      ]
+    },
+    "parts": {
+      "#ffff00": "glass"
+    },
+    "approved": "2026-12-06",
+    "note": "Street rowhouse, whole block (front, side, roof) at game size. Anchor = front-left ground corner, iso(o.x, 0). Glass tints to the night window color (lit or dark; Priya keeps blackout). Snow, string lights, wreath, door lamp glow and name tags stay code on top. Theo's mural and STUDIO window are in the picture."
   }
 }
