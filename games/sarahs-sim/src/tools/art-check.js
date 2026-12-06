@@ -380,6 +380,24 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report(`old saves load in both art modes with every piece in place (${files.length} save(s))`, bad);
   }
 
+  // ---------- 5b. the title street lines up ----------
+  // the picture is the whole title frame (240 x 360, sidewalk at row 260): drawn for a sidewalk at gy, its house rows must land
+  // where the picture has them, gy - 260 down (Dec 6: it was drawn 260 px low, under the sidewalk, and the title showed only sky)
+  {
+    const { ctx, page, errors } = await open(''), bad = [];
+    const r = await page.evaluate(() => {
+      const out = []; if (!SS.ART.has('title-street', 'winter')) return out;
+      const cv = document.createElement('canvas'); cv.width = 240; cv.height = 400; const c = cv.getContext('2d'), A = SS.titleArt;
+      A.use(c); SS.use(c); A.setSeason(new Date(2026, 11, 6)); A.street(240, 400, 0, 300, 150);
+      const pic = StudioArt.img['title-street.winter'], pc = document.createElement('canvas'); pc.width = 240; pc.height = 360; pc.getContext('2d').drawImage(pic, 0, 0);
+      const a = c.getImageData(0, 300 - 260 + 120, 240, 120).data, b = pc.getContext('2d').getImageData(0, 120, 240, 120).data; let same = 0, n = 0;
+      for (let i = 0; i < a.length; i += 4) { if (b[i + 3] < 255) continue; n++; if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) < 24) same++; }
+      if (!n || same / n < .9) out.push('the title street picture is not where its sidewalk line says (' + Math.round(same / Math.max(1, n) * 100) + '% of its house rows match)');
+      SS.use(SSG.c || c); return out;
+    });
+    report('the title street picture sits on the sidewalk line', bad.concat(r, errors)); await ctx.close();
+  }
+
   // ---------- 6. size ----------
   {
     const html = fs.readFileSync(path.join(ROOT, 'dist', 'index.html'), 'utf8');

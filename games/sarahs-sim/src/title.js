@@ -78,12 +78,14 @@
   }
   function wreath(x, y) { c.strokeStyle = '#3f6e4a'; c.lineWidth = 3; c.beginPath(); c.arc(x, y, 5, 0, 7); c.stroke(); c.lineWidth = 1; [[-4, -2], [3, -3], [0, 4], [-2, 3]].forEach(function (b) { R(x + b[0], y + b[1], 1, 1, '#e46f6a'); }); R(x - 2, y + 4, 5, 2, P.rose); R(x - 1, y + 6, 1, 2, P.roseSh); R(x + 1, y + 6, 1, 2, P.roseSh); }
 
+  var TITLE_GY = 260;   // the sidewalk line's row in the title street picture (its recipe: the 240 x 360 frame, sidewalk from row 261)
   // the full rowhouse scene. gy = sidewalk line.
   function street(W, H, t, gy, top0) {
     var HT = gy - top0, top = top0, hx = 68, hw = 104;
-    // the PixelLab street (spec 012, part D, Title): one picture per season, anchored at the sidewalk's left edge, with the
+    // the PixelLab street (spec 012, part D, Title): one picture per season, the whole 240 x 360 title frame with its sidewalk
+    // line at row 260 (where the code's own street puts it on a 360-tall screen), drawn so that row lands on gy; with the
     // moving bits still drawn in code over it (chimney smoke, the street lamp's glow, December's lights)
-    if (SS.ART.has('title-street', SEASON) && SS.ART.draw(c, 'title-street', SEASON, 0, gy)) {
+    if (SS.ART.has('title-street', SEASON) && SS.ART.draw(c, 'title-street', SEASON, 0, gy - TITLE_GY)) {
       var sm0 = t % 8; c.fillStyle = 'rgba(220,210,235,.35)'; c.beginPath(); c.arc(hx + hw - 16 + sm0 * .7, top - 28 - sm0, 2 + sm0 * .2, 0, 7); c.fill();
       glow(31, gy - 74, 34, .3);
       if (MONTH === 11) for (var lx3 = -4; lx3 < W; lx3 += 6) { var on3 = (Math.floor(t / 2) + lx3 / 6) % 4 !== 0; if (on3) R(lx3, (lx3 < hx || lx3 > hx + hw ? top + 4 + (lx3 > hx ? -4 : 0) : top - 2) + (lx3 / 6 % 2), 2, 2, lx3 % 12 ? '#ffd56b' : '#e46f8b'); }
