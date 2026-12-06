@@ -2987,5 +2987,78 @@
     },
     "approved": "2026-12-06",
     "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "club-armchair": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        12,
+        11
+      ],
+      "back": [
+        12,
+        10
+      ]
+    },
+    "parts": {
+      "#ff0000": "fabric",
+      "#00ff00": "cushion",
+      "#0000ff": "wood",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "desk": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        12,
+        17
+      ],
+      "back": [
+        10,
+        12
+      ]
+    },
+    "parts": {
+      "#ff0000": "wood",
+      "#00ff00": "drawers",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "bathroom-sink": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        6,
+        11
+      ],
+      "back": [
+        9,
+        11
+      ]
+    },
+    "parts": {
+      "#ff0000": "ceramic",
+      "#00ff00": "tap",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
   }
 }
