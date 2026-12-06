@@ -16,7 +16,7 @@
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
-const { artFiles } = require('./art-files.js');
+const { artFiles, readList } = require('./art-files.js');
 const ROOT = path.join(__dirname, '..');
 const ART = path.join(ROOT, '..', 'assets', 'pixellab');
 const url = 'file://' + path.join(ROOT, 'dist', 'index.html');
@@ -26,7 +26,7 @@ let failed = 0;
 const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${name}`); bad.forEach(p => console.log('     - ' + p)); failed += bad.length; };
 
 (async () => {
-  const list = fs.existsSync(path.join(ART, 'art.json')) ? JSON.parse(fs.readFileSync(path.join(ART, 'art.json'), 'utf8')) : null;
+  const list = readList(path.join(ART, 'art.json'));   // under the game's ids (tools/art-files.js, ALIAS)
   const ids = list ? Object.keys(list) : [];
   console.log(`Art list: ${ids.length} entries`);
 
@@ -52,7 +52,8 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         if (!e.anchor || !tries.some(t => e.anchor[t]) && !(e.bodies || []).some(b => e.anchor[b + '.' + v] || e.anchor[b + '.style.' + v])) bad.push(id + ': no anchor for ' + v);
       });
       if (e.kind === 'cloth' && !(e.bodies && e.bodies.length)) bad.push(id + ': clothes are drawn per body, but no bodies are listed');
-      if (!find(id + '.recipe.md') && !find((e.file || id) + '.recipe.md')) bad.push(id + ': no recipe (' + id + '.recipe.md)');
+      // a recipe of its own, the one it borrows files from, or a shared one ("recipe": "louie-walk" for a set made in one go)
+      if (![id, e.file, e.delivered, e.recipe].some(r => r && find(r.replace(/\.recipe\.md$/, '') + '.recipe.md'))) bad.push(id + ': no recipe (' + id + '.recipe.md)');
       Object.keys(e.parts || {}).forEach(col => { if (!/^#(ff0000|00ff00|0000ff|ffff00|ff00ff|00ffff|000000)$/i.test(col)) bad.push(id + ': part map color ' + col + ' is not in the key'); });
       if (e.kind === 'piece' && !(e.views || []).every(v => v === 'one')) { const v = e.views || []; const two = v.indexOf('front') >= 0 && v.indexOf('back') >= 0, four = two && v.indexOf('right') >= 0 && v.indexOf('left') >= 0; if (!two) bad.push(id + ': a turning piece needs front and back (or all four)'); if (v.indexOf('right') >= 0 !== v.indexOf('left') >= 0) bad.push(id + ': right and left come together'); void four; }
     });
@@ -190,9 +191,9 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       const exists = (id, e) => {
         switch (e.kind) {
           case 'piece': case 'plant': return !!SS.DEF[id];
-          case 'texture': return SS.PAPER_KINDS.indexOf(id) >= 0 || SS.FLOOR_KINDS.indexOf(id) >= 0 || /^ground-/.test(id);
-          case 'cloth': return !!SS.clothById(id);
-          case 'hair': return !!SS.HAIRSTYLES[id];
+          case 'texture': return SS.PAPER_KINDS.indexOf(id) >= 0 || !!(SS.PAPERS && SS.PAPERS[id]) || SS.FLOOR_KINDS.indexOf(id) >= 0 || /^ground-/.test(id);
+          case 'cloth': return !!SS.clothById(id) || /^under-(top|bottom)$/.test(id);   // the plain underlayer is the game's own (pixart.js layersOf)
+          case 'hair': return !!SS.HAIRSTYLES[id] || /^beard-/.test(id);
           case 'body': case 'head': return /^(body|head|beard)-/.test(id);
           case 'figure': return !!(SS.NEIGHBOR_INFO && SS.NEIGHBOR_INFO[id]);
           case 'door': return /^door-/.test(id);
@@ -205,10 +206,10 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       };
       const partsFor = (id, e) => {
         if (e.kind === 'piece' || e.kind === 'plant') return PIECE_PARTS(id);
-        if (e.kind === 'cloth') return SS.partsOf(SS.clothById(id));
+        if (e.kind === 'cloth') return /^under-/.test(id) ? ['underlayer'] : SS.partsOf(SS.clothById(id));   // the underlayer keeps its own grey
         if (e.kind === 'body' || e.kind === 'head') return ['skin'];
         if (e.kind === 'hair') return ['hair', 'hi'];
-        if (e.kind === 'texture') return ['base', 'paint', 'main', 'light', 'stripe', 'dark', 'low', 'second'];
+        if (e.kind === 'texture') return ['base', 'paint', 'main', 'light', 'stripe', 'dark', 'low', 'second', 'dot', 'floor'];
         return null;   // props, doors, windows, cats, figures, scenes: any names (drawn as delivered unless the game colors them)
       };
       A.ids().forEach(id => {

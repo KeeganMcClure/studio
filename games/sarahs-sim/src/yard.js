@@ -43,7 +43,7 @@
   // one ground tile, drawn on the lot at (x, y). P is the lot's projection, poly its filler
   SS.drawGroundTile = function (c, kind, x, y, Pf, poly) {
     var q = function (a, b) { return Pf(x + a, y + b); }, quad = function (a0, b0, a1, b1, col) { poly(c, [q(a0, b0), q(a1, b0), q(a1, b1), q(a0, b1)], col); };
-    if (SS.artFloor('ground-' + kind) && SS.artTile(c, 'ground-' + kind, null, q(0, 0), q(1, 0), q(0, 1))) return;   // a PixelLab ground texture (spec 012)
+    if (SS.artFloor('ground-' + kind) && SS.artTile(c, 'ground-' + kind, null, q(0, 0), q(1, 0), q(0, 1), undefined, [x, y])) return;   // a PixelLab ground texture (spec 012)
     var seed = (x * 7 + y * 13) % 5;
     if (kind === 'soil') {
       quad(0, 0, 1, 1, '#7a5136');
@@ -290,6 +290,19 @@
         c.strokeStyle = INK; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x - 7, y + 6, x - 14, y + 2); c.moveTo(x, y); c.quadraticCurveTo(x + 7, y + 6, x + 14, y + 2); c.stroke();
         [[-11, 3], [-6, 4], [6, 4], [11, 3]].forEach(function (b) { R(c, x + b[0], y + b[1], 2, 3, on ? '#fff3c4' : '#f3d38a'); if (on) R(c, x + b[0] - 1, y + b[1] - 1, 4, 5, 'rgba(255,214,140,.35)'); });
       }, [.3, 8]);
+    } });
+  // their own garden gnome, from Keegan's photos (Dec 6): one of their real things, so it keeps its real colors
+  add({ id: 'garden-gnome', name: 'Garden gnome', tab: 'ydecor', yard: 'any', w: 1, d: 1, kind: 'small', h: 16, price: 30, real: true,
+    parts: [], swatches: [{}],
+    draw: function (M) {
+      M.spr(.5, .5, 0, function (c, x, y) {
+        c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); c.ellipse(x, y, 4, 1.5, 0, 0, 7); c.fill();
+        R(c, x - 3, y - 2, 6, 2, '#6b5a4a');                                   // the little base
+        R(c, x - 3, y - 8, 6, 6, '#3d6b5c'); R(c, x - 2, y - 7, 1, 4, '#5b8a78');   // green coat
+        R(c, x - 2, y - 11, 4, 4, '#f6ead0'); R(c, x - 2, y - 10, 4, 3, '#fff6ea'); // white beard
+        R(c, x - 1, y - 12, 3, 1, '#e8b98f');                                  // face
+        R(c, x - 2, y - 14, 5, 2, '#d2363c'); R(c, x - 1, y - 16, 3, 2, '#d2363c'); R(c, x, y - 17, 1, 1, '#d2363c');   // the pointed red hat
+      }, [.1, 18]);
     } });
   add({ id: 'garden-lantern', name: 'Garden lantern', tab: 'ydecor', yard: 'any', w: 1, d: 1, kind: 'floor', h: 16, price: 50, lamp: true, use: 'lamp', moves: 'glow',
     parts: [['metal', 'metal']], light: { u: .5, v: .5, h: 10, r: 34 },

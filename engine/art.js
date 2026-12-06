@@ -163,6 +163,19 @@
     return true;
   };
   // the box a picture covers when drawn at (x, y): [left, top, right, bottom]
+  // a flat picture (drawn upright, facing you: a door leaf, a window) laid on a wall face that slopes: each pixel column is
+  // drawn 1:1 and dropped by the wall's slope, the way the game's own walls step. along: the face's direction on screen for
+  // one step along the wall, [dx, dy] (fa(1, 0) - fa(0, 0)); where it runs to the left, the picture runs to the left too.
+  A.drawOnFace = function (c, id, view, x, y, along, opts) {
+    opts = opts || {};
+    var cv = A.paint(id, view, opts.colors, opts); if (!cv) return false;
+    var an = A.anchor(id, view), X = Math.round(x), Y = Math.round(y), dir = along[0] < 0 ? -1 : 1, slope = along[0] ? along[1] / along[0] : 0;
+    for (var i = 0; i < cv.width; i++) {
+      var sx = X + (i - an[0]) * dir, dy = Math.round((sx - X) * slope);
+      c.drawImage(cv, i, 0, 1, cv.height, sx, Y - an[1] + dy, 1, cv.height);
+    }
+    return true;
+  };
   A.box = function (id, view, x, y, flip) {
     var s = A.size(id, view); if (!s) return null; var an = A.anchor(id, view);
     var l = flip ? x - (s[0] - 1 - an[0]) : x - an[0], t = y - an[1]; return [l, t, l + s[0], t + s[1]];
@@ -177,18 +190,19 @@
 
   // ---------- the art list check (also run by the game's npm run check) ----------
   // Returns a list of problems with one entry: missing views, anchors, parts named in the list but not in the key, and so on.
-  // every picture key an entry stands for: each view, and for clothes drawn per body each body's copy (<id>.<body>.<view>)
   // every picture key an entry stands for: views, times the bodies it is drawn for (<body>.<view>), times the sizes a game
   // keeps (sizes: e.g. ['style'] gives style.<view>; a view that already starts with the size is left as it is), times the
-  // animation frames (<view>.f0 to .f<n-1>). A game's build packs the files under these same keys.
+  // animation frames (<view>.f0 to .f<n-1>), times the stages of a piece that grows (stages: n gives <view>.stage0 to
+  // .stage<n-1>, the state pictures a game picks between). A game's build packs the files under these same keys.
   A.keys = function (id, e, sizes) {
     var out = [], bodies = e.bodies && e.bodies.length ? e.bodies : [null], sz = e.sizes || sizes || [null];
-    (e.views || []).forEach(function (v) { bodies.forEach(function (b) { sz.forEach(function (s) {
+    A.stageViews(e).forEach(function (v) { bodies.forEach(function (b) { sz.forEach(function (s) {
       var mid = (b ? b + '.' : '') + (s && v.indexOf(s + '.') !== 0 ? s + '.' : '') + v;
       if (e.frames) for (var i = 0; i < e.frames; i++) out.push(id + '.' + mid + '.f' + i); else out.push(id + '.' + mid);
     }); }); });
     return out;
   };
+  A.stageViews = function (e) { var out = []; (e.views || []).forEach(function (v) { if (e.stages) for (var i = 0; i < e.stages; i++) out.push(v + '.stage' + i); else out.push(v); }); return out; };
   A.lint = function (id, e, files, opts) {
     opts = opts || {}; var bad = [], kinds = opts.kinds;
     if (!e.approved) bad.push(id + ': no approved date');
