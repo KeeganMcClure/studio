@@ -352,6 +352,23 @@
         M.on(b, function (c) { var q = fq(M, f[0] + .06, f[1] - .06, f[2] + 2, f[3] - 2, .061); SS.poly(c, q, arts[i]); var m = SS.lerp(q[0], q[2], .5); if (i === 0) { R(c, m[0] - 2, m[1] - 1, 4, 3, '#8d8a98'); } if (i === 1) { R(c, m[0] - 2, m[1] - 1, 4, 3, '#d9853f'); } if (i === 2) { c.fillStyle = '#e46f8b'; c.beginPath(); c.arc(m[0], m[1], 2, 0, 7); c.fill(); } });
       });
     } });
+  // their real cat tapestry (Keegan, Dec 6): about 2 tiles of wall, kept in its own colors (no tint parts). The PixelLab
+  // picture (assets/pixellab/furniture/cat-tapestry) draws it; this is the code drawing for ?art=code and until it's on.
+  add({ id: 'cat-tapestry', name: 'Cat tapestry', tab: 'wall', w: 2, d: .1, kind: 'wall', mount: 12, h: 28, price: 140,
+    parts: [], swatches: [{}],
+    draw: function (M) {
+      var b = M.box(.02, 0, 1.96, .04, 25, 0, '#d4d0cb', { hi: false });
+      M.on(b, function (c) {
+        var q = fq(M, .02, 1.98, 0, 25, .041), cats = ['#8d8a98', '#d9853f', '#f6ead0', '#6b6470', '#e2a35f'];
+        for (var i = 0; i < 4; i++) for (var j = 0; j < 3; j++) {   // rows of little sitting cats
+          var p = SS.lerp(SS.lerp(q[3], q[2], (i + .5 + (j % 2) * .4) / 4.4), SS.lerp(q[0], q[1], (i + .5 + (j % 2) * .4) / 4.4), (j + .6) / 3.4), k = cats[(i * 3 + j) % cats.length];
+          R(c, p[0] - 1, p[1] - 2, 3, 3, k); R(c, p[0] - 1, p[1] - 3, 1, 1, k); R(c, p[0] + 1, p[1] - 3, 1, 1, k);
+          if (k === '#f6ead0') R(c, p[0], p[1] - 1, 2, 1, '#d9853f');
+        }
+        for (var u = .06; u < 1.96; u += .1) { line(c, M.p(u, .041, 0), M.p(u, .041, -2), '#bdb7ae'); line(c, M.p(u, .041, 25), M.p(u, .041, 26), '#bdb7ae'); }   // fringe
+      });
+      M.box(-.2, .02, 2.4, .04, 2, 26, '#5a3a2a', { hi: false });   // the rod, wider than the cloth
+    } });
   add({ id: 'macrame-hanging', name: 'Macramé hanging', tab: 'wall', w: 1, d: .1, kind: 'wall', mount: 18, h: 26, price: 60,
     parts: [['cord', 'plain'], ['rod', 'wood']], swatches: [{ cord: '#f6ead0', rod: '#8e5a37' }, { cord: '#f39bb0', rod: '#cf9d68' }, { cord: '#9cc1b6', rod: '#fff1e2' }, { cord: '#f3d38a', rod: '#55311d' }],
     draw: function (M) {
