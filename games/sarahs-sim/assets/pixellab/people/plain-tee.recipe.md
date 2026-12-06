@@ -1,0 +1,9 @@
+# plain-tee (Keegan)
+
+Made in the people thread ("Test PixelLab art for Sarah's Sim"), Dec 6, 2026.
+
+- Canvas 88 x 168 (bible, People sizes). Feet on row 163, anchor [44, 163] in every view. Views: front, side, back (the 4th face is the side flipped).
+- Keegan's version (Dec 6, 2026), from Keegan's photos (private, project files only). Sheet: project files mockups/gift-life-sim/pixellab-keegan-photo-clothes-v1.png.
+- Tool: PixelLab equipment make_item (7 generations, all turns) on PixelLab character cc7f2295-99cf-4561-b3dd-a541f76bd872 (Keegan's approved body, head and boxers imported for 0.25 generations; canvas stays 88 x 168, no offset). Slot top, item 38af903f. Description: "plain light grey crew-neck t-shirt, short sleeves, relaxed fit, untucked, no logo".
+- Exported with the free equipment export (south = front, east = side, north = back). Stray 1-pixel outline bits were removed.
+- Part map: body = red. Dark outlines fixed. Light grey so the game can tint it any color; her own prints go on top in code.
