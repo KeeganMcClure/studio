@@ -8,3 +8,4 @@
 - Clean-up: alpha cut at 50% (no half see-through pixels), trimmed to the drawn pixels.
 - Part map: k-means on color (chroma) per picture, clusters matched to the parts of the approved big pick. Outlines and ink (lightness under 38) are `#000000` fixed. Parts in this map: fabric.
 - Recolor in the game: each part pixel = swatch color x (pixel lightness / the part's mean lightness), per spec 012.
+- Dec 6 update: slanted onto the wall the way the game hangs wall pieces (each column drops half a pixel per pixel to the right); the part map was slanted the same way.
