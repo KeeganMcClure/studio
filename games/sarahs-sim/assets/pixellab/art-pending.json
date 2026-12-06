@@ -63,23 +63,6 @@
     "approved": "2026-12-06",
     "note": "NEW piece from the couple's photos (batch 3); needs a catalog entry. Anchor borrowed from garden-lantern; fine-tune."
   },
-  "porch-flag": {
-    "kind": "piece",
-    "views": [
-      "one"
-    ],
-    "anchor": {
-      "one": [
-        5,
-        20
-      ]
-    },
-    "parts": {
-      "#000000": "fixed"
-    },
-    "approved": "2026-12-06",
-    "note": "NEW piece from the couple's photos (batch 3); needs a catalog entry. Anchor borrowed from framed-print; fine-tune."
-  },
   "ring-lamp": {
     "kind": "piece",
     "views": [
