@@ -2,6 +2,23 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 6, 2026: the title street showed only sky (bug fix, Dev)
+
+Found by the Developer on Dev, about an hour after the title street picture switched on (#439). It was never on Release.
+
+### What was built
+
+- **The fix:** the title street picture is the whole 240 × 360 title frame, with its sidewalk line at row 260. The game had been drawing the picture's top edge on the sidewalk line, so the street landed 260 px too low, under the menu and off the screen. Only the sky and floating Christmas lights showed. Now the picture's sidewalk row lands on the game's sidewalk line, at every screen size.
+- **A new art check** draws the title street and compares its house rows with the picture, so this can't slip through again.
+
+### What's left
+
+- Nothing for this bug.
+
+### Changes from the spec
+
+- None.
+
 ## Dec 6, 2026: the Dec 6 ♥ clothes join both wardrobes (Clothing list 61 to 99, Dev)
 
 ### What was built
