@@ -10,3 +10,4 @@ Made in the people thread ("Test PixelLab art for Sarah's Sim"), Dec 6, 2026. Sh
 - Part map: skin = red, body hair = green (colored from his hair shade), tattoos and outlines black.
 - Known: a dark smudge on the side-view hip and a faint band at the back waist, both under the boxers.
 - Recolor test with zero new generations: last two rows of the sheet.
+- Map size (Dec 6, Keegan's pick: the free shrink): front and back shrunk offline from the Style pictures to the map canvas (Sarah 20 x 40, Keegan 22 x 44) and tidied, with the part map shrunk to match. See the folder README.

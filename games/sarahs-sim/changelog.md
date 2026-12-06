@@ -25,6 +25,60 @@ The Guide check in `npm run check` (section 6ag) sometimes failed with "ss.guide
 - None to the game. The check's rule is unchanged: `ss.guide` still has to survive a real reload and go into the backup.
 - The prompt suggested letting writes settle before the reload. I tried it: waiting until the last write was 6 seconds old still lost the store 3 times in 24, so it isn't a timing problem. The fix is the web server instead.
 
+## Dec 6, 2026: four of their real things from Keegan's photos join the catalog (Dev)
+
+The furniture art thread drew four pieces from the couple's photos (#431). Each one needed a catalog entry before it could be placed. Keegan left the names, tabs and prices to me.
+
+### What was built
+
+- **Digital piano:** 2 × 1, in the Ours tab. It's black, with its bench, and keeps its real colors (no paint), like the cat tapestry.
+- **Round chair:** 1 × 1, in the Ours tab. A rattan tub chair you can sit and nap in. The cushion takes 5 colors and her paint.
+- **Floor mirror:** 1 × 1, in the Ours tab. A tall mirror on an easel stand. The frame takes 5 colors. Using it opens her wardrobe, like the wall mirror.
+- **Garden gnome:** small, in the yard's decor tab, 30 coins. It keeps its real colors, and it can stand outside or in.
+- Each has a code drawing, and the four pictures moved from the pending list into the art list. The check's list of real things now includes the piano and the gnome.
+- Ours pieces are theirs, so like the other Ours things they show YOURS and cost nothing.
+
+### What's left
+
+- **The pictures stay off for now.** They face the other way from the game's turns (the piano's keys show at the code's turn 3, not turn 0). The piano and mirror pictures are also bigger than their spots (the piano is 40 px across, the mirror 37). They went back to the furniture art thread to be mirrored and fitted.
+- The street props from #423 are next.
+
+### Changes from the spec
+
+- The bible keeps their real things in the Ours tab. The gnome is in the yard's decor tab instead, because the yard's catalog has no Ours tab. Without that it couldn't be placed in the yard.
+- The bible's price guide puts a piano at 300 to 600 coins. This one is free because it's in Ours, where all their real things are free.
+
+## Dec 6, 2026: the first PixelLab pictures switched on: Philly furniture, walls and floors (spec 012, step 3, Dev)
+
+The first two batches of PixelLab art now draw in the game. Each one was checked against its code drawing at all four turns, in every swatch and paint, at 430 × 932. `?art=code` still shows the code drawings for comparison.
+
+### What was built
+
+- **Batch 1, Philly furniture:** round rug, sheepskin, bath mat, sink cabinet, vase of flowers and small succulent. These are the home's pieces whose pictures match their code drawing's design, size and seat. The wool rug and framed print were in this batch until the furniture thread redrew them from the couple's photos (#431). The new pictures are smaller than their spots, so they're off again for now.
+- **The cat tapestry** now sits where its code drawing hangs (the anchor fix), now that #431's picture is in the art list.
+- **Batch 2, walls and floors:** the seven wallpapers (rose, sage, honey, cream, blue, lilac and Nina's), in their own colors or Sarah's paint. The planks, check and tile floors, in any paint. The yard's lawn, stones, brick and deck. The wood door, and the sash and seat windows in any frame color.
+- **Doors and windows sit on the wall's slope.** The pictures are drawn upright, so the game steps each pixel column down the wall, the way its own walls are drawn. This works from every side of the house.
+- **Floors and papers tile across the room** without seams, lined up to the grid, instead of each tile being stretched.
+- **The art threads' own names now work.** For example, `sarah-body` is the game's `body-sarah`, `ponytail` is `pony`, and `home-<who>` is `street-<who>`. The build reads them under the game's names, so no picture needs renaming.
+- **Plants that grow** can arrive as `stages: 4` (`<view>.stage0` to `.stage3`). The game picks the picture for the plant's current stage.
+- **Cats as delivered:** each pose has its own picture (sitting facing you, loaf and walk from the side, curled from above). The Santa hat, the party hats and Ralph's bowtie are drawn into the poses. The cats are not switched on yet (batch 3).
+- **Shared recipes:** a set made in one go can share one recipe file (`"recipe": "louie-walk"`).
+
+### What's left
+
+- **Batch 3, the cats,** is next. Then the furniture still waiting:
+  - sofas, tables, beds and shelves need their props (mugs, pillows, books) as pictures, or the props would vanish
+  - lamps, plants, the stove and the clock need their glow, steam and sway effects
+- **Back to the furniture art thread** to fit the redrawn wool rug (39 px across its 51 px footprint) and framed print (20 px tall to the code's 28) to their spots. Also for a redraw: the dining chair (half height), the vanity sink, the toilet (no tank), the curtains (one panel instead of two), the herb pots (one pot instead of three) and the cat bed (flatter than the code's).
+- **Back to the cat art thread:** the party hats are one color per cat, Louie's pink and Ralph's green. The game gives both cats pink on Sarah's birthday and green on Keegan's. Until both colors exist for each cat, a cat whose hat doesn't match draws in code, so no hat is ever the wrong color. There are no hat pictures for the curled pose, and none of Ralph wearing a hat and his bowtie together, so those draw in code too.
+- **People stay in code** until both bodies have every piece of clothing and the map-size pictures. The art check lists what's missing. Keegan's body picture has a hair part the game doesn't color yet; that gets settled with the people batch.
+- The other wallpaper kinds (paint, stripes, floral, dots and more), the other floors and doors, and the stairs have no pictures yet and stay code.
+
+### Changes from the spec
+
+- None. As the spec says, doors and windows are one picture each, mirrored for the other wall direction, and the window glass, glow and view outside stay code (the picture's glass is see-through).
+- One small difference: the seat window uses the sash picture, as the art thread planned, so its frame top sits 3 px higher than the code's shorter seat window.
+
 ## Dec 6, 2026: the cat tapestry, a new wall piece (Dev)
 
 Keegan asked for a catalog entry for the new cat tapestry the art thread drew from their own photo (PR #431).
