@@ -40,6 +40,7 @@
       sw: [['#4a4048', '#3a3238', '#2a2428', '#3e7a4f'], ['#f9b3c4', '#e46f8b', '#c55573', '#c55573'], ['#f4ede0', '#e6dccb', '#cbbda7', '#8a5a32']] }
   ];
   var BYID = {}; PIECES.forEach(function (p) { BYID[p.id] = p; });
+  SS.clothById = function (id) { return BYID[id] || null; };
   // ---------- parts C and D: colors, paint, patterns and prints (spec 002; mockups/style-v1, the piece and print trays) ----------
   // Each kind's parts, named on the paint buttons. The first is the main part: the swatch colors it, and the pattern row in the
   // piece tray patterns it. Parts in NOPAT are trims (soles, buttons) that take paint but no pattern.
@@ -272,7 +273,7 @@
     G.changed(true);
   };
   SS.hairColors = function (G, who) { return who === 'sarah' ? GINGER : SHADES[SS.outfitOf(G, who).shade || 0] || SHADES[0]; };
-  SS.FIG_SIZE = [52, 124];
+  SS.FIG_SIZE = [52, 124];   // the code figure; a PixelLab figure is 88 x 168 (bible, People sizes): users read the size off the figure drawn
   // ---------- part C and D: changing a worn piece (free in Life: only the pieces cost coins) ----------
   function worn(G, who, slot) { return SS.outfitOf(G, who)[slot] || null; }
   function changedLook(G) { if (G.menu && G.menu.kind === 'style') { G.menu.happy = performance.now(); if (!G.styleGig) SS.moment(G, 'outfit'); } G.changed(true); }
@@ -320,7 +321,7 @@
     var key = who + '|' + JSON.stringify(o) + '|' + H.join() + (noHat ? '|n' : '');
     if (WEAR[key]) return WEAR[key];
     var D = wearRaw(o, H, who, noHat);
-    D.k = '~' + key;
+    D.k = '~' + key; D.outfit = o; D.noHat = !!noHat;   // the outfit itself, for the PixelLab layers (pixart.js)
     // patterns on each piece's main part (part C): the same outfit again with that part in key colors, for sprites.js
     var main = function (slot) { var w = o[slot], d = w && BYID[w.id]; return d ? SS.partsOf(d)[0] : null; };
     D.pats = SS.patternsOf(o).filter(function (pt) { return pt.part === main(pt.slot) && !(noHat && pt.slot === 'hat'); }).map(function (pt) {
@@ -365,7 +366,8 @@
     moon: ['.##', '#..', '#..', '.##'], swallow: ['#...#', '.###.', '..#..'], vine: ['#.', '.#', '#.', '.#', '#.'], word: ['#.#.#', '###.#', '#.#.#'] };
   var MARKS = SS.MARKS = { dot: ['#'], oval: ['##'], heart: ['#.#', '.#.'], splash: ['.#', '##', '#.'] };
   // face: 0 front, 1 side (facing right), 2 back, 3 the other side (side, mirrored)
-  SS.figure = function (G, who, face, t) { return figureRaw(SS.lookOf(G, who), SS.outfitOf(G, who), SS.hairColors(G, who), face, t); };
+  // Sarah and Keegan in PixelLab layers when every layer they wear has a picture (spec 012, part G), else the code figure
+  SS.figure = function (G, who, face, t) { var L = SS.lookOf(G, who), o = SS.outfitOf(G, who), H = SS.hairColors(G, who); return ((who === 'sarah' || who === 'keegan') && SS.artFigure(who, L, o, H, face)) || figureRaw(L, o, H, face, t); };
   // any look and outfit (the Creator's cards draw each choice this way)
   SS.figureRaw = function (rawLook, o, H, face, t) { var L = {}; for (var k in rawLook) L[k] = rawLook[k]; L.skin = SS.SKINS[rawLook.skin || 0]; L.eye = SS.EYE_COLORS[rawLook.eye || 0]; L.lip = rawLook.lip !== undefined ? SS.LIP_COLORS[rawLook.lip] : null; return figureRaw(L, o, H, face, t || 0); };
   function figureRaw(L, o, H, face, t) {
@@ -1157,12 +1159,13 @@
     var fl = backdrop(c, W, 0, trayTop, t);
     // the person, with a little happy hop when something new goes on (Claude default)
     var hop = m.happy && now - m.happy < 420 ? Math.round(Math.sin((now - m.happy) / 420 * Math.PI) * 5) : 0;
-    var img = SS.figure(G, m.who, m.face, t), fx = Math.round(W / 2 - FIG_W / 2), fy = fl + 22 - FIG_H + 4 - hop;
-    if (m.face === 3) { c.save(); c.translate(fx + FIG_W, fy); c.scale(-1, 1); c.drawImage(img, 0, 0); c.restore(); } else c.drawImage(img, fx, fy);
-    if (hop > 2) { SS.heart(fx + 4, fy + 6 - hop, P.rose); SS.heart(fx + FIG_W - 10, fy + 2 - hop, P.roseHi); }
-    m.fig = { x: fx, y: fy, w: FIG_W, h: FIG_H };
+    // the figure's size comes from the figure drawn: 52 x 124 in code, 88 x 168 in PixelLab art (spec 012, part F)
+    var img = SS.figure(G, m.who, m.face, t), FW = img.width, FHt = img.height, fx = Math.round(W / 2 - FW / 2), fy = fl + 22 - FHt + 4 - hop;
+    if (m.face === 3) { c.save(); c.translate(fx + FW, fy); c.scale(-1, 1); c.drawImage(img, 0, 0); c.restore(); } else c.drawImage(img, fx, fy);
+    if (hop > 2) { SS.heart(fx + 4, fy + 6 - hop, P.rose); SS.heart(fx + FW - 10, fy + 2 - hop, P.roseHi); }
+    m.fig = { x: fx, y: fy, w: FW, h: FHt };
     // a tap on something they're wearing opens its colors (part C)
-    hit(G, fx + 6, fy + 2, FIG_W - 12, FIG_H - 4, function (p) { var sl = slotAt(SS.outfitOf(G, m.who), p ? p.y - fy : 60); if (sl) SS.editPiece(G, sl); });
+    hit(G, fx + 6, fy + 2, FW - 12, FHt - 4, function (p) { var sl = slotAt(SS.outfitOf(G, m.who), p ? p.y - fy : 60); if (sl) SS.editPiece(G, sl); });
     // a swipe across the person spins them (game.js); the arrows spin a quarter turn
     var ay = Math.min(trayTop - 70, fy + 60);
     SS.chip(8, ay, '‹', 22); hit(G, 2, ay - 6, 34, 26, function () { SS.spinStyle(G, -1); }, { tip: 'style' });
@@ -1271,7 +1274,7 @@
     c.fillStyle = '#f3d2c4'; c.fillRect(0, 0, w, h); for (var i = 0; i < w; i += 8) { c.fillStyle = '#efc8b9'; c.fillRect(i, 0, 4, h); }
     c.fillStyle = '#d39a66'; c.fillRect(0, h - 8, w, 8);
     if (fav.whoId === 'sarah' || fav.whoId === 'keegan') SS.person(c, fav.whoId, Math.round(w / 2), h - 2, { look: SS.wearDesc(fav.outfit, fav.H, fav.whoId) });   // their own map sprite, crisp (people-v1)
-    else { var fig = SS.figureRaw(fav.look, fav.outfit, fav.H, 0, 0), fh = Math.min(124, (h - 2) * 2); c.drawImage(fig, 0, 0, 52, fh, Math.round(w / 2 - 13), 1, 26, fh / 2); }   // a made person: the big figure at half size, head to knee
+    else { var fig = SS.figureRaw(fav.look, fav.outfit, fav.H, 0, 0), fh = Math.min(fig.height, (h - 2) * 2); c.drawImage(fig, 0, 0, fig.width, fh, Math.round(w / 2 - fig.width / 4), 1, fig.width / 2, fh / 2); }   // a made person: the big figure at half size, head to knee
     if (Object.keys(FPIC).length > 60) FPIC = {};
     return (FPIC[k] = cv);
   };
@@ -1279,8 +1282,8 @@
   SS.styleSnap = function (G) {
     var m = G.menu, W = G.W0, top = 20, bottom = G.H - SS.STYLE_TRAY, cv = document.createElement('canvas'); cv.width = W; cv.height = bottom - top;
     var c = cv.getContext('2d'); c.imageSmoothingEnabled = false; c.translate(0, -top);
-    var fl = backdrop(c, W, 0, bottom, G.t), img = SS.figure(G, m.who, m.face, G.t), fx = Math.round(W / 2 - FIG_W / 2), fy = fl + 22 - FIG_H + 4;
-    if (m.face === 3) { c.save(); c.translate(fx + FIG_W, fy); c.scale(-1, 1); c.drawImage(img, 0, 0); c.restore(); } else c.drawImage(img, fx, fy);
+    var fl = backdrop(c, W, 0, bottom, G.t), img = SS.figure(G, m.who, m.face, G.t), fx = Math.round(W / 2 - img.width / 2), fy = fl + 22 - img.height + 4;
+    if (m.face === 3) { c.save(); c.translate(fx + img.width, fy); c.scale(-1, 1); c.drawImage(img, 0, 0); c.restore(); } else c.drawImage(img, fx, fy);
     var out = document.createElement('canvas'); out.width = cv.width * 3; out.height = cv.height * 3; var oc = out.getContext('2d'); oc.imageSmoothingEnabled = false; oc.drawImage(cv, 0, 0, out.width, out.height);
     var small = document.createElement('canvas'), k = Math.min(1, 140 / cv.width); small.width = Math.round(cv.width * k); small.height = Math.round(cv.height * k); var sc2 = small.getContext('2d'); sc2.imageSmoothingEnabled = false; sc2.drawImage(cv, 0, 0, small.width, small.height);
     var nm = SS.personName(G, m.who), shot = { img: out, small: small.toDataURL('image/png'), t0: performance.now(), date: SS.now().getTime(), saved: null, name: nm.charAt(0) + nm.slice(1).toLowerCase() + '\'s outfit' };

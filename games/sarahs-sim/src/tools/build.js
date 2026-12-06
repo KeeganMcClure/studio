@@ -5,14 +5,43 @@
 // Private data (bible, Overview, Private data): the repo keeps only private.example.js, a placeholder with the same shape.
 // dist/ is always built from the placeholder, so nothing private can reach the repo or the public site. When Keegan puts
 // the real file at src/private.js (git ignores it), a second copy is built from it into dist-private/ (also ignored).
+//
+// PixelLab art (spec 012, part B): every approved entry in assets/pixellab/art.json is packed into the page, each picture and
+// its part map as a data URL, in one script ahead of the game's parts: window.SS_ART = { list, png }. Unlisted or unapproved
+// files are left out. The build prints the art's size beside the bundle's.
 // Usage: node tools/build.js
 const fs = require('fs');
 const path = require('path');
 const root = path.join(__dirname, '..');
+const ART = path.join(root, '..', 'assets', 'pixellab');
 
-function bundle(privateFile) {
+// the art pack: { list: approved entries, png: { "id.view": dataURL, "id.view.parts": dataURL } } and its size in bytes
+function artPack() {
+  const file = path.join(ART, 'art.json');
+  const all = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
+  const list = {}, png = {}; let bytes = 0;
+  const folders = fs.existsSync(ART) ? fs.readdirSync(ART).filter(f => fs.statSync(path.join(ART, f)).isDirectory()) : [];
+  const find = name => { for (const f of folders) { const p = path.join(ART, f, name); if (fs.existsSync(p)) return p; } return null; };
+  Object.keys(all).forEach(id => {
+    const e = all[id]; if (!e || !e.approved) return;
+    list[id] = e;
+    // each view, and for clothes drawn per body each body's copy: <id>.<body>.<view> (spec 012, part A)
+    const views = [];
+    (e.views || []).forEach(v => { if (e.bodies && e.bodies.length) e.bodies.forEach(bd => views.push(bd + '.' + v)); else views.push(v); });
+    views.forEach(v => [v, v + '.parts'].forEach(k => {
+      const p = find(id + '.' + k + '.png'); if (!p) return;
+      const b = fs.readFileSync(p); bytes += b.length;
+      png[id + '.' + k] = 'data:image/png;base64,' + b.toString('base64');
+    }));
+  });
+  return { list, png, bytes, count: Object.keys(list).length };
+}
+
+function bundle(privateFile, art) {
   let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const parts = [];
+  const pack = JSON.stringify({ list: art.list, png: art.png });
+  html = html.replace('<script src=', `<script>/* PixelLab art (spec 012) */\nwindow.SS_ART = ${pack};\n</script>\n<script src=`);
   html = html.replace(/<script src="([^"]+)"><\/script>/g, (_, src) => {
     const file = src === 'private.example.js' ? privateFile : path.join(root, src);
     if (!fs.existsSync(file)) throw new Error('Missing part: ' + src);
@@ -29,11 +58,14 @@ function bundle(privateFile) {
   return { html, parts };
 }
 
+const art = artPack();
 function write(dir, privateFile) {
-  const { html, parts } = bundle(privateFile);
+  const { html, parts } = bundle(privateFile, art);
   fs.mkdirSync(path.join(root, dir), { recursive: true });
   fs.writeFileSync(path.join(root, dir, 'index.html'), html);
-  console.log(`Built ${dir}/index.html from ${parts.length} parts (${(html.length / 1024).toFixed(1)} KB)`);
+  const kb = html.length / 1024, artKb = Object.values(art.png).reduce((n, s) => n + s.length, 0) / 1024;
+  console.log(`Built ${dir}/index.html from ${parts.length} parts (${kb.toFixed(1)} KB; PixelLab art ${art.count} entries, ${artKb.toFixed(1)} KB packed from ${(art.bytes / 1024).toFixed(1)} KB of PNGs, ${(kb ? artKb / kb * 100 : 0).toFixed(1)}% of the file)`);
+  if (html.length > 10 * 1024 * 1024) console.log('NOTE: the game file is over 10 MB: tell Keegan (spec 012, part B)');
 }
 
 write('dist', path.join(root, 'private.example.js'));

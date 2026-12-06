@@ -79,6 +79,9 @@ button:focus-visible{outline:2px solid var(--scr-hi);outline-offset:2px}
   <canvas id="cv" aria-label="Sarah's Sim"></canvas>
 </div>
 <div id="upright" role="alert"><div><b>&#9829; TURN IT UPRIGHT</b>Sarah's Sim plays with the phone held upright.<br>Turn it back to keep playing.</div></div>
+<script>/* PixelLab art (spec 012) */
+window.SS_ART = {"list":{},"png":{}};
+</script>
 <script>/* ../../../engine/shell.js */
 // Studio shell: builds the GBA-style handheld around a game's screen (studio-bible/controls.md, Shell and Buttons).
 // Shared by every game; the look comes from engine/shell.css and the game's own colors.
@@ -610,6 +613,202 @@ button:focus-visible{outline:2px solid var(--scr-hi);outline-offset:2px}
 })();
 
 </script>
+<script>/* ../../../engine/art.js */
+// StudioArt: finished PixelLab pictures for a game, with their part maps (studio-bible/pc-games.md, How PC art is made;
+// Sarah's Sim spec 012, parts B, C, E and G). Any game can use it; the game decides which of its own parts each slot colors.
+//
+// The build packs the approved pictures into the page as window.<GAME>_ART = { list: { id: entry }, png: { "id.view": dataURL,
+// "id.view.parts": dataURL } }. StudioArt.load(pack) decodes them once at boot (the game waits on StudioArt.ready).
+//
+//   StudioArt.has(id, view)       is there an approved, decoded picture (and its part map) for this view? No: draw in code
+//   StudioArt.complete(id, views) every one of these views is there (a thing converts whole or not at all)
+//   StudioArt.paint(id, view, colors, opts)  the picture with its parts recolored (cached per combination):
+//       colors  { part: '#hex' }  each part's chosen color; a part with no color is drawn as in the picture
+//       opts.patterns { part: fn(w, h, hex) -> canvas }  a pattern drawn across that part's pixels, then shaded by the picture
+//       opts.snap  fn(hex) -> [tones]  snap each recolored pixel to the nearest tone of this ramp (the muddy-look fallback)
+//   StudioArt.draw(c, id, view, x, y, opts)  draws it 1:1 with its anchor at x, y; opts.flip mirrors it left to right
+//       (the anchor flips with it); opts.colors, opts.patterns, opts.snap as paint
+//   StudioArt.code   true when the page was opened with ?art=code: every has() is false, so everything draws in code
+//
+// Part maps: one flat color per pixel from the key below. The art list's entry says which game part each color is.
+(function () {
+  var KEY = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff'];   // parts 1 to 6
+  var FIXED = '#000000';
+  var A = {
+    KEY: KEY, FIXED: FIXED, list: {}, img: {}, failed: [], version: 0,
+    code: typeof location !== 'undefined' && /[?&]art=code\b/.test(location.search),
+    ready: Promise.resolve()
+  };
+  var PREP = {}, PAINT = {}, PAINTN = 0;
+
+  function canvas(w, h) { var cv = document.createElement('canvas'); cv.width = w; cv.height = h; return cv; }
+  function rgb(hex) { var n = parseInt(String(hex).replace('#', '').slice(0, 6), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+  function hex2(r, g, b) { return '#' + [r, g, b].map(function (v) { v = Math.max(0, Math.min(255, Math.round(v))); return (v < 16 ? '0' : '') + v.toString(16); }).join(''); }
+  function lum(r, g, b) { return r * .299 + g * .587 + b * .114; }
+  A.rgb = rgb; A.hex = hex2;
+
+  // ---------- loading ----------
+  // pack: { list, png }. Only entries with an approval date are used. Returns a promise that settles once every picture has
+  // decoded or failed; a failed picture is left out (its thing draws in code) and named in StudioArt.failed.
+  A.load = function (pack) {
+    A.list = {}; A.img = {}; A.failed = []; PREP = {}; PAINT = {}; A.version++;
+    if (!pack || !pack.list) return (A.ready = Promise.resolve());
+    var waits = [];
+    Object.keys(pack.list).forEach(function (id) {
+      var e = pack.list[id]; if (!e || !e.approved) return;
+      A.list[id] = e;
+      Object.keys(pack.png || {}).forEach(function (k) {
+        if (k.indexOf(id + '.') !== 0) return;
+        waits.push(new Promise(function (done) {
+          var im = new Image();
+          im.onload = function () { A.img[k] = im; done(); };
+          im.onerror = function () { A.failed.push(k); done(); };
+          im.src = pack.png[k];
+        }));
+      });
+    });
+    return (A.ready = Promise.all(waits).then(function () { A.version++; }));
+  };
+  // take one id out (the checks' fallback test); it draws in code from then on
+  A.drop = function (id) { delete A.list[id]; Object.keys(A.img).forEach(function (k) { if (k.indexOf(id + '.') === 0) delete A.img[k]; }); PREP = {}; PAINT = {}; A.version++; };
+  A.entry = function (id) { return A.code ? null : A.list[id] || null; };
+  A.any = function () { if (A.code) return false; for (var k in A.list) return true; return false; };   // is any picture listed at all?
+  A.ids = function (kind) { return Object.keys(A.list).filter(function (id) { return !kind || A.list[id].kind === kind; }); };
+
+  // ---------- the test in front of every drawing ----------
+  A.has = function (id, view) {
+    if (A.code) return false;
+    var e = A.list[id]; if (!e) return false;
+    var k = id + '.' + view, im = A.img[k];
+    if (!im || !im.width) return false;
+    if (e.parts && Object.keys(e.parts).length && !A.img[k + '.parts']) return false;
+    return true;
+  };
+  A.complete = function (id, views) { if (A.code || !A.list[id] || !views || !views.length) return false; for (var i = 0; i < views.length; i++) if (!A.has(id, views[i])) return false; return true; };
+  // the anchor for a view: its own, else the same view without the body it was drawn for (clothes per body: <body>.<view>),
+  // else the view without its state (front.lit takes front's anchor)
+  A.anchor = function (id, view) {
+    var e = A.list[id], a = null, v = String(view);
+    if (e && e.anchor) {
+      var tries = [v], segs = v.split('.');
+      if (e.bodies && e.bodies.indexOf(segs[0]) >= 0) tries.push(segs.slice(1).join('.'));
+      tries.slice().forEach(function (t) { var s = t.split('.'); while (s.length > 1) { s.pop(); tries.push(s.join('.')); } });
+      for (var i = 0; i < tries.length && !a; i++) a = e.anchor[tries[i]];
+    }
+    if (a) return a;
+    var im = A.img[id + '.' + view]; return im ? [Math.floor(im.width / 2), im.height - 1] : [0, 0];   // no anchor: bottom middle
+  };
+  A.size = function (id, view) { var im = A.img[id + '.' + view]; return im ? [im.width, im.height] : null; };
+
+  // ---------- part maps ----------
+  // which part each pixel is (0 nothing, 255 fixed, 1 to 6 the key's parts) and each part's average lightness in the picture
+  function prep(id, view) {
+    var k = id + '.' + view; if (PREP[k]) return PREP[k];
+    var im = A.img[k], pm = A.img[k + '.parts'], w = im.width, h = im.height;
+    var cv = canvas(w, h), c = cv.getContext('2d'); c.drawImage(im, 0, 0);
+    var px = c.getImageData(0, 0, w, h).data, part = new Uint8Array(w * h), L = new Float32Array(w * h), sum = [0, 0, 0, 0, 0, 0, 0], n = [0, 0, 0, 0, 0, 0, 0];
+    var mp = null;
+    if (pm) { var mc = canvas(w, h).getContext('2d'); mc.drawImage(pm, 0, 0); mp = mc.getImageData(0, 0, w, h).data; }
+    for (var i = 0; i < w * h; i++) {
+      var a = px[i * 4 + 3]; if (!a) continue;
+      L[i] = lum(px[i * 4], px[i * 4 + 1], px[i * 4 + 2]);
+      var p = 255;
+      if (mp && mp[i * 4 + 3] > 127) { var mh = hex2(mp[i * 4], mp[i * 4 + 1], mp[i * 4 + 2]), q = KEY.indexOf(mh); if (q >= 0) p = q + 1; }
+      part[i] = p;
+      if (p !== 255) { sum[p] += L[i]; n[p]++; }
+    }
+    var avg = sum.map(function (s, j) { return n[j] ? s / n[j] : 128; });
+    // the game's part name for each key color
+    var e = A.list[id], names = {};
+    Object.keys((e && e.parts) || {}).forEach(function (col) { var q = KEY.indexOf(col.toLowerCase()); if (q >= 0) names[q + 1] = e.parts[col]; });
+    return (PREP[k] = { w: w, h: h, px: px, part: part, L: L, avg: avg, names: names, count: n });
+  }
+  A.parts = function (id, view) { if (!A.has(id, view)) return null; var P = prep(id, view), out = {}; for (var q = 1; q <= 6; q++) if (P.count[q] && P.names[q]) out[P.names[q]] = P.count[q]; return out; };
+
+  // the lightness rule (spec 012, part C): the chosen color scaled by how light this pixel is against its part's average;
+  // darker pixels come out darker, lighter ones blend toward white, never past it
+  function shadeTo(c3, ratio) {
+    if (ratio <= 1) return [c3[0] * ratio, c3[1] * ratio, c3[2] * ratio];
+    var k = Math.min(1, ratio - 1); return [c3[0] + (255 - c3[0]) * k, c3[1] + (255 - c3[1]) * k, c3[2] + (255 - c3[2]) * k];
+  }
+  function nearest(c3, tones) { var best = tones[0], bd = 1e9; tones.forEach(function (t) { var d = (t[0] - c3[0]) * (t[0] - c3[0]) + (t[1] - c3[1]) * (t[1] - c3[1]) + (t[2] - c3[2]) * (t[2] - c3[2]); if (d < bd) { bd = d; best = t; } }); return best; }
+
+  A.paint = function (id, view, colors, opts) {
+    if (!A.has(id, view)) return null;
+    opts = opts || {}; colors = colors || {};
+    var pk = opts.patterns ? Object.keys(opts.patterns).map(function (p) { return p + ':' + (opts.patternKey ? opts.patternKey[p] : 1); }).join(',') : '';
+    var key = id + '.' + view + '|' + JSON.stringify(colors) + '|' + pk + '|' + (opts.snap ? 's' : '');
+    if (PAINT[key]) return PAINT[key];
+    var P = prep(id, view), w = P.w, h = P.h, cv = canvas(w, h), c = cv.getContext('2d'), out = c.createImageData(w, h), d = out.data;
+    var col = {}, pat = {}, tones = {};
+    for (var q = 1; q <= 6; q++) {
+      var name = P.names[q]; if (!name) continue;
+      if (colors[name]) col[q] = rgb(colors[name]);
+      if (opts.patterns && opts.patterns[name]) { var pc = opts.patterns[name](w, h, colors[name]); if (pc) pat[q] = pc.getContext('2d').getImageData(0, 0, w, h).data; }
+      if (opts.snap && colors[name]) tones[q] = opts.snap(colors[name]).map(rgb);
+    }
+    for (var i = 0; i < w * h; i++) {
+      var o = i * 4, p = P.part[i], a = P.px[o + 3];
+      if (!a) continue;
+      var r = P.px[o], g = P.px[o + 1], b = P.px[o + 2];
+      if (p !== 255 && (col[p] || pat[p])) {
+        var base = col[p] || [r, g, b];
+        if (pat[p] && pat[p][o + 3]) base = [pat[p][o], pat[p][o + 1], pat[p][o + 2]];
+        var s = shadeTo(base, P.L[i] / (P.avg[p] || 1));
+        if (tones[p] && !pat[p]) s = nearest(s, tones[p]);
+        r = s[0]; g = s[1]; b = s[2];
+      }
+      d[o] = r; d[o + 1] = g; d[o + 2] = b; d[o + 3] = a;
+    }
+    c.putImageData(out, 0, 0);
+    if (++PAINTN > 400) { PAINT = {}; PAINTN = 0; }
+    return (PAINT[key] = cv);
+  };
+
+  // draws a picture 1:1 with its anchor at (x, y); flip mirrors it left to right around the anchor
+  A.draw = function (c, id, view, x, y, opts) {
+    opts = opts || {};
+    var cv = A.paint(id, view, opts.colors, opts); if (!cv) return false;
+    var an = A.anchor(id, view), X = Math.round(x), Y = Math.round(y);
+    if (opts.flip) { c.save(); c.translate(X + an[0] + 1, Y - an[1]); c.scale(-1, 1); c.drawImage(cv, 0, 0); c.restore(); }
+    else c.drawImage(cv, X - an[0], Y - an[1]);
+    return true;
+  };
+  // the box a picture covers when drawn at (x, y): [left, top, right, bottom]
+  A.box = function (id, view, x, y, flip) {
+    var s = A.size(id, view); if (!s) return null; var an = A.anchor(id, view);
+    var l = flip ? x - (s[0] - 1 - an[0]) : x - an[0], t = y - an[1]; return [l, t, l + s[0], t + s[1]];
+  };
+  // a seamless texture repeated across a w x h canvas, recolored (wallpapers, floors, yard ground)
+  A.tile = function (id, view, w, h, colors, opts) {
+    var src = A.paint(id, view, colors, opts); if (!src) return null;
+    var cv = canvas(w, h), c = cv.getContext('2d');
+    for (var y = h - src.height; y > -src.height; y -= src.height) for (var x = 0; x < w; x += src.width) c.drawImage(src, x, y);
+    return cv;
+  };
+
+  // ---------- the art list check (also run by the game's npm run check) ----------
+  // Returns a list of problems with one entry: missing views, anchors, parts named in the list but not in the key, and so on.
+  // every picture key an entry stands for: each view, and for clothes drawn per body each body's copy (<id>.<body>.<view>)
+  A.keys = function (id, e) { var out = []; (e.views || []).forEach(function (v) { if (e.bodies && e.bodies.length) e.bodies.forEach(function (b) { out.push(id + '.' + b + '.' + v); }); else out.push(id + '.' + v); }); return out; };
+  A.lint = function (id, e, files, opts) {
+    opts = opts || {}; var bad = [], kinds = opts.kinds;
+    if (!e.approved) bad.push(id + ': no approved date');
+    if (kinds && kinds.indexOf(e.kind) < 0) bad.push(id + ': kind "' + e.kind + '" is not one the game knows');
+    if (!e.views || !e.views.length) bad.push(id + ': no views');
+    (e.views || []).forEach(function (v) {
+      if (!files[id + '.' + v]) bad.push(id + ': ' + v + ' picture is missing');
+      if (e.parts && Object.keys(e.parts).length && !files[id + '.' + v + '.parts']) bad.push(id + ': ' + v + ' part map is missing');
+      if (!e.anchor || !(e.anchor[v] || e.anchor[v.split('.')[0]])) bad.push(id + ': no anchor for ' + v);
+    });
+    Object.keys(e.parts || {}).forEach(function (col) { var cl = col.toLowerCase(); if (KEY.indexOf(cl) < 0 && cl !== FIXED) bad.push(id + ': part map color ' + col + ' is not in the key'); });
+    return bad;
+  };
+
+  if (typeof window !== 'undefined') window.StudioArt = A;
+})();
+
+</script>
 <script>/* ../../../engine/gesture.js */
 // Studio gestures: tap, drag, and two-finger pinch and slide on a game's canvas, for any game played by touch
 // (first built for Sarah's Sim spec 001, Nov 26, 2026: drag and drop is a main control there, the bible's named exception
@@ -1123,8 +1322,267 @@ var SS = window.SS = window.SS || {};
     return M;
   }
   SS.Model = Model;
+  SS.facePattern = pattern;   // the PixelLab pictures paint patterns with it too (pixart.js)
   SS.poly = poly;
   SS.bounds = bounds;
+})();
+
+</script>
+<script>/* pixart.js */
+// Sarah's Sim and the PixelLab pictures (spec 012). engine/art.js loads, recolors and flips the pictures; this file says which
+// game part each picture's parts take their colors from, and puts the "picture or code?" test in front of every drawing:
+// pieces, props, papers, floors, yard ground, doors, windows, stairs, people (map and Style), cats, neighbors, the street and
+// the title. No picture (or ?art=code in the address) means today's code drawing, unchanged (bible, Art made with PixelLab:
+// swap, don't break). A thing converts whole or not at all (spec 012, part G).
+//
+// Ids and views (spec 012, part A): pictures are <id>.<view>.png with <id> the game's own id. A few kinds share names with
+// each other, so these ids carry a prefix: doors door-<style>, windows window-<style>, stairs stairs-<kind>, the bodies and
+// heads body-<who> and head-<who>, the underlayer under-top and under-bottom, yard ground ground-<kind> (brick is also a wallpaper), the cats <cat>-<pose>, a neighbor's chat face <who>-face, the street's houses street-<who>,
+// the title's layers title-<layer>.
+(function () {
+  var A = window.StudioArt;
+  StudioArt.load(window.SS_ART || null);
+  SS.ART = A;
+  SS.artVersion = function () { return A.version; };
+
+  // ---------- turns (spec 012, part E) ----------
+  // front is turn 0 and back is turn 2. The other two are flips, matched to the code's own turns: in the code, turn 3 is the
+  // front seen from the other side and turn 1 the back (checked by drawing every piece both ways), so turn 3 is front flipped
+  // and turn 1 is back flipped. A piece with four views uses right for turn 1 and left for turn 3, unflipped.
+  SS.artTurn = function (e, rot) {
+    rot = ((rot || 0) % 4 + 4) % 4;
+    if (e && e.views && e.views.indexOf('right') >= 0) return { view: ['front', 'right', 'back', 'left'][rot], flip: false };
+    return [{ view: 'front', flip: false }, { view: 'back', flip: true }, { view: 'back', flip: false }, { view: 'front', flip: true }][rot];
+  };
+  function turnViews(e) { return e.views && e.views.indexOf('right') >= 0 ? ['front', 'right', 'back', 'left'] : ['front', 'back']; }
+
+  // ---------- pieces (spec 012, part D, Furniture) ----------
+  // The states a piece can show, each its own picture (<view>.lit, <view>.stageN). A piece that can change and has no state
+  // rule here stays code until its pictures and rule arrive (the bowl, the litter, plates, the easel: added as each converts).
+  var STATE = SS.ART_STATE = {
+    plant: function (p) { return SS.plantStage ? 'stage' + SS.plantStage(p) : 'stage0'; }   // thirst, sway and snow stay code
+  };
+  function stateRule(d) { if (d.plant) return STATE.plant; if (d.use && STATE[d.use]) return STATE[d.use]; return null; }
+  function changes(d) { return !!(d.plant || /^(bowl|litter|meal|easel)$/.test(d.use || '') || d.craft); }
+  function canLight(d) { return !!(d.lamp || d.use === 'tv'); }
+  // the code effects drawn over a picture at its fx points (spec 012, part D: moving pieces): each piece's own effect is
+  // moved here from its code when that piece converts. kind -> fn(c, x, y, t, p, d, flip)
+  var FX = SS.ART_FX = {};
+  // can this piece draw from pictures? Every view, every state, an empty picture (props are their own pictures) and an
+  // effect for each moving part, or it stays code in every turn
+  SS.artPieceReady = function (d) {
+    var e = A.entry(d.id); if (!e || (e.kind !== 'piece' && e.kind !== 'plant')) return false;
+    var views = turnViews(e);
+    if (!A.complete(d.id, views)) return false;
+    if (canLight(d) && !e.litFx && !A.complete(d.id, views.map(function (v) { return v + '.lit'; }))) return false;
+    if (changes(d)) {
+      if (!stateRule(d) || !e.states) return false;
+      for (var i = 0; i < e.states.length; i++) if (!A.complete(d.id, views.map(function (v) { return v + '.' + e.states[i]; }))) return false;
+    }
+    if ((d.anim || d.moves) && !e.fx) return false;
+    var fxOk = true; Object.keys(e.fx || {}).forEach(function (v) { (e.fx[v] || []).forEach(function (f) { if (!FX[f.kind]) fxOk = false; }); });
+    if (!fxOk) return false;
+    var propsOk = true; (e.props || []).forEach(function (q) { if (!A.complete(q.id, turnViews(A.entry(q.id) || { views: ['front', 'back'] })) && !A.has(q.id, 'one')) propsOk = false; });
+    return propsOk;
+  };
+  // each part's chosen color, exactly as the code picks it (Model.ramp: painted, else the swatch's)
+  function pieceColors(d, p, e) {
+    var out = {}, sw = d.swatches[(p && p.sw) || 0] || d.swatches[0] || {};
+    Object.keys(e.parts || {}).forEach(function (k) { var part = e.parts[k]; if (part === 'fixed') return; var col = (p && p.colors && p.colors[part]) || sw[part]; if (col) out[part] = col; });
+    return out;
+  }
+  // patterns, only on the parts that take one today (fabric parts), in the part's colors
+  function piecePatterns(d, p, e) {
+    if (!p || !p.pats) return null; var out = null, keys = {};
+    Object.keys(p.pats).forEach(function (part) {
+      var name = p.pats[part]; if (!name || name === 'plain') return;
+      var q = d.parts.filter(function (x) { return x[0] === part; })[0]; if (!q || q[1] !== 'fab') return;
+      out = out || {}; keys[part] = name;
+      out[part] = function (w, h, hex) { var cv = document.createElement('canvas'); cv.width = w; cv.height = h; var c = cv.getContext('2d'); var R = StudioIso.ramp(hex || '#c88d5a'); c.fillStyle = hex || R[1]; c.fillRect(0, 0, w, h); SS.facePattern(c, [[0, 0], [w, 0], [w, h], [0, h]], name, R); return cv; };
+    });
+    return out ? { patterns: out, patternKey: keys } : null;
+  }
+  function snapOf(e) { return e && e.snap ? function (hex) { return StudioIso.ramp(hex).slice(0, 4); } : null; }
+  SS.artPieceView = function (d, p, rot) {
+    var e = A.entry(d.id), tv = SS.artTurn(e, rot), view = tv.view, st = '';
+    if (canLight(d) && p && p.lit && !e.litFx) st = '.lit';
+    else if (changes(d)) { var rule = stateRule(d); st = rule ? '.' + rule(p) : ''; }
+    return { view: view + st, base: view, flip: tv.flip, e: e };
+  };
+  // the box the picture covers at the origin, so the piece's canvas is big enough (a picture may be a little bigger than the
+  // code drawing: the check fails one more than 10% bigger)
+  SS.artPieceBox = function (d, p, rot, zl) { var v = SS.artPieceView(d, p, rot); return A.box(d.id, v.view, 0, -(zl || 0), v.flip); };
+  // draws the piece at the origin (its tile 0, 0 at height zl): picture, props, effects. Returns false to use code
+  SS.artPiece = function (c, d, p, rot, zl, t, spotFree) {
+    if (!SS.artPieceReady(d)) return false;
+    var v = SS.artPieceView(d, p, rot), e = v.e, pp = piecePatterns(d, p, e) || {};
+    if (!A.has(d.id, v.view)) return false;
+    var oy = -(zl || 0);
+    A.draw(c, d.id, v.view, 0, oy, { flip: v.flip, colors: pieceColors(d, p, e), patterns: pp.patterns, patternKey: pp.patternKey, snap: snapOf(e) });
+    // props: their own pictures at the piece's prop points, only with the Props switch on (and not where something stacks)
+    if (!p || p.props !== false) (e.props || []).forEach(function (q) {
+      if (q.spot !== undefined && spotFree && !spotFree(q.spot)) return;
+      var at = q.at && (q.at[v.base] || q.at.front); if (!at) return;
+      var an = A.anchor(d.id, v.view), dx = at[0] - an[0], dy = at[1] - an[1], pe = A.entry(q.id) || {};
+      var pv = A.has(q.id, 'one') ? { view: 'one', flip: false } : SS.artTurn(pe, rot);
+      A.draw(c, q.id, pv.view, v.flip ? -dx : dx, oy + dy, { flip: v.flip !== pv.flip, colors: pieceColors(d, p, pe) });
+    });
+    // moving parts: code effects at the fx points
+    ((e.fx && (e.fx[v.base] || e.fx.front)) || []).forEach(function (f) {
+      var an = A.anchor(d.id, v.view), dx = f.at[0] - an[0], dy = f.at[1] - an[1];
+      FX[f.kind](c, v.flip ? -dx : dx, oy + dy, t, p, d, v.flip, f);
+    });
+    return true;
+  };
+
+  // ---------- papers, floors and yard ground (spec 012, part D, Building) ----------
+  // a paper's or floor's colors by part name: base (the chosen color), light, dark, low (the wainscot), and a second color
+  function surfaceColors(e, col, second) {
+    if (!col) return {};
+    var out = {}, sh = SS.shadeHex || function (h) { return h; };
+    Object.keys(e.parts || {}).forEach(function (k) {
+      var part = e.parts[k];
+      if (part === 'base' || part === 'paint' || part === 'main') out[part] = col;
+      else if (part === 'light' || part === 'stripe') out[part] = sh(col, .25);
+      else if (part === 'dark' || part === 'low') out[part] = sh(col, -.2);
+      else if (part === 'second' && second) out[part] = second;
+    });
+    return out;
+  }
+  SS.artPaper = function (kind) { return A.has(kind, 'one') && (A.entry(kind).kind === 'texture'); };
+  // a strip as long and tall as asked, the paper repeated along it and lined up with the floor
+  SS.artPaperTexture = function (kind, col, w, h) { var e = A.entry(kind); return A.tile(kind, 'one', w, h, surfaceColors(e, col)); };
+  SS.artFloor = function (kind) { return A.has(kind, 'one') && A.entry(kind).kind === 'texture'; };
+  // lays a square texture on one 22 x 11 tile: the picture's square is mapped onto the tile's four corners
+  SS.artTile = function (c, kind, col, a, b, d, alpha) {
+    var e = A.entry(kind), img = A.paint(kind, 'one', surfaceColors(e, col)); if (!img) return false;
+    c.save(); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.lineTo(b[0] + d[0] - a[0], b[1] + d[1] - a[1]); c.lineTo(d[0], d[1]); c.closePath(); c.clip();
+    c.transform((b[0] - a[0]) / img.width, (b[1] - a[1]) / img.width, (d[0] - a[0]) / img.height, (d[1] - a[1]) / img.height, a[0], a[1]);
+    c.imageSmoothingEnabled = false; if (alpha !== undefined) c.globalAlpha = alpha; c.drawImage(img, 0, 0); c.restore();
+    return true;
+  };
+
+  // ---------- doors, windows, stairs ----------
+  // one picture each, drawn flat on the wall's face at its anchor (the face's bottom left), mirrored on walls the other way
+  SS.artOnWall = function (c, id, axis, fa) {
+    if (!A.has(id, 'front')) return false;
+    var o = fa(0, 0); A.draw(c, id, 'front', o[0], o[1], { flip: axis === 'y' }); return true;
+  };
+  SS.artDoor = function (c, s, fa) { var D = s.door || {}, id = 'door-' + (D.style || 'wood'); return SS.artOnWall(c, id, s.axis, fa) && true; };
+  SS.artWindowId = function (s) { return 'window-' + ((s.win && s.win.style) || 'sash'); };
+  SS.artStairs = function (s) { var id = 'stairs-' + (s.kind || 'straight'), e = A.entry(id); return e && A.complete(id, turnViews(e)) ? id : null; };
+
+  // ---------- people (spec 012, part D, People) ----------
+  // A person draws in pictures only when their body, head and every layer they are wearing right now have pictures at that
+  // size and view; otherwise their whole figure draws in code. Layers, back to front: hair behind, body, shoes, bottoms, top or
+  // dress, coat, head, (code face), hair, beard, hat, extras, (code prints, tattoos, the phone glow).
+  var ORDER = ['hairBack', 'body', 'under', 'shoes', 'bottom', 'top', 'dress', 'coat', 'head', 'face', 'hair', 'beard', 'hat', 'glasses', 'ears', 'clip', 'scarf', 'bag'];
+  function layersOf(who, o, L, noHat) {
+    var out = [{ slot: 'body', id: 'body-' + who }, { slot: 'head', id: 'head-' + who }];
+    if (o && o.hair && o.hair !== 'bald') out.push({ slot: 'hair', id: o.hair });
+    if (L && L.beard) out.push({ slot: 'beard', id: 'beard-' + who });
+    SS.WEAR_SLOTS.forEach(function (k) { if (noHat && k === 'hat') return; if (o && o[k] && o[k].id) out.push({ slot: k, id: o[k].id, w: o[k] }); });
+    // the plain grey underlayer, its own layer, only where the game draws it today: nothing on top, nothing on the bottom
+    if (o && !o.dress && !o.top) out.push({ slot: 'under', id: 'under-top' });
+    if (o && !o.dress && !o.bottom) out.push({ slot: 'under', id: 'under-bottom' });
+    return out;
+  }
+  // a layer's picture key: clothes (and anything drawn to fit one body) carry the body they were drawn for
+  function layerView(id, who, v) { var e = A.entry(id); return e && e.bodies && e.bodies.length ? who + '.' + v : v; }
+  function personColors(slot, o, L, H) {
+    if (slot === 'body' || slot === 'head') return { skin: L && L.skin ? L.skin[1] : undefined };   // bare skin all over; Keegan's tattoos are fixed pixels in his body
+    if (slot === 'under') return {};
+    if (slot === 'hair' || slot === 'beard') return { hair: H[1], hi: (L && L.hi) || H[0] };
+    var w = o[slot], out = {}; if (!w) return out;
+    (SS.partsOf(SS.clothById ? SS.clothById(w.id) : null) || []).forEach(function (part) { var r = SS.partRamp(o, slot, part); if (r) out[part] = r[1]; });
+    return out;
+  }
+  function personPatterns(slot, o) {
+    var w = o[slot]; if (!w || !w.pats) return null; var out = null, keys = {};
+    Object.keys(w.pats).forEach(function (part) {
+      var pt = w.pats[part]; if (!pt || !pt.p || pt.p === 'plain' || !SS.takesPattern(part)) return;
+      out = out || {}; keys[part] = pt.p + pt.b;
+      out[part] = function (wd, ht, hex) { var cv = document.createElement('canvas'); cv.width = wd; cv.height = ht; var c = cv.getContext('2d'); for (var y = 0; y < ht; y++) for (var x = 0; x < wd; x++) { c.fillStyle = SS.patAt(pt.p, x, y, 2) ? pt.b : hex; c.fillRect(x, y, 1, 1); } return cv; };
+    });
+    return out ? { patterns: out, patternKey: keys } : null;
+  }
+  // size 'style' or 'map'; view front, back, side, plus a pose (.walk1, .walk2) for the map. Returns the stacked picture as
+  // { cv, ax, ay } (the anchor is the foot point) or null for code
+  var STACK = {};
+  SS.artPersonStack = function (who, o, L, H, size, view, noHat) {
+    if (!A.any() || !o) return null;
+    // the code face (eyes, brows, freckles, makeup, blinks), tee prints, tattoos and the phone glow go over the layers at the
+    // face and print points; until that overlay is built with the first people batch, people stay code (nothing lost)
+    if (!SS.artPersonOverlay) return null;
+    var layers = layersOf(who, o, L, noHat), v = size + '.' + view, k = who + '|' + v + '|' + JSON.stringify(o) + '|' + JSON.stringify(L) + '|' + H.join() + '|' + A.version;
+    if (STACK[k] !== undefined) return STACK[k];
+    for (var i = 0; i < layers.length; i++) if (!A.has(layers[i].id, layerView(layers[i].id, who, v))) return (STACK[k] = null);   // every layer, for this body
+    var an = A.anchor('body-' + who, v), bs = A.size('body-' + who, v), cv = document.createElement('canvas'); cv.width = bs[0]; cv.height = bs[1];
+    var c = cv.getContext('2d');
+    var hb = layerView(o.hair || '', who, v + '.behind');
+    if (view === 'front' && A.has(o.hair || '', hb)) A.draw(c, o.hair, hb, an[0], an[1], { colors: personColors('hair', o, L, H) });
+    layers.sort(function (a, b) { return ORDER.indexOf(a.slot) - ORDER.indexOf(b.slot); }).forEach(function (ly) {
+      if (ly.slot === 'hair' && hatHides(o, v)) return;
+      var pp = personPatterns(ly.slot, o) || {};
+      A.draw(c, ly.id, layerView(ly.id, who, v), an[0], an[1], { colors: personColors(ly.slot, o, L, H), patterns: pp.patterns, patternKey: pp.patternKey });
+    });
+    SS.artPersonOverlay(c, who, o, L, H, size, view, an);
+    if (Object.keys(STACK).length > 120) STACK = {};
+    return (STACK[k] = { cv: cv, ax: an[0], ay: an[1] });
+  };
+  // a hat hides the hair above its brim (hideHairAbove, per view): the hair layer is skipped where the hat says so
+  function hatHides(o, v) { var e = o.hat && A.entry(o.hat.id); return !!(e && e.hideHairAbove && e.hideHairAbove[v] === 'all'); }
+
+  // the map person (SS.person): standing and walking only; sitting, lying and action poses stay code until their pose
+  // pictures arrive. Returns the head's top (as SS.person does) or null to draw in code
+  SS.artMapPerson = function (c, who, x, y, o) {
+    if (!A.any() || (who !== 'sarah' && who !== 'keegan')) return null;
+    var pose = o.pose || 'stand'; if (pose !== 'stand' && pose !== 'walk1' && pose !== 'walk2') return null;
+    var G = SS.G; if (!G || !G.save) return null;
+    var ow = o.look && o.look.outfit; if (!ow) return null;
+    var view = (o.back ? 'back' : 'front') + (pose === 'stand' ? '' : '.' + pose);
+    var st = SS.artPersonStack(who, ow, SS.lookOf(G, who), SS.hairColors(G, who), 'map', view, o.look.noHat); if (!st) return null;
+    c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); c.ellipse(x, y, 8, 3, 0, 0, 7); c.fill();
+    var dx = Math.round(x) - st.ax, dy = Math.round(y) - st.ay;
+    if (o.flip) { c.save(); c.translate(Math.round(x) + st.ax + 1, dy); c.scale(-1, 1); c.drawImage(st.cv, 0, 0); c.restore(); } else c.drawImage(st.cv, dx, dy);
+    SS.lastTop = dy + 2; return SS.lastTop;
+  };
+  // the Style figure (SS.figure): faces 0 front, 1 side, 2 back, 3 side flipped (the caller flips face 3, as today).
+  // Returns a canvas the size of the PixelLab figure (88 x 168) or null for code
+  SS.artFigure = function (who, L, o, H, face) {
+    if (!A.any()) return null;
+    var st = SS.artPersonStack(who, o, L, H, 'style', face === 2 ? 'back' : face % 2 ? 'side' : 'front', false);
+    return st ? st.cv : null;
+  };
+
+  // ---------- cats, neighbors, the street, the title ----------
+  // a cat pose picture (Louie and Ralph): id <cat>-<pose>, the front view, flipped as the code flips; extras (Ralph's bowtie,
+  // the party and Santa hats) as their own cat-extra pictures at the neck and head points
+  SS.artCat = function (c, who, pose, x, y, o) {
+    var id = who + '-' + pose; if (!A.has(id, 'front')) return false;
+    var e = A.entry(id);
+    if (o.bow && who === 'ralph' && !(e.neck && A.has('ralph-bowtie', 'front'))) return false;
+    var hat = o.hat ? 'cat-hat-' + (o.hat === true ? 'santa' : o.hat) : null;
+    if (hat && !(e.head && A.has(hat, 'front'))) return false;
+    c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); var sz = A.size(id, 'front'); c.ellipse(x, y, sz[0] * .38, 3, 0, 0, 7); c.fill();
+    A.draw(c, id, 'front', x, y, { flip: o.flip });
+    var an = A.anchor(id, 'front');
+    var put = function (pid, pt) { var dx = pt[0] - an[0], dy = pt[1] - an[1]; A.draw(c, pid, 'front', x + (o.flip ? -dx : dx), y + dy, { flip: o.flip }); };
+    if (o.bow && who === 'ralph') put('ralph-bowtie', e.neck);
+    if (hat) put(hat, e.head);
+    return true;
+  };
+  // a neighbor's whole figure (their looks never change), with its walk
+  SS.artNeighbor = function (c, who, x, y, o) {
+    var view = (o.back ? 'back' : 'front') + (o.pose === 'walk1' || o.pose === 'walk2' ? '.' + o.pose : '');
+    if (!A.has(who, view) || A.entry(who).kind !== 'figure') return false;
+    var bob = (o.pose || 'stand') === 'stand' && window.StudioRig && StudioRig.idle(o.t !== undefined ? o.t : performance.now(), who.length) ? 1 : 0;   // the idle bob, as the code figure
+    c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); c.ellipse(x, y, 8, 3, 0, 0, 7); c.fill();
+    A.draw(c, who, view, x, y + bob, { flip: o.flip }); return true;
+  };
+  SS.artFace = function (c, who, x, y) { var id = who + '-face'; if (!A.has(id, 'one')) return false; A.draw(c, id, 'one', x, y, {}); return true; };
+  // a scene layer (the street's houses, the title's house and street): drawn at its anchor, or false for code
+  SS.artScene = function (c, id, x, y, flip) { if (!A.has(id, 'one')) return false; A.draw(c, id, 'one', x, y, { flip: flip }); return true; };
 })();
 
 </script>
@@ -2580,6 +3038,7 @@ var SS = window.SS = window.SS || {};
   // one ground tile, drawn on the lot at (x, y). P is the lot's projection, poly its filler
   SS.drawGroundTile = function (c, kind, x, y, Pf, poly) {
     var q = function (a, b) { return Pf(x + a, y + b); }, quad = function (a0, b0, a1, b1, col) { poly(c, [q(a0, b0), q(a1, b0), q(a1, b1), q(a0, b1)], col); };
+    if (SS.artFloor('ground-' + kind) && SS.artTile(c, 'ground-' + kind, null, q(0, 0), q(1, 0), q(0, 1))) return;   // a PixelLab ground texture (spec 012)
     var seed = (x * 7 + y * 13) % 5;
     if (kind === 'soil') {
       quad(0, 0, 1, 1, '#7a5136');
@@ -4233,6 +4692,7 @@ var SS = window.SS = window.SS || {};
   SS.person = function (c, who, x, y, o) {
     o = o || {};
     if (SS.NEIGHBOR_INFO && SS.NEIGHBOR_INFO[who]) { SS.neighbor(c, who, x, y, o); return; }   // the neighbors (neighbors.js)
+    if (!o.act || o.act.kind === 'eat') { var at = SS.artMapPerson(c, who, x, y, o); if (at !== null) return at; }   // PixelLab layers (spec 012), when every layer has a picture
     if (o.act && o.act.kind !== 'eat' && SS.poseImg) { // an action pose (poses.js): kneel, or one of the hugging pair
       var pi = SS.poseImg(who, o.look, o.act);
       if (pi) {
@@ -4404,7 +4864,9 @@ var SS = window.SS = window.SS || {};
   }
   SS.cat = function (c, who, x, y, o) {
     o = o || {};
-    var pose = o.pose || 'sit', walk = pose === 'walk1' || pose === 'walk2', img = catImg(who, walk ? 'loaf' : pose, o.bow);
+    var pose = o.pose || 'sit', walk = pose === 'walk1' || pose === 'walk2';
+    if (SS.artCat(c, who, pose, x, y, o)) return;   // a PixelLab cat pose (spec 012), or the code drawing below
+    var img = catImg(who, walk ? 'loaf' : pose, o.bow);
     var bob = walk && pose === 'walk2' ? 1 : 0;
     c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); c.ellipse(x, y, img.width * .38, 3, 0, 0, 7); c.fill();
     var dx = Math.round(x - img.width / 2), dy = Math.round(y - img.height + 1 - bob);
@@ -4944,6 +5406,7 @@ var SS = window.SS = window.SS || {};
   // the walking figure in the home, 1x: x, y is where the feet touch the floor (as SS.person)
   SS.neighbor = function (ctx, who, x, y, o) {
     o = o || {};
+    if (SS.artNeighbor(ctx, who, x, y, o)) return;   // a PixelLab figure (spec 012), or the code drawing below
     var t = o.t !== undefined ? o.t : performance.now(), img, dx, dy;
     if (PEOPLE[who].dog) {
       var frame = o.pose === 'walk1' ? 1 : o.pose === 'walk2' ? 2 : 0;
@@ -4973,6 +5436,7 @@ var SS = window.SS = window.SS || {};
   SS.neighborFace = function (ctx, who, x, y, size, t) {
     if (SS.drawFigureFace && SS.drawFigureFace(ctx, who, x, y, size, t)) return;   // a real person or one she made (people.js)
     size = size || 26;
+    if (SS.ART.has(who + '-face', 'one')) { ctx.save(); ctx.beginPath(); ctx.rect(x, y, size, size); ctx.clip(); ctx.fillStyle = '#e6efdf'; ctx.fillRect(x, y, size, size); SS.artFace(ctx, who, x, y); ctx.restore(); return; }   // a PixelLab face box
     ctx.save(); ctx.beginPath(); ctx.rect(x, y, size, size); ctx.clip();
     ctx.fillStyle = '#e6efdf'; ctx.fillRect(x, y, size, size);
     var ox = size >= 26 ? -2 : -1;
@@ -5094,6 +5558,14 @@ var SS = window.SS = window.SS || {};
   // the full rowhouse scene. gy = sidewalk line.
   function street(W, H, t, gy, top0) {
     var HT = gy - top0, top = top0, hx = 68, hw = 104;
+    // the PixelLab street (spec 012, part D, Title): one picture per season, anchored at the sidewalk's left edge, with the
+    // moving bits still drawn in code over it (chimney smoke, the street lamp's glow, December's lights)
+    if (SS.ART.has('title-street', SEASON) && SS.ART.draw(c, 'title-street', SEASON, 0, gy)) {
+      var sm0 = t % 8; c.fillStyle = 'rgba(220,210,235,.35)'; c.beginPath(); c.arc(hx + hw - 16 + sm0 * .7, top - 28 - sm0, 2 + sm0 * .2, 0, 7); c.fill();
+      glow(31, gy - 74, 34, .3);
+      if (MONTH === 11) for (var lx3 = -4; lx3 < W; lx3 += 6) { var on3 = (Math.floor(t / 2) + lx3 / 6) % 4 !== 0; if (on3) R(lx3, (lx3 < hx || lx3 > hx + hw ? top + 4 + (lx3 > hx ? -4 : 0) : top - 2) + (lx3 / 6 % 2), 2, 2, lx3 % 12 ? '#ffd56b' : '#e46f8b'); }
+      return;
+    }
     // neighbors
     bricks(-6, top + 12, hx + 6, HT - 12, P.brickL); bricks(hx + hw, top + 8, W - hx - hw + 6, HT - 8, P.brickR);
     [[-6, top + 12, hx + 6], [hx + hw, top + 8, W - hx - hw + 6]].forEach(function (n) { R(n[0], n[1] - 6, n[2], 6, '#d2c2b4'); R(n[0], n[1] - 8, n[2], 3, P.snow); for (var b = n[0] + 4; b < n[0] + n[2]; b += 9) R(b, n[1] - 3, 2, 3, '#b8a798'); });
@@ -5342,10 +5814,16 @@ var SS = window.SS = window.SS || {};
   // a room's paper (spec 004, part D): one of the papers above, or a kind in her own palette color (room.paperCol): plain paint,
   // stripes, floral, small dots, gingham, a wainscot with paint above, brick or wood paneling. Made once per kind and color.
   var DYN = {};
+  SS.shadeHex = function (hex, k) { return shadeHex(hex, k); };
   function shadeHex(hex, k) { var t = k > 0 ? 255 : 30, a = Math.abs(k), o = '#'; for (var i = 0; i < 3; i++) { var v = parseInt(hex.substr(1 + i * 2, 2), 16); v = Math.round(v + (t - v) * a); o += (v < 16 ? '0' : '') + v.toString(16); } return o; }
   SS.PAPER_KINDS = ['paint', 'stripes', 'floral', 'dots', 'gingham', 'wainscot', 'brick', 'panel', 'nina'];
   SS.paperOf = function (room) {
     var k = room.paper, col = room.paperCol;
+    if (SS.artPaper(k)) { // a PixelLab paper (spec 012): its picture, recolored, laid along the wall like Nina's
+      var ak = 'art' + SS.artVersion() + k + (col || ''); if (DYN[ak]) return DYN[ak];
+      var b0 = col || (SS.PAPERS[k] && SS.PAPERS[k].base) || '#ecc1b2';
+      return (DYN[ak] = { base: b0, stripe: b0, low: shadeHex(b0, -.2), dot: b0, texture: 'art:' + k + ':' + (col || '') });
+    }
     if (!col && SS.PAPERS[k]) return SS.PAPERS[k];
     col = col || '#ecc1b2'; var key = k + col; if (DYN[key]) return DYN[key];
     var base = col, light = shadeHex(col, .25), low = shadeHex(col, -.2);
@@ -5356,7 +5834,8 @@ var SS = window.SS = window.SS || {};
   // the texture for a paper that has one: a strip as long as the lot and as tall as a wall, at 1 px a game pixel (cached)
   var TEX = {};
   SS.paperTexture = function (name, w, h) {
-    var k = name + w + 'x' + h; if (TEX[k]) return TEX[k];
+    var k = name + w + 'x' + h + (name.indexOf('art:') === 0 ? '|' + SS.artVersion() : ''); if (TEX[k]) return TEX[k];
+    if (name.indexOf('art:') === 0) { var ap = name.split(':'), at = SS.artPaperTexture(ap[1], ap[2] || null, w, h); if (at) return (TEX[k] = at); name = ap[1] === 'nina' ? 'nina' : ap[1] + ':' + (ap[2] || '#ecc1b2'); }   // no picture after all: the code texture
     var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
     if (name.indexOf(':') > 0) drawKind(cv.getContext('2d'), name.split(':')[0], name.split(':')[1], w, h); else drawNina(cv.getContext('2d'), 0, 0, w, h);
     return (TEX[k] = cv);
@@ -5740,6 +6219,7 @@ var SS = window.SS = window.SS || {};
     var ax = W.ax, ay = W.ay;
     for (var x = ax; x < ax + W.home.w; x++) for (var y = ay; y < ay + W.home.d; y++) {
       var r = W.room(f, x, y); if (!r || W.wellAt(f, x, y)) continue;
+      if (SS.artFloor(r.floor || 'planks')) { SS.artTile(c, r.floor || 'planks', r.floorCol, P(x, y, Z), P(x + 1, y, Z), P(x, y + 1, Z)); continue; }   // a PixelLab floor, recolored (spec 012)
       (FLOORS[r.floor] || FLOORS.planks)(c, x, y, Z);
       if (r.floorCol) { c.save(); c.globalCompositeOperation = 'multiply'; c.globalAlpha = .55; poly(c, [P(x, y, Z), P(x + 1, y, Z), P(x + 1, y + 1, Z), P(x, y + 1, Z)], r.floorCol); c.restore(); }   // the palette over it (spec 004, part D)
     }
@@ -5805,16 +6285,17 @@ var SS = window.SS = window.SS || {};
     if (hi >= SS.WALL_UP && lo === 0) {
       // a window: glass with the sky of this time of day (spec 006, part A: the light looks), snowy rooftops, a sill
       if (s.win) drawWindow(c, s, fa, faceAt, !!paper, look, t);
-      if (s.op === 'door') drawDoor(c, s, fa, faceAt, !!paper);
+      if (s.op === 'door' && !SS.artDoor(c, s, fa)) drawDoor(c, s, fa, faceAt, !!paper);   // a PixelLab door, or the code one
     }
     return true;
   }
   function drawWindow(c, s, fa, faceAt, inside, look, t) {
     var w = s.win, st = w.style || 'sash', frame = w.col || '#fff1e2', u0 = w.start ? .12 : 0, u1 = w.end ? .88 : 1, b0 = st === 'tall' ? 6 : st === 'seat' ? 18 : 14, b1 = st === 'tall' ? 42 : 38;
     if (st === 'round') { u0 = .24; u1 = .76; b0 = 20; b1 = 36; }   // a round window, one tile (spec 004, part C)
-    poly(c, faceAt(u0 - (w.start ? .05 : 0), u1 + (w.end ? .05 : 0), b0 - 2, b1 + 2), frame);
-    if (st === 'bay') poly(c, faceAt(u0 - .08, u1 + .08, b0 - 5, b0 - 2), frame);   // a bay window's deep sill
-    if (st === 'seat' && inside) { poly(c, faceAt(u0 - .05, u1 + .05, 8, 14), '#e46f8b'); poly(c, faceAt(u0 - .05, u1 + .05, 12, 14), '#f39bb0'); }   // a window seat's cushion under it
+    var art = SS.ART.has(SS.artWindowId(s), 'front');   // a PixelLab window: the code draws only the glass and its light, the picture the rest
+    if (!art) poly(c, faceAt(u0 - (w.start ? .05 : 0), u1 + (w.end ? .05 : 0), b0 - 2, b1 + 2), frame);
+    if (st === 'bay' && !art) poly(c, faceAt(u0 - .08, u1 + .08, b0 - 5, b0 - 2), frame);   // a bay window's deep sill
+    if (st === 'seat' && inside && !art) { poly(c, faceAt(u0 - .05, u1 + .05, 8, 14), '#e46f8b'); poly(c, faceAt(u0 - .05, u1 + .05, 12, 14), '#f39bb0'); }   // a window seat's cushion under it
     var gl = faceAt(u0 + .04, u1 - .04, b0, b1);
     if (inside) {
       var g = c.createLinearGradient(0, gl[3][1] - 4, 0, gl[0][1]); g.addColorStop(0, look.sky[0]); g.addColorStop(1, look.sky[1]);
@@ -5834,6 +6315,7 @@ var SS = window.SS = window.SS || {};
       var g2 = c.createLinearGradient(0, gl[3][1], 0, gl[0][1]); g2.addColorStop(0, lit ? '#ffe3a0' : '#bcd3e6'); g2.addColorStop(1, lit ? '#f0a95a' : '#8fb0cc');
       poly(c, gl, g2);
     }
+    if (art) { SS.artOnWall(c, SS.artWindowId(s), s.axis, fa); return; }
     if (st !== 'round') { var m1 = faceAt(.5, .5, b0, b1); line(c, m1[0], m1[3], frame); var m2 = faceAt(u0, u1, (b0 + b1) / 2, (b0 + b1) / 2); line(c, m2[0], m2[1], frame); }
     else { var cc = faceAt(.5, .5, 28, 28); c.strokeStyle = frame; c.lineWidth = 2; c.beginPath(); c.ellipse(cc[0][0], cc[0][1], 5, 6, 0, 0, 7); c.stroke(); c.lineWidth = 1; }
     poly(c, faceAt(u0 - (w.start ? .08 : 0), u1 + (w.end ? .08 : 0), b0 - 3, b0 - 1), inside ? '#f1dcc8' : '#f4f1fb');
@@ -5866,6 +6348,7 @@ var SS = window.SS = window.SS || {};
     // Like build-v1: each step is a box with a light nosing on its front edge, and one solid stringer runs along the open
     // side (the +x side of a flight along y, the +y side of a flight along x), so the run reads as one flight, not a stack.
     if (s.tiles.length === 1) return ladderItems(s, Z, items);
+    if (artStairItems(s, Z, items)) return;   // a PixelLab flight (spec 012): one picture for the whole flight
     var n = s.tiles.length * 2, L = s.tiles.length, dirs = s.tiles.map(function (q, i) { var nx = s.tiles[i + 1] || s.to; return [Math.sign(nx[0] - q[0]), Math.sign(nx[1] - q[1])]; }), dx, dy;   // each tile rises toward the next (L-turns and spirals)
     var rise = function (t) { return FH * ((t / L) * (n / (n + 1)) + 1 / (n + 1)); };   // the stringer's top, t tiles up the flight
     for (var k = 0; k < n; k++) {
@@ -5891,6 +6374,15 @@ var SS = window.SS = window.SS || {};
         } });
       })(x0, y0, w, d, h, k, dx, dy);
     }
+  }
+  // a flight from its picture: drawn at its bottom tile's corner, turned like a piece (front and back, flipped for the others)
+  function artStairItems(s, Z, items) {
+    var id = SS.artStairs(s); if (!id) return false;
+    var xs = s.tiles.map(function (q) { return q[0]; }), ys = s.tiles.map(function (q) { return q[1]; });
+    var x0 = Math.min.apply(0, xs), x1 = Math.max.apply(0, xs) + 1, y0 = Math.min.apply(0, ys), y1 = Math.max.apply(0, ys) + 1;
+    var dx = Math.sign(s.to[0] - s.tiles[0][0]), dy = Math.sign(s.to[1] - s.tiles[0][1]), rot = dy < 0 ? 0 : dx < 0 ? 1 : dy > 0 ? 2 : 3, tv = SS.artTurn(SS.ART.entry(id), rot);
+    items.push({ kind: 'step', x0: x0, x1: x1, y0: y0, y1: y1, z0: Z, z1: Z + FH, draw: function (c) { var o = Q(x0, y0, Z); SS.ART.draw(c, id, tv.view, o[0], o[1], { flip: tv.flip }); } });
+    return true;
   }
   // a ladder (spec 004, part D): two rails leaning up to the floor above, with rungs, over its one tile
   function ladderItems(s, Z, items) {
@@ -5934,7 +6426,7 @@ var SS = window.SS = window.SS || {};
     if (d.use === 'litter') anim = SS.G && SS.G.litterLow ? 1 : 0;
     var free = W ? d.spots.map(function (_, i) { return W.spotFree(p, i) ? 1 : 0; }).join('') : '';
     var grow = d.plant && SS.plantKey ? SS.plantKey(p) : (d.yard === 'out' || d.seasonal) && SS.gardenSeason ? SS.gardenSeason() : '';   // a plant's stage, thirst and snow; winter on yard pieces (spec 005)
-    return [grow, p.eaten || 0, p.id, p.r || 0, p.wall ? p.wall[2] : '', p.sw || 0, JSON.stringify(p.colors || 0), JSON.stringify(p.pats || 0), p.props === false ? 0 : 1, p.lit ? 1 : 0, (p.work === true ? 3 : p.work || 0) + (p.out ? 'o' : '') + (p.open ? 'O' : '') + (p.opened || '') + (p.craftPic ? 'c' : '') + (p.level !== undefined ? 'l' + p.level : '') + (p.clumps !== undefined ? 'k' + p.clumps : ''), free, anim].join('|');
+    return [SS.artVersion(), grow, p.eaten || 0, p.id, p.r || 0, p.wall ? p.wall[2] : '', p.sw || 0, JSON.stringify(p.colors || 0), JSON.stringify(p.pats || 0), p.props === false ? 0 : 1, p.lit ? 1 : 0, (p.work === true ? 3 : p.work || 0) + (p.out ? 'o' : '') + (p.open ? 'O' : '') + (p.opened || '') + (p.craftPic ? 'c' : '') + (p.level !== undefined ? 'l' + p.level : '') + (p.clumps !== undefined ? 'k' + p.clumps : ''), free, anim].join('|');
   };
   SS.pieceSprite = function (p, W, t, place) {
     var d = SS.DEF[p.id], key = SS.spriteKey(p, d, W, t) + '|' + (place.rot || 0);
@@ -5943,15 +6435,23 @@ var SS = window.SS = window.SS || {};
     // draw the piece at the origin (turn and wall side from its place) and keep its bounds
     var rot = place.rot || 0, sz = rot % 2 ? [d.d, d.w] : [d.w, d.d];
     var pts = [I.p(-.8, -.8, 0), I.p(sz[0] + .8, -.8, 0), I.p(sz[0] + .8, sz[1] + .8, 0), I.p(-.8, sz[1] + .8, 0)];
-    var bb = SS.bounds(pts), top = bb[1] - (d.h || 40) - 16 - (place.zl || 0), wpx = Math.ceil(bb[2] - bb[0]) + 8, hpx = Math.ceil(bb[3] - top) + 4;
+    var bb = SS.bounds(pts), top = bb[1] - (d.h || 40) - 16 - (place.zl || 0);
+    // a PixelLab picture (spec 012): the canvas also holds the picture's own box, which may be a little bigger than the code's
+    var art = SS.artPieceReady(d), ab = art ? SS.artPieceBox(d, p, rot, place.zl) : null;
+    if (ab) { bb = [Math.min(bb[0], ab[0]), bb[1], Math.max(bb[2], ab[2]), Math.max(bb[3], ab[3])]; top = Math.min(top, ab[1] - 2); }
+    var wpx = Math.ceil(bb[2] - bb[0]) + 8, hpx = Math.ceil(bb[3] - top) + 4;
     var cv = cache.cv && cache.cv.width === wpx && cache.cv.height === hpx ? cache.cv : document.createElement('canvas');
     cv.width = wpx; cv.height = hpx;
     var c = cv.getContext('2d'); c.clearRect(0, 0, wpx, hpx);
     var ox = Math.round(-bb[0] + 4), oy = Math.round(-top);
     c.save(); c.translate(ox, oy);
-    var M = SS.Model(c, d, p, { x: 0, y: 0, z: place.zl || 0, rot: rot }, t);
-    d.draw(M, t, function (i) { return W ? W.spotFree(p, i) : true; });
-    M.draw(); c.restore();
+    var free = function (i) { return W ? W.spotFree(p, i) : true; };
+    if (!(art && SS.artPiece(c, d, p, rot, place.zl || 0, t, free))) {   // the picture, or today's code drawing
+      var M = SS.Model(c, d, p, { x: 0, y: 0, z: place.zl || 0, rot: rot }, t);
+      d.draw(M, t, free);
+      M.draw();
+    }
+    c.restore();
     SPR[p.uid] = { key: key, cv: cv, ox: ox, oy: oy };
     return SPR[p.uid];
   };
@@ -10063,6 +10563,7 @@ var SS = window.SS = window.SS || {};
       sw: [['#4a4048', '#3a3238', '#2a2428', '#3e7a4f'], ['#f9b3c4', '#e46f8b', '#c55573', '#c55573'], ['#f4ede0', '#e6dccb', '#cbbda7', '#8a5a32']] }
   ];
   var BYID = {}; PIECES.forEach(function (p) { BYID[p.id] = p; });
+  SS.clothById = function (id) { return BYID[id] || null; };
   // ---------- parts C and D: colors, paint, patterns and prints (spec 002; mockups/style-v1, the piece and print trays) ----------
   // Each kind's parts, named on the paint buttons. The first is the main part: the swatch colors it, and the pattern row in the
   // piece tray patterns it. Parts in NOPAT are trims (soles, buttons) that take paint but no pattern.
@@ -10295,7 +10796,7 @@ var SS = window.SS = window.SS || {};
     G.changed(true);
   };
   SS.hairColors = function (G, who) { return who === 'sarah' ? GINGER : SHADES[SS.outfitOf(G, who).shade || 0] || SHADES[0]; };
-  SS.FIG_SIZE = [52, 124];
+  SS.FIG_SIZE = [52, 124];   // the code figure; a PixelLab figure is 88 x 168 (bible, People sizes): users read the size off the figure drawn
   // ---------- part C and D: changing a worn piece (free in Life: only the pieces cost coins) ----------
   function worn(G, who, slot) { return SS.outfitOf(G, who)[slot] || null; }
   function changedLook(G) { if (G.menu && G.menu.kind === 'style') { G.menu.happy = performance.now(); if (!G.styleGig) SS.moment(G, 'outfit'); } G.changed(true); }
@@ -10343,7 +10844,7 @@ var SS = window.SS = window.SS || {};
     var key = who + '|' + JSON.stringify(o) + '|' + H.join() + (noHat ? '|n' : '');
     if (WEAR[key]) return WEAR[key];
     var D = wearRaw(o, H, who, noHat);
-    D.k = '~' + key;
+    D.k = '~' + key; D.outfit = o; D.noHat = !!noHat;   // the outfit itself, for the PixelLab layers (pixart.js)
     // patterns on each piece's main part (part C): the same outfit again with that part in key colors, for sprites.js
     var main = function (slot) { var w = o[slot], d = w && BYID[w.id]; return d ? SS.partsOf(d)[0] : null; };
     D.pats = SS.patternsOf(o).filter(function (pt) { return pt.part === main(pt.slot) && !(noHat && pt.slot === 'hat'); }).map(function (pt) {
@@ -10388,7 +10889,8 @@ var SS = window.SS = window.SS || {};
     moon: ['.##', '#..', '#..', '.##'], swallow: ['#...#', '.###.', '..#..'], vine: ['#.', '.#', '#.', '.#', '#.'], word: ['#.#.#', '###.#', '#.#.#'] };
   var MARKS = SS.MARKS = { dot: ['#'], oval: ['##'], heart: ['#.#', '.#.'], splash: ['.#', '##', '#.'] };
   // face: 0 front, 1 side (facing right), 2 back, 3 the other side (side, mirrored)
-  SS.figure = function (G, who, face, t) { return figureRaw(SS.lookOf(G, who), SS.outfitOf(G, who), SS.hairColors(G, who), face, t); };
+  // Sarah and Keegan in PixelLab layers when every layer they wear has a picture (spec 012, part G), else the code figure
+  SS.figure = function (G, who, face, t) { var L = SS.lookOf(G, who), o = SS.outfitOf(G, who), H = SS.hairColors(G, who); return ((who === 'sarah' || who === 'keegan') && SS.artFigure(who, L, o, H, face)) || figureRaw(L, o, H, face, t); };
   // any look and outfit (the Creator's cards draw each choice this way)
   SS.figureRaw = function (rawLook, o, H, face, t) { var L = {}; for (var k in rawLook) L[k] = rawLook[k]; L.skin = SS.SKINS[rawLook.skin || 0]; L.eye = SS.EYE_COLORS[rawLook.eye || 0]; L.lip = rawLook.lip !== undefined ? SS.LIP_COLORS[rawLook.lip] : null; return figureRaw(L, o, H, face, t || 0); };
   function figureRaw(L, o, H, face, t) {
@@ -11180,12 +11682,13 @@ var SS = window.SS = window.SS || {};
     var fl = backdrop(c, W, 0, trayTop, t);
     // the person, with a little happy hop when something new goes on (Claude default)
     var hop = m.happy && now - m.happy < 420 ? Math.round(Math.sin((now - m.happy) / 420 * Math.PI) * 5) : 0;
-    var img = SS.figure(G, m.who, m.face, t), fx = Math.round(W / 2 - FIG_W / 2), fy = fl + 22 - FIG_H + 4 - hop;
-    if (m.face === 3) { c.save(); c.translate(fx + FIG_W, fy); c.scale(-1, 1); c.drawImage(img, 0, 0); c.restore(); } else c.drawImage(img, fx, fy);
-    if (hop > 2) { SS.heart(fx + 4, fy + 6 - hop, P.rose); SS.heart(fx + FIG_W - 10, fy + 2 - hop, P.roseHi); }
-    m.fig = { x: fx, y: fy, w: FIG_W, h: FIG_H };
+    // the figure's size comes from the figure drawn: 52 x 124 in code, 88 x 168 in PixelLab art (spec 012, part F)
+    var img = SS.figure(G, m.who, m.face, t), FW = img.width, FHt = img.height, fx = Math.round(W / 2 - FW / 2), fy = fl + 22 - FHt + 4 - hop;
+    if (m.face === 3) { c.save(); c.translate(fx + FW, fy); c.scale(-1, 1); c.drawImage(img, 0, 0); c.restore(); } else c.drawImage(img, fx, fy);
+    if (hop > 2) { SS.heart(fx + 4, fy + 6 - hop, P.rose); SS.heart(fx + FW - 10, fy + 2 - hop, P.roseHi); }
+    m.fig = { x: fx, y: fy, w: FW, h: FHt };
     // a tap on something they're wearing opens its colors (part C)
-    hit(G, fx + 6, fy + 2, FIG_W - 12, FIG_H - 4, function (p) { var sl = slotAt(SS.outfitOf(G, m.who), p ? p.y - fy : 60); if (sl) SS.editPiece(G, sl); });
+    hit(G, fx + 6, fy + 2, FW - 12, FHt - 4, function (p) { var sl = slotAt(SS.outfitOf(G, m.who), p ? p.y - fy : 60); if (sl) SS.editPiece(G, sl); });
     // a swipe across the person spins them (game.js); the arrows spin a quarter turn
     var ay = Math.min(trayTop - 70, fy + 60);
     SS.chip(8, ay, '‹', 22); hit(G, 2, ay - 6, 34, 26, function () { SS.spinStyle(G, -1); }, { tip: 'style' });
@@ -11294,7 +11797,7 @@ var SS = window.SS = window.SS || {};
     c.fillStyle = '#f3d2c4'; c.fillRect(0, 0, w, h); for (var i = 0; i < w; i += 8) { c.fillStyle = '#efc8b9'; c.fillRect(i, 0, 4, h); }
     c.fillStyle = '#d39a66'; c.fillRect(0, h - 8, w, 8);
     if (fav.whoId === 'sarah' || fav.whoId === 'keegan') SS.person(c, fav.whoId, Math.round(w / 2), h - 2, { look: SS.wearDesc(fav.outfit, fav.H, fav.whoId) });   // their own map sprite, crisp (people-v1)
-    else { var fig = SS.figureRaw(fav.look, fav.outfit, fav.H, 0, 0), fh = Math.min(124, (h - 2) * 2); c.drawImage(fig, 0, 0, 52, fh, Math.round(w / 2 - 13), 1, 26, fh / 2); }   // a made person: the big figure at half size, head to knee
+    else { var fig = SS.figureRaw(fav.look, fav.outfit, fav.H, 0, 0), fh = Math.min(fig.height, (h - 2) * 2); c.drawImage(fig, 0, 0, fig.width, fh, Math.round(w / 2 - fig.width / 4), 1, fig.width / 2, fh / 2); }   // a made person: the big figure at half size, head to knee
     if (Object.keys(FPIC).length > 60) FPIC = {};
     return (FPIC[k] = cv);
   };
@@ -11302,8 +11805,8 @@ var SS = window.SS = window.SS || {};
   SS.styleSnap = function (G) {
     var m = G.menu, W = G.W0, top = 20, bottom = G.H - SS.STYLE_TRAY, cv = document.createElement('canvas'); cv.width = W; cv.height = bottom - top;
     var c = cv.getContext('2d'); c.imageSmoothingEnabled = false; c.translate(0, -top);
-    var fl = backdrop(c, W, 0, bottom, G.t), img = SS.figure(G, m.who, m.face, G.t), fx = Math.round(W / 2 - FIG_W / 2), fy = fl + 22 - FIG_H + 4;
-    if (m.face === 3) { c.save(); c.translate(fx + FIG_W, fy); c.scale(-1, 1); c.drawImage(img, 0, 0); c.restore(); } else c.drawImage(img, fx, fy);
+    var fl = backdrop(c, W, 0, bottom, G.t), img = SS.figure(G, m.who, m.face, G.t), fx = Math.round(W / 2 - img.width / 2), fy = fl + 22 - img.height + 4;
+    if (m.face === 3) { c.save(); c.translate(fx + img.width, fy); c.scale(-1, 1); c.drawImage(img, 0, 0); c.restore(); } else c.drawImage(img, fx, fy);
     var out = document.createElement('canvas'); out.width = cv.width * 3; out.height = cv.height * 3; var oc = out.getContext('2d'); oc.imageSmoothingEnabled = false; oc.drawImage(cv, 0, 0, out.width, out.height);
     var small = document.createElement('canvas'), k = Math.min(1, 140 / cv.width); small.width = Math.round(cv.width * k); small.height = Math.round(cv.height * k); var sc2 = small.getContext('2d'); sc2.imageSmoothingEnabled = false; sc2.drawImage(cv, 0, 0, small.width, small.height);
     var nm = SS.personName(G, m.who), shot = { img: out, small: small.toDataURL('image/png'), t0: performance.now(), date: SS.now().getTime(), saved: null, name: nm.charAt(0) + nm.slice(1).toLowerCase() + '\'s outfit' };
@@ -11647,7 +12150,7 @@ var SS = window.SS = window.SS || {};
     hit(G, 0, 0, W, H, function () {}, { block: true });
     SS.styleBackdrop(c, W, 0, trayTop, t);
     // the person (zoomed in on the head for the face tabs)
-    var img = SS.figure(G, 'draft', m.face, t), F = SS.FIG_SIZE, fl = trayTop - 34, hop = m.happy && now - m.happy < 380 ? Math.round(Math.sin((now - m.happy) / 380 * Math.PI) * 3) : 0;
+    var img = SS.figure(G, 'draft', m.face, t), F = [img.width, img.height], fl = trayTop - 34, hop = m.happy && now - m.happy < 380 ? Math.round(Math.sin((now - m.happy) / 380 * Math.PI) * 3) : 0;
     if (ZOOM[m.tab] && m.face !== 2) {
       var z = 3, hx = Math.round(W / 2 - 26 * z), hy = Math.max(46, Math.round(trayTop - 20 - 46 * z));
       c.save(); c.beginPath(); c.rect(0, 40, W, trayTop - 40); c.clip();
@@ -13568,6 +14071,7 @@ var SS = window.SS = window.SS || {};
   }
   function house(o, t) {
     var x0 = o.x, x1 = o.x + o.w, h = o.h;
+    if (SS.artScene(c, 'street-' + (o.who || o.k), F(x0, 0)[0], F(x0, 0)[1])) return;   // a PixelLab house front (spec 012), anchored at its front left corner
     // flat roof with a parapet, then the side if open
     poly([F(x0, h + 6), F(x1, h + 6), S(x1, -DEEP, h + 6), S(x0, -DEEP, h + 6)], WIN ? P.snow : '#7a6a6e');
     for (var rs = 1; rs < DEEP; rs++) line(S(x0, -rs, h + 6), S(x1, -rs, h + 6), WIN ? 'rgba(180,195,220,.5)' : 'rgba(60,45,50,.3)');
@@ -15615,12 +16119,16 @@ var SS = window.SS = window.SS || {};
   document.addEventListener('visibilitychange', function () { if (document.hidden && G.screen === 'home' && G.save) G.changed(true); });
 
   // ---------- start ----------
+  // the PixelLab pictures decode first (spec 012, part B): the gift and the title wait for them; with no pictures this is at once
   SS.loadAll(); SS.BIG = SS.bigText();   // Bigger text is kept for the whole game
   fit();
   if (!SS.giftOpened()) G.screen = 'gift';
-  else { G.screen = 'title'; if (SS.wantsBackup()) G.reminder = { cur: 0 }; if (window.Studio && Studio.continued && SS.lastMode()) openMode(SS.lastMode()); }
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { SS.forgetAll && SS.forgetAll(); });
-  requestAnimationFrame(loop);
+  else G.screen = 'title';
+  StudioArt.ready.then(function () {
+    if (G.screen === 'title' && !G.mode) { if (SS.wantsBackup()) G.reminder = { cur: 0 }; if (window.Studio && Studio.continued && SS.lastMode()) openMode(SS.lastMode()); }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { SS.forgetAll && SS.forgetAll(); });
+    requestAnimationFrame(loop);
+  });
   G.openMode = openMode;   // for the checks
   G.backup = backup;   // the Guide's Try it on Backups
   // the Guide's pictures (spec 011, part B): the screen drawn live by the game's own drawing code onto a canvas of its own,

@@ -1,0 +1,193 @@
+// StudioArt: finished PixelLab pictures for a game, with their part maps (studio-bible/pc-games.md, How PC art is made;
+// Sarah's Sim spec 012, parts B, C, E and G). Any game can use it; the game decides which of its own parts each slot colors.
+//
+// The build packs the approved pictures into the page as window.<GAME>_ART = { list: { id: entry }, png: { "id.view": dataURL,
+// "id.view.parts": dataURL } }. StudioArt.load(pack) decodes them once at boot (the game waits on StudioArt.ready).
+//
+//   StudioArt.has(id, view)       is there an approved, decoded picture (and its part map) for this view? No: draw in code
+//   StudioArt.complete(id, views) every one of these views is there (a thing converts whole or not at all)
+//   StudioArt.paint(id, view, colors, opts)  the picture with its parts recolored (cached per combination):
+//       colors  { part: '#hex' }  each part's chosen color; a part with no color is drawn as in the picture
+//       opts.patterns { part: fn(w, h, hex) -> canvas }  a pattern drawn across that part's pixels, then shaded by the picture
+//       opts.snap  fn(hex) -> [tones]  snap each recolored pixel to the nearest tone of this ramp (the muddy-look fallback)
+//   StudioArt.draw(c, id, view, x, y, opts)  draws it 1:1 with its anchor at x, y; opts.flip mirrors it left to right
+//       (the anchor flips with it); opts.colors, opts.patterns, opts.snap as paint
+//   StudioArt.code   true when the page was opened with ?art=code: every has() is false, so everything draws in code
+//
+// Part maps: one flat color per pixel from the key below. The art list's entry says which game part each color is.
+(function () {
+  var KEY = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff'];   // parts 1 to 6
+  var FIXED = '#000000';
+  var A = {
+    KEY: KEY, FIXED: FIXED, list: {}, img: {}, failed: [], version: 0,
+    code: typeof location !== 'undefined' && /[?&]art=code\b/.test(location.search),
+    ready: Promise.resolve()
+  };
+  var PREP = {}, PAINT = {}, PAINTN = 0;
+
+  function canvas(w, h) { var cv = document.createElement('canvas'); cv.width = w; cv.height = h; return cv; }
+  function rgb(hex) { var n = parseInt(String(hex).replace('#', '').slice(0, 6), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+  function hex2(r, g, b) { return '#' + [r, g, b].map(function (v) { v = Math.max(0, Math.min(255, Math.round(v))); return (v < 16 ? '0' : '') + v.toString(16); }).join(''); }
+  function lum(r, g, b) { return r * .299 + g * .587 + b * .114; }
+  A.rgb = rgb; A.hex = hex2;
+
+  // ---------- loading ----------
+  // pack: { list, png }. Only entries with an approval date are used. Returns a promise that settles once every picture has
+  // decoded or failed; a failed picture is left out (its thing draws in code) and named in StudioArt.failed.
+  A.load = function (pack) {
+    A.list = {}; A.img = {}; A.failed = []; PREP = {}; PAINT = {}; A.version++;
+    if (!pack || !pack.list) return (A.ready = Promise.resolve());
+    var waits = [];
+    Object.keys(pack.list).forEach(function (id) {
+      var e = pack.list[id]; if (!e || !e.approved) return;
+      A.list[id] = e;
+      Object.keys(pack.png || {}).forEach(function (k) {
+        if (k.indexOf(id + '.') !== 0) return;
+        waits.push(new Promise(function (done) {
+          var im = new Image();
+          im.onload = function () { A.img[k] = im; done(); };
+          im.onerror = function () { A.failed.push(k); done(); };
+          im.src = pack.png[k];
+        }));
+      });
+    });
+    return (A.ready = Promise.all(waits).then(function () { A.version++; }));
+  };
+  // take one id out (the checks' fallback test); it draws in code from then on
+  A.drop = function (id) { delete A.list[id]; Object.keys(A.img).forEach(function (k) { if (k.indexOf(id + '.') === 0) delete A.img[k]; }); PREP = {}; PAINT = {}; A.version++; };
+  A.entry = function (id) { return A.code ? null : A.list[id] || null; };
+  A.any = function () { if (A.code) return false; for (var k in A.list) return true; return false; };   // is any picture listed at all?
+  A.ids = function (kind) { return Object.keys(A.list).filter(function (id) { return !kind || A.list[id].kind === kind; }); };
+
+  // ---------- the test in front of every drawing ----------
+  A.has = function (id, view) {
+    if (A.code) return false;
+    var e = A.list[id]; if (!e) return false;
+    var k = id + '.' + view, im = A.img[k];
+    if (!im || !im.width) return false;
+    if (e.parts && Object.keys(e.parts).length && !A.img[k + '.parts']) return false;
+    return true;
+  };
+  A.complete = function (id, views) { if (A.code || !A.list[id] || !views || !views.length) return false; for (var i = 0; i < views.length; i++) if (!A.has(id, views[i])) return false; return true; };
+  // the anchor for a view: its own, else the same view without the body it was drawn for (clothes per body: <body>.<view>),
+  // else the view without its state (front.lit takes front's anchor)
+  A.anchor = function (id, view) {
+    var e = A.list[id], a = null, v = String(view);
+    if (e && e.anchor) {
+      var tries = [v], segs = v.split('.');
+      if (e.bodies && e.bodies.indexOf(segs[0]) >= 0) tries.push(segs.slice(1).join('.'));
+      tries.slice().forEach(function (t) { var s = t.split('.'); while (s.length > 1) { s.pop(); tries.push(s.join('.')); } });
+      for (var i = 0; i < tries.length && !a; i++) a = e.anchor[tries[i]];
+    }
+    if (a) return a;
+    var im = A.img[id + '.' + view]; return im ? [Math.floor(im.width / 2), im.height - 1] : [0, 0];   // no anchor: bottom middle
+  };
+  A.size = function (id, view) { var im = A.img[id + '.' + view]; return im ? [im.width, im.height] : null; };
+
+  // ---------- part maps ----------
+  // which part each pixel is (0 nothing, 255 fixed, 1 to 6 the key's parts) and each part's average lightness in the picture
+  function prep(id, view) {
+    var k = id + '.' + view; if (PREP[k]) return PREP[k];
+    var im = A.img[k], pm = A.img[k + '.parts'], w = im.width, h = im.height;
+    var cv = canvas(w, h), c = cv.getContext('2d'); c.drawImage(im, 0, 0);
+    var px = c.getImageData(0, 0, w, h).data, part = new Uint8Array(w * h), L = new Float32Array(w * h), sum = [0, 0, 0, 0, 0, 0, 0], n = [0, 0, 0, 0, 0, 0, 0];
+    var mp = null;
+    if (pm) { var mc = canvas(w, h).getContext('2d'); mc.drawImage(pm, 0, 0); mp = mc.getImageData(0, 0, w, h).data; }
+    for (var i = 0; i < w * h; i++) {
+      var a = px[i * 4 + 3]; if (!a) continue;
+      L[i] = lum(px[i * 4], px[i * 4 + 1], px[i * 4 + 2]);
+      var p = 255;
+      if (mp && mp[i * 4 + 3] > 127) { var mh = hex2(mp[i * 4], mp[i * 4 + 1], mp[i * 4 + 2]), q = KEY.indexOf(mh); if (q >= 0) p = q + 1; }
+      part[i] = p;
+      if (p !== 255) { sum[p] += L[i]; n[p]++; }
+    }
+    var avg = sum.map(function (s, j) { return n[j] ? s / n[j] : 128; });
+    // the game's part name for each key color
+    var e = A.list[id], names = {};
+    Object.keys((e && e.parts) || {}).forEach(function (col) { var q = KEY.indexOf(col.toLowerCase()); if (q >= 0) names[q + 1] = e.parts[col]; });
+    return (PREP[k] = { w: w, h: h, px: px, part: part, L: L, avg: avg, names: names, count: n });
+  }
+  A.parts = function (id, view) { if (!A.has(id, view)) return null; var P = prep(id, view), out = {}; for (var q = 1; q <= 6; q++) if (P.count[q] && P.names[q]) out[P.names[q]] = P.count[q]; return out; };
+
+  // the lightness rule (spec 012, part C): the chosen color scaled by how light this pixel is against its part's average;
+  // darker pixels come out darker, lighter ones blend toward white, never past it
+  function shadeTo(c3, ratio) {
+    if (ratio <= 1) return [c3[0] * ratio, c3[1] * ratio, c3[2] * ratio];
+    var k = Math.min(1, ratio - 1); return [c3[0] + (255 - c3[0]) * k, c3[1] + (255 - c3[1]) * k, c3[2] + (255 - c3[2]) * k];
+  }
+  function nearest(c3, tones) { var best = tones[0], bd = 1e9; tones.forEach(function (t) { var d = (t[0] - c3[0]) * (t[0] - c3[0]) + (t[1] - c3[1]) * (t[1] - c3[1]) + (t[2] - c3[2]) * (t[2] - c3[2]); if (d < bd) { bd = d; best = t; } }); return best; }
+
+  A.paint = function (id, view, colors, opts) {
+    if (!A.has(id, view)) return null;
+    opts = opts || {}; colors = colors || {};
+    var pk = opts.patterns ? Object.keys(opts.patterns).map(function (p) { return p + ':' + (opts.patternKey ? opts.patternKey[p] : 1); }).join(',') : '';
+    var key = id + '.' + view + '|' + JSON.stringify(colors) + '|' + pk + '|' + (opts.snap ? 's' : '');
+    if (PAINT[key]) return PAINT[key];
+    var P = prep(id, view), w = P.w, h = P.h, cv = canvas(w, h), c = cv.getContext('2d'), out = c.createImageData(w, h), d = out.data;
+    var col = {}, pat = {}, tones = {};
+    for (var q = 1; q <= 6; q++) {
+      var name = P.names[q]; if (!name) continue;
+      if (colors[name]) col[q] = rgb(colors[name]);
+      if (opts.patterns && opts.patterns[name]) { var pc = opts.patterns[name](w, h, colors[name]); if (pc) pat[q] = pc.getContext('2d').getImageData(0, 0, w, h).data; }
+      if (opts.snap && colors[name]) tones[q] = opts.snap(colors[name]).map(rgb);
+    }
+    for (var i = 0; i < w * h; i++) {
+      var o = i * 4, p = P.part[i], a = P.px[o + 3];
+      if (!a) continue;
+      var r = P.px[o], g = P.px[o + 1], b = P.px[o + 2];
+      if (p !== 255 && (col[p] || pat[p])) {
+        var base = col[p] || [r, g, b];
+        if (pat[p] && pat[p][o + 3]) base = [pat[p][o], pat[p][o + 1], pat[p][o + 2]];
+        var s = shadeTo(base, P.L[i] / (P.avg[p] || 1));
+        if (tones[p] && !pat[p]) s = nearest(s, tones[p]);
+        r = s[0]; g = s[1]; b = s[2];
+      }
+      d[o] = r; d[o + 1] = g; d[o + 2] = b; d[o + 3] = a;
+    }
+    c.putImageData(out, 0, 0);
+    if (++PAINTN > 400) { PAINT = {}; PAINTN = 0; }
+    return (PAINT[key] = cv);
+  };
+
+  // draws a picture 1:1 with its anchor at (x, y); flip mirrors it left to right around the anchor
+  A.draw = function (c, id, view, x, y, opts) {
+    opts = opts || {};
+    var cv = A.paint(id, view, opts.colors, opts); if (!cv) return false;
+    var an = A.anchor(id, view), X = Math.round(x), Y = Math.round(y);
+    if (opts.flip) { c.save(); c.translate(X + an[0] + 1, Y - an[1]); c.scale(-1, 1); c.drawImage(cv, 0, 0); c.restore(); }
+    else c.drawImage(cv, X - an[0], Y - an[1]);
+    return true;
+  };
+  // the box a picture covers when drawn at (x, y): [left, top, right, bottom]
+  A.box = function (id, view, x, y, flip) {
+    var s = A.size(id, view); if (!s) return null; var an = A.anchor(id, view);
+    var l = flip ? x - (s[0] - 1 - an[0]) : x - an[0], t = y - an[1]; return [l, t, l + s[0], t + s[1]];
+  };
+  // a seamless texture repeated across a w x h canvas, recolored (wallpapers, floors, yard ground)
+  A.tile = function (id, view, w, h, colors, opts) {
+    var src = A.paint(id, view, colors, opts); if (!src) return null;
+    var cv = canvas(w, h), c = cv.getContext('2d');
+    for (var y = h - src.height; y > -src.height; y -= src.height) for (var x = 0; x < w; x += src.width) c.drawImage(src, x, y);
+    return cv;
+  };
+
+  // ---------- the art list check (also run by the game's npm run check) ----------
+  // Returns a list of problems with one entry: missing views, anchors, parts named in the list but not in the key, and so on.
+  // every picture key an entry stands for: each view, and for clothes drawn per body each body's copy (<id>.<body>.<view>)
+  A.keys = function (id, e) { var out = []; (e.views || []).forEach(function (v) { if (e.bodies && e.bodies.length) e.bodies.forEach(function (b) { out.push(id + '.' + b + '.' + v); }); else out.push(id + '.' + v); }); return out; };
+  A.lint = function (id, e, files, opts) {
+    opts = opts || {}; var bad = [], kinds = opts.kinds;
+    if (!e.approved) bad.push(id + ': no approved date');
+    if (kinds && kinds.indexOf(e.kind) < 0) bad.push(id + ': kind "' + e.kind + '" is not one the game knows');
+    if (!e.views || !e.views.length) bad.push(id + ': no views');
+    (e.views || []).forEach(function (v) {
+      if (!files[id + '.' + v]) bad.push(id + ': ' + v + ' picture is missing');
+      if (e.parts && Object.keys(e.parts).length && !files[id + '.' + v + '.parts']) bad.push(id + ': ' + v + ' part map is missing');
+      if (!e.anchor || !(e.anchor[v] || e.anchor[v.split('.')[0]])) bad.push(id + ': no anchor for ' + v);
+    });
+    Object.keys(e.parts || {}).forEach(function (col) { var cl = col.toLowerCase(); if (KEY.indexOf(cl) < 0 && cl !== FIXED) bad.push(id + ': part map color ' + col + ' is not in the key'); });
+    return bad;
+  };
+
+  if (typeof window !== 'undefined') window.StudioArt = A;
+})();

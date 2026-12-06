@@ -15,7 +15,10 @@
 //   8. the contact sheet: every piece in all four turns, Sarah, Keegan, Louie, Ralph and the neighbors in every pose (art-style.md, Animation),
 //      saved as dist/contact-sheet.png, plus screenshots of each screen at 375 x 667 for the side-by-side with the mockups
 // Still needs a person: playing it on the phone, how it feels, and the look side by side with the mockups.
-// Usage: node tools/build.js && node tools/check.js
+// PixelLab art (spec 012, part H): npm run check runs all of this twice, once with --art=code (every page opened with
+// ?art=code, so everything draws in code) and once as players see it (pictures where they exist); tools/art-check.js adds
+// the art list, recolor, people, fallback and old-save checks. The screenshots are left from the second run.
+// Usage: node tools/build.js && node tools/check.js [--art=code]
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
@@ -24,6 +27,9 @@ const url = 'file://' + path.join(DIST, 'index.html');
 const SIZES = [[320, 480], [375, 550], [375, 667]];
 const BUTTONS = ['[data-pad=up]', '[data-pad=down]', '[data-pad=left]', '[data-pad=right]', '#bA', '#bB', '#bSel', '#bStart'];
 const KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'z', 'x', 'Enter', 'Backspace'];
+const ART_CODE = process.argv.includes('--art=code');
+const withArt = q => !ART_CODE ? (q || '') : q ? q + '&art=code' : '?art=code';
+console.log(ART_CODE ? 'Art: all code (?art=code)' : 'Art: PixelLab pictures where they exist');
 
 let failed = 0;
 const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${name}`); bad.forEach(p => console.log('     - ' + p)); failed += bad.length; };
@@ -40,7 +46,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     page.on('pageerror', e => errors.push('page error: ' + e.message));
     page.on('console', m => { if (m.type() === 'error' && !/^Failed to load resource/.test(m.text())) errors.push('console: ' + m.text()); });
     page.on('requestfailed', r => { if (!/fonts\.(googleapis|gstatic)\.com/.test(r.url())) errors.push('failed to load: ' + r.url()); });
-    await page.goto(url + (o.q || ''));
+    await page.goto(url + withArt(o.q));
     await page.waitForFunction(() => window.SSG && document.getElementById('cv').width > 0, null, { timeout: 5000 }).catch(() => {});
     await page.waitForTimeout(300);
     return { ctx, page, errors };
@@ -3115,6 +3121,6 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
   }
 
   await browser.close();
-  console.log(failed ? `\n${failed} problem(s)` : '\nall checks passed');
+  console.log(failed ? `\n${failed} problem(s)` + (ART_CODE ? ' (art: code)' : '') : '\nall checks passed' + (ART_CODE ? ' (art: code)' : ''));
   process.exit(failed ? 1 : 0);
 })();
