@@ -2,6 +2,66 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 6, 2026: PixelLab pictures switched on for the title street, Christmas pieces, redone Philly pieces and indoor decor (spec 012, Dev)
+
+Built from `specs/012-pixellab-art-pipeline.md` and the art in studio PRs #422, #424 and #428. These pictures now show in the game in place of the code drawings.
+
+### What was built
+
+- **Switched on (53 pieces):**
+  - The title street (#422).
+  - From the Christmas set: the wreath, stockings, poinsettia, gift stack, ornament bowl and cookies and milk.
+  - The redone Philly pieces (#424): bath tub, bathroom sink, dining chair, toilet and wardrobe.
+  - 41 indoor decor pieces from #424 and #428: rugs, wall pictures, curtains, vases, balloons, throws, shelves, small decor and the earned pieces (photo wall, cat art wall, mood board, herb rail, open shelves, ornament shelf, studio sign, matching mugs, cozy throw).
+  - Each one passed the art check: every swatch, paint color and pattern, all 4 turns, props on and off, and the 10% size rule. I also compared each against its code drawing on its tiles at every turn.
+- **Props are never lost.** A piece whose code drawing puts props on it (books, mugs, pillows, the gifts under the tree) now converts only once its props come as their own pictures. Before, an empty picture would have hidden them and the Props switch would have done nothing. The game finds these pieces itself by asking the code drawing.
+- **Earned pieces can convert.** The pipeline treated every earned or made piece (rewards, challenges, crafts) as one that changes once placed, so they all stayed code. They don't change, so they're treated like any other piece now.
+- **A piece drawn a quarter turn round** can say so in `art.json` (`shift`). The bath tub's pictures run across its tiles at turn 0, so its turns start one step on and it lines up at every turn.
+- **The twinkle effect** for pictures with painted bulbs: each bulb goes off one beat in four with a glow when lit, like the code tree. The tree's 24 bulb points are in its `art.json` entry. The tree itself stays code for now (see What's left).
+- **The art check** no longer fails a part that can't be seen from one side, such as a dresser's knobs from the back. A part must still show and recolor in at least one view.
+
+### Anchors and art.json
+
+- The bath tub gets `shift: 1`, and the Christmas tree gets its twinkle points (`fx`). Every other anchor from #424 and #428 sat right on its tiles or wall, so none needed changing.
+
+### What's left (still code)
+
+- **Back to the art thread:**
+  - **Mirror:** the picture is 18 px wide, where the code mirror is 8, so it fails the 10% rule.
+  - **Sun catcher:** its picture has a glass part, but the earned sun catcher it's listed for has no paintable part.
+- **Waiting on prop pictures:** the coffee table, desk, dresser, both sofas, the club armchair, the window seat and the Christmas tree (its gifts). Their pictures are empty and their props haven't been drawn yet.
+- **Waiting on effects or lit pictures:** pieces that move or light up: candles, candle cluster and trio, mugs (steam), string lights, holiday garland, snow globe, hanging plant, window plants shelf, cloud mobile, the lamps (salt, mushroom, pendant, drafting, jack-o'-lantern) and the TVs. Each needs its effect points (or a lit picture) before it can go on.
+- The round rug, sheepskin, framed print and small succulent belong to the pipeline session's batch 1 (its PR #436), so they switch on there, not here.
+- #423 (plants, papers, floors, doors, tall window) and #429 (Sarah's photo clothes) aren't merged yet.
+- The "PixelLab redo" To do item stays unticked.
+
+### Changes from the spec
+
+- None to the rules. The props rule and the earned-pieces fix bring the pipeline in line with spec 012, part D (props both ways; only pieces that change need state pictures).
+
+## Dec 6, 2026: the Guide's save check no longer fails at random (Dev)
+
+The Guide check in `npm run check` (section 6ag) sometimes failed with "ss.guide does not survive a reload" and "no ss.guide in the backup", at a different screen size each run. Art PRs #418 and #424 were merged past it.
+
+### What was built
+
+- **Found the cause.** I logged the stored keys right before and after the reload. On a failing run every `ss.*` key was gone after it (sandbox, book, last, guide), just as the Designer saw. Then I logged every storage write. The game wrote nothing unusual: no clears, no removals, and nothing at all between the last save and the reload. A second tab opened at points through the check often read an empty store while the game's page still held everything. So the test browser was losing its own copy of the store, and the reload then read that empty copy.
+  - The cause is the `file://` address the check opened the game from. Chromium keeps storage for `file://` pages unreliably. Served over a local web server, 24 of 24 reloads kept everything and every second-tab read matched the page. Over `file://`, about 1 reload in 3 lost it.
+  - It is not the game. A phone opens the game over https, which is the case that never lost a save. So this is not a bug on the phone.
+- **Fixed the check, not the rule.** `tools/check.js` now serves `dist/` from a small local web server (Node's own, nothing to install) and opens the game from it, the way a phone loads it.
+- The test clock (`?clock=` and `?date=`, used by the light and holiday checks) also turns on for the checks' local web server, at 127.0.0.1, in `clock.js`. Before, it only turned on for `file://` and Dev. A phone never opens the game from 127.0.0.1, so the build Sarah plays is unchanged.
+- All 7 `page.reload()` calls in `check.js` now go through one `reload()` helper. It waits for the game to be ready after the reload, as `fresh()` does, instead of a fixed pause.
+- The Guide section passed 6 runs in a row at all 6 screen cases, and the full `npm run check` passed.
+
+### What's left
+
+- Several earlier checks dodge reloads by reopening the save inside the page ("a page reload drops storage in this harness"). They still test the same thing, so I left them as they are. They could go back to real reloads now.
+
+### Changes from the spec
+
+- None to the game. The check's rule is unchanged: `ss.guide` still has to survive a real reload and go into the backup.
+- The prompt suggested letting writes settle before the reload. I tried it: waiting until the last write was 6 seconds old still lost the store 3 times in 24, so it isn't a timing problem. The fix is the web server instead.
+
 ## Dec 6, 2026: the cat tapestry, a new wall piece (Dev)
 
 Keegan asked for a catalog entry for the new cat tapestry the art thread drew from their own photo (PR #431).
