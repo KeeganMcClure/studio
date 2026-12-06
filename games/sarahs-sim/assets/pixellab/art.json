@@ -1,0 +1,795 @@
+{
+  "cat-bowtie": {
+    "anchor": {
+      "one": [
+        8,
+        11
+      ]
+    },
+    "approved": "2026-12-06",
+    "kind": "cat-extra",
+    "parts": {
+      "#000000": "fixed"
+    },
+    "views": [
+      "one"
+    ]
+  },
+  "cat-party-hat": {
+    "anchor": {
+      "one": [
+        8,
+        14
+      ]
+    },
+    "approved": "2026-12-06",
+    "kind": "cat-extra",
+    "parts": {
+      "#000000": "fixed"
+    },
+    "views": [
+      "one"
+    ]
+  },
+  "cat-santa-hat": {
+    "anchor": {
+      "one": [
+        7,
+        14
+      ]
+    },
+    "approved": "2026-12-06",
+    "kind": "cat-extra",
+    "parts": {
+      "#000000": "fixed"
+    },
+    "views": [
+      "one"
+    ]
+  },
+  "louie-box": {
+    "anchor": {
+      "front": [
+        10,
+        19
+      ]
+    },
+    "approved": "2026-12-06",
+    "kind": "cat",
+    "parts": {
+      "#000000": "fixed"
+    },
+    "views": [
+      "front"
+    ],
+    "who": "louie"
+  },
+  "louie-curl": {
+    "anchor": {
+      "top": [
+        10,
+        18
+      ]
+    },
+    "approved": "2026-12-06",
+    "kind": "cat",
+    "parts": {
+      "#000000": "fixed"
+    },
+    "views": [
+      "top"
+    ],
+    "who": "louie"
+  },
+  "louie-eat": {
+    "anchor": {
+      "side": [
+        9,
+        20
+      ]
+    },
+    "approved": "2026-12-06",
+    "frames": 5,
+    "kind": "cat",
+    "loop": [
+      1,
+      4
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "views": [
+      "side"
+    ],
+    "who": "louie"
+  },
+  "louie-flop": {
+    "anchor": {
+      "side": [
+        12,
+        16
+      ]
+    },
+    "approved": "2026-12-06",
+    "kind": "cat",
+    "parts": {
+      "#000000": "fixed"
+    },
+    "views": [
+      "side"
+    ],
+    "who": "louie"
+  },
+  "louie-lick": {
+    "anchor": {
+      "front": [
+        11,
+        21
+      ]
+    },
+    "approved": "2026-12-06",
+    "frames": 5,
+    "kind": "cat",
+    "loop": [
+      1,
+      4
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "views": [
+      "front"
+    ],
+    "who": "louie"
+  },
+  "louie-loaf": {
+    "anchor": {
+      "side": [
+        10,
+        18
+      ]
+    },
+    "approved": "2026-12-06",
+    "kind": "cat",
+    "parts": {
+      "#000000": "fixed"
+    },
+    "views": [
+      "side"
+    ],
+    "who": "louie"
+  },
+  "louie-party-loaf": {
+    "anchor": {
+      "side": [
+        10,
+        18
+      ]
+    },
+    "approved": "2026-12-06",
+    "kind": "cat",
+    "parts": {
+      "#000000": "fixed"
+    },
+    "views": [
+      "side"
+    ],
+    "who": "louie"
+  },
+  "louie-party-sit": {
+    "anchor": {
+      "front": [
+        11,
+        19
+      ]
+    },
+    "approved": "2026-12-06",
+    "kind": "cat",
+    "parts": {
+      "#000000": "fixed"
+    },
+    "views": [
+      "front"
+    ],
+    "who": "louie"
+  },
+  "louie-party-sitside": {
+    "anchor": {
+      "side": [
+        8,
+        21
+      ]
+    },
+    "approved": "2026-12-06",
+    "kind": "cat",
+    "parts": {
+      "#000000": "fixed"
+    },
+    "views": [
+      "side"
+    ],
+    "who": "louie"
+  },
+  "louie-party-walk": {
+    "anchor": {
+      "side": [
+        9,
+        20
+      ]
+    },
+    "approved": "2026-12-06",
+    "frames": 5,
+    "kind": "cat",
+    "loop": [
+      1,
+      4
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "views": [
+      "side"
+    ],
+    "who": "louie"
+  },
+  "louie-play": {
+    "anchor": {
+      "side": [
+        7,
+        21
+      ]
+    },
+    "approved": "2026-12-06",
+    "frames": 5,
+    "kind": "cat",
+    "loop": [
+      1,
+      4
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "views": [
+      "side"
+    ],
+    "who": "louie"
+  },
+  "louie-santa-loaf": {
+    "anchor": {
+      "side": [
+        9,
+        16
+      ]
+    },
+    "approved": "2026-12-06",
+    "kind": "cat",
+    "parts": {
+      "#000000": "fixed"
+    },
+    "views": [
+      "side"
+    ],
+    "who": "louie"
+  },
+  "louie-santa-sit": {
+    "anchor": {
+      "front": [
+        11,
+        20
+      ]
+    },
+    "approved": "2026-12-06",
+    "kind": "cat",
+    "parts": {
+      "#000000": "fixed"
+    },
+    "views": [
+      "front"
+    ],
+    "who": "louie"
+  },
+  "louie-santa-sitside": {
+    "anchor": {
+      "side": [
+        8,
+        20
+      ]
+    },
+    "approved": "2026-12-06",
+    "kind": "cat",
+    "parts": {
+      "#000000": "fixed"
+    },
+    "views": [
+      "side"
+    ],
+    "who": "louie"
+  },
+  "louie-santa-walk": {
+    "anchor": {
+      "side": [
+        10,
+        20
+      ]
+    },
+    "approved": "2026-12-06",
+    "frames": 5,
+    "kind": "cat",
+    "loop": [
+      1,
+      4
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "views": [
+      "side"
+    ],
+    "who": "louie"
+  },
+  "louie-sit": {
+    "anchor": {
+      "front": [
+        11,
+        20
+      ]
+    },
+    "approved": "2026-12-06",
+    "kind": "cat",
+    "parts": {
+      "#000000": "fixed"
+    },
+    "views": [
+      "front"
+    ],
+    "who": "louie"
+  },
+  "louie-sitside": {
+    "anchor": {
+      "side": [
+        10,
+        19
+      ]
+    },
+    "approved": "2026-12-06",
+    "kind": "cat",
+    "parts": {
+      "#000000": "fixed"
+    },
+    "views": [
+      "side"
+    ],
+    "who": "louie"
+  },
+  "louie-walk": {
+    "anchor": {
+      "side": [
+        10,
+        21
+      ]
+    },
+    "approved": "2026-12-06",
+    "frames": 5,
+    "kind": "cat",
+    "loop": [
+      1,
+      4
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "views": [
+      "side"
+    ],
+    "who": "louie"
+  },
+  "ralph-bow-loaf": {
+    "anchor": {
+      "side": [
+        12,
+        20
+      ]
+    },
+    "approved": "2026-12-06",
+    "kind": "cat",
+    "parts": {
+      "#000000": "fixed"
+    },
+    "views": [
+      "side"
+    ],
+    "who": "ralph"
+  },
+  "ralph-bow-sit": {
+    "anchor": {
+      "front": [
+        10,
+        24
+      ]
+    },
+    "approved": "2026-12-06",
+    "kind": "cat",
+    "parts": {
+      "#000000": "fixed"
+    },
+    "views": [
+      "front"
+    ],
+    "who": "ralph"
+  },
+  "ralph-bow-sitside": {
+    "anchor": {
+      "side": [
+        10,
+        24
+      ]
+    },
+    "approved": "2026-12-06",
+    "kind": "cat",
+    "parts": {
+      "#000000": "fixed"
+    },
+    "views": [
+      "side"
+    ],
+    "who": "ralph"
+  },
+  "ralph-bow-walk": {
+    "anchor": {
+      "side": [
+        12,
+        22
+      ]
+    },
+    "approved": "2026-12-06",
+    "frames": 5,
+    "kind": "cat",
+    "loop": [
+      1,
+      4
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "views": [
+      "side"
+    ],
+    "who": "ralph"
+  },
+  "ralph-box": {
+    "anchor": {
+      "front": [
+        14,
+        20
+      ]
+    },
+    "approved": "2026-12-06",
+    "kind": "cat",
+    "parts": {
+      "#000000": "fixed"
+    },
+    "views": [
+      "front"
+    ],
+    "who": "ralph"
+  },
+  "ralph-curl": {
+    "anchor": {
+      "top": [
+        14,
+        22
+      ]
+    },
+    "approved": "2026-12-06",
+    "kind": "cat",
+    "parts": {
+      "#000000": "fixed"
+    },
+    "views": [
+      "top"
+    ],
+    "who": "ralph"
+  },
+  "ralph-eat": {
+    "anchor": {
+      "side": [
+        12,
+        21
+      ]
+    },
+    "approved": "2026-12-06",
+    "frames": 5,
+    "kind": "cat",
+    "loop": [
+      1,
+      4
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "views": [
+      "side"
+    ],
+    "who": "ralph"
+  },
+  "ralph-flop": {
+    "anchor": {
+      "side": [
+        11,
+        21
+      ]
+    },
+    "approved": "2026-12-06",
+    "frames": 5,
+    "kind": "cat",
+    "loop": [
+      1,
+      4
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "views": [
+      "side"
+    ],
+    "who": "ralph"
+  },
+  "ralph-lick": {
+    "anchor": {
+      "front": [
+        11,
+        24
+      ]
+    },
+    "approved": "2026-12-06",
+    "frames": 5,
+    "kind": "cat",
+    "loop": [
+      1,
+      4
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "views": [
+      "front"
+    ],
+    "who": "ralph"
+  },
+  "ralph-loaf": {
+    "anchor": {
+      "side": [
+        12,
+        20
+      ]
+    },
+    "approved": "2026-12-06",
+    "kind": "cat",
+    "parts": {
+      "#000000": "fixed"
+    },
+    "views": [
+      "side"
+    ],
+    "who": "ralph"
+  },
+  "ralph-party-loaf": {
+    "anchor": {
+      "side": [
+        12,
+        20
+      ]
+    },
+    "approved": "2026-12-06",
+    "kind": "cat",
+    "parts": {
+      "#000000": "fixed"
+    },
+    "views": [
+      "side"
+    ],
+    "who": "ralph"
+  },
+  "ralph-party-sit": {
+    "anchor": {
+      "front": [
+        11,
+        24
+      ]
+    },
+    "approved": "2026-12-06",
+    "kind": "cat",
+    "parts": {
+      "#000000": "fixed"
+    },
+    "views": [
+      "front"
+    ],
+    "who": "ralph"
+  },
+  "ralph-party-sitside": {
+    "anchor": {
+      "side": [
+        11,
+        23
+      ]
+    },
+    "approved": "2026-12-06",
+    "kind": "cat",
+    "parts": {
+      "#000000": "fixed"
+    },
+    "views": [
+      "side"
+    ],
+    "who": "ralph"
+  },
+  "ralph-party-walk": {
+    "anchor": {
+      "side": [
+        12,
+        22
+      ]
+    },
+    "approved": "2026-12-06",
+    "frames": 5,
+    "kind": "cat",
+    "loop": [
+      1,
+      4
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "views": [
+      "side"
+    ],
+    "who": "ralph"
+  },
+  "ralph-play": {
+    "anchor": {
+      "side": [
+        10,
+        24
+      ]
+    },
+    "approved": "2026-12-06",
+    "kind": "cat",
+    "parts": {
+      "#000000": "fixed"
+    },
+    "views": [
+      "side"
+    ],
+    "who": "ralph"
+  },
+  "ralph-santa-loaf": {
+    "anchor": {
+      "side": [
+        12,
+        20
+      ]
+    },
+    "approved": "2026-12-06",
+    "kind": "cat",
+    "parts": {
+      "#000000": "fixed"
+    },
+    "views": [
+      "side"
+    ],
+    "who": "ralph"
+  },
+  "ralph-santa-sit": {
+    "anchor": {
+      "front": [
+        12,
+        24
+      ]
+    },
+    "approved": "2026-12-06",
+    "kind": "cat",
+    "parts": {
+      "#000000": "fixed"
+    },
+    "views": [
+      "front"
+    ],
+    "who": "ralph"
+  },
+  "ralph-santa-sitside": {
+    "anchor": {
+      "side": [
+        10,
+        23
+      ]
+    },
+    "approved": "2026-12-06",
+    "kind": "cat",
+    "parts": {
+      "#000000": "fixed"
+    },
+    "views": [
+      "side"
+    ],
+    "who": "ralph"
+  },
+  "ralph-santa-walk": {
+    "anchor": {
+      "side": [
+        12,
+        23
+      ]
+    },
+    "approved": "2026-12-06",
+    "frames": 5,
+    "kind": "cat",
+    "loop": [
+      1,
+      4
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "views": [
+      "side"
+    ],
+    "who": "ralph"
+  },
+  "ralph-sit": {
+    "anchor": {
+      "front": [
+        10,
+        24
+      ]
+    },
+    "approved": "2026-12-06",
+    "kind": "cat",
+    "parts": {
+      "#000000": "fixed"
+    },
+    "views": [
+      "front"
+    ],
+    "who": "ralph"
+  },
+  "ralph-sitside": {
+    "anchor": {
+      "side": [
+        12,
+        23
+      ]
+    },
+    "approved": "2026-12-06",
+    "kind": "cat",
+    "parts": {
+      "#000000": "fixed"
+    },
+    "views": [
+      "side"
+    ],
+    "who": "ralph"
+  },
+  "ralph-walk": {
+    "anchor": {
+      "side": [
+        12,
+        23
+      ]
+    },
+    "approved": "2026-12-06",
+    "frames": 5,
+    "kind": "cat",
+    "loop": [
+      1,
+      4
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "views": [
+      "side"
+    ],
+    "who": "ralph"
+  }
+}
