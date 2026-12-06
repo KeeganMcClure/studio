@@ -3060,5 +3060,949 @@
     },
     "approved": "2026-12-06",
     "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "book-stack": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        5,
+        2
+      ]
+    },
+    "parts": {
+      "#ff0000": "cover",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "picture-frame": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        4,
+        3
+      ]
+    },
+    "parts": {
+      "#ff0000": "frame",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "throw-pillow": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        3,
+        -1
+      ]
+    },
+    "parts": {
+      "#ff0000": "fabric",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "knit-throw": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        6,
+        -1
+      ]
+    },
+    "parts": {
+      "#ff0000": "yarn",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "laundry-basket": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        7,
+        6
+      ]
+    },
+    "parts": {
+      "#ff0000": "basket",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "cat-toy-basket": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        5,
+        2
+      ]
+    },
+    "parts": {
+      "#ff0000": "basket",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "candles": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        4,
+        5
+      ]
+    },
+    "parts": {
+      "#ff0000": "wax",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "globe": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        7,
+        9
+      ]
+    },
+    "parts": {
+      "#ff0000": "stand",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "fruit-bowl": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        6,
+        2
+      ]
+    },
+    "parts": {
+      "#ff0000": "bowl",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "vase-tulips": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        5,
+        10
+      ]
+    },
+    "parts": {
+      "#ff0000": "vase",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "vase-daffodils": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        5,
+        6
+      ]
+    },
+    "parts": {
+      "#ff0000": "vase",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "vase-sunflowers": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        7,
+        10
+      ]
+    },
+    "parts": {
+      "#ff0000": "vase",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "vase-roses": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        5,
+        8
+      ]
+    },
+    "parts": {
+      "#ff0000": "vase",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "vase-mums": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        5,
+        5
+      ]
+    },
+    "parts": {
+      "#ff0000": "vase",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "vase-poinsettia": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        5,
+        6
+      ]
+    },
+    "parts": {
+      "#ff0000": "vase",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "cozy-throw": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        7,
+        1
+      ]
+    },
+    "parts": {
+      "#ff0000": "throw",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "matching-mugs": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        6,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "mugs",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "mushroom-lamp": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        6,
+        8
+      ]
+    },
+    "parts": {
+      "#ff0000": "cap",
+      "#00ff00": "stem",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "candle-cluster": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        6,
+        7
+      ]
+    },
+    "parts": {
+      "#ff0000": "wax",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "salt-lamp": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        4,
+        6
+      ]
+    },
+    "parts": {
+      "#ff0000": "rock",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "portfolio-lamp": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        8,
+        12
+      ]
+    },
+    "parts": {
+      "#ff0000": "lamp",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "rose-bouquet": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        7,
+        6
+      ]
+    },
+    "parts": {
+      "#ff0000": "roses",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "shamrock-pot": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        4,
+        5
+      ]
+    },
+    "parts": {
+      "#ff0000": "pot",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "tulip-pot": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        4,
+        5
+      ]
+    },
+    "parts": {
+      "#ff0000": "tulips",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "little-flags": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        4,
+        3
+      ]
+    },
+    "parts": {
+      "#ff0000": "cup",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "candle-trio": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        4,
+        2
+      ]
+    },
+    "parts": {
+      "#ff0000": "wax",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "birthday-cake": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        7,
+        6
+      ]
+    },
+    "parts": {
+      "#ff0000": "icing",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "jack-o-lantern": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        7,
+        6
+      ]
+    },
+    "parts": {
+      "#ff0000": "pumpkin",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "runner": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        4,
+        -1
+      ]
+    },
+    "parts": {
+      "#ff0000": "field",
+      "#00ff00": "stripe",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "braided-rug": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        14,
+        -3
+      ]
+    },
+    "parts": {
+      "#ff0000": "outer",
+      "#00ff00": "inner",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "cloud-rug": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        14,
+        -4
+      ]
+    },
+    "parts": {
+      "#ff0000": "rug",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "splatter-rug": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        18,
+        2
+      ]
+    },
+    "parts": {
+      "#ff0000": "rug",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "gallery-set": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        19
+      ]
+    },
+    "parts": {
+      "#ff0000": "frames",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "macrame-hanging": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        1,
+        27
+      ]
+    },
+    "parts": {
+      "#ff0000": "cord",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "cork-board": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        20
+      ]
+    },
+    "parts": {
+      "#ff0000": "frame",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "mounted-tv": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        -1,
+        19
+      ]
+    },
+    "parts": {
+      "#ff0000": "frame",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "window-plants-shelf": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        3,
+        8
+      ]
+    },
+    "parts": {
+      "#ff0000": "wood",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "cat-art-wall": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        20
+      ]
+    },
+    "parts": {
+      "#ff0000": "frames",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "herb-rail": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        2,
+        11
+      ]
+    },
+    "parts": {
+      "#ff0000": "rail",
+      "#00ff00": "pots",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "open-shelves": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        4,
+        16
+      ]
+    },
+    "parts": {
+      "#ff0000": "wood",
+      "#00ff00": "dishes",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "ornament-shelf": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        4,
+        30
+      ]
+    },
+    "parts": {
+      "#ff0000": "wood",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "mood-board": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        1,
+        24
+      ]
+    },
+    "parts": {
+      "#ff0000": "cork",
+      "#00ff00": "frame",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "photo-wall": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        29
+      ]
+    },
+    "parts": {
+      "#ff0000": "frames",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "cloud-mobile": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        10,
+        25
+      ]
+    },
+    "parts": {
+      "#ff0000": "arm",
+      "#00ff00": "clouds",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "gallery-rail": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        7,
+        37
+      ]
+    },
+    "parts": {
+      "#ff0000": "rail",
+      "#00ff00": "frames",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "blackout-curtains": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        5,
+        34
+      ]
+    },
+    "parts": {
+      "#ff0000": "fabric",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "hanging-plant": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        5,
+        10
+      ]
+    },
+    "parts": {
+      "#ff0000": "pot",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "sun-catcher": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        1,
+        9
+      ]
+    },
+    "parts": {
+      "#ff0000": "glass",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "love-frame": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        1,
+        12
+      ]
+    },
+    "parts": {
+      "#ff0000": "frame",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "studio-sign": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        5,
+        13
+      ]
+    },
+    "parts": {
+      "#ff0000": "board",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "green-balloons": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        9,
+        14
+      ]
+    },
+    "parts": {
+      "#ff0000": "balloons",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "balloon-bunch": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        9,
+        16
+      ]
+    },
+    "parts": {
+      "#ff0000": "balloons",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
   }
 }
