@@ -3397,5 +3397,148 @@
     "texelsPerTile": 16,
     "approved": "2026-12-06",
     "note": "Floor kind; floorCol multiplies over it like today. Oak and walnut stay code (same planks, other colors)."
+  },
+  "door-glass": {
+    "kind": "door",
+    "views": [
+      "front"
+    ],
+    "anchor": {
+      "front": [
+        0,
+        33
+      ]
+    },
+    "parts": {
+      "#ff0000": "col",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Door leaf for style 'glass', 9 x 34, placed like door-wood. 'col' takes the door color (D.col); glass and the brass knob are fixed. Mirrored for the other wall direction."
+  },
+  "door-dutch": {
+    "kind": "door",
+    "views": [
+      "front"
+    ],
+    "anchor": {
+      "front": [
+        0,
+        33
+      ]
+    },
+    "parts": {
+      "#ff0000": "col",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Door leaf for style 'dutch', 9 x 34, placed like door-wood. 'col' takes the door color (D.col); glass and the brass knob are fixed. Mirrored for the other wall direction."
+  },
+  "door-arched": {
+    "kind": "door",
+    "views": [
+      "front"
+    ],
+    "anchor": {
+      "front": [
+        0,
+        35
+      ]
+    },
+    "parts": {
+      "#ff0000": "col",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Door leaf for style 'arched', 9 x 36, placed like door-wood. 'col' takes the door color (D.col); glass and the brass knob are fixed. Mirrored for the other wall direction. 36 tall (the code's arched frame is 36)."
+  },
+  "door-french": {
+    "kind": "door",
+    "views": [
+      "front"
+    ],
+    "anchor": {
+      "front": [
+        0,
+        33
+      ]
+    },
+    "parts": {
+      "#ff0000": "col",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Door leaf for style 'french', 9 x 34, placed like door-wood. 'col' takes the door color (D.col); glass and the brass knob are fixed. Mirrored for the other wall direction. Two-tile door: one leaf per tile, the second tile's leaf mirrored."
+  },
+  "door-sliding": {
+    "kind": "door",
+    "views": [
+      "front"
+    ],
+    "anchor": {
+      "front": [
+        0,
+        33
+      ]
+    },
+    "parts": {
+      "#ff0000": "col",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Door leaf for style 'sliding', 9 x 34, placed like door-wood. 'col' takes the door color (D.col); glass and the brass knob are fixed. Mirrored for the other wall direction. Two-tile door: one panel per tile."
+  },
+  "window-tall": {
+    "kind": "window",
+    "views": [
+      "front"
+    ],
+    "anchor": {
+      "front": [
+        0,
+        35
+      ]
+    },
+    "parts": {
+      "#ff0000": "frame"
+    },
+    "approved": "2026-12-06",
+    "note": "One tile of the tall window, 11 x 36 (code b0 6 to b1 42), repeated per tile. Glass transparent so the code's sky shows through; 'frame' takes w.col."
+  },
+  "window-wide": {
+    "kind": "window",
+    "views": [
+      "front"
+    ],
+    "anchor": {
+      "front": [
+        0,
+        27
+      ]
+    },
+    "parts": {
+      "#ff0000": "frame"
+    },
+    "file": "window-sash",
+    "approved": "2026-12-06",
+    "note": "Uses the sash window tile, once per tile."
+  },
+  "window-bay": {
+    "kind": "window",
+    "views": [
+      "front"
+    ],
+    "anchor": {
+      "front": [
+        0,
+        27
+      ]
+    },
+    "parts": {
+      "#ff0000": "frame"
+    },
+    "file": "window-sash",
+    "approved": "2026-12-06",
+    "note": "Uses the sash window tile, once per tile. The bay's deep sill stays code."
   }
 }
