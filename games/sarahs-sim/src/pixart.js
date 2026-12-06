@@ -32,6 +32,8 @@
   // set and the redone Philly pieces that turn, and the indoor decor. Pieces still waiting on props, effects or lit pictures stay
   // code (changelog, Dec 6)
   SS.ART_ON = SS.ART_ON.concat(['balloon-bunch', 'bathroom-sink', 'birthday-cake', 'blackout-curtains', 'book-stack', 'braided-rug', 'cat-art-wall', 'christmas-wreath', 'cloud-rug', 'cookies-and-milk', 'cork-board', 'cozy-throw', 'curtains', 'dining-chair', 'fruit-bowl', 'gallery-rail', 'gallery-set', 'gift-stack', 'globe', 'green-balloons', 'herb-rail', 'knit-throw', 'little-flags', 'love-frame', 'macrame-hanging', 'matching-mugs', 'mood-board', 'open-shelves', 'ornament-bowl', 'ornament-shelf', 'photo-wall', 'picture-frame', 'poinsettia', 'rose-bouquet', 'runner', 'shamrock-pot', 'splatter-rug', 'stockings', 'studio-sign', 'throw-pillow', 'toilet', 'tulip-pot', 'vase-daffodils', 'vase-mums', 'vase-poinsettia', 'vase-roses', 'vase-sunflowers', 'vase-tulips', 'wardrobe', 'title-street']);
+  // spec 012 step 6 (Dec 6): the lit and moving pieces, their light, screens, record, flames and bulbs drawn by SS.ART_FX
+  SS.ART_ON = SS.ART_ON.concat(['candle-cluster', 'candle-trio', 'candles', 'date-candles', 'fire-pit', 'floor-lamp', 'garden-lantern', 'holiday-garland', 'holiday-village', 'jack-o-lantern', 'light-post', 'lights-bench', 'mounted-tv', 'mushroom-lamp', 'party-lights', 'pendant-light', 'portfolio-lamp', 'record-player', 'salt-lamp', 'snow-globe', 'star-lights', 'string-lights', 'table-lamp', 'tv-stand']);
   // ?art=+rose,planks adds those ids to the list, to look at one batch before it goes on
   var q = typeof location !== 'undefined' ? location.search : '', preview = /[?&]art=all\b/.test(q), plus = (q.match(/[?&]art=\+([^&]*)/) || [])[1];
   StudioArt.load(window.SS_ART || null, { allow: preview ? '*' : plus ? SS.ART_ON.concat(decodeURIComponent(plus).split(',')) : SS.ART_ON });
@@ -79,12 +81,71 @@
   var FX = SS.ART_FX = {};
   // twinkle (the Christmas tree's bulbs, painted into its picture at its fx lights): as in the code tree, each bulb is off one
   // beat in four, and a lit one has a soft glow round it
+  // a lamp's bulbs follow its switch (off: every bulb dark, in the code's off color); bulbs on a piece that isn't a lamp
+  // (the tree, the snow globe) always twinkle. every: one bulb in this many is off each beat (the code string lights: 5).
+  // A light is [x, y] or a painted bulb [x, y, w, h], covered whole in the off color
   FX.twinkle = function (c, x, y, t, p, d, flip, f) {
+    var lit = !d.lamp || (p && p.lit), every = f.every || 4;
     (f.lights || []).forEach(function (L, i) {
-      var lx = x + (flip ? -L[0] - 1 : L[0]), ly = y + L[1], on = (Math.floor(t / 2) + i) % 4 !== 0;
-      if (on) { c.fillStyle = 'rgba(255,230,160,.35)'; c.beginPath(); c.arc(lx + .5, ly + .5, 2.5, 0, 7); c.fill(); }
-      else { c.fillStyle = '#5a5060'; c.fillRect(lx, ly, 1, 1); }
+      var w = L[2] || 1, h = L[3] || 1, lx = x + (flip ? -L[0] - w : L[0]), ly = y + L[1], on = lit && (Math.floor(t / 2) + i) % every !== 0;
+      if (on) { c.fillStyle = 'rgba(255,230,160,.35)'; c.beginPath(); c.arc(lx + w / 2, ly + h / 2, 2 + Math.max(w, h) / 2, 0, 7); c.fill(); }
+      else { c.fillStyle = f.off || '#5a5060'; c.fillRect(lx, ly, w, h); }
     });
+  };
+  // the new effects take their fx point at [0, 0] and every point and rect in the picture's own pixels.
+  // the shared helpers: a rect [x, y, w, h, color] given relative to the fx point, mirrored with the picture; color 'clear'
+  // takes the painted pixels away (the piece has its own canvas), 'tint' warms what is painted there (a lit shade)
+  function fxRect(c, x, y, r, flip) {
+    var rx = x + (flip ? -r[0] - r[2] : r[0]), ry = y + r[1];
+    if (r[4] === 'clear') { c.clearRect(rx, ry, r[2], r[3]); return; }
+    if (r[4] === 'tint') { c.save(); c.globalCompositeOperation = 'source-atop'; c.fillStyle = 'rgba(255,214,120,.55)'; c.fillRect(rx, ry, r[2], r[3]); c.restore(); return; }
+    c.fillStyle = r[4]; c.fillRect(rx, ry, r[2], r[3]);
+  }
+  function fxGlow(c, x, y, r, a) { var g = c.createRadialGradient(x, y, 1, x, y, r); g.addColorStop(0, 'rgba(255,214,140,' + a + ')'); g.addColorStop(1, 'rgba(255,214,140,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); }
+  function isLit(p, d) { return !d.lamp || !!(p && p.lit); }
+  // glow (lamps, lanterns, the lit village): on, the painted light is warmed (lit: tint and bright rects, as the code's
+  // shade turns gold) with a soft glow of radius r round c; off, the painted light is covered (off rects: the
+  // pictures show their light painted in, the way they were asked for)
+  FX.glow = function (c, x, y, t, p, d, flip, f) {
+    var C = f.c || [0, 0], gx = x + (flip ? -C[0] - 1 : C[0]), gy = y + C[1];
+    if (isLit(p, d)) { (f.lit || []).forEach(function (r) { fxRect(c, x, y, r, flip); }); fxGlow(c, gx + .5, gy + .5, f.r || 6, f.a || .45); }
+    else (f.off || []).forEach(function (r) { fxRect(c, x, y, r, flip); });
+  };
+  // flicker (candles): the painted flames are taken away (clear rects) and the code's flames drawn at the flames points
+  // instead, each one pixel up every other beat as in the code; a lamp's candles show only a wick when off
+  FX.flicker = function (c, x, y, t, p, d, flip, f) {
+    (f.clear || []).forEach(function (r) { fxRect(c, x, y, r.concat('clear'), flip); });
+    var lit = isLit(p, d);
+    (f.flames || []).forEach(function (F, i) {
+      var fx = x + (flip ? -F[0] - 1 : F[0]), fy = y + F[1];
+      if (!lit) { c.fillStyle = '#3b2430'; c.fillRect(fx, fy + 1, 1, 1); return; }
+      c.fillStyle = '#ffd56b'; c.fillRect(fx, fy - ((t + i) % 2), 1, 2);
+    });
+  };
+  // tv: the screen face (q: four corners) in the code's colors, changing every other beat when on, dark when off, with the
+  // code's glare stripe
+  FX.tv = function (c, x, y, t, p, d, flip, f) {
+    var q = f.q.map(function (P) { return [x + (flip ? -P[0] : P[0]), y + P[1]]; }), on = p && p.lit;
+    SS.poly(c, q, on ? ['#7d93c4', '#a9c9e8', '#8fb3d4', '#c8a6d8'][Math.floor(t / 2) % 4] : '#46404a');
+    SS.clip(c, q, function () { c.strokeStyle = 'rgba(255,255,255,.18)'; c.lineWidth = 3; c.beginPath(); var a = SS.lerp(q[0], q[3], .2), b = SS.lerp(q[1], q[2], .6); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); c.lineWidth = 1; });
+  };
+  // spin (the record player): at c, the code's record, label and turning dot on the deck, and its rising note while Props is on
+  FX.spin = function (c, x, y, t, p, d, flip, f) {
+    var rx = f.rx || 6, ry = f.ry || 3, C = f.c || [0, 0]; x += flip ? -C[0] : C[0]; y += C[1];
+    c.fillStyle = '#2f2430'; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 7); c.fill();
+    c.fillStyle = '#e46f8b'; c.fillRect(x - 1, y, 2, 1);
+    var an = (t % 8) * .8; c.fillStyle = '#6b5560'; c.fillRect(Math.round(x + Math.cos(an) * (rx - 2)), Math.round(y + Math.sin(an) * (ry - 1.4)), 1, 1);
+    if (f.note && (!p || p.props !== false)) { c.font = '6px sans-serif'; c.fillStyle = 'rgba(255,241,226,.85)'; c.fillText('\u266a', x + (flip ? -f.note[0] - 4 : f.note[0]), y + f.note[1] - (t % 6)); }
+  };
+  // fire (the fireplace, the fire pit): when lit, flames dance in the w x h box whose bottom left is b, taller and shorter each beat; off, the off rects cover the painted fire with the cold hearth
+  FX.fire = function (c, x, y, t, p, d, flip, f) {
+    if (!isLit(p, d)) { (f.off || []).forEach(function (r) { fxRect(c, x, y, r, flip); }); return; }
+    var w = f.w || 6, h = f.h || 6, cols = ['#e0603a', '#f39a4a', '#ffd56b'], B = f.b || [0, 0]; x += flip ? -B[0] : B[0]; y += B[1];
+    fxGlow(c, x + (flip ? -w / 2 : w / 2), y - h / 2, Math.max(w, h), .4);
+    for (var k = 0; k < w; k++) {
+      var tall = Math.max(1, Math.round(h * (.45 + .55 * Math.abs(Math.sin((k * 1.7) + t * .9))))), fx = x + (flip ? -k - 1 : k);
+      for (var j = 0; j < tall; j++) { c.fillStyle = cols[Math.min(2, Math.floor(j / tall * 3))]; c.fillRect(fx, y - j - 1, 1, 1); }
+    }
   };
   // can this piece draw from pictures? Every view, every state, an empty picture (props are their own pictures) and an
   // effect for each moving part, or it stays code in every turn
@@ -117,7 +178,9 @@
     if (!fxOk) return false;
     // the code dresses it (M.props(): mugs, pillows, books): the picture is empty, so its props must come as their own pictures,
     // or the props would vanish
-    if (!(e.props && e.props.length) && codeHasProps(d)) return false;
+    // (an effect that draws the code's own props, like the record player's note, says so with props: true, and stands for them)
+    var fxProps = false; Object.keys(e.fx || {}).forEach(function (v) { (e.fx[v] || []).forEach(function (f) { if (f.props) fxProps = true; }); });
+    if (!(e.props && e.props.length) && !fxProps && codeHasProps(d)) return false;
     var propsOk = true; (e.props || []).forEach(function (q) { if (!A.complete(q.id, turnViews(A.entry(q.id) || { views: ['front', 'back'] })) && !A.has(q.id, 'one')) propsOk = false; });
     return propsOk;
   };

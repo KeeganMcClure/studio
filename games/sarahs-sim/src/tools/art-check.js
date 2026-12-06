@@ -275,6 +275,24 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report2(`art list in the game: ids exist, part names, part maps match their pictures (${r.n} entries)`, r.list.concat(errors));
     report2('recolor: swatches, paint, patterns, 4 turns, props on and off, the 10% size rule (every converted piece)', r.recolor);
     report2('people: every converted layer, every view, both sizes, skins, hair shades and highlights', r.people);
+    // moving and lit pieces (spec 012, part D, moving pieces; SS.ART_FX): wherever the code drawing changes when the piece is
+    // switched on, or from beat to beat, the picture must change too, in every turn, so nothing a piece does today is lost
+    const fxBad = await page.evaluate(() => {
+      const A = StudioArt, bad = [];
+      const shot = (id, rot, lit, t, code) => { const was = A.code; A.code = code; try { return SS.pieceSprite({ uid: 'fxc' + Math.random(), id, sw: 0, lit }, null, t, { rot }).cv.toDataURL(); } finally { A.code = was; } };
+      A.ids('piece').forEach(id => {
+        const d = SS.DEF[id]; if (!d || !SS.artPieceReady(d)) return;
+        for (let rot = 0; rot < 4; rot++) {
+          if (d.lamp || d.use === 'tv') { const lit = !!d.anim || d.use === 'tv' ? 1 : 0;
+            if (shot(id, rot, true, lit, true) !== shot(id, rot, false, lit, true) && shot(id, rot, true, lit, false) === shot(id, rot, false, lit, false)) bad.push(id + ' turn ' + rot + ': looks the same switched on and off, unlike its code drawing'); }
+          const n = d.use === 'tv' ? 8 : d.anim || 0;
+          if (n > 1) { const lit = true, code = {}, pic = {}; for (let t = 0; t < n; t++) { code[shot(id, rot, lit, t, true)] = 1; pic[shot(id, rot, lit, t, false)] = 1; }
+            if (Object.keys(code).length > 1 && Object.keys(pic).length < 2) bad.push(id + ' turn ' + rot + ': stands still, but its code drawing moves (' + d.moves + ')'); }
+        }
+      });
+      return bad;
+    });
+    report2('moving and lit pieces: on and off, and every beat, change in the picture wherever they change in code (SS.ART_FX)', fxBad);
     r.info.forEach(s => console.log('     (' + s + ')'));
     await ctx.close();
   }
