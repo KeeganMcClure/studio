@@ -4167,5 +4167,28 @@
     "file": "window-sash",
     "approved": "2026-12-06",
     "note": "Uses the sash window tile, once per tile. The bay's deep sill stays code."
+  },
+  "stair-treads": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "floor"
+    },
+    "file": "planks",
+    "repeat": [
+      62,
+      62
+    ],
+    "texelsPerTile": 16,
+    "approved": "2026-12-06",
+    "note": "Stairs stay code-built step by step (straight, L-turn, spiral; depth sorting and turns unchanged). Only each step's top face is filled with the planks texture, tinted by the stair wood color. Risers, stringer and the ladder stay code shading. Keegan's pick Dec 6."
   }
 }
