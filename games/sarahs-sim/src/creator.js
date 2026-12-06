@@ -117,7 +117,7 @@
     hit(G, 0, 0, W, H, function () {}, { block: true });
     SS.styleBackdrop(c, W, 0, trayTop, t);
     // the person (zoomed in on the head for the face tabs)
-    var img = SS.figure(G, 'draft', m.face, t), F = SS.FIG_SIZE, fl = trayTop - 34, hop = m.happy && now - m.happy < 380 ? Math.round(Math.sin((now - m.happy) / 380 * Math.PI) * 3) : 0;
+    var img = SS.figure(G, 'draft', m.face, t), F = [img.width, img.height], fl = trayTop - 34, hop = m.happy && now - m.happy < 380 ? Math.round(Math.sin((now - m.happy) / 380 * Math.PI) * 3) : 0;
     if (ZOOM[m.tab] && m.face !== 2) {
       var z = 3, hx = Math.round(W / 2 - 26 * z), hy = Math.max(46, Math.round(trayTop - 20 - 46 * z));
       c.save(); c.beginPath(); c.rect(0, 40, W, trayTop - 40); c.clip();
