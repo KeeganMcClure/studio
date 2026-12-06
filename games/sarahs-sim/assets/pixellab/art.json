@@ -1,0 +1,430 @@
+{
+  "rose": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "base",
+      "#0000ff": "dot",
+      "#00ff00": "low",
+      "#000000": "fixed"
+    },
+    "repeat": [
+      88,
+      46
+    ],
+    "approved": "2026-12-06",
+    "note": "Wallpaper strip 88 x 46 (8 tiles of 11 px). Paper takes the paper's base color, rosebud petals its dot color, the panel wainscot its low color; chair rail, leaves and baseboard stay as drawn."
+  },
+  "sage": {
+    "kind": "texture",
+    "file": "rose",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "base",
+      "#0000ff": "dot",
+      "#00ff00": "low",
+      "#000000": "fixed"
+    },
+    "repeat": [
+      88,
+      46
+    ],
+    "approved": "2026-12-06",
+    "note": "Uses building/rose.one.png and its part map, recolored with this paper's colors from SS.PAPERS."
+  },
+  "honey": {
+    "kind": "texture",
+    "file": "rose",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "base",
+      "#0000ff": "dot",
+      "#00ff00": "low",
+      "#000000": "fixed"
+    },
+    "repeat": [
+      88,
+      46
+    ],
+    "approved": "2026-12-06",
+    "note": "Uses building/rose.one.png and its part map, recolored with this paper's colors from SS.PAPERS."
+  },
+  "cream": {
+    "kind": "texture",
+    "file": "rose",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "base",
+      "#0000ff": "dot",
+      "#00ff00": "low",
+      "#000000": "fixed"
+    },
+    "repeat": [
+      88,
+      46
+    ],
+    "approved": "2026-12-06",
+    "note": "Uses building/rose.one.png and its part map, recolored with this paper's colors from SS.PAPERS."
+  },
+  "blue": {
+    "kind": "texture",
+    "file": "rose",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "base",
+      "#0000ff": "dot",
+      "#00ff00": "low",
+      "#000000": "fixed"
+    },
+    "repeat": [
+      88,
+      46
+    ],
+    "approved": "2026-12-06",
+    "note": "Uses building/rose.one.png and its part map, recolored with this paper's colors from SS.PAPERS."
+  },
+  "lilac": {
+    "kind": "texture",
+    "file": "rose",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "base",
+      "#0000ff": "dot",
+      "#00ff00": "low",
+      "#000000": "fixed"
+    },
+    "repeat": [
+      88,
+      46
+    ],
+    "approved": "2026-12-06",
+    "note": "Uses building/rose.one.png and its part map, recolored with this paper's colors from SS.PAPERS."
+  },
+  "nina": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "repeat": [
+      88,
+      46
+    ],
+    "approved": "2026-12-06",
+    "note": "Nina's wallpaper, a named paper: drawn as is (no recolor), like SS.paperTexture('nina')."
+  },
+  "planks": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "floor"
+    },
+    "repeat": [
+      62,
+      62
+    ],
+    "texelsPerTile": 16,
+    "approved": "2026-12-06",
+    "note": "Seamless top-down floor, 62 x 62, laid at 16 texels per 22 x 11 tile; recolored by floorCol."
+  },
+  "check": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "floor"
+    },
+    "repeat": [
+      62,
+      62
+    ],
+    "texelsPerTile": 16,
+    "approved": "2026-12-06",
+    "note": "Seamless top-down floor, 62 x 62, laid at 16 texels per 22 x 11 tile; recolored by floorCol."
+  },
+  "tile": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "floor"
+    },
+    "repeat": [
+      62,
+      62
+    ],
+    "texelsPerTile": 16,
+    "approved": "2026-12-06",
+    "note": "Seamless top-down floor, 62 x 62, laid at 16 texels per 22 x 11 tile; recolored by floorCol."
+  },
+  "first-gift-box": {
+    "kind": "scene",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        80,
+        132
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "First-open gift layer on a shared 160 x 144 canvas. Anchor = bottom centre of the box, lines up with (W/2, by + bh) in title.js gift(). The lid and bow layers lift and fade like the code's lid and bow; the tag, TO SARAH, sparkle, snow and confetti stay code."
+  },
+  "first-gift-lid": {
+    "kind": "scene",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        80,
+        132
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "First-open gift layer on a shared 160 x 144 canvas. Anchor = bottom centre of the box, lines up with (W/2, by + bh) in title.js gift(). The lid and bow layers lift and fade like the code's lid and bow; the tag, TO SARAH, sparkle, snow and confetti stay code."
+  },
+  "first-gift-bow": {
+    "kind": "scene",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        80,
+        132
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "First-open gift layer on a shared 160 x 144 canvas. Anchor = bottom centre of the box, lines up with (W/2, by + bh) in title.js gift(). The lid and bow layers lift and fade like the code's lid and bow; the tag, TO SARAH, sparkle, snow and confetti stay code."
+  },
+  "ground-lawn": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "repeat": [
+      56,
+      56
+    ],
+    "texelsPerTile": 16,
+    "approved": "2026-12-06",
+    "note": "Yard ground kind 'lawn' (SS.GROUND_KINDS), seamless top-down, laid at 16 texels per tile; not recolored. Prefixed 'ground-' because 'brick' is also a paper kind."
+  },
+  "ground-stones": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "repeat": [
+      58,
+      58
+    ],
+    "texelsPerTile": 16,
+    "approved": "2026-12-06",
+    "note": "Yard ground kind 'stones' (SS.GROUND_KINDS), seamless top-down, laid at 16 texels per tile; not recolored. Prefixed 'ground-' because 'brick' is also a paper kind."
+  },
+  "ground-brick": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "repeat": [
+      62,
+      62
+    ],
+    "texelsPerTile": 16,
+    "approved": "2026-12-06",
+    "note": "Yard ground kind 'brick' (SS.GROUND_KINDS), seamless top-down, laid at 16 texels per tile; not recolored. Prefixed 'ground-' because 'brick' is also a paper kind."
+  },
+  "ground-deck": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "repeat": [
+      62,
+      62
+    ],
+    "texelsPerTile": 16,
+    "approved": "2026-12-06",
+    "note": "Yard ground kind 'deck' (SS.GROUND_KINDS), seamless top-down, laid at 16 texels per tile; not recolored. Prefixed 'ground-' because 'brick' is also a paper kind."
+  },
+  "door-wood": {
+    "kind": "door",
+    "views": [
+      "front"
+    ],
+    "anchor": {
+      "front": [
+        0,
+        33
+      ]
+    },
+    "parts": {
+      "#ff0000": "col",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Door leaf for style 'wood', 9 x 34 on the wall face, bottom-left at the leaf's .18 point (scene.js drawDoor). Mirrored for the other wall direction. 'col' takes the door color (D.col; the front door's green #3d6b5c works the same way). The cream frame, wreath and arched glass stay code."
+  },
+  "window-sash": {
+    "kind": "window",
+    "views": [
+      "front"
+    ],
+    "anchor": {
+      "front": [
+        0,
+        27
+      ]
+    },
+    "parts": {
+      "#ff0000": "frame"
+    },
+    "approved": "2026-12-06",
+    "note": "One tile of a sash window, 11 x 28, repeated per tile along the window; bottom = sill at b0 - 3. Glass is transparent so the code's sky, rooftops, snow and glow show through. 'frame' takes w.col (default #fff1e2)."
+  },
+  "window-seat": {
+    "kind": "window",
+    "file": "window-sash",
+    "views": [
+      "front"
+    ],
+    "anchor": {
+      "front": [
+        0,
+        27
+      ]
+    },
+    "parts": {
+      "#ff0000": "frame"
+    },
+    "approved": "2026-12-06",
+    "note": "Uses window-sash; the window seat's cushion stays code, as today."
+  }
+}
