@@ -12658,5 +12658,52 @@
       ]
     },
     "note": "Sunflowers from Sarah's real summer porch, standing out front. Summer only (every summer day, holidays too): draw over the home-sarah picture so the anchor pixel lands on street.at (pixels of home-sarah.one.png, 96 x 150)."
+  },
+  "wildflower": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "base",
+      "#00ff00": "low",
+      "#000000": "fixed"
+    },
+    "repeat": [
+      88,
+      46
+    ],
+    "approved": "2026-12-06",
+    "note": "Paper kind (Keegan, Dec 6, from Carol's home): watercolor wildflowers on pale paper. In SS.PAPER_KINDS. Paper takes the room's base color, wainscot its low color; flowers, stems, chair rail and baseboard stay as drawn."
+  },
+  "leaves": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "base",
+      "#0000ff": "dot",
+      "#00ff00": "low",
+      "#000000": "fixed"
+    },
+    "repeat": [
+      88,
+      46
+    ],
+    "approved": "2026-12-06",
+    "note": "Paper kind (Keegan, Dec 6, from Carol's kitchen): soft leafy branches on cream, lavender as drawn. In SS.PAPER_KINDS. Paper = base color, leaves = dot color, wainscot = low color; chair rail and baseboard fixed."
   }
 }

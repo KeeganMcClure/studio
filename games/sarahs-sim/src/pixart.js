@@ -32,6 +32,9 @@
   // set and the redone Philly pieces that turn, and the indoor decor. Pieces still waiting on props, effects or lit pictures stay
   // code (changelog, Dec 6)
   SS.ART_ON = SS.ART_ON.concat(['balloon-bunch', 'bathroom-sink', 'birthday-cake', 'blackout-curtains', 'book-stack', 'braided-rug', 'cat-art-wall', 'christmas-wreath', 'cloud-rug', 'cookies-and-milk', 'cork-board', 'cozy-throw', 'curtains', 'dining-chair', 'fruit-bowl', 'gallery-rail', 'gallery-set', 'gift-stack', 'globe', 'green-balloons', 'herb-rail', 'knit-throw', 'little-flags', 'love-frame', 'macrame-hanging', 'matching-mugs', 'mood-board', 'open-shelves', 'ornament-bowl', 'ornament-shelf', 'photo-wall', 'picture-frame', 'poinsettia', 'rose-bouquet', 'runner', 'shamrock-pot', 'splatter-rug', 'stockings', 'studio-sign', 'throw-pillow', 'toilet', 'tulip-pot', 'vase-daffodils', 'vase-mums', 'vase-poinsettia', 'vase-roses', 'vase-sunflowers', 'vase-tulips', 'wardrobe', 'title-street']);
+  // Dec 6, step 7: the summer porch touches from studio PR #446, over the title street (and Sarah's house on the street, once
+  // the street's houses switch on)
+  SS.ART_ON = SS.ART_ON.concat(['porch-lemon-wreath', 'porch-sunflowers', 'street-porch-lemon-wreath', 'street-porch-sunflowers', 'wildflower', 'leaves']);
   // ?art=+rose,planks adds those ids to the list, to look at one batch before it goes on
   var q = typeof location !== 'undefined' ? location.search : '', preview = /[?&]art=all\b/.test(q), plus = (q.match(/[?&]art=\+([^&]*)/) || [])[1];
   StudioArt.load(window.SS_ART || null, { allow: preview ? '*' : plus ? SS.ART_ON.concat(decodeURIComponent(plus).split(',')) : SS.ART_ON });
@@ -344,5 +347,17 @@
   };
   SS.artFace = function (c, who, x, y) { var id = who + '-face'; if (!A.has(id, 'one')) return false; A.draw(c, id, 'one', x, y, {}); return true; };
   // a scene layer (the street's houses, the title's house and street): drawn at its anchor, or false for code
+  // touches drawn over a scene picture in their season (studio PR #446: the lemon wreath and sunflowers from Sarah's real summer
+  // porch). Each touch names where it goes: "title" (over the title street, its anchor on title.at in the picture's own pixels)
+  // or "street" (over a house's picture, street.home, at street.at). The scene picture is drawn with its anchor at x, y.
+  SS.artTouches = function (c, where, scene, view, x, y, season) {
+    var an = A.has(scene, view) && A.anchor(scene, view); if (!an) return 0; var n = 0;
+    A.ids('prop').forEach(function (id) {
+      var e = A.entry(id), w = e && e[where]; if (!w || !w.at || w.season !== season || !A.has(id, 'one')) return;
+      if (where === 'street' && w.home !== scene && 'street-' + String(w.home).replace(/^home-/, '') !== scene) return;
+      A.draw(c, id, 'one', x - an[0] + w.at[0], y - an[1] + w.at[1], {}); n++;
+    });
+    return n;
+  };
   SS.artScene = function (c, id, x, y, flip) { if (!A.has(id, 'one')) return false; A.draw(c, id, 'one', x, y, { flip: flip }); return true; };
 })();
