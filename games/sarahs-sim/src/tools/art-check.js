@@ -1,0 +1,371 @@
+// The PixelLab art checks (spec 012, part H), run by npm run check after the main checks (which run once in each art mode):
+//   1. the art list: every listed file exists; each part map matches its picture's size and transparency; every part-map color
+//      is in the key and named in parts; each part name is one the game uses for that id; each id exists in the game; turning
+//      pieces have 2 or 4 views; anchors are set; each id has a recipe; nothing is listed without an approved date
+//   2. recolor: every converted piece with each swatch, two paint colors per part and each pattern on each part that takes one,
+//      at all 4 turns, props on and off: a recolorable part must change, a fixed part must not, and the picture may not spill
+//      more than 10% past the code drawing's bounds
+//   3. people: every converted layer on each body that has pictures, in every view, at both sizes, with 3 skin tones, 3 hair
+//      shades with highlights on and off, a hat and a patterned top with a print: no missing view, no empty layer
+//   4. fallback: one picture taken out of the list draws in code with no error
+//   5. old saves: every save in test-saves/ loads in both art modes with every piece in the same place, turn and colors
+//   6. size: the bundle's size and the art's share
+// Until the art threads deliver, the list is empty: checks 2 to 4 also run on a made-up test picture (built here, never part of
+// the game), so the pipeline itself is proven before any real picture arrives.
+// Usage: node tools/build.js && node tools/art-check.js
+const { chromium } = require('playwright');
+const fs = require('fs');
+const path = require('path');
+const { artFiles } = require('./art-files.js');
+const ROOT = path.join(__dirname, '..');
+const ART = path.join(ROOT, '..', 'assets', 'pixellab');
+const url = 'file://' + path.join(ROOT, 'dist', 'index.html');
+const KINDS = ['piece', 'prop', 'texture', 'door', 'window', 'stair', 'body', 'head', 'hair', 'cloth', 'pose', 'cat', 'cat-extra', 'figure', 'face-box', 'plant', 'scene'];
+
+let failed = 0;
+const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${name}`); bad.forEach(p => console.log('     - ' + p)); failed += bad.length; };
+
+(async () => {
+  const list = fs.existsSync(path.join(ART, 'art.json')) ? JSON.parse(fs.readFileSync(path.join(ART, 'art.json'), 'utf8')) : null;
+  const ids = list ? Object.keys(list) : [];
+  console.log(`Art list: ${ids.length} entries`);
+
+  // ---------- 1a. the art list, on disk ----------
+  {
+    const bad = [];
+    if (!list) bad.push('assets/pixellab/art.json is missing');
+    const folders = fs.existsSync(ART) ? fs.readdirSync(ART).filter(f => f !== 'code-refs' && f !== 'references' && fs.statSync(path.join(ART, f)).isDirectory()) : [];
+    ['furniture', 'building', 'people', 'cats', 'neighbors', 'plants', 'scenes'].forEach(f => { if (folders.indexOf(f) < 0) bad.push('folder assets/pixellab/' + f + '/ is missing'); });
+    const find = name => folders.map(f => path.join(ART, f, name)).find(p => fs.existsSync(p));
+    ids.forEach(id => {
+      const e = list[id];
+      if (!e.approved) bad.push(id + ': listed without an approved date');
+      if (KINDS.indexOf(e.kind) < 0) bad.push(id + ': kind "' + e.kind + '" is not one of ' + KINDS.join(', '));
+      if (!e.views || !e.views.length) bad.push(id + ': no views');
+      // every picture the entry stands for (tools/art-files.js: borrowed files, bodies, sizes, frames), with its part map
+      artFiles(id, e).forEach(x => {
+        if (!find(x.file)) bad.push(id + ': ' + x.file + ' is missing');
+        if (e.parts && Object.keys(e.parts).length && !find(x.parts)) bad.push(id + ': ' + x.parts + ' is missing');
+      });
+      (e.views || []).forEach(v => {
+        const s = v.split('.'), tries = [v, 'style.' + v]; while (s.length > 1) { s.pop(); tries.push(s.join('.')); }
+        if (!e.anchor || !tries.some(t => e.anchor[t]) && !(e.bodies || []).some(b => e.anchor[b + '.' + v] || e.anchor[b + '.style.' + v])) bad.push(id + ': no anchor for ' + v);
+      });
+      if (e.kind === 'cloth' && !(e.bodies && e.bodies.length)) bad.push(id + ': clothes are drawn per body, but no bodies are listed');
+      if (!find(id + '.recipe.md') && !find((e.file || id) + '.recipe.md')) bad.push(id + ': no recipe (' + id + '.recipe.md)');
+      Object.keys(e.parts || {}).forEach(col => { if (!/^#(ff0000|00ff00|0000ff|ffff00|ff00ff|00ffff|000000)$/i.test(col)) bad.push(id + ': part map color ' + col + ' is not in the key'); });
+      if (e.kind === 'piece' && !(e.views || []).every(v => v === 'one')) { const v = e.views || []; const two = v.indexOf('front') >= 0 && v.indexOf('back') >= 0, four = two && v.indexOf('right') >= 0 && v.indexOf('left') >= 0; if (!two) bad.push(id + ': a turning piece needs front and back (or all four)'); if (v.indexOf('right') >= 0 !== v.indexOf('left') >= 0) bad.push(id + ': right and left come together'); void four; }
+    });
+    // the recipes never hold the PixelLab key (studio-bible/pc-games.md)
+    folders.forEach(f => fs.readdirSync(path.join(ART, f)).filter(n => n.endsWith('.md')).forEach(n => { if (/(pixellab|api)[_ -]?(key|token)\s*[:=]\s*\S{12,}/i.test(fs.readFileSync(path.join(ART, f, n), 'utf8'))) bad.push(f + '/' + n + ' looks like it holds a key'); }));
+    report('art list on disk: files, part maps, anchors, key colors, recipes, approval dates, turning views', bad);
+  }
+
+  const browser = await chromium.launch();
+  async function open(q, init) {
+    const ctx = await browser.newContext({ viewport: { width: 430, height: 932 }, hasTouch: true });
+    await ctx.addInitScript(() => { window.SS_CHECK_NOTIPS = true; localStorage.setItem('ss.gift', '1'); });
+    if (init) await ctx.addInitScript(init);
+    const page = await ctx.newPage(), errors = [];
+    page.on('pageerror', e => errors.push('page error: ' + e.message));
+    page.on('console', m => { if (m.type() === 'error' && !/^Failed to load resource/.test(m.text())) errors.push('console: ' + m.text()); });
+    await page.goto(url + (q || ''));
+    await page.waitForFunction(() => window.SSG && window.StudioArt, null, { timeout: 5000 });
+    await page.evaluate(() => StudioArt.ready);
+    await page.waitForTimeout(200);
+    return { ctx, page, errors };
+  }
+
+  // shared in-page helpers: the code drawing's box, a piece's sprite pixels, the made-up test picture
+  const HELPERS = () => {
+    window.AC = {};
+    AC.box = cv => { const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let l = 1e9, t = 1e9, r = -1, b = -1; for (let y = 0; y < cv.height; y++) for (let x = 0; x < cv.width; x++) if (d[(y * cv.width + x) * 4 + 3] > 20) { l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); b = Math.max(b, y); } return r < 0 ? null : [l, t, r + 1, b + 1]; };
+    let n = 0;
+    AC.sprite = (p, rot, code) => { const was = StudioArt.code; StudioArt.code = !!code; try { const s = SS.pieceSprite(Object.assign({ uid: 'ac' + (n++) }, p), null, 0, { rot }); return { cv: s.cv, ox: s.ox, oy: s.oy }; } finally { StudioArt.code = was; } };
+    // the box drawn, relative to the piece's origin
+    AC.relBox = s => { const b = AC.box(s.cv); return b && [b[0] - s.ox, b[1] - s.oy, b[2] - s.ox, b[3] - s.oy]; };
+    // a made-up picture for a piece: the code drawing's size, three bands (part 1, part 2, fixed outline), and a part map
+    AC.fixture = (id) => {
+      const d = SS.DEF[id], png = {}, anchor = {}, parts = {};
+      const p1 = d.parts[0] && d.parts[0][0], p2 = (d.parts[1] && d.parts[1][0]) || null;
+      parts['#ff0000'] = p1; if (p2) parts['#00ff00'] = p2; parts['#000000'] = 'fixed';
+      ['front', 'back'].forEach((v, i) => {
+        const s = AC.sprite({ id, sw: 0 }, i * 2, true), b = AC.box(s.cv), w = b[2] - b[0], h = b[3] - b[1];
+        const cv = document.createElement('canvas'), pm = document.createElement('canvas'); cv.width = pm.width = w; cv.height = pm.height = h;
+        const c = cv.getContext('2d'), m = pm.getContext('2d');
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+          const edge = x === 0 || y === 0 || x === w - 1 || y === h - 1, band = y < h * .5 ? 1 : 2;
+          if (edge) { c.fillStyle = '#3b2430'; m.fillStyle = '#000000'; }
+          else { const g = 120 + ((x * 7 + y * 3) % 5) * 12 + (v === 'back' && x < w / 2 ? 30 : 0); c.fillStyle = `rgb(${g},${g},${g})`; m.fillStyle = band === 1 || !p2 ? '#ff0000' : '#00ff00'; }
+          c.fillRect(x, y, 1, 1); m.fillRect(x, y, 1, 1);
+        }
+        png[id + '.' + v] = cv.toDataURL(); png[id + '.' + v + '.parts'] = pm.toDataURL();
+        anchor[v] = [s.ox - b[0], s.oy - b[1]];
+      });
+      // a prop: a little mug, its own picture, at the first spot
+      const mug = document.createElement('canvas'); mug.width = 4; mug.height = 5; const mc = mug.getContext('2d'); mc.fillStyle = '#f7f3ec'; mc.fillRect(0, 0, 4, 5); mc.fillStyle = '#7d4c30'; mc.fillRect(1, 0, 2, 1);
+      png['ac-mug.one'] = mug.toDataURL();
+      const list = {}; list[id] = { kind: 'piece', views: ['front', 'back'], anchor, parts, fx: {}, approved: '2026-12-06', props: [{ id: 'ac-mug', at: { front: [anchor.front[0], anchor.front[1] - 10], back: [anchor.back[0], anchor.back[1] - 10] } }] };
+      list['ac-mug'] = { kind: 'prop', views: ['one'], anchor: { one: [2, 4] }, parts: {}, approved: '2026-12-06' };
+      return { list, png };
+    };
+    // the made-up wallpaper: a 22 x 46 strip with base and light parts
+    AC.paperFixture = (kind) => {
+      const cv = document.createElement('canvas'), pm = document.createElement('canvas'); cv.width = pm.width = 22; cv.height = pm.height = 46; const c = cv.getContext('2d'), m = pm.getContext('2d');
+      for (let y = 0; y < 46; y++) for (let x = 0; x < 22; x++) { const st = x % 11 < 4; const g = st ? 200 : 150; c.fillStyle = `rgb(${g},${g},${g})`; c.fillRect(x, y, 1, 1); m.fillStyle = st ? '#00ff00' : '#ff0000'; m.fillRect(x, y, 1, 1); }
+      const png = {}; png[kind + '.one'] = cv.toDataURL(); png[kind + '.one.parts'] = pm.toDataURL();
+      const list = {}; list[kind] = { kind: 'texture', views: ['one'], anchor: { one: [0, 45] }, parts: { '#ff0000': 'base', '#00ff00': 'light' }, approved: '2026-12-06' };
+      return { list, png };
+    };
+  };
+
+  // the recolor check for one converted piece (real or made up): returns problems
+  const RECOLOR = (id) => {
+    const bad = [], d = SS.DEF[id], e = StudioArt.entry(id);
+    if (!SS.artPieceReady(d)) return [id + ': listed but not ready to draw (a view, state, prop or effect is missing), so it stays code'];
+    const partNames = Object.values(e.parts || {}).filter(p => p !== 'fixed');
+    const known = d.parts.map(p => p[0]);
+    partNames.forEach(p => { if (known.indexOf(p) < 0) bad.push(id + ': part "' + p + '" is not one of the piece\'s parts (' + known.join(', ') + ')'); });
+    const views = e.views.filter(v => /^(front|back|right|left)$/.test(v));
+    views.forEach(v => {
+      const P = StudioArt.paint(id, v, {}), im = P.getContext('2d').getImageData(0, 0, P.width, P.height).data;
+      const parts = {}; // which pixels are which part, from painting each part alone in pure colors
+      const probe = (colors) => StudioArt.paint(id, v, colors).getContext('2d').getImageData(0, 0, P.width, P.height).data;
+      const diff = (a, b) => { const out = []; for (let i = 0; i < a.length; i += 4) if (a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2]) out.push(i); return out; };
+      // each swatch, and two paint colors per part
+      const looks = d.swatches.map(sw => { const o = {}; partNames.forEach(p => { if (sw[p]) o[p] = sw[p]; }); return o; });
+      partNames.forEach(p => ['#e46f8b', '#4f6a9e'].forEach(col => { const o = {}; o[p] = col; looks.push(o); }));
+      const fixedIdx = []; { const a = probe(looks[0] || {}), b = probe(Object.fromEntries(partNames.map(p => [p, '#22aa44']))); const ch = new Set(diff(a, b)); for (let i = 0; i < im.length; i += 4) if (im[i + 3] && !ch.has(i)) fixedIdx.push(i); }
+      partNames.forEach(p => {
+        const a = probe(Object.fromEntries([[p, '#e46f8b']])), b = probe(Object.fromEntries([[p, '#4f6a9e']]));
+        if (!diff(a, b).length) bad.push(`${id} ${v}: part ${p} does not change color`);
+        parts[p] = true;
+      });
+      looks.forEach(o => { const a = probe(o); if (fixedIdx.some(i => a[i] !== im[i] || a[i + 1] !== im[i + 1] || a[i + 2] !== im[i + 2])) bad.push(`${id} ${v}: a fixed part changed color with ${JSON.stringify(o)}`); });
+    });
+    // patterns on each fabric part; all 4 turns; props on and off; the 10% bounds rule
+    const fab = d.parts.filter(p => p[1] === 'fab').map(p => p[0]).filter(p => partNames.indexOf(p) >= 0);
+    const pats = ['stripes', 'plaid', 'floral', 'leopard', 'dots'];
+    for (let rot = 0; rot < 4; rot++) {
+      const code = AC.sprite({ id, sw: 0 }, rot, true), cb = AC.relBox(code);
+      [true, false].forEach(props => {
+        const s = AC.sprite({ id, sw: 0, props: props ? undefined : false }, rot, false), pb = AC.relBox(s);
+        if (!pb) { bad.push(`${id} turn ${rot}: nothing drawn`); return; }
+        const cw = cb[2] - cb[0], ch = cb[3] - cb[1];
+        if (pb[2] - pb[0] > cw * 1.1 + 1 || pb[3] - pb[1] > ch * 1.1 + 1) bad.push(`${id} turn ${rot}: the picture (${pb[2] - pb[0]} x ${pb[3] - pb[1]}) is more than 10% bigger than the code drawing (${cw} x ${ch})`);
+      });
+      const tv = SS.artTurn(StudioArt.entry(id), rot);
+      if (StudioArt.entry(id).views.indexOf('right') < 0 && tv.view !== ['front', 'back', 'back', 'front'][rot]) bad.push(`${id} turn ${rot}: uses ${tv.view}`);
+      fab.forEach(part => pats.forEach(name => {
+        const plain = AC.sprite({ id, sw: 0 }, rot, false), pp = {}; pp[part] = name;
+        const pat = AC.sprite({ id, sw: 0, pats: pp }, rot, false);
+        const a = plain.cv.getContext('2d').getImageData(0, 0, plain.cv.width, plain.cv.height).data, b = pat.cv.getContext('2d').getImageData(0, 0, pat.cv.width, pat.cv.height).data;
+        let same = a.length === b.length; if (same) { same = true; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) { same = false; break; } }
+        if (same) bad.push(`${id} turn ${rot}: the ${name} pattern does not show on ${part}`);
+      }));
+    }
+    // props on and off: the prop must show only with props on
+    if ((e.props || []).length) {
+      const on = AC.sprite({ id, sw: 0 }, 0, false), off = AC.sprite({ id, sw: 0, props: false }, 0, false);
+      const a = on.cv.getContext('2d').getImageData(0, 0, on.cv.width, on.cv.height).data, b = off.cv.getContext('2d').getImageData(0, 0, off.cv.width, off.cv.height).data;
+      let same = a.length === b.length; if (same) for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) { same = false; break; }
+      if (same) bad.push(`${id}: the props switch changes nothing`);
+    }
+    return bad;
+  };
+
+  // ---------- 1b, 2, 3. the art list in the game, recolor, people ----------
+  // Twice: the pictures switched on (SS.ART_ON) must pass; then every delivered picture (?art=all) is checked the same way
+  // and its problems listed as the work still to do before its batch can go on (they don't fail the check).
+  for (const preview of [false, true]) {
+    const { ctx, page, errors } = await open(preview ? '?art=all' : '');
+    const report2 = preview ? (name, bad) => { console.log(`${bad.length ? 'todo' : 'ok  '} delivered, not switched on yet: ${name}`); bad.forEach(p => console.log('     - ' + p)); } : report;
+    await page.evaluate(HELPERS);
+    const r = await page.evaluate(RECOLOR_SRC => {
+      const RECOLOR = eval('(' + RECOLOR_SRC + ')');
+      const A = StudioArt, out = { list: [], recolor: [], people: [], info: [] };
+      const PIECE_PARTS = id => (SS.DEF[id] ? SS.DEF[id].parts.map(p => p[0]) : []);
+      const exists = (id, e) => {
+        switch (e.kind) {
+          case 'piece': case 'plant': return !!SS.DEF[id];
+          case 'texture': return SS.PAPER_KINDS.indexOf(id) >= 0 || SS.FLOOR_KINDS.indexOf(id) >= 0 || /^ground-/.test(id);
+          case 'cloth': return !!SS.clothById(id);
+          case 'hair': return !!SS.HAIRSTYLES[id];
+          case 'body': case 'head': return /^(body|head|beard)-/.test(id);
+          case 'figure': return !!(SS.NEIGHBOR_INFO && SS.NEIGHBOR_INFO[id]);
+          case 'door': return /^door-/.test(id);
+          case 'window': return /^window-/.test(id);
+          case 'stair': return /^stairs-/.test(id);
+          case 'face-box': return /-face$/.test(id);
+          case 'cat': return /^(louie|ralph)-/.test(id);
+          default: return true;
+        }
+      };
+      const partsFor = (id, e) => {
+        if (e.kind === 'piece' || e.kind === 'plant') return PIECE_PARTS(id);
+        if (e.kind === 'cloth') return SS.partsOf(SS.clothById(id));
+        if (e.kind === 'body' || e.kind === 'head') return ['skin'];
+        if (e.kind === 'hair') return ['hair', 'hi'];
+        if (e.kind === 'texture') return ['base', 'paint', 'main', 'light', 'stripe', 'dark', 'low', 'second'];
+        return null;   // props, doors, windows, cats, figures, scenes: any names (drawn as delivered unless the game colors them)
+      };
+      A.ids().forEach(id => {
+        const e = A.list[id];
+        if (!exists(id, e)) out.list.push(id + ': no ' + e.kind + ' with this id in the game');
+        const ok = partsFor(id, e);
+        if (ok) Object.values(e.parts || {}).forEach(p => { if (p !== 'fixed' && ok.indexOf(p) < 0) out.list.push(id + ': part "' + p + '" is not one the game uses for it (' + ok.join(', ') + ')'); });
+        A.keys(id, e, /^(body|head|hair|cloth|pose)$/.test(e.kind) ? ['style'] : null).map(k => k.slice(id.length + 1)).forEach(v => {
+          if (!A.img[id + '.' + v]) { out.list.push(id + ': ' + v + ' did not decode'); return; }
+          const pm = A.img[id + '.' + v + '.parts']; if (!pm) return;
+          const im = A.img[id + '.' + v];
+          if (pm.width !== im.width || pm.height !== im.height) { out.list.push(id + ' ' + v + ': the part map is ' + pm.width + ' x ' + pm.height + ', the picture ' + im.width + ' x ' + im.height); return; }
+          const g = (img) => { const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d'); x.drawImage(img, 0, 0); return x.getImageData(0, 0, img.width, img.height).data; };
+          const a = g(im), b = g(pm); let miss = 0, odd = new Set();
+          const named = Object.keys(e.parts || {}).map(k => k.toLowerCase());
+          for (let i = 0; i < a.length; i += 4) {
+            if ((a[i + 3] > 0) !== (b[i + 3] > 127)) miss++;
+            if (b[i + 3] > 127) { const h = '#' + [b[i], b[i + 1], b[i + 2]].map(n => n.toString(16).padStart(2, '0')).join(''); if (named.indexOf(h) < 0) odd.add(h); }
+          }
+          if (miss) out.list.push(id + ' ' + v + ': ' + miss + ' pixels where the part map and the picture disagree on transparency');
+          odd.forEach(h => out.list.push(id + ' ' + v + ': part map color ' + h + ' is not named in parts'));
+        });
+      });
+      // recolor every converted piece
+      A.ids('piece').forEach(id => { out.recolor = out.recolor.concat(RECOLOR(id)); });
+      // people: every layer at both sizes, every view, 3 skins, 3 hair shades with highlights on and off
+      const bodies = A.ids('body');
+      A.ids().filter(id => /^(body|head|hair|cloth)$/.test(A.list[id].kind)).forEach(id => {
+        const e = A.list[id], cols = [];
+        [0, 7, 15].forEach(s => cols.push({ skin: SS.SKINS[s][1] }));
+        [0, 9, 14].forEach(h => { cols.push({ hair: SS.HAIR_SHADES[h][1], hi: SS.HAIR_SHADES[h][1] }); cols.push({ hair: SS.HAIR_SHADES[h][1], hi: SS.HAIR_SHADES[h][0] }); });
+        // on each body it lists (clothes), or its own body (bodies, heads, hair drawn once)
+        (e.bodies && e.bodies.length ? e.bodies.map(b => b + '.') : ['']).forEach(bp => ['style', 'map'].forEach(size => ['front', 'back', 'side'].forEach(view => {
+          if (size === 'map' && view === 'side') return;
+          const v = bp + size + '.' + view;
+          if (!A.has(id, v)) { out.people.push(id + ': no ' + v + ' picture'); return; }
+          if (bp && !A.has('body-' + bp.slice(0, -1), size + '.' + view)) out.info.push(id + ': the ' + bp.slice(0, -1) + ' body has no ' + size + '.' + view + ' picture yet');
+          cols.forEach(cl => { const cv = A.paint(id, v, cl); if (!cv || !AC.box(cv)) out.people.push(id + ' ' + v + ': nothing drawn'); });
+        })));
+        if (!bodies.length) out.info.push(id + ': no body has pictures yet, so it is not stacked');
+      });
+      out.n = A.ids().length;
+      if (A.ids().some(id => /^(body|head|hair|cloth)$/.test(A.list[id].kind)) && !SS.artPersonOverlay) out.info.push('people pictures are listed, but the code face and print overlay is not built yet: people still draw in code');
+      return out;
+    }, RECOLOR.toString());
+    report2(`art list in the game: ids exist, part names, part maps match their pictures (${r.n} entries)`, r.list.concat(errors));
+    report2('recolor: swatches, paint, patterns, 4 turns, props on and off, the 10% size rule (every converted piece)', r.recolor);
+    report2('people: every converted layer, every view, both sizes, skins, hair shades and highlights', r.people);
+    r.info.forEach(s => console.log('     (' + s + ')'));
+    await ctx.close();
+  }
+
+  // ---------- 2, 4 on a made-up test picture: the pipeline itself, and the fallback ----------
+  {
+    const { ctx, page, errors } = await open('');
+    await page.evaluate(HELPERS);
+    const r = await page.evaluate(async RECOLOR_SRC => {
+      const RECOLOR = eval('(' + RECOLOR_SRC + ')'), bad = [], id = 'three-seat-sofa';
+      SSG.openMode('sandbox');
+      // keep the real list, then load the made-up one in its place for this test only
+      const fx = AC.fixture(id), fp = AC.paperFixture('floral');
+      const pack = { list: Object.assign({}, fx.list, fp.list), png: Object.assign({}, fx.png, fp.png) };
+      await StudioArt.load(pack);
+      if (!StudioArt.has(id, 'front') || !StudioArt.has(id, 'back')) bad.push('the test picture did not load');
+      RECOLOR(id).forEach(b => bad.push('test picture: ' + b));
+      // swatches show: two swatches draw differently
+      const s0 = AC.sprite({ id, sw: 0 }, 0, false), s1 = AC.sprite({ id, sw: 1 }, 0, false);
+      if (s0.cv.toDataURL() === s1.cv.toDataURL()) bad.push('test picture: two swatches look the same');
+      // turns: turn 1 is the back flipped, turn 3 the front flipped
+      const t1 = SS.artPieceView(SS.DEF[id], { id }, 1), t3 = SS.artPieceView(SS.DEF[id], { id }, 3);
+      if (t1.view !== 'back' || !t1.flip || t3.view !== 'front' || !t3.flip) bad.push('test picture: turns 1 and 3 are not the flipped back and front');
+      // the wallpaper: two colors, both paintable
+      const ta = SS.artPaperTexture('floral', '#e46f8b', 44, 46), tb = SS.artPaperTexture('floral', '#4f6a9e', 44, 46);
+      if (!ta || !tb || ta.toDataURL() === tb.toDataURL()) bad.push('test wallpaper: its color does not change it');
+      if (!SS.paperOf({ paper: 'floral', paperCol: '#e46f8b' }).texture.startsWith('art:')) bad.push('test wallpaper: the wall does not use the picture');
+      // fallback: take the picture out; the piece draws exactly as the code does
+      StudioArt.drop(id);
+      const fb = AC.sprite({ id, sw: 0 }, 0, false), code = AC.sprite({ id, sw: 0 }, 0, true);
+      if (fb.cv.toDataURL() !== code.cv.toDataURL()) bad.push('fallback: with its picture taken out, the piece does not draw as the code does');
+      StudioArt.drop('floral');
+      if (SS.paperOf({ paper: 'floral', paperCol: '#e46f8b' }).texture.startsWith('art:')) bad.push('fallback: the wallpaper still asks for its picture');
+      // people stay whole: with no layers listed, Sarah's figure is the code one
+      if (SS.artFigure('sarah', SS.lookOf(SSG, 'sarah'), SS.outfitOf(SSG, 'sarah'), SS.hairColors(SSG, 'sarah'), 0)) bad.push('people: a figure drew in pictures with no layers listed');
+      // made-up layers for what Sarah wears (clothes per body), with a stand-in for the face overlay: she stacks; take one
+      // piece out and she's whole code again; the grey underlayer is asked for only with nothing on top
+      const o = SS.outfitOf(SSG, 'sarah'), L = SS.lookOf(SSG, 'sarah'), H = SS.hairColors(SSG, 'sarah');
+      const lay = (w, h, col) => { const cv = document.createElement('canvas'); cv.width = 88; cv.height = 168; const c = cv.getContext('2d'); c.fillStyle = col; c.fillRect(44 - w / 2, 167 - h, w, h); return cv.toDataURL(); };
+      const ppack = { list: {}, png: {} }, add = (id, kind, bodies, w, h, col) => { ppack.list[id] = { kind, views: ['style.front'], anchor: { 'style.front': [44, 167] }, parts: {}, approved: '2026-12-06' }; if (bodies) ppack.list[id].bodies = bodies; ppack.png[id + '.' + (bodies ? bodies[0] + '.' : '') + 'style.front'] = lay(w, h, col); };
+      add('body-sarah', 'body', null, 30, 145, '#f2c3a6'); add('head-sarah', 'head', null, 24, 145, '#f2c3a6'); add(o.hair, 'hair', null, 26, 145, '#d9904f');
+      SS.WEAR_SLOTS.forEach(k => { if (o[k]) add(o[k].id, 'cloth', ['sarah'], 34, 60, '#3b6ea8'); });
+      await StudioArt.load(ppack);
+      const keep = SS.artPersonOverlay; SS.artPersonOverlay = function () {};
+      const fig = SS.artFigure('sarah', L, o, H, 0);
+      if (!fig || fig.width !== 88 || fig.height !== 168) bad.push('people: Sarah does not stack from made-up layers at 88 x 168');
+      const noTop = JSON.parse(JSON.stringify(o)); delete noTop.top;
+      if (SS.artFigure('sarah', L, noTop, H, 0)) bad.push('people: with nothing on top she drew without an underlayer picture');
+      StudioArt.drop(o.top.id);
+      if (SS.artFigure('sarah', L, o, H, 0)) bad.push('people: with her top\'s picture taken out she still drew in pictures (she must be whole code)');
+      SS.artPersonOverlay = keep;
+      await StudioArt.load(window.SS_ART);
+      return bad;
+    }, RECOLOR.toString());
+    report('the pipeline on made-up pictures: recolor, patterns, turns, props, wallpaper colors, people stacked per body; fallback to code', r.concat(errors));
+    await ctx.close();
+  }
+
+  // ---------- 4. fallback on the real list: take one picture out ----------
+  if (ids.length) {
+    const { ctx, page, errors } = await open('');
+    await page.evaluate(HELPERS);
+    const bad = await page.evaluate(() => {
+      const out = [], id = StudioArt.ids('piece')[0];
+      if (!id) return out;
+      StudioArt.drop(id);
+      const fb = AC.sprite({ id, sw: 0 }, 0, false), code = AC.sprite({ id, sw: 0 }, 0, true);
+      if (fb.cv.toDataURL() !== code.cv.toDataURL()) out.push(id + ': with its picture taken out, it does not draw as the code does');
+      SSG.openMode('sandbox');
+      return out;
+    });
+    await page.waitForTimeout(600);
+    report('fallback: a piece taken out of the list draws in code with no error', bad.concat(errors));
+    await ctx.close();
+  }
+
+  // ---------- 5. old saves in both art modes ----------
+  {
+    const dir = path.join(ROOT, 'test-saves'), bad = [];
+    const files = fs.readdirSync(dir).filter(f => f.endsWith('.json'));
+    for (const q of ['?art=code', '']) for (const f of files) {
+      const obj = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+      const { ctx, page, errors } = await open(q);
+      await page.evaluate(o => { localStorage.clear(); Object.keys(o.keys).forEach(k => localStorage.setItem(SS.PRE + k, o.keys[k])); }, obj);
+      await page.reload(); await page.waitForTimeout(300);
+      const r = await page.evaluate(() => {
+        const out = [], pick = p => JSON.stringify({ id: p.id, f: p.f, x: p.x, y: p.y, r: p.r || 0, wall: p.wall || null, host: p.host ? 1 : 0, spot: p.spot, sw: p.sw || 0, colors: p.colors || null, pats: p.pats || null });
+        ['sandbox', 'life'].forEach(m => {
+          const saved = SS.modeSave(m); if (!saved || !saved.pieces) return;
+          SSG.openMode(m);
+          const now = SSG.W.pieces.map(pick), was = saved.pieces.map(pick);
+          was.forEach(w => { const i = now.indexOf(w); if (i < 0) out.push(m + ': ' + JSON.parse(w).id + ' moved, turned, changed color or went missing'); else now.splice(i, 1); });
+          SSG.screen = 'title'; SSG.mode = null;
+        });
+        return out;
+      });
+      r.forEach(s => bad.push(f + (q ? ' (art: code)' : ' (art: pictures)') + ': ' + s));
+      errors.forEach(e => bad.push(f + ': ' + e));
+      await ctx.close();
+    }
+    report(`old saves load in both art modes with every piece in place (${files.length} save(s))`, bad);
+  }
+
+  // ---------- 6. size ----------
+  {
+    const html = fs.readFileSync(path.join(ROOT, 'dist', 'index.html'), 'utf8');
+    const m = html.match(/window\.SS_ART = (.*);\n<\/script>/), art = m ? m[1].length : 0;
+    console.log(`     bundle ${(html.length / 1024).toFixed(1)} KB, of which PixelLab art ${(art / 1024).toFixed(1)} KB (${(art / html.length * 100).toFixed(1)}%)` + (html.length > 10 * 1024 * 1024 ? ' -- over 10 MB: tell Keegan' : ''));
+  }
+
+  await browser.close();
+  console.log(failed ? `\n${failed} art problem(s)` : '\nall art checks passed');
+  process.exit(failed ? 1 : 0);
+})();

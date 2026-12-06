@@ -74,6 +74,7 @@
     var ax = W.ax, ay = W.ay;
     for (var x = ax; x < ax + W.home.w; x++) for (var y = ay; y < ay + W.home.d; y++) {
       var r = W.room(f, x, y); if (!r || W.wellAt(f, x, y)) continue;
+      if (SS.artFloor(r.floor || 'planks')) { SS.artTile(c, r.floor || 'planks', r.floorCol, P(x, y, Z), P(x + 1, y, Z), P(x, y + 1, Z)); continue; }   // a PixelLab floor, recolored (spec 012)
       (FLOORS[r.floor] || FLOORS.planks)(c, x, y, Z);
       if (r.floorCol) { c.save(); c.globalCompositeOperation = 'multiply'; c.globalAlpha = .55; poly(c, [P(x, y, Z), P(x + 1, y, Z), P(x + 1, y + 1, Z), P(x, y + 1, Z)], r.floorCol); c.restore(); }   // the palette over it (spec 004, part D)
     }
@@ -139,16 +140,17 @@
     if (hi >= SS.WALL_UP && lo === 0) {
       // a window: glass with the sky of this time of day (spec 006, part A: the light looks), snowy rooftops, a sill
       if (s.win) drawWindow(c, s, fa, faceAt, !!paper, look, t);
-      if (s.op === 'door') drawDoor(c, s, fa, faceAt, !!paper);
+      if (s.op === 'door' && !SS.artDoor(c, s, fa)) drawDoor(c, s, fa, faceAt, !!paper);   // a PixelLab door, or the code one
     }
     return true;
   }
   function drawWindow(c, s, fa, faceAt, inside, look, t) {
     var w = s.win, st = w.style || 'sash', frame = w.col || '#fff1e2', u0 = w.start ? .12 : 0, u1 = w.end ? .88 : 1, b0 = st === 'tall' ? 6 : st === 'seat' ? 18 : 14, b1 = st === 'tall' ? 42 : 38;
     if (st === 'round') { u0 = .24; u1 = .76; b0 = 20; b1 = 36; }   // a round window, one tile (spec 004, part C)
-    poly(c, faceAt(u0 - (w.start ? .05 : 0), u1 + (w.end ? .05 : 0), b0 - 2, b1 + 2), frame);
-    if (st === 'bay') poly(c, faceAt(u0 - .08, u1 + .08, b0 - 5, b0 - 2), frame);   // a bay window's deep sill
-    if (st === 'seat' && inside) { poly(c, faceAt(u0 - .05, u1 + .05, 8, 14), '#e46f8b'); poly(c, faceAt(u0 - .05, u1 + .05, 12, 14), '#f39bb0'); }   // a window seat's cushion under it
+    var art = SS.ART.has(SS.artWindowId(s), 'front');   // a PixelLab window: the code draws only the glass and its light, the picture the rest
+    if (!art) poly(c, faceAt(u0 - (w.start ? .05 : 0), u1 + (w.end ? .05 : 0), b0 - 2, b1 + 2), frame);
+    if (st === 'bay' && !art) poly(c, faceAt(u0 - .08, u1 + .08, b0 - 5, b0 - 2), frame);   // a bay window's deep sill
+    if (st === 'seat' && inside && !art) { poly(c, faceAt(u0 - .05, u1 + .05, 8, 14), '#e46f8b'); poly(c, faceAt(u0 - .05, u1 + .05, 12, 14), '#f39bb0'); }   // a window seat's cushion under it
     var gl = faceAt(u0 + .04, u1 - .04, b0, b1);
     if (inside) {
       var g = c.createLinearGradient(0, gl[3][1] - 4, 0, gl[0][1]); g.addColorStop(0, look.sky[0]); g.addColorStop(1, look.sky[1]);
@@ -168,6 +170,7 @@
       var g2 = c.createLinearGradient(0, gl[3][1], 0, gl[0][1]); g2.addColorStop(0, lit ? '#ffe3a0' : '#bcd3e6'); g2.addColorStop(1, lit ? '#f0a95a' : '#8fb0cc');
       poly(c, gl, g2);
     }
+    if (art) { SS.artOnWall(c, SS.artWindowId(s), s.axis, fa); return; }
     if (st !== 'round') { var m1 = faceAt(.5, .5, b0, b1); line(c, m1[0], m1[3], frame); var m2 = faceAt(u0, u1, (b0 + b1) / 2, (b0 + b1) / 2); line(c, m2[0], m2[1], frame); }
     else { var cc = faceAt(.5, .5, 28, 28); c.strokeStyle = frame; c.lineWidth = 2; c.beginPath(); c.ellipse(cc[0][0], cc[0][1], 5, 6, 0, 0, 7); c.stroke(); c.lineWidth = 1; }
     poly(c, faceAt(u0 - (w.start ? .08 : 0), u1 + (w.end ? .08 : 0), b0 - 3, b0 - 1), inside ? '#f1dcc8' : '#f4f1fb');
@@ -200,6 +203,7 @@
     // Like build-v1: each step is a box with a light nosing on its front edge, and one solid stringer runs along the open
     // side (the +x side of a flight along y, the +y side of a flight along x), so the run reads as one flight, not a stack.
     if (s.tiles.length === 1) return ladderItems(s, Z, items);
+    if (artStairItems(s, Z, items)) return;   // a PixelLab flight (spec 012): one picture for the whole flight
     var n = s.tiles.length * 2, L = s.tiles.length, dirs = s.tiles.map(function (q, i) { var nx = s.tiles[i + 1] || s.to; return [Math.sign(nx[0] - q[0]), Math.sign(nx[1] - q[1])]; }), dx, dy;   // each tile rises toward the next (L-turns and spirals)
     var rise = function (t) { return FH * ((t / L) * (n / (n + 1)) + 1 / (n + 1)); };   // the stringer's top, t tiles up the flight
     for (var k = 0; k < n; k++) {
@@ -225,6 +229,15 @@
         } });
       })(x0, y0, w, d, h, k, dx, dy);
     }
+  }
+  // a flight from its picture: drawn at its bottom tile's corner, turned like a piece (front and back, flipped for the others)
+  function artStairItems(s, Z, items) {
+    var id = SS.artStairs(s); if (!id) return false;
+    var xs = s.tiles.map(function (q) { return q[0]; }), ys = s.tiles.map(function (q) { return q[1]; });
+    var x0 = Math.min.apply(0, xs), x1 = Math.max.apply(0, xs) + 1, y0 = Math.min.apply(0, ys), y1 = Math.max.apply(0, ys) + 1;
+    var dx = Math.sign(s.to[0] - s.tiles[0][0]), dy = Math.sign(s.to[1] - s.tiles[0][1]), rot = dy < 0 ? 0 : dx < 0 ? 1 : dy > 0 ? 2 : 3, tv = SS.artTurn(SS.ART.entry(id), rot);
+    items.push({ kind: 'step', x0: x0, x1: x1, y0: y0, y1: y1, z0: Z, z1: Z + FH, draw: function (c) { var o = Q(x0, y0, Z); SS.ART.draw(c, id, tv.view, o[0], o[1], { flip: tv.flip }); } });
+    return true;
   }
   // a ladder (spec 004, part D): two rails leaning up to the floor above, with rungs, over its one tile
   function ladderItems(s, Z, items) {
@@ -268,7 +281,7 @@
     if (d.use === 'litter') anim = SS.G && SS.G.litterLow ? 1 : 0;
     var free = W ? d.spots.map(function (_, i) { return W.spotFree(p, i) ? 1 : 0; }).join('') : '';
     var grow = d.plant && SS.plantKey ? SS.plantKey(p) : (d.yard === 'out' || d.seasonal) && SS.gardenSeason ? SS.gardenSeason() : '';   // a plant's stage, thirst and snow; winter on yard pieces (spec 005)
-    return [grow, p.eaten || 0, p.id, p.r || 0, p.wall ? p.wall[2] : '', p.sw || 0, JSON.stringify(p.colors || 0), JSON.stringify(p.pats || 0), p.props === false ? 0 : 1, p.lit ? 1 : 0, (p.work === true ? 3 : p.work || 0) + (p.out ? 'o' : '') + (p.open ? 'O' : '') + (p.opened || '') + (p.craftPic ? 'c' : '') + (p.level !== undefined ? 'l' + p.level : '') + (p.clumps !== undefined ? 'k' + p.clumps : ''), free, anim].join('|');
+    return [SS.artVersion(), grow, p.eaten || 0, p.id, p.r || 0, p.wall ? p.wall[2] : '', p.sw || 0, JSON.stringify(p.colors || 0), JSON.stringify(p.pats || 0), p.props === false ? 0 : 1, p.lit ? 1 : 0, (p.work === true ? 3 : p.work || 0) + (p.out ? 'o' : '') + (p.open ? 'O' : '') + (p.opened || '') + (p.craftPic ? 'c' : '') + (p.level !== undefined ? 'l' + p.level : '') + (p.clumps !== undefined ? 'k' + p.clumps : ''), free, anim].join('|');
   };
   SS.pieceSprite = function (p, W, t, place) {
     var d = SS.DEF[p.id], key = SS.spriteKey(p, d, W, t) + '|' + (place.rot || 0);
@@ -277,15 +290,23 @@
     // draw the piece at the origin (turn and wall side from its place) and keep its bounds
     var rot = place.rot || 0, sz = rot % 2 ? [d.d, d.w] : [d.w, d.d];
     var pts = [I.p(-.8, -.8, 0), I.p(sz[0] + .8, -.8, 0), I.p(sz[0] + .8, sz[1] + .8, 0), I.p(-.8, sz[1] + .8, 0)];
-    var bb = SS.bounds(pts), top = bb[1] - (d.h || 40) - 16 - (place.zl || 0), wpx = Math.ceil(bb[2] - bb[0]) + 8, hpx = Math.ceil(bb[3] - top) + 4;
+    var bb = SS.bounds(pts), top = bb[1] - (d.h || 40) - 16 - (place.zl || 0);
+    // a PixelLab picture (spec 012): the canvas also holds the picture's own box, which may be a little bigger than the code's
+    var art = SS.artPieceReady(d), ab = art ? SS.artPieceBox(d, p, rot, place.zl) : null;
+    if (ab) { bb = [Math.min(bb[0], ab[0]), bb[1], Math.max(bb[2], ab[2]), Math.max(bb[3], ab[3])]; top = Math.min(top, ab[1] - 2); }
+    var wpx = Math.ceil(bb[2] - bb[0]) + 8, hpx = Math.ceil(bb[3] - top) + 4;
     var cv = cache.cv && cache.cv.width === wpx && cache.cv.height === hpx ? cache.cv : document.createElement('canvas');
     cv.width = wpx; cv.height = hpx;
     var c = cv.getContext('2d'); c.clearRect(0, 0, wpx, hpx);
     var ox = Math.round(-bb[0] + 4), oy = Math.round(-top);
     c.save(); c.translate(ox, oy);
-    var M = SS.Model(c, d, p, { x: 0, y: 0, z: place.zl || 0, rot: rot }, t);
-    d.draw(M, t, function (i) { return W ? W.spotFree(p, i) : true; });
-    M.draw(); c.restore();
+    var free = function (i) { return W ? W.spotFree(p, i) : true; };
+    if (!(art && SS.artPiece(c, d, p, rot, place.zl || 0, t, free))) {   // the picture, or today's code drawing
+      var M = SS.Model(c, d, p, { x: 0, y: 0, z: place.zl || 0, rot: rot }, t);
+      d.draw(M, t, free);
+      M.draw();
+    }
+    c.restore();
     SPR[p.uid] = { key: key, cv: cv, ox: ox, oy: oy };
     return SPR[p.uid];
   };

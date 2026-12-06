@@ -151,6 +151,7 @@
   }
   function house(o, t) {
     var x0 = o.x, x1 = o.x + o.w, h = o.h;
+    if (SS.artScene(c, 'street-' + (o.who || o.k), F(x0, 0)[0], F(x0, 0)[1])) return;   // a PixelLab house front (spec 012), anchored at its front left corner
     // flat roof with a parapet, then the side if open
     poly([F(x0, h + 6), F(x1, h + 6), S(x1, -DEEP, h + 6), S(x0, -DEEP, h + 6)], WIN ? P.snow : '#7a6a6e');
     for (var rs = 1; rs < DEEP; rs++) line(S(x0, -rs, h + 6), S(x1, -rs, h + 6), WIN ? 'rgba(180,195,220,.5)' : 'rgba(60,45,50,.3)');
