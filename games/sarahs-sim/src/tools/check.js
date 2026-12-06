@@ -158,10 +158,11 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     const want = { seating: 11, tables: 10, beds: 6, storage: 12, lights: 7, plants: 8, rugs: 6, wall: 11, decor: 17, holiday: 27 };   // plus Dot's florist set in seating, tables, plants and decor (spec 008)   // holiday: the tree, the Christmas set, and two pieces for each of the year's other 9 holidays (spec 009)   // decor: 13 + the easel + the cat bowls and litter box (spec 006, part D)   // wall: 10 + their cat tapestry (Keegan, Dec 6)
     const few = await page.evaluate(() => SS.CATALOG.filter(d => !d.craft && !d.plant && !d.real && d.tab !== 'none' && (d.swatches.length < 4 || d.swatches.length > 6)).map(d => d.id + ' (' + d.swatches.length + ')'));
     few.forEach(id => bad.push('swatches should be 4 to 6 (spec 001, part D): ' + id));
-    // their real things keep their own colors (Keegan, Dec 6): only the cat tapestry so far, and it must stay one look
+    // their real things keep their own colors (Keegan, Dec 6), and each must stay one look
     const real = await page.evaluate(() => SS.CATALOG.filter(d => d.real).map(d => d.id + ':' + d.swatches.length + ':' + d.parts.length));
     real.forEach(r => { const [id, sw, parts] = r.split(':'); if (sw !== '1' || parts !== '0') bad.push(id + ' is one of their real things, so it keeps one look with nothing to paint'); });
-    if (real.join() !== 'cat-tapestry:1:0') bad.push('real things with their own colors: ' + real.join(', ') + ' (only the cat tapestry so far)');
+    const REAL = ['cat-tapestry', 'digital-piano', 'garden-gnome'];   // the tapestry, and from Dec 6's photos the piano and the gnome
+    if (real.map(r => r.split(':')[0]).sort().join() !== REAL.slice().sort().join()) bad.push('real things with their own colors: ' + real.join(', ') + ' (only ' + REAL.join(', ') + ' so far)');
     Object.keys(want).forEach(t => { if (tabs[t] !== want[t]) bad.push(`the ${t} tab has ${tabs[t] || 0} pieces, the starting list has ${want[t]}`); });
     report('part F: the furnished Philly home on 3 floors, the cats and the two of them, everything reachable', bad.concat(errors));
 
@@ -2096,7 +2097,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         const W = G.W, open = SS.yardTiles(W), defs = SS.CATALOG.filter(d => d.yard && !d.plant);   // plants go in beds (6t)
         SS.YARD_TABS.forEach(t => { if (t !== 'ypaths' && t !== 'yseeds' && t !== 'ypots' && defs.filter(d => d.tab === t).length < 2) out.push(sz + ': the ' + t + ' tab has under 2 pieces'); });
         for (const d of defs) {
-          if (d.swatches.length < 4 || d.swatches.length > 6) out.push(d.id + ' has ' + d.swatches.length + ' swatches');
+          if (d.real ? d.swatches.length !== 1 : d.swatches.length < 4 || d.swatches.length > 6) out.push(d.id + ' has ' + d.swatches.length + ' swatches');   // their real things keep one look (Keegan, Dec 6)
           for (let r = 0; r < 4; r++) {
             const spot = open.find(q => W.check({ id: d.id, f: 0, x: q[0], y: q[1], r }).ok);
             if (!spot) { out.push(d.id + ' fits nowhere in the yard at turn ' + r); continue; }

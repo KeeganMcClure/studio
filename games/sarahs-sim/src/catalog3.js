@@ -371,6 +371,41 @@
       });
       M.box(-.2, .02, 2.4, .04, 2, 26, '#5a3a2a', { hi: false });   // the rod, wider than the cloth
     } });
+
+  // ---------- their real things from Keegan's photos (Dec 6), in the Ours tab like the bible's other real things ----------
+  // The piano keeps its real colors (real: true). The round chair's cushion and the mirror's frame take paint like any piece.
+  add({ id: 'digital-piano', name: 'Digital piano', tab: 'ours', w: 2, d: 1, kind: 'floor', h: 26, price: 0, real: true,
+    parts: [], swatches: [{}],
+    draw: function (M) { // a black upright digital piano: tall cabinet at the far side, the keyboard out in front, a bench
+      M.shadow(.05, .05, 1.9, .9);
+      [[.08, .08], [1.84, .08]].forEach(function (q) { M.box(q[0], q[1], .08, .46, 13, 0, '#2a2629', { hi: false }); });   // the side cheeks to the floor
+      M.box(.08, .08, 1.84, .2, 26, 0, '#2f2a2e');   // the cabinet
+      var keys = M.box(.16, .28, 1.68, .24, 2, 12, '#f6f2ea', { hi: false });   // the keyboard
+      M.on(keys, function (c) { for (var k = .24; k < 1.8; k += .12) { var q = M.p(k, .32, 14); R(c, q[0], q[1], 1, 1, '#1b181a'); } });
+      M.box(.6, .7, .8, .22, 2, 9, '#2f2a2e');   // the bench seat
+      [[.62, .72], [1.32, .72], [.62, .86], [1.32, .86]].forEach(function (q) { M.box(q[0], q[1], .06, .06, 9, 0, '#2a2629', { hi: false }); });
+    } });
+  add({ id: 'round-chair', name: 'Round chair', tab: 'ours', w: 1, d: 1, kind: 'floor', h: 20, price: 0, use: 'chair', seat: 12, nap: true,
+    parts: [['fabric', 'fab']],
+    swatches: [{ fabric: '#c9c6c2' }, { fabric: '#f6ead0' }, { fabric: '#8fb3a9' }, { fabric: '#e46f8b' }, { fabric: '#7d93c4' }],
+    draw: function (M) { // a low woven rattan tub chair, rounded, with a deep cushion inside
+      var Rt = '#d9a63a';
+      M.eshadow(.5, .55, 9);
+      [[.14, .14, .72, .72, 10], [.1, .1, .8, .3, 15]].forEach(function (q, i) {   // the tub, then its higher back
+        var bx = M.box(q[0], q[1], q[2], q[3], q[4], 0, Rt);
+        M.on(bx, function (c) { for (var h = 2; h < q[4]; h += 3) line(c, M.p(q[0], q[1] + q[3], h), M.p(q[0] + q[2], q[1] + q[3], h), 'rgba(140,90,20,.4)'); });   // the weave
+      });
+      cushionedSeat(M, .2, .38, .6, .44, 3, 8, 'fabric');
+    } });
+  add({ id: 'floor-mirror', name: 'Floor mirror', tab: 'ours', w: 1, d: 1, kind: 'floor', h: 52, price: 0, use: 'wardrobe',
+    parts: [['frame', 'wood']],
+    swatches: [{ frame: '#d9d0c4' }, { frame: '#e7bb4f' }, { frame: '#8e5a37' }, { frame: '#fff1e2' }, { frame: '#2f2228' }],
+    draw: function (M) { // a tall mirror on an easel stand
+      M.shadow(.12, .3, .76, .5);
+      var b = M.box(.12, .4, .76, .08, 50, 1, 'frame');
+      M.on(b, function (c) { if (!M.vis('+v')) return; var q = fq(M, .18, .82, 4, 47, .481); SS.poly(c, q, '#cfe1ec'); SS.clip(c, q, function () { line(c, SS.lerp(q[0], q[3], .25), SS.lerp(q[1], q[2], .6), 'rgba(255,255,255,.7)', 2); line(c, SS.lerp(q[0], q[3], .45), SS.lerp(q[1], q[2], .8), 'rgba(255,255,255,.5)'); }); });
+      M.box(.45, .12, .1, .28, 30, 0, '#6b6470', { hi: false });   // the stand behind
+    } });
   add({ id: 'macrame-hanging', name: 'Macramé hanging', tab: 'wall', w: 1, d: .1, kind: 'wall', mount: 18, h: 26, price: 60,
     parts: [['cord', 'plain'], ['rod', 'wood']], swatches: [{ cord: '#f6ead0', rod: '#8e5a37' }, { cord: '#f39bb0', rod: '#cf9d68' }, { cord: '#9cc1b6', rod: '#fff1e2' }, { cord: '#f3d38a', rod: '#55311d' }],
     draw: function (M) {
