@@ -1,5 +1,5 @@
 // Automatic checks for Sarah's Sim (the first playtest slice: spec 001 parts A, B, C, D and F, spec 006 parts A and B).
-// Runs the bundled build (dist/index.html, built from the private-data placeholder only) in the pre-installed browser:
+// Runs the bundled build (dist/index.html, built from the private-data placeholder only, served on a local web server) in the pre-installed browser:
 //   1. sizes: at 320 x 480, 375 x 550 and 375 x 667 it loads with no errors and no blank screen; the D-pad, A, B, Select and
 //      Start are on screen and take taps; there are no L or R buttons (bible, Controls and screen); 300 random presses on the
 //      title and the home throw no errors; the title menu and the Life top bar fit with nothing cut off
@@ -23,7 +23,20 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 const DIST = path.join(__dirname, '..', 'dist');
-const url = 'file://' + path.join(DIST, 'index.html');
+// The build is served from a small local web server, the way a phone loads it over https, not opened as a file:// address.
+// Chromium keeps file:// pages' storage unreliably: a second tab often read an empty store while the game's page still held
+// its save, and a reload then came back with every ss.* key gone (the Guide check failed about 1 run in 3, Dec 6). Over http,
+// 24 of 24 reloads kept everything.
+let url;
+function serve() {
+  const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.png': 'image/png', '.json': 'application/json', '.css': 'text/css' };
+  const server = require('http').createServer((req, res) => {
+    const file = path.join(DIST, decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, '') || 'index.html');
+    if (!file.startsWith(DIST + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) { res.writeHead(404); res.end(); return; }
+    res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream' }); fs.createReadStream(file).pipe(res);
+  });
+  return new Promise(ok => server.listen(0, '127.0.0.1', () => { url = 'http://127.0.0.1:' + server.address().port + '/index.html'; ok(server); }));
+}
 const SIZES = [[320, 480], [375, 550], [375, 667]];
 const BUTTONS = ['[data-pad=up]', '[data-pad=down]', '[data-pad=left]', '[data-pad=right]', '#bA', '#bB', '#bSel', '#bStart'];
 const KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'z', 'x', 'Enter', 'Backspace'];
@@ -35,10 +48,18 @@ let failed = 0;
 const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${name}`); bad.forEach(p => console.log('     - ' + p)); failed += bad.length; };
 
 (async () => {
+  const server = await serve();
   const browser = await chromium.launch();
   // first-time tips (spec 011, part D) stay out of every check but the Guide's own, which asks for them with { tips: true }
   const newContext = browser.newContext.bind(browser);
   browser.newContext = async (o = {}) => { const tips = o.tips; delete o.tips; const ctx = await newContext(o); if (!tips) await ctx.addInitScript(() => { window.SS_CHECK_NOTIPS = true; }); return ctx; };
+  // a reload waits for the game to be ready, as fresh() does, instead of a fixed pause
+  async function reload(page) {
+    await page.reload();
+    await page.waitForFunction(() => window.SSG && document.getElementById('cv').width > 0, null, { timeout: 10000 }).catch(() => {});
+    await page.evaluate(() => window.StudioArt && StudioArt.ready);   // the pictures are decoded (spec 012, part B)
+    await page.waitForTimeout(300);
+  }
   async function fresh(o = {}) {
     const ctx = o.ctx || await browser.newContext({ viewport: { width: o.w || 375, height: o.h || 667 }, hasTouch: true, deviceScaleFactor: o.scale || 1, tips: o.tips });
     if (o.init) await ctx.addInitScript(o.init);
@@ -95,7 +116,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     if (await page.evaluate(() => localStorage.getItem('dev.ss.gift') || localStorage.getItem('ss.gift')) !== '1') bad.push('the gift is not remembered');
     await page.keyboard.press('z'); await page.waitForTimeout(100);
     if (await page.evaluate(() => SSG.screen) !== 'title') bad.push('A on the Christmas card does not go to the title');
-    await page.reload(); await page.waitForTimeout(500);
+    await reload(page);
     if (await page.evaluate(() => SSG.screen) !== 'title') bad.push('the gift shows again after a reload');
     // the title by buttons: no save yet, so Sandbox is the first row
     await page.keyboard.press('z'); await page.waitForTimeout(200);
@@ -114,15 +135,15 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     if (lifeCount === sbCount) bad.push('Life shows the change made in Sandbox');
     if (await page.evaluate(() => SSG.save.coins) !== 500) bad.push('Life does not start with 500 coins');
     // Continue opens the mode played last
-    await page.reload(); await page.waitForTimeout(400); await page.keyboard.press('z'); await page.waitForTimeout(200);
+    await reload(page); await page.keyboard.press('z'); await page.waitForTimeout(200);
     if (await page.evaluate(() => SSG.mode) !== 'life') bad.push('Continue does not open the mode played last');
     // a backup file: made on one phone, read back on another with every mode and the gift
     const backup = await page.evaluate(() => JSON.stringify({ game: 'sarahs-sim', version: SS.SAVE_VERSION, made: '', keys: StudioBackup.collect(SS.PRE) }));
     await page.evaluate(() => localStorage.clear());
-    await page.reload(); await page.waitForTimeout(300);
+    await reload(page);
     if (await page.evaluate(() => SSG.screen) !== 'gift') bad.push('a wiped phone does not show the gift');
     await page.evaluate(t => SS.restoreBackup(SS.readBackup(t)), backup);
-    await page.reload(); await page.waitForTimeout(300);
+    await reload(page);
     const back = await page.evaluate(() => ({ screen: SSG.screen, sb: SS.modeSave('sandbox'), life: SS.modeSave('life') }));
     if (back.screen !== 'title') bad.push('after importing, the gift shows again');
     if (!back.sb || back.sb.pieces.length !== sbCount) bad.push('the import lost Sandbox');
@@ -3015,9 +3036,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     if (await page.evaluate(() => Object.keys(SS.guideState().seen).length)) bad.push('turning tips back on does not show them all again');
     // saves: ss.guide survives a reload, goes in the backup file and comes back with Import a save
     await page.evaluate(() => { SS.guideState().seen.home = 1; SS.guideDid(SSG, 'colors'); SSG.changed(true); });
-    // wait for the game to be up again, not a fixed time: on a busy machine the reload can take longer than 400 ms
-    await page.reload(); await page.waitForFunction(() => window.SSG && window.SS && SS.guideState && window.StudioArt, null, { timeout: 10000 });
-    await page.evaluate(() => StudioArt.ready); await page.waitForTimeout(400);
+    await reload(page);
     const kept = await page.evaluate(() => { const g = SS.guideState(); return g.seen.home && g.done.sandbox.indexOf('colors') >= 0 && g.done.sandbox.indexOf('place') >= 0; });
     if (!kept) bad.push('ss.guide does not survive a reload (stored: ' + await page.evaluate(() => String(localStorage.getItem(SS.PRE + 'guide')).slice(0, 160) + '; ' + location.search + '; mode ' + (window.SSG && SSG.mode)) + ')');
     const bk = await page.evaluate(() => { const keys = StudioBackup.collect(SS.PRE); if (!keys.guide) return 'no ss.guide in the backup';
@@ -3045,7 +3064,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       const obj = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
       const { ctx, page, errors } = await fresh({});
       await page.evaluate(o => { Object.keys(o.keys).forEach(k => localStorage.setItem(SS.PRE + k, o.keys[k])); }, obj);
-      await page.reload(); await page.waitForTimeout(300);
+      await reload(page);
       const r = await page.evaluate(() => { const m = SS.lastMode(); SSG.openMode(m); return { m, n: SSG.W.pieces.length, screen: SSG.screen }; });
       await page.waitForTimeout(300);
       if (r.screen !== 'home' || !r.n) bad.push(f + ' does not open');
@@ -3116,7 +3135,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     ];
     for (const [name, fn] of shots) {
       const s = await fresh({ scale: 2, init: () => localStorage.setItem('ss.gift', '1') });
-      if (name === 'gift') await s.page.evaluate(() => { localStorage.clear(); }), await s.page.reload(), await s.page.waitForTimeout(400);
+      if (name === 'gift') await s.page.evaluate(() => { localStorage.clear(); }), await reload(s.page);
       else await s.page.evaluate(fn);
       await s.page.waitForTimeout(700);
       await s.page.screenshot({ path: path.join(DIST, 'screen-' + name + '-375x667.png') });
@@ -3126,7 +3145,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('contact sheet (dist/contact-sheet.png) and screens for the side-by-side (dist/screen-*.png)', errors);
   }
 
-  await browser.close();
+  await browser.close(); server.close();
   console.log(failed ? `\n${failed} problem(s)` + (ART_CODE ? ' (art: code)' : '') : '\nall checks passed' + (ART_CODE ? ' (art: code)' : ''));
   process.exit(failed ? 1 : 0);
 })();
