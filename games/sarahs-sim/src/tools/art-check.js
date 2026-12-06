@@ -254,6 +254,20 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         })));
         if (!bodies.length) out.info.push(id + ': no body has pictures yet, so it is not stacked');
       });
+      // coverage: once a body has pictures, every piece that body can wear (the Style tabs, holidays included; a piece drawn for
+      // one body only is left out of the other's wardrobe) needs its picture on that body, or that person stays code
+      ['sarah', 'keegan'].forEach(who => {
+        if (!A.has('body-' + who, 'style.front')) return;
+        SS.CLOTHES.forEach(d => {
+          if (d.only && d.only !== who) return;
+          if (!A.has(d.id, who + '.style.front')) out.people.push(who + ' can wear ' + d.id + ', which has no picture on that body');
+        });
+      });
+      // a cloth picture drawn for one body is a piece only that body wears (style.js, "only")
+      A.ids('cloth').forEach(id => {
+        const e = A.list[id], d = SS.clothById(id); if (!d || !e.bodies) return;
+        ['sarah', 'keegan'].forEach(who => { if (e.bodies.indexOf(who) < 0 && d.only !== (who === 'sarah' ? 'keegan' : 'sarah')) out.list.push(id + ': drawn without the ' + who + ' body, but the game lets ' + who + ' wear it'); });
+      });
       out.n = A.ids().length;
       if (A.ids().some(id => /^(body|head|hair|cloth)$/.test(A.list[id].kind)) && !SS.artPersonOverlay) out.info.push('people pictures are listed, but the code face and print overlay is not built yet: people still draw in code');
       return out;

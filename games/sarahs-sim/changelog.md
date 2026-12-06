@@ -2,6 +2,36 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 6, 2026: the Dec 6 ♥ clothes join both wardrobes (Clothing list 61 to 99, Dev)
+
+### What was built
+
+- **38 new pieces** in the wardrobe, each with a heart and in the Ours tab. That's Clothing list 61 to 65 and 66 to 99, except 79, which is a hairstyle. Each piece goes in the slot its picture is drawn for, and both Sarah and Keegan can wear it.
+  - Each one is drawn in code from the nearest existing style (a tee, a tank, a shirt, a slip dress and so on), in its photo's colors.
+  - Its colors and paint use the part names its picture uses, so a color she paints will show on the picture too.
+  - Eyelet, ditsy and floral pieces start with the floral pattern. The grey crewneck starts with the print NYC.
+- **The bucket hat (85)** is a new hat shape. It shows on the Style figure, the card and the map.
+- **The magenta slip dress (66)** borrows the pink slip dress picture, as the bible says. No new art.
+- **The messy curly updo (79)** is a fifth hairstyle for Sarah, drawn on her pinned-up curls with loose curls and strands by her face. Like her other styles it's always ginger. It isn't one of the Creator's 24.
+- **A Sarah-only piece is left out of Keegan's wardrobe** (Keegan's rule, Dec 6). A piece marks this when its picture is drawn on her body only.
+  - No wardrobe piece is Sarah-only today. Only her plain underlayer is, and that isn't in the wardrobe.
+  - The art check now catches a picture drawn for one body when the game lets both wear the piece.
+- **People coverage in the art check** now counts every piece each body can wear. Once a body has pictures, any piece it can wear without a picture is listed.
+- **Map pictures and walk steps get packed.** The art build now reads each clothing entry's `map` field (front, back and their walk steps), so those pictures ship with the game. All 1,364 people pictures are on disk.
+- **Shorter names fixed.** Seven clothes the art thread named in full now map to the game's shorter ids (for example camp-shirt-red-floral is camp-shirt-floral). Their pictures were already delivered.
+- The check now expects 98 pieces and 72 hearts, from the bible's list of 99 (one is a hairstyle).
+
+### What's left
+
+- **The pictures don't draw yet.** People switch to pictures in one go, once the face overlay is built and coverage passes (step 5).
+- **The Christmas pajamas stay code.** The picture comes as a top and pants, but the game's pajamas are one piece. They need a call on how to split them, at the people step.
+- **Some earlier pieces' pictures name their parts differently** from the code, for example "knit" where the code has "body". Renaming parts in code would lose colors already painted on saves, so they get mapped at the people step instead.
+
+### Changes from the spec
+
+- The bible lists 99 items. 79 is a hairstyle, so it's in Hair, not the wardrobe.
+- The bucket hat is a new hat shape. The bible doesn't say how it's drawn.
+
 ## Dec 6, 2026: PixelLab pictures switched on for the title street, Christmas pieces, redone Philly pieces and indoor decor (spec 012, Dev)
 
 Built from `specs/012-pixellab-art-pipeline.md` and the art in studio PRs #422, #424 and #428. These pictures now show in the game in place of the code drawings.

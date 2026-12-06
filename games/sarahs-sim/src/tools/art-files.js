@@ -4,6 +4,8 @@
 //   bodies    clothes drawn per body: <id>.<body>.style.<view>.png, key <id>.<body>.style.<view>
 //   people    body, head, hair and cloth pictures carry their size in the file name: <id>.style.<view>.png ("sizes" can list
 //             others, such as map); the key is <id>.style.<view>
+//   map       the map-size pictures and walk steps of a person layer: "map": { "views": ["front", "front.walk1", ...] } gives
+//             <id>.<body>.map.<view>.png, key <id>.<body>.map.<view>
 //   stages    a piece that grows: "stages": 4 gives <id>.<view>.stage0.png to .stage3.png, keys <id>.<view>.stage0 and so on
 //   frames    moves that animate: <id>.<view>.f0.png to .f<n-1>.png, keys <id>.<view>.f0 and so on
 // Each picture's part map is the same name with .parts before .png.
@@ -14,7 +16,10 @@
 const ALIAS = {
   'sarah-body': 'body-sarah', 'keegan-body': 'body-keegan', 'sarah-head': 'head-sarah', 'keegan-head': 'head-keegan',
   'keegan-beard': 'beard-keegan', 'underlayer-top': 'under-top', 'underlayer-bottom': 'under-bottom',
-  ponytail: 'pony', 'long-curls': 'curls'
+  ponytail: 'pony', 'long-curls': 'curls',
+  // clothes the art thread named from the bible's wording, which the game already had under shorter ids
+  'rose-crochet-cardigan': 'rose-flower-cardigan', 'burgundy-mini-dress': 'burgundy-mini', 'camp-shirt-red-floral': 'camp-shirt-floral',
+  'camp-shirt-white-blue': 'camp-shirt-white', 'white-shirt-navy-tie': 'white-button-down', 'light-jean-shorts': 'jean-shorts', 'blue-chino-shorts': 'chino-shorts'
 };
 function gameId(id) { return ALIAS[id] || (/^home-/.test(id) ? 'street-' + id.slice(5) : id); }
 // the art list as the game reads it: { gameId: entry }. An entry already listed under the game's own id wins over an alias.
@@ -36,6 +41,11 @@ function artFiles(id, e) {
     const frames = e.frames ? Array.from({ length: e.frames }, (_, i) => '.f' + i) : [''];
     frames.forEach(f => out.push({ key: id + '.' + mid + f, file: fid + '.' + mid + f + '.png', parts: fid + '.' + mid + f + '.parts.png', view: v }));
   })));
+  // the map size and its walk steps, listed apart (a people layer's "map" field)
+  if (e.map && PEOPLE.indexOf(e.kind) >= 0) (e.map.views || []).forEach(v => bodies.forEach(b => {
+    const mid = (b ? b + '.' : '') + 'map.' + v;
+    out.push({ key: id + '.' + mid, file: fid + '.' + mid + '.png', parts: fid + '.' + mid + '.parts.png', view: 'map.' + v });
+  }));
   return out;
 }
 module.exports = { artFiles, gameId, readList, ALIAS };
