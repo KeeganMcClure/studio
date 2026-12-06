@@ -6160,7 +6160,7 @@
       "#ffff00": "glass"
     },
     "approved": "2026-12-06",
-    "note": "Street rowhouse, whole block (front, side, roof) at game size. Anchor = front-left ground corner, iso(o.x, 0). Glass tints to the night window color (lit or dark; Priya keeps blackout). Snow, string lights, wreath, door lamp glow and name tags stay code on top. Ralph is in the lower window, so skip the code cat."
+    "note": "Sarah's rowhouse, redrawn Dec 6 to match their real porch: tan brick, white six-panel door, brown metal awning, striped mat, red flowers. Whole block (front, side, roof) at game size. Anchor = front-left ground corner, iso(o.x, 0). Glass tints to the night window color. Ralph is in the lower window, so skip the code cat. Snow, string lights, wreath, door lamp glow and the name tag stay code on top."
   },
   "home-mj": {
     "kind": "scene",

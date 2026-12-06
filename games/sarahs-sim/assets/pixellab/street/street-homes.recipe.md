@@ -14,3 +14,7 @@
 # Lot fences (lot-fence, lot-rail)
 
 - One generate-image-v2 canvas, 64 x 64 (16 tries, 10 gens), reference = the code fences drawn as 2-tile sections (`code-refs/batch6/street/code-fences.png`). Pick: try 1, cut apart. Keegan approved the back fence and rail Dec 6; the park iron fence stays code (Keegan liked the code one better).
+
+# Sarah's home redo (home-sarah)
+
+- Keegan asked Dec 6 to match their real front porch (private photo, never sent to PixelLab or the repo). generate-image-v2, 96 x 150, reference = the first approved home only, the porch described in words (tan brick, one white six-panel door, brown metal awning on iron scroll posts, striped mat, red flowers). Round 1 drew two doors; round 2 try 0 picked and approved. 20 gens. Shifted 4 px left and 2 px up to line up with the first home.
