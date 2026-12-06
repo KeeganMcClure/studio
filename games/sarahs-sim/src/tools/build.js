@@ -14,24 +14,24 @@ const fs = require('fs');
 const path = require('path');
 const root = path.join(__dirname, '..');
 const ART = path.join(root, '..', 'assets', 'pixellab');
+const { artFiles } = require('./art-files.js');
 
 // the art pack: { list: approved entries, png: { "id.view": dataURL, "id.view.parts": dataURL } } and its size in bytes
 function artPack() {
   const file = path.join(ART, 'art.json');
   const all = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
   const list = {}, png = {}; let bytes = 0;
-  const folders = fs.existsSync(ART) ? fs.readdirSync(ART).filter(f => fs.statSync(path.join(ART, f)).isDirectory()) : [];
+  // code-refs/ and references/ hold design pictures PixelLab was given, never game art
+  const folders = fs.existsSync(ART) ? fs.readdirSync(ART).filter(f => f !== 'code-refs' && f !== 'references' && fs.statSync(path.join(ART, f)).isDirectory()) : [];
   const find = name => { for (const f of folders) { const p = path.join(ART, f, name); if (fs.existsSync(p)) return p; } return null; };
   Object.keys(all).forEach(id => {
     const e = all[id]; if (!e || !e.approved) return;
     list[id] = e;
-    // each view, and for clothes drawn per body each body's copy: <id>.<body>.<view> (spec 012, part A)
-    const views = [];
-    (e.views || []).forEach(v => { if (e.bodies && e.bodies.length) e.bodies.forEach(bd => views.push(bd + '.' + v)); else views.push(v); });
-    views.forEach(v => [v, v + '.parts'].forEach(k => {
-      const p = find(id + '.' + k + '.png'); if (!p) return;
+    // every picture the entry stands for, with its part map (tools/art-files.js: borrowed files, bodies, sizes, frames)
+    artFiles(id, e).forEach(x => [[x.key, x.file], [x.key + '.parts', x.parts]].forEach(([k, name]) => {
+      const p = find(name); if (!p) return;
       const b = fs.readFileSync(p); bytes += b.length;
-      png[id + '.' + k] = 'data:image/png;base64,' + b.toString('base64');
+      png[k] = 'data:image/png;base64,' + b.toString('base64');
     }));
   });
   return { list, png, bytes, count: Object.keys(list).length };

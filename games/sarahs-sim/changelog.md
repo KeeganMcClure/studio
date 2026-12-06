@@ -2,9 +2,9 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
-## Dec 6, 2026: the PixelLab art pipeline, with no pictures yet (spec 012, steps 1 and 2, Dev)
+## Dec 6, 2026: the PixelLab art pipeline, with no pictures switched on yet (spec 012, steps 1 and 2, Dev)
 
-Built from `specs/012-pixellab-art-pipeline.md` (studio PR #416), parts A, B, C, G and H. No art is in the game yet: the art list is empty, so the game looks and plays exactly as before. Pictures now swap in on their own as the art threads commit them.
+Built from `specs/012-pixellab-art-pipeline.md` (studio PR #416), parts A, B, C, G and H. While this was being built, the art threads delivered the first 104 approved pictures to `main` (furniture, papers and floors, yard ground, a door and windows, Sarah's and Keegan's layers, the cats and the title street). They're packed into the game file but switched off: no picture shows until its batch has been checked, so the game looks and plays exactly as before.
 
 ### What was built
 
@@ -18,7 +18,9 @@ Built from `specs/012-pixellab-art-pipeline.md` (studio PR #416), parts A, B, C,
   - the cats (Ralph's bowtie and the hats as their own layers), the neighbors and their chat faces, the street's houses, and the title street (smoke, the lamp's glow and December's lights stay code over it)
   - No picture, or a thing that's missing any of its views, states, props or effects, means today's code drawing, unchanged. A thing converts whole or not at all.
 - **The Style figure's size** now comes from the figure being drawn (52 × 124 in code, 88 × 168 once PixelLab people arrive). That covers the Style screen, its camera picture, the favorites card and the Creator.
-- **`?art=code`** at the end of the address forces all code art, for comparing. There's no menu row for it.
+- **Switched on a batch at a time:** an approved picture in `art.json` is packed into the file, but the game only uses it once its id is on the game's switched-on list (`SS.ART_ON` in `src/pixart.js`, empty for now). Each batch goes on that list after it passes the checks below, so a picture that can't yet do everything the code does never replaces it.
+- **`?art=code`** at the end of the address forces all code art, for comparing. **`?art=all`** shows every delivered picture, switched on or not, for checking a batch before it goes on. There are no menu rows for either.
+- **The art threads' file layout:** the build and the checks read the files as delivered: an entry borrowing another's pictures (`"file": "rose"`), the size in people's file names (`sarah-body.style.front.png`), clothes per body (`straight-jeans.sarah.style.front.png`), animation frames (`louie-walk.side.f0.png`), and pieces drawn once (`one`). `code-refs/` and `references/` are design pictures, never packed.
 - **New checks** (part H): `npm run check` now runs the full checks twice, once with `?art=code` and once as she sees it, then `tools/art-check.js`:
   - the art list: files, part maps (size, transparency, key colors), part names, ids, views, anchors, recipes, approval dates, and no PixelLab key in a recipe
   - recolor: each swatch, paint, every pattern, 4 turns, props on and off, and the 10% size rule
@@ -26,12 +28,20 @@ Built from `specs/012-pixellab-art-pipeline.md` (studio PR #416), parts A, B, C,
   - fallback: a picture taken out draws exactly like the code
   - old saves: they load in both art modes with every piece in place
   - the size print
+  - the checks run first on the switched-on pictures, which must pass, then on every delivered picture with `?art=all`, listed as "todo" (what each batch still needs before it can go on) without failing the run
   - Until real art lands, the recolor, turns, props, wallpaper and fallback checks also run on made-up test pictures built inside the check (never in the game), Sarah stacked from made-up layers included,, so the pipeline is proven before any real picture arrives.
 - **A flaky check, not fixed here:** the Guide's "ss.guide survives a reload" check fails now and then at one random screen size during the long full run, on `main` too (seen Dec 6 with and without this work). It passes every time when run on its own. Left for a bug sweep.
 
 ### What's left
 
-Every batch is still code art: Philly home furniture, walls, floors, doors and windows, Sarah and Keegan, the cats, poses, and the rest in the art plan's work order. Each swaps in as the art threads commit approved pictures to `main` (spec 012 build order, steps 2 to 6). Still to build with the batches:
+Every batch is still code art: Philly home furniture, walls, floors, doors and windows, Sarah and Keegan, the cats, poses, and the rest in the art plan's work order. Each is switched on in the spec's build order (steps 2 to 6) once it passes. What the delivered pictures still need, from the "todo" list:
+
+- **Furniture:** most pieces still miss a back view, a prop or a state picture, so they'd stay code. The cat tree and desk chair change a fixed part's color when painted, so their part maps need a look.
+- **Papers and floors:** the delivered names (`rose`, `planks`, ...) and part names (`dot`, `floor`) need matching to the game's paper and floor kinds.
+- **Sarah and Keegan:** the Style size is in; the map size, Keegan's beard from the back, and the code face and print overlay aren't yet.
+- **Ids:** the art threads used `sarah-body`, `underlayer-top` and so on, not the prefixes below. The game will follow the delivered ids as each batch goes on.
+
+Still to build with the batches:
 
 - each moving piece's effect, moved into a small code overlay at its `fx` points
 - the state rules for pieces that change (the bowl, the litter, plates, the easel)

@@ -34,12 +34,16 @@
   // ---------- loading ----------
   // pack: { list, png }. Only entries with an approval date are used. Returns a promise that settles once every picture has
   // decoded or failed; a failed picture is left out (its thing draws in code) and named in StudioArt.failed.
-  A.load = function (pack) {
+  // opts.allow: the ids a game has switched on (a list, or '*' for all). A game turns pictures on a batch at a time, after
+  // checking them, so an approved picture can sit in the pack and stay unused until then. Left out: every approved id.
+  A.load = function (pack, opts) {
+    var allow = opts && opts.allow;
     A.list = {}; A.img = {}; A.failed = []; PREP = {}; PAINT = {}; A.version++;
     if (!pack || !pack.list) return (A.ready = Promise.resolve());
     var waits = [];
     Object.keys(pack.list).forEach(function (id) {
       var e = pack.list[id]; if (!e || !e.approved) return;
+      if (allow && allow !== '*' && allow.indexOf(id) < 0) return;
       A.list[id] = e;
       Object.keys(pack.png || {}).forEach(function (k) {
         if (k.indexOf(id + '.') !== 0) return;
@@ -174,7 +178,17 @@
   // ---------- the art list check (also run by the game's npm run check) ----------
   // Returns a list of problems with one entry: missing views, anchors, parts named in the list but not in the key, and so on.
   // every picture key an entry stands for: each view, and for clothes drawn per body each body's copy (<id>.<body>.<view>)
-  A.keys = function (id, e) { var out = []; (e.views || []).forEach(function (v) { if (e.bodies && e.bodies.length) e.bodies.forEach(function (b) { out.push(id + '.' + b + '.' + v); }); else out.push(id + '.' + v); }); return out; };
+  // every picture key an entry stands for: views, times the bodies it is drawn for (<body>.<view>), times the sizes a game
+  // keeps (sizes: e.g. ['style'] gives style.<view>; a view that already starts with the size is left as it is), times the
+  // animation frames (<view>.f0 to .f<n-1>). A game's build packs the files under these same keys.
+  A.keys = function (id, e, sizes) {
+    var out = [], bodies = e.bodies && e.bodies.length ? e.bodies : [null], sz = e.sizes || sizes || [null];
+    (e.views || []).forEach(function (v) { bodies.forEach(function (b) { sz.forEach(function (s) {
+      var mid = (b ? b + '.' : '') + (s && v.indexOf(s + '.') !== 0 ? s + '.' : '') + v;
+      if (e.frames) for (var i = 0; i < e.frames; i++) out.push(id + '.' + mid + '.f' + i); else out.push(id + '.' + mid);
+    }); }); });
+    return out;
+  };
   A.lint = function (id, e, files, opts) {
     opts = opts || {}; var bad = [], kinds = opts.kinds;
     if (!e.approved) bad.push(id + ': no approved date');

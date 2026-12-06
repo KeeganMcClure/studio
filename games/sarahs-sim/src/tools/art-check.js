@@ -16,6 +16,7 @@
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
+const { artFiles } = require('./art-files.js');
 const ROOT = path.join(__dirname, '..');
 const ART = path.join(ROOT, '..', 'assets', 'pixellab');
 const url = 'file://' + path.join(ROOT, 'dist', 'index.html');
@@ -33,7 +34,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
   {
     const bad = [];
     if (!list) bad.push('assets/pixellab/art.json is missing');
-    const folders = fs.existsSync(ART) ? fs.readdirSync(ART).filter(f => fs.statSync(path.join(ART, f)).isDirectory()) : [];
+    const folders = fs.existsSync(ART) ? fs.readdirSync(ART).filter(f => f !== 'code-refs' && f !== 'references' && fs.statSync(path.join(ART, f)).isDirectory()) : [];
     ['furniture', 'building', 'people', 'cats', 'neighbors', 'plants', 'scenes'].forEach(f => { if (folders.indexOf(f) < 0) bad.push('folder assets/pixellab/' + f + '/ is missing'); });
     const find = name => folders.map(f => path.join(ART, f, name)).find(p => fs.existsSync(p));
     ids.forEach(id => {
@@ -41,18 +42,19 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       if (!e.approved) bad.push(id + ': listed without an approved date');
       if (KINDS.indexOf(e.kind) < 0) bad.push(id + ': kind "' + e.kind + '" is not one of ' + KINDS.join(', '));
       if (!e.views || !e.views.length) bad.push(id + ': no views');
+      // every picture the entry stands for (tools/art-files.js: borrowed files, bodies, sizes, frames), with its part map
+      artFiles(id, e).forEach(x => {
+        if (!find(x.file)) bad.push(id + ': ' + x.file + ' is missing');
+        if (e.parts && Object.keys(e.parts).length && !find(x.parts)) bad.push(id + ': ' + x.parts + ' is missing');
+      });
       (e.views || []).forEach(v => {
-        (e.bodies && e.bodies.length ? e.bodies.map(b => b + '.' + v) : [v]).forEach(bv => {
-          if (!find(id + '.' + bv + '.png')) bad.push(id + ': ' + id + '.' + bv + '.png is missing');
-          if (e.parts && Object.keys(e.parts).length && !find(id + '.' + bv + '.parts.png')) bad.push(id + ': ' + id + '.' + bv + '.parts.png is missing');
-        });
-        const s = v.split('.'), tries = [v]; while (s.length > 1) { s.pop(); tries.push(s.join('.')); }
-        if (!e.anchor || !tries.some(t => e.anchor[t]) && !(e.bodies || []).some(b => e.anchor[b + '.' + v])) bad.push(id + ': no anchor for ' + v);
+        const s = v.split('.'), tries = [v, 'style.' + v]; while (s.length > 1) { s.pop(); tries.push(s.join('.')); }
+        if (!e.anchor || !tries.some(t => e.anchor[t]) && !(e.bodies || []).some(b => e.anchor[b + '.' + v] || e.anchor[b + '.style.' + v])) bad.push(id + ': no anchor for ' + v);
       });
       if (e.kind === 'cloth' && !(e.bodies && e.bodies.length)) bad.push(id + ': clothes are drawn per body, but no bodies are listed');
-      if (!find(id + '.recipe.md')) bad.push(id + ': no recipe (' + id + '.recipe.md)');
+      if (!find(id + '.recipe.md') && !find((e.file || id) + '.recipe.md')) bad.push(id + ': no recipe (' + id + '.recipe.md)');
       Object.keys(e.parts || {}).forEach(col => { if (!/^#(ff0000|00ff00|0000ff|ffff00|ff00ff|00ffff|000000)$/i.test(col)) bad.push(id + ': part map color ' + col + ' is not in the key'); });
-      if (e.kind === 'piece') { const v = e.views || []; const two = v.indexOf('front') >= 0 && v.indexOf('back') >= 0, four = two && v.indexOf('right') >= 0 && v.indexOf('left') >= 0; if (!two) bad.push(id + ': a turning piece needs front and back (or all four)'); if (v.indexOf('right') >= 0 !== v.indexOf('left') >= 0) bad.push(id + ': right and left come together'); void four; }
+      if (e.kind === 'piece' && !(e.views || []).every(v => v === 'one')) { const v = e.views || []; const two = v.indexOf('front') >= 0 && v.indexOf('back') >= 0, four = two && v.indexOf('right') >= 0 && v.indexOf('left') >= 0; if (!two) bad.push(id + ': a turning piece needs front and back (or all four)'); if (v.indexOf('right') >= 0 !== v.indexOf('left') >= 0) bad.push(id + ': right and left come together'); void four; }
     });
     // the recipes never hold the PixelLab key (studio-bible/pc-games.md)
     folders.forEach(f => fs.readdirSync(path.join(ART, f)).filter(n => n.endsWith('.md')).forEach(n => { if (/(pixellab|api)[_ -]?(key|token)\s*[:=]\s*\S{12,}/i.test(fs.readFileSync(path.join(ART, f, n), 'utf8'))) bad.push(f + '/' + n + ' looks like it holds a key'); }));
@@ -173,8 +175,11 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
   };
 
   // ---------- 1b, 2, 3. the art list in the game, recolor, people ----------
-  {
-    const { ctx, page, errors } = await open('');
+  // Twice: the pictures switched on (SS.ART_ON) must pass; then every delivered picture (?art=all) is checked the same way
+  // and its problems listed as the work still to do before its batch can go on (they don't fail the check).
+  for (const preview of [false, true]) {
+    const { ctx, page, errors } = await open(preview ? '?art=all' : '');
+    const report2 = preview ? (name, bad) => { console.log(`${bad.length ? 'todo' : 'ok  '} delivered, not switched on yet: ${name}`); bad.forEach(p => console.log('     - ' + p)); } : report;
     await page.evaluate(HELPERS);
     const r = await page.evaluate(RECOLOR_SRC => {
       const RECOLOR = eval('(' + RECOLOR_SRC + ')');
@@ -209,7 +214,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         if (!exists(id, e)) out.list.push(id + ': no ' + e.kind + ' with this id in the game');
         const ok = partsFor(id, e);
         if (ok) Object.values(e.parts || {}).forEach(p => { if (p !== 'fixed' && ok.indexOf(p) < 0) out.list.push(id + ': part "' + p + '" is not one the game uses for it (' + ok.join(', ') + ')'); });
-        A.keys(id, e).map(k => k.slice(id.length + 1)).forEach(v => {
+        A.keys(id, e, /^(body|head|hair|cloth|pose)$/.test(e.kind) ? ['style'] : null).map(k => k.slice(id.length + 1)).forEach(v => {
           if (!A.img[id + '.' + v]) { out.list.push(id + ': ' + v + ' did not decode'); return; }
           const pm = A.img[id + '.' + v + '.parts']; if (!pm) return;
           const im = A.img[id + '.' + v];
@@ -243,12 +248,13 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         })));
         if (!bodies.length) out.info.push(id + ': no body has pictures yet, so it is not stacked');
       });
+      out.n = A.ids().length;
       if (A.ids().some(id => /^(body|head|hair|cloth)$/.test(A.list[id].kind)) && !SS.artPersonOverlay) out.info.push('people pictures are listed, but the code face and print overlay is not built yet: people still draw in code');
       return out;
     }, RECOLOR.toString());
-    report(`art list in the game: ids exist, part names, part maps match their pictures (${ids.length} entries)`, r.list.concat(errors));
-    report('recolor: swatches, paint, patterns, 4 turns, props on and off, the 10% size rule (every converted piece)', r.recolor);
-    report('people: every converted layer, every view, both sizes, skins, hair shades and highlights', r.people);
+    report2(`art list in the game: ids exist, part names, part maps match their pictures (${r.n} entries)`, r.list.concat(errors));
+    report2('recolor: swatches, paint, patterns, 4 turns, props on and off, the 10% size rule (every converted piece)', r.recolor);
+    report2('people: every converted layer, every view, both sizes, skins, hair shades and highlights', r.people);
     r.info.forEach(s => console.log('     (' + s + ')'));
     await ctx.close();
   }

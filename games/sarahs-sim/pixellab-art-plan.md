@@ -27,7 +27,7 @@ The game is about customizing, so the art must bend to every choice. Three rules
 | Stacking small things, sitting, cats napping on pieces | Stack spots, seat heights and nap spots are re-measured on the new art (Developer) | Low |
 | Moving pieces (21: lamps, plants, steam, fire, TV, records, tree lights) | One picture plus code effects. TV on, fire lit and the record player get one extra lit picture each | Low |
 | Day and night light, lamps, lit windows | Code light over the art, as today. Prompts keep light from the upper left | Low |
-| Sizes and the tile grid | Generated at the game's own size (tile 22 × 11, wall 46 tall, map people 20 × 40, Style figure 52 × 124) or exactly 2× with the whole game doubled. One choice for every batch | **High until decided:** furniture tries are about 1.7× the code size and Sarah's turnaround is 80 × 160 |
+| Sizes and the tile grid | Settled Dec 6 (Keegan, PR #414): everything at the game's own size (tile 22 × 11, wall 46 tall, map people 22 × 44), except the dress-up (Style and Creator) people, who stay at the approved size of about 145 px tall on an 88 × 168 canvas | Low: map people at 22 × 44 came out clean |
 | Wall builder: any length, cut away, walls down, turning the home | Wallpapers and walls are flat, seamless textures (11 px per tile) the code slants onto each wall and crops for cut-away. Wall tops and corners stay code | Medium: textures must tile without seams |
 | Wallpaper tool, 9 kinds; floor tool, 10 kinds; all recolorable | Each kind generated once in neutral. Two-color papers (stripes, dots, gingham, floral) come as a two-part mask so both colors stay paintable | Low |
 | Doors (6) and windows (6) snap to walls, 1 or 2 tiles wide, either side | One drawing each, mirrored for the other wall direction; window glow is code | Low |
@@ -145,7 +145,64 @@ Status: **Approved** (Keegan said yes), **In progress** (tries made, waiting on 
 | Menus, tray, top bar, 14 icons, buttons, words | Code draws the UI (bible, Art made with PixelLab) | Stays code | 0 |
 | **Total** | | | **about 790** (about 510 with sheets) |
 
+## PixelLab tools worth using (checked Dec 6)
+
+From PixelLab's own tool list (pixellab.ai/llms.txt and api.pixellab.ai/mcp/docs). Costs marked "?" aren't published; each of those tools takes `estimate=true` for a free quote, so check before a batch.
+
+| Tool | What it does for us | Use it for | Saves |
+| --- | --- | --- | --- |
+| **Character equipment** (experimental): `create_character_state(paperdoll_base=true)`, `make_item`, `take_apart`, `fit_hair`, `recolour` | A bare body (underwear, barefoot, bald) plus clothing and hair items in slots (head, hair, top, bottoms, shoes and more), each drawn on every turn at once. `take_apart` splits a dressed character into a base and items. `fit_hair` redraws hair under a hat. Recolour and rename are free | Body bases (one charge for all turns: 10 up to 84 px, 15 to 112, 25 above). Sarah's and Keegan's approved outfits taken apart into items. Every hairstyle and clothing piece as an item. Caps over hair | Free estimate (Dec 6): **7 gens per item, all turns** (on Sarah's 80 × 160 character). Two sizes per item (dress-up and map), so hair and clothes drop from about 4,700 to about 1,500 with redos |
+| **Animate character** (`animate_character`, with `directions`) | Moves on a character: template clips cost 1 gen per direction (up to about 92 px), custom skeleton poses 2 to 4 per direction. Cats are supported (`body_type="quadruped"`, cat). Pick only the directions we draw | Cat moves (walk, sit, loaf, nap, eat, play, flop). Walk steps and poses on the body bases, south and north only (the rest mirror) | Cats about 430 down to about 60. Poses about 530 down to about 300 |
+| **8-direction objects** (`create_8_direction_object`, `expand_object_to_8_directions`) | All turns of a piece in one charge (10 up to 84 px). Expand turns an approved one-direction piece into all turns | Furniture backs, and the lopsided pieces that need all 4 turns | Up to about 1,000 across the 100 floor pieces, if the backs hold up. Note: a reference image and a style image can't be used together here, so pass the approved front as the reference |
+| **Object states** (`create_object_state`) | A changed copy of a piece ("lit", "taller") grouped with it, 10 per state for every direction | The TV on, the fire lit, plant growth stages | About the same gens, but each state matches its piece exactly |
+| **Palette** (`palette`, `max_colors` on most tools) | Holds a try to a set of colors | Keep every try in the game's palette and neutral range, so less clean-up | Time |
+
+**Not worth it for us:** `dress_animation` (puts items onto a move). Dressing every outfit in every pose would bring back the combos that rule 2 avoids, so the code keeps coloring posed limbs from the outfit. It may still be worth it once, for Sarah's and Keegan's signature looks, if the free estimate is low. Isometric tiles (1 gen each) don't fit our flat, slanted wall and floor textures. There's no resize tool, so the map-size layers still need their own items.
+
+With these tools the whole redo drops by about 4,000 to 5,000 gens, so step 13 (the Creator) should fit before Dec 25. Already-approved layers (Sarah's Style base and starting outfits, PR #420) stay as they are; equipment is for new pieces, checked first on a paperdoll base of Sarah's character to be sure items line up with her approved layers.
+
+## More cuts (checked Dec 6)
+
+Keegan asked for more cuts, tested against PixelLab's own docs before adopting any. Forum and blog advice on PixelLab is thin; most of what turned up was one community toolkit's notes (pixellab-pip on GitHub), so each claim below was checked against PixelLab's tool guide.
+
+**Adopted**
+
+| Cut | What the docs say | Where it applies | Saves |
+| --- | --- | --- | --- |
+| **Many pieces in one call** (`create_1_direction_object` with `item_descriptions`) | One call costs 10 or 15 and returns a grid: 64 pieces at 42 px or less, 16 up to 85 px, 4 up to 170 px. Each slot can be a different piece; keep the good ones with `select_object_frames` | Small decor, props, holiday and craft pieces, wall art, rugs, garden plant stages, cooking ingredients and plated dishes, minigame props, and the front of most furniture | About 1,700: furniture fronts, plants, cooking and minigame props fall from about 3,000 to about 1,300, most of what's left being furniture backs. **Tested Dec 6 (furniture thread): it works.** With 4 approved pieces as style images at 24 × 24 and 8 item descriptions, one call returned 64 distinct, on-style slots for about 30 gens (the extras are usable matching pieces); a 72 px style image gives 16 slots for about 10. The whole Christmas set cost about 40 (PR #424). Write "light grey" on the part that should recolor, so the part map comes free. Results need a small trim to fit the game's bounds |
+| **Pick the cheap size band** | The one-direction object price isn't steady: 43 to 64 px costs 10 but 33 to 42 costs 15; 86 to 128 costs 10 but 65 to 85 costs 15 | Pad a 40 px canvas to 43, or an 80 px one to 86, when the candidate count is still enough | 5 per call |
+| **Backs only where seen** | Expand to 8 turns costs 10 to 25 per piece | Only floor pieces that turn need a back (100). Wall art, rugs, small decor and symmetric pieces never do | Already in the plan; keep to it |
+| **Doors and windows in code** (if Keegan picks it) | PixelLab won't go under 16 px | Doors and windows | About 140 |
+| **Batch the clean-up** | `reduce_colors` takes every frame or turn in one call, so they share one palette | Animations and turnarounds | Time, and matching colors |
+
+**Rejected, and why**
+
+- **Standard character maker at 1 gen:** real and cheap, but it's the older model with a different look from the approved Sarah, so it would break the matched style.
+- **Pixen edit at 1 gen:** only a community claim; PixelLab's guide doesn't confirm the price. Try it only if a free quote shows it.
+- **Several things in one ordinary image prompt** (the plan's earlier sheet idea): not guaranteed to come back as separate pieces. The object grid above does the same job officially.
+- **Reusing a seed to keep pieces alike:** the community notes say it's no guarantee. Seeds stay for remaking a piece exactly.
+- **Fewer Creator face shapes or poses:** that would drop a feature, which Keegan ruled out.
+
+## Best practices (from PixelLab's docs, Dec 6)
+
+Every art thread follows these, to get the most out of each generation.
+
+1. **Quote before you spend.** Use `estimate=true` (equipment, states, animation) and the free Pro Flash cost and capability checks before any batch.
+2. **Cheapest tool for the job.** Items 7 per piece (all turns); template animation 1 per direction; Pro Flash inpaint 5 up to 96 px (inpaint v3 is 10); 8-direction objects and character states 10 up to 84 px.
+3. **Stay under the price steps.** Prices jump at 84 and 112 px (characters, objects), 96 and 208 px (Pro Flash) and 256 px (inpaint, priced by the whole canvas, not the mask, so crop the canvas to the area plus a little context). Non-square canvases are priced by shape: keep them wide, not tall, where it fits. At 64 px or less, a try set gives 16 tries.
+4. **Chain the references.** The approved PixelLab art is the reference; once a try is good, it becomes the reference for the next ones. Several style images that share the look beat one. Never use old code art as a style image.
+5. **Write prompts the way the model reads them.** Describe the subject in detail, keep action words simple ("walk", "sit"), use edit verbs (change, add, remove, replace), and use the negative description to block props, text and clutter. Say the view in words ("seen from the front, three-quarter top-down"), because the view settings are weak. Keep "comfy, cozy, cute" and "light neutral colors" in every piece prompt.
+6. **Seeds and recipes.** Save the seed in each recipe so a piece can be remade exactly; run different seeds side by side, up to 20 jobs at once.
+7. **Clean masks and layers.** Masks match the image size exactly and are pure black and white. Pro Flash inpaint can return only the new pixels on a transparent canvas, which is a ready-made layer. Use `context_image` to show the room around a piece.
+8. **Transparency.** Leave `no_background` unset to follow the input; set it off for walls and facades (it erased the bricks once).
+9. **Palette.** Pass the game palette (`palette`, `max_colors`) where a tool takes it (inpaint doesn't), and reduce colors after.
+10. **Animate small first.** Find a good pose with 2 frames, then fill in. Keep the head fixed ("always") so faces stay the same.
+11. **Fix, don't restart.** Make a rough fix by hand, then regenerate from it as the starting image, raising its strength as it gets close. Show one best pick when tries look alike.
+12. **Send images by link.** Use an image URL instead of pasted base64 for anything bigger than a tiny sprite, because base64 gets cut off.
+
 ## Saving generations
+
+- **Tiny pieces (found Dec 6):** PixelLab won't make a canvas smaller than 16 px on a side, and 16 px tries shrunk down come out blurry. The doors (leaf about 7 px wide) and windows (about 9 px a tile) hit this, so Keegan is choosing between softened code doors and windows (0 gens, saves about 140) and shrunk PixelLab art. Anything else under 16 px gets the same choice: small props like mugs and candles, glasses and hoops at map size, a seed or sprout. Several tiny things on one 16 px or larger canvas may work; otherwise they stay code, restyled to match.
 
 - **Small-piece sheets:** at 64 px or less, ask for four small things on one canvas (four mugs-and-candles-sized props, or one plant's stages, or four ingredients). One try set then makes four pieces. Test it once before relying on it.
 - **Fix, don't redo:** use inpaint on the part that's wrong instead of a whole new try set.
@@ -189,6 +246,6 @@ Steps 1 to 10 should land before Dec 25 if the small-piece sheets work. If redos
 
 ## Where the running threads should change course
 
-- **People:** the approved turnarounds of Sarah and Keegan are whole dressed characters. Keep them as the likeness and style reference, then make the layers from them: a body base with neutral skin and a plain underlayer, a blank face, then each hair and clothing piece in a neutral color, drawn onto that body. Only 3 Style views and 2 map views are used, at 52 × 124 and 20 × 40 (22 × 44 for Keegan), not 80 × 160, unless the game is doubled.
-- **Furniture:** generate each piece in a light neutral color with no props, draw its back as well as its front, and generate at the game's size (the tries are about 1.7× too big). Small pieces can share a sheet.
+- **People:** the approved turnarounds of Sarah and Keegan are whole dressed characters. Keep them as the likeness and style reference, then make the layers from them: a body base with neutral skin and a plain underlayer, a blank face, then each hair and clothing piece in a neutral color, drawn onto that body. Only 3 Style views and 2 map views are used: the Style views at the approved size (88 × 168 canvas), the map views at 22 × 44 (Keegan's size call, Dec 6).
+- **Furniture:** generate each piece in a light neutral color with no props, draw its back as well as its front, and generate at the game's own size (settled Dec 6). Small pieces can share a sheet.
 - **Walls and yard:** flat textures slanted by the game are right. Generate them in light neutral so the game can tint them, give two-color papers a two-part mask, and make each texture tile seamlessly at 11 px per tile.

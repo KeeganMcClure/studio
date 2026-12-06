@@ -1,1 +1,2437 @@
-{}
+{
+  "rose": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "base",
+      "#0000ff": "dot",
+      "#00ff00": "low",
+      "#000000": "fixed"
+    },
+    "repeat": [
+      88,
+      46
+    ],
+    "approved": "2026-12-06",
+    "note": "Wallpaper strip 88 x 46 (8 tiles of 11 px). Paper takes the paper's base color, rosebud petals its dot color, the panel wainscot its low color; chair rail, leaves and baseboard stay as drawn."
+  },
+  "sage": {
+    "kind": "texture",
+    "file": "rose",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "base",
+      "#0000ff": "dot",
+      "#00ff00": "low",
+      "#000000": "fixed"
+    },
+    "repeat": [
+      88,
+      46
+    ],
+    "approved": "2026-12-06",
+    "note": "Uses building/rose.one.png and its part map, recolored with this paper's colors from SS.PAPERS."
+  },
+  "honey": {
+    "kind": "texture",
+    "file": "rose",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "base",
+      "#0000ff": "dot",
+      "#00ff00": "low",
+      "#000000": "fixed"
+    },
+    "repeat": [
+      88,
+      46
+    ],
+    "approved": "2026-12-06",
+    "note": "Uses building/rose.one.png and its part map, recolored with this paper's colors from SS.PAPERS."
+  },
+  "cream": {
+    "kind": "texture",
+    "file": "rose",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "base",
+      "#0000ff": "dot",
+      "#00ff00": "low",
+      "#000000": "fixed"
+    },
+    "repeat": [
+      88,
+      46
+    ],
+    "approved": "2026-12-06",
+    "note": "Uses building/rose.one.png and its part map, recolored with this paper's colors from SS.PAPERS."
+  },
+  "blue": {
+    "kind": "texture",
+    "file": "rose",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "base",
+      "#0000ff": "dot",
+      "#00ff00": "low",
+      "#000000": "fixed"
+    },
+    "repeat": [
+      88,
+      46
+    ],
+    "approved": "2026-12-06",
+    "note": "Uses building/rose.one.png and its part map, recolored with this paper's colors from SS.PAPERS."
+  },
+  "lilac": {
+    "kind": "texture",
+    "file": "rose",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "base",
+      "#0000ff": "dot",
+      "#00ff00": "low",
+      "#000000": "fixed"
+    },
+    "repeat": [
+      88,
+      46
+    ],
+    "approved": "2026-12-06",
+    "note": "Uses building/rose.one.png and its part map, recolored with this paper's colors from SS.PAPERS."
+  },
+  "nina": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "repeat": [
+      88,
+      46
+    ],
+    "approved": "2026-12-06",
+    "note": "Nina's wallpaper, a named paper: drawn as is (no recolor), like SS.paperTexture('nina')."
+  },
+  "planks": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "floor"
+    },
+    "repeat": [
+      62,
+      62
+    ],
+    "texelsPerTile": 16,
+    "approved": "2026-12-06",
+    "note": "Seamless top-down floor, 62 x 62, laid at 16 texels per 22 x 11 tile; recolored by floorCol."
+  },
+  "check": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "floor"
+    },
+    "repeat": [
+      62,
+      62
+    ],
+    "texelsPerTile": 16,
+    "approved": "2026-12-06",
+    "note": "Seamless top-down floor, 62 x 62, laid at 16 texels per 22 x 11 tile; recolored by floorCol."
+  },
+  "tile": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "floor"
+    },
+    "repeat": [
+      62,
+      62
+    ],
+    "texelsPerTile": 16,
+    "approved": "2026-12-06",
+    "note": "Seamless top-down floor, 62 x 62, laid at 16 texels per 22 x 11 tile; recolored by floorCol."
+  },
+  "first-gift-box": {
+    "kind": "scene",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        80,
+        132
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "First-open gift layer on a shared 160 x 144 canvas. Anchor = bottom centre of the box, lines up with (W/2, by + bh) in title.js gift(). The lid and bow layers lift and fade like the code's lid and bow; the tag, TO SARAH, sparkle, snow and confetti stay code."
+  },
+  "first-gift-lid": {
+    "kind": "scene",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        80,
+        132
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "First-open gift layer on a shared 160 x 144 canvas. Anchor = bottom centre of the box, lines up with (W/2, by + bh) in title.js gift(). The lid and bow layers lift and fade like the code's lid and bow; the tag, TO SARAH, sparkle, snow and confetti stay code."
+  },
+  "first-gift-bow": {
+    "kind": "scene",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        80,
+        132
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "First-open gift layer on a shared 160 x 144 canvas. Anchor = bottom centre of the box, lines up with (W/2, by + bh) in title.js gift(). The lid and bow layers lift and fade like the code's lid and bow; the tag, TO SARAH, sparkle, snow and confetti stay code."
+  },
+  "ground-lawn": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "repeat": [
+      56,
+      56
+    ],
+    "texelsPerTile": 16,
+    "approved": "2026-12-06",
+    "note": "Yard ground kind 'lawn' (SS.GROUND_KINDS), seamless top-down, laid at 16 texels per tile; not recolored. Prefixed 'ground-' because 'brick' is also a paper kind."
+  },
+  "ground-stones": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "repeat": [
+      58,
+      58
+    ],
+    "texelsPerTile": 16,
+    "approved": "2026-12-06",
+    "note": "Yard ground kind 'stones' (SS.GROUND_KINDS), seamless top-down, laid at 16 texels per tile; not recolored. Prefixed 'ground-' because 'brick' is also a paper kind."
+  },
+  "ground-brick": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "repeat": [
+      62,
+      62
+    ],
+    "texelsPerTile": 16,
+    "approved": "2026-12-06",
+    "note": "Yard ground kind 'brick' (SS.GROUND_KINDS), seamless top-down, laid at 16 texels per tile; not recolored. Prefixed 'ground-' because 'brick' is also a paper kind."
+  },
+  "ground-deck": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "repeat": [
+      62,
+      62
+    ],
+    "texelsPerTile": 16,
+    "approved": "2026-12-06",
+    "note": "Yard ground kind 'deck' (SS.GROUND_KINDS), seamless top-down, laid at 16 texels per tile; not recolored. Prefixed 'ground-' because 'brick' is also a paper kind."
+  },
+  "door-wood": {
+    "kind": "door",
+    "views": [
+      "front"
+    ],
+    "anchor": {
+      "front": [
+        0,
+        33
+      ]
+    },
+    "parts": {
+      "#ff0000": "col",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Door leaf for style 'wood', 9 x 34 on the wall face, bottom-left at the leaf's .18 point (scene.js drawDoor). Mirrored for the other wall direction. 'col' takes the door color (D.col; the front door's green #3d6b5c works the same way). The cream frame, wreath and arched glass stay code."
+  },
+  "window-sash": {
+    "kind": "window",
+    "views": [
+      "front"
+    ],
+    "anchor": {
+      "front": [
+        0,
+        27
+      ]
+    },
+    "parts": {
+      "#ff0000": "frame"
+    },
+    "approved": "2026-12-06",
+    "note": "One tile of a sash window, 11 x 28, repeated per tile along the window; bottom = sill at b0 - 3. Glass is transparent so the code's sky, rooftops, snow and glow show through. 'frame' takes w.col (default #fff1e2)."
+  },
+  "window-seat": {
+    "kind": "window",
+    "file": "window-sash",
+    "views": [
+      "front"
+    ],
+    "anchor": {
+      "front": [
+        0,
+        27
+      ]
+    },
+    "parts": {
+      "#ff0000": "frame"
+    },
+    "approved": "2026-12-06",
+    "note": "Uses window-sash; the window seat's cushion stays code, as today."
+  },
+  "bath-mat": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        6,
+        -1
+      ]
+    },
+    "parts": {
+      "#ff0000": "fabric",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "bookshelf": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        1,
+        28
+      ],
+      "back": [
+        8,
+        26
+      ]
+    },
+    "parts": {
+      "#ff0000": "wood",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "cat-bed": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        7,
+        3
+      ]
+    },
+    "parts": {
+      "#ff0000": "fabric",
+      "#00ff00": "cushion",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "cat-bowls": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        6,
+        -1
+      ]
+    },
+    "parts": {
+      "#ff0000": "bowls",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "cat-tree": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        8,
+        19
+      ],
+      "back": [
+        8,
+        18
+      ]
+    },
+    "parts": {
+      "#ff0000": "carpet",
+      "#00ff00": "post",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "curtains": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        4,
+        23
+      ]
+    },
+    "parts": {
+      "#ff0000": "fabric",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "desk-chair": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        8,
+        21
+      ],
+      "back": [
+        8,
+        18
+      ]
+    },
+    "parts": {
+      "#ff0000": "fabric",
+      "#00ff00": "metal",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "double-bed": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        34,
+        24
+      ],
+      "back": [
+        34,
+        13
+      ]
+    },
+    "parts": {
+      "#ff0000": "wood",
+      "#00ff00": "quilt",
+      "#0000ff": "sheets",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "easel": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        10,
+        23
+      ],
+      "back": [
+        8,
+        18
+      ]
+    },
+    "parts": {
+      "#ff0000": "wood",
+      "#00ff00": "canvas",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "floating-shelf": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        4,
+        3
+      ]
+    },
+    "parts": {
+      "#ff0000": "wood",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "floor-lamp": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        8,
+        31
+      ],
+      "back": [
+        7,
+        31
+      ]
+    },
+    "parts": {
+      "#ff0000": "shade",
+      "#00ff00": "pole",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "herb-pots": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        6,
+        4
+      ]
+    },
+    "parts": {
+      "#ff0000": "pots",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "kitchen-counter": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        10,
+        18
+      ],
+      "back": [
+        10,
+        18
+      ]
+    },
+    "parts": {
+      "#ff0000": "cabinet",
+      "#00ff00": "top",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "litter-box": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        8,
+        4
+      ]
+    },
+    "parts": {
+      "#ff0000": "box",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "monstera": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        22,
+        34
+      ]
+    },
+    "parts": {
+      "#ff0000": "pot",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "nightstand": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        8,
+        11
+      ],
+      "back": [
+        8,
+        12
+      ]
+    },
+    "parts": {
+      "#ff0000": "wood",
+      "#00ff00": "knob",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "record-player": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        8,
+        5
+      ],
+      "back": [
+        6,
+        6
+      ]
+    },
+    "parts": {
+      "#ff0000": "wood",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "round-dining-table": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        15,
+        10
+      ]
+    },
+    "parts": {
+      "#ff0000": "wood",
+      "#00ff00": "base",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "side-table": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        8,
+        8
+      ],
+      "back": [
+        8,
+        8
+      ]
+    },
+    "parts": {
+      "#ff0000": "wood",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "sink-cabinet": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        10,
+        22
+      ],
+      "back": [
+        10,
+        17
+      ]
+    },
+    "parts": {
+      "#ff0000": "cabinet",
+      "#00ff00": "top",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "snake-plant": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        9,
+        22
+      ]
+    },
+    "parts": {
+      "#ff0000": "pot",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "stove": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        12,
+        20
+      ],
+      "back": [
+        11,
+        19
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#00ff00": "top",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "table-lamp": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        4,
+        6
+      ],
+      "back": [
+        4,
+        6
+      ]
+    },
+    "parts": {
+      "#ff0000": "shade",
+      "#00ff00": "base",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "vase-of-flowers": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        4,
+        7
+      ]
+    },
+    "parts": {
+      "#ff0000": "vase",
+      "#00ff00": "flowers",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "wall-clock": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        10
+      ]
+    },
+    "parts": {
+      "#ff0000": "frame",
+      "#00ff00": "face",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "wool-rug": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        15,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "field",
+      "#00ff00": "border",
+      "#0000ff": "motif",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "cat-bowtie": {
+    "kind": "cat-extra",
+    "views": [
+      "one"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "anchor": {
+      "one": [
+        8,
+        11
+      ]
+    }
+  },
+  "cat-party-hat": {
+    "kind": "cat-extra",
+    "views": [
+      "one"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "anchor": {
+      "one": [
+        8,
+        14
+      ]
+    }
+  },
+  "cat-santa-hat": {
+    "kind": "cat-extra",
+    "views": [
+      "one"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "anchor": {
+      "one": [
+        7,
+        14
+      ]
+    }
+  },
+  "louie-box": {
+    "kind": "cat",
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "anchor": {
+      "front": [
+        10,
+        19
+      ]
+    },
+    "who": "louie"
+  },
+  "louie-curl": {
+    "kind": "cat",
+    "views": [
+      "top"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "anchor": {
+      "top": [
+        10,
+        18
+      ]
+    },
+    "who": "louie"
+  },
+  "louie-eat": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "anchor": {
+      "side": [
+        9,
+        20
+      ]
+    },
+    "frames": 5,
+    "loop": [
+      1,
+      4
+    ],
+    "who": "louie"
+  },
+  "louie-flop": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "anchor": {
+      "side": [
+        12,
+        16
+      ]
+    },
+    "who": "louie"
+  },
+  "louie-lick": {
+    "kind": "cat",
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "anchor": {
+      "front": [
+        11,
+        21
+      ]
+    },
+    "frames": 5,
+    "loop": [
+      1,
+      4
+    ],
+    "who": "louie"
+  },
+  "louie-loaf": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "anchor": {
+      "side": [
+        10,
+        18
+      ]
+    },
+    "who": "louie"
+  },
+  "louie-party-loaf": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "anchor": {
+      "side": [
+        10,
+        18
+      ]
+    },
+    "who": "louie"
+  },
+  "louie-party-sit": {
+    "kind": "cat",
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "anchor": {
+      "front": [
+        11,
+        19
+      ]
+    },
+    "who": "louie"
+  },
+  "louie-party-sitside": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "anchor": {
+      "side": [
+        8,
+        21
+      ]
+    },
+    "who": "louie"
+  },
+  "louie-party-walk": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "anchor": {
+      "side": [
+        9,
+        20
+      ]
+    },
+    "frames": 5,
+    "loop": [
+      1,
+      4
+    ],
+    "who": "louie"
+  },
+  "louie-play": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "anchor": {
+      "side": [
+        7,
+        21
+      ]
+    },
+    "frames": 5,
+    "loop": [
+      1,
+      4
+    ],
+    "who": "louie"
+  },
+  "louie-santa-loaf": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "anchor": {
+      "side": [
+        9,
+        16
+      ]
+    },
+    "who": "louie"
+  },
+  "louie-santa-sit": {
+    "kind": "cat",
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "anchor": {
+      "front": [
+        11,
+        20
+      ]
+    },
+    "who": "louie"
+  },
+  "louie-santa-sitside": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "anchor": {
+      "side": [
+        8,
+        20
+      ]
+    },
+    "who": "louie"
+  },
+  "louie-santa-walk": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "anchor": {
+      "side": [
+        10,
+        20
+      ]
+    },
+    "frames": 5,
+    "loop": [
+      1,
+      4
+    ],
+    "who": "louie"
+  },
+  "louie-sit": {
+    "kind": "cat",
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "anchor": {
+      "front": [
+        11,
+        20
+      ]
+    },
+    "who": "louie"
+  },
+  "louie-sitside": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "anchor": {
+      "side": [
+        10,
+        19
+      ]
+    },
+    "who": "louie"
+  },
+  "louie-walk": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "anchor": {
+      "side": [
+        10,
+        21
+      ]
+    },
+    "frames": 5,
+    "loop": [
+      1,
+      4
+    ],
+    "who": "louie"
+  },
+  "ralph-bow-loaf": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "anchor": {
+      "side": [
+        12,
+        20
+      ]
+    },
+    "who": "ralph"
+  },
+  "ralph-bow-sit": {
+    "kind": "cat",
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "anchor": {
+      "front": [
+        10,
+        24
+      ]
+    },
+    "who": "ralph"
+  },
+  "ralph-bow-sitside": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "anchor": {
+      "side": [
+        10,
+        24
+      ]
+    },
+    "who": "ralph"
+  },
+  "ralph-bow-walk": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "anchor": {
+      "side": [
+        12,
+        22
+      ]
+    },
+    "frames": 5,
+    "loop": [
+      1,
+      4
+    ],
+    "who": "ralph"
+  },
+  "ralph-box": {
+    "kind": "cat",
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "anchor": {
+      "front": [
+        14,
+        20
+      ]
+    },
+    "who": "ralph"
+  },
+  "ralph-curl": {
+    "kind": "cat",
+    "views": [
+      "top"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "anchor": {
+      "top": [
+        14,
+        22
+      ]
+    },
+    "who": "ralph"
+  },
+  "ralph-eat": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "anchor": {
+      "side": [
+        12,
+        21
+      ]
+    },
+    "frames": 5,
+    "loop": [
+      1,
+      4
+    ],
+    "who": "ralph"
+  },
+  "ralph-flop": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "anchor": {
+      "side": [
+        11,
+        21
+      ]
+    },
+    "frames": 5,
+    "loop": [
+      1,
+      4
+    ],
+    "who": "ralph"
+  },
+  "ralph-lick": {
+    "kind": "cat",
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "anchor": {
+      "front": [
+        11,
+        24
+      ]
+    },
+    "frames": 5,
+    "loop": [
+      1,
+      4
+    ],
+    "who": "ralph"
+  },
+  "ralph-loaf": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "anchor": {
+      "side": [
+        12,
+        20
+      ]
+    },
+    "who": "ralph"
+  },
+  "ralph-party-loaf": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "anchor": {
+      "side": [
+        12,
+        20
+      ]
+    },
+    "who": "ralph"
+  },
+  "ralph-party-sit": {
+    "kind": "cat",
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "anchor": {
+      "front": [
+        11,
+        24
+      ]
+    },
+    "who": "ralph"
+  },
+  "ralph-party-sitside": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "anchor": {
+      "side": [
+        11,
+        23
+      ]
+    },
+    "who": "ralph"
+  },
+  "ralph-party-walk": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "anchor": {
+      "side": [
+        12,
+        22
+      ]
+    },
+    "frames": 5,
+    "loop": [
+      1,
+      4
+    ],
+    "who": "ralph"
+  },
+  "ralph-play": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "anchor": {
+      "side": [
+        10,
+        24
+      ]
+    },
+    "who": "ralph"
+  },
+  "ralph-santa-loaf": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "anchor": {
+      "side": [
+        12,
+        20
+      ]
+    },
+    "who": "ralph"
+  },
+  "ralph-santa-sit": {
+    "kind": "cat",
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "anchor": {
+      "front": [
+        12,
+        24
+      ]
+    },
+    "who": "ralph"
+  },
+  "ralph-santa-sitside": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "anchor": {
+      "side": [
+        10,
+        23
+      ]
+    },
+    "who": "ralph"
+  },
+  "ralph-santa-walk": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "anchor": {
+      "side": [
+        12,
+        23
+      ]
+    },
+    "frames": 5,
+    "loop": [
+      1,
+      4
+    ],
+    "who": "ralph"
+  },
+  "ralph-sit": {
+    "kind": "cat",
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "anchor": {
+      "front": [
+        10,
+        24
+      ]
+    },
+    "who": "ralph"
+  },
+  "ralph-sitside": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "anchor": {
+      "side": [
+        12,
+        23
+      ]
+    },
+    "who": "ralph"
+  },
+  "ralph-walk": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "anchor": {
+      "side": [
+        12,
+        23
+      ]
+    },
+    "frames": 5,
+    "loop": [
+      1,
+      4
+    ],
+    "who": "ralph"
+  },
+  "sarah-body": {
+    "kind": "body",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "note": "Bare skin all over (Keegan, Dec 6), so crop tops, bikini tops and strapless dresses show skin. 88 x 168, feet on row 163.",
+    "approved": "2026-12-06"
+  },
+  "sarah-head": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "note": "Blank face; code draws eyes, nose, mouth and the rest. Face points not measured yet: Developer measures (spec 012, Who writes what).",
+    "approved": "2026-12-06"
+  },
+  "keegan-body": {
+    "kind": "body",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#00ff00": "hair",
+      "#000000": "fixed"
+    },
+    "note": "Bare skin. Green = his chest, belly and forearm hair, colored with his hair shade. His real tattoos (arms and legs only, none on chest, belly or back) are fixed pixels. Leg tattoo designs are placeholders until Keegan sends a photo.",
+    "approved": "2026-12-06"
+  },
+  "keegan-head": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "note": "Blank face; code draws the face. Face points not measured yet.",
+    "approved": "2026-12-06"
+  },
+  "pinned": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#00ff00": "hi",
+      "#000000": "fixed"
+    },
+    "note": "Sarah's pinned-up curls. Sarah's hair stays ginger (bible, People): the game keeps today's rule.",
+    "approved": "2026-12-06"
+  },
+  "buzz": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#00ff00": "hi",
+      "#000000": "fixed"
+    },
+    "note": "Keegan's buzz cut.",
+    "approved": "2026-12-06"
+  },
+  "keegan-beard": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#00ff00": "hi",
+      "#000000": "fixed"
+    },
+    "note": "Keegan's own beard (today drawn in code for Keegan). Front and side only: the back view shows no beard.",
+    "approved": "2026-12-06"
+  },
+  "underlayer-top": {
+    "kind": "cloth",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "underlayer",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Sarah's plain bra, the top half of the underlayer (spec 012, People, layer 3), drawn only where the game draws its underlayer today.",
+    "approved": "2026-12-06"
+  },
+  "underlayer-bottom": {
+    "kind": "cloth",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "underlayer",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah",
+      "keegan"
+    ],
+    "note": "Plain underwear, the bottom half of the underlayer: briefs on Sarah, boxers on Keegan. Drawn only where the game draws its underlayer today.",
+    "approved": "2026-12-06"
+  },
+  "orange-rocks-tee": {
+    "kind": "cloth",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#00ff00": "sleeves",
+      "#0000ff": "collar",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Drawn without letters: ORANGE ROCKS and AND SO DO I stay code prints. Print box not measured yet.",
+    "approved": "2026-12-06"
+  },
+  "green-flannel": {
+    "kind": "cloth",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "shirt",
+      "#00ff00": "sleeves",
+      "#0000ff": "tee",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "keegan"
+    ],
+    "note": "Tartan shirt over a white tee (the tee part shows at the front). Sleeves come out long, not rolled.",
+    "approved": "2026-12-06"
+  },
+  "straight-jeans": {
+    "kind": "cloth",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "denim",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah",
+      "keegan"
+    ],
+    "note": "No separate button part showed up in these pictures, so the jeans are one part (denim).",
+    "approved": "2026-12-06"
+  },
+  "tan-suede-boots": {
+    "kind": "cloth",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "boot",
+      "#00ff00": "sole",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "approved": "2026-12-06"
+  },
+  "canvas-high-tops": {
+    "kind": "cloth",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "canvas",
+      "#00ff00": "sole",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "keegan"
+    ],
+    "approved": "2026-12-06"
+  },
+  "title-street": {
+    "kind": "scene",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "fx": {
+      "one": [
+        {
+          "type": "lights",
+          "px": [
+            [
+              70,
+              99
+            ],
+            [
+              72,
+              99
+            ],
+            [
+              83,
+              99
+            ],
+            [
+              84,
+              99
+            ],
+            [
+              96,
+              99
+            ],
+            [
+              97,
+              99
+            ],
+            [
+              109,
+              99
+            ],
+            [
+              110,
+              99
+            ],
+            [
+              122,
+              99
+            ],
+            [
+              123,
+              99
+            ],
+            [
+              124,
+              99
+            ],
+            [
+              135,
+              99
+            ],
+            [
+              136,
+              99
+            ],
+            [
+              148,
+              99
+            ],
+            [
+              149,
+              99
+            ],
+            [
+              150,
+              99
+            ],
+            [
+              161,
+              99
+            ],
+            [
+              162,
+              99
+            ],
+            [
+              174,
+              99
+            ],
+            [
+              175,
+              99
+            ],
+            [
+              97,
+              100
+            ],
+            [
+              156,
+              100
+            ],
+            [
+              162,
+              100
+            ],
+            [
+              65,
+              101
+            ],
+            [
+              77,
+              101
+            ],
+            [
+              90,
+              101
+            ],
+            [
+              103,
+              101
+            ],
+            [
+              116,
+              101
+            ],
+            [
+              129,
+              101
+            ],
+            [
+              142,
+              101
+            ],
+            [
+              155,
+              101
+            ],
+            [
+              156,
+              101
+            ],
+            [
+              168,
+              101
+            ],
+            [
+              9,
+              103
+            ],
+            [
+              33,
+              103
+            ],
+            [
+              58,
+              103
+            ],
+            [
+              21,
+              104
+            ],
+            [
+              58,
+              104
+            ],
+            [
+              21,
+              105
+            ],
+            [
+              26,
+              105
+            ],
+            [
+              45,
+              105
+            ],
+            [
+              58,
+              105
+            ],
+            [
+              14,
+              106
+            ],
+            [
+              15,
+              106
+            ],
+            [
+              26,
+              106
+            ],
+            [
+              52,
+              106
+            ],
+            [
+              199,
+              109
+            ],
+            [
+              200,
+              109
+            ],
+            [
+              201,
+              109
+            ],
+            [
+              227,
+              109
+            ],
+            [
+              228,
+              109
+            ],
+            [
+              206,
+              110
+            ],
+            [
+              181,
+              111
+            ],
+            [
+              182,
+              111
+            ],
+            [
+              234,
+              111
+            ]
+          ]
+        }
+      ]
+    },
+    "approved": "2026-12-06",
+    "note": "Whole 240x360 title frame, drawn at (0,0). Rowhouse (with chimney), both neighbors, stoops, lamp post and sidewalk; sky is transparent. Code still draws the night sky, stars, moon, snow, rain, leaves, fireflies, chimney smoke and window glow behind/over it. The Christmas lights are baked in: fx.one lights.px lists the bulb pixels; the code blinks them by dimming those pixels in December and paints them the unlit garland green the rest of the year."
+  }
+}

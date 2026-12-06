@@ -10,7 +10,13 @@
 // the title's layers title-<layer>.
 (function () {
   var A = window.StudioArt;
-  StudioArt.load(window.SS_ART || null);
+  // The pictures switched on (spec 012, part G: a thing converts whole or not at all). The art threads deliver approved
+  // pictures into the pack; each batch is switched on here only once it draws every swatch, paint, pattern, turn and pose the
+  // code does and has passed the Part H checks. Until then it stays in the file unused. ?art=all in the address previews every
+  // delivered picture (for checking a batch before it goes on); ?art=code turns them all off.
+  SS.ART_ON = [];
+  var preview = typeof location !== 'undefined' && /[?&]art=all\b/.test(location.search);
+  StudioArt.load(window.SS_ART || null, { allow: preview ? '*' : SS.ART_ON });
   SS.ART = A;
   SS.artVersion = function () { return A.version; };
 
