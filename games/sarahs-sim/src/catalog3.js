@@ -406,6 +406,78 @@
       M.on(b, function (c) { if (!M.vis('+v')) return; var q = fq(M, .18, .82, 4, 47, .481); SS.poly(c, q, '#cfe1ec'); SS.clip(c, q, function () { line(c, SS.lerp(q[0], q[3], .25), SS.lerp(q[1], q[2], .6), 'rgba(255,255,255,.7)', 2); line(c, SS.lerp(q[0], q[3], .45), SS.lerp(q[1], q[2], .8), 'rgba(255,255,255,.5)'); }); });
       M.box(.45, .12, .1, .28, 30, 0, '#6b6470', { hi: false });   // the stand behind
     } });
+  // more of their real things (Keegan's and Sarah's photos, Dec 6, art-pending.json batches 3 and 4)
+  add({ id: 'gothic-mirror', name: 'Gothic mirror', tab: 'ours', w: 2, d: .15, kind: 'wall', mount: 10, h: 36, price: 0, use: 'wardrobe',
+    parts: [['frame', 'metal']],
+    swatches: [{ frame: '#a9a6b4' }, { frame: '#2f2228' }, { frame: '#e7bb4f' }, { frame: '#fff1e2' }, { frame: '#8e5a37' }],
+    draw: function (M) { // their wide gothic mirror: a tall frame with a pointed arch top (Keegan wants both mirrors, Dec 6)
+      var F = M.ramp('frame');
+      var b = M.box(.35, 0, 1.3, .06, 28, 0, 'frame');   // wider than one wall spot, so it takes two
+      M.on(b, function (c) {
+        var vv = .061, top = [M.p(.35, vv, 28), M.p(1.65, vv, 28), M.p(1, vv, 36)];
+        SS.poly(c, top, F[1]); c.strokeStyle = INK; c.beginPath(); c.moveTo(top[0][0], top[0][1]); c.lineTo(top[2][0], top[2][1]); c.lineTo(top[1][0], top[1][1]); c.stroke();
+        var q = fq(M, .5, 1.5, 3, 27, vv), arch = [M.p(.5, vv, 27), M.p(1.5, vv, 27), M.p(1, vv, 33)];
+        SS.poly(c, q, '#cfe1ec'); SS.poly(c, arch, '#cfe1ec');
+        SS.clip(c, q, function () { line(c, SS.lerp(q[0], q[3], .25), SS.lerp(q[1], q[2], .55), 'rgba(255,255,255,.7)', 2); });
+      });
+    } });
+  add({ id: 'egg-chair', name: 'Egg chair', tab: 'ours', w: 1, d: 1, kind: 'floor', h: 34, price: 0, use: 'chair', seat: 12, nap: true,
+    parts: [['wicker', 'wood'], ['cushion', 'fab']],
+    swatches: [{ wicker: '#d9a63a', cushion: '#a9c8e8' }, { wicker: '#cf9d68', cushion: '#fff1e2' }, { wicker: '#fff1e2', cushion: '#e46f8b' }, { wicker: '#55311d', cushion: '#9cc1b6' }, { wicker: '#2f2228', cushion: '#f6ead0' }],
+    draw: function (M) { // a woven wicker egg on four short legs, open at the front, with a deep cushion inside
+      M.eshadow(.5, .55, 10);
+      legs(M, .2, .2, .8, .8, .06, 6, 'wicker');
+      M.spr(.5, .5, 6, function (c, x, y) {
+        var W = M.ramp('wicker'), Cu = M.ramp('cushion'), cy = y - 14, open = M.vis('+v');   // the opening faces +v: seen at turns 0 and 3, like the picture's front
+        c.fillStyle = W[1]; c.beginPath(); c.ellipse(x, cy, 11, 14, 0, 0, 7); c.fill(); c.strokeStyle = INK; c.stroke();
+        for (var k = -10; k < 14; k += 3) R(c, x - 10, cy + k, 20, 1, 'rgba(140,90,20,.3)');   // the weave
+        if (open) {
+          c.fillStyle = W[2]; c.beginPath(); c.ellipse(x, cy + 1, 8, 10, 0, 0, 7); c.fill();
+          c.fillStyle = Cu[1]; c.beginPath(); c.ellipse(x, cy + 2, 7, 8, 0, 0, 7); c.fill();
+          R(c, x - 7, cy + 4, 14, 3, Cu[0]);   // the seat cushion's edge
+        }
+      }, [.3, 30]);
+    } });
+  add({ id: 'ring-lamp', name: 'Ring lamp', tab: 'ours', w: 1, d: 1, kind: 'small', h: 20, price: 0, lamp: true, use: 'lamp', moves: 'glow',
+    parts: [['shade', 'fab']], light: { u: .5, v: .5, h: 15, r: 36 },
+    swatches: [{ shade: '#d9d4cc' }, { shade: '#fff1e2' }, { shade: '#f3d38a' }, { shade: '#9cc1b6' }, { shade: '#f39bb0' }],
+    draw: function (M) { // a matte black donut ring base with a hole through it, under a plain drum shade
+      M.spr(.5, .5, 0, function (c, x, y) {
+        var S = M.ramp('shade'), on = M.inst && M.inst.lit;
+        c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); c.ellipse(x + 1, y, 5, 2, 0, 0, 7); c.fill();
+        c.fillStyle = '#2a2629'; c.beginPath(); c.ellipse(x, y - 5, 5, 5, 0, 0, 7); c.fill();
+        c.fillStyle = '#3d383c'; c.beginPath(); c.ellipse(x - 1, y - 6, 3, 3, 0, 0, 7); c.fill();
+        c.fillStyle = 'rgba(255,255,255,.75)'; c.beginPath(); c.ellipse(x, y - 5, 1.5, 1.5, 0, 0, 7); c.fill();   // the hole
+        R(c, x - 5, y - 19, 10, 8, on ? '#fde3a3' : S[1]); R(c, x - 5, y - 19, 3, 8, on ? '#fff3cf' : S[0]);
+        c.strokeStyle = INK; c.strokeRect(x - 5.5, y - 19.5, 11, 9);
+        if (on) glow(c, x, y - 12, 18, .35);
+      }, [.15, 20]);
+    } });
+  add({ id: 'pet-stairs', name: 'Pet stairs', tab: 'ours', w: 1, d: 1, kind: 'floor', h: 14, price: 0, nap: true, seat: 14,
+    parts: [['stairs', 'fab']],
+    swatches: [{ stairs: '#b9b8d6' }, { stairs: '#a9c8e8' }, { stairs: '#e6d3b0' }, { stairs: '#f39bb0' }, { stairs: '#9cc1b6' }],
+    draw: function (M) { // three carpeted steps up for the cats; Ralph and Louie nap on the top one
+      M.shadow(.1, .1, .8, .8);
+      M.box(.1, .1, .8, .28, 14, 0, 'stairs');   // the top step at the back, then down toward the front
+      M.box(.1, .38, .8, .26, 9, 0, 'stairs');
+      M.box(.1, .64, .8, .26, 4, 0, 'stairs');
+    } });
+  add({ id: 'crochet-bouquet', name: 'Crochet bouquet', tab: 'ours', w: 1, d: 1, kind: 'small', h: 16, price: 0,
+    parts: [['vase', 'plain']],
+    swatches: [{ vase: '#d9d4cc' }, { vase: '#fff1e2' }, { vase: '#9cc1b6' }, { vase: '#e46f8b' }, { vase: '#7d93c4' }],
+    draw: function (M) { // a ribbed pitcher of yarn flowers Keegan crocheted: a sunflower, daisies, lavender and pink pompoms
+      M.spr(.5, .5, 0, function (c, x, y) {
+        var V = M.ramp('vase');
+        c.fillStyle = 'rgba(90,45,40,.25)'; c.fillRect(x - 4, y, 9, 1);
+        R(c, x - 4, y - 8, 8, 8, V[1]); R(c, x - 4, y - 8, 2, 8, V[0]); R(c, x + 3, y - 8, 1, 8, V[2]);
+        for (var k = -2; k < 4; k += 2) R(c, x + k, y - 7, 1, 6, 'rgba(0,0,0,.08)');   // the ribs
+        R(c, x + 4, y - 7, 2, 1, V[2]); R(c, x + 5, y - 7, 1, 4, V[2]);                  // the handle
+        R(c, x - 1, y - 12, 1, 4, '#5f8a4a'); R(c, x + 2, y - 13, 1, 5, '#5f8a4a');
+        R(c, x - 4, y - 15, 5, 4, '#e7bb4f'); R(c, x - 2, y - 14, 1, 1, '#8e5a37');    // the sunflower
+        R(c, x + 2, y - 16, 1, 4, '#8d6fc0'); R(c, x + 3, y - 15, 1, 3, '#a98bd6');    // lavender
+        R(c, x + 3, y - 12, 2, 2, '#f39bb0'); R(c, x - 5, y - 10, 2, 2, '#fff6ea');    // a pompom, a daisy
+      }, [.15, 16]);
+    } });
   add({ id: 'macrame-hanging', name: 'Macramé hanging', tab: 'wall', w: 1, d: .1, kind: 'wall', mount: 18, h: 26, price: 60,
     parts: [['cord', 'plain'], ['rod', 'wood']], swatches: [{ cord: '#f6ead0', rod: '#8e5a37' }, { cord: '#f39bb0', rod: '#cf9d68' }, { cord: '#9cc1b6', rod: '#fff1e2' }, { cord: '#f3d38a', rod: '#55311d' }],
     draw: function (M) {

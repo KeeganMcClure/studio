@@ -182,7 +182,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     // their real things keep their own colors (Keegan, Dec 6), and each must stay one look
     const real = await page.evaluate(() => SS.CATALOG.filter(d => d.real).map(d => d.id + ':' + d.swatches.length + ':' + d.parts.length));
     real.forEach(r => { const [id, sw, parts] = r.split(':'); if (sw !== '1' || parts !== '0') bad.push(id + ' is one of their real things, so it keeps one look with nothing to paint'); });
-    const REAL = ['cat-tapestry', 'digital-piano', 'garden-gnome'];   // the tapestry, and from Dec 6's photos the piano and the gnome
+    const REAL = ['cat-tapestry', 'digital-piano', 'garden-gnome', 'fairy-stump', 'garden-goose'];   // the tapestry, and from Dec 6's photos the piano, the gnome, the fairy stump and the goose
     if (real.map(r => r.split(':')[0]).sort().join() !== REAL.slice().sort().join()) bad.push('real things with their own colors: ' + real.join(', ') + ' (only ' + REAL.join(', ') + ' so far)');
     Object.keys(want).forEach(t => { if (tabs[t] !== want[t]) bad.push(`the ${t} tab has ${tabs[t] || 0} pieces, the starting list has ${want[t]}`); });
     report('part F: the furnished Philly home on 3 floors, the cats and the two of them, everything reachable', bad.concat(errors));

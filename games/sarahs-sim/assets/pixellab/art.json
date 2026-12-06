@@ -10937,15 +10937,13 @@
     "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
   },
   "heart-garland": {
+    "shift": 1,
     "kind": "piece",
     "views": [
       "one"
     ],
     "anchor": {
-      "one": [
-        1,
-        0
-      ]
+      "one": [20, 0]
     },
     "parts": {
       "#ff0000": "hearts",
@@ -15179,5 +15177,160 @@
     },
     "note": "Blank face for body-kid-b (oval only; the 8 head shapes are adult-size). Code draws the face.",
     "approved": "2026-12-06"
+  },
+  "gothic-mirror": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        -1,
+        28
+      ]
+    },
+    "parts": {
+      "#ff0000": "frame",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "NEW wall piece (Keegan, Dec 6: keep both mirrors): their wide gothic mirror, 18x36; catalog entry added Dec 6 (wall, about 1 tile wide). Anchor borrowed from mirror; fitted Dec 6 against its code drawing at all 4 turns. It takes two wall spots in the game (18 px is wider than one)."
+  },
+  "egg-chair": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        12,
+        22
+      ],
+      "back": [
+        12,
+        22
+      ]
+    },
+    "parts": {
+      "#ff0000": "wicker",
+      "#00ff00": "cushion",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "NEW piece from the couple's photos (batch 3); catalog entry added Dec 6. Anchor borrowed from thrift-armchair; checked Dec 6: it sits right on its tile."
+  },
+  "fairy-stump": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        10,
+        10
+      ],
+      "back": [
+        10,
+        10
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "NEW piece from the couple's photos (batch 3); catalog entry added Dec 6. Anchor borrowed from garden-lantern; fitted Dec 6 against its code drawing at all 4 turns."
+  },
+  "ring-lamp": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        6,
+        11
+      ],
+      "back": [
+        6,
+        11
+      ]
+    },
+    "parts": {
+      "#ff0000": "shade",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "NEW piece from the couple's photos (batch 3); catalog entry added Dec 6. Anchor borrowed from table-lamp; checked Dec 6: it sits right on its tile."
+  },
+  "pet-stairs": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        9,
+        8
+      ],
+      "back": [
+        10,
+        8
+      ]
+    },
+    "parts": {
+      "#ff0000": "stairs",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "NEW piece from Sarah's photos (batch 4); catalog entry added Dec 6. Anchor borrowed from low-cabinet; fitted Dec 6 against its code drawing at all 4 turns."
+  },
+  "garden-goose": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        8,
+        13
+      ],
+      "back": [
+        7,
+        13
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "NEW piece from Sarah's photos (batch 4); catalog entry added Dec 6. Anchor borrowed from garden-gnome; checked Dec 6: it sits right on its tile."
+  },
+  "crochet-bouquet": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        6,
+        10
+      ],
+      "back": [
+        6,
+        10
+      ]
+    },
+    "parts": {
+      "#ff0000": "vase",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "NEW piece from Sarah's photos (batch 4); catalog entry added Dec 6. Anchor borrowed from vase-of-flowers; fitted Dec 6 against its code drawing at all 4 turns."
   }
 }
