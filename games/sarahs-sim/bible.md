@@ -58,6 +58,7 @@ In build priority order. Everything is aimed at Dec 25, 2026. Challenges mode is
 - [ ] More recipes: one more look at Keegan's Recipe Cards doc for dishes to add, before the cooking spec (Keegan, Nov 25).
 - [ ] Bong reference: Keegan sends a photo of his bong, drawn for the reference sheet with their other real things.
 - [ ] Real people: Keegan sends the list of friends and family to draw in as visitors, with a photo or a few notes on each. They join the reference sheet. (Nov 25: family listed in the private project files; friends and the photos or notes still to come.)
+- [ ] A real friend's story (Keegan, Dec 6): the Developer adds story rows for real people and the Curiosity cabinet set, from `specs/008-visitors-and-neighborhood.md` part D, with a placeholder friend in `private.example.js`. The real friend's row is in the private project files and goes in at the final build. The friend's figure comes from the people art.
 - [x] Neighbors: the made-up neighbor cast, each one's personality, and each visitor's short story and special set.
   Done Nov 25: four neighbors with stories, in Play, Visitors. Real people's stories wait on Keegan's list.
 - [x] Garden: the plant list, how long each takes to grow in real days, how plants change with the seasons, and the mow, weed and water minigames. Plus the house upkeep minigames.
@@ -74,6 +75,7 @@ In build priority order. Everything is aimed at Dec 25, 2026. Challenges mode is
   Done Nov 30: all 12 are in: Recent, Copy colors, Another one, the Storage tab, hold to grab, Move a group, Clear room, My colors, Redo, Find Sarah, the New things dot and Bigger text.
 - [x] How-to guide (Keegan, Dec 4): the Developer builds the Guide and first-time tips from `specs/011-guide-and-tips.md` and `mockups/guide-v1`, once the mockup is approved. See Guide.
   Done Dec 4: the Guide row, the contents with Try this next, all 16 pages with live pictures and Try it, and a first-time tip per screen with the TIPS switch, saved in `ss.guide`.
+- [ ] PixelLab redo (Keegan, Dec 5): every piece of art is redrawn with PixelLab and swapped in batch by batch, each batch approved by Keegan before the Developer builds it. See Art, Art made with PixelLab. Batches in order: 1 Sarah and Keegan (4 views, hair and outfits), 2 the cats and Biscuit, 3 the neighbors and Creator parts, 4 action poses, 5 furniture by catalog tab, 6 walls, floors, yard, street and title. The Developer switches the game to the pictures from `specs/012-pixellab-art-pipeline.md`, with code art kept for anything not yet drawn.
 - [ ] Challenges mode: the challenge list, rewards and its screen mockup (built last). (Nov 25: client briefs with a twist; draft list of 14 in Play, Challenges, for Keegan's review; mockup `challenges-v1` approved Nov 26.)
 
 ### Bugs
@@ -301,6 +303,7 @@ Sarah has a major green thumb and loves her back yard (Keegan, Nov 25).
 | Priya | ER nurse on night shifts, with a goofy rescue dog named Biscuit. Can never relax at home | 1. Biscuit gets loose and runs into Sarah's yard, gig: a dog bed. 2. Gig: off-duty clothes that aren't scrubs. 3. Gig: a calm corner for her morning wind-down after a night shift. 4. Asks for a whole calm bedroom and a reading nook | Bedroom and reading nook | Cozy calm: blackout curtains, a reading chair, a tea cart, a dog bed for Biscuit |
 
 - **After the story:** each neighbor keeps dropping by now and then with an ordinary gig, and comes to Sarah's holiday parties.
+- **Real friends with a story** (Keegan, Dec 6): a real friend can have a four-visit story too, written privately. The last visit is a bigger room gig at their place across town instead of a home on the block, and it ends with their special set. The first one's set is the **Curiosity cabinet**: a curio cabinet of specimen jars, a reading table with a star cloth and a deck of cards, a brass microscope and a moon-and-stars wall hanging. See `specs/008-visitors-and-neighborhood.md`, part D.
 - **Biscuit** is the first animal besides the cats, as a neighbor's dog that visits. He's never Sarah's to look after (Ideas inbox: other animals later).
 
 ### Romance
@@ -604,6 +607,19 @@ Set Nov 25 (Keegan). The studio rules in `studio-bible/saves.md` apply (autosave
 - **Base look** (approved Nov 25): `mockups/look-iso-v1` (drawing code in `look-iso-v1.js`). It sets the palette, the plank floor, striped wallpaper with a wainscot, the lamp glow, the cream tray with rose tabs and the top bar. The people and cats in it are stand-ins until the reference sheet.
 - All the studio Craft rules apply on top: lit, dressed and alive rooms, soft shadows under everything, dark outlines.
 - **Menu surface** (Keegan, Nov 25; `studio-bible/ui.md`, Each game has a menu surface): every menu is drawn on the cream card with a rose border and a stitched inner line, as on the title and in `mockups/start-menu-v1`. The picked row is solid rose with white text. Text uses the tray ink.
+
+### Art made with PixelLab
+
+Set Dec 5, 2026, after Keegan's PixelLab tests on Sarah and the three-seat sofa (`mockups/gift-life-sim` sheets in the Game Designer project) came out well above the code-drawn versions. Keegan chose to redo all of the game's art now, knowing it puts the Dec 25 date at risk.
+
+- **Same rules as a PC game:** PixelLab draws it, it's cleaned up, and each image is saved as a PNG in `assets/` with its recipe; code still draws the UI, text, light and effects; the key stays secret (`studio-bible/pc-games.md`, How PC art is made).
+- **Design from the approved art:** each request gives PixelLab the approved code-drawn piece as a design reference (who or what it is, colors, angle), not as a style image, because a style image makes it copy the old drawing. Once the first batch is approved, its PixelLab art becomes the style image for every later batch, so the whole game matches.
+- **Comfy and cute (Keegan, Dec 6):** everything should look comfy and cute, like a cozy home you want to sink into: soft rounded cushions and backs, plump fabric, warm wood. Not overly cartoony: keep the level of realism of the approved PixelLab tests. Nothing sleek, sharp or futuristic (the first sofa test's angular back read as futuristic and was redone). Each request's description says "comfy, cozy, cute".
+- **Same game, new pictures:** the view, sizes, light from the upper left, palette mood and every approved design stay as they are. Approved mockups are still the design source.
+- **People:** made with PixelLab's character maker so all four views match. Clothes and hair stay mix-and-match: each piece is its own layer on the body, so any outfit still works on anyone.
+- **Words on clothes** (like ORANGE ROCKS) are lettered by hand in the game's own letters after generation, so they stay readable.
+- **Paint mode and patterns keep working:** every piece and clothing item gets a part map beside it (one flat color per part, such as fabric, wood, cushion), so the game can still recolor a part or lay a pattern on it.
+- **Swap, don't break:** the code-drawn art stays in the game until its PixelLab batch is approved and built, so the game is always playable and can ship with any batch not yet done.
 
 ### Palette
 

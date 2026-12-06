@@ -1,0 +1,194 @@
+# Sarah's Sim: PixelLab art plan
+
+Written Dec 6, 2026 for the PixelLab redo (bible, Art made with PixelLab, and its To do item in PR #411). It lists every piece of art the game draws today, how each one is made in PixelLab without losing any feature, which batch it belongs to, where it stands, and roughly how many generations it costs.
+
+Counts come from the game code as built on Dec 6 (`src/`: `SS.CATALOG`, `SS.CLOTHES`, `SS.HAIRSTYLES`, the creator lists, `build.js`, `plants.js`, `chores.js`, `cooking.js`, `street.js`, `poses.js`), checked against the bible, specs 001 to 011 and the approved mockups.
+
+## The big idea: generate shapes, let the code do the colors
+
+The game is about customizing, so the art must bend to every choice. Three rules make that possible and keep the generation count sane.
+
+1. **Generate once, color in code.** Every piece is generated once, in a light, neutral color. The game turns that picture into a shade map (the light and dark, folds, grain and texture) and a part map (one flat color per part: fabric, cushion, wood, metal). At runtime the game colors each part with the chosen swatch or paint color and lays patterns inside a part, the same way it does today. So 257 pieces with 4 to 6 swatches each, 24 paint colors and 6 patterns cost 257 generations' worth, not thousands. The same goes for wallpapers, floors, skin tones (16), hair shades (16, plus highlights) and clothing colors.
+2. **Layers, never combos.** People are stacked layers: a body, a head, hair, then each clothing piece, each drawn to fit the same body in the same spot. 6 bodies, 24 hairstyles and 60 clothes are 90 sets of pictures. Whole combos would be millions.
+3. **Draw two views, mirror the rest.** The game already mirrors: furniture turns 4 ways, people walk 4 ways, the Style view spins 4 ways. A piece needs its front and its back drawn. The other two views are flips. Flat or face-on things (rugs, small decor, wall art) need one.
+
+**What never costs a generation:** colors, paint, patterns, tee prints (lettered in code), face features and their sliders, freckles, makeup, blush, tattoos, piercings, birthmarks, light, glow, shadows, steam, flicker, sway, snow and rain, the night sky, every menu, icon and word on screen, memory book snapshots, camera photos and catalog thumbnails (all drawn live from the new art).
+
+## Feature check: nothing the game does today is lost
+
+| Feature today | How it keeps working with PixelLab art | Risk |
+| --- | --- | --- |
+| Swatches (4 to 6 per piece) | Shade map plus part map, colored by the code | Low. Parts that must not recolor (glass, leaves, books, metal) are marked fixed in the part map |
+| Paint mode, any of 24 colors per part | Same part map | Low |
+| Patterns (plain, stripes, plaid, floral, leopard, dots) on furniture and clothes | The code lays the pattern inside the part and darkens it with the shade map, so folds still show | Low |
+| Fabric texture under any color | It lives in the shade map | Low |
+| Props on or off (mugs, books, pillows, throws) | Pieces are generated empty; props are their own small pieces the code places on the piece's spots | Medium: PixelLab likes to add props, so prompts say "empty" |
+| Furniture turns 4 ways | Front and back drawn, the other two mirrored. About 10 lopsided pieces (corner counter, breakfast nook, kitchenette, bunk bed, daybeds) need all 4 | Medium: the furniture thread is drawing fronts only so far |
+| Stacking small things, sitting, cats napping on pieces | Stack spots, seat heights and nap spots are re-measured on the new art (Developer) | Low |
+| Moving pieces (21: lamps, plants, steam, fire, TV, records, tree lights) | One picture plus code effects. TV on, fire lit and the record player get one extra lit picture each | Low |
+| Day and night light, lamps, lit windows | Code light over the art, as today. Prompts keep light from the upper left | Low |
+| Sizes and the tile grid | Generated at the game's own size (tile 22 × 11, wall 46 tall, map people 20 × 40, Style figure 52 × 124) or exactly 2× with the whole game doubled. One choice for every batch | **High until decided:** furniture tries are about 1.7× the code size and Sarah's turnaround is 80 × 160 |
+| Wall builder: any length, cut away, walls down, turning the home | Wallpapers and walls are flat, seamless textures (11 px per tile) the code slants onto each wall and crops for cut-away. Wall tops and corners stay code | Medium: textures must tile without seams |
+| Wallpaper tool, 9 kinds; floor tool, 10 kinds; all recolorable | Each kind generated once in neutral. Two-color papers (stripes, dots, gingham, floral) come as a two-part mask so both colors stay paintable | Low |
+| Doors (6) and windows (6) snap to walls, 1 or 2 tiles wide, either side | One drawing each, mirrored for the other wall direction; window glow is code | Low |
+| Stairs (straight, L-turn, spiral, ladder), stairwell, banister, dimmed floor below | Each kind drawn from 2 views; banister a repeating piece; dimming is code | Medium: the L-turn and spiral need all 4 turns |
+| Yard ground (7), paths, fences that join up, gate | Ground as tinted textures. Fences as a straight piece plus a post, joined by code | Medium: fence corners |
+| Plants: 27 kinds, 4 stages, droop when thirsty, snow in winter | Seed and sprout shared, growing and ready drawn per plant. Droop, sway and snow are code | Low |
+| Mix any hair, outfit and body on anyone | Layers on shared bodies (rule 2) | Medium: every layer must sit exactly on the body |
+| 16 skin tones, 16 hair shades plus highlights, Sarah always ginger | Tint from neutral shade maps; the ginger rule stays code | Low |
+| Caps and beanies over hair, Keegan's cap on or off | Hats are a layer over hair; the code hides the hair above the brim | Medium |
+| Coat over top, dress instead of top and bottoms | Layer order, as today | Low |
+| Style view spins 4 ways; map walking 4 ways with a 2-step walk | 3 Style views (front, side, back) and 2 map views (front, back) per layer; the rest mirrored. Walk steps are 2 pose pictures per body | Low |
+| Tee prints on front and back, ORANGE ROCKS | Code letters, as the bible already says | Low |
+| Creator ages (kid, teen, adult, elder) and builds (slim, broad, curvy, sturdy) | 6 bodies: 4 adult builds, kid and teen. Elder is an adult body with grey hair and lines (code). Clothes are drawn on 2 fit bodies (narrow, wide) and the code fits them to each build; kid and teen get them scaled | **Medium-high:** scaled clothes on kids may look soft. Fallback: a kid set later |
+| Height and build sliders | Small code stretch on top of the chosen body | Medium: only small amounts look right |
+| Face shapes (8) | 8 head shapes for the Style view; at map size the head is too small to differ, so one head | Low |
+| Eyes (10), noses (8), lips, brows and their sliders; blinks, grins | Stay code-drawn on a blank PixelLab face, so every slider still slides. Drawn to match the new style | Medium: must look of a piece with the PixelLab head |
+| Beards (short, full, sideburns, Keegan's) | Hair-style layers | Low |
+| Tattoos (8 designs, any spot and color), piercings, birthmarks, makeup, freckles, blush, dimples, lines | Code overlays, as today | Low |
+| Sitting (front, behind, low) and action poses (hug, kiss, eat, pet, treat, read, paint, snack, gift, bowl, litter, stir, type, game, sleep) | Each pose is drawn on the two main bodies (Sarah's and Keegan's) as limbs over the standing layers. The code colors the limbs from the outfit (sleeves, legs, skirt over knees, shoes), exactly as it does today, so any outfit works in any pose | Medium: Creator people of other builds borrow the nearest pose body |
+| Cats wander, nap anywhere, sit in boxes, knock things over, react, slow-blink; bowtie, party hats, tub edge | PixelLab character for each cat with its moves; accessories as layers; blink is code | Medium: PixelLab animation cost not yet measured |
+| Neighbors and Biscuit on the street and at parties; face boxes in chat | Each neighbor is a whole PixelLab character (their looks never change); face boxes are small busts | Low |
+| Memory book, camera, favorites, catalog cards with color dots | Drawn live from the new art | None |
+| Holidays, birthdays, anniversary, seasonal title and cover | Decor is catalog pieces; the title gets one small inpaint per season; the cover is a cleaned-up shrink of the title | Low |
+| Old saves | Pieces keep their ids and footprints, so saved homes load unchanged | Low, as long as footprints don't change |
+| Offline single-file game | PNGs are packed into the build | Low: watch the file size |
+
+## Everything that needs new art
+
+Status: **Approved** (Keegan said yes), **In progress** (tries made, waiting on a pick), **Not started**. Generations ("gens") are rough: one try set is 10 gens (4 tries up to 170 px, 16 tries at 64 px or less), an 8-turn character is 25, and each line adds about 20% for redos.
+
+### Batch 1: Sarah and Keegan
+
+| Art | Count | Status | Gens |
+| --- | --- | --- | --- |
+| Sarah's look (build D, ORANGE ROCKS turnaround) | 1 | Approved Dec 5: the likeness and style reference | done |
+| Keegan's turnaround | 1 | In progress (v1 posted; shorts, high-tops, nose stud missing) | done |
+| Body bases from those two (neutral skin, plain underlayer): curvy (Sarah), broad (Keegan), each at Style and map size | 2 bodies × 2 sizes | Not started | 120 |
+| Their heads with blank faces (features stay code) | 2 × 3 Style views | Not started | 70 |
+| Their hair: Sarah's pinned, bob, curls, ponytail; Keegan's buzz; Keegan's beard | 6 styles × 5 views | Not started | 360 |
+| Their ♥ clothes (from Keegan's photos), neutral with part maps | 34 pieces (23 garments × 5 views, 11 shoes and extras × 3 views) | Not started | 1,780 |
+| **Batch 1 total** | | | **about 2,330** |
+
+### Batch 2: the cats and Biscuit
+
+| Art | Count | Status | Gens |
+| --- | --- | --- | --- |
+| Louie and Ralph as characters | 2 | Not started | 60 |
+| Their moves: walk, sit, loaf, curled nap, eat, play, flop, sit in a box, tub edge | 9 each | Not started | 430 (guess until a test) |
+| Ralph's bowtie, party hats for both | 3 layers | Not started | 70 |
+| **Batch 2 total** (Biscuit moves to batch 3 with Priya) | | | **about 560** |
+
+### Batch 3: the neighbors and the Creator
+
+| Art | Count | Status | Gens |
+| --- | --- | --- | --- |
+| Dot, Marco, Jules, Theo, Priya, Biscuit as whole characters, with a walk | 6 | Not started | 230 |
+| Chat face boxes | 6 | Not started | 70 |
+| Creator bodies: slim and sturdy adults, kid, teen (plus Jules's bump if she uses layers) | 4 × 2 sizes | Not started | 240 |
+| Head shapes for the Style view | 8 × 3 views | Not started | 290 |
+| The other hairstyles and beards | 19 hair + 2 beards × 5 views | Not started | 1,260 |
+| The other clothes, neutral with part maps | 26 pieces (16 garments × 5 views, 10 shoes, extras and hats × 3 views) | Not started | 1,320 |
+| **Batch 3 total** | | | **about 3,410** |
+
+### Batch 4: action poses and sitting
+
+| Art | Count | Status | Gens |
+| --- | --- | --- | --- |
+| Pose limbs on Sarah's and Keegan's bodies: sit front, sit behind, low sit, sleep, kneel, hug near and far, kiss, read, paint, snack reach and eat, gift, bowl, litter, stir, type, game, walk steps; front and back where the bible asks | about 22 × 2 bodies | Not started | 530 |
+| **Batch 4 total** | | | **about 530** |
+
+### Batch 5: furniture and decor (the catalog, 257 pieces)
+
+| Tab | Pieces | Status | Gens |
+| --- | --- | --- | --- |
+| Seating | 16 | Sofa approved Dec 6 (the furniture style); sheet of 16 waiting on Keegan | 380 |
+| Tables | 15 | In progress (tables sheet started) | 360 |
+| Beds | 8 | Not started | 190 |
+| Storage (kitchen and bath included) | 16 | Not started | 380 |
+| Lights | 9 | Not started | 140 |
+| Plants (indoor pieces) | 9 | Not started | 140 |
+| Rugs | 8 | Not started | 100 |
+| Wall (14 challenge ribbons are one ribbon with a number) | 37, so 24 to draw | Not started | 290 |
+| Decor | 36 | Not started | 330 |
+| Holiday (9 Christmas first) | 27 | Not started | 330 |
+| Ours: Sarah's 6 paintings and 16 seasonal crafts | 22 | Not started | 200 |
+| Plated meal and the Christmas gift | 2 | Not started | 30 |
+| Yard: beds 5, paths 2, fences 5, decor 10, greenhouse, shed, arbor | 25 | Not started | 400 |
+| Props as their own pieces (if a piece's props aren't already catalog pieces) | about 10 | Not started | 60 |
+| **Batch 5 total** | | | **about 3,300** (about 2,500 with the small-piece sheets below) |
+
+### Batch 6: building, yard ground, street and title
+
+| Art | Count | Status | Gens |
+| --- | --- | --- | --- |
+| Title rowhouse, both neighbors, chimney, sidewalk | 1 scene | Approved Dec 6 | done |
+| Wallpapers (paint, stripes, floral, dots, gingham, wainscot, brick, panel, Nina's) | 9 | In progress (rose paper and wainscot swatch v1) | 110 |
+| Floors (planks, oak, walnut, herringbone, check, hex, tile, carpet, cork, stone) | 10 | In progress (floor try 4 in swatch v1) | 120 |
+| Doors (wood, glass, dutch, arched, french, sliding) | 6 | Not started | 70 |
+| Windows (sash, tall, round, wide, bay, window seat) | 6 | Not started | 70 |
+| Stairs (straight, L-turn, spiral, ladder) plus banister | 4 kinds, about 10 drawings | Not started | 120 |
+| Yard ground (lawn, soil, stones, gravel, brick, patio, deck) | 7 | Not started | 80 |
+| Garden plants: 27 kinds × growing and ready, plus shared seed and sprout | 56 drawings | Not started | 670 (about 250 with sheets) |
+| Street: 4 neighbor homes, 3 empty lots, pocket park (bench, lamp, tree, fence), seasonal touches | about 18 | Not started | 220 |
+| Title seasons (spring, summer, fall, Christmas lights) and the 120 × 80 cover | 4 inpaints + 1 | Not started | 60 |
+| First-open gift (wrapped, ribbon pulled, open) | 3 | Not started | 40 |
+| **Batch 6 total** | | | **about 1,550** (about 1,150 with sheets) |
+
+### Not in any batch yet
+
+| Art | Count | Status | Gens |
+| --- | --- | --- | --- |
+| Chore minigames: lawn, sink, floor and laundry scenes; mower, weeds, watering can, rake and leaves, shovel and snow, dishes and sponge, vacuum, basket and clothes | about 8 scenes + 16 props | Not started | 290 |
+| Cooking: counter, stove and pan, cutting board, about 30 ingredients (raw and cooked), 9 plated dishes | about 42 | Not started | 500 (about 220 with sheets) |
+| Gig, memory book, note found, party, challenges board, guide | Built from other art plus code | No new art | 0 |
+| Menus, tray, top bar, 14 icons, buttons, words | Code draws the UI (bible, Art made with PixelLab) | Stays code | 0 |
+| **Total** | | | **about 790** (about 510 with sheets) |
+
+## Saving generations
+
+- **Small-piece sheets:** at 64 px or less, ask for four small things on one canvas (four mugs-and-candles-sized props, or one plant's stages, or four ingredients). One try set then makes four pieces. Test it once before relying on it.
+- **Fix, don't redo:** use inpaint on the part that's wrong instead of a whole new try set.
+- **One best pick:** when the tries look alike, keep the best and move on (Keegan, Dec 6).
+- **Map size from Style size (test first):** if a Style-size layer shrinks cleanly to map size with a little clean-up, the map views of hair and clothes cost nothing. That would save about 1,500. Try it on one outfit before counting on it.
+
+## Totals and the budget
+
+| | Gens |
+| --- | --- |
+| Everything, as listed | about 12,500 |
+| Everything, with sheets | about 11,000 |
+| Used so far (Dec 6, 5:47 AM UTC) | about 900 |
+| Left this month on Tier 3 | about 9,100 |
+
+Everything does not fit before the plan renews (about Jan 5, if it renews a month after the Dec 5 upgrade).
+
+## Work order (Keegan, Dec 6)
+
+Keegan's call: get as much done before Dec 25 as possible, in order of importance. The art threads work straight down this list, each taking the steps in its own area (people, cats, furniture, walls and yard), and keep going while generations last. Keep about **800 gens in reserve** for redos and fixes. Whatever isn't reached by Dec 25 keeps its code art (the bible's "swap, don't break" rule) and carries on in January. The batches above still say what each piece is; this list says when.
+
+| # | What | Thread | Gens | Running total (with ~900 used) |
+| --- | --- | --- | --- | --- |
+| 1 | What she sees on Christmas morning: the first-open gift, every piece in the Philly home, and its wallpapers, floors, doors and windows | Furniture, walls | 1,300 | 2,200 |
+| 2 | Sarah and Keegan: body bases, heads, the hair and outfits they start in, walk steps | People | 670 | 2,870 |
+| 3 | Louie and Ralph, with their moves | Cats | 560 | 3,430 |
+| 4 | Christmas: the 9 Christmas pieces, the Christmas pajamas, ugly sweater and Santa hat, the title's Christmas lights | Furniture, people, walls | 250 | 3,680 |
+| 5 | Everyday poses: sitting, sleeping, hug and kiss, eating, cat care, Keegan's idle life | People | 530 | 4,210 |
+| 6 | The rest of the indoor catalog (Christmas holiday pieces already done) | Furniture | 1,500 | 5,710 |
+| 7 | Sarah's other hairstyles and the rest of the ♥ clothes | People | 1,500 | 7,210 |
+| 8 | Yard and garden: ground, beds, fences, yard decor, greenhouse, the 27 plants | Walls and yard, furniture | 730 | 7,940 |
+| 9 | The rest of the building pieces: other papers, floors, doors, windows, stairs | Walls and yard | 250 | 8,190 |
+| 10 | The street: neighbor homes, lots, the park; Dot, Marco, Jules, Theo, Priya and Biscuit, with face boxes | Walls and yard, people | 520 | 8,710 |
+| | *Reserve for redos* | | 800 | 9,510 |
+| 11 | Cooking | Furniture | 220 | after renewal |
+| 12 | Chore minigames | Walls and yard | 290 | after renewal |
+| 13 | The Creator: other bodies, head shapes, the 19 other hairstyles and beards, the other 26 clothes | People | 3,410 | after renewal |
+| 14 | The other holidays, title seasons and the cover | Furniture, walls | 280 | after renewal |
+
+Steps 1 to 10 should land before Dec 25 if the small-piece sheets work. If redos run high, the line moves up the list; if gens are left, threads keep going into 11 and down. Creator people and anything after the line stay in code art until their step lands, so for a while they'll look different from Sarah and Keegan.
+
+## Where the running threads should change course
+
+- **People:** the approved turnarounds of Sarah and Keegan are whole dressed characters. Keep them as the likeness and style reference, then make the layers from them: a body base with neutral skin and a plain underlayer, a blank face, then each hair and clothing piece in a neutral color, drawn onto that body. Only 3 Style views and 2 map views are used, at 52 × 124 and 20 × 40 (22 × 44 for Keegan), not 80 × 160, unless the game is doubled.
+- **Furniture:** generate each piece in a light neutral color with no props, draw its back as well as its front, and generate at the game's size (the tries are about 1.7× too big). Small pieces can share a sheet.
+- **Walls and yard:** flat textures slanted by the game are right. Generate them in light neutral so the game can tint them, give two-color papers a two-part mask, and make each texture tile seamlessly at 11 px per tile.

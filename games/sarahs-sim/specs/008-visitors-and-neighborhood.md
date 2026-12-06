@@ -132,6 +132,24 @@ The four stories, their gigs, their homes and their sets are the bible's The blo
 - Sarah's mom is already part of idle life as the video call. *Claude default:* her mom can also visit in person.
 - **Names and chat lines are private.** They live in the private data (spec 007, Privacy), and the repo holds placeholders.
 
+**A real friend's story** (Keegan, Dec 6, 2026; the first one is a friend of theirs, written privately):
+
+- A real person's private row can carry a story. It plays like a neighbor's (part B): four visits, each a short chat and one story gig, in order.
+- Every story gig pays 250 coins in Life and nothing in Sandbox. Gigs are judged in hearts like any gig (spec 006, part F).
+- A real friend doesn't live on the block, so visit 4 is not a home redo. It's one bigger room gig in their own place across town, still at 250 coins. Their place doesn't appear on the street.
+- **Their set** unlocks in two steps, like a neighbor's: one piece when visit 2's gig is handed in, and the rest when visit 4's gig is handed in. The rest unlocking comes with a short thank-you moment.
+- After the story, they keep dropping by with their chat pool and small gigs, like any real person.
+- *Claude default:* a story friend's first knock comes on day 8 of Life mode, after all four neighbors have met her. Their story visits share the one-story-visit-a-day rule with the neighbors.
+- Finishing a friend's story counts for "First friend's story finished" (part E). It doesn't count for the two neighbor-home moments or for "Every neighbor's story finished".
+- **What's private:** the friend's name, who they are, the story's chat lines, the gigs' wording and their gift line all live in the private row. The repo's placeholder file gets one dummy friend with a dummy four-step story, so the checks can play it.
+- **What's public:** the set's pieces are ordinary catalog art, so they're drawn and kept in the repo like the neighbors' sets.
+
+| Set | Pieces (the first one unlocks at visit 2) |
+| --- | --- |
+| Curiosity cabinet | A curio cabinet of specimen jars and oddities · a reading table with a fringed star cloth and a deck of cards · a brass microscope (tabletop decor) · a moon-and-stars wall hanging |
+
+The friend's own figure is drawn by the people art (reference sheet), like every real person.
+
 **People she makes** (spec 003, Creator):
 
 - Anyone she makes can live in a home she builds on an empty lot.
@@ -142,6 +160,7 @@ The four stories, their gigs, their homes and their sets are the bible's The blo
 **Done when:**
 
 - Placeholder real people visit with their own chat pools.
+- The placeholder story friend plays four story visits in order, the set unlocks in its two steps, and the friend then keeps visiting.
 - A person made in the creator moves into a built home and drops by with a gig.
 
 ## Part E: Friends chapter moments
@@ -183,4 +202,5 @@ This spec needs the Gig screen (spec 006, part F) and the Build tools (spec 004)
 - Story progress is kept separately per mode.
 - Real people get simpler visits until Keegan writes them a story, and Sarah's mom can also visit in person.
 - Creator people have no story.
+- A story friend's first knock comes on day 8, sharing the one-story-visit-a-day rule.
 - Invite over makes "a full house" possible outside holidays.
