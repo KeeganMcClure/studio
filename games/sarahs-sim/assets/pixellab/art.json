@@ -5219,5 +5219,69 @@
     },
     "approved": "2026-12-06",
     "note": "Street rowhouse, whole block (front, side, roof) at game size. Anchor = front-left ground corner, iso(o.x, 0). Glass tints to the night window color (lit or dark; Priya keeps blackout). Snow, string lights, wreath, door lamp glow and name tags stay code on top. Theo's mural and STUDIO window are in the picture."
+  },
+  "street-tree": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        16,
+        56
+      ]
+    },
+    "parts": {
+      "#ff0000": "leaves"
+    },
+    "approved": "2026-12-06",
+    "note": "Street tree with a tree pit. Leaves part: orange as drawn for fall, tint green in spring and summer. Falling-leaf specks stay code. Anchor = center of the tree pit, iso(x, y)."
+  },
+  "street-tree-bare": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        12,
+        52
+      ]
+    },
+    "parts": {},
+    "approved": "2026-12-06",
+    "note": "Bare winter street tree with snow in the pit. The blinking December bulbs stay code on the branches. Anchor = center of the tree pit."
+  },
+  "lamp-post": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        6,
+        59
+      ]
+    },
+    "parts": {
+      "#ffff00": "glass"
+    },
+    "approved": "2026-12-06",
+    "note": "Iron lamp post. Glass part: cream by day, warm yellow at night; the glow, snow cap and wreath stay code. Anchor = base center, iso(x, y)."
+  },
+  "park-bench": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        26
+      ]
+    },
+    "parts": {},
+    "approved": "2026-12-06",
+    "note": "Park bench; the winter snow line stays code. Anchor = left foot, iso(x, y)."
   }
 }
