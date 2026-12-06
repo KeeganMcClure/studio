@@ -1,12 +1,9 @@
-# club-armchair (PixelLab, game size), Dec 6, 2026
+# club-armchair (PixelLab, game size), redone Dec 6, 2026
 
-- Views: front, back (front = turn 0, back = turn 2; turns 1 and 3 are these flipped)
-- front: 22x22 px; code drawing at the same turn (empty, props off) is 25x42; anchor [12, 9]
-- back: 21x20 px; code drawing at the same turn (empty, props off) is 24x39; anchor [10, 7]
-- Game size redraw: generate-image-v2 job 2488f5a5-7887-4ff6-9b3c-e2c9926a069c, try 0 (batch fz/D, drawn together with tv-stand). One canvas held front and back side by side (or 4 small pieces in quadrants); the pieces were cut apart by their transparent gaps.
-- Design reference: the approved big PixelLab pick (47x50 px, job 4a6e36bb-31a1-4522-93bf-1f26993bf76a), approved by Keegan Dec 6, 2026 on the furniture tab sheets, plus today's code drawing from `../code-refs/`. Both went in as reference_images; the canvas was sized near the code drawing so the result is 1:1.
-- Description template: "<piece>, front view and back view side by side, the same piece as the reference, same isometric angle, empty (nothing on it), comfy, cozy, cute, soft light from the upper left, dark outline". The exact prompt text of this batch was not saved.
-- Clean-up: alpha cut at 50% (no half see-through pixels), trimmed to the drawn pixels.
-- Part map: k-means on color (chroma) per picture, clusters matched to the parts of the approved big pick. Outlines and ink (lightness under 38) are `#000000` fixed. Parts in this map: fabric.
-- **Not in art.json yet:** the part map is missing cushion, wood. It stays code art until a fixed version lands.
+- front: 23x24 px; code drawing at the same turn (empty) is 25x42; anchor [12, 11]
+- back: 23x23 px; code drawing at the same turn (empty) is 24x39; anchor [12, 10]
+- Made with create-8-direction-object (object 6ca13500-b705-4951-bb07-fd92db8c103a), view high top-down. The style image was this piece's earlier approved game-size front, padded to a square. front = the south-west turn, back = the north-east turn (matched to the code drawing's turn 0 by outline).
+- Description: "cozy cute club armchair with a soft rounded back and rolled arms, body in plain sage green fabric, the seat cushion in pale blue, four short tapered legs in dark brown wood clearly visible under it, empty, no pillow, isometric, soft light from the upper left, dark outline". Each recolorable part was given its own color, so the part map comes from the colors.
+- Clean-up: alpha cut at 50%, trimmed.
+- Part map: by color. #ff0000 = fabric, #00ff00 = cushion, #0000ff = wood. Outlines, shadow and anything else are fixed.
 - Recolor in the game: each part pixel = swatch color x (pixel lightness / the part's mean lightness), per spec 012.
