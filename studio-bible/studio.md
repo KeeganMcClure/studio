@@ -8,7 +8,7 @@ The loop for each feature and the bug route are in the README; the Developer's r
 - Every game is a web game (PWA) with GBA-style on-screen controls, played from the iPhone home screen. Delta and ROM builds are out.
 - Exception: a game its bible names as a PC game plays in a desktop browser with mouse, keyboard and controller, and follows `pc-games.md` where it differs from these files (set Dec 5, 2026; Rushlight is the first).
 - Plain HTML canvas on the studio's own engine, which grew out of Black Lantern's. No Phaser or other game framework.
-- All art is drawn in code (see `art-style.md`).
+- All art is drawn in code (see `art-style.md`). A PC game uses PixelLab instead (`pc-games.md`, How PC art is made; set Dec 5, 2026).
 - Hosting is one free GitHub Pages site: the launcher plus each game at its own path (see `launcher.md`).
 
 ## One repo, one source of truth

@@ -40,7 +40,19 @@ Every screen can be played start to finish with the mouse alone (plus the keys b
 - **Mockups in the real frame:** a look mockup is drawn at 640 × 360 and shown at 1920 × 1080 (3×), with the real fonts and text sizes.
 - **Text sizes on the 640 × 360 canvas:** Press Start 2P at 8 px for headings and names; VT323 at 13 px or more for text you read, 11 to 12 px only for labels and the key help line.
 - **More animation than on the phone,** because still sprites look stiff at this size. At least: idle breathing and blinks for every character, walking that faces the way it moves (4 ways), attack, hit and fall frames, and moving scenery on every screen (smoke, fire, leaves, water). Each game's bible can add more.
-- Everything else in `art-style.md` and `ui.md` holds: drawn in code, the Quality bar, lit, dressed and alive maps, Screen craft, the menu surface, the dialog box layout.
+- Everything else in `art-style.md` and `ui.md` holds: the Quality bar, lit, dressed and alive maps, Screen craft, the menu surface, the dialog box layout. How the art is made is the next section.
+
+## How PC art is made
+
+Set Dec 5, 2026, after Keegan's PixelLab tests (a badger kill and a rat hit in the close-up frame, and a hare crossbowman grid sprite) came out well above the code-drawn versions. Keegan picked PixelLab for all of a PC game's art.
+
+- **PixelLab draws the art.** Characters, creatures, close-up busts, portraits, props, tiles and scenery are made with PixelLab (pixellab.ai), an AI pixel art tool, on Keegan's account. Phone games stay drawn in code.
+- **One style.** Every request uses style images: the game's approved mockups and its approved PixelLab art, with the game's style line (its bible says which). Each new piece is checked side by side with the game's reference sheet before it's used.
+- **Clean-up.** Each image is cut to the game's palette, stray single pixels are removed and the outline is checked against `art-style.md` (dark outline, hard shadow side, no dither or speckle), by hand or by a small clean-up script.
+- **Code still draws** the UI and text, hit effects (flashes, slashes, damage numbers), light and shadow, moving scenery effects, palette swaps for looks and variants, and anything simpler to draw than to request.
+- **Saved with its recipe.** Each image is saved as a PNG in the game's `assets/`, with a recipe beside it: the prompt, style line, style images, seed and clean-up steps, so a fix or remake starts from the recipe, never from scratch. This replaces "saved with its drawing code" for PixelLab art.
+- **Image files are allowed** in a PC game, as long as they are its own art. Fonts stay Google Fonts only.
+- **The key stays secret.** The PixelLab API key never goes in the repo, a bible, a spec, memory or chat. Whoever generates art uses Keegan's key from a safe place and says how many generations a job will use first. Keegan's plan sets the budget.
 
 ## Code
 
@@ -71,5 +83,7 @@ For a PC game only:
 | `controls.md`, all | GBA shell, 240-wide canvas, phone buttons, iPhone SE | Screen and Controls, above |
 | `art-style.md`, Before a game's first build | Mockups at 375 × 667 in the shell | Mockups at 640 × 360 shown at 1920 × 1080 |
 | `art-style.md`, Craft | Scale "Wide": 16 px tiles, 14 × 26 characters | Scale "PC Wide": 32 px tiles, about 34 × 50 characters |
+| `art-style.md`, How art is made | Drawn in code, no image files, no pixel art tool | Drawn with PixelLab, cleaned up, saved with its recipe (How PC art is made, above) |
+| `studio.md`, Platform and tools | All art is drawn in code | PixelLab art (How PC art is made, above) |
 | `ui.md`, Screen craft | Strips fit at 320 × 480 | Everything fits at 1280 × 720 |
 | `ui.md`, Menus | D-pad or tap a row | Click, keys or controller |

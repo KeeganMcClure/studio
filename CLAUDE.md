@@ -11,7 +11,7 @@ Keegan is the designer and isn't a programmer. Explain choices briefly in plain 
 - In the same PR, tick the matching To do item in the game's `bible.md` (`- [ ]` → `- [x]`) and add one indented `Done <date>:` line under it in plain words. If a bug fix closes a line in Bugs, tick that too. If the work only finishes part of an item, leave it unticked and say what's left in the changelog.
 - Never change a bible or spec, apart from the To do and Bugs ticks above. If one is wrong or unclear, stop and ask Keegan.
 - Target: web/PWA, iPhone SE first, GBA-style controls, canvas 240 px wide with the height fitting the screen (up to 320), scaled with crisp pixels, offline play, save export and import.
-- Plain HTML canvas, no game framework. All art is drawn in code. No pixel art tool.
+- Plain HTML canvas, no game framework. All art is drawn in code. No pixel art tool. Exception: a PC game (Rushlight) uses PixelLab art saved as PNGs with recipes, per `studio-bible/pc-games.md`, How PC art is made.
 - New work deploys to Dev. Release only when Keegan says so.
 - When you ask Keegan a question, use multiple choice with 2-4 options and mark the recommended one with (Recommended) and a one-line reason.
 
