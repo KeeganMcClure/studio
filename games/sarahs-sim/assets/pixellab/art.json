@@ -10532,5 +10532,103 @@
     },
     "approved": "2026-12-06",
     "note": "From the couple's photos; catalog entry Dec 6 (Ours tab, the gnome in the yard's decor)."
+  },
+  "porch-lemon-wreath": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        10,
+        10
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "title": {
+      "season": "summer",
+      "at": [
+        90,
+        222
+      ]
+    },
+    "note": "Lemon wreath (green leaves, lemons, cream flowers) from Sarah's real summer porch, on the front door. Summer only (every summer day, holidays too): draw over the title-street summer picture so the anchor pixel lands on title.at (title 240 x 360 coordinates)."
+  },
+  "street-porch-lemon-wreath": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        3,
+        3
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "street": {
+      "home": "home-sarah",
+      "season": "summer",
+      "at": [
+        41,
+        105
+      ]
+    },
+    "note": "Lemon wreath (green leaves, lemons, cream flowers) from Sarah's real summer porch, on the front door. Summer only (every summer day, holidays too): draw over the home-sarah picture so the anchor pixel lands on street.at (pixels of home-sarah.one.png, 96 x 150)."
+  },
+  "porch-sunflowers": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        11,
+        30
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "title": {
+      "season": "summer",
+      "at": [
+        152,
+        266
+      ]
+    },
+    "note": "Sunflowers from Sarah's real summer porch, standing out front. Summer only (every summer day, holidays too): draw over the title-street summer picture so the anchor pixel lands on title.at (title 240 x 360 coordinates)."
+  },
+  "street-porch-sunflowers": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        4,
+        13
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "street": {
+      "home": "home-sarah",
+      "season": "summer",
+      "at": [
+        14,
+        136
+      ]
+    },
+    "note": "Sunflowers from Sarah's real summer porch, standing out front. Summer only (every summer day, holidays too): draw over the home-sarah picture so the anchor pixel lands on street.at (pixels of home-sarah.one.png, 96 x 150)."
   }
 }
