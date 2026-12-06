@@ -10718,5 +10718,452 @@
     },
     "approved": "2026-12-06",
     "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "pose-sit": {
+    "kind": "pose",
+    "sizes": [
+      "map"
+    ],
+    "bodies": [
+      "sarah",
+      "keegan"
+    ],
+    "views": [
+      "front",
+      "back"
+    ],
+    "parts": {
+      "#ff0000": "top",
+      "#00ff00": "sleeves",
+      "#0000ff": "bottoms",
+      "#ffff00": "shoes",
+      "#ff00ff": "skin",
+      "#00ffff": "hair",
+      "#000000": "fixed"
+    },
+    "note": "Pose: sitting on a seat, hands in lap (front) and seen from behind (back). Whole figure, recolored from the outfit (B with recolor).",
+    "approved": null,
+    "anchor": {
+      "front": [
+        10,
+        43
+      ],
+      "back": [
+        10,
+        42
+      ]
+    }
+  },
+  "pose-sit-low": {
+    "kind": "pose",
+    "sizes": [
+      "map"
+    ],
+    "bodies": [
+      "sarah",
+      "keegan"
+    ],
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#ff0000": "top",
+      "#00ff00": "sleeves",
+      "#0000ff": "bottoms",
+      "#ffff00": "shoes",
+      "#ff00ff": "skin",
+      "#00ffff": "hair",
+      "#000000": "fixed"
+    },
+    "note": "Pose: sitting cross-legged on the floor. Whole figure, recolored from the outfit (B with recolor).",
+    "approved": null,
+    "anchor": {
+      "front": [
+        14,
+        37
+      ]
+    }
+  },
+  "pose-kneel": {
+    "kind": "pose",
+    "sizes": [
+      "map"
+    ],
+    "bodies": [
+      "sarah",
+      "keegan"
+    ],
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#ff0000": "top",
+      "#00ff00": "sleeves",
+      "#0000ff": "bottoms",
+      "#ffff00": "shoes",
+      "#ff00ff": "skin",
+      "#00ffff": "hair",
+      "#000000": "fixed"
+    },
+    "note": "Pose: kneeling, one hand reaching low (pet or treat a cat). Whole figure, recolored from the outfit (B with recolor).",
+    "approved": null,
+    "anchor": {
+      "side": [
+        16,
+        36
+      ]
+    }
+  },
+  "pose-read": {
+    "kind": "pose",
+    "sizes": [
+      "map"
+    ],
+    "bodies": [
+      "sarah",
+      "keegan"
+    ],
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#ff0000": "top",
+      "#00ff00": "sleeves",
+      "#0000ff": "bottoms",
+      "#ffff00": "shoes",
+      "#ff00ff": "skin",
+      "#00ffff": "hair",
+      "#000000": "fixed"
+    },
+    "note": "Pose: sitting, holding an open book. Whole figure, recolored from the outfit (B with recolor).",
+    "approved": null,
+    "anchor": {
+      "side": [
+        11,
+        43
+      ]
+    }
+  },
+  "pose-snack": {
+    "kind": "pose",
+    "sizes": [
+      "map"
+    ],
+    "bodies": [
+      "sarah",
+      "keegan"
+    ],
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#ff0000": "top",
+      "#00ff00": "sleeves",
+      "#0000ff": "bottoms",
+      "#ffff00": "shoes",
+      "#ff00ff": "skin",
+      "#00ffff": "hair",
+      "#000000": "fixed"
+    },
+    "note": "Pose: sitting, a snack lifted to the mouth (snack, eat). Whole figure, recolored from the outfit (B with recolor).",
+    "approved": null,
+    "anchor": {
+      "side": [
+        11,
+        43
+      ]
+    }
+  },
+  "pose-paint": {
+    "kind": "pose",
+    "sizes": [
+      "map"
+    ],
+    "bodies": [
+      "sarah",
+      "keegan"
+    ],
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#ff0000": "top",
+      "#00ff00": "sleeves",
+      "#0000ff": "bottoms",
+      "#ffff00": "shoes",
+      "#ff00ff": "skin",
+      "#00ffff": "hair",
+      "#000000": "fixed"
+    },
+    "note": "Pose: standing, brush raised (paint, seasonal craft). Whole figure, recolored from the outfit (B with recolor).",
+    "approved": null,
+    "anchor": {
+      "side": [
+        11,
+        45
+      ]
+    }
+  },
+  "pose-stir": {
+    "kind": "pose",
+    "sizes": [
+      "map"
+    ],
+    "bodies": [
+      "sarah",
+      "keegan"
+    ],
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#ff0000": "top",
+      "#00ff00": "sleeves",
+      "#0000ff": "bottoms",
+      "#ffff00": "shoes",
+      "#ff00ff": "skin",
+      "#00ffff": "hair",
+      "#000000": "fixed"
+    },
+    "note": "Pose: standing, stirring with a wooden spoon (stove). Whole figure, recolored from the outfit (B with recolor).",
+    "approved": null,
+    "anchor": {
+      "front": [
+        10,
+        43
+      ]
+    }
+  },
+  "pose-gift": {
+    "kind": "pose",
+    "sizes": [
+      "map"
+    ],
+    "bodies": [
+      "sarah",
+      "keegan"
+    ],
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#ff0000": "top",
+      "#00ff00": "sleeves",
+      "#0000ff": "bottoms",
+      "#ffff00": "shoes",
+      "#ff00ff": "skin",
+      "#00ffff": "hair",
+      "#000000": "fixed"
+    },
+    "note": "Pose: standing, holding a wrapped gift out. Whole figure, recolored from the outfit (B with recolor).",
+    "approved": null,
+    "anchor": {
+      "front": [
+        10,
+        43
+      ]
+    }
+  },
+  "pose-bowl": {
+    "kind": "pose",
+    "sizes": [
+      "map"
+    ],
+    "bodies": [
+      "sarah",
+      "keegan"
+    ],
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#ff0000": "top",
+      "#00ff00": "sleeves",
+      "#0000ff": "bottoms",
+      "#ffff00": "shoes",
+      "#ff00ff": "skin",
+      "#00ffff": "hair",
+      "#000000": "fixed"
+    },
+    "note": "Pose: crouching, setting a bowl on the floor (fill the cats' bowl). Whole figure, recolored from the outfit (B with recolor).",
+    "approved": null,
+    "anchor": {
+      "side": [
+        13,
+        31
+      ]
+    }
+  },
+  "pose-litter": {
+    "kind": "pose",
+    "sizes": [
+      "map"
+    ],
+    "bodies": [
+      "sarah",
+      "keegan"
+    ],
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#ff0000": "top",
+      "#00ff00": "sleeves",
+      "#0000ff": "bottoms",
+      "#ffff00": "shoes",
+      "#ff00ff": "skin",
+      "#00ffff": "hair",
+      "#000000": "fixed"
+    },
+    "note": "Pose: crouching with a scoop (scoop the litter). Whole figure, recolored from the outfit (B with recolor).",
+    "approved": null,
+    "anchor": {
+      "side": [
+        11,
+        32
+      ]
+    }
+  },
+  "pose-type": {
+    "kind": "pose",
+    "sizes": [
+      "map"
+    ],
+    "bodies": [
+      "sarah",
+      "keegan"
+    ],
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#ff0000": "top",
+      "#00ff00": "sleeves",
+      "#0000ff": "bottoms",
+      "#ffff00": "shoes",
+      "#ff00ff": "skin",
+      "#00ffff": "hair",
+      "#000000": "fixed"
+    },
+    "note": "Pose: sitting, hands forward on a keyboard (desk). Whole figure, recolored from the outfit (B with recolor).",
+    "approved": null,
+    "anchor": {
+      "side": [
+        11,
+        38
+      ]
+    }
+  },
+  "pose-game": {
+    "kind": "pose",
+    "sizes": [
+      "map"
+    ],
+    "bodies": [
+      "sarah",
+      "keegan"
+    ],
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#ff0000": "top",
+      "#00ff00": "sleeves",
+      "#0000ff": "bottoms",
+      "#ffff00": "shoes",
+      "#ff00ff": "skin",
+      "#00ffff": "hair",
+      "#000000": "fixed"
+    },
+    "note": "Pose: sitting, holding a game controller (sofa). Whole figure, recolored from the outfit (B with recolor).",
+    "approved": null,
+    "anchor": {
+      "side": [
+        11,
+        44
+      ]
+    }
+  },
+  "pose-sleep": {
+    "kind": "pose",
+    "sizes": [
+      "map"
+    ],
+    "bodies": [
+      "sarah",
+      "keegan"
+    ],
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#ff0000": "top",
+      "#00ff00": "sleeves",
+      "#0000ff": "bottoms",
+      "#ffff00": "shoes",
+      "#ff00ff": "skin",
+      "#00ffff": "hair",
+      "#000000": "fixed"
+    },
+    "note": "Pose: lying on the back, asleep (bed). Whole figure, recolored from the outfit (B with recolor).",
+    "approved": null,
+    "anchor": {
+      "side": [
+        30,
+        16
+      ]
+    }
+  },
+  "pose-hug": {
+    "kind": "pose",
+    "sizes": [
+      "map"
+    ],
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#ff0000": "sarah-top",
+      "#00ff00": "keegan-top",
+      "#0000ff": "sarah-bottoms",
+      "#ffff00": "keegan-bottoms",
+      "#ff00ff": "skin",
+      "#00ffff": "hair",
+      "#000000": "fixed"
+    },
+    "note": "Pose: Sarah and Keegan huging, one picture of the pair, side view (Sarah on the left). Recolor each one's top and bottoms from their outfits; shoes fixed.",
+    "approved": null,
+    "anchor": {
+      "side": [
+        10,
+        41
+      ]
+    }
+  },
+  "pose-kiss": {
+    "kind": "pose",
+    "sizes": [
+      "map"
+    ],
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#ff0000": "sarah-top",
+      "#00ff00": "keegan-top",
+      "#0000ff": "sarah-bottoms",
+      "#ffff00": "keegan-bottoms",
+      "#ff00ff": "skin",
+      "#00ffff": "hair",
+      "#000000": "fixed"
+    },
+    "note": "Pose: Sarah and Keegan kissing, one picture of the pair, side view (Sarah on the left). Recolor each one's top and bottoms from their outfits; shoes fixed.",
+    "approved": null,
+    "anchor": {
+      "side": [
+        12,
+        40
+      ]
+    }
   }
 }
