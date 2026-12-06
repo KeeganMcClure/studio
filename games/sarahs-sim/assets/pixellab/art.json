@@ -4377,5 +4377,34 @@
     ],
     "note": "Plain tee (blank for her own prints), drawn on Keegan first.",
     "approved": "2026-12-06"
+  },
+  "bob": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#00ff00": "hi",
+      "#000000": "fixed"
+    },
+    "note": "Sarah's loose bob, from a photo of her short curls. Sarah's hair stays ginger (bible, People).",
+    "approved": "2026-12-06"
   }
 }
