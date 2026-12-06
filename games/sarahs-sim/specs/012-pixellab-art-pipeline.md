@@ -52,6 +52,7 @@ All finished art goes under `games/sarahs-sim/assets/pixellab/`, one folder per 
 | `neighbors/` | Dot, Marco, Jules, Theo, Priya, Biscuit, and visitors' figures and face boxes |
 | `plants/` | Garden plants by stage |
 | `scenes/` | Title layers, the cover, the first-open gift, the street |
+| `minigames/` | Cooking and chore minigame pieces: plated dishes, pan, cutting boards, ingredients, chore tools and bits |
 
 ### File names
 
