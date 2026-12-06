@@ -2008,6 +2008,7 @@
   },
   "underlayer-top": {
     "kind": "cloth",
+    "slot": "under",
     "views": [
       "front",
       "side",
@@ -2045,6 +2046,7 @@
   },
   "underlayer-bottom": {
     "kind": "cloth",
+    "slot": "under",
     "views": [
       "front",
       "side",
@@ -2083,6 +2085,7 @@
   },
   "orange-rocks-tee": {
     "kind": "cloth",
+    "slot": "top",
     "views": [
       "front",
       "side",
@@ -2122,6 +2125,7 @@
   },
   "green-flannel": {
     "kind": "cloth",
+    "slot": "top",
     "views": [
       "front",
       "side",
@@ -2161,6 +2165,7 @@
   },
   "straight-jeans": {
     "kind": "cloth",
+    "slot": "bottom",
     "views": [
       "front",
       "side",
@@ -2199,6 +2204,7 @@
   },
   "tan-suede-boots": {
     "kind": "cloth",
+    "slot": "shoes",
     "views": [
       "front",
       "side",
@@ -2236,6 +2242,7 @@
   },
   "canvas-high-tops": {
     "kind": "cloth",
+    "slot": "shoes",
     "views": [
       "front",
       "side",
@@ -5066,6 +5073,7 @@
   },
   "floral-puffer": {
     "kind": "cloth",
+    "slot": "coat",
     "views": [
       "front",
       "side",
@@ -5103,6 +5111,7 @@
   },
   "pink-cap": {
     "kind": "cloth",
+    "slot": "hat",
     "views": [
       "front",
       "side",
@@ -5140,6 +5149,7 @@
   },
   "lilac-hoodie": {
     "kind": "cloth",
+    "slot": "top",
     "views": [
       "front",
       "side",
@@ -5177,6 +5187,7 @@
   },
   "pink-bralette": {
     "kind": "cloth",
+    "slot": "top",
     "views": [
       "front",
       "side",
@@ -5214,6 +5225,7 @@
   },
   "light-blue-sweatpants": {
     "kind": "cloth",
+    "slot": "bottom",
     "views": [
       "front",
       "side",
@@ -5251,6 +5263,7 @@
   },
   "light-denim-jacket": {
     "kind": "cloth",
+    "slot": "coat",
     "views": [
       "front",
       "side",
@@ -5288,6 +5301,7 @@
   },
   "black-tee": {
     "kind": "cloth",
+    "slot": "top",
     "views": [
       "front",
       "side",
@@ -5326,6 +5340,7 @@
   },
   "grey-crewneck": {
     "kind": "cloth",
+    "slot": "top",
     "views": [
       "front",
       "side",
@@ -5363,6 +5378,7 @@
   },
   "denim-sherpa-jacket": {
     "kind": "cloth",
+    "slot": "coat",
     "views": [
       "front",
       "side",
@@ -5400,6 +5416,7 @@
   },
   "black-cap": {
     "kind": "cloth",
+    "slot": "hat",
     "views": [
       "front",
       "side",
@@ -5437,6 +5454,7 @@
   },
   "cream-cap": {
     "kind": "cloth",
+    "slot": "hat",
     "views": [
       "front",
       "side",
@@ -5474,6 +5492,7 @@
   },
   "plain-tee": {
     "kind": "cloth",
+    "slot": "top",
     "views": [
       "front",
       "side",
@@ -5546,6 +5565,7 @@
   },
   "rose-crochet-cardigan": {
     "kind": "cloth",
+    "slot": "coat",
     "views": [
       "front",
       "side",
@@ -5583,6 +5603,7 @@
   },
   "leopard-sweater": {
     "kind": "cloth",
+    "slot": "top",
     "views": [
       "front",
       "side",
@@ -5620,6 +5641,7 @@
   },
   "cream-turtleneck": {
     "kind": "cloth",
+    "slot": "top",
     "views": [
       "front",
       "side",
@@ -5657,6 +5679,7 @@
   },
   "slate-puffer-vest": {
     "kind": "cloth",
+    "slot": "coat",
     "views": [
       "front",
       "side",
@@ -5694,6 +5717,7 @@
   },
   "mauve-tee": {
     "kind": "cloth",
+    "slot": "top",
     "views": [
       "front",
       "side",
@@ -5731,6 +5755,7 @@
   },
   "eyelet-sundress": {
     "kind": "cloth",
+    "slot": "dress",
     "views": [
       "front",
       "side",
@@ -5768,6 +5793,7 @@
   },
   "pink-slip-dress": {
     "kind": "cloth",
+    "slot": "dress",
     "views": [
       "front",
       "side",
@@ -5805,6 +5831,7 @@
   },
   "burgundy-mini-dress": {
     "kind": "cloth",
+    "slot": "dress",
     "views": [
       "front",
       "side",
@@ -5842,6 +5869,7 @@
   },
   "christmas-pajama-top": {
     "kind": "cloth",
+    "slot": "top",
     "views": [
       "front",
       "side",
@@ -5879,6 +5907,7 @@
   },
   "christmas-pajama-pants": {
     "kind": "cloth",
+    "slot": "bottom",
     "views": [
       "front",
       "side",
@@ -5916,6 +5945,7 @@
   },
   "strappy-heels": {
     "kind": "cloth",
+    "slot": "shoes",
     "views": [
       "front",
       "side",
@@ -5953,6 +5983,7 @@
   },
   "navy-plaid-cardigan": {
     "kind": "cloth",
+    "slot": "coat",
     "views": [
       "front",
       "side",
@@ -5990,6 +6021,7 @@
   },
   "camp-shirt-red-floral": {
     "kind": "cloth",
+    "slot": "top",
     "views": [
       "front",
       "side",
@@ -6027,6 +6059,7 @@
   },
   "camp-shirt-white-blue": {
     "kind": "cloth",
+    "slot": "top",
     "views": [
       "front",
       "side",
@@ -6064,6 +6097,7 @@
   },
   "camp-shirt-stripes": {
     "kind": "cloth",
+    "slot": "top",
     "views": [
       "front",
       "side",
@@ -6101,6 +6135,7 @@
   },
   "white-shirt-navy-tie": {
     "kind": "cloth",
+    "slot": "top",
     "views": [
       "front",
       "side",
@@ -6138,6 +6173,7 @@
   },
   "light-jean-shorts": {
     "kind": "cloth",
+    "slot": "bottom",
     "views": [
       "front",
       "side",
@@ -6175,6 +6211,7 @@
   },
   "blue-chino-shorts": {
     "kind": "cloth",
+    "slot": "bottom",
     "views": [
       "front",
       "side",
