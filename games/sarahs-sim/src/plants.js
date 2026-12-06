@@ -295,7 +295,7 @@
     return n;
   };
   // the pantry (part B): what she's picked, which the Cooking screen reads (cooking.js: SS.pantryHas)
-  var VEG = { 'Peppers and onion': ['peppers', 'onions'], 'Shallots': ['onions'], 'Broccolini': ['kale'] };
+  var VEG = { 'Peppers and onion': ['peppers', 'onions'], 'Shallots': ['onions'], 'Broccolini': ['kale'], 'Onion': ['onions'] };   // Onion: the Dec 6 dishes
   SS.pantryHas = function (name) {
     var G = SS.G, pan = G && G.save && G.save.pantry; if (!pan) return false;
     var ids = VEG[name] || [String(name).toLowerCase()];
