@@ -77,6 +77,8 @@ In build priority order. Everything is aimed at Dec 25, 2026. Challenges mode is
   Done Dec 4: the Guide row, the contents with Try this next, all 16 pages with live pictures and Try it, and a first-time tip per screen with the TIPS switch, saved in `ss.guide`.
 - [ ] Five new ♥ clothes (Keegan, Dec 6): the Developer adds pieces 61 to 65 in Outfits, Clothing list, to the wardrobe with hearts and the Ours tab, using their PixelLab pictures and part maps (art.json). The grey crewneck starts with the print NYC.
 - [ ] PixelLab redo (Keegan, Dec 5): every piece of art is redrawn with PixelLab and swapped in batch by batch, each batch approved by Keegan before the Developer builds it. See Art, Art made with PixelLab. Batches in order: 1 Sarah and Keegan (4 views, hair and outfits), 2 the cats and Biscuit, 3 the neighbors and Creator parts, 4 action poses, 5 furniture by catalog tab, 6 walls, floors, yard, street and title. The Developer switches the game to the pictures from `specs/012-pixellab-art-pipeline.md`, with code art kept for anything not yet drawn.
+- [x] Cat tapestry (Keegan, Dec 6): a catalog entry for their real cat tapestry, the new wall piece from the PixelLab art (PR #431): the wall tab, about 2 tiles wide, its own colors with nothing to tint, the anchor fine-tuned.
+  Done Dec 6: in the wall tab at 140 coins, 2 tiles wide. It draws from its PixelLab picture, mirrored on walls the other way, with a code drawing kept for comparing.
 - [ ] Challenges mode: the challenge list, rewards and its screen mockup (built last). (Nov 25: client briefs with a twist; draft list of 14 in Play, Challenges, for Keegan's review; mockup `challenges-v1` approved Nov 26.)
 
 ### Bugs

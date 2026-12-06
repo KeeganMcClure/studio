@@ -122,11 +122,12 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
   // the recolor check for one converted piece (real or made up): returns problems
   const RECOLOR = (id) => {
     const bad = [], d = SS.DEF[id], e = StudioArt.entry(id);
+    if (!d) return [id + ': no piece with this id in the catalog yet, so it is not drawn'];
     if (!SS.artPieceReady(d)) return [id + ': listed but not ready to draw (a view, state, prop or effect is missing), so it stays code'];
     const partNames = Object.values(e.parts || {}).filter(p => p !== 'fixed');
     const known = d.parts.map(p => p[0]);
     partNames.forEach(p => { if (known.indexOf(p) < 0) bad.push(id + ': part "' + p + '" is not one of the piece\'s parts (' + known.join(', ') + ')'); });
-    const views = e.views.filter(v => /^(front|back|right|left)$/.test(v));
+    const views = e.views.filter(v => /^(front|back|right|left|one)$/.test(v));
     views.forEach(v => {
       const P = StudioArt.paint(id, v, {}), im = P.getContext('2d').getImageData(0, 0, P.width, P.height).data;
       const parts = {}; // which pixels are which part, from painting each part alone in pure colors
@@ -155,7 +156,8 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         if (pb[2] - pb[0] > cw * 1.1 + 1 || pb[3] - pb[1] > ch * 1.1 + 1) bad.push(`${id} turn ${rot}: the picture (${pb[2] - pb[0]} x ${pb[3] - pb[1]}) is more than 10% bigger than the code drawing (${cw} x ${ch})`);
       });
       const tv = SS.artTurn(StudioArt.entry(id), rot);
-      if (StudioArt.entry(id).views.indexOf('right') < 0 && tv.view !== ['front', 'back', 'back', 'front'][rot]) bad.push(`${id} turn ${rot}: uses ${tv.view}`);
+      const ev = StudioArt.entry(id).views, one = ev.indexOf('one') >= 0 && ev.indexOf('front') < 0;
+      if (one ? tv.view !== 'one' || tv.flip !== (rot % 2 === 1) : ev.indexOf('right') < 0 && tv.view !== ['front', 'back', 'back', 'front'][rot]) bad.push(`${id} turn ${rot}: uses ${tv.view}${tv.flip ? ' flipped' : ''}`);
       fab.forEach(part => pats.forEach(name => {
         const plain = AC.sprite({ id, sw: 0 }, rot, false), pp = {}; pp[part] = name;
         const pat = AC.sprite({ id, sw: 0, pats: pp }, rot, false);

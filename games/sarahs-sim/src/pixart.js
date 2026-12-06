@@ -14,7 +14,7 @@
   // pictures into the pack; each batch is switched on here only once it draws every swatch, paint, pattern, turn and pose the
   // code does and has passed the Part H checks. Until then it stays in the file unused. ?art=all in the address previews every
   // delivered picture (for checking a batch before it goes on); ?art=code turns them all off.
-  SS.ART_ON = [];
+  SS.ART_ON = ['cat-tapestry'];   // the cat tapestry, new Dec 6: one picture, its own colors, nothing to paint
   var preview = typeof location !== 'undefined' && /[?&]art=all\b/.test(location.search);
   StudioArt.load(window.SS_ART || null, { allow: preview ? '*' : SS.ART_ON });
   SS.ART = A;
@@ -27,9 +27,12 @@
   SS.artTurn = function (e, rot) {
     rot = ((rot || 0) % 4 + 4) % 4;
     if (e && e.views && e.views.indexOf('right') >= 0) return { view: ['front', 'right', 'back', 'left'][rot], flip: false };
+    // drawn once (one): flat wall pieces like the cat tapestry, rugs, small decor. Turns 0 and 2 show it as drawn, turns 1 and
+    // 3 mirrored, the way the code's own wall pieces slant (measured on the mirror: down to the right at 0 and 2)
+    if (e && e.views && e.views.indexOf('one') >= 0 && e.views.indexOf('front') < 0) return { view: 'one', flip: rot % 2 === 1 };
     return [{ view: 'front', flip: false }, { view: 'back', flip: true }, { view: 'back', flip: false }, { view: 'front', flip: true }][rot];
   };
-  function turnViews(e) { return e.views && e.views.indexOf('right') >= 0 ? ['front', 'right', 'back', 'left'] : ['front', 'back']; }
+  function turnViews(e) { return e.views && e.views.indexOf('right') >= 0 ? ['front', 'right', 'back', 'left'] : e.views && e.views.indexOf('one') >= 0 && e.views.indexOf('front') < 0 ? ['one'] : ['front', 'back']; }
 
   // ---------- pieces (spec 012, part D, Furniture) ----------
   // The states a piece can show, each its own picture (<view>.lit, <view>.stageN). A piece that can change and has no state
@@ -46,6 +49,7 @@
   // can this piece draw from pictures? Every view, every state, an empty picture (props are their own pictures) and an
   // effect for each moving part, or it stays code in every turn
   SS.artPieceReady = function (d) {
+    if (!d) return false;   // a picture delivered for a piece the catalog doesn't have yet
     var e = A.entry(d.id); if (!e || (e.kind !== 'piece' && e.kind !== 'plant')) return false;
     var views = turnViews(e);
     if (!A.complete(d.id, views)) return false;

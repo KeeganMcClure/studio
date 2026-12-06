@@ -155,9 +155,13 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     home.nouse.forEach(t => bad.push('nobody can get to ' + t));
     // the starting catalog: every tab holds spec 001's draft list (plus the easel, the cat bowls and the litter box)
     const tabs = await page.evaluate(() => { const n = {}; SS.CATALOG.filter(d => !d.craft && (!d.set || d.set === 'dot')).forEach(d => { n[d.tab] = (n[d.tab] || 0) + 1; }); return n; });
-    const want = { seating: 11, tables: 10, beds: 6, storage: 12, lights: 7, plants: 8, rugs: 6, wall: 10, decor: 17, holiday: 27 };   // plus Dot's florist set in seating, tables, plants and decor (spec 008)   // holiday: the tree, the Christmas set, and two pieces for each of the year's other 9 holidays (spec 009)   // decor: 13 + the easel + the cat bowls and litter box (spec 006, part D)
-    const few = await page.evaluate(() => SS.CATALOG.filter(d => !d.craft && !d.plant && d.tab !== 'none' && (d.swatches.length < 4 || d.swatches.length > 6)).map(d => d.id + ' (' + d.swatches.length + ')'));
+    const want = { seating: 11, tables: 10, beds: 6, storage: 12, lights: 7, plants: 8, rugs: 6, wall: 11, decor: 17, holiday: 27 };   // plus Dot's florist set in seating, tables, plants and decor (spec 008)   // holiday: the tree, the Christmas set, and two pieces for each of the year's other 9 holidays (spec 009)   // decor: 13 + the easel + the cat bowls and litter box (spec 006, part D)   // wall: 10 + their cat tapestry (Keegan, Dec 6)
+    const few = await page.evaluate(() => SS.CATALOG.filter(d => !d.craft && !d.plant && !d.real && d.tab !== 'none' && (d.swatches.length < 4 || d.swatches.length > 6)).map(d => d.id + ' (' + d.swatches.length + ')'));
     few.forEach(id => bad.push('swatches should be 4 to 6 (spec 001, part D): ' + id));
+    // their real things keep their own colors (Keegan, Dec 6): only the cat tapestry so far, and it must stay one look
+    const real = await page.evaluate(() => SS.CATALOG.filter(d => d.real).map(d => d.id + ':' + d.swatches.length + ':' + d.parts.length));
+    real.forEach(r => { const [id, sw, parts] = r.split(':'); if (sw !== '1' || parts !== '0') bad.push(id + ' is one of their real things, so it keeps one look with nothing to paint'); });
+    if (real.join() !== 'cat-tapestry:1:0') bad.push('real things with their own colors: ' + real.join(', ') + ' (only the cat tapestry so far)');
     Object.keys(want).forEach(t => { if (tabs[t] !== want[t]) bad.push(`the ${t} tab has ${tabs[t] || 0} pieces, the starting list has ${want[t]}`); });
     report('part F: the furnished Philly home on 3 floors, the cats and the two of them, everything reachable', bad.concat(errors));
 
