@@ -21,4 +21,19 @@ Look approved by Keegan Dec 6 (look test v1). Every picture is `<id>.one.png` wi
 - Dishes: `sink`, `plate-dirty`, `plate-clean`, `plate-stack`, `sponge`, `suds`. Vacuum: `vacuum`, `dust-bunny`. Laundry: `laundry-basket`, `shirt-flat`/`-folded`, `jeans-flat`/`-folded`, `towel-flat`/`-folded`, `sweater-flat`/`-folded`.
 - Yard ground, beds, plants, fences, rowhouses, room walls and floors come from the walls/yard and furniture threads. Snow on the ground, water drops, dust puffs and sparkles stay code.
 
+## The ten dishes from Keegan's cookbook (Dec 6; bible, Cooking, More dishes)
+- Plated: `dish-shawarma-alfredo`, `dish-fried-chicken-sandwiches`, `dish-elote`, `dish-pot-pie`, `dish-chili-cornbread`, `dish-lasagna-soup`, `dish-sloppy-joe-skillet` (in the pan), `dish-japanese-curry`, `dish-marry-me-pasta`, `dish-butter-chicken`. Kitchen extras for them: `soup-pot`, `cornbread-pan`, `pickles-jar`, `flour-bowl`.
+- Ingredients, by dish:
+  - shawarma alfredo: `shawarma-chicken`, `rigatoni`, `alfredo-sauce`, `butter-stick`
+  - fried chicken sandwiches: `chicken-thighs-raw`, `pickles-jar` (brine), `flour-bowl`, `whisked-egg`, `burger-bun`, `pickle-slices`, `coleslaw`, `sauce-cup`
+  - elote: `corn-cob`, `corn-kernels`, `crema`, `cotija`, `chili-powder`, `lime-wedge`
+  - pot pie: `chicken-cooked`, `mixed-veggies`, `yellow-onion`, `butter-stick`, `flour-bag`, `pie-crust`
+  - chili and cornbread: `ground-beef-raw`, `ground-beef-browned`, `kidney-beans`, `crushed-tomatoes`, `yellow-onion`, `red-pepper`, `chili-spices`, `cornbread-pan`
+  - lasagna soup: `italian-sausage`, `lasagna-noodles`, `crushed-tomatoes`, `ricotta`, `mozzarella`, `soup-pot`
+  - sloppy joe skillet: `potato`, `potato-cubes`, `ground-beef-browned`, `sloppy-joe-sauce`, `red-pepper`, `shredded-cheese`
+  - Japanese curry: `curry-roux`, `chicken-raw`, `potato-cubes`, `carrot`, `carrot-coins`, `yellow-onion`, `rice-bowl`
+  - marry me pasta: `chicken-raw`, `penne`, `sun-dried-tomatoes`, `garlic`, `cream`, `parmesan`
+  - butter chicken: `chicken-thighs-raw`, `yogurt`, `garam-masala`, `chicken-marinade`, `butter-chicken-sauce`, `garlic`, `ginger`, `rice-bowl`
+- Also: `sour-cream`, `green-peas`, `herb-bunch` for garnish.
+
 `extras/` holds free extra pieces from the same grid calls that nothing uses yet.
