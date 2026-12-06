@@ -6576,5 +6576,255 @@
     },
     "approved": "2026-12-06",
     "note": "The 120 x 80 shelf cover (studio-bible/launcher.md, Covers), one picture per season, drawn at (0,0) over the code sky and moon; the title text and the falling snow, rain, fireflies or leaves stay code on top. Sky rows are transparent."
+  },
+  "holiday-streamers": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        14,
+        0
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "title": {
+      "holiday": "newyear",
+      "season": "winter",
+      "at": [
+        90,
+        207
+      ]
+    },
+    "note": "Paper streamers and a gold garland draped over the front door transom. Title-only holiday touch: during SS.HOLIDAYS['newyear'] season days, draw over the winter title-street picture so the anchor pixel lands on title (x, y) = title.at (title 240 x 360 coordinates; the sidewalk is y 262+ in code). Christmas keeps its code lights and wreaths."
+  },
+  "holiday-heart-wreath": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        10,
+        11
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "title": {
+      "holiday": "valentines",
+      "season": "winter",
+      "at": [
+        90,
+        222
+      ]
+    },
+    "note": "Heart wreath hung on the front door. Title-only holiday touch: during SS.HOLIDAYS['valentines'] season days, draw over the winter title-street picture so the anchor pixel lands on title (x, y) = title.at (title 240 x 360 coordinates; the sidewalk is y 262+ in code). Christmas keeps its code lights and wreaths."
+  },
+  "holiday-green-balloons": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        10,
+        35
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "title": {
+      "holiday": "keegan-bday",
+      "season": "spring",
+      "at": [
+        124,
+        266
+      ]
+    },
+    "note": "Green balloons tied out front, standing on the sidewalk right of the stoop. Title-only holiday touch: during SS.HOLIDAYS['keegan-bday'] season days, draw over the spring title-street picture so the anchor pixel lands on title (x, y) = title.at (title 240 x 360 coordinates; the sidewalk is y 262+ in code). Christmas keeps its code lights and wreaths."
+  },
+  "holiday-shamrock-pot": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        8,
+        21
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "title": {
+      "holiday": "keegan-bday",
+      "season": "spring",
+      "at": [
+        143,
+        266
+      ]
+    },
+    "note": "Shamrock pot on the sidewalk under the bay window. Title-only holiday touch: during SS.HOLIDAYS['keegan-bday'] season days, draw over the spring title-street picture so the anchor pixel lands on title (x, y) = title.at (title 240 x 360 coordinates; the sidewalk is y 262+ in code). Christmas keeps its code lights and wreaths."
+  },
+  "holiday-tulip-pot": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        9,
+        21
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "title": {
+      "holiday": "spring",
+      "season": "spring",
+      "at": [
+        130,
+        266
+      ]
+    },
+    "note": "Tulip pot on the sidewalk right of the stoop. Title-only holiday touch: during SS.HOLIDAYS['spring'] season days, draw over the spring title-street picture so the anchor pixel lands on title (x, y) = title.at (title 240 x 360 coordinates; the sidewalk is y 262+ in code). Christmas keeps its code lights and wreaths."
+  },
+  "holiday-flags": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        12,
+        23
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "title": {
+      "holiday": "july4",
+      "season": "summer",
+      "at": [
+        130,
+        266
+      ]
+    },
+    "note": "Planter of little flags on the sidewalk right of the stoop. Title-only holiday touch: during SS.HOLIDAYS['july4'] season days, draw over the summer title-street picture so the anchor pixel lands on title (x, y) = title.at (title 240 x 360 coordinates; the sidewalk is y 262+ in code). Christmas keeps its code lights and wreaths."
+  },
+  "holiday-candles": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        10,
+        19
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "title": {
+      "holiday": "anniversary",
+      "season": "summer",
+      "at": [
+        146,
+        242
+      ]
+    },
+    "note": "Candles on the bay window sill. Title-only holiday touch: during SS.HOLIDAYS['anniversary'] season days, draw over the summer title-street picture so the anchor pixel lands on title (x, y) = title.at (title 240 x 360 coordinates; the sidewalk is y 262+ in code). Christmas keeps its code lights and wreaths."
+  },
+  "holiday-balloons": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        10,
+        36
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "title": {
+      "holiday": "sarah-bday",
+      "season": "summer",
+      "at": [
+        130,
+        266
+      ]
+    },
+    "note": "Pink and lilac balloons on the sidewalk right of the stoop. Title-only holiday touch: during SS.HOLIDAYS['sarah-bday'] season days, draw over the summer title-street picture so the anchor pixel lands on title (x, y) = title.at (title 240 x 360 coordinates; the sidewalk is y 262+ in code). Christmas keeps its code lights and wreaths."
+  },
+  "holiday-jack-o-lanterns": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        13,
+        16
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "title": {
+      "holiday": "halloween",
+      "season": "fall",
+      "at": [
+        130,
+        266
+      ]
+    },
+    "note": "Two jack-o-lanterns on the sidewalk right of the stoop. Title-only holiday touch: during SS.HOLIDAYS['halloween'] season days, draw over the fall title-street picture so the anchor pixel lands on title (x, y) = title.at (title 240 x 360 coordinates; the sidewalk is y 262+ in code). Christmas keeps its code lights and wreaths."
+  },
+  "holiday-harvest-wreath": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        11,
+        12
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "title": {
+      "holiday": "thanksgiving",
+      "season": "fall",
+      "at": [
+        90,
+        222
+      ]
+    },
+    "note": "Harvest wreath hung on the front door. Title-only holiday touch: during SS.HOLIDAYS['thanksgiving'] season days, draw over the fall title-street picture so the anchor pixel lands on title (x, y) = title.at (title 240 x 360 coordinates; the sidewalk is y 262+ in code). Christmas keeps its code lights and wreaths."
   }
 }
