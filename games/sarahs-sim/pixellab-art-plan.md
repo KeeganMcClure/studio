@@ -161,6 +161,28 @@ From PixelLab's own tool list (pixellab.ai/llms.txt and api.pixellab.ai/mcp/docs
 
 With these tools the whole redo drops by about 4,000 to 5,000 gens, so step 13 (the Creator) should fit before Dec 25. Already-approved layers (Sarah's Style base and starting outfits, PR #420) stay as they are; equipment is for new pieces, checked first on a paperdoll base of Sarah's character to be sure items line up with her approved layers.
 
+## More cuts (checked Dec 6)
+
+Keegan asked for more cuts, tested against PixelLab's own docs before adopting any. Forum and blog advice on PixelLab is thin; most of what turned up was one community toolkit's notes (pixellab-pip on GitHub), so each claim below was checked against PixelLab's tool guide.
+
+**Adopted**
+
+| Cut | What the docs say | Where it applies | Saves |
+| --- | --- | --- | --- |
+| **Many pieces in one call** (`create_1_direction_object` with `item_descriptions`) | One call costs 10 or 15 and returns a grid: 64 pieces at 42 px or less, 16 up to 85 px, 4 up to 170 px. Each slot can be a different piece; keep the good ones with `select_object_frames` | Small decor, props, holiday and craft pieces, wall art, rugs, garden plant stages, cooking ingredients and plated dishes, minigame props, and the front of most furniture | About 1,700: furniture fronts, plants, cooking and minigame props fall from about 3,000 to about 1,300, most of what's left being furniture backs. **Needs one 10-gen test first** to check the slots stay distinct and match the approved sofa |
+| **Pick the cheap size band** | The one-direction object price isn't steady: 43 to 64 px costs 10 but 33 to 42 costs 15; 86 to 128 costs 10 but 65 to 85 costs 15 | Pad a 40 px canvas to 43, or an 80 px one to 86, when the candidate count is still enough | 5 per call |
+| **Backs only where seen** | Expand to 8 turns costs 10 to 25 per piece | Only floor pieces that turn need a back (100). Wall art, rugs, small decor and symmetric pieces never do | Already in the plan; keep to it |
+| **Doors and windows in code** (if Keegan picks it) | PixelLab won't go under 16 px | Doors and windows | About 140 |
+| **Batch the clean-up** | `reduce_colors` takes every frame or turn in one call, so they share one palette | Animations and turnarounds | Time, and matching colors |
+
+**Rejected, and why**
+
+- **Standard character maker at 1 gen:** real and cheap, but it's the older model with a different look from the approved Sarah, so it would break the matched style.
+- **Pixen edit at 1 gen:** only a community claim; PixelLab's guide doesn't confirm the price. Try it only if a free quote shows it.
+- **Several things in one ordinary image prompt** (the plan's earlier sheet idea): not guaranteed to come back as separate pieces. The object grid above does the same job officially.
+- **Reusing a seed to keep pieces alike:** the community notes say it's no guarantee. Seeds stay for remaking a piece exactly.
+- **Fewer Creator face shapes or poses:** that would drop a feature, which Keegan ruled out.
+
 ## Best practices (from PixelLab's docs, Dec 6)
 
 Every art thread follows these, to get the most out of each generation.
