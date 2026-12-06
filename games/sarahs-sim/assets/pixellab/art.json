@@ -5650,7 +5650,7 @@
     "bodies": [
       "sarah"
     ],
-    "note": "From Sarah's photos. Redraws the \u2665 piece already in the game.",
+    "note": "From Sarah's photos. Redraws the ♥ piece already in the game.",
     "approved": "2026-12-06",
     "map": {
       "views": [
@@ -5692,7 +5692,7 @@
     "bodies": [
       "sarah"
     ],
-    "note": "From Sarah's photos. Redraws the \u2665 piece already in the game.",
+    "note": "From Sarah's photos. Redraws the ♥ piece already in the game.",
     "approved": "2026-12-06",
     "map": {
       "views": [
@@ -5734,7 +5734,7 @@
     "bodies": [
       "sarah"
     ],
-    "note": "From Sarah's photos. Redraws the \u2665 piece already in the game.",
+    "note": "From Sarah's photos. Redraws the ♥ piece already in the game.",
     "approved": "2026-12-06",
     "map": {
       "views": [
@@ -5776,7 +5776,7 @@
     "bodies": [
       "sarah"
     ],
-    "note": "From Sarah's photos. A new \u2665 piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
+    "note": "From Sarah's photos. A new ♥ piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
     "approved": "2026-12-06",
     "map": {
       "views": [
@@ -5818,7 +5818,7 @@
     "bodies": [
       "sarah"
     ],
-    "note": "From Sarah's photos. A new \u2665 piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
+    "note": "From Sarah's photos. A new ♥ piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
     "approved": "2026-12-06",
     "map": {
       "views": [
@@ -5860,7 +5860,7 @@
     "bodies": [
       "sarah"
     ],
-    "note": "From Sarah's photos. A new \u2665 piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
+    "note": "From Sarah's photos. A new ♥ piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
     "approved": "2026-12-06",
     "map": {
       "views": [
@@ -5903,7 +5903,7 @@
       "keegan",
       "sarah"
     ],
-    "note": "From Sarah's photos. A new \u2665 piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
+    "note": "From Sarah's photos. A new ♥ piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
     "approved": "2026-12-06",
     "map": {
       "views": [
@@ -5945,7 +5945,7 @@
     "bodies": [
       "sarah"
     ],
-    "note": "From Sarah's photos. A new \u2665 piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
+    "note": "From Sarah's photos. A new ♥ piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
     "approved": "2026-12-06",
     "map": {
       "views": [
@@ -8596,5 +8596,646 @@
     },
     "approved": "2026-12-06",
     "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "man-body": {
+    "kind": "body",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "keegan-body without tattoos or body hair; wears every keegan-body cloth and keegan-head.",
+    "approved": null
+  },
+  "short-brown-tousled": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#00ff00": "hi",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "A visitor hairstyle from Keegan's photos (drawn on the man body).",
+    "approved": null
+  },
+  "short-dark-neat": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#00ff00": "hi",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "A visitor hairstyle from Keegan's photos (drawn on the man body).",
+    "approved": null
+  },
+  "dark-swept-back": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#00ff00": "hi",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "A visitor hairstyle from Keegan's photos (drawn on the man body).",
+    "approved": null
+  },
+  "blonde-low-ponytail": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#00ff00": "hi",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "A visitor hairstyle from Keegan's photos (drawn on the woman body).",
+    "approved": null
+  },
+  "dark-wavy-shoulder": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#00ff00": "hi",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "A visitor hairstyle from Keegan's photos (drawn on the woman body).",
+    "approved": null
+  },
+  "white-short-curls": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#00ff00": "hi",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "A visitor hairstyle from Keegan's photos (drawn on the woman body).",
+    "approved": null
+  },
+  "auburn-pixie": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#00ff00": "hi",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "A visitor hairstyle from Keegan's photos (drawn on the woman body).",
+    "approved": null
+  },
+  "long-blonde-waves": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#00ff00": "hi",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "A visitor hairstyle from Keegan's photos (drawn on the woman body).",
+    "approved": null
+  },
+  "long-brown-highlights": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#00ff00": "hi",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "A visitor hairstyle from Keegan's photos (drawn on the woman body).",
+    "approved": null
+  },
+  "black-polo": {
+    "kind": "cloth",
+    "slot": "top",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "keegan"
+    ],
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "A visitor outfit piece from Keegan's photos; not in the wardrobe list.",
+    "approved": null
+  },
+  "light-blue-button-shirt": {
+    "kind": "cloth",
+    "slot": "top",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "keegan"
+    ],
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "A visitor outfit piece from Keegan's photos; not in the wardrobe list.",
+    "approved": null
+  },
+  "black-zip-jacket": {
+    "kind": "cloth",
+    "slot": "coat",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "A visitor outfit piece from Keegan's photos; not in the wardrobe list.",
+    "approved": null
+  },
+  "striped-top-cardigan": {
+    "kind": "cloth",
+    "slot": "coat",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "A visitor outfit piece from Keegan's photos; not in the wardrobe list.",
+    "approved": null
+  },
+  "pink-floral-pajama-top": {
+    "kind": "cloth",
+    "slot": "top",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "set",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "A visitor outfit piece from Keegan's photos; not in the wardrobe list.",
+    "approved": null
+  },
+  "pink-floral-pajama-pants": {
+    "kind": "cloth",
+    "slot": "bottom",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "set",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "A visitor outfit piece from Keegan's photos; not in the wardrobe list.",
+    "approved": null
   }
 }
