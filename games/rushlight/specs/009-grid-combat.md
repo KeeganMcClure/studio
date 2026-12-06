@@ -15,7 +15,7 @@ On the phone, Rushlight's fights were Black Lantern's battle screen: a line of f
 
 Every number already in the bible's Combat and Carried rules (hit chances, dice, armor, statuses, breaking, yielding, Downed, SAN) stays. This spec only says how they play on squares.
 
-**Build order.** This builds after the PC foundation (the canvas, input, sprites and site walking from the PC build plan, the next To do item), because it needs the PC screen and the squad walking on sites. It is built in two halves, each with its own pull request and changelog entry: **009A** the grid, turns, moving, sight, attacks and the HUD, proved on Pell's camp (the approved mockup's site); **009B** enemy movement, Overwatch, areas, battle moves on the grid, unseen-to-fight, road fights and the tuning check.
+**Build order.** This builds after spec 010 (the PC foundation) and spec 011 (the squad on sites), because it needs the PC screen and starts its fights from the squad walking unseen. It is built in two halves, each with its own pull request and changelog entry: **009A** the grid, turns, moving, sight, attacks and the HUD, proved on Pell's camp (the approved mockup's site); **009B** enemy movement, Overwatch, areas, battle moves on the grid, unseen-to-fight, road fights and the tuning check.
 
 ## Bible sections this spec relies on
 
