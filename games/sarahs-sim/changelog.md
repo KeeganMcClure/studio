@@ -39,6 +39,24 @@ Built from `specs/012-pixellab-art-pipeline.md` and the art in studio PRs #422, 
 
 - None to the rules. The props rule and the earned-pieces fix bring the pipeline in line with spec 012, part D (props both ways; only pieces that change need state pictures).
 
+## Dec 6, 2026: the challenges check no longer fails at random (check fix, Dev)
+
+The challenges check ("homes and coins untouched") failed about 1 run in 20 with "a challenge changed her Sandbox home".
+
+### What was built
+
+- **The cause:** after Christmas, the game sets out Keegan's note under the tree in a gift, on its own timer, in whatever mode is open. Spec 007 says notes come in Life and Sandbox alike. The check counted her Sandbox pieces before that timer had run, so when it ran during the test, the extra gift looked like the challenge's doing.
+- **The fix:** the check lets the game set out the tree note before it counts her Sandbox home. The rule is the same: a challenge never changes her homes or coins.
+- Run 60 times in a row (40 with code art, 20 with pictures) with no failure. Before the fix it failed 1 in 20.
+
+### What's left
+
+- Nothing.
+
+### Changes from the spec
+
+- None. This was the check, not the game. The note in her Sandbox home is what spec 007 asks for.
+
 ## Dec 6, 2026: the Guide's save check no longer fails at random (Dev)
 
 The Guide check in `npm run check` (section 6ag) sometimes failed with "ss.guide does not survive a reload" and "no ss.guide in the backup", at a different screen size each run. Art PRs #418 and #424 were merged past it.
