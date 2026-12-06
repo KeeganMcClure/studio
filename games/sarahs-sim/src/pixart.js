@@ -28,6 +28,10 @@
     'rose', 'sage', 'honey', 'cream', 'blue', 'lilac', 'nina', 'planks', 'check', 'tile',
     'ground-lawn', 'ground-stones', 'ground-brick', 'ground-deck', 'door-wood', 'window-sash', 'window-seat'
   ];
+  // The batches after the first art prompt (studio PRs #422, #424 and #428, switched on Dec 6): the title street, the Christmas
+  // set and the redone Philly pieces that turn, and the indoor decor. Pieces still waiting on props, effects or lit pictures stay
+  // code (changelog, Dec 6)
+  SS.ART_ON = SS.ART_ON.concat(['balloon-bunch', 'bathroom-sink', 'birthday-cake', 'blackout-curtains', 'book-stack', 'braided-rug', 'cat-art-wall', 'christmas-wreath', 'cloud-rug', 'cookies-and-milk', 'cork-board', 'cozy-throw', 'curtains', 'dining-chair', 'fruit-bowl', 'gallery-rail', 'gallery-set', 'gift-stack', 'globe', 'green-balloons', 'herb-rail', 'knit-throw', 'little-flags', 'love-frame', 'macrame-hanging', 'matching-mugs', 'mood-board', 'open-shelves', 'ornament-bowl', 'ornament-shelf', 'photo-wall', 'picture-frame', 'poinsettia', 'rose-bouquet', 'runner', 'shamrock-pot', 'splatter-rug', 'stockings', 'studio-sign', 'throw-pillow', 'toilet', 'tulip-pot', 'vase-daffodils', 'vase-mums', 'vase-poinsettia', 'vase-roses', 'vase-sunflowers', 'vase-tulips', 'wardrobe', 'title-street']);
   // ?art=+rose,planks adds those ids to the list, to look at one batch before it goes on
   var q = typeof location !== 'undefined' ? location.search : '', preview = /[?&]art=all\b/.test(q), plus = (q.match(/[?&]art=\+([^&]*)/) || [])[1];
   StudioArt.load(window.SS_ART || null, { allow: preview ? '*' : plus ? SS.ART_ON.concat(decodeURIComponent(plus).split(',')) : SS.ART_ON });
@@ -39,7 +43,9 @@
   // front seen from the other side and turn 1 the back (checked by drawing every piece both ways), so turn 3 is front flipped
   // and turn 1 is back flipped. A piece with four views uses right for turn 1 and left for turn 3, unflipped.
   SS.artTurn = function (e, rot) {
-    rot = ((rot || 0) % 4 + 4) % 4;
+    // shift: a piece drawn a quarter turn round from the others (its long side across its tiles at turn 0, like the bath tub
+    // from studio PR #424) starts its turns that many steps on, so it lines up with its tiles at every turn
+    rot = ((rot || 0) + ((e && e.shift) || 0)) % 4; rot = (rot + 4) % 4;
     if (e && e.views && e.views.indexOf('right') >= 0) return { view: ['front', 'right', 'back', 'left'][rot], flip: false };
     // drawn once (one): flat wall pieces like the cat tapestry, rugs, small decor. Turns 0 and 2 show it as drawn, turns 1 and
     // 3 mirrored, the way the code's own wall pieces slant (measured on the mirror: down to the right at 0 and 2)
@@ -71,6 +77,15 @@
   // the code effects drawn over a picture at its fx points (spec 012, part D: moving pieces): each piece's own effect is
   // moved here from its code when that piece converts. kind -> fn(c, x, y, t, p, d, flip)
   var FX = SS.ART_FX = {};
+  // twinkle (the Christmas tree's bulbs, painted into its picture at its fx lights): as in the code tree, each bulb is off one
+  // beat in four, and a lit one has a soft glow round it
+  FX.twinkle = function (c, x, y, t, p, d, flip, f) {
+    (f.lights || []).forEach(function (L, i) {
+      var lx = x + (flip ? -L[0] - 1 : L[0]), ly = y + L[1], on = (Math.floor(t / 2) + i) % 4 !== 0;
+      if (on) { c.fillStyle = 'rgba(255,230,160,.35)'; c.beginPath(); c.arc(lx + .5, ly + .5, 2.5, 0, 7); c.fill(); }
+      else { c.fillStyle = '#5a5060'; c.fillRect(lx, ly, 1, 1); }
+    });
+  };
   // can this piece draw from pictures? Every view, every state, an empty picture (props are their own pictures) and an
   // effect for each moving part, or it stays code in every turn
   // does the code drawing dress this piece? Drawn once in code with props on and off (turn 0) and compared; kept per id
