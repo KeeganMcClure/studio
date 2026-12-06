@@ -5650,7 +5650,7 @@
     "bodies": [
       "sarah"
     ],
-    "note": "From Sarah's photos. Redraws the \u2665 piece already in the game.",
+    "note": "From Sarah's photos. Redraws the ♥ piece already in the game.",
     "approved": "2026-12-06",
     "map": {
       "views": [
@@ -5692,7 +5692,7 @@
     "bodies": [
       "sarah"
     ],
-    "note": "From Sarah's photos. Redraws the \u2665 piece already in the game.",
+    "note": "From Sarah's photos. Redraws the ♥ piece already in the game.",
     "approved": "2026-12-06",
     "map": {
       "views": [
@@ -5734,7 +5734,7 @@
     "bodies": [
       "sarah"
     ],
-    "note": "From Sarah's photos. Redraws the \u2665 piece already in the game.",
+    "note": "From Sarah's photos. Redraws the ♥ piece already in the game.",
     "approved": "2026-12-06",
     "map": {
       "views": [
@@ -5776,7 +5776,7 @@
     "bodies": [
       "sarah"
     ],
-    "note": "From Sarah's photos. A new \u2665 piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
+    "note": "From Sarah's photos. A new ♥ piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
     "approved": "2026-12-06",
     "map": {
       "views": [
@@ -5818,7 +5818,7 @@
     "bodies": [
       "sarah"
     ],
-    "note": "From Sarah's photos. A new \u2665 piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
+    "note": "From Sarah's photos. A new ♥ piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
     "approved": "2026-12-06",
     "map": {
       "views": [
@@ -5860,7 +5860,7 @@
     "bodies": [
       "sarah"
     ],
-    "note": "From Sarah's photos. A new \u2665 piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
+    "note": "From Sarah's photos. A new ♥ piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
     "approved": "2026-12-06",
     "map": {
       "views": [
@@ -5903,7 +5903,7 @@
       "keegan",
       "sarah"
     ],
-    "note": "From Sarah's photos. A new \u2665 piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
+    "note": "From Sarah's photos. A new ♥ piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
     "approved": "2026-12-06",
     "map": {
       "views": [
@@ -5945,7 +5945,7 @@
     "bodies": [
       "sarah"
     ],
-    "note": "From Sarah's photos. A new \u2665 piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
+    "note": "From Sarah's photos. A new ♥ piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
     "approved": "2026-12-06",
     "map": {
       "views": [
@@ -8596,5 +8596,476 @@
     },
     "approved": "2026-12-06",
     "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "afro": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#00ff00": "hi",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "The game hairstyle afro (AFRO), drawn in a neutral medium brown so the hair shade tints it.",
+    "approved": null
+  },
+  "two-braids": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#00ff00": "hi",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "The game hairstyle braids (TWO BRAIDS), drawn in a neutral medium brown so the hair shade tints it.",
+    "approved": null
+  },
+  "high-bun": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#00ff00": "hi",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "The game hairstyle bun (HIGH BUN), drawn in a neutral medium brown so the hair shade tints it.",
+    "approved": null
+  },
+  "locs": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#00ff00": "hi",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "The game hairstyle locs (LOCS), drawn in a neutral medium brown so the hair shade tints it.",
+    "approved": null
+  },
+  "wavy-bob": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#00ff00": "hi",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "The game hairstyle wavybob (WAVY BOB), drawn in a neutral medium brown so the hair shade tints it.",
+    "approved": null
+  },
+  "twists": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#00ff00": "hi",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "The game hairstyle twists (TWISTS), drawn in a neutral medium brown so the hair shade tints it.",
+    "approved": null
+  },
+  "space-buns": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#00ff00": "hi",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "The game hairstyle spacebuns (SPACE BUNS), drawn in a neutral medium brown so the hair shade tints it.",
+    "approved": null
+  },
+  "half-up": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#00ff00": "hi",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "The game hairstyle halfup (HALF UP), drawn in a neutral medium brown so the hair shade tints it.",
+    "approved": null
+  },
+  "top-knot": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#00ff00": "hi",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "The game hairstyle topknot (TOP KNOT), drawn in a neutral medium brown so the hair shade tints it.",
+    "approved": null
+  },
+  "fade": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#00ff00": "hi",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "The game hairstyle fade (FADE), drawn in a neutral medium brown so the hair shade tints it.",
+    "approved": null
+  },
+  "curls-headband": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#00ff00": "hi",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "The game hairstyle headband (CURLS AND BAND), drawn in a neutral medium brown so the hair shade tints it.",
+    "approved": null
+  },
+  "light-cuffed-jeans": {
+    "kind": "cloth",
+    "slot": "bottom",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "denim",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "Clothing list 18, ♥ Light cuffed jeans (game id light-cuffed-jeans).",
+    "approved": null
   }
 }
