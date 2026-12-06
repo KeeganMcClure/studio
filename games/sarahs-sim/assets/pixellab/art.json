@@ -2059,7 +2059,14 @@
       "#000000": "fixed"
     },
     "bodies": [
-      "sarah"
+      "sarah",
+      "slim-w",
+      "sturdy-w",
+      "broad-w",
+      "teen-w",
+      "teen-m",
+      "kid-g",
+      "kid-b"
     ],
     "note": "Sarah's plain bra, the top half of the underlayer (spec 012, People, layer 3), drawn only where the game draws its underlayer today.",
     "approved": "2026-12-06",
@@ -2102,7 +2109,17 @@
     },
     "bodies": [
       "sarah",
-      "keegan"
+      "keegan",
+      "slim-w",
+      "sturdy-w",
+      "broad-w",
+      "slim-m",
+      "sturdy-m",
+      "curvy-m",
+      "teen-w",
+      "teen-m",
+      "kid-g",
+      "kid-b"
     ],
     "note": "Plain underwear, the bottom half of the underlayer: briefs on Sarah, boxers on Keegan. Drawn only where the game draws its underlayer today.",
     "approved": "2026-12-06",
@@ -12440,5 +12457,1274 @@
       ]
     },
     "note": "Sunflowers from Sarah's real summer porch, standing out front. Summer only (every summer day, holidays too): draw over the home-sarah picture so the anchor pixel lands on street.at (pixels of home-sarah.one.png, 96 x 150)."
+  },
+  "body-slim-w": {
+    "kind": "body",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "build": "slim",
+      "age": "adult",
+      "gender": "w"
+    },
+    "note": "Creator body: woman. Wears any head-<shape>-w (oval = sarah-head). Bare skin; underwear is the underlayer-top/-bottom .slim-w layers. Clothes are not fitted to this body yet.",
+    "approved": "2026-12-06"
+  },
+  "body-sturdy-w": {
+    "kind": "body",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "build": "sturdy",
+      "age": "adult",
+      "gender": "w"
+    },
+    "note": "Creator body: woman. Wears any head-<shape>-w (oval = sarah-head). Bare skin; underwear is the underlayer-top/-bottom .sturdy-w layers. Clothes are not fitted to this body yet.",
+    "approved": "2026-12-06"
+  },
+  "body-broad-w": {
+    "kind": "body",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "build": "broad",
+      "age": "adult",
+      "gender": "w"
+    },
+    "note": "Creator body: woman. Wears any head-<shape>-w (oval = sarah-head). Bare skin; underwear is the underlayer-top/-bottom .broad-w layers. Clothes are not fitted to this body yet.",
+    "approved": "2026-12-06"
+  },
+  "body-slim-m": {
+    "kind": "body",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "build": "slim",
+      "age": "adult",
+      "gender": "m"
+    },
+    "note": "Creator body: man. Wears any head-<shape>-m (oval = keegan-head). Bare skin; underwear is the underlayer-top/-bottom .slim-m layers. Clothes are not fitted to this body yet.",
+    "approved": "2026-12-06"
+  },
+  "body-sturdy-m": {
+    "kind": "body",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "build": "sturdy",
+      "age": "adult",
+      "gender": "m"
+    },
+    "note": "Creator body: man. Wears any head-<shape>-m (oval = keegan-head). Bare skin; underwear is the underlayer-top/-bottom .sturdy-m layers. Clothes are not fitted to this body yet.",
+    "approved": "2026-12-06"
+  },
+  "body-curvy-m": {
+    "kind": "body",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "build": "curvy",
+      "age": "adult",
+      "gender": "m"
+    },
+    "note": "Creator body: man. Wears any head-<shape>-m (oval = keegan-head). Bare skin; underwear is the underlayer-top/-bottom .curvy-m layers. Clothes are not fitted to this body yet.",
+    "approved": "2026-12-06"
+  },
+  "body-teen-w": {
+    "kind": "body",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "build": null,
+      "age": "teen",
+      "gender": "w"
+    },
+    "note": "Creator body: teen girl. Head is its own layer, head-teen-w. Bare skin; underwear is the underlayer-top/-bottom .teen-w layers. Clothes are not fitted to this body yet.",
+    "approved": "2026-12-06"
+  },
+  "head-teen-w": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "Blank face for body-teen-w (oval only; the 8 head shapes are adult-size). Code draws the face.",
+    "approved": "2026-12-06"
+  },
+  "body-teen-m": {
+    "kind": "body",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "build": null,
+      "age": "teen",
+      "gender": "m"
+    },
+    "note": "Creator body: teen boy. Head is its own layer, head-teen-m. Bare skin; underwear is the underlayer-top/-bottom .teen-m layers. Clothes are not fitted to this body yet.",
+    "approved": "2026-12-06"
+  },
+  "head-teen-m": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "Blank face for body-teen-m (oval only; the 8 head shapes are adult-size). Code draws the face.",
+    "approved": "2026-12-06"
+  },
+  "body-kid-g": {
+    "kind": "body",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "build": null,
+      "age": "kid",
+      "gender": "w"
+    },
+    "note": "Creator body: girl (kid). Head is its own layer, head-kid-g. Bare skin; underwear is the underlayer-top/-bottom .kid-g layers. Clothes are not fitted to this body yet.",
+    "approved": "2026-12-06"
+  },
+  "head-kid-g": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "Blank face for body-kid-g (oval only; the 8 head shapes are adult-size). Code draws the face.",
+    "approved": "2026-12-06"
+  },
+  "body-kid-b": {
+    "kind": "body",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "build": null,
+      "age": "kid",
+      "gender": "m"
+    },
+    "note": "Creator body: boy (kid). Head is its own layer, head-kid-b. Bare skin; underwear is the underlayer-top/-bottom .kid-b layers. Clothes are not fitted to this body yet.",
+    "approved": "2026-12-06"
+  },
+  "head-kid-b": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "Blank face for body-kid-b (oval only; the 8 head shapes are adult-size). Code draws the face.",
+    "approved": "2026-12-06"
+  },
+  "head-square-w": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "square",
+      "gender": "w"
+    },
+    "note": "Creator face shape 'square' for women (oval = sarah-head). Fits every adult woman body. Blank face; code draws the face.",
+    "approved": null
+  },
+  "head-square-m": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "square",
+      "gender": "m"
+    },
+    "note": "Creator face shape 'square' for men (oval = keegan-head). Fits every adult man body. Blank face; code draws the face.",
+    "approved": null
+  },
+  "head-round-w": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "round",
+      "gender": "w"
+    },
+    "note": "Creator face shape 'round' for women (oval = sarah-head). Fits every adult woman body. Blank face; code draws the face.",
+    "approved": null
+  },
+  "head-round-m": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "round",
+      "gender": "m"
+    },
+    "note": "Creator face shape 'round' for men (oval = keegan-head). Fits every adult man body. Blank face; code draws the face.",
+    "approved": null
+  },
+  "head-heart-w": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "heart",
+      "gender": "w"
+    },
+    "note": "Creator face shape 'heart' for women (oval = sarah-head). Fits every adult woman body. Blank face; code draws the face.",
+    "approved": null
+  },
+  "head-heart-m": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "heart",
+      "gender": "m"
+    },
+    "note": "Creator face shape 'heart' for men (oval = keegan-head). Fits every adult man body. Blank face; code draws the face.",
+    "approved": null
+  },
+  "head-long-w": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "long",
+      "gender": "w"
+    },
+    "note": "Creator face shape 'long' for women (oval = sarah-head). Fits every adult woman body. Blank face; code draws the face.",
+    "approved": null
+  },
+  "head-long-m": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "long",
+      "gender": "m"
+    },
+    "note": "Creator face shape 'long' for men (oval = keegan-head). Fits every adult man body. Blank face; code draws the face.",
+    "approved": null
+  },
+  "head-diamond-w": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "diamond",
+      "gender": "w"
+    },
+    "note": "Creator face shape 'diamond' for women (oval = sarah-head). Fits every adult woman body. Blank face; code draws the face.",
+    "approved": null
+  },
+  "head-diamond-m": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "diamond",
+      "gender": "m"
+    },
+    "note": "Creator face shape 'diamond' for men (oval = keegan-head). Fits every adult man body. Blank face; code draws the face.",
+    "approved": null
+  },
+  "head-wide-w": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "wide",
+      "gender": "w"
+    },
+    "note": "Creator face shape 'wide' for women (oval = sarah-head). Fits every adult woman body. Blank face; code draws the face.",
+    "approved": null
+  },
+  "head-wide-m": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "wide",
+      "gender": "m"
+    },
+    "note": "Creator face shape 'wide' for men (oval = keegan-head). Fits every adult man body. Blank face; code draws the face.",
+    "approved": null
+  },
+  "head-soft-w": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "soft",
+      "gender": "w"
+    },
+    "note": "Creator face shape 'soft' for women (oval = sarah-head). Fits every adult woman body. Blank face; code draws the face.",
+    "approved": null
+  },
+  "head-soft-m": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "soft",
+      "gender": "m"
+    },
+    "note": "Creator face shape 'soft' for men (oval = keegan-head). Fits every adult man body. Blank face; code draws the face.",
+    "approved": null
+  },
+  "beard-short": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "front.walk1",
+        "front.walk2"
+      ]
+    },
+    "creator": {
+      "beard": "short"
+    },
+    "note": "Creator beard 'short', drawn on keegan-head (oval). On other face shapes code may need to nudge it. Front and side only.",
+    "approved": null
+  },
+  "beard-full": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "front.walk1",
+        "front.walk2"
+      ]
+    },
+    "creator": {
+      "beard": "full"
+    },
+    "note": "Creator beard 'full', drawn on keegan-head (oval). On other face shapes code may need to nudge it. Front and side only.",
+    "approved": null
+  },
+  "beard-sideburns": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "front.walk1",
+        "front.walk2"
+      ]
+    },
+    "creator": {
+      "beard": "sideburns"
+    },
+    "note": "Creator beard 'sideburns', drawn on keegan-head (oval). On other face shapes code may need to nudge it. Front and side only.",
+    "approved": null
   }
 }
