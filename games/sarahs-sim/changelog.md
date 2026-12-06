@@ -2,6 +2,30 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 6, 2026: the cat tapestry, a new wall piece (Dev)
+
+Keegan asked for a catalog entry for the new cat tapestry the art thread drew from their own photo (PR #431).
+
+### What was built
+
+- **Cat tapestry** in the wall tab, 140 coins, 2 tiles wide. Keegan picked 2 tiles once the picture turned out about 28 px across, which is 2 tiles of wall. It keeps its own colors, so it has no swatches or paint.
+- It draws from its PixelLab picture. It's the first picture switched on in the game (`SS.ART_ON` in `src/pixart.js`).
+- A code drawing of it (rows of little cats on grey weave, with fringe and a rod) shows with `?art=code`.
+- **Pieces drawn once** (`one`): the pipeline now draws a single picture at every turn, mirrored at turns 1 and 3, the way the code's own wall pieces slant. Rugs and small decor delivered with one view can use this too when they're switched on. The art check knows this rule.
+- **The anchor** moved from the mirror's borrowed [9, 35] to [4, 27], so the picture sits where the code drawing hangs, bottoms matching exactly.
+
+### What's left
+
+- Every other delivered picture is still switched off (see the pipeline entry below).
+- At turns 1 and 3 the picture sits within 1 to 2 px of the code drawing across, because the engine mirrors around the anchor's pixel.
+
+### Changes from the spec
+
+- Keegan's note said about 1 tile wide; the picture is 2 tiles wide, and Keegan chose 2 tiles (Dec 6).
+- It's in the wall tab as Keegan asked, though the bible keeps their real things in the Ours tab.
+- **No swatches:** the bible gives every piece 4 to 6 swatches. Keegan chose an exception for their real things, which keep their real colors (Dec 6). The tapestry is marked as one of their real things, and the check now requires it to keep one look. The bible's Decorating line for this exception is the Designer's to add.
+- The wall tab now has 11 pieces, the spec's 10 plus the tapestry, and the check's starting list says so.
+
 ## Dec 6, 2026: the PixelLab art pipeline, with no pictures switched on yet (spec 012, steps 1 and 2, Dev)
 
 Built from `specs/012-pixellab-art-pipeline.md` (studio PR #416), parts A, B, C, G and H. While this was being built, the art threads delivered the first 104 approved pictures to `main` (furniture, papers and floors, yard ground, a door and windows, Sarah's and Keegan's layers, the cats and the title street). They're packed into the game file but switched off: no picture shows until its batch has been checked, so the game looks and plays exactly as before.

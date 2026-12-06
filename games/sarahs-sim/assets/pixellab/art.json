@@ -579,12 +579,12 @@
     ],
     "anchor": {
       "front": [
-        34,
-        24
+        36,
+        27
       ],
       "back": [
-        34,
-        13
+        32,
+        15
       ]
     },
     "parts": {
@@ -964,7 +964,7 @@
     ],
     "anchor": {
       "one": [
-        15,
+        14,
         0
       ]
     },
@@ -1796,7 +1796,17 @@
       "#000000": "fixed"
     },
     "note": "Bare skin all over (Keegan, Dec 6), so crop tops, bikini tops and strapless dresses show skin. 88 x 168, feet on row 163.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
   },
   "sarah-head": {
     "kind": "head",
@@ -1824,7 +1834,17 @@
       "#000000": "fixed"
     },
     "note": "Blank face; code draws eyes, nose, mouth and the rest. Face points not measured yet: Developer measures (spec 012, Who writes what).",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
   },
   "keegan-body": {
     "kind": "body",
@@ -1853,7 +1873,17 @@
       "#000000": "fixed"
     },
     "note": "Bare skin. Green = his chest, belly and forearm hair, colored with his hair shade. His real tattoos (arms and legs only, none on chest, belly or back) are fixed pixels. Leg tattoo designs are placeholders until Keegan sends a photo.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
   },
   "keegan-head": {
     "kind": "head",
@@ -1881,7 +1911,17 @@
       "#000000": "fixed"
     },
     "note": "Blank face; code draws the face. Face points not measured yet.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
   },
   "pinned": {
     "kind": "hair",
@@ -1910,7 +1950,17 @@
       "#000000": "fixed"
     },
     "note": "Sarah's pinned-up curls. Sarah's hair stays ginger (bible, People): the game keeps today's rule.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
   },
   "buzz": {
     "kind": "hair",
@@ -1939,7 +1989,17 @@
       "#000000": "fixed"
     },
     "note": "Keegan's buzz cut.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
   },
   "keegan-beard": {
     "kind": "hair",
@@ -1963,10 +2023,18 @@
       "#000000": "fixed"
     },
     "note": "Keegan's own beard (today drawn in code for Keegan). Front and side only: the back view shows no beard.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "front.walk1",
+        "front.walk2"
+      ]
+    }
   },
   "underlayer-top": {
     "kind": "cloth",
+    "slot": "under",
     "views": [
       "front",
       "side",
@@ -1994,10 +2062,21 @@
       "sarah"
     ],
     "note": "Sarah's plain bra, the top half of the underlayer (spec 012, People, layer 3), drawn only where the game draws its underlayer today.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
   },
   "underlayer-bottom": {
     "kind": "cloth",
+    "slot": "under",
     "views": [
       "front",
       "side",
@@ -2026,10 +2105,21 @@
       "keegan"
     ],
     "note": "Plain underwear, the bottom half of the underlayer: briefs on Sarah, boxers on Keegan. Drawn only where the game draws its underlayer today.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
   },
   "orange-rocks-tee": {
     "kind": "cloth",
+    "slot": "top",
     "views": [
       "front",
       "side",
@@ -2059,10 +2149,21 @@
       "sarah"
     ],
     "note": "Drawn without letters: ORANGE ROCKS and AND SO DO I stay code prints. Print box not measured yet.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
   },
   "green-flannel": {
     "kind": "cloth",
+    "slot": "top",
     "views": [
       "front",
       "side",
@@ -2092,10 +2193,21 @@
       "keegan"
     ],
     "note": "Tartan shirt over a white tee (the tee part shows at the front). Sleeves come out long, not rolled.",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
   },
   "straight-jeans": {
     "kind": "cloth",
+    "slot": "bottom",
     "views": [
       "front",
       "side",
@@ -2124,10 +2236,21 @@
       "keegan"
     ],
     "note": "No separate button part showed up in these pictures, so the jeans are one part (denim).",
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
   },
   "tan-suede-boots": {
     "kind": "cloth",
+    "slot": "shoes",
     "views": [
       "front",
       "side",
@@ -2155,10 +2278,21 @@
     "bodies": [
       "sarah"
     ],
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
   },
   "canvas-high-tops": {
     "kind": "cloth",
+    "slot": "shoes",
     "views": [
       "front",
       "side",
@@ -2186,7 +2320,17 @@
     "bodies": [
       "keegan"
     ],
-    "approved": "2026-12-06"
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
   },
   "title-street": {
     "kind": "scene",
@@ -3098,7 +3242,7 @@
     "anchor": {
       "one": [
         0,
-        22
+        14
       ]
     },
     "parts": {
@@ -4260,12 +4404,12 @@
     ],
     "anchor": {
       "front": [
-        17,
-        21
+        13,
+        14
       ],
       "back": [
-        16,
-        19
+        12,
+        12
       ]
     },
     "parts": {
@@ -4284,12 +4428,12 @@
     ],
     "anchor": {
       "front": [
-        28,
-        29
+        24,
+        18
       ],
       "back": [
-        28,
-        18
+        24,
+        8
       ]
     },
     "parts": {
@@ -4308,12 +4452,12 @@
     ],
     "anchor": {
       "front": [
-        7,
-        16
+        6,
+        11
       ],
       "back": [
-        7,
-        14
+        6,
+        9
       ]
     },
     "parts": {
@@ -4378,12 +4522,12 @@
     ],
     "anchor": {
       "front": [
-        8,
-        13
+        6,
+        8
       ],
       "back": [
-        12,
-        11
+        11,
+        8
       ]
     },
     "parts": {
@@ -4401,12 +4545,12 @@
     ],
     "anchor": {
       "front": [
-        16,
-        23
+        12,
+        16
       ],
       "back": [
-        15,
-        23
+        12,
+        17
       ]
     },
     "parts": {
@@ -4425,12 +4569,12 @@
     ],
     "anchor": {
       "front": [
-        10,
-        9
+        8,
+        5
       ],
       "back": [
-        10,
-        9
+        8,
+        5
       ]
     },
     "parts": {
@@ -4449,12 +4593,12 @@
     ],
     "anchor": {
       "front": [
-        28,
-        24
+        24,
+        16
       ],
       "back": [
-        28,
-        15
+        24,
+        8
       ]
     },
     "parts": {
@@ -4474,12 +4618,12 @@
     ],
     "anchor": {
       "front": [
-        15,
-        22
+        12,
+        16
       ],
       "back": [
-        16,
-        16
+        12,
+        10
       ]
     },
     "parts": {
@@ -4498,12 +4642,12 @@
     ],
     "anchor": {
       "front": [
-        28,
-        32
+        24,
+        22
       ],
       "back": [
-        28,
-        35
+        24,
+        25
       ]
     },
     "parts": {
@@ -4546,12 +4690,12 @@
     ],
     "anchor": {
       "front": [
-        16,
-        14
+        12,
+        9
       ],
       "back": [
-        16,
-        14
+        12,
+        9
       ]
     },
     "parts": {
@@ -4570,12 +4714,12 @@
     ],
     "anchor": {
       "front": [
-        20,
-        59
+        16,
+        46
       ],
       "back": [
-        20,
-        56
+        16,
+        44
       ]
     },
     "parts": {
@@ -4617,12 +4761,12 @@
     ],
     "anchor": {
       "front": [
-        28,
-        27
+        24,
+        20
       ],
       "back": [
-        28,
-        17
+        24,
+        13
       ]
     },
     "parts": {
@@ -4641,12 +4785,12 @@
     ],
     "anchor": {
       "front": [
-        16,
-        27
+        12,
+        19
       ],
       "back": [
-        16,
-        30
+        12,
+        21
       ]
     },
     "parts": {
@@ -4666,11 +4810,11 @@
     "anchor": {
       "front": [
         10,
-        44
+        42
       ],
       "back": [
         10,
-        43
+        39
       ]
     },
     "parts": {
@@ -4689,12 +4833,12 @@
     ],
     "anchor": {
       "front": [
-        16,
-        29
+        12,
+        20
       ],
       "back": [
-        16,
-        30
+        12,
+        21
       ]
     },
     "parts": {
@@ -4737,12 +4881,12 @@
     ],
     "anchor": {
       "front": [
-        13,
-        12
+        10,
+        7
       ],
       "back": [
-        13,
-        12
+        10,
+        7
       ]
     },
     "parts": {
@@ -4760,12 +4904,12 @@
     ],
     "anchor": {
       "front": [
-        13,
-        15
+        10,
+        10
       ],
       "back": [
-        13,
-        16
+        10,
+        11
       ]
     },
     "parts": {
@@ -4784,12 +4928,12 @@
     ],
     "anchor": {
       "front": [
-        15,
-        33
+        11,
+        23
       ],
       "back": [
-        16,
-        27
+        12,
+        19
       ]
     },
     "parts": {
@@ -4808,12 +4952,12 @@
     ],
     "anchor": {
       "front": [
-        16,
-        13
+        12,
+        8
       ],
       "back": [
-        11,
-        9
+        8,
+        5
       ]
     },
     "parts": {
@@ -4831,12 +4975,12 @@
     ],
     "anchor": {
       "front": [
-        16,
-        35
+        13,
+        27
       ],
       "back": [
-        14,
-        37
+        13,
+        32
       ]
     },
     "parts": {
@@ -4878,12 +5022,12 @@
     ],
     "anchor": {
       "front": [
-        14,
-        26
+        12,
+        21
       ],
       "back": [
-        15,
-        26
+        12,
+        20
       ]
     },
     "parts": {
@@ -4902,12 +5046,12 @@
     ],
     "anchor": {
       "front": [
-        16,
-        28
+        12,
+        21
       ],
       "back": [
-        16,
-        26
+        13,
+        19
       ]
     },
     "parts": {
@@ -4926,12 +5070,12 @@
     ],
     "anchor": {
       "front": [
-        18,
-        49
+        15,
+        38
       ],
       "back": [
-        16,
-        49
+        13,
+        39
       ]
     },
     "parts": {
@@ -4950,12 +5094,12 @@
     ],
     "anchor": {
       "front": [
-        16,
-        22
+        12,
+        15
       ],
       "back": [
-        16,
-        14
+        12,
+        8
       ]
     },
     "parts": {
@@ -4974,12 +5118,12 @@
     ],
     "anchor": {
       "front": [
-        16,
-        24
+        12,
+        17
       ],
       "back": [
-        14,
-        21
+        12,
+        15
       ]
     },
     "parts": {
@@ -4998,12 +5142,12 @@
     ],
     "anchor": {
       "front": [
-        12,
-        15
+        10,
+        10
       ],
       "back": [
-        12,
-        12
+        10,
+        8
       ]
     },
     "parts": {
@@ -5022,12 +5166,12 @@
     ],
     "anchor": {
       "front": [
-        16,
-        40
+        12,
+        29
       ],
       "back": [
-        16,
-        39
+        12,
+        30
       ]
     },
     "parts": {
@@ -5046,8 +5190,8 @@
     ],
     "anchor": {
       "front": [
-        12,
-        21
+        11,
+        19
       ],
       "back": [
         11,
@@ -5070,12 +5214,12 @@
     ],
     "anchor": {
       "front": [
-        13,
-        18
+        10,
+        12
       ],
       "back": [
-        13,
-        14
+        10,
+        9
       ]
     },
     "parts": {
@@ -5094,12 +5238,12 @@
     ],
     "anchor": {
       "front": [
-        14,
-        27
+        12,
+        20
       ],
       "back": [
-        13,
-        28
+        10,
+        21
       ]
     },
     "parts": {
@@ -5117,12 +5261,12 @@
     ],
     "anchor": {
       "front": [
-        13,
-        17
+        10,
+        12
       ],
       "back": [
-        13,
-        16
+        10,
+        11
       ]
     },
     "parts": {
@@ -5141,12 +5285,12 @@
     ],
     "anchor": {
       "front": [
-        14,
-        46
+        11,
+        35
       ],
       "back": [
-        12,
-        43
+        11,
+        38
       ]
     },
     "parts": {
@@ -5165,12 +5309,12 @@
     ],
     "anchor": {
       "front": [
-        7,
-        20
+        6,
+        14
       ],
       "back": [
-        6,
-        19
+        4,
+        14
       ]
     },
     "parts": {
@@ -5188,12 +5332,12 @@
     ],
     "anchor": {
       "front": [
-        12,
-        12
+        10,
+        8
       ],
       "back": [
-        12,
-        12
+        10,
+        8
       ]
     },
     "parts": {
@@ -5223,6 +5367,3478 @@
     "parts": {
       "#ff0000": "wood",
       "#00ff00": "cushion",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "raised-bed": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        12,
+        8
+      ],
+      "back": [
+        12,
+        9
+      ]
+    },
+    "parts": {
+      "#ff0000": "wood",
+      "#00ff00": "soil",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "long-bed": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        8,
+        9
+      ],
+      "back": [
+        8,
+        9
+      ]
+    },
+    "parts": {
+      "#ff0000": "wood",
+      "#00ff00": "soil",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "clay-pot": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        6,
+        7
+      ],
+      "back": [
+        6,
+        6
+      ]
+    },
+    "parts": {
+      "#ff0000": "pot",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "half-barrel": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        8,
+        9
+      ],
+      "back": [
+        8,
+        11
+      ]
+    },
+    "parts": {
+      "#ff0000": "wood",
+      "#00ff00": "bands",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "patio-step": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        10,
+        3
+      ],
+      "back": [
+        10,
+        3
+      ]
+    },
+    "parts": {
+      "#ff0000": "stone",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "outdoor-rug": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        18,
+        1
+      ],
+      "back": [
+        19,
+        1
+      ]
+    },
+    "parts": {
+      "#ff0000": "rug",
+      "#00ff00": "stripe",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "bistro-set": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        10,
+        13
+      ],
+      "back": [
+        10,
+        14
+      ]
+    },
+    "parts": {
+      "#ff0000": "iron",
+      "#00ff00": "seat",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "lights-bench": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        10,
+        21
+      ],
+      "back": [
+        10,
+        22
+      ]
+    },
+    "parts": {
+      "#ff0000": "wood",
+      "#00ff00": "iron",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "greenhouse": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        24,
+        24
+      ],
+      "back": [
+        24,
+        25
+      ]
+    },
+    "parts": {
+      "#ff0000": "frame",
+      "#00ff00": "table",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "garden-shed": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        24,
+        29
+      ],
+      "back": [
+        24,
+        24
+      ]
+    },
+    "parts": {
+      "#ff0000": "wall",
+      "#00ff00": "roof",
+      "#0000ff": "door",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "planter-box": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        10,
+        7
+      ],
+      "back": [
+        10,
+        7
+      ]
+    },
+    "parts": {
+      "#ff0000": "box",
+      "#00ff00": "soil",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "birdbath": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        6,
+        8
+      ],
+      "back": [
+        6,
+        11
+      ]
+    },
+    "parts": {
+      "#ff0000": "stone",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "tiered-birdbath": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        8,
+        17
+      ],
+      "back": [
+        8,
+        16
+      ]
+    },
+    "parts": {
+      "#ff0000": "stone",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "sundial": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        6,
+        8
+      ],
+      "back": [
+        6,
+        9
+      ]
+    },
+    "parts": {
+      "#ff0000": "stone",
+      "#00ff00": "dial",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "garden-lantern": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        4,
+        7
+      ],
+      "back": [
+        4,
+        7
+      ]
+    },
+    "parts": {
+      "#ff0000": "metal",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "light-post": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        10,
+        42
+      ],
+      "back": [
+        10,
+        42
+      ]
+    },
+    "parts": {
+      "#ff0000": "post",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "fire-pit": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        10,
+        9
+      ],
+      "back": [
+        10,
+        10
+      ]
+    },
+    "parts": {
+      "#ff0000": "stone",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "hedge": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        10,
+        9
+      ],
+      "back": [
+        10,
+        8
+      ]
+    },
+    "parts": {
+      "#ff0000": "leaf",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "bird-feeder": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        5,
+        16
+      ],
+      "back": [
+        5,
+        16
+      ]
+    },
+    "parts": {
+      "#ff0000": "feeder",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "garden-bench": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        10,
+        17
+      ],
+      "back": [
+        10,
+        14
+      ]
+    },
+    "parts": {
+      "#ff0000": "wood",
+      "#00ff00": "iron",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "rose-arbor": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        13,
+        27
+      ],
+      "back": [
+        9,
+        28
+      ]
+    },
+    "parts": {
+      "#ff0000": "wood",
+      "#00ff00": "rose",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "floral-puffer": {
+    "kind": "cloth",
+    "slot": "coat",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "shell",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "From Sarah's photos. Redraws the ♥ piece already in the game.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "pink-cap": {
+    "kind": "cloth",
+    "slot": "hat",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "cap",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "From Sarah's photos. Redraws the ♥ piece already in the game.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "lilac-hoodie": {
+    "kind": "cloth",
+    "slot": "top",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "From Sarah's photos. Redraws the ♥ piece already in the game.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "pink-bralette": {
+    "kind": "cloth",
+    "slot": "top",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "From Sarah's photos. A new ♥ piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "light-blue-sweatpants": {
+    "kind": "cloth",
+    "slot": "bottom",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "From Sarah's photos. A new ♥ piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "light-denim-jacket": {
+    "kind": "cloth",
+    "slot": "coat",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "denim",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "From Sarah's photos. A new ♥ piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "black-tee": {
+    "kind": "cloth",
+    "slot": "top",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "keegan",
+      "sarah"
+    ],
+    "note": "From Sarah's photos. A new ♥ piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "grey-crewneck": {
+    "kind": "cloth",
+    "slot": "top",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "From Sarah's photos. A new ♥ piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "denim-sherpa-jacket": {
+    "kind": "cloth",
+    "slot": "coat",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "denim",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "keegan"
+    ],
+    "note": "From Keegan's photos. Redraws the piece already in the game.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "black-cap": {
+    "kind": "cloth",
+    "slot": "hat",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "cap",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "keegan"
+    ],
+    "note": "From Keegan's photos. Redraws the piece already in the game.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "cream-cap": {
+    "kind": "cloth",
+    "slot": "hat",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "cap",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "keegan"
+    ],
+    "note": "From Keegan's photos. Redraws the piece already in the game.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "plain-tee": {
+    "kind": "cloth",
+    "slot": "top",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "keegan"
+    ],
+    "note": "Plain tee (blank for her own prints), drawn on Keegan first.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "bob": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#00ff00": "hi",
+      "#000000": "fixed"
+    },
+    "note": "Sarah's loose bob, from a photo of her short curls. Sarah's hair stays ginger (bible, People).",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "rose-crochet-cardigan": {
+    "kind": "cloth",
+    "slot": "coat",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "knit",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 2, Rose crochet-flower cardigan over a cream top. From Sarah's photos.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "leopard-sweater": {
+    "kind": "cloth",
+    "slot": "top",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "knit",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 3, Leopard spot sweater. From Sarah's photos.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "cream-turtleneck": {
+    "kind": "cloth",
+    "slot": "top",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "knit",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 5, Cream turtleneck sweater. From Sarah's photos.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "slate-puffer-vest": {
+    "kind": "cloth",
+    "slot": "coat",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "vest",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 6, Slate-blue puffer vest. From Sarah's photos.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "mauve-tee": {
+    "kind": "cloth",
+    "slot": "top",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 7, Mauve-pink tee. From Sarah's photos.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "eyelet-sundress": {
+    "kind": "cloth",
+    "slot": "dress",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "dress",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 26, White eyelet floral sundress. From Sarah's photos.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "pink-slip-dress": {
+    "kind": "cloth",
+    "slot": "dress",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "dress",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 27, Pink satin slip dress. From Sarah's photos.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "burgundy-mini-dress": {
+    "kind": "cloth",
+    "slot": "dress",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "dress",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 28, Burgundy long-sleeve mini dress. From Sarah's photos.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "christmas-pajama-top": {
+    "kind": "cloth",
+    "slot": "top",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "tartan",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 56, Red tartan Christmas pajamas with lace trim and puffed sleeves (top). From Sarah's photos.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "christmas-pajama-pants": {
+    "kind": "cloth",
+    "slot": "bottom",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "tartan",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 56, Red tartan Christmas pajamas (pants). From Sarah's photos.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "strappy-heels": {
+    "kind": "cloth",
+    "slot": "shoes",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "straps",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 39, Strappy heels. From Sarah's photos.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "navy-plaid-cardigan": {
+    "kind": "cloth",
+    "slot": "coat",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "knit",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "keegan"
+    ],
+    "note": "Clothing list 9, Navy plaid cardigan. From Keegan's photos.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "camp-shirt-red-floral": {
+    "kind": "cloth",
+    "slot": "top",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "shirt",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "keegan"
+    ],
+    "note": "Clothing list 10, Camp shirt, red floral. From Keegan's photos.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "camp-shirt-white-blue": {
+    "kind": "cloth",
+    "slot": "top",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "shirt",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "keegan"
+    ],
+    "note": "Clothing list 11, Camp shirt, white with a blue print. From Keegan's photos.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "camp-shirt-stripes": {
+    "kind": "cloth",
+    "slot": "top",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "stripe",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "keegan"
+    ],
+    "note": "Clothing list 12, Camp shirt, purple and pink stripes. From Keegan's photos.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "white-shirt-navy-tie": {
+    "kind": "cloth",
+    "slot": "top",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "shirt",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "keegan"
+    ],
+    "note": "Clothing list 13, White button-down with a navy tie. From Keegan's photos.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "light-jean-shorts": {
+    "kind": "cloth",
+    "slot": "bottom",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "denim",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "keegan"
+    ],
+    "note": "Clothing list 19, Light-wash jean shorts. From Keegan's photos.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "blue-chino-shorts": {
+    "kind": "cloth",
+    "slot": "bottom",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "cotton",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "keegan"
+    ],
+    "note": "Clothing list 20, Blue chino shorts. From Keegan's photos.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "ponytail": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#00ff00": "hi",
+      "#000000": "fixed"
+    },
+    "note": "Sarah's ponytail (bible, People: pinned up, loose bob, long curls, ponytail). From her photos with her curls pulled up.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "long-curls": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#00ff00": "hi",
+      "#000000": "fixed"
+    },
+    "note": "Sarah's long curls (bible, People). From a childhood photo of her long copper curls.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "charcoal-hoodie-dress": {
+    "kind": "cloth",
+    "slot": "dress",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "dress",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 67, Charcoal hoodie dress. From Keegan's Drive photos of Sarah.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "floral-eyelet-crop-top": {
+    "kind": "cloth",
+    "slot": "top",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 68, Floral eyelet crop top. From Keegan's Drive photos of Sarah.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "floral-eyelet-midi-skirt": {
+    "kind": "cloth",
+    "slot": "bottom",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 69, Floral eyelet midi skirt. From Keegan's Drive photos of Sarah.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "orange-v-neck-blouse": {
+    "kind": "cloth",
+    "slot": "top",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 70, Burnt orange V-neck blouse. From Keegan's Drive photos of Sarah.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "yellow-crochet-halter": {
+    "kind": "cloth",
+    "slot": "top",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 71, Butter yellow crochet halter. From Keegan's Drive photos of Sarah.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "ditsy-floral-tie-blouse": {
+    "kind": "cloth",
+    "slot": "top",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 72, Ditsy floral tie-front blouse. From Keegan's Drive photos of Sarah.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "long-cutoff-jean-shorts": {
+    "kind": "cloth",
+    "slot": "bottom",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 73, Long cutoff jean shorts. From Keegan's Drive photos of Sarah.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "white-fisherman-sandals": {
+    "kind": "cloth",
+    "slot": "shoes",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "upper",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 74, White fisherman sandals. From Keegan's Drive photos of Sarah.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "blue-satin-shirt-dress": {
+    "kind": "cloth",
+    "slot": "dress",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "dress",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 75, Blue satin shirt dress. From Keegan's Drive photos of Sarah.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "black-sports-bra": {
+    "kind": "cloth",
+    "slot": "top",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 76, Black sports bra. From Keegan's Drive photos of Sarah.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "grey-sweat-shorts": {
+    "kind": "cloth",
+    "slot": "bottom",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 77, Grey sweat shorts. From Keegan's Drive photos of Sarah.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "cream-ribbed-tee": {
+    "kind": "cloth",
+    "slot": "top",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 78, Cream ribbed tee. From Keegan's Drive photos of Sarah.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "messy-updo": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#00ff00": "hi",
+      "#000000": "fixed"
+    },
+    "note": "Clothing list 79, Messy curly updo. From Keegan's Drive photos of Sarah.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "forest-green-sweater": {
+    "kind": "cloth",
+    "slot": "top",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 80, Forest green sweater. From Sarah's public TikTok (Keegan's pick).",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "yellow-raincoat": {
+    "kind": "cloth",
+    "slot": "coat",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 81, Yellow raincoat. From Sarah's public TikTok (Keegan's pick).",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "denim-button-shirt": {
+    "kind": "cloth",
+    "slot": "coat",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 82, Denim button shirt. From Sarah's public TikTok (Keegan's pick).",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "coral-tank": {
+    "kind": "cloth",
+    "slot": "top",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 83, Coral ribbed tank. From Sarah's public TikTok (Keegan's pick).",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "hot-pink-jacket": {
+    "kind": "cloth",
+    "slot": "coat",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 84, Hot pink puffer jacket over a striped sweater. From Sarah's public TikTok (Keegan's pick).",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "sage-bucket-hat": {
+    "kind": "cloth",
+    "slot": "hat",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hat",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 85, Sage bucket hat. From Sarah's public TikTok (Keegan's pick).",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "floral-button-shirt": {
+    "kind": "cloth",
+    "slot": "coat",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 86, Navy floral short-sleeve shirt over a white tank. From Sarah's public TikTok (Keegan's pick).",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "white-sneakers": {
+    "kind": "cloth",
+    "slot": "shoes",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "upper",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 87, Chunky white sneakers. From Sarah's public TikTok (Keegan's pick).",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "pink-mesh-top": {
+    "kind": "cloth",
+    "slot": "top",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 88, Pink tie-dye mesh top. From Sarah's public TikTok (Keegan's pick).",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "black-mini-skirt": {
+    "kind": "cloth",
+    "slot": "bottom",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 89, Black mini skirt. From Sarah's public TikTok (Keegan's pick).",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "white-floral-mini-dress": {
+    "kind": "cloth",
+    "slot": "dress",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "dress",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 90, White floral puff-sleeve mini dress. From Sarah's public TikTok (Keegan's pick).",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "orange-tee": {
+    "kind": "cloth",
+    "slot": "top",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 91, Orange tee. From Sarah's public TikTok (Keegan's pick).",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "green-leggings": {
+    "kind": "cloth",
+    "slot": "bottom",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 92, Forest green leggings. From Sarah's public TikTok (Keegan's pick).",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "black-off-shoulder-dress": {
+    "kind": "cloth",
+    "slot": "dress",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "dress",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 93, Black off-shoulder mini dress. From Sarah's public TikTok (Keegan's pick).",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "blue-satin-maxi-dress": {
+    "kind": "cloth",
+    "slot": "dress",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "dress",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 94, Blue satin maxi slip dress. From Sarah's public TikTok (Keegan's pick).",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "pink-puff-sleeve-dress": {
+    "kind": "cloth",
+    "slot": "dress",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "dress",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 95, Hot pink puff-sleeve mini dress. From Sarah's public TikTok (Keegan's pick).",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "green-work-shirt": {
+    "kind": "cloth",
+    "slot": "top",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "keegan"
+    ],
+    "note": "Clothing list 96, Keegan: green and black work shirt with a yellow stripe. From Keegan's Drive photos of Keegan.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "green-cord-cap": {
+    "kind": "cloth",
+    "slot": "hat",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hat",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "keegan"
+    ],
+    "note": "Clothing list 97, Keegan: green corduroy cap. From Keegan's Drive photos of Keegan.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "leaf-print-shirt": {
+    "kind": "cloth",
+    "slot": "top",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "keegan"
+    ],
+    "note": "Clothing list 98, Keegan: white leaf-print short-sleeve shirt. From Keegan's Drive photos of Keegan.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "khaki-chinos": {
+    "kind": "cloth",
+    "slot": "bottom",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "keegan"
+    ],
+    "note": "Clothing list 99, Keegan: khaki chinos. From Keegan's Drive photos of Keegan.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    }
+  },
+  "cat-tapestry": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        4,
+        27
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Their cat tapestry (catalog entry added Dec 6). Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off the wall."
+  },
+  "fridge": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        12,
+        47
+      ],
+      "back": [
+        12,
+        47
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#00ff00": "handle",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "retro-fridge": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        11,
+        39
+      ],
+      "back": [
+        11,
+        38
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#00ff00": "handle",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "dog-bed": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        10,
+        9
+      ],
+      "back": [
+        10,
+        9
+      ]
+    },
+    "parts": {
+      "#ff0000": "bolster",
+      "#00ff00": "cushion",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "holiday-village": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        10,
+        15
+      ],
+      "back": [
+        12,
+        16
+      ]
+    },
+    "parts": {
+      "#ff0000": "base",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "cat-tree-big": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        12,
+        53
+      ],
+      "back": [
+        12,
+        51
+      ]
+    },
+    "parts": {
+      "#ff0000": "carpet",
+      "#00ff00": "post",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "pothos-shelf": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        6,
+        7
+      ]
+    },
+    "parts": {
+      "#ff0000": "wood",
+      "#00ff00": "pot",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "date-candles": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        6,
+        9
+      ],
+      "back": [
+        6,
+        9
+      ]
+    },
+    "parts": {
+      "#ff0000": "candles",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "home-sign": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        3,
+        12
+      ]
+    },
+    "parts": {
+      "#ff0000": "board",
+      "#00ff00": "letters",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "party-lights": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        1,
+        6
+      ]
+    },
+    "parts": {
+      "#ff0000": "bulbs",
       "#000000": "fixed"
     },
     "approved": "2026-12-06",

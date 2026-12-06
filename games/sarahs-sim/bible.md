@@ -75,7 +75,11 @@ In build priority order. Everything is aimed at Dec 25, 2026. Challenges mode is
   Done Nov 30: all 12 are in: Recent, Copy colors, Another one, the Storage tab, hold to grab, Move a group, Clear room, My colors, Redo, Find Sarah, the New things dot and Bigger text.
 - [x] How-to guide (Keegan, Dec 4): the Developer builds the Guide and first-time tips from `specs/011-guide-and-tips.md` and `mockups/guide-v1`, once the mockup is approved. See Guide.
   Done Dec 4: the Guide row, the contents with Try this next, all 16 pages with live pictures and Try it, and a first-time tip per screen with the TIPS switch, saved in `ss.guide`.
+- [ ] Five new ♥ clothes (Keegan, Dec 6): the Developer adds pieces 61 to 65 in Outfits, Clothing list, to the wardrobe with hearts and the Ours tab, using their PixelLab pictures and part maps (art.json). The grey crewneck starts with the print NYC.
+- [ ] More ♥ clothes, second batch (Keegan, Dec 6): the Developer adds pieces 66 to 99 in Outfits, Clothing list, to the wardrobe with hearts and the Ours tab, using their PixelLab pictures, part maps and slots (art.json). 66 reuses the pink slip dress picture in magenta. Keegan's pieces (96 to 99) go in his wardrobe.
 - [ ] PixelLab redo (Keegan, Dec 5): every piece of art is redrawn with PixelLab and swapped in batch by batch, each batch approved by Keegan before the Developer builds it. See Art, Art made with PixelLab. Batches in order: 1 Sarah and Keegan (4 views, hair and outfits), 2 the cats and Biscuit, 3 the neighbors and Creator parts, 4 action poses, 5 furniture by catalog tab, 6 walls, floors, yard, street and title. The Developer switches the game to the pictures from `specs/012-pixellab-art-pipeline.md`, with code art kept for anything not yet drawn.
+- [x] Cat tapestry (Keegan, Dec 6): a catalog entry for their real cat tapestry, the new wall piece from the PixelLab art (PR #431): the wall tab, about 2 tiles wide, its own colors with nothing to tint, the anchor fine-tuned.
+  Done Dec 6: in the wall tab at 140 coins, 2 tiles wide. It draws from its PixelLab picture, mirrored on walls the other way, with a code drawing kept for comparing.
 - [ ] Challenges mode: the challenge list, rewards and its screen mockup (built last). (Nov 25: client briefs with a twist; draft list of 14 in Play, Challenges, for Keegan's review; mockup `challenges-v1` approved Nov 26.)
 
 ### Bugs
@@ -547,6 +551,51 @@ The starting list, approved by Keegan on Nov 25 (60 pieces). ♥ marks a piece f
 58. Santa hat
 59. Halloween witch hat
 60. Valentine's heart sweater
+
+#### Added Dec 6 from Sarah's photos (5)
+Keegan's pick, Dec 6: five more ♥ pieces from the Drive photos, drawn in PixelLab (`assets/pixellab/people`, art.json).
+61. ♥ Pink bralette (Tops)
+62. ♥ Black tee (Tops)
+63. ♥ Grey crewneck sweatshirt (Tops; the photo's NEW YORK CITY print is too long for her 6-letter print lines, so it starts with the print NYC)
+64. ♥ Light blue wide-leg sweatpants (Bottoms)
+65. ♥ Light denim jacket (Coats)
+
+#### Added Dec 6, second batch, from Sarah's and Keegan's photos and Sarah's TikTok (34)
+Keegan's pick, Dec 6 ("Add all 28"): more ♥ pieces, drawn in PixelLab (`assets/pixellab/people`, art.json; each entry's slot says where it is worn). Some looks are two pieces, a top and a bottom.
+66. ♥ Magenta satin slip dress (Dresses; the same picture as 27, pink-slip-dress, in magenta: no new art)
+67. ♥ Charcoal hoodie dress (Dresses)
+68. ♥ Floral eyelet crop top (Tops; set with 68)
+69. ♥ Floral eyelet midi skirt (Bottoms; set with 67)
+70. ♥ Burnt orange V-neck blouse (Tops)
+71. ♥ Butter yellow crochet halter (Tops)
+72. ♥ Ditsy floral tie-front blouse (Tops)
+73. ♥ Long cutoff jean shorts (Bottoms)
+74. ♥ White fisherman sandals (Shoes)
+75. ♥ Blue satin shirt dress (Dresses)
+76. ♥ Black sports bra (Tops)
+77. ♥ Grey sweat shorts (Bottoms)
+78. ♥ Cream ribbed tee (Tops)
+79. ♥ Messy curly updo (Hair)
+80. ♥ Forest green sweater (Tops)
+81. ♥ Yellow raincoat (Coats)
+82. ♥ Denim button shirt (Coats, worn open or over a top)
+83. ♥ Coral ribbed tank (Tops)
+84. ♥ Hot pink puffer jacket over a striped sweater (Coats)
+85. ♥ Sage bucket hat (Hats)
+86. ♥ Navy floral short-sleeve shirt over a white tank (Coats)
+87. ♥ Chunky white sneakers (Shoes)
+88. ♥ Pink tie-dye mesh top (Tops)
+89. ♥ Black mini skirt (Bottoms)
+90. ♥ White floral puff-sleeve mini dress (Dresses)
+91. ♥ Orange tee (Tops)
+92. ♥ Forest green leggings (Bottoms)
+93. ♥ Black off-shoulder mini dress (Dresses)
+94. ♥ Blue satin maxi slip dress (Dresses)
+95. ♥ Hot pink puff-sleeve mini dress (Dresses)
+96. ♥ Keegan: green and black work shirt with a yellow stripe (Tops)
+97. ♥ Keegan: green corduroy cap (Hats)
+98. ♥ Keegan: white leaf-print short-sleeve shirt (Tops)
+99. ♥ Keegan: khaki chinos (Bottoms)
 
 ## Creator
 
