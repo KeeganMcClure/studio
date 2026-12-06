@@ -452,7 +452,8 @@
       "#ff0000": "skin",
       "#000000": "fixed"
     },
-    "note": "Bare skin all over (Keegan, Dec 6), so crop tops, bikini tops and strapless dresses show skin. 88 x 168, feet on row 163."
+    "note": "Bare skin all over (Keegan, Dec 6), so crop tops, bikini tops and strapless dresses show skin. 88 x 168, feet on row 163.",
+    "approved": "2026-12-06"
   },
   "sarah-head": {
     "kind": "head",
@@ -479,7 +480,8 @@
       "#ff0000": "skin",
       "#000000": "fixed"
     },
-    "note": "Blank face; code draws eyes, nose, mouth and the rest. Face points not measured yet: Developer measures (spec 012, Who writes what)."
+    "note": "Blank face; code draws eyes, nose, mouth and the rest. Face points not measured yet: Developer measures (spec 012, Who writes what).",
+    "approved": "2026-12-06"
   },
   "keegan-body": {
     "kind": "body",
@@ -507,7 +509,8 @@
       "#00ff00": "hair",
       "#000000": "fixed"
     },
-    "note": "Bare skin. Green = his chest, belly and forearm hair, colored with his hair shade. His real tattoos (arms and legs only, none on chest, belly or back) are fixed pixels. Leg tattoo designs are placeholders until Keegan sends a photo."
+    "note": "Bare skin. Green = his chest, belly and forearm hair, colored with his hair shade. His real tattoos (arms and legs only, none on chest, belly or back) are fixed pixels. Leg tattoo designs are placeholders until Keegan sends a photo.",
+    "approved": "2026-12-06"
   },
   "keegan-head": {
     "kind": "head",
@@ -534,7 +537,8 @@
       "#ff0000": "skin",
       "#000000": "fixed"
     },
-    "note": "Blank face; code draws the face. Face points not measured yet."
+    "note": "Blank face; code draws the face. Face points not measured yet.",
+    "approved": "2026-12-06"
   },
   "pinned": {
     "kind": "hair",
@@ -562,7 +566,8 @@
       "#00ff00": "hi",
       "#000000": "fixed"
     },
-    "note": "Sarah's pinned-up curls. Sarah's hair stays ginger (bible, People): the game keeps today's rule."
+    "note": "Sarah's pinned-up curls. Sarah's hair stays ginger (bible, People): the game keeps today's rule.",
+    "approved": "2026-12-06"
   },
   "buzz": {
     "kind": "hair",
@@ -590,7 +595,8 @@
       "#00ff00": "hi",
       "#000000": "fixed"
     },
-    "note": "Keegan's buzz cut."
+    "note": "Keegan's buzz cut.",
+    "approved": "2026-12-06"
   },
   "keegan-beard": {
     "kind": "hair",
@@ -613,7 +619,8 @@
       "#00ff00": "hi",
       "#000000": "fixed"
     },
-    "note": "Keegan's own beard (today drawn in code for Keegan). Front and side only: the back view shows no beard."
+    "note": "Keegan's own beard (today drawn in code for Keegan). Front and side only: the back view shows no beard.",
+    "approved": "2026-12-06"
   },
   "underlayer-top": {
     "kind": "cloth",
@@ -643,7 +650,8 @@
     "bodies": [
       "sarah"
     ],
-    "note": "Sarah's plain bra, the top half of the underlayer (spec 012, People, layer 3), drawn only where the game draws its underlayer today."
+    "note": "Sarah's plain bra, the top half of the underlayer (spec 012, People, layer 3), drawn only where the game draws its underlayer today.",
+    "approved": "2026-12-06"
   },
   "underlayer-bottom": {
     "kind": "cloth",
@@ -674,7 +682,8 @@
       "sarah",
       "keegan"
     ],
-    "note": "Plain underwear, the bottom half of the underlayer: briefs on Sarah, boxers on Keegan. Drawn only where the game draws its underlayer today."
+    "note": "Plain underwear, the bottom half of the underlayer: briefs on Sarah, boxers on Keegan. Drawn only where the game draws its underlayer today.",
+    "approved": "2026-12-06"
   },
   "orange-rocks-tee": {
     "kind": "cloth",
@@ -706,7 +715,8 @@
     "bodies": [
       "sarah"
     ],
-    "note": "Drawn without letters: ORANGE ROCKS and AND SO DO I stay code prints. Print box not measured yet."
+    "note": "Drawn without letters: ORANGE ROCKS and AND SO DO I stay code prints. Print box not measured yet.",
+    "approved": "2026-12-06"
   },
   "green-flannel": {
     "kind": "cloth",
@@ -738,7 +748,8 @@
     "bodies": [
       "keegan"
     ],
-    "note": "Tartan shirt over a white tee (the tee part shows at the front). Sleeves come out long, not rolled."
+    "note": "Tartan shirt over a white tee (the tee part shows at the front). Sleeves come out long, not rolled.",
+    "approved": "2026-12-06"
   },
   "straight-jeans": {
     "kind": "cloth",
@@ -769,7 +780,8 @@
       "sarah",
       "keegan"
     ],
-    "note": "No separate button part showed up in these pictures, so the jeans are one part (denim)."
+    "note": "No separate button part showed up in these pictures, so the jeans are one part (denim).",
+    "approved": "2026-12-06"
   },
   "tan-suede-boots": {
     "kind": "cloth",
@@ -799,7 +811,8 @@
     },
     "bodies": [
       "sarah"
-    ]
+    ],
+    "approved": "2026-12-06"
   },
   "canvas-high-tops": {
     "kind": "cloth",
@@ -829,6 +842,7 @@
     },
     "bodies": [
       "keegan"
-    ]
+    ],
+    "approved": "2026-12-06"
   }
 }
