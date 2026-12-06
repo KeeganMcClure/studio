@@ -2335,10 +2335,30 @@
   "title-street": {
     "kind": "scene",
     "views": [
-      "one"
+      "one",
+      "winter",
+      "spring",
+      "summer",
+      "fall"
     ],
     "anchor": {
       "one": [
+        0,
+        0
+      ],
+      "winter": [
+        0,
+        0
+      ],
+      "spring": [
+        0,
+        0
+      ],
+      "summer": [
+        0,
+        0
+      ],
+      "fall": [
         0,
         0
       ]
@@ -2573,10 +2593,237 @@
             ]
           ]
         }
+      ],
+      "winter": [
+        {
+          "type": "lights",
+          "px": [
+            [
+              70,
+              99
+            ],
+            [
+              72,
+              99
+            ],
+            [
+              83,
+              99
+            ],
+            [
+              84,
+              99
+            ],
+            [
+              96,
+              99
+            ],
+            [
+              97,
+              99
+            ],
+            [
+              109,
+              99
+            ],
+            [
+              110,
+              99
+            ],
+            [
+              122,
+              99
+            ],
+            [
+              123,
+              99
+            ],
+            [
+              124,
+              99
+            ],
+            [
+              135,
+              99
+            ],
+            [
+              136,
+              99
+            ],
+            [
+              148,
+              99
+            ],
+            [
+              149,
+              99
+            ],
+            [
+              150,
+              99
+            ],
+            [
+              161,
+              99
+            ],
+            [
+              162,
+              99
+            ],
+            [
+              174,
+              99
+            ],
+            [
+              175,
+              99
+            ],
+            [
+              97,
+              100
+            ],
+            [
+              156,
+              100
+            ],
+            [
+              162,
+              100
+            ],
+            [
+              65,
+              101
+            ],
+            [
+              77,
+              101
+            ],
+            [
+              90,
+              101
+            ],
+            [
+              103,
+              101
+            ],
+            [
+              116,
+              101
+            ],
+            [
+              129,
+              101
+            ],
+            [
+              142,
+              101
+            ],
+            [
+              155,
+              101
+            ],
+            [
+              156,
+              101
+            ],
+            [
+              168,
+              101
+            ],
+            [
+              9,
+              103
+            ],
+            [
+              33,
+              103
+            ],
+            [
+              58,
+              103
+            ],
+            [
+              21,
+              104
+            ],
+            [
+              58,
+              104
+            ],
+            [
+              21,
+              105
+            ],
+            [
+              26,
+              105
+            ],
+            [
+              45,
+              105
+            ],
+            [
+              58,
+              105
+            ],
+            [
+              14,
+              106
+            ],
+            [
+              15,
+              106
+            ],
+            [
+              26,
+              106
+            ],
+            [
+              52,
+              106
+            ],
+            [
+              199,
+              109
+            ],
+            [
+              200,
+              109
+            ],
+            [
+              201,
+              109
+            ],
+            [
+              227,
+              109
+            ],
+            [
+              228,
+              109
+            ],
+            [
+              206,
+              110
+            ],
+            [
+              181,
+              111
+            ],
+            [
+              182,
+              111
+            ],
+            [
+              234,
+              111
+            ]
+          ]
+        }
       ]
     },
     "approved": "2026-12-06",
-    "note": "Whole 240x360 title frame, drawn at (0,0). Rowhouse (with chimney), both neighbors, stoops, lamp post and sidewalk; sky is transparent. Code still draws the night sky, stars, moon, snow, rain, leaves, fireflies, chimney smoke and window glow behind/over it. The Christmas lights are baked in: fx.one lights.px lists the bulb pixels; the code blinks them by dimming those pixels in December and paints them the unlit garland green the rest of the year."
+    "note": "Whole 240x360 title frame, drawn at (0,0). Rowhouse (with chimney), both neighbors, stoops, lamp post and sidewalk; sky is transparent. Code still draws the night sky, stars, moon, snow, rain, leaves, fireflies, chimney smoke and window glow behind/over it. The Christmas lights are baked in: fx.one lights.px lists the bulb pixels; the code blinks them by dimming those pixels in December and paints them the unlit garland green the rest of the year. Seasons (approved Dec 6): views winter (same as one), spring, summer, fall, picked by the real date like the code title; only winter has the baked lights (fx.winter). Spring/summer/fall: no snow, wreaths or tree; spring has flower boxes and a wet sidewalk, summer a dry warm sidewalk, fall leaves and mums. Code keeps the season's sky, rain, fireflies, leaves, Halloween pumpkins and holiday touches on top."
   },
   "christmas-wreath": {
     "kind": "piece",
@@ -5650,7 +5897,7 @@
     "bodies": [
       "sarah"
     ],
-    "note": "From Sarah's photos. Redraws the \u2665 piece already in the game.",
+    "note": "From Sarah's photos. Redraws the ♥ piece already in the game.",
     "approved": "2026-12-06",
     "map": {
       "views": [
@@ -5692,7 +5939,7 @@
     "bodies": [
       "sarah"
     ],
-    "note": "From Sarah's photos. Redraws the \u2665 piece already in the game.",
+    "note": "From Sarah's photos. Redraws the ♥ piece already in the game.",
     "approved": "2026-12-06",
     "map": {
       "views": [
@@ -5734,7 +5981,7 @@
     "bodies": [
       "sarah"
     ],
-    "note": "From Sarah's photos. Redraws the \u2665 piece already in the game.",
+    "note": "From Sarah's photos. Redraws the ♥ piece already in the game.",
     "approved": "2026-12-06",
     "map": {
       "views": [
@@ -5776,7 +6023,7 @@
     "bodies": [
       "sarah"
     ],
-    "note": "From Sarah's photos. A new \u2665 piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
+    "note": "From Sarah's photos. A new ♥ piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
     "approved": "2026-12-06",
     "map": {
       "views": [
@@ -5818,7 +6065,7 @@
     "bodies": [
       "sarah"
     ],
-    "note": "From Sarah's photos. A new \u2665 piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
+    "note": "From Sarah's photos. A new ♥ piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
     "approved": "2026-12-06",
     "map": {
       "views": [
@@ -5860,7 +6107,7 @@
     "bodies": [
       "sarah"
     ],
-    "note": "From Sarah's photos. A new \u2665 piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
+    "note": "From Sarah's photos. A new ♥ piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
     "approved": "2026-12-06",
     "map": {
       "views": [
@@ -5903,7 +6150,7 @@
       "keegan",
       "sarah"
     ],
-    "note": "From Sarah's photos. A new \u2665 piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
+    "note": "From Sarah's photos. A new ♥ piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
     "approved": "2026-12-06",
     "map": {
       "views": [
@@ -5945,7 +6192,7 @@
     "bodies": [
       "sarah"
     ],
-    "note": "From Sarah's photos. A new \u2665 piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
+    "note": "From Sarah's photos. A new ♥ piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
     "approved": "2026-12-06",
     "map": {
       "views": [
@@ -8596,5 +8843,1604 @@
     },
     "approved": "2026-12-06",
     "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "plant-seed": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        6,
+        15
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Shared stage picture used by every plant (see each plant entry's stages)."
+  },
+  "plant-sprout": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        4,
+        7
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Shared stage picture used by every plant (see each plant entry's stages)."
+  },
+  "plant-growing-short": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        5,
+        14
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Shared stage picture used by every plant (see each plant entry's stages)."
+  },
+  "plant-growing-tall": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        6,
+        20
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Shared stage picture used by every plant (see each plant entry's stages)."
+  },
+  "plant-tulips": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        7,
+        21
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-short",
+      "3": "plant-tulips"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-daffodils": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        6,
+        20
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-short",
+      "3": "plant-daffodils"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-peas": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        7,
+        24
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-short",
+      "3": "plant-peas"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-lettuce": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        6,
+        11
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-short",
+      "3": "plant-lettuce"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-strawberries": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        7,
+        9
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-short",
+      "3": "plant-strawberries"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-sunflowers": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        8,
+        30
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-tall",
+      "3": "plant-sunflowers"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-roses": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        9,
+        18
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-tall",
+      "3": "plant-roses"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-tomatoes": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        9,
+        24
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-short",
+      "3": "plant-tomatoes"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-peppers": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        6,
+        15
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-short",
+      "3": "plant-peppers"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-zucchini": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        6,
+        12
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-short",
+      "3": "plant-zucchini"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-basil": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        6,
+        17
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-short",
+      "3": "plant-basil"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-mums": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        9,
+        14
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-short",
+      "3": "plant-mums"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-pumpkins": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        9,
+        12
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-short",
+      "3": "plant-pumpkins"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-kale": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        7,
+        12
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-short",
+      "3": "plant-kale"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-onions": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        6,
+        15
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-short",
+      "3": "plant-onions"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-holly": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        8,
+        18
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-tall",
+      "3": "plant-holly"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-poinsettia": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        7,
+        14
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-short",
+      "3": "plant-poinsettia"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-winter-greens": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        8,
+        14
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-short",
+      "3": "plant-winter-greens"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-potted-pine": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        9,
+        25
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-tall",
+      "3": "plant-potted-pine"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-mint": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        8,
+        17
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-short",
+      "3": "plant-mint"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-rosemary": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        5,
+        13
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-short",
+      "3": "plant-rosemary"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-greens": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        7,
+        11
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-short",
+      "3": "plant-greens"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-monstera": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        10,
+        24
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-tall",
+      "3": "plant-monstera"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-pothos": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        9,
+        12
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-tall",
+      "3": "plant-pothos"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-snake-plant": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        6,
+        20
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-tall",
+      "3": "plant-snake-plant"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-succulents": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        8,
+        11
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-tall",
+      "3": "plant-succulents"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "plant-mushroom": {
+    "kind": "plant",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        6,
+        14
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "stages": {
+      "0": "plant-seed",
+      "1": "plant-sprout",
+      "2": "plant-growing-tall",
+      "3": "plant-mushroom"
+    },
+    "approved": "2026-12-06",
+    "note": "This picture is the READY stage. Leaves never tint. Droop, sway and snow stay code; the seed card's little plant drawing stays code."
+  },
+  "stripes": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "base",
+      "#00ff00": "low",
+      "#000000": "fixed",
+      "#0000ff": "dot"
+    },
+    "repeat": [
+      88,
+      46
+    ],
+    "approved": "2026-12-06",
+    "note": "Paper kind 'stripes' for a room in her own color (room.paperCol): base = paperCol, low = shade(col,-.2), dot = the pattern color (shade of col, or light for dots). Chair rail and baseboard stay as drawn. Same 46 px wall strip as rose."
+  },
+  "floral": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "base",
+      "#00ff00": "low",
+      "#000000": "fixed",
+      "#0000ff": "dot"
+    },
+    "repeat": [
+      88,
+      46
+    ],
+    "approved": "2026-12-06",
+    "note": "Paper kind 'floral' for a room in her own color (room.paperCol): base = paperCol, low = shade(col,-.2), dot = the pattern color (shade of col, or light for dots). Chair rail and baseboard stay as drawn. Same 46 px wall strip as rose."
+  },
+  "dots": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "base",
+      "#00ff00": "low",
+      "#000000": "fixed",
+      "#0000ff": "dot"
+    },
+    "repeat": [
+      88,
+      46
+    ],
+    "approved": "2026-12-06",
+    "note": "Paper kind 'dots' for a room in her own color (room.paperCol): base = paperCol, low = shade(col,-.2), dot = the pattern color (shade of col, or light for dots). Chair rail and baseboard stay as drawn. Same 46 px wall strip as rose."
+  },
+  "gingham": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "base",
+      "#00ff00": "low",
+      "#000000": "fixed",
+      "#0000ff": "dot"
+    },
+    "repeat": [
+      88,
+      46
+    ],
+    "approved": "2026-12-06",
+    "note": "Paper kind 'gingham' for a room in her own color (room.paperCol): base = paperCol, low = shade(col,-.2), dot = the pattern color (shade of col, or light for dots). Chair rail and baseboard stay as drawn. Same 46 px wall strip as rose."
+  },
+  "wainscot": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "base",
+      "#00ff00": "low",
+      "#000000": "fixed"
+    },
+    "repeat": [
+      88,
+      46
+    ],
+    "approved": "2026-12-06",
+    "note": "Paper kind 'wainscot' for a room in her own color (room.paperCol): base = paperCol, low = shade(col,-.2), dot = the pattern color (shade of col, or light for dots). Chair rail and baseboard stay as drawn. Same 46 px wall strip as rose."
+  },
+  "brick": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "base",
+      "#00ff00": "low",
+      "#000000": "fixed"
+    },
+    "repeat": [
+      88,
+      46
+    ],
+    "approved": "2026-12-06",
+    "note": "Paper kind 'brick' for a room in her own color (room.paperCol): base = paperCol, low = shade(col,-.2), dot = the pattern color (shade of col, or light for dots). Chair rail and baseboard stay as drawn. Same 46 px wall strip as rose."
+  },
+  "panel": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "base",
+      "#00ff00": "low",
+      "#000000": "fixed"
+    },
+    "repeat": [
+      88,
+      46
+    ],
+    "approved": "2026-12-06",
+    "note": "Paper kind 'panel' for a room in her own color (room.paperCol): base = paperCol, low = shade(col,-.2), dot = the pattern color (shade of col, or light for dots). Chair rail and baseboard stay as drawn. Same 46 px wall strip as rose."
+  },
+  "herringbone": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "floor"
+    },
+    "repeat": [
+      57,
+      57
+    ],
+    "texelsPerTile": 16,
+    "approved": "2026-12-06",
+    "note": "Floor kind; floorCol multiplies over it like today. Oak and walnut stay code (same planks, other colors)."
+  },
+  "hex": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "floor"
+    },
+    "repeat": [
+      55,
+      61
+    ],
+    "texelsPerTile": 16,
+    "approved": "2026-12-06",
+    "note": "Floor kind; floorCol multiplies over it like today. Oak and walnut stay code (same planks, other colors)."
+  },
+  "carpet": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "floor"
+    },
+    "repeat": [
+      43,
+      40
+    ],
+    "texelsPerTile": 16,
+    "approved": "2026-12-06",
+    "note": "Floor kind; floorCol multiplies over it like today. Oak and walnut stay code (same planks, other colors)."
+  },
+  "cork": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "floor"
+    },
+    "repeat": [
+      61,
+      61
+    ],
+    "texelsPerTile": 16,
+    "approved": "2026-12-06",
+    "note": "Floor kind; floorCol multiplies over it like today. Oak and walnut stay code (same planks, other colors)."
+  },
+  "stone": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "floor"
+    },
+    "repeat": [
+      57,
+      57
+    ],
+    "texelsPerTile": 16,
+    "approved": "2026-12-06",
+    "note": "Floor kind; floorCol multiplies over it like today. Oak and walnut stay code (same planks, other colors)."
+  },
+  "door-glass": {
+    "kind": "door",
+    "views": [
+      "front"
+    ],
+    "anchor": {
+      "front": [
+        0,
+        33
+      ]
+    },
+    "parts": {
+      "#ff0000": "col",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Door leaf for style 'glass', 9 x 34, placed like door-wood. 'col' takes the door color (D.col); glass and the brass knob are fixed. Mirrored for the other wall direction."
+  },
+  "door-dutch": {
+    "kind": "door",
+    "views": [
+      "front"
+    ],
+    "anchor": {
+      "front": [
+        0,
+        33
+      ]
+    },
+    "parts": {
+      "#ff0000": "col",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Door leaf for style 'dutch', 9 x 34, placed like door-wood. 'col' takes the door color (D.col); glass and the brass knob are fixed. Mirrored for the other wall direction."
+  },
+  "door-arched": {
+    "kind": "door",
+    "views": [
+      "front"
+    ],
+    "anchor": {
+      "front": [
+        0,
+        35
+      ]
+    },
+    "parts": {
+      "#ff0000": "col",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Door leaf for style 'arched', 9 x 36, placed like door-wood. 'col' takes the door color (D.col); glass and the brass knob are fixed. Mirrored for the other wall direction. 36 tall (the code's arched frame is 36)."
+  },
+  "door-french": {
+    "kind": "door",
+    "views": [
+      "front"
+    ],
+    "anchor": {
+      "front": [
+        0,
+        33
+      ]
+    },
+    "parts": {
+      "#ff0000": "col",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Door leaf for style 'french', 9 x 34, placed like door-wood. 'col' takes the door color (D.col); glass and the brass knob are fixed. Mirrored for the other wall direction. Two-tile door: one leaf per tile, the second tile's leaf mirrored."
+  },
+  "door-sliding": {
+    "kind": "door",
+    "views": [
+      "front"
+    ],
+    "anchor": {
+      "front": [
+        0,
+        33
+      ]
+    },
+    "parts": {
+      "#ff0000": "col",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Door leaf for style 'sliding', 9 x 34, placed like door-wood. 'col' takes the door color (D.col); glass and the brass knob are fixed. Mirrored for the other wall direction. Two-tile door: one panel per tile."
+  },
+  "window-tall": {
+    "kind": "window",
+    "views": [
+      "front"
+    ],
+    "anchor": {
+      "front": [
+        0,
+        35
+      ]
+    },
+    "parts": {
+      "#ff0000": "frame"
+    },
+    "approved": "2026-12-06",
+    "note": "One tile of the tall window, 11 x 36 (code b0 6 to b1 42), repeated per tile. Glass transparent so the code's sky shows through; 'frame' takes w.col."
+  },
+  "window-wide": {
+    "kind": "window",
+    "views": [
+      "front"
+    ],
+    "anchor": {
+      "front": [
+        0,
+        27
+      ]
+    },
+    "parts": {
+      "#ff0000": "frame"
+    },
+    "file": "window-sash",
+    "approved": "2026-12-06",
+    "note": "Uses the sash window tile, once per tile."
+  },
+  "window-bay": {
+    "kind": "window",
+    "views": [
+      "front"
+    ],
+    "anchor": {
+      "front": [
+        0,
+        27
+      ]
+    },
+    "parts": {
+      "#ff0000": "frame"
+    },
+    "file": "window-sash",
+    "approved": "2026-12-06",
+    "note": "Uses the sash window tile, once per tile. The bay's deep sill stays code."
+  },
+  "stair-treads": {
+    "kind": "texture",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "floor"
+    },
+    "file": "planks",
+    "repeat": [
+      62,
+      62
+    ],
+    "texelsPerTile": 16,
+    "approved": "2026-12-06",
+    "note": "Stairs stay code-built step by step (straight, L-turn, spiral; depth sorting and turns unchanged). Only each step's top face is filled with the planks texture, tinted by the stair wood color. Risers, stringer and the ladder stay code shading. Keegan's pick Dec 6."
+  },
+  "home-priya": {
+    "kind": "scene",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        4,
+        124
+      ]
+    },
+    "parts": {
+      "#ffff00": "glass"
+    },
+    "approved": "2026-12-06",
+    "note": "Street rowhouse, whole block (front, side, roof) at game size. Anchor = front-left ground corner, iso(o.x, 0). Glass tints to the night window color (lit or dark; Priya keeps blackout). Snow, string lights, wreath, door lamp glow and name tags stay code on top."
+  },
+  "home-dot": {
+    "kind": "scene",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        4,
+        124
+      ]
+    },
+    "parts": {
+      "#ffff00": "glass"
+    },
+    "approved": "2026-12-06",
+    "note": "Street rowhouse, whole block (front, side, roof) at game size. Anchor = front-left ground corner, iso(o.x, 0). Glass tints to the night window color (lit or dark; Priya keeps blackout). Snow, string lights, wreath, door lamp glow and name tags stay code on top."
+  },
+  "home-sarah": {
+    "kind": "scene",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        4,
+        124
+      ]
+    },
+    "parts": {
+      "#ffff00": "glass"
+    },
+    "approved": "2026-12-06",
+    "note": "Sarah's rowhouse, redrawn Dec 6 to match their real porch: tan brick, white six-panel door, brown metal awning, striped mat, red flowers. Whole block (front, side, roof) at game size. Anchor = front-left ground corner, iso(o.x, 0). Glass tints to the night window color. Ralph is in the lower window, so skip the code cat. Snow, string lights, wreath, door lamp glow and the name tag stay code on top."
+  },
+  "home-mj": {
+    "kind": "scene",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        4,
+        124
+      ]
+    },
+    "parts": {
+      "#ffff00": "glass"
+    },
+    "approved": "2026-12-06",
+    "note": "Street rowhouse, whole block (front, side, roof) at game size. Anchor = front-left ground corner, iso(o.x, 0). Glass tints to the night window color (lit or dark; Priya keeps blackout). Snow, string lights, wreath, door lamp glow and name tags stay code on top."
+  },
+  "home-theo": {
+    "kind": "scene",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        4,
+        124
+      ]
+    },
+    "parts": {
+      "#ffff00": "glass"
+    },
+    "approved": "2026-12-06",
+    "note": "Street rowhouse, whole block (front, side, roof) at game size. Anchor = front-left ground corner, iso(o.x, 0). Glass tints to the night window color (lit or dark; Priya keeps blackout). Snow, string lights, wreath, door lamp glow and name tags stay code on top. Theo's mural and STUDIO window are in the picture."
+  },
+  "street-tree": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        16,
+        56
+      ]
+    },
+    "parts": {
+      "#ff0000": "leaves"
+    },
+    "approved": "2026-12-06",
+    "note": "Street tree with a tree pit. Leaves part: orange as drawn for fall, tint green in spring and summer. Falling-leaf specks stay code. Anchor = center of the tree pit, iso(x, y)."
+  },
+  "street-tree-bare": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        12,
+        52
+      ]
+    },
+    "parts": {},
+    "approved": "2026-12-06",
+    "note": "Bare winter street tree with snow in the pit. The blinking December bulbs stay code on the branches. Anchor = center of the tree pit."
+  },
+  "lamp-post": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        6,
+        59
+      ]
+    },
+    "parts": {
+      "#ffff00": "glass"
+    },
+    "approved": "2026-12-06",
+    "note": "Iron lamp post. Glass part: cream by day, warm yellow at night; the glow, snow cap and wreath stay code. Anchor = base center, iso(x, y)."
+  },
+  "park-bench": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        26
+      ]
+    },
+    "parts": {},
+    "approved": "2026-12-06",
+    "note": "Park bench; the winter snow line stays code. Anchor = left foot, iso(x, y)."
+  },
+  "lot-fence": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        30
+      ]
+    },
+    "parts": {},
+    "repeat": [
+      24,
+      12
+    ],
+    "approved": "2026-12-06",
+    "note": "Lot back fence, one 2-tile section (warm tan boards). The game repeats it along the back of the lot every 24 px right and 12 px down; snow caps stay code. Anchor = bottom of the left end, iso(x, y)."
+  },
+  "lot-rail": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        19
+      ]
+    },
+    "parts": {},
+    "repeat": [
+      24,
+      12
+    ],
+    "approved": "2026-12-06",
+    "note": "Low wooden rail along the lot sidewalk, one 2-tile section repeated every 24 px right and 12 px down; the gap in the middle stays as code leaves it. Anchor = bottom of the left end, iso(x, y)."
+  },
+  "cover": {
+    "kind": "scene",
+    "views": [
+      "winter",
+      "spring",
+      "summer",
+      "fall"
+    ],
+    "anchor": {
+      "winter": [
+        0,
+        0
+      ],
+      "spring": [
+        0,
+        0
+      ],
+      "summer": [
+        0,
+        0
+      ],
+      "fall": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "The 120 x 80 shelf cover (studio-bible/launcher.md, Covers), one picture per season, drawn at (0,0) over the code sky and moon; the title text and the falling snow, rain, fireflies or leaves stay code on top. Sky rows are transparent."
+  },
+  "holiday-streamers": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        14,
+        0
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "title": {
+      "holiday": "newyear",
+      "season": "winter",
+      "at": [
+        90,
+        207
+      ]
+    },
+    "note": "Paper streamers and a gold garland draped over the front door transom. Title-only holiday touch: during SS.HOLIDAYS['newyear'] season days, draw over the winter title-street picture so the anchor pixel lands on title (x, y) = title.at (title 240 x 360 coordinates; the sidewalk is y 262+ in code). Christmas keeps its code lights and wreaths."
+  },
+  "holiday-heart-wreath": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        10,
+        11
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "title": {
+      "holiday": "valentines",
+      "season": "winter",
+      "at": [
+        90,
+        222
+      ]
+    },
+    "note": "Heart wreath hung on the front door. Title-only holiday touch: during SS.HOLIDAYS['valentines'] season days, draw over the winter title-street picture so the anchor pixel lands on title (x, y) = title.at (title 240 x 360 coordinates; the sidewalk is y 262+ in code). Christmas keeps its code lights and wreaths."
+  },
+  "holiday-green-balloons": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        10,
+        35
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "title": {
+      "holiday": "keegan-bday",
+      "season": "spring",
+      "at": [
+        124,
+        266
+      ]
+    },
+    "note": "Green balloons tied out front, standing on the sidewalk right of the stoop. Title-only holiday touch: during SS.HOLIDAYS['keegan-bday'] season days, draw over the spring title-street picture so the anchor pixel lands on title (x, y) = title.at (title 240 x 360 coordinates; the sidewalk is y 262+ in code). Christmas keeps its code lights and wreaths."
+  },
+  "holiday-shamrock-pot": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        8,
+        21
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "title": {
+      "holiday": "keegan-bday",
+      "season": "spring",
+      "at": [
+        143,
+        266
+      ]
+    },
+    "note": "Shamrock pot on the sidewalk under the bay window. Title-only holiday touch: during SS.HOLIDAYS['keegan-bday'] season days, draw over the spring title-street picture so the anchor pixel lands on title (x, y) = title.at (title 240 x 360 coordinates; the sidewalk is y 262+ in code). Christmas keeps its code lights and wreaths."
+  },
+  "holiday-tulip-pot": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        9,
+        21
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "title": {
+      "holiday": "spring",
+      "season": "spring",
+      "at": [
+        130,
+        266
+      ]
+    },
+    "note": "Tulip pot on the sidewalk right of the stoop. Title-only holiday touch: during SS.HOLIDAYS['spring'] season days, draw over the spring title-street picture so the anchor pixel lands on title (x, y) = title.at (title 240 x 360 coordinates; the sidewalk is y 262+ in code). Christmas keeps its code lights and wreaths."
+  },
+  "holiday-flags": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        12,
+        23
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "title": {
+      "holiday": "july4",
+      "season": "summer",
+      "at": [
+        130,
+        266
+      ]
+    },
+    "note": "Planter of little flags on the sidewalk right of the stoop. Title-only holiday touch: during SS.HOLIDAYS['july4'] season days, draw over the summer title-street picture so the anchor pixel lands on title (x, y) = title.at (title 240 x 360 coordinates; the sidewalk is y 262+ in code). Christmas keeps its code lights and wreaths."
+  },
+  "holiday-candles": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        10,
+        19
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "title": {
+      "holiday": "anniversary",
+      "season": "summer",
+      "at": [
+        146,
+        242
+      ]
+    },
+    "note": "Candles on the bay window sill. Title-only holiday touch: during SS.HOLIDAYS['anniversary'] season days, draw over the summer title-street picture so the anchor pixel lands on title (x, y) = title.at (title 240 x 360 coordinates; the sidewalk is y 262+ in code). Christmas keeps its code lights and wreaths."
+  },
+  "holiday-balloons": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        10,
+        36
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "title": {
+      "holiday": "sarah-bday",
+      "season": "summer",
+      "at": [
+        130,
+        266
+      ]
+    },
+    "note": "Pink and lilac balloons on the sidewalk right of the stoop. Title-only holiday touch: during SS.HOLIDAYS['sarah-bday'] season days, draw over the summer title-street picture so the anchor pixel lands on title (x, y) = title.at (title 240 x 360 coordinates; the sidewalk is y 262+ in code). Christmas keeps its code lights and wreaths."
+  },
+  "holiday-jack-o-lanterns": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        13,
+        16
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "title": {
+      "holiday": "halloween",
+      "season": "fall",
+      "at": [
+        130,
+        266
+      ]
+    },
+    "note": "Two jack-o-lanterns on the sidewalk right of the stoop. Title-only holiday touch: during SS.HOLIDAYS['halloween'] season days, draw over the fall title-street picture so the anchor pixel lands on title (x, y) = title.at (title 240 x 360 coordinates; the sidewalk is y 262+ in code). Christmas keeps its code lights and wreaths."
+  },
+  "holiday-harvest-wreath": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        11,
+        12
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "title": {
+      "holiday": "thanksgiving",
+      "season": "fall",
+      "at": [
+        90,
+        222
+      ]
+    },
+    "note": "Harvest wreath hung on the front door. Title-only holiday touch: during SS.HOLIDAYS['thanksgiving'] season days, draw over the fall title-street picture so the anchor pixel lands on title (x, y) = title.at (title 240 x 360 coordinates; the sidewalk is y 262+ in code). Christmas keeps its code lights and wreaths."
   }
 }
