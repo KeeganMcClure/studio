@@ -58,6 +58,7 @@ In build priority order. Everything is aimed at Dec 25, 2026. Challenges mode is
 - [ ] More recipes: one more look at Keegan's Recipe Cards doc for dishes to add, before the cooking spec (Keegan, Nov 25).
 - [ ] Bong reference: Keegan sends a photo of his bong, drawn for the reference sheet with their other real things.
 - [ ] Real people: Keegan sends the list of friends and family to draw in as visitors, with a photo or a few notes on each. They join the reference sheet. (Nov 25: family listed in the private project files; friends and the photos or notes still to come.)
+- [ ] A real friend's story (Keegan, Dec 6): the Developer adds story rows for real people and the Curiosity cabinet set, from `specs/008-visitors-and-neighborhood.md` part D, with a placeholder friend in `private.example.js`. The real friend's row is in the private project files and goes in at the final build. The friend's figure comes from the people art.
 - [x] Neighbors: the made-up neighbor cast, each one's personality, and each visitor's short story and special set.
   Done Nov 25: four neighbors with stories, in Play, Visitors. Real people's stories wait on Keegan's list.
 - [x] Garden: the plant list, how long each takes to grow in real days, how plants change with the seasons, and the mow, weed and water minigames. Plus the house upkeep minigames.
@@ -301,6 +302,7 @@ Sarah has a major green thumb and loves her back yard (Keegan, Nov 25).
 | Priya | ER nurse on night shifts, with a goofy rescue dog named Biscuit. Can never relax at home | 1. Biscuit gets loose and runs into Sarah's yard, gig: a dog bed. 2. Gig: off-duty clothes that aren't scrubs. 3. Gig: a calm corner for her morning wind-down after a night shift. 4. Asks for a whole calm bedroom and a reading nook | Bedroom and reading nook | Cozy calm: blackout curtains, a reading chair, a tea cart, a dog bed for Biscuit |
 
 - **After the story:** each neighbor keeps dropping by now and then with an ordinary gig, and comes to Sarah's holiday parties.
+- **Real friends with a story** (Keegan, Dec 6): a real friend can have a four-visit story too, written privately. The last visit is a bigger room gig at their place across town instead of a home on the block, and it ends with their special set. The first one's set is the **Curiosity cabinet**: a curio cabinet of specimen jars, a reading table with a star cloth and a deck of cards, a brass microscope and a moon-and-stars wall hanging. See `specs/008-visitors-and-neighborhood.md`, part D.
 - **Biscuit** is the first animal besides the cats, as a neighbor's dog that visits. He's never Sarah's to look after (Ideas inbox: other animals later).
 
 ### Romance
