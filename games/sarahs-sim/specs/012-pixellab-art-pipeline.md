@@ -59,6 +59,7 @@ All finished art goes under `games/sarahs-sim/assets/pixellab/`, one folder per 
 
 - Views: `front` and `back` for things that turn (turn 0 and turn 2), plus `right` and `left` only for the few pieces that need all four; `side` for the Style view's side; `one` for flat or face-on things (rugs, wall art, small decor, textures).
 - Size suffix for people: `<id>.style.<view>.png` and `<id>.map.<view>.png`.
+- Clothes and anything else drawn to fit one body add the body: `<id>.<body>.style.<view>.png` and `<id>.<body>.map.<view>.png`, for example `straight-jeans.sarah.style.front.png`. The art list names the bodies each id has (`bodies`).
 - Extra states: `<id>.<view>.lit.png` (TV on, fire lit, record spinning), `<id>.<view>.stage1.png` and so on (plants, paintings filling in).
 - Every picture has a recipe beside it, `<id>.recipe.md`, one per id (bible, Art made with PixelLab; `studio-bible/pc-games.md`, Saved with its recipe). The art threads write these. The PixelLab key never appears in one.
 
@@ -81,7 +82,7 @@ All finished art goes under `games/sarahs-sim/assets/pixellab/`, one folder per 
 - **anchor:** per view, the pixel in the picture that lines up with the code drawing's origin (below). The game places the picture by its anchor, never by its corner.
 - **parts:** each part-map color and the game part it stands for, using the **same part names the game already uses** (a catalog piece's `parts` list, the clothing slots' parts in `style.js`, `skin`, `hair`, `hi` for hair highlights). `fixed` means "keep as drawn": glass, leaves, books, metal, eyes of a cat, outlines.
 - **approved:** the date Keegan approved it. Only approved entries are used (bible, To do, PixelLab redo: each batch approved before it's built).
-- Kind-specific fields are listed in the parts below (`spots`, `seat`, `nap`, `hideHairAbove`, `face`, `print`, `fx`).
+- Kind-specific fields are listed in the parts below (`spots`, `seat`, `nap`, `hideHairAbove`, `face`, `print`, `fx`, `bodies`).
 
 **Who writes what:** the art threads commit the PNGs, part maps, recipes and their art list entries in their own pull requests, each after Keegan approves the batch. The Developer builds only from what is on `main`. If an entry is missing a field the Developer needs (an anchor, a spot), the Developer measures it and adds it in the build PR, and notes it in the changelog.
 
@@ -158,20 +159,21 @@ A piece is drawn as: its picture (recolored) → its props (if the Props switch 
 People stack these layers, back to front, for every view. This is the order `style.js` and `sprites.js` draw in today; if the code turns out to differ anywhere, keep the code's order and note it in the changelog.
 
 1. Hair that falls behind the body (long styles, seen from the front)
-2. Body (skin part, plain underlayer)
-3. Shoes
-4. Bottoms
-5. Top, or a dress instead of top and bottoms
-6. Coat over the top
-7. Head (blank face, skin part)
-8. Code face: eyes, nose, lips, brows, freckles, blush, makeup, dimples, lines, birthmarks, blinks and grins, at the face points from the art list (`face`: eye line, nose, mouth per view). All the Creator sliders keep working because these stay code (bible, Creator)
-9. Hair, then beard
-10. Hat. A hat hides the hair above its brim (`hideHairAbove` in the art list, per view). Keegan's cap on or off works this way
-11. Extras: glasses, hoops, nose stud, piercings
-12. Code overlays: tattoos, tee prints (lettered in the game's own letters inside the `print` box per view; ORANGE ROCKS and AND SO DO I), the phone glow
+2. Body: bare skin all over (the `skin` part), so crop tops, bikini tops and shoulderless dresses show skin where they should (Keegan, Dec 6). Keegan's real tattoos are part of his body picture, as fixed pixels
+3. Underlayer: the plain grey underlayer is its own layer, drawn only where the game draws it today (nothing on top, nothing on the bottom, as in Style), never baked into the body
+4. Shoes
+5. Bottoms
+6. Top, or a dress instead of top and bottoms
+7. Coat over the top
+8. Head (blank face, skin part)
+9. Code face: eyes, nose, lips, brows, freckles, blush, makeup, dimples, lines, birthmarks, blinks and grins, at the face points from the art list (`face`: eye line, nose, mouth per view). All the Creator sliders keep working because these stay code (bible, Creator)
+10. Hair, then beard
+11. Hat. A hat hides the hair above its brim (`hideHairAbove` in the art list, per view). Keegan's cap on or off works this way
+12. Extras: glasses, hoops, nose stud, piercings
+13. Code overlays: Creator tattoos (any design, spot and color), tee prints (lettered in the game's own letters inside the `print` box per view; ORANGE ROCKS and AND SO DO I), the phone glow
 
 - **Two sizes:** the Style and Creator views use the `style` pictures (88 × 168 canvas, about 145 px tall; bible, People sizes). The map uses the `map` pictures (20 × 40, Keegan 22 × 44). Map pictures are never made by shrinking Style pictures in the game.
-- **Builds and ages:** Sarah's and Keegan's bodies come first. Clothes are drawn to fit a body; other builds borrow the nearest body until their own arrives (art plan, Feature check). The height and build sliders keep using today's pixel stretch code in `style.js`, run on the stacked picture.
+- **Builds and ages:** Sarah's and Keegan's bodies come first. Clothes are drawn per body (`bodies` in the art list), and the game uses the picture for the body being dressed; other builds borrow the nearest body until their own arrives (art plan, Feature check). The height and build sliders keep using today's pixel stretch code in `style.js`, run on the stacked picture.
 - **Poses:** sitting, sleeping and action poses use `pose` pictures (limbs over the standing layers) on the two main bodies. The code colors the limbs from the outfit exactly as today: sleeves from the top, legs from the bottoms, a skirt over the knees, shoes on the feet (bible, Action poses: clothes follow the parts). Never taller than standing.
 - **Neighbors and visitors** are whole `figure` pictures (their looks never change), with a walk, plus a small `face-box` picture for chat.
 
@@ -211,7 +213,7 @@ The bible's **swap, don't break** rule: the game is whole and shippable at every
 
 - **One test everywhere:** before drawing anything, the game asks `StudioArt.has(id, view)`. Yes: draw the picture. No: draw it in code exactly as today.
 - **A thing converts whole or not at all.** A piece uses its pictures only when every view and state it needs is in the art list (front and back, any `lit` or `stage` pictures, an empty version without props). Otherwise all its turns stay code, so a piece never shows PixelLab on one side and code on the other.
-- **People:** a person draws in PixelLab art only when their body, head and every layer they are wearing right now (hair, each clothing piece, hat, extras) have pictures at that size. Otherwise their whole figure draws in code for that moment. So Sarah in her pajamas may be in PixelLab art while Sarah in a coat with no picture yet is in code. Never mix a code layer onto a PixelLab body.
+- **People:** a person draws in PixelLab art only when their body, head and every layer they are wearing right now (hair, each clothing piece, hat, extras) have pictures for their body at that size. Otherwise their whole figure draws in code for that moment. So Sarah in her pajamas may be in PixelLab art while Sarah in a coat with no picture yet is in code. Never mix a code layer onto a PixelLab body.
 - **Poses:** a pose uses its pose picture only when the person is in PixelLab art and that pose's picture exists; otherwise it uses today's code pose.
 - **Keep every code drawing.** Don't delete code art when a picture arrives. It is the fallback, and the check compares against it. Removing old code art is a separate tidy-up after the whole redo, if Keegan asks.
 - **An art switch for testing:** `?art=code` in the address forces all code art, and `?art=pixellab` (the default) uses pictures where they exist. The Start menu gets no new row for this; it is for the Developer and the checks only.
@@ -224,7 +226,7 @@ The checks already run the game at three screen sizes with random presses and a 
 
 1. **The art list:** every listed file exists; each part map matches its picture's size and transparency; every part-map color is in the key and named in `parts`; each part name is one the game uses for that id; each id exists in the game (catalog, clothing, hair, papers...); every turning piece has 2 or 4 views; anchors are set; each id has a recipe; nothing is listed without `approved`.
 2. **Recolor works:** for every converted piece, draw it with each swatch, with two paint colors per part and with each pattern on each part that takes one, at all 4 turns, props on and off. Fail if a recolorable part doesn't change color, if a fixed part does, or if the picture spills outside the code bounds by more than 10%.
-3. **People work:** for every converted layer, stack it on each body that has pictures, in every view, at both sizes, with 3 skin tones, 3 hair shades with highlights on and off, a hat, and a patterned top with a print. Fail on a missing view or a layer with nothing drawn.
+3. **People work:** for every converted layer, stack it on each body it lists in `bodies`, in every view, at both sizes, with 3 skin tones, 3 hair shades with highlights on and off, a hat, and a patterned top with a print. Fail on a missing view or a layer with nothing drawn.
 4. **Fallback works:** remove one picture from the list in a test run and check that thing draws in code with no error.
 5. **Old saves:** load every save in `test-saves/` in both art modes. Every saved piece is still there, in the same place, turn and colors.
 6. **Size:** print the bundle size and the art's share.
