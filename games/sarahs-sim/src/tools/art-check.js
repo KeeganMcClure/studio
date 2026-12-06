@@ -161,7 +161,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       });
       const tv = SS.artTurn(StudioArt.entry(id), rot);
       const ev = StudioArt.entry(id).views, one = ev.indexOf('one') >= 0 && ev.indexOf('front') < 0;
-      if (one ? tv.view !== 'one' || tv.flip !== (rot % 2 === 1) : ev.indexOf('right') < 0 && tv.view !== ['front', 'back', 'back', 'front'][(rot + (StudioArt.entry(id).shift || 0)) % 4]) bad.push(`${id} turn ${rot}: uses ${tv.view}${tv.flip ? ' flipped' : ''}`);
+      if (one ? tv.view !== 'one' || tv.flip !== ((rot + (StudioArt.entry(id).shift || 0)) % 2 === 1) : ev.indexOf('right') < 0 && tv.view !== ['front', 'back', 'back', 'front'][(rot + (StudioArt.entry(id).shift || 0)) % 4]) bad.push(`${id} turn ${rot}: uses ${tv.view}${tv.flip ? ' flipped' : ''}`);
       fab.forEach(part => pats.forEach(name => {
         const plain = AC.sprite({ id, sw: 0 }, rot, false), pp = {}; pp[part] = name;
         const pat = AC.sprite({ id, sw: 0, pats: pp }, rot, false);

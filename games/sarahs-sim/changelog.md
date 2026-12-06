@@ -2,6 +2,34 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 6, 2026: seven more of their real things, and the holiday decor from #445 (spec 012, Dev)
+
+### What was built
+
+- **Seven pieces from the couple's photos** are in the catalog (the art thread's batches 3 and 4). Each has a code drawing and its picture is fitted to it.
+  - **Gothic mirror:** a wall piece, 2 wall spots wide, in the Ours tab. Using it opens her wardrobe. The old mirror stays.
+  - **Egg chair:** in the Ours tab. The wicker and the cushion each take colors and paint. She can sit in it, and the cats nap in it.
+  - **Ring lamp:** in the Ours tab. The shade takes colors, and it turns on and off like the other lamps.
+  - **Pet stairs:** in the Ours tab. The stairs take colors. The cats use them as a nap spot, the way they use their beds.
+  - **Crochet bouquet:** in the Ours tab. The pitcher takes colors.
+  - **Fairy stump** and **garden goose:** in the yard's decor tab, 30 coins each. They keep their real colors, like the gnome, and can go outside or in.
+- **Six of them show as PixelLab pictures.** Each was checked against its code drawing at all four turns and in every color, within about 1 px.
+- **Holiday decor from #445:** the sparkling cider, heart garland, harvest centerpiece and autumn garland now show as pictures when their holiday set is out.
+  - The heart garland was drawn a quarter turn round from the code. It now starts its turns one step on, and its anchor moved to the other end, so it sits on its spot at every turn.
+  - The art check now applies that turn step to one-picture pieces too, not just two-picture ones.
+- **The redrawn cozy throw (#445)** was checked again and still matches; it was already on.
+- The pending art list is down to the two wallpapers from #446 (step 7).
+
+### What's left
+
+- **The ring lamp stays in code** until the lamp glow is drawn over pictures (step 6, the art effects).
+- **The star lights stay in code** for their twinkle, as before (step 6).
+- Party streamers, paper bats and the Christmas gift stay in code, as Keegan asked.
+
+### Changes from the spec
+
+- The gothic mirror is 2 wall spots wide, not 1. Its picture is 18 px across, which is over the 10% size rule for 1 spot. Keeping the rule meant giving it 2 spots.
+
 ## Dec 6, 2026: PixelLab pictures switched on for the title street, Christmas pieces, redone Philly pieces and indoor decor (spec 012, Dev)
 
 Built from `specs/012-pixellab-art-pipeline.md` and the art in studio PRs #422, #424 and #428. These pictures now show in the game in place of the code drawings.
