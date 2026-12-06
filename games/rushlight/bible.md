@@ -139,7 +139,12 @@ One item per chat, in order, biggest open decisions first. Claude ticks the item
   - [ ] PC look mockups, one screen at a time, each approved before the next: the walking squad on a site (unseen, with enemy sight), a close-up still frame, the town street, the region map, the Party menu and Merc card, Pick a company, the Title, and the rest of the Screens list
   - [ ] Grid combat spec, with its mockups
     Spec 009 written Dec 5 (`specs/009-grid-combat.md`, built in two halves, 009A and 009B); it uses approved mockups 45 and 46. Still to do: mockups for the fight states not drawn yet (Overwatch, a dark fight with last-seen marks, a road fight).
-  - [ ] The PC build plan: specs for the Developer, starting with the split from `engine/`
+  - [x] The PC build plan: specs for the Developer, starting with the split from `engine/`
+    Done Dec 5: the build order is the four lines below (specs 010, 011, 009A, 009B). Your picks: hold the PC build until every screen has its approved PC look, and PC runs start fresh (no phone save codes). The specs for PC sprites and animation, the PC screens and the close-ups are written with their mockups, once the art is picked.
+  - [ ] Build spec 010, PC foundation: the frozen phone copy, the split from `engine/`, the 640 × 360 frame, mouse, keys and controller, PC saves, the PC tag. Starts only once every screen has its approved PC look and Sarah's Sim has shipped
+  - [ ] Build spec 011, the squad on sites: site chunks as grids, the whole squad walking, walking unseen, hotspots with a squad, seats 4 and 5
+  - [ ] Build spec 009A, grid fights: the grid, turns, moving, sight, attacks, cover and flanking, the fight screen, proved on Pell's camp
+  - [ ] Build spec 009B, grid fights: enemies moving and choosing, Overwatch, areas, unseen to fight, road fights, the tuning check at 3, 4 and 5 mercs
 
 ### Bugs
 
