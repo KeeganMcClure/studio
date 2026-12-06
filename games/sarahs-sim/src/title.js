@@ -81,6 +81,14 @@
   // the full rowhouse scene. gy = sidewalk line.
   function street(W, H, t, gy, top0) {
     var HT = gy - top0, top = top0, hx = 68, hw = 104;
+    // the PixelLab street (spec 012, part D, Title): one picture per season, anchored at the sidewalk's left edge, with the
+    // moving bits still drawn in code over it (chimney smoke, the street lamp's glow, December's lights)
+    if (SS.ART.has('title-street', SEASON) && SS.ART.draw(c, 'title-street', SEASON, 0, gy)) {
+      var sm0 = t % 8; c.fillStyle = 'rgba(220,210,235,.35)'; c.beginPath(); c.arc(hx + hw - 16 + sm0 * .7, top - 28 - sm0, 2 + sm0 * .2, 0, 7); c.fill();
+      glow(31, gy - 74, 34, .3);
+      if (MONTH === 11) for (var lx3 = -4; lx3 < W; lx3 += 6) { var on3 = (Math.floor(t / 2) + lx3 / 6) % 4 !== 0; if (on3) R(lx3, (lx3 < hx || lx3 > hx + hw ? top + 4 + (lx3 > hx ? -4 : 0) : top - 2) + (lx3 / 6 % 2), 2, 2, lx3 % 12 ? '#ffd56b' : '#e46f8b'); }
+      return;
+    }
     // neighbors
     bricks(-6, top + 12, hx + 6, HT - 12, P.brickL); bricks(hx + hw, top + 8, W - hx - hw + 6, HT - 8, P.brickR);
     [[-6, top + 12, hx + 6], [hx + hw, top + 8, W - hx - hw + 6]].forEach(function (n) { R(n[0], n[1] - 6, n[2], 6, '#d2c2b4'); R(n[0], n[1] - 8, n[2], 3, P.snow); for (var b = n[0] + 4; b < n[0] + n[2]; b += 9) R(b, n[1] - 3, 2, 3, '#b8a798'); });

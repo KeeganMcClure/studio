@@ -488,6 +488,7 @@
   SS.person = function (c, who, x, y, o) {
     o = o || {};
     if (SS.NEIGHBOR_INFO && SS.NEIGHBOR_INFO[who]) { SS.neighbor(c, who, x, y, o); return; }   // the neighbors (neighbors.js)
+    if (!o.act || o.act.kind === 'eat') { var at = SS.artMapPerson(c, who, x, y, o); if (at !== null) return at; }   // PixelLab layers (spec 012), when every layer has a picture
     if (o.act && o.act.kind !== 'eat' && SS.poseImg) { // an action pose (poses.js): kneel, or one of the hugging pair
       var pi = SS.poseImg(who, o.look, o.act);
       if (pi) {
@@ -659,7 +660,9 @@
   }
   SS.cat = function (c, who, x, y, o) {
     o = o || {};
-    var pose = o.pose || 'sit', walk = pose === 'walk1' || pose === 'walk2', img = catImg(who, walk ? 'loaf' : pose, o.bow);
+    var pose = o.pose || 'sit', walk = pose === 'walk1' || pose === 'walk2';
+    if (SS.artCat(c, who, pose, x, y, o)) return;   // a PixelLab cat pose (spec 012), or the code drawing below
+    var img = catImg(who, walk ? 'loaf' : pose, o.bow);
     var bob = walk && pose === 'walk2' ? 1 : 0;
     c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); c.ellipse(x, y, img.width * .38, 3, 0, 0, 7); c.fill();
     var dx = Math.round(x - img.width / 2), dy = Math.round(y - img.height + 1 - bob);
