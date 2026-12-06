@@ -8,11 +8,11 @@ Built from `specs/012-pixellab-art-pipeline.md` and the art in studio PRs #422, 
 
 ### What was built
 
-- **Switched on (57 pieces):**
+- **Switched on (53 pieces):**
   - The title street (#422).
   - From the Christmas set: the wreath, stockings, poinsettia, gift stack, ornament bowl and cookies and milk.
   - The redone Philly pieces (#424): bath tub, bathroom sink, dining chair, toilet and wardrobe.
-  - 45 indoor decor pieces from #424 and #428: rugs, wall pictures, curtains, vases, balloons, throws, shelves, small decor and the earned pieces (photo wall, cat art wall, mood board, herb rail, open shelves, ornament shelf, studio sign, matching mugs, cozy throw).
+  - 41 indoor decor pieces from #424 and #428: rugs, wall pictures, curtains, vases, balloons, throws, shelves, small decor and the earned pieces (photo wall, cat art wall, mood board, herb rail, open shelves, ornament shelf, studio sign, matching mugs, cozy throw).
   - Each one passed the art check: every swatch, paint color and pattern, all 4 turns, props on and off, and the 10% size rule. I also compared each against its code drawing on its tiles at every turn.
 - **Props are never lost.** A piece whose code drawing puts props on it (books, mugs, pillows, the gifts under the tree) now converts only once its props come as their own pictures. Before, an empty picture would have hidden them and the Props switch would have done nothing. The game finds these pieces itself by asking the code drawing.
 - **Earned pieces can convert.** The pipeline treated every earned or made piece (rewards, challenges, crafts) as one that changes once placed, so they all stayed code. They don't change, so they're treated like any other piece now.
@@ -31,6 +31,7 @@ Built from `specs/012-pixellab-art-pipeline.md` and the art in studio PRs #422, 
   - **Sun catcher:** its picture has a glass part, but the earned sun catcher it's listed for has no paintable part.
 - **Waiting on prop pictures:** the coffee table, desk, dresser, both sofas, the club armchair, the window seat and the Christmas tree (its gifts). Their pictures are empty and their props haven't been drawn yet.
 - **Waiting on effects or lit pictures:** pieces that move or light up: candles, candle cluster and trio, mugs (steam), string lights, holiday garland, snow globe, hanging plant, window plants shelf, cloud mobile, the lamps (salt, mushroom, pendant, drafting, jack-o'-lantern) and the TVs. Each needs its effect points (or a lit picture) before it can go on.
+- The round rug, sheepskin, framed print and small succulent belong to the pipeline session's batch 1 (its PR #436), so they switch on there, not here.
 - #423 (plants, papers, floors, doors, tall window) and #429 (Sarah's photo clothes) aren't merged yet.
 - The "PixelLab redo" To do item stays unticked.
 
