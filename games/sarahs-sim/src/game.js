@@ -973,12 +973,16 @@
   document.addEventListener('visibilitychange', function () { if (document.hidden && G.screen === 'home' && G.save) G.changed(true); });
 
   // ---------- start ----------
+  // the PixelLab pictures decode first (spec 012, part B): the gift and the title wait for them; with no pictures this is at once
   SS.loadAll(); SS.BIG = SS.bigText();   // Bigger text is kept for the whole game
   fit();
   if (!SS.giftOpened()) G.screen = 'gift';
-  else { G.screen = 'title'; if (SS.wantsBackup()) G.reminder = { cur: 0 }; if (window.Studio && Studio.continued && SS.lastMode()) openMode(SS.lastMode()); }
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { SS.forgetAll && SS.forgetAll(); });
-  requestAnimationFrame(loop);
+  else G.screen = 'title';
+  StudioArt.ready.then(function () {
+    if (G.screen === 'title' && !G.mode) { if (SS.wantsBackup()) G.reminder = { cur: 0 }; if (window.Studio && Studio.continued && SS.lastMode()) openMode(SS.lastMode()); }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { SS.forgetAll && SS.forgetAll(); });
+    requestAnimationFrame(loop);
+  });
   G.openMode = openMode;   // for the checks
   G.backup = backup;   // the Guide's Try it on Backups
   // the Guide's pictures (spec 011, part B): the screen drawn live by the game's own drawing code onto a canvas of its own,

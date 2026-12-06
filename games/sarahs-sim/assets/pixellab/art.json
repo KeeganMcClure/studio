@@ -4004,5 +4004,981 @@
     },
     "approved": "2026-12-06",
     "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+  },
+  "loveseat": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        17,
+        21
+      ],
+      "back": [
+        16,
+        19
+      ]
+    },
+    "parts": {
+      "#ff0000": "fabric",
+      "#00ff00": "wood",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "reading-chair": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        28,
+        29
+      ],
+      "back": [
+        28,
+        18
+      ]
+    },
+    "parts": {
+      "#ff0000": "fabric",
+      "#00ff00": "wood",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "kitchen-stool": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        7,
+        16
+      ],
+      "back": [
+        7,
+        14
+      ]
+    },
+    "parts": {
+      "#ff0000": "seat",
+      "#00ff00": "legs",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "floor-cushion": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        7,
+        4
+      ],
+      "back": [
+        8,
+        5
+      ]
+    },
+    "parts": {
+      "#ff0000": "fabric",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "long-dining-table": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        6,
+        6
+      ],
+      "back": [
+        6,
+        6
+      ]
+    },
+    "parts": {
+      "#ff0000": "wood",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "console-table": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        8,
+        13
+      ],
+      "back": [
+        12,
+        11
+      ]
+    },
+    "parts": {
+      "#ff0000": "wood",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "kitchen-island": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        16,
+        23
+      ],
+      "back": [
+        15,
+        23
+      ]
+    },
+    "parts": {
+      "#ff0000": "cabinet",
+      "#00ff00": "top",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "bistro-table": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        10,
+        9
+      ],
+      "back": [
+        10,
+        9
+      ]
+    },
+    "parts": {
+      "#ff0000": "top",
+      "#00ff00": "metal",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "single-bed": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        28,
+        24
+      ],
+      "back": [
+        28,
+        15
+      ]
+    },
+    "parts": {
+      "#ff0000": "wood",
+      "#00ff00": "quilt",
+      "#0000ff": "sheets",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "daybed": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        15,
+        22
+      ],
+      "back": [
+        16,
+        16
+      ]
+    },
+    "parts": {
+      "#ff0000": "wood",
+      "#00ff00": "mattress",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "bunk-bed": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        28,
+        32
+      ],
+      "back": [
+        28,
+        35
+      ]
+    },
+    "parts": {
+      "#ff0000": "wood",
+      "#00ff00": "quilt",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "low-cabinet": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        9,
+        16
+      ],
+      "back": [
+        10,
+        15
+      ]
+    },
+    "parts": {
+      "#ff0000": "wood",
+      "#00ff00": "knob",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "corner-counter": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        16,
+        14
+      ],
+      "back": [
+        16,
+        14
+      ]
+    },
+    "parts": {
+      "#ff0000": "cabinet",
+      "#00ff00": "top",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "fiddle-leaf-fig": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        20,
+        59
+      ],
+      "back": [
+        20,
+        56
+      ]
+    },
+    "parts": {
+      "#ff0000": "pot",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "cat-beds": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        5,
+        4
+      ],
+      "back": [
+        8,
+        4
+      ]
+    },
+    "parts": {
+      "#ff0000": "bed",
+      "#00ff00": "cushion",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "breakfast-nook": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        28,
+        27
+      ],
+      "back": [
+        28,
+        17
+      ]
+    },
+    "parts": {
+      "#ff0000": "wood",
+      "#00ff00": "cushion",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "sewing-table": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        16,
+        27
+      ],
+      "back": [
+        16,
+        30
+      ]
+    },
+    "parts": {
+      "#ff0000": "wood",
+      "#00ff00": "machine",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "dress-form": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        10,
+        44
+      ],
+      "back": [
+        10,
+        43
+      ]
+    },
+    "parts": {
+      "#ff0000": "form",
+      "#00ff00": "stand",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "drafting-table": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        16,
+        29
+      ],
+      "back": [
+        16,
+        30
+      ]
+    },
+    "parts": {
+      "#ff0000": "wood",
+      "#00ff00": "lamp",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "cushion-pile": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        8,
+        6
+      ],
+      "back": [
+        10,
+        7
+      ]
+    },
+    "parts": {
+      "#ff0000": "a",
+      "#00ff00": "b",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "snack-table": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        13,
+        12
+      ],
+      "back": [
+        13,
+        12
+      ]
+    },
+    "parts": {
+      "#ff0000": "wood",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "record-console": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        13,
+        15
+      ],
+      "back": [
+        13,
+        16
+      ]
+    },
+    "parts": {
+      "#ff0000": "wood",
+      "#00ff00": "lid",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "potting-bench": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        15,
+        33
+      ],
+      "back": [
+        16,
+        27
+      ]
+    },
+    "parts": {
+      "#ff0000": "wood",
+      "#00ff00": "pots",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "flower-cart": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        16,
+        13
+      ],
+      "back": [
+        11,
+        9
+      ]
+    },
+    "parts": {
+      "#ff0000": "cart",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "wicker-chair": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        16,
+        35
+      ],
+      "back": [
+        14,
+        37
+      ]
+    },
+    "parts": {
+      "#ff0000": "wicker",
+      "#00ff00": "cushion",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "big-fern": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        11,
+        14
+      ],
+      "back": [
+        13,
+        14
+      ]
+    },
+    "parts": {
+      "#ff0000": "pot",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "nursery-crib": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        14,
+        26
+      ],
+      "back": [
+        15,
+        26
+      ]
+    },
+    "parts": {
+      "#ff0000": "wood",
+      "#00ff00": "bedding",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "rocking-chair": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        16,
+        28
+      ],
+      "back": [
+        16,
+        26
+      ]
+    },
+    "parts": {
+      "#ff0000": "wood",
+      "#00ff00": "cushion",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "studio-easel": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        18,
+        49
+      ],
+      "back": [
+        16,
+        49
+      ]
+    },
+    "parts": {
+      "#ff0000": "wood",
+      "#00ff00": "canvas",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "loft-daybed": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        16,
+        22
+      ],
+      "back": [
+        16,
+        14
+      ]
+    },
+    "parts": {
+      "#ff0000": "frame",
+      "#00ff00": "quilt",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "calm-wingback": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        16,
+        24
+      ],
+      "back": [
+        14,
+        21
+      ]
+    },
+    "parts": {
+      "#ff0000": "fabric",
+      "#00ff00": "wood",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "tea-cart": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        12,
+        15
+      ],
+      "back": [
+        12,
+        12
+      ]
+    },
+    "parts": {
+      "#ff0000": "frame",
+      "#00ff00": "trays",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "stone-fireplace": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        16,
+        40
+      ],
+      "back": [
+        16,
+        39
+      ]
+    },
+    "parts": {
+      "#ff0000": "stone",
+      "#00ff00": "mantel",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "kitchenette": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        12,
+        21
+      ],
+      "back": [
+        11,
+        17
+      ]
+    },
+    "parts": {
+      "#ff0000": "cabinet",
+      "#00ff00": "top",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "thrift-armchair": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        13,
+        18
+      ],
+      "back": [
+        13,
+        14
+      ]
+    },
+    "parts": {
+      "#ff0000": "fabric",
+      "#00ff00": "legs",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "plant-ladder": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        14,
+        27
+      ],
+      "back": [
+        13,
+        28
+      ]
+    },
+    "parts": {
+      "#ff0000": "wood",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "cat-hammock": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        13,
+        17
+      ],
+      "back": [
+        13,
+        16
+      ]
+    },
+    "parts": {
+      "#ff0000": "frame",
+      "#00ff00": "sling",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "grandma-hutch": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        14,
+        46
+      ],
+      "back": [
+        12,
+        43
+      ]
+    },
+    "parts": {
+      "#ff0000": "wood",
+      "#00ff00": "plates",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "umbrella-stand": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        7,
+        20
+      ],
+      "back": [
+        6,
+        19
+      ]
+    },
+    "parts": {
+      "#ff0000": "stand",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "costume-trunk": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        12,
+        12
+      ],
+      "back": [
+        12,
+        12
+      ]
+    },
+    "parts": {
+      "#ff0000": "trunk",
+      "#00ff00": "bands",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "nook-bench": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        8,
+        22
+      ],
+      "back": [
+        8,
+        18
+      ]
+    },
+    "parts": {
+      "#ff0000": "wood",
+      "#00ff00": "cushion",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
   }
 }

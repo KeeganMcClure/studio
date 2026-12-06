@@ -15,7 +15,10 @@
 //   8. the contact sheet: every piece in all four turns, Sarah, Keegan, Louie, Ralph and the neighbors in every pose (art-style.md, Animation),
 //      saved as dist/contact-sheet.png, plus screenshots of each screen at 375 x 667 for the side-by-side with the mockups
 // Still needs a person: playing it on the phone, how it feels, and the look side by side with the mockups.
-// Usage: node tools/build.js && node tools/check.js
+// PixelLab art (spec 012, part H): npm run check runs all of this twice, once with --art=code (every page opened with
+// ?art=code, so everything draws in code) and once as players see it (pictures where they exist); tools/art-check.js adds
+// the art list, recolor, people, fallback and old-save checks. The screenshots are left from the second run.
+// Usage: node tools/build.js && node tools/check.js [--art=code]
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
@@ -37,6 +40,9 @@ function serve() {
 const SIZES = [[320, 480], [375, 550], [375, 667]];
 const BUTTONS = ['[data-pad=up]', '[data-pad=down]', '[data-pad=left]', '[data-pad=right]', '#bA', '#bB', '#bSel', '#bStart'];
 const KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'z', 'x', 'Enter', 'Backspace'];
+const ART_CODE = process.argv.includes('--art=code');
+const withArt = q => !ART_CODE ? (q || '') : q ? q + '&art=code' : '?art=code';
+console.log(ART_CODE ? 'Art: all code (?art=code)' : 'Art: PixelLab pictures where they exist');
 
 let failed = 0;
 const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${name}`); bad.forEach(p => console.log('     - ' + p)); failed += bad.length; };
@@ -50,7 +56,8 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
   // a reload waits for the game to be ready, as fresh() does, instead of a fixed pause
   async function reload(page) {
     await page.reload();
-    await page.waitForFunction(() => window.SSG && document.getElementById('cv').width > 0, null, { timeout: 5000 }).catch(() => {});
+    await page.waitForFunction(() => window.SSG && document.getElementById('cv').width > 0, null, { timeout: 10000 }).catch(() => {});
+    await page.evaluate(() => window.StudioArt && StudioArt.ready);   // the pictures are decoded (spec 012, part B)
     await page.waitForTimeout(300);
   }
   async function fresh(o = {}) {
@@ -60,7 +67,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     page.on('pageerror', e => errors.push('page error: ' + e.message));
     page.on('console', m => { if (m.type() === 'error' && !/^Failed to load resource/.test(m.text())) errors.push('console: ' + m.text()); });
     page.on('requestfailed', r => { if (!/fonts\.(googleapis|gstatic)\.com/.test(r.url())) errors.push('failed to load: ' + r.url()); });
-    await page.goto(url + (o.q || ''));
+    await page.goto(url + withArt(o.q));
     await page.waitForFunction(() => window.SSG && document.getElementById('cv').width > 0, null, { timeout: 5000 }).catch(() => {});
     await page.waitForTimeout(300);
     return { ctx, page, errors };
@@ -3027,7 +3034,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     await page.evaluate(() => { SS.guideState().seen.home = 1; SS.guideDid(SSG, 'colors'); SSG.changed(true); });
     await reload(page);
     const kept = await page.evaluate(() => { const g = SS.guideState(); return g.seen.home && g.done.sandbox.indexOf('colors') >= 0 && g.done.sandbox.indexOf('place') >= 0; });
-    if (!kept) bad.push('ss.guide does not survive a reload');
+    if (!kept) bad.push('ss.guide does not survive a reload (stored: ' + await page.evaluate(() => String(localStorage.getItem(SS.PRE + 'guide')).slice(0, 160) + '; ' + location.search + '; mode ' + (window.SSG && SSG.mode)) + ')');
     const bk = await page.evaluate(() => { const keys = StudioBackup.collect(SS.PRE); if (!keys.guide) return 'no ss.guide in the backup';
       const obj = { game: 'sarahs-sim', version: SS.SAVE_VERSION, keys: Object.assign({}, keys, { guide: JSON.stringify({ tips: false, seen: { home: 1, book: 1 }, done: { life: ['bowl'] } }) }) };
       SS.restoreBackup(obj); const g = SS.guideState(); if (g.tips !== false || !g.seen.book || g.done.life[0] !== 'bowl') return 'Import a save does not bring ss.guide back';
@@ -3135,6 +3142,6 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
   }
 
   await browser.close(); server.close();
-  console.log(failed ? `\n${failed} problem(s)` : '\nall checks passed');
+  console.log(failed ? `\n${failed} problem(s)` + (ART_CODE ? ' (art: code)' : '') : '\nall checks passed' + (ART_CODE ? ' (art: code)' : ''));
   process.exit(failed ? 1 : 0);
 })();

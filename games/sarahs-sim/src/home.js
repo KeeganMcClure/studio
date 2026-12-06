@@ -146,10 +146,16 @@
   // a room's paper (spec 004, part D): one of the papers above, or a kind in her own palette color (room.paperCol): plain paint,
   // stripes, floral, small dots, gingham, a wainscot with paint above, brick or wood paneling. Made once per kind and color.
   var DYN = {};
+  SS.shadeHex = function (hex, k) { return shadeHex(hex, k); };
   function shadeHex(hex, k) { var t = k > 0 ? 255 : 30, a = Math.abs(k), o = '#'; for (var i = 0; i < 3; i++) { var v = parseInt(hex.substr(1 + i * 2, 2), 16); v = Math.round(v + (t - v) * a); o += (v < 16 ? '0' : '') + v.toString(16); } return o; }
   SS.PAPER_KINDS = ['paint', 'stripes', 'floral', 'dots', 'gingham', 'wainscot', 'brick', 'panel', 'nina'];
   SS.paperOf = function (room) {
     var k = room.paper, col = room.paperCol;
+    if (SS.artPaper(k)) { // a PixelLab paper (spec 012): its picture, recolored, laid along the wall like Nina's
+      var ak = 'art' + SS.artVersion() + k + (col || ''); if (DYN[ak]) return DYN[ak];
+      var b0 = col || (SS.PAPERS[k] && SS.PAPERS[k].base) || '#ecc1b2';
+      return (DYN[ak] = { base: b0, stripe: b0, low: shadeHex(b0, -.2), dot: b0, texture: 'art:' + k + ':' + (col || '') });
+    }
     if (!col && SS.PAPERS[k]) return SS.PAPERS[k];
     col = col || '#ecc1b2'; var key = k + col; if (DYN[key]) return DYN[key];
     var base = col, light = shadeHex(col, .25), low = shadeHex(col, -.2);
@@ -160,7 +166,8 @@
   // the texture for a paper that has one: a strip as long as the lot and as tall as a wall, at 1 px a game pixel (cached)
   var TEX = {};
   SS.paperTexture = function (name, w, h) {
-    var k = name + w + 'x' + h; if (TEX[k]) return TEX[k];
+    var k = name + w + 'x' + h + (name.indexOf('art:') === 0 ? '|' + SS.artVersion() : ''); if (TEX[k]) return TEX[k];
+    if (name.indexOf('art:') === 0) { var ap = name.split(':'), at = SS.artPaperTexture(ap[1], ap[2] || null, w, h); if (at) return (TEX[k] = at); name = ap[1] === 'nina' ? 'nina' : ap[1] + ':' + (ap[2] || '#ecc1b2'); }   // no picture after all: the code texture
     var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
     if (name.indexOf(':') > 0) drawKind(cv.getContext('2d'), name.split(':')[0], name.split(':')[1], w, h); else drawNina(cv.getContext('2d'), 0, 0, w, h);
     return (TEX[k] = cv);

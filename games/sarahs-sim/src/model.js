@@ -157,6 +157,7 @@
     return M;
   }
   SS.Model = Model;
+  SS.facePattern = pattern;   // the PixelLab pictures paint patterns with it too (pixart.js)
   SS.poly = poly;
   SS.bounds = bounds;
 })();

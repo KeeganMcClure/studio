@@ -274,6 +274,7 @@
   // the walking figure in the home, 1x: x, y is where the feet touch the floor (as SS.person)
   SS.neighbor = function (ctx, who, x, y, o) {
     o = o || {};
+    if (SS.artNeighbor(ctx, who, x, y, o)) return;   // a PixelLab figure (spec 012), or the code drawing below
     var t = o.t !== undefined ? o.t : performance.now(), img, dx, dy;
     if (PEOPLE[who].dog) {
       var frame = o.pose === 'walk1' ? 1 : o.pose === 'walk2' ? 2 : 0;
@@ -303,6 +304,7 @@
   SS.neighborFace = function (ctx, who, x, y, size, t) {
     if (SS.drawFigureFace && SS.drawFigureFace(ctx, who, x, y, size, t)) return;   // a real person or one she made (people.js)
     size = size || 26;
+    if (SS.ART.has(who + '-face', 'one')) { ctx.save(); ctx.beginPath(); ctx.rect(x, y, size, size); ctx.clip(); ctx.fillStyle = '#e6efdf'; ctx.fillRect(x, y, size, size); SS.artFace(ctx, who, x, y); ctx.restore(); return; }   // a PixelLab face box
     ctx.save(); ctx.beginPath(); ctx.rect(x, y, size, size); ctx.clip();
     ctx.fillStyle = '#e6efdf'; ctx.fillRect(x, y, size, size);
     var ox = size >= 26 ? -2 : -1;
