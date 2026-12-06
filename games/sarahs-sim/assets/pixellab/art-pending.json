@@ -1,1 +1,106 @@
-{}
+{
+  "gothic-mirror": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        4,
+        31
+      ]
+    },
+    "parts": {
+      "#ff0000": "frame",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "NEW wall piece (Keegan, Dec 6: keep both mirrors): their wide gothic mirror, 18x36; needs a catalog entry (wall, about 1 tile wide). Anchor borrowed from mirror; fine-tune."
+  },
+  "egg-chair": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        12,
+        22
+      ],
+      "back": [
+        12,
+        22
+      ]
+    },
+    "parts": {
+      "#ff0000": "wicker",
+      "#00ff00": "cushion",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "NEW piece from the couple's photos (batch 3); needs a catalog entry. Anchor borrowed from thrift-armchair; fine-tune."
+  },
+  "fairy-stump": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        8,
+        9
+      ],
+      "back": [
+        8,
+        9
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "NEW piece from the couple's photos (batch 3); needs a catalog entry. Anchor borrowed from garden-lantern; fine-tune."
+  },
+  "porch-flag": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        5,
+        20
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "NEW piece from the couple's photos (batch 3); needs a catalog entry. Anchor borrowed from framed-print; fine-tune."
+  },
+  "ring-lamp": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        6,
+        11
+      ],
+      "back": [
+        6,
+        11
+      ]
+    },
+    "parts": {
+      "#ff0000": "shade",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "NEW piece from the couple's photos (batch 3); needs a catalog entry. Anchor borrowed from table-lamp; fine-tune."
+  }
+}
