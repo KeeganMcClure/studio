@@ -9,3 +9,6 @@ Delivery format: spec 012 (`games/sarahs-sim/specs/012-pixellab-art-pipeline.md`
 - `references/`: big design pictures used as PixelLab references, never drawn in the game (the approved three-seat sofa is the furniture style image).
 
 See the bible, Art, Art made with PixelLab.
+
+## New pieces waiting for a catalog entry (art-pending.json)
+`art-pending.json` holds art.json-style entries for pieces whose pictures are ready but that the game's catalog does not have yet (Dec 6, 2026: cat-tapestry, digital-piano, round-chair, floor-mirror, garden-gnome, all from the couple's photos). The build ignores this file. When the Developer adds a catalog entry, move its entry into `art.json` and fine-tune the anchor.

@@ -964,7 +964,7 @@
     ],
     "anchor": {
       "one": [
-        15,
+        14,
         0
       ]
     },
@@ -2850,7 +2850,7 @@
     ],
     "anchor": {
       "one": [
-        0,
+        2,
         22
       ]
     },
@@ -4038,11 +4038,11 @@
     "anchor": {
       "front": [
         28,
-        29
+        27
       ],
       "back": [
         28,
-        18
+        15
       ]
     },
     "parts": {
@@ -5476,22 +5476,5 @@
     },
     "approved": "2026-12-06",
     "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
-  },
-  "cat-tapestry": {
-    "kind": "piece",
-    "views": [
-      "one"
-    ],
-    "anchor": {
-      "one": [
-        9,
-        35
-      ]
-    },
-    "parts": {
-      "#000000": "fixed"
-    },
-    "approved": "2026-12-06",
-    "note": "NEW wall piece from the couple's photo; needs a catalog entry (wall, about 1 tile wide). Anchor borrowed from the mirror; fine-tune."
   }
 }
