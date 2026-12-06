@@ -139,8 +139,8 @@ Status: **Approved** (Keegan said yes), **In progress** (tries made, waiting on 
 
 | Art | Count | Status | Gens |
 | --- | --- | --- | --- |
-| Chore minigames: lawn, sink, floor and laundry scenes; mower, weeds, watering can, rake and leaves, shovel and snow, dishes and sponge, vacuum, basket and clothes | about 8 scenes + 16 props | In progress: look approved Dec 6 (look test v1, 15 gens); watering can and laundry basket done | 290 |
-| Cooking: counter, stove and pan, cutting board, about 30 ingredients (raw and cooked), 9 plated dishes | about 42 | In progress: look approved Dec 6; 3 plated dishes, beef in the pan, empty pan and cutting board done | 500 (about 220 with sheets) |
+| Chore minigames: lawn, sink, floor and laundry scenes; mower, weeds, watering can, rake and leaves, shovel and snow, dishes and sponge, vacuum, basket and clothes | about 8 scenes + 16 props | Done Dec 6 (shares 45 gens with cooking, 3 grid calls): tools, weeds, leaves, snow pile, dust, sink, plates, sponge, suds, 4 clothes flat and folded. Ground, walls and floors come from other threads | 290 |
+| Cooking: counter, stove and pan, cutting board, about 30 ingredients (raw and cooked), 9 plated dishes | about 42 | Done Dec 6 (shares 45 gens with the chores, 3 grid calls): 9 dishes, pan, boards, knife, utensils, jars, 36 ingredients. Counter wall stays code | 500 (about 220 with sheets) |
 | Gig, memory book, note found, party, challenges board, guide | Built from other art plus code | No new art | 0 |
 | Menus, tray, top bar, 14 icons, buttons, words | Code draws the UI (bible, Art made with PixelLab) | Stays code | 0 |
 | **Total** | | | **about 790** (about 510 with sheets) |
