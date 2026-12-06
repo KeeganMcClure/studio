@@ -5897,7 +5897,7 @@
     "bodies": [
       "sarah"
     ],
-    "note": "From Sarah's photos. Redraws the ♥ piece already in the game.",
+    "note": "From Sarah's photos. Redraws the \u2665 piece already in the game.",
     "approved": "2026-12-06",
     "map": {
       "views": [
@@ -5939,7 +5939,7 @@
     "bodies": [
       "sarah"
     ],
-    "note": "From Sarah's photos. Redraws the ♥ piece already in the game.",
+    "note": "From Sarah's photos. Redraws the \u2665 piece already in the game.",
     "approved": "2026-12-06",
     "map": {
       "views": [
@@ -5981,7 +5981,7 @@
     "bodies": [
       "sarah"
     ],
-    "note": "From Sarah's photos. Redraws the ♥ piece already in the game.",
+    "note": "From Sarah's photos. Redraws the \u2665 piece already in the game.",
     "approved": "2026-12-06",
     "map": {
       "views": [
@@ -6023,7 +6023,7 @@
     "bodies": [
       "sarah"
     ],
-    "note": "From Sarah's photos. A new ♥ piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
+    "note": "From Sarah's photos. A new \u2665 piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
     "approved": "2026-12-06",
     "map": {
       "views": [
@@ -6065,7 +6065,7 @@
     "bodies": [
       "sarah"
     ],
-    "note": "From Sarah's photos. A new ♥ piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
+    "note": "From Sarah's photos. A new \u2665 piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
     "approved": "2026-12-06",
     "map": {
       "views": [
@@ -6107,7 +6107,7 @@
     "bodies": [
       "sarah"
     ],
-    "note": "From Sarah's photos. A new ♥ piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
+    "note": "From Sarah's photos. A new \u2665 piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
     "approved": "2026-12-06",
     "map": {
       "views": [
@@ -6150,7 +6150,7 @@
       "keegan",
       "sarah"
     ],
-    "note": "From Sarah's photos. A new ♥ piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
+    "note": "From Sarah's photos. A new \u2665 piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
     "approved": "2026-12-06",
     "map": {
       "views": [
@@ -6192,7 +6192,7 @@
     "bodies": [
       "sarah"
     ],
-    "note": "From Sarah's photos. A new ♥ piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
+    "note": "From Sarah's photos. A new \u2665 piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
     "approved": "2026-12-06",
     "map": {
       "views": [
@@ -10532,5 +10532,105 @@
     },
     "approved": "2026-12-06",
     "note": "From the couple's photos; catalog entry Dec 6 (Ours tab, the gnome in the yard's decor)."
+  },
+  "sparkling-cider": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        4,
+        8
+      ],
+      "back": [
+        2,
+        8
+      ]
+    },
+    "parts": {
+      "#ff0000": "bottle",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "heart-garland": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        1,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "hearts",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "star-lights": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        -2,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "stars",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "harvest-centerpiece": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        8,
+        5
+      ],
+      "back": [
+        8,
+        4
+      ]
+    },
+    "parts": {
+      "#ff0000": "ribbon",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+  },
+  "autumn-garland": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        -2,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "leaves",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
   }
 }
