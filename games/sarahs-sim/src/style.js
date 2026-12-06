@@ -317,6 +317,7 @@
   };
   SS.hairColors = function (G, who) { return who === 'sarah' ? GINGER : SHADES[SS.outfitOf(G, who).shade || 0] || SHADES[0]; };
   SS.FIG_SIZE = [52, 124];   // the code figure; a PixelLab figure is 88 x 168 (bible, People sizes): users read the size off the figure drawn
+  SS.ART_FIG_SIZE = [88, 168];   // checked to fit the Style screen at 430 x 932, 375 x 667 and 320 x 480 (art-check, people)
   // ---------- part C and D: changing a worn piece (free in Life: only the pieces cost coins) ----------
   function worn(G, who, slot) { return SS.outfitOf(G, who)[slot] || null; }
   function changedLook(G) { if (G.menu && G.menu.kind === 'style') { G.menu.happy = performance.now(); if (!G.styleGig) SS.moment(G, 'outfit'); } G.changed(true); }
@@ -413,6 +414,20 @@
   SS.figure = function (G, who, face, t) { var L = SS.lookOf(G, who), o = SS.outfitOf(G, who), H = SS.hairColors(G, who); return ((who === 'sarah' || who === 'keegan') && SS.artFigure(who, L, o, H, face)) || figureRaw(L, o, H, face, t); };
   // any look and outfit (the Creator's cards draw each choice this way)
   SS.figureRaw = function (rawLook, o, H, face, t) { var L = {}; for (var k in rawLook) L[k] = rawLook[k]; L.skin = SS.SKINS[rawLook.skin || 0]; L.eye = SS.EYE_COLORS[rawLook.eye || 0]; L.lip = rawLook.lip !== undefined ? SS.LIP_COLORS[rawLook.lip] : null; return figureRaw(L, o, H, face, t || 0); };
+  // SS.codeFace (spec 012, part D, People: the code face over a PixelLab head): the same drawing as the figure, with only
+  // the face's own strokes let through (eyes, brows, nose, mouth, freckles, blush, hoops, the Creator's face extras; not
+  // the skin, head, ears, hair or beard, which are pictures), or only the print letters (what: 'print'). Exactly today's
+  // face, so every look option keeps working. Takes a look as SS.lookOf gives it; face 0 front, 1 side, 2 back
+  var FACE = null, FACES = {};
+  SS.codeFace = function (L, o, H, face, what) {
+    var k = what + '|' + face + '|' + JSON.stringify(L) + '|' + (what === 'print' ? JSON.stringify(o) : '') + '|' + H.join();
+    if (FACES[k]) return FACES[k];
+    var cv = document.createElement('canvas'); cv.width = FIG_W; cv.height = FIG_H;
+    FACE = { on: false, what: what };
+    try { draw(cv.getContext('2d'), L, what === 'print' ? o : { hair: 'bald' }, face === 3 ? 1 : face, 0, H); } finally { FACE = null; }
+    if (Object.keys(FACES).length > 60) FACES = {};
+    return (FACES[k] = cv);
+  };
   function figureRaw(L, o, H, face, t) {
     var key = (face === 2 ? 'b' : face % 2 ? 's' : 'f') + '|' + JSON.stringify(o) + '|' + JSON.stringify(L) + '|' + H[1] + '|' + (t % 8 < 4 ? 0 : 1);
     if (FIG[key]) return FIG[key];
@@ -487,7 +502,7 @@
     c.putImageData(out, 0, y0);
   }
   function draw(c, L, o, face, bob, H) {
-    function R(x, y, w, h, col) { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
+    function R(x, y, w, h, col) { if (FACE && !FACE.on) return; c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
     function E(cx, cy, rx, ry, col) { for (var yy = -ry; yy <= ry; yy++) { var hw = Math.round(rx * Math.sqrt(Math.max(0, 1 - (yy * yy) / (ry * ry)))); R(cx - hw, cy + yy, hw * 2 + 1, 1, col); } }
     function print(s, cx, y, col, sh) { var w = s.length * 4 - 1, x = Math.round(cx - w / 2); for (var i = 0; i < s.length; i++) { var g = GL[s[i]] || GL[' ']; for (var r = 0; r < 5; r++) for (var q = 0; q < 3; q++) if (g[r][q] === '#') { R(x + i * 4 + q, y + r + 1, 1, 1, sh); R(x + i * 4 + q, y + r, 1, 1, col); } } }
     var S = L.skin || SK, side = face === 1, back = face === 2;
@@ -707,7 +722,9 @@
       }
       // her own print (part D), or the piece's own; the letters sit on the chest and the back (not readable from the side)
       var pr = SS.printOf(o), lines = pr && pr[back ? 'back' : 'front'];
+      if (FACE && FACE.what === 'print') FACE.on = true;
       if (lines && !side && SS.canPrint(Td)) lines.forEach(function (s, i) { if (s) print(s, 25, (Tk === 'hoodie' ? 49 : 52) + bob + i * 8, pr.col, T[3]); });
+      if (FACE) FACE.on = false;
     }
     if (Bk === 'overalls' && !Dr) { // the bib and straps (buttons gold)
       var btn = SS.partCol(o, 'bottom', 'button', '#e7bb4f');
@@ -753,6 +770,7 @@
     var st = HAIR_BASE[o.hair] || o.hair, isK = !!L.beard, EC = L.eye || ['#7f9fae', '#5d7c8a'], lipC = L.lip || '#c8707c';
     if (side) {
       E(30, 21, 5, 4, S[0]); R(36, 18, 1, 5, S[0]);   // light on the cheek and forehead
+      var face1 = FACE && FACE.what === 'face'; if (face1) FACE.on = true;   // SS.codeFace: the features only, from here
       var es = L.eyes === 'small' ? 2 : L.eyes === 'round' ? 4 : 3;
       R(31, 22 + ey0, 4, 1, INK); R(32, 23 + ey0, 3, es, '#fbf7f4'); R(33, 23 + ey0, 2, es, EC[0]); R(34, 24 + ey0, 1, Math.max(1, es - 1), EC[1]); R(33, 23 + ey0, 1, 1, '#fff'); R(32, 23 + es + ey0, 3, 1, S[2]);
       R(31, 20 + by0, 5, 1, L.brow || H[2]); R(35, 19 + by0, 1, 1, L.brow || H[2]);
@@ -763,23 +781,28 @@
       if (L.lips === 'small') R(lx - 1, 32, 2, 1, lipC);
       else { R(lx - 2, 32, 3, 1, lipC); if (L.lips === 'full') R(lx - 2, 33, 3, 1, lipC); else R(lx - 1, 33, 2, 1, lipC); }
       R(lx - 3, 32, 1, 1, S[3]);
+      if (face1) FACE.on = false;   // (not the chin, jaw and ear: the picture head has its own)
       R(31, 36, 4, 1, S[2]); R(26, 37, 7, 1, S[2]); R(34, 35, 1, 1, S[2]);
       E(24, 27, 2, 3, S[2]); R(24, 26, 1, 3, S[3]); R(25, 25, 1, 1, S[0]);   // the ear
+      if (face1) FACE.on = true;
       if (L.hoops) { R(24, 30, 1, 3, '#e7bb4f'); R(25, 32, 1, 1, '#e7bb4f'); }
       if (L.freckles) [[33, 28], [35, 29], [31, 29], [34, 30]].forEach(function (p) { R(p[0], p[1], 1, 1, '#dc9a7c'); });
       if (L.blush !== false && !isK) R(31, 30, 3, 1, S[4] || '#f2aaa2');
       if (isK) { // his beard, trimmed to the jaw: sideburn, cheek, chin, with the mustache over his lips
+        if (face1) FACE.on = false;   // (the beard is its own picture; his lips and stud stay)
         R(24, 22, 4, 7, BEARD[1]);
         for (var by = 29; by <= 38; by++) { var bx0 = by < 31 ? 25 : 24, bx1 = by < 31 ? 30 : profileEdge(by) + (by > 33 ? 1 : 0); R(bx0, by, bx1 - bx0 + 1, 1, BEARD[1]); }
         R(24, 39, 10, 1, BEARD[3]); R(35, 38, 1, 1, BEARD[3]);
         for (var bk = 0; bk < 8; bk++) R(25 + bk * 1.5, 31 + (bk % 3) * 2, 1, 1, BEARD[2]);
-        R(lx - 4, 31, 5, 1, BEARD[2]); R(lx - 2, 32, 3, 1, lipC); R(nx - 1, 27, 1, 1, '#eef1f3');   // the mustache, his lips, his nose stud
-        E(24, 27, 2, 3, S[2]); R(24, 26, 1, 3, S[3]);
+        R(lx - 4, 31, 5, 1, BEARD[2]); if (face1) FACE.on = true; R(lx - 2, 32, 3, 1, lipC); R(nx - 1, 27, 1, 1, '#eef1f3');   // the mustache, his lips, his nose stud
+        if (face1) FACE.on = false; E(24, 27, 2, 3, S[2]); R(24, 26, 1, 3, S[3]);
       }
+      if (face1) FACE.on = false;
       sideHair();
     } else if (!back) {
       E(22, 22, 7, 7, S[0]);
       frontHair();
+      var face0 = FACE && FACE.what === 'face'; if (face0) FACE.on = true;   // SS.codeFace: the features only, from here
       R(17 - eg, 21 + by0, 5, 1, L.brow || H[2]); R(28 + eg, 21 + by0, 5, 1, L.brow || H[2]);
       [[17 - eg, 24 + ey0], [28 + eg, 24 + ey0]].forEach(function (p) {
         var ex = p[0], ey = p[1];
@@ -804,9 +827,10 @@
       else if (L.nose === 'small') { R(24, 30, 2, 1, S[2]); }
       else { R(24, 28, 2, 3, S[2]); R(23, 31, 4, 1, S[3]); }
       if (isK) {
+        if (face0) FACE.on = false;   // (the beard is its own picture; his mouth and stud stay)
         E(25, 33, 11, 6, BEARD[1]); R(14, 27, 3, 6, BEARD[1]); R(33, 27, 3, 6, BEARD[1]); E(25, 31, 6, 2, S[1]);
         for (var bq = 0; bq < 9; bq++) R(16 + bq * 2, 34 + (bq % 2), 1, 1, BEARD[2]);
-        R(21, 33, 8, 1, BEARD[3]); R(21, 34, 8, 1, lipC); R(27, 29, 1, 1, '#eef1f3');   // his mouth and nose stud
+        R(21, 33, 8, 1, BEARD[3]); if (face0) FACE.on = true; R(21, 34, 8, 1, lipC); R(27, 29, 1, 1, '#eef1f3');   // his mouth and nose stud
       } else {
         if (L.freckles) [[18, 30], [20, 31], [30, 30], [32, 31], [22, 29], [28, 29]].forEach(function (p) { R(p[0], p[1], 1, 1, '#dc9a7c'); });
         if (L.blush !== false) { R(16, 31, 3, 1, S[4] || '#f2aaa2'); R(31, 31, 3, 1, S[4] || '#f2aaa2'); }
@@ -820,9 +844,12 @@
         else { R(21, 34, 8, 1, lipC); R(22, 35, 6, 1, '#fffaf2'); R(20, 33, 1, 1, lipC); R(29, 33, 1, 1, lipC); }
         if (L.hoops) { R(13, 29, 1, 3, '#e7bb4f'); R(36, 29, 1, 3, '#e7bb4f'); }   // gold hoops
       }
+      if (face0) FACE.on = false;
     } else backHair();
     hairOver();
+    if (FACE && FACE.what === 'face') FACE.on = true;
     faceExtras();
+    if (FACE) FACE.on = false;
     if (Hat) { if (Hk === 'beanie') beanie(); else if (Hk === 'santa') santa(); else if (Hk === 'witch') witch(); else if (Hk === 'bucket') bucket(); else cap(); }
     extras();
     skinMarks();
@@ -1206,6 +1233,14 @@
     ][i]();
   }
   SS.STYLE_TRAY = 112;
+  // the first and last rows a figure paints (kept per canvas)
+  var ROWS = typeof WeakMap === 'function' ? new WeakMap() : null;
+  function figRows(img) {
+    var got = ROWS && ROWS.get(img); if (got) return got;
+    var d = img.getContext('2d').getImageData(0, 0, img.width, img.height).data, top = 0, bot = img.height - 1, w = img.width, rowHas = function (y) { for (var x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 128) return true; return false; };
+    while (top < img.height - 1 && !rowHas(top)) top++; while (bot > 0 && !rowHas(bot)) bot--;
+    var out = [top, bot]; if (ROWS) ROWS.set(img, out); return out;
+  }
   SS.drawStyle = function (G, W, H) {
     var c = G.c, m = G.menu, R = SS.R, txt = SS.txt, hit = SS.hit, t = G.t, now = performance.now();
     var trayTop = H - SS.STYLE_TRAY;
@@ -1215,6 +1250,9 @@
     var hop = m.happy && now - m.happy < 420 ? Math.round(Math.sin((now - m.happy) / 420 * Math.PI) * 5) : 0;
     // the figure's size comes from the figure drawn: 52 x 124 in code, 88 x 168 in PixelLab art (spec 012, part F)
     var img = SS.figure(G, m.who, m.face, t), FW = img.width, FHt = img.height, fx = Math.round(W / 2 - FW / 2), fy = fl + 22 - FHt + 4 - hop;
+    // a tall PixelLab figure (88 x 168) on a short screen (320 x 480): stepped down onto the floor so the head clears the name
+    // menu (bottom y 41), never into the tray (art-check: the picture figure fits the Style screen)
+    if (FHt > SS.FIG_SIZE[1]) { var fr = figRows(img); if (fy + fr[0] < 42) fy = Math.min(42 - fr[0], trayTop - 2 - fr[1]); }
     if (m.face === 3) { c.save(); c.translate(fx + FW, fy); c.scale(-1, 1); c.drawImage(img, 0, 0); c.restore(); } else c.drawImage(img, fx, fy);
     if (hop > 2) { SS.heart(fx + 4, fy + 6 - hop, P.rose); SS.heart(fx + FW - 10, fy + 2 - hop, P.roseHi); }
     m.fig = { x: fx, y: fy, w: FW, h: FHt };
@@ -1497,7 +1535,7 @@
     list.forEach(function (who, i) {
       var ry = y + 3 + i * rh, on = i === m.listCur, here = who === m.who;
       if (on) { R(x + 3, ry, w - 6, rh - 2, P.rose); R(x + 3, ry, w - 6, 1, P.roseHi); }
-      var img = SS.figure(G, who, 0, 0); c.drawImage(img, 13, 10, 26, 16, x + 6, ry, 26, 16);
+      var img = SS.figure(G, who, 0, 0), cr = SS.figCrop ? SS.figCrop(img, who, 10) : [13, 10]; c.drawImage(img, cr[0], cr[1], 26, 16, x + 6, ry, 26, 16);
       SS.txt(SS.personName(G, who), x + 36, ry + 5, on ? '#fff' : P.ink, 6);
       if (here) SS.check(x + w - 16, ry + 4, on ? '#fff' : '#437a47');
       SS.hit(G, x + 3, ry, w - 6, rh - 1, function () { pickWho(G, who); });

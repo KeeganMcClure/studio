@@ -358,6 +358,51 @@
     var o = (MAN_TO_WOMAN[size] || {})[String(view).split('.')[0]] || [0, 0];
     return on === 'man' ? o : [-o[0], -o[1]];
   }
+  // the code face, prints and blink over the picture layers (spec 012, part D, People). Style size: today's face strokes
+  // (SS.codeFace) moved from the code head onto the picture head, measured: the code face's middle at x 25, its head top at
+  // y 11; the print letters move with the face. Map size: the code's own few face pixels (sprites.js: two eyes, a mouth,
+  // Sarah's blush and hoops), placed on the head picture's own box, so walk frames carry them. Tattoos are the Creator's
+  // (made people, who stay code) and Keegan's own are painted into his body picture; the phone pose stays code (artMapPerson)
+  var FACE_AT = { sarah: { front: [19, 19], side: [16, 19] }, keegan: { front: [20, 3], side: [15, 2] } }, BOX = {};
+  function headBox(who, v) {
+    var k = who + v + A.version; if (BOX[k]) return BOX[k];
+    var id = 'head-' + who, sz = A.size(id, v), an = A.anchor(id, v), cv = document.createElement('canvas'); cv.width = sz[0]; cv.height = sz[1];
+    var c = cv.getContext('2d'); A.draw(c, id, v, an[0], an[1], {});
+    var d = c.getImageData(0, 0, sz[0], sz[1]).data, x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
+    for (var i = 0; i < d.length; i += 4) if (d[i + 3] > 128) { var x = (i / 4) % sz[0], y = Math.floor(i / 4 / sz[0]); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    return (BOX[k] = [x0, y0, x1, y1]);
+  }
+  // a head-and-shoulders crop of a Style figure for the people lists (creator.js, style.js): code figures crop at the code
+  // head (x 13, its top at y 11); a PixelLab figure crops the same way round its own head picture
+  SS.figCrop = function (img, who, sy) {
+    if (!img || img.width === SS.FIG_SIZE[0] || !A.has('head-' + who, 'style.front')) return [13, sy];
+    var b = headBox(who, 'style.front'); return [Math.round((b[0] + b[2]) / 2) - 13, b[1] + sy - 11];
+  };
+  // the map face's points on the head box: eyes, mouth (and Sarah's blush and hoops), as the code sprite has them
+  SS.artMapFace = function (who, v) {
+    var b = headBox(who, v), K = who === 'keegan';
+    return { eyes: [[b[0] + 2, b[1] + (K ? 3 : 4)], [b[2] - 2, b[1] + (K ? 3 : 4)]], mouth: [b[0] + 3, b[1] + 6, b[2] - b[0] - 5], blush: K ? null : [[b[0] + 1, b[1] + 5], [b[2] - 1, b[1] + 5]], ears: [[b[0], b[1] + 7], [b[2], b[1] + 7]] };
+  };
+  SS.artPersonOverlay = function (c, who, o, L, H, size, view, an) {
+    var base = String(view).split('.')[0], face = base === 'back' ? 2 : base === 'side' ? 1 : 0;
+    if (size === 'style') {
+      var at = FACE_AT[who] && FACE_AT[who][base === 'side' ? 'side' : 'front']; if (!at) return;
+      if (face !== 2 && SS.codeFace) c.drawImage(SS.codeFace(L, o, H, face, 'face'), at[0], at[1]);
+      if (SS.codeFace && SS.printOf && SS.printOf(o)) c.drawImage(SS.codeFace(L, o, H, face, 'print'), at[0], at[1] + 1);
+      return;
+    }
+    var hv = size + '.' + view;
+    if (face === 0) {
+      var F = SS.artMapFace(who, hv), R = function (x, y, w, h, col) { c.fillStyle = col; c.fillRect(x, y, w, h); };
+      F.eyes.forEach(function (e) { R(e[0], e[1], 1, 1, '#3b2430'); });
+      R(F.mouth[0], F.mouth[1], F.mouth[2], 1, who === 'keegan' ? '#b86a62' : '#c8707c');
+      if (F.blush) F.blush.forEach(function (e) { R(e[0], e[1], 1, 1, '#f2aaa2'); });
+      if (L && L.hoops) F.ears.forEach(function (e) { R(e[0], e[1], 1, 2, '#e7bb4f'); });
+      // the print: too small to read, two light lines on the chest, as the code sprite (spec 002, part D)
+      var pr = SS.printOf && SS.printOf(o), fb = headBox(who, hv);
+      if (pr && ((pr.front || []).join('') || (pr.back || []).join(''))) { var px = fb[0] + 1, py = fb[3] + (who === 'keegan' ? 5 : 4), pw = fb[2] - fb[0] - 1; R(px, py, pw, 1, pr.col); R(px, py + 2, pw, 1, pr.col); }
+    }
+  };
   // a hat hides the hair above its brim (hideHairAbove, per view): the hair layer is skipped where the hat says so
   function hatHides(o, v) { var e = o.hat && A.entry(o.hat.id); return !!(e && e.hideHairAbove && e.hideHairAbove[v] === 'all'); }
 
@@ -366,6 +411,7 @@
   SS.artMapPerson = function (c, who, x, y, o) {
     if (!A.any() || (who !== 'sarah' && who !== 'keegan')) return null;
     var pose = o.pose || 'stand'; if (pose !== 'stand' && pose !== 'walk1' && pose !== 'walk2') return null;
+    if (o.arms) return null;   // holding the phone (and its glow) is its own pose: code until its picture comes
     var G = SS.G; if (!G || !G.save) return null;
     var ow = o.look && o.look.outfit; if (!ow) return null;
     var view = (o.back ? 'back' : 'front') + (pose === 'stand' ? '' : '.' + pose);
@@ -373,6 +419,11 @@
     c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); c.ellipse(x, y, 8, 3, 0, 0, 7); c.fill();
     var dx = Math.round(x) - st.ax, dy = Math.round(y) - st.ay;
     if (o.flip) { c.save(); c.translate(Math.round(x) + st.ax + 1, dy); c.scale(-1, 1); c.drawImage(st.cv, 0, 0); c.restore(); } else c.drawImage(st.cv, dx, dy);
+    // blink, as the code figure does (art-style.md, Animation: 150 ms every few seconds): the eyes closed to a skin pixel
+    if (!o.back && o.t !== undefined && StudioRig.blink(o.t, who === 'sarah' ? 3 : 7)) {
+      var sk = (SS.lookOf(G, who).skin || [])[1] || '#f2c3a6';
+      SS.artMapFace(who, 'map.' + view).eyes.forEach(function (e) { c.fillStyle = sk; c.fillRect(o.flip ? Math.round(x) + st.ax - e[0] : dx + e[0], dy + e[1], 1, 1); });
+    }
     SS.lastTop = dy + 2; return SS.lastTop;
   };
   // the Style figure (SS.figure): faces 0 front, 1 side, 2 back, 3 side flipped (the caller flips face 3, as today).

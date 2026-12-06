@@ -2,6 +2,32 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 6, 2026: people ready for their pictures (spec 012, part D, People; Dev, not switched on)
+
+### What was built
+
+- **SS.artPersonOverlay:** the face, prints and blink go over the picture layers.
+  - **Style size:** the face is today's code face, drawn by the same code with only the face strokes let through (`SS.codeFace`): eyes, brows, nose, mouth, freckles, blush, hoops and the Creator's face extras. Every look option keeps working. It's moved onto the picture head at measured points, front and side. Keegan's mouth and nose stud go over his beard picture.
+  - **Map size:** the code's own few face pixels (eyes, mouth, Sarah's blush and hoops) sit on the head picture's own box, so walk frames carry them. The map figure blinks as today.
+  - **Prints:** her printed words show on the chest and back at Style size, and as two light lines at map size, as in code.
+- **Hair names:** two-braids is braids, high-bun bun, wavy-bob wavybob, space-buns spacebuns, half-up halfup, top-knot topknot, curls-headband headband.
+- **Photo people (#444):** man-body joins as the plain man body. The photo hair is also the game's hairstyles: short-dark-neat crop, long-brown-highlights straight, auburn-pixie pixie, short-brown-tousled shag, dark-swept-back sidepart, white-short-curls curlytop, long-blonde-waves waves.
+- **Men's hair on Sarah's head:** hair drawn on the man body moves by Keegan's offsets (front +2, +16; side 0, +17; back 0, +9), and woman-drawn hair moves the other way on the man body.
+- **Head crops:** the people list on the Style screen and the Creator's list crop faces from the picture head's own box.
+- **The Style screen fits the 88 x 168 picture figure:** on a short screen the figure steps down onto the floor, never into the tray. A new art check measures it at 430 x 932, 375 x 667 and 320 x 480.
+
+### What's left
+
+- **People stay code.** Coverage fails: 30 pieces in the wardrobe have no picture on either body (long wool coat, pleated skirt, cable sweater, tank top, wide-leg trousers, overalls, joggers, leggings, wrap dress, sweater dress, overall dress, party dress, raincoat, slippers, sneakers, rain boots, sandals, cozy socks, both glasses, gold hoops, claw clip, sunglasses, beanie, scarf, tote, Christmas pajamas, witch hat, heart sweater). Keegan is also missing light cuffed jeans. Keegan's beard has no back pictures. These go back to the people art thread.
+- **The Style screen at 320 x 480:** Keegan's picture figure is 3 px too tall for the space between the name menu and the tray. Sarah's fits. This is a layout call for Keegan, and the check will stop people switching on until it's settled.
+- **The phone pose** (holding the phone, with its glow) stays code until it has a picture. So do sitting, lying and the action poses (step 4).
+- blonde-low-ponytail and dark-wavy-shoulder are visitor-only hair, not game hairstyles yet.
+
+### Changes from the spec
+
+- The map men's-hair offsets are a quarter of the Style ones (front 0, +4; side 0, +4; back 0, +2), because the map figure is about a quarter the size. Keegan gave only the Style numbers.
+- Tattoos: Keegan's are painted into his body picture. The Creator's tattoos belong to made people, who stay in code, so the overlay draws none.
+
 ## Dec 6, 2026: lamps, screens, candles and lights in PixelLab pictures (spec 012, part D, moving pieces; Dev)
 
 ### What was built
