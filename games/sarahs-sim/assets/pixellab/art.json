@@ -10533,6 +10533,92 @@
     "approved": "2026-12-06",
     "note": "From the couple's photos; catalog entry Dec 6 (Ours tab, the gnome in the yard's decor)."
   },
+  "ugly-christmas-sweater": {
+    "kind": "cloth",
+    "slot": "top",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah",
+      "keegan"
+    ],
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "Clothing list 57. Christmas (work order step 4).",
+    "approved": "2026-12-06"
+  },
+  "santa-hat": {
+    "kind": "cloth",
+    "slot": "hat",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hat",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah",
+      "keegan"
+    ],
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "Clothing list 58. Christmas (work order step 4).",
+    "approved": "2026-12-06"
+  },
   "man-body": {
     "kind": "body",
     "views": [
