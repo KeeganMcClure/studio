@@ -139,8 +139,8 @@ Status: **Approved** (Keegan said yes), **In progress** (tries made, waiting on 
 
 | Art | Count | Status | Gens |
 | --- | --- | --- | --- |
-| Chore minigames: lawn, sink, floor and laundry scenes; mower, weeds, watering can, rake and leaves, shovel and snow, dishes and sponge, vacuum, basket and clothes | about 8 scenes + 16 props | Not started | 290 |
-| Cooking: counter, stove and pan, cutting board, about 30 ingredients (raw and cooked), 9 plated dishes | about 42 | Not started | 500 (about 220 with sheets) |
+| Chore minigames: lawn, sink, floor and laundry scenes; mower, weeds, watering can, rake and leaves, shovel and snow, dishes and sponge, vacuum, basket and clothes | about 8 scenes + 16 props | In progress: look approved Dec 6 (look test v1, 15 gens); watering can and laundry basket done | 290 |
+| Cooking: counter, stove and pan, cutting board, about 30 ingredients (raw and cooked), 9 plated dishes | about 42 | In progress: look approved Dec 6; 3 plated dishes, beef in the pan, empty pan and cutting board done | 500 (about 220 with sheets) |
 | Gig, memory book, note found, party, challenges board, guide | Built from other art plus code | No new art | 0 |
 | Menus, tray, top bar, 14 icons, buttons, words | Code draws the UI (bible, Art made with PixelLab) | Stays code | 0 |
 | **Total** | | | **about 790** (about 510 with sheets) |
