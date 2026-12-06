@@ -147,6 +147,8 @@ Status: **Approved** (Keegan said yes), **In progress** (tries made, waiting on 
 
 ## Saving generations
 
+- **Tiny pieces (found Dec 6):** PixelLab won't make a canvas smaller than 16 px on a side, and 16 px tries shrunk down come out blurry. The doors (leaf about 7 px wide) and windows (about 9 px a tile) hit this, so Keegan is choosing between softened code doors and windows (0 gens, saves about 140) and shrunk PixelLab art. Anything else under 16 px gets the same choice: small props like mugs and candles, glasses and hoops at map size, a seed or sprout. Several tiny things on one 16 px or larger canvas may work; otherwise they stay code, restyled to match.
+
 - **Small-piece sheets:** at 64 px or less, ask for four small things on one canvas (four mugs-and-candles-sized props, or one plant's stages, or four ingredients). One try set then makes four pieces. Test it once before relying on it.
 - **Fix, don't redo:** use inpaint on the part that's wrong instead of a whole new try set.
 - **One best pick:** when the tries look alike, keep the best and move on (Keegan, Dec 6).
