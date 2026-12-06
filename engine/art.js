@@ -190,18 +190,19 @@
 
   // ---------- the art list check (also run by the game's npm run check) ----------
   // Returns a list of problems with one entry: missing views, anchors, parts named in the list but not in the key, and so on.
-  // every picture key an entry stands for: each view, and for clothes drawn per body each body's copy (<id>.<body>.<view>)
   // every picture key an entry stands for: views, times the bodies it is drawn for (<body>.<view>), times the sizes a game
   // keeps (sizes: e.g. ['style'] gives style.<view>; a view that already starts with the size is left as it is), times the
-  // animation frames (<view>.f0 to .f<n-1>). A game's build packs the files under these same keys.
+  // animation frames (<view>.f0 to .f<n-1>), times the stages of a piece that grows (stages: n gives <view>.stage0 to
+  // .stage<n-1>, the state pictures a game picks between). A game's build packs the files under these same keys.
   A.keys = function (id, e, sizes) {
     var out = [], bodies = e.bodies && e.bodies.length ? e.bodies : [null], sz = e.sizes || sizes || [null];
-    (e.views || []).forEach(function (v) { bodies.forEach(function (b) { sz.forEach(function (s) {
+    A.stageViews(e).forEach(function (v) { bodies.forEach(function (b) { sz.forEach(function (s) {
       var mid = (b ? b + '.' : '') + (s && v.indexOf(s + '.') !== 0 ? s + '.' : '') + v;
       if (e.frames) for (var i = 0; i < e.frames; i++) out.push(id + '.' + mid + '.f' + i); else out.push(id + '.' + mid);
     }); }); });
     return out;
   };
+  A.stageViews = function (e) { var out = []; (e.views || []).forEach(function (v) { if (e.stages) for (var i = 0; i < e.stages; i++) out.push(v + '.stage' + i); else out.push(v); }); return out; };
   A.lint = function (id, e, files, opts) {
     opts = opts || {}; var bad = [], kinds = opts.kinds;
     if (!e.approved) bad.push(id + ': no approved date');

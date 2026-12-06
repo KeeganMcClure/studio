@@ -47,6 +47,8 @@
   var STATE = SS.ART_STATE = {
     plant: function (p) { return SS.plantStage ? 'stage' + SS.plantStage(p) : 'stage0'; }   // thirst, sway and snow stay code
   };
+  // the state pictures an entry lists: its own states, or stage0 to stage<n-1> for one delivered with stages: n
+  function statesOf(e) { if (e.states) return e.states; if (!e.stages) return null; var out = []; for (var i = 0; i < e.stages; i++) out.push('stage' + i); return out; }
   function stateRule(d) { if (d.plant) return STATE.plant; if (d.use && STATE[d.use]) return STATE[d.use]; return null; }
   // what a piece's own drawing reads from the placed piece (M.inst.lit, M.inst.work...): read from its code once, so a piece
   // that lights up or changes is never drawn from a still picture by mistake
@@ -80,12 +82,13 @@
   SS.artPieceReady = function (d) {
     if (!d) return false;   // a picture delivered for a piece the catalog doesn't have yet
     var e = A.entry(d.id); if (!e || (e.kind !== 'piece' && e.kind !== 'plant')) return false;
-    var views = turnViews(e);
-    if (!A.complete(d.id, views)) return false;
+    var views = turnViews(e), states = statesOf(e);
+    // a piece drawn only in stages (stages: n) has no plain picture: its first stage stands for it
+    if (!A.complete(d.id, e.stages ? views.map(function (v) { return v + '.stage0'; }) : views)) return false;
     if (canLight(d) && !e.litFx && !A.complete(d.id, views.map(function (v) { return v + '.lit'; }))) return false;
     if (changes(d)) {
-      if (!stateRule(d) || !e.states) return false;
-      for (var i = 0; i < e.states.length; i++) if (!A.complete(d.id, views.map(function (v) { return v + '.' + e.states[i]; }))) return false;
+      if (!stateRule(d) || !states) return false;
+      for (var i = 0; i < states.length; i++) if (!A.complete(d.id, views.map(function (v) { return v + '.' + states[i]; }))) return false;
     }
     if ((d.anim || d.moves) && !e.fx) return false;
     var fxOk = true; Object.keys(e.fx || {}).forEach(function (v) { (e.fx[v] || []).forEach(function (f) { if (!FX[f.kind]) fxOk = false; }); });
@@ -287,20 +290,26 @@
   };
 
   // ---------- cats, neighbors, the street, the title ----------
-  // a cat pose picture (Louie and Ralph): id <cat>-<pose>, the front view, flipped as the code flips; extras (Ralph's bowtie,
-  // the party and Santa hats) as their own cat-extra pictures at the neck and head points
+  // a cat pose picture (Louie and Ralph), as the art thread delivered them: each game pose has its own picture and view, and
+  // the extras are drawn into the pose (<cat>-santa-<pose>, <cat>-party-<pose>, ralph-bow-<pose>). The side pictures face
+  // right, as the code cats do, and flip the same way. A pose with no picture for what the cat wears now draws in code, so
+  // nothing (the bowtie, a hat) is ever dropped. The party hats are drawn in one color each, Louie's pink (Sarah's birthday)
+  // and Ralph's green (Keegan's), so a cat's party picture is used only on the birthday its hat matches.
+  var CAT_POSE = { sit: ['sit', 'front'], loaf: ['loaf', 'side'], curl: ['curl', 'top'], walk1: ['walk', 'side', 1], walk2: ['walk', 'side', 3] };
+  var PARTY = { louie: 'pink', ralph: 'green' };
+  SS.artCatKey = function (who, pose, o) {
+    var P = CAT_POSE[pose]; if (!P) return null; o = o || {};
+    var extra = o.hat === true ? 'santa-' : o.hat && o.hat === PARTY[who] ? 'party-' : o.hat ? null : '';
+    if (o.bow && who === 'ralph') extra = extra === '' ? 'bow-' : null;   // no picture has both: code
+    if (extra === null) return null;
+    var id = who + '-' + extra + P[0], e = A.entry(id); if (!e) return null;
+    var view = P[1] + (e.frames ? '.f' + Math.min(P[2] || 0, e.frames - 1) : '');
+    return A.has(id, view) ? { id: id, view: view } : null;
+  };
   SS.artCat = function (c, who, pose, x, y, o) {
-    var id = who + '-' + pose; if (!A.has(id, 'front')) return false;
-    var e = A.entry(id);
-    if (o.bow && who === 'ralph' && !(e.neck && A.has('ralph-bowtie', 'front'))) return false;
-    var hat = o.hat ? 'cat-hat-' + (o.hat === true ? 'santa' : o.hat) : null;
-    if (hat && !(e.head && A.has(hat, 'front'))) return false;
-    c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); var sz = A.size(id, 'front'); c.ellipse(x, y, sz[0] * .38, 3, 0, 0, 7); c.fill();
-    A.draw(c, id, 'front', x, y, { flip: o.flip });
-    var an = A.anchor(id, 'front');
-    var put = function (pid, pt) { var dx = pt[0] - an[0], dy = pt[1] - an[1]; A.draw(c, pid, 'front', x + (o.flip ? -dx : dx), y + dy, { flip: o.flip }); };
-    if (o.bow && who === 'ralph') put('ralph-bowtie', e.neck);
-    if (hat) put(hat, e.head);
+    var k = SS.artCatKey(who, pose, o); if (!k) return false;
+    c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); var sz = A.size(k.id, k.view); c.ellipse(x, y, sz[0] * .38, 3, 0, 0, 7); c.fill();
+    A.draw(c, k.id, k.view, x, y, { flip: o.flip });
     return true;
   };
   // a neighbor's whole figure (their looks never change), with its walk
