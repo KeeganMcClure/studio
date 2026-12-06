@@ -5382,5 +5382,621 @@
     },
     "note": "Sarah's loose bob, from a photo of her short curls. Sarah's hair stays ginger (bible, People).",
     "approved": "2026-12-06"
+  },
+  "rose-crochet-cardigan": {
+    "kind": "cloth",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "knit",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 2, Rose crochet-flower cardigan over a cream top. From Sarah's photos.",
+    "approved": null
+  },
+  "leopard-sweater": {
+    "kind": "cloth",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "knit",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 3, Leopard spot sweater. From Sarah's photos.",
+    "approved": null
+  },
+  "cream-turtleneck": {
+    "kind": "cloth",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "knit",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 5, Cream turtleneck sweater. From Sarah's photos.",
+    "approved": null
+  },
+  "slate-puffer-vest": {
+    "kind": "cloth",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "vest",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 6, Slate-blue puffer vest. From Sarah's photos.",
+    "approved": null
+  },
+  "mauve-tee": {
+    "kind": "cloth",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 7, Mauve-pink tee. From Sarah's photos.",
+    "approved": null
+  },
+  "eyelet-sundress": {
+    "kind": "cloth",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "dress",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 26, White eyelet floral sundress. From Sarah's photos.",
+    "approved": null
+  },
+  "pink-slip-dress": {
+    "kind": "cloth",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "dress",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 27, Pink satin slip dress. From Sarah's photos.",
+    "approved": null
+  },
+  "burgundy-mini-dress": {
+    "kind": "cloth",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "dress",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 28, Burgundy long-sleeve mini dress. From Sarah's photos.",
+    "approved": null
+  },
+  "christmas-pajama-top": {
+    "kind": "cloth",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "tartan",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 56, Red tartan Christmas pajamas with lace trim and puffed sleeves (top). From Sarah's photos.",
+    "approved": null
+  },
+  "christmas-pajama-pants": {
+    "kind": "cloth",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "tartan",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 56, Red tartan Christmas pajamas (pants). From Sarah's photos.",
+    "approved": null
+  },
+  "strappy-heels": {
+    "kind": "cloth",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "straps",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "note": "Clothing list 39, Strappy heels. From Sarah's photos.",
+    "approved": null
+  },
+  "navy-plaid-cardigan": {
+    "kind": "cloth",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "knit",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "keegan"
+    ],
+    "note": "Clothing list 9, Navy plaid cardigan. From Keegan's photos.",
+    "approved": null
+  },
+  "camp-shirt-red-floral": {
+    "kind": "cloth",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "shirt",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "keegan"
+    ],
+    "note": "Clothing list 10, Camp shirt, red floral. From Keegan's photos.",
+    "approved": null
+  },
+  "camp-shirt-white-blue": {
+    "kind": "cloth",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "shirt",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "keegan"
+    ],
+    "note": "Clothing list 11, Camp shirt, white with a blue print. From Keegan's photos.",
+    "approved": null
+  },
+  "camp-shirt-stripes": {
+    "kind": "cloth",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "stripe",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "keegan"
+    ],
+    "note": "Clothing list 12, Camp shirt, purple and pink stripes. From Keegan's photos.",
+    "approved": null
+  },
+  "white-shirt-navy-tie": {
+    "kind": "cloth",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "shirt",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "keegan"
+    ],
+    "note": "Clothing list 13, White button-down with a navy tie. From Keegan's photos.",
+    "approved": null
+  },
+  "light-jean-shorts": {
+    "kind": "cloth",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "denim",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "keegan"
+    ],
+    "note": "Clothing list 19, Light-wash jean shorts. From Keegan's photos.",
+    "approved": null
+  },
+  "blue-chino-shorts": {
+    "kind": "cloth",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "cotton",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "keegan"
+    ],
+    "note": "Clothing list 20, Blue chino shorts. From Keegan's photos.",
+    "approved": null
+  },
+  "ponytail": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#00ff00": "hi",
+      "#000000": "fixed"
+    },
+    "note": "Sarah's ponytail (bible, People: pinned up, loose bob, long curls, ponytail). From her photos with her curls pulled up.",
+    "approved": null
+  },
+  "long-curls": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#00ff00": "hi",
+      "#000000": "fixed"
+    },
+    "note": "Sarah's long curls (bible, People). From a childhood photo of her long copper curls.",
+    "approved": null
   }
 }
