@@ -2,6 +2,21 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 6, 2026: bug fix, the cream wallpaper picture was hidden (Dev)
+
+### What was built
+
+- **Fixed:** the cookbook update listed the cream ingredient picture under the same name as the cream wallpaper, so the game only saw one of them. The ingredient is now listed as heavy-cream, using the same picture file, and the cream wallpaper's picture is back.
+- **A guard so it can't happen again:** the build now stops with a clear message if the art list names anything twice.
+
+### What's left
+
+- Nothing for this fix.
+
+### Changes from the spec
+
+- None.
+
 ## Dec 6, 2026: ten more dishes from Keegan's cookbook (spec 006, part E, Dev)
 
 Cooking now has all nineteen of Keegan's dishes, from the bible's Cooking table (Dec 6).
