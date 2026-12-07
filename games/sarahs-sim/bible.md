@@ -87,6 +87,10 @@ In build priority order. Everything is aimed at Dec 25, 2026. Challenges mode is
 - [ ] PixelLab redo (Keegan, Dec 5): every piece of art is redrawn with PixelLab and swapped in batch by batch, each batch approved by Keegan before the Developer builds it. See Art, Art made with PixelLab. Batches in order: 1 Sarah and Keegan (4 views, hair and outfits), 2 the cats and Biscuit, 3 the neighbors and Creator parts, 4 action poses, 5 furniture by catalog tab, 6 walls, floors, yard, street and title. The Developer switches the game to the pictures from `specs/012-pixellab-art-pipeline.md`, with code art kept for anything not yet drawn.
 - [x] Cat tapestry (Keegan, Dec 6): a catalog entry for their real cat tapestry, the new wall piece from the PixelLab art (PR #431): the wall tab, about 2 tiles wide, its own colors with nothing to tint, the anchor fine-tuned.
   Done Dec 6: in the wall tab at 140 coins, 2 tiles wide. It draws from its PixelLab picture, mirrored on walls the other way, with a code drawing kept for comparing.
+- [ ] Sound (Keegan, Dec 6): the Developer adds music and sound from `specs/013-sound.md`. See Sound. Code-made samples to listen to: [Sarah's Sim sound samples](https://claude.ai/artifact/3J6Z5dijFAGwgc5vtWDPv3).
+  Dec 6: all six sound questions settled with Keegan (Suno music, the real cats, code plus a few real effects, quiet on silent, Christmas plus three big days, room sounds from things in the home).
+- [ ] Suno songs (Keegan, with the Designer): Keegan takes Suno Pro for one month, and the 16 songs in spec 013 part B are made and picked, then saved in the project files for the Developer.
+- [ ] Cat recordings (Keegan): Keegan records Louie and Ralph on his phone (2 or 3 meows, a chirp, about 10 seconds of purring each). The Designer trims the best (spec 013 part C).
 - [ ] Challenges mode: the challenge list, rewards and its screen mockup (built last). (Nov 25: client briefs with a twist; draft list of 14 in Play, Challenges, for Keegan's review; mockup `challenges-v1` approved Nov 26.)
 
 ### Bugs
@@ -141,7 +145,7 @@ Every screen you can see, in play order (`studio-bible/studio.md`, Screen list).
 - Built openly in this public repo (Keegan, Nov 25: Sarah doesn't check it).
 - **Private data** (Keegan, Nov 25): Keegan's notes to Sarah, the idle-life lists, the romance details and the real people's names and lines live only in the private project files (`gift-life-sim/`). The build copies them into the finished game. The repo never holds them: it keeps a placeholder file with the same shape and dummy text, so the game builds and tests without them.
 - Ships as its own standalone game. While it's being built it lives on the studio shelf like the other games.
-- Phone-first on Sarah's phone (model to be found; it's bigger than Keegan's and not an iPhone SE), inside the studio shell. No sound (`studio-bible/art-style.md`).
+- Phone-first on Sarah's phone (model to be found; it's bigger than Keegan's and not an iPhone SE), inside the studio shell. Music and sound, as a named exception to the studio's no-sound rule (see Sound).
 - Folder `games/sarahs-sim/`. Planned save prefix `ss.`.
 - Other studio games are on hold until this one ships (Keegan, Nov 25).
 
@@ -248,7 +252,7 @@ Moments approved by Keegan as starters (Nov 25). The reward pieces are a *Claude
 - **Ralph's personality** (Keegan, Nov 25): a goofy food lover.
   - He shows up in the kitchen whenever Keegan cooks, flops over in the middle of the floor, and steals Louie's warm spot.
   - He's a big cuddler but very picky about it. Some laps and moments are right and some aren't, and he'll leave if it's wrong.
-  - He hates loud noises. When the vacuum, the blender or the mower starts, he slowly leaves the room. The game has no sound, so this shows on screen.
+  - He hates loud noises. When the vacuum, the blender or the mower starts, he slowly leaves the room. It shows on screen as well as in sound, so it reads on a muted phone too.
   - He moves slowly and on purpose, never in a rush.
   - He loves lying on his pile of toys, and feathers are his favorite. A feather wand is his best toy, and toys she gives him join the pile.
 - *Claude default:* in Sandbox the cats wander, nap and react, with no needs.
@@ -435,7 +439,7 @@ Set Dec 4, 2026 (Keegan): help lives in the game, as a Guide plus first-time tip
     - **Clothes follow the parts:** a reaching arm keeps the top's sleeve color (all the way down for long sleeves, hoodies and coats, a short way for a tee, none for a slip dress). Knees and legs take the bottoms, a skirt drapes over the knees, and feet take the shoes.
     - **Hug and kiss:** one picture of the pair. The one farther away faces the camera, and the nearer one has their back to it. Their heads touch, and the farther one's hands meet on the nearer one's back. The kiss is the hug drawn closer: they lean in, a heart pops, and her foot kicks up behind her, then they lean back out. Tasteful, never more (Romance).
     - **Eat:** the table sit, with a fork going to the mouth and a chew between bites. The plate goes full, half, then crumbs, and leaves when she gets up.
-    - **Pet and treat a cat:** she kneels, one knee down, 4 px lower than standing, with the cat beside her on the side she faces. Petting: the cat shuts its eyes, leans into her hand and shows purr lines, because the game has no sound. Treat: her hand holds out a treat, the cat eats it and licks.
+    - **Pet and treat a cat:** she kneels, one knee down, 4 px lower than standing, with the cat beside her on the side she faces. Petting: the cat shuts its eyes, leans into her hand and shows purr lines, and purrs in his own recorded voice (see Sound). The lines stay, so a muted phone still shows it. Treat: her hand holds out a treat, the cat eats it and licks.
     - **Read** (`action-poses-v2`): she takes a book from the shelf, which shows a gap until she puts it back. A reach for a shelf stops at shoulder height. From the front she holds the book open at her chest with her eyes lowered, and a page turns now and then. From behind she faces the shelf with her head bowed.
     - **Paint and seasonal craft:** the brush hand dabs and the other hand holds a palette. From the front she stands behind the easel and you see the back of the canvas. From behind you see the picture fill in, in 3 stages. A seasonal craft uses the same pose with a holiday picture.
     - **Snack:** the fridge door swings out, the inside lights up and light spills on the floor, so the open door shows without sound. She leans in and reaches in, the door shuts, then she eats the snack standing, in 3 stages.
@@ -667,6 +671,18 @@ Set Nov 25 (Keegan). The studio rules in `studio-bible/saves.md` apply (autosave
 - **Target screen:** Sarah's phone. The studio's tests at 375 × 667, 375 × 550 and 320 × 480 still run, so nothing is cut off anywhere.
 - **No L or R** (Keegan, Nov 25): the shell has no shoulder buttons, and the game screen gets that space. **Named exception** to `studio-bible/controls.md` (Shell, Buttons). Everything L and R would do has an on-screen button or a swipe instead: turning a piece uses its turn button, and tabs and pages are tapped or swiped. Mockups drawn before this still show L and R.
 - **Shell space:** partly open (see To do). On a big phone the game height cap of 320 px (`studio-bible/controls.md`, Shell) leaves dark bands above and below the room; the shell-space question covers it.
+
+## Sound
+
+Set Dec 6, 2026 (Keegan, Mountain time). **Named exception** to `studio-bible/art-style.md` (Fonts and sound: no sound or music). Other studio games stay silent. Built from `specs/013-sound.md`.
+
+- **Music:** cozy instrumental songs made with Suno on its paid plan, so they can be used: about 10 everyday songs that follow the time of day, carols all December, and one song each for Halloween, Valentine's Day and their July 10 anniversary.
+- **The cats:** Louie and Ralph meow, chirp and purr in their own real voices, recorded by Keegan.
+- **Sound effects:** soft taps, chimes and coins made in code. A few sounds code can't make well (page turn, sizzle, fire, mower, vacuum, blender) are free recordings that anyone may use with no credit needed.
+- **Room sounds:** only from things already in the home: a lit fire pit or fireplace, lit candles, a napping cat. No new weather.
+- **Silent mode:** the game goes quiet when her iPhone is on silent, the iPhone's usual way, and mixes with her own music or podcast instead of pausing it.
+- **Volume:** Music and Sounds each have a volume in the Start menu, kept once for the whole game.
+- **Never needed:** everything sound tells her also shows on screen, so a muted phone misses nothing.
 
 ## Art
 
