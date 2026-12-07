@@ -10,3 +10,12 @@ Made in the people thread, Dec 6, 2026 (Keegan picked "B with recolor" for poses
 - This pose: Sarah and Keegan kissing, side view, one picture of the pair (bible, Action poses: hug and kiss are one picture). References: both map figures. Shrunk 42/54. Part map: Sarah's top red, Keegan's top green, Sarah's bottoms blue, Keegan's bottoms yellow, skin magenta, hair cyan, shoes and outlines fixed.
 - Job fedf17b9-5c78-46ae-a18d-ff67fb92740a try 1.
 - Not as the bible draws it today (the far one facing you, the near one's back to you): PixelLab drew both from the side. The Developer can keep the code hug for the front view.
+
+## Redrawn Dec 7, 2026 (pose check, thread "Check action poses on the new PixelLab bodies")
+
+The Dec 6 pictures had thick black outlines, bigger heads, no faces and no beard, and in the hug and kiss Keegan had dark skin and black hair. Keegan picked a redraw from the new walking figures (Dec 7).
+- PixelLab generate-image-v2, 168 x 112 canvas, 2 or 3 poses per canvas, 15 generations for 4 tries. References: the Style figures in a plain white tee, jeans and boots or sneakers, with the new picture heads (front, side, back; references/pose-redraw/). Style image: the front figure.
+- Cut per figure, shrunk with a box filter to the walking figures' size (one scale per canvas, set by one pose's height: standing 39 Sarah / 42 Keegan, seated side 37 / 38, crouch 31 / 30), snapped to 28 colors, tidied like the map layers (mapclean), and every speck under 6 pixels dropped.
+- Part map: top red (the white tee), bottoms blue, shoes yellow, skin magenta, hair cyan (Keegan's beard is hair), outlines, eyes and props fixed (boxes for the gift, bowl, book, laptop, controller, brush, scoop). No sleeves part: the tee's sleeves follow the top. Pair: sarah-top red, keegan-top green, sarah-bottoms blue, keegan-bottoms yellow.
+- Side poses face right. Keegan's sleep lies head to the right, as before (the game flips it). Each view's two pictures share one canvas, feet on the last row, anchor at bottom centre.
+- Tools: project files mockups/gift-life-sim/pose-redraw-v1/ (proc.py, parts.py, grab2.py, props.json).

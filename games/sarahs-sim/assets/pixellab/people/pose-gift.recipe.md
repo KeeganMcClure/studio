@@ -9,3 +9,12 @@ Made in the people thread, Dec 6, 2026 (Keegan picked "B with recolor" for poses
 
 - This pose: standing, holding a wrapped gift out. Views: front (the other facing is this one flipped).
 - Jobs: Sarah 1040ec26-23b7-4042-a4d8-9ec947e4a37f try 0, Keegan a8cd87e6-ff6e-4930-acc7-d9f19fc22a04 try 0.
+
+## Redrawn Dec 7, 2026 (pose check, thread "Check action poses on the new PixelLab bodies")
+
+The Dec 6 pictures had thick black outlines, bigger heads, no faces and no beard, and in the hug and kiss Keegan had dark skin and black hair. Keegan picked a redraw from the new walking figures (Dec 7).
+- PixelLab generate-image-v2, 168 x 112 canvas, 2 or 3 poses per canvas, 15 generations for 4 tries. References: the Style figures in a plain white tee, jeans and boots or sneakers, with the new picture heads (front, side, back; references/pose-redraw/). Style image: the front figure.
+- Cut per figure, shrunk with a box filter to the walking figures' size (one scale per canvas, set by one pose's height: standing 39 Sarah / 42 Keegan, seated side 37 / 38, crouch 31 / 30), snapped to 28 colors, tidied like the map layers (mapclean), and every speck under 6 pixels dropped.
+- Part map: top red (the white tee), bottoms blue, shoes yellow, skin magenta, hair cyan (Keegan's beard is hair), outlines, eyes and props fixed (boxes for the gift, bowl, book, laptop, controller, brush, scoop). No sleeves part: the tee's sleeves follow the top. Pair: sarah-top red, keegan-top green, sarah-bottoms blue, keegan-bottoms yellow.
+- Side poses face right. Keegan's sleep lies head to the right, as before (the game flips it). Each view's two pictures share one canvas, feet on the last row, anchor at bottom centre.
+- Tools: project files mockups/gift-life-sim/pose-redraw-v1/ (proc.py, parts.py, grab2.py, props.json).
