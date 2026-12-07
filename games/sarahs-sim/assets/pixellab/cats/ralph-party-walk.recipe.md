@@ -1,11 +1,10 @@
 # ralph-party-walk
 
-Ralph: walk, wearing the party hat.
+Ralph: walk, in a green party hat.
 
-- Files: `ralph-party-walk.side.f0.png`, `ralph-party-walk.side.f1.png`, `ralph-party-walk.side.f2.png`, `ralph-party-walk.side.f3.png`, `ralph-party-walk.side.f4.png`, each with a `.parts.png` (all `#000000`: cats are never recolored).
-- Made: edit-images-v2 (as the other dressed poses) for frame 0, then animate-with-text-v3, 4 frames, seed 5 (1 gen).
-- Game size: drawn at 2x, then shrunk with PixelLab `resize` (64 → 32 → 26 (Ralph), 1 gen per step), since everything is made at the game size (art plan, studio PR #415). The 2x drawings are kept in the Game Designer project files.
-- Description: the cat notes from Keegan's photos plus "cozy pixel art for a cute life-sim game: comfy and cute but not overly cartoony, natural proportions like a real cat, soft shading, light from the upper left, thin dark warm outline, transparent background".
-- Clean-up: specks of 6 pixels or fewer removed.
-- Approved: base look by Keegan on Dec 6, 2026; Keegan asked for the rest to follow it without more approvals.
-- Batch notes: `README.md` in this folder.
+- Files: `ralph-party-walk.side.f0.png` to `ralph-party-walk.side.f4.png`. Frame 0 is the first frame; frames 1 to 4 loop.
+- Made: generate-image-v2, 64x64, 16 tries (10 gens), seed 71. reference_images: the approved ralph walk ("the same cat, colors and art style") and loaf ("body length and low height to match"). Description: a single chubby orange tabby cat with white chest and paws walking to the right, side view, low long body close to the ground, head level with the back, tail held low and straight out behind. One best pick (try 0). Then animate-with-text-v3 from that first frame, action "walking", 4 frames, seed 5 (1 gen).
+- Hat: each walk frame edited with edit-image-pixen (1 gen per frame, seed 11): "add a small green cone party hat with yellow dots and a yellow pompom, sitting on top of the cat's HEAD (the head is at the right side, facing right), between its two ears, not on its back; keep the cat exactly the same". Frame 1 put the hat on his back twice (seeds 11, 12), so frame 1 takes frame 0's hat pixels pasted on (the head does not move between those frames).
+- Game size: drawn at 64x64, then shrunk with PixelLab `resize` in one step to 28x28 (Ralph), 1 gen per frame. Specks of 2 pixels or fewer removed. Each frame has a `.parts.png` (all `#000000`: cats are never recolored). The 64 px drawings are kept in the Game Designer project files (pixellab-cats/2x-source/lower-v2).
+- Why redrawn (Dec 7, 2026): the game's check found the first walk pictures more than 10% taller than the code cats (tail held up). This walk is low, tail straight back, so it fits the code walk's height.
+- Approved: the base look by Keegan on Dec 6, 2026; Keegan asked for the rest to follow it without more approvals.

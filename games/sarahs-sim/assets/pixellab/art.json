@@ -1190,7 +1190,7 @@
     "parts": {
       "#000000": "fixed"
     },
-    "approved": "2026-12-06",
+    "approved": "2026-12-07",
     "anchor": {
       "top": [
         10,
@@ -1336,11 +1336,11 @@
     "parts": {
       "#000000": "fixed"
     },
-    "approved": "2026-12-06",
+    "approved": "2026-12-07",
     "anchor": {
       "side": [
-        9,
-        20
+        11,
+        22
       ]
     },
     "frames": 5,
@@ -1431,11 +1431,11 @@
     "parts": {
       "#000000": "fixed"
     },
-    "approved": "2026-12-06",
+    "approved": "2026-12-07",
     "anchor": {
       "side": [
-        10,
-        20
+        12,
+        22
       ]
     },
     "frames": 5,
@@ -1487,11 +1487,11 @@
     "parts": {
       "#000000": "fixed"
     },
-    "approved": "2026-12-06",
+    "approved": "2026-12-07",
     "anchor": {
       "side": [
-        10,
-        21
+        12,
+        22
       ]
     },
     "frames": 5,
@@ -1560,10 +1560,10 @@
     "parts": {
       "#000000": "fixed"
     },
-    "approved": "2026-12-06",
+    "approved": "2026-12-07",
     "anchor": {
       "side": [
-        12,
+        14,
         22
       ]
     },
@@ -1599,7 +1599,7 @@
     "parts": {
       "#000000": "fixed"
     },
-    "approved": "2026-12-06",
+    "approved": "2026-12-07",
     "anchor": {
       "top": [
         14,
@@ -1750,11 +1750,11 @@
     "parts": {
       "#000000": "fixed"
     },
-    "approved": "2026-12-06",
+    "approved": "2026-12-07",
     "anchor": {
       "side": [
-        12,
-        22
+        16,
+        23
       ]
     },
     "frames": 5,
@@ -1840,10 +1840,10 @@
     "parts": {
       "#000000": "fixed"
     },
-    "approved": "2026-12-06",
+    "approved": "2026-12-07",
     "anchor": {
       "side": [
-        12,
+        16,
         23
       ]
     },
@@ -1896,11 +1896,11 @@
     "parts": {
       "#000000": "fixed"
     },
-    "approved": "2026-12-06",
+    "approved": "2026-12-07",
     "anchor": {
       "side": [
-        12,
-        23
+        14,
+        22
       ]
     },
     "frames": 5,
@@ -12176,7 +12176,8 @@
     ],
     "bodies": [
       "sarah",
-      "keegan", "sarah-skirt"
+      "keegan",
+      "sarah-skirt"
     ],
     "views": [
       "front",
@@ -12264,7 +12265,8 @@
     ],
     "bodies": [
       "sarah",
-      "keegan", "sarah-skirt"
+      "keegan",
+      "sarah-skirt"
     ],
     "views": [
       "front"
@@ -12324,7 +12326,8 @@
     ],
     "bodies": [
       "sarah",
-      "keegan", "sarah-skirt"
+      "keegan",
+      "sarah-skirt"
     ],
     "views": [
       "side"
@@ -12384,7 +12387,8 @@
     ],
     "bodies": [
       "sarah",
-      "keegan", "sarah-skirt"
+      "keegan",
+      "sarah-skirt"
     ],
     "views": [
       "side"
@@ -12444,7 +12448,8 @@
     ],
     "bodies": [
       "sarah",
-      "keegan", "sarah-skirt"
+      "keegan",
+      "sarah-skirt"
     ],
     "views": [
       "side"
@@ -12504,7 +12509,8 @@
     ],
     "bodies": [
       "sarah",
-      "keegan", "sarah-skirt"
+      "keegan",
+      "sarah-skirt"
     ],
     "views": [
       "side"
@@ -12564,7 +12570,8 @@
     ],
     "bodies": [
       "sarah",
-      "keegan", "sarah-skirt"
+      "keegan",
+      "sarah-skirt"
     ],
     "views": [
       "front"
@@ -12624,7 +12631,8 @@
     ],
     "bodies": [
       "sarah",
-      "keegan", "sarah-skirt"
+      "keegan",
+      "sarah-skirt"
     ],
     "views": [
       "front"
@@ -12684,7 +12692,8 @@
     ],
     "bodies": [
       "sarah",
-      "keegan", "sarah-skirt"
+      "keegan",
+      "sarah-skirt"
     ],
     "views": [
       "side"
@@ -12744,7 +12753,8 @@
     ],
     "bodies": [
       "sarah",
-      "keegan", "sarah-skirt"
+      "keegan",
+      "sarah-skirt"
     ],
     "views": [
       "side"
@@ -12804,7 +12814,8 @@
     ],
     "bodies": [
       "sarah",
-      "keegan", "sarah-skirt"
+      "keegan",
+      "sarah-skirt"
     ],
     "views": [
       "side"
@@ -12864,7 +12875,8 @@
     ],
     "bodies": [
       "sarah",
-      "keegan", "sarah-skirt"
+      "keegan",
+      "sarah-skirt"
     ],
     "views": [
       "side"
@@ -12924,7 +12936,8 @@
     ],
     "bodies": [
       "sarah",
-      "keegan", "sarah-skirt"
+      "keegan",
+      "sarah-skirt"
     ],
     "views": [
       "side"
@@ -21686,5 +21699,151 @@
     },
     "note": "Creator beard 'sideburns' fitted to head-soft-m (beard-sideburns fits the oval head). The back pictures are empty: the back view shows no beard.",
     "approved": "2026-12-07"
+  },
+  "louie-party-green-walk": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "who": "louie",
+    "anchor": {
+      "side": [
+        12,
+        23
+      ]
+    },
+    "frames": 5,
+    "loop": [
+      1,
+      4
+    ],
+    "approved": "2026-12-07"
+  },
+  "ralph-party-pink-walk": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "who": "ralph",
+    "anchor": {
+      "side": [
+        13,
+        22
+      ]
+    },
+    "frames": 5,
+    "loop": [
+      1,
+      4
+    ],
+    "approved": "2026-12-07"
+  },
+  "louie-party-green-sitside": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-07",
+    "anchor": {
+      "side": [
+        8,
+        21
+      ]
+    },
+    "who": "louie"
+  },
+  "louie-party-green-loaf": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-07",
+    "anchor": {
+      "side": [
+        10,
+        18
+      ]
+    },
+    "who": "louie"
+  },
+  "ralph-party-pink-loaf": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-07",
+    "anchor": {
+      "side": [
+        12,
+        20
+      ]
+    },
+    "who": "ralph"
+  },
+  "ralph-party-pink-sitside": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-07",
+    "anchor": {
+      "side": [
+        11,
+        23
+      ]
+    },
+    "who": "ralph"
+  },
+  "louie-party-green-sit": {
+    "kind": "cat",
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-07",
+    "anchor": {
+      "front": [
+        11,
+        19
+      ]
+    },
+    "who": "louie"
+  },
+  "ralph-party-pink-sit": {
+    "kind": "cat",
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-07",
+    "anchor": {
+      "front": [
+        11,
+        24
+      ]
+    },
+    "who": "ralph"
   }
 }
