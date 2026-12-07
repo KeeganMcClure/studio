@@ -9,3 +9,4 @@ Ralph: curled up asleep, seen from a little above.
 - Clean-up: specks of 6 pixels or fewer removed.
 - Approved: base look by Keegan on Dec 6, 2026; Keegan asked for the rest to follow it without more approvals.
 - Batch notes: `README.md` in this folder.
+- Dec 7, 2026: two rows taken out of the middle of the game-size picture (the rows most like their neighbor), 0 gens, so the curl is no more than 10% taller than the code cat's.

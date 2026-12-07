@@ -1,11 +1,10 @@
 # louie-santa-walk
 
-Louie: walk, wearing the Santa hat.
+Louie: walk, in a Santa hat.
 
-- Files: `louie-santa-walk.side.f0.png`, `louie-santa-walk.side.f1.png`, `louie-santa-walk.side.f2.png`, `louie-santa-walk.side.f3.png`, `louie-santa-walk.side.f4.png`, each with a `.parts.png` (all `#000000`: cats are never recolored).
-- Made: edit-images-v2 (as the other dressed poses) for frame 0, then animate-with-text-v3, 4 frames, seed 5 (1 gen).
-- Game size: drawn at 2x, then shrunk with PixelLab `resize` (64 → 32 → 22 (Louie), 1 gen per step), since everything is made at the game size (art plan, studio PR #415). The 2x drawings are kept in the Game Designer project files.
-- Description: the cat notes from Keegan's photos plus "cozy pixel art for a cute life-sim game: comfy and cute but not overly cartoony, natural proportions like a real cat, soft shading, light from the upper left, thin dark warm outline, transparent background".
-- Clean-up: specks of 6 pixels or fewer removed.
-- Approved: base look by Keegan on Dec 6, 2026; Keegan asked for the rest to follow it without more approvals.
-- Batch notes: `README.md` in this folder.
+- Files: `louie-santa-walk.side.f0.png` to `louie-santa-walk.side.f4.png`. Frame 0 is the first frame; frames 1 to 4 loop.
+- Made: generate-image-v2, 64x64, 16 tries (10 gens), seed 71. reference_images: the approved louie walk ("the same cat, colors and art style") and loaf ("body length and low height to match"). Description: a single grey and white tuxedo cat walking to the right, side view, low long body close to the ground, head level with the back, tail held low and straight out behind. One best pick (try 0). Then animate-with-text-v3 from that first frame, action "walking", 4 frames, seed 5 (1 gen).
+- Hat: each walk frame edited with edit-image-pixen (1 gen per frame, seed 3): "add a small red Santa hat with white trim and white pompom on the cat's head, between the ears; keep the cat exactly the same".
+- Game size: drawn at 64x64, then shrunk with PixelLab `resize` in one step to 24x24 (Louie), 1 gen per frame. Specks of 2 pixels or fewer removed. Each frame has a `.parts.png` (all `#000000`: cats are never recolored). The 64 px drawings are kept in the Game Designer project files (pixellab-cats/2x-source/lower-v2).
+- Why redrawn (Dec 7, 2026): the game's check found the first walk pictures more than 10% taller than the code cats (tail held up). This walk is low, tail straight back, so it fits the code walk's height.
+- Approved: the base look by Keegan on Dec 6, 2026; Keegan asked for the rest to follow it without more approvals.
