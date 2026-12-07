@@ -39,7 +39,7 @@
   // the street's houses switch on)
   SS.ART_ON = SS.ART_ON.concat(['porch-lemon-wreath', 'porch-sunflowers', 'street-porch-lemon-wreath', 'street-porch-sunflowers', 'wildflower', 'leaves']);
   // spec 012 step 6 (Dec 6): the lit and moving pieces, their light, screens, record, flames and bulbs drawn by SS.ART_FX
-  SS.ART_ON = SS.ART_ON.concat(['candle-cluster', 'candle-trio', 'candles', 'date-candles', 'fire-pit', 'floor-lamp', 'garden-lantern', 'holiday-garland', 'holiday-village', 'jack-o-lantern', 'light-post', 'lights-bench', 'mounted-tv', 'mushroom-lamp', 'party-lights', 'pendant-light', 'portfolio-lamp', 'record-player', 'salt-lamp', 'snow-globe', 'star-lights', 'string-lights', 'table-lamp', 'tv-stand']);
+  SS.ART_ON = SS.ART_ON.concat(['ring-lamp', 'candle-cluster', 'candle-trio', 'candles', 'date-candles', 'fire-pit', 'floor-lamp', 'garden-lantern', 'holiday-garland', 'holiday-village', 'jack-o-lantern', 'light-post', 'lights-bench', 'mounted-tv', 'mushroom-lamp', 'party-lights', 'pendant-light', 'portfolio-lamp', 'record-player', 'salt-lamp', 'snow-globe', 'star-lights', 'string-lights', 'table-lamp', 'tv-stand']);
   // ?art=+rose,planks adds those ids to the list, to look at one batch before it goes on
   var q = typeof location !== 'undefined' ? location.search : '', preview = /[?&]art=all\b/.test(q), plus = (q.match(/[?&]art=\+([^&]*)/) || [])[1];
   StudioArt.load(window.SS_ART || null, { allow: preview ? '*' : plus ? SS.ART_ON.concat(decodeURIComponent(plus).split(',')) : SS.ART_ON });
@@ -306,7 +306,8 @@
     var out = [{ slot: 'body', id: 'body-' + who }, { slot: 'head', id: 'head-' + who }];
     if (o && o.hair && o.hair !== 'bald') out.push({ slot: 'hair', id: o.hair });
     if (L && L.beard) out.push({ slot: 'beard', id: 'beard-' + who });
-    SS.WEAR_SLOTS.forEach(function (k) { if (noHat && k === 'hat') return; if (o && o[k] && o[k].id) out.push({ slot: k, id: o[k].id, w: o[k] }); });
+    // glasses, sunglasses, hoops and the claw clip are code extras over the stack (step 12), never picture layers
+    SS.WEAR_SLOTS.forEach(function (k) { if (noHat && k === 'hat') return; if (SS.CODE_EXTRAS.indexOf(k) >= 0) return; if (o && o[k] && o[k].id) out.push({ slot: k, id: o[k].id, w: o[k] }); });
     // the plain grey underlayer, its own layer, only where the game draws it today: nothing on top, nothing on the bottom
     if (o && !o.dress && !o.top) out.push({ slot: 'under', id: 'under-top' });
     if (o && !o.dress && !o.bottom) out.push({ slot: 'under', id: 'under-bottom' });
@@ -400,6 +401,7 @@
     if (size === 'style') {
       var at = FACE_AT[who] && FACE_AT[who][base === 'side' ? 'side' : 'front']; if (!at) return;
       if (face !== 2 && SS.codeFace) c.drawImage(SS.codeFace(L, o, H, face, 'face'), at[0], at[1]);
+      if (SS.codeFace && SS.CODE_EXTRAS.some(function (k) { return o[k]; })) c.drawImage(SS.codeFace(L, o, H, face, 'extras'), at[0], at[1]);   // step 12: glasses, hoops, the claw clip
       if (SS.codeFace && SS.printOf && SS.printOf(o)) c.drawImage(SS.codeFace(L, o, H, face, 'print'), at[0], at[1] + 1);
       return;
     }
@@ -410,6 +412,10 @@
       R(F.mouth[0], F.mouth[1], F.mouth[2], 1, who === 'keegan' ? '#b86a62' : '#c8707c');
       if (F.blush) F.blush.forEach(function (e) { R(e[0], e[1], 1, 1, '#f2aaa2'); });
       if (L && L.hoops) F.ears.forEach(function (e) { R(e[0], e[1], 1, 2, '#e7bb4f'); });
+      // step 12 at map size: glasses over the eyes, as the code sprite draws them (sprites.js, mapExtras)
+      var gl = o.glasses && SS.clothById && SS.clothById(o.glasses.id);
+      if (gl) { var gr = SS.partRamp(o, 'glasses', 'frame') || ['#c9c2c6', '#b0a8ad', '#8a8287', '#5a5058'], fr = gr[2]; F.eyes.forEach(function (e) { if (gl.kind === 'sunglasses') R(e[0] - 1, e[1], 3, 2, gr[3]); R(e[0] - 1, e[1] - 1, 3, 1, fr); R(e[0] - 1, e[1] + 2, 3, 1, fr); }); R(F.eyes[0][0] + 2, F.eyes[0][1], Math.max(0, F.eyes[1][0] - F.eyes[0][0] - 3), 1, fr); }
+      if (o.ears) { var er = SS.partRamp(o, 'ears', 'gold'); if (er) F.ears.forEach(function (e) { R(e[0], e[1], 1, 2, er[1]); }); }
       // the print: too small to read, two light lines on the chest, as the code sprite (spec 002, part D)
       var pr = SS.printOf && SS.printOf(o), fb = headBox(who, hv);
       if (pr && ((pr.front || []).join('') || (pr.back || []).join(''))) { var px = fb[0] + 1, py = fb[3] + (who === 'keegan' ? 5 : 4), pw = fb[2] - fb[0] - 1; R(px, py, pw, 1, pr.col); R(px, py + 2, pw, 1, pr.col); }

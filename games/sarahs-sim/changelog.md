@@ -2,6 +2,36 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 7, 2026: people coverage, the code extras and the ring lamp (spec 012 part G; Dev)
+
+Getting the people pictures ready to switch on. They stay off until the new picture heads land (Job 3, on hold), so nothing changes on the phone yet except the ring lamp.
+
+### What was built
+
+- **Code extras over the picture stack** (spec 012 part D, step 12): glasses (clear and tortoiseshell), sunglasses, the gold hoops and the gold claw clip stay drawn in code. They go over the picture person, never as picture layers:
+  - on the Style screen, at the face point;
+  - on the map, glasses at the eyes (sunglasses get dark lenses) and the hoops at the ears.
+- **The coverage check** (`tools/art-check.js`):
+  - treats those extras as code extras, not missing layers;
+  - counts a beard whose back view is empty as covered (from behind you don't see it);
+  - prints and tattoos go in the overlay as before, and Keegan's tattoos stay part of his body picture.
+- **The ring lamp** now draws from its picture: a glow point at its shade, and it joins the other lamps in the switched-on list. It lights and goes dark with the lamps, like the table lamp.
+
+### What's left
+
+- People coverage now has no gaps. #465 (Sarah's pieces are never on Keegan) merged during this work. The coverage check follows its rule (`SS.herOnly`) and no longer asks for Keegan pictures of Sarah's dresses, skirts and other pieces. Nothing else blocks coverage.
+- People switch on once Job 3's heads land.
+
+### Job 3 (on hold)
+
+- Not started, as asked: `SS.codeFace` isn't tuned on the picture heads, and people aren't switched on with the code face. Waiting for the delivery PR's note.
+
+### Job 4: the merged art PRs
+
+- #464 (Sarah's copper hair): checked with `?art=all`. Her hair shows copper, not blonde, on the Style screen and on the map.
+- #461 (the photo visitor's layers on the slim man body) merged during this work. It adds pictures only, which stay off until people switch on.
+- #465 (Sarah's pieces never on Keegan) merged during this work. Its pieces are out of Keegan's coverage, as above.
+
 ## Dec 7, 2026: sound and music (spec 013, parts A to G; Dev)
 
 Sarah's Sim has sound now. Keegan's Suno songs and the real Louie and Ralph recordings come later, so for now every song and every cat sound is a code-made placeholder from the [sound samples page](https://claude.ai/artifact/3J6Z5dijFAGwgc5vtWDPv3). Each real file swaps in just by being there.
