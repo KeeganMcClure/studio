@@ -7215,7 +7215,8 @@
     },
     "bodies": [
       "keegan",
-      "sarah"
+      "sarah",
+      "slim-m"
     ],
     "note": "From Sarah's photos. A new ♥ piece from Sarah's photos (Keegan, Dec 6); not in the game's clothes list yet.",
     "approved": "2026-12-06",
@@ -17167,5 +17168,171 @@
     },
     "note": "Kid and teen wardrobe (swim trunks), drawn for the young Creator bodies only. Light grey so the game tints it.",
     "approved": "2026-12-07"
+  },
+  "dark-wavy-messy": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#00ff00": "hi",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "A visitor hairstyle from Keegan's photos (drawn on the man body).",
+    "approved": null,
+    "drawnOn": "man"
+  },
+  "green-swirl-kimono": {
+    "kind": "cloth",
+    "slot": "coat",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "slim-m"
+    ],
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "A visitor outfit piece from Keegan's photos; not in the wardrobe list.",
+    "approved": null
+  },
+  "black-slim-jeans": {
+    "kind": "cloth",
+    "slot": "bottom",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "slim-m"
+    ],
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "A visitor outfit piece from Keegan's photos; not in the wardrobe list.",
+    "approved": null
+  },
+  "black-canvas-sneakers": {
+    "kind": "cloth",
+    "slot": "shoes",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "upper",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "slim-m"
+    ],
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "A visitor outfit piece from Keegan's photos; not in the wardrobe list.",
+    "approved": null
   }
 }
