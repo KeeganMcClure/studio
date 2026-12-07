@@ -197,6 +197,21 @@ async function checkRushlight(page, base) {
     // Rushlight (Dev only): Dev saves under dev.rl.*, Continue on the Dev shelf, and the way back
     if (w === 375 && h === 667) await checkRushlight(page, base);
 
+    // A changed game page shows on next open even while the offline copy is still the old build
+    // (on a phone the full download can lag or fail; the page itself must not wait for it)
+    if (w === 375 && h === 667) {
+      const f = path.join(site, 'dev', 'test-cart', 'index.html');
+      const was = fs.readFileSync(f, 'utf8');
+      fs.writeFileSync(f, was.replace('<body', '<body data-fresh="1"'));
+      await page.goto(base + 'dev/test-cart/');
+      ok(await page.evaluate(() => document.body.dataset.fresh === '1'), 'a changed game page shows with signal, before the offline copy updates');
+      await ctx.setOffline(true);
+      await page.goto(base + 'dev/test-cart/');
+      ok(await page.evaluate(() => document.body.dataset.fresh === '1' && !!document.querySelector('canvas')), 'offline: that newer page is the one kept');
+      await ctx.setOffline(false);
+      fs.writeFileSync(f, was);
+    }
+
     // A new build takes over on next open
     if (w === 375 && h === 667) {
       build('check2');
