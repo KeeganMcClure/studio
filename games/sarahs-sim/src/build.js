@@ -490,7 +490,7 @@
   }
   var PAPER_KEYS = ['rose', 'sage', 'cream', 'honey', 'blue', 'lilac', 'nina'];
   SS.drawBuildTray = function (G, W, H, y, modeTabs) {
-    var c = G.c, R = SS.R, txt = SS.txt, B = G.build, hit = SS.hit;
+    var c = G.c, R = SS.R, txt = SS.txt, B = G.build, hit = SS.hit, needH = 92;   // the tray grows to fit its rows and the color row
     modeTabs(G, y, G.save.home === 'philly' ? G.W.lot + ' × ' + G.W.lot : String(SS.homeData(G.save, G.save.home).name || 'NEW HOME').slice(0, 10));
     if (G.save.home !== 'philly') hit(G, W - 110, y + 2, 106, 16, function () { SS.nameHome(G); });   // tap the name to name the home (spec 004, part E)
     TOOLS.forEach(function (t, i) {
@@ -509,7 +509,7 @@
     } else if (B.tool === 'door' || B.tool === 'window' || B.tool === 'floor' || B.tool === 'paper') {
       var isD = B.tool === 'door', isW = B.tool === 'window', isF = B.tool === 'floor';
       var kinds = isD ? DOORS.map(function (d) { return d[0]; }) : isW ? WINDOWS.map(function (d) { return d[0]; }) : isF ? SS.FLOOR_KINDS : SS.PAPER_KINDS;
-      var names = isD ? DOORS.map(function (d) { return d[1]; }) : isW ? WINDOWS.map(function (d) { return d[1]; }) : kinds.map(function (k) { return { herringbone: 'HERRING', check: 'CHECKER', tile: 'BATH TILE', nina: 'NINA', panel: 'PANELING', paint: 'PLAIN', wainscot: 'WAINSCOT' }[k] || k.toUpperCase(); });
+      var names = isD ? DOORS.map(function (d) { return d[1]; }) : isW ? WINDOWS.map(function (d) { return d[1]; }) : kinds.map(function (k) { return { herringbone: 'HERRING', check: 'CHECKER', tile: 'BATH TILE', nina: 'NINA', panel: 'PANELING', paint: 'PLAIN', wainscot: 'WAINSCOT', wildflower: 'WILDFLWR', leaves: 'LEAVES' }[k] || k.toUpperCase(); });
       var curK = isD ? (B.door || 'wood') : isW ? (B.win || 'sash') : isF ? (B.floorKind || 'planks') : (B.paperKind || 'paint');
       var per = Math.min(kinds.length, isD || isW ? 6 : 5), kw = (W - 8) / per, rows = Math.ceil(kinds.length / per), kh = rows > 1 ? 15 : 20;
       kinds.forEach(function (k, i) {
@@ -522,7 +522,7 @@
       });
       // colors: the door's or the frame's, or the palette over a floor or paper (spec 004: each takes the palette)
       var cols = isD ? DOOR_COLS : isW ? WIN_COLS : [null].concat(SS.PAINT.slice(0, 11)), ccur = isD ? B.doorCol || null : isW ? B.winCol || null : isF ? B.floorCol || null : B.paperCol || null;
-      var cy2 = cy + rows * (kh + 2) + 2; txt('COLOR', 6, cy2 + 3, P.soft, 4);
+      var cy2 = cy + rows * (kh + 2) + 2; needH = Math.max(needH, cy2 + 13 - y); txt('COLOR', 6, cy2 + 3, P.soft, 4);
       cols.forEach(function (cc, i) {
         var sx = 30 + i * 17;
         R(sx, cy2, 15, 10, '#3b2430'); R(sx + 1, cy2 + 1, 13, 8, cc || '#fff6ea'); if (!cc) { R(sx + 3, cy2 + 4, 9, 1, P.rose); }
@@ -550,6 +550,9 @@
       SS.vt(B.tool === 'stairs' ? 'Upper floors and the four kinds of stairs' : 'Doors, windows, floors and wallpapers', 8, cy + 2, P.ink, 12);
       SS.vt('come in the next build part, after you play this one.', 8, cy + 14, P.soft, 12);
     }
+    // kinds in two or three rows push the color row down: the tray takes the height it needs from the next frame (Dec 6: the
+    // color row of floors and papers sat partly off the bottom)
+    if (SS.TRAY_H.build !== needH) { SS.TRAY_H.build = needH; G.dirty = true; }
   };
 
   // ---------- drags and taps on the home ----------

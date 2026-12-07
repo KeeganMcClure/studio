@@ -53,6 +53,110 @@ What the Developer has built, newest first. The Designer reads this before every
 - A lit lamp warms its painted shade instead of turning it the code's flat gold.
 - The record player's music note is drawn by its effect, in place of a separate prop picture.
 
+## Dec 6, 2026: the summer porch and two new wallpapers (spec 012, step 7, Dev)
+
+From studio PR #446.
+
+### What was built
+
+- **The summer porch:** a lemon wreath on Sarah's front door and sunflowers by her stoop, from her real summer porch.
+  - They show on the title street every summer day, holidays included, and not in other seasons.
+  - The same two touches are wired onto Sarah's house on the street. They'll show there once the street's houses switch to pictures (step 6).
+  - There's no flag, as Keegan asked.
+- **Two new wallpapers, Wildflower and Leaves,** are in the Paper tool.
+  - Each has a code drawing and its PixelLab picture. Their entries moved from the pending list into the art list.
+  - With no color picked, each shows as drawn: wildflowers on pale mint, and taupe leaves on cream.
+  - With a color picked, the paper takes the color, the wainscot takes a darker shade, and the leaves take a lighter one.
+  - The flowers, stems, chair rail and baseboard keep their colors.
+- **The Build tray grows to fit.** With two rows of kinds, the floor and paper color swatches sat partly off the bottom of the tray, at every screen size. With the papers now in three rows, the tray takes the height it needs, so every kind and color shows at 320 × 480.
+
+### What's left
+
+- The street's houses, including the porch touches there, switch on with the street in step 6.
+- The title street's Christmas bulbs are part of its picture. They show unlit outside December only once the string lights effect is built (step 6).
+
+### Changes from the spec
+
+- The art notes call the leaves lavender, but in the picture they're taupe. The code drawing matches the picture.
+
+## Dec 6, 2026: seven more of their real things, and the holiday decor from #445 (spec 012, Dev)
+
+### What was built
+
+- **Seven pieces from the couple's photos** are in the catalog (the art thread's batches 3 and 4). Each has a code drawing and its picture is fitted to it.
+  - **Gothic mirror:** a wall piece, 2 wall spots wide, in the Ours tab. Using it opens her wardrobe. The old mirror stays.
+  - **Egg chair:** in the Ours tab. The wicker and the cushion each take colors and paint. She can sit in it, and the cats nap in it.
+  - **Ring lamp:** in the Ours tab. The shade takes colors, and it turns on and off like the other lamps.
+  - **Pet stairs:** in the Ours tab. The stairs take colors. The cats use them as a nap spot, the way they use their beds.
+  - **Crochet bouquet:** in the Ours tab. The pitcher takes colors.
+  - **Fairy stump** and **garden goose:** in the yard's decor tab, 30 coins each. They keep their real colors, like the gnome, and can go outside or in.
+- **Six of them show as PixelLab pictures.** Each was checked against its code drawing at all four turns and in every color, within about 1 px.
+- **Holiday decor from #445:** the sparkling cider, heart garland, harvest centerpiece and autumn garland now show as pictures when their holiday set is out.
+  - The heart garland was drawn a quarter turn round from the code. It now starts its turns one step on, and its anchor moved to the other end, so it sits on its spot at every turn.
+  - The art check now applies that turn step to one-picture pieces too, not just two-picture ones.
+- **The redrawn cozy throw (#445)** was checked again and still matches; it was already on.
+- The pending art list is down to the two wallpapers from #446 (step 7).
+
+### What's left
+
+- **The ring lamp stays in code** until the lamp glow is drawn over pictures (step 6, the art effects).
+- **The star lights stay in code** for their twinkle, as before (step 6).
+- Party streamers, paper bats and the Christmas gift stay in code, as Keegan asked.
+
+### Changes from the spec
+
+- The gothic mirror is 2 wall spots wide, not 1. Its picture is 18 px across, which is over the 10% size rule for 1 spot. Keeping the rule meant giving it 2 spots.
+
+## Dec 6, 2026: bug fix, the cream wallpaper picture was hidden (Dev)
+
+### What was built
+
+- **Fixed:** the cookbook update listed the cream ingredient picture under the same name as the cream wallpaper, so the game only saw one of them. The ingredient is now listed as heavy-cream, using the same picture file, and the cream wallpaper's picture is back.
+- **A guard so it can't happen again:** the build now stops with a clear message if the art list names anything twice.
+
+### What's left
+
+- Nothing for this fix.
+
+### Changes from the spec
+
+- None.
+
+## Dec 6, 2026: ten more dishes from Keegan's cookbook (spec 006, part E, Dev)
+
+Cooking now has all nineteen of Keegan's dishes, from the bible's Cooking table (Dec 6).
+
+### What was built
+
+- **The ten new dishes:** shawarma chicken rigatoni alfredo, fried chicken sandwiches, elote cups, chicken pot pie, chili and cornbread, lasagna soup, sloppy joe potato skillet, Japanese curry, marry me chicken pasta and butter chicken. Each has its ingredients and four steps from the bible.
+- **Each step plays the game its verb calls for** (spec 006, part E): for example "Brine the chicken" stirs, "Batter it twice" stacks, "Cut it off the cob" chops and "Melt in the roux" holds.
+- **Garden veggies:** an onion, peppers or tomatoes from her garden stand in for store-bought ones in the pot pie, chili, sloppy joe skillet and curry, with the garden sparkle.
+- **The first time she makes each one** adds its moment to the memory book's Kitchen chapter (20 Kitchen moments now).
+- **The recipe card grows to fit.** The new dishes have up to 9 ingredients, and a long one ("Pickle juice and buttermilk brine") wraps onto a second line. Checked at 375 × 667 and 320 × 480.
+- **Each new dish has its own plate drawing** in code: pasta in cream sauce, the elote cups, a pot pie crust, a bowl of soup or chili with cornbread, curry or butter chicken with rice, and the sloppy joe skillet in its pan.
+- **The cooking pictures (#440 and the first set) are in the art list:** 113 pictures (19 plated dishes, 10 kitchen pieces and the ingredients), mapped to each dish's ingredients and steps. `extras/` stays unused.
+
+### What's left
+
+- **The cooking screen stays code.** It switches to pictures whole, and three ingredients have no usable picture: broth (pot pie and lasagna soup) and milk (pot pie). Their only pictures are the cartons with made-up lettering, which the game never uses. The art check lists what's missing. Once there are pictures for broth and milk, the screen can switch over.
+
+## Dec 6, 2026: the title street showed only sky (bug fix, Dev)
+
+Found by the Developer on Dev, about an hour after the title street picture switched on (#439). It was never on Release.
+
+### What was built
+
+- **The fix:** the title street picture is the whole 240 × 360 title frame, with its sidewalk line at row 260. The game had been drawing the picture's top edge on the sidewalk line, so the street landed 260 px too low, under the menu and off the screen. Only the sky and floating Christmas lights showed. Now the picture's sidewalk row lands on the game's sidewalk line, at every screen size.
+- **A new art check** draws the title street and compares its house rows with the picture, so this can't slip through again.
+
+### What's left
+
+- Nothing for this bug.
+
+### Changes from the spec
+
+- None.
+
 ## Dec 6, 2026: the Dec 6 ♥ clothes join both wardrobes (Clothing list 61 to 99, Dev)
 
 ### What was built

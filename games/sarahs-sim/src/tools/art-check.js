@@ -20,7 +20,7 @@ const { artFiles, readList } = require('./art-files.js');
 const ROOT = path.join(__dirname, '..');
 const ART = path.join(ROOT, '..', 'assets', 'pixellab');
 const url = 'file://' + path.join(ROOT, 'dist', 'index.html');
-const KINDS = ['piece', 'prop', 'texture', 'door', 'window', 'stair', 'body', 'head', 'hair', 'cloth', 'pose', 'cat', 'cat-extra', 'figure', 'face-box', 'plant', 'scene'];
+const KINDS = ['piece', 'prop', 'texture', 'door', 'window', 'stair', 'body', 'head', 'hair', 'cloth', 'pose', 'cat', 'cat-extra', 'figure', 'face-box', 'plant', 'scene', 'minigame'];   // minigame: the cooking pictures (Dec 6), drawn as delivered
 
 let failed = 0;
 const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${name}`); bad.forEach(p => console.log('     - ' + p)); failed += bad.length; };
@@ -161,7 +161,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       });
       const tv = SS.artTurn(StudioArt.entry(id), rot);
       const ev = StudioArt.entry(id).views, one = ev.indexOf('one') >= 0 && ev.indexOf('front') < 0;
-      if (one ? tv.view !== 'one' || tv.flip !== (rot % 2 === 1) : ev.indexOf('right') < 0 && tv.view !== ['front', 'back', 'back', 'front'][(rot + (StudioArt.entry(id).shift || 0)) % 4]) bad.push(`${id} turn ${rot}: uses ${tv.view}${tv.flip ? ' flipped' : ''}`);
+      if (one ? tv.view !== 'one' || tv.flip !== ((rot + (StudioArt.entry(id).shift || 0)) % 2 === 1) : ev.indexOf('right') < 0 && tv.view !== ['front', 'back', 'back', 'front'][(rot + (StudioArt.entry(id).shift || 0)) % 4]) bad.push(`${id} turn ${rot}: uses ${tv.view}${tv.flip ? ' flipped' : ''}`);
       fab.forEach(part => pats.forEach(name => {
         const plain = AC.sprite({ id, sw: 0 }, rot, false), pp = {}; pp[part] = name;
         const pat = AC.sprite({ id, sw: 0, pats: pp }, rot, false);
@@ -269,6 +269,8 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         ['sarah', 'keegan'].forEach(who => { if (e.bodies.indexOf(who) < 0 && d.only !== (who === 'sarah' ? 'keegan' : 'sarah')) out.list.push(id + ': drawn without the ' + who + ' body, but the game lets ' + who + ' wear it'); });
       });
       out.n = A.ids().length;
+      // cooking goes over whole (spec 012): say what keeps it in code
+      if (SS.cookArtMissing && A.ids().some(id => A.list[id].kind === 'minigame' && A.has(id, 'one'))) { const miss = SS.cookArtMissing(); if (miss.length) out.info.push('cooking stays code until these have pictures: ' + miss.slice(0, 6).join('; ') + (miss.length > 6 ? ' (and ' + (miss.length - 6) + ' more)' : '')); }
       if (A.ids().some(id => /^(body|head|hair|cloth)$/.test(A.list[id].kind)) && !SS.artPersonOverlay) out.info.push('people pictures are listed, but the code face and print overlay is not built yet: people still draw in code');
       return out;
     }, RECOLOR.toString());
@@ -417,6 +419,24 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       await ctx.close();
     }
     report(`old saves load in both art modes with every piece in place (${files.length} save(s))`, bad);
+  }
+
+  // ---------- 5b. the title street lines up ----------
+  // the picture is the whole title frame (240 x 360, sidewalk at row 260): drawn for a sidewalk at gy, its house rows must land
+  // where the picture has them, gy - 260 down (Dec 6: it was drawn 260 px low, under the sidewalk, and the title showed only sky)
+  {
+    const { ctx, page, errors } = await open(''), bad = [];
+    const r = await page.evaluate(() => {
+      const out = []; if (!SS.ART.has('title-street', 'winter')) return out;
+      const cv = document.createElement('canvas'); cv.width = 240; cv.height = 400; const c = cv.getContext('2d'), A = SS.titleArt;
+      A.use(c); SS.use(c); A.setSeason(new Date(2026, 11, 6)); A.street(240, 400, 0, 300, 150);
+      const pic = StudioArt.img['title-street.winter'], pc = document.createElement('canvas'); pc.width = 240; pc.height = 360; pc.getContext('2d').drawImage(pic, 0, 0);
+      const a = c.getImageData(0, 300 - 260 + 120, 240, 120).data, b = pc.getContext('2d').getImageData(0, 120, 240, 120).data; let same = 0, n = 0;
+      for (let i = 0; i < a.length; i += 4) { if (b[i + 3] < 255) continue; n++; if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) < 24) same++; }
+      if (!n || same / n < .9) out.push('the title street picture is not where its sidewalk line says (' + Math.round(same / Math.max(1, n) * 100) + '% of its house rows match)');
+      SS.use(SSG.c || c); return out;
+    });
+    report('the title street picture sits on the sidewalk line', bad.concat(r, errors)); await ctx.close();
   }
 
   // ---------- 6. size ----------
