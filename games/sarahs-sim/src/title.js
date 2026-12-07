@@ -86,6 +86,7 @@
     // line at row 260 (where the code's own street puts it on a 360-tall screen), drawn so that row lands on gy; with the
     // moving bits still drawn in code over it (chimney smoke, the street lamp's glow, December's lights)
     if (SS.ART.has('title-street', SEASON) && SS.ART.draw(c, 'title-street', SEASON, 0, gy - TITLE_GY)) {
+      if (SS.artTouches) SS.artTouches(c, 'title', 'title-street', SEASON, 0, gy - TITLE_GY, SEASON);   // the summer porch: lemon wreath and sunflowers
       var sm0 = t % 8; c.fillStyle = 'rgba(220,210,235,.35)'; c.beginPath(); c.arc(hx + hw - 16 + sm0 * .7, top - 28 - sm0, 2 + sm0 * .2, 0, 7); c.fill();
       glow(31, gy - 74, 34, .3);
       if (MONTH === 11) for (var lx3 = -4; lx3 < W; lx3 += 6) { var on3 = (Math.floor(t / 2) + lx3 / 6) % 4 !== 0; if (on3) R(lx3, (lx3 < hx || lx3 > hx + hw ? top + 4 + (lx3 > hx ? -4 : 0) : top - 2) + (lx3 / 6 % 2), 2, 2, lx3 % 12 ? '#ffd56b' : '#e46f8b'); }

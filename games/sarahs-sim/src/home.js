@@ -148,16 +148,18 @@
   var DYN = {};
   SS.shadeHex = function (hex, k) { return shadeHex(hex, k); };
   function shadeHex(hex, k) { var t = k > 0 ? 255 : 30, a = Math.abs(k), o = '#'; for (var i = 0; i < 3; i++) { var v = parseInt(hex.substr(1 + i * 2, 2), 16); v = Math.round(v + (t - v) * a); o += (v < 16 ? '0' : '') + v.toString(16); } return o; }
-  SS.PAPER_KINDS = ['paint', 'stripes', 'floral', 'dots', 'gingham', 'wainscot', 'brick', 'panel', 'nina'];
+  SS.PAPER_KINDS = ['paint', 'stripes', 'floral', 'dots', 'gingham', 'wainscot', 'brick', 'panel', 'nina', 'wildflower', 'leaves'];
+  // two papers from a family home (Keegan, Dec 6; studio PR #446): with no color picked they show as drawn, in these colors
+  var KIND_COL = SS.PAPER_KIND_COL = { wildflower: '#edf9ee', leaves: '#f9f2e1' };
   SS.paperOf = function (room) {
     var k = room.paper, col = room.paperCol;
     if (SS.artPaper(k)) { // a PixelLab paper (spec 012): its picture, recolored, laid along the wall like Nina's
       var ak = 'art' + SS.artVersion() + k + (col || ''); if (DYN[ak]) return DYN[ak];
-      var b0 = col || (SS.PAPERS[k] && SS.PAPERS[k].base) || '#ecc1b2';
+      var b0 = col || (SS.PAPERS[k] && SS.PAPERS[k].base) || KIND_COL[k] || '#ecc1b2';
       return (DYN[ak] = { base: b0, stripe: b0, low: shadeHex(b0, -.2), dot: b0, texture: 'art:' + k + ':' + (col || '') });
     }
     if (!col && SS.PAPERS[k]) return SS.PAPERS[k];
-    col = col || '#ecc1b2'; var key = k + col; if (DYN[key]) return DYN[key];
+    col = col || KIND_COL[k] || '#ecc1b2'; var key = k + col; if (DYN[key]) return DYN[key];
     var base = col, light = shadeHex(col, .25), low = shadeHex(col, -.2);
     var e = k === 'stripes' ? { base: base, stripe: light, low: low, dot: base } : k === 'paint' || !k ? { base: base, stripe: base, low: low, dot: base } : k === 'nina' ? { base: '#f4ecdc', stripe: '#f4ecdc', low: '#4b2f1f', dot: '#b8364c', texture: 'nina' }
       : { base: base, stripe: base, low: low, dot: base, texture: k + ':' + col };
@@ -183,6 +185,20 @@
     var px = function (x, y, cc) { c.fillStyle = cc; c.fillRect(x, y, 1, 1); };
     c.fillStyle = col; c.fillRect(0, 0, w, h);
     if (kind === 'floral') for (var y = 4; y < rail - 2; y += 9) for (var x = (y % 18 ? 2 : 7); x < w; x += 10) { px(x, y - 1, light); px(x - 1, y, light); px(x + 1, y, light); px(x, y + 1, light); px(x, y, '#e7bb4f'); px(x + 2, y + 2, dark); }
+    if (kind === 'wildflower') { // small wildflowers on their stems, scattered, in their own colors
+      var FL = ['#e0705a', '#7f97d6', '#d29e71', '#e7b0b8'];
+      for (var yw = 5, n = 0; yw < rail - 4; yw += 10) for (var xw = (yw % 20 === 5 ? 3 : 8); xw < w; xw += 11, n++) {
+        px(xw, yw + 2, '#7d9283'); px(xw, yw + 3, '#7d9283'); px(xw + 1, yw + 3, '#9db9a9'); var fc = FL[n % FL.length];
+        px(xw, yw - 1, fc); px(xw - 1, yw, fc); px(xw + 1, yw, fc); px(xw, yw + 1, fc); px(xw, yw, '#fef6dc');
+      }
+    }
+    if (kind === 'leaves') { // soft leafy sprigs; with no color picked, in the taupe they're drawn in, else a light shade of the paper
+      var lc = col === KIND_COL.leaves ? '#beb0a7' : shadeHex(col, .3);
+      for (var yl = 4; yl < rail - 5; yl += 11) for (var xl = (yl % 22 === 4 ? 2 : 8); xl < w; xl += 12) {
+        for (var t = 0; t < 4; t++) px(xl + t, yl + t, lc);
+        px(xl + 2, yl, lc); px(xl + 3, yl + 1, lc); px(xl, yl + 2, lc); px(xl + 1, yl + 3, lc); px(xl + 4, yl + 2, lc); px(xl + 2, yl + 4, lc);
+      }
+    }
     if (kind === 'dots') for (var y2 = 3; y2 < rail - 1; y2 += 6) for (var x2 = (y2 % 12 ? 1 : 4); x2 < w; x2 += 6) px(x2, y2, light);
     if (kind === 'gingham') for (var y3 = 0; y3 < rail; y3++) for (var x3 = 0; x3 < w; x3++) { var a = (x3 % 6) < 3, b = (y3 % 6) < 3; if (a && b) px(x3, y3, dark); else if (a || b) px(x3, y3, shadeHex(col, -.1)); }
     if (kind === 'brick') for (var y4 = 0; y4 < h; y4 += 4) { c.fillStyle = light; c.fillRect(0, y4, w, 1); for (var x4 = (y4 % 8 ? 0 : 4); x4 < w; x4 += 8) { c.fillStyle = light; c.fillRect(x4, y4, 1, 4); } }

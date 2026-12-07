@@ -35,6 +35,9 @@
   // Dec 6, step 1: six of the seven pieces from the couple's photos (the ring lamp waits for the lamp glow) and
   // the holiday decor from studio PR #445, which shows with its holiday set (party streamers, paper bats and the gift stay code)
   SS.ART_ON = SS.ART_ON.concat(['crochet-bouquet', 'egg-chair', 'fairy-stump', 'garden-goose', 'gothic-mirror', 'pet-stairs', 'autumn-garland', 'harvest-centerpiece', 'heart-garland', 'sparkling-cider']);
+  // Dec 6, step 7: the summer porch touches from studio PR #446, over the title street (and Sarah's house on the street, once
+  // the street's houses switch on)
+  SS.ART_ON = SS.ART_ON.concat(['porch-lemon-wreath', 'porch-sunflowers', 'street-porch-lemon-wreath', 'street-porch-sunflowers', 'wildflower', 'leaves']);
   // ?art=+rose,planks adds those ids to the list, to look at one batch before it goes on
   var q = typeof location !== 'undefined' ? location.search : '', preview = /[?&]art=all\b/.test(q), plus = (q.match(/[?&]art=\+([^&]*)/) || [])[1];
   StudioArt.load(window.SS_ART || null, { allow: preview ? '*' : plus ? SS.ART_ON.concat(decodeURIComponent(plus).split(',')) : SS.ART_ON });
@@ -347,5 +350,17 @@
   };
   SS.artFace = function (c, who, x, y) { var id = who + '-face'; if (!A.has(id, 'one')) return false; A.draw(c, id, 'one', x, y, {}); return true; };
   // a scene layer (the street's houses, the title's house and street): drawn at its anchor, or false for code
+  // touches drawn over a scene picture in their season (studio PR #446: the lemon wreath and sunflowers from Sarah's real summer
+  // porch). Each touch names where it goes: "title" (over the title street, its anchor on title.at in the picture's own pixels)
+  // or "street" (over a house's picture, street.home, at street.at). The scene picture is drawn with its anchor at x, y.
+  SS.artTouches = function (c, where, scene, view, x, y, season) {
+    var an = A.has(scene, view) && A.anchor(scene, view); if (!an) return 0; var n = 0;
+    A.ids('prop').forEach(function (id) {
+      var e = A.entry(id), w = e && e[where]; if (!w || !w.at || w.season !== season || !A.has(id, 'one')) return;
+      if (where === 'street' && w.home !== scene && 'street-' + String(w.home).replace(/^home-/, '') !== scene) return;
+      A.draw(c, id, 'one', x - an[0] + w.at[0], y - an[1] + w.at[1], {}); n++;
+    });
+    return n;
+  };
   SS.artScene = function (c, id, x, y, flip) { if (!A.has(id, 'one')) return false; A.draw(c, id, 'one', x, y, { flip: flip }); return true; };
 })();

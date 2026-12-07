@@ -2,6 +2,32 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 6, 2026: the summer porch and two new wallpapers (spec 012, step 7, Dev)
+
+From studio PR #446.
+
+### What was built
+
+- **The summer porch:** a lemon wreath on Sarah's front door and sunflowers by her stoop, from her real summer porch.
+  - They show on the title street every summer day, holidays included, and not in other seasons.
+  - The same two touches are wired onto Sarah's house on the street. They'll show there once the street's houses switch to pictures (step 6).
+  - There's no flag, as Keegan asked.
+- **Two new wallpapers, Wildflower and Leaves,** are in the Paper tool.
+  - Each has a code drawing and its PixelLab picture. Their entries moved from the pending list into the art list.
+  - With no color picked, each shows as drawn: wildflowers on pale mint, and taupe leaves on cream.
+  - With a color picked, the paper takes the color, the wainscot takes a darker shade, and the leaves take a lighter one.
+  - The flowers, stems, chair rail and baseboard keep their colors.
+- **The Build tray grows to fit.** With two rows of kinds, the floor and paper color swatches sat partly off the bottom of the tray, at every screen size. With the papers now in three rows, the tray takes the height it needs, so every kind and color shows at 320 × 480.
+
+### What's left
+
+- The street's houses, including the porch touches there, switch on with the street in step 6.
+- The title street's Christmas bulbs are part of its picture. They show unlit outside December only once the string lights effect is built (step 6).
+
+### Changes from the spec
+
+- The art notes call the leaves lavender, but in the picture they're taupe. The code drawing matches the picture.
+
 ## Dec 6, 2026: seven more of their real things, and the holiday decor from #445 (spec 012, Dev)
 
 ### What was built
