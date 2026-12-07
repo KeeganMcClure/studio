@@ -286,15 +286,27 @@
     if (G.save.clothes) ['plain-tee', 'soft-joggers', 'slippers'].forEach(function (id) { if (G.save.clothes.indexOf(id) < 0) G.save.clothes.push(id); });   // hers already, never charged
     return o;
   }
-  SS.sleepOutfitOf = function (G, who) { var S = G.save, o = S.sleep || (S.sleep = {}); return o[who] || (o[who] = freshSleep(G, who)); };
+  // Sarah's pieces only (Keegan, Dec 7): dresses, skirts, bras, heels, leggings and her blouses and crop tops are never on Keegan.
+  // They're left out of his wardrobe, can't be put on him, and come off him in old saves and favorites (his own clothes go back on)
+  var HER_ONLY = ['pleated-skirt', 'leggings', 'strappy-heels', 'pink-bralette', 'floral-eyelet-crop-top', 'floral-eyelet-midi-skirt', 'orange-v-neck-blouse',
+    'yellow-crochet-halter', 'ditsy-floral-tie-blouse', 'black-sports-bra', 'pink-mesh-top', 'black-mini-skirt', 'green-leggings'];
+  SS.herOnly = function (d) { return !!d && (d.slot === 'dress' || HER_ONLY.indexOf(d.id) >= 0); };
+  function notHers(G, who, o, sleep) {
+    if (who !== 'keegan' || !o) return o;
+    var gone = false; SS.WEAR_SLOTS.forEach(function (k) { if (o[k] && SS.herOnly(BYID[o[k].id])) { delete o[k]; gone = true; } });
+    if (gone) { var f = sleep ? { top: { id: 'plain-tee', sw: 1 }, bottom: { id: 'soft-joggers', sw: 1 }, shoes: { id: 'slippers', sw: 0 } } : fresh(who); ['top', 'bottom', 'shoes'].forEach(function (k) { if (!o[k] && f[k]) o[k] = JSON.parse(JSON.stringify(f[k])); }); }
+    return o;
+  }
+  SS.sleepOutfitOf = function (G, who) { var S = G.save, o = S.sleep || (S.sleep = {}); return notHers(G, who, o[who] || (o[who] = freshSleep(G, who)), true); };
   SS.sleepTime = function (G) { return !!G && G.mode === 'life' && !G.gig && (!!G.sleeping || !!(G.look && G.look.name === 'late night')); };
-  SS.outfitOf = function (G, who) { if ((who === 'sarah' || who === 'keegan') && G.menu && G.menu.kind === 'style' && G.menu.sleep && G.menu.who === who) return SS.sleepOutfitOf(G, who); if (who === 'guest' && G.styleGig) return G.styleGig.outfit; if (who === 'draft' && G.menu && G.menu.kind === 'creator') return G.menu.p.outfit; var S = G.save, o = S.style || (S.style = {}); return o[who] || (o[who] = fresh(who)); };
+  SS.outfitOf = function (G, who) { if ((who === 'sarah' || who === 'keegan') && G.menu && G.menu.kind === 'style' && G.menu.sleep && G.menu.who === who) return SS.sleepOutfitOf(G, who); if (who === 'guest' && G.styleGig) return G.styleGig.outfit; if (who === 'draft' && G.menu && G.menu.kind === 'creator') return G.menu.p.outfit; var S = G.save, o = S.style || (S.style = {}); return notHers(G, who, o[who] || (o[who] = fresh(who))); };
   function owned(G) { var S = G.save; if (!S.clothes) { S.clothes = []; ['sarah', 'keegan'].forEach(function (w) { var o = SS.outfitOf(G, w); SS.WEAR_SLOTS.forEach(function (k) { if (o[k] && S.clothes.indexOf(o[k].id) < 0) S.clothes.push(o[k].id); }); }); } return S.clothes; }
   function priceOf(G, d) { return !G.styleGig && G.mode === 'life' && owned(G).indexOf(d.id) < 0 ? d.price : 0; }
   function wearing(o, d) { var w = o[d.slot]; return !!(w && w.id === d.id); }
   // put a piece on (or take it off): a dress takes off the top and bottom, and a top or bottom takes off a dress
   SS.wear = function (G, who, id) {
     var o = SS.outfitOf(G, who), d = BYID[id]; if (!d) return false;
+    if (who === 'keegan' && SS.herOnly(d)) return false;   // Sarah's pieces only (Keegan, Dec 7)
     if (wearing(o, d)) { delete o[d.slot]; G.changed(true); return 'off'; }
     var cost = priceOf(G, d);
     if (cost) {
@@ -1109,6 +1121,7 @@
     // the Holiday tab (spec 009): in Life, a holiday's clothes are on sale in its season and stay hers after; Sandbox has them all
     var inLife = G.mode === 'life' && !G.styleGig, have = inLife ? owned(G) : [], now = SS.now();
     return PIECES.filter(function (d) {
+      if (who === 'keegan' && SS.herOnly(d)) return false;   // Sarah's pieces only: never in Keegan's wardrobe (Keegan, Dec 7)
       if (tab === 'holiday') return !!d.holiday && (!inLife || have.indexOf(d.id) >= 0 || !SS.inSeason || SS.inSeason(d.holiday, now));
       if (d.only && d.only !== who && (who === 'sarah' || who === 'keegan')) return false;   // drawn for one body only (its art.json bodies): left out of the other's wardrobe (Keegan, Dec 6)
       return tab === 'ours' ? d.ours : d.tab === tab;

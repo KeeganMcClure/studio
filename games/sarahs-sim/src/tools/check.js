@@ -1088,6 +1088,8 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       // every piece on and off by tap, for both of them
       ['sarah', 'keegan'].forEach(who => { G.menu.who = who; SS.CLOTHES.forEach(d => {
         const was = !!(SS.outfitOf(G, who)[d.slot] && SS.outfitOf(G, who)[d.slot].id === d.id);
+        // Sarah's pieces only (Keegan, Dec 7): never on Keegan
+        if (who === 'keegan' && SS.herOnly(d)) { SS.wear(G, who, d.id); if (SS.outfitOf(G, who)[d.slot] && SS.outfitOf(G, who)[d.slot].id === d.id) out.push(d.id + ' goes on keegan (Sarah only)'); return; }
         if (was) SS.wear(G, who, d.id);
         SS.wear(G, who, d.id); if (!(SS.outfitOf(G, who)[d.slot] && SS.outfitOf(G, who)[d.slot].id === d.id)) out.push(d.id + ' does not go on ' + who);
         SS.wear(G, who, d.id); if (SS.outfitOf(G, who)[d.slot] && SS.outfitOf(G, who)[d.slot].id === d.id) out.push(d.id + ' does not come off ' + who);

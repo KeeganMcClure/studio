@@ -2,6 +2,19 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 7, 2026: Sarah's pieces are never on Keegan (Keegan's call, Dec 7)
+
+### What was built
+
+- **Keegan's call (Dec 7):** Keegan is never shown in Sarah's dresses or other feminine pieces. Every dress, plus skirts, bras and bralettes, heels, leggings, crop tops, halters and blouses (`SS.herOnly`), is now Sarah's only:
+  - left out of Keegan's wardrobe in every tab, Holiday included;
+  - can't be put on him (`SS.wear` refuses);
+  - taken off him in old saves, favorites and pajama outfits, with his own tee, jeans or shoes going back on where something is missing.
+- His PixelLab pictures of those 21 pieces (360 files) are removed, and art.json lists them for Sarah's body only. Their recipes say so.
+
+### What's left
+
+- Nothing. Made people (the Creator) can still wear any piece.
 ## Dec 7, 2026: Sarah's hair is copper in pictures (spec 012, People; Dev, people not switched on)
 
 ### What was built
