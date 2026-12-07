@@ -29,14 +29,6 @@ function bundle(htmlFile) {
   });
 }
 
-function copyDir(from, to) {
-  fs.mkdirSync(to, { recursive: true });
-  for (const e of fs.readdirSync(from, { withFileTypes: true })) {
-    const s = path.join(from, e.name), d = path.join(to, e.name);
-    if (e.isDirectory()) copyDir(s, d); else fs.copyFileSync(s, d);
-  }
-}
-
 // Reads games/<id>/game.json for every game in a checkout that ships on this channel.
 function gamesIn(repo, channel) {
   const root = path.join(repo, 'games');
@@ -51,7 +43,7 @@ function gamesIn(repo, channel) {
   }).filter(Boolean);
 }
 
-// A game with its own build (src/package.json "build") ships src/dist/.
+// A game with its own build (src/package.json "build") ships src/dist/index.html.
 // Otherwise its src/index.html is bundled into one file.
 function buildGame(g, outDir, channel) {
   const src = path.join(g.dir, 'src');
@@ -60,7 +52,9 @@ function buildGame(g, outDir, channel) {
   if (fs.existsSync(pkg) && (JSON.parse(fs.readFileSync(pkg, 'utf8')).scripts || {}).build) {
     // the game's build hears which channel it's for, so it can leave Dev-only parts out of Release
     execSync('npm run build', { cwd: src, stdio: 'inherit', env: { ...process.env, STUDIO_CHANNEL: channel } });
-    copyDir(path.join(src, 'dist'), outDir);
+    // only the game page ships: dist/ also holds test screenshots and bot logs, which would
+    // otherwise be downloaded onto the phone with every build
+    fs.copyFileSync(path.join(src, 'dist', 'index.html'), path.join(outDir, 'index.html'));
   } else {
     fs.writeFileSync(path.join(outDir, 'index.html'), bundle(path.join(src, 'index.html')));
   }
