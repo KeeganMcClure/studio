@@ -48,6 +48,23 @@ window.SS_PRIVATE = {
     { id: 'friend', name: 'A friend', rel: 'A placeholder friend', look: { face: 'oval', eyes: 'round', eye: 2, nose: 'button', lips: 'smile', lip: 1, build: 'slim', skin: 3 },
       outfit: { hair: 'curls', shade: 3, top: { id: 'plain-tee', sw: 3 }, bottom: { id: 'straight-jeans', sw: 1 } }, pool: ['A placeholder line.', 'Another placeholder line.', 'A third placeholder line.'] },
     { id: 'family', name: 'Family', rel: 'Placeholder family', look: { face: 'round', eyes: 'almond', eye: 1, nose: 'button', lips: 'smile', lip: 0, build: 'slim', skin: 1 },
-      outfit: { hair: 'bob', shade: 0, top: { id: 'plain-tee', sw: 1 }, bottom: { id: 'soft-joggers', sw: 0 } }, pool: ['A placeholder family line.', 'Another placeholder family line.'] }
+      outfit: { hair: 'bob', shade: 0, top: { id: 'plain-tee', sw: 1 }, bottom: { id: 'soft-joggers', sw: 0 } }, pool: ['A placeholder family line.', 'Another placeholder family line.'] },
+    // a real friend with a four-visit story and a set (spec 008 part D). PLACEHOLDER: a dummy friend with a dummy story, so the
+    // checks can play it. story: 4 steps of { lines, ask, gig: { ask, where, w, d, floor, paper, likes } }; every gig is a room
+    // gig at 250, and step 4 is the bigger room at their place across town. set: the catalog set their story unlocks.
+    // thanks: the line when the rest of the set unlocks. The real friend's row is in Keegan's private files.
+    { id: 'story-friend', name: 'A story friend', rel: 'A placeholder friend with a story', look: { face: 'heart', eyes: 'round', eye: 4, nose: 'button', lips: 'smile', lip: 2, build: 'slim', skin: 2 },
+      outfit: { hair: 'curls', shade: 5, top: { id: 'plain-tee', sw: 0 }, bottom: { id: 'straight-jeans', sw: 2 } }, pool: ['A placeholder story friend line.', 'Another placeholder line.'],
+      set: 'curio', thanks: 'A placeholder thank-you line.',
+      story: [
+        { lines: ['Placeholder visit 1, line one.', 'Placeholder visit 1, line two.'], ask: ['A placeholder ask for gig 1?'],
+          gig: { ask: 'Placeholder gig 1', where: 'Their place', w: 4, d: 3, floor: 'planks', paper: 'cream', likes: ['seating', 'lights'] } },
+        { lines: ['Placeholder visit 2, line one.', 'Placeholder visit 2, line two.'], ask: ['A placeholder ask for gig 2?'],
+          gig: { ask: 'Placeholder gig 2', where: 'Their place', w: 4, d: 3, floor: 'planks', paper: 'sage', likes: ['books', 'table'] } },
+        { lines: ['Placeholder visit 3, line one.', 'Placeholder visit 3, line two.'], ask: ['A placeholder ask for gig 3?'],
+          gig: { ask: 'Placeholder gig 3', where: 'Their place', w: 4, d: 4, floor: 'planks', paper: 'honey', likes: ['plants', 'warm'] } },
+        { lines: ['Placeholder visit 4, line one.', 'Placeholder visit 4, line two.'], ask: ['A placeholder ask for the big room?'],
+          gig: { ask: 'Placeholder big room', where: 'Their place across town', w: 7, d: 6, floor: 'planks', paper: 'cream', likes: ['seating', 'table', 'lights'] } }
+      ] }
   ]
 };

@@ -2686,6 +2686,42 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       SS.forceKnock(G, 'mp-p1'); SS.letIn(G); await frame(); for (let i = 0; i < 6 && !G.menu.asking; i++) SS.visitNext(G); SS.visitPick(G, 0);
       if (!G.menu || G.menu.kind !== 'gig' || SS.GIGS[G.menu.offers[0]].who !== 'mp-p1') out.push('a made person does not drop by with a gig');
       else { SS.acceptGig(G, G.menu.offers[0]); SS.handIn(G); await frame(); SS.gigDone(G); if (G.gig) out.push('a made person\'s gig does not finish'); }
+      // a real friend's story (part D): from day 8 of Life once the four neighbors have met her; four story visits at 250 each,
+      // visit 4 a bigger room gig (not a home); their set in two steps with a thank-you; then they drop by like anyone
+      const sf = real.filter(p => p.story)[0];
+      if (!sf) out.push('the placeholder has no story friend');
+      else {
+        const key = 'rp-' + sf.id, V = k => SS.visitOf(G, k), day = () => SS.now().toDateString();
+        G.menu = null; G.gig = null; G.save.coins = 0; G.save.lifeFirst = day(); G.save.storyDay = null;
+        const set = SS.CATALOG.filter(d => d.set === sf.set).map(d => d.id);
+        if (set.join() !== 'curio-cabinet,star-reading-table,brass-microscope,moon-hanging') out.push('the Curiosity cabinet set is not its four pieces: ' + set);
+        if (!set.every(id => SS.setLocked(G, SS.DEF[id]))) out.push('the Curiosity cabinet is not locked in Life before the story');
+        if (SS.extraVisitors(G).indexOf(key) >= 0) out.push('the story friend drops by before their story');
+        T += 3 * 864e5; for (let i = 0; i < 4; i++) { if (SS.visitorDue(G) === key) { out.push('the story friend knocks before day 8'); break; } }
+        T += 4 * 864e5; V('theo').step = 0; V('theo').pts = 0; V('theo').home = 'closed';
+        if (SS.visitorDue(G) === key) out.push('the story friend knocks before all four neighbors have met her');
+        V('theo').step = 4; V('theo').home = 'done';
+        if (SS.visitorDue(G) !== key) out.push('the story friend does not knock on day 8: ' + SS.visitorDue(G));
+        for (let st = 0; st < 4; st++) {
+          G.save.storyDay = null; V(key).last = null; SS.forceKnock(G, key); SS.letIn(G);
+          if (!G.menu || !G.menu.story) { out.push('story friend visit ' + (st + 1) + ' is not a story chat'); break; }
+          for (let n = 0; n < 12 && !G.menu.asking; n++) SS.visitNext(G);
+          if (st === 0) { V('theo').step = 3; V('theo').last = null; if (SS.visitorDue(G) === 'theo') out.push('a neighbor\'s story visit the same day as the friend\'s'); V('theo').step = 4; }
+          const c0 = G.save.coins; SS.visitPick(G, 0);
+          if (!G.gig || G.gig.outfit) { out.push('story friend visit ' + (st + 1) + ' starts no room gig'); break; }
+          if (st === 3 && (G.gig.offer.w * G.gig.offer.d <= 16 || G.gig.offer.home)) out.push('visit 4 is not one bigger room gig at their place');
+          SS.handIn(G); if (!G.menu || G.menu.kind !== 'gigdone') { out.push('story friend visit ' + (st + 1) + ' cannot be handed in'); break; }
+          SS.gigDone(G);
+          if (G.save.coins - c0 !== 250) out.push('story friend visit ' + (st + 1) + ' pays ' + (G.save.coins - c0));
+          if (V(key).step !== st + 1) out.push('story friend visit ' + (st + 1) + ' does not move the story on');
+          if (st === 1 && (V(key).unlocked.join() !== 'curio-cabinet' || SS.setLocked(G, SS.DEF['curio-cabinet']) || !SS.setLocked(G, SS.DEF['moon-hanging']))) out.push('visit 2 does not unlock the curio cabinet alone: ' + V(key).unlocked);
+        }
+        if (set.some(id => SS.setLocked(G, SS.DEF[id]))) out.push('the Curiosity cabinet is not all open after visit 4');
+        if (V(key).home === 'open' || V(key).home === 'done') out.push('the story friend got a home on the block');
+        if (!SS.book().moments.story) out.push('a friend\'s story finished is not the moment');
+        if (SS.extraVisitors(G).indexOf(key) < 0) out.push('the story friend does not drop by after their story');
+        G.menu = null; G.gig = null;
+      }
       SS.now = real0; G.menu = null; G.changed(true); return out;
     });
     bad.push(...r);
@@ -2693,7 +2729,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     const ph = require('fs').readFileSync(path.join(__dirname, '..', 'private.example.js'), 'utf8');
     if (!/PLACEHOLDER/.test(ph) || !/people: \[/.test(ph)) bad.push('the private placeholder does not describe real people');
     bad.push(...errors); await ctx.close();
-    report('real people (spec 008 D): placeholder friends and family knock, chat from their own pool and bring small gigs now and then; a made person in a built home drops by with a gig; placeholders only', bad);
+    report('real people (spec 008 D): placeholder friends and family knock, chat from their own pool and bring small gigs now and then; a made person in a built home drops by with a gig; the placeholder story friend from day 8, four story gigs at 250, the Curiosity cabinet in two steps, then ordinary visits; placeholders only', bad);
   }
 
   // ---------- 6ab. Challenges (spec 010; mockups/challenges-v1) ----------
