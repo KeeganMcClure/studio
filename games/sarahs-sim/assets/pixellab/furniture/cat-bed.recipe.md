@@ -1,10 +1,8 @@
-# cat-bed (PixelLab, game size), Dec 6, 2026
+# cat-bed (PixelLab, game size), redrawn Dec 7, 2026
 
-- Views: one (flat or face-on, one picture for every turn)
-- one: 18x15 px; code drawing at the same turn (empty, props off) is 20x17; anchor [7, 3]
-- Game size redraw: generate-image-v2 job 72e2d99c-2bee-4cb3-939e-fc16d768010f, try 0 (batch emp/cat-bed). One canvas held front and back side by side (or 4 small pieces in quadrants); the pieces were cut apart by their transparent gaps.
-- Design reference: the approved big PixelLab pick (46x41 px, job 3a2e4286-f75e-4183-a57f-4a0f8f6c4c99), approved by Keegan Dec 6, 2026 on the furniture tab sheets, plus today's code drawing from `../code-refs/`. Both went in as reference_images; the canvas was sized near the code drawing so the result is 1:1.
-- Description template: "<piece>, front view and back view side by side, the same piece as the reference, same isometric angle, empty (nothing on it), comfy, cozy, cute, soft light from the upper left, dark outline". The exact prompt text of this batch was not saved.
-- Clean-up: alpha cut at 50% (no half see-through pixels), trimmed to the drawn pixels.
-- Part map: k-means on color (chroma) per picture, clusters matched to the parts of the approved big pick. Outlines and ink (lightness under 38) are `#000000` fixed. Parts in this map: fabric, cushion.
+- one: 19x18 px; code drawing is 20x17; anchor [8, 6]. Redrawn because the Developer sent it back: a deep round basket with high sides, as the code draws (the old one was flatter).
+- Made with create-1-direction-object (object 510c562d-d4b8-4c0d-89d3-c9c4963d63d0, slot 5 of 64), style images = the approved game-size nightstand, side table, vase of daffodils and wall clock padded to 24x24, view top-down.
+- Description: "tiny cozy cute props and decorations for a small apartment in a life sim, isometric, each piece alone on an empty background, no table, no floor, no wall, no extra props, soft light from the upper left, dark outline"; item description "deep round cat bed basket with tall soft sides and a cushion inside, light grey fabric".
+- Clean-up: alpha cut at 50%, trimmed, box-shrunk from 20x19, snapped to its own colors.
+- Part map: #ff0000 = fabric (the light grey basket), #00ff00 = cushion (the light grey inside the inner oval); outlines and shadows fixed.
 - Recolor in the game: each part pixel = swatch color x (pixel lightness / the part's mean lightness), per spec 012.
