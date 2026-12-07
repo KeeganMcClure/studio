@@ -212,6 +212,7 @@
     var e = A.entry(d.id), tv = SS.artTurn(e, rot), view = tv.view, st = '';
     if (canLight(d) && p && p.lit && !e.litFx) st = '.lit';
     else if (changes(d)) { var rule = stateRule(d); st = rule ? '.' + rule(p) : ''; }
+    if (p && p.messy && A.has(d.id, view + '.messy')) st = '.messy';   // an unmade bed (together.js)
     return { view: view + st, base: view, flip: tv.flip, e: e };
   };
   // the box the picture covers at the origin, so the piece's canvas is big enough (a picture may be a little bigger than the
@@ -568,7 +569,7 @@
   // right, as the code cats do, and flip the same way. A pose with no picture for what the cat wears now draws in code, so
   // nothing (the bowtie, a hat) is ever dropped. The party hats are drawn in one color each, Louie's pink (Sarah's birthday)
   // and Ralph's green (Keegan's), so a cat's party picture is used only on the birthday its hat matches.
-  var CAT_POSE = { sit: ['sit', 'front'], loaf: ['loaf', 'side'], curl: ['curl', 'top'], walk1: ['walk', 'side', 1], walk2: ['walk', 'side', 3] };
+  var CAT_POSE = { sit: ['sit', 'front'], loaf: ['loaf', 'side'], curl: ['curl', 'top'], flop: ['flop', 'side'], box: ['box', 'front'], walk1: ['walk', 'side', 1], walk2: ['walk', 'side', 3] };
   var PARTY = { louie: 'pink', ralph: 'green' };
   SS.artCatKey = function (who, pose, o) {
     var P = CAT_POSE[pose]; if (!P) return null; o = o || {};

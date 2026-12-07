@@ -284,7 +284,7 @@
     if (d.use === 'litter') anim = SS.G && SS.G.litterLow ? 1 : 0;
     var free = W ? d.spots.map(function (_, i) { return W.spotFree(p, i) ? 1 : 0; }).join('') : '';
     var grow = d.plant && SS.plantKey ? SS.plantKey(p) : (d.yard === 'out' || d.seasonal) && SS.gardenSeason ? SS.gardenSeason() : '';   // a plant's stage, thirst and snow; winter on yard pieces (spec 005)
-    return [SS.artVersion(), grow, p.eaten || 0, p.id, p.r || 0, p.wall ? p.wall[2] : '', p.sw || 0, JSON.stringify(p.colors || 0), JSON.stringify(p.pats || 0), p.props === false ? 0 : 1, p.lit ? 1 : 0, (p.work === true ? 3 : p.work || 0) + (p.out ? 'o' : '') + (p.open ? 'O' : '') + (p.opened || '') + (p.craftPic ? 'c' : '') + (p.level !== undefined ? 'l' + p.level : '') + (p.clumps !== undefined ? 'k' + p.clumps : ''), free, anim].join('|');
+    return [SS.artVersion(), grow, p.eaten || 0, p.id, p.r || 0, p.wall ? p.wall[2] : '', p.sw || 0, JSON.stringify(p.colors || 0), JSON.stringify(p.pats || 0), p.props === false ? 0 : 1, p.lit ? 1 : 0, (p.work === true ? 3 : p.work || 0) + (p.out ? 'o' : '') + (p.open ? 'O' : '') + (p.opened || '') + (p.craftPic ? 'c' : '') + (p.level !== undefined ? 'l' + p.level : '') + (p.clumps !== undefined ? 'k' + p.clumps : '') + (p.messy ? 'm' : ''), free, anim].join('|');
   };
   SS.pieceSprite = function (p, W, t, place) {
     var d = SS.DEF[p.id], key = SS.spriteKey(p, d, W, t) + '|' + (place.rot || 0);
@@ -304,11 +304,13 @@
     var ox = Math.round(-bb[0] + 4), oy = Math.round(-top);
     c.save(); c.translate(ox, oy);
     var free = function (i) { return W ? W.spotFree(p, i) : true; };
-    if (!(art && SS.artPiece(c, d, p, rot, place.zl || 0, t, free))) {   // the picture, or today's code drawing
+    var drewArt = !!(art && SS.artPiece(c, d, p, rot, place.zl || 0, t, free));
+    if (!drewArt) {   // the picture, or today's code drawing
       var M = SS.Model(c, d, p, { x: 0, y: 0, z: place.zl || 0, rot: rot }, t);
       d.draw(M, t, free);
       M.draw();
     }
+    if (p.messy && SS.TG && !(drewArt && /\.messy$/.test(SS.artPieceView(d, p, rot).view))) SS.TG.rumple(c, d, p, rot, place.zl || 0);   // an unmade bed: its picture's own state, or the code rumple over any bed
     c.restore();
     SPR[p.uid] = { key: key, cv: cv, ox: ox, oy: oy };
     return SPR[p.uid];
@@ -347,6 +349,7 @@
     drawFloorLayer(c, W, F, o, hits, false, true);
     // light: the time-of-day tint over the home, then the lamps' glow (spec 006, part A)
     applyLight(c, W, F, o);
+    if (SS.TG && !o.camera) { SS.TG.drawLight(c, W, F, F * FH); SS.TG.drawTop(c, W, F, F * FH); }   // a room's warm light, then hearts and props (together.js)
     c.setTransform(1, 0, 0, 1, 0, 0);
     return hits;
   };
@@ -359,6 +362,7 @@
       g.tiles.forEach(function (q) { poly(c, [P(q[0], q[1], Z), P(q[0] + 1, q[1], Z), P(q[0] + 1, q[1] + 1, Z), P(q[0], q[1] + 1, Z)], g.sel ? 'rgba(228,111,139,.25)' : g.ok ? 'rgba(143,208,140,.5)' : 'rgba(228,111,139,.45)', g.sel ? null : 'rgba(255,255,255,.85)'); });
     });
     var items = [];
+    if (!dimmed && SS.TG) SS.TG.drawFloor(c, W, f, Z);   // small heaps on the floor (together.js)
     // rugs lie flat under everything
     W.pieces.forEach(function (p) {
       var d = W.def(p); if (p.f !== f || d.kind !== 'rug' || p.uid === o.hidden) return;
@@ -389,7 +393,7 @@
     items.forEach(function (it) { if (it.p && it.p.host && byUid[it.p.host]) it.after = byUid[it.p.host]; });
     // people and cats
     if (!dimmed && o.agents) o.agents.forEach(function (a) {
-      if (a.f !== f && !(a.climb && a.climb.floor + 1 === f)) return;
+      if (a.hidden || (a.f !== f && !(a.climb && a.climb.floor + 1 === f))) return;   // hidden: behind a shut door (together.js)
       var at = a.at || { x: a.x, y: a.y };
       var vc = SS.vxy(at.x, at.y);
       var it = { kind: 'agent', a: a, x0: vc[0] - .2, x1: vc[0] + .2, y0: vc[1] - .2, y1: vc[1] + .2, z0: Z + (a.z || 0), z1: Z + (a.z || 0) + 30, draw: function (c) { a.draw(c, P(at.x, at.y, Z + (a.z || 0))); } };
@@ -397,6 +401,7 @@
       items.push(it);
     });
     if (!dimmed && o.ghost && o.ghost.f === f) items.push(o.ghost.item(Z));
+    if (!dimmed && SS.TG) SS.TG.items(W, f, Z, items, byUid);   // a pair picture in bed, a smoke (together.js)
     // project and sort
     items.forEach(function (it) {
       var pts = [Q(it.x0, it.y0, it.z1), Q(it.x1, it.y0, it.z1), Q(it.x1, it.y1, it.z0), Q(it.x0, it.y1, it.z0), Q(it.x1, it.y1, it.z1), Q(it.x0, it.y1, it.z1), Q(it.x1, it.y0, it.z0)];   // the boxes are already in the view

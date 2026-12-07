@@ -2,6 +2,134 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 7, 2026: together moments, parts 4 to 6 (Dev; private build only)
+
+### What was built
+
+- `src/moments.js` (part 4): short repeatable notes on pieces (not filed in the book), texts at the top of the screen while she scrolls, one more together scene, and brighter candles in a warm-lit room.
+- `src/lived.js` (part 5): small everyday moments with the cats and the two of them that make the home feel lived in.
+  - The cats' flop and box pictures are now used, with code versions.
+  - Three new bubble icons.
+- `book.js` (part 6): `SS.extraMoment` adds extra pages after a chapter's moments. Each fires once, with a date and a snapshot. They aren't counted toward the chapter and bring no reward. Their names come from the private data.
+- All words and which moments are on come from the private data. The placeholder plays none of them.
+- Checks: each moment plays where it fits and ends cleanly, the pages work, and nothing changes with the placeholder.
+
+### Changes from the spec
+
+- A few small simplifications, noted in Keegan's private files.
+
+### What's left
+
+- Keegan's playtest on the private build.
+
+## Dec 7, 2026: together moments, part 3: variations on existing together actions (Dev; private build only)
+
+### What was built
+
+- `src/cuddles.js`: variations on together actions that already exist, and two short scenes of their own. Which ones are on, and all the words, come from the private data. With the placeholder, every action plays exactly as before.
+- Two small hooks in `agents.js` make this work: one on each tick of a started action, and one at its end.
+- Cats sometimes join in, or wander through.
+- Pair pictures follow the same switch as the hug pair. They're placed on the normal seat line or on the mattress. If a picture doesn't fit a piece, the code version plays, or else a simpler variation.
+- Checks: each variation plays and leaves nothing behind, and with the placeholder nothing changes. In the private build, every sofa and bed piece is checked in all four turns, with a sheet saved to `dist-private/`.
+
+### Changes from the spec
+
+- None. In the check sheet, one turn of the test home has a plant in front of the sofa, so that column is partly hidden. The fit is still checked by code.
+
+### What's left
+
+- Parts 4 to 6.
+
+## Dec 7, 2026: together moments, part 2: small touches (Dev; plays in the private build only)
+
+### What was built
+
+- **Light scenes** (`SS.TG.play`): a few seconds that play around whatever she's doing. They never stop her and never hold taps. A tap ends one at once, and Keegan goes back to what he was doing.
+- **A quick tap** (`src/touches.js`): when he walks right past her, now and then one gives the other a quick tap. You see a small hand, a hop, a bubble, then a line from the private list.
+  - About one time in three she gets him first.
+  - A cat close by walks off slowly, unimpressed.
+  - At most once an hour.
+  - With pictures on, it's a pair picture standing on the hug pair's floor line, flipped to face either way.
+- **Idle touches**, every 10 to 20 minutes while both are idle within 4 tiles. Each fits what they're doing:
+  - a heart sent across the room, which pops on a cat's head if one is in the way
+  - a wink and a line
+  - a look while she paints, crafts or reads
+  - a hug at the stove while he cooks (Ralph turns up)
+  - a kiss on the head while she reads or scrolls
+  - a hug that sways a pixel in the evening, with music notes, and Louie walking through halfway
+  - a mug brought over in the morning
+  - a throw over her if she's lying on the sofa, with the nearest lamp turned off
+  
+  Picks don't repeat until each has played.
+- **After the charger hunt**, he comes over with a kiss on the head.
+- The pacing (minutes and the chance) is read from the private data.
+- **Checks**:
+  - each touch plays where it fits, finishes, and leaves nothing behind
+  - none starts before 10 minutes, or with him across the room
+  - the quick tap plays when he walks past her, and not again within the hour
+  - a tap ends a touch
+  - with the placeholder, nothing plays
+
+### Changes from the spec
+
+- The wink is a bubble with a line. There's no wink drawn on the face yet.
+- The charger touch comes after she finds the charger herself, since he doesn't hand his over anywhere in the game today.
+
+### What's left
+
+- Parts 3 to 6, as in part 1's entry.
+
+## Dec 7, 2026: together moments, part 1: the scene runner and the first together scene (Dev; plays in the private build only)
+
+Keegan's call, Dec 7. Which moments are on, all their words and all their pictures live in the private data only. The public build has the systems, and its placeholder turns everything off, so it plays none of them.
+
+### What was built
+
+- **A scene runner** (`src/together.js`). It plays a list of steps one after another:
+  - walk both of them to a piece, side by side, with a small heart between them now and then
+  - warm a room's lamps, and walk any cat out of the room with a tail flick
+  - shut the door, with the view staying outside it, and hang a small prop on the knob
+  - float hearts from under the door while a cat talks to the door and the other waits nearby
+  - fade to black with a line, fill needs, play an end scene, then fade back in
+  
+  Taps wait while a scene plays.
+- **Rooms with no door.** The top of the stairs stands in for the door (Keegan's pick, Dec 7). The prop hangs on the banister, the view stays on the landing below, hearts float down the stairwell, and a cat sits on the bottom step.
+- **The first together scene.**
+  - It's a together action in Keegan's bubble, in the evening and late at night, once a day.
+  - Now and then in the evening he asks her instead. She can say yes or no, and no changes nothing.
+  - Afterwards both get a soft sparkle for an hour.
+  - The clock stays on the phone's real time. The needs move as if an hour went by (Keegan's pick, Dec 7).
+- **End scenes.** The private list names which ones play. They're picked without repeats until each has played. They're built from the steps above plus:
+  - the cats waiting outside the door, or taking a warm spot
+  - resting in bed (this one stays until she taps something else)
+  - a towel, an unmade bed, small heaps on the floor
+  - a snack at the open fridge
+- **Code effects anyone can use:**
+  - stray hairs, a towel, a carried mug, a tail flick
+  - an unmade-bed rumple over any bed
+  - small floor heaps tinted from what each of them wears
+  - bubbles with a few words, and a slow-blink bubble
+- **Pictures from the private file** follow the hug and kiss pair-picture switch (Keegan's pick, Dec 7). Until people pictures are on, every moment plays its code version, and `?art=all` previews the pictures. The unmade picture is a state of the double bed's own picture, so it shows only when that picture does, and it recolors the same way.
+- **Checks.**
+  - A new section plays the scene with each end scene.
+  - It checks that the view holds outside the door, plus the prop, the hearts, the line, the needs, once a day, his ask and a "no", and the unmade bed.
+  - It checks nothing is left behind: no hidden people, held cats, props, unmade bed or warm lamps.
+  - With the placeholder, it checks that nothing is on.
+  - `node tools/check.js --private` runs the whole check on the private build.
+
+### Changes from the spec
+
+- None to the rules. The unmade bed picture uses the double bed's own anchors from `art.json`, since it's the same size as the double bed's pictures.
+
+### What's left
+
+- Part 2: small touches when both are idle nearby.
+- Part 3: more kisses and cuddles, with every picture checked in all four turns on every seating and bed piece.
+- Part 4: notes, texts, a second scene, and the room light.
+- Part 5: everyday cat and couple moments.
+- Part 6: memory book pages, and the full check on the private build.
+- A phone test once people pictures are switched on.
+
 ## Dec 7, 2026: the pose check fixes: hats, faces, coats and patterns in the pose pictures (Dev, people not switched on)
 
 From the Designer's pose check (every pose in 10 outfits, Dec 7).
