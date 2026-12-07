@@ -3112,16 +3112,17 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       const run = secs => { for (let i = 0; i < secs * 20; i++) SS.updateAgents(G, .05); };
       const open = h => { G.confirm = null; G.menu = null; G.pop = null; SS.setClock(h, 0); G.openMode('life'); SS.stopSarahIdle(G); SS.stopActions(G); G.toastT = null; G.save.tg = {}; G.scene = null; G.tgRest = null; };
       const label = () => SS.actionsFor(G, { agent: G.people.keegan }).filter(a => a.run).map(a => a.name);
+      const nightLabel = () => label().filter(n => n === String((TG.data().nightIn || {}).label || '').toUpperCase());   // other together moments can sit beside it (moments.js)
       // the public placeholder plays none of it; the private build has the night in on with real words
       open(21);
       if (!PRIV && (label().length || TG.nightOk(G) || (real.after || []).length || Object.keys(real.on || {}).length || Object.keys(window.SS_PRIVATE.romanceArt || {}).length)) out.push('the public placeholder has a together moment on, an end scene, or a picture');
-      if (PRIV && !(label().length === 1 && (real.after || []).length === 7)) out.push('the private build should offer the night in at 9 PM and list 7 end scenes: ' + label().join(',') + ' / ' + (real.after || []).length);
+      if (PRIV && !(nightLabel().length === 1 && (real.after || []).length === 7)) out.push('the private build should offer the night in at 9 PM and list 7 end scenes: ' + label().join(',') + ' / ' + (real.after || []).length);
       // a test block turns every end scene on, in both builds
       if (!PRIV) window.SS_PRIVATE.romance = { on: { nightIn: true }, nightIn: { label: 'Test night', ask: ['Test ask?'], yes: 'Y', no: 'N', line: ['Test line.'] }, cats: { shoo: ['t'], door: ['a', 'b'] },
         after: ['doorCats', 'bedShare', 'towelWalk', 'floorTrail', 'restTogether', 'warmSpot', 'kitchenRaid'], giggle: ['t'], rest: { line: 't' }, pages: {}, art: {} };
       const ends = TG.data().after;
-      open(14); if (label().length || TG.nightOk(G)) out.push('the night in is offered in the afternoon');
-      open(21); if (label().length !== 1) out.push('the night in is not in Keegan\'s bubble at 9 PM');
+      open(14); if (nightLabel().length || TG.nightOk(G)) out.push('the night in is offered in the afternoon');
+      open(21); if (nightLabel().length !== 1) out.push('the night in is not in Keegan\'s bubble at 9 PM');
       const lamps0 = JSON.stringify(G.W.pieces.map(p => !!p.lit));
       ends.forEach(id => {
         open(21);
