@@ -32,6 +32,12 @@
   // set and the redone Philly pieces that turn, and the indoor decor. Pieces still waiting on props, effects or lit pictures stay
   // code (changelog, Dec 6)
   SS.ART_ON = SS.ART_ON.concat(['balloon-bunch', 'bathroom-sink', 'birthday-cake', 'blackout-curtains', 'book-stack', 'braided-rug', 'cat-art-wall', 'christmas-wreath', 'cloud-rug', 'cookies-and-milk', 'cork-board', 'cozy-throw', 'curtains', 'dining-chair', 'fruit-bowl', 'gallery-rail', 'gallery-set', 'gift-stack', 'globe', 'green-balloons', 'herb-rail', 'knit-throw', 'little-flags', 'love-frame', 'macrame-hanging', 'matching-mugs', 'mood-board', 'open-shelves', 'ornament-bowl', 'ornament-shelf', 'photo-wall', 'picture-frame', 'poinsettia', 'rose-bouquet', 'runner', 'shamrock-pot', 'splatter-rug', 'stockings', 'studio-sign', 'throw-pillow', 'toilet', 'tulip-pot', 'vase-daffodils', 'vase-mums', 'vase-poinsettia', 'vase-roses', 'vase-sunflowers', 'vase-tulips', 'wardrobe', 'title-street']);
+  // Dec 6, step 1: six of the seven pieces from the couple's photos (the ring lamp waits for the lamp glow) and
+  // the holiday decor from studio PR #445, which shows with its holiday set (party streamers, paper bats and the gift stay code)
+  SS.ART_ON = SS.ART_ON.concat(['crochet-bouquet', 'egg-chair', 'fairy-stump', 'garden-goose', 'gothic-mirror', 'pet-stairs', 'autumn-garland', 'harvest-centerpiece', 'heart-garland', 'sparkling-cider']);
+  // Dec 6, step 7: the summer porch touches from studio PR #446, over the title street (and Sarah's house on the street, once
+  // the street's houses switch on)
+  SS.ART_ON = SS.ART_ON.concat(['porch-lemon-wreath', 'porch-sunflowers', 'street-porch-lemon-wreath', 'street-porch-sunflowers', 'wildflower', 'leaves']);
   // spec 012 step 6 (Dec 6): the lit and moving pieces, their light, screens, record, flames and bulbs drawn by SS.ART_FX
   SS.ART_ON = SS.ART_ON.concat(['candle-cluster', 'candle-trio', 'candles', 'date-candles', 'fire-pit', 'floor-lamp', 'garden-lantern', 'holiday-garland', 'holiday-village', 'jack-o-lantern', 'light-post', 'lights-bench', 'mounted-tv', 'mushroom-lamp', 'party-lights', 'pendant-light', 'portfolio-lamp', 'record-player', 'salt-lamp', 'snow-globe', 'star-lights', 'string-lights', 'table-lamp', 'tv-stand']);
   // ?art=+rose,planks adds those ids to the list, to look at one batch before it goes on
@@ -407,5 +413,17 @@
   };
   SS.artFace = function (c, who, x, y) { var id = who + '-face'; if (!A.has(id, 'one')) return false; A.draw(c, id, 'one', x, y, {}); return true; };
   // a scene layer (the street's houses, the title's house and street): drawn at its anchor, or false for code
+  // touches drawn over a scene picture in their season (studio PR #446: the lemon wreath and sunflowers from Sarah's real summer
+  // porch). Each touch names where it goes: "title" (over the title street, its anchor on title.at in the picture's own pixels)
+  // or "street" (over a house's picture, street.home, at street.at). The scene picture is drawn with its anchor at x, y.
+  SS.artTouches = function (c, where, scene, view, x, y, season) {
+    var an = A.has(scene, view) && A.anchor(scene, view); if (!an) return 0; var n = 0;
+    A.ids('prop').forEach(function (id) {
+      var e = A.entry(id), w = e && e[where]; if (!w || !w.at || w.season !== season || !A.has(id, 'one')) return;
+      if (where === 'street' && w.home !== scene && 'street-' + String(w.home).replace(/^home-/, '') !== scene) return;
+      A.draw(c, id, 'one', x - an[0] + w.at[0], y - an[1] + w.at[1], {}); n++;
+    });
+    return n;
+  };
   SS.artScene = function (c, id, x, y, flip) { if (!A.has(id, 'one')) return false; A.draw(c, id, 'one', x, y, { flip: flip }); return true; };
 })();

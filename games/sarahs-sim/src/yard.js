@@ -304,6 +304,35 @@
         R(c, x - 2, y - 14, 5, 2, '#d2363c'); R(c, x - 1, y - 16, 3, 2, '#d2363c'); R(c, x, y - 17, 1, 1, '#d2363c');   // the pointed red hat
       }, [.1, 18]);
     } });
+  // more of their real things (Dec 6): yard pieces in the yard's decor tab, like the gnome, keeping their real colors
+  add({ id: 'fairy-stump', name: 'Fairy stump', tab: 'ydecor', yard: 'any', w: 1, d: 1, kind: 'small', h: 16, price: 30, real: true,
+    parts: [], swatches: [{}],
+    draw: function (M) { // a pale weathered stump made into a fairy house: a little stone door, windows, moss and mushrooms
+      M.spr(.5, .5, 0, function (c, x, y) {
+        c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); c.ellipse(x, y, 8, 2.5, 0, 0, 7); c.fill();
+        R(c, x - 7, y - 13, 14, 13, '#cdbf9e'); R(c, x - 7, y - 13, 3, 13, '#e2d6b8'); R(c, x + 5, y - 13, 2, 13, '#a99a7a');
+        R(c, x - 7, y - 15, 14, 2, '#e9dfc6'); for (var k = -5; k < 6; k += 3) R(c, x + k, y - 12, 1, 10, 'rgba(110,90,60,.25)');   // the top ring, the bark
+        R(c, x - 2, y - 7, 4, 7, '#8d8a98'); R(c, x - 1, y - 6, 2, 6, '#5a5060');   // the stone arched door
+        R(c, x + 3, y - 11, 2, 2, '#f3b04a'); R(c, x - 5, y - 11, 2, 2, '#f3b04a');  // the warm little windows
+        R(c, x - 8, y - 2, 16, 2, '#5f8a4a'); R(c, x - 6, y - 14, 4, 2, '#6f9a54');  // moss
+        R(c, x - 9, y - 4, 3, 2, '#d2363c'); R(c, x - 8, y - 2, 1, 2, '#fff6ea'); R(c, x + 6, y - 3, 3, 2, '#d2363c'); R(c, x + 7, y - 1, 1, 1, '#fff6ea');   // mushrooms
+      }, [.3, 16]);
+    } });
+  add({ id: 'garden-goose', name: 'Garden goose', tab: 'ydecor', yard: 'any', w: 1, d: 1, kind: 'small', h: 20, price: 30, real: true,
+    parts: [], swatches: [{}],
+    draw: function (M) { // their white porch goose dressed as a gardener: straw hat, striped shirt, overalls, a trowel and a pot
+      M.spr(.5, .5, 0, function (c, x, y) {
+        c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); c.ellipse(x, y, 5, 2, 0, 0, 7); c.fill();
+        R(c, x - 2, y - 2, 2, 2, '#f39a3a'); R(c, x + 1, y - 2, 2, 2, '#f39a3a');   // feet
+        R(c, x - 4, y - 10, 8, 8, '#4f6a9e'); R(c, x - 4, y - 10, 2, 8, '#6683b8');  // the overalls
+        R(c, x - 3, y - 12, 6, 2, '#fff6ea'); R(c, x - 3, y - 11, 6, 1, '#7d93c4');  // the striped shirt
+        R(c, x - 1, y - 17, 3, 6, '#fbf6ef'); R(c, x - 2, y - 18, 4, 3, '#fbf6ef');  // the long white neck and head
+        R(c, x - 4, y - 17, 2, 1, '#f39a3a'); R(c, x, y - 17, 1, 1, '#2f2228');      // beak, eye
+        R(c, x - 3, y - 20, 7, 2, '#e8c96a'); R(c, x - 1, y - 21, 3, 1, '#e8c96a'); R(c, x - 1, y - 20, 3, 1, '#2f3f6a');   // the straw hat and its navy bow
+        R(c, x + 4, y - 8, 3, 3, '#c96f45'); R(c, x + 4, y - 10, 3, 2, '#5f8a4a');   // the flower pot
+        R(c, x - 6, y - 8, 1, 4, '#8d8a98');                                          // the trowel
+      }, [.15, 22]);
+    } });
   add({ id: 'garden-lantern', name: 'Garden lantern', tab: 'ydecor', yard: 'any', w: 1, d: 1, kind: 'floor', h: 16, price: 50, lamp: true, use: 'lamp', moves: 'glow',
     parts: [['metal', 'metal']], light: { u: .5, v: .5, h: 10, r: 34 },
     swatches: [{ metal: '#3b3236' }, { metal: '#c78f3e' }, { metal: '#3d6b5c' }, { metal: '#fff1e2' }],
