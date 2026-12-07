@@ -30,7 +30,7 @@
   function homeShot(G) { G.menu = null; G.bubble = null; G.meters = null; G.tip = null; }
   var T = [
     { id: 'around', name: 'GETTING AROUND', icon: 'around', label: 'THE VIEW BUTTONS',
-      steps: ['Pinch to zoom, and slide with two fingers or the D-pad.', 'The walls button switches UP, CUT and DOWN, and TURN spins the home.', 'The 1, 2 and 3 buttons switch floors.', 'Start, or the menu button in the corner, opens the menu.'],
+      steps: ['Pinch to zoom, and slide with two fingers or the D-pad.', 'The walls button switches UP, CUT and DOWN, and TURN spins the home.', 'The 1, 2 and 3 buttons switch floors.', 'Start, or the menu button in the corner, opens the menu.', 'SETTINGS in the menu sets the music and sound volume, and bigger text.'],
       tip: 'Lost Sarah? Tap her face in the top bar.',
       shot: homeShot, at: function (G, H) { return [240, 0]; },
       can: function (G) { return true; }, go: function (G) { G.menu = null; } },

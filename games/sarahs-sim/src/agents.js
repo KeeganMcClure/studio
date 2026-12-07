@@ -639,7 +639,7 @@
   }
   function effect(G, a, tg) {
     var W = G.W, s = G.people.sarah;
-    if (a.fx === 'lamp') { tg.piece.lit = !tg.piece.lit; tg.piece.manual = SS.dayText(SS.now()); G.changed(true); }
+    if (a.fx === 'lamp') { SS.snd.fx('lamp'); tg.piece.lit = !tg.piece.lit; tg.piece.manual = SS.dayText(SS.now()); G.changed(true); }
     if (a.fx === 'paint') makeCraft(G, 'painting', tg.piece);
     if (a.fx === 'craft') makeCraft(G, SS.season(SS.now()), tg.piece);
     if (a.fx === 'pet') tg.agent.bubble = { icon: 'heart', until: performance.now() + 2000 };

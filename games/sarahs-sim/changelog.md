@@ -2,6 +2,57 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 7, 2026: sound and music (spec 013, parts A to G; Dev)
+
+Sarah's Sim has sound now. Keegan's Suno songs and the real Louie and Ralph recordings come later, so for now every song and every cat sound is a code-made placeholder from the [sound samples page](https://claude.ai/artifact/3J6Z5dijFAGwgc5vtWDPv3). Each real file swaps in just by being there.
+
+### What was built
+
+- **Part A, turning sound on safely** (`engine/sound.js`, shared, so any later game with sound gets the same rules):
+  - Nothing plays until her first tap, on the gift or the title. No new Press Start screen.
+  - The iPhone audio session is set to `ambient` on purpose, so the game goes quiet on silent and mixes with her own music or podcast.
+  - Switching apps or locking the phone fades everything out and pauses it. Coming back fades it in, and the song carries on where it was.
+  - If a call or another app takes the sound, the next tap brings it back.
+  - If sound is blocked or a file is missing, the game plays on silently with no error.
+- **Part B, music** (`music.js`):
+  - A placeholder tune for each kind of song: title, morning, afternoon, evening, night, Christmas (Deck the Halls), Halloween, Valentine's Day and the anniversary.
+  - The playlist follows the phone's clock in every mode: morning 6 AM to noon, afternoon to 6 PM, evening to 10 PM, night to 6 AM.
+  - All of December plays the three Christmas songs in place of the everyday ones (the title keeps its own).
+  - Halloween week (Oct 24 to 31), Feb 14 and July 10 each add their song, which plays first when she opens the game that day.
+  - Songs shuffle and never repeat back to back. Between songs there are 20 to 40 seconds of quiet.
+  - When the time of day changes, the current song finishes first. Going to or from the title fades over 2 seconds. Menus and minigames keep the home's music.
+  - Loading: a real song file loads after the title shows, one at a time, and isn't played until it has loaded. Once it has played, it plays offline.
+- **Part C, the cats:** a meow when she taps a cat; a meow when Louie or Ralph asks for something (Louie keeps chatting while he waits); a chirp from one of them when she opens the game or comes home; a purr while she pets a cat. Ralph's voice sits lower, since he's bigger. Ralph still leaves the room on screen when the vacuum or mower starts.
+- **Part D, sound effects:**
+  - Taps on any button or menu row. The D-pad only taps in menus, so sliding the view or walking stays quiet.
+  - Two rising notes when a menu, card or the catalog opens, two falling when it closes.
+  - A whoosh when she lifts a piece, a soft thunk when it goes down, and a gentle low bump when it can't go there.
+  - Coins, an unlock sparkle (new things, a memory book page), a slower warm sparkle for a note from Keegan, the lamp click, water bubbles, the door chime when a visitor knocks, and the gift's rustle and sparkle.
+  - Page turns in the memory book and the Guide, the sizzle while the pan is on, and the mower and vacuum only while she drags them.
+  - At most four short sounds play at once; fast taps keep only the newest.
+- **Part E, room sounds:** a lit fire pit or fireplace crackles, lit candles flutter very faintly, and a napping cat purrs. Only when it's on her floor, on screen and within 4 tiles of Sarah, louder the closer she is, at most the two closest at once, fading in and out over about a second.
+- **Part F, settings:**
+  - The Start menu's BIGGER TEXT row is now SETTINGS. It opens a small menu card with MUSIC and SOUNDS volume bars (10 steps) and the BIGGER TEXT switch.
+  - Left and right change a bar, or tap a step. The speaker at the bar's start sets it to 0. A tap sound plays at the new Sounds level.
+  - The title has a small speaker button in the top right corner that turns all sound off and back on.
+  - Kept in `ss.sound` for the whole game. A save without it reads as Music 6, Sounds 7, so old saves need no upgrade step. Backup files include it.
+  - The Guide's Getting around page has the line about Settings.
+- **Part G, checks:** `tools/sound-check.js` (part of `npm run check`) checks that every name in the music, cat and effects lists (`assets/sound/sounds.json`) is in `assets/sound/sources.md`, that a file that's there has its source written down, and that no stray file sits in the folders. It passes with every sound still a placeholder.
+- **Shipping the files:** the build copies real sound files to `dist/sound/` and lists them in the page. The launcher ships that folder beside the page. Sound files are left out of the first offline download, because songs are megabytes each. The phone keeps each one the first time it plays.
+
+### What's left
+
+- **Keegan's Suno songs** (16, To do: Suno songs) and **the cat recordings** (To do: Cat recordings). Each goes in `assets/sound/music/` or `assets/sound/cats/` under its listed name, with its row in `sources.md` filled in.
+- **The CC0 recordings** for the page turn, sizzle, fire, mower, vacuum and blender, picked by the Designer, into `assets/sound/fx/`. Until then each uses its code stand-in.
+- **The phone test** (part G), on a real iPhone: sound starts after the first tap; silent mode on means no sound; her own music keeps playing; locking the phone fades the music; volumes are kept after closing.
+- **The blender** has its sound ready, but nothing in the game runs a blender yet, so it never plays.
+
+### Changes from the spec
+
+- **Ralph's code meow, chirp and purr sit lower than Louie's,** so the two placeholders sound like two cats. The recordings replace both.
+- **A placeholder song** plays its loop for about a minute and a bit, then the quiet gap follows, as a real song would.
+- **The Settings bars** have a small speaker at their start that sets the bar to 0, since tapping a step can only set 1 to 10.
+
 ## Dec 7, 2026: Sarah's hair is copper in pictures (spec 012, People; Dev, people not switched on)
 
 ### What was built

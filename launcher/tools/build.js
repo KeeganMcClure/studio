@@ -55,6 +55,9 @@ function buildGame(g, outDir, channel) {
     // only the game page ships: dist/ also holds test screenshots and bot logs, which would
     // otherwise be downloaded onto the phone with every build
     fs.copyFileSync(path.join(src, 'dist', 'index.html'), path.join(outDir, 'index.html'));
+    // a game with sound files (Sarah's Sim, spec 013) ships its dist/sound/ beside the page
+    const snd = path.join(src, 'dist', 'sound');
+    if (fs.existsSync(snd)) fs.cpSync(snd, path.join(outDir, 'sound'), { recursive: true });
   } else {
     fs.writeFileSync(path.join(outDir, 'index.html'), bundle(path.join(src, 'index.html')));
   }
@@ -101,7 +104,9 @@ function main() {
   fs.writeFileSync(path.join(out, '.nojekyll'), '');
 
   // Everything on the site is kept on the phone, so every game plays offline.
-  const assets = ['./'].concat(listFiles(out).filter((f) => !f.startsWith('.') && f !== 'index.html')
+  // Sound files are left out of the first download (songs are megabytes each): the phone keeps each one the first time the
+  // game plays it (sw.js, other files from this build), so a song that has played once plays offline.
+  const assets = ['./'].concat(listFiles(out).filter((f) => !f.startsWith('.') && f !== 'index.html' && !/(^|\/)sound\//.test(f))
     .map((f) => f.replace(/(^|\/)index\.html$/, '$1')));
   const sw = fs.readFileSync(path.join(L, 'sw.js'), 'utf8')
     .replace('__BUILD__', build).replace('__ASSETS__', JSON.stringify(assets));
