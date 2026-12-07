@@ -444,6 +444,72 @@
     }
     SS.lastTop = dy + 2; return SS.lastTop;
   };
+  // ---------- action poses in pictures (Keegan's pick "B with recolor", Dec 6; spec 012 part D, People) ----------
+  // Each pose is one whole-figure picture per body (pose-<name>.<who>.map.<view>), recolored from what they wear by its part
+  // map: red the top, green the sleeves (the top's sleeve color on long sleeves, else skin), blue the bottoms, yellow the
+  // shoes (skin when barefoot), magenta the skin, cyan the hair; outlines and props stay as drawn. A dress is top and bottoms
+  // in the dress color, a skirt the bottoms in the skirt color. The hug and the kiss are one picture of the pair, Sarah on the
+  // left: each one's top and bottoms recolor (sarah-top, keegan-top, sarah-bottoms, keegan-bottoms); their skin, hair and
+  // shoes stay as drawn. Side pictures face right and flip like the code poses. Anything without a picture stays code
+  // (poses.js): standing up to snack, reading or stirring with her back to you, the phone, lying in bed under the covers.
+  function poseOf(o) {
+    var a = o.act, pose = o.pose || 'stand';
+    if (o.arms) return null;   // the phone and its glow stay code
+    if (a) {
+      if (a.kind === 'kneel') return ['pose-kneel', 'side'];
+      if (a.kind === 'type') return ['pose-type', 'side'];
+      if (a.kind === 'game') return ['pose-game', 'side'];
+      if (a.kind === 'eat') return pose === 'sit' ? ['pose-snack', 'side'] : null;
+      if (a.kind === 'hugFar' || a.kind === 'hugNear') return [a.blush ? 'pose-kiss' : 'pose-hug', 'side', 'pair'];
+      if (a.kind !== 'arms') return null;
+      var n = a.name || '';
+      if (/^read/.test(n)) return pose === 'sit' ? ['pose-read', 'side'] : null;
+      if (n === 'snackEat') return pose === 'sit' ? ['pose-snack', 'side'] : null;
+      if (/^paint/.test(n)) return ['pose-paint', 'side'];
+      if (n === 'stir') return ['pose-stir', 'front'];
+      if (n === 'gift') return ['pose-gift', 'front'];
+      if (/^bowl/.test(n)) return ['pose-bowl', 'side'];
+      if (/^litter/.test(n)) return ['pose-litter', 'side'];
+      return null;
+    }
+    if (pose === 'lie') return ['pose-sleep', 'side'];
+    if (pose === 'sit') { var mode = o.sit || ((o.seatH || 0) < 9 ? 'low' : 'front'); return mode === 'low' ? ['pose-sit-low', 'front'] : ['pose-sit', mode === 'back' ? 'back' : 'front']; }
+    return null;
+  }
+  function wearColors(G, who, D) {
+    var S = SS.SPR, L = SS.lookOf(G, who), skin = L && L.skin ? L.skin[1] : undefined, sl = S.sleeve(D), lw = S.legWear(D);
+    return { top: S.topRamp(D)[1], sleeves: sl.longS && !sl.bare ? sl.mid : skin, bottoms: lw.r[1], shoes: D.shoes ? D.shoes.r[1] : skin, skin: skin,
+      hair: personColors('hair', null, L, SS.hairColors(G, who)).hair };
+  }
+  SS.artPoseColors = wearColors;
+  function pairWear(G) { var s = SS.mapWear && SS.mapWear(G, 'sarah'), k = SS.mapWear && SS.mapWear(G, 'keegan'); return s && s.k && k && k.k ? { sarah: s, keegan: k } : null; }
+  // the hug and the kiss draw as one picture: on when both pictures are there and both are dressed from Style
+  SS.artPairOn = function () { var G = SS.G; return !!(A.any() && G && G.save && A.has('pose-hug', 'map.side') && A.has('pose-kiss', 'map.side') && pairWear(G)); };
+  SS.artMapPose = function (c, who, x, y, o) {
+    if (!A.any() || (who !== 'sarah' && who !== 'keegan')) return null;
+    var G = SS.G, D = o.look; if (!G || !G.save || !D || !D.k) return null;
+    var P = poseOf(o); if (!P) return null;
+    var id = P[0], view, colors, flip = !!o.flip, ax = x, ay = y;
+    if (P[2] === 'pair') {
+      if (!SS.artPairOn()) return null;
+      var a = o.act; if (a.kind === 'hugNear') { SS.lastTop = Math.round(y) - 40; return SS.lastTop; }   // drawn with the far one's picture
+      var W2 = pairWear(G), cs = wearColors(G, 'sarah', W2.sarah), ck = wearColors(G, 'keegan', W2.keegan);
+      var dx = (a.toX || 0) - (who === 'sarah' ? 3 : 4), nearX = x + (flip ? -dx : dx), sx = who === 'sarah' ? x : nearX, kx = who === 'sarah' ? nearX : x;
+      view = 'map.side'; colors = { 'sarah-top': cs.top, 'keegan-top': ck.top, 'sarah-bottoms': cs.bottoms, 'keegan-bottoms': ck.bottoms };
+      ax = (x + nearX) / 2; ay = y + 1; flip = sx > kx;
+    } else {
+      view = who + '.map.' + P[1]; if (!A.has(id, view)) return null;
+      colors = wearColors(G, who, D);
+      if (id === 'pose-sleep' && who === 'keegan') flip = !flip;   // his sleep picture lies head to the right; Sarah's, and the code's, head to the left
+      if (o.pose === 'sit') ay = y + (o.seatH || 0);   // the seat point: the picture stands on the floor under it
+    }
+    if (!A.has(id, view)) return null;
+    var an = A.anchor(id, view);
+    c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); c.ellipse(ax, ay, P[1] === 'side' && id === 'pose-sleep' ? 16 : 8, 3, 0, 0, 7); c.fill();
+    A.draw(c, id, view, Math.round(ax), Math.round(ay), { colors: colors, flip: flip });
+    SS.lastTop = Math.round(ay) - an[1] + 2;
+    return SS.lastTop;
+  };
   // the Style figure (SS.figure): faces 0 front, 1 side, 2 back, 3 side flipped (the caller flips face 3, as today).
   // Returns a canvas the size of the PixelLab figure (88 x 168) or null for code
   SS.artFigure = function (who, L, o, H, face) {

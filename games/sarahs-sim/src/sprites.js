@@ -483,13 +483,14 @@
   SS.SPR = { base: function (who, back, look, arms) { return base(who, back, look, arms); }, GEO: GEO, C: C, BODY: BODY, legWear: function (D) { return legWear(D); }, topRamp: function (D) { return topRamp(D); },
     sleeve: function (D) { var T = D.top, Dr = D.dress, Cc = D.coat, tk = Dr ? 'dress' : T ? T.kind : 'tee', topR = Dr || (T ? T.r : UNDER), coatArms = !!Cc && D.coatArms !== false;
       var longS = coatArms || (Dr ? D.dressSleeve === 'long' : (T ? T.sleeve === 'long' : false) || tk === 'flannel' || tk === 'hoodie'), bare = !coatArms && (Dr ? D.dressSleeve === 'none' : !!(T && T.sleeve === 'none'));
-      var sl = coatArms ? Cc : (tk === 'flannel' ? [T.p[1], T.p[1], T.p[2]] : !Dr && T && T.s ? T.s : topR); return { longS: longS, bare: bare, lit: bare ? C.sk[1] : sl[0], sh: bare ? C.sk[2] : sl[2] }; },
+      var sl = coatArms ? Cc : (tk === 'flannel' ? [T.p[1], T.p[1], T.p[2]] : !Dr && T && T.s ? T.s : topR); return { longS: longS, bare: bare, lit: bare ? C.sk[1] : sl[0], sh: bare ? C.sk[2] : sl[2], mid: bare ? C.sk[1] : sl[1] }; },
     frontSit: function (who, look, arms) { return frontSit(who, look, arms); }, backSit: function (who, look) { return backSit(who, look); }, canvas: function (w, h) { return canvas(w, h); } };
   SS.sitImg = function (who, mode, look, arms) { return mode === 'back' ? backSit(who, look) : mode === 'low' ? lowSit(who, look, arms) : frontSit(who, look, arms); };
   SS.person = function (c, who, x, y, o) {
     o = o || {};
     if (SS.NEIGHBOR_INFO && SS.NEIGHBOR_INFO[who]) { SS.neighbor(c, who, x, y, o); return; }   // the neighbors (neighbors.js)
     if (!o.act || o.act.kind === 'eat') { var at = SS.artMapPerson(c, who, x, y, o); if (at !== null) return at; }   // PixelLab layers (spec 012), when every layer has a picture
+    if (SS.artMapPose) { var pa = SS.artMapPose(c, who, x, y, o); if (pa !== null) return pa; }   // an action pose picture (B with recolor), when it has one
     if (o.act && o.act.kind !== 'eat' && SS.poseImg) { // an action pose (poses.js): kneel, or one of the hugging pair
       var pi = SS.poseImg(who, o.look, o.act);
       if (pi) {

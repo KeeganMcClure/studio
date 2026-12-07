@@ -398,6 +398,41 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('fallback: a piece taken out of the list draws in code with no error', bad.concat(errors));
     await ctx.close();
   }
+  // ---------- 4b. action poses in pictures (Keegan's pick "B with recolor", Dec 6), delivered, not switched on: ?art=all ----------
+  // every action and sitting pose draws from its picture for both of them, in the outfit's colors (the top's color is in the
+  // picture), the hug and the kiss as one picture of the pair; switched off, the code poses draw as before
+  {
+    const { ctx, page, errors } = await open('?art=all');
+    const bad = await page.evaluate(async () => {
+      await (window.StudioArt && StudioArt.ready);
+      const G = SSG, out = []; G.confirm = null; G.openMode('sandbox');
+      if (!StudioArt.ids('pose').length) return out;
+      const cases = { 'sit': { pose: 'sit', seatH: 12, sit: 'front' }, 'sit back': { pose: 'sit', seatH: 12, sit: 'back', back: true }, 'sit low': { pose: 'sit', seatH: 3, sit: 'low' },
+        kneel: { act: { kind: 'kneel' } }, read: { pose: 'sit', seatH: 12, act: { kind: 'arms', name: 'read' } }, eat: { pose: 'sit', seatH: 12, act: { kind: 'eat' } },
+        paint: { act: { kind: 'arms', name: 'paint' } }, stir: { act: { kind: 'arms', name: 'stir' } }, gift: { act: { kind: 'arms', name: 'gift' } }, bowl: { act: { kind: 'arms', name: 'bowl' } },
+        litter: { act: { kind: 'arms', name: 'litter' } }, type: { pose: 'sit', seatH: 12, act: { kind: 'type' } }, game: { pose: 'sit', seatH: 12, act: { kind: 'game' } }, sleep: { pose: 'lie' },
+        hug: { act: { kind: 'hugFar', toX: 15 } }, kiss: { act: { kind: 'hugFar', toX: 15, blush: true } } };
+      ['sarah', 'keegan'].forEach(who => Object.keys(cases).forEach(name => {
+        const cv = document.createElement('canvas'); cv.width = 90; cv.height = 70; const c = cv.getContext('2d');
+        const o = Object.assign({ look: SS.mapWear(G, who), t: 0 }, JSON.parse(JSON.stringify(cases[name])));
+        if (SS.artMapPose(c, who, 45, 50, o) === null) { out.push(who + ' ' + name + ': no picture, draws in code'); return; }
+        // the same pose in another top color draws differently: the top follows the outfit
+        const L2 = JSON.parse(JSON.stringify(o.look)), blue = ['#8fb8ff', '#3a6ee0', '#2a4fa8', '#1b2f66'];
+        ['coat', 'dress'].forEach(k => { if (L2[k]) L2[k] = blue; }); if (L2.top) L2.top.r = blue; if (!L2.top && !L2.coat && !L2.dress) L2.top = { kind: 'tee', r: blue };
+        const keep = SS.mapWear, cv2 = document.createElement('canvas'); cv2.width = 90; cv2.height = 70;
+        if (name === 'hug' || name === 'kiss') SS.mapWear = (g, w) => w === who ? L2 : keep(g, w);
+        SS.artMapPose(cv2.getContext('2d'), who, 45, 50, Object.assign({}, o, { look: L2 })); SS.mapWear = keep;
+        if (cv.toDataURL() === cv2.toDataURL()) out.push(who + ' ' + name + ': the top does not follow the outfit\'s color');
+      }));
+      if (!SS.artPairOn()) out.push('the hug and kiss pair picture is not on');
+      return out;
+    });
+    const off = await (async () => { const o2 = await open(''); const r = await o2.page.evaluate(() => { const c = document.createElement('canvas').getContext('2d'); return SS.artMapPose(c, 'sarah', 40, 40, { look: SS.mapWear(SSG, 'sarah'), pose: 'sit', seatH: 12 }) === null && !SS.artPairOn(); }); await o2.ctx.close(); return r; })();
+    if (!off) bad.push('the pose pictures draw with them switched off');
+    report('delivered, not switched on yet: action poses in pictures, both of them, recolored from the outfit; the hug and kiss as one picture; code when off', bad.concat(errors));
+    await ctx.close();
+  }
+
 
   // ---------- 5. old saves in both art modes ----------
   {
