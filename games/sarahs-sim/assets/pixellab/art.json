@@ -17206,7 +17206,7 @@
       ]
     },
     "note": "A visitor hairstyle from Keegan's photos (drawn on the man body).",
-    "approved": null,
+    "approved": "2026-12-07",
     "drawnOn": "man"
   },
   "green-swirl-kimono": {
@@ -17249,7 +17249,7 @@
       ]
     },
     "note": "A visitor outfit piece from Keegan's photos; not in the wardrobe list.",
-    "approved": null
+    "approved": "2026-12-07"
   },
   "black-slim-jeans": {
     "kind": "cloth",
@@ -17291,7 +17291,7 @@
       ]
     },
     "note": "A visitor outfit piece from Keegan's photos; not in the wardrobe list.",
-    "approved": null
+    "approved": "2026-12-07"
   },
   "black-canvas-sneakers": {
     "kind": "cloth",
@@ -17333,6 +17333,6 @@
       ]
     },
     "note": "A visitor outfit piece from Keegan's photos; not in the wardrobe list.",
-    "approved": null
+    "approved": "2026-12-07"
   }
 }
