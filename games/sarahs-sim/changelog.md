@@ -2,6 +2,38 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 7, 2026: a real friend's story and the Curiosity cabinet (spec 008 part D; Dev)
+
+### What was built
+
+- **Story rows for real people** (`people.js`):
+  - A real person's private row can carry a four-visit story (`story`, `set`, `thanks`). It plays like a neighbor's: four visits, each a short chat and one story gig, in order.
+  - Every story gig is a room gig that pays 250 in Life and nothing in Sandbox. Visit 4 is the bigger room at their place across town, not a home on the block, so no home opens on the street.
+- **Their set unlocks in two steps:** one piece when visit 2's gig is handed in, and the rest when visit 4's is. The rest comes with a short thank-you (their private line) after the coins.
+- **Pacing** (Claude default from the spec):
+  - Their first knock comes on day 8 of Life, once all four neighbors have met her.
+  - Their story visits share the one-story-visit-a-day rule with the neighbors.
+  - After the story they drop by like any real person.
+- **The moment:** finishing their story counts for "First friend's story finished". It doesn't count for the neighbor-home moments or for "Every neighbor's story finished".
+- **The Curiosity cabinet set** (`curio.js`), four ordinary catalog pieces, drawn in code:
+  - a curio cabinet of specimen jars, a shell, a crystal and a little skull;
+  - a reading table under a fringed star cloth, with a card spread and a deck;
+  - a brass microscope (tabletop decor);
+  - a moon-and-stars wall hanging.
+  - Each has 4 or 5 colors, and their props switch off like the other sets.
+- **The placeholder:** `private.example.js` has one dummy story friend with a dummy four-step story, so the checks can play it. The real friend's row stays in Keegan's private files and goes in at the final build.
+- **New check** (spec 008 D in `tools/check.js`): the placeholder friend knocks only from day 8, once the neighbors have met her; four story gigs at 250 each; visit 4 is a bigger room and no home; the cabinet alone at visit 2, the whole set at visit 4; the moment; then ordinary visits.
+
+### What's left
+
+- The real friend's row (Keegan's private files, at the final build).
+- The friend's figure: for now it's drawn in code from their Creator look, like every real person. It moves to the people pictures (#461's layers) when people switch on.
+
+### Changes from the spec
+
+- No mockup exists for the Curiosity cabinet (only `sets-v1`), so the four pieces are a Claude draft in the sets-v1 style. They can be redrawn or turned into PixelLab art if Keegan wants.
+- A save from before this update starts counting "day 8" from the first day she plays Life after the update.
+
 ## Dec 7, 2026: people coverage, the code extras and the ring lamp (spec 012 part G; Dev)
 
 Getting the people pictures ready to switch on. They stay off until the new picture heads land (Job 3, on hold), so nothing changes on the phone yet except the ring lamp.

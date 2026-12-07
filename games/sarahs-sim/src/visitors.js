@@ -63,7 +63,8 @@
       }, [.4, 30]);
     } });
   // a set's pieces wait until they're unlocked (Life); Sandbox has every piece (spec 008, part B)
-  SS.setLocked = function (G, d) { if (!d.set || G.mode === 'sandbox') return false; var v = (G.save.visit || {})[d.set] || {}; return (v.unlocked || []).indexOf(d.id) < 0; };
+  SS.setLocked = function (G, d) { if (!d.set || G.mode === 'sandbox') return false; var v = (G.save.visit || {})[(SS.SET_OWNER || {})[d.set] || d.set] || {};   // a friend's set belongs to their private row (people.js)
+    return (v.unlocked || []).indexOf(d.id) < 0; };
 
   // ---------- who visits, and what they say (Claude draft beats from the bible's The block) ----------
   var CAST = SS.VISITORS = {
@@ -112,6 +113,10 @@
     // One story visit a day in all; after their stories they drop by now and then with an ordinary gig
     var order = SS.STORY_ORDER || ['dot'], S = G.save, open = [];
     for (var i = 0; i < order.length; i++) { var k = order[i]; if (i > 0 && V(G, order[i - 1]).step < 1 && !V(G, k).step) break; open.push(k); }
+    // a real friend's story (part D): from day 8 of Life, once all four neighbors have met her (Claude default)
+    if (!S.lifeFirst) S.lifeFirst = today();
+    var day8 = (SS.now() - new Date(S.lifeFirst)) >= 7 * 864e5 - 36e5, met = order.every(function (k) { var v = V(G, k); return v.step > 0 || v.pts > 0; });
+    if (day8 && met && SS.storyFriends) SS.storyFriends().forEach(function (k) { if (V(G, k).step < CAST[k].story.length) open.push(k); });
     var free = open.filter(function (k) { var v = V(G, k); return v.last !== today() && v.wait !== today(); });
     var story = free.filter(function (k) { return V(G, k).step < CAST[k].story.length; }).sort(function (a, b) { return V(G, a).step - V(G, b).step; });
     if (story.length && S.storyDay !== today()) return story[0];
@@ -140,7 +145,7 @@
       lines = []; for (var i = 0; i < 2; i++) { var l = left.splice(Math.floor(Math.random() * left.length), 1)[0]; lines.push(l); v.said.push(l); }
       lines.push(who === 'dot' ? 'Have you got time for a little job, dear?' : 'Have you got time for a little job?');
     }
-    v.last = today(); if (story) G.save.storyDay = today(); if (story && v.step === 3 && v.home !== 'done') v.home = 'open';   // visit 4's ask opens their home (part C) grow(G, who, 1); G.changed(true);
+    v.last = today(); if (story) G.save.storyDay = today(); if (story && v.step === 3 && v.home !== 'done' && !CAST[who].real) v.home = 'open';   // visit 4's ask opens their home (part C) grow(G, who, 1); G.changed(true);
     G.bubble = null; G.meters = null;
     G.menu = { kind: 'visit', who: who, lines: wrapAll(lines), i: 0, story: !!story, cur: 0, ask: story ? story.ask : null };
   };
@@ -168,7 +173,11 @@
     if (o.story !== v.step) return;
     v.step++;
     (st.unlock || []).forEach(function (id) { if (v.unlocked.indexOf(id) < 0) { v.unlocked.push(id); SS.markNew(G, id); } });
-    if (st.unlock && G.mode === 'life') setTimeout(function () { G.toast('NEW IN YOUR CATALOG', 2600, st.unlock.map(function (id) { return SS.DEF[id].name; }).join(', ') + ', from ' + nm(who) + (who === 'dot' ? '\'s florist set.' : '.')); }, 2300);
+    // a friend's story ends with a thank-you, after the coins (part D)
+    var later = st.thanks !== undefined ? 2400 : 0;
+    if (later) setTimeout(function () { G.toast('A THANK-YOU', 2200, st.thanks || nm(who) + ' sent a thank-you: the rest of their set, for your catalog.'); }, 2300);
+    if (st.unlock && G.mode === 'life') setTimeout(function () { G.toast('NEW IN YOUR CATALOG', 2600, st.unlock.map(function (id) { return SS.DEF[id].name; }).join(', ') + ', from ' + nm(who) + (who === 'dot' ? '\'s florist set.' : '.')); }, 2300 + later);
+    if (CAST[who].storyFriend && v.step >= CAST[who].story.length) SS.moment(G, 'story');   // a friend's story counts for this one only
     if (o.home) { v.home = 'done'; SS.moment(G, 'neighbor-redone'); SS.moment(G, 'story'); if ((SS.STORY_ORDER || Object.keys(CAST)).every(function (k) { return V(G, k).home === 'done'; })) SS.moment(G, 'all-stories'); }
     G.changed(true);
   };
