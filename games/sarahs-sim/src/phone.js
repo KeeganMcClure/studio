@@ -88,6 +88,7 @@
     G.hunt = null; G.charging = true;
     G.people.sarah.bubble = { icon: '!', until: performance.now() + 1500 };
     G.toast('FOUND IT!', 1800, 'It was ' + h.where + '. Her phone is charging.');
+    if (SS.TG && SS.TG.charged) SS.TG.charged(G);   // a together touch after it (touches.js)
     G.changed(true);
     return true;
   };

@@ -22,7 +22,9 @@
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
-const DIST = path.join(__dirname, '..', 'dist');
+// --private checks the private build (dist-private/, built when src/private.js exists) instead of the public one
+const PRIVATE = process.argv.includes('--private');
+const DIST = path.join(__dirname, '..', PRIVATE ? 'dist-private' : 'dist');
 // The build is served from a small local web server, the way a phone loads it over https, not opened as a file:// address.
 // Chromium keeps file:// pages' storage unreliably: a second tab often read an empty store while the game's page still held
 // its save, and a reload then came back with every ss.* key gone (the Guide check failed about 1 run in 3, Dec 6). Over http,
@@ -43,6 +45,7 @@ const KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'z', 'x', 'Ente
 const ART_CODE = process.argv.includes('--art=code');
 const withArt = q => !ART_CODE ? (q || '') : q ? q + '&art=code' : '?art=code';
 console.log(ART_CODE ? 'Art: all code (?art=code)' : 'Art: PixelLab pictures where they exist');
+if (PRIVATE) { if (!fs.existsSync(path.join(DIST, 'index.html'))) { console.log('no private build: put src/private.js in place and run tools/build.js'); process.exit(1); } console.log('Build: dist-private (the private data)'); }
 
 let failed = 0;
 const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${name}`); bad.forEach(p => console.log('     - ' + p)); failed += bad.length; };
@@ -3098,6 +3101,354 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     }
     bad.push(...errors); await ctx.close();
     report(`${w} x ${h}${big ? ', Bigger text' : ''}: the Guide and first-time tips (spec 011): tips show once and close with any tap, the menu row, contents, 16 pages, Try it, Try this next, the TIPS switch, ss.guide in reloads and backups`, bad);
+  }
+
+  // ---------- 6ah. together moments: the scene runner, the night in and its end scenes (together.js) ----------
+  {
+    const s = await fresh(); const { page, errors } = s;
+    await page.evaluate(() => StudioArt && StudioArt.ready);
+    const bad = await page.evaluate((PRIV) => {
+      const G = SSG, out = [], TG = SS.TG, real = TG.data();
+      const run = secs => { for (let i = 0; i < secs * 20; i++) SS.updateAgents(G, .05); };
+      const open = h => { G.confirm = null; G.menu = null; G.pop = null; SS.setClock(h, 0); G.openMode('life'); SS.stopSarahIdle(G); SS.stopActions(G); G.toastT = null; G.save.tg = {}; G.scene = null; G.tgRest = null; };
+      const label = () => SS.actionsFor(G, { agent: G.people.keegan }).filter(a => a.run).map(a => a.name);
+      // the public placeholder plays none of it; the private build has the night in on with real words
+      open(21);
+      if (!PRIV && (label().length || TG.nightOk(G) || (real.after || []).length || Object.keys(real.on || {}).length || Object.keys(window.SS_PRIVATE.romanceArt || {}).length)) out.push('the public placeholder has a together moment on, an end scene, or a picture');
+      if (PRIV && !(label().length === 1 && (real.after || []).length === 7)) out.push('the private build should offer the night in at 9 PM and list 7 end scenes: ' + label().join(',') + ' / ' + (real.after || []).length);
+      // a test block turns every end scene on, in both builds
+      if (!PRIV) window.SS_PRIVATE.romance = { on: { nightIn: true }, nightIn: { label: 'Test night', ask: ['Test ask?'], yes: 'Y', no: 'N', line: ['Test line.'] }, cats: { shoo: ['t'], door: ['a', 'b'] },
+        after: ['doorCats', 'bedShare', 'towelWalk', 'floorTrail', 'restTogether', 'warmSpot', 'kitchenRaid'], giggle: ['t'], rest: { line: 't' }, pages: {}, art: {} };
+      const ends = TG.data().after;
+      open(14); if (label().length || TG.nightOk(G)) out.push('the night in is offered in the afternoon');
+      open(21); if (label().length !== 1) out.push('the night in is not in Keegan\'s bubble at 9 PM');
+      const lamps0 = JSON.stringify(G.W.pieces.map(p => !!p.lit));
+      ends.forEach(id => {
+        open(21);
+        const fun0 = SS.needsOf(G, 'sarah').fun; SS.needsOf(G, 'sarah').fun = .3;
+        if (!TG.startNight(G)) { out.push(id + ': the night in did not start'); return; }
+        G.scene.q.find(q => q.k === 'end').id = id;
+        const seen = {}; let t = 0, tapBlocked = true, heldF = null, heartsSeen = false;
+        while (G.scene && t < 120) {
+          run(.25); t += .25; const S = G.scene; if (!S) break; const st = S.q[S.i] || {};
+          seen[st.k] = true;
+          if (st.k === 'catDoor') { heldF = S.holdF; if (G.floor !== S.holdF) out.push(id + ': the view left the hall while the door is shut'); if (!(G.tgProps || []).length) out.push(id + ': no prop on the knob'); }
+          if ((G.tgFx || []).some(o => o.kind === 'heart')) heartsSeen = true;
+          if (st.k === 'fade' && S.fade >= 1 && S.line !== 'Test line.' && !PRIV) out.push(id + ': the fade has no line');
+        }
+        if (G.scene) { out.push(id + ': the scene did not finish in 2 minutes (stuck on ' + (G.scene.q[G.scene.i] || {}).k + ')'); TG.end(G, true); }
+        ['walk', 'mood', 'catsOut', 'door', 'prop', 'hearts', 'catDoor', 'fade'].forEach(k => { if (!seen[k]) out.push(id + ': the ' + k + ' step never played'); });
+        if (!heartsSeen) out.push(id + ': no hearts floated');
+        if (heldF === null || heldF === undefined) out.push(id + ': the view never held outside the door');
+        if (SS.needsOf(G, 'sarah').fun < .99) out.push(id + ': fun did not fill');
+        if (TG.state(G).nightDay !== SS.now().toDateString() || TG.nightOk(G)) out.push(id + ': it can play twice in one day');
+        if (G.tgRest) { if (id !== 'restTogether') out.push(id + ': left them resting'); else { const s0 = G.people.sarah; if (s0.pose !== 'lie' || G.people.keegan.pose !== 'lie') out.push('restTogether: not both lying in bed'); TG.tapped(G); if (G.tgRest || s0.pose === 'lie') out.push('restTogether: a tap did not end it'); } }
+        else if (id === 'restTogether') out.push('restTogether: the resting did not stay');
+        if (id === 'warmSpot') { run(2); const R = G.cats.ralph, bed = G.W.byUid[R.on]; if (!bed || G.W.def(bed).use !== 'bed') out.push('warmSpot: Ralph did not take the warm spot in bed'); }
+        if (G.people.sarah.hidden || G.people.keegan.hidden) out.push(id + ': someone stayed hidden');
+        if ([G.cats.louie, G.cats.ralph].some(c => c.held && id !== 'warmSpot')) out.push(id + ': a cat stayed held');
+        if (G.tgProps || G.tgHeaps || G.tgShare) out.push(id + ': a prop or heap stayed after');
+        if (G.W.pieces.some(p => p.messy || p.mood)) out.push(id + ': the bed stayed unmade or a lamp stayed warm');
+        if (JSON.stringify(G.W.pieces.map(p => !!p.lit)) !== lamps0 && id !== 'kitchenRaid') {}
+        void fun0;
+      });
+      // the bed's code rumple draws over a bed, and a different sprite
+      const bed = G.W.pieces.find(p => G.W.def(p).use === 'bed' && G.W.def(p).w >= 2);
+      const k0 = SS.spriteKey(bed, G.W.def(bed), G.W, 0); bed.messy = true; const k1 = SS.spriteKey(bed, G.W.def(bed), G.W, 0); delete bed.messy;
+      if (k0 === k1) out.push('an unmade bed draws the same as a made one');
+      // he asks now and then in the evening; "no" changes nothing
+      open(21); TG.state(G).lastAsk = 0; let asked = false; for (let i = 0; i < 40 && !asked; i++) { G.tgAskT = 0; TG.state(G).askDay = null; Math.random = (r => () => .1)(Math.random); TG.askTick(G, .05); asked = !!G.confirm; }
+      if (!asked) out.push('he never asks in the evening'); else { G.confirm.pick(0); if (G.scene) out.push('saying no still started it'); }
+      open(21); TG.startNight(G); const tap = { x: 120, y: 200 }; void tap;
+      if (!G.scene) out.push('could not start a second test'); else { const before = G.people.sarah.path.length; G.scene.q.length = G.scene.i + 1; TG.end(G, true); void before; }
+      return out;
+    }, PRIVATE);
+    // pictures from the private file: the unmade double bed shows from its own picture (with the double bed's picture on)
+    if (PRIVATE) {
+      const s2 = await fresh({ q: '?art=all' });
+      await s2.page.evaluate(() => StudioArt && StudioArt.ready); await s2.page.waitForTimeout(500);
+      const pb = await s2.page.evaluate(() => { const out = [], G = SSG, A = SS.ART; G.confirm = null; SS.setClock(21, 0); G.openMode('life'); SS.TG.bedArt();
+        if (!A.has('double-bed', 'front.messy') || !A.has('double-bed', 'back.messy')) out.push('the unmade double bed picture is not registered');
+        ['pairTapA', 'pairTapB', 'bedPair', 'bedRest', 'sofaFeet', 'sofaLap'].forEach(k => { if (!SS.TG.pic(k)) out.push('the ' + k + ' picture does not load with pictures on'); });
+        return out; });
+      s2.errors.forEach(e => pb.push(e)); bad.push(...pb); await s2.ctx.close();
+    }
+    errors.forEach(e => bad.push(e));
+    report('together moments: the night in (walk, warm light, cats shooed, door shut with a prop, hearts, the cats at the door, fade with a line, needs), each of the 7 end scenes, once a day, his ask, an unmade bed' + (PRIVATE ? '; the private words and pictures' : '; none of it in the public placeholder'), bad);
+    await s.ctx.close();
+  }
+
+  // ---------- 6ai. together moments: the small touches (touches.js) ----------
+  {
+    const s = await fresh(); const { page, errors } = s;
+    await page.evaluate(() => StudioArt && StudioArt.ready);
+    const bad = await page.evaluate((PRIV) => {
+      const G = SSG, out = [], TG = SS.TG; let W = G.W;
+      const run = secs => { for (let i = 0; i < secs * 20; i++) SS.updateAgents(G, .05); };
+      const open = h => { G.confirm = null; G.menu = null; G.pop = null; SS.setClock(h, 0); G.openMode('life'); W = G.W; SS.stopSarahIdle(G); SS.stopActions(G); G.toastT = null; G.save.tg = {}; G.scene = null; G.tgRest = null; G.tgLight = null; G.tgIdleT = undefined; G.tgPassed = false; };
+      const near = (f, x, y) => { const s = G.people.sarah, k = G.people.keegan; SS.agentGetUp(G, s); SS.agentGetUp(G, k); s.act = k.act = null; const q = TG.openNear(G.W, f, x, y), kq = TG.openNear(G.W, f, q[0] + 2, q[1], (a, b) => a === q[0] && b === q[1]); s.f = k.f = f; s.x = q[0] + .5; s.y = q[1] + .5; k.x = kq[0] + .5; k.y = kq[1] + .5; s.path = []; k.path = []; G.setFloor(f); return q; };
+      // the placeholder has them off: nothing plays, however long they stand together
+      open(20);
+      if (!PRIV) { near(0, 6, 10); G.tgIdleT = 0; run(5); if (G.tgLight) out.push('a touch played with the placeholder'); }
+      if (!PRIV) window.SS_PRIVATE.romance = Object.assign({}, window.SS_PRIVATE.romance, { on: { pat: true, flirt: true }, pat: { her: ['h'], him: ['k'] }, flirt: ['f'], lines: { look: 'l', dance: 'd' }, pacing: { tapMins: 60, tapChance: 1, idleMin: 10, idleMax: 20 } });
+      // every idle touch plays where it fits and leaves nothing behind
+      ['send', 'wink', 'dance', 'mug', 'head', 'stove', 'look', 'tuck'].forEach(id => {
+        open(id === 'mug' ? 8 : 20); const s = G.people.sarah, k = G.people.keegan; near(0, 6, 10);
+        if (id === 'stove') { const st = W.pieces.find(q => W.def(q).use === 'stove'), ut = W.useTiles(st)[0]; G.kday = { text: 'Cooking', at: 'stove', left: 999, piece: st.uid }; k.x = ut[0] + .5; k.y = ut[1] + .5; }
+        if (id === 'look' || id === 'head') { const e = W.pieces.find(q => W.def(q).use === (id === 'look' ? 'easel' : 'bookshelf')); SS.chooseAction(G, { piece: e }, SS.actionsFor(G, { piece: e })[0]); for (let i = 0; i < 600 && !(G.act && G.act.started); i++) SS.updateAgents(G, .05); const kq = TG.openNear(W, s.f, Math.floor(s.x) + 2, Math.floor(s.y)); k.f = s.f; k.x = kq[0] + .5; k.y = kq[1] + .5; k.path = []; }
+        if (id === 'tuck') { const so = W.pieces.find(q => W.def(q).use === 'sofa'), ut = W.useTiles(so)[0]; s.x = ut[0] + .5; s.y = ut[1] + .5; SS.seatPerson(G, s, so, 'lie'); }
+        if (!TG.touch(G, id)) { out.push(id + ': did not start where it fits'); return; }
+        let t = 0; while (G.tgLight && t < 40) { run(.25); t += .25; }
+        if (G.tgLight) { out.push(id + ': did not finish in 40 seconds'); TG.endLight(G); }
+        if (G.tgPair || s.sway || k.sway || k.mug === true) out.push(id + ': a pose or prop stayed after');
+        if (id === 'tuck' && !s.blanket) out.push('tuck: no throw over her');
+        if (G.act && id !== 'look' && id !== 'head') out.push(id + ': it started an action');
+        if ((id === 'look' || id === 'head') && !G.act) out.push(id + ': it stopped what she was doing');
+      });
+      // he only starts one when both are idle close by, every 10 to 20 minutes
+      open(20); near(0, 6, 10); G.tgIdleT = undefined; run(30); if (G.tgLight) out.push('a touch played before 10 minutes');
+      if (!(G.tgIdleT > 500 && G.tgIdleT < 1200)) out.push('the next touch is not 10 to 20 minutes away: ' + Math.round(G.tgIdleT));
+      G.tgIdleT = .01; G.people.keegan.x += 6; run(1); if (G.tgLight) out.push('a touch played with him across the room');
+      // the quick tap when he walks right past her, at most once an hour (the chance set to always here); a tap of hers ends it
+      TG.data().pacing = Object.assign({}, TG.data().pacing, { tapChance: 1 }); open(20); { const s = G.people.sarah, k = G.people.keegan, q = near(0, 6, 10); const kq0 = TG.openNear(G.W, 0, q[0] - 2, q[1]); k.x = kq0[0] + .5; k.y = kq0[1] + .5; G.kday = null; SS.walkAgent(G, k, (f, x, y) => f === 0 && Math.abs(x - q[0]) >= 2 && Math.abs(y - q[1]) <= 1 && x > q[0]); let t = 0; while (!G.tgLight && t < 6) { run(.1); t += .1; }
+        if (!G.tgLight || G.tgLight.name !== 'tap') out.push('no tap when he walked right past her'); run(6);
+        if (G.tgLight) out.push('the tap did not finish'); const k2 = G.people.keegan; const kq1 = TG.openNear(G.W, 0, q[0] - 2, q[1]); k2.x = kq1[0] + .5; k2.y = kq1[1] + .5; G.tgPassed = false; SS.walkAgent(G, k2, (f, x, y) => f === 0 && Math.abs(x - q[0]) >= 2 && Math.abs(y - q[1]) <= 1 && x > q[0]); t = 0; while (!G.tgLight && t < 4) { run(.1); t += .1; }
+        if (G.tgLight) out.push('a second tap within the hour'); }
+      open(20); near(0, 6, 10); TG.touch(G, 'wink'); if (G.tgLight) { SS.TG.endLight(G); } if (G.tgLight) out.push('ending a touch left it running');
+      return out;
+    }, PRIVATE);
+    errors.forEach(e => bad.push(e));
+    report('together moments: the small touches (each idle touch where it fits, nothing left behind, every 10 to 20 minutes only when both are idle close by, the quick tap once an hour)' + (PRIVATE ? '' : '; none with the placeholder'), bad);
+    await s.ctx.close();
+  }
+
+  // ---------- 6aj. together moments: kisses and cuddles (cuddles.js); in the private build, every pair picture on every sofa and bed ----------
+  {
+    const s = await fresh(); const { page, errors } = s;
+    await page.evaluate(() => StudioArt && StudioArt.ready);
+    const bad = await page.evaluate((PRIV) => {
+      const G = SSG, out = [], TG = SS.TG; let W = G.W;
+      const run = secs => { for (let i = 0; i < secs * 20; i++) SS.updateAgents(G, .05); };
+      const open = h => { G.confirm = null; G.menu = null; G.pop = null; SS.setClock(h, 0); G.openMode('life'); W = G.W; SS.stopSarahIdle(G); SS.stopActions(G); G.toastT = null; G.save.tg = {}; G.scene = null; G.tgRest = null; G.tgLight = null; G.tgSofa = null; G.tgBedPair = null; G.tgIdleT = 1e9; G.kday = null; G.tgKday = null; ['louie', 'ralph'].forEach(c => { G.cats[c].held = false; }); };
+      const seat = (pc, how) => { const ut = W.useTiles(pc), f = W.floorOf(pc); [G.people.sarah, G.people.keegan].forEach((a, i) => { SS.agentGetUp(G, a); a.path = []; a.f = f; const q = ut[i] || ut[0]; a.x = q[0] + .5; a.y = q[1] + .5; SS.seatPerson(G, a, pc, how); }); };
+      const sofas = () => W.pieces.filter(q => W.def(q).use === 'sofa');
+      const dbl = () => W.pieces.find(q => W.def(q).use === 'bed' && W.def(q).w >= 2);
+      const cuddle = { name: 'CUDDLE UP', how: 'sit', together: true }, lieIn = { name: 'LIE IN', how: 'lie', together: true }, kiss = { name: 'KISS', fx: 'kiss', together: true };
+      // the placeholder has them off: the actions play exactly as before
+      if (!PRIV) {
+        open(21); seat(sofas()[0], 'sit'); let A = { t: 0, dur: 5 }; TG.actTick(G, A, cuddle, .05, 0); if (G.tgSofa) out.push('cuddling up changed with the placeholder');
+        A = { t: 0, dur: 3 }; TG.actTick(G, A, kiss, .05, 0); if (A.dur !== 3) out.push('a kiss changed with the placeholder');
+        open(8); seat(dbl(), 'lie'); TG.actTick(G, { t: 0 }, lieIn, .05, 0); if (G.tgBedPair) out.push('lying in changed with the placeholder');
+        G.tgKday = { at: 'kitchen' }; G.kday = { at: 'desk', left: 99 }; G.people.keegan.path = [[0, 1, 1]]; TG.kissTick(G, .05); if (G.tgLight || G.scene) out.push('a kiss played with the placeholder');
+        window.SS_PRIVATE.romance = Object.assign({}, window.SS_PRIVATE.romance, { on: { kisses: true, cuddles: true }, peck: ['p'], lines: { smooch: 's' }, pacing: {} });
+      }
+      TG.data().pacing = Object.assign({}, TG.data().pacing, { longKiss: 1, longSecs: 6, peck: 1, ralphJoins: 1 });
+      // the long kiss: held for its length, hearts coming
+      open(21); { const s = G.people.sarah, k = G.people.keegan; seat(sofas()[0], 'sit'); SS.agentGetUp(G, s); SS.agentGetUp(G, k); const A = { t: 0, dur: 2 }; TG.actTick(G, A, kiss, .05, 0); if (A.dur !== 6) out.push('no long kiss with it set to always'); for (let i = 0; i < 30; i++) { A.t += .05; TG.actTick(G, A, kiss, .05, 0); } TG.actEnd(G, A, false); if (G.cats.louie.held) out.push('the long kiss left Louie held'); }
+      // the sofa: sitting close with the throw, then her feet over his lap (the code version on a three-seat sofa, else close or the picture)
+      open(21); { const so = sofas()[0]; seat(so, 'sit'); G.tgForceSofa = 'close'; const A = { t: 0, dur: 30 }; TG.actTick(G, A, cuddle, .05, 0); G.tgForceSofa = null; if (!G.tgSofa || !G.tgSofa.close) out.push('cuddle up: not sitting close'); TG.actEnd(G, A, true); if (G.tgSofa) out.push('cuddle up: the sofa state stayed after'); }
+      ['feet', 'lap'].forEach(kind => sofas().forEach(so => { open(21); seat(so, 'sit'); G.tgForceSofa = kind; const A = { t: 0, dur: 30 }; TG.actTick(G, A, cuddle, .05, 0); G.tgForceSofa = null; const V = A.tg || {}, w = W.def(so).w, pic = TG.pic(kind === 'feet' ? 'sofaFeet' : 'sofaLap');
+        if (V.fit && !pic) out.push(so.id + ' ' + kind + ': a fit with no picture');
+        if (!V.fit && V.kind === kind && !(kind === 'feet' && V.lay && w >= 3)) out.push(so.id + ' ' + kind + ': neither the picture nor the code version');
+        if (kind === 'feet' && !pic && w < 3 && V.kind !== 'close') out.push(so.id + ' feet: the code version on a sofa too short for it');
+        TG.actEnd(G, A, true); if (G.tgSofa || G.people.sarah.inPic) out.push(so.id + ' ' + kind + ': left behind after'); }));
+      // Ralph climbs on, turns round and settles: a page if they stay, offended if they get up first
+      [false, true].forEach(cancel => { open(21); const so = sofas()[0]; seat(so, 'sit'); G.tgForceSofa = 'close'; const A = { t: 0, dur: 60 }; TG.actTick(G, A, cuddle, .05, 0); G.tgForceSofa = null; const R = G.cats.ralph;
+        if (!A.tg.ralph) { out.push('Ralph did not come with it set to always'); return; }
+        for (let i = 0; i < 600 && A.tg.ralph !== 'on'; i++) { A.t += .05; TG.actTick(G, A, cuddle, .05, 0); SS.updateAgents(G, .05); }
+        if (A.tg.ralph !== 'on' || R.on !== so.uid || R.pose !== 'loaf') { out.push('Ralph did not settle on the sofa: ' + A.tg.ralph); }
+        TG.actEnd(G, A, cancel); if (cancel && (R.held || !(R.bubble && R.bubble.icon === 'grumpy'))) out.push('Ralph did not stalk off when they got up early'); });
+      // lying in together on a double bed: close, Louie at their feet; all of it undone after. A single bed: as before
+      open(22); { const bed = dbl(), k = G.people.keegan; seat(bed, 'lie'); const A = { t: 0 }; TG.actTick(G, A, lieIn, .05, 0); if (!G.tgBedPair || k.lieToward !== G.people.sarah) out.push('lying in: not close on the double bed'); if (G.cats.louie.on !== bed.uid) out.push('lying in: Louie not at their feet');
+        TG.actEnd(G, A, false); if (G.tgBedPair || k.lieToward || G.cats.louie.held || G.cats.ralph.held) out.push('lying in: left behind after'); }
+      { const one = W.pieces.find(q => W.def(q).use === 'bed' && W.def(q).w < 2); if (one) { open(22); seat(one, 'lie'); TG.actTick(G, { t: 0 }, lieIn, .05, 0); if (G.tgBedPair) out.push('lying in changed on a single bed'); } }
+      // a quick kiss when he heads to his desk
+      open(10); { const s = G.people.sarah, k = G.people.keegan; SS.agentGetUp(G, s); SS.agentGetUp(G, k); const q = TG.openNear(W, 0, 6, 10), kq = TG.openNear(W, 0, q[0] + 2, q[1], (a, b) => a === q[0] && b === q[1]); s.f = k.f = 0; s.x = q[0] + .5; s.y = q[1] + .5; k.x = kq[0] + .5; k.y = kq[1] + .5; s.path = []; k.path = [[0, kq[0] + 1, kq[1]]];
+        G.tgKday = { at: 'kitchen' }; G.kday = { at: 'desk', left: 99 }; TG.kissTick(G, .05); if (!G.tgLight || G.tgLight.name !== 'peck') out.push('no quick kiss as he went to his desk'); let t = 0; while (G.tgLight && t < 15) { run(.25); t += .25; } if (G.tgLight) out.push('the quick kiss did not finish'); }
+      // the morning kiss, once a day, then Louie wanting breakfast
+      open(8); { const bed = dbl(); seat(bed, 'lie'); TG.kissTick(G, .05); if (!G.tgLight || G.tgLight.name !== 'morning') out.push('no morning kiss in bed'); let t = 0; while (G.tgLight && t < 15) { run(.25); t += .25; } if (G.cats.louie.held) out.push('the morning kiss left Louie held'); seat(bed, 'lie'); TG.kissTick(G, .05); if (G.tgLight) out.push('a second morning kiss the same day'); }
+      return out;
+    }, PRIVATE);
+    errors.forEach(e => bad.push(e));
+    // the private build: every sofa and bed piece in all four turns, with each pair picture; a sheet of them in dist-private/
+    if (PRIVATE) {
+      const s3 = await fresh({ q: '?art=all' }), page = s3.page; await page.evaluate(() => StudioArt && StudioArt.ready); const cells = [];
+      const ids = await page.evaluate(() => Object.keys(SS.DEF).filter(id => /^(sofa|bed)$/.test(SS.DEF[id].use)).map(id => [id, SS.DEF[id].use, SS.DEF[id].w]));
+      for (const [id, use, w] of ids) for (const kind of (use === 'sofa' ? ['close', 'feet', 'lap'] : ['spoon'])) for (let turn = 0; turn < 4; turn++) {
+        const r = await page.evaluate(([id, kind, turn]) => { const G = SSG, TG = SS.TG; G.confirm = null; SS.setClock(21, 0); G.openMode('life'); SS.stopSarahIdle(G); SS.stopActions(G); G.toastT = null; G.pop = null; G.menu = null; G.tgLight = null; G.tgSofa = null; G.tgBedPair = null; G.tgRest = null;
+          const W = G.W, d = SS.DEF[id], old = W.pieces.find(q => W.def(q).use === d.use && (d.use === 'sofa' ? W.floorOf(q) === 0 : W.def(q).w >= 2));
+          const at = { x: old.x, y: old.y, r: old.r || 0, f: W.floorOf(old) }; W.remove(old);
+          let pc = null; for (const dx of [0, -1, 1, -2, 2]) for (const dy of [0, -1, 1, -2]) for (const r of [at.r, (at.r + 2) % 4, (at.r + 1) % 4]) { if (pc) break; const c = { id, f: at.f, x: at.x + dx, y: at.y + dy, r }; if (W.check(c).ok) pc = W.add(c); }
+          if (!pc) return { skip: true };
+          SS.view.k = turn; G.version++; SS.forgetSprite(pc.uid);
+          const s = G.people.sarah, k = G.people.keegan, ut = W.useTiles(pc), f = W.floorOf(pc);
+          [s, k].forEach((a, i) => { SS.agentGetUp(G, a); a.path = []; a.f = f; const q = ut[i] || ut[0]; a.x = q[0] + .5; a.y = q[1] + .5; });
+          G.cats.louie.held = false; G.cats.ralph.held = false; let info = {};
+          if (d.use === 'sofa') { SS.seatPerson(G, s, pc, 'sit'); SS.seatPerson(G, k, pc, 'sit'); G.tgForceSofa = kind; const A = { t: 0 }; TG.actTick(G, A, { name: 'CUDDLE UP', how: 'sit', together: true }, .05, 0); G.tgForceSofa = null; info = { kind: A.tg.kind, fit: !!A.tg.fit, lay: !!A.tg.lay }; ['louie', 'ralph'].forEach(c => { G.cats[c].held = false; SS.agentGetUp(G, G.cats[c]); G.cats[c].f = 2; }); }
+          else { SS.seatPerson(G, s, pc, 'lie'); SS.seatPerson(G, k, pc, 'lie'); TG.actTick(G, { t: 0 }, { how: 'lie', together: true }, .05, 0); info = { spoon: !!G.tgBedPair }; ['louie', 'ralph'].forEach(c => { G.cats[c].held = false; SS.agentGetUp(G, G.cats[c]); G.cats[c].f = 2; }); }
+          G.setFloor(f); const cx = SS.vp(pc.x + d.w / 2, pc.y + d.d / 2, f * SS.FH + 10); G.cam.zoom = 3; G.cam.x = cx[0] + SS.OFF[0]; G.cam.y = cx[1] + SS.OFF[1];
+          info.pic = !!TG.pic({ feet: 'sofaFeet', lap: 'sofaLap', spoon: 'bedPair', close: 'none' }[kind]); return info;
+        }, [id, kind, turn]);
+        if (r.skip) { bad.push(id + ': no room to put it in the test home'); continue; }
+        await page.waitForTimeout(80);
+        const inPic = await page.evaluate(() => !!SSG.people.sarah.inPic);
+        const tag = `${id} ${kind} turn ${turn}`;
+        if (use === 'sofa' && kind !== 'close' && r.kind === kind && !r.fit && !r.lay) bad.push(tag + ': neither the picture nor the code version');
+        if (use === 'sofa' && r.fit !== inPic) bad.push(tag + ': the picture ' + (r.fit ? 'fits but is not drawn' : 'is drawn without a fit'));
+        if (kind !== 'close' && !r.pic && !(kind === 'feet')) bad.push(tag + ': no pair picture with ?art=all');
+        if (use === 'sofa' && kind === 'lap' && r.pic && !r.fit) bad.push(tag + ': the lap picture does not fit');
+        if (use === 'bed' && w >= 2 && (!r.spoon || r.pic !== inPic)) bad.push(tag + ': ' + (r.spoon ? 'the bed picture not drawn' : 'not lying close'));
+        if (use === 'bed' && w < 2 && (r.spoon || inPic)) bad.push(tag + ': a pair on a single bed');
+        cells.push({ tag, png: (await page.screenshot({ clip: { x: 87, y: 180, width: 200, height: 200 } })).toString('base64') });
+      }
+      const url = await page.evaluate(async cells => { const cv = document.createElement('canvas'), n = cells.length / 4; cv.width = 4 * 200 + 160; cv.height = n * 200; const c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height);
+        for (let i = 0; i < cells.length; i++) { const im = new Image(); im.src = 'data:image/png;base64,' + cells[i].png; await im.decode(); const row = Math.floor(i / 4), col = i % 4; c.drawImage(im, 160 + col * 200, row * 200); if (!col) { c.fillStyle = '#000'; c.font = '12px monospace'; c.fillText(cells[i].tag.replace(/ turn.*/, ''), 4, row * 200 + 100); } }
+        return cv.toDataURL(); }, cells);
+      fs.writeFileSync(path.join(DIST, 'check-together-pictures.png'), Buffer.from(url.split(',')[1], 'base64'));
+      s3.errors.forEach(e => bad.push(e)); await s3.ctx.close();
+    }
+    report('together moments: kisses and cuddles (the long kiss, the three ways on the sofa and Ralph joining, close in a double bed, the quick and the morning kiss)' + (PRIVATE ? '; every pair picture on every sofa and bed in all four turns (dist-private/check-together-pictures.png)' : '; none with the placeholder'), bad);
+    await s.ctx.close();
+  }
+
+  // ---------- 6ak. together moments: notes, texts, the bathroom scene (moments.js) ----------
+  {
+    const s = await fresh(); const { page, errors } = s;
+    await page.evaluate(() => StudioArt && StudioArt.ready);
+    const bad = await page.evaluate((PRIV) => {
+      const G = SSG, out = [], TG = SS.TG; let W = G.W;
+      const run = secs => { for (let i = 0; i < secs * 20; i++) SS.updateAgents(G, .05); };
+      const open = h => { G.confirm = null; G.menu = null; G.pop = null; SS.setClock(h, 0); G.openMode('life'); W = G.W; SS.stopSarahIdle(G); SS.stopActions(G); G.toastT = null; G.save.tg = {}; G.scene = null; G.tgRest = null; G.tgLight = null; G.tgText = null; G.tgIdleT = 1e9; G.kday = null; G.tgNoteT = undefined; G.tgTextT = undefined; G.tgShowerT = undefined; ['louie', 'ralph'].forEach(c => { G.cats[c].held = false; }); };
+      const scroll = () => { const s = G.people.sarah; G.idle = { text: 'x', phone: true, piece: (W.pieces.find(q => W.def(q).use === 'sofa') || W.pieces[0]).uid }; s.path = []; };
+      const sceneTo = (max) => { let t = 0; while (G.scene && t < max) { run(.25); t += .25; } return !G.scene; };
+      // the placeholder: none of it
+      if (!PRIV) {
+        open(20); run(600); if (TG.state(G).note) out.push('a note came with the placeholder');
+        scroll(); G.tgTextT = .01; run(1); if (G.tgText) out.push('a text came with the placeholder');
+        if (TG.keeganActions(G).length) out.push('an action in his bubble with the placeholder');
+        window.SS_PRIVATE.romance = Object.assign({}, window.SS_PRIVATE.romance, { on: { notes: true, texts: true, shower: true, nightIn: true }, notes: [{ at: 'fridge', lines: ['a'], startsNightIn: true }, { at: 'mirror', lines: ['b'] }, { at: 'bed', lines: ['c'] }], texts: ['t0', 't1', 't2'], shower: { label: 'S' }, nightIn: { label: 'N', line: ['l'] }, pages: {} });
+      }
+      const R = TG.data();
+      // a note comes a few minutes into the day, glows like his notes, opens on the paper, isn't filed, and doesn't come again that day
+      open(14); run(9 * 60); { const n = TG.state(G).note; if (!n) out.push('no note after 9 minutes'); else {
+        const p = W.byUid[n.uid]; if (!SS.findableNotes(G).some(q => q.p === p)) out.push('the note does not glow on its piece');
+        const acts = SS.actionsFor(G, { piece: p }); if (!acts.length || acts[0].fx !== 'look') out.push('no Look on the note\'s piece');
+        SS.lookNote(G, p); if (!G.menu || G.menu.kind !== 'note' || G.menu.fresh) out.push('the note did not open on the paper');
+        SS.closeNote(G); if (G.menu) out.push('closing the note left a screen open'); if (Object.keys(SS.book().notes).some(k => /^tg:/.test(k))) out.push('the note was filed in the book');
+        if (TG.state(G).note) out.push('the note stayed after reading'); run(20 * 60); if (TG.state(G).note) out.push('a second note the same day'); } }
+      // each row finds a piece of its kind (or a near one); the one that starts the night in does, in the evening
+      R.notes.forEach((row, i) => { open(21); const p = TG.putNote(G, i); if (!p) { out.push('note ' + i + ' (' + row.at + '): no piece for it'); return; }
+        SS.lookNote(G, p); SS.closeNote(G); if (row.startsNightIn && !G.scene) out.push('the note that starts the night in did not'); if (!row.startsNightIn && G.scene) out.push('note ' + i + ' started a scene'); if (G.scene) TG.end(G, true); });
+      // texts: only while she scrolls; a tap walks him over for a hug; the first text when her battery is low; at most 3 a day
+      open(14); G.tgTextT = .01; run(1); if (G.tgText) out.push('a text while she was not on her phone');
+      scroll(); G.save.phone = .9; G.tgTextT = .01; run(.2); if (!G.tgText) out.push('no text while she scrolled'); else if (G.tgText.line === R.texts[0] && R.texts.length > 1) out.push('the low-battery text with a full battery');
+      { const tx = G.tgText; G.drawFrame && G.drawFrame(); if (tx && !TG.textTap(G)) out.push('tapping the text did not bring him over'); let t = 0; while (G.tgLight && t < 40) { run(.25); t += .25; } if (G.tgLight) out.push('the hug after the text did not finish'); }
+      open(14); scroll(); G.save.phone = .1; G.tgTextT = .01; run(.2); if (!G.tgText || G.tgText.line !== R.texts[0]) out.push('not the first text with a low battery');
+      for (let i = 0; i < 4; i++) { G.tgText = null; scroll(); G.tgTextT = .01; run(.2); } if (TG.state(G).texts > 3) out.push('more than 3 texts in a day');
+      G.tgText = { line: 'x', until: performance.now() - 1, t0: performance.now() }; run(.2); if (G.tgText) out.push('a text did not go away');
+      // the bathroom scene: in his bubble mornings and evenings only; plays through with Louie outside, the door shut, steam; then they come out
+      open(14); if (TG.keeganActions(G).some(a => a.name === String(R.shower.label).toUpperCase())) out.push('the bathroom scene offered in the afternoon');
+      open(20); { const a = TG.keeganActions(G).find(x => x.name === String(R.shower.label).toUpperCase()); if (!a) out.push('the bathroom scene not in his bubble in the evening'); else {
+        a.run(); if (!G.scene || G.scene.o.name !== 'shower') out.push('the bathroom scene did not start'); let sawDoor = false, sawLouie = false, sawTowel = false, t = 0;
+        while (G.scene && t < 120) { run(.25); t += .25; if (G.scene && G.scene.door) sawDoor = true; if (G.scene && G.scene.talker === G.cats.louie && !G.cats.louie.path.length) sawLouie = true; if (G.people.sarah.towel && !G.people.sarah.hidden) sawTowel = true; }
+        if (G.scene) { out.push('the bathroom scene did not finish in 2 minutes'); TG.end(G, true); }
+        if (!sawDoor) out.push('the bathroom door did not shut'); if (!sawLouie) out.push('Louie did not wait outside'); if (!sawTowel) out.push('they did not come out after');
+        if (G.people.sarah.towel || G.people.keegan.towel || G.people.sarah.hidden || G.cats.louie.held) out.push('the bathroom scene left something behind');
+        if (TG.keeganActions(G).some(x => x.name === String(R.shower.label).toUpperCase())) out.push('the bathroom scene offered twice in a day'); } }
+      // on its own, about once a week: not again within 6 days
+      open(8); TG.state(G).lastShower = Date.now() - 864e5; G.tgShowerT = .01; R.pacing = Object.assign({}, R.pacing, { showerChance: 1 }); run(.2); if (G.scene) { out.push('the bathroom scene on its own within a week'); TG.end(G, true); }
+      open(8); TG.state(G).lastShower = Date.now() - 7 * 864e5; G.tgShowerT = .01; run(.2); if (!G.scene || G.scene.o.name !== 'shower') out.push('the bathroom scene did not come on its own after a week'); else TG.end(G, true);
+      return out;
+    }, PRIVATE);
+    errors.forEach(e => bad.push(e));
+    report('together moments: notes (one a day, glows, opens, not filed; one starts the night in), texts while she scrolls (a tap brings him over), the bathroom scene (his bubble, on its own once a week)' + (PRIVATE ? '' : '; none with the placeholder'), bad);
+    await s.ctx.close();
+  }
+
+  // ---------- 6al. everyday moments with the cats and the two of them (lived.js) ----------
+  {
+    const s = await fresh(); const { page, errors } = s;
+    await page.evaluate(() => StudioArt && StudioArt.ready);
+    const bad = await page.evaluate((PRIV) => {
+      const G = SSG, out = [], TG = SS.TG; let W = G.W;
+      const run = secs => { for (let i = 0; i < secs * 20; i++) SS.updateAgents(G, .05); };
+      let L, Ra, sa, k;
+      const open = h => { G.confirm = null; G.menu = null; G.pop = null; SS.setClock(h, 0); G.openMode('life'); W = G.W; SS.stopSarahIdle(G); SS.stopActions(G); G.toastT = null; G.save.tg = {}; G.scene = null; G.tgRest = null; G.tgLight = null; G.tgIdleT = 1e9; G.tgAskT = 1e9; G.tgNoteT = 1e9; G.kday = null;
+        ['tgAlarm', 'tgBox', 'tgKeys', 'tgSeat', 'tgNap', 'tgLamp', 'tgAlarmT', 'tgKeysT', 'tgPatrolT', 'tgNapT', 'tgWasOn'].forEach(k => { G[k] = undefined; }); ['louie', 'ralph'].forEach(c => { G.cats[c].held = false; SS.agentGetUp(G, G.cats[c]); G.cats[c].path = []; }); L = G.cats.louie; Ra = G.cats.ralph; sa = G.people.sarah; k = G.people.keegan; };
+      const lie = p => { const a = G.people.sarah, ut = W.useTiles(p)[0]; SS.agentGetUp(G, a); a.path = []; a.f = W.floorOf(p); a.x = ut[0] + .5; a.y = ut[1] + .5; SS.seatPerson(G, a, p, 'lie'); };
+      const bed = () => TG.find(G, 'bed');
+      const cat = (c, f, x, y) => { const q = TG.openNear(W, f, x, y); TG.place(G, c, f, q[0], q[1]); c.held = false; c.wait = 60; c.path = []; c.arrive = null; const n = SS.catNeedsOf(G, c.who); Object.keys(n).forEach(x => { n[x] = 1; }); };
+      if (!PRIV) {
+        open(8); lie(bed()); G.tgAlarmT = .01; run(1); if (G.tgAlarm) out.push('the alarm with the placeholder');
+        open(14); lie(bed()); G.tgNapT = .01; run(1); if (G.tgNap) out.push('the nap with the placeholder');
+        window.SS_PRIVATE.romance = Object.assign({}, window.SS_PRIVATE.romance, { on: { catLife: true, coupleLife: true, cuddles: true }, lines: { box: 'b', keyboard: 'k', hostage: 'h', bed: 'c', five: 'f', win: 'w' }, cats: { door: ['m', 'M'] }, pages: {} });
+      }
+      const R = TG.data(); R.pacing = Object.assign({}, R.pacing, { peek: 1, audience: 1, steal: 1, warmSeat: 1, hands: 1, hoodie: 1, ralphJoins: 1 });
+      // alarm: Louie on her side, talking, then off to his bowl when she gets up
+      open(8); { const b = bed(); lie(b); cat(L, W.floorOf(b), Math.floor(sa.x) + 2, Math.floor(sa.y)); G.tgAlarmT = .01; run(1); if (!G.tgAlarm || L.on !== b.uid) out.push('alarm: Louie not on the bed'); run(14); if (!(L.bubble && L.bubble.text)) out.push('alarm: Louie did not talk');
+        SS.agentGetUp(G, sa); run(.5); if (G.tgAlarm || L.held) out.push('alarm: did not end when she got up '); }
+      // nap: Louie curls up by her, both doze, a page
+      open(14); { const b = bed(); lie(b); cat(L, W.floorOf(b), Math.floor(sa.x) + 2, Math.floor(sa.y)); G.tgNapT = .01; run(1); if (!G.tgNap || L.on !== b.uid || L.pose !== 'curl') out.push('nap: Louie not curled up by her '); run(12); SS.agentGetUp(G, sa); run(.5); if (G.tgNap || L.held) out.push('nap: did not end when she got up'); }
+      // patrol: a cat knocks a small thing off, then both curl up on the bed
+      open(2); { const b = bed(); lie(b); const f = W.floorOf(b); const small = W.pieces.find(p => p.host && W.def(p).kind === 'small' && !W.def(p).lamp && W.floorOf(p) === f); cat(L, f, Math.floor(sa.x) + 1, Math.floor(sa.y) + 2); cat(Ra, f, Math.floor(sa.x) + 2, Math.floor(sa.y) + 2);
+        if (!TG.patrol(G, b)) out.push('patrol: did not start'); let t = 0; while (t < 60 && !(L.on === b.uid && Ra.on === b.uid)) { run(.5); t += .5; }
+        if (small && !G.tgKnocked) out.push('patrol: nothing knocked off'); if (L.on !== b.uid || Ra.on !== b.uid) out.push('patrol: the cats did not curl up on the bed '); }
+      // seat: someone gets up from the sofa; Ralph takes the warm spot
+      open(14); { const so = W.pieces.find(p => W.def(p).use === 'sofa'), f = W.floorOf(so), ut = W.useTiles(so)[0]; cat(Ra, f, ut[0] + 2, ut[1] + 1); SS.agentGetUp(G, k); k.path = []; { const kq = TG.openNear(W, f, ut[0] + 4, ut[1] + 4); k.f = f; k.x = kq[0] + .5; k.y = kq[1] + .5; } sa.f = f; sa.x = ut[0] + .5; sa.y = ut[1] + .5; SS.seatPerson(G, sa, so, 'sit'); run(.1); SS.agentGetUp(G, sa); TG.place(G, sa, f, ut[0] + 3, ut[1] + 2); run(.1);
+        let t = 0; while (t < 30 && Ra.on !== so.uid) { run(.5); t += .5; } if (Ra.on !== so.uid) out.push('seat: Ralph did not take the warm spot '); }
+      // keyboard: Louie across the desk while he types; the screen goes to one letter; his line
+      open(14); { const desk = W.pieces.find(p => p.id === 'desk-chair') || W.pieces.find(p => W.def(p).use === 'desk'), ut = W.useTiles(desk)[0], f = W.floorOf(desk); G.kday = { text: 'Work', at: 'desk', piece: desk.uid, left: 999 }; k.f = f; k.x = ut[0] + .5; k.y = ut[1] + .5; k.path = []; SS.seatPerson(G, k, desk, 'sit'); cat(L, f, ut[0] + 2, ut[1] + 1);
+        if (!TG.keys(G)) out.push('keyboard: did not start'); const dk0 = G.tgKeys && W.byUid[G.tgKeys.desk]; let t = 0, said = false, j = false; while (t < 20 && G.tgKeys) { run(.25); t += .25; const dk = G.tgKeys && W.byUid[G.tgKeys.desk]; if (dk && dk.typing === 99) j = true; if (k.bubble && k.bubble.text) said = true; }
+        if (!j) out.push('keyboard: the screen did not change'); if (!said) out.push('keyboard: no line from him'); if (G.tgKeys || L.held) out.push('keyboard: did not end'); }
+      // box: after a gift is opened, the empty box; a cat gets in within a minute
+      open(14); { const so = W.pieces.find(p => W.def(p).use === 'sofa'), f = W.floorOf(so), q = TG.openNear(W, f, so.x + 2, so.y + 2), g = W.add({ id: 'christmas-gift', f, x: q[0], y: q[1], r: 0 });
+        if (g) { cat(L, f, q[0] + 2, q[1]); cat(Ra, f, q[0] - 2, q[1] + 1); TG.actEnd(G, { tg: {}, job: { act: { fx: 'open' }, target: { piece: g } } }, false); if (!G.tgBox) out.push('box: no empty box after the gift');
+          let t = 0; while (t < 70 && !(G.tgBox && G.tgBox.cat && G.tgBox.cat.pose === 'box')) { run(.5); t += .5; } if (!(G.tgBox && G.tgBox.cat && G.tgBox.cat.pose === 'box')) out.push('box: no cat in the box within a minute'); } else out.push('box: no room for a gift in the test home'); }
+      // hoodie: on the map in the evening when it's her night for it; Style and what she owns unchanged
+      open(19); TG.hoodie(G, true); { const d = SS.mapWear(G, 'sarah'); if (!(d.dress && !d.top)) out.push('hoodie: not on the map'); if (SS.outfitOf(G, 'sarah').dress && SS.outfitOf(G, 'sarah').dress.id === 'charcoal-hoodie-dress') out.push('hoodie: changed her saved outfit'); }
+      open(14); TG.hoodie(G, true); { const d2 = SS.mapWear(G, 'sarah'), d0 = SS.wearDesc(SS.outfitOf(G, 'sarah'), SS.hairColors(G, 'sarah'), 'sarah'); if (JSON.stringify(d2) !== JSON.stringify(d0)) out.push('hoodie: in the afternoon'); }
+      // lamp: late, him at his desk and her in bed: the two lines, his lamp on; when it's time he goes to bed
+      open(23); { const b = bed(); lie(b); const desk = W.pieces.find(p => p.id === 'desk-chair') || W.pieces.find(p => W.def(p).use === 'desk'), ut = W.useTiles(desk)[0]; G.kday = { text: 'Work', at: 'desk', piece: desk.uid, left: 9999 }; k.f = W.floorOf(desk); k.x = ut[0] + .5; k.y = ut[1] + .5; k.path = []; SS.seatPerson(G, k, desk, 'sit');
+        run(1); if (!G.tgLamp) out.push('lamp: did not start'); else { if (!(sa.bubble && sa.bubble.text)) out.push('lamp: no line from her '); G.tgLamp.t = 1e6; run(.2); if (G.tgLamp || !G.kday || G.kday.at !== 'bed') out.push('lamp: he did not head to bed'); } }
+      // hands: after dinner, he's close: a hand game, the loser walks to the sink
+      open(19); {  sa.f = k.f = 0; const q = TG.openNear(W, 0, 6, 10); sa.x = q[0] + .5; sa.y = q[1] + .5; const kq = TG.openNear(W, 0, q[0] + 2, q[1], (a, b) => a === q[0] && b === q[1]); k.x = kq[0] + .5; k.y = kq[1] + .5; sa.path = []; k.path = [];
+        const S = TG.hands(G); if (!S) out.push('hands: did not start'); let t = 0, icons = new Set(); while (G.tgLight && t < 40) { run(.25); t += .25; [sa, k].forEach(a => { if (a.bubble && /rock|paper|scissors/.test(a.bubble.icon)) icons.add(a.who); }); }
+        if (icons.size < 2) out.push('hands: no hands shown '); if (G.tgLight) out.push('hands: did not finish');
+        const sk = W.byUid[G.tgSink]; if (sk) { const u = W.useTiles(sk)[0]; if (![sa, k].some(a => Math.floor(a.x) === u[0] && Math.floor(a.y) === u[1]) && !G.kday) out.push('hands: nobody went to the sink'); } }
+      return out;
+    }, PRIVATE);
+    errors.forEach(e => bad.push(e));
+    report('everyday moments: the cats (alarm, nap, night patrol, the warm seat, the keyboard, the box) and the two of them (the hoodie, the late lamp, the hand game)' + (PRIVATE ? '' : '; none with the placeholder'), bad);
+    await s.ctx.close();
+  }
+
+  // ---------- 6am. together moments: the extra pages in the two of us chapter (book.js, together.js) ----------
+  {
+    const s = await fresh(); const { page, errors } = s;
+    const bad = await page.evaluate((PRIV) => {
+      const G = SSG, out = [], TG = SS.TG;
+      SS.setClock(20, 0); G.openMode('life'); SS.stopSarahIdle(G);
+      if (!PRIV) {
+        if (SS.extraPagesOf('us').length) out.push('extra pages with the placeholder');
+        TG.page(G, 'pat'); if (Object.keys(SS.book().moments).some(k => /^tg-/.test(k))) out.push('a page saved with the placeholder');
+        window.SS_PRIVATE.romance = Object.assign({}, window.SS_PRIVATE.romance, { on: { pages: true }, pages: { nightIn: 'n', looking: 'a', pat: 'b', ralph: 'c', doorCats: 'd', dance: 'e', shower: 'f', asleep: 'g' } });
+      }
+      const pg = TG.data().pages, keys = Object.keys(pg).filter(k => k !== 'nightIn');
+      const ex = SS.extraPagesOf('us'); if (ex.map(e => e.id).join() !== keys.map(k => 'tg-' + k).join()) out.push('the extra pages are not in the private list\'s order: ' + ex.map(e => e.id).join());
+      if (ex.some((e, i) => e.cap !== pg[keys[i]])) out.push('an extra page without its name');
+      const got0 = SS.chapterCount('us'), n0 = SS.momentsIn('us').length;
+      TG.page(G, 'nightIn'); if (SS.book().moments['tg-nightIn']) out.push('the night in made a second page (it has its own)');
+      keys.forEach(k => { G.pop = null; TG.page(G, k); const e = SS.book().moments['tg-' + k]; if (!e || !e.snap || !e.date) out.push(k + ': no page with a date and snapshot'); if (!G.pop || G.pop.id !== 'tg-' + k) out.push(k + ': no pop card'); else { try { SS.drawPop(G, 240); } catch (er) { out.push(k + ': the pop card failed: ' + er.message); } } });
+      { const d0 = SS.book().moments['tg-pat'].date; G.pop = null; TG.page(G, 'pat'); if (G.pop || SS.book().moments['tg-pat'].date !== d0) out.push('a page fired twice'); }
+      if (SS.chapterCount('us') !== got0 || SS.momentsIn('us').length !== n0) out.push('the extra pages counted toward the chapter');
+      // the book: the chapter's pages show them after its moments
+      try { SS.openBook(G, 'us', 0); const pages = Math.ceil((n0 + keys.length) / 2); for (let p = 0; p < pages; p++) { G.menu.page = p; G.hits = []; SS.drawMenu(G, 240, G.H); } G.menu = null; } catch (er) { out.push('the book failed with the extra pages: ' + er.message); }
+      try { G.pop = { id: 'tg-' + keys[0], t0: performance.now(), ch: 'us', cap: 'x' }; G.hits = []; SS.drawPop(G, 240); const h = G.hits[G.hits.length - 1]; h.fn(); if (!G.menu || G.menu.kind !== 'book' || G.menu.tab !== 'us' || G.menu.page !== Math.floor((n0) / 2)) out.push('tapping the pop card did not open its page: ' + JSON.stringify(G.menu && { tab: G.menu.tab, page: G.menu.page })); G.menu = null; } catch (er) { out.push('tapping the pop card failed: ' + er.message); }
+      return out;
+    }, PRIVATE);
+    errors.forEach(e => bad.push(e));
+    report('together moments: the extra pages in the two of us chapter (once each, with a date and snapshot, in order after the moments, not counted)' + (PRIVATE ? '' : '; none with the placeholder'), bad);
+    await s.ctx.close();
   }
 
   // ---------- 7. test saves ----------

@@ -14,13 +14,17 @@
       pose: kind === 'cat' ? 'sit' : 'stand', flip: false, back: false, walked: 0, on: null, bubble: null, bar: null, wait: rand(1, 4), react: null };
     a.tile = function () { return { f: a.f, x: Math.floor(a.x), y: Math.floor(a.y) }; };
     a.draw = function (c, p) {
+      if (a.hidden) return;
+      if (a.hop && performance.now() < a.hop) p = [p[0], p[1] - 2];   // a little hop (together.js)
+      if (a.sway) p = [p[0] + Math.floor(performance.now() / 500) % 2, p[1]];   // a 1 px sway side to side
       var walking = a.path.length > 0, beat = Math.floor(a.walked * 4) % 4;
       var pose = walking ? (beat === 0 ? 'walk1' : beat === 2 ? 'walk2' : (a.kind === 'cat' ? 'walk2' : 'stand')) : a.pose;
       // facings are kept in the home's own directions; the view turns them (view.js). Standing still, people face the front
       var fc = SS.vface(a.flip, walking && a.back);
       if (a.kind !== 'cat' && !walking && fc.back) fc = { flip: !fc.flip, back: false };   // standing or sitting still, people show their faces, as they always have, turned the nearer way
       var lieAt = null;
-      if (a.kind === 'person' && pose === 'lie' && a.on && SS.G && SS.G.W.byUid[a.on] && SS.G.W.def(SS.G.W.byUid[a.on]).use === 'bed') lieAt = drawLie(c, a, SS.G.W.byUid[a.on], fc.flip);
+      if (a.inPic) lieAt = a.inPic;   // drawn in a pair picture with the other (together.js)
+      else if (a.kind === 'person' && pose === 'lie' && a.on && SS.G && SS.G.W.byUid[a.on] && SS.G.W.def(SS.G.W.byUid[a.on]).use === 'bed') lieAt = drawLie(c, a, SS.G.W.byUid[a.on], fc.flip);
       else if (a.kind === 'person' && pose === 'bath') drawBath(c, a, p, fc.flip);
       else if (a.kind === 'dog') SS.neighbor(c, a.who, p[0], p[1], { pose: walking ? (beat === 0 ? 'walk1' : beat === 2 ? 'walk2' : 'stand') : 'stand', flip: !SS.vface(a.flip, a.back).flip });   // Biscuit is drawn facing left, the cats right
       else if (a.kind !== 'cat') {   // Sarah, Keegan, and party guests (party.js)
@@ -42,6 +46,7 @@
       var headY = p[1] - (a.kind === 'cat' || a.kind === 'dog' ? 22 : a.pose === 'lie' ? 16 : a.pose === 'bath' ? 34 : 42);
       if (a.kind === 'person' && a.top !== undefined && (pose === 'sit' || pose === 'stand' || walking)) headY = a.top;   // over the head as it's drawn (sitting is no taller than standing)
       a.lieHead = lieAt;   // where her head rests on screen (the checks read it)
+      if (SS.TG && a.kind !== 'dog' && !a.inPic) SS.TG.over(c, a, p, headY, lieAt);   // small props, a mug, a tail flick (together.js)
       if (lieAt) { p = [lieAt[0], p[1]]; headY = lieAt[1]; }   // in bed: bubbles and the bar sit over the head on the pillow
       if (a.bar && a.barPos && a.act && /^hug/.test(a.act.kind)) { p = [a.barPos.x, p[1]]; headY = a.barPos.y; }   // a hug or a kiss: over the pair
       if (a.bar) { // the slim progress bar over her head
@@ -75,7 +80,8 @@
     var feet = M.wp(u, d.d - .2), fv = SS.vxy(feet[0], feet[1]), headNear = hv[0] + hv[1] > fv[0] + fv[1];
     var ramp = d.parts.some(function (q) { return q[0] === 'quilt'; }) ? M.ramp('quilt') : StudioIso.ramp(a.who === 'sarah' ? '#c9636b' : '#3c6a55');
     var mound = function () { SS.I.box(c, vr[0], vr[1], vr[2] - vr[0], vr[3] - vr[1], 4, Z + top, [ramp[0], ramp[1], ramp[2]], { hi: false }); };
-    var hp = SS.vp(hw[0], hw[1], Z + top + 1), img = SS.headImg(a.who, headNear, SS.mapWear ? SS.mapWear(SS.G, a.who, true) : null), dx = Math.round(hp[0] - img.width / 2), dy = Math.round(hp[1] - img.height + 4);   // sunk into the pillow, the covers up to the chin
+    var hp = SS.vp(hw[0], hw[1], Z + top + 1); if (a.lieToward) { var tq = SS.vp(a.lieToward.x, a.lieToward.y, Z); var sh = a.lieShift || 3; hp = [hp[0] + (tq[0] > hp[0] ? sh : -sh), hp[1]]; }   // lying toward the other (together.js)
+    var img = SS.headImg(a.who, headNear, SS.mapWear ? SS.mapWear(SS.G, a.who, true) : null), dx = Math.round(hp[0] - img.width / 2), dy = Math.round(hp[1] - img.height + 4);   // sunk into the pillow, the covers up to the chin
     var head = function () {
       c.save();
       if (headNear) { // the headboard stands between her and the pillow: show only what rises over it
@@ -109,6 +115,11 @@
   function drawBubble(c, x, y, b) {
     var t = performance.now(), bob = Math.round(Math.sin(t / 300));
     x = Math.round(x); y = Math.round(y - 10 + bob);
+    if (b.text) { // a few words (together.js): the same bubble, as wide as they are
+      c.font = '6px "Press Start 2P", monospace'; var tw = Math.ceil(c.measureText(b.text).width), hw = Math.ceil(tw / 2) + 3;
+      c.fillStyle = '#3b2430'; c.fillRect(x - hw - 1, y - 6, hw * 2 + 2, 11); c.fillStyle = '#fff6ea'; c.fillRect(x - hw, y - 5, hw * 2, 9); c.fillRect(x - 1, y + 4, 2, 2);
+      c.fillStyle = '#6b4250'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(b.text, x, y); c.textAlign = 'left'; c.textBaseline = 'alphabetic'; return;
+    }
     c.fillStyle = '#3b2430'; c.fillRect(x - 6, y - 6, 13, 11); c.fillStyle = '#fff6ea'; c.fillRect(x - 5, y - 5, 11, 9); c.fillRect(x - 1, y + 4, 2, 2);
     var col = '#e46f8b';
     if (b.icon === 'heart') { c.fillStyle = col; [[1, 0, 2], [4, 0, 2], [0, 1, 7], [0, 2, 7], [1, 3, 5], [2, 4, 3], [3, 5, 1]].forEach(function (r) { c.fillRect(x - 3 + r[0], y - 3 + r[1], r[2], 1); }); }
@@ -120,6 +131,8 @@
     else if (b.icon === 'yawn') { c.fillStyle = '#6b4250'; c.beginPath(); c.ellipse(x, y, 2.5, 3, 0, 0, 7); c.fill(); c.fillStyle = '#e46f8b'; c.fillRect(x - 1, y + 1, 2, 1); }
     else if (b.icon === 'rumble') { c.fillStyle = '#e46f6a'; c.fillRect(x - 3, y, 7, 2); c.fillStyle = '#6b4250'; c.fillRect(x - 4, y - 1, 9, 1); c.fillStyle = '#b38a8f'; c.fillRect(x - 1, y - 4, 1, 2); c.fillRect(x + 1, y - 3, 1, 2); }
     else if (b.icon === 'grumpy') { c.fillStyle = '#6b4250'; c.fillRect(x - 3, y - 2, 2, 1); c.fillRect(x + 2, y - 2, 2, 1); c.fillRect(x - 2, y + 2, 5, 1); c.fillRect(x - 3, y + 1, 1, 1); c.fillRect(x + 3, y + 1, 1, 1); }
+    else if (b.icon === 'rock' || b.icon === 'paper' || b.icon === 'scissors') { c.fillStyle = '#6b4250'; if (b.icon === 'rock') { c.fillRect(x - 3, y - 2, 6, 5); c.fillRect(x - 2, y - 3, 4, 7); } else if (b.icon === 'paper') { c.fillRect(x - 3, y - 3, 6, 7); c.fillStyle = '#fff6ea'; c.fillRect(x - 2, y - 1, 4, 1); c.fillRect(x - 2, y + 1, 4, 1); } else { for (var q = 0; q < 6; q++) { c.fillRect(x - 3 + q, y - 3 + q, 1, 1); c.fillRect(x + 2 - q, y - 3 + q, 1, 1); } c.fillRect(x - 3, y + 2, 2, 2); c.fillRect(x + 1, y + 2, 2, 2); } }   // a hand game: rock, paper, scissors
+    else if (b.icon === 'blink') { c.fillStyle = '#6b4250'; var op = Math.floor(t / 700) % 3 === 0; c.fillRect(x - 3, y, 2, op ? 2 : 1); c.fillRect(x + 2, y, 2, op ? 2 : 1); }   // a slow blink
     else if (b.icon === 'star') { c.fillStyle = '#e7b75f'; c.fillRect(x - 1, y - 3, 2, 6); c.fillRect(x - 3, y - 1, 6, 2); }
   }
   SS.drawBubble = drawBubble;
@@ -341,7 +354,9 @@
   }
   SS.serveMeal = serveMeal;
   SS.callRalph = function (G, near) { callRalph(G, near); };
+  SS.keeganBack = function (G) { if (G.mode === 'life' && G.kday && G.kday.piece && G.W.byUid[G.kday.piece]) { getUp(G.W, G.people.keegan); startActivityBack(G); } };   // back to what he was doing (together.js)
   function startActivityBack(G) { var K = G.people.keegan, W = G.W, p = W.byUid[G.kday.piece]; if (walkTo(W, K, function (f, x, y) { return f === W.floorOf(p) && W.useTiles(p).some(function (q) { return q[0] === x && q[1] === y; }); })) K.arrive = function () { var d = W.def(p); if (d.seat && G.kday.at !== 'stove' && G.kday.at !== 'bookshelf') seatOn(W, K, p, d.use === 'bed' ? 'lie' : 'sit'); }; }
+  SS.keeganNext = function (G) { if (G.mode === 'life') { G.people.keegan.act = null; startActivity(G, false); } };   // back to his day after a together moment
   SS.startKeeganDay = function (G) { if (G.mode === 'life') { G.kday = null; startActivity(G, true); } };
   // Keegan's idle life as poses: stirring at the stove, typing at the desk, gaming on the sofa (the TV on), reading at the shelf
   function keeganPose(G, K, kd) {
@@ -352,7 +367,7 @@
     var q = SS.vp(p.x + .5, p.y + .5, 0), me = SS.vp(K.x, K.y, 0), flip = q[0] < me[0], behind = q[1] < me[1];
     if (kd.at === 'stove') K.act = { kind: 'arms', name: behind ? 'stirBack' : 'stir', back: behind, flip: flip, t: beat % 4 };
     else if (kd.at === 'bookshelf') K.act = { kind: 'arms', name: behind ? 'readBack' : 'read', back: behind, flip: flip, t: beat % 16 };
-    else if (kd.at === 'desk' && K.pose === 'sit') { K.act = { kind: 'type', t: beat % 6 }; var tb = SS.tableFor(W, p), dk = tb && tb.p; if (dk) { var ty = 1 + beat % 12; if (dk.typing !== ty) { dk.typing = ty; G.typingDesk = dk.uid; SS.forgetSprite(dk.uid); G.version++; } } }   // lines of text fill the screen
+    else if (kd.at === 'desk' && K.pose === 'sit') { K.act = { kind: 'type', t: beat % 6 }; var tb = SS.tableFor(W, p), dk = tb && tb.p; if (dk && !G.tgKeys) { var ty = 1 + beat % 12; if (dk.typing !== ty) { dk.typing = ty; G.typingDesk = dk.uid; SS.forgetSprite(dk.uid); G.version++; } } }   // lines of text fill the screen
     else if (kd.at === 'sofa' && K.pose === 'sit') {
       K.act = /gam|play/i.test(kd.text) ? { kind: 'game', t: beat % 6 } : null;
       if (K.act && !kd.tv) { var tv = W.pieces.filter(function (x) { return W.def(x).use === 'tv' && W.floorOf(x) === K.f; })[0]; if (tv) { tv.lit = true; kd.tv = tv.uid; G.version++; } }   // the TV on while he plays
@@ -362,6 +377,7 @@
     var K = G.people.keegan, kd = G.kday;
     if (!kd) return;
     if (G.act && (G.act.job.act.together || G.act.job.act.both)) return;   // he's with her
+    if (G.scene || G.tgRest || (G.tgLight && G.tgLight.movedK)) return;   // a together moment (together.js)
     keeganPose(G, K, kd);   // his idle life on his body (action-poses-v3)
     kd.left -= dt;
     if (kd.left > 0) return;
@@ -379,7 +395,7 @@
       if (a.kind === 'cat') catThink(G, a, dt);
       if (a.on && !G.W.byUid[a.on]) getUp(G.W, a);   // her seat was moved or put away
     });
-    if (G.mode === 'life') { runActions(G, dt); SS.tickNeeds(G, dt); keeganDay(G, dt); SS.tickPhone(G, dt); }
+    if (G.mode === 'life') { runActions(G, dt); SS.tickNeeds(G, dt); keeganDay(G, dt); SS.tickPhone(G, dt); if (SS.TG) SS.TG.update(G, dt); }
     if (G.party) SS.partyTick(G, dt);   // guests arriving and mingling (party.js)
   };
   SS.agentGetUp = function (G, a) { getUp(G.W, a); };
@@ -442,7 +458,7 @@
     // Style for either of them, and Ralph's bowtie (spec 002, parts A and B)
     if (target.agent) {
       if (target.agent.kind === 'cat') return target.agent.who === 'ralph' ? ACTIONS.cat.concat([{ name: 'BOWTIE', sub: 'ON / OFF', icon: 'heart', fx: 'bow', instant: true }]) : ACTIONS.cat;
-      if (target.agent.who === 'keegan') return ACTIONS.keegan.concat([{ name: 'STYLE', sub: 'HIS OUTFIT', icon: 'heart', fx: 'style', who: 'keegan', instant: true }]);
+      if (target.agent.who === 'keegan') return ACTIONS.keegan.concat(SS.TG ? SS.TG.keeganActions(G) : [], [{ name: 'STYLE', sub: 'HIS OUTFIT', icon: 'heart', fx: 'style', who: 'keegan', instant: true }]);
       return (SS.phoneOf(G) < .99 && !G.charging && !G.hunt ? ACTIONS.sarah : []).concat([{ name: 'STYLE', sub: 'HER OUTFIT', icon: 'heart', fx: 'style', who: 'sarah', instant: true }]);
     }
     if (target.door) return target.door.front ? [{ name: 'GO', sub: 'OUTSIDE', icon: 'star', fx: 'outside', instant: true }] : ACTIONS.backdoor;   // the street, or the yard
@@ -549,6 +565,7 @@
   function finishJob(G, cancelled) {
     var s = G.people.sarah, A = G.act, W = G.W; if (!A) return;
     var a = A.job.act, tg = A.job.target;
+    if (SS.TG && SS.TG.actEnd) SS.TG.actEnd(G, A, cancelled);   // kisses and cuddles (cuddles.js)
     s.bar = null; s.bubble = null; s.extra = null; s.act = null; s.barPos = null; if (tg.agent) tg.agent.petFx = null; if (tg.piece && tg.piece.canvasBack) { tg.piece.canvasBack = false; SS.forgetSprite(tg.piece.uid); } if (G.people.keegan) { G.people.keegan.act = null; G.people.keegan.extra = null; } if (tg.agent) { tg.agent.extra = null; }
     if (A.tv) A.tv.lit = false;
     if (tg.piece && tg.piece.work) { tg.piece.work = false; }
@@ -575,6 +592,7 @@
     cat.extra = !treat && stroke ? function (c, p) { SS.purr(c, p[0] + (ddx > 0 ? -12 : 9), p[1] - top + 6, beat); } : null;
   }
   // the hug and the kiss: the far one faces you, the near one's back is to you; the kiss leans in, a heart pops and her foot kicks up
+  SS.hugPose = function (G, s, k, kiss, beat) { hugPose(G, s, k, kiss, beat); };   // for together moments (together.js)
   function hugPose(G, s, k, kiss, beat) {
     s.bubble = null; k.bubble = null;
     var vs = SS.vxy(s.x, s.y), vk = SS.vxy(k.x, k.y), sNear = (vs[0] + vs[1]) >= (vk[0] + vk[1]), near = sNear ? s : k, far = sNear ? k : s;
@@ -635,7 +653,8 @@
     if (false) s.extra = function (c, p) { var k = Math.floor(A.t * 3) % 2; c.fillStyle = '#8e5a37'; c.fillRect(Math.round(p[0] + (s.flip ? -8 : 6)), Math.round(p[1] - 22 - k), 1, 5); c.fillStyle = '#e46f8b'; c.fillRect(Math.round(p[0] + (s.flip ? -8 : 6)), Math.round(p[1] - 23 - k), 1, 1); };
     if (a.how === 'lie') s.bubble = { icon: 'z' };
     if (a.sleep) G.sleeping = true;
-    if (A.t >= dur) finishJob(G, false);
+    if (SS.TG && SS.TG.actTick) SS.TG.actTick(G, A, a, dt, beat);   // kisses and cuddles (cuddles.js)
+    if (A.t >= (A.dur || a.dur)) finishJob(G, false);
   }
   function effect(G, a, tg) {
     var W = G.W, s = G.people.sarah;

@@ -447,6 +447,7 @@
     if (a.fx === 'bow') { G.meters = null; SS.ralphBow(G); return; }
     if (a.fx === 'keep') { SS.keepDressing(G, b.target.piece); G.toast('IT\'S YOURS TO KEEP', 1500); return; }
     G.meters = null;
+    if (a.run) { a.run(); return; }   // a together moment plays as a scene (together.js)
     var r = SS.chooseAction(G, b.target, a);
     if (r === 'busy') G.toast('KEEGAN IS ' + G.kday.text.toUpperCase(), 2000, 'It\'s lined up for when he\'s done.');
     if (r === 'queued') G.toast('LINED UP', 700); if (r === 'full') G.toast('3 THINGS ARE LINED UP ALREADY', 1200);
@@ -481,7 +482,10 @@
     var pick = SS.pick(G.lastHits || [], w[0], w[1]);
     var playing = G.mode === 'life' && G.trayState() === 'closed' && !G.gig && !G.away;   // a gig's room is for decorating only
     if (playing) {
+      if (G.scene) return;   // a together moment is playing: it runs on its own (together.js)
       G.bubble = null; G.meters = null;
+      if (G.tgRest) SS.TG.tapped(G);   // resting together ends when she taps something else
+      if (G.tgLight) SS.TG.endLight(G);   // so does a small touch
       // looking for the charger: a tap on a place it could hide (a sofa, a bed, a cat) is a guess; any other tap stops looking
       // and plays as usual, so walking and the action bubble always work (Sarah's playtest, Nov 26)
       if (G.hunt) { if (SS.huntSpot(G, pick)) { SS.huntTap(G, pick); return; } G.hunt = null; }
@@ -956,8 +960,9 @@
         if (G.zoomTo) { G.cam.zoom += (G.zoomTo - G.cam.zoom) * .3; if (Math.abs(G.zoomTo - G.cam.zoom) < .01) { G.cam.zoom = G.zoomTo; G.zoomTo = null; } }
         if (!G.gig && !G.away) SS.updateAgents(G, dt);   // during a gig she's in their room; her home waits as it was
         if (G.menu && G.menu.kind === 'cook') SS.cookTick(G, dt);
-        var sf = G.away ? G.sarahF : G.people.sarah.f; if (G.mode === 'life' && G.sarahF !== undefined && sf !== G.sarahF && sf !== G.floor) G.setFloor(sf); G.sarahF = sf;   // follow her up and down the stairs
+        var sf = G.away ? G.sarahF : G.people.sarah.f; if (G.mode === 'life' && G.sarahF !== undefined && sf !== G.sarahF && sf !== G.floor && !(G.scene && G.scene.holdF !== undefined)) G.setFloor(sf); G.sarahF = sf;   // follow her up and down the stairs
         drawHome(H, t, now);
+        if (SS.TG) SS.TG.drawScreen(G, c, W0, H);   // a together moment's fade to black, a text from him (together.js, moments.js)
         if (!G.menu && !(G.camera && G.camera.shot)) SS.drawPop(G, W0);   // a new memory book moment slides in at the top (spec 007, part A)
         if (G.rain && !G.menu) SS.drawRain(G, c, W0, H - SS.TRAY_H[G.trayState()], now);   // the soft shower (spec 005, part B)
         if (G.menu) SS.drawMenu(G, W0, H);

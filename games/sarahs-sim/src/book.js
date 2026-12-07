@@ -99,6 +99,20 @@
     G.pop = { id: id, t0: performance.now() };
     return true;
   };
+  // extra pages a chapter can hold after its moments (together.js gives the two of us chapter some, named in the private data).
+  // Each fires once like a moment, with a date and a snapshot, but isn't counted toward the chapter and brings no reward
+  SS.extraPagesFor = [];   // functions (chapter) -> [{ id, cap }]
+  function extrasOf(ch) { var out = []; SS.extraPagesFor.forEach(function (f) { out = out.concat(f(ch) || []); }); return out.map(function (e) { return { ch: ch, id: e.id, cap: e.cap, extra: true }; }); }
+  SS.extraPagesOf = extrasOf;
+  SS.extraMoment = function (G, ch, id, cap, focus) {
+    var b = SS.book(); if (!id || BYID[id] || b.moments[id] || !G || !G.W) return false;
+    var s = G.people && G.people.sarah;
+    focus = focus || (s ? { f: s.f, x: s.x, y: s.y } : { f: G.floor, x: G.W.ax + G.W.home.w / 2, y: G.W.ay + G.W.home.d / 2 });
+    b.moments[id] = { date: SS.now().getTime(), mode: G.mode, snap: recipe(G, focus), extra: true, ch: ch };
+    saveBook();
+    G.pop = { id: id, t0: performance.now(), ch: ch, cap: cap };
+    return true;
+  };
   // the picture recipe: what's in the 8 x 6 tiles around the moment, and how it looked
   function recipe(G, f) {
     var W = G.W, x0 = f.x - 4.5, x1 = f.x + 4.5, y0 = f.y - 4.5, y1 = f.y + 4.5, keep = {};
@@ -153,7 +167,7 @@
   // ---------- the pop card: slides in at the top for about 3 seconds; tap opens the page ----------
   SS.drawPop = function (G, W) {
     var P0 = G.pop; if (!P0) return; var age = performance.now() - P0.t0; if (age > 3300) { G.pop = null; return; }
-    var m = BYID[P0.id], chp = SS.chapterOf(m.ch), k = Math.min(1, age / 250, (3300 - age) / 250), c = G.c;
+    var m = BYID[P0.id] || { ch: P0.ch, id: P0.id, cap: P0.cap || '', extra: true }, chp = SS.chapterOf(m.ch), k = Math.min(1, age / 250, (3300 - age) / 250), c = G.c;
     var w = 200, h = 26, x = (W - w) / 2, y = Math.round(-h + (24 + h) * k);
     c.fillStyle = 'rgba(34,23,31,.35)'; c.fillRect(x + 2, y + 3, w, h);
     c.fillStyle = '#fbf3e4'; c.fillRect(x, y, w, h); c.fillStyle = chp.col; c.fillRect(x, y, 4, h); c.strokeStyle = '#e46f8b'; c.strokeRect(x + .5, y + .5, w - 1, h - 1);
@@ -163,7 +177,7 @@
     G.hits.push({ x: x, y: y, w: w, h: h, fn: function () { G.pop = null; SS.openBook(G, m.ch, pageOf(m)); } });
   };
   function bookIcon(c, x, y, col) { c.fillStyle = '#c9637a'; c.fillRect(x, y, 11, 13); c.fillStyle = '#fbf3e4'; c.fillRect(x + 2, y + 1, 8, 11); c.fillStyle = col; c.fillRect(x + 4, y + 3, 4, 3); c.fillStyle = '#e46f8b'; c.fillRect(x + 8, y - 1, 2, 5); }
-  function pageOf(m) { var list = SS.momentsIn(m.ch); return Math.floor(list.indexOf(m) / 2); }
+  function pageOf(m) { var list = SS.momentsIn(m.ch).concat(extrasOf(m.ch)).map(function (q) { return q.id; }); return Math.max(0, Math.floor(list.indexOf(m.id) / 2)); }
 
   // ---------- the book screen (spec 007, part B; mockups/memory-book-v1) ----------
   var P = {
@@ -293,7 +307,7 @@
   function chapterPage(G, W, H, m) {
     var chp = SS.chapterOf(m.tab), moms = SS.momentsIn(m.tab), got = SS.chapterCount(m.tab), b = bookFrame(G, W, H, m.tab), x = b.x + 8, w = b.w - 16, book = SS.book();
     var extras = book.photos.filter(function (p) { return p.ch === m.tab; }).map(function (p) { return { photo: p }; });   // her photos, added after the moments
-    var list = moms.concat(extras), pages = Math.ceil(list.length / 2); m.page = Math.min(m.page, pages - 1);
+    var list = moms.concat(extrasOf(m.tab)).concat(extras), pages = Math.ceil(list.length / 2); m.page = Math.min(m.page, pages - 1);
     txt(chp.name, x, b.y + 8, P.ink, 8); txt(got + ' OF ' + moms.length, b.x + b.w - 8, b.y + 9, P.soft, 6, 'right');
     var top = b.y + 22;
     if (m.page === 0) { ribbon(G, x, top, w - 6, chp, got); vt(rewardLine(G, chp, got), x + 2, top + 32, P.roseSh, 10); top += 48; }
@@ -395,6 +409,7 @@
   // A fresh note says PUT IN THE BOOK, which files it; one read again from the Notes tab just closes.
   function noteOf(id) {
     var pv = window.SS_PRIVATE || {};
+    if (/^tg:/.test(id) && SS.TG && SS.TG.noteOf) return SS.TG.noteOf(id);   // a repeatable note (moments.js)
     if (id === 'tree') { var t = pv.treeNote || { lines: ['Merry Christmas.'], sign: 'Keegan' }; return { lines: t.lines, sign: t.sign, where: 'under the tree' }; }
     var n = (pv.notes || []).filter(function (q) { return q.id === id; })[0];
     return n ? { lines: n.lines, sign: n.sign || 'Keegan', where: n.where || '' } : { lines: ['(a note)'], sign: 'Keegan', where: '' };

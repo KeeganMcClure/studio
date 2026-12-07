@@ -39,6 +39,35 @@ window.SS_PRIVATE = {
     evening: [{ text: 'Cooking dinner', at: 'stove' }, { text: 'Gaming', at: 'sofa' }, { text: 'Reading', at: 'bookshelf' }],
     lateNight: [{ text: 'Gaming', at: 'sofa' }, { text: 'Sleeping', at: 'bed' }]
   },
+  // together moments (Keegan's call, Dec 7; together.js). PLACEHOLDER: every moment off, dummy words, no pictures and an
+  // empty after list, so the public build has the systems and plays none of them. The real block is in the private files.
+  // on: which moments play. nightIn: its label in Keegan's bubble, his ask lines and her two answers, and the line on the
+  // fade. cats: what they say when shooed and at the door. after: the end scenes in play (ids from together.js). giggle and
+  // rest: lines in two of them. pages: memory book page names by id. art: which picture in romanceArt each slot uses.
+  romance: {
+    on: {},
+    nightIn: { label: 'Placeholder', ask: ['A placeholder ask?'], yes: 'Yes', no: 'No', line: ['A placeholder line.'] },
+    cats: { shoo: ['...'], door: ['...', '...'] },
+    after: [],
+    giggle: ['...'],
+    rest: { line: '...' },
+    // the small touches (touches.js): lines when one taps the other, a few short lines, and how often (minutes; a chance)
+    pat: { her: ['...'], him: ['...'] },
+    flirt: ['...'],
+    lines: { look: '...', dance: '...', smooch: '...', box: '...', keyboard: '...', hostage: '...', bed: '...', five: '...', win: '...' },
+    // kisses and cuddles (cuddles.js): a line for the quick kiss; how often each variation plays
+    peck: ['...'],
+    // more moments (moments.js): notes on a piece of a kind ({ at, lines, startsNightIn }), texts, a label in his bubble
+    notes: [],
+    texts: [],
+    shower: { label: '...' },
+    pacing: { tapMins: 60, tapChance: .5, idleMin: 10, idleMax: 20, longKiss: .3, longSecs: 6, peck: .6, ralphJoins: .5 },
+    // where a sofa picture's hips and his middle are, in its own pixels (cuddles.js)
+    artFit: {},
+    pages: {},
+    art: {}
+  },
+  romanceArt: {},
   hugs: ['A warm hug.'],
   kisses: ['A kiss.'],
   // real friends and family who visit (spec 008, part D). Each row: id, name, rel (a few words on the knock card), look and

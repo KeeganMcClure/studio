@@ -651,6 +651,12 @@
     louie: { pal: LPAL, sit: LSIT, loaf: LLOAF, curl: LCURL },
     ralph: { pal: RPAL, sit: RSIT }
   };
+  // a cat sitting in a small cardboard box (code): the sit, cut off at the box's rim
+  function catBox(c, x, y, who, o) {
+    var img = catImg(who, 'sit', o.bow), dx = Math.round(x - img.width / 2), dy = Math.round(y - img.height + 1), bw = 16, bh = 7, bx = Math.round(x - bw / 2), by = Math.round(y - bh + 1);
+    c.save(); c.beginPath(); c.rect(dx - 2, dy - 2, img.width + 4, by - dy + 3); c.clip(); c.drawImage(img, dx, dy + 3); c.restore();
+    c.fillStyle = '#3b2430'; c.fillRect(bx - 1, by - 1, bw + 2, bh + 2); c.fillStyle = '#c99a6a'; c.fillRect(bx, by, bw, bh); c.fillStyle = '#e2b88a'; c.fillRect(bx, by, bw, 1); c.fillStyle = '#a77a4f'; c.fillRect(bx + Math.round(bw / 2), by + 1, 1, bh - 1);
+  }
   function catImg(who, pose, bow) {
     var k = 'cat' + who + pose + (bow ? 'b' : '');
     if (CACHE[k]) return CACHE[k];
@@ -664,7 +670,8 @@
     o = o || {};
     var pose = o.pose || 'sit', walk = pose === 'walk1' || pose === 'walk2';
     if (SS.artCat(c, who, pose, x, y, o)) return;   // a PixelLab cat pose (spec 012), or the code drawing below
-    var img = catImg(who, walk ? 'loaf' : pose, o.bow);
+    if (pose === 'box') { catBox(c, x, y, who, o); return; }   // in a box: the box's code version (the picture is box above)
+    var img = catImg(who, walk || pose === 'flop' ? 'loaf' : pose, o.bow);   // flopped: the loaf in code
     var bob = walk && pose === 'walk2' ? 1 : 0;
     c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); c.ellipse(x, y, img.width * .38, 3, 0, 0, 7); c.fill();
     var dx = Math.round(x - img.width / 2), dy = Math.round(y - img.height + 1 - bob);
