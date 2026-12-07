@@ -23604,5 +23604,140 @@
       ]
     },
     "who": "ralph"
+  },
+  "head-big-grin-beard": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#00ff00": "beard",
+      "#000000": "fixed"
+    },
+    "face": "drawn",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "soft",
+      "gender": "m",
+      "beard": "short"
+    },
+    "note": "A photo person's head with face and short beard drawn in (one PixelLab smoothing pass so the jaw tapers and the beard follows it; Keegan's pick Dec 7). Built on head-soft-m; back view is head-soft-m's. Face drawn: the code face must not draw over it. Beard pixels tint with the hair colour.",
+    "approved": "2026-12-07"
+  },
+  "head-wide-grin-beard": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#00ff00": "beard",
+      "#000000": "fixed"
+    },
+    "face": "drawn",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "long",
+      "gender": "m",
+      "beard": "short"
+    },
+    "note": "A photo person's head with face and short beard drawn in (one PixelLab smoothing pass so the jaw tapers and the beard follows it; Keegan's pick Dec 7). Built on head-long-m; back view is head-long-m's. Face drawn: the code face must not draw over it. Beard pixels tint with the hair colour.",
+    "approved": "2026-12-07"
+  },
+  "head-easy-smile-beard": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#00ff00": "beard",
+      "#000000": "fixed"
+    },
+    "face": "drawn",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "square",
+      "gender": "m",
+      "beard": "short"
+    },
+    "note": "A photo person's head with face and short beard drawn in (one PixelLab smoothing pass so the jaw tapers and the beard follows it; Keegan's pick Dec 7). Built on head-square-m; back view is head-square-m's. Face drawn: the code face must not draw over it. Beard pixels tint with the hair colour.",
+    "approved": "2026-12-07"
   }
 }
