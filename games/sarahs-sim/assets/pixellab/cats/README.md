@@ -50,3 +50,9 @@ Kept in code, as the art plan says: blinks and slow blinks, the happy shut eyes 
 - Clean-up: specks of 6 pixels or fewer were removed, and the toy PixelLab drew beside Ralph's play pose was cut away.
 - Shrinking: PixelLab `resize`, 64 → 32 → 22 (Louie) or 26 (Ralph), loose pieces 32 → 16 (1 gen per step).
 - About 475 generations in all.
+
+## Dec 7, 2026: lower walks and curls, party hats in both colors
+
+- The game's check found the walk and curl pictures more than 10% taller than the code cats (the walk held its tail up). The walks are redrawn low, tail straight back (all five frames, plus the Santa, party and bowtie walks). Walk frames are 24 × 24 (Louie) and 28 × 28 (Ralph), shrunk from 64 in one `resize` step, so a walking cat is about as long as the code walk: Louie about 22 × 11 px, Ralph about 26 × 18 px. The curls lost one row (Louie) or two (Ralph) from the middle, 0 gens.
+- Party hats now come in both colors for each cat, since both cats wear pink on Sarah's birthday and green on Keegan's: `louie-party-green-<pose>` and `ralph-party-pink-<pose>` (sit, loaf, sitside, walk) join `louie-party-<pose>` (pink) and `ralph-party-<pose>` (green). The new colors are the old hats recolored (0 gens).
+- Still drawn in code: hats on the curl, and Ralph in a hat and his bowtie together.
