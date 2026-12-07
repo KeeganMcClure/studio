@@ -370,7 +370,7 @@
       if (who === 'new') { SS.addButton(cx, cy + 3, w - 12, 'NEW PERSON'); hit(G, cx, cy, w - 12, rh - 3, function () { m.cur = i; pickRow(G, i); }); return; }
       R(cx, cy, w - 12, rh - 3, on ? P.blush : P.cell); R(cx, cy + rh - 4, w - 12, 1, P.trayEdge); if (on) R(cx, cy, 2, rh - 3, P.rose);
       // their face, from the mirror figure
-      var img = SS.figure(G, who, 0, 0); c.drawImage(img, 13, 8, 26, 22, cx + 4, cy + 1, 26, 22);
+      var img = SS.figure(G, who, 0, 0), cr = SS.figCrop ? SS.figCrop(img, who, 8) : [13, 8]; c.drawImage(img, cr[0], cr[1], 26, 22, cx + 4, cy + 1, 26, 22);
       txt(SS.personName(G, who), cx + 36, cy + 5, P.ink, 7);
       var rec = SS.madePeople(G).filter(function (q) { return q.id === who; })[0], where = rec && rec.home && (SS.moveInHomes(G).filter(function (hm) { return hm.id === rec.home; })[0] || {}).name;
       txt(who === 'sarah' || who === 'keegan' ? 'LIVES HERE · STYLE' : (where ? 'LIVES AT ' + String(where).toUpperCase().slice(0, 14) : 'NO HOME YET') + ' · STYLE', cx + 36, cy + 15, P.soft, 5);

@@ -19,7 +19,12 @@ const ALIAS = {
   ponytail: 'pony', 'long-curls': 'curls',
   // clothes the art thread named from the bible's wording, which the game already had under shorter ids
   'rose-crochet-cardigan': 'rose-flower-cardigan', 'burgundy-mini-dress': 'burgundy-mini', 'camp-shirt-red-floral': 'camp-shirt-floral',
-  'camp-shirt-white-blue': 'camp-shirt-white', 'white-shirt-navy-tie': 'white-button-down', 'light-jean-shorts': 'jean-shorts', 'blue-chino-shorts': 'chino-shorts'
+  'camp-shirt-white-blue': 'camp-shirt-white', 'white-shirt-navy-tie': 'white-button-down', 'light-jean-shorts': 'jean-shorts', 'blue-chino-shorts': 'chino-shorts',
+  // hairstyles the art thread named in words (Keegan, Dec 6)
+  'two-braids': 'braids', 'high-bun': 'bun', 'wavy-bob': 'wavybob', 'space-buns': 'spacebuns', 'half-up': 'halfup', 'top-knot': 'topknot', 'curls-headband': 'headband',
+  // the photo people (#444): the plain man body, and photo hair that is also a game hairstyle for everyone (Keegan, Dec 6)
+  'man-body': 'body-man', 'short-dark-neat': 'crop', 'long-brown-highlights': 'straight', 'auburn-pixie': 'pixie', 'short-brown-tousled': 'shag',
+  'dark-swept-back': 'sidepart', 'white-short-curls': 'curlytop', 'long-blonde-waves': 'waves'
 };
 function gameId(id) { return ALIAS[id] || (/^home-/.test(id) ? 'street-' + id.slice(5) : id); }
 // the art list as the game reads it: { gameId: entry }. An entry already listed under the game's own id wins over an alias.

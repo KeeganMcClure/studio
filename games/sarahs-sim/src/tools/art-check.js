@@ -277,6 +277,29 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report2(`art list in the game: ids exist, part names, part maps match their pictures (${r.n} entries)`, r.list.concat(errors));
     report2('recolor: swatches, paint, patterns, 4 turns, props on and off, the 10% size rule (every converted piece)', r.recolor);
     report2('people: every converted layer, every view, both sizes, skins, hair shades and highlights', r.people);
+    // the picture figure (88 x 168, SS.ART_FIG_SIZE) on the Style screen at 430 x 932, 375 x 667 and 320 x 480: below the name
+    // menu, above the tray. Runs wherever people draw in pictures (a test outfit with a picture for every layer)
+    const figBad = [];
+    for (const [vw, vh] of [[430, 932], [375, 667], [320, 480]]) {
+      await page.setViewportSize({ width: vw, height: vh }); await page.waitForTimeout(250);
+      const f = await page.evaluate(() => {
+        const G = SSG, out = []; G.confirm = null; G.openMode('sandbox'); G.toastT = null;
+        ['sarah', 'keegan'].forEach(who => {
+          SS.openStyle(G, who); const o = SS.outfitOf(G, who); SS.WEAR_SLOTS.forEach(k => { delete o[k]; });
+          o.hair = who === 'sarah' ? 'pinned' : 'buzz'; o.top = { id: 'black-tee' }; o.bottom = { id: 'straight-jeans' }; o.shoes = { id: 'canvas-high-tops' };
+          const img = SS.artFigure(who, SS.lookOf(G, who), o, SS.hairColors(G, who), 0); if (!img) return;
+          SS.drawStyle(G, 240, G.H); const m = G.menu, fig = m && m.fig; if (!fig) return;
+          const d = img.getContext('2d').getImageData(0, 0, img.width, img.height).data; let top = -1, bot = -1;
+          for (let y = 0; y < img.height && top < 0; y++) for (let x = 0; x < img.width; x++) if (d[(y * img.width + x) * 4 + 3] > 128) { top = y; break; }
+          for (let y = img.height - 1; y >= 0 && bot < 0; y--) for (let x = 0; x < img.width; x++) if (d[(y * img.width + x) * 4 + 3] > 128) { bot = y; break; }
+          out.push({ who, size: [img.width, img.height], top: fig.y + top, bot: fig.y + bot, menu: 41, tray: G.H - SS.STYLE_TRAY });
+        });
+        G.menu = null; return out;
+      });
+      f.forEach(q => { if (q.top < q.menu) figBad.push(`${q.who} at ${vw} x ${vh}: the picture figure's top (y ${q.top}) is under the name menu (y ${q.menu})`); if (q.bot > q.tray) figBad.push(`${q.who} at ${vw} x ${vh}: the picture figure's feet (y ${q.bot}) go into the tray (y ${q.tray})`); });
+    }
+    await page.setViewportSize({ width: 430, height: 932 });
+    report2('people: the picture figure fits the Style screen at 430 x 932, 375 x 667 and 320 x 480 (SS.ART_FIG_SIZE)', figBad);
     // moving and lit pieces (spec 012, part D, moving pieces; SS.ART_FX): wherever the code drawing changes when the piece is
     // switched on, or from beat to beat, the picture must change too, in every turn, so nothing a piece does today is lost
     const fxBad = await page.evaluate(() => {
