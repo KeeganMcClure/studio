@@ -10681,7 +10681,7 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles. Dec 7: open state = the door side shown as the lit inside with two shelves and a few groceries (M.inst.open); the back view repeats the closed back. Its notes and magnets are a prop now (prop-fridge-notes, hidden while open as the code does: Developer). Needs an SS.ART_STATE rule 'fridge'.",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles. Dec 7: open state = the fridge door swung open toward you (door bins with bottles) and the lit inside showing above it (M.inst.open); the back view repeats the closed back. Its notes and magnets are a prop now (prop-fridge-notes, hidden while open as the code does: Developer). Needs an SS.ART_STATE rule 'fridge'.",
     "props": [
       {
         "id": "prop-fridge-notes",
