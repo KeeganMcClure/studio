@@ -314,10 +314,16 @@
   }
   // a layer's picture key: clothes (and anything drawn to fit one body) carry the body they were drawn for
   function layerView(id, who, v) { var e = A.entry(id); return e && e.bodies && e.bodies.length ? who + '.' + v : v; }
+  var GINGER_CODE = '#d9904f', GINGER_ART = { hair: '#a3441f', hi: '#d96a32' };
   function personColors(slot, o, L, H) {
     if (slot === 'body' || slot === 'head') return { skin: L && L.skin ? L.skin[1] : undefined };   // bare skin all over; Keegan's tattoos are fixed pixels in his body
     if (slot === 'under') return {};
-    if (slot === 'hair' || slot === 'beard') return { hair: H[1], hi: (L && L.hi) || H[0] };
+    if (slot === 'hair' || slot === 'beard') {
+      // Sarah's ginger: the code ramp's middle (#d9904f) is light for a whole picture and tints PixelLab hair blonde, so pictures
+      // use the copper PixelLab drew her hair in (average of her drawn styles, hair and highlight parts)
+      if (H[1] === GINGER_CODE) return { hair: GINGER_ART.hair, hi: (L && L.hi) || GINGER_ART.hi };
+      return { hair: H[1], hi: (L && L.hi) || H[0] };
+    }
     var w = o[slot], out = {}; if (!w) return out;
     (SS.partsOf(SS.clothById ? SS.clothById(w.id) : null) || []).forEach(function (part) { var r = SS.partRamp(o, slot, part); if (r) out[part] = r[1]; });
     return out;
