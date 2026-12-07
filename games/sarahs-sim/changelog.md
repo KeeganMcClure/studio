@@ -2,6 +2,36 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 7, 2026: action poses in pictures (Keegan's pick "B with recolor"; Dev)
+
+### What was built
+
+- **The 15 pose pictures in the game** (`pixart.js`, `SS.artMapPose`): when people pictures are on, sitting, kneeling, reading, eating, painting, stirring, the gift, the cats' bowl, the litter, typing, gaming, napping, the hug and the kiss draw from their pictures. They're recolored from what each one is wearing:
+  - red: the top;
+  - green: the sleeves (the sleeve color on long sleeves, otherwise skin);
+  - blue: the bottoms;
+  - yellow: the shoes (skin when barefoot);
+  - magenta: the skin;
+  - cyan: the hair (Sarah's copper);
+  - outlines and props stay as drawn.
+  - A dress shows as top plus bottoms in the dress color, and a skirt as bottoms in the skirt color.
+- **The hug and the kiss** are one picture of the pair, with Sarah on the left and each one's top and bottoms recolored. The code's separate arms over the pair are skipped while the pair picture is on. The hearts and the bar stay.
+- **Anything without a picture stays code**, so nothing is ever dropped: reading or stirring with her back to you, standing up to snack, the phone, lying in bed under the covers.
+- These stay "delivered, not switched on" like the rest of the people pictures. Check them with `?art=all`. A new art check draws every pose for both of them, makes sure the top follows the outfit's color and that the pair picture is on, and that they're off without `?art=all`.
+
+### Changes from the spec
+
+- The poses are whole-figure pictures recolored by their part map (Keegan's pick "B with recolor", Dec 6), not code arms over the layered figure.
+- The pair's skin, hair and shoes stay as PixelLab drew them. One part color can't be both Sarah's and Keegan's.
+- Short sleeves show as skin in the pose pictures. The pictures draw the whole arm in the sleeve part, so only long sleeves keep their color.
+- Patterns (Keegan's plaid, prints) show as the top's main color in a pose. His beard isn't in the pose pictures.
+- The faces in the pose pictures have no eyes yet. The code face isn't placed on them (that waits on Job 3).
+- Keegan's sleep picture lies head to the right, so it's drawn flipped to match Sarah's and the code's.
+
+### What's left
+
+- Switching people on (after Job 3), then a phone test of the poses in Life.
+
 ## Dec 7, 2026: a real friend's story and the Curiosity cabinet (spec 008 part D; Dev)
 
 ### What was built

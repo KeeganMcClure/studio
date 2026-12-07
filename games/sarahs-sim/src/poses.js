@@ -185,6 +185,7 @@
   SS.POSE_ARMS = Object.keys(ARMS);
   // the far one's hands on the near one's back, drawn over the near one (the mockup's pair): sprite origin ox, oy on screen
   SS.hugHands = function (c, who, look, ox, oy, dx, flip, cxs) {
+    if (SS.artPairOn && SS.artPairOn()) return;   // the pair picture has their arms in it (pixart.js)
     if (!look || !look.k) return;
     var sl = SS.SPR.sleeve(look), row = who === 'sarah' ? 26 : 28, a = who === 'sarah' ? 4 : 5, b = who === 'sarah' ? 16 : 14, mid = dx + (who === 'sarah' ? 10 : 9);
     c.save(); if (flip) { c.translate(cxs * 2, 0); c.scale(-1, 1); }
