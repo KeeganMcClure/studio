@@ -2,6 +2,21 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 7, 2026: the picture figure fits the smallest Style screen (spec 012, part D, People; Dev, people not switched on)
+
+### What was built
+
+- **Keegan's call (Dec 7, option A):** on the 320 x 480 screen, a picture figure that is still too tall after stepping down onto the floor is drawn a little shorter, with crisp pixels and its feet on the floor line. Only that screen changes, and taps on the clothes still find the right piece. Today that's Keegan's picture figure, which was 3 px too tall. Sarah's already fit.
+- The fit check now measures the figure as drawn.
+
+### What's left
+
+- People still stay code until their missing pictures arrive (see Dec 6, people ready for their pictures).
+
+### Changes from the spec
+
+- None.
+
 ## Dec 6, 2026: people ready for their pictures (spec 012, part D, People; Dev, not switched on)
 
 ### What was built

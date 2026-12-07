@@ -292,7 +292,8 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
           const d = img.getContext('2d').getImageData(0, 0, img.width, img.height).data; let top = -1, bot = -1;
           for (let y = 0; y < img.height && top < 0; y++) for (let x = 0; x < img.width; x++) if (d[(y * img.width + x) * 4 + 3] > 128) { top = y; break; }
           for (let y = img.height - 1; y >= 0 && bot < 0; y--) for (let x = 0; x < img.width; x++) if (d[(y * img.width + x) * 4 + 3] > 128) { bot = y; break; }
-          out.push({ who, size: [img.width, img.height], top: fig.y + top, bot: fig.y + bot, menu: 41, tray: G.H - SS.STYLE_TRAY });
+          const k = fig.s || 1;   // as drawn: a figure drawn a little shorter on a short screen (Keegan, Dec 7) is measured at its drawn size
+          out.push({ who, size: [img.width, img.height], top: fig.y + Math.floor(top * k), bot: fig.y + Math.floor(bot * k), menu: 41, tray: G.H - SS.STYLE_TRAY });
         });
         G.menu = null; return out;
       });
