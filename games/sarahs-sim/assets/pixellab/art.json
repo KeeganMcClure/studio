@@ -16590,5 +16590,582 @@
     ],
     "approved": "2026-12-06",
     "note": "Paper kind (Keegan, Dec 6, from Carol's kitchen): soft leafy branches on cream, lavender as drawn. In SS.PAPER_KINDS. Paper = base color, leaves = dot color, wainscot = low color; chair rail and baseboard fixed."
+  },
+  "kid-tee": {
+    "kind": "cloth",
+    "slot": "top",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "teen-w",
+      "teen-m",
+      "kid-g",
+      "kid-b"
+    ],
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "Kid and teen wardrobe (tee), drawn for the young Creator bodies only. Light grey so the game tints it.",
+    "approved": "2026-12-07"
+  },
+  "kid-hoodie": {
+    "kind": "cloth",
+    "slot": "top",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "teen-w",
+      "teen-m",
+      "kid-g",
+      "kid-b"
+    ],
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "Kid and teen wardrobe (hoodie), drawn for the young Creator bodies only. Light grey so the game tints it.",
+    "approved": "2026-12-07"
+  },
+  "kid-jacket": {
+    "kind": "cloth",
+    "slot": "coat",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "teen-w",
+      "teen-m",
+      "kid-g",
+      "kid-b"
+    ],
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "Kid and teen wardrobe (jacket), drawn for the young Creator bodies only. Light grey so the game tints it. PixelLab drew a white tee inside; it tints with the jacket.",
+    "approved": "2026-12-07"
+  },
+  "kid-pj-top": {
+    "kind": "cloth",
+    "slot": "top",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "teen-w",
+      "teen-m",
+      "kid-g",
+      "kid-b"
+    ],
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "Kid and teen wardrobe (pajama top), drawn for the young Creator bodies only. Light grey so the game tints it.",
+    "approved": "2026-12-07"
+  },
+  "kid-jeans": {
+    "kind": "cloth",
+    "slot": "bottom",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "denim",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "teen-w",
+      "teen-m",
+      "kid-g",
+      "kid-b"
+    ],
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "Kid and teen wardrobe (jeans), drawn for the young Creator bodies only. Light grey so the game tints it. Came out light blue, not grey; still one tintable part.",
+    "approved": "2026-12-07"
+  },
+  "kid-shorts": {
+    "kind": "cloth",
+    "slot": "bottom",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "teen-w",
+      "teen-m",
+      "kid-g",
+      "kid-b"
+    ],
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "Kid and teen wardrobe (shorts), drawn for the young Creator bodies only. Light grey so the game tints it.",
+    "approved": "2026-12-07"
+  },
+  "kid-pj-pants": {
+    "kind": "cloth",
+    "slot": "bottom",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "teen-w",
+      "teen-m",
+      "kid-g",
+      "kid-b"
+    ],
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "Kid and teen wardrobe (pajama pants), drawn for the young Creator bodies only. Light grey so the game tints it.",
+    "approved": "2026-12-07"
+  },
+  "kid-sneakers": {
+    "kind": "cloth",
+    "slot": "shoes",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "teen-w",
+      "teen-m",
+      "kid-g",
+      "kid-b"
+    ],
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "Kid and teen wardrobe (sneakers), drawn for the young Creator bodies only. Light grey so the game tints it.",
+    "approved": "2026-12-07"
+  },
+  "kid-boots": {
+    "kind": "cloth",
+    "slot": "shoes",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "teen-w",
+      "teen-m",
+      "kid-g",
+      "kid-b"
+    ],
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "Kid and teen wardrobe (boots), drawn for the young Creator bodies only. Light grey so the game tints it.",
+    "approved": "2026-12-07"
+  },
+  "kid-dress": {
+    "kind": "cloth",
+    "slot": "dress",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "teen-w",
+      "kid-g"
+    ],
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "Kid and teen wardrobe (dress), drawn for the young Creator bodies only. Light grey so the game tints it.",
+    "approved": "2026-12-07"
+  },
+  "kid-swimsuit": {
+    "kind": "cloth",
+    "slot": "dress",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "teen-w",
+      "kid-g"
+    ],
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "Kid and teen wardrobe (swimsuit), drawn for the young Creator bodies only. Light grey so the game tints it.",
+    "approved": "2026-12-07"
+  },
+  "kid-button-shirt": {
+    "kind": "cloth",
+    "slot": "top",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "teen-m",
+      "kid-b"
+    ],
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "Kid and teen wardrobe (button shirt), drawn for the young Creator bodies only. Light grey so the game tints it.",
+    "approved": "2026-12-07"
+  },
+  "kid-swim-trunks": {
+    "kind": "cloth",
+    "slot": "bottom",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "teen-m",
+      "kid-b"
+    ],
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "Kid and teen wardrobe (swim trunks), drawn for the young Creator bodies only. Light grey so the game tints it.",
+    "approved": "2026-12-07"
   }
 }
