@@ -1252,12 +1252,20 @@
     var img = SS.figure(G, m.who, m.face, t), FW = img.width, FHt = img.height, fx = Math.round(W / 2 - FW / 2), fy = fl + 22 - FHt + 4 - hop;
     // a tall PixelLab figure (88 x 168) on a short screen (320 x 480): stepped down onto the floor so the head clears the name
     // menu (bottom y 41), never into the tray (art-check: the picture figure fits the Style screen)
-    if (FHt > SS.FIG_SIZE[1]) { var fr = figRows(img); if (fy + fr[0] < 42) fy = Math.min(42 - fr[0], trayTop - 2 - fr[1]); }
-    if (m.face === 3) { c.save(); c.translate(fx + FW, fy); c.scale(-1, 1); c.drawImage(img, 0, 0); c.restore(); } else c.drawImage(img, fx, fy);
-    if (hop > 2) { SS.heart(fx + 4, fy + 6 - hop, P.rose); SS.heart(fx + FW - 10, fy + 2 - hop, P.roseHi); }
-    m.fig = { x: fx, y: fy, w: FW, h: FHt };
+    // still too tall once stepped down (Keegan's picture figure at 320 x 480): drawn a little shorter on that screen only,
+    // whole pixels, feet on the floor line (Keegan, Dec 7: option A)
+    var sc = 1, DW = FW, DH = FHt;
+    if (FHt > SS.FIG_SIZE[1]) {
+      var fr = figRows(img); if (fy + fr[0] < 42) fy = Math.min(42 - fr[0], trayTop - 2 - fr[1]);
+      if (fy + fr[0] < 42) { sc = (trayTop - 2 - 42) / (fr[1] - fr[0]); DW = Math.round(FW * sc); DH = Math.round(FHt * sc); fx = Math.round(W / 2 - DW / 2); fy = trayTop - 2 - Math.floor(fr[1] * sc); }
+    }
+    c.save(); c.imageSmoothingEnabled = false;
+    if (m.face === 3) { c.translate(fx + DW, fy); c.scale(-1, 1); c.drawImage(img, 0, 0, DW, DH); } else c.drawImage(img, fx, fy, DW, DH);
+    c.restore();
+    if (hop > 2) { SS.heart(fx + 4, fy + 6 - hop, P.rose); SS.heart(fx + DW - 10, fy + 2 - hop, P.roseHi); }
+    m.fig = { x: fx, y: fy, w: DW, h: DH, s: sc };
     // a tap on something they're wearing opens its colors (part C)
-    hit(G, fx + 6, fy + 2, FW - 12, FHt - 4, function (p) { var sl = slotAt(SS.outfitOf(G, m.who), p ? p.y - fy : 60); if (sl) SS.editPiece(G, sl); });
+    hit(G, fx + 6, fy + 2, DW - 12, DH - 4, function (p) { var sl = slotAt(SS.outfitOf(G, m.who), p ? (p.y - fy) / sc : 60); if (sl) SS.editPiece(G, sl); });
     // a swipe across the person spins them (game.js); the arrows spin a quarter turn
     var ay = Math.min(trayTop - 70, fy + 60);
     SS.chip(8, ay, '‹', 22); hit(G, 2, ay - 6, 34, 26, function () { SS.spinStyle(G, -1); }, { tip: 'style' });
