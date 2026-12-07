@@ -15,6 +15,15 @@ What the Developer has built, newest first. The Designer reads this before every
 ### What's left
 
 - Nothing. Made people (the Creator) can still wear any piece.
+## Dec 7, 2026: Sarah's hair is copper in pictures (spec 012, People; Dev, people not switched on)
+
+### What was built
+
+- With pictures on (?art=all), Sarah's hair was tinted with the middle of the code ginger ramp (#d9904f). On a whole PixelLab picture that average reads blonde. Pictures now tint her hair with the copper PixelLab drew it in (hair #a3441f, highlight #d96a32, the average of her drawn styles). The code figure and every other hair shade are unchanged.
+
+### What's left
+
+- Nothing for this fix.
 
 ## Dec 7, 2026: the picture figure fits the smallest Style screen (spec 012, part D, People; Dev, people not switched on)
 
