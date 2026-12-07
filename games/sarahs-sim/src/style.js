@@ -212,6 +212,9 @@
     { id: 'heart-sweater', name: 'Valentine\'s heart sweater', tab: 'holiday', holiday: 'valentines', slot: 'top', kind: 'sweater', motif: 'hearts', parts: ['body', 'sleeves', 'hearts'], price: 100, sw: rs('#f9d7c4', '#f3ead8', '#c8a6d8') }
   ].forEach(function (d) { PIECES.push(d); BYID[d.id] = d; });
   SS.WEAR_SLOTS = ['hat', 'glasses', 'ears', 'clip', 'scarf', 'bag', 'top', 'coat', 'dress', 'bottom', 'shoes'];
+  // the extras that stay drawn in code over a picture figure (spec 012, part D, step 12; Dec 7: glasses, sunglasses, gold hoops
+  // and the gold claw clip are too small for PixelLab, so they never get pictures)
+  SS.CODE_EXTRAS = ['glasses', 'ears', 'clip'];
 
   // the patterned parts of an outfit: [{slot, part, name, a: ramp, b: ramp}]
   SS.patternsOf = function (o) {
@@ -432,11 +435,15 @@
   // face, so every look option keeps working. Takes a look as SS.lookOf gives it; face 0 front, 1 side, 2 back
   var FACE = null, FACES = {};
   SS.codeFace = function (L, o, H, face, what) {
-    var k = what + '|' + face + '|' + JSON.stringify(L) + '|' + (what === 'print' ? JSON.stringify(o) : '') + '|' + H.join();
+    var k = what + '|' + face + '|' + JSON.stringify(L) + '|' + (what === 'print' || what === 'extras' ? JSON.stringify(o) : '') + '|' + H.join();
     if (FACES[k]) return FACES[k];
     var cv = document.createElement('canvas'); cv.width = FIG_W; cv.height = FIG_H;
     FACE = { on: false, what: what };
-    try { draw(cv.getContext('2d'), L, what === 'print' ? o : { hair: 'bald' }, face === 3 ? 1 : face, 0, H); } finally { FACE = null; }
+    // what 'extras': only the code extras the outfit wears (glasses, sunglasses, hoops, the claw clip: SS.CODE_EXTRAS), which
+    // have no pictures and won't get any (too small for PixelLab; spec 012, part D, step 12)
+    var oo = what === 'print' ? o : { hair: 'bald' };
+    if (what === 'extras') SS.CODE_EXTRAS.forEach(function (sl) { if (o && o[sl]) oo[sl] = o[sl]; });
+    try { draw(cv.getContext('2d'), L, oo, face === 3 ? 1 : face, 0, H); } finally { FACE = null; }
     if (Object.keys(FACES).length > 60) FACES = {};
     return (FACES[k] = cv);
   };
@@ -863,7 +870,9 @@
     faceExtras();
     if (FACE) FACE.on = false;
     if (Hat) { if (Hk === 'beanie') beanie(); else if (Hk === 'santa') santa(); else if (Hk === 'witch') witch(); else if (Hk === 'bucket') bucket(); else cap(); }
+    if (FACE && FACE.what === 'extras') FACE.on = true;
     extras();
+    if (FACE) FACE.on = false;
     skinMarks();
     function wave(px, py, len, dark, lite) { for (var k = 0; k < len; k++) { var oo = [0, 1, 1, 0, -1, -1][k % 6]; R(px + oo, py + k, 1, 1, dark); if (lite) R(px + oo - 1, py + k, 1, 1, lite); } }
     function frontHair() {

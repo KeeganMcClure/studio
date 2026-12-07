@@ -250,6 +250,8 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
           const v = bp + size + '.' + view;
           if (!A.has(id, v)) { out.people.push(id + ': no ' + v + ' picture'); return; }
           if (bp && !A.has('body-' + bp.slice(0, -1), size + '.' + view)) out.info.push(id + ': the ' + bp.slice(0, -1) + ' body has no ' + size + '.' + view + ' picture yet');
+          // a beard's back view is empty on purpose: you don't see a beard from behind (Dec 7)
+          if (A.list[id].kind === 'hair' && /^beard-/.test(id) && /\.back(\.|$)/.test(v)) return;
           cols.forEach(cl => { const cv = A.paint(id, v, cl); if (!cv || !AC.box(cv)) out.people.push(id + ' ' + v + ': nothing drawn'); });
         })));
         if (!bodies.length) out.info.push(id + ': no body has pictures yet, so it is not stacked');
@@ -260,6 +262,8 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         if (!A.has('body-' + who, 'style.front')) return;
         SS.CLOTHES.forEach(d => {
           if (d.only && d.only !== who) return;
+          if (who === 'keegan' && SS.herOnly && SS.herOnly(d)) return;   // Sarah's pieces are never on Keegan (Keegan, Dec 7; #465)
+          if (SS.CODE_EXTRAS.indexOf(d.slot) >= 0) return;   // glasses, sunglasses, hoops and the claw clip are code extras (step 12)
           if (!A.has(d.id, who + '.style.front')) out.people.push(who + ' can wear ' + d.id + ', which has no picture on that body');
         });
       });

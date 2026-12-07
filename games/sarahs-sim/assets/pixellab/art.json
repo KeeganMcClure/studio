@@ -16465,8 +16465,57 @@
       "#ff0000": "shade",
       "#000000": "fixed"
     },
+    "fx": {
+      "front": [
+        {
+          "kind": "glow",
+          "at": [
+            0,
+            0
+          ],
+          "c": [
+            5,
+            6
+          ],
+          "r": 6,
+          "lit": [
+            [
+              0,
+              0,
+              11,
+              11,
+              "tint"
+            ]
+          ]
+        }
+      ],
+      "back": [
+        {
+          "kind": "glow",
+          "at": [
+            0,
+            0
+          ],
+          "c": [
+            6,
+            6
+          ],
+          "r": 6,
+          "lit": [
+            [
+              1,
+              0,
+              12,
+              11,
+              "tint"
+            ]
+          ]
+        }
+      ]
+    },
     "approved": "2026-12-06",
-    "note": "NEW piece from the couple's photos (batch 3); catalog entry added Dec 6. Anchor borrowed from table-lamp; checked Dec 6: it sits right on its tile."
+    "litFx": true,
+    "note": "NEW piece from the couple's photos (batch 3); catalog entry added Dec 6. Anchor borrowed from table-lamp; checked Dec 6: it sits right on its tile. Dec 7: a glow point at the shade, so it lights with the other lamps."
   },
   "pet-stairs": {
     "kind": "piece",
