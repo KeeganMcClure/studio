@@ -2167,8 +2167,8 @@
       "#00ff00": "hair",
       "#000000": "fixed"
     },
-    "note": "Bare skin. Green = his chest, belly and forearm hair, colored with his hair shade. His real tattoos (arms and legs only, none on chest, belly or back) are fixed pixels. Leg tattoo designs are placeholders until Keegan sends a photo.",
-    "approved": "2026-12-06",
+    "note": "Bare skin. Green = his chest, belly and forearm hair, colored with his hair shade. His real tattoos from his photos (Dec 7: arms and legs only, none on chest, belly or back) are fixed pixels.",
+    "approved": "2026-12-07",
     "map": {
       "views": [
         "front",
@@ -23738,6 +23738,44 @@
       "beard": "short"
     },
     "note": "A photo person's head with face and short beard drawn in (one PixelLab smoothing pass so the jaw tapers and the beard follows it; Keegan's pick Dec 7). Built on head-square-m; back view is head-square-m's. Face drawn: the code face must not draw over it. Beard pixels tint with the hair colour.",
+    "approved": "2026-12-07"
+  },
+  "man-body-sleeves": {
+    "kind": "body",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "man-body with placeholder tattoo sleeves on both arms (fixed pixels); wears every keegan-body cloth and keegan-head shape. For a photo person (Keegan, Dec 7).",
     "approved": "2026-12-07"
   }
 }
