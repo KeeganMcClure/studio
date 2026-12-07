@@ -7,3 +7,7 @@ Made in the people thread ("Test PixelLab art for Sarah's Sim"), Dec 6, 2026. Sh
 - Known: the back head is about 6 px bigger than the front; the bun covers it.
 - Recolor test with zero new generations: last two rows of the sheet.
 - Map size (Dec 6, Keegan's pick: the free shrink): front and back shrunk offline from the Style pictures to the map canvas (Sarah 20 x 40, Keegan 22 x 44) and tidied, with the part map shrunk to match. See the folder README.
+
+## Face drawn in, Dec 7, 2026
+
+Keegan picked Sarah's first-test look ("line 1") over the code face. No new generations: the first-test face (mockups/gift-life-sim/pixellab-sarah-turnaround-v1, front and right) was placed 1:1 on the head (offsets front +22,+20, side +23,+20). Her curly bob with the bun became its own hair piece, sarah-curls. Brows stay in the head. Gold hoop pixels left out (code draws hoops). Back view unchanged. Sheet: mockups/gift-life-sim/pixellab-faces-v3.png (approved Dec 7). Script heads.py in gift-life-sim/tools/people-map/.

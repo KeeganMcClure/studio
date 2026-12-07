@@ -16,3 +16,7 @@ Made in the thread "Redraw Sarah's Sim minigames and cooking in PixelLab" so the
 - Exported free (south = front, east = side, north = back), cropped at (74, 34) from the 236 x 236 canvas to 88 x 168, feet on row 163, anchor [44, 163]. Specks under 6 pixels removed.
 - Part map: same colors as the other body's map (#ff0000 = body, #00ff00 = sleeves, #0000ff = collar, #000000 = fixed); each pixel takes the part whose color on the other body is closest; dark outlines fixed.
 - Map size: free shrink of the Style front and back (22 x 44, people thread's tools), walk steps split at hip row 33.
+
+## Gap fill, Dec 7, 2026
+
+Keegan saw body skin showing between the clothes (crotch, belly under the tee, edges of the open flannel). Small skin spots enclosed by clothing on the default outfits were filled with the neighbouring clothing pixel (and its part colour) in this piece's Style pictures: green-flannel.keegan and straight-jeans.keegan front/side/back, orange-rocks-tee.sarah front (2 px). Script clothfix.py in gift-life-sim/tools/people-map/.

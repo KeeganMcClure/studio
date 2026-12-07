@@ -7,3 +7,7 @@ Made in the people thread ("Test PixelLab art for Sarah's Sim"), Dec 6, 2026. Sh
 - Part map: denim = red.
 - Recolor test with zero new generations: last two rows of the sheet.
 - Map size (Dec 6, Keegan's pick: the free shrink): front and back shrunk offline from the Style pictures to the map canvas (Sarah 20 x 40, Keegan 22 x 44) and tidied, with the part map shrunk to match. See the folder README.
+
+## Gap fill, Dec 7, 2026
+
+Keegan saw body skin showing between the clothes (crotch, belly under the tee, edges of the open flannel). Small skin spots enclosed by clothing on the default outfits were filled with the neighbouring clothing pixel (and its part colour) in this piece's Style pictures: green-flannel.keegan and straight-jeans.keegan front/side/back, orange-rocks-tee.sarah front (2 px). Script clothfix.py in gift-life-sim/tools/people-map/.

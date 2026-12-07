@@ -1973,8 +1973,9 @@
       "#ff0000": "skin",
       "#000000": "fixed"
     },
-    "note": "Blank face; code draws eyes, nose, mouth and the rest. Face points not measured yet: Developer measures (spec 012, Who writes what).",
-    "approved": "2026-12-06",
+    "note": "Face drawn in (Sarah's first-test face, Keegan picked it Dec 7, 2026): eyes, brows, nose, mouth and freckles are fixed pixels, skin tints. The code face must not draw over this head (face: drawn). Brows sit in the head, so they stay when her hair changes.",
+    "face": "drawn",
+    "approved": "2026-12-07",
     "map": {
       "views": [
         "front",
@@ -2050,8 +2051,9 @@
       "#ff0000": "skin",
       "#000000": "fixed"
     },
-    "note": "Blank face; code draws the face. Face points not measured yet.",
-    "approved": "2026-12-06",
+    "note": "Face drawn in (redrawn Dec 7, 2026 to match Keegan's first-test look): eyes, brows, nose and mouth are fixed pixels, skin tints. The code face must not draw over this head (face: drawn).",
+    "face": "drawn",
+    "approved": "2026-12-07",
     "map": {
       "views": [
         "front",
@@ -2128,8 +2130,8 @@
       "#00ff00": "hi",
       "#000000": "fixed"
     },
-    "note": "Keegan's buzz cut.",
-    "approved": "2026-12-06",
+    "note": "Keegan's buzz cut, redrawn Dec 7, 2026 with his new head (first-test look). Map pictures unchanged.",
+    "approved": "2026-12-07",
     "map": {
       "views": [
         "front",
@@ -2167,8 +2169,8 @@
       "#00ff00": "hi",
       "#000000": "fixed"
     },
-    "note": "Keegan's own beard (today drawn in code for Keegan). The back pictures are empty: the back view shows no beard.",
-    "approved": "2026-12-06",
+    "note": "Keegan's own beard, redrawn Dec 7, 2026 with his new head (first-test look, full beard and mustache). The back pictures are empty: the back view shows no beard. Map pictures unchanged.",
+    "approved": "2026-12-07",
     "map": {
       "views": [
         "front",
@@ -18412,6 +18414,45 @@
       ]
     },
     "note": "A visitor outfit piece from Keegan's photos; not in the wardrobe list.",
+    "approved": "2026-12-07"
+  },
+  "sarah-curls": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#00ff00": "hi",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "Sarah's own curly bob with a top bun, from her first-test picture (Keegan picked it Dec 7, 2026). Her default hair: it replaces pinned in her day outfit (Developer).",
     "approved": "2026-12-07"
   }
 }
