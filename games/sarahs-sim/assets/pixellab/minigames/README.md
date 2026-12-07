@@ -35,5 +35,6 @@ Look approved by Keegan Dec 6 (look test v1). Every picture is `<id>.one.png` wi
   - marry me pasta: `chicken-raw`, `penne`, `sun-dried-tomatoes`, `garlic`, `cream`, `parmesan`
   - butter chicken: `chicken-thighs-raw`, `yogurt`, `garam-masala`, `chicken-marinade`, `butter-chicken-sauce`, `garlic`, `ginger`, `rice-bowl`
 - Also: `sour-cream`, `green-peas`, `herb-bunch` for garnish.
+- Broth and milk (Dec 7): `chicken-broth` (pot pie and lasagna soup: Broth) and `milk-carton` (pot pie: Milk), cartons with no lettering. With these, every ingredient has a picture.
 
 `extras/` holds free extra pieces from the same grid calls that nothing uses yet.

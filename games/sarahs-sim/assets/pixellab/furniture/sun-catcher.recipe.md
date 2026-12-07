@@ -6,3 +6,4 @@
 - Clean-up: alpha cut at 50%, stray bits from neighbouring slots removed, trimmed. Then slanted onto the wall the way the game hangs wall pieces (each column drops half a pixel per pixel to the right), fitted to the code width.
 - Part map: by color. #ff0000 = glass (the description asked for light grey, or pale blue for a second part). Outlines and everything else are fixed.
 - Recolor in the game: each part pixel = swatch color x (pixel lightness / the part's mean lightness), per spec 012.
+- Dec 7, 2026: part map made all fixed, since the catalog's sun catcher has no paintable part (Developer send-back).
