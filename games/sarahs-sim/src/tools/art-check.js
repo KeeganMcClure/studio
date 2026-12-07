@@ -432,6 +432,42 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('delivered, not switched on yet: action poses in pictures, both of them, recolored from the outfit; the hug and kiss as one picture; code when off', bad.concat(errors));
     await ctx.close();
   }
+  // ---------- 4c. the pose check (Dec 7): coats, patterns, hats and faces on the pose pictures ----------
+  {
+    const { ctx, page, errors } = await open('?art=all');
+    const bad = await page.evaluate(async () => {
+      await (window.StudioArt && StudioArt.ready);
+      const G = SSG, out = []; G.confirm = null; G.openMode('sandbox');
+      if (!StudioArt.ids('pose').length) return out;
+      // every pose picture a face shows in has head points (art.json heads), Keegan asleep aside (no hair to find; eyes closed)
+      StudioArt.ids('pose').forEach(id => { const e = StudioArt.entry(id), pair = /^pose-(hug|kiss)$/.test(id);
+        (pair ? ['map.side'] : ['sarah', 'keegan'].reduce((a, w) => a.concat(e.views.map(v => w + '.map.' + v)), [])).forEach(v => {
+          if (!StudioArt.has(id, v) || (id === 'pose-sleep' && /^keegan/.test(v))) return;
+          const h = e.heads && e.heads[v]; if (!h) { out.push(id + ' ' + v + ': no head points'); return; }
+          (pair ? [h.sarah, h.keegan] : [h]).forEach(q => { if (!q || !q.head || (!/back/.test(v) && !q.face)) out.push(id + ' ' + v + ': head points incomplete'); });
+        }); });
+      const draw = (who, o) => { const cv = document.createElement('canvas'); cv.width = 90; cv.height = 70; SS.artMapPose(cv.getContext('2d'), who, 45, 50, Object.assign({ look: SS.mapWear(G, who) }, o)); return cv.toDataURL(); };
+      const poses = { sit: { pose: 'sit', seatH: 12, sit: 'front' }, kneel: { act: { kind: 'kneel' } }, gift: { act: { kind: 'arms', name: 'gift' } }, 'sit back': { pose: 'sit', seatH: 12, sit: 'back', back: true } };
+      ['sarah', 'keegan'].forEach(who => {
+        const o = SS.outfitOf(G, who), keep = JSON.parse(JSON.stringify(o));
+        // the hat stays on in a pose; the face blinks like standing (t 0 open, a blink time closed)
+        Object.keys(poses).forEach(k => { const a = draw(who, Object.assign({ t: 0 }, poses[k])); o.hat = { id: 'pink-cap', sw: 0 }; const b = draw(who, Object.assign({ t: 0 }, poses[k])); delete o.hat; if (a === b) out.push(who + ' ' + k + ': the hat drops in the pose'); });
+        let bt = null; for (let t = 0; t < 20000 && bt === null; t += 25) if (StudioRig.blink(t, who === 'sarah' ? 3 : 7)) bt = t;
+        let open = 0; for (let t = 0; t < 20000; t += 25) if (!StudioRig.blink(t, who === 'sarah' ? 3 : 7)) { open = t; break; }
+        if (bt !== null && draw(who, Object.assign({ t: open }, poses.sit)) === draw(who, Object.assign({ t: bt }, poses.sit))) out.push(who + ': the pose face has no eyes to blink');
+        // a coat is the pose's top
+        o.coat = { id: 'long-wool-coat', sw: 0 }; const D = SS.mapWear(G, who); if (SS.artPoseColors(G, who, D).top !== D.coat[1]) out.push(who + ': with a coat on, the pose top is not the coat'); delete o.coat;
+        Object.keys(o).forEach(x => delete o[x]); Object.assign(o, keep);
+      });
+      // the red tartan pajamas stay red (the plaid lines cover less than half)
+      const o = SS.outfitOf(G, 'sarah'), keep = JSON.parse(JSON.stringify(o)); delete o.top; delete o.bottom; o.dress = { id: 'christmas-pajamas', sw: 0, pats: { set: { p: 'plaid', b: '#f3ead8' } } };
+      const pj = SS.artPoseColors(G, 'sarah', SS.mapWear(G, 'sarah')); if (pj.top !== '#b8434a' || pj.bottoms !== '#b8434a') out.push('the tartan pajamas are not red in a pose: ' + pj.top);
+      Object.keys(o).forEach(x => delete o[x]); Object.assign(o, keep);
+      return out;
+    });
+    report('the pose check (Dec 7): head points on every pose picture, the hat stays on, the face blinks, a coat and the tartan pajamas keep their colors', bad.concat(errors));
+    await ctx.close();
+  }
 
 
   // ---------- 5. old saves in both art modes ----------

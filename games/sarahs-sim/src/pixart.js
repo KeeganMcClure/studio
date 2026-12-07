@@ -476,9 +476,21 @@
     if (pose === 'sit') { var mode = o.sit || ((o.seatH || 0) < 9 ? 'low' : 'front'); return mode === 'low' ? ['pose-sit-low', 'front'] : ['pose-sit', mode === 'back' ? 'back' : 'front']; }
     return null;
   }
+  // a patterned piece (Keegan's plaid, a floral, the tartan pajamas) shows in a pose as the color you see most of: the
+  // piece's own color, or the pattern's second color when the pattern covers more than half of it (Dec 7 pose check)
+  function seenColor(D, slot, hex) {
+    var w = D.outfit && D.outfit[slot], d = w && SS.clothById && SS.clothById(w.id), part = d && SS.partsOf(d)[0], pt = part && w.pats && w.pats[part];
+    if (!pt || !pt.p || pt.p === 'plain' || !pt.b || !SS.patAt) return hex;
+    var on = 0; for (var y = 0; y < 24; y++) for (var x = 0; x < 24; x++) if (SS.patAt(pt.p, x, y, 2)) on++;
+    return on > 288 ? pt.b : hex;
+  }
   function wearColors(G, who, D) {
     var S = SS.SPR, L = SS.lookOf(G, who), skin = L && L.skin ? L.skin[1] : undefined, sl = S.sleeve(D), lw = S.legWear(D);
-    return { top: S.topRamp(D)[1], sleeves: sl.longS && !sl.bare ? sl.mid : skin, bottoms: lw.r[1], shoes: D.shoes ? D.shoes.r[1] : skin, skin: skin,
+    // a coat is the top in a pose (its sleeves too, unless it has none, like the puffer vest); then a dress; then the top
+    var topSlot = D.coat ? 'coat' : D.dress ? 'dress' : 'top', top = seenColor(D, topSlot, S.topRamp(D)[1]);
+    var slSlot = D.coat && D.coatArms !== false ? 'coat' : D.dress ? 'dress' : 'top', sleeves = sl.longS && !sl.bare ? seenColor(D, slSlot, sl.mid) : skin;
+    var bottoms = lw.bare ? lw.r[1] : seenColor(D, D.dress && D.dressPants ? 'dress' : D.dress ? 'dress' : 'bottom', lw.r[1]);
+    return { top: top, sleeves: sleeves, bottoms: bottoms, shoes: D.shoes ? D.shoes.r[1] : skin, skin: skin,
       hair: personColors('hair', null, L, SS.hairColors(G, who)).hair };
   }
   SS.artPoseColors = wearColors;
@@ -506,10 +518,42 @@
     if (!A.has(id, view)) return null;
     var an = A.anchor(id, view);
     c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); c.ellipse(ax, ay, P[1] === 'side' && id === 'pose-sleep' ? 16 : 8, 3, 0, 0, 7); c.fill();
-    A.draw(c, id, view, Math.round(ax), Math.round(ay), { colors: colors, flip: flip });
+    // the picture, then the face and the hat at its head points (art.json heads), then on screen, flipped like A.draw
+    var pic = A.paint(id, view, colors, {}), cv = document.createElement('canvas'); cv.width = pic.width; cv.height = pic.height;
+    var pc = cv.getContext('2d'); pc.drawImage(pic, 0, 0);
+    var hp = (A.entry(id) || {}).heads, hd = hp && hp[P[2] === 'pair' ? 'map.side' : view];
+    if (hd && P[2] === 'pair') ['sarah', 'keegan'].forEach(function (w) { if (hd[w]) poseHat(pc, w, pairWear(G)[w], hd[w], 'side'); });   // eyes closed in a hug and a kiss: no face
+    else if (hd && id !== 'pose-sleep') { poseFace(pc, who, G, o, hd, P[1], a0(o)); poseHat(pc, who, D, hd, P[1]); }   // asleep: eyes closed, the cap off in bed
+    var X = Math.round(ax), Y = Math.round(ay);
+    if (flip) { c.save(); c.translate(X + an[0] + 1, Y - an[1]); c.scale(-1, 1); c.drawImage(cv, 0, 0); c.restore(); } else c.drawImage(cv, X - an[0], Y - an[1]);
     SS.lastTop = Math.round(ay) - an[1] + 2;
     return SS.lastTop;
   };
+  function a0(o) { return o.act && o.act.kind === 'arms' && /^read/.test(o.act.name || '') ? 1 : 0; }   // reading: eyes lowered to the page
+  // the map face on a pose picture (Dec 7 pose check): the standing figure's two eyes and mouth, placed on the pose's face
+  // box (the skin under the hair); a side pose faces right, so one eye and the corner of the mouth near the front of the
+  // face. It blinks like standing. Nothing from behind
+  function poseFace(c, who, G, o, hd, side, low) {
+    if (side === 'back' || !hd.face) return;
+    var f = hd.face, K = who === 'keegan', ey = Math.max(f[1] + 1, f[3] - 4) + low, my = f[3] - 1, R = function (x, y, w, h, col) { c.fillStyle = col; c.fillRect(x, y, w, h); };
+    var blink = o.t !== undefined && window.StudioRig && StudioRig.blink(o.t, who === 'sarah' ? 3 : 7), eye = blink ? ((SS.lookOf(G, who).skin || [])[1] || '#f2c3a6') : '#3b2430', mouth = K ? '#b86a62' : '#c8707c';
+    if (side === 'side') { R(f[2] - 2, ey, 1, 1, eye); if (my > ey + 1) R(f[2] - 1, my, 1, 1, mouth); return; }
+    var x0 = f[0] + 2, x1 = f[2] - 2; R(x0, ey, 1, 1, eye); R(x1, ey, 1, 1, eye);
+    if (my > ey + 1) R(x0 + 1, my, Math.max(1, x1 - x0 - 1), 1, mouth);
+    if (!K) { R(x0 - 1, ey + 1, 1, 1, '#f2aaa2'); R(x1 + 1, ey + 1, 1, 1, '#f2aaa2'); }
+  }
+  // the hat they wear, pasted from the standing map picture onto the pose's head: the standing head's middle (the head
+  // picture's box) goes to the pose head's middle, and its chin to the pose face's chin (Sarah: her bun tops the pose head)
+  // or its crown to the pose head's top (Keegan: his short hair hugs the head, and his chin is under the beard line). A side pose wears the front picture (the
+  // hats have no side map picture), from behind the back one
+  function poseHat(c, who, D, hd, side) {
+    var w = D && !D.noHat && D.outfit && D.outfit.hat; if (!w || !w.id || !hd.head) return;
+    var hv = layerView(w.id, who, side === 'back' ? 'map.back' : 'map.front'); if (!A.has(w.id, hv) || !A.has('head-' + who, 'map.front')) return;
+    var sb = headBox(who, 'map.front'), anH = A.anchor('head-' + who, 'map.front'), h = hd.head, chin = hd.face ? hd.face[3] : h[3];
+    var x = Math.round((h[0] + h[2]) / 2 - (sb[0] + sb[2]) / 2) + anH[0], y = (who === 'keegan' ? h[1] - sb[1] : chin - sb[3]) + anH[1];
+    var G = SS.G, pp = personPatterns('hat', D.outfit) || {};
+    A.draw(c, w.id, hv, x, y, { colors: personColors('hat', D.outfit, SS.lookOf(G, who), SS.hairColors(G, who)), patterns: pp.patterns, patternKey: pp.patternKey });
+  }
   // the Style figure (SS.figure): faces 0 front, 1 side, 2 back, 3 side flipped (the caller flips face 3, as today).
   // Returns a canvas the size of the PixelLab figure (88 x 168) or null for code
   SS.artFigure = function (who, L, o, H, face) {
