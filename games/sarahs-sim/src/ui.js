@@ -331,7 +331,7 @@
   };
 
   // ---------- the Start menu (start-menu-v1) ----------
-  var ROWS = [['BACK TO HOME', 'home'], ['PEOPLE', 'people', 1], ['HOMES', 'homes', 1], ['FAVORITES', 'fav', 1], ['CAMERA', 'camera'], ['MEMORY BOOK', 'book', 1], ['GUIDE', 'guide', 1], ['BIGGER TEXT', 'bigtext'], ['MAKE A BACKUP', 'backup'], ['TITLE', 'title']];
+  var ROWS = [['BACK TO HOME', 'home'], ['PEOPLE', 'people', 1], ['HOMES', 'homes', 1], ['FAVORITES', 'fav', 1], ['CAMERA', 'camera'], ['MEMORY BOOK', 'book', 1], ['GUIDE', 'guide', 1], ['SETTINGS', 'settings', 1], ['MAKE A BACKUP', 'backup'], ['TITLE', 'title']];
   // Sandbox adds Throw a party, before Make a backup (spec 009, part C)
   SS.menuRows = function (G) { if (!G || G.mode !== 'sandbox') return ROWS; var r = ROWS.slice(); r.splice(7, 0, ['THROW A PARTY', 'party'], ['CHORES', 'chores', 1]); return r; };   // and Chores, for fun (spec 005, part D)
   Object.defineProperty(SS, 'MENU_ROWS', { get: function () { return SS.menuRows(SS.G); } });
@@ -356,6 +356,7 @@
     if (m.kind === 'reward') return SS.drawRewardCard(G, W, H);   // New in your catalog (rewards.js)   // a chore (chores.js)
     if (m.kind === 'chores') return SS.drawChoreList(G, W, H);
     if (m.kind === 'guide') return SS.drawGuide(G, W, H);   // the Guide (guide.js)
+    if (m.kind === 'settings') return drawSettings(G, W, H, m);   // Settings (spec 013, part F)
     R(0, 0, W, H, 'rgba(34,18,28,.62)');   // the home dims and holds still behind the menu
     hit(G, 0, 0, W, H, function () { G.closeMenu(); });
     if (m.kind === 'start') {
@@ -368,7 +369,6 @@
         SS.ICONS[r[1]](x + 10, ry + (rh - 13) / 2 + 1, on ? '#fff' : P.ink, on ? P.roseSh : P.cell);
         txt(r[0], x + 28, ry + (rh - 9) / 2 + 1, on ? '#fff' : P.ink, 7);
         if (r[2]) SS.chev(x + w - 14, ry + (rh - 9) / 2 + 1, on ? '#fff' : P.soft);
-        if (r[1] === 'bigtext') { var bo = SS.BIG; R(x + w - 40, ry + (rh - 11) / 2, 26, 10, bo ? (on ? '#fff' : P.rose) : P.trayEdge); txt(bo ? 'ON' : 'OFF', x + w - 27, ry + (rh - 11) / 2 + 3, bo ? (on ? P.rose : '#fff') : P.ink, 4, 'center'); }
         if (r[1] === 'book' && SS.bookHasNew()) SS.newDot(x + w - 24, ry + (rh - 5) / 2);
         hit(G, x + 5, ry, w - 10, rh - 1, function () { m.cur = i; G.menuPick(i); });
       });
@@ -398,6 +398,60 @@
       SS.backHint(x2 + 8, y2 + h2 - 16); hit(G, x2 + 4, y2 + h2 - 18, 60, 16, function () { G.menu = { kind: 'start', cur: 2 }; });
     }
   };
+  // ---------- Settings (spec 013, part F): MUSIC and SOUNDS volume bars of 10 steps, and the BIGGER TEXT switch ----------
+  // A small menu card on the menu surface (bible, Art, Menu surface), opened from the Start menu's SETTINGS row.
+  var SET_ROWS = [['MUSIC', 'music'], ['SOUNDS', 'sounds'], ['BIGGER TEXT', 'bigtext']];
+  SS.SET_ROWS = SET_ROWS;
+  function drawSettings(G, W, H, m) {
+    R(0, 0, W, H, 'rgba(34,18,28,.62)'); hit(G, 0, 0, W, H, function () { SS.settingsBack(G); });
+    var rh = SS.lh(22), w = 196, h = 24 + SET_ROWS.length * rh + 22, x = (W - w) / 2, y = Math.max(4, Math.round((H - h) / 2) - 6);
+    SS.frame(x, y, w, h); SS.header(x, y, w, 'SETTINGS');
+    hit(G, x, y, w, h, function () {}, { block: true });
+    SET_ROWS.forEach(function (r, i) {
+      var ry = y + 23 + i * rh, on = i === m.cur, ink = on ? '#fff' : P.ink;
+      if (on) { R(x + 5, ry, w - 10, rh - 2, P.rose); R(x + 5, ry, w - 10, 1, P.roseHi); R(x + 5, ry + rh - 3, w - 10, 1, P.roseSh); }
+      txt(r[0], x + 10, ry + (rh - 9) / 2 + 1, ink, 6);
+      hit(G, x + 5, ry, 74, rh - 1, function () { m.cur = i; if (r[1] === 'bigtext') SS.settingsPick(G, i); });
+      if (r[1] === 'bigtext') {
+        var bo = SS.BIG, bx = x + w - 42, by = ry + (rh - 11) / 2;
+        R(bx, by, 30, 11, bo ? (on ? '#fff' : P.rose) : P.trayEdge); txt(bo ? 'ON' : 'OFF', bx + 15, by + 3, bo ? (on ? P.rose : '#fff') : P.ink, 5, 'center');
+        hit(G, bx - 40, ry, 82, rh - 1, function () { m.cur = i; SS.settingsPick(G, i); });
+        return;
+      }
+      // the bar: a small speaker (taps to 0), then 10 steps; a tap on a step sets that level
+      var lv = SS.snd.vol(r[1]), sx = x + 84, sy = ry + (rh - 9) / 2;
+      speaker(G.c, sx, sy, ink, lv === 0);
+      hit(G, sx - 3, ry, 13, rh - 1, function () { m.cur = i; SS.snd.set(r[1], 0); });
+      for (var k = 0; k < 10; k++) {
+        var bx2 = sx + 12 + k * 9, hgt = 3 + Math.round(k * .6), lit = k < lv;
+        R(bx2, sy + 9 - hgt, 7, hgt, lit ? (on ? '#fff' : P.rose) : (on ? P.roseSh : P.trayEdge));
+        (function (n) { hit(G, bx2 - 1, ry, 9, rh - 1, function () { m.cur = i; SS.snd.set(r[1], n); }); })(k + 1);
+      }
+    });
+    SS.backHint(x + 8, y + h - 16); hit(G, x + 4, y + h - 18, 60, 16, function () { SS.settingsBack(G); });
+  }
+  // the speaker glyph for Settings and the title (a cross when it's off)
+  function speaker(c, x, y, k, off) {
+    R(x, y + 3, 2, 3, k); R(x + 2, y + 2, 1, 5, k); R(x + 3, y + 1, 1, 7, k); R(x + 4, y, 1, 9, k);
+    if (off) { R(x + 6, y + 2, 1, 1, k); R(x + 7, y + 3, 1, 1, k); R(x + 8, y + 4, 1, 1, k); R(x + 7, y + 5, 1, 1, k); R(x + 6, y + 6, 1, 1, k); R(x + 8, y + 2, 1, 1, k); R(x + 8, y + 6, 1, 1, k); }
+    else { R(x + 6, y + 3, 1, 3, k); R(x + 8, y + 1, 1, 7, k); }
+  }
+  SS.speaker = speaker;
+  SS.settingsPick = function (G, i) {
+    if (SET_ROWS[i][1] === 'bigtext') { SS.setBigText(!SS.BIG); G.changed(true); }
+  };
+  SS.settingsBack = function (G) { G.menu = { kind: 'start', cur: Math.max(0, SS.menuRows(G).map(function (r) { return r[1]; }).indexOf('settings')) }; };
+  SS.settingsPress = function (G, k) {
+    var m = G.menu, n = SET_ROWS.length, r = SET_ROWS[m.cur][1];
+    if (k === 'up') m.cur = (m.cur + n - 1) % n;
+    if (k === 'down') m.cur = (m.cur + 1) % n;
+    if ((k === 'left' || k === 'right') && r !== 'bigtext') SS.snd.set(r, SS.snd.vol(r) + (k === 'right' ? 1 : -1));
+    if (k === 'a' && r === 'bigtext') SS.settingsPick(G, m.cur);
+    if ((k === 'left' || k === 'right') && r === 'bigtext') SS.settingsPick(G, m.cur);
+    if (k === 'b') SS.settingsBack(G);
+    if (k === 'start') G.menu = null;
+  };
+
   // New lot: pick a size (spec 004, part A)
   function drawNewLot(G, W, H, m) {
     var w = 204, h = 24 + 3 * 30 + 22, x = (W - w) / 2, y = Math.max(4, Math.round((H - h) / 2) - 6);

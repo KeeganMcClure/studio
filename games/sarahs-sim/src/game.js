@@ -297,7 +297,7 @@
   function placeHold() {
     var H = G.hold, W = G.W;
     checkHold();
-    if (!H.ok) { G.toast(H.why === 'DOORWAY' ? 'KEEP DOORWAYS CLEAR' : H.why === 'STAIRS' ? 'KEEP THE STAIRS CLEAR' : H.why === 'OUTDOORS' ? 'IT GOES OUTSIDE' : H.why === 'NEEDS A BED' ? 'PLANT IT IN A BED OR A POT' : H.why === 'SEASON' ? 'NOT ITS SEASON OUT HERE' : 'IT DOESN\'T FIT THERE', 1100); return false; }
+    if (!H.ok) { G.toast(H.why === 'DOORWAY' ? 'KEEP DOORWAYS CLEAR' : H.why === 'STAIRS' ? 'KEEP THE STAIRS CLEAR' : H.why === 'OUTDOORS' ? 'IT GOES OUTSIDE' : H.why === 'NEEDS A BED' ? 'PLANT IT IN A BED OR A POT' : H.why === 'SEASON' ? 'NOT ITS SEASON OUT HERE' : 'IT DOESN\'T FIT THERE', 1100); SS.snd.fx('bump'); return false; }
     if (H.from === 'new') G.snapshot(); else { G.undo.push(JSON.stringify({ pieces: W.pieces.concat([H.orig]).concat(H.stack), stored: G.save.stored })); G.redo = []; }
     var p = H.inst, cd = candOf(H);
     delete p.x; delete p.y; delete p.wall; delete p.host; delete p.spot;
@@ -307,7 +307,7 @@
     else { W.add(p); if (H.stored) G.save.stored.splice(G.save.stored.indexOf(H.stored), 1); if (H.price) SS.payFor(G, p, H.price); SS.noteRecent(G, p.id); if (SS.DEF[p.id].plant && p.g === undefined && !G.gig) SS.plantPlaced(G, p); }
     if (p.host) p.f = W.floorOf(p);
     SS.forgetSprite(p.uid);
-    G.hold = null; G.changed(true);
+    G.hold = null; G.changed(true); SS.snd.fx('place');
     if (G.gig) return true;   // designing a gig: her own home's moments and cats stay out of it
     if (H.from === 'new') { SS.catsNotice(G, p); SS.guideDid(G, 'place'); }   // Try this next (guide.js)
     SS.roomEdit(G, p); SS.bookRooms(G); SS.bookTree(G);   // memory book moments (spec 007, part A)
@@ -317,7 +317,7 @@
     var H = G.hold; if (!H) return;
     if (H.from === 'move') { G.W.add(H.orig); H.stack.forEach(function (q) { G.W.add(q); }); G.undo.pop(); }
     if (slide) G.slideBack = { inst: H.inst, from: toScreen.apply(null, ghostScreen(H)), t0: performance.now() };
-    G.hold = null;
+    G.hold = null; if (H.from === 'move') SS.snd.fx('place');
   }
   function ghostScreen(H) {
     var W = G.W, cd = candOf(H), Z = H.f * FH;
@@ -404,7 +404,7 @@
     else if (r === 'fav') SS.openFavorites(G);
     else if (r === 'camera') SS.openCamera(G);
     else if (r === 'people') SS.openPeople(G);
-    else if (r === 'bigtext') { SS.setBigText(!SS.BIG); G.changed(true); G.toast(SS.BIG ? 'BIGGER TEXT ON' : 'BIGGER TEXT OFF', 1400, SS.BIG ? 'Every card and tray reads a third bigger.' : 'Text is back to its usual size.'); }   // spec 001, part G   // the people in this save, and New person (spec 002 part A, spec 003 part A)
+    else if (r === 'settings') G.menu = { kind: 'settings', cur: 0 };   // Music, Sounds and Bigger text (spec 013, part F; ui.js)   // the people in this save, and New person (spec 002 part A, spec 003 part A)
     else G.toast(SS.MENU_ROWS[i][0] + ' IS COMING SOON', 1800, { people: 'People and Style come with outfits (spec 002).', fav: 'Favorites come in a later part.', camera: 'The camera comes in a later part.', book: 'The memory book comes in its own part.' }[r]);
   };
   function backup() {
@@ -461,7 +461,7 @@
     if (G.screen === 'open') { G.screen = 'title'; return; }
     var h = uiHit(p);
     if (G.tip && !(h && h.tipCard)) { SS.closeTip(G); h = uiHit(p); if (h && h.tipCard) h = null; }   // a tap anywhere else closes a tip, and still does what it would
-    if (h) { h.fn(p); return; }
+    if (h) { SS.snd.tap(); h.fn(p); return; }
     if (G.screen !== 'home') return;
     worldTap(p);
   }
@@ -487,6 +487,7 @@
       if (G.hunt) { if (SS.huntSpot(G, pick)) { SS.huntTap(G, pick); return; } G.hunt = null; }
       if (pick && pick.agent && pick.agent.guest) { SS.partyTap(G, pick.agent); return; }   // a party guest says hello (party.js)
       if (pick && pick.agent) {
+        if (pick.agent.kind === 'cat') SS.snd.cat(pick.agent.who, 'meow');   // she taps a cat (spec 013, part C)
         if (pick.agent.who === 'sarah') { // her three meters (spec 006, part C), and Charge when her phone needs it (part D)
           openBubble({ agent: pick.agent }, [p.x, p.y - 8]); G.meters = 'sarah';
           return;
@@ -510,7 +511,7 @@
     // decorating
     if (pick && pick.agent && pick.agent.guest) { SS.partyTap(G, pick.agent); return; }
     if (pick && pick.agent) {
-      if (pick.agent.kind === 'cat') { var a = pick.agent; if (a.who === 'ralph') { SS.ralphBow(G); return; } a.bubble = { icon: '!', until: performance.now() + 1500 }; return; }
+      if (pick.agent.kind === 'cat') { var a = pick.agent; SS.snd.cat(a.who, 'meow'); if (a.who === 'ralph') { SS.ralphBow(G); return; } a.bubble = { icon: '!', until: performance.now() + 1500 }; return; }
       SS.openStyle(G, pick.agent.who); return;   // tap a person to dress them (spec 002, part A)
     }
     var dr = !G.gig && backDoorAt(w); if (dr) { openBubble({ door: dr }, [p.x, p.y]); return; }   // a door to outside, in Sandbox too (spec 008 part C, spec 005 part A); its tap box is small, so it wins over a piece in front
@@ -635,12 +636,14 @@
 
   // ---------- input: buttons ----------
   function press(k) {
+    SS.snd.press(k, G);   // a soft tap (spec 013, part D)
     if (G.screen === 'gift') { if (k === 'a') openGift(); return; }
     if (G.screen === 'open') { if (k === 'a' || k === 'b') G.screen = 'title'; return; }
     if (G.confirm) { var q = G.confirm; if (k === 'left' || k === 'right') q.cur = 1 - q.cur; if (k === 'a') G.confirmPick(q.cur); if (k === 'b') G.confirmPick(0); return; }
     if (G.screen === 'title') { titlePress(k); return; }
     if (G.tip && SS.tipPress(G, k)) return;   // a first-time tip: A or B closes it; anything else works the screen under it (spec 011, part D)
     if (G.menu && G.menu.kind === 'guide') { SS.guidePress(G, k); return; }   // the Guide (guide.js)
+    if (G.menu && G.menu.kind === 'settings') { SS.settingsPress(G, k); return; }   // Settings (ui.js)
     if (G.menu && G.menu.kind === 'book') { // pages with left and right, chapters with up and down, B closes (spec 007, part B)
       if (k === 'left') SS.bookTurn(G, -1); if (k === 'right') SS.bookTurn(G, 1); if (k === 'up') SS.bookTab(G, -1); if (k === 'down') SS.bookTab(G, 1);
       if (k === 'b') SS.closeBook(G); else if (k === 'start') G.menu = null; return;
@@ -751,7 +754,7 @@
   StudioInput.start({ press: press });
 
   // ---------- the title ----------
-  function openGift() { if (G.giftAnim) return; G.giftAnim = performance.now(); }
+  function openGift() { if (G.giftAnim) return; G.giftAnim = performance.now(); SS.snd.fx('gift', true); }
   function titleRows() {
     var rows = [];
     var last = SS.lastMode(); if (last) rows.push({ k: 'continue', label: 'CONTINUE', right: last === 'life' ? 'LIFE · ' + SS.weekday(new Date()) : 'SANDBOX' });
@@ -803,6 +806,11 @@
     var iy = my + rows.length * rh + 8, on2 = G.titleCur === rows.length;
     A.txt('IMPORT A SAVE', W / 2, iy, on2 ? A.P.rose : A.P.soft, 5, 'center'); A.R(W / 2 - 32, iy + 6, 64, 1, on2 ? A.P.rose : A.P.soft);
     SS.hit(G, W / 2 - 40, iy - 4, 80, 13, function () { G.titleCur = rows.length; importSave(); });
+    // the small speaker in the corner: all sound off or on (spec 013, part F)
+    var off = SS.snd.off(), spx = W - 19, spy = 4;
+    A.R(spx, spy, 15, 13, 'rgba(255,246,234,.92)'); c.strokeStyle = A.P.rose; c.strokeRect(spx + .5, spy + .5, 14, 12);
+    SS.speaker(c, spx + 3, spy + 2, off ? A.P.soft : A.P.ink, off);
+    SS.hit(G, spx - 6, 0, 25, 22, function () { SS.snd.toggleAll(); });
     // the backup reminder: a small card, one tap makes the file, Not now waits a month (bible, Saves, Reminders)
     if (G.reminder) {
       var rw = 200, rx = (W - rw) / 2, ry = 52, rh2 = 50;
@@ -957,6 +965,7 @@
       if (G.toastT) { if (now > G.toastT.until) G.toastT = null; else SS.drawToast(G, W0, H, G.toastT); }
       if (G.screen === 'home') { SS.guideTick(G, now); if (G.tip) SS.drawTip(G, W0, H, now); } else G.tip = null;   // first-time tips (guide.js)
       if (G.confirm) SS.drawConfirm(G, W0, H, G.confirm);
+      try { SS.snd.tick(G); } catch (e) {}   // music and sounds (spec 013; music.js): never in the way of the game
     }
     requestAnimationFrame(loop);
   }

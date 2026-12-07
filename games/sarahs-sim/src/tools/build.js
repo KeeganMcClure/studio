@@ -15,6 +15,25 @@ const path = require('path');
 const root = path.join(__dirname, '..');
 const ART = path.join(root, '..', 'assets', 'pixellab');
 const { artFiles, readList } = require('./art-files.js');
+const SOUND = path.join(root, '..', 'assets', 'sound');
+
+// Sound (spec 013): every file in assets/sound/music, cats and fx under a listed name is copied to dist/sound/ (the launcher
+// ships it beside the page) and named in window.SS_SOUND.files, so the game plays it in place of its code-made sound. The
+// files are not packed into the page: songs are 2 to 3 MB each and load in the background after the title (part B, Loading).
+function soundPack() {
+  const list = JSON.parse(fs.readFileSync(path.join(SOUND, 'sounds.json'), 'utf8'));
+  const files = {}; let bytes = 0;
+  ['music', 'cats', 'fx'].forEach(kind => (list[kind] || []).forEach(n => {
+    const rel = kind + '/' + n + '.mp3', p = path.join(SOUND, rel);
+    if (fs.existsSync(p)) { files[rel] = 1; bytes += fs.statSync(p).size; }
+  }));
+  return { list: { music: list.music, cats: list.cats, fx: list.fx }, files, bytes };
+}
+function copySound(dir, snd) {
+  const out = path.join(root, dir, 'sound');
+  fs.rmSync(out, { recursive: true, force: true });
+  Object.keys(snd.files).forEach(rel => { fs.mkdirSync(path.dirname(path.join(out, rel)), { recursive: true }); fs.copyFileSync(path.join(SOUND, rel), path.join(out, rel)); });
+}
 
 // the art pack: { list: approved entries, png: { "id.view": dataURL, "id.view.parts": dataURL } } and its size in bytes
 function artPack() {
@@ -37,11 +56,11 @@ function artPack() {
   return { list, png, bytes, count: Object.keys(list).length };
 }
 
-function bundle(privateFile, art) {
+function bundle(privateFile, art, snd) {
   let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const parts = [];
   const pack = JSON.stringify({ list: art.list, png: art.png });
-  html = html.replace('<script src=', `<script>/* PixelLab art (spec 012) */\nwindow.SS_ART = ${pack};\n</script>\n<script src=`);
+  html = html.replace('<script src=', `<script>/* PixelLab art (spec 012) */\nwindow.SS_ART = ${pack};\n</script>\n<script>/* sound files (spec 013) */\nwindow.SS_SOUND = ${JSON.stringify({ list: snd.list, files: snd.files })};\n</script>\n<script src=`);
   html = html.replace(/<script src="([^"]+)"><\/script>/g, (_, src) => {
     const file = src === 'private.example.js' ? privateFile : path.join(root, src);
     if (!fs.existsSync(file)) throw new Error('Missing part: ' + src);
@@ -59,12 +78,16 @@ function bundle(privateFile, art) {
 }
 
 const art = artPack();
+const snd = soundPack();
 function write(dir, privateFile) {
-  const { html, parts } = bundle(privateFile, art);
+  const { html, parts } = bundle(privateFile, art, snd);
+  copySound(dir, snd);
   fs.mkdirSync(path.join(root, dir), { recursive: true });
   fs.writeFileSync(path.join(root, dir, 'index.html'), html);
   const kb = html.length / 1024, artKb = Object.values(art.png).reduce((n, s) => n + s.length, 0) / 1024;
   console.log(`Built ${dir}/index.html from ${parts.length} parts (${kb.toFixed(1)} KB; PixelLab art ${art.count} entries, ${artKb.toFixed(1)} KB packed from ${(art.bytes / 1024).toFixed(1)} KB of PNGs, ${(kb ? artKb / kb * 100 : 0).toFixed(1)}% of the file)`);
+  const n = Object.keys(snd.files).length, all = snd.list.music.length + snd.list.cats.length + snd.list.fx.length;
+  console.log(`Sound: ${n} of ${all} files are real (${(snd.bytes / 1024).toFixed(1)} KB, shipped beside the page in ${dir}/sound/); the rest are made in code`);
   if (html.length > 10 * 1024 * 1024) console.log('NOTE: the game file is over 10 MB: tell Keegan (spec 012, part B)');
 }
 

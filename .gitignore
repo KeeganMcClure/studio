@@ -2,3 +2,5 @@ _site/
 # Sarah's Sim private data: Keegan adds it at the final build; the repo keeps only the placeholder (bible, Overview, Private data)
 games/sarahs-sim/src/private.js
 games/sarahs-sim/src/dist-private/
+# Sarah's Sim sound files are copied beside the page by its build (spec 013); the originals live in assets/sound/
+games/sarahs-sim/src/dist/sound/

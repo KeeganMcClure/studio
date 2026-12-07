@@ -284,7 +284,7 @@
   SS.waterPlant = function (G, p) {
     if (G.mode !== 'life') { G.toast('NO WATER NEEDED IN SANDBOX', 1200); return; }
     bringUp(G, p, SS.now().getTime());
-    var was = p.w; p.w = 1; SS.forgetSprite(p.uid);
+    var was = p.w; p.w = 1; SS.forgetSprite(p.uid); SS.snd.fx('water');
     G.toast(was <= 0 ? 'PERKED RIGHT UP' : 'WATERED', 900);
     G.changed(true, true);
   };

@@ -1,0 +1,6 @@
+{
+  "note": "Every sound file the game can use (spec 013, parts B, C and D). A file in music/, cats/ or fx/ under one of these names plays in place of its code-made sound just by being there. sources.md lists each one: where it came from, or 'placeholder, code' until it arrives. tools/sound-check.js checks both.",
+  "music": ["title", "morning-1", "morning-2", "afternoon-1", "afternoon-2", "afternoon-3", "evening-1", "evening-2", "night-1", "night-2", "xmas-1", "xmas-2", "xmas-3", "halloween", "valentine", "anniversary"],
+  "cats": ["louie-meow-1", "louie-meow-2", "louie-meow-3", "louie-chirp-1", "louie-purr-1", "ralph-meow-1", "ralph-meow-2", "ralph-meow-3", "ralph-chirp-1", "ralph-purr-1"],
+  "fx": ["page", "sizzle", "fire", "mower", "vacuum", "blender"]
+}
