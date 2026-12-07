@@ -10,7 +10,9 @@ This game's build bible. Started 2026-11-25 from Keegan's answers in the Game De
 
 ## To do
 
-In build priority order. Everything is aimed at Dec 25, 2026. Challenges mode is built last, so if time runs short it's the one thing that arrives in an update after Christmas (Keegan, Nov 25).
+In build priority order. Everything is aimed at Dec 25, 2026.
+
+**Dates to Christmas** (Keegan, Dec 7): last new art merged Dec 17; last features and art switch-ons Dec 19; full test on a real phone Dec 20 to 22; her private copy built, tested, uploaded and installed Dec 23 (Saves, Delivery); Dec 24 spare. Anything that misses its date waits for January. Challenges mode is built last, so if time runs short it's the one thing that arrives in an update after Christmas (Keegan, Nov 25).
 
 - [x] Setup: create this bible (Nov 25).
 - [x] Base look: warm and cozy isometric room approved (Nov 25). See Art.

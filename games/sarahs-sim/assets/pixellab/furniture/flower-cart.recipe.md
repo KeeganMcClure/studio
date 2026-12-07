@@ -7,3 +7,4 @@
 - Clean-up: alpha cut at 50%, stray bits removed, trimmed; box-shrunk to the code drawing's height (width allowed up to 1.3x the code width) and snapped back to its own colors (front shrunk from 34x28; back shrunk from 34x28).
 - Part map: by color. #ff0000 = cart. Outlines, leaves, shadow and anything else are fixed.
 - Recolor in the game: each part pixel = swatch color x (pixel lightness / the part's mean lightness), per spec 012.
+- Dec 7, 2026: front shrunk 23x19 -> 19x16 (box filter, own colors) so the turned view isn't more than 10% wider than the code drawing at that turn; anchor and prop points scaled with it.

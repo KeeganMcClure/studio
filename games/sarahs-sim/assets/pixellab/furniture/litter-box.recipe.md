@@ -1,10 +1,9 @@
-# litter-box (PixelLab, game size), Dec 6, 2026
+# litter-box (PixelLab, game size), redrawn Dec 7, 2026
 
-- Views: one (flat or face-on, one picture for every turn)
-- one: 16x15 px; code drawing at the same turn (empty, props off) is 16x17; anchor [8, 4]
-- Game size redraw: generate-image-v2 job b19c2787-744c-47eb-8096-944c47b924ec, try 0 (batch pk/p2, drawn together with wall-clock, cat-bowls, bath-mat). One canvas held front and back side by side (or 4 small pieces in quadrants); the pieces were cut apart by their transparent gaps.
-- Design reference: the approved big PixelLab pick (72x70 px), approved by Keegan Dec 6, 2026 on the furniture tab sheets, plus today's code drawing from `../code-refs/`. Both went in as reference_images; the canvas was sized near the code drawing so the result is 1:1.
-- Description template: "<piece>, front view and back view side by side, the same piece as the reference, same isometric angle, empty (nothing on it), comfy, cozy, cute, soft light from the upper left, dark outline". The exact prompt text of this batch was not saved.
-- Clean-up: alpha cut at 50% (no half see-through pixels), trimmed to the drawn pixels.
-- Part map: k-means on color (chroma) per picture, clusters matched to the parts of the approved big pick. Outlines and ink (lightness under 38) are `#000000` fixed. Parts in this map: box.
+- one = clean; states clean, clumps1, clumps2, clumps3, all 17x13 px, anchor [8, 2].
+- Made with create-1-direction-object (object ec87c417-e1fe-4f67-a420-9c2a2e0bc90f, slot 4 of 64), style images = the approved game-size nightstand, side table, vase of daffodils and wall clock padded to 24x24, view top-down.
+- Description: "tiny cozy cute props and decorations for a small apartment in a life sim, isometric, each piece alone on an empty background, no table, no floor, no wall, no extra props, soft light from the upper left, dark outline"; item description "open rectangular light grey cat litter tray with smooth clean sand inside, no lid".
+- Clean-up: alpha cut at 50%, trimmed, box-shrunk to fit the code drawing, snapped to its own colors.
+- States painted in code (0 gens): clumps as 2x1 darker sand (#a88660) with a lighter top pixel, in the code's three spots.
+- Part map: #ff0000 = box (the light grey, saturation under 0.16); water, food, sand and outlines fixed.
 - Recolor in the game: each part pixel = swatch color x (pixel lightness / the part's mean lightness), per spec 012.
