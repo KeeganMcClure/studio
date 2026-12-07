@@ -93,6 +93,7 @@ In build priority order. Everything is aimed at Dec 25, 2026. Challenges mode is
   Done Dec 7: parts A to G are in: music by time of day and holiday, the cats, sound effects, room sounds, the SETTINGS card and the title's speaker. The songs and the cat sounds are code-made placeholders until Keegan's Suno songs and recordings arrive; each swaps in by its file name.
 - [ ] Suno songs (Keegan, with the Designer): Keegan takes Suno Pro for one month, and the 16 songs in spec 013 part B are made and picked, then saved in the project files for the Developer.
 - [ ] Cat recordings (Keegan): Keegan records Louie and Ralph on his phone (2 or 3 meows, a chirp, about 10 seconds of purring each). The Designer trims the best (spec 013 part C).
+- [ ] Delivery to Sarah (Keegan, Dec 7): the Developer sets up her private copy from Saves, Delivery: the standalone page with no studio shelf, a Home Screen install, and an upload of the private build to Cloudflare Pages. Keegan makes the free Cloudflare account and keeps the address private.
 - [ ] Challenges mode: the challenge list, rewards and its screen mockup (built last). (Nov 25: client briefs with a twist; draft list of 14 in Play, Challenges, for Keegan's review; mockup `challenges-v1` approved Nov 26.)
 
 ### Bugs
@@ -666,6 +667,18 @@ Set Nov 25 (Keegan). The studio rules in `studio-bible/saves.md` apply (autosave
 - **Keys:** prefix `ss.`, one key per kind of data (for example one per mode, one for favorites, one for the version). The spec sets the exact names.
 - **Backups are a file** (named exception to the text code): one tap in the Start menu saves a backup file of all three modes and her favorites to her phone's Files. Import a save on the title screen reads one back. A text code would be far too long once her homes and outfits are in it.
 - **Reminders:** about once a month, and before a big update, a gentle note on the title screen offers a backup. One tap makes it, and it can be dismissed.
+
+### Delivery
+
+Set Dec 7, 2026 (Keegan). How Sarah's own copy reaches her phone.
+
+- **Her own address:** her copy, built with the private file, lives at its own unlisted address on Cloudflare Pages (free), never on the public studio site. Only people with the link know it. Keegan keeps the link private.
+- **Uploading it:** the private build's folder is dragged into Cloudflare Pages. Every later update goes to the same address, so her saves carry over. Saves stay with the address, so it never changes.
+- **Standalone:** her copy opens straight to the game: no studio shelf, no Dev label, no other games.
+- **Home Screen:** she adds it to her iPhone Home Screen on the first day. iPhone Safari clears a website's saved data after 7 days without a visit, and a Home Screen app keeps it. *Claude default:* if she opens it in Safari instead, a one-line note on the title tells her how to add it.
+- **Never opened before the gift:** testing happens on Keegan's phone or a test address. Her copy isn't opened on her phone before she unwraps it, so the gift's ribbon is still there.
+- **Tested before it goes up:** the private build passes the full check, like the placeholder build, before every upload.
+- **Updates after Christmas:** before a big update, the backup reminder shows (see Saves), then the new build goes to the same address.
 
 ## Controls and screen
 
