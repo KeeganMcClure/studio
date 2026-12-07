@@ -16137,7 +16137,7 @@
         "back.walk2"
       ]
     },
-    "note": "Blank face for body-teen-w (oval only; the 8 head shapes are adult-size). Code draws the face.",
+    "note": "Blank face for body-teen-w (oval; the other shapes are head-<shape>-teen-w). Code draws the face.",
     "approved": "2026-12-06"
   },
   "body-teen-m": {
@@ -16218,7 +16218,7 @@
         "back.walk2"
       ]
     },
-    "note": "Blank face for body-teen-m (oval only; the 8 head shapes are adult-size). Code draws the face.",
+    "note": "Blank face for body-teen-m (oval; the other shapes are head-<shape>-teen-m). Code draws the face.",
     "approved": "2026-12-06"
   },
   "body-kid-g": {
@@ -16299,7 +16299,7 @@
         "back.walk2"
       ]
     },
-    "note": "Blank face for body-kid-g (oval only; the 8 head shapes are adult-size). Code draws the face.",
+    "note": "Blank face for body-kid-g (oval; the other shapes are head-<shape>-kid-g). Code draws the face.",
     "approved": "2026-12-06"
   },
   "body-kid-b": {
@@ -16380,7 +16380,7 @@
         "back.walk2"
       ]
     },
-    "note": "Blank face for body-kid-b (oval only; the 8 head shapes are adult-size). Code draws the face.",
+    "note": "Blank face for body-kid-b (oval; the other shapes are head-<shape>-kid-b). Code draws the face.",
     "approved": "2026-12-06"
   },
   "gothic-mirror": {
@@ -18453,6 +18453,2775 @@
       ]
     },
     "note": "Sarah's own curly bob with a top bun, from her first-test picture (Keegan picked it Dec 7, 2026). Her default hair: it replaces pinned in her day outfit (Developer).",
+    "approved": "2026-12-07"
+  },
+  "head-square-w": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "square",
+      "gender": "w"
+    },
+    "note": "Creator face shape 'square' for women (oval = sarah-head). Fits every adult woman body. Blank face; code draws the face.",
+    "approved": "2026-12-07"
+  },
+  "head-square-m": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "square",
+      "gender": "m"
+    },
+    "note": "Creator face shape 'square' for men (oval = keegan-head). Fits every adult man body. Blank face; code draws the face.",
+    "approved": "2026-12-07"
+  },
+  "head-round-w": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "round",
+      "gender": "w"
+    },
+    "note": "Creator face shape 'round' for women (oval = sarah-head). Fits every adult woman body. Blank face; code draws the face.",
+    "approved": "2026-12-07"
+  },
+  "head-round-m": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "round",
+      "gender": "m"
+    },
+    "note": "Creator face shape 'round' for men (oval = keegan-head). Fits every adult man body. Blank face; code draws the face.",
+    "approved": "2026-12-07"
+  },
+  "head-heart-w": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "heart",
+      "gender": "w"
+    },
+    "note": "Creator face shape 'heart' for women (oval = sarah-head). Fits every adult woman body. Blank face; code draws the face.",
+    "approved": "2026-12-07"
+  },
+  "head-heart-m": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "heart",
+      "gender": "m"
+    },
+    "note": "Creator face shape 'heart' for men (oval = keegan-head). Fits every adult man body. Blank face; code draws the face.",
+    "approved": "2026-12-07"
+  },
+  "head-long-w": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "long",
+      "gender": "w"
+    },
+    "note": "Creator face shape 'long' for women (oval = sarah-head). Fits every adult woman body. Blank face; code draws the face.",
+    "approved": "2026-12-07"
+  },
+  "head-long-m": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "long",
+      "gender": "m"
+    },
+    "note": "Creator face shape 'long' for men (oval = keegan-head). Fits every adult man body. Blank face; code draws the face.",
+    "approved": "2026-12-07"
+  },
+  "head-diamond-w": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "diamond",
+      "gender": "w"
+    },
+    "note": "Creator face shape 'diamond' for women (oval = sarah-head). Fits every adult woman body. Blank face; code draws the face.",
+    "approved": "2026-12-07"
+  },
+  "head-diamond-m": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "diamond",
+      "gender": "m"
+    },
+    "note": "Creator face shape 'diamond' for men (oval = keegan-head). Fits every adult man body. Blank face; code draws the face.",
+    "approved": "2026-12-07"
+  },
+  "head-wide-w": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "wide",
+      "gender": "w"
+    },
+    "note": "Creator face shape 'wide' for women (oval = sarah-head). Fits every adult woman body. Blank face; code draws the face.",
+    "approved": "2026-12-07"
+  },
+  "head-wide-m": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "wide",
+      "gender": "m"
+    },
+    "note": "Creator face shape 'wide' for men (oval = keegan-head). Fits every adult man body. Blank face; code draws the face.",
+    "approved": "2026-12-07"
+  },
+  "head-soft-w": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "soft",
+      "gender": "w"
+    },
+    "note": "Creator face shape 'soft' for women (oval = sarah-head). Fits every adult woman body. Blank face; code draws the face.",
+    "approved": "2026-12-07"
+  },
+  "head-soft-m": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "soft",
+      "gender": "m"
+    },
+    "note": "Creator face shape 'soft' for men (oval = keegan-head). Fits every adult man body. Blank face; code draws the face.",
+    "approved": "2026-12-07"
+  },
+  "beard-short": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "front.walk1",
+        "front.walk2",
+        "back",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "beard": "short"
+    },
+    "note": "Creator beard 'short', drawn on keegan-head (oval). On other face shapes code may need to nudge it. Front and side only.",
+    "approved": "2026-12-07"
+  },
+  "beard-full": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "front.walk1",
+        "front.walk2",
+        "back",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "beard": "full"
+    },
+    "note": "Creator beard 'full', drawn on keegan-head (oval). On other face shapes code may need to nudge it. Front and side only.",
+    "approved": "2026-12-07"
+  },
+  "beard-sideburns": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "front.walk1",
+        "front.walk2",
+        "back",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "beard": "sideburns"
+    },
+    "note": "Creator beard 'sideburns', drawn on keegan-head (oval). On other face shapes code may need to nudge it. Front and side only.",
+    "approved": "2026-12-07"
+  },
+  "head-square-teen-w": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "square",
+      "body": "teen-w"
+    },
+    "note": "Creator face shape 'square' sized for body-teen-w (oval = head-teen-w). Made offline from head-square-w shrunk about the chin and tone-matched. Blank face; code draws the face.",
+    "approved": "2026-12-07"
+  },
+  "head-square-kid-g": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "square",
+      "body": "kid-g"
+    },
+    "note": "Creator face shape 'square' sized for body-kid-g (oval = head-kid-g). Made offline from head-square-w shrunk about the chin and tone-matched. Blank face; code draws the face.",
+    "approved": "2026-12-07"
+  },
+  "head-square-teen-m": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "square",
+      "body": "teen-m"
+    },
+    "note": "Creator face shape 'square' sized for body-teen-m (oval = head-teen-m). Made offline from head-square-m shrunk about the chin and tone-matched. Blank face; code draws the face.",
+    "approved": "2026-12-07"
+  },
+  "head-square-kid-b": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "square",
+      "body": "kid-b"
+    },
+    "note": "Creator face shape 'square' sized for body-kid-b (oval = head-kid-b). Made offline from head-square-m shrunk about the chin and tone-matched. Blank face; code draws the face.",
+    "approved": "2026-12-07"
+  },
+  "head-round-teen-w": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "round",
+      "body": "teen-w"
+    },
+    "note": "Creator face shape 'round' sized for body-teen-w (oval = head-teen-w). Made offline from head-round-w shrunk about the chin and tone-matched. Blank face; code draws the face.",
+    "approved": "2026-12-07"
+  },
+  "head-round-kid-g": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "round",
+      "body": "kid-g"
+    },
+    "note": "Creator face shape 'round' sized for body-kid-g (oval = head-kid-g). Made offline from head-round-w shrunk about the chin and tone-matched. Blank face; code draws the face.",
+    "approved": "2026-12-07"
+  },
+  "head-round-teen-m": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "round",
+      "body": "teen-m"
+    },
+    "note": "Creator face shape 'round' sized for body-teen-m (oval = head-teen-m). Made offline from head-round-m shrunk about the chin and tone-matched. Blank face; code draws the face.",
+    "approved": "2026-12-07"
+  },
+  "head-round-kid-b": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "round",
+      "body": "kid-b"
+    },
+    "note": "Creator face shape 'round' sized for body-kid-b (oval = head-kid-b). Made offline from head-round-m shrunk about the chin and tone-matched. Blank face; code draws the face.",
+    "approved": "2026-12-07"
+  },
+  "head-heart-teen-w": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "heart",
+      "body": "teen-w"
+    },
+    "note": "Creator face shape 'heart' sized for body-teen-w (oval = head-teen-w). Made offline from head-heart-w shrunk about the chin and tone-matched. Blank face; code draws the face.",
+    "approved": "2026-12-07"
+  },
+  "head-heart-kid-g": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "heart",
+      "body": "kid-g"
+    },
+    "note": "Creator face shape 'heart' sized for body-kid-g (oval = head-kid-g). Made offline from head-heart-w shrunk about the chin and tone-matched. Blank face; code draws the face.",
+    "approved": "2026-12-07"
+  },
+  "head-heart-teen-m": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "heart",
+      "body": "teen-m"
+    },
+    "note": "Creator face shape 'heart' sized for body-teen-m (oval = head-teen-m). Made offline from head-heart-m shrunk about the chin and tone-matched. Blank face; code draws the face.",
+    "approved": "2026-12-07"
+  },
+  "head-heart-kid-b": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "heart",
+      "body": "kid-b"
+    },
+    "note": "Creator face shape 'heart' sized for body-kid-b (oval = head-kid-b). Made offline from head-heart-m shrunk about the chin and tone-matched. Blank face; code draws the face.",
+    "approved": "2026-12-07"
+  },
+  "head-long-teen-w": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "long",
+      "body": "teen-w"
+    },
+    "note": "Creator face shape 'long' sized for body-teen-w (oval = head-teen-w). Made offline from head-long-w shrunk about the chin and tone-matched. Blank face; code draws the face.",
+    "approved": "2026-12-07"
+  },
+  "head-long-kid-g": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "long",
+      "body": "kid-g"
+    },
+    "note": "Creator face shape 'long' sized for body-kid-g (oval = head-kid-g). Made offline from head-long-w shrunk about the chin and tone-matched. Blank face; code draws the face.",
+    "approved": "2026-12-07"
+  },
+  "head-long-teen-m": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "long",
+      "body": "teen-m"
+    },
+    "note": "Creator face shape 'long' sized for body-teen-m (oval = head-teen-m). Made offline from head-long-m shrunk about the chin and tone-matched. Blank face; code draws the face.",
+    "approved": "2026-12-07"
+  },
+  "head-long-kid-b": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "long",
+      "body": "kid-b"
+    },
+    "note": "Creator face shape 'long' sized for body-kid-b (oval = head-kid-b). Made offline from head-long-m shrunk about the chin and tone-matched. Blank face; code draws the face.",
+    "approved": "2026-12-07"
+  },
+  "head-diamond-teen-w": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "diamond",
+      "body": "teen-w"
+    },
+    "note": "Creator face shape 'diamond' sized for body-teen-w (oval = head-teen-w). Made offline from head-diamond-w shrunk about the chin and tone-matched. Blank face; code draws the face.",
+    "approved": "2026-12-07"
+  },
+  "head-diamond-kid-g": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "diamond",
+      "body": "kid-g"
+    },
+    "note": "Creator face shape 'diamond' sized for body-kid-g (oval = head-kid-g). Made offline from head-diamond-w shrunk about the chin and tone-matched. Blank face; code draws the face.",
+    "approved": "2026-12-07"
+  },
+  "head-diamond-teen-m": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "diamond",
+      "body": "teen-m"
+    },
+    "note": "Creator face shape 'diamond' sized for body-teen-m (oval = head-teen-m). Made offline from head-diamond-m shrunk about the chin and tone-matched. Blank face; code draws the face.",
+    "approved": "2026-12-07"
+  },
+  "head-diamond-kid-b": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "diamond",
+      "body": "kid-b"
+    },
+    "note": "Creator face shape 'diamond' sized for body-kid-b (oval = head-kid-b). Made offline from head-diamond-m shrunk about the chin and tone-matched. Blank face; code draws the face.",
+    "approved": "2026-12-07"
+  },
+  "head-wide-teen-w": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "wide",
+      "body": "teen-w"
+    },
+    "note": "Creator face shape 'wide' sized for body-teen-w (oval = head-teen-w). Made offline from head-wide-w shrunk about the chin and tone-matched. Blank face; code draws the face.",
+    "approved": "2026-12-07"
+  },
+  "head-wide-kid-g": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "wide",
+      "body": "kid-g"
+    },
+    "note": "Creator face shape 'wide' sized for body-kid-g (oval = head-kid-g). Made offline from head-wide-w shrunk about the chin and tone-matched. Blank face; code draws the face.",
+    "approved": "2026-12-07"
+  },
+  "head-wide-teen-m": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "wide",
+      "body": "teen-m"
+    },
+    "note": "Creator face shape 'wide' sized for body-teen-m (oval = head-teen-m). Made offline from head-wide-m shrunk about the chin and tone-matched. Blank face; code draws the face.",
+    "approved": "2026-12-07"
+  },
+  "head-wide-kid-b": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "wide",
+      "body": "kid-b"
+    },
+    "note": "Creator face shape 'wide' sized for body-kid-b (oval = head-kid-b). Made offline from head-wide-m shrunk about the chin and tone-matched. Blank face; code draws the face.",
+    "approved": "2026-12-07"
+  },
+  "head-soft-teen-w": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "soft",
+      "body": "teen-w"
+    },
+    "note": "Creator face shape 'soft' sized for body-teen-w (oval = head-teen-w). Made offline from head-soft-w shrunk about the chin and tone-matched. Blank face; code draws the face.",
+    "approved": "2026-12-07"
+  },
+  "head-soft-kid-g": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "soft",
+      "body": "kid-g"
+    },
+    "note": "Creator face shape 'soft' sized for body-kid-g (oval = head-kid-g). Made offline from head-soft-w shrunk about the chin and tone-matched. Blank face; code draws the face.",
+    "approved": "2026-12-07"
+  },
+  "head-soft-teen-m": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "soft",
+      "body": "teen-m"
+    },
+    "note": "Creator face shape 'soft' sized for body-teen-m (oval = head-teen-m). Made offline from head-soft-m shrunk about the chin and tone-matched. Blank face; code draws the face.",
+    "approved": "2026-12-07"
+  },
+  "head-soft-kid-b": {
+    "kind": "head",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "face": "soft",
+      "body": "kid-b"
+    },
+    "note": "Creator face shape 'soft' sized for body-kid-b (oval = head-kid-b). Made offline from head-soft-m shrunk about the chin and tone-matched. Blank face; code draws the face.",
+    "approved": "2026-12-07"
+  },
+  "beard-short-square": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "front.walk1",
+        "front.walk2",
+        "back",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "beard": "short",
+      "face": "square"
+    },
+    "note": "Creator beard 'short' fitted to head-square-m (beard-short fits the oval head). The back pictures are empty: the back view shows no beard.",
+    "approved": "2026-12-07"
+  },
+  "beard-short-round": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "front.walk1",
+        "front.walk2",
+        "back",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "beard": "short",
+      "face": "round"
+    },
+    "note": "Creator beard 'short' fitted to head-round-m (beard-short fits the oval head). The back pictures are empty: the back view shows no beard.",
+    "approved": "2026-12-07"
+  },
+  "beard-short-heart": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "front.walk1",
+        "front.walk2",
+        "back",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "beard": "short",
+      "face": "heart"
+    },
+    "note": "Creator beard 'short' fitted to head-heart-m (beard-short fits the oval head). The back pictures are empty: the back view shows no beard.",
+    "approved": "2026-12-07"
+  },
+  "beard-short-long": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "front.walk1",
+        "front.walk2",
+        "back",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "beard": "short",
+      "face": "long"
+    },
+    "note": "Creator beard 'short' fitted to head-long-m (beard-short fits the oval head). The back pictures are empty: the back view shows no beard.",
+    "approved": "2026-12-07"
+  },
+  "beard-short-diamond": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "front.walk1",
+        "front.walk2",
+        "back",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "beard": "short",
+      "face": "diamond"
+    },
+    "note": "Creator beard 'short' fitted to head-diamond-m (beard-short fits the oval head). The back pictures are empty: the back view shows no beard.",
+    "approved": "2026-12-07"
+  },
+  "beard-short-wide": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "front.walk1",
+        "front.walk2",
+        "back",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "beard": "short",
+      "face": "wide"
+    },
+    "note": "Creator beard 'short' fitted to head-wide-m (beard-short fits the oval head). The back pictures are empty: the back view shows no beard.",
+    "approved": "2026-12-07"
+  },
+  "beard-short-soft": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "front.walk1",
+        "front.walk2",
+        "back",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "beard": "short",
+      "face": "soft"
+    },
+    "note": "Creator beard 'short' fitted to head-soft-m (beard-short fits the oval head). The back pictures are empty: the back view shows no beard.",
+    "approved": "2026-12-07"
+  },
+  "beard-full-square": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "front.walk1",
+        "front.walk2",
+        "back",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "beard": "full",
+      "face": "square"
+    },
+    "note": "Creator beard 'full' fitted to head-square-m (beard-full fits the oval head). The back pictures are empty: the back view shows no beard.",
+    "approved": "2026-12-07"
+  },
+  "beard-full-round": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "front.walk1",
+        "front.walk2",
+        "back",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "beard": "full",
+      "face": "round"
+    },
+    "note": "Creator beard 'full' fitted to head-round-m (beard-full fits the oval head). The back pictures are empty: the back view shows no beard.",
+    "approved": "2026-12-07"
+  },
+  "beard-full-heart": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "front.walk1",
+        "front.walk2",
+        "back",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "beard": "full",
+      "face": "heart"
+    },
+    "note": "Creator beard 'full' fitted to head-heart-m (beard-full fits the oval head). The back pictures are empty: the back view shows no beard.",
+    "approved": "2026-12-07"
+  },
+  "beard-full-long": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "front.walk1",
+        "front.walk2",
+        "back",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "beard": "full",
+      "face": "long"
+    },
+    "note": "Creator beard 'full' fitted to head-long-m (beard-full fits the oval head). The back pictures are empty: the back view shows no beard.",
+    "approved": "2026-12-07"
+  },
+  "beard-full-diamond": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "front.walk1",
+        "front.walk2",
+        "back",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "beard": "full",
+      "face": "diamond"
+    },
+    "note": "Creator beard 'full' fitted to head-diamond-m (beard-full fits the oval head). The back pictures are empty: the back view shows no beard.",
+    "approved": "2026-12-07"
+  },
+  "beard-full-wide": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "front.walk1",
+        "front.walk2",
+        "back",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "beard": "full",
+      "face": "wide"
+    },
+    "note": "Creator beard 'full' fitted to head-wide-m (beard-full fits the oval head). The back pictures are empty: the back view shows no beard.",
+    "approved": "2026-12-07"
+  },
+  "beard-full-soft": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "front.walk1",
+        "front.walk2",
+        "back",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "beard": "full",
+      "face": "soft"
+    },
+    "note": "Creator beard 'full' fitted to head-soft-m (beard-full fits the oval head). The back pictures are empty: the back view shows no beard.",
+    "approved": "2026-12-07"
+  },
+  "beard-sideburns-square": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "front.walk1",
+        "front.walk2",
+        "back",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "beard": "sideburns",
+      "face": "square"
+    },
+    "note": "Creator beard 'sideburns' fitted to head-square-m (beard-sideburns fits the oval head). The back pictures are empty: the back view shows no beard.",
+    "approved": "2026-12-07"
+  },
+  "beard-sideburns-round": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "front.walk1",
+        "front.walk2",
+        "back",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "beard": "sideburns",
+      "face": "round"
+    },
+    "note": "Creator beard 'sideburns' fitted to head-round-m (beard-sideburns fits the oval head). The back pictures are empty: the back view shows no beard.",
+    "approved": "2026-12-07"
+  },
+  "beard-sideburns-heart": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "front.walk1",
+        "front.walk2",
+        "back",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "beard": "sideburns",
+      "face": "heart"
+    },
+    "note": "Creator beard 'sideburns' fitted to head-heart-m (beard-sideburns fits the oval head). The back pictures are empty: the back view shows no beard.",
+    "approved": "2026-12-07"
+  },
+  "beard-sideburns-long": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "front.walk1",
+        "front.walk2",
+        "back",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "beard": "sideburns",
+      "face": "long"
+    },
+    "note": "Creator beard 'sideburns' fitted to head-long-m (beard-sideburns fits the oval head). The back pictures are empty: the back view shows no beard.",
+    "approved": "2026-12-07"
+  },
+  "beard-sideburns-diamond": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "front.walk1",
+        "front.walk2",
+        "back",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "beard": "sideburns",
+      "face": "diamond"
+    },
+    "note": "Creator beard 'sideburns' fitted to head-diamond-m (beard-sideburns fits the oval head). The back pictures are empty: the back view shows no beard.",
+    "approved": "2026-12-07"
+  },
+  "beard-sideburns-wide": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "front.walk1",
+        "front.walk2",
+        "back",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "beard": "sideburns",
+      "face": "wide"
+    },
+    "note": "Creator beard 'sideburns' fitted to head-wide-m (beard-sideburns fits the oval head). The back pictures are empty: the back view shows no beard.",
+    "approved": "2026-12-07"
+  },
+  "beard-sideburns-soft": {
+    "kind": "hair",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hair",
+      "#000000": "fixed"
+    },
+    "map": {
+      "views": [
+        "front",
+        "front.walk1",
+        "front.walk2",
+        "back",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "creator": {
+      "beard": "sideburns",
+      "face": "soft"
+    },
+    "note": "Creator beard 'sideburns' fitted to head-soft-m (beard-sideburns fits the oval head). The back pictures are empty: the back view shows no beard.",
     "approved": "2026-12-07"
   }
 }
