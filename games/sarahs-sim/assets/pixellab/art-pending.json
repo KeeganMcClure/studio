@@ -1,1 +1,379 @@
-{}
+{
+  "face-bright-smile": {
+    "kind": "face",
+    "views": [
+      "front",
+      "side"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "fits": "head-round-w",
+    "creator": {
+      "face": "round",
+      "gender": "w",
+      "age": "adult"
+    },
+    "note": "A drawn face from Keegan's photos (warm dark brown almond eyes, wide happy smile), drawn on head-round-w. Goes over the head in place of the code face; also a Creator face option. Skin shading tints with the head; eyes, brows, lips and blush are fixed.",
+    "approved": "2026-12-07"
+  },
+  "face-big-grin": {
+    "kind": "face",
+    "views": [
+      "front",
+      "side"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "fits": "head-soft-m",
+    "creator": {
+      "face": "soft",
+      "gender": "m",
+      "age": "adult"
+    },
+    "note": "A drawn face from Keegan's photos (brown eyes, thick brows, big open grin), drawn on head-soft-m. Goes over the head in place of the code face; also a Creator face option. Skin shading tints with the head; eyes, brows, lips and blush are fixed.",
+    "approved": "2026-12-07"
+  },
+  "face-wide-grin": {
+    "kind": "face",
+    "views": [
+      "front",
+      "side"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "fits": "head-long-m",
+    "creator": {
+      "face": "long",
+      "gender": "m",
+      "age": "adult"
+    },
+    "note": "A drawn face from Keegan's photos (brown eyes, light brows, wide open grin), drawn on head-long-m. Goes over the head in place of the code face; also a Creator face option. Skin shading tints with the head; eyes, brows, lips and blush are fixed.",
+    "approved": "2026-12-07"
+  },
+  "face-blue-eyed-grin": {
+    "kind": "face",
+    "views": [
+      "front",
+      "side"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "fits": "head-long-w",
+    "creator": {
+      "face": "long",
+      "gender": "w",
+      "age": "adult"
+    },
+    "note": "A drawn face from Keegan's photos (light blue eyes, very wide open smile), drawn on head-long-w. Goes over the head in place of the code face; also a Creator face option. Skin shading tints with the head; eyes, brows, lips and blush are fixed.",
+    "approved": "2026-12-07"
+  },
+  "face-easy-smile": {
+    "kind": "face",
+    "views": [
+      "front",
+      "side"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "fits": "head-square-m",
+    "creator": {
+      "face": "square",
+      "gender": "m",
+      "age": "adult"
+    },
+    "note": "A drawn face from Keegan's photos (brown eyes, straight dark brows, warm smile), drawn on head-square-m. Goes over the head in place of the code face; also a Creator face option. Skin shading tints with the head; eyes, brows, lips and blush are fixed.",
+    "approved": "2026-12-07"
+  },
+  "face-gran": {
+    "kind": "face",
+    "views": [
+      "front",
+      "side"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "fits": "head-wide-w",
+    "creator": {
+      "face": "wide",
+      "gender": "w",
+      "age": "adult"
+    },
+    "note": "A drawn face from Keegan's photos (soft wrinkles, blue-grey eyes, gentle smile (room for glasses)), drawn on head-wide-w. Goes over the head in place of the code face; also a Creator face option. Skin shading tints with the head; eyes, brows, lips and blush are fixed.",
+    "approved": "2026-12-07"
+  },
+  "face-warm-smile": {
+    "kind": "face",
+    "views": [
+      "front",
+      "side"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "fits": "head-diamond-w",
+    "creator": {
+      "face": "diamond",
+      "gender": "w",
+      "age": "adult"
+    },
+    "note": "A drawn face from Keegan's photos (hazel eyes, smile lines, big warm smile), drawn on head-diamond-w. Goes over the head in place of the code face; also a Creator face option. Skin shading tints with the head; eyes, brows, lips and blush are fixed.",
+    "approved": "2026-12-07"
+  },
+  "face-laughing": {
+    "kind": "face",
+    "views": [
+      "front",
+      "side"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "fits": "head-heart-w",
+    "creator": {
+      "face": "heart",
+      "gender": "w",
+      "age": "adult"
+    },
+    "note": "A drawn face from Keegan's photos (eyes closed in a laugh, big open laugh), drawn on head-heart-w. Goes over the head in place of the code face; also a Creator face option. Skin shading tints with the head; eyes, brows, lips and blush are fixed.",
+    "approved": "2026-12-07"
+  },
+  "face-smile-lines": {
+    "kind": "face",
+    "views": [
+      "front",
+      "side"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "fits": "head-soft-w",
+    "creator": {
+      "face": "soft",
+      "gender": "w",
+      "age": "adult"
+    },
+    "note": "A drawn face from Keegan's photos (brown eyes, smile lines, bright smile), drawn on head-soft-w. Goes over the head in place of the code face; also a Creator face option. Skin shading tints with the head; eyes, brows, lips and blush are fixed.",
+    "approved": "2026-12-07"
+  },
+  "face-grandpa": {
+    "kind": "face",
+    "views": [
+      "front",
+      "side"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "fits": "head-round-m",
+    "creator": {
+      "face": "round",
+      "gender": "m",
+      "age": "adult"
+    },
+    "note": "A drawn face from Keegan's photos (blue-grey eyes, grey brows, broad warm smile (room for glasses)), drawn on head-round-m. Goes over the head in place of the code face; also a Creator face option. Skin shading tints with the head; eyes, brows, lips and blush are fixed.",
+    "approved": "2026-12-07"
+  },
+  "face-mischief": {
+    "kind": "face",
+    "views": [
+      "front",
+      "side"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "fits": "head-diamond-m",
+    "creator": {
+      "face": "diamond",
+      "gender": "m",
+      "age": "adult"
+    },
+    "note": "A drawn face from Keegan's photos (dark eyes, huge mischievous grin), drawn on head-diamond-m. Goes over the head in place of the code face; also a Creator face option. Skin shading tints with the head; eyes, brows, lips and blush are fixed.",
+    "approved": "2026-12-07"
+  },
+  "face-kid-boy": {
+    "kind": "face",
+    "views": [
+      "front",
+      "side"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "fits": "head-round-kid-b",
+    "creator": {
+      "face": "round",
+      "gender": "b",
+      "age": "kid"
+    },
+    "note": "A drawn face from Keegan's photos (school-age boy: brown almond eyes, short brows, closed smile), drawn on head-round-kid-b. Goes over the head in place of the code face; also a Creator face option. Skin shading tints with the head; eyes, brows, lips and blush are fixed.",
+    "approved": "2026-12-07"
+  },
+  "face-kid-girl": {
+    "kind": "face",
+    "views": [
+      "front",
+      "side"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skin",
+      "#000000": "fixed"
+    },
+    "fits": "head-round-kid-g",
+    "creator": {
+      "face": "round",
+      "gender": "g",
+      "age": "kid"
+    },
+    "note": "A drawn face from Keegan's photos (young girl: big blue eyes, small smile, rosy cheeks), drawn on head-round-kid-g. Goes over the head in place of the code face; also a Creator face option. Skin shading tints with the head; eyes, brows, lips and blush are fixed.",
+    "approved": "2026-12-07"
+  }
+}
