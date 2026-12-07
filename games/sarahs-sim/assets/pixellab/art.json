@@ -2145,7 +2145,8 @@
     "kind": "hair",
     "views": [
       "front",
-      "side"
+      "side",
+      "back"
     ],
     "anchor": {
       "front": [
@@ -2155,6 +2156,10 @@
       "side": [
         44,
         163
+      ],
+      "back": [
+        44,
+        163
       ]
     },
     "parts": {
@@ -2162,13 +2167,16 @@
       "#00ff00": "hi",
       "#000000": "fixed"
     },
-    "note": "Keegan's own beard (today drawn in code for Keegan). Front and side only: the back view shows no beard.",
+    "note": "Keegan's own beard (today drawn in code for Keegan). The back pictures are empty: the back view shows no beard.",
     "approved": "2026-12-06",
     "map": {
       "views": [
         "front",
         "front.walk1",
-        "front.walk2"
+        "front.walk2",
+        "back",
+        "back.walk1",
+        "back.walk2"
       ]
     }
   },
@@ -15694,7 +15702,8 @@
       "#000000": "fixed"
     },
     "bodies": [
-      "sarah"
+      "sarah",
+      "keegan"
     ],
     "map": {
       "views": [
@@ -17166,6 +17175,1045 @@
       ]
     },
     "note": "Kid and teen wardrobe (swim trunks), drawn for the young Creator bodies only. Light grey so the game tints it.",
+    "approved": "2026-12-07"
+  },
+  "beanie": {
+    "kind": "cloth",
+    "slot": "hat",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "knit",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah",
+      "keegan"
+    ],
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "A game wardrobe piece (Dec 7 missing-wardrobe batch).",
+    "approved": "2026-12-07"
+  },
+  "cable-sweater": {
+    "kind": "cloth",
+    "slot": "top",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#00ff00": "sleeves",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah",
+      "keegan"
+    ],
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "A game wardrobe piece (Dec 7 missing-wardrobe batch).",
+    "approved": "2026-12-07"
+  },
+  "christmas-pajamas": {
+    "kind": "cloth",
+    "slot": "dress",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "set",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "A game wardrobe piece (Dec 7 missing-wardrobe batch).",
+    "approved": "2026-12-07"
+  },
+  "cozy-socks": {
+    "kind": "cloth",
+    "slot": "shoes",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "sock",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah",
+      "keegan"
+    ],
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "A game wardrobe piece (Dec 7 missing-wardrobe batch).",
+    "approved": "2026-12-07"
+  },
+  "heart-sweater": {
+    "kind": "cloth",
+    "slot": "top",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#00ff00": "sleeves",
+      "#0000ff": "hearts",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah",
+      "keegan"
+    ],
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "A game wardrobe piece (Dec 7 missing-wardrobe batch).",
+    "approved": "2026-12-07"
+  },
+  "leggings": {
+    "kind": "cloth",
+    "slot": "bottom",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "leggings",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "A game wardrobe piece (Dec 7 missing-wardrobe batch).",
+    "approved": "2026-12-07"
+  },
+  "long-wool-coat": {
+    "kind": "cloth",
+    "slot": "coat",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "coat",
+      "#00ff00": "sleeves",
+      "#0000ff": "buttons",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah",
+      "keegan"
+    ],
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "A game wardrobe piece (Dec 7 missing-wardrobe batch).",
+    "approved": "2026-12-07"
+  },
+  "overall-dress": {
+    "kind": "cloth",
+    "slot": "dress",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "dress",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "A game wardrobe piece (Dec 7 missing-wardrobe batch).",
+    "approved": "2026-12-07"
+  },
+  "overalls": {
+    "kind": "cloth",
+    "slot": "bottom",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "denim",
+      "#00ff00": "button",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah",
+      "keegan"
+    ],
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "A game wardrobe piece (Dec 7 missing-wardrobe batch).",
+    "approved": "2026-12-07"
+  },
+  "party-dress": {
+    "kind": "cloth",
+    "slot": "dress",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "dress",
+      "#00ff00": "sash",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "A game wardrobe piece (Dec 7 missing-wardrobe batch).",
+    "approved": "2026-12-07"
+  },
+  "pleated-skirt": {
+    "kind": "cloth",
+    "slot": "bottom",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "skirt",
+      "#00ff00": "hem",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "A game wardrobe piece (Dec 7 missing-wardrobe batch).",
+    "approved": "2026-12-07"
+  },
+  "rain-boots": {
+    "kind": "cloth",
+    "slot": "shoes",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "boot",
+      "#00ff00": "sole",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah",
+      "keegan"
+    ],
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "A game wardrobe piece (Dec 7 missing-wardrobe batch).",
+    "approved": "2026-12-07"
+  },
+  "raincoat": {
+    "kind": "cloth",
+    "slot": "coat",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "coat",
+      "#00ff00": "sleeves",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah",
+      "keegan"
+    ],
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "A game wardrobe piece (Dec 7 missing-wardrobe batch).",
+    "approved": "2026-12-07"
+  },
+  "sandals": {
+    "kind": "cloth",
+    "slot": "shoes",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "strap",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah",
+      "keegan"
+    ],
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "A game wardrobe piece (Dec 7 missing-wardrobe batch).",
+    "approved": "2026-12-07"
+  },
+  "scarf": {
+    "kind": "cloth",
+    "slot": "scarf",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "scarf",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah",
+      "keegan"
+    ],
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "A game wardrobe piece (Dec 7 missing-wardrobe batch).",
+    "approved": "2026-12-07"
+  },
+  "slippers": {
+    "kind": "cloth",
+    "slot": "shoes",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "slipper",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah",
+      "keegan"
+    ],
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "A game wardrobe piece (Dec 7 missing-wardrobe batch).",
+    "approved": "2026-12-07"
+  },
+  "sneakers": {
+    "kind": "cloth",
+    "slot": "shoes",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "shoe",
+      "#00ff00": "sole",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah",
+      "keegan"
+    ],
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "A game wardrobe piece (Dec 7 missing-wardrobe batch).",
+    "approved": "2026-12-07"
+  },
+  "soft-joggers": {
+    "kind": "cloth",
+    "slot": "bottom",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "joggers",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah",
+      "keegan"
+    ],
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "A game wardrobe piece (Dec 7 missing-wardrobe batch).",
+    "approved": "2026-12-07"
+  },
+  "sweater-dress": {
+    "kind": "cloth",
+    "slot": "dress",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "dress",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "A game wardrobe piece (Dec 7 missing-wardrobe batch).",
+    "approved": "2026-12-07"
+  },
+  "tank-top": {
+    "kind": "cloth",
+    "slot": "top",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "body",
+      "#00ff00": "straps",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah",
+      "keegan"
+    ],
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "A game wardrobe piece (Dec 7 missing-wardrobe batch).",
+    "approved": "2026-12-07"
+  },
+  "tote-bag": {
+    "kind": "cloth",
+    "slot": "bag",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "bag",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah",
+      "keegan"
+    ],
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "A game wardrobe piece (Dec 7 missing-wardrobe batch).",
+    "approved": "2026-12-07"
+  },
+  "wide-leg-trousers": {
+    "kind": "cloth",
+    "slot": "bottom",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "trousers",
+      "#00ff00": "button",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah",
+      "keegan"
+    ],
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "A game wardrobe piece (Dec 7 missing-wardrobe batch).",
+    "approved": "2026-12-07"
+  },
+  "witch-hat": {
+    "kind": "cloth",
+    "slot": "hat",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "hat",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah",
+      "keegan"
+    ],
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "A game wardrobe piece (Dec 7 missing-wardrobe batch).",
+    "approved": "2026-12-07"
+  },
+  "wrap-dress": {
+    "kind": "cloth",
+    "slot": "dress",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "dress",
+      "#00ff00": "sash",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "sarah"
+    ],
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "note": "A game wardrobe piece (Dec 7 missing-wardrobe batch).",
     "approved": "2026-12-07"
   }
 }
