@@ -2,6 +2,31 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 6, 2026: lamps, screens, candles and lights in PixelLab pictures (spec 012, part D, moving pieces; Dev)
+
+### What was built
+
+- **SS.ART_FX, the code effects drawn over a picture** (`pixart.js`): glow (lamps and lanterns), tv (the screen), spin (the record), flicker (candles), fire (the fire pit) and twinkle (bulbs). Each one copies the code drawing: the same screen colors changing every other beat, the same record and turning dot, the same flames hopping a pixel, bulbs off one beat in four (string lights: one in five).
+- **On and off still work.** A lit lamp warms its shade and glows. Many pictures came with their light painted in (lanterns, the light post, the fire pit, the date candles, the jack-o'-lantern's face). For those, switching off covers the light with dark glass, ash or a wick. Lamp bulbs go grey when off, as in code.
+- **24 pieces switched on:** floor lamp, table lamp, pendant light, mushroom lamp, salt lamp, portfolio lamp, jack-o'-lantern, candle trio, date candles, garden lantern, light post, holiday village, lights bench, party lights, candles, candle cluster, string lights, star lights, holiday garland, snow globe, TV stand, mounted TV, record player and fire pit. Their effect points are in `art.json` (`fx`, `litFx`).
+- **A new art check:** wherever the code drawing changes when switched on, or from beat to beat, the picture must change too, in every turn. I tried it with the glow turned off on purpose, and it failed as it should.
+
+### What's left
+
+- **Stone fireplace:** its effect is ready, but the code dresses its mantel (candle, vase, frame). Those props have no pictures, so it stays code until they come.
+- **Ring lamp:** still code. There's no picture for it in the art list.
+- **About 40 indoor and yard pieces stay code because the code dresses them with props** (mugs, pillows, books, bedding) that have no pictures yet. These include the beds, sofas, chairs, tables, counters, nightstand, dresser, bath tub, cat trees, birdbaths, bird feeder and potting bench. They go back to the art thread as prop pictures.
+- **Pieces that sway, steam or tick stay code** (plants, mugs, stove, tea cart, wall clock, mobiles). Those motions weren't on the effects list.
+- **Pieces that change stay code** until their state pictures come: bookshelf, cat bowls, litter box, easels, desk, fridge.
+- **Yard plants stay code.** Their growing stages point at shared pictures (plant-seed, plant-sprout…), which the game can't read yet, and thirst, sway and snow have no pictures.
+- **Cats stay code.** The curl and walk pictures are more than 10% taller than the code cats (for example Louie walking: 13 rows in code, 18 to 20 in the picture), so they go back to the cat art thread to be drawn lower. Sit and loaf pass. The hats and bowtie are in the pictures.
+
+### Changes from the spec
+
+- The effects mostly sit on top of the pictures, but for pictures delivered with their light painted in, switching off paints over that light (dark glass, ash, a wick). The other way would have been separate on and off pictures for each piece.
+- A lit lamp warms its painted shade instead of turning it the code's flat gold.
+- The record player's music note is drawn by its effect, in place of a separate prop picture.
+
 ## Dec 6, 2026: the summer porch and two new wallpapers (spec 012, step 7, Dev)
 
 From studio PR #446.

@@ -660,7 +660,56 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles. fx (Developer, Dec 6): measured on the picture for the code effect (spec 012, part D, moving pieces).",
+    "fx": {
+      "front": [
+        {
+          "kind": "glow",
+          "at": [
+            0,
+            0
+          ],
+          "c": [
+            7,
+            13
+          ],
+          "r": 8,
+          "lit": [
+            [
+              0,
+              0,
+              15,
+              14,
+              "tint"
+            ]
+          ]
+        }
+      ],
+      "back": [
+        {
+          "kind": "glow",
+          "at": [
+            0,
+            0
+          ],
+          "c": [
+            7,
+            13
+          ],
+          "r": 8,
+          "lit": [
+            [
+              0,
+              0,
+              14,
+              14,
+              "tint"
+            ]
+          ]
+        }
+      ]
+    },
+    "litFx": true
   },
   "herb-pots": {
     "kind": "piece",
@@ -785,7 +834,49 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles. fx (Developer, Dec 6): measured on the picture for the code effect (spec 012, part D, moving pieces).",
+    "fx": {
+      "front": [
+        {
+          "kind": "spin",
+          "at": [
+            0,
+            0
+          ],
+          "c": [
+            8,
+            3
+          ],
+          "rx": 4,
+          "ry": 2,
+          "note": [
+            1,
+            -5
+          ],
+          "props": true
+        }
+      ],
+      "back": [
+        {
+          "kind": "spin",
+          "at": [
+            0,
+            0
+          ],
+          "c": [
+            7,
+            4
+          ],
+          "rx": 4,
+          "ry": 2,
+          "note": [
+            0,
+            -5
+          ],
+          "props": true
+        }
+      ]
+    }
   },
   "round-dining-table": {
     "kind": "piece",
@@ -917,7 +1008,56 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles. fx (Developer, Dec 6): measured on the picture for the code effect (spec 012, part D, moving pieces).",
+    "fx": {
+      "front": [
+        {
+          "kind": "glow",
+          "at": [
+            0,
+            0
+          ],
+          "c": [
+            3,
+            6
+          ],
+          "r": 6,
+          "lit": [
+            [
+              0,
+              0,
+              7,
+              7,
+              "tint"
+            ]
+          ]
+        }
+      ],
+      "back": [
+        {
+          "kind": "glow",
+          "at": [
+            0,
+            0
+          ],
+          "c": [
+            4,
+            6
+          ],
+          "r": 6,
+          "lit": [
+            [
+              0,
+              0,
+              8,
+              7,
+              "tint"
+            ]
+          ]
+        }
+      ]
+    },
+    "litFx": true
   },
   "vase-of-flowers": {
     "kind": "piece",
@@ -2898,7 +3038,46 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (same turn); fine-tune if it sits off its tiles or wall."
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (same turn); fine-tune if it sits off its tiles or wall. fx (Developer, Dec 6): measured on the picture for the code effect (spec 012, part D, moving pieces).",
+    "fx": {
+      "one": [
+        {
+          "kind": "twinkle",
+          "at": [
+            0,
+            0
+          ],
+          "off": "#a08880",
+          "lights": [
+            [
+              2,
+              8
+            ],
+            [
+              8,
+              9
+            ],
+            [
+              15,
+              9
+            ],
+            [
+              20,
+              8
+            ],
+            [
+              1,
+              7
+            ],
+            [
+              21,
+              7
+            ]
+          ]
+        }
+      ]
+    },
+    "litFx": true
   },
   "poinsettia": {
     "kind": "piece",
@@ -2988,7 +3167,40 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (same turn); fine-tune if it sits off its tiles or wall."
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (same turn); fine-tune if it sits off its tiles or wall. fx (Developer, Dec 6): measured on the picture for the code effect (spec 012, part D, moving pieces).",
+    "fx": {
+      "one": [
+        {
+          "kind": "twinkle",
+          "at": [
+            0,
+            0
+          ],
+          "lights": [
+            [
+              3,
+              2
+            ],
+            [
+              7,
+              3
+            ],
+            [
+              2,
+              5
+            ],
+            [
+              8,
+              6
+            ],
+            [
+              4,
+              8
+            ]
+          ]
+        }
+      ]
+    }
   },
   "christmas-tree": {
     "kind": "piece",
@@ -3300,7 +3512,38 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles. fx (Developer, Dec 6): measured on the picture for the code effect (spec 012, part D, moving pieces).",
+    "fx": {
+      "front": [
+        {
+          "kind": "tv",
+          "at": [
+            0,
+            0
+          ],
+          "q": [
+            [
+              9,
+              8
+            ],
+            [
+              21,
+              3
+            ],
+            [
+              21,
+              10
+            ],
+            [
+              9,
+              16
+            ]
+          ]
+        }
+      ],
+      "back": []
+    },
+    "litFx": true
   },
   "dresser": {
     "kind": "piece",
@@ -3579,7 +3822,33 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles. fx (Developer, Dec 6): measured on the picture for the code effect (spec 012, part D, moving pieces).",
+    "fx": {
+      "one": [
+        {
+          "kind": "glow",
+          "at": [
+            0,
+            0
+          ],
+          "c": [
+            8,
+            15
+          ],
+          "r": 8,
+          "lit": [
+            [
+              6,
+              14,
+              5,
+              4,
+              "tint"
+            ]
+          ]
+        }
+      ]
+    },
+    "litFx": true
   },
   "small-succulent": {
     "kind": "piece",
@@ -3615,7 +3884,47 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles. fx (Developer, Dec 6): measured on the picture for the code effect (spec 012, part D, moving pieces).",
+    "fx": {
+      "one": [
+        {
+          "kind": "twinkle",
+          "at": [
+            0,
+            0
+          ],
+          "every": 5,
+          "off": "#a08880",
+          "lights": [
+            [
+              2,
+              7,
+              4,
+              2
+            ],
+            [
+              8,
+              10,
+              2,
+              2
+            ],
+            [
+              16,
+              10,
+              2,
+              2
+            ],
+            [
+              20,
+              7,
+              5,
+              2
+            ]
+          ]
+        }
+      ]
+    },
+    "litFx": true
   },
   "club-armchair": {
     "kind": "piece",
@@ -3814,7 +4123,42 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile. fx (Developer, Dec 6): measured on the picture for the code effect (spec 012, part D, moving pieces).",
+    "fx": {
+      "one": [
+        {
+          "kind": "flicker",
+          "at": [
+            0,
+            0
+          ],
+          "clear": [
+            [
+              5,
+              0,
+              2,
+              2
+            ],
+            [
+              1,
+              3,
+              1,
+              1
+            ]
+          ],
+          "flames": [
+            [
+              5,
+              0
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        }
+      ]
+    }
   },
   "globe": {
     "kind": "piece",
@@ -4013,7 +4357,33 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile. fx (Developer, Dec 6): measured on the picture for the code effect (spec 012, part D, moving pieces).",
+    "fx": {
+      "one": [
+        {
+          "kind": "glow",
+          "at": [
+            0,
+            0
+          ],
+          "c": [
+            6,
+            5
+          ],
+          "r": 7,
+          "lit": [
+            [
+              0,
+              0,
+              13,
+              8,
+              "tint"
+            ]
+          ]
+        }
+      ]
+    },
+    "litFx": true
   },
   "candle-cluster": {
     "kind": "piece",
@@ -4031,7 +4401,53 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile. fx (Developer, Dec 6): measured on the picture for the code effect (spec 012, part D, moving pieces).",
+    "fx": {
+      "one": [
+        {
+          "kind": "flicker",
+          "at": [
+            0,
+            0
+          ],
+          "clear": [
+            [
+              5,
+              0,
+              2,
+              1
+            ],
+            [
+              2,
+              5,
+              1,
+              1
+            ],
+            [
+              5,
+              7,
+              2,
+              2
+            ]
+          ],
+          "flames": [
+            [
+              5,
+              0
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              5,
+              7
+            ]
+          ]
+        }
+      ]
+    },
+    "litFx": true
   },
   "salt-lamp": {
     "kind": "piece",
@@ -4049,7 +4465,33 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile. fx (Developer, Dec 6): measured on the picture for the code effect (spec 012, part D, moving pieces).",
+    "fx": {
+      "one": [
+        {
+          "kind": "glow",
+          "at": [
+            0,
+            0
+          ],
+          "c": [
+            3,
+            5
+          ],
+          "r": 7,
+          "lit": [
+            [
+              0,
+              0,
+              7,
+              10,
+              "tint"
+            ]
+          ]
+        }
+      ]
+    },
+    "litFx": true
   },
   "portfolio-lamp": {
     "kind": "piece",
@@ -4067,7 +4509,33 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile. fx (Developer, Dec 6): measured on the picture for the code effect (spec 012, part D, moving pieces).",
+    "fx": {
+      "one": [
+        {
+          "kind": "glow",
+          "at": [
+            0,
+            0
+          ],
+          "c": [
+            3,
+            8
+          ],
+          "r": 6,
+          "lit": [
+            [
+              0,
+              1,
+              9,
+              9,
+              "tint"
+            ]
+          ]
+        }
+      ]
+    },
+    "litFx": true
   },
   "rose-bouquet": {
     "kind": "piece",
@@ -4157,7 +4625,40 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile. fx (Developer, Dec 6): measured on the picture for the code effect (spec 012, part D, moving pieces).",
+    "fx": {
+      "one": [
+        {
+          "kind": "glow",
+          "at": [
+            0,
+            0
+          ],
+          "c": [
+            4,
+            2
+          ],
+          "r": 6,
+          "off": [
+            [
+              4,
+              0,
+              1,
+              1,
+              "clear"
+            ],
+            [
+              3,
+              3,
+              1,
+              1,
+              "#3b2430"
+            ]
+          ]
+        }
+      ]
+    },
+    "litFx": true
   },
   "birthday-cake": {
     "kind": "piece",
@@ -4193,7 +4694,47 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile. fx (Developer, Dec 6): measured on the picture for the code effect (spec 012, part D, moving pieces).",
+    "fx": {
+      "one": [
+        {
+          "kind": "glow",
+          "at": [
+            0,
+            0
+          ],
+          "c": [
+            7,
+            8
+          ],
+          "r": 8,
+          "off": [
+            [
+              4,
+              7,
+              1,
+              1,
+              "#3b2430"
+            ],
+            [
+              9,
+              7,
+              1,
+              1,
+              "#3b2430"
+            ],
+            [
+              5,
+              11,
+              3,
+              1,
+              "#3b2430"
+            ]
+          ]
+        }
+      ]
+    },
+    "litFx": true
   },
   "runner": {
     "kind": "piece",
@@ -4339,7 +4880,37 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile. fx (Developer, Dec 6): measured on the picture for the code effect (spec 012, part D, moving pieces).",
+    "fx": {
+      "one": [
+        {
+          "kind": "tv",
+          "at": [
+            0,
+            0
+          ],
+          "q": [
+            [
+              2,
+              3
+            ],
+            [
+              17,
+              10
+            ],
+            [
+              17,
+              25
+            ],
+            [
+              2,
+              18
+            ]
+          ]
+        }
+      ]
+    },
+    "litFx": true
   },
   "window-plants-shelf": {
     "kind": "piece",
@@ -5418,7 +5989,42 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles. fx (Developer, Dec 6): measured on the picture for the code effect (spec 012, part D, moving pieces).",
+    "fx": {
+      "front": [
+        {
+          "kind": "fire",
+          "at": [
+            0,
+            0
+          ],
+          "b": [
+            17,
+            38
+          ],
+          "w": 6,
+          "h": 6,
+          "off": [
+            [
+              17,
+              32,
+              6,
+              6,
+              "#3b2a2e"
+            ],
+            [
+              19,
+              38,
+              1,
+              1,
+              "#3b2a2e"
+            ]
+          ]
+        }
+      ],
+      "back": []
+    },
+    "litFx": true
   },
   "kitchenette": {
     "kind": "piece",
@@ -5798,7 +6404,40 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles. fx (Developer, Dec 6): measured on the picture for the code effect (spec 012, part D, moving pieces).",
+    "fx": {
+      "front": [
+        {
+          "kind": "glow",
+          "at": [
+            0,
+            0
+          ],
+          "c": [
+            16,
+            10
+          ],
+          "r": 12,
+          "a": 0.35
+        }
+      ],
+      "back": [
+        {
+          "kind": "glow",
+          "at": [
+            0,
+            0
+          ],
+          "c": [
+            15,
+            10
+          ],
+          "r": 12,
+          "a": 0.35
+        }
+      ]
+    },
+    "litFx": true
   },
   "greenhouse": {
     "kind": "piece",
@@ -5964,7 +6603,70 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles. fx (Developer, Dec 6): measured on the picture for the code effect (spec 012, part D, moving pieces).",
+    "fx": {
+      "front": [
+        {
+          "kind": "glow",
+          "at": [
+            0,
+            0
+          ],
+          "c": [
+            5,
+            9
+          ],
+          "r": 7,
+          "off": [
+            [
+              2,
+              8,
+              3,
+              4,
+              "#4a5062"
+            ],
+            [
+              6,
+              8,
+              3,
+              4,
+              "#4a5062"
+            ]
+          ]
+        }
+      ],
+      "back": [
+        {
+          "kind": "glow",
+          "at": [
+            0,
+            0
+          ],
+          "c": [
+            5,
+            9
+          ],
+          "r": 7,
+          "off": [
+            [
+              2,
+              7,
+              3,
+              5,
+              "#4a5062"
+            ],
+            [
+              7,
+              7,
+              3,
+              5,
+              "#4a5062"
+            ]
+          ]
+        }
+      ]
+    },
+    "litFx": true
   },
   "light-post": {
     "kind": "piece",
@@ -5987,7 +6689,70 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles. fx (Developer, Dec 6): measured on the picture for the code effect (spec 012, part D, moving pieces).",
+    "fx": {
+      "front": [
+        {
+          "kind": "glow",
+          "at": [
+            0,
+            0
+          ],
+          "c": [
+            13,
+            11
+          ],
+          "r": 9,
+          "off": [
+            [
+              10,
+              9,
+              3,
+              6,
+              "#4a5062"
+            ],
+            [
+              14,
+              9,
+              3,
+              6,
+              "#4a5062"
+            ]
+          ]
+        }
+      ],
+      "back": [
+        {
+          "kind": "glow",
+          "at": [
+            0,
+            0
+          ],
+          "c": [
+            6,
+            11
+          ],
+          "r": 9,
+          "off": [
+            [
+              3,
+              9,
+              3,
+              5,
+              "#4a5062"
+            ],
+            [
+              7,
+              9,
+              3,
+              5,
+              "#4a5062"
+            ]
+          ]
+        }
+      ]
+    },
+    "litFx": true
   },
   "fire-pit": {
     "kind": "piece",
@@ -6010,7 +6775,65 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles. fx (Developer, Dec 6): measured on the picture for the code effect (spec 012, part D, moving pieces).",
+    "fx": {
+      "front": [
+        {
+          "kind": "fire",
+          "at": [
+            0,
+            0
+          ],
+          "b": [
+            9,
+            10
+          ],
+          "w": 5,
+          "h": 8,
+          "off": [
+            [
+              10,
+              2,
+              3,
+              2,
+              "#5e4a44"
+            ],
+            [
+              9,
+              5,
+              6,
+              5,
+              "#5e4a44"
+            ]
+          ]
+        }
+      ],
+      "back": [
+        {
+          "kind": "fire",
+          "at": [
+            0,
+            0
+          ],
+          "b": [
+            10,
+            13
+          ],
+          "w": 6,
+          "h": 7,
+          "off": [
+            [
+              9,
+              7,
+              7,
+              7,
+              "#5e4a44"
+            ]
+          ]
+        }
+      ]
+    },
+    "litFx": true
   },
   "hedge": {
     "kind": "piece",
@@ -9038,7 +9861,72 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles. fx (Developer, Dec 6): measured on the picture for the code effect (spec 012, part D, moving pieces).",
+    "fx": {
+      "front": [
+        {
+          "kind": "glow",
+          "at": [
+            0,
+            0
+          ],
+          "c": [
+            16,
+            18
+          ],
+          "r": 12,
+          "off": [
+            [
+              18,
+              16,
+              1,
+              1,
+              "#4a4050"
+            ],
+            [
+              15,
+              17,
+              1,
+              1,
+              "#4a4050"
+            ],
+            [
+              19,
+              18,
+              1,
+              1,
+              "#4a4050"
+            ]
+          ],
+          "a": 0.35
+        }
+      ],
+      "back": [
+        {
+          "kind": "glow",
+          "at": [
+            0,
+            0
+          ],
+          "c": [
+            18,
+            18
+          ],
+          "r": 12,
+          "off": [
+            [
+              19,
+              17,
+              1,
+              1,
+              "#4a4050"
+            ]
+          ],
+          "a": 0.35
+        }
+      ]
+    },
+    "litFx": true
   },
   "cat-tree-big": {
     "kind": "piece",
@@ -9104,7 +9992,112 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles. fx (Developer, Dec 6): measured on the picture for the code effect (spec 012, part D, moving pieces).",
+    "fx": {
+      "front": [
+        {
+          "kind": "glow",
+          "at": [
+            0,
+            0
+          ],
+          "c": [
+            7,
+            3
+          ],
+          "r": 8,
+          "off": [
+            [
+              3,
+              0,
+              1,
+              1,
+              "clear"
+            ],
+            [
+              3,
+              1,
+              1,
+              1,
+              "#3b2430"
+            ],
+            [
+              10,
+              3,
+              2,
+              1,
+              "clear"
+            ],
+            [
+              10,
+              4,
+              1,
+              1,
+              "clear"
+            ],
+            [
+              11,
+              4,
+              1,
+              1,
+              "#3b2430"
+            ]
+          ]
+        }
+      ],
+      "back": [
+        {
+          "kind": "glow",
+          "at": [
+            0,
+            0
+          ],
+          "c": [
+            7,
+            3
+          ],
+          "r": 8,
+          "off": [
+            [
+              3,
+              0,
+              1,
+              1,
+              "clear"
+            ],
+            [
+              3,
+              1,
+              1,
+              1,
+              "#3b2430"
+            ],
+            [
+              10,
+              3,
+              2,
+              1,
+              "clear"
+            ],
+            [
+              10,
+              4,
+              1,
+              1,
+              "clear"
+            ],
+            [
+              11,
+              4,
+              1,
+              1,
+              "#3b2430"
+            ]
+          ]
+        }
+      ]
+    },
+    "litFx": true
   },
   "home-sign": {
     "kind": "piece",
@@ -9141,7 +10134,118 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles. fx (Developer, Dec 6): measured on the picture for the code effect (spec 012, part D, moving pieces).",
+    "fx": {
+      "one": [
+        {
+          "kind": "glow",
+          "at": [
+            0,
+            0
+          ],
+          "c": [
+            11,
+            10
+          ],
+          "r": 10,
+          "off": [
+            [
+              1,
+              6,
+              1,
+              1,
+              "#a08880"
+            ],
+            [
+              0,
+              7,
+              1,
+              1,
+              "#a08880"
+            ],
+            [
+              3,
+              7,
+              1,
+              1,
+              "#a08880"
+            ],
+            [
+              5,
+              9,
+              1,
+              2,
+              "#a08880"
+            ],
+            [
+              4,
+              11,
+              1,
+              1,
+              "#a08880"
+            ],
+            [
+              6,
+              11,
+              1,
+              1,
+              "#a08880"
+            ],
+            [
+              9,
+              12,
+              2,
+              1,
+              "#a08880"
+            ],
+            [
+              9,
+              13,
+              1,
+              1,
+              "#a08880"
+            ],
+            [
+              12,
+              14,
+              1,
+              1,
+              "#a08880"
+            ],
+            [
+              12,
+              15,
+              3,
+              1,
+              "#a08880"
+            ],
+            [
+              15,
+              16,
+              1,
+              1,
+              "#a08880"
+            ],
+            [
+              17,
+              16,
+              1,
+              1,
+              "#a08880"
+            ],
+            [
+              20,
+              14,
+              1,
+              2,
+              "#a08880"
+            ]
+          ],
+          "a": 0.3
+        }
+      ]
+    },
+    "litFx": true
   },
   "plant-seed": {
     "kind": "plant",
@@ -10934,7 +12038,62 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles. fx (Developer, Dec 6): measured on the picture for the code effect (spec 012, part D, moving pieces).",
+    "fx": {
+      "one": [
+        {
+          "kind": "twinkle",
+          "at": [
+            0,
+            0
+          ],
+          "off": "#a08880",
+          "lights": [
+            [
+              16,
+              5
+            ],
+            [
+              15,
+              8
+            ],
+            [
+              14,
+              9
+            ],
+            [
+              11,
+              10
+            ],
+            [
+              2,
+              11
+            ],
+            [
+              7,
+              11
+            ],
+            [
+              1,
+              12
+            ],
+            [
+              4,
+              12
+            ],
+            [
+              9,
+              12
+            ],
+            [
+              8,
+              13
+            ]
+          ]
+        }
+      ]
+    },
+    "litFx": true
   },
   "heart-garland": {
     "shift": 1,
@@ -13385,7 +14544,50 @@
     "approved": "2026-12-06",
     "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
   },
-  "magenta-slip-dress": {"kind": "cloth", "slot": "dress", "views": ["front", "side", "back"], "anchor": {"front": [44, 163], "side": [44, 163], "back": [44, 163]}, "parts": {"#ff0000": "dress", "#000000": "fixed"}, "bodies": ["keegan", "sarah"], "note": "Clothing list 66, Magenta satin slip dress: the same picture as 27 (pink-slip-dress), worn in magenta. No new art.", "approved": "2026-12-06", "map": {"views": ["front", "back", "front.walk1", "front.walk2", "back.walk1", "back.walk2"]}, "file": "pink-slip-dress"},
+  "magenta-slip-dress": {
+    "kind": "cloth",
+    "slot": "dress",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        44,
+        163
+      ],
+      "side": [
+        44,
+        163
+      ],
+      "back": [
+        44,
+        163
+      ]
+    },
+    "parts": {
+      "#ff0000": "dress",
+      "#000000": "fixed"
+    },
+    "bodies": [
+      "keegan",
+      "sarah"
+    ],
+    "note": "Clothing list 66, Magenta satin slip dress: the same picture as 27 (pink-slip-dress), worn in magenta. No new art.",
+    "approved": "2026-12-06",
+    "map": {
+      "views": [
+        "front",
+        "back",
+        "front.walk1",
+        "front.walk2",
+        "back.walk1",
+        "back.walk2"
+      ]
+    },
+    "file": "pink-slip-dress"
+  },
   "man-body": {
     "kind": "body",
     "views": [
