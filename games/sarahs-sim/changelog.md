@@ -2,6 +2,30 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 7, 2026: the pose check fixes: hats, faces, coats and patterns in the pose pictures (Dev, people not switched on)
+
+From the Designer's pose check (every pose in 10 outfits, Dec 7).
+
+### What was built
+
+- **Hats stay on in a pose** (item 3, the first option): the hat she or he wears is pasted from the standing map picture onto the pose's head, in its own colors. A side pose wears the hat's front picture (hats have no side map picture), a back pose its back picture. In the hug and the kiss each one keeps their own hat. Asleep in bed the cap is off, as before.
+- **Faces on the pose pictures** (item 4): the map face (two eyes and a mouth, Sarah's blush) is drawn on each pose's head, and it blinks like standing. A side pose shows one eye and the corner of the mouth. Reading lowers the eyes a pixel. No face from behind, asleep, or in the hug and the kiss (eyes closed there, as in the code poses).
+- **Head points for every pose picture**: each pose's head and face box is measured from its part map and kept in `art.json` (`heads`), so the face and hat land on the head in every pose.
+- **Coats** (item 1): a coat is the pose's top, and its sleeves too unless it has none (the puffer vest shows the shirt's sleeves). This already worked for every coat the game sells. The coats seen vanishing in the pose check are wardrobe pictures the game doesn't sell yet (`striped-top-cardigan` and `black-zip-jacket`), so the pose can't know them. That's part of the wardrobe gap work (item 6).
+- **Patterns** (item 2): a patterned piece shows in its most visible color: its own color, or the pattern's second color when the pattern covers more than half of it. The red tartan Christmas pajamas stay red. The white ones in the pose check were the `christmas-pajama-top` and `-pants` pictures, which the game doesn't sell yet either (wardrobe gap work). Without a top the pose falls back to the plain underlayer, which is why they looked white.
+- A new art check: every pose picture has head points, the hat stays on, the face blinks, and a coat and the tartan pajamas keep their colors.
+
+### Changes from the spec
+
+- None to the rules. The hat is the standing hat pasted on, not redrawn per pose, so on a bent head (kneeling, the litter) it sits square rather than tilted.
+
+### What's left
+
+- Item 5 (dresses, skirts and shorts show as full-length trousers in poses) is flagged only. Fixing it needs leg variants of each pose picture.
+- Item 6 (Keegan's map figure falls back to code in `black-canvas-sneakers` or `black-zip-jacket`) stays with the wardrobe gap work.
+- If the pose pictures are redrawn with faces, the drawn face can be turned off then.
+- Switching people on (after Job 3), then a phone test of the poses in Life.
+
 ## Dec 7, 2026: action poses in pictures (Keegan's pick "B with recolor"; Dev)
 
 ### What was built
