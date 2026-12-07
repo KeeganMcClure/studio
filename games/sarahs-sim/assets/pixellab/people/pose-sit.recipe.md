@@ -18,3 +18,7 @@ The Dec 6 pictures had thick black outlines, bigger heads, no faces and no beard
 - Part map: top red (the white tee), bottoms blue, shoes yellow, skin magenta, hair cyan (Keegan's beard is hair), outlines, eyes and props fixed (boxes for the gift, bowl, book, laptop, controller, brush, scoop). No sleeves part: the tee's sleeves follow the top. Pair: sarah-top red, keegan-top green, sarah-bottoms blue, keegan-bottoms yellow.
 - Side poses face right. Keegan's sleep lies head to the right, as before (the game flips it). Each view's two pictures share one canvas, feet on the last row, anchor at bottom centre.
 - Tools: project files mockups/gift-life-sim/pose-redraw-v1/ (proc.py, parts.py, grab2.py, props.json).
+
+## Skirt version, Dec 7, 2026 (body sarah-skirt)
+
+Keegan picked a dress/skirt version of Sarah's poses (75 gens). Same method as the redraw above, with Sarah's reference figure in a blue knee-length pleated skirt with bare legs (references/pose-redraw/style-sarah-skirt0-2.png; pleated-skirt layer over the tee figure, jeans swapped for bare legs). 5 canvases of 3 poses, PixelLab jobs f98826b9 (sit, stir, read), ca2dcc30 (back sit try 0; floor sit and gift try 1), 5e5ee9f0 (snack, type, game), 5a3151b2 (paint, sleep), 467e43db (kneel, bowl, litter). Part map: the skirt is the bottoms part, so a dress recolors it with the dress color. Pictures sit on the same canvas as Sarah's and Keegan's, so the anchor is shared. Tools: project files mockups/gift-life-sim/pose-skirts-v1/.
