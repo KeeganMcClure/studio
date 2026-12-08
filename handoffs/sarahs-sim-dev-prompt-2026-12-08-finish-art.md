@@ -59,6 +59,7 @@ The bible (Winding down) and spec 006 part D. Until now, the button was hidden b
 
 Build it as the spec says:
 - In Keegan's bubble, show **Wind down together** and stop hiding it.
+- Its button icon is a pot leaf, drawn in code: see `handoffs/sarahs-sim-dev-note-2026-12-08-wind-down-icon.md` (Keegan, Dec 8).
 - Sarah and Keegan sit together on the couch, or on the bed if there's no couch. They pick the joint, the bong or a brownie.
 - The prop shows in a hand or on the nearest table.
 - It fills fun and lowers hunger a little (the munchies). It's played light and giggly, and it never makes anything go wrong.
