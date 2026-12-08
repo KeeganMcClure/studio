@@ -274,11 +274,13 @@
     pixie: 'PIXIE CUT', shag: 'SHAG', wavybob: 'WAVY BOB', sidepart: 'SIDE PART', curlytop: 'CURLY TOP', twists: 'TWISTS', spacebuns: 'SPACE BUNS', halfup: 'HALF UP', topknot: 'TOP KNOT', waves: 'LONG WAVES', fade: 'FADE', headband: 'CURLS AND BAND',
     'messy-updo': 'MESSY UPDO', 'sarah-curls': 'CURLY BOB',
     // three from Keegan's photos for real people (Job 5, Dec 8): not among the Creator's 24, drawn in code on a close shape
-    'blonde-low-ponytail': 'LOW PONYTAIL', 'dark-wavy-shoulder': 'WAVY SHOULDER', 'dark-wavy-swept': 'WAVY SWEPT BACK' };
-  var PHOTO_HAIR = ['blonde-low-ponytail', 'dark-wavy-shoulder', 'dark-wavy-swept'];   // a ♥ style from Sarah's photos (bible, Clothing list 79): hers only, not one of the Creator's 24
+    'blonde-low-ponytail': 'LOW PONYTAIL', 'dark-wavy-shoulder': 'WAVY SHOULDER', 'dark-wavy-swept': 'WAVY SWEPT BACK',
+    // four more for real people (PR #488, Dec 8; Job 6): the same rule, never in the Creator
+    'bob-bangs': 'BOB WITH BANGS', 'high-tight': 'HIGH AND TIGHT', 'kid-bob': 'KID BOB', 'kid-bowl': 'BOWL CUT' };
+  var PHOTO_HAIR = ['blonde-low-ponytail', 'dark-wavy-shoulder', 'dark-wavy-swept', 'bob-bangs', 'high-tight', 'kid-bob', 'kid-bowl'];   // a ♥ style from Sarah's photos (bible, Clothing list 79): hers only, not one of the Creator's 24
   // the rest of the 24 hairstyles (spec 003 build order step 2) are drawn on the shape of one of the first twelve, then their own
   // details go on top (hairOver in draw): the fringe of a pixie, a shag's choppy ends, a side part, buns, a fade and so on
-  var HAIR_BASE = SS.HAIR_BASE = { pixie: 'crop', shag: 'bob', wavybob: 'bob', sidepart: 'straight', curlytop: 'crop', twists: 'locs', spacebuns: 'bob', halfup: 'straight', topknot: 'bun', waves: 'curls', fade: 'buzz', headband: 'curls', 'messy-updo': 'pinned', 'sarah-curls': 'pinned', 'blonde-low-ponytail': 'pony', 'dark-wavy-shoulder': 'bob', 'dark-wavy-swept': 'crop' };
+  var HAIR_BASE = SS.HAIR_BASE = { pixie: 'crop', shag: 'bob', wavybob: 'bob', sidepart: 'straight', curlytop: 'crop', twists: 'locs', spacebuns: 'bob', halfup: 'straight', topknot: 'bun', waves: 'curls', fade: 'buzz', headband: 'curls', 'messy-updo': 'pinned', 'sarah-curls': 'pinned', 'blonde-low-ponytail': 'pony', 'dark-wavy-shoulder': 'bob', 'dark-wavy-swept': 'crop', 'bob-bangs': 'bob', 'high-tight': 'buzz', 'kid-bob': 'bob', 'kid-bowl': 'crop' };
   SS.SHORT_HAIR = SHORT;
   // the Creator's hairstyles (spec 003, part B: half of the 24 to start) are the list Style uses; Sarah keeps her own four
   // sarah-curls: her own curly bob with a top bun from her first-test picture (studio PR #471), her day hair from Dec 7

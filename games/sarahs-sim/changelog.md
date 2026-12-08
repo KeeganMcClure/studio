@@ -2,6 +2,24 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 8, 2026: real people and their drawn faces (Dev prompt Dec 7 people, Job 6; PRs #482, #483)
+
+### What was built
+
+- **A `face` kind in the art list.** The 13 `face-*` entries moved from `art-pending.json` to `art.json`. A face draws in the face slot over the head its `fits` field names, instead of the code face, and tints with the skin. It's offered only on that head; on any other head that person stays code. The art check knows the kind: every face fits a real head and has front and side pictures.
+- **Bearded heads:** the beard part of `head-big-grin-beard`, `head-wide-grin-beard` and `head-easy-smile-beard` takes the person's beard color (or their hair color when none is given).
+- **`man-body-sleeves`** (#483) is listed as `body-man-sleeves`. It wears every piece the man body wears (his clothes are drawn for the Keegan body). It has no map pictures, so it's for Style size only, which is all real people need today.
+- **Hair over the brow:** twists and Sarah's curls on `head-wide-w` aren't offered in pictures. A real person with that pair keeps their code look (`SS.ART_BROW_CLASH`). I chose this over clipping the hair at the brow, which would cut the hairstyle's shape.
+- **Real people's rows can point at pictures** (`art` block, `SS.artRowFigure` in `pixart.js`): body, skin, head, face, hair (id, tint, highlight), beard and beard color, and clothes as wardrobe ids with swatches or colors. Glasses, hoops and the claw clip stay code extras, drawn at the face point. When every layer has a Style picture, they draw as a picture figure in the front hall and on the knock card; otherwise their code look plays. The example friend row in `private.example.js` has a generic block (`head-round-w`, `face-bright-smile`, `pixie` tinted `#4a3a30` with grey highlights, a tee, jeans, sneakers and clear glasses), and a new art check draws it front, side and back.
+- **Kids:** the kid faces go on the round kid heads and kid bodies. With no kid hairstyles yet, a kid's hair is a short cap in code (`hair: { cap: true, tint }`): the top of their own head picture, down to just above the face's brows, in their hair color with a lighter row for shine. When kid hairstyles come, they replace the cap.
+- **PR #488's pictures** (8 more drawn faces, a ginger bearded head, and four hairstyles: bob with bangs, high and tight, a kid bob and a bowl cut) are in too. Like Job 5's three photo hairstyles, the four hairstyles are for real people only, never in the Creator, and each has a code look to fall back on.
+- Every body, head, drawn face, hairstyle and beard is now on the allow list. Only Sarah, Keegan and real people with an art block draw from them; made people stay code until Job 7.
+
+### What's left
+
+- Which real person gets which ids goes in at the final private build (`src/private.js`), never in the repo.
+- Real people show only at Style size (the hall and the knock card). At map size the drawn faces would vanish, so if they ever walk the map they'd use their code look.
+
 ## Dec 8, 2026: pictures that were stuck on a name (Dev prompt Dec 7 people, Job 5)
 
 ### What was built

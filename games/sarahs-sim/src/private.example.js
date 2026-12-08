@@ -75,7 +75,12 @@ window.SS_PRIVATE = {
   // only: dummy people with dummy lines. The real people, with their names and photos, are in Keegan's private files.
   people: [
     { id: 'friend', name: 'A friend', rel: 'A placeholder friend', look: { face: 'oval', eyes: 'round', eye: 2, nose: 'button', lips: 'smile', lip: 1, build: 'slim', skin: 3 },
-      outfit: { hair: 'curls', shade: 3, top: { id: 'plain-tee', sw: 3 }, bottom: { id: 'straight-jeans', sw: 1 } }, pool: ['A placeholder line.', 'Another placeholder line.', 'A third placeholder line.'] },
+      outfit: { hair: 'curls', shade: 3, top: { id: 'plain-tee', sw: 3 }, bottom: { id: 'straight-jeans', sw: 1 } }, pool: ['A placeholder line.', 'Another placeholder line.', 'A third placeholder line.'],
+      // optional art block (Job 6): the picture layers they draw from when every one has a picture; otherwise the look above
+      // plays. body, skin, head, face (drawn for that head), hair (id, tint, hi), beard and beardTint, clothes (wardrobe ids
+      // in the outfit's shape; glasses and hoops stay code extras). PLACEHOLDER: generic ids, nobody real
+      art: { body: 'sarah', skin: 3, head: 'head-round-w', face: 'face-bright-smile', hair: { id: 'pixie', tint: '#4a3a30', hi: '#9a9a9a' },
+        clothes: { top: { id: 'plain-tee', sw: 3 }, bottom: { id: 'straight-jeans', sw: 1 }, shoes: { id: 'sneakers', sw: 0 }, glasses: { id: 'clear-glasses', sw: 0 } } } },
     { id: 'family', name: 'Family', rel: 'Placeholder family', look: { face: 'round', eyes: 'almond', eye: 1, nose: 'button', lips: 'smile', lip: 0, build: 'slim', skin: 1 },
       outfit: { hair: 'bob', shade: 0, top: { id: 'plain-tee', sw: 1 }, bottom: { id: 'soft-joggers', sw: 0 } }, pool: ['A placeholder family line.', 'Another placeholder family line.'] },
     // a real friend with a four-visit story and a set (spec 008 part D). PLACEHOLDER: a dummy friend with a dummy story, so the
