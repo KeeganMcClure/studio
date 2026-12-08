@@ -40,6 +40,19 @@
   SS.ART_ON = SS.ART_ON.concat(['porch-lemon-wreath', 'porch-sunflowers', 'street-porch-lemon-wreath', 'street-porch-sunflowers', 'wildflower', 'leaves']);
   // spec 012 step 6 (Dec 6): the lit and moving pieces, their light, screens, record, flames and bulbs drawn by SS.ART_FX
   SS.ART_ON = SS.ART_ON.concat(['ring-lamp', 'candle-cluster', 'candle-trio', 'candles', 'date-candles', 'fire-pit', 'floor-lamp', 'garden-lantern', 'holiday-garland', 'holiday-village', 'jack-o-lantern', 'light-post', 'lights-bench', 'mounted-tv', 'mushroom-lamp', 'party-lights', 'pendant-light', 'portfolio-lamp', 'record-player', 'salt-lamp', 'snow-globe', 'star-lights', 'string-lights', 'table-lamp', 'tv-stand']);
+  // Job 1 (Dec 8, spec 012 part G): Sarah and Keegan switch on (map, Style, walks and poses), now that their picture heads
+  // (studio PR #471) are in and the people coverage check passes: their bodies and heads, his beard, the plain underlayer, their
+  // hairstyles, every clothing picture and every pose picture. Made people, neighbors and real people stay code (they never
+  // draw from these layers: only Sarah and Keegan have bodies switched on), until Jobs 5 to 7
+  SS.ART_PEOPLE = ['body-sarah', 'body-keegan', 'head-sarah', 'head-keegan', 'beard-keegan', 'under-top', 'under-bottom',
+    'sarah-curls', 'pinned', 'bob', 'curls', 'pony', 'messy-updo', 'buzz', 'crop'];
+  (function () { var L = (window.SS_ART && window.SS_ART.list) || {}; Object.keys(L).forEach(function (id) { if (L[id].kind === 'cloth' || L[id].kind === 'pose') SS.ART_PEOPLE.push(id); }); })();
+  // Not yet: pictures with no wardrobe entry (Job 5 adds them). They can't be worn yet, so nothing draws in code because of them
+  SS.ART_PEOPLE_WAIT = ['christmas-pajama-top', 'christmas-pajama-pants', 'pink-floral-pajama-top', 'pink-floral-pajama-pants', 'black-polo', 'light-blue-button-shirt', 'black-zip-jacket',
+    'striped-top-cardigan', 'green-swirl-kimono', 'black-slim-jeans', 'black-canvas-sneakers', 'kid-tee', 'kid-hoodie', 'kid-jacket', 'kid-pj-top', 'kid-jeans', 'kid-shorts',
+    'kid-pj-pants', 'kid-boots', 'kid-button-shirt', 'kid-dress', 'kid-sneakers', 'kid-swim-trunks', 'kid-swimsuit'];
+  SS.ART_PEOPLE = SS.ART_PEOPLE.filter(function (id) { return SS.ART_PEOPLE_WAIT.indexOf(id) < 0; });
+  SS.ART_ON = SS.ART_ON.concat(SS.ART_PEOPLE);
   // ?art=+rose,planks adds those ids to the list, to look at one batch before it goes on
   var q = typeof location !== 'undefined' ? location.search : '', preview = /[?&]art=all\b/.test(q), plus = (q.match(/[?&]art=\+([^&]*)/) || [])[1];
   StudioArt.load(window.SS_ART || null, { allow: preview ? '*' : plus ? SS.ART_ON.concat(decodeURIComponent(plus).split(',')) : SS.ART_ON });
@@ -318,7 +331,9 @@
   function layerView(id, who, v) { var e = A.entry(id); return e && e.bodies && e.bodies.length ? who + '.' + v : v; }
   var GINGER_CODE = '#d9904f', GINGER_ART = { hair: '#a3441f', hi: '#d96a32' };
   function personColors(slot, o, L, H) {
-    if (slot === 'body' || slot === 'head') return { skin: L && L.skin ? L.skin[1] : undefined };   // bare skin all over; Keegan's tattoos are fixed pixels in his body
+    // bare skin all over; Keegan's tattoos are fixed pixels in his body, and his chest and arm hair (the body's hair part) and a
+    // bearded head's beard take his hair shade
+    if (slot === 'body' || slot === 'head') return { skin: L && L.skin ? L.skin[1] : undefined, hair: H && H[1], beard: H && H[1] };
     if (slot === 'under') return {};
     if (slot === 'hair' || slot === 'beard') {
       // Sarah's ginger: the code ramp's middle (#d9904f) is light for a whole picture and tints PixelLab hair blonde, so pictures
@@ -328,8 +343,18 @@
     }
     var w = o[slot], out = {}; if (!w) return out;
     (SS.partsOf(SS.clothById ? SS.clothById(w.id) : null) || []).forEach(function (part) { var r = SS.partRamp(o, slot, part); if (r) out[part] = r[1]; });
+    var one = soleArtPart(w.id, SS.clothById ? SS.clothById(w.id) : null); if (one && out[one[1]]) out[one[0]] = out[one[1]];
     return out;
   }
+  // a clothing picture drawn as one paintable part under its own name (knit, shell, cap, shirt, denim...; Job 5's list) takes
+  // the piece's main part (style.js: the first of its parts) for its color and pattern. Returns [art name, game part] or null
+  function soleArtPart(id, d) {
+    var e = A.entry(id), main = d && (SS.partsOf(d) || [])[0]; if (!e || !main) return null;
+    var names = Object.keys(e.parts || {}).map(function (k) { return e.parts[k]; }).filter(function (n) { return n !== 'fixed'; });
+    if (names.length !== 1 || (SS.partsOf(d) || []).indexOf(names[0]) >= 0) return null;
+    return [names[0], main];
+  }
+  SS.artSolePart = soleArtPart;
   function personPatterns(slot, o) {
     var w = o[slot]; if (!w || !w.pats) return null; var out = null, keys = {};
     Object.keys(w.pats).forEach(function (part) {
@@ -337,6 +362,7 @@
       out = out || {}; keys[part] = pt.p + pt.b;
       out[part] = function (wd, ht, hex) { var cv = document.createElement('canvas'); cv.width = wd; cv.height = ht; var c = cv.getContext('2d'); for (var y = 0; y < ht; y++) for (var x = 0; x < wd; x++) { c.fillStyle = SS.patAt(pt.p, x, y, 2) ? pt.b : hex; c.fillRect(x, y, 1, 1); } return cv; };
     });
+    var one = out && soleArtPart(w.id, SS.clothById ? SS.clothById(w.id) : null); if (one && out[one[1]]) { out[one[0]] = out[one[1]]; keys[one[0]] = keys[one[1]]; }
     return out ? { patterns: out, patternKey: keys } : null;
   }
   // size 'style' or 'map'; view front, back, side, plus a pose (.walk1, .walk2) for the map. Returns the stacked picture as
@@ -397,11 +423,16 @@
     var b = headBox(who, v), K = who === 'keegan';
     return { eyes: [[b[0] + 2, b[1] + (K ? 3 : 4)], [b[2] - 2, b[1] + (K ? 3 : 4)]], mouth: [b[0] + 3, b[1] + 6, b[2] - b[0] - 5], blush: K ? null : [[b[0] + 1, b[1] + 5], [b[2] - 1, b[1] + 5]], ears: [[b[0], b[1] + 7], [b[2], b[1] + 7]] };
   };
+  // does this person's head picture have its face drawn in (art.json face: "drawn")? Then the code face (eyes, brows, nose,
+  // mouth) isn't drawn over it at Style size. The map head pictures have no features drawn (measured: skin and outline only),
+  // so the map keeps the code's few face pixels and its blink
+  SS.artDrawnFace = function (who) { var e = A.entry('head-' + who); return !!(e && e.face === 'drawn'); };
   SS.artPersonOverlay = function (c, who, o, L, H, size, view, an) {
     var base = String(view).split('.')[0], face = base === 'back' ? 2 : base === 'side' ? 1 : 0;
     if (size === 'style') {
       var at = FACE_AT[who] && FACE_AT[who][base === 'side' ? 'side' : 'front']; if (!at) return;
-      if (face !== 2 && SS.codeFace) c.drawImage(SS.codeFace(L, o, H, face, 'face'), at[0], at[1]);
+      // a head with its face drawn in (face: drawn, PR #471: Sarah's and Keegan's own faces) skips the code face; extras and prints stay
+      if (face !== 2 && SS.codeFace && !SS.artDrawnFace(who)) c.drawImage(SS.codeFace(L, o, H, face, 'face'), at[0], at[1]);
       if (SS.codeFace && SS.CODE_EXTRAS.some(function (k) { return o[k]; })) c.drawImage(SS.codeFace(L, o, H, face, 'extras'), at[0], at[1]);   // step 12: glasses, hoops, the claw clip
       if (SS.codeFace && SS.printOf && SS.printOf(o)) c.drawImage(SS.codeFace(L, o, H, face, 'print'), at[0], at[1] + 1);
       return;
@@ -495,6 +526,8 @@
       hair: personColors('hair', null, L, SS.hairColors(G, who)).hair };
   }
   SS.artPoseColors = wearColors;
+  function wearsSkirt(D) { return !!((D.dress && !D.dressPants) || (D.bottom && D.bottom.kind === 'skirt')); }
+  SS.artWearsSkirt = wearsSkirt;
   function pairWear(G) { var s = SS.mapWear && SS.mapWear(G, 'sarah'), k = SS.mapWear && SS.mapWear(G, 'keegan'); return s && s.k && k && k.k ? { sarah: s, keegan: k } : null; }
   // the hug and the kiss draw as one picture: on when both pictures are there and both are dressed from Style
   SS.artPairOn = function () { var G = SS.G; return !!(A.any() && G && G.save && A.has('pose-hug', 'map.side') && A.has('pose-kiss', 'map.side') && pairWear(G)); };
@@ -511,7 +544,10 @@
       view = 'map.side'; colors = { 'sarah-top': cs.top, 'keegan-top': ck.top, 'sarah-bottoms': cs.bottoms, 'keegan-bottoms': ck.bottoms };
       ax = (x + nearX) / 2; ay = y + 1; flip = sx > kx;
     } else {
-      view = who + '.map.' + P[1]; if (!A.has(id, view)) return null;
+      // Sarah in a dress or a skirt kneels and sits in a knee-length skirt over bare legs (sarah-skirt, studio PR #478); the
+      // Christmas pajamas are a dress with trousers, so they keep the trousers picture
+      var body = who === 'sarah' && wearsSkirt(D) && A.has(id, 'sarah-skirt.map.' + P[1]) ? 'sarah-skirt' : who;
+      view = body + '.map.' + P[1]; if (!A.has(id, view)) return null;
       colors = wearColors(G, who, D);
       if (id === 'pose-sleep' && who === 'keegan') flip = !flip;   // his sleep picture lies head to the right; Sarah's, and the code's, head to the left
       if (o.pose === 'sit') ay = y + (o.seatH || 0);   // the seat point: the picture stands on the floor under it
@@ -522,14 +558,18 @@
     // the picture, then the face and the hat at its head points (art.json heads), then on screen, flipped like A.draw
     var pic = A.paint(id, view, colors, {}), cv = document.createElement('canvas'); cv.width = pic.width; cv.height = pic.height;
     var pc = cv.getContext('2d'); pc.drawImage(pic, 0, 0);
-    var hp = (A.entry(id) || {}).heads, hd = hp && hp[P[2] === 'pair' ? 'map.side' : view];
+    // the skirt pictures share the canvas and anchor of Sarah's (PR #478), so they borrow her head points where they have none
+    var hp = (A.entry(id) || {}).heads, hd = hp && (hp[P[2] === 'pair' ? 'map.side' : view] || hp[view.replace(/^sarah-skirt\./, 'sarah.')]);
     if (hd && P[2] === 'pair') ['sarah', 'keegan'].forEach(function (w) { if (hd[w]) poseHat(pc, w, pairWear(G)[w], hd[w], 'side'); });   // eyes closed in a hug and a kiss: no face
-    else if (hd && id !== 'pose-sleep') { poseFace(pc, who, G, o, hd, P[1], a0(o)); poseHat(pc, who, D, hd, P[1]); }   // asleep: eyes closed, the cap off in bed
+    // the pose pictures have their own drawn faces since studio PR #473, so the code map face isn't added on them any more
+    // (POSE_CODE_FACE turns it back on); asleep: the cap off in bed
+    else if (hd && id !== 'pose-sleep') { if (POSE_CODE_FACE) poseFace(pc, who, G, o, hd, P[1], a0(o)); poseHat(pc, who, D, hd, P[1]); }
     var X = Math.round(ax), Y = Math.round(ay);
     if (flip) { c.save(); c.translate(X + an[0] + 1, Y - an[1]); c.scale(-1, 1); c.drawImage(cv, 0, 0); c.restore(); } else c.drawImage(cv, X - an[0], Y - an[1]);
     SS.lastTop = Math.round(ay) - an[1] + 2;
     return SS.lastTop;
   };
+  var POSE_CODE_FACE = false;
   function a0(o) { return o.act && o.act.kind === 'arms' && /^read/.test(o.act.name || '') ? 1 : 0; }   // reading: eyes lowered to the page
   // the map face on a pose picture (Dec 7 pose check): the standing figure's two eyes and mouth, placed on the pose's face
   // box (the skin under the hair); a side pose faces right, so one eye and the corner of the mouth near the front of the
@@ -555,6 +595,27 @@
     var G = SS.G, pp = personPatterns('hat', D.outfit) || {};
     A.draw(c, w.id, hv, x, y, { colors: personColors('hat', D.outfit, SS.lookOf(G, who), SS.hairColors(G, who)), patterns: pp.patterns, patternKey: pp.patternKey });
   }
+  // ---------- screens that draw Sarah or Keegan outside the home (cooking, the street, the visitor chat) ----------
+  // The same picture-or-code switch as the home: these return true when the picture person was drawn, false for code.
+  // At map size, standing or walking, feet at x, y
+  SS.artMapAt = function (c, who, x, y, o) {
+    var G = SS.G; if (!G || !G.save || !SS.mapWear) return false;
+    o = o || {}; var D = SS.mapWear(G, who); if (!D) return false;
+    return SS.artMapPerson(c, who, x, y, { pose: o.pose || 'stand', flip: !!o.flip, back: !!o.back, t: o.t, look: D }) !== null;
+  };
+  // where the neck is on the map picture, for code touches drawn under the chin (the street's winter scarf): pixels above the feet
+  SS.artMapNeck = function (who) { var v = 'map.front', b = A.has('head-' + who, v) ? headBox(who, v) : null; return b ? A.anchor('head-' + who, v)[1] - b[3] : null; };
+  // the Style-size picture figure, 1:1, in what they wear on the map now (pajamas late at night), feet at x, y. top: place it
+  // by the head's top instead (the head's first row at y); returns the box drawn [x, y, w, h] or null for code
+  var TOPS = {};
+  SS.artStyleAt = function (c, who, x, y, top) {
+    var G = SS.G; if (!G || !G.save || !SS.mapWear || !A.any()) return null;
+    var D = SS.mapWear(G, who); if (!D || !D.outfit) return null;
+    var st = SS.artPersonStack(who, D.outfit, SS.lookOf(G, who), SS.hairColors(G, who), 'style', 'front', D.noHat); if (!st) return null;
+    var X = Math.round(x) - st.ax, Y = Math.round(y) - st.ay;
+    if (top) { var tp = TOPS[st.cv.width + 'x' + st.cv.height + who]; if (tp === undefined) { tp = 0; var d = st.cv.getContext('2d').getImageData(0, 0, st.cv.width, st.cv.height).data; for (var i = 3; i < d.length; i += 4) if (d[i] > 128) { tp = Math.floor(i / 4 / st.cv.width); break; } TOPS[st.cv.width + 'x' + st.cv.height + who] = tp; } Y = Math.round(y) - tp; }
+    c.drawImage(st.cv, X, Y); return [X, Y, st.cv.width, st.cv.height];
+  };
   // the Style figure (SS.figure): faces 0 front, 1 side, 2 back, 3 side flipped (the caller flips face 3, as today).
   // Returns a canvas the size of the PixelLab figure (88 x 168) or null for code
   SS.artFigure = function (who, L, o, H, face) {

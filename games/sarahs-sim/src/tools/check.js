@@ -1104,7 +1104,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       if (o().top || o().bottom || !o().dress || !o().coat) out.push('a dress does not replace the top and bottom under a coat: ' + JSON.stringify(o()));
       SS.wear(G, 'sarah', 'lilac-hoodie'); if (o().dress || !o().top) out.push('a top does not take the dress off');
       // Sarah's hair: styles only, always ginger
-      const hair = SS.styleCards(G, 'sarah', 'hair'); if (hair.some(c => c.shade !== undefined) || hair.map(c => c.hair).join() !== 'pinned,bob,curls,pony,messy-updo') out.push('Sarah\'s hair tab is not just her styles (her 4 to start and the messy curly updo, Clothing list 79), with no colors');
+      const hair = SS.styleCards(G, 'sarah', 'hair'); if (hair.some(c => c.shade !== undefined) || hair.map(c => c.hair).join() !== 'sarah-curls,pinned,bob,curls,pony,messy-updo') out.push('Sarah\'s hair tab is not just her styles (her curly bob first, PR #471, her 4 to start and the messy curly updo, Clothing list 79), with no colors');
       SS.setHair(G, 'sarah', 'bob', 3); if (o().shade !== undefined || o().hair !== 'bob') out.push('Sarah\'s hair can be recolored');
       if (!SS.styleCards(G, 'keegan', 'hair').some(c => c.shade !== undefined)) out.push('Keegan\'s hair has no colors');
       if (SS.styleCards(G, 'sarah', 'ours').length < 5 || SS.styleCards(G, 'sarah', 'ours').some(c => !c.piece.ours)) out.push('Ours does not list their real clothes');

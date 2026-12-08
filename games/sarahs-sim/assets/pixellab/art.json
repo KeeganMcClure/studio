@@ -17094,7 +17094,7 @@
       ]
     },
     "parts": {
-      "#ff0000": "denim",
+      "#ff0000": "denim", "#00ff00": "button",
       "#000000": "fixed"
     },
     "bodies": [

@@ -40,7 +40,7 @@
   // D is a small description of the outfit (style.js, SS.wearDesc): hair, the hair colors H, and for each slot its kind and
   // its 4-step color ramp (light to dark, the swatch Style uses). The clothes keep the people-v1 shapes: the same torso,
   // sleeves, legs and shoes, painted in the outfit's colors, so the default outfit looks as approved.
-  var SARAH_HAIR = { pinned: 'bun', bob: 'bob', curls: 'long', pony: 'pony', 'messy-updo': 'bun' };
+  var SARAH_HAIR = { pinned: 'bun', bob: 'bob', curls: 'long', pony: 'pony', 'messy-updo': 'bun', 'sarah-curls': 'bun' };
   var GEO = {
     sarah: { tx: 3, ty: 17, tw: 13, th: 11, aL: 2, aR: 15, aY: 18, aH: 9, hY: 26, lY: 27, lX: 4, lW: 11, L: [5, 4], Rt: [10, 4], seam: 9, legs: [5, 10], fY: 34, fX: [4, 10], fW: 5, nail: [2, 27, '#e46f8b'] },
     keegan: { tx: 2, ty: 19, tw: 16, th: 13, aL: 0, aR: 18, aY: 20, aH: 10, hY: 29, lY: 31, lX: 4, lW: 12, L: [5, 5], Rt: [10, 5], seam: 10, legs: [5, 11], fY: 38, fX: [4, 10], fW: 6, nail: [18, 30, '#2a2327'] }
