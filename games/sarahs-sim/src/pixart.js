@@ -24,7 +24,7 @@
     'round-rug', 'sheepskin', 'bath-mat', 'sink-cabinet', 'vase-of-flowers', 'small-succulent',
     // batch 2, walls and floors (Dec 6): the seven papers in their own colors or her paint, the planks, check and tile floors
     // in any paint, the yard's lawn, stones, brick and deck, the wood door and the sash and seat windows (any frame color).
-    // The other paper kinds (paint, stripes, floral, dots...), floors and doors have no pictures yet and stay code
+    // (the other papers, floors, doors and windows came Dec 6 and were switched on Dec 8: see the bug round, Job 1, below)
     'rose', 'sage', 'honey', 'cream', 'blue', 'lilac', 'nina', 'planks', 'oak', 'walnut', 'check', 'tile',
     'ground-lawn', 'ground-stones', 'ground-brick', 'ground-deck', 'door-wood', 'window-sash', 'window-seat'
   ];
@@ -69,6 +69,14 @@
   // garden plant's stage pictures (the art list maps each stage to a shared picture; see stageMap). A packet card, a thirsty
   // droop and a plant resting under snow stay code
   SS.ART_ON.push('stair-treads', 'home-sign');
+  // Dec 8 bug round, Job 1: pictures drawn and approved but never switched on. The first-open gift (box, lid and bow, all three
+  // or none: title.js gift()), the shelf cover (drawn by assets/cover.js itself; listed here so the lists agree), the title's
+  // holiday touches (artTouches, in their holiday's season days), the other eleven papers and floors, and the other doors
+  // and windows (the frame color paints them; the window glow stays code)
+  SS.ART_ON = SS.ART_ON.concat(['first-gift-box', 'first-gift-lid', 'first-gift-bow', 'cover',
+    'holiday-streamers', 'holiday-heart-wreath', 'holiday-green-balloons', 'holiday-shamrock-pot', 'holiday-tulip-pot', 'holiday-flags', 'holiday-candles', 'holiday-balloons', 'holiday-jack-o-lanterns', 'holiday-harvest-wreath',
+    'stripes', 'floral', 'dots', 'gingham', 'wainscot', 'brick', 'panel', 'herringbone', 'hex', 'carpet', 'cork', 'stone',
+    'door-glass', 'door-dutch', 'door-arched', 'door-french', 'door-sliding', 'window-tall', 'window-wide', 'window-bay']);
   // the street (spec 008 C): the five houses (delivered as home-<who>, listed as street-<who>), the trees, lamps, benches and lot fences
   SS.ART_ON = SS.ART_ON.concat(['street-priya', 'street-dot', 'street-sarah', 'street-mj', 'street-theo', 'street-tree', 'street-tree-bare', 'lamp-post', 'park-bench', 'lot-fence', 'lot-rail']);
   (function () { var L = (window.SS_ART && window.SS_ART.list) || {}; Object.keys(L).forEach(function (id) { if (/^plant-/.test(id) && L[id].stages && typeof L[id].stages === 'object') { SS.ART_ON.push(id); Object.keys(L[id].stages).forEach(function (k) { if (SS.ART_ON.indexOf(L[id].stages[k]) < 0) SS.ART_ON.push(L[id].stages[k]); }); } }); })();
@@ -1040,6 +1048,7 @@
     var an = A.has(scene, view) && A.anchor(scene, view); if (!an) return 0; var n = 0;
     A.ids('prop').forEach(function (id) {
       var e = A.entry(id), w = e && e[where]; if (!w || !w.at || w.season !== season || !A.has(id, 'one')) return;
+      if (w.holiday && !(SS.inSeason && SS.inSeason(w.holiday, SS.now ? SS.now() : new Date()))) return;   // a title holiday touch: only in its holiday's season days (Dec 8 bug round, Job 1)
       if (where === 'street' && w.home !== scene && 'street-' + String(w.home).replace(/^home-/, '') !== scene) return;
       A.draw(c, id, 'one', x - an[0] + w.at[0], y - an[1] + w.at[1], {}); n++;
     });

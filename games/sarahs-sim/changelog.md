@@ -2,6 +2,37 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 8, 2026: Pictures that were drawn but off are on (Dev prompt Dec 8 bug round, Job 1)
+
+### What was built
+
+- **The first-open gift in pictures.** Sarah's very first screen now draws the box, lid and bow from their pictures (`first-gift-box`, `-lid`, `-bow`), all three or none. The lid and bow still lift and fade as she pulls the ribbon.
+  - The bow's two hanging tails, the TO SARAH tag, the sparkle and the confetti stay code, as the art notes ask. The right tail is the one she pulls.
+  - The pictures were already in the boot list, and the game waits for them before its first frame, so the gift never flashes in code.
+- **The shelf cover in pictures,** one per season. The launcher copies `assets/cover.js` as it is and runs it on its own, so the four pictures travel inside it.
+  - They're written into it by the new `tools/cover-art.js`. The art check fails if it goes stale.
+  - The cover draws in code first and again in pictures once they decode.
+  - The code sky, moon, weather and title stay on top. The moon sits a little higher over the pictures' taller roofs.
+- **The title's holiday touches,** all ten: New Year's streamers, the Valentine's heart wreath, Keegan's birthday balloons and shamrock, the spring tulips, the Fourth of July flags, the anniversary candles, Sarah's birthday balloons, the Halloween jack-o-lanterns and the Thanksgiving harvest wreath.
+  - Each shows only in its holiday's season days. Before, the title drew touches by season alone, so switching them on as they were would have shown them all season. That's fixed in `SS.artTouches`.
+  - The fall in-season week for Halloween is all of October, as the calendar has it.
+- **The other papers and floors,** all twelve: stripes, floral, dots, gingham, wainscot, brick, panel, herringbone, hex, carpet, cork and stone.
+  - Papers take her paint. Floors with no paint chosen show their picture's own colors; for herringbone and stone that's lighter than the code's.
+  - **Out of date:** the Dec 6 changelog line "the other paper kinds have no pictures yet" no longer holds. They've had pictures since Dec 6 and are now on. Only plain paint stays code, since it has no pattern to draw.
+- **The other doors and windows:** glass, Dutch, arched, French and sliding doors; tall, wide and bay windows.
+  - Any frame color, both wall directions, all four turns.
+  - The window glow stays code. The round window has no picture and stays code.
+- **The arched door's part map** disagreed with its picture on 8 edge pixels, and the art check failed it once it was on. It's fixed with the new `tools/fix-part-map.py`.
+  - The tool gives each see-through map pixel where the picture is drawn the part of its neighbors, and clears map pixels where the picture is see-through.
+  - The picture itself isn't touched. The map keeps its own format: this one was already full color, not a palette PNG.
+- **Check (art check 5c):** the gift draws from all three pictures, and from none with `?art=code`. Each of the nine holidays' touches shows on its day and not on a plain May day, and none show with `?art=code`. The cover file is up to date, and each season's cover draws its picture.
+- **Part H:** the art list, recolor, fallback and old-save checks pass with all of these on. The existing build checks place every door and window kind and lay every paper and floor, now in pictures. `npm run check` passed in both art modes at 3 sizes.
+
+### What's left
+
+- Nothing for these groups. Every group passed, so none stayed off.
+
+
 ## Dec 8, 2026: Fix: a Sarah hairstyle card said "undefined" (Keegan's bug report)
 
 ### What was fixed

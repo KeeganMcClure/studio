@@ -151,6 +151,17 @@
     var bw = 132, bh = 96, bx = (W - bw) / 2, by = H / 2 - 30, wob = (t % 10 < 2) ? (t % 2 ? 1 : -1) : 0;
     c.save(); c.translate(wob, 0);
     c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(W / 2, by + bh + 4, bw * .6, 8, 0, 0, 7); c.fill();
+    // the PixelLab gift (spec 012): box, lid and bow, three layers on one canvas anchored at the box's bottom middle. The lid and
+    // bow lift and fade as the code's do; the bow's tails (the right one is the one to pull), the tag, the sparkle and the
+    // confetti stay code. All three or none, so the gift never mixes a picture box with a code lid
+    var A = SS.ART, art = A && ['box', 'lid', 'bow'].every(function (k) { return A.has('first-gift-' + k, 'one'); }), cx = W / 2, cy = by - 22;
+    if (art) {
+      A.draw(c, 'first-gift-box', 'one', W / 2, by + bh);
+      c.save(); c.translate(0, -open * 70); c.globalAlpha = Math.max(0, 1 - open * 1.2); A.draw(c, 'first-gift-lid', 'one', W / 2, by + bh); c.restore();
+      c.save(); c.translate(0, -open * 90); c.globalAlpha = Math.max(0, 1 - open * 1.2); A.draw(c, 'first-gift-bow', 'one', W / 2, by + bh);
+      R(cx - 10, cy + 8, 4, 12, P.gold); R(cx - 10, cy + 8, 1, 12, '#ffe9a6'); R(cx - 12, cy + 18, 4, 4, P.gold); R(cx + 6, cy + 8, 4, 16, P.gold); R(cx + 9, cy + 8, 1, 16, P.goldSh); R(cx + 8, cy + 22, 4, 4, P.gold);
+      c.restore();
+    } else {
     // box with polka dots
     R(bx, by, bw, bh, P.rose); R(bx + bw - 14, by, 14, bh, P.roseSh); R(bx, by, bw, 2, P.roseHi);
     for (var i = 0; i < 9; i++) for (var j = 0; j < 7; j++) if ((i + j) % 2 === 0) R(bx + 6 + i * 14, by + 8 + j * 13, 3, 3, 'rgba(255,241,226,.55)');
@@ -164,7 +175,6 @@
     R(bx, by + bh / 2 - 6, bw, 12, P.gold); R(bx, by + bh / 2 - 6, bw, 3, '#ffe9a6'); R(bx, by + bh / 2 + 3, bw, 3, P.goldSh);
     c.save(); c.translate(0, -open * 90); c.globalAlpha = Math.max(0, 1 - open * 1.2);
     // bow
-    var cx = W / 2, cy = by - 22;
     c.fillStyle = P.gold; c.beginPath(); c.ellipse(cx - 15, cy, 15, 9, -.35, 0, 7); c.fill(); c.beginPath(); c.ellipse(cx + 15, cy, 15, 9, .35, 0, 7); c.fill();
     c.fillStyle = P.goldSh; c.beginPath(); c.ellipse(cx - 13, cy + 1, 7, 4, -.35, 0, 7); c.fill(); c.beginPath(); c.ellipse(cx + 13, cy + 1, 7, 4, .35, 0, 7); c.fill();
     c.strokeStyle = INK; c.beginPath(); c.ellipse(cx - 15, cy, 15, 9, -.35, 0, 7); c.stroke(); c.beginPath(); c.ellipse(cx + 15, cy, 15, 9, .35, 0, 7); c.stroke();
@@ -172,6 +182,7 @@
     // tails, the right one is the one to pull
     R(cx - 10, cy + 5, 4, 14, P.gold); R(cx - 12, cy + 18, 4, 4, P.gold); R(cx + 6, cy + 5, 4, 18, P.gold); R(cx + 8, cy + 22, 4, 4, P.gold);
     c.restore();
+    }
     // tag
     var tx = bx + 14, ty = by + 20; c.strokeStyle = P.cream; c.beginPath(); c.moveTo(W / 2 - 7, by + bh / 2 - 6); c.lineTo(tx + 41, ty + 3); c.stroke();
     R(tx, ty, 46, 24, P.cream); R(tx, ty + 23, 46, 1, P.creamSh); R(tx + 40, ty + 2, 3, 3, INK);
