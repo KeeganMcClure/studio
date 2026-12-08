@@ -126,6 +126,7 @@
   TG.run = function (G, steps, o) {
     o = o || {}; if (G.scene) TG.end(G, true); if (G.tgLight) TG.endLight(G);
     SS.stopActions(G); G.queue = []; G.bubble = null; G.meters = null;
+    tidy(G);   // a scene that starts right after a load first puts back a bed or lamp saved mid-scene (Dec 8)
     var S = G.scene = { q: steps.slice(), i: -1, t: 0, o: o, lamps: [], held: [], hidden: [], name: o.name || 'scene', fade: 0 };
     next(G, S);
     return S;

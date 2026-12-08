@@ -51,16 +51,20 @@
     var t = toward == null ? 1 : toward;
     return { dx: s.dx, dy: (name === 'windup' || name === 'strike' || name === 'settle') ? s.dy * t : s.dy, tint: s.tint, k: s.k };
   }
-  var tintCache = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
+  // with engine/cache.js loaded, the tinted copies are capped by pixels (an iPhone closes a page holding too much canvas);
+  // without it, they live as long as the canvas they copy
+  var tintCache = typeof WeakMap !== 'undefined' ? new WeakMap() : null, capped = window.StudioCache ? StudioCache.make('rig.tinted', 2e6) : null, ids = 0;
   function tinted(canvas, color, k) {
     if (!canvas || !color || !k) return canvas;
     var key = color + k, m = tintCache && tintCache.get(canvas);
-    if (m && m[key]) return m[key];
+    if (capped) { if (!canvas._tid) canvas._tid = ++ids; var hit = capped.get(canvas._tid + '|' + key); if (hit) return hit; }
+    else if (m && m[key]) return m[key];
     var c = document.createElement('canvas'); c.width = canvas.width; c.height = canvas.height;
     var x = c.getContext('2d'); x.drawImage(canvas, 0, 0);
     var d = x.getImageData(0, 0, c.width, c.height), p = d.data, n = parseInt(color.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
     for (var i = 0; i < p.length; i += 4) if (p[i + 3]) { p[i] += (r - p[i]) * k; p[i + 1] += (g - p[i + 1]) * k; p[i + 2] += (b - p[i + 2]) * k; }
     x.putImageData(d, 0, 0);
+    if (capped) return capped.set(canvas._tid + '|' + key, c);
     if (tintCache) { m = m || {}; m[key] = c; tintCache.set(canvas, m); }
     return c;
   }

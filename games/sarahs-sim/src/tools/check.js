@@ -55,7 +55,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
   const browser = await chromium.launch();
   // first-time tips (spec 011, part D) stay out of every check but the Guide's own, which asks for them with { tips: true }
   const newContext = browser.newContext.bind(browser);
-  browser.newContext = async (o = {}) => { const tips = o.tips; delete o.tips; const ctx = await newContext(o); if (!tips) await ctx.addInitScript(() => { window.SS_CHECK_NOTIPS = true; }); return ctx; };
+  browser.newContext = async (o = {}) => { const tips = o.tips; delete o.tips; const ctx = await newContext(o); if (!tips) await ctx.addInitScript(() => { window.SS_CHECK_NOTIPS = true; }); await ctx.addInitScript(() => { window.SS_ART_EAGER = true; }); return ctx; };   // every picture decoded before the checks look (the game itself decodes them as they're first drawn: art-check's memory walk)
   // a reload waits for the game to be ready, as fresh() does, instead of a fixed pause
   async function reload(page) {
     await page.reload();

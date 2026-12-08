@@ -2,7 +2,10 @@
 // Sarah's Sim spec 012, parts B, C, E and G). Any game can use it; the game decides which of its own parts each slot colors.
 //
 // The build packs the approved pictures into the page as window.<GAME>_ART = { list: { id: entry }, png: { "id.view": dataURL,
-// "id.view.parts": dataURL } }. StudioArt.load(pack) decodes them once at boot (the game waits on StudioArt.ready).
+// "id.view.parts": dataURL } }. StudioArt.load(pack) decodes only the boot pictures (opts.boot: the title's) before
+// StudioArt.ready; every other picture decodes the first time it is asked for, and has() says no until it has, so that thing
+// draws in code that frame (iPhone memory, Sarah's Sim Dec 7 prompt Job 2). opts.eager (the checks) decodes them all up front.
+// The recolored pictures and part maps are kept in StudioCache caches with a pixel limit (engine/cache.js), when it is loaded.
 //
 //   StudioArt.has(id, view)       is there an approved, decoded picture (and its part map) for this view? No: draw in code
 //   StudioArt.complete(id, views) every one of these views is there (a thing converts whole or not at all)
@@ -23,7 +26,13 @@
     code: typeof location !== 'undefined' && /[?&]art=code\b/.test(location.search),
     ready: Promise.resolve()
   };
-  var PREP = {}, PAINT = {}, PAINTN = 0;
+  // the caches: recolored pictures (canvases) and prepared part maps (arrays, about 9 bytes a pixel, so a smaller limit).
+  // Without engine/cache.js they are plain objects cleared now and then, as before
+  function plain() { var o = {}, n = 0; return { get: function (k) { return o[k]; }, set: function (k, v) { if (++n > 400) { o = {}; n = 0; } o[k] = v; return v; }, clear: function () { o = {}; n = 0; }, del: function (k) { delete o[k]; } }; }
+  var SC = typeof window !== 'undefined' && window.StudioCache;
+  A.LIMITS = { paint: 16e6, prep: 4e6 };   // pixels; tuned on Sarah's Sim's memory walk (changelog, Dec 8)
+  var PREP = SC ? SC.make('art.prep', A.LIMITS.prep) : plain(), PAINT = SC ? SC.make('art.paint', A.LIMITS.paint) : plain();
+  A.caches = { paint: PAINT, prep: PREP };
 
   function canvas(w, h) { var cv = document.createElement('canvas'); cv.width = w; cv.height = h; return cv; }
   function rgb(hex) { var n = parseInt(String(hex).replace('#', '').slice(0, 6), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
@@ -36,29 +45,50 @@
   // decoded or failed; a failed picture is left out (its thing draws in code) and named in StudioArt.failed.
   // opts.allow: the ids a game has switched on (a list, or '*' for all). A game turns pictures on a batch at a time, after
   // checking them, so an approved picture can sit in the pack and stay unused until then. Left out: every approved id.
+  var SRC = {}, LOADING = {}, bump = null;
+  A.src = SRC;
+  // a picture finished decoding: everything keyed by A.version draws again, once for a burst of pictures
+  function decoded() { if (bump) return; bump = setTimeout(function () { bump = null; A.version++; }, 30); }
+  // start decoding one picture key (no-op once started); returns a promise that settles when it has decoded or failed
+  function decode(k) {
+    if (A.img[k]) return Promise.resolve();
+    if (LOADING[k]) return LOADING[k];
+    if (!SRC[k]) return Promise.resolve();
+    return (LOADING[k] = new Promise(function (done) {
+      var im = new Image();
+      im.onload = function () { A.img[k] = im; A.loaded++; decoded(); done(); };
+      im.onerror = function () { A.failed.push(k); done(); };
+      im.src = SRC[k];
+    }));
+  }
+  A.loaded = 0;
   A.load = function (pack, opts) {
-    var allow = opts && opts.allow;
-    A.list = {}; A.img = {}; A.failed = []; PREP = {}; PAINT = {}; A.version++;
+    var allow = opts && opts.allow, boot = (opts && opts.boot) || [], eager = !!(opts && opts.eager);
+    A.list = {}; A.img = {}; A.failed = []; SRC = A.src = {}; LOADING = {}; A.loaded = 0; PREP.clear(); PAINT.clear(); A.version++;
     if (!pack || !pack.list) return (A.ready = Promise.resolve());
-    var waits = [];
+    var waits = [], t0 = typeof performance !== 'undefined' ? performance.now() : 0;
     Object.keys(pack.list).forEach(function (id) {
       var e = pack.list[id]; if (!e || !e.approved) return;
       if (allow && allow !== '*' && allow.indexOf(id) < 0) return;
       A.list[id] = e;
+      var now = eager || boot.some(function (b) { return b === id || (b.slice(-1) === '*' && id.indexOf(b.slice(0, -1)) === 0); });
       Object.keys(pack.png || {}).forEach(function (k) {
         if (k.indexOf(id + '.') !== 0) return;
-        waits.push(new Promise(function (done) {
-          var im = new Image();
-          im.onload = function () { A.img[k] = im; done(); };
-          im.onerror = function () { A.failed.push(k); done(); };
-          im.src = pack.png[k];
-        }));
+        SRC[k] = pack.png[k];
+        if (now) waits.push(decode(k));
       });
     });
-    return (A.ready = Promise.all(waits).then(function () { A.version++; }));
+    return (A.ready = Promise.all(waits).then(function () { A.version++; A.bootMs = (typeof performance !== 'undefined' ? performance.now() : 0) - t0; }));
   };
+  // decode every listed picture now (the checks; a preview of a whole batch)
+  A.loadAll = function () { return Promise.all(Object.keys(SRC).map(decode)).then(function () { A.version++; }); };
+  // decode these ids' pictures ahead of drawing them (no flash of code when a room opens); returns a promise
+  A.warm = function (ids) { var out = []; ids.forEach(function (id) { Object.keys(SRC).forEach(function (k) { if (k.indexOf(id + '.') === 0) out.push(decode(k)); }); }); return Promise.all(out); };
+  // is this picture key decoded? If not, start it: the caller draws in code this frame
+  function img(k) { var im = A.img[k]; if (im) return im; if (SRC[k] && !A.code) decode(k); return null; }
+  A.imgOf = img;
   // take one id out (the checks' fallback test); it draws in code from then on
-  A.drop = function (id) { delete A.list[id]; Object.keys(A.img).forEach(function (k) { if (k.indexOf(id + '.') === 0) delete A.img[k]; }); PREP = {}; PAINT = {}; A.version++; };
+  A.drop = function (id) { delete A.list[id]; Object.keys(A.img).forEach(function (k) { if (k.indexOf(id + '.') === 0) delete A.img[k]; }); Object.keys(SRC).forEach(function (k) { if (k.indexOf(id + '.') === 0) delete SRC[k]; }); PREP.clear(); PAINT.clear(); A.version++; };
   A.entry = function (id) { return A.code ? null : A.list[id] || null; };
   A.any = function () { if (A.code) return false; for (var k in A.list) return true; return false; };   // is any picture listed at all?
   A.ids = function (kind) { return Object.keys(A.list).filter(function (id) { return !kind || A.list[id].kind === kind; }); };
@@ -67,9 +97,9 @@
   A.has = function (id, view) {
     if (A.code) return false;
     var e = A.list[id]; if (!e) return false;
-    var k = id + '.' + view, im = A.img[k];
+    var k = id + '.' + view, im = img(k), pm = e.parts && Object.keys(e.parts).length ? img(k + '.parts') : true;
     if (!im || !im.width) return false;
-    if (e.parts && Object.keys(e.parts).length && !A.img[k + '.parts']) return false;
+    if (!pm) return false;
     return true;
   };
   A.complete = function (id, views) { if (A.code || !A.list[id] || !views || !views.length) return false; for (var i = 0; i < views.length; i++) if (!A.has(id, views[i])) return false; return true; };
@@ -91,7 +121,7 @@
   // ---------- part maps ----------
   // which part each pixel is (0 nothing, 255 fixed, 1 to 6 the key's parts) and each part's average lightness in the picture
   function prep(id, view) {
-    var k = id + '.' + view; if (PREP[k]) return PREP[k];
+    var k = id + '.' + view, got = PREP.get(k); if (got) return got;
     var im = A.img[k], pm = A.img[k + '.parts'], w = im.width, h = im.height;
     var cv = canvas(w, h), c = cv.getContext('2d'); c.drawImage(im, 0, 0);
     var px = c.getImageData(0, 0, w, h).data, part = new Uint8Array(w * h), L = new Float32Array(w * h), sum = [0, 0, 0, 0, 0, 0, 0], n = [0, 0, 0, 0, 0, 0, 0];
@@ -109,7 +139,7 @@
     // the game's part name for each key color
     var e = A.list[id], names = {};
     Object.keys((e && e.parts) || {}).forEach(function (col) { var q = KEY.indexOf(col.toLowerCase()); if (q >= 0) names[q + 1] = e.parts[col]; });
-    return (PREP[k] = { w: w, h: h, px: px, part: part, L: L, avg: avg, names: names, count: n });
+    return PREP.set(k, { w: w, h: h, px: px, part: part, L: L, avg: avg, names: names, count: n }, w * h * 2.25);   // about 9 bytes a pixel, counted against a canvas's 4
   }
   A.parts = function (id, view) { if (!A.has(id, view)) return null; var P = prep(id, view), out = {}; for (var q = 1; q <= 6; q++) if (P.count[q] && P.names[q]) out[P.names[q]] = P.count[q]; return out; };
 
@@ -126,7 +156,7 @@
     opts = opts || {}; colors = colors || {};
     var pk = opts.patterns ? Object.keys(opts.patterns).map(function (p) { return p + ':' + (opts.patternKey ? opts.patternKey[p] : 1); }).join(',') : '';
     var key = id + '.' + view + '|' + JSON.stringify(colors) + '|' + pk + '|' + (opts.snap ? 's' : '');
-    if (PAINT[key]) return PAINT[key];
+    var hit = PAINT.get(key); if (hit) return hit;
     var P = prep(id, view), w = P.w, h = P.h, cv = canvas(w, h), c = cv.getContext('2d'), out = c.createImageData(w, h), d = out.data;
     var col = {}, pat = {}, tones = {};
     for (var q = 1; q <= 6; q++) {
@@ -149,8 +179,7 @@
       d[o] = r; d[o + 1] = g; d[o + 2] = b; d[o + 3] = a;
     }
     c.putImageData(out, 0, 0);
-    if (++PAINTN > 400) { PAINT = {}; PAINTN = 0; }
-    return (PAINT[key] = cv);
+    return PAINT.set(key, cv);
   };
 
   // draws a picture 1:1 with its anchor at (x, y); flip mirrors it left to right around the anchor
