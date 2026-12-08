@@ -265,6 +265,9 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
           if (d.only && d.only !== who) return;
           if (who === 'keegan' && SS.herOnly && SS.herOnly(d)) return;   // Sarah's pieces are never on Keegan (Keegan, Dec 7; #465)
           if (SS.CODE_EXTRAS.indexOf(d.slot) >= 0) return;   // glasses, sunglasses, hoops and the claw clip are code extras (step 12)
+          // a piece held back on purpose (SS.ART_PEOPLE_WAIT: its picture needs a fix from the art thread) is noted, not a fault:
+          // wearing it draws that person in code until it comes back
+          if (!A.has(d.id, who + '.style.front') && (SS.ART_PEOPLE_WAIT || []).indexOf(d.id) >= 0 && window.SS_ART && SS_ART.list[d.id]) { out.info.push(who + ': ' + d.id + ' is held back (SS.ART_PEOPLE_WAIT), so wearing it draws ' + who + ' in code'); return; }
           if (!A.has(d.id, who + '.style.front')) out.people.push(who + ' can wear ' + d.id + ', which has no picture on that body');
         });
       });

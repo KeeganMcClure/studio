@@ -51,6 +51,9 @@
   SS.ART_PEOPLE_WAIT = ['christmas-pajama-top', 'christmas-pajama-pants', 'pink-floral-pajama-top', 'pink-floral-pajama-pants', 'black-polo', 'light-blue-button-shirt', 'black-zip-jacket',
     'striped-top-cardigan', 'green-swirl-kimono', 'black-slim-jeans', 'black-canvas-sneakers', 'kid-tee', 'kid-hoodie', 'kid-jacket', 'kid-pj-top', 'kid-jeans', 'kid-shorts',
     'kid-pj-pants', 'kid-boots', 'kid-button-shirt', 'kid-dress', 'kid-sneakers', 'kid-swim-trunks', 'kid-swimsuit'];
+  // the sage bucket hat's front part map is nearly all fixed (3 paintable pixels), so its colors can't show from the front:
+  // back to the people art thread for a fixed part map (Dec 8)
+  SS.ART_PEOPLE_WAIT.push('sage-bucket-hat');
   SS.ART_PEOPLE = SS.ART_PEOPLE.filter(function (id) { return SS.ART_PEOPLE_WAIT.indexOf(id) < 0; });
   SS.ART_ON = SS.ART_ON.concat(SS.ART_PEOPLE);
   // ?art=+rose,planks adds those ids to the list, to look at one batch before it goes on
@@ -358,9 +361,10 @@
   // can this clothing picture show the paint and patterns she chose? Most pictures have one paintable area where the code has
   // several (sleeves, collar, brim, straps, hem, buttons, sole...). Painting or patterning a part the picture doesn't have
   // draws that person in code, so her choice still shows (bible: paint mode colors each part)
-  function showsPaint(id, w) {
+  // (judged on the view being drawn: a part named in the art list may have no pixels in a view, like a button under a top)
+  function showsPaint(id, w, view) {
     var e = A.entry(id), d = SS.clothById ? SS.clothById(w.id) : null; if (!e || !d) return true;
-    var has = {}; Object.keys(e.parts || {}).forEach(function (k) { if (e.parts[k] !== 'fixed') has[e.parts[k]] = 1; });
+    var has = {}, P = A.parts(id, view) || {}; Object.keys(P).forEach(function (k) { if (P[k]) has[k] = 1; });
     var one = soleArtPart(id, d); if (one) has[one[1]] = 1;
     var ok = true;
     Object.keys(w.colors || {}).forEach(function (p) { if (w.colors[p] && !has[p]) ok = false; });
@@ -389,7 +393,7 @@
     var layers = layersOf(who, o, L, noHat), v = size + '.' + view, k = who + '|' + v + '|' + JSON.stringify(o) + '|' + JSON.stringify(L) + '|' + H.join() + '|' + A.version;
     if (STACK[k] !== undefined) return STACK[k];
     for (var i = 0; i < layers.length; i++) if (!A.has(layers[i].id, layerView(layers[i].id, who, v))) return (STACK[k] = null);   // every layer, for this body
-    for (var j = 0; j < layers.length; j++) if (layers[j].w && !showsPaint(layers[j].id, layers[j].w)) return (STACK[k] = null);   // paint the picture can't show
+    for (var j = 0; j < layers.length; j++) if (layers[j].w && !showsPaint(layers[j].id, layers[j].w, layerView(layers[j].id, who, v))) return (STACK[k] = null);   // paint the picture can't show
     var an = A.anchor('body-' + who, v), bs = A.size('body-' + who, v), cv = document.createElement('canvas'); cv.width = bs[0]; cv.height = bs[1];
     var c = cv.getContext('2d');
     var hb = layerView(o.hair || '', who, v + '.behind');

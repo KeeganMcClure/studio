@@ -21,6 +21,9 @@ What the Developer has built, newest first. The Designer reads this before every
 - **Keegan's chest and arm hair** (his body picture's `hair` part) takes his hair shade. The light cuffed jeans' gold button is named `button` in the art list (no pixels changed).
 - **New checks** in `tools/art-check.js`: no code face over a drawn face; Sarah's curly bob in a new game, pinned still offered; cooking, the street and the visitor chat draw pictures; a dress or skirt picks the skirt pose, the pajamas don't; poses are on by default and off with `?art=code`. The "drawn without Keegan's body" check now skips Sarah's own pieces (#465).
 
+- **Paint on parts a picture doesn't have:** most clothing pictures have one paintable area, where the code lets her paint the sleeves, collar, brim, straps, hem, buttons or sole on their own. If she paints (or patterns) a part the picture can't show in that view, that person draws in code, so her choice still shows (bible: paint mode colors each part). Plain swatches and the main color stay pictures.
+- **The older map checks** (the Dec 1 sweep) now allow a picture's shading when they look for her hoodie and skirt colors on the map, and check she's her picture figure instead of matching the code mockup pixel for pixel, when pictures are on.
+
 ### What I saw
 
 - Contact sheet of both of them in 10 outfits (tee and jeans, a dress, a skirt, a coat, a hat, the plaid pajamas, a puffer, a mini skirt, a slip dress with a denim jacket, a sundress with a bucket hat): Style front, side and back, standing, walking, from behind and every pose. Every one draws in pictures; skirts and dresses sit and kneel in the skirt pictures; hats stay on in poses.
@@ -32,6 +35,8 @@ What the Developer has built, newest first. The Designer reads this before every
 - **No code blink on the pose pictures.** The prompt says blinks stay code over the drawn eyes, but the pose pictures' faces are a few pixels with no eye pixel to find, so a code blink would land on the wrong spot. Standing and walking on the map still blink.
 - **The map keeps its code eyes and mouth.** The map-size head pictures have no features drawn (measured: skin and outline only), so turning the code face off there would leave a blank face. Job 6 says the same for faces at map size. The Style screen had no blink before, so nothing changes there.
 - **Not switched on yet:** the 27 pictures with no wardrobe entry (the two pajama sets, the kid clothes and the rest of Job 5's list). Nobody can wear them yet, so nothing turns to code because of them.
+
+- **Held back: the sage bucket hat.** Its front part map is nearly all fixed (3 paintable pixels), so its color can't change from the front. Wearing it draws that person in code until the people art thread sends a fixed part map. The light cuffed jeans' button and the sneakers' sole are named in the art list but have no pixels in Sarah's pictures, so painting them draws her in code too.
 
 ### What's left
 
