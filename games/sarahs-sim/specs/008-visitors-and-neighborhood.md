@@ -150,6 +150,27 @@ The four stories, their gigs, their homes and their sets are the bible's The blo
 
 The friend's own figure is drawn by the people art (reference sheet), like every real person.
 
+**Group visits and more stories** (Keegan, Dec 7-8, 2026; who they are is in the private project files):
+
+- **The cast.** About twenty real friends and family visit, plus the first story friend above. Six of them (single people, couples or families) get a four-visit story, which plays by the rules above. Everyone else gets simple visits: a knock, a chat from their pool, a small gig now and then, a gift at 3 hearts, and holiday parties.
+- **Group knocks.** A private row can name a group: two to four people who knock as one visit, show up together, share one chat and give one gig. Each line in their chat pool or story says who's talking. The knock card shows every face in the group.
+- **Mostly together.** A group usually comes as a whole. Now and then (*Claude default:* 1 visit in 4) one grown-up from the group comes alone, using their own chat pool.
+- **Kids.** A child never knocks alone. Each child's row lists the groups they can come with (for example, their parents or their grandparents), and they join one of those visits at random.
+- **Story sets.** Each new story's set is one new signature piece plus three pieces already in the catalog, recolored and renamed for the set. The recolors are catalog rows with their own id, name, set and colors, and they reuse the existing picture with the recolor rule in spec 012. One set's signature piece is a flag that's already drawn (it waits in the private project files' held art), so it costs no new art.
+- **Pacing** (*Claude default*). The neighbors knock first on days 1, 2, 4 and 6, and the first story friend on day 8. The six new stories start on days 3, 5, 7, 9, 10 and 12, so a Christmas-themed story can land near the holidays when she starts on December 25. Simple visitors start dropping by from day 3, about one every couple of days. All stories share the one-story-visit-a-day rule.
+- **What's private:** names, who they are, chat lines, gig wording, gift lines, which set goes with whom, and their story's order. The placeholder file gets one dummy group (two grown-ups and a child) with a dummy story, so the checks can play a group knock and a group story.
+
+| New set | Signature piece (new art) | Recolored pieces |
+| --- | --- | --- |
+| Kitchen | A big round wall clock | A mug shelf · a gingham café table · a hanging planter |
+| Sleepover | A toddler bed with a star quilt | A toy chest · a night light lamp · a round rug |
+| Jam den | A lava lamp (it bubbles slowly in code) | Floor cushions · a record player or small stereo · a tapestry |
+| Pride | A pride flag on an iron wall bracket (already drawn) | A velvet loveseat · a disco ball or silver mirror · a pastel rug |
+| Little family | A baby swing (it rocks gently in code) | A glider chair · a blanket basket · a soft round rug |
+| Family Christmas | A big family tree with homemade ornaments (its lights twinkle in code) | Stockings on a mantel · a long holiday table · a plaid rug |
+
+The Developer picks the closest existing catalog piece for each recolor. The first piece to unlock at visit 2 is the signature piece.
+
 **People she makes** (spec 003, Creator):
 
 - Anyone she makes can live in a home she builds on an empty lot.
@@ -161,6 +182,8 @@ The friend's own figure is drawn by the people art (reference sheet), like every
 
 - Placeholder real people visit with their own chat pools.
 - The placeholder story friend plays four story visits in order, the set unlocks in its two steps, and the friend then keeps visiting.
+- The placeholder group knocks as one visit, shares one chat, sometimes sends one grown-up alone, and its child only comes along with a listed group.
+- The six new sets are in the catalog, and each unlocks in its two steps.
 - A person made in the creator moves into a built home and drops by with a gig.
 
 ## Part E: Friends chapter moments
@@ -203,4 +226,5 @@ This spec needs the Gig screen (spec 006, part F) and the Build tools (spec 004)
 - Real people get simpler visits until Keegan writes them a story, and Sarah's mom can also visit in person.
 - Creator people have no story.
 - A story friend's first knock comes on day 8, sharing the one-story-visit-a-day rule.
+- In a group, one grown-up comes alone 1 visit in 4. The six new stories start on days 3, 5, 7, 9, 10 and 12.
 - Invite over makes "a full house" possible outside holidays.

@@ -2,6 +2,46 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 8, 2026: Sarah and Keegan switch to pictures (spec 012 part G; Dev prompt Dec 7 people, Job 1)
+
+### What was built
+
+- **Sarah and Keegan are pictures now**, on the map (standing, walking, every pose), on the Style screen, and on the screens outside the home. Made people, neighbors and real people stay code until Jobs 5 to 7. Anything she wears without a picture still turns her whole figure to code for that moment, as spec 012 part G says.
+- **Their own drawn faces** (studio PR #471): Sarah's and Keegan's heads have the face drawn in (`face: "drawn"`), so the code eyes, brows, nose and mouth no longer go over them on the Style screen. Glasses, hoops, the claw clip and tee prints still go on top.
+- **Poses use their drawn faces too** (studio PR #473): the code eyes and mouth added in the Dec 7 pose fixes are switched off on the pose pictures.
+- **Sarah's day hair is her curly bob with the top bun** (`sarah-curls`), in new games and when her outfit is reset. It's first in her hair list. The pinned curls stay in the list. Old saves keep whatever hair she has. In code art it draws as the pinned curls.
+- **Keegan's colors are unchanged** (Keegan, Dec 7).
+- **Skirt poses** (studio PR #478): when Sarah wears a dress or a skirt, her sitting and action poses use the knee-length skirt pictures. A dress colors the top and the skirt, and a skirt colors the skirt, with her top coloring the top. The Christmas pajamas are a dress with trousers, so they keep the trousers picture. The hug and the kiss keep trousers (there's no skirt version).
+- **Cooking, the street and the visitor chat** now use the same picture-or-code switch as the home:
+  - Cooking: Keegan is his Style picture at 1:1, head at the same height the code head was, with the same bob.
+  - The street: Sarah walks the block as her map picture (walking steps too), and her lot card shows her picture. Her winter scarf sits under her chin on either figure.
+  - The visitor chat: Sarah is her Style picture at 1:1.
+  - No other screen called the code figure directly (the rest already go through the switch).
+- **Clothes with one paintable part under their own name** (the caps, leopard sweater, turtleneck, cardigans, camp shirts, puffer, heels and shorts: `knit`, `cap`, `shell` and so on) take the piece's main color and pattern. That was needed for people coverage to pass, and it's the "map them in code" half of Job 5's 13 clothes.
+- **Keegan's chest and arm hair** (his body picture's `hair` part) takes his hair shade. The light cuffed jeans' gold button is named `button` in the art list (no pixels changed).
+- **New checks** in `tools/art-check.js`: no code face over a drawn face; Sarah's curly bob in a new game, pinned still offered; cooking, the street and the visitor chat draw pictures; a dress or skirt picks the skirt pose, the pajamas don't; poses are on by default and off with `?art=code`. The "drawn without Keegan's body" check now skips Sarah's own pieces (#465).
+
+- **Paint on parts a picture doesn't have:** most clothing pictures have one paintable area, where the code lets her paint the sleeves, collar, brim, straps, hem, buttons or sole on their own. If she paints (or patterns) a part the picture can't show in that view, that person draws in code, so her choice still shows (bible: paint mode colors each part). Plain swatches and the main color stay pictures.
+- **The older map checks** (the Dec 1 sweep) now allow a picture's shading when they look for her hoodie and skirt colors on the map, and check she's her picture figure instead of matching the code mockup pixel for pixel, when pictures are on.
+
+### What I saw
+
+- Contact sheet of both of them in 10 outfits (tee and jeans, a dress, a skirt, a coat, a hat, the plaid pajamas, a puffer, a mini skirt, a slip dress with a denim jacket, a sundress with a bucket hat): Style front, side and back, standing, walking, from behind and every pose. Every one draws in pictures; skirts and dresses sit and kneel in the skirt pictures; hats stay on in poses.
+- Cooking, the street, the visitor chat and the Style screen at 430 × 932, 375 × 667 and 320 × 480: all pictures, nothing cut off apart from the visitor chat's dialog box covering her shins on the smallest screen, as it did the code figure's.
+- A code-drawn person (Dot) next to the picture people: each keeps its own size and it reads fine.
+
+### Changes from the spec
+
+- **No code blink on the pose pictures.** The prompt says blinks stay code over the drawn eyes, but the pose pictures' faces are a few pixels with no eye pixel to find, so a code blink would land on the wrong spot. Standing and walking on the map still blink.
+- **The map keeps its code eyes and mouth.** The map-size head pictures have no features drawn (measured: skin and outline only), so turning the code face off there would leave a blank face. Job 6 says the same for faces at map size. The Style screen had no blink before, so nothing changes there.
+- **Not switched on yet:** the 27 pictures with no wardrobe entry (the two pajama sets, the kid clothes and the rest of Job 5's list). Nobody can wear them yet, so nothing turns to code because of them.
+
+- **Held back: the sage bucket hat.** Its front part map is nearly all fixed (3 paintable pixels), so its color can't change from the front. Wearing it draws that person in code until the people art thread sends a fixed part map. The light cuffed jeans' button and the sneakers' sole are named in the art list but have no pixels in Sarah's pictures, so painting them draws her in code too.
+
+### What's left
+
+- Jobs 2 to 8 of the Dec 7 prompt. Job 2 (memory on the iPhone) is next, before the phone test, since this switch-on adds a lot of pictures.
+
 ## Dec 7, 2026: together moments, parts 4 to 6 (Dev; private build only)
 
 ### What was built
