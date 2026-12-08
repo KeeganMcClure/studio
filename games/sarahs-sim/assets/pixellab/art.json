@@ -23777,5 +23777,203 @@
     },
     "note": "man-body with placeholder tattoo sleeves on both arms (fixed pixels); wears every keegan-body cloth and keegan-head shape. For a photo person (Keegan, Dec 7).",
     "approved": "2026-12-07"
-  }
+  },
+    "head-ginger-grin-beard": {
+      "kind": "head",
+      "views": [
+        "front",
+        "side",
+        "back"
+      ],
+      "anchor": {
+        "front": [
+          44,
+          163
+        ],
+        "side": [
+          44,
+          163
+        ],
+        "back": [
+          44,
+          163
+        ]
+      },
+      "parts": {
+        "#ff0000": "skin",
+        "#00ff00": "beard",
+        "#000000": "fixed"
+      },
+      "face": "drawn",
+      "map": {
+        "views": [
+          "front",
+          "back",
+          "front.walk1",
+          "front.walk2",
+          "back.walk1",
+          "back.walk2"
+        ]
+      },
+      "creator": {
+        "face": "round",
+        "gender": "m",
+        "beard": "short"
+      },
+      "note": "A photo person's head with face and short beard drawn in (one PixelLab smoothing pass so the jaw tapers and the beard follows it; same pass as the first bearded heads, Keegan's pick Dec 7). Built on head-round-m; back view is head-round-m's. Face drawn: the code face must not draw over it. Beard pixels tint with the hair colour. This beard is drawn ginger on purpose while the person's hair is brown: tint the beard part with its own beard colour (or leave it as drawn), not the hair colour.",
+      "approved": "2026-12-08"
+    },
+    "kid-bowl": {
+      "kind": "hair",
+      "views": [
+        "front",
+        "side",
+        "back"
+      ],
+      "anchor": {
+        "front": [
+          44,
+          163
+        ],
+        "side": [
+          44,
+          163
+        ],
+        "back": [
+          44,
+          163
+        ]
+      },
+      "parts": {
+        "#ff0000": "hair",
+        "#000000": "fixed"
+      },
+      "map": {
+        "views": [
+          "front",
+          "back",
+          "front.walk1",
+          "front.walk2",
+          "back.walk1",
+          "back.walk2"
+        ]
+      },
+      "note": "Bowl cut for the young boy bodies (head-*-kid-b), made offline from the kid head outline: straight fringe at the brows, rounded over the ears. Keegan asked for bowl cuts on the photo-people boys (Dec 8). Fitted to head-round-kid-b.",
+      "approved": "2026-12-08"
+    },
+    "kid-bob": {
+      "kind": "hair",
+      "views": [
+        "front",
+        "side",
+        "back"
+      ],
+      "anchor": {
+        "front": [
+          44,
+          163
+        ],
+        "side": [
+          44,
+          163
+        ],
+        "back": [
+          44,
+          163
+        ]
+      },
+      "parts": {
+        "#ff0000": "hair",
+        "#000000": "fixed"
+      },
+      "map": {
+        "views": [
+          "front",
+          "back",
+          "front.walk1",
+          "front.walk2",
+          "back.walk1",
+          "back.walk2"
+        ]
+      },
+      "note": "Small blunt bob for the young girl bodies (head-*-kid-g), made offline from the kid head outline (the shrunk adult bob was too big, Keegan Dec 8). Fitted to head-round-kid-g.",
+      "approved": "2026-12-08"
+    },
+    "bob-bangs": {
+      "kind": "hair",
+      "views": [
+        "front",
+        "side",
+        "back"
+      ],
+      "anchor": {
+        "front": [
+          44,
+          163
+        ],
+        "side": [
+          44,
+          163
+        ],
+        "back": [
+          44,
+          163
+        ]
+      },
+      "parts": {
+        "#ff0000": "hair",
+        "#00ff00": "hi",
+        "#000000": "fixed"
+      },
+      "map": {
+        "views": [
+          "front",
+          "back",
+          "front.walk1",
+          "front.walk2",
+          "back.walk1",
+          "back.walk2"
+        ]
+      },
+      "note": "wavy-bob with straight blunt bangs to the brow line, added offline (Keegan Dec 8: a photo person has straight bangs). Fitted to head-round-w.",
+      "approved": "2026-12-08"
+    },
+    "high-tight": {
+      "kind": "hair",
+      "views": [
+        "front",
+        "side",
+        "back"
+      ],
+      "anchor": {
+        "front": [
+          44,
+          163
+        ],
+        "side": [
+          44,
+          163
+        ],
+        "back": [
+          44,
+          163
+        ]
+      },
+      "parts": {
+        "#ff0000": "hair",
+        "#000000": "fixed"
+      },
+      "map": {
+        "views": [
+          "front",
+          "back",
+          "front.walk1",
+          "front.walk2",
+          "back.walk1",
+          "back.walk2"
+        ]
+      },
+      "note": "Military high-and-tight: the buzz cut kept only on the top of the head, sides and back bare (Keegan Dec 8). Made offline from buzz. Fitted to head-square-m.",
+      "approved": "2026-12-08"
+    }
 }
