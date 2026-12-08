@@ -9,6 +9,7 @@
 //      shades with highlights on and off, a hat and a patterned top with a print: no missing view, no empty layer
 //   4. fallback: one picture taken out of the list draws in code with no error
 //   5. old saves: every save in test-saves/ loads in both art modes with every piece in the same place, turn and colors
+//   5d. the moving pieces: sway, steam, tick and twinkle on their pictures
 //   6. size: the bundle's size and the art's share
 // Until the art threads deliver, the list is empty: checks 2 to 4 also run on a made-up test picture (built here, never part of
 // the game), so the pipeline itself is proven before any real picture arrives.
@@ -854,6 +855,33 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       bad.push(...errors.map(e => (q || 'pictures') + ': ' + e)); await ctx.close();
     }
     report('the first-open gift in pictures (code with ?art=code), the title holiday touches only on their days, the shelf cover in its season pictures', bad);
+  }
+
+  // ---------- 5d. the moving pieces' picture effects (Dec 8 bug round, Job 2) ----------
+  // each piece that sways, steams, ticks or twinkles draws from its pictures, and its effect moves it: the sprite differs
+  // between beats (the clock: between two times), in every view; a mirrored turn moves too
+  {
+    const bad = [];
+    const { ctx, page, errors } = await open('');
+    const r = await page.evaluate(() => {
+      const out = [], ids = ['monstera', 'snake-plant', 'fiddle-leaf-fig', 'big-fern', 'pothos-shelf', 'hanging-plant', 'kitchen-hanging-planter', 'window-plants-shelf', 'cloud-mobile', 'hedge', 'stove', 'mugs', 'tea-cart', 'wall-clock', 'sun-catcher'];
+      const sig = (s) => { const c = s.cv.getContext('2d'), d = c.getImageData(0, 0, s.cv.width, s.cv.height).data; let h = 0; for (let i = 0; i < d.length; i += 4) h = (h * 31 + d[i] * 7 + d[i + 1] * 3 + d[i + 2] + d[i + 3] * 11) | 0; return s.cv.width + 'x' + s.cv.height + ':' + h; };
+      const RD = Date;
+      ids.forEach(id => {
+        const d = SS.DEF[id]; if (!d) { out.push(id + ': not in the catalog'); return; }
+        if (SS.ART_ON.indexOf(id) < 0) out.push(id + ': not switched on');
+        if (!SS.artPieceReady(d)) { out.push(id + ': not ready to draw from pictures'); return; }
+        [0, 1].forEach(rot => {
+          const seen = {};
+          if (d.moves === 'tick') [[3, 0], [7, 40]].forEach(([h, m], k) => { window.Date = class extends RD { constructor(...a) { if (a.length) super(...a); else super(2027, 0, 5, h, m); } }; const s = SS.pieceSprite({ uid: 'fx5d' + id + rot + k, id, sw: 0 }, null, 0, { rot }); window.Date = RD; seen[sig(s)] = 1; });
+          else for (let t = 0; t < 24; t += 2) seen[sig(SS.pieceSprite({ uid: 'fx5d' + id + rot + t, id, sw: 0 }, null, t, { rot }))] = 1;
+          if (Object.keys(seen).length < 2) out.push(id + ' (turn ' + rot + '): its picture does not move (' + d.moves + ')');
+        });
+      });
+      window.Date = RD; return out;
+    });
+    r.forEach(o => bad.push(o)); bad.push(...errors); await ctx.close();
+    report('the moving pieces (sway, steam, tick, twinkle) draw from pictures and move in every turn', bad);
   }
 
   // ---------- 6. size ----------
