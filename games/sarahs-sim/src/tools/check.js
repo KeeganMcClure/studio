@@ -55,7 +55,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
   const browser = await chromium.launch();
   // first-time tips (spec 011, part D) stay out of every check but the Guide's own, which asks for them with { tips: true }
   const newContext = browser.newContext.bind(browser);
-  browser.newContext = async (o = {}) => { const tips = o.tips; delete o.tips; const ctx = await newContext(o); if (!tips) await ctx.addInitScript(() => { window.SS_CHECK_NOTIPS = true; }); await ctx.addInitScript(() => { window.SS_ART_EAGER = true; }); return ctx; };   // every picture decoded before the checks look (the game itself decodes them as they're first drawn: art-check's memory walk)
+  browser.newContext = async (o = {}) => { const tips = o.tips; delete o.tips; const ctx = await newContext(o); if (!tips) await ctx.addInitScript(() => { window.SS_CHECK_NOTIPS = true; }); await ctx.addInitScript(() => { window.SS_ART_EAGER = true; window.SS_ALL_COME = true; }); return ctx; };   // SS_ALL_COME: the neighbors and real people in code still visit, so their stories keep being played (spec 008 part D, Neighbors wait for their pictures; block 6ap turns it off)   // every picture decoded before the checks look (the game itself decodes them as they're first drawn: art-check's memory walk)
   // a reload waits for the game to be ready, as fresh() does, instead of a fixed pause
   async function reload(page) {
     await page.reload();
@@ -2776,7 +2776,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       SS.forceKnock(G, 'mp-p1'); SS.letIn(G); await frame(); for (let i = 0; i < 6 && !G.menu.asking; i++) SS.visitNext(G); SS.visitPick(G, 0);
       if (!G.menu || G.menu.kind !== 'gig' || SS.GIGS[G.menu.offers[0]].who !== 'mp-p1') out.push('a made person does not drop by with a gig');
       else { SS.acceptGig(G, G.menu.offers[0]); SS.handIn(G); await frame(); SS.gigDone(G); if (G.gig) out.push('a made person\'s gig does not finish'); }
-      // a real friend's story (part D): from day 8 of Life once the four neighbors have met her; four story visits at 250 each,
+      // a real friend's story (part D): from day 8 of Life, without waiting for the neighbors (Keegan, Dec 8); four story visits at 250 each,
       // visit 4 a bigger room gig (not a home); their set in two steps with a thank-you; then they drop by like anyone
       const sf = real.filter(p => p.story)[0];
       if (!sf) out.push('the placeholder has no story friend');
@@ -2789,7 +2789,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         if (SS.extraVisitors(G).indexOf(key) >= 0) out.push('the story friend drops by before their story');
         T += 3 * 864e5; for (let i = 0; i < 4; i++) { if (SS.visitorDue(G) === key) { out.push('the story friend knocks before day 8'); break; } }
         T += 4 * 864e5; V('theo').step = 0; V('theo').pts = 0; V('theo').home = 'closed';
-        if (SS.visitorDue(G) === key) out.push('the story friend knocks before all four neighbors have met her');
+        { const w = SS.visitorDue(G); if (w !== key && w !== 'theo') out.push('the story friend waits for all four neighbors to have met her: ' + w); }
         V('theo').step = 4; V('theo').home = 'done';
         if (SS.visitorDue(G) !== key) out.push('the story friend does not knock on day 8: ' + SS.visitorDue(G));
         for (let st = 0; st < 4; st++) {
@@ -3666,6 +3666,66 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     (await page.evaluate(() => window.__said)).filter((x, i, a) => a.indexOf(x) === i).forEach(x => bad.push('the game says ' + JSON.stringify(x)));
     errors.forEach(e => bad.push(e));
     report('no Coming soon: no code, screen, tray tab, catalog card, Start menu row, build tool or action bubble says COMING SOON or COMES NEXT, in both modes; the STYLE tab opens Style for Sarah, in the house and in the yard', bad);
+    await s.ctx.close();
+  }
+
+  // ---------- 6ap. the neighbors wait for their pictures (bug round Job 5; spec 008 part D) ----------
+  // with the neighbors' pictures off (as today) and SS.ALL_COME off: no neighbor knocks over days 1 to 14, is at a party or
+  // answers at their house; the placeholder real people whose figures draw in pictures knock on days 1, 2, 4 and 6 and the
+  // ones in code never do (people she made always come); the first story friend starts on day 8 having met no neighbor; with a
+  // neighbor's picture listed, Dot comes the next day she plays, then the others in order
+  {
+    const bad = [];
+    const s = await fresh(); const { page, errors } = s;
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], NB = ['dot', 'marco-jules', 'priya', 'theo'], V = k => SS.visitOf(G, k), rnd = Math.random;
+      SS.ALL_COME = false; G.openMode('life'); SS.stopSarahIdle(G); G.pop = null; G.menu = null;
+      const waiting = SS.neighborsWaiting(); if (waiting.join() !== NB.join()) out.push('not every neighbor waits for their pictures: ' + waiting);
+      const rows = SS.realPeople(), keys = rows.map(p => 'rp-' + p.id);
+      const pic = keys.filter(k => SS.figureReady(k)), code = keys.filter(k => !SS.figureReady(k));
+      if (!pic.length) out.push('no placeholder real person draws in pictures, so nothing shows who takes the neighbors\' days');
+      code.forEach(k => { const C = SS.VISITORS[k]; if (C.art && !C.group && !SS.artRowMissing(C.art, 0, true)) out.push(k + ' has every picture but waits'); });
+      let T = new Date(2027, 1, 1, 12).getTime(); const D = Date, now0 = SS.now; SS.now = () => new D(T);
+      G.save.visit = {}; G.save.lifeFirst = SS.now().toDateString(); G.save.storyDay = null;
+      const days = {};
+      for (let d = 1; d <= 14; d++) {
+        const seen = new Set();
+        for (let i = 0; i < 3; i++) { const w = SS.visitorDue(G); if (!w) break; seen.add(w); V(w).last = SS.now().toDateString(); if (SS.VISITORS[w] && SS.VISITORS[w].story.length && V(w).step < SS.VISITORS[w].story.length) { V(w).step++; G.save.storyDay = SS.now().toDateString(); } }
+        days[d] = [...seen];
+        [...seen].forEach(w => { if (NB.indexOf(w) >= 0) out.push('day ' + d + ': ' + w + ' knocks while waiting for their pictures'); if (code.indexOf(w) >= 0) out.push('day ' + d + ': ' + w + ' knocks while drawn in code'); });
+        T += 864e5; G.save.storyDay = null;
+      }
+      [1, 2, 4, 6].forEach(d => { if (!days[d].some(w => pic.indexOf(w) >= 0)) out.push('no real person with pictures knocks on day ' + d + ': ' + days[d]); });
+      const sf = keys.filter(k => SS.VISITORS[k].storyFriend && !SS.VISITORS[k].day)[0];
+      if (sf && SS.figureReady(sf) && days[8].indexOf(sf) < 0) out.push('the first story friend does not start on day 8 without the neighbors: ' + days[8]);
+      // a person she made always comes
+      const mp = { story: [], pool: ['x'], made: true }; SS.VISITORS['mp-check'] = mp; if (!SS.figureReady('mp-check')) out.push('a person she made waits for pictures'); delete SS.VISITORS['mp-check'];
+      // parties and Invite over: no neighbor, even one she met before
+      NB.forEach(k => { V(k).step = 4; V(k).pts = 6; });
+      if (SS.partyGuests(G).some(g => NB.indexOf(g.key) >= 0)) out.push('a waiting neighbor is invited to a party');
+      G.mode = 'sandbox'; if (SS.partyGuests(G).some(g => NB.indexOf(g.key) >= 0)) out.push('Dot comes to a Sandbox party while waiting'); G.mode = 'life';
+      // their houses: no knock, visit or redo, and the card says nobody's home
+      SS.openStreet(G); const plots = SS.STREET_PLOTS;
+      plots.forEach((o, i) => { if (o.k === 'lot' || o.mine) return; const acts = SS.streetActions(G, i).map(a => a[0]); if (acts.join() !== 'BACK') out.push('a waiting neighbor\'s house offers ' + acts); });
+      const said = []; const ft = G.c.fillText; G.c.fillText = function (t) { said.push(String(t)); return ft.apply(this, arguments); };
+      const ni = plots.findIndex(o => o.k !== 'lot' && !o.mine); SS.streetWalk(G, ni); SS.streetArrive(G); G.draw && G.draw(); await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      G.c.fillText = ft; if (!said.some(t => /Nobody.s home yet/.test(t))) out.push('a waiting neighbor\'s card does not say nobody\'s home');
+      G.menu = null;
+      NB.forEach(k => { delete G.save.visit[k]; });
+      // the neighbors' pictures switch on: Dot the next day she plays, then Marco and Jules the day after
+      const L = SS.ART.list, fake = { kind: 'figure', approved: true }, added = [];
+      ['dot', 'marco', 'jules', 'priya', 'biscuit', 'theo'].forEach(p => { if (!L[p]) { L[p] = fake; added.push(p); } });
+      if (SS.neighborsWaiting().length) out.push('neighbors still wait with their pictures listed: ' + SS.neighborsWaiting());
+      G.save.storyDay = null; Object.keys(G.save.visit).forEach(k => { V(k).last = 'x'; });
+      if (SS.visitorDue(G) !== 'dot') out.push('Dot does not come first once her picture is on: ' + SS.visitorDue(G));
+      V('dot').step = 1; V('dot').last = SS.now().toDateString(); G.save.storyDay = SS.now().toDateString(); T += 864e5; G.save.storyDay = null;
+      if (SS.visitorDue(G) !== 'marco-jules') out.push('Marco and Jules do not come the day after Dot: ' + SS.visitorDue(G));
+      added.forEach(p => delete L[p]);
+      SS.now = now0; Math.random = rnd; SS.ALL_COME = true; G.save.visit = {};
+      return out;
+    });
+    r.forEach(o => bad.push(o)); errors.forEach(e => bad.push(e));
+    report('the neighbors wait for their pictures (spec 008 D): no neighbor knocks, comes to a party or answers at home; real people in pictures knock on days 1, 2, 4 and 6, those in code never; the story friend from day 8; Dot first once her picture is on', bad);
     await s.ctx.close();
   }
 

@@ -2,6 +2,53 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 8, 2026: The neighbors wait for their pictures (Dev prompt Dec 8 bug round, Job 5)
+
+### What was built
+
+Keegan's pick (studio PR #504), from spec 008 part D, "Neighbors wait for their pictures".
+
+- **The gate** (`SS.figureReady`, `visitors.js`). Someone comes only once their figure is in pictures:
+  - A neighbor once their own figure picture is drawn and on. Priya waits for Biscuit's too. Today none of the neighbors have one, so none come.
+  - A real person once every layer of their art block is drawn and on. A group once every grown-up in it is. A kid only tags along once theirs is.
+  - People she makes in the Creator always come.
+  - It reads the list of pictures, not what has loaded yet, so it doesn't flicker while pictures load, and `?art=code` changes nothing.
+- **Their days go to real people.** While any neighbor waits, real people with pictures drop by from day 1 instead of day 3. They knock on days 1, 2, 4 and 6, then about one every couple of days. Story start days don't change.
+- **The first story friend** starts on day 8 without waiting for the neighbors to have met her.
+- **When the neighbors' pictures switch on,** they come in their usual order, Dot first, one a day, from the next day she plays. They share the one-story-visit-a-day rule. Nothing new is saved: a waiting neighbor just hasn't met her yet.
+- **Their houses.** A waiting neighbor's house still shows on the street in pictures. Its card shows a shut door and says "Nobody's home yet". The only button is BACK: no knock, visit or redo.
+- **Parties.** A waiting neighbor isn't invited, even one she met in an older save. In Sandbox, Dot is no longer the stand-in guest while she waits. THROW A PARTY and INVITE with nobody to come say so, instead of starting an empty party.
+- **Words that pointed at neighbors.**
+  - The Guide's street tip now reads "Visitors with a story come four times, with a set at the end."
+  - The holiday page's party card is now "for everyone you've met".
+  - The set-piece toast now says "a set" instead of "a neighbor's set".
+  - INVITE's "let a neighbor in first" is now "let a visitor in first".
+- **Moments.** "First visit next door", "A neighbor's home redone" and "Every neighbor's story" simply wait. "Three friends made" can be earned with real people.
+- **Checks.**
+  - The checks set a test switch (`SS_ALL_COME`) so the neighbors' stories and the code-drawn placeholder people still play.
+  - New block 6ap turns the switch off. It checks that across days 1 to 14 no neighbor knocks, and no placeholder in code knocks. A placeholder with pictures knocks on days 1, 2, 4 and 6.
+  - It also checks that no neighbor is at a party, even after meeting her, in Life or Sandbox. A neighbor's house offers only BACK and says nobody's home. People she makes always come.
+  - Last, with the neighbors' pictures listed, Dot comes first and Marco and Jules the next day.
+  - The story-friend check no longer expects the friend to wait for the neighbors.
+
+### For Keegan's private build
+
+Run `node tools/check.js --private`. In block 6ap, look for:
+- "knocks while drawn in code": someone whose figure is still in code. They won't visit until their art block's pictures are all in.
+- "no real person with pictures knocks on day N": nobody with pictures is ready to take the neighbors' early days.
+
+### Deviations
+
+- None from the spec. One thing it doesn't cover: real friends and family don't come to parties yet (see What's left).
+
+### What's left
+
+- **Parties have no guests until January.** Only neighbors have ever come to parties. Real people have no small walking figure for the home, only their big front-hall one. So for now:
+  - Life shows no party card, and Sandbox's THROW A PARTY says nobody can come yet.
+  - "A full house of visitors" can't be earned until someone can come.
+  - That's a question for Keegan.
+- The handoff's "Three friends made" works with real people today.
+
 ## Dec 8, 2026: Every memory book moment can be earned (Dev prompt Dec 8 bug round, Job 4)
 
 ### What was built

@@ -43,9 +43,10 @@
   function metIn(save, key) { var v = save && (save.visit || {})[key]; return !!v && (v.step > 0 || v.pts > 0); }
   SS.partyGuests = function (G) {
     var saves = [G.save]; if (G.mode === 'sandbox') saves.push(SS.modeSave('life'));
-    var out = Object.keys(SS.NEIGHBORS).filter(function (k) { return saves.some(function (s) { return metIn(s, k); }); }).map(function (k) { var N = SS.NEIGHBORS[k]; return { key: k, people: N.people, dog: N.dog, faces: N.faces }; });
+    // a neighbor waiting for their pictures isn't invited (spec 008 part D, Neighbors wait for their pictures)
+    var out = Object.keys(SS.NEIGHBORS).filter(function (k) { return SS.figureReady(k) && saves.some(function (s) { return metIn(s, k); }); }).map(function (k) { var N = SS.NEIGHBORS[k]; return { key: k, people: N.people, dog: N.dog, faces: N.faces }; });
     SS.PARTY_FRIENDS.forEach(function (f) { if (f.met(G)) out.push(f); });
-    if (!out.length && G.mode === 'sandbox') out.push({ key: 'dot', people: ['dot'], faces: ['dot'] });   // a Sandbox party is never empty
+    if (!out.length && G.mode === 'sandbox' && SS.figureReady('dot')) out.push({ key: 'dot', people: ['dot'], faces: ['dot'] });   // a Sandbox party is never empty, once Dot can come
     return out;
   };
   function nameOf(who) { return (SS.NEIGHBOR_INFO[who] || {}).name || who.toUpperCase(); }
@@ -64,6 +65,8 @@
   // Sandbox: the Start menu's Throw a party row, any day, any holiday's decorations (today's if it's one, else Christmas Eve)
   SS.openPartyCard = function (G) {
     if (G.party) { G.menu = null; G.toast('THE PARTY IS ON', 1600, 'Everyone is already here.'); return; }
+    // nobody to come: every neighbor is waiting for their pictures (spec 008 part D) and she's met nobody else who comes
+    if (!SS.partyGuests(G).length) { G.menu = null; G.toast('NOBODY CAN COME YET', 1800, 'The neighbors aren\'t home yet.'); return; }
     var pd = SS.partyDayFor(SS.now());
     G.menu = { kind: 'party', cur: 1, day: pd ? pd.day : 'eve', pick: true };
   };
