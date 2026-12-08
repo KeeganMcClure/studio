@@ -57,7 +57,16 @@ Four moments in `book.js` have nothing that fires them:
 
 ## Job 5: The neighbors step aside until their pictures come
 
-*Waiting on Keegan's pick (Dec 8). The Designer adds this job once Keegan picks and the bible change is merged. Skip it if it isn't written here yet.*
+Keegan's pick (Dec 8), studio PR #504: build `specs/008-visitors-and-neighborhood.md` part D, "Neighbors wait for their pictures", and tick the bible To do line with the same name. In short:
+
+1. **The gate.** A neighbor (Dot, Marco and Jules, Theo, Priya, and Biscuit with Priya) only knocks, gets met or gets invited to a party once their figure draws in pictures (`SS.artNeighbor` finds a picture). Today none do, so none come.
+2. **Their houses.** On the street, a waiting neighbor's house stays in pictures, but tapping it says nobody's home yet. No knock, visit or redo button.
+3. **Their days go to real people.** Real people whose figures draw in pictures start simple visits on day 1 instead of day 3, knocking on days 1, 2, 4 and 6, then about one every couple of days. Story start days (3, 5, 7, 9, 10, 12) stay.
+4. **The first story friend** starts on day 8 without waiting for the neighbors to have met her (the "all four neighbors" wait in the code goes).
+5. **Anyone else in code waits.** A real person whose figure still draws in code (`SS.artRowMissing` lists something) doesn't knock until it's in pictures. People she makes in the Creator always visit.
+6. **When the neighbors' pictures switch on** (January), they start from the next day she plays, one a day in their order, Dot first, sharing the one-story-visit-a-day rule. Their stories and sets don't change. Nothing new is saved: a waiting neighbor is just not met.
+7. **Moments:** the three neighbor-only moments wait; "Three friends made" and "A full house of visitors" can be earned with real people. Check the Guide and first-time tips don't point her at a neighbor.
+8. **Checks:** keep a test switch so the neighbors' stories still play in the checks. Add a check that, with neighbor pictures off, no neighbor knocks, shows at a party or answers at their house, and the placeholder real people with pictures knock on days 1, 2, 4 and 6. Keegan runs `node tools/check.js --private` on the private build with his real rows; tell him what to look for.
 
 ## Job 6: Bug round
 
@@ -94,7 +103,7 @@ For each item: do the steps, compare with *Expected*, and mark Pass or Fail. Fix
 16. The dummy group: knocks as one with every face on the card, the name tab shows who's talking, one gig, kids only with their group, a grown-up alone about 1 visit in 4.
 17. Story start days: run days 1 to 14 with `?date=`. *Expected:* one story visit a day, the order the spec and Job 5 give, simple visitors from day 3, nobody knocking twice in a day.
 18. A story set: the signature piece at visit 2, the rest at visit 4 with the thank-you, 250 coins per story gig in Life, Sandbox pays nothing.
-19. The first story friend (dummy) and the Curiosity cabinet: starts on the right day (after Job 5, it no longer waits on the neighbors if that's what Keegan picked).
+19. The first story friend (dummy) and the Curiosity cabinet: starts on day 8 without waiting on the neighbors (Job 5).
 20. A party on a holiday: only people she's met, everyone in pictures who has pictures, one gift each, the full house moment.
 
 ### E. Cats
@@ -134,5 +143,5 @@ For each item: do the steps, compare with *Expected*, and mark Pass or Fail. Fix
 - `npm run check` passes in `games/sarahs-sim/src/`, in both art modes, at 430 × 932, 375 × 667 and 320 × 480.
 - A dated `changelog.md` entry per job. For Job 6, list each Fail and its fix, anything you couldn't test (the real iPhone), and the boot time and memory numbers.
 - Tick only a To do or Bugs line you finish completely, with one indented `Done <date>:` line. Leave "Six signature pieces", "New real people's figures" and "PixelLab redo" open.
-- Tell Keegan in plain words what to try on the phone: the first-open gift, the new wallpapers and doors, plants swaying in pictures, the Style tab, Video-call Mom, and who knocks in the first week.
+- Tell Keegan in plain words what to try on the phone: the first-open gift, the new wallpapers and doors, plants swaying in pictures, the Style tab, Video-call Mom, and who knocks in the first week (family and friends, no neighbors).
 - If a spec, the bible and the art disagree, or something's unclear, stop and ask Keegan: 2 to 4 options, one marked (Recommended) with a one-line reason, plus "Something else". Never change a bible or spec beyond the ticks.
