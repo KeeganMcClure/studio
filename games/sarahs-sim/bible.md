@@ -675,7 +675,9 @@ Set Nov 25 (Keegan). The studio rules in `studio-bible/saves.md` apply (autosave
 Set Dec 7, 2026 (Keegan). How Sarah's own copy reaches her phone.
 
 - **Her own address:** her copy, built with the private file, lives at its own unlisted address on Cloudflare Pages (free), never on the public studio site. Only people with the link know it. Keegan keeps the link private.
-- **Uploading it:** the private build's folder is dragged into Cloudflare Pages. Every later update goes to the same address, so her saves carry over. Saves stay with the address, so it never changes.
+- **Set up Dec 7, 2026:** Keegan's free Cloudflare account and the Pages project are made. The project's name is a made-up phrase plus a random code with nothing about Sarah in it, so the address can't be guessed. The address lives only in Keegan's private project notes, never in this repo. Until Dec 23 it shows a blank "Nothing here yet" page.
+- **Hidden from search:** every upload carries a `_headers` file that tells search engines not to list the address (`X-Robots-Tag: noindex, nofollow`).
+- **Uploading it:** the private build's folder is dragged into Cloudflare Pages, as a new production deployment of the same project (Workers & Pages, the project, Create deployment). Use Pages' own drag-and-drop, not the Workers "upload static files" choice, which makes a different address with Keegan's account name in it. Limits: 1,000 files and 25 MiB per file. Every later update goes to the same address, so her saves carry over. Saves stay with the address, so it never changes.
 - **Standalone:** her copy opens straight to the game: no studio shelf, no Dev label, no other games.
 - **Home Screen:** she adds it to her iPhone Home Screen on the first day. iPhone Safari clears a website's saved data after 7 days without a visit, and a Home Screen app keeps it. *Claude default:* if she opens it in Safari instead, a one-line note on the title tells her how to add it.
 - **Never opened before the gift:** testing happens on Keegan's phone or a test address. Her copy isn't opened on her phone before she unwraps it, so the gift's ribbon is still there.
