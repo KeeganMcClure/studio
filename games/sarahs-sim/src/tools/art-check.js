@@ -478,6 +478,35 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     console.log(`     (caches at their peak, million pixels: ` + Object.keys(mem.caches).map(n => `${n} ${(mem.caches[n].peak / 1e6).toFixed(1)} of ${(mem.caches[n].limit / 1e6).toFixed(0)} (${mem.caches[n].evicted} let go)`).join('; ') + `; all together ${(mem.peak / 1e6).toFixed(1)}, about ${Math.round(mem.peak * 4 / 1048576)} MB)`);
     await ctx.close();
   }
+  // ---------- 4g. the cats (Job 4, Dec 8): both party-hat colors, feet on the floor, and what they still need to switch on ----------
+  {
+    const { ctx, page, errors } = await open('?art=all');
+    const r = await page.evaluate(async () => {
+      await (window.StudioArt && StudioArt.ready);
+      const out = [], info = [];
+      // the hat in the other cat's color uses its own pictures; the own color the plain party pictures
+      [['louie', 'green', 'louie-party-green-sit'], ['louie', 'pink', 'louie-party-sit'], ['ralph', 'pink', 'ralph-party-pink-sit'], ['ralph', 'green', 'ralph-party-sit']].forEach(([who, hat, want]) => {
+        const k = SS.artCatKey(who, 'sit', { hat }); if (!k || k.id !== want) out.push(who + ' in the ' + hat + ' party hat uses ' + (k ? k.id : 'code') + ', not ' + want);
+      });
+      // still code by design: a hat on the curl, Ralph with a hat and his bowtie
+      if (SS.artCatKey('louie', 'curl', { hat: true })) out.push('a hat on the curl should stay code');
+      if (SS.artCatKey('ralph', 'sit', { hat: true, bow: true })) out.push('Ralph with a hat and his bowtie should stay code');
+      // every picture pose stands on its foot point: its lowest solid row within 2 px of it
+      ['louie', 'ralph'].forEach(who => ['sit', 'loaf', 'curl', 'flop', 'walk1', 'walk2'].forEach(pose => SS.CAT_HATS.forEach(hat => {
+        const k = SS.artCatKey(who, pose, { hat }); if (!k) return;
+        const cv = document.createElement('canvas'); cv.width = 60; cv.height = 60; const c = cv.getContext('2d'); StudioArt.draw(c, k.id, k.view, 30, 50, {});
+        const d = c.getImageData(0, 0, 60, 60).data; let low = -1; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 128) low = Math.max(low, Math.floor(i / 4 / 60));
+        if (Math.abs(low - 49) > 2) out.push(k.id + ' ' + k.view + ': its feet are ' + (49 - low) + ' px off the floor');
+      })));
+      const miss = SS.catArtMissing();
+      if (miss.length) info.push('the cats stay code until these pictures exist: ' + miss.join(', '));
+      if (miss.length && SS.ART_ON.some(id => /^(louie|ralph)-/.test(id))) out.push('cat pictures are switched on with pictures missing');
+      return { out, info };
+    });
+    report('the cats (Job 4): both party-hat colors, hats on the curl and the hat with the bowtie stay code, feet on the floor', r.out.concat(errors));
+    r.info.forEach(l => console.log('     (' + l + ')'));
+    await ctx.close();
+  }
   // ---------- 4f. Christmas morning and cooking (Job 3, Dec 8): state pictures, the small code touches, cooking in pictures ----------
   {
     const { ctx, page, errors } = await open('?art=+plated-meal');

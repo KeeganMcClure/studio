@@ -735,15 +735,31 @@
   // nothing (the bowtie, a hat) is ever dropped. The party hats are drawn in one color each, Louie's pink (Sarah's birthday)
   // and Ralph's green (Keegan's), so a cat's party picture is used only on the birthday its hat matches.
   var CAT_POSE = { sit: ['sit', 'front'], loaf: ['loaf', 'side'], curl: ['curl', 'top'], flop: ['flop', 'side'], box: ['box', 'front'], walk1: ['walk', 'side', 1], walk2: ['walk', 'side', 3] };
+  // a party hat in the other cat's color has its own pictures (<who>-party-<color>-<pose>: Louie's green, Ralph's pink; #479)
   var PARTY = { louie: 'pink', ralph: 'green' };
   SS.artCatKey = function (who, pose, o) {
     var P = CAT_POSE[pose]; if (!P) return null; o = o || {};
-    var extra = o.hat === true ? 'santa-' : o.hat && o.hat === PARTY[who] ? 'party-' : o.hat ? null : '';
+    var extra = o.hat === true ? 'santa-' : o.hat && o.hat === PARTY[who] ? 'party-' : o.hat ? 'party-' + o.hat + '-' : '';
     if (o.bow && who === 'ralph') extra = extra === '' ? 'bow-' : null;   // no picture has both: code
     if (extra === null) return null;
     var id = who + '-' + extra + P[0], e = A.entry(id); if (!e) return null;
     var view = P[1] + (e.frames ? '.f' + Math.min(P[2] || 0, e.frames - 1) : '');
     return A.has(id, view) ? { id: id, view: view } : null;
+  };
+  // what the game draws a cat in: every pose, bare, in the Santa hat, in either party hat, Ralph in his bowtie. Still code by
+  // design (#479): a hat on the curl, and Ralph with a hat and his bowtie together. Returns the picture ids that are missing
+  SS.CAT_HATS = [false, true, 'pink', 'green'];
+  SS.catArtMissing = function (list) {
+    var out = [], has = function (id) { return !!(list ? list[id] : A.entry(id)); };
+    ['louie', 'ralph'].forEach(function (who) { Object.keys(CAT_POSE).forEach(function (pose) {
+      var P = CAT_POSE[pose];
+      SS.CAT_HATS.forEach(function (hat) { [false, true].forEach(function (bow) {
+        if (bow && who !== 'ralph') return; if (hat && pose === 'curl') return; if (hat && bow) return;
+        var extra = hat === true ? 'santa-' : hat === PARTY[who] ? 'party-' : hat ? 'party-' + hat + '-' : bow ? 'bow-' : '';
+        var id = who + '-' + extra + P[0]; if (!has(id) && out.indexOf(id) < 0) out.push(id);
+      }); });
+    }); });
+    return out;
   };
   SS.artCat = function (c, who, pose, x, y, o) {
     var k = SS.artCatKey(who, pose, o); if (!k) return false;

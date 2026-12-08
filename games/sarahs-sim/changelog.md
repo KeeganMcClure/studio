@@ -2,6 +2,27 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 8, 2026: the cats (Dev prompt Dec 7 people, Job 4; PR #479)
+
+### What was built
+
+- **Both party-hat colors:** on Sarah's birthday both cats wear pink, and on Keegan's both wear green. A cat in its own color uses its party pictures. In the other color it now uses the new ones (`louie-party-green-*`, `ralph-party-pink-*`).
+- **Anchors re-checked** after the lower walks and curls: every picture pose stands on its foot point, which is the floor or the top of whatever it sits on. A new check fails if any pose's feet are more than 2 px off.
+- **New coverage check** (`SS.catArtMissing`, `tools/art-check.js`): it lists every pose and outfit the game draws a cat in that has no picture yet. Still code by design: a hat on the curl, and Ralph with a hat and his bowtie together.
+
+### Not switched on: the coverage check doesn't pass
+
+The cats stay in code until these 15 pictures exist:
+
+- Louie: `louie-santa-flop`, `louie-party-flop`, `louie-party-green-flop`, `louie-santa-box`, `louie-party-box`, `louie-party-green-box`
+- Ralph: `ralph-santa-flop`, `ralph-party-flop`, `ralph-party-pink-flop`, `ralph-santa-box`, `ralph-party-box`, `ralph-party-pink-box`, `ralph-bow-curl`, `ralph-bow-flop`, `ralph-bow-box`
+
+On Christmas Day both cats wear the Santa hat all day. Without the flop and box pictures they'd switch between picture and code as they change pose, so they stay code for now.
+
+### What's left
+
+- The 15 pictures above, from the cat art thread. Then add the cats to `SS.ART_ON` and run the art check.
+
 ## Dec 8, 2026: Christmas-morning furniture and cooking in pictures (Dev prompt Dec 7 people, Job 3; PR #480)
 
 ### What was built
