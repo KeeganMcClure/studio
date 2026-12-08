@@ -2,6 +2,19 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 8, 2026: Style cards from the pictures, bigger tap areas, real colors on the dots (Dev prompt Dec 7 people, Job 8)
+
+### What was built
+
+- **Style cards, option B** (Keegan's pick, Dec 7): when people are in pictures, each clothing card's icon is the piece's own front Style picture. It's cropped to its drawn pixels and shrunk to fit the 26 × 22 icon spot, keeping its shape (nearest pixel, never enlarged). It's painted in the card's first color and cached. The drag ghost uses the same icon. Made people's cards use the picture for their gender (Sarah's or Keegan's), and kid pieces use the kid bodies'. In code mode, and for a piece with no picture, the code icon stays.
+- **Tap areas:** a tap that misses every button now goes to the nearest small button whose tap area, padded out to 32 × 32 screen pixels, holds it. This covers every screen, because it's done where taps are matched to buttons (`game.js`), not button by button. A tap that lands on a real button still goes to that button, so neighbours never steal taps from each other.
+- **Color dots:** on the Style cards and the furniture catalog, a piece in pictures shows its picture's real main color in each swatch. The game measures it by painting the main part a second time in a far-off color and averaging the pixels that change. In code mode the dots keep the code colors.
+- **Check:** a new test checks the 32 × 32 tap areas on the Style, catalog and Creator screens at 430 × 932, the picture icons and their cache, and the dots in both art modes.
+
+### What's left
+
+- Nothing from Job 8. The hair cards keep their code heads, since the job named clothing cards.
+
 ## Dec 8, 2026: the Creator's people in pictures (Dev prompt Dec 7 people, Job 7; PRs #472, #482)
 
 ### What was built

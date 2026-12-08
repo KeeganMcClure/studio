@@ -536,6 +536,69 @@
     for (var i = 0; i < d.length; i += 4) if (d[i + 3] > 128) { var x = (i / 4) % sz[0], y = Math.floor(i / 4 / sz[0]); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
     return (BOX[k] = [x0, y0, x1, y1]);
   }
+  // ---------- Style picker cards from the piece's own picture (Job 8, option B; mock style-cards-picture-options-v1) ----------
+  // SS.artPieceIcon(d, who, sw): the piece's front Style picture (<piece>.<body>.style.front) in its swatch sw, cropped to its
+  // drawn pixels and shrunk to fit the 26 x 22 icon spot keeping its shape (nearest pixel; never grown), with dot: the
+  // picture's own main color in that swatch (the middle-bright drawn pixels' average) for the card's color dots. null when
+  // people are code or the piece has no picture for that body, so the code icon and ramp dots stay. Cached per piece,
+  // body and swatch (repainted only after a recolor, which changes the key)
+  var ICON = {}, ICON_N = 0;
+  function iconBody(G, who, d) {
+    if (d.young) return d.young === 'm' ? 'kid-b' : 'kid-g';
+    if (who === 'sarah' || who === 'keegan') return who;
+    var raw = SS.rawLookOf && G ? SS.rawLookOf(G, who) : null; return raw && raw.gender === 'man' ? 'keegan' : 'sarah';
+  }
+  SS.artPieceIcon = function (d, who, sw, G) {
+    if (!d || !A.any() || !A.has('body-sarah', 'style.front')) return null;
+    var body = iconBody(G, who, d), v = body + '.style.front';
+    if (!A.has(d.id, v)) { body = body === 'sarah' ? 'keegan' : body === 'keegan' ? 'sarah' : body; v = body + '.style.front'; if (!A.has(d.id, v)) return null; }
+    var k = d.id + '|' + body + '|' + (sw || 0) + '|' + A.version; if (ICON[k] !== undefined) return ICON[k];
+    if (++ICON_N > 400) { ICON = {}; ICON_N = 1; }
+    var o = {}; o[d.slot] = { id: d.id, sw: sw || 0 };
+    var sz = A.size(d.id, v), an = A.anchor(d.id, v), cv = document.createElement('canvas'); cv.width = sz[0]; cv.height = sz[1];
+    var c = cv.getContext('2d'); A.draw(c, d.id, v, an[0], an[1], { colors: personColors(d.slot, o) });
+    var px = c.getImageData(0, 0, sz[0], sz[1]).data, x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
+    for (var i = 0; i < px.length; i += 4) {
+      if (px[i + 3] < 128) continue; var x = (i / 4) % sz[0], y = Math.floor(i / 4 / sz[0]);
+      x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+    }
+    if (x1 < 0) return (ICON[k] = null);
+    // the dot: the main part's own pixels, found by painting it again in a far-off color
+    var cols = personColors(d.slot, o), main = (SS.partsOf(d) || [])[0], one = soleArtPart(d.id, d), alt = {};
+    for (var ck in cols) alt[ck] = cols[ck];
+    [main, one && one[0]].forEach(function (nm) { if (nm) alt[nm] = farFrom(cols[nm]); });
+    var c2 = scratch(sz[0], sz[1]); A.draw(c2, d.id, v, an[0], an[1], { colors: alt });
+    var dot = diffAvg(px, c2.getImageData(0, 0, sz[0], sz[1]).data);
+    var w = x1 - x0 + 1, h = y1 - y0 + 1, f = Math.min(1, 26 / w, 22 / h), dw = Math.max(1, Math.round(w * f)), dh = Math.max(1, Math.round(h * f));
+    var out = document.createElement('canvas'); out.width = dw; out.height = dh; var oc = out.getContext('2d'); oc.imageSmoothingEnabled = false;
+    oc.drawImage(cv, x0, y0, w, h, 0, 0, dw, dh);
+    return (ICON[k] = { cv: out, dot: dot });
+  };
+  // the average color of the pixels that differ between two paintings of one picture (the part painted differently)
+  function diffAvg(a, b) {
+    var sr = 0, sg = 0, sb = 0, n = 0;
+    for (var i = 0; i < a.length; i += 4) if (a[i + 3] >= 128 && (a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2])) { sr += a[i]; sg += a[i + 1]; sb += a[i + 2]; n++; }
+    if (!n) return null; var hx = function (v) { v = Math.round(v / n); return (v < 16 ? '0' : '') + v.toString(16); };
+    return '#' + hx(sr) + hx(sg) + hx(sb);
+  }
+  function farFrom(col) { var c3 = hex2rgb(col || '#808080'); return c3[1] > 128 && c3[0] < 160 ? '#ff00ff' : '#00ff00'; }
+  var SCR = null;
+  function scratch(w, h) { SCR = SCR || document.createElement('canvas'); SCR.width = w; SCR.height = h; return SCR.getContext('2d'); }
+  // a catalog card's color dot for a piece in picture art (Job 8): its main part's real color in swatch k, or null (code dots)
+  var DOT = {}, DOT_N = 0;
+  SS.artPieceDot = function (d, k) {
+    if (!d || !d.parts || !d.parts.length || !SS.artPieceReady || !SS.artPieceReady(d)) return null;
+    var key = d.id + '|' + k + '|' + A.version; if (DOT[key] !== undefined) return DOT[key];
+    if (++DOT_N > 600) { DOT = {}; DOT_N = 1; }
+    var main = d.parts[0][0], base = (d.swatches[k] || {})[main], paint = function (cols) {
+      var c4 = scratch(200, 200); c4.save(); c4.translate(100, 160);
+      var ok = false; try { ok = SS.artPiece(c4, d, { sw: k, props: false, colors: cols }, 0, 0, 0); } catch (e) { ok = false; } c4.restore();
+      return ok ? c4.getImageData(0, 0, 200, 200).data : null;
+    };
+    var a = paint(null); if (!a) return (DOT[key] = null);
+    var alt = {}; alt[main] = farFrom(base); var b = paint(alt);
+    return (DOT[key] = b ? diffAvg(a, b) : null);
+  };
   // a head-and-shoulders crop of a Style figure for the people lists (creator.js, style.js): code figures crop at the code
   // head (x 13, its top at y 11); a PixelLab figure crops the same way round its own head picture
   SS.figCrop = function (img, who, sy) {

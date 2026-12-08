@@ -454,7 +454,24 @@
   };
 
   // ---------- input: taps ----------
-  function uiHit(p) { for (var i = G.hits.length - 1; i >= 0; i--) { var h = G.hits[i]; if (p.x >= h.x && p.x < h.x + h.w && p.y >= h.y && p.y < h.y + h.h) return h; } return null; }
+  // the button under a tap; one that misses every button (or lands only on a screen-wide catcher) goes to the nearest small
+  // button whose tap area, padded out to 32 x 32 screen px at today's scale, holds it (Job 8: small buttons and card rows
+  // are easy to hit on a phone, however small they draw)
+  function uiHit(p) {
+    var ex = null, i, h;
+    for (i = G.hits.length - 1; i >= 0; i--) { h = G.hits[i]; if (p.x >= h.x && p.x < h.x + h.w && p.y >= h.y && p.y < h.y + h.h) { ex = h; break; } }
+    if (ex && !ex.block && ex.w * ex.h < W0 * G.H / 4) return ex;
+    var r = cv.getBoundingClientRect(), m = Math.min(24, r.width ? 32 * W0 / r.width : 20), best = null, bd = 1e9;
+    for (i = G.hits.length - 1; i >= 0; i--) {
+      h = G.hits[i]; if (h.block || (h.w >= m && h.h >= m)) continue;
+      var px = Math.max(0, (m - h.w) / 2), py = Math.max(0, (m - h.h) / 2);
+      if (p.x < h.x - px || p.x >= h.x + h.w + px || p.y < h.y - py || p.y >= h.y + h.h + py) continue;
+      var dx = Math.max(h.x - p.x, 0, p.x - (h.x + h.w)), dy = Math.max(h.y - p.y, 0, p.y - (h.y + h.h)), dd = dx * dx + dy * dy;
+      if (dd < bd) { bd = dd; best = h; }
+    }
+    return best || ex;
+  }
+  SS.uiHit = uiHit;
   function onTap(p) {
     if (G.grabbed) { G.grabbed = false; if (G.hold) placeHold(); return; }   // held and let go without moving: it goes back down
     if (G.longPressed) { G.longPressed = false; return; }
