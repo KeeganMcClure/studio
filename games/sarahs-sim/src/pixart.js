@@ -907,11 +907,13 @@
     return out;
   }
   // why a row's art block can't draw in pictures for this view (or '' when it can): for the checks and the private build
-  SS.artRowMissing = function (art, face) {
+  // listed: ask the art list instead (drawn and switched on, decoded or not, and whatever ?art= says): who waits for their
+  // pictures (visitors.js, SS.figureReady) mustn't change with what happens to be decoded yet
+  SS.artRowMissing = function (art, face, listed) {
     if (!art || !art.body || !art.head) return 'no body or head';
     var view = face === 2 ? 'back' : face % 2 ? 'side' : 'front', miss = [];
-    artLayers(art, view).forEach(function (ly) { if (!A.has(ly.id, ly.v)) miss.push(ly.id + ' ' + ly.v); });
-    var fe = art.face && A.entry(art.face); if (art.face && !fe) miss.push(art.face);
+    artLayers(art, view).forEach(function (ly) { if (listed ? !A.list[ly.id] : !A.has(ly.id, ly.v)) miss.push(ly.id + ' ' + ly.v); });
+    var fe = art.face && (listed ? A.list[art.face] : A.entry(art.face)); if (art.face && !fe) miss.push(art.face);
     if (fe && fe.fits && fe.fits !== art.head) miss.push(art.face + ' fits ' + fe.fits + ', not ' + art.head);
     var hid = art.hair && art.hair.id; if (hid && (SS.ART_BROW_CLASH[art.head] || []).indexOf(hid) >= 0) miss.push(hid + ' covers the eyes on ' + art.head);
     return miss.join(', ');
