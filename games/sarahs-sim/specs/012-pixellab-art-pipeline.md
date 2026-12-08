@@ -140,6 +140,7 @@ If a recolored part looks flat or muddy against the code's 3 to 4 tone ramps (`S
 | **Hair shades** (16) and **highlights** | The hair layer has `hair` and `hi` parts; `hi` takes the highlight color, or the hair color when highlights are off. **Sarah's hair stays ginger**: the existing rule in code is untouched (bible, People) |
 | **Clothing colors and swatches** | Each clothing picture's parts match the parts `style.js` colors today (body, sleeves, trim, and so on) |
 | **Catalog cards, color dots, thumbnails, Storage, memory book, camera, favorites** | They already draw from the same piece and figure functions, so they show the new art in the right colors with no extra work |
+| **Style picker cards** (Keegan's pick B, Dec 7, 2026; `mockups/style-cards-picture-options-v1.png`) | When people are in pictures, a clothing card's icon is the piece's own front Style picture (`<piece>.<who>.style.front`), cropped to its drawn pixels, shrunk to fit the 26 × 22 icon spot keeping its shape (nearest pixel), recolored with the card's colors and cached. No new pictures. When people are code, the code icon stays |
 
 **Caching:** a recolored picture is made once per combination and kept. For pieces, keep using `SS.pieceSprite` and its key from `SS.spriteKey` (it already includes swatch, colors, patterns, props, turn, lit and animation state), so nothing is recolored every frame.
 
