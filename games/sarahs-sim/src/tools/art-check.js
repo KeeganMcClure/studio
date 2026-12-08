@@ -20,7 +20,7 @@ const { artFiles, readList } = require('./art-files.js');
 const ROOT = path.join(__dirname, '..');
 const ART = path.join(ROOT, '..', 'assets', 'pixellab');
 const url = 'file://' + path.join(ROOT, 'dist', 'index.html');
-const KINDS = ['piece', 'prop', 'texture', 'door', 'window', 'stair', 'body', 'head', 'hair', 'cloth', 'pose', 'cat', 'cat-extra', 'figure', 'face-box', 'plant', 'scene', 'minigame'];   // minigame: the cooking pictures (Dec 6), drawn as delivered
+const KINDS = ['piece', 'prop', 'texture', 'door', 'window', 'stair', 'body', 'head', 'hair', 'cloth', 'pose', 'face', 'cat', 'cat-extra', 'figure', 'face-box', 'plant', 'scene', 'minigame'];   // minigame: the cooking pictures (Dec 6), drawn as delivered
 
 let failed = 0;
 const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${name}`); bad.forEach(p => console.log('     - ' + p)); failed += bad.length; };
@@ -208,6 +208,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
           case 'window': return /^window-/.test(id);
           case 'stair': return /^stairs-/.test(id);
           case 'face-box': return /-face$/.test(id);
+          case 'face': return !!(e.fits && A.list[e.fits] && A.list[e.fits].kind === 'head');   // a drawn face over the head it fits (Job 6)
           case 'cat': return /^(louie|ralph)-/.test(id);
           default: return true;
         }
@@ -217,6 +218,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         if (e.kind === 'cloth') return /^under-/.test(id) ? ['underlayer'] : SS.partsOf(SS.clothById(id));   // the underlayer keeps its own grey
         if (e.kind === 'body' || e.kind === 'head') return ['skin', 'hair', 'beard'];   // Keegan's chest and arm hair; a bearded head's beard
         if (e.kind === 'hair') return ['hair', 'hi'];
+        if (e.kind === 'face') return ['skin'];
         if (e.kind === 'texture') return ['base', 'paint', 'main', 'light', 'stripe', 'dark', 'low', 'second', 'dot', 'floor'];
         return null;   // props, doors, windows, cats, figures, scenes: any names (drawn as delivered unless the game colors them)
       };
@@ -226,7 +228,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         const ok = partsFor(id, e);
         const sole = e.kind === 'cloth' && SS.artSolePart && SS.artSolePart(id, SS.clothById(id));   // one paintable part under its own name: the main part's color (pixart.js)
         if (ok) Object.values(e.parts || {}).forEach(p => { if (p !== 'fixed' && ok.indexOf(p) < 0 && !(sole && sole[0] === p)) out.list.push(id + ': part "' + p + '" is not one the game uses for it (' + ok.join(', ') + ')'); });
-        A.keys(id, e, /^(body|head|hair|cloth|pose)$/.test(e.kind) ? ['style'] : null).map(k => k.slice(id.length + 1)).forEach(v => {
+        A.keys(id, e, /^(body|head|face|hair|cloth|pose)$/.test(e.kind) ? ['style'] : null).map(k => k.slice(id.length + 1)).forEach(v => {
           if (!A.img[id + '.' + v]) { out.list.push(id + ': ' + v + ' did not decode'); return; }
           const pm = A.img[id + '.' + v + '.parts']; if (!pm) return;
           const im = A.img[id + '.' + v];
@@ -254,6 +256,8 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         // on each body it lists (clothes), or its own body (bodies, heads, hair drawn once)
         (e.bodies && e.bodies.length ? e.bodies.map(b => b + '.') : ['']).forEach(bp => ['style', 'map'].forEach(size => ['front', 'back', 'side'].forEach(view => {
           if (size === 'map' && view === 'side') return;
+          // a body with no map pictures (the tattoo-sleeves man body, #483) is for real people, who only show at Style size
+          if (size === 'map' && e.kind === 'body' && !e.map) { if (view === 'front') out.info.push(id + ': Style size only (no map pictures), for real people'); return; }
           const v = bp + size + '.' + view;
           if (!A.has(id, v)) { out.people.push(id + ': no ' + v + ' picture'); return; }
           if (bp && !A.has('body-' + bp.slice(0, -1), size + '.' + view)) out.info.push(id + ': the ' + bp.slice(0, -1) + ' body has no ' + size + '.' + view + ' picture yet');
@@ -481,6 +485,45 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report(`memory (Job 2): lazy loading, every cache under its pixel limit through the home, catalog, Style, cooking and the street`, bad.concat(errors));
     console.log(`     (boot: ${boot.decoded} of ${boot.listed} pictures decoded before the title, in ${boot.ms} ms; page ready in ${boot.page} ms. After the walk: ${mem.decoded} decoded)`);
     console.log(`     (caches at their peak, million pixels: ` + Object.keys(mem.caches).map(n => `${n} ${(mem.caches[n].peak / 1e6).toFixed(1)} of ${(mem.caches[n].limit / 1e6).toFixed(0)} (${mem.caches[n].evicted} let go)`).join('; ') + `; all together ${(mem.peak / 1e6).toFixed(1)}, about ${Math.round(mem.peak * 4 / 1048576)} MB)`);
+    await ctx.close();
+  }
+  // ---------- 4h. real people in pictures (Job 6, Dec 8): the example row, drawn faces, beards, the sleeves body, kids ----------
+  {
+    const { ctx, page, errors } = await open('');
+    const r = await page.evaluate(async () => {
+      await (window.StudioArt && StudioArt.ready);
+      const out = [], info = [], A = StudioArt;
+      // every drawn face is listed, fits a head, and has front and side pictures
+      const faces = A.ids('face'); if (faces.length < 13) out.push('only ' + faces.length + ' drawn faces are in the art list, not 13');
+      faces.forEach(id => { const e = A.entry(id); if (!A.has(e.fits, 'style.front')) out.push(id + ' fits ' + e.fits + ', which has no picture'); ['front', 'side'].forEach(v => { if (!A.has(id, 'style.' + v)) out.push(id + ' has no style.' + v + ' picture'); }); });
+      // the example row (private.example.js) draws in pictures, front, side and back, and its hall figure and knock face too
+      const row = SS.realPeople().find(p => p.art), V = row && SS.VISITORS['rp-' + row.id];
+      if (!row) out.push('no example row with an art block'); else {
+        [0, 1, 2].forEach(f => { const m = SS.artRowMissing(row.art, f); if (m) out.push('the example row can\'t draw in pictures (' + ['front', 'side', 'back'][f] + '): ' + m); });
+        const fig = SS.visitorFigure(V, 0); if (!fig || fig.width !== SS.ART_FIG_SIZE[0]) out.push('the example row\'s hall figure is not its picture figure');
+        // the drawn face, not the code face: the head with and without the face layer differ, and its tint follows the hair
+        const noFace = Object.assign({}, row.art, { face: null }), a = SS.artRowFigure(row.art, 0, row.look), b = SS.artRowFigure(noFace, 0, row.look);
+        if (a && b && a.toDataURL() === b.toDataURL()) out.push('the drawn face changes nothing on the head');
+        const tint2 = Object.assign({}, row.art, { hair: Object.assign({}, row.art.hair, { tint: '#d97b4e' }) }), c2 = SS.artRowFigure(tint2, 0, row.look);
+        if (a && c2 && a.toDataURL() === c2.toDataURL()) out.push('the hair tint does not change the hair');
+        const c3 = document.createElement('canvas'); c3.width = 30; c3.height = 30; if (!SS.drawFigureFace(c3.getContext('2d'), 'rp-' + row.id, 0, 0, 30, 0)) out.push('the knock face did not draw');
+      }
+      // a bearded head's beard takes the beard tint; a face on the wrong head and a hair over the brow stay code
+      const man = { body: 'man', skin: 1, head: 'head-big-grin-beard', hair: { id: 'crop', tint: '#2f2a2c' }, beardTint: '#5a3b2b', clothes: { top: { id: 'black-polo', sw: 0 }, bottom: { id: 'khaki-chinos', sw: 0 }, shoes: { id: 'sneakers', sw: 0 } } };
+      const m1 = SS.artRowFigure(man, 0), m2 = SS.artRowFigure(Object.assign({}, man, { beardTint: '#e9e5e8' }), 0);
+      if (!m1) out.push('a bearded head row does not draw: ' + SS.artRowMissing(man, 0)); else if (m2 && m1.toDataURL() === m2.toDataURL()) out.push('a bearded head\'s beard does not take the beard tint');
+      if (!SS.artRowMissing(Object.assign({}, man, { head: 'head-round-w', face: 'face-big-grin' }), 0)) out.push('a face on a head it was not drawn for is allowed');
+      if (!SS.artRowMissing({ body: 'sarah', head: 'head-wide-w', hair: { id: 'twists' }, clothes: {} }, 0)) out.push('twists over the brow on the wide head are allowed');
+      // the sleeves body wears the man's clothes; a kid draws with a code cap of hair in their tint
+      if (SS.artRowMissing(Object.assign({}, man, { body: 'man-sleeves' }), 0)) out.push('the tattoo-sleeves body can\'t wear the man\'s clothes: ' + SS.artRowMissing(Object.assign({}, man, { body: 'man-sleeves' }), 0));
+      const kid = { body: 'kid-g', skin: 8, head: 'head-round-kid-g', face: 'face-kid-girl', hair: { cap: true, tint: '#2f2a2c' }, clothes: { top: { id: 'kid-tee', sw: 0 }, bottom: { id: 'kid-jeans', sw: 0 }, shoes: { id: 'kid-sneakers', sw: 0 } } };
+      const k1 = SS.artRowFigure(kid, 0), k2 = SS.artRowFigure(Object.assign({}, kid, { hair: { cap: true, tint: '#e9e5e8' } }), 0);
+      if (!k1) out.push('a kid row does not draw: ' + SS.artRowMissing(kid, 0)); else if (k2 && k1.toDataURL() === k2.toDataURL()) out.push('a kid\'s hair cap does not take the hair tint');
+      // with a layer missing, the code look plays
+      if (SS.artRowFigure(Object.assign({}, row.art, { head: 'head-nobody' }), 0)) out.push('a row with a missing picture still draws in pictures');
+      return { out, info };
+    });
+    report('real people (Job 6): the example row in pictures, drawn faces on their heads, beards, the sleeves body, kids, code when a picture is missing', r.out.concat(errors));
     await ctx.close();
   }
   // ---------- 4g. the cats (Job 4, Dec 8): both party-hat colors, feet on the floor, and what they still need to switch on ----------

@@ -26,7 +26,8 @@ const ALIAS = {
   // hairstyles the art thread named in words (Keegan, Dec 6)
   'two-braids': 'braids', 'high-bun': 'bun', 'wavy-bob': 'wavybob', 'space-buns': 'spacebuns', 'half-up': 'halfup', 'top-knot': 'topknot', 'curls-headband': 'headband',
   // the photo people (#444): the plain man body, and photo hair that is also a game hairstyle for everyone (Keegan, Dec 6)
-  'man-body': 'body-man', 'short-dark-neat': 'crop', 'long-brown-highlights': 'straight', 'auburn-pixie': 'pixie', 'short-brown-tousled': 'shag',
+  // and the man body with arm tattoo sleeves (#483; Job 6)
+  'man-body': 'body-man', 'man-body-sleeves': 'body-man-sleeves', 'short-dark-neat': 'crop', 'long-brown-highlights': 'straight', 'auburn-pixie': 'pixie', 'short-brown-tousled': 'shag',
   'dark-swept-back': 'sidepart', 'white-short-curls': 'curlytop', 'long-blonde-waves': 'waves'
 };
 function gameId(id, e) { return ALIAS[id] || (/^home-/.test(id) && (!e || e.kind === 'scene') ? 'street-' + id.slice(5) : id); }
@@ -40,7 +41,7 @@ function readList(file) {
   Object.keys(raw).forEach(id => { const g = gameId(id, raw[id]); if (g !== id && !out[g]) out[g] = Object.assign({}, raw[id], { file: raw[id].file || id, delivered: id }); });
   return out;
 }
-const PEOPLE = ['body', 'head', 'hair', 'cloth', 'pose'];
+const PEOPLE = ['body', 'head', 'face', 'hair', 'cloth', 'pose'];   // face: a drawn face over the head it fits (Job 6)
 function artFiles(id, e) {
   const fid = e.file || id, out = [];
   const sizes = PEOPLE.indexOf(e.kind) >= 0 ? (e.sizes || ['style']) : [null];

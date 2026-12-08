@@ -1,6 +1,7 @@
 // Sarah's Sim: real friends and family, and people she makes, as visitors (spec 008, part D).
 // Real people are rows in the private data (SS_PRIVATE.people; the repo only has placeholders, spec 007 Privacy):
 //   { id, name, rel, look, outfit, pool: [chat lines], gift }   look and outfit in the Creator's shape (spec 003)
+//   art: an optional block of picture layers (Job 6; pixart.js, SS.artRowFigure): drawn in pictures when every layer has one
 // They visit in Life like anyone else: a knock, a short chat from their own pool and a small gig. A row can also carry a
 // four-visit story and a set (Keegan, Dec 6; spec 008 part D, A real friend's story):
 //   story: [4 x { lines, ask, gig: { ask, where, w, d, floor, paper, likes } }], set: 'curio', thanks: 'the thank-you line'
@@ -19,7 +20,8 @@
   ];
   SS.realPeople = function () { var pv = window.SS_PRIVATE || {}; return (pv.people || []).filter(function (p) { return p && p.id && p.name; }); };
   // a visitor drawn from a Creator look: their Style figure (style.js)
-  function figureFor(V, t) { var H = (SS.HAIR_SHADES || [])[V.outfit && V.outfit.shade || 0] || SS.HAIR_SHADES[0]; return SS.figureRaw(V.look, V.outfit, H, 0, t || 0); }
+  // a real person whose row has an art block (Job 6) draws as a picture figure when every layer has a picture (pixart.js)
+  function figureFor(V, t) { var pic = V.art && SS.artRowFigure && SS.artRowFigure(V.art, 0, V.look); if (pic) return pic; var H = (SS.HAIR_SHADES || [])[V.outfit && V.outfit.shade || 0] || SS.HAIR_SHADES[0]; return SS.figureRaw(V.look, V.outfit, H, 0, t || 0); }
   SS.visitorFigure = figureFor;
   function register(key, V) {
     SS.VISITORS[key] = V;
@@ -44,7 +46,7 @@
   // real people from the private data, once, at load
   SS.realPeople().forEach(function (p) {
     var key = 'rp-' + p.id, story = storyOf(p, key);
-    register(key, { name: p.name.toUpperCase(), rel: p.rel || 'A friend', short: p.name.charAt(0) + p.name.slice(1).toLowerCase(), real: true, story: story, storyFriend: story.length > 0, they: true, pool: (p.pool && p.pool.length ? p.pool : GENERAL_POOL).slice(), gift: p.gift || null, look: p.look || { face: 'oval', eyes: 'round', skin: 2 }, outfit: p.outfit || { hair: 'straight', shade: 0, top: { id: 'plain-tee', sw: 2 }, bottom: { id: 'straight-jeans', sw: 0 } } });
+    register(key, { name: p.name.toUpperCase(), rel: p.rel || 'A friend', short: p.name.charAt(0) + p.name.slice(1).toLowerCase(), real: true, story: story, storyFriend: story.length > 0, they: true, pool: (p.pool && p.pool.length ? p.pool : GENERAL_POOL).slice(), gift: p.gift || null, art: p.art || null, look: p.look || { face: 'oval', eyes: 'round', skin: 2 }, outfit: p.outfit || { hair: 'straight', shade: 0, top: { id: 'plain-tee', sw: 2 }, bottom: { id: 'straight-jeans', sw: 0 } } });
   });
   // people she made who live in a home she built: refreshed from the save when visits are decided
   SS.madeVisitors = function (G) {
@@ -70,9 +72,10 @@
   };
   SS.drawFigureFace = function (c, key, x, y, sz, t) {
     var V = SS.VISITORS[key]; if (!V || !V.look) return false;
-    var img = figureFor(V, t), cw = Math.min(img.width, 30), ch = cw;
+    var img = figureFor(V, t), cw = Math.min(img.width, 30), ch = cw, cx = Math.round((img.width - cw) / 2), cy = 2;
+    if (V.art && img.width === SS.ART_FIG_SIZE[0] && SS.artHeadBox) { var hb = SS.artHeadBox(V.art.head, 'style.front'); cw = ch = Math.max(30, hb[2] - hb[0] + 8); cx = Math.round((hb[0] + hb[2] - cw) / 2); cy = hb[1] - 3; }   // a picture figure: round its own head
     c.fillStyle = '#e6efdf'; c.fillRect(x, y, sz, sz); c.imageSmoothingEnabled = false;
-    c.drawImage(img, Math.round((img.width - cw) / 2), 2, cw, ch, x, y, sz, sz);
+    c.drawImage(img, cx, cy, cw, ch, x, y, sz, sz);
     c.strokeStyle = SS.P.rose; c.strokeRect(x + .5, y + .5, sz - 1, sz - 1); return true;
   };
 })();

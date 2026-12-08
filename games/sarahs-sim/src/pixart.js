@@ -84,6 +84,10 @@
   SS.ART_PEOPLE_WAIT = ['sage-bucket-hat'];
   SS.ART_PEOPLE = SS.ART_PEOPLE.filter(function (id) { return SS.ART_PEOPLE_WAIT.indexOf(id) < 0; });
   SS.ART_ON = SS.ART_ON.concat(SS.ART_PEOPLE);
+  // Job 6 (Dec 8): the layers real people can be drawn from (an art block on their private row, people.js): every body, head,
+  // drawn face, hairstyle and beard. Only real people with an art block and Sarah and Keegan draw from pictures; made people
+  // stay code until Job 7
+  (function () { var L = (window.SS_ART && window.SS_ART.list) || {}; Object.keys(L).forEach(function (id) { if (/^(body|head|face|hair)$/.test(L[id].kind) && SS.ART_ON.indexOf(id) < 0) SS.ART_ON.push(id); }); })();
   // ?art=+rose,planks adds those ids to the list, to look at one batch before it goes on
   var q = typeof location !== 'undefined' ? location.search : '', preview = /[?&]art=all\b/.test(q), plus = (q.match(/[?&]art=\+([^&]*)/) || [])[1];
   // Job 2 (Dec 8, iPhone memory): only the title's and the first-open gift's pictures decode before the title shows; the rest
@@ -510,8 +514,8 @@
   // photo hair drawn on the other body's head (drawnOn: man or woman, #444) moves onto this one: the man's head sits higher
   // than Sarah's by these, at Style size (Keegan, Dec 6); the map figure is about a quarter the size, so a quarter of it, rounded
   var MAN_TO_WOMAN = { style: { front: [2, 16], side: [0, 17], back: [0, 9] }, map: { front: [0, 4], side: [0, 4], back: [0, 2] } };
-  function hairOffset(id, who, size, view) {
-    var e = A.entry(id), on = e && e.drawnOn, body = who === 'sarah' ? 'woman' : 'man'; if (!on || on === body) return [0, 0];
+  function hairOffset(id, who, size, view, gender) {
+    var e = A.entry(id), on = e && e.drawnOn, body = gender || (who === 'sarah' ? 'woman' : 'man'); if (!on || on === body) return [0, 0];
     var o = (MAN_TO_WOMAN[size] || {})[String(view).split('.')[0]] || [0, 0];
     return on === 'man' ? o : [-o[0], -o[1]];
   }
@@ -740,6 +744,109 @@
     var st = SS.artPersonStack(who, o, L, H, 'style', face === 2 ? 'back' : face % 2 ? 'side' : 'front', false);
     return st ? st.cv : null;
   };
+
+  // ---------- real people in pictures (Job 6, Dec 8; PRs #482, #483) ----------
+  // A real person's private row can carry an art block naming their picture layers (people.js):
+  //   art: { body: 'sarah' | 'man' | 'man-sleeves' | 'slim-w' | 'kid-g' ..., skin: '#hex' (or a SS.SKINS index),
+  //          head: 'head-round-w', face: 'face-bright-smile', hair: { id: 'pixie', tint: '#4a3a30', hi: '#9a9a9a' } or { cap: true, tint },
+  //          beard: 'beard-short-round', beardTint: '#hex', clothes: { top: { id, sw } or { id, colors: { part: '#hex' } }, ... } }
+  // Clothes are wardrobe ids in the outfit's shape; glasses, hoops and the claw clip in clothes stay code extras, as on Sarah.
+  // When every layer has a Style picture for that view, they draw as a picture figure; otherwise their code look plays.
+  // A face draws over the head it was drawn for (its fits field) in the face slot, instead of the code face; a back view has
+  // none. At map size they stay code (the drawn features vanish when shrunk; real people only show at Style size today).
+  // Kids: there are no kid hairstyles yet, so a kid's hair is a short cap in code (hair: { cap: true, tint }): the top of
+  // their own head picture down to the brow, in the hair color, with a lighter row for shine.
+  var CLOTHES_ON = { sarah: 'sarah', man: 'keegan', 'man-sleeves': 'keegan' };   // the man body wears every keegan-body cloth (#444)
+  function artGender(b) { return /^(sarah|.*-w|.*-g)$/.test(b) ? 'woman' : 'man'; }
+  // hair that falls over the eyes on a head (Job 6 item 4: twists and Sarah's curls on the wide woman's head): that
+  // combination isn't offered in pictures, so the person keeps their code look
+  SS.ART_BROW_CLASH = { 'head-wide-w': ['twists', 'sarah-curls'] };
+  function hex2rgb(h) { var n = parseInt(String(h).slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
+  function lighter(h, k) { var c = hex2rgb(h); return '#' + c.map(function (v) { v = Math.round(v + (255 - v) * k); return (v < 16 ? '0' : '') + v.toString(16); }).join(''); }
+  function artLayers(art, view) {
+    var v = 'style.' + view, cb = CLOTHES_ON[art.body] || art.body, o = art.clothes || {}, out = [{ slot: 'body', id: 'body-' + art.body, v: v }];
+    SS.WEAR_SLOTS.forEach(function (k) { if (SS.CODE_EXTRAS.indexOf(k) >= 0 || !o[k] || !o[k].id) return; out.push({ slot: k, id: o[k].id, v: cb + '.' + v }); });
+    if (!o.dress && !o.top) out.push({ slot: 'under', id: 'under-top', v: cb + '.' + v });
+    if (!o.dress && !o.bottom) out.push({ slot: 'under', id: 'under-bottom', v: cb + '.' + v });
+    out.push({ slot: 'head', id: art.head, v: v });
+    if (art.face && view !== 'back') out.push({ slot: 'face', id: art.face, v: v });
+    var h = art.hair || {}; if (h.id && h.id !== 'bald') out.push({ slot: 'hair', id: h.id, v: v });
+    if (art.beard) out.push({ slot: 'beard', id: art.beard, v: v });
+    return out;
+  }
+  // why a row's art block can't draw in pictures for this view (or '' when it can): for the checks and the private build
+  SS.artRowMissing = function (art, face) {
+    if (!art || !art.body || !art.head) return 'no body or head';
+    var view = face === 2 ? 'back' : face % 2 ? 'side' : 'front', miss = [];
+    artLayers(art, view).forEach(function (ly) { if (!A.has(ly.id, ly.v)) miss.push(ly.id + ' ' + ly.v); });
+    var fe = art.face && A.entry(art.face); if (art.face && !fe) miss.push(art.face);
+    if (fe && fe.fits && fe.fits !== art.head) miss.push(art.face + ' fits ' + fe.fits + ', not ' + art.head);
+    var hid = art.hair && art.hair.id; if (hid && (SS.ART_BROW_CLASH[art.head] || []).indexOf(hid) >= 0) miss.push(hid + ' covers the eyes on ' + art.head);
+    return miss.join(', ');
+  };
+  var ROWFIG = {};
+  // look: the row's code look (the Creator's shape), which the code extras are drawn from
+  SS.artRowFigure = function (art, face, look) {
+    if (!A.any() || SS.artRowMissing(art, face)) return null;
+    var view = face === 2 ? 'back' : face % 2 ? 'side' : 'front', k = JSON.stringify(art) + '|' + view + '|' + JSON.stringify(look || null) + '|' + A.version;
+    if (ROWFIG[k]) return ROWFIG[k];
+    var skin = typeof art.skin === 'number' ? SS.SKINS[art.skin][1] : art.skin || SS.SKINS[2][1];
+    var h = art.hair || {}, tint = h.tint || '#5e4030', H = [h.hi || lighter(tint, .25), tint], L = { skin: [null, skin], hi: h.hi || null };
+    var o = art.clothes || {}, gender = artGender(art.body), bid = 'body-' + art.body, an = A.anchor(bid, 'style.' + view), bs = A.size(bid, 'style.' + view);
+    var cv = document.createElement('canvas'); cv.width = bs[0]; cv.height = bs[1]; var c = cv.getContext('2d');
+    var hb = 'style.' + view + '.behind';
+    if (view === 'front' && h.id && A.has(h.id, hb)) A.draw(c, h.id, hb, an[0], an[1], { colors: personColors('hair', o, L, H) });
+    artLayers(art, view).sort(function (a, b) { return ORDER.indexOf(a.slot) - ORDER.indexOf(b.slot); }).forEach(function (ly) {
+      if (ly.slot === 'hair' && hatHides(o, ly.v)) return;
+      var pp = personPatterns(ly.slot, o) || {}, cols;
+      if (ly.slot === 'body' || ly.slot === 'face') cols = { skin: skin };
+      else if (ly.slot === 'head') cols = { skin: skin, beard: art.beardTint || tint, hair: tint };
+      else if (ly.slot === 'beard') cols = { hair: art.beardTint || tint, hi: art.beardTint || H[0] };
+      else cols = personColors(ly.slot, o, L, H);
+      var off = ly.slot === 'hair' ? hairOffset(ly.id, null, 'style', view, gender) : [0, 0];
+      A.draw(c, ly.id, ly.v, an[0] + off[0], an[1] + off[1], { colors: cols, patterns: pp.patterns, patternKey: pp.patternKey });
+      if (ly.slot === 'head' && h.cap) hairCap(c, art, view, an, tint);
+    });
+    // the code extras (glasses, hoops, the claw clip) at the face point of the body they're nearest
+    var ex = SS.CODE_EXTRAS.some(function (k2) { return o[k2]; }), at = FACE_AT[gender === 'woman' ? 'sarah' : 'keegan'][view === 'side' ? 'side' : 'front'];
+    if (ex && SS.codeFace && view !== 'back') {
+      var raw = look || {}, CL = {}; for (var lk in raw) CL[lk] = raw[lk];
+      CL.skin = SS.SKINS[raw.skin || 0]; CL.eye = SS.EYE_COLORS[raw.eye || 0]; CL.lip = raw.lip !== undefined ? SS.LIP_COLORS[raw.lip] : null;
+      c.drawImage(SS.codeFace(CL, o, H, view === 'side' ? 1 : 0, 'extras'), at[0], at[1]);
+    }
+    if (Object.keys(ROWFIG).length > 40) ROWFIG = {};
+    return (ROWFIG[k] = cv);
+  };
+  // a kid's short cap of hair: the head picture's own pixels from its top down to the brow (the face picture's first drawn
+  // feature row, less 2; a third of the head without a face), recolored to the hair, outline kept dark
+  function hairCap(c, art, view, an, tint) {
+    var b = headBoxId(art.head, 'style.' + view), brow = b[1] + Math.round((b[3] - b[1]) / 3);
+    if (art.face && view !== 'back') { var fb = featureTop(art.face, 'style.' + view); if (fb !== null) brow = fb - 2; }
+    if (view === 'back') brow = b[1] + Math.round((b[3] - b[1]) * .7);
+    var x0 = an[0] - A.anchor(art.head, 'style.' + view)[0], y0 = an[1] - A.anchor(art.head, 'style.' + view)[1];
+    var d = c.getImageData(x0 + b[0], y0 + b[1], b[2] - b[0] + 1, Math.max(1, brow - b[1])), px = d.data, w = d.width, hc = hex2rgb(tint), hl = hex2rgb(lighter(tint, .3));
+    for (var i = 0; i < px.length; i += 4) {
+      if (px[i + 3] < 128 || px[i] + px[i + 1] + px[i + 2] < 150) continue;   // see-through, or the dark outline
+      var row = Math.floor(i / 4 / w), cc = row === 1 ? hl : hc; px[i] = cc[0]; px[i + 1] = cc[1]; px[i + 2] = cc[2];
+    }
+    c.putImageData(d, x0 + b[0], y0 + b[1]);
+  }
+  var BOXI = {};
+  function headBoxId(id, v) {
+    var k = id + v + A.version; if (BOXI[k]) return BOXI[k];
+    var sz = A.size(id, v), an = A.anchor(id, v), cv = document.createElement('canvas'); cv.width = sz[0]; cv.height = sz[1];
+    var c = cv.getContext('2d'); A.draw(c, id, v, an[0], an[1], {});
+    var d = c.getImageData(0, 0, sz[0], sz[1]).data, x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
+    for (var i = 0; i < d.length; i += 4) if (d[i + 3] > 128) { var x = (i / 4) % sz[0], y = Math.floor(i / 4 / sz[0]); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    return (BOXI[k] = [x0, y0, x1, y1]);
+  }
+  SS.artHeadBox = headBoxId;
+  function featureTop(id, v) {   // the first row with a dark drawn pixel (brows, eyes) in a face picture
+    var sz = A.size(id, v), an = A.anchor(id, v); if (!sz) return null; var cv = document.createElement('canvas'); cv.width = sz[0]; cv.height = sz[1];
+    var c = cv.getContext('2d'); A.draw(c, id, v, an[0], an[1], {}); var d = c.getImageData(0, 0, sz[0], sz[1]).data;
+    for (var i = 0; i < d.length; i += 4) if (d[i + 3] > 128 && d[i] + d[i + 1] + d[i + 2] < 300) return Math.floor(i / 4 / sz[0]);
+    return null;
+  }
 
   // ---------- cats, neighbors, the street, the title ----------
   // a cat pose picture (Louie and Ralph), as the art thread delivered them: each game pose has its own picture and view, and
