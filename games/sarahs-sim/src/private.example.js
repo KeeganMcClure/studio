@@ -99,6 +99,30 @@ window.SS_PRIVATE = {
           gig: { ask: 'Placeholder gig 3', where: 'Their place', w: 4, d: 4, floor: 'planks', paper: 'honey', likes: ['plants', 'warm'] } },
         { lines: ['Placeholder visit 4, line one.', 'Placeholder visit 4, line two.'], ask: ['A placeholder ask for the big room?'],
           gig: { ask: 'Placeholder big room', where: 'Their place across town', w: 7, d: 6, floor: 'planks', paper: 'cream', likes: ['seating', 'table', 'lights'] } }
+      ] },
+    // a group (spec 008 part D, Group visits and more stories): members names 2 to 4 grown-up rows, who knock as one visit with
+    // one chat and one gig; each pool or story line says who's talking ({ who: '<member id>', line }). Now and then one grown-up
+    // comes alone with their own pool. A kid row (kid: true, groups: [group ids]) never knocks alone: it tags along with one of
+    // its groups at random. day: the day of Life the group's story starts. PLACEHOLDER: two dummy grown-ups and a dummy child,
+    // with a dummy four-visit story and the Kitchen set, so the checks can play a group knock and a group story.
+    { id: 'grown-up-a', name: 'Grown-up A', rel: 'A placeholder grown-up', look: { face: 'round', eyes: 'round', eye: 3, nose: 'button', lips: 'smile', lip: 1, build: 'slim', skin: 5 },
+      outfit: { hair: 'straight', shade: 2, top: { id: 'plain-tee', sw: 1 }, bottom: { id: 'straight-jeans', sw: 0 } }, pool: ['A placeholder line from grown-up A.', 'Another line from grown-up A.'] },
+    { id: 'grown-up-b', name: 'Grown-up B', rel: 'A placeholder grown-up', look: { face: 'square', eyes: 'almond', eye: 1, nose: 'button', lips: 'smile', lip: 0, build: 'sturdy', skin: 7, gender: 'man' },
+      outfit: { hair: 'crop', shade: 0, top: { id: 'plain-tee', sw: 2 }, bottom: { id: 'straight-jeans', sw: 1 } }, pool: ['A placeholder line from grown-up B.', 'Another line from grown-up B.'] },
+    { id: 'little-one', name: 'Little one', rel: 'A placeholder kid', kid: true, groups: ['placeholder-family'], look: { face: 'round', eyes: 'round', eye: 2, nose: 'button', lips: 'smile', lip: 2, build: 'slim', skin: 6, age: 'kid' },
+      outfit: { hair: 'curls', shade: 1, top: { id: 'plain-tee', sw: 3 }, bottom: { id: 'soft-joggers', sw: 0 } }, pool: ['A placeholder kid line.'] },
+    { id: 'placeholder-family', name: 'The placeholders', rel: 'A placeholder family', members: ['grown-up-a', 'grown-up-b'], day: 3,
+      pool: [{ who: 'grown-up-a', line: 'A placeholder group line.' }, { who: 'grown-up-b', line: 'A placeholder reply.' }, { who: 'little-one', line: 'A placeholder kid line.' }, { who: 'grown-up-a', line: 'One more placeholder line.' }],
+      set: 'kitchen', thanks: 'A placeholder thank-you from the group.',
+      story: [
+        { lines: [{ who: 'grown-up-a', line: 'Placeholder group visit 1.' }, { who: 'grown-up-b', line: 'Placeholder reply 1.' }], ask: [{ who: 'grown-up-a', line: 'A placeholder ask for gig 1?' }],
+          gig: { ask: 'Placeholder group gig 1', where: 'Their place', w: 4, d: 3, floor: 'planks', paper: 'cream', likes: ['table', 'lights'] } },
+        { lines: [{ who: 'grown-up-b', line: 'Placeholder group visit 2.' }, { who: 'grown-up-a', line: 'Placeholder reply 2.' }], ask: [{ who: 'grown-up-b', line: 'A placeholder ask for gig 2?' }],
+          gig: { ask: 'Placeholder group gig 2', where: 'Their place', w: 4, d: 3, floor: 'planks', paper: 'sage', likes: ['plants', 'warm'] } },
+        { lines: [{ who: 'grown-up-a', line: 'Placeholder group visit 3.' }, { who: 'grown-up-b', line: 'Placeholder reply 3.' }], ask: [{ who: 'grown-up-a', line: 'A placeholder ask for gig 3?' }],
+          gig: { ask: 'Placeholder group gig 3', where: 'Their place', w: 4, d: 4, floor: 'planks', paper: 'honey', likes: ['seating', 'books'] } },
+        { lines: [{ who: 'grown-up-b', line: 'Placeholder group visit 4.' }, { who: 'grown-up-a', line: 'Placeholder reply 4.' }], ask: [{ who: 'grown-up-b', line: 'A placeholder ask for the big room?' }],
+          gig: { ask: 'Placeholder big family room', where: 'Their place across town', w: 7, d: 6, floor: 'planks', paper: 'cream', likes: ['seating', 'table', 'lights'] } }
       ] }
   ]
 };

@@ -2,6 +2,44 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 8, 2026: Group visits and six more stories (Dev prompt Dec 8 groups, Job 1)
+
+### What was built
+
+- **Group knocks.** A private row with `members` (2 to 4 grown-up rows) is a group. It knocks as one visit, and the knock bubble shows every face. The card says "… ARE AT THE DOOR". The group shares one chat and gives one gig. In the front hall they stand side by side.
+- **Who's talking.** A group's pool and story lines can be `{ who, line }`. Each speaker's lines start on a fresh pair, and the name tab above the chat shows whoever is talking. The hearts are the group's.
+- **Mostly together.** On a simple visit, 1 visit in 4, one grown-up from the group comes alone with their own pool (Claude default from the spec). That visit counts as the group's visit for the day. A story visit is always the whole group.
+- **Kids.** A row with `kid: true` and `groups: [...]` never knocks alone. On each visit by one of its groups it tags along at random, 1 in 2 (Claude default). A group's grown-ups and kids never drop by on their own.
+- **Stories.** Any row, single or group, can carry a four-visit story and a set. It plays by the first story friend's rules: 250 coins a gig in Life, the signature piece at visit 2, the rest of the set at visit 4 with the thank-you, then simple visits.
+- **Start days.** A row's `day: n` is the day of Life its story starts. With no day, it's day 8, the first story friend's, and that one still waits until all four neighbors have met her. The neighbors now come on days 1, 2, 4 and 6 at the soonest, still in turn. Simple visitors (real people and people she made) start on day 3. One story visit a day, shared by everyone.
+- **Six new sets** (new file `stories.js`), each a signature piece and three recolors:
+  - Kitchen: a big kitchen clock (new) · mug shelf · gingham café table · hanging planter
+  - Sleepover: a toddler bed with a star quilt (new) · toy chest · night light lamp · starry round rug
+  - Jam den: a lava lamp whose blobs rise and fall slowly (new) · jam den cushions · jam den record player · tapestry
+  - Pride: a pride flag on an iron wall bracket, rippling (new) · velvet loveseat · silver mirror · pastel rug
+  - Little family: a baby swing that rocks gently (new) · glider chair · blanket basket · soft round rug
+  - Family Christmas: the family Christmas tree (Job 3) · family stockings · long holiday table · plaid rug
+- **Recolors.** Each recolor is its own catalog row with its own id, name, set and colors. It draws as its closest existing piece: in code with that piece's drawing, and in pictures with that piece's picture, recolored by the part map (spec 012, part C). The engine's new `StudioArt.alias` lets a second id use an existing picture. The pieces each one copies:
+  - mug shelf ← open shelves; gingham café table ← bistro table; hanging planter ← hanging plant
+  - toy chest ← costume trunk; night light lamp ← mushroom lamp; starry round rug ← round rug
+  - jam den cushions ← floor cushions; jam den record player ← record player; tapestry ← macramé hanging
+  - velvet loveseat ← loveseat; silver mirror ← mirror; pastel rug ← wool rug
+  - glider chair ← rocking chair; blanket basket ← laundry basket; soft round rug ← round rug
+  - family stockings ← stockings; long holiday table ← long dining table; plaid rug ← wool rug
+- **Placeholder.** `private.example.js` has a dummy group: two dummy grown-ups, a dummy kid, a dummy four-visit story from day 3 and the Kitchen set.
+- **Check:** a new test plays it all. The group knocks as one with every face, and the kid tags along only with its group. The chat says who's talking. A grown-up comes alone about 1 in 4. The story runs from day 3 in four visits at 250, with the signature piece first. It also covers the new start days and checks that the six sets are in the catalog.
+
+### What's left
+
+- The Family Christmas set's signature piece, the family tree, comes in Job 3. The To do line "Group visits and six more stories" gets ticked then, once all six sets are whole.
+- The signature pieces' own pictures (bible To do "Six signature pieces", art work). Until they come, the clock, toddler bed, lava lamp, pride flag and baby swing draw in code. The pride flag's picture switches on when it's delivered.
+- A recolor of a piece that's still code draws in code too (hanging planter, toy chest, velvet loveseat, glider chair, blanket basket, long holiday table). It switches to the picture when its base piece does.
+- `node tools/check.js --private` can't run here: the real `src/private.js` lives only in Keegan's files.
+
+### Changes from the spec
+
+- The "mug shelf" is the open shelves recolored: the closest piece, but its dishes are plates and cups, not hanging mugs. The "tapestry" is the macramé hanging recolored, since the cat tapestry has no paintable part. The family stockings hang on the wall without a mantel: no piece has a mantel to recolor.
+- The script order changed: `challenges.js` now loads just before `stories.js`, because two recolors copy its pieces.
 ## Dec 8, 2026: Keegan's answers on the dinner plate, the missing builds and oval faces (Dev prompt Dec 7 people, after Jobs 3 and 7)
 
 ### What was built

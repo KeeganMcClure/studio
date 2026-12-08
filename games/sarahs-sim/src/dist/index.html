@@ -727,6 +727,7 @@ window.SS_SOUND = {"list":{"music":["title","morning-1","morning-2","afternoon-1
   A.loaded = 0;
   A.load = function (pack, opts) {
     var allow = opts && opts.allow, boot = (opts && opts.boot) || [], eager = !!(opts && opts.eager);
+    A.eager = eager;
     A.list = {}; A.img = {}; A.failed = []; SRC = A.src = {}; LOADING = {}; A.loaded = 0; PREP.clear(); PAINT.clear(); if (DERIVED) DERIVED.clear(); A.version++;
     if (!pack || !pack.list) return (A.ready = Promise.resolve());
     var waits = [], t0 = typeof performance !== 'undefined' ? performance.now() : 0;
@@ -767,6 +768,15 @@ window.SS_SOUND = {"list":{"music":["title","morning-1","morning-2","afternoon-1
   A.imgOf = img;
   // take one id out (the checks' fallback test); it draws in code from then on
   A.drop = function (id) { delete A.list[id]; Object.keys(A.img).forEach(function (k) { if (k.indexOf(id + '.') === 0) delete A.img[k]; }); Object.keys(SRC).forEach(function (k) { if (k.indexOf(id + '.') === 0) delete SRC[k]; }); PREP.clear(); PAINT.clear(); A.version++; };
+  // a second id that draws as an existing picture (a game's recolored catalog row: its own id, name and colors, the same
+  // picture, recolored by the part map). Only once the base is listed; false when it isn't, and the thing draws in code
+  A.alias = function (id, base) {
+    var e = A.list[base]; if (!e || A.list[id]) return !!A.list[id];
+    A.list[id] = e;
+    var keys = []; Object.keys(SRC).forEach(function (k) { if (k.indexOf(base + '.') === 0) { var nk = id + k.slice(base.length); SRC[nk] = SRC[k]; if (A.img[k]) A.img[nk] = A.img[k]; else keys.push(nk); } });
+    if (A.eager && keys.length) A.ready = Promise.all([A.ready].concat(keys.map(decode)));   // decoding everything up front (the checks): these too
+    A.version++; return true;
+  };
   A.entry = function (id) { return A.code ? null : A.list[id] || null; };
   A.any = function () { if (A.code) return false; for (var k in A.list) return true; return false; };   // is any picture listed at all?
   A.ids = function (kind) { return Object.keys(A.list).filter(function (id) { return !kind || A.list[id].kind === kind; }); };
@@ -1396,6 +1406,30 @@ window.SS_PRIVATE = {
           gig: { ask: 'Placeholder gig 3', where: 'Their place', w: 4, d: 4, floor: 'planks', paper: 'honey', likes: ['plants', 'warm'] } },
         { lines: ['Placeholder visit 4, line one.', 'Placeholder visit 4, line two.'], ask: ['A placeholder ask for the big room?'],
           gig: { ask: 'Placeholder big room', where: 'Their place across town', w: 7, d: 6, floor: 'planks', paper: 'cream', likes: ['seating', 'table', 'lights'] } }
+      ] },
+    // a group (spec 008 part D, Group visits and more stories): members names 2 to 4 grown-up rows, who knock as one visit with
+    // one chat and one gig; each pool or story line says who's talking ({ who: '<member id>', line }). Now and then one grown-up
+    // comes alone with their own pool. A kid row (kid: true, groups: [group ids]) never knocks alone: it tags along with one of
+    // its groups at random. day: the day of Life the group's story starts. PLACEHOLDER: two dummy grown-ups and a dummy child,
+    // with a dummy four-visit story and the Kitchen set, so the checks can play a group knock and a group story.
+    { id: 'grown-up-a', name: 'Grown-up A', rel: 'A placeholder grown-up', look: { face: 'round', eyes: 'round', eye: 3, nose: 'button', lips: 'smile', lip: 1, build: 'slim', skin: 5 },
+      outfit: { hair: 'straight', shade: 2, top: { id: 'plain-tee', sw: 1 }, bottom: { id: 'straight-jeans', sw: 0 } }, pool: ['A placeholder line from grown-up A.', 'Another line from grown-up A.'] },
+    { id: 'grown-up-b', name: 'Grown-up B', rel: 'A placeholder grown-up', look: { face: 'square', eyes: 'almond', eye: 1, nose: 'button', lips: 'smile', lip: 0, build: 'sturdy', skin: 7, gender: 'man' },
+      outfit: { hair: 'crop', shade: 0, top: { id: 'plain-tee', sw: 2 }, bottom: { id: 'straight-jeans', sw: 1 } }, pool: ['A placeholder line from grown-up B.', 'Another line from grown-up B.'] },
+    { id: 'little-one', name: 'Little one', rel: 'A placeholder kid', kid: true, groups: ['placeholder-family'], look: { face: 'round', eyes: 'round', eye: 2, nose: 'button', lips: 'smile', lip: 2, build: 'slim', skin: 6, age: 'kid' },
+      outfit: { hair: 'curls', shade: 1, top: { id: 'plain-tee', sw: 3 }, bottom: { id: 'soft-joggers', sw: 0 } }, pool: ['A placeholder kid line.'] },
+    { id: 'placeholder-family', name: 'The placeholders', rel: 'A placeholder family', members: ['grown-up-a', 'grown-up-b'], day: 3,
+      pool: [{ who: 'grown-up-a', line: 'A placeholder group line.' }, { who: 'grown-up-b', line: 'A placeholder reply.' }, { who: 'little-one', line: 'A placeholder kid line.' }, { who: 'grown-up-a', line: 'One more placeholder line.' }],
+      set: 'kitchen', thanks: 'A placeholder thank-you from the group.',
+      story: [
+        { lines: [{ who: 'grown-up-a', line: 'Placeholder group visit 1.' }, { who: 'grown-up-b', line: 'Placeholder reply 1.' }], ask: [{ who: 'grown-up-a', line: 'A placeholder ask for gig 1?' }],
+          gig: { ask: 'Placeholder group gig 1', where: 'Their place', w: 4, d: 3, floor: 'planks', paper: 'cream', likes: ['table', 'lights'] } },
+        { lines: [{ who: 'grown-up-b', line: 'Placeholder group visit 2.' }, { who: 'grown-up-a', line: 'Placeholder reply 2.' }], ask: [{ who: 'grown-up-b', line: 'A placeholder ask for gig 2?' }],
+          gig: { ask: 'Placeholder group gig 2', where: 'Their place', w: 4, d: 3, floor: 'planks', paper: 'sage', likes: ['plants', 'warm'] } },
+        { lines: [{ who: 'grown-up-a', line: 'Placeholder group visit 3.' }, { who: 'grown-up-b', line: 'Placeholder reply 3.' }], ask: [{ who: 'grown-up-a', line: 'A placeholder ask for gig 3?' }],
+          gig: { ask: 'Placeholder group gig 3', where: 'Their place', w: 4, d: 4, floor: 'planks', paper: 'honey', likes: ['seating', 'books'] } },
+        { lines: [{ who: 'grown-up-b', line: 'Placeholder group visit 4.' }, { who: 'grown-up-a', line: 'Placeholder reply 4.' }], ask: [{ who: 'grown-up-b', line: 'A placeholder ask for the big room?' }],
+          gig: { ask: 'Placeholder big family room', where: 'Their place across town', w: 7, d: 6, floor: 'planks', paper: 'cream', likes: ['seating', 'table', 'lights'] } }
       ] }
   ]
 };
@@ -6789,8 +6823,8 @@ var SS = window.SS = window.SS || {};
     return [w, 42];
   };
   // the hall in the Visitor chat: the visitor, or the two of them, holding their props; Biscuit beside Priya on the leash
-  SS.drawHallVisitor = function (ctx, key, feet, t) {
-    if (SS.drawFigureVisitor && SS.drawFigureVisitor(ctx, key, feet, t)) return;   // their Style figure (people.js)
+  SS.drawHallVisitor = function (ctx, key, feet, t, along) {
+    if (SS.drawFigureVisitor && SS.drawFigureVisitor(ctx, key, feet, t, along)) return;   // along: a group and its kids (people.js)   // their Style figure (people.js)
     var N = SS.NEIGHBORS[key] || { people: [key] }, sh = function (x, w) { ctx.fillStyle = 'rgba(90,45,40,.25)'; ctx.beginPath(); ctx.ellipse(x, feet, w / 2, w / 6, 0, 0, 7); ctx.fill(); };
     if (key === 'dot') { sh(160, 46); SS.drawDot(ctx, 130, feet - 120, 3, t); return; }
     if (N.people.length === 2) { // Marco and Jules, side by side
@@ -15623,6 +15657,12 @@ var SS = window.SS = window.SS || {};
   SS.visitOf = V;
   SS.friendHearts = function (G, who) { var v = (G.save.visit || {})[who], pts = (v ? v.pts : 0) + ((G.save.friends || {})[who] || 0); return Math.min(5, 1 + Math.floor(pts / 2)); };
   function today() { return SS.now().toDateString(); }
+  // the day of Life she's on: 1 on her first day (spec 008 part D, Pacing)
+  function lifeDay(G) { var S = G.save; if (!S.lifeFirst) S.lifeFirst = today(); return Math.floor((SS.now() - new Date(S.lifeFirst) + 36e5) / 864e5) + 1; }
+  SS.lifeDay = lifeDay;
+  // a chat line is a string, or { who: '<member id>', line } in a group's pool or story (people.js)
+  function lineText(l) { return typeof l === 'string' ? l : (l && l.line) || ''; }
+  function lineWho(l) { return l && typeof l === 'object' ? l.who || null : null; }
   function grow(G, who, n) {
     var before = SS.friendHearts(G, who); V(G, who).pts += n; var after = SS.friendHearts(G, who);
     if (before < 3 && after >= 3) { SS.moment(G, 'visitor-gift'); gift(G, 'vase-of-flowers', CAST[who].gift || nm(who) + ' brought you flowers from her garden.'); }
@@ -15635,19 +15675,21 @@ var SS = window.SS = window.SS || {};
   // who's due: Dot on her first day, then one story visit a day; after the story, now and then with an ordinary gig
   SS.visitorDue = function (G) {
     if (G.mode !== 'life' || G.away || G.gig || G.party) return null;   // no knocks during a party
-    // the four in turn (spec 008, part B; Claude default): Dot first, and each next neighbor once the one before has visited.
-    // One story visit a day in all; after their stories they drop by now and then with an ordinary gig
-    var order = SS.STORY_ORDER || ['dot'], S = G.save, open = [];
-    for (var i = 0; i < order.length; i++) { var k = order[i]; if (i > 0 && V(G, order[i - 1]).step < 1 && !V(G, k).step) break; open.push(k); }
-    // a real friend's story (part D): from day 8 of Life, once all four neighbors have met her (Claude default)
-    if (!S.lifeFirst) S.lifeFirst = today();
-    var day8 = (SS.now() - new Date(S.lifeFirst)) >= 7 * 864e5 - 36e5, met = order.every(function (k) { var v = V(G, k); return v.step > 0 || v.pts > 0; });
-    if (day8 && met && SS.storyFriends) SS.storyFriends().forEach(function (k) { if (V(G, k).step < CAST[k].story.length) open.push(k); });
+    // the four in turn (spec 008, part B; Claude default): Dot first, and each next neighbor once the one before has visited,
+    // on days 1, 2, 4 and 6 of Life at the soonest (part D, Pacing). One story visit a day in all; after their stories they
+    // drop by now and then with an ordinary gig
+    var order = SS.STORY_ORDER || ['dot'], S = G.save, open = [], day = lifeDay(G), NDAYS = [1, 2, 4, 6];
+    for (var i = 0; i < order.length; i++) { var k = order[i], vk = V(G, k); if (i > 0 && V(G, order[i - 1]).step < 1 && !vk.step) break; if (day < (NDAYS[i] || 1) && !vk.step && !vk.pts) break; open.push(k); }
+    // real friends' and families' stories (part D): each from its own day of Life (day: n on its row). The first story friend's
+    // is day 8, once all four neighbors have met her (Claude default); the six new stories start on days 3, 5, 7, 9, 10 and 12
+    var met = order.every(function (k) { var v = V(G, k); return v.step > 0 || v.pts > 0; });
+    if (SS.storyFriends) SS.storyFriends().forEach(function (k) { var d0 = CAST[k].day || 8; if (day >= d0 && (d0 < 8 || met) && V(G, k).step < CAST[k].story.length) open.push(k); });
     var free = open.filter(function (k) { var v = V(G, k); return v.last !== today() && v.wait !== today(); });
     var story = free.filter(function (k) { return V(G, k).step < CAST[k].story.length; }).sort(function (a, b) { return V(G, a).step - V(G, b).step; });
     if (story.length && S.storyDay !== today()) return story[0];
     // real friends and family, and people she made who live in a home she built (part D): ordinary visits only
-    var extra = SS.extraVisitors ? SS.extraVisitors(G).filter(function (k) { var v = V(G, k); return v.last !== today() && v.wait !== today(); }) : [];
+    // simple visitors from day 3 of Life (part D, Pacing)
+    var extra = SS.extraVisitors && day >= 3 ? SS.extraVisitors(G).filter(function (k) { var v = V(G, k); return v.last !== today() && v.wait !== today(); }) : [];
     var done = free.filter(function (k) { return V(G, k).step >= CAST[k].story.length; }).concat(extra);
     if (!done.length) return null;
     var d = SS.now(), h = d.getDate() + d.getMonth() * 31; if (h % 2) return null;   // now and then: about every other day
@@ -15657,26 +15699,47 @@ var SS = window.SS = window.SS || {};
   SS.knockTick = function (G) {
     if (G.knocked || G.knock || !G.knockAt || performance.now() < G.knockAt || G.menu || G.confirm || G.build.on || G.camera || G.sleeping) return;
     var who = SS.visitorDue(G); if (!who) { G.knocked = true; return; }
-    G.knock = { who: who, t0: performance.now() }; G.knocked = true;
+    G.knock = knockOf(G, who); G.knocked = true;
   };
-  SS.forceKnock = function (G, who) { G.knock = { who: who || 'dot', t0: performance.now() }; G.knocked = true; };   // for the checks
+  // who's at the door: one visitor, or a group (people.js). A group comes as a whole, with any of its kids tagging along at
+  // random (1 in 2, Claude default); on a simple visit, 1 in 4 one of its grown-ups comes alone instead (Claude default)
+  function knockOf(G, who) {
+    var C = CAST[who], K = { who: who, t0: performance.now(), faces: [who] };
+    if (!C || !C.group) return K;
+    if (V(G, who).step >= C.story.length && Math.random() < .25) { var a = C.group[Math.floor(Math.random() * C.group.length)]; K.who = a; K.faces = [a]; K.from = who; return K; }
+    K.with = C.group.slice(); (SS.kidsFor ? SS.kidsFor(who) : []).forEach(function (k) { if (Math.random() < .5) K.with.push(k); });
+    K.faces = K.with.slice(); return K;
+  }
+  SS.knockOf = knockOf;
+  SS.forceKnock = function (G, who) { G.knock = knockOf(G, who || 'dot'); G.knocked = true; };   // for the checks
   SS.knockNotNow = function (G) { G.knock = null; G.toast('MAYBE ANOTHER TIME', 1200, 'They\'ll come back another day.'); };
   SS.letIn = function (G) {
-    var who = G.knock.who, v = V(G, who); G.knock = null;
+    var K = G.knock, who = K.who, v = V(G, who), here = K.with || [who]; G.knock = null;
+    if (K.from) V(G, K.from).last = today();   // one grown-up alone stands for the group's visit today
     SS.moment(G, 'visitor');
     var story = CAST[who].story[v.step], lines;
     if (story) lines = story.lines.slice();
-    else { // an ordinary visit: two lines from the pool, never repeating until it's used up
-      var pool = CAST[who].pool, left = pool.filter(function (l) { return v.said.indexOf(l) < 0; }); if (left.length < 2) { v.said = []; left = pool.slice(); }
-      lines = []; for (var i = 0; i < 2; i++) { var l = left.splice(Math.floor(Math.random() * left.length), 1)[0]; lines.push(l); v.said.push(l); }
+    else { // an ordinary visit: two lines from the pool, never repeating until it's used up; a group's lines only from who came
+      var pool = CAST[who].pool.filter(function (l) { var w = lineWho(l); return !w || here.indexOf('rp-' + w) >= 0; });
+      var left = pool.filter(function (l) { return v.said.indexOf(lineText(l)) < 0; }); if (left.length < 2) { v.said = []; left = pool.slice(); }
+      lines = []; for (var i = 0; i < 2 && left.length; i++) { var l = left.splice(Math.floor(Math.random() * left.length), 1)[0]; lines.push(l); v.said.push(lineText(l)); }
       lines.push(who === 'dot' ? 'Have you got time for a little job, dear?' : 'Have you got time for a little job?');
     }
     v.last = today(); if (story) G.save.storyDay = today(); if (story && v.step === 3 && v.home !== 'done' && !CAST[who].real) v.home = 'open';   // visit 4's ask opens their home (part C) grow(G, who, 1); G.changed(true);
     G.bubble = null; G.meters = null;
-    G.menu = { kind: 'visit', who: who, lines: wrapAll(lines), i: 0, story: !!story, cur: 0, ask: story ? story.ask : null };
+    var wr = wrapSpeak(lines);
+    G.menu = { kind: 'visit', who: who, lines: wr.lines, by: wr.by, with: K.with || null, i: 0, story: !!story, cur: 0, ask: story ? story.ask : null };
   };
+  // a group's chat: each speaker's lines wrapped on their own, starting on a fresh pair, so the name tab says who's talking
+  function wrapSpeak(lines, maxw) {
+    var out = [], by = [], seg = [], cur = null;
+    function flush() { if (!seg.length) return; if (out.length % 2) { out.push(''); by.push(by[by.length - 1]); } wrapAll(seg, maxw).forEach(function (l) { out.push(l); by.push(cur); }); seg = []; }
+    lines.forEach(function (l) { var w = lineWho(l); if (w !== cur) { flush(); cur = w; } seg.push(lineText(l)); });
+    flush(); return { lines: out, by: by };
+  }
+  SS.wrapSpeak = wrapSpeak;
   // the chat's lines, wrapped to the dialog box (Bigger text wraps sooner)
-  function wrapAll(lines, maxw) { maxw = maxw || 210; var words = lines.join(' ').split(' '), out = [], cur = ''; words.forEach(function (w) { var t = cur ? cur + ' ' + w : w; if (SS.vtw(t, 13) > maxw && cur) { out.push(cur); cur = w; } else cur = t; }); if (cur) out.push(cur); return out; }
+  function wrapAll(lines, maxw) { maxw = maxw || 210; var words = lines.map(lineText).join(' ').split(' '), out = [], cur = ''; words.forEach(function (w) { var t = cur ? cur + ' ' + w : w; if (SS.vtw(t, 13) > maxw && cur) { out.push(cur); cur = w; } else cur = t; }); if (cur) out.push(cur); return out; }
   SS.wrapChat = wrapAll;
   // the chat: two lines at a time; then the ask and its choices
   SS.visitNext = function (G) {
@@ -15756,11 +15819,13 @@ var SS = window.SS = window.SS || {};
     var bx = 100, by = 40;
     if (door && G.floor === 0) { var q = SS.vp(door.x + .5, door.y, 50), sc = toScreen(q[0], q[1]); bx = Math.max(4, Math.min(W - 80, Math.round(sc[0] - 36))); by = Math.max(26, Math.round(sc[1] - 42)); }
     // one face box per visitor at the door: Marco and Jules share a bubble, Biscuit has his own box in Priya's (neighbors-v1)
-    var faces = (SS.NEIGHBORS[K.who] || { faces: [K.who] }).faces, bw = SS.knockBubble(c, bx, by, faces, t)[0];
+    var faces = SS.NEIGHBORS[K.who] ? SS.NEIGHBORS[K.who].faces : K.faces || [K.who];   // a group: every face (people.js)
+    bx = Math.max(4, Math.min(bx, W - (8 + faces.length * 28 + 38) - 4));
+    var bw = SS.knockBubble(c, bx, by, faces, t)[0];
     hit(G, bx, by, bw, 42, function () { SS.letIn(G); });
     // Let in or Not now
     var cy = G.viewBottom - 64; SS.card(8, cy, W - 16, 56);
-    txt(CAST[K.who].name + ' IS AT THE DOOR', W / 2, cy + 7, P.ink, 6, 'center');
+    txt(CAST[K.who].name + (CAST[K.who].group ? ' ARE AT THE DOOR' : ' IS AT THE DOOR'), W / 2, cy + 7, P.ink, 6, 'center');
     SS.vt(CAST[K.who].rel, W / 2, cy + 16, P.soft, 11, 'center');
     SS.btn(16, cy + 32, 100, 'NOT NOW', false, 18); hit(G, 16, cy + 30, 100, 22, function () { SS.knockNotNow(G); });
     SS.btn(W - 116, cy + 32, 100, 'LET IN', true, 18); hit(G, W - 116, cy + 30, 100, 22, function () { SS.letIn(G); });
@@ -15774,12 +15839,12 @@ var SS = window.SS = window.SS || {};
     var sh = function (x, y, w) { c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); c.ellipse(x, y, w / 2, w / 6, 0, 0, 7); c.fill(); };
     // her Style picture at 1:1 when people are pictures, else the code figure at 3x
     sh(58, feet, 44); if (!(SS.artStyleAt && SS.artStyleAt(c, 'sarah', 58, feet))) SS.drawSarahSprite(c, 31, feet - 114, 3, t, false, 'orange', 'bun', null, SS.mapWear ? SS.mapWear(G, 'sarah') : null);
-    SS.drawHallVisitor(c, m.who, feet, t);   // the visitor at 3x with their prop (neighbors.js)
+    SS.drawHallVisitor(c, m.who, feet, t, m.with);   // the visitor at 3x with their prop (neighbors.js)
     SS.drawTopBar(G, W);
     // the dialog box: name tab, hearts and Friends; two lines at a time; then the ask with two choices
     var lines = m.asking ? wrapAll(m.ask || ['Have you got time for a little job, dear?'], W - 30) : m.lines.slice(m.i, m.i + 2), choices = m.asking ? ['I\'d love to!', 'Maybe another time'] : null;
     if (m.asking && !m.story) lines = wrapAll([m.who === 'dot' ? 'Have you got time for a little job, dear?' : 'Have you got time for a little job?'], W - 30);
-    var bh = choices ? 14 + lines.length * 13 + 42 : 62, by = H - bh - 4, name = CAST[m.who].name;   // the ask grows to fit its lines (Bigger text too)
+    var bh = choices ? 14 + lines.length * 13 + 42 : 62, by = H - bh - 4, spk = m.asking ? (m.story && m.ask ? lineWho(m.ask[0]) : null) : m.by && m.by[m.i], name = (spk && SS.speakerName && SS.speakerName(spk)) || CAST[m.who].name;   // who's talking, in a group   // the ask grows to fit its lines (Bigger text too)
     R(4, by, W - 8, bh, P.tray); R(4, by + bh - 1, W - 8, 1, P.trayEdge); c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(5, by + 1, W - 10, bh - 2); c.lineWidth = 1;
     c.font = '7px "Press Start 2P", monospace'; var tw = Math.ceil(c.measureText(name).width) + 14;
     R(10, by - 13, tw, 14, P.rose); R(10, by - 13, tw, 1, P.roseHi); txt(name, 17, by - 9, '#fff', 7);
@@ -16463,91 +16528,6 @@ var SS = window.SS = window.SS || {};
 })();
 
 </script>
-<script>/* people.js */
-// Sarah's Sim: real friends and family, and people she makes, as visitors (spec 008, part D).
-// Real people are rows in the private data (SS_PRIVATE.people; the repo only has placeholders, spec 007 Privacy):
-//   { id, name, rel, look, outfit, pool: [chat lines], gift }   look and outfit in the Creator's shape (spec 003)
-//   art: an optional block of picture layers (Job 6; pixart.js, SS.artRowFigure): drawn in pictures when every layer has one
-// They visit in Life like anyone else: a knock, a short chat from their own pool and a small gig. A row can also carry a
-// four-visit story and a set (Keegan, Dec 6; spec 008 part D, A real friend's story):
-//   story: [4 x { lines, ask, gig: { ask, where, w, d, floor, paper, likes } }], set: 'curio', thanks: 'the thank-you line'
-// It plays like a neighbor's: every story gig is a room gig at 250 (visit 4 is a bigger room at their place across town, not
-// a home on the block); the set's first piece unlocks at visit 2's gig and the rest at visit 4's, with a thank-you. Their first
-// knock comes on day 8 of Life, once all four neighbors have met her, and shares the one-story-visit-a-day rule (Claude
-// default). After the story they drop by like any real person. People she makes in the Creator visit too, once they live
-// in a home she built (spec 003, part E), with chats from a general pool. Both are drawn as their full Style figure in the
-// front hall. They join the visitor cast as 'rp-<id>' and 'mp-<id>'; their small gigs come from a general pool.
-(function () {
-  var GENERAL_POOL = ['I was just passing by!', 'Your home looks amazing.', 'Is that a new plant?', 'I brought snacks. Obviously.', 'The cats remember me, I think.', 'I love what you did with the lamps.', 'It\'s so cozy in here.', 'I needed a little visit.'];
-  var GENERAL_GIGS = [
-    { ask: 'A cozy spot to read on weekends', where: 'Their living room corner', w: 4, d: 4, floor: 'planks', paper: 'cream', likes: ['seating', 'books', 'lights'] },
-    { ask: 'A little guest corner for visitors', where: 'Their spare room', w: 4, d: 4, floor: 'planks', paper: 'sage', likes: ['bed', 'soft', 'plants'] },
-    { ask: 'A bright breakfast nook', where: 'By their kitchen window', w: 4, d: 3, floor: 'planks', paper: 'honey', likes: ['table', 'warm', 'plants'] }
-  ];
-  SS.realPeople = function () { var pv = window.SS_PRIVATE || {}; return (pv.people || []).filter(function (p) { return p && p.id && p.name; }); };
-  // a visitor drawn from a Creator look: their Style figure (style.js)
-  // a real person whose row has an art block (Job 6) draws as a picture figure when every layer has a picture (pixart.js)
-  function figureFor(V, t) { var art = V.art || (V.made && SS.madeArt ? SS.madeArt(V.look, V.outfit) : null), pic = art && SS.artRowFigure && SS.artRowFigure(art, 0, V.look); if (pic) return pic; var H = (SS.HAIR_SHADES || [])[V.outfit && V.outfit.shade || 0] || SS.HAIR_SHADES[0]; return SS.figureRaw(V.look, V.outfit, H, 0, t || 0); }
-  SS.visitorFigure = figureFor;
-  function register(key, V) {
-    SS.VISITORS[key] = V;
-    if (SS.addGigWho) SS.addGigWho(key, { name: V.name, she: 'THEY', rel: V.rel });
-    if (!V.gigs) { V.gigs = true; GENERAL_GIGS.forEach(function (g) { var o = JSON.parse(JSON.stringify(g)); o.who = key; SS.GIGS.push(o); }); }
-  }
-  // a story row's four steps, with the set's two unlocks put in by the code (the pieces are public; the words are private)
-  SS.SET_OWNER = SS.SET_OWNER || {};
-  function storyOf(p, key) {
-    if (!p.story || p.story.length !== 4 || !p.set) return [];
-    var set = SS.CATALOG.filter(function (d) { return d.set === p.set; }).map(function (d) { return d.id; });
-    if (!set.length) return [];
-    SS.SET_OWNER[p.set] = key;
-    return p.story.map(function (st, i) {
-      var g = st.gig || {}, gig = { kind: 'room', ask: g.ask || 'A room of their own', where: g.where || 'Their place across town', w: g.w || (i === 3 ? 7 : 4), d: g.d || (i === 3 ? 6 : 3), floor: g.floor || 'planks', paper: g.paper || 'cream', likes: (g.likes || ['seating', 'lights']).slice() };
-      var out = { lines: (st.lines || []).slice(), ask: (st.ask || []).slice(), gig: gig };
-      if (i === 1) out.unlock = set.slice(0, 1);
-      if (i === 3) { out.unlock = set.slice(1); out.thanks = p.thanks || null; }
-      return out;
-    });
-  }
-  // real people from the private data, once, at load
-  SS.realPeople().forEach(function (p) {
-    var key = 'rp-' + p.id, story = storyOf(p, key);
-    register(key, { name: p.name.toUpperCase(), rel: p.rel || 'A friend', short: p.name.charAt(0) + p.name.slice(1).toLowerCase(), real: true, story: story, storyFriend: story.length > 0, they: true, pool: (p.pool && p.pool.length ? p.pool : GENERAL_POOL).slice(), gift: p.gift || null, art: p.art || null, look: p.look || { face: 'oval', eyes: 'round', skin: 2 }, outfit: p.outfit || { hair: 'straight', shade: 0, top: { id: 'plain-tee', sw: 2 }, bottom: { id: 'straight-jeans', sw: 0 } } });
-  });
-  // people she made who live in a home she built: refreshed from the save when visits are decided
-  SS.madeVisitors = function (G) {
-    var out = [];
-    (SS.madePeople ? SS.madePeople(G) : []).forEach(function (p) {
-      if (!p.home) return;
-      var key = 'mp-' + p.id, V = SS.VISITORS[key] || { story: [], pool: GENERAL_POOL.slice(), made: true };
-      V.name = (p.name || 'FRIEND').toUpperCase(); V.short = p.name || 'Your friend'; V.rel = 'Lives in a home you built'; V.look = p.look; V.outfit = p.outfit || SS.outfitOf(G, p.id);
-      register(key, V); out.push(key);
-    });
-    return out;
-  };
-  // a story friend drops by like this only once their story is done (visitors.js plays the story)
-  SS.extraVisitors = function (G) {
-    return SS.realPeople().map(function (p) { return 'rp-' + p.id; }).filter(function (k) { var V = SS.VISITORS[k]; return !V.storyFriend || SS.visitOf(G, k).step >= V.story.length; }).concat(SS.madeVisitors(G));
-  };
-  SS.storyFriends = function () { return SS.realPeople().map(function (p) { return 'rp-' + p.id; }).filter(function (k) { return SS.VISITORS[k] && SS.VISITORS[k].storyFriend; }); };
-  // hall drawing and the knock's face for them
-  SS.drawFigureVisitor = function (c, key, feet, t) {
-    var V = SS.VISITORS[key]; if (!V || !V.look) return false;
-    var img = figureFor(V, t); c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); c.ellipse(160, feet, 22, 7, 0, 0, 7); c.fill();
-    c.imageSmoothingEnabled = false; c.drawImage(img, Math.round(160 - img.width / 2), Math.round(feet - img.height + 4)); return true;
-  };
-  SS.drawFigureFace = function (c, key, x, y, sz, t) {
-    var V = SS.VISITORS[key]; if (!V || !V.look) return false;
-    var img = figureFor(V, t), cw = Math.min(img.width, 30), ch = cw, cx = Math.round((img.width - cw) / 2), cy = 2;
-    var art = V.art || (V.made && SS.madeArt ? SS.madeArt(V.look, V.outfit) : null);
-    if (art && img.width === SS.ART_FIG_SIZE[0] && SS.artHeadBox) { var hb = SS.artHeadBox(art.head, 'style.front'); cw = ch = Math.max(30, hb[2] - hb[0] + 8); cx = Math.round((hb[0] + hb[2] - cw) / 2); cy = hb[1] - 3; }   // a picture figure: round its own head
-    c.fillStyle = '#e6efdf'; c.fillRect(x, y, sz, sz); c.imageSmoothingEnabled = false;
-    c.drawImage(img, cx, cy, cw, ch, x, y, sz, sz);
-    c.strokeStyle = SS.P.rose; c.strokeRect(x + .5, y + .5, sz - 1, sz - 1); return true;
-  };
-})();
-
-</script>
 <script>/* challenges.js */
 // Sarah's Sim: Challenges (spec 010; mockups/challenges-v1). Client briefs with a twist (bible, Play, Challenges: the
 // starting list of 14 is a Claude draft; Keegan's call, Dec 2: build it as drafted, and change rows later).
@@ -16849,6 +16829,265 @@ var SS = window.SS = window.SS || {};
   add({ id: 'studio-sign', name: 'Design studio sign', tab: 'wall', w: 2, d: .1, kind: 'wall', mount: 30, h: 14,
     parts: [['board', 'wood']], swatches: [{ board: '#2f2228' }, { board: '#fff1e2' }, { board: '#e46f8b' }, { board: '#3d6b5c' }],
     draw: function (M) { M.box(.1, 0, 1.8, .06, 13, 0, 'board'); M.spr(1, .07, 2, function (c) { var m = M.p(1, .07, 7); c.font = '5px "Press Start 2P", monospace'; c.fillStyle = '#e7bb4f'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('STUDIO', m[0], m[1]); c.textAlign = 'left'; }, [.8, 10]); } });
+})();
+
+</script>
+<script>/* stories.js */
+// Sarah's Sim: the six new story sets (spec 008 part D, Group visits and more stories; Keegan, Dec 7-8, 2026).
+// Each set is one new signature piece plus three pieces already in the catalog, recolored and renamed for the set. Which
+// friend or family a set goes with is private (their row in SS_PRIVATE.people names it with set: '<id>'), so a set's owner
+// is only known at load (people.js, SS.SET_OWNER): the signature piece unlocks at visit 2, the rest at visit 4.
+//   Kitchen: a big round wall clock · a mug shelf · a gingham café table · a hanging planter
+//   Sleepover: a toddler bed with a star quilt · a toy chest · a night light lamp · a round rug
+//   Jam den: a lava lamp (it bubbles slowly) · floor cushions · a record player · a tapestry
+//   Pride: a pride flag on an iron wall bracket · a velvet loveseat · a silver mirror · a pastel rug
+//   Little family: a baby swing (it rocks gently) · a glider chair · a blanket basket · a soft round rug
+//   Family Christmas: the family Christmas tree (its own picture; catalog2.js) · stockings · a long holiday table · a plaid rug
+// The signature pieces are drawn in code like any catalog piece; their pictures may come in January. The pride flag is drawn
+// as a picture already, held in the private project files: until it's delivered it draws in code too.
+// A recolor is its own catalog row (id, name, set, colors) that draws as the closest existing piece: in code with that
+// piece's drawing, and in pictures with that piece's picture, recolored by the part map (spec 012, part C; engine/art.js,
+// StudioArt.alias). It loads after challenges.js, whose costume trunk and macramé hanging it copies. Which piece each one copies is in RECOLORS below and in the changelog (Dec 8).
+(function () {
+  var INK = 'rgba(59,36,48,.85)';
+  function add(def) { def.parts = def.parts || []; def.swatches = def.swatches || [{}]; def.spots = def.spots || []; SS.CATALOG.push(def); SS.DEF[def.id] = def; return def; }
+  function r(c, x, y, w, h, col) { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
+  function line(c, a, b, col, w) { SS.line(c, a, b, col, w); }
+  function star(c, x, y, col) { r(c, x, y - 1, 1, 3, col); r(c, x - 1, y, 3, 1, col); }
+
+  // ---------- Kitchen: a big round wall clock ----------
+  add({ id: 'kitchen-clock', name: 'Big kitchen clock', tab: 'wall', set: 'kitchen', w: 1, d: .1, kind: 'wall', mount: 34, h: 24, price: 260, moves: 'tick',
+    parts: [['frame', 'wood'], ['face', 'plain']],
+    swatches: [{ frame: '#e46f6a', face: '#fff6ea' }, { frame: '#7fa7a0', face: '#fff1e2' }, { frame: '#2f2228', face: '#f6ead0' }, { frame: '#e7b75f', face: '#fff6ea' }],
+    draw: function (M) {
+      M.spr(.5, .05, 0, function (c, x, y) {
+        var F = M.ramp('frame'), Fc = M.ramp('face'), now = new Date(), cy = y - 12;
+        c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); c.ellipse(x + 1, cy + 1, 11, 12, 0, 0, 7); c.fill();
+        c.fillStyle = F[1]; c.beginPath(); c.ellipse(x, cy, 11, 12, 0, 0, 7); c.fill(); c.strokeStyle = INK; c.stroke();
+        c.fillStyle = F[0]; c.beginPath(); c.ellipse(x - 1, cy - 1, 10, 11, 0, Math.PI * .9, Math.PI * 1.5); c.lineTo(x - 1, cy - 1); c.fill();
+        c.fillStyle = Fc[1]; c.beginPath(); c.ellipse(x, cy, 8.5, 9.5, 0, 0, 7); c.fill();
+        for (var k = 0; k < 12; k++) { var a = k / 12 * 6.283, big = k % 3 === 0; r(c, x + Math.sin(a) * 7 - (big ? 1 : 0), cy - Math.cos(a) * 8 - (big ? 1 : 0), big ? 2 : 1, big ? 2 : 1, '#3b2430'); }
+        var hr = (now.getHours() % 12 + now.getMinutes() / 60) / 12 * 6.283, mn = now.getMinutes() / 60 * 6.283;
+        line(c, [x, cy], [x + Math.sin(hr) * 4, cy - Math.cos(hr) * 4.5], '#3b2430'); line(c, [x, cy], [x + Math.sin(mn) * 6, cy - Math.cos(mn) * 7], '#3b2430');
+        r(c, x, cy, 1, 1, '#e46f6a');
+      }, [.1, 26]);
+    } });
+
+  // ---------- Sleepover: a toddler bed with a star quilt ----------
+  add({ id: 'toddler-bed', name: 'Toddler bed', tab: 'beds', set: 'sleepover', w: 1, d: 2, kind: 'floor', h: 20, price: 320,
+    parts: [['wood', 'wood'], ['quilt', 'fab']],
+    swatches: [{ wood: '#fff1e2', quilt: '#7d93c4' }, { wood: '#cf9d68', quilt: '#2f4a6b' }, { wood: '#9cc1b6', quilt: '#f39bb0' }, { wood: '#55311d', quilt: '#c8a6d8' }],
+    draw: function (M) {
+      M.shadow(.05, .1, .9, 1.8);
+      M.box(.08, .12, .84, .12, 18, 0, 'wood');              // the headboard
+      M.box(.08, 1.78, .84, .1, 12, 0, 'wood');              // the low footboard
+      M.box(.1, .24, .1, 1.54, 10, 0, 'wood'); M.box(.8, .24, .1, 1.54, 10, 0, 'wood');   // the side rails
+      M.box(.18, .24, .64, 1.54, 5, 2, '#fff3e6', { tex: 'fab' });
+      M.box(.26, .3, .48, .26, 3, 7, '#ffffff', { tex: 'fab' });   // the pillow
+      var Q = M.box(.16, .7, .68, 1.06, 2, 7, 'quilt');
+      M.on(Q, function (c) { [[.3, .9], [.6, 1.05], [.4, 1.3], [.7, 1.45], [.3, 1.6]].forEach(function (q, i) { var p = M.p(q[0], q[1], 9); star(c, p[0], p[1], i % 2 ? '#fff3c4' : '#ffd56b'); }); });
+      if (M.props()) M.spr(.5, .4, 10, function (c, x, y) { r(c, x - 3, y - 5, 6, 5, '#c78f3e'); r(c, x - 3, y - 7, 2, 2, '#c78f3e'); r(c, x + 1, y - 7, 2, 2, '#c78f3e'); r(c, x - 1, y - 4, 1, 1, '#3b2430'); r(c, x + 1, y - 4, 1, 1, '#3b2430'); }, [.2, 8]);   // a teddy on the pillow
+    } });
+
+  // ---------- Jam den: a lava lamp that bubbles slowly ----------
+  add({ id: 'lava-lamp', name: 'Lava lamp', tab: 'lights', set: 'jam-den', w: 1, d: 1, kind: 'small', h: 22, price: 180, lamp: true, use: 'lamp', moves: 'glow', anim: 24,
+    parts: [['base', 'metal'], ['lava', 'plain']], light: { u: .5, v: .5, h: 12, r: 30 },
+    swatches: [{ base: '#c0c6cc', lava: '#e46f8b' }, { base: '#2f2228', lava: '#f2a65a' }, { base: '#e7b75f', lava: '#9cc1b6' }, { base: '#7d93c4', lava: '#c8a6d8' }],
+    draw: function (M, t) {
+      M.spr(.5, .5, 0, function (c, x, y) {
+        var B = M.ramp('base'), L = M.ramp('lava'), on = M.inst && M.inst.lit, k = (t || 0) % 24;
+        c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); c.ellipse(x + 1, y, 5, 2, 0, 0, 7); c.fill();
+        r(c, x - 4, y - 5, 8, 5, B[1]); r(c, x - 4, y - 5, 2, 5, B[0]); r(c, x + 3, y - 5, 1, 5, B[2]);   // the base
+        c.fillStyle = on ? '#fff0f4' : '#f6e8ee'; c.beginPath(); c.moveTo(x - 3, y - 5); c.lineTo(x - 2, y - 17); c.lineTo(x + 2, y - 17); c.lineTo(x + 3, y - 5); c.closePath(); c.fill();
+        c.strokeStyle = INK; c.stroke();
+        // the blobs rise and fall slowly, one up while the other comes down
+        var u = Math.sin(k / 24 * 6.283), b1 = y - 9 - (u + 1) * 3, b2 = y - 9 - (1 - u) * 3;
+        r(c, x - 2, b1 - 2, 3, 3, on ? L[0] : L[1]); r(c, x - 1, b1 - 3, 1, 1, on ? L[0] : L[1]);
+        r(c, x, b2 - 1, 2, 2, on ? L[0] : L[1]); r(c, x - 2, y - 7, 4, 2, L[1]);
+        r(c, x - 2, y - 20, 4, 3, B[1]); r(c, x - 2, y - 20, 1, 3, B[0]);   // the cap
+      }, [.15, 22]);
+    } });
+
+  // ---------- Pride: a pride flag on an iron wall bracket ----------
+  add({ id: 'pride-flag', name: 'Pride flag', tab: 'wall', set: 'pride', w: 1, d: .3, kind: 'wall', mount: 26, h: 26, price: 140, moves: 'sway', anim: 24,
+    parts: [['bracket', 'metal']],
+    swatches: [{ bracket: '#2f2228' }, { bracket: '#55311d' }, { bracket: '#8a8590' }, { bracket: '#e7b75f' }],
+    draw: function (M, t) {
+      M.box(.42, 0, .16, .05, 8, 14, 'bracket');            // the wall plate
+      M.spr(.5, .05, 0, function (c, x, y) {
+        var B = M.ramp('bracket'), sw = Math.sin((t || 0) / 24 * 6.283);
+        line(c, [x, y - 18], [x + 12, y - 24], B[2], 2); r(c, x + 11, y - 25, 2, 2, B[0]);   // the pole, out and up from the plate
+        var col = ['#e44c4c', '#f2a65a', '#ffd56b', '#6aa361', '#5b7fd1', '#9a6ad1'];
+        for (var i = 0; i < 6; i++) for (var j = 0; j < 12; j++) {   // six stripes hanging from the pole, rippling
+          var px = x + 1 + j, py = y - 17 + i * 2 - j / 2 + Math.round(Math.sin(j / 2.5 + sw * 2) * .8 + j * .15);
+          r(c, px, py, 1, 2, col[i]);
+        }
+        line(c, [x + 1, y - 17], [x + 1, y - 5], 'rgba(59,36,48,.5)');
+      }, [.3, 26]);
+    } });
+
+  // ---------- Little family: a baby swing that rocks gently ----------
+  add({ id: 'baby-swing', name: 'Baby swing', tab: 'decor', set: 'little-family', w: 1, d: 1, kind: 'floor', h: 32, price: 280, moves: 'sway', anim: 24,
+    parts: [['frame', 'plain'], ['seat', 'fab']],
+    swatches: [{ frame: '#fff1e2', seat: '#9cc1b6' }, { frame: '#cf9d68', seat: '#f39bb0' }, { frame: '#c0c6cc', seat: '#f3d38a' }, { frame: '#8e5a37', seat: '#fff6ea' }],
+    draw: function (M, t) {
+      M.eshadow(.5, .5, 10);
+      M.spr(.5, .5, 0, function (c, x, y) {
+        var F = M.ramp('frame'), S = M.ramp('seat'), a = Math.sin((t || 0) / 24 * 6.283) * .25, top = [x, y - 30];
+        // the A-frame legs, front and back
+        line(c, [x - 10, y], top, F[2], 2); line(c, [x + 10, y], top, F[1], 2); line(c, [x - 7, y - 3], [x, y - 29], F[2]); line(c, [x + 7, y - 3], [x, y - 29], F[1]);
+        r(c, x - 3, y - 31, 6, 2, F[0]);
+        // the seat on its two arms, swinging from the top
+        var sx = x + Math.sin(a) * 18, sy = y - 30 + Math.cos(a) * 20;
+        line(c, top, [sx - 4, sy - 4], F[2]); line(c, top, [sx + 4, sy - 4], F[2]);
+        c.fillStyle = S[1]; c.beginPath(); c.ellipse(sx, sy - 2, 6, 4, 0, 0, Math.PI); c.lineTo(sx - 6, sy - 4); c.closePath(); c.fill(); c.strokeStyle = INK; c.stroke();
+        r(c, sx - 5, sy - 4, 10, 2, S[0]);
+        if (M.props()) { r(c, sx - 2, sy - 8, 4, 4, '#f3d2c4'); r(c, sx - 1, sy - 7, 1, 1, '#3b2430'); r(c, sx + 1, sy - 7, 1, 1, '#3b2430'); r(c, sx - 3, sy - 4, 6, 2, '#fff6ea'); }   // a little stuffed bunny in the seat
+      }, [.3, 34]);
+    } });
+
+  // ---------- the recolors: their own rows, drawn as the closest existing piece ----------
+  // [set, base piece, new id, new name, its colors by part]
+  var RECOLORS = SS.STORY_RECOLORS = [
+    ['kitchen', 'open-shelves', 'mug-shelf', 'Mug shelf', { wood: '#e7b75f', dishes: '#e46f6a' }],
+    ['kitchen', 'bistro-table', 'gingham-cafe-table', 'Gingham café table', { top: '#e46f6a', metal: '#fff1e2' }],
+    ['kitchen', 'hanging-plant', 'kitchen-hanging-planter', 'Hanging planter', { pot: '#7fa7a0' }],
+    ['sleepover', 'costume-trunk', 'toy-chest', 'Toy chest', { trunk: '#5b7fd1', bands: '#ffd56b' }],
+    ['sleepover', 'mushroom-lamp', 'night-light-lamp', 'Night light lamp', { cap: '#7d93c4', stem: '#fff3c4' }],
+    ['sleepover', 'round-rug', 'starry-round-rug', 'Starry round rug', { field: '#2f4a6b', ring: '#ffd56b' }],
+    ['jam-den', 'cushion-pile', 'jam-floor-cushions', 'Jam den cushions', { a: '#9a6ad1', b: '#f2a65a' }],
+    ['jam-den', 'record-player', 'jam-record-player', 'Jam den record player', { wood: '#2f2228' }],
+    ['jam-den', 'macrame-hanging', 'jam-tapestry', 'Tapestry', { cord: '#c96f45', rod: '#55311d' }],
+    ['pride', 'loveseat', 'velvet-loveseat', 'Velvet loveseat', { fabric: '#9a6ad1', wood: '#e7b75f' }],
+    ['pride', 'mirror', 'silver-mirror', 'Silver mirror', { frame: '#c0c6cc' }],
+    ['pride', 'wool-rug', 'pastel-rug', 'Pastel rug', { field: '#f6c9d8', border: '#9cc1e6', motif: '#fff3c4' }],
+    ['little-family', 'rocking-chair', 'glider-chair', 'Glider chair', { wood: '#fff1e2', cushion: '#cfe3dc' }],
+    ['little-family', 'laundry-basket', 'blanket-basket', 'Blanket basket', { basket: '#e2c39c' }],
+    ['little-family', 'round-rug', 'soft-round-rug', 'Soft round rug', { field: '#fbe9e2', ring: '#f3d38a' }],
+    ['family-christmas', 'stockings', 'family-stockings', 'Family stockings', { knit: '#b9373f' }],
+    ['family-christmas', 'long-dining-table', 'holiday-table', 'Long holiday table', { wood: '#8e5a37' }],
+    ['family-christmas', 'wool-rug', 'plaid-rug', 'Plaid rug', { field: '#b9373f', border: '#2f5a30', motif: '#fff1e2' }]
+  ];
+  RECOLORS.forEach(function (q) {
+    var base = SS.DEF[q[1]]; if (!base) return;
+    var def = {}; Object.keys(base).forEach(function (k) { def[k] = base[k]; });
+    delete def.reward; delete def.real; delete def.holiday;
+    def.id = q[2]; def.name = q[3]; def.set = q[0]; def.recolorOf = q[1]; def.price = base.price || 120;
+    // its own colors first, then the base piece's other swatches in its own colors' place
+    var sw0 = {}; Object.keys(base.swatches[0] || {}).forEach(function (k) { sw0[k] = base.swatches[0][k]; }); Object.keys(q[4]).forEach(function (k) { sw0[k] = q[4][k]; });
+    def.swatches = [sw0].concat((base.swatches || []).slice(1));
+    def.parts = (base.parts || []).slice(); def.spots = (base.spots || []).slice();
+    add(def);
+    if (SS.ART && SS.ART.alias) SS.ART.alias(def.id, q[1]);   // its picture: the base piece's, recolored by the part map
+  });
+})();
+
+</script>
+<script>/* people.js */
+// Sarah's Sim: real friends and family, and people she makes, as visitors (spec 008, part D).
+// Real people are rows in the private data (SS_PRIVATE.people; the repo only has placeholders, spec 007 Privacy):
+//   { id, name, rel, look, outfit, pool: [chat lines], gift }   look and outfit in the Creator's shape (spec 003)
+//   art: an optional block of picture layers (Job 6; pixart.js, SS.artRowFigure): drawn in pictures when every layer has one
+// They visit in Life like anyone else: a knock, a short chat from their own pool and a small gig. A row can also carry a
+// four-visit story and a set (Keegan, Dec 6; spec 008 part D, A real friend's story):
+//   story: [4 x { lines, ask, gig: { ask, where, w, d, floor, paper, likes } }], set: 'curio', thanks: 'the thank-you line'
+// It plays like a neighbor's: every story gig is a room gig at 250 (visit 4 is a bigger room at their place across town, not
+// a home on the block); the set's first piece unlocks at visit 2's gig and the rest at visit 4's, with a thank-you. Their first
+// knock comes on day 8 of Life, once all four neighbors have met her, and shares the one-story-visit-a-day rule (Claude
+// default). After the story they drop by like any real person. People she makes in the Creator visit too, once they live
+// in a home she built (spec 003, part E), with chats from a general pool. Both are drawn as their full Style figure in the
+// front hall. They join the visitor cast as 'rp-<id>' and 'mp-<id>'; their small gigs come from a general pool.
+// Groups (spec 008 part D, Group visits and more stories; Keegan, Dec 7-8): a row with members: [2 to 4 grown-up row ids] is a
+// group. It knocks as one visit with every face on the card, shares one chat and gives one gig; each line of its pool or story
+// says who's talking ({ who: '<member id>', line }). Now and then (1 visit in 4, Claude default) one grown-up comes alone with
+// their own pool. A row with kid: true and groups: ['<group id>', ...] never knocks alone: it tags along on a visit by one of
+// those groups, at random. Any row can carry a story and a set; day: n is the day of Life its story starts (the first story
+// friend's is day 8; the six new stories' days are in the private rows).
+(function () {
+  var GENERAL_POOL = ['I was just passing by!', 'Your home looks amazing.', 'Is that a new plant?', 'I brought snacks. Obviously.', 'The cats remember me, I think.', 'I love what you did with the lamps.', 'It\'s so cozy in here.', 'I needed a little visit.'];
+  var GENERAL_GIGS = [
+    { ask: 'A cozy spot to read on weekends', where: 'Their living room corner', w: 4, d: 4, floor: 'planks', paper: 'cream', likes: ['seating', 'books', 'lights'] },
+    { ask: 'A little guest corner for visitors', where: 'Their spare room', w: 4, d: 4, floor: 'planks', paper: 'sage', likes: ['bed', 'soft', 'plants'] },
+    { ask: 'A bright breakfast nook', where: 'By their kitchen window', w: 4, d: 3, floor: 'planks', paper: 'honey', likes: ['table', 'warm', 'plants'] }
+  ];
+  SS.realPeople = function () { var pv = window.SS_PRIVATE || {}; return (pv.people || []).filter(function (p) { return p && p.id && p.name; }); };
+  // a visitor drawn from a Creator look: their Style figure (style.js)
+  // a real person whose row has an art block (Job 6) draws as a picture figure when every layer has a picture (pixart.js)
+  function figureFor(V, t) { var art = V.art || (V.made && SS.madeArt ? SS.madeArt(V.look, V.outfit) : null), pic = art && SS.artRowFigure && SS.artRowFigure(art, 0, V.look); if (pic) return pic; var H = (SS.HAIR_SHADES || [])[V.outfit && V.outfit.shade || 0] || SS.HAIR_SHADES[0]; return SS.figureRaw(V.look, V.outfit, H, 0, t || 0); }
+  SS.visitorFigure = figureFor;
+  function register(key, V) {
+    SS.VISITORS[key] = V;
+    if (SS.addGigWho) SS.addGigWho(key, { name: V.name, she: 'THEY', rel: V.rel });
+    if (!V.gigs) { V.gigs = true; GENERAL_GIGS.forEach(function (g) { var o = JSON.parse(JSON.stringify(g)); o.who = key; SS.GIGS.push(o); }); }
+  }
+  // a story row's four steps, with the set's two unlocks put in by the code (the pieces are public; the words are private)
+  SS.SET_OWNER = SS.SET_OWNER || {};
+  function storyOf(p, key) {
+    if (!p.story || p.story.length !== 4 || !p.set) return [];
+    var set = SS.CATALOG.filter(function (d) { return d.set === p.set; }).map(function (d) { return d.id; });
+    if (!set.length) return [];
+    SS.SET_OWNER[p.set] = key;
+    return p.story.map(function (st, i) {
+      var g = st.gig || {}, gig = { kind: 'room', ask: g.ask || 'A room of their own', where: g.where || 'Their place across town', w: g.w || (i === 3 ? 7 : 4), d: g.d || (i === 3 ? 6 : 3), floor: g.floor || 'planks', paper: g.paper || 'cream', likes: (g.likes || ['seating', 'lights']).slice() };
+      var out = { lines: (st.lines || []).slice(), ask: (st.ask || []).slice(), gig: gig };
+      if (i === 1) out.unlock = set.slice(0, 1);
+      if (i === 3) { out.unlock = set.slice(1); out.thanks = p.thanks || null; }
+      return out;
+    });
+  }
+  // real people from the private data, once, at load
+  var ROWS = {}; SS.realPeople().forEach(function (p) { ROWS[p.id] = p; });
+  var IN_GROUP = {}; SS.realPeople().forEach(function (p) { (p.members || []).forEach(function (id) { if (ROWS[id]) IN_GROUP[id] = p.id; }); });
+  SS.realPeople().forEach(function (p) {
+    var key = 'rp-' + p.id, story = storyOf(p, key), grp = p.members ? p.members.filter(function (id) { return ROWS[id]; }).map(function (id) { return 'rp-' + id; }) : null;
+    if (grp && !grp.length) grp = null;
+    register(key, { group: grp, inGroup: IN_GROUP[p.id] ? 'rp-' + IN_GROUP[p.id] : null, kid: !!p.kid, groups: (p.groups || []).map(function (id) { return 'rp-' + id; }), day: p.day || null, name: p.name.toUpperCase(), rel: p.rel || 'A friend', short: p.name.charAt(0) + p.name.slice(1).toLowerCase(), real: true, story: story, storyFriend: story.length > 0, they: true, pool: (p.pool && p.pool.length ? p.pool : GENERAL_POOL).slice(), gift: p.gift || null, art: p.art || null, look: grp ? null : p.look || { face: 'oval', eyes: 'round', skin: 2 }, outfit: p.outfit || { hair: 'straight', shade: 0, top: { id: 'plain-tee', sw: 2 }, bottom: { id: 'straight-jeans', sw: 0 } } });
+  });
+  // people she made who live in a home she built: refreshed from the save when visits are decided
+  SS.madeVisitors = function (G) {
+    var out = [];
+    (SS.madePeople ? SS.madePeople(G) : []).forEach(function (p) {
+      if (!p.home) return;
+      var key = 'mp-' + p.id, V = SS.VISITORS[key] || { story: [], pool: GENERAL_POOL.slice(), made: true };
+      V.name = (p.name || 'FRIEND').toUpperCase(); V.short = p.name || 'Your friend'; V.rel = 'Lives in a home you built'; V.look = p.look; V.outfit = p.outfit || SS.outfitOf(G, p.id);
+      register(key, V); out.push(key);
+    });
+    return out;
+  };
+  // a story friend drops by like this only once their story is done (visitors.js plays the story); a group's grown-ups and its
+  // kids come with the group, not on their own (one grown-up alone is decided at the knock, visitors.js)
+  SS.extraVisitors = function (G) {
+    return SS.realPeople().map(function (p) { return 'rp-' + p.id; }).filter(function (k) { var V = SS.VISITORS[k]; return !V.kid && !V.inGroup && (!V.storyFriend || SS.visitOf(G, k).step >= V.story.length); }).concat(SS.madeVisitors(G));
+  };
+  // the kids who can tag along with this group
+  SS.kidsFor = function (key) { return SS.realPeople().map(function (p) { return 'rp-' + p.id; }).filter(function (k) { var V = SS.VISITORS[k]; return V.kid && V.groups.indexOf(key) >= 0; }); };
+  // who's talking: a member's row id to their name
+  SS.speakerName = function (id) { var V = SS.VISITORS['rp-' + id]; return V ? V.name : null; };
+  SS.storyFriends = function () { return SS.realPeople().map(function (p) { return 'rp-' + p.id; }).filter(function (k) { return SS.VISITORS[k] && SS.VISITORS[k].storyFriend; }); };
+  // hall drawing and the knock's face for them
+  SS.drawFigureVisitor = function (c, key, feet, t, along) {
+    var V = SS.VISITORS[key]; if (!V) return false;
+    if (V.group) {   // a group side by side across the hall, grown-ups then kids, from the back of the line to the front
+      var who = (along && along.length ? along : V.group).filter(function (k) { return SS.VISITORS[k] && SS.VISITORS[k].look; }), n = who.length; if (!n) return false;
+      var span = Math.min(140, 46 * n), x0 = 162 - span / 2 + span / n / 2;
+      c.imageSmoothingEnabled = false;
+      who.forEach(function (k, i) { var im = figureFor(SS.VISITORS[k], t), x = Math.round(x0 + i * span / n); c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); c.ellipse(x, feet, 16, 5, 0, 0, 7); c.fill(); c.drawImage(im, Math.round(x - im.width / 2), Math.round(feet - im.height + 4)); });
+      return true;
+    }
+    if (!V.look) return false;
+    var img = figureFor(V, t); c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); c.ellipse(160, feet, 22, 7, 0, 0, 7); c.fill();
+    c.imageSmoothingEnabled = false; c.drawImage(img, Math.round(160 - img.width / 2), Math.round(feet - img.height + 4)); return true;
+  };
+  SS.drawFigureFace = function (c, key, x, y, sz, t) {
+    var V = SS.VISITORS[key]; if (V && V.group) return SS.drawFigureFace(c, V.group[0], x, y, sz, t);   // a group's one face box: its first grown-up
+    if (!V || !V.look) return false;
+    var img = figureFor(V, t), cw = Math.min(img.width, 30), ch = cw, cx = Math.round((img.width - cw) / 2), cy = 2;
+    var art = V.art || (V.made && SS.madeArt ? SS.madeArt(V.look, V.outfit) : null);
+    if (art && img.width === SS.ART_FIG_SIZE[0] && SS.artHeadBox) { var hb = SS.artHeadBox(art.head, 'style.front'); cw = ch = Math.max(30, hb[2] - hb[0] + 8); cx = Math.round((hb[0] + hb[2] - cw) / 2); cy = hb[1] - 3; }   // a picture figure: round its own head
+    c.fillStyle = '#e6efdf'; c.fillRect(x, y, sz, sz); c.imageSmoothingEnabled = false;
+    c.drawImage(img, cx, cy, cw, ch, x, y, sz, sz);
+    c.strokeStyle = SS.P.rose; c.strokeRect(x + .5, y + .5, sz - 1, sz - 1); return true;
+  };
 })();
 
 </script>
