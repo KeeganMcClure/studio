@@ -2,6 +2,31 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 8, 2026: The held moving pieces draw from their pictures (Dev prompt Dec 8 bug round, Job 2)
+
+### What was built
+
+- **Sway,** a new picture effect (`SS.ART_FX.sway`). It slides the painted leaves sideways row by row, as the code leans them: nothing on a fixed line, up to the code's lean at the far edge.
+  - Upright plants lean above their pot rim: monstera, snake plant, fiddle leaf fig (front and back), big fern and the window plants shelf. The low hedge leans its top a pixel above the ground.
+  - Hanging pieces swing below their hook: the pothos on its shelf, the hanging plant and the cloud mobile. The mobile's slow turn is a swing from its hook, as the code's.
+  - The line, the box that moves, the lean and its speed are set per entry in `art.json` `fx`, at the code's own lean (1.3 px monstera, 0.8 snake plant, 1.2 fig and fern, 1.5 mobile, 1 the rest).
+- **Steam** (`SS.ART_FX.steam`): the code's wisps rise from spots listed per view. On the stove (over its skillet) and the tea cart (over its teapot) only while Props is on, as in the code; one wisp over the mugs.
+- **Tick** (`SS.ART_FX.tick`): the code's two hands from the clock face's center, at the real time. The piece is redrawn each minute as before. On a mirrored turn the hands still read the true time.
+- **Twinkle** on the sun catcher: the existing twinkle with five light spots on the glass, as on the Christmas tree.
+- **The four part maps** (digital piano, round chair, floor mirror, garden gnome): 2 to 19 edge pixels each now belong to the part around them, with `tools/fix-part-map.py` from Job 1. The pictures aren't touched; each map keeps its own format.
+- **Switched on:** the 15 moving pieces, the four pieces above, and the Kitchen set's hanging planter, which borrows the hanging plant's picture.
+- **Check (art check 5d):** each of the 15 moving pieces is on, ready, and its picture moves in both a plain and a mirrored turn: between beats, or for the clock between two times.
+- **Part H:** the art list, recolor (every swatch, paint and turn), fallback, moving-and-lit and old-save checks pass with all of these on.
+
+### Deviations
+
+- **The hedge:** the code hedge doesn't actually move, though it's marked as swaying. The handoff lists it with the sway pieces, so its picture now leans its top a pixel. If it should stay still, the fix is one line in `art.json`.
+
+### What's left
+
+- Nothing for these pieces.
+
+
 ## Dec 8, 2026: Pictures that were drawn but off are on (Dev prompt Dec 8 bug round, Job 1)
 
 ### What was built
