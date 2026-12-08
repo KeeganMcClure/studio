@@ -2,6 +2,37 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 8, 2026: Christmas-morning furniture and cooking in pictures (Dev prompt Dec 7 people, Job 3; PR #480)
+
+### What was built
+
+- **Pieces that change now draw from their state pictures** (`SS.ART_STATE` in `pixart.js`):
+  - the Christmas gifts: wrapped in each of the four colors, or opened with the lid off. The sparkle over an opened gift stays code;
+  - the easel: blank, then sky, hills, and the sun and flowers as she paints; the craft canvas going cream; the back of the canvas while she works behind it;
+  - the studio easel: blank while he starts, then the wall and sill, the pot and leaves, the cactus. With no painting going on it shows the finished one, as the code does;
+  - the fridge: door open while she looks in, with its notes and magnets hidden while it's open;
+  - the cat bowls (empty or full) and the litter box (clean, or one to three clumps), from the chore or today's feeding;
+  - the plated dinner: full, half eaten, crumbs, with a code sparkle over a full plate (built, but not switched on yet: see below).
+- **Small code touches over pictures**, pinned to the prop pictures so they sit right in every turn: the gap on the bookshelf's middle shelf while she reads a book, and the laptop's typing screen on the desk (lines of text, or a cat's one letter over and over).
+- **Props as pictures:** all 41 prop pictures (mugs, books, pillows, laundry, the paint palette and more) are on, drawn at their pieces' prop points only with Props on.
+- **Switched on:** about 90 pieces that now pass every check, including the beds, sofas, tables, chairs, counters, dresser, bath tub, Christmas tree, cat trees, the refitted wool rug and framed print, the herb pots and cat bed, the yard pieces and the four winter Ours crafts (felt ornaments, paper star lantern, snowflake garland, pinecone wreath).
+- **Cooking switches to pictures, whole:** the dishes (1x on the recipe card, 2x on the plated card), the cast-iron pan on the burner, her cutting board with the ingredient she's chopping coming off in slices, and Keegan's board and knife. The bits in the pan, the browning, sizzle and steam, the stove and the tiled wall stay code.
+- The broth and milk cartons were in the folder but not in the art list, so I listed them (`chicken-broth`, `milk-carton`), and the pot pie and lasagna soup use them.
+- **The art list now reads `states`** (for example `"states": ["open"]` gives `fridge.front.open.png`). The Dec 7 state pieces used it, but the build didn't read it yet, so they had looked "not ready".
+- **Easel props:** the paint palette was drawn for both easels but had no spot on them, so I gave it one on each tray (front) and on the ledge seen from behind (back).
+
+### Changes from the spec
+
+- Keegan's cutting board and knife on the cooking screen are 1x, not 2x, so his half still fits beside her board on a 240-px screen.
+- The bookshelf's "book out" state is a small code gap over the books picture rather than its own picture (there is no `out` picture).
+- The recolor check now lets a pattern not show where a part is almost hidden from that side (under 16 pixels: a seat behind its backrest, the soil behind a planter's lip). That covers the sofas' dots at turns 1 and 2 (known, per the prompt), and the same thing on the club armchair, wicker chair and planter box.
+
+### What's left (still code)
+
+- **Dinner on its plate:** its picture is 16 px wide, where the code plate is 13, so it fails the 10% size rule. Keegan's call whether that's fine.
+- **The digital piano, round chair, floor mirror and garden gnome:** their part maps and pictures disagree on a few edge pixels (2 to 19), so they go back to the furniture art thread for a fixed part map.
+- Moving pieces still waiting on effects: the stove, wall clock, mugs (steam), window plants shelf, cloud mobile, hanging plant, sun catcher, tea cart and the growing plants.
+
 ## Dec 8, 2026: memory on the iPhone (Dev prompt Dec 7 people, Job 2)
 
 Turning people on put about 3,800 pictures in the game. Before this, every switched-on picture was decoded at boot and the recolored copies were kept with no real limit, which on an iPhone can get the page closed by Safari, looking like a crash.
@@ -714,7 +745,8 @@ The first two batches of PixelLab art now draw in the game. Each one was checked
 - **Batch 3, the cats,** is next. Then the furniture still waiting:
   - sofas, tables, beds and shelves need their props (mugs, pillows, books) as pictures, or the props would vanish
   - lamps, plants, the stove and the clock need their glow, steam and sway effects
-- **Back to the furniture art thread** to fit the redrawn wool rug (39 px across its 51 px footprint) and framed print (20 px tall to the code's 28) to their spots. Also for a redraw: the dining chair (half height), the vanity sink, the toilet (no tank), the curtains (one panel instead of two), the herb pots (one pot instead of three) and the cat bed (flatter than the code's).
+- **Back to the furniture art thread** to fit the redrawn wool rug (39 px across its 51 px footprint) and framed print (20 px tall to the code's 28) to their spots, and to redraw the herb pots (one pot instead of three) and the cat bed (flatter than the code's). All four came back refitted in PR #480 and switched on Dec 8.
+  - *Corrected Dec 8:* this line first also sent back the dining chair, the vanity sink, the toilet, the curtains and the piano's facing. That was out of date when written: the #424 redraws had already fixed all five on Dec 6.
 - **Back to the cat art thread:** the party hats are one color per cat, Louie's pink and Ralph's green. The game gives both cats pink on Sarah's birthday and green on Keegan's. Until both colors exist for each cat, a cat whose hat doesn't match draws in code, so no hat is ever the wrong color. There are no hat pictures for the curled pose, and none of Ralph wearing a hat and his bowtie together, so those draw in code too.
 - **People stay in code** until both bodies have every piece of clothing and the map-size pictures. The art check lists what's missing. Keegan's body picture has a hair part the game doesn't color yet; that gets settled with the people batch.
 - The other wallpaper kinds (paint, stripes, floral, dots and more), the other floors and doors, and the stairs have no pictures yet and stay code.

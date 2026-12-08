@@ -667,7 +667,7 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles. Dec 7 states (the plain view = blank canvas): work1 sky, work2 + hills, work3 + sun and flowers (M.inst.work 1-3, true = 3); craft1/craft2 = the craft canvas filling in cream (M.inst.craftPic; craft3 looks like craft2); back = the back of the canvas with crossed stretcher bars (M.inst.canvasBack while working). Painted on the canvas part only, so those pixels are fixed in each state's part map. The back view shows the back of the easel, so its states repeat it. Needs an SS.ART_STATE rule 'easel' (Developer).",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles. Dec 7 states (the plain view = blank canvas): work1 sky, work2 + hills, work3 + sun and flowers (M.inst.work 1-3, true = 3); craft1/craft2 = the craft canvas filling in cream (M.inst.craftPic; craft3 looks like craft2); back = the back of the canvas with crossed stretcher bars (M.inst.canvasBack while working). Painted on the canvas part only, so those pixels are fixed in each state's part map. The back view shows the back of the easel, so its states repeat it. Needs an SS.ART_STATE rule 'easel' (Developer). Dec 8 (Job 3): its prop, prop-paint-palette, placed on the tray (front) and the ledge seen from behind (back) by the Developer.",
     "states": [
       "work1",
       "work2",
@@ -675,6 +675,21 @@
       "craft1",
       "craft2",
       "back"
+    ],
+    "props": [
+      {
+        "id": "prop-paint-palette",
+        "at": {
+          "front": [
+            6,
+            21
+          ],
+          "back": [
+            7,
+            18
+          ]
+        }
+      }
     ]
   },
   "floating-shelf": {
@@ -4080,6 +4095,23 @@
     "approved": "2026-12-07",
     "note": "Fitted to its spot Dec 7 (10x20 -> 10x28; the code drawing is 10x28). Anchor puts the bottom center on the code drawing's bottom center."
   },
+  "milk-carton": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        10,
+        36
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-07",
+    "note": "Cooking ingredient (minigames/README.md), Dec 7: milk for the pot pie. Anchor = bottom centre. Listed Dec 8 (Job 3), when cooking switched to pictures."
+  },
   "mirror": {
     "kind": "piece",
     "views": [
@@ -6611,11 +6643,26 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles. Dec 7 states (the plain view = blank canvas): work1 the wall and sunny sill, work2 + the pot and leaves, work3 + the cactus (M.inst.work; work undefined or 4 = work3, as the code). Needs an SS.ART_STATE rule (Developer).",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles. Dec 7 states (the plain view = blank canvas): work1 the wall and sunny sill, work2 + the pot and leaves, work3 + the cactus (M.inst.work; work undefined or 4 = work3, as the code). Needs an SS.ART_STATE rule (Developer). Dec 8 (Job 3): its prop, prop-paint-palette, placed on the tray (front) and the ledge seen from behind (back) by the Developer.",
     "states": [
       "work1",
       "work2",
       "work3"
+    ],
+    "props": [
+      {
+        "id": "prop-paint-palette",
+        "at": {
+          "front": [
+            6,
+            30
+          ],
+          "back": [
+            9,
+            22
+          ]
+        }
+      }
     ]
   },
   "loft-daybed": {
@@ -14264,6 +14311,23 @@
     },
     "approved": "2026-12-06",
     "note": "Cooking kitchen piece (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "chicken-broth": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        10,
+        35
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-07",
+    "note": "Cooking ingredient (minigames/README.md), Dec 7: broth for the pot pie and lasagna soup. Anchor = bottom centre. Listed Dec 8 (Job 3), when cooking switched to pictures."
   },
   "chicken-cooked": {
     "kind": "minigame",

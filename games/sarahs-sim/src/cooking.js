@@ -40,8 +40,7 @@
   SS.DISHES = D;
   // ---------- the PixelLab pictures for cooking (assets/pixellab/minigames/README.md) ----------
   // Cooking switches to pictures whole (spec 012): only once every dish, every ingredient and every step's kitchen piece has
-  // one. Until then the whole screen stays code. An ingredient with null has no picture yet: broth and milk were only drawn
-  // as cartons with made-up lettering, which the game never uses (Keegan, Dec 6).
+  // one. Until then the whole screen stays code. Broth and milk came Dec 7 as plain cartons (chicken-broth, milk-carton).
   var INGR = {
     burritos: { 'Tortillas': 'tortilla', 'Beans': 'black-beans', 'Rice': 'white-rice', 'Cheese': 'shredded-cheese', 'Salsa': 'red-salsa' },
     spaghetti: { 'Spaghetti': 'spaghetti', 'Meatballs': 'meatball', 'Marinara': 'tomato', 'Parmesan': 'parmesan' },
@@ -55,9 +54,9 @@
     'shawarma-alfredo': { 'Shawarma chicken': 'shawarma-chicken', 'Rigatoni': 'rigatoni', 'Alfredo sauce': 'alfredo-sauce', 'Butter': 'butter-stick' },
     'fried-chicken-sandwiches': { 'Chicken thighs': 'chicken-thighs-raw', 'Pickle juice and buttermilk brine': 'pickles-jar', 'Seasoned flour': 'flour-bowl', 'Buns': 'burger-bun', 'Pickles': 'pickle-slices', 'Slaw': 'coleslaw', 'Sauce': 'sauce-cup' },
     elote: { 'Corn': 'corn-cob', 'Mayo and crema': 'crema', 'Cotija': 'cotija', 'Chili powder': 'chili-powder', 'Lime': 'lime-wedge' },
-    'pot-pie': { 'Chicken': 'chicken-cooked', 'Mixed veggies': 'mixed-veggies', 'Onion': 'yellow-onion', 'Butter': 'butter-stick', 'Flour': 'flour-bag', 'Broth': null, 'Milk': null, 'Pie crust': 'pie-crust' },
+    'pot-pie': { 'Chicken': 'chicken-cooked', 'Mixed veggies': 'mixed-veggies', 'Onion': 'yellow-onion', 'Butter': 'butter-stick', 'Flour': 'flour-bag', 'Broth': 'chicken-broth', 'Milk': 'milk-carton', 'Pie crust': 'pie-crust' },
     'chili-cornbread': { 'Ground beef': 'ground-beef-raw', 'Beans': 'kidney-beans', 'Tomatoes': 'crushed-tomatoes', 'Onion': 'yellow-onion', 'Peppers': 'red-pepper', 'Chili spices': 'chili-spices', 'Cornbread': 'cornbread-pan' },
-    'lasagna-soup': { 'Italian sausage': 'italian-sausage', 'Lasagna noodles': 'lasagna-noodles', 'Marinara': 'crushed-tomatoes', 'Broth': null, 'Ricotta': 'ricotta', 'Mozzarella': 'mozzarella' },
+    'lasagna-soup': { 'Italian sausage': 'italian-sausage', 'Lasagna noodles': 'lasagna-noodles', 'Marinara': 'crushed-tomatoes', 'Broth': 'chicken-broth', 'Ricotta': 'ricotta', 'Mozzarella': 'mozzarella' },
     'sloppy-joe-skillet': { 'Ground beef': 'ground-beef-browned', 'Potatoes': 'potato', 'Onion': 'yellow-onion', 'Peppers': 'red-pepper', 'Sloppy joe sauce': 'sloppy-joe-sauce', 'Cheese': 'shredded-cheese' },
     'japanese-curry': { 'Curry roux': 'curry-roux', 'Chicken': 'chicken-raw', 'Potatoes': 'potato-cubes', 'Carrots': 'carrot', 'Onion': 'yellow-onion', 'Rice': 'rice-bowl' },
     'marry-me-pasta': { 'Chicken': 'chicken-raw', 'Pasta': 'penne', 'Sun-dried tomatoes': 'sun-dried-tomatoes', 'Garlic': 'garlic', 'Cream': 'heavy-cream', 'Parmesan': 'parmesan' },
@@ -75,6 +74,26 @@
     });
     return out;
   };
+  // cooking in pictures: on once nothing is missing. Each picture at a whole-number scale (1x on the recipe card, 2x on the
+  // plated card and in the steps, minigames/README.md), its anchor (bottom centre) at x, y. Keegan's board and knife stay 1x
+  // so his half fits beside her
+  var ARTON = null, ARTV = -1;
+  SS.cookArtOn = function () { var A = window.StudioArt; if (!A || !A.has) return false; if (ARTV !== A.version) { ARTV = A.version; ARTON = SS.cookArtMissing().length === 0; } return ARTON; };
+  function pic(id, x, y, s) {
+    var A = window.StudioArt, cv = A.paint(id, 'one', {}); if (!cv) return null; var an = A.anchor(id, 'one'); s = s || 1;
+    var X = Math.round(x - an[0] * s), Y = Math.round(y - an[1] * s);
+    c.save(); c.imageSmoothingEnabled = false; c.drawImage(cv, X, Y, cv.width * s, cv.height * s); c.restore();
+    return [X, Y, cv.width * s, cv.height * s];
+  }
+  // the ingredient a chop step cuts: the one its name says, else the first vegetable, else the first thing that goes in
+  function chopIngr(d, st) {
+    var name = (st && st[0] || '').toLowerCase(), pick = null;
+    d.in.forEach(function (g) { if (pick) return; var w = g.toLowerCase().split(/[^a-z]+/).filter(function (x) { return x.length > 3; }); if (w.some(function (x) { return name.indexOf(x.replace(/(es|s)$/, '')) >= 0; })) pick = g; });
+    pick = pick || (d.veg && d.veg[0]) || d.in[0];
+    return (INGR[d.id] || {})[pick];
+  }
+  SS.cookChopIngr = chopIngr;
+
   // the garden's pantry (spec 005): until it's built, nothing comes from the garden
   SS.pantryHas = SS.pantryHas || function () { return false; };
 
@@ -123,33 +142,54 @@
   }
   function stove(cx, cy, heat, t) { R(cx - 56, cy - 4, 112, 12, '#3b3236'); R(cx - 56, cy - 4, 112, 2, '#5a5054'); c.fillStyle = heat ? 'rgba(255,120,60,' + (.55 + .15 * Math.sin(t)).toFixed(2) + ')' : '#5a5054'; c.beginPath(); c.ellipse(cx, cy + 2, 30, 4, 0, 0, 7); c.fill(); }
   function bigPan(cx, cy, d, done, t, spin) { // cast iron, the dish's bits browning as done goes 0..1
+    if (SS.cookArtOn()) {   // the picture sits on the burner, 2x; its bowl's middle is (cx, cy - 28). The bits, sizzle and steam stay code
+      pic('cast-iron-pan', cx + 10, cy + 8, 2); panBits(cx, cy - 28, d, done, t, spin, .55); return;
+    }
     c.fillStyle = 'rgba(30,20,25,.4)'; c.beginPath(); c.ellipse(cx + 2, cy + 6, 46, 14, 0, 0, 7); c.fill();
     R(cx - 82, cy - 3, 40, 6, P.iron[1]); R(cx - 82, cy - 3, 40, 2, P.iron[0]); R(cx - 86, cy - 4, 6, 8, P.iron[2]);
     c.fillStyle = P.iron[2]; c.beginPath(); c.ellipse(cx, cy, 44, 15, 0, 0, 7); c.fill();
     c.fillStyle = P.iron[1]; c.beginPath(); c.ellipse(cx, cy - 2, 40, 12, 0, 0, 7); c.fill();
     c.fillStyle = '#3a3236'; c.beginPath(); c.ellipse(cx, cy - 1, 36, 10, 0, 0, 7); c.fill();
+    panBits(cx, cy - 1, d, done, t, spin, .3);
+  }
+  function panBits(cx, cy, d, done, t, spin, flat) {
     for (var k = 0; k < 16; k++) {
-      var a = hash(k, 3) * 6.28 + (spin || 0), r = 6 + hash(k, 9) * 24, px = cx + Math.cos(a) * r, py = cy - 1 + Math.sin(a) * r * .3, j = (t + k) % 3 === 0 ? -1 : 0;
+      var a = hash(k, 3) * 6.28 + (spin || 0), r = 6 + hash(k, 9) * 24, px = cx + Math.cos(a) * r, py = cy + Math.sin(a) * r * flat, j = (t + k) % 3 === 0 ? -1 : 0;
       c.save(); c.translate(px, py + j); c.rotate(hash(k, 5) * 3 - 1.5 + (spin || 0)); R(-5, -1.5, 10, 3, d.bits[k % d.bits.length]); R(-5, -1.5, 10, 1, 'rgba(255,255,255,.3)');
       if (done > .25) { R(-3, -1, 2, 2, 'rgba(40,25,25,' + Math.min(.8, done).toFixed(2) + ')'); if (done > .5) R(2, 0, 2, 1, 'rgba(40,25,25,' + Math.min(.8, done).toFixed(2) + ')'); }
       c.restore();
     }
-    for (var s = 0; s < 8; s++) { var ph = (t * 3 + s * 5) % 10; R(cx - 30 + s * 8 + (ph % 3), cy - 10 - ph, 1, 1, 'rgba(255,240,220,' + (1 - ph / 10).toFixed(2) + ')'); }
-    steam(cx - 10, cy - 12, t, 4, 34);
+    for (var s = 0; s < 8; s++) { var ph = (t * 3 + s * 5) % 10; R(cx - 30 + s * 8 + (ph % 3), cy - 9 - ph, 1, 1, 'rgba(255,240,220,' + (1 - ph / 10).toFixed(2) + ')'); }
+    steam(cx - 10, cy - 11, t, 4, 34);
   }
-  function boardItem(x, y, d, cuts, t) { // her cutting board, and what she's slicing
+  function boardItem(x, y, d, cuts, t, st) { // her cutting board, and what she's slicing
+    if (SS.cookArtOn()) {   // the board 2x; the ingredient 2x on it, its right end coming off in slices as she cuts (5 cuts)
+      pic('cutting-board', x + 53, y + 10, 2);
+      var id = chopIngr(d, st), A = window.StudioArt, cv = id && A.paint(id, 'one', {}); if (!cv) return;
+      var an = A.anchor(id, 'one'), s = 2, w = cv.width, h = cv.height, X = Math.round(x + 44 - an[0] * s), Y = Math.round(y - 20 - an[1] * s), sw = Math.max(1, Math.round(w / 10)), keep = w - sw * cuts;
+      c.save(); c.imageSmoothingEnabled = false;
+      c.drawImage(cv, 0, 0, keep, h, X, Y, keep * s, h * s);
+      for (var q = 0; q < cuts; q++) c.drawImage(cv, keep + q * sw, 0, sw, h, X + (keep + q * sw) * s + (q + 1) * 3, Y, sw * s, h * s);
+      c.restore(); return X + keep * s + 1;   // where the knife comes down
+    }
     R(x, y, 110, 9, '#d9a46e'); R(x, y, 110, 2, '#eac08e'); R(x, y + 8, 110, 1, '#9c6a40');
     var col = d.bits[0], w = 60 - cuts * 6;
     R(x + 12, y - 8, w, 8, col); R(x + 12, y - 8, w, 2, 'rgba(255,255,255,.3)');
     for (var k = 0; k < cuts; k++) { R(x + 16 + w + k * 7, y - 6, 5, 6, col); R(x + 16 + w + k * 7, y - 6, 5, 1, 'rgba(255,255,255,.35)'); }
   }
   function keeganBoard(x, y, t) { // Keegan's half: chopping on his own board
+    if (SS.cookArtOn()) { pic('cutting-board', x + 30, y + 8, 1); c.fillStyle = '#efe0f0'; c.beginPath(); c.ellipse(x + 20, y - 6, 8, 5, 0, Math.PI, 0); c.fill(); pic('chef-knife', x + 44, y - 4 + (t % 2 ? -3 : 0), 1); return; }
     R(x, y, 62, 8, '#d9a46e'); R(x, y, 62, 2, '#eac08e'); R(x, y + 7, 62, 1, '#9c6a40');
     c.fillStyle = '#efe0f0'; c.beginPath(); c.ellipse(x + 18, y, 10, 6, 0, Math.PI, 0); c.fill();
     var kb = t % 2 ? -3 : 0; R(x + 44, y - 8 + kb, 14, 2, '#d6dde2'); R(x + 44, y - 8 + kb, 14, 1, '#f2f5f7'); R(x + 56, y - 9 + kb, 8, 4, '#3b2430');
   }
   // the finished dish, seen from a little above: each its own way
-  function dishArt(cx, cy, s, d, t) {
+  function dishArt(cx, cy, s, d, t, box) {
+    if (SS.cookArtOn() && box) {   // the plated picture, 1x on the recipe card and 2x on the plated card, standing on the box's floor
+      var k = s >= 1.5 ? 2 : 1; c.save(); c.beginPath(); c.rect(box[0], box[1], box[2], box[3]); c.clip();
+      pic('dish-' + d.id, box[0] + box[2] / 2, box[1] + box[3] - 3, k); c.restore();
+      steam(box[0] + box[2] / 2, box[1] + box[3] - 3 - (k === 2 ? 60 : 30), t, 3, 14 * k); return;
+    }
     c.fillStyle = 'rgba(30,20,25,.3)'; c.beginPath(); c.ellipse(cx + 2, cy + 5 * s, 30 * s, 10 * s, 0, 0, 7); c.fill();
     var pan = d.id === 'nachos' || d.id === 'beef' || d.id === 'sloppy-joe-skillet';
     c.fillStyle = pan ? P.iron[2] : '#d9dde2'; c.beginPath(); c.ellipse(cx, cy, 28 * s, 10 * s, 0, 0, 7); c.fill();
@@ -275,7 +315,7 @@
     hit(x, y, 30, 22, function () { m.dish = (m.dish + D.length - 1) % D.length; }); hit(x + w - 30, y, 30, 22, function () { m.dish = (m.dish + 1) % D.length; });
     var title = d.name.toUpperCase(); txt(title.length > 22 ? title.slice(0, 21) + '…' : title, x + w / 2, y + 8, '#fff', title.length > 18 ? 5 : 6, 'center');
     vt('Recipe ' + (m.dish + 1) + ' of ' + D.length + ' · swipe for more', x + w / 2, y + 24, P.soft, 11, 'center');
-    R(x + 8, y + 38, 82, 58, '#fbeedd'); dishArt(x + 49, y + 72, 1.25, d, t);
+    R(x + 8, y + 38, 82, 58, '#fbeedd'); dishArt(x + 49, y + 72, 1.25, d, t, [x + 8, y + 38, 82, 58]);
     txt('WHAT GOES IN', x + 98, y + 40, P.trayInk, 5);
     rows.forEach(function (r, i) { var yy = y + 50 + i * 9, fromG = veg.indexOf(r.g) >= 0 && SS.pantryHas(r.g); if (r.first) R(x + 99, yy + 4, 3, 3, fromG ? P.leaf : '#d6c6b4'); vt(r.s, x + 105, yy - 1, P.trayInk, 11); if (fromG) leafIcon(x + 105 + c.measureText(r.s).width + 3, yy + 1); });
     var gy = y + Math.max(106, inEnd + 2);
@@ -311,8 +351,8 @@
     var st = d.steps[m.step], ct = counterScene(W, H, t, { keegan: true, ralph: true, busy: true, footer: true });
     var hints = { hold: 'Hold the pan. Let go when it looks right.', stir: 'Circle your finger round the pan.', chop: 'Swipe down across it to cut.', stack: 'Tap when the marker is over the plate.' };
     if (m.game === 'hold' || m.game === 'stir') { stove(84, ct + 2, true, t); bigPan(84, ct - 4, d, m.game === 'hold' ? m.v : Math.min(1, m.angle / (Math.PI * 6)) * .5, t, m.game === 'stir' ? m.angle : 0); }
-    if (m.game === 'stir') { var sa = m.angle, spx = 84 + Math.cos(sa) * 22, spy = ct - 5 + Math.sin(sa) * 6; c.strokeStyle = '#e2b07e'; c.lineWidth = 3; c.beginPath(); c.moveTo(spx, spy); c.lineTo(spx + 10, spy - 26); c.stroke(); c.lineWidth = 1; R(4, 48, W - 8, 14, 'rgba(255,246,234,.92)'); var turns = Math.min(3, m.angle / (Math.PI * 2)); R(8, 52, (W - 16) * turns / 3, 6, P.rose); vt(Math.floor(turns) + ' of 3 times round', W / 2, 50, P.trayInk, 10, 'center'); }
-    if (m.game === 'chop') { boardItem(30, ct - 2, d, m.n, t); var kx = 40 + (60 - m.n * 6) + 12, ky = ct - 22 - (t % 2 ? 4 : 0); R(kx, ky, 3, 18, '#d6dde2'); R(kx, ky - 6, 3, 7, '#3b2430'); R(4, 48, W - 8, 14, 'rgba(255,246,234,.92)'); vt(m.n + ' of 5 cuts', W / 2, 50, P.trayInk, 10, 'center'); }
+    if (m.game === 'stir') { var sa = m.angle, spx = 84 + Math.cos(sa) * 22, spy = (SS.cookArtOn() ? ct - 32 + Math.sin(sa) * 11 : ct - 5 + Math.sin(sa) * 6); c.strokeStyle = '#e2b07e'; c.lineWidth = 3; c.beginPath(); c.moveTo(spx, spy); c.lineTo(spx + 10, spy - 26); c.stroke(); c.lineWidth = 1; R(4, 48, W - 8, 14, 'rgba(255,246,234,.92)'); var turns = Math.min(3, m.angle / (Math.PI * 2)); R(8, 52, (W - 16) * turns / 3, 6, P.rose); vt(Math.floor(turns) + ' of 3 times round', W / 2, 50, P.trayInk, 10, 'center'); }
+    if (m.game === 'chop') { var cutX = boardItem(30, ct - 2, d, m.n, t, st), kx = cutX !== undefined ? cutX : 40 + (60 - m.n * 6) + 12, ky = ct - 22 - (t % 2 ? 4 : 0); R(kx, ky, 3, 18, '#d6dde2'); R(kx, ky - 6, 3, 7, '#3b2430'); R(4, 48, W - 8, 14, 'rgba(255,246,234,.92)'); vt(m.n + ' of 5 cuts', W / 2, 50, P.trayInk, 10, 'center'); }
     if (m.game === 'stack') {
       var px0 = 84, py0 = ct - 6; c.fillStyle = '#d9dde2'; c.beginPath(); c.ellipse(px0, py0, 34, 8, 0, 0, 7); c.fill(); c.fillStyle = '#fffaf0'; c.beginPath(); c.ellipse(px0, py0 - 1, 30, 6, 0, 0, 7); c.fill();
       for (var k = 0; k < m.n; k++) { R(px0 - 18 + k, py0 - 6 - k * 5, 36 - k * 2, 5, d.bits[k % d.bits.length]); R(px0 - 18 + k, py0 - 6 - k * 5, 36 - k * 2, 1, 'rgba(255,255,255,.35)'); }
@@ -331,7 +371,7 @@
     var w = 208, h = 220 - (m.garden ? 0 : 18), x = (W - w) / 2, y = Math.max(36, Math.round((H - h) / 2));
     card(x, y, w, h); R(x, y, w, 20, P.rose); R(x, y, w, 1, P.roseHi);
     var title = d.name.toUpperCase() + '!'; txt(title.length > 22 ? title.slice(0, 21) + '…' : title, x + w / 2, y + 7, '#fff', title.length > 17 ? 5 : 7, 'center');
-    R(x + 10, y + 26, w - 20, 78, '#fbeedd'); dishArt(x + w / 2 - 4, y + 72, 1.8, d, t);
+    R(x + 10, y + 26, w - 20, 78, '#fbeedd'); dishArt(x + w / 2 - 4, y + 72, 1.8, d, t, [x + 10, y + 26, w - 20, 78]);
     [0, 1, 2].forEach(function (k) { sparkle(x + 64 + k * 40, y + 120 + (k === 1 ? -3 : 0), k < m.stars, (t + k * 2) % 6 === 0 ? 1.1 : 1); });
     txt(m.stars === 3 ? 'SO GOOD' : m.stars === 2 ? 'YUM' : 'COZY', x + w / 2, y + 136, P.trayInk, 7, 'center');
     var ly = y + 150;

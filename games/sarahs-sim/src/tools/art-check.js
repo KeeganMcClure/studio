@@ -167,6 +167,10 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         const pat = AC.sprite({ id, sw: 0, pats: pp }, rot, false);
         const a = plain.cv.getContext('2d').getImageData(0, 0, plain.cv.width, plain.cv.height).data, b = pat.cv.getContext('2d').getImageData(0, 0, pat.cv.width, pat.cv.height).data;
         let same = a.length === b.length; if (same) { same = true; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) { same = false; break; } }
+        // a part this side barely shows (a seat behind its backrest, soil behind a planter's lip: under 16 pixels) can't show
+        // a pattern from here; not a fault (the Dec 7 prompt: the sofas' dots at turns 1 and 2)
+        const seen = (StudioArt.parts(id, tv.view) || {})[part] || 0;
+        if (same && seen < 16) return;
         if (same) bad.push(`${id} turn ${rot}: the ${name} pattern does not show on ${part}`);
       }));
     }
@@ -472,6 +476,53 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report(`memory (Job 2): lazy loading, every cache under its pixel limit through the home, catalog, Style, cooking and the street`, bad.concat(errors));
     console.log(`     (boot: ${boot.decoded} of ${boot.listed} pictures decoded before the title, in ${boot.ms} ms; page ready in ${boot.page} ms. After the walk: ${mem.decoded} decoded)`);
     console.log(`     (caches at their peak, million pixels: ` + Object.keys(mem.caches).map(n => `${n} ${(mem.caches[n].peak / 1e6).toFixed(1)} of ${(mem.caches[n].limit / 1e6).toFixed(0)} (${mem.caches[n].evicted} let go)`).join('; ') + `; all together ${(mem.peak / 1e6).toFixed(1)}, about ${Math.round(mem.peak * 4 / 1048576)} MB)`);
+    await ctx.close();
+  }
+  // ---------- 4f. Christmas morning and cooking (Job 3, Dec 8): state pictures, the small code touches, cooking in pictures ----------
+  {
+    const { ctx, page, errors } = await open('?art=+plated-meal');
+    const bad = await page.evaluate(async () => {
+      await (window.StudioArt && StudioArt.ready);
+      const out = [], A = StudioArt, G = SSG; G.confirm = null; G.openMode('sandbox');
+      let n = 0;
+      const px = (id, o, rot) => { const s = SS.pieceSprite(Object.assign({ uid: 'j3-' + (n++), id, sw: 0 }, o), null, 0, { rot: rot || 0 }); return s.cv.getContext('2d').getImageData(0, 0, s.cv.width, s.cv.height).data; };
+      const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+      // every state each rule can give is a picture, and each looks different from the plain one
+      const cases = {
+        'christmas-gift': [[{ gift: 0 }, 'gift0'], [{ gift: 1 }, 'gift1'], [{ gift: 2 }, 'gift2'], [{ gift: 3 }, 'gift3'], [{ gift: 2, opened: 2 }, 'open2']],
+        'plated-meal': [[{ eaten: 0 }, 'full'], [{ eaten: 1 }, 'half'], [{ eaten: 2 }, 'crumbs']],
+        easel: [[{}, ''], [{ work: 1 }, 'work1'], [{ work: true }, 'work3'], [{ work: 1, craftPic: 1 }, 'craft1'], [{ work: 3, craftPic: 1 }, 'craft2'], [{ work: 2, canvasBack: true }, 'back']],
+        'studio-easel': [[{}, 'work3'], [{ work: 0 }, ''], [{ work: 2 }, 'work2'], [{ work: 4 }, 'work3']],
+        fridge: [[{}, ''], [{ open: true }, 'open']],
+        'cat-bowls': [[{ level: 0 }, 'empty'], [{ level: 2 }, 'full']],
+        'litter-box': [[{ clumps: 0 }, 'clean'], [{ clumps: 2 }, 'clumps2'], [{ clumps: 3 }, 'clumps3']]
+      };
+      Object.keys(cases).forEach(id => {
+        const d = SS.DEF[id]; if (!SS.artPieceReady(d)) { out.push(id + ': not ready to draw from pictures'); return; }
+        cases[id].forEach(([o, want]) => { const v = SS.artPieceView(d, o, 0), got = v.view.split('.').slice(1).join('.'); if (got !== want) out.push(id + ' ' + JSON.stringify(o) + ': shows ' + (got || 'plain') + ', not ' + (want || 'plain')); if (!A.has(id, v.view)) out.push(id + ': no picture ' + v.view); });
+      });
+      // the fridge's notes go while its door is open; the bookshelf's gap and the laptop's screen show over their pictures
+      const notes = (o) => { const keep = A.draw, ids = []; A.draw = function (c, id) { ids.push(id); return keep.apply(this, arguments); }; try { px('fridge', o); } finally { A.draw = keep; } return ids.indexOf('prop-fridge-notes') >= 0; };
+      if (!notes({})) out.push('fridge: the notes picture is not on the closed door');
+      if (notes({ open: true })) out.push('fridge: the notes picture shows while the door is open');
+      if (same(px('bookshelf', {}), px('bookshelf', { out: true }))) out.push('bookshelf: no gap while a book is out');
+      if (same(px('desk', {}), px('desk', { typing: 5 }))) out.push('desk: the laptop screen does not change while he types');
+      if (same(px('desk', { typing: 5 }), px('desk', { typing: 99 }))) out.push('desk: a cat on the keyboard looks like typing');
+      // cooking: every picture it needs is on, and the pan, boards, knife, the chopped ingredient and the dishes draw from them
+      if (SS.cookArtMissing().length) out.push('cooking is missing: ' + SS.cookArtMissing().slice(0, 5).join('; '));
+      if (!SS.cookArtOn()) out.push('cooking is not in pictures');
+      const keep = A.paint, seen = {}; A.paint = function (id) { seen[id] = 1; return keep.apply(this, arguments); };
+      try {
+        SS.DISHES.forEach((d, i) => {
+          G.menu = null; SS.openCooking(G, i); SS.drawCooking(G, 240, G.H); if (!seen['dish-' + d.id]) out.push(d.name + ': the recipe card does not show its picture');
+          SS.cookStart(G); d.steps.forEach((st, k) => { const m = G.menu; m.step = k; m.game = st[1]; m.n = 2; m.angle = 3; SS.drawCooking(G, 240, G.H);
+            if (st[1] === 'chop') { const ing = SS.cookChopIngr(d, st); if (!ing || !seen[ing]) out.push(d.name + ', ' + st[0] + ': the ingredient on the board is not its picture'); } });
+        });
+        ['cast-iron-pan', 'cutting-board', 'chef-knife'].forEach(id => { if (!seen[id]) out.push('cooking: ' + id + ' is never drawn'); });
+      } catch (e) { out.push('cooking: ' + e.message); } finally { A.paint = keep; G.menu = null; }
+      return out;
+    });
+    report('Christmas morning and cooking (Job 3): every state picture, the fridge notes, the book gap, the typing screen, cooking in pictures', bad.concat(errors));
     await ctx.close();
   }
   // ---------- 4d. people switched on (Job 1, Dec 8): drawn faces, Sarah's day hair, the screens outside the home ----------
