@@ -6,6 +6,7 @@
 //             others, such as map); the key is <id>.style.<view>
 //   map       the map-size pictures and walk steps of a person layer: "map": { "views": ["front", "front.walk1", ...] } gives
 //             <id>.<body>.map.<view>.png, key <id>.<body>.map.<view>
+//   states    a piece that changes: "states": ["open"] gives <id>.<view>.open.png beside each view's plain picture
 //   stages    a piece that grows: "stages": 4 gives <id>.<view>.stage0.png to .stage3.png, keys <id>.<view>.stage0 and so on
 //   frames    moves that animate: <id>.<view>.f0.png to .f<n-1>.png, keys <id>.<view>.f0 and so on
 // Each picture's part map is the same name with .parts before .png.
@@ -42,7 +43,9 @@ function artFiles(id, e) {
   const fid = e.file || id, out = [];
   const sizes = PEOPLE.indexOf(e.kind) >= 0 ? (e.sizes || ['style']) : [null];
   const bodies = e.bodies && e.bodies.length ? e.bodies : [null];
-  const views = [].concat(...(e.views || []).map(v => e.stages ? Array.from({ length: e.stages }, (_, i) => v + '.stage' + i) : [v]));
+  // states (a piece that changes: "states": ["open"] adds <id>.<view>.open.png beside the plain <id>.<view>.png, for each view)
+  const states = PEOPLE.indexOf(e.kind) < 0 && e.states ? e.states : [];
+  const views = [].concat(...(e.views || []).map(v => e.stages ? Array.from({ length: e.stages }, (_, i) => v + '.stage' + i) : [v].concat(/\./.test(v) ? [] : states.map(s => v + '.' + s))));
   views.forEach(v => bodies.forEach(b => sizes.forEach(s => {
     const mid = (b ? b + '.' : '') + (s && v.indexOf(s + '.') !== 0 ? s + '.' : '') + v;
     const frames = e.frames ? Array.from({ length: e.frames }, (_, i) => '.f' + i) : [''];

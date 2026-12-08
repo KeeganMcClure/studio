@@ -40,6 +40,30 @@
   SS.ART_ON = SS.ART_ON.concat(['porch-lemon-wreath', 'porch-sunflowers', 'street-porch-lemon-wreath', 'street-porch-sunflowers', 'wildflower', 'leaves']);
   // spec 012 step 6 (Dec 6): the lit and moving pieces, their light, screens, record, flames and bulbs drawn by SS.ART_FX
   SS.ART_ON = SS.ART_ON.concat(['ring-lamp', 'candle-cluster', 'candle-trio', 'candles', 'date-candles', 'fire-pit', 'floor-lamp', 'garden-lantern', 'holiday-garland', 'holiday-village', 'jack-o-lantern', 'light-post', 'lights-bench', 'mounted-tv', 'mushroom-lamp', 'party-lights', 'pendant-light', 'portfolio-lamp', 'record-player', 'salt-lamp', 'snow-globe', 'star-lights', 'string-lights', 'table-lamp', 'tv-stand']);
+  // Job 3 (Dec 8, studio PR #480): Christmas morning. The pieces with state pictures, each drawn by its SS.ART_STATE rule (the
+  // gifts, the easels, the fridge, the cat bowls and litter), every prop picture (mugs, books, pillows: drawn at their
+  // pieces' prop points), the furniture whose props, states and effects are all pictures now (the refitted wool rug and framed
+  // print, the herb pots and cat bed, the four winter crafts among them), and cooking, which switches over whole.
+  // Not yet: dinner on its plate (its picture is 16 px wide to the code's 13, past the 10% rule: Keegan's call), and the
+  // digital piano, round chair, floor mirror and garden gnome (their part maps and pictures disagree on a few edge pixels)
+  SS.ART_ON = SS.ART_ON.concat([
+    'christmas-gift', 'easel', 'studio-easel', 'fridge', 'cat-bowls', 'litter-box'
+  ]);
+  SS.ART_ON = SS.ART_ON.concat([
+    'bookshelf', 'cat-bed', 'cat-tree', 'desk-chair', 'double-bed', 'floating-shelf', 'herb-pots', 'kitchen-counter',
+    'nightstand', 'round-dining-table', 'side-table', 'wool-rug', 'christmas-tree', 'two-seat-sofa', 'coffee-table', 'dresser',
+    'bath-tub', 'window-seat-cushion', 'three-seat-sofa', 'framed-print', 'mirror', 'club-armchair', 'desk', 'laundry-basket',
+    'cat-toy-basket', 'loveseat', 'reading-chair', 'kitchen-stool', 'floor-cushion', 'long-dining-table', 'console-table',
+    'kitchen-island', 'bistro-table', 'single-bed', 'daybed', 'bunk-bed', 'low-cabinet', 'corner-counter', 'cat-beds',
+    'breakfast-nook', 'sewing-table', 'dress-form', 'drafting-table', 'cushion-pile', 'snack-table', 'record-console',
+    'potting-bench', 'flower-cart', 'wicker-chair', 'nursery-crib', 'rocking-chair', 'loft-daybed', 'calm-wingback',
+    'stone-fireplace', 'kitchenette', 'thrift-armchair', 'plant-ladder', 'cat-hammock', 'grandma-hutch', 'umbrella-stand',
+    'costume-trunk', 'nook-bench', 'raised-bed', 'long-bed', 'clay-pot', 'half-barrel', 'patio-step', 'outdoor-rug',
+    'bistro-set', 'greenhouse', 'garden-shed', 'planter-box', 'birdbath', 'tiered-birdbath', 'sundial', 'bird-feeder',
+    'garden-bench', 'rose-arbor', 'retro-fridge', 'dog-bed', 'cat-tree-big',
+    'felt-ornaments', 'paper-star-lantern', 'snowflake-garland', 'pinecone-wreath'
+  ]);
+  (function () { var L = (window.SS_ART && window.SS_ART.list) || {}; Object.keys(L).forEach(function (id) { if ((L[id].kind === 'prop' && /^prop-/.test(id)) || L[id].kind === 'minigame') SS.ART_ON.push(id); }); })();
   // Job 1 (Dec 8, spec 012 part G): Sarah and Keegan switch on (map, Style, walks and poses), now that their picture heads
   // (studio PR #471) are in and the people coverage check passes: their bodies and heads, his beard, the plain underlayer, their
   // hairstyles, every clothing picture and every pose picture. Made people, neighbors and real people stay code (they never
@@ -84,9 +108,64 @@
   // ---------- pieces (spec 012, part D, Furniture) ----------
   // The states a piece can show, each its own picture (<view>.lit, <view>.stageN). A piece that can change and has no state
   // rule here stays code until its pictures and rule arrive (the bowl, the litter, plates, the easel: added as each converts).
+  // A rule returns the state picture's name, or '' for the plain picture. rule(p, d): p the placed piece, d its catalog row
   var STATE = SS.ART_STATE = {
-    plant: function (p) { return SS.plantStage ? 'stage' + SS.plantStage(p) : 'stage0'; }   // thirst, sway and snow stay code
+    plant: function (p) { return SS.plantStage ? 'stage' + SS.plantStage(p) : 'stage0'; },   // thirst, sway and snow stay code
+    // the Christmas gifts: wrapped in the code's color for gift N, or opened (opened 2), lid off beside it
+    gift: function (p) { return (p && p.opened === 2 ? 'open' : 'gift') + (((p && p.gift) || 0) % 4); },
+    // dinner Keegan made: eaten 0, 1, 2
+    meal: function (p) { return ['full', 'half', 'crumbs'][Math.min(2, (p && p.eaten) || 0)]; },
+    // the easel fills in as she paints (work 1 to 3, true is 3); a craft canvas goes cream (craft3 looks like craft2); from
+    // behind while she works, the back of the canvas. The studio easel: no work means a finished picture, as the code
+    easel: function (p, d) {
+      var work = p && p.work;
+      if (d && d.id === 'studio-easel') { var s = work === undefined || work === 4 ? 3 : work === true ? 3 : work || 0; return s ? 'work' + Math.min(3, s) : ''; }
+      var st = work === true ? 3 : work || 0;
+      if (!st) return '';
+      if (p.canvasBack) return 'back';
+      if (p.craftPic) return 'craft' + Math.min(2, st);
+      return 'work' + Math.min(3, st);
+    },
+    fridge: function (p) { return p && p.open ? 'open' : ''; },
+    // the cat bowls: level 0 empty, 1 or 2 full; with no level, today's feeding
+    bowl: function (p) { var lv = p && p.level; return (lv !== undefined ? lv >= 1 : SS.G && SS.G.catFull) ? 'full' : 'empty'; },
+    // the litter box: the clumps go one by one while she scoops; with none set, three when it's due
+    litter: function (p) { var cl = p && p.clumps; if (cl === undefined) return SS.G && SS.G.litterLow ? 'clumps3' : 'clean'; return cl ? 'clumps' + Math.min(3, cl) : 'clean'; }
   };
+  // code drawn over a picture in the piece's own room coordinates (M.p, M.vis from the code model, so it sits where the code
+  // drew it in every turn): the moving bits and the small changes that have no picture of their own. keys: what it reads
+  // from the placed piece; moves: it is the piece's moving part (anim). Keyed by catalog id, else by use
+  var OVER = SS.ART_OVER = {
+    // the sparkle over an opened gift (holidays.js)
+    gift: { keys: [], fn: function (M, p, t, d, c) {
+      if (!(p && p.opened === 2)) return; var q = M.p(.5, .5, 12), x = q[0], y = q[1];
+      c.fillStyle = '#fff6c8'; c.fillRect(x - 1, y - 6, 1, 4); c.fillRect(x - 3, y - 4, 5, 1); c.fillRect(x + 4, y - 9, 1, 1);
+    } },
+    // the twinkle over a full plate (catalog3.js)
+    meal: { keys: [], moves: true, fn: function (M, p, t, d, c) {
+      if ((p && p.eaten) || t % 8 >= 5) return; var q = M.p(.5, .5, 0), x = q[0] + [-6, 5, -2, 4, 0][t % 5], y = q[1] - 9 - (t % 3) * 2;
+      c.fillStyle = '#fff3a8'; c.fillRect(x, y, 1, 3); c.fillRect(x - 1, y + 1, 3, 1);
+    } },
+    // a book out while she reads: the gap on the middle shelf (catalog.js), on the books' own picture (prop-shelf-books,
+    // anchor [1, 28]: a book two pixels wide at 4 and 5 across, 20 to 24 down). The books show from the front only
+    bookshelf: { keys: ['out'], fn: function (M, p, t, d, c, at) {
+      var L = at && at['prop-shelf-books']; if (!(p && p.out) || !L || L.base !== 'front') return;
+      c.fillStyle = '#3b2430'; [4, 5].forEach(function (a) { c.fillRect(L.x + (L.flip ? -(a - 1) - 1 : a - 1), L.y + 20 - 28 + (a - 4), 1, 4); });
+    } },
+    // he types: lines of text fill the laptop's screen; 99 is a cat on the keyboard, one letter over and over (catalog.js). Drawn
+    // on the laptop picture's own screen (prop-laptop, 9 x 9: the screen is its pixels 1 to 4 across, 1 to 5 down)
+    desk: { keys: ['typing'], fn: function (M, p, t, d, c, at) {
+      var ty = p && p.typing, L = at && at['prop-laptop']; if (!ty || !L) return;
+      var R = function (a, b, w, h, col) { c.fillStyle = col; for (var i = 0; i < w; i++) c.fillRect(L.x + (L.flip ? -(a + i - 4) - 1 : a + i - 4), L.y + b - 8, 1, h); };
+      R(1, 2, 4, 4, '#8fd0ff'); R(3, 1, 2, 1, '#8fd0ff');
+      if (ty === 99) { R(1, 2, 1, 1, '#3d5480'); R(3, 2, 1, 1, '#3d5480'); R(2, 3, 1, 1, '#3d5480'); R(4, 3, 1, 1, '#3d5480'); R(1, 4, 1, 1, '#3d5480'); R(3, 4, 1, 1, '#3d5480'); R(2, 5, 1, 1, '#3d5480'); R(4, 5, 1, 1, '#3d5480'); return; }
+      for (var r = 0; r < 2; r++) { var w = Math.min(3, Math.max(0, Math.ceil(((ty - 1) * 3 - r * 8) / 3))); if (w) R(1, 2 + r * 2, w, 1, '#3d5480'); }
+      R(1 + (ty % 4), 2 + 2 * Math.min(1, Math.floor((ty - 1) / 4)), 1, 1, '#e46f8b');
+    } }
+  };
+  function overOf(d) { return OVER[d.id] || (d.use && OVER[d.use]) || null; }
+  // a prop that hides in some states, as the code hides it: the fridge's notes while its door is open
+  var PROP_HIDE = { 'prop-fridge-notes': function (p) { return !!(p && p.open); } };
   // the state pictures an entry lists: its own states, or stage0 to stage<n-1> for one delivered with stages: n
   function statesOf(e) { if (e.states) return e.states; if (!e.stages) return null; var out = []; for (var i = 0; i < e.stages; i++) out.push('stage' + i); return out; }
   function stateRule(d) { if (d.plant) return STATE.plant; if (d.use && STATE[d.use]) return STATE[d.use]; return null; }
@@ -99,7 +178,7 @@
     while ((m = re.exec(src))) out[m[1]] = 1;
     return (INST[d.id] = out);
   }
-  function changes(d) { var f = instOf(d); return !!(d.plant || /^(bowl|litter|meal|easel)$/.test(d.use || '') || Object.keys(f).some(function (k) { return k !== 'lit'; })); }
+  function changes(d) { var f = instOf(d), ov = overOf(d), own = ov ? ov.keys : []; return !!(d.plant || /^(bowl|litter|meal|easel)$/.test(d.use || '') || Object.keys(f).some(function (k) { return k !== 'lit' && own.indexOf(k) < 0; })); }
   function canLight(d) { return !!(d.lamp || d.use === 'tv' || instOf(d).lit); }
   // the code effects drawn over a picture at its fx points (spec 012, part D: moving pieces): each piece's own effect is
   // moved here from its code when that piece converts. kind -> fn(c, x, y, t, p, d, flip)
@@ -198,7 +277,7 @@
       if (!stateRule(d) || !states) return false;
       for (var i = 0; i < states.length; i++) if (!A.complete(d.id, views.map(function (v) { return v + '.' + states[i]; }))) return false;
     }
-    if ((d.anim || d.moves) && !e.fx) return false;
+    if ((d.anim || d.moves) && !e.fx && !(overOf(d) && overOf(d).moves)) return false;
     var fxOk = true; Object.keys(e.fx || {}).forEach(function (v) { (e.fx[v] || []).forEach(function (f) { if (!FX[f.kind]) fxOk = false; }); });
     if (!fxOk) return false;
     // the code dresses it (M.props(): mugs, pillows, books): the picture is empty, so its props must come as their own pictures,
@@ -230,7 +309,7 @@
   SS.artPieceView = function (d, p, rot) {
     var e = A.entry(d.id), tv = SS.artTurn(e, rot), view = tv.view, st = '';
     if (canLight(d) && p && p.lit && !e.litFx) st = '.lit';
-    else if (changes(d)) { var rule = stateRule(d); st = rule ? '.' + rule(p) : ''; }
+    else if (changes(d)) { var rule = stateRule(d), sn = rule ? rule(p, d) : ''; st = sn ? '.' + sn : ''; }
     if (p && p.messy && A.has(d.id, view + '.messy')) st = '.messy';   // an unmade bed (together.js)
     return { view: view + st, base: view, flip: tv.flip, e: e };
   };
@@ -245,18 +324,22 @@
     var oy = -(zl || 0);
     A.draw(c, d.id, v.view, 0, oy, { flip: v.flip, colors: pieceColors(d, p, e), patterns: pp.patterns, patternKey: pp.patternKey, snap: snapOf(e) });
     // props: their own pictures at the piece's prop points, only with the Props switch on (and not where something stacks)
+    var placed = {};
     if (!p || p.props !== false) (e.props || []).forEach(function (q) {
       if (q.spot !== undefined && spotFree && !spotFree(q.spot)) return;
+      if (PROP_HIDE[q.id] && PROP_HIDE[q.id](p)) return;
       var at = q.at && (q.at[v.base] || q.at.front); if (!at) return;
       var an = A.anchor(d.id, v.view), dx = at[0] - an[0], dy = at[1] - an[1], pe = A.entry(q.id) || {};
       var pv = A.has(q.id, 'one') ? { view: 'one', flip: false } : SS.artTurn(pe, rot);
       A.draw(c, q.id, pv.view, v.flip ? -dx : dx, oy + dy, { flip: v.flip !== pv.flip, colors: pieceColors(d, p, pe) });
+      placed[q.id] = { x: v.flip ? -dx : dx, y: oy + dy, flip: v.flip !== pv.flip, base: v.base };
     });
     // moving parts: code effects at the fx points
     ((e.fx && (e.fx[v.base] || e.fx.front)) || []).forEach(function (f) {
       var an = A.anchor(d.id, v.view), dx = f.at[0] - an[0], dy = f.at[1] - an[1];
       FX[f.kind](c, v.flip ? -dx : dx, oy + dy, t, p, d, v.flip, f);
     });
+    var ov = overOf(d); if (ov && SS.Model) ov.fn(SS.Model(c, d, p, { x: 0, y: 0, z: zl || 0, rot: rot }, t), p, t || 0, d, c, placed);
     return true;
   };
 
