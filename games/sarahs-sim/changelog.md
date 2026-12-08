@@ -2,6 +2,24 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 8, 2026: Sarah's head and hairstyles checked on the fixed art (Dev prompt Dec 8, Sarah's head)
+
+### What was checked
+
+The people art thread fixed the holes in Sarah's picture head and the stray teal edges on four hairstyles (studio PR #507). No code changed; this is the check the prompt asks for.
+
+- **Style**, all six of her hairstyles (curly bob bun, pinned, bob, long curls, ponytail, messy updo) in front, side and back, at 430 × 932 (with the iPhone safe area), 375 × 667 and 320 × 480.
+  - No background shows through her head or face. There's one drawn face, with no code face over it.
+  - A test counted every see-through pixel inside her head's box. The only ones are a few pixels between a loose curl and her neck, ear or cheek edge, where the background is meant to show. That's at most 2 per view, and 9 to 14 between the messy updo's loose strands.
+- **The map**: front and back, standing and both walk steps, for all six. All whole.
+- **Every hair shade and skin shade**: the six hairstyles drawn alone in each of the 16 hair shades and her ginger have no teal or blue pixels left. With the skin shades her skull fills in with no holes.
+- **`?art=code`**: she draws in code there, as that switch means.
+- **Action poses**: each pose is one picture with her own hair in it, so a hairstyle doesn't change it, and this art fix didn't touch them. They still draw (the art check passes).
+
+### What's left
+
+Nothing for this prompt. No line in Bugs matched, so no tick.
+
 ## Dec 8, 2026: Bug round (Dev prompt Dec 8 bug round, Job 6)
 
 A test pass over everything built since the Dec 1 sweep. Tested at 430 × 932 with a 59 px top and 34 px bottom safe area first, then 375 × 667 and 320 × 480, with Bigger text off and on, in Sandbox and Life. Each Fail below was fixed on Dev and now has a check in `npm run check`.
