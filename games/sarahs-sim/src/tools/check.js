@@ -2785,6 +2785,75 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('real people (spec 008 D): placeholder friends and family knock, chat from their own pool and bring small gigs now and then; a made person in a built home drops by with a gig; the placeholder story friend from day 8, four story gigs at 250, the Curiosity cabinet in two steps, then ordinary visits; placeholders only', bad);
   }
 
+  // ---------- 6aa2. group visits and six more stories (spec 008 part D, Group visits and more stories; Dec 8 groups prompt) ----------
+  {
+    const bad = [];
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-07-13&clock=12:00' });
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30))));
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; G.gig = null;
+      const rows = SS.realPeople(), grp = rows.filter(p => p.members)[0], kid = rows.filter(p => p.kid)[0];
+      if (!grp || !kid) { out.push('the placeholder has no group or no kid'); return out; }
+      const key = 'rp-' + grp.id, kkey = 'rp-' + kid.id, mem = grp.members.map(id => 'rp-' + id), V = k => SS.visitOf(G, k), rnd = Math.random;
+      const real = SS.now; let T = new Date(2026, 6, 13, 12).getTime(); SS.now = () => new Date(T); const day = () => SS.now().toDateString();
+      // the six sets: a signature piece first, then three recolors with their own id, name and colors, drawn as the closest piece
+      const SETS = { kitchen: 'kitchen-clock', sleepover: 'toddler-bed', 'jam-den': 'lava-lamp', pride: 'pride-flag', 'little-family': 'baby-swing', 'family-christmas': null };
+      Object.keys(SETS).forEach(sid => {
+        const ids = SS.CATALOG.filter(d => d.set === sid).map(d => d.id), rec = ids.filter(id => SS.DEF[id].recolorOf);
+        if (rec.length !== 3) out.push('the ' + sid + ' set has ' + rec.length + ' recolors, not 3');
+        if (SETS[sid] && (ids[0] !== SETS[sid] || ids.length !== 4)) out.push('the ' + sid + ' set is not its signature piece and three recolors: ' + ids);
+        rec.forEach(id => { const d = SS.DEF[id], b = SS.DEF[d.recolorOf]; if (!b || d.name === b.name || JSON.stringify(d.swatches[0]) === JSON.stringify(b.swatches[0])) out.push(id + ' is not its own recolored row of ' + d.recolorOf); if (StudioArt.any() && StudioArt.entry(d.recolorOf) && !StudioArt.entry(id)) out.push(id + ' does not draw as ' + d.recolorOf + '\'s picture'); });
+      });
+      // pacing (part D): neighbors on days 1, 2, 4 and 6; the group's story from its day (3 in the placeholder); simple visitors from day 3
+      G.save.visit = {}; G.save.lifeFirst = day(); G.save.storyDay = null;
+      if (SS.visitorDue(G) !== 'dot') out.push('Dot is not first on day 1: ' + SS.visitorDue(G));
+      V('dot').step = 1; V('dot').last = day(); if (SS.visitorDue(G) === 'marco-jules') out.push('Marco and Jules knock on day 1');
+      T += 864e5; V('dot').last = null; if (SS.visitorDue(G) !== 'marco-jules') out.push('Marco and Jules do not knock on day 2: ' + SS.visitorDue(G));
+      ['dot', 'marco-jules', 'priya', 'theo'].forEach(k => { V(k).step = 4; V(k).home = 'done'; V(k).last = null; });
+      const early = []; for (let i = 0; i < 4; i++) { const w = SS.visitorDue(G); if (w) early.push(w); }
+      if (early.some(w => w.indexOf('rp-') === 0)) out.push('a real person knocks before day 3: ' + early);
+      T += 864e5; if (SS.visitorDue(G) !== key) out.push('the group\'s story does not start on day 3: ' + SS.visitorDue(G));
+      // a group knocks as one visit, with every face on the card; a kid tags along at random, never alone
+      Math.random = () => .9; SS.forceKnock(G, key);
+      if (G.knock.who !== key || JSON.stringify(G.knock.faces) !== JSON.stringify(mem)) out.push('the group does not knock as one with every face: ' + JSON.stringify(G.knock));
+      Math.random = () => .3; SS.forceKnock(G, key);
+      if (G.knock.faces.indexOf(kkey) < 0 || G.knock.faces.length !== mem.length + 1) out.push('the kid does not tag along with its group: ' + JSON.stringify(G.knock.faces));
+      await frame();
+      if (SS.extraVisitors(G).some(k => k === kkey || mem.indexOf(k) >= 0)) out.push('a group\'s grown-up or kid drops by on their own');
+      Math.random = () => .3; SS.forceKnock(G, 'rp-' + rows[0].id); if (G.knock.faces.indexOf(kkey) >= 0) out.push('the kid comes with someone outside its groups');
+      // the story: four visits in order, one shared chat that says who's talking, 250 a gig, the set in two steps with the
+      // signature piece first and a thank-you
+      const set = SS.CATALOG.filter(d => d.set === grp.set).map(d => d.id); G.save.coins = 0;
+      for (let st = 0; st < 4; st++) {
+        G.save.storyDay = null; V(key).last = null; Math.random = () => .9; SS.forceKnock(G, key); SS.letIn(G); Math.random = rnd;
+        if (!G.menu || !G.menu.story || G.menu.who !== key) { out.push('group story visit ' + (st + 1) + ' is not one story chat'); break; }
+        if (st === 0) { await frame(); const by = G.menu.by.filter(Boolean); if (grp.members.some(id => by.indexOf(id) < 0)) out.push('the group\'s chat does not say who\'s talking: ' + G.menu.by); if (SS.visitorDue(G)) out.push('a second story visit the same day as the group\'s'); }
+        for (let n = 0; n < 12 && !G.menu.asking; n++) SS.visitNext(G);
+        const c0 = G.save.coins; SS.visitPick(G, 0);
+        if (!G.gig) { out.push('group story visit ' + (st + 1) + ' starts no gig'); break; }
+        SS.handIn(G); if (!G.menu || G.menu.kind !== 'gigdone') { out.push('group story visit ' + (st + 1) + ' cannot be handed in'); break; }
+        SS.gigDone(G);
+        if (G.save.coins - c0 !== 250) out.push('group story visit ' + (st + 1) + ' pays ' + (G.save.coins - c0));
+        if (V(key).step !== st + 1) out.push('group story visit ' + (st + 1) + ' does not move the story on');
+        if (st === 0 && set.some(id => !SS.setLocked(G, SS.DEF[id]))) out.push('the group\'s set opens before visit 2');
+        if (st === 1 && (V(key).unlocked.join() !== set[0] || !SS.setLocked(G, SS.DEF[set[1]]))) out.push('visit 2 does not unlock the signature piece alone: ' + V(key).unlocked);
+      }
+      if (set.some(id => SS.setLocked(G, SS.DEF[id]))) out.push('the group\'s set is not all open after visit 4');
+      // after the story: a simple visit, and 1 in 4 one grown-up alone with their own pool
+      G.menu = null; G.gig = null; T += 864e5;
+      if (SS.extraVisitors(G).indexOf(key) < 0) out.push('the group does not drop by after its story');
+      Math.random = () => .1; SS.forceKnock(G, key); Math.random = rnd;
+      if (mem.indexOf(G.knock.who) < 0 || G.knock.faces.length !== 1 || G.knock.from !== key) out.push('one grown-up never comes alone: ' + JSON.stringify(G.knock));
+      else { const a = G.knock.who, own = rows.filter(p => 'rp-' + p.id === a)[0].pool; SS.letIn(G); if (!G.menu.lines.some(l => own.some(q => l.indexOf(q.split(' ')[0]) >= 0))) out.push('the grown-up alone does not chat from their own pool'); if (V(key).last !== day()) out.push('a grown-up alone does not stand for the group\'s visit'); }
+      G.menu = null;
+      let alone = 0, n = 0; for (let i = 0; i < 400; i++) { const K = SS.knockOf(G, key); n++; if (K.from) alone++; } if (alone < n * .15 || alone > n * .35) out.push('a grown-up comes alone ' + alone + ' times in ' + n + ', not about 1 in 4');
+      Math.random = rnd; SS.now = real; G.knock = null; G.menu = null; G.changed(true); return out;
+    });
+    bad.push(...r);
+    bad.push(...errors); await ctx.close();
+    report('group visits (spec 008 D): the placeholder group knocks as one with every face, one shared chat that says who\'s talking, a kid only with its group, one grown-up alone about 1 in 4, its four-visit story from day 3 with the set in two steps, neighbors on days 1, 2, 4 and 6, simple visitors from day 3, the six new sets', bad);
+  }
+
   // ---------- 6ab. Challenges (spec 010; mockups/challenges-v1) ----------
   {
     const bad = [];

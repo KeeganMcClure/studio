@@ -324,8 +324,8 @@
     return [w, 42];
   };
   // the hall in the Visitor chat: the visitor, or the two of them, holding their props; Biscuit beside Priya on the leash
-  SS.drawHallVisitor = function (ctx, key, feet, t) {
-    if (SS.drawFigureVisitor && SS.drawFigureVisitor(ctx, key, feet, t)) return;   // their Style figure (people.js)
+  SS.drawHallVisitor = function (ctx, key, feet, t, along) {
+    if (SS.drawFigureVisitor && SS.drawFigureVisitor(ctx, key, feet, t, along)) return;   // along: a group and its kids (people.js)   // their Style figure (people.js)
     var N = SS.NEIGHBORS[key] || { people: [key] }, sh = function (x, w) { ctx.fillStyle = 'rgba(90,45,40,.25)'; ctx.beginPath(); ctx.ellipse(x, feet, w / 2, w / 6, 0, 0, 7); ctx.fill(); };
     if (key === 'dot') { sh(160, 46); SS.drawDot(ctx, 130, feet - 120, 3, t); return; }
     if (N.people.length === 2) { // Marco and Jules, side by side

@@ -64,6 +64,7 @@
   A.loaded = 0;
   A.load = function (pack, opts) {
     var allow = opts && opts.allow, boot = (opts && opts.boot) || [], eager = !!(opts && opts.eager);
+    A.eager = eager;
     A.list = {}; A.img = {}; A.failed = []; SRC = A.src = {}; LOADING = {}; A.loaded = 0; PREP.clear(); PAINT.clear(); if (DERIVED) DERIVED.clear(); A.version++;
     if (!pack || !pack.list) return (A.ready = Promise.resolve());
     var waits = [], t0 = typeof performance !== 'undefined' ? performance.now() : 0;
@@ -104,6 +105,15 @@
   A.imgOf = img;
   // take one id out (the checks' fallback test); it draws in code from then on
   A.drop = function (id) { delete A.list[id]; Object.keys(A.img).forEach(function (k) { if (k.indexOf(id + '.') === 0) delete A.img[k]; }); Object.keys(SRC).forEach(function (k) { if (k.indexOf(id + '.') === 0) delete SRC[k]; }); PREP.clear(); PAINT.clear(); A.version++; };
+  // a second id that draws as an existing picture (a game's recolored catalog row: its own id, name and colors, the same
+  // picture, recolored by the part map). Only once the base is listed; false when it isn't, and the thing draws in code
+  A.alias = function (id, base) {
+    var e = A.list[base]; if (!e || A.list[id]) return !!A.list[id];
+    A.list[id] = e;
+    var keys = []; Object.keys(SRC).forEach(function (k) { if (k.indexOf(base + '.') === 0) { var nk = id + k.slice(base.length); SRC[nk] = SRC[k]; if (A.img[k]) A.img[nk] = A.img[k]; else keys.push(nk); } });
+    if (A.eager && keys.length) A.ready = Promise.all([A.ready].concat(keys.map(decode)));   // decoding everything up front (the checks): these too
+    A.version++; return true;
+  };
   A.entry = function (id) { return A.code ? null : A.list[id] || null; };
   A.any = function () { if (A.code) return false; for (var k in A.list) return true; return false; };   // is any picture listed at all?
   A.ids = function (kind) { return Object.keys(A.list).filter(function (id) { return !kind || A.list[id].kind === kind; }); };

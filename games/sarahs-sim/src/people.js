@@ -11,6 +11,12 @@
 // default). After the story they drop by like any real person. People she makes in the Creator visit too, once they live
 // in a home she built (spec 003, part E), with chats from a general pool. Both are drawn as their full Style figure in the
 // front hall. They join the visitor cast as 'rp-<id>' and 'mp-<id>'; their small gigs come from a general pool.
+// Groups (spec 008 part D, Group visits and more stories; Keegan, Dec 7-8): a row with members: [2 to 4 grown-up row ids] is a
+// group. It knocks as one visit with every face on the card, shares one chat and gives one gig; each line of its pool or story
+// says who's talking ({ who: '<member id>', line }). Now and then (1 visit in 4, Claude default) one grown-up comes alone with
+// their own pool. A row with kid: true and groups: ['<group id>', ...] never knocks alone: it tags along on a visit by one of
+// those groups, at random. Any row can carry a story and a set; day: n is the day of Life its story starts (the first story
+// friend's is day 8; the six new stories' days are in the private rows).
 (function () {
   var GENERAL_POOL = ['I was just passing by!', 'Your home looks amazing.', 'Is that a new plant?', 'I brought snacks. Obviously.', 'The cats remember me, I think.', 'I love what you did with the lamps.', 'It\'s so cozy in here.', 'I needed a little visit.'];
   var GENERAL_GIGS = [
@@ -44,9 +50,12 @@
     });
   }
   // real people from the private data, once, at load
+  var ROWS = {}; SS.realPeople().forEach(function (p) { ROWS[p.id] = p; });
+  var IN_GROUP = {}; SS.realPeople().forEach(function (p) { (p.members || []).forEach(function (id) { if (ROWS[id]) IN_GROUP[id] = p.id; }); });
   SS.realPeople().forEach(function (p) {
-    var key = 'rp-' + p.id, story = storyOf(p, key);
-    register(key, { name: p.name.toUpperCase(), rel: p.rel || 'A friend', short: p.name.charAt(0) + p.name.slice(1).toLowerCase(), real: true, story: story, storyFriend: story.length > 0, they: true, pool: (p.pool && p.pool.length ? p.pool : GENERAL_POOL).slice(), gift: p.gift || null, art: p.art || null, look: p.look || { face: 'oval', eyes: 'round', skin: 2 }, outfit: p.outfit || { hair: 'straight', shade: 0, top: { id: 'plain-tee', sw: 2 }, bottom: { id: 'straight-jeans', sw: 0 } } });
+    var key = 'rp-' + p.id, story = storyOf(p, key), grp = p.members ? p.members.filter(function (id) { return ROWS[id]; }).map(function (id) { return 'rp-' + id; }) : null;
+    if (grp && !grp.length) grp = null;
+    register(key, { group: grp, inGroup: IN_GROUP[p.id] ? 'rp-' + IN_GROUP[p.id] : null, kid: !!p.kid, groups: (p.groups || []).map(function (id) { return 'rp-' + id; }), day: p.day || null, name: p.name.toUpperCase(), rel: p.rel || 'A friend', short: p.name.charAt(0) + p.name.slice(1).toLowerCase(), real: true, story: story, storyFriend: story.length > 0, they: true, pool: (p.pool && p.pool.length ? p.pool : GENERAL_POOL).slice(), gift: p.gift || null, art: p.art || null, look: grp ? null : p.look || { face: 'oval', eyes: 'round', skin: 2 }, outfit: p.outfit || { hair: 'straight', shade: 0, top: { id: 'plain-tee', sw: 2 }, bottom: { id: 'straight-jeans', sw: 0 } } });
   });
   // people she made who live in a home she built: refreshed from the save when visits are decided
   SS.madeVisitors = function (G) {
@@ -59,19 +68,33 @@
     });
     return out;
   };
-  // a story friend drops by like this only once their story is done (visitors.js plays the story)
+  // a story friend drops by like this only once their story is done (visitors.js plays the story); a group's grown-ups and its
+  // kids come with the group, not on their own (one grown-up alone is decided at the knock, visitors.js)
   SS.extraVisitors = function (G) {
-    return SS.realPeople().map(function (p) { return 'rp-' + p.id; }).filter(function (k) { var V = SS.VISITORS[k]; return !V.storyFriend || SS.visitOf(G, k).step >= V.story.length; }).concat(SS.madeVisitors(G));
+    return SS.realPeople().map(function (p) { return 'rp-' + p.id; }).filter(function (k) { var V = SS.VISITORS[k]; return !V.kid && !V.inGroup && (!V.storyFriend || SS.visitOf(G, k).step >= V.story.length); }).concat(SS.madeVisitors(G));
   };
+  // the kids who can tag along with this group
+  SS.kidsFor = function (key) { return SS.realPeople().map(function (p) { return 'rp-' + p.id; }).filter(function (k) { var V = SS.VISITORS[k]; return V.kid && V.groups.indexOf(key) >= 0; }); };
+  // who's talking: a member's row id to their name
+  SS.speakerName = function (id) { var V = SS.VISITORS['rp-' + id]; return V ? V.name : null; };
   SS.storyFriends = function () { return SS.realPeople().map(function (p) { return 'rp-' + p.id; }).filter(function (k) { return SS.VISITORS[k] && SS.VISITORS[k].storyFriend; }); };
   // hall drawing and the knock's face for them
-  SS.drawFigureVisitor = function (c, key, feet, t) {
-    var V = SS.VISITORS[key]; if (!V || !V.look) return false;
+  SS.drawFigureVisitor = function (c, key, feet, t, along) {
+    var V = SS.VISITORS[key]; if (!V) return false;
+    if (V.group) {   // a group side by side across the hall, grown-ups then kids, from the back of the line to the front
+      var who = (along && along.length ? along : V.group).filter(function (k) { return SS.VISITORS[k] && SS.VISITORS[k].look; }), n = who.length; if (!n) return false;
+      var span = Math.min(140, 46 * n), x0 = 162 - span / 2 + span / n / 2;
+      c.imageSmoothingEnabled = false;
+      who.forEach(function (k, i) { var im = figureFor(SS.VISITORS[k], t), x = Math.round(x0 + i * span / n); c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); c.ellipse(x, feet, 16, 5, 0, 0, 7); c.fill(); c.drawImage(im, Math.round(x - im.width / 2), Math.round(feet - im.height + 4)); });
+      return true;
+    }
+    if (!V.look) return false;
     var img = figureFor(V, t); c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); c.ellipse(160, feet, 22, 7, 0, 0, 7); c.fill();
     c.imageSmoothingEnabled = false; c.drawImage(img, Math.round(160 - img.width / 2), Math.round(feet - img.height + 4)); return true;
   };
   SS.drawFigureFace = function (c, key, x, y, sz, t) {
-    var V = SS.VISITORS[key]; if (!V || !V.look) return false;
+    var V = SS.VISITORS[key]; if (V && V.group) return SS.drawFigureFace(c, V.group[0], x, y, sz, t);   // a group's one face box: its first grown-up
+    if (!V || !V.look) return false;
     var img = figureFor(V, t), cw = Math.min(img.width, 30), ch = cw, cx = Math.round((img.width - cw) / 2), cy = 2;
     var art = V.art || (V.made && SS.madeArt ? SS.madeArt(V.look, V.outfit) : null);
     if (art && img.width === SS.ART_FIG_SIZE[0] && SS.artHeadBox) { var hb = SS.artHeadBox(art.head, 'style.front'); cw = ch = Math.max(30, hb[2] - hb[0] + 8); cx = Math.round((hb[0] + hb[2] - cw) / 2); cy = hb[1] - 3; }   // a picture figure: round its own head

@@ -97,6 +97,12 @@
   SS.visitOf = V;
   SS.friendHearts = function (G, who) { var v = (G.save.visit || {})[who], pts = (v ? v.pts : 0) + ((G.save.friends || {})[who] || 0); return Math.min(5, 1 + Math.floor(pts / 2)); };
   function today() { return SS.now().toDateString(); }
+  // the day of Life she's on: 1 on her first day (spec 008 part D, Pacing)
+  function lifeDay(G) { var S = G.save; if (!S.lifeFirst) S.lifeFirst = today(); return Math.floor((SS.now() - new Date(S.lifeFirst) + 36e5) / 864e5) + 1; }
+  SS.lifeDay = lifeDay;
+  // a chat line is a string, or { who: '<member id>', line } in a group's pool or story (people.js)
+  function lineText(l) { return typeof l === 'string' ? l : (l && l.line) || ''; }
+  function lineWho(l) { return l && typeof l === 'object' ? l.who || null : null; }
   function grow(G, who, n) {
     var before = SS.friendHearts(G, who); V(G, who).pts += n; var after = SS.friendHearts(G, who);
     if (before < 3 && after >= 3) { SS.moment(G, 'visitor-gift'); gift(G, 'vase-of-flowers', CAST[who].gift || nm(who) + ' brought you flowers from her garden.'); }
@@ -109,19 +115,21 @@
   // who's due: Dot on her first day, then one story visit a day; after the story, now and then with an ordinary gig
   SS.visitorDue = function (G) {
     if (G.mode !== 'life' || G.away || G.gig || G.party) return null;   // no knocks during a party
-    // the four in turn (spec 008, part B; Claude default): Dot first, and each next neighbor once the one before has visited.
-    // One story visit a day in all; after their stories they drop by now and then with an ordinary gig
-    var order = SS.STORY_ORDER || ['dot'], S = G.save, open = [];
-    for (var i = 0; i < order.length; i++) { var k = order[i]; if (i > 0 && V(G, order[i - 1]).step < 1 && !V(G, k).step) break; open.push(k); }
-    // a real friend's story (part D): from day 8 of Life, once all four neighbors have met her (Claude default)
-    if (!S.lifeFirst) S.lifeFirst = today();
-    var day8 = (SS.now() - new Date(S.lifeFirst)) >= 7 * 864e5 - 36e5, met = order.every(function (k) { var v = V(G, k); return v.step > 0 || v.pts > 0; });
-    if (day8 && met && SS.storyFriends) SS.storyFriends().forEach(function (k) { if (V(G, k).step < CAST[k].story.length) open.push(k); });
+    // the four in turn (spec 008, part B; Claude default): Dot first, and each next neighbor once the one before has visited,
+    // on days 1, 2, 4 and 6 of Life at the soonest (part D, Pacing). One story visit a day in all; after their stories they
+    // drop by now and then with an ordinary gig
+    var order = SS.STORY_ORDER || ['dot'], S = G.save, open = [], day = lifeDay(G), NDAYS = [1, 2, 4, 6];
+    for (var i = 0; i < order.length; i++) { var k = order[i], vk = V(G, k); if (i > 0 && V(G, order[i - 1]).step < 1 && !vk.step) break; if (day < (NDAYS[i] || 1) && !vk.step && !vk.pts) break; open.push(k); }
+    // real friends' and families' stories (part D): each from its own day of Life (day: n on its row). The first story friend's
+    // is day 8, once all four neighbors have met her (Claude default); the six new stories start on days 3, 5, 7, 9, 10 and 12
+    var met = order.every(function (k) { var v = V(G, k); return v.step > 0 || v.pts > 0; });
+    if (SS.storyFriends) SS.storyFriends().forEach(function (k) { var d0 = CAST[k].day || 8; if (day >= d0 && (d0 < 8 || met) && V(G, k).step < CAST[k].story.length) open.push(k); });
     var free = open.filter(function (k) { var v = V(G, k); return v.last !== today() && v.wait !== today(); });
     var story = free.filter(function (k) { return V(G, k).step < CAST[k].story.length; }).sort(function (a, b) { return V(G, a).step - V(G, b).step; });
     if (story.length && S.storyDay !== today()) return story[0];
     // real friends and family, and people she made who live in a home she built (part D): ordinary visits only
-    var extra = SS.extraVisitors ? SS.extraVisitors(G).filter(function (k) { var v = V(G, k); return v.last !== today() && v.wait !== today(); }) : [];
+    // simple visitors from day 3 of Life (part D, Pacing)
+    var extra = SS.extraVisitors && day >= 3 ? SS.extraVisitors(G).filter(function (k) { var v = V(G, k); return v.last !== today() && v.wait !== today(); }) : [];
     var done = free.filter(function (k) { return V(G, k).step >= CAST[k].story.length; }).concat(extra);
     if (!done.length) return null;
     var d = SS.now(), h = d.getDate() + d.getMonth() * 31; if (h % 2) return null;   // now and then: about every other day
@@ -131,26 +139,47 @@
   SS.knockTick = function (G) {
     if (G.knocked || G.knock || !G.knockAt || performance.now() < G.knockAt || G.menu || G.confirm || G.build.on || G.camera || G.sleeping) return;
     var who = SS.visitorDue(G); if (!who) { G.knocked = true; return; }
-    G.knock = { who: who, t0: performance.now() }; G.knocked = true;
+    G.knock = knockOf(G, who); G.knocked = true;
   };
-  SS.forceKnock = function (G, who) { G.knock = { who: who || 'dot', t0: performance.now() }; G.knocked = true; };   // for the checks
+  // who's at the door: one visitor, or a group (people.js). A group comes as a whole, with any of its kids tagging along at
+  // random (1 in 2, Claude default); on a simple visit, 1 in 4 one of its grown-ups comes alone instead (Claude default)
+  function knockOf(G, who) {
+    var C = CAST[who], K = { who: who, t0: performance.now(), faces: [who] };
+    if (!C || !C.group) return K;
+    if (V(G, who).step >= C.story.length && Math.random() < .25) { var a = C.group[Math.floor(Math.random() * C.group.length)]; K.who = a; K.faces = [a]; K.from = who; return K; }
+    K.with = C.group.slice(); (SS.kidsFor ? SS.kidsFor(who) : []).forEach(function (k) { if (Math.random() < .5) K.with.push(k); });
+    K.faces = K.with.slice(); return K;
+  }
+  SS.knockOf = knockOf;
+  SS.forceKnock = function (G, who) { G.knock = knockOf(G, who || 'dot'); G.knocked = true; };   // for the checks
   SS.knockNotNow = function (G) { G.knock = null; G.toast('MAYBE ANOTHER TIME', 1200, 'They\'ll come back another day.'); };
   SS.letIn = function (G) {
-    var who = G.knock.who, v = V(G, who); G.knock = null;
+    var K = G.knock, who = K.who, v = V(G, who), here = K.with || [who]; G.knock = null;
+    if (K.from) V(G, K.from).last = today();   // one grown-up alone stands for the group's visit today
     SS.moment(G, 'visitor');
     var story = CAST[who].story[v.step], lines;
     if (story) lines = story.lines.slice();
-    else { // an ordinary visit: two lines from the pool, never repeating until it's used up
-      var pool = CAST[who].pool, left = pool.filter(function (l) { return v.said.indexOf(l) < 0; }); if (left.length < 2) { v.said = []; left = pool.slice(); }
-      lines = []; for (var i = 0; i < 2; i++) { var l = left.splice(Math.floor(Math.random() * left.length), 1)[0]; lines.push(l); v.said.push(l); }
+    else { // an ordinary visit: two lines from the pool, never repeating until it's used up; a group's lines only from who came
+      var pool = CAST[who].pool.filter(function (l) { var w = lineWho(l); return !w || here.indexOf('rp-' + w) >= 0; });
+      var left = pool.filter(function (l) { return v.said.indexOf(lineText(l)) < 0; }); if (left.length < 2) { v.said = []; left = pool.slice(); }
+      lines = []; for (var i = 0; i < 2 && left.length; i++) { var l = left.splice(Math.floor(Math.random() * left.length), 1)[0]; lines.push(l); v.said.push(lineText(l)); }
       lines.push(who === 'dot' ? 'Have you got time for a little job, dear?' : 'Have you got time for a little job?');
     }
     v.last = today(); if (story) G.save.storyDay = today(); if (story && v.step === 3 && v.home !== 'done' && !CAST[who].real) v.home = 'open';   // visit 4's ask opens their home (part C) grow(G, who, 1); G.changed(true);
     G.bubble = null; G.meters = null;
-    G.menu = { kind: 'visit', who: who, lines: wrapAll(lines), i: 0, story: !!story, cur: 0, ask: story ? story.ask : null };
+    var wr = wrapSpeak(lines);
+    G.menu = { kind: 'visit', who: who, lines: wr.lines, by: wr.by, with: K.with || null, i: 0, story: !!story, cur: 0, ask: story ? story.ask : null };
   };
+  // a group's chat: each speaker's lines wrapped on their own, starting on a fresh pair, so the name tab says who's talking
+  function wrapSpeak(lines, maxw) {
+    var out = [], by = [], seg = [], cur = null;
+    function flush() { if (!seg.length) return; if (out.length % 2) { out.push(''); by.push(by[by.length - 1]); } wrapAll(seg, maxw).forEach(function (l) { out.push(l); by.push(cur); }); seg = []; }
+    lines.forEach(function (l) { var w = lineWho(l); if (w !== cur) { flush(); cur = w; } seg.push(lineText(l)); });
+    flush(); return { lines: out, by: by };
+  }
+  SS.wrapSpeak = wrapSpeak;
   // the chat's lines, wrapped to the dialog box (Bigger text wraps sooner)
-  function wrapAll(lines, maxw) { maxw = maxw || 210; var words = lines.join(' ').split(' '), out = [], cur = ''; words.forEach(function (w) { var t = cur ? cur + ' ' + w : w; if (SS.vtw(t, 13) > maxw && cur) { out.push(cur); cur = w; } else cur = t; }); if (cur) out.push(cur); return out; }
+  function wrapAll(lines, maxw) { maxw = maxw || 210; var words = lines.map(lineText).join(' ').split(' '), out = [], cur = ''; words.forEach(function (w) { var t = cur ? cur + ' ' + w : w; if (SS.vtw(t, 13) > maxw && cur) { out.push(cur); cur = w; } else cur = t; }); if (cur) out.push(cur); return out; }
   SS.wrapChat = wrapAll;
   // the chat: two lines at a time; then the ask and its choices
   SS.visitNext = function (G) {
@@ -230,11 +259,13 @@
     var bx = 100, by = 40;
     if (door && G.floor === 0) { var q = SS.vp(door.x + .5, door.y, 50), sc = toScreen(q[0], q[1]); bx = Math.max(4, Math.min(W - 80, Math.round(sc[0] - 36))); by = Math.max(26, Math.round(sc[1] - 42)); }
     // one face box per visitor at the door: Marco and Jules share a bubble, Biscuit has his own box in Priya's (neighbors-v1)
-    var faces = (SS.NEIGHBORS[K.who] || { faces: [K.who] }).faces, bw = SS.knockBubble(c, bx, by, faces, t)[0];
+    var faces = SS.NEIGHBORS[K.who] ? SS.NEIGHBORS[K.who].faces : K.faces || [K.who];   // a group: every face (people.js)
+    bx = Math.max(4, Math.min(bx, W - (8 + faces.length * 28 + 38) - 4));
+    var bw = SS.knockBubble(c, bx, by, faces, t)[0];
     hit(G, bx, by, bw, 42, function () { SS.letIn(G); });
     // Let in or Not now
     var cy = G.viewBottom - 64; SS.card(8, cy, W - 16, 56);
-    txt(CAST[K.who].name + ' IS AT THE DOOR', W / 2, cy + 7, P.ink, 6, 'center');
+    txt(CAST[K.who].name + (CAST[K.who].group ? ' ARE AT THE DOOR' : ' IS AT THE DOOR'), W / 2, cy + 7, P.ink, 6, 'center');
     SS.vt(CAST[K.who].rel, W / 2, cy + 16, P.soft, 11, 'center');
     SS.btn(16, cy + 32, 100, 'NOT NOW', false, 18); hit(G, 16, cy + 30, 100, 22, function () { SS.knockNotNow(G); });
     SS.btn(W - 116, cy + 32, 100, 'LET IN', true, 18); hit(G, W - 116, cy + 30, 100, 22, function () { SS.letIn(G); });
@@ -248,12 +279,12 @@
     var sh = function (x, y, w) { c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); c.ellipse(x, y, w / 2, w / 6, 0, 0, 7); c.fill(); };
     // her Style picture at 1:1 when people are pictures, else the code figure at 3x
     sh(58, feet, 44); if (!(SS.artStyleAt && SS.artStyleAt(c, 'sarah', 58, feet))) SS.drawSarahSprite(c, 31, feet - 114, 3, t, false, 'orange', 'bun', null, SS.mapWear ? SS.mapWear(G, 'sarah') : null);
-    SS.drawHallVisitor(c, m.who, feet, t);   // the visitor at 3x with their prop (neighbors.js)
+    SS.drawHallVisitor(c, m.who, feet, t, m.with);   // the visitor at 3x with their prop (neighbors.js)
     SS.drawTopBar(G, W);
     // the dialog box: name tab, hearts and Friends; two lines at a time; then the ask with two choices
     var lines = m.asking ? wrapAll(m.ask || ['Have you got time for a little job, dear?'], W - 30) : m.lines.slice(m.i, m.i + 2), choices = m.asking ? ['I\'d love to!', 'Maybe another time'] : null;
     if (m.asking && !m.story) lines = wrapAll([m.who === 'dot' ? 'Have you got time for a little job, dear?' : 'Have you got time for a little job?'], W - 30);
-    var bh = choices ? 14 + lines.length * 13 + 42 : 62, by = H - bh - 4, name = CAST[m.who].name;   // the ask grows to fit its lines (Bigger text too)
+    var bh = choices ? 14 + lines.length * 13 + 42 : 62, by = H - bh - 4, spk = m.asking ? (m.story && m.ask ? lineWho(m.ask[0]) : null) : m.by && m.by[m.i], name = (spk && SS.speakerName && SS.speakerName(spk)) || CAST[m.who].name;   // who's talking, in a group   // the ask grows to fit its lines (Bigger text too)
     R(4, by, W - 8, bh, P.tray); R(4, by + bh - 1, W - 8, 1, P.trayEdge); c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(5, by + 1, W - 10, bh - 2); c.lineWidth = 1;
     c.font = '7px "Press Start 2P", monospace'; var tw = Math.ceil(c.measureText(name).width) + 14;
     R(10, by - 13, tw, 14, P.rose); R(10, by - 13, tw, 1, P.roseHi); txt(name, 17, by - 9, '#fff', 7);
