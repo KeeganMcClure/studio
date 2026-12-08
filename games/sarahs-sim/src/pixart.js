@@ -44,10 +44,11 @@
   // gifts, the easels, the fridge, the cat bowls and litter), every prop picture (mugs, books, pillows: drawn at their
   // pieces' prop points), the furniture whose props, states and effects are all pictures now (the refitted wool rug and framed
   // print, the herb pots and cat bed, the four winter crafts among them), and cooking, which switches over whole.
-  // Not yet: dinner on its plate (its picture is 16 px wide to the code's 13, past the 10% rule: Keegan's call), and the
-  // digital piano, round chair, floor mirror and garden gnome (their part maps and pictures disagree on a few edge pixels)
+  // Dinner on its plate is on too: its picture is 16 px wide to the code's 13, past the 10% rule, and Keegan OK'd it (Dec 8).
+  // Not yet: the digital piano, round chair, floor mirror and garden gnome (their part maps and pictures disagree on a few
+  // edge pixels)
   SS.ART_ON = SS.ART_ON.concat([
-    'christmas-gift', 'easel', 'studio-easel', 'fridge', 'cat-bowls', 'litter-box'
+    'plated-meal', 'christmas-gift', 'easel', 'studio-easel', 'fridge', 'cat-bowls', 'litter-box'
   ]);
   SS.ART_ON = SS.ART_ON.concat([
     'bookshelf', 'cat-bed', 'cat-tree', 'desk-chair', 'double-bed', 'floating-shelf', 'herb-pots', 'kitchen-counter',
@@ -908,7 +909,7 @@
   //   hair: their hairstyle in their shade; kids' and teens' hair is a code cap (no young hairstyles yet)
   //   beard: beard-<short|full|sideburns> on the oval man head, beard-<kind>-<shape> on the others
   // Code, until a picture or a call exists: a curvy woman's or a broad man's build, a nonbinary person, a teen without a
-  // drawn face, stubble, a mustache or a goatee, tattoos, birthmarks, and the build and height sliders.
+  // drawn face, stubble, a mustache or a goatee, tattoos, birthmarks, and any Creator slider (Dec 8: the pictures can't reshape a face or a body).
   // the drawn faces (face-*) a look can pick in the Creator: their creator field matches its face shape, gender and age
   // (kids: g or b; elders take the adult faces; teens have none yet). A face that stops matching (a new shape, say) is
   // kept in the save but not drawn, so changing back brings it back
@@ -920,26 +921,32 @@
     return out;
   };
   SS.drawnFaceFits = function (look, id) { return !!id && SS.drawnFaces(look).indexOf(id) >= 0; };
-  var BUILD = { woman: { slim: 'slim-w', sturdy: 'sturdy-w', broad: 'broad-w' }, man: { slim: 'slim-m', sturdy: 'sturdy-m', curvy: 'curvy-m' } };
+  // Keegan, Dec 8: the builds with no body picture borrow the nearest drawn one for now, marked to get their own later
+  // (STAND_IN): a curvy woman the broad woman's body, a broad man the sturdy man's, and nonbinary people the women's bodies
+  // and heads (slim, sturdy; curvy and broad on the broad body), so every piece suits them
+  var BUILD = { woman: { slim: 'slim-w', sturdy: 'sturdy-w', broad: 'broad-w', curvy: 'broad-w' }, man: { slim: 'slim-m', sturdy: 'sturdy-m', curvy: 'curvy-m', broad: 'sturdy-m' },
+    nonbinary: { slim: 'slim-w', sturdy: 'sturdy-w', curvy: 'broad-w', broad: 'broad-w' } };
+  SS.STAND_IN = { 'woman.curvy': 'broad-w', 'man.broad': 'sturdy-m', 'nonbinary.*': 'women\'s bodies', 'oval adult head': 'head-round-<w|m>' };
   SS.madeArt = function (look, o) {
     var L = look || {}, X = L.extras || {}, TU = L.tune || {}, g = L.gender || 'woman', age = L.age || 'adult', why = '';
     var young = age === 'kid' || age === 'teen', gs = g === 'man' ? 'm' : 'w';
-    if (g === 'nonbinary') why = 'nonbinary';
+    if (young && g === 'nonbinary') why = 'a nonbinary kid or teen (no young stand-in yet)';
     else if (!young && !BUILD[g][L.build || 'slim']) why = 'build ' + L.build + ' for a ' + g;
-    else if ((X.tattoos || []).length || (X.marks || []).length) why = 'tattoos or marks';
-    else if (TU.height || TU.build) why = 'the height or build slider';
+    else if (Object.keys(X.tattoos || {}).length || Object.keys(X.marks || {}).length) why = 'tattoos or marks';   // the Creator keeps tattoos by spot ({ forearm: ... })
+    else if (Object.keys(TU).some(function (k) { return TU[k]; })) why = 'a slider (the pictures can\'t reshape a face or a body)';
     else if (X.facial && X.facial.s && ['short', 'full', 'sideburns'].indexOf(X.facial.s) < 0) why = 'facial hair ' + X.facial.s;
     else if (young && !SS.drawnFaceFits(L, L.drawnFace)) why = 'a young face without a drawn face';
-    // the oval heads (Sarah's and Keegan's) have their own faces drawn in since PR #471: a made person would wear their face
-    else if (!young && (L.face || 'oval') === 'oval') why = 'an oval face (only Sarah\'s and Keegan\'s own heads)';
     SS.madeArtWhy = why; if (why) return null;
     var shape = L.face || 'oval', yk = age === 'kid' ? (gs === 'm' ? 'kid-b' : 'kid-g') : age === 'teen' ? 'teen-' + gs : null;
-    var head = yk ? 'head-' + (shape === 'oval' ? '' : shape + '-') + yk : 'head-' + shape + '-' + gs;
+    // the oval adult heads are Sarah's and Keegan's own (their faces drawn in), so an oval-faced adult wears the round head
+    // (Keegan, Dec 8); beards follow the head they're on
+    var hs = !yk && shape === 'oval' ? 'round' : shape;
+    var head = yk ? 'head-' + (shape === 'oval' ? '' : shape + '-') + yk : 'head-' + hs + '-' + gs;
     var H = SS.HAIR_SHADES[(o && o.shade) || 0] || SS.HAIR_SHADES[0], hid = o && o.hair;
     var art = { body: yk || BUILD[g][L.build || 'slim'], skin: SS.SKINS[L.skin || 0][1], head: head, face: SS.drawnFaceFits(L, L.drawnFace) ? L.drawnFace : null,
       hair: young ? { cap: true, tint: H[1] } : hid && hid !== 'bald' ? { id: hid, tint: H[1], hi: H[0] } : {}, clothes: {} };
     SS.WEAR_SLOTS.forEach(function (k) { if (o && o[k]) art.clothes[k] = o[k]; });
-    if (X.facial && X.facial.s && g === 'man') { art.beard = 'beard-' + X.facial.s + (shape === 'oval' ? '' : '-' + shape); art.beardTint = X.facial.col || H[1]; }
+    if (X.facial && X.facial.s && g === 'man') { art.beard = 'beard-' + X.facial.s + (hs === 'oval' ? '' : '-' + hs); art.beardTint = X.facial.col || H[1]; }
     return art;
   };
   // a kid's short cap of hair: the head picture's own pixels from its top down to the brow (the face picture's first drawn

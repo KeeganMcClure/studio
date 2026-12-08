@@ -157,7 +157,8 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         const s = AC.sprite({ id, sw: 0, props: props ? undefined : false }, rot, false), pb = AC.relBox(s);
         if (!pb) { bad.push(`${id} turn ${rot}: nothing drawn`); return; }
         const cw = cb[2] - cb[0], ch = cb[3] - cb[1];
-        if (pb[2] - pb[0] > cw * 1.1 + 1 || pb[3] - pb[1] > ch * 1.1 + 1) bad.push(`${id} turn ${rot}: the picture (${pb[2] - pb[0]} x ${pb[3] - pb[1]}) is more than 10% bigger than the code drawing (${cw} x ${ch})`);
+        // Keegan's exceptions to the 10% rule: dinner on its plate, 16 px to the code's 13 (Dec 8)
+        if (id !== 'plated-meal' && (pb[2] - pb[0] > cw * 1.1 + 1 || pb[3] - pb[1] > ch * 1.1 + 1)) bad.push(`${id} turn ${rot}: the picture (${pb[2] - pb[0]} x ${pb[3] - pb[1]}) is more than 10% bigger than the code drawing (${cw} x ${ch})`);
       });
       const tv = SS.artTurn(StudioArt.entry(id), rot);
       const ev = StudioArt.entry(id).views, one = ev.indexOf('one') >= 0 && ev.indexOf('front') < 0;
@@ -526,6 +527,43 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('real people (Job 6): the example row in pictures, drawn faces on their heads, beards, the sleeves body, kids, code when a picture is missing', r.out.concat(errors));
     await ctx.close();
   }
+  // ---------- 4i. made people in pictures (Job 7, Dec 8; Keegan's stand-ins): bodies, heads, beards, faces, fitted clothes ----------
+  {
+    const { ctx, page, errors } = await open('');
+    const r = await page.evaluate(async () => {
+      await (window.StudioArt && StudioArt.ready);
+      const out = [], wait = ms => new Promise(res => setTimeout(res, ms));
+      const o = { hair: 'bob', top: { id: 'plain-tee', sw: 0 }, bottom: { id: 'straight-jeans', sw: 0 }, shoes: { id: 'canvas-high-tops', sw: 0 } };
+      const want = [  // [gender, build, face, body, head]
+        ['woman', 'slim', 'round', 'slim-w', 'head-round-w'], ['woman', 'sturdy', 'square', 'sturdy-w', 'head-square-w'], ['woman', 'broad', 'heart', 'broad-w', 'head-heart-w'],
+        ['woman', 'curvy', 'oval', 'broad-w', 'head-round-w'], ['man', 'slim', 'long', 'slim-m', 'head-long-m'], ['man', 'sturdy', 'diamond', 'sturdy-m', 'head-diamond-m'],
+        ['man', 'curvy', 'wide', 'curvy-m', 'head-wide-m'], ['man', 'broad', 'oval', 'sturdy-m', 'head-round-m'], ['nonbinary', 'slim', 'soft', 'slim-w', 'head-soft-w'], ['nonbinary', 'broad', 'round', 'broad-w', 'head-round-w']];
+      for (const [g, b, f, body, head] of want) {
+        const L = { gender: g, build: b, face: f, skin: 3 }, a = SS.madeArt(L, o);
+        if (!a) { out.push(g + ' ' + b + ': stays code (' + SS.madeArtWhy + ')'); continue; }
+        if (a.body !== body || a.head !== head) out.push(g + ' ' + b + ' ' + f + ': ' + a.body + ' ' + a.head + ', not ' + body + ' ' + head);
+        SS.artRowFigure(a, 0, L); SS.artRowFigure(a, 1, L);
+      }
+      await wait(600);   // fitted clothes and pictures decode when first asked for (Job 2)
+      for (const [g, b, f] of want) {
+        const L = { gender: g, build: b, face: f, skin: 3 }, a = SS.madeArt(L, o);
+        if (!a) continue; const m = SS.artRowMissing(a, 0) || SS.artRowMissing(a, 1); if (m) { out.push(g + ' ' + b + ': missing ' + m); continue; }
+        if (!SS.artRowFigure(a, 0, L)) out.push(g + ' ' + b + ': no picture figure');
+      }
+      const bm = SS.madeArt({ gender: 'man', build: 'sturdy', face: 'oval', extras: { facial: { s: 'full' } } }, o);
+      if (!bm || bm.beard !== 'beard-full-round') out.push('an oval-faced man\'s beard is not the round head\'s (' + (bm && bm.beard) + ')');
+      // still code: stubble, tattoos, the build slider, a nonbinary kid
+      [[{ gender: 'man', extras: { facial: { s: 'stubble' } } }, 'stubble'], [{ gender: 'woman', extras: { tattoos: [{}] } }, 'tattoos'], [{ gender: 'woman', tune: { build: 2 } }, 'the build slider'], [{ gender: 'nonbinary', age: 'kid', drawnFace: 'face-kid-girl' }, 'a nonbinary kid']]
+        .forEach(([L, what]) => { if (SS.madeArt(Object.assign({ face: 'round' }, L), o)) out.push(what + ' draws in pictures; it should stay code'); });
+      // a drawn face from the Creator, only where its creator field matches
+      const df = { gender: 'woman', build: 'slim', face: 'round', drawnFace: 'face-bright-smile' };
+      if ((SS.madeArt(df, o) || {}).face !== 'face-bright-smile') out.push('a picked drawn face is not drawn');
+      if ((SS.madeArt(Object.assign({}, df, { face: 'square' }), o) || {}).face) out.push('a drawn face is drawn on a head shape it does not fit');
+      return { out };
+    });
+    report('made people (Job 7): every build and face shape in pictures (curvy women, broad men and nonbinary people on the nearest body; oval adults on the round head), beards, drawn faces, fitted clothes; code where it should be', r.out.concat(errors));
+    await ctx.close();
+  }
   // ---------- 4g. the cats (Job 4, Dec 8): both party-hat colors, feet on the floor, and what they still need to switch on ----------
   {
     const { ctx, page, errors } = await open('?art=all');
@@ -557,7 +595,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
   }
   // ---------- 4f. Christmas morning and cooking (Job 3, Dec 8): state pictures, the small code touches, cooking in pictures ----------
   {
-    const { ctx, page, errors } = await open('?art=+plated-meal');
+    const { ctx, page, errors } = await open('');
     const bad = await page.evaluate(async () => {
       await (window.StudioArt && StudioArt.ready);
       const out = [], A = StudioArt, G = SSG; G.confirm = null; G.openMode('sandbox');

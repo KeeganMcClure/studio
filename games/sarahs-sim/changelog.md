@@ -2,6 +2,29 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 8, 2026: Keegan's answers on the dinner plate, the missing builds and oval faces (Dev prompt Dec 7 people, after Jobs 3 and 7)
+
+### What was built
+
+- **Dinner on its plate** is switched on in pictures. Its picture is 16 px wide to the code's 13, past the 10% size rule, and Keegan said that's fine. The art check names it as the one exception.
+- **The builds with no body picture borrow the nearest drawn one** (Keegan: nearest for now, marked to get their own later):
+  - a curvy woman wears the broad woman's body;
+  - a broad man wears the sturdy man's body;
+  - nonbinary people wear the women's bodies and heads (slim, sturdy, and the broad body for curvy and broad), so every piece of clothing suits them.
+  These stand-ins are listed in `SS.STAND_IN` (`pixart.js`) so they're easy to swap once their own bodies are drawn.
+- **Oval-faced adults** wear the round head (Keegan's pick), since the oval heads are Sarah's and Keegan's own, with their faces drawn in. A beard follows the head it's on.
+- **Boot time:** listing the pictures at boot went through every picture once for each id. With about 7,700 pictures switched on after Jobs 3 to 7, boot took close to a second, against 0.3 s in Job 2. It now groups them once (`engine/art.js`), and boot is back to about 16 ms.
+- **Two fixes this turned up.** With more people now in pictures, the Creator check found two gaps:
+  - A made person with a tattoo or birthmark is meant to stay code, but the test for it read them the wrong way, so it never stayed code. Fixed.
+  - Every Creator slider (eye size, jaw width and so on) now keeps the person in code too, not just the build and height sliders. The pictures can't reshape a face, so a slider would otherwise do nothing.
+  The Creator check now expects two pairs to look alike in pictures, as Keegan picked: oval and round faces, and curvy and broad women.
+- **New art check** for made people (Job 7 had none): every build and face shape, the stand-ins, oval heads, beards, drawn faces and fitted clothes in pictures, and the looks that should stay code.
+
+### Marked for later
+
+- Their own bodies for a curvy woman, a broad man and nonbinary people. Then change `SS.STAND_IN` and the `BUILD` map in `pixart.js`.
+- A nonbinary kid or teen stays code: there's no young stand-in yet.
+
 ## Dec 8, 2026: Style cards from the pictures, bigger tap areas, real colors on the dots (Dev prompt Dec 7 people, Job 8)
 
 ### What was built
@@ -28,7 +51,7 @@ What the Developer has built, newest first. The Designer reads this before every
 
 ### Stays code for now
 
-- A curvy woman, a broad man and nonbinary people (there's no body picture for them yet), and an adult with the oval face (the oval heads are Sarah's and Keegan's own, with their faces drawn in). These are questions for Keegan.
+- A curvy woman, a broad man and nonbinary people (there's no body picture for them yet), and an adult with the oval face (the oval heads are Sarah's and Keegan's own, with their faces drawn in). These are questions for Keegan. (Answered the same day: see the entry above.)
 - Stubble, a mustache or a goatee; tattoos and birthmarks; the height and build sliders; teens (no teen drawn faces yet); and a kid in grown-up clothes.
 - A man in a piece only she wears (the sundress, the heels).
 - Made people on the map: the clothes are fitted at map size too, but map figures for anyone besides Sarah and Keegan are still code (as for real people in Job 6).
