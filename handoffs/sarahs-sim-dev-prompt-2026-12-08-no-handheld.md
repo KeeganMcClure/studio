@@ -1,4 +1,4 @@
-# Sarah's Sim: Developer prompt, Dec 8, 2026: no handheld
+# Sarah's Sim: Developer prompt, Dec 8, 2026: no handheld and search
 
 Written by the Game Designer after Keegan's pick (Dec 8, "No shell, sharp pixels"). Copy everything below the line into the Developer.
 
@@ -24,5 +24,6 @@ You're the Game Developer on KeeganMcClure/studio. This session is Sarah's Sim (
 2. **Part B, sharp pixels.** Whole-number phone pixels per game pixel, centered, with the "more than about 10% empty, fill the width" rule; height still fills; taps still land right.
 3. **Part C, everything by tap.** Audit every `press()` branch; add the BACK chip or ×/tap-outside where a screen has no tap way out; new Guide words. Report the list of places you added a tap in the changelog.
 4. **Part D, quality of life.** Whole-step zoom; theme-color and status-bar meta on her standalone page.
-5. **Checks** from the spec's Checks list, including the touch-only walk through every screen, then `npm run check` in `games/sarahs-sim/src`. Save screenshots at 430 × 932 (ratio 3) of the home, Style and a card.
-6. Changelog entry (dated, with "Changes from the spec"), tick the bible To do "No handheld" with a `Done <date>:` line.
+5. **Part E, search.** Search button pinned far right on the Home, yard and Style trays; the search card with a real text field (an HTML input over the canvas, so the iPhone keyboard opens); results above the keyboard; the found chip in the tray. Tray lists come from `G.catalogList` (game.js) and Style's own lists (style.js). Mockup `mockups/search-v2.png`.
+6. **Checks** from the spec's Checks list, including the touch-only walk through every screen, then `npm run check` in `games/sarahs-sim/src`. Save screenshots at 430 × 932 (ratio 3) of the home, Style and a card.
+7. Changelog entry (dated, with "Changes from the spec"), tick the bible To do "No handheld" with a `Done <date>:` line.
