@@ -61,6 +61,13 @@ Mockup: `mockups/shell-off-v2.png`, rendered from the real game with all the Pix
   - Pinch settles at 1×, 2× or 3×.
   - Guide words have no "Start", "Select" or "D-pad".
 - A playtest on a real iPhone during the Dec 20 to 22 sweep, by touch only.
+  - Tap close to the cats, people and furniture: the right thing is picked, never the floor beside it.
+  - With Bigger text on, every small label grows (some are only 5 to 6 game pixels tall).
+  - Left open on the home screen for 15 minutes, the phone doesn't get warm or drain fast.
+
+## Later (January, not before Christmas)
+
+- **Thumb reach:** move the floor, walls, turn and menu buttons from the top right down near the tray, where a thumb reaches them one-handed on her big phone. Needs its own mockup first.
 
 ## Changes from the spec
 
