@@ -2,6 +2,20 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 8, 2026: Fix: Hand in on a room gig did nothing (Keegan's bug report)
+
+### What was fixed
+
+- **Keegan's report:** finishing a job for Dot, tapping HAND IN didn't turn it in.
+- **Cause:** the banner at the top of a room gig has an invisible tap area behind it, so taps on the banner don't land on the room underneath. That area was set up after the HAND IN button, so it sat on top of the button and took the tap. Every room gig had this, not just Dot's: her story rooms, her ordinary jobs and the other neighbors' jobs. Outfit gigs and challenges set theirs up in the right order and were fine.
+- **Fix:** the banner's tap area is now set up first, under the button, so HAND IN takes the tap. Taps on the rest of the banner still stay off the room.
+- **Check:** the visitors test now starts one of Dot's room gigs and taps HAND IN with a real touch, then checks that the result card opens. It fails on the old code and passes now.
+- For the first 3 seconds after Dot's first visit, the "new memory" pop can also cover the button; tapping it opens the memory book. That's as built; it fades on its own.
+
+### What's left
+
+- Nothing for this bug. On Dev only; release when Keegan says so.
+
 ## Dec 8, 2026: The family Christmas tree (Dev prompt Dec 8 groups, Job 3)
 
 ### What was built

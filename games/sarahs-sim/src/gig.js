@@ -147,6 +147,7 @@
     if (G.gig.offer.challenge) return SS.drawChallengeBanner(G, W);   // a challenge's banner (challenges.js)
     var c = G.c, g = G.gig, o = g.offer, m = SS.gigMatches(G), x = 4, y = 4, w = W - 32, h = 50;
     R(x + 2, y + 3, w, h, 'rgba(34,23,31,.35)'); R(x, y, w, h, P.tray); c.strokeStyle = P.rose; c.strokeRect(x + .5, y + .5, w - 1, h - 1);
+    hit(G, x, y, w, h, function () {});   // taps on the banner stay off the room; set first, so Hand in sits on top of it (fix, Dec 8)
     portrait(G, o.who, x + 4, y + 4, 26, 26);
     txt('FOR ' + WHO[o.who].name, x + 34, y + 5, P.soft, 4);
     SS.vt(o.ask.length > 34 ? o.ask.slice(0, 33) + '…' : o.ask, x + 34, y + 10, P.ink, 11);
@@ -154,7 +155,6 @@
     var n = m.filter(Boolean).length; SS.vt(n + ' of 3 likes matched', x + 34, y + 36, '#437a47', 11);
     R(x + w - 54, y + 35, 50, 12, P.rose); R(x + w - 54, y + 46, 50, 1, P.roseSh); txt('HAND IN', x + w - 29, y + 38, '#fff', 5, 'center');
     hit(G, x + w - 56, y + 33, 54, 16, function () { SS.handIn(G); });
-    hit(G, x, y, w, h, function () {});
   };
   // the verdict (gig-v1, right): the design, hearts, what they say, the pay, +1 friends, a hint for what they missed
   var SAYS = {
