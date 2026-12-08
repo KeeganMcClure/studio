@@ -2,6 +2,29 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 8, 2026: the Creator's people in pictures (Dev prompt Dec 7 people, Job 7; PRs #472, #482)
+
+### What was built
+
+- **Clothes fitted in code at load** (`src/fit.js`, Keegan's pick on Dec 7). Each piece drawn for Sarah's or Keegan's body is reshaped onto the six adult Creator bodies (women: slim, sturdy, broad; men: slim, sturdy, curvy), following the Designer's Python reference. Neck, waist, crotch and feet are found on each body and view. The rows are mapped through them, and each row is stretched to the body's edges. Shoes keep their shape, coats are warped and tidied, and bottoms grow out to the legs. The part map goes through the same warp, so colors and patterns still work. A fitted piece is made the first time it's needed and kept in a cache. That cache is new in the shared engine (`engine/art.js`, `StudioArt.derive`) and has its own size limit (4 million pixels), so it stays inside Job 2's memory limit. Pieces only she wears never go on men's bodies; kids and teens wear only their own `kid-*` pieces.
+- **Head shapes:** a made person's Creator face shape picks `head-<shape>-<w|m>`, or `head-<shape>-<teen-w|teen-m|kid-g|kid-b>` for young people.
+- **Beards:** short, full and sideburns pick `beard-<kind>-<shape>`. When a picture beard is drawn, the code facial hair comes off.
+- **Drawn faces:** the Face tab has a new **DRAWN** row under the shapes. It offers CODE FACE plus every drawn face whose `creator` field matches the person's shape, gender and age (elders take the adult faces). If the shape or gender changes later, the pick is kept in the save but not drawn, and changing back brings it back. With no drawn face, the person's own code face is drawn over the picture head.
+- **Switching on:** a made person, the Creator's draft and a gig's guest are drawn in pictures whenever every layer they wear has one, fitted clothes included. Otherwise they keep their code look, as before. The Creator zooms in on the picture head in the face tabs, and the people lists crop round it.
+- **Check sheet for Keegan:** `mockups/creator-fit-check.png` shows every adult Creator body in five outfits, front and side.
+
+### Stays code for now
+
+- A curvy woman, a broad man and nonbinary people (there's no body picture for them yet), and an adult with the oval face (the oval heads are Sarah's and Keegan's own, with their faces drawn in). These are questions for Keegan.
+- Stubble, a mustache or a goatee; tattoos and birthmarks; the height and build sliders; teens (no teen drawn faces yet); and a kid in grown-up clothes.
+- A man in a piece only she wears (the sundress, the heels).
+- Made people on the map: the clothes are fitted at map size too, but map figures for anyone besides Sarah and Keegan are still code (as for real people in Job 6).
+
+### Deviations
+
+- The check sheet uses straight jeans in place of chinos and light-blue sweatpants in place of leggings, because the list has no chinos or leggings pictures.
+- Made kids' and teens' hair is a code cap, as in Job 6. The two kid hairstyles from PR #488 (kid bob, bowl cut) are for real people for now, since the Creator's hairstyle list has no kid styles.
+
 ## Dec 8, 2026: real people and their drawn faces (Dev prompt Dec 7 people, Job 6; PRs #482, #483)
 
 ### What was built

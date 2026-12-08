@@ -21,7 +21,7 @@
   SS.realPeople = function () { var pv = window.SS_PRIVATE || {}; return (pv.people || []).filter(function (p) { return p && p.id && p.name; }); };
   // a visitor drawn from a Creator look: their Style figure (style.js)
   // a real person whose row has an art block (Job 6) draws as a picture figure when every layer has a picture (pixart.js)
-  function figureFor(V, t) { var pic = V.art && SS.artRowFigure && SS.artRowFigure(V.art, 0, V.look); if (pic) return pic; var H = (SS.HAIR_SHADES || [])[V.outfit && V.outfit.shade || 0] || SS.HAIR_SHADES[0]; return SS.figureRaw(V.look, V.outfit, H, 0, t || 0); }
+  function figureFor(V, t) { var art = V.art || (V.made && SS.madeArt ? SS.madeArt(V.look, V.outfit) : null), pic = art && SS.artRowFigure && SS.artRowFigure(art, 0, V.look); if (pic) return pic; var H = (SS.HAIR_SHADES || [])[V.outfit && V.outfit.shade || 0] || SS.HAIR_SHADES[0]; return SS.figureRaw(V.look, V.outfit, H, 0, t || 0); }
   SS.visitorFigure = figureFor;
   function register(key, V) {
     SS.VISITORS[key] = V;
@@ -73,7 +73,8 @@
   SS.drawFigureFace = function (c, key, x, y, sz, t) {
     var V = SS.VISITORS[key]; if (!V || !V.look) return false;
     var img = figureFor(V, t), cw = Math.min(img.width, 30), ch = cw, cx = Math.round((img.width - cw) / 2), cy = 2;
-    if (V.art && img.width === SS.ART_FIG_SIZE[0] && SS.artHeadBox) { var hb = SS.artHeadBox(V.art.head, 'style.front'); cw = ch = Math.max(30, hb[2] - hb[0] + 8); cx = Math.round((hb[0] + hb[2] - cw) / 2); cy = hb[1] - 3; }   // a picture figure: round its own head
+    var art = V.art || (V.made && SS.madeArt ? SS.madeArt(V.look, V.outfit) : null);
+    if (art && img.width === SS.ART_FIG_SIZE[0] && SS.artHeadBox) { var hb = SS.artHeadBox(art.head, 'style.front'); cw = ch = Math.max(30, hb[2] - hb[0] + 8); cx = Math.round((hb[0] + hb[2] - cw) / 2); cy = hb[1] - 3; }   // a picture figure: round its own head
     c.fillStyle = '#e6efdf'; c.fillRect(x, y, sz, sz); c.imageSmoothingEnabled = false;
     c.drawImage(img, cx, cy, cw, ch, x, y, sz, sz);
     c.strokeStyle = SS.P.rose; c.strokeRect(x + .5, y + .5, sz - 1, sz - 1); return true;

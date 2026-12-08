@@ -120,11 +120,14 @@
     var img = SS.figure(G, 'draft', m.face, t), F = [img.width, img.height], fl = trayTop - 34, hop = m.happy && now - m.happy < 380 ? Math.round(Math.sin((now - m.happy) / 380 * Math.PI) * 3) : 0;
     if (ZOOM[m.tab] && m.face !== 2) {
       var z = 3, hx = Math.round(W / 2 - 26 * z), hy = Math.max(46, Math.round(trayTop - 20 - 46 * z));
+      // a picture figure (a made person in PixelLab parts, Job 7) is bigger: zoom on its head picture, the code head's spot
+      var zx = 0, zy = 0, zw = F[0], ma = F[0] !== SS.FIG_SIZE[0] && SS.madeArt(m.p.look, m.p.outfit);
+      if (ma) { var hb = SS.artHeadBox(ma.head, 'style.' + (m.face % 2 ? 'side' : 'front')); zw = SS.FIG_SIZE[0]; zx = Math.round((hb[0] + hb[2]) / 2) - zw / 2; zy = hb[1] - 11; if (m.face === 3) zx = F[0] - zx - zw; }
       c.save(); c.beginPath(); c.rect(0, 40, W, trayTop - 40); c.clip();
-      if (m.face === 3) { c.translate(hx + F[0] * z, hy - hop); c.scale(-1, 1); c.drawImage(img, 0, 0, F[0], 50, 0, 0, F[0] * z, 50 * z); }
-      else c.drawImage(img, 0, 0, F[0], 50, hx, hy - hop, F[0] * z, 50 * z);
+      if (m.face === 3) { c.translate(hx + zw * z, hy - hop); c.scale(-1, 1); c.drawImage(img, zx, zy, zw, 50, 0, 0, zw * z, 50 * z); }
+      else c.drawImage(img, zx, zy, zw, 50, hx, hy - hop, zw * z, 50 * z);
       c.restore();
-      m.fig = { x: hx, y: hy, w: F[0] * z, h: 50 * z };
+      m.fig = { x: hx, y: hy, w: zw * z, h: 50 * z };
     } else {
       var fx = Math.round(W / 2 - F[0] / 2), fy = fl + 22 - F[1] + 4 - hop;
       if (m.face === 3) { c.save(); c.translate(fx + F[0], fy); c.scale(-1, 1); c.drawImage(img, 0, 0); c.restore(); } else c.drawImage(img, fx, fy);
@@ -163,6 +166,13 @@
         if (m.focus && m.cur === idx) { c.strokeStyle = P.ink; c.strokeRect(sx + .5, sy + .5, 54, 25); }
         hit(G, sx, sy, 55, 26, function () { m.cur = idx; SS.creatorSet(G, L.key, sh); });
       });
+      // the drawn faces (PixelLab, Job 7) for this face shape, gender and age, next to the code face
+      var dfs = m.tab === 'face' && SS.drawnFaces ? SS.drawnFaces(m.p.look) : [];
+      if (dfs.length) {
+        txt('DRAWN', 6, cy + 71, P.soft, 5);
+        chipRow(G, 40, cy + 68, [[null, 'CODE FACE']].concat(dfs.map(function (id) { return [id, id.replace(/^face-/, '').replace(/-/g, ' ').toUpperCase()]; })),
+          function (k) { return (SS.drawnFaceFits(m.p.look, m.p.look.drawnFace) ? m.p.look.drawnFace : null) === k; }, function (k) { SS.creatorSet(G, 'drawnFace', k); });
+      }
       if (L.colors) {
         var cols = L.colors(), big = m.tab === 'skin', rowY = big ? cy + 12 : cy + 68, per = big ? 8 : cols.length, sw = Math.min(big ? 27 : 24, Math.floor((W - (big ? 12 : 46)) / per));
         var val = L.color === 'shade' ? (m.p.outfit.shade || 0) : (m.p.look[L.color] || 0);

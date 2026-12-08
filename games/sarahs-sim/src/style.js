@@ -302,6 +302,13 @@
     sarah: { face: 'round', eyes: 'almond', eye: 0, nose: 'button', lips: 'smile', skin: 1, build: 'slim', freckles: true, hoops: true },
     keegan: { face: 'round', eyes: 'almond', eye: 1, nose: 'button', lips: 'smile', skin: 1, build: 'slim', beard: true }
   };
+  // the look as saved (the Creator's shape): a made person's, the Creator's draft, a style gig's guest; null for Sarah and Keegan
+  SS.rawLookOf = function (G, who) {
+    if (LOOKS[who]) return null;
+    if (who === 'draft') return G.menu && G.menu.kind === 'creator' ? G.menu.p.look : null;
+    if (who === 'guest') return G.styleGig ? G.styleGig.look : null;
+    var p = SS.madePeople(G).filter(function (q) { return q.id === who; })[0]; return p ? p.look : null;
+  };
   SS.lookOf = function (G, who) {
     var raw = LOOKS[who];
     if (!raw && who === 'draft' && G.menu && G.menu.kind === 'creator') raw = G.menu.p.look;
@@ -470,7 +477,9 @@
   var MARKS = SS.MARKS = { dot: ['#'], oval: ['##'], heart: ['#.#', '.#.'], splash: ['.#', '##', '#.'] };
   // face: 0 front, 1 side (facing right), 2 back, 3 the other side (side, mirrored)
   // Sarah and Keegan in PixelLab layers when every layer they wear has a picture (spec 012, part G), else the code figure
-  SS.figure = function (G, who, face, t) { var L = SS.lookOf(G, who), o = SS.outfitOf(G, who), H = SS.hairColors(G, who); return ((who === 'sarah' || who === 'keegan') && SS.artFigure(who, L, o, H, face)) || figureRaw(L, o, H, face, t); };
+  // made people, the Creator's draft and a gig's guest draw in pictures when their look and outfit have them (Job 7, pixart.js)
+  SS.figure = function (G, who, face, t) { var L = SS.lookOf(G, who), o = SS.outfitOf(G, who), H = SS.hairColors(G, who), raw = who !== 'sarah' && who !== 'keegan' && SS.madeArt ? SS.rawLookOf(G, who) : null, ma = raw && SS.madeArt(raw, o);
+    return ((who === 'sarah' || who === 'keegan') && SS.artFigure(who, L, o, H, face)) || (ma && SS.artRowFigure(ma, face, raw)) || figureRaw(L, o, H, face, t); };
   // any look and outfit (the Creator's cards draw each choice this way)
   SS.figureRaw = function (rawLook, o, H, face, t) { var L = {}; for (var k in rawLook) L[k] = rawLook[k]; L.skin = SS.SKINS[rawLook.skin || 0]; L.eye = SS.EYE_COLORS[rawLook.eye || 0]; L.lip = rawLook.lip !== undefined ? SS.LIP_COLORS[rawLook.lip] : null; return figureRaw(L, o, H, face, t || 0); };
   // SS.codeFace (spec 012, part D, People: the code face over a PixelLab head): the same drawing as the figure, with only

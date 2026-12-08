@@ -515,7 +515,10 @@
   // than Sarah's by these, at Style size (Keegan, Dec 6); the map figure is about a quarter the size, so a quarter of it, rounded
   var MAN_TO_WOMAN = { style: { front: [2, 16], side: [0, 17], back: [0, 9] }, map: { front: [0, 4], side: [0, 4], back: [0, 2] } };
   function hairOffset(id, who, size, view, gender) {
-    var e = A.entry(id), on = e && e.drawnOn, body = gender || (who === 'sarah' ? 'woman' : 'man'); if (!on || on === body) return [0, 0];
+    var e = A.entry(id), on = e && e.drawnOn, body = gender || (who === 'sarah' ? 'woman' : 'man');
+    // a made or real person (gender given): hair with no drawnOn was drawn on Sarah, apart from Keegan's buzz (Job 7)
+    if (!on && gender && e) on = id === 'buzz' ? 'man' : 'woman';
+    if (!on || on === body) return [0, 0];
     var o = (MAN_TO_WOMAN[size] || {})[String(view).split('.')[0]] || [0, 0];
     return on === 'man' ? o : [-o[0], -o[1]];
   }
@@ -536,8 +539,11 @@
   // a head-and-shoulders crop of a Style figure for the people lists (creator.js, style.js): code figures crop at the code
   // head (x 13, its top at y 11); a PixelLab figure crops the same way round its own head picture
   SS.figCrop = function (img, who, sy) {
-    if (!img || img.width === SS.FIG_SIZE[0] || !A.has('head-' + who, 'style.front')) return [13, sy];
-    var b = headBox(who, 'style.front'); return [Math.round((b[0] + b[2]) / 2) - 13, b[1] + sy - 11];
+    if (!img || img.width === SS.FIG_SIZE[0]) return [13, sy];
+    var hid = A.has('head-' + who, 'style.front') ? 'head-' + who : null;
+    if (!hid && SS.G && SS.rawLookOf) { var raw = SS.rawLookOf(SS.G, who), ma = raw && SS.madeArt(raw, SS.outfitOf(SS.G, who)); if (ma) hid = ma.head; }   // a made person (Job 7)
+    if (!hid) return [13, sy];
+    var b = headBoxId(hid, 'style.front'); return [Math.round((b[0] + b[2]) / 2) - 13, b[1] + sy - 11];
   };
   // the map face's points on the head box: eyes, mouth (and Sarah's blush and hoops), as the code sprite has them
   SS.artMapFace = function (who, v) {
@@ -766,7 +772,8 @@
   function artLayers(art, view) {
     var v = 'style.' + view, cb = CLOTHES_ON[art.body] || art.body, o = art.clothes || {}, out = [{ slot: 'body', id: 'body-' + art.body, v: v }];
     SS.WEAR_SLOTS.forEach(function (k) { if (SS.CODE_EXTRAS.indexOf(k) >= 0 || !o[k] || !o[k].id) return; out.push({ slot: k, id: o[k].id, v: cb + '.' + v }); });
-    if (!o.dress && !o.top) out.push({ slot: 'under', id: 'under-top', v: cb + '.' + v });
+    // the grey under-top is a women's and young people's picture: a man with no top goes bare-chested, as Keegan does
+    if (!o.dress && !o.top && !/^((slim|sturdy|curvy)-m|man|keegan)/.test(cb)) out.push({ slot: 'under', id: 'under-top', v: cb + '.' + v });
     if (!o.dress && !o.bottom) out.push({ slot: 'under', id: 'under-bottom', v: cb + '.' + v });
     out.push({ slot: 'head', id: art.head, v: v });
     if (art.face && view !== 'back') out.push({ slot: 'face', id: art.face, v: v });
@@ -806,16 +813,71 @@
       var off = ly.slot === 'hair' ? hairOffset(ly.id, null, 'style', view, gender) : [0, 0];
       A.draw(c, ly.id, ly.v, an[0] + off[0], an[1] + off[1], { colors: cols, patterns: pp.patterns, patternKey: pp.patternKey });
       if (ly.slot === 'head' && h.cap) hairCap(c, art, view, an, tint);
+      // no drawn face (and none in the head picture): the code face from their look, under the hair, placed by how far this
+      // head sits from Sarah's (women) or Keegan's (men), whose face points are measured
+      if (ly.slot === 'head' && !art.face && view !== 'back' && look && SS.codeFace && !((A.entry(art.head) || {}).face === 'drawn')) {
+        var CL0 = codeLook(look, art), ref = gender === 'woman' ? 'sarah' : 'keegan', b0 = headBoxId('head-' + ref, 'style.' + view), b1 = headBoxId(art.head, 'style.' + view), at0 = FACE_AT[ref][view === 'side' ? 'side' : 'front'];
+        c.drawImage(SS.codeFace(CL0, o, H, view === 'side' ? 1 : 0, 'face'), at0[0] + Math.round((b1[0] + b1[2] - b0[0] - b0[2]) / 2), at0[1] + Math.round((b1[1] + b1[3] - b0[1] - b0[3]) / 2));
+      }
     });
     // the code extras (glasses, hoops, the claw clip) at the face point of the body they're nearest
     var ex = SS.CODE_EXTRAS.some(function (k2) { return o[k2]; }), at = FACE_AT[gender === 'woman' ? 'sarah' : 'keegan'][view === 'side' ? 'side' : 'front'];
     if (ex && SS.codeFace && view !== 'back') {
-      var raw = look || {}, CL = {}; for (var lk in raw) CL[lk] = raw[lk];
-      CL.skin = SS.SKINS[raw.skin || 0]; CL.eye = SS.EYE_COLORS[raw.eye || 0]; CL.lip = raw.lip !== undefined ? SS.LIP_COLORS[raw.lip] : null;
-      c.drawImage(SS.codeFace(CL, o, H, view === 'side' ? 1 : 0, 'extras'), at[0], at[1]);
+      c.drawImage(SS.codeFace(codeLook(look, art), o, H, view === 'side' ? 1 : 0, 'extras'), at[0], at[1]);
     }
     if (Object.keys(ROWFIG).length > 40) ROWFIG = {};
     return (ROWFIG[k] = cv);
+  };
+  // a code look (the Creator's shape) ready for SS.codeFace; facial hair drawn by a picture beard comes out of it
+  function codeLook(look, art) {
+    var raw = look || {}, CL = {}; for (var lk in raw) CL[lk] = raw[lk];
+    CL.skin = SS.SKINS[raw.skin || 0]; CL.eye = SS.EYE_COLORS[raw.eye || 0]; CL.lip = raw.lip !== undefined ? SS.LIP_COLORS[raw.lip] : null;
+    if (art && art.beard && CL.extras && CL.extras.facial) { CL.extras = Object.assign({}, CL.extras); delete CL.extras.facial; }
+    return CL;
+  }
+  // ---------- made people in pictures (Job 7, Dec 8) ----------
+  // A Creator look and outfit as picture layers (the art block above), or null for code, with SS.madeArtWhy saying why:
+  //   body: body-<build>-<w|m> for adults and elders (women: slim, sturdy, broad; men: slim, sturdy, curvy), the young bodies
+  //         for kids (kid-g, kid-b) and teens (teen-w, teen-m); the clothes are fitted onto the adult builds (fit.js)
+  //   head: head-<shape>-<w|m>; young people head-<shape>-<age> (oval: head-<age>). An adult oval face stays code: its heads
+  //         are Sarah's and Keegan's own, with their faces drawn in (a question for Keegan)
+  //   face: a drawn face they picked in the Creator (look.drawnFace), else the code face over the blank head
+  //   hair: their hairstyle in their shade; kids' and teens' hair is a code cap (no young hairstyles yet)
+  //   beard: beard-<short|full|sideburns> on the oval man head, beard-<kind>-<shape> on the others
+  // Code, until a picture or a call exists: a curvy woman's or a broad man's build, a nonbinary person, a teen without a
+  // drawn face, stubble, a mustache or a goatee, tattoos, birthmarks, and the build and height sliders.
+  // the drawn faces (face-*) a look can pick in the Creator: their creator field matches its face shape, gender and age
+  // (kids: g or b; elders take the adult faces; teens have none yet). A face that stops matching (a new shape, say) is
+  // kept in the save but not drawn, so changing back brings it back
+  SS.drawnFaces = function (look) {
+    var L = look || {}, g = L.gender || 'woman', age = L.age || 'adult', want = age === 'kid' ? { woman: 'g', man: 'b' }[g] : { woman: 'w', man: 'm' }[g];
+    var ag = age === 'kid' ? 'kid' : age === 'teen' ? 'teen' : 'adult', out = [];
+    if (!want || !window.SS_ART) return out;
+    for (var id in SS_ART.list) { var e = SS_ART.list[id], cr = e.kind === 'face' && e.creator; if (cr && cr.face === (L.face || 'oval') && cr.gender === want && cr.age === ag && SS.ART_ON.indexOf(id) >= 0 && A.has(id, 'style.front')) out.push(id); }
+    return out;
+  };
+  SS.drawnFaceFits = function (look, id) { return !!id && SS.drawnFaces(look).indexOf(id) >= 0; };
+  var BUILD = { woman: { slim: 'slim-w', sturdy: 'sturdy-w', broad: 'broad-w' }, man: { slim: 'slim-m', sturdy: 'sturdy-m', curvy: 'curvy-m' } };
+  SS.madeArt = function (look, o) {
+    var L = look || {}, X = L.extras || {}, TU = L.tune || {}, g = L.gender || 'woman', age = L.age || 'adult', why = '';
+    var young = age === 'kid' || age === 'teen', gs = g === 'man' ? 'm' : 'w';
+    if (g === 'nonbinary') why = 'nonbinary';
+    else if (!young && !BUILD[g][L.build || 'slim']) why = 'build ' + L.build + ' for a ' + g;
+    else if ((X.tattoos || []).length || (X.marks || []).length) why = 'tattoos or marks';
+    else if (TU.height || TU.build) why = 'the height or build slider';
+    else if (X.facial && X.facial.s && ['short', 'full', 'sideburns'].indexOf(X.facial.s) < 0) why = 'facial hair ' + X.facial.s;
+    else if (young && !SS.drawnFaceFits(L, L.drawnFace)) why = 'a young face without a drawn face';
+    // the oval heads (Sarah's and Keegan's) have their own faces drawn in since PR #471: a made person would wear their face
+    else if (!young && (L.face || 'oval') === 'oval') why = 'an oval face (only Sarah\'s and Keegan\'s own heads)';
+    SS.madeArtWhy = why; if (why) return null;
+    var shape = L.face || 'oval', yk = age === 'kid' ? (gs === 'm' ? 'kid-b' : 'kid-g') : age === 'teen' ? 'teen-' + gs : null;
+    var head = yk ? 'head-' + (shape === 'oval' ? '' : shape + '-') + yk : 'head-' + shape + '-' + gs;
+    var H = SS.HAIR_SHADES[(o && o.shade) || 0] || SS.HAIR_SHADES[0], hid = o && o.hair;
+    var art = { body: yk || BUILD[g][L.build || 'slim'], skin: SS.SKINS[L.skin || 0][1], head: head, face: SS.drawnFaceFits(L, L.drawnFace) ? L.drawnFace : null,
+      hair: young ? { cap: true, tint: H[1] } : hid && hid !== 'bald' ? { id: hid, tint: H[1], hi: H[0] } : {}, clothes: {} };
+    SS.WEAR_SLOTS.forEach(function (k) { if (o && o[k]) art.clothes[k] = o[k]; });
+    if (X.facial && X.facial.s && g === 'man') { art.beard = 'beard-' + X.facial.s + (shape === 'oval' ? '' : '-' + shape); art.beardTint = X.facial.col || H[1]; }
+    return art;
   };
   // a kid's short cap of hair: the head picture's own pixels from its top down to the brow (the face picture's first drawn
   // feature row, less 2; a third of the head without a face), recolored to the hair, outline kept dark

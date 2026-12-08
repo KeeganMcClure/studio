@@ -30,7 +30,7 @@
   // Without engine/cache.js they are plain objects cleared now and then, as before
   function plain() { var o = {}, n = 0; return { get: function (k) { return o[k]; }, set: function (k, v) { if (++n > 400) { o = {}; n = 0; } o[k] = v; return v; }, clear: function () { o = {}; n = 0; }, del: function (k) { delete o[k]; } }; }
   var SC = typeof window !== 'undefined' && window.StudioCache;
-  A.LIMITS = { paint: 16e6, prep: 4e6 };   // pixels; tuned on Sarah's Sim's memory walk (changelog, Dec 8)
+  A.LIMITS = { paint: 16e6, prep: 4e6, derived: 4e6 };   // pixels; tuned on Sarah's Sim's memory walk (changelog, Dec 8)
   var PREP = SC ? SC.make('art.prep', A.LIMITS.prep) : plain(), PAINT = SC ? SC.make('art.paint', A.LIMITS.paint) : plain();
   A.caches = { paint: PAINT, prep: PREP };
 
@@ -64,7 +64,7 @@
   A.loaded = 0;
   A.load = function (pack, opts) {
     var allow = opts && opts.allow, boot = (opts && opts.boot) || [], eager = !!(opts && opts.eager);
-    A.list = {}; A.img = {}; A.failed = []; SRC = A.src = {}; LOADING = {}; A.loaded = 0; PREP.clear(); PAINT.clear(); A.version++;
+    A.list = {}; A.img = {}; A.failed = []; SRC = A.src = {}; LOADING = {}; A.loaded = 0; PREP.clear(); PAINT.clear(); if (DERIVED) DERIVED.clear(); A.version++;
     if (!pack || !pack.list) return (A.ready = Promise.resolve());
     var waits = [], t0 = typeof performance !== 'undefined' ? performance.now() : 0;
     Object.keys(pack.list).forEach(function (id) {
@@ -85,7 +85,18 @@
   // decode these ids' pictures ahead of drawing them (no flash of code when a room opens); returns a promise
   A.warm = function (ids) { var out = []; ids.forEach(function (id) { Object.keys(SRC).forEach(function (k) { if (k.indexOf(id + '.') === 0) out.push(decode(k)); }); }); return Promise.all(out); };
   // is this picture key decoded? If not, start it: the caller draws in code this frame
-  function img(k) { var im = A.img[k]; if (im) return im; if (SRC[k] && !A.code) decode(k); return null; }
+  // A game can also make pictures at runtime from delivered ones (A.derive(key): a canvas, null for never, undefined for not
+  // yet, while its sources decode). They are kept in their own cache under a pixel limit and remade when forgotten, so a key
+  // with no file of its own still answers A.has. Sarah's Sim fits clothes onto bodies they weren't drawn for this way (fit.js)
+  var DERIVED = SC ? SC.make('art.derived', A.LIMITS.derived) : plain();
+  A.derive = null;
+  function img(k) {
+    var im = A.img[k]; if (im) return im; if (SRC[k] && !A.code) { decode(k); return null; }
+    if (!A.derive || A.code) return null;
+    var dv = DERIVED.get(k); if (dv !== undefined) return dv;
+    dv = A.derive(k); if (dv === undefined) return null;
+    DERIVED.set(k, dv, dv ? dv.width * dv.height : 1); return dv;
+  }
   A.imgOf = img;
   // take one id out (the checks' fallback test); it draws in code from then on
   A.drop = function (id) { delete A.list[id]; Object.keys(A.img).forEach(function (k) { if (k.indexOf(id + '.') === 0) delete A.img[k]; }); Object.keys(SRC).forEach(function (k) { if (k.indexOf(id + '.') === 0) delete SRC[k]; }); PREP.clear(); PAINT.clear(); A.version++; };
@@ -109,20 +120,20 @@
     var e = A.list[id], a = null, v = String(view);
     if (e && e.anchor) {
       var tries = [v], segs = v.split('.');
-      if (e.bodies && e.bodies.indexOf(segs[0]) >= 0) tries.push(segs.slice(1).join('.'));
+      if (e.bodies && (e.bodies.indexOf(segs[0]) >= 0 || segs.length >= 3)) tries.push(segs.slice(1).join('.'));   // or one fitted onto another body
       tries.slice().forEach(function (t) { var s = t.split('.'); while (s.length > 1) { s.pop(); tries.push(s.join('.')); } });
       for (var i = 0; i < tries.length && !a; i++) a = e.anchor[tries[i]];
     }
     if (a) return a;
-    var im = A.img[id + '.' + view]; return im ? [Math.floor(im.width / 2), im.height - 1] : [0, 0];   // no anchor: bottom middle
+    var im = img(id + '.' + view); return im ? [Math.floor(im.width / 2), im.height - 1] : [0, 0];   // no anchor: bottom middle
   };
-  A.size = function (id, view) { var im = A.img[id + '.' + view]; return im ? [im.width, im.height] : null; };
+  A.size = function (id, view) { var im = img(id + '.' + view); return im ? [im.width, im.height] : null; };
 
   // ---------- part maps ----------
   // which part each pixel is (0 nothing, 255 fixed, 1 to 6 the key's parts) and each part's average lightness in the picture
   function prep(id, view) {
     var k = id + '.' + view, got = PREP.get(k); if (got) return got;
-    var im = A.img[k], pm = A.img[k + '.parts'], w = im.width, h = im.height;
+    var im = img(k), pm = img(k + '.parts'), w = im.width, h = im.height;
     var cv = canvas(w, h), c = cv.getContext('2d'); c.drawImage(im, 0, 0);
     var px = c.getImageData(0, 0, w, h).data, part = new Uint8Array(w * h), L = new Float32Array(w * h), sum = [0, 0, 0, 0, 0, 0, 0], n = [0, 0, 0, 0, 0, 0, 0];
     var mp = null;
