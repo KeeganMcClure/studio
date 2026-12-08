@@ -15,3 +15,4 @@ Keegan picked Sarah's first-test look ("line 1") over the code face. No new gene
 ## Holes filled, Dec 8, 2026
 
 Keegan's phone test: only sarah-curls fit the head; the other hairstyles showed see-through holes at the top right of the forehead and on the right cheek (front and side). Cause: the Dec 7 face paste kept only the skin the curly bob had left visible, so the skull and part of the cheek were missing. Fix, 0 generations: the Dec 6 head (commit 17999a81, whole bald skull) was put back underneath and the Dec 7 face laid on top, front and side, with the part maps merged the same way. Back view unchanged. Map front remade from the Style picture (shrink + walks). Sheet: project files mockups/gift-life-sim/pixellab-sarah-head-fix-v1.png.
+Right brow added the same day (Keegan: the bald head was missing an eyebrow; it had lived in the sarah-curls hair picture): the left brow mirrored across the eyes' centre line, part map too, 0 generations.
