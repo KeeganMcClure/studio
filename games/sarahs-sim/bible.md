@@ -63,10 +63,10 @@ In build priority order. Everything is aimed at Dec 25, 2026.
   Done Dec 6: all nineteen dishes play, with their Kitchen moments. The pictures are in the art list; cooking switches to them once broth and milk have pictures.
 - [ ] Bong reference: Keegan sends a photo of his bong, drawn for the reference sheet with their other real things.
 - [x] Real people: Keegan sends the list of friends and family to draw in as visitors, with a photo or a few notes on each. They join the reference sheet. (Nov 25: family listed in the private project files; friends and the photos or notes still to come.)
-  Done Dec 8: the full cast with photos and roles is in the private project files. One more photo is still to come for a friend's wife.
+  Done Dec 8: the full cast with photos and roles is in the private project files.
 - [ ] Group visits and six more stories (Keegan, Dec 8): the Developer adds group knocks, kids who come with a listed group, the six new story sets (a signature piece plus three recolors each) and the new start days, from `specs/008-visitors-and-neighborhood.md` part D, "Group visits and more stories", with a dummy group in `private.example.js`. The real rows are in the private project files and go in at the final build.
 - [ ] Six signature pieces: draw the wall clock, toddler bed, lava lamp, baby swing and family tree (about 30 gens from the reserve), and add the already-drawn pride flag, for the new story sets.
-- [ ] New real people's figures: nine more people from Keegan's photos need faces and outfits from the people art.
+- [ ] New real people's figures: eight more people from Keegan's photos need faces and outfits from the people art.
 - [x] A real friend's story (Keegan, Dec 6): the Developer adds story rows for real people and the Curiosity cabinet set, from `specs/008-visitors-and-neighborhood.md` part D, with a placeholder friend in `private.example.js`. The real friend's row is in the private project files and goes in at the final build. The friend's figure comes from the people art.
   Done Dec 7: real people can have a four-visit story, the Curiosity cabinet set unlocks in two steps, and a placeholder friend plays it in the checks. The real friend's row goes in at the final build; their figure draws in code until the people pictures switch on.
 - [x] Neighbors: the made-up neighbor cast, each one's personality, and each visitor's short story and special set.
