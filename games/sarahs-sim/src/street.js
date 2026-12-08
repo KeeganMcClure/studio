@@ -285,10 +285,12 @@
     R(px - 10 + (wag < 0 ? 0 : 1), py - 12 + (wag < 0 ? 0 : 1), 3, 2, D); R(px - 9, py - 10, 2, 2, D);
     R(px + 2, py - 9, 5, 1, P.rose); // collar
   }
-  function sarahAt(px, py, t) {
-    c.fillStyle = 'rgba(40,30,30,.28)'; c.beginPath(); c.ellipse(px, py, 8, 3, 0, 0, 7); c.fill();
-    SS.drawSarahSprite(c, px - 9, py - 38, 1, t, ST.flip, null, 'bun', null, ST.wear);
-    if (WIN) { R(px - 5, py - 24, 10, 3, '#d2363c'); R(px - 5, py - 24, 10, 1, '#ff7a6e'); R(px + 2, py - 22, 3, 6, '#b8323a'); } // a scarf for the cold
+  function sarahAt(px, py, t, walking) {
+    // her picture figure when people are pictures (the home's switch, pixart.js), else the code sprite
+    var pic = SS.artMapAt && SS.artMapAt(c, 'sarah', px, py, { pose: walking ? (t % 2 ? 'walk1' : 'walk2') : 'stand', flip: ST.flip, t: performance.now() });
+    if (!pic) { c.fillStyle = 'rgba(40,30,30,.28)'; c.beginPath(); c.ellipse(px, py, 8, 3, 0, 0, 7); c.fill(); SS.drawSarahSprite(c, px - 9, py - 38, 1, t, ST.flip, null, 'bun', null, ST.wear); }
+    var ny = pic && SS.artMapNeck('sarah') !== null ? py - SS.artMapNeck('sarah') - 1 : py - 24;   // under her chin on either figure
+    if (WIN) { R(px - 5, ny, 10, 3, '#d2363c'); R(px - 5, ny, 10, 1, '#ff7a6e'); R(px + 2, ny + 2, 3, 6, '#b8323a'); } // a scarf for the cold
   }
   function dotAtDoor(px, py, t) { if (true) { c.fillStyle = 'rgba(40,30,30,.25)'; c.beginPath(); c.ellipse(px, py, 8, 3, 0, 0, 7); c.fill(); SS.drawDot(c, px - 10, py - 40, 1, t, false); } }
 
@@ -421,7 +423,7 @@
   function face(G, o, x, y, sz, t) {
     R(x, y, sz, sz, '#e6efdf'); c.save(); c.beginPath(); c.rect(x, y, sz, sz); c.clip();
     if (o.who === 'dot') { var sc = Math.max(1, Math.floor(sz / 19)); SS.drawDot(c, x + Math.round((sz - 20 * sc) / 2), y + 2, sc, t, true); }
-    else if (o.mine) { SS.drawSarahSprite(c, x + sz / 2 - 9, y + 2, 1, t, false, null, 'bun', null, ST.wear); }
+    else if (o.mine) { if (!(SS.artMapAt && SS.artMapAt(c, 'sarah', x + sz / 2, y + 40, { t: performance.now() }))) SS.drawSarahSprite(c, x + sz / 2 - 9, y + 2, 1, t, false, null, 'bun', null, ST.wear); }
     else { var ppl = (SS.NEIGHBORS[visitKey(o)] || { people: [] }).people; ppl.forEach(function (p, j) { SS.drawNeighbor(c, p, x + (ppl.length > 1 ? j * 18 - 2 : 9), y + 2, 1, t, {}); }); }
     c.restore(); c.strokeStyle = P.rose; c.strokeRect(x + .5, y + .5, sz - 1, sz - 1);
   }
@@ -445,7 +447,7 @@
     var items = [], walking = m.to !== null, pr = SS.visitOf(G, 'priya');
     [-.6, 4.4].forEach(function (x) { items.push({ d: x + 2.2, f: function () { tree(x, 2.2, t); } }); });
     [-1.8, 5.5, 14.0, 22.8].forEach(function (x) { items.push({ d: x + 2.0, f: function () { lampPost(x, 2.1, t); } }); });
-    items.push({ d: m.x + 1.25, f: function () { var p = iso(m.x, 1.25); sarahAt(p[0], p[1] - (walking && t % 2 ? 1 : 0), t); } });
+    items.push({ d: m.x + 1.25, f: function () { var p = iso(m.x, 1.25); sarahAt(p[0], p[1] - (walking && t % 2 ? 1 : 0), t, walking); } });
     if (pr.step > 0 || pr.pts > 0) items.push({ d: 2.3 + .9, f: function () { var p = up(iso(2.3, .9), 3); biscuit(p[0], p[1], t); } });
     items.sort(function (a, b) { return a.d - b.d; }).forEach(function (it) { it.f(); });
     parkFence();

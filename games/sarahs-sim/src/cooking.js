@@ -113,7 +113,7 @@
     R(10, 30, 120, 4, P.wood[1]); R(10, 33, 120, 1, P.wood[2]);
     [[16, '#e2b07e', 12], [30, '#c9636b', 10], [42, '#f3d38a', 12], [58, '#8fc47b', 9]].forEach(function (j) { R(j[0], 30 - j[2], 10, j[2], 'rgba(230,240,245,.85)'); R(j[0] + 1, 30 - j[2] + 4, 8, j[2] - 5, j[1]); R(j[0], 30 - j[2] - 2, 10, 2, P.wood[1]); });
     R(84, 20, 12, 10, '#d98a6f'); R(84, 20, 12, 2, '#e8a28c'); c.fillStyle = P.leaf; [[86, 14], [92, 12], [96, 18], [82, 18], [89, 8]].forEach(function (l) { c.beginPath(); c.ellipse(l[0], l[1], 4, 2.5, .5, 0, 7); c.fill(); });
-    if (o.keegan) { var kx = 146, ky = ct - 88, bob = (o.busy && t % 2) ? 1 : 0; SS.drawKeeganSprite(c, kx, ky + bob, 3, t, false, SS.mapWear ? SS.mapWear(SS.G, 'keegan') : null); }
+    if (o.keegan) { var kx = 146, ky = ct - 88, bob = (o.busy && t % 2) ? 1 : 0; if (!(SS.artStyleAt && SS.artStyleAt(c, 'keegan', kx + 33, ky + bob, true))) SS.drawKeeganSprite(c, kx, ky + bob, 3, t, false, SS.mapWear ? SS.mapWear(SS.G, 'keegan') : null); }   // his Style picture at 1:1 (head top where the code head's is), else the code figure at 3x
     R(0, ct, W, 10, P.wood[0]); R(0, ct, W, 2, '#f0c896'); R(0, ct + 9, W, 2, P.wood[2]);
     for (var bx = 0; bx < W; bx += 13) R(bx, ct + 2, 1, 7, 'rgba(156,106,64,.35)');
     R(0, ct + 11, W, H - ct - 11, P.sage[1]);

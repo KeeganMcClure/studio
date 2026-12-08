@@ -1104,7 +1104,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       if (o().top || o().bottom || !o().dress || !o().coat) out.push('a dress does not replace the top and bottom under a coat: ' + JSON.stringify(o()));
       SS.wear(G, 'sarah', 'lilac-hoodie'); if (o().dress || !o().top) out.push('a top does not take the dress off');
       // Sarah's hair: styles only, always ginger
-      const hair = SS.styleCards(G, 'sarah', 'hair'); if (hair.some(c => c.shade !== undefined) || hair.map(c => c.hair).join() !== 'pinned,bob,curls,pony,messy-updo') out.push('Sarah\'s hair tab is not just her styles (her 4 to start and the messy curly updo, Clothing list 79), with no colors');
+      const hair = SS.styleCards(G, 'sarah', 'hair'); if (hair.some(c => c.shade !== undefined) || hair.map(c => c.hair).join() !== 'sarah-curls,pinned,bob,curls,pony,messy-updo') out.push('Sarah\'s hair tab is not just her styles (her curly bob first, PR #471, her 4 to start and the messy curly updo, Clothing list 79), with no colors');
       SS.setHair(G, 'sarah', 'bob', 3); if (o().shade !== undefined || o().hair !== 'bob') out.push('Sarah\'s hair can be recolored');
       if (!SS.styleCards(G, 'keegan', 'hair').some(c => c.shade !== undefined)) out.push('Keegan\'s hair has no colors');
       if (SS.styleCards(G, 'sarah', 'ours').length < 5 || SS.styleCards(G, 'sarah', 'ours').some(c => !c.piece.ours)) out.push('Ours does not list their real clothes');
@@ -1694,13 +1694,18 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     const bad = [];
     {
       const { ctx, page, errors } = await fresh({ w: 430, h: 932, init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-12-10&clock=14:00' });   // daytime: late at night they're in their sleep outfits
-      const r = await page.evaluate(() => {
+      const r = await page.evaluate((artCode) => {
         const G = SSG, out = []; G.confirm = null; G.openMode('life'); G.knock = null; G.toastT = null; G.menu = null;
         const draw = (who, o) => { const c = document.createElement('canvas'); c.width = 60; c.height = 70; const x = c.getContext('2d'); if (o.head) x.drawImage(SS.headImg(who, !!o.back, o.look), 10, 10); else SS.person(x, who, 30, 64, o); return x.getImageData(0, 0, 60, 70).data; };
         const has = (d, hex) => { const v = [1, 3, 5].map(i => parseInt(hex.substr(i, 2), 16)); for (let i = 0; i < d.length; i += 4) if (d[i + 3] === 255 && d[i] === v[0] && d[i + 1] === v[1] && d[i + 2] === v[2]) return true; return false; };
         const same = (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; };
+        // a picture person (spec 012) is recolored by each pixel's lightness, so its cloth is shades round the chosen color: a
+        // worn color counts within 24 a channel there (only for "does it wear it", never for "it must not show")
+        const near = (d, hex) => { if (artCode) return has(d, hex); const v = [1, 3, 5].map(i => parseInt(hex.substr(i, 2), 16)); for (let i = 0; i < d.length; i += 4) if (d[i + 3] === 255 && Math.abs(d[i] - v[0]) <= 24 && Math.abs(d[i + 1] - v[1]) <= 24 && Math.abs(d[i + 2] - v[2]) <= 24) return true; return false; };
         // Sarah's starting outfit draws exactly as people-v1 (the ORANGE ROCKS tee, jeans, boots)
-        if (!same(draw('sarah', { look: 'orange' }), draw('sarah', { look: SS.mapWear(G, 'sarah') }))) out.push('Sarah\'s starting outfit no longer matches people-v1 on the map');
+        // (with pictures on, she is her picture figure instead: people-v1 is the code drawing)
+        if (artCode && !same(draw('sarah', { look: 'orange' }), draw('sarah', { look: SS.mapWear(G, 'sarah') }))) out.push('Sarah\'s starting outfit no longer matches people-v1 on the map');
+        if (!artCode && !SS.artMapPerson(document.createElement('canvas').getContext('2d'), 'sarah', 30, 64, { look: SS.mapWear(G, 'sarah') })) out.push('Sarah\'s starting outfit is not her picture figure on the map');
         // a change in Style shows on the map straight away, in every pose and facing
         const before = draw('sarah', { look: SS.mapWear(G, 'sarah') });
         SS.wear(G, 'sarah', 'lilac-hoodie'); SS.wear(G, 'sarah', 'pleated-skirt'); SS.setHair(G, 'sarah', 'bob');
@@ -1708,16 +1713,16 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         const look = SS.mapWear(G, 'sarah');
         if (same(before, draw('sarah', { look }))) out.push('a change in Style does not change the map sprite');
         const poses = { stand: { pose: 'stand' }, walk: { pose: 'walk1' }, 'from behind': { pose: 'walk2', back: true }, 'turned': { pose: 'stand', flip: true }, 'front sit': { pose: 'sit', seatH: 14 }, 'back sit': { pose: 'sit', sit: 'back', seatH: 14 }, 'low sit': { pose: 'sit', seatH: 4 }, doomscrolling: { pose: 'stand', arms: 'phone' }, 'doomscrolling sitting': { pose: 'sit', seatH: 14, arms: 'phone' }, lying: { pose: 'lie' } };
-        Object.keys(poses).forEach(k => { const d = draw('sarah', Object.assign({ look, t: 1 }, poses[k])); if (!has(d, lilac)) out.push('Sarah ' + k + ' does not wear the hoodie'); if (!/back sit/.test(k) && !has(d, skirt)) out.push('Sarah ' + k + ' does not wear the skirt'); });
+        Object.keys(poses).forEach(k => { const d = draw('sarah', Object.assign({ look, t: 1 }, poses[k])); if (!near(d, lilac)) out.push('Sarah ' + k + ' does not wear the hoodie'); if (!/back sit/.test(k) && !near(d, skirt)) out.push('Sarah ' + k + ' does not wear the skirt'); });
         // the head on the pillow wears her hairstyle, without the cap; Keegan's cap and hair color show on the map
         SS.wear(G, 'keegan', 'black-cap'); const cap = SS.CLOTHES.find(c => c.id === 'black-cap').sw[0][1];
-        if (!has(draw('keegan', { look: SS.mapWear(G, 'keegan') }), cap)) out.push('Keegan\'s cap does not show on the map');
+        if (!near(draw('keegan', { look: SS.mapWear(G, 'keegan') }), cap)) out.push('Keegan\'s cap does not show on the map');
         if (has(draw('keegan', { head: 1, look: SS.mapWear(G, 'keegan', true) }), cap)) out.push('Keegan wears his cap in bed');
         // Sarah seen from behind has her own hair, never Keegan's (the walk away drew his head on her before the sweep)
         if (has(draw('sarah', { pose: 'walk1', back: true, look: null }), '#4a3226') || has(draw('sarah', { pose: 'walk1', back: true, look }), '#4a3226')) out.push('Sarah from behind has Keegan\'s hair');
         // the live agents draw in the outfit (agents.js passes it), and it's kept after reopening
         G.changed(true); return { out, key: look.k };
-      });
+      }, ART_CODE);
       bad.push(...r.out);
       await page.evaluate(() => { SSG.screen = 'title'; SSG.W = null; SSG.save = null; SS.forgetBook(); });   // reopened from what's stored (a page reload drops storage in this harness)
       const kept = await page.evaluate(() => { SSG.openMode('life'); return SS.mapWear(SSG, 'sarah').k; });

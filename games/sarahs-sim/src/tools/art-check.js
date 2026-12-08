@@ -210,7 +210,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       const partsFor = (id, e) => {
         if (e.kind === 'piece' || e.kind === 'plant') return PIECE_PARTS(id);
         if (e.kind === 'cloth') return /^under-/.test(id) ? ['underlayer'] : SS.partsOf(SS.clothById(id));   // the underlayer keeps its own grey
-        if (e.kind === 'body' || e.kind === 'head') return ['skin'];
+        if (e.kind === 'body' || e.kind === 'head') return ['skin', 'hair', 'beard'];   // Keegan's chest and arm hair; a bearded head's beard
         if (e.kind === 'hair') return ['hair', 'hi'];
         if (e.kind === 'texture') return ['base', 'paint', 'main', 'light', 'stripe', 'dark', 'low', 'second', 'dot', 'floor'];
         return null;   // props, doors, windows, cats, figures, scenes: any names (drawn as delivered unless the game colors them)
@@ -219,7 +219,8 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         const e = A.list[id];
         if (!exists(id, e)) out.list.push(id + ': no ' + e.kind + ' with this id in the game');
         const ok = partsFor(id, e);
-        if (ok) Object.values(e.parts || {}).forEach(p => { if (p !== 'fixed' && ok.indexOf(p) < 0) out.list.push(id + ': part "' + p + '" is not one the game uses for it (' + ok.join(', ') + ')'); });
+        const sole = e.kind === 'cloth' && SS.artSolePart && SS.artSolePart(id, SS.clothById(id));   // one paintable part under its own name: the main part's color (pixart.js)
+        if (ok) Object.values(e.parts || {}).forEach(p => { if (p !== 'fixed' && ok.indexOf(p) < 0 && !(sole && sole[0] === p)) out.list.push(id + ': part "' + p + '" is not one the game uses for it (' + ok.join(', ') + ')'); });
         A.keys(id, e, /^(body|head|hair|cloth|pose)$/.test(e.kind) ? ['style'] : null).map(k => k.slice(id.length + 1)).forEach(v => {
           if (!A.img[id + '.' + v]) { out.list.push(id + ': ' + v + ' did not decode'); return; }
           const pm = A.img[id + '.' + v + '.parts']; if (!pm) return;
@@ -264,13 +265,16 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
           if (d.only && d.only !== who) return;
           if (who === 'keegan' && SS.herOnly && SS.herOnly(d)) return;   // Sarah's pieces are never on Keegan (Keegan, Dec 7; #465)
           if (SS.CODE_EXTRAS.indexOf(d.slot) >= 0) return;   // glasses, sunglasses, hoops and the claw clip are code extras (step 12)
+          // a piece held back on purpose (SS.ART_PEOPLE_WAIT: its picture needs a fix from the art thread) is noted, not a fault:
+          // wearing it draws that person in code until it comes back
+          if (!A.has(d.id, who + '.style.front') && (SS.ART_PEOPLE_WAIT || []).indexOf(d.id) >= 0 && window.SS_ART && SS_ART.list[d.id]) { out.info.push(who + ': ' + d.id + ' is held back (SS.ART_PEOPLE_WAIT), so wearing it draws ' + who + ' in code'); return; }
           if (!A.has(d.id, who + '.style.front')) out.people.push(who + ' can wear ' + d.id + ', which has no picture on that body');
         });
       });
       // a cloth picture drawn for one body is a piece only that body wears (style.js, "only")
       A.ids('cloth').forEach(id => {
         const e = A.list[id], d = SS.clothById(id); if (!d || !e.bodies) return;
-        ['sarah', 'keegan'].forEach(who => { if (e.bodies.indexOf(who) < 0 && d.only !== (who === 'sarah' ? 'keegan' : 'sarah')) out.list.push(id + ': drawn without the ' + who + ' body, but the game lets ' + who + ' wear it'); });
+        ['sarah', 'keegan'].forEach(who => { if (e.bodies.indexOf(who) < 0 && d.only !== (who === 'sarah' ? 'keegan' : 'sarah') && !(who === 'keegan' && SS.herOnly && SS.herOnly(d))) out.list.push(id + ': drawn without the ' + who + ' body, but the game lets ' + who + ' wear it'); });
       });
       out.n = A.ids().length;
       // cooking goes over whole (spec 012): say what keeps it in code
@@ -427,9 +431,49 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       if (!SS.artPairOn()) out.push('the hug and kiss pair picture is not on');
       return out;
     });
-    const off = await (async () => { const o2 = await open(''); const r = await o2.page.evaluate(() => { const c = document.createElement('canvas').getContext('2d'); return SS.artMapPose(c, 'sarah', 40, 40, { look: SS.mapWear(SSG, 'sarah'), pose: 'sit', seatH: 12 }) === null && !SS.artPairOn(); }); await o2.ctx.close(); return r; })();
-    if (!off) bad.push('the pose pictures draw with them switched off');
-    report('delivered, not switched on yet: action poses in pictures, both of them, recolored from the outfit; the hug and kiss as one picture; code when off', bad.concat(errors));
+    const off = await (async () => { const o2 = await open('?art=code'); const r = await o2.page.evaluate(() => { const c = document.createElement('canvas').getContext('2d'); return SS.artMapPose(c, 'sarah', 40, 40, { look: SS.mapWear(SSG, 'sarah'), pose: 'sit', seatH: 12 }) === null && !SS.artPairOn(); }); await o2.ctx.close(); return r; })();
+    if (!off) bad.push('the pose pictures draw with ?art=code');
+    // switched on with people (Job 1, Dec 8): the default page draws them too
+    const on = await (async () => { const o2 = await open(''); const r = await o2.page.evaluate(() => { SSG.confirm = null; SSG.openMode('sandbox'); const c = document.createElement('canvas').getContext('2d'); return SS.artMapPose(c, 'sarah', 40, 40, { look: SS.mapWear(SSG, 'sarah'), pose: 'sit', seatH: 12 }) !== null; }); await o2.ctx.close(); return r; })();
+    if (!on) bad.push('the pose pictures are not switched on');
+    report('action poses in pictures (switched on Dec 8), both of them, recolored from the outfit; the hug and kiss as one picture; code with ?art=code', bad.concat(errors));
+    await ctx.close();
+  }
+  // ---------- 4d. people switched on (Job 1, Dec 8): drawn faces, Sarah's day hair, the screens outside the home ----------
+  {
+    const { ctx, page, errors } = await open('');
+    const bad = await page.evaluate(async () => {
+      await (window.StudioArt && StudioArt.ready);
+      const G = SSG, out = []; G.confirm = null; G.openMode('sandbox');
+      if (!StudioArt.has('body-sarah', 'style.front')) return ['Sarah\'s body pictures are not switched on'];
+      // a head with its face drawn in (face: drawn) gets no code face at Style size; prints and extras still go over it
+      ['sarah', 'keegan'].forEach(who => {
+        if (!SS.artDrawnFace(who)) out.push(who + '\'s head is not marked face: drawn');
+        const keep = SS.codeFace, asked = []; SS.codeFace = function (L, o, H, f, what) { asked.push(what); return keep.apply(this, arguments); };
+        try { const o = JSON.parse(JSON.stringify(SS.outfitOf(G, who))); o.glasses = { id: 'clear-glasses', sw: 0 }; o._n = Math.random(); SS.artPersonStack(who, o, SS.lookOf(G, who), SS.hairColors(G, who), 'style', 'front', false); } finally { SS.codeFace = keep; }
+        if (asked.indexOf('face') >= 0) out.push(who + ': the code face is drawn over the drawn face');
+        if (SS.clothById('clear-glasses') && asked.indexOf('extras') < 0) out.push(who + ': the code extras (glasses) are not drawn over the picture');
+      });
+      // Sarah's day hair is her curly bob (PR #471) in a new game; she can still pick the pinned curls
+      const fresh = SS.outfitOf({ save: { style: {} }, menu: null }, 'sarah');
+      if (fresh.hair !== 'sarah-curls') out.push('a new game\'s Sarah wears ' + fresh.hair + ', not sarah-curls');
+      if (SS.styleCards(G, 'sarah', 'hair').map(c => c.hair).indexOf('pinned') < 0) out.push('pinned is gone from Sarah\'s hair list');
+      // and she draws in pictures in it, both sizes
+      const o = SS.outfitOf(G, 'sarah'), keepO = JSON.parse(JSON.stringify(o)); o.hair = 'sarah-curls';
+      if (!SS.artFigure('sarah', SS.lookOf(G, 'sarah'), o, SS.hairColors(G, 'sarah'), 0)) out.push('Sarah in sarah-curls is not a picture figure on the Style screen');
+      Object.keys(o).forEach(x => delete o[x]); Object.assign(o, keepO);
+      // the screens that drew the code figure directly: cooking (Keegan's Style picture), the street and its lot card (Sarah's
+      // map picture), the visitor chat (Sarah's Style picture)
+      const spy = (name) => { const was = SS[name], n = { hits: 0 }; SS[name] = function () { const r = was.apply(this, arguments); if (r) n.hits++; return r; }; return { n, undo: () => { SS[name] = was; } }; };
+      const st = spy('artStyleAt'), mp = spy('artMapAt');
+      try {
+        SS.openCooking(G, 4); SS.drawCooking(G, 240, G.H); if (!st.n.hits) out.push('cooking: Keegan is not his picture figure');
+        st.n.hits = 0; G.menu = null; SS.openStreet(G); SS.drawStreet(G, 240, G.H); if (!mp.n.hits) out.push('the street: Sarah is not her picture figure');
+        G.menu = null; G.knock = { who: 'dot' }; SS.letIn(G); if (G.menu && G.menu.kind === 'visit') { SS.drawVisit(G, 240, G.H); if (!st.n.hits) out.push('the visitor chat: Sarah is not her picture figure'); }
+      } catch (e) { out.push('screens: ' + e.message); } finally { st.undo(); mp.undo(); G.menu = null; }
+      return out;
+    });
+    report('people switched on (Job 1): no code face over drawn faces, Sarah\'s curly bob, cooking, the street and the visitor chat in pictures', bad.concat(errors));
     await ctx.close();
   }
   // ---------- 4c. the pose check (Dec 7): coats, patterns, hats and faces on the pose pictures ----------
@@ -454,18 +498,28 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         Object.keys(poses).forEach(k => { const a = draw(who, Object.assign({ t: 0 }, poses[k])); o.hat = { id: 'pink-cap', sw: 0 }; const b = draw(who, Object.assign({ t: 0 }, poses[k])); delete o.hat; if (a === b) out.push(who + ' ' + k + ': the hat drops in the pose'); });
         let bt = null; for (let t = 0; t < 20000 && bt === null; t += 25) if (StudioRig.blink(t, who === 'sarah' ? 3 : 7)) bt = t;
         let open = 0; for (let t = 0; t < 20000; t += 25) if (!StudioRig.blink(t, who === 'sarah' ? 3 : 7)) { open = t; break; }
-        if (bt !== null && draw(who, Object.assign({ t: open }, poses.sit)) === draw(who, Object.assign({ t: bt }, poses.sit))) out.push(who + ': the pose face has no eyes to blink');
+        // the pose pictures have their own drawn faces (studio PR #473): no code eyes go on them, so no code blink either (Job 1, Dec 8)
+        if (bt !== null && draw(who, Object.assign({ t: open }, poses.sit)) !== draw(who, Object.assign({ t: bt }, poses.sit))) out.push(who + ': a code face is still drawn on the pose picture');
         // a coat is the pose's top
         o.coat = { id: 'long-wool-coat', sw: 0 }; const D = SS.mapWear(G, who); if (SS.artPoseColors(G, who, D).top !== D.coat[1]) out.push(who + ': with a coat on, the pose top is not the coat'); delete o.coat;
         Object.keys(o).forEach(x => delete o[x]); Object.assign(o, keep);
       });
+      // Sarah in a dress or a skirt sits and kneels in the skirt picture (sarah-skirt, PR #478); the tartan pajamas keep trousers
+      { const o = SS.outfitOf(G, 'sarah'), keep = JSON.parse(JSON.stringify(o));
+        const pic = () => draw('sarah', Object.assign({ t: 0 }, poses.sit));
+        delete o.dress; o.top = { id: 'black-tee', sw: 0 }; o.bottom = { id: 'straight-jeans', sw: 0 }; const jeans = pic();
+        o.bottom = { id: 'pleated-skirt', sw: 0 }; const sk = pic(); if (!SS.artWearsSkirt(SS.mapWear(G, 'sarah'))) out.push('a skirt is not seen as a skirt');
+        delete o.top; delete o.bottom; o.dress = { id: 'wrap-dress', sw: 0 }; const dr = pic(); if (!SS.artWearsSkirt(SS.mapWear(G, 'sarah'))) out.push('a dress is not seen as a skirt');
+        o.dress = { id: 'christmas-pajamas', sw: 0 }; if (SS.artWearsSkirt(SS.mapWear(G, 'sarah'))) out.push('the Christmas pajamas (trousers) use the skirt picture');
+        if (StudioArt.has('pose-sit', 'sarah-skirt.map.front') && (sk === jeans || dr === jeans)) out.push('a skirt or a dress sits in the trousers picture');
+        Object.keys(o).forEach(x => delete o[x]); Object.assign(o, keep); }
       // the red tartan pajamas stay red (the plaid lines cover less than half)
       const o = SS.outfitOf(G, 'sarah'), keep = JSON.parse(JSON.stringify(o)); delete o.top; delete o.bottom; o.dress = { id: 'christmas-pajamas', sw: 0, pats: { set: { p: 'plaid', b: '#f3ead8' } } };
       const pj = SS.artPoseColors(G, 'sarah', SS.mapWear(G, 'sarah')); if (pj.top !== '#b8434a' || pj.bottoms !== '#b8434a') out.push('the tartan pajamas are not red in a pose: ' + pj.top);
       Object.keys(o).forEach(x => delete o[x]); Object.assign(o, keep);
       return out;
     });
-    report('the pose check (Dec 7): head points on every pose picture, the hat stays on, the face blinks, a coat and the tartan pajamas keep their colors', bad.concat(errors));
+    report('the pose check (Dec 7, Dec 8): head points on every pose picture, the hat stays on, no code face over the drawn one, skirts and dresses in the skirt picture, a coat and the tartan pajamas keep their colors', bad.concat(errors));
     await ctx.close();
   }
 
