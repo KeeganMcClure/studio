@@ -1238,6 +1238,9 @@
       return;
     }
     var d = it.piece, K = d.sw[0];
+    // people in pictures: the piece's own front picture, shrunk to the icon spot (Job 8, option B); else the code icon below
+    var pic = SS.artPieceIcon && SS.artPieceIcon(d, who, 0, G);
+    if (pic) { c.drawImage(pic.cv, x + Math.floor((26 - pic.cv.width) / 2), y + Math.floor((22 - pic.cv.height) / 2)); return; }
     var box = function (bx, by, w, h, col) { R(x + bx - 1, y + by - 1, w + 2, h + 2, INK); R(x + bx, y + by, w, h, col); };
     if (d.slot === 'top' || d.slot === 'coat') {
       var sl = d.slot === 'coat' ? (d.sleeve === 'none' ? 'none' : 'long') : SS.sleeveOf(d), long = sl === 'long', tall = (d.kind === 'coat' || d.kind === 'raincoat') ? 20 : 16;
@@ -1388,7 +1391,7 @@
       if (worn) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx + 1, sy + 1, 53, 26); c.lineWidth = 1; }
       if (m.focus && m.cur === idx) { c.strokeStyle = P.ink; c.strokeRect(sx + .5, sy + .5, 54, 27); }
       if (it.piece) {
-        it.piece.sw.slice(0, 4).forEach(function (cc, k) { R(sx + 33 + (k % 2) * 9, sy + 4 + Math.floor(k / 2) * 8, 7, 7, INK); R(sx + 34 + (k % 2) * 9, sy + 5 + Math.floor(k / 2) * 8, 5, 5, cc[1]); });
+        it.piece.sw.slice(0, 4).forEach(function (cc, k) { var pd = SS.artPieceIcon && SS.artPieceIcon(it.piece, m.who, k, G); R(sx + 33 + (k % 2) * 9, sy + 4 + Math.floor(k / 2) * 8, 7, 7, INK); R(sx + 34 + (k % 2) * 9, sy + 5 + Math.floor(k / 2) * 8, 5, 5, (pd && pd.dot) || cc[1]); });
         if (it.piece.ours) SS.heart(worn ? sx + 33 : sx + 45, sy + 19, P.roseHi);
         var pr = priceOf(G, it.piece); if (pr) { R(sx + 2, sy + 19, 22, 7, '#fff6ea'); c.fillStyle = '#ffd56b'; c.fillRect(sx + 3, sy + 20, 4, 4); txt(String(pr), sx + 9, sy + 20, P.ink, 4); }
       } else txt(it.hair ? SHORT[it.hair] : String(it.shade + 1), sx + 41, sy + 11, P.ink, 4, 'center');

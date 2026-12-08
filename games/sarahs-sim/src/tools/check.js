@@ -667,6 +667,44 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('Sarah\'s playtest (Nov 26): taps and question marks in the charger hunt, Sarah\'s bubble, quick hugs, wall pieces and walls, the safe area', bad);
   }
 
+  // ---------- 6c2. Job 8 (Dec 7 people prompt): tap areas, picture icons on Style cards, real colors on catalog dots ----------
+  {
+    const bad = [];
+    const { ctx, page, errors } = await fresh({ w: 430, h: 932, init: () => localStorage.setItem('ss.gift', '1') });
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], wait = ms => new Promise(res => setTimeout(res, ms)); G.confirm = null; G.openMode('sandbox'); G.toastT = null;
+      const sc = document.getElementById('cv').getBoundingClientRect().width / 240;
+      // every small button keeps a 32 x 32 screen px tap area: taps at its padded edges reach a button, not the room or nothing
+      const screens = { style: () => { G.menu = null; SS.openStyle(G, 'sarah'); }, catalog: () => { G.menu = null; G.tray.open = true; G.tray.tab = 'seating'; G.tray.page = 0; }, creator: () => { G.menu = null; SS.openCreator(G); G.menu.tab = 'face'; } };
+      for (const k in screens) {
+        screens[k](); await wait(250); let small = 0, lost = 0;
+        G.hits.slice().forEach(h => {
+          if (h.block || (h.w * sc >= 32 && h.h * sc >= 32)) return; small++;
+          const cx = h.x + h.w / 2, cy = h.y + h.h / 2, hx = Math.max(h.w / 2, 16 / sc - .5) - .3, hy = Math.max(h.h / 2, 16 / sc - .5) - .3;
+          [[cx - hx, cy], [cx + hx, cy], [cx, cy - hy], [cx, cy + hy]].forEach(q => { const g = SS.uiHit({ x: q[0], y: q[1] }); if (!g || g.block || g.w * g.h > 240 * G.H / 4) lost++; });
+        });
+        if (!small) out.push(k + ': no small buttons found to test');
+        if (lost) out.push(k + ': ' + lost + ' taps inside a small button\'s 32 x 32 area reach nothing');
+      }
+      if (SS.closeCreator) SS.closeCreator(G); G.menu = null;
+      // a clothing card's icon and dots, a catalog card's dots: from the picture when people and pieces are pictures, else code
+      const art = StudioArt.any(), tee = SS.clothById('plain-tee'), chair = Object.keys(SS.DEF).map(id => SS.DEF[id]).find(d => d.parts && d.parts.length && SS.artPieceReady && SS.artPieceReady(d) && !d.plant);
+      SS.artPieceIcon(tee, 'sarah', 0, G); if (chair) SS.artPieceDot(chair, 0); await wait(500);   // pictures decode when first asked for (Job 2)
+      const ic = SS.artPieceIcon(tee, 'sarah', 0, G), ic2 = SS.artPieceIcon(tee, 'sarah', 0, G);
+      if (art) {
+        if (!ic) out.push('the plain tee\'s Style card has no picture icon in picture mode');
+        else { if (ic.cv.width > 26 || ic.cv.height > 22) out.push('a picture icon is bigger than 26 x 22'); if (ic !== ic2) out.push('picture icons are not cached'); if (!/^#[0-9a-f]{6}$/.test(ic.dot || '')) out.push('a picture icon has no real color for its dot'); }
+        if (!chair) out.push('no furniture in pictures to test the catalog dots'); else if (!/^#[0-9a-f]{6}$/.test(SS.artPieceDot(chair, 0) || '')) out.push(chair.id + ': no real color for its catalog dot');
+      } else {
+        if (ic) out.push('a Style card draws a picture icon in code mode');
+        if (Object.keys(SS.DEF).some(id => SS.artPieceDot(SS.DEF[id], 0))) out.push('a catalog dot reads a picture in code mode');
+      }
+      return out;
+    });
+    bad.push(...r, ...errors); await ctx.close();
+    report('Job 8 (Dec 7 people prompt): 32 x 32 tap areas on the Style, catalog and Creator screens at 430 x 932; Style cards from the piece\'s own picture, cached; catalog dots in the picture\'s colors; code icons and dots in code mode', bad);
+  }
+
   // ---------- 6d. the memory book (spec 007, parts A and B) ----------
   {
     const bad = [];

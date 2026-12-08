@@ -187,8 +187,8 @@
       drawThumb(c, it.id, sx + 3, sy + 3, 28, 21, it.sw, it.colors, it.pats);
       if (it.def.reward) SS.rewardRibbon(c, sx + 2, sy + 1);   // a memory book reward (spec 007, part D)
       if (SS.isNew(G, it.id)) { SS.newDot(sx + 48, sy + 2); SS.seeNew(G, it.id); }   // the New things dot
-      // small dots for its color choices (bible, Decorating, Catalog tabs)
-      if (it.def.parts.length) it.def.swatches.slice(0, 4).forEach(function (s, k) { var base = s[it.def.parts[0] ? it.def.parts[0][0] : 'x'] || '#c88d5a'; R(sx + 34 + (k % 2) * 9, sy + 5 + Math.floor(k / 2) * 9, 7, 7, '#3b2430'); R(sx + 35 + (k % 2) * 9, sy + 6 + Math.floor(k / 2) * 9, 5, 5, base); });
+      // small dots for its color choices (bible, Decorating, Catalog tabs); a piece in pictures shows its picture's real colors (Job 8)
+      if (it.def.parts.length) it.def.swatches.slice(0, 4).forEach(function (s, k) { var base = (SS.artPieceDot && SS.artPieceDot(it.def, k)) || s[it.def.parts[0] ? it.def.parts[0][0] : 'x'] || '#c88d5a'; R(sx + 34 + (k % 2) * 9, sy + 5 + Math.floor(k / 2) * 9, 7, 7, '#3b2430'); R(sx + 35 + (k % 2) * 9, sy + 6 + Math.floor(k / 2) * 9, 5, 5, base); });
       if (it.season) { R(sx + 1, sy + 1, 38, 7, P.rose); txt(it.season, sx + 20, sy + 2, '#fff', 4, 'center'); }
       if (it.away) { R(sx, sy, cw, 27, 'rgba(251,238,221,.7)'); R(sx + 1, sy + 9, cw - 2, 9, P.trayEdge); txt('BACK IN', sx + cw / 2, sy + 10, P.ink, 4, 'center'); txt(it.away.replace('BACK IN ', ''), sx + cw / 2, sy + 14, P.ink, 4, 'center'); }
       if (it.stored && !G.gig) { R(sx + 33, sy + 19, 20, 7, P.sage[1]); txt('×' + it.stored, sx + 43, sy + 20, '#fff', 5, 'center'); }
