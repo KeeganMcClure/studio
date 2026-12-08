@@ -32,6 +32,7 @@ The bible wins over this spec (`studio-bible/studio.md`, Specs).
 | --- | --- |
 | Memory book | `memory-book-v1` (approved Nov 26, 2026) |
 | Note found | `memory-book-v1`, state `note` (approved Nov 26, 2026) |
+| Memory book, portrait photos | `memory-book-photos-v2`, option B (picked Dec 8, 2026) |
 
 ## Part A: Moments
 
@@ -54,10 +55,42 @@ The bible wins over this spec (`studio-bible/studio.md`, Specs).
 - **The pop:** when a moment happens, a small card slides in at the top for about 3 seconds, showing a book icon, the chapter and the caption. Tapping it opens that page. It never stops play.
 - **The snapshot:** at the moment it fires, the game saves a picture recipe, not a picture. The recipe is the area around the moment (about 8 × 6 tiles), with each piece, its colors, the people and cats in it and their pose, and the time-of-day light. The page redraws it from that recipe at small size, so it looks exactly as it did, stays crisp and keeps the save small (*Claude default*).
 
+### Portrait photos
+
+Set Dec 8, 2026 (Keegan picked "B, plus new pose drawings" from `mockups/memory-book-photos-v2`).
+
+Moments about the two of them, or about one person, show a **portrait** instead of the room shot. The people are drawn at photo size in front of a soft, blurred copy of the same room. Moments about the cats, the garden, rooms and building keep today's **room shot**.
+
+- **Same recipe:** a portrait is drawn from the snapshot recipe the moment already saves (who was there, what they wore, the room and the light), so there's no save change. Moments saved before this change redraw as portraits too.
+- **The backdrop:** the room from the recipe with the people left out, about 2.2 times closer than the room shot and centered on the moment. It's blurred by about 2 px, washed a little warm and darkened softly at the edges, like a phone's portrait photo (*Claude default*, as in the mockup).
+- **The people:** drawn 1:1 and never scaled. They stand or sit on the photo's bottom edge with a soft shadow under them, cropped by the frame when they're taller than it.
+  - **Pose pictures at photo size:** the full-size PixelLab drawings the map poses were shrunk from (`assets/pixellab/art-pending.json`, entries `<pose>@photo`, files `<pose>[.<body>].photo.front.png`). Their part maps recolor the top, bottoms, skin and hair from what each one wore that day, as the map poses do. Sarah in a dress or skirt uses the `sarah-skirt` body. Coats, patterns and hats don't show in poses, the same as on the map.
+  - **Standing portrait:** the Style-size front figures in that day's outfit, coats, patterns and hats included (`SS.artStyleAt`), cropped at about the waist. Two people stand close, with Keegan on the right.
+- **Which picture each moment uses:**
+
+| Moment | Photo |
+| --- | --- |
+| Cuddled up on the couch · A cozy night in · Winding down together | `pose-cuddle` (the pair) |
+| A kiss · Valentine's Day · New Year's Eve · Our anniversary (until its own drawing) | `pose-kiss` (the pair) |
+| Sarah calls her mom | `pose-phone`, Sarah |
+| A slow morning in bed | `pose-bed-pair` |
+| Keegan's game night | `pose-game` (Keegan) with `pose-sit` (Sarah) beside him on the left |
+| Cooking together, first time | `pose-stir`, both, Sarah on the left |
+| Christmas morning · Sarah's birthday · Keegan's birthday · A visitor brings a gift | `pose-gift`, the one opening it (the birthday person; Sarah otherwise) |
+| First note from Keegan · The note under the tree · Every note found | Standing portrait of Sarah (until her own drawing) |
+| First outfit designed · The ORANGE ROCKS tee, worn | Standing portrait of whoever wore it |
+| Halloween costumes | Standing portrait of both, in costume |
+| First visitor · Three friends made · First friend's story finished · First person made · First visit next door · A full house of visitors | Standing portrait of Sarah and up to two people from the moment |
+| Every other moment | The room shot, as today |
+
+- **Falling back:** anyone in a portrait who has no picture at that size (people still drawn in code, such as the neighbors before their pictures) means that moment keeps the room shot. With `?art=code`, every moment is a room shot.
+- **Still to draw** (bible To do, after the bug fixes and before release): photo-size drawings for Sarah reading a note and for the two of them at the anniversary dinner, and any other moment Keegan wants its own picture. Each one replaces its stand-in in the table above.
+
 **Done when:**
 
 - Each moment fires once, on its trigger, with the real date and a snapshot.
 - Each snapshot redraws the scene as it was, even after the room has changed.
+- People moments show portraits from the table in Portrait photos, the rest show room shots, and anyone without a picture falls back to the room shot.
 - The pop card shows and never blocks play.
 
 ## Part B: The book screen
@@ -152,6 +185,7 @@ Note texts are Keegan's private words to Sarah, so they never go in this public 
 - What counts as a "finished" room, and "redone" means at least 3 pieces changed.
 - Moments not reached show "???", except in Home and Garden.
 - The snapshot is saved as a recipe and redrawn when the page opens.
+- The portrait backdrop's zoom (about 2.2 times), blur (about 2 px) and warm wash.
 - One first-month note every 3 days.
 - A note moves to a similar piece if its spot is gone.
 - Notes come in both modes, and each can be found only once.
