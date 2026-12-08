@@ -5,3 +5,7 @@ Dec 7, 2026, Creator thread. No new generations: cut from Sarah's first-test tur
 Map size: free shrink of front and back (Sarah scale 40/144, 20 x 40) plus the two walk steps, same tools as the rest of people/ (folder README).
 
 Approved by Keegan Dec 7, 2026 (sheet mockups/gift-life-sim/pixellab-faces-v3.png).
+
+## Dec 8, 2026
+
+The right brow (rows 42-43, front) was taken out of this picture: the head now has both brows, and the face moved 1 px left (Keegan). Map front remade.

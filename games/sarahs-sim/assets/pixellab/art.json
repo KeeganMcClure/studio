@@ -25306,5 +25306,122 @@
       ]
     },
     "note": "Family Christmas set signature piece (spec 008 part D, Dec 8, 2026): a big family tree with homemade ornaments (popcorn-and-lights garland, felt hearts, salt-dough stars, a paper star on top) on a light grey tree skirt. Needs a catalog entry (suggest like christmas-tree: floor, w 1, d 1, h about 66, moves twinkle, anim 8). The tree looks the same from every side, so back = front. Anchor guessed like christmas-tree (13 rows above the bottom), then fine-tuned by the Developer (Dec 8): 47, so its bottom sits on the code drawing's bottom at every turn. fx: the 27 painted bulbs for the code twinkle. Skirt tints; everything else keeps its colors."
+  },
+  "pose-phone": {
+    "kind": "pose",
+    "sizes": [
+      "map"
+    ],
+    "bodies": [
+      "sarah",
+      "keegan",
+      "sarah-skirt"
+    ],
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#ff0000": "top",
+      "#00ff00": "sleeves",
+      "#0000ff": "bottoms",
+      "#ffff00": "shoes",
+      "#ff00ff": "skin",
+      "#00ffff": "hair",
+      "#000000": "fixed"
+    },
+    "note": "Pose: standing, looking down at a phone held in both hands (doomscroll, Video-call Mom). Whole figure recolored from the outfit (B with recolor); the phone is fixed, its glow stays code. Body sarah-skirt: Sarah in a dress or skirt.",
+    "approved": "2026-12-08",
+    "anchor": {
+      "front": [
+        9,
+        41
+      ]
+    },
+    "heads": {"sarah.map.front": {"head": [4, 3, 14, 12], "face": [6, 8, 12, 12]}, "keegan.map.front": {"head": [4, 1, 13, 10], "face": [5, 2, 12, 8]}, "sarah-skirt.map.front": {"head": [2, 3, 13, 12], "face": [5, 7, 11, 12]}}
+  },
+  "pose-bath": {
+    "kind": "pose",
+    "sizes": [
+      "map"
+    ],
+    "bodies": [
+      "sarah",
+      "keegan"
+    ],
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#ff0000": "top",
+      "#00ff00": "sleeves",
+      "#0000ff": "bottoms",
+      "#ffff00": "shoes",
+      "#ff00ff": "skin",
+      "#00ffff": "hair",
+      "#000000": "fixed"
+    },
+    "note": "Pose: in the bath, head and bare shoulders above the bubbles, eyes closed. Only skin and hair recolor; the bubbles are fixed. Anchor at the bottom of the bubbles: set it on the tub's water line.",
+    "approved": "2026-12-08",
+    "anchor": {
+      "front": [
+        12,
+        22
+      ]
+    },
+    "heads": {"sarah.map.front": {"head": [6, 1, 17, 14], "face": [8, 6, 16, 14]}, "keegan.map.front": {"head": [4, 1, 20, 14], "face": [4, 2, 20, 14]}}
+  },
+  "pose-cuddle": {
+    "kind": "pose",
+    "sizes": [
+      "map"
+    ],
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#ff0000": "sarah-top",
+      "#00ff00": "keegan-top",
+      "#0000ff": "sarah-bottoms",
+      "#ffff00": "keegan-bottoms",
+      "#ff00ff": "skin",
+      "#00ffff": "hair",
+      "#000000": "fixed"
+    },
+    "note": "Pose: Sarah and Keegan cuddling on the couch, one picture of the pair, front view, seated (Sarah on the left, her head on his shoulder, his arm around her). Each one's top and bottoms recolor from their outfits; shoes fixed. Anchor at the feet: the seat is the couch's.",
+    "approved": "2026-12-08",
+    "anchor": {
+      "front": [
+        14,
+        35
+      ]
+    },
+    "heads": {"map.front": {"sarah": {"head": [5, 0, 14, 11], "face": [7, 4, 13, 11]}, "keegan": {"head": [14, 1, 21, 11], "face": [14, 1, 20, 11]}}}
+  },
+  "pose-bed-pair": {
+    "kind": "pose",
+    "sizes": [
+      "map"
+    ],
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#ff0000": "sarah-top",
+      "#00ff00": "keegan-top",
+      "#0000ff": "sarah-bottoms",
+      "#ffff00": "keegan-bottoms",
+      "#ff00ff": "skin",
+      "#00ffff": "hair",
+      "#000000": "fixed"
+    },
+    "note": "Pose: Sarah and Keegan asleep side by side in bed, seen from above, holding hands (Sarah on the left). Plain sleeping. Tees recolor (sarah-top, keegan-top); pillows and the light blue blanket are fixed. Anchor at the bottom of the blanket: line it up with the bed's foot of the covers.",
+    "approved": "2026-12-08",
+    "anchor": {
+      "front": [
+        28,
+        32
+      ]
+    },
+    "heads": {"map.front": {"sarah": {"head": [11, 1, 24, 16], "face": [11, 1, 24, 16]}, "keegan": {"head": [36, 4, 45, 14], "face": [36, 4, 45, 14]}}}
   }
 }

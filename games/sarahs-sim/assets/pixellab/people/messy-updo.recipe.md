@@ -7,3 +7,7 @@ Made in the people thread ("Test PixelLab art for Sarah's Sim"), Dec 6, 2026, fr
 - Exported with the free equipment export (rotations south = front, east = side, north = back), cropped at (58, 18) from the 204 x 204 canvas, so it sits exactly on sarah-body. Stray 1-pixel outline bits outside the piece were removed.
 - Part map:  Hair part map: red = hair, green = the lightest 15 percent (highlight), black = the darkest outlines.
 - Map size: front and back shrunk offline from the Style pictures (the free shrink, as for every people layer), plus walk1 and walk2 copies made with the code walk split. See the folder README.
+
+## Dec 8, 2026 check
+
+Checked on the fixed sarah-head (holes filled) in front, side and back: the hairline covers the head with no gaps, so no redraw was needed. Stray teal/blue-grey edge pixels (left by PixelLab, they did not tint) were turned into the hair's dark shade, 0 generations. Map front/back remade from the Style pictures. Sheet: project files mockups/gift-life-sim/pixellab-sarah-head-fix-v1.png.
