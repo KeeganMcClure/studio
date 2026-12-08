@@ -250,7 +250,10 @@
   // .stage<n-1>, the state pictures a game picks between). A game's build packs the files under these same keys.
   A.keys = function (id, e, sizes) {
     var out = [], bodies = e.bodies && e.bodies.length ? e.bodies : [null], sz = e.sizes || sizes || [null];
-    A.stageViews(e).forEach(function (v) { bodies.forEach(function (b) { sz.forEach(function (s) {
+    // a size can name its own views and bodies ("photo": { "views": ["front"], "bodies": ["keegan"] }), drawn for fewer of
+    // them than the others (Sarah's Sim's photo-size poses; tools/art-files.js reads it the same way)
+    var own = function (s) { var o = s && s !== 'map' && e[s]; return o && typeof o === 'object' && !Array.isArray(o) && o.views ? o : null; };
+    sz.forEach(function (s) { var o = own(s); (o ? o.views : A.stageViews(e)).forEach(function (v) { (o && o.bodies ? o.bodies : bodies).forEach(function (b) {
       var mid = (b ? b + '.' : '') + (s && v.indexOf(s + '.') !== 0 ? s + '.' : '') + v;
       if (e.frames) for (var i = 0; i < e.frames; i++) out.push(id + '.' + mid + '.f' + i); else out.push(id + '.' + mid);
     }); }); });

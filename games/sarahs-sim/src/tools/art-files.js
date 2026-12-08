@@ -4,6 +4,7 @@
 //   bodies    clothes drawn per body: <id>.<body>.style.<view>.png, key <id>.<body>.style.<view>
 //   people    body, head, hair and cloth pictures carry their size in the file name: <id>.style.<view>.png ("sizes" can list
 //             others, such as map); the key is <id>.style.<view>
+//   <size>    a size listed in "sizes" can name its own views and bodies ("photo": { "views": [...], "bodies": [...] })
 //   map       the map-size pictures and walk steps of a person layer: "map": { "views": ["front", "front.walk1", ...] } gives
 //             <id>.<body>.map.<view>.png, key <id>.<body>.map.<view>
 //   states    a piece that changes: "states": ["open"] gives <id>.<view>.open.png beside each view's plain picture
@@ -49,7 +50,10 @@ function artFiles(id, e) {
   // states (a piece that changes: "states": ["open"] adds <id>.<view>.open.png beside the plain <id>.<view>.png, for each view)
   const states = PEOPLE.indexOf(e.kind) < 0 && e.states ? e.states : [];
   const views = [].concat(...(e.views || []).map(v => typeof e.stages === 'number' ? Array.from({ length: e.stages }, (_, i) => v + '.stage' + i) : [v].concat(/\./.test(v) ? [] : states.map(s => v + '.' + s))));
-  views.forEach(v => bodies.forEach(b => sizes.forEach(s => {
+  // a size can carry its own views and bodies ("photo": { "views": ["front"], "bodies": ["keegan"] }: the memory book's
+  // photo-size poses, spec 007 part A, Portrait photos), drawn for fewer of them than the map size
+  const own = s => s && s !== 'map' && e[s] && typeof e[s] === 'object' && !Array.isArray(e[s]) && e[s].views ? e[s] : null;
+  sizes.forEach(s => (own(s) ? own(s).views : views).forEach(v => (own(s) && own(s).bodies ? own(s).bodies : bodies).forEach(b => {
     const mid = (b ? b + '.' : '') + (s && v.indexOf(s + '.') !== 0 ? s + '.' : '') + v;
     const frames = e.frames ? Array.from({ length: e.frames }, (_, i) => '.f' + i) : [''];
     frames.forEach(f => out.push({ key: id + '.' + mid + f, file: fid + '.' + mid + f + '.png', parts: fid + '.' + mid + f + '.parts.png', view: v }));

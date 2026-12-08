@@ -3863,6 +3863,59 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     await s.ctx.close();
   }
 
+  // ---------- 6at. memory book portraits (spec 007 part A, Portrait photos; Dev prompt Dec 8, memory book portraits) ----------
+  // With pictures, moments about the two of them or one person are portraits: the people at photo size over a blurred copy of
+  // the room (here: not the room shot SS.drawRecipe draws from the same recipe). Cat and room moments stay room shots; Sarah in
+  // a skirt calls her mom in the skirt picture; Keegan's pictures never take her clothes. With ?art=code, every snapshot is the
+  // room shot. A save from before the change (test-saves/v3-dec7-build.json) opens and its cuddle page is a portrait
+  {
+    const bad = [];
+    const { ctx, page, errors } = await fresh({ w: 430, h: 932, init: () => localStorage.setItem('ss.gift', '1') });
+    const r = await page.evaluate(async (artCode) => {
+      const G = SSG, out = []; G.confirm = null; SS.setClock(14, 0); G.openMode('life'); SS.stopSarahIdle(G); G.toastT = null; G.kday = null; G.pop = null;
+      const row = SS.realPeople().find(p => p.art && !p.members && !p.kid && SS.VISITORS['rp-' + p.id] && !SS.artRowMissing(p.art, 0, true));
+      const people = ['cuddle', 'kiss', 'video-call', 'slow-morning', 'game-night', 'cook-first', 'outfit', 'visitor'], rooms = ['louie-nap', 'room-finished'];
+      people.concat(rooms).forEach(id => SS.moment(G, id, null, id === 'outfit' ? ['sarah'] : id === 'visitor' && row ? ['rp-' + row.id] : null));
+      await StudioArt.loadAll();
+      const W = 150, H = 104, isRoom = id => { const e = SS.book().moments[id], a = SS.snapshot(id, W, H), b = SS.drawRecipe(e.snap, W, H, SS.look(new Date(e.date), e.mode), 'snap:' + id); return a.toDataURL() === b.toDataURL(); };
+      // the portrait's middle third: no pixel of the room shot's dark surround, whatever the room
+      const darkMiddle = id => { const d = SS.snapshot(id, W, H).getContext('2d').getImageData(W / 3, H / 3, W / 3, H / 3).data; for (let i = 0; i < d.length; i += 4) if (d[i] === 0x2a && d[i + 1] === 0x1b && d[i + 2] === 0x24) return true; return false; };
+      people.forEach(id => { if (artCode) { if (!isRoom(id)) out.push(id + ': not the room shot with ?art=code'); } else if (isRoom(id) || darkMiddle(id)) out.push(id + ': a room shot, not a portrait'); });
+      rooms.forEach(id => { if (!isRoom(id)) out.push(id + ': should stay a room shot'); });
+      if (!artCode && !row) out.push('no placeholder real person with pictures to visit (the visitor portrait shows Sarah alone)');
+      if (!artCode) {
+        // Sarah in a dress: her skirt picture; Keegan in pictures never in her clothes; game night's controller is his alone
+        const o = SS.outfitOf(G, 'sarah'); o.dress = { id: 'burgundy-mini', sw: 0 }; delete o.top; delete o.bottom; G.changed(true);
+        const ph = SS.artPhotoPose('pose-phone', 'sarah', SS.mapWear(G, 'sarah')); if (!ph || ph.view !== 'sarah-skirt.photo.front') out.push('in a dress, the phone portrait is ' + (ph && ph.view) + ', not her skirt picture');
+        const e = SS.book().moments['video-call']; e.snap.agents.forEach(a => { if (a.who === 'sarah') a.wear = JSON.parse(JSON.stringify(SS.mapWear(G, 'sarah'))); }); SS.forgetBook();
+        const saved = JSON.parse(localStorage.getItem(SS.PRE + 'book')); saved.moments['video-call'] = e; localStorage.setItem(SS.PRE + 'book', JSON.stringify(saved)); SS.forgetBook();
+        if (isRoom('video-call')) out.push('a skirt-day phone call is not a portrait');
+        if (SS.wear(G, 'keegan', 'burgundy-mini') !== false) out.push('Keegan can put on her dress');
+        ['pose-phone', 'pose-gift', 'pose-stir', 'pose-sit', 'pose-game'].forEach(id => { const k = SS.artPhotoPose(id, 'keegan', SS.mapWear(G, 'keegan')); if (!k || k.view !== 'keegan.photo.front') out.push(id + ': Keegan\'s photo picture is ' + (k && k.view)); });
+        if (SS.artPhotoPose('pose-game', 'sarah', SS.mapWear(G, 'sarah'))) out.push('Sarah is given the game night controller picture');
+      }
+      return out;
+    }, ART_CODE);
+    bad.push(...r);
+    // the screenshot: "The two of us" page with the cuddle portrait
+    if (!ART_CODE) { await page.evaluate(() => { SSG.pop = null; SS.openBook(SSG, 'us', Math.floor(SS.momentsIn('us').findIndex(m => m.id === 'cuddle') / 2)); }); await page.waitForTimeout(400); await page.screenshot({ path: path.join(DIST, 'screen-memory-book-portrait-430x932.png') }); }
+    bad.push(...errors); await ctx.close();
+    // an old save's cuddle page
+    {
+      const obj = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'test-saves', 'v3-dec7-build.json'), 'utf8'));
+      const s = await fresh({ w: 430, h: 932 });
+      await s.page.evaluate(o => { localStorage.clear(); Object.keys(o.keys).forEach(k => localStorage.setItem(SS.PRE + k, o.keys[k])); }, obj); await reload(s.page);
+      const q = await s.page.evaluate(async (artCode) => {
+        const G = SSG; G.confirm = null; G.openMode('life'); await StudioArt.loadAll();
+        const e = SS.book().moments.cuddle; if (!e) return 'the old save has no cuddle page';
+        const a = SS.snapshot('cuddle', 150, 104).toDataURL(), b = SS.drawRecipe(e.snap, 150, 104, SS.look(new Date(e.date), e.mode), 'snap:cuddle').toDataURL();
+        return artCode ? (a === b ? '' : 'the old save\'s cuddle page is not the room shot with ?art=code') : (a !== b ? '' : 'the old save\'s cuddle page is still a room shot');
+      }, ART_CODE);
+      if (q) bad.push(q); s.errors.forEach(x => bad.push('old save: ' + x)); await s.ctx.close();
+    }
+    report('memory book portraits (Dec 8): people moments are portraits from their pose pictures or Style figures over the blurred room' + (ART_CODE ? ' (room shots with ?art=code)' : '') + ', cat and room moments stay room shots, her skirt picture, Keegan never in her clothes, an old save\'s cuddle page', bad);
+  }
+
   // ---------- 6ao. every memory book moment can be earned (bug round Job 4, Dec 8) ----------
   // each moment id in book.js has an SS.moment call (or a date's fire, a garden moment, a dish's 'dish-' + id) that names it;
   // only Winding down together may wait (for its pieces' pictures), and then it is out of its chapter's count. Ralph leaves the

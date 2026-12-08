@@ -426,7 +426,7 @@
     var pool = C.pool.slice(), lines = [];
     for (var i = 0; i < 2; i++) lines.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
     lines.push(k === 'dot' ? 'Thank you for dropping by, dear. Come again soon.' : 'Thanks for dropping by! Come again soon.');
-    SS.moment(G, 'visit-neighbor');
+    SS.moment(G, 'visit-neighbor', null, [k]);
     var back = G.menu;
     G.menu = { kind: 'visit', who: k, lines: SS.wrapChat(lines, 210), i: 0, story: false, cur: 0, hi: true, back: back };
   };
