@@ -1,1 +1,300 @@
-{}
+{
+  "pose-game@photo": {
+    "kind": "pose",
+    "sizes": [
+      "photo"
+    ],
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#ff0000": "top",
+      "#00ff00": "sleeves",
+      "#0000ff": "bottoms",
+      "#ffff00": "shoes",
+      "#ff00ff": "skin",
+      "#00ffff": "hair",
+      "#000000": "fixed"
+    },
+    "note": "Photo size for memory book portraits (spec 007, part A, Portrait photos): the full-size PixelLab drawing this pose's map picture was shrunk from, kept 1:1. Merge into the art.json entry for pose-game: add \"photo\" to sizes, plus these anchors (and bodies). Never drawn on the map.",
+    "approved": "2026-12-08",
+    "recipe": "pose-photo",
+    "anchor": {
+      "keegan.photo.front": [
+        20,
+        80
+      ]
+    },
+    "bodies": [
+      "keegan"
+    ]
+  },
+  "pose-gift@photo": {
+    "kind": "pose",
+    "sizes": [
+      "photo"
+    ],
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#ff0000": "top",
+      "#00ff00": "sleeves",
+      "#0000ff": "bottoms",
+      "#ffff00": "shoes",
+      "#ff00ff": "skin",
+      "#00ffff": "hair",
+      "#000000": "fixed"
+    },
+    "note": "Photo size for memory book portraits (spec 007, part A, Portrait photos): the full-size PixelLab drawing this pose's map picture was shrunk from, kept 1:1. Merge into the art.json entry for pose-gift: add \"photo\" to sizes, plus these anchors (and bodies). Never drawn on the map.",
+    "approved": "2026-12-08",
+    "recipe": "pose-photo",
+    "anchor": {
+      "keegan.photo.front": [
+        17,
+        85
+      ],
+      "sarah-skirt.photo.front": [
+        12,
+        70
+      ],
+      "sarah.photo.front": [
+        17,
+        73
+      ]
+    },
+    "bodies": [
+      "keegan",
+      "sarah",
+      "sarah-skirt"
+    ]
+  },
+  "pose-phone@photo": {
+    "kind": "pose",
+    "sizes": [
+      "photo"
+    ],
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#ff0000": "top",
+      "#00ff00": "sleeves",
+      "#0000ff": "bottoms",
+      "#ffff00": "shoes",
+      "#ff00ff": "skin",
+      "#00ffff": "hair",
+      "#000000": "fixed"
+    },
+    "note": "Photo size for memory book portraits (spec 007, part A, Portrait photos): the full-size PixelLab drawing this pose's map picture was shrunk from, kept 1:1. Merge into the art.json entry for pose-phone: add \"photo\" to sizes, plus these anchors (and bodies). Never drawn on the map.",
+    "approved": "2026-12-08",
+    "recipe": "pose-photo",
+    "anchor": {
+      "keegan.photo.front": [
+        17,
+        84
+      ],
+      "sarah-skirt.photo.front": [
+        12,
+        77
+      ],
+      "sarah.photo.front": [
+        12,
+        77
+      ]
+    },
+    "bodies": [
+      "keegan",
+      "sarah",
+      "sarah-skirt"
+    ]
+  },
+  "pose-sit@photo": {
+    "kind": "pose",
+    "sizes": [
+      "photo"
+    ],
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#ff0000": "top",
+      "#00ff00": "sleeves",
+      "#0000ff": "bottoms",
+      "#ffff00": "shoes",
+      "#ff00ff": "skin",
+      "#00ffff": "hair",
+      "#000000": "fixed"
+    },
+    "note": "Photo size for memory book portraits (spec 007, part A, Portrait photos): the full-size PixelLab drawing this pose's map picture was shrunk from, kept 1:1. Merge into the art.json entry for pose-sit: add \"photo\" to sizes, plus these anchors (and bodies). Never drawn on the map.",
+    "approved": "2026-12-08",
+    "recipe": "pose-photo",
+    "anchor": {
+      "keegan.photo.front": [
+        18,
+        76
+      ],
+      "sarah-skirt.photo.front": [
+        12,
+        68
+      ],
+      "sarah.photo.front": [
+        11,
+        69
+      ]
+    },
+    "bodies": [
+      "keegan",
+      "sarah",
+      "sarah-skirt"
+    ]
+  },
+  "pose-stir@photo": {
+    "kind": "pose",
+    "sizes": [
+      "photo"
+    ],
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#ff0000": "top",
+      "#00ff00": "sleeves",
+      "#0000ff": "bottoms",
+      "#ffff00": "shoes",
+      "#ff00ff": "skin",
+      "#00ffff": "hair",
+      "#000000": "fixed"
+    },
+    "note": "Photo size for memory book portraits (spec 007, part A, Portrait photos): the full-size PixelLab drawing this pose's map picture was shrunk from, kept 1:1. Merge into the art.json entry for pose-stir: add \"photo\" to sizes, plus these anchors (and bodies). Never drawn on the map.",
+    "approved": "2026-12-08",
+    "recipe": "pose-photo",
+    "anchor": {
+      "keegan.photo.front": [
+        18,
+        82
+      ],
+      "sarah-skirt.photo.front": [
+        15,
+        77
+      ],
+      "sarah.photo.front": [
+        14,
+        75
+      ]
+    },
+    "bodies": [
+      "keegan",
+      "sarah",
+      "sarah-skirt"
+    ]
+  },
+  "pose-bed-pair@photo": {
+    "kind": "pose",
+    "sizes": [
+      "photo"
+    ],
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#ff0000": "sarah-top",
+      "#00ff00": "keegan-top",
+      "#0000ff": "sarah-bottoms",
+      "#ffff00": "keegan-bottoms",
+      "#ff00ff": "skin",
+      "#00ffff": "hair",
+      "#000000": "fixed"
+    },
+    "note": "Photo size for memory book portraits (spec 007, part A, Portrait photos): the full-size PixelLab drawing this pose's map picture was shrunk from, kept 1:1. Merge into the art.json entry for pose-bed-pair: add \"photo\" to sizes, plus these anchors (and bodies). Never drawn on the map. Seen from above: blanket and pillows fixed; the anchor is the bed's bottom middle.",
+    "approved": "2026-12-08",
+    "recipe": "pose-photo",
+    "anchor": {
+      "photo.front": [
+        74,
+        88
+      ]
+    }
+  },
+  "pose-cuddle@photo": {
+    "kind": "pose",
+    "sizes": [
+      "photo"
+    ],
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#ff0000": "sarah-top",
+      "#00ff00": "keegan-top",
+      "#0000ff": "sarah-bottoms",
+      "#ffff00": "keegan-bottoms",
+      "#ff00ff": "skin",
+      "#00ffff": "hair",
+      "#000000": "fixed"
+    },
+    "note": "Photo size for memory book portraits (spec 007, part A, Portrait photos): the full-size PixelLab drawing this pose's map picture was shrunk from, kept 1:1. Merge into the art.json entry for pose-cuddle: add \"photo\" to sizes, plus these anchors (and bodies). Never drawn on the map.",
+    "approved": "2026-12-08",
+    "recipe": "pose-photo",
+    "anchor": {
+      "photo.front": [
+        34,
+        88
+      ]
+    }
+  },
+  "pose-hug@photo": {
+    "kind": "pose",
+    "sizes": [
+      "photo"
+    ],
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#ff0000": "sarah-top",
+      "#00ff00": "keegan-top",
+      "#0000ff": "sarah-bottoms",
+      "#ffff00": "keegan-bottoms",
+      "#ff00ff": "skin",
+      "#00ffff": "hair",
+      "#000000": "fixed"
+    },
+    "note": "Photo size for memory book portraits (spec 007, part A, Portrait photos): the full-size PixelLab drawing this pose's map picture was shrunk from, kept 1:1. Merge into the art.json entry for pose-hug: add \"photo\" to sizes, plus these anchors (and bodies). Never drawn on the map.",
+    "approved": "2026-12-08",
+    "recipe": "pose-photo",
+    "anchor": {
+      "photo.front": [
+        21,
+        79
+      ]
+    }
+  },
+  "pose-kiss@photo": {
+    "kind": "pose",
+    "sizes": [
+      "photo"
+    ],
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#ff0000": "sarah-top",
+      "#00ff00": "keegan-top",
+      "#0000ff": "sarah-bottoms",
+      "#ffff00": "keegan-bottoms",
+      "#ff00ff": "skin",
+      "#00ffff": "hair",
+      "#000000": "fixed"
+    },
+    "note": "Photo size for memory book portraits (spec 007, part A, Portrait photos): the full-size PixelLab drawing this pose's map picture was shrunk from, kept 1:1. Merge into the art.json entry for pose-kiss: add \"photo\" to sizes, plus these anchors (and bodies). Never drawn on the map.",
+    "approved": "2026-12-08",
+    "recipe": "pose-photo",
+    "anchor": {
+      "photo.front": [
+        23,
+        78
+      ]
+    }
+  }
+}
