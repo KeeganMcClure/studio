@@ -9,6 +9,7 @@ What the Developer has built, newest first. The Designer reads this before every
 - **Keegan's report (phone screenshots):** in Style, Sarah's sixth hairstyle card read "undefined".
 - **Cause:** the messy updo (Clothing list 79, Dec 6) had a full name but no short name for its card.
 - **Fix:** its card now says UPDO.
+- **Three more found by the new check:** the three photo hairstyles for real people (low ponytail, wavy shoulder, wavy swept back) had no short names either. Their cards now say LOW PONY, SHOULDER and SWEPT.
 - **Check:** the outfits test now checks that every hairstyle has a short name for its card.
 
 ### What's left: Sarah's other hairstyles don't fit her picture head (sent to the Designer)
