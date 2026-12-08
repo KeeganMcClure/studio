@@ -2817,7 +2817,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       Math.random = () => .9; SS.forceKnock(G, key);
       if (G.knock.who !== key || JSON.stringify(G.knock.faces) !== JSON.stringify(mem)) out.push('the group does not knock as one with every face: ' + JSON.stringify(G.knock));
       Math.random = () => .3; SS.forceKnock(G, key);
-      if (G.knock.faces.indexOf(kkey) < 0 || G.knock.faces.length !== mem.length + 1) out.push('the kid does not tag along with its group: ' + JSON.stringify(G.knock.faces));
+      if (G.knock.faces.indexOf(kkey) < 0 || G.knock.faces.length !== mem.length + SS.kidsFor(key).length) out.push('the kid does not tag along with its group: ' + JSON.stringify(G.knock.faces));
       await frame();
       if (SS.extraVisitors(G).some(k => k === kkey || mem.indexOf(k) >= 0)) out.push('a group\'s grown-up or kid drops by on their own');
       Math.random = () => .3; SS.forceKnock(G, 'rp-' + rows[0].id); if (G.knock.faces.indexOf(kkey) >= 0) out.push('the kid comes with someone outside its groups');

@@ -20,6 +20,8 @@
     body: { key: 'build', shapes: ['slim', 'broad', 'curvy', 'sturdy'], names: ['SLIM', 'BROAD', 'CURVY', 'STURDY'] },
     skin: { key: null, shapes: [], color: 'skin', colors: function () { return SS.SKINS.map(function (c) { return c[1]; }); } }
   };
+  // the hairstyles offered depend on the person being made: kid hair for kids, two more for grown-ups (style.js, madeHairFor)
+  if (SS.madeHairFor) Object.defineProperty(LISTS.hair, 'shapes', { get: function () { var m = SS.G && SS.G.menu; return SS.madeHairFor(m && m.kind === 'creator' && m.p ? m.p.look : null); } });
   // Random picks from sets that go together: a skin tone with hair shades, eye colors and lip colors that suit it
   var SETS = [
     { skin: [0, 1, 2], shade: [7, 8, 9, 10, 4, 5], eye: [0, 6, 7, 4, 5], lip: [0, 2, 4, 8] },
@@ -209,6 +211,8 @@
     else if (key === 'freckles') L.freckles = !!val;
     else if (key.indexOf('sw.') === 0) (L.switches = L.switches || {})[key.slice(3)] = !!val;
     else (L.tune = L.tune || {})[key] = Math.max(-3, Math.min(3, val));
+    // a hairstyle that doesn't fit the new age or gender (kid hair on a grown-up, say) becomes the style it's drawn from
+    if ((key === 'age' || key === 'gender') && SS.madeHairFor && SS.madeHairFor(L).indexOf(m.p.outfit.hair) < 0 && SS.HAIR_BASE[m.p.outfit.hair]) m.p.outfit.hair = SS.HAIR_BASE[m.p.outfit.hair];
     m.happy = performance.now();
   };
   SS.creatorExtra = function (G, fn) { var m = G.menu; remember(m); m.p.look.extras = m.p.look.extras || {}; fn(m.p.look.extras); m.happy = performance.now(); };

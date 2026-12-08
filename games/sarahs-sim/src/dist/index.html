@@ -1416,8 +1416,15 @@ window.SS_PRIVATE = {
       outfit: { hair: 'straight', shade: 2, top: { id: 'plain-tee', sw: 1 }, bottom: { id: 'straight-jeans', sw: 0 } }, pool: ['A placeholder line from grown-up A.', 'Another line from grown-up A.'] },
     { id: 'grown-up-b', name: 'Grown-up B', rel: 'A placeholder grown-up', look: { face: 'square', eyes: 'almond', eye: 1, nose: 'button', lips: 'smile', lip: 0, build: 'sturdy', skin: 7, gender: 'man' },
       outfit: { hair: 'crop', shade: 0, top: { id: 'plain-tee', sw: 2 }, bottom: { id: 'straight-jeans', sw: 1 } }, pool: ['A placeholder line from grown-up B.', 'Another line from grown-up B.'] },
-    { id: 'little-one', name: 'Little one', rel: 'A placeholder kid', kid: true, groups: ['placeholder-family'], look: { face: 'round', eyes: 'round', eye: 2, nose: 'button', lips: 'smile', lip: 2, build: 'slim', skin: 6, age: 'kid' },
-      outfit: { hair: 'curls', shade: 1, top: { id: 'plain-tee', sw: 3 }, bottom: { id: 'soft-joggers', sw: 0 } }, pool: ['A placeholder kid line.'] },
+    { id: 'little-one', name: 'Little one', rel: 'A placeholder kid', kid: true, groups: ['placeholder-family'], look: { face: 'round', eyes: 'round', eye: 2, nose: 'button', lips: 'smile', lip: 2, build: 'slim', skin: 6, age: 'kid', gender: 'woman' },
+      outfit: { hair: 'kid-bob', shade: 1, top: { id: 'plain-tee', sw: 3 }, bottom: { id: 'soft-joggers', sw: 0 } }, pool: ['A placeholder kid line.'],
+      // a kid's art block can name a kid hair picture (kid-bob, kid-bowl) instead of the code cap (hair: { cap: true, tint })
+      art: { body: 'kid-g', skin: 6, head: 'head-round-kid-g', face: 'face-kid-girl', hair: { id: 'kid-bob', tint: '#3d3038' },
+        clothes: { top: { id: 'kid-tee', sw: 0 }, bottom: { id: 'kid-jeans', sw: 0 }, shoes: { id: 'kid-sneakers', sw: 0 } } } },
+    { id: 'little-two', name: 'Little two', rel: 'A placeholder kid', kid: true, groups: ['placeholder-family'], look: { face: 'round', eyes: 'round', eye: 1, nose: 'button', lips: 'smile', lip: 0, build: 'slim', skin: 5, age: 'kid', gender: 'man' },
+      outfit: { hair: 'kid-bowl', shade: 3, top: { id: 'plain-tee', sw: 0 }, bottom: { id: 'soft-joggers', sw: 1 } }, pool: ['Another placeholder kid line.'],
+      art: { body: 'kid-b', skin: 5, head: 'head-round-kid-b', face: 'face-kid-boy', hair: { id: 'kid-bowl', tint: '#5a3b2b' },
+        clothes: { top: { id: 'kid-tee', sw: 1 }, bottom: { id: 'kid-jeans', sw: 0 }, shoes: { id: 'kid-sneakers', sw: 0 } } } },
     { id: 'placeholder-family', name: 'The placeholders', rel: 'A placeholder family', members: ['grown-up-a', 'grown-up-b'], day: 3,
       pool: [{ who: 'grown-up-a', line: 'A placeholder group line.' }, { who: 'grown-up-b', line: 'A placeholder reply.' }, { who: 'little-one', line: 'A placeholder kid line.' }, { who: 'grown-up-a', line: 'One more placeholder line.' }],
       set: 'kitchen', thanks: 'A placeholder thank-you from the group.',
@@ -2243,7 +2250,8 @@ var SS = window.SS = window.SS || {};
   function hairOffset(id, who, size, view, gender) {
     var e = A.entry(id), on = e && e.drawnOn, body = gender || (who === 'sarah' ? 'woman' : 'man');
     // a made or real person (gender given): hair with no drawnOn was drawn on Sarah, apart from Keegan's buzz (Job 7)
-    if (!on && gender && e) on = id === 'buzz' ? 'man' : 'woman';
+    // kid hair (kid-bowl, kid-bob) was drawn on the kid heads, which stand where a kid's head is: no move (Dec 8 groups, Job 2)
+    if (!on && gender && e) { if (/^kid-/.test(id)) return [0, 0]; on = id === 'buzz' || id === 'high-tight' ? 'man' : 'woman'; }
     if (!on || on === body) return [0, 0];
     var o = (MAN_TO_WOMAN[size] || {})[String(view).split('.')[0]] || [0, 0];
     return on === 'man' ? o : [-o[0], -o[1]];
@@ -2549,8 +2557,9 @@ var SS = window.SS = window.SS || {};
   // When every layer has a Style picture for that view, they draw as a picture figure; otherwise their code look plays.
   // A face draws over the head it was drawn for (its fits field) in the face slot, instead of the code face; a back view has
   // none. At map size they stay code (the drawn features vanish when shrunk; real people only show at Style size today).
-  // Kids: there are no kid hairstyles yet, so a kid's hair is a short cap in code (hair: { cap: true, tint }): the top of
-  // their own head picture down to the brow, in the hair color, with a lighter row for shine.
+  // Kids: a kid's hair is a kid hairstyle picture (hair: { id: 'kid-bowl' or 'kid-bob', tint }; Dec 8 groups, Job 2), or a
+  // short cap in code (hair: { cap: true, tint }): the top of their own head picture down to the brow, in the hair color,
+  // with a lighter row for shine.
   var CLOTHES_ON = { sarah: 'sarah', man: 'keegan', 'man-sleeves': 'keegan' };   // the man body wears every keegan-body cloth (#444)
   function artGender(b) { return /^(sarah|.*-w|.*-g)$/.test(b) ? 'woman' : 'man'; }
   // hair that falls over the eyes on a head (Job 6 item 4: twists and Sarah's curls on the wide woman's head): that
@@ -2596,7 +2605,9 @@ var SS = window.SS = window.SS || {};
       if (ly.slot === 'hair' && hatHides(o, ly.v)) return;
       var pp = personPatterns(ly.slot, o) || {}, cols;
       if (ly.slot === 'body' || ly.slot === 'face') cols = { skin: skin };
-      else if (ly.slot === 'head') cols = { skin: skin, beard: art.beardTint || tint, hair: tint };
+      // a bearded head's beard takes the row's own beard color, or stays as drawn (a ginger beard under brown hair): never the
+      // hair color (Dec 8 groups prompt, Job 2)
+      else if (ly.slot === 'head') { cols = { skin: skin, hair: tint }; if (art.beardTint) cols.beard = art.beardTint; }
       else if (ly.slot === 'beard') cols = { hair: art.beardTint || tint, hi: art.beardTint || H[0] };
       else cols = personColors(ly.slot, o, L, H);
       var off = ly.slot === 'hair' ? hairOffset(ly.id, null, 'style', view, gender) : [0, 0];
@@ -2669,7 +2680,7 @@ var SS = window.SS = window.SS || {};
     var head = yk ? 'head-' + (shape === 'oval' ? '' : shape + '-') + yk : 'head-' + hs + '-' + gs;
     var H = SS.HAIR_SHADES[(o && o.shade) || 0] || SS.HAIR_SHADES[0], hid = o && o.hair;
     var art = { body: yk || BUILD[g][L.build || 'slim'], skin: SS.SKINS[L.skin || 0][1], head: head, face: SS.drawnFaceFits(L, L.drawnFace) ? L.drawnFace : null,
-      hair: young ? { cap: true, tint: H[1] } : hid && hid !== 'bald' ? { id: hid, tint: H[1], hi: H[0] } : {}, clothes: {} };
+      hair: young ? (SS.KID_HAIR && SS.KID_HAIR[hid] && age === 'kid' ? { id: hid, tint: H[1], hi: H[0] } : { cap: true, tint: H[1] }) : hid && hid !== 'bald' ? { id: hid, tint: H[1], hi: H[0] } : {}, clothes: {} };
     SS.WEAR_SLOTS.forEach(function (k) { if (o && o[k]) art.clothes[k] = o[k]; });
     if (X.facial && X.facial.s && g === 'man') { art.beard = 'beard-' + X.facial.s + (hs === 'oval' ? '' : '-' + hs); art.beardTint = X.facial.col || H[1]; }
     return art;
@@ -13580,13 +13591,14 @@ var SS = window.SS = window.SS || {};
   var TAB_NAMES = { hair: 'HAIR', tops: 'TOPS', bottoms: 'BOTTOMS', dresses: 'DRESSES', shoes: 'SHOES', extras: 'EXTRAS', ours: 'OURS: FROM OUR PHOTOS', holiday: 'HOLIDAY' };
   // hairstyles: Sarah's four (bible, Homes and people), Keegan's buzz cut; the Creator's full list comes with spec 003
   var SHORT = { pinned: 'PINNED', bob: 'BOB', curls: 'CURLS', pony: 'PONY', buzz: 'BUZZ', crop: 'CROP', bald: 'BALD', straight: 'LONG', afro: 'AFRO', braids: 'BRAIDS', bun: 'BUN', locs: 'LOCS',
-    pixie: 'PIXIE', shag: 'SHAG', 'sarah-curls': 'BOB BUN', wavybob: 'WAVY', sidepart: 'PART', curlytop: 'CURLY', twists: 'TWISTS', spacebuns: 'BUNS', halfup: 'HALF', topknot: 'KNOT', waves: 'WAVES', fade: 'FADE', headband: 'BAND' };
+    pixie: 'PIXIE', shag: 'SHAG', 'sarah-curls': 'BOB BUN', wavybob: 'WAVY', sidepart: 'PART', curlytop: 'CURLY', twists: 'TWISTS', spacebuns: 'BUNS', halfup: 'HALF', topknot: 'KNOT', waves: 'WAVES', fade: 'FADE', headband: 'BAND',
+    'bob-bangs': 'BANGS', 'high-tight': 'HIGH', 'kid-bob': 'KID BOB', 'kid-bowl': 'BOWL' };
   var HAIR = SS.HAIRSTYLES = { pinned: 'PINNED UP', bob: 'LOOSE BOB', curls: 'LONG CURLS', pony: 'PONYTAIL', buzz: 'BUZZ CUT', crop: 'SHORT CROP', bald: 'BALD', straight: 'LONG STRAIGHT', afro: 'AFRO', braids: 'TWO BRAIDS', bun: 'HIGH BUN', locs: 'LOCS',
     pixie: 'PIXIE CUT', shag: 'SHAG', wavybob: 'WAVY BOB', sidepart: 'SIDE PART', curlytop: 'CURLY TOP', twists: 'TWISTS', spacebuns: 'SPACE BUNS', halfup: 'HALF UP', topknot: 'TOP KNOT', waves: 'LONG WAVES', fade: 'FADE', headband: 'CURLS AND BAND',
     'messy-updo': 'MESSY UPDO', 'sarah-curls': 'CURLY BOB',
     // three from Keegan's photos for real people (Job 5, Dec 8): not among the Creator's 24, drawn in code on a close shape
     'blonde-low-ponytail': 'LOW PONYTAIL', 'dark-wavy-shoulder': 'WAVY SHOULDER', 'dark-wavy-swept': 'WAVY SWEPT BACK',
-    // four more for real people (PR #488, Dec 8; Job 6): the same rule, never in the Creator
+    // four more for real people (PR #488, Dec 8; Job 6), and in the Creator since Dec 8 for the ages they fit (madeHairFor)
     'bob-bangs': 'BOB WITH BANGS', 'high-tight': 'HIGH AND TIGHT', 'kid-bob': 'KID BOB', 'kid-bowl': 'BOWL CUT' };
   var PHOTO_HAIR = ['blonde-low-ponytail', 'dark-wavy-shoulder', 'dark-wavy-swept', 'bob-bangs', 'high-tight', 'kid-bob', 'kid-bowl'];   // a ♥ style from Sarah's photos (bible, Clothing list 79): hers only, not one of the Creator's 24
   // the rest of the 24 hairstyles (spec 003 build order step 2) are drawn on the shape of one of the first twelve, then their own
@@ -13597,7 +13609,21 @@ var SS = window.SS = window.SS || {};
   // sarah-curls: her own curly bob with a top bun from her first-test picture (studio PR #471), her day hair from Dec 7
   var HAIR_OF = { sarah: ['sarah-curls', 'pinned', 'bob', 'curls', 'pony', 'messy-updo'], keegan: ['buzz', 'crop', 'bald'], made: Object.keys(HAIR).filter(function (h) { return h !== 'messy-updo' && h !== 'sarah-curls' && PHOTO_HAIR.indexOf(h) < 0; }) };
   SS.MADE_HAIR = HAIR_OF.made;
-  function hairOf(who) { return HAIR_OF[who] || HAIR_OF.made; }
+  // four of the photo styles go in the Creator too (Keegan, Dec 6: every asset that can go in the Creator goes there; Dec 8
+  // groups prompt, Job 2): the kid bowl cut on kid boys, the kid bob on kid girls (a nonbinary kid gets both), and the bob with
+  // bangs and the high and tight on grown-ups. Each keeps its code look to fall back on (HAIR_BASE)
+  var KID_HAIR = SS.KID_HAIR = { 'kid-bowl': 'man', 'kid-bob': 'woman' }, GROWN_HAIR = ['bob-bangs', 'high-tight'];
+  SS.madeHairFor = function (look) {
+    var L = look || {}, age = L.age || 'adult', g = L.gender || 'woman', out = HAIR_OF.made.slice();
+    if (age === 'kid') Object.keys(KID_HAIR).forEach(function (h) { if (g === 'nonbinary' || KID_HAIR[h] === g) out.push(h); });
+    else if (age === 'adult' || age === 'elder') out = out.concat(GROWN_HAIR);
+    return out;
+  };
+  function hairOf(who) {
+    if (HAIR_OF[who]) return HAIR_OF[who];
+    var G = SS.G, p = G && who && SS.madePeople(G).filter(function (q) { return q.id === who; })[0];
+    return p ? SS.madeHairFor(p.look) : HAIR_OF.made;
+  }
   var GINGER = ['#f0b878', '#d9904f', '#b56a34', '#87471f'];
   // 16 natural shades (spec 003, part B), dark to light, then grey and white
   var SHADES = SS.HAIR_SHADES = [['#5e4030', '#4a3226', '#38251c', '#271912'], ['#2f2a2c', '#221e20', '#171415', '#0e0c0d'], ['#3d3038', '#2d232a', '#201920', '#150f14'], ['#6e4a36', '#5a3b2b', '#462d20', '#311f16'],
@@ -15184,6 +15210,8 @@ var SS = window.SS = window.SS || {};
     body: { key: 'build', shapes: ['slim', 'broad', 'curvy', 'sturdy'], names: ['SLIM', 'BROAD', 'CURVY', 'STURDY'] },
     skin: { key: null, shapes: [], color: 'skin', colors: function () { return SS.SKINS.map(function (c) { return c[1]; }); } }
   };
+  // the hairstyles offered depend on the person being made: kid hair for kids, two more for grown-ups (style.js, madeHairFor)
+  if (SS.madeHairFor) Object.defineProperty(LISTS.hair, 'shapes', { get: function () { var m = SS.G && SS.G.menu; return SS.madeHairFor(m && m.kind === 'creator' && m.p ? m.p.look : null); } });
   // Random picks from sets that go together: a skin tone with hair shades, eye colors and lip colors that suit it
   var SETS = [
     { skin: [0, 1, 2], shade: [7, 8, 9, 10, 4, 5], eye: [0, 6, 7, 4, 5], lip: [0, 2, 4, 8] },
@@ -15373,6 +15401,8 @@ var SS = window.SS = window.SS || {};
     else if (key === 'freckles') L.freckles = !!val;
     else if (key.indexOf('sw.') === 0) (L.switches = L.switches || {})[key.slice(3)] = !!val;
     else (L.tune = L.tune || {})[key] = Math.max(-3, Math.min(3, val));
+    // a hairstyle that doesn't fit the new age or gender (kid hair on a grown-up, say) becomes the style it's drawn from
+    if ((key === 'age' || key === 'gender') && SS.madeHairFor && SS.madeHairFor(L).indexOf(m.p.outfit.hair) < 0 && SS.HAIR_BASE[m.p.outfit.hair]) m.p.outfit.hair = SS.HAIR_BASE[m.p.outfit.hair];
     m.happy = performance.now();
   };
   SS.creatorExtra = function (G, fn) { var m = G.menu; remember(m); m.p.look.extras = m.p.look.extras || {}; fn(m.p.look.extras); m.happy = performance.now(); };

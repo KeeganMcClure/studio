@@ -269,13 +269,14 @@
   var TAB_NAMES = { hair: 'HAIR', tops: 'TOPS', bottoms: 'BOTTOMS', dresses: 'DRESSES', shoes: 'SHOES', extras: 'EXTRAS', ours: 'OURS: FROM OUR PHOTOS', holiday: 'HOLIDAY' };
   // hairstyles: Sarah's four (bible, Homes and people), Keegan's buzz cut; the Creator's full list comes with spec 003
   var SHORT = { pinned: 'PINNED', bob: 'BOB', curls: 'CURLS', pony: 'PONY', buzz: 'BUZZ', crop: 'CROP', bald: 'BALD', straight: 'LONG', afro: 'AFRO', braids: 'BRAIDS', bun: 'BUN', locs: 'LOCS',
-    pixie: 'PIXIE', shag: 'SHAG', 'sarah-curls': 'BOB BUN', wavybob: 'WAVY', sidepart: 'PART', curlytop: 'CURLY', twists: 'TWISTS', spacebuns: 'BUNS', halfup: 'HALF', topknot: 'KNOT', waves: 'WAVES', fade: 'FADE', headband: 'BAND' };
+    pixie: 'PIXIE', shag: 'SHAG', 'sarah-curls': 'BOB BUN', wavybob: 'WAVY', sidepart: 'PART', curlytop: 'CURLY', twists: 'TWISTS', spacebuns: 'BUNS', halfup: 'HALF', topknot: 'KNOT', waves: 'WAVES', fade: 'FADE', headband: 'BAND',
+    'bob-bangs': 'BANGS', 'high-tight': 'HIGH', 'kid-bob': 'KID BOB', 'kid-bowl': 'BOWL' };
   var HAIR = SS.HAIRSTYLES = { pinned: 'PINNED UP', bob: 'LOOSE BOB', curls: 'LONG CURLS', pony: 'PONYTAIL', buzz: 'BUZZ CUT', crop: 'SHORT CROP', bald: 'BALD', straight: 'LONG STRAIGHT', afro: 'AFRO', braids: 'TWO BRAIDS', bun: 'HIGH BUN', locs: 'LOCS',
     pixie: 'PIXIE CUT', shag: 'SHAG', wavybob: 'WAVY BOB', sidepart: 'SIDE PART', curlytop: 'CURLY TOP', twists: 'TWISTS', spacebuns: 'SPACE BUNS', halfup: 'HALF UP', topknot: 'TOP KNOT', waves: 'LONG WAVES', fade: 'FADE', headband: 'CURLS AND BAND',
     'messy-updo': 'MESSY UPDO', 'sarah-curls': 'CURLY BOB',
     // three from Keegan's photos for real people (Job 5, Dec 8): not among the Creator's 24, drawn in code on a close shape
     'blonde-low-ponytail': 'LOW PONYTAIL', 'dark-wavy-shoulder': 'WAVY SHOULDER', 'dark-wavy-swept': 'WAVY SWEPT BACK',
-    // four more for real people (PR #488, Dec 8; Job 6): the same rule, never in the Creator
+    // four more for real people (PR #488, Dec 8; Job 6), and in the Creator since Dec 8 for the ages they fit (madeHairFor)
     'bob-bangs': 'BOB WITH BANGS', 'high-tight': 'HIGH AND TIGHT', 'kid-bob': 'KID BOB', 'kid-bowl': 'BOWL CUT' };
   var PHOTO_HAIR = ['blonde-low-ponytail', 'dark-wavy-shoulder', 'dark-wavy-swept', 'bob-bangs', 'high-tight', 'kid-bob', 'kid-bowl'];   // a ♥ style from Sarah's photos (bible, Clothing list 79): hers only, not one of the Creator's 24
   // the rest of the 24 hairstyles (spec 003 build order step 2) are drawn on the shape of one of the first twelve, then their own
@@ -286,7 +287,21 @@
   // sarah-curls: her own curly bob with a top bun from her first-test picture (studio PR #471), her day hair from Dec 7
   var HAIR_OF = { sarah: ['sarah-curls', 'pinned', 'bob', 'curls', 'pony', 'messy-updo'], keegan: ['buzz', 'crop', 'bald'], made: Object.keys(HAIR).filter(function (h) { return h !== 'messy-updo' && h !== 'sarah-curls' && PHOTO_HAIR.indexOf(h) < 0; }) };
   SS.MADE_HAIR = HAIR_OF.made;
-  function hairOf(who) { return HAIR_OF[who] || HAIR_OF.made; }
+  // four of the photo styles go in the Creator too (Keegan, Dec 6: every asset that can go in the Creator goes there; Dec 8
+  // groups prompt, Job 2): the kid bowl cut on kid boys, the kid bob on kid girls (a nonbinary kid gets both), and the bob with
+  // bangs and the high and tight on grown-ups. Each keeps its code look to fall back on (HAIR_BASE)
+  var KID_HAIR = SS.KID_HAIR = { 'kid-bowl': 'man', 'kid-bob': 'woman' }, GROWN_HAIR = ['bob-bangs', 'high-tight'];
+  SS.madeHairFor = function (look) {
+    var L = look || {}, age = L.age || 'adult', g = L.gender || 'woman', out = HAIR_OF.made.slice();
+    if (age === 'kid') Object.keys(KID_HAIR).forEach(function (h) { if (g === 'nonbinary' || KID_HAIR[h] === g) out.push(h); });
+    else if (age === 'adult' || age === 'elder') out = out.concat(GROWN_HAIR);
+    return out;
+  };
+  function hairOf(who) {
+    if (HAIR_OF[who]) return HAIR_OF[who];
+    var G = SS.G, p = G && who && SS.madePeople(G).filter(function (q) { return q.id === who; })[0];
+    return p ? SS.madeHairFor(p.look) : HAIR_OF.made;
+  }
   var GINGER = ['#f0b878', '#d9904f', '#b56a34', '#87471f'];
   // 16 natural shades (spec 003, part B), dark to light, then grey and white
   var SHADES = SS.HAIR_SHADES = [['#5e4030', '#4a3226', '#38251c', '#271912'], ['#2f2a2c', '#221e20', '#171415', '#0e0c0d'], ['#3d3038', '#2d232a', '#201920', '#150f14'], ['#6e4a36', '#5a3b2b', '#462d20', '#311f16'],

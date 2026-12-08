@@ -518,7 +518,8 @@
   function hairOffset(id, who, size, view, gender) {
     var e = A.entry(id), on = e && e.drawnOn, body = gender || (who === 'sarah' ? 'woman' : 'man');
     // a made or real person (gender given): hair with no drawnOn was drawn on Sarah, apart from Keegan's buzz (Job 7)
-    if (!on && gender && e) on = id === 'buzz' ? 'man' : 'woman';
+    // kid hair (kid-bowl, kid-bob) was drawn on the kid heads, which stand where a kid's head is: no move (Dec 8 groups, Job 2)
+    if (!on && gender && e) { if (/^kid-/.test(id)) return [0, 0]; on = id === 'buzz' || id === 'high-tight' ? 'man' : 'woman'; }
     if (!on || on === body) return [0, 0];
     var o = (MAN_TO_WOMAN[size] || {})[String(view).split('.')[0]] || [0, 0];
     return on === 'man' ? o : [-o[0], -o[1]];
@@ -824,8 +825,9 @@
   // When every layer has a Style picture for that view, they draw as a picture figure; otherwise their code look plays.
   // A face draws over the head it was drawn for (its fits field) in the face slot, instead of the code face; a back view has
   // none. At map size they stay code (the drawn features vanish when shrunk; real people only show at Style size today).
-  // Kids: there are no kid hairstyles yet, so a kid's hair is a short cap in code (hair: { cap: true, tint }): the top of
-  // their own head picture down to the brow, in the hair color, with a lighter row for shine.
+  // Kids: a kid's hair is a kid hairstyle picture (hair: { id: 'kid-bowl' or 'kid-bob', tint }; Dec 8 groups, Job 2), or a
+  // short cap in code (hair: { cap: true, tint }): the top of their own head picture down to the brow, in the hair color,
+  // with a lighter row for shine.
   var CLOTHES_ON = { sarah: 'sarah', man: 'keegan', 'man-sleeves': 'keegan' };   // the man body wears every keegan-body cloth (#444)
   function artGender(b) { return /^(sarah|.*-w|.*-g)$/.test(b) ? 'woman' : 'man'; }
   // hair that falls over the eyes on a head (Job 6 item 4: twists and Sarah's curls on the wide woman's head): that
@@ -871,7 +873,9 @@
       if (ly.slot === 'hair' && hatHides(o, ly.v)) return;
       var pp = personPatterns(ly.slot, o) || {}, cols;
       if (ly.slot === 'body' || ly.slot === 'face') cols = { skin: skin };
-      else if (ly.slot === 'head') cols = { skin: skin, beard: art.beardTint || tint, hair: tint };
+      // a bearded head's beard takes the row's own beard color, or stays as drawn (a ginger beard under brown hair): never the
+      // hair color (Dec 8 groups prompt, Job 2)
+      else if (ly.slot === 'head') { cols = { skin: skin, hair: tint }; if (art.beardTint) cols.beard = art.beardTint; }
       else if (ly.slot === 'beard') cols = { hair: art.beardTint || tint, hi: art.beardTint || H[0] };
       else cols = personColors(ly.slot, o, L, H);
       var off = ly.slot === 'hair' ? hairOffset(ly.id, null, 'style', view, gender) : [0, 0];
@@ -944,7 +948,7 @@
     var head = yk ? 'head-' + (shape === 'oval' ? '' : shape + '-') + yk : 'head-' + hs + '-' + gs;
     var H = SS.HAIR_SHADES[(o && o.shade) || 0] || SS.HAIR_SHADES[0], hid = o && o.hair;
     var art = { body: yk || BUILD[g][L.build || 'slim'], skin: SS.SKINS[L.skin || 0][1], head: head, face: SS.drawnFaceFits(L, L.drawnFace) ? L.drawnFace : null,
-      hair: young ? { cap: true, tint: H[1] } : hid && hid !== 'bald' ? { id: hid, tint: H[1], hi: H[0] } : {}, clothes: {} };
+      hair: young ? (SS.KID_HAIR && SS.KID_HAIR[hid] && age === 'kid' ? { id: hid, tint: H[1], hi: H[0] } : { cap: true, tint: H[1] }) : hid && hid !== 'bald' ? { id: hid, tint: H[1], hi: H[0] } : {}, clothes: {} };
     SS.WEAR_SLOTS.forEach(function (k) { if (o && o[k]) art.clothes[k] = o[k]; });
     if (X.facial && X.facial.s && g === 'man') { art.beard = 'beard-' + X.facial.s + (hs === 'oval' ? '' : '-' + hs); art.beardTint = X.facial.col || H[1]; }
     return art;
