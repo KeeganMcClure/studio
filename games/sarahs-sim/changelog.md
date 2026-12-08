@@ -2,6 +2,34 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 8, 2026: The ginger beard, the four photo hairstyles in the Creator, kid hair pictures (Dev prompt Dec 8 groups, Job 2)
+
+### What was built
+
+- **Bearded heads keep their own beard.** The beard on a bearded head (`head-ginger-grin-beard` and the other three) now takes the row's own beard color, `beardTint`. With no beard color it stays as drawn. It never takes the hair color, so brown hair over the ginger beard draws both right.
+- **The four photo hairstyles are in the Creator.** Each one shows only for the people it fits:
+  - the bowl cut (`kid-bowl`) for kid boys;
+  - the kid bob (`kid-bob`) for kid girls (a nonbinary kid gets both);
+  - the bob with bangs and the high and tight for grown-ups and elders.
+  When the age or gender changes and the hairstyle no longer fits, it turns into the style it's drawn from (kid bob to loose bob, bowl cut to short crop, and so on). All four keep their code looks for code mode.
+- **Kid hair pictures.** A real kid's art block can name `kid-bowl` or `kid-bob` instead of the code cap. A made kid who picks one wears its picture too. A kid with no hair picture keeps the cap. The kid hair sits right on the kid heads, and the high and tight sits where the buzz cut does.
+- **Placeholder:** the dummy kid now wears the kid bob in pictures, and a second dummy kid wears the bowl cut. Both tag along with the dummy group.
+- **Check:** the art check's real-people test now also covers:
+  - the ginger beard with brown hair (the hair color never reaches the beard; the row's own beard color does);
+  - both kid hairs drawing on the kid's head box;
+  - the Creator offering each style to the right people;
+  - a made kid in the bowl cut drawing in pictures;
+  - the two placeholder kids.
+  The art check already knew all four ids.
+
+### What's left
+
+- Nothing for this job. No other kid hairstyle is in `art.json` yet.
+
+### Changes from the spec
+
+- None.
+
 ## Dec 8, 2026: Group visits and six more stories (Dev prompt Dec 8 groups, Job 1)
 
 ### What was built

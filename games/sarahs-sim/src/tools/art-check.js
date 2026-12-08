@@ -520,11 +520,38 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       const kid = { body: 'kid-g', skin: 8, head: 'head-round-kid-g', face: 'face-kid-girl', hair: { cap: true, tint: '#2f2a2c' }, clothes: { top: { id: 'kid-tee', sw: 0 }, bottom: { id: 'kid-jeans', sw: 0 }, shoes: { id: 'kid-sneakers', sw: 0 } } };
       const k1 = SS.artRowFigure(kid, 0), k2 = SS.artRowFigure(Object.assign({}, kid, { hair: { cap: true, tint: '#e9e5e8' } }), 0);
       if (!k1) out.push('a kid row does not draw: ' + SS.artRowMissing(kid, 0)); else if (k2 && k1.toDataURL() === k2.toDataURL()) out.push('a kid\'s hair cap does not take the hair tint');
+      // Dec 8 groups prompt, Job 2: a bearded head's beard is the row's own beard color or stays as drawn, never the hair color:
+      // a row with brown hair and the ginger beard. With no beard color, changing the hair color leaves the beard alone (the
+      // bald row: the beard is the only place the hair color could land); with one, the beard takes it
+      const gb = { body: 'man', skin: 1, head: 'head-ginger-grin-beard', hair: { tint: '#5a3b2b' }, clothes: man.clothes };
+      const g1 = SS.artRowFigure(gb, 0), g2 = SS.artRowFigure(Object.assign({}, gb, { hair: { tint: '#2f2a2c' } }), 0), g3 = SS.artRowFigure(Object.assign({}, gb, { beardTint: '#2f2a2c' }), 0);
+      if (!g1) out.push('the ginger-beard head does not draw: ' + SS.artRowMissing(gb, 0));
+      else { if (g2 && g1.toDataURL() !== g2.toDataURL()) out.push('the ginger beard takes the hair color'); if (g3 && g1.toDataURL() === g3.toDataURL()) out.push('the ginger beard does not take the row\'s own beard color'); }
+      const gh = SS.artRowFigure(Object.assign({}, gb, { hair: { id: 'crop', tint: '#5a3b2b' } }), 0), gh2 = SS.artRowFigure(Object.assign({}, gb, { hair: { id: 'crop', tint: '#2f2a2c' } }), 0);
+      if (!gh || !gh2 || gh.toDataURL() === gh2.toDataURL()) out.push('brown hair over the ginger beard does not draw in its own color');
+      // the kid hair pictures: a real kid can name kid-bowl or kid-bob instead of the cap; the hair sits on the kid's head
+      [['kid-b', 'head-round-kid-b', 'face-kid-boy', 'kid-bowl'], ['kid-g', 'head-round-kid-g', 'face-kid-girl', 'kid-bob']].forEach(q => {
+        const k0 = Object.assign({}, kid, { body: q[0], head: q[1], face: q[2], hair: {} }), kh = Object.assign({}, k0, { hair: { id: q[3], tint: '#2f2a2c' } });
+        const f0 = SS.artRowFigure(k0, 0), f1 = SS.artRowFigure(kh, 0); if (!f1) { out.push('a kid with ' + q[3] + ' does not draw: ' + SS.artRowMissing(kh, 0)); return; }
+        if (!f0) return;
+        const d0 = f0.getContext('2d').getImageData(0, 0, f0.width, f0.height).data, d1 = f1.getContext('2d').getImageData(0, 0, f1.width, f1.height).data, hb = SS.artHeadBox(q[1], 'style.front');
+        let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1; for (let i = 0; i < d1.length; i += 4) if (d0[i] !== d1[i] || d0[i + 1] !== d1[i + 1] || d0[i + 2] !== d1[i + 2] || d0[i + 3] !== d1[i + 3]) { const x = (i / 4) % f1.width, y = Math.floor(i / 4 / f1.width); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+        if (x1 < 0) out.push(q[3] + ' draws nothing on the kid');
+        else if (x0 < hb[0] - 4 || x1 > hb[2] + 4 || y0 < hb[1] - 6 || y1 > hb[3]) out.push(q[3] + ' sits off the kid\'s head: hair ' + [x0, y0, x1, y1] + ', head ' + hb);
+      });
+      // the Creator offers the four photo styles where they fit, and a made kid with kid hair draws it in pictures
+      const H = SS.madeHairFor, has = (look, h) => H(look).indexOf(h) >= 0;
+      if (!has({ age: 'kid', gender: 'man' }, 'kid-bowl') || has({ age: 'kid', gender: 'man' }, 'kid-bob') || !has({ age: 'kid', gender: 'woman' }, 'kid-bob') || has({ age: 'kid', gender: 'woman' }, 'kid-bowl')) out.push('the Creator does not offer the bowl cut to kid boys and the kid bob to kid girls');
+      if (!has({ age: 'adult' }, 'bob-bangs') || !has({ age: 'adult', gender: 'man' }, 'high-tight') || has({ age: 'kid' }, 'bob-bangs') || has({ age: 'adult' }, 'kid-bob')) out.push('the Creator does not offer the bob with bangs and the high and tight to grown-ups alone');
+      const ma = SS.madeArt({ age: 'kid', gender: 'man', face: 'round', drawnFace: 'face-kid-boy', skin: 3 }, { hair: 'kid-bowl', shade: 1, top: { id: 'kid-tee', sw: 0 } });
+      if (!ma || !ma.hair || ma.hair.id !== 'kid-bowl') out.push('a made kid with the bowl cut does not wear its picture: ' + (ma ? JSON.stringify(ma.hair) : SS.madeArtWhy));
+      // the private placeholder's kids: one with each kid hair picture
+      ['kid-bowl', 'kid-bob'].forEach(h => { const k = SS.realPeople().find(p => p.kid && p.art && p.art.hair && p.art.hair.id === h); if (!k) out.push('no placeholder kid with ' + h); else if (SS.artRowMissing(k.art, 0)) out.push('the placeholder kid with ' + h + ' can\'t draw in pictures: ' + SS.artRowMissing(k.art, 0)); });
       // with a layer missing, the code look plays
       if (SS.artRowFigure(Object.assign({}, row.art, { head: 'head-nobody' }), 0)) out.push('a row with a missing picture still draws in pictures');
       return { out, info };
     });
-    report('real people (Job 6): the example row in pictures, drawn faces on their heads, beards, the sleeves body, kids, code when a picture is missing', r.out.concat(errors));
+    report('real people (Job 6): the example row in pictures, drawn faces on their heads, beards (the ginger beard keeps its own color), the sleeves body, kids and their kid hair pictures, the four photo styles in the Creator, code when a picture is missing', r.out.concat(errors));
     await ctx.close();
   }
   // ---------- 4i. made people in pictures (Job 7, Dec 8; Keegan's stand-ins): bodies, heads, beards, faces, fitted clothes ----------
