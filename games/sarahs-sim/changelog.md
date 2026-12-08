@@ -2,6 +2,38 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 8, 2026: No more Coming soon (Dev prompt Dec 8 bug round, Job 3)
+
+### What was built
+
+- **The STYLE tab** in the bottom tray opens Style for Sarah, the same as the Guide's Style step. In the house it leaves Build first if Build is on. In the yard the yard stays under Style, so closing Style leaves her where she was in the yard.
+- **The Ours tab** no longer starts with a "Coming soon" card. The card, its toast and the code that skipped it are gone.
+- **Video-call Mom** at the desk (spec 006 part C; bible, Idle life):
+  - Sarah stands at the desk with her phone up (the phone pose from scrolling), with a call bubble showing Mom on the screen and a heart beside her. Small hearts rise next to her, and the progress bar runs about 20 seconds.
+  - It fills fun (0.3, the same as watching a show) and runs her phone battery down at the scrolling rate.
+  - A dead phone means no call: "HER PHONE IS DEAD, no calls until it's charged." If the battery dies mid-call, the call drops and says so.
+  - It fires the memory book moment "Sarah calls her mom". It's hers alone, so it starts even while Keegan is busy.
+  - The phone battery only runs in Life, so in Sandbox the call always goes through.
+- **Wind down together** is hidden from Keegan's bubble until its pieces have pictures (see What's left).
+- **The dead fallbacks are gone:**
+  - The "IS COMING SOON" toast at the end of the Start menu: every row is handled.
+  - The build tools' unused "COMES NEXT" toast and "COMES IN THE NEXT PART" hint: no tool waits any more.
+  - The bubble's SOON tag and the Coming soon toast for actions.
+- **Check (6an):**
+  - No string in the game's code says COMING SOON or COMES NEXT.
+  - In Life and Sandbox, no catalog tab, Start menu row, build tool or action bubble draws or toasts those words.
+  - The STYLE tab opens Style for Sarah in the house and in the yard, and she stays in the yard after.
+- **Check (spec 006):**
+  - Video-call Mom starts while Keegan is busy, lasts about 20 seconds, shows the phone pose and the call bubble, fills fun, runs the battery down and fires its moment.
+  - A dead phone refuses the call and says why.
+  - Wind down doesn't show.
+
+### What's left
+
+- **Wind down together** (bible, Winding down; spec 006 part D) waits for the joint, the bong and the brownie pictures. The bong waits on Keegan's photo (To do).
+  - Its button is hidden until then, and nothing is drawn in code.
+  - Its memory book moment can't be earned yet (Job 4 keeps it from holding the "Every moment" counts back).
+
 ## Dec 8, 2026: The held moving pieces draw from their pictures (Dev prompt Dec 8 bug round, Job 2)
 
 ### What was built

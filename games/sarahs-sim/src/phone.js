@@ -9,6 +9,9 @@
 (function () {
   var DRAIN = 1 / (15 * 60), CHARGE = 1 / (3 * 60);   // a full battery lasts about 15 minutes of scrolling; charging takes about 3
   SS.phoneOf = function (G) { var S = G.save; if (S.phone === undefined) S.phone = .6; return S.phone; };
+  // a dead phone: no calls (or photos) until it's charged (spec 006, Always about to die). Only in Life, where it runs down
+  SS.phoneDead = function (G) { return G.mode === 'life' && SS.phoneOf(G) <= 0; };
+  function calling(G) { return !!(G.act && G.act.started && G.act.job.act.fx === 'call'); }
   var HIDES = [
     { key: 'cushion', where: 'under a couch cushion', use: 'sofa' },
     { key: 'sheets', where: 'in the bed sheets', use: 'bed' },
@@ -43,11 +46,11 @@
     var s = G.people.sarah, S = G.save;
     SS.phoneOf(G);
     if (G.charging) { S.phone = Math.min(1, S.phone + CHARGE * dt); if (S.phone >= 1) { G.charging = false; s.bubble = { icon: 'heart', until: performance.now() + 2000 }; G.toast('PHONE CHARGED', 1600); } }
-    else if (G.idle && G.idle.phone) S.phone = Math.max(0, S.phone - DRAIN * dt);
+    else if ((G.idle && G.idle.phone) || calling(G)) S.phone = Math.max(0, S.phone - DRAIN * dt);   // scrolling, or on a call with Mom
     var low = S.phone < .2;
     // scrolling on her phone, and the low-battery despair
     // scrolling: both hands at her chest, eyes on the screen (sprites.js, the phone arms); the low-battery despair holds it up
-    s.arms = G.idle && G.idle.phone && !low ? 'phone' : null;
+    s.arms = calling(G) || (G.idle && G.idle.phone && !low) ? 'phone' : null;
     s.extra = G.idle && G.idle.phone && low ? function (c, p) {
       var x = Math.round(p[0] + (s.flip ? -6 : 3)), y = Math.round(p[1] - (s.pose === 'sit' ? 17 : 24) - 6);
       c.fillStyle = '#3b2430'; c.fillRect(x, y, 4, 6); c.fillStyle = low ? '#5a4650' : '#a9c9e8'; c.fillRect(x + 1, y + 1, 2, 4);

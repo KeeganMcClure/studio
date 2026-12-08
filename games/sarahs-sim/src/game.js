@@ -202,7 +202,6 @@
       if (d.holiday && G.mode === 'life') { if (SS.inSeason(d.holiday, now)) it.season = 'THIS SEASON'; else if (G.save.made.indexOf(d.id) < 0 && !it.stored) it.away = SS.backIn(d.holiday); }
       return it;
     });
-    if (tab === 'ours') items.unshift({ soon: true });
     if (tab === 'ypaths') items = SS.yardGroundCards().concat(items);
     // seeds and pots out of season wait, "Back in June" (spec 005, part B, Seasons; mockups/yard-v1 frame 3)
     if (G.mode === 'life') items.forEach(function (it) { var row = it.def && it.def.plant && SS.PLANTS.filter(function (q) { return q.id === it.def.plant; })[0]; if (!row) return; var s = SS.gardenSeason(); if (row.seasons.indexOf(s) < 0 && row.seasons.indexOf('all') < 0) it.away = 'BACK IN ' + { spring: 'MARCH', summer: 'JUNE', fall: 'SEPTEMBER', winter: 'DECEMBER' }[row.seasons[0]]; });
@@ -211,7 +210,6 @@
   };
   // taking a card: the piece comes up held in the middle of the view (buttons) or under the finger (a drag)
   G.takeCard = function (it, p) {
-    if (it.soon) return;
     if (it.ground) { SS.pickGround(G, it.ground); return; }
     if (it.away) { G.toast(it.away, 1600, it.def && it.def.plant ? 'Seeds go in during their own season.' : 'Holiday pieces are in the shop during their holiday\'s season.'); return; }
     var d = it.def, st = G.gig ? null : it.entry || G.save.stored.filter(function (s) { return s.id === d.id; })[0];   // a Storage card brings its own colors
@@ -405,7 +403,8 @@
     else if (r === 'camera') SS.openCamera(G);
     else if (r === 'people') SS.openPeople(G);
     else if (r === 'settings') G.menu = { kind: 'settings', cur: 0 };   // Music, Sounds and Bigger text (spec 013, part F; ui.js)   // the people in this save, and New person (spec 002 part A, spec 003 part A)
-    else G.toast(SS.MENU_ROWS[i][0] + ' IS COMING SOON', 1800, { people: 'People and Style come with outfits (spec 002).', fav: 'Favorites come in a later part.', camera: 'The camera comes in a later part.', book: 'The memory book comes in its own part.' }[r]);
+    // every Start menu row is handled above (both modes; check.js 6an picks each), so there is no
+    // Coming soon fallback any more (bug round Job 3, Dec 8)
   };
   function backup() {
     G.changed(true);
@@ -435,7 +434,7 @@
   G.openBubble = openBubble;
   G.doBubble = function (i) {
     var b = G.bubble; if (!b) return; var a = b.actions[i]; if (!a) { G.bubble = null; return; } G.bubble = null;
-    if (a.soon) { G.toast(a.name + (a.sub ? ' ' + a.sub : '') + ': COMING SOON', 1800, a.soon); return; }
+    if (a.fx === 'call' && SS.phoneDead(G)) { G.toast('HER PHONE IS DEAD', 1800, 'No calls until it\'s charged. Tap Sarah, then Charge.'); return; }   // spec 006, Always about to die
     if (a.fx === 'charge') { G.meters = null; SS.startHunt(G); return; }
     if (a.fx === 'book') { G.meters = null; SS.openBook(G); return; }
     if (a.fx === 'cook') { G.meters = null; SS.openCooking(G); return; }   // the Cooking screen (spec 006, part E)
@@ -572,7 +571,7 @@
     }
     if (G.screen !== 'home' || G.menu || G.confirm) { drag = { kind: 'none' }; return; }
     var h = uiHit(p0);
-    if (h && h.card && !h.card.soon) { G.takeCard(h.card, p); drag = { kind: 'hold', fromTray: true }; return; }
+    if (h && h.card) { G.takeCard(h.card, p); drag = { kind: 'hold', fromTray: true }; return; }
     if (h) { drag = { kind: 'none' }; return; }
     if (G.hold) { drag = { kind: 'hold' }; aimHold(p, false); return; }
     if (G.group && G.group.stage === 'box') { var gb = tileAt(p0); drag = { kind: 'groupbox', a: gb, b: gb }; G.group.box = [gb, gb]; return; }   // Move a group: the box
@@ -720,7 +719,7 @@
       if (k === 'left') T.cur = Math.max(0, T.cur - 1); if (k === 'right') T.cur = Math.min(list.length - 1, T.cur + 1);
       if (k === 'up' || k === 'down') { var TB = SS.catalogTabs(G), ti = TB.indexOf(T.tab); T.tab = TB[(ti + (k === 'down' ? 1 : TB.length - 1)) % TB.length]; T.cur = 0; }
       T.page = Math.floor(T.cur / (T.tab === 'yseeds' || T.tab === 'ypots' ? 6 : 8));
-      if (k === 'a' && list[T.cur]) { if (list[T.cur].soon) G.toast('OUR REAL THINGS', 2000, 'They come once Keegan\'s photos are drawn.'); else { G.focus = null; G.takeCard(list[T.cur]); } }
+      if (k === 'a' && list[T.cur]) { G.focus = null; G.takeCard(list[T.cur]); }
       if (k === 'b') G.focus = null;
       return;
     }
