@@ -52,7 +52,7 @@
   ]);
   SS.ART_ON = SS.ART_ON.concat([
     'bookshelf', 'cat-bed', 'cat-tree', 'desk-chair', 'double-bed', 'floating-shelf', 'herb-pots', 'kitchen-counter',
-    'nightstand', 'round-dining-table', 'side-table', 'wool-rug', 'christmas-tree', 'two-seat-sofa', 'coffee-table', 'dresser',
+    'nightstand', 'round-dining-table', 'side-table', 'wool-rug', 'christmas-tree', 'family-christmas-tree', 'two-seat-sofa', 'coffee-table', 'dresser',
     'bath-tub', 'window-seat-cushion', 'three-seat-sofa', 'framed-print', 'mirror', 'club-armchair', 'desk', 'laundry-basket',
     'cat-toy-basket', 'loveseat', 'reading-chair', 'kitchen-stool', 'floor-cushion', 'long-dining-table', 'console-table',
     'kitchen-island', 'bistro-table', 'single-bed', 'daybed', 'bunk-bed', 'low-cabinet', 'corner-counter', 'cat-beds',

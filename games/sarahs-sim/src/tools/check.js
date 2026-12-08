@@ -2797,13 +2797,17 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       const key = 'rp-' + grp.id, kkey = 'rp-' + kid.id, mem = grp.members.map(id => 'rp-' + id), V = k => SS.visitOf(G, k), rnd = Math.random;
       const real = SS.now; let T = new Date(2026, 6, 13, 12).getTime(); SS.now = () => new Date(T); const day = () => SS.now().toDateString();
       // the six sets: a signature piece first, then three recolors with their own id, name and colors, drawn as the closest piece
-      const SETS = { kitchen: 'kitchen-clock', sleepover: 'toddler-bed', 'jam-den': 'lava-lamp', pride: 'pride-flag', 'little-family': 'baby-swing', 'family-christmas': null };
+      const SETS = { kitchen: 'kitchen-clock', sleepover: 'toddler-bed', 'jam-den': 'lava-lamp', pride: 'pride-flag', 'little-family': 'baby-swing', 'family-christmas': 'family-christmas-tree' };
       Object.keys(SETS).forEach(sid => {
         const ids = SS.CATALOG.filter(d => d.set === sid).map(d => d.id), rec = ids.filter(id => SS.DEF[id].recolorOf);
         if (rec.length !== 3) out.push('the ' + sid + ' set has ' + rec.length + ' recolors, not 3');
-        if (SETS[sid] && (ids[0] !== SETS[sid] || ids.length !== 4)) out.push('the ' + sid + ' set is not its signature piece and three recolors: ' + ids);
+        if (ids[0] !== SETS[sid] || ids.length !== 4) out.push('the ' + sid + ' set is not its signature piece and three recolors: ' + ids);
         rec.forEach(id => { const d = SS.DEF[id], b = SS.DEF[d.recolorOf]; if (!b || d.name === b.name || JSON.stringify(d.swatches[0]) === JSON.stringify(b.swatches[0])) out.push(id + ' is not its own recolored row of ' + d.recolorOf); if (StudioArt.any() && StudioArt.entry(d.recolorOf) && !StudioArt.entry(id)) out.push(id + ' does not draw as ' + d.recolorOf + '\'s picture'); });
       });
+      // the family Christmas tree (Job 3): like the Christmas tree, its skirt the paintable part; a set piece, not the season's tree
+      const ft = SS.DEF['family-christmas-tree'];
+      if (!ft || ft.tab !== 'holiday' || ft.kind !== 'floor' || ft.w !== 1 || ft.d !== 1 || ft.moves !== 'twinkle' || ft.anim !== 8 || ft.holiday || ft.parts.map(q => q[0]).join() !== 'skirt') out.push('the family Christmas tree is not a twinkling holiday floor piece with a paintable skirt');
+      if (StudioArt.any()) { const e = StudioArt.entry('family-christmas-tree'); if (!e || !SS.artPieceReady(ft) && !(await StudioArt.warm(['family-christmas-tree']), SS.artPieceReady(ft))) out.push('the family Christmas tree is not in pictures'); else ['front', 'back'].forEach(v => { const L = ((e.fx[v] || [])[0] || {}).lights || []; if (L.length !== 27) out.push('the family tree\'s ' + v + ' twinkles ' + L.length + ' bulbs, not 27'); }); }
       // pacing (part D): neighbors on days 1, 2, 4 and 6; the group's story from its day (3 in the placeholder); simple visitors from day 3
       G.save.visit = {}; G.save.lifeFirst = day(); G.save.storyDay = null;
       if (SS.visitorDue(G) !== 'dot') out.push('Dot is not first on day 1: ' + SS.visitorDue(G));

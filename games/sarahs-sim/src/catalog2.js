@@ -262,6 +262,42 @@
       if (M.props()) { var g = M.box(.75, .7, .3, .3, 7, 0, '#e46f8b'); M.on(g, function (c) { var q = M.p(.9, 1.0, 0); R(c, q[0] - 1, q[1] - 8, 2, 8, '#fff1e2'); }); M.box(.05, .8, .35, .25, 6, 0, '#7fa7a0'); }
     } });
 
+  // the Family Christmas set's signature piece (spec 008 part D, Group visits and more stories; Dec 8 groups prompt, Job 3):
+  // a big family tree with homemade ornaments (a popcorn garland, felt hearts, salt-dough stars, a paper star on top) on a
+  // light grey tree skirt, the paintable part. Its picture lists its 27 bulbs for the same code twinkle as the Christmas tree.
+  // It's a set piece, not the season's tree: it unlocks with its story (stories.js, people.js) and isn't put out at Christmas
+  add({ id: 'family-christmas-tree', name: 'Family Christmas tree', tab: 'holiday', set: 'family-christmas', w: 1, d: 1, kind: 'floor', h: 66, price: 360, moves: 'twinkle', anim: 8,
+    parts: [['skirt', 'fab']], swatches: [{ skirt: '#d6d0d4' }, { skirt: '#c0674f' }, { skirt: '#fff1e2' }, { skirt: '#7fa7a0' }],
+    draw: function (M, t) {
+      M.eshadow(.5, .5, 14);
+      M.spr(.5, .5, 0, function (c, cx, base) {
+        var S = M.ramp('skirt');
+        c.fillStyle = S[1]; c.beginPath(); c.ellipse(cx, base - 2, 17, 6, 0, 0, 7); c.fill(); c.strokeStyle = INK; c.stroke();   // the skirt
+        c.fillStyle = S[0]; c.beginPath(); c.ellipse(cx - 3, base - 3, 11, 3.5, 0, Math.PI, 2 * Math.PI); c.fill();
+        R(c, cx - 2, base - 9, 4, 6, '#7a4a2e');   // the trunk
+        var b2 = base - 6;
+        [[0, 18, 17], [11, 15, 16], [22, 11, 14], [32, 7, 12]].forEach(function (tr) {
+          var yb = b2 - tr[0], hw = tr[1], hh = tr[2];
+          c.fillStyle = '#3e7046'; c.beginPath(); c.moveTo(cx, yb - hh); c.lineTo(cx + hw, yb); c.lineTo(cx - hw, yb); c.closePath(); c.fill();
+          c.fillStyle = '#5e9a5c'; c.beginPath(); c.moveTo(cx, yb - hh); c.lineTo(cx + hw * .15, yb); c.lineTo(cx - hw, yb); c.closePath(); c.fill();
+          c.strokeStyle = INK; c.beginPath(); c.moveTo(cx, yb - hh); c.lineTo(cx + hw, yb); c.lineTo(cx - hw, yb); c.closePath(); c.stroke();
+        });
+        // the popcorn garland: white dots along three swags
+        [[b2 - 4, 14], [b2 - 16, 11], [b2 - 27, 7]].forEach(function (gl) { for (var k = -gl[1]; k <= gl[1]; k += 3) R(c, cx + k, gl[0] - 3 + Math.round((k * k) / (gl[1] * gl[1]) * -3 + 3) - Math.round(k / gl[1] * 2), 1, 1, '#fff6ea'); });
+        // felt hearts and salt-dough stars
+        [[-9, -9], [8, -20], [-4, -30], [10, -6]].forEach(function (h) { var x = cx + h[0], y = b2 + h[1]; R(c, x, y, 1, 1, '#d2363c'); R(c, x + 2, y, 1, 1, '#d2363c'); R(c, x, y + 1, 3, 1, '#d2363c'); R(c, x + 1, y + 2, 1, 1, '#d2363c'); });
+        [[4, -10], [-10, -19], [5, -31], [-13, -3]].forEach(function (s) { var x = cx + s[0], y = b2 + s[1]; R(c, x, y - 1, 1, 3, '#e2c39c'); R(c, x - 1, y, 3, 1, '#e2c39c'); });
+        // the lights twinkle one in four, like the Christmas tree's
+        var cols = ['#ffd56b', '#e46f8b', '#8fd0ff', '#fff3a8'];
+        [[-13, -4], [-4, -3], [6, -2], [14, -5], [-7, -14], [2, -15], [10, -17], [-3, -24], [6, -26], [-1, -35], [-11, -10], [12, -11]].forEach(function (L, i) {
+          var on = (Math.floor(t / 2) + i) % 4 !== 0; if (on) { c.fillStyle = 'rgba(255,230,160,.35)'; c.beginPath(); c.arc(cx + L[0] + 1, b2 + L[1] + 1, 2.5, 0, 7); c.fill(); }
+          R(c, cx + L[0], b2 + L[1], 2, 2, on ? cols[i % 4] : '#5a5060');
+        });
+        // the paper star on top
+        var sy = b2 - 47; c.fillStyle = '#f3d38a'; c.beginPath(); for (var p = 0; p < 10; p++) { var r = p % 2 ? 2 : 4.5, a = -Math.PI / 2 + p * Math.PI / 5; c.lineTo(cx + Math.cos(a) * r, sy + Math.sin(a) * r); } c.closePath(); c.fill(); c.strokeStyle = '#c78f3e'; c.stroke();
+      }, [.4, 60]);
+    } });
+
   // ---------- made by Sarah in Life mode (Ours tab) ----------
   var PAINTINGS = [
     ['painting-cats', 'Painting: the cats', function (c, q) { SS.poly(c, q, '#f3d2c4'); var m = SS.lerp(SS.lerp(q[0], q[1], .5), SS.lerp(q[3], q[2], .5), .55); R(c, m[0] - 6, m[1] - 2, 5, 5, '#8d8a98'); R(c, m[0] - 5, m[1] - 4, 1, 2, '#8d8a98'); R(c, m[0] + 1, m[1] - 2, 6, 5, '#d9853f'); R(c, m[0] + 5, m[1] - 4, 1, 2, '#d9853f'); }],
