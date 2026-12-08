@@ -104,6 +104,8 @@ In build priority order. Everything is aimed at Dec 25, 2026.
 - [ ] Cat recordings (Keegan): Keegan records Louie and Ralph on his phone (2 or 3 meows, a chirp, about 10 seconds of purring each). The Designer trims the best (spec 013 part C).
 - [ ] Delivery to Sarah (Keegan, Dec 7): the Developer sets up her private copy from Saves, Delivery: the standalone page with no studio shelf, a Home Screen install, and an upload of the private build to Cloudflare Pages. Keegan makes the free Cloudflare account and keeps the address private.
 - [ ] No handheld (Keegan, Dec 8): the Developer removes the pink handheld from Sarah's Sim so the game fills her phone with sharp, even pixels, everything works by tap, and zoom settles in whole steps, from `specs/014-no-handheld.md`. Mockup `mockups/shell-off-v2`. Merges by Dec 19 so the Dec 20 to 22 test covers it.
+- [ ] Memory book portraits (Keegan, Dec 8): the Developer draws moments about people as portraits, from `specs/007-memory-book-and-notes.md` part A, Portrait photos, and `mockups/memory-book-photos-v2` (option B), with the photo-size pose pictures waiting in `art-pending.json`.
+- [ ] More portrait poses (Keegan, Dec 8: after the bug fixes, before release, so the PixelLab gens stay free for bugs): photo-size drawings of Sarah reading a note and of the two of them at the anniversary dinner, plus any other moment Keegan wants its own picture (about 15 to 25 gens).
 - [ ] Challenges mode: the challenge list, rewards and its screen mockup (built last). (Nov 25: client briefs with a twist; draft list of 14 in Play, Challenges, for Keegan's review; mockup `challenges-v1` approved Nov 26.)
 
 ### Bugs
@@ -137,6 +139,7 @@ Every screen you can see, in play order (`studio-bible/studio.md`, Screen list).
 | Neighborhood | Walk to a neighbor's home to help redo it | `specs/008-visitors-and-neighborhood.md` | `neighborhood-v1` (approved Nov 26, 2026) |
 | Memory book | Flip through moments, notes and photos | `specs/007-memory-book-and-notes.md` | `memory-book-v1` (approved Nov 26, 2026) |
 | Note found | Read a note from Keegan she found in the home | `specs/007-memory-book-and-notes.md` | `memory-book-v1`, state `note` (approved Nov 26, 2026) |
+| Memory book portraits | Moments with people shown as detailed portraits | `specs/007-memory-book-and-notes.md` | `memory-book-photos-v2`, option B (picked Dec 8, 2026) |
 | Favorites | Save and reuse whole rooms and outfits | `specs/001-home-and-decorating.md` | `favorites-v1` (approved Nov 25, 2026) |
 | Camera | Take a clean picture of a room or outfit | `specs/001-home-and-decorating.md` | `camera-v1` (approved Nov 25, 2026) |
 | Challenges | Pick a challenge and see how you did | `specs/010-challenges.md` | `challenges-v1` (approved Nov 26, 2026) |
@@ -202,6 +205,7 @@ Set Nov 25, 2026 (Keegan).
 - **Rewards in steps** (Keegan, Nov 25): each chapter unlocks its set a piece at a time in Life mode: a small piece at 3 moments, more at 6, and one big centerpiece when all 10 are done. In Sandbox, she already has everything, so the book is just for keeps.
 - **Dates:** every moment records the real date it happened, written by hand on its page (Keegan).
 - **Pictures:** each moment is a small drawn snapshot of the scene as it really looked, with her own furniture and outfits. Her camera photos can also go on any chapter's pages as extras, and they don't count toward finishing it (*Claude default*).
+  - **Portraits** (Keegan, Dec 8, 2026, `mockups/memory-book-photos-v2`): moments about the two of them or about one person show the people at the bigger, detailed size (their pose drawing, or their Style figures) in front of a soft, blurred copy of the room. Cat, garden, room and building moments keep the whole-room shot. Details in `specs/007-memory-book-and-notes.md`, part A, Portrait photos.
 - A moment happens once. Later updates can add more moments to a chapter.
 
 Moments approved by Keegan as starters (Nov 25). The reward pieces are a *Claude draft*.
