@@ -45,8 +45,8 @@
   // pieces' prop points), the furniture whose props, states and effects are all pictures now (the refitted wool rug and framed
   // print, the herb pots and cat bed, the four winter crafts among them), and cooking, which switches over whole.
   // Dinner on its plate is on too: its picture is 16 px wide to the code's 13, past the 10% rule, and Keegan OK'd it (Dec 8).
-  // Not yet: the digital piano, round chair, floor mirror and garden gnome (their part maps and pictures disagree on a few
-  // edge pixels)
+  // The digital piano, round chair, floor mirror and garden gnome wait for no more: their part maps' edge pixels were fixed
+  // (bug round Job 2, Dec 8, tools/fix-part-map.py), so they are on below with the moving pieces
   SS.ART_ON = SS.ART_ON.concat([
     'plated-meal', 'christmas-gift', 'easel', 'studio-easel', 'fridge', 'cat-bowls', 'litter-box'
   ]);
@@ -77,6 +77,11 @@
     'holiday-streamers', 'holiday-heart-wreath', 'holiday-green-balloons', 'holiday-shamrock-pot', 'holiday-tulip-pot', 'holiday-flags', 'holiday-candles', 'holiday-balloons', 'holiday-jack-o-lanterns', 'holiday-harvest-wreath',
     'stripes', 'floral', 'dots', 'gingham', 'wainscot', 'brick', 'panel', 'herringbone', 'hex', 'carpet', 'cork', 'stone',
     'door-glass', 'door-dutch', 'door-arched', 'door-french', 'door-sliding', 'window-tall', 'window-wide', 'window-bay']);
+  // the held moving pieces (bug round Job 2, Dec 8): sway, steam, tick and twinkle are picture effects now (ART_FX above), and
+  // the four pieces whose part maps were fixed. The Kitchen set's hanging planter borrows the hanging plant's picture
+  SS.ART_ON = SS.ART_ON.concat(['monstera', 'snake-plant', 'fiddle-leaf-fig', 'big-fern', 'pothos-shelf', 'hanging-plant', 'kitchen-hanging-planter',
+    'window-plants-shelf', 'cloud-mobile', 'hedge', 'stove', 'mugs', 'tea-cart', 'wall-clock', 'sun-catcher',
+    'digital-piano', 'round-chair', 'floor-mirror', 'garden-gnome']);
   // the street (spec 008 C): the five houses (delivered as home-<who>, listed as street-<who>), the trees, lamps, benches and lot fences
   SS.ART_ON = SS.ART_ON.concat(['street-priya', 'street-dot', 'street-sarah', 'street-mj', 'street-theo', 'street-tree', 'street-tree-bare', 'lamp-post', 'park-bench', 'lot-fence', 'lot-rail']);
   (function () { var L = (window.SS_ART && window.SS_ART.list) || {}; Object.keys(L).forEach(function (id) { if (/^plant-/.test(id) && L[id].stages && typeof L[id].stages === 'object') { SS.ART_ON.push(id); Object.keys(L[id].stages).forEach(function (k) { if (SS.ART_ON.indexOf(L[id].stages[k]) < 0) SS.ART_ON.push(L[id].stages[k]); }); } }); })();
@@ -270,6 +275,52 @@
       var tall = Math.max(1, Math.round(h * (.45 + .55 * Math.abs(Math.sin((k * 1.7) + t * .9))))), fx = x + (flip ? -k - 1 : k);
       for (var j = 0; j < tall; j++) { c.fillStyle = cols[Math.min(2, Math.floor(j / tall * 3))]; c.fillRect(fx, y - j - 1, 1, 1); }
     }
+  };
+  // sway (the plants, the hedge, the cloud mobile; bug round Job 2, Dec 8): the code leans the leaves 1 px side to side above
+  // the pot. Here the painted pixels in box [x, y, w, h] (picture pixels) slide sideways row by row: not at all on the fixed
+  // line (at's row: the pot's rim, the mobile's hook), most at the far edge of the box (up: its top; down: its bottom, for
+  // hanging pieces), by sin(t / slow) * amp as in the code. Pixels outside the box stay put
+  FX.sway = function (c, x, y, t, p, d, flip, f) {
+    var B = f.box, line = f.at[1], down = f.dir === 'down', s = Math.sin(t / (f.slow || 3.8)) * (f.amp || 1.2);
+    if (flip) s = -s;
+    if (!B || !c.getTransform || !c.getImageData) return;
+    var T = c.getTransform(), sx = Math.abs(T.a) || 1, sy = Math.abs(T.d) || 1, m = Math.ceil(Math.abs(f.amp || 1.2)) + 1;
+    var left = x + (flip ? -(B[0] - f.at[0]) - B[2] : B[0] - f.at[0]), top = y + B[1] - line;
+    var X = Math.round(T.e + (left - m) * sx), Y = Math.round(T.f + top * sy), W = Math.round((B[2] + m * 2) * sx), H = Math.round(B[3] * sy);
+    var cw = c.canvas.width, ch = c.canvas.height; if (X < 0) { W += X; X = 0; } if (Y < 0) { H += Y; Y = 0; } W = Math.min(W, cw - X); H = Math.min(H, ch - Y);
+    if (W <= 0 || H <= 0) return;
+    var img = c.getImageData(X, Y, W, H), a = img.data, out = new Uint8ClampedArray(a), x0 = Math.round(m * sx), x1 = W - Math.round(m * sx), far = down ? B[1] + B[3] - 1 - line : line - B[1];
+    if (far <= 0) return;
+    for (var j = 0; j < H; j++) {
+      var row = Math.floor((Y + j - T.f) / sy) - top + B[1], k = down ? (row - line) / far : (line - row) / far;
+      if (k <= 0) continue;
+      var sh = Math.round(Math.round(s * Math.min(1, k)) * sx); if (!sh) continue;
+      for (var i = x0; i < x1; i++) { var o = (j * W + i) * 4; out[o] = out[o + 1] = out[o + 2] = out[o + 3] = 0; }
+      for (i = x0; i < x1; i++) {
+        var q = (j * W + i) * 4, to = i + sh; if (!a[q + 3] || to < 0 || to >= W) continue;
+        var r = (j * W + to) * 4; out[r] = a[q]; out[r + 1] = a[q + 1]; out[r + 2] = a[q + 2]; out[r + 3] = a[q + 3];
+      }
+    }
+    img.data.set(out); c.putImageData(img, X, Y);
+  };
+  // steam (the stove, the mugs, the tea cart): the code's wisps rising from each spot, a new step each beat (two wisps, or
+  // one with one: true, as on the mugs). withProps: only while the Props switch is on (the steam comes off a prop)
+  FX.steam = function (c, x, y, t, p, d, flip, f) {
+    if (f.withProps && p && p.props === false) return;
+    var k = t % 4;
+    (f.spots || [[0, 0]]).forEach(function (S) {
+      var px = x + (flip ? -S[0] - 1 : S[0]), py = y + S[1], dir = flip ? -1 : 1;
+      c.fillStyle = 'rgba(255,255,255,.6)'; c.fillRect(px - (f.one ? 0 : dir), py - 3 - k, 1, 2);
+      if (!f.one) { c.fillStyle = 'rgba(255,255,255,.45)'; c.fillRect(px + dir, py - 6 - ((k + 2) % 4), 1, 2); }
+    });
+  };
+  // tick (the wall clock): the code's two hands from the face's center (at), at the real time, so the picture keeps showing
+  // the time (the sprite is redrawn each minute, by the real clock as the code is). hands: [hour, minute] lengths in pixels. Never mirrored: the time reads true
+  FX.tick = function (c, x, y, t, p, d, flip, f) {
+    var now = new Date(), L = f.hands || [1.5, 2.5], cx = flip ? x - 1 : x, col = f.color || '#3b2430';
+    var hr = (now.getHours() % 12 + now.getMinutes() / 60) / 12 * 6.283, mn = now.getMinutes() / 60 * 6.283;
+    c.fillStyle = col; c.fillRect(cx, y, 1, 1);
+    [[hr, L[0]], [mn, L[1]]].forEach(function (h) { for (var i = 1; i <= Math.floor(h[1] + .01); i++) c.fillRect(cx + Math.round(Math.sin(h[0]) * i), y - Math.round(Math.cos(h[0]) * i), 1, 1); });
   };
   // can this piece draw from pictures? Every view, every state, an empty picture (props are their own pictures) and an
   // effect for each moving part, or it stays code in every turn
@@ -856,11 +907,13 @@
     return out;
   }
   // why a row's art block can't draw in pictures for this view (or '' when it can): for the checks and the private build
-  SS.artRowMissing = function (art, face) {
+  // listed: ask the art list instead (drawn and switched on, decoded or not, and whatever ?art= says): who waits for their
+  // pictures (visitors.js, SS.figureReady) mustn't change with what happens to be decoded yet
+  SS.artRowMissing = function (art, face, listed) {
     if (!art || !art.body || !art.head) return 'no body or head';
     var view = face === 2 ? 'back' : face % 2 ? 'side' : 'front', miss = [];
-    artLayers(art, view).forEach(function (ly) { if (!A.has(ly.id, ly.v)) miss.push(ly.id + ' ' + ly.v); });
-    var fe = art.face && A.entry(art.face); if (art.face && !fe) miss.push(art.face);
+    artLayers(art, view).forEach(function (ly) { if (listed ? !A.list[ly.id] : !A.has(ly.id, ly.v)) miss.push(ly.id + ' ' + ly.v); });
+    var fe = art.face && (listed ? A.list[art.face] : A.entry(art.face)); if (art.face && !fe) miss.push(art.face);
     if (fe && fe.fits && fe.fits !== art.head) miss.push(art.face + ' fits ' + fe.fits + ', not ' + art.head);
     var hid = art.hair && art.hair.id; if (hid && (SS.ART_BROW_CLASH[art.head] || []).indexOf(hid) >= 0) miss.push(hid + ' covers the eyes on ' + art.head);
     return miss.join(', ');

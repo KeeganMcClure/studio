@@ -1,7 +1,7 @@
 // Sarah's Sim screen parts, drawn to the approved mockups at 240 px wide:
 //   the top bar (look-iso-v1; Sandbox shows the mode and the home's name, decorate-v1), the view controls (build-v1: floors 1 to 3
 //   and the walls button), the tray's catalog, piece and paint states (decorate-v1), the Start menu and Homes (start-menu-v1),
-//   the action bubble and progress bar (cooking-v1), and small cards for Coming soon notes and choices.
+//   the action bubble and progress bar (cooking-v1), and small cards for notes and choices.
 // Every tappable spot is recorded in G.hits as it's drawn, so taps and the drawing never disagree.
 (function () {
   var P = SS.P, R = SS.R, txt = SS.txt;
@@ -115,10 +115,12 @@
       R(tx, y + 4, 48, 12, on ? P.rose : P.trayEdge); if (on) R(tx, y + 4, 48, 1, P.roseHi);
       txt(s, tx + 24, y + 6, on ? '#fff' : P.ink, 8, 'center');
       hit(G, tx, y + 2, 48, 16, function () {
-        if (G.yard) { if (i === 0) SS.leaveYard(G); else if (i === 2) G.toggleTray(); else G.toast(s + ' IS COMING SOON', 1600, 'Outfits come in their own part.'); return; }
+        // STYLE opens Style for Sarah, as the Guide's Style step does (bug round Job 3, Dec 8). In the yard the yard stays
+        // under it, so closing Style comes back to her place there
+        if (G.yard) { if (i === 0) SS.leaveYard(G); else if (i === 2) G.toggleTray(); else SS.openStyle(G, 'sarah'); return; }
         if (i === 0) { if (G.build.on) SS.leaveBuild(G); else G.toggleTray(); }
         else if (i === 2) { if (!G.build.on) SS.enterBuild(G); }   // the Build tab (spec 004; build.js)
-        else G.toast(s + ' IS COMING SOON', 1600, 'Outfits come in their own part.');
+        else { if (G.build.on) SS.leaveBuild(G); SS.openStyle(G, 'sarah'); }
       });
     });
     if (right) txt(right, G.W0 - 6, y + 7, P.soft, 6, 'right');
@@ -178,11 +180,6 @@
       var col = j % cols, row = Math.floor(j / cols), sx = 5 + col * (cw + 3), sy = y + 51 + row * 29, idx = T.page * per + j, focused = G.focus === 'cards' && T.cur === idx;
       R(sx, sy, cw, 27, focused ? P.blush : P.cell); R(sx, sy + 26, cw, 1, P.trayEdge);
       if (it.ground) { SS.drawGroundCard(G, it, sx, sy); if (focused) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx + 1, sy + 1, 53, 25); c.lineWidth = 1; } hit(G, sx, sy, 55, 27, function () { SS.pickGround(G, it.ground); }); return; }   // ground for the yard (yard.js)
-      if (it.soon) { // their real things wait on Keegan's photos (spec 001, part C, Ours)
-        SS.heart(sx + 5, sy + 5, P.rose); txt('COMING', sx + 16, sy + 6, P.ink, 5); txt('SOON', sx + 16, sy + 14, P.ink, 5);
-        hit(G, sx, sy, 55, 27, function () { G.toast('OUR REAL THINGS', 2400, 'They come once Keegan\'s photos are drawn.'); });
-        return;
-      }
       if (it.def.plant) { var ptag = !it.away && SS.cardTag(G, it); SS.drawPlantCard(G, it, sx, sy, ptag && ptag.coin ? ptag : null); } else   // a seed packet or a pot (plants.js)
       drawThumb(c, it.id, sx + 3, sy + 3, 28, 21, it.sw, it.colors, it.pats);
       if (it.def.reward) SS.rewardRibbon(c, sx + 2, sy + 1);   // a memory book reward (spec 007, part D)
@@ -304,6 +301,15 @@
     treat: function (c, x, y, k) { R(x + 1, y + 3, 8, 4, k); R(x + 2, y + 4, 1, 1, '#f3d38a'); R(x + 6, y + 5, 1, 1, '#f3d38a'); }
   };
   SS.actIcon = function (c, name, x, y, on) { (AICON[name] || AICON.star)(c, x, y, on ? '#fff' : P.ink); };
+  // an action's label in its button: squeezed a little rather than run past the edge (WITH KEEGAN, FIND A GIG, VIDEO-CALL are
+  // a few pixels wider than the room beside the icon), taller in Bigger text but never wider
+  function label(s, x, y, col, max) {
+    var c = G0().c; if (!SS.BIG && SS.tw(s, 5) <= max) { txt(s, x, y, col, 5); return; }
+    var w0 = SS.tw(s, 5), size = SS.BIG ? 7 : 5;
+    c.font = size + 'px "Press Start 2P", monospace'; c.fillStyle = col; c.textAlign = 'left'; c.textBaseline = 'top';
+    c.fillText(s, Math.round(x), Math.round(y - (size - 5) / 2), Math.min(max, w0 + 1));
+  }
+  function G0() { return SS.G; }
   SS.drawBubble2 = function (G, W, b) {
     var c = G.c, items = b.actions, w = 148, rows = Math.ceil(items.length / 2), sub = b.sub ? 8 : 0, h = 18 + sub + rows * 22 + 2 - (rows ? 0 : 4);
     var tx = Math.round(b.tip[0]), ty = Math.round(b.tip[1]);
@@ -323,9 +329,10 @@
       var bw = (w - 14) / 2, bx = x + 5 + (i % 2) * (bw + 4), by = y + 16 + sub + Math.floor(i / 2) * 22, sel = i === b.cur;
       R(bx, by, bw, 19, sel ? P.rose : P.cell); R(bx, by + 18, bw, 1, sel ? P.roseSh : P.trayEdge); if (sel) R(bx, by, bw, 1, P.roseHi);
       SS.actIcon(c, it.icon, bx + 4, by + 5, sel);
-      txt(it.name, bx + 17, by + (it.sub ? 3 : 7), sel ? '#fff' : P.ink, 5); if (it.sub) txt(it.sub, bx + 17, by + 11, sel ? '#fff' : P.ink, 5);
-      if (it.soon) { R(bx + bw - 21, by + 1, 20, 6, sel ? '#fff' : P.honey[0]); txt('SOON', bx + bw - 11, by + 2, P.ink, 4, 'center'); }
-      if (i === 0) { R(bx + bw - 10, by - 5, 12, 12, '#3b2430'); R(bx + bw - 9, by - 4, 10, 10, P.rose); txt('A', bx + bw - 7, by - 2, '#fff', 6); }
+      // labels keep their width in Bigger text, and the A badge sits above the label's corner, not on it (bug round J: it hid
+      // the end of FIND A GIG, and VIDEO-CALL ran out of its button)
+      label(it.name, bx + 17, by + (it.sub ? 3 : 7), sel ? '#fff' : P.ink, bw - 19); if (it.sub) label(it.sub, bx + 17, by + 11, sel ? '#fff' : P.ink, bw - 19);
+      if (i === 0) { R(bx + bw - 5, by - 8, 11, 11, '#3b2430'); R(bx + bw - 4, by - 7, 9, 9, P.rose); txt('A', bx + bw - 2, by - 5, '#fff', 5); }
       hit(G, bx, by, bw, 19, function () { G.doBubble(i); }, i === 0 ? { tip: 'bubble' } : null);
     });
   };
@@ -485,7 +492,7 @@
     R(x + 12, y + 19, 8, 2, '#3e7a4f'); R(x + 15, y + 19, 2, 2, '#e46f6a');
   }
 
-  // ---------- cards: Coming soon notes, choices ----------
+  // ---------- cards: notes, choices ----------
   SS.drawToast = function (G, W, H, T) {
     var c = G.c, lines = T.line ? wrap(T.line, W - 40) : [], w = W - 24, h = SS.lh(22) + lines.length * SS.lh(11);
     var x = 12, y = Math.max(26, Math.round(G.viewBottom / 2 - h / 2) - 20);

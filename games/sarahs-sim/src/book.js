@@ -58,7 +58,10 @@
   var BYID = {}; M.forEach(function (m) { BYID[m.id] = m; });
   SS.MOMENTS = M; SS.CHAPTERS = CH;
   SS.chapterOf = function (k) { return CH.filter(function (c) { return c.k === k; })[0]; };
-  SS.momentsIn = function (k) { return M.filter(function (m) { return m.ch === k; }); };
+  // moments that can't be earned yet: Winding down together waits for the joint, bong and brownie pictures (its button is
+  // hidden, bug round Job 3, Dec 8). Until then it's left out of its chapter's pages, its count ("N OF M") and the rewards
+  SS.MOMENT_WAITS = { 'wind-down': true };
+  SS.momentsIn = function (k) { return M.filter(function (m) { return m.ch === k && !SS.MOMENT_WAITS[m.id]; }); };
 
   // ---------- the book's save: one for every mode (spec 007, Saves) ----------
   var BOOK = null;
@@ -473,6 +476,7 @@
     if (mo === 7 && day === 31) fire('bday-sarah');
     if (mo === 2 && day === 17) fire('bday-keegan');
     if (mo === 6 && day === 10) fire('anniversary');
+    if (SS.halloweenCheck) SS.halloweenCheck(G);   // both in Halloween costumes on Oct 31
     var year = ['first-snow', 'xmas-morning', 'nye', 'valentines', 'spring', 'july4', 'halloween', 'thanksgiving', 'bday-sarah', 'bday-keegan'];
     if (year.every(SS.hasMoment)) fire('holiday-year');
   };

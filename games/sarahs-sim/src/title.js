@@ -79,6 +79,19 @@
   function wreath(x, y) { c.strokeStyle = '#3f6e4a'; c.lineWidth = 3; c.beginPath(); c.arc(x, y, 5, 0, 7); c.stroke(); c.lineWidth = 1; [[-4, -2], [3, -3], [0, 4], [-2, 3]].forEach(function (b) { R(x + b[0], y + b[1], 1, 1, '#e46f6a'); }); R(x - 2, y + 4, 5, 2, P.rose); R(x - 1, y + 6, 1, 2, P.roseSh); R(x + 1, y + 6, 1, 2, P.roseSh); }
 
   var TITLE_GY = 260;   // the sidewalk line's row in the title street picture (its recipe: the 240 x 360 frame, sidewalk from row 261)
+  // the winter picture's Christmas lights are painted in (its fx lights: the bulb pixels). As its art note asks, in December
+  // they blink (one bulb in four dark each beat); the rest of the winter they're the unlit garland's green, so January and
+  // February show no lit Christmas bulbs (bug round A4, Dec 8)
+  function bakedLights(dy, t) {
+    var e = SS.ART.entry && SS.ART.entry('title-street'), fx = e && e.fx && e.fx[SEASON]; if (!fx) return;
+    fx.forEach(function (f) {
+      if (f.type !== 'lights') return;
+      (f.px || []).forEach(function (q) {
+        if (MONTH !== 11) { R(q[0], q[1] + dy, 1, 1, (q[0] + q[1]) % 3 ? '#3f6b3a' : '#2f5a30'); return; }
+        if ((Math.floor(t / 2) + Math.floor(q[0] / 6)) % 4 === 0) R(q[0], q[1] + dy, 1, 1, 'rgba(40,28,48,.7)');
+      });
+    });
+  }
   // the full rowhouse scene. gy = sidewalk line.
   function street(W, H, t, gy, top0) {
     var HT = gy - top0, top = top0, hx = 68, hw = 104;
@@ -86,6 +99,7 @@
     // line at row 260 (where the code's own street puts it on a 360-tall screen), drawn so that row lands on gy; with the
     // moving bits still drawn in code over it (chimney smoke, the street lamp's glow, December's lights)
     if (SS.ART.has('title-street', SEASON) && SS.ART.draw(c, 'title-street', SEASON, 0, gy - TITLE_GY)) {
+      bakedLights(gy - TITLE_GY, t);
       if (SS.artTouches) SS.artTouches(c, 'title', 'title-street', SEASON, 0, gy - TITLE_GY, SEASON);   // the summer porch: lemon wreath and sunflowers
       var sm0 = t % 8; c.fillStyle = 'rgba(220,210,235,.35)'; c.beginPath(); c.arc(hx + hw - 16 + sm0 * .7, top - 28 - sm0, 2 + sm0 * .2, 0, 7); c.fill();
       glow(31, gy - 74, 34, .3);

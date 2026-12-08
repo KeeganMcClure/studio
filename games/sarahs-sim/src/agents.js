@@ -43,6 +43,8 @@
       }
       else if (a.petFx && !walking && SS.catPose) SS.catPose(c, a.who, p[0], p[1], { flip: SS.vface(a.flip, a.back).flip, happy: a.petFx.happy, lean: a.petFx.lean, lick: a.petFx.lick });   // petted: eyes shut, leaning in (action-poses-v1)
       else SS.cat(c, a.who, p[0], p[1], { pose: walking ? (beat < 2 ? 'walk1' : 'walk2') : a.pose, flip: SS.vface(a.flip, a.back).flip, hat: SS.G && (SS.G.xmasDay || SS.G.partyHat), bow: a.who === 'ralph' && SS.G && SS.G.save && !!SS.G.save.ralphBow });
+      // Ralph in his red bowtie, seen on the map for the first time: the memory book moment (bug round Job 4, Dec 8)
+      if (a.who === 'ralph' && SS.G && SS.G.save && SS.G.save.ralphBow && !SS.G.menu && SS.G.screen === 'home' && SS.moment) SS.moment(SS.G, 'ralph-bow', { f: a.f, x: a.x, y: a.y });
       var headY = p[1] - (a.kind === 'cat' || a.kind === 'dog' ? 22 : a.pose === 'lie' ? 16 : a.pose === 'bath' ? 34 : 42);
       if (a.kind === 'person' && a.top !== undefined && (pose === 'sit' || pose === 'stand' || walking)) headY = a.top;   // over the head as it's drawn (sitting is no taller than standing)
       a.lieHead = lieAt;   // where her head rests on screen (the checks read it)
@@ -133,6 +135,7 @@
     else if (b.icon === 'grumpy') { c.fillStyle = '#6b4250'; c.fillRect(x - 3, y - 2, 2, 1); c.fillRect(x + 2, y - 2, 2, 1); c.fillRect(x - 2, y + 2, 5, 1); c.fillRect(x - 3, y + 1, 1, 1); c.fillRect(x + 3, y + 1, 1, 1); }
     else if (b.icon === 'rock' || b.icon === 'paper' || b.icon === 'scissors') { c.fillStyle = '#6b4250'; if (b.icon === 'rock') { c.fillRect(x - 3, y - 2, 6, 5); c.fillRect(x - 2, y - 3, 4, 7); } else if (b.icon === 'paper') { c.fillRect(x - 3, y - 3, 6, 7); c.fillStyle = '#fff6ea'; c.fillRect(x - 2, y - 1, 4, 1); c.fillRect(x - 2, y + 1, 4, 1); } else { for (var q = 0; q < 6; q++) { c.fillRect(x - 3 + q, y - 3 + q, 1, 1); c.fillRect(x + 2 - q, y - 3 + q, 1, 1); } c.fillRect(x - 3, y + 2, 2, 2); c.fillRect(x + 1, y + 2, 2, 2); } }   // a hand game: rock, paper, scissors
     else if (b.icon === 'blink') { c.fillStyle = '#6b4250'; var op = Math.floor(t / 700) % 3 === 0; c.fillRect(x - 3, y, 2, op ? 2 : 1); c.fillRect(x + 2, y, 2, op ? 2 : 1); }   // a slow blink
+    else if (b.icon === 'call') { c.fillStyle = '#3b2430'; c.fillRect(x - 3, y - 4, 6, 8); c.fillStyle = '#a9c9e8'; c.fillRect(x - 2, y - 3, 4, 5); c.fillStyle = '#f3d2c4'; c.fillRect(x - 1, y - 2, 2, 2); c.fillStyle = '#6b4250'; c.fillRect(x - 1, y - 3, 2, 1); if (Math.floor(t / 400) % 2) { c.fillStyle = '#e46f8b'; c.fillRect(x + 3, y - 5, 1, 1); c.fillRect(x + 5, y - 5, 1, 1); c.fillRect(x + 3, y - 4, 3, 1); c.fillRect(x + 4, y - 3, 1, 1); } }   // Mom on the phone, a heart beside her
     else if (b.icon === 'star') { c.fillStyle = '#e7b75f'; c.fillRect(x - 1, y - 3, 2, 6); c.fillRect(x - 3, y - 1, 6, 2); }
   }
   SS.drawBubble = drawBubble;
@@ -406,7 +409,7 @@
   SS.seatPerson = function (G, a, p, pose) { seatOn(G.W, a, p, pose); };   // for the checks
 
   // ---------- Sarah's actions (spec 006, part B, Starter actions) ----------
-  // dur in seconds. how: 'sit' | 'lie' | 'stand' | 'tub'. soon: shows "Coming soon" in the bubble (parts not built yet)
+  // dur in seconds. how: 'sit' | 'lie' | 'stand' | 'tub'
   // fill: how much each need fills over the whole action (spec 006, part B's Fills column; part C). together: Keegan joins
   // (spec 006, part D); with: the piece the two of them go to when she asks Keegan
   var ACTIONS = {
@@ -418,7 +421,7 @@
     easel: [{ name: 'PAINT', icon: 'brush', dur: 20, how: 'stand', fx: 'paint', fill: { fun: .35 } }, { name: 'SEASONAL', sub: 'CRAFT', icon: 'star', dur: 20, how: 'stand', fx: 'craft', fill: { fun: .35 } }],
     tub: [{ name: 'BATH', icon: 'bath', dur: 25, how: 'tub', fx: 'bath', fill: { energy: .25, fun: .2 } }],
     bookshelf: [{ name: 'READ', icon: 'book', dur: 15, how: 'stand', fx: 'read', fill: { fun: .25 } }, { name: 'MEMORY', sub: 'BOOK', icon: 'book', fx: 'book', instant: true }],
-    desk: [{ name: 'FIND A GIG', icon: 'star', fx: 'gig', instant: true }, { name: 'VIDEO-CALL', sub: 'MOM', icon: 'chat', soon: 'Calls home come with idle life.' }],
+    desk: [{ name: 'FIND A GIG', icon: 'star', fx: 'gig', instant: true }, { name: 'VIDEO-CALL', sub: 'MOM', icon: 'chat', dur: 20, how: 'stand', fx: 'call', fill: { fun: .3 } }],   // hers alone: Keegan's busy-or-not doesn't apply (bug round Job 3, Dec 8)
     wardrobe: [{ name: 'CHANGE', sub: 'OUTFIT', icon: 'heart', fx: 'style', instant: true }],   // the Style screen (spec 002; style.js)
     lamp: [{ name: 'LIGHT', sub: 'ON / OFF', icon: 'lamp', dur: 1, how: 'stand', fx: 'lamp' }],
     tv: [{ name: 'WATCH', sub: 'A SHOW', icon: 'tv', dur: 20, how: 'stand', tv: true, fill: { fun: .3 } }],
@@ -426,7 +429,9 @@
     keegan: [{ name: 'CHAT', icon: 'chat', dur: 10, how: 'stand', fx: 'chat', fill: { fun: .2 }, both: true }, { name: 'HUG', icon: 'heart', dur: 3, how: 'stand', fx: 'hug', fill: { fun: .12, energy: .1 }, both: true, pool: 'hugs' },
       { name: 'KISS', icon: 'heart', dur: 2.5, how: 'stand', fx: 'kiss', fill: { fun: .3 }, both: true, pool: 'kisses' }, { name: 'CUDDLE UP', icon: 'seat', dur: 18, how: 'sit', together: true, with: 'sofa', fill: { fun: .3, energy: .1 } },
       { name: 'PLAY', sub: 'A GAME', icon: 'tv', dur: 20, how: 'sit', together: true, with: 'sofa', tv: true, fill: { fun: .4 } }, { name: 'GO TO BED', icon: 'z', dur: 30, how: 'lie', together: true, with: 'bed', sleep: true, fill: { energy: 1 } },
-      { name: 'COOK', sub: 'TOGETHER', icon: 'pan', fx: 'cook', instant: true, both: true }, { name: 'WIND DOWN', sub: 'TOGETHER', icon: 'star', soon: 'Winding down comes with its own pieces.' }],
+      { name: 'COOK', sub: 'TOGETHER', icon: 'pan', fx: 'cook', instant: true, both: true }],
+    // Wind down together (bible, Winding down; spec 006 part D) is hidden until the joint, the bong and the brownie have their
+    // pictures; they aren't drawn in code (bug round Job 3, Dec 8)
     bowl: [{ name: 'FILL', sub: 'THE BOWL', icon: 'treat', dur: 4, how: 'stand', fx: 'fill' }],
     litter: [{ name: 'SCOOP', icon: 'star', dur: 6, how: 'stand', fx: 'scoop' }],
     sarah: [{ name: 'CHARGE', sub: 'HER PHONE', icon: 'lamp', fx: 'charge', instant: true }],
@@ -439,7 +444,7 @@
   var DOING = { SLEEP: 'Sleeping', NAP: 'Napping', 'LIE IN': 'Lying in', SIT: 'Sitting down', WATCH: 'Watching a show',
     'CUDDLE UP': 'Cuddling up', SNACK: 'Having a snack', PAINT: 'Painting', SEASONAL: 'Making a craft', BATH: 'Taking a bath',
     READ: 'Reading', LIGHT: 'Switching a light', CHAT: 'Chatting', HUG: 'Hugging Keegan', KISS: 'Kissing Keegan',
-    'GO TO BED': 'Going to bed', FILL: 'Filling the bowl', SCOOP: 'Scooping the litter', OPEN: 'Opening a gift', EAT: 'Eating dinner' };
+    'GO TO BED': 'Going to bed', 'VIDEO-CALL': 'Calling Mom', FILL: 'Filling the bowl', SCOOP: 'Scooping the litter', OPEN: 'Opening a gift', EAT: 'Eating dinner' };
   SS.sarahDoing = function (G) {
     if (G.hunt) return 'Finding the charger';
     if (G.act) {
@@ -469,7 +474,7 @@
   };
   // she picked an action: do it now, or line it up (up to 3)
   SS.chooseAction = function (G, target, act) {
-    if (act.soon || !act.dur) return 'soon';
+    if (!act.dur) return 'none';
     SS.stopSarahIdle(G);   // she taps anything: Sarah stops and is hers to play
     if (G.kday && G.kday.busy && (act.together || act.both)) { G.waitK0 = { target: target, act: act }; return 'busy'; }
     if (act.with) {
@@ -646,6 +651,10 @@
     if (a.fx === 'play') { var tgt = A.job.target.agent; tgt.pose = Math.floor(A.t * 2) % 2 ? 'sit' : 'loaf'; s.extra = function (c, p) { var k = Math.sin(A.t * 5); c.strokeStyle = '#8e5a37'; c.beginPath(); c.moveTo(p[0] + 4, p[1] - 22); c.lineTo(p[0] + 14 + k * 3, p[1] - 30); c.stroke(); c.fillStyle = '#e46f8b'; c.fillRect(Math.round(p[0] + 13 + k * 3), Math.round(p[1] - 32), 3, 4); }; }
     if (a.fx === 'chat') { var K = G.people.keegan; var talk = Math.floor(A.t / 1.4) % 2; s.bubble = talk ? { icon: 'dots' } : null; K.bubble = talk ? null : { icon: Math.floor(A.t / 2.8) % 2 ? 'heart' : 'dots' }; }
     if (a.fx === 'hug' || a.fx === 'kiss') hugPose(G, s, G.people.keegan, a.fx === 'kiss', beat);   // one picture of the pair (poses.js)
+    if (a.fx === 'call') { // Video-call Mom: her phone up (the phone arms), the call bubble, hearts rising; a dead phone ends the call
+      if (SS.phoneDead(G)) { finishJob(G, true); G.toast('HER PHONE DIED', 1800, 'The call dropped. Charge it: tap Sarah, then Charge.'); return; }
+      s.arms = 'phone'; s.bubble = { icon: 'call' }; s.extra = function (c, p) { var r = beat % 8, hx = Math.round(p[0] + (s.flip ? -9 : 9)), hy = Math.round((s.top !== undefined ? s.top : p[1] - 42) - 12); SS.poseHeart(c, hx, hy - r, 1, r > 5 ? .45 : 1); };
+    }
     if (a.fx === 'eat') { s.act = { kind: 'eat', bite: beat % 4 >= 2, chew: beat % 4 === 1 }; var ml = A.job.target.piece, st = Math.min(2, Math.floor(A.t / (A.dur || a.dur) * 3)); if (ml && ml.eaten !== st) { ml.eaten = st; SS.forgetSprite(ml.uid); G.version = (G.version || 0) + 1; } }   // fork to mouth; the plate empties
     if (a.together) { var K3 = G.people.keegan; if (!A.waitK && Math.floor(A.t / 3) % 2) K3.bubble = { icon: 'heart' }; else K3.bubble = null; }
     if (a.fx === 'read' || a.fx === 'paint' || a.fx === 'craft' || a.fx === 'snack' || a.fx === 'open' || a.fx === 'fill' || a.fx === 'scoop') { armsPose(G, s, A, a, beat); }
@@ -670,6 +679,7 @@
     // memory book moments (spec 007, part A; the chapters The cats and The two of us)
     var h = SS.now().getHours(), cat = tg.agent && tg.agent.kind === 'cat' ? tg.agent.who : null;
     if (a.fx === 'kiss') SS.moment(G, 'kiss');
+    if (a.fx === 'call') SS.moment(G, 'video-call');
     if (a.name === 'CUDDLE UP') SS.moment(G, 'cuddle');
     if (a.together && a.name === 'PLAY') SS.moment(G, 'game-night');
     if (a.together && (a.name === 'CUDDLE UP' || a.name === 'PLAY' || a.tv) && (h >= 18 || h < 3)) SS.moment(G, 'cozy-night');

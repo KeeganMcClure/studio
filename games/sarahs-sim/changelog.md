@@ -20,6 +20,184 @@ The people art thread fixed the holes in Sarah's picture head and the stray teal
 
 Nothing for this prompt. No line in Bugs matched, so no tick.
 
+## Dec 8, 2026: Bug round (Dev prompt Dec 8 bug round, Job 6)
+
+A test pass over everything built since the Dec 1 sweep. Tested at 430 × 932 with a 59 px top and 34 px bottom safe area first, then 375 × 667 and 320 × 480, with Bigger text off and on, in Sandbox and Life. Each Fail below was fixed on Dev and now has a check in `npm run check`.
+
+### Fails and their fixes
+
+- **The bottom of the game ran under the edge on Sarah's iPhone (J).** At 430 × 932 with the safe area there from the start, the game measured its screen once, before the safe area settled. The bottom 85 px ran past the screen: the tray, the HOME bar, the knock card's LET IN.
+  - The game now fits again whenever its screen box changes size.
+  - The old safe-area check missed it because it fired a resize event that a phone doesn't send. It no longer does, and a new test sets the safe area from the first moment.
+- **Christmas morning only came on reopening (A2).** Playing from 11 PM on Christmas Eve past midnight fired the moment but brought no gifts or note until she reopened. The holiday's day now follows the clock while she plays, still once a day. Check 6as.
+- **Lit Christmas bulbs on the title all winter (A4).** The winter title picture has its bulbs painted in. Outside December they're now drawn as the unlit garland. In December one in four blinks off, as its art note asks. Check 6as.
+  - The shelf cover's winter picture is a still picture with its bulbs lit. It isn't changed.
+- **Words out of their boxes (J), with Bigger text on and in places off.** Check 6ar covers all four:
+  - The four-face knock bubble ran under the floor buttons. It now stays clear of them.
+  - "Friends" ran out of its box in the chat with Bigger text. The box now grows to fit.
+  - The Creator's page arrows ran into "26 SHAPES". They now sit to its left.
+  - Action labels in a thing's bubble ran past their buttons or under the A badge: FIND A GIG, VIDEO-CALL, WITH KEEGAN, and in Bigger text CUDDLE UP, GO TO BED and HIS OUTFIT. They now squeeze to fit, and the A badge sits above the label.
+
+### Passes (with a new check where there wasn't one)
+
+- A1, A3: the gift in pictures from the first frame, Christmas dressing on Dec 25, none in January.
+- B5 to B10: covered by the art checks (picture or code per thing, paint on the right parts, sizes, props, lights). A recolored set piece keeps its own colors after reopening.
+- C12 to C14, D15 to D19, E21, F22, F23: covered by the existing checks, which pass. D17 and D19 follow Job 5's order (check 6ap).
+- G24: sound waits for her first tap, and stops and comes back with the app (`engine/sound.js`).
+- H26: needs and the cats pause while the app is away (each frame's step is capped).
+- I27: saves made by the Dec 5 and Dec 7 builds load with nothing lost: pieces, colors, turns and places, coins, outfits, the book's moments and Ralph's bowtie. They're new test saves in `test-saves/`, and check 7 now compares each one key by key.
+  - The repo's oldest build is Dec 5, so there's no Dec 1 save.
+- I28: a backup brings back every saved key: a group story part-done with its set piece, coins, moments and a photo. Check 6aq.
+- I29: with the phone's space full, a change says "NO ROOM TO SAVE" and the last good save is kept. A photo says "NO ROOM FOR THIS PHOTO". Once there's room, the change saves. Check 6aq.
+- K31: the Dec 1 sweep's checks (leaving and coming back, closing partway, saves, getting around) all pass.
+
+### Not fixed here
+
+- **C11, poses without pictures.** The phone pose stays code: doomscrolling and Video-call Mom. So do the bath, cuddling up and sharing the bed. There's no PixelLab picture for any of them yet, so they need art from the Designer. Every other pose draws in pictures.
+- **D20, parties.** Real friends and family have never come to parties. Only the neighbors do, and they now wait for their pictures (Job 5). So there are no party guests until January. That's a question for Keegan.
+
+### Couldn't be tested here
+
+- The real iPhone: a Home Screen install, iOS memory limits over an hour, and sound after the app comes back. All the sizes and safe areas were tested in desktop Chromium.
+
+### Boot time and memory (desktop Chromium, cold open)
+
+- Page ready in 345 to 570 ms. The title's first pictures drew in 371 to 628 ms. 24 pictures decode before the title shows, and the rest as they're first drawn.
+- JS memory stayed between 16 and 24 MB, with no growth, over eight rounds of about two game minutes each in Life on the full three-floor home. Each round walked every floor, turned the view, opened the catalog tabs and Style, and one round threw a party. It ran at a steady 61 frames a second.
+- The art check's decoded-picture caches peak at about 68 MB, under their limits.
+
+## Dec 8, 2026: The neighbors wait for their pictures (Dev prompt Dec 8 bug round, Job 5)
+
+### What was built
+
+Keegan's pick (studio PR #504), from spec 008 part D, "Neighbors wait for their pictures".
+
+- **The gate** (`SS.figureReady`, `visitors.js`). Someone comes only once their figure is in pictures:
+  - A neighbor once their own figure picture is drawn and on. Priya waits for Biscuit's too. Today none of the neighbors have one, so none come.
+  - A real person once every layer of their art block is drawn and on. A group once every grown-up in it is. A kid only tags along once theirs is.
+  - People she makes in the Creator always come.
+  - It reads the list of pictures, not what has loaded yet, so it doesn't flicker while pictures load, and `?art=code` changes nothing.
+- **Their days go to real people.** While any neighbor waits, real people with pictures drop by from day 1 instead of day 3. They knock on days 1, 2, 4 and 6, then about one every couple of days. Story start days don't change.
+- **The first story friend** starts on day 8 without waiting for the neighbors to have met her.
+- **When the neighbors' pictures switch on,** they come in their usual order, Dot first, one a day, from the next day she plays. They share the one-story-visit-a-day rule. Nothing new is saved: a waiting neighbor just hasn't met her yet.
+- **Their houses.** A waiting neighbor's house still shows on the street in pictures. Its card shows a shut door and says "Nobody's home yet". The only button is BACK: no knock, visit or redo.
+- **Parties.** A waiting neighbor isn't invited, even one she met in an older save. In Sandbox, Dot is no longer the stand-in guest while she waits. THROW A PARTY and INVITE with nobody to come say so, instead of starting an empty party.
+- **Words that pointed at neighbors.**
+  - The Guide's street tip now reads "Visitors with a story come four times, with a set at the end."
+  - The holiday page's party card is now "for everyone you've met".
+  - The set-piece toast now says "a set" instead of "a neighbor's set".
+  - INVITE's "let a neighbor in first" is now "let a visitor in first".
+- **Moments.** "First visit next door", "A neighbor's home redone" and "Every neighbor's story" simply wait. "Three friends made" can be earned with real people.
+- **Checks.**
+  - The checks set a test switch (`SS_ALL_COME`) so the neighbors' stories and the code-drawn placeholder people still play.
+  - New block 6ap turns the switch off. It checks that across days 1 to 14 no neighbor knocks, and no placeholder in code knocks. A placeholder with pictures knocks on days 1, 2, 4 and 6.
+  - It also checks that no neighbor is at a party, even after meeting her, in Life or Sandbox. A neighbor's house offers only BACK and says nobody's home. People she makes always come.
+  - Last, with the neighbors' pictures listed, Dot comes first and Marco and Jules the next day.
+  - The story-friend check no longer expects the friend to wait for the neighbors.
+
+### For Keegan's private build
+
+Run `node tools/check.js --private`. In block 6ap, look for:
+- "knocks while drawn in code": someone whose figure is still in code. They won't visit until their art block's pictures are all in.
+- "no real person with pictures knocks on day N": nobody with pictures is ready to take the neighbors' early days.
+
+### Deviations
+
+- None from the spec. One thing it doesn't cover: real friends and family don't come to parties yet (see What's left).
+
+### What's left
+
+- **Parties have no guests until January.** Only neighbors have ever come to parties. Real people have no small walking figure for the home, only their big front-hall one. So for now:
+  - Life shows no party card, and Sandbox's THROW A PARTY says nobody can come yet.
+  - "A full house of visitors" can't be earned until someone can come.
+  - That's a question for Keegan.
+- The handoff's "Three friends made" works with real people today.
+
+## Dec 8, 2026: Every memory book moment can be earned (Dev prompt Dec 8 bug round, Job 4)
+
+### What was built
+
+- **"Sarah calls her mom"** fires from Video-call Mom (Job 3).
+- **"Ralph slowly leaves the vacuum"** fires the first time the vacuum chore starts. That's when Ralph, who is always in the chore's room, gets up and walks off.
+- **"Ralph in his red bowtie"** fires the first time Ralph is drawn on the map with his bowtie on: on the home screen, not under a menu.
+- **"Halloween costumes"** wasn't on the handoff's list, but the new check found nothing fired it either. Spec 009 part D says she dresses Sarah and Keegan in Halloween costumes on Oct 31.
+  - It now fires on Oct 31 when both of them wear a Halloween piece (today, the witch hat).
+  - It's checked when a Halloween piece goes on and when the day opens.
+  - Without it, "A whole year of holidays" couldn't be earned either.
+- **"Winding down together"** waits for its pieces (Job 3). Until then it's left out of its chapter: its page, the "N OF M" count and the chapter's rewards.
+  - The two of us chapter now counts 10, so all three of its rewards can be reached.
+  - It comes back in when Wind down is built, by taking it off `SS.MOMENT_WAITS` in `book.js`.
+- **Check (6ao):**
+  - Lists every moment id in `book.js` that no `SS.moment` call can reach (a date's `fire`, a garden moment and a dish's `'dish-' + id` count as calls). Only wind-down may be on it, and it must be marked as waiting and out of its chapter's count.
+  - Ralph's vacuum moment fires on the first vacuum, and once only.
+  - The bowtie moment waits for the bowtie, then fires when he's on the map.
+  - Halloween fires on Oct 31 with both dressed up, and not on Oct 30 or with only Sarah dressed up. It also fires when the day opens.
+
+### Deviations
+
+- **Halloween costumes** was fixed too, though the handoff named only four moments. It was the one other moment the required check turned up.
+
+### What's left
+
+- **Winding down together:** its moment comes back with the Wind down action, once the joint, bong and brownie pictures exist.
+
+## Dec 8, 2026: No more Coming soon (Dev prompt Dec 8 bug round, Job 3)
+
+### What was built
+
+- **The STYLE tab** in the bottom tray opens Style for Sarah, the same as the Guide's Style step. In the house it leaves Build first if Build is on. In the yard the yard stays under Style, so closing Style leaves her where she was in the yard.
+- **The Ours tab** no longer starts with a "Coming soon" card. The card, its toast and the code that skipped it are gone.
+- **Video-call Mom** at the desk (spec 006 part C; bible, Idle life):
+  - Sarah stands at the desk with her phone up (the phone pose from scrolling), with a call bubble showing Mom on the screen and a heart beside her. Small hearts rise next to her, and the progress bar runs about 20 seconds.
+  - It fills fun (0.3, the same as watching a show) and runs her phone battery down at the scrolling rate.
+  - A dead phone means no call: "HER PHONE IS DEAD, no calls until it's charged." If the battery dies mid-call, the call drops and says so.
+  - It fires the memory book moment "Sarah calls her mom". It's hers alone, so it starts even while Keegan is busy.
+  - The phone battery only runs in Life, so in Sandbox the call always goes through.
+- **Wind down together** is hidden from Keegan's bubble until its pieces have pictures (see What's left).
+- **The dead fallbacks are gone:**
+  - The "IS COMING SOON" toast at the end of the Start menu: every row is handled.
+  - The build tools' unused "COMES NEXT" toast and "COMES IN THE NEXT PART" hint: no tool waits any more.
+  - The bubble's SOON tag and the Coming soon toast for actions.
+- **Check (6an):**
+  - No string in the game's code says COMING SOON or COMES NEXT.
+  - In Life and Sandbox, no catalog tab, Start menu row, build tool or action bubble draws or toasts those words.
+  - The STYLE tab opens Style for Sarah in the house and in the yard, and she stays in the yard after.
+- **Check (spec 006):**
+  - Video-call Mom starts while Keegan is busy, lasts about 20 seconds, shows the phone pose and the call bubble, fills fun, runs the battery down and fires its moment.
+  - A dead phone refuses the call and says why.
+  - Wind down doesn't show.
+
+### What's left
+
+- **Wind down together** (bible, Winding down; spec 006 part D) waits for the joint, the bong and the brownie pictures. The bong waits on Keegan's photo (To do).
+  - Its button is hidden until then, and nothing is drawn in code.
+  - Its memory book moment can't be earned yet (Job 4 keeps it from holding the "Every moment" counts back).
+
+## Dec 8, 2026: The held moving pieces draw from their pictures (Dev prompt Dec 8 bug round, Job 2)
+
+### What was built
+
+- **Sway,** a new picture effect (`SS.ART_FX.sway`). It slides the painted leaves sideways row by row, as the code leans them: nothing on a fixed line, up to the code's lean at the far edge.
+  - Upright plants lean above their pot rim: monstera, snake plant, fiddle leaf fig (front and back), big fern and the window plants shelf. The low hedge leans its top a pixel above the ground.
+  - Hanging pieces swing below their hook: the pothos on its shelf, the hanging plant and the cloud mobile. The mobile's slow turn is a swing from its hook, as the code's.
+  - The line, the box that moves, the lean and its speed are set per entry in `art.json` `fx`, at the code's own lean (1.3 px monstera, 0.8 snake plant, 1.2 fig and fern, 1.5 mobile, 1 the rest).
+- **Steam** (`SS.ART_FX.steam`): the code's wisps rise from spots listed per view. On the stove (over its skillet) and the tea cart (over its teapot) only while Props is on, as in the code; one wisp over the mugs.
+- **Tick** (`SS.ART_FX.tick`): the code's two hands from the clock face's center, at the real time. The piece is redrawn each minute as before. On a mirrored turn the hands still read the true time.
+- **Twinkle** on the sun catcher: the existing twinkle with five light spots on the glass, as on the Christmas tree.
+- **The four part maps** (digital piano, round chair, floor mirror, garden gnome): 2 to 19 edge pixels each now belong to the part around them, with `tools/fix-part-map.py` from Job 1. The pictures aren't touched; each map keeps its own format.
+- **Switched on:** the 15 moving pieces, the four pieces above, and the Kitchen set's hanging planter, which borrows the hanging plant's picture.
+- **Check (art check 5d):** each of the 15 moving pieces is on, ready, and its picture moves in both a plain and a mirrored turn: between beats, or for the clock between two times.
+- **Part H:** the art list, recolor (every swatch, paint and turn), fallback, moving-and-lit and old-save checks pass with all of these on.
+
+### Deviations
+
+- **The hedge:** the code hedge doesn't actually move, though it's marked as swaying. The handoff lists it with the sway pieces, so its picture now leans its top a pixel. If it should stay still, the fix is one line in `art.json`.
+
+### What's left
+
+- Nothing for these pieces.
+
+
 ## Dec 8, 2026: Pictures that were drawn but off are on (Dev prompt Dec 8 bug round, Job 1)
 
 ### What was built

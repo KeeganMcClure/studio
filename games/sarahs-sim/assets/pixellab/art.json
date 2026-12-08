@@ -946,7 +946,25 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles. fx (Developer, Dec 8, bug round Job 2): measured on the picture for the code effect.",
+    "fx": {
+      "one": [
+        {
+          "kind": "sway",
+          "at": [
+            0,
+            28
+          ],
+          "box": [
+            0,
+            0,
+            42,
+            28
+          ],
+          "amp": 1.3
+        }
+      ]
+    }
   },
   "nightstand": {
     "kind": "piece",
@@ -1160,7 +1178,25 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles. fx (Developer, Dec 8, bug round Job 2): measured on the picture for the code effect.",
+    "fx": {
+      "one": [
+        {
+          "kind": "sway",
+          "at": [
+            0,
+            16
+          ],
+          "box": [
+            0,
+            0,
+            18,
+            16
+          ],
+          "amp": 0.8
+        }
+      ]
+    }
   },
   "stove": {
     "kind": "piece",
@@ -1184,7 +1220,7 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles.",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles. fx (Developer, Dec 8, bug round Job 2): measured on the picture for the code effect.",
     "props": [
       {
         "id": "prop-skillet",
@@ -1199,7 +1235,41 @@
           ]
         }
       }
-    ]
+    ],
+    "fx": {
+      "front": [
+        {
+          "kind": "steam",
+          "at": [
+            0,
+            0
+          ],
+          "spots": [
+            [
+              12,
+              8
+            ]
+          ],
+          "withProps": true
+        }
+      ],
+      "back": [
+        {
+          "kind": "steam",
+          "at": [
+            0,
+            0
+          ],
+          "spots": [
+            [
+              11,
+              8
+            ]
+          ],
+          "withProps": true
+        }
+      ]
+    }
   },
   "table-lamp": {
     "kind": "piece",
@@ -1310,7 +1380,22 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles. fx (Developer, Dec 8, bug round Job 2): measured on the picture for the code effect.",
+    "fx": {
+      "one": [
+        {
+          "kind": "tick",
+          "at": [
+            4,
+            6
+          ],
+          "hands": [
+            1.5,
+            2.5
+          ]
+        }
+      ]
+    }
   },
   "wool-rug": {
     "kind": "piece",
@@ -2762,6 +2847,10 @@
               99
             ],
             [
+              71,
+              99
+            ],
+            [
               72,
               99
             ],
@@ -2838,7 +2927,59 @@
               99
             ],
             [
+              64,
+              100
+            ],
+            [
+              65,
+              100
+            ],
+            [
+              76,
+              100
+            ],
+            [
+              78,
+              100
+            ],
+            [
+              90,
+              100
+            ],
+            [
               97,
+              100
+            ],
+            [
+              102,
+              100
+            ],
+            [
+              103,
+              100
+            ],
+            [
+              104,
+              100
+            ],
+            [
+              116,
+              100
+            ],
+            [
+              129,
+              100
+            ],
+            [
+              130,
+              100
+            ],
+            [
+              142,
+              100
+            ],
+            [
+              155,
               100
             ],
             [
@@ -2848,6 +2989,14 @@
             [
               162,
               100
+            ],
+            [
+              168,
+              100
+            ],
+            [
+              64,
+              101
             ],
             [
               65,
@@ -2871,6 +3020,10 @@
             ],
             [
               129,
+              101
+            ],
+            [
+              141,
               101
             ],
             [
@@ -2902,12 +3055,40 @@
               103
             ],
             [
+              9,
+              104
+            ],
+            [
               21,
+              104
+            ],
+            [
+              33,
+              104
+            ],
+            [
+              57,
               104
             ],
             [
               58,
               104
+            ],
+            [
+              59,
+              104
+            ],
+            [
+              3,
+              105
+            ],
+            [
+              4,
+              105
+            ],
+            [
+              14,
+              105
             ],
             [
               21,
@@ -2918,12 +3099,28 @@
               105
             ],
             [
+              38,
+              105
+            ],
+            [
               45,
+              105
+            ],
+            [
+              51,
               105
             ],
             [
               58,
               105
+            ],
+            [
+              3,
+              106
+            ],
+            [
+              4,
+              106
             ],
             [
               14,
@@ -2938,8 +3135,28 @@
               106
             ],
             [
+              38,
+              106
+            ],
+            [
+              39,
+              106
+            ],
+            [
+              51,
+              106
+            ],
+            [
               52,
               106
+            ],
+            [
+              64,
+              106
+            ],
+            [
+              187,
+              109
             ],
             [
               199,
@@ -2954,6 +3171,10 @@
               109
             ],
             [
+              215,
+              109
+            ],
+            [
               227,
               109
             ],
@@ -2962,7 +3183,27 @@
               109
             ],
             [
+              181,
+              110
+            ],
+            [
+              193,
+              110
+            ],
+            [
+              194,
+              110
+            ],
+            [
               206,
+              110
+            ],
+            [
+              221,
+              110
+            ],
+            [
+              222,
               110
             ],
             [
@@ -2971,6 +3212,26 @@
             ],
             [
               182,
+              111
+            ],
+            [
+              193,
+              111
+            ],
+            [
+              194,
+              111
+            ],
+            [
+              206,
+              111
+            ],
+            [
+              221,
+              111
+            ],
+            [
+              232,
               111
             ],
             [
@@ -2989,6 +3250,10 @@
               99
             ],
             [
+              71,
+              99
+            ],
+            [
               72,
               99
             ],
@@ -3065,7 +3330,59 @@
               99
             ],
             [
+              64,
+              100
+            ],
+            [
+              65,
+              100
+            ],
+            [
+              76,
+              100
+            ],
+            [
+              78,
+              100
+            ],
+            [
+              90,
+              100
+            ],
+            [
               97,
+              100
+            ],
+            [
+              102,
+              100
+            ],
+            [
+              103,
+              100
+            ],
+            [
+              104,
+              100
+            ],
+            [
+              116,
+              100
+            ],
+            [
+              129,
+              100
+            ],
+            [
+              130,
+              100
+            ],
+            [
+              142,
+              100
+            ],
+            [
+              155,
               100
             ],
             [
@@ -3075,6 +3392,14 @@
             [
               162,
               100
+            ],
+            [
+              168,
+              100
+            ],
+            [
+              64,
+              101
             ],
             [
               65,
@@ -3098,6 +3423,10 @@
             ],
             [
               129,
+              101
+            ],
+            [
+              141,
               101
             ],
             [
@@ -3129,12 +3458,40 @@
               103
             ],
             [
+              9,
+              104
+            ],
+            [
               21,
+              104
+            ],
+            [
+              33,
+              104
+            ],
+            [
+              57,
               104
             ],
             [
               58,
               104
+            ],
+            [
+              59,
+              104
+            ],
+            [
+              3,
+              105
+            ],
+            [
+              4,
+              105
+            ],
+            [
+              14,
+              105
             ],
             [
               21,
@@ -3145,12 +3502,28 @@
               105
             ],
             [
+              38,
+              105
+            ],
+            [
               45,
+              105
+            ],
+            [
+              51,
               105
             ],
             [
               58,
               105
+            ],
+            [
+              3,
+              106
+            ],
+            [
+              4,
+              106
             ],
             [
               14,
@@ -3165,8 +3538,28 @@
               106
             ],
             [
+              38,
+              106
+            ],
+            [
+              39,
+              106
+            ],
+            [
+              51,
+              106
+            ],
+            [
               52,
               106
+            ],
+            [
+              64,
+              106
+            ],
+            [
+              187,
+              109
             ],
             [
               199,
@@ -3181,6 +3574,10 @@
               109
             ],
             [
+              215,
+              109
+            ],
+            [
               227,
               109
             ],
@@ -3189,7 +3586,27 @@
               109
             ],
             [
+              181,
+              110
+            ],
+            [
+              193,
+              110
+            ],
+            [
+              194,
+              110
+            ],
+            [
               206,
+              110
+            ],
+            [
+              221,
+              110
+            ],
+            [
+              222,
               110
             ],
             [
@@ -3201,6 +3618,26 @@
               111
             ],
             [
+              193,
+              111
+            ],
+            [
+              194,
+              111
+            ],
+            [
+              206,
+              111
+            ],
+            [
+              221,
+              111
+            ],
+            [
+              232,
+              111
+            ],
+            [
               234,
               111
             ]
@@ -3209,7 +3646,7 @@
       ]
     },
     "approved": "2026-12-06",
-    "note": "Whole 240x360 title frame, drawn at (0,0). Rowhouse (with chimney), both neighbors, stoops, lamp post and sidewalk; sky is transparent. Code still draws the night sky, stars, moon, snow, rain, leaves, fireflies, chimney smoke and window glow behind/over it. The Christmas lights are baked in: fx.one lights.px lists the bulb pixels; the code blinks them by dimming those pixels in December and paints them the unlit garland green the rest of the year. Seasons (approved Dec 6): views winter (same as one), spring, summer, fall, picked by the real date like the code title; only winter has the baked lights (fx.winter). Spring/summer/fall: no snow, wreaths or tree; spring has flower boxes and a wet sidewalk, summer a dry warm sidewalk, fall leaves and mums. Code keeps the season's sky, rain, fireflies, leaves, Halloween pumpkins and holiday touches on top."
+    "note": "Whole 240x360 title frame, drawn at (0,0). Rowhouse (with chimney), both neighbors, stoops, lamp post and sidewalk; sky is transparent. Code still draws the night sky, stars, moon, snow, rain, leaves, fireflies, chimney smoke and window glow behind/over it. The Christmas lights are baked in: fx.one lights.px lists the bulb pixels (all 99 since the Dec 8 bug round; it listed 55); the code blinks them by dimming those pixels in December and paints them the unlit garland green the rest of the year. Seasons (approved Dec 6): views winter (same as one), spring, summer, fall, picked by the real date like the code title; only winter has the baked lights (fx.winter). Spring/summer/fall: no snow, wreaths or tree; spring has flower boxes and a wet sidewalk, summer a dry warm sidewalk, fall leaves and mums. Code keeps the season's sky, rain, fireflies, leaves, Halloween pumpkins and holiday touches on top."
   },
   "christmas-wreath": {
     "kind": "piece",
@@ -4192,7 +4629,25 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles. fx (Developer, Dec 8, bug round Job 2): measured on the picture for the code effect.",
+    "fx": {
+      "one": [
+        {
+          "kind": "steam",
+          "at": [
+            0,
+            0
+          ],
+          "spots": [
+            [
+              2,
+              1
+            ]
+          ],
+          "one": true
+        }
+      ]
+    }
   },
   "round-rug": {
     "kind": "piece",
@@ -5418,7 +5873,25 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile. fx (Developer, Dec 8, bug round Job 2): measured on the picture for the code effect.",
+    "fx": {
+      "one": [
+        {
+          "kind": "sway",
+          "at": [
+            0,
+            9
+          ],
+          "box": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "amp": 1
+        }
+      ]
+    }
   },
   "cat-art-wall": {
     "kind": "piece",
@@ -5548,7 +6021,27 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile. fx (Developer, Dec 8, bug round Job 2): measured on the picture for the code effect.",
+    "fx": {
+      "one": [
+        {
+          "kind": "sway",
+          "dir": "down",
+          "at": [
+            0,
+            4
+          ],
+          "box": [
+            0,
+            4,
+            23,
+            23
+          ],
+          "amp": 1.5,
+          "slow": 4
+        }
+      ]
+    }
   },
   "gallery-rail": {
     "kind": "piece",
@@ -5603,7 +6096,26 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile."
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile. fx (Developer, Dec 8, bug round Job 2): measured on the picture for the code effect.",
+    "fx": {
+      "one": [
+        {
+          "kind": "sway",
+          "dir": "down",
+          "at": [
+            0,
+            12
+          ],
+          "box": [
+            0,
+            12,
+            17,
+            12
+          ],
+          "amp": 1
+        }
+      ]
+    }
   },
   "sun-catcher": {
     "kind": "piece",
@@ -5620,7 +6132,41 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile. Dec 7: part map made all fixed (the earned sun catcher has no paintable part)."
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile. Dec 7: part map made all fixed (the earned sun catcher has no paintable part). fx (Developer, Dec 8, bug round Job 2): measured on the picture for the code effect.",
+    "fx": {
+      "one": [
+        {
+          "kind": "twinkle",
+          "at": [
+            0,
+            0
+          ],
+          "lights": [
+            [
+              3,
+              1
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              10,
+              5
+            ],
+            [
+              4,
+              7
+            ],
+            [
+              7,
+              9
+            ]
+          ],
+          "off": "#aaa6a1"
+        }
+      ]
+    }
   },
   "love-frame": {
     "kind": "piece",
@@ -6175,7 +6721,41 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles. fx (Developer, Dec 8, bug round Job 2): measured on the picture for the code effect.",
+    "fx": {
+      "front": [
+        {
+          "kind": "sway",
+          "at": [
+            0,
+            38
+          ],
+          "box": [
+            0,
+            0,
+            31,
+            38
+          ],
+          "amp": 1.2
+        }
+      ],
+      "back": [
+        {
+          "kind": "sway",
+          "at": [
+            0,
+            40
+          ],
+          "box": [
+            0,
+            0,
+            31,
+            40
+          ],
+          "amp": 1.2
+        }
+      ]
+    }
   },
   "cat-beds": {
     "kind": "piece",
@@ -6574,7 +7154,41 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles. fx (Developer, Dec 8, bug round Job 2): measured on the picture for the code effect.",
+    "fx": {
+      "front": [
+        {
+          "kind": "sway",
+          "at": [
+            0,
+            18
+          ],
+          "box": [
+            0,
+            0,
+            24,
+            18
+          ],
+          "amp": 1.2
+        }
+      ],
+      "back": [
+        {
+          "kind": "sway",
+          "at": [
+            0,
+            18
+          ],
+          "box": [
+            0,
+            0,
+            28,
+            18
+          ],
+          "amp": 1.2
+        }
+      ]
+    }
   },
   "nursery-crib": {
     "kind": "piece",
@@ -6837,7 +7451,7 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles.",
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles. fx (Developer, Dec 8, bug round Job 2): measured on the picture for the code effect.",
     "props": [
       {
         "id": "prop-teapot",
@@ -6865,7 +7479,41 @@
           ]
         }
       }
-    ]
+    ],
+    "fx": {
+      "front": [
+        {
+          "kind": "steam",
+          "at": [
+            0,
+            0
+          ],
+          "spots": [
+            [
+              7,
+              1
+            ]
+          ],
+          "withProps": true
+        }
+      ],
+      "back": [
+        {
+          "kind": "steam",
+          "at": [
+            0,
+            0
+          ],
+          "spots": [
+            [
+              11,
+              3
+            ]
+          ],
+          "withProps": true
+        }
+      ]
+    }
   },
   "stone-fireplace": {
     "kind": "piece",
@@ -7844,7 +8492,41 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles. fx (Developer, Dec 8, bug round Job 2): measured on the picture for the code effect.",
+    "fx": {
+      "front": [
+        {
+          "kind": "sway",
+          "at": [
+            0,
+            20
+          ],
+          "box": [
+            0,
+            0,
+            19,
+            20
+          ],
+          "amp": 1
+        }
+      ],
+      "back": [
+        {
+          "kind": "sway",
+          "at": [
+            0,
+            19
+          ],
+          "box": [
+            0,
+            0,
+            19,
+            19
+          ],
+          "amp": 1
+        }
+      ]
+    }
   },
   "bird-feeder": {
     "kind": "piece",
@@ -11001,7 +11683,26 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles. fx (Developer, Dec 8, bug round Job 2): measured on the picture for the code effect.",
+    "fx": {
+      "one": [
+        {
+          "kind": "sway",
+          "dir": "down",
+          "at": [
+            0,
+            8
+          ],
+          "box": [
+            0,
+            8,
+            11,
+            14
+          ],
+          "amp": 1
+        }
+      ]
+    }
   },
   "date-candles": {
     "kind": "piece",
@@ -24957,5 +25658,122 @@
       ]
     },
     "note": "Family Christmas set signature piece (spec 008 part D, Dec 8, 2026): a big family tree with homemade ornaments (popcorn-and-lights garland, felt hearts, salt-dough stars, a paper star on top) on a light grey tree skirt. Needs a catalog entry (suggest like christmas-tree: floor, w 1, d 1, h about 66, moves twinkle, anim 8). The tree looks the same from every side, so back = front. Anchor guessed like christmas-tree (13 rows above the bottom), then fine-tuned by the Developer (Dec 8): 47, so its bottom sits on the code drawing's bottom at every turn. fx: the 27 painted bulbs for the code twinkle. Skirt tints; everything else keeps its colors."
+  },
+  "pose-phone": {
+    "kind": "pose",
+    "sizes": [
+      "map"
+    ],
+    "bodies": [
+      "sarah",
+      "keegan",
+      "sarah-skirt"
+    ],
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#ff0000": "top",
+      "#00ff00": "sleeves",
+      "#0000ff": "bottoms",
+      "#ffff00": "shoes",
+      "#ff00ff": "skin",
+      "#00ffff": "hair",
+      "#000000": "fixed"
+    },
+    "note": "Pose: standing, looking down at a phone held in both hands (doomscroll, Video-call Mom). Whole figure recolored from the outfit (B with recolor); the phone is fixed, its glow stays code. Body sarah-skirt: Sarah in a dress or skirt.",
+    "approved": "2026-12-08",
+    "anchor": {
+      "front": [
+        9,
+        41
+      ]
+    },
+    "heads": {"sarah.map.front": {"head": [4, 3, 14, 12], "face": [6, 8, 12, 12]}, "keegan.map.front": {"head": [4, 1, 13, 10], "face": [5, 2, 12, 8]}, "sarah-skirt.map.front": {"head": [2, 3, 13, 12], "face": [5, 7, 11, 12]}}
+  },
+  "pose-bath": {
+    "kind": "pose",
+    "sizes": [
+      "map"
+    ],
+    "bodies": [
+      "sarah",
+      "keegan"
+    ],
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#ff0000": "top",
+      "#00ff00": "sleeves",
+      "#0000ff": "bottoms",
+      "#ffff00": "shoes",
+      "#ff00ff": "skin",
+      "#00ffff": "hair",
+      "#000000": "fixed"
+    },
+    "note": "Pose: in the bath, head and bare shoulders above the bubbles, eyes closed. Only skin and hair recolor; the bubbles are fixed. Anchor at the bottom of the bubbles: set it on the tub's water line.",
+    "approved": "2026-12-08",
+    "anchor": {
+      "front": [
+        12,
+        22
+      ]
+    },
+    "heads": {"sarah.map.front": {"head": [6, 1, 17, 14], "face": [8, 6, 16, 14]}, "keegan.map.front": {"head": [4, 1, 20, 14], "face": [4, 2, 20, 14]}}
+  },
+  "pose-cuddle": {
+    "kind": "pose",
+    "sizes": [
+      "map"
+    ],
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#ff0000": "sarah-top",
+      "#00ff00": "keegan-top",
+      "#0000ff": "sarah-bottoms",
+      "#ffff00": "keegan-bottoms",
+      "#ff00ff": "skin",
+      "#00ffff": "hair",
+      "#000000": "fixed"
+    },
+    "note": "Pose: Sarah and Keegan cuddling on the couch, one picture of the pair, front view, seated (Sarah on the left, her head on his shoulder, his arm around her). Each one's top and bottoms recolor from their outfits; shoes fixed. Anchor at the feet: the seat is the couch's.",
+    "approved": "2026-12-08",
+    "anchor": {
+      "front": [
+        14,
+        35
+      ]
+    },
+    "heads": {"map.front": {"sarah": {"head": [5, 0, 14, 11], "face": [7, 4, 13, 11]}, "keegan": {"head": [14, 1, 21, 11], "face": [14, 1, 20, 11]}}}
+  },
+  "pose-bed-pair": {
+    "kind": "pose",
+    "sizes": [
+      "map"
+    ],
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#ff0000": "sarah-top",
+      "#00ff00": "keegan-top",
+      "#0000ff": "sarah-bottoms",
+      "#ffff00": "keegan-bottoms",
+      "#ff00ff": "skin",
+      "#00ffff": "hair",
+      "#000000": "fixed"
+    },
+    "note": "Pose: Sarah and Keegan asleep side by side in bed, seen from above, holding hands (Sarah on the left). Plain sleeping. Tees recolor (sarah-top, keegan-top); pillows and the light blue blanket are fixed. Anchor at the bottom of the blanket: line it up with the bed's foot of the covers.",
+    "approved": "2026-12-08",
+    "anchor": {
+      "front": [
+        28,
+        32
+      ]
+    },
+    "heads": {"map.front": {"sarah": {"head": [11, 1, 24, 16], "face": [11, 1, 24, 16]}, "keegan": {"head": [36, 4, 45, 14], "face": [36, 4, 45, 14]}}}
   }
 }

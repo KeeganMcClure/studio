@@ -388,7 +388,15 @@
     if (d.slot === 'top' || d.slot === 'bottom') delete o.dress;
     if (G.menu && G.menu.kind === 'style') { G.menu.happy = performance.now(); if (!G.styleGig) SS.moment(G, 'outfit'); }
     if (who === 'sarah' && d.id === 'orange-rocks-tee') SS.moment(G, 'orange-rocks');   // the memory book: the ORANGE ROCKS tee, worn
+    if (d.holiday === 'halloween') SS.halloweenCheck(G);
     G.changed(true); return 'on';
+  };
+  // the memory book's Halloween costumes (spec 009 part D): she dresses Sarah and Keegan in Halloween pieces on Oct 31. Checked
+  // when a Halloween piece goes on and when the day opens (bug round Job 4, Dec 8: nothing fired it before)
+  SS.halloweenCheck = function (G) {
+    var d = SS.now(); if (d.getMonth() !== 9 || d.getDate() !== 31 || G.styleGig || !G.save || !G.save.style) return;
+    var dressed = function (who) { var o = G.save.style[who] || {}; return Object.keys(o).some(function (k) { var p = o[k], q = p && p.id && BYID[p.id]; return !!(q && q.holiday === 'halloween'); }); };
+    if (dressed('sarah') && dressed('keegan')) SS.moment(G, 'halloween');
   };
   SS.setHair = function (G, who, style, shade) {
     var o = SS.outfitOf(G, who);
