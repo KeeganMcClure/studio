@@ -57,6 +57,17 @@ Mockup: `mockups/shell-off-v2.png`, rendered from the real game with all the Pix
 3. **The status bar matches the game.** On her Home Screen app, the clock and battery sit over the game's night color, not white or black. *Claude default:* `theme-color` `#22171f` and `apple-mobile-web-app-status-bar-style` `black-translucent` on her standalone page.
 4. **The "turn it upright" card stays** for a phone held sideways.
 
+## Part E: search (Keegan, Dec 8)
+
+Mockup: `mockups/search-v2.png`. Keegan approved it Dec 8 and asked for the button to be easy to see and pinned to the far right.
+
+1. **The button:** the Home catalog tray, the yard tray and the Style list each get a search button. It's rose (`#e46f8b`) with a white magnifier, about 22 × 13 game pixels, pinned to the far right of the tray's label line. The page arrows move left of it.
+2. **Typing:** tapping it dims the room and drops a search card under the top bar, with a real text field (so the iPhone keyboard opens) and an × to cancel. Results show in that card, above the keyboard, as she types: up to 8 cards, with "‹ ›" if there are more. The keyboard never covers them. Tapping a result takes it like a tray card does (drag or tap to place, wear in Style).
+3. **Results in the tray:** tapping the keyboard's search key, or anywhere outside the card, closes the keyboard and shows every match in the tray, across all its tabs. The label line becomes a pink chip `"LAMP" · 7 FOUND` with an × that clears the search. No tab is lit during a search. Tapping a tab also clears it.
+4. **What it matches:** any word she types, at the start of a word, with case ignored, in the item's name, its tab name (`chair` finds Seating), its use (sofa, bed, lamp, stove), its holiday (`christmas`), Ours for their real things, and its color names where the item has them. Typing two words finds items that match both. *Claude default:* no spelling fixes.
+5. **Where it searches:** Home searches the house catalog, the yard tray searches the yard catalog (pieces, seeds, pots and ground), and Style searches the clothes and hair for whoever she's dressing. Life prices, "Back in December" and locked pieces show just as they do in the tabs.
+6. **Kept:** the last search clears when she leaves the tray. Nothing is saved.
+
 ## Checks
 
 - `npm run check` loses the tests that need the handheld (D-pad, A, B, Select and Start on screen; the title bar below the status bar) and gains these:
@@ -66,6 +77,7 @@ Mockup: `mockups/shell-off-v2.png`, rendered from the real game with all the Pix
   - The 600 random presses become 600 random taps (plus keys on a computer).
   - Pinch settles at 1×, 2× or 3×.
   - Guide words have no "Start", "Select" or "D-pad".
+  - Search: "lamp" in Home finds every lamp across the tabs, "christmas" finds the holiday pieces, Style search finds clothes by name, the results card sits above a 336 px keyboard at 430 × 932, and × clears it.
 - A playtest on a real iPhone during the Dec 20 to 22 sweep, by touch only.
   - Tap close to the cats, people and furniture: the right thing is picked, never the floor beside it.
   - With Bigger text on, every small label grows (some are only 5 to 6 game pixels tall).
