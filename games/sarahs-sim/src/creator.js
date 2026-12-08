@@ -155,9 +155,11 @@
     else {
       var cur = L.key ? (L.key === 'hair' ? m.p.outfit.hair : m.p.look[L.key]) : null;
       txt(m.tab === 'skin' ? 'SKIN' : m.tab.toUpperCase(), 6, cy + 1, P.ink, 6);
-      txt(L.shapes.length ? L.shapes.length + ' SHAPES' : SS.SKINS.length + ' TONES', W - 6, cy + 1, P.soft, 5, 'right');
+      var count = L.shapes.length ? L.shapes.length + ' SHAPES' : SS.SKINS.length + ' TONES'; txt(count, W - 6, cy + 1, P.soft, 5, 'right');
       var pages = Math.max(1, Math.ceil(L.shapes.length / 8)); if (m.page >= pages) m.page = pages - 1;
-      if (pages > 1) { txt('‹ ' + (m.page + 1) + '/' + pages + ' ›', W - 60, cy + 1, P.ink, 5, 'center'); hit(G, W - 84, cy - 3, 48, 12, function () { m.page = (m.page + 1) % pages; }); }
+      // the page arrows just left of the count, never over it (bug round J: "1/4 ›" ran into "26 SHAPES")
+      var pcx = W - 6 - Math.ceil(SS.tw(count, 5) * (SS.BIG ? 1.12 : 1)) - 8 - Math.ceil(SS.tw('‹ ' + (m.page + 1) + '/' + pages + ' ›', 5) * (SS.BIG ? 1.12 : 1)) / 2;
+      if (pages > 1) { txt('‹ ' + (m.page + 1) + '/' + pages + ' ›', pcx, cy + 1, P.ink, 5, 'center'); hit(G, pcx - 24, cy - 3, 48, 12, function () { m.page = (m.page + 1) % pages; }); }
       L.shapes.slice(m.page * 8, m.page * 8 + 8).forEach(function (sh, j) {
         var sx = 4 + (j % 4) * 58.5, sy = cy + 10 + Math.floor(j / 4) * 28, on = sh === cur, idx = m.page * 8 + j;
         R(sx, sy, 55, 26, on ? '#fde3ea' : (m.focus && m.cur === idx ? P.blush : '#fbeedd')); R(sx, sy + 25, 55, 1, P.trayEdge);

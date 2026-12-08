@@ -283,7 +283,7 @@
     if (door && G.floor === 0) { var q = SS.vp(door.x + .5, door.y, 50), sc = toScreen(q[0], q[1]); bx = Math.max(4, Math.min(W - 80, Math.round(sc[0] - 36))); by = Math.max(26, Math.round(sc[1] - 42)); }
     // one face box per visitor at the door: Marco and Jules share a bubble, Biscuit has his own box in Priya's (neighbors-v1)
     var faces = SS.NEIGHBORS[K.who] ? SS.NEIGHBORS[K.who].faces : K.faces || [K.who];   // a group: every face (people.js)
-    bx = Math.max(4, Math.min(bx, W - (8 + faces.length * 28 + 38) - 4));
+    bx = Math.max(4, Math.min(bx, W - (8 + faces.length * 28 + 38) - 28));   // clear of the floor buttons down the right (bug round J: four faces ran under them)
     var bw = SS.knockBubble(c, bx, by, faces, t)[0];
     hit(G, bx, by, bw, 42, function () { SS.letIn(G); });
     // Let in or Not now
@@ -311,7 +311,7 @@
     R(4, by, W - 8, bh, P.tray); R(4, by + bh - 1, W - 8, 1, P.trayEdge); c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(5, by + 1, W - 10, bh - 2); c.lineWidth = 1;
     c.font = '7px "Press Start 2P", monospace'; var tw = Math.ceil(c.measureText(name).width) + 14;
     R(10, by - 13, tw, 14, P.rose); R(10, by - 13, tw, 1, P.roseHi); txt(name, 17, by - 9, '#fff', 7);
-    R(tw + 16, by - 12, 86, 12, P.tray); R(tw + 16, by - 1, 86, 1, P.trayEdge);
+    var hw = Math.max(86, 52 + SS.vtw('Friends', 11)); R(tw + 16, by - 12, hw, 12, P.tray); R(tw + 16, by - 1, hw, 1, P.trayEdge);   // wide enough for Friends in Bigger text (bug round J)
     var hearts = SS.friendHearts(G, m.who); for (var i = 0; i < 5; i++) heart(tw + 20 + i * 9, by - 9, i < hearts);
     SS.vt('Friends', tw + 66, by - 13, P.soft, 11);
     lines.forEach(function (l, i) { SS.vt(l, 14, by + 6 + i * 13, '#3b2430', 13); });

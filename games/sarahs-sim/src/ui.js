@@ -301,6 +301,15 @@
     treat: function (c, x, y, k) { R(x + 1, y + 3, 8, 4, k); R(x + 2, y + 4, 1, 1, '#f3d38a'); R(x + 6, y + 5, 1, 1, '#f3d38a'); }
   };
   SS.actIcon = function (c, name, x, y, on) { (AICON[name] || AICON.star)(c, x, y, on ? '#fff' : P.ink); };
+  // an action's label in its button: squeezed a little rather than run past the edge (WITH KEEGAN, FIND A GIG, VIDEO-CALL are
+  // a few pixels wider than the room beside the icon), taller in Bigger text but never wider
+  function label(s, x, y, col, max) {
+    var c = G0().c; if (!SS.BIG && SS.tw(s, 5) <= max) { txt(s, x, y, col, 5); return; }
+    var w0 = SS.tw(s, 5), size = SS.BIG ? 7 : 5;
+    c.font = size + 'px "Press Start 2P", monospace'; c.fillStyle = col; c.textAlign = 'left'; c.textBaseline = 'top';
+    c.fillText(s, Math.round(x), Math.round(y - (size - 5) / 2), Math.min(max, w0 + 1));
+  }
+  function G0() { return SS.G; }
   SS.drawBubble2 = function (G, W, b) {
     var c = G.c, items = b.actions, w = 148, rows = Math.ceil(items.length / 2), sub = b.sub ? 8 : 0, h = 18 + sub + rows * 22 + 2 - (rows ? 0 : 4);
     var tx = Math.round(b.tip[0]), ty = Math.round(b.tip[1]);
@@ -320,8 +329,10 @@
       var bw = (w - 14) / 2, bx = x + 5 + (i % 2) * (bw + 4), by = y + 16 + sub + Math.floor(i / 2) * 22, sel = i === b.cur;
       R(bx, by, bw, 19, sel ? P.rose : P.cell); R(bx, by + 18, bw, 1, sel ? P.roseSh : P.trayEdge); if (sel) R(bx, by, bw, 1, P.roseHi);
       SS.actIcon(c, it.icon, bx + 4, by + 5, sel);
-      txt(it.name, bx + 17, by + (it.sub ? 3 : 7), sel ? '#fff' : P.ink, 5); if (it.sub) txt(it.sub, bx + 17, by + 11, sel ? '#fff' : P.ink, 5);
-      if (i === 0) { R(bx + bw - 10, by - 5, 12, 12, '#3b2430'); R(bx + bw - 9, by - 4, 10, 10, P.rose); txt('A', bx + bw - 7, by - 2, '#fff', 6); }
+      // labels keep their width in Bigger text, and the A badge sits above the label's corner, not on it (bug round J: it hid
+      // the end of FIND A GIG, and VIDEO-CALL ran out of its button)
+      label(it.name, bx + 17, by + (it.sub ? 3 : 7), sel ? '#fff' : P.ink, bw - 19); if (it.sub) label(it.sub, bx + 17, by + 11, sel ? '#fff' : P.ink, bw - 19);
+      if (i === 0) { R(bx + bw - 5, by - 8, 11, 11, '#3b2430'); R(bx + bw - 4, by - 7, 9, 9, P.rose); txt('A', bx + bw - 2, by - 5, '#fff', 5); }
       hit(G, bx, by, bw, 19, function () { G.doBubble(i); }, i === 0 ? { tip: 'bubble' } : null);
     });
   };
