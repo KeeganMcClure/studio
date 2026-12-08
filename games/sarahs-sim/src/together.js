@@ -515,6 +515,7 @@
     }
     var SP = G.tgBedPair, pic3 = SP && !R && TG.pic('bedPair'), bed3 = SP && W.byUid[SP.bed];
     if (pic3 && bed3 && W.floorOf(bed3) === f && s0.on === bed3.uid && k0.on === bed3.uid && s0.pose === 'lie' && k0.pose === 'lie') { var it3 = bedPair(W, bed3, Z, pic3); if (byUid && byUid[bed3.uid]) it3.after = byUid[bed3.uid]; items.push(it3); s0.inPic = k0.inPic = it3.head; }
+    else if (SP && !R && bed3 && W.floorOf(bed3) === f && s0.on === bed3.uid && k0.on === bed3.uid && s0.pose === 'lie' && k0.pose === 'lie') { var it4 = bedPairArt(W, bed3, Z); if (it4) { if (byUid && byUid[bed3.uid]) it4.after = byUid[bed3.uid]; items.push(it4); s0.inPic = k0.inPic = it4.head; } }
     if (TG.sofaItem) TG.sofaItem(W, f, Z, items, byUid);
     var P2 = G.tgPair, pic2 = P2 && TG.pic(P2.slot);
     if (pic2 && s0.f === f && k0.f === f && !s0.path.length && !k0.path.length) { var it2 = standPair(Z, pic2, P2); items.push(it2); s0.inPic = k0.inPic = it2.head; }
@@ -536,6 +537,18 @@
       } };
   }
   TG.bedPair = bedPair;
+  // lying in together in the PixelLab picture (pose-bed-pair, Dec 8): the two of them seen from above under one light blue
+  // blanket, pillows drawn in. The pillows at the bed's head end and the anchor (the bottom of the blanket) at the foot of
+  // the covers, in the middle of the bed. null for the code figures
+  function bedPairArt(W, bed, Z) {
+    var P = SS.artPairPic && SS.artPairPic('pose-bed-pair'); if (!P) return null;
+    var d = W.def(bed), M = SS.Model(null, d, bed, { x: bed.x, y: bed.y, rot: bed.r || 0 }), top = (d.seat || 13) + 2;
+    var hw = M.wp(d.w / 2, .12), fw = M.wp(d.w / 2, d.d - .08), hq = SS.vp(hw[0], hw[1], Z + top), fq = SS.vp(fw[0], fw[1], Z + top);
+    var x = Math.round((hq[0] + fq[0]) / 2), y = Math.round(fq[1]), mid = M.wp(d.w / 2, d.d / 2), vc = SS.vxy(mid[0], mid[1]), y0 = y - P.an[1];
+    return { kind: 'tg', x0: vc[0] - .3, x1: vc[0] + .3, y0: vc[1] - .3, y1: vc[1] + .3, z0: Z + top, z1: Z + top + 4, head: [x, y0 + 2], art: true,
+      draw: function (c) { c.drawImage(P.im, x - P.an[0], y0); } };
+  }
+  TG.bedPairArt = bedPairArt;
   // two people standing in one picture (side view, facing right as drawn): on the hug pair's floor line, the far one's feet
   // (pixart.js, artMapPose: the pair stands at the far one's feet + 1), between the two of them; flipped to face the other way
   function standPair(Z, pic, P2) {

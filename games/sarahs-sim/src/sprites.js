@@ -562,6 +562,8 @@
   }
   SS.bathPerson = function (c, x, y, o) {
     o = o || {}; var img = bathImg(), t = (o.t || 0) / 1000;
+    // the bath picture (pose-bath, Dec 8): its own bubbles, on the water line, behind the rim; the code steam still rises
+    if (SS.artBath && SS.artBath(c, o.who || 'sarah', x, y, o)) { bathSteam(c, x, y, t); return; }
     c.save();
     if (o.clip) { c.beginPath(); c.moveTo(o.clip[0][0], o.clip[0][1]); for (var i = 1; i < o.clip.length; i++) c.lineTo(o.clip[i][0], o.clip[i][1]); c.closePath(); c.clip(); }
     var dx = Math.round(x - 14), dy = Math.round(y - 22);
@@ -574,13 +576,16 @@
       c.fillStyle = '#cfe3f2'; c.fillRect(bx - 1, by - r + 1, 1, 1);
     });
     c.restore();
-    // a few bubbles drifting up, and wisps of steam (not clipped: they rise above the rim)
+    bathSteam(c, x, y, t);
+  };
+  // a few bubbles drifting up, and wisps of steam (not clipped: they rise above the rim)
+  function bathSteam(c, x, y, t) {
     for (var k = 0; k < 3; k++) { var ph = (t * .35 + k / 3) % 1, bx2 = Math.round(x - 8 + k * 8 + Math.sin(t * 2 + k) * 2), by2 = Math.round(y - 4 - ph * 30);
       c.globalAlpha = 1 - ph; c.strokeStyle = '#ffffff'; c.beginPath(); c.arc(bx2, by2, 1.5, 0, 7); c.stroke(); c.globalAlpha = 1; }
     for (var w = 0; w < 2; w++) { var ph2 = (t * .25 + w / 2) % 1, sx = x + (w ? 9 : -10), sy = y - 26 - ph2 * 14;
       c.fillStyle = 'rgba(255,255,255,' + (.35 * (1 - ph2)).toFixed(2) + ')';
       for (var q = 0; q < 6; q++) c.fillRect(Math.round(sx + Math.sin(ph2 * 6 + q * .9) * 2), Math.round(sy - q * 2), 1, 2); }
-  };
+  }
   // a head and the top of the shoulders, for lying in bed (agents.js draws the body as a bump under the covers)
   SS.headImg = function (who, back, look) {
     var k = 'head' + who + (back ? 'B' : 'F') + lk(look); if (CACHE[k]) return CACHE[k];

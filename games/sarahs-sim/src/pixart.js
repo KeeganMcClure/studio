@@ -712,7 +712,9 @@
   SS.artMapPerson = function (c, who, x, y, o) {
     if (!A.any() || (who !== 'sarah' && who !== 'keegan')) return null;
     var pose = o.pose || 'stand'; if (pose !== 'stand' && pose !== 'walk1' && pose !== 'walk2') return null;
-    if (o.arms) return null;   // holding the phone (and its glow) is its own pose: code until its picture comes
+    // holding the phone is its own pose (pose-phone, SS.artMapPose); seen from behind there's no phone picture, so she stays
+    // the standing back picture (the last poses, Dec 8)
+    if (o.arms && !(o.arms === 'phone' && o.back)) return null;
     var G = SS.G; if (!G || !G.save) return null;
     var ow = o.look && o.look.outfit; if (!ow) return null;
     var view = (o.back ? 'back' : 'front') + (pose === 'stand' ? '' : '.' + pose);
@@ -734,10 +736,14 @@
   // in the dress color, a skirt the bottoms in the skirt color. The hug and the kiss are one picture of the pair, Sarah on the
   // left: each one's top and bottoms recolor (sarah-top, keegan-top, sarah-bottoms, keegan-bottoms); their skin, hair and
   // shoes stay as drawn. Side pictures face right and flip like the code poses. Anything without a picture stays code
-  // (poses.js): standing up to snack, reading or stirring with her back to you, the phone, lying in bed under the covers.
+  // (poses.js): standing up to snack, reading or stirring with her back to you, lying in bed under the covers. The phone,
+  // the bath, cuddling up on the sofa and lying in together on a double bed have pictures since Dec 8 (the last poses).
   function poseOf(o) {
     var a = o.act, pose = o.pose || 'stand';
-    if (o.arms) return null;   // the phone and its glow stay code
+    // standing with the phone (Video-call Mom): pose-phone, its glow code. Sitting with it (doomscrolling on the sofa): the sit
+    // picture with the phone and its glow drawn in her hands (Keegan's pick, Dec 8)
+    if (o.arms === 'phone') { if (o.back || (pose !== 'stand' && pose !== 'sit')) return null; if (pose === 'stand') return ['pose-phone', 'front']; }
+    else if (o.arms) return null;
     if (a) {
       if (a.kind === 'kneel') return ['pose-kneel', 'side'];
       if (a.kind === 'type') return ['pose-type', 'side'];
@@ -815,12 +821,47 @@
     // the pose pictures have their own drawn faces since studio PR #473, so the code map face isn't added on them any more
     // (POSE_CODE_FACE turns it back on); asleep: the cap off in bed
     else if (hd && id !== 'pose-sleep') { if (POSE_CODE_FACE) poseFace(pc, who, G, o, hd, P[1], a0(o)); poseHat(pc, who, D, hd, P[1]); }
+    if (id === 'pose-phone' && hd) phoneGlow(pc, hd);
+    else if (o.arms === 'phone' && hd && P[1] !== 'back') lapPhone(pc, hd);
     var X = Math.round(ax), Y = Math.round(ay);
     if (flip) { c.save(); c.translate(X + an[0] + 1, Y - an[1]); c.scale(-1, 1); c.drawImage(cv, 0, 0); c.restore(); } else c.drawImage(cv, X - an[0], Y - an[1]);
     SS.lastTop = Math.round(ay) - an[1] + 2;
     return SS.lastTop;
   };
   var POSE_CODE_FACE = false;
+  // the phone's glow over pose-phone (code, spec 012 part D, People 13): the screen faces her, so its light spills up over the
+  // phone's top edge between her hands, just under the head box, and lights her chin from below
+  function phoneGlow(c, hd) {
+    var h = hd.head, mx = Math.round((h[0] + h[2]) / 2), by = h[3];
+    c.fillStyle = 'rgba(190,225,255,.18)'; c.fillRect(mx - 3, by - 2, 6, 2);
+    c.fillStyle = 'rgba(200,235,255,.7)'; c.fillRect(mx - 2, by + 2, 4, 1);
+  }
+  // sitting with the phone: a small phone held upright in her lap between her hands, its back to you, and its light on her
+  // chin (from the head box: the hands sit about 8 rows under the chin on the sit pictures)
+  function lapPhone(c, hd) {
+    var h = hd.head, mx = Math.round((h[0] + h[2]) / 2), y = h[3] + 8;
+    c.fillStyle = '#3b2430'; c.fillRect(mx - 2, y, 4, 5); c.fillStyle = '#5a4650'; c.fillRect(mx - 1, y + 1, 2, 3); c.fillStyle = '#7a6670'; c.fillRect(mx - 1, y + 1, 2, 1);
+    c.fillStyle = 'rgba(200,235,255,.7)'; c.fillRect(mx - 2, y - 1, 4, 1);
+    c.fillStyle = 'rgba(190,225,255,.18)'; c.fillRect(mx - 3, h[3] - 2, 6, 2);
+  }
+  // in the bath (pose-bath): the head and bare shoulders over the bubbles, only the skin and hair recolored. Feet of the
+  // picture (its anchor) at the water line x, y; clip is the tub's front rim on screen. True when drawn, false for code
+  SS.artBath = function (c, who, x, y, o) {
+    if (!A.any() || (who !== 'sarah' && who !== 'keegan')) return false;
+    var G = SS.G, D = G && G.save && SS.mapWear && SS.mapWear(G, who), v = who + '.map.front'; if (!D || !D.k || !A.has('pose-bath', v)) return false;
+    var cs = wearColors(G, who, D), pic = A.paint('pose-bath', v, { skin: cs.skin, hair: cs.hair }, {}), an = A.anchor('pose-bath', v), X = Math.round(x), Y = Math.round(y);
+    c.save();
+    if (o && o.clip) { c.beginPath(); c.moveTo(o.clip[0][0], o.clip[0][1]); for (var i = 1; i < o.clip.length; i++) c.lineTo(o.clip[i][0], o.clip[i][1]); c.closePath(); c.clip(); }
+    if (o && o.flip) { c.translate(X + an[0] + 1, Y - an[1]); c.scale(-1, 1); c.drawImage(pic, 0, 0); } else c.drawImage(pic, X - an[0], Y - an[1]);
+    c.restore(); return true;
+  };
+  // a pair picture (pose-cuddle, pose-bed-pair), each one's top and bottoms from what they wear now; null for code
+  SS.artPairPic = function (id) {
+    var G = SS.G; if (!A.any() || !G || !G.save || !A.has(id, 'map.front')) return null;
+    var W2 = pairWear(G); if (!W2) return null;
+    var cs = wearColors(G, 'sarah', W2.sarah), ck = wearColors(G, 'keegan', W2.keegan);
+    return { im: A.paint(id, 'map.front', { 'sarah-top': cs.top, 'keegan-top': ck.top, 'sarah-bottoms': cs.bottoms, 'keegan-bottoms': ck.bottoms }, {}), an: A.anchor(id, 'map.front') };
+  };
   function a0(o) { return o.act && o.act.kind === 'arms' && /^read/.test(o.act.name || '') ? 1 : 0; }   // reading: eyes lowered to the page
   // the map face on a pose picture (Dec 7 pose check): the standing figure's two eyes and mouth, placed on the pose's face
   // box (the skin under the hair); a side pose faces right, so one eye and the corner of the mouth near the front of the

@@ -49,12 +49,21 @@
       if (so && W.def(so).use === 'sofa' && k.on === so.uid && s.pose === 'sit' && k.pose === 'sit' && !s.path.length && !k.path.length) { V.sofa = so.uid; sofaStart(G, so, V); }
     }
     if (V.sofa) sofaTick(G, A, V, dt);
+    // with the cuddles switched off (the repo's placeholder, so Dev), the pictures alone (Keegan's pick, Dec 8): cuddling up
+    // on the sofa shows the cuddle picture and lying in on a double bed the bed picture; no extras, no cats, no words
+    if (!TG.on('cuddles') && !V.plain) {
+      var on = s.on && W.byUid[s.on], du = on && W.def(on);
+      if (a.name === 'CUDDLE UP' && du && du.use === 'sofa' && k.on === on.uid && s.pose === 'sit' && k.pose === 'sit' && !s.path.length && !k.path.length) { V.plain = 'sofa'; G.tgSofa = { sofa: on.uid, close: true, plain: true }; }
+      if (a.how === 'lie' && a.together && du && du.use === 'bed' && du.w >= 2 && k.on === on.uid && s.pose === 'lie' && k.pose === 'lie') { V.plain = 'bed'; G.tgBedPair = { bed: on.uid, plain: true }; }
+    }
   };
   TG.actEnd = function (G, A, cancelled) {
     var V = A && A.tg; if (!V) return;
     var s = G.people.sarah, k = G.people.keegan;
     if (V.bed) { G.tgBedPair = null; k.lieToward = null; k.lieShift = null; s.lieToward = null; }
     if (V.sofa) sofaEnd(G, A, V, cancelled);
+    if (V.plain === 'sofa') { G.tgSofa = null; s.inPic = null; }
+    if (V.plain === 'bed') G.tgBedPair = null;
     (V.cats || []).forEach(function (c) { if (c.held === 'tg') { c.held = false; c.wait = rand(3, 8); if (c.on && G.W.byUid[c.on]) SS.agentGetUp(G, c); } });
     var L = G.cats.louie; if (L.held === 'tg') { L.held = false; L.wait = 3; }
     if (V.after) setTimeout(function () { say(s, V.after, 1.8); }, 50);
@@ -143,7 +152,8 @@
   TG.codeFeetFits = codeFeetFits;
   // drawn with the world (together.js items): the pair picture on the sofa, at his seat on the sit's own seat line
   TG.sofaItem = function (W, f, Z, items, byUid) {
-    var G = SS.G, T = G.tgSofa; if (!T || T.close) return;
+    var G = SS.G, T = G.tgSofa; if (!T) return;
+    if (T.close) { cuddleItem(G, W, f, Z, items, byUid, T); return; }
     var so = W.byUid[T.sofa], pic = TG.pic(T.slot), k = G.people.keegan, s = G.people.sarah; if (!so || !pic || W.floorOf(so) !== f || k.on !== so.uid || s.on !== so.uid) return;
     var d = W.def(so), meta = ((PV().artFit || {})[T.slot]) || { x: Math.floor(pic.w / 2), hip: pic.h - 15 }, q = SS.vp(k.x, k.y, Z + (d.seat || 15)), floorY = q[1] + (d.seat || 15);
     var hipY = floorY + 2 - SS.SIT_BODY.keegan.H + SS.SIT_BODY.keegan.hip, x = Math.round(q[0]), y = Math.round(hipY - meta.hip), vc = SS.vxy(k.x, k.y);
@@ -152,9 +162,27 @@
     if (byUid && byUid[so.uid]) it.after = byUid[so.uid];
     items.push(it); s.inPic = k.inPic = it.head; T.drawn = [T.flip ? x - (pic.w - meta.x) : x - meta.x, y, pic.w, pic.h];
   };
-  // sitting close: a throw over both, in a cozy color
+  // cuddled up (pose-cuddle, Dec 8): one picture of the two of them, in place of the two seated figures. Its feet (the
+  // anchor) on the floor under the middle of their two seats, so its seat is the sofa's, as with sitting; turned so she's on
+  // her own side. One that would poke past the sofa's ends, or with nobody in pictures, leaves the code version
+  function cuddleItem(G, W, f, Z, items, byUid, T) {
+    var so = W.byUid[T.sofa], s = G.people.sarah, k = G.people.keegan; T.pic = false;
+    if (!so || W.floorOf(so) !== f || k.on !== so.uid || s.on !== so.uid || s.pose !== 'sit' || k.pose !== 'sit' || s.path.length || k.path.length) return;
+    var P = SS.artPairPic && SS.artPairPic('pose-cuddle'); if (!P) return;
+    var d = W.def(so), ps = SS.vp(s.x, s.y, Z), pk = SS.vp(k.x, k.y, Z), flip = ps[0] > pk[0], x = Math.round((ps[0] + pk[0]) / 2), y = Math.round((ps[1] + pk[1]) / 2);
+    var M = SS.Model(null, d, so, { x: so.x, y: so.y, rot: so.r || 0 }), xs = [[0, 0], [d.w, 0], [d.w, d.d], [0, d.d]].map(function (u) { var q = M.wp(u[0], u[1]); return SS.vp(q[0], q[1], Z)[0]; });
+    var left = flip ? x - (P.im.width - 1 - P.an[0]) : x - P.an[0], right = left + P.im.width;
+    if (left < Math.min.apply(null, xs) - 4 || right > Math.max.apply(null, xs) + 4) return;
+    var vc = SS.vxy((s.x + k.x) / 2, (s.y + k.y) / 2), top = y - P.an[1];
+    var it = { kind: 'tg', x0: vc[0] - .2, x1: vc[0] + .2, y0: vc[1] - .2, y1: vc[1] + .2, z0: Z + (d.seat || 15), z1: Z + (d.seat || 15) + 30, head: [x, top + 2],
+      draw: function (c) { if (flip) { c.save(); c.translate(x + P.an[0] + 1, top); c.scale(-1, 1); c.drawImage(P.im, 0, 0); c.restore(); } else c.drawImage(P.im, x - P.an[0], top); } };
+    if (byUid && byUid[so.uid]) it.after = byUid[so.uid];
+    items.push(it); s.inPic = k.inPic = it.head; T.pic = true; T.drawn = [left, top, P.im.width, P.im.height];
+  }
+  TG.cuddleItem = cuddleItem;
+  // sitting close: a throw over both, in a cozy color (not over the cuddle picture: their laps are drawn in it)
   TG.closeOver = function (c, a, p) {
-    var G = SS.G, T = G && G.tgSofa; if (!T || !T.close || a.who !== 'sarah' || a.pose !== 'sit') return;
+    var G = SS.G, T = G && G.tgSofa; if (!T || !T.close || T.pic || T.plain || a.who !== 'sarah' || a.pose !== 'sit') return;
     var k = G.people.keegan; if (!k.lastP || k.on !== a.on) return;
     var x0 = Math.round(Math.min(p[0], k.lastP[0]) - 7), x1 = Math.round(Math.max(p[0], k.lastP[0]) + 7), y = Math.round(Math.max(p[1], k.lastP[1]) + (a.z || 15) - 12);
     c.fillStyle = '#3b2430'; c.fillRect(x0 - 1, y - 1, x1 - x0 + 2, 6); c.fillStyle = '#7fa7a0'; c.fillRect(x0, y, x1 - x0, 4); c.fillStyle = '#a7c7c0'; c.fillRect(x0, y, x1 - x0, 1);

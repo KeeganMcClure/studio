@@ -3406,9 +3406,10 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       const cuddle = { name: 'CUDDLE UP', how: 'sit', together: true }, lieIn = { name: 'LIE IN', how: 'lie', together: true }, kiss = { name: 'KISS', fx: 'kiss', together: true };
       // the placeholder has them off: the actions play exactly as before
       if (!PRIV) {
-        open(21); seat(sofas()[0], 'sit'); let A = { t: 0, dur: 5 }; TG.actTick(G, A, cuddle, .05, 0); if (G.tgSofa) out.push('cuddling up changed with the placeholder');
+        // the pictures alone (Keegan, Dec 8): the plain cuddle picture state, with no extras, cats or words, gone after
+        open(21); seat(sofas()[0], 'sit'); let A = { t: 0, dur: 5 }; TG.actTick(G, A, cuddle, .05, 0); if (!G.tgSofa || !G.tgSofa.plain || (A.tg && (A.tg.sofa || A.tg.ralph || A.tg.louieArm)) || G.cats.louie.held || G.cats.ralph.held) out.push('cuddling up with the placeholder: not the plain picture'); TG.actEnd(G, A, false); if (G.tgSofa) out.push('cuddling up with the placeholder: left behind after');
         A = { t: 0, dur: 3 }; TG.actTick(G, A, kiss, .05, 0); if (A.dur !== 3) out.push('a kiss changed with the placeholder');
-        open(8); seat(dbl(), 'lie'); TG.actTick(G, { t: 0 }, lieIn, .05, 0); if (G.tgBedPair) out.push('lying in changed with the placeholder');
+        open(8); seat(dbl(), 'lie'); { const A2 = { t: 0 }; TG.actTick(G, A2, lieIn, .05, 0); if (!G.tgBedPair || !G.tgBedPair.plain || G.people.keegan.lieToward || G.cats.louie.held) out.push('lying in with the placeholder: not the plain picture'); TG.actEnd(G, A2, false); if (G.tgBedPair) out.push('lying in with the placeholder: left behind after'); }
         G.tgKday = { at: 'kitchen' }; G.kday = { at: 'desk', left: 99 }; G.people.keegan.path = [[0, 1, 1]]; TG.kissTick(G, .05); if (G.tgLight || G.scene) out.push('a kiss played with the placeholder');
         window.SS_PRIVATE.romance = Object.assign({}, window.SS_PRIVATE.romance, { on: { kisses: true, cuddles: true }, peck: ['p'], lines: { smooch: 's' }, pacing: {} });
       }
@@ -3477,7 +3478,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       fs.writeFileSync(path.join(DIST, 'check-together-pictures.png'), Buffer.from(url.split(',')[1], 'base64'));
       s3.errors.forEach(e => bad.push(e)); await s3.ctx.close();
     }
-    report('together moments: kisses and cuddles (the long kiss, the three ways on the sofa and Ralph joining, close in a double bed, the quick and the morning kiss)' + (PRIVATE ? '; every pair picture on every sofa and bed in all four turns (dist-private/check-together-pictures.png)' : '; none with the placeholder'), bad);
+    report('together moments: kisses and cuddles (the long kiss, the three ways on the sofa and Ralph joining, close in a double bed, the quick and the morning kiss)' + (PRIVATE ? '; every pair picture on every sofa and bed in all four turns (dist-private/check-together-pictures.png)' : '; with the placeholder, the cuddle and bed pictures alone'), bad);
     await s.ctx.close();
   }
 

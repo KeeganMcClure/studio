@@ -111,7 +111,7 @@
       clip = [L, B, R, [R[0], R[1] - 120], [L[0], L[1] - 120]];
       var wq = SS.vp(a.x, a.y, Z - 2); water = [wq[0], wq[1]];
     }
-    SS.bathPerson(c, water[0], water[1], { flip: flip, t: performance.now(), clip: clip });
+    SS.bathPerson(c, water[0], water[1], { who: a.who, flip: flip, t: performance.now(), clip: clip });
   }
   // a small thought bubble over a head: a heart, '!', 'z', '...', a note, a treat
   function drawBubble(c, x, y, b) {
