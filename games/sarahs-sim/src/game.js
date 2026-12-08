@@ -26,6 +26,10 @@
     c.imageSmoothingEnabled = false;
   }
   window.addEventListener('resize', fit);
+  // and whenever the screen's own box changes size (bug round J, Dec 8): on a notched iPhone the safe area can settle after the
+  // first fit, with no resize event, which left the bottom of the game (the tray, the HOME bar, a card's buttons) under the edge
+  var lastBox = '';
+  if (window.ResizeObserver) new ResizeObserver(function () { var r = screenEl.getBoundingClientRect(), k = Math.round(r.width) + 'x' + Math.round(r.height); if (k !== lastBox) { lastBox = k; fit(); } }).observe(screenEl);
 
   // ---------- toasts and helpers ----------
   G.toast = function (text, ms, line) { G.toastT = { text: text, line: line || '', until: performance.now() + (ms || 1600) }; };
@@ -967,7 +971,10 @@
       else {
         if (now - lastSecond > 1000) {
           lastSecond = now; G.look = SS.look(SS.now(), G.mode); if (G.mode === 'life') lampPhase(false);
-          var today = SS.now().toDateString() + SS.now().getHours(); if (G._bookDay !== today) { G._bookDay = today; SS.bookDay(G); }   // dated moments (spec 007)
+          var today = SS.now().toDateString() + SS.now().getHours(); if (G._bookDay !== today) { var opened = G._bookDay === null; G._bookDay = today; if (!opened && !G.gig && !G.away) SS.applyHolidays(G); SS.bookDay(G); }   // dated moments (spec 007)
+          // the holidays' day follows the clock while she plays, not only when the home opens: past midnight into Christmas the
+          // gifts and the note come, and 5 PM on Christmas Eve hangs the stockings (bug round A2, Dec 8). Each day's dressing
+          // still comes once (its key in the save)
           if (!G.gig && !G.away) { SS.bookTick(G); SS.treeNoteWaits(G); }
           SS.rewardsCheck(G);   // the memory book's rewards (spec 007, part D)
           if (!G.gig) { SS.gardenTick(G); SS.gardenRain(G); }   // plants grow, thirst and rest; rain some spring and summer days (spec 005)

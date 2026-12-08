@@ -2,6 +2,52 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 8, 2026: Bug round (Dev prompt Dec 8 bug round, Job 6)
+
+A test pass over everything built since the Dec 1 sweep. Tested at 430 × 932 with a 59 px top and 34 px bottom safe area first, then 375 × 667 and 320 × 480, with Bigger text off and on, in Sandbox and Life. Each Fail below was fixed on Dev and now has a check in `npm run check`.
+
+### Fails and their fixes
+
+- **The bottom of the game ran under the edge on Sarah's iPhone (J).** At 430 × 932 with the safe area there from the start, the game measured its screen once, before the safe area settled. The bottom 85 px ran past the screen: the tray, the HOME bar, the knock card's LET IN.
+  - The game now fits again whenever its screen box changes size.
+  - The old safe-area check missed it because it fired a resize event that a phone doesn't send. It no longer does, and a new test sets the safe area from the first moment.
+- **Christmas morning only came on reopening (A2).** Playing from 11 PM on Christmas Eve past midnight fired the moment but brought no gifts or note until she reopened. The holiday's day now follows the clock while she plays, still once a day. Check 6as.
+- **Lit Christmas bulbs on the title all winter (A4).** The winter title picture has its bulbs painted in. Outside December they're now drawn as the unlit garland. In December one in four blinks off, as its art note asks. Check 6as.
+  - The shelf cover's winter picture is a still picture with its bulbs lit. It isn't changed.
+- **Words out of their boxes (J), with Bigger text on and in places off.** Check 6ar covers all four:
+  - The four-face knock bubble ran under the floor buttons. It now stays clear of them.
+  - "Friends" ran out of its box in the chat with Bigger text. The box now grows to fit.
+  - The Creator's page arrows ran into "26 SHAPES". They now sit to its left.
+  - Action labels in a thing's bubble ran past their buttons or under the A badge: FIND A GIG, VIDEO-CALL, WITH KEEGAN, and in Bigger text CUDDLE UP, GO TO BED and HIS OUTFIT. They now squeeze to fit, and the A badge sits above the label.
+
+### Passes (with a new check where there wasn't one)
+
+- A1, A3: the gift in pictures from the first frame, Christmas dressing on Dec 25, none in January.
+- B5 to B10: covered by the art checks (picture or code per thing, paint on the right parts, sizes, props, lights). A recolored set piece keeps its own colors after reopening.
+- C12 to C14, D15 to D19, E21, F22, F23: covered by the existing checks, which pass. D17 and D19 follow Job 5's order (check 6ap).
+- G24: sound waits for her first tap, and stops and comes back with the app (`engine/sound.js`).
+- H26: needs and the cats pause while the app is away (each frame's step is capped).
+- I27: saves made by the Dec 5 and Dec 7 builds load with nothing lost: pieces, colors, turns and places, coins, outfits, the book's moments and Ralph's bowtie. They're new test saves in `test-saves/`, and check 7 now compares each one key by key.
+  - The repo's oldest build is Dec 5, so there's no Dec 1 save.
+- I28: a backup brings back every saved key: a group story part-done with its set piece, coins, moments and a photo. Check 6aq.
+- I29: with the phone's space full, a change says "NO ROOM TO SAVE" and the last good save is kept. A photo says "NO ROOM FOR THIS PHOTO". Once there's room, the change saves. Check 6aq.
+- K31: the Dec 1 sweep's checks (leaving and coming back, closing partway, saves, getting around) all pass.
+
+### Not fixed here
+
+- **C11, poses without pictures.** The phone pose stays code: doomscrolling and Video-call Mom. So do the bath, cuddling up and sharing the bed. There's no PixelLab picture for any of them yet, so they need art from the Designer. Every other pose draws in pictures.
+- **D20, parties.** Real friends and family have never come to parties. Only the neighbors do, and they now wait for their pictures (Job 5). So there are no party guests until January. That's a question for Keegan.
+
+### Couldn't be tested here
+
+- The real iPhone: a Home Screen install, iOS memory limits over an hour, and sound after the app comes back. All the sizes and safe areas were tested in desktop Chromium.
+
+### Boot time and memory (desktop Chromium, cold open)
+
+- Page ready in 345 to 570 ms. The title's first pictures drew in 371 to 628 ms. 24 pictures decode before the title shows, and the rest as they're first drawn.
+- JS memory stayed between 16 and 24 MB, with no growth, over eight rounds of about two game minutes each in Life on the full three-floor home. Each round walked every floor, turned the view, opened the catalog tabs and Style, and one round threw a party. It ran at a steady 61 frames a second.
+- The art check's decoded-picture caches peak at about 68 MB, under their limits.
+
 ## Dec 8, 2026: The neighbors wait for their pictures (Dev prompt Dec 8 bug round, Job 5)
 
 ### What was built

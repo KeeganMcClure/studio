@@ -686,11 +686,20 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       if (r.brand < top) bad.push(w + ' x ' + h + ': the title bar sits under the status bar (' + Math.round(r.brand) + ' px from the top)');
       if (r.shellBottom > h - bot + .5) bad.push(w + ' x ' + h + ': the shell runs under the home bar');
       // the game fills its screen: no empty bands above the top bar or below the tray (Keegan, Nov 26: the 320 px cap lifted)
-      await page.evaluate(() => { window.dispatchEvent(new Event('resize')); SSG.confirm = null; SS.setClock(14, 0); SSG.openMode('life'); }); await page.waitForTimeout(200);
+      await page.evaluate(() => { SSG.confirm = null;   /* no resize event (bug round J, Dec 8): a phone's safe area can settle without one, so the game must refit by itself */ SS.setClock(14, 0); SSG.openMode('life'); }); await page.waitForTimeout(200);
       const fill = await page.evaluate(() => { const cv = document.getElementById('cv').getBoundingClientRect(), sc = document.getElementById('screen').getBoundingClientRect(); return { top: cv.top - sc.top, bot: sc.bottom - cv.bottom, tray: SSG.H - SS.TRAY_H[SSG.trayState()] }; });
       if (fill.top > 1.5 || fill.bot > 1.5) bad.push(w + ' x ' + h + ': the game leaves empty bands (' + Math.round(fill.top) + ' px above, ' + Math.round(fill.bot) + ' px below)');
       await page.screenshot({ path: path.join(DIST, 'screen-life-' + w + 'x' + h + '.png') });
       if (w === 375 && h === 812) await page.screenshot({ path: path.join(DIST, 'screen-notched-375x812.png') });
+      bad.push(...errors); await ctx.close();
+    }
+    // the safe area there from the first moment, as on the phone (bug round J, Dec 8): the game fits its screen as it opens,
+    // with no resize event, so the tray and a card's buttons are never under the bottom edge
+    {
+      const { ctx, page, errors } = await fresh({ w: 430, h: 932, init: () => { localStorage.setItem('ss.gift', '1'); const set = () => { document.documentElement.style.setProperty('--safe-top', '59px'); document.documentElement.style.setProperty('--safe-bottom', '34px'); }; if (document.documentElement) set(); else document.addEventListener('readystatechange', set); } });
+      await page.waitForTimeout(300);
+      const f = await page.evaluate(() => { const cv = document.getElementById('cv').getBoundingClientRect(), sc = document.getElementById('screen').getBoundingClientRect(); return { over: cv.bottom - sc.bottom, top: cv.top - sc.top }; });
+      if (f.over > 1.5) bad.push('430 x 932 with its safe area from the start: the game runs ' + Math.round(f.over) + ' px past the bottom of its screen');
       bad.push(...errors); await ctx.close();
     }
     report('Sarah\'s playtest (Nov 26): taps and question marks in the charger hunt, Sarah\'s bubble, quick hugs, wall pieces and walls, the safe area', bad);
@@ -3729,6 +3738,130 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     await s.ctx.close();
   }
 
+  // ---------- 6aq. a backup brings everything back; a full phone says so (bug round Job 6, I28 and I29) ----------
+  // a Life game mid-way (a group's story part done with its first piece unlocked, coins, moments, a photo in the book)
+  // made into a backup file, the phone wiped, the file read back: every saved key comes back exactly. Then the
+  // page's space filled to the brim: a change that doesn't fit tells her (NO ROOM TO SAVE) and the last copy that did is kept;
+  // a photo that doesn't fit tells her too; once there's room again the change saves
+  {
+    const bad = [];
+    const s = await fresh(); const { page, errors } = s;
+    await page.evaluate(() => {
+      const G = SSG; G.openMode('life'); SS.stopSarahIdle(G); G.pop = null; G.menu = null;
+      const grp = SS.realPeople().filter(p => p.members && p.story)[0], key = 'rp-' + grp.id, v = SS.visitOf(G, key);
+      v.step = 2; v.pts = 3; v.unlocked = SS.CATALOG.filter(d => d.set === grp.set).slice(0, 1).map(d => d.id);
+      G.save.coins = 777; SS.moment(G, 'kiss'); SS.moment(G, 'cuddle');
+      SS.keepPhoto('data:image/png;base64,' + 'A'.repeat(4000), '2026-12-08');
+      G.changed(true); SS.saveBookNow();
+    });
+    const before = await page.evaluate(() => StudioBackup.collect(SS.PRE));
+    const file = await page.evaluate(() => JSON.stringify({ game: 'sarahs-sim', version: SS.SAVE_VERSION, made: '', keys: StudioBackup.collect(SS.PRE) }));
+    await page.evaluate(() => localStorage.clear()); await reload(page);
+    await page.evaluate(t => SS.restoreBackup(SS.readBackup(t)), file); await reload(page);
+    const after = await page.evaluate(() => StudioBackup.collect(SS.PRE));
+    Object.keys(before).forEach(k => { if (after[k] !== before[k]) bad.push('the backup did not bring back ' + k); });
+    if (!Object.keys(before).some(k => /photo\./.test(k))) bad.push('the photo was not saved before the backup');
+    const back = await page.evaluate(() => { const G = SSG; G.openMode('life'); const b = SS.book(); return { coins: G.save.coins, kiss: !!b.moments.kiss, photos: b.photos.length, photo: SS.photoData(b.photos[0] || {}).length }; });
+    if (back.coins !== 777 || !back.kiss || back.photos !== 1 || back.photo < 4000) bad.push('after the backup came back the game does not show it: ' + JSON.stringify(back));
+    // the page's space full
+    const full = await page.evaluate(() => {
+      const G = SSG, out = [], said = [], t0 = G.toast; G.toast = function (a) { said.push(a); return t0.apply(this, arguments); };
+      G.pop = null; G.menu = null; const life = SS.PRE + 'life';
+      const big = 'x'.repeat(1 << 20); let i = 0; try { for (; i < 400; i++) localStorage.setItem('fill.' + i, big); } catch (e) {}
+      const mid = 'x'.repeat(4096); let j = 0; try { for (; j < 4000; j++) localStorage.setItem('fillb.' + j, mid); } catch (e) {}
+      const small = 'x'.repeat(64); let q = 0; try { for (; q < 4000; q++) localStorage.setItem('fillc.' + q, small); } catch (e) {}
+      const was = localStorage.getItem(life), c0 = G.save.coins; G.save.coins = c0 + 1; G.save.pad = 'y'.repeat(2048); G.changed(true);
+      if (said.indexOf('NO ROOM TO SAVE') < 0) out.push('a save that does not fit says nothing: ' + said);
+      if (localStorage.getItem(life) !== was) out.push('a save that does not fit lost the last one that did');
+      const ok = SS.addPhoto(G, { small: 'data:image/png;base64,' + 'B'.repeat(20000), date: '2026-12-09' });
+      if (ok || said.indexOf('NO ROOM FOR THIS PHOTO') < 0) out.push('a photo that does not fit says nothing');
+      Object.keys(localStorage).filter(k => /^fill/.test(k)).forEach(k => localStorage.removeItem(k));
+      delete G.save.pad; G.changed(true); if (JSON.parse(localStorage.getItem(life)).coins !== c0 + 1) out.push('the change does not save once there is room again');
+      G.toast = t0; return out;
+    });
+    full.forEach(o => bad.push(o)); errors.forEach(e => bad.push(e));
+    report('saves (bug round I28, I29): a backup brings back every saved key (a group story part done, its set piece, coins, moments, a photo); a full phone says the save or photo did not fit and keeps the last good save', bad);
+    await s.ctx.close();
+  }
+
+  // ---------- 6ar. the new screens' words stay in their boxes (bug round J, Dec 8) ----------
+  // Bigger text off and on: a four-face knock bubble clear of the floor buttons; each action label inside its button in a
+  // thing's bubble; the Creator's page arrows clear of its count; Friends inside its box in the chat
+  {
+    const bad = [];
+    const s = await fresh(); const { page, errors } = s;
+    const r = await page.evaluate(async () => {
+      const G = SSG, c = G.c, out = [], f0 = c.fillText, fr0 = c.fillRect; let said = [], rects = [];
+      c.fillText = function (t, x, y, mw) { const w = Math.min(c.measureText(t).width, mw === undefined ? 1e9 : mw), al = c.textAlign; const l = al === 'center' ? x - w / 2 : al === 'right' ? x - w : x; said.push({ t: String(t), l, r: l + w, y }); return f0.apply(this, arguments); };
+      c.fillRect = function (x, y, w, h) { rects.push({ x, y, w, h, col: c.fillStyle }); return fr0.apply(this, arguments); };
+      const frame = () => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      G.openMode('life'); SS.stopSarahIdle(G); G.pop = null;
+      for (const big of [false, true]) {
+        SS.setBigText(big); const tag = big ? ' (Bigger text)' : '';
+        // the knock: four faces
+        G.menu = null; G.bubble = null; const grp = SS.realPeople().filter(p => p.members)[0], r0 = Math.random; Math.random = () => .3; SS.forceKnock(G, 'rp-' + grp.id); Math.random = r0;
+        said = []; await frame(); const kk = said.filter(q => q.t === 'KNOCK'); if (!kk.length) out.push('no knock bubble' + tag);
+        kk.forEach(q => { if (q.r > 240 - 26) out.push('the four-face knock bubble runs under the floor buttons' + tag + ' (' + Math.round(q.r) + ')'); });
+        // the chat's Friends box
+        SS.letIn(G); rects = []; said = []; await frame();
+        const fr = said.find(q => q.t === 'Friends'), box = rects.filter(q => q.h === 12 && fr && q.x < fr.l && q.x + q.w > fr.l).pop();
+        if (!fr || !box) out.push('no Friends box in the chat' + tag); else if (fr.r > box.x + box.w) out.push('Friends runs out of its box in the chat' + tag);
+        // a thing's bubble: every label inside its button
+        G.menu = null; G.knock = null; const desk = G.W.pieces.find(p => G.W.def(p).use === 'desk');
+        for (const tgt of [{ piece: desk }, { agent: G.people.keegan }]) {
+          G.openBubble(tgt, [120, 200]); said = []; G.hits = []; await frame();
+          const btns = G.hits.filter(h => h.w > 40 && h.w < 80 && h.h === 19);
+          if (!btns.length) out.push('no buttons in the bubble' + tag);
+          said.forEach(q => { const b = btns.find(h => q.l >= h.x && q.l < h.x + h.w && q.y >= h.y - 2 && q.y < h.y + h.h); if (b && q.r > b.x + b.w + .5) out.push(q.t + ' runs out of its button' + tag); });
+          G.bubble = null;
+        }
+        // the Creator's hair page arrows and count
+        SS.openCreator(G); G.menu.tab = 'hair'; said = []; await frame();
+        const pg = said.find(q => /^‹ /.test(q.t)), ct = said.find(q => / SHAPES$/.test(q.t));
+        if (!pg || !ct) out.push('no page arrows or count on the Creator\'s hair tab' + tag); else if (pg.r > ct.l) out.push('the Creator\'s page arrows run into its count' + tag);
+        G.menu = null;
+      }
+      SS.setBigText(false); c.fillText = f0; c.fillRect = fr0;
+      return out;
+    });
+    r.forEach(o => bad.push(o)); errors.forEach(e => bad.push(e));
+    report('the new screens\' words stay in their boxes (bug round J): the four-face knock, the chat\'s Friends, every action label, the Creator\'s page arrows, with Bigger text off and on', bad);
+    await s.ctx.close();
+  }
+
+  // ---------- 6as. Christmas morning past midnight; the title's bulbs only in December (bug round A2 and A4, Dec 8) ----------
+  // playing Life from 11:59 PM on Dec 24 into Christmas: the day's dressing (the gifts, the note) comes without reopening,
+  // once. The title in January draws the winter picture's bulbs as unlit garland; in December they're lit (one in four
+  // blinking off)
+  {
+    const bad = [];
+    const s = await fresh(); const { page, errors } = s;
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], wait = ms => new Promise(ok => setTimeout(ok, ms));
+      SS.setDate(2026, 11, 24); SS.setClock(23, 59); G.openMode('life'); SS.stopSarahIdle(G); G.pop = null; G.menu = null;
+      await wait(1300);
+      if ((G.save.hol || {})['xmas.2026']) out.push('Christmas came on Christmas Eve');
+      const n0 = G.W.pieces.length;
+      SS.setDate(2026, 11, 25); SS.setClock(0, 1); await wait(2300);
+      if (!(G.save.hol || {})['xmas.2026']) out.push('playing past midnight into Christmas brings no Christmas morning');
+      const n1 = G.W.pieces.length; if (n1 <= n0) out.push('Christmas morning past midnight brings nothing into the home (' + n0 + ' to ' + n1 + ')');
+      const k1 = G.save.hol['xmas.2026']; SS.setClock(1, 5); await wait(1300);
+      if (G.save.hol['xmas.2026'] !== k1 || G.W.pieces.length !== n1) out.push('Christmas morning came twice');
+      // the title's bulbs
+      const c = G.c, fr0 = c.fillRect, green = { '#3f6b3a': 1, '#2f5a30': 1 }; let n = 0;
+      c.fillRect = function (x, y, w, h) { if (w === 1 && h === 1 && green[String(c.fillStyle).toLowerCase()]) n++; return fr0.apply(this, arguments); };
+      G.menu = null; G.screen = 'title';
+      SS.setDate(2027, 0, 10); SS.setClock(18, 0); n = 0; await wait(400); const jan = n;
+      SS.setDate(2026, 11, 10); n = 0; await wait(400); const dec = n;
+      c.fillRect = fr0; SS.setDate(null); SS.setClock(null);
+      if (StudioArt.has('title-street', 'winter')) { if (jan < 50) out.push('the title shows lit Christmas bulbs in January (' + jan + ' unlit)'); if (dec) out.push('the title\'s bulbs are unlit in December'); }
+      return out;
+    });
+    r.forEach(o => bad.push(o)); errors.forEach(e => bad.push(e));
+    report('Christmas morning arrives once when she plays past midnight; the title\'s bulbs lit only in December (bug round A2, A4)', bad);
+    await s.ctx.close();
+  }
+
   // ---------- 6ao. every memory book moment can be earned (bug round Job 4, Dec 8) ----------
   // each moment id in book.js has an SS.moment call (or a date's fire, a garden moment, a dish's 'dish-' + id) that names it;
   // only Winding down together may wait (for its pieces' pictures), and then it is out of its chapter's count. Ralph leaves the
@@ -3791,6 +3924,22 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       const r = await page.evaluate(() => { const m = SS.lastMode(); SSG.openMode(m); return { m, n: SSG.W.pieces.length, screen: SSG.screen }; });
       await page.waitForTimeout(300);
       if (r.screen !== 'home' || !r.n) bad.push(f + ' does not open');
+      // nothing lost (bug round I27, Dec 8): in each mode the same pieces with the same colors, turns and places, the coins and
+      // the outfits; the memory book's moments and Ralph's bowtie
+      const lost = await page.evaluate((o) => {
+        const G = SSG, out = [];
+        ['sandbox', 'life'].forEach(m => {
+          if (!o.keys[m]) return; const was = JSON.parse(o.keys[m]); G.openMode(m); G.confirm = null; const S = G.save;
+          const key = p => [p.id, p.sw || 0, p.f || 0, p.x, p.y, p.r || 0, JSON.stringify(p.colors || null)].join(':'), now = G.W.pieces.map(key);
+          (was.pieces || []).filter(p => !p.dress).forEach(p => { const k = key(p), i = now.indexOf(k); if (i < 0) out.push(m + ': lost or moved ' + p.id); else now.splice(i, 1); });
+          if (was.coins !== undefined && S.coins !== was.coins) out.push(m + ': coins ' + was.coins + ' became ' + S.coins);
+          if (was.style) ['sarah', 'keegan'].forEach(w => { const a = was.style[w] || {}, b = (S.style || {})[w] || {}; Object.keys(a).forEach(sl => { if (JSON.stringify(a[sl]) !== JSON.stringify(b[sl])) out.push(m + ': ' + w + '\'s ' + sl + ' changed'); }); });
+          if (was.ralphBow && !S.ralphBow) out.push(m + ': Ralph\'s bowtie came off');
+        });
+        if (o.keys.book) { const b = JSON.parse(o.keys.book); Object.keys(b.moments || {}).forEach(id => { if (!SS.book().moments[id]) out.push('the book lost ' + id); }); }
+        return out;
+      }, obj);
+      lost.forEach(x => bad.push(f + ': ' + x));
       errors.forEach(e => bad.push(f + ': ' + e));
       await ctx.close();
     }
