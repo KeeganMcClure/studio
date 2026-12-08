@@ -171,6 +171,18 @@ The friend's own figure is drawn by the people art (reference sheet), like every
 
 The Developer picks the closest existing catalog piece for each recolor. The first piece to unlock at visit 2 is the signature piece.
 
+**Neighbors wait for their pictures** (Keegan, Dec 8, 2026; bible, Visitors):
+
+- **Who waits.** Until a neighbor's figure draws in PixelLab pictures (spec 012, part G), that neighbor doesn't knock, isn't met and isn't invited to parties. Dot, Marco and Jules, Theo, Priya and Biscuit all wait for now; their pictures are planned for January.
+- **Their houses.** On the street, a waiting neighbor's house still shows in pictures, but tapping it says nobody's home yet. There's no knock, visit or home redo.
+- **Who takes their days.** Real friends and family whose figures draw in pictures fill the neighbors' early days: simple visits start on day 1 instead of day 3, on the days the neighbors would have come (1, 2, 4 and 6), and then about one every couple of days. The story start days (3, 5, 7, 9, 10 and 12) don't change.
+- **The first story friend** starts on day 8 without waiting for the neighbors to have met her.
+- **Anyone else without pictures** waits the same way: a real person whose figure still draws in code doesn't knock until it's in pictures. People she makes in the Creator always visit, whatever they draw in.
+- **When the neighbors' pictures switch on,** they start from the next day she plays, one a day in their usual order (Dot first), with the one-story-visit-a-day rule shared with everyone. Nothing about their stories or sets changes.
+- **Moments.** "First visit next door", "A neighbor's home redone" and "Every neighbor's story finished" simply wait until then. "Three friends made" and "A full house of visitors" can be earned with real people.
+- **Saves.** Nothing new is saved: a waiting neighbor is just not met yet. Sandbox follows the same rule.
+- **Checks.** The checks can still play the neighbors with a test switch, so their stories keep being tested.
+
 **People she makes** (spec 003, Creator):
 
 - Anyone she makes can live in a home she builds on an empty lot.
@@ -184,6 +196,7 @@ The Developer picks the closest existing catalog piece for each recolor. The fir
 - The placeholder story friend plays four story visits in order, the set unlocks in its two steps, and the friend then keeps visiting.
 - The placeholder group knocks as one visit, shares one chat, sometimes sends one grown-up alone, and its child only comes along with a listed group.
 - The six new sets are in the catalog, and each unlocks in its two steps.
+- With the neighbors' pictures off, no neighbor knocks, appears at a party or answers at their house, and placeholder real people with pictures knock on days 1, 2, 4 and 6.
 - A person made in the creator moves into a built home and drops by with a gig.
 
 ## Part E: Friends chapter moments
@@ -226,5 +239,6 @@ This spec needs the Gig screen (spec 006, part F) and the Build tools (spec 004)
 - Real people get simpler visits until Keegan writes them a story, and Sarah's mom can also visit in person.
 - Creator people have no story.
 - A story friend's first knock comes on day 8, sharing the one-story-visit-a-day rule.
+- While the neighbors wait for their pictures, real people with pictures knock on the neighbors' days (1, 2, 4 and 6), and neighbors whose pictures arrive later start from the next day she plays.
 - In a group, one grown-up comes alone 1 visit in 4. The six new stories start on days 3, 5, 7, 9, 10 and 12.
 - Invite over makes "a full house" possible outside holidays.
