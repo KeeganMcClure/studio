@@ -2,6 +2,27 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 8, 2026: The family Christmas tree (Dev prompt Dec 8 groups, Job 3)
+
+### What was built
+
+- **`family-christmas-tree`** is in the catalog. It's built like the Christmas tree: Holiday tab, floor, 1 × 1, about 66 high, it twinkles, 8 frames. It's the Family Christmas set's signature piece, so it's the first piece of that set to unlock, at visit 2.
+  - The paintable part is the tree skirt.
+  - Its code drawing shows a big tree on a grey skirt, with a popcorn garland, felt hearts, salt-dough stars, twinkling lights and a paper star.
+  - It's a set piece, not the season's tree: Christmas morning still puts out the ordinary Christmas tree.
+- **Its picture is switched on.** Its entry moved from `art-pending.json` into `art.json`, with the 27 bulb spots for the twinkle, front and back. The lights twinkle in code at those spots, like the Christmas tree's.
+- **Anchor fine-tuned:** 47, up from the guessed 44. At all four turns, the picture's bottom now sits on the code drawing's bottom, centered. The coverage and 10% size checks pass.
+- **Check:** the group test now checks that the family tree is a twinkling Holiday floor piece with a paintable skirt. It also checks that it heads the Family Christmas set and draws in pictures with 27 bulbs front and back.
+- **Bible:** with the sixth set whole, the To do line "Group visits and six more stories" is ticked.
+
+### What's left
+
+- The other signature pieces' pictures (To do "Six signature pieces").
+
+### Changes from the spec
+
+- None.
+
 ## Dec 8, 2026: The ginger beard, the four photo hairstyles in the Creator, kid hair pictures (Dev prompt Dec 8 groups, Job 2)
 
 ### What was built
