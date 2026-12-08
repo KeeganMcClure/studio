@@ -2,6 +2,38 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 8, 2026: memory on the iPhone (Dev prompt Dec 7 people, Job 2)
+
+Turning people on put about 3,800 pictures in the game. Before this, every switched-on picture was decoded at boot and the recolored copies were kept with no real limit, which on an iPhone can get the page closed by Safari, looking like a crash.
+
+### What was built
+
+- **Pictures load as they're needed** (`engine/art.js`): only the title's pictures, the first-open gift and the porch touches over the title decode before the title shows. Everything else decodes the first time it's drawn. While it loads, that thing draws in code for that moment, then switches to its picture, so nothing is ever blank.
+- **A shared cache with a size limit** (`engine/cache.js`, new, for any game): it forgets the least recently used canvas once it holds more than its limit, counted in pixels. It now holds:
+  - the recolored pictures (16 million pixels, about 64 MB at most);
+  - the prepared part maps (4 million pixels' worth);
+  - each placed piece's drawing (`SS.pieceSprite`, 8 million);
+  - the tinted copies (`StudioRig.tinted`, 2 million; games without `cache.js` keep the old behavior).
+- **No loading screen needed:** boot takes about 0.3 seconds, under the one-second line in the prompt. The gift and the title never wait on anything else.
+- **New check** (memory walk in `tools/art-check.js`): the game opened the way she opens it, then every floor and the yard, every catalog tab and page, the Style screen in every tab for both of them, all 19 dishes and the street. It fails if a cache goes over its limit or the boot pictures take over a second.
+- The other checks ask for every picture up front (`SS_ART_EAGER`), so they test pictures, not timing.
+
+- **Bug fix (found by the checks):** a save made in the middle of the towel-walk scene could keep the bed unmade. The game puts that back after a load, but only when no scene is playing. So a night in started straight after loading played its end scene with the bed still unmade, and the check failed now and then on a busy computer. A scene now tidies the room before it starts.
+
+### What I measured
+
+- Boot: 14 of 3,828 pictures decoded before the title, in 307 ms.
+- After the whole walk: 252 pictures decoded. The caches peaked at about 1.6 million pixels together (about 6 MB): recolored pictures 0.3, part maps 0.7, pieces 0.6. Nothing had to be let go.
+- For comparison, all of the game's PNGs decoded at once come to about 38 million pixels (about 146 MB).
+
+### Changes from the spec
+
+- Spec 012 part B says the game decodes the pictures at boot. The Dec 7 prompt changes that to loading on first use. I started the recolor limit at 24 million pixels and tuned it down to 16, since the walk never came near it.
+
+### What's left
+
+- The real-phone test (Dec 20 to 22): play a long time and watch for a reload or a stutter.
+
 ## Dec 8, 2026: Sarah and Keegan switch to pictures (spec 012 part G; Dev prompt Dec 7 people, Job 1)
 
 ### What was built

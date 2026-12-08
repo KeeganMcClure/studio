@@ -58,7 +58,10 @@
   SS.ART_ON = SS.ART_ON.concat(SS.ART_PEOPLE);
   // ?art=+rose,planks adds those ids to the list, to look at one batch before it goes on
   var q = typeof location !== 'undefined' ? location.search : '', preview = /[?&]art=all\b/.test(q), plus = (q.match(/[?&]art=\+([^&]*)/) || [])[1];
-  StudioArt.load(window.SS_ART || null, { allow: preview ? '*' : plus ? SS.ART_ON.concat(decodeURIComponent(plus).split(',')) : SS.ART_ON });
+  // Job 2 (Dec 8, iPhone memory): only the title's and the first-open gift's pictures decode before the title shows; the rest
+  // decode the first time they're drawn (that thing draws in code for that frame). The checks set SS_ART_EAGER to decode all
+  StudioArt.load(window.SS_ART || null, { allow: preview ? '*' : plus ? SS.ART_ON.concat(decodeURIComponent(plus).split(',')) : SS.ART_ON,
+    boot: ['title-*', 'first-gift-*', 'porch-*'], eager: !!window.SS_ART_EAGER });
   SS.ART = A;
   SS.artVersion = function () { return A.version; };
 

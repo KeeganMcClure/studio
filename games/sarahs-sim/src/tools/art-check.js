@@ -65,7 +65,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
   const browser = await chromium.launch();
   async function open(q, init) {
     const ctx = await browser.newContext({ viewport: { width: 430, height: 932 }, hasTouch: true });
-    await ctx.addInitScript(() => { window.SS_CHECK_NOTIPS = true; localStorage.setItem('ss.gift', '1'); });
+    await ctx.addInitScript(() => { window.SS_CHECK_NOTIPS = true; window.SS_ART_EAGER = !/[?&]lazy\b/.test(location.search); localStorage.setItem('ss.gift', '1'); });   // every picture decoded up front, unless the check asks for the game's own lazy loading
     if (init) await ctx.addInitScript(init);
     const page = await ctx.newPage(), errors = [];
     page.on('pageerror', e => errors.push('page error: ' + e.message));
@@ -341,7 +341,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       // keep the real list, then load the made-up one in its place for this test only
       const fx = AC.fixture(id), fp = AC.paperFixture('floral');
       const pack = { list: Object.assign({}, fx.list, fp.list), png: Object.assign({}, fx.png, fp.png) };
-      await StudioArt.load(pack);
+      await StudioArt.load(pack, { eager: true });
       if (!StudioArt.has(id, 'front') || !StudioArt.has(id, 'back')) bad.push('the test picture did not load');
       RECOLOR(id).forEach(b => bad.push('test picture: ' + b));
       // swatches show: two swatches draw differently
@@ -369,7 +369,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       const ppack = { list: {}, png: {} }, add = (id, kind, bodies, w, h, col) => { ppack.list[id] = { kind, views: ['style.front'], anchor: { 'style.front': [44, 167] }, parts: {}, approved: '2026-12-06' }; if (bodies) ppack.list[id].bodies = bodies; ppack.png[id + '.' + (bodies ? bodies[0] + '.' : '') + 'style.front'] = lay(w, h, col); };
       add('body-sarah', 'body', null, 30, 145, '#f2c3a6'); add('head-sarah', 'head', null, 24, 145, '#f2c3a6'); add(o.hair, 'hair', null, 26, 145, '#d9904f');
       SS.WEAR_SLOTS.forEach(k => { if (o[k]) add(o[k].id, 'cloth', ['sarah'], 34, 60, '#3b6ea8'); });
-      await StudioArt.load(ppack);
+      await StudioArt.load(ppack, { eager: true });
       const keep = SS.artPersonOverlay; SS.artPersonOverlay = function () {};
       const fig = SS.artFigure('sarah', L, o, H, 0);
       if (!fig || fig.width !== 88 || fig.height !== 168) bad.push('people: Sarah does not stack from made-up layers at 88 x 168');
@@ -378,7 +378,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       StudioArt.drop(o.top.id);
       if (SS.artFigure('sarah', L, o, H, 0)) bad.push('people: with her top\'s picture taken out she still drew in pictures (she must be whole code)');
       SS.artPersonOverlay = keep;
-      await StudioArt.load(window.SS_ART);
+      await StudioArt.load(window.SS_ART, { eager: true });
       return bad;
     }, RECOLOR.toString());
     report('the pipeline on made-up pictures: recolor, patterns, turns, props, wallpaper colors, people stacked per body; fallback to code', r.concat(errors));
@@ -437,6 +437,41 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     const on = await (async () => { const o2 = await open(''); const r = await o2.page.evaluate(() => { SSG.confirm = null; SSG.openMode('sandbox'); const c = document.createElement('canvas').getContext('2d'); return SS.artMapPose(c, 'sarah', 40, 40, { look: SS.mapWear(SSG, 'sarah'), pose: 'sit', seatH: 12 }) !== null; }); await o2.ctx.close(); return r; })();
     if (!on) bad.push('the pose pictures are not switched on');
     report('action poses in pictures (switched on Dec 8), both of them, recolored from the outfit; the hug and kiss as one picture; code with ?art=code', bad.concat(errors));
+    await ctx.close();
+  }
+  // ---------- 4e. memory on the iPhone (Job 2, Dec 8): the game's own lazy loading, every cache under its pixel limit ----------
+  // Opens the page as she does (pictures decode as they are first drawn), times the boot, then walks every floor and the yard of
+  // the home, every catalog tab and page, the Style screen in every tab for both of them, cooking every dish and the street,
+  // letting the game draw each stop. Fails if a cache ever holds more than its limit; prints boot time and the peak.
+  {
+    const { ctx, page, errors } = await open('?lazy');
+    const t0 = Date.now();
+    await page.waitForFunction(() => window.SSG && SSG.screen === 'title', null, { timeout: 10000 });
+    const boot = await page.evaluate(() => ({ ms: Math.round(StudioArt.bootMs || 0), decoded: StudioArt.loaded, listed: Object.keys(StudioArt.src).length }));
+    boot.page = Date.now() - t0;
+    const step = async (fn, arg) => { await page.evaluate(fn, arg); await page.waitForTimeout(120); };
+    await step(() => { const G = SSG; G.confirm = null; G.openMode('sandbox'); });
+    const floors = await page.evaluate(() => SSG.W.floors);
+    for (let f = 0; f < floors; f++) for (const [dx, dy] of [[0, 0], [-120, 0], [120, 0], [0, -80], [0, 80]]) await step(a => { const G = SSG; G.menu = null; G.setFloor(a.f); G.cam.x += a.dx; G.cam.y += a.dy; }, { f, dx, dy });
+    await step(() => { const G = SSG; if (SS.enterYard && SS.yardTiles && SS.yardTiles(G.W).length) SS.enterYard(G); });
+    await step(() => { const G = SSG; G.yard = null; });
+    const tabs = await page.evaluate(() => (SS.TABS || []).slice());
+    for (const tab of tabs) for (let pg = 0; pg < 4; pg++) await step(a => { const G = SSG; G.menu = null; G.tray.open = true; G.tray.tab = a.tab; G.tray.page = a.pg; }, { tab, pg });
+    await step(() => { SSG.tray.open = false; });
+    for (const who of ['sarah', 'keegan']) for (const tab of await page.evaluate(() => SS.STYLE_TABS.slice())) for (let pg = 0; pg < 3; pg++)
+      await step(a => { const G = SSG; if (!G.menu || G.menu.kind !== 'style' || G.menu.who !== a.who) { G.menu = null; SS.openStyle(G, a.who); } G.menu.tab = a.tab; G.menu.page = a.pg; }, { who, tab, pg });
+    const dishes = await page.evaluate(() => (SS.DISHES || SS.RECIPES || []).length || 19);
+    for (let d = 0; d < dishes; d++) await step(a => { const G = SSG; G.menu = null; SS.openCooking(G, a); SS.cookStart(G); }, d);
+    await step(() => { const G = SSG; G.menu = null; G.bubble = null; SS.openStreet(G); });
+    await step(() => { SSG.menu = null; });
+    const mem = await page.evaluate(() => { const out = { caches: {}, peak: StudioCache.peak, now: StudioCache.px(), decoded: StudioArt.loaded };
+      Object.keys(StudioCache.all).forEach(n => { const C = StudioCache.all[n]; out.caches[n] = { peak: C.peak, limit: C.limit, n: C.n, evicted: C.evicted }; }); return out; });
+    const bad = [];
+    Object.keys(mem.caches).forEach(n => { const C = mem.caches[n]; if (C.peak > C.limit) bad.push(`${n} held ${(C.peak / 1e6).toFixed(1)} million pixels, over its limit of ${(C.limit / 1e6).toFixed(1)}`); });
+    if (boot.ms > 1000) bad.push(`the boot pictures took ${boot.ms} ms to decode (over a second: the title needs a loading line)`);
+    report(`memory (Job 2): lazy loading, every cache under its pixel limit through the home, catalog, Style, cooking and the street`, bad.concat(errors));
+    console.log(`     (boot: ${boot.decoded} of ${boot.listed} pictures decoded before the title, in ${boot.ms} ms; page ready in ${boot.page} ms. After the walk: ${mem.decoded} decoded)`);
+    console.log(`     (caches at their peak, million pixels: ` + Object.keys(mem.caches).map(n => `${n} ${(mem.caches[n].peak / 1e6).toFixed(1)} of ${(mem.caches[n].limit / 1e6).toFixed(0)} (${mem.caches[n].evicted} let go)`).join('; ') + `; all together ${(mem.peak / 1e6).toFixed(1)}, about ${Math.round(mem.peak * 4 / 1048576)} MB)`);
     await ctx.close();
   }
   // ---------- 4d. people switched on (Job 1, Dec 8): drawn faces, Sarah's day hair, the screens outside the home ----------

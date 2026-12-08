@@ -275,7 +275,9 @@
   }
 
   // ---------- pieces (each drawn once into its own small canvas, then reused) ----------
-  var SPR = {};
+  // one canvas per placed piece, kept while it looks the same; capped by pixels (engine/cache.js) so a long session of browsing
+  // the catalog and Storage can't grow it without end on an iPhone (Job 2, Dec 8)
+  var SPR = window.StudioCache ? StudioCache.make('ss.pieces', 8e6) : { o: {}, get: function (k) { return this.o[k]; }, set: function (k, v) { this.o[k] = v; return v; }, del: function (k) { delete this.o[k]; } };
   SS.spriteKey = function (p, d, W, t) {
     var anim = d.anim ? t % d.anim : 0;
     if (d.moves === 'tick') anim = new Date().getMinutes();
@@ -288,7 +290,7 @@
   };
   SS.pieceSprite = function (p, W, t, place) {
     var d = SS.DEF[p.id], key = SS.spriteKey(p, d, W, t) + '|' + (place.rot || 0);
-    var cache = SPR[p.uid] || (SPR[p.uid] = {});
+    var cache = SPR.get(p.uid) || {};
     if (cache.key === key) return cache;
     // draw the piece at the origin (turn and wall side from its place) and keep its bounds
     var rot = place.rot || 0, sz = rot % 2 ? [d.d, d.w] : [d.w, d.d];
@@ -312,10 +314,9 @@
     }
     if (p.messy && SS.TG && !(drewArt && /\.messy$/.test(SS.artPieceView(d, p, rot).view))) SS.TG.rumple(c, d, p, rot, place.zl || 0);   // an unmade bed: its picture's own state, or the code rumple over any bed
     c.restore();
-    SPR[p.uid] = { key: key, cv: cv, ox: ox, oy: oy };
-    return SPR[p.uid];
+    return SPR.set(p.uid, { key: key, cv: cv, ox: ox, oy: oy }, wpx * hpx);
   };
-  SS.forgetSprite = function (uid) { delete SPR[uid]; };
+  SS.forgetSprite = function (uid) { SPR.del(uid); };
 
   // ---------- the whole scene ----------
   // o = {floor, walls: 'up'|'cut'|'down', t, look, agents: [...], ghost, glows: [{f, tiles, ok}], sel, hidden (uid), mode}
