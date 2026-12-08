@@ -75,7 +75,7 @@
       m.pct = Object.keys(m.cells).length / (m.n * m.n);
       if (!m.started) { m.started = performance.now(); }
     },
-    vacuum: function (G, m, type, p) { var q = inv(p); m.tool = q; m.dust.forEach(function (d) { if (!d.gone && near([d.x, d.y], q, .9)) d.gone = true; }); m.pct = m.dust.filter(function (d) { return d.gone; }).length / m.dust.length; if (!m.started) m.started = performance.now(); },
+    vacuum: function (G, m, type, p) { var q = inv(p); m.tool = q; m.dust.forEach(function (d) { if (!d.gone && near([d.x, d.y], q, .9)) d.gone = true; }); m.pct = m.dust.filter(function (d) { return d.gone; }).length / m.dust.length; if (!m.started) { m.started = performance.now(); if (G.cats && G.cats.ralph) SS.moment(G, 'ralph-vacuum'); } },   // Ralph slowly leaves as it starts: the moment, the first time (bug round Job 4, Dec 8)
     weed: function (G, m, type, p) {
       if (type === 'down') { var q = inv(p); m.grab = null; m.weeds.forEach(function (w) { if (!w.out && near([w.x, w.y], q, .75) && !m.grab) m.grab = w; }); if (m.grab) m.grab.pull = 0; return; }
       var w = m.grab; if (!w) return;

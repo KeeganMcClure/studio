@@ -3669,6 +3669,55 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     await s.ctx.close();
   }
 
+  // ---------- 6ao. every memory book moment can be earned (bug round Job 4, Dec 8) ----------
+  // each moment id in book.js has an SS.moment call (or a date's fire, a garden moment, a dish's 'dish-' + id) that names it;
+  // only Winding down together may wait (for its pieces' pictures), and then it is out of its chapter's count. Ralph leaves the
+  // vacuum, Ralph's bowtie seen on the map, and both in Halloween costumes on Oct 31 each fire, once
+  {
+    const bad = [], dir = path.join(__dirname, '..');
+    const all = fs.readdirSync(dir).filter(f => /\.js$/.test(f)).map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
+    const bk = fs.readFileSync(path.join(dir, 'book.js'), 'utf8'), rows = bk.slice(bk.indexOf('var M = ['), bk.indexOf('].map(function (r) { return { ch'));
+    const ids = [...rows.matchAll(/\['\w+', '([\w-]+)', /g)].map(m => m[1]), named = new Set(), prefix = [];
+    for (const m of all.matchAll(/(?:[mM]oment\(\s*[\w.]+\s*,|\bfire\()\s*'([\w-]+)'(\s*\+)?/g)) { if (m[2]) prefix.push(m[1]); else named.add(m[1]); }
+    const none = ids.filter(id => !named.has(id) && !prefix.some(p => id.indexOf(p) === 0));
+    if (!ids.length) bad.push('no moments read from book.js');
+    none.filter(id => id !== 'wind-down').forEach(id => bad.push('nothing fires the moment ' + id));
+    const s = await fresh(); const { page, errors } = s;
+    const r = await page.evaluate(async (none) => {
+      const G = SSG, out = [], B = SS.book();
+      G.openMode('life'); SS.stopSarahIdle(G); G.pop = null;
+      // a waiting moment is out of its chapter: its pages, its "N OF M" and the rewards
+      none.forEach(id => { const m = SS.MOMENTS.find(q => q.id === id); if (!m) return; if (!SS.MOMENT_WAITS || !SS.MOMENT_WAITS[id]) out.push(id + ' can\'t be earned but isn\'t marked as waiting'); if (SS.momentsIn(m.ch).some(q => q.id === id)) out.push(id + ' still counts in its chapter'); });
+      const us = SS.momentsIn('us'); if (us.length < 10) out.push('the two of us chapter has fewer than 10 moments to earn, so its last reward can\'t be reached');
+      // Ralph slowly leaves the vacuum: the first time the vacuum starts
+      delete B.moments['ralph-vacuum']; G.menu = null; SS.openChore(G, 'vacuum'); const y = G.H / 2;
+      SS.chorePointer(G, 'down', { x: 120, y: y }); SS.chorePointer(G, 'move', { x: 124, y: y + 2 });
+      if (!B.moments['ralph-vacuum']) out.push('starting the vacuum does not fire Ralph slowly leaves the vacuum');
+      const d0 = B.moments['ralph-vacuum'] && B.moments['ralph-vacuum'].date; SS.chorePointer(G, 'up', { x: 124, y: y + 2 }); G.menu = null; SS.openChore(G, 'vacuum'); SS.chorePointer(G, 'down', { x: 120, y: y });
+      if (B.moments['ralph-vacuum'] && B.moments['ralph-vacuum'].date !== d0) out.push('Ralph leaves the vacuum fired twice');
+      G.menu = null; G.pop = null;
+      // Ralph's bowtie, seen on the map: not before it's on, then the first frame he's drawn in it
+      delete B.moments['ralph-bow']; G.save.ralphBow = false; const R = G.cats.ralph; G.setFloor(R.f);
+      await new Promise(ok => setTimeout(ok, 150)); if (B.moments['ralph-bow']) out.push('the bowtie moment fired without the bowtie');
+      G.save.ralphBow = true; await new Promise(ok => setTimeout(ok, 150));
+      if (!B.moments['ralph-bow']) out.push('Ralph seen on the map in his bowtie does not fire its moment');
+      G.save.ralphBow = false;
+      // Halloween costumes: both in Halloween pieces on Oct 31, and not on another day
+      const hat = SS.CLOTHES ? SS.CLOTHES.find(c => c.holiday === 'halloween') : SS.clothById('witch-hat');
+      delete B.moments.halloween; SS.setDate(2027, 9, 30); SS.halloweenCheck(G);
+      G.save.style = G.save.style || {}; ['sarah', 'keegan'].forEach(w => { SS.outfitOf(G, w).hat = { id: hat.id, sw: 0 }; });
+      SS.halloweenCheck(G); if (B.moments.halloween) out.push('Halloween costumes fired on Oct 30');
+      SS.setDate(2027, 9, 31); delete SS.outfitOf(G, 'keegan').hat; SS.halloweenCheck(G); if (B.moments.halloween) out.push('Halloween costumes fired with only Sarah dressed up');
+      G.save.coins = 9999; SS.wear(G, 'keegan', hat.id); if (!B.moments.halloween) out.push('both in Halloween costumes on Oct 31 does not fire its moment');
+      delete B.moments.halloween; SS.bookDay(G); if (!B.moments.halloween) out.push('opening the game on Oct 31 dressed up does not fire Halloween costumes');
+      SS.setDate(null); G.pop = null;
+      return out;
+    }, none);
+    r.forEach(o => bad.push(o)); errors.forEach(e => bad.push(e));
+    report('every memory book moment can be earned (only Winding down together waits, out of its chapter\'s count); Ralph leaves the vacuum, his bowtie on the map and Halloween costumes fire once' + (none.length ? ' (waiting: ' + none.join(', ') + ')' : ''), bad);
+    await s.ctx.close();
+  }
+
   // ---------- 7. test saves ----------
   {
     const dir = path.join(__dirname, '..', 'test-saves'), bad = [];
