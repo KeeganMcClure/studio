@@ -4,7 +4,7 @@ Written by the Game Designer from the bible, specs 006, 007, 008 and 012, `chang
 
 ---
 
-You're the Game Developer on KeeganMcClure/studio. This session is Sarah's Sim (`games/sarahs-sim/`). Work through the jobs below **in order**. One PR per job; merge each once its checks pass (Keegan's standing OK, Dec 5). Everything lands on Dev; don't release.
+You're the Game Developer on KeeganMcClure/studio. This session is Sarah's Sim (`games/sarahs-sim/`). Work through the jobs below **in order** (Job 7, added later, comes before the Job 6 bug round so the round covers it). One PR per job; merge each once its checks pass (Keegan's standing OK, Dec 5). Everything lands on Dev; don't release.
 
 **Dates** (bible, To do, Keegan Dec 7): last features and switch-ons **Dec 19**, full real-phone test Dec 20 to 22. Jobs 1 to 4 come first because they change what Sarah sees on day one. If you run out of road, stop at the end of a job and say which jobs are left.
 
@@ -57,7 +57,26 @@ Four moments in `book.js` have nothing that fires them:
 
 ## Job 5: The neighbors step aside until their pictures come
 
-*Waiting on Keegan's pick (Dec 8). The Designer adds this job once Keegan picks and the bible change is merged. Skip it if it isn't written here yet.*
+Keegan's pick (Dec 8), studio PR #504: build `specs/008-visitors-and-neighborhood.md` part D, "Neighbors wait for their pictures", and tick the bible To do line with the same name. In short:
+
+1. **The gate.** A neighbor (Dot, Marco and Jules, Theo, Priya, and Biscuit with Priya) only knocks, gets met or gets invited to a party once their figure draws in pictures (`SS.artNeighbor` finds a picture). Today none do, so none come.
+2. **Their houses.** On the street, a waiting neighbor's house stays in pictures, but tapping it says nobody's home yet. No knock, visit or redo button.
+3. **Their days go to real people.** Real people whose figures draw in pictures start simple visits on day 1 instead of day 3, knocking on days 1, 2, 4 and 6, then about one every couple of days. Story start days (3, 5, 7, 9, 10, 12) stay.
+4. **The first story friend** starts on day 8 without waiting for the neighbors to have met her (the "all four neighbors" wait in the code goes).
+5. **Anyone else in code waits.** A real person whose figure still draws in code (`SS.artRowMissing` lists something) doesn't knock until it's in pictures. People she makes in the Creator always visit.
+6. **When the neighbors' pictures switch on** (January), they start from the next day she plays, one a day in their order, Dot first, sharing the one-story-visit-a-day rule. Their stories and sets don't change. Nothing new is saved: a waiting neighbor is just not met.
+7. **Moments:** the three neighbor-only moments wait; "Three friends made" and "A full house of visitors" can be earned with real people. Check the Guide and first-time tips don't point her at a neighbor.
+8. **Checks:** keep a test switch so the neighbors' stories still play in the checks. Add a check that, with neighbor pictures off, no neighbor knocks, shows at a party or answers at their house, and the placeholder real people with pictures knock on days 1, 2, 4 and 6. Keegan runs `node tools/check.js --private` on the private build with his real rows; tell him what to look for.
+
+## Job 7: Friends and family come to parties (added Dec 8)
+
+You found that with the neighbors waiting, parties have no guests, because real people never come. That's a build gap, not a design change: spec 009 part C already says "Neighbors she has met, plus friends and family (spec 008, part D), arrive", and spec 008 says real people and story friends come to holiday parties.
+
+1. **Who comes:** every real person she has met (knocked at least once) whose figure draws in pictures, plus any neighbor she's met once their pictures are on. Groups arrive together and their kids come with them. People she made in the Creator come too if she's met them.
+2. **Too many:** if more have been met than the home and the party card's face row hold, invite the ones with the most hearts, keeping each group whole. *Claude default:* at most 8 guests at once, kids counted.
+3. **Same as neighbors:** they arrive over a few minutes, mingle, chat from a holiday line pool and react to her design, each gives one small holiday gift piece, and four or more at once fires "A full house of visitors". The holiday lines for real people are private: add a dummy holiday pool to `private.example.js`, and give each real row an optional `party` pool that falls back to a general holiday pool.
+4. **The Party card** only shows once she's met someone, as now.
+5. **Checks:** a party with the dummy group and a dummy single person met, with neighbor pictures off: they arrive, mingle, give gifts, and the full house fires at 4. A party with nobody met shows no card.
 
 ## Job 6: Bug round
 
@@ -94,8 +113,8 @@ For each item: do the steps, compare with *Expected*, and mark Pass or Fail. Fix
 16. The dummy group: knocks as one with every face on the card, the name tab shows who's talking, one gig, kids only with their group, a grown-up alone about 1 visit in 4.
 17. Story start days: run days 1 to 14 with `?date=`. *Expected:* one story visit a day, the order the spec and Job 5 give, simple visitors from day 3, nobody knocking twice in a day.
 18. A story set: the signature piece at visit 2, the rest at visit 4 with the thank-you, 250 coins per story gig in Life, Sandbox pays nothing.
-19. The first story friend (dummy) and the Curiosity cabinet: starts on the right day (after Job 5, it no longer waits on the neighbors if that's what Keegan picked).
-20. A party on a holiday: only people she's met, everyone in pictures who has pictures, one gift each, the full house moment.
+19. The first story friend (dummy) and the Curiosity cabinet: starts on day 8 without waiting on the neighbors (Job 5).
+20. A party on a holiday (Job 7): only people she's met and who are in pictures, groups with their kids, one gift each, the full house moment, at most 8 guests.
 
 ### E. Cats
 
@@ -134,5 +153,5 @@ For each item: do the steps, compare with *Expected*, and mark Pass or Fail. Fix
 - `npm run check` passes in `games/sarahs-sim/src/`, in both art modes, at 430 × 932, 375 × 667 and 320 × 480.
 - A dated `changelog.md` entry per job. For Job 6, list each Fail and its fix, anything you couldn't test (the real iPhone), and the boot time and memory numbers.
 - Tick only a To do or Bugs line you finish completely, with one indented `Done <date>:` line. Leave "Six signature pieces", "New real people's figures" and "PixelLab redo" open.
-- Tell Keegan in plain words what to try on the phone: the first-open gift, the new wallpapers and doors, plants swaying in pictures, the Style tab, Video-call Mom, and who knocks in the first week.
+- Tell Keegan in plain words what to try on the phone: the first-open gift, the new wallpapers and doors, plants swaying in pictures, the Style tab, Video-call Mom, and who knocks in the first week (family and friends, no neighbors).
 - If a spec, the bible and the art disagree, or something's unclear, stop and ask Keegan: 2 to 4 options, one marked (Recommended) with a one-line reason, plus "Something else". Never change a bible or spec beyond the ticks.
