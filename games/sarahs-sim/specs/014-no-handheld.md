@@ -1,0 +1,74 @@
+# Spec 014: No handheld (the game fills the phone)
+
+Status: approved by Keegan, Dec 8, 2026 (Mountain time) · Written 2026-12-08 by the Game Designer · Game: Sarah's Sim · To do: No handheld
+
+## In plain words
+
+Sarah's Sim drops the pink handheld (the GBA-style shell) around the game. The game fills her phone, from just below the Dynamic Island down to just above the home bar. Every game pixel is drawn the same size, so outlines in the new PixelLab art come out clean and even. Everything the handheld's buttons did can be done with a tap.
+
+Mockup: `mockups/shell-off-v2.png`, rendered from the real game with all the PixelLab art turned on, on an iPhone 15 Pro Max screen (430 × 932). Left: now. Right: this spec.
+
+## Why (the numbers behind it)
+
+- The game draws 240 game pixels wide and is stretched to fit. Inside the handheld on her phone, each game pixel becomes 4.7 phone pixels. A phone can't show part of a pixel, so some come out 4 wide and some 5. Outlines and eyes look a little uneven.
+- With no handheld and the game a whole 5 phone pixels per game pixel, every pixel is the same size. The room is also 6% bigger, and the view is 20% taller (503 game pixels tall instead of 418).
+- Sarah plays by touch (bible, Controls and screen). The menu, turn and walls already have on-screen buttons.
+
+## Bible sections this spec relies on
+
+- `bible.md`, Controls and screen (touch first, no L or R, target screen), changed by this spec's PR.
+- `bible.md`, To do, Dates to Christmas: features merge by Dec 19 and are tested Dec 20 to 22.
+- `studio-bible/controls.md`, Shell, Buttons, Keyboard, Target screen. This spec is a **named exception** to Shell ("every game plays inside the GBA-style shell") for Sarah's Sim only. Other studio games keep the shell.
+- `studio-bible/art-style.md`, crisp pixels.
+- `specs/011-guide-and-tips.md` (Guide words that name buttons).
+
+## Part A: no handheld
+
+1. Sarah's Sim shows no handheld: no shell body, no bezel, no brand strip, no D-pad, A, B, Select or Start. The game screen fills the page inside the phone's safe area (clear of the Dynamic Island and status bar at the top, and the home bar at the bottom), on any phone.
+2. The space outside the game (the safe areas and any side edges) is painted the game's own night color (`#22171f`, bible Palette, Outside the room), so it reads as one screen, not as bars.
+3. The shared shell stays exactly as it is for every other game. Sarah's Sim turns it off with its own switch. *Claude default:* a `data-shell="off"` flag on the screen, read by `engine/shell.js`, like the existing `data-shoulders="off"`.
+4. The keyboard still works for testing on a computer (arrows, Z, X, Enter, Backspace), as in `studio-bible/controls.md`, Keyboard.
+5. The handheld's brand strip ("SARAH'S SIM", "FOR SARAH" and its light) goes with it. Nothing replaces it (Keegan, Dec 8).
+
+## Part B: sharp pixels
+
+1. The game stays 240 game pixels wide. It's drawn at the largest **whole** number of phone pixels per game pixel that fits the width (CSS width × device pixel ratio ÷ 240, rounded down), centered, with the rest of the width as plain side edges.
+2. If a whole number would leave more than about 10% of the width empty, the game fills the width instead (as today). On her iPhone 15 Pro Max this gives exactly 5 phone pixels, 400 of the 430 points wide. On an iPhone SE it gives exactly 3, 360 of 375.
+3. The height still fills the screen top to bottom (the 560 game-pixel cap stays), so the room view, top bar and tray reach the safe-area edges.
+4. Taps land where she taps after the change (the tap math uses the canvas's real size and place).
+
+## Part C: everything by tap (no buttons needed)
+
+1. Anything that only B, Start, Select, A or the D-pad could do gets a tap. Every screen, card, menu, picker and minigame can be closed or backed out of by tap. Nothing can leave her stuck.
+2. *Claude default:* full screens (Style, Creator, Memory book, Guide, Camera, the street, minigames, cooking, gigs, challenges) get a small **BACK** chip at the top left, in the tray card colors (`#fff6ea`, edge `#e8cdb4`, ink `#6b4250`). Cards and menus close with an × or a tap outside them, whichever already fits each one. If a screen already has a tap way back, it doesn't get a second one.
+3. What Select did (turn a piece, cycle walls) stays on the existing TURN and walls buttons. What Start did stays on the menu button (≡). What the D-pad did (pan, nudge a held piece) is two-finger slide and drag.
+4. The Guide words that name buttons change (spec 011): "Pinch to zoom, and slide with two fingers." and "The menu button in the corner opens the menu." The home tip becomes "Drag furniture from the tray into the room. The menu button opens the menu, with a Guide."
+
+## Part D: quality of life that comes with it
+
+1. **Zoom in whole steps.** Pinch still zooms freely, but on release it settles at 1×, 2× or 3× (not 1.5× or 2.5×), so zoomed-in art stays as sharp as the rest.
+2. **Bigger tap areas for free.** Every on-screen button grows by about 6% with the bigger pixels. No layout change is needed.
+3. **The status bar matches the game.** On her Home Screen app, the clock and battery sit over the game's night color, not white or black. *Claude default:* `theme-color` `#22171f` and `apple-mobile-web-app-status-bar-style` `black-translucent` on her standalone page.
+4. **The "turn it upright" card stays** for a phone held sideways.
+
+## Checks
+
+- `npm run check` loses the tests that need the handheld (D-pad, A, B, Select and Start on screen; the title bar below the status bar) and gains these:
+  - At 430 × 932 with a 59 px top and 34 px bottom safe area, the game sits inside the safe area, 400 points wide, centered, at exactly 5 phone pixels per game pixel at device pixel ratio 3. At 375 × 667 at ratio 2, it's 360 wide at exactly 3. At 320 × 480 and 390 × 844 it fills the width.
+  - No handheld markup is on the page, and no other studio game changes.
+  - **Touch only:** for every screen, card, menu and minigame the game can open, a tap path closes it or backs out to the home, with no key presses at all.
+  - The 600 random presses become 600 random taps (plus keys on a computer).
+  - Pinch settles at 1×, 2× or 3×.
+  - Guide words have no "Start", "Select" or "D-pad".
+- A playtest on a real iPhone during the Dec 20 to 22 sweep, by touch only.
+  - Tap close to the cats, people and furniture: the right thing is picked, never the floor beside it.
+  - With Bigger text on, every small label grows (some are only 5 to 6 game pixels tall).
+  - Left open on the home screen for 15 minutes, the phone doesn't get warm or drain fast.
+
+## Later (January, not before Christmas)
+
+- **Thumb reach:** move the floor, walls, turn and menu buttons from the top right down near the tray, where a thumb reaches them one-handed on her big phone. Needs its own mockup first.
+
+## Changes from the spec
+
+The Developer lists anything built differently here, in the changelog.

@@ -103,6 +103,8 @@ In build priority order. Everything is aimed at Dec 25, 2026.
 - [ ] Suno songs (Keegan, with the Designer): Keegan takes Suno Pro for one month, and the 16 songs in spec 013 part B are made and picked, then saved in the project files for the Developer.
 - [ ] Cat recordings (Keegan): Keegan records Louie and Ralph on his phone (2 or 3 meows, a chirp, about 10 seconds of purring each). The Designer trims the best (spec 013 part C).
 - [ ] Delivery to Sarah (Keegan, Dec 7): the Developer sets up her private copy from Saves, Delivery: the standalone page with no studio shelf, a Home Screen install, and an upload of the private build to Cloudflare Pages. Keegan makes the free Cloudflare account and keeps the address private.
+- [ ] No handheld (Keegan, Dec 8): the Developer removes the pink handheld from Sarah's Sim so the game fills her phone with sharp, even pixels, everything works by tap, and zoom settles in whole steps, from `specs/014-no-handheld.md`. Mockup `mockups/shell-off-v2`. Merges by Dec 19 so the Dec 20 to 22 test covers it.
+- [ ] Thumb reach (January, after Christmas; Keegan, Dec 8): move the floor, walls, turn and menu buttons from the top right down near the tray, so a thumb reaches them one-handed on her big phone. Designer draws a mockup first. See `specs/014-no-handheld.md`, Later.
 - [x] Memory book portraits (Keegan, Dec 8): the Developer draws moments about people as portraits, from `specs/007-memory-book-and-notes.md` part A, Portrait photos, and `mockups/memory-book-photos-v2` (option B), with the photo-size pose pictures waiting in `art-pending.json`.
   Done Dec 8, 2026: moments about the two of them or one person show portraits: the photo-size pose pictures or their Style figures over a blurred copy of the room (cat and room moments keep the room shot).
 - [ ] More portrait poses (Keegan, Dec 8: after the bug fixes, before release, so the PixelLab gens stay free for bugs): photo-size drawings of Sarah reading a note and of the two of them at the anniversary dinner, plus any other moment Keegan wants its own picture (about 15 to 25 gens).
@@ -161,7 +163,7 @@ Every screen you can see, in play order (`studio-bible/studio.md`, Screen list).
 - Built openly in this public repo (Keegan, Nov 25: Sarah doesn't check it).
 - **Private data** (Keegan, Nov 25): Keegan's notes to Sarah, the idle-life lists, the romance details and the real people's names and lines live only in the private project files (`gift-life-sim/`). The build copies them into the finished game. The repo never holds them: it keeps a placeholder file with the same shape and dummy text, so the game builds and tests without them.
 - Ships as its own standalone game. While it's being built it lives on the studio shelf like the other games.
-- Phone-first on Sarah's phone (model to be found; it's bigger than Keegan's and not an iPhone SE), inside the studio shell. Music and sound, as a named exception to the studio's no-sound rule (see Sound).
+- Phone-first on Sarah's phone (model to be found; it's bigger than Keegan's and not an iPhone SE), with no handheld shell (Keegan, Dec 8: see Controls and screen). Music and sound, as a named exception to the studio's no-sound rule (see Sound).
 - Folder `games/sarahs-sim/`. Planned save prefix `ss.`.
 - Other studio games are on hold until this one ships (Keegan, Nov 25).
 
@@ -700,10 +702,12 @@ Set Dec 7, 2026 (Keegan). How Sarah's own copy reaches her phone.
 
 ## Controls and screen
 
-- **Touch first, buttons too** (Keegan, Nov 25): she taps and drags furniture and clothes. The studio shell and its buttons stay for walking, menus and anyone who prefers buttons. **Named exception** to `studio-bible/controls.md` (Buttons): drag and drop on the game screen is a main control here, not only tapping menu rows.
+- **No handheld** (Keegan, Dec 8): Sarah's Sim has no GBA-style shell and no D-pad, A, B, Select or Start on screen. The game fills the phone inside its safe area, drawn at a whole number of phone pixels per game pixel so every pixel is the same size. **Named exception** to `studio-bible/controls.md` (Shell, Buttons). Built from `specs/014-no-handheld.md`; mockup `mockups/shell-off-v2`.
+- **Touch only** (Keegan, Nov 25, made touch only Dec 8): she taps and drags furniture and clothes, and every screen, card and menu can be opened and closed by tap. Nothing needs a button. The keyboard still works for testing on a computer. **Named exception** to `studio-bible/controls.md` (Buttons): drag and drop on the game screen is a main control here, not only tapping menu rows.
+- **Zoom in whole steps** (Dec 8): pinch settles at 1×, 2× or 3×, so zoomed art stays sharp.
 - **Target screen:** Sarah's phone. The studio's tests at 375 × 667, 375 × 550 and 320 × 480 still run, so nothing is cut off anywhere.
-- **No L or R** (Keegan, Nov 25): the shell has no shoulder buttons, and the game screen gets that space. **Named exception** to `studio-bible/controls.md` (Shell, Buttons). Everything L and R would do has an on-screen button or a swipe instead: turning a piece uses its turn button, and tabs and pages are tapped or swiped. Mockups drawn before this still show L and R.
-- **Shell space:** partly open (see To do). On a big phone the game height cap of 320 px (`studio-bible/controls.md`, Shell) leaves dark bands above and below the room; the shell-space question covers it.
+- **No L or R** (Keegan, Nov 25): everything L and R would do has an on-screen button or a swipe: turning a piece uses its turn button, and tabs and pages are tapped or swiped. Mockups drawn before Dec 8 still show the handheld.
+- **Screen height:** the game fills the phone from top to bottom, lifting the studio's 320 px cap (Keegan, Nov 26; up to 560 game pixels).
 
 ## Sound
 
@@ -755,4 +759,3 @@ From the approved mockup.
 | Lamp glow | `#ffd56b` |
 | Tray and cards | `#fff6ea`, edge `#e8cdb4`, ink `#6b4250` |
 | Outside the room | `#3a2633` to `#22171f` |
-| Shell body | `#f6c9c1`, `#e9a7a2`, `#c9827f` |
