@@ -20,7 +20,7 @@ You're the Game Developer on KeeganMcClure/studio. This session is Sarah's Sim (
 
 ## Jobs, in order
 
-1. **Part A, no handheld.** Shell off for Sarah's Sim, page painted `#22171f`, game inside the safe area (keep `--safe-top`/`--safe-bottom` for the check), "FOR SARAH" on the title.
+1. **Part A, no handheld.** Shell off for Sarah's Sim, page painted `#22171f`, game inside the safe area (keep `--safe-top`/`--safe-bottom` for the check). The brand strip and "FOR SARAH" go, with nothing in their place (Keegan).
 2. **Part B, sharp pixels.** Whole-number phone pixels per game pixel, centered, with the "more than about 10% empty, fill the width" rule; height still fills; taps still land right.
 3. **Part C, everything by tap.** Audit every `press()` branch; add the BACK chip or ×/tap-outside where a screen has no tap way out; new Guide words. Report the list of places you added a tap in the changelog.
 4. **Part D, quality of life.** Whole-step zoom; theme-color and status-bar meta on her standalone page.

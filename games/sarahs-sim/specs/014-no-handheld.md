@@ -28,7 +28,7 @@ Mockup: `mockups/shell-off-v2.png`, rendered from the real game with all the Pix
 2. The space outside the game (the safe areas and any side edges) is painted the game's own night color (`#22171f`, bible Palette, Outside the room), so it reads as one screen, not as bars.
 3. The shared shell stays exactly as it is for every other game. Sarah's Sim turns it off with its own switch. *Claude default:* a `data-shell="off"` flag on the screen, read by `engine/shell.js`, like the existing `data-shoulders="off"`.
 4. The keyboard still works for testing on a computer (arrows, Z, X, Enter, Backspace), as in `studio-bible/controls.md`, Keyboard.
-5. "FOR SARAH" moves from the handheld's brand strip onto the title screen, small, under the logo, so the gift touch stays.
+5. The handheld's brand strip ("SARAH'S SIM", "FOR SARAH" and its light) goes with it. Nothing replaces it (Keegan, Dec 8).
 
 ## Part B: sharp pixels
 
