@@ -693,7 +693,7 @@ window.SS_SOUND = {"list":{"music":["title","morning-1","morning-2","afternoon-1
   // Without engine/cache.js they are plain objects cleared now and then, as before
   function plain() { var o = {}, n = 0; return { get: function (k) { return o[k]; }, set: function (k, v) { if (++n > 400) { o = {}; n = 0; } o[k] = v; return v; }, clear: function () { o = {}; n = 0; }, del: function (k) { delete o[k]; } }; }
   var SC = typeof window !== 'undefined' && window.StudioCache;
-  A.LIMITS = { paint: 16e6, prep: 4e6 };   // pixels; tuned on Sarah's Sim's memory walk (changelog, Dec 8)
+  A.LIMITS = { paint: 16e6, prep: 4e6, derived: 4e6 };   // pixels; tuned on Sarah's Sim's memory walk (changelog, Dec 8)
   var PREP = SC ? SC.make('art.prep', A.LIMITS.prep) : plain(), PAINT = SC ? SC.make('art.paint', A.LIMITS.paint) : plain();
   A.caches = { paint: PAINT, prep: PREP };
 
@@ -727,16 +727,20 @@ window.SS_SOUND = {"list":{"music":["title","morning-1","morning-2","afternoon-1
   A.loaded = 0;
   A.load = function (pack, opts) {
     var allow = opts && opts.allow, boot = (opts && opts.boot) || [], eager = !!(opts && opts.eager);
-    A.list = {}; A.img = {}; A.failed = []; SRC = A.src = {}; LOADING = {}; A.loaded = 0; PREP.clear(); PAINT.clear(); A.version++;
+    A.list = {}; A.img = {}; A.failed = []; SRC = A.src = {}; LOADING = {}; A.loaded = 0; PREP.clear(); PAINT.clear(); if (DERIVED) DERIVED.clear(); A.version++;
     if (!pack || !pack.list) return (A.ready = Promise.resolve());
     var waits = [], t0 = typeof performance !== 'undefined' ? performance.now() : 0;
+    // the pictures grouped by id (the part of the key before its first dot) and the allow list as a lookup, once: going
+    // through every picture for every id cost most of a second at boot once about 7,700 pictures were listed (Dec 8)
+    var byId = {}, ok = null;
+    Object.keys(pack.png || {}).forEach(function (k) { var i = k.indexOf('.'), id = i < 0 ? k : k.slice(0, i); (byId[id] = byId[id] || []).push(k); });
+    if (allow && allow !== '*') { ok = {}; allow.forEach(function (id) { ok[id] = 1; }); }
     Object.keys(pack.list).forEach(function (id) {
       var e = pack.list[id]; if (!e || !e.approved) return;
-      if (allow && allow !== '*' && allow.indexOf(id) < 0) return;
+      if (ok && !ok[id]) return;
       A.list[id] = e;
       var now = eager || boot.some(function (b) { return b === id || (b.slice(-1) === '*' && id.indexOf(b.slice(0, -1)) === 0); });
-      Object.keys(pack.png || {}).forEach(function (k) {
-        if (k.indexOf(id + '.') !== 0) return;
+      (byId[id] || []).forEach(function (k) {
         SRC[k] = pack.png[k];
         if (now) waits.push(decode(k));
       });
@@ -748,7 +752,18 @@ window.SS_SOUND = {"list":{"music":["title","morning-1","morning-2","afternoon-1
   // decode these ids' pictures ahead of drawing them (no flash of code when a room opens); returns a promise
   A.warm = function (ids) { var out = []; ids.forEach(function (id) { Object.keys(SRC).forEach(function (k) { if (k.indexOf(id + '.') === 0) out.push(decode(k)); }); }); return Promise.all(out); };
   // is this picture key decoded? If not, start it: the caller draws in code this frame
-  function img(k) { var im = A.img[k]; if (im) return im; if (SRC[k] && !A.code) decode(k); return null; }
+  // A game can also make pictures at runtime from delivered ones (A.derive(key): a canvas, null for never, undefined for not
+  // yet, while its sources decode). They are kept in their own cache under a pixel limit and remade when forgotten, so a key
+  // with no file of its own still answers A.has. Sarah's Sim fits clothes onto bodies they weren't drawn for this way (fit.js)
+  var DERIVED = SC ? SC.make('art.derived', A.LIMITS.derived) : plain();
+  A.derive = null;
+  function img(k) {
+    var im = A.img[k]; if (im) return im; if (SRC[k] && !A.code) { decode(k); return null; }
+    if (!A.derive || A.code) return null;
+    var dv = DERIVED.get(k); if (dv !== undefined) return dv;
+    dv = A.derive(k); if (dv === undefined) return null;
+    DERIVED.set(k, dv, dv ? dv.width * dv.height : 1); return dv;
+  }
   A.imgOf = img;
   // take one id out (the checks' fallback test); it draws in code from then on
   A.drop = function (id) { delete A.list[id]; Object.keys(A.img).forEach(function (k) { if (k.indexOf(id + '.') === 0) delete A.img[k]; }); Object.keys(SRC).forEach(function (k) { if (k.indexOf(id + '.') === 0) delete SRC[k]; }); PREP.clear(); PAINT.clear(); A.version++; };
@@ -772,20 +787,20 @@ window.SS_SOUND = {"list":{"music":["title","morning-1","morning-2","afternoon-1
     var e = A.list[id], a = null, v = String(view);
     if (e && e.anchor) {
       var tries = [v], segs = v.split('.');
-      if (e.bodies && e.bodies.indexOf(segs[0]) >= 0) tries.push(segs.slice(1).join('.'));
+      if (e.bodies && (e.bodies.indexOf(segs[0]) >= 0 || segs.length >= 3)) tries.push(segs.slice(1).join('.'));   // or one fitted onto another body
       tries.slice().forEach(function (t) { var s = t.split('.'); while (s.length > 1) { s.pop(); tries.push(s.join('.')); } });
       for (var i = 0; i < tries.length && !a; i++) a = e.anchor[tries[i]];
     }
     if (a) return a;
-    var im = A.img[id + '.' + view]; return im ? [Math.floor(im.width / 2), im.height - 1] : [0, 0];   // no anchor: bottom middle
+    var im = img(id + '.' + view); return im ? [Math.floor(im.width / 2), im.height - 1] : [0, 0];   // no anchor: bottom middle
   };
-  A.size = function (id, view) { var im = A.img[id + '.' + view]; return im ? [im.width, im.height] : null; };
+  A.size = function (id, view) { var im = img(id + '.' + view); return im ? [im.width, im.height] : null; };
 
   // ---------- part maps ----------
   // which part each pixel is (0 nothing, 255 fixed, 1 to 6 the key's parts) and each part's average lightness in the picture
   function prep(id, view) {
     var k = id + '.' + view, got = PREP.get(k); if (got) return got;
-    var im = A.img[k], pm = A.img[k + '.parts'], w = im.width, h = im.height;
+    var im = img(k), pm = img(k + '.parts'), w = im.width, h = im.height;
     var cv = canvas(w, h), c = cv.getContext('2d'); c.drawImage(im, 0, 0);
     var px = c.getImageData(0, 0, w, h).data, part = new Uint8Array(w * h), L = new Float32Array(w * h), sum = [0, 0, 0, 0, 0, 0, 0], n = [0, 0, 0, 0, 0, 0, 0];
     var mp = null;
@@ -1720,10 +1735,11 @@ var SS = window.SS = window.SS || {};
   // gifts, the easels, the fridge, the cat bowls and litter), every prop picture (mugs, books, pillows: drawn at their
   // pieces' prop points), the furniture whose props, states and effects are all pictures now (the refitted wool rug and framed
   // print, the herb pots and cat bed, the four winter crafts among them), and cooking, which switches over whole.
-  // Not yet: dinner on its plate (its picture is 16 px wide to the code's 13, past the 10% rule: Keegan's call), and the
-  // digital piano, round chair, floor mirror and garden gnome (their part maps and pictures disagree on a few edge pixels)
+  // Dinner on its plate is on too: its picture is 16 px wide to the code's 13, past the 10% rule, and Keegan OK'd it (Dec 8).
+  // Not yet: the digital piano, round chair, floor mirror and garden gnome (their part maps and pictures disagree on a few
+  // edge pixels)
   SS.ART_ON = SS.ART_ON.concat([
-    'christmas-gift', 'easel', 'studio-easel', 'fridge', 'cat-bowls', 'litter-box'
+    'plated-meal', 'christmas-gift', 'easel', 'studio-easel', 'fridge', 'cat-bowls', 'litter-box'
   ]);
   SS.ART_ON = SS.ART_ON.concat([
     'bookshelf', 'cat-bed', 'cat-tree', 'desk-chair', 'double-bed', 'floating-shelf', 'herb-pots', 'kitchen-counter',
@@ -2191,7 +2207,10 @@ var SS = window.SS = window.SS || {};
   // than Sarah's by these, at Style size (Keegan, Dec 6); the map figure is about a quarter the size, so a quarter of it, rounded
   var MAN_TO_WOMAN = { style: { front: [2, 16], side: [0, 17], back: [0, 9] }, map: { front: [0, 4], side: [0, 4], back: [0, 2] } };
   function hairOffset(id, who, size, view, gender) {
-    var e = A.entry(id), on = e && e.drawnOn, body = gender || (who === 'sarah' ? 'woman' : 'man'); if (!on || on === body) return [0, 0];
+    var e = A.entry(id), on = e && e.drawnOn, body = gender || (who === 'sarah' ? 'woman' : 'man');
+    // a made or real person (gender given): hair with no drawnOn was drawn on Sarah, apart from Keegan's buzz (Job 7)
+    if (!on && gender && e) on = id === 'buzz' ? 'man' : 'woman';
+    if (!on || on === body) return [0, 0];
     var o = (MAN_TO_WOMAN[size] || {})[String(view).split('.')[0]] || [0, 0];
     return on === 'man' ? o : [-o[0], -o[1]];
   }
@@ -2209,11 +2228,77 @@ var SS = window.SS = window.SS || {};
     for (var i = 0; i < d.length; i += 4) if (d[i + 3] > 128) { var x = (i / 4) % sz[0], y = Math.floor(i / 4 / sz[0]); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
     return (BOX[k] = [x0, y0, x1, y1]);
   }
+  // ---------- Style picker cards from the piece's own picture (Job 8, option B; mock style-cards-picture-options-v1) ----------
+  // SS.artPieceIcon(d, who, sw): the piece's front Style picture (<piece>.<body>.style.front) in its swatch sw, cropped to its
+  // drawn pixels and shrunk to fit the 26 x 22 icon spot keeping its shape (nearest pixel; never grown), with dot: the
+  // picture's own main color in that swatch (the middle-bright drawn pixels' average) for the card's color dots. null when
+  // people are code or the piece has no picture for that body, so the code icon and ramp dots stay. Cached per piece,
+  // body and swatch (repainted only after a recolor, which changes the key)
+  var ICON = {}, ICON_N = 0;
+  function iconBody(G, who, d) {
+    if (d.young) return d.young === 'm' ? 'kid-b' : 'kid-g';
+    if (who === 'sarah' || who === 'keegan') return who;
+    var raw = SS.rawLookOf && G ? SS.rawLookOf(G, who) : null; return raw && raw.gender === 'man' ? 'keegan' : 'sarah';
+  }
+  SS.artPieceIcon = function (d, who, sw, G) {
+    if (!d || !A.any() || !A.has('body-sarah', 'style.front')) return null;
+    var body = iconBody(G, who, d), v = body + '.style.front';
+    if (!A.has(d.id, v)) { body = body === 'sarah' ? 'keegan' : body === 'keegan' ? 'sarah' : body; v = body + '.style.front'; if (!A.has(d.id, v)) return null; }
+    var k = d.id + '|' + body + '|' + (sw || 0) + '|' + A.version; if (ICON[k] !== undefined) return ICON[k];
+    if (++ICON_N > 400) { ICON = {}; ICON_N = 1; }
+    var o = {}; o[d.slot] = { id: d.id, sw: sw || 0 };
+    var sz = A.size(d.id, v), an = A.anchor(d.id, v), cv = document.createElement('canvas'); cv.width = sz[0]; cv.height = sz[1];
+    var c = cv.getContext('2d'); A.draw(c, d.id, v, an[0], an[1], { colors: personColors(d.slot, o) });
+    var px = c.getImageData(0, 0, sz[0], sz[1]).data, x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
+    for (var i = 0; i < px.length; i += 4) {
+      if (px[i + 3] < 128) continue; var x = (i / 4) % sz[0], y = Math.floor(i / 4 / sz[0]);
+      x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+    }
+    if (x1 < 0) return (ICON[k] = null);
+    // the dot: the main part's own pixels, found by painting it again in a far-off color
+    var cols = personColors(d.slot, o), main = (SS.partsOf(d) || [])[0], one = soleArtPart(d.id, d), alt = {};
+    for (var ck in cols) alt[ck] = cols[ck];
+    [main, one && one[0]].forEach(function (nm) { if (nm) alt[nm] = farFrom(cols[nm]); });
+    var c2 = scratch(sz[0], sz[1]); A.draw(c2, d.id, v, an[0], an[1], { colors: alt });
+    var dot = diffAvg(px, c2.getImageData(0, 0, sz[0], sz[1]).data);
+    var w = x1 - x0 + 1, h = y1 - y0 + 1, f = Math.min(1, 26 / w, 22 / h), dw = Math.max(1, Math.round(w * f)), dh = Math.max(1, Math.round(h * f));
+    var out = document.createElement('canvas'); out.width = dw; out.height = dh; var oc = out.getContext('2d'); oc.imageSmoothingEnabled = false;
+    oc.drawImage(cv, x0, y0, w, h, 0, 0, dw, dh);
+    return (ICON[k] = { cv: out, dot: dot });
+  };
+  // the average color of the pixels that differ between two paintings of one picture (the part painted differently)
+  function diffAvg(a, b) {
+    var sr = 0, sg = 0, sb = 0, n = 0;
+    for (var i = 0; i < a.length; i += 4) if (a[i + 3] >= 128 && (a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2])) { sr += a[i]; sg += a[i + 1]; sb += a[i + 2]; n++; }
+    if (!n) return null; var hx = function (v) { v = Math.round(v / n); return (v < 16 ? '0' : '') + v.toString(16); };
+    return '#' + hx(sr) + hx(sg) + hx(sb);
+  }
+  function farFrom(col) { var c3 = hex2rgb(col || '#808080'); return c3[1] > 128 && c3[0] < 160 ? '#ff00ff' : '#00ff00'; }
+  var SCR = null;
+  function scratch(w, h) { SCR = SCR || document.createElement('canvas'); SCR.width = w; SCR.height = h; return SCR.getContext('2d'); }
+  // a catalog card's color dot for a piece in picture art (Job 8): its main part's real color in swatch k, or null (code dots)
+  var DOT = {}, DOT_N = 0;
+  SS.artPieceDot = function (d, k) {
+    if (!d || !d.parts || !d.parts.length || !SS.artPieceReady || !SS.artPieceReady(d)) return null;
+    var key = d.id + '|' + k + '|' + A.version; if (DOT[key] !== undefined) return DOT[key];
+    if (++DOT_N > 600) { DOT = {}; DOT_N = 1; }
+    var main = d.parts[0][0], base = (d.swatches[k] || {})[main], paint = function (cols) {
+      var c4 = scratch(200, 200); c4.save(); c4.translate(100, 160);
+      var ok = false; try { ok = SS.artPiece(c4, d, { sw: k, props: false, colors: cols }, 0, 0, 0); } catch (e) { ok = false; } c4.restore();
+      return ok ? c4.getImageData(0, 0, 200, 200).data : null;
+    };
+    var a = paint(null); if (!a) return (DOT[key] = null);
+    var alt = {}; alt[main] = farFrom(base); var b = paint(alt);
+    return (DOT[key] = b ? diffAvg(a, b) : null);
+  };
   // a head-and-shoulders crop of a Style figure for the people lists (creator.js, style.js): code figures crop at the code
   // head (x 13, its top at y 11); a PixelLab figure crops the same way round its own head picture
   SS.figCrop = function (img, who, sy) {
-    if (!img || img.width === SS.FIG_SIZE[0] || !A.has('head-' + who, 'style.front')) return [13, sy];
-    var b = headBox(who, 'style.front'); return [Math.round((b[0] + b[2]) / 2) - 13, b[1] + sy - 11];
+    if (!img || img.width === SS.FIG_SIZE[0]) return [13, sy];
+    var hid = A.has('head-' + who, 'style.front') ? 'head-' + who : null;
+    if (!hid && SS.G && SS.rawLookOf) { var raw = SS.rawLookOf(SS.G, who), ma = raw && SS.madeArt(raw, SS.outfitOf(SS.G, who)); if (ma) hid = ma.head; }   // a made person (Job 7)
+    if (!hid) return [13, sy];
+    var b = headBoxId(hid, 'style.front'); return [Math.round((b[0] + b[2]) / 2) - 13, b[1] + sy - 11];
   };
   // the map face's points on the head box: eyes, mouth (and Sarah's blush and hoops), as the code sprite has them
   SS.artMapFace = function (who, v) {
@@ -2442,7 +2527,8 @@ var SS = window.SS = window.SS || {};
   function artLayers(art, view) {
     var v = 'style.' + view, cb = CLOTHES_ON[art.body] || art.body, o = art.clothes || {}, out = [{ slot: 'body', id: 'body-' + art.body, v: v }];
     SS.WEAR_SLOTS.forEach(function (k) { if (SS.CODE_EXTRAS.indexOf(k) >= 0 || !o[k] || !o[k].id) return; out.push({ slot: k, id: o[k].id, v: cb + '.' + v }); });
-    if (!o.dress && !o.top) out.push({ slot: 'under', id: 'under-top', v: cb + '.' + v });
+    // the grey under-top is a women's and young people's picture: a man with no top goes bare-chested, as Keegan does
+    if (!o.dress && !o.top && !/^((slim|sturdy|curvy)-m|man|keegan)/.test(cb)) out.push({ slot: 'under', id: 'under-top', v: cb + '.' + v });
     if (!o.dress && !o.bottom) out.push({ slot: 'under', id: 'under-bottom', v: cb + '.' + v });
     out.push({ slot: 'head', id: art.head, v: v });
     if (art.face && view !== 'back') out.push({ slot: 'face', id: art.face, v: v });
@@ -2482,16 +2568,77 @@ var SS = window.SS = window.SS || {};
       var off = ly.slot === 'hair' ? hairOffset(ly.id, null, 'style', view, gender) : [0, 0];
       A.draw(c, ly.id, ly.v, an[0] + off[0], an[1] + off[1], { colors: cols, patterns: pp.patterns, patternKey: pp.patternKey });
       if (ly.slot === 'head' && h.cap) hairCap(c, art, view, an, tint);
+      // no drawn face (and none in the head picture): the code face from their look, under the hair, placed by how far this
+      // head sits from Sarah's (women) or Keegan's (men), whose face points are measured
+      if (ly.slot === 'head' && !art.face && view !== 'back' && look && SS.codeFace && !((A.entry(art.head) || {}).face === 'drawn')) {
+        var CL0 = codeLook(look, art), ref = gender === 'woman' ? 'sarah' : 'keegan', b0 = headBoxId('head-' + ref, 'style.' + view), b1 = headBoxId(art.head, 'style.' + view), at0 = FACE_AT[ref][view === 'side' ? 'side' : 'front'];
+        c.drawImage(SS.codeFace(CL0, o, H, view === 'side' ? 1 : 0, 'face'), at0[0] + Math.round((b1[0] + b1[2] - b0[0] - b0[2]) / 2), at0[1] + Math.round((b1[1] + b1[3] - b0[1] - b0[3]) / 2));
+      }
     });
     // the code extras (glasses, hoops, the claw clip) at the face point of the body they're nearest
     var ex = SS.CODE_EXTRAS.some(function (k2) { return o[k2]; }), at = FACE_AT[gender === 'woman' ? 'sarah' : 'keegan'][view === 'side' ? 'side' : 'front'];
     if (ex && SS.codeFace && view !== 'back') {
-      var raw = look || {}, CL = {}; for (var lk in raw) CL[lk] = raw[lk];
-      CL.skin = SS.SKINS[raw.skin || 0]; CL.eye = SS.EYE_COLORS[raw.eye || 0]; CL.lip = raw.lip !== undefined ? SS.LIP_COLORS[raw.lip] : null;
-      c.drawImage(SS.codeFace(CL, o, H, view === 'side' ? 1 : 0, 'extras'), at[0], at[1]);
+      c.drawImage(SS.codeFace(codeLook(look, art), o, H, view === 'side' ? 1 : 0, 'extras'), at[0], at[1]);
     }
     if (Object.keys(ROWFIG).length > 40) ROWFIG = {};
     return (ROWFIG[k] = cv);
+  };
+  // a code look (the Creator's shape) ready for SS.codeFace; facial hair drawn by a picture beard comes out of it
+  function codeLook(look, art) {
+    var raw = look || {}, CL = {}; for (var lk in raw) CL[lk] = raw[lk];
+    CL.skin = SS.SKINS[raw.skin || 0]; CL.eye = SS.EYE_COLORS[raw.eye || 0]; CL.lip = raw.lip !== undefined ? SS.LIP_COLORS[raw.lip] : null;
+    if (art && art.beard && CL.extras && CL.extras.facial) { CL.extras = Object.assign({}, CL.extras); delete CL.extras.facial; }
+    return CL;
+  }
+  // ---------- made people in pictures (Job 7, Dec 8) ----------
+  // A Creator look and outfit as picture layers (the art block above), or null for code, with SS.madeArtWhy saying why:
+  //   body: body-<build>-<w|m> for adults and elders (women: slim, sturdy, broad; men: slim, sturdy, curvy), the young bodies
+  //         for kids (kid-g, kid-b) and teens (teen-w, teen-m); the clothes are fitted onto the adult builds (fit.js)
+  //   head: head-<shape>-<w|m>; young people head-<shape>-<age> (oval: head-<age>). An adult oval face stays code: its heads
+  //         are Sarah's and Keegan's own, with their faces drawn in (a question for Keegan)
+  //   face: a drawn face they picked in the Creator (look.drawnFace), else the code face over the blank head
+  //   hair: their hairstyle in their shade; kids' and teens' hair is a code cap (no young hairstyles yet)
+  //   beard: beard-<short|full|sideburns> on the oval man head, beard-<kind>-<shape> on the others
+  // Code, until a picture or a call exists: a curvy woman's or a broad man's build, a nonbinary person, a teen without a
+  // drawn face, stubble, a mustache or a goatee, tattoos, birthmarks, and any Creator slider (Dec 8: the pictures can't reshape a face or a body).
+  // the drawn faces (face-*) a look can pick in the Creator: their creator field matches its face shape, gender and age
+  // (kids: g or b; elders take the adult faces; teens have none yet). A face that stops matching (a new shape, say) is
+  // kept in the save but not drawn, so changing back brings it back
+  SS.drawnFaces = function (look) {
+    var L = look || {}, g = L.gender || 'woman', age = L.age || 'adult', want = age === 'kid' ? { woman: 'g', man: 'b' }[g] : { woman: 'w', man: 'm' }[g];
+    var ag = age === 'kid' ? 'kid' : age === 'teen' ? 'teen' : 'adult', out = [];
+    if (!want || !window.SS_ART) return out;
+    for (var id in SS_ART.list) { var e = SS_ART.list[id], cr = e.kind === 'face' && e.creator; if (cr && cr.face === (L.face || 'oval') && cr.gender === want && cr.age === ag && SS.ART_ON.indexOf(id) >= 0 && A.has(id, 'style.front')) out.push(id); }
+    return out;
+  };
+  SS.drawnFaceFits = function (look, id) { return !!id && SS.drawnFaces(look).indexOf(id) >= 0; };
+  // Keegan, Dec 8: the builds with no body picture borrow the nearest drawn one for now, marked to get their own later
+  // (STAND_IN): a curvy woman the broad woman's body, a broad man the sturdy man's, and nonbinary people the women's bodies
+  // and heads (slim, sturdy; curvy and broad on the broad body), so every piece suits them
+  var BUILD = { woman: { slim: 'slim-w', sturdy: 'sturdy-w', broad: 'broad-w', curvy: 'broad-w' }, man: { slim: 'slim-m', sturdy: 'sturdy-m', curvy: 'curvy-m', broad: 'sturdy-m' },
+    nonbinary: { slim: 'slim-w', sturdy: 'sturdy-w', curvy: 'broad-w', broad: 'broad-w' } };
+  SS.STAND_IN = { 'woman.curvy': 'broad-w', 'man.broad': 'sturdy-m', 'nonbinary.*': 'women\'s bodies', 'oval adult head': 'head-round-<w|m>' };
+  SS.madeArt = function (look, o) {
+    var L = look || {}, X = L.extras || {}, TU = L.tune || {}, g = L.gender || 'woman', age = L.age || 'adult', why = '';
+    var young = age === 'kid' || age === 'teen', gs = g === 'man' ? 'm' : 'w';
+    if (young && g === 'nonbinary') why = 'a nonbinary kid or teen (no young stand-in yet)';
+    else if (!young && !BUILD[g][L.build || 'slim']) why = 'build ' + L.build + ' for a ' + g;
+    else if (Object.keys(X.tattoos || {}).length || Object.keys(X.marks || {}).length) why = 'tattoos or marks';   // the Creator keeps tattoos by spot ({ forearm: ... })
+    else if (Object.keys(TU).some(function (k) { return TU[k]; })) why = 'a slider (the pictures can\'t reshape a face or a body)';
+    else if (X.facial && X.facial.s && ['short', 'full', 'sideburns'].indexOf(X.facial.s) < 0) why = 'facial hair ' + X.facial.s;
+    else if (young && !SS.drawnFaceFits(L, L.drawnFace)) why = 'a young face without a drawn face';
+    SS.madeArtWhy = why; if (why) return null;
+    var shape = L.face || 'oval', yk = age === 'kid' ? (gs === 'm' ? 'kid-b' : 'kid-g') : age === 'teen' ? 'teen-' + gs : null;
+    // the oval adult heads are Sarah's and Keegan's own (their faces drawn in), so an oval-faced adult wears the round head
+    // (Keegan, Dec 8); beards follow the head they're on
+    var hs = !yk && shape === 'oval' ? 'round' : shape;
+    var head = yk ? 'head-' + (shape === 'oval' ? '' : shape + '-') + yk : 'head-' + hs + '-' + gs;
+    var H = SS.HAIR_SHADES[(o && o.shade) || 0] || SS.HAIR_SHADES[0], hid = o && o.hair;
+    var art = { body: yk || BUILD[g][L.build || 'slim'], skin: SS.SKINS[L.skin || 0][1], head: head, face: SS.drawnFaceFits(L, L.drawnFace) ? L.drawnFace : null,
+      hair: young ? { cap: true, tint: H[1] } : hid && hid !== 'bald' ? { id: hid, tint: H[1], hi: H[0] } : {}, clothes: {} };
+    SS.WEAR_SLOTS.forEach(function (k) { if (o && o[k]) art.clothes[k] = o[k]; });
+    if (X.facial && X.facial.s && g === 'man') { art.beard = 'beard-' + X.facial.s + (hs === 'oval' ? '' : '-' + hs); art.beardTint = X.facial.col || H[1]; }
+    return art;
   };
   // a kid's short cap of hair: the head picture's own pixels from its top down to the brow (the face picture's first drawn
   // feature row, less 2; a third of the head without a face), recolored to the hair, outline kept dark
@@ -12104,8 +12251,8 @@ var SS = window.SS = window.SS || {};
       drawThumb(c, it.id, sx + 3, sy + 3, 28, 21, it.sw, it.colors, it.pats);
       if (it.def.reward) SS.rewardRibbon(c, sx + 2, sy + 1);   // a memory book reward (spec 007, part D)
       if (SS.isNew(G, it.id)) { SS.newDot(sx + 48, sy + 2); SS.seeNew(G, it.id); }   // the New things dot
-      // small dots for its color choices (bible, Decorating, Catalog tabs)
-      if (it.def.parts.length) it.def.swatches.slice(0, 4).forEach(function (s, k) { var base = s[it.def.parts[0] ? it.def.parts[0][0] : 'x'] || '#c88d5a'; R(sx + 34 + (k % 2) * 9, sy + 5 + Math.floor(k / 2) * 9, 7, 7, '#3b2430'); R(sx + 35 + (k % 2) * 9, sy + 6 + Math.floor(k / 2) * 9, 5, 5, base); });
+      // small dots for its color choices (bible, Decorating, Catalog tabs); a piece in pictures shows its picture's real colors (Job 8)
+      if (it.def.parts.length) it.def.swatches.slice(0, 4).forEach(function (s, k) { var base = (SS.artPieceDot && SS.artPieceDot(it.def, k)) || s[it.def.parts[0] ? it.def.parts[0][0] : 'x'] || '#c88d5a'; R(sx + 34 + (k % 2) * 9, sy + 5 + Math.floor(k / 2) * 9, 7, 7, '#3b2430'); R(sx + 35 + (k % 2) * 9, sy + 6 + Math.floor(k / 2) * 9, 5, 5, base); });
       if (it.season) { R(sx + 1, sy + 1, 38, 7, P.rose); txt(it.season, sx + 20, sy + 2, '#fff', 4, 'center'); }
       if (it.away) { R(sx, sy, cw, 27, 'rgba(251,238,221,.7)'); R(sx + 1, sy + 9, cw - 2, 9, P.trayEdge); txt('BACK IN', sx + cw / 2, sy + 10, P.ink, 4, 'center'); txt(it.away.replace('BACK IN ', ''), sx + cw / 2, sy + 14, P.ink, 4, 'center'); }
       if (it.stored && !G.gig) { R(sx + 33, sy + 19, 20, 7, P.sage[1]); txt('×' + it.stored, sx + 43, sy + 20, '#fff', 5, 'center'); }
@@ -13432,6 +13579,13 @@ var SS = window.SS = window.SS || {};
     sarah: { face: 'round', eyes: 'almond', eye: 0, nose: 'button', lips: 'smile', skin: 1, build: 'slim', freckles: true, hoops: true },
     keegan: { face: 'round', eyes: 'almond', eye: 1, nose: 'button', lips: 'smile', skin: 1, build: 'slim', beard: true }
   };
+  // the look as saved (the Creator's shape): a made person's, the Creator's draft, a style gig's guest; null for Sarah and Keegan
+  SS.rawLookOf = function (G, who) {
+    if (LOOKS[who]) return null;
+    if (who === 'draft') return G.menu && G.menu.kind === 'creator' ? G.menu.p.look : null;
+    if (who === 'guest') return G.styleGig ? G.styleGig.look : null;
+    var p = SS.madePeople(G).filter(function (q) { return q.id === who; })[0]; return p ? p.look : null;
+  };
   SS.lookOf = function (G, who) {
     var raw = LOOKS[who];
     if (!raw && who === 'draft' && G.menu && G.menu.kind === 'creator') raw = G.menu.p.look;
@@ -13600,7 +13754,9 @@ var SS = window.SS = window.SS || {};
   var MARKS = SS.MARKS = { dot: ['#'], oval: ['##'], heart: ['#.#', '.#.'], splash: ['.#', '##', '#.'] };
   // face: 0 front, 1 side (facing right), 2 back, 3 the other side (side, mirrored)
   // Sarah and Keegan in PixelLab layers when every layer they wear has a picture (spec 012, part G), else the code figure
-  SS.figure = function (G, who, face, t) { var L = SS.lookOf(G, who), o = SS.outfitOf(G, who), H = SS.hairColors(G, who); return ((who === 'sarah' || who === 'keegan') && SS.artFigure(who, L, o, H, face)) || figureRaw(L, o, H, face, t); };
+  // made people, the Creator's draft and a gig's guest draw in pictures when their look and outfit have them (Job 7, pixart.js)
+  SS.figure = function (G, who, face, t) { var L = SS.lookOf(G, who), o = SS.outfitOf(G, who), H = SS.hairColors(G, who), raw = who !== 'sarah' && who !== 'keegan' && SS.madeArt ? SS.rawLookOf(G, who) : null, ma = raw && SS.madeArt(raw, o);
+    return ((who === 'sarah' || who === 'keegan') && SS.artFigure(who, L, o, H, face)) || (ma && SS.artRowFigure(ma, face, raw)) || figureRaw(L, o, H, face, t); };
   // any look and outfit (the Creator's cards draw each choice this way)
   SS.figureRaw = function (rawLook, o, H, face, t) { var L = {}; for (var k in rawLook) L[k] = rawLook[k]; L.skin = SS.SKINS[rawLook.skin || 0]; L.eye = SS.EYE_COLORS[rawLook.eye || 0]; L.lip = rawLook.lip !== undefined ? SS.LIP_COLORS[rawLook.lip] : null; return figureRaw(L, o, H, face, t || 0); };
   // SS.codeFace (spec 012, part D, People: the code face over a PixelLab head): the same drawing as the figure, with only
@@ -14359,6 +14515,9 @@ var SS = window.SS = window.SS || {};
       return;
     }
     var d = it.piece, K = d.sw[0];
+    // people in pictures: the piece's own front picture, shrunk to the icon spot (Job 8, option B); else the code icon below
+    var pic = SS.artPieceIcon && SS.artPieceIcon(d, who, 0, G);
+    if (pic) { c.drawImage(pic.cv, x + Math.floor((26 - pic.cv.width) / 2), y + Math.floor((22 - pic.cv.height) / 2)); return; }
     var box = function (bx, by, w, h, col) { R(x + bx - 1, y + by - 1, w + 2, h + 2, INK); R(x + bx, y + by, w, h, col); };
     if (d.slot === 'top' || d.slot === 'coat') {
       var sl = d.slot === 'coat' ? (d.sleeve === 'none' ? 'none' : 'long') : SS.sleeveOf(d), long = sl === 'long', tall = (d.kind === 'coat' || d.kind === 'raincoat') ? 20 : 16;
@@ -14509,7 +14668,7 @@ var SS = window.SS = window.SS || {};
       if (worn) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx + 1, sy + 1, 53, 26); c.lineWidth = 1; }
       if (m.focus && m.cur === idx) { c.strokeStyle = P.ink; c.strokeRect(sx + .5, sy + .5, 54, 27); }
       if (it.piece) {
-        it.piece.sw.slice(0, 4).forEach(function (cc, k) { R(sx + 33 + (k % 2) * 9, sy + 4 + Math.floor(k / 2) * 8, 7, 7, INK); R(sx + 34 + (k % 2) * 9, sy + 5 + Math.floor(k / 2) * 8, 5, 5, cc[1]); });
+        it.piece.sw.slice(0, 4).forEach(function (cc, k) { var pd = SS.artPieceIcon && SS.artPieceIcon(it.piece, m.who, k, G); R(sx + 33 + (k % 2) * 9, sy + 4 + Math.floor(k / 2) * 8, 7, 7, INK); R(sx + 34 + (k % 2) * 9, sy + 5 + Math.floor(k / 2) * 8, 5, 5, (pd && pd.dot) || cc[1]); });
         if (it.piece.ours) SS.heart(worn ? sx + 33 : sx + 45, sy + 19, P.roseHi);
         var pr = priceOf(G, it.piece); if (pr) { R(sx + 2, sy + 19, 22, 7, '#fff6ea'); c.fillStyle = '#ffd56b'; c.fillRect(sx + 3, sy + 20, 4, 4); txt(String(pr), sx + 9, sy + 20, P.ink, 4); }
       } else txt(it.hair ? SHORT[it.hair] : String(it.shade + 1), sx + 41, sy + 11, P.ink, 4, 'center');
@@ -14804,6 +14963,170 @@ var SS = window.SS = window.SS || {};
 })();
 
 </script>
+<script>/* fit.js */
+// Sarah's Sim: clothes fitted onto the Creator bodies in code (Dev prompt Dec 7 people, Job 7; Keegan's pick Dec 7, instead of
+// about 3,000 more pictures). Ported from the Designer's reference (handoffs/sarahs-sim-dev-kit: clothes-fit-warp.py and
+// clothes-fit-test.py). Any adult piece drawn for Sarah's body (women's builds) or Keegan's (men's builds) is reshaped, when
+// first drawn, onto body-slim-w, -sturdy-w, -broad-w, -slim-m, -sturdy-m and -curvy-m, in every view and at map size, walk
+// steps included. The engine asks for <piece>.<body>.<size>.<view> (and its .parts) through StudioArt.derive and keeps the
+// result in its own capped cache (engine/art.js), so memory stays inside Job 2's limits; a forgotten one is made again.
+//   1. Landmarks per body and view: the neck (the body picture's top row), the waist (the top of the underlayer bottom), the
+//      crotch (front: the lowest underlayer pixel in the middle column; else its lowest row) and the feet (the lowest row).
+//   2. Rows: each target row maps to a source row, piecewise-linear through neck, waist, crotch and feet; above the neck the
+//      rows shift so the necks line up.
+//   3. Columns: per row, the run edges of the source body's silhouette are matched to the target's and stretched linearly
+//      between (only the outer edges where the run counts differ), then a vertical median over 2 rows each way.
+//   4. By slot: shoes keep their drawn shape (one stretch from the source feet box to the target's); coats warp and tidy;
+//      bottoms warp, tidy, grow out to the legs below the crotch (up to 7 px), then fill holes closed on 3 sides; the rest
+//      warp, tidy and fill holes closed on all 4 sides.
+//   5. Tidy: gaps of 3 px or less over the body are filled; specks under 15 px are dropped.
+//   6. The part map goes through the very same mapping: every fitted pixel remembers which source pixel it came from, so
+//      part colors stay exact.
+// Pieces in SS.herOnly never go on men's bodies; kid and teen bodies wear their own kid-* pieces and skip this.
+(function () {
+  var A = window.StudioArt; if (!A) return;
+  var FIT = SS.FIT_BODIES = { 'slim-w': 'sarah', 'sturdy-w': 'sarah', 'broad-w': 'sarah', 'slim-m': 'keegan', 'sturdy-m': 'keegan', 'curvy-m': 'keegan' };
+  var LUM = function (d, i) { return d[i] * .299 + d[i + 1] * .587 + d[i + 2] * .114; };
+  function pixels(im) { var cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; var c = cv.getContext('2d'); c.drawImage(im, 0, 0); return c.getImageData(0, 0, im.width, im.height).data; }
+  function maskOf(d, w, h) { var m = new Uint8Array(w * h); for (var i = 0; i < w * h; i++) m[i] = d[i * 4 + 3] > 0 ? 1 : 0; return m; }
+  function rowRuns(m, w, y) { var out = [], s = -1; for (var x = 0; x < w; x++) { var on = m[y * w + x]; if (on && s < 0) s = x; if (!on && s >= 0) { out.push([s, x - 1]); s = -1; } } if (s >= 0) out.push([s, w - 1]); return out; }
+  function rowsOf(m, w, h) { var ys = []; for (var y = 0; y < h; y++) { for (var x = 0; x < w; x++) if (m[y * w + x]) { ys.push(y); break; } } return ys; }
+  function median(a) { var b = a.slice().sort(function (p, q) { return p - q; }); return b[Math.floor(b.length / 2)]; }
+  // 1. landmarks
+  function landmarks(bm, um, w, h, front) {
+    var ys = rowsOf(bm, w, h), uy = rowsOf(um, w, h); if (!ys.length || !uy.length) return null;
+    var neck = ys[0], feet = ys[ys.length - 1], waist = uy[0], ulow = uy[uy.length - 1], cx;
+    var xsAt = function (m, y) { var o = []; for (var x = 0; x < w; x++) if (m[y * w + x]) o.push(x); return o; };
+    if (front) { var r = xsAt(bm, Math.min(h - 1, neck + 5)); cx = r.length ? median(r) : w >> 1; } else { var r2 = xsAt(um, Math.max(0, ulow - 3)); cx = r2.length ? median(r2) : w >> 1; }
+    var crotch = ulow;
+    if (front) { var low = -1; for (var y = 0; y < h; y++) for (var dx = -1; dx <= 1; dx++) { var x = cx + dx; if (x >= 0 && x < w && um[y * w + x]) low = Math.max(low, y); } if (low >= 0) crotch = low; }
+    return { neck: neck, waist: waist, crotch: crotch, feet: feet };
+  }
+  function interp(x, xs, ys) { if (x <= xs[0]) return ys[0]; for (var i = 1; i < xs.length; i++) if (x <= xs[i]) { var t = xs[i] === xs[i - 1] ? 0 : (x - xs[i - 1]) / (xs[i] - xs[i - 1]); return ys[i - 1] + t * (ys[i] - ys[i - 1]); } return ys[ys.length - 1]; }
+  // 2 and 3: the warp, as a map from each target pixel to a source pixel index (or -1)
+  function warp(src, sm, ls, tm, lt, w, h) {
+    var kt = [lt.neck, lt.waist, lt.crotch, lt.feet, h], ks = [ls.neck, ls.waist, ls.crotch, ls.feet, h];
+    var SY = new Int32Array(h); for (var y = 0; y < h; y++) SY[y] = Math.round(y < lt.neck ? y - lt.neck + ls.neck : interp(y, kt, ks));
+    var knots = function (m, y) { var o = []; rowRuns(m, w, y).forEach(function (r) { o.push(r[0] - .5, r[1] + .5); }); return o; };
+    var dense = function (a, b) { var out = new Float32Array(w); for (var x = 0; x < w; x++) out[x] = x < b[0] ? a[0] - (b[0] - x) : x > b[b.length - 1] ? a[a.length - 1] + (x - b[b.length - 1]) : interp(x, b, a); return out; };
+    var X = new Array(h);
+    for (y = 0; y < h; y++) { var sy = SY[y]; if (sy < 0 || sy >= h) continue; var a = knots(sm, sy), b = knots(tm, y); if (a.length && a.length === b.length) X[y] = dense(a, b); else if (a.length && b.length) X[y] = dense([a[0], a[a.length - 1]], [b[0], b[b.length - 1]]); }
+    var good = []; for (y = 0; y < h; y++) if (X[y]) good.push(y);
+    for (y = 0; y < h; y++) if (!X[y] && good.length) { var best = good[0]; good.forEach(function (g) { if (Math.abs(g - y) < Math.abs(best - y)) best = g; }); X[y] = X[best]; }
+    if (!good.length) return null;
+    var XS = new Array(h); for (y = 0; y < h; y++) { var col = new Float32Array(w); for (var x = 0; x < w; x++) { var v = []; for (var k = Math.max(0, y - 2); k < Math.min(h, y + 3); k++) v.push(X[k][x]); col[x] = median(v); } XS[y] = col; }
+    var S = new Int32Array(w * h).fill(-1);
+    for (y = 0; y < h; y++) { sy = SY[y]; if (sy < 0 || sy >= h) continue; var any = false; for (x = 0; x < w; x++) if (src[(sy * w + x) * 4 + 3]) { any = true; break; } if (!any) continue;
+      for (x = 0; x < w; x++) { var sx = Math.round(XS[y][x]); if (sx >= 0 && sx < w && src[(sy * w + sx) * 4 + 3]) S[y * w + x] = sy * w + sx; } }
+    return S;
+  }
+  function shoes(src, sm, tm, w, h) {
+    var box = function (m) { var ys = rowsOf(m, w, h), b = ys[ys.length - 1], x0 = w, x1 = -1; for (var y = b - 7; y <= b; y++) for (var x = 0; x < w; x++) if (m[y * w + x]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); } return [x0, x1, b]; };
+    var s = box(sm), t = box(tm), sx = (s[1] - s[0] + 1) / (t[1] - t[0] + 1), sc = (s[0] + s[1]) / 2, tc = (t[0] + t[1]) / 2, k = Math.max(.7, Math.min(1, (t[1] - t[0] + 1) / (s[1] - s[0] + 1)));
+    var S = new Int32Array(w * h).fill(-1);
+    for (var y = 0; y < h; y++) { var syy = Math.round(s[2] - (t[2] - y) / k); if (syy < 0 || syy >= h) continue; for (var x = 0; x < w; x++) { var sxx = Math.round(sc + (x - tc) * sx); if (sxx >= 0 && sxx < w && src[(syy * w + sxx) * 4 + 3]) S[y * w + x] = syy * w + sxx; } }
+    return S;
+  }
+  // drops 8-connected specks under minsz pixels
+  function specks(S, w, h, minsz) {
+    var lab = new Int32Array(w * h), n = 0, st = [];
+    for (var i = 0; i < w * h; i++) {
+      if (S[i] < 0 || lab[i]) continue; n++; var mem = [i]; lab[i] = n; st.push(i);
+      while (st.length) { var p = st.pop(), py = (p / w) | 0, px = p % w; for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) { var yy = py + dy, xx = px + dx; if (yy < 0 || yy >= h || xx < 0 || xx >= w) continue; var q = yy * w + xx; if (S[q] >= 0 && !lab[q]) { lab[q] = n; st.push(q); mem.push(q); } } }
+      if (mem.length < minsz) mem.forEach(function (q) { S[q] = -1; });
+    }
+    return S;
+  }
+  // 5. tidy: small gaps over the body filled from the nearer side, rows then columns, twice; then specks
+  function tidy(S, tm, w, h) {
+    for (var pass = 0; pass < 2; pass++) for (var axis = 0; axis < 2; axis++) {
+      var n1 = axis ? w : h, n2 = axis ? h : w, idx = axis ? function (i, j) { return j * w + i; } : function (i, j) { return i * w + j; };
+      for (var i = 0; i < n1; i++) { var prev = -1; for (var j = 0; j < n2; j++) { if (S[idx(i, j)] < 0) continue;
+        if (prev >= 0 && j - prev > 1 && j - prev <= 4) { var all = true; for (var k = prev + 1; k < j; k++) if (!tm[idx(i, k)]) { all = false; break; } if (all) for (k = prev + 1; k < j; k++) S[idx(i, k)] = S[idx(i, k - prev <= j - k ? prev : j)]; }
+        prev = j; } }
+    }
+    return specks(S, w, h, 15);
+  }
+  // holes inside a piece over the body, closed on all four sides (or top, bottom and one side), filled with the most common
+  // nearby fabric color (not the dark outline)
+  function holes(S, src, tm, w, h, three) {
+    for (var pass = 0; pass < 2; pass++) {
+      var fill = [];
+      for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
+        var i = y * w + x; if (!tm[i] || S[i] >= 0) continue;
+        var hit = function (dy, dx) { for (var k = 1; k <= 12; k++) { var yy = y + dy * k, xx = x + dx * k; if (yy < 0 || yy >= h || xx < 0 || xx >= w) return false; if (S[yy * w + xx] >= 0) return true; } return false; };
+        var ok = three ? hit(1, 0) && hit(-1, 0) && (hit(0, 1) || hit(0, -1)) : hit(0, 1) && hit(0, -1) && hit(1, 0) && hit(-1, 0);
+        if (ok) fill.push(i);
+      }
+      if (!fill.length) break;
+      var put = [];
+      fill.forEach(function (i) {
+        var y = (i / w) | 0, x = i % w;
+        for (var r of [2, 3, 4, 6]) {
+          var count = {}, pick = {}, best = null;
+          for (var yy = Math.max(0, y - r); yy <= Math.min(h - 1, y + r); yy++) for (var xx = Math.max(0, x - r); xx <= Math.min(w - 1, x + r); xx++) {
+            var s = S[yy * w + xx]; if (s < 0 || LUM(src, s * 4) < 60) continue;
+            var key = src[s * 4] + ',' + src[s * 4 + 1] + ',' + src[s * 4 + 2] + ',' + src[s * 4 + 3]; count[key] = (count[key] || 0) + 1; if (pick[key] === undefined) pick[key] = s;
+            if (best === null || count[key] > count[best]) best = key;
+          }
+          if (best !== null) { put.push([i, pick[best]]); break; }
+        }
+      });
+      put.forEach(function (p) { S[p[0]] = p[1]; });
+    }
+    return specks(S, w, h, 15);
+  }
+  // bottoms: where a leg pokes out past the fitted edge (below the crotch), move the edge out to it, up to maxd px
+  function grow(S, lm, w, h, maxd) {
+    var a = new Uint8Array(w * h); for (var i = 0; i < w * h; i++) a[i] = S[i] >= 0 ? 1 : 0;
+    for (var y = 0; y < h; y++) {
+      var any = false; for (var x = 0; x < w; x++) if (a[y * w + x]) { any = true; break; } if (!any) continue;
+      rowRuns(lm, w, y).forEach(function (r) {
+        var s = r[0], t = r[1], l = -1, rr = -1; for (var x = s; x <= t; x++) if (a[y * w + x]) { if (l < 0) l = x; rr = x; } if (l < 0) return;
+        var o = y * w;
+        if (l - s > 0 && l - s <= maxd && l + 1 <= rr) { var edge = S[o + l], inner = S[o + l + 1]; S[o + s] = edge; for (x = s + 1; x <= l; x++) S[o + x] = inner; }
+        if (t - rr > 0 && t - rr <= maxd && rr - 1 >= l) { var edge2 = S[o + rr], inner2 = S[o + rr - 1]; S[o + t] = edge2; for (x = rr; x < t; x++) S[o + x] = inner2; }
+      });
+    }
+    return S;
+  }
+  function render(S, src, w, h) { var cv = document.createElement('canvas'); cv.width = w; cv.height = h; var c = cv.getContext('2d'), out = c.createImageData(w, h), d = out.data; for (var i = 0; i < w * h; i++) { var s = S[i]; if (s < 0) continue; d[i * 4] = src[s * 4]; d[i * 4 + 1] = src[s * 4 + 1]; d[i * 4 + 2] = src[s * 4 + 2]; d[i * 4 + 3] = src[s * 4 + 3]; } c.putImageData(out, 0, 0); return cv; }
+  // the fitting map for one piece on one body in one view, kept while its picture and part map are made from it
+  var MAPS = {};
+  function fitMap(id, slot, srcWho, body, view) {
+    var k = id + '|' + body + '|' + view + '|' + A.version; if (MAPS[k]) return MAPS[k];
+    var sv = srcWho + '.' + view, tv = body + '.' + view, im = A.imgOf(id + '.' + sv), sb = A.imgOf('body-' + srcWho + '.' + view), tb = A.imgOf('body-' + body + '.' + view), su = A.imgOf('under-bottom.' + sv), tu = A.imgOf('under-bottom.' + tv);
+    if (!im || !sb || !tb || !su || !tu) return undefined;   // still decoding
+    var w = tb.width, h = tb.height; if (im.width !== w || im.height !== h || sb.width !== w || sb.height !== h) return null;
+    var src = pixels(im), sm = maskOf(pixels(sb), w, h), tm = maskOf(pixels(tb), w, h), front = /(^|\.)front(\.|$)/.test(view);
+    var ls = landmarks(sm, maskOf(pixels(su), w, h), w, h, front), lt = landmarks(tm, maskOf(pixels(tu), w, h), w, h, front); if (!ls || !lt) return null;
+    var S;
+    if (slot === 'shoes') S = tidy(shoes(src, sm, tm, w, h), tm, w, h);
+    else { S = warp(src, sm, ls, tm, lt, w, h); if (!S) return null;
+      if (slot === 'coat') S = tidy(S, tm, w, h);
+      else if (slot === 'bottom') { var lm = tm.slice(); lm.fill(0, 0, Math.min(w * h, (lt.crotch + 4) * w)); S = holes(grow(tidy(S, tm, w, h), lm, w, h, 7), src, tm, w, h, true); }
+      else S = holes(tidy(S, tm, w, h), src, tm, w, h, false); }
+    var keys = Object.keys(MAPS); if (keys.length > 24) delete MAPS[keys[0]];
+    return (MAPS[k] = { S: S, w: w, h: h });
+  }
+  // the engine asks for <id>.<body>.<size>.<view>[.parts]: undefined while sources decode, null when it can't be fitted
+  var prev = A.derive;
+  A.derive = function (key) {
+    var parts = /\.parts$/.test(key), k = parts ? key.slice(0, -6) : key, m = /^(.+?)\.(slim-w|sturdy-w|broad-w|slim-m|sturdy-m|curvy-m)\.((?:style|map)\..+)$/.exec(k);
+    if (!m) return prev ? prev(key) : null;
+    var id = m[1], body = m[2], view = m[3], e = A.list[id]; if (!e || e.kind !== 'cloth' || (e.bodies || []).indexOf(body) >= 0) return null;
+    var d = SS.clothById && SS.clothById(id), srcWho = FIT[body];
+    if (/^under-/.test(id)) return null;   // every body has its own underlayer pictures
+    if (!d || d.young || (srcWho === 'keegan' && SS.herOnly && SS.herOnly(d))) return null;
+    if ((e.bodies || []).indexOf(srcWho) < 0) return null;
+    var fm = fitMap(id, d.slot, srcWho, body, view); if (!fm) return fm;
+    var src = A.imgOf(id + '.' + srcWho + '.' + view + (parts ? '.parts' : '')); if (!src) return parts && !(e.parts && Object.keys(e.parts).length) ? null : undefined;
+    return render(fm.S, pixels(src), fm.w, fm.h);
+  };
+  SS.fitReady = function (id, body, view) { return A.has(id, body + '.' + view); };
+})();
+
+</script>
 <script>/* creator.js */
 // Sarah's Sim: the Creator (spec 003, parts A and B; bible, Creator; mockups/creator-v1).
 //   The same mirror view as Style; the view zooms in on the head while she works on the face. Nine tabs: age, face, eyes,
@@ -14927,11 +15250,14 @@ var SS = window.SS = window.SS || {};
     var img = SS.figure(G, 'draft', m.face, t), F = [img.width, img.height], fl = trayTop - 34, hop = m.happy && now - m.happy < 380 ? Math.round(Math.sin((now - m.happy) / 380 * Math.PI) * 3) : 0;
     if (ZOOM[m.tab] && m.face !== 2) {
       var z = 3, hx = Math.round(W / 2 - 26 * z), hy = Math.max(46, Math.round(trayTop - 20 - 46 * z));
+      // a picture figure (a made person in PixelLab parts, Job 7) is bigger: zoom on its head picture, the code head's spot
+      var zx = 0, zy = 0, zw = F[0], ma = F[0] !== SS.FIG_SIZE[0] && SS.madeArt(m.p.look, m.p.outfit);
+      if (ma) { var hb = SS.artHeadBox(ma.head, 'style.' + (m.face % 2 ? 'side' : 'front')); zw = SS.FIG_SIZE[0]; zx = Math.round((hb[0] + hb[2]) / 2) - zw / 2; zy = hb[1] - 11; if (m.face === 3) zx = F[0] - zx - zw; }
       c.save(); c.beginPath(); c.rect(0, 40, W, trayTop - 40); c.clip();
-      if (m.face === 3) { c.translate(hx + F[0] * z, hy - hop); c.scale(-1, 1); c.drawImage(img, 0, 0, F[0], 50, 0, 0, F[0] * z, 50 * z); }
-      else c.drawImage(img, 0, 0, F[0], 50, hx, hy - hop, F[0] * z, 50 * z);
+      if (m.face === 3) { c.translate(hx + zw * z, hy - hop); c.scale(-1, 1); c.drawImage(img, zx, zy, zw, 50, 0, 0, zw * z, 50 * z); }
+      else c.drawImage(img, zx, zy, zw, 50, hx, hy - hop, zw * z, 50 * z);
       c.restore();
-      m.fig = { x: hx, y: hy, w: F[0] * z, h: 50 * z };
+      m.fig = { x: hx, y: hy, w: zw * z, h: 50 * z };
     } else {
       var fx = Math.round(W / 2 - F[0] / 2), fy = fl + 22 - F[1] + 4 - hop;
       if (m.face === 3) { c.save(); c.translate(fx + F[0], fy); c.scale(-1, 1); c.drawImage(img, 0, 0); c.restore(); } else c.drawImage(img, fx, fy);
@@ -14970,6 +15296,13 @@ var SS = window.SS = window.SS || {};
         if (m.focus && m.cur === idx) { c.strokeStyle = P.ink; c.strokeRect(sx + .5, sy + .5, 54, 25); }
         hit(G, sx, sy, 55, 26, function () { m.cur = idx; SS.creatorSet(G, L.key, sh); });
       });
+      // the drawn faces (PixelLab, Job 7) for this face shape, gender and age, next to the code face
+      var dfs = m.tab === 'face' && SS.drawnFaces ? SS.drawnFaces(m.p.look) : [];
+      if (dfs.length) {
+        txt('DRAWN', 6, cy + 71, P.soft, 5);
+        chipRow(G, 40, cy + 68, [[null, 'CODE FACE']].concat(dfs.map(function (id) { return [id, id.replace(/^face-/, '').replace(/-/g, ' ').toUpperCase()]; })),
+          function (k) { return (SS.drawnFaceFits(m.p.look, m.p.look.drawnFace) ? m.p.look.drawnFace : null) === k; }, function (k) { SS.creatorSet(G, 'drawnFace', k); });
+      }
       if (L.colors) {
         var cols = L.colors(), big = m.tab === 'skin', rowY = big ? cy + 12 : cy + 68, per = big ? 8 : cols.length, sw = Math.min(big ? 27 : 24, Math.floor((W - (big ? 12 : 46)) / per));
         var val = L.color === 'shade' ? (m.p.outfit.shade || 0) : (m.p.look[L.color] || 0);
@@ -16154,7 +16487,7 @@ var SS = window.SS = window.SS || {};
   SS.realPeople = function () { var pv = window.SS_PRIVATE || {}; return (pv.people || []).filter(function (p) { return p && p.id && p.name; }); };
   // a visitor drawn from a Creator look: their Style figure (style.js)
   // a real person whose row has an art block (Job 6) draws as a picture figure when every layer has a picture (pixart.js)
-  function figureFor(V, t) { var pic = V.art && SS.artRowFigure && SS.artRowFigure(V.art, 0, V.look); if (pic) return pic; var H = (SS.HAIR_SHADES || [])[V.outfit && V.outfit.shade || 0] || SS.HAIR_SHADES[0]; return SS.figureRaw(V.look, V.outfit, H, 0, t || 0); }
+  function figureFor(V, t) { var art = V.art || (V.made && SS.madeArt ? SS.madeArt(V.look, V.outfit) : null), pic = art && SS.artRowFigure && SS.artRowFigure(art, 0, V.look); if (pic) return pic; var H = (SS.HAIR_SHADES || [])[V.outfit && V.outfit.shade || 0] || SS.HAIR_SHADES[0]; return SS.figureRaw(V.look, V.outfit, H, 0, t || 0); }
   SS.visitorFigure = figureFor;
   function register(key, V) {
     SS.VISITORS[key] = V;
@@ -16206,7 +16539,8 @@ var SS = window.SS = window.SS || {};
   SS.drawFigureFace = function (c, key, x, y, sz, t) {
     var V = SS.VISITORS[key]; if (!V || !V.look) return false;
     var img = figureFor(V, t), cw = Math.min(img.width, 30), ch = cw, cx = Math.round((img.width - cw) / 2), cy = 2;
-    if (V.art && img.width === SS.ART_FIG_SIZE[0] && SS.artHeadBox) { var hb = SS.artHeadBox(V.art.head, 'style.front'); cw = ch = Math.max(30, hb[2] - hb[0] + 8); cx = Math.round((hb[0] + hb[2] - cw) / 2); cy = hb[1] - 3; }   // a picture figure: round its own head
+    var art = V.art || (V.made && SS.madeArt ? SS.madeArt(V.look, V.outfit) : null);
+    if (art && img.width === SS.ART_FIG_SIZE[0] && SS.artHeadBox) { var hb = SS.artHeadBox(art.head, 'style.front'); cw = ch = Math.max(30, hb[2] - hb[0] + 8); cx = Math.round((hb[0] + hb[2] - cw) / 2); cy = hb[1] - 3; }   // a picture figure: round its own head
     c.fillStyle = '#e6efdf'; c.fillRect(x, y, sz, sz); c.imageSmoothingEnabled = false;
     c.drawImage(img, cx, cy, cw, ch, x, y, sz, sz);
     c.strokeStyle = SS.P.rose; c.strokeRect(x + .5, y + .5, sz - 1, sz - 1); return true;
@@ -19325,7 +19659,24 @@ var SS = window.SS = window.SS || {};
   };
 
   // ---------- input: taps ----------
-  function uiHit(p) { for (var i = G.hits.length - 1; i >= 0; i--) { var h = G.hits[i]; if (p.x >= h.x && p.x < h.x + h.w && p.y >= h.y && p.y < h.y + h.h) return h; } return null; }
+  // the button under a tap; one that misses every button (or lands only on a screen-wide catcher) goes to the nearest small
+  // button whose tap area, padded out to 32 x 32 screen px at today's scale, holds it (Job 8: small buttons and card rows
+  // are easy to hit on a phone, however small they draw)
+  function uiHit(p) {
+    var ex = null, i, h;
+    for (i = G.hits.length - 1; i >= 0; i--) { h = G.hits[i]; if (p.x >= h.x && p.x < h.x + h.w && p.y >= h.y && p.y < h.y + h.h) { ex = h; break; } }
+    if (ex && !ex.block && ex.w * ex.h < W0 * G.H / 4) return ex;
+    var r = cv.getBoundingClientRect(), m = Math.min(24, r.width ? 32 * W0 / r.width : 20), best = null, bd = 1e9;
+    for (i = G.hits.length - 1; i >= 0; i--) {
+      h = G.hits[i]; if (h.block || (h.w >= m && h.h >= m)) continue;
+      var px = Math.max(0, (m - h.w) / 2), py = Math.max(0, (m - h.h) / 2);
+      if (p.x < h.x - px || p.x >= h.x + h.w + px || p.y < h.y - py || p.y >= h.y + h.h + py) continue;
+      var dx = Math.max(h.x - p.x, 0, p.x - (h.x + h.w)), dy = Math.max(h.y - p.y, 0, p.y - (h.y + h.h)), dd = dx * dx + dy * dy;
+      if (dd < bd) { bd = dd; best = h; }
+    }
+    return best || ex;
+  }
+  SS.uiHit = uiHit;
   function onTap(p) {
     if (G.grabbed) { G.grabbed = false; if (G.hold) placeHold(); return; }   // held and let go without moving: it goes back down
     if (G.longPressed) { G.longPressed = false; return; }

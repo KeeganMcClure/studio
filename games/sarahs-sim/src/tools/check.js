@@ -1220,7 +1220,9 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       const m = () => G.menu, img = () => SS.figure(G, 'draft', 0, 0).toDataURL();
       // every shape and color on the lists, the person changes straight away
       const lists = { face: ['round', 'oval', 'heart', 'square'], eyes: ['almond', 'round', 'sleepy', 'lashes', 'small'], nose: ['button', 'long', 'wide', 'pointed'], lips: ['smile', 'full', 'small', 'soft'], build: ['slim', 'broad', 'curvy', 'sturdy'], hair: Object.keys(SS.HAIRSTYLES) };
-      Object.keys(lists).forEach(k => { let last = null; lists[k].forEach(v => { SS.creatorSet(G, k, v); [0, 1, 2].forEach(f => SS.figure(G, 'draft', f, 0)); const now = img(); if (now === last) out.push(k + ' ' + v + ' does not change the person'); last = now; }); });
+      // in pictures, two pairs look alike on purpose (Keegan, Dec 8): an oval face wears the round head, and a curvy woman the broad body
+      const alike = StudioArt.any() ? ['face oval', 'build curvy'] : [];
+      Object.keys(lists).forEach(k => { let last = null; lists[k].forEach(v => { SS.creatorSet(G, k, v); [0, 1, 2].forEach(f => SS.figure(G, 'draft', f, 0)); const now = img(); if (now === last && alike.indexOf(k + ' ' + v) < 0) out.push(k + ' ' + v + ' does not change the person'); last = now; }); });
       [['skin', SS.SKINS.length], ['eye', SS.EYE_COLORS.length], ['lip', SS.LIP_COLORS.length], ['shade', SS.HAIR_SHADES.length]].forEach(q => { let last = null; for (let i = 0; i < q[1]; i++) { SS.creatorSet(G, q[0], i); const now = img(); if (now === last) out.push(q[0] + ' ' + i + ' does not change the person'); last = now; } });
       if (SS.SKINS.length !== 16 || SS.HAIR_SHADES.length !== 16 || SS.EYE_COLORS.length !== 12 || SS.LIP_COLORS.length !== 10) out.push('the color lists are not 16 skins, 16 hair shades, 12 eye and 10 lip colors');
       // Undo steps back; Random rolls a new person (or just the open tab)
@@ -2065,7 +2067,8 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       m.p.outfit.top = { id: 'tank-top', sw: 0 }; const bt = fig(0);
       SS.creatorExtra(G, X => { X.tattoos = { forearm: { d: 'swallow', ink: '#b8434a' } }; }); if (fig(0) === bt) out.push('a tattoo on the forearm does not show on bare skin');
       const tt = fig(0); SS.creatorExtra(G, X => { X.tattoos.forearm.ink = '#3c6a55'; }); if (fig(0) === tt) out.push('a tattoo does not take its ink color');
-      m.p.outfit.top = { id: 'lilac-hoodie', sw: 0 }; const hs = fig(0); SS.creatorExtra(G, X => { X.tattoos = {}; }); if (fig(0) !== hs) out.push('a tattoo shows through a long sleeve');
+      m.p.outfit.top = { id: 'lilac-hoodie', sw: 0 }; const hs = fig(0); SS.creatorExtra(G, X => { X.tattoos = { upper: { d: 'swallow', ink: '#3c6a55' } }; }); if (fig(0) !== hs) out.push('a tattoo shows through a long sleeve');   // moved, still under the sleeve: no tattoo at all would switch a person to pictures (Dec 8)
+      SS.creatorExtra(G, X => { X.tattoos = {}; });
       SS.creatorExtra(G, X => { X.marks = [{ s: 'heart', x: 31, y: 29 }]; }); m.tab = 'more'; m.sub = 'marks'; m.fig = { x: 0, y: 0, w: 52, h: 124 }; const mb = fig(0);
       SS.creatorDragMark(G, { x: 20, y: 31 }); const mk = m.p.look.extras.marks[0]; if (mk.x !== 20 || mk.y !== 31 || fig(0) === mb) out.push('a birthmark does not move with a drag');
       // part E: Done, a name, Style, then where they live; the first one is the Friends moment

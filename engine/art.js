@@ -67,13 +67,17 @@
     A.list = {}; A.img = {}; A.failed = []; SRC = A.src = {}; LOADING = {}; A.loaded = 0; PREP.clear(); PAINT.clear(); if (DERIVED) DERIVED.clear(); A.version++;
     if (!pack || !pack.list) return (A.ready = Promise.resolve());
     var waits = [], t0 = typeof performance !== 'undefined' ? performance.now() : 0;
+    // the pictures grouped by id (the part of the key before its first dot) and the allow list as a lookup, once: going
+    // through every picture for every id cost most of a second at boot once about 7,700 pictures were listed (Dec 8)
+    var byId = {}, ok = null;
+    Object.keys(pack.png || {}).forEach(function (k) { var i = k.indexOf('.'), id = i < 0 ? k : k.slice(0, i); (byId[id] = byId[id] || []).push(k); });
+    if (allow && allow !== '*') { ok = {}; allow.forEach(function (id) { ok[id] = 1; }); }
     Object.keys(pack.list).forEach(function (id) {
       var e = pack.list[id]; if (!e || !e.approved) return;
-      if (allow && allow !== '*' && allow.indexOf(id) < 0) return;
+      if (ok && !ok[id]) return;
       A.list[id] = e;
       var now = eager || boot.some(function (b) { return b === id || (b.slice(-1) === '*' && id.indexOf(b.slice(0, -1)) === 0); });
-      Object.keys(pack.png || {}).forEach(function (k) {
-        if (k.indexOf(id + '.') !== 0) return;
+      (byId[id] || []).forEach(function (k) {
         SRC[k] = pack.png[k];
         if (now) waits.push(decode(k));
       });
