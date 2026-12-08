@@ -25423,5 +25423,260 @@
       ]
     },
     "heads": {"map.front": {"sarah": {"head": [11, 1, 24, 16], "face": [11, 1, 24, 16]}, "keegan": {"head": [36, 4, 45, 14], "face": [36, 4, 45, 14]}}}
+  },
+  "louie-party-box": {
+    "kind": "cat",
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "anchor": {
+      "front": [
+        10,
+        19
+      ]
+    },
+    "who": "louie"
+  },
+  "louie-party-flop": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "anchor": {
+      "side": [
+        12,
+        16
+      ]
+    },
+    "who": "louie"
+  },
+  "louie-party-green-box": {
+    "kind": "cat",
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "anchor": {
+      "front": [
+        10,
+        19
+      ]
+    },
+    "who": "louie"
+  },
+  "louie-party-green-flop": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "anchor": {
+      "side": [
+        12,
+        16
+      ]
+    },
+    "who": "louie"
+  },
+  "louie-santa-box": {
+    "kind": "cat",
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "anchor": {
+      "front": [
+        10,
+        19
+      ]
+    },
+    "who": "louie"
+  },
+  "louie-santa-flop": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "anchor": {
+      "side": [
+        12,
+        16
+      ]
+    },
+    "who": "louie"
+  },
+  "ralph-bow-box": {
+    "kind": "cat",
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "anchor": {
+      "front": [
+        14,
+        20
+      ]
+    },
+    "who": "ralph"
+  },
+  "ralph-bow-curl": {
+    "kind": "cat",
+    "views": [
+      "top"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "anchor": {
+      "top": [
+        14,
+        22
+      ]
+    },
+    "who": "ralph"
+  },
+  "ralph-bow-flop": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "anchor": {
+      "side": [
+        11,
+        21
+      ]
+    },
+    "who": "ralph"
+  },
+  "ralph-party-box": {
+    "kind": "cat",
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "anchor": {
+      "front": [
+        14,
+        20
+      ]
+    },
+    "who": "ralph"
+  },
+  "ralph-party-flop": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "anchor": {
+      "side": [
+        11,
+        21
+      ]
+    },
+    "who": "ralph"
+  },
+  "ralph-party-pink-box": {
+    "kind": "cat",
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "anchor": {
+      "front": [
+        14,
+        20
+      ]
+    },
+    "who": "ralph"
+  },
+  "ralph-party-pink-flop": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "anchor": {
+      "side": [
+        11,
+        21
+      ]
+    },
+    "who": "ralph"
+  },
+  "ralph-santa-box": {
+    "kind": "cat",
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "anchor": {
+      "front": [
+        14,
+        20
+      ]
+    },
+    "who": "ralph"
+  },
+  "ralph-santa-flop": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "anchor": {
+      "side": [
+        11,
+        21
+      ]
+    },
+    "who": "ralph"
   }
 }
