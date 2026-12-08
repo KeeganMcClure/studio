@@ -412,6 +412,7 @@
       out.push(['INVITE', function () { SS.inviteOver(G); }]);
     } else {
       var k = visitKey(o), v = SS.visitOf(G, k);
+      if (!SS.figureReady(k)) { out.push(['BACK', function () { G.menu.card = false; }]); return out; }   // nobody's home yet (spec 008 part D): no knock, visit or redo
       out.push(['KNOCK', function () { SS.sayHi(G, k); }, v.step < 2]);
       if (v.home === 'open' || v.home === 'done') out.push(['REDO HOME', function () { SS.redoHome(G, k); }]);
       else out.push(['INVITE OVER', function () { SS.inviteOver(G); }, !(v.step > 0 || v.pts > 0)]);
@@ -440,7 +441,7 @@
   // Invite over (spec 008, part E, Claude default): everyone she's met comes over, like a party without a holiday
   SS.inviteOver = function (G) {
     var guests = SS.partyGuests(G);
-    if (G.mode === 'life' && !guests.some(function (g) { return SS.visitOf(G, g.key).step > 0 || SS.visitOf(G, g.key).pts > 0; })) { G.toast('NOBODY TO INVITE YET', 1600, 'Let a neighbor in first.'); return; }
+    if (!guests.length || (G.mode === 'life' && !guests.some(function (g) { return SS.visitOf(G, g.key).step > 0 || SS.visitOf(G, g.key).pts > 0; }))) { G.toast('NOBODY TO INVITE YET', 1600, 'Let a visitor in first.'); return; }
     if (G.party) { G.toast('THEY\'RE ALREADY HERE', 1200); return; }
     G.menu = null; if (G.save.home !== 'philly') SS.goHome(G, 'philly');
     G.party = { day: 'invite', hol: null, queue: guests, t: 0, next: 4, knock: null, said: [], talk: null, talkNext: 4, gifts: [], heard: [], honoree: null, invite: true };
@@ -514,10 +515,12 @@
       R(6, y + 53, W - 12, 24, '#eef6e6'); R(6, y + 76, W - 12, 1, '#b9d8a0');
       txt('LOTS ON THE BLOCK', 12, y + 57, '#437a47', 6); vt('Small · Medium · Large, all free to build on', 12, y + 64, '#437a47', 10);
     } else {
-      face(G, o, 6, y + 6, 38, t);
-      var k = visitKey(o), C = SS.VISITORS[k], v = o.mine ? null : SS.visitOf(G, k);
+      var k = visitKey(o), C = SS.VISITORS[k], v = o.mine ? null : SS.visitOf(G, k), away = !o.mine && !SS.figureReady(k);
+      if (away) { R(6, y + 6, 38, 38, '#e6efdf'); c.strokeStyle = P.rose; c.strokeRect(6.5, y + 6.5, 37, 37); R(17, y + 14, 16, 20, '#c9b9a8'); R(19, y + 16, 12, 16, '#8e6670'); R(28, y + 24, 2, 2, '#f3d27a'); }   // their door, shut
+      else face(G, o, 6, y + 6, 38, t);
       txt(o.mine ? 'OUR PLACE' : (C.short || C.name).toUpperCase() + '\'S HOME', 50, y + 7, P.trayInk, 8, null);
-      if (o.mine) { vt('Keegan, Louie and Ralph are home.', 50, y + 20, P.trayInk, 10); vt('Invite everyone you\'ve met over.', 50, y + 30, P.trayInk, 10); }
+      if (away) { vt('Nobody\'s home yet.', 50, y + 20, P.trayInk, 10); vt('Check back another time.', 50, y + 30, P.trayInk, 10); }   // waiting for their pictures (spec 008 part D)
+      else if (o.mine) { vt('Keegan, Louie and Ralph are home.', 50, y + 20, P.trayInk, 10); vt('Invite everyone you\'ve met over.', 50, y + 30, P.trayInk, 10); }
       else {
         vt('FRIENDS', 50, y + 17, '#8e6670', 10); heartsRow(88, y + 19, SS.friendHearts(G, k));
         var line1 = v.step === 0 && !v.pts ? 'You haven\'t met yet.' : v.step >= 4 ? 'Their story is finished.' : 'Story: visit ' + Math.min(4, v.step + 1) + ' of 4.';

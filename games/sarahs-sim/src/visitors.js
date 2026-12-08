@@ -111,6 +111,24 @@
   }
   function gift(G, id, line) { G.save.stored.push({ id: id, sw: 0, props: true }); SS.markNew(G, id); G.toast('A GIFT', 2400, line + ' It\'s in your storage.'); }
 
+  // ---------- who waits for their pictures (spec 008 part D, Neighbors wait for their pictures; Keegan, Dec 8) ----------
+  // A neighbor comes once their figure is a PixelLab picture (what SS.artNeighbor draws: a 'figure' in the art list, switched
+  // on), Priya with Biscuit too; a real person once every layer of their art block is (SS.artRowFigure's layers), a group once
+  // every grown-up in it is. Read from the art list, not from what's decoded, so ?art=code changes nothing. People she made
+  // always come. Nothing is saved: a neighbor who waits is just not met yet. SS.ALL_COME (the checks) lets everyone come
+  SS.ALL_COME = !!window.SS_ALL_COME;
+  SS.figureReady = function (who) {
+    if (SS.ALL_COME) return true;
+    var A = SS.ART, L = (A && A.list) || {}, N = SS.NEIGHBORS && SS.NEIGHBORS[who];
+    if (N || (SS.NEIGHBOR_INFO && SS.NEIGHBOR_INFO[who])) return (N ? N.people.concat(N.dog ? [N.dog] : []) : [who]).every(function (p) { return !!L[p] && L[p].kind === 'figure'; });
+    var C = CAST[who]; if (!C) return false;
+    if (C.made) return true;
+    if (C.group) return C.group.every(SS.figureReady);
+    return !!C.art && !!SS.artRowMissing && !SS.artRowMissing(C.art, 0, true);
+  };
+  // the neighbors still waiting for their pictures: while any are, real people take their early days (below)
+  SS.neighborsWaiting = function () { return (SS.STORY_ORDER || ['dot']).filter(function (k) { return !SS.figureReady(k); }); };
+
   // ---------- the knock ----------
   // who's due: Dot on her first day, then one story visit a day; after the story, now and then with an ordinary gig
   SS.visitorDue = function (G) {
@@ -118,21 +136,26 @@
     // the four in turn (spec 008, part B; Claude default): Dot first, and each next neighbor once the one before has visited,
     // on days 1, 2, 4 and 6 of Life at the soonest (part D, Pacing). One story visit a day in all; after their stories they
     // drop by now and then with an ordinary gig
-    var order = SS.STORY_ORDER || ['dot'], S = G.save, open = [], day = lifeDay(G), NDAYS = [1, 2, 4, 6];
-    for (var i = 0; i < order.length; i++) { var k = order[i], vk = V(G, k); if (i > 0 && V(G, order[i - 1]).step < 1 && !vk.step) break; if (day < (NDAYS[i] || 1) && !vk.step && !vk.pts) break; open.push(k); }
-    // real friends' and families' stories (part D): each from its own day of Life (day: n on its row). The first story friend's
-    // is day 8, once all four neighbors have met her (Claude default); the six new stories start on days 3, 5, 7, 9, 10 and 12
-    var met = order.every(function (k) { var v = V(G, k); return v.step > 0 || v.pts > 0; });
-    if (SS.storyFriends) SS.storyFriends().forEach(function (k) { var d0 = CAST[k].day || 8; if (day >= d0 && (d0 < 8 || met) && V(G, k).step < CAST[k].story.length) open.push(k); });
+    // A neighbor waiting for their pictures is skipped (part D, Neighbors wait for their pictures): once they switch on, they
+    // come from the next day she plays, one a day in this order, each after the one before them who's come has visited
+    var order = SS.STORY_ORDER || ['dot'], S = G.save, open = [], day = lifeDay(G), NDAYS = [1, 2, 4, 6], prev = null, waiting = SS.neighborsWaiting().length > 0;
+    for (var i = 0; i < order.length; i++) { var k = order[i], vk = V(G, k); if (!SS.figureReady(k)) continue; if (prev && V(G, prev).step < 1 && !vk.step) break; if (day < (NDAYS[i] || 1) && !vk.step && !vk.pts) break; open.push(k); prev = k; }
+    // real friends' and families' stories (part D): each from its own day of Life (day: n on its row), once their figure is in
+    // pictures. The first story friend's is day 8 (Keegan, Dec 8: no longer waiting for the neighbors to have met her); the six
+    // new stories start on days 3, 5, 7, 9, 10 and 12
+    if (SS.storyFriends) SS.storyFriends().forEach(function (k) { var d0 = CAST[k].day || 8; if (day >= d0 && SS.figureReady(k) && V(G, k).step < CAST[k].story.length) open.push(k); });
     var free = open.filter(function (k) { var v = V(G, k); return v.last !== today() && v.wait !== today(); });
     var story = free.filter(function (k) { return V(G, k).step < CAST[k].story.length; }).sort(function (a, b) { return V(G, a).step - V(G, b).step; });
     if (story.length && S.storyDay !== today()) return story[0];
-    // real friends and family, and people she made who live in a home she built (part D): ordinary visits only
-    // simple visitors from day 3 of Life (part D, Pacing)
-    var extra = SS.extraVisitors && day >= 3 ? SS.extraVisitors(G).filter(function (k) { var v = V(G, k); return v.last !== today() && v.wait !== today(); }) : [];
+    // real friends and family, and people she made who live in a home she built (part D): ordinary visits only, once their
+    // figure is in pictures (people she made always). Simple visitors from day 3 of Life (part D, Pacing); while the neighbors
+    // wait for their pictures, from day 1, on the neighbors' days 1, 2, 4 and 6, then about one every couple of days
+    var extra = SS.extraVisitors && day >= (waiting ? 1 : 3) ? SS.extraVisitors(G).filter(function (k) { var v = V(G, k); return v.last !== today() && v.wait !== today() && SS.figureReady(k); }) : [];
     var done = free.filter(function (k) { return V(G, k).step >= CAST[k].story.length; }).concat(extra);
     if (!done.length) return null;
-    var d = SS.now(), h = d.getDate() + d.getMonth() * 31; if (h % 2) return null;   // now and then: about every other day
+    var d = SS.now(), h = d.getDate() + d.getMonth() * 31;
+    if (waiting && day <= 6) { if (NDAYS.indexOf(day) < 0) return null; }   // the neighbors' days
+    else if (h % 2) return null;   // now and then: about every other day
     return done[h % done.length];
   };
   SS.scheduleKnock = function (G) { G.knockAt = performance.now() + (120 + Math.random() * 180) * 1000; G.knock = null; G.knocked = false; };
@@ -147,7 +170,7 @@
     var C = CAST[who], K = { who: who, t0: performance.now(), faces: [who] };
     if (!C || !C.group) return K;
     if (V(G, who).step >= C.story.length && Math.random() < .25) { var a = C.group[Math.floor(Math.random() * C.group.length)]; K.who = a; K.faces = [a]; K.from = who; return K; }
-    K.with = C.group.slice(); (SS.kidsFor ? SS.kidsFor(who) : []).forEach(function (k) { if (Math.random() < .5) K.with.push(k); });
+    K.with = C.group.slice(); (SS.kidsFor ? SS.kidsFor(who) : []).forEach(function (k) { if (SS.figureReady(k) && Math.random() < .5) K.with.push(k); });   // a kid in code waits too
     K.faces = K.with.slice(); return K;
   }
   SS.knockOf = knockOf;
@@ -260,7 +283,7 @@
     if (door && G.floor === 0) { var q = SS.vp(door.x + .5, door.y, 50), sc = toScreen(q[0], q[1]); bx = Math.max(4, Math.min(W - 80, Math.round(sc[0] - 36))); by = Math.max(26, Math.round(sc[1] - 42)); }
     // one face box per visitor at the door: Marco and Jules share a bubble, Biscuit has his own box in Priya's (neighbors-v1)
     var faces = SS.NEIGHBORS[K.who] ? SS.NEIGHBORS[K.who].faces : K.faces || [K.who];   // a group: every face (people.js)
-    bx = Math.max(4, Math.min(bx, W - (8 + faces.length * 28 + 38) - 4));
+    bx = Math.max(4, Math.min(bx, W - (8 + faces.length * 28 + 38) - 28));   // clear of the floor buttons down the right (bug round J: four faces ran under them)
     var bw = SS.knockBubble(c, bx, by, faces, t)[0];
     hit(G, bx, by, bw, 42, function () { SS.letIn(G); });
     // Let in or Not now
@@ -288,7 +311,7 @@
     R(4, by, W - 8, bh, P.tray); R(4, by + bh - 1, W - 8, 1, P.trayEdge); c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(5, by + 1, W - 10, bh - 2); c.lineWidth = 1;
     c.font = '7px "Press Start 2P", monospace'; var tw = Math.ceil(c.measureText(name).width) + 14;
     R(10, by - 13, tw, 14, P.rose); R(10, by - 13, tw, 1, P.roseHi); txt(name, 17, by - 9, '#fff', 7);
-    R(tw + 16, by - 12, 86, 12, P.tray); R(tw + 16, by - 1, 86, 1, P.trayEdge);
+    var hw = Math.max(86, 52 + SS.vtw('Friends', 11)); R(tw + 16, by - 12, hw, 12, P.tray); R(tw + 16, by - 1, hw, 1, P.trayEdge);   // wide enough for Friends in Bigger text (bug round J)
     var hearts = SS.friendHearts(G, m.who); for (var i = 0; i < 5; i++) heart(tw + 20 + i * 9, by - 9, i < hearts);
     SS.vt('Friends', tw + 66, by - 13, P.soft, 11);
     lines.forEach(function (l, i) { SS.vt(l, 14, by + 6 + i * 13, '#3b2430', 13); });

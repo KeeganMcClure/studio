@@ -71,7 +71,7 @@
   SS.anotherOne = function (G, p) {
     var W = G.W, d = SS.DEF[p.id], S = G.save;
     var st = G.gig ? null : S.stored.filter(function (s) { return s.id === p.id; })[0];
-    if (d.set && G.mode === 'life' && !st) { G.toast('ONLY ONE OF THESE', 2200, 'Pieces from a neighbor\'s set come from their story. Keep helping them for more.'); return; }
+    if (d.set && G.mode === 'life' && !st) { G.toast('ONLY ONE OF THESE', 2200, 'Pieces from a set come from its story. Keep helping them for more.'); return; }
     var price = !st && G.mode === 'life' && !G.gig && !d.craft && d.tab !== 'ours' ? (d.price || 0) : 0;
     function go() {
       if (price && (S.coins || 0) < price) { G.toast('NOT ENOUGH COINS', 2000, 'It\'s ' + price + ' coins and you have ' + (S.coins || 0) + '.'); return; }
