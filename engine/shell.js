@@ -8,6 +8,8 @@
 // Optional labels (spoken by screen readers): data-label-l, -r, -start, -select, -a, -b.
 // data-shoulders="off" leaves out the L and R row, for a game whose bible drops them (Sarah's Sim, Nov 25, 2026);
 // the screen gets that space. engine/input.js skips buttons that aren't there.
+// data-shell="off" leaves out the whole handheld (no body, bezel, brand strip or buttons): the screen alone fills the page,
+// for a game whose bible names that exception (Sarah's Sim, spec 014, Dec 8, 2026). The keyboard still works (engine/input.js).
 //
 // It wraps the screen in the bezel with the brand strip and the LED (#led), then the shoulder row with
 // L top left and R top right (#bL #bR, spec 003), then the controls row: D-pad ([data-pad]),
@@ -21,10 +23,10 @@
   var lab = function (k, def) { return esc(d['label' + k] || def); };
 
   var wrap = document.createElement('div');
-  wrap.className = 'wrap';
+  wrap.className = d.shell === 'off' ? 'wrap bare' : 'wrap';
   // Same markup, spacing included, as the hand-copied shell it replaced (Nov 21, 2026), apart from L and R,
   // which moved from the middle cluster into their own shoulder row under the screen (spec 003, Nov 21).
-  wrap.innerHTML =
+  wrap.innerHTML = d.shell === 'off' ? '<i data-screen></i>' :
     '\n  <div class="shell">\n    <div class="bezel">\n' +
     '      <div class="brand"><span><span class="led" id="led"></span>' + esc(d.brand || '') + '</span><span>' + esc(d.brandSub || '') + '</span></div>\n' +
     '      <i data-screen></i>\n    </div>\n' +

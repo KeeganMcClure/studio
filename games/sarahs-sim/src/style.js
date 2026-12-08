@@ -351,8 +351,9 @@
   }
   // the sleep outfit (spec 002, part F; spec 006): each of the two keeps one, worn late at night in Life and in bed. It starts
   // as a soft tee, joggers and slippers with their everyday hair; the moon on the Style screen edits it (Claude default)
-  function freshSleep(G, who) {
-    var day = SS.outfitOf(G, who), o = { hair: day.hair, shade: day.shade, top: { id: 'plain-tee', sw: who === 'keegan' ? 1 : 0 }, bottom: { id: 'soft-joggers', sw: who === 'keegan' ? 1 : 0 }, shoes: { id: 'slippers', sw: 0 } };
+  function freshSleep(G, who) {   // her everyday outfit itself, not outfitOf: with the moon on, outfitOf asks for this very outfit and never stops (found by the
+    // touch-only walk, Dec 8)
+    var S = G.save, st = S.style || (S.style = {}), day = notHers(G, who, st[who] || (st[who] = fresh(who))), o = { hair: day.hair, shade: day.shade, top: { id: 'plain-tee', sw: who === 'keegan' ? 1 : 0 }, bottom: { id: 'soft-joggers', sw: who === 'keegan' ? 1 : 0 }, shoes: { id: 'slippers', sw: 0 } };
     if (G.save.clothes) ['plain-tee', 'soft-joggers', 'slippers'].forEach(function (id) { if (G.save.clothes.indexOf(id) < 0) G.save.clothes.push(id); });   // hers already, never charged
     return o;
   }

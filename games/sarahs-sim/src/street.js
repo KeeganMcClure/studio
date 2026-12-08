@@ -493,6 +493,7 @@
       var ha = Math.max(0, a), hb = Math.min(W, b), hy = Math.min(H - trayH, iso(q.x + q.w, 2.4)[1]); if (hb - ha > 4 && hy > 40) SS.hit(G, ha, 30, hb - ha, hy - 30, function () { SS.streetWalk(G, i); });   // on screen only
     });
     SS.drawTopBar(G, W);
+    SS.backChip(G, 4, 27, function () { if (m.card) m.card = false; else G.menu = null; });   // what B did: a card first, then home (spec 014, part C)
     var y = H - trayH; trayBase(W, y, trayH);
     if (!m.card) {
       txt('THE BLOCK', 6, y + 6, P.trayInk, 8); vt('Tap a home to walk there', W - 6, y + 4, '#8e6670', 10, 'right');

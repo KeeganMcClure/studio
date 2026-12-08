@@ -63,8 +63,8 @@
     var x = 4, y = 4, w = W - 32, h = 20; R(x, y, w, h, P.tray); R(x, y + h - 1, w, 1, P.trayEdge); G.c.strokeStyle = P.rose; G.c.strokeRect(x + .5, y + .5, w - 1, h - 1);
     var sw = G.copy.colors, ks = Object.keys(sw).slice(0, 3); ks.forEach(function (k, i) { R(x + 5 + i * 8, y + 6, 7, 7, P.dark); R(x + 6 + i * 8, y + 7, 5, 5, sw[k]); });
     SS.txt('TAP PIECES TO PAINT', x + 32, y + 7, P.ink, 5);
+    SS.hit(G, x, y, w, h, function () {}, { block: true });   // first, under Done: on top it hid Done from a tap once the game got bigger (spec 014 touch walk, Dec 8)
     SS.btn(x + w - 42, y + 3, 38, 'DONE', true, 13, 5); SS.hit(G, x + w - 44, y, 42, h, function () { G.copy = null; });
-    SS.hit(G, x, y, w, h, function () {}, { block: true });
   };
 
   // ---------- Another one ----------

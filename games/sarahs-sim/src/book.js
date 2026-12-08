@@ -361,8 +361,8 @@
   function pageFoot(G, b, page, of) {
     var y = b.y + b.h - 18;
     R(b.x + 8, y - 3, b.w - 16, 1, P.pageLine);
-    R(b.x + 8, y, 12, 12, P.sage); R(b.x + 8, y + 11, 12, 1, '#5d8580'); txt('B', b.x + 11, y + 3, '#fff', 6); txt('CLOSE', b.x + 24, y + 3, P.soft, 6);
-    G.hits.push({ x: b.x + 4, y: y - 2, w: 62, h: 16, fn: function () { SS.closeBook(G); } });
+    R(b.x + 8, y, 12, 12, P.sage); R(b.x + 8, y + 11, 12, 1, '#5d8580'); SS.backArrow(b.x + 8, y, '#fff'); txt('CLOSE', b.x + 24, y + 3, P.soft, 6);
+    G.hits.push({ x: b.x + 4, y: y - 2, w: 62, h: 16, back: true, fn: function () { SS.closeBook(G); } });
     chev(b.x + b.w - 52, y + 2, page > 1 ? P.rose : P.edge, true); txt(page + ' / ' + of, b.x + b.w - 30, y + 3, P.soft, 6, 'center'); chev(b.x + b.w - 14, y + 2, page < of ? P.rose : P.edge, false);
     G.hits.push({ x: b.x + b.w - 60, y: y - 4, w: 20, h: 18, fn: function () { SS.bookTurn(G, -1); } });
     G.hits.push({ x: b.x + b.w - 20, y: y - 4, w: 24, h: 18, fn: function () { SS.bookTurn(G, 1); } });

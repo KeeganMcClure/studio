@@ -1,10 +1,12 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#22171f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Sarah's Sim</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
 <style>
-/* Sarah's Sim shell paint (bible, Art, Palette: shell body #f6c9c1, #e9a7a2, #c9827f; the approved mockups' shell). */
-:root{--page:#2a1b24;--shell:#e9a7a2;--shell-hi:#f6c9c1;--shell-lo:#c9827f;--bezel:#3b2430;--bezel-edge:#55313f;--brand-ink:#e8b8b0;--led:#ffd56b;--led-off:#5a3b46;
+/* No handheld (spec 014, Dec 8): the game fills the phone; the page and the screen are the game's night color (bible, Palette,
+   Outside the room), so the edges read as one screen, not as bars. The status bar sits over the same color (theme-color above). */
+:root{--page:#22171f;
 --scr-bg:#22171f;--scr-fg:#fff1e2;--scr-hi:#ffd56b;--btn:#fff1e2;--label:#8e5a5e;--btn-a:#e46f8b;--btn-b:#7fa7a0;--btn-ink:#fff;
 --px:"Press Start 2P",ui-monospace,Menlo,monospace;--vt:"VT323",ui-monospace,Menlo,monospace;color-scheme:dark}
 body{margin:0}
@@ -48,6 +50,10 @@ body{background:var(--page);color:var(--scr-fg);overflow:hidden;-webkit-user-sel
 .ss>div{width:var(--pill);display:flex;flex-direction:column;align-items:center}
 .ss button{width:calc(var(--pill) - 4px);height:14px;border-radius:9px;border:0;background:var(--btn);box-shadow:inset 0 -2px 0 rgba(0,0,0,.45);transform:rotate(-22deg)}
 .ss span{display:block;font:6px var(--px);color:var(--label);margin-top:10px;text-align:center}  /* the tilted pill reaches about 8 px below its box; 10 px keeps the label clear (bug, Nov 21) */
+/* no handheld (data-shell="off", engine/shell.js): the screen alone, edge to edge inside the side safe areas; the game sets the top
+   and bottom (its safe area) and paints the page */
+.wrap.bare{flex-direction:column;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.wrap.bare>.screen{flex:1;min-height:0;width:100%;border-radius:0}
 button{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 button:active,button.down{filter:brightness(1.35);transform:translateY(1px)}
 .ss button:active{transform:rotate(-22deg) translateY(1px)}
@@ -59,9 +65,9 @@ button:focus-visible{outline:2px solid var(--scr-hi);outline-offset:2px}
 
 </style>
 <style>
-/* iPhone safe area: keep the shell's top (the title bar) below the clock and battery, and its bottom above the home bar.
-   --safe-top and --safe-bottom only exist so the check can stand in for a notched phone. */
-.wrap{padding-top:max(4px,var(--safe-top,env(safe-area-inset-top,0px)));padding-bottom:max(4px,var(--safe-bottom,env(safe-area-inset-bottom,0px)))}
+/* iPhone safe area: no handheld (spec 014), so the game runs from just below the clock and battery to just above the home bar,
+   with nothing more. --safe-top and --safe-bottom only exist so the check can stand in for a notched phone. */
+.wrap{padding-top:var(--safe-top,env(safe-area-inset-top,0px));padding-bottom:var(--safe-bottom,env(safe-area-inset-bottom,0px))}
 #cv{position:absolute;left:0;top:0;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none;display:block}
 /* A phone turned sideways (Dec 1 sweep): the room is too short for its buttons, so a card asks her to turn it back upright.
    Only on a short screen (a phone), never on a computer. The tray card's colors (bible, Palette). */
@@ -74,8 +80,7 @@ button:focus-visible{outline:2px solid var(--scr-hi);outline-offset:2px}
 }
 </style>
 </head><body>
-<div class="screen" id="screen" data-brand="SARAH'S SIM" data-brand-sub="FOR SARAH" data-shoulders="off"
-  data-label-select="Select: turn" data-label-start="Start: menu">
+<div class="screen" id="screen" data-shell="off">
   <canvas id="cv" aria-label="Sarah's Sim"></canvas>
 </div>
 <div id="upright" role="alert"><div><b>&#9829; TURN IT UPRIGHT</b>Sarah's Sim plays with the phone held upright.<br>Turn it back to keep playing.</div></div>
@@ -96,6 +101,8 @@ window.SS_SOUND = {"list":{"music":["title","morning-1","morning-2","afternoon-1
 // Optional labels (spoken by screen readers): data-label-l, -r, -start, -select, -a, -b.
 // data-shoulders="off" leaves out the L and R row, for a game whose bible drops them (Sarah's Sim, Nov 25, 2026);
 // the screen gets that space. engine/input.js skips buttons that aren't there.
+// data-shell="off" leaves out the whole handheld (no body, bezel, brand strip or buttons): the screen alone fills the page,
+// for a game whose bible names that exception (Sarah's Sim, spec 014, Dec 8, 2026). The keyboard still works (engine/input.js).
 //
 // It wraps the screen in the bezel with the brand strip and the LED (#led), then the shoulder row with
 // L top left and R top right (#bL #bR, spec 003), then the controls row: D-pad ([data-pad]),
@@ -109,10 +116,10 @@ window.SS_SOUND = {"list":{"music":["title","morning-1","morning-2","afternoon-1
   var lab = function (k, def) { return esc(d['label' + k] || def); };
 
   var wrap = document.createElement('div');
-  wrap.className = 'wrap';
+  wrap.className = d.shell === 'off' ? 'wrap bare' : 'wrap';
   // Same markup, spacing included, as the hand-copied shell it replaced (Nov 21, 2026), apart from L and R,
   // which moved from the middle cluster into their own shoulder row under the screen (spec 003, Nov 21).
-  wrap.innerHTML =
+  wrap.innerHTML = d.shell === 'off' ? '<i data-screen></i>' :
     '\n  <div class="shell">\n    <div class="bezel">\n' +
     '      <div class="brand"><span><span class="led" id="led"></span>' + esc(d.brand || '') + '</span><span>' + esc(d.brandSub || '') + '</span></div>\n' +
     '      <i data-screen></i>\n    </div>\n' +
@@ -1508,7 +1515,16 @@ var SS = window.SS = window.SS || {};
   SS.chev = function (x, y, col) { R(x, y, 1, 7, col); R(x + 1, y + 1, 1, 5, col); R(x + 2, y + 2, 1, 3, col); R(x + 3, y + 3, 1, 1, col); };
   SS.check = function (x, y, col) { R(x, y + 3, 2, 2, col); R(x + 2, y + 5, 2, 2, col); R(x + 4, y + 3, 2, 2, col); R(x + 6, y + 1, 2, 2, col); R(x + 8, y - 1, 2, 2, col); };
   SS.cross = function (x, y, col) { for (var i = 0; i < 7; i++) { R(x + i, y + i, 2, 1, col); R(x + 6 - i, y + i, 2, 1, col); } };
-  SS.backHint = function (x, y) { R(x, y, 12, 12, P.sage[1]); R(x, y + 11, 12, 1, P.sage[2]); txt('B', x + 3, y + 3, '#fff', 6); txt('BACK', x + 16, y + 3, P.soft, 6); };
+  // the back chip: a tap target (no B button since spec 014, so a back arrow on it instead of the B)
+  SS.backArrow = function (x, y, col) { for (var k = 0; k < 4; k++) { R(x + 7 - k, y + 2 + k, 2, 1, col); R(x + 7 - k, y + 9 - k, 2, 1, col); } };
+  // the BACK chip (spec 014, part C2): a full screen with no other tap way back gets one at the top left, in the tray card
+  // colors. uiHit (game.js) grows a small tap area to a thumb's size, as for every button
+  SS.backChip = function (G, x, y, fn) {
+    var w = 42, h = 15; R(x, y, w, h, '#fff6ea'); R(x, y + h - 1, w, 1, '#e8cdb4'); R(x, y, 1, h, '#e8cdb4'); R(x + w - 1, y, 1, h, '#e8cdb4'); R(x, y, w, 1, '#e8cdb4');
+    SS.backArrow(x + 3, y + 1, '#6b4250'); txt('BACK', x + 15, y + 5, '#6b4250', 6);
+    return SS.hit(G, x, y, w, h, fn, { back: true });
+  };
+  SS.backHint = function (x, y, label) { R(x, y, 12, 12, P.sage[1]); R(x, y + 11, 12, 1, P.sage[2]); SS.backArrow(x, y, '#fff'); txt(label || 'BACK', x + 16, y + 3, P.soft, 6); };
   SS.addButton = function (x, y, w, label) {
     c.strokeStyle = P.rose; c.setLineDash([3, 2]); c.strokeRect(x + .5, y + .5, w - 1, 17); c.setLineDash([]);
     R(x + 8, y + 8, 7, 2, P.rose); R(x + 10, y + 6, 2, 6, P.rose); txt(label, x + 22, y + 6, P.rose, 7);
@@ -9636,8 +9652,8 @@ var SS = window.SS = window.SS || {};
   function pageFoot(G, b, page, of) {
     var y = b.y + b.h - 18;
     R(b.x + 8, y - 3, b.w - 16, 1, P.pageLine);
-    R(b.x + 8, y, 12, 12, P.sage); R(b.x + 8, y + 11, 12, 1, '#5d8580'); txt('B', b.x + 11, y + 3, '#fff', 6); txt('CLOSE', b.x + 24, y + 3, P.soft, 6);
-    G.hits.push({ x: b.x + 4, y: y - 2, w: 62, h: 16, fn: function () { SS.closeBook(G); } });
+    R(b.x + 8, y, 12, 12, P.sage); R(b.x + 8, y + 11, 12, 1, '#5d8580'); SS.backArrow(b.x + 8, y, '#fff'); txt('CLOSE', b.x + 24, y + 3, P.soft, 6);
+    G.hits.push({ x: b.x + 4, y: y - 2, w: 62, h: 16, back: true, fn: function () { SS.closeBook(G); } });
     chev(b.x + b.w - 52, y + 2, page > 1 ? P.rose : P.edge, true); txt(page + ' / ' + of, b.x + b.w - 30, y + 3, P.soft, 6, 'center'); chev(b.x + b.w - 14, y + 2, page < of ? P.rose : P.edge, false);
     G.hits.push({ x: b.x + b.w - 60, y: y - 4, w: 20, h: 18, fn: function () { SS.bookTurn(G, -1); } });
     G.hits.push({ x: b.x + b.w - 20, y: y - 4, w: 24, h: 18, fn: function () { SS.bookTurn(G, 1); } });
@@ -12248,6 +12264,7 @@ var SS = window.SS = window.SS || {};
     keeganBoard(162, ct - 2, t);
     if (m.step === 0) speech(108, ct - 122, d.k + '!', 166); else if (m.done) speech(108, ct - 122, m.word === 'JUST RIGHT' ? 'Perfect!' : 'Smells so good!', 166);
     stepHeader(W, st[0].toUpperCase(), m.step + 1, d.steps.length, m.done ? m.word : null);
+    if (!m.done) SS.backChip(G, W - 50, 7, function () { m.state = 'recipe'; });   // what B did: back to the recipe (spec 014, part C; top right, as the step card fills the top left)
     footer(W, H, m.done ? 'Nice. On to the next step.' : hints[m.game]);
   }
   function platedCard(G, W, H, t, m, d) {
@@ -14029,8 +14046,9 @@ var SS = window.SS = window.SS || {};
   }
   // the sleep outfit (spec 002, part F; spec 006): each of the two keeps one, worn late at night in Life and in bed. It starts
   // as a soft tee, joggers and slippers with their everyday hair; the moon on the Style screen edits it (Claude default)
-  function freshSleep(G, who) {
-    var day = SS.outfitOf(G, who), o = { hair: day.hair, shade: day.shade, top: { id: 'plain-tee', sw: who === 'keegan' ? 1 : 0 }, bottom: { id: 'soft-joggers', sw: who === 'keegan' ? 1 : 0 }, shoes: { id: 'slippers', sw: 0 } };
+  function freshSleep(G, who) {   // her everyday outfit itself, not outfitOf: with the moon on, outfitOf asks for this very outfit and never stops (found by the
+    // touch-only walk, Dec 8)
+    var S = G.save, st = S.style || (S.style = {}), day = notHers(G, who, st[who] || (st[who] = fresh(who))), o = { hair: day.hair, shade: day.shade, top: { id: 'plain-tee', sw: who === 'keegan' ? 1 : 0 }, bottom: { id: 'soft-joggers', sw: who === 'keegan' ? 1 : 0 }, shoes: { id: 'slippers', sw: 0 } };
     if (G.save.clothes) ['plain-tee', 'soft-joggers', 'slippers'].forEach(function (id) { if (G.save.clothes.indexOf(id) < 0) G.save.clothes.push(id); });   // hers already, never charged
     return o;
   }
@@ -18332,6 +18350,7 @@ var SS = window.SS = window.SS || {};
       var ha = Math.max(0, a), hb = Math.min(W, b), hy = Math.min(H - trayH, iso(q.x + q.w, 2.4)[1]); if (hb - ha > 4 && hy > 40) SS.hit(G, ha, 30, hb - ha, hy - 30, function () { SS.streetWalk(G, i); });   // on screen only
     });
     SS.drawTopBar(G, W);
+    SS.backChip(G, 4, 27, function () { if (m.card) m.card = false; else G.menu = null; });   // what B did: a card first, then home (spec 014, part C)
     var y = H - trayH; trayBase(W, y, trayH);
     if (!m.card) {
       txt('THE BLOCK', 6, y + 6, P.trayInk, 8); vt('Tap a home to walk there', W - 6, y + 4, '#8e6670', 10, 'right');
@@ -18454,8 +18473,8 @@ var SS = window.SS = window.SS || {};
     var x = 4, y = 4, w = W - 32, h = 20; R(x, y, w, h, P.tray); R(x, y + h - 1, w, 1, P.trayEdge); G.c.strokeStyle = P.rose; G.c.strokeRect(x + .5, y + .5, w - 1, h - 1);
     var sw = G.copy.colors, ks = Object.keys(sw).slice(0, 3); ks.forEach(function (k, i) { R(x + 5 + i * 8, y + 6, 7, 7, P.dark); R(x + 6 + i * 8, y + 7, 5, 5, sw[k]); });
     SS.txt('TAP PIECES TO PAINT', x + 32, y + 7, P.ink, 5);
+    SS.hit(G, x, y, w, h, function () {}, { block: true });   // first, under Done: on top it hid Done from a tap once the game got bigger (spec 014 touch walk, Dec 8)
     SS.btn(x + w - 42, y + 3, 38, 'DONE', true, 13, 5); SS.hit(G, x + w - 44, y, 42, h, function () { G.copy = null; });
-    SS.hit(G, x, y, w, h, function () {}, { block: true });
   };
 
   // ---------- Another one ----------
@@ -18633,7 +18652,7 @@ var SS = window.SS = window.SS || {};
   function homeShot(G) { G.menu = null; G.bubble = null; G.meters = null; G.tip = null; }
   var T = [
     { id: 'around', name: 'GETTING AROUND', icon: 'around', label: 'THE VIEW BUTTONS',
-      steps: ['Pinch to zoom, and slide with two fingers or the D-pad.', 'The walls button switches UP, CUT and DOWN, and TURN spins the home.', 'The 1, 2 and 3 buttons switch floors.', 'Start, or the menu button in the corner, opens the menu.', 'SETTINGS in the menu sets the music and sound volume, and bigger text.'],
+      steps: ['Pinch to zoom, and slide with two fingers.', 'The walls button switches UP, CUT and DOWN, and TURN spins the home.', 'The 1, 2 and 3 buttons switch floors.', 'The menu button in the corner opens the menu.', 'SETTINGS in the menu sets the music and sound volume, and bigger text.'],
       tip: 'Lost Sarah? Tap her face in the top bar.',
       shot: homeShot, at: function (G, H) { return [240, 0]; },
       can: function (G) { return true; }, go: function (G) { G.menu = null; } },
@@ -18883,7 +18902,7 @@ var SS = window.SS = window.SS || {};
     c.restore();
     if (m.scroll < L.max) { var ax = x + w - 12, ay = L.bottom - 6; R(ax, ay, 7, 1, P.rose); R(ax + 1, ay + 1, 5, 1, P.rose); R(ax + 2, ay + 2, 3, 1, P.rose); R(ax + 3, ay + 3, 1, 1, P.rose); }
     if (m.scroll > 0) { var bx = x + w - 12, by0 = L.top + 2; R(bx + 3, by0, 1, 1, P.rose); R(bx + 2, by0 + 1, 3, 1, P.rose); R(bx + 1, by0 + 2, 5, 1, P.rose); R(bx, by0 + 3, 7, 1, P.rose); }
-    // the bottom line: B BACK, and the TIPS switch
+    // the bottom line: the back arrow, and the TIPS switch
     SS.backHint(x + 8, y + h - 16); SS.hit(G, x + 4, y + h - 18, 60, 16, function () { back(G); });
     var on2 = SS.guideState().tips, sel = m.cur === n + T.length, sx = x + w - 40, sy = y + h - 15;
     txt('TIPS', sx - 6, y + h - 13, sel ? P.rose : P.ink, 6, 'right');
@@ -19004,7 +19023,7 @@ var SS = window.SS = window.SS || {};
 
   // ---------- first-time tips (part D) ----------
   var TIPS = {
-    home: ['THE HOME', 'around', 'tray', 'Drag furniture from the tray into the room. Start opens the menu, with a Guide.'],
+    home: ['THE HOME', 'around', 'tray', 'Drag furniture from the tray into the room. The menu button opens the menu, with a Guide.'],
     catalog: ['THE CATALOG', 'decor', 'card', 'Drag a card into the room to place it. Tap it after to turn it or change its colors.'],
     piece: ['A PIECE', 'decor', 'piece', 'Move it or put it away. Swatches and PAINT change its colors.'],
     style: ['STYLE', 'style', 'style', 'Tap a piece to try it on. The arrows spin her round.'],
@@ -19871,9 +19890,10 @@ var SS = window.SS = window.SS || {};
 // Sarah's Sim: the game. Screens (spec 001, part A): the first-open gift (once only), the title in winter, and the home.
 // The home screen (part B) shows the home in the diagonal view with the top bar, the view controls and the tray; decorating
 // (parts C and D) and, in Life mode, playing as Sarah on the real clock (spec 006, parts A and B).
-// Controls (bible, Controls and screen): touch first, buttons too. Pinch zooms, two fingers (or one on empty floor) slide,
-// the D-pad slides too; drag a card into the room to place it. Buttons: the D-pad moves a held piece a tile at a time, A
-// places, B cancels, Select turns it; Start opens the menu. No L or R.
+// Controls (bible, Controls and screen; spec 014): touch only, with no handheld. Pinch zooms, two fingers (or one on empty floor)
+// slide; drag a card into the room to place it; every screen closes by tap. The keyboard still works for testing on a computer
+// (arrows, Z, X, Enter, Backspace): the arrows move a held piece a tile at a time, Z places, X cancels, Backspace turns it,
+// Enter opens the menu. No L or R.
 (function () {
   var W0 = 240, I = SS.I, FH = SS.FH;
   var cv = document.getElementById('cv'), c = cv.getContext('2d');
@@ -19888,11 +19908,23 @@ var SS = window.SS = window.SS || {};
   // Sarah's Sim lifts the studio's 320 px cap (Keegan, Nov 26: the shell-space question): on a tall phone the room view grows to
   // fill the screen between the title bar and the controls, with the tray kept at the bottom, instead of dark bands
   var screenEl = document.getElementById('screen'), MAX_H = 560;
+  // Sharp pixels (spec 014, part B): every game pixel is a whole number of phone pixels, the largest that fits the width (5 on
+  // her iPhone 15 Pro Max, 3 on an iPhone SE), centered with plain side edges; if that would leave more than about 10% of the
+  // width empty, the game fills the width instead, as before. The height still fills the screen (up to MAX_H). Taps read the
+  // canvas's real size and place, so they land where she taps
+  SS.fitScale = function (boxW, dpr) {
+    var n = Math.floor(boxW * dpr / W0 + 1e-6), w = n * W0 / dpr;
+    return n >= 1 && (boxW - w) / boxW <= .1 ? w : boxW;
+  };
   function fit() {
     var f = StudioMove.fit(screenEl, cv, MAX_H); if (!f) return;
-    G.H = f.h; var k = f.boxW / W0;
-    cv.style.width = f.boxW + 'px'; cv.style.height = Math.round(f.h * k) + 'px';
-    cv.style.top = Math.max(0, Math.round((f.boxH - f.h * k) / 2)) + 'px';
+    var dpr = window.devicePixelRatio || 1, cw = SS.fitScale(f.boxW, dpr), k = cw / W0;
+    var h = Math.max(130, Math.min(MAX_H, Math.floor(f.boxH / k + 1e-6))); if (h !== cv.height) cv.height = h;   // as tall as fits at this scale (StudioMove's floor of 130)
+    G.H = cv.height;
+    var px = function (v) { return Math.round(v * dpr) / dpr; };   // edges on whole phone pixels
+    cv.style.width = px(cw) + 'px'; cv.style.height = px(G.H * k) + 'px';
+    cv.style.left = px(Math.max(0, (f.boxW - cw) / 2)) + 'px';
+    cv.style.top = px(Math.max(0, (f.boxH - G.H * k) / 2)) + 'px';
     c.imageSmoothingEnabled = false;
   }
   window.addEventListener('resize', fit);
@@ -20037,7 +20069,9 @@ var SS = window.SS = window.SS || {};
     var after = G.cam.toWorld(mid.x, mid.y);
     G.cam.x += before[0] - after[0]; G.cam.y += before[1] - after[1]; clampCam();
   }
-  function snapZoom() { var z = G.cam.zoom, s = Math.round(z * 2) / 2; G.zoomTo = s; }
+  // pinch zooms freely; on release it settles at 1x, 2x or 3x, so zoomed art stays as sharp as the rest (spec 014, part D1)
+  function snapZoom() { var z = G.cam.zoom, s = Math.max(1, Math.min(3, Math.round(z))); G.zoomTo = s; }
+  SS.snapZoomOf = function (z) { return Math.max(1, Math.min(3, Math.round(z))); };   // for the checks
   // screen point -> world point (lot px, without the world canvas offset)
   function toWorld(p) { var q = G.cam.toWorld(p.x, p.y); return [q[0] - SS.OFF[0], q[1] - SS.OFF[1]]; }
   function toScreen(wx, wy) { return G.cam.toView(wx + SS.OFF[0], wy + SS.OFF[1]); }
