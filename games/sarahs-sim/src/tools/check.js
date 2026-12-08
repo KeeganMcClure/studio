@@ -1908,6 +1908,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       if (SS.styleCards(G, 'sarah', 'tops').some(c => c.piece && (c.piece.others || c.piece.young)) || SS.styleCards(G, 'keegan', 'shoes').some(c => c.piece && (c.piece.others || c.piece.young))) out.push('Sarah or Keegan is offered a piece for made or real people');
       if (SS.CLOTHES.filter(d => d.ours).length !== 72) out.push('the pieces from their photos are ' + SS.CLOTHES.filter(d => d.ours).length + ', not the 72 hearts on the list');
       if (SS.HAIRSTYLES['messy-updo'] === undefined || SS.MADE_HAIR.indexOf('messy-updo') >= 0) out.push('the messy updo (list 79) is not Sarah\'s own hairstyle');
+      Object.keys(SS.HAIRSTYLES).forEach(h => { if (!SS.SHORT_HAIR[h]) out.push('the ' + h + ' hairstyle has no short name for its card (it shows "undefined")'); });   // fix, Dec 8
       G.save.style.sarah = { hair: 'pinned' }; SS.wear(G, 'sarah', 'leopard-sweater'); if (((SS.outfitOf(G, 'sarah').top.pats || {}).body || {}).p !== 'leopard') out.push('the leopard sweater does not start in leopard');
       ['clear-glasses', 'gold-hoops', 'gold-claw-clip', 'scarf', 'tote-bag', 'beanie'].forEach(id => SS.wear(G, 'sarah', id)); const ox = SS.outfitOf(G, 'sarah');
       if (!['glasses', 'ears', 'clip', 'scarf', 'bag', 'hat'].every(k => ox[k])) out.push('the extras do not each take their own slot');

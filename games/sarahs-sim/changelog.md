@@ -2,6 +2,21 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 8, 2026: Fix: a Sarah hairstyle card said "undefined" (Keegan's bug report)
+
+### What was fixed
+
+- **Keegan's report (phone screenshots):** in Style, Sarah's sixth hairstyle card read "undefined".
+- **Cause:** the messy updo (Clothing list 79, Dec 6) had a full name but no short name for its card.
+- **Fix:** its card now says UPDO.
+- **Check:** the outfits test now checks that every hairstyle has a short name for its card.
+
+### What's left: Sarah's other hairstyles don't fit her picture head (sent to the Designer)
+
+- In the same screenshots, only the bob bun fits Sarah's head. The pinned up, loose bob, long curls, ponytail and messy updo leave gaps.
+- **Cause:** her head picture (`head-sarah`, with the bob bun from PR #471) has holes cut where the bob bun covers it: the top right of her forehead and her right cheek. The other five hair pictures were drawn for her earlier head, so they don't cover those holes and their hairlines don't line up with it.
+- **Keegan's call (Dec 8):** no code figure of Sarah in the delivered game. This goes to the Designer as an art fix. Nothing was changed in code for it.
+
 ## Dec 8, 2026: Fix: Hand in on a room gig did nothing (Keegan's bug report)
 
 ### What was fixed
