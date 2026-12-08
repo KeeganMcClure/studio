@@ -2,6 +2,34 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 8, 2026: Every memory book moment can be earned (Dev prompt Dec 8 bug round, Job 4)
+
+### What was built
+
+- **"Sarah calls her mom"** fires from Video-call Mom (Job 3).
+- **"Ralph slowly leaves the vacuum"** fires the first time the vacuum chore starts. That's when Ralph, who is always in the chore's room, gets up and walks off.
+- **"Ralph in his red bowtie"** fires the first time Ralph is drawn on the map with his bowtie on: on the home screen, not under a menu.
+- **"Halloween costumes"** wasn't on the handoff's list, but the new check found nothing fired it either. Spec 009 part D says she dresses Sarah and Keegan in Halloween costumes on Oct 31.
+  - It now fires on Oct 31 when both of them wear a Halloween piece (today, the witch hat).
+  - It's checked when a Halloween piece goes on and when the day opens.
+  - Without it, "A whole year of holidays" couldn't be earned either.
+- **"Winding down together"** waits for its pieces (Job 3). Until then it's left out of its chapter: its page, the "N OF M" count and the chapter's rewards.
+  - The two of us chapter now counts 10, so all three of its rewards can be reached.
+  - It comes back in when Wind down is built, by taking it off `SS.MOMENT_WAITS` in `book.js`.
+- **Check (6ao):**
+  - Lists every moment id in `book.js` that no `SS.moment` call can reach (a date's `fire`, a garden moment and a dish's `'dish-' + id` count as calls). Only wind-down may be on it, and it must be marked as waiting and out of its chapter's count.
+  - Ralph's vacuum moment fires on the first vacuum, and once only.
+  - The bowtie moment waits for the bowtie, then fires when he's on the map.
+  - Halloween fires on Oct 31 with both dressed up, and not on Oct 30 or with only Sarah dressed up. It also fires when the day opens.
+
+### Deviations
+
+- **Halloween costumes** was fixed too, though the handoff named only four moments. It was the one other moment the required check turned up.
+
+### What's left
+
+- **Winding down together:** its moment comes back with the Wind down action, once the joint, bong and brownie pictures exist.
+
 ## Dec 8, 2026: No more Coming soon (Dev prompt Dec 8 bug round, Job 3)
 
 ### What was built
