@@ -360,7 +360,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     // walking: tap the floor; up the stairs to the bedroom
     const walk = await page.evaluate(() => { const G = SSG, W = G.W; G.tray.open = false; const ok = SS.walkSarah(G, 2, W.ax + 4, W.ay + 8); for (let i = 0; i < 1200 && G.people.sarah.path.length; i++) SS.updateAgents(G, .05); const s = G.people.sarah.tile(); return ok && s.f === 2 && s.x === W.ax + 4 && s.y === W.ay + 8; });
     if (!walk) bad.push('Sarah cannot walk up two flights to the bedroom');
-    // every starter action (or its Coming soon note) on a piece of this batch
+    // every starter action on a piece of this batch
     const acts = await page.evaluate(() => {
       const G = SSG, W = G.W, out = [], run = () => { for (let i = 0; i < 2400 && (G.act || G.queue.length || G.people.sarah.path.length); i++) SS.updateAgents(G, .05); };
       const uses = {}; W.pieces.forEach(p => { const u = W.def(p).use; if (u && !uses[u]) uses[u] = p; });
@@ -489,8 +489,37 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     cats.forEach(a => bad.push(a));
     if (await page.evaluate(() => { SSG.openMode('sandbox'); return !!SS.lowNeed(SSG, 'sarah') || SSG.mode !== 'sandbox'; })) bad.push('Sandbox has needs');
     // GO TO THE YARD opens the yard now (spec 005, part A; checked in 6s)
-    const soon = await page.evaluate(() => { const need = ['VIDEO-CALL', 'WIND DOWN']; const all = [].concat.apply([], Object.keys(SS.ACTIONS).map(k => SS.ACTIONS[k])); return need.filter(n => !all.some(a => a.name === n && a.soon)); });
-    soon.forEach(n => bad.push(n + ' does not show Coming soon'));
+    // Video-call Mom at the desk (bug round Job 3, Dec 8): the phone up, the call bubble, about 20 s, fills fun, runs the battery
+    // down like scrolling, the video-call moment; a dead phone means no call. Wind down together is hidden for now
+    const call = await page.evaluate(() => {
+      const G = SSG, W = G.W, out = [], s = G.people.sarah;
+      const mode0 = G.mode; G.mode = 'life';   // the battery and needs run in Life only
+      const all = [].concat.apply([], Object.keys(SS.ACTIONS).map(k => SS.ACTIONS[k])).concat(SS.actionsFor(G, { agent: G.people.keegan }) || []);
+      if (all.some(a => a.name === 'WIND DOWN')) out.push('Wind down together shows before its pictures exist');
+      const desk = W.pieces.find(p => W.def(p).use === 'desk'); if (!desk) return out.concat('no desk in the home');
+      const a = (SS.actionsFor(G, { piece: desk }) || []).find(x => x.fx === 'call'); if (!a) return out.concat('the desk has no Video-call Mom');
+      if (!(a.dur >= 15 && a.dur <= 25)) out.push('Video-call Mom is not about 20 seconds (' + a.dur + ')');
+      SS.stopActions(G); G.idle = null; G.hunt = null; G.charging = false; if (G.kday) G.kday.busy = true;   // hers alone: Keegan busy doesn't matter
+      const B = SS.book(); delete B.moments['video-call'];
+      G.save.phone = .9; SS.needsOf(G, 'sarah').fun = .2;
+      if (SS.chooseAction(G, { piece: desk }, a) !== 'now') out.push('Video-call Mom did not start');
+      let arms = false, bubble = false, t = 0;
+      for (let i = 0; i < 2400 && G.act; i++) { SS.updateAgents(G, .05); SS.tickPhone(G, .05); if (G.act && G.act.started) { t += .05; if (s.arms === 'phone') arms = true; if (s.bubble && s.bubble.icon === 'call') bubble = true; } }
+      if (!arms) out.push('Sarah does not hold her phone up on the call');
+      if (!bubble) out.push('no call bubble on the call');
+      if (!(SS.needsOf(G, 'sarah').fun > .35)) out.push('the call does not fill fun');
+      if (!(G.save.phone < .9 - 15 / (15 * 60))) out.push('the call does not run her battery down like scrolling (' + G.save.phone + ')');
+      if (!B.moments['video-call']) out.push('the call does not fire the video-call moment');
+      // a dead phone: no call, and the reason says so
+      G.save.phone = 0; G.bubble = null; const toasts = []; const t0 = G.toast; G.toast = function (x) { toasts.push(x); };
+      G.openBubble({ piece: desk }, [120, 160]); const i = G.bubble ? G.bubble.actions.findIndex(x => x.fx === 'call') : -1; if (i >= 0) G.doBubble(i);
+      G.toast = t0;
+      if (G.act) { out.push('Video-call Mom starts on a dead phone'); SS.stopActions(G); }
+      if (!toasts.some(x => /DEAD/.test(x))) out.push('a dead phone does not say why there is no call');
+      G.save.phone = .6; if (G.kday) G.kday.busy = false; G.mode = mode0;
+      return out;
+    });
+    call.forEach(o => bad.push(o));
     report('spec 006: four light looks, lamps at 5 PM, walking up the stairs, every starter action, crafts, the queue; needs; together actions; the cats\' needs; Keegan\'s day; her phone', bad.concat(errors));
     await ctx.close();
   }
@@ -3580,6 +3609,63 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     }, PRIVATE);
     errors.forEach(e => bad.push(e));
     report('together moments: the extra pages in the two of us chapter (once each, with a date and snapshot, in order after the moments, not counted)' + (PRIVATE ? '' : '; none with the placeholder'), bad);
+    await s.ctx.close();
+  }
+
+  // ---------- 6an. no Coming soon (bug round Job 3, Dec 8) ----------
+  // nothing can say COMING SOON or COMES NEXT: no string in the game's code says it, and in both modes no screen, tray tab,
+  // catalog tab, Start menu row, build tool or action bubble draws it or toasts it. The tray's STYLE tab opens Style for Sarah,
+  // in the house and in the yard (where closing Style leaves her in the yard)
+  {
+    const bad = [], SAY = /COMING SOON|COMES NEXT/i;
+    fs.readdirSync(path.join(__dirname, '..')).filter(f => /\.js$/.test(f)).forEach(f => {
+      const src = fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+      (src.match(/'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`/g) || []).forEach(q => { if (SAY.test(q)) bad.push(f + ' has the words ' + q.slice(0, 60)); });
+    });
+    const s = await fresh(); const { page, errors } = s;
+    await page.evaluate(() => { window.__said = []; const ft = CanvasRenderingContext2D.prototype.fillText; CanvasRenderingContext2D.prototype.fillText = function (t) { if (/SOON|COMES NEXT/i.test(String(t))) window.__said.push(String(t)); return ft.apply(this, arguments); }; });
+    const frame = () => page.waitForTimeout(70);
+    for (const mode of ['life', 'sandbox']) {
+      await page.evaluate((m) => { const G = SSG; G.openMode(m); SS.stopSarahIdle && SS.stopSarahIdle(G); G.pop = null; const t0 = G.toast; if (!t0.__hooked) { G.toast = function (a, b, c) { const t = String(a) + ' ' + String(c || ''); if (/COMING SOON|COMES NEXT/i.test(t)) window.__said.push(t); return t0.apply(this, arguments); }; G.toast.__hooked = true; } }, mode);
+      await frame();
+      // the catalog tabs, Ours first among them
+      for (const t of await page.evaluate(() => Object.keys(SS.TAB_NAMES).concat(['recent', 'stored']))) {
+        await page.evaluate((t) => { const G = SSG; G.menu = null; G.tray.open = true; G.tray.tab = t; G.tray.page = 0; }, t); await frame();
+      }
+      // the tray's STYLE tab, in the house and in the yard
+      for (const yard of [false, true]) {
+        const r = await page.evaluate(async (yard) => {
+          const G = SSG; G.menu = null; G.bubble = null; G.tray.open = true; if (yard) SS.enterYard(G); else if (G.yard) SS.leaveYard(G);
+          await new Promise(ok => setTimeout(ok, 120));
+          const h = G.hits.filter(e => e.w === 48 && e.h === 16 && e.x === 58)[0]; if (!h) return 'no STYLE tab' + (yard ? ' in the yard' : '');
+          h.fn(); await new Promise(ok => setTimeout(ok, 90));
+          const ok = G.menu && G.menu.kind === 'style' && G.menu.who === 'sarah'; SS.closeStyle(G); await new Promise(ok => setTimeout(ok, 60));
+          const stayed = !yard || !!G.yard; if (yard) SS.leaveYard(G);
+          return !ok ? 'the STYLE tab does not open Style for Sarah' + (yard ? ' in the yard' : '') : !stayed ? 'closing Style from the yard does not leave her in the yard' : '';
+        }, yard);
+        if (r) bad.push(mode + ': ' + r);
+      }
+      // every Start menu row but the backup (a file dialog) and the title
+      const rows = await page.evaluate(() => SS.MENU_ROWS.map(r => r[1]));
+      for (let i = 0; i < rows.length; i++) {
+        if (rows[i] === 'backup' || rows[i] === 'title') continue;
+        await page.evaluate((i) => { const G = SSG; G.menu = null; G.confirm = null; G.menuPick(i); }, i); await frame();
+        await page.evaluate(() => { const G = SSG; G.menu = null; G.confirm = null; G.camera = null; });
+      }
+      // every build tool
+      await page.evaluate(() => SS.enterBuild(SSG)); await frame();
+      for (const t of await page.evaluate(() => SS.BUILD_TOOLS)) { await page.evaluate((t) => SS.pickTool(SSG, t), t); await frame(); }
+      await page.evaluate(() => SS.leaveBuild(SSG));
+      // every action bubble: each kind of piece in the home, the people and the cats
+      const n = await page.evaluate(() => { const G = SSG, W = G.W, seen = {}; window.__tg = []; W.pieces.forEach(p => { const u = W.def(p).use; if (u && !seen[u]) { seen[u] = 1; window.__tg.push({ piece: p }); } }); window.__tg.push({ agent: G.people.sarah }, { agent: G.people.keegan }, { agent: G.cats.louie }, { agent: G.cats.ralph }); return window.__tg.length; });
+      for (let i = 0; i < n; i++) { await page.evaluate((i) => { const G = SSG; G.menu = null; G.bubble = null; G.openBubble(window.__tg[i], [120, 160]); }, i); await frame(); }
+      const acts = await page.evaluate(() => [].concat.apply([], window.__tg.map(t => SS.actionsFor(SSG, t) || [])).filter(a => a.soon).map(a => a.name));
+      acts.forEach(a => bad.push(mode + ': ' + a + ' is still a Coming soon action'));
+      await page.evaluate(() => { SSG.bubble = null; });
+    }
+    (await page.evaluate(() => window.__said)).filter((x, i, a) => a.indexOf(x) === i).forEach(x => bad.push('the game says ' + JSON.stringify(x)));
+    errors.forEach(e => bad.push(e));
+    report('no Coming soon: no code, screen, tray tab, catalog card, Start menu row, build tool or action bubble says COMING SOON or COMES NEXT, in both modes; the STYLE tab opens Style for Sarah, in the house and in the yard', bad);
     await s.ctx.close();
   }
 

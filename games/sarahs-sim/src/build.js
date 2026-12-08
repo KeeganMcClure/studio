@@ -440,7 +440,6 @@
   var TOOLS = SS.BUILD_TOOLS = ['room', 'wall', 'door', 'window', 'floor', 'paper', 'stairs', 'erase'];
   var NAMES = { room: 'ROOM', wall: 'WALL', door: 'DOOR', window: 'WINDOW', floor: 'FLOOR', paper: 'PAPER', stairs: 'STAIRS', erase: 'ERASE' };
   var HINTS = { room: 'DRAG A BOX · PICK A WALL STYLE', wall: 'DRAG ALONG THE EDGES · TAP A WALL', erase: 'TAP A WALL, A DOOR OR A TILE', door: 'PICK ONE · TAP A WALL', window: 'PICK ONE · TAP A WALL', floor: 'PICK ONE · TAP A ROOM', paper: 'PICK ONE · TAP A ROOM', stairs: 'PICK ONE · TAP THE BOTTOM STEP' };
-  var LATER = {};
   SS.TRAY_H.build = 92;
   SS.enterBuild = function (G) {
     if (G.yard) SS.leaveYard(G);
@@ -455,7 +454,6 @@
   };
   SS.pickTool = function (G, t) {
     G.build.tool = t; G.build.wall = null; G.build.drag = null;
-    if (LATER[t]) G.toast(NAMES[t] + ' COMES NEXT', 1700, t === 'stairs' ? 'Stairs and upper floors come in the next build part.' : 'Doors, windows, floors and papers come in the next build part.');
   };
   function toolIcon(i, x, y, on) {
     var R = SS.R, k = on ? '#fff' : P.ink, k2 = on ? '#ffd9e2' : P.soft;   // mockups/build-v1
@@ -495,12 +493,12 @@
     if (G.save.home !== 'philly') hit(G, W - 110, y + 2, 106, 16, function () { SS.nameHome(G); });   // tap the name to name the home (spec 004, part E)
     TOOLS.forEach(function (t, i) {
       var tx = 4 + i * 29.2, on = t === B.tool;
-      R(tx, y + 20, 27, 18, on ? P.rose : (LATER[t] ? '#f3e7da' : '#fbeedd')); R(tx, y + 37, 27, 1, on ? P.roseSh : P.trayEdge);
-      c.globalAlpha = LATER[t] && !on ? .55 : 1; toolIcon(i, tx + 8, y + 23, on); c.globalAlpha = 1;
+      R(tx, y + 20, 27, 18, on ? P.rose : '#fbeedd'); R(tx, y + 37, 27, 1, on ? P.roseSh : P.trayEdge);
+      toolIcon(i, tx + 8, y + 23, on);
       hit(G, tx - 1, y + 18, 29, 22, function () { SS.pickTool(G, t); }, { tip: 'tool:' + t });
     });
     txt(NAMES[B.tool], 6, y + 43, P.ink, 6);
-    var hint = LATER[B.tool] ? 'COMES IN THE NEXT PART' : B.wall ? 'MOVE IT OR ERASE IT' : HINTS[B.tool];
+    var hint = B.wall ? 'MOVE IT OR ERASE IT' : HINTS[B.tool];
     txt(hint, W - 6, y + 43, P.soft, 5, 'right');
     var cy = y + 53;
     if (B.tool === 'room' || B.tool === 'wall') {
