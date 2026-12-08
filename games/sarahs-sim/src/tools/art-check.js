@@ -797,6 +797,65 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('the title street picture sits on the sidewalk line', bad.concat(r, errors)); await ctx.close();
   }
 
+  // ---------- 5c. the first-open gift, the shelf cover and the title's holiday touches (Dec 8 bug round, Job 1) ----------
+  // the gift draws its box, lid and bow from pictures (code with ?art=code); each holiday touch shows on the title only in its
+  // holiday's season days; the shelf cover carries its four season pictures (tools/cover-art.js) and draws them
+  {
+    const bad = [];
+    const cover = require('./cover-art.js'), csrc = fs.readFileSync(cover.COVER, 'utf8');
+    if (cover.apply(csrc) !== csrc) bad.push('assets/cover.js is out of date with its pictures: run node tools/cover-art.js');
+    for (const q of ['', '?art=code']) {
+      const { ctx, page, errors } = await open(q);
+      const r = await page.evaluate((code) => {
+        const out = [], A = SS.ART, drawn = [], d0 = A.draw; A.draw = function (c, id) { drawn.push(id); return d0.apply(A, arguments); };
+        const cv = document.createElement('canvas'); cv.width = 240; cv.height = 400; const c = cv.getContext('2d'), T = SS.titleArt; T.use(c); SS.use(c);
+        T.gift(240, 400, 0, 0); T.gift(240, 400, 3, .5);
+        const gift = ['box', 'lid', 'bow'].filter(k => drawn.indexOf('first-gift-' + k) >= 0);
+        const touches = {}; let shown = 0;
+        Object.keys(SS.HOLIDAYS).forEach(h => {
+          const ids = Object.keys((window.SS_ART && window.SS_ART.list) || {}).filter(id => ((window.SS_ART.list[id] || {}).title || {}).holiday === h); if (!ids.length) return;
+          const days = { newyear: [2026, 11, 31], valentines: [2027, 1, 14], 'keegan-bday': [2027, 2, 17], spring: [2027, 3, 5], july4: [2027, 6, 4], anniversary: [2027, 6, 8], 'sarah-bday': [2027, 7, 31], halloween: [2026, 9, 31], thanksgiving: [2026, 10, 26] }[h];
+          if (!days) { out.push('no test day for the ' + h + ' touch'); return; }
+          const season = window.SS_ART.list[ids[0]].title.season;
+          [[days, true], [[2027, 4, 12], false]].forEach(([dd, want]) => {
+            SS.setDate(dd[0], dd[1], dd[2]); T.setSeason(new Date(dd[0], dd[1], dd[2])); drawn.length = 0;
+            SS.artTouches(c, 'title', 'title-street', season, 0, 0, season);
+            shown += ids.filter(id => drawn.indexOf(id) >= 0).length;
+            ids.forEach(id => { if ((drawn.indexOf(id) >= 0) !== want) out.push(id + (want ? ' does not show on ' : ' shows outside its days, on ') + dd.join('-')); });
+          });
+          touches[h] = ids.length;
+        });
+        SS.setDate(null); A.draw = d0; SS.use(SSG.c || c);
+        return { out, gift, touches, shown };
+      });
+      const pics = !q;
+      if (pics && r.gift.length !== 3) bad.push('the gift does not draw from its three pictures (' + (r.gift.join(', ') || 'none') + ')');
+      if (!pics && r.gift.length) bad.push('the gift draws pictures with ?art=code');
+      if (pics) { r.out.forEach(o => bad.push(o)); if (Object.keys(r.touches).length !== 9) bad.push('the holiday touches cover ' + Object.keys(r.touches).length + ' holidays, not 9'); }
+      else if (r.shown) bad.push('a holiday touch draws with ?art=code');
+      // the shelf cover, as the launcher runs it, in each season: code first, then its picture once decoded
+      const cv = await page.evaluate(async (code) => {
+        const out = [], RD = Date;
+        for (const [m, s] of [[0, 'winter'], [3, 'spring'], [6, 'summer'], [9, 'fall']]) {
+          window.Date = class extends RD { constructor(...a) { if (a.length) super(...a); else super(2026, m, 15, 20); } };
+          const fake = { StudioCovers: {} }; new Function('window', code)(fake);
+          const c = document.createElement('canvas'); c.width = 120; c.height = 80; const x = c.getContext('2d'); fake.StudioCovers['sarahs-sim'](x);
+          await new Promise(ok => setTimeout(ok, 200));
+          const im = new Image(); im.src = (code.match(new RegExp(s + ": '(data:image/png;base64,[^']+)'")) || [])[1] || ''; await new Promise(ok => { im.onload = ok; im.onerror = ok; setTimeout(ok, 500); });
+          if (!im.naturalWidth) { out.push('the cover has no ' + s + ' picture'); continue; }
+          const p = document.createElement('canvas'); p.width = 120; p.height = 80; p.getContext('2d').drawImage(im, 0, 0);
+          const a = x.getImageData(0, 30, 120, 50).data, b = p.getContext('2d').getImageData(0, 30, 120, 50).data; let n = 0, same = 0;
+          for (let i = 0; i < a.length; i += 4) { if (b[i + 3] < 255) continue; n++; if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) < 30) same++; }
+          if (!n || same / n < .8) out.push('the ' + s + ' cover does not draw its picture (' + Math.round(same / Math.max(1, n) * 100) + '% match)');
+        }
+        window.Date = RD; return out;
+      }, csrc);
+      cv.forEach(o => bad.push('cover: ' + o));
+      bad.push(...errors.map(e => (q || 'pictures') + ': ' + e)); await ctx.close();
+    }
+    report('the first-open gift in pictures (code with ?art=code), the title holiday touches only on their days, the shelf cover in its season pictures', bad);
+  }
+
   // ---------- 6. size ----------
   {
     const html = fs.readFileSync(path.join(ROOT, 'dist', 'index.html'), 'utf8');
