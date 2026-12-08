@@ -151,7 +151,17 @@
   }
   function house(o, t) {
     var x0 = o.x, x1 = o.x + o.w, h = o.h;
-    if (SS.artScene(c, 'street-' + (o.who || o.k), F(x0, 0)[0], F(x0, 0)[1])) { SS.artTouches(c, 'street', 'street-' + (o.who || o.k), 'one', F(x0, 0)[0], F(x0, 0)[1], SS.gardenSeason()); return; }   // a PixelLab house front (spec 012), anchored at its front left corner
+    // a PixelLab house (spec 012; delivered as home-<who>, art-files.js): the whole block, anchored at its front left corner, its glass in the window color; the
+    // snow, string lights, door wreath and lamp glow stay code on top (the art list's notes)
+    var hid = 'street-' + (o.who || o.k), a0 = F(x0, 0);
+    if (o.who && SS.artScene(c, hid, a0[0], a0[1], false, { glass: NIGHT ? (o.blackout ? '#3b3550' : '#ffcf7a') : '#9ec3dc' })) {
+      SS.artTouches(c, 'street', hid, 'one', a0[0], a0[1], SS.gardenSeason());
+      if (WIN) { fq(x0 - .05, x1 + .05, h + 5, h + 7, P.snow); stringLightsOn(x0, x1, h, t); }
+      var xd2 = o.doorAt === 'L' ? x0 + .35 : x1 - 1.15, lp = F(xd2 + .8 + .32, 34);
+      if (NIGHT) { var g2 = c.createRadialGradient(lp[0], lp[1] + 3, 1, lp[0], lp[1] + 3, 20); g2.addColorStop(0, P.glow + '.5)'); g2.addColorStop(1, P.glow + '0)'); c.fillStyle = g2; c.fillRect(lp[0] - 20, lp[1] - 17, 40, 40);
+        var wr2 = F(xd2 + .4, 32); c.strokeStyle = '#33603a'; c.lineWidth = 3; c.beginPath(); c.arc(wr2[0], wr2[1], 4, 0, 7); c.stroke(); c.lineWidth = 1; R(wr2[0] - 1, wr2[1] + 3, 3, 2, '#d2363c'); }
+      return;
+    }
     // flat roof with a parapet, then the side if open
     poly([F(x0, h + 6), F(x1, h + 6), S(x1, -DEEP, h + 6), S(x0, -DEEP, h + 6)], WIN ? P.snow : '#7a6a6e');
     for (var rs = 1; rs < DEEP; rs++) line(S(x0, -rs, h + 6), S(x1, -rs, h + 6), WIN ? 'rgba(180,195,220,.5)' : 'rgba(60,45,50,.3)');
@@ -221,6 +231,12 @@
     }
   }
 
+  // a PixelLab section (the lot fence and rail: 2 tiles each) repeated along y from x0 to x1, cut off at x1
+  function artRun(id, x0, x1, y) {
+    var e = iso(x1, y); c.save(); c.beginPath(); c.rect(iso(x0, y)[0], 0, e[0] - iso(x0, y)[0], e[1] + 4); c.clip();
+    for (var x = x0; x < x1; x += 2) { var a = iso(x, y); SS.artScene(c, id, a[0], a[1]); }
+    c.restore();
+  }
   // ---------- an empty lot ----------
   function lot(o, t, focus) {
     var x0 = o.x, x1 = o.x + o.w;
@@ -228,10 +244,12 @@
     if (!WIN) for (var g = 0; g < 26 * o.w; g++) { var p = iso(x0 + hash(g, o.x) * o.w, -DEEP + hash(o.x, g) * DEEP); R(p[0], p[1] - 2, 1, 2, hash(g, 2) > .5 ? '#b6cc7c' : '#6e8a46'); if (hash(g, 9) > .93) R(p[0] - 1, p[1] - 3, 2, 2, hash(g, 5) > .5 ? '#ffd56b' : '#f6f0ff'); }
     else for (var s = 0; s < 8 * o.w; s++) { var sp = iso(x0 + hash(s, o.x) * o.w, -DEEP + hash(o.x, s) * DEEP); R(sp[0], sp[1], 3, 1, '#ffffff'); }
     // a wooden back fence, and the lot marker stakes at the corners
-    for (var fx = x0; fx < x1; fx += .25) { var a = iso(fx, -DEEP), b = iso(fx + .25, -DEEP); poly([a, b, up(b, 18), up(a, 18)], WIN ? ['#c8b49a', '#bba58a'][Math.round(fx * 4) & 1] : ['#d8b283', '#c69e70'][Math.round(fx * 4) & 1]); if (WIN) R(a[0], a[1] - 19, 3, 2, P.snow); }
+    if (SS.artHas && SS.artHas('lot-fence')) { artRun('lot-fence', x0, x1, -DEEP); if (WIN) for (var sf = x0; sf < x1; sf += .25) { var sa = iso(sf, -DEEP); R(sa[0], sa[1] - SS.artTop('lot-fence') - 1, 3, 2, P.snow); } }   // the PixelLab fence, snow caps in code
+    else for (var fx = x0; fx < x1; fx += .25) { var a = iso(fx, -DEEP), b = iso(fx + .25, -DEEP); poly([a, b, up(b, 18), up(a, 18)], WIN ? ['#c8b49a', '#bba58a'][Math.round(fx * 4) & 1] : ['#d8b283', '#c69e70'][Math.round(fx * 4) & 1]); if (WIN) R(a[0], a[1] - 19, 3, 2, P.snow); }
     // a low wooden rail along the sidewalk, open in the middle
     var gap0 = x0 + o.w / 2 - .6, gap1 = x0 + o.w / 2 + .6;
-    [[x0, gap0], [gap1, x1]].forEach(function (seg) { for (var px = seg[0]; px <= seg[1] + .01; px += .5) { var pp = iso(px, -.05); R(pp[0] - 1, pp[1] - 9, 2, 9, WIN ? '#a78e72' : '#8e5a37'); } [4, 8].forEach(function (h) { line(up(iso(seg[0], -.05), h), up(iso(seg[1], -.05), h), WIN ? '#bba58a' : '#a9764a'); }); });
+    if (SS.artHas && SS.artHas('lot-rail')) [[x0, gap0], [gap1, x1]].forEach(function (seg) { artRun('lot-rail', seg[0], seg[1], -.05); });
+    else [[x0, gap0], [gap1, x1]].forEach(function (seg) { for (var px = seg[0]; px <= seg[1] + .01; px += .5) { var pp = iso(px, -.05); R(pp[0] - 1, pp[1] - 9, 2, 9, WIN ? '#a78e72' : '#8e5a37'); } [4, 8].forEach(function (h) { line(up(iso(seg[0], -.05), h), up(iso(seg[1], -.05), h), WIN ? '#bba58a' : '#a9764a'); }); });
     // a sign: a little house with a plus, and the size
     var sg = iso(x0 + .6, -1.2); R(sg[0] - 1, sg[1] - 22, 2, 22, '#8e5a37');
     R(sg[0] - 13, sg[1] - 34, 26, 14, focus ? '#fde3ea' : '#fff6ea'); c.strokeStyle = focus ? P.rose : '#b38a8f'; c.strokeRect(sg[0] - 12.5, sg[1] - 33.5, 25, 13);
@@ -247,7 +265,13 @@
 
   // ---------- the street side: trees, lamps, the corner, the park ----------
   function tree(x, y, t) {
-    var b = iso(x, y); quadAt(b, 'rgba(60,40,30,.25)');
+    var b = iso(x, y);
+    if (SS.artScene(c, WIN ? 'street-tree-bare' : 'street-tree', b[0], b[1], false, WIN ? null : { leaves: P.fall[0] })) {   // a PixelLab tree, its leaves in the season's color
+      if (WIN) for (var k0 = 0; k0 < 9; k0++) { var on0 = (Math.floor(t / 2) + k0) % 4 !== 0, lx0 = b[0] - 12 + hash(k0, x) * 24, ly0 = b[1] - 46 + hash(x, k0) * 20; if (on0) { c.fillStyle = 'rgba(255,225,150,.35)'; c.beginPath(); c.arc(lx0, ly0, 3, 0, 7); c.fill(); } R(lx0, ly0, 2, 2, on0 ? '#ffe08a' : '#8a7a80'); }
+      else for (var f0 = 0; f0 < 3; f0++) { var fy0 = (t * 2 + f0 * 13 + x * 7) % 40; R(b[0] - 10 + f0 * 9 + Math.round(Math.sin((t + f0) / 2) * 3), b[1] - 34 + fy0, 2, 1, P.fall[f0]); }
+      return;
+    }
+    quadAt(b, 'rgba(60,40,30,.25)');
     R(b[0] - 2, b[1] - 34, 4, 34, '#6b4a30'); R(b[0] - 2, b[1] - 34, 1, 34, '#8e6a48');
     poly([iso(x - .45, y - .45), iso(x + .45, y - .45), iso(x + .45, y + .45), iso(x - .45, y + .45)], WIN ? P.snow3 : '#6b4a30');
     if (WIN) { c.strokeStyle = '#4a3a4a'; c.lineWidth = 2; [[-14, -58], [12, -56], [0, -68], [-8, -46], [9, -44]].forEach(function (d) { c.beginPath(); c.moveTo(b[0], b[1] - 32); c.quadraticCurveTo(b[0] + d[0] * .3, b[1] + d[1] * .7, b[0] + d[0], b[1] + d[1]); c.stroke(); R(b[0] + d[0] - 2, b[1] + d[1] - 1, 5, 2, P.snow); }); c.lineWidth = 1;
@@ -261,8 +285,13 @@
   function quadAt(b, col) { c.fillStyle = col; c.beginPath(); c.ellipse(b[0] + 3, b[1] + 1, 12, 5, 0, 0, 7); c.fill(); }
   function lampPost(x, y, t) {
     var b = iso(x, y);
+    if (SS.artScene(c, 'lamp-post', b[0], b[1], false, { glass: NIGHT ? '#ffe08a' : '#f3ead2' })) { lampTouches(b); return; }   // a PixelLab lamp post
     R(b[0] - 1, b[1] - 40, 3, 40, '#2f2a33'); R(b[0] - 2, b[1] - 3, 5, 3, '#2f2a33');
     R(b[0] - 4, b[1] - 50, 9, 10, '#2f2a33'); R(b[0] - 3, b[1] - 49, 7, 8, NIGHT ? '#ffe08a' : '#f3ead2'); R(b[0] - 5, b[1] - 52, 11, 2, '#2f2a33'); R(b[0], b[1] - 54, 1, 2, '#2f2a33');
+    lampTouches(b);
+  }
+  // the glow, the light on the sidewalk, the snow cap and the wreath, over either lamp (the art list keeps them code)
+  function lampTouches(b) {
     if (NIGHT) { var g = c.createRadialGradient(b[0], b[1] - 45, 2, b[0], b[1] - 45, 40); g.addColorStop(0, P.glow + '.5)'); g.addColorStop(1, P.glow + '0)'); c.fillStyle = g; c.fillRect(b[0] - 40, b[1] - 85, 80, 80);
       c.fillStyle = 'rgba(255,220,150,.18)'; c.beginPath(); c.ellipse(b[0], b[1], 22, 9, 0, 0, 7); c.fill(); R(b[0] - 5, b[1] - 53, 11, 2, P.snow);
       // a wreath on the lamp post
@@ -270,6 +299,7 @@
   }
   function bench(x, y) {
     var a = iso(x, y), b = iso(x + 1.4, y);
+    if (SS.artScene(c, 'park-bench', a[0], a[1])) { if (WIN) line(up(a, 8), up(b, 8), P.snow, 2); return; }   // a PixelLab bench; the snow line stays code
     line(up(a, 6), up(b, 6), '#8e5a37', 3); line(up(a, 11), up(b, 11), '#8e5a37', 2); line(up(a, 14), up(b, 14), '#a9764a', 2);
     R(a[0], a[1] - 6, 1, 6, '#2f2a33'); R(b[0], b[1] - 6, 1, 6, '#2f2a33');
     if (WIN) line(up(a, 8), up(b, 8), P.snow, 2);

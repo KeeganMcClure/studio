@@ -7,13 +7,15 @@
 //   map       the map-size pictures and walk steps of a person layer: "map": { "views": ["front", "front.walk1", ...] } gives
 //             <id>.<body>.map.<view>.png, key <id>.<body>.map.<view>
 //   states    a piece that changes: "states": ["open"] gives <id>.<view>.open.png beside each view's plain picture
-//   stages    a piece that grows: "stages": 4 gives <id>.<view>.stage0.png to .stage3.png, keys <id>.<view>.stage0 and so on
+//   stages    a piece that grows: "stages": { "0": "plant-seed", ..., "3": "<its own id>" } borrows a shared picture per stage
+//             (no files of its own but its ready picture); "stages": 4 gives <id>.<view>.stage0.png to .stage3.png, keys <id>.<view>.stage0 and so on
 //   frames    moves that animate: <id>.<view>.f0.png to .f<n-1>.png, keys <id>.<view>.f0 and so on
 // Each picture's part map is the same name with .parts before .png.
 //
 // The art threads name a few things their own way; the game asks by its own names (pixart.js, the top of the file). ALIAS maps
 // a delivered id to the game's id: readList() lists the entry under the game's id and borrows the delivered files with "file",
-// so neither the PNGs nor the art list need renaming. home-<who> becomes street-<who> for any neighbor.
+// so neither the PNGs nor the art list need renaming. home-<who> becomes street-<who> for any neighbor's house (scene pictures
+// only: home-sign is the game's own wall sign, Job 5, Dec 8).
 const ALIAS = {
   'sarah-body': 'body-sarah', 'keegan-body': 'body-keegan', 'sarah-head': 'head-sarah', 'keegan-head': 'head-keegan',
   'keegan-beard': 'beard-keegan', 'underlayer-top': 'under-top', 'underlayer-bottom': 'under-bottom',
@@ -27,15 +29,15 @@ const ALIAS = {
   'man-body': 'body-man', 'short-dark-neat': 'crop', 'long-brown-highlights': 'straight', 'auburn-pixie': 'pixie', 'short-brown-tousled': 'shag',
   'dark-swept-back': 'sidepart', 'white-short-curls': 'curlytop', 'long-blonde-waves': 'waves'
 };
-function gameId(id) { return ALIAS[id] || (/^home-/.test(id) ? 'street-' + id.slice(5) : id); }
+function gameId(id, e) { return ALIAS[id] || (/^home-/.test(id) && (!e || e.kind === 'scene') ? 'street-' + id.slice(5) : id); }
 // the art list as the game reads it: { gameId: entry }. An entry already listed under the game's own id wins over an alias.
 function readList(file) {
   const fs = require('fs'); if (!fs.existsSync(file)) return null;
   const text = fs.readFileSync(file, 'utf8'), raw = JSON.parse(text), out = {}, seen = {};
   // JSON.parse keeps only the last of two entries with the same id, so a repeat would hide a picture without a word
   (text.match(/^  "[^"]+": /gm) || []).forEach(k => { if (seen[k]) throw new Error(file + ' lists ' + k.trim().slice(0, -1) + ' twice'); seen[k] = 1; });
-  Object.keys(raw).forEach(id => { const g = gameId(id); if (g === id) out[id] = raw[id]; });
-  Object.keys(raw).forEach(id => { const g = gameId(id); if (g !== id && !out[g]) out[g] = Object.assign({}, raw[id], { file: raw[id].file || id, delivered: id }); });
+  Object.keys(raw).forEach(id => { const g = gameId(id, raw[id]); if (g === id) out[id] = raw[id]; });
+  Object.keys(raw).forEach(id => { const g = gameId(id, raw[id]); if (g !== id && !out[g]) out[g] = Object.assign({}, raw[id], { file: raw[id].file || id, delivered: id }); });
   return out;
 }
 const PEOPLE = ['body', 'head', 'hair', 'cloth', 'pose'];
@@ -45,7 +47,7 @@ function artFiles(id, e) {
   const bodies = e.bodies && e.bodies.length ? e.bodies : [null];
   // states (a piece that changes: "states": ["open"] adds <id>.<view>.open.png beside the plain <id>.<view>.png, for each view)
   const states = PEOPLE.indexOf(e.kind) < 0 && e.states ? e.states : [];
-  const views = [].concat(...(e.views || []).map(v => e.stages ? Array.from({ length: e.stages }, (_, i) => v + '.stage' + i) : [v].concat(/\./.test(v) ? [] : states.map(s => v + '.' + s))));
+  const views = [].concat(...(e.views || []).map(v => typeof e.stages === 'number' ? Array.from({ length: e.stages }, (_, i) => v + '.stage' + i) : [v].concat(/\./.test(v) ? [] : states.map(s => v + '.' + s))));
   views.forEach(v => bodies.forEach(b => sizes.forEach(s => {
     const mid = (b ? b + '.' : '') + (s && v.indexOf(s + '.') !== 0 ? s + '.' : '') + v;
     const frames = e.frames ? Array.from({ length: e.frames }, (_, i) => '.f' + i) : [''];

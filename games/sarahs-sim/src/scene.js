@@ -70,11 +70,13 @@
     for (var y = ay + W.home.d; y < n; y++) poly(c, [P(ax + 1, y), P(ax + 2, y), P(ax + 2, y + 1), P(ax + 1, y + 1)], y % 2 ? '#e3d3bf' : '#d6c3ab');
     var e1 = Q(0, n), e2 = Q(n, n), e3 = Q(n, 0); poly(c, [e1, e2, [e2[0], e2[1] + 5], [e1[0], e1[1] + 5]], '#8e6a4a'); poly(c, [e2, e3, [e3[0], e3[1] + 5], [e2[0], e2[1] + 5]], '#6f5038');
   }
+  // oak and walnut borrow the planks picture (the art list's file field), recolored to their own wood when no palette color is set
+  var FLOOR_TONE = { oak: '#dcb27e', walnut: '#7d5034' };
   function drawFloorTiles(c, W, f, Z) {
     var ax = W.ax, ay = W.ay;
     for (var x = ax; x < ax + W.home.w; x++) for (var y = ay; y < ay + W.home.d; y++) {
       var r = W.room(f, x, y); if (!r || W.wellAt(f, x, y)) continue;
-      if (SS.artFloor(r.floor || 'planks')) { SS.artTile(c, r.floor || 'planks', r.floorCol, P(x, y, Z), P(x + 1, y, Z), P(x, y + 1, Z), undefined, [x, y]); continue; }   // a PixelLab floor, recolored (spec 012)
+      if (SS.artFloor(r.floor || 'planks')) { SS.artTile(c, r.floor || 'planks', r.floorCol || FLOOR_TONE[r.floor], P(x, y, Z), P(x + 1, y, Z), P(x, y + 1, Z), undefined, [x, y]); continue; }   // a PixelLab floor, recolored (spec 012)
       (FLOORS[r.floor] || FLOORS.planks)(c, x, y, Z);
       if (r.floorCol) { c.save(); c.globalCompositeOperation = 'multiply'; c.globalAlpha = .55; poly(c, [P(x, y, Z), P(x + 1, y, Z), P(x + 1, y + 1, Z), P(x, y + 1, Z)], r.floorCol); c.restore(); }   // the palette over it (spec 004, part D)
     }
@@ -217,6 +219,13 @@
       (function (x0, y0, w, d, h, k, dx, dy) {
         items.push({ kind: 'step', x0: x0, x1: x0 + w, y0: y0, y1: y0 + d, z0: Z, z1: Z + h, draw: function (c) {
           I.box(c, x0, y0, w, d, h, Z, ['#ecbd8a', '#c48a58', '#a06a40']);
+          // the step's top in the planks picture (stair-treads, spec 012), tinted the stair wood, the grain running on across steps
+          if (SS.artFloor && SS.artFloor('stair-treads')) {
+            var t0 = Q(x0, y0, Z + h), t1 = Q(x0 + w, y0, Z + h), t2 = Q(x0 + w, y0 + d, Z + h), t3 = Q(x0, y0 + d, Z + h);
+            c.save(); c.beginPath(); c.moveTo(t0[0], t0[1]); c.lineTo(t1[0], t1[1]); c.lineTo(t2[0], t2[1]); c.lineTo(t3[0], t3[1]); c.closePath(); c.clip();
+            SS.artTile(c, 'stair-treads', '#ecbd8a', t0, Q(x0 + 1, y0, Z + h), Q(x0, y0 + 1, Z + h), undefined, [x0, y0]);
+            c.restore(); poly(c, [t0, t1, t2, t3], null, 'rgba(59,36,48,.5)');
+          }
           // the nosing: the step's front edge, toward the bottom of the flight
           if (dy) { var ny = dy < 0 ? y0 + d : y0; line(c, Q(x0, ny, Z + h), Q(x0 + w, ny, Z + h), '#fbe0bd'); }
           else { var nx = dx < 0 ? x0 + w : x0; line(c, Q(nx, y0, Z + h), Q(nx, y0 + d, Z + h), '#fbe0bd'); }
