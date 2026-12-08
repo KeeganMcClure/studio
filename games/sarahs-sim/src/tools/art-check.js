@@ -430,7 +430,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         kneel: { act: { kind: 'kneel' } }, read: { pose: 'sit', seatH: 12, act: { kind: 'arms', name: 'read' } }, eat: { pose: 'sit', seatH: 12, act: { kind: 'eat' } },
         paint: { act: { kind: 'arms', name: 'paint' } }, stir: { act: { kind: 'arms', name: 'stir' } }, gift: { act: { kind: 'arms', name: 'gift' } }, bowl: { act: { kind: 'arms', name: 'bowl' } },
         litter: { act: { kind: 'arms', name: 'litter' } }, type: { pose: 'sit', seatH: 12, act: { kind: 'type' } }, game: { pose: 'sit', seatH: 12, act: { kind: 'game' } }, sleep: { pose: 'lie' },
-        hug: { act: { kind: 'hugFar', toX: 15 } }, kiss: { act: { kind: 'hugFar', toX: 15, blush: true } } };
+        hug: { act: { kind: 'hugFar', toX: 15 } }, kiss: { act: { kind: 'hugFar', toX: 15, blush: true } }, phone: { arms: 'phone' }, 'phone sitting': { pose: 'sit', seatH: 12, arms: 'phone' } };
       ['sarah', 'keegan'].forEach(who => Object.keys(cases).forEach(name => {
         const cv = document.createElement('canvas'); cv.width = 90; cv.height = 70; const c = cv.getContext('2d');
         const o = Object.assign({ look: SS.mapWear(G, who), t: 0 }, JSON.parse(JSON.stringify(cases[name])));
@@ -713,8 +713,8 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       const G = SSG, out = []; G.confirm = null; G.openMode('sandbox');
       if (!StudioArt.ids('pose').length) return out;
       // every pose picture a face shows in has head points (art.json heads), Keegan asleep aside (no hair to find; eyes closed)
-      StudioArt.ids('pose').forEach(id => { const e = StudioArt.entry(id), pair = /^pose-(hug|kiss)$/.test(id);
-        (pair ? ['map.side'] : ['sarah', 'keegan'].reduce((a, w) => a.concat(e.views.map(v => w + '.map.' + v)), [])).forEach(v => {
+      StudioArt.ids('pose').forEach(id => { const e = StudioArt.entry(id), pair = /^pose-(hug|kiss|cuddle|bed-pair)$/.test(id);
+        (pair ? [/^pose-(hug|kiss)$/.test(id) ? 'map.side' : 'map.front'] : ['sarah', 'keegan'].reduce((a, w) => a.concat(e.views.map(v => w + '.map.' + v)), [])).forEach(v => {
           if (!StudioArt.has(id, v) || (id === 'pose-sleep' && /^keegan/.test(v))) return;
           const h = e.heads && e.heads[v]; if (!h) { out.push(id + ' ' + v + ': no head points'); return; }
           (pair ? [h.sarah, h.keegan] : [h]).forEach(q => { if (!q || !q.head || (!/back/.test(v) && !q.face)) out.push(id + ' ' + v + ': head points incomplete'); });
@@ -749,6 +749,72 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       return out;
     });
     report('the pose check (Dec 7, Dec 8): head points on every pose picture, the hat stays on, no code face over the drawn one, skirts and dresses in the skirt picture, a coat and the tartan pajamas keep their colors', bad.concat(errors));
+    await ctx.close();
+  }
+
+  // ---------- 4d. the last four poses (Dec 8): the phone, the bath, cuddling up and lying in together ----------
+  // spec 012 part H on each: both bodies, 10 outfits with a dress and a skirt, all four turns (a front picture flips for the
+  // side turns), a picture every time and never a code figure; head points, no code face over the drawn one, Sarah's skirt
+  // picture in a dress or a skirt, and Keegan never in her clothes
+  {
+    const { ctx, page, errors } = await open('');
+    const bad = await page.evaluate(async () => {
+      await (window.StudioArt && StudioArt.ready);
+      const G = SSG, out = [], A = StudioArt; G.confirm = null; G.openMode('sandbox');
+      const ids = ['pose-phone', 'pose-bath', 'pose-cuddle', 'pose-bed-pair'];
+      ids.forEach(id => { if (!A.entry(id)) out.push(id + ': not switched on'); });
+      if (out.length) return out;
+      // head points on every picture (the pairs: one for each of them)
+      ids.forEach(id => { const e = A.entry(id), pair = !e.bodies; (pair ? ['map.front'] : e.bodies.map(b => b + '.map.front')).forEach(v => {
+        const h = e.heads && e.heads[v]; if (!h) { out.push(id + ' ' + v + ': no head points'); return; }
+        (pair ? [h.sarah, h.keegan] : [h]).forEach(q => { if (!q || !q.head || !q.face) out.push(id + ' ' + v + ': head points incomplete'); }); }); });
+      const px = cv => { const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n; };
+      const canvas = () => { const cv = document.createElement('canvas'); cv.width = 90; cv.height = 70; return cv; };
+      // 10 outfits from the clothing pictures each can wear (Sarah: the first a dress, the second a skirt)
+      const cloth = A.ids('cloth').map(id => SS.clothById(id)).filter(Boolean);
+      const of = (who, slot) => cloth.filter(d => d.slot === slot && (A.entry(d.id).bodies || []).indexOf(who) >= 0 && !(who === 'keegan' && SS.herOnly(d)));
+      const outfits = who => { const tops = of(who, 'top'), bots = of(who, 'bottom'), dr = of(who, 'dress'), sk = bots.filter(d => d.kind === 'skirt'), L = [];
+        for (let i = 0; i < 10; i++) { if (who === 'sarah' && i === 0 && dr.length) L.push({ dress: { id: dr[0].id, sw: 0 } }); else if (who === 'sarah' && i === 1 && sk.length) L.push({ top: { id: tops[0].id, sw: 0 }, bottom: { id: sk[0].id, sw: 0 } }); else L.push({ top: { id: tops[i % tops.length].id, sw: i % 2 }, bottom: { id: bots[i % bots.length].id, sw: i % 2 } }); }
+        return L; };
+      const wear = (who, o) => { const w = SS.outfitOf(G, who); Object.keys(w).forEach(k => delete w[k]); Object.assign(w, JSON.parse(JSON.stringify(o))); };
+      const keep = { sarah: JSON.parse(JSON.stringify(SS.outfitOf(G, 'sarah'))), keegan: JSON.parse(JSON.stringify(SS.outfitOf(G, 'keegan'))) };
+      const shots = {};
+      ['sarah', 'keegan'].forEach(who => outfits(who).forEach((o, i) => { wear(who, o);
+        [false, true].forEach(flip => {   // a front picture: the two front turns draw it as is, the two side turns flipped
+          const tag = who + ' outfit ' + i + (flip ? ' flipped' : '');
+          [['phone', { arms: 'phone', pose: 'stand' }], ['phone sitting', { arms: 'phone', pose: 'sit', seatH: 12 }]].forEach(([k, o2]) => {
+            const cv = canvas(); if (SS.artMapPose(cv.getContext('2d'), who, 45, 60, Object.assign({ look: SS.mapWear(G, who), t: 0, flip }, o2)) === null || !px(cv)) out.push(tag + ' ' + k + ': no picture'); else shots[tag + k] = cv.toDataURL(); });
+          const cb = canvas(); if (!SS.artBath(cb.getContext('2d'), who, 45, 40, { flip }) || !px(cb)) out.push(tag + ' bath: no picture');
+        });
+      }));
+      // the top follows the outfit in the phone picture; Sarah in a dress or a skirt stands in her skirt picture
+      if (shots['sarah outfit 2phone'] === shots['sarah outfit 3phone']) out.push('the phone picture does not follow the outfit');
+      { wear('sarah', { top: { id: 'black-tee', sw: 0 }, bottom: { id: 'straight-jeans', sw: 0 } }); const D = SS.mapWear(G, 'sarah');
+        const a = canvas(); SS.artMapPose(a.getContext('2d'), 'sarah', 45, 60, { look: D, arms: 'phone', t: 0 }); wear('sarah', { dress: { id: 'wrap-dress', sw: 0 } });
+        const b = canvas(); SS.artMapPose(b.getContext('2d'), 'sarah', 45, 60, { look: SS.mapWear(G, 'sarah'), arms: 'phone', t: 0 }); if (A.has('pose-phone', 'sarah-skirt.map.front') && a.toDataURL() === b.toDataURL()) out.push('a dress stands with the phone in the trousers picture'); }
+      // Keegan never in her clothes: a dress put on him is gone from his phone picture
+      { wear('keegan', { top: { id: 'black-tee', sw: 0 }, bottom: { id: 'straight-jeans', sw: 0 } }); const a = SS.artPoseColors(G, 'keegan', SS.mapWear(G, 'keegan'));
+        const w = SS.outfitOf(G, 'keegan'); w.dress = { id: 'wrap-dress', sw: 0 }; const D = SS.mapWear(G, 'keegan'); if (D.dress) out.push('Keegan wears her dress on the map');
+        const b = SS.artPoseColors(G, 'keegan', D); if (a.top !== b.top || a.bottoms !== b.bottoms) out.push('her dress changed Keegan\'s phone picture'); }
+      // no code face on the phone picture (no code blink); seen from behind, the standing back picture (no code figure)
+      ['sarah', 'keegan'].forEach(who => { wear(who, keep[who]); let bt = null; for (let t = 0; t < 20000 && bt === null; t += 25) if (StudioRig.blink(t, who === 'sarah' ? 3 : 7)) bt = t;
+        const d = t => { const cv = canvas(); SS.artMapPose(cv.getContext('2d'), who, 45, 60, { look: SS.mapWear(G, who), arms: 'phone', t }); return cv.toDataURL(); };
+        if (bt !== null && d(0) !== d(bt)) out.push(who + ': a code face blinks on the phone picture');
+        if (SS.artMapPerson(canvas().getContext('2d'), who, 45, 60, { look: SS.mapWear(G, who), arms: 'phone', back: true, t: 0 }) === null) out.push(who + ': with the phone from behind, not the standing back picture'); });
+      // the pairs, each in all 10 of each one's outfits: a picture every time, and the tops follow the outfits
+      ['pose-cuddle', 'pose-bed-pair'].forEach(id => { const seen = {}; const so = outfits('sarah'), ko = outfits('keegan');
+        for (let i = 0; i < 10; i++) { wear('sarah', so[i]); wear('keegan', ko[i]); const P = SS.artPairPic(id); if (!P || !px(P.im)) { out.push(id + ' outfit ' + i + ': no picture'); continue; } seen[P.im.toDataURL()] = 1; }
+        if (Object.keys(seen).length < 2) out.push(id + ': the tops do not follow the outfits'); });
+      // the bath: only the skin and hair recolor
+      { wear('sarah', keep.sarah); const a = canvas(); SS.artBath(a.getContext('2d'), 'sarah', 45, 40, {}); const lk = SS.lookOf; SS.lookOf = (g, w) => Object.assign(lk(g, w), { skin: SS.SKINS[12] });
+        const b = canvas(); SS.artBath(b.getContext('2d'), 'sarah', 45, 40, {}); SS.lookOf = lk; if (a.toDataURL() === b.toDataURL()) out.push('the bath picture does not follow her skin'); }
+      ['sarah', 'keegan'].forEach(who => wear(who, keep[who]));
+      return out;
+    });
+    // ?art=code: all four stay code
+    const off = await (async () => { const o2 = await open('?art=code'); const r = await o2.page.evaluate(() => { SSG.confirm = null; SSG.openMode('sandbox'); const c = document.createElement('canvas').getContext('2d'); return SS.artMapPose(c, 'sarah', 40, 40, { look: SS.mapWear(SSG, 'sarah'), arms: 'phone' }) === null && !SS.artBath(c, 'sarah', 40, 40, {}) && !SS.artPairPic('pose-cuddle') && !SS.artPairPic('pose-bed-pair'); }); await o2.ctx.close(); return r; })();
+    if (!off) bad.push('the last poses draw with ?art=code');
+    report('the last four poses (Dec 8): the phone standing and sitting, the bath, cuddling up and lying in together, both of them in 10 outfits each and flipped; the skirt picture, Keegan never in her clothes, no code face; code with ?art=code', bad.concat(errors));
     await ctx.close();
   }
 

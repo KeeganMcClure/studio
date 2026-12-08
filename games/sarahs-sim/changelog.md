@@ -2,6 +2,64 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 8, 2026: The last four pose pictures switched on (Dev prompt Dec 8, last poses)
+
+### What was built
+
+- **The phone (`pose-phone`):**
+  - Standing with her phone (Video-call Mom) uses the new picture, recolored from her outfit like every pose.
+  - Sarah in a dress or a skirt stands in her skirt picture. Keegan has the picture too.
+  - The phone's glow stays code, drawn over the picture between her hands.
+  - Seen from behind there's no phone picture, so she's the standing back picture.
+  - Scrolling while lying in bed stays code, as the prompt says.
+- **Sitting with her phone (doomscrolling on the sofa), Keegan's pick (Dec 8):** the phone picture is standing, so sitting she uses her sitting picture with a small phone and its glow drawn in her hands. No code body shows.
+- **The bath (`pose-bath`):**
+  - In the room and in memory book pictures, the bath is the new picture for Sarah and Keegan: head and bare shoulders over the bubbles.
+  - Only skin and hair recolor.
+  - It's set on the tub's water line and clipped at the tub's front rim, as before.
+  - The code steam and rising bubbles still play, and Louie's hop onto the tub edge is unchanged.
+- **Cuddling up (`pose-cuddle`):**
+  - When the two of them cuddle up on the sofa, one picture of the pair replaces the two seated figures, with her on her own side.
+  - Its feet stand on the floor under the middle of their two seats, so its seat is the sofa's.
+  - The throw from the code version isn't drawn over it, because their laps are in the picture.
+  - Hearts, the cats and the end of the action are unchanged.
+  - A picture that would poke past the sofa's ends falls back to the code version.
+- **Lying in together (`pose-bed-pair`):** on a double bed, the picture of the two of them under one light blue blanket replaces the two lying figures. Its pillows are at the bed's head end and its bottom is at the foot of the covers.
+- **On Dev too (Keegan's pick, Dec 8):** cuddling up and lying in only played their extras with the private cuddles switch on, so Dev never showed them. Now, with the switch off, CUDDLE UP on a sofa and lying in together on a double bed show their pictures alone: no extras, no cats, no words. With it on, they play as before, with the pictures.
+- **Checks:**
+  - art-check's pose checks now cover the phone, standing and sitting.
+  - New art-check 4d, the last four poses:
+    - Both of them in 10 outfits each, with a dress and a skirt, straight and flipped (the four turns): a phone picture standing and sitting, and a bath picture, every time.
+    - The pair pictures in all 10 outfit pairs.
+    - Head points on every picture, and no code face blinking over the drawn one.
+    - Sarah's skirt picture in a dress.
+    - Keegan never in her clothes: a dress put on him is gone, and his colors don't change.
+    - The bath follows her skin.
+    - Everything is code with `?art=code`.
+    - Mutation-tested.
+  - Check 6aj, with the placeholder: cuddling up and lying in show the plain pictures, with nothing extra and nothing left after.
+- The four pictures switch on like every pose picture (every `pose` entry in the art list is on). They pass every check above, and old saves load in both art modes (`npm run check`).
+- A note for the Designer: `handoffs/sarahs-sim-designer-note-2026-12-08-pose-angles.md`.
+
+### Deviations from the prompt
+
+- **The bed picture clashes with the bed:**
+  - The picture is drawn from straight above, so it sits as a flat square over the slanted bed, and the bed's own covers show around it.
+  - Asked as the prompt says. Keegan chose to use it as it is (Dec 8) and to send the Designer a note so new pictures are drawn at the room's angle.
+- **Sitting with the phone** uses the sit picture plus a code phone (Keegan's pick), since only a standing phone picture exists.
+- **Cuddling up and lying in show on Dev**, without the private switch (Keegan's pick).
+
+### What's left
+
+- A slanted bed picture, if the Designer redraws it (see the note).
+- No To do line covers just these four poses. The PixelLab redo line stays open.
+- Look on the phone:
+  - Doomscrolling on the sofa.
+  - Video-call Mom.
+  - A bath.
+  - CUDDLE UP on the sofa.
+  - Lying in together on a double bed.
+
 ## Dec 8, 2026: No more Coming soon (Dev prompt Dec 8 bug round, Job 3)
 
 ### What was built

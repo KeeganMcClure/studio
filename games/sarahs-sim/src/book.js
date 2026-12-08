@@ -149,7 +149,7 @@
       return { kind: a.kind, who: a.who, f: r.f, x: a.x, y: a.y, z: a.z, pose: a.pose, flip: a.flip, back: false, on: a.on ? a.on + 1e6 : null, path: [], walked: 0,
         draw: function (c, p) {
           if (a.kind === 'cat') SS.cat(c, a.who, p[0], p[1], { pose: a.pose === 'walk1' || a.pose === 'walk2' ? 'sit' : a.pose, flip: a.flip, hat: r.xmas });
-          else if (a.pose === 'bath') SS.bathPerson(c, p[0], p[1] - 7, { flip: a.flip, t: 0 });
+          else if (a.pose === 'bath') SS.bathPerson(c, p[0], p[1] - 7, { who: a.who, flip: a.flip, t: 0 });
           else SS.person(c, a.who, p[0], p[1], { pose: a.pose === 'walk1' || a.pose === 'walk2' ? 'stand' : a.pose, flip: a.flip, t: 0, arms: a.arms, seatH: a.z, look: a.wear || null });
         } };
     });
