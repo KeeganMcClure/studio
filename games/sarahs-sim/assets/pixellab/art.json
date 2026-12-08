@@ -191,6 +191,52 @@
     "approved": "2026-12-06",
     "note": "Seamless top-down floor, 62 x 62, laid at 16 texels per 22 x 11 tile; recolored by floorCol."
   },
+  "oak": {
+    "kind": "texture",
+    "file": "planks",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "floor"
+    },
+    "repeat": [
+      62,
+      62
+    ],
+    "texelsPerTile": 16,
+    "approved": "2026-12-06",
+    "note": "Uses building/planks.one.png and its part map, recolored to this floor's own color (#dcb27e) unless the room has a palette color."
+  },
+  "walnut": {
+    "kind": "texture",
+    "file": "planks",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "floor"
+    },
+    "repeat": [
+      62,
+      62
+    ],
+    "texelsPerTile": 16,
+    "approved": "2026-12-06",
+    "note": "Uses building/planks.one.png and its part map, recolored to this floor's own color (#7d5034) unless the room has a palette color."
+  },
   "check": {
     "kind": "texture",
     "views": [

@@ -211,6 +211,44 @@
     { id: 'witch-hat', name: 'Halloween witch hat', tab: 'holiday', holiday: 'halloween', slot: 'hat', kind: 'witch', price: 60, sw: rs('#3b3236', '#5d3a5a', '#3c6a55') },
     { id: 'heart-sweater', name: 'Valentine\'s heart sweater', tab: 'holiday', holiday: 'valentines', slot: 'top', kind: 'sweater', motif: 'hearts', parts: ['body', 'sleeves', 'hearts'], price: 100, sw: rs('#f9d7c4', '#f3ead8', '#c8a6d8') }
   ].forEach(function (d) { PIECES.push(d); BYID[d.id] = d; });
+  // Job 5 (Dec 8): pieces the art threads drew for made people and real people (studio PRs #444, #482), so they can be worn.
+  // others: never in Sarah's or Keegan's own wardrobes (the bible's Clothing list doesn't have them). young: the kid and teen
+  // pieces, drawn for the young Creator bodies only, offered to kids and teens only. Each draws in code as the nearest kind
+  [
+    { id: 'christmas-pajama-top', name: 'Red tartan pajama top', tab: 'holiday', holiday: 'christmas', slot: 'top', kind: 'tee', sleeve: 'long', others: true, price: 80, sw: rs('#b8434a', '#3c6a55'), start: pat('body', 'plaid', '#f3ead8') },
+    { id: 'christmas-pajama-pants', name: 'Red tartan pajama pants', tab: 'holiday', holiday: 'christmas', slot: 'bottom', kind: 'joggers', others: true, price: 70, sw: rs('#b8434a', '#3c6a55'), start: pat('joggers', 'plaid', '#f3ead8') },
+    { id: 'pink-floral-pajama-top', name: 'Pink floral pajama top', tab: 'tops', slot: 'top', kind: 'tee', sleeve: 'long', others: true, price: 70, sw: rs('#f9c6d2', '#c9dcee'), start: pat('body', 'floral', '#e46f8b') },
+    { id: 'pink-floral-pajama-pants', name: 'Pink floral pajama pants', tab: 'bottoms', slot: 'bottom', kind: 'joggers', others: true, price: 60, sw: rs('#f9c6d2', '#c9dcee'), start: pat('joggers', 'floral', '#e46f8b') },
+    { id: 'black-polo', name: 'Black polo', tab: 'tops', slot: 'top', kind: 'shirt', collar: 'shirt', sleeve: 'short', others: true, price: 90, sw: rs('#2f2a33', '#34466e', '#f7f3ec') },
+    { id: 'light-blue-button-shirt', name: 'Light blue button shirt', tab: 'tops', slot: 'top', kind: 'shirt', collar: 'shirt', others: true, price: 100, sw: rs('#a8c4de', '#f7f3ec', '#c9b8d6') },
+    { id: 'black-zip-jacket', name: 'Black zip jacket', tab: 'tops', slot: 'coat', kind: 'jacket', len: 'hip', others: true, price: 120, sw: rs('#2f2a33', '#4f6a9e', '#6b6470') },
+    { id: 'striped-top-cardigan', name: 'Cardigan over a striped top', tab: 'tops', slot: 'coat', kind: 'cardigan', len: 'hip', others: true, price: 120, sw: rs('#f3ead8', '#c9b8d6', '#9cc1b6'), start: pat('cardigan', 'stripes', '#34466e') },
+    { id: 'green-swirl-kimono', name: 'Green swirl kimono', tab: 'tops', slot: 'coat', kind: 'cardigan', len: 'long', others: true, price: 130, sw: rs('#4f8a5c', '#5d3a5a', '#34466e'), start: pat('cardigan', 'floral', '#b5d4ca') },
+    { id: 'black-slim-jeans', name: 'Black slim jeans', tab: 'bottoms', slot: 'bottom', kind: 'jeans', others: true, price: 90, sw: rs('#2f2a33', '#55739a', '#6b6470') },
+    { id: 'black-canvas-sneakers', name: 'Black canvas sneakers', tab: 'shoes', slot: 'shoes', kind: 'sneakers', others: true, price: 80, sw: rs('#2f2a33', '#f7f3ec', '#b8434a') },
+    { id: 'kid-tee', name: 'Kid\'s tee', tab: 'tops', slot: 'top', kind: 'tee', young: true, price: 40, sw: rs('#7fa7a0', '#f3d38a', '#e46f8b', '#a8c4de') },
+    { id: 'kid-hoodie', name: 'Kid\'s hoodie', tab: 'tops', slot: 'top', kind: 'hoodie', young: true, price: 60, sw: rs('#c8a6d8', '#e46f6a', '#4f6a9e') },
+    { id: 'kid-button-shirt', name: 'Kid\'s button shirt', tab: 'tops', slot: 'top', kind: 'shirt', collar: 'shirt', young: 'm', price: 50, sw: rs('#a8c4de', '#f7f3ec', '#c9b48c') },
+    { id: 'kid-pj-top', name: 'Kid\'s pajama top', tab: 'tops', slot: 'top', kind: 'tee', sleeve: 'long', young: true, price: 40, sw: rs('#9cc1b6', '#f9c6d2', '#c9dcee'), start: pat('body', 'dots', '#fff6ea') },
+    { id: 'kid-jacket', name: 'Kid\'s jacket', tab: 'tops', slot: 'coat', kind: 'jacket', len: 'hip', young: true, price: 70, sw: rs('#e7b75f', '#4f8a5c', '#d2363c') },
+    { id: 'kid-jeans', name: 'Kid\'s jeans', tab: 'bottoms', slot: 'bottom', kind: 'jeans', young: true, price: 50, sw: [JEANS].concat(rs('#3b3236')) },
+    { id: 'kid-shorts', name: 'Kid\'s shorts', tab: 'bottoms', slot: 'bottom', kind: 'shorts', young: true, price: 40, sw: rs('#c9b48c', '#4f6a9e', '#e46f8b') },
+    { id: 'kid-pj-pants', name: 'Kid\'s pajama pants', tab: 'bottoms', slot: 'bottom', kind: 'joggers', young: true, price: 40, sw: rs('#9cc1b6', '#f9c6d2', '#c9dcee'), start: pat('joggers', 'dots', '#fff6ea') },
+    { id: 'kid-swim-trunks', name: 'Kid\'s swim trunks', tab: 'bottoms', slot: 'bottom', kind: 'shorts', young: 'm', price: 40, sw: rs('#4f8ac0', '#e46f6a', '#4f8a5c') },
+    { id: 'kid-dress', name: 'Kid\'s dress', tab: 'dresses', slot: 'dress', kind: 'mini', sleeve: 'short', young: 'w', price: 60, sw: rs('#f9b3c4', '#f3d38a', '#c8a6d8') },
+    { id: 'kid-swimsuit', name: 'Kid\'s swimsuit', tab: 'dresses', slot: 'dress', kind: 'mini', sleeve: 'none', len: 'mini', young: 'w', price: 50, sw: rs('#4f8ac0', '#e46f8b', '#f3d38a') },
+    { id: 'kid-sneakers', name: 'Kid\'s sneakers', tab: 'shoes', slot: 'shoes', kind: 'sneakers', young: true, price: 50, sw: rs('#f7f3ec', '#e46f6a', '#4f6a9e') },
+    { id: 'kid-boots', name: 'Kid\'s boots', tab: 'shoes', slot: 'shoes', kind: 'boots', young: true, price: 60, sw: [BOOT].concat(rs('#d2363c', '#3b3236')) }
+  ].forEach(function (d) { PIECES.push(d); BYID[d.id] = d; });
+  // a piece for this person: Sarah and Keegan never get the others' pieces; the young pieces only go on kids and teens (and a
+  // boy's or a girl's only on that body: young 'm' or 'w'; a nonbinary kid gets both)
+  SS.wearsPiece = function (G, who, d) {
+    if (d.others && (who === 'sarah' || who === 'keegan')) return false;
+    if (!d.young) return true;
+    if (who === 'sarah' || who === 'keegan') return false;
+    var L = SS.lookOf(G, who) || {}; if (L.age !== 'kid' && L.age !== 'teen') return false;
+    return d.young === true || L.gender === 'nonbinary' || (d.young === 'm') === (L.gender === 'man');
+  };
   SS.WEAR_SLOTS = ['hat', 'glasses', 'ears', 'clip', 'scarf', 'bag', 'top', 'coat', 'dress', 'bottom', 'shoes'];
   // the extras that stay drawn in code over a picture figure (spec 012, part D, step 12; Dec 7: glasses, sunglasses, gold hoops
   // and the gold claw clip are too small for PixelLab, so they never get pictures)
@@ -234,14 +272,17 @@
     pixie: 'PIXIE', shag: 'SHAG', 'sarah-curls': 'BOB BUN', wavybob: 'WAVY', sidepart: 'PART', curlytop: 'CURLY', twists: 'TWISTS', spacebuns: 'BUNS', halfup: 'HALF', topknot: 'KNOT', waves: 'WAVES', fade: 'FADE', headband: 'BAND' };
   var HAIR = SS.HAIRSTYLES = { pinned: 'PINNED UP', bob: 'LOOSE BOB', curls: 'LONG CURLS', pony: 'PONYTAIL', buzz: 'BUZZ CUT', crop: 'SHORT CROP', bald: 'BALD', straight: 'LONG STRAIGHT', afro: 'AFRO', braids: 'TWO BRAIDS', bun: 'HIGH BUN', locs: 'LOCS',
     pixie: 'PIXIE CUT', shag: 'SHAG', wavybob: 'WAVY BOB', sidepart: 'SIDE PART', curlytop: 'CURLY TOP', twists: 'TWISTS', spacebuns: 'SPACE BUNS', halfup: 'HALF UP', topknot: 'TOP KNOT', waves: 'LONG WAVES', fade: 'FADE', headband: 'CURLS AND BAND',
-    'messy-updo': 'MESSY UPDO', 'sarah-curls': 'CURLY BOB' };   // a ♥ style from Sarah's photos (bible, Clothing list 79): hers only, not one of the Creator's 24
+    'messy-updo': 'MESSY UPDO', 'sarah-curls': 'CURLY BOB',
+    // three from Keegan's photos for real people (Job 5, Dec 8): not among the Creator's 24, drawn in code on a close shape
+    'blonde-low-ponytail': 'LOW PONYTAIL', 'dark-wavy-shoulder': 'WAVY SHOULDER', 'dark-wavy-swept': 'WAVY SWEPT BACK' };
+  var PHOTO_HAIR = ['blonde-low-ponytail', 'dark-wavy-shoulder', 'dark-wavy-swept'];   // a ♥ style from Sarah's photos (bible, Clothing list 79): hers only, not one of the Creator's 24
   // the rest of the 24 hairstyles (spec 003 build order step 2) are drawn on the shape of one of the first twelve, then their own
   // details go on top (hairOver in draw): the fringe of a pixie, a shag's choppy ends, a side part, buns, a fade and so on
-  var HAIR_BASE = SS.HAIR_BASE = { pixie: 'crop', shag: 'bob', wavybob: 'bob', sidepart: 'straight', curlytop: 'crop', twists: 'locs', spacebuns: 'bob', halfup: 'straight', topknot: 'bun', waves: 'curls', fade: 'buzz', headband: 'curls', 'messy-updo': 'pinned', 'sarah-curls': 'pinned' };
+  var HAIR_BASE = SS.HAIR_BASE = { pixie: 'crop', shag: 'bob', wavybob: 'bob', sidepart: 'straight', curlytop: 'crop', twists: 'locs', spacebuns: 'bob', halfup: 'straight', topknot: 'bun', waves: 'curls', fade: 'buzz', headband: 'curls', 'messy-updo': 'pinned', 'sarah-curls': 'pinned', 'blonde-low-ponytail': 'pony', 'dark-wavy-shoulder': 'bob', 'dark-wavy-swept': 'crop' };
   SS.SHORT_HAIR = SHORT;
   // the Creator's hairstyles (spec 003, part B: half of the 24 to start) are the list Style uses; Sarah keeps her own four
   // sarah-curls: her own curly bob with a top bun from her first-test picture (studio PR #471), her day hair from Dec 7
-  var HAIR_OF = { sarah: ['sarah-curls', 'pinned', 'bob', 'curls', 'pony', 'messy-updo'], keegan: ['buzz', 'crop', 'bald'], made: Object.keys(HAIR).filter(function (h) { return h !== 'messy-updo' && h !== 'sarah-curls'; }) };
+  var HAIR_OF = { sarah: ['sarah-curls', 'pinned', 'bob', 'curls', 'pony', 'messy-updo'], keegan: ['buzz', 'crop', 'bald'], made: Object.keys(HAIR).filter(function (h) { return h !== 'messy-updo' && h !== 'sarah-curls' && PHOTO_HAIR.indexOf(h) < 0; }) };
   SS.MADE_HAIR = HAIR_OF.made;
   function hairOf(who) { return HAIR_OF[who] || HAIR_OF.made; }
   var GINGER = ['#f0b878', '#d9904f', '#b56a34', '#87471f'];
@@ -1132,6 +1173,7 @@
     var inLife = G.mode === 'life' && !G.styleGig, have = inLife ? owned(G) : [], now = SS.now();
     return PIECES.filter(function (d) {
       if (who === 'keegan' && SS.herOnly(d)) return false;   // Sarah's pieces only: never in Keegan's wardrobe (Keegan, Dec 7)
+      if (!SS.wearsPiece(G, who, d)) return false;   // Job 5: pieces for made and real people, kid pieces on kids
       if (tab === 'holiday') return !!d.holiday && (!inLife || have.indexOf(d.id) >= 0 || !SS.inSeason || SS.inSeason(d.holiday, now));
       if (d.only && d.only !== who && (who === 'sarah' || who === 'keegan')) return false;   // drawn for one body only (its art.json bodies): left out of the other's wardrobe (Keegan, Dec 6)
       return tab === 'ours' ? d.ours : d.tab === tab;

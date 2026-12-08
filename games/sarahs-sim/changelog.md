@@ -2,6 +2,32 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 8, 2026: pictures that were stuck on a name (Dev prompt Dec 7 people, Job 5)
+
+### What was built
+
+- **Stairs:** the top of every step on all four stair kinds is filled with the `stair-treads` wood picture, tinted by the stair's wood color. The risers, sides and ladder stay code.
+- **Garden plants:** every plant with stage pictures now grows through them: seed, sprout, growing, then its own grown picture. The shared stage pictures (`plant-seed`, `plant-sprout`, `plant-growing-short`, `plant-growing-tall`) are looked up through each plant's stage list. Three cases stay code, because there's no picture for them: the seed packet or pot card in the catalog, a thirsty plant drooping, and a plant resting under winter snow.
+- **The street:** the five houses, the street trees (leafy, and bare in winter), the lamp posts, the park benches, and the lot fences and rails now draw from their pictures. The houses were delivered as `home-<who>` and were always renamed to `street-<who>`, but they had never been switched on. The trees, lamps, benches and fences were never asked for at all. Black in their part maps counts as fixed, as drawn. Kept in code on top, as their notes ask: snow on the cornice, the string lights, the door wreath and lamp glow at night, the lamp-post glow, wreath and snow cap, the snow line on benches and fences, the falling leaves, and the blinking December bulbs on bare trees. House windows take the night color: lit, or dark for Priya's blackout.
+- **The "home" wall sign:** delivered as `home-sign`, which the street rule above wrongly renamed to `street-sign`. That rule now only touches house pictures, so the sign draws.
+- **The 13 clothes with their own part names** (caps, leopard sweater and the rest): Job 1's one-part rule already handles them. A piece whose picture has one paintable part takes the color of its main game part. The art check finds no mismatched part names.
+- **23 new wardrobe pieces** (`style.js`): both pajama sets as a separate top and pants, the black polo, light blue button shirt, black zip jacket, cardigan over a striped top, green swirl kimono, black slim jeans, black canvas sneakers, and the 12 kid pieces. Each has a slot, swatches and a code look borrowed from the nearest kind, so made people (still code until Job 7) can wear them. They're never offered to Sarah or Keegan, because the bible's Clothing list doesn't have them. The kid pieces only go on kids and teens: the dress and swimsuit on girls, the button shirt and swim trunks on boys, both on a nonbinary kid. The new red tartan top and pants sit in the Holiday tab beside Sarah's one-piece Christmas pajamas, which stay as they are.
+- **3 hairstyles from Keegan's photos** (`blonde-low-ponytail`, `dark-wavy-shoulder`, `dark-wavy-swept`): they now have game entries, drawn in code on the nearest shape (ponytail, bob, crop). They're kept out of the Creator's 24, for real people in Job 6. The handoff counted 4, but only these 3 had no entry.
+- **Sideburns at map size:** the front picture is empty on purpose (two pixels of hair shrink away). It counts as covered, like a beard's back.
+- **Oak and walnut floors** borrow the planks picture (a `file` field in the art list, the way the six papers borrow rose), in their own wood colors unless the room has a palette color. Art list entries only, no pixels changed.
+- **Checks:** the art check now knows shared stage pictures and the stair treads, treats black on street pictures as fixed, and skips pieces for others and kids when it checks Sarah's and Keegan's coverage. The wardrobe check counts the bible's 98 pieces apart from the 23 new ones, and fails if Sarah or Keegan is offered one of them.
+
+### Changes from the handoff
+
+- The pajama sets were drawn as a top and pants, but the bible's Christmas pajamas are one piece. So the new top and pants are separate pieces for made and real people. Sarah's own pajamas keep their one-piece picture.
+
+### Still stuck (art check)
+
+- Part maps that disagree with their pictures on a few pixels: `door-arched` (front), `digital-piano`, `round-chair`, `floor-mirror`, `garden-gnome`. These need a fix from the art thread, since pixels aren't changed here.
+- `plated-meal` is still 16 px wide against the code's 13 (Job 3's question to Keegan).
+- `man-body-sleeves` has no game body yet (Job 6).
+- Not ready: `monstera`, `snake-plant`, `stove`, `wall-clock`, `mugs`, `window-plants-shelf`, `cloud-mobile`, `hanging-plant`, `sun-catcher`, `fiddle-leaf-fig`, `big-fern`, `tea-cart`, `hedge` and `pothos-shelf` miss a view, state, prop or effect, so they stay code.
+
 ## Dec 8, 2026: the cats (Dev prompt Dec 7 people, Job 4; PR #479)
 
 ### What was built

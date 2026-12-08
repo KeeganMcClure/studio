@@ -25,7 +25,7 @@
     // batch 2, walls and floors (Dec 6): the seven papers in their own colors or her paint, the planks, check and tile floors
     // in any paint, the yard's lawn, stones, brick and deck, the wood door and the sash and seat windows (any frame color).
     // The other paper kinds (paint, stripes, floral, dots...), floors and doors have no pictures yet and stay code
-    'rose', 'sage', 'honey', 'cream', 'blue', 'lilac', 'nina', 'planks', 'check', 'tile',
+    'rose', 'sage', 'honey', 'cream', 'blue', 'lilac', 'nina', 'planks', 'oak', 'walnut', 'check', 'tile',
     'ground-lawn', 'ground-stones', 'ground-brick', 'ground-deck', 'door-wood', 'window-sash', 'window-seat'
   ];
   // The batches after the first art prompt (studio PRs #422, #424 and #428, switched on Dec 6): the title street, the Christmas
@@ -64,6 +64,13 @@
     'felt-ornaments', 'paper-star-lantern', 'snowflake-garland', 'pinecone-wreath'
   ]);
   (function () { var L = (window.SS_ART && window.SS_ART.list) || {}; Object.keys(L).forEach(function (id) { if ((L[id].kind === 'prop' && /^prop-/.test(id)) || L[id].kind === 'minigame') SS.ART_ON.push(id); }); })();
+  // Job 5 (Dec 8): pictures that were drawn but stuck on a name. The step tops of all four stair kinds (stair-treads), and every
+  // garden plant's stage pictures (the art list maps each stage to a shared picture; see stageMap). A packet card, a thirsty
+  // droop and a plant resting under snow stay code
+  SS.ART_ON.push('stair-treads', 'home-sign');
+  // the street (spec 008 C): the five houses (delivered as home-<who>, listed as street-<who>), the trees, lamps, benches and lot fences
+  SS.ART_ON = SS.ART_ON.concat(['street-priya', 'street-dot', 'street-sarah', 'street-mj', 'street-theo', 'street-tree', 'street-tree-bare', 'lamp-post', 'park-bench', 'lot-fence', 'lot-rail']);
+  (function () { var L = (window.SS_ART && window.SS_ART.list) || {}; Object.keys(L).forEach(function (id) { if (/^plant-/.test(id) && L[id].stages && typeof L[id].stages === 'object') { SS.ART_ON.push(id); Object.keys(L[id].stages).forEach(function (k) { if (SS.ART_ON.indexOf(L[id].stages[k]) < 0) SS.ART_ON.push(L[id].stages[k]); }); } }); })();
   // Job 1 (Dec 8, spec 012 part G): Sarah and Keegan switch on (map, Style, walks and poses), now that their picture heads
   // (studio PR #471) are in and the people coverage check passes: their bodies and heads, his beard, the plain underlayer, their
   // hairstyles, every clothing picture and every pose picture. Made people, neighbors and real people stay code (they never
@@ -71,13 +78,10 @@
   SS.ART_PEOPLE = ['body-sarah', 'body-keegan', 'head-sarah', 'head-keegan', 'beard-keegan', 'under-top', 'under-bottom',
     'sarah-curls', 'pinned', 'bob', 'curls', 'pony', 'messy-updo', 'buzz', 'crop'];
   (function () { var L = (window.SS_ART && window.SS_ART.list) || {}; Object.keys(L).forEach(function (id) { if (L[id].kind === 'cloth' || L[id].kind === 'pose') SS.ART_PEOPLE.push(id); }); })();
-  // Not yet: pictures with no wardrobe entry (Job 5 adds them). They can't be worn yet, so nothing draws in code because of them
-  SS.ART_PEOPLE_WAIT = ['christmas-pajama-top', 'christmas-pajama-pants', 'pink-floral-pajama-top', 'pink-floral-pajama-pants', 'black-polo', 'light-blue-button-shirt', 'black-zip-jacket',
-    'striped-top-cardigan', 'green-swirl-kimono', 'black-slim-jeans', 'black-canvas-sneakers', 'kid-tee', 'kid-hoodie', 'kid-jacket', 'kid-pj-top', 'kid-jeans', 'kid-shorts',
-    'kid-pj-pants', 'kid-boots', 'kid-button-shirt', 'kid-dress', 'kid-sneakers', 'kid-swim-trunks', 'kid-swimsuit'];
-  // the sage bucket hat's front part map is nearly all fixed (3 paintable pixels), so its colors can't show from the front:
+  // Held back: pictures that need a fix from the art thread (Job 5, Dec 8: the 24 pieces with no wardrobe entry now have one).
+  // The sage bucket hat's front part map is nearly all fixed (3 paintable pixels), so its colors can't show from the front:
   // back to the people art thread for a fixed part map (Dec 8)
-  SS.ART_PEOPLE_WAIT.push('sage-bucket-hat');
+  SS.ART_PEOPLE_WAIT = ['sage-bucket-hat'];
   SS.ART_PEOPLE = SS.ART_PEOPLE.filter(function (id) { return SS.ART_PEOPLE_WAIT.indexOf(id) < 0; });
   SS.ART_ON = SS.ART_ON.concat(SS.ART_PEOPLE);
   // ?art=+rose,planks adds those ids to the list, to look at one batch before it goes on
@@ -167,7 +171,10 @@
   // a prop that hides in some states, as the code hides it: the fridge's notes while its door is open
   var PROP_HIDE = { 'prop-fridge-notes': function (p) { return !!(p && p.open); } };
   // the state pictures an entry lists: its own states, or stage0 to stage<n-1> for one delivered with stages: n
-  function statesOf(e) { if (e.states) return e.states; if (!e.stages) return null; var out = []; for (var i = 0; i < e.stages; i++) out.push('stage' + i); return out; }
+  // a plant drawn from shared stage pictures ("stages": { "0": "plant-seed", "1": "plant-sprout", ..., "3": its own id }):
+  // each stage is another entry's one picture, the last its own
+  function stageMap(e) { return e && e.stages && typeof e.stages === 'object' ? e.stages : null; }
+  function statesOf(e) { if (e.states) return e.states; if (!e.stages || stageMap(e)) return null; var out = []; for (var i = 0; i < e.stages; i++) out.push('stage' + i); return out; }
   function stateRule(d) { if (d.plant) return STATE.plant; if (d.use && STATE[d.use]) return STATE[d.use]; return null; }
   // what a piece's own drawing reads from the placed piece (M.inst.lit, M.inst.work...): read from its code once, so a piece
   // that lights up or changes is never drawn from a still picture by mistake
@@ -270,10 +277,12 @@
     if (!d) return false;   // a picture delivered for a piece the catalog doesn't have yet
     var e = A.entry(d.id); if (!e || (e.kind !== 'piece' && e.kind !== 'plant')) return false;
     var views = turnViews(e), states = statesOf(e);
+    var SM = stageMap(e);
+    if (SM) { if (!Object.keys(SM).every(function (n) { return A.has(SM[n], 'one'); })) return false; }
     // a piece drawn only in stages (stages: n) has no plain picture: its first stage stands for it
-    if (!A.complete(d.id, e.stages ? views.map(function (v) { return v + '.stage0'; }) : views)) return false;
+    else if (!A.complete(d.id, e.stages ? views.map(function (v) { return v + '.stage0'; }) : views)) return false;
     if (canLight(d) && !e.litFx && !A.complete(d.id, views.map(function (v) { return v + '.lit'; }))) return false;
-    if (changes(d)) {
+    if (changes(d) && !SM) {
       if (!stateRule(d) || !states) return false;
       for (var i = 0; i < states.length; i++) if (!A.complete(d.id, views.map(function (v) { return v + '.' + states[i]; }))) return false;
     }
@@ -307,7 +316,8 @@
   }
   function snapOf(e) { return e && e.snap ? function (hex) { return StudioIso.ramp(hex).slice(0, 4); } : null; }
   SS.artPieceView = function (d, p, rot) {
-    var e = A.entry(d.id), tv = SS.artTurn(e, rot), view = tv.view, st = '';
+    var e = A.entry(d.id), tv = SS.artTurn(e, rot), view = tv.view, st = '', SM = stageMap(e);
+    if (SM && d.plant) { var sid = SM[SS.plantStage ? SS.plantStage(p) : 0] || d.id; return { view: 'one', base: 'one', flip: tv.flip, e: A.entry(sid) || e, id: sid }; }
     if (canLight(d) && p && p.lit && !e.litFx) st = '.lit';
     else if (changes(d)) { var rule = stateRule(d), sn = rule ? rule(p, d) : ''; st = sn ? '.' + sn : ''; }
     if (p && p.messy && A.has(d.id, view + '.messy')) st = '.messy';   // an unmade bed (together.js)
@@ -315,28 +325,31 @@
   };
   // the box the picture covers at the origin, so the piece's canvas is big enough (a picture may be a little bigger than the
   // code drawing: the check fails one more than 10% bigger)
-  SS.artPieceBox = function (d, p, rot, zl) { var v = SS.artPieceView(d, p, rot); return A.box(d.id, v.view, 0, -(zl || 0), v.flip); };
+  SS.artPieceBox = function (d, p, rot, zl) { var v = SS.artPieceView(d, p, rot); return A.box(v.id || d.id, v.view, 0, -(zl || 0), v.flip); };
   // draws the piece at the origin (its tile 0, 0 at height zl): picture, props, effects. Returns false to use code
   SS.artPiece = function (c, d, p, rot, zl, t, spotFree) {
     if (!SS.artPieceReady(d)) return false;
-    var v = SS.artPieceView(d, p, rot), e = v.e, pp = piecePatterns(d, p, e) || {};
-    if (!A.has(d.id, v.view)) return false;
+    // a growing plant from its stage pictures: only once planted and well (the seed packet card, a thirsty droop and a plant
+    // resting under snow have no pictures, so they stay code)
+    if (d.plant && stageMap(A.entry(d.id)) && (!p || p.g === undefined || (p.w !== undefined && p.w <= 0) || (SS.G && SS.G.W && SS.plantResting && SS.plantResting(SS.G.W, p)))) return false;
+    var v = SS.artPieceView(d, p, rot), e = v.e, pp = piecePatterns(d, p, e) || {}, pid = v.id || d.id;
+    if (!A.has(pid, v.view)) return false;
     var oy = -(zl || 0);
-    A.draw(c, d.id, v.view, 0, oy, { flip: v.flip, colors: pieceColors(d, p, e), patterns: pp.patterns, patternKey: pp.patternKey, snap: snapOf(e) });
+    A.draw(c, pid, v.view, 0, oy, { flip: v.flip, colors: pieceColors(d, p, e), patterns: pp.patterns, patternKey: pp.patternKey, snap: snapOf(e) });
     // props: their own pictures at the piece's prop points, only with the Props switch on (and not where something stacks)
     var placed = {};
     if (!p || p.props !== false) (e.props || []).forEach(function (q) {
       if (q.spot !== undefined && spotFree && !spotFree(q.spot)) return;
       if (PROP_HIDE[q.id] && PROP_HIDE[q.id](p)) return;
       var at = q.at && (q.at[v.base] || q.at.front); if (!at) return;
-      var an = A.anchor(d.id, v.view), dx = at[0] - an[0], dy = at[1] - an[1], pe = A.entry(q.id) || {};
+      var an = A.anchor(pid, v.view), dx = at[0] - an[0], dy = at[1] - an[1], pe = A.entry(q.id) || {};
       var pv = A.has(q.id, 'one') ? { view: 'one', flip: false } : SS.artTurn(pe, rot);
       A.draw(c, q.id, pv.view, v.flip ? -dx : dx, oy + dy, { flip: v.flip !== pv.flip, colors: pieceColors(d, p, pe) });
       placed[q.id] = { x: v.flip ? -dx : dx, y: oy + dy, flip: v.flip !== pv.flip, base: v.base };
     });
     // moving parts: code effects at the fx points
     ((e.fx && (e.fx[v.base] || e.fx.front)) || []).forEach(function (f) {
-      var an = A.anchor(d.id, v.view), dx = f.at[0] - an[0], dy = f.at[1] - an[1];
+      var an = A.anchor(pid, v.view), dx = f.at[0] - an[0], dy = f.at[1] - an[1];
       FX[f.kind](c, v.flip ? -dx : dx, oy + dy, t, p, d, v.flip, f);
     });
     var ov = overOf(d); if (ov && SS.Model) ov.fn(SS.Model(c, d, p, { x: 0, y: 0, z: zl || 0, rot: rot }, t), p, t || 0, d, c, placed);
@@ -789,5 +802,9 @@
     });
     return n;
   };
-  SS.artScene = function (c, id, x, y, flip) { if (!A.has(id, 'one')) return false; A.draw(c, id, 'one', x, y, { flip: flip }); return true; };
+  // a scene picture (a house, a street tree, a lamp, a bench, a lot fence) at its anchor; colors tints its named parts (glass,
+  // leaves). Black in their part maps has no name, so it stays as drawn, like fixed (the engine keeps any unnamed color)
+  SS.artScene = function (c, id, x, y, flip, colors) { if (!A.has(id, 'one')) return false; A.draw(c, id, 'one', x, y, { flip: flip, colors: colors || undefined }); return true; };
+  SS.artHas = function (id) { return A.has(id, 'one'); };
+  SS.artTop = function (id) { var an = A.anchor(id, 'one'); return an ? an[1] : 0; };
 })();

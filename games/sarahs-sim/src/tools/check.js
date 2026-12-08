@@ -1854,7 +1854,11 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       });
       // the whole clothing list (bible: 99 items, of which 79 is a hairstyle, so 98 pieces), pieces from their photos marked,
       // a real pattern to start, the extras slots
-      if (SS.CLOTHES.length !== 98) out.push('the wardrobe has ' + SS.CLOTHES.length + ' pieces, not 98');
+      // (the pieces drawn for made and real people, and the kid pieces, are on top of the list: Job 5, Dec 8)
+      const listed = SS.CLOTHES.filter(d => !d.others && !d.young);
+      if (listed.length !== 98) out.push('the wardrobe has ' + listed.length + ' pieces from the list, not 98');
+      if (SS.CLOTHES.length !== 121) out.push('the wardrobe has ' + SS.CLOTHES.length + ' pieces, not 98 and the 23 for made and real people');
+      if (SS.styleCards(G, 'sarah', 'tops').some(c => c.piece && (c.piece.others || c.piece.young)) || SS.styleCards(G, 'keegan', 'shoes').some(c => c.piece && (c.piece.others || c.piece.young))) out.push('Sarah or Keegan is offered a piece for made or real people');
       if (SS.CLOTHES.filter(d => d.ours).length !== 72) out.push('the pieces from their photos are ' + SS.CLOTHES.filter(d => d.ours).length + ', not the 72 hearts on the list');
       if (SS.HAIRSTYLES['messy-updo'] === undefined || SS.MADE_HAIR.indexOf('messy-updo') >= 0) out.push('the messy updo (list 79) is not Sarah\'s own hairstyle');
       G.save.style.sarah = { hair: 'pinned' }; SS.wear(G, 'sarah', 'leopard-sweater'); if (((SS.outfitOf(G, 'sarah').top.pats || {}).body || {}).p !== 'leopard') out.push('the leopard sweater does not start in leopard');

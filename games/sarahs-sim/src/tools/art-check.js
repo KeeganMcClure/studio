@@ -197,8 +197,9 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       const PIECE_PARTS = id => (SS.DEF[id] ? SS.DEF[id].parts.map(p => p[0]) : []);
       const exists = (id, e) => {
         switch (e.kind) {
-          case 'piece': case 'plant': return !!SS.DEF[id];
-          case 'texture': return SS.PAPER_KINDS.indexOf(id) >= 0 || !!(SS.PAPERS && SS.PAPERS[id]) || SS.FLOOR_KINDS.indexOf(id) >= 0 || /^ground-/.test(id);
+          // a plant's stage pictures shared by many plants (plant-seed, plant-sprout ...) are asked for through a plant's stages
+          case 'piece': case 'plant': return !!SS.DEF[id] || A.ids('plant').some(q => { const st = A.list[q].stages; return st && typeof st === 'object' && Object.values(st).indexOf(id) >= 0; });
+          case 'texture': return id === 'stair-treads' || SS.PAPER_KINDS.indexOf(id) >= 0 || !!(SS.PAPERS && SS.PAPERS[id]) || SS.FLOOR_KINDS.indexOf(id) >= 0 || /^ground-/.test(id);
           case 'cloth': return !!SS.clothById(id) || /^under-(top|bottom)$/.test(id);   // the plain underlayer is the game's own (pixart.js layersOf)
           case 'hair': return !!SS.HAIRSTYLES[id] || /^beard-/.test(id);
           case 'body': case 'head': return /^(body|head|beard)-/.test(id);
@@ -238,7 +239,8 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
             if (b[i + 3] > 127) { const h = '#' + [b[i], b[i + 1], b[i + 2]].map(n => n.toString(16).padStart(2, '0')).join(''); if (named.indexOf(h) < 0) odd.add(h); }
           }
           if (miss) out.list.push(id + ' ' + v + ': ' + miss + ' pixels where the part map and the picture disagree on transparency');
-          odd.forEach(h => out.list.push(id + ' ' + v + ': part map color ' + h + ' is not named in parts'));
+          // black on a street scene or prop is drawn as is, like fixed (the engine keeps any color it has no name for; Job 5)
+          odd.forEach(h => { if (h === '#000000' && (e.kind === 'scene' || e.kind === 'prop')) return; out.list.push(id + ' ' + v + ': part map color ' + h + ' is not named in parts'); });
         });
       });
       // recolor every converted piece
@@ -256,7 +258,9 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
           if (!A.has(id, v)) { out.people.push(id + ': no ' + v + ' picture'); return; }
           if (bp && !A.has('body-' + bp.slice(0, -1), size + '.' + view)) out.info.push(id + ': the ' + bp.slice(0, -1) + ' body has no ' + size + '.' + view + ' picture yet');
           // a beard's back view is empty on purpose: you don't see a beard from behind (Dec 7)
-          if (A.list[id].kind === 'hair' && /^beard-/.test(id) && /\.back(\.|$)/.test(v)) return;
+          // and sideburns at map size face front with nothing to show: two pixels of hair shrink away (Job 5, Dec 8), so they
+          // count as covered and draw nothing there
+          if (A.list[id].kind === 'hair' && /^beard-/.test(id) && (/\.back(\.|$)/.test(v) || (/^beard-sideburns/.test(id) && v === 'map.front'))) return;
           cols.forEach(cl => { const cv = A.paint(id, v, cl); if (!cv || !AC.box(cv)) out.people.push(id + ' ' + v + ': nothing drawn'); });
         })));
         if (!bodies.length) out.info.push(id + ': no body has pictures yet, so it is not stacked');
@@ -267,6 +271,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         if (!A.has('body-' + who, 'style.front')) return;
         SS.CLOTHES.forEach(d => {
           if (d.only && d.only !== who) return;
+          if (SS.wearsPiece && !SS.wearsPiece(SSG, who, d)) return;   // pieces for made and real people, kid pieces (Job 5)
           if (who === 'keegan' && SS.herOnly && SS.herOnly(d)) return;   // Sarah's pieces are never on Keegan (Keegan, Dec 7; #465)
           if (SS.CODE_EXTRAS.indexOf(d.slot) >= 0) return;   // glasses, sunglasses, hoops and the claw clip are code extras (step 12)
           // a piece held back on purpose (SS.ART_PEOPLE_WAIT: its picture needs a fix from the art thread) is noted, not a fault:
@@ -278,7 +283,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       // a cloth picture drawn for one body is a piece only that body wears (style.js, "only")
       A.ids('cloth').forEach(id => {
         const e = A.list[id], d = SS.clothById(id); if (!d || !e.bodies) return;
-        ['sarah', 'keegan'].forEach(who => { if (e.bodies.indexOf(who) < 0 && d.only !== (who === 'sarah' ? 'keegan' : 'sarah') && !(who === 'keegan' && SS.herOnly && SS.herOnly(d))) out.list.push(id + ': drawn without the ' + who + ' body, but the game lets ' + who + ' wear it'); });
+        ['sarah', 'keegan'].forEach(who => { if (e.bodies.indexOf(who) < 0 && (!SS.wearsPiece || SS.wearsPiece(SSG, who, d)) && d.only !== (who === 'sarah' ? 'keegan' : 'sarah') && !(who === 'keegan' && SS.herOnly && SS.herOnly(d))) out.list.push(id + ': drawn without the ' + who + ' body, but the game lets ' + who + ' wear it'); });
       });
       out.n = A.ids().length;
       // cooking goes over whole (spec 012): say what keeps it in code
