@@ -25775,5 +25775,1289 @@
       ]
     },
     "heads": {"map.front": {"sarah": {"head": [11, 1, 24, 16], "face": [11, 1, 24, 16]}, "keegan": {"head": [36, 4, 45, 14], "face": [36, 4, 45, 14]}}}
+  },
+  "louie-party-box": {
+    "kind": "cat",
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "anchor": {
+      "front": [
+        10,
+        19
+      ]
+    },
+    "who": "louie"
+  },
+  "louie-party-flop": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "anchor": {
+      "side": [
+        12,
+        16
+      ]
+    },
+    "who": "louie"
+  },
+  "louie-party-green-box": {
+    "kind": "cat",
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "anchor": {
+      "front": [
+        10,
+        19
+      ]
+    },
+    "who": "louie"
+  },
+  "louie-party-green-flop": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "anchor": {
+      "side": [
+        12,
+        16
+      ]
+    },
+    "who": "louie"
+  },
+  "louie-santa-box": {
+    "kind": "cat",
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "anchor": {
+      "front": [
+        10,
+        19
+      ]
+    },
+    "who": "louie"
+  },
+  "louie-santa-flop": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "anchor": {
+      "side": [
+        12,
+        16
+      ]
+    },
+    "who": "louie"
+  },
+  "ralph-bow-box": {
+    "kind": "cat",
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "anchor": {
+      "front": [
+        14,
+        20
+      ]
+    },
+    "who": "ralph"
+  },
+  "ralph-bow-curl": {
+    "kind": "cat",
+    "views": [
+      "top"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "anchor": {
+      "top": [
+        14,
+        22
+      ]
+    },
+    "who": "ralph"
+  },
+  "ralph-bow-flop": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "anchor": {
+      "side": [
+        11,
+        21
+      ]
+    },
+    "who": "ralph"
+  },
+  "ralph-party-box": {
+    "kind": "cat",
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "anchor": {
+      "front": [
+        14,
+        20
+      ]
+    },
+    "who": "ralph"
+  },
+  "ralph-party-flop": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "anchor": {
+      "side": [
+        11,
+        21
+      ]
+    },
+    "who": "ralph"
+  },
+  "ralph-party-pink-box": {
+    "kind": "cat",
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "anchor": {
+      "front": [
+        14,
+        20
+      ]
+    },
+    "who": "ralph"
+  },
+  "ralph-party-pink-flop": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "anchor": {
+      "side": [
+        11,
+        21
+      ]
+    },
+    "who": "ralph"
+  },
+  "ralph-santa-box": {
+    "kind": "cat",
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "anchor": {
+      "front": [
+        14,
+        20
+      ]
+    },
+    "who": "ralph"
+  },
+  "ralph-santa-flop": {
+    "kind": "cat",
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "anchor": {
+      "side": [
+        11,
+        21
+      ]
+    },
+    "who": "ralph"
+  },
+  "painting-cats": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        19
+      ]
+    },
+    "parts": {
+      "#ff0000": "frame",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "One of Sarah's own paintings (Ours tab). Frame part takes the frame color; the painting stays as drawn. Anchor puts the bottom center on the code drawing's bottom center."
+  },
+  "painting-sunset": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        19
+      ]
+    },
+    "parts": {
+      "#ff0000": "frame",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "One of Sarah's own paintings (Ours tab). Frame part takes the frame color; the painting stays as drawn. Anchor puts the bottom center on the code drawing's bottom center."
+  },
+  "painting-tulips": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        19
+      ]
+    },
+    "parts": {
+      "#ff0000": "frame",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "One of Sarah's own paintings (Ours tab). Frame part takes the frame color; the painting stays as drawn. Anchor puts the bottom center on the code drawing's bottom center."
+  },
+  "painting-rowhouse": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        19
+      ]
+    },
+    "parts": {
+      "#ff0000": "frame",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "One of Sarah's own paintings (Ours tab). Frame part takes the frame color; the painting stays as drawn. Anchor puts the bottom center on the code drawing's bottom center."
+  },
+  "painting-sea": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        19
+      ]
+    },
+    "parts": {
+      "#ff0000": "frame",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "One of Sarah's own paintings (Ours tab). Frame part takes the frame color; the painting stays as drawn. Anchor puts the bottom center on the code drawing's bottom center."
+  },
+  "painting-hearts": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        19
+      ]
+    },
+    "parts": {
+      "#ff0000": "frame",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "One of Sarah's own paintings (Ours tab). Frame part takes the frame color; the painting stays as drawn. Anchor puts the bottom center on the code drawing's bottom center."
+  },
+  "pressed-flowers": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        -2,
+        13
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "One of their seasonal crafts (Ours tab). No paintable part, like the code drawing. Anchor puts the bottom center on the code drawing's bottom center."
+  },
+  "shell-frame": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        -2,
+        10
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "One of their seasonal crafts (Ours tab). No paintable part, like the code drawing. Anchor puts the bottom center on the code drawing's bottom center."
+  },
+  "flower-crown": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        4,
+        0
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "One of their seasonal crafts (Ours tab). No paintable part, like the code drawing. Anchor puts the bottom center on the code drawing's bottom center."
+  },
+  "painted-eggs": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        4,
+        1
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "One of their seasonal crafts (Ours tab). No paintable part, like the code drawing. Anchor puts the bottom center on the code drawing's bottom center."
+  },
+  "paper-tulips": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        4,
+        6
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "One of their seasonal crafts (Ours tab). No paintable part, like the code drawing. Anchor puts the bottom center on the code drawing's bottom center."
+  },
+  "wind-chime": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        0,
+        14
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "One of their seasonal crafts (Ours tab). No paintable part, like the code drawing. Anchor puts the bottom center on the code drawing's bottom center."
+  },
+  "painted-pots": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        4,
+        3
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "One of their seasonal crafts (Ours tab). No paintable part, like the code drawing. Anchor puts the bottom center on the code drawing's bottom center."
+  },
+  "leaf-wreath": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        2,
+        13
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "One of their seasonal crafts (Ours tab). No paintable part, like the code drawing. Anchor puts the bottom center on the code drawing's bottom center."
+  },
+  "carved-pumpkin": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        4,
+        4
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "One of their seasonal crafts (Ours tab). No paintable part, like the code drawing. Anchor puts the bottom center on the code drawing's bottom center."
+  },
+  "acorn-bowl": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        4,
+        1
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "One of their seasonal crafts (Ours tab). No paintable part, like the code drawing. Anchor puts the bottom center on the code drawing's bottom center."
+  },
+  "leaf-garland": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        4,
+        7
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "One of their seasonal crafts (Ours tab). No paintable part, like the code drawing. Anchor puts the bottom center on the code drawing's bottom center."
+  },
+  "ribbon-1": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        -2,
+        13
+      ]
+    },
+    "parts": {
+      "#ff0000": "frame",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "Challenge ribbon (3 stars). The rosette is baked in this challenge's color (code RIB list); the frame takes the frame color. Anchor puts the bottom center on the code drawing's bottom center."
+  },
+  "ribbon-2": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        -2,
+        13
+      ]
+    },
+    "parts": {
+      "#ff0000": "frame",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "Challenge ribbon (3 stars). The rosette is baked in this challenge's color (code RIB list); the frame takes the frame color. Anchor puts the bottom center on the code drawing's bottom center."
+  },
+  "ribbon-3": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        -2,
+        13
+      ]
+    },
+    "parts": {
+      "#ff0000": "frame",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "Challenge ribbon (3 stars). The rosette is baked in this challenge's color (code RIB list); the frame takes the frame color. Anchor puts the bottom center on the code drawing's bottom center."
+  },
+  "ribbon-4": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        -2,
+        13
+      ]
+    },
+    "parts": {
+      "#ff0000": "frame",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "Challenge ribbon (3 stars). The rosette is baked in this challenge's color (code RIB list); the frame takes the frame color. Anchor puts the bottom center on the code drawing's bottom center."
+  },
+  "ribbon-5": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        -2,
+        13
+      ]
+    },
+    "parts": {
+      "#ff0000": "frame",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "Challenge ribbon (3 stars). The rosette is baked in this challenge's color (code RIB list); the frame takes the frame color. Anchor puts the bottom center on the code drawing's bottom center."
+  },
+  "ribbon-6": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        -2,
+        13
+      ]
+    },
+    "parts": {
+      "#ff0000": "frame",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "Challenge ribbon (3 stars). The rosette is baked in this challenge's color (code RIB list); the frame takes the frame color. Anchor puts the bottom center on the code drawing's bottom center."
+  },
+  "ribbon-7": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        -2,
+        13
+      ]
+    },
+    "parts": {
+      "#ff0000": "frame",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "Challenge ribbon (3 stars). The rosette is baked in this challenge's color (code RIB list); the frame takes the frame color. Anchor puts the bottom center on the code drawing's bottom center."
+  },
+  "ribbon-8": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        -2,
+        13
+      ]
+    },
+    "parts": {
+      "#ff0000": "frame",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "Challenge ribbon (3 stars). The rosette is baked in this challenge's color (code RIB list); the frame takes the frame color. Anchor puts the bottom center on the code drawing's bottom center."
+  },
+  "ribbon-9": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        -2,
+        13
+      ]
+    },
+    "parts": {
+      "#ff0000": "frame",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "Challenge ribbon (3 stars). The rosette is baked in this challenge's color (code RIB list); the frame takes the frame color. Anchor puts the bottom center on the code drawing's bottom center."
+  },
+  "ribbon-10": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        -2,
+        13
+      ]
+    },
+    "parts": {
+      "#ff0000": "frame",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "Challenge ribbon (3 stars). The rosette is baked in this challenge's color (code RIB list); the frame takes the frame color. Anchor puts the bottom center on the code drawing's bottom center."
+  },
+  "ribbon-11": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        -2,
+        13
+      ]
+    },
+    "parts": {
+      "#ff0000": "frame",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "Challenge ribbon (3 stars). The rosette is baked in this challenge's color (code RIB list); the frame takes the frame color. Anchor puts the bottom center on the code drawing's bottom center."
+  },
+  "ribbon-12": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        -2,
+        13
+      ]
+    },
+    "parts": {
+      "#ff0000": "frame",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "Challenge ribbon (3 stars). The rosette is baked in this challenge's color (code RIB list); the frame takes the frame color. Anchor puts the bottom center on the code drawing's bottom center."
+  },
+  "ribbon-13": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        -2,
+        13
+      ]
+    },
+    "parts": {
+      "#ff0000": "frame",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "Challenge ribbon (3 stars). The rosette is baked in this challenge's color (code RIB list); the frame takes the frame color. Anchor puts the bottom center on the code drawing's bottom center."
+  },
+  "ribbon-14": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        -2,
+        13
+      ]
+    },
+    "parts": {
+      "#ff0000": "frame",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "Challenge ribbon (3 stars). The rosette is baked in this challenge's color (code RIB list); the frame takes the frame color. Anchor puts the bottom center on the code drawing's bottom center."
+  },
+  "brass-microscope": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        4,
+        10
+      ]
+    },
+    "parts": {
+      "#ff0000": "brass",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "Curiosity cabinet set (Tym's story). Brass part takes the metal color. Anchor puts the bottom center on the code drawing's bottom center."
+  },
+  "lava-lamp": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        4,
+        15
+      ]
+    },
+    "parts": {
+      "#ff0000": "base",
+      "#00ff00": "lava",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "Jam den set. Base part = the metal base and cap, lava = the blobs and glass. moves glow: the Developer measures the glow spot on the picture."
+  },
+  "kitchen-clock": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        5,
+        16
+      ]
+    },
+    "parts": {
+      "#ff0000": "frame",
+      "#00ff00": "face",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "Kitchen set. Rim = frame, cream face = face. Drawn with no hands: moves tick, so the code draws the hands at the face center (Developer measures it)."
+  },
+  "prop-joint": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        2,
+        2
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "Prop picture for Wind down together (bible, Winding down; spec 006 part D): held or set on a table. Anchor = bottom center."
+  },
+  "prop-brownie-plate": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        3,
+        4
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "Prop picture for Wind down together (bible, Winding down; spec 006 part D): held or set on a table. Anchor = bottom center."
+  },
+  "prop-brownies": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        3,
+        5
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "Prop picture for Wind down together (bible, Winding down; spec 006 part D): held or set on a table. Anchor = bottom center."
+  },
+  "prop-bong": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        3,
+        12
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "Prop picture for Wind down together (bible, Winding down; spec 006 part D): held or set on a table. Anchor = bottom center."
+  },
+  "curio-cabinet": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        10,
+        52
+      ],
+      "back": [
+        10,
+        52
+      ]
+    },
+    "parts": {
+      "#ff0000": "wood",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "Curiosity cabinet set (Tym's story). Wood = the cabinet (drawn light grey). The jars, shell and crystals behind the glass are their own prop picture (prop-curio-specimens), seen from the front only, as in the code. Anchor puts the bottom center on the code drawing's bottom center.",
+    "props": [
+      {
+        "id": "prop-curio-specimens",
+        "at": {
+          "front": [
+            7,
+            45
+          ]
+        }
+      }
+    ]
+  },
+  "star-reading-table": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        12,
+        21
+      ],
+      "back": [
+        12,
+        21
+      ]
+    },
+    "parts": {
+      "#ff0000": "cloth",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "Curiosity cabinet set. Cloth = the starry tablecloth; gold stars and fringe fixed. The things on top are their own prop picture (prop-reading-things). The wood is hidden under the long cloth, so there is no wood part (see the Dec 8 Dev prompt).",
+    "props": [
+      {
+        "id": "prop-reading-things",
+        "at": {
+          "front": [
+            12,
+            8
+          ],
+          "back": [
+            12,
+            7
+          ]
+        }
+      }
+    ]
+  },
+  "toddler-bed": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        23,
+        17
+      ],
+      "back": [
+        23,
+        12
+      ]
+    },
+    "parts": {
+      "#ff0000": "wood",
+      "#00ff00": "quilt",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "Sleepover set. Wood = the light grey frame, quilt = the pale blue starry quilt; pillow, bunny and outlines fixed.",
+    "props": [
+      {
+        "id": "prop-plush-bunny",
+        "at": {
+          "front": [
+            24,
+            13
+          ],
+          "back": [
+            16,
+            17
+          ]
+        }
+      }
+    ]
+  },
+  "baby-swing": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        12,
+        25
+      ],
+      "back": [
+        12,
+        25
+      ]
+    },
+    "parts": {
+      "#ff0000": "frame",
+      "#00ff00": "seat",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "Little family set. Frame = the A-frame stand, seat = the padded seat. The star mobile is its own prop picture (prop-swing-stars). moves sway: the Developer adds the sway fx like the plants.",
+    "props": [
+      {
+        "id": "prop-swing-stars",
+        "at": {
+          "front": [
+            12,
+            10
+          ],
+          "back": [
+            12,
+            9
+          ]
+        }
+      }
+    ]
+  },
+  "picket-fence": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        7,
+        15
+      ],
+      "back": [
+        8,
+        16
+      ]
+    },
+    "parts": {
+      "#ff0000": "wood",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "Yard fence, one tile. Wood takes the fence color. Anchor puts the bottom center on the code drawing's bottom center."
+  },
+  "board-fence": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        8,
+        31
+      ],
+      "back": [
+        8,
+        31
+      ]
+    },
+    "parts": {
+      "#ff0000": "wood",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "Yard fence, one tile. Wood takes the fence color. Anchor puts the bottom center on the code drawing's bottom center."
+  },
+  "iron-railing": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        6,
+        18
+      ],
+      "back": [
+        6,
+        18
+      ]
+    },
+    "parts": {
+      "#ff0000": "iron",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "Yard railing, one tile. Iron takes the railing color."
+  },
+  "garden-gate": {
+    "kind": "piece",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        8,
+        23
+      ],
+      "back": [
+        8,
+        23
+      ]
+    },
+    "parts": {
+      "#ff0000": "wood",
+      "#00ff00": "latch",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "Yard gate, one tile. Wood and latch take their colors."
+  },
+  "moon-hanging": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        6,
+        36
+      ]
+    },
+    "parts": {
+      "#ff0000": "cloth",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "Curiosity cabinet set. Cloth = the navy hanging; the gold moon, stars, rod and fringe are fixed."
+  },
+  "party-streamers": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        -2,
+        0
+      ]
+    },
+    "parts": {
+      "#ff0000": "ribbon",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "New Year. Ribbon = the curly streamers (drawn light grey); the gold tassels are fixed."
+  },
+  "paper-bats": {
+    "kind": "piece",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        -2,
+        3
+      ]
+    },
+    "parts": {
+      "#ff0000": "paper",
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "Halloween. Paper = the bats (drawn light grey, painted dark by the default swatch)."
+  },
+  "prop-reading-things": {
+    "kind": "prop",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        6,
+        8
+      ],
+      "back": [
+        6,
+        5
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "Prop picture: the candle, plant and old book on the reading table (code M.props()). Anchor = bottom center."
+  },
+  "prop-swing-stars": {
+    "kind": "prop",
+    "views": [
+      "front",
+      "back"
+    ],
+    "anchor": {
+      "front": [
+        1,
+        2
+      ],
+      "back": [
+        1,
+        2
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "Prop picture: the little star mobile on the baby swing (code M.props()). Anchor = bottom center."
+  },
+  "prop-curio-specimens": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        3,
+        27
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-08",
+    "note": "Prop picture: the specimen jars, seashell and crystals inside the curio cabinet (code M.props(), front only). Anchor = bottom center."
   }
 }
