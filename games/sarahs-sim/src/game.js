@@ -929,6 +929,7 @@
     if (G.party && !G.menu) SS.drawPartyOver(G, W0, H, toScreen);   // party guests knocking and chatting (party.js)
     SS.drawViewControls(G, W0, G.mode === 'life' && (G.act || G.queue.length) ? 40 : 24, H - trayH - 16);
     SS.drawTray(G, W0, H);
+    SS.drawSearchCard(G, W0, H);   // the search card while she types (spec 014, part E; search.js)
     if (G.slideBack) slideBackAnim(now, H);
     if (G.bubble) SS.drawBubble2(G, W0, G.bubble);
     if (G.meters && G.mode === 'life') SS.drawMeters(G, G.bubble ? W0 - 92 : 4, G.bubble ? G.bubbleTop + 2 : 40, G.meters);   // beside the bubble, as in cooking-v1
@@ -1008,6 +1009,7 @@
       if (G.toastT) { if (now > G.toastT.until) G.toastT = null; else SS.drawToast(G, W0, H, G.toastT); }
       if (G.screen === 'home') { SS.guideTick(G, now); if (G.tip) SS.drawTip(G, W0, H, now); } else G.tip = null;   // first-time tips (guide.js)
       if (G.confirm) SS.drawConfirm(G, W0, H, G.confirm);
+      SS.searchSync(G);   // the search box follows its card, and goes with it (search.js)
       try { SS.snd.tick(G); } catch (e) {}   // music and sounds (spec 013; music.js): never in the way of the game
     }
     requestAnimationFrame(loop);

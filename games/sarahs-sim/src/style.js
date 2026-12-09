@@ -372,6 +372,24 @@
   SS.sleepTime = function (G) { return !!G && G.mode === 'life' && !G.gig && (!!G.sleeping || !!(G.look && G.look.name === 'late night')); };
   SS.outfitOf = function (G, who) { if ((who === 'sarah' || who === 'keegan') && G.menu && G.menu.kind === 'style' && G.menu.sleep && G.menu.who === who) return SS.sleepOutfitOf(G, who); if (who === 'guest' && G.styleGig) return G.styleGig.outfit; if (who === 'draft' && G.menu && G.menu.kind === 'creator') return G.menu.p.outfit; var S = G.save, o = S.style || (S.style = {}); return notHers(G, who, o[who] || (o[who] = fresh(who))); };
   function owned(G) { var S = G.save; if (!S.clothes) { S.clothes = []; ['sarah', 'keegan'].forEach(function (w) { var o = SS.outfitOf(G, w); SS.WEAR_SLOTS.forEach(function (k) { if (o[k] && S.clothes.indexOf(o[k].id) < 0) S.clothes.push(o[k].id); }); }); } return S.clothes; }
+  // one wardrobe card (the tray's, and search's results: spec 014, part E)
+  function drawStyleCard(G, it, sx, sy, idx, o) {
+    var m = G.menu, c = G.c, R = SS.R, txt = SS.txt, hit = SS.hit;
+    var worn = it.piece ? wearing(o, it.piece) : it.hair ? o.hair === it.hair : (o.shade || 0) === it.shade && m.who !== 'sarah';
+    R(sx, sy, 55, 28, worn ? '#fde3ea' : (m.focus && m.cur === idx ? P.blush : '#fbeedd')); R(sx, sy + 27, 55, 1, P.trayEdge);
+    icon(c, it, sx + 3, sy + 4, G, m.who);
+    if (worn) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx + 1, sy + 1, 53, 26); c.lineWidth = 1; }
+    if (m.focus && m.cur === idx) { c.strokeStyle = P.ink; c.strokeRect(sx + .5, sy + .5, 54, 27); }
+    if (it.piece) {
+      it.piece.sw.slice(0, 4).forEach(function (cc, k) { var pd = SS.artPieceIcon && SS.artPieceIcon(it.piece, m.who, k, G); R(sx + 33 + (k % 2) * 9, sy + 4 + Math.floor(k / 2) * 8, 7, 7, INK); R(sx + 34 + (k % 2) * 9, sy + 5 + Math.floor(k / 2) * 8, 5, 5, (pd && pd.dot) || cc[1]); });
+      if (it.piece.ours) SS.heart(worn ? sx + 33 : sx + 45, sy + 19, P.roseHi);
+      var pr = priceOf(G, it.piece); if (pr) { R(sx + 2, sy + 19, 22, 7, '#fff6ea'); c.fillStyle = '#ffd56b'; c.fillRect(sx + 3, sy + 20, 4, 4); txt(String(pr), sx + 9, sy + 20, P.ink, 4); }
+    } else txt(it.hair ? SHORT[it.hair] : String(it.shade + 1), sx + 41, sy + 11, P.ink, 4, 'center');
+    hit(G, sx, sy, 55, 28, function () { m.cur = idx; pickCard(G, it); }, { styleCard: it });
+    // a worn piece's colors, paint, patterns and print (part C): the brush chip on its card
+    if (worn && it.piece) { R(sx + 41, sy + 20, 13, 7, P.rose); R(sx + 41, sy + 26, 13, 1, P.roseSh); R(sx + 44, sy + 23, 6, 1, '#fff'); R(sx + 49, sy + 22, 2, 2, '#fff'); R(sx + 43, sy + 24, 2, 1, '#fff'); hit(G, sx + 37, sy + 13, 20, 17, function () { m.cur = idx; SS.editPiece(G, it.piece.slot); }); }   // below the swatch dots
+  }
+  SS.drawStyleCard = function (G, it, sx, sy, idx) { drawStyleCard(G, it, sx, sy, idx, SS.outfitOf(G, G.menu.who)); };
   function priceOf(G, d) { return !G.styleGig && G.mode === 'life' && owned(G).indexOf(d.id) < 0 ? d.price : 0; }
   function wearing(o, d) { var w = o[d.slot]; return !!(w && w.id === d.id); }
   // put a piece on (or take it off): a dress takes off the top and bottom, and a top or bottom takes off a dress
@@ -1398,34 +1416,28 @@
     if (m.edit) drawEdit(G, W, y);
     else {
     txt(G.mode === 'life' ? (G.save.coins || 0) + ' COINS' : PIECES.length + ' PIECES', W - 6, y + 7, P.soft, 6, 'right');
+    var found = SS.searchShown(G, m);
     TABS.forEach(function (tb, i) {
-      var tx = 4 + i * 29.2, on = tb === m.tab;
+      var tx = 4 + i * 29.2, on = tb === m.tab && !found;
       R(tx, y + 20, 27, 16, on ? P.rose : (tb === 'holiday' ? '#fdeccf' : '#fbeedd')); R(tx, y + 35, 27, 1, on ? P.roseSh : P.trayEdge); tabIcon(i, tx + 7, y + 23, on);
-      hit(G, tx - 1, y + 18, 29, 20, function () { m.tab = tb; m.page = 0; m.cur = 0; });
+      hit(G, tx - 1, y + 18, 29, 20, function () { m.tab = tb; m.page = 0; m.cur = 0; m.search = null; });   // a tab clears a search (spec 014, part E3)
     });
-    var list = SS.styleCards(G, m.who, m.tab), o = SS.outfitOf(G, m.who), pages = Math.max(1, Math.ceil(list.length / 8));
+    var list = found ? SS.styleSearch(G, m.who, found.q) : SS.styleCards(G, m.who, m.tab), o = SS.outfitOf(G, m.who), pages = Math.max(1, Math.ceil(list.length / 8));
     if (m.page >= pages) m.page = pages - 1;
-    txt(m.tab === 'hair' && m.who === 'sarah' ? 'HAIR: STYLES · ALWAYS GINGER' : TAB_NAMES[m.tab], 6, y + 41, P.ink, 6);
-    if (pages > 1) { txt((m.page + 1) + '/' + pages, W - 26, y + 41, P.soft, 6, 'center'); hit(G, W - 52, y + 37, 18, 12, function () { if (m.page > 0) m.page--; }); hit(G, W - 18, y + 37, 18, 12, function () { if (m.page < pages - 1) m.page++; }); txt('‹', W - 46, y + 40, P.ink, 7); txt('›', W - 12, y + 40, P.ink, 7); }
-    if (!list.length) { SS.vt(m.tab === 'holiday' ? 'Christmas clothes join with the rest of the wardrobe.' : 'More pieces come with the rest of the wardrobe.', 8, y + 56, P.soft, 12); }
+    if (found) SS.searchChip(G, 4, y + 37, W - 4 - 30 - (pages > 1 ? 56 : 0), found, list.length);
+    else txt(m.tab === 'hair' && m.who === 'sarah' ? 'HAIR: STYLES · ALWAYS GINGER' : TAB_NAMES[m.tab], 6, y + 41, P.ink, 6);
+    // the page arrows sit left of the search button (spec 014, part E1)
+    if (pages > 1) { txt((m.page + 1) + '/' + pages, W - 52, y + 41, P.soft, 6, 'center'); hit(G, W - 78, y + 37, 18, 12, function () { if (m.page > 0) m.page--; }); hit(G, W - 44, y + 37, 16, 12, function () { if (m.page < pages - 1) m.page++; }); txt('‹', W - 72, y + 40, P.ink, 7); txt('›', W - 38, y + 40, P.ink, 7); }
+    SS.searchButton(G, W - 27, y + 36);
+    if (found && !list.length) SS.vt('Nothing matches. Try another word.', 8, y + 56, P.soft, 12);
+    else if (!list.length) { SS.vt(m.tab === 'holiday' ? 'Christmas clothes join with the rest of the wardrobe.' : 'More pieces come with the rest of the wardrobe.', 8, y + 56, P.soft, 12); }
     list.slice(m.page * 8, m.page * 8 + 8).forEach(function (it, j) {
-      var colI = j % 4, row = Math.floor(j / 4), sx = 5 + colI * 58, sy = y + 50 + row * 30, idx = m.page * 8 + j;
-      var worn = it.piece ? wearing(o, it.piece) : it.hair ? o.hair === it.hair : (o.shade || 0) === it.shade && m.who !== 'sarah';
-      R(sx, sy, 55, 28, worn ? '#fde3ea' : (m.focus && m.cur === idx ? P.blush : '#fbeedd')); R(sx, sy + 27, 55, 1, P.trayEdge);
-      icon(c, it, sx + 3, sy + 4, G, m.who);
-      if (worn) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx + 1, sy + 1, 53, 26); c.lineWidth = 1; }
-      if (m.focus && m.cur === idx) { c.strokeStyle = P.ink; c.strokeRect(sx + .5, sy + .5, 54, 27); }
-      if (it.piece) {
-        it.piece.sw.slice(0, 4).forEach(function (cc, k) { var pd = SS.artPieceIcon && SS.artPieceIcon(it.piece, m.who, k, G); R(sx + 33 + (k % 2) * 9, sy + 4 + Math.floor(k / 2) * 8, 7, 7, INK); R(sx + 34 + (k % 2) * 9, sy + 5 + Math.floor(k / 2) * 8, 5, 5, (pd && pd.dot) || cc[1]); });
-        if (it.piece.ours) SS.heart(worn ? sx + 33 : sx + 45, sy + 19, P.roseHi);
-        var pr = priceOf(G, it.piece); if (pr) { R(sx + 2, sy + 19, 22, 7, '#fff6ea'); c.fillStyle = '#ffd56b'; c.fillRect(sx + 3, sy + 20, 4, 4); txt(String(pr), sx + 9, sy + 20, P.ink, 4); }
-      } else txt(it.hair ? SHORT[it.hair] : String(it.shade + 1), sx + 41, sy + 11, P.ink, 4, 'center');
-      hit(G, sx, sy, 55, 28, function () { m.cur = idx; pickCard(G, it); }, { styleCard: it });
-      // a worn piece's colors, paint, patterns and print (part C): the brush chip on its card
-      if (worn && it.piece) { R(sx + 41, sy + 20, 13, 7, P.rose); R(sx + 41, sy + 26, 13, 1, P.roseSh); R(sx + 44, sy + 23, 6, 1, '#fff'); R(sx + 49, sy + 22, 2, 2, '#fff'); R(sx + 43, sy + 24, 2, 1, '#fff'); hit(G, sx + 37, sy + 13, 20, 17, function () { m.cur = idx; SS.editPiece(G, it.piece.slot); }); }   // below the swatch dots
+      var colI = j % 4, row = Math.floor(j / 4);
+      drawStyleCard(G, it, 5 + colI * 58, y + 50 + row * 30, m.page * 8 + j, o);
     });
     }
     SS.drawStyleDrag(G);
+    SS.drawSearchCard(G, W, H);   // the search card while she types (spec 014, part E; search.js)
     if (m.list) drawNameList(G, W, cy + 17);
     if (m.favs) drawOutfitFavs(G, W, H);
     if (m.shot) SS.drawShot(G, W, H, m.shot, function () { m.shot = null; });

@@ -4065,6 +4065,100 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('no handheld (spec 014): ' + walked + ' screens, cards, menus and minigames back to the home by touch alone, pinch settles at 1x, 2x or 3x, the Guide names no buttons', bad);
   }
 
+  // ---------- 6av. search (spec 014, part E; mockups/search-v2.png) ----------
+  {
+    const bad = [];
+    const ctx = await browser.newContext({ viewport: { width: 430, height: 932 }, hasTouch: true });
+    await ctx.addInitScript(() => {
+      localStorage.setItem('ss.gift', '1'); window.SS_CHECK_NOTIPS = true;
+      const s = () => { document.documentElement.style.setProperty('--safe-top', '59px'); document.documentElement.style.setProperty('--safe-bottom', '34px'); };
+      if (document.documentElement) s(); else document.addEventListener('readystatechange', s);
+    });
+    const page = await ctx.newPage(), errors = [];
+    page.on('pageerror', e => errors.push('page error: ' + e.message));
+    await page.goto(url + withArt()); await page.waitForFunction(() => window.SSG && document.getElementById('cv').width > 0);
+    await page.evaluate(() => { const G = SSG; G.confirm = null; G.openMode('sandbox'); SS.setClock(14, 0); G.tray.open = true; G.tray.tab = 'seating'; });
+    await page.waitForTimeout(150);
+    // tap a spot the game drew, by its tip, with a finger
+    const tapTip = async tip => {
+      const q = await page.evaluate(t => { const h = SSG.hits.filter(h => h.tip === t).pop(); return h && [h.x + h.w / 2, h.y + h.h / 2]; }, tip);
+      if (!q) return false;
+      const bb = await page.locator('#cv').boundingBox(), k = bb.width / 240; await page.touchscreen.tap(bb.x + q[0] * k, bb.y + q[1] * k); await page.waitForTimeout(250); return true;
+    };
+    const st = () => page.evaluate(() => { const h = SS.searchHolder(SSG), s = h && h.search; return { s: s && { q: s.q, typing: s.typing }, focus: document.activeElement && document.activeElement.id, n: (SS.searchResults(SSG) || []).length }; });
+    const search = async (word, why) => {
+      if (!(await tapTip('search'))) { bad.push(why + ': no search button'); return false; }
+      const a = await st(); if (!a.s || !a.s.typing) { bad.push(why + ': the button did not open the card'); return false; }
+      if (a.focus !== 'ssSearch') bad.push(why + ': the text box did not take the keyboard');
+      await page.keyboard.type(word); await page.waitForTimeout(150);
+      const b = await st(); if (!b.s || b.s.q !== word) bad.push(why + ': typing did not reach the search (' + JSON.stringify(b.s) + ')');
+      return true;
+    };
+    // Home: "lamp" finds every lamp across the tabs, as she types
+    if (await search('lamp', 'Home')) {
+      const r = await page.evaluate(() => {
+        const G = SSG, got = SS.searchResults(G).map(it => it.id), want = [];
+        SS.catalogTabs(G).filter(t => t !== 'recent' && t !== 'stored').forEach(t => G.catalogList(t).items.forEach(it => { if (it.def && (it.def.use === 'lamp' || /\blamp/i.test(it.def.name)) && want.indexOf(it.id) < 0) want.push(it.id); }));
+        const tabs = []; got.forEach(id => { const t = SS.DEF[id].tab; if (tabs.indexOf(t) < 0) tabs.push(t); });
+        // the card, in phone points: above a 336 px keyboard at 430 x 932
+        const cr = SS.searchCardRect(G), bb = G.c.canvas.getBoundingClientRect(), k = bb.width / 240, box = document.getElementById('ssSearch').getBoundingClientRect();
+        return { missing: want.filter(id => got.indexOf(id) < 0), n: got.length, want: want.length, tabs, bottom: bb.top + (cr.y + cr.h) * k, boxBottom: box.bottom, boxShown: box.width > 0 };
+      });
+      if (r.missing.length) bad.push('Home "lamp" missed ' + r.missing.join(', '));
+      if (r.tabs.length < 2) bad.push('Home "lamp" found lamps in only ' + r.tabs.join(', ') + ' (want every tab)');
+      if (!(r.bottom <= 932 - 336)) bad.push('the results card ends at ' + Math.round(r.bottom) + ' px, under a 336 px keyboard (596)');
+      if (!r.boxShown || r.boxBottom > 932 - 336) bad.push('the text box is hidden or under the keyboard');
+      // the keyboard's search key: every match in the tray, under the chip, no tab lit
+      await page.keyboard.press('Enter'); await page.waitForTimeout(450);
+      const t = await page.evaluate(() => { const G = SSG, s = G.tray.search; return { typing: s && s.typing, q: s && s.q, chip: SSG.hits.some(h => h.tip === 'search-clear'), focus: document.activeElement && document.activeElement.id, box: document.getElementById('ssSearch').style.display }; });
+      if (!t.q || t.typing !== false || !t.chip) bad.push('the search key did not put the matches in the tray: ' + JSON.stringify(t));
+      if (t.focus === 'ssSearch' || t.box !== 'none') bad.push('the keyboard stayed up after the search key');
+      const shown = await page.evaluate(() => SSG.hits.filter(h => h.card).length);
+      if (shown !== Math.min(8, r.n)) bad.push('the tray shows ' + shown + ' matches, not ' + Math.min(8, r.n));
+      // × clears it
+      await tapTip('search-clear');
+      if ((await st()).s) bad.push('× did not clear the search');
+    }
+    // "christmas" finds the holiday pieces; a tap outside the card puts them in the tray; a tab clears them
+    if (await search('christmas', 'Christmas')) {
+      const r = await page.evaluate(() => { const G = SSG, got = SS.searchResults(G).map(it => it.id), want = [];
+        SS.catalogTabs(G).filter(t => t !== 'recent' && t !== 'stored').forEach(t => G.catalogList(t).items.forEach(it => { if (it.def && it.def.holiday === 'christmas' && want.indexOf(it.id) < 0) want.push(it.id); }));
+        return { missing: want.filter(id => got.indexOf(id) < 0), want: want.length }; });
+      if (!r.want) bad.push('no Christmas pieces to find'); if (r.missing.length) bad.push('"christmas" missed ' + r.missing.join(', '));
+      await tapTip('search-outside');
+      const a = await st(); if (!a.s || a.s.typing !== false) bad.push('a tap outside the card did not show the matches in the tray');
+      await tapTip('tab:lights');
+      const b = await page.evaluate(() => ({ s: SSG.tray.search, tab: SSG.tray.tab }));
+      if (b.s || b.tab !== 'lights') bad.push('a tab did not clear the search');
+    }
+    // two words must both match; nothing is saved; picking a piece (leaving the tray) clears it
+    await page.evaluate(() => { const G = SSG; SS.searchOpen(G); SS.searchType(G, 'floor lamp'); });
+    const two = await page.evaluate(() => { const G = SSG, ids = q => { SS.searchType(G, q); return SS.searchResults(G).map(it => it.id); }, both = ids('floor lamp'), a = ids('floor'), b = ids('lamp'); SS.searchType(G, 'floor lamp');
+      return { n: both.length, lamps: b.length, odd: both.filter(id => a.indexOf(id) < 0 || b.indexOf(id) < 0) }; });
+    if (!two.n || two.n >= two.lamps || two.odd.length) bad.push('"floor lamp" should find only pieces both words match: ' + JSON.stringify(two));
+    const leave = await page.evaluate(() => { const G = SSG; SS.searchFinish(G); G.select(G.W.pieces[0]); return new Promise(r => setTimeout(() => { G.deselect(); r({ s: G.tray.search, saved: JSON.stringify(G.save).indexOf('floor lamp') >= 0 }); }, 200)); });
+    if (leave.s) bad.push('leaving the tray kept the search'); if (leave.saved) bad.push('the search went into the save');
+    // the yard searches the yard catalog only
+    const yard = await page.evaluate(() => { const G = SSG; G.tray.search = null; SS.enterYard(G); G.tray.open = true; G.sel = null; return new Promise(r => setTimeout(() => { SS.searchOpen(G); SS.searchType(G, 'pot');
+      const got = SS.searchResults(G) || []; r({ n: got.length, house: got.filter(it => it.def && SS.YARD_TABS.indexOf(it.def.tab) < 0).map(it => it.id), pots: got.filter(it => it.def && it.def.tab === 'ypots').length }); }, 200)); });
+    if (!yard.n || !yard.pots) bad.push('the yard "pot" search found no pots'); if (yard.house.length) bad.push('the yard search found house pieces: ' + yard.house.join(', '));
+    // Style finds clothes by name, for whoever she's dressing, and never Sarah's clothes for Keegan
+    await page.evaluate(() => { const G = SSG; SS.searchClear(G); SS.leaveYard ? SS.leaveYard(G) : null; G.menu = null; SS.openStyle(G, 'sarah'); });
+    await page.waitForTimeout(200);
+    if (await search('jeans', 'Style')) {
+      const r = await page.evaluate(() => { const G = SSG, got = SS.searchResults(G); return { n: got.length, ok: got.every(it => it.piece && /jeans/i.test(it.piece.name + ' ' + SS.styleHay(it))) }; });
+      if (!r.n || !r.ok) bad.push('Style "jeans" found ' + r.n + (r.ok ? '' : ', some not jeans'));
+      await tapTip('search-cancel'); if ((await st()).s) bad.push('the card\'s × did not cancel the Style search');
+    }
+    const named = await page.evaluate(() => { const G = SSG, p = SS.styleCards(G, 'sarah', 'tops')[0].piece; SS.searchOpen(G); SS.searchType(G, p.name); const got = SS.searchResults(G).map(it => it.piece && it.piece.id); SS.searchClear(G); return got.indexOf(p.id) >= 0 ? '' : p.name; });
+    if (named) bad.push('Style did not find "' + named + '" by its name');
+    const her = await page.evaluate(() => { const G = SSG; G.menu = null; SS.openStyle(G, 'keegan'); const out = []; ['dress', 'skirt', 'heels', 'a', 'e'].forEach(q => { SS.searchOpen(G); SS.searchType(G, q); (SS.searchResults(G) || []).forEach(it => { if (it.piece && SS.herOnly(it.piece)) out.push(it.piece.id); }); SS.searchClear(G); }); G.menu = null; return out; });
+    if (her.length) bad.push('Keegan\'s search found Sarah\'s clothes: ' + her.join(', '));
+    errors.forEach(e => bad.push(e));
+    await ctx.close();
+    report('search (spec 014, part E): "lamp" finds every lamp across the tabs, "christmas" the holiday pieces, Style clothes by name, the card above a 336 px keyboard at 430 x 932, × and tabs clear it', bad);
+  }
+
   // ---------- 7. test saves ----------
   {
     const dir = path.join(__dirname, '..', 'test-saves'), bad = [];
