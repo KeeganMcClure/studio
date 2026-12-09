@@ -165,7 +165,7 @@
         R(sx, sy, 55, 26, on ? '#fde3ea' : (m.focus && m.cur === idx ? P.blush : '#fbeedd')); R(sx, sy + 25, 55, 1, P.trayEdge);
         c.save(); c.beginPath(); c.rect(sx + 1, sy + 1, 53, 24); c.clip();
         crop(G, m, L.key, sh, sx + 2, sy + 1, 30, 24); c.restore();
-        txt(L.names ? L.names[L.shapes.indexOf(sh)] : SS.SHORT_HAIR[sh], sx + 43, sy + 10, P.ink, 4, 'center');
+        txt(L.names ? L.names[L.shapes.indexOf(sh)] : SS.SHORT_HAIR[sh], sx + 43, sy + 10, P.ink, 4, 'center', 22);   // between the face and the card's edge (sweep F 90)
         if (on) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx + 1, sy + 1, 53, 24); c.lineWidth = 1; }
         if (m.focus && m.cur === idx) { c.strokeStyle = P.ink; c.strokeRect(sx + .5, sy + .5, 54, 25); }
         hit(G, sx, sy, 55, 26, function () { m.cur = idx; SS.creatorSet(G, L.key, sh); });

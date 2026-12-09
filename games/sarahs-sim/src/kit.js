@@ -24,16 +24,33 @@ var SS = window.SS = window.SS || {};
   // Bigger text (spec 001, part G): every word about a third bigger. Labels grow but keep close to their old width, so the
   // approved layouts still hold; body text in VT323 grows fully, and the cards that wrap it make room (SS.lh)
   // fit: in Bigger text, keep a label to its usual width (taller letters only), for boxes sized to the words (the top bar)
+  // fit as a number: never wider than that many pixels, at either size (squeezed a little rather than run past a card's edge;
+  // post-switch sweep F 90, Dec 9)
   var txt = SS.txt = function (s, x, y, col, size, align, fit) {
-    size = size || 8;
-    if (SS.BIG) { c.font = size + 'px "Press Start 2P", monospace'; var w0 = c.measureText(s).width, big = Math.round(size * 1.33); c.font = big + 'px "Press Start 2P", monospace'; c.fillStyle = col; c.textAlign = align || 'left'; c.textBaseline = 'top'; c.fillText(s, Math.round(x), Math.round(y - (big - size) / 2), fit ? w0 + 1 : w0 * 1.12 + 1); return; }
-    c.font = size + 'px "Press Start 2P", monospace'; c.fillStyle = col; c.textAlign = align || 'left'; c.textBaseline = 'top'; c.fillText(s, Math.round(x), Math.round(y));
+    size = size || 8; var mw = typeof fit === 'number' ? fit : null;
+    if (SS.BIG) { c.font = size + 'px "Press Start 2P", monospace'; var w0 = c.measureText(s).width, big = Math.round(size * 1.33); c.font = big + 'px "Press Start 2P", monospace'; c.fillStyle = col; c.textAlign = align || 'left'; c.textBaseline = 'top'; var m0 = fit ? w0 + 1 : w0 * 1.12 + 1; c.fillText(s, Math.round(x), Math.round(y - (big - size) / 2), mw ? Math.min(mw, m0) : m0); return; }
+    c.font = size + 'px "Press Start 2P", monospace'; c.fillStyle = col; c.textAlign = align || 'left'; c.textBaseline = 'top'; if (mw && c.measureText(s).width > mw) c.fillText(s, Math.round(x), Math.round(y), mw); else c.fillText(s, Math.round(x), Math.round(y));
   };
   SS.lh = function (n) { return SS.BIG ? Math.round(n * 1.33) : n; };
   SS.tw = function (s, size) { c.font = (size || 8) + 'px "Press Start 2P", monospace'; return Math.ceil(c.measureText(s).width); };
   // body text in VT323, for anything read for meaning (studio-bible/ui.md, Readable text)
   var vt = SS.vt = function (s, x, y, col, size, align) { c.font = Math.round((size || 12) * (SS.BIG ? 1.33 : 1)) + 'px "VT323", monospace'; c.fillStyle = col; c.textAlign = align || 'left'; c.textBaseline = 'top'; c.fillText(s, Math.round(x), Math.round(y)); };
   SS.vtw = function (s, size) { c.font = Math.round((size || 12) * (SS.BIG ? 1.33 : 1)) + 'px "VT323", monospace'; return Math.ceil(c.measureText(s).width); };
+  // body text kept inside maxw, for lines that fit at the usual size but run past their card in Bigger text: a size smaller
+  // at a time (never under 8), then squeezed only if it still doesn't fit (post-switch sweep F 90, Dec 9). Where it fits, it
+  // draws exactly as SS.vt
+  SS.vtFit = function (s, x, y, col, size, maxw, align) {
+    size = size || 12; var sz = size; while (sz > 8 && SS.vtw(s, sz) > maxw) sz--;
+    var y2 = y + Math.round((size - sz) * (SS.BIG ? 1.33 : 1) / 2);
+    if (SS.vtw(s, sz) <= maxw) { vt(s, x, y2, col, sz, align); return; }
+    c.font = Math.round(sz * (SS.BIG ? 1.33 : 1)) + 'px "VT323", monospace'; c.fillStyle = col; c.textAlign = align || 'left'; c.textBaseline = 'top'; c.fillText(s, Math.round(x), Math.round(y2), maxw);
+  };
+  // a row of chips (a gig's likes): each as wide as its words, shrunk evenly when the row would run past maxw
+  SS.chipWidths = function (labels, size, pad, gap, maxw) {
+    var ws = labels.map(function (l) { return SS.vtw(l, size) + pad; }), sum = ws.reduce(function (a, b) { return a + b; }, 0) + gap * (labels.length - 1);
+    if (sum <= maxw) return ws;
+    var k = (maxw - gap * (labels.length - 1)) / (sum - gap * (labels.length - 1)); return ws.map(function (w) { return Math.floor(w * k); });
+  };
   var heart = SS.heart = function (x, y, col, s) { s = s || 1; [[1, 0, 2], [4, 0, 2], [0, 1, 7], [0, 2, 7], [1, 3, 5], [2, 4, 3], [3, 5, 1]].forEach(function (r) { R(x + r[0] * s, y + r[1] * s, r[2] * s, s, col); }); };
   SS.rnd = function (i) { var x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 

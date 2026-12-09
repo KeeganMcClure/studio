@@ -123,7 +123,7 @@
         else { if (G.build.on) SS.leaveBuild(G); SS.openStyle(G, 'sarah'); }
       });
     });
-    if (right) txt(right, G.W0 - 6, y + 7, P.soft, 6, 'right');
+    if (right) txt(right, G.W0 - 6, y + 7, P.soft, 6, 'right', true);   // its usual width in Bigger text, clear of the Build tab (post-switch sweep F 90)
   }
   SS.drawTray = function (G, W, H) {
     var c = G.c, st = G.trayState(), h = SS.TRAY_H[st], y = H - h;

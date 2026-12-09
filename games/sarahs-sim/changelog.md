@@ -2,6 +2,67 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 9, 2026: The after-switch-over bug sweep, first pass (Dev prompt Dec 8, post-switch sweep)
+
+### How it was run
+
+- On `main` with spec 014 (no handheld), portraits, the last poses and finish-art all merged.
+- Everything by touch, in a browser set to her iPhone 15 Pro Max (430 × 932, ratio 3, 59/34 safe areas), then 375 × 667, 390 × 844 and 320 × 480, with Bigger text off and on.
+- New test scripts drove what the checks didn't already cover: interrupts, closing partway, pop-ups over other screens, fast taps, near taps, Bigger text on every screen, away and back, speed and save sizes.
+
+### Fails, and their fixes
+
+- **B 29, a knock over a busy screen.** A knock could come while she was holding a piece, copying colors, moving a group, using a favorite, hunting for the charger, in an action bubble or in the yard. Its bubble covered the banner's CANCEL.
+  - Fix: the knock now waits until she's done, then comes as usual (`visitors.js`).
+- **F 89, taps just beside a cat or a person.** A tap had to land within 1 or 2 game pixels. A tap a little beside a cat picked the sofa behind it, or walked Sarah to the floor.
+  - Fix: a person or a cat now has about 4 game pixels (7 points) more tap room all round, ahead of the piece behind them. A tap that lands on nothing within about 3 game pixels (5 points) of a piece picks that piece (`scene.js`, `game.js`).
+  - A piece drawn in front of them still wins, as she'd expect. A tap on the open floor next to furniture still walks her there (a wider reach for furniture picked the chair instead, so it's kept small).
+- **F 90, Bigger text running past its card.**
+  - The gig offer: the likes' chips ran into each other, "More if they love it" ran into the pay, and "Pieces are lent free…" ran off both edges.
+  - The gig banner: the ask ran past it, and the likes overlapped.
+  - The gig result's lines and hint, the challenge board's card titles ("First apartment", "Cat café corner"), its banner and its result line.
+  - The tray: TAP TO WALK touched the Build tab.
+  - The Creator's face shape names: DIAMOND ran over its card's edge, even with Bigger text off.
+  - Fix: these lines now step down a size, or squeeze a little, only when they'd run past their card (new `SS.vtFit` and `SS.chipWidths` in `kit.js`). With normal text nothing changes, except DIAMOND.
+- **G 97, a month away.** The backup reminder used the phone's real date, so `?date=` a month on didn't bring it, and it couldn't be tested.
+  - Fix: it now follows the game's clock, which is the phone's own clock in the build Sarah plays (`save.js`).
+- All four are a new check, 6ax, in `npm run check`. It fails on the old code and passes now.
+
+### Passed
+
+- **A, nothing lost:** every button-only action has a tap way (check 6au walks 57 screens by touch). No Guide page, tip, toast or card names Start, Select, the D-pad, A or B.
+- **B, nowhere to get stuck:**
+  - Every action in the home, each interrupted 3 ways (a floor tap, the menu, asking Keegan for a hug), 78 in all: everyone stands up, nobody is left sitting in the air, in the bath or holding a prop. A queue of 3 stops cleanly.
+  - With no sofa, bed, table, stove or tub: a kind "There's no sofa yet" or "There's no bed yet" message, never a frozen bubble.
+  - 603 double taps across 25 screens, two-finger taps on two buttons, and taps while the home turns: no errors, no blank screen, nothing open twice.
+  - Closing partway through, 20 ways, from holding a piece to a gig, Wind down and a visit: nothing owned lost or doubled, coins kept, and it reopens to the home.
+- **C, animations and poses:** in Life, no pose (sit, nap, bath, call, read, paint, pet, cuddle, hug, kiss, bed together) has to load a picture mid-play, so none flashes in code. The only first-time loads are in the first frames after the home opens, which is the Dec 7 phone-memory trade-off.
+- **E and G 97, away and back:** her and Keegan's needs stay as they were a day and a month away (the plants are in check 6t).
+- **F 88, no browser behavior:** the page turns off pinch and double-tap zoom, text select and the long-press menu (read from the page's settings; the phone sweep confirms it).
+
+### Numbers (desktop Chromium, not the phone)
+
+- **Boot:** about 270 ms to the title and 325 ms to the home with Continue, on a 430 × 932 page.
+- **At rest on the home** (Life, cats wandering): 30 frames a second, about 105 ms of script each second (a tenth of one desktop core). The whole scene redraws every frame.
+- **Memory:** 14 MB at rest. During a party it went from 13.4 to 13.9 MB over 20 seconds, with no steady growth.
+- **Save sizes at their fullest:**
+  - 60 photos: about 2.6 MB.
+  - The memory book with every moment: 285 KB.
+  - A Life save: 6.5 KB.
+  - About 2.9 MB in all. Safari allows about 5 MB, so 60 photos plus several built lots should still fit. If not, she's told kindly (check 6aq).
+
+### What is left
+
+- The real iPhone: touch feel, heat, battery, Safari's toolbar showing and hidden, the Home Screen app, sideways, the keyboard, and 15 minutes and an hour left open (F 84 to 88, G 95 and 96). This is for the Dec 20 to 22 sweep.
+- Looking by eye at every pose at four turns, in a dress, on every seat (C 41 to 47, 49, 50). The checks cover where they line up, not how they look.
+- C 51, a party of 8: the placeholder data has too few people she's met for 8 guests. Keegan's private build can.
+- H 98, the private build: Keegan runs it.
+- No To do or Bugs line closes.
+
+### Changes from the spec
+
+- None. Near taps and the knock waiting follow spec 014's phone-test list and the sweep's Expected lines.
+
 ## Dec 8, 2026: The last art before Christmas switched on, and Wind down together (Dev prompt Dec 8, finish art)
 
 ### What was built
