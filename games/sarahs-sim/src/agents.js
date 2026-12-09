@@ -429,9 +429,10 @@
     keegan: [{ name: 'CHAT', icon: 'chat', dur: 10, how: 'stand', fx: 'chat', fill: { fun: .2 }, both: true }, { name: 'HUG', icon: 'heart', dur: 3, how: 'stand', fx: 'hug', fill: { fun: .12, energy: .1 }, both: true, pool: 'hugs' },
       { name: 'KISS', icon: 'heart', dur: 2.5, how: 'stand', fx: 'kiss', fill: { fun: .3 }, both: true, pool: 'kisses' }, { name: 'CUDDLE UP', icon: 'seat', dur: 18, how: 'sit', together: true, with: 'sofa', fill: { fun: .3, energy: .1 } },
       { name: 'PLAY', sub: 'A GAME', icon: 'tv', dur: 20, how: 'sit', together: true, with: 'sofa', tv: true, fill: { fun: .4 } }, { name: 'GO TO BED', icon: 'z', dur: 30, how: 'lie', together: true, with: 'bed', sleep: true, fill: { energy: 1 } },
-      { name: 'COOK', sub: 'TOGETHER', icon: 'pan', fx: 'cook', instant: true, both: true }],
-    // Wind down together (bible, Winding down; spec 006 part D) is hidden until the joint, the bong and the brownie have their
-    // pictures; they aren't drawn in code (bug round Job 3, Dec 8)
+      { name: 'COOK', sub: 'TOGETHER', icon: 'pan', fx: 'cook', instant: true, both: true },
+      // Wind down together (bible, Winding down; spec 006 part D): the joint, the bong or a brownie, now that they have pictures
+      // (Finish-art Job 3, Dec 8; winddown.js). Its icon is a pot leaf (Keegan, Dec 8)
+      { name: 'WIND DOWN', sub: 'TOGETHER', icon: 'leaf', fx: 'winddown', instant: true, both: true }],
     bowl: [{ name: 'FILL', sub: 'THE BOWL', icon: 'treat', dur: 4, how: 'stand', fx: 'fill' }],
     litter: [{ name: 'SCOOP', icon: 'star', dur: 6, how: 'stand', fx: 'scoop' }],
     sarah: [{ name: 'CHARGE', sub: 'HER PHONE', icon: 'lamp', fx: 'charge', instant: true }],
@@ -463,7 +464,7 @@
     // Style for either of them, and Ralph's bowtie (spec 002, parts A and B)
     if (target.agent) {
       if (target.agent.kind === 'cat') return target.agent.who === 'ralph' ? ACTIONS.cat.concat([{ name: 'BOWTIE', sub: 'ON / OFF', icon: 'heart', fx: 'bow', instant: true }]) : ACTIONS.cat;
-      if (target.agent.who === 'keegan') return ACTIONS.keegan.concat(SS.TG ? SS.TG.keeganActions(G) : [], [{ name: 'STYLE', sub: 'HIS OUTFIT', icon: 'heart', fx: 'style', who: 'keegan', instant: true }]);
+      if (target.agent.who === 'keegan') return ACTIONS.keegan.filter(function (a) { return a.fx !== 'winddown' || (SS.WD && SS.WD.ready()); }).concat(SS.TG ? SS.TG.keeganActions(G) : [], [{ name: 'STYLE', sub: 'HIS OUTFIT', icon: 'heart', fx: 'style', who: 'keegan', instant: true }]);
       return (SS.phoneOf(G) < .99 && !G.charging && !G.hunt ? ACTIONS.sarah : []).concat([{ name: 'STYLE', sub: 'HER OUTFIT', icon: 'heart', fx: 'style', who: 'sarah', instant: true }]);
     }
     if (target.door) return target.door.front ? [{ name: 'GO', sub: 'OUTSIDE', icon: 'star', fx: 'outside', instant: true }] : ACTIONS.backdoor;   // the street, or the yard
@@ -679,6 +680,7 @@
     // memory book moments (spec 007, part A; the chapters The cats and The two of us)
     var h = SS.now().getHours(), cat = tg.agent && tg.agent.kind === 'cat' ? tg.agent.who : null;
     if (a.fx === 'kiss') SS.moment(G, 'kiss');
+    if (a.wind && SS.WD) SS.WD.done(G, a);   // Winding down together (winddown.js)
     if (a.fx === 'call') SS.moment(G, 'video-call');
     if (a.name === 'CUDDLE UP') SS.moment(G, 'cuddle');
     if (a.together && a.name === 'PLAY') SS.moment(G, 'game-night');

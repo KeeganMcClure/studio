@@ -612,12 +612,22 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         const d = c.getImageData(0, 0, 60, 60).data; let low = -1; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 128) low = Math.max(low, Math.floor(i / 4 / 60));
         if (Math.abs(low - 49) > 2) out.push(k.id + ' ' + k.view + ': its feet are ' + (49 - low) + ' px off the floor');
       })));
+      // Finish-art Job 1 (Dec 8): every picture is in and the cats are switched on. Every pose, in every hat and Ralph's bowtie,
+      // draws from a picture, except the two that stay code by design
       const miss = SS.catArtMissing();
-      if (miss.length) info.push('the cats stay code until these pictures exist: ' + miss.join(', '));
-      if (miss.length && SS.ART_ON.some(id => /^(louie|ralph)-/.test(id))) out.push('cat pictures are switched on with pictures missing');
+      if (miss.length) out.push('cat pictures missing: ' + miss.join(', '));
+      ['louie', 'ralph'].forEach(who => ['sit', 'loaf', 'curl', 'flop', 'box', 'walk1', 'walk2'].forEach(pose => SS.CAT_HATS.forEach(hat => [false, true].forEach(bow => {
+        if (bow && who !== 'ralph') return; if (hat && (pose === 'curl' || bow)) return;
+        if (!SS.artCatKey(who, pose, { hat, bow })) out.push(who + ' ' + pose + (hat ? ' in the ' + (hat === true ? 'Santa' : hat + ' party') + ' hat' : '') + (bow ? ' in the bowtie' : '') + ' draws in code');
+      }))));
+      if (!SS.ART_ON.includes('ralph-bow-flop') || !SS.ART_ON.includes('louie-sit')) out.push('the cats are not switched on');
+      // Ralph's bare flop wiggles through its frames; his dressed flops are one picture
+      const fr = t => (SS.artCatKey('ralph', 'flop', { t }) || {}).view, fb = t => (SS.artCatKey('ralph', 'flop', { t, bow: true }) || {}).view;
+      if (new Set([0, 260, 520, 780].map(fr)).size < 2) out.push('Ralph\'s bare flop does not wiggle');
+      if (new Set([0, 260, 520].map(fb)).size !== 1) out.push('Ralph\'s bowtie flop should be one picture');
       return { out, info };
     });
-    report('the cats (Job 4): both party-hat colors, hats on the curl and the hat with the bowtie stay code, feet on the floor', r.out.concat(errors));
+    report('the cats (Job 4, Finish-art Job 1): switched on, every pose in every hat and the bowtie from a picture, both party-hat colors, hats on the curl and the hat with the bowtie stay code, feet on the floor, Ralph\'s flop wiggles', r.out.concat(errors));
     r.info.forEach(l => console.log('     (' + l + ')'));
     await ctx.close();
   }

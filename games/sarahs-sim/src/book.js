@@ -58,9 +58,9 @@
   var BYID = {}; M.forEach(function (m) { BYID[m.id] = m; });
   SS.MOMENTS = M; SS.CHAPTERS = CH;
   SS.chapterOf = function (k) { return CH.filter(function (c) { return c.k === k; })[0]; };
-  // moments that can't be earned yet: Winding down together waits for the joint, bong and brownie pictures (its button is
-  // hidden, bug round Job 3, Dec 8). Until then it's left out of its chapter's pages, its count ("N OF M") and the rewards
-  SS.MOMENT_WAITS = { 'wind-down': true };
+  // moments that can't be earned yet are left out of their chapter's pages, its count ("N OF M") and the rewards. None now:
+  // Winding down together waited for the joint, bong and brownie pictures, and is built (Finish-art Job 3, Dec 8)
+  SS.MOMENT_WAITS = {};
   SS.momentsIn = function (k) { return M.filter(function (m) { return m.ch === k && !SS.MOMENT_WAITS[m.id]; }); };
 
   // ---------- the book's save: one for every mode (spec 007, Saves) ----------

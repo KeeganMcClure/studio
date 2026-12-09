@@ -26613,7 +26613,31 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-08",
-    "note": "Jam den set. Base part = the metal base and cap, lava = the blobs and glass. moves glow: the Developer measures the glow spot on the picture."
+    "note": "Jam den set. Base part = the metal base and cap, lava = the blobs and glass. moves glow: the Developer measures the glow spot on the picture. fx (Developer, Dec 8, finish-art Job 2): the lava rolls up and down in the glass, and glows when lit.",
+    "fx": {
+      "one": [
+        {
+          "kind": "lava",
+          "at": [
+            0,
+            0
+          ],
+          "box": [
+            2,
+            4,
+            4,
+            8
+          ],
+          "c": [
+            3,
+            8
+          ],
+          "r": 7,
+          "amp": 2
+        }
+      ]
+    },
+    "litFx": true
   },
   "kitchen-clock": {
     "kind": "piece",
@@ -26632,7 +26656,60 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-08",
-    "note": "Kitchen set. Rim = frame, cream face = face. Drawn with no hands: moves tick, so the code draws the hands at the face center (Developer measures it)."
+    "note": "Kitchen set. Rim = frame, cream face = face. Drawn with no hands: moves tick, so the code draws the hands at the face center (Developer measures it). fx (Developer, Dec 8, finish-art Job 2): the picture came with hands at ten past ten in the frame part; the tick effect covers them in the face color and draws the real time.",
+    "fx": {
+      "one": [
+        {
+          "kind": "tick",
+          "at": [
+            9,
+            9
+          ],
+          "hands": [
+            3,
+            4.5
+          ],
+          "sample": [
+            0,
+            3
+          ],
+          "cover": [
+            [
+              -3,
+              -3
+            ],
+            [
+              -2,
+              -2
+            ],
+            [
+              -1,
+              -1
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              -1
+            ],
+            [
+              3,
+              -2
+            ],
+            [
+              4,
+              -3
+            ]
+          ]
+        }
+      ]
+    }
   },
   "prop-joint": {
     "kind": "prop",
@@ -26835,7 +26912,7 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-08",
-    "note": "Little family set. Frame = the A-frame stand, seat = the padded seat. The star mobile is its own prop picture (prop-swing-stars). moves sway: the Developer adds the sway fx like the plants.",
+    "note": "Little family set. Frame = the A-frame stand, seat = the padded seat. The star mobile is its own prop picture (prop-swing-stars). moves sway: the Developer adds the sway fx like the plants. fx (Developer, Dec 8, finish-art Job 2): the seat swings gently from the top bar.",
     "props": [
       {
         "id": "prop-swing-stars",
@@ -26850,7 +26927,45 @@
           ]
         }
       }
-    ]
+    ],
+    "fx": {
+      "front": [
+        {
+          "kind": "sway",
+          "dir": "down",
+          "at": [
+            12,
+            4
+          ],
+          "box": [
+            6,
+            5,
+            12,
+            19
+          ],
+          "amp": 1.2,
+          "slow": 3.82
+        }
+      ],
+      "back": [
+        {
+          "kind": "sway",
+          "dir": "down",
+          "at": [
+            12,
+            4
+          ],
+          "box": [
+            6,
+            5,
+            12,
+            19
+          ],
+          "amp": 1.2,
+          "slow": 3.82
+        }
+      ]
+    }
   },
   "picket-fence": {
     "kind": "piece",

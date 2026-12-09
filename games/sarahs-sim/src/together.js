@@ -470,6 +470,7 @@
     if (a.hand && now() < a.hand.until && a.hand.to.lastP) handPop(c, a, a.hand.to.lastP);
     if (a.blanket) { if (a.pose !== 'lie') a.blanket = null; else throwOver(c, a, p); }
     if (TG.closeOver) TG.closeOver(c, a, p);
+    if (SS.WD) SS.WD.over(c, a, p, lieAt);   // Wind down together: the joint, bong or brownie (winddown.js)
   };
   // 3 to 5 stray pixels in the hair color sticking out of the top and sides of the head
   function strayHair(c, a, x, top, lying) {
