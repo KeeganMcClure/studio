@@ -1,10 +1,12 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#22171f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Sarah's Sim</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
 <style>
-/* Sarah's Sim shell paint (bible, Art, Palette: shell body #f6c9c1, #e9a7a2, #c9827f; the approved mockups' shell). */
-:root{--page:#2a1b24;--shell:#e9a7a2;--shell-hi:#f6c9c1;--shell-lo:#c9827f;--bezel:#3b2430;--bezel-edge:#55313f;--brand-ink:#e8b8b0;--led:#ffd56b;--led-off:#5a3b46;
+/* No handheld (spec 014, Dec 8): the game fills the phone; the page and the screen are the game's night color (bible, Palette,
+   Outside the room), so the edges read as one screen, not as bars. The status bar sits over the same color (theme-color above). */
+:root{--page:#22171f;
 --scr-bg:#22171f;--scr-fg:#fff1e2;--scr-hi:#ffd56b;--btn:#fff1e2;--label:#8e5a5e;--btn-a:#e46f8b;--btn-b:#7fa7a0;--btn-ink:#fff;
 --px:"Press Start 2P",ui-monospace,Menlo,monospace;--vt:"VT323",ui-monospace,Menlo,monospace;color-scheme:dark}
 body{margin:0}
@@ -48,6 +50,10 @@ body{background:var(--page);color:var(--scr-fg);overflow:hidden;-webkit-user-sel
 .ss>div{width:var(--pill);display:flex;flex-direction:column;align-items:center}
 .ss button{width:calc(var(--pill) - 4px);height:14px;border-radius:9px;border:0;background:var(--btn);box-shadow:inset 0 -2px 0 rgba(0,0,0,.45);transform:rotate(-22deg)}
 .ss span{display:block;font:6px var(--px);color:var(--label);margin-top:10px;text-align:center}  /* the tilted pill reaches about 8 px below its box; 10 px keeps the label clear (bug, Nov 21) */
+/* no handheld (data-shell="off", engine/shell.js): the screen alone, edge to edge inside the side safe areas; the game sets the top
+   and bottom (its safe area) and paints the page */
+.wrap.bare{flex-direction:column;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.wrap.bare>.screen{flex:1;min-height:0;width:100%;border-radius:0}
 button{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 button:active,button.down{filter:brightness(1.35);transform:translateY(1px)}
 .ss button:active{transform:rotate(-22deg) translateY(1px)}
@@ -59,9 +65,9 @@ button:focus-visible{outline:2px solid var(--scr-hi);outline-offset:2px}
 
 </style>
 <style>
-/* iPhone safe area: keep the shell's top (the title bar) below the clock and battery, and its bottom above the home bar.
-   --safe-top and --safe-bottom only exist so the check can stand in for a notched phone. */
-.wrap{padding-top:max(4px,var(--safe-top,env(safe-area-inset-top,0px)));padding-bottom:max(4px,var(--safe-bottom,env(safe-area-inset-bottom,0px)))}
+/* iPhone safe area: no handheld (spec 014), so the game runs from just below the clock and battery to just above the home bar,
+   with nothing more. --safe-top and --safe-bottom only exist so the check can stand in for a notched phone. */
+.wrap{padding-top:var(--safe-top,env(safe-area-inset-top,0px));padding-bottom:var(--safe-bottom,env(safe-area-inset-bottom,0px))}
 #cv{position:absolute;left:0;top:0;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none;display:block}
 /* A phone turned sideways (Dec 1 sweep): the room is too short for its buttons, so a card asks her to turn it back upright.
    Only on a short screen (a phone), never on a computer. The tray card's colors (bible, Palette). */
@@ -74,8 +80,7 @@ button:focus-visible{outline:2px solid var(--scr-hi);outline-offset:2px}
 }
 </style>
 </head><body>
-<div class="screen" id="screen" data-brand="SARAH'S SIM" data-brand-sub="FOR SARAH" data-shoulders="off"
-  data-label-select="Select: turn" data-label-start="Start: menu">
+<div class="screen" id="screen" data-shell="off">
   <canvas id="cv" aria-label="Sarah's Sim"></canvas>
 </div>
 <div id="upright" role="alert"><div><b>&#9829; TURN IT UPRIGHT</b>Sarah's Sim plays with the phone held upright.<br>Turn it back to keep playing.</div></div>
@@ -96,6 +101,8 @@ window.SS_SOUND = {"list":{"music":["title","morning-1","morning-2","afternoon-1
 // Optional labels (spoken by screen readers): data-label-l, -r, -start, -select, -a, -b.
 // data-shoulders="off" leaves out the L and R row, for a game whose bible drops them (Sarah's Sim, Nov 25, 2026);
 // the screen gets that space. engine/input.js skips buttons that aren't there.
+// data-shell="off" leaves out the whole handheld (no body, bezel, brand strip or buttons): the screen alone fills the page,
+// for a game whose bible names that exception (Sarah's Sim, spec 014, Dec 8, 2026). The keyboard still works (engine/input.js).
 //
 // It wraps the screen in the bezel with the brand strip and the LED (#led), then the shoulder row with
 // L top left and R top right (#bL #bR, spec 003), then the controls row: D-pad ([data-pad]),
@@ -109,10 +116,10 @@ window.SS_SOUND = {"list":{"music":["title","morning-1","morning-2","afternoon-1
   var lab = function (k, def) { return esc(d['label' + k] || def); };
 
   var wrap = document.createElement('div');
-  wrap.className = 'wrap';
+  wrap.className = d.shell === 'off' ? 'wrap bare' : 'wrap';
   // Same markup, spacing included, as the hand-copied shell it replaced (Nov 21, 2026), apart from L and R,
   // which moved from the middle cluster into their own shoulder row under the screen (spec 003, Nov 21).
-  wrap.innerHTML =
+  wrap.innerHTML = d.shell === 'off' ? '<i data-screen></i>' :
     '\n  <div class="shell">\n    <div class="bezel">\n' +
     '      <div class="brand"><span><span class="led" id="led"></span>' + esc(d.brand || '') + '</span><span>' + esc(d.brandSub || '') + '</span></div>\n' +
     '      <i data-screen></i>\n    </div>\n' +
@@ -1508,7 +1515,16 @@ var SS = window.SS = window.SS || {};
   SS.chev = function (x, y, col) { R(x, y, 1, 7, col); R(x + 1, y + 1, 1, 5, col); R(x + 2, y + 2, 1, 3, col); R(x + 3, y + 3, 1, 1, col); };
   SS.check = function (x, y, col) { R(x, y + 3, 2, 2, col); R(x + 2, y + 5, 2, 2, col); R(x + 4, y + 3, 2, 2, col); R(x + 6, y + 1, 2, 2, col); R(x + 8, y - 1, 2, 2, col); };
   SS.cross = function (x, y, col) { for (var i = 0; i < 7; i++) { R(x + i, y + i, 2, 1, col); R(x + 6 - i, y + i, 2, 1, col); } };
-  SS.backHint = function (x, y) { R(x, y, 12, 12, P.sage[1]); R(x, y + 11, 12, 1, P.sage[2]); txt('B', x + 3, y + 3, '#fff', 6); txt('BACK', x + 16, y + 3, P.soft, 6); };
+  // the back chip: a tap target (no B button since spec 014, so a back arrow on it instead of the B)
+  SS.backArrow = function (x, y, col) { for (var k = 0; k < 4; k++) { R(x + 7 - k, y + 2 + k, 2, 1, col); R(x + 7 - k, y + 9 - k, 2, 1, col); } };
+  // the BACK chip (spec 014, part C2): a full screen with no other tap way back gets one at the top left, in the tray card
+  // colors. uiHit (game.js) grows a small tap area to a thumb's size, as for every button
+  SS.backChip = function (G, x, y, fn) {
+    var w = 42, h = 15; R(x, y, w, h, '#fff6ea'); R(x, y + h - 1, w, 1, '#e8cdb4'); R(x, y, 1, h, '#e8cdb4'); R(x + w - 1, y, 1, h, '#e8cdb4'); R(x, y, w, 1, '#e8cdb4');
+    SS.backArrow(x + 3, y + 1, '#6b4250'); txt('BACK', x + 15, y + 5, '#6b4250', 6);
+    return SS.hit(G, x, y, w, h, fn, { back: true });
+  };
+  SS.backHint = function (x, y, label) { R(x, y, 12, 12, P.sage[1]); R(x, y + 11, 12, 1, P.sage[2]); SS.backArrow(x, y, '#fff'); txt(label || 'BACK', x + 16, y + 3, P.soft, 6); };
   SS.addButton = function (x, y, w, label) {
     c.strokeStyle = P.rose; c.setLineDash([3, 2]); c.strokeRect(x + .5, y + .5, w - 1, 17); c.setLineDash([]);
     R(x + 8, y + 8, 7, 2, P.rose); R(x + 10, y + 6, 2, 6, P.rose); txt(label, x + 22, y + 6, P.rose, 7);
@@ -9636,8 +9652,8 @@ var SS = window.SS = window.SS || {};
   function pageFoot(G, b, page, of) {
     var y = b.y + b.h - 18;
     R(b.x + 8, y - 3, b.w - 16, 1, P.pageLine);
-    R(b.x + 8, y, 12, 12, P.sage); R(b.x + 8, y + 11, 12, 1, '#5d8580'); txt('B', b.x + 11, y + 3, '#fff', 6); txt('CLOSE', b.x + 24, y + 3, P.soft, 6);
-    G.hits.push({ x: b.x + 4, y: y - 2, w: 62, h: 16, fn: function () { SS.closeBook(G); } });
+    R(b.x + 8, y, 12, 12, P.sage); R(b.x + 8, y + 11, 12, 1, '#5d8580'); SS.backArrow(b.x + 8, y, '#fff'); txt('CLOSE', b.x + 24, y + 3, P.soft, 6);
+    G.hits.push({ x: b.x + 4, y: y - 2, w: 62, h: 16, back: true, fn: function () { SS.closeBook(G); } });
     chev(b.x + b.w - 52, y + 2, page > 1 ? P.rose : P.edge, true); txt(page + ' / ' + of, b.x + b.w - 30, y + 3, P.soft, 6, 'center'); chev(b.x + b.w - 14, y + 2, page < of ? P.rose : P.edge, false);
     G.hits.push({ x: b.x + b.w - 60, y: y - 4, w: 20, h: 18, fn: function () { SS.bookTurn(G, -1); } });
     G.hits.push({ x: b.x + b.w - 20, y: y - 4, w: 24, h: 18, fn: function () { SS.bookTurn(G, 1); } });
@@ -12248,6 +12264,7 @@ var SS = window.SS = window.SS || {};
     keeganBoard(162, ct - 2, t);
     if (m.step === 0) speech(108, ct - 122, d.k + '!', 166); else if (m.done) speech(108, ct - 122, m.word === 'JUST RIGHT' ? 'Perfect!' : 'Smells so good!', 166);
     stepHeader(W, st[0].toUpperCase(), m.step + 1, d.steps.length, m.done ? m.word : null);
+    if (!m.done) SS.backChip(G, W - 50, 7, function () { m.state = 'recipe'; });   // what B did: back to the recipe (spec 014, part C; top right, as the step card fills the top left)
     footer(W, H, m.done ? 'Nice. On to the next step.' : hints[m.game]);
   }
   function platedCard(G, W, H, t, m, d) {
@@ -12590,6 +12607,7 @@ var SS = window.SS = window.SS || {};
     trayBase(W, y, h);
     hit(G, 0, y, W, h, function () {}, { block: true, tip: 'tray' });
     if (st === 'closed') { modeTabs(G, y, G.mode === 'life' ? 'TAP TO WALK' : 'CATALOG'); return y; }
+    if (st !== 'catalog' && G.tray.search) G.tray.search = null;   // leaving the tray clears a search (spec 014, part E6)
     if (st === 'catalog') return catalogTray(G, W, H, y), y;
     if (st === 'build') return SS.drawBuildTray(G, W, H, y, modeTabs), y;
     if (st === 'piece') return pieceTray(G, W, H, y), y;
@@ -12614,47 +12632,58 @@ var SS = window.SS = window.SS || {};
     c.drawImage(th, Math.round(x + (w - dw) / 2), Math.round(y + h - dh), dw, dh);
     c.imageSmoothingEnabled = false;
   }
+  // one catalog card (the tray's, and search's results: spec 014, part E): its picture, color dots, tags, and a tap or drag takes it
+  SS.drawCatalogCard = function (G, it, sx, sy, cw, focused) {
+    var c = G.c;
+    R(sx, sy, cw, 27, focused ? P.blush : P.cell); R(sx, sy + 26, cw, 1, P.trayEdge);
+    if (it.ground) { SS.drawGroundCard(G, it, sx, sy); if (focused) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx + 1, sy + 1, 53, 25); c.lineWidth = 1; } hit(G, sx, sy, 55, 27, function () { SS.pickGround(G, it.ground); }); return; }   // ground for the yard (yard.js)
+    if (it.def.plant) { var ptag = !it.away && SS.cardTag(G, it); SS.drawPlantCard(G, it, sx, sy, ptag && ptag.coin ? ptag : null); } else   // a seed packet or a pot (plants.js)
+    drawThumb(c, it.id, sx + 3, sy + 3, 28, 21, it.sw, it.colors, it.pats);
+    if (it.def.reward) SS.rewardRibbon(c, sx + 2, sy + 1);   // a memory book reward (spec 007, part D)
+    if (SS.isNew(G, it.id)) { SS.newDot(sx + 48, sy + 2); SS.seeNew(G, it.id); }   // the New things dot
+    // small dots for its color choices (bible, Decorating, Catalog tabs); a piece in pictures shows its picture's real colors (Job 8)
+    if (it.def.parts.length) it.def.swatches.slice(0, 4).forEach(function (s, k) { var base = (SS.artPieceDot && SS.artPieceDot(it.def, k)) || s[it.def.parts[0] ? it.def.parts[0][0] : 'x'] || '#c88d5a'; R(sx + 34 + (k % 2) * 9, sy + 5 + Math.floor(k / 2) * 9, 7, 7, '#3b2430'); R(sx + 35 + (k % 2) * 9, sy + 6 + Math.floor(k / 2) * 9, 5, 5, base); });
+    if (it.season) { R(sx + 1, sy + 1, 38, 7, P.rose); txt(it.season, sx + 20, sy + 2, '#fff', 4, 'center'); }
+    if (it.away) { R(sx, sy, cw, 27, 'rgba(251,238,221,.7)'); R(sx + 1, sy + 9, cw - 2, 9, P.trayEdge); txt('BACK IN', sx + cw / 2, sy + 10, P.ink, 4, 'center'); txt(it.away.replace('BACK IN ', ''), sx + cw / 2, sy + 14, P.ink, 4, 'center'); }
+    if (it.stored && !G.gig) { R(sx + 33, sy + 19, 20, 7, P.sage[1]); txt('×' + it.stored, sx + 43, sy + 20, '#fff', 5, 'center'); }
+    var tag = !it.away && !it.def.plant && SS.cardTag(G, it);   // its price in Life, FREE during a gig (spec 006, part F)
+    if (tag) { var tw2 = SS.tw(tag.text, 4) + (tag.coin ? 8 : 4); R(sx + 2, sy + 19, tw2, 7, tag.bg); if (tag.coin) { R(sx + 3, sy + 20, 5, 5, '#e7bb4f'); R(sx + 4, sy + 21, 3, 3, '#ffd56b'); } txt(tag.text, sx + (tag.coin ? 10 : 4), sy + 21, tag.col, 4); }
+    if (focused) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx + 1, sy + 1, cw - 2, 25); c.lineWidth = 1; }
+    hit(G, sx, sy, cw, 27, function () { G.takeCard(it); }, { card: it });
+  };
   function catalogTray(G, W, H, y) {
-    var c = G.c, T = G.tray, list = G.catalogList(T.tab);
+    var c = G.c, T = G.tray, found = SS.searchShown(G, T), list = found ? { items: SS.catalogSearch(G, found.q) } : G.catalogList(T.tab);   // a search shows its matches in place of a tab (spec 014, part E3)
     modeTabs(G, y, null, true);
     var TB = SS.catalogTabs(G), tw = 232 / TB.length;   // Recent first when it has anything, Storage last (spec 001, part G)
     if (TB.indexOf(T.tab) < 0) T.tab = TB[0];
     TB.forEach(function (tab, i) {
-      var tx = 4 + i * tw, on = tab === T.tab, bw = Math.floor(tw - 2);
+      var tx = 4 + i * tw, on = tab === T.tab && !found, bw = Math.floor(tw - 2);   // no tab lit while a search shows
       R(tx, y + 20, bw, 16, on ? P.rose : (tab === 'holiday' ? '#fdeccf' : tab === 'recent' || tab === 'stored' ? '#eef3e6' : P.cell)); R(tx, y + 35, bw, 1, on ? P.roseSh : P.trayEdge);
       SS.tabIcon(tab, tx + Math.round((bw - 13) / 2), y + 23, on);
       if (on) R(tx, y + 37, bw, 2, P.rose);
       if (!on && SS.tabHasNew(G, tab)) SS.newDot(tx + bw - 4, y + 21);
-      hit(G, tx - 1, y + 18, tw, 20, function () { T.tab = tab; T.page = 0; T.cur = 0; }, { tip: 'tab:' + tab });
+      hit(G, tx - 1, y + 18, tw, 20, function () { T.tab = tab; T.page = 0; T.cur = 0; T.search = null; }, { tip: 'tab:' + tab });   // a tab clears the search
     });
-    var wide = T.tab === 'yseeds' || T.tab === 'ypots', per = wide ? 6 : 8, cols = wide ? 3 : 4, cw = wide ? 75 : 55;   // seeds and pots: three wider cards a row (mockups/yard-v1)
+    var wide = !found && (T.tab === 'yseeds' || T.tab === 'ypots'), per = wide ? 6 : 8, cols = wide ? 3 : 4, cw = wide ? 75 : 55;   // seeds and pots: three wider cards a row (mockups/yard-v1)
     var pages = Math.max(1, Math.ceil(list.items.length / per));
     if (T.page >= pages) T.page = pages - 1;
-    var label = T.tab === 'ours' ? 'OURS: OUR REAL THINGS' : T.tab === 'yseeds' || T.tab === 'ypots' ? SS.TAB_NAMES[T.tab] + ': ' + SS.gardenSeason().toUpperCase() : SS.TAB_NAMES[T.tab] + (T.tab === 'storage' && list.items.slice(T.page * 8, T.page * 8 + 8).some(function (it) { return it.def && it.def.row; }) ? ' · KITCHEN AND BATH' : '');
-    txt(label, 6, y + 42, P.ink, 6);
-    if (pages > 1) {
-      txt('‹', W - 46, y + 41, T.page > 0 ? P.ink : P.trayEdge, 7); txt((T.page + 1) + '/' + pages, W - 26, y + 42, P.soft, 6, 'center'); txt('›', W - 12, y + 41, T.page < pages - 1 ? P.ink : P.trayEdge, 7);
-      hit(G, W - 52, y + 37, 18, 14, function () { if (T.page > 0) T.page--; }); hit(G, W - 18, y + 37, 18, 14, function () { if (T.page < pages - 1) T.page++; });
+    if (found) SS.searchChip(G, 4, y + 38, W - 4 - 30 - (pages > 1 ? 56 : 0), found, list.items.length);
+    else {
+      var label = T.tab === 'ours' ? 'OURS: OUR REAL THINGS' : T.tab === 'yseeds' || T.tab === 'ypots' ? SS.TAB_NAMES[T.tab] + ': ' + SS.gardenSeason().toUpperCase() : SS.TAB_NAMES[T.tab] + (T.tab === 'storage' && list.items.slice(T.page * 8, T.page * 8 + 8).some(function (it) { return it.def && it.def.row; }) ? ' · KITCHEN AND BATH' : '');
+      txt(label, 6, y + 42, P.ink, 6);
     }
+    if (pages > 1) {
+      // the page arrows sit left of the search button (spec 014, part E1)
+      txt('‹', W - 72, y + 41, T.page > 0 ? P.ink : P.trayEdge, 7); txt((T.page + 1) + '/' + pages, W - 52, y + 42, P.soft, 6, 'center'); txt('›', W - 38, y + 41, T.page < pages - 1 ? P.ink : P.trayEdge, 7);
+      hit(G, W - 78, y + 37, 18, 14, function () { if (T.page > 0) T.page--; }); hit(G, W - 44, y + 37, 16, 14, function () { if (T.page < pages - 1) T.page++; });
+    }
+    SS.searchButton(G, W - 27, y + 37);
     list.items.slice(T.page * per, T.page * per + per).forEach(function (it, j) {
-      var col = j % cols, row = Math.floor(j / cols), sx = 5 + col * (cw + 3), sy = y + 51 + row * 29, idx = T.page * per + j, focused = G.focus === 'cards' && T.cur === idx;
-      R(sx, sy, cw, 27, focused ? P.blush : P.cell); R(sx, sy + 26, cw, 1, P.trayEdge);
-      if (it.ground) { SS.drawGroundCard(G, it, sx, sy); if (focused) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx + 1, sy + 1, 53, 25); c.lineWidth = 1; } hit(G, sx, sy, 55, 27, function () { SS.pickGround(G, it.ground); }); return; }   // ground for the yard (yard.js)
-      if (it.def.plant) { var ptag = !it.away && SS.cardTag(G, it); SS.drawPlantCard(G, it, sx, sy, ptag && ptag.coin ? ptag : null); } else   // a seed packet or a pot (plants.js)
-      drawThumb(c, it.id, sx + 3, sy + 3, 28, 21, it.sw, it.colors, it.pats);
-      if (it.def.reward) SS.rewardRibbon(c, sx + 2, sy + 1);   // a memory book reward (spec 007, part D)
-      if (SS.isNew(G, it.id)) { SS.newDot(sx + 48, sy + 2); SS.seeNew(G, it.id); }   // the New things dot
-      // small dots for its color choices (bible, Decorating, Catalog tabs); a piece in pictures shows its picture's real colors (Job 8)
-      if (it.def.parts.length) it.def.swatches.slice(0, 4).forEach(function (s, k) { var base = (SS.artPieceDot && SS.artPieceDot(it.def, k)) || s[it.def.parts[0] ? it.def.parts[0][0] : 'x'] || '#c88d5a'; R(sx + 34 + (k % 2) * 9, sy + 5 + Math.floor(k / 2) * 9, 7, 7, '#3b2430'); R(sx + 35 + (k % 2) * 9, sy + 6 + Math.floor(k / 2) * 9, 5, 5, base); });
-      if (it.season) { R(sx + 1, sy + 1, 38, 7, P.rose); txt(it.season, sx + 20, sy + 2, '#fff', 4, 'center'); }
-      if (it.away) { R(sx, sy, cw, 27, 'rgba(251,238,221,.7)'); R(sx + 1, sy + 9, cw - 2, 9, P.trayEdge); txt('BACK IN', sx + cw / 2, sy + 10, P.ink, 4, 'center'); txt(it.away.replace('BACK IN ', ''), sx + cw / 2, sy + 14, P.ink, 4, 'center'); }
-      if (it.stored && !G.gig) { R(sx + 33, sy + 19, 20, 7, P.sage[1]); txt('×' + it.stored, sx + 43, sy + 20, '#fff', 5, 'center'); }
-      var tag = !it.away && !it.def.plant && SS.cardTag(G, it);   // its price in Life, FREE during a gig (spec 006, part F)
-      if (tag) { var tw2 = SS.tw(tag.text, 4) + (tag.coin ? 8 : 4); R(sx + 2, sy + 19, tw2, 7, tag.bg); if (tag.coin) { R(sx + 3, sy + 20, 5, 5, '#e7bb4f'); R(sx + 4, sy + 21, 3, 3, '#ffd56b'); } txt(tag.text, sx + (tag.coin ? 10 : 4), sy + 21, tag.col, 4); }
-      if (focused) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx + 1, sy + 1, cw - 2, 25); c.lineWidth = 1; }
-      hit(G, sx, sy, cw, 27, function () { G.takeCard(it); }, { card: it });
+      var col = j % cols, row = Math.floor(j / cols), idx = T.page * per + j;
+      SS.drawCatalogCard(G, it, 5 + col * (cw + 3), y + 51 + row * 29, cw, G.focus === 'cards' && T.cur === idx);
     });
-    if (!list.items.length) vt(T.tab === 'stored' ? 'Nothing put away yet. Put away sends pieces here.' : 'Nothing here yet.', 8, y + 56, P.soft, 12);
+    if (!list.items.length && found) vt('Nothing matches. Try another word.', 8, y + 56, P.soft, 12);
+    else if (!list.items.length) vt(T.tab === 'stored' ? 'Nothing put away yet. Put away sends pieces here.' : 'Nothing here yet.', 8, y + 56, P.soft, 12);
   }
   function vt(s, x, y, col, size) { SS.vt(s, x, y, col, size); }
   function pieceTray(G, W, H, y) {
@@ -14029,8 +14058,9 @@ var SS = window.SS = window.SS || {};
   }
   // the sleep outfit (spec 002, part F; spec 006): each of the two keeps one, worn late at night in Life and in bed. It starts
   // as a soft tee, joggers and slippers with their everyday hair; the moon on the Style screen edits it (Claude default)
-  function freshSleep(G, who) {
-    var day = SS.outfitOf(G, who), o = { hair: day.hair, shade: day.shade, top: { id: 'plain-tee', sw: who === 'keegan' ? 1 : 0 }, bottom: { id: 'soft-joggers', sw: who === 'keegan' ? 1 : 0 }, shoes: { id: 'slippers', sw: 0 } };
+  function freshSleep(G, who) {   // her everyday outfit itself, not outfitOf: with the moon on, outfitOf asks for this very outfit and never stops (found by the
+    // touch-only walk, Dec 8)
+    var S = G.save, st = S.style || (S.style = {}), day = notHers(G, who, st[who] || (st[who] = fresh(who))), o = { hair: day.hair, shade: day.shade, top: { id: 'plain-tee', sw: who === 'keegan' ? 1 : 0 }, bottom: { id: 'soft-joggers', sw: who === 'keegan' ? 1 : 0 }, shoes: { id: 'slippers', sw: 0 } };
     if (G.save.clothes) ['plain-tee', 'soft-joggers', 'slippers'].forEach(function (id) { if (G.save.clothes.indexOf(id) < 0) G.save.clothes.push(id); });   // hers already, never charged
     return o;
   }
@@ -14049,6 +14079,24 @@ var SS = window.SS = window.SS || {};
   SS.sleepTime = function (G) { return !!G && G.mode === 'life' && !G.gig && (!!G.sleeping || !!(G.look && G.look.name === 'late night')); };
   SS.outfitOf = function (G, who) { if ((who === 'sarah' || who === 'keegan') && G.menu && G.menu.kind === 'style' && G.menu.sleep && G.menu.who === who) return SS.sleepOutfitOf(G, who); if (who === 'guest' && G.styleGig) return G.styleGig.outfit; if (who === 'draft' && G.menu && G.menu.kind === 'creator') return G.menu.p.outfit; var S = G.save, o = S.style || (S.style = {}); return notHers(G, who, o[who] || (o[who] = fresh(who))); };
   function owned(G) { var S = G.save; if (!S.clothes) { S.clothes = []; ['sarah', 'keegan'].forEach(function (w) { var o = SS.outfitOf(G, w); SS.WEAR_SLOTS.forEach(function (k) { if (o[k] && S.clothes.indexOf(o[k].id) < 0) S.clothes.push(o[k].id); }); }); } return S.clothes; }
+  // one wardrobe card (the tray's, and search's results: spec 014, part E)
+  function drawStyleCard(G, it, sx, sy, idx, o) {
+    var m = G.menu, c = G.c, R = SS.R, txt = SS.txt, hit = SS.hit;
+    var worn = it.piece ? wearing(o, it.piece) : it.hair ? o.hair === it.hair : (o.shade || 0) === it.shade && m.who !== 'sarah';
+    R(sx, sy, 55, 28, worn ? '#fde3ea' : (m.focus && m.cur === idx ? P.blush : '#fbeedd')); R(sx, sy + 27, 55, 1, P.trayEdge);
+    icon(c, it, sx + 3, sy + 4, G, m.who);
+    if (worn) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx + 1, sy + 1, 53, 26); c.lineWidth = 1; }
+    if (m.focus && m.cur === idx) { c.strokeStyle = P.ink; c.strokeRect(sx + .5, sy + .5, 54, 27); }
+    if (it.piece) {
+      it.piece.sw.slice(0, 4).forEach(function (cc, k) { var pd = SS.artPieceIcon && SS.artPieceIcon(it.piece, m.who, k, G); R(sx + 33 + (k % 2) * 9, sy + 4 + Math.floor(k / 2) * 8, 7, 7, INK); R(sx + 34 + (k % 2) * 9, sy + 5 + Math.floor(k / 2) * 8, 5, 5, (pd && pd.dot) || cc[1]); });
+      if (it.piece.ours) SS.heart(worn ? sx + 33 : sx + 45, sy + 19, P.roseHi);
+      var pr = priceOf(G, it.piece); if (pr) { R(sx + 2, sy + 19, 22, 7, '#fff6ea'); c.fillStyle = '#ffd56b'; c.fillRect(sx + 3, sy + 20, 4, 4); txt(String(pr), sx + 9, sy + 20, P.ink, 4); }
+    } else txt(it.hair ? SHORT[it.hair] : String(it.shade + 1), sx + 41, sy + 11, P.ink, 4, 'center');
+    hit(G, sx, sy, 55, 28, function () { m.cur = idx; pickCard(G, it); }, { styleCard: it });
+    // a worn piece's colors, paint, patterns and print (part C): the brush chip on its card
+    if (worn && it.piece) { R(sx + 41, sy + 20, 13, 7, P.rose); R(sx + 41, sy + 26, 13, 1, P.roseSh); R(sx + 44, sy + 23, 6, 1, '#fff'); R(sx + 49, sy + 22, 2, 2, '#fff'); R(sx + 43, sy + 24, 2, 1, '#fff'); hit(G, sx + 37, sy + 13, 20, 17, function () { m.cur = idx; SS.editPiece(G, it.piece.slot); }); }   // below the swatch dots
+  }
+  SS.drawStyleCard = function (G, it, sx, sy, idx) { drawStyleCard(G, it, sx, sy, idx, SS.outfitOf(G, G.menu.who)); };
   function priceOf(G, d) { return !G.styleGig && G.mode === 'life' && owned(G).indexOf(d.id) < 0 ? d.price : 0; }
   function wearing(o, d) { var w = o[d.slot]; return !!(w && w.id === d.id); }
   // put a piece on (or take it off): a dress takes off the top and bottom, and a top or bottom takes off a dress
@@ -15075,34 +15123,28 @@ var SS = window.SS = window.SS || {};
     if (m.edit) drawEdit(G, W, y);
     else {
     txt(G.mode === 'life' ? (G.save.coins || 0) + ' COINS' : PIECES.length + ' PIECES', W - 6, y + 7, P.soft, 6, 'right');
+    var found = SS.searchShown(G, m);
     TABS.forEach(function (tb, i) {
-      var tx = 4 + i * 29.2, on = tb === m.tab;
+      var tx = 4 + i * 29.2, on = tb === m.tab && !found;
       R(tx, y + 20, 27, 16, on ? P.rose : (tb === 'holiday' ? '#fdeccf' : '#fbeedd')); R(tx, y + 35, 27, 1, on ? P.roseSh : P.trayEdge); tabIcon(i, tx + 7, y + 23, on);
-      hit(G, tx - 1, y + 18, 29, 20, function () { m.tab = tb; m.page = 0; m.cur = 0; });
+      hit(G, tx - 1, y + 18, 29, 20, function () { m.tab = tb; m.page = 0; m.cur = 0; m.search = null; });   // a tab clears a search (spec 014, part E3)
     });
-    var list = SS.styleCards(G, m.who, m.tab), o = SS.outfitOf(G, m.who), pages = Math.max(1, Math.ceil(list.length / 8));
+    var list = found ? SS.styleSearch(G, m.who, found.q) : SS.styleCards(G, m.who, m.tab), o = SS.outfitOf(G, m.who), pages = Math.max(1, Math.ceil(list.length / 8));
     if (m.page >= pages) m.page = pages - 1;
-    txt(m.tab === 'hair' && m.who === 'sarah' ? 'HAIR: STYLES · ALWAYS GINGER' : TAB_NAMES[m.tab], 6, y + 41, P.ink, 6);
-    if (pages > 1) { txt((m.page + 1) + '/' + pages, W - 26, y + 41, P.soft, 6, 'center'); hit(G, W - 52, y + 37, 18, 12, function () { if (m.page > 0) m.page--; }); hit(G, W - 18, y + 37, 18, 12, function () { if (m.page < pages - 1) m.page++; }); txt('‹', W - 46, y + 40, P.ink, 7); txt('›', W - 12, y + 40, P.ink, 7); }
-    if (!list.length) { SS.vt(m.tab === 'holiday' ? 'Christmas clothes join with the rest of the wardrobe.' : 'More pieces come with the rest of the wardrobe.', 8, y + 56, P.soft, 12); }
+    if (found) SS.searchChip(G, 4, y + 37, W - 4 - 30 - (pages > 1 ? 56 : 0), found, list.length);
+    else txt(m.tab === 'hair' && m.who === 'sarah' ? 'HAIR: STYLES · ALWAYS GINGER' : TAB_NAMES[m.tab], 6, y + 41, P.ink, 6);
+    // the page arrows sit left of the search button (spec 014, part E1)
+    if (pages > 1) { txt((m.page + 1) + '/' + pages, W - 52, y + 41, P.soft, 6, 'center'); hit(G, W - 78, y + 37, 18, 12, function () { if (m.page > 0) m.page--; }); hit(G, W - 44, y + 37, 16, 12, function () { if (m.page < pages - 1) m.page++; }); txt('‹', W - 72, y + 40, P.ink, 7); txt('›', W - 38, y + 40, P.ink, 7); }
+    SS.searchButton(G, W - 27, y + 36);
+    if (found && !list.length) SS.vt('Nothing matches. Try another word.', 8, y + 56, P.soft, 12);
+    else if (!list.length) { SS.vt(m.tab === 'holiday' ? 'Christmas clothes join with the rest of the wardrobe.' : 'More pieces come with the rest of the wardrobe.', 8, y + 56, P.soft, 12); }
     list.slice(m.page * 8, m.page * 8 + 8).forEach(function (it, j) {
-      var colI = j % 4, row = Math.floor(j / 4), sx = 5 + colI * 58, sy = y + 50 + row * 30, idx = m.page * 8 + j;
-      var worn = it.piece ? wearing(o, it.piece) : it.hair ? o.hair === it.hair : (o.shade || 0) === it.shade && m.who !== 'sarah';
-      R(sx, sy, 55, 28, worn ? '#fde3ea' : (m.focus && m.cur === idx ? P.blush : '#fbeedd')); R(sx, sy + 27, 55, 1, P.trayEdge);
-      icon(c, it, sx + 3, sy + 4, G, m.who);
-      if (worn) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx + 1, sy + 1, 53, 26); c.lineWidth = 1; }
-      if (m.focus && m.cur === idx) { c.strokeStyle = P.ink; c.strokeRect(sx + .5, sy + .5, 54, 27); }
-      if (it.piece) {
-        it.piece.sw.slice(0, 4).forEach(function (cc, k) { var pd = SS.artPieceIcon && SS.artPieceIcon(it.piece, m.who, k, G); R(sx + 33 + (k % 2) * 9, sy + 4 + Math.floor(k / 2) * 8, 7, 7, INK); R(sx + 34 + (k % 2) * 9, sy + 5 + Math.floor(k / 2) * 8, 5, 5, (pd && pd.dot) || cc[1]); });
-        if (it.piece.ours) SS.heart(worn ? sx + 33 : sx + 45, sy + 19, P.roseHi);
-        var pr = priceOf(G, it.piece); if (pr) { R(sx + 2, sy + 19, 22, 7, '#fff6ea'); c.fillStyle = '#ffd56b'; c.fillRect(sx + 3, sy + 20, 4, 4); txt(String(pr), sx + 9, sy + 20, P.ink, 4); }
-      } else txt(it.hair ? SHORT[it.hair] : String(it.shade + 1), sx + 41, sy + 11, P.ink, 4, 'center');
-      hit(G, sx, sy, 55, 28, function () { m.cur = idx; pickCard(G, it); }, { styleCard: it });
-      // a worn piece's colors, paint, patterns and print (part C): the brush chip on its card
-      if (worn && it.piece) { R(sx + 41, sy + 20, 13, 7, P.rose); R(sx + 41, sy + 26, 13, 1, P.roseSh); R(sx + 44, sy + 23, 6, 1, '#fff'); R(sx + 49, sy + 22, 2, 2, '#fff'); R(sx + 43, sy + 24, 2, 1, '#fff'); hit(G, sx + 37, sy + 13, 20, 17, function () { m.cur = idx; SS.editPiece(G, it.piece.slot); }); }   // below the swatch dots
+      var colI = j % 4, row = Math.floor(j / 4);
+      drawStyleCard(G, it, 5 + colI * 58, y + 50 + row * 30, m.page * 8 + j, o);
     });
     }
     SS.drawStyleDrag(G);
+    SS.drawSearchCard(G, W, H);   // the search card while she types (spec 014, part E; search.js)
     if (m.list) drawNameList(G, W, cy + 17);
     if (m.favs) drawOutfitFavs(G, W, H);
     if (m.shot) SS.drawShot(G, W, H, m.shot, function () { m.shot = null; });
@@ -18332,6 +18374,7 @@ var SS = window.SS = window.SS || {};
       var ha = Math.max(0, a), hb = Math.min(W, b), hy = Math.min(H - trayH, iso(q.x + q.w, 2.4)[1]); if (hb - ha > 4 && hy > 40) SS.hit(G, ha, 30, hb - ha, hy - 30, function () { SS.streetWalk(G, i); });   // on screen only
     });
     SS.drawTopBar(G, W);
+    SS.backChip(G, 4, 27, function () { if (m.card) m.card = false; else G.menu = null; });   // what B did: a card first, then home (spec 014, part C)
     var y = H - trayH; trayBase(W, y, trayH);
     if (!m.card) {
       txt('THE BLOCK', 6, y + 6, P.trayInk, 8); vt('Tap a home to walk there', W - 6, y + 4, '#8e6670', 10, 'right');
@@ -18454,8 +18497,8 @@ var SS = window.SS = window.SS || {};
     var x = 4, y = 4, w = W - 32, h = 20; R(x, y, w, h, P.tray); R(x, y + h - 1, w, 1, P.trayEdge); G.c.strokeStyle = P.rose; G.c.strokeRect(x + .5, y + .5, w - 1, h - 1);
     var sw = G.copy.colors, ks = Object.keys(sw).slice(0, 3); ks.forEach(function (k, i) { R(x + 5 + i * 8, y + 6, 7, 7, P.dark); R(x + 6 + i * 8, y + 7, 5, 5, sw[k]); });
     SS.txt('TAP PIECES TO PAINT', x + 32, y + 7, P.ink, 5);
+    SS.hit(G, x, y, w, h, function () {}, { block: true });   // first, under Done: on top it hid Done from a tap once the game got bigger (spec 014 touch walk, Dec 8)
     SS.btn(x + w - 42, y + 3, 38, 'DONE', true, 13, 5); SS.hit(G, x + w - 44, y, 42, h, function () { G.copy = null; });
-    SS.hit(G, x, y, w, h, function () {}, { block: true });
   };
 
   // ---------- Another one ----------
@@ -18600,6 +18643,208 @@ var SS = window.SS = window.SS || {};
 })();
 
 </script>
+<script>/* search.js */
+// Sarah's Sim search (spec 014, part E; mockups/search-v2.png): a rose magnifier button at the far right of the tray's label line
+// on the Home catalog, the yard catalog and the Style list. Tapping it dims the room and drops a card under the top bar with a real
+// text box (the phone's own keyboard); matches show in the card as she types, up to 8 at a time. The keyboard's search key, or a tap
+// outside the card, puts every match in the tray across its tabs under a pink "LAMP" · 7 FOUND chip; × clears it, and so does a tab.
+// The search lives on the tray (G.tray.search) or the Style screen (G.menu.search) and is never saved.
+(function () {
+  var P = SS.P;
+
+  // ---------- matching (part E4): every word she types must start a word of the piece's name, tab, use, holiday or Ours ----------
+  function words(s) { return String(s || '').toLowerCase().replace(/'/g, '').split(/[^a-z0-9]+/).filter(Boolean); }
+  SS.searchWords = words;
+  SS.searchMatch = function (hay, q) {
+    var hw = words(hay), qw = words(q);
+    return qw.length > 0 && qw.every(function (w) { return hw.some(function (h) { return h.indexOf(w) === 0; }); });
+  };
+  // what each tab answers to, besides its own name ("chair" finds Seating)
+  var TAB_WORDS = {
+    seating: 'seating seat chair sofa couch armchair stool bench', tables: 'tables table desk', beds: 'beds bed',
+    storage: 'storage shelf shelves cabinet cupboard dresser wardrobe', lights: 'lights light', plants: 'plants plant',
+    rugs: 'rugs rug carpet', wall: 'wall art picture', decor: 'decor decoration', holiday: 'holiday holidays', ours: 'ours our',
+    ybeds: 'yard beds bed garden', ypaths: 'paths path ground', yfences: 'fences fence gate', ydecor: 'yard decor decoration',
+    ystruct: 'structures shed', yseeds: 'seeds seed', ypots: 'pots pot planter'
+  };
+  var USE_WORDS = { tv: 'tv television', litter: 'litter box', meal: 'meal food', bowl: 'bowl food', tub: 'tub bath bathtub' };
+  function holidayWords(k) { var h = SS.HOLIDAYS && SS.HOLIDAYS[k]; return k ? k + ' ' + (h ? h.name : '') : ''; }
+  function catalogHay(it) {
+    if (it.ground) return (it.name || '') + ' ground path paint';
+    var d = it.def;
+    return [d.name, d.tab, TAB_WORDS[d.tab] || '', d.use || '', USE_WORDS[d.use] || '', d.plant || '', holidayWords(d.holiday),
+      d.tab === 'ours' || d.real ? 'ours our' : ''].join(' ');
+  }
+  SS.catalogHay = catalogHay;
+  var STYLE_WORDS = {
+    hair: 'hair hairstyle', tops: 'tops top shirt', bottoms: 'bottoms bottom pants', dresses: 'dresses dress', shoes: 'shoes shoe',
+    extras: 'extras extra accessories', ours: 'ours our', holiday: 'holiday holidays'
+  };
+  function styleHay(it) {
+    if (it.hair) return it.name + ' ' + it.hair + ' hair hairstyle';
+    if (it.shade !== undefined) return it.name + ' hair color colour';
+    var d = it.piece;
+    return [d.name, d.tab, STYLE_WORDS[d.tab] || '', d.kind || '', d.slot || '', holidayWords(d.holiday), d.ours ? 'ours our' : ''].join(' ');
+  }
+  SS.styleHay = styleHay;
+
+  // ---------- the lists (part E5): Home and the yard search their own catalog, Style whoever she's dressing ----------
+  SS.catalogSearch = function (G, q) {
+    var out = [], seen = {};
+    SS.catalogTabs(G).forEach(function (tab) {
+      if (tab === 'recent' || tab === 'stored') return;
+      G.catalogList(tab).items.forEach(function (it) {
+        var k = it.ground ? 'g:' + it.ground : it.id;
+        if (seen[k] || !SS.searchMatch(catalogHay(it), q)) return;
+        seen[k] = 1; out.push(it);
+      });
+    });
+    return out;
+  };
+  SS.styleSearch = function (G, who, q) {
+    var out = [], seen = {};
+    SS.STYLE_TABS.forEach(function (tab) {
+      SS.styleCards(G, who, tab).forEach(function (it) {
+        var k = it.piece ? 'p:' + it.piece.id : it.hair ? 'h:' + it.hair : 's:' + it.shade;
+        if (seen[k] || !SS.searchMatch(styleHay(it), q)) return;
+        seen[k] = 1; out.push(it);
+      });
+    });
+    return out;
+  };
+
+  // ---------- whose search: the Style screen's, or the Home and yard catalog tray's ----------
+  function holder(G) {
+    if (G.screen !== 'home') return null;
+    if (G.menu) return G.menu.kind === 'style' && !G.menu.edit && !G.menu.list && !G.menu.favs && !G.menu.shot ? G.menu : null;
+    return G.trayState && G.trayState() === 'catalog' ? G.tray : null;
+  }
+  SS.searchHolder = holder;
+  function results(G, h, q) { return h === G.menu ? SS.styleSearch(G, h.who, q) : SS.catalogSearch(G, q); }
+  SS.searchResults = function (G) { var h = holder(G), s = h && h.search; return s && s.q ? results(G, h, s.q) : null; };
+  // the search showing in the tray (typing done, words in): the tray lists these in place of a tab
+  SS.searchShown = function (G, h) { var s = h && h.search; return s && !s.typing && s.q ? s : null; };
+
+  // ---------- the text box: one real <input> over the card's field, so the phone's keyboard comes up ----------
+  var box = null, boxFor = null, blurT = 0;
+  function input() {
+    if (box) return box;
+    box = document.createElement('input');
+    box.type = 'search'; box.setAttribute('enterkeyhint', 'search'); box.setAttribute('autocomplete', 'off'); box.setAttribute('autocapitalize', 'off');
+    box.setAttribute('autocorrect', 'off'); box.spellcheck = false; box.setAttribute('aria-label', 'Search'); box.id = 'ssSearch';
+    // 16 px type or bigger, or the iPhone zooms the page when the box takes focus
+    box.style.cssText = 'position:fixed;display:none;z-index:20;margin:0;padding:0 2px;border:0;outline:0;background:transparent;color:#3b2430;' +
+      'font:16px "VT323",monospace;-webkit-appearance:none;appearance:none;border-radius:0;caret-color:#e46f8b';
+    box.addEventListener('input', function () { var s = boxFor && boxFor.search; if (s) { s.q = box.value; s.page = 0; } });
+    box.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); box.blur(); } if (e.key === 'Escape') box.blur(); });
+    box.addEventListener('focus', function () { clearTimeout(blurT); });
+    // the keyboard's search key, or the keyboard put away: show every match in the tray (a result tapped meanwhile still lands)
+    box.addEventListener('blur', function () { var h = boxFor; clearTimeout(blurT); blurT = setTimeout(function () { if (h && h.search && h.search.typing && document.activeElement !== box) finish(h); }, 250); });
+    document.body.appendChild(box);
+    return box;
+  }
+  function finish(h) {
+    var s = h.search; if (!s) return;
+    if (!String(s.q || '').trim()) h.search = null; else { s.typing = false; s.page = 0; if (h.page !== undefined) h.page = 0; }
+    if (box && document.activeElement === box) box.blur();
+  }
+  SS.searchFinish = function (G) { var h = holder(G); if (h && h.search) finish(h); };
+  function clear(h) { h.search = null; if (h.page !== undefined) h.page = 0; if (box && document.activeElement === box) box.blur(); }
+  SS.searchClear = function (G) { var h = holder(G); if (h) clear(h); };
+  SS.searchOpen = function (G) {
+    var h = holder(G); if (!h) return;
+    var q = h.search ? h.search.q : '';
+    h.search = { q: q, typing: true, page: 0 };
+    var b = input(); b.value = q; boxFor = h; place(G);
+    try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); }   // inside the tap, so the phone shows its keyboard
+  };
+  SS.searchType = function (G, q) { var h = holder(G); if (h && h.search) { h.search.q = q; h.search.page = 0; if (box) box.value = q; } };   // for the checks
+
+  // the card's place, in canvas pixels
+  function cardRect(G, W) { return { x: 2, y: 24, w: W - 4, h: 90 }; }
+  SS.searchCardRect = function (G) { return cardRect(G, 240); };
+  function place(G) {
+    var h = holder(G), b = box;
+    if (!b) return;
+    var on = h && h.search && h.search.typing && h === boxFor;
+    if (!on) { if (b.style.display !== 'none') { b.style.display = 'none'; if (document.activeElement === b) b.blur(); } return; }
+    var cv = G.c.canvas, r = cv.getBoundingClientRect(), W = 240, k = r.width / W, cr = cardRect(G, W);
+    var fx = cr.x + 14, fy = cr.y + 3, fw = cr.w - 32, fh = 13;
+    b.style.left = (r.left + fx * k) + 'px'; b.style.top = (r.top + fy * k) + 'px'; b.style.width = (fw * k) + 'px'; b.style.height = (fh * k) + 'px';
+    b.style.fontSize = Math.max(16, Math.round(fh * k * .95)) + 'px'; b.style.lineHeight = (fh * k) + 'px';
+    if (b.style.display !== 'block') b.style.display = 'block';
+  }
+  // every frame: the box follows the card, and goes when the search does (part E6: leaving the tray clears it)
+  SS.searchSync = function (G) {
+    if (G.tray && G.tray.search && (G.screen !== 'home' || G.menu || G.trayState() !== 'catalog')) G.tray.search = null;
+    var T = G.tray;
+    if (T && T.search) { var tabs = SS.catalogTabs(G).join(); if (T.searchIn && T.searchIn !== tabs) T.search = null; else T.searchIn = tabs; }   // into the yard or back in: a new catalog
+    if (T && !T.search) T.searchIn = null;
+    if (box) place(G);
+  };
+
+  // ---------- drawing ----------
+  function magnifier(x, y, col) { var R = SS.R; R(x + 1, y, 3, 1, col); R(x, y + 1, 1, 3, col); R(x + 4, y + 1, 1, 3, col); R(x + 1, y + 4, 3, 1, col); R(x + 4, y + 4, 1, 1, col); R(x + 5, y + 5, 1, 1, col); R(x + 6, y + 6, 1, 1, col); }
+  SS.magnifier = magnifier;
+  function cross(x, y, col) { var R = SS.R; for (var i = 0; i < 5; i++) { R(x + i, y + i, 1, 1, col); R(x + 4 - i, y + i, 1, 1, col); } }
+  // the rose search button (part E1), at the far right of the label line
+  SS.searchButton = function (G, x, y) {
+    var R = SS.R, h = holder(G), on = h && h.search;
+    R(x, y, 22, 13, P.rose); R(x, y + 12, 22, 1, P.roseSh); if (on) R(x, y, 22, 1, P.roseHi);
+    magnifier(x + 8, y + 3, '#fff');
+    return SS.hit(G, x, y, 22, 13, function () { SS.searchOpen(G); }, { tip: 'search' });
+  };
+  // the pink chip in the label's place: "LAMP" · 7 FOUND, with × to clear it (part E3)
+  SS.searchChip = function (G, x, y, w, s, n) {
+    var R = SS.R, txt = SS.txt, h = holder(G);
+    R(x, y, w, 11, '#fde3ea'); R(x, y + 10, w, 1, '#f3b6c4');
+    magnifier(x + 3, y + 2, P.rose);
+    var q = String(s.q).trim().toUpperCase(), label = '"' + q + '" · ' + n + ' FOUND';
+    if (SS.tw(label, 6) > w - 26) label = '"' + q + '" · ' + n;   // a long word keeps itself and drops FOUND first
+    while (SS.tw(label, 6) > w - 26 && q.length > 1) { q = q.slice(0, -1); label = '"' + q + '…" · ' + n; }
+    txt(label, x + 12, y + 3, P.ink, 6);
+    R(x + w - 11, y + 1, 9, 9, P.rose); cross(x + w - 9, y + 3, '#fff');
+    SS.hit(G, x + 12, y, w - 24, 11, function () { SS.searchOpen(G); });   // the words: type again
+    return SS.hit(G, x + w - 13, y - 1, 13, 13, function () { if (h) clear(h); }, { tip: 'search-clear' });
+  };
+  // the card while she types (part E2): drawn over the dimmed room, under the top bar, above the keyboard
+  SS.drawSearchCard = function (G, W, H) {
+    var h = holder(G), s = h && h.search;
+    if (!s || !s.typing) return;
+    var R = SS.R, txt = SS.txt, c = G.c, cr = cardRect(G, W), style = h === G.menu;
+    R(0, 0, W, H, 'rgba(34,23,31,.45)');
+    SS.hit(G, 0, 0, W, H, function () { finish(h); }, { block: true, tip: 'search-outside' });   // a tap outside the card: done typing
+    R(cr.x, cr.y, cr.w, cr.h, '#fff6ea'); R(cr.x, cr.y + cr.h - 1, cr.w, 1, P.trayEdge);
+    c.strokeStyle = P.rose; c.lineWidth = 1; c.strokeRect(cr.x + .5, cr.y + .5, cr.w - 1, cr.h - 1);
+    SS.hit(G, cr.x, cr.y, cr.w, cr.h, function () {}, { block: true, tip: 'search-card' });
+    // the field: the real text box sits on it
+    var fx = cr.x + 3, fy = cr.y + 3, fw = cr.w - 6;
+    R(fx, fy, fw, 13, '#fff'); c.strokeStyle = '#f3b6c4'; c.strokeRect(fx + .5, fy + .5, fw - 1, 12);
+    magnifier(fx + 3, fy + 3, P.rose);
+    if (!s.q && (!box || box.style.display === 'none')) txt('TYPE TO SEARCH', fx + 13, fy + 4, P.soft, 6);
+    SS.hit(G, fx, fy, fw - 14, 13, function () { var b = input(); try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); } });
+    R(fx + fw - 12, fy + 2, 10, 9, P.trayEdge); cross(fx + fw - 10, fy + 4, P.ink);
+    SS.hit(G, fx + fw - 14, fy - 2, 16, 17, function () { clear(h); }, { tip: 'search-cancel' });
+    // the matches, 8 at a time
+    var list = s.q ? results(G, h, s.q) : [], per = 8, pages = Math.max(1, Math.ceil(list.length / per));
+    if (s.page >= pages) s.page = pages - 1;
+    var where = style ? 'STYLE' : SS.catalogTabs(G)[0] && SS.YARD_TABS && SS.YARD_TABS.indexOf(SS.catalogTabs(G)[0]) >= 0 ? 'YARD' : 'HOME';
+    txt(where + (s.q ? ' · ' + list.length + ' FOUND' : ''), fx + 2, cr.y + 19, P.soft, 5);
+    if (pages > 1) {
+      txt('‹', cr.x + cr.w - 46, cr.y + 17, s.page > 0 ? P.ink : P.trayEdge, 7); txt((s.page + 1) + '/' + pages, cr.x + cr.w - 26, cr.y + 18, P.soft, 6, 'center'); txt('›', cr.x + cr.w - 12, cr.y + 17, s.page < pages - 1 ? P.ink : P.trayEdge, 7);
+      SS.hit(G, cr.x + cr.w - 52, cr.y + 15, 18, 12, function () { if (s.page > 0) s.page--; }); SS.hit(G, cr.x + cr.w - 18, cr.y + 15, 18, 12, function () { if (s.page < pages - 1) s.page++; });
+    }
+    if (s.q && !list.length) SS.vt('Nothing matches. Try another word.', fx + 4, cr.y + 34, P.soft, 12);
+    list.slice(s.page * per, s.page * per + per).forEach(function (it, j) {
+      var sx = cr.x + 3 + (j % 4) * 58, sy = cr.y + 28 + Math.floor(j / 4) * 30, n0 = G.hits.length;
+      if (style) SS.drawStyleCard(G, it, sx, sy, -1); else SS.drawCatalogCard(G, it, sx, sy, 55, false);
+      // a result is taken like a tray card; then the keyboard goes and the tray shows every match
+      for (var k = n0; k < G.hits.length; k++) (function (e) { var fn = e.fn; e.fn = function () { var r = fn.apply(this, arguments); if (h.search) finish(h); return r; }; })(G.hits[k]);
+    });
+  };
+})();
+
+</script>
 <script>/* guide.js */
 // Sarah's Sim: the Guide and first-time tips (spec 011; bible, Play, Guide; mockups/guide-v1).
 //   Part A, the contents: Try this next (three things she hasn't done yet, for the mode she's in), the 16 topic tiles (they
@@ -18633,7 +18878,7 @@ var SS = window.SS = window.SS || {};
   function homeShot(G) { G.menu = null; G.bubble = null; G.meters = null; G.tip = null; }
   var T = [
     { id: 'around', name: 'GETTING AROUND', icon: 'around', label: 'THE VIEW BUTTONS',
-      steps: ['Pinch to zoom, and slide with two fingers or the D-pad.', 'The walls button switches UP, CUT and DOWN, and TURN spins the home.', 'The 1, 2 and 3 buttons switch floors.', 'Start, or the menu button in the corner, opens the menu.', 'SETTINGS in the menu sets the music and sound volume, and bigger text.'],
+      steps: ['Pinch to zoom, and slide with two fingers.', 'The walls button switches UP, CUT and DOWN, and TURN spins the home.', 'The 1, 2 and 3 buttons switch floors.', 'The menu button in the corner opens the menu.', 'SETTINGS in the menu sets the music and sound volume, and bigger text.'],
       tip: 'Lost Sarah? Tap her face in the top bar.',
       shot: homeShot, at: function (G, H) { return [240, 0]; },
       can: function (G) { return true; }, go: function (G) { G.menu = null; } },
@@ -18883,7 +19128,7 @@ var SS = window.SS = window.SS || {};
     c.restore();
     if (m.scroll < L.max) { var ax = x + w - 12, ay = L.bottom - 6; R(ax, ay, 7, 1, P.rose); R(ax + 1, ay + 1, 5, 1, P.rose); R(ax + 2, ay + 2, 3, 1, P.rose); R(ax + 3, ay + 3, 1, 1, P.rose); }
     if (m.scroll > 0) { var bx = x + w - 12, by0 = L.top + 2; R(bx + 3, by0, 1, 1, P.rose); R(bx + 2, by0 + 1, 3, 1, P.rose); R(bx + 1, by0 + 2, 5, 1, P.rose); R(bx, by0 + 3, 7, 1, P.rose); }
-    // the bottom line: B BACK, and the TIPS switch
+    // the bottom line: the back arrow, and the TIPS switch
     SS.backHint(x + 8, y + h - 16); SS.hit(G, x + 4, y + h - 18, 60, 16, function () { back(G); });
     var on2 = SS.guideState().tips, sel = m.cur === n + T.length, sx = x + w - 40, sy = y + h - 15;
     txt('TIPS', sx - 6, y + h - 13, sel ? P.rose : P.ink, 6, 'right');
@@ -19004,7 +19249,7 @@ var SS = window.SS = window.SS || {};
 
   // ---------- first-time tips (part D) ----------
   var TIPS = {
-    home: ['THE HOME', 'around', 'tray', 'Drag furniture from the tray into the room. Start opens the menu, with a Guide.'],
+    home: ['THE HOME', 'around', 'tray', 'Drag furniture from the tray into the room. The menu button opens the menu, with a Guide.'],
     catalog: ['THE CATALOG', 'decor', 'card', 'Drag a card into the room to place it. Tap it after to turn it or change its colors.'],
     piece: ['A PIECE', 'decor', 'piece', 'Move it or put it away. Swatches and PAINT change its colors.'],
     style: ['STYLE', 'style', 'style', 'Tap a piece to try it on. The arrows spin her round.'],
@@ -19871,9 +20116,10 @@ var SS = window.SS = window.SS || {};
 // Sarah's Sim: the game. Screens (spec 001, part A): the first-open gift (once only), the title in winter, and the home.
 // The home screen (part B) shows the home in the diagonal view with the top bar, the view controls and the tray; decorating
 // (parts C and D) and, in Life mode, playing as Sarah on the real clock (spec 006, parts A and B).
-// Controls (bible, Controls and screen): touch first, buttons too. Pinch zooms, two fingers (or one on empty floor) slide,
-// the D-pad slides too; drag a card into the room to place it. Buttons: the D-pad moves a held piece a tile at a time, A
-// places, B cancels, Select turns it; Start opens the menu. No L or R.
+// Controls (bible, Controls and screen; spec 014): touch only, with no handheld. Pinch zooms, two fingers (or one on empty floor)
+// slide; drag a card into the room to place it; every screen closes by tap. The keyboard still works for testing on a computer
+// (arrows, Z, X, Enter, Backspace): the arrows move a held piece a tile at a time, Z places, X cancels, Backspace turns it,
+// Enter opens the menu. No L or R.
 (function () {
   var W0 = 240, I = SS.I, FH = SS.FH;
   var cv = document.getElementById('cv'), c = cv.getContext('2d');
@@ -19888,11 +20134,23 @@ var SS = window.SS = window.SS || {};
   // Sarah's Sim lifts the studio's 320 px cap (Keegan, Nov 26: the shell-space question): on a tall phone the room view grows to
   // fill the screen between the title bar and the controls, with the tray kept at the bottom, instead of dark bands
   var screenEl = document.getElementById('screen'), MAX_H = 560;
+  // Sharp pixels (spec 014, part B): every game pixel is a whole number of phone pixels, the largest that fits the width (5 on
+  // her iPhone 15 Pro Max, 3 on an iPhone SE), centered with plain side edges; if that would leave more than about 10% of the
+  // width empty, the game fills the width instead, as before. The height still fills the screen (up to MAX_H). Taps read the
+  // canvas's real size and place, so they land where she taps
+  SS.fitScale = function (boxW, dpr) {
+    var n = Math.floor(boxW * dpr / W0 + 1e-6), w = n * W0 / dpr;
+    return n >= 1 && (boxW - w) / boxW <= .1 ? w : boxW;
+  };
   function fit() {
     var f = StudioMove.fit(screenEl, cv, MAX_H); if (!f) return;
-    G.H = f.h; var k = f.boxW / W0;
-    cv.style.width = f.boxW + 'px'; cv.style.height = Math.round(f.h * k) + 'px';
-    cv.style.top = Math.max(0, Math.round((f.boxH - f.h * k) / 2)) + 'px';
+    var dpr = window.devicePixelRatio || 1, cw = SS.fitScale(f.boxW, dpr), k = cw / W0;
+    var h = Math.max(130, Math.min(MAX_H, Math.floor(f.boxH / k + 1e-6))); if (h !== cv.height) cv.height = h;   // as tall as fits at this scale (StudioMove's floor of 130)
+    G.H = cv.height;
+    var px = function (v) { return Math.round(v * dpr) / dpr; };   // edges on whole phone pixels
+    cv.style.width = px(cw) + 'px'; cv.style.height = px(G.H * k) + 'px';
+    cv.style.left = px(Math.max(0, (f.boxW - cw) / 2)) + 'px';
+    cv.style.top = px(Math.max(0, (f.boxH - G.H * k) / 2)) + 'px';
     c.imageSmoothingEnabled = false;
   }
   window.addEventListener('resize', fit);
@@ -20037,7 +20295,9 @@ var SS = window.SS = window.SS || {};
     var after = G.cam.toWorld(mid.x, mid.y);
     G.cam.x += before[0] - after[0]; G.cam.y += before[1] - after[1]; clampCam();
   }
-  function snapZoom() { var z = G.cam.zoom, s = Math.round(z * 2) / 2; G.zoomTo = s; }
+  // pinch zooms freely; on release it settles at 1x, 2x or 3x, so zoomed art stays as sharp as the rest (spec 014, part D1)
+  function snapZoom() { var z = G.cam.zoom, s = Math.max(1, Math.min(3, Math.round(z))); G.zoomTo = s; }
+  SS.snapZoomOf = function (z) { return Math.max(1, Math.min(3, Math.round(z))); };   // for the checks
   // screen point -> world point (lot px, without the world canvas offset)
   function toWorld(p) { var q = G.cam.toWorld(p.x, p.y); return [q[0] - SS.OFF[0], q[1] - SS.OFF[1]]; }
   function toScreen(wx, wy) { return G.cam.toView(wx + SS.OFF[0], wy + SS.OFF[1]); }
@@ -20784,6 +21044,7 @@ var SS = window.SS = window.SS || {};
     if (G.party && !G.menu) SS.drawPartyOver(G, W0, H, toScreen);   // party guests knocking and chatting (party.js)
     SS.drawViewControls(G, W0, G.mode === 'life' && (G.act || G.queue.length) ? 40 : 24, H - trayH - 16);
     SS.drawTray(G, W0, H);
+    SS.drawSearchCard(G, W0, H);   // the search card while she types (spec 014, part E; search.js)
     if (G.slideBack) slideBackAnim(now, H);
     if (G.bubble) SS.drawBubble2(G, W0, G.bubble);
     if (G.meters && G.mode === 'life') SS.drawMeters(G, G.bubble ? W0 - 92 : 4, G.bubble ? G.bubbleTop + 2 : 40, G.meters);   // beside the bubble, as in cooking-v1
@@ -20863,6 +21124,7 @@ var SS = window.SS = window.SS || {};
       if (G.toastT) { if (now > G.toastT.until) G.toastT = null; else SS.drawToast(G, W0, H, G.toastT); }
       if (G.screen === 'home') { SS.guideTick(G, now); if (G.tip) SS.drawTip(G, W0, H, now); } else G.tip = null;   // first-time tips (guide.js)
       if (G.confirm) SS.drawConfirm(G, W0, H, G.confirm);
+      SS.searchSync(G);   // the search box follows its card, and goes with it (search.js)
       try { SS.snd.tick(G); } catch (e) {}   // music and sounds (spec 013; music.js): never in the way of the game
     }
     requestAnimationFrame(loop);

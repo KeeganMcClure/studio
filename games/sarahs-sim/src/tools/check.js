@@ -1,8 +1,8 @@
 // Automatic checks for Sarah's Sim (the first playtest slice: spec 001 parts A, B, C, D and F, spec 006 parts A and B).
 // Runs the bundled build (dist/index.html, built from the private-data placeholder only, served on a local web server) in the pre-installed browser:
-//   1. sizes: at 320 x 480, 375 x 550 and 375 x 667 it loads with no errors and no blank screen; the D-pad, A, B, Select and
-//      Start are on screen and take taps; there are no L or R buttons (bible, Controls and screen); 300 random presses on the
-//      title and the home throw no errors; the title menu and the Life top bar fit with nothing cut off
+//   1. sizes: at 320 x 480, 375 x 550 and 375 x 667 it loads with no errors and no blank screen; there is no handheld (no shell,
+//      brand strip, D-pad, A, B, Select, Start, L or R: spec 014, part A); 200 random taps (and 100 keys, as on a computer) on
+//      the title and the home throw no errors; the title menu and the Life top bar fit with nothing cut off
 //   2. part A: the gift shows on the first launch only, never after a reload; the title works by buttons and by tap;
 //      each mode opens its own save and Sandbox changes never show up in Life; a backup file brings back every mode and the gift
 //   3. part F: a new save opens in the furnished Philly home on 3 floors; every starting piece passes the placing rules; every
@@ -40,7 +40,8 @@ function serve() {
   return new Promise(ok => server.listen(0, '127.0.0.1', () => { url = 'http://127.0.0.1:' + server.address().port + '/index.html'; ok(server); }));
 }
 const SIZES = [[320, 480], [375, 550], [375, 667]];
-const BUTTONS = ['[data-pad=up]', '[data-pad=down]', '[data-pad=left]', '[data-pad=right]', '#bA', '#bB', '#bSel', '#bStart'];
+// no handheld (spec 014, part A): none of the shell's parts are on the page
+const SHELL_BITS = ['.shell', '.brand', '[data-pad]', '#bA', '#bB', '#bSel', '#bStart', '#bL', '#bR'];
 const KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'z', 'x', 'Enter', 'Backspace'];
 const ART_CODE = process.argv.includes('--art=code');
 const withArt = q => !ART_CODE ? (q || '') : q ? q + '&art=code' : '?art=code';
@@ -85,26 +86,24 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     const { ctx, page, errors } = await fresh({ w, h, init: () => localStorage.setItem('ss.gift', '1') });
     const bad = [];
     if (await blank(page)) bad.push('the title is blank');
-    for (const sel of BUTTONS) {
-      const box = await page.locator(sel).boundingBox();
-      if (!box) { bad.push(sel + ' is missing'); continue; }
-      if (box.x < 0 || box.y < 0 || box.x + box.width > w + .5 || box.y + box.height > h + .5) bad.push(sel + ' is cut off');
-    }
-    if (await page.locator('#bL').count() || await page.locator('#bR').count()) bad.push('L or R is on the shell (the bible drops them)');
+    for (const sel of SHELL_BITS) if (await page.locator(sel).count()) bad.push(sel + ' (a piece of the handheld) is on the page');
     const cvBox = await page.locator('#cv').boundingBox();
     if (cvBox.y + cvBox.height > h || cvBox.x < 0) bad.push('the game screen is cut off');
     const fitTitle = await page.evaluate(() => SSG.hits.every(hh => hh.x >= 0 && hh.x + hh.w <= 240 && hh.y >= 0 && hh.y + hh.h <= SSG.H));
     if (!fitTitle) bad.push('a title row is off the screen');
     let seed = w * 7919 + h; const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
-    for (let i = 0; i < 150; i++) await page.keyboard.press(KEYS[Math.floor(rnd() * KEYS.length)]);
-    await page.evaluate(() => { SSG.confirm = null; SSG.openMode('life'); SS.setClock(23, 59); });
+    // random taps anywhere on the game (spec 014: the 600 random presses become 600 random taps, 200 at each size), plus keys
+    const cvB = await page.locator('#cv').boundingBox(), randomTaps = async n => { for (let i = 0; i < n; i++) await page.touchscreen.tap(cvB.x + rnd() * cvB.width, cvB.y + rnd() * cvB.height); };
+    await randomTaps(100);
+    for (let i = 0; i < 50; i++) await page.keyboard.press(KEYS[Math.floor(rnd() * KEYS.length)]);
+    await page.evaluate(() => { SSG.confirm = null; SSG.menu = null; SSG.openMode('life'); SS.setClock(23, 59); });
     await page.waitForTimeout(1200);
     const bar = await page.evaluate(() => { SS.use(SSG.c); const d = SS.now(); return SS.tw(SS.dayText(d) + ' ' + SS.timeText(d), 7) + 22 + 4 + SS.tw(String(SSG.save.coins), 8) + 22 + 8; });
     if (bar > 236) bad.push(`the Life top bar is ${bar} px wide at the longest time, more than the 240 px screen`);
-    for (let i = 0; i < 150; i++) await page.keyboard.press(KEYS[Math.floor(rnd() * KEYS.length)]);
+    await randomTaps(100);
+    for (let i = 0; i < 50; i++) await page.keyboard.press(KEYS[Math.floor(rnd() * KEYS.length)]);
     if (await blank(page)) bad.push('the home is blank');
-    for (const sel of BUTTONS) await page.locator(sel).tap();
-    report(`${w} x ${h}: loads, buttons fit and work, no L or R, 300 presses, the top bar fits`, bad.concat(errors));
+    report(`${w} x ${h}: loads, no handheld, 200 random taps and 100 keys, the top bar fits`, bad.concat(errors));
     await ctx.close();
   }
 
@@ -578,7 +577,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       if (await page.evaluate(() => SS.huntMarks(SSG).length)) bad.push('the question marks stay after the hunt stops');
       await page.evaluate(() => { SSG.bubble = null; SS.startHunt(SSG); SSG.toastT = null; });
       if (!(await page.evaluate(() => SS.huntMarks(SSG).length))) bad.push('no question marks show during a hunt');
-      await page.locator('#bB').tap(); await page.waitForTimeout(100);
+      await page.keyboard.press('x'); await page.waitForTimeout(100);   // B on a computer's keyboard (no handheld since spec 014)
       if (await page.evaluate(() => !!SSG.hunt || SS.huntMarks(SSG).length > 0)) bad.push('B does not stop the hunt and clear its question marks');
       // tapping Sarah: her bubble says her name and what she's doing, with the battery under it (spec 006, part C)
       const tapSarah = async () => { const q = await page.evaluate(() => { const h = SSG.lastHits.find(h => h.agent && h.agent.who === 'sarah'); if (!h) return null; return SSG.toScreen((h.box[0] + h.box[2]) / 2, h.box[1] + 5); }); if (q) await tapAt(page, q[0], q[1]); return !!q; };
@@ -676,15 +675,19 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       walls.forEach(o => bad.push(o));
       bad.push(...errors); await ctx.close();
     }
-    // 4. the shell's title bar sits below a notched phone's status bar, and nothing falls off the bottom
-    for (const [w, h, top, bot] of [[430, 932, 59, 34], [375, 667, 20, 0], [375, 812, 47, 34], [390, 844, 47, 34]]) {   // Sarah's iPhone 15 Pro Max first (Dynamic Island: 59 px top, 34 px home bar)
-      const { ctx, page, errors } = await fresh({ w, h, init: () => localStorage.setItem('ss.gift', '1') });
+    // 4. no handheld (spec 014, parts A and B): the game fills the phone inside its safe area, clear of the status bar and the
+    // home bar, at a whole number of phone pixels per game pixel where that leaves no more than about 10% of the width empty
+    for (const [w, h, top, bot, dpr, cssW, phonePx] of [[430, 932, 59, 34, 3, 400, 5], [375, 667, 0, 0, 2, 360, 3], [375, 812, 47, 34, 3, 375, 0], [390, 844, 47, 34, 3, 390, 0], [320, 480, 0, 0, 2, 320, 0]]) {   // Sarah's iPhone 15 Pro Max first (Dynamic Island: 59 px top, 34 px home bar)
+      const { ctx, page, errors } = await fresh({ w, h, scale: dpr, init: () => localStorage.setItem('ss.gift', '1') });
       await page.evaluate(t => { document.documentElement.style.setProperty('--safe-top', t[0] + 'px'); document.documentElement.style.setProperty('--safe-bottom', t[1] + 'px'); }, [top, bot]);
       await page.waitForTimeout(200);
-      const r = await page.evaluate(() => { const b = document.querySelector('.brand').getBoundingClientRect(), s = document.querySelector('.shell').getBoundingClientRect(); return { brand: b.top, shown: b.height > 0, shellBottom: s.bottom }; });
-      if (!r.shown) bad.push(w + ' x ' + h + ': the title bar is hidden');
-      if (r.brand < top) bad.push(w + ' x ' + h + ': the title bar sits under the status bar (' + Math.round(r.brand) + ' px from the top)');
-      if (r.shellBottom > h - bot + .5) bad.push(w + ' x ' + h + ': the shell runs under the home bar');
+      const r = await page.evaluate(() => { const c = document.getElementById('cv').getBoundingClientRect(); return { l: c.left, t: c.top, w: c.width, b: c.bottom, page: getComputedStyle(document.body).backgroundColor, dpr: devicePixelRatio }; });
+      if (r.t < top - .5) bad.push(w + ' x ' + h + ': the game runs under the status bar (' + Math.round(r.t) + ' px from the top)');
+      if (r.b > h - bot + .5) bad.push(w + ' x ' + h + ': the game runs under the home bar');
+      if (Math.abs(r.w - cssW) > .5) bad.push(w + ' x ' + h + ': the game is ' + r.w.toFixed(1) + ' points wide, not ' + cssW);
+      if (phonePx && Math.abs(r.w * r.dpr / 240 - phonePx) > 1e-6) bad.push(w + ' x ' + h + ': ' + (r.w * r.dpr / 240).toFixed(3) + ' phone pixels per game pixel, not exactly ' + phonePx);
+      if (Math.abs(r.l - (w - r.w) / 2) > .5) bad.push(w + ' x ' + h + ': the game is not centered (' + r.l.toFixed(1) + ' px from the left)');
+      if (r.page !== 'rgb(34, 23, 31)') bad.push(w + ' x ' + h + ': the page around the game is ' + r.page + ', not the night color #22171f');
       // the game fills its screen: no empty bands above the top bar or below the tray (Keegan, Nov 26: the 320 px cap lifted)
       await page.evaluate(() => { SSG.confirm = null;   /* no resize event (bug round J, Dec 8): a phone's safe area can settle without one, so the game must refit by itself */ SS.setClock(14, 0); SSG.openMode('life'); }); await page.waitForTimeout(200);
       const fill = await page.evaluate(() => { const cv = document.getElementById('cv').getBoundingClientRect(), sc = document.getElementById('screen').getBoundingClientRect(); return { top: cv.top - sc.top, bot: sc.bottom - cv.bottom, tray: SSG.H - SS.TRAY_H[SSG.trayState()] }; });
@@ -3965,6 +3968,197 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     await s.ctx.close();
   }
 
+  // ---------- 6au. no handheld: everything by tap, whole-step zoom, Guide words (spec 014, parts C and D) ----------
+  {
+    const bad = [];
+    // touch only: every screen, card, menu and minigame the game can open gets back to the home by finger taps alone (no keys).
+    // Each step taps, in order: a button that says BACK, CLOSE, DONE, NOT NOW, LATER, CANCEL, LEAVE and the like (or has the back
+    // arrow); the close corner; a spot outside every button (a card or chat closes or moves on), while that changes something;
+    // the HOME tab in the tray; and last the menu button (what Start did), which offers a way out of a gig or a challenge
+    const SCENES = [
+      ['the menu', 'life', 'G.openMenu()'], ['Favorites', 'life', 'SS.openFavorites(G)'], ['Style', 'life', "SS.openStyle(G, 'sarah')"],
+      ['Style, sleep outfit', 'life', "SS.openStyle(G, 'sarah'); G.menu.sleep = true"], ['the camera', 'life', 'SS.openCamera(G)'],
+      ['the Guide', 'life', 'SS.openGuide(G)'], ['cooking', 'life', 'SS.openCooking(G, 0)'], ['a cooking step', 'life', 'SS.openCooking(G, 0); SS.cookStart(G)'],
+      ['the plated dish', 'life', "SS.openCooking(G, 0); SS.cookStart(G); G.menu.state = 'plated'"], ['the memory book', 'life', 'SS.openBook(G)'],
+      ['People', 'life', 'SS.openPeople(G)'], ['the street', 'life', 'SS.openStreet(G)'], ['the street, a card', 'life', 'SS.openStreet(G); G.menu.card = true'],
+      ['Chores', 'life', 'SS.openChoreList(G)'], ['Build', 'sandbox', 'SS.enterBuild(G)'], ['the Creator', 'life', 'SS.openCreator(G)'],
+      ['the party card', 'sandbox', 'SS.openPartyCard(G)'], ['the charger hunt', 'life', 'SS.startHunt(G)'], ['the yard', 'sandbox', 'SS.enterYard(G)'],
+      ['a knock', 'life', 'SS.forceKnock(G)'], ['a visit', 'life', 'SS.forceKnock(G); SS.letIn(G)'], ['Settings', 'life', "G.menu = { kind: 'settings', cur: 0 }"],
+      ['Homes', 'sandbox', "G.openMenu(); G.menuPick(SS.MENU_ROWS.findIndex(r => r[1] === 'homes'))"], ['the challenges board', 'title', 'SS.openChallenges(G)'],
+      ['a reward', 'life', "G.menu = { kind: 'reward', ids: ['cat-beds'], cur: 1 }"], ['a gig offer', 'life', 'SS.findGigs(G)'],
+      ['a gig', 'life', 'SS.findGigs(G); const k = G.menu.offers[0]; G.menu = null; SS.acceptGig(G, k)'],
+      ['a gig handed in', 'life', 'SS.findGigs(G); const k = G.menu.offers[0]; G.menu = null; SS.acceptGig(G, k); SS.handIn(G)'],
+      ['a challenge handed in', 'title', 'SS.openChallenges(G); SS.startChallenge(G, 1); SS.handIn(G)'],
+      ['a picked piece', 'sandbox', 'G.select(G.W.pieces[3])'], ['the tray cards', 'sandbox', "if (G.trayState() === 'closed') G.toggleTray(); G.focus = 'cards'"],
+      ['Copy colors', 'sandbox', 'SS.copyStart(G, G.W.pieces.find(q => q.colors || q.sw))'], ['a favorite to use', 'sandbox', 'G.favUse = (SS.favorites()[0] || {})'],
+      ['a note', 'life', "SS.showNote(G, 'tree', true)"], ['Sarah\'s bubble', 'life', 'TAP_SARAH'],
+    ];
+    const ctx = await browser.newContext({ viewport: { width: 430, height: 932 }, hasTouch: true });
+    await ctx.addInitScript(() => {
+      localStorage.setItem('ss.gift', '1');
+      const ft = CanvasRenderingContext2D.prototype.fillText; window.__T = [];   // the words drawn, to find a button by what it says
+      CanvasRenderingContext2D.prototype.fillText = function (s, x, y) { if (this.canvas.id === 'cv' && window.__T.length < 4000) { const m = this.getTransform().transformPoint(new DOMPoint(x, y)); window.__T.push([String(s), m.x, m.y]); } return ft.apply(this, arguments); };
+    });
+    const page = await ctx.newPage(), errors = [];
+    page.on('pageerror', e => errors.push('page error: ' + e.message));
+    await page.goto(url + withArt()); await page.waitForFunction(() => window.SSG && document.getElementById('cv').width > 0);
+    const extra = await page.evaluate(() => ({ chores: SS.CHORES.map(c => c.id), chal: SS.CHALLENGES.map(c => c.id) }));
+    extra.chores.forEach(id => SCENES.push(['the ' + id + ' chore', 'life', `SS.openChore(G, '${id}')`]));
+    extra.chal.forEach(id => SCENES.push(['challenge ' + id, 'title', `SS.openChallenges(G); SS.startChallenge(G, ${id})`]));
+    const tapCv = async (x, y) => { const bb = await page.locator('#cv').boundingBox(), k = bb.width / 240; await page.touchscreen.tap(bb.x + x * k, bb.y + y * k); await page.waitForTimeout(200); };
+    const away = () => page.evaluate(() => { const G = SSG, why = []; if (G.screen === 'title' && !G.menu) return why; if (G.screen !== 'home') why.push('the ' + G.screen + ' screen');
+      ['menu', 'confirm', 'camera', 'favUse', 'copy', 'group', 'hold', 'bubble', 'knock', 'tip', 'sel', 'hunt', 'gig', 'yard', 'meters', 'away', 'brush'].forEach(k => { if (G[k]) why.push(k + (G[k].kind ? ' ' + G[k].kind : '')); });
+      if (G.build.on) why.push('build'); if (G.focus === 'cards') why.push('the tray cards'); return why; });
+    const SIG = () => page.evaluate(() => { const m = SSG.menu; return JSON.stringify([m && m.kind, m && m.i, m && m.cur, m && m.page, m && m.card, m && m.state, !!SSG.confirm, SSG.screen, !!SSG.gig, !!SSG.bubble, !!SSG.hunt]); });
+    let walked = 0;
+    for (const [name, mode, js] of SCENES) {
+      await page.evaluate(() => { const keep = localStorage.getItem('ss.gift'); localStorage.clear(); localStorage.setItem('ss.gift', keep); });
+      await page.reload(); await page.waitForFunction(() => window.SSG && document.getElementById('cv').width > 0);
+      const opened = await page.evaluate(([mode, js]) => { const G = SSG; G.confirm = null; if (mode !== 'title') { G.openMode(mode); SS.setClock(14, 0); SS.stopActions && G.mode === 'life' && SS.stopActions(G); } if (js !== 'TAP_SARAH') new Function('G', js)(G); return true; }, [mode, js]).catch(e => 'could not open: ' + e.message);
+      if (opened !== true) { bad.push(name + ': ' + opened); continue; }
+      if (js === 'TAP_SARAH') { await page.waitForTimeout(300); const q = await page.evaluate(() => { const h = SSG.lastHits.find(h => h.agent && h.agent.who === 'sarah'); return h && SSG.toScreen((h.box[0] + h.box[2]) / 2, h.box[1] + 5); }); if (q) await tapCv(q[0], q[1]); }
+      await page.waitForTimeout(250);
+      if (!(await away()).length) { bad.push(name + ': did not open'); continue; }
+      const log = []; let home = false, sameOut = 0;
+      for (let step = 0; step < 24; step++) {
+        if (!(await away()).length) { home = true; break; }
+        await page.evaluate(() => { window.__T.length = 0; }); await page.waitForTimeout(140);
+        const sig0 = await SIG();
+        const pick = await page.evaluate(([outOk, homeTabs]) => {
+          const G = SSG, H = G.H, hits = (G.hits || []).filter(h => h.w > 0 && h.h > 0), small = hits.filter(h => !h.block && h.w * h.h < 240 * H * .25).sort((a, b) => a.w * a.h - b.w * b.h);
+          const words = h => window.__T.filter(t => t[1] >= h.x - 2 && t[1] <= h.x + h.w + 2 && t[2] >= h.y - 2 && t[2] <= h.y + h.h + 2).map(t => t[0]).join(' ').toUpperCase();
+          const at = (h, why) => ({ x: h.x + h.w / 2, y: h.y + h.h / 2, why });
+          for (const re of [/\bBACK\b/, /\bCLOSE\b/, /\bDONE\b/, /NOT NOW/, /\bLATER\b/, /PUT IN THE BOOK/, /\bCANCEL\b/, /\bLEAVE\b/, /\bSTOP\b/, /\bOK\b/]) { const h = small.find(h => h.back || re.test(words(h))); if (h) return at(h, words(h).split(' ').slice(0, 3).join(' ') || 'back'); }
+          { const h = small.find(h => h.x < 10 && h.y < 16 && h.w <= 34 && h.h <= 34 && !words(h)); if (h) return at(h, 'the close corner'); }
+          if (outOk) for (const y of [40, H - 30, H / 2, 30, H - 12]) for (const x of [8, 120, 232]) if (!hits.some(h => (h.block || h.w * h.h < 240 * H * .25) && x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h)) return { x, y, why: 'outside' };
+          { const h = small.find(h => /^(HOME ?)+$/.test(words(h).trim()) && h.y > H * .6 && homeTabs < 2); if (h) return at(h, 'the HOME tab'); }
+          { const h = hits.find(h => /openMenu/.test(String(h.fn))); if (h) return at(h, 'the menu button'); }
+          return null;
+        }, [sameOut < 2, log.filter(l => l === 'the HOME tab').length]);
+        if (!pick) break;
+        log.push(pick.why); await tapCv(pick.x, pick.y);
+        if (pick.why === 'outside') sameOut = (await SIG()) === sig0 ? sameOut + 1 : 0;
+      }
+      if (home) walked++; else bad.push(name + ': no tap way back to the home (still on ' + (await away()).join(', ') + '; tapped ' + log.slice(0, 8).join(', ') + ')');
+    }
+    if (walked < 50) bad.push('only ' + walked + ' screens were walked by touch');
+    // pinch settles at 1x, 2x or 3x (part D1): two fingers apart, then let go
+    await page.evaluate(() => { SSG.openMode('sandbox'); SSG.cam.zoom = 1; SSG.zoomTo = null; }); await page.waitForTimeout(200);
+    for (const spread of [1.3, 1.7, 2.6, 3.6, .6]) {
+      const z = await page.evaluate(async s => {
+        const cv = document.getElementById('cv'), r = cv.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, d0 = 40, ev = (t, id, x) => cv.dispatchEvent(new PointerEvent(t, { pointerId: id, clientX: x, clientY: cy, bubbles: true, isPrimary: id === 1, pointerType: 'touch' }));
+        const z0 = SSG.cam.zoom; ev('pointerdown', 1, cx - d0); ev('pointerdown', 2, cx + d0);
+        for (let i = 1; i <= 6; i++) { const d = d0 * (1 + (s - 1) * i / 6); ev('pointermove', 1, cx - d); ev('pointermove', 2, cx + d); await new Promise(o => setTimeout(o, 16)); }
+        const mid = SSG.cam.zoom; ev('pointerup', 1, cx - d0 * s); ev('pointerup', 2, cx + d0 * s); await new Promise(o => setTimeout(o, 900));
+        return { z0, mid, end: SSG.cam.zoom };
+      }, spread);
+      if (![1, 2, 3].some(w => Math.abs(z.end - w) < .01)) bad.push('a pinch from ' + z.z0.toFixed(2) + ' to ' + z.mid.toFixed(2) + ' settles at ' + z.end.toFixed(2) + ', not 1x, 2x or 3x');
+    }
+    const snaps = await page.evaluate(() => [.7, 1.4, 1.6, 2.4, 2.6, 3.5].map(SS.snapZoomOf));
+    if (snaps.join() !== '1,1,2,2,3,3') bad.push('zoom steps: ' + snaps.join() + ', not 1,1,2,2,3,3');
+    // the Guide and its tips name no buttons the phone doesn't have (part C4)
+    const said = await page.evaluate(() => JSON.stringify([SS.GUIDE_TOPICS.map(t => [t.name, t.label, t.steps, t.tip]), SS.GUIDE_TIPS]));
+    const named = said.match(/\b(Start|START|Select|SELECT|D-pad|D-PAD|A button|B button)\b/g);
+    if (named) bad.push('the Guide still names ' + [...new Set(named)].join(', '));
+    if (!said.includes('Pinch to zoom, and slide with two fingers.') || !said.includes('The menu button in the corner opens the menu.') || !said.includes('Drag furniture from the tray into the room. The menu button opens the menu, with a Guide.')) bad.push('the Guide does not have spec 014\'s new words');
+    bad.push(...errors); await ctx.close();
+    report('no handheld (spec 014): ' + walked + ' screens, cards, menus and minigames back to the home by touch alone, pinch settles at 1x, 2x or 3x, the Guide names no buttons', bad);
+  }
+
+  // ---------- 6av. search (spec 014, part E; mockups/search-v2.png) ----------
+  {
+    const bad = [];
+    const ctx = await browser.newContext({ viewport: { width: 430, height: 932 }, hasTouch: true });
+    await ctx.addInitScript(() => {
+      localStorage.setItem('ss.gift', '1'); window.SS_CHECK_NOTIPS = true;
+      const s = () => { document.documentElement.style.setProperty('--safe-top', '59px'); document.documentElement.style.setProperty('--safe-bottom', '34px'); };
+      if (document.documentElement) s(); else document.addEventListener('readystatechange', s);
+    });
+    const page = await ctx.newPage(), errors = [];
+    page.on('pageerror', e => errors.push('page error: ' + e.message));
+    await page.goto(url + withArt()); await page.waitForFunction(() => window.SSG && document.getElementById('cv').width > 0);
+    await page.evaluate(() => { const G = SSG; G.confirm = null; G.openMode('sandbox'); SS.setClock(14, 0); G.tray.open = true; G.tray.tab = 'seating'; });
+    await page.waitForTimeout(150);
+    // tap a spot the game drew, by its tip, with a finger
+    const tapTip = async tip => {
+      const q = await page.evaluate(t => { const h = SSG.hits.filter(h => h.tip === t).pop(); return h && [h.x + h.w / 2, h.y + h.h / 2]; }, tip);
+      if (!q) return false;
+      const bb = await page.locator('#cv').boundingBox(), k = bb.width / 240; await page.touchscreen.tap(bb.x + q[0] * k, bb.y + q[1] * k); await page.waitForTimeout(250); return true;
+    };
+    const st = () => page.evaluate(() => { const h = SS.searchHolder(SSG), s = h && h.search; return { s: s && { q: s.q, typing: s.typing }, focus: document.activeElement && document.activeElement.id, n: (SS.searchResults(SSG) || []).length }; });
+    const search = async (word, why) => {
+      if (!(await tapTip('search'))) { bad.push(why + ': no search button'); return false; }
+      const a = await st(); if (!a.s || !a.s.typing) { bad.push(why + ': the button did not open the card'); return false; }
+      if (a.focus !== 'ssSearch') bad.push(why + ': the text box did not take the keyboard');
+      await page.keyboard.type(word); await page.waitForTimeout(150);
+      const b = await st(); if (!b.s || b.s.q !== word) bad.push(why + ': typing did not reach the search (' + JSON.stringify(b.s) + ')');
+      return true;
+    };
+    // Home: "lamp" finds every lamp across the tabs, as she types
+    if (await search('lamp', 'Home')) {
+      const r = await page.evaluate(() => {
+        const G = SSG, got = SS.searchResults(G).map(it => it.id), want = [];
+        SS.catalogTabs(G).filter(t => t !== 'recent' && t !== 'stored').forEach(t => G.catalogList(t).items.forEach(it => { if (it.def && (it.def.use === 'lamp' || /\blamp/i.test(it.def.name)) && want.indexOf(it.id) < 0) want.push(it.id); }));
+        const tabs = []; got.forEach(id => { const t = SS.DEF[id].tab; if (tabs.indexOf(t) < 0) tabs.push(t); });
+        // the card, in phone points: above a 336 px keyboard at 430 x 932
+        const cr = SS.searchCardRect(G), bb = G.c.canvas.getBoundingClientRect(), k = bb.width / 240, box = document.getElementById('ssSearch').getBoundingClientRect();
+        return { missing: want.filter(id => got.indexOf(id) < 0), n: got.length, want: want.length, tabs, bottom: bb.top + (cr.y + cr.h) * k, boxBottom: box.bottom, boxShown: box.width > 0 };
+      });
+      if (r.missing.length) bad.push('Home "lamp" missed ' + r.missing.join(', '));
+      if (r.tabs.length < 2) bad.push('Home "lamp" found lamps in only ' + r.tabs.join(', ') + ' (want every tab)');
+      if (!(r.bottom <= 932 - 336)) bad.push('the results card ends at ' + Math.round(r.bottom) + ' px, under a 336 px keyboard (596)');
+      if (!r.boxShown || r.boxBottom > 932 - 336) bad.push('the text box is hidden or under the keyboard');
+      // the keyboard's search key: every match in the tray, under the chip, no tab lit
+      await page.keyboard.press('Enter'); await page.waitForTimeout(450);
+      const t = await page.evaluate(() => { const G = SSG, s = G.tray.search; return { typing: s && s.typing, q: s && s.q, chip: SSG.hits.some(h => h.tip === 'search-clear'), focus: document.activeElement && document.activeElement.id, box: document.getElementById('ssSearch').style.display }; });
+      if (!t.q || t.typing !== false || !t.chip) bad.push('the search key did not put the matches in the tray: ' + JSON.stringify(t));
+      if (t.focus === 'ssSearch' || t.box !== 'none') bad.push('the keyboard stayed up after the search key');
+      const shown = await page.evaluate(() => SSG.hits.filter(h => h.card).length);
+      if (shown !== Math.min(8, r.n)) bad.push('the tray shows ' + shown + ' matches, not ' + Math.min(8, r.n));
+      // × clears it
+      await tapTip('search-clear');
+      if ((await st()).s) bad.push('× did not clear the search');
+    }
+    // "christmas" finds the holiday pieces; a tap outside the card puts them in the tray; a tab clears them
+    if (await search('christmas', 'Christmas')) {
+      const r = await page.evaluate(() => { const G = SSG, got = SS.searchResults(G).map(it => it.id), want = [];
+        SS.catalogTabs(G).filter(t => t !== 'recent' && t !== 'stored').forEach(t => G.catalogList(t).items.forEach(it => { if (it.def && it.def.holiday === 'christmas' && want.indexOf(it.id) < 0) want.push(it.id); }));
+        return { missing: want.filter(id => got.indexOf(id) < 0), want: want.length }; });
+      if (!r.want) bad.push('no Christmas pieces to find'); if (r.missing.length) bad.push('"christmas" missed ' + r.missing.join(', '));
+      await tapTip('search-outside');
+      const a = await st(); if (!a.s || a.s.typing !== false) bad.push('a tap outside the card did not show the matches in the tray');
+      await tapTip('tab:lights');
+      const b = await page.evaluate(() => ({ s: SSG.tray.search, tab: SSG.tray.tab }));
+      if (b.s || b.tab !== 'lights') bad.push('a tab did not clear the search');
+    }
+    // two words must both match; nothing is saved; picking a piece (leaving the tray) clears it
+    await page.evaluate(() => { const G = SSG; SS.searchOpen(G); SS.searchType(G, 'floor lamp'); });
+    const two = await page.evaluate(() => { const G = SSG, ids = q => { SS.searchType(G, q); return SS.searchResults(G).map(it => it.id); }, both = ids('floor lamp'), a = ids('floor'), b = ids('lamp'); SS.searchType(G, 'floor lamp');
+      return { n: both.length, lamps: b.length, odd: both.filter(id => a.indexOf(id) < 0 || b.indexOf(id) < 0) }; });
+    if (!two.n || two.n >= two.lamps || two.odd.length) bad.push('"floor lamp" should find only pieces both words match: ' + JSON.stringify(two));
+    const leave = await page.evaluate(() => { const G = SSG; SS.searchFinish(G); G.select(G.W.pieces[0]); return new Promise(r => setTimeout(() => { G.deselect(); r({ s: G.tray.search, saved: JSON.stringify(G.save).indexOf('floor lamp') >= 0 }); }, 200)); });
+    if (leave.s) bad.push('leaving the tray kept the search'); if (leave.saved) bad.push('the search went into the save');
+    // the yard searches the yard catalog only
+    const yard = await page.evaluate(() => { const G = SSG; G.tray.search = null; SS.enterYard(G); G.tray.open = true; G.sel = null; return new Promise(r => setTimeout(() => { SS.searchOpen(G); SS.searchType(G, 'pot');
+      const got = SS.searchResults(G) || []; r({ n: got.length, house: got.filter(it => it.def && SS.YARD_TABS.indexOf(it.def.tab) < 0).map(it => it.id), pots: got.filter(it => it.def && it.def.tab === 'ypots').length }); }, 200)); });
+    if (!yard.n || !yard.pots) bad.push('the yard "pot" search found no pots'); if (yard.house.length) bad.push('the yard search found house pieces: ' + yard.house.join(', '));
+    // Style finds clothes by name, for whoever she's dressing, and never Sarah's clothes for Keegan
+    await page.evaluate(() => { const G = SSG; SS.searchClear(G); SS.leaveYard ? SS.leaveYard(G) : null; G.menu = null; SS.openStyle(G, 'sarah'); });
+    await page.waitForTimeout(200);
+    if (await search('jeans', 'Style')) {
+      const r = await page.evaluate(() => { const G = SSG, got = SS.searchResults(G); return { n: got.length, ok: got.every(it => it.piece && /jeans/i.test(it.piece.name + ' ' + SS.styleHay(it))) }; });
+      if (!r.n || !r.ok) bad.push('Style "jeans" found ' + r.n + (r.ok ? '' : ', some not jeans'));
+      await tapTip('search-cancel'); if ((await st()).s) bad.push('the card\'s × did not cancel the Style search');
+    }
+    const named = await page.evaluate(() => { const G = SSG, p = SS.styleCards(G, 'sarah', 'tops')[0].piece; SS.searchOpen(G); SS.searchType(G, p.name); const got = SS.searchResults(G).map(it => it.piece && it.piece.id); SS.searchClear(G); return got.indexOf(p.id) >= 0 ? '' : p.name; });
+    if (named) bad.push('Style did not find "' + named + '" by its name');
+    const her = await page.evaluate(() => { const G = SSG; G.menu = null; SS.openStyle(G, 'keegan'); const out = []; ['dress', 'skirt', 'heels', 'a', 'e'].forEach(q => { SS.searchOpen(G); SS.searchType(G, q); (SS.searchResults(G) || []).forEach(it => { if (it.piece && SS.herOnly(it.piece)) out.push(it.piece.id); }); SS.searchClear(G); }); G.menu = null; return out; });
+    if (her.length) bad.push('Keegan\'s search found Sarah\'s clothes: ' + her.join(', '));
+    errors.forEach(e => bad.push(e));
+    await ctx.close();
+    report('search (spec 014, part E): "lamp" finds every lamp across the tabs, "christmas" the holiday pieces, Style clothes by name, the card above a 336 px keyboard at 430 x 932, × and tabs clear it', bad);
+  }
+
   // ---------- 7. test saves ----------
   {
     const dir = path.join(__dirname, '..', 'test-saves'), bad = [];
@@ -3998,6 +4192,22 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       await ctx.close();
     }
     report(`every save in test-saves/ opens (${files.length})`, bad);
+  }
+
+  // ---------- 8a. the phone with no handheld (spec 014): the home, Style and a card on Sarah's iPhone 15 Pro Max ----------
+  // 430 x 932 at ratio 3, with its 59 px top and 34 px bottom safe areas, for the side-by-side with mockups/shell-off-v2.png
+  {
+    const bad = [];
+    const { ctx, page, errors } = await fresh({ w: 430, h: 932, scale: 3, init: () => { localStorage.setItem('ss.gift', '1'); const set = () => { document.documentElement.style.setProperty('--safe-top', '59px'); document.documentElement.style.setProperty('--safe-bottom', '34px'); }; if (document.documentElement) set(); else document.addEventListener('readystatechange', set); } });
+    await page.evaluate(() => { SSG.confirm = null; SS.setClock(14, 0); SSG.openMode('life'); SS.stopActions(SSG); }); await page.waitForTimeout(600);
+    await page.screenshot({ path: path.join(DIST, 'screen-phone-home-430x932.png') });
+    await page.evaluate(() => SS.openStyle(SSG, 'sarah')); await page.waitForTimeout(600);
+    await page.screenshot({ path: path.join(DIST, 'screen-phone-style-430x932.png') });
+    await page.evaluate(() => { SSG.menu = null; SS.findGigs(SSG); }); await page.waitForTimeout(600);
+    if (await page.evaluate(() => !SSG.menu || SSG.menu.kind !== 'gig')) bad.push('no gig card to show');
+    await page.screenshot({ path: path.join(DIST, 'screen-phone-card-430x932.png') });
+    bad.push(...errors); await ctx.close();
+    report('the phone with no handheld: the home, Style and a gig card at 430 x 932, ratio 3 (screen-phone-*.png)', bad);
   }
 
   // ---------- 8. the contact sheet and the screens for the side-by-side ----------

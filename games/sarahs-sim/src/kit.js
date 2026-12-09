@@ -60,7 +60,16 @@ var SS = window.SS = window.SS || {};
   SS.chev = function (x, y, col) { R(x, y, 1, 7, col); R(x + 1, y + 1, 1, 5, col); R(x + 2, y + 2, 1, 3, col); R(x + 3, y + 3, 1, 1, col); };
   SS.check = function (x, y, col) { R(x, y + 3, 2, 2, col); R(x + 2, y + 5, 2, 2, col); R(x + 4, y + 3, 2, 2, col); R(x + 6, y + 1, 2, 2, col); R(x + 8, y - 1, 2, 2, col); };
   SS.cross = function (x, y, col) { for (var i = 0; i < 7; i++) { R(x + i, y + i, 2, 1, col); R(x + 6 - i, y + i, 2, 1, col); } };
-  SS.backHint = function (x, y) { R(x, y, 12, 12, P.sage[1]); R(x, y + 11, 12, 1, P.sage[2]); txt('B', x + 3, y + 3, '#fff', 6); txt('BACK', x + 16, y + 3, P.soft, 6); };
+  // the back chip: a tap target (no B button since spec 014, so a back arrow on it instead of the B)
+  SS.backArrow = function (x, y, col) { for (var k = 0; k < 4; k++) { R(x + 7 - k, y + 2 + k, 2, 1, col); R(x + 7 - k, y + 9 - k, 2, 1, col); } };
+  // the BACK chip (spec 014, part C2): a full screen with no other tap way back gets one at the top left, in the tray card
+  // colors. uiHit (game.js) grows a small tap area to a thumb's size, as for every button
+  SS.backChip = function (G, x, y, fn) {
+    var w = 42, h = 15; R(x, y, w, h, '#fff6ea'); R(x, y + h - 1, w, 1, '#e8cdb4'); R(x, y, 1, h, '#e8cdb4'); R(x + w - 1, y, 1, h, '#e8cdb4'); R(x, y, w, 1, '#e8cdb4');
+    SS.backArrow(x + 3, y + 1, '#6b4250'); txt('BACK', x + 15, y + 5, '#6b4250', 6);
+    return SS.hit(G, x, y, w, h, fn, { back: true });
+  };
+  SS.backHint = function (x, y, label) { R(x, y, 12, 12, P.sage[1]); R(x, y + 11, 12, 1, P.sage[2]); SS.backArrow(x, y, '#fff'); txt(label || 'BACK', x + 16, y + 3, P.soft, 6); };
   SS.addButton = function (x, y, w, label) {
     c.strokeStyle = P.rose; c.setLineDash([3, 2]); c.strokeRect(x + .5, y + .5, w - 1, 17); c.setLineDash([]);
     R(x + 8, y + 8, 7, 2, P.rose); R(x + 10, y + 6, 2, 6, P.rose); txt(label, x + 22, y + 6, P.rose, 7);
