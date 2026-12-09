@@ -762,6 +762,36 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     await ctx.close();
   }
 
+  // ---------- 4e. outfit paint stays in pictures (Keegan, Dec 9 bug) ----------
+  {
+    const { ctx, page, errors } = await open('');
+    const bad = await page.evaluate(async () => {
+      await (window.StudioArt && StudioArt.ready);
+      const G = SSG, out = []; G.confirm = null; G.openMode('sandbox');
+      if (!StudioArt.has('body-sarah', 'style.front')) return ['Sarah\'s body pictures are not switched on'];
+      const o = SS.outfitOf(G, 'sarah'), keep = JSON.parse(JSON.stringify(o)), L = SS.lookOf(G, 'sarah'), H = SS.hairColors(G, 'sarah');
+      try {
+        delete o.dress; delete o.coat; o.top = { id: 'lilac-hoodie', sw: 0 }; o.bottom = { id: 'straight-jeans', sw: 0 };
+        // the paint tray offers only the parts the hoodie's picture has: its body, not sleeves or hood
+        const parts = SS.artClothParts(G, 'sarah', SS.clothById('lilac-hoodie'));
+        if (parts.indexOf('sleeves') >= 0 || parts.indexOf('hood') >= 0) out.push('the hoodie\'s paint tray offers parts its picture lacks: ' + parts);
+        if (parts[0] !== 'body') out.push('the hoodie\'s main part is not first in the paint tray: ' + parts);
+        // paint saved on a part the picture lacks (an old save) keeps her in her picture, front, side and back
+        o.top.colors = { sleeves: '#4f6a9e' }; o.top.pats = { hood: { p: 'dots', b: '#fff6ea' } }; o.bottom.colors = { button: '#e46f8b' };
+        ['front', 'side', 'back'].forEach(v => { if (!SS.artPersonStack('sarah', o, L, H, 'style', v, false)) out.push('paint on a part the picture lacks turns her to code (' + v + ')'); });
+        // painting the main part still shows
+        const a = SS.artPersonStack('sarah', o, L, H, 'style', 'front', false).cv.toDataURL();
+        o.top.colors.body = '#4f6a9e'; const b = SS.artPersonStack('sarah', o, L, H, 'style', 'front', false).cv.toDataURL();
+        if (a === b) out.push('painting the hoodie\'s body changes nothing');
+        // in code art every part is offered
+        StudioArt.code = true; const cp = SS.artClothParts(G, 'sarah', SS.clothById('lilac-hoodie')); StudioArt.code = false;
+        if (cp.length !== 3) out.push('in code art the hoodie does not offer all three parts: ' + cp);
+      } catch (e) { out.push('outfit paint: ' + e.message); } finally { StudioArt.code = false; Object.keys(o).forEach(x => delete o[x]); Object.assign(o, keep); }
+      return out;
+    });
+    report('outfit paint stays in pictures (Dec 9): the paint tray offers only parts the picture has, and old paint on a missing part keeps her in her picture', bad.concat(errors));
+    await ctx.close();
+  }
   // ---------- 4d. the last four poses (Dec 8): the phone, the bath, cuddling up and lying in together ----------
   // spec 012 part H on each: both bodies, 10 outfits with a dress and a skirt, all four turns (a front picture flips for the
   // side turns), a picture every time and never a code figure; head points, no code face over the drawn one, Sarah's skirt

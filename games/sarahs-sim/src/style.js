@@ -1567,7 +1567,7 @@
   }
   var PRINT_INKS = ['#fff8ee', '#3b2430', '#e46f8b', '#7fa7a0', '#f3d38a', '#4f6a9e', '#c8a6d8'];   // style-v1, the print tray's letter colors
   function drawEdit(G, W, y) {
-    var c = G.c, m = G.menu, e = m.edit, R = SS.R, txt = SS.txt, hit = SS.hit, o = SS.outfitOf(G, m.who), w = o[e.slot], d = BYID[w.id], parts = SS.partsOf(d);
+    var c = G.c, m = G.menu, e = m.edit, R = SS.R, txt = SS.txt, hit = SS.hit, o = SS.outfitOf(G, m.who), w = o[e.slot], d = BYID[w.id], parts = SS.artClothParts ? SS.artClothParts(G, m.who, d) : SS.partsOf(d);   // only parts her picture has (pixart.js)
     hit(G, W - 70, y + 2, 66, 16, function () { if (!G.styleGig) m.favs = { cur: 0 }; });
     SS.heart(W - 62, y + 7, P.roseHi); txt('FAVORITE', W - 6, y + 7, P.soft, 6, 'right');
     var main = SS.partRamp(o, e.slot, parts[0]);
@@ -1697,7 +1697,7 @@
   //   print: left and right pick front or back, up and down the line, A types it, Select changes the letter color, B goes back
   function editPress(G, k) {
     var m = G.menu, e = m.edit, o = SS.outfitOf(G, m.who), w = o[e.slot], d = w && BYID[w.id]; if (!d) { m.edit = null; return; }
-    var parts = SS.partsOf(d); m.focus = true;
+    var parts = SS.artClothParts ? SS.artClothParts(G, m.who, d) : SS.partsOf(d); m.focus = true;
     if (e.mode === 'piece') {
       if (k === 'b' || k === 'start') { m.edit = null; return; }
       if (k === 'select') { SS.spinStyle(G, 1); return; }
