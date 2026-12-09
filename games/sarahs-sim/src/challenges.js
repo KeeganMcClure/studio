@@ -168,7 +168,7 @@
       R(c, x + cw / 2 - 1, y - 2, 3, 4, ['#e46f8b', '#e7bb4f', '#7fa7a0', '#8f7bc0'][idx % 4]);
       clientFaces(c, q, x + 4, y + 5, 22);
       txt(q.kind.toUpperCase(), x + 30, y + 6, q.kind === 'outfit' ? '#8f7bc0' : '#5d8580', 4); txt('#' + q.id, x + cw - 4, y + 6, P.soft, 4, 'right');
-      SS.vt(q.title, x + 30, y + 11, P.ink, 11);
+      SS.vtFit(q.title, x + 30, y + 11, P.ink, 11, cw - 33);   // inside the card in Bigger text (post-switch sweep F 90)
       R(c, x + 3, y + 30, cw - 6, Math.max(12, ch - 46), '#fde3ea'); ribbon(c, x + 5, y + 32, P.rose);
       var tw = q.twist, lines = []; tw.split(' ').forEach(function (w) { var l = lines[lines.length - 1]; if (l !== undefined && SS.vtw(l + ' ' + w, 10) < cw - 18) lines[lines.length - 1] = l + ' ' + w; else lines.push(w); });
       lines.slice(0, Math.max(1, Math.floor((ch - 46) / 9))).forEach(function (l, k) { SS.vt(l, x + 13, y + 30 + k * 9, P.roseSh, 10); });
@@ -199,9 +199,9 @@
     R(c, x + 2, y + 3, w, h, 'rgba(34,23,31,.35)'); R(c, x, y, w, h, '#fff6ea'); c.strokeStyle = P.rose; c.strokeRect(x + .5, y + .5, w - 1, h - 1);
     clientFaces(c, ch, x + 3, y + 3, 18);
     txt('#' + ch.id + ' ' + ch.title.toUpperCase(), x + 25, y + 4, P.ink, 5);
-    SS.vt(ch.brief, x + 25, y + 9, P.soft, 10);
+    SS.vtFit(ch.brief, x + 25, y + 9, P.soft, 10, w - 28);
     R(c, x + 3, y + 22, w - 56, 19, '#fde3ea'); ribbon(c, x + 5, y + 24, P.rose);
-    ck.tw.rows.slice(0, 2).forEach(function (r, i) { var ry = y + 22 + i * 9; R(c, x + 13, ry + 2, 6, 6, r[0] ? '#8fd08c' : '#fff'); c.strokeStyle = r[0] ? '#437a47' : P.soft; c.strokeRect(x + 13.5, ry + 2.5, 5, 5); if (r[0]) SS.check(x + 13, ry + 2, '#437a47'); SS.vt(r[1], x + 22, ry, r[0] ? '#437a47' : P.roseSh, 10); });
+    ck.tw.rows.slice(0, 2).forEach(function (r, i) { var ry = y + 22 + i * 9; R(c, x + 13, ry + 2, 6, 6, r[0] ? '#8fd08c' : '#fff'); c.strokeStyle = r[0] ? '#437a47' : P.soft; c.strokeRect(x + 13.5, ry + 2.5, 5, 5); if (r[0]) SS.check(x + 13, ry + 2, '#437a47'); SS.vtFit(r[1], x + 22, ry, r[0] ? '#437a47' : P.roseSh, 10, w - 56 - 22); });
     R(c, x + w - 50, y + 22, 46, 19, P.rose); R(c, x + w - 50, y + 40, 46, 1, P.roseSh); txt('HAND', x + w - 27, y + 25, '#fff', 5, 'center'); txt('IN', x + w - 27, y + 33, '#fff', 5, 'center');
     SS.hit(G, x + w - 52, y + 20, 50, 23, function () { if (G.hold) return; SS.challengeHandIn(G); });
   };
@@ -225,7 +225,7 @@
     SS.vt(ch.who, x + w - 10, ly + 30, P.soft, 10, 'right');
     var gy = ly + 44;
     if (r.got.length) { R(c, x + 8, gy, w - 16, 22, '#eef6e6'); R(c, x + 8, gy + 21, w - 16, 1, '#b9d8a0'); var nm = r.got.map(function (id) { return SS.DEF[id].name.toUpperCase(); }).join(', '); txt('NEW: ' + (nm.length > 26 ? nm.slice(0, 25) + '…' : nm), x + 12, gy + 4, '#437a47', 5); SS.vt('In your Life catalog', x + 12, gy + 10, '#437a47', 10); }
-    SS.vt(r.stars < 3 ? 'Try again any time. Only your best counts.' : 'Your best: three stars!', x + w / 2, gy + 26, P.soft, 10, 'center');
+    SS.vtFit(r.stars < 3 ? 'Try again any time. Only your best counts.' : 'Your best: three stars!', x + w / 2, gy + 26, P.soft, 10, w - 12, 'center');
     var by = y + h - 24;
     SS.btn(x + 8, by, 92, 'TRY AGAIN', false, 16, 6); hit(G, x + 6, by - 2, 96, 20, function () { SS.challengeAgain(G); });
     SS.btn(x + w - 100, by, 92, 'DONE', true, 16, 6); hit(G, x + w - 102, by - 2, 96, 20, function () { SS.challengeDone(G); });

@@ -488,9 +488,12 @@
   // what's under a world point: a person or cat, then a piece (by its drawn pixels, front first), else nothing
   SS.pick = function (hits, wx, wy, opts) {
     opts = opts || {};
+    // a person or a cat is small and drawn in front: with opts.near (a finger's tap) its box reaches about 4 points further
+    // all round, ahead of the piece behind it (post-switch sweep F 89)
+    var px = opts.near ? Math.max(2, opts.near * .9) : 2, py = opts.near ? opts.near * .9 : 0;
     for (var i = hits.length - 1; i >= 0; i--) {
       var h = hits[i];
-      if (h.agent) { if (opts.noAgents) continue; var b = h.box; if (wx >= b[0] - 2 && wx <= b[2] + 2 && wy >= b[1] && wy <= b[3]) return { agent: h.agent }; continue; }
+      if (h.agent) { if (opts.noAgents) continue; var b = h.box; if (wx >= b[0] - px && wx <= b[2] + px && wy >= b[1] - py && wy <= b[3] + py) return { agent: h.agent }; continue; }
       var lx = Math.floor(wx - h.x), ly = Math.floor(wy - h.y);
       if (lx < 0 || ly < 0 || lx >= h.sp.cv.width || ly >= h.sp.cv.height) continue;
       if (!h.sp.alpha) { h.sp.alpha = h.sp.cv.getContext('2d').getImageData(0, 0, h.sp.cv.width, h.sp.cv.height).data; h.sp.aw = h.sp.cv.width; }
@@ -498,6 +501,31 @@
       for (var dx = -1; dx <= 1 && !hit; dx++) for (var dy = -1; dy <= 1 && !hit; dy++) { var X = lx + dx, Y = ly + dy; if (X >= 0 && Y >= 0 && X < h.sp.aw && Y < h.sp.cv.height && h.sp.alpha[(Y * h.sp.aw + X) * 4 + 3] > 60) hit = true; }
       if (hit) return { piece: h.p };
     }
-    return null;
+    return opts.near ? nearest(hits, wx, wy, opts) : null;
   };
+  // a tap that lands on nothing, just beside a cat, a person or a piece, picks the nearest of them, never the floor beside it:
+  // a person or a cat within opts.near world pixels (about 8 points on her phone) first, then the closest piece within 3/5 of
+  // that (about 5 points), so a tap on the open floor next to furniture still walks her there (spec 014 phone test, check 8;
+  // post-switch sweep F 89, Dec 9)
+  function nearest(hits, wx, wy, opts) {
+    var r = opts.near, best = null, bd = 1e9;
+    if (!opts.noAgents) for (var i = hits.length - 1; i >= 0; i--) {
+      var h = hits[i]; if (!h.agent) continue; var b = h.box;
+      var dx = Math.max(b[0] - 2 - wx, 0, wx - b[2] - 2), dy = Math.max(b[1] - wy, 0, wy - b[3]), d = Math.max(dx, dy);
+      if (d <= r * 1.25 && d < bd) { bd = d; best = { agent: h.agent }; }
+    }
+    if (best) return best;
+    r = r * .6; var R = Math.ceil(r);
+    for (var j = hits.length - 1; j >= 0; j--) {
+      var q = hits[j]; if (q.agent || !q.sp || !q.sp.cv) continue;
+      var lx = Math.floor(wx - q.x), ly = Math.floor(wy - q.y), cw = q.sp.cv.width, chh = q.sp.cv.height;
+      if (lx < -R || ly < -R || lx >= cw + R || ly >= chh + R) continue;
+      if (!q.sp.alpha) { q.sp.alpha = q.sp.cv.getContext('2d').getImageData(0, 0, cw, chh).data; q.sp.aw = cw; }
+      for (var yy = Math.max(0, ly - R); yy <= Math.min(chh - 1, ly + R); yy++) for (var xx = Math.max(0, lx - R); xx <= Math.min(cw - 1, lx + R); xx++) {
+        if (q.sp.alpha[(yy * q.sp.aw + xx) * 4 + 3] <= 60) continue;
+        var dd = Math.hypot(xx - lx, yy - ly); if (dd <= r && dd < bd - .01) { bd = dd; best = { piece: q.p }; }
+      }
+    }
+    return best;
+  }
 })();

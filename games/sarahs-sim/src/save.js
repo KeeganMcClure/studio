@@ -64,17 +64,18 @@
   SS.giftOpened = function () { return get('gift') === '1'; };
   SS.markGift = function () { set('gift', '1'); };
   // the backup reminder: about once a month, once she has a save (bible, Saves, Reminders)
-  var MONTH = 30 * 24 * 3600 * 1000;
+  // On the game's clock (the phone's, or ?date= in Dev and the checks), so a month away can be tested (post-switch sweep G 97)
+  var MONTH = 30 * 24 * 3600 * 1000, clockNow = function () { return SS.now ? SS.now().getTime() : Date.now(); };
   SS.wantsBackup = function () {
     if (!SS.hasAnySave()) return false;
-    var now = Date.now(), at = +get('backupAt') || 0, until = +get('remindAt') || 0;
+    var now = clockNow(), at = +get('backupAt') || 0, until = +get('remindAt') || 0;
     if (!until) { set('remindAt', String(now + MONTH)); return false; }   // the first month after starting, no reminder
     return now >= until && now - at >= MONTH;
   };
-  SS.notNow = function () { set('remindAt', String(Date.now() + MONTH)); };
+  SS.notNow = function () { set('remindAt', String(clockNow() + MONTH)); };
   SS.makeBackup = function () {
     var d = new Date(), name = 'sarahs-sim-backup-' + d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) + '.json';
-    set('backupAt', String(Date.now())); set('remindAt', String(Date.now() + MONTH));
+    set('backupAt', String(clockNow())); set('remindAt', String(clockNow() + MONTH));
     return StudioBackup.file({ game: 'sarahs-sim', prefix: PRE, version: VERSION, name: name });
   };
   SS.readBackup = function (text) { return StudioBackup.read(text, 'sarahs-sim'); };

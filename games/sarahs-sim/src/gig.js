@@ -124,16 +124,18 @@
     R(x + 2, y + 3, w, h, 'rgba(34,23,31,.35)'); R(x, y, w, h, P.tray); c.strokeStyle = P.rose; c.strokeRect(x + .5, y + .5, w - 1, h - 1);
     R(x, y, w, 18, P.rose); txt('A GIG FOR YOU', x + w / 2, y + 6, '#fff', 6, 'center');
     portrait(G, o.who, x + 8, y + 24, 48, 50);
-    txt(wh.name, x + 62, y + 28, P.ink, 7); SS.vt(wh.rel, x + 62, y + 40, P.soft, 11);
+    txt(wh.name, x + 62, y + 28, P.ink, 7, 'left', w - 68); SS.vtFit(wh.rel, x + 62, y + 40, P.soft, 11, w - 68);
     var fh = SS.friendHearts(G, o.who); for (var i = 0; i < 5; i++) heart(c, x + 62 + i * 10, y + 56, i < fh); SS.vt('Friends', x + 116, y + 53, P.soft, 11);
     R(x + 8, y + 80, w - 16, 1, P.trayEdge);
     txt('WHAT ' + wh.she + ' WANT' + (wh.she === 'THEY' ? '' : 'S'), x + 8, y + 86, P.soft, 5);
     SS.hand(c, '"' + o.ask + '."', x + 8, y + 106, 13, P.ink, 'left', w - 16);
-    txt('WHERE', x + 8, y + 116, P.soft, 5); SS.vt(o.where, x + 8, y + 123, P.ink, 12);
+    txt('WHERE', x + 8, y + 116, P.soft, 5); SS.vtFit(o.where, x + 8, y + 123, P.ink, 12, w - 16);
     txt(wh.she + ' LIKE' + (wh.she === 'THEY' ? '' : 'S'), x + 8, y + 142, P.soft, 5);
-    var tx = x + 8; o.likes.forEach(function (k) { c.font = '11px "VT323", monospace'; var tw = Math.ceil(c.measureText(LIKES[k].label).width) + 8; R(tx, y + 150, tw, 13, P.cell); SS.vt(LIKES[k].label, tx + 4, y + 150, P.ink, 11); tx += tw + 4; });
-    txt('PAY', x + 8, y + 172, P.soft, 5); R(x + 8, y + 181, 7, 7, '#e7bb4f'); R(x + 9, y + 182, 5, 5, '#ffd56b'); txt('100 TO 200', x + 18, y + 181, P.ink, 7); SS.vt('More if ' + wh.she.toLowerCase() + ' love' + (wh.she === 'THEY' ? '' : 's') + ' it', x + w - 8, y + 178, P.soft, 11, 'right');
-    SS.vt('Pieces are lent free. Your coins stay yours.', x + w / 2, y + 196, P.soft, 11, 'center');
+    // the likes' chips, the pay line and the small print stay inside the card in Bigger text (post-switch sweep F 90, Dec 9)
+    var tx = x + 8, lw = SS.chipWidths(o.likes.map(function (k) { return LIKES[k].label; }), 11, 8, 4, w - 16); o.likes.forEach(function (k, i) { var tw = lw[i]; R(tx, y + 150, tw, SS.BIG ? 15 : 13, P.cell); SS.vtFit(LIKES[k].label, tx + 4, y + 150, P.ink, 11, tw - 6); tx += tw + 4; });
+    txt('PAY', x + 8, y + 172, P.soft, 5); R(x + 8, y + 181, 7, 7, '#e7bb4f'); R(x + 9, y + 182, 5, 5, '#ffd56b'); txt('100 TO 200', x + 18, y + 181, P.ink, 7);
+    var payR = x + 18 + Math.ceil(SS.tw('100 TO 200', 7) * (SS.BIG ? 1.12 : 1)) + 6; SS.vtFit('More if ' + wh.she.toLowerCase() + ' love' + (wh.she === 'THEY' ? '' : 's') + ' it', x + w - 8, y + 178, P.soft, 11, x + w - 8 - payR, 'right');
+    SS.vtFit('Pieces are lent free. Your coins stay yours.', x + w / 2, y + 196, P.soft, 11, w - 12, 'center');
     m.offers.forEach(function (k, i) { R(x + w / 2 - m.offers.length * 5 + i * 10, y + 214, 6, 6, i === m.cur ? P.rose : P.trayEdge); });
     hit(G, x, y + 80, 40, 130, function () { m.cur = (m.cur + m.offers.length - 1) % m.offers.length; }); hit(G, x + w - 40, y + 80, 40, 130, function () { m.cur = (m.cur + 1) % m.offers.length; });
     var bw = (w - 20) / 2;
@@ -150,9 +152,9 @@
     hit(G, x, y, w, h, function () {});   // taps on the banner stay off the room; set first, so Hand in sits on top of it (fix, Dec 8)
     portrait(G, o.who, x + 4, y + 4, 26, 26);
     txt('FOR ' + WHO[o.who].name, x + 34, y + 5, P.soft, 4);
-    SS.vt(o.ask.length > 34 ? o.ask.slice(0, 33) + '…' : o.ask, x + 34, y + 10, P.ink, 11);
-    var tx = x + 34; o.likes.forEach(function (k, i) { c.font = '10px "VT323", monospace'; var tw = Math.ceil(c.measureText(LIKES[k].label).width) + 12; R(tx, y + 24, tw, 10, m[i] ? '#e8f3dd' : P.cell); if (m[i]) SS.check(tx + 1, y + 25, '#437a47'); SS.vt(LIKES[k].label, tx + 9, y + 23, m[i] ? '#437a47' : P.soft, 10); tx += tw + 3; });
-    var n = m.filter(Boolean).length; SS.vt(n + ' of 3 likes matched', x + 34, y + 36, '#437a47', 11);
+    SS.vtFit(o.ask.length > 34 ? o.ask.slice(0, 33) + '…' : o.ask, x + 34, y + 10, P.ink, 11, w - 38);   // inside the banner in Bigger text (sweep F 90)
+    var tx = x + 34, lw = SS.chipWidths(o.likes.map(function (k) { return LIKES[k].label; }), 10, 12, 3, w - 38); o.likes.forEach(function (k, i) { var tw = lw[i]; R(tx, y + 24, tw, 10, m[i] ? '#e8f3dd' : P.cell); if (m[i]) SS.check(tx + 1, y + 25, '#437a47'); SS.vtFit(LIKES[k].label, tx + 9, y + 23, m[i] ? '#437a47' : P.soft, 10, tw - 10); tx += tw + 3; });
+    var n = m.filter(Boolean).length; SS.vtFit(n + ' of 3 likes matched', x + 34, y + 36, '#437a47', 11, w - 34 - 60);
     R(x + w - 54, y + 35, 50, 12, P.rose); R(x + w - 54, y + 46, 50, 1, P.roseSh); txt('HAND IN', x + w - 29, y + 38, '#fff', 5, 'center');
     hit(G, x + w - 56, y + 33, 54, 16, function () { SS.handIn(G); });
   };
@@ -173,12 +175,12 @@
       c.imageSmoothingEnabled = false; c.drawImage(r.img, x + 20, y + 24); }
     for (var i = 0; i < 3; i++) bigHeart(c, x + w / 2 - 40 + i * 30, y + 102, i < r.hearts);
     portrait(G, o.who, x + 8, y + 128, 34, 34);
-    SAYS[r.hearts].forEach(function (l, i) { SS.vt(l, x + 48, y + 128 + i * 12, P.ink, 12); });
+    SAYS[r.hearts].forEach(function (l, i) { SS.vtFit(l, x + 48, y + 128 + i * 12, P.ink, 12, w - 54); });
     R(x + 8, y + 170, w - 16, 1, P.trayEdge);
     var bw = (w - 24) / 2;
     R(x + 8, y + 178, bw, 18, '#fbeedd'); R(x + 12, y + 183, 7, 7, '#e7bb4f'); R(x + 13, y + 184, 5, 5, '#ffd56b'); txt('+' + r.pay, x + 24, y + 183, P.ink, 7);
     R(x + 16 + bw, y + 178, bw, 18, '#fde3ea'); heart(c, x + 20 + bw, y + 184, true); SS.vt('+1 Friends', x + 31 + bw, y + 180, P.roseSh, 12);
-    if (r.missed.length) SS.vt('Hint: ' + wh.she.toLowerCase() + ' like' + (wh.she === 'THEY' ? '' : 's') + ' ' + (LIKES[r.missed[0]] || SS.OUTFIT_LIKES[r.missed[0]]).label + '. Try again any time.', x + w / 2, y + 204, P.soft, 11, 'center');
+    if (r.missed.length) SS.vtFit('Hint: ' + wh.she.toLowerCase() + ' like' + (wh.she === 'THEY' ? '' : 's') + ' ' + (LIKES[r.missed[0]] || SS.OUTFIT_LIKES[r.missed[0]]).label + '. Try again any time.', x + w / 2, y + 204, P.soft, 11, w - 12, 'center');
     SS.btn(x + 6, y + h - 26, bw + 2, 'TRY AGAIN', false); hit(G, x + 6, y + h - 28, bw + 2, 20, function () { G.menu = G.gig && G.gig.outfit ? { kind: 'style', who: 'guest', face: 0, tab: 'tops', page: 0, cur: 0 } : null; });
     SS.btn(x + 14 + bw, y + h - 26, bw + 2, 'DONE', true); hit(G, x + 14 + bw, y + h - 28, bw + 2, 20, function () { SS.gigDone(G); });
   };

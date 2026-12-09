@@ -161,6 +161,10 @@
   SS.scheduleKnock = function (G) { G.knockAt = performance.now() + (120 + Math.random() * 180) * 1000; G.knock = null; G.knocked = false; };
   SS.knockTick = function (G) {
     if (G.knocked || G.knock || !G.knockAt || performance.now() < G.knockAt || G.menu || G.confirm || G.build.on || G.camera || G.sleeping) return;
+    // the knock also waits while she's in the middle of something with a banner, chips or a card of its own (holding a piece,
+    // Copy colors, Move a group, a favorite, the charger hunt, an action bubble, the yard, a together scene, typing a search),
+    // so its bubble and card never sit over a button she needs (post-switch sweep B 29, Dec 9). It comes when she's done.
+    if (G.hold || G.copy || G.group || G.favUse || G.hunt || G.bubble || G.yard || G.scene || G.turnAnim || (G.tray && G.tray.search && G.tray.search.typing)) return;
     var who = SS.visitorDue(G); if (!who) { G.knocked = true; return; }
     G.knock = knockOf(G, who); G.knocked = true;
   };

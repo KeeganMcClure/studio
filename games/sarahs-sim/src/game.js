@@ -507,7 +507,7 @@
     if (G.camera) return;   // the camera only frames; taps do nothing
     if (G.build.on) { SS.buildTap(G, w, tileAt(p)); return; }   // building (build.js)
     if (G.brush) { var bt = tileAt(p, 0); G.snapshot(); if (!SS.paintGround(G, bt[0], bt[1])) { G.undo.pop(); G.toast('PAINT THE OPEN GROUND', 1000, 'Ground goes outside the house.'); } return; }   // ground in the yard (yard.js)
-    if (G.copy) { var cp = SS.pick(G.lastHits || [], w[0], w[1], { noAgents: true }); if (cp && cp.piece) SS.copyPaste(G, cp.piece); else G.toast('TAP A PIECE', 900, 'Or Done to stop copying colors.'); return; }   // Copy colors (qol.js)
+    if (G.copy) { var cp = SS.pick(G.lastHits || [], w[0], w[1], { noAgents: true, near: 5 / G.cam.zoom }); if (cp && cp.piece) SS.copyPaste(G, cp.piece); else G.toast('TAP A PIECE', 900, 'Or Done to stop copying colors.'); return; }   // Copy colors (qol.js)
     if (G.group) { if (G.group.stage === 'got') { var gt = tileAt(p); if (!SS.groupTiles(G).some(function (q) { return q[0] === gt[0] && q[1] === gt[1]; })) G.group = null; } return; }   // tapping empty floor ends a group
     if (G.favUse) { SS.favTap(G, tileAt(p)); return; }   // a picked favorite fills the room she taps
     if (G.hold) { // tap the held piece to turn it; tap elsewhere to move it there
@@ -515,7 +515,7 @@
       if (Math.hypot(gs[0] - p.x, gs[1] - p.y) < 14 * G.cam.zoom) turnHold(); else aimHold(p, false);
       return;
     }
-    var pick = SS.pick(G.lastHits || [], w[0], w[1]);
+    var pick = SS.pick(G.lastHits || [], w[0], w[1], { near: 5 / G.cam.zoom });   // a tap just beside a cat, a person or a piece picks it (sweep F 89)
     var playing = G.mode === 'life' && G.trayState() === 'closed' && !G.gig && !G.away;   // a gig's room is for decorating only
     if (playing) {
       if (G.scene) return;   // a together moment is playing: it runs on its own (together.js)

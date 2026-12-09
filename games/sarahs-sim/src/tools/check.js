@@ -1703,7 +1703,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         for (let x = W.ax; x < W.ax + W.home.w; x++) for (let y = W.ay; y < W.ay + W.home.d; y++) {
           if (!W.walkable(0, x, y) || (x === st.x && y === st.y) || W.pieces.some(p => p.f === 0 && !p.wall && !p.host && W.def(p).kind !== 'rug' && (() => { const ft = W.foot(p); return x >= ft[0] - 1 && x < ft[2] + 1 && y >= ft[1] - 1 && y < ft[3] + 1; })())) continue;
           const q = SS.vp(x + .5, y + .5, 0), sc = G.toScreen(q[0], q[1]); if (sc[0] < 30 || sc[0] > 200 || sc[1] < 60 || sc[1] > G.viewBottom - 20) continue;
-          if (SS.pick(G.lastHits || [], q[0], q[1])) continue;   // a tap there lands on something drawn over the floor
+          if (SS.pick(G.lastHits || [], q[0], q[1], { near: 5 / G.cam.zoom })) continue;   // a tap there lands on, or just beside, something drawn over the floor (near taps: sweep F 89)
           if (!best) best = { x, y, sc };
         }
         return best;
@@ -4214,6 +4214,94 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     errors.forEach(e => bad.push(e));
     await ctx.close();
     report('search (spec 014, part E): "lamp" finds every lamp across the tabs, "christmas" the holiday pieces, Style clothes by name, the card above a 336 px keyboard at 430 x 932, × and tabs clear it', bad);
+  }
+
+  // ---------- 6ax. the post-switch sweep's fixes (Dev prompt Dec 8, post-switch sweep; Dec 9) ----------
+  // B 29: a knock waits while she's mid-something with its own banner, chips or card, and comes once she's done.
+  // F 89: a tap just beside a cat or a person (about 4 game px) picks them, ahead of the piece behind them, at every zoom and
+  //   turn; a tap 3 px beside a lone piece picks it, never the floor, and 6 px beside is the floor again.
+  // F 90: with Bigger text on and off, the gig offer, the gig banner and the challenge board keep every word inside its card,
+  //   the likes' chips never run into each other, and the tray's TAP TO WALK stays clear of the Build tab.
+  // G 97: the backup reminder follows the game's clock, so a month away (?date=) brings it.
+  {
+    const bad = [];
+    const s = await fresh(); const { page, errors } = s;
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], frame = () => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      // B 29: the knock waits
+      const fresh = (mode) => { G.menu = null; G.confirm = null; G.hold = null; G.copy = null; G.group = null; G.favUse = null; G.hunt = null; G.bubble = null; if (G.yard) SS.leaveYard(G); G.openMode(mode); SS.setClock(14, 0); SS.stopActions(G); G.knock = null; G.knocked = false; G.knockAt = 1; };
+      const BUSY = [['holding a piece', () => G.startMove(G.W.pieces.find(q => q.id === 'club-armchair')), () => G.cancelHold(true)],
+        ['Copy colors', () => SS.copyStart(G, G.W.pieces.find(q => q.colors || q.sw)), () => { G.copy = null; }],
+        ['Move a group', () => SS.groupStart(G), () => { G.group = null; }], ['a favorite', () => { G.favUse = { pieces: [] }; }, () => { G.favUse = null; }],
+        ['the charger hunt', () => { G.save.phone = .3; SS.startHunt(G); }, () => { G.hunt = null; }], ['an action bubble', () => G.openBubble({ agent: G.people.keegan }, [120, 120]), () => { G.bubble = null; }],
+        ['the yard', () => SS.enterYard(G), () => SS.leaveYard(G)]];
+      for (const [name, start, stop] of BUSY) {
+        fresh('life'); start(); SS.knockTick(G);
+        if (G.knock) out.push('a knock shows over ' + name);
+        stop(); SS.knockTick(G);
+        if (!G.knock && SS.visitorDue(G)) out.push('the knock never comes after ' + name);
+      }
+      // F 89: near taps
+      fresh('sandbox'); G.setFloor(0);
+      let tries = 0;
+      for (const zoom of [1, 2, 3]) for (let turn = 0; turn < 4; turn++) {
+        G.cam.zoom = zoom; G.zoomTo = null; await frame(); await frame();
+        for (const h of G.lastHits.filter(h => h.agent && h.agent.f === G.floor)) {
+          const b = h.box, at = { left: [b[0] - 4 / zoom, (b[1] + b[3]) / 2], right: [b[2] + 4 / zoom, (b[1] + b[3]) / 2], above: [(b[0] + b[2]) / 2, b[1] - 3 / zoom], below: [(b[0] + b[2]) / 2, b[3] + 3 / zoom] };
+          for (const side in at) {
+            const pk = SS.pick(G.lastHits, at[side][0], at[side][1], { near: 5 / zoom }); tries++;
+            const front = pk && pk.piece && G.lastHits.findIndex(q => q.p === pk.piece) > G.lastHits.indexOf(h);   // a piece drawn in front of them is the right pick
+            if (!(pk && pk.agent === h.agent) && !front) out.push(`zoom ${zoom}, turn ${turn}: a tap 4 px ${side} of ${h.agent.who} picks ${pk ? (pk.agent ? pk.agent.who : pk.piece.id) : 'the floor'}`);
+          }
+        }
+        G.turnHome(); await new Promise(o => setTimeout(o, 650));
+      }
+      if (tries < 100) out.push('only ' + tries + ' near taps were tried');
+      G.cam.zoom = 1; await frame(); await frame();
+      const lone = G.lastHits.find(h => h.p && h.sp && h.sp.cv && !h.agent && G.W.def(h.p).kind !== 'wall');
+      if (lone) { const one = [lone], cv = lone.sp.cv, a = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let lx = 1e9, ly = 0; for (let y = 0; y < cv.height; y++) for (let x = 0; x < cv.width; x++) if (a[(y * cv.width + x) * 4 + 3] > 60 && x < lx) { lx = x; ly = y; }   // its leftmost pixel
+        const pk = SS.pick(one, lone.x + lx - 3, lone.y + ly, { near: 5 }); if (!pk || pk.piece !== lone.p) out.push('a tap 3 px beside ' + lone.p.id + ' alone picks the floor');
+        if (SS.pick(one, lone.x + lx - 6, lone.y + ly, { near: 5 })) out.push('a tap 6 px beside a piece still picks it, so the floor beside furniture can\'t be tapped to walk'); }
+      // F 90: Bigger text
+      // only the words each card draws itself (not the home under it)
+      const c = G.c, f0 = c.fillText; let said = [], inCard = null;
+      c.fillText = function (t, x, y, mw) { const tr = c.getTransform(); const w = Math.min(c.measureText(t).width, mw === undefined ? 1e9 : mw), al = c.textAlign; const l = al === 'center' ? x - w / 2 : al === 'right' ? x - w : x; if (inCard && tr.a === 1 && tr.e === 0) said.push({ t: String(t), l, r: l + w, y, k: inCard }); return f0.apply(this, arguments); };
+      const wrapped = ['drawGigOffer', 'drawGigBanner', 'drawBoard', 'drawTray'].map(k => { const f = SS[k]; SS[k] = function () { const was = inCard; inCard = k; try { return f.apply(this, arguments); } finally { inCard = was; } }; return [k, f]; });
+      const only = k => said.filter(q => q.k === k);
+      const overlaps = (list, tag) => { const ws = list.filter(q => q.t.trim()); ws.forEach((a, i) => ws.slice(i + 1).forEach(b => { if (Math.abs(a.y - b.y) < 4 && a.l < b.r - 1 && b.l < a.r - 1) out.push(`"${a.t}" runs into "${b.t}"` + tag); })); };
+      for (const big of [false, true]) {
+        SS.setBigText(big); const tag = big ? ' (Bigger text)' : '';
+        fresh('life'); SS.findGigs(G);
+        for (let k = 0; k < G.menu.offers.length; k++) {
+          G.menu.cur = k; said = []; await frame();
+          const w = Math.min(220, 240 - 12), x0 = (240 - w) / 2;
+          only('drawGigOffer').forEach(q => { if (q.t.trim() && (q.l < x0 - .5 || q.r > x0 + w + .5)) out.push(`the gig offer's "${q.t}" runs past the card` + tag); });
+          overlaps(only('drawGigOffer'), ' on the gig offer' + tag);
+        }
+        const k0 = G.menu.offers[0]; G.menu = null; SS.acceptGig(G, k0); said = []; await frame();
+        only('drawGigBanner').forEach(q => { if (q.t.trim() && q.r > 4 + 240 - 32 + .5) out.push(`the gig banner's "${q.t}" runs past it` + tag); });
+        if (!only('drawGigBanner').length) out.push('no gig banner' + tag);
+        overlaps(only('drawGigBanner'), ' on the gig banner' + tag);
+        G.gig = null; fresh('life'); if (G.trayState() !== 'closed') G.toggleTray(); said = []; await frame();
+        const tab = only('drawTray').find(q => q.t === 'BUILD'), walk = only('drawTray').find(q => q.t === 'TAP TO WALK');
+        if (!tab || !walk) out.push('no Build tab or TAP TO WALK on the tray' + tag); else if (walk.l < 6 + 2 * 52 + 48) out.push('TAP TO WALK runs into the Build tab' + tag);
+        G.menu = null; G.screen = 'title'; SS.openChallenges(G); said = []; await frame();
+        const cw = (240 - 24) / 2;
+        if (!only('drawBoard').length) out.push('no challenge board' + tag);
+        only('drawBoard').filter(q => q.y > 30 && q.y < G.H - 30).forEach(q => { const col = q.l < 120 ? 0 : 1, x0 = 8 + col * (cw + 8); if (q.t.trim() && q.r > x0 + cw + .5) out.push(`the challenge card's "${q.t}" runs past it` + tag); });
+        SS.leaveBoard(G);
+      }
+      c.fillText = f0; SS.setBigText(false); wrapped.forEach(([k, f]) => { SS[k] = f; });
+      // G 97: the reminder on the game's clock
+      ['remindAt', 'backupAt'].forEach(k => SS.store.del(k)); G.changed(true); SS.wantsBackup();
+      const d = SS.now(); SS.setDate(d.getFullYear(), d.getMonth() + 1, d.getDate() + 2);
+      if (!SS.wantsBackup()) out.push('a month later on the game\'s clock (?date=), the backup reminder does not come');
+      SS.setDate(null);
+      return out;
+    });
+    r.forEach(o => bad.push(o)); errors.forEach(e => bad.push(e));
+    report('the post-switch sweep (Dec 9): a knock waits while she\'s mid-something (B 29), near taps pick the cat, person or piece (F 89), Bigger text stays in the gig and challenge cards (F 90), the reminder follows ?date= (G 97)', bad);
+    await s.ctx.close();
   }
 
   // ---------- 7. test saves ----------
