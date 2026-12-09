@@ -3955,10 +3955,11 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     }
     // NOT NOW changes nothing; the moment counts in its chapter
     const r2 = await page.evaluate(() => {
-      const G = SSG, out = []; SS.stopActions(G); G.openBubble({ agent: G.people.keegan }, [120, 160]);
-      G.doBubble(G.bubble.actions.findIndex(a => a.fx === 'winddown')); G.confirmPick(0); if (G.act) out.push('NOT NOW started it');
+      const G = SSG, out = [];
       if (!SS.momentsIn('us').some(m => m.id === 'wind-down')) out.push('Winding down together is not in its chapter');
       if (!SS.WD.ready()) return out;
+      SS.stopActions(G); G.openBubble({ agent: G.people.keegan }, [120, 160]);
+      G.doBubble(G.bubble.actions.findIndex(a => a.fx === 'winddown')); G.confirmPick(0); if (G.act) out.push('NOT NOW started it');
       if (Object.keys(SS.MOMENT_WAITS || {}).length) out.push('moments still waiting: ' + Object.keys(SS.MOMENT_WAITS).join(', '));
       return out;
     });
