@@ -26,7 +26,9 @@ What the Developer has built, newest first. The Designer reads this before every
   - Fix: these lines now step down a size, or squeeze a little, only when they'd run past their card (new `SS.vtFit` and `SS.chipWidths` in `kit.js`). With normal text nothing changes, except DIAMOND.
 - **G 97, a month away.** The backup reminder used the phone's real date, so `?date=` a month on didn't bring it, and it couldn't be tested.
   - Fix: it now follows the game's clock, which is the phone's own clock in the build Sarah plays (`save.js`).
-- All four are a new check, 6ax, in `npm run check`. It fails on the old code and passes now.
+- **F 83, the yard's uneven pixels.** The yard always opened at 1.25× zoom, so some of its pixels were wider than others.
+  - Fix (Keegan's call, Dec 9): the yard now opens at the same zoom as the home, always a whole 1×, 2× or 3×, the same steps a pinch settles on. Coming back in gives the home its own zoom back (`yard.js`).
+- All five are a new check, 6ax, in `npm run check`. It fails on the old code and passes now.
 
 ### Passed
 
@@ -57,11 +59,13 @@ What the Developer has built, newest first. The Designer reads this before every
 - Looking by eye at every pose at four turns, in a dress, on every seat (C 41 to 47, 49, 50). The checks cover where they line up, not how they look.
 - C 51, a party of 8: the placeholder data has too few people she's met for 8 guests. Keegan's private build can.
 - H 98, the private build: Keegan runs it.
+- G 95, heat: the home redraws 30 times a second even when nothing moves. Keegan's call (Dec 9): leave it, and only lower it if the phone gets warm in the Dec 20 to 22 sweep.
 - No To do or Bugs line closes.
 
 ### Changes from the spec
 
 - None. Near taps and the knock waiting follow spec 014's phone-test list and the sweep's Expected lines.
+- The yard no longer opens closer than the home, as it did in the mockup. Keegan chose this on Dec 9, to keep the pixels even.
 
 ## Dec 8, 2026: The last art before Christmas switched on, and Wind down together (Dev prompt Dec 8, finish art)
 

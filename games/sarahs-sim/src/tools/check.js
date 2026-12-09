@@ -4297,10 +4297,18 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       const d = SS.now(); SS.setDate(d.getFullYear(), d.getMonth() + 1, d.getDate() + 2);
       if (!SS.wantsBackup()) out.push('a month later on the game\'s clock (?date=), the backup reminder does not come');
       SS.setDate(null);
+      // F 83: the yard opens at the home's own zoom, always a whole 1x, 2x or 3x, and gives it back on the way in
+      G.menu = null; G.bubble = null; G.openMode('sandbox'); G.menu = null; G.confirm = null;
+      [[1, 1], [2, 2], [3, 3], [1.4, 1], [2.6, 3]].forEach(([z, want]) => {
+        G.zoomTo = null; G.cam.zoom = z; SS.enterYard(G);
+        if (!G.yard) { out.push('the yard does not open at zoom ' + z); return; }
+        if (G.cam.zoom !== want) out.push('from the home at ' + z + 'x the yard opens at ' + G.cam.zoom + 'x, not ' + want + 'x');
+        SS.leaveYard(G); if (G.cam.zoom !== z) out.push('back from the yard the home is at ' + G.cam.zoom + 'x, not ' + z + 'x');
+      });
       return out;
     });
     r.forEach(o => bad.push(o)); errors.forEach(e => bad.push(e));
-    report('the post-switch sweep (Dec 9): a knock waits while she\'s mid-something (B 29), near taps pick the cat, person or piece (F 89), Bigger text stays in the gig and challenge cards (F 90), the reminder follows ?date= (G 97)', bad);
+    report('the post-switch sweep (Dec 9): a knock waits while she\'s mid-something (B 29), near taps pick the cat, person or piece (F 89), Bigger text stays in the gig and challenge cards (F 90), the reminder follows ?date= (G 97), the yard opens at the home\'s 1x, 2x or 3x (F 83)', bad);
     await s.ctx.close();
   }
 

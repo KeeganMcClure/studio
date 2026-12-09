@@ -4696,7 +4696,8 @@ var SS = window.SS = window.SS || {};
     if (!near.length) near = tiles.slice();
     var cx = 0, cy = 0; near.forEach(function (n) { cx += n[0] + .5; cy += n[1] + .5; }); cx /= near.length; cy /= near.length;
     G.tray.open = true; if (TABS.indexOf(G.tray.tab) < 0) { G.tray.tab = TABS[0]; G.tray.page = 0; }
-    G.cam.zoom = 1.25;   // closer, as in the mockup; pinch out for the whole lot
+    // the same zoom as the home, at 1x, 2x or 3x like any pinch, so the pixels stay even (Keegan, Dec 9 sweep, F 83)
+    G.cam.zoom = Math.max(1, Math.min(3, Math.round(G.zoomTo || G.cam.zoom))); G.zoomTo = null;
     var q = SS.vp(cx, cy, 0), vc = (22 + G.H - SS.TRAY_H[G.trayState()]) / 2;
     G.cam.x = q[0] + SS.OFF[0]; G.cam.y = q[1] + SS.OFF[1] + (G.H / 2 - vc) / G.cam.zoom;
     if (G.clampCam) G.clampCam();
