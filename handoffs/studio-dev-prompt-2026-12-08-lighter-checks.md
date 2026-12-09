@@ -11,7 +11,7 @@ Keegan's call (Dec 8, 2026): Sarah's Sim moves to a private repo after Dec 25, a
 3. **Cancel stale runs.** Add a `concurrency` group per pull request with `cancel-in-progress: true`, so a new push stops the old run.
 4. **Cache the browser.** Cache the Playwright Chromium download between runs (`actions/cache` keyed on the Playwright version).
 5. **Heavy tests stay local.** The 600-random-press and multi-seed runs keep running in your own cloud session before you mark a PR ready; note that in each game's changelog line, not in CI.
-6. Write the same rules into a short comment at the top of `checks.yml`, and add one line under Across games in `studio-bible/rules-checks.md` is **not** yours to edit: if the wording there now reads wrong, tell Keegan instead.
+6. Write the same rules into a short comment at the top of `checks.yml`. Don't edit `studio-bible/rules-checks.md`; if its Across games wording now reads wrong, tell Keegan instead.
 
 Done when: a PR touching only one game runs only that game; a draft push finishes in a few minutes; marking it ready runs the full check; an engine change still runs every game. Log it in each game's `changelog.md` as a build-process note and report the minutes used by one run before and after.
 
