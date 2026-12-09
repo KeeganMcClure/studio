@@ -2,6 +2,63 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 8, 2026: Memory book portraits (Dev prompt Dec 8, memory book portraits)
+
+### What was built
+
+- **The photo-size pose pictures:**
+  - The nine `<pose>@photo` entries are merged into their pose entries in `art.json`: `photo` added to `sizes`, with their anchors. `art-pending.json` is empty again.
+  - Some photo pictures come in fewer views or bodies than the map ones (the kiss, the hug and game night are drawn from the front; game night only for Keegan). So a size can now list its own views and bodies (`"photo": { "views", "bodies" }`). `tools/art-files.js`, the build and the shared `engine/art.js` all read it the same way.
+  - They recolor like the map poses: top, sleeves, bottoms, shoes, skin and hair from what each one wore that day. In the pairs, each one's top and bottoms.
+  - Sarah in a dress or a skirt uses her skirt picture. Keegan's outfit can't hold her clothes, so his pictures never show them.
+  - Their faces are drawn in, so no code face, hat or phone glow goes over them.
+- **Portraits in the memory book** (`book.js`):
+  - Moments about the two of them, or about one person, now show a portrait instead of the room shot. Which picture each moment uses follows the table in spec 007.
+  - **The backdrop:** the same room without the people, about 2.2 times closer. It is blurred, washed a little warm and darkened softly at the edges, using the mockup's numbers. Where a browser can't blur a canvas, the backdrop stays sharp.
+  - **Pose pictures:** drawn 1:1 with their feet 8 px above the photo's bottom edge, on a soft shadow.
+    - Game night: Keegan with his controller, Sarah sitting on his left.
+    - Cooking together: both stirring, Sarah on the left.
+    - The gift: opened by the birthday person on birthdays, otherwise by Sarah.
+  - **Standing portraits:** the Style picture figures in that day's outfit (coats, patterns and hats included), cropped at the waist.
+    - Two people stand 42 px apart, with Keegan on the right and 4 px higher.
+    - Three people stand 36 px apart.
+    - Visitors and people she made use their own Style picture. Anyone still drawn in code means that moment keeps the room shot.
+  - Cat, garden, room, building and extra pages keep the room shot. So does every moment with `?art=code`. Camera photos and favorites are unchanged.
+  - Pictures decode the first time they're needed. Until they have, the page shows the room shot, then switches to the portrait.
+- Old saves need no change. Their moments redraw as portraits too (the cuddle page in the Dec 7 test save does).
+
+### Checks
+
+- **Check 6at, with pictures:**
+  - Cuddle, kiss, the call to her mom, the slow morning, game night, the first cooking, the outfit and a visitor are portraits.
+    - The test: each snapshot isn't the room shot of the same recipe, and its middle third has none of the room shot's dark surround.
+  - Louie's nap and the first finished room stay room shots.
+  - In a dress, the call to her mom is a portrait in her skirt picture.
+  - Keegan can't put on her dress. His five photo poses use his own picture. Sarah is never given the game night picture.
+  - The Dec 7 test save's cuddle page is a portrait.
+- **Check 6at, with `?art=code`:** every one of those moments is the room shot, the old save's included.
+- **Art check 4g:**
+  - All nine poses have the photo size, and every photo picture and part map decodes.
+  - The anchors are inside the pictures, and there are no head points.
+  - Drawing every map pose (both of them, every act, flipped, the pairs and the bath) never asks for a photo picture.
+- The screenshot `dist/screen-memory-book-portrait-430x932.png`: The two of us, with the cuddle and the kiss.
+
+### Deviations from the prompt
+
+- **Who a moment is about:**
+  - The snapshot recipe doesn't say which visitor came or who was dressed, so those moments now also keep a short `with` list of ids. This is added only to new moments; it isn't a save change.
+  - It is used for a visitor, three friends, a friend's story, the first person made, a visit next door, a full house (its first two guests) and the first outfit.
+  - Older moments without the list show Sarah alone.
+- **Wear missing from a recipe:** if a recipe has no outfit for Sarah or Keegan (they weren't in the shot), the portrait uses what they wear now rather than falling back to the room shot.
+- **Three people:** Sarah stands in the middle (the prompt doesn't say).
+- **The hug** has a photo picture, but no moment uses it yet (the table doesn't name one).
+- **Neighbors** have no Style pictures yet, so a visit next door stays a room shot until they do.
+
+### What's left
+
+- More portrait poses (the bible To do, after the bug fixes): Sarah reading a note, and the anniversary dinner. They replace the stand-ins in the table.
+- Look on the phone: Memory book, The two of us, a few pages, then a visitor and the first outfit in Friends and Home.
+
 ## Dec 8, 2026: The last four pose pictures switched on (Dev prompt Dec 8, last poses)
 
 ### What was built
@@ -59,6 +116,7 @@ What the Developer has built, newest first. The Designer reads this before every
   - A bath.
   - CUDDLE UP on the sofa.
   - Lying in together on a double bed.
+
 ## Dec 8, 2026: Sarah's head and hairstyles checked on the fixed art (Dev prompt Dec 8, Sarah's head)
 
 ### What was checked

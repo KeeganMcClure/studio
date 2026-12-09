@@ -386,7 +386,7 @@
     o[d.slot] = { id: d.id, sw: 0 }; if (d.start) for (var sk in d.start) o[d.slot][sk] = JSON.parse(JSON.stringify(d.start[sk]));   // a piece from their photos starts in its real pattern
     if (d.slot === 'dress') { delete o.top; delete o.bottom; }
     if (d.slot === 'top' || d.slot === 'bottom') delete o.dress;
-    if (G.menu && G.menu.kind === 'style') { G.menu.happy = performance.now(); if (!G.styleGig) SS.moment(G, 'outfit'); }
+    if (G.menu && G.menu.kind === 'style') { G.menu.happy = performance.now(); if (!G.styleGig) SS.moment(G, 'outfit', null, [who]); }
     if (who === 'sarah' && d.id === 'orange-rocks-tee') SS.moment(G, 'orange-rocks');   // the memory book: the ORANGE ROCKS tee, worn
     if (d.holiday === 'halloween') SS.halloweenCheck(G);
     G.changed(true); return 'on';
@@ -410,7 +410,7 @@
   SS.ART_FIG_SIZE = [88, 168];   // checked to fit the Style screen at 430 x 932, 375 x 667 and 320 x 480 (art-check, people)
   // ---------- part C and D: changing a worn piece (free in Life: only the pieces cost coins) ----------
   function worn(G, who, slot) { return SS.outfitOf(G, who)[slot] || null; }
-  function changedLook(G) { if (G.menu && G.menu.kind === 'style') { G.menu.happy = performance.now(); if (!G.styleGig) SS.moment(G, 'outfit'); } G.changed(true); }
+  function changedLook(G) { if (G.menu && G.menu.kind === 'style') { G.menu.happy = performance.now(); if (!G.styleGig) SS.moment(G, 'outfit', null, [G.menu.who]); } G.changed(true); }
   // a swatch swaps the whole piece: its paint and patterns go (spec 002, part C)
   SS.setSwatch = function (G, who, slot, i) { var w = worn(G, who, slot); if (!w) return; w.sw = i; delete w.colors; delete w.pats; changedLook(G); };
   SS.paintPart = function (G, who, slot, part, hex) { var w = worn(G, who, slot); if (!w) return; (w.colors = w.colors || {})[part] = hex; if (SS.useColor) SS.useColor(hex); changedLook(G); };
@@ -1439,7 +1439,7 @@
     for (var i = 0; !nm || used.indexOf(nm) >= 0; i++) nm = OUT_NAMES[i % OUT_NAMES.length] + (i >= OUT_NAMES.length ? ' ' + (Math.floor(i / OUT_NAMES.length) + 1) : '');
     var fav = { kind: 'outfit', name: nm, who: SS.personName(G, who), whoId: who, outfit: JSON.parse(JSON.stringify(o)), look: rawLook(G, who), H: SS.hairColors(G, who).slice(), made: Date.now() };
     all.push(fav); SS.saveFavs(all);
-    SS.moment(G, 'favorite'); SS.moment(G, 'outfit');
+    SS.moment(G, 'favorite'); SS.moment(G, 'outfit', null, [who]);
     return fav;
   };
   // the pieces in a favorite she doesn't own yet, and their total (Life; spec 006)
@@ -1459,7 +1459,7 @@
     Object.keys(o).forEach(function (k) { delete o[k]; }); for (var k in src) o[k] = src[k];
     o.hair = hair; if (who === 'sarah') delete o.shade; else if (src.shade === undefined && shade !== undefined) o.shade = shade;
     if (G.menu && G.menu.kind === 'style') { G.menu.happy = performance.now(); G.menu.edit = null; }
-    G.changed(true); SS.moment(G, 'outfit'); if (who === 'sarah' && o.top && o.top.id === 'orange-rocks-tee') SS.moment(G, 'orange-rocks');
+    G.changed(true); SS.moment(G, 'outfit', null, [who]); if (who === 'sarah' && o.top && o.top.id === 'orange-rocks-tee') SS.moment(G, 'orange-rocks');
     return true;
   };
   // pick a favorite for someone: in Life, the price of what she doesn't own comes first

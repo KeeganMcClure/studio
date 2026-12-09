@@ -263,7 +263,7 @@
       wander(G, a); if (a.path.length) a.arrive = function () { a.wait = rand(6, 14); };
     });
     // A full house of visitors: four or more guests in at once (spec 008, part E)
-    if (gs.filter(function (a) { return a.kind === 'guest' && a.inside; }).length >= 4) SS.moment(G, 'full-house');
+    var inG = gs.filter(function (a) { return a.kind === 'guest' && a.inside; }); if (inG.length >= 4) SS.moment(G, 'full-house', null, inG.slice(0, 2).map(function (a) { return a.who; }));
     // someone says something every few seconds
     Pt.talkNext -= dt;
     if (Pt.talkNext <= 0) { var in2 = gs.filter(function (a) { return a.kind === 'guest' && a.inside && !a.leaving; }); if (in2.length) say(G, in2[Math.floor(Math.random() * in2.length)]); Pt.talkNext = rand(5, 9); }

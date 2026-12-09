@@ -107,7 +107,7 @@
     var before = SS.friendHearts(G, who); V(G, who).pts += n; var after = SS.friendHearts(G, who);
     if (before < 3 && after >= 3) { SS.moment(G, 'visitor-gift'); gift(G, 'vase-of-flowers', CAST[who].gift || nm(who) + ' brought you flowers from her garden.'); }
     if (before < 5 && after >= 5) gift(G, 'snake-plant', who === 'dot' ? 'Dot gave you her favorite plant, a cutting from her own.' : nm(who) + ' gave you a cutting of a favorite plant.');
-    if (Object.keys(G.save.visit || {}).filter(function (k) { return SS.friendHearts(G, k) >= 3; }).length >= 3) SS.moment(G, 'three-friends');
+    if (Object.keys(G.save.visit || {}).filter(function (k) { return SS.friendHearts(G, k) >= 3; }).length >= 3) SS.moment(G, 'three-friends', null, [who]);
   }
   function gift(G, id, line) { G.save.stored.push({ id: id, sw: 0, props: true }); SS.markNew(G, id); G.toast('A GIFT', 2400, line + ' It\'s in your storage.'); }
 
@@ -179,7 +179,7 @@
   SS.letIn = function (G) {
     var K = G.knock, who = K.who, v = V(G, who), here = K.with || [who]; G.knock = null;
     if (K.from) V(G, K.from).last = today();   // one grown-up alone stands for the group's visit today
-    SS.moment(G, 'visitor');
+    SS.moment(G, 'visitor', null, here);   // the portrait: Sarah with who came
     var story = CAST[who].story[v.step], lines;
     if (story) lines = story.lines.slice();
     else { // an ordinary visit: two lines from the pool, never repeating until it's used up; a group's lines only from who came
@@ -229,8 +229,8 @@
     var later = st.thanks !== undefined ? 2400 : 0;
     if (later) setTimeout(function () { G.toast('A THANK-YOU', 2200, st.thanks || nm(who) + ' sent a thank-you: the rest of their set, for your catalog.'); }, 2300);
     if (st.unlock && G.mode === 'life') setTimeout(function () { G.toast('NEW IN YOUR CATALOG', 2600, st.unlock.map(function (id) { return SS.DEF[id].name; }).join(', ') + ', from ' + nm(who) + (who === 'dot' ? '\'s florist set.' : '.')); }, 2300 + later);
-    if (CAST[who].storyFriend && v.step >= CAST[who].story.length) SS.moment(G, 'story');   // a friend's story counts for this one only
-    if (o.home) { v.home = 'done'; SS.moment(G, 'neighbor-redone'); SS.moment(G, 'story'); if ((SS.STORY_ORDER || Object.keys(CAST)).every(function (k) { return V(G, k).home === 'done'; })) SS.moment(G, 'all-stories'); }
+    if (CAST[who].storyFriend && v.step >= CAST[who].story.length) SS.moment(G, 'story', null, [who]);   // a friend's story counts for this one only
+    if (o.home) { v.home = 'done'; SS.moment(G, 'neighbor-redone'); SS.moment(G, 'story', null, [who]); if ((SS.STORY_ORDER || Object.keys(CAST)).every(function (k) { return V(G, k).home === 'done'; })) SS.moment(G, 'all-stories'); }
     G.changed(true);
   };
 
