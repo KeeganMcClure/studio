@@ -489,12 +489,14 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     if (await page.evaluate(() => { SSG.openMode('sandbox'); return !!SS.lowNeed(SSG, 'sarah') || SSG.mode !== 'sandbox'; })) bad.push('Sandbox has needs');
     // GO TO THE YARD opens the yard now (spec 005, part A; checked in 6s)
     // Video-call Mom at the desk (bug round Job 3, Dec 8): the phone up, the call bubble, about 20 s, fills fun, runs the battery
-    // down like scrolling, the video-call moment; a dead phone means no call. Wind down together is hidden for now
+    // down like scrolling, the video-call moment; a dead phone means no call. Wind down together shows (Finish-art Job 3)
     const call = await page.evaluate(() => {
       const G = SSG, W = G.W, out = [], s = G.people.sarah;
       const mode0 = G.mode; G.mode = 'life';   // the battery and needs run in Life only
       const all = [].concat.apply([], Object.keys(SS.ACTIONS).map(k => SS.ACTIONS[k])).concat(SS.actionsFor(G, { agent: G.people.keegan }) || []);
-      if (all.some(a => a.name === 'WIND DOWN')) out.push('Wind down together shows before its pictures exist');
+      const wd = (SS.actionsFor(G, { agent: G.people.keegan }) || []).some(a => a.name === 'WIND DOWN' && a.icon === 'leaf');
+      if (SS.WD.ready() && !wd) out.push('Wind down together (the pot leaf) is not in Keegan\'s bubble');
+      if (!SS.WD.ready() && wd) out.push('Wind down together shows with the art off (its props have no code drawing)');
       const desk = W.pieces.find(p => W.def(p).use === 'desk'); if (!desk) return out.concat('no desk in the home');
       const a = (SS.actionsFor(G, { piece: desk }) || []).find(x => x.fx === 'call'); if (!a) return out.concat('the desk has no Video-call Mom');
       if (!(a.dur >= 15 && a.dur <= 25)) out.push('Video-call Mom is not about 20 seconds (' + a.dur + ')');
@@ -3931,7 +3933,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     for (const m of all.matchAll(/(?:[mM]oment\(\s*[\w.]+\s*,|\bfire\()\s*'([\w-]+)'(\s*\+)?/g)) { if (m[2]) prefix.push(m[1]); else named.add(m[1]); }
     const none = ids.filter(id => !named.has(id) && !prefix.some(p => id.indexOf(p) === 0));
     if (!ids.length) bad.push('no moments read from book.js');
-    none.filter(id => id !== 'wind-down').forEach(id => bad.push('nothing fires the moment ' + id));
+    none.forEach(id => bad.push('nothing fires the moment ' + id));
     const s = await fresh(); const { page, errors } = s;
     const r = await page.evaluate(async (none) => {
       const G = SSG, out = [], B = SS.book();
@@ -3964,8 +3966,63 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       return out;
     }, none);
     r.forEach(o => bad.push(o)); errors.forEach(e => bad.push(e));
-    report('every memory book moment can be earned (only Winding down together waits, out of its chapter\'s count); Ralph leaves the vacuum, his bowtie on the map and Halloween costumes fire once' + (none.length ? ' (waiting: ' + none.join(', ') + ')' : ''), bad);
+    report('every memory book moment can be earned; Ralph leaves the vacuum, his bowtie on the map and Halloween costumes fire once' + (none.length ? ' (waiting: ' + none.join(', ') + ')' : ''), bad);
     await s.ctx.close();
+  }
+
+  // ---------- 6aw. Wind down together (bible, Winding down; spec 006 part D; Finish-art Job 3, Dec 8) ----------
+  {
+    const bad = [];
+    const ctx = await browser.newContext({ viewport: { width: 375, height: 667 }, hasTouch: true });
+    await ctx.addInitScript(() => { localStorage.setItem('ss.gift', '1'); window.SS_CHECK_NOTIPS = true; window.SS_ART_EAGER = true; });
+    const page = await ctx.newPage(), errors = [];
+    page.on('pageerror', e => errors.push('page error: ' + e.message));
+    await page.goto(url + withArt()); await page.waitForFunction(() => window.SSG && document.getElementById('cv').width > 0);
+    const ready = await page.evaluate(async () => { await (window.StudioArt && StudioArt.ready); return SS.WD.ready(); });
+    if (!ready && !ART_CODE) bad.push('the Wind down props are not switched on');
+    for (const k of (ready ? ['joint', 'bong', 'brownie'] : [])) {
+      const r = await page.evaluate(async (k) => {
+        await (window.StudioArt && StudioArt.ready);
+        const G = SSG, out = [], B = SS.book(); G.confirm = null; G.openMode('life'); SS.setClock(20, 0); SS.stopActions(G); G.idle = null; G.hunt = null; if (G.kday) G.kday.busy = false;
+        delete B.moments['wind-down'];
+        // the bubble's button asks which, by tap
+        G.openBubble({ agent: G.people.keegan }, [120, 160]); const i = G.bubble.actions.findIndex(a => a.fx === 'winddown'); if (i < 0) return ['no Wind down in Keegan\'s bubble'];
+        G.doBubble(i); const q = G.confirm; if (!q || q.options.length !== 4) return ['Wind down did not ask joint, bong or brownie'];
+        const n0 = SS.needsOf(G, 'sarah'), k0 = SS.needsOf(G, 'keegan'); n0.fun = .2; n0.hunger = .8; k0.fun = .2; k0.hunger = .8;
+        G.confirmPick(SS.WD.ITEMS.findIndex(it => it.k === k) + 1);
+        if (!G.act || G.act.job.act.wind !== k) return out.concat(k + ': did not start');
+        const spy = () => { const seen = new Set(), d0 = StudioArt.draw; StudioArt.draw = function (c, id) { seen.add(id); return d0.apply(this, arguments); }; return { seen, done: () => { StudioArt.draw = d0; } }; };
+        const S = spy(); let started = false, both = false, steps = 0;
+        for (let j = 0; j < 4000 && G.act; j++) {
+          SS.updateAgents(G, .05); steps++;
+          if (G.act && G.act.started) { started = true; const s = G.people.sarah, kk = G.people.keegan; if (Math.hypot(s.x - kk.x, s.y - kk.y) < 2.5 && !G.act.waitK) both = true; }
+          if (j % 10 === 0) await new Promise(r => requestAnimationFrame(r));
+        }
+        S.done();
+        if (!started) out.push(k + ': never began');
+        if (!both) out.push(k + ': Keegan did not join her');
+        const it = SS.WD.item(k); if (![it.hand, it.table].some(id => id && S.seen.has(id))) out.push(k + ': its prop picture was never drawn');
+        if (!(SS.needsOf(G, 'sarah').fun > .45)) out.push(k + ': fun did not fill (' + SS.needsOf(G, 'sarah').fun.toFixed(2) + ')');
+        if (!(SS.needsOf(G, 'sarah').hunger < .8)) out.push(k + ': no munchies (hunger ' + SS.needsOf(G, 'sarah').hunger.toFixed(2) + ')');
+        if (!B.moments['wind-down']) out.push(k + ': the Winding down together moment did not fire');
+        return out;
+      }, k);
+      r.forEach(x => bad.push(x));
+    }
+    // NOT NOW changes nothing; the moment counts in its chapter
+    const r2 = await page.evaluate(() => {
+      const G = SSG, out = [];
+      if (!SS.momentsIn('us').some(m => m.id === 'wind-down')) out.push('Winding down together is not in its chapter');
+      if (!SS.WD.ready()) return out;
+      SS.stopActions(G); G.openBubble({ agent: G.people.keegan }, [120, 160]);
+      G.doBubble(G.bubble.actions.findIndex(a => a.fx === 'winddown')); G.confirmPick(0); if (G.act) out.push('NOT NOW started it');
+      if (Object.keys(SS.MOMENT_WAITS || {}).length) out.push('moments still waiting: ' + Object.keys(SS.MOMENT_WAITS).join(', '));
+      return out;
+    });
+    r2.forEach(x => bad.push(x));
+    errors.forEach(e => bad.push(e));
+    await ctx.close();
+    report('Wind down together (Finish-art Job 3): the pot leaf in Keegan\'s bubble, joint, bong and brownie each played on the couch with him, props drawn, fun up, the munchies, the moment', bad);
   }
 
   // ---------- 6au. no handheld: everything by tap, whole-step zoom, Guide words (spec 014, parts C and D) ----------

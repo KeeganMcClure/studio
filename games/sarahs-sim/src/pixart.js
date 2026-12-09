@@ -102,12 +102,24 @@
   // drawn face, hairstyle and beard. Only real people with an art block and Sarah and Keegan draw from pictures; made people
   // stay code until Job 7
   (function () { var L = (window.SS_ART && window.SS_ART.list) || {}; Object.keys(L).forEach(function (id) { if (/^(body|head|face|hair)$/.test(L[id].kind) && SS.ART_ON.indexOf(id) < 0) SS.ART_ON.push(id); }); })();
+  // Finish-art Job 2 (Dec 8): the last 45 catalog pieces with pictures (studio PR #515): the Ours paintings and crafts, the 14
+  // challenge ribbons (one drawing, each rosette baked in its challenge's color), the Curiosity cabinet set, four story set
+  // pieces, the yard fences and gate, and two holiday pieces. Stay code on purpose: season-garland (its beads change color
+  // every season), pride-flag (held by Keegan), the neighbors and Biscuit (January)
+  SS.ART_ON = SS.ART_ON.concat(['painting-cats', 'painting-sunset', 'painting-tulips', 'painting-rowhouse', 'painting-sea', 'painting-hearts',
+    'pressed-flowers', 'shell-frame', 'flower-crown', 'painted-eggs', 'paper-tulips', 'wind-chime', 'painted-pots', 'leaf-wreath', 'carved-pumpkin',
+    'acorn-bowl', 'leaf-garland', 'curio-cabinet', 'star-reading-table', 'brass-microscope', 'moon-hanging', 'kitchen-clock', 'toddler-bed',
+    'lava-lamp', 'baby-swing', 'picket-fence', 'board-fence', 'iron-railing', 'garden-gate', 'party-streamers', 'paper-bats'],
+    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].map(function (n) { return 'ribbon-' + n; }));
+  // Finish-art Job 1 (Dec 8): the cats switch on, now that every pose has its picture in every hat and Ralph's bowtie
+  // (SS.catArtMissing() is empty, studio PR #515). Still code by design: a hat on the curl, Ralph with a hat and the bowtie
+  (function () { var L = (window.SS_ART && window.SS_ART.list) || {}; Object.keys(L).forEach(function (id) { if (L[id].kind === 'cat' && SS.ART_ON.indexOf(id) < 0) SS.ART_ON.push(id); }); })();
   // ?art=+rose,planks adds those ids to the list, to look at one batch before it goes on
   var q = typeof location !== 'undefined' ? location.search : '', preview = /[?&]art=all\b/.test(q), plus = (q.match(/[?&]art=\+([^&]*)/) || [])[1];
   // Job 2 (Dec 8, iPhone memory): only the title's and the first-open gift's pictures decode before the title shows; the rest
   // decode the first time they're drawn (that thing draws in code for that frame). The checks set SS_ART_EAGER to decode all
   StudioArt.load(window.SS_ART || null, { allow: preview ? '*' : plus ? SS.ART_ON.concat(decodeURIComponent(plus).split(',')) : SS.ART_ON,
-    boot: ['title-*', 'first-gift-*', 'porch-*'], eager: !!window.SS_ART_EAGER });
+    boot: ['title-*', 'first-gift-*', 'porch-*', 'louie-*', 'ralph-*'], eager: !!window.SS_ART_EAGER });   // the cats at boot too: small, and never a code cat while they load
   SS.ART = A;
   SS.artVersion = function () { return A.version; };
 
@@ -231,6 +243,13 @@
     c.fillStyle = r[4]; c.fillRect(rx, ry, r[2], r[3]);
   }
   function fxGlow(c, x, y, r, a) { var g = c.createRadialGradient(x, y, 1, x, y, r); g.addColorStop(0, 'rgba(255,214,140,' + a + ')'); g.addColorStop(1, 'rgba(255,214,140,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); }
+  // the color drawn at one canvas point (in the piece's own pixels), as rgba(), or null off the canvas or where nothing is drawn
+  function fxPixel(c, x, y) {
+    if (!c.getTransform || !c.getImageData) return null;
+    var T = c.getTransform(), X = Math.floor(T.e + (x + .5) * T.a), Y = Math.floor(T.f + (y + .5) * T.d);
+    if (X < 0 || Y < 0 || X >= c.canvas.width || Y >= c.canvas.height) return null;
+    var a = c.getImageData(X, Y, 1, 1).data; return a[3] ? 'rgba(' + a[0] + ',' + a[1] + ',' + a[2] + ',' + (a[3] / 255) + ')' : null;
+  }
   function isLit(p, d) { return !d.lamp || !!(p && p.lit); }
   // glow (lamps, lanterns, the lit village): on, the painted light is warmed (lit: tint and bright rects, as the code's
   // shade turns gold) with a soft glow of radius r round c; off, the painted light is covered (off rects: the
@@ -303,6 +322,26 @@
     }
     img.data.set(out); c.putImageData(img, X, Y);
   };
+  // lava (the lava lamp; Finish-art Job 2, Dec 8): as in the code, the blobs rise and fall slowly, one up while the other
+  // comes down (a 24-beat cycle). Here the painted lava in box [x, y, w, h] (picture pixels, from at) rolls up in its left half
+  // and down in its right half by sin(t / 24 turn) * amp rows, wrapping inside the box; the glass's shine (pixels lighter than
+  // keep) stays put. Lit, a soft glow sits at c, as the code's lamp light
+  FX.lava = function (c, x, y, t, p, d, flip, f) {
+    var B = f.box; if (!B || !c.getTransform || !c.getImageData) return;
+    if (isLit(p, d) && f.c) fxGlow(c, x + (flip ? -f.c[0] - .5 : f.c[0] + .5), y + f.c[1] + .5, f.r || 7, f.a || .35);
+    var s = Math.round(Math.sin(((t || 0) % 24) / 24 * 6.283) * (f.amp || 2)); if (!s) return;
+    var T = c.getTransform(), sx = Math.abs(T.a) || 1, sy = Math.abs(T.d) || 1, left = x + (flip ? -B[0] - B[2] : B[0]);
+    var X = Math.round(T.e + left * sx), Y = Math.round(T.f + (y + B[1]) * sy), W = Math.round(B[2] * sx), H = Math.round(B[3] * sy);
+    if (X < 0 || Y < 0 || X + W > c.canvas.width || Y + H > c.canvas.height || W <= 0 || H <= 0) return;
+    var img = c.getImageData(X, Y, W, H), a = img.data, keep = f.keep || 225, half = Math.round(B[2] / 2) * sx;
+    for (var i = 0; i < W; i++) {
+      var dir = (i < half) !== !!flip ? -1 : 1, rows = [], px = [];
+      for (var j = 0; j < H; j += sy) { var o = (j * W + i) * 4; if (a[o + 3] && (a[o] + a[o + 1] + a[o + 2]) / 3 < keep) { rows.push(j); px.push([a[o], a[o + 1], a[o + 2], a[o + 3]]); } }
+      var n = rows.length; if (n < 2) continue;
+      for (var k = 0; k < n; k++) { var from = px[((k - dir * s) % n + n) % n]; for (var q = 0; q < sy; q++) { var o2 = ((rows[k] + q) * W + i) * 4; a[o2] = from[0]; a[o2 + 1] = from[1]; a[o2 + 2] = from[2]; a[o2 + 3] = from[3]; } }
+    }
+    c.putImageData(img, X, Y);
+  };
   // steam (the stove, the mugs, the tea cart): the code's wisps rising from each spot, a new step each beat (two wisps, or
   // one with one: true, as on the mugs). withProps: only while the Props switch is on (the steam comes off a prop)
   FX.steam = function (c, x, y, t, p, d, flip, f) {
@@ -316,8 +355,11 @@
   };
   // tick (the wall clock): the code's two hands from the face's center (at), at the real time, so the picture keeps showing
   // the time (the sprite is redrawn each minute, by the real clock as the code is). hands: [hour, minute] lengths in pixels. Never mirrored: the time reads true
+  // cover: picture pixels [dx, dy] from at painted over in the face's own color first, read off the drawn face at sample (the
+  // kitchen clock's picture came with hands painted at ten past ten, so it showed two times; Finish-art Job 2, Dec 8)
   FX.tick = function (c, x, y, t, p, d, flip, f) {
     var now = new Date(), L = f.hands || [1.5, 2.5], cx = flip ? x - 1 : x, col = f.color || '#3b2430';
+    if (f.cover && f.sample) { var S = f.sample, fc = fxPixel(c, x + (flip ? -S[0] - 1 : S[0]), y + S[1]); if (fc) { c.fillStyle = fc; f.cover.forEach(function (P) { c.fillRect(x + (flip ? -P[0] - 1 : P[0]), y + P[1], 1, 1); }); } }
     var hr = (now.getHours() % 12 + now.getMinutes() / 60) / 12 * 6.283, mn = now.getMinutes() / 60 * 6.283;
     c.fillStyle = col; c.fillRect(cx, y, 1, 1);
     [[hr, L[0]], [mn, L[1]]].forEach(function (h) { for (var i = 1; i <= Math.floor(h[1] + .01); i++) c.fillRect(cx + Math.round(Math.sin(h[0]) * i), y - Math.round(Math.cos(h[0]) * i), 1, 1); });
@@ -379,6 +421,14 @@
     return out ? { patterns: out, patternKey: keys } : null;
   }
   function snapOf(e) { return e && e.snap ? function (hex) { return StudioIso.ramp(hex).slice(0, 4); } : null; }
+  // the parts she can paint: a part the picture doesn't have (the star reading table's wood, hidden under its long cloth) is
+  // left out while the picture draws, as a part a view doesn't show (Finish-art Job 2, Dec 8)
+  SS.artPaintParts = function (d) {
+    if (!SS.artPieceReady(d)) return d.parts;
+    var e = A.entry(d.id), names = {}; Object.keys(e.parts || {}).forEach(function (k) { names[e.parts[k]] = 1; });
+    var out = d.parts.filter(function (pt) { return names[pt[0]]; });
+    return out.length ? out : d.parts;
+  };
   SS.artPieceView = function (d, p, rot) {
     var e = A.entry(d.id), tv = SS.artTurn(e, rot), view = tv.view, st = '', SM = stageMap(e);
     if (SM && d.plant) { var sid = SM[SS.plantStage ? SS.plantStage(p) : 0] || d.id; return { view: 'one', base: 'one', flip: tv.flip, e: A.entry(sid) || e, id: sid }; }
@@ -1129,7 +1179,9 @@
     if (o.bow && who === 'ralph') extra = extra === '' ? 'bow-' : null;   // no picture has both: code
     if (extra === null) return null;
     var id = who + '-' + extra + P[0], e = A.entry(id); if (!e) return null;
-    var view = P[1] + (e.frames ? '.f' + Math.min(P[2] || 0, e.frames - 1) : '');
+    var f = P[2] || 0;
+    if (pose === 'flop' && e.frames && e.loop) { var lp = e.loop, t = o.t !== undefined ? o.t : (typeof performance !== 'undefined' ? performance.now() : 0); f = lp[0] + Math.floor(t / 260) % (lp[1] - lp[0] + 1); }   // Ralph's bare flop wiggles; a dressed flop is one picture (Finish-art Job 1)
+    var view = P[1] + (e.frames ? '.f' + Math.min(f, e.frames - 1) : '');
     return A.has(id, view) ? { id: id, view: view } : null;
   };
   // what the game draws a cat in: every pose, bare, in the Santa hat, in either party hat, Ralph in his bowtie. Still code by

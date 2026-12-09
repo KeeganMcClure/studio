@@ -257,10 +257,12 @@
     if (k === 'ok') { Rr(1, 6, 2, 2); Rr(3, 8, 2, 2); Rr(5, 6, 2, 2); Rr(7, 4, 2, 2); Rr(9, 2, 2, 2); }
   }
   function paintTray(G, W, H, y) {
-    var c = G.c, p = G.W.byUid[G.sel], d = G.W.def(p), Pt = G.paint, part = d.parts[Pt.part];
+    var c = G.c, p = G.W.byUid[G.sel], d = G.W.def(p), Pt = G.paint, parts = SS.artPaintParts ? SS.artPaintParts(d) : d.parts;   // a part its picture hasn't got is left out (pixart.js)
+    if (Pt.part >= parts.length) Pt.part = 0;
+    var part = parts[Pt.part];
     txt('PAINT: ' + d.name.toUpperCase(), 6, y + 6, P.ink, 7);
-    var n = d.parts.length, bw = Math.floor((228 - 4 * (n - 1)) / n);
-    d.parts.forEach(function (pt, i) { SS.btn(6 + i * (bw + 4), y + 18, bw, pt[0].toUpperCase(), i === Pt.part); hit(G, 6 + i * (bw + 4), y + 16, bw, 18, function () { Pt.part = i; }); });
+    var n = parts.length, bw = Math.floor((228 - 4 * (n - 1)) / n);
+    parts.forEach(function (pt, i) { SS.btn(6 + i * (bw + 4), y + 18, bw, pt[0].toUpperCase(), i === Pt.part); hit(G, 6 + i * (bw + 4), y + 16, bw, 18, function () { Pt.part = i; }); });
     var cur = (p.colors && p.colors[part[0]]) || (d.swatches[p.sw || 0] || d.swatches[0])[part[0]];
     var paintOn = function (cc) { G.snapshot(); p.colors = p.colors || {}; d.parts.forEach(function (q) { if (!p.colors[q[0]]) p.colors[q[0]] = (d.swatches[p.sw || 0] || d.swatches[0])[q[0]]; }); p.colors[part[0]] = cc; SS.useColor(cc); G.changed(true); SS.guideDid(G, 'colors'); };
     // My colors: the last 6 she used, above the palette (spec 001, part G)
@@ -298,6 +300,12 @@
 
   // ---------- the action bubble (cooking-v1) ----------
   var AICON = {
+    leaf: function (c, x, y, k) {   // a pot leaf for Wind down together (Keegan, Dec 8): only on that button
+      var g = k === '#fff' ? k : '#5f8f4e';
+      [[0, 5, 1], [1, 4, 3], [2, 0, 1], [2, 4, 3], [2, 10, 1], [3, 1, 1], [3, 4, 3], [3, 9, 1], [4, 1, 2], [4, 4, 3], [4, 8, 2],
+       [5, 2, 2], [5, 5, 1], [5, 7, 2], [6, 3, 5], [7, 0, 4], [7, 5, 1], [7, 7, 4], [8, 5, 1], [9, 5, 1]]
+        .forEach(function (r) { R(x + r[1], y + r[0], r[2], 1, g); });   // [row, x, width]
+    },
     z: function (c, x, y, k) { c.font = '7px "Press Start 2P", monospace'; c.fillStyle = k; c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText('z', x + 1, y); },
     seat: function (c, x, y, k) { R(x, y + 1, 2, 7, k); R(x, y + 5, 8, 2, k); R(x + 7, y + 5, 2, 4, k); },
     tv: function (c, x, y, k) { R(x, y, 10, 7, k); R(x + 1, y + 1, 8, 5, '#a9c9e8'); R(x + 4, y + 7, 2, 2, k); },
@@ -518,9 +526,14 @@
   // a choice card: the cursor starts on the safe answer (studio-bible/play.md, No accidental point of no return)
   SS.drawConfirm = function (G, W, H, q) {
     var c = G.c; R(0, 0, W, H, 'rgba(34,18,28,.62)'); hit(G, 0, 0, W, H, function () {}, { block: true });
-    var lines = wrap(q.text, 184), w = 204, h = 30 + lines.length * SS.lh(12) + 24, x = (W - w) / 2, y = Math.round((H - h) / 2);
+    var many = q.options.length > 2, lines = wrap(q.text, 184), w = 204, h = 30 + lines.length * SS.lh(12) + 24 + (many ? 22 : 0), x = (W - w) / 2, y = Math.round((H - h) / 2);
     SS.frame(x, y, w, h); SS.header(x, y, w, q.title);
     lines.forEach(function (l, i) { SS.vt(l, x + 10, y + 24 + i * SS.lh(12), P.ink, 12); });
-    q.options.forEach(function (o, i) { var bx = x + 10 + i * 94, by = y + h - 22; SS.btn(bx, by, 88, o, i === q.cur, 14); hit(G, bx, by - 2, 88, 18, function () { q.cur = i; G.confirmPick(i); }); });
+    // three or more choices (Wind down: the joint, the bong or a brownie): the choices in a row, and the first (NOT NOW) under them
+    if (many) q.options.forEach(function (o, i) {
+      var n = q.options.length - 1, bw = Math.floor((184 - 4 * (n - 1)) / n), bx = i ? x + 10 + (i - 1) * (bw + 4) : x + 10, by = y + h - (i ? 44 : 22), ww = i ? bw : 184;
+      SS.btn(bx, by, ww, o, i === q.cur, 14); hit(G, bx, by - 2, ww, 18, function () { q.cur = i; G.confirmPick(i); });
+    });
+    else q.options.forEach(function (o, i) { var bx = x + 10 + i * 94, by = y + h - 22; SS.btn(bx, by, 88, o, i === q.cur, 14); hit(G, bx, by - 2, 88, 18, function () { q.cur = i; G.confirmPick(i); }); });
   };
 })();

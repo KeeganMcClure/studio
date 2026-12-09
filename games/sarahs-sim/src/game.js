@@ -463,6 +463,7 @@
     if (a.fx === 'yard') { G.meters = null; SS.enterYard(G); return; }   // out the back door (spec 005, part A)   // gigs at the desk (spec 006, part F)
     if (a.fx === 'style') { G.meters = null; SS.openStyle(G, a.who || 'sarah'); return; }   // the Style screen (spec 002)
     if (a.fx === 'bow') { G.meters = null; SS.ralphBow(G); return; }
+    if (a.fx === 'winddown') { G.meters = null; SS.WD.start(G, b.target); return; }   // Wind down together: pick what they share (winddown.js)
     if (a.fx === 'keep') { SS.keepDressing(G, b.target.piece); G.toast('IT\'S YOURS TO KEEP', 1500); return; }
     G.meters = null;
     if (a.run) { a.run(); return; }   // a together moment plays as a scene (together.js)
@@ -678,7 +679,7 @@
     SS.snd.press(k, G);   // a soft tap (spec 013, part D)
     if (G.screen === 'gift') { if (k === 'a') openGift(); return; }
     if (G.screen === 'open') { if (k === 'a' || k === 'b') G.screen = 'title'; return; }
-    if (G.confirm) { var q = G.confirm; if (k === 'left' || k === 'right') q.cur = 1 - q.cur; if (k === 'a') G.confirmPick(q.cur); if (k === 'b') G.confirmPick(0); return; }
+    if (G.confirm) { var q = G.confirm, qn = q.options.length; if (k === 'left' || k === 'right') q.cur = qn > 2 ? (q.cur + (k === 'right' ? 1 : qn - 1)) % qn : 1 - q.cur; if (k === 'a') G.confirmPick(q.cur); if (k === 'b') G.confirmPick(0); return; }
     if (G.screen === 'title') { titlePress(k); return; }
     if (G.tip && SS.tipPress(G, k)) return;   // a first-time tip: A or B closes it; anything else works the screen under it (spec 011, part D)
     if (G.menu && G.menu.kind === 'guide') { SS.guidePress(G, k); return; }   // the Guide (guide.js)

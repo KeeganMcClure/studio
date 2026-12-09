@@ -2,6 +2,59 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 8, 2026: The last art before Christmas switched on, and Wind down together (Dev prompt Dec 8, finish art)
+
+### What was built
+
+- **Job 1, the cats switch on:**
+  - Every cat pose now draws from its picture, bare and in the Santa hat, both party hats and Ralph's bowtie (the last 15 pictures from studio PR #515).
+  - Their pictures load with the title's, so a code cat never flashes while they load.
+  - Ralph's bare flop wiggles through its frames. His dressed flops are one picture.
+  - Still code, by design: a hat on the curl, and Ralph with a hat and his bowtie together.
+- **Job 2, 45 catalog pieces switch on:**
+  - The Ours paintings and crafts (17), the 14 challenge ribbons, the Curiosity cabinet set (4), the kitchen clock, toddler bed, lava lamp and baby swing, the yard fences and gate (4), and the New Year streamers and Halloween paper bats.
+  - Props are their own pictures and follow the Props switch: the cabinet's specimens (front only), the reading table's things, the swing's star mobile and the toddler bed's plush bunny.
+  - Moving parts:
+    - **Kitchen clock:** the code's hands at the face's center, showing the real time.
+    - **Lava lamp:** the lava rolls slowly up on one side and down on the other, in a 24-beat cycle like the code's, and it glows when it's on.
+    - **Baby swing:** the seat swings gently from the top bar, like the plants' sway.
+  - **The reading table** has no wood in its picture (the long cloth hides it), so Paint leaves wood out while the picture draws.
+  - The fences slant the same way as the code fences at all four turns.
+  - **Stay code, on purpose:** the season garland (its beads change color every season), the pride flag (held by Keegan), and the neighbors and Biscuit (January).
+- **Job 3, Wind down together** (bible, Winding down; spec 006, part D; new file `winddown.js`):
+  - Keegan's bubble shows **WIND DOWN TOGETHER** with a pot leaf icon drawn in code (Keegan's note, Dec 8). It's used on that button only.
+  - Tapping it asks which: **JOINT**, **BONG** or **BROWNIE**, with NOT NOW under them.
+  - They sit together on the couch, or lie on the bed if the home has no couch, for about 16 seconds.
+  - The joint is held and passed between them. The bong and the brownies sit on the nearest table, or are held when there's no table close by. The props are held on the outer side, so neither of them hides one.
+  - Smoke wisps are code, like the steam. Hearts float over them as in their other together moments.
+  - It fills fun and makes them a little hungry (the munchies). It never makes anything go wrong. No brands or strain names.
+  - It unlocks "Winding down together" in the memory book. That moment no longer waits, so it's back in its chapter's count.
+  - **The bong is a stand-in.** It's a plain glass piece until Keegan's reference photo comes. The art thread then swaps the picture under the same id, and nothing else changes.
+  - With the art off (`?art=code`), the button stays hidden as before, since the props have no code drawing.
+
+### Checks
+
+- `npm run check` passes. The art check passes with every new piece on (recolor, patterns, 4 turns, props on and off, the 10% size rule, moving pieces change every beat).
+- The cat check now asks that every pose, in every hat and the bowtie, draws from a picture, and that Ralph's flop wiggles.
+- New Wind down check (6aw): the pot leaf is in Keegan's bubble, and each of the joint, the bong and a brownie plays with him on the couch, draws its prop, fills fun, makes them hungrier and fires the moment. NOT NOW starts nothing. With the art off, the button is hidden.
+- The memory book check no longer allows Winding down together as a moment nothing fires.
+- Looked at by hand: Keegan's bubble at 375 × 667 and in Bigger text (the leaf sits inside its button, clear of the label), the choice card, each of the three on the couch, the three moving pieces at several beats, and the fences at four turns.
+
+### What is left
+
+- Keegan's bong photo, for the real bong picture (bible To do, Bong reference).
+- The playtest walk on the phone (Ours tab, the challenge rewards wall, the Curiosity cabinet, the sleepover and little-family sets, the yard fences, New Year and Halloween, one Wind down with each prop) is in the Dec 20 to 22 sweep.
+- No To do line closes in full:
+  - "Six signature pieces" still waits on the pride flag.
+  - "PixelLab redo" waits on the season garland, the pride flag, the neighbors and Biscuit.
+
+### Changes from the spec
+
+- **The kitchen clock's picture has hands painted in, at ten past ten** (marked as frame in its part map), though its note says it has none. The picture's pixels aren't changed. Instead, the tick effect covers those hands in the face's own color, read off the drawn face, then draws the real time. A picture with no hands would be cleaner, for the art thread if Keegan wants.
+- **Effects are measured into `art.json`** (the `fx` lines on the kitchen clock, lava lamp and baby swing, and `litFx` on the lava lamp), as for the wall clock in the bug round. No picture changed.
+- **The lava lamp's drift** moves the picture's own lava up and down inside the glass, instead of drawing the code's blobs over it. The glass's shine stays put.
+- **The choice card** takes three choices in a row with NOT NOW under them. Other cards are unchanged.
+
 ## Dec 8, 2026: No handheld (spec 014, Dev prompt Dec 8, no handheld)
 
 ### What was built
