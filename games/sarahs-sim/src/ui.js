@@ -130,6 +130,7 @@
     trayBase(W, y, h);
     hit(G, 0, y, W, h, function () {}, { block: true, tip: 'tray' });
     if (st === 'closed') { modeTabs(G, y, G.mode === 'life' ? 'TAP TO WALK' : 'CATALOG'); return y; }
+    if (st !== 'catalog' && G.tray.search) G.tray.search = null;   // leaving the tray clears a search (spec 014, part E6)
     if (st === 'catalog') return catalogTray(G, W, H, y), y;
     if (st === 'build') return SS.drawBuildTray(G, W, H, y, modeTabs), y;
     if (st === 'piece') return pieceTray(G, W, H, y), y;
@@ -154,47 +155,58 @@
     c.drawImage(th, Math.round(x + (w - dw) / 2), Math.round(y + h - dh), dw, dh);
     c.imageSmoothingEnabled = false;
   }
+  // one catalog card (the tray's, and search's results: spec 014, part E): its picture, color dots, tags, and a tap or drag takes it
+  SS.drawCatalogCard = function (G, it, sx, sy, cw, focused) {
+    var c = G.c;
+    R(sx, sy, cw, 27, focused ? P.blush : P.cell); R(sx, sy + 26, cw, 1, P.trayEdge);
+    if (it.ground) { SS.drawGroundCard(G, it, sx, sy); if (focused) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx + 1, sy + 1, 53, 25); c.lineWidth = 1; } hit(G, sx, sy, 55, 27, function () { SS.pickGround(G, it.ground); }); return; }   // ground for the yard (yard.js)
+    if (it.def.plant) { var ptag = !it.away && SS.cardTag(G, it); SS.drawPlantCard(G, it, sx, sy, ptag && ptag.coin ? ptag : null); } else   // a seed packet or a pot (plants.js)
+    drawThumb(c, it.id, sx + 3, sy + 3, 28, 21, it.sw, it.colors, it.pats);
+    if (it.def.reward) SS.rewardRibbon(c, sx + 2, sy + 1);   // a memory book reward (spec 007, part D)
+    if (SS.isNew(G, it.id)) { SS.newDot(sx + 48, sy + 2); SS.seeNew(G, it.id); }   // the New things dot
+    // small dots for its color choices (bible, Decorating, Catalog tabs); a piece in pictures shows its picture's real colors (Job 8)
+    if (it.def.parts.length) it.def.swatches.slice(0, 4).forEach(function (s, k) { var base = (SS.artPieceDot && SS.artPieceDot(it.def, k)) || s[it.def.parts[0] ? it.def.parts[0][0] : 'x'] || '#c88d5a'; R(sx + 34 + (k % 2) * 9, sy + 5 + Math.floor(k / 2) * 9, 7, 7, '#3b2430'); R(sx + 35 + (k % 2) * 9, sy + 6 + Math.floor(k / 2) * 9, 5, 5, base); });
+    if (it.season) { R(sx + 1, sy + 1, 38, 7, P.rose); txt(it.season, sx + 20, sy + 2, '#fff', 4, 'center'); }
+    if (it.away) { R(sx, sy, cw, 27, 'rgba(251,238,221,.7)'); R(sx + 1, sy + 9, cw - 2, 9, P.trayEdge); txt('BACK IN', sx + cw / 2, sy + 10, P.ink, 4, 'center'); txt(it.away.replace('BACK IN ', ''), sx + cw / 2, sy + 14, P.ink, 4, 'center'); }
+    if (it.stored && !G.gig) { R(sx + 33, sy + 19, 20, 7, P.sage[1]); txt('×' + it.stored, sx + 43, sy + 20, '#fff', 5, 'center'); }
+    var tag = !it.away && !it.def.plant && SS.cardTag(G, it);   // its price in Life, FREE during a gig (spec 006, part F)
+    if (tag) { var tw2 = SS.tw(tag.text, 4) + (tag.coin ? 8 : 4); R(sx + 2, sy + 19, tw2, 7, tag.bg); if (tag.coin) { R(sx + 3, sy + 20, 5, 5, '#e7bb4f'); R(sx + 4, sy + 21, 3, 3, '#ffd56b'); } txt(tag.text, sx + (tag.coin ? 10 : 4), sy + 21, tag.col, 4); }
+    if (focused) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx + 1, sy + 1, cw - 2, 25); c.lineWidth = 1; }
+    hit(G, sx, sy, cw, 27, function () { G.takeCard(it); }, { card: it });
+  };
   function catalogTray(G, W, H, y) {
-    var c = G.c, T = G.tray, list = G.catalogList(T.tab);
+    var c = G.c, T = G.tray, found = SS.searchShown(G, T), list = found ? { items: SS.catalogSearch(G, found.q) } : G.catalogList(T.tab);   // a search shows its matches in place of a tab (spec 014, part E3)
     modeTabs(G, y, null, true);
     var TB = SS.catalogTabs(G), tw = 232 / TB.length;   // Recent first when it has anything, Storage last (spec 001, part G)
     if (TB.indexOf(T.tab) < 0) T.tab = TB[0];
     TB.forEach(function (tab, i) {
-      var tx = 4 + i * tw, on = tab === T.tab, bw = Math.floor(tw - 2);
+      var tx = 4 + i * tw, on = tab === T.tab && !found, bw = Math.floor(tw - 2);   // no tab lit while a search shows
       R(tx, y + 20, bw, 16, on ? P.rose : (tab === 'holiday' ? '#fdeccf' : tab === 'recent' || tab === 'stored' ? '#eef3e6' : P.cell)); R(tx, y + 35, bw, 1, on ? P.roseSh : P.trayEdge);
       SS.tabIcon(tab, tx + Math.round((bw - 13) / 2), y + 23, on);
       if (on) R(tx, y + 37, bw, 2, P.rose);
       if (!on && SS.tabHasNew(G, tab)) SS.newDot(tx + bw - 4, y + 21);
-      hit(G, tx - 1, y + 18, tw, 20, function () { T.tab = tab; T.page = 0; T.cur = 0; }, { tip: 'tab:' + tab });
+      hit(G, tx - 1, y + 18, tw, 20, function () { T.tab = tab; T.page = 0; T.cur = 0; T.search = null; }, { tip: 'tab:' + tab });   // a tab clears the search
     });
-    var wide = T.tab === 'yseeds' || T.tab === 'ypots', per = wide ? 6 : 8, cols = wide ? 3 : 4, cw = wide ? 75 : 55;   // seeds and pots: three wider cards a row (mockups/yard-v1)
+    var wide = !found && (T.tab === 'yseeds' || T.tab === 'ypots'), per = wide ? 6 : 8, cols = wide ? 3 : 4, cw = wide ? 75 : 55;   // seeds and pots: three wider cards a row (mockups/yard-v1)
     var pages = Math.max(1, Math.ceil(list.items.length / per));
     if (T.page >= pages) T.page = pages - 1;
-    var label = T.tab === 'ours' ? 'OURS: OUR REAL THINGS' : T.tab === 'yseeds' || T.tab === 'ypots' ? SS.TAB_NAMES[T.tab] + ': ' + SS.gardenSeason().toUpperCase() : SS.TAB_NAMES[T.tab] + (T.tab === 'storage' && list.items.slice(T.page * 8, T.page * 8 + 8).some(function (it) { return it.def && it.def.row; }) ? ' · KITCHEN AND BATH' : '');
-    txt(label, 6, y + 42, P.ink, 6);
-    if (pages > 1) {
-      txt('‹', W - 46, y + 41, T.page > 0 ? P.ink : P.trayEdge, 7); txt((T.page + 1) + '/' + pages, W - 26, y + 42, P.soft, 6, 'center'); txt('›', W - 12, y + 41, T.page < pages - 1 ? P.ink : P.trayEdge, 7);
-      hit(G, W - 52, y + 37, 18, 14, function () { if (T.page > 0) T.page--; }); hit(G, W - 18, y + 37, 18, 14, function () { if (T.page < pages - 1) T.page++; });
+    if (found) SS.searchChip(G, 4, y + 38, W - 4 - 30 - (pages > 1 ? 56 : 0), found, list.items.length);
+    else {
+      var label = T.tab === 'ours' ? 'OURS: OUR REAL THINGS' : T.tab === 'yseeds' || T.tab === 'ypots' ? SS.TAB_NAMES[T.tab] + ': ' + SS.gardenSeason().toUpperCase() : SS.TAB_NAMES[T.tab] + (T.tab === 'storage' && list.items.slice(T.page * 8, T.page * 8 + 8).some(function (it) { return it.def && it.def.row; }) ? ' · KITCHEN AND BATH' : '');
+      txt(label, 6, y + 42, P.ink, 6);
     }
+    if (pages > 1) {
+      // the page arrows sit left of the search button (spec 014, part E1)
+      txt('‹', W - 72, y + 41, T.page > 0 ? P.ink : P.trayEdge, 7); txt((T.page + 1) + '/' + pages, W - 52, y + 42, P.soft, 6, 'center'); txt('›', W - 38, y + 41, T.page < pages - 1 ? P.ink : P.trayEdge, 7);
+      hit(G, W - 78, y + 37, 18, 14, function () { if (T.page > 0) T.page--; }); hit(G, W - 44, y + 37, 16, 14, function () { if (T.page < pages - 1) T.page++; });
+    }
+    SS.searchButton(G, W - 27, y + 37);
     list.items.slice(T.page * per, T.page * per + per).forEach(function (it, j) {
-      var col = j % cols, row = Math.floor(j / cols), sx = 5 + col * (cw + 3), sy = y + 51 + row * 29, idx = T.page * per + j, focused = G.focus === 'cards' && T.cur === idx;
-      R(sx, sy, cw, 27, focused ? P.blush : P.cell); R(sx, sy + 26, cw, 1, P.trayEdge);
-      if (it.ground) { SS.drawGroundCard(G, it, sx, sy); if (focused) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx + 1, sy + 1, 53, 25); c.lineWidth = 1; } hit(G, sx, sy, 55, 27, function () { SS.pickGround(G, it.ground); }); return; }   // ground for the yard (yard.js)
-      if (it.def.plant) { var ptag = !it.away && SS.cardTag(G, it); SS.drawPlantCard(G, it, sx, sy, ptag && ptag.coin ? ptag : null); } else   // a seed packet or a pot (plants.js)
-      drawThumb(c, it.id, sx + 3, sy + 3, 28, 21, it.sw, it.colors, it.pats);
-      if (it.def.reward) SS.rewardRibbon(c, sx + 2, sy + 1);   // a memory book reward (spec 007, part D)
-      if (SS.isNew(G, it.id)) { SS.newDot(sx + 48, sy + 2); SS.seeNew(G, it.id); }   // the New things dot
-      // small dots for its color choices (bible, Decorating, Catalog tabs); a piece in pictures shows its picture's real colors (Job 8)
-      if (it.def.parts.length) it.def.swatches.slice(0, 4).forEach(function (s, k) { var base = (SS.artPieceDot && SS.artPieceDot(it.def, k)) || s[it.def.parts[0] ? it.def.parts[0][0] : 'x'] || '#c88d5a'; R(sx + 34 + (k % 2) * 9, sy + 5 + Math.floor(k / 2) * 9, 7, 7, '#3b2430'); R(sx + 35 + (k % 2) * 9, sy + 6 + Math.floor(k / 2) * 9, 5, 5, base); });
-      if (it.season) { R(sx + 1, sy + 1, 38, 7, P.rose); txt(it.season, sx + 20, sy + 2, '#fff', 4, 'center'); }
-      if (it.away) { R(sx, sy, cw, 27, 'rgba(251,238,221,.7)'); R(sx + 1, sy + 9, cw - 2, 9, P.trayEdge); txt('BACK IN', sx + cw / 2, sy + 10, P.ink, 4, 'center'); txt(it.away.replace('BACK IN ', ''), sx + cw / 2, sy + 14, P.ink, 4, 'center'); }
-      if (it.stored && !G.gig) { R(sx + 33, sy + 19, 20, 7, P.sage[1]); txt('×' + it.stored, sx + 43, sy + 20, '#fff', 5, 'center'); }
-      var tag = !it.away && !it.def.plant && SS.cardTag(G, it);   // its price in Life, FREE during a gig (spec 006, part F)
-      if (tag) { var tw2 = SS.tw(tag.text, 4) + (tag.coin ? 8 : 4); R(sx + 2, sy + 19, tw2, 7, tag.bg); if (tag.coin) { R(sx + 3, sy + 20, 5, 5, '#e7bb4f'); R(sx + 4, sy + 21, 3, 3, '#ffd56b'); } txt(tag.text, sx + (tag.coin ? 10 : 4), sy + 21, tag.col, 4); }
-      if (focused) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx + 1, sy + 1, cw - 2, 25); c.lineWidth = 1; }
-      hit(G, sx, sy, cw, 27, function () { G.takeCard(it); }, { card: it });
+      var col = j % cols, row = Math.floor(j / cols), idx = T.page * per + j;
+      SS.drawCatalogCard(G, it, 5 + col * (cw + 3), y + 51 + row * 29, cw, G.focus === 'cards' && T.cur === idx);
     });
-    if (!list.items.length) vt(T.tab === 'stored' ? 'Nothing put away yet. Put away sends pieces here.' : 'Nothing here yet.', 8, y + 56, P.soft, 12);
+    if (!list.items.length && found) vt('Nothing matches. Try another word.', 8, y + 56, P.soft, 12);
+    else if (!list.items.length) vt(T.tab === 'stored' ? 'Nothing put away yet. Put away sends pieces here.' : 'Nothing here yet.', 8, y + 56, P.soft, 12);
   }
   function vt(s, x, y, col, size) { SS.vt(s, x, y, col, size); }
   function pieceTray(G, W, H, y) {

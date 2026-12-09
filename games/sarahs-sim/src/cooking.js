@@ -363,6 +363,7 @@
     keeganBoard(162, ct - 2, t);
     if (m.step === 0) speech(108, ct - 122, d.k + '!', 166); else if (m.done) speech(108, ct - 122, m.word === 'JUST RIGHT' ? 'Perfect!' : 'Smells so good!', 166);
     stepHeader(W, st[0].toUpperCase(), m.step + 1, d.steps.length, m.done ? m.word : null);
+    if (!m.done) SS.backChip(G, W - 50, 7, function () { m.state = 'recipe'; });   // what B did: back to the recipe (spec 014, part C; top right, as the step card fills the top left)
     footer(W, H, m.done ? 'Nice. On to the next step.' : hints[m.game]);
   }
   function platedCard(G, W, H, t, m, d) {

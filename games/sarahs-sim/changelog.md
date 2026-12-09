@@ -55,6 +55,143 @@ What the Developer has built, newest first. The Designer reads this before every
 - **The lava lamp's drift** moves the picture's own lava up and down inside the glass, instead of drawing the code's blobs over it. The glass's shine stays put.
 - **The choice card** takes three choices in a row with NOT NOW under them. Other cards are unchanged.
 
+## Dec 8, 2026: No handheld (spec 014, Dev prompt Dec 8, no handheld)
+
+### What was built
+
+- **Part A, no handheld:**
+  - Sarah's Sim turns the shared shell off with `data-shell="off"` on its screen (`engine/shell.js` and `shell.css`, next to `data-shoulders="off"`). There is no shell body, bezel, brand strip, D-pad, A, B, Select or Start. Every other game keeps the shell exactly as it was.
+  - The game fills the page inside the phone's safe area. The old 4 px gap at the top and bottom is gone, so it runs from just below the Dynamic Island to just above the home bar.
+  - The page and the edges around the game are the night color `#22171f`.
+  - "SARAH'S SIM", "FOR SARAH" and the light go with the brand strip, with nothing in their place.
+  - The keyboard still works on a computer (arrows, Z, X, Enter, Backspace).
+- **Part B, sharp pixels** (`game.js` `fit()`):
+  - The game is drawn at the largest whole number of phone pixels per game pixel that fits the width, centered. If that would leave more than 10% of the width empty, it fills the width instead.
+  - On her iPhone 15 Pro Max: 400 of 430 points wide, exactly 5 phone pixels per game pixel, and 503 game pixels tall (it was 418).
+  - On an iPhone SE: 360 of 375 wide, exactly 3.
+  - At 320 × 480 and 390 × 844 it fills the width, as before.
+  - The height still fills top to bottom, up to the 560 cap. Taps use the canvas's real size and place, so they land where she taps.
+- **Part C, everything by tap:**
+  - Every place a button did something was checked for a tap that does the same. A new check opens 57 screens, cards, menus, minigames and challenges and gets back to the home by finger taps alone.
+  - **Places a tap was added or fixed:**
+    - **The street:** a BACK chip at the top left. It closes a home's card first, then goes home, as B did.
+    - **A cooking step:** a BACK chip at the top right of the step card. It goes back to the recipe, as B did.
+    - **Copy colors:** its DONE button can be tapped again. An invisible catch area was drawn on top of it. On the old, smaller screen a tap reached DONE anyway, but at the new size it didn't.
+    - **The back hints** (memory book, Style favorites, chores, Creator, Guide, favorites, menus): these were already tappable. They now show a back arrow instead of the letter B, since there's no B to press.
+  - **Already had a tap way back** (no second one added):
+    - Style: the HOME tab. Creator: DONE.
+    - Memory book: CLOSE. Guide: BACK. Camera: × in the corner.
+    - Cooking recipe: BACK. The plated dish: COOK AGAIN. Chores: DONE.
+    - Gig and challenge cards: NOT NOW, DONE and BACK.
+    - During a gig or a room challenge, the menu button asks "Leave this gig?" or "Save and leave?", which is what Start did. An outfit challenge leaves from Style's HOME tab.
+    - Build and the yard: the HOME tab.
+    - Every card, menu, bubble, tip and chat: its own buttons, or a tap outside.
+  - What Select did stays on TURN and the walls button. Start stays on the menu button (≡). The D-pad's panning is the two-finger slide, and nudging a held piece is a drag.
+  - The Guide's new words from C4: "Pinch to zoom, and slide with two fingers.", "The menu button in the corner opens the menu." and the home tip "Drag furniture from the tray into the room. The menu button opens the menu, with a Guide." No Guide page or tip names Start, Select, the D-pad, A or B.
+- **Part D:**
+  - A pinch settles at 1×, 2× or 3× when she lets go (was 1.5× and 2.5× too).
+  - Her Home Screen page has `theme-color` `#22171f` and the `black-translucent` status bar, so the clock and battery sit over the night color.
+  - The "turn it upright" card for a phone held sideways stays.
+  - Tap areas are about 6% bigger with the bigger pixels, with no layout change.
+- **C4, the known button-only spots:** all five already had a tap, so nothing was added:
+  - Group TURN (the group banner's TURN button, `qol.js`).
+  - The Creator's ‹ › turn arrows (`creator.js`).
+  - Print ink: tapping a dot picks it (`style.js`).
+  - The walls button on the Camera (its WALLS chip).
+  - The GUIDE button on the challenge board (`challenges.js`).
+- **Part E, search** (new file `search.js`; mockup `mockups/search-v2`):
+  - A rose button with a white magnifier, 22 × 13, at the far right of the label line on the Home catalog tray, the yard tray and the Style list. The page arrows moved left of it.
+  - Tapping it dims the room and drops a card under the top bar with a real text box, so the phone's own keyboard comes up. Matches show in the card as she types: 8 at a time, with ‹ › for more. Tapping one takes it as a tray card does, and the keyboard goes away.
+  - The keyboard's search key, or a tap outside the card, puts every match in the tray under a pink `"LAMP" · 7 FOUND` chip with an ×. No tab is lit. The × clears it, and so does tapping a tab. Tapping the button again goes back to typing with the same words.
+  - Words match at the start of a word, in any case, and every word must match (`floor lamp`). They match against the name, the tab (`chair` finds Seating, `shelf` finds Storage), the use (sofa, bed, lamp, stove), the holiday (`christmas`, `halloween`) and Ours. Style also matches the kind of piece (`shirt`, `dress`), hair and hair colors.
+  - Home searches the house catalog, the yard searches the yard catalog (pieces, seeds, pots and ground), and Style searches clothes and hair for whoever she's dressing. Life prices, "Back in December" and locked pieces show as they do in the tabs. Keegan's search never finds Sarah's clothes.
+  - The search clears when she leaves the tray (picks a piece, opens Build or a menu, goes to the yard and back). It's never saved.
+- **A bug found by the touch-only walk:** tapping the moon in Style (the sleep outfit) froze the game if she had never been in Life late at night yet. Making her first sleep outfit asked for itself over and over. It now starts from her everyday outfit directly. Keegan is still never put in Sarah's clothes.
+
+### Checks
+
+- `npm run check` lost the handheld tests: the D-pad, A, B, Select and Start on screen, and the title bar under the status bar. It gained:
+  - **1, sizes:** no piece of the handheld is on the page. The random presses are now 600 random taps (200 at each size), plus 300 keys.
+  - **4, notched phones:** at 430 × 932 with the 59/34 safe areas, the game is inside them, 400 wide, centered, at exactly 5 phone pixels at ratio 3. At 375 × 667 at ratio 2 it's 360 wide at exactly 3. At 320 × 480, 375 × 812 and 390 × 844 it fills the width. The page is `#22171f`.
+  - **6au:** the touch-only walk through 57 screens, cards, menus, minigames, chores and challenges. Pinches settle at 1×, 2× or 3×. The Guide names no buttons and has the new words.
+  - **6av, search:** "lamp" in Home finds every lamp across the tabs, "christmas" finds the holiday pieces, and Style finds clothes by name. The results card sits above a 336 px keyboard at 430 × 932. The search key, a tap outside, × and a tab all work by finger. Two words must both match. The yard finds only yard pieces. Keegan's search never shows Sarah's clothes.
+  - **8a:** screenshots at 430 × 932, ratio 3: `dist/screen-phone-home-430x932.png`, `screen-phone-style-430x932.png` and `screen-phone-card-430x932.png` (a gig card).
+- One older test pressed the on-screen B. It now presses X on the keyboard.
+- `engine/` changed, so Black Lantern's, Life After's and Rushlight's checks were run too. They pass, with their shells unchanged.
+
+### What is left
+
+- The phone test on her iPhone, by touch only, during the Dec 20 to 22 sweep. Spec 014 lists what to try: taps close to cats, people and furniture, Bigger text, and 15 minutes left open on the home.
+- The yard still opens at 1.25× zoom (`yard.js`). That isn't a pinch, so part D1 doesn't cover it, but at 1.25× its pixels are a little uneven. A one-line change makes it open at 1× if Keegan wants.
+
+### Changes from the spec
+
+- Only two screens needed a BACK chip (the street and a cooking step). Every other screen in C2's list already had a tap way back, so per C2 it didn't get a second one.
+- The cooking step's BACK chip is at the top right, not the top left. The step card fills the top left, and the chip sits in its empty corner.
+- The back hints show a back arrow where they showed a "B".
+- Search, Claude defaults:
+  - Furniture colors are stored as color codes with no names, so a color word ("pink") finds only pieces with the color in their name or use. No color names were made up.
+  - "lamp" finds the pieces used as lamps and any piece with lamp in its name, so the count follows today's catalog (the mockup showed 7). It doesn't find every Lights piece, such as string lights; "light" does.
+  - A long search word drops "FOUND" from the chip before it shortens the word.
+  - The card shows "TYPE TO SEARCH" until she types.
+
+## Dec 8, 2026: Memory book portraits (Dev prompt Dec 8, memory book portraits)
+
+### What was built
+
+- **The photo-size pose pictures:**
+  - The nine `<pose>@photo` entries are merged into their pose entries in `art.json`: `photo` added to `sizes`, with their anchors. `art-pending.json` is empty again.
+  - Some photo pictures come in fewer views or bodies than the map ones (the kiss, the hug and game night are drawn from the front; game night only for Keegan). So a size can now list its own views and bodies (`"photo": { "views", "bodies" }`). `tools/art-files.js`, the build and the shared `engine/art.js` all read it the same way.
+  - They recolor like the map poses: top, sleeves, bottoms, shoes, skin and hair from what each one wore that day. In the pairs, each one's top and bottoms.
+  - Sarah in a dress or a skirt uses her skirt picture. Keegan's outfit can't hold her clothes, so his pictures never show them.
+  - Their faces are drawn in, so no code face, hat or phone glow goes over them.
+- **Portraits in the memory book** (`book.js`):
+  - Moments about the two of them, or about one person, now show a portrait instead of the room shot. Which picture each moment uses follows the table in spec 007.
+  - **The backdrop:** the same room without the people, about 2.2 times closer. It is blurred, washed a little warm and darkened softly at the edges, using the mockup's numbers. Where a browser can't blur a canvas, the backdrop stays sharp.
+  - **Pose pictures:** drawn 1:1 with their feet 8 px above the photo's bottom edge, on a soft shadow.
+    - Game night: Keegan with his controller, Sarah sitting on his left.
+    - Cooking together: both stirring, Sarah on the left.
+    - The gift: opened by the birthday person on birthdays, otherwise by Sarah.
+  - **Standing portraits:** the Style picture figures in that day's outfit (coats, patterns and hats included), cropped at the waist.
+    - Two people stand 42 px apart, with Keegan on the right and 4 px higher.
+    - Three people stand 36 px apart.
+    - Visitors and people she made use their own Style picture. Anyone still drawn in code means that moment keeps the room shot.
+  - Cat, garden, room, building and extra pages keep the room shot. So does every moment with `?art=code`. Camera photos and favorites are unchanged.
+  - Pictures decode the first time they're needed. Until they have, the page shows the room shot, then switches to the portrait.
+- Old saves need no change. Their moments redraw as portraits too (the cuddle page in the Dec 7 test save does).
+
+### Checks
+
+- **Check 6at, with pictures:**
+  - Cuddle, kiss, the call to her mom, the slow morning, game night, the first cooking, the outfit and a visitor are portraits.
+    - The test: each snapshot isn't the room shot of the same recipe, and its middle third has none of the room shot's dark surround.
+  - Louie's nap and the first finished room stay room shots.
+  - In a dress, the call to her mom is a portrait in her skirt picture.
+  - Keegan can't put on her dress. His five photo poses use his own picture. Sarah is never given the game night picture.
+  - The Dec 7 test save's cuddle page is a portrait.
+- **Check 6at, with `?art=code`:** every one of those moments is the room shot, the old save's included.
+- **Art check 4g:**
+  - All nine poses have the photo size, and every photo picture and part map decodes.
+  - The anchors are inside the pictures, and there are no head points.
+  - Drawing every map pose (both of them, every act, flipped, the pairs and the bath) never asks for a photo picture.
+- The screenshot `dist/screen-memory-book-portrait-430x932.png`: The two of us, with the cuddle and the kiss.
+
+### Deviations from the prompt
+
+- **Who a moment is about:**
+  - The snapshot recipe doesn't say which visitor came or who was dressed, so those moments now also keep a short `with` list of ids. This is added only to new moments; it isn't a save change.
+  - It is used for a visitor, three friends, a friend's story, the first person made, a visit next door, a full house (its first two guests) and the first outfit.
+  - Older moments without the list show Sarah alone.
+- **Wear missing from a recipe:** if a recipe has no outfit for Sarah or Keegan (they weren't in the shot), the portrait uses what they wear now rather than falling back to the room shot.
+- **Three people:** Sarah stands in the middle (the prompt doesn't say).
+- **The hug** has a photo picture, but no moment uses it yet (the table doesn't name one).
+- **Neighbors** have no Style pictures yet, so a visit next door stays a room shot until they do.
+
+### What's left
+
+- More portrait poses (the bible To do, after the bug fixes): Sarah reading a note, and the anniversary dinner. They replace the stand-ins in the table.
+- Look on the phone: Memory book, The two of us, a few pages, then a visitor and the first outfit in Friends and Home.
+
 ## Dec 8, 2026: The last four pose pictures switched on (Dev prompt Dec 8, last poses)
 
 ### What was built
@@ -112,6 +249,7 @@ What the Developer has built, newest first. The Designer reads this before every
   - A bath.
   - CUDDLE UP on the sofa.
   - Lying in together on a double bed.
+
 ## Dec 8, 2026: Sarah's head and hairstyles checked on the fixed art (Dev prompt Dec 8, Sarah's head)
 
 ### What was checked

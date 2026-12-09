@@ -426,7 +426,7 @@
     var pool = C.pool.slice(), lines = [];
     for (var i = 0; i < 2; i++) lines.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
     lines.push(k === 'dot' ? 'Thank you for dropping by, dear. Come again soon.' : 'Thanks for dropping by! Come again soon.');
-    SS.moment(G, 'visit-neighbor');
+    SS.moment(G, 'visit-neighbor', null, [k]);
     var back = G.menu;
     G.menu = { kind: 'visit', who: k, lines: SS.wrapChat(lines, 210), i: 0, story: false, cur: 0, hi: true, back: back };
   };
@@ -493,6 +493,7 @@
       var ha = Math.max(0, a), hb = Math.min(W, b), hy = Math.min(H - trayH, iso(q.x + q.w, 2.4)[1]); if (hb - ha > 4 && hy > 40) SS.hit(G, ha, 30, hb - ha, hy - 30, function () { SS.streetWalk(G, i); });   // on screen only
     });
     SS.drawTopBar(G, W);
+    SS.backChip(G, 4, 27, function () { if (m.card) m.card = false; else G.menu = null; });   // what B did: a card first, then home (spec 014, part C)
     var y = H - trayH; trayBase(W, y, trayH);
     if (!m.card) {
       txt('THE BLOCK', 6, y + 6, P.trayInk, 8); vt('Tap a home to walk there', W - 6, y + 4, '#8e6670', 10, 'right');

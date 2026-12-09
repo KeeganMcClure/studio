@@ -1,9 +1,10 @@
 // Sarah's Sim: the game. Screens (spec 001, part A): the first-open gift (once only), the title in winter, and the home.
 // The home screen (part B) shows the home in the diagonal view with the top bar, the view controls and the tray; decorating
 // (parts C and D) and, in Life mode, playing as Sarah on the real clock (spec 006, parts A and B).
-// Controls (bible, Controls and screen): touch first, buttons too. Pinch zooms, two fingers (or one on empty floor) slide,
-// the D-pad slides too; drag a card into the room to place it. Buttons: the D-pad moves a held piece a tile at a time, A
-// places, B cancels, Select turns it; Start opens the menu. No L or R.
+// Controls (bible, Controls and screen; spec 014): touch only, with no handheld. Pinch zooms, two fingers (or one on empty floor)
+// slide; drag a card into the room to place it; every screen closes by tap. The keyboard still works for testing on a computer
+// (arrows, Z, X, Enter, Backspace): the arrows move a held piece a tile at a time, Z places, X cancels, Backspace turns it,
+// Enter opens the menu. No L or R.
 (function () {
   var W0 = 240, I = SS.I, FH = SS.FH;
   var cv = document.getElementById('cv'), c = cv.getContext('2d');
@@ -18,11 +19,23 @@
   // Sarah's Sim lifts the studio's 320 px cap (Keegan, Nov 26: the shell-space question): on a tall phone the room view grows to
   // fill the screen between the title bar and the controls, with the tray kept at the bottom, instead of dark bands
   var screenEl = document.getElementById('screen'), MAX_H = 560;
+  // Sharp pixels (spec 014, part B): every game pixel is a whole number of phone pixels, the largest that fits the width (5 on
+  // her iPhone 15 Pro Max, 3 on an iPhone SE), centered with plain side edges; if that would leave more than about 10% of the
+  // width empty, the game fills the width instead, as before. The height still fills the screen (up to MAX_H). Taps read the
+  // canvas's real size and place, so they land where she taps
+  SS.fitScale = function (boxW, dpr) {
+    var n = Math.floor(boxW * dpr / W0 + 1e-6), w = n * W0 / dpr;
+    return n >= 1 && (boxW - w) / boxW <= .1 ? w : boxW;
+  };
   function fit() {
     var f = StudioMove.fit(screenEl, cv, MAX_H); if (!f) return;
-    G.H = f.h; var k = f.boxW / W0;
-    cv.style.width = f.boxW + 'px'; cv.style.height = Math.round(f.h * k) + 'px';
-    cv.style.top = Math.max(0, Math.round((f.boxH - f.h * k) / 2)) + 'px';
+    var dpr = window.devicePixelRatio || 1, cw = SS.fitScale(f.boxW, dpr), k = cw / W0;
+    var h = Math.max(130, Math.min(MAX_H, Math.floor(f.boxH / k + 1e-6))); if (h !== cv.height) cv.height = h;   // as tall as fits at this scale (StudioMove's floor of 130)
+    G.H = cv.height;
+    var px = function (v) { return Math.round(v * dpr) / dpr; };   // edges on whole phone pixels
+    cv.style.width = px(cw) + 'px'; cv.style.height = px(G.H * k) + 'px';
+    cv.style.left = px(Math.max(0, (f.boxW - cw) / 2)) + 'px';
+    cv.style.top = px(Math.max(0, (f.boxH - G.H * k) / 2)) + 'px';
     c.imageSmoothingEnabled = false;
   }
   window.addEventListener('resize', fit);
@@ -167,7 +180,9 @@
     var after = G.cam.toWorld(mid.x, mid.y);
     G.cam.x += before[0] - after[0]; G.cam.y += before[1] - after[1]; clampCam();
   }
-  function snapZoom() { var z = G.cam.zoom, s = Math.round(z * 2) / 2; G.zoomTo = s; }
+  // pinch zooms freely; on release it settles at 1x, 2x or 3x, so zoomed art stays as sharp as the rest (spec 014, part D1)
+  function snapZoom() { var z = G.cam.zoom, s = Math.max(1, Math.min(3, Math.round(z))); G.zoomTo = s; }
+  SS.snapZoomOf = function (z) { return Math.max(1, Math.min(3, Math.round(z))); };   // for the checks
   // screen point -> world point (lot px, without the world canvas offset)
   function toWorld(p) { var q = G.cam.toWorld(p.x, p.y); return [q[0] - SS.OFF[0], q[1] - SS.OFF[1]]; }
   function toScreen(wx, wy) { return G.cam.toView(wx + SS.OFF[0], wy + SS.OFF[1]); }
@@ -915,6 +930,7 @@
     if (G.party && !G.menu) SS.drawPartyOver(G, W0, H, toScreen);   // party guests knocking and chatting (party.js)
     SS.drawViewControls(G, W0, G.mode === 'life' && (G.act || G.queue.length) ? 40 : 24, H - trayH - 16);
     SS.drawTray(G, W0, H);
+    SS.drawSearchCard(G, W0, H);   // the search card while she types (spec 014, part E; search.js)
     if (G.slideBack) slideBackAnim(now, H);
     if (G.bubble) SS.drawBubble2(G, W0, G.bubble);
     if (G.meters && G.mode === 'life') SS.drawMeters(G, G.bubble ? W0 - 92 : 4, G.bubble ? G.bubbleTop + 2 : 40, G.meters);   // beside the bubble, as in cooking-v1
@@ -994,6 +1010,7 @@
       if (G.toastT) { if (now > G.toastT.until) G.toastT = null; else SS.drawToast(G, W0, H, G.toastT); }
       if (G.screen === 'home') { SS.guideTick(G, now); if (G.tip) SS.drawTip(G, W0, H, now); } else G.tip = null;   // first-time tips (guide.js)
       if (G.confirm) SS.drawConfirm(G, W0, H, G.confirm);
+      SS.searchSync(G);   // the search box follows its card, and goes with it (search.js)
       try { SS.snd.tick(G); } catch (e) {}   // music and sounds (spec 013; music.js): never in the way of the game
     }
     requestAnimationFrame(loop);

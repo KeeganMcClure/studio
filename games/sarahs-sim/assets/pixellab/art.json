@@ -13914,11 +13914,13 @@
   "pose-sit": {
     "kind": "pose",
     "sizes": [
-      "map"
+      "map",
+      "photo"
     ],
     "bodies": [
       "sarah",
-      "keegan", "sarah-skirt"
+      "keegan",
+      "sarah-skirt"
     ],
     "views": [
       "front",
@@ -13943,6 +13945,18 @@
       "back": [
         9,
         37
+      ],
+      "keegan.photo.front": [
+        18,
+        76
+      ],
+      "sarah-skirt.photo.front": [
+        12,
+        68
+      ],
+      "sarah.photo.front": [
+        11,
+        69
       ]
     },
     "heads": {
@@ -13997,6 +14011,19 @@
           17
         ]
       }
+    },
+    "photo": {
+      "views": [
+        "front"
+      ],
+      "bodies": [
+        "sarah",
+        "keegan",
+        "sarah-skirt"
+      ],
+      "approved": "2026-12-08",
+      "recipe": "pose-photo",
+      "note": "Photo size (memory book portraits, spec 007 part A, Portrait photos): the full-size drawing this pose's map picture was shrunk from, kept 1:1. Only the memory book draws it, never the map."
     }
   },
   "pose-sit-low": {
@@ -14302,11 +14329,13 @@
   "pose-stir": {
     "kind": "pose",
     "sizes": [
-      "map"
+      "map",
+      "photo"
     ],
     "bodies": [
       "sarah",
-      "keegan", "sarah-skirt"
+      "keegan",
+      "sarah-skirt"
     ],
     "views": [
       "front"
@@ -14326,6 +14355,18 @@
       "front": [
         10,
         41
+      ],
+      "keegan.photo.front": [
+        18,
+        82
+      ],
+      "sarah-skirt.photo.front": [
+        15,
+        77
+      ],
+      "sarah.photo.front": [
+        14,
+        75
       ]
     },
     "heads": {
@@ -14357,16 +14398,31 @@
           13
         ]
       }
+    },
+    "photo": {
+      "views": [
+        "front"
+      ],
+      "bodies": [
+        "sarah",
+        "keegan",
+        "sarah-skirt"
+      ],
+      "approved": "2026-12-08",
+      "recipe": "pose-photo",
+      "note": "Photo size (memory book portraits, spec 007 part A, Portrait photos): the full-size drawing this pose's map picture was shrunk from, kept 1:1. Only the memory book draws it, never the map."
     }
   },
   "pose-gift": {
     "kind": "pose",
     "sizes": [
-      "map"
+      "map",
+      "photo"
     ],
     "bodies": [
       "sarah",
-      "keegan", "sarah-skirt"
+      "keegan",
+      "sarah-skirt"
     ],
     "views": [
       "front"
@@ -14386,6 +14442,18 @@
       "front": [
         9,
         42
+      ],
+      "keegan.photo.front": [
+        17,
+        85
+      ],
+      "sarah-skirt.photo.front": [
+        12,
+        70
+      ],
+      "sarah.photo.front": [
+        17,
+        73
       ]
     },
     "heads": {
@@ -14417,6 +14485,19 @@
           13
         ]
       }
+    },
+    "photo": {
+      "views": [
+        "front"
+      ],
+      "bodies": [
+        "sarah",
+        "keegan",
+        "sarah-skirt"
+      ],
+      "approved": "2026-12-08",
+      "recipe": "pose-photo",
+      "note": "Photo size (memory book portraits, spec 007 part A, Portrait photos): the full-size drawing this pose's map picture was shrunk from, kept 1:1. Only the memory book draws it, never the map."
     }
   },
   "pose-bowl": {
@@ -14602,11 +14683,13 @@
   "pose-game": {
     "kind": "pose",
     "sizes": [
-      "map"
+      "map",
+      "photo"
     ],
     "bodies": [
       "sarah",
-      "keegan", "sarah-skirt"
+      "keegan",
+      "sarah-skirt"
     ],
     "views": [
       "side"
@@ -14626,6 +14709,10 @@
       "side": [
         10,
         39
+      ],
+      "keegan.photo.front": [
+        20,
+        80
       ]
     },
     "heads": {
@@ -14657,6 +14744,17 @@
           15
         ]
       }
+    },
+    "photo": {
+      "views": [
+        "front"
+      ],
+      "bodies": [
+        "keegan"
+      ],
+      "approved": "2026-12-08",
+      "recipe": "pose-photo",
+      "note": "Photo size (memory book portraits, spec 007 part A, Portrait photos): the full-size drawing this pose's map picture was shrunk from, kept 1:1. Only the memory book draws it, never the map."
     }
   },
   "pose-sleep": {
@@ -14708,7 +14806,8 @@
   "pose-hug": {
     "kind": "pose",
     "sizes": [
-      "map"
+      "map",
+      "photo"
     ],
     "views": [
       "side"
@@ -14728,6 +14827,10 @@
       "side": [
         12,
         41
+      ],
+      "photo.front": [
+        21,
+        79
       ]
     },
     "heads": {
@@ -14761,12 +14864,21 @@
           ]
         }
       }
+    },
+    "photo": {
+      "views": [
+        "front"
+      ],
+      "approved": "2026-12-08",
+      "recipe": "pose-photo",
+      "note": "Photo size (memory book portraits, spec 007 part A, Portrait photos): the full-size drawing this pose's map picture was shrunk from, kept 1:1. Only the memory book draws it, never the map."
     }
   },
   "pose-kiss": {
     "kind": "pose",
     "sizes": [
-      "map"
+      "map",
+      "photo"
     ],
     "views": [
       "side"
@@ -14786,6 +14898,10 @@
       "side": [
         12,
         40
+      ],
+      "photo.front": [
+        23,
+        78
       ]
     },
     "heads": {
@@ -14819,6 +14935,14 @@
           ]
         }
       }
+    },
+    "photo": {
+      "views": [
+        "front"
+      ],
+      "approved": "2026-12-08",
+      "recipe": "pose-photo",
+      "note": "Photo size (memory book portraits, spec 007 part A, Portrait photos): the full-size drawing this pose's map picture was shrunk from, kept 1:1. Only the memory book draws it, never the map."
     }
   },
   "alfredo-sauce": {
@@ -25662,7 +25786,8 @@
   "pose-phone": {
     "kind": "pose",
     "sizes": [
-      "map"
+      "map",
+      "photo"
     ],
     "bodies": [
       "sarah",
@@ -25687,9 +25812,77 @@
       "front": [
         9,
         41
+      ],
+      "keegan.photo.front": [
+        17,
+        84
+      ],
+      "sarah-skirt.photo.front": [
+        12,
+        77
+      ],
+      "sarah.photo.front": [
+        12,
+        77
       ]
     },
-    "heads": {"sarah.map.front": {"head": [4, 3, 14, 12], "face": [6, 8, 12, 12]}, "keegan.map.front": {"head": [4, 1, 13, 10], "face": [5, 2, 12, 8]}, "sarah-skirt.map.front": {"head": [2, 3, 13, 12], "face": [5, 7, 11, 12]}}
+    "heads": {
+      "sarah.map.front": {
+        "head": [
+          4,
+          3,
+          14,
+          12
+        ],
+        "face": [
+          6,
+          8,
+          12,
+          12
+        ]
+      },
+      "keegan.map.front": {
+        "head": [
+          4,
+          1,
+          13,
+          10
+        ],
+        "face": [
+          5,
+          2,
+          12,
+          8
+        ]
+      },
+      "sarah-skirt.map.front": {
+        "head": [
+          2,
+          3,
+          13,
+          12
+        ],
+        "face": [
+          5,
+          7,
+          11,
+          12
+        ]
+      }
+    },
+    "photo": {
+      "views": [
+        "front"
+      ],
+      "bodies": [
+        "sarah",
+        "keegan",
+        "sarah-skirt"
+      ],
+      "approved": "2026-12-08",
+      "recipe": "pose-photo",
+      "note": "Photo size (memory book portraits, spec 007 part A, Portrait photos): the full-size drawing this pose's map picture was shrunk from, kept 1:1. Only the memory book draws it, never the map."
+    }
   },
   "pose-bath": {
     "kind": "pose",
@@ -25725,7 +25918,8 @@
   "pose-cuddle": {
     "kind": "pose",
     "sizes": [
-      "map"
+      "map",
+      "photo"
     ],
     "views": [
       "front"
@@ -25745,14 +25939,58 @@
       "front": [
         14,
         35
+      ],
+      "photo.front": [
+        34,
+        88
       ]
     },
-    "heads": {"map.front": {"sarah": {"head": [5, 0, 14, 11], "face": [7, 4, 13, 11]}, "keegan": {"head": [14, 1, 21, 11], "face": [14, 1, 20, 11]}}}
+    "heads": {
+      "map.front": {
+        "sarah": {
+          "head": [
+            5,
+            0,
+            14,
+            11
+          ],
+          "face": [
+            7,
+            4,
+            13,
+            11
+          ]
+        },
+        "keegan": {
+          "head": [
+            14,
+            1,
+            21,
+            11
+          ],
+          "face": [
+            14,
+            1,
+            20,
+            11
+          ]
+        }
+      }
+    },
+    "photo": {
+      "views": [
+        "front"
+      ],
+      "approved": "2026-12-08",
+      "recipe": "pose-photo",
+      "note": "Photo size (memory book portraits, spec 007 part A, Portrait photos): the full-size drawing this pose's map picture was shrunk from, kept 1:1. Only the memory book draws it, never the map."
+    }
   },
   "pose-bed-pair": {
     "kind": "pose",
     "sizes": [
-      "map"
+      "map",
+      "photo"
     ],
     "views": [
       "front"
@@ -25772,9 +26010,52 @@
       "front": [
         28,
         32
+      ],
+      "photo.front": [
+        74,
+        88
       ]
     },
-    "heads": {"map.front": {"sarah": {"head": [11, 1, 24, 16], "face": [11, 1, 24, 16]}, "keegan": {"head": [36, 4, 45, 14], "face": [36, 4, 45, 14]}}}
+    "heads": {
+      "map.front": {
+        "sarah": {
+          "head": [
+            11,
+            1,
+            24,
+            16
+          ],
+          "face": [
+            11,
+            1,
+            24,
+            16
+          ]
+        },
+        "keegan": {
+          "head": [
+            36,
+            4,
+            45,
+            14
+          ],
+          "face": [
+            36,
+            4,
+            45,
+            14
+          ]
+        }
+      }
+    },
+    "photo": {
+      "views": [
+        "front"
+      ],
+      "approved": "2026-12-08",
+      "recipe": "pose-photo",
+      "note": "Photo size (memory book portraits, spec 007 part A, Portrait photos): the full-size drawing this pose's map picture was shrunk from, kept 1:1. Only the memory book draws it, never the map."
+    }
   },
   "louie-party-box": {
     "kind": "cat",

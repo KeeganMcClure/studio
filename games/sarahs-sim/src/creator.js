@@ -90,7 +90,7 @@
     var k = 1; while (list.some(function (q) { return q.id === 'p' + k; })) k++;
     var id = 'p' + k;
     list.push({ id: id, name: name, look: m.p.look, home: null, made: Date.now() });
-    SS.moment(G, 'creator');   // the memory book's Friends chapter: the first person made (spec 003, part E)
+    SS.moment(G, 'creator', null, [id]);   // the memory book's Friends chapter: the first person made (spec 003, part E)
     G.moveIn = id;   // after Style, a card asks where they live
     var S = G.save; (S.style || (S.style = {}))[id] = m.p.outfit;
     G.changed(true);

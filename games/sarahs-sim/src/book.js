@@ -93,11 +93,13 @@
 
   // ---------- a moment happens: once, with its date and a snapshot recipe ----------
   // focus: {f, x, y} (lot point) to center the snapshot on; Sarah when left out
-  SS.moment = function (G, id, focus) {
+  // people: who the moment is about, beyond what the snapshot shows (a visitor, the one who dressed up), for its portrait
+  SS.moment = function (G, id, focus, people) {
     var m = BYID[id], b = SS.book(); if (!m || b.moments[id] || !G || !G.W) return false;
     var s = G.people && G.people.sarah;
     focus = focus || (s ? { f: s.f, x: s.x, y: s.y } : { f: G.floor, x: G.W.ax + G.W.home.w / 2, y: G.W.ay + G.W.home.d / 2 });
     b.moments[id] = { date: SS.now().getTime(), mode: G.mode, snap: recipe(G, focus) };
+    if (people && people.length) b.moments[id].with = people.filter(Boolean).slice(0, 3);
     saveBook();
     G.pop = { id: id, t0: performance.now() };
     return true;
@@ -136,12 +138,103 @@
   }
 
   // ---------- drawing a snapshot from its recipe (cached once drawn) ----------
+  // Moments about the two of them or one person are portraits (below); the rest, and any portrait whose people have no picture,
+  // are the room shot. A portrait still waiting for its pictures to decode shows the room shot until they have (kept per
+  // A.version, so it's drawn again once), then the portrait is kept
   var SNAP = {};
   SS.snapshot = function (id, w, h) {
     var key = id + '|' + w + 'x' + h; if (SNAP[key]) return SNAP[key];
     var e = SS.book().moments[id]; if (!e || !e.snap) return null;
-    return (SNAP[key] = SS.drawRecipe(e.snap, w, h, SS.look(new Date(e.date), e.mode), 'snap:' + id));
+    var look = SS.look(new Date(e.date), e.mode), pt = portrait(id, e, w, h, look);
+    if (pt) return (SNAP[key] = pt);
+    var A = window.StudioArt, v = pt === false && A ? A.version : -1, wk = key + '|wait';
+    if (v >= 0) { var wt = SNAP[wk]; if (wt && wt.v === v) return wt.im; }
+    var room = SS.drawRecipe(e.snap, w, h, look, 'snap:' + id);
+    if (v >= 0) SNAP[wk] = { v: v, im: room }; else { SNAP[key] = room; delete SNAP[wk]; }
+    return room;
   };
+
+  // ---------- portraits (spec 007 part A, Portrait photos; mockups/memory-book-photos-v2, option B) ----------
+  // Which photo each moment is: a pose picture at photo size (pair: one picture of the two of them; one: a single pose; two:
+  // two single poses side by side, Sarah on the left; gift: whoever opens it), or a standing portrait (the Style figures,
+  // cropped at the waist) of Sarah, of whoever wore it (outfit), of both, or of Sarah and up to two people from the moment
+  var PORTRAITS = {
+    cuddle: { pair: 'pose-cuddle' }, 'cozy-night': { pair: 'pose-cuddle' }, 'wind-down': { pair: 'pose-cuddle' },
+    kiss: { pair: 'pose-kiss' }, valentines: { pair: 'pose-kiss' }, nye: { pair: 'pose-kiss' }, anniversary: { pair: 'pose-kiss' },   // the anniversary until its own drawing
+    'video-call': { one: ['sarah', 'pose-phone'] },
+    'slow-morning': { pair: 'pose-bed-pair' },
+    'game-night': { two: [['sarah', 'pose-sit'], ['keegan', 'pose-game']] },
+    'cook-first': { two: [['sarah', 'pose-stir'], ['keegan', 'pose-stir']] },
+    'xmas-morning': { gift: 'sarah' }, 'bday-sarah': { gift: 'sarah' }, 'bday-keegan': { gift: 'keegan' }, 'visitor-gift': { gift: 'sarah' },
+    'note-first': { stand: ['sarah'] }, 'note-tree': { stand: ['sarah'] }, 'notes-all': { stand: ['sarah'] },   // until her note drawing
+    outfit: { stand: 'wore' }, 'orange-rocks': { stand: ['sarah'] }, halloween: { stand: ['sarah', 'keegan'] },
+    visitor: { stand: 'with' }, 'three-friends': { stand: 'with' }, story: { stand: 'with' }, creator: { stand: 'with' },
+    'visit-neighbor': { stand: 'with' }, 'full-house': { stand: 'with' }
+  };
+  SS.PORTRAITS = PORTRAITS;
+  // what Sarah or Keegan wore in the recipe (that day's outfit); a recipe without them in it: what they wear now
+  function wearIn(r, who) {
+    var a = (r.agents || []).filter(function (q) { return q.kind === 'person' && q.who === who && q.wear && q.wear.outfit; })[0];
+    return a ? a.wear : SS.mapWear && SS.G && SS.mapWear(SS.G, who);
+  }
+  // a visitor's or a made person's Style picture figure (what the visitor chat and the Creator draw), or null if they're code
+  function otherFig(G, k) {
+    var V = SS.VISITORS && SS.VISITORS[k], art = null, look = null;
+    if (V) { art = V.art || (V.made && SS.madeArt ? SS.madeArt(V.look, V.outfit) : null); look = V.look; }
+    else if (SS.rawLookOf && SS.madeArt) { look = SS.rawLookOf(G, k); art = look && SS.madeArt(look, SS.outfitOf(G, k)); }
+    var cv = art && SS.artRowFigure && SS.artRowFigure(art, 0, look);
+    return cv ? { cv: cv, ax: Math.round(cv.width / 2), ay: cv.height - 4 } : null;
+  }
+  // the portrait, or null for the room shot, or false while a picture it needs is still decoding
+  function portrait(id, e, w, h, look) {
+    var A = window.StudioArt, P0 = PORTRAITS[id], G = SS.G, r = e.snap;
+    if (!P0 || e.extra || !A || !A.any() || !G || !G.save) return null;
+    var figs = [], wait = false, i;
+    var got = function (x) { if (x === false) wait = true; return x || null; };
+    if (P0.pair) { var pp = got(SS.artPhotoPair(P0.pair, wearIn(r, 'sarah'), wearIn(r, 'keegan'))); if (!pp) return wait ? false : null; figs.push({ pose: pp }); }
+    else if (P0.one || P0.gift) { var one = P0.one || [id === 'bday-keegan' ? 'keegan' : 'sarah', 'pose-gift'], op = got(SS.artPhotoPose(one[1], one[0], wearIn(r, one[0]))); if (!op) return wait ? false : null; figs.push({ pose: op }); }
+    else if (P0.two) { for (i = 0; i < 2; i++) { var tp = got(SS.artPhotoPose(P0.two[i][1], P0.two[i][0], wearIn(r, P0.two[i][0]))); if (!tp) return wait ? false : null; figs.push({ pose: tp }); } }
+    else {
+      var who = P0.stand === 'wore' ? (e.with && e.with[0] ? [e.with[0]] : ['sarah']) : P0.stand === 'with' ? ['sarah'].concat((e.with || []).filter(function (k) { return k !== 'sarah'; }).slice(0, 2)) : P0.stand;
+      for (i = 0; i < who.length; i++) {
+        var f = who[i] === 'sarah' || who[i] === 'keegan' ? SS.artStyleFig(who[i], wearIn(r, who[i])) : otherFig(G, who[i]);
+        if (!f) return A.version !== undefined && pendingDecode(A) ? false : null;
+        figs.push({ stand: f, who: who[i] });
+      }
+    }
+    return drawPortrait(r, w, h, look, id, figs);
+  }
+  // any picture still decoding (a figure that isn't there yet may just be waiting for its layers)
+  function pendingDecode(A) { return Object.keys(A.src).length > Object.keys(A.img).length + A.failed.length; }
+  var BLUR = null;   // can this browser blur a canvas drawing? Where it can't, the backdrop is left sharp
+  function drawPortrait(r, w, h, look, id, figs) {
+    var out = document.createElement('canvas'); out.width = w; out.height = h; var oc = out.getContext('2d'); oc.imageSmoothingEnabled = false;
+    // the backdrop: the same room without the people, about 2.2 times closer, blurred, washed warm and darkened at the edges
+    var r2 = {}; for (var k in r) r2[k] = r[k]; r2.agents = []; r2.span = Math.round(w / 2.2);
+    var bg = SS.drawRecipe(r2, w, h, look, 'portrait:' + id);
+    if (BLUR === null) { oc.filter = 'blur(1px)'; BLUR = oc.filter === 'blur(1px)'; oc.filter = 'none'; }
+    if (BLUR) oc.filter = 'blur(2.2px) saturate(.85)';
+    oc.drawImage(bg, -6, -6, w + 12, h + 12);
+    if (BLUR) oc.filter = 'none';
+    oc.fillStyle = 'rgba(255,236,214,.22)'; oc.fillRect(0, 0, w, h);
+    var gr = oc.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, Math.hypot(w, h) / 2);
+    gr.addColorStop(0, 'rgba(255,214,160,.18)'); gr.addColorStop(1, 'rgba(40,20,30,.28)'); oc.fillStyle = gr; oc.fillRect(0, 0, w, h);
+    if (figs[0].pose) {
+      // pose pictures 1:1, feet 8 px above the bottom edge on a soft shadow; two of them side by side 2 px apart, Sarah on the left
+      var gap = 2, tw = figs.reduce(function (n, f) { return n + f.pose.im.width; }, 0) + gap * (figs.length - 1), x = Math.round((w - tw) / 2), fy = h - 8;
+      oc.fillStyle = 'rgba(40,20,30,.25)'; oc.beginPath(); oc.ellipse(w / 2, fy, Math.min(w / 2 - 4, tw * .42), 4, 0, 0, 7); oc.fill();
+      figs.forEach(function (f) { oc.drawImage(f.pose.im, x, fy - f.pose.an[1]); x += f.pose.im.width + gap; });
+    } else {
+      // standing portrait: the Style figures cropped at about the waist (feet 46 px under the bottom edge). Two stand about 42 px
+      // apart with Keegan on the right, 4 px higher; three about 36 px apart, Sarah in the middle
+      var n = figs.length, step = n === 3 ? 36 : 42, order = n === 3 ? [figs[1], figs[0], figs[2]] : figs;
+      order.forEach(function (f, j) {
+        var cx = Math.round(w / 2 + (j - (n - 1) / 2) * step), feet = h + 46 - (n === 2 && f.who === 'keegan' ? 4 : 0);
+        oc.drawImage(f.stand.cv, cx - f.stand.ax, feet - f.stand.ay);
+      });
+    }
+    return out;
+  }
   // draws any picture recipe {home, f, x, y, k, pieces, agents, looks, xmas, span} small and crisp (the memory book's snapshots,
   // the favorites' room pictures). span: how many px of the world the picture spans across (176 by default)
   SS.drawRecipe = function (r, w, h, look, tag) {
@@ -268,8 +361,8 @@
   function pageFoot(G, b, page, of) {
     var y = b.y + b.h - 18;
     R(b.x + 8, y - 3, b.w - 16, 1, P.pageLine);
-    R(b.x + 8, y, 12, 12, P.sage); R(b.x + 8, y + 11, 12, 1, '#5d8580'); txt('B', b.x + 11, y + 3, '#fff', 6); txt('CLOSE', b.x + 24, y + 3, P.soft, 6);
-    G.hits.push({ x: b.x + 4, y: y - 2, w: 62, h: 16, fn: function () { SS.closeBook(G); } });
+    R(b.x + 8, y, 12, 12, P.sage); R(b.x + 8, y + 11, 12, 1, '#5d8580'); SS.backArrow(b.x + 8, y, '#fff'); txt('CLOSE', b.x + 24, y + 3, P.soft, 6);
+    G.hits.push({ x: b.x + 4, y: y - 2, w: 62, h: 16, back: true, fn: function () { SS.closeBook(G); } });
     chev(b.x + b.w - 52, y + 2, page > 1 ? P.rose : P.edge, true); txt(page + ' / ' + of, b.x + b.w - 30, y + 3, P.soft, 6, 'center'); chev(b.x + b.w - 14, y + 2, page < of ? P.rose : P.edge, false);
     G.hits.push({ x: b.x + b.w - 60, y: y - 4, w: 20, h: 18, fn: function () { SS.bookTurn(G, -1); } });
     G.hits.push({ x: b.x + b.w - 20, y: y - 4, w: 24, h: 18, fn: function () { SS.bookTurn(G, 1); } });

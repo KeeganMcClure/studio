@@ -30,7 +30,7 @@
   function homeShot(G) { G.menu = null; G.bubble = null; G.meters = null; G.tip = null; }
   var T = [
     { id: 'around', name: 'GETTING AROUND', icon: 'around', label: 'THE VIEW BUTTONS',
-      steps: ['Pinch to zoom, and slide with two fingers or the D-pad.', 'The walls button switches UP, CUT and DOWN, and TURN spins the home.', 'The 1, 2 and 3 buttons switch floors.', 'Start, or the menu button in the corner, opens the menu.', 'SETTINGS in the menu sets the music and sound volume, and bigger text.'],
+      steps: ['Pinch to zoom, and slide with two fingers.', 'The walls button switches UP, CUT and DOWN, and TURN spins the home.', 'The 1, 2 and 3 buttons switch floors.', 'The menu button in the corner opens the menu.', 'SETTINGS in the menu sets the music and sound volume, and bigger text.'],
       tip: 'Lost Sarah? Tap her face in the top bar.',
       shot: homeShot, at: function (G, H) { return [240, 0]; },
       can: function (G) { return true; }, go: function (G) { G.menu = null; } },
@@ -280,7 +280,7 @@
     c.restore();
     if (m.scroll < L.max) { var ax = x + w - 12, ay = L.bottom - 6; R(ax, ay, 7, 1, P.rose); R(ax + 1, ay + 1, 5, 1, P.rose); R(ax + 2, ay + 2, 3, 1, P.rose); R(ax + 3, ay + 3, 1, 1, P.rose); }
     if (m.scroll > 0) { var bx = x + w - 12, by0 = L.top + 2; R(bx + 3, by0, 1, 1, P.rose); R(bx + 2, by0 + 1, 3, 1, P.rose); R(bx + 1, by0 + 2, 5, 1, P.rose); R(bx, by0 + 3, 7, 1, P.rose); }
-    // the bottom line: B BACK, and the TIPS switch
+    // the bottom line: the back arrow, and the TIPS switch
     SS.backHint(x + 8, y + h - 16); SS.hit(G, x + 4, y + h - 18, 60, 16, function () { back(G); });
     var on2 = SS.guideState().tips, sel = m.cur === n + T.length, sx = x + w - 40, sy = y + h - 15;
     txt('TIPS', sx - 6, y + h - 13, sel ? P.rose : P.ink, 6, 'right');
@@ -401,7 +401,7 @@
 
   // ---------- first-time tips (part D) ----------
   var TIPS = {
-    home: ['THE HOME', 'around', 'tray', 'Drag furniture from the tray into the room. Start opens the menu, with a Guide.'],
+    home: ['THE HOME', 'around', 'tray', 'Drag furniture from the tray into the room. The menu button opens the menu, with a Guide.'],
     catalog: ['THE CATALOG', 'decor', 'card', 'Drag a card into the room to place it. Tap it after to turn it or change its colors.'],
     piece: ['A PIECE', 'decor', 'piece', 'Move it or put it away. Swatches and PAINT change its colors.'],
     style: ['STYLE', 'style', 'style', 'Tap a piece to try it on. The arrows spin her round.'],

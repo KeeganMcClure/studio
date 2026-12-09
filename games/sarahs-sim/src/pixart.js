@@ -912,6 +912,34 @@
     var cs = wearColors(G, 'sarah', W2.sarah), ck = wearColors(G, 'keegan', W2.keegan);
     return { im: A.paint(id, 'map.front', { 'sarah-top': cs.top, 'keegan-top': ck.top, 'sarah-bottoms': cs.bottoms, 'keegan-bottoms': ck.bottoms }, {}), an: A.anchor(id, 'map.front') };
   };
+  // ---------- the memory book's portraits (spec 007 part A, Portrait photos; mockups/memory-book-photos-v2, option B) ----------
+  // The photo-size pose pictures (art.json "photo" size: the full drawings the map poses were shrunk from), 1:1, recolored like
+  // the map poses from what each one wore that day (D: the recipe's saved wear). Their faces are drawn in, so no code face,
+  // hat or phone glow goes over them. Only the book asks for the photo size; the map's lookups always ask for map.
+  // Returns { im, an } (the anchor: the feet), null when there's no picture (the moment keeps its room shot), or false while
+  // the picture is still decoding (try again)
+  function photoPic(id, view, colors) {
+    if (A.has(id, view)) return { im: A.paint(id, view, colors, {}), an: A.anchor(id, view), view: view };
+    return A.src[id + '.' + view] && A.failed.indexOf(id + '.' + view) < 0 ? false : null;
+  }
+  SS.artPhotoPose = function (id, who, D) {
+    var G = SS.G; if (!A.any() || !G || !G.save || !D || (who !== 'sarah' && who !== 'keegan')) return null;
+    if (id === 'pose-game' && who === 'sarah') return null;   // game night's controller picture is Keegan's alone
+    // Sarah in a dress or a skirt: her skirt picture (Keegan's wear never holds her clothes: SS.herOnly, style.js)
+    var body = who === 'sarah' && wearsSkirt(D) && A.list[id] && A.src[id + '.sarah-skirt.photo.front'] ? 'sarah-skirt' : who;
+    return photoPic(id, body + '.photo.front', wearColors(G, who, D));
+  };
+  SS.artPhotoPair = function (id, Ds, Dk) {
+    var G = SS.G; if (!A.any() || !G || !G.save || !Ds || !Dk) return null;
+    var cs = wearColors(G, 'sarah', Ds), ck = wearColors(G, 'keegan', Dk);
+    return photoPic(id, 'photo.front', { 'sarah-top': cs.top, 'keegan-top': ck.top, 'sarah-bottoms': cs.bottoms, 'keegan-bottoms': ck.bottoms });
+  };
+  // the Style-size figure of Sarah or Keegan in a saved wear (coats, patterns and hats included): { cv, ax, ay } or null
+  SS.artStyleFig = function (who, D) {
+    var G = SS.G; if (!A.any() || !G || !G.save || !D || !D.outfit) return null;
+    var st = SS.artPersonStack(who, D.outfit, SS.lookOf(G, who), SS.hairColors(G, who), 'style', 'front', D.noHat);
+    return st ? { cv: st.cv, ax: st.ax, ay: st.ay } : null;
+  };
   function a0(o) { return o.act && o.act.kind === 'arms' && /^read/.test(o.act.name || '') ? 1 : 0; }   // reading: eyes lowered to the page
   // the map face on a pose picture (Dec 7 pose check): the standing figure's two eyes and mouth, placed on the pose's face
   // box (the skin under the hair); a side pose faces right, so one eye and the corner of the mouth near the front of the

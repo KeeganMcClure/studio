@@ -828,6 +828,41 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     await ctx.close();
   }
 
+  // ---------- 4g. the memory book's photo-size poses (Dec 8): every file there, anchors inside, never on the map ----------
+  // the pose entries' "photo" size (spec 007 part A, Portrait photos): each picture and part map decodes, its anchor (the feet)
+  // is inside the picture, there's no head-point face over it, and drawing every map pose (both of them, all acts, flipped, the
+  // pairs, the bath) never asks for a photo picture
+  {
+    const { ctx, page, errors } = await open('');
+    const bad = await page.evaluate(async () => {
+      await (window.StudioArt && StudioArt.ready); await StudioArt.loadAll();
+      const G = SSG, out = [], A = StudioArt; G.confirm = null; G.openMode('life'); SS.stopSarahIdle(G);
+      const ids = A.ids('pose').filter(id => (A.entry(id).sizes || []).indexOf('photo') >= 0);
+      if (ids.length < 9) out.push('only ' + ids.length + ' poses have a photo size (9 delivered)');
+      ids.forEach(id => { const e = A.entry(id); A.keys(id, e).filter(k => /\.photo\./.test(k)).forEach(k => {
+        const v = k.slice(id.length + 1); if (!A.img[k] || (e.parts && !A.img[k + '.parts'])) { out.push(id + ' ' + v + ': picture or part map missing'); return; }
+        const an = e.anchor && e.anchor[v], sz = A.size(id, v); if (!an) out.push(id + ' ' + v + ': no anchor'); else if (an[0] < 0 || an[1] < 0 || an[0] >= sz[0] || an[1] >= sz[1]) out.push(id + ' ' + v + ': anchor ' + an + ' outside the ' + sz + ' picture');
+        if (e.heads && e.heads[v]) out.push(id + ' ' + v + ': has head points (its face is drawn in)'); }); });
+      if (A.has('pose-game', 'sarah.photo.front')) out.push('pose-game has a photo picture for Sarah (Keegan only)');
+      // the map never asks for the photo size
+      const asked = [], has = A.has, paint = A.paint; A.has = function (id, v) { if (/photo/.test(v)) asked.push(id + ' ' + v); return has.apply(A, arguments); }; A.paint = function (id, v) { if (/photo/.test(v)) asked.push(id + ' ' + v); return paint.apply(A, arguments); };
+      try {
+        const c = document.createElement('canvas').getContext('2d'), acts = [null, { kind: 'kneel' }, { kind: 'type' }, { kind: 'game' }, { kind: 'eat' }, { kind: 'hugFar', toX: 6 }, { kind: 'hugFar', toX: 6, blush: true },
+          { kind: 'arms', name: 'read' }, { kind: 'arms', name: 'snackEat' }, { kind: 'arms', name: 'paint' }, { kind: 'arms', name: 'stir' }, { kind: 'arms', name: 'gift' }, { kind: 'arms', name: 'bowl' }, { kind: 'arms', name: 'litter' }];
+        ['sarah', 'keegan'].forEach(who => [false, true].forEach(flip => ['stand', 'sit', 'lie'].forEach(pose => {
+          acts.forEach(act => [0, 12].forEach(seatH => SS.person(c, who, 60, 60, { pose, flip, act, seatH, t: 0, look: SS.mapWear(G, who) })));
+          ['phone', null].forEach(arms => SS.person(c, who, 60, 60, { pose, flip, arms, t: 0, look: SS.mapWear(G, who) }));
+          SS.artBath(c, who, 60, 40, { flip });
+        })));
+        SS.artPairPic('pose-cuddle'); SS.artPairPic('pose-bed-pair');
+      } finally { A.has = has; A.paint = paint; }
+      if (asked.length) out.push('the map asked for photo pictures: ' + [...new Set(asked)].slice(0, 5).join(', '));
+      return out;
+    });
+    report('the memory book\'s photo-size poses (Dec 8): every picture and part map, anchors inside, no head points, never chosen on the map', bad.concat(errors));
+    await ctx.close();
+  }
+
 
   // ---------- 5. old saves in both art modes ----------
   {
