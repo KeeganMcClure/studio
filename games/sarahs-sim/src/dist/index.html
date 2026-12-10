@@ -2329,7 +2329,7 @@ var SS = window.SS = window.SS || {};
     // glasses, sunglasses, hoops and the claw clip are code extras over the stack (step 12), never picture layers
     SS.WEAR_SLOTS.forEach(function (k) { if (noHat && k === 'hat') return; if (SS.CODE_EXTRAS.indexOf(k) >= 0) return; if (o && o[k] && o[k].id) out.push({ slot: k, id: o[k].id, w: o[k] }); });
     // the plain grey underlayer, its own layer, only where the game draws it today: nothing on top, nothing on the bottom
-    if (o && !o.dress && !o.top) out.push({ slot: 'under', id: 'under-top' });
+    if (o && !o.dress && !o.top && who !== 'keegan') out.push({ slot: 'under', id: 'under-top' });   // Keegan with no top is bare-chested (Dec 9 sweep C 7)
     if (o && !o.dress && !o.bottom) out.push({ slot: 'under', id: 'under-bottom' });
     return out;
   }
