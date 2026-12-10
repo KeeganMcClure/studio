@@ -2,6 +2,12 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 10, 2026: Bug fix, the rowhouses behind the home overlapped (Keegan's phone screenshot)
+
+- **The bug:** the two rows of rowhouses across the back streets both ran through the back corner, and the left row was drawn after the right one, so far houses painted over nearer ones in a jumble.
+- **The fix (`sky.js`):** the rows now meet in one corner block (windows on both its fronts), and every block is drawn back to front, so no house covers one in front of it. Nothing else about the neighborhood changed: same sizes, heights, colors and windows.
+- Checked by drawing the neighborhood zoomed out at day and night, before and after. No spec or bible change.
+
 ## Dec 10, 2026: Free try-on, a bigger Style screen, roomier cards, the sky, the memory book's hint and small fixes (Dev prompt Dec 10, `handoffs/sarahs-sim-dev-prompt-2026-12-10-try-on-and-ux-fixes.md`)
 
 Tested in desktop Chromium at 430 × 932 (ratio 3), 375 × 667 and 320 × 480, by tap. I haven't tested on a real iPhone; that's for Keegan's phone. Sharp words (Job 10) is built but ships **off** (see below).
