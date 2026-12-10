@@ -49,6 +49,7 @@ Follows the approved `style-v1` mockup: the mirror view on top and the wardrobe 
 **The view:**
 
 - The person stands about 3 times map size in front of a standing mirror, in the same warm room look (bible, Outfits).
+- **Twice as big on tall phones** (Keegan, Dec 10, 2026, from the UX review; mockup `mockups/style-2x-v1.png`): where the stage between the name chip and the tray has room, the person, the mirror and the rug draw at exactly 2× (whole pixels, so the art stays sharp), feet on the same floor line. On Sarah's phone the person is about 290 game pixels tall. Where 2× doesn't fit (375 × 667 and smaller), it stays at 1× as now. Taps on the person still open the piece under the finger.
 - Two arrow buttons spin them a quarter turn at a time: front, side, back, other side. A swipe across the person spins too.
 - `style-v1` draws the front and back. The side views match them in detail: the hair's shape and curls from the side, a nose and chin in profile, and the near arm over the body (Keegan, Nov 29).
 - The name at the top opens a short list of the people in this home, so she can dress someone else without leaving.

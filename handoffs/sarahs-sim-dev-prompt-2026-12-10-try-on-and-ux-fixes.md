@@ -1,10 +1,10 @@
-# Sarah's Sim: Developer prompt, Dec 10, 2026: free try-on and five small UX fixes
+# Sarah's Sim: Developer prompt, Dec 10, 2026: free try-on, a bigger Style screen and five small UX fixes
 
 Written by the Game Designer for Keegan, from the Dec 10 UX review (played on the Dev build at 430 × 932, ratio 3, by tap). Sources: spec 002 part B (Trying on in Life mode, new Dec 10), spec 006 (Coins), spec 011 (tips), spec 014, `style.js`, `ui.js`, `guide.js`, `game.js`. Code read on `main` at dda0d2c. Copy everything below the line into the Developer.
 
 ---
 
-You're the Game Developer on KeeganMcClure/studio. This session is Sarah's Sim (`games/sarahs-sim/`). Six jobs, in order. Job 1 is a rule change Keegan picked on Dec 10; jobs 2 to 6 are small fixes with no design change. All of it merges before the **Dec 19** feature freeze so the Dec 20 to 22 phone test covers it.
+You're the Game Developer on KeeganMcClure/studio. This session is Sarah's Sim (`games/sarahs-sim/`). Seven jobs, in order. Jobs 1 and 7 are changes Keegan picked on Dec 10; jobs 2 to 6 are small fixes with no design change. All of it merges before the **Dec 19** feature freeze so the Dec 20 to 22 phone test covers it.
 
 Read first: spec 002 part B, **Trying on in Life mode**; spec 006, Coins; the top of `changelog.md`. Test at 430 × 932 at ratio 3 first, then 375 × 667 and 320 × 480, by tap only. Never put Keegan in Sarah's pieces, and never make a contact sheet of him in her clothes (Keegan, Dec 7). If a fix would change a bible rule, a spec or an approved picture, stop and ask Keegan: 2 to 4 options, one marked (Recommended) with a one-line reason, plus "Something else".
 
@@ -46,9 +46,20 @@ Measured on her phone (points; Apple's guide is 44 × 44): right-side buttons (f
 
 On the review run the home opened with the room sitting low and about 40% of the screen empty dark above it (Life, 3 PM, top floor). `centerCam` (`game.js` line ~145) aims for the middle between the top bar and the tray, so look at what moves it: `clampCam`'s top limit, a stored `camRec` from an older screen size, or the tray state used. Opening the home, switching floors with 1/2/3 and coming back from Style should put the lit floor in the middle of that space at 1×. Pinch, slide and Find Sarah work as now.
 
+## Job 7: Sarah twice as big on the Style screen (spec 002 part A)
+
+Mockup: `mockups/style-2x-v1.png` (now, 2× front, 2× side, rendered from the real game at 430 × 932). Keegan approved it Dec 10.
+
+- In `SS.drawStyle` (`style.js` line ~1405), when the stage has room, draw the figure at `sc = 2` (whole pixels, `imageSmoothingEnabled` off), feet on the same floor line as now (`fl + 26`). Room means the painted top of the 2× figure (`figRows`) clears the name chip (y 42) with a few pixels to spare and nothing reaches the tray. Otherwise keep today's 1× and the existing step-down for 320 × 480.
+- The mirror and the rug grow with her in `backdrop()`: mirror ellipses at twice their radii (80 × 112 outer, the same four rings and highlight, the three glints 6 × 36), bottom on the wainscot as now; rug 80 × 12 outer. The plant and wainscot stay as they are.
+- The tap on the person already divides by `sc` (`artSlotAt`, `slotAt`), so tap-to-edit should just work: check it on the top, bottom, shoes, hat and hair at 2×, and on the side views.
+- The happy-hop hearts, the ‹ › arrows (keep them beside her middle, clear of her), the camera picture (part E: the camera can stay at 1× or use 2×, your call, say which in the changelog) and the Favorites picture stay right.
+- Code figures (52 × 124, for made people whose pieces have no picture yet) also draw at 2× where they fit, so switching people doesn't jump sizes.
+- Checks: at 430 × 932 the Style figure is drawn at 2× and fits under the name chip at all four turns, for Sarah and Keegan; at 375 × 667 and 320 × 480 it stays as now; a tap on her top opens the top's colors at 2×.
+
 ## When done
 
 - Changelog entry (dated): what was built, anything left, and any change from spec 002 part B under "Changes from the spec".
-- Tick the bible To do line "Free try-on and small UX fixes (Keegan, Dec 10)" with an indented `Done <date>:` line in plain words.
+- Tick the bible To do line "Free try-on, a bigger Style screen and small UX fixes (Keegan, Dec 10)" with an indented `Done <date>:` line in plain words.
 - `npm run check` in `src/` passes; rebuild Dev.
-- Tell Keegan what to test on the phone: try on three pieces in Life and leave both ways; Bigger text on the tray; tap the small buttons with a thumb.
+- Tell Keegan what to test on the phone: Style at 2× from all four sides and tap her clothes; try on three pieces in Life and leave both ways; Bigger text on the tray; tap the small buttons with a thumb.
