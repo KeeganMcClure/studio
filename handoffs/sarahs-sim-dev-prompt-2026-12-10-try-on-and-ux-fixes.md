@@ -1,10 +1,10 @@
-# Sarah's Sim: Developer prompt, Dec 10, 2026: free try-on, a bigger Style screen and five small UX fixes
+# Sarah's Sim: Developer prompt, Dec 10, 2026: free try-on, a bigger Style screen, sharp words and five small UX fixes
 
 Written by the Game Designer for Keegan, from the Dec 10 UX review (played on the Dev build at 430 × 932, ratio 3, by tap). Sources: spec 002 part B (Trying on in Life mode, new Dec 10), spec 006 (Coins), spec 011 (tips), spec 014, `style.js`, `ui.js`, `guide.js`, `game.js`. Code read on `main` at dda0d2c. Copy everything below the line into the Developer.
 
 ---
 
-You're the Game Developer on KeeganMcClure/studio. This session is Sarah's Sim (`games/sarahs-sim/`). Seven jobs, in order. Jobs 1 and 7 are changes Keegan picked on Dec 10; jobs 2 to 6 are small fixes with no design change. All of it merges before the **Dec 19** feature freeze so the Dec 20 to 22 phone test covers it.
+You're the Game Developer on KeeganMcClure/studio. This session is Sarah's Sim (`games/sarahs-sim/`). Eight jobs, in order. Jobs 1, 7 and 8 are changes Keegan picked on Dec 10; jobs 2 to 6 are small fixes with no design change. All of it merges before the **Dec 19** feature freeze so the Dec 20 to 22 phone test covers it.
 
 Read first: spec 002 part B, **Trying on in Life mode**; spec 006, Coins; the top of `changelog.md`. Test at 430 × 932 at ratio 3 first, then 375 × 667 and 320 × 480, by tap only. Never put Keegan in Sarah's pieces, and never make a contact sheet of him in her clothes (Keegan, Dec 7). If a fix would change a bible rule, a spec or an approved picture, stop and ask Keegan: 2 to 4 options, one marked (Recommended) with a one-line reason, plus "Something else".
 
@@ -57,9 +57,25 @@ Mockup: `mockups/style-2x-v1.png` (now, 2× front, 2× side, rendered from the r
 - Code figures (52 × 124, for made people whose pieces have no picture yet) also draw at 2× where they fit, so switching people doesn't jump sizes.
 - Checks: at 430 × 932 the Style figure is drawn at 2× and fits under the name chip at all four turns, for Sarah and Keegan; at 375 × 667 and 320 × 480 it stays as now; a tap on her top opens the top's colors at 2×.
 
+## Job 8: sharp words (spec 014 part F), last, behind a switch
+
+Mockup: `mockups/sharp-text-v1.png`. Keegan picked "try it before Christmas", knowing it's the riskiest job here. Do it **last**, behind one switch, and if it isn't solid by **Dec 19** ship it **off** and say so in the changelog; it comes back in January.
+
+**Why it's blurry:** the screen canvas is 240 game pixels wide and CSS blows it up about 5×. `SS.txt` and `SS.vt` (`kit.js`) draw words into that small canvas at 4 to 12 px, so each letter gets a few real pixels and a grey fringe.
+
+**Suggested way (your call; say what you did):** make the screen canvas `cv` the phone's real size (game size × the whole-number scale K from spec 014 part B, times the device pixel ratio) and draw every frame through `c.setTransform(K, 0, 0, K, 0, 0)` with image smoothing off. Then pictures and `fillRect` land on whole blocks of phone pixels as now, words come out at full sharpness on their own, and layering doesn't change at all, because everything still draws in the same order into one canvas. Watch for:
+
+- Positions that aren't whole game pixels (tab widths like 19.33, `arc` glows, `strokeRect` rings): round them so edges don't land between phone pixels. Arcs and strokes will be smoother than before; that's fine where they're glows, but check they don't look out of place.
+- Everything that reads the canvas size or pixels: tap math, `G.H`, `turnHome`'s snapshot and anything else that copies `cv` (game.js lines ~33, 161, 1049), the camera picture (keep it at game size, or save it sharp: your call), and the checks' blank-screen test.
+- The room drawn on the `world` canvas stays at game size and is drawn in scaled up, as now.
+- Memory and heat: the canvas grows from 240 × 559 to about 1,200 × 2,795 on her phone. Measure frame time and memory before and after, and run the 15-minute heat check from spec 014 on a real iPhone if you can. If either is clearly worse, ship it off.
+- Bigger text keeps working.
+
+**Checks:** a pixel test that a price on a tray card has crisp edges (no in-between colors around the letters) with the switch on; the whole of `npm run check` passes with it on and with it off; the 600 random taps with it on.
+
 ## When done
 
 - Changelog entry (dated): what was built, anything left, and any change from spec 002 part B under "Changes from the spec".
-- Tick the bible To do line "Free try-on, a bigger Style screen and small UX fixes (Keegan, Dec 10)" with an indented `Done <date>:` line in plain words.
+- Tick the bible To do line "Free try-on, a bigger Style screen, sharp words and small UX fixes (Keegan, Dec 10)" (if sharp words ships off, leave it unticked and say so) with an indented `Done <date>:` line in plain words.
 - `npm run check` in `src/` passes; rebuild Dev.
-- Tell Keegan what to test on the phone: Style at 2× from all four sides and tap her clothes; try on three pieces in Life and leave both ways; Bigger text on the tray; tap the small buttons with a thumb.
+- Tell Keegan what to test on the phone: Style at 2× from all four sides and tap her clothes; read the tray prices (sharp words, if it shipped on); try on three pieces in Life and leave both ways; Bigger text on the tray; tap the small buttons with a thumb.

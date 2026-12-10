@@ -83,6 +83,16 @@ Mockup: `mockups/search-v2.png`. Keegan approved it Dec 8 and asked for the butt
   - With Bigger text on, every small label grows (some are only 5 to 6 game pixels tall).
   - Left open on the home screen for 15 minutes, the phone doesn't get warm or drain fast.
 
+## Part F: sharp words (Keegan, Dec 10, 2026)
+
+Mockup: `mockups/sharp-text-v1.png` (the real tray, now and with sharp words). Keegan picked "try it before Christmas" from the Dec 10 UX review.
+
+1. **Why:** most labels use Press Start 2P at 4 to 6 game pixels, below the 8 it was drawn for, so they smear when the game is blown up 5×. On the tray, 180 reads as 150.
+2. **What she sees:** every word in the game (Press Start 2P and VT323) is drawn at the phone's full sharpness, in the same place, size and color as now. Pictures, furniture and people stay whole game pixels, exactly as now. Nothing else on screen changes.
+3. **Layers stay right:** a word is covered by whatever covers it today (a card over the tray, a tip over a label).
+4. **Safe to switch off:** it sits behind one switch. If it isn't solid by the Dec 19 freeze (checks, the 600 random taps, and the phone test for heat in Checks), it ships off and comes back in January. *Claude default.*
+5. Bigger text still works on top of it.
+
 ## Later (January, not before Christmas)
 
 - **Thumb reach:** move the floor, walls, turn and menu buttons from the top right down near the tray, where a thumb reaches them one-handed on her big phone. Needs its own mockup first.
