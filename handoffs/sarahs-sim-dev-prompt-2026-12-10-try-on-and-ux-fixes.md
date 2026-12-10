@@ -74,7 +74,7 @@ Mockup: `mockups/tray-cards-v1.png` (now and roomier, rendered from the real gam
 
 ## Job 9: a sky that follows the clock (spec 001 part B, The sky)
 
-Mockup: `mockups/sky-v1.png` (3 PM, 6 PM, 11 PM, rendered from the real game with only the backdrop swapped). Keegan approved it Dec 10.
+Mockups: `mockups/sky-v1.png` (the sky colors) and `mockups/sky-v3.png` (the sky with ground, streets and rowhouses, which is what to build). Keegan approved both Dec 10.
 
 - `drawHome` (`game.js` line ~870) fills the backdrop with a radial gradient `#3a2633` to `#22171f` at every hour. Pick the sky from the real clock (`SS.now()`, so `?date=` and the checks' clock work): day, dusk/dawn or night with the stops in the spec, as a top-to-bottom gradient over the whole screen height. Blend between skies over about 30 minutes.
 - Keep the night exactly as today, including the soft radial glow.
@@ -82,7 +82,21 @@ Mockup: `mockups/sky-v1.png` (3 PM, 6 PM, 11 PM, rendered from the real game wit
 - The hint line under the room ("TAP THE FLOOR TO WALK ...") and any other words drawn straight on the backdrop: tray ink on a light sky, light as now on the night sky.
 - The yard: if it fills the same night backdrop, give it the same sky; the street keeps its own look. Say what you did in the changelog.
 - The page edges outside the canvas and the status bar color stay the night color (spec 014 part D3).
-- Checks: at 3 PM the backdrop's top row is light blue, at 6 PM violet, at 11 PM today's color; the hint line's letters contrast with the sky behind them at all three.
+- **Ground, streets and rowhouses (spec 001 part B, The neighborhood around the home; mockup `mockups/sky-v3.png`, approved Dec 10, replaces sky-v1):** draw them behind the home through the same projection as the room (`SS.I.p` + `SS.OFF` + the camera's `toView`), so they sit on the lot's plane and pan, zoom and turn with it. The mockup drew them onto one backdrop canvas each frame in place of the radial gradient; a cached layer per camera state is better for speed (your call). Order back to front: sky, far towers on the ground's far edges, snow ground with faint lines every 4 tiles, the two back streets with curbs, the rowhouse rows (back-right row faces +y, back-left row faces +x; draw far to near), the corner lamp. The mockup's drawing code is in `games/sarahs-sim/mockups/sky-v3-backdrop.js` if useful.
+- **Snow on the lawn:** in winter the lot's green grass draws in the snow colors (tufts in the line color). Painted ground and yard pieces stay as they are.
+- Checks: at 3 PM the backdrop's top row is light blue, at 6 PM violet, at 11 PM today's color; the ground's near corner lines up with the lot's corner at every zoom and turn; no green lawn pixels in December; the hint line's letters contrast with the sky behind them at all three.
+
+## Job 11: memory book, found first, then a hint (spec 007 part B)
+
+Mockup: `mockups/book-hint-v1.png` (left: today on day one, two pages of empty "???" frames; right: what to build). Keegan approved it Dec 10. Do it before Job 10.
+
+- `book.js` chapter pages (`chapterPage`, the `dotted()` frames): show only found moments, in the order she found them, two to a page as now. Drop the dotted frames and "???" captions.
+- After the last found moment, draw one NEXT TO FIND card as in the mockup: dotted paper card, small heart, "NEXT TO FIND", the moment's hint in handwriting ink, a thin rule, then "N more <chapter> moments to find" in soft ink. If it doesn't fit under the last moment, it goes on its own page.
+- Pick the first moment in table order that isn't found and can happen now (skip out-of-season holidays, visitors not met yet and the like).
+- Add a `hint` field to each moment row and draft the hints yourself from each trigger: one or two short, warm sentences that point the way without naming the exact spot or step. List them all in the changelog so Keegan can read them.
+- A full chapter has no card. The Notes tab never gets a card or a hint.
+- The page count counts only real pages. The reward ribbon and "Next at 3: ..." line stay as now.
+- Checks: a new save's Cats chapter has one page with the card and no "???"; after one cat moment, page 1 shows it and then the card with "9 more"; a full chapter has no card; Notes shows no card; Bigger text and 375 × 667 don't cut off the card's text.
 
 ## Job 10: sharp words (spec 014 part F), last, behind a switch
 
@@ -103,6 +117,6 @@ Mockup: `mockups/sharp-text-v1.png`. Keegan picked "try it before Christmas", kn
 ## When done
 
 - Changelog entry (dated): what was built, anything left, and any change from spec 002 part B under "Changes from the spec".
-- Tick the bible To do line "Free try-on, a bigger Style screen, sharp words and small UX fixes (Keegan, Dec 10)" (if sharp words ships off, leave it unticked and say so) with an indented `Done <date>:` line in plain words.
+- Tick the bible To do lines "Free try-on, a bigger Style screen, ... small UX fixes (Keegan, Dec 10)" and "Memory book: found first, then a hint" (if sharp words ships off, leave it unticked and say so) with an indented `Done <date>:` line in plain words.
 - `npm run check` in `src/` passes; rebuild Dev.
-- Tell Keegan what to test on the phone: Style at 2× from all four sides and tap her clothes; browse the furniture tray (12 cards) and read the prices; try on three pieces in Life and leave both ways; Bigger text on the tray; tap the small buttons with a thumb.
+- Tell Keegan what to test on the phone: Style at 2× from all four sides and tap her clothes; browse the furniture tray (12 cards) and read the prices; try on three pieces in Life and leave both ways; Bigger text on the tray; tap the small buttons with a thumb; open the memory book's Cats chapter on a fresh save and after a cat moment.

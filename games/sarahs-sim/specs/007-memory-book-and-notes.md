@@ -97,7 +97,14 @@ Moments about the two of them, or about one person, show a **portrait** instead 
 
 The book opens from the Start menu, or by tapping a bookshelf and choosing Memory book. It's drawn as a cloth-bound scrapbook with cream pages and seven colored tabs down the side, one per chapter, plus tabs for Notes and Photos.
 
-- **A chapter spread:** two moments per page. Each moment is a snapshot taped on with a soft shadow, the caption under it, and the date in handwriting. A moment not reached yet shows a faint dotted frame with its caption, so she can see what's left. *Claude default:* the caption of a moment not reached yet shows as "???", except in the Home and Garden chapters, where knowing helps her aim for it.
+- **A chapter spread:** two moments per page. Each moment is a snapshot taped on with a soft shadow, the caption under it, and the date in handwriting.
+- **Found first, then a hint (Keegan, Dec 10, 2026; mockup `mockups/book-hint-v1.png`, right side):** a chapter shows only the moments she has found, in the order she found them. Moments not reached yet get no dotted frames and no "???" pages. After the last found moment comes one **NEXT TO FIND** card: a dotted paper card with a small heart, the title NEXT TO FIND, one or two lines of gentle hint for one moment not found yet, a thin rule, then "N more <chapter> moments to find" in soft ink (for example "8 more cat moments to find").
+  - **Which moment:** the first moment in the table's order that isn't found and can happen now. Skip moments that can't happen yet, such as a holiday out of season or a visitor who hasn't come.
+  - **The hint:** each moment row gets a `hint` line, one or two short sentences that point toward the moment without naming the exact spot or step, in the book's warm voice ("Louie loves a new piece. Try one where he naps."). *Claude default:* the Developer drafts the hints from each moment's trigger, and Keegan reads them on the phone.
+  - **Day one:** a chapter with nothing found opens to just the NEXT TO FIND card on its first page, under the reward ribbon.
+  - **A full chapter:** no card. A finished chapter just ends with its last moment.
+  - **Never for notes:** the Notes tab never gets a card or a hint, because notes stay a surprise (bible, Play → Keegan's notes; spec 011).
+  - The page count at the bottom counts only pages with found moments plus the card's page.
 - **The reward ribbon:** a strip at the top of each chapter's first page shows the three reward steps (3, 6 and 10) with their pieces drawn small. Reached steps are ticked and say "In your catalog". In Sandbox, the strip says the pieces are already in her catalog.
 - **Notes tab:** every note she's found, in the order she found them. Each is a small folded paper with its date, and it opens full size when tapped (as the Note found screen).
 - **Photos tab:** her camera photos (bible, Keeping designs). She can add any photo to a chapter's pages as an extra, which doesn't count toward finishing the chapter, or take it off again.
@@ -108,7 +115,7 @@ The book opens from the Start menu, or by tapping a bookshelf and choosing Memor
 
 - All seven chapters, the Notes tab and the Photos tab open.
 - Pages turn by swipe, by the corner arrows and by the D-pad.
-- Moments not reached show as dotted frames.
+- A chapter shows its found moments, then one NEXT TO FIND card with a hint and the count left; no card in a full chapter or in Notes.
 - The reward ribbon shows the right steps in Life and in Sandbox.
 - Everything fits at 375 × 667 and 320 × 480 with no text cut off.
 
@@ -183,7 +190,7 @@ Note texts are Keegan's private words to Sarah, so they never go in this public 
 ## Claude defaults to confirm
 
 - What counts as a "finished" room, and "redone" means at least 3 pieces changed.
-- Moments not reached show "???", except in Home and Garden.
+- The Developer drafts each moment's hint line from its trigger (Keegan reads them on the phone).
 - The snapshot is saved as a recipe and redrawn when the page opens.
 - The portrait backdrop's zoom (about 2.2 times), blur (about 2 px) and warm wash.
 - One first-month note every 3 days.
