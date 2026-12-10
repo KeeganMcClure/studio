@@ -286,7 +286,7 @@
     txt('TIPS', sx - 6, y + h - 13, sel ? P.rose : P.ink, 6, 'right');
     R(sx, sy, 30, 11, on2 ? P.rose : P.trayEdge); if (on2) { R(sx, sy, 30, 1, P.roseHi); R(sx, sy + 10, 30, 1, P.roseSh); }
     if (sel) { c.strokeStyle = P.rose; c.strokeRect(sx - 1.5, sy - 1.5, 33, 14); }
-    txt(on2 ? 'ON' : 'OFF', sx + 15, sy + 3, on2 ? '#fff' : P.ink, 5, 'center');
+    txt(on2 ? 'ON' : 'OFF', sx + 15, sy + 3, on2 ? '#fff' : P.ink, 5, 'center', 26);
     SS.hit(G, sx - 40, sy - 4, 74, 18, function () { m.cur = n + T.length; toggleTips(G); }, { guideTips: true });
   }
   function toggleTips(G) {
@@ -401,21 +401,50 @@
 
   // ---------- first-time tips (part D) ----------
   var TIPS = {
-    home: ['THE HOME', 'around', 'tray', 'Drag furniture from the tray into the room. The menu button opens the menu, with a Guide.'],
+    home: ['THE HOME', 'around', 'tray', 'Drag furniture from the tray into the room. The menu button opens the menu, with a Guide.', ['menu', 'hint']],
     catalog: ['THE CATALOG', 'decor', 'card', 'Drag a card into the room to place it. Tap it after to turn it or change its colors.'],
-    piece: ['A PIECE', 'decor', 'piece', 'Move it or put it away. Swatches and PAINT change its colors.'],
-    style: ['STYLE', 'style', 'style', 'Tap a piece to try it on. The arrows spin her round.'],
+    piece: ['A PIECE', 'decor', 'piece', 'Move it or put it away. Swatches and PAINT change its colors.', ['paint']],
+    style: ['STYLE', 'style', 'style', 'Tap a piece to try it on. The arrows spin her round.', ['style2']],
     creator: ['THE CREATOR', 'people', 'random', 'Pick each part from the tabs, or tap Random for a surprise.'],
     build: ['BUILD', 'build', 'tool:room', 'Drag a box to make a room. Then pick DOOR or WINDOW and tap a wall.'],
     yard: ['THE YARD', 'yard', 'tab:ybeds', 'Lay out beds, then plant seeds. In Life they grow over real days.'],
     lifebar: ['LIFE', 'life', 'coins', 'Life runs on your real clock. Gigs and chores earn coins.'],
     bubble: ['THINGS TO DO', 'life', 'bubble', 'Pick something to do. It fills their ENERGY, HUNGER and FUN.'],
     street: ['THE STREET', 'street', 'strip', 'Tap a home to walk there.'],
-    book: ['MEMORY BOOK', 'book', 'booktab', 'Moments fill in as you play, each with its date.'],
+    book: ['MEMORY BOOK', 'book', 'booktab', 'Moments fill in as you play, each with its date.', ['ribbon']],
     fav: ['FAVORITES', 'fav', 'saveroom', 'Save a whole room to use again in any home.'],
     board: ['CHALLENGES', 'chall', 'card0', 'Pick a client\'s card. There\'s no timer and no way to fail.']
   };
   SS.GUIDE_TIPS = TIPS;
+  // [4]: the other things a tip's words name (or that sit right by its target, like the home's hint line): the card never
+  // covers them (Dec 10 Job 4). Drawing code marks spots that aren't buttons with SS.tipAvoid
+  SS.tipAvoid = function (G, name, x, y, w, h) { (G.tipAvoid || (G.tipAvoid = [])).push({ tip: name, x: x, y: y, w: w, h: h }); };
+  function keepClear(G, key, tg) {
+    var names = TIPS[key][4] || [], out = [tg];
+    (G.hits || []).concat(G.tipAvoid || []).forEach(function (h) { if (names.indexOf(h.tip) >= 0) out.push(h); });
+    return out;
+  }
+  // where the card goes: above its target if it fits there and covers nothing it must keep clear, else below, else the spot with
+  // the fewest buttons under it, nearest the target (Dec 10 Job 4: the old way slid a card that didn't fit below back up over
+  // the very arrows, hint line or reward strip its words were about)
+  SS.tipKeepClear = keepClear;
+  SS.tipPlace = function (G, key, tg, h, H) {
+    // its 7 px pointer counts as part of the card beside anything but its target (pad)
+    var clear = keepClear(G, key, tg), x = 8, w = 224;
+    var hitsAt = function (y) { var n = 0; for (var i = 0; i < clear.length; i++) { var r = clear[i], pad = i ? 8 : 0; if (x < r.x + r.w + 1 && r.x - 1 < x + w && y - pad < r.y + r.h + 1 && r.y - 1 < y + h + pad) return -1; } (G.hits || []).forEach(function (q) { if (q.block || q.tipCard || q.w >= 200 && q.h >= 100) return; if (x < q.x + q.w && q.x < x + w && y < q.y + q.h && q.y < y + h) n++; }); return n; };
+    var ok = function (y) { return y >= 2 && y + h <= H - 2 && hitsAt(y) >= 0; };
+    var up = tg.y - h - 12, down = tg.y + tg.h + 12;
+    if (ok(up)) return { y: up, above: true };
+    if (ok(down)) return { y: down, above: false };
+    var best = null, bn = 1e9, bd = 1e9;
+    for (var y = 2; y + h <= H - 2; y++) {
+      var n = hitsAt(y); if (n < 0) continue;
+      var d = y + h <= tg.y ? tg.y - (y + h) : y - (tg.y + tg.h);
+      if (n < bn || n === bn && d < bd) { best = y; bn = n; bd = d; }
+    }
+    if (best === null) return { y: Math.max(2, Math.min(H - h - 2, up >= 2 ? up : down)), above: up >= 2 };   // nothing clears all: the old way
+    return { y: best, above: best + h <= tg.y + tg.h / 2 };
+  };
   // the screen she's on now, as a tip key, or null when no tip may show (spec 011, part D, Never)
   function screenKey(G) {
     if (G.screen !== 'home' || !G.W || G.confirm || G.camera || G.knock || G.hold || G.favUse || G.copy || G.group || G.sleeping || G.turnAnim || G.slideBack || G.toastT || G.pop) return null;
@@ -474,7 +503,8 @@
     c.strokeStyle = 'rgba(255,255,255,' + (.6 + pulse * .4).toFixed(2) + ')'; c.lineWidth = 2; c.strokeRect(tg.x - 1, tg.y - 1, tg.w + 2, tg.h + 2);
     c.strokeStyle = 'rgba(228,111,139,' + (.5 + pulse * .5).toFixed(2) + ')'; c.lineWidth = 1; c.strokeRect(tg.x - 3.5, tg.y - 3.5, tg.w + 7, tg.h + 7);
     var w = 224, lines = SS.wrap(info[3], w - 18), lh = SS.lh(10), h = 22 + lines.length * lh + 22, x = 8;
-    var above = tg.y - h - 12 >= 2, y = above ? tg.y - h - 12 : Math.min(H - h - 2, tg.y + tg.h + 12);
+    var at = SS.tipPlace(G, tp.key, tg, h, H), above = at.above, y = at.y;
+    G.tipAt = { x: x, y: y, w: w, h: h, above: above };   // for the checks
     SS.frame(x, y, w, h);
     SS.heart(x + 8, y + 7, P.rose); txt('TIP', x + 19, y + 7, P.ink, 7); txt(info[0], x + w - 8, y + 8, P.soft, 5, 'right');
     lines.forEach(function (l, j) { SS.vt(l, x + 9, y + 18 + j * lh, P.ink, 12); });

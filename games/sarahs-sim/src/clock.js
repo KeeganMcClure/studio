@@ -25,7 +25,10 @@
   SS.season = season;
   SS.look = function (d, mode) {
     var snow = season(d) === 'winter', december = d.getMonth() === 11;
-    if (mode !== 'life') return { tint: null, sky: ['#7f9fcf', '#d6e4f3'], glow: .55, dark: 0, stars: false, snow: snow, december: december, name: 'day' };
+    // in winter the lot's grass shows as snow, in the ground's colors by the sky (spec 001 part B; Dec 10 Job 9): rounded to
+    // the nearest of the three skies, so the scene's cache doesn't redraw every minute of a blend
+    var snowGround = null; if (snow && SS.skyWeights) { var sw = SS.skyWeights(d), sk = sw.day >= sw.dusk && sw.day >= sw.night ? 'day' : sw.dusk >= sw.night ? 'dusk' : 'night'; snowGround = [SS.SKY_PAL[sk].snow, SS.SKY_PAL[sk].snowSh]; }
+    if (mode !== 'life') return { tint: null, sky: ['#7f9fcf', '#d6e4f3'], glow: .55, dark: 0, stars: false, snow: snow, snowGround: snowGround, december: december, name: 'day' };
     var m = d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60;
     for (var i = 0; i < K.length - 1; i++) if (m >= K[i][0] && m <= K[i + 1][0]) break;
     var a = K[i], b = K[i + 1], k = (m - a[0]) / Math.max(1, b[0] - a[0]);
@@ -33,7 +36,7 @@
     var A = a[1], B = b[1], h = d.getHours(), mul = mixHex(A.mul, B.mul, k);
     return { tint: mul === '#ffffff' ? null : mul,
       sky: [mixHex(A.sky[0], B.sky[0], k), mixHex(A.sky[1], B.sky[1], k)], glow: A.glow + (B.glow - A.glow) * k, dark: A.dark + (B.dark - A.dark) * k,
-      stars: (A.stars + (B.stars - A.stars) * k) > .5, snow: snow, december: december, fireworks: d.getMonth() === 6 && d.getDate() === 4,
+      stars: (A.stars + (B.stars - A.stars) * k) > .5, snow: snow, snowGround: snowGround, december: december, fireworks: d.getMonth() === 6 && d.getDate() === 4,
       name: h >= 6 && h < 11 ? 'morning' : h >= 11 && h < 17 ? 'daytime' : h >= 17 && h < 22 ? 'evening' : 'late night' };
   };
   var DAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'], MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];

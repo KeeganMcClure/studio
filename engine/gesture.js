@@ -12,6 +12,8 @@
 //     cancel()             a drag stopped by a second finger or a cancelled touch
 //     wheel(g)             mouse wheel or trackpad on a computer: the same g as pinch
 //   })
+//     space()              optional: the game's own size {w, h} when the canvas holds more pixels than game pixels (Sarah's
+//                          Sim's sharp words, spec 014 part F): points are then in game pixels
 // attach returns {dragging(), busy()}: whether a drag, or any gesture, is under way.
 (function () {
   var SLOP = 4;   // canvas px a finger may wander and still count as a tap
@@ -20,7 +22,8 @@
     var pts = {}, mode = null, start = null, last = null, pinchLast = null;
     function local(e) {
       var r = cv.getBoundingClientRect();
-      return { x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height };
+      var sz = o.space ? o.space() : { w: cv.width, h: cv.height };
+      return { x: (e.clientX - r.left) * sz.w / r.width, y: (e.clientY - r.top) * sz.h / r.height };
     }
     function two() { var k = Object.keys(pts); return k.length >= 2 ? [pts[k[0]], pts[k[1]]] : null; }
     function pinchState(t) { return { d: Math.hypot(t[0].x - t[1].x, t[0].y - t[1].y) || 1, mx: (t[0].x + t[1].x) / 2, my: (t[0].y + t[1].y) / 2 }; }

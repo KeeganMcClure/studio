@@ -8,7 +8,14 @@
   function hit(G, x, y, w, h, fn, o) { var e = { x: x, y: y, w: w, h: h, fn: fn }; if (o) for (var k in o) e[k] = o[k]; G.hits.push(e); return e; }
   SS.hit = hit;
   function trayBase(W, y, h) { R(0, y - 2, W, 2, 'rgba(59,36,48,.25)'); R(0, y, W, h, P.tray); R(0, y, W, 1, '#fffaf3'); }
-  SS.TRAY_H = { closed: 22, catalog: 110, piece: 88, paint: 128 };
+  SS.TRAY_H = { closed: 22, piece: 88, paint: 128 };
+  // Roomier cards (spec 001 part C; mockups/tray-cards-v1; Dec 10 Job 8): where three rows fit and the room keeps about 280 game
+  // px of view (Sarah's phone), the catalog is 175 tall with 3 rows of 4 cards 55 x 39, 12 a page. Shorter screens keep 2 rows, 110
+  SS.ROOMY = false;
+  SS.setRoomy = function (H) { SS.ROOMY = H - 22 - 175 >= 280; };
+  Object.defineProperty(SS.TRAY_H, 'catalog', { get: function () { return SS.ROOMY ? 175 : 110; }, enumerable: true });
+  SS.CARD_H = function () { return SS.ROOMY ? 39 : 27; };
+  SS.catalogPer = function (tab) { var wide = tab === 'yseeds' || tab === 'ypots'; return (wide ? 3 : 4) * (SS.ROOMY ? 3 : 2); };
 
   // ---------- top bar ----------
   SS.drawTopBar = function (G, W) {
@@ -44,12 +51,24 @@
 
   // ---------- the view controls ----------
   SS.drawViewControls = function (G, W, top, bottom) {
+    var n0 = G.hits.length; viewControls(G, W, top, bottom);
+    // bigger touch areas (Dec 10 Job 5): the column's buttons are 20 wide and 14 to 22 tall as drawn; their tap areas reach
+    // to the screen's right edge and 10 px into the room, and split the gaps between them, so each is 30 wide and as tall as
+    // its neighbors allow. The drawing doesn't change
+    var col = G.hits.slice(n0).filter(function (h) { return h.x >= W - 26 && h.w <= 22; }).sort(function (a, b) { return a.y - b.y; });
+    col.forEach(function (h, i) {
+      h.x = W - 30; h.w = 30;
+      var nx = col[i + 1]; if (nx) { var g = nx.y - (h.y + h.h); if (g > 0) { h.h += Math.floor(g / 2); nx.y -= Math.ceil(g / 2); nx.h += Math.ceil(g / 2); } }
+    });
+    if (col.length) { col[0].y -= 2; col[0].h += 2; var last = col[col.length - 1]; last.h = Math.max(last.h + 3, 26); }   // the menu button reaches 26 down into the open room
+  };
+  function viewControls(G, W, top, bottom) {
     var c = G.c, x = W - 24, y = top, room = bottom - top, small = room < 150;
     var fh = small ? 12 : 14;
     R(x, y, 20, fh * 3 + 4, 'rgba(255,246,234,.95)'); R(x, y + fh * 3 + 3, 20, 1, P.trayEdge);
     [3, 2, 1].forEach(function (f, k) {
       var on = f === G.floor + 1, by = y + 2 + k * fh;
-      R(x + 2, by, 16, fh - 2, on ? P.rose : P.cell); txt(String(f), x + 10, by + (fh - 8) / 2 + 1, on ? '#fff' : P.ink, 7, 'center');
+      R(x + 2, by, 16, fh - 2, on ? P.rose : P.cell); txt(String(f), x + 10, by + (fh - 8) / 2 + 1, on ? '#fff' : P.ink, 7, 'center', 18);
       hit(G, x, by - 1, 20, fh, function () { G.setFloor(f - 1); });
     });
     y += fh * 3 + 8;
@@ -57,7 +76,7 @@
     var wh = small ? 18 : 22; R(x, y, 20, wh, 'rgba(255,246,234,.95)'); R(x, y + wh - 1, 20, 1, P.trayEdge);
     var hh = G.walls === 'up' ? 10 : G.walls === 'cut' ? 6 : 2, base = y + wh - 8;
     R(x + 4, base - hh, 3, hh, P.ink); R(x + 8, base - hh + 2, 8, Math.max(1, hh - 2), P.soft); R(x + 3, base, 14, 1, P.ink);
-    txt(G.walls === 'up' ? 'UP' : G.walls === 'cut' ? 'CUT' : 'DOWN', x + 10, base + 2, P.ink, 4, 'center');
+    txt(G.walls === 'up' ? 'UP' : G.walls === 'cut' ? 'CUT' : 'DOWN', x + 10, base + 2, P.ink, 4, 'center', 18);
     hit(G, x, y, 20, wh, function () { G.cycleWalls(); });
     y += wh + 4;
     // the turn button: the whole home a quarter turn clockwise (bible, Building, Turning the home), a curved arrow
@@ -66,18 +85,19 @@
     c.strokeStyle = P.ink; c.lineWidth = 1.5; c.beginPath(); c.arc(cx, cy, 5, Math.PI * .95, Math.PI * 2.25); c.stroke(); c.lineWidth = 1;
     var ax = cx + Math.cos(Math.PI * 2.25) * 5, ay = cy + Math.sin(Math.PI * 2.25) * 5;
     c.fillStyle = P.ink; c.beginPath(); c.moveTo(ax + 3, ay - 3); c.lineTo(ax + 1, ay + 3); c.lineTo(ax - 4, ay); c.closePath(); c.fill();
-    if (!small) txt('TURN', x + 10, y + wh - 7, P.ink, 4, 'center');
+    if (!small) txt('TURN', x + 10, y + wh - 7, P.ink, 4, 'center', 18);
     hit(G, x, y, 20, wh, function () { G.turnHome(); });
     G.turnBtn = { x: x, y: y, w: 20, h: wh };
     y += wh + 4;
-    // undo, the last 10 changes in this home (spec 001, part C, Claude default)
+    // undo, the last 10 changes in this home (spec 001, part C, Claude default). With nothing to undo the button keeps its card
+    // color and only the arrow dims to P.soft, like the page arrows with no next page (Dec 10 Job 3: at 55% they read as blank boxes)
     var can = G.undo.length > 0;
-    R(x, y, 20, 16, can ? 'rgba(255,246,234,.95)' : 'rgba(255,246,234,.55)'); R(x, y + 15, 20, 1, P.trayEdge); SS.ICONS.undo(x + 4, y + 2, can ? P.ink : P.soft);
+    R(x, y, 20, 16, 'rgba(255,246,234,.95)'); R(x, y + 15, 20, 1, P.trayEdge); SS.ICONS.undo(x + 4, y + 2, can ? P.ink : P.soft);
     hit(G, x, y, 20, 16, function () { G.doUndo(); });
     y += 18;
     // redo, beside undo (spec 001, part G): the undo arrow turned the other way
     var can2 = G.redo && G.redo.length > 0;
-    R(x, y, 20, 16, can2 ? 'rgba(255,246,234,.95)' : 'rgba(255,246,234,.55)'); R(x, y + 15, 20, 1, P.trayEdge);
+    R(x, y, 20, 16, 'rgba(255,246,234,.95)'); R(x, y + 15, 20, 1, P.trayEdge);
     c.save(); c.translate(x + 20, y); c.scale(-1, 1); SS.ICONS.undo(4, 2, can2 ? P.ink : P.soft); c.restore();
     hit(G, x, y, 20, 16, function () { G.doRedo(); });
     y += 18;
@@ -85,7 +105,7 @@
     if (!G.build.on && !(G.mode === 'life' && G.trayState() === 'closed' && !G.gig && !G.away)) {
       var gon = !!G.group; R(x, y, 20, 16, gon ? P.rose : 'rgba(255,246,234,.95)'); R(x, y + 15, 20, 1, P.trayEdge);
       c.strokeStyle = gon ? '#fff' : P.ink; c.setLineDash([2, 1]); c.strokeRect(x + 3.5, y + 2.5, 13, 9); c.setLineDash([]); R(x + 6, y + 6, 3, 3, gon ? '#fff' : P.ink); R(x + 11, y + 5, 3, 4, gon ? '#fff' : P.ink);
-      if (!small) txt('GROUP', x + 10, y + 12, gon ? '#fff' : P.ink, 3, 'center');
+      if (!small) txt('GROUP', x + 10, y + 12, gon ? '#fff' : P.ink, 3, 'center', 18);
       hit(G, x, y, 20, 16, function () { if (G.group) G.group = null; else SS.groupStart(G); });
       y += 18;
     }
@@ -93,7 +113,7 @@
     if (!G.build.on && !G.yard && !G.gig && G.W && SS.yardTiles(G.W).length) {
       R(x, y, 20, 16, 'rgba(255,246,234,.95)'); R(x, y + 15, 20, 1, P.trayEdge);
       R(x + 9, y + 8, 2, 5, '#8e5a37'); c.fillStyle = '#5f9a54'; c.beginPath(); c.arc(x + 10, y + 6, 4, 0, 7); c.fill(); R(x + 8, y + 4, 2, 1, '#8fd08c');
-      if (!small) txt('YARD', x + 10, y + 12, P.ink, 3, 'center');
+      if (!small) txt('YARD', x + 10, y + 12, P.ink, 3, 'center', 18);
       hit(G, x, y, 20, 16, function () { SS.enterYard(G); });
       y += 18;
     }
@@ -101,8 +121,8 @@
     // the menu button in the corner (the Start menu, spec 001, part A)
     R(x, y, 20, 16, 'rgba(255,246,234,.95)'); R(x, y + 15, 20, 1, P.trayEdge); SS.ICONS.menu(x + 4, y + 2, P.ink);
     if (SS.anyNew(G)) SS.newDot(x + 16, y - 1);   // something new to see in the menu
-    hit(G, x, y, 20, 16, function () { G.openMenu(); });
-  };
+    hit(G, x, y, 20, 16, function () { G.openMenu(); }, { tip: 'menu' });
+  }
 
   // ---------- tray ----------
   function modeTabs(G, y, right, clear) {
@@ -113,7 +133,7 @@
     ['HOME', 'STYLE', G.yard ? 'YARD' : 'BUILD'].forEach(function (s, i) {   // in the yard, the third tab is the Yard (mockups/yard-v1)
       var tx = 6 + i * 52, on = G.build.on || G.yard ? i === 2 : i === 0;
       R(tx, y + 4, 48, 12, on ? P.rose : P.trayEdge); if (on) R(tx, y + 4, 48, 1, P.roseHi);
-      txt(s, tx + 24, y + 6, on ? '#fff' : P.ink, 8, 'center');
+      txt(s, tx + 24, y + 6, on ? '#fff' : P.ink, 8, 'center', 44);   // kept inside its 48 px chip in Bigger text (Dec 10 Job 2)
       hit(G, tx, y + 2, 48, 16, function () {
         // STYLE opens Style for Sarah, as the Guide's Style step does (bug round Job 3, Dec 8). In the yard the yard stays
         // under it, so closing Style comes back to her place there
@@ -156,23 +176,28 @@
     c.imageSmoothingEnabled = false;
   }
   // one catalog card (the tray's, and search's results: spec 014, part E): its picture, color dots, tags, and a tap or drag takes it
-  SS.drawCatalogCard = function (G, it, sx, sy, cw, focused) {
-    var c = G.c;
-    R(sx, sy, cw, 27, focused ? P.blush : P.cell); R(sx, sy + 26, cw, 1, P.trayEdge);
-    if (it.ground) { SS.drawGroundCard(G, it, sx, sy); if (focused) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx + 1, sy + 1, 53, 25); c.lineWidth = 1; } hit(G, sx, sy, 55, 27, function () { SS.pickGround(G, it.ground); }); return; }   // ground for the yard (yard.js)
-    if (it.def.plant) { var ptag = !it.away && SS.cardTag(G, it); SS.drawPlantCard(G, it, sx, sy, ptag && ptag.coin ? ptag : null); } else   // a seed packet or a pot (plants.js)
-    drawThumb(c, it.id, sx + 3, sy + 3, 28, 21, it.sw, it.colors, it.pats);
+  // ch: the card's height, 27 or the roomier 39 (Dec 10 Job 8): there the picture box is 49 x 27 on top, and one line under it holds
+  // the price on the left and up to four 5 x 5 color dots on the right, so a picture never covers the price
+  SS.drawCatalogCard = function (G, it, sx, sy, cw, focused, ch) {
+    var c = G.c, H2 = ch || 27, big = H2 >= 39, oy = Math.round((H2 - 27) / 2);
+    R(sx, sy, cw, H2, focused ? P.blush : P.cell); R(sx, sy + H2 - 1, cw, 1, P.trayEdge);
+    if (it.ground) { SS.drawGroundCard(G, it, sx, sy, H2); if (focused) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx + 1, sy + 1, 53, H2 - 2); c.lineWidth = 1; } hit(G, sx, sy, 55, H2, function () { SS.pickGround(G, it.ground); }); return; }   // ground for the yard (yard.js)
+    if (it.def.plant) { var ptag = !it.away && SS.cardTag(G, it); SS.drawPlantCard(G, it, sx, sy + oy, ptag && ptag.coin ? ptag : null); } else   // a seed packet or a pot (plants.js)
+    if (big) drawThumb(c, it.id, sx + Math.round((cw - 49) / 2), sy + 2, 49, 27, it.sw, it.colors, it.pats);
+    else drawThumb(c, it.id, sx + 3, sy + 3, 28, 21, it.sw, it.colors, it.pats);
     if (it.def.reward) SS.rewardRibbon(c, sx + 2, sy + 1);   // a memory book reward (spec 007, part D)
     if (SS.isNew(G, it.id)) { SS.newDot(sx + 48, sy + 2); SS.seeNew(G, it.id); }   // the New things dot
     // small dots for its color choices (bible, Decorating, Catalog tabs); a piece in pictures shows its picture's real colors (Job 8)
-    if (it.def.parts.length) it.def.swatches.slice(0, 4).forEach(function (s, k) { var base = (SS.artPieceDot && SS.artPieceDot(it.def, k)) || s[it.def.parts[0] ? it.def.parts[0][0] : 'x'] || '#c88d5a'; R(sx + 34 + (k % 2) * 9, sy + 5 + Math.floor(k / 2) * 9, 7, 7, '#3b2430'); R(sx + 35 + (k % 2) * 9, sy + 6 + Math.floor(k / 2) * 9, 5, 5, base); });
+    if (big && !it.def.plant && it.def.parts.length) { var nd = Math.min(4, it.def.swatches.length); it.def.swatches.slice(0, 4).forEach(function (s, k) { var base = (SS.artPieceDot && SS.artPieceDot(it.def, k)) || s[it.def.parts[0] ? it.def.parts[0][0] : 'x'] || '#c88d5a', dx = sx + cw - 3 - (nd - k) * 6 + 1; R(dx, sy + 31, 5, 5, '#3b2430'); R(dx + 1, sy + 32, 3, 3, base); }); }
+    else if (it.def.parts.length) it.def.swatches.slice(0, 4).forEach(function (s, k) { var base = (SS.artPieceDot && SS.artPieceDot(it.def, k)) || s[it.def.parts[0] ? it.def.parts[0][0] : 'x'] || '#c88d5a'; R(sx + 34 + (k % 2) * 9, sy + 5 + Math.floor(k / 2) * 9, 7, 7, '#3b2430'); R(sx + 35 + (k % 2) * 9, sy + 6 + Math.floor(k / 2) * 9, 5, 5, base); });
     if (it.season) { R(sx + 1, sy + 1, 38, 7, P.rose); txt(it.season, sx + 20, sy + 2, '#fff', 4, 'center'); }
-    if (it.away) { R(sx, sy, cw, 27, 'rgba(251,238,221,.7)'); R(sx + 1, sy + 9, cw - 2, 9, P.trayEdge); txt('BACK IN', sx + cw / 2, sy + 10, P.ink, 4, 'center'); txt(it.away.replace('BACK IN ', ''), sx + cw / 2, sy + 14, P.ink, 4, 'center'); }
-    if (it.stored && !G.gig) { R(sx + 33, sy + 19, 20, 7, P.sage[1]); txt('×' + it.stored, sx + 43, sy + 20, '#fff', 5, 'center'); }
-    var tag = !it.away && !it.def.plant && SS.cardTag(G, it);   // its price in Life, FREE during a gig (spec 006, part F)
-    if (tag) { var tw2 = SS.tw(tag.text, 4) + (tag.coin ? 8 : 4); R(sx + 2, sy + 19, tw2, 7, tag.bg); if (tag.coin) { R(sx + 3, sy + 20, 5, 5, '#e7bb4f'); R(sx + 4, sy + 21, 3, 3, '#ffd56b'); } txt(tag.text, sx + (tag.coin ? 10 : 4), sy + 21, tag.col, 4); }
-    if (focused) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx + 1, sy + 1, cw - 2, 25); c.lineWidth = 1; }
-    hit(G, sx, sy, cw, 27, function () { G.takeCard(it); }, { card: it });
+    if (it.away) { R(sx, sy, cw, H2, 'rgba(251,238,221,.7)'); R(sx + 1, sy + 9 + oy, cw - 2, 9, P.trayEdge); txt('BACK IN', sx + cw / 2, sy + 10 + oy, P.ink, 4, 'center'); txt(it.away.replace('BACK IN ', ''), sx + cw / 2, sy + 14 + oy, P.ink, 4, 'center'); }
+    var sty = big ? sy + 22 : sy + 19;   // the storage count: under the picture's right corner on a roomier card
+    if (it.stored && !G.gig) { R(sx + 33, sty, 20, 7, P.sage[1]); txt('×' + it.stored, sx + 43, sty + 1, '#fff', 5, 'center'); }
+    var tag = !it.away && !it.def.plant && SS.cardTag(G, it), ty = big ? sy + 31 : sy + 19;   // its price in Life, FREE during a gig (spec 006, part F)
+    if (tag) { var tw2 = SS.tw(tag.text, 4) + (tag.coin ? 8 : 4); R(sx + 2, ty, tw2, 7, tag.bg); if (tag.coin) { R(sx + 3, ty + 1, 5, 5, '#e7bb4f'); R(sx + 4, ty + 2, 3, 3, '#ffd56b'); } txt(tag.text, sx + (tag.coin ? 10 : 4), ty + 2, tag.col, 4); }
+    if (focused) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx + 1, sy + 1, cw - 2, H2 - 2); c.lineWidth = 1; }
+    hit(G, sx, sy, cw, H2, function () { G.takeCard(it); }, { card: it });
   };
   function catalogTray(G, W, H, y) {
     var c = G.c, T = G.tray, found = SS.searchShown(G, T), list = found ? { items: SS.catalogSearch(G, found.q) } : G.catalogList(T.tab);   // a search shows its matches in place of a tab (spec 014, part E3)
@@ -187,23 +212,24 @@
       if (!on && SS.tabHasNew(G, tab)) SS.newDot(tx + bw - 4, y + 21);
       hit(G, tx - 1, y + 18, tw, 20, function () { T.tab = tab; T.page = 0; T.cur = 0; T.search = null; }, { tip: 'tab:' + tab });   // a tab clears the search
     });
-    var wide = !found && (T.tab === 'yseeds' || T.tab === 'ypots'), per = wide ? 6 : 8, cols = wide ? 3 : 4, cw = wide ? 75 : 55;   // seeds and pots: three wider cards a row (mockups/yard-v1)
+    var wide = !found && (T.tab === 'yseeds' || T.tab === 'ypots'), per = SS.catalogPer(found ? null : T.tab), cols = wide ? 3 : 4, cw = wide ? 75 : 55, ch = SS.CARD_H();   // seeds and pots: three wider cards a row (mockups/yard-v1)
     var pages = Math.max(1, Math.ceil(list.items.length / per));
     if (T.page >= pages) T.page = pages - 1;
     if (found) SS.searchChip(G, 4, y + 38, W - 4 - 30 - (pages > 1 ? 56 : 0), found, list.items.length);
     else {
-      var label = T.tab === 'ours' ? 'OURS: OUR REAL THINGS' : T.tab === 'yseeds' || T.tab === 'ypots' ? SS.TAB_NAMES[T.tab] + ': ' + SS.gardenSeason().toUpperCase() : SS.TAB_NAMES[T.tab] + (T.tab === 'storage' && list.items.slice(T.page * 8, T.page * 8 + 8).some(function (it) { return it.def && it.def.row; }) ? ' · KITCHEN AND BATH' : '');
+      var label = T.tab === 'ours' ? 'OURS: OUR REAL THINGS' : T.tab === 'yseeds' || T.tab === 'ypots' ? SS.TAB_NAMES[T.tab] + ': ' + SS.gardenSeason().toUpperCase() : SS.TAB_NAMES[T.tab] + (T.tab === 'storage' && list.items.slice(T.page * per, T.page * per + per).some(function (it) { return it.def && it.def.row; }) ? ' · KITCHEN AND BATH' : '');
       txt(label, 6, y + 42, P.ink, 6);
     }
     if (pages > 1) {
       // the page arrows sit left of the search button (spec 014, part E1)
       txt('‹', W - 72, y + 41, T.page > 0 ? P.ink : P.trayEdge, 7); txt((T.page + 1) + '/' + pages, W - 52, y + 42, P.soft, 6, 'center'); txt('›', W - 38, y + 41, T.page < pages - 1 ? P.ink : P.trayEdge, 7);
-      hit(G, W - 78, y + 37, 18, 14, function () { if (T.page > 0) T.page--; }); hit(G, W - 44, y + 37, 16, 14, function () { if (T.page < pages - 1) T.page++; });
+      // tap areas (Dec 10 Job 5): the left arrow takes the "1/2" up to the middle, the right one up to the search button
+      hit(G, W - 84, y + 37, 32, 14, function () { if (T.page > 0) T.page--; }); hit(G, W - 52, y + 37, 24, 14, function () { if (T.page < pages - 1) T.page++; });
     }
     SS.searchButton(G, W - 27, y + 37);
     list.items.slice(T.page * per, T.page * per + per).forEach(function (it, j) {
       var col = j % cols, row = Math.floor(j / cols), idx = T.page * per + j;
-      SS.drawCatalogCard(G, it, 5 + col * (cw + 3), y + 51 + row * 29, cw, G.focus === 'cards' && T.cur === idx);
+      SS.drawCatalogCard(G, it, 5 + col * (cw + 3), y + 51 + row * (ch + 2), cw, G.focus === 'cards' && T.cur === idx, ch);
     });
     if (!list.items.length && found) vt('Nothing matches. Try another word.', 8, y + 56, P.soft, 12);
     else if (!list.items.length) vt(T.tab === 'stored' ? 'Nothing put away yet. Put away sends pieces here.' : 'Nothing here yet.', 8, y + 56, P.soft, 12);
@@ -236,7 +262,7 @@
     if (d.parts.length) {
       R(176, y + 34, 58, 16, P.cell); R(176, y + 49, 58, 1, P.trayEdge); R(179, y + 38, 3, 7, '#8e5a37'); R(178, y + 36, 5, 3, P.rose); R(179, y + 35, 3, 1, '#7fa7a0');
       txt('PAINT', 211, y + 39, P.ink, 6, 'center');
-      hit(G, 176, y + 32, 58, 20, function () { G.paint = { part: 0 }; });
+      hit(G, 176, y + 32, 58, 20, function () { G.paint = { part: 0 }; }, { tip: 'paint' });
     }
     // the buttons: an icon with a word under it (spec 001, part G: Copy colors and Another one join Put away, Move and Done)
     [['PUT AWAY', 'away', function () { G.putAway(p); }], ['MOVE', 'move', function () { G.startMove(p); }], ['COPY', 'copy', function () { SS.copyStart(G, p); }],
@@ -244,7 +270,7 @@
       var bx = 6 + i * 46, on = b[1] === 'ok';
       R(bx, y + 55, 43, 28, on ? P.rose : P.cell); R(bx, y + 82, 43, 1, on ? P.roseSh : P.trayEdge); if (on) R(bx, y + 55, 43, 1, P.roseHi);
       trayIcon(c, b[1], bx + 15, y + 58, on ? '#fff' : P.ink);
-      txt(b[0], bx + 21, y + 74, on ? '#fff' : P.ink, 4, 'center');
+      txt(b[0], bx + 21, y + 74, on ? '#fff' : P.ink, 4, 'center', 39);
       hit(G, bx, y + 53, 43, 31, b[2], i === 0 ? { tip: 'piece' } : null);
     });
   }
@@ -441,7 +467,7 @@
       hit(G, x + 5, ry, 74, rh - 1, function () { m.cur = i; if (r[1] === 'bigtext') SS.settingsPick(G, i); });
       if (r[1] === 'bigtext') {
         var bo = SS.BIG, bx = x + w - 42, by = ry + (rh - 11) / 2;
-        R(bx, by, 30, 11, bo ? (on ? '#fff' : P.rose) : P.trayEdge); txt(bo ? 'ON' : 'OFF', bx + 15, by + 3, bo ? (on ? P.rose : '#fff') : P.ink, 5, 'center');
+        R(bx, by, 30, 11, bo ? (on ? '#fff' : P.rose) : P.trayEdge); txt(bo ? 'ON' : 'OFF', bx + 15, by + 3, bo ? (on ? P.rose : '#fff') : P.ink, 5, 'center', 26);
         hit(G, bx - 40, ry, 82, rh - 1, function () { m.cur = i; SS.settingsPick(G, i); });
         return;
       }

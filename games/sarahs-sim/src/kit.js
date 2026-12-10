@@ -72,7 +72,7 @@ var SS = window.SS = window.SS || {};
   SS.btn = function (x, y, w, s, on, h, size) {
     h = h || 14;
     R(x, y, w, h, on ? P.rose : P.cell); R(x, y + h - 1, w, 1, on ? P.roseSh : P.trayEdge); if (on) R(x, y, w, 1, P.roseHi);
-    txt(s, x + w / 2, y + Math.round((h - (size || 6)) / 2), on ? '#fff' : P.ink, size || 6, 'center');
+    txt(s, x + w / 2, y + Math.round((h - (size || 6)) / 2), on ? '#fff' : P.ink, size || 6, 'center', w - 4);   // never past the chip, at either size (Dec 10 Job 2)
   };
   SS.chev = function (x, y, col) { R(x, y, 1, 7, col); R(x + 1, y + 1, 1, 5, col); R(x + 2, y + 2, 1, 3, col); R(x + 3, y + 3, 1, 1, col); };
   SS.check = function (x, y, col) { R(x, y + 3, 2, 2, col); R(x + 2, y + 5, 2, 2, col); R(x + 4, y + 3, 2, 2, col); R(x + 6, y + 1, 2, 2, col); R(x + 8, y - 1, 2, 2, col); };
@@ -100,7 +100,7 @@ var SS = window.SS = window.SS || {};
     if (s === 'turn') { c.strokeStyle = ink; c.beginPath(); c.arc(x + w / 2, y + 7, 3.5, -2.6, 2.2); c.stroke(); R(x + w / 2 - 5, y + 2, 3, 1, ink); R(x + w / 2 - 3, y + 2, 1, 3, ink); }
     else if (s === 'move') { R(x + w / 2 - .5, y + 2, 1, 9, ink); R(x + w / 2 - 4.5, y + 6, 9, 1, ink); R(x + w / 2 - 1.5, y + 3, 3, 1, ink); R(x + w / 2 - 1.5, y + 9, 3, 1, ink); R(x + w / 2 - 3.5, y + 5, 1, 3, ink); R(x + w / 2 + 2.5, y + 5, 1, 3, ink); }
     else if (s === 'away') SS.cross(x + w / 2 - 4, y + 3, ink);
-    else txt(s, x + w / 2, y + 4, ink, 5, 'center');
+    else txt(s, x + w / 2, y + 4, ink, 5, 'center', w - 2);
   };
   // 12 x 12 row icons for the Start menu (mockups/start-menu-v1)
   function heartTiny(x, y, col) { R(x, y, 1, 1, col); R(x + 2, y, 1, 1, col); R(x, y + 1, 3, 1, col); R(x + 1, y + 2, 1, 1, col); }

@@ -44,6 +44,7 @@ const SIZES = [[320, 480], [375, 550], [375, 667]];
 const SHELL_BITS = ['.shell', '.brand', '[data-pad]', '#bA', '#bB', '#bSel', '#bStart', '#bL', '#bR'];
 const KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'z', 'x', 'Enter', 'Backspace'];
 const ART_CODE = process.argv.includes('--art=code');
+const SHARP = process.argv.includes('--sharp=on') ? true : process.argv.includes('--sharp=off') ? false : undefined;   // sharp words (spec 014 part F): force the switch either way
 const withArt = q => !ART_CODE ? (q || '') : q ? q + '&art=code' : '?art=code';
 console.log(ART_CODE ? 'Art: all code (?art=code)' : 'Art: PixelLab pictures where they exist');
 if (PRIVATE) { if (!fs.existsSync(path.join(DIST, 'index.html'))) { console.log('no private build: put src/private.js in place and run tools/build.js'); process.exit(1); } console.log('Build: dist-private (the private data)'); }
@@ -56,7 +57,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
   const browser = await chromium.launch();
   // first-time tips (spec 011, part D) stay out of every check but the Guide's own, which asks for them with { tips: true }
   const newContext = browser.newContext.bind(browser);
-  browser.newContext = async (o = {}) => { const tips = o.tips; delete o.tips; const ctx = await newContext(o); if (!tips) await ctx.addInitScript(() => { window.SS_CHECK_NOTIPS = true; }); await ctx.addInitScript(() => { window.SS_ART_EAGER = true; window.SS_ALL_COME = true; }); return ctx; };   // SS_ALL_COME: the neighbors and real people in code still visit, so their stories keep being played (spec 008 part D, Neighbors wait for their pictures; block 6ap turns it off)   // every picture decoded before the checks look (the game itself decodes them as they're first drawn: art-check's memory walk)
+  browser.newContext = async (o = {}) => { const tips = o.tips; delete o.tips; const ctx = await newContext(o); if (SHARP !== undefined) await ctx.addInitScript(on => { window.SS_SHARP = on; }, SHARP); if (!tips) await ctx.addInitScript(() => { window.SS_CHECK_NOTIPS = true; }); await ctx.addInitScript(() => { window.SS_ART_EAGER = true; window.SS_ALL_COME = true; }); return ctx; };   // SS_ALL_COME: the neighbors and real people in code still visit, so their stories keep being played (spec 008 part D, Neighbors wait for their pictures; block 6ap turns it off)   // every picture decoded before the checks look (the game itself decodes them as they're first drawn: art-check's memory walk)
   // a reload waits for the game to be ready, as fresh() does, instead of a fixed pause
   async function reload(page) {
     await page.reload();
@@ -327,7 +328,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     if (await page.evaluate(() => SSG.cam.x) === cx) view.push('the D-pad does not slide the view');
     const cy = await page.evaluate(() => SSG.cam.y); await page.mouse.move(150, 200); await page.mouse.down(); await page.mouse.move(150, 260, { steps: 6 }); await page.mouse.up();
     if (await page.evaluate(() => SSG.cam.y) === cy) view.push('dragging the floor does not slide the view');
-    const ctl = await page.evaluate(() => SSG.hits.filter(hh => hh.x >= 216 && hh.w === 20).map(hh => [hh.x + 10, hh.y + hh.h / 2]));
+    const ctl = await page.evaluate(() => SSG.hits.filter(hh => hh.x >= 208 && hh.w === 30).map(hh => [hh.x + 20, hh.y + hh.h / 2]));
     await tapAt(page, ctl[0][0], ctl[0][1]); if (await page.evaluate(() => SSG.floor) !== 2) view.push('the floor 3 button does not show floor 3');
     await tapAt(page, ctl[3][0], ctl[3][1]); if (await page.evaluate(() => SSG.walls) !== 'down') view.push('the walls button does not cycle (cut, down, up)');
     await page.evaluate(() => { SSG.setFloor(0); SSG.walls = 'cut'; });
@@ -721,8 +722,9 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       const screens = { style: () => { G.menu = null; SS.openStyle(G, 'sarah'); }, catalog: () => { G.menu = null; G.tray.open = true; G.tray.tab = 'seating'; G.tray.page = 0; }, creator: () => { G.menu = null; SS.openCreator(G); G.menu.tab = 'face'; } };
       for (const k in screens) {
         screens[k](); await wait(250); let small = 0, lost = 0;
-        G.hits.slice().forEach(h => {
-          if (h.block || (h.w * sc >= 32 && h.h * sc >= 32)) return; small++;
+        const all = G.hits.slice(), under = h => { const i = all.indexOf(h), cx = h.x + h.w / 2, cy = h.y + h.h / 2; return all.slice(i + 1).some(b => b.block && cx >= b.x && cx < b.x + b.w && cy >= b.y && cy < b.y + b.h); };   // under a screen's cover: not hers to tap (Dec 10)
+        all.forEach(h => {
+          if (h.block || (h.w * sc >= 32 && h.h * sc >= 32) || under(h)) return; small++;
           const cx = h.x + h.w / 2, cy = h.y + h.h / 2, hx = Math.max(h.w / 2, 16 / sc - .5) - .3, hy = Math.max(h.h / 2, 16 / sc - .5) - .3;
           [[cx - hx, cy], [cx + hx, cy], [cx, cy - hy], [cx, cy + hy]].forEach(q => { const g = SS.uiHit({ x: q[0], y: q[1] }); if (!g || g.block || g.w * g.h > 240 * G.H / 4) lost++; });
         });
@@ -1191,11 +1193,15 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       if (SS.styleCards(G, 'sarah', 'ours').length < 5 || SS.styleCards(G, 'sarah', 'ours').some(c => !c.piece.ours)) out.push('Ours does not list their real clothes');
       // kept: reopening the mode keeps what they wear
       G.changed(true); G.menu = null; G.openMode('life'); G.openMode('sandbox'); if (SS.outfitOf(G, 'sarah').hair !== 'bob' || SS.outfitOf(G, 'sarah').top.id !== 'lilac-hoodie') out.push('outfits are not kept');
-      // Life: a piece she doesn't have costs its price; not enough coins is refused
+      // Life: a piece she doesn't have goes on free as a try-on and costs its price on Keep all; one she owns never costs again;
+      // one she can't afford can still be tried on (spec 002 part B, Trying on in Life mode, Dec 10)
       G.openMode('life'); G.toastT = null; SS.openStyle(G, 'sarah'); G.save.coins = 500;
-      SS.wear(G, 'sarah', 'pleated-skirt'); if (G.save.coins !== 430) out.push('a new piece in Life does not cost its price: ' + G.save.coins);
-      SS.wear(G, 'sarah', 'pleated-skirt'); SS.wear(G, 'sarah', 'pleated-skirt'); if (G.save.coins !== 430) out.push('a piece she owns costs again');
-      G.save.coins = 10; SS.wear(G, 'sarah', 'long-wool-coat'); if (SS.outfitOf(G, 'sarah').coat) out.push('a piece she can\'t afford still goes on');
+      SS.wear(G, 'sarah', 'pleated-skirt'); if (G.save.coins !== 500) out.push('trying on a new piece in Life takes coins: ' + G.save.coins);
+      SS.closeStyle(G); if (!G.confirm || G.confirm.title !== 'KEEP THESE?') out.push('leaving Style with a try-on does not ask KEEP THESE?'); else G.confirmPick(1);
+      if (G.save.coins !== 430) out.push('Keep all does not pay the piece\'s price: ' + G.save.coins);
+      SS.openStyle(G, 'sarah'); SS.wear(G, 'sarah', 'pleated-skirt'); SS.wear(G, 'sarah', 'pleated-skirt'); SS.closeStyle(G); if (G.confirm || G.save.coins !== 430) out.push('a piece she owns costs again');
+      G.confirm = null; SS.openStyle(G, 'sarah'); G.save.coins = 10; SS.wear(G, 'sarah', 'long-wool-coat'); if (!SS.outfitOf(G, 'sarah').coat) out.push('a piece she can\'t afford can\'t be tried on');
+      SS.wear(G, 'sarah', 'long-wool-coat');
       // the name opens a list of everyone in this home, made people too, and picks one
       G.openMode('sandbox'); SS.openCreator(G); SS.creatorDone(G, 'Robin'); G.menu.who = 'sarah'; G.menu.list = true; G.menu.listCur = 0;
       if (SS.styleWho(G).length !== 3) out.push('the name list does not hold Sarah, Keegan and the made person');
@@ -1798,6 +1804,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         if (!artCode && !SS.artMapPerson(document.createElement('canvas').getContext('2d'), 'sarah', 30, 64, { look: SS.mapWear(G, 'sarah') })) out.push('Sarah\'s starting outfit is not her picture figure on the map');
         // a change in Style shows on the map straight away, in every pose and facing
         const before = draw('sarah', { look: SS.mapWear(G, 'sarah') });
+        G.save.clothes = SS.CLOTHES.map(d => d.id);   // hers already: in Life a piece she doesn't own is only a try-on (spec 002 part B)
         SS.wear(G, 'sarah', 'lilac-hoodie'); SS.wear(G, 'sarah', 'pleated-skirt'); SS.setHair(G, 'sarah', 'bob');
         const lilac = SS.CLOTHES.find(c => c.id === 'lilac-hoodie').sw[0][1], skirt = SS.CLOTHES.find(c => c.id === 'pleated-skirt').sw[0][1];
         const look = SS.mapWear(G, 'sarah');
@@ -2002,7 +2009,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       const ids = () => SS.styleCards(G, 'sarah', 'holiday').map(c => c.piece.id);
       SS.setDate(2026, 6, 1); if (ids().length) out.push('in July, Life sells holiday clothes: ' + ids().join(', '));
       SS.setDate(2026, 11, 10); if (!ids().includes('santa-hat') || ids().includes('witch-hat')) out.push('in December, Life does not sell just the Christmas clothes: ' + ids().join(', '));
-      G.save.coins = 999; SS.wear(G, 'sarah', 'santa-hat'); SS.setDate(2026, 6, 1); if (!ids().includes('santa-hat')) out.push('a bought Santa hat is not kept after Christmas');
+      G.save.coins = 999; SS.openStyle(G, 'sarah'); SS.wear(G, 'sarah', 'santa-hat'); SS.closeStyle(G); if (G.confirm) G.confirmPick(1); SS.setDate(2026, 6, 1); if (!ids().includes('santa-hat')) out.push('a bought Santa hat is not kept after Christmas');
       SS.setDate(null); G.openMode('sandbox'); if (ids().length !== 5) out.push('Sandbox does not show all 5 holiday pieces');
       G.knock = null; G.menu = null; SS.openStyle(G, 'sarah'); if (!SS.outfitOf(G, 'sarah').top) SS.wear(G, 'sarah', 'orange-rocks-tee');
       return out;
@@ -2048,12 +2055,14 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       if (so.shade !== undefined || SS.hairColors(G, 'sarah')[1] !== '#d9904f') out.push('Sarah does not keep her ginger');
       if (so.hair === 'straight') out.push('Sarah took a hairstyle that isn\'t one of her four');
       void f2;
-      // in Life, pieces she doesn't own show their price first: Only mine leaves them off, Buy all pays
-      G.save.clothes = []; G.save.coins = 1000; SS.useOutfit(G, 'sarah', i);
-      if (!G.confirm || !/coins/.test(G.confirm.text)) out.push('in Life, an outfit with pieces she doesn\'t own does not show their price');
-      else { G.confirmPick(0); if (SS.outfitOf(G, 'sarah').top || G.save.coins !== 1000) out.push('Only mine still put on pieces she doesn\'t own'); }
-      SS.useOutfit(G, 'sarah', i); const price = SS.CLOTHES.find(d => d.id === 'cable-sweater').price + SS.CLOTHES.find(d => d.id === 'wide-leg-trousers').price + SS.CLOTHES.find(d => d.id === fav.outfit.shoes.id).price;
-      G.confirmPick(1); if (G.save.coins !== 1000 - price || (SS.outfitOf(G, 'sarah').top || {}).id !== 'cable-sweater') out.push('Buy all does not pay for the pieces and put them on: ' + G.save.coins);
+      // in Life, a favorite's pieces she doesn't own go on as a try-on; leaving asks KEEP THESE? with their price: Put back
+      // leaves her as she was, Keep all pays (spec 002 part B and E, Dec 10)
+      G.save.clothes = []; G.save.coins = 1000; const slots = o0 => JSON.stringify(['top', 'bottom', 'dress', 'shoes'].map(k => o0[k] || null)), was = slots(SS.outfitOf(G, 'sarah')); SS.useOutfit(G, 'sarah', i);
+      if (G.confirm || G.save.coins !== 1000 || (SS.outfitOf(G, 'sarah').top || {}).id !== 'cable-sweater') out.push('in Life, a favorite with pieces she doesn\'t own does not go on as a free try-on');
+      SS.closeStyle(G); if (!G.confirm || !/coins/.test(G.confirm.text)) out.push('leaving Style after a favorite\'s try-on does not show their price');
+      else { G.confirmPick(0); if (slots(SS.outfitOf(G, 'sarah')) !== was || G.save.coins !== 1000) out.push('Put back does not put back what she wore in those spots'); }
+      SS.openStyle(G, 'sarah'); SS.useOutfit(G, 'sarah', i); const price = SS.CLOTHES.find(d => d.id === 'cable-sweater').price + SS.CLOTHES.find(d => d.id === 'wide-leg-trousers').price + SS.CLOTHES.find(d => d.id === fav.outfit.shoes.id).price;
+      SS.closeStyle(G); if (G.confirm) G.confirmPick(1); SS.openStyle(G, 'sarah'); if (G.save.coins !== 1000 - price || (SS.outfitOf(G, 'sarah').top || {}).id !== 'cable-sweater') out.push('Keep all does not pay for the pieces and keep them on: ' + G.save.coins);
       // the Style camera: a clean picture of the person, no tray or buttons, into the book's Photos
       const n0 = SS.book().photos.length, shot = SS.styleSnap(G);
       if (SS.book().photos.length !== n0 + 1 || !shot.inBook) out.push('the Style camera does not put its picture in the book');
@@ -2214,7 +2223,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.save.coins = 20000;
         const k0 = SS.view.k, w0 = G.walls; await frame();
         // the Yard button on the home screen, and out the back door from the action bubble
-        if (!G.hits.some(q => q.x > G.W0 - 30 && q.fn.toString().indexOf('enterYard') >= 0)) out.push(sz + ': no Yard button on the home screen');
+        if (!G.hits.some(q => q.x >= G.W0 - 30 && q.fn.toString().indexOf('enterYard') >= 0)) out.push(sz + ': no Yard button on the home screen');
         const bd = SS.ACTIONS.backdoor[0]; G.bubble = { target: { door: {} }, actions: [bd], cur: 0 }; G.doBubble(0);
         if (!G.yard) { out.push(sz + ': the back door does not go to the yard'); return out; }
         if (SS.view.k !== 2 || G.walls !== 'up' || G.floor !== 0) out.push(sz + ': the yard view is not turned to the back yard with the walls up');
@@ -3619,7 +3628,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       if (SS.chapterCount('us') !== got0 || SS.momentsIn('us').length !== n0) out.push('the extra pages counted toward the chapter');
       // the book: the chapter's pages show them after its moments
       try { SS.openBook(G, 'us', 0); const pages = Math.ceil((n0 + keys.length) / 2); for (let p = 0; p < pages; p++) { G.menu.page = p; G.hits = []; SS.drawMenu(G, 240, G.H); } G.menu = null; } catch (er) { out.push('the book failed with the extra pages: ' + er.message); }
-      try { G.pop = { id: 'tg-' + keys[0], t0: performance.now(), ch: 'us', cap: 'x' }; G.hits = []; SS.drawPop(G, 240); const h = G.hits[G.hits.length - 1]; h.fn(); if (!G.menu || G.menu.kind !== 'book' || G.menu.tab !== 'us' || G.menu.page !== Math.floor((n0) / 2)) out.push('tapping the pop card did not open its page: ' + JSON.stringify(G.menu && { tab: G.menu.tab, page: G.menu.page })); G.menu = null; } catch (er) { out.push('tapping the pop card failed: ' + er.message); }
+      try { G.pop = { id: 'tg-' + keys[0], t0: performance.now(), ch: 'us', cap: 'x' }; G.hits = []; SS.drawPop(G, 240); const h = G.hits[G.hits.length - 1]; h.fn(); if (!G.menu || G.menu.kind !== 'book' || G.menu.tab !== 'us' || G.menu.page !== Math.floor(SS.chapterList(G, 'us').findIndex(q => q.id === 'tg-' + keys[0]) / 2)) out.push('tapping the pop card did not open its page: ' + JSON.stringify(G.menu && { tab: G.menu.tab, page: G.menu.page })); G.menu = null; } catch (er) { out.push('tapping the pop card failed: ' + er.message); }
       return out;
     }, PRIVATE);
     errors.forEach(e => bad.push(e));
@@ -3903,7 +3912,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     }, ART_CODE);
     bad.push(...r);
     // the screenshot: "The two of us" page with the cuddle portrait
-    if (!ART_CODE) { await page.evaluate(() => { SSG.pop = null; SS.openBook(SSG, 'us', Math.floor(SS.momentsIn('us').findIndex(m => m.id === 'cuddle') / 2)); }); await page.waitForTimeout(400); await page.screenshot({ path: path.join(DIST, 'screen-memory-book-portrait-430x932.png') }); }
+    if (!ART_CODE) { await page.evaluate(() => { SSG.pop = null; SS.openBook(SSG, 'us', Math.max(0, Math.floor(SS.chapterList(SSG, 'us').findIndex(m => m.id === 'cuddle') / 2))); }); await page.waitForTimeout(400); await page.screenshot({ path: path.join(DIST, 'screen-memory-book-portrait-430x932.png') }); }
     bad.push(...errors); await ctx.close();
     // an old save's cuddle page
     {
@@ -4054,7 +4063,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     await ctx.addInitScript(() => {
       localStorage.setItem('ss.gift', '1');
       const ft = CanvasRenderingContext2D.prototype.fillText; window.__T = [];   // the words drawn, to find a button by what it says
-      CanvasRenderingContext2D.prototype.fillText = function (s, x, y) { if (this.canvas.id === 'cv' && window.__T.length < 4000) { const m = this.getTransform().transformPoint(new DOMPoint(x, y)); window.__T.push([String(s), m.x, m.y]); } return ft.apply(this, arguments); };
+      CanvasRenderingContext2D.prototype.fillText = function (s, x, y) { if (this.canvas.id === 'cv' && window.__T.length < 4000) { const m = this.getTransform().transformPoint(new DOMPoint(x, y)); const K = (window.SSG && SSG.K) || 1; window.__T.push([String(s), m.x / K, m.y / K]); } return ft.apply(this, arguments); };
     });
     const page = await ctx.newPage(), errors = [];
     page.on('pageerror', e => errors.push('page error: ' + e.message));
@@ -4082,12 +4091,12 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         await page.evaluate(() => { window.__T.length = 0; }); await page.waitForTimeout(140);
         const sig0 = await SIG();
         const pick = await page.evaluate(([outOk, homeTabs]) => {
-          const G = SSG, H = G.H, hits = (G.hits || []).filter(h => h.w > 0 && h.h > 0), small = hits.filter(h => !h.block && h.w * h.h < 240 * H * .25).sort((a, b) => a.w * a.h - b.w * b.h);
+          const G = SSG, H = G.H, hits = (G.hits || []).filter(h => h.w > 0 && h.h > 0), small = hits.filter(h => !h.block && h.w * h.h < 240 * H * .25 && SS.uiHit({ x: h.x + h.w / 2, y: h.y + h.h / 2 }) === h).sort((a, b) => a.w * a.h - b.w * b.h);   // only buttons a tap on their middle reaches (not under a card)
           const words = h => window.__T.filter(t => t[1] >= h.x - 2 && t[1] <= h.x + h.w + 2 && t[2] >= h.y - 2 && t[2] <= h.y + h.h + 2).map(t => t[0]).join(' ').toUpperCase();
           const at = (h, why) => ({ x: h.x + h.w / 2, y: h.y + h.h / 2, why });
           for (const re of [/\bBACK\b/, /\bCLOSE\b/, /\bDONE\b/, /NOT NOW/, /\bLATER\b/, /PUT IN THE BOOK/, /\bCANCEL\b/, /\bLEAVE\b/, /\bSTOP\b/, /\bOK\b/]) { const h = small.find(h => h.back || re.test(words(h))); if (h) return at(h, words(h).split(' ').slice(0, 3).join(' ') || 'back'); }
           { const h = small.find(h => h.x < 10 && h.y < 16 && h.w <= 34 && h.h <= 34 && !words(h)); if (h) return at(h, 'the close corner'); }
-          if (outOk) for (const y of [40, H - 30, H / 2, 30, H - 12]) for (const x of [8, 120, 232]) if (!hits.some(h => (h.block || h.w * h.h < 240 * H * .25) && x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h)) return { x, y, why: 'outside' };
+          if (outOk) for (const y of [40, H - 30, H / 2, 30, H - 12]) for (const x of [8, 120, 232]) if (!hits.some(h => ((h.block && /\{\s*\}$/.test(String(h.fn))) || h.w * h.h < 240 * H * .25) && x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h)) return { x, y, why: 'outside' };
           { const h = small.find(h => /^(HOME ?)+$/.test(words(h).trim()) && h.y > H * .6 && homeTabs < 2); if (h) return at(h, 'the HOME tab'); }
           { const h = hits.find(h => /openMenu/.test(String(h.fn))); if (h) return at(h, 'the menu button'); }
           return null;
@@ -4250,7 +4259,8 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
           const b = h.box, at = { left: [b[0] - 4 / zoom, (b[1] + b[3]) / 2], right: [b[2] + 4 / zoom, (b[1] + b[3]) / 2], above: [(b[0] + b[2]) / 2, b[1] - 3 / zoom], below: [(b[0] + b[2]) / 2, b[3] + 3 / zoom] };
           for (const side in at) {
             const pk = SS.pick(G.lastHits, at[side][0], at[side][1], { near: 5 / zoom }); tries++;
-            const front = pk && pk.piece && G.lastHits.findIndex(q => q.p === pk.piece) > G.lastHits.indexOf(h);   // a piece drawn in front of them is the right pick
+            // a piece, cat or person drawn in front of them is the right pick (a cat that wanders up beside Sarah covers that spot: Dec 10 flake)
+            const front = pk && (pk.piece ? G.lastHits.findIndex(q => q.p === pk.piece) : G.lastHits.findIndex(q => q.agent === pk.agent)) > G.lastHits.indexOf(h);
             if (!(pk && pk.agent === h.agent) && !front) out.push(`zoom ${zoom}, turn ${turn}: a tap 4 px ${side} of ${h.agent.who} picks ${pk ? (pk.agent ? pk.agent.who : pk.piece.id) : 'the floor'}`);
           }
         }
@@ -4265,10 +4275,13 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       // F 90: Bigger text
       // only the words each card draws itself (not the home under it)
       const c = G.c, f0 = c.fillText; let said = [], inCard = null;
-      c.fillText = function (t, x, y, mw) { const tr = c.getTransform(); const w = Math.min(c.measureText(t).width, mw === undefined ? 1e9 : mw), al = c.textAlign; const l = al === 'center' ? x - w / 2 : al === 'right' ? x - w : x; if (inCard && tr.a === 1 && tr.e === 0) said.push({ t: String(t), l, r: l + w, y, k: inCard }); return f0.apply(this, arguments); };
+      c.fillText = function (t, x, y, mw) { const tr = c.getTransform(); const w = Math.min(c.measureText(t).width, mw === undefined ? 1e9 : mw), al = c.textAlign; const l = al === 'center' ? x - w / 2 : al === 'right' ? x - w : x; if (inCard && tr.a === SSG.K && tr.e === 0) said.push({ t: String(t), l, r: l + w, y, k: inCard }); return f0.apply(this, arguments); };
       const wrapped = ['drawGigOffer', 'drawGigBanner', 'drawBoard', 'drawTray'].map(k => { const f = SS[k]; SS[k] = function () { const was = inCard; inCard = k; try { return f.apply(this, arguments); } finally { inCard = was; } }; return [k, f]; });
       const only = k => said.filter(q => q.k === k);
-      const overlaps = (list, tag) => { const ws = list.filter(q => q.t.trim()); ws.forEach((a, i) => ws.slice(i + 1).forEach(b => { if (Math.abs(a.y - b.y) < 4 && a.l < b.r - 1 && b.l < a.r - 1) out.push(`"${a.t}" runs into "${b.t}"` + tag); })); };
+      // a card drawn twice in one wait (two animation frames) says each word twice in the same spot: count each once (Dec 10 flake,
+      // "A GIG FOR YOU runs into A GIG FOR YOU")
+      const once = list => list.filter((q, i) => list.findIndex(o => o.t === q.t && Math.abs(o.l - q.l) < .5 && o.y === q.y) === i);
+      const overlaps = (list, tag) => { const ws = once(list).filter(q => q.t.trim()); ws.forEach((a, i) => ws.slice(i + 1).forEach(b => { if (Math.abs(a.y - b.y) < 4 && a.l < b.r - 1 && b.l < a.r - 1) out.push(`"${a.t}" runs into "${b.t}"` + tag); })); };
       for (const big of [false, true]) {
         SS.setBigText(big); const tag = big ? ' (Bigger text)' : '';
         fresh('life'); SS.findGigs(G);
@@ -4310,6 +4323,389 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     r.forEach(o => bad.push(o)); errors.forEach(e => bad.push(e));
     report('the post-switch sweep (Dec 9): a knock waits while she\'s mid-something (B 29), near taps pick the cat, person or piece (F 89), Bigger text stays in the gig and challenge cards (F 90), the reminder follows ?date= (G 97), the yard opens at the home\'s 1x, 2x or 3x (F 83)', bad);
     await s.ctx.close();
+  }
+
+  // ---------- 6ay. the Dec 10 UX review's small fixes (Dev prompt Dec 10, Jobs 2 to 6) ----------
+  // Job 2: in Bigger text the HOME / STYLE / BUILD words stay inside their 48 px chips, on the home tray and the Style tray.
+  // Job 3: undo and redo with nothing to undo keep their full card color; only the arrow dims.
+  // Job 4: every tip's card (and its pointer) covers neither what it points at nor anything its words name, at three sizes.
+  // Job 5: the right-side buttons, page arrows, search and Find Sarah have tap areas at least 24 px across where there's room,
+  //   none overlapping another; a tap just off a small button still finds it.
+  // Job 6: the home opens at 1x with the lit floor in the middle of the space between the top bar and the tray, whatever
+  //   camera an older screen stored, and floors 1 to 3 and coming back from Style keep it there.
+  for (const [w, h] of [[430, 932], [375, 667], [320, 480]]) {
+    const bad = [];
+    const s = await fresh({ w, h, tips: true }); const { page, errors } = s;
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], frame = () => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      const reset = (mode) => { G.menu = null; G.confirm = null; G.tip = null; G.bubble = null; G.sel = null; if (G.yard) SS.leaveYard(G); if (G.build.on) SS.leaveBuild(G); G.openMode(mode); SS.setClock(15, 0); G.toastT = null; G.pop = null; };
+      // Job 2
+      const c = G.c, f0 = c.fillText; let said = [];
+      c.fillText = function (t, x, y, mw) { const tr = c.getTransform(); if (tr.a === SSG.K && tr.e === 0) { const w = Math.min(c.measureText(t).width, mw === undefined ? 1e9 : mw), al = c.textAlign, l = al === 'center' ? x - w / 2 : al === 'right' ? x - w : x; said.push({ t: String(t), l, r: l + w, y }); } return f0.apply(this, arguments); };
+      SS.setBigText(true);
+      reset('life'); if (G.trayState() !== 'closed') G.toggleTray(); said = []; await frame();
+      const chips = (where) => ['HOME', 'STYLE', where === 'style' ? null : 'BUILD'].forEach((t, i) => { if (!t) return; const q = said.find(o => o.t === t && o.y > G.H - 200); const x0 = 6 + i * 52; if (!q) out.push('no ' + t + ' tab on the ' + where + ' tray'); else if (q.l < x0 - .5 || q.r > x0 + 48.5) out.push(`in Bigger text the ${where} tray's ${t} runs past its chip (${q.l.toFixed(1)} to ${q.r.toFixed(1)})`); });
+      chips('home');
+      SS.openStyle(G, 'sarah'); said = []; await frame(); chips('style'); SS.closeStyle(G);
+      c.fillText = f0; SS.setBigText(false);
+      // Job 3
+      reset('sandbox'); G.undo = []; G.redo = []; await frame();
+      const ub = G.hits.find(q => q.x >= 200 && q.fn && /doUndo/.test(q.fn.toString()));
+      if (!ub) out.push('no undo button'); else { const px = SS.screenPx(234, Math.round(ub.y + ub.h / 2), 1, 1).data; if (px[0] < 240 || px[1] < 230) out.push('undo with nothing to undo is no longer drawn in the full card color (' + [...px].slice(0, 3) + ')'); }
+      // Job 5: tap areas
+      const small = []; const need = (name, pick, minW, minH) => { const q = G.hits.find(pick); if (!q) { out.push('no ' + name); return; } small.push([name, q]); if (q.w < minW || q.h < minH) out.push(`${name}'s tap area is ${q.w} x ${q.h}, under ${minW} x ${minH}`); };
+      reset('life'); await frame();
+      need('Find Sarah', q => q.fn && /findSarah/.test(q.fn.toString()), 20, 20);
+      ['setFloor', 'cycleWalls', 'turnHome', 'doUndo', 'doRedo', 'enterYard', 'openMenu'].forEach(k => need(k, q => q.x >= 200 && q.fn && q.fn.toString().indexOf(k) >= 0, 28, k === 'setFloor' ? 14 : 18));
+      const col = G.hits.filter(q => q.x >= 200 && q.w === 30);
+      col.forEach((a, i) => col.slice(i + 1).forEach(b => { if (a.y < b.y + b.h && b.y < a.y + a.h) out.push('two right-side buttons\' tap areas overlap'); }));
+      G.toggleTray(); G.tray.tab = SS.catalogTabs(G).find(t => G.catalogList(t).items.length > SS.catalogPer(t)); await frame();
+      need('the search button', q => q.tip === 'search', 24, 14);
+      need('the page arrow ‹', q => q.fn && /T\.page--/.test(q.fn.toString()), 24, 14);
+      need('the page arrow ›', q => q.fn && /T\.page\+\+/.test(q.fn.toString()), 24, 14);
+      // a tap 5 px under the menu button's drawing still opens the menu
+      G.toggleTray(); await frame();
+      const mb = G.hits.find(q => q.tip === 'menu'), hit5 = mb && SS.uiHit({ x: 236 - 22, y: mb.y + 2 + 16 + 5 });
+      if (!mb || !hit5 || hit5.tip !== 'menu') out.push('a tap just off the menu button does not find it');
+      // Job 6: centered at 1x
+      const mid = () => { const top = 22, bot = G.H - SS.TRAY_H[G.trayState()], W = G.W, q = SS.vp(W.ax + W.home.w / 2, W.ay + W.home.d / 2, G.floor * SS.FH + 18), sc = G.toScreen(q[0], q[1]); return sc[1] - (top + bot) / 2; };
+      reset('life'); G.save.cam = { x: 9999, y: -9999, z: 1, f: 2, w: 'cut' }; G.openMode('life'); SS.setClock(15, 0); await frame();
+      if (G.cam.zoom !== 1 || Math.abs(mid()) > 8) out.push(`an old stored camera opens the home ${Math.round(mid())} px off the middle at ${G.cam.zoom}x`);
+      for (const f of [0, 1, 2]) { G.setFloor(f); await frame(); if (G.floor === f && Math.abs(mid()) > 8) out.push(`floor ${f + 1} is ${Math.round(mid())} px off the middle at 1x`); }
+      SS.openStyle(G, 'sarah'); await frame(); SS.closeStyle(G); await frame();
+      if (Math.abs(mid()) > 8) out.push(`back from Style the home is ${Math.round(mid())} px off the middle`);
+      // Job 4: tips
+      const g = SS.guideState(); g.tips = true;
+      const SCREENS = [['home', () => reset('life')], ['lifebar', () => reset('life')], ['catalog', () => { reset('sandbox'); if (!G.tray.open) G.toggleTray(); }],
+        ['piece', () => { reset('sandbox'); G.sel = G.W.pieces.find(p => !p.wall && SS.DEF[p.id].parts.length && SS.DEF[p.id].kind !== 'small').uid; }],
+        ['style', () => { reset('life'); SS.openStyle(G, 'sarah'); }], ['book', () => { reset('life'); SS.openBook(G, 'cats'); }],
+        ['build', () => { reset('sandbox'); SS.enterBuild(G); }], ['yard', () => { reset('sandbox'); SS.enterYard(G); }],
+        ['board', () => { reset('life'); G.menu = null; SS.openChallenges(G); }], ['fav', () => { reset('sandbox'); SS.openFavorites(G); }],
+        ['creator', () => { reset('sandbox'); SS.openCreator(G); }], ['bubble', () => { reset('life'); G.openBubble({ agent: G.people.keegan }, [120, 120]); }]];
+      for (const [k, open] of SCREENS) {
+        open(); await frame(); G.tip = { key: k, t0: performance.now() }; G.tipAt = null; await frame();
+        if (!G.tip || !G.tipAt) { out.push('the ' + k + ' tip has nothing to point at'); continue; }
+        const t = G.tipAt, tg = G.hits.find(q => !q.tipCard && (k === 'catalog' ? q.card : k === 'lifebar' ? false : q.tip === SS.GUIDE_TIPS[k][2]));
+        const keep = SS.tipKeepClear(G, k, tg || { x: -99, y: -99, w: 0, h: 0 });
+        keep.forEach((q, i) => { const pad = i ? 8 : 0; if (t.x < q.x + q.w && q.x < t.x + t.w && t.y - pad < q.y + q.h && q.y < t.y + t.h + pad) out.push(`the ${k} tip covers ${i ? (q.tip || 'a named button') : 'what it points at'}`); });
+        if (t.y < 0 || t.y + t.h > G.H) out.push('the ' + k + ' tip runs off the screen');
+        G.tip = null;
+      }
+      g.tips = false;
+      return out;
+    });
+    r.forEach(o => bad.push(o)); errors.forEach(e => bad.push(e));
+    report(`${w} x ${h}: the Dec 10 small fixes: tray tabs in Bigger text (Job 2), undo and redo (Job 3), tips clear of what they name (Job 4), bigger tap areas (Job 5), the home opens in the middle (Job 6)`, bad);
+    await s.ctx.close();
+  }
+
+  // ---------- 6az. free try-on in Life (spec 002 part B, Trying on in Life mode; Dev prompt Dec 10, Job 1) ----------
+  {
+    const bad = [];
+    const s = await fresh(); const { page, errors } = s;
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], frame = () => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      const start = (coins) => { G.menu = null; G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.toastT = null; G.save.coins = coins; SS.openStyle(G, 'sarah'); };
+      const unowned = () => { const have = G.save.clothes || []; return SS.CLOTHES.filter(d => !have.includes(d.id) && !d.holiday && !d.ours).filter(d => ['top', 'bottom', 'shoes', 'hat', 'glasses'].includes(d.slot) && d.price > 0); };
+      const pick3 = () => { const u = unowned(), out3 = []; for (const slot of ['top', 'bottom', 'shoes']) { const d = u.find(q => q.slot === slot && (SS.outfitOf(G, 'sarah')[slot] || {}).id !== q.id); if (d) out3.push(d); } return out3; };
+      const tapCard = async (d) => { const m = G.menu; m.tab = d.slot === 'top' ? 'tops' : d.slot === 'bottom' ? 'bottoms' : d.slot === 'shoes' ? 'shoes' : m.tab; m.search = null; for (let p = 0; p < 12; p++) { m.page = p; await frame(); const h = G.hits.find(q => q.styleCard && q.styleCard.piece && q.styleCard.piece.id === d.id); if (h) { h.fn({ x: h.x + 2, y: h.y + 2 }); return true; } } SS.wear(G, 'sarah', d.id); return false; };
+      // 500 coins: three taps on pieces she doesn't own leave 500
+      start(500); const before = JSON.stringify(SS.outfitOf(G, 'sarah')), list = pick3();
+      if (list.length < 3) out.push('only ' + list.length + ' unowned pieces to try');
+      for (const d of list) await tapCard(d);
+      const total = list.reduce((a, d) => a + d.price, 0);
+      if (G.save.coins !== 500) out.push('trying on three pieces took coins: ' + G.save.coins);
+      if (list.some(d => (G.save.clothes || []).includes(d.id))) out.push('a tried-on piece counts as owned');
+      if (list.some(d => (SS.outfitOf(G, 'sarah')[d.slot] || {}).id !== d.id)) out.push('a tried-on piece is not worn');
+      // leaving by the HOME tab asks KEEP THESE? with the right total; the cursor starts on Keep all
+      await frame(); const home = G.hits.find(q => q.fn && /closeStyle/.test(q.fn.toString()) && q.y > G.H - 120);
+      if (!home) out.push('no HOME tab on the Style tray'); else home.fn({});
+      if (!G.confirm || G.confirm.title !== 'KEEP THESE?') out.push('leaving by HOME with try-ons does not ask KEEP THESE?');
+      else {
+        if (G.confirm.text.indexOf('3 pieces · ' + total + ' coins') < 0) out.push('KEEP THESE? does not say "3 pieces · ' + total + ' coins": ' + G.confirm.text);
+        if (!list.every(d => G.confirm.text.indexOf(d.name) >= 0)) out.push('KEEP THESE? does not name every piece');
+        if (G.confirm.options[G.confirm.cur] !== 'KEEP ALL') out.push('the cursor does not start on Keep all');
+        // Put back: the old outfit and every coin
+        G.confirmPick(0);
+        if (G.menu) out.push('Put back does not go on home');
+        if (JSON.stringify(SS.outfitOf(G, 'sarah')) !== before) out.push('Put back does not restore what she wore before');
+        if (G.save.coins !== 500 || G.save.tryOn) out.push('Put back takes coins or leaves a try-on behind');
+      }
+      // Keep all: pays and they're hers
+      start(500); for (const d of list) await tapCard(d); SS.closeStyle(G);
+      if (G.confirm) G.confirmPick(1);
+      if (G.save.coins !== 500 - total) out.push('Keep all does not pay ' + total + ': ' + G.save.coins);
+      if (!list.every(d => G.save.clothes.includes(d.id) && (SS.outfitOf(G, 'sarah')[d.slot] || {}).id === d.id && !SS.outfitOf(G, 'sarah')[d.slot].tryOn)) out.push('Keep all does not keep them on as hers');
+      // off or swapped: free, and nothing to ask
+      start(500); const u2 = unowned().filter(d => d.slot === 'top'); SS.wear(G, 'sarah', u2[0].id); SS.wear(G, 'sarah', u2[1].id); SS.wear(G, 'sarah', u2[1].id);
+      if (SS.tries(G, 'sarah').length) out.push('a piece taken off or swapped is still asked about'); SS.closeStyle(G); if (G.confirm) out.push('leaving after taking every try-on off still asks'); G.confirm = null;
+      // 100 coins: Keep what I can keeps only what fits, in try-on order
+      start(100); const cheap = unowned().filter(d => d.price <= 100).sort((a, b) => a.price - b.price), dear = unowned().find(d => d.price > 100 && d.slot !== cheap[0].slot);
+      SS.wear(G, 'sarah', dear.id); SS.wear(G, 'sarah', cheap[0].id); SS.closeStyle(G);
+      if (!G.confirm || G.confirm.options[1] !== 'KEEP WHAT I CAN' || G.confirm.text.indexOf('100 coins') < 0) out.push('short of coins, the card does not offer Keep what I can and say how many she has: ' + (G.confirm && G.confirm.text));
+      else { G.confirmPick(1); const o = SS.outfitOf(G, 'sarah'); if (G.save.coins !== 100 - cheap[0].price || (o[cheap[0].slot] || {}).id !== cheap[0].id || (o[dear.slot] || {}).id === dear.id || G.save.clothes.includes(dear.id)) out.push('Keep what I can does not keep only what fits: ' + G.save.coins); }
+      // switching person asks first
+      start(500); SS.wear(G, 'sarah', unowned().find(d => d.slot === 'top').id); G.menu.list = true; await frame();
+      const kh = G.hits.find(q => q.fn && /pickWho/.test(q.fn.toString()) && /keegan|who/.test(q.fn.toString())); SS.stylePress(G, 'down'); SS.stylePress(G, 'a');
+      if (!G.confirm || G.confirm.title !== 'KEEP THESE?') out.push('switching person with a try-on does not ask'); else { G.confirmPick(0); if (G.menu.who === 'sarah') out.push('after the question, the switch does not happen'); }
+      void kh;
+      // Sandbox and gigs: no prices, nothing asked
+      G.menu = null; G.openMode('sandbox'); G.menu = null; SS.openStyle(G, 'sarah'); SS.wear(G, 'sarah', unowned().find(d => d.slot === 'top').id); SS.closeStyle(G); if (G.confirm) out.push('Sandbox asks KEEP THESE?'); G.confirm = null;
+      return out;
+    });
+    r.forEach(o => bad.push(o));
+    // nothing tried on survives a reload as owned, and she reopens in what she wore before
+    const pre = await page.evaluate(() => { const G = SSG; G.menu = null; G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.save.coins = 500; const was = JSON.stringify(SS.outfitOf(G, 'sarah')); SS.openStyle(G, 'sarah'); const d = SS.CLOTHES.find(q => q.slot === 'top' && q.price && !(G.save.clothes || []).includes(q.id) && !q.holiday); SS.wear(G, 'sarah', d.id); G.changed(true, true); return { was, id: d.id }; });
+    await reload(page);
+    const post = await page.evaluate(id => { const G = SSG; G.openMode('life'); return { now: JSON.stringify(SS.outfitOf(G, 'sarah')), owned: (G.save.clothes || []).includes(id), coins: G.save.coins, tryOn: !!G.save.tryOn }; }, pre.id);
+    if (post.owned) bad.push('a tried-on piece is owned after a reload');
+    if (post.now !== pre.was) bad.push('after closing mid try-on she does not reopen in what she wore before');
+    if (post.coins !== 500 || post.tryOn) bad.push('a reload mid try-on changes her coins or keeps the try-on');
+    errors.forEach(e => bad.push(e));
+    report('free try-on in Life (spec 002 part B, Dec 10 Job 1): three try-ons cost nothing, KEEP THESE? on leaving by HOME or switching person, Keep all pays, Put back restores, Keep what I can, Sandbox asks nothing, a reload never keeps a try-on', bad);
+    await s.ctx.close();
+  }
+
+  // ---------- 6ba. the person twice as big on the Style screen (spec 002 part A, Twice as big on tall phones; Dec 10 Job 7) ----------
+  for (const [w, h] of [[430, 932], [375, 667], [320, 480]]) {
+    const bad = [];
+    const s = await fresh({ w, h }); const { page, errors } = s;
+    const r = await page.evaluate(async (tall) => {
+      const G = SSG, out = [], frame = () => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      G.menu = null; G.openMode('sandbox'); G.menu = null;
+      for (const who of ['sarah', 'keegan']) {
+        SS.openStyle(G, who); G.menu.happy = 0;
+        for (let f = 0; f < 4; f++) {
+          G.menu.face = f; await frame(); const F = G.menu.fig, img = SS.figure(G, who, f, G.t);
+          if (tall && F.s !== 2) out.push(`${who}, turn ${f}: drawn at ${F.s}x, not 2x`);
+          if (!tall && F.s === 2) out.push(`${who}, turn ${f}: drawn at 2x where it doesn't fit`);
+          // its painted top under the name chip (y 42), its feet above the tray
+          const d = img.getContext('2d').getImageData(0, 0, img.width, img.height).data; let top = -1, bot = -1;
+          for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) if (d[(y * img.width + x) * 4 + 3] > 128) { if (top < 0) top = y; bot = y; break; }
+          if (F.y + top * F.s < 42) out.push(`${who}, turn ${f}: the head runs into the name chip`);
+          if (F.y + (bot + 1) * F.s > G.H - SS.STYLE_TRAY) out.push(`${who}, turn ${f}: the feet run into the tray`);
+        }
+        // a tap on the top opens the top's colors
+        G.menu.face = 0; G.menu.edit = null; await frame(); const F = G.menu.fig;
+        const ph = G.hits.filter(q => q.fn && /editPiece/.test(q.fn.toString())).pop();
+        if (!ph) out.push('no tap area on ' + who); else { ph.fn({ x: F.x + F.w / 2, y: F.y + Math.round(F.h * .4) }); if (!G.menu.edit || G.menu.edit.slot !== 'top') out.push(`a tap on ${who}'s top at ${F.s}x opens ${G.menu.edit ? G.menu.edit.slot : 'nothing'}`); }
+        SS.closeStyle(G); G.confirm = null;
+      }
+      return out;
+    }, w === 430);
+    r.forEach(o => bad.push(o)); errors.forEach(e => bad.push(e));
+    report(`${w} x ${h}: the Style person ${w === 430 ? 'twice as big' : 'at 1x'} (Dec 10 Job 7): Sarah and Keegan at all four turns clear the name chip and the tray, a tap on the top opens its colors`, bad);
+    await s.ctx.close();
+  }
+
+  // ---------- 6bb. roomier tray cards (spec 001 part C, Roomier cards; mockups/tray-cards-v1; Dec 10 Job 8) ----------
+  for (const [w, h] of [[430, 932], [375, 667], [320, 480]]) {
+    const bad = [];
+    const s = await fresh({ w, h }); const { page, errors } = s;
+    const r = await page.evaluate(async (tall) => {
+      const G = SSG, out = [], frame = () => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      G.menu = null; G.openMode('life'); G.knock = null; G.menu = null; G.toastT = null; SS.setClock(15, 0); if (!G.tray.open) G.toggleTray();
+      if (SS.TRAY_H.catalog !== (tall ? 175 : 110)) out.push('the catalog tray is ' + SS.TRAY_H.catalog + ' tall');
+      if (tall && G.H - 22 - SS.TRAY_H.catalog < 280) out.push('the roomier tray leaves the room under 280 px');
+      for (const tab of SS.catalogTabs(G)) {
+        G.tray.tab = tab; G.tray.page = 0; G.tray.search = null; await frame();
+        const items = G.catalogList(tab).items, cards = G.hits.filter(q => q.card), per = SS.catalogPer(tab);
+        if (cards.length !== Math.min(per, items.length)) out.push(`${tab}: ${cards.length} cards on page 1, not ${Math.min(per, items.length)}`);
+        if (per !== (tab === 'yseeds' || tab === 'ypots' ? 3 : 4) * (tall ? 3 : 2)) out.push(tab + ': ' + per + ' a page');
+        cards.forEach(q => { if (q.y + q.h > G.H || q.x + q.w > 240 || q.h !== (tall ? 39 : 27)) out.push(`${tab}: a card is cut off or ${q.h} tall`); });
+      }
+      // seating at 430 x 932: 12 cards a page (or all there are), the price on its own line under the picture
+      G.tray.tab = 'seating'; await frame();
+      const c = G.c, R0 = c.fillRect, drawn = []; c.fillRect = function (x, y, ww, hh) { drawn.push([x, y, ww, hh, String(c.fillStyle)]); return R0.apply(this, arguments); };
+      const D0 = c.drawImage, pics = []; c.drawImage = function (img, x, y, ww, hh) { if (arguments.length === 5) pics.push([x, y, ww, hh]); return D0.apply(this, arguments); };
+      await frame(); c.fillRect = R0; c.drawImage = D0;
+      const cards = G.hits.filter(q => q.card);
+      cards.forEach(q => { const coin = drawn.find(d => d[4] === '#e7bb4f' && d[0] >= q.x && d[0] < q.x + q.w && d[1] >= q.y && d[1] < q.y + q.h); const pic = pics.find(p => p[0] >= q.x && p[0] < q.x + q.w && p[1] >= q.y && p[1] < q.y + q.h);
+        if (tall && coin && pic && coin[1] < pic[1] + pic[3]) out.push(q.card.id + ': the price sits under its picture'); if (!coin) out.push(q.card.id + ': no price in Life'); });
+      return out;
+    }, w === 430);
+    r.forEach(o => bad.push(o));
+    // drag a card from the last row into the room
+    await page.evaluate(() => { SSG.deselect(); SSG.tray.open = true; SSG.tray.tab = 'seating'; SSG.tray.page = 0; SSG.hold = null; SSG.save.coins = 99999; });
+    await page.waitForTimeout(150);
+    const n0 = await page.evaluate(() => SSG.W.pieces.length);
+    const card = await page.evaluate(() => { const cs = SSG.hits.filter(hh => hh.card), lastY = Math.max(...cs.map(q => q.y)), h = cs.find(q => q.y === lastY); return h && [h.x + h.w / 2, h.y + h.h / 2, h.card.id]; });
+    const spot = await page.evaluate(id => { const W = SSG.W, f = SSG.floor; for (let y = W.ay + 1; y < W.ay + W.home.d - 1; y++) for (let x = W.ax + 1; x < W.ax + W.home.w - 1; x++) if (W.check({ id, f, x, y, r: 0 }).ok) { const q = SS.I.p(x + .5, y + .5, f * SS.FH), s = SSG.cam.toView(q[0] + SS.OFF[0], q[1] + SS.OFF[1]); if (s[1] > 30 && s[1] < SSG.H - SS.TRAY_H.catalog - 10 && s[0] > 10 && s[0] < 200) return s; } return null; }, card && card[2]);
+    if (!card || !spot) bad.push('no card in the last row, or no open spot in view');
+    else {
+      const b = await page.locator('#cv').boundingBox(), k = b.width / 240;
+      await page.mouse.move(b.x + card[0] * k, b.y + card[1] * k); await page.mouse.down();
+      for (let i = 1; i <= 12; i++) { await page.mouse.move(b.x + (card[0] + (spot[0] - card[0]) * i / 12) * k, b.y + (card[1] + (spot[1] - card[1]) * i / 12) * k); await page.waitForTimeout(16); }
+      await page.mouse.up(); await page.waitForTimeout(200);
+      if (await page.evaluate(() => SSG.W.pieces.length) !== n0 + 1) bad.push('dragging a card from the last row into the room does not place it');
+    }
+    errors.forEach(e => bad.push(e));
+    report(`${w} x ${h}: tray cards (Dec 10 Job 8): ${w === 430 ? '3 rows, 12 a page, 55 x 39 with the price under the picture' : '2 rows as before'}, nothing cut off, a card from the last row drags into the room`, bad);
+    await s.ctx.close();
+  }
+
+  // ---------- 6bc. the sky by the clock and the neighborhood around the home (spec 001 part B; mockups/sky-v3; Dec 10 Job 9) ----------
+  {
+    const bad = [];
+    const s = await fresh({ w: 430, h: 932 }); const { page, errors } = s;
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], frame = () => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      const px = (x, y) => [...SS.screenPx(x, y, 1, 1).data].slice(0, 3);
+      const lum = p => .2126 * p[0] + .7152 * p[1] + .0722 * p[2];
+      G.menu = null; G.openMode('life'); G.knock = null; G.menu = null; G.toastT = null; G.reminder = null; SS.setDate(2026, 11, 10);
+      const at = async (h, m) => { SS.setClock(h, m); G.look = SS.look(SS.now(), 'life'); G.changed(false); G.cam.zoom = 1; G.centerCam(false); await frame(); };
+      // the sky's top row (x 1, y 1: left of the top bar's chips) at 3 PM, 6 PM and 11 PM
+      await at(15, 0); let p = px(1, 1); if (!(p[2] > p[0] + 20 && lum(p) > 140)) out.push('at 3 PM the top of the sky is not light blue: ' + p);
+      await at(18, 0); p = px(1, 1); if (!(p[2] > p[1] + 25 && p[0] > p[1] && lum(p) < 110)) out.push('at 6 PM the top of the sky is not violet: ' + p);
+      await at(23, 0); p = px(1, 1);
+      const old = document.createElement('canvas'); old.width = 240; old.height = G.H; const oc = old.getContext('2d'), g = oc.createRadialGradient(120, G.H * .45, 20, 120, G.H * .45, 240); g.addColorStop(0, '#3a2633'); g.addColorStop(1, '#22171f'); oc.fillStyle = g; oc.fillRect(0, 0, 240, G.H);
+      const o = [...oc.getImageData(1, 1, 1, 1).data].slice(0, 3); if (p.some((v, i) => Math.abs(v - o[i]) > 3)) out.push('at 11 PM the sky is not the old night backdrop: ' + p + ' vs ' + o);
+      // blends: 7:50 PM vs 7:10 PM are not a jump (at most half the way between any two minutes)
+      const w1 = SS.skyWeights(new Date(2026, 11, 10, 18, 50)), w2 = SS.skyWeights(new Date(2026, 11, 10, 18, 51)); if (Math.abs(w1.night - w2.night) > .2) out.push('the sky jumps between 6:50 and 6:51 PM');
+      // the hint line contrasts with the sky behind it at all three
+      for (const [h, nm] of [[15, 'day'], [18, 'dusk'], [23, 'night']]) {
+        await at(h, 0); if (G.trayState() !== 'closed') G.toggleTray(); await frame();
+        const ink = SS.backdropInk(), y = G.H - SS.TRAY_H.closed - 12, bgp = px(3, y + 2);
+        const inkL = /rgba/.test(ink) ? 241 : lum([1, 3, 5].map(i => parseInt(ink.substr(i, 2), 16)));
+        if (Math.abs(inkL - lum(bgp)) < 70) out.push(`at ${nm} the hint line's ink (${ink}) does not stand out from the ground behind it (${bgp})`);
+      }
+      // the ground lines up with the lot: the lot's far corner and the ground's tile lines on the same plane at every zoom and turn
+      await at(15, 0);
+      for (const zoom of [1, 2, 3]) for (let k = 0; k < 4; k++) {
+        G.cam.zoom = zoom; G.zoomTo = null; await frame();
+        const L = G.W.lot, C = [[0, 0], [L, 0], [L, L], [0, L]], ground = C.map(q => { const a = SS.I.p(q[0], q[1]); return G.cam.toView(a[0] + SS.OFF[0], a[1] + SS.OFF[1]); }), lot = C.map(q => { const v = SS.vp(q[0], q[1], 0); return G.toScreen(v[0], v[1]); });
+        if (!lot.every(u => ground.some(v => Math.abs(u[0] - v[0]) < .6 && Math.abs(u[1] - v[1]) < .6))) out.push(`zoom ${zoom}, turn ${k}: the ground's plane is off the lot's corners`);
+        G.turnHome(); await new Promise(o2 => setTimeout(o2, 400));
+      }
+      G.cam.zoom = 1;
+      // no green lawn in December: the lot's grass draws in the snow colors (its two fill greens; the tuft green is shared with a code-drawn potted plant)
+      for (const h of [15, 18, 23]) { await at(h, 0); const g0 = G.look.snowGround; if (!g0) { out.push('no snow ground in December at ' + h); continue; }
+        const cvs = document.createElement('canvas'), W = G.W; cvs.width = 2000; cvs.height = 1500; const c2 = cvs.getContext('2d');
+        const d = SS.screenPx(0, 0, 240, G.H).data; let green = 0; for (let i = 0; i < d.length; i += 4) { const [rr, gg, bb] = [d[i], d[i + 1], d[i + 2]]; if ((rr === 0x8b && gg === 0xbd && bb === 0x73) || (rr === 0x86 && gg === 0xb8 && bb === 0x6e)) green++; }
+        if (green > 0) out.push(`at ${h}:00 in December ${green} green lawn pixels show`); void W; void c2; }
+      SS.setDate(null); SS.setClock(null);
+      return out;
+    });
+    r.forEach(o => bad.push(o)); errors.forEach(e => bad.push(e));
+    report('the sky by the clock (Dec 10 Job 9): light blue at 3 PM, violet at 6 PM, the old night at 11 PM, blended; the hint line reads on each; the snowy ground on the lot\'s plane at every zoom and turn; no green lawn in December', bad);
+    await s.ctx.close();
+  }
+
+  // ---------- 6bd. the memory book: found first, then a NEXT TO FIND hint (spec 007 part B; mockups/book-hint-v1; Dec 10 Job 11) ----------
+  {
+    const bad = [];
+    const s = await fresh({ w: 430, h: 932 }); const { page, errors } = s;
+    for (const [w, h] of [[430, 932], [375, 667], [320, 480]]) {
+      await page.setViewportSize({ width: w, height: h }); await page.evaluate(() => window.dispatchEvent(new Event('resize'))); await page.waitForTimeout(150);
+      const r = await page.evaluate(async () => {
+        const G = SSG, out = [], frame = () => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+        G.menu = null; G.openMode('life'); G.knock = null; G.toastT = null; G.reminder = null; SS.setDate(2026, 11, 10);
+        const B = SS.book(); Object.keys(B.moments).forEach(k => delete B.moments[k]); B.photos.length = 0;
+        const draw = async (tab, pg) => { G.pop = null; SS.openBook(G, tab, pg || 0); await frame(); return G.nextCardAt; };
+        // day one: just the card, on the first page under the reward ribbon
+        let card = await draw('cats');
+        if (SS.bookPages(G, 'cats') !== 1) out.push('day one: the cats chapter has ' + SS.bookPages(G, 'cats') + ' pages, not 1');
+        if (!card) out.push('day one: no NEXT TO FIND card'); else {
+          if (card.id !== 'louie-nap') out.push('day one: the card hints ' + card.id + ', not the first moment');
+          if (card.left !== 10) out.push('day one: the card says ' + card.left + ' left');
+          if (card.y < 24 + 22 + 46) out.push('day one: the card is not under the ribbon');
+        }
+        // found order, not table order: no frames for moments not reached
+        const t0 = SS.now().getTime(); SS.moment(G, 'ralph-bow'); B.moments['ralph-bow'].date = t0; SS.moment(G, 'louie-tub'); B.moments['louie-tub'].date = t0 + 1000; SS.moment(G, 'cats-asleep'); B.moments['cats-asleep'].date = t0 + 2000;
+        const L = SS.chapterList(G, 'cats');
+        if (L.map(q => q.id || (q.next && 'card')).join() !== 'ralph-bow,louie-tub,cats-asleep,card') out.push('the chapter is not found moments in found order, then the card: ' + L.map(q => q.id || (q.next && 'card')).join());
+        if (SS.bookPages(G, 'cats') !== 2) out.push('3 found and the card: ' + SS.bookPages(G, 'cats') + ' pages, not 2');
+        card = await draw('cats', 1); if (!card || card.left !== 7 || card.id !== 'louie-nap') out.push('the card on the second page is wrong: ' + JSON.stringify(card));
+        // the pop card opens the page the moment is on
+        G.pop = { id: 'cats-asleep', t0: performance.now() }; G.menu = null; G.hits = []; SS.drawPop(G, 240); G.hits[G.hits.length - 1].fn(); if (!G.menu || G.menu.page !== 1) out.push('the pop card does not open the page its moment is on');
+        // a full chapter ends with its last moment, no card
+        SS.momentsIn('cats').forEach(m => SS.moment(G, m.id)); card = await draw('cats', 4);
+        if (card || SS.chapterList(G, 'cats').some(q => q.next)) out.push('a full chapter still has a card');
+        if (SS.bookPages(G, 'cats') !== 5) out.push('a full chapter has ' + SS.bookPages(G, 'cats') + ' pages, not 5');
+        // never for notes
+        if (await draw('notes')) out.push('the Notes tab has a card');
+        // not out of season: on Jul 1 the holidays card skips snow and Christmas for the Fourth of July
+        SS.setDate(2026, 6, 1); if ((SS.nextToFind(G, 'holidays').m || {}).id !== 'july4') out.push('on Jul 1 the holidays hint is not the Fourth of July: ' + (SS.nextToFind(G, 'holidays').m || {}).id);
+        SS.setDate(2026, 11, 10); if ((SS.nextToFind(G, 'holidays').m || {}).id !== 'first-snow') out.push('on Dec 10 the holidays hint is not the first snow');
+        // not a visitor who hasn't come: Sandbox has no knocks, and the friends' gift waits for a visit
+        G.openMode('sandbox'); const fs0 = SS.nextToFind(G, 'friends').m; if (!fs0 || ['visitor', 'visitor-gift', 'story', 'three-friends'].includes(fs0.id)) out.push('in Sandbox the friends hint is a visit: ' + (fs0 && fs0.id));
+        G.openMode('life'); SS.moment(G, 'visitor'); SS.moment(G, 'gig'); SS.moment(G, 'visit-neighbor'); SS.moment(G, 'creator'); G.save.visit = {};
+        if ((SS.nextToFind(G, 'friends').m || {}).id !== undefined) out.push('before anyone visits, the friends card hints a visit moment: ' + SS.nextToFind(G, 'friends').m.id);
+        if (!SS.nextToFind(G, 'friends')) out.push('the friends card is gone before the chapter is full');
+        // the note moments never get a hint
+        SS.momentsIn('us').forEach(m => { if (!SS.NO_HINT[m.id]) SS.moment(G, m.id); });
+        const nu = SS.nextToFind(G, 'us'); if (!nu || nu.m) out.push('the two of us card hints a note: ' + JSON.stringify(nu && nu.m));
+        // every moment but the notes has a hint of one or two short sentences that fits the card in at most 3 lines
+        const c = G.c; c.font = '12px "VT323", monospace';
+        SS.MOMENTS.forEach(m => { if (SS.NO_HINT[m.id]) return; if (!m.hint) { out.push(m.id + ' has no hint'); return; }
+          let rows = 1, cur = ''; m.hint.split(' ').forEach(wd => { const t2 = cur ? cur + ' ' + wd : wd; if (c.measureText(t2).width > 148 && cur) { rows++; cur = wd; } else cur = t2; });
+          if (rows > 3) out.push(m.id + ': the hint takes ' + rows + ' lines'); });
+        // the card fits inside the page, above the page foot
+        Object.keys(B.moments).forEach(k => delete B.moments[k]);
+        for (const k of ['cats', 'garden', 'kitchen', 'holidays', 'home', 'friends', 'us']) { card = await draw(k); if (!card) { out.push(k + ': no card on day one'); continue; }
+          if (card.y + card.h > G.H - 10 - 24 || card.x < 8 || card.x + card.w > 240 - 22) out.push(k + ': the card does not fit the page'); }
+        SS.moment(G, 'louie-nap'); card = await draw('cats'); if (!card || card.y + card.h > G.H - 10 - 24) out.push('the card under a moment does not fit the page');
+        G.menu = null; SS.setDate(null);
+        return out;
+      });
+      r.forEach(o => bad.push(w + 'x' + h + ': ' + o));
+      if (w === 430) { await page.evaluate(() => { SS.openBook(SSG, 'cats', 0); }); await page.waitForTimeout(300); await page.screenshot({ path: path.join(DIST, 'screen-book-hint-430x932.png') }); await page.evaluate(() => { SSG.menu = null; }); }
+    }
+    bad.push(...errors); await s.ctx.close();
+    report('the memory book, found first (Dec 10 Job 11): day one is just the card under the ribbon, found moments in found order, then NEXT TO FIND with a hint and the count; no card in a full chapter or Notes; out-of-season and not-yet-visited moments skipped; notes never hinted; fits at 430, 375 and 320', bad);
+  }
+
+  // ---------- 6be. sharp words (spec 014 part F; mockups/sharp-text-v1; Dec 10 Job 10): with the switch on, a price on a tray card has crisp edges ----------
+  {
+    const bad = [];
+    const s = await fresh({ w: 430, h: 932, scale: 3, init: () => { window.SS_SHARP = true; } }); const { page, errors } = s;
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], frame = () => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      G.menu = null; G.openMode('life'); G.knock = null; G.toastT = null; G.reminder = null; SS.setClock(15, 0);
+      if (G.trayState() === 'closed') G.toggleTray(); G.tray.tab = 'seating'; G.tray.page = 0; await frame();
+      const cv = document.getElementById('cv');
+      if (G.K !== 5 || cv.width !== 1200) out.push('on her phone the screen canvas is not 5 phone pixels a game pixel: K ' + G.K + ', ' + cv.width + ' wide');
+      // where a price is drawn on the first card: catch the words as they draw
+      const ft = G.c.fillText, seen = []; G.c.fillText = function (t, x, y) { const m = this.getTransform(); seen.push({ t: String(t), x: m.a * x + m.e, y: m.d * y + m.f, w: this.measureText(String(t)).width * m.a, font: this.font, base: this.textBaseline, align: this.textAlign, col: this.fillStyle }); return ft.apply(this, arguments); };
+      await frame(); G.c.fillText = ft;
+      const p = seen.find(q => /^\d+$/.test(q.t) && q.y > (G.H - SS.TRAY_H.closed - 175) * G.K && /Press Start/.test(q.font));
+      if (!p) { out.push('no price drawn on a tray card'); return out; }
+      // the box around it, in phone pixels (the words draw from the top, left aligned)
+      const size = parseFloat(p.font) * G.K, x0 = Math.floor(p.align === 'center' ? p.x - p.w / 2 : p.align === 'right' ? p.x - p.w : p.x) - 3, y0 = Math.floor(p.base === 'top' ? p.y : p.y - size) - 3, w = Math.ceil(p.w) + 6, h = Math.ceil(size) + 6;
+      const score = (d, w, h) => {   // phone pixels between the ink and the paper that aren't on the letters' very edge (a blur band)
+        const px = (x, y) => { const i = (y * w + x) * 4; return [d[i], d[i + 1], d[i + 2]]; }, lum = q => q[0] * .3 + q[1] * .59 + q[2] * .11;
+        let lo = 255, hi = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const l = lum(px(x, y)); lo = Math.min(lo, l); hi = Math.max(hi, l); }
+        const kind = (x, y) => { const l = lum(px(x, y)); return l <= lo + (hi - lo) * .15 ? 'ink' : l >= hi - (hi - lo) * .15 ? 'bg' : 'mid'; };
+        let mid = 0, band = 0;
+        for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { if (kind(x, y) !== 'mid') continue; mid++; let ink = false, bg = false; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const k = kind(x + dx, y + dy); if (k === 'ink') ink = true; if (k === 'bg') bg = true; } if (!(ink && bg)) band++; }
+        return { mid, band, lo, hi };
+      };
+      const on = score(G.c.getImageData(x0, y0, w, h).data, w, h);
+      if (on.hi - on.lo < 60) out.push('the price box has no contrast: ' + JSON.stringify(on));
+      if (on.band > 2) out.push('with sharp words on, the price "' + p.t + '" has ' + on.band + ' phone pixels of blur around its letters (wanted at most a one-pixel edge)');
+      // and the test bites: the same price with the switch off (the game-size canvas blown up 5x) has a blur band
+      window.SS_SHARP = false; window.dispatchEvent(new Event('resize')); await frame();
+      const K = 5, gx = Math.floor(x0 / K), gy = Math.floor(y0 / K), gw = Math.ceil(w / K) + 1, gh = Math.ceil(h / K) + 1, g = G.c.getImageData(gx, gy, gw, gh).data, big = new Uint8ClampedArray(w * h * 4);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const sx = Math.floor((x0 + x) / K) - gx, sy = Math.floor((y0 + y) / K) - gy, si = (sy * gw + sx) * 4, di = (y * w + x) * 4; for (let k = 0; k < 4; k++) big[di + k] = g[si + k]; }
+      const off = score(big, w, h); if (off.band <= on.band + 10) out.push('the crisp-edge test does not tell sharp words from the old blur (off ' + off.band + ', on ' + on.band + ')');
+      window.SS_SHARP = true; window.dispatchEvent(new Event('resize')); await frame();
+      return out;
+    });
+    r.forEach(o => bad.push(o));
+    // Bigger text still works on top of it, and a tap on the second card selects it
+    const r2 = await page.evaluate(async () => {
+      const G = SSG, out = [], frame = () => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      SS.setBigText(true); G.changed(true); await frame(); if (G.K !== 5) out.push('Bigger text turned sharp words off');
+      SS.setBigText(false); G.changed(true); await frame();
+      return out;
+    });
+    r2.forEach(o => bad.push(o));
+    const card = await page.evaluate(() => { const h = SSG.hits.filter(h => h.card && SS.canBuy(SSG, h.card))[0]; return h && { x: h.x + h.w / 2, y: h.y + h.h / 2 }; });
+    if (card) { const bb = await page.locator('#cv').boundingBox(), k = bb.width / 240; await page.touchscreen.tap(bb.x + card.x * k, bb.y + card.y * k); await page.waitForTimeout(250);
+      if (await page.evaluate(() => !SSG.hold)) bad.push('with sharp words on, a tap on a tray card does not pick it up'); } else bad.push('no tray cards to tap');
+    await page.screenshot({ path: path.join(DIST, 'screen-sharp-words-430x932.png') });
+    bad.push(...errors); await s.ctx.close();
+    report('sharp words (Dec 10 Job 10, switch ' + (SHARP === undefined ? 'as shipped' : SHARP ? 'forced on' : 'forced off') + '): the screen canvas at 5 phone pixels a game pixel, a tray price with crisp edges (and blurred with the switch off), Bigger text keeps it, taps land', bad);
   }
 
   // ---------- 7. test saves ----------

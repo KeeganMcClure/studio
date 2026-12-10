@@ -199,7 +199,7 @@
     R(x, y, 15, 15, 'rgba(255,246,234,.95)'); R(x, y + 14, 15, 1, P.trayEdge);
     var img = SS.headImg ? SS.headImg('sarah', false, SS.mapWear ? SS.mapWear(G, 'sarah') : null) : null;
     if (img) { var c = G.c; c.save(); c.beginPath(); c.rect(x + 1, y + 1, 13, 13); c.clip(); c.drawImage(img, Math.round(x + 7.5 - img.width / 2), y + 1); c.restore(); }
-    SS.hit(G, x - 1, y - 1, 17, 17, function () { SS.findSarah(G); });
+    SS.hit(G, x - 3, y - 4, 21, 22, function () { SS.findSarah(G); });   // its tap area fills the gaps beside it (Dec 10 Job 5)
   };
 
   // ---------- Bigger text: every word in cards, trays and bubbles about a third bigger (kept for the whole game) ----------

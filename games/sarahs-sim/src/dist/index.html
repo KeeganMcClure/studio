@@ -980,6 +980,8 @@ window.SS_SOUND = {"list":{"music":["title","morning-1","morning-2","afternoon-1
 //     cancel()             a drag stopped by a second finger or a cancelled touch
 //     wheel(g)             mouse wheel or trackpad on a computer: the same g as pinch
 //   })
+//     space()              optional: the game's own size {w, h} when the canvas holds more pixels than game pixels (Sarah's
+//                          Sim's sharp words, spec 014 part F): points are then in game pixels
 // attach returns {dragging(), busy()}: whether a drag, or any gesture, is under way.
 (function () {
   var SLOP = 4;   // canvas px a finger may wander and still count as a tap
@@ -988,7 +990,8 @@ window.SS_SOUND = {"list":{"music":["title","morning-1","morning-2","afternoon-1
     var pts = {}, mode = null, start = null, last = null, pinchLast = null;
     function local(e) {
       var r = cv.getBoundingClientRect();
-      return { x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height };
+      var sz = o.space ? o.space() : { w: cv.width, h: cv.height };
+      return { x: (e.clientX - r.left) * sz.w / r.width, y: (e.clientY - r.top) * sz.h / r.height };
     }
     function two() { var k = Object.keys(pts); return k.length >= 2 ? [pts[k[0]], pts[k[1]]] : null; }
     function pinchState(t) { return { d: Math.hypot(t[0].x - t[1].x, t[0].y - t[1].y) || 1, mx: (t[0].x + t[1].x) / 2, my: (t[0].y + t[1].y) / 2 }; }
@@ -1544,7 +1547,7 @@ var SS = window.SS = window.SS || {};
   SS.btn = function (x, y, w, s, on, h, size) {
     h = h || 14;
     R(x, y, w, h, on ? P.rose : P.cell); R(x, y + h - 1, w, 1, on ? P.roseSh : P.trayEdge); if (on) R(x, y, w, 1, P.roseHi);
-    txt(s, x + w / 2, y + Math.round((h - (size || 6)) / 2), on ? '#fff' : P.ink, size || 6, 'center');
+    txt(s, x + w / 2, y + Math.round((h - (size || 6)) / 2), on ? '#fff' : P.ink, size || 6, 'center', w - 4);   // never past the chip, at either size (Dec 10 Job 2)
   };
   SS.chev = function (x, y, col) { R(x, y, 1, 7, col); R(x + 1, y + 1, 1, 5, col); R(x + 2, y + 2, 1, 3, col); R(x + 3, y + 3, 1, 1, col); };
   SS.check = function (x, y, col) { R(x, y + 3, 2, 2, col); R(x + 2, y + 5, 2, 2, col); R(x + 4, y + 3, 2, 2, col); R(x + 6, y + 1, 2, 2, col); R(x + 8, y - 1, 2, 2, col); };
@@ -1572,7 +1575,7 @@ var SS = window.SS = window.SS || {};
     if (s === 'turn') { c.strokeStyle = ink; c.beginPath(); c.arc(x + w / 2, y + 7, 3.5, -2.6, 2.2); c.stroke(); R(x + w / 2 - 5, y + 2, 3, 1, ink); R(x + w / 2 - 3, y + 2, 1, 3, ink); }
     else if (s === 'move') { R(x + w / 2 - .5, y + 2, 1, 9, ink); R(x + w / 2 - 4.5, y + 6, 9, 1, ink); R(x + w / 2 - 1.5, y + 3, 3, 1, ink); R(x + w / 2 - 1.5, y + 9, 3, 1, ink); R(x + w / 2 - 3.5, y + 5, 1, 3, ink); R(x + w / 2 + 2.5, y + 5, 1, 3, ink); }
     else if (s === 'away') SS.cross(x + w / 2 - 4, y + 3, ink);
-    else txt(s, x + w / 2, y + 4, ink, 5, 'center');
+    else txt(s, x + w / 2, y + 4, ink, 5, 'center', w - 2);
   };
   // 12 x 12 row icons for the Start menu (mockups/start-menu-v1)
   function heartTiny(x, y, col) { R(x, y, 1, 1, col); R(x + 2, y, 1, 1, col); R(x, y + 1, 3, 1, col); R(x + 1, y + 2, 1, 1, col); }
@@ -4871,9 +4874,9 @@ var SS = window.SS = window.SS || {};
 
   // the Paths tab's cards: ground to paint, then the path and patio pieces
   SS.yardGroundCards = function () { return GROUND.map(function (g) { return { ground: g[0], name: g[1], col: g[2] }; }); };
-  SS.drawGroundCard = function (G, it, sx, sy) {
-    var c = G.c, on = G.brush === it.ground;
-    R(c, sx, sy, 55, 27, on ? '#fde3ea' : P.cell); R(c, sx, sy + 26, 55, 1, P.trayEdge);
+  SS.drawGroundCard = function (G, it, sx, sy, ch) {
+    var c = G.c, on = G.brush === it.ground; ch = ch || 27;
+    R(c, sx, sy, 55, ch, on ? '#fde3ea' : P.cell); R(c, sx, sy + ch - 1, 55, 1, P.trayEdge); sy += Math.round((ch - 27) / 2);   // a roomier card: the same, in its middle (Dec 10 Job 8)
     // a small diamond of the ground
     var cx = sx + 14, cy = sy + 12, Pf = function (a, b) { return [cx + (a - b) * 10, cy + (a + b - 1) * 5]; };
     var poly = function (cc, pts, col) { cc.fillStyle = col; cc.beginPath(); pts.forEach(function (p, i) { if (i) cc.lineTo(p[0], p[1]); else cc.moveTo(p[0], p[1]); }); cc.closePath(); cc.fill(); };
@@ -8041,11 +8044,13 @@ var SS = window.SS = window.SS || {};
   SS.FLOOR_KINDS = ['planks', 'oak', 'walnut', 'herringbone', 'check', 'hex', 'tile', 'carpet', 'cork', 'stone'];
   function drawGround(c, W, t, look, ground) { // the lot: grass with a little winter frost, the path to the front, the yard behind
     var n = W.lot;
-    poly(c, [P(0, 0), P(n, 0), P(n, n), P(0, n)], '#8bbd73');
+    // in winter the grass is snow in the ground's colors, its tufts in the line color (spec 001 part B; Dec 10 Job 9)
+    var SG = look && look.snowGround, g0 = SG ? SG[0] : '#8bbd73', g1 = SG ? SG[0] : '#86b86e', tuft = SG ? SG[1] : '#79a964', tuftHi = SG ? SG[1] : '#b9e0a2';
+    poly(c, [P(0, 0), P(n, 0), P(n, n), P(0, n)], g0);
     for (var i = 0; i < n; i++) for (var j = 0; j < n; j++) {
-      if ((i + j) % 2) poly(c, [P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)], '#86b86e');
-      if ((i * 7 + j * 3) % 5 === 0) { var p = P(i + .5, j + .5); R(c, p[0], p[1], 2, 1, '#79a964'); R(c, p[0] + 1, p[1] - 1, 1, 1, '#b9e0a2'); }
-      if (look && look.snow && (i * 5 + j * 11) % 4 === 0) { var s = P(i + .3, j + .6); R(c, s[0], s[1], 3, 1, 'rgba(244,241,251,.8)'); }
+      if ((i + j) % 2) poly(c, [P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)], g1);
+      if ((i * 7 + j * 3) % 5 === 0) { var p = P(i + .5, j + .5); R(c, p[0], p[1], 2, 1, tuft); R(c, p[0] + 1, p[1] - 1, 1, 1, tuftHi); }
+      if (!SG && look && look.snow && (i * 5 + j * 11) % 4 === 0) { var s = P(i + .3, j + .6); R(c, s[0], s[1], 3, 1, 'rgba(244,241,251,.8)'); }
     }
     if (ground && SS.drawYardGround) SS.drawYardGround(c, W, ground, P, poly, look);   // the yard's soil, paths and patio (spec 005, part A)
     // the front path from the door to the street
@@ -8321,7 +8326,7 @@ var SS = window.SS = window.SS || {};
     var hits = [];
     // the ground, the floor below (dimmed) and this floor's tiles only change when something is placed or the view
     // changes, so they're drawn once into a layer and reused (o.version counts changes to the home)
-    var key = [F, o.version, look.snow ? 1 : 0, W.pieces.length, SS.view.k, o.walls, o.ground ? JSON.stringify(o.ground).length : 0].join('|');
+    var key = [F, o.version, look.snow ? 1 : 0, look.snowGround ? look.snowGround[0] : '', W.pieces.length, SS.view.k, o.walls, o.ground ? JSON.stringify(o.ground).length : 0].join('|');
     if (BASE.key !== key) {
       var b = BASE.cv || (BASE.cv = document.createElement('canvas')); b.width = WORLD[0]; b.height = WORLD[1];
       var bc = b.getContext('2d'); bc.setTransform(1, 0, 0, 1, OFF[0], OFF[1]);
@@ -8542,7 +8547,10 @@ var SS = window.SS = window.SS || {};
   SS.season = season;
   SS.look = function (d, mode) {
     var snow = season(d) === 'winter', december = d.getMonth() === 11;
-    if (mode !== 'life') return { tint: null, sky: ['#7f9fcf', '#d6e4f3'], glow: .55, dark: 0, stars: false, snow: snow, december: december, name: 'day' };
+    // in winter the lot's grass shows as snow, in the ground's colors by the sky (spec 001 part B; Dec 10 Job 9): rounded to
+    // the nearest of the three skies, so the scene's cache doesn't redraw every minute of a blend
+    var snowGround = null; if (snow && SS.skyWeights) { var sw = SS.skyWeights(d), sk = sw.day >= sw.dusk && sw.day >= sw.night ? 'day' : sw.dusk >= sw.night ? 'dusk' : 'night'; snowGround = [SS.SKY_PAL[sk].snow, SS.SKY_PAL[sk].snowSh]; }
+    if (mode !== 'life') return { tint: null, sky: ['#7f9fcf', '#d6e4f3'], glow: .55, dark: 0, stars: false, snow: snow, snowGround: snowGround, december: december, name: 'day' };
     var m = d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60;
     for (var i = 0; i < K.length - 1; i++) if (m >= K[i][0] && m <= K[i + 1][0]) break;
     var a = K[i], b = K[i + 1], k = (m - a[0]) / Math.max(1, b[0] - a[0]);
@@ -8550,7 +8558,7 @@ var SS = window.SS = window.SS || {};
     var A = a[1], B = b[1], h = d.getHours(), mul = mixHex(A.mul, B.mul, k);
     return { tint: mul === '#ffffff' ? null : mul,
       sky: [mixHex(A.sky[0], B.sky[0], k), mixHex(A.sky[1], B.sky[1], k)], glow: A.glow + (B.glow - A.glow) * k, dark: A.dark + (B.dark - A.dark) * k,
-      stars: (A.stars + (B.stars - A.stars) * k) > .5, snow: snow, december: december, fireworks: d.getMonth() === 6 && d.getDate() === 4,
+      stars: (A.stars + (B.stars - A.stars) * k) > .5, snow: snow, snowGround: snowGround, december: december, fireworks: d.getMonth() === 6 && d.getDate() === 4,
       name: h >= 6 && h < 11 ? 'morning' : h >= 11 && h < 17 ? 'daytime' : h >= 17 && h < 22 ? 'evening' : 'late night' };
   };
   var DAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'], MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
@@ -8566,6 +8574,104 @@ var SS = window.SS = window.SS || {};
   SS.setClock = function (h, m) { if (testing) fixed = h === null ? null : [h, m || 0]; };
   SS.setDate = function (y, mo, d) { if (testing) fixedDate = y === null ? null : [y, mo, d]; };
   SS.now = function () { var d = new Date(); if (fixedDate) d.setFullYear(fixedDate[0], fixedDate[1], fixedDate[2]); if (fixed) d.setHours(fixed[0], fixed[1], 0, 0); return d; };
+})();
+
+</script>
+<script>/* sky.js */
+// Sarah's Sim: the sky and the neighborhood around the home (spec 001 part B, The sky and The neighborhood around the home;
+// mockups/sky-v1 for the colors, sky-v3 for what's built; Dev prompt Dec 10, Job 9).
+// The sky follows the clock (SS.now(), so ?date=, ?clock= and the checks' clock work) in every mode: day 8 AM to 4 PM,
+// dusk 4 to 7 PM and dawn 6 to 8 AM, night 7 PM to 6 AM, blended over 30 minutes at each edge. The night is exactly the old
+// backdrop (the radial #3a2633 to #22171f). Behind the home, on the room's own projection (SS.I.p + SS.OFF + the camera's
+// toView), so it pans and zooms with the room: a snowy ground 16 tiles past the lot each way with faint lines every 4 tiles,
+// the two back streets with curbs, rowhouses across them, far towers on the ground's far edges, and a lamp at the back
+// corner. It's drawn in the view's own directions, so the streets and rowhouses always sit behind the home when it turns.
+// Backdrop only: no taps.
+(function () {
+  var PAL = {
+    day: { sky: ['#9fc3dc', '#c9dbe6', '#ece3da'], far: '#b7c6d3', farWin: '#b7c6d3', lit: '#b98473', shade: '#9c6a5c', roofTop: '#f4f1ee', trim: '#efe6dc', win: '#c9d8e4', winLit: '#c9d8e4', door: '#5b6b5e', snow: '#f3f1ee', snowSh: '#e1e5ec', street: '#cfd3da', curb: '#bfc4cc', lamp: '#f3e2b0', post: '#3b2a35' },
+    dusk: { sky: ['#4f4478', '#9a6f93', '#eba98c'], far: '#7a6388', farWin: '#f3c98a', lit: '#8a5560', shade: '#6c4252', roofTop: '#e6cdd2', trim: '#c9a3a3', win: '#5b4560', winLit: '#ffd38a', door: '#3d3040', snow: '#e8d3d7', snowSh: '#d2bccb', street: '#bfa9bd', curb: '#ad97ad', lamp: '#ffd38a', post: '#3b2a35' },
+    night: { sky: ['#3a2633', '#2c1d28', '#22171f'], far: '#33232f', farWin: '#c9955a', lit: '#3a2630', shade: '#2c1c25', roofTop: '#4a4458', trim: '#3b2a35', win: '#2a1e28', winLit: '#f3c46a', door: '#1d131a', snow: '#4a4458', snowSh: '#3e3a4c', street: '#34303f', curb: '#2c2836', lamp: '#f3c46a', post: '#1d131a' }
+  };
+  SS.SKY_PAL = PAL;
+  // minute of the day -> how much of each sky; the edges are 30 minutes wide, centered on the hour named in the spec
+  var KEYS = [[0, 'night'], [345, 'night'], [375, 'dusk'], [465, 'dusk'], [495, 'day'], [945, 'day'], [975, 'dusk'], [1125, 'dusk'], [1155, 'night'], [1440, 'night']];
+  function hex(h) { var n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+  function mix3(w, a, b, c) { var A = hex(a), B = hex(b), C = hex(c); return '#' + [0, 1, 2].map(function (i) { return ('0' + Math.round(A[i] * w.day + B[i] * w.dusk + C[i] * w.night).toString(16)).slice(-2); }).join(''); }
+  SS.skyWeights = function (d) {
+    var m = d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60, w = { day: 0, dusk: 0, night: 0 };
+    for (var i = 0; i < KEYS.length - 1; i++) if (m >= KEYS[i][0] && m <= KEYS[i + 1][0]) break;
+    var a = KEYS[i], b = KEYS[i + 1], k = (m - a[0]) / Math.max(1, b[0] - a[0]); k = k * k * (3 - 2 * k);
+    w[a[1]] += 1 - k; w[b[1]] += k; return w;
+  };
+  // the palette at a moment, blended; sky colors in .sky, and lit: whether windows glow (dusk and night)
+  SS.skyAt = function (d) {
+    var w = SS.skyWeights(d), T = { w: w, lit: w.day < .5 };
+    Object.keys(PAL.day).forEach(function (k) { T[k] = k === 'sky' ? [0, 1, 2].map(function (i) { return mix3(w, PAL.day.sky[i], PAL.dusk.sky[i], PAL.night.sky[i]); }) : mix3(w, PAL.day[k], PAL.dusk[k], PAL.night[k]); });
+    return T;
+  };
+  // words drawn straight on the backdrop: the tray ink on a light sky, light as before on the night (spec 001 part B)
+  SS.backdropInk = function () { return SS.skyWeights(SS.now()).night >= .5 ? 'rgba(255,241,226,.85)' : SS.P.ink; };
+
+  var cache = { key: null, cv: null };
+  // draws the sky and the neighborhood over the whole screen (W x H) for camera cam, lot size L
+  SS.drawSky = function (c, G, W, H) {
+    var d = SS.now(), T = SS.skyAt(d), cam = G.cam, L = G.W.lot;
+    var key = [W, H, Math.round(cam.x * 4), Math.round(cam.y * 4), cam.zoom.toFixed(3), L, T.sky.join(), T.lit ? 1 : 0, SS.OFF.join()].join('|');
+    if (cache.key !== key) { cache.key = key; cache.cv = paint(W, H, T, cam, L); }
+    c.drawImage(cache.cv, 0, 0);
+  };
+  function paint(W, H, T, cam, L) {
+    var cv = cache.cv && cache.cv.width === W && cache.cv.height === H ? cache.cv : document.createElement('canvas'); cv.width = W; cv.height = H;
+    var c = cv.getContext('2d'), I = SS.I, w = T.w;
+    var P = function (x, y, z) { var q = I.p(x, y, z || 0); return cam.toView(q[0] + SS.OFF[0], q[1] + SS.OFF[1]); };
+    var poly = function (pts, col) { c.fillStyle = col; c.beginPath(); pts.forEach(function (p, i) { if (i) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); }); c.closePath(); c.fill(); };
+    var quad = function (a, b, cc, dd, col) { poly([a, b, cc, dd], col); };
+    // the sky: top to bottom over the whole screen; the night's own radial on top as the night comes in (at full night, exactly
+    // the old backdrop)
+    var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, T.sky[0]); g.addColorStop(.35, T.sky[1]); g.addColorStop(.6, T.sky[2]); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    if (w.night > 0) { var g2 = c.createRadialGradient(W / 2, H * .45, 20, W / 2, H * .45, W); g2.addColorStop(0, '#3a2633'); g2.addColorStop(1, '#22171f'); c.globalAlpha = w.night; c.fillStyle = g2; c.fillRect(0, 0, W, H); c.globalAlpha = 1; }
+    var E = 16, A = -E, B = L + E, s = 7, rnd = function () { return (s = s * 16807 % 2147483647) / 2147483647; };
+    // far towers standing on the ground's far edges
+    for (var t = 0; t <= 1.0001; t += 1 / 14) {
+      [P(A + (B - A) * t, A), P(A, A + (B - A) * t)].forEach(function (e) {
+        var h = (26 + Math.floor(rnd() * 50)) * cam.zoom, ww = (7 + Math.floor(rnd() * 6)) * cam.zoom; c.fillStyle = T.far; c.fillRect(Math.round(e[0] - ww / 2), Math.round(e[1] - h), Math.round(ww), Math.round(h + 2));
+        if (h > 60 * cam.zoom) c.fillRect(Math.round(e[0] - cam.zoom), Math.round(e[1] - h - 8 * cam.zoom), Math.round(2 * cam.zoom), Math.round(8 * cam.zoom));
+        for (var yy = e[1] - h + 4 * cam.zoom; yy < e[1] - 3 * cam.zoom; yy += 5 * cam.zoom) for (var xx = e[0] - ww / 2 + 2 * cam.zoom; xx < e[0] + ww / 2 - cam.zoom; xx += 3 * cam.zoom) if (rnd() < .3 && T.lit) { c.fillStyle = T.farWin; c.fillRect(Math.round(xx), Math.round(yy), Math.round(cam.zoom), Math.round(2 * cam.zoom)); }
+      });
+    }
+    // the ground on the lot's own plane, with faint lines every 4 tiles
+    quad(P(A, A), P(B, A), P(B, B), P(A, B), T.snow);
+    c.strokeStyle = T.snowSh; c.lineWidth = 1; c.globalAlpha = .35;
+    for (var x = A; x <= B; x += 4) { var p1 = P(x, A), p2 = P(x, B); c.beginPath(); c.moveTo(p1[0], p1[1]); c.lineTo(p2[0], p2[1]); c.stroke(); }
+    for (var y = A; y <= B; y += 4) { var q1 = P(A, y), q2 = P(B, y); c.beginPath(); c.moveTo(q1[0], q1[1]); c.lineTo(q2[0], q2[1]); c.stroke(); }
+    c.globalAlpha = 1;
+    // the streets behind the lot on both back sides, each with a curb
+    quad(P(A, -5), P(B, -5), P(B, -1.6), P(A, -1.6), T.street); quad(P(A, -1.6), P(B, -1.6), P(B, -1), P(A, -1), T.curb);
+    quad(P(-5, A), P(-1.6, A), P(-1.6, B), P(-5, B), T.street); quad(P(-1.6, A), P(-1, A), P(-1, B), P(-1.6, B), T.curb);
+    // rowhouses across the streets: their lit (+y, left) and shaded (+x, right) fronts toward the home, far to near
+    var house = function (x0, y0, x1, y1, h, faceY) {
+      quad(P(x1, y0), P(x1, y1), P(x1, y1, h), P(x1, y0, h), T.shade);
+      quad(P(x0, y1), P(x1, y1), P(x1, y1, h), P(x0, y1, h), T.lit);
+      poly([P(x0, y0, h), P(x1, y0, h), P(x1, y1, h), P(x0, y1, h)], T.roofTop);
+      quad(P(x0, y1, h - 3), P(x1, y1, h - 3), P(x1, y1, h), P(x0, y1, h), T.trim);
+      quad(P(x1, y0, h - 3), P(x1, y1, h - 3), P(x1, y1, h), P(x1, y0, h), T.trim);
+      for (var f = 0; f < Math.floor(h / 30); f++) {
+        var z0 = 10 + f * 30;
+        if (faceY) for (var u = x0 + .5; u < x1 - .6; u += 1.4) { var on = rnd() < .5 && T.lit; quad(P(u, y1, z0), P(u + .7, y1, z0), P(u + .7, y1, z0 + 14), P(u, y1, z0 + 14), on ? T.winLit : T.win); }
+        else for (var v = y0 + .5; v < y1 - .6; v += 1.4) { var on2 = rnd() < .5 && T.lit; quad(P(x1, v, z0), P(x1, v + .7, z0), P(x1, v + .7, z0 + 14), P(x1, v, z0 + 14), on2 ? T.winLit : T.win); }
+      }
+      if (faceY) quad(P(x1 - 1.2, y1, 0), P(x1 - .6, y1, 0), P(x1 - .6, y1, 18), P(x1 - 1.2, y1, 18), T.door);
+      else quad(P(x1, y1 - 1.2, 0), P(x1, y1 - .6, 0), P(x1, y1 - .6, 18), P(x1, y1 - 1.2, 18), T.door);
+    };
+    for (var hx = A + 1; hx < B - 1; hx += 3.2) house(hx, -12, hx + 3.2, -6, 88 + Math.floor(rnd() * 3) * 10, true);
+    for (var hy = A + 1; hy < B - 1; hy += 3.2) house(-12, hy, -6, hy + 3.2, 88 + Math.floor(rnd() * 3) * 10, false);
+    // the street lamp at the back corner, lit at dusk and night
+    var lp = P(-1.4, -1.4), z = cam.zoom; c.fillStyle = T.post; c.fillRect(Math.round(lp[0]), Math.round(lp[1] - 34 * z), Math.round(2 * z), Math.round(34 * z));
+    c.fillStyle = T.lit ? T.lamp : T.post; c.fillRect(Math.round(lp[0] - 2 * z), Math.round(lp[1] - 38 * z), Math.round(6 * z), Math.round(5 * z));
+    if (T.lit) { var gl = c.createRadialGradient(lp[0] + z, lp[1] - 36 * z, 1, lp[0] + z, lp[1] - 36 * z, 14 * z); gl.addColorStop(0, 'rgba(255,211,138,.45)'); gl.addColorStop(1, 'rgba(255,211,138,0)'); c.fillStyle = gl; c.fillRect(lp[0] - 14 * z, lp[1] - 50 * z, 28 * z, 28 * z); }
+    return cv;
+  }
 })();
 
 </script>
@@ -9610,6 +9716,100 @@ var SS = window.SS = window.SS || {};
   SS.MOMENT_WAITS = {};
   SS.momentsIn = function (k) { return M.filter(function (m) { return m.ch === k && !SS.MOMENT_WAITS[m.id]; }); };
 
+  // ---------- NEXT TO FIND (spec 007 part B, Keegan Dec 10; mockups/book-hint-v1): a chapter shows only the moments she has
+  // found, then one card with a gentle hint for a moment not found yet. Claude default: the Developer drafted these hints from
+  // each moment's trigger, for Keegan to read on the phone. Notes stay a surprise, so the note moments never get a hint.
+  var HINT = {
+    'louie-nap': 'Louie loves a new piece. Try one where he naps.', 'louie-tub': 'Louie likes to keep watch over a long soak.',
+    'louie-chats': 'Louie has a lot to say. Maybe he wants a snack.', 'ralph-toys': 'Ralph has a soft spot for his toys.',
+    'ralph-cook': 'Ralph never misses dinner being made.', 'ralph-steal': 'Ralph has his eye on Louie\'s warm spot.',
+    'ralph-vacuum': 'Ralph has opinions about cleaning day.', 'wand': 'Ralph would love a game. Something with feathers?',
+    'ralph-bow': 'Ralph would look so dapper dressed up.', 'cats-asleep': 'Now and then both cats nap at the same time.',
+    'seed': 'Every garden starts small. Plant something.', 'sprout': 'A seed needs water and a little time.',
+    'bloom': 'Flowers take a while. Keep them watered.', 'harvest': 'Something you grow will be ready to pick.',
+    'bed-full': 'Fill every spot in one garden bed.', 'houseplant': 'Houseplants grow best somewhere warm inside.',
+    'greenhouse': 'A glass house for the plants would be lovely.', 'snow-beds': 'Leave a garden bed out under winter skies.',
+    'pumpkin': 'Something orange grows well in the fall.', 'four-seasons': 'Grow something in every season of the year.',
+    'cook-first': 'Make dinner together sometime.', 'dish-burritos': 'Something warm, wrapped up with beans.',
+    'dish-spaghetti': 'A red-sauce classic, twirled on a fork.', 'dish-eggs': 'An easy breakfast, sunny side up.',
+    'dish-beef': 'Something green and something seared.', 'dish-nachos': 'A cheesy plate to share.',
+    'dish-sandwiches': 'Breakfast you can hold in one hand.', 'dish-subs': 'A big sandwich, saucy and warm.',
+    'dish-ravioli': 'Little pasta pillows for dinner.', 'dish-tacos': 'A spicy start to the morning.',
+    'dish-shawarma-alfredo': 'A creamy pasta with a spiced twist.', 'dish-fried-chicken-sandwiches': 'Something crispy on a bun.',
+    'dish-elote': 'Street corn, served in a cup.', 'dish-pot-pie': 'Comfort food under a golden crust.',
+    'dish-chili-cornbread': 'A warm pot of something, with bread on the side.', 'dish-lasagna-soup': 'A favorite pasta, made into a soup.',
+    'dish-sloppy-joe-skillet': 'A messy classic, all in one pan.', 'dish-japanese-curry': 'A thick, warming curry over rice.',
+    'dish-marry-me-pasta': 'A pasta so good it comes with a proposal.', 'dish-butter-chicken': 'Something creamy, golden and buttery.',
+    'first-snow': 'Once winter starts, watch the windows.', 'tree-trimmed': 'A Christmas tree looks bare without its trimmings.',
+    'xmas-morning': 'Open the game on Christmas morning.', 'nye': 'Stay up for midnight on New Year\'s Eve.',
+    'valentines': 'Something sweet happens on Feb 14.', 'spring': 'The first warm day comes with spring.',
+    'july4': 'Look outside on the Fourth of July, after dark.', 'halloween': 'On Halloween, you both need costumes.',
+    'thanksgiving': 'Come home for Thanksgiving dinner.', 'bday-sarah': 'Your birthday is Aug 31. Stop by that day!',
+    'bday-keegan': 'Keegan\'s birthday is Mar 17.', 'holiday-year': 'Find every holiday in one year.',
+    'room-finished': 'Finish a room: a rug, a seat, and art on each wall.', 'bought': 'Buy a piece with your coins.',
+    'first-wall': 'Start fresh on an empty lot.', 'new-home': 'Build a whole new home from the ground up.',
+    'favorite': 'Save a look you love, to use again.', 'photo': 'Take a picture of your home.',
+    'outfit': 'Put together a new outfit.', 'orange-rocks': 'A certain orange tee is waiting to be worn.',
+    'rooms-10': 'Keep finishing rooms. Ten is the goal.', 'philly-redone': 'Give every room in Philly a fresh look.',
+    'visitor': 'Someone may knock one day. Let them in!', 'gig': 'A neighbor could use your eye for design.',
+    'visit-neighbor': 'Take a walk down the street and say hi.', 'neighbor-redone': 'A friend may ask you to redo their home.',
+    'creator': 'Make a new person of your own.', 'visitor-gift': 'Friends bring gifts once they feel close.',
+    'story': 'Keep seeing one friend. Their story will unfold.', 'three-friends': 'Get close to three friends.',
+    'all-stories': 'Hear every neighbor\'s story.', 'full-house': 'Throw a party and fill the house.',
+    'cuddle': 'Find a cozy seat for two.', 'kiss': 'Show Keegan some love.', 'cozy-night': 'Spend an evening in together.',
+    'wind-down': 'Unwind together at the end of a long day.', 'video-call': 'Your mom would love to hear from you.',
+    'game-night': 'Keegan is always up for a game.', 'slow-morning': 'Some mornings are made for staying in bed.',
+    'anniversary': 'Our anniversary is Jul 10.'
+  };
+  M.forEach(function (m) { m.hint = HINT[m.id] || ''; });
+  SS.NO_HINT = { 'note-first': 1, 'note-tree': 1, 'notes-all': 1 };   // notes stay a surprise (bible, Play, Keegan's notes)
+  // days from today until the next (month, day), 0 on the day itself
+  function daysTo(d, mo, day) { var t = new Date(d.getFullYear(), d.getMonth(), d.getDate()), n = new Date(d.getFullYear(), mo, day); if (n < t) n = new Date(d.getFullYear() + 1, mo, day); return Math.round((n - t) / 864e5); }
+  var SOON = 14;   // Claude default: a dated moment's hint shows from two weeks before its day
+  var DATED = {
+    'first-snow': function (d) { var m = d.getMonth(); return (m === 11 && d.getDate() >= 21) || m < 2 || daysTo(d, 11, 21) <= SOON; },
+    'tree-trimmed': function (d) { return daysTo(d, 11, 25) <= 40 || (d.getMonth() === 0 && d.getDate() <= 6); },
+    'xmas-morning': function (d) { return daysTo(d, 11, 25) <= SOON; },
+    'nye': function (d) { return daysTo(d, 11, 31) <= SOON || (d.getMonth() === 0 && d.getDate() === 1); },
+    'valentines': function (d) { return daysTo(d, 1, 14) <= SOON; },
+    'spring': function (d) { var m = d.getMonth(), day = d.getDate(); return (m === 2 && day >= 20) || m === 3 || m === 4 || (m === 5 && day < 21) || daysTo(d, 2, 20) <= SOON; },
+    'july4': function (d) { return daysTo(d, 6, 4) <= SOON; },
+    'halloween': function (d) { return daysTo(d, 9, 31) <= SOON; },
+    'thanksgiving': function (d) { var y = d.getFullYear(), t = daysTo(d, 10, nthThursday(y, 10, 4)); if (t > 300) t = daysTo(d, 10, nthThursday(y + 1, 10, 4)); return t <= SOON; },
+    'bday-sarah': function (d) { return daysTo(d, 7, 31) <= SOON; },
+    'bday-keegan': function (d) { return daysTo(d, 2, 17) <= SOON; },
+    'anniversary': function (d) { return daysTo(d, 6, 10) <= SOON; },
+    'holiday-year': function () { return ['first-snow', 'xmas-morning', 'nye', 'valentines', 'spring', 'july4', 'halloween', 'thanksgiving', 'bday-sarah', 'bday-keegan'].every(SS.hasMoment); },
+    'snow-beds': function (d) { return (SS.gardenSeason ? SS.gardenSeason(d) : SS.season(d)) === 'winter'; },
+    'pumpkin': function (d) { var s = SS.gardenSeason ? SS.gardenSeason(d) : SS.season(d); return s === 'summer' || s === 'fall'; }
+  };
+  // moments that need a visitor to have come first (visitors knock in Life only)
+  var AFTER_VISIT = { 'visitor-gift': 1, 'story': 1, 'three-friends': 1, 'all-stories': 1, 'neighbor-redone': 1, 'full-house': 1 };
+  SS.momentCanHappen = function (G, id) {
+    if (SS.NO_HINT[id]) return false;
+    if (DATED[id]) return DATED[id](SS.now());
+    if (id === 'visitor') return !!G && G.mode === 'life';
+    if (AFTER_VISIT[id]) { var v = (G && G.save && G.save.visit) || {}; return Object.keys(v).some(function (k) { return v[k] && v[k].last; }); }
+    return true;
+  };
+  // the card for a chapter: null when it's full, else { m: the moment to hint (or null), left: moments still to find }
+  SS.nextToFind = function (G, k) {
+    var b = SS.book(), todo = SS.momentsIn(k).filter(function (m) { return !b.moments[m.id]; });
+    if (!todo.length) return null;
+    var pick = todo.filter(function (m) { return SS.momentCanHappen(G, m.id); })[0] || null;
+    return { m: pick, left: todo.length };
+  };
+  // a chapter's pages, in order: the moments (and extra pages) she has found, in the order she found them, her photos added
+  // to it, then the NEXT TO FIND card
+  function chapterList(G, k) {
+    var b = SS.book(), found = SS.momentsIn(k).concat(extrasOf(k)).filter(function (m) { return b.moments[m.id]; });
+    found.sort(function (p, q) { return b.moments[p.id].date - b.moments[q.id].date; });
+    var list = found.concat(b.photos.filter(function (p) { return p.ch === k; }).map(function (p) { return { photo: p }; }));
+    var nx = SS.nextToFind(G, k); if (nx) list.push({ next: nx });
+    return list;
+  }
+  SS.chapterList = chapterList;
+
   // ---------- the book's save: one for every mode (spec 007, Saves) ----------
   var BOOK = null;
   SS.book = function () {
@@ -9820,7 +10020,7 @@ var SS = window.SS = window.SS || {};
     G.hits.push({ x: x, y: y, w: w, h: h, fn: function () { G.pop = null; SS.openBook(G, m.ch, pageOf(m)); } });
   };
   function bookIcon(c, x, y, col) { c.fillStyle = '#c9637a'; c.fillRect(x, y, 11, 13); c.fillStyle = '#fbf3e4'; c.fillRect(x + 2, y + 1, 8, 11); c.fillStyle = col; c.fillRect(x + 4, y + 3, 4, 3); c.fillStyle = '#e46f8b'; c.fillRect(x + 8, y - 1, 2, 5); }
-  function pageOf(m) { var list = SS.momentsIn(m.ch).concat(extrasOf(m.ch)).map(function (q) { return q.id; }); return Math.max(0, Math.floor(list.indexOf(m.id) / 2)); }
+  function pageOf(m) { var list = chapterList(SS.G, m.ch).map(function (q) { return q.id; }); return Math.max(0, Math.floor(list.indexOf(m.id) / 2)); }
 
   // ---------- the book screen (spec 007, part B; mockups/memory-book-v1) ----------
   var P = {
@@ -9835,7 +10035,7 @@ var SS = window.SS = window.SS || {};
   SS.bookPages = function (G, tab) {
     if (tab === 'notes') return Math.max(1, Math.ceil(foundNotes().length / 6));
     if (tab === 'photos') return Math.max(1, Math.ceil(SS.book().photos.length / 4));
-    return Math.ceil((SS.momentsIn(tab).length + SS.book().photos.filter(function (p) { return p.ch === tab; }).length) / 2);
+    return Math.max(1, Math.ceil(chapterList(G, tab).length / 2));   // only pages with found moments, plus the card's page
   };
   SS.bookTurn = function (G, d) { var m = G.menu; var n = SS.bookPages(G, m.tab); m.page = Math.max(0, Math.min(n - 1, m.page + d)); };
   SS.bookTab = function (G, d) { var m = G.menu, i = SS.BOOK_TABS.indexOf(m.tab); m.tab = SS.BOOK_TABS[(i + d + SS.BOOK_TABS.length) % SS.BOOK_TABS.length]; m.page = 0; };
@@ -9948,15 +10148,16 @@ var SS = window.SS = window.SS || {};
     return step >= 2 ? 'All three are in your catalog' : chp.rewards[step] + ' is yours · next at ' + [6, 10][step];   // spec 007, part D
   }
   function chapterPage(G, W, H, m) {
+    G.nextCardAt = null;
     var chp = SS.chapterOf(m.tab), moms = SS.momentsIn(m.tab), got = SS.chapterCount(m.tab), b = bookFrame(G, W, H, m.tab), x = b.x + 8, w = b.w - 16, book = SS.book();
-    var extras = book.photos.filter(function (p) { return p.ch === m.tab; }).map(function (p) { return { photo: p }; });   // her photos, added after the moments
-    var list = moms.concat(extrasOf(m.tab)).concat(extras), pages = Math.ceil(list.length / 2); m.page = Math.min(m.page, pages - 1);
+    var list = chapterList(G, m.tab), pages = Math.max(1, Math.ceil(list.length / 2)); m.page = Math.max(0, Math.min(m.page, pages - 1));
     txt(chp.name, x, b.y + 8, P.ink, 8); txt(got + ' OF ' + moms.length, b.x + b.w - 8, b.y + 9, P.soft, 6, 'right');
     var top = b.y + 22;
-    if (m.page === 0) { ribbon(G, x, top, w - 6, chp, got); vt(rewardLine(G, chp, got), x + 2, top + 32, P.roseSh, 10); top += 48; }
+    if (m.page === 0) { ribbon(G, x, top, w - 6, chp, got); vt(rewardLine(G, chp, got), x + 2, top + 32, P.roseSh, 10); SS.tipAvoid(G, 'ribbon', x - 2, top - 2, w - 2, 46); top += 48; }
     var bottom = b.y + b.h - 24, slot = Math.floor((bottom - top) / 2);
     [0, 1].forEach(function (i) {
       var mo = list[m.page * 2 + i]; if (!mo) return;
+      if (mo.next) { nextCard(G, x, top + i * slot + 6, w, slot - 10, chp, mo.next); return; }
       var e = mo.photo ? null : book.moments[mo.id], sy = top + i * slot, sh = Math.max(30, slot - 34), sw = Math.min(w - 20, Math.round(sh * 1.55));
       var sx = x + Math.round((w - sw) / 2) - 2;
       if (mo.photo) { // a photo she added: an extra page, not counted toward the chapter
@@ -9974,6 +10175,29 @@ var SS = window.SS = window.SS || {};
       }
     });
     pageFoot(G, b, m.page + 1, pages);
+  }
+  // the NEXT TO FIND card (mockups/book-hint-v1): dotted paper, a small heart, the title, a gentle hint, a thin rule, and how
+  // many moments are left in the chapter
+  var NOUN = { cats: 'cat', garden: 'garden', kitchen: 'kitchen', holidays: 'holiday', home: 'home', friends: 'friends', us: 'two of us' };
+  function wrapHand(s, maxW) {
+    c.font = '12px "VT323", monospace'; var rows = [], cur = '';
+    var sent = s.match(/[^.?!]+[.?!]+/g);   // one sentence a line when each fits, as in the mockup
+    if (sent && sent.join('').length === s.length && sent.length <= 3 && sent.every(function (t) { return c.measureText(t.trim()).width <= maxW; })) return sent.map(function (t) { return t.trim(); });
+    s.split(' ').forEach(function (w) { var t2 = cur ? cur + ' ' + w : w; if (c.measureText(t2).width > maxW && cur) { rows.push(cur); cur = w; } else cur = t2; });
+    if (cur) rows.push(cur); return rows;
+  }
+  function nextCard(G, x, y, w, room, chp, nx) {
+    var cw = Math.min(w - 16, 168), cx = x + Math.round((w - cw) / 2) - 2;
+    var hint = nx.m ? nx.m.hint : 'More moments are on their way. Keep living your days.', rows = wrapHand(hint, cw - 20).slice(0, 3);
+    var ch = Math.min(room, 46 + rows.length * 12);
+    R(cx + 2, y + 3, cw, ch, 'rgba(90,60,40,.14)'); R(cx, y, cw, ch, P.paper);
+    c.strokeStyle = '#e2cdb0'; c.lineWidth = 1; c.setLineDash([3, 2]); c.strokeRect(cx + 3.5, y + 3.5, cw - 7, ch - 7); c.setLineDash([]);
+    heart(cx + 10, y + 10, P.rose); txt('NEXT TO FIND', cx + 21, y + 10, P.ink, 6);
+    rows.forEach(function (r, i) { hand(c, r, cx + 10, y + 32 + i * 12, 12, P.hand); });
+    var ry = y + ch - 19; R(cx + 10, ry, cw - 20, 1, P.pageLine);
+    var n = nx.left, noun = NOUN[chp.k] || chp.name.toLowerCase();
+    hand(c, n + ' more ' + noun + ' moment' + (n === 1 ? '' : 's') + ' to find', cx + 10, ry + 11, 11, P.handSoft, 'left', cw - 20);
+    G.nextCardAt = { x: cx, y: y, w: cw, h: ch, rows: rows, id: nx.m ? nx.m.id : null, left: n };
   }
   function folded(x, y, w, h, n, k) {
     if (!n) { c.strokeStyle = '#d9c4a6'; c.setLineDash([3, 3]); c.strokeRect(x + .5, y + .5, w - 1, h - 1); c.setLineDash([]); txt('?', x + w / 2, y + h / 2 - 9, '#d9c4a6', 8, 'center'); vt('still hidden', x + w / 2, y + h / 2 + 3, '#c9b49a', 10, 'center'); return; }
@@ -10042,7 +10266,7 @@ var SS = window.SS = window.SS || {};
     var gy = y + 26 + ih, bw = (cw - 18) / 2;
     chs.forEach(function (chp, i) {
       var bx = x + 6 + (i % 2) * (bw + 6), by = gy + Math.floor(i / 2) * 16, on = p.ch === chp.k;
-      R(bx, by, bw, 13, on ? chp.col : '#fbeedd'); R(bx, by + 12, bw, 1, P.edge); txt(chp.name.slice(0, 13), bx + bw / 2, by + 4, on ? '#fff' : P.ink, 4, 'center');
+      R(bx, by, bw, 13, on ? chp.col : '#fbeedd'); R(bx, by + 12, bw, 1, P.edge); txt(chp.name.slice(0, 13), bx + bw / 2, by + 4, on ? '#fff' : P.ink, 4, 'center', bw - 2);
       G.hits.push({ x: bx, y: by, w: bw, h: 14, fn: function () { p.ch = on ? null : chp.k; SS.saveBookNow(); } });
     });
     var dy = gy + Math.ceil(chs.length / 2) * 16 + 4;
@@ -12062,7 +12286,7 @@ var SS = window.SS = window.SS || {};
     SS.frame(x, y, w, h); SS.header(x, y, w, 'FAVORITES', 'EVERY MODE'); hit(x, y, w, h, function () {});
     ['ROOMS', 'OUTFITS'].forEach(function (t, i) {
       var tx = x + 6 + i * ((w - 12) / 2), tw = (w - 12) / 2 - 2, on = (i === 0) === (m.tab === 'rooms');
-      R(tx, y + 22, tw, 13, on ? P.rose : P.cell); txt(t, tx + tw / 2, y + 25, on ? '#fff' : P.ink, 6, 'center');
+      R(tx, y + 22, tw, 13, on ? P.rose : P.cell); txt(t, tx + tw / 2, y + 25, on ? '#fff' : P.ink, 6, 'center', tw - 4);
       hit(tx, y + 22, tw, 13, function () { m.tab = i === 0 ? 'rooms' : 'outfits'; m.page = 0; m.cur = 0; });
     });
     var gy = y + 40, gw = (w - 18) / 2;
@@ -12825,7 +13049,14 @@ var SS = window.SS = window.SS || {};
   function hit(G, x, y, w, h, fn, o) { var e = { x: x, y: y, w: w, h: h, fn: fn }; if (o) for (var k in o) e[k] = o[k]; G.hits.push(e); return e; }
   SS.hit = hit;
   function trayBase(W, y, h) { R(0, y - 2, W, 2, 'rgba(59,36,48,.25)'); R(0, y, W, h, P.tray); R(0, y, W, 1, '#fffaf3'); }
-  SS.TRAY_H = { closed: 22, catalog: 110, piece: 88, paint: 128 };
+  SS.TRAY_H = { closed: 22, piece: 88, paint: 128 };
+  // Roomier cards (spec 001 part C; mockups/tray-cards-v1; Dec 10 Job 8): where three rows fit and the room keeps about 280 game
+  // px of view (Sarah's phone), the catalog is 175 tall with 3 rows of 4 cards 55 x 39, 12 a page. Shorter screens keep 2 rows, 110
+  SS.ROOMY = false;
+  SS.setRoomy = function (H) { SS.ROOMY = H - 22 - 175 >= 280; };
+  Object.defineProperty(SS.TRAY_H, 'catalog', { get: function () { return SS.ROOMY ? 175 : 110; }, enumerable: true });
+  SS.CARD_H = function () { return SS.ROOMY ? 39 : 27; };
+  SS.catalogPer = function (tab) { var wide = tab === 'yseeds' || tab === 'ypots'; return (wide ? 3 : 4) * (SS.ROOMY ? 3 : 2); };
 
   // ---------- top bar ----------
   SS.drawTopBar = function (G, W) {
@@ -12861,12 +13092,24 @@ var SS = window.SS = window.SS || {};
 
   // ---------- the view controls ----------
   SS.drawViewControls = function (G, W, top, bottom) {
+    var n0 = G.hits.length; viewControls(G, W, top, bottom);
+    // bigger touch areas (Dec 10 Job 5): the column's buttons are 20 wide and 14 to 22 tall as drawn; their tap areas reach
+    // to the screen's right edge and 10 px into the room, and split the gaps between them, so each is 30 wide and as tall as
+    // its neighbors allow. The drawing doesn't change
+    var col = G.hits.slice(n0).filter(function (h) { return h.x >= W - 26 && h.w <= 22; }).sort(function (a, b) { return a.y - b.y; });
+    col.forEach(function (h, i) {
+      h.x = W - 30; h.w = 30;
+      var nx = col[i + 1]; if (nx) { var g = nx.y - (h.y + h.h); if (g > 0) { h.h += Math.floor(g / 2); nx.y -= Math.ceil(g / 2); nx.h += Math.ceil(g / 2); } }
+    });
+    if (col.length) { col[0].y -= 2; col[0].h += 2; var last = col[col.length - 1]; last.h = Math.max(last.h + 3, 26); }   // the menu button reaches 26 down into the open room
+  };
+  function viewControls(G, W, top, bottom) {
     var c = G.c, x = W - 24, y = top, room = bottom - top, small = room < 150;
     var fh = small ? 12 : 14;
     R(x, y, 20, fh * 3 + 4, 'rgba(255,246,234,.95)'); R(x, y + fh * 3 + 3, 20, 1, P.trayEdge);
     [3, 2, 1].forEach(function (f, k) {
       var on = f === G.floor + 1, by = y + 2 + k * fh;
-      R(x + 2, by, 16, fh - 2, on ? P.rose : P.cell); txt(String(f), x + 10, by + (fh - 8) / 2 + 1, on ? '#fff' : P.ink, 7, 'center');
+      R(x + 2, by, 16, fh - 2, on ? P.rose : P.cell); txt(String(f), x + 10, by + (fh - 8) / 2 + 1, on ? '#fff' : P.ink, 7, 'center', 18);
       hit(G, x, by - 1, 20, fh, function () { G.setFloor(f - 1); });
     });
     y += fh * 3 + 8;
@@ -12874,7 +13117,7 @@ var SS = window.SS = window.SS || {};
     var wh = small ? 18 : 22; R(x, y, 20, wh, 'rgba(255,246,234,.95)'); R(x, y + wh - 1, 20, 1, P.trayEdge);
     var hh = G.walls === 'up' ? 10 : G.walls === 'cut' ? 6 : 2, base = y + wh - 8;
     R(x + 4, base - hh, 3, hh, P.ink); R(x + 8, base - hh + 2, 8, Math.max(1, hh - 2), P.soft); R(x + 3, base, 14, 1, P.ink);
-    txt(G.walls === 'up' ? 'UP' : G.walls === 'cut' ? 'CUT' : 'DOWN', x + 10, base + 2, P.ink, 4, 'center');
+    txt(G.walls === 'up' ? 'UP' : G.walls === 'cut' ? 'CUT' : 'DOWN', x + 10, base + 2, P.ink, 4, 'center', 18);
     hit(G, x, y, 20, wh, function () { G.cycleWalls(); });
     y += wh + 4;
     // the turn button: the whole home a quarter turn clockwise (bible, Building, Turning the home), a curved arrow
@@ -12883,18 +13126,19 @@ var SS = window.SS = window.SS || {};
     c.strokeStyle = P.ink; c.lineWidth = 1.5; c.beginPath(); c.arc(cx, cy, 5, Math.PI * .95, Math.PI * 2.25); c.stroke(); c.lineWidth = 1;
     var ax = cx + Math.cos(Math.PI * 2.25) * 5, ay = cy + Math.sin(Math.PI * 2.25) * 5;
     c.fillStyle = P.ink; c.beginPath(); c.moveTo(ax + 3, ay - 3); c.lineTo(ax + 1, ay + 3); c.lineTo(ax - 4, ay); c.closePath(); c.fill();
-    if (!small) txt('TURN', x + 10, y + wh - 7, P.ink, 4, 'center');
+    if (!small) txt('TURN', x + 10, y + wh - 7, P.ink, 4, 'center', 18);
     hit(G, x, y, 20, wh, function () { G.turnHome(); });
     G.turnBtn = { x: x, y: y, w: 20, h: wh };
     y += wh + 4;
-    // undo, the last 10 changes in this home (spec 001, part C, Claude default)
+    // undo, the last 10 changes in this home (spec 001, part C, Claude default). With nothing to undo the button keeps its card
+    // color and only the arrow dims to P.soft, like the page arrows with no next page (Dec 10 Job 3: at 55% they read as blank boxes)
     var can = G.undo.length > 0;
-    R(x, y, 20, 16, can ? 'rgba(255,246,234,.95)' : 'rgba(255,246,234,.55)'); R(x, y + 15, 20, 1, P.trayEdge); SS.ICONS.undo(x + 4, y + 2, can ? P.ink : P.soft);
+    R(x, y, 20, 16, 'rgba(255,246,234,.95)'); R(x, y + 15, 20, 1, P.trayEdge); SS.ICONS.undo(x + 4, y + 2, can ? P.ink : P.soft);
     hit(G, x, y, 20, 16, function () { G.doUndo(); });
     y += 18;
     // redo, beside undo (spec 001, part G): the undo arrow turned the other way
     var can2 = G.redo && G.redo.length > 0;
-    R(x, y, 20, 16, can2 ? 'rgba(255,246,234,.95)' : 'rgba(255,246,234,.55)'); R(x, y + 15, 20, 1, P.trayEdge);
+    R(x, y, 20, 16, 'rgba(255,246,234,.95)'); R(x, y + 15, 20, 1, P.trayEdge);
     c.save(); c.translate(x + 20, y); c.scale(-1, 1); SS.ICONS.undo(4, 2, can2 ? P.ink : P.soft); c.restore();
     hit(G, x, y, 20, 16, function () { G.doRedo(); });
     y += 18;
@@ -12902,7 +13146,7 @@ var SS = window.SS = window.SS || {};
     if (!G.build.on && !(G.mode === 'life' && G.trayState() === 'closed' && !G.gig && !G.away)) {
       var gon = !!G.group; R(x, y, 20, 16, gon ? P.rose : 'rgba(255,246,234,.95)'); R(x, y + 15, 20, 1, P.trayEdge);
       c.strokeStyle = gon ? '#fff' : P.ink; c.setLineDash([2, 1]); c.strokeRect(x + 3.5, y + 2.5, 13, 9); c.setLineDash([]); R(x + 6, y + 6, 3, 3, gon ? '#fff' : P.ink); R(x + 11, y + 5, 3, 4, gon ? '#fff' : P.ink);
-      if (!small) txt('GROUP', x + 10, y + 12, gon ? '#fff' : P.ink, 3, 'center');
+      if (!small) txt('GROUP', x + 10, y + 12, gon ? '#fff' : P.ink, 3, 'center', 18);
       hit(G, x, y, 20, 16, function () { if (G.group) G.group = null; else SS.groupStart(G); });
       y += 18;
     }
@@ -12910,7 +13154,7 @@ var SS = window.SS = window.SS || {};
     if (!G.build.on && !G.yard && !G.gig && G.W && SS.yardTiles(G.W).length) {
       R(x, y, 20, 16, 'rgba(255,246,234,.95)'); R(x, y + 15, 20, 1, P.trayEdge);
       R(x + 9, y + 8, 2, 5, '#8e5a37'); c.fillStyle = '#5f9a54'; c.beginPath(); c.arc(x + 10, y + 6, 4, 0, 7); c.fill(); R(x + 8, y + 4, 2, 1, '#8fd08c');
-      if (!small) txt('YARD', x + 10, y + 12, P.ink, 3, 'center');
+      if (!small) txt('YARD', x + 10, y + 12, P.ink, 3, 'center', 18);
       hit(G, x, y, 20, 16, function () { SS.enterYard(G); });
       y += 18;
     }
@@ -12918,8 +13162,8 @@ var SS = window.SS = window.SS || {};
     // the menu button in the corner (the Start menu, spec 001, part A)
     R(x, y, 20, 16, 'rgba(255,246,234,.95)'); R(x, y + 15, 20, 1, P.trayEdge); SS.ICONS.menu(x + 4, y + 2, P.ink);
     if (SS.anyNew(G)) SS.newDot(x + 16, y - 1);   // something new to see in the menu
-    hit(G, x, y, 20, 16, function () { G.openMenu(); });
-  };
+    hit(G, x, y, 20, 16, function () { G.openMenu(); }, { tip: 'menu' });
+  }
 
   // ---------- tray ----------
   function modeTabs(G, y, right, clear) {
@@ -12930,7 +13174,7 @@ var SS = window.SS = window.SS || {};
     ['HOME', 'STYLE', G.yard ? 'YARD' : 'BUILD'].forEach(function (s, i) {   // in the yard, the third tab is the Yard (mockups/yard-v1)
       var tx = 6 + i * 52, on = G.build.on || G.yard ? i === 2 : i === 0;
       R(tx, y + 4, 48, 12, on ? P.rose : P.trayEdge); if (on) R(tx, y + 4, 48, 1, P.roseHi);
-      txt(s, tx + 24, y + 6, on ? '#fff' : P.ink, 8, 'center');
+      txt(s, tx + 24, y + 6, on ? '#fff' : P.ink, 8, 'center', 44);   // kept inside its 48 px chip in Bigger text (Dec 10 Job 2)
       hit(G, tx, y + 2, 48, 16, function () {
         // STYLE opens Style for Sarah, as the Guide's Style step does (bug round Job 3, Dec 8). In the yard the yard stays
         // under it, so closing Style comes back to her place there
@@ -12973,23 +13217,28 @@ var SS = window.SS = window.SS || {};
     c.imageSmoothingEnabled = false;
   }
   // one catalog card (the tray's, and search's results: spec 014, part E): its picture, color dots, tags, and a tap or drag takes it
-  SS.drawCatalogCard = function (G, it, sx, sy, cw, focused) {
-    var c = G.c;
-    R(sx, sy, cw, 27, focused ? P.blush : P.cell); R(sx, sy + 26, cw, 1, P.trayEdge);
-    if (it.ground) { SS.drawGroundCard(G, it, sx, sy); if (focused) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx + 1, sy + 1, 53, 25); c.lineWidth = 1; } hit(G, sx, sy, 55, 27, function () { SS.pickGround(G, it.ground); }); return; }   // ground for the yard (yard.js)
-    if (it.def.plant) { var ptag = !it.away && SS.cardTag(G, it); SS.drawPlantCard(G, it, sx, sy, ptag && ptag.coin ? ptag : null); } else   // a seed packet or a pot (plants.js)
-    drawThumb(c, it.id, sx + 3, sy + 3, 28, 21, it.sw, it.colors, it.pats);
+  // ch: the card's height, 27 or the roomier 39 (Dec 10 Job 8): there the picture box is 49 x 27 on top, and one line under it holds
+  // the price on the left and up to four 5 x 5 color dots on the right, so a picture never covers the price
+  SS.drawCatalogCard = function (G, it, sx, sy, cw, focused, ch) {
+    var c = G.c, H2 = ch || 27, big = H2 >= 39, oy = Math.round((H2 - 27) / 2);
+    R(sx, sy, cw, H2, focused ? P.blush : P.cell); R(sx, sy + H2 - 1, cw, 1, P.trayEdge);
+    if (it.ground) { SS.drawGroundCard(G, it, sx, sy, H2); if (focused) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx + 1, sy + 1, 53, H2 - 2); c.lineWidth = 1; } hit(G, sx, sy, 55, H2, function () { SS.pickGround(G, it.ground); }); return; }   // ground for the yard (yard.js)
+    if (it.def.plant) { var ptag = !it.away && SS.cardTag(G, it); SS.drawPlantCard(G, it, sx, sy + oy, ptag && ptag.coin ? ptag : null); } else   // a seed packet or a pot (plants.js)
+    if (big) drawThumb(c, it.id, sx + Math.round((cw - 49) / 2), sy + 2, 49, 27, it.sw, it.colors, it.pats);
+    else drawThumb(c, it.id, sx + 3, sy + 3, 28, 21, it.sw, it.colors, it.pats);
     if (it.def.reward) SS.rewardRibbon(c, sx + 2, sy + 1);   // a memory book reward (spec 007, part D)
     if (SS.isNew(G, it.id)) { SS.newDot(sx + 48, sy + 2); SS.seeNew(G, it.id); }   // the New things dot
     // small dots for its color choices (bible, Decorating, Catalog tabs); a piece in pictures shows its picture's real colors (Job 8)
-    if (it.def.parts.length) it.def.swatches.slice(0, 4).forEach(function (s, k) { var base = (SS.artPieceDot && SS.artPieceDot(it.def, k)) || s[it.def.parts[0] ? it.def.parts[0][0] : 'x'] || '#c88d5a'; R(sx + 34 + (k % 2) * 9, sy + 5 + Math.floor(k / 2) * 9, 7, 7, '#3b2430'); R(sx + 35 + (k % 2) * 9, sy + 6 + Math.floor(k / 2) * 9, 5, 5, base); });
+    if (big && !it.def.plant && it.def.parts.length) { var nd = Math.min(4, it.def.swatches.length); it.def.swatches.slice(0, 4).forEach(function (s, k) { var base = (SS.artPieceDot && SS.artPieceDot(it.def, k)) || s[it.def.parts[0] ? it.def.parts[0][0] : 'x'] || '#c88d5a', dx = sx + cw - 3 - (nd - k) * 6 + 1; R(dx, sy + 31, 5, 5, '#3b2430'); R(dx + 1, sy + 32, 3, 3, base); }); }
+    else if (it.def.parts.length) it.def.swatches.slice(0, 4).forEach(function (s, k) { var base = (SS.artPieceDot && SS.artPieceDot(it.def, k)) || s[it.def.parts[0] ? it.def.parts[0][0] : 'x'] || '#c88d5a'; R(sx + 34 + (k % 2) * 9, sy + 5 + Math.floor(k / 2) * 9, 7, 7, '#3b2430'); R(sx + 35 + (k % 2) * 9, sy + 6 + Math.floor(k / 2) * 9, 5, 5, base); });
     if (it.season) { R(sx + 1, sy + 1, 38, 7, P.rose); txt(it.season, sx + 20, sy + 2, '#fff', 4, 'center'); }
-    if (it.away) { R(sx, sy, cw, 27, 'rgba(251,238,221,.7)'); R(sx + 1, sy + 9, cw - 2, 9, P.trayEdge); txt('BACK IN', sx + cw / 2, sy + 10, P.ink, 4, 'center'); txt(it.away.replace('BACK IN ', ''), sx + cw / 2, sy + 14, P.ink, 4, 'center'); }
-    if (it.stored && !G.gig) { R(sx + 33, sy + 19, 20, 7, P.sage[1]); txt('×' + it.stored, sx + 43, sy + 20, '#fff', 5, 'center'); }
-    var tag = !it.away && !it.def.plant && SS.cardTag(G, it);   // its price in Life, FREE during a gig (spec 006, part F)
-    if (tag) { var tw2 = SS.tw(tag.text, 4) + (tag.coin ? 8 : 4); R(sx + 2, sy + 19, tw2, 7, tag.bg); if (tag.coin) { R(sx + 3, sy + 20, 5, 5, '#e7bb4f'); R(sx + 4, sy + 21, 3, 3, '#ffd56b'); } txt(tag.text, sx + (tag.coin ? 10 : 4), sy + 21, tag.col, 4); }
-    if (focused) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx + 1, sy + 1, cw - 2, 25); c.lineWidth = 1; }
-    hit(G, sx, sy, cw, 27, function () { G.takeCard(it); }, { card: it });
+    if (it.away) { R(sx, sy, cw, H2, 'rgba(251,238,221,.7)'); R(sx + 1, sy + 9 + oy, cw - 2, 9, P.trayEdge); txt('BACK IN', sx + cw / 2, sy + 10 + oy, P.ink, 4, 'center'); txt(it.away.replace('BACK IN ', ''), sx + cw / 2, sy + 14 + oy, P.ink, 4, 'center'); }
+    var sty = big ? sy + 22 : sy + 19;   // the storage count: under the picture's right corner on a roomier card
+    if (it.stored && !G.gig) { R(sx + 33, sty, 20, 7, P.sage[1]); txt('×' + it.stored, sx + 43, sty + 1, '#fff', 5, 'center'); }
+    var tag = !it.away && !it.def.plant && SS.cardTag(G, it), ty = big ? sy + 31 : sy + 19;   // its price in Life, FREE during a gig (spec 006, part F)
+    if (tag) { var tw2 = SS.tw(tag.text, 4) + (tag.coin ? 8 : 4); R(sx + 2, ty, tw2, 7, tag.bg); if (tag.coin) { R(sx + 3, ty + 1, 5, 5, '#e7bb4f'); R(sx + 4, ty + 2, 3, 3, '#ffd56b'); } txt(tag.text, sx + (tag.coin ? 10 : 4), ty + 2, tag.col, 4); }
+    if (focused) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx + 1, sy + 1, cw - 2, H2 - 2); c.lineWidth = 1; }
+    hit(G, sx, sy, cw, H2, function () { G.takeCard(it); }, { card: it });
   };
   function catalogTray(G, W, H, y) {
     var c = G.c, T = G.tray, found = SS.searchShown(G, T), list = found ? { items: SS.catalogSearch(G, found.q) } : G.catalogList(T.tab);   // a search shows its matches in place of a tab (spec 014, part E3)
@@ -13004,23 +13253,24 @@ var SS = window.SS = window.SS || {};
       if (!on && SS.tabHasNew(G, tab)) SS.newDot(tx + bw - 4, y + 21);
       hit(G, tx - 1, y + 18, tw, 20, function () { T.tab = tab; T.page = 0; T.cur = 0; T.search = null; }, { tip: 'tab:' + tab });   // a tab clears the search
     });
-    var wide = !found && (T.tab === 'yseeds' || T.tab === 'ypots'), per = wide ? 6 : 8, cols = wide ? 3 : 4, cw = wide ? 75 : 55;   // seeds and pots: three wider cards a row (mockups/yard-v1)
+    var wide = !found && (T.tab === 'yseeds' || T.tab === 'ypots'), per = SS.catalogPer(found ? null : T.tab), cols = wide ? 3 : 4, cw = wide ? 75 : 55, ch = SS.CARD_H();   // seeds and pots: three wider cards a row (mockups/yard-v1)
     var pages = Math.max(1, Math.ceil(list.items.length / per));
     if (T.page >= pages) T.page = pages - 1;
     if (found) SS.searchChip(G, 4, y + 38, W - 4 - 30 - (pages > 1 ? 56 : 0), found, list.items.length);
     else {
-      var label = T.tab === 'ours' ? 'OURS: OUR REAL THINGS' : T.tab === 'yseeds' || T.tab === 'ypots' ? SS.TAB_NAMES[T.tab] + ': ' + SS.gardenSeason().toUpperCase() : SS.TAB_NAMES[T.tab] + (T.tab === 'storage' && list.items.slice(T.page * 8, T.page * 8 + 8).some(function (it) { return it.def && it.def.row; }) ? ' · KITCHEN AND BATH' : '');
+      var label = T.tab === 'ours' ? 'OURS: OUR REAL THINGS' : T.tab === 'yseeds' || T.tab === 'ypots' ? SS.TAB_NAMES[T.tab] + ': ' + SS.gardenSeason().toUpperCase() : SS.TAB_NAMES[T.tab] + (T.tab === 'storage' && list.items.slice(T.page * per, T.page * per + per).some(function (it) { return it.def && it.def.row; }) ? ' · KITCHEN AND BATH' : '');
       txt(label, 6, y + 42, P.ink, 6);
     }
     if (pages > 1) {
       // the page arrows sit left of the search button (spec 014, part E1)
       txt('‹', W - 72, y + 41, T.page > 0 ? P.ink : P.trayEdge, 7); txt((T.page + 1) + '/' + pages, W - 52, y + 42, P.soft, 6, 'center'); txt('›', W - 38, y + 41, T.page < pages - 1 ? P.ink : P.trayEdge, 7);
-      hit(G, W - 78, y + 37, 18, 14, function () { if (T.page > 0) T.page--; }); hit(G, W - 44, y + 37, 16, 14, function () { if (T.page < pages - 1) T.page++; });
+      // tap areas (Dec 10 Job 5): the left arrow takes the "1/2" up to the middle, the right one up to the search button
+      hit(G, W - 84, y + 37, 32, 14, function () { if (T.page > 0) T.page--; }); hit(G, W - 52, y + 37, 24, 14, function () { if (T.page < pages - 1) T.page++; });
     }
     SS.searchButton(G, W - 27, y + 37);
     list.items.slice(T.page * per, T.page * per + per).forEach(function (it, j) {
       var col = j % cols, row = Math.floor(j / cols), idx = T.page * per + j;
-      SS.drawCatalogCard(G, it, 5 + col * (cw + 3), y + 51 + row * 29, cw, G.focus === 'cards' && T.cur === idx);
+      SS.drawCatalogCard(G, it, 5 + col * (cw + 3), y + 51 + row * (ch + 2), cw, G.focus === 'cards' && T.cur === idx, ch);
     });
     if (!list.items.length && found) vt('Nothing matches. Try another word.', 8, y + 56, P.soft, 12);
     else if (!list.items.length) vt(T.tab === 'stored' ? 'Nothing put away yet. Put away sends pieces here.' : 'Nothing here yet.', 8, y + 56, P.soft, 12);
@@ -13053,7 +13303,7 @@ var SS = window.SS = window.SS || {};
     if (d.parts.length) {
       R(176, y + 34, 58, 16, P.cell); R(176, y + 49, 58, 1, P.trayEdge); R(179, y + 38, 3, 7, '#8e5a37'); R(178, y + 36, 5, 3, P.rose); R(179, y + 35, 3, 1, '#7fa7a0');
       txt('PAINT', 211, y + 39, P.ink, 6, 'center');
-      hit(G, 176, y + 32, 58, 20, function () { G.paint = { part: 0 }; });
+      hit(G, 176, y + 32, 58, 20, function () { G.paint = { part: 0 }; }, { tip: 'paint' });
     }
     // the buttons: an icon with a word under it (spec 001, part G: Copy colors and Another one join Put away, Move and Done)
     [['PUT AWAY', 'away', function () { G.putAway(p); }], ['MOVE', 'move', function () { G.startMove(p); }], ['COPY', 'copy', function () { SS.copyStart(G, p); }],
@@ -13061,7 +13311,7 @@ var SS = window.SS = window.SS || {};
       var bx = 6 + i * 46, on = b[1] === 'ok';
       R(bx, y + 55, 43, 28, on ? P.rose : P.cell); R(bx, y + 82, 43, 1, on ? P.roseSh : P.trayEdge); if (on) R(bx, y + 55, 43, 1, P.roseHi);
       trayIcon(c, b[1], bx + 15, y + 58, on ? '#fff' : P.ink);
-      txt(b[0], bx + 21, y + 74, on ? '#fff' : P.ink, 4, 'center');
+      txt(b[0], bx + 21, y + 74, on ? '#fff' : P.ink, 4, 'center', 39);
       hit(G, bx, y + 53, 43, 31, b[2], i === 0 ? { tip: 'piece' } : null);
     });
   }
@@ -13258,7 +13508,7 @@ var SS = window.SS = window.SS || {};
       hit(G, x + 5, ry, 74, rh - 1, function () { m.cur = i; if (r[1] === 'bigtext') SS.settingsPick(G, i); });
       if (r[1] === 'bigtext') {
         var bo = SS.BIG, bx = x + w - 42, by = ry + (rh - 11) / 2;
-        R(bx, by, 30, 11, bo ? (on ? '#fff' : P.rose) : P.trayEdge); txt(bo ? 'ON' : 'OFF', bx + 15, by + 3, bo ? (on ? P.rose : '#fff') : P.ink, 5, 'center');
+        R(bx, by, 30, 11, bo ? (on ? '#fff' : P.rose) : P.trayEdge); txt(bo ? 'ON' : 'OFF', bx + 15, by + 3, bo ? (on ? P.rose : '#fff') : P.ink, 5, 'center', 26);
         hit(G, bx - 40, ry, 82, rh - 1, function () { m.cur = i; SS.settingsPick(G, i); });
         return;
       }
@@ -14070,7 +14320,7 @@ var SS = window.SS = window.SS || {};
 //   A on its card opens the piece tray (style-v1, frame 2): swatches, Paint parts (each part, the 24-color palette, My colors,
 //   a pattern in two colors) and Edit print (frame 3: front and back, 2 lines of 6 letters, the letter color), parts C and D.
 //   Favorites and the camera (part E) come next. The map sprites wear these pieces (part F: SS.mapWear below, drawn in sprites.js).
-//   Life: a piece she doesn't have yet shows its price (50 to 150, bible, Coins and prices); a tap buys it and puts it on.
+//   Life: a piece she doesn't have yet shows its price (50 to 150, bible, Coins and prices); a tap puts it on as a free try-on, paid only on Keep all when she leaves (spec 002 part B, Dec 10).
 (function () {
   var P = SS.P;
   var INK = '#3b2430';
@@ -14458,19 +14708,65 @@ var SS = window.SS = window.SS || {};
   SS.wear = function (G, who, id) {
     var o = SS.outfitOf(G, who), d = BYID[id]; if (!d) return false;
     if (who === 'keegan' && SS.herOnly(d)) return false;   // Sarah's pieces only (Keegan, Dec 7)
-    if (wearing(o, d)) { delete o[d.slot]; G.changed(true); return 'off'; }
-    var cost = priceOf(G, d);
-    if (cost) {
-      if ((G.save.coins || 0) < cost) { G.toast('NOT ENOUGH COINS', 2000, d.name + ' is ' + cost + ' coins and you have ' + (G.save.coins || 0) + '.'); return false; }
-      G.save.coins -= cost; owned(G).push(d.id); G.toast('BOUGHT', 1200, '-' + cost + ' coins');
-    }
+    if (wearing(o, d)) { delete o[d.slot]; pruneTries(G); G.changed(true); return 'off'; }
+    // Life: a piece she doesn't own goes on as a try-on, free, even if she can't afford it; leaving Style asks KEEP THESE?
+    // (spec 002 part B, Trying on in Life mode; Dec 10 Job 1: it used to take the coins on the tap)
+    var cost = priceOf(G, d); if (cost) beginTry(G, who);
     o[d.slot] = { id: d.id, sw: 0 }; if (d.start) for (var sk in d.start) o[d.slot][sk] = JSON.parse(JSON.stringify(d.start[sk]));   // a piece from their photos starts in its real pattern
+    if (cost) { o[d.slot].tryOn = 1; G.save.tryOn.list.push({ who: who, sleep: outKey(G, who).slice(-5) === 'sleep', slot: d.slot, id: d.id }); }
     if (d.slot === 'dress') { delete o.top; delete o.bottom; }
     if (d.slot === 'top' || d.slot === 'bottom') delete o.dress;
+    pruneTries(G);
     if (G.menu && G.menu.kind === 'style') { G.menu.happy = performance.now(); if (!G.styleGig) SS.moment(G, 'outfit', null, [who]); }
     if (who === 'sarah' && d.id === 'orange-rocks-tee') SS.moment(G, 'orange-rocks');   // the memory book: the ORANGE ROCKS tee, worn
     if (d.holiday === 'halloween') SS.halloweenCheck(G);
     G.changed(true); return 'on';
+  };
+  // ---------- trying on in Life (spec 002 part B, Trying on in Life mode; Dec 10 Job 1) ----------
+  // G.save.tryOn = { list: [{ who, sleep, slot, id }] in the order she tried them on, before: { 'sarah|day': the outfit as it was
+  // before the first try-on } }. A tried-on piece carries tryOn: 1 where it's worn and is never in owned (S.clothes) until Keep.
+  // Kept in the save only so a closed app reopens in what she wore before (SS.tryOnRestore); no save version change
+  function outKey(G, who) { var m = G.menu; return who + '|' + ((who === 'sarah' || who === 'keegan') && m && m.kind === 'style' && m.sleep && m.who === who ? 'sleep' : 'day'); }
+  function outfitAt(G, who, sleep) { var S = G.save, o = sleep ? S.sleep : S.style; return o && o[who] || null; }
+  function beginTry(G, who) { var T = G.save.tryOn || (G.save.tryOn = { list: [], before: {} }), k = outKey(G, who); if (!T.before[k]) T.before[k] = JSON.parse(JSON.stringify(SS.outfitOf(G, who))); return T; }
+  // drop what's no longer worn (taken off, swapped, or a dress took the top off)
+  function pruneTries(G) {
+    var T = G.save.tryOn; if (!T) return;
+    T.list = T.list.filter(function (t, i) { var o = outfitAt(G, t.who, t.sleep), w = o && o[t.slot]; return w && w.id === t.id && w.tryOn && T.list.findIndex(function (q) { return q.who === t.who && q.sleep === t.sleep && q.slot === t.slot; }) === i; });
+    if (!T.list.length) delete G.save.tryOn;
+  }
+  SS.tries = function (G, who) { pruneTries(G); var T = G.save.tryOn; return T ? T.list.filter(function (t) { return who === undefined || t.who === who; }) : []; };
+  // the slots a piece's coming off gives back: a dress took the top and bottom; a top or bottom took the dress
+  function slotsOf(slot) { return slot === 'dress' ? ['dress', 'top', 'bottom'] : slot === 'top' || slot === 'bottom' ? [slot, 'dress'] : [slot]; }
+  // put back what she wore before in the slots this piece took: its own slot always, the others (a dress's top and bottom)
+  // only where nothing has gone on since; never a dress with a top or bottom
+  function putBack(G, t) {
+    var T = G.save.tryOn, o = outfitAt(G, t.who, t.sleep), b = T && T.before[t.who + '|' + (t.sleep ? 'sleep' : 'day')] || {}; if (!o) return;
+    slotsOf(t.slot).forEach(function (k) { if (k === t.slot || !o[k]) { if (b[k]) o[k] = JSON.parse(JSON.stringify(b[k])); else delete o[k]; } });
+    if (o.dress && (o.top || o.bottom)) { if (b.dress) { delete o.top; delete o.bottom; } else delete o.dress; }
+  }
+  function keep(G, t) { var d = BYID[t.id], o = outfitAt(G, t.who, t.sleep), w = o && o[t.slot]; G.save.coins = (G.save.coins || 0) - d.price; if (owned(G).indexOf(d.id) < 0) owned(G).push(d.id); if (w) delete w.tryOn; }
+  function settle(G, who, how) {
+    var list = SS.tries(G, who), spent = 0, kept = 0;
+    list.forEach(function (t) { var d = BYID[t.id]; if (how === 'all' || how === 'can' && (G.save.coins || 0) >= d.price) { spent += d.price; kept++; keep(G, t); } else putBack(G, t); });
+    var T = G.save.tryOn; if (T) { T.list = T.list.filter(function (t) { return t.who !== who; }); delete T.before[who + '|day']; delete T.before[who + '|sleep']; if (!T.list.length) delete G.save.tryOn; }
+    if (spent) G.toast(kept === 1 ? 'IT\'S YOURS' : 'THEY\'RE YOURS', 1400, '-' + spent + ' coins');
+    G.changed(true);
+  }
+  // before she leaves Style or switches person: KEEP THESE? (or, short of coins, Keep what I can); then go on
+  SS.askKeep = function (G, who, then) {
+    var list = SS.tries(G, who); if (!list.length) { then(); return; }
+    var total = 0, names = list.map(function (t) { var d = BYID[t.id]; total += d.price; return d.name; }), have = G.save.coins || 0;
+    var sum = list.length + (list.length === 1 ? ' piece' : ' pieces') + ' · ' + total + ' coins';
+    if (have >= total) G.confirm = { title: 'KEEP THESE?', text: names.join(', ') + '. ' + sum + '.', options: ['PUT BACK', 'KEEP ALL'], cur: 1, tryOn: true, pick: function (i) { settle(G, who, i === 1 ? 'all' : 'back'); then(); } };
+    else G.confirm = { title: 'KEEP THESE?', text: names.join(', ') + '. ' + sum + '. You have ' + have + ' coins.', options: ['PUT BACK', 'KEEP WHAT I CAN'], cur: 1, tryOn: true, pick: function (i) { settle(G, who, i === 1 ? 'can' : 'back'); then(); } };
+  };
+  // a save closed mid try-on opens in what they wore before (nothing tried on is ever kept as owned)
+  SS.tryOnRestore = function (G) {
+    var T = G.save && G.save.tryOn; if (!T) return;
+    (T.list || []).forEach(function (t) { putBack(G, t); });
+    Object.keys(T.before || {}).forEach(function (k) { var p = k.split('|'), o = outfitAt(G, p[0], p[1] === 'sleep'); if (o) SS.WEAR_SLOTS.forEach(function (s) { if (o[s] && o[s].tryOn) { if (T.before[k][s]) o[s] = T.before[k][s]; else delete o[s]; } }); });
+    delete G.save.tryOn;
   };
   // the memory book's Halloween costumes (spec 009 part D): she dresses Sarah and Keegan in Halloween pieces on Oct 31. Checked
   // when a Halloween piece goes on and when the day opens (bug round Job 4, Dec 8: nothing fired it before)
@@ -15298,10 +15594,12 @@ var SS = window.SS = window.SS || {};
     if (G.styleGig && G.styleGig.offer.challenge) { G.confirm = { title: 'SAVE AND LEAVE?', text: 'Your work waits on the board for next time.', options: ['KEEP GOING', 'SAVE AND LEAVE'], cur: 0, pick: function (i) { if (i === 1) SS.challengeSaveLeave(G); } }; return; }
     if (G.styleGig) { G.confirm = { title: 'LEAVE THIS GIG?', text: 'Hand it in from the banner. Leaving now pays nothing.', options: ['KEEP GOING', 'LEAVE'], cur: 0, pick: function (i) { if (i === 1) SS.gigQuit(G); } }; return; }
     var m = G.menu;
+    if (m && m.kind === 'style' && SS.tries(G, m.who).length) { SS.askKeep(G, m.who, function () { SS.closeStyle(G, back); }); return; }   // tried-on pieces: keep or put back first (spec 002 part B)
     if (G.moveIn && m && m.who === G.moveIn && SS.openMoveIn(G, m.who)) { G.changed(true); return; }   // a person just made or edited: where do they live? (spec 003, part E)
     // the home's map pictures of what they now wear, so the map figure is a picture on its first frame (Dec 9 sweep A 10)
     if (SS.artWarmLook && SS.mapWear) ['sarah', 'keegan'].forEach(function (w) { var D = SS.mapWear(G, w); if (D && D.outfit) SS.artWarmLook(w, D.outfit, SS.lookOf(G, w), ['map.front', 'map.back', 'map.front.walk1', 'map.front.walk2', 'map.back.walk1', 'map.back.walk2']); });
     G.menu = back && m && m.back || null; G.changed(true);
+    if (!G.menu && G.screen === 'home' && G.W && !G.yard && G.cam.zoom === 1 && G.centerCam) { G.centerCam(false); G.clampCam(); }   // back home at 1x: the lit floor in the middle (Dec 10 Job 6)
   };
   SS.spinStyle = function (G, d) { var m = G.menu; m.face = (m.face + (d || 1) + 4) % 4; };
   SS.ralphBow = function (G) {
@@ -15342,7 +15640,9 @@ var SS = window.SS = window.SS || {};
 
   // ---------- drawing ----------
   SS.styleBackdrop = function (c, W, top, bottom, t) { return backdrop(c, W, top, bottom, t); };
-  function backdrop(c, W, top, bottom, t) {
+  // big: the person draws at 2x (spec 002 part A, Twice as big on tall phones; mockups/style-2x-v1), so the mirror and the rug
+  // grow with her: the mirror's ellipses at twice their radii, bottom still on the wainscot; the rug 80 x 12 (Dec 10 Job 7)
+  function backdrop(c, W, top, bottom, t, big) {
     var R = SS.R;
     R(0, top, W, bottom - top, '#f3d2c4');
     for (var i = 0; i < W; i += 12) R(i, top, 6, bottom - top, '#efc8b9');
@@ -15352,10 +15652,11 @@ var SS = window.SS = window.SS || {};
     R(0, fl - 16, W, 16, '#fff1e2'); R(0, fl - 16, W, 1, '#fffaf3'); for (var p = 6; p < W; p += 24) R(p, fl - 12, 18, 9, '#f6e6d6');
     R(0, fl, W, 34, '#d39a66'); for (var q = fl + 6; q < bottom; q += 7) R(0, q, W, 1, '#93603c'); for (var z = 0; z < 8; z++) R((z * 37 + (z % 2) * 15) % W, fl + 7 * (z % 4) + 1, 1, 6, '#93603c');
     var E = function (cx, cy, rx, ry, col) { for (var yy = -ry; yy <= ry; yy++) { var hw = Math.round(rx * Math.sqrt(Math.max(0, 1 - (yy * yy) / (ry * ry)))); R(cx - hw, cy + yy, hw * 2 + 1, 1, col); } };
-    E(W / 2, fl + 20, 52, 11, '#c78f3e'); E(W / 2, fl + 20, 49, 10, '#e7b75f'); E(W / 2, fl + 20, 38, 7, '#f3d38a'); E(W / 2, fl + 20, 22, 4, '#f39bb0');
-    var mx = W / 2, my = fl - 70;
-    E(mx, my, 40, 56, '#55311d'); E(mx, my, 38, 54, '#b9804f'); E(mx, my, 36, 52, '#8e5a37'); E(mx, my, 34, 50, '#cfe1ec'); E(mx - 6, my - 6, 26, 40, '#ddeaf2');
-    c.fillStyle = 'rgba(255,255,255,.6)'; for (var s = 0; s < 3; s++) c.fillRect(mx - 26 + s * 6, my - 30 + s * 2, 3, 18);
+    if (big) { E(W / 2, fl + 20, 80, 12, '#c78f3e'); E(W / 2, fl + 20, 75, 11, '#e7b75f'); E(W / 2, fl + 20, 58, 8, '#f3d38a'); E(W / 2, fl + 20, 34, 4, '#f39bb0'); }
+    else { E(W / 2, fl + 20, 52, 11, '#c78f3e'); E(W / 2, fl + 20, 49, 10, '#e7b75f'); E(W / 2, fl + 20, 38, 7, '#f3d38a'); E(W / 2, fl + 20, 22, 4, '#f39bb0'); }
+    var k2 = big ? 2 : 1, mx = W / 2, my = fl - 14 - 56 * k2;
+    E(mx, my, 40 * k2, 56 * k2, '#55311d'); E(mx, my, 38 * k2, 54 * k2, '#b9804f'); E(mx, my, 36 * k2, 52 * k2, '#8e5a37'); E(mx, my, 34 * k2, 50 * k2, '#cfe1ec'); E(mx - 6 * k2, my - 6 * k2, 26 * k2, 40 * k2, '#ddeaf2');
+    c.fillStyle = 'rgba(255,255,255,.6)'; for (var s = 0; s < 3; s++) c.fillRect(mx - (26 - s * 6) * k2, my - (30 - s * 2) * k2, 3 * k2, 18 * k2);
     R(12, fl - 14, 14, 14, '#d98a6f'); R(12, fl - 14, 14, 2, '#e8a28c'); E(19, fl - 22, 10, 8, '#6aa361'); E(16, fl - 25, 5, 4, '#8fc47b'); E(23, fl - 18, 4, 3, '#437a47');
     return fl;
   }
@@ -15462,22 +15763,29 @@ var SS = window.SS = window.SS || {};
     while (top < img.height - 1 && !rowHas(top)) top++; while (bot > 0 && !rowHas(bot)) bot--;
     var out = [top, bot]; if (ROWS) ROWS.set(img, out); return out;
   }
+  // 2x where the stage has room: the painted top of the 2x figure, feet on the same floor line (fl + 26), clears the name chip
+  // (bottom y 42) by a few pixels (spec 002 part A; Dec 10 Job 7). On 375 x 667 and smaller it stays 1x
+  // A code figure (52 x 124, made people whose pieces have no picture yet) follows the same screen rule as a picture figure, so
+  // switching people never jumps sizes
+  SS.styleBig = function (img, fl) { var art = img.height >= SS.ART_FIG_SIZE[1], hh = art ? img.height : SS.ART_FIG_SIZE[1], top = art ? figRows(img)[0] : 10; return fl + 26 - 2 * hh + 2 * top >= 42 + 4; };
   SS.drawStyle = function (G, W, H) {
     var c = G.c, m = G.menu, R = SS.R, txt = SS.txt, hit = SS.hit, t = G.t, now = performance.now();
     var trayTop = H - SS.STYLE_TRAY;
     hit(G, 0, 0, W, H, function () {}, { block: true });
-    var fl = backdrop(c, W, 0, trayTop, t);
+    var img = SS.figure(G, m.who, m.face, t), big = SS.styleBig(img, trayTop - 34);
+    var fl = backdrop(c, W, 0, trayTop, t, big);
     SS.styleWarm(G, m.who);   // what's on now, all three views, and the moon's (Dec 9 sweep A)
     // the person, with a little happy hop when something new goes on (Claude default)
     var hop = m.happy && now - m.happy < 420 ? Math.round(Math.sin((now - m.happy) / 420 * Math.PI) * 5) : 0;
     // the figure's size comes from the figure drawn: 52 x 124 in code, 88 x 168 in PixelLab art (spec 012, part F)
-    var img = SS.figure(G, m.who, m.face, t), FW = img.width, FHt = img.height, fx = Math.round(W / 2 - FW / 2), fy = fl + 22 - FHt + 4 - hop;
+    var FW = img.width, FHt = img.height, fx = Math.round(W / 2 - FW / 2), fy = fl + 22 - FHt + 4 - hop;
     // a tall PixelLab figure (88 x 168) on a short screen (320 x 480): stepped down onto the floor so the head clears the name
     // menu (bottom y 41), never into the tray (art-check: the picture figure fits the Style screen)
     // still too tall once stepped down (Keegan's picture figure at 320 x 480): drawn a little shorter on that screen only,
     // whole pixels, feet on the floor line (Keegan, Dec 7: option A)
     var sc = 1, DW = FW, DH = FHt;
-    if (FHt > SS.FIG_SIZE[1]) {
+    if (big) { sc = 2; DW = FW * 2; DH = FHt * 2; fx = Math.round(W / 2 - DW / 2); fy = fl + 26 - DH - hop * 2; }   // whole pixels, feet where they were
+    else if (FHt > SS.FIG_SIZE[1]) {
       var fr = figRows(img); if (fy + fr[0] < 42) fy = Math.min(42 - fr[0], trayTop - 2 - fr[1]);
       if (fy + fr[0] < 42) { sc = (trayTop - 2 - 42) / (fr[1] - fr[0]); DW = Math.round(FW * sc); DH = Math.round(FHt * sc); fx = Math.round(W / 2 - DW / 2); fy = trayTop - 2 - Math.floor(fr[1] * sc); }
     }
@@ -15495,9 +15803,9 @@ var SS = window.SS = window.SS || {};
       if (sl) SS.editPiece(G, sl);
     });
     // a swipe across the person spins them (game.js); the arrows spin a quarter turn
-    var ay = Math.min(trayTop - 70, fy + 60);
+    var ay = big ? Math.min(trayTop - 70, fy + Math.round(DH * .5)) : Math.min(trayTop - 70, fy + 60);   // at 2x: beside her middle
     SS.chip(8, ay, '‹', 22); hit(G, 2, ay - 6, 34, 26, function () { SS.spinStyle(G, -1); }, { tip: 'style' });
-    SS.chip(W - 30, ay, '›', 22); hit(G, W - 36, ay - 6, 34, 26, function () { SS.spinStyle(G, 1); });
+    SS.chip(W - 30, ay, '›', 22); hit(G, W - 36, ay - 6, 34, 26, function () { SS.spinStyle(G, 1); }, { tip: 'style2' });
     SS.drawTopBar(G, W);
     // the name opens the people in this home; the heart and camera (part E)
     var cy = 26, name = SS.personName(G, m.who), nw = SS.tw(name, 7) + 22;
@@ -15517,7 +15825,7 @@ var SS = window.SS = window.SS || {};
     hit(G, W - 32, cy - 2, 24, 19, function () { SS.styleSnap(G); });
     // ---------- the wardrobe tray ----------
     var y = trayTop; R(0, y - 2, W, 2, 'rgba(59,36,48,.25)'); R(0, y, W, SS.STYLE_TRAY, P.tray); R(0, y, W, 1, '#fffaf3');
-    ['HOME', 'STYLE'].forEach(function (s, i) { var tx = 6 + i * 52; R(tx, y + 4, 48, 12, i === 1 ? P.rose : P.trayEdge); if (i === 1) R(tx, y + 4, 48, 1, P.roseHi); txt(s, tx + 24, y + 6, i === 1 ? '#fff' : P.ink, 8, 'center'); hit(G, tx, y + 2, 48, 16, function () { if (i === 0) SS.closeStyle(G); }); });
+    ['HOME', 'STYLE'].forEach(function (s, i) { var tx = 6 + i * 52; R(tx, y + 4, 48, 12, i === 1 ? P.rose : P.trayEdge); if (i === 1) R(tx, y + 4, 48, 1, P.roseHi); txt(s, tx + 24, y + 6, i === 1 ? '#fff' : P.ink, 8, 'center', 44); hit(G, tx, y + 2, 48, 16, function () { if (i === 0) SS.closeStyle(G); }); });
     if (m.edit && !SS.outfitOf(G, m.who)[m.edit.slot]) m.edit = null;   // it came off
     if (m.edit) drawEdit(G, W, y);
     else {
@@ -15533,7 +15841,7 @@ var SS = window.SS = window.SS || {};
     if (found) SS.searchChip(G, 4, y + 37, W - 4 - 30 - (pages > 1 ? 56 : 0), found, list.length);
     else txt(m.tab === 'hair' && m.who === 'sarah' ? 'HAIR: STYLES · ALWAYS GINGER' : TAB_NAMES[m.tab], 6, y + 41, P.ink, 6);
     // the page arrows sit left of the search button (spec 014, part E1)
-    if (pages > 1) { txt((m.page + 1) + '/' + pages, W - 52, y + 41, P.soft, 6, 'center'); hit(G, W - 78, y + 37, 18, 12, function () { if (m.page > 0) m.page--; }); hit(G, W - 44, y + 37, 16, 12, function () { if (m.page < pages - 1) m.page++; }); txt('‹', W - 72, y + 40, P.ink, 7); txt('›', W - 38, y + 40, P.ink, 7); }
+    if (pages > 1) { txt((m.page + 1) + '/' + pages, W - 52, y + 41, P.soft, 6, 'center'); hit(G, W - 84, y + 37, 32, 14, function () { if (m.page > 0) m.page--; }); hit(G, W - 52, y + 37, 24, 14, function () { if (m.page < pages - 1) m.page++; }); txt('‹', W - 72, y + 40, P.ink, 7); txt('›', W - 38, y + 40, P.ink, 7); }
     SS.searchButton(G, W - 27, y + 36);
     if (found && !list.length) SS.vt('Nothing matches. Try another word.', 8, y + 56, P.soft, 12);
     else if (!list.length) { SS.vt(m.tab === 'holiday' ? 'Christmas clothes join with the rest of the wardrobe.' : 'More pieces come with the rest of the wardrobe.', 8, y + 56, P.soft, 12); }
@@ -15556,7 +15864,7 @@ var SS = window.SS = window.SS || {};
   SS.saveOutfit = function (G, who, name) {
     var o = SS.outfitOf(G, who), all = SS.favorites(), used = all.map(function (f) { return f.name; }), nm = name || '';
     for (var i = 0; !nm || used.indexOf(nm) >= 0; i++) nm = OUT_NAMES[i % OUT_NAMES.length] + (i >= OUT_NAMES.length ? ' ' + (Math.floor(i / OUT_NAMES.length) + 1) : '');
-    var fav = { kind: 'outfit', name: nm, who: SS.personName(G, who), whoId: who, outfit: JSON.parse(JSON.stringify(o)), look: rawLook(G, who), H: SS.hairColors(G, who).slice(), made: Date.now() };
+    var fav = { kind: 'outfit', name: nm, who: SS.personName(G, who), whoId: who, outfit: JSON.parse(JSON.stringify(o), function (k, v) { return k === 'tryOn' ? undefined : v; }), look: rawLook(G, who), H: SS.hairColors(G, who).slice(), made: Date.now() };
     all.push(fav); SS.saveFavs(all);
     SS.moment(G, 'favorite'); SS.moment(G, 'outfit', null, [who]);
     return fav;
@@ -15571,21 +15879,23 @@ var SS = window.SS = window.SS || {};
   // put a favorite on someone. how: 'buy' pays for what she doesn't own; 'owned' leaves those pieces off. Sarah keeps her ginger,
   // and anyone keeps their own hairstyle if the favorite's isn't one of theirs (Sarah's four, Keegan's three)
   SS.applyOutfit = function (G, who, fav, how) {
-    var o = SS.outfitOf(G, who), src = JSON.parse(JSON.stringify(fav.outfit)), cost = SS.outfitCost(G, fav);
-    if (cost.cost && how === 'buy') { if ((G.save.coins || 0) < cost.cost) { G.toast('NOT ENOUGH COINS', 2000, 'These pieces are ' + cost.cost + ' coins and you have ' + (G.save.coins || 0) + '.'); return false; } G.save.coins -= cost.cost; cost.ids.forEach(function (id) { owned(G).push(id); }); }
+    var o = SS.outfitOf(G, who), src = JSON.parse(JSON.stringify(fav.outfit), function (k, v) { return k === 'tryOn' ? undefined : v; }), cost = SS.outfitCost(G, fav);
+    if (cost.cost && how === 'try') { beginTry(G, who); SS.WEAR_SLOTS.forEach(function (k) { if (src[k] && cost.ids.indexOf(src[k].id) >= 0) { src[k].tryOn = 1; G.save.tryOn.list.push({ who: who, sleep: outKey(G, who).slice(-5) === 'sleep', slot: k, id: src[k].id }); } }); }   // in Style: pieces she doesn't own go on as a try-on (spec 002 part B and E)
+    else if (cost.cost && how === 'buy') { if ((G.save.coins || 0) < cost.cost) { G.toast('NOT ENOUGH COINS', 2000, 'These pieces are ' + cost.cost + ' coins and you have ' + (G.save.coins || 0) + '.'); return false; } G.save.coins -= cost.cost; cost.ids.forEach(function (id) { owned(G).push(id); }); }
     else if (cost.cost) SS.WEAR_SLOTS.forEach(function (k) { if (src[k] && cost.ids.indexOf(src[k].id) >= 0) delete src[k]; });
     var hair = hairOf(who).indexOf(src.hair) >= 0 ? src.hair : o.hair, shade = o.shade;
     Object.keys(o).forEach(function (k) { delete o[k]; }); for (var k in src) o[k] = src[k];
     o.hair = hair; if (who === 'sarah') delete o.shade; else if (src.shade === undefined && shade !== undefined) o.shade = shade;
     if (G.menu && G.menu.kind === 'style') { G.menu.happy = performance.now(); G.menu.edit = null; }
-    G.changed(true); SS.moment(G, 'outfit', null, [who]); if (who === 'sarah' && o.top && o.top.id === 'orange-rocks-tee') SS.moment(G, 'orange-rocks');
+    pruneTries(G); G.changed(true); SS.moment(G, 'outfit', null, [who]); if (who === 'sarah' && o.top && o.top.id === 'orange-rocks-tee') SS.moment(G, 'orange-rocks');
     return true;
   };
   // pick a favorite for someone: in Life, the price of what she doesn't own comes first
   SS.useOutfit = function (G, who, i) {
     var fav = SS.favorites()[i]; if (!fav || fav.kind !== 'outfit') return;
     var cost = SS.outfitCost(G, fav), go = function (how) { if (SS.applyOutfit(G, who, fav, how)) G.toast(fav.name.toUpperCase(), 1600, 'On ' + SS.personName(G, who).charAt(0) + SS.personName(G, who).slice(1).toLowerCase() + '.'); };
-    if (cost.cost) G.confirm = { title: 'SOME AREN\'T YOURS YET', text: 'The pieces you don\'t own cost ' + cost.cost + ' coins. Buy them all, or wear only what you own?', options: ['ONLY MINE', 'BUY ALL'], cur: 0, pick: function (j) { go(j === 1 ? 'buy' : 'owned'); } };
+    if (cost.cost && G.menu && G.menu.kind === 'style') go('try');   // a try-on, asked about on leaving (spec 002 part B, E; Dec 10 Job 1)
+    else if (cost.cost) G.confirm = { title: 'SOME AREN\'T YOURS YET', text: 'The pieces you don\'t own cost ' + cost.cost + ' coins. Buy them all, or wear only what you own?', options: ['ONLY MINE', 'BUY ALL'], cur: 0, pick: function (j) { go(j === 1 ? 'buy' : 'owned'); } };
     else go();
   };
   // a favorite's picture: the person in the outfit, in front of the mirror room (cached)
@@ -15611,8 +15921,9 @@ var SS = window.SS = window.SS || {};
     if (SS.artFigWaiting && (tries || 0) < 60) { SS.styleWarm(G, m.who); setTimeout(function () { SS.styleSnap(G, (tries || 0) + 1); }, 50); return null; }
     var W = G.W0, top = 20, bottom = G.H - SS.STYLE_TRAY, cv = document.createElement('canvas'); cv.width = W; cv.height = bottom - top;
     var c = cv.getContext('2d'); c.imageSmoothingEnabled = false; c.translate(0, -top);
-    var fl = backdrop(c, W, 0, bottom, G.t), fx = Math.round(W / 2 - img.width / 2), fy = fl + 22 - img.height + 4;
-    if (m.face === 3) { c.save(); c.translate(fx + img.width, fy); c.scale(-1, 1); c.drawImage(img, 0, 0); c.restore(); } else c.drawImage(img, fx, fy);
+    // the photo shows her as the screen does: at 2x where the screen has room (Dec 10 Job 7)
+    var big = SS.styleBig(img, bottom - 34), k = big ? 2 : 1, fl = backdrop(c, W, 0, bottom, G.t, big), fw = img.width * k, fh = img.height * k, fx = Math.round(W / 2 - fw / 2), fy = fl + 26 - fh;
+    if (m.face === 3) { c.save(); c.translate(fx + fw, fy); c.scale(-1, 1); c.drawImage(img, 0, 0, fw, fh); c.restore(); } else c.drawImage(img, fx, fy, fw, fh);
     var out = document.createElement('canvas'); out.width = cv.width * 3; out.height = cv.height * 3; var oc = out.getContext('2d'); oc.imageSmoothingEnabled = false; oc.drawImage(cv, 0, 0, out.width, out.height);
     var small = document.createElement('canvas'), k = Math.min(1, 140 / cv.width); small.width = Math.round(cv.width * k); small.height = Math.round(cv.height * k); var sc2 = small.getContext('2d'); sc2.imageSmoothingEnabled = false; sc2.drawImage(cv, 0, 0, small.width, small.height);
     var nm = SS.personName(G, m.who), shot = { img: out, small: small.toDataURL('image/png'), t0: performance.now(), date: SS.now().getTime(), saved: null, name: nm.charAt(0) + nm.slice(1).toLowerCase() + '\'s outfit' };
@@ -15764,7 +16075,7 @@ var SS = window.SS = window.SS || {};
   }
   SS.typePrintLine = typeLine;
   // the name opens a short list of the people in this home, made people included (spec 002, part A)
-  function pickWho(G, who) { var m = G.menu; m.who = who; m.face = 0; m.page = 0; m.cur = 0; m.list = false; SS.styleWarm(G, who); }
+  function pickWho(G, who) { var m = G.menu; if (who !== m.who && SS.tries(G, m.who).length) { m.list = false; SS.askKeep(G, m.who, function () { pickWho(G, who); }); return; } m.who = who; m.face = 0; m.page = 0; m.cur = 0; m.list = false; SS.styleWarm(G, who); }
   function drawNameList(G, W, y) {
     var c = G.c, R = SS.R, m = G.menu, list = SS.styleWho(G), rh = 18, w = 124, x = Math.round(W / 2 - w / 2), h = list.length * rh + 6;
     SS.hit(G, 0, 0, W, G.H, function () { m.list = false; });   // a tap anywhere else closes it
@@ -16358,7 +16669,8 @@ var SS = window.SS = window.SS || {};
   };
   SS.drawMoveIn = function (G, W, H) {
     var m = G.menu, R = SS.R, txt = SS.txt, hit = SS.hit, homes = SS.moveInHomes(G).concat([{ id: null, name: 'No home yet' }]), rec = SS.madePeople(G).filter(function (q) { return q.id === m.who; })[0];
-    R(0, 0, W, H, 'rgba(34,18,28,.62)'); hit(G, 0, 0, W, H, function () {}, { block: true });
+    // a tap outside the card does what B does: no home yet (Dec 10: the only tap way out was reaching past the card to the menu)
+    R(0, 0, W, H, 'rgba(34,18,28,.62)'); hit(G, 0, 0, W, H, function () { SS.moveIn(G, m.who, null); }, { block: true });
     var w = 200, rh = 18, h = 40 + homes.length * rh + 6, x = (W - w) / 2, y = Math.max(8, Math.round((H - h) / 2));
     SS.frame(x, y, w, h); SS.header(x, y, w, 'WHERE DO THEY LIVE?', rec ? rec.name : '');
     SS.vt(homes.length > 1 ? 'Pick a home you’ve built.' : 'Build a home first, then move them in.', x + 8, y + 20, P.soft, 11);
@@ -19055,7 +19367,7 @@ var SS = window.SS = window.SS || {};
     R(x, y, 15, 15, 'rgba(255,246,234,.95)'); R(x, y + 14, 15, 1, P.trayEdge);
     var img = SS.headImg ? SS.headImg('sarah', false, SS.mapWear ? SS.mapWear(G, 'sarah') : null) : null;
     if (img) { var c = G.c; c.save(); c.beginPath(); c.rect(x + 1, y + 1, 13, 13); c.clip(); c.drawImage(img, Math.round(x + 7.5 - img.width / 2), y + 1); c.restore(); }
-    SS.hit(G, x - 1, y - 1, 17, 17, function () { SS.findSarah(G); });
+    SS.hit(G, x - 3, y - 4, 21, 22, function () { SS.findSarah(G); });   // its tap area fills the gaps beside it (Dec 10 Job 5)
   };
 
   // ---------- Bigger text: every word in cards, trays and bubbles about a third bigger (kept for the whole game) ----------
@@ -19214,7 +19526,7 @@ var SS = window.SS = window.SS || {};
     var R = SS.R, h = holder(G), on = h && h.search;
     R(x, y, 22, 13, P.rose); R(x, y + 12, 22, 1, P.roseSh); if (on) R(x, y, 22, 1, P.roseHi);
     magnifier(x + 8, y + 3, '#fff');
-    return SS.hit(G, x, y, 22, 13, function () { SS.searchOpen(G); }, { tip: 'search' });
+    return SS.hit(G, x - 1, y - 1, 25, 15, function () { SS.searchOpen(G); }, { tip: 'search' });   // a little past its drawing (Dec 10 Job 5)
   };
   // the pink chip in the label's place: "LAMP" · 7 FOUND, with × to clear it (part E3)
   SS.searchChip = function (G, x, y, w, s, n) {
@@ -19556,7 +19868,7 @@ var SS = window.SS = window.SS || {};
     txt('TIPS', sx - 6, y + h - 13, sel ? P.rose : P.ink, 6, 'right');
     R(sx, sy, 30, 11, on2 ? P.rose : P.trayEdge); if (on2) { R(sx, sy, 30, 1, P.roseHi); R(sx, sy + 10, 30, 1, P.roseSh); }
     if (sel) { c.strokeStyle = P.rose; c.strokeRect(sx - 1.5, sy - 1.5, 33, 14); }
-    txt(on2 ? 'ON' : 'OFF', sx + 15, sy + 3, on2 ? '#fff' : P.ink, 5, 'center');
+    txt(on2 ? 'ON' : 'OFF', sx + 15, sy + 3, on2 ? '#fff' : P.ink, 5, 'center', 26);
     SS.hit(G, sx - 40, sy - 4, 74, 18, function () { m.cur = n + T.length; toggleTips(G); }, { guideTips: true });
   }
   function toggleTips(G) {
@@ -19671,21 +19983,50 @@ var SS = window.SS = window.SS || {};
 
   // ---------- first-time tips (part D) ----------
   var TIPS = {
-    home: ['THE HOME', 'around', 'tray', 'Drag furniture from the tray into the room. The menu button opens the menu, with a Guide.'],
+    home: ['THE HOME', 'around', 'tray', 'Drag furniture from the tray into the room. The menu button opens the menu, with a Guide.', ['menu', 'hint']],
     catalog: ['THE CATALOG', 'decor', 'card', 'Drag a card into the room to place it. Tap it after to turn it or change its colors.'],
-    piece: ['A PIECE', 'decor', 'piece', 'Move it or put it away. Swatches and PAINT change its colors.'],
-    style: ['STYLE', 'style', 'style', 'Tap a piece to try it on. The arrows spin her round.'],
+    piece: ['A PIECE', 'decor', 'piece', 'Move it or put it away. Swatches and PAINT change its colors.', ['paint']],
+    style: ['STYLE', 'style', 'style', 'Tap a piece to try it on. The arrows spin her round.', ['style2']],
     creator: ['THE CREATOR', 'people', 'random', 'Pick each part from the tabs, or tap Random for a surprise.'],
     build: ['BUILD', 'build', 'tool:room', 'Drag a box to make a room. Then pick DOOR or WINDOW and tap a wall.'],
     yard: ['THE YARD', 'yard', 'tab:ybeds', 'Lay out beds, then plant seeds. In Life they grow over real days.'],
     lifebar: ['LIFE', 'life', 'coins', 'Life runs on your real clock. Gigs and chores earn coins.'],
     bubble: ['THINGS TO DO', 'life', 'bubble', 'Pick something to do. It fills their ENERGY, HUNGER and FUN.'],
     street: ['THE STREET', 'street', 'strip', 'Tap a home to walk there.'],
-    book: ['MEMORY BOOK', 'book', 'booktab', 'Moments fill in as you play, each with its date.'],
+    book: ['MEMORY BOOK', 'book', 'booktab', 'Moments fill in as you play, each with its date.', ['ribbon']],
     fav: ['FAVORITES', 'fav', 'saveroom', 'Save a whole room to use again in any home.'],
     board: ['CHALLENGES', 'chall', 'card0', 'Pick a client\'s card. There\'s no timer and no way to fail.']
   };
   SS.GUIDE_TIPS = TIPS;
+  // [4]: the other things a tip's words name (or that sit right by its target, like the home's hint line): the card never
+  // covers them (Dec 10 Job 4). Drawing code marks spots that aren't buttons with SS.tipAvoid
+  SS.tipAvoid = function (G, name, x, y, w, h) { (G.tipAvoid || (G.tipAvoid = [])).push({ tip: name, x: x, y: y, w: w, h: h }); };
+  function keepClear(G, key, tg) {
+    var names = TIPS[key][4] || [], out = [tg];
+    (G.hits || []).concat(G.tipAvoid || []).forEach(function (h) { if (names.indexOf(h.tip) >= 0) out.push(h); });
+    return out;
+  }
+  // where the card goes: above its target if it fits there and covers nothing it must keep clear, else below, else the spot with
+  // the fewest buttons under it, nearest the target (Dec 10 Job 4: the old way slid a card that didn't fit below back up over
+  // the very arrows, hint line or reward strip its words were about)
+  SS.tipKeepClear = keepClear;
+  SS.tipPlace = function (G, key, tg, h, H) {
+    // its 7 px pointer counts as part of the card beside anything but its target (pad)
+    var clear = keepClear(G, key, tg), x = 8, w = 224;
+    var hitsAt = function (y) { var n = 0; for (var i = 0; i < clear.length; i++) { var r = clear[i], pad = i ? 8 : 0; if (x < r.x + r.w + 1 && r.x - 1 < x + w && y - pad < r.y + r.h + 1 && r.y - 1 < y + h + pad) return -1; } (G.hits || []).forEach(function (q) { if (q.block || q.tipCard || q.w >= 200 && q.h >= 100) return; if (x < q.x + q.w && q.x < x + w && y < q.y + q.h && q.y < y + h) n++; }); return n; };
+    var ok = function (y) { return y >= 2 && y + h <= H - 2 && hitsAt(y) >= 0; };
+    var up = tg.y - h - 12, down = tg.y + tg.h + 12;
+    if (ok(up)) return { y: up, above: true };
+    if (ok(down)) return { y: down, above: false };
+    var best = null, bn = 1e9, bd = 1e9;
+    for (var y = 2; y + h <= H - 2; y++) {
+      var n = hitsAt(y); if (n < 0) continue;
+      var d = y + h <= tg.y ? tg.y - (y + h) : y - (tg.y + tg.h);
+      if (n < bn || n === bn && d < bd) { best = y; bn = n; bd = d; }
+    }
+    if (best === null) return { y: Math.max(2, Math.min(H - h - 2, up >= 2 ? up : down)), above: up >= 2 };   // nothing clears all: the old way
+    return { y: best, above: best + h <= tg.y + tg.h / 2 };
+  };
   // the screen she's on now, as a tip key, or null when no tip may show (spec 011, part D, Never)
   function screenKey(G) {
     if (G.screen !== 'home' || !G.W || G.confirm || G.camera || G.knock || G.hold || G.favUse || G.copy || G.group || G.sleeping || G.turnAnim || G.slideBack || G.toastT || G.pop) return null;
@@ -19744,7 +20085,8 @@ var SS = window.SS = window.SS || {};
     c.strokeStyle = 'rgba(255,255,255,' + (.6 + pulse * .4).toFixed(2) + ')'; c.lineWidth = 2; c.strokeRect(tg.x - 1, tg.y - 1, tg.w + 2, tg.h + 2);
     c.strokeStyle = 'rgba(228,111,139,' + (.5 + pulse * .5).toFixed(2) + ')'; c.lineWidth = 1; c.strokeRect(tg.x - 3.5, tg.y - 3.5, tg.w + 7, tg.h + 7);
     var w = 224, lines = SS.wrap(info[3], w - 18), lh = SS.lh(10), h = 22 + lines.length * lh + 22, x = 8;
-    var above = tg.y - h - 12 >= 2, y = above ? tg.y - h - 12 : Math.min(H - h - 2, tg.y + tg.h + 12);
+    var at = SS.tipPlace(G, tp.key, tg, h, H), above = at.above, y = at.y;
+    G.tipAt = { x: x, y: y, w: w, h: h, above: above };   // for the checks
     SS.frame(x, y, w, h);
     SS.heart(x + 8, y + 7, P.rose); txt('TIP', x + 19, y + 7, P.ink, 7); txt(info[0], x + w - 8, y + 8, P.soft, 5, 'right');
     lines.forEach(function (l, j) { SS.vt(l, x + 9, y + 18 + j * lh, P.ink, 12); });
@@ -20564,11 +20906,25 @@ var SS = window.SS = window.SS || {};
     var n = Math.floor(boxW * dpr / W0 + 1e-6), w = n * W0 / dpr;
     return n >= 1 && (boxW - w) / boxW <= .1 ? w : boxW;
   };
+  // Sharp words (spec 014, part F; Dec 10 Job 10): one switch. On, the screen canvas is the phone's real size (the game's size
+  // times K, the whole number of phone pixels per game pixel) and every frame draws through setTransform(K), so words come out
+  // at the phone's full sharpness while pictures, furniture and people still land on whole game pixels, in the same order as
+  // before (a word stays under whatever covers it). Off, the canvas is game size and CSS scales it up, as before.
+  // ?sharp=1 or ?sharp=0 in the address tries it either way (kept on this phone until changed).
+  var SHARP_ON = false;   // the switch (Claude default: off until it's solid on her phone; spec 014 part F, 4)
+  SS.sharp = function () {
+    if (window.SS_SHARP !== undefined) return !!window.SS_SHARP;   // the checks
+    var q = /[?&]sharp=([01])/.exec(location.search || ''); try { if (q) localStorage.setItem('ss-sharp', q[1]); var v = localStorage.getItem('ss-sharp'); if (v === '1' || v === '0') return v === '1'; } catch (e) {}
+    return SHARP_ON;
+  };
+  G.K = 1;
   function fit() {
     var f = StudioMove.fit(screenEl, cv, MAX_H); if (!f) return;
     var dpr = window.devicePixelRatio || 1, cw = SS.fitScale(f.boxW, dpr), k = cw / W0;
-    var h = Math.max(130, Math.min(MAX_H, Math.floor(f.boxH / k + 1e-6))); if (h !== cv.height) cv.height = h;   // as tall as fits at this scale (StudioMove's floor of 130)
-    G.H = cv.height;
+    var h = Math.max(130, Math.min(MAX_H, Math.floor(f.boxH / k + 1e-6)));   // as tall as fits at this scale (StudioMove's floor of 130)
+    var K = SS.sharp() ? Math.max(1, Math.round(cw * dpr / W0)) : 1;
+    if (cv.width !== W0 * K || cv.height !== h * K) { cv.width = W0 * K; cv.height = h * K; }
+    G.H = h; G.K = K; SS.setRoomy(G.H);
     var px = function (v) { return Math.round(v * dpr) / dpr; };   // edges on whole phone pixels
     cv.style.width = px(cw) + 'px'; cv.style.height = px(G.H * k) + 'px';
     cv.style.left = px(Math.max(0, (f.boxW - cw) / 2)) + 'px';
@@ -20576,6 +20932,50 @@ var SS = window.SS = window.SS || {};
     c.imageSmoothingEnabled = false;
   }
   window.addEventListener('resize', fit);
+  // with sharp words on, a picture or block drawn at a part of a game pixel snaps to the whole game pixel, as it did on the game
+  // size canvas, so pictures stay whole game pixels (spec 014 part F, 2). Only on the screen canvas; words are left alone.
+  (function () {
+    var DI = c.drawImage, FR = c.fillRect;
+    function snap(v, K) { return Math.round(v / K) * K; }
+    // a picture drawn at a scale that isn't whole game pixels, or from part of a picture pixel (a thumbnail on a card, a pinch
+    // mid-way, the room under a camera between pixels) is first drawn at game
+    // size on a scratch canvas, then blown up K times, so it looks exactly as it did on the game-size canvas
+    var SCR = document.createElement('canvas'), sc = SCR.getContext('2d');
+    c.drawImage = function (im) {
+      var K = G.K, n = arguments.length; if (K === 1 || (n !== 3 && n !== 5 && n !== 9)) return DI.apply(this, arguments);
+      var T = this.getTransform(); if (T.b || T.c || !T.a || !T.d) return DI.apply(this, arguments);
+      var a = arguments, iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
+      var sx = n === 9 ? a[1] : 0, sy = n === 9 ? a[2] : 0, sw = n === 9 ? a[3] : iw, sh = n === 9 ? a[4] : ih;
+      var dx = n === 9 ? a[5] : a[1], dy = n === 9 ? a[6] : a[2], dw = n === 9 ? a[7] : n === 5 ? a[3] : iw, dh = n === 9 ? a[8] : n === 5 ? a[4] : ih;
+      if (!sw || !sh || !dw || !dh) return;
+      var X0 = snap(T.a * dx + T.e, K), Y0 = snap(T.d * dy + T.f, K), X1 = snap(T.a * (dx + dw) + T.e, K), Y1 = snap(T.d * (dy + dh) + T.f, K);
+      if (X0 === X1 || Y0 === Y1) return;
+      var ux = (X0 - T.e) / T.a, uy = (Y0 - T.f) / T.d, uw = (X1 - X0) / T.a, uh = (Y1 - Y0) / T.d;
+      var kx = Math.abs(X1 - X0) / K / Math.abs(sw), ky = Math.abs(Y1 - Y0) / K / Math.abs(sh);   // game pixels per picture pixel
+      if (Math.abs(kx - Math.round(kx)) < 1e-6 && Math.abs(ky - Math.round(ky)) < 1e-6 && kx >= 1 && ky >= 1 && sx === Math.round(sx) && sy === Math.round(sy)) return DI.call(this, im, sx, sy, sw, sh, ux, uy, uw, uh);
+      var gw = Math.abs(X1 - X0) / K, gh = Math.abs(Y1 - Y0) / K;
+      if (SCR.width < gw || SCR.height < gh) { SCR.width = Math.max(SCR.width, gw); SCR.height = Math.max(SCR.height, gh); }
+      sc.setTransform(1, 0, 0, 1, 0, 0); sc.globalAlpha = 1; sc.globalCompositeOperation = 'source-over'; sc.imageSmoothingEnabled = this.imageSmoothingEnabled; sc.imageSmoothingQuality = this.imageSmoothingQuality;
+      sc.clearRect(0, 0, gw, gh); DI.call(sc, im, sx, sy, sw, sh, 0, 0, gw, gh);
+      return DI.call(this, SCR, 0, 0, gw, gh, ux, uy, uw, uh);
+    };
+    c.fillRect = function (x, y, w, h) {
+      var K = G.K; if (K === 1) return FR.call(this, x, y, w, h);
+      var T = this.getTransform(); if (T.b || T.c || !T.a || !T.d) return FR.call(this, x, y, w, h);
+      var X0 = snap(T.a * x + T.e, K), X1 = snap(T.a * (x + w) + T.e, K), Y0 = snap(T.d * y + T.f, K), Y1 = snap(T.d * (y + h) + T.f, K);
+      if (X0 === X1 && Math.abs(T.a * w) >= K / 2) X1 = X0 + (w * T.a > 0 ? K : -K);   // a thin line keeps one game pixel
+      if (Y0 === Y1 && Math.abs(T.d * h) >= K / 2) Y1 = Y0 + (h * T.d > 0 ? K : -K);
+      if (X0 === X1 || Y0 === Y1) return;
+      return FR.call(this, (X0 - T.e) / T.a, (Y0 - T.f) / T.d, (X1 - X0) / T.a, (Y1 - Y0) / T.d);
+    };
+  })();
+  // the screen read back at game size, one sample from the middle of each game pixel (for the checks, with or without sharp words)
+  SS.screenPx = function (x, y, w, h) {
+    var K = G.K; if (K === 1) return c.getImageData(x, y, w, h);
+    var big = c.getImageData(x * K, y * K, w * K, h * K).data, out = new ImageData(w, h), d = out.data, o = Math.floor(K / 2);
+    for (var j = 0; j < h; j++) for (var i = 0; i < w; i++) { var s0 = ((j * K + o) * w * K + i * K + o) * 4, t0 = (j * w + i) * 4; d[t0] = big[s0]; d[t0 + 1] = big[s0 + 1]; d[t0 + 2] = big[s0 + 2]; d[t0 + 3] = big[s0 + 3]; }
+    return out;
+  };
   // and whenever the screen's own box changes size (bug round J, Dec 8): on a notched iPhone the safe area can settle after the
   // first fit, with no resize event, which left the bottom of the game (the tray, the HOME bar, a card's buttons) under the edge
   var lastBox = '';
@@ -20600,6 +21000,7 @@ var SS = window.SS = window.SS || {};
     G.mode = mode; G.save = s; G.away = null; G.build.on = false; G.build.drag = null; G.build.wall = null;
     G.W = SS.World(SS.homeData(s, 'philly'), s.pieces, s.roomLook); SS.setLot(G.W.lot);
     s.stored = s.stored || []; s.made = s.made || [];
+    if (SS.tryOnRestore) SS.tryOnRestore(G);   // closed mid try-on: back in what they wore before (spec 002 part B; Dec 10 Job 1)
     G.undo = []; G.redo = []; G.sel = null; G.paint = null; G.hold = null; G.bubble = null; G.menu = null; G.focus = null; G.copy = null; G.group = null;
     G.look = SS.look(SS.now(), mode);
     if (mode === 'sandbox' && !s.savedAt) G.W.pieces.forEach(function (p) { if (SS.DEF[p.id].lamp) p.lit = true; });
@@ -20678,6 +21079,10 @@ var SS = window.SS = window.SS || {};
     if (r.f > 0 && r.f < G.W.floors) G.floor = r.f;
     if (r.w === 'up' || r.w === 'cut' || r.w === 'down') G.walls = r.w;
     G.cam.zoom = r.z; G.cam.x = r.x; G.cam.y = r.y - G.floor * FH; G.zoomTo = null; clampCam();
+    // at 1x the lit floor opens in the middle of the space between the top bar and the tray, wherever an older screen size or
+    // an open tray left the stored spot (Dec 10 Job 6: it opened low, with the top 40% of the screen empty). Zoomed in, the
+    // spot she chose stays
+    if (G.cam.zoom === 1) { centerCam(false); clampCam(); }
   };
   function centerCam(reset) {
     var q = houseCenter(G.floor);
@@ -20689,13 +21094,13 @@ var SS = window.SS = window.SS || {};
   function clampCam() { var W = G.W, l = I.p(0, W.lot)[0] + SS.OFF[0] + 40, r = I.p(W.lot, 0)[0] + SS.OFF[0] - 40, t = I.p(0, 0, (G.floor + 1) * FH + 20)[1] + SS.OFF[1], b = I.p(W.lot, W.lot)[1] + SS.OFF[1] - 30; G.cam.clamp(l, t, r, b); }
   G.centerCam = centerCam; G.clampCam = clampCam;
   // building, there's one empty floor above to build on (spec 004, part D)
-  G.setFloor = function (f) { if (G.yard || f === G.floor || f >= (G.build.on ? Math.min(3, G.W.floors + 1) : G.W.floors)) return; G.build.wall = null; G.cam.y -= (f - G.floor) * FH; G.floor = f; G.bubble = null; clampCam(); };
+  G.setFloor = function (f) { if (G.yard || f === G.floor || f >= (G.build.on ? Math.min(3, G.W.floors + 1) : G.W.floors)) return; G.build.wall = null; G.cam.y -= (f - G.floor) * FH; G.floor = f; G.bubble = null; if (G.cam.zoom === 1 && !G.zoomTo) centerCam(false); clampCam(); };   // at 1x the new floor in the middle (Dec 10 Job 6)
   // turning the home a quarter turn clockwise (bible, Building, Turning the home): the same spot stays in the middle of the
   // screen at the same zoom, the walls nearest her follow the view, and the home remembers it (spec 001, part B)
   G.turnHome = function () {
     if (!G.W || G.screen !== 'home') return;
     var Z = G.floor * FH, v = I.tile(G.cam.x - SS.OFF[0], G.cam.y - SS.OFF[1], Z), w = SS.vinv(v[0], v[1]);
-    var snap = document.createElement('canvas'); snap.width = W0; snap.height = G.H; snap.getContext('2d').drawImage(cv, 0, 0, cv.width, cv.height, 0, 0, W0, G.H);
+    var snap = document.createElement('canvas'); snap.width = W0; snap.height = G.H; var sx2 = snap.getContext('2d'); sx2.imageSmoothingEnabled = false; sx2.drawImage(cv, 0, 0, cv.width, cv.height, 0, 0, W0, G.H);
     SS.view.k = (SS.view.k + 1) % 4; if (G.yard) { /* the yard's own turn; the home's comes back on leaving */ } else if (G.away) SS.homeRec(G.save, G.save.home, true).view = SS.view.k; else G.save.view = SS.view.k;
     var v2 = SS.vxy(w[0], w[1]), q = I.p(v2[0], v2[1], Z);
     G.cam.x = q[0] + SS.OFF[0]; G.cam.y = q[1] + SS.OFF[1]; clampCam();
@@ -21011,15 +21416,17 @@ var SS = window.SS = window.SS || {};
 
   // ---------- input: taps ----------
   // the button under a tap; one that misses every button (or lands only on a screen-wide catcher) goes to the nearest small
-  // button whose tap area, padded out to 32 x 32 screen px at today's scale, holds it (Job 8: small buttons and card rows
-  // are easy to hit on a phone, however small they draw)
+  // button whose tap area, padded out to 24 x 24 game px (about 40 points on her phone; Dec 10 Job 5, was 32 screen px), holds
+  // it (Job 8: small buttons and card rows are easy to hit on a phone, however small they draw)
   function uiHit(p) {
     var ex = null, i, h;
     for (i = G.hits.length - 1; i >= 0; i--) { h = G.hits[i]; if (p.x >= h.x && p.x < h.x + h.w && p.y >= h.y && p.y < h.y + h.h) { ex = h; break; } }
     if (ex && !ex.block && ex.w * ex.h < W0 * G.H / 4) return ex;
-    var r = cv.getBoundingClientRect(), m = Math.min(24, r.width ? 32 * W0 / r.width : 20), best = null, bd = 1e9;
-    for (i = G.hits.length - 1; i >= 0; i--) {
-      h = G.hits[i]; if (h.block || (h.w >= m && h.h >= m)) continue;
+    // never past a card's cover (a hit with block) under the tap: a near miss by a card's button can't reach what's under the card
+    var lim = -1; for (i = G.hits.length - 1; i >= 0; i--) { h = G.hits[i]; if (h.block && p.x >= h.x && p.x < h.x + h.w && p.y >= h.y && p.y < h.y + h.h) { lim = i; break; } }
+    var m = 24, best = null, bd = 1e9;
+    for (i = G.hits.length - 1; i > lim; i--) {
+      h = G.hits[i]; if (h.block || h.w * h.h >= W0 * G.H / 4) continue;   // a button already 24 wide and tall gets no padding, but a tap inside it still finds it under a screen-wide catcher
       var px = Math.max(0, (m - h.w) / 2), py = Math.max(0, (m - h.h) / 2);
       if (p.x < h.x - px || p.x >= h.x + h.w + px || p.y < h.y - py || p.y >= h.y + h.h + py) continue;
       var dx = Math.max(h.x - p.x, 0, p.x - (h.x + h.w)), dy = Math.max(h.y - p.y, 0, p.y - (h.y + h.h)), dd = dx * dx + dy * dy;
@@ -21211,7 +21618,7 @@ var SS = window.SS = window.SS || {};
       SS.cookPointer(G, ev === 'pointerdown' ? 'down' : ev === 'pointermove' ? 'move' : 'up', p);
     });
   });
-  StudioGesture.attach(cv, { down: onDown, tap: onTap, dragStart: onDragStart, drag: onDrag, dragEnd: onDragEnd, cancel: onCancel, pinch: onPinch, pinchEnd: snapZoom });
+  StudioGesture.attach(cv, { space: function () { return { w: W0, h: G.H }; }, down: onDown, tap: onTap, dragStart: onDragStart, drag: onDrag, dragEnd: onDragEnd, cancel: onCancel, pinch: onPinch, pinchEnd: snapZoom });
 
   // ---------- input: buttons ----------
   function press(k) {
@@ -21277,7 +21684,7 @@ var SS = window.SS = window.SS || {};
       var T = G.tray, list = G.catalogList(T.tab).items;
       if (k === 'left') T.cur = Math.max(0, T.cur - 1); if (k === 'right') T.cur = Math.min(list.length - 1, T.cur + 1);
       if (k === 'up' || k === 'down') { var TB = SS.catalogTabs(G), ti = TB.indexOf(T.tab); T.tab = TB[(ti + (k === 'down' ? 1 : TB.length - 1)) % TB.length]; T.cur = 0; }
-      T.page = Math.floor(T.cur / (T.tab === 'yseeds' || T.tab === 'ypots' ? 6 : 8));
+      T.page = Math.floor(T.cur / SS.catalogPer(T.tab));
       if (k === 'a' && list[T.cur]) { G.focus = null; G.takeCard(list[T.cur]); }
       if (k === 'b') G.focus = null;
       return;
@@ -21403,9 +21810,9 @@ var SS = window.SS = window.SS || {};
   function drawHome(H, t, now) {
     var W = G.W, trayH = SS.TRAY_H[G.trayState()];
     G.viewBottom = H - trayH;
-    // outside the room: the dark warm backdrop with gentle snow (look-iso-v1)
-    var g = c.createRadialGradient(W0 / 2, H * .45, 20, W0 / 2, H * .45, W0); g.addColorStop(0, '#3a2633'); g.addColorStop(1, '#22171f');
-    c.fillStyle = g; c.fillRect(0, 0, W0, H);
+    // outside the room: the sky by the clock, with the snowy ground, streets and rowhouses around the lot (spec 001 part B; sky.js;
+    // Dec 10 Job 9), and gentle snow (look-iso-v1). At night it's the old warm dark backdrop
+    G.cam.fit(W0, H); SS.drawSky(c, G, W0, H);
     if (G.look.snow) for (var i = 0; i < 26; i++) { var sx = (i * 37 + t * (i % 3 + 1)) % W0, sy = (i * 53 + t * 2 * (1 + i % 2)) % (H - trayH); c.fillStyle = 'rgba(255,255,255,' + (.25 + (i % 3) * .15) + ')'; c.fillRect(sx, sy, 1 + (i % 4 === 0), 1 + (i % 4 === 0)); }
     // the world, drawn at 1x then zoomed with crisp pixels
     var glows = [], ghost = null;
@@ -21449,7 +21856,7 @@ var SS = window.SS = window.SS || {};
     // the hint line
     var hint = G.build.on ? '' : G.hold ? (G.hold.ok ? 'DRAG TO MOVE · TAP IT TO TURN · OK PLACES' : (G.hold.why === 'DOORWAY' ? 'KEEP DOORWAYS CLEAR' : G.hold.why === 'NEEDS A WINDOW' ? 'CURTAINS GO ON A WINDOW' : G.hold.why === 'STAIRS' ? 'KEEP THE STAIRS CLEAR' : G.hold.why === 'OUTDOORS' ? 'IT GOES OUTSIDE, IN THE YARD' : G.hold.why === 'NEEDS A BED' ? 'PLANT IT IN A BED OR A POT' : G.hold.why === 'SEASON' ? 'NOT ITS SEASON OUT HERE' : 'IT DOESN\'T FIT HERE'))
       : G.trayState() === 'catalog' ? (G.brush ? 'TAP OR DRAG TO PAINT THE GROUND' : G.yard ? 'DRAG A PIECE INTO THE YARD' : 'DRAG A PIECE INTO THE ROOM') : G.trayState() === 'closed' && G.mode === 'life' && !G.away ? 'TAP THE FLOOR TO WALK · TAP THINGS TO DO' : G.sel ? (G.W.byUid[G.sel] && SS.DEF[G.W.byUid[G.sel].id].plant ? (G.mode === 'life' ? 'WATER IT · PICK OR CUT IT WHEN IT\'S READY' : 'TAP A STAGE TO GROW IT') : 'TAP A SWATCH · PAINT ANY PART') : '';
-    if (hint && !G.menu) SS.txt(hint, W0 / 2, H - trayH - 12, 'rgba(255,241,226,.85)', 5, 'center');
+    if (hint && !G.menu) { SS.txt(hint, W0 / 2, H - trayH - 12, SS.backdropInk(), 5, 'center'); SS.tipAvoid(G, 'hint', 0, H - trayH - 15, W0, 12); }
     // the charger hunt's hint: a bouncing marker over the spot, the first time (spec 006, part D)
     SS.huntMarks(G).forEach(function (hm, i) {
       if (hm.f !== G.floor) return;
@@ -21460,7 +21867,7 @@ var SS = window.SS = window.SS || {};
     });
     SS.drawChoreSparkles(G, toScreen);
     if (!G.build.on && !G.gig) SS.drawNoteGlows(G, toScreen, selTop);   // a note from Keegan, glowing softly (spec 007, part C)   // a chore ready on its spot (spec 005, part D)
-    if (G.build.on) { SS.drawBuildOver(G, toScreen); if (!G.build.drag && !G.build.wall && !G.menu) SS.txt(G.build.tool === 'room' ? 'DRAG A BOX TO MAKE A ROOM' : G.build.tool === 'wall' ? 'DRAG A LINE TO BUILD A WALL' : G.build.tool === 'erase' ? 'TAP WHAT TO ERASE' : '', W0 / 2, H - trayH - 12, 'rgba(255,241,226,.85)', 5, 'center'); }
+    if (G.build.on) { SS.drawBuildOver(G, toScreen); if (!G.build.drag && !G.build.wall && !G.menu) SS.txt(G.build.tool === 'room' ? 'DRAG A BOX TO MAKE A ROOM' : G.build.tool === 'wall' ? 'DRAG A LINE TO BUILD A WALL' : G.build.tool === 'erase' ? 'TAP WHAT TO ERASE' : '', W0 / 2, H - trayH - 12, SS.backdropInk(), 5, 'center'); }
     if (G.sleeping) sleepScene(H - trayH, now);
     if (G.gig) SS.drawGigBanner(G, W0); else if (G.copy) SS.drawCopyBanner(G, W0); else if (G.group) SS.drawGroupBanner(G, W0); else SS.drawTopBar(G, W0);   // a gig's banner takes the top bar's place (gig-v1)
     if (G.favUse) SS.drawFavBanner(G, W0, H);
@@ -21515,8 +21922,8 @@ var SS = window.SS = window.SS || {};
     if (n && now - lastDraw >= 30) {
       lastDraw = now;
       var t = G.t = Math.floor(now / 250);
-      G.hits = [];
-      SS.use(c); c.setTransform(1, 0, 0, 1, 0, 0); c.imageSmoothingEnabled = false;
+      G.hits = []; G.tipAvoid = [];
+      SS.use(c); c.setTransform(G.K, 0, 0, G.K, 0, 0); c.imageSmoothingEnabled = false;
       var H = G.H;
       if (G.screen === 'gift') {
         var k = G.giftAnim ? Math.min(1, (now - G.giftAnim) / 1100) : 0;

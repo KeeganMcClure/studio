@@ -140,9 +140,9 @@
 
   // the Paths tab's cards: ground to paint, then the path and patio pieces
   SS.yardGroundCards = function () { return GROUND.map(function (g) { return { ground: g[0], name: g[1], col: g[2] }; }); };
-  SS.drawGroundCard = function (G, it, sx, sy) {
-    var c = G.c, on = G.brush === it.ground;
-    R(c, sx, sy, 55, 27, on ? '#fde3ea' : P.cell); R(c, sx, sy + 26, 55, 1, P.trayEdge);
+  SS.drawGroundCard = function (G, it, sx, sy, ch) {
+    var c = G.c, on = G.brush === it.ground; ch = ch || 27;
+    R(c, sx, sy, 55, ch, on ? '#fde3ea' : P.cell); R(c, sx, sy + ch - 1, 55, 1, P.trayEdge); sy += Math.round((ch - 27) / 2);   // a roomier card: the same, in its middle (Dec 10 Job 8)
     // a small diamond of the ground
     var cx = sx + 14, cy = sy + 12, Pf = function (a, b) { return [cx + (a - b) * 10, cy + (a + b - 1) * 5]; };
     var poly = function (cc, pts, col) { cc.fillStyle = col; cc.beginPath(); pts.forEach(function (p, i) { if (i) cc.lineTo(p[0], p[1]); else cc.moveTo(p[0], p[1]); }); cc.closePath(); cc.fill(); };
