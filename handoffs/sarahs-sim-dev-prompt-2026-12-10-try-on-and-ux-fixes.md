@@ -57,7 +57,7 @@ Mockup: `mockups/style-2x-v1.png` (now, 2× front, 2× side, rendered from the r
 - Code figures (52 × 124, for made people whose pieces have no picture yet) also draw at 2× where they fit, so switching people doesn't jump sizes.
 - Checks: at 430 × 932 the Style figure is drawn at 2× and fits under the name chip at all four turns, for Sarah and Keegan; at 375 × 667 and 320 × 480 it stays as now; a tap on her top opens the top's colors at 2×.
 
-## Job 8: roomier tray cards (spec 001 part B, Roomier cards)
+## Job 8: roomier tray cards (spec 001 part C, Roomier cards)
 
 Mockup: `mockups/tray-cards-v1.png` (now and roomier, rendered from the real game at 430 × 932). Keegan approved it Dec 10.
 
