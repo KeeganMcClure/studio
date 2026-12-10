@@ -1242,6 +1242,7 @@
     // the home's map pictures of what they now wear, so the map figure is a picture on its first frame (Dec 9 sweep A 10)
     if (SS.artWarmLook && SS.mapWear) ['sarah', 'keegan'].forEach(function (w) { var D = SS.mapWear(G, w); if (D && D.outfit) SS.artWarmLook(w, D.outfit, SS.lookOf(G, w), ['map.front', 'map.back', 'map.front.walk1', 'map.front.walk2', 'map.back.walk1', 'map.back.walk2']); });
     G.menu = back && m && m.back || null; G.changed(true);
+    if (!G.menu && G.screen === 'home' && G.W && !G.yard && G.cam.zoom === 1 && G.centerCam) { G.centerCam(false); G.clampCam(); }   // back home at 1x: the lit floor in the middle (Dec 10 Job 6)
   };
   SS.spinStyle = function (G, d) { var m = G.menu; m.face = (m.face + (d || 1) + 4) % 4; };
   SS.ralphBow = function (G) {
@@ -1437,7 +1438,7 @@
     // a swipe across the person spins them (game.js); the arrows spin a quarter turn
     var ay = Math.min(trayTop - 70, fy + 60);
     SS.chip(8, ay, '‹', 22); hit(G, 2, ay - 6, 34, 26, function () { SS.spinStyle(G, -1); }, { tip: 'style' });
-    SS.chip(W - 30, ay, '›', 22); hit(G, W - 36, ay - 6, 34, 26, function () { SS.spinStyle(G, 1); });
+    SS.chip(W - 30, ay, '›', 22); hit(G, W - 36, ay - 6, 34, 26, function () { SS.spinStyle(G, 1); }, { tip: 'style2' });
     SS.drawTopBar(G, W);
     // the name opens the people in this home; the heart and camera (part E)
     var cy = 26, name = SS.personName(G, m.who), nw = SS.tw(name, 7) + 22;
@@ -1457,7 +1458,7 @@
     hit(G, W - 32, cy - 2, 24, 19, function () { SS.styleSnap(G); });
     // ---------- the wardrobe tray ----------
     var y = trayTop; R(0, y - 2, W, 2, 'rgba(59,36,48,.25)'); R(0, y, W, SS.STYLE_TRAY, P.tray); R(0, y, W, 1, '#fffaf3');
-    ['HOME', 'STYLE'].forEach(function (s, i) { var tx = 6 + i * 52; R(tx, y + 4, 48, 12, i === 1 ? P.rose : P.trayEdge); if (i === 1) R(tx, y + 4, 48, 1, P.roseHi); txt(s, tx + 24, y + 6, i === 1 ? '#fff' : P.ink, 8, 'center'); hit(G, tx, y + 2, 48, 16, function () { if (i === 0) SS.closeStyle(G); }); });
+    ['HOME', 'STYLE'].forEach(function (s, i) { var tx = 6 + i * 52; R(tx, y + 4, 48, 12, i === 1 ? P.rose : P.trayEdge); if (i === 1) R(tx, y + 4, 48, 1, P.roseHi); txt(s, tx + 24, y + 6, i === 1 ? '#fff' : P.ink, 8, 'center', 44); hit(G, tx, y + 2, 48, 16, function () { if (i === 0) SS.closeStyle(G); }); });
     if (m.edit && !SS.outfitOf(G, m.who)[m.edit.slot]) m.edit = null;   // it came off
     if (m.edit) drawEdit(G, W, y);
     else {
@@ -1473,7 +1474,7 @@
     if (found) SS.searchChip(G, 4, y + 37, W - 4 - 30 - (pages > 1 ? 56 : 0), found, list.length);
     else txt(m.tab === 'hair' && m.who === 'sarah' ? 'HAIR: STYLES · ALWAYS GINGER' : TAB_NAMES[m.tab], 6, y + 41, P.ink, 6);
     // the page arrows sit left of the search button (spec 014, part E1)
-    if (pages > 1) { txt((m.page + 1) + '/' + pages, W - 52, y + 41, P.soft, 6, 'center'); hit(G, W - 78, y + 37, 18, 12, function () { if (m.page > 0) m.page--; }); hit(G, W - 44, y + 37, 16, 12, function () { if (m.page < pages - 1) m.page++; }); txt('‹', W - 72, y + 40, P.ink, 7); txt('›', W - 38, y + 40, P.ink, 7); }
+    if (pages > 1) { txt((m.page + 1) + '/' + pages, W - 52, y + 41, P.soft, 6, 'center'); hit(G, W - 84, y + 37, 32, 14, function () { if (m.page > 0) m.page--; }); hit(G, W - 52, y + 37, 24, 14, function () { if (m.page < pages - 1) m.page++; }); txt('‹', W - 72, y + 40, P.ink, 7); txt('›', W - 38, y + 40, P.ink, 7); }
     SS.searchButton(G, W - 27, y + 36);
     if (found && !list.length) SS.vt('Nothing matches. Try another word.', 8, y + 56, P.soft, 12);
     else if (!list.length) { SS.vt(m.tab === 'holiday' ? 'Christmas clothes join with the rest of the wardrobe.' : 'More pieces come with the rest of the wardrobe.', 8, y + 56, P.soft, 12); }

@@ -146,7 +146,7 @@
     var R = SS.R, h = holder(G), on = h && h.search;
     R(x, y, 22, 13, P.rose); R(x, y + 12, 22, 1, P.roseSh); if (on) R(x, y, 22, 1, P.roseHi);
     magnifier(x + 8, y + 3, '#fff');
-    return SS.hit(G, x, y, 22, 13, function () { SS.searchOpen(G); }, { tip: 'search' });
+    return SS.hit(G, x - 1, y - 1, 25, 15, function () { SS.searchOpen(G); }, { tip: 'search' });   // a little past its drawing (Dec 10 Job 5)
   };
   // the pink chip in the label's place: "LAMP" · 7 FOUND, with × to clear it (part E3)
   SS.searchChip = function (G, x, y, w, s, n) {

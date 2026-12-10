@@ -141,6 +141,10 @@
     if (r.f > 0 && r.f < G.W.floors) G.floor = r.f;
     if (r.w === 'up' || r.w === 'cut' || r.w === 'down') G.walls = r.w;
     G.cam.zoom = r.z; G.cam.x = r.x; G.cam.y = r.y - G.floor * FH; G.zoomTo = null; clampCam();
+    // at 1x the lit floor opens in the middle of the space between the top bar and the tray, wherever an older screen size or
+    // an open tray left the stored spot (Dec 10 Job 6: it opened low, with the top 40% of the screen empty). Zoomed in, the
+    // spot she chose stays
+    if (G.cam.zoom === 1) { centerCam(false); clampCam(); }
   };
   function centerCam(reset) {
     var q = houseCenter(G.floor);
@@ -152,7 +156,7 @@
   function clampCam() { var W = G.W, l = I.p(0, W.lot)[0] + SS.OFF[0] + 40, r = I.p(W.lot, 0)[0] + SS.OFF[0] - 40, t = I.p(0, 0, (G.floor + 1) * FH + 20)[1] + SS.OFF[1], b = I.p(W.lot, W.lot)[1] + SS.OFF[1] - 30; G.cam.clamp(l, t, r, b); }
   G.centerCam = centerCam; G.clampCam = clampCam;
   // building, there's one empty floor above to build on (spec 004, part D)
-  G.setFloor = function (f) { if (G.yard || f === G.floor || f >= (G.build.on ? Math.min(3, G.W.floors + 1) : G.W.floors)) return; G.build.wall = null; G.cam.y -= (f - G.floor) * FH; G.floor = f; G.bubble = null; clampCam(); };
+  G.setFloor = function (f) { if (G.yard || f === G.floor || f >= (G.build.on ? Math.min(3, G.W.floors + 1) : G.W.floors)) return; G.build.wall = null; G.cam.y -= (f - G.floor) * FH; G.floor = f; G.bubble = null; if (G.cam.zoom === 1 && !G.zoomTo) centerCam(false); clampCam(); };   // at 1x the new floor in the middle (Dec 10 Job 6)
   // turning the home a quarter turn clockwise (bible, Building, Turning the home): the same spot stays in the middle of the
   // screen at the same zoom, the walls nearest her follow the view, and the home remembers it (spec 001, part B)
   G.turnHome = function () {
@@ -474,13 +478,13 @@
 
   // ---------- input: taps ----------
   // the button under a tap; one that misses every button (or lands only on a screen-wide catcher) goes to the nearest small
-  // button whose tap area, padded out to 32 x 32 screen px at today's scale, holds it (Job 8: small buttons and card rows
-  // are easy to hit on a phone, however small they draw)
+  // button whose tap area, padded out to 24 x 24 game px (about 40 points on her phone; Dec 10 Job 5, was 32 screen px), holds
+  // it (Job 8: small buttons and card rows are easy to hit on a phone, however small they draw)
   function uiHit(p) {
     var ex = null, i, h;
     for (i = G.hits.length - 1; i >= 0; i--) { h = G.hits[i]; if (p.x >= h.x && p.x < h.x + h.w && p.y >= h.y && p.y < h.y + h.h) { ex = h; break; } }
     if (ex && !ex.block && ex.w * ex.h < W0 * G.H / 4) return ex;
-    var r = cv.getBoundingClientRect(), m = Math.min(24, r.width ? 32 * W0 / r.width : 20), best = null, bd = 1e9;
+    var m = 24, best = null, bd = 1e9;
     for (i = G.hits.length - 1; i >= 0; i--) {
       h = G.hits[i]; if (h.block || (h.w >= m && h.h >= m)) continue;
       var px = Math.max(0, (m - h.w) / 2), py = Math.max(0, (m - h.h) / 2);
@@ -912,7 +916,7 @@
     // the hint line
     var hint = G.build.on ? '' : G.hold ? (G.hold.ok ? 'DRAG TO MOVE · TAP IT TO TURN · OK PLACES' : (G.hold.why === 'DOORWAY' ? 'KEEP DOORWAYS CLEAR' : G.hold.why === 'NEEDS A WINDOW' ? 'CURTAINS GO ON A WINDOW' : G.hold.why === 'STAIRS' ? 'KEEP THE STAIRS CLEAR' : G.hold.why === 'OUTDOORS' ? 'IT GOES OUTSIDE, IN THE YARD' : G.hold.why === 'NEEDS A BED' ? 'PLANT IT IN A BED OR A POT' : G.hold.why === 'SEASON' ? 'NOT ITS SEASON OUT HERE' : 'IT DOESN\'T FIT HERE'))
       : G.trayState() === 'catalog' ? (G.brush ? 'TAP OR DRAG TO PAINT THE GROUND' : G.yard ? 'DRAG A PIECE INTO THE YARD' : 'DRAG A PIECE INTO THE ROOM') : G.trayState() === 'closed' && G.mode === 'life' && !G.away ? 'TAP THE FLOOR TO WALK · TAP THINGS TO DO' : G.sel ? (G.W.byUid[G.sel] && SS.DEF[G.W.byUid[G.sel].id].plant ? (G.mode === 'life' ? 'WATER IT · PICK OR CUT IT WHEN IT\'S READY' : 'TAP A STAGE TO GROW IT') : 'TAP A SWATCH · PAINT ANY PART') : '';
-    if (hint && !G.menu) SS.txt(hint, W0 / 2, H - trayH - 12, 'rgba(255,241,226,.85)', 5, 'center');
+    if (hint && !G.menu) { SS.txt(hint, W0 / 2, H - trayH - 12, 'rgba(255,241,226,.85)', 5, 'center'); SS.tipAvoid(G, 'hint', 0, H - trayH - 15, W0, 12); }
     // the charger hunt's hint: a bouncing marker over the spot, the first time (spec 006, part D)
     SS.huntMarks(G).forEach(function (hm, i) {
       if (hm.f !== G.floor) return;
@@ -978,7 +982,7 @@
     if (n && now - lastDraw >= 30) {
       lastDraw = now;
       var t = G.t = Math.floor(now / 250);
-      G.hits = [];
+      G.hits = []; G.tipAvoid = [];
       SS.use(c); c.setTransform(1, 0, 0, 1, 0, 0); c.imageSmoothingEnabled = false;
       var H = G.H;
       if (G.screen === 'gift') {

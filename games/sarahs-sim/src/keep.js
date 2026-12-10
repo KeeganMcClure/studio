@@ -106,7 +106,7 @@
     SS.frame(x, y, w, h); SS.header(x, y, w, 'FAVORITES', 'EVERY MODE'); hit(x, y, w, h, function () {});
     ['ROOMS', 'OUTFITS'].forEach(function (t, i) {
       var tx = x + 6 + i * ((w - 12) / 2), tw = (w - 12) / 2 - 2, on = (i === 0) === (m.tab === 'rooms');
-      R(tx, y + 22, tw, 13, on ? P.rose : P.cell); txt(t, tx + tw / 2, y + 25, on ? '#fff' : P.ink, 6, 'center');
+      R(tx, y + 22, tw, 13, on ? P.rose : P.cell); txt(t, tx + tw / 2, y + 25, on ? '#fff' : P.ink, 6, 'center', tw - 4);
       hit(tx, y + 22, tw, 13, function () { m.tab = i === 0 ? 'rooms' : 'outfits'; m.page = 0; m.cur = 0; });
     });
     var gy = y + 40, gw = (w - 18) / 2;

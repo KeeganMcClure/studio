@@ -406,7 +406,7 @@
     var list = moms.concat(extrasOf(m.tab)).concat(extras), pages = Math.ceil(list.length / 2); m.page = Math.min(m.page, pages - 1);
     txt(chp.name, x, b.y + 8, P.ink, 8); txt(got + ' OF ' + moms.length, b.x + b.w - 8, b.y + 9, P.soft, 6, 'right');
     var top = b.y + 22;
-    if (m.page === 0) { ribbon(G, x, top, w - 6, chp, got); vt(rewardLine(G, chp, got), x + 2, top + 32, P.roseSh, 10); top += 48; }
+    if (m.page === 0) { ribbon(G, x, top, w - 6, chp, got); vt(rewardLine(G, chp, got), x + 2, top + 32, P.roseSh, 10); SS.tipAvoid(G, 'ribbon', x - 2, top - 2, w - 2, 46); top += 48; }
     var bottom = b.y + b.h - 24, slot = Math.floor((bottom - top) / 2);
     [0, 1].forEach(function (i) {
       var mo = list[m.page * 2 + i]; if (!mo) return;
@@ -495,7 +495,7 @@
     var gy = y + 26 + ih, bw = (cw - 18) / 2;
     chs.forEach(function (chp, i) {
       var bx = x + 6 + (i % 2) * (bw + 6), by = gy + Math.floor(i / 2) * 16, on = p.ch === chp.k;
-      R(bx, by, bw, 13, on ? chp.col : '#fbeedd'); R(bx, by + 12, bw, 1, P.edge); txt(chp.name.slice(0, 13), bx + bw / 2, by + 4, on ? '#fff' : P.ink, 4, 'center');
+      R(bx, by, bw, 13, on ? chp.col : '#fbeedd'); R(bx, by + 12, bw, 1, P.edge); txt(chp.name.slice(0, 13), bx + bw / 2, by + 4, on ? '#fff' : P.ink, 4, 'center', bw - 2);
       G.hits.push({ x: bx, y: by, w: bw, h: 14, fn: function () { p.ch = on ? null : chp.k; SS.saveBookNow(); } });
     });
     var dy = gy + Math.ceil(chs.length / 2) * 16 + 4;

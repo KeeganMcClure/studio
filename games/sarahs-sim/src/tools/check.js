@@ -4250,7 +4250,8 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
           const b = h.box, at = { left: [b[0] - 4 / zoom, (b[1] + b[3]) / 2], right: [b[2] + 4 / zoom, (b[1] + b[3]) / 2], above: [(b[0] + b[2]) / 2, b[1] - 3 / zoom], below: [(b[0] + b[2]) / 2, b[3] + 3 / zoom] };
           for (const side in at) {
             const pk = SS.pick(G.lastHits, at[side][0], at[side][1], { near: 5 / zoom }); tries++;
-            const front = pk && pk.piece && G.lastHits.findIndex(q => q.p === pk.piece) > G.lastHits.indexOf(h);   // a piece drawn in front of them is the right pick
+            // a piece, cat or person drawn in front of them is the right pick (a cat that wanders up beside Sarah covers that spot: Dec 10 flake)
+            const front = pk && (pk.piece ? G.lastHits.findIndex(q => q.p === pk.piece) : G.lastHits.findIndex(q => q.agent === pk.agent)) > G.lastHits.indexOf(h);
             if (!(pk && pk.agent === h.agent) && !front) out.push(`zoom ${zoom}, turn ${turn}: a tap 4 px ${side} of ${h.agent.who} picks ${pk ? (pk.agent ? pk.agent.who : pk.piece.id) : 'the floor'}`);
           }
         }
@@ -4268,7 +4269,10 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       c.fillText = function (t, x, y, mw) { const tr = c.getTransform(); const w = Math.min(c.measureText(t).width, mw === undefined ? 1e9 : mw), al = c.textAlign; const l = al === 'center' ? x - w / 2 : al === 'right' ? x - w : x; if (inCard && tr.a === 1 && tr.e === 0) said.push({ t: String(t), l, r: l + w, y, k: inCard }); return f0.apply(this, arguments); };
       const wrapped = ['drawGigOffer', 'drawGigBanner', 'drawBoard', 'drawTray'].map(k => { const f = SS[k]; SS[k] = function () { const was = inCard; inCard = k; try { return f.apply(this, arguments); } finally { inCard = was; } }; return [k, f]; });
       const only = k => said.filter(q => q.k === k);
-      const overlaps = (list, tag) => { const ws = list.filter(q => q.t.trim()); ws.forEach((a, i) => ws.slice(i + 1).forEach(b => { if (Math.abs(a.y - b.y) < 4 && a.l < b.r - 1 && b.l < a.r - 1) out.push(`"${a.t}" runs into "${b.t}"` + tag); })); };
+      // a card drawn twice in one wait (two animation frames) says each word twice in the same spot: count each once (Dec 10 flake,
+      // "A GIG FOR YOU runs into A GIG FOR YOU")
+      const once = list => list.filter((q, i) => list.findIndex(o => o.t === q.t && Math.abs(o.l - q.l) < .5 && o.y === q.y) === i);
+      const overlaps = (list, tag) => { const ws = once(list).filter(q => q.t.trim()); ws.forEach((a, i) => ws.slice(i + 1).forEach(b => { if (Math.abs(a.y - b.y) < 4 && a.l < b.r - 1 && b.l < a.r - 1) out.push(`"${a.t}" runs into "${b.t}"` + tag); })); };
       for (const big of [false, true]) {
         SS.setBigText(big); const tag = big ? ' (Bigger text)' : '';
         fresh('life'); SS.findGigs(G);
@@ -4309,6 +4313,80 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     });
     r.forEach(o => bad.push(o)); errors.forEach(e => bad.push(e));
     report('the post-switch sweep (Dec 9): a knock waits while she\'s mid-something (B 29), near taps pick the cat, person or piece (F 89), Bigger text stays in the gig and challenge cards (F 90), the reminder follows ?date= (G 97), the yard opens at the home\'s 1x, 2x or 3x (F 83)', bad);
+    await s.ctx.close();
+  }
+
+  // ---------- 6ay. the Dec 10 UX review's small fixes (Dev prompt Dec 10, Jobs 2 to 6) ----------
+  // Job 2: in Bigger text the HOME / STYLE / BUILD words stay inside their 48 px chips, on the home tray and the Style tray.
+  // Job 3: undo and redo with nothing to undo keep their full card color; only the arrow dims.
+  // Job 4: every tip's card (and its pointer) covers neither what it points at nor anything its words name, at three sizes.
+  // Job 5: the right-side buttons, page arrows, search and Find Sarah have tap areas at least 24 px across where there's room,
+  //   none overlapping another; a tap just off a small button still finds it.
+  // Job 6: the home opens at 1x with the lit floor in the middle of the space between the top bar and the tray, whatever
+  //   camera an older screen stored, and floors 1 to 3 and coming back from Style keep it there.
+  for (const [w, h] of [[430, 932], [375, 667], [320, 480]]) {
+    const bad = [];
+    const s = await fresh({ w, h, tips: true }); const { page, errors } = s;
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], frame = () => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      const reset = (mode) => { G.menu = null; G.confirm = null; G.tip = null; G.bubble = null; G.sel = null; if (G.yard) SS.leaveYard(G); if (G.build.on) SS.leaveBuild(G); G.openMode(mode); SS.setClock(15, 0); G.toastT = null; G.pop = null; };
+      // Job 2
+      const c = G.c, f0 = c.fillText; let said = [];
+      c.fillText = function (t, x, y, mw) { const tr = c.getTransform(); if (tr.a === 1 && tr.e === 0) { const w = Math.min(c.measureText(t).width, mw === undefined ? 1e9 : mw), al = c.textAlign, l = al === 'center' ? x - w / 2 : al === 'right' ? x - w : x; said.push({ t: String(t), l, r: l + w, y }); } return f0.apply(this, arguments); };
+      SS.setBigText(true);
+      reset('life'); if (G.trayState() !== 'closed') G.toggleTray(); said = []; await frame();
+      const chips = (where) => ['HOME', 'STYLE', where === 'style' ? null : 'BUILD'].forEach((t, i) => { if (!t) return; const q = said.find(o => o.t === t && o.y > G.H - 200); const x0 = 6 + i * 52; if (!q) out.push('no ' + t + ' tab on the ' + where + ' tray'); else if (q.l < x0 - .5 || q.r > x0 + 48.5) out.push(`in Bigger text the ${where} tray's ${t} runs past its chip (${q.l.toFixed(1)} to ${q.r.toFixed(1)})`); });
+      chips('home');
+      SS.openStyle(G, 'sarah'); said = []; await frame(); chips('style'); SS.closeStyle(G);
+      c.fillText = f0; SS.setBigText(false);
+      // Job 3
+      reset('sandbox'); G.undo = []; G.redo = []; await frame();
+      const ub = G.hits.find(q => q.x >= 200 && q.fn && /doUndo/.test(q.fn.toString()));
+      if (!ub) out.push('no undo button'); else { const px = G.c.getImageData(234, Math.round(ub.y + ub.h / 2), 1, 1).data; if (px[0] < 240 || px[1] < 230) out.push('undo with nothing to undo is no longer drawn in the full card color (' + [...px].slice(0, 3) + ')'); }
+      // Job 5: tap areas
+      const small = []; const need = (name, pick, minW, minH) => { const q = G.hits.find(pick); if (!q) { out.push('no ' + name); return; } small.push([name, q]); if (q.w < minW || q.h < minH) out.push(`${name}'s tap area is ${q.w} x ${q.h}, under ${minW} x ${minH}`); };
+      reset('life'); await frame();
+      need('Find Sarah', q => q.fn && /findSarah/.test(q.fn.toString()), 20, 20);
+      ['setFloor', 'cycleWalls', 'turnHome', 'doUndo', 'doRedo', 'enterYard', 'openMenu'].forEach(k => need(k, q => q.x >= 200 && q.fn && q.fn.toString().indexOf(k) >= 0, 28, k === 'setFloor' ? 14 : 18));
+      const col = G.hits.filter(q => q.x >= 200 && q.w === 30);
+      col.forEach((a, i) => col.slice(i + 1).forEach(b => { if (a.y < b.y + b.h && b.y < a.y + a.h) out.push('two right-side buttons\' tap areas overlap'); }));
+      G.toggleTray(); G.tray.tab = 'seating'; await frame();
+      need('the search button', q => q.tip === 'search', 24, 14);
+      need('the page arrow ‹', q => q.fn && /T\.page--/.test(q.fn.toString()), 24, 14);
+      need('the page arrow ›', q => q.fn && /T\.page\+\+/.test(q.fn.toString()), 24, 14);
+      // a tap 5 px under the menu button's drawing still opens the menu
+      G.toggleTray(); await frame();
+      const mb = G.hits.find(q => q.tip === 'menu'), hit5 = mb && SS.uiHit({ x: 236 - 22, y: mb.y + 2 + 16 + 5 });
+      if (!mb || !hit5 || hit5.tip !== 'menu') out.push('a tap just off the menu button does not find it');
+      // Job 6: centered at 1x
+      const mid = () => { const top = 22, bot = G.H - SS.TRAY_H[G.trayState()], W = G.W, q = SS.vp(W.ax + W.home.w / 2, W.ay + W.home.d / 2, G.floor * SS.FH + 18), sc = G.toScreen(q[0], q[1]); return sc[1] - (top + bot) / 2; };
+      reset('life'); G.save.cam = { x: 9999, y: -9999, z: 1, f: 2, w: 'cut' }; G.openMode('life'); SS.setClock(15, 0); await frame();
+      if (G.cam.zoom !== 1 || Math.abs(mid()) > 8) out.push(`an old stored camera opens the home ${Math.round(mid())} px off the middle at ${G.cam.zoom}x`);
+      for (const f of [0, 1, 2]) { G.setFloor(f); await frame(); if (G.floor === f && Math.abs(mid()) > 8) out.push(`floor ${f + 1} is ${Math.round(mid())} px off the middle at 1x`); }
+      SS.openStyle(G, 'sarah'); await frame(); SS.closeStyle(G); await frame();
+      if (Math.abs(mid()) > 8) out.push(`back from Style the home is ${Math.round(mid())} px off the middle`);
+      // Job 4: tips
+      const g = SS.guideState(); g.tips = true;
+      const SCREENS = [['home', () => reset('life')], ['lifebar', () => reset('life')], ['catalog', () => { reset('sandbox'); if (!G.tray.open) G.toggleTray(); }],
+        ['piece', () => { reset('sandbox'); G.sel = G.W.pieces.find(p => !p.wall && SS.DEF[p.id].parts.length && SS.DEF[p.id].kind !== 'small').uid; }],
+        ['style', () => { reset('life'); SS.openStyle(G, 'sarah'); }], ['book', () => { reset('life'); SS.openBook(G, 'cats'); }],
+        ['build', () => { reset('sandbox'); SS.enterBuild(G); }], ['yard', () => { reset('sandbox'); SS.enterYard(G); }],
+        ['board', () => { reset('life'); G.menu = null; SS.openChallenges(G); }], ['fav', () => { reset('sandbox'); SS.openFavorites(G); }],
+        ['creator', () => { reset('sandbox'); SS.openCreator(G); }], ['bubble', () => { reset('life'); G.openBubble({ agent: G.people.keegan }, [120, 120]); }]];
+      for (const [k, open] of SCREENS) {
+        open(); await frame(); G.tip = { key: k, t0: performance.now() }; G.tipAt = null; await frame();
+        if (!G.tip || !G.tipAt) { out.push('the ' + k + ' tip has nothing to point at'); continue; }
+        const t = G.tipAt, tg = G.hits.find(q => !q.tipCard && (k === 'catalog' ? q.card : k === 'lifebar' ? false : q.tip === SS.GUIDE_TIPS[k][2]));
+        const keep = SS.tipKeepClear(G, k, tg || { x: -99, y: -99, w: 0, h: 0 });
+        keep.forEach((q, i) => { const pad = i ? 8 : 0; if (t.x < q.x + q.w && q.x < t.x + t.w && t.y - pad < q.y + q.h && q.y < t.y + t.h + pad) out.push(`the ${k} tip covers ${i ? (q.tip || 'a named button') : 'what it points at'}`); });
+        if (t.y < 0 || t.y + t.h > G.H) out.push('the ' + k + ' tip runs off the screen');
+        G.tip = null;
+      }
+      g.tips = false;
+      return out;
+    });
+    r.forEach(o => bad.push(o)); errors.forEach(e => bad.push(e));
+    report(`${w} x ${h}: the Dec 10 small fixes: tray tabs in Bigger text (Job 2), undo and redo (Job 3), tips clear of what they name (Job 4), bigger tap areas (Job 5), the home opens in the middle (Job 6)`, bad);
     await s.ctx.close();
   }
 
