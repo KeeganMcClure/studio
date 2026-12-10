@@ -327,7 +327,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     if (await page.evaluate(() => SSG.cam.x) === cx) view.push('the D-pad does not slide the view');
     const cy = await page.evaluate(() => SSG.cam.y); await page.mouse.move(150, 200); await page.mouse.down(); await page.mouse.move(150, 260, { steps: 6 }); await page.mouse.up();
     if (await page.evaluate(() => SSG.cam.y) === cy) view.push('dragging the floor does not slide the view');
-    const ctl = await page.evaluate(() => SSG.hits.filter(hh => hh.x >= 216 && hh.w === 20).map(hh => [hh.x + 10, hh.y + hh.h / 2]));
+    const ctl = await page.evaluate(() => SSG.hits.filter(hh => hh.x >= 208 && hh.w === 30).map(hh => [hh.x + 20, hh.y + hh.h / 2]));
     await tapAt(page, ctl[0][0], ctl[0][1]); if (await page.evaluate(() => SSG.floor) !== 2) view.push('the floor 3 button does not show floor 3');
     await tapAt(page, ctl[3][0], ctl[3][1]); if (await page.evaluate(() => SSG.walls) !== 'down') view.push('the walls button does not cycle (cut, down, up)');
     await page.evaluate(() => { SSG.setFloor(0); SSG.walls = 'cut'; });
@@ -1191,11 +1191,15 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       if (SS.styleCards(G, 'sarah', 'ours').length < 5 || SS.styleCards(G, 'sarah', 'ours').some(c => !c.piece.ours)) out.push('Ours does not list their real clothes');
       // kept: reopening the mode keeps what they wear
       G.changed(true); G.menu = null; G.openMode('life'); G.openMode('sandbox'); if (SS.outfitOf(G, 'sarah').hair !== 'bob' || SS.outfitOf(G, 'sarah').top.id !== 'lilac-hoodie') out.push('outfits are not kept');
-      // Life: a piece she doesn't have costs its price; not enough coins is refused
+      // Life: a piece she doesn't have goes on free as a try-on and costs its price on Keep all; one she owns never costs again;
+      // one she can't afford can still be tried on (spec 002 part B, Trying on in Life mode, Dec 10)
       G.openMode('life'); G.toastT = null; SS.openStyle(G, 'sarah'); G.save.coins = 500;
-      SS.wear(G, 'sarah', 'pleated-skirt'); if (G.save.coins !== 430) out.push('a new piece in Life does not cost its price: ' + G.save.coins);
-      SS.wear(G, 'sarah', 'pleated-skirt'); SS.wear(G, 'sarah', 'pleated-skirt'); if (G.save.coins !== 430) out.push('a piece she owns costs again');
-      G.save.coins = 10; SS.wear(G, 'sarah', 'long-wool-coat'); if (SS.outfitOf(G, 'sarah').coat) out.push('a piece she can\'t afford still goes on');
+      SS.wear(G, 'sarah', 'pleated-skirt'); if (G.save.coins !== 500) out.push('trying on a new piece in Life takes coins: ' + G.save.coins);
+      SS.closeStyle(G); if (!G.confirm || G.confirm.title !== 'KEEP THESE?') out.push('leaving Style with a try-on does not ask KEEP THESE?'); else G.confirmPick(1);
+      if (G.save.coins !== 430) out.push('Keep all does not pay the piece\'s price: ' + G.save.coins);
+      SS.openStyle(G, 'sarah'); SS.wear(G, 'sarah', 'pleated-skirt'); SS.wear(G, 'sarah', 'pleated-skirt'); SS.closeStyle(G); if (G.confirm || G.save.coins !== 430) out.push('a piece she owns costs again');
+      G.confirm = null; SS.openStyle(G, 'sarah'); G.save.coins = 10; SS.wear(G, 'sarah', 'long-wool-coat'); if (!SS.outfitOf(G, 'sarah').coat) out.push('a piece she can\'t afford can\'t be tried on');
+      SS.wear(G, 'sarah', 'long-wool-coat');
       // the name opens a list of everyone in this home, made people too, and picks one
       G.openMode('sandbox'); SS.openCreator(G); SS.creatorDone(G, 'Robin'); G.menu.who = 'sarah'; G.menu.list = true; G.menu.listCur = 0;
       if (SS.styleWho(G).length !== 3) out.push('the name list does not hold Sarah, Keegan and the made person');
@@ -1798,6 +1802,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         if (!artCode && !SS.artMapPerson(document.createElement('canvas').getContext('2d'), 'sarah', 30, 64, { look: SS.mapWear(G, 'sarah') })) out.push('Sarah\'s starting outfit is not her picture figure on the map');
         // a change in Style shows on the map straight away, in every pose and facing
         const before = draw('sarah', { look: SS.mapWear(G, 'sarah') });
+        G.save.clothes = SS.CLOTHES.map(d => d.id);   // hers already: in Life a piece she doesn't own is only a try-on (spec 002 part B)
         SS.wear(G, 'sarah', 'lilac-hoodie'); SS.wear(G, 'sarah', 'pleated-skirt'); SS.setHair(G, 'sarah', 'bob');
         const lilac = SS.CLOTHES.find(c => c.id === 'lilac-hoodie').sw[0][1], skirt = SS.CLOTHES.find(c => c.id === 'pleated-skirt').sw[0][1];
         const look = SS.mapWear(G, 'sarah');
@@ -2002,7 +2007,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       const ids = () => SS.styleCards(G, 'sarah', 'holiday').map(c => c.piece.id);
       SS.setDate(2026, 6, 1); if (ids().length) out.push('in July, Life sells holiday clothes: ' + ids().join(', '));
       SS.setDate(2026, 11, 10); if (!ids().includes('santa-hat') || ids().includes('witch-hat')) out.push('in December, Life does not sell just the Christmas clothes: ' + ids().join(', '));
-      G.save.coins = 999; SS.wear(G, 'sarah', 'santa-hat'); SS.setDate(2026, 6, 1); if (!ids().includes('santa-hat')) out.push('a bought Santa hat is not kept after Christmas');
+      G.save.coins = 999; SS.openStyle(G, 'sarah'); SS.wear(G, 'sarah', 'santa-hat'); SS.closeStyle(G); if (G.confirm) G.confirmPick(1); SS.setDate(2026, 6, 1); if (!ids().includes('santa-hat')) out.push('a bought Santa hat is not kept after Christmas');
       SS.setDate(null); G.openMode('sandbox'); if (ids().length !== 5) out.push('Sandbox does not show all 5 holiday pieces');
       G.knock = null; G.menu = null; SS.openStyle(G, 'sarah'); if (!SS.outfitOf(G, 'sarah').top) SS.wear(G, 'sarah', 'orange-rocks-tee');
       return out;
@@ -2048,12 +2053,14 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       if (so.shade !== undefined || SS.hairColors(G, 'sarah')[1] !== '#d9904f') out.push('Sarah does not keep her ginger');
       if (so.hair === 'straight') out.push('Sarah took a hairstyle that isn\'t one of her four');
       void f2;
-      // in Life, pieces she doesn't own show their price first: Only mine leaves them off, Buy all pays
-      G.save.clothes = []; G.save.coins = 1000; SS.useOutfit(G, 'sarah', i);
-      if (!G.confirm || !/coins/.test(G.confirm.text)) out.push('in Life, an outfit with pieces she doesn\'t own does not show their price');
-      else { G.confirmPick(0); if (SS.outfitOf(G, 'sarah').top || G.save.coins !== 1000) out.push('Only mine still put on pieces she doesn\'t own'); }
-      SS.useOutfit(G, 'sarah', i); const price = SS.CLOTHES.find(d => d.id === 'cable-sweater').price + SS.CLOTHES.find(d => d.id === 'wide-leg-trousers').price + SS.CLOTHES.find(d => d.id === fav.outfit.shoes.id).price;
-      G.confirmPick(1); if (G.save.coins !== 1000 - price || (SS.outfitOf(G, 'sarah').top || {}).id !== 'cable-sweater') out.push('Buy all does not pay for the pieces and put them on: ' + G.save.coins);
+      // in Life, a favorite's pieces she doesn't own go on as a try-on; leaving asks KEEP THESE? with their price: Put back
+      // leaves her as she was, Keep all pays (spec 002 part B and E, Dec 10)
+      G.save.clothes = []; G.save.coins = 1000; const slots = o0 => JSON.stringify(['top', 'bottom', 'dress', 'shoes'].map(k => o0[k] || null)), was = slots(SS.outfitOf(G, 'sarah')); SS.useOutfit(G, 'sarah', i);
+      if (G.confirm || G.save.coins !== 1000 || (SS.outfitOf(G, 'sarah').top || {}).id !== 'cable-sweater') out.push('in Life, a favorite with pieces she doesn\'t own does not go on as a free try-on');
+      SS.closeStyle(G); if (!G.confirm || !/coins/.test(G.confirm.text)) out.push('leaving Style after a favorite\'s try-on does not show their price');
+      else { G.confirmPick(0); if (slots(SS.outfitOf(G, 'sarah')) !== was || G.save.coins !== 1000) out.push('Put back does not put back what she wore in those spots'); }
+      SS.openStyle(G, 'sarah'); SS.useOutfit(G, 'sarah', i); const price = SS.CLOTHES.find(d => d.id === 'cable-sweater').price + SS.CLOTHES.find(d => d.id === 'wide-leg-trousers').price + SS.CLOTHES.find(d => d.id === fav.outfit.shoes.id).price;
+      SS.closeStyle(G); if (G.confirm) G.confirmPick(1); SS.openStyle(G, 'sarah'); if (G.save.coins !== 1000 - price || (SS.outfitOf(G, 'sarah').top || {}).id !== 'cable-sweater') out.push('Keep all does not pay for the pieces and keep them on: ' + G.save.coins);
       // the Style camera: a clean picture of the person, no tray or buttons, into the book's Photos
       const n0 = SS.book().photos.length, shot = SS.styleSnap(G);
       if (SS.book().photos.length !== n0 + 1 || !shot.inBook) out.push('the Style camera does not put its picture in the book');
@@ -4387,6 +4394,73 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     });
     r.forEach(o => bad.push(o)); errors.forEach(e => bad.push(e));
     report(`${w} x ${h}: the Dec 10 small fixes: tray tabs in Bigger text (Job 2), undo and redo (Job 3), tips clear of what they name (Job 4), bigger tap areas (Job 5), the home opens in the middle (Job 6)`, bad);
+    await s.ctx.close();
+  }
+
+  // ---------- 6az. free try-on in Life (spec 002 part B, Trying on in Life mode; Dev prompt Dec 10, Job 1) ----------
+  {
+    const bad = [];
+    const s = await fresh(); const { page, errors } = s;
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], frame = () => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      const start = (coins) => { G.menu = null; G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.toastT = null; G.save.coins = coins; SS.openStyle(G, 'sarah'); };
+      const unowned = () => { const have = G.save.clothes || []; return SS.CLOTHES.filter(d => !have.includes(d.id) && !d.holiday && !d.ours).filter(d => ['top', 'bottom', 'shoes', 'hat', 'glasses'].includes(d.slot) && d.price > 0); };
+      const pick3 = () => { const u = unowned(), out3 = []; for (const slot of ['top', 'bottom', 'shoes']) { const d = u.find(q => q.slot === slot && (SS.outfitOf(G, 'sarah')[slot] || {}).id !== q.id); if (d) out3.push(d); } return out3; };
+      const tapCard = async (d) => { const m = G.menu; m.tab = d.slot === 'top' ? 'tops' : d.slot === 'bottom' ? 'bottoms' : d.slot === 'shoes' ? 'shoes' : m.tab; m.search = null; for (let p = 0; p < 12; p++) { m.page = p; await frame(); const h = G.hits.find(q => q.styleCard && q.styleCard.piece && q.styleCard.piece.id === d.id); if (h) { h.fn({ x: h.x + 2, y: h.y + 2 }); return true; } } SS.wear(G, 'sarah', d.id); return false; };
+      // 500 coins: three taps on pieces she doesn't own leave 500
+      start(500); const before = JSON.stringify(SS.outfitOf(G, 'sarah')), list = pick3();
+      if (list.length < 3) out.push('only ' + list.length + ' unowned pieces to try');
+      for (const d of list) await tapCard(d);
+      const total = list.reduce((a, d) => a + d.price, 0);
+      if (G.save.coins !== 500) out.push('trying on three pieces took coins: ' + G.save.coins);
+      if (list.some(d => (G.save.clothes || []).includes(d.id))) out.push('a tried-on piece counts as owned');
+      if (list.some(d => (SS.outfitOf(G, 'sarah')[d.slot] || {}).id !== d.id)) out.push('a tried-on piece is not worn');
+      // leaving by the HOME tab asks KEEP THESE? with the right total; the cursor starts on Keep all
+      await frame(); const home = G.hits.find(q => q.fn && /closeStyle/.test(q.fn.toString()) && q.y > G.H - 120);
+      if (!home) out.push('no HOME tab on the Style tray'); else home.fn({});
+      if (!G.confirm || G.confirm.title !== 'KEEP THESE?') out.push('leaving by HOME with try-ons does not ask KEEP THESE?');
+      else {
+        if (G.confirm.text.indexOf('3 pieces · ' + total + ' coins') < 0) out.push('KEEP THESE? does not say "3 pieces · ' + total + ' coins": ' + G.confirm.text);
+        if (!list.every(d => G.confirm.text.indexOf(d.name) >= 0)) out.push('KEEP THESE? does not name every piece');
+        if (G.confirm.options[G.confirm.cur] !== 'KEEP ALL') out.push('the cursor does not start on Keep all');
+        // Put back: the old outfit and every coin
+        G.confirmPick(0);
+        if (G.menu) out.push('Put back does not go on home');
+        if (JSON.stringify(SS.outfitOf(G, 'sarah')) !== before) out.push('Put back does not restore what she wore before');
+        if (G.save.coins !== 500 || G.save.tryOn) out.push('Put back takes coins or leaves a try-on behind');
+      }
+      // Keep all: pays and they're hers
+      start(500); for (const d of list) await tapCard(d); SS.closeStyle(G);
+      if (G.confirm) G.confirmPick(1);
+      if (G.save.coins !== 500 - total) out.push('Keep all does not pay ' + total + ': ' + G.save.coins);
+      if (!list.every(d => G.save.clothes.includes(d.id) && (SS.outfitOf(G, 'sarah')[d.slot] || {}).id === d.id && !SS.outfitOf(G, 'sarah')[d.slot].tryOn)) out.push('Keep all does not keep them on as hers');
+      // off or swapped: free, and nothing to ask
+      start(500); const u2 = unowned().filter(d => d.slot === 'top'); SS.wear(G, 'sarah', u2[0].id); SS.wear(G, 'sarah', u2[1].id); SS.wear(G, 'sarah', u2[1].id);
+      if (SS.tries(G, 'sarah').length) out.push('a piece taken off or swapped is still asked about'); SS.closeStyle(G); if (G.confirm) out.push('leaving after taking every try-on off still asks'); G.confirm = null;
+      // 100 coins: Keep what I can keeps only what fits, in try-on order
+      start(100); const cheap = unowned().filter(d => d.price <= 100).sort((a, b) => a.price - b.price), dear = unowned().find(d => d.price > 100 && d.slot !== cheap[0].slot);
+      SS.wear(G, 'sarah', dear.id); SS.wear(G, 'sarah', cheap[0].id); SS.closeStyle(G);
+      if (!G.confirm || G.confirm.options[1] !== 'KEEP WHAT I CAN' || G.confirm.text.indexOf('100 coins') < 0) out.push('short of coins, the card does not offer Keep what I can and say how many she has: ' + (G.confirm && G.confirm.text));
+      else { G.confirmPick(1); const o = SS.outfitOf(G, 'sarah'); if (G.save.coins !== 100 - cheap[0].price || (o[cheap[0].slot] || {}).id !== cheap[0].id || (o[dear.slot] || {}).id === dear.id || G.save.clothes.includes(dear.id)) out.push('Keep what I can does not keep only what fits: ' + G.save.coins); }
+      // switching person asks first
+      start(500); SS.wear(G, 'sarah', unowned().find(d => d.slot === 'top').id); G.menu.list = true; await frame();
+      const kh = G.hits.find(q => q.fn && /pickWho/.test(q.fn.toString()) && /keegan|who/.test(q.fn.toString())); SS.stylePress(G, 'down'); SS.stylePress(G, 'a');
+      if (!G.confirm || G.confirm.title !== 'KEEP THESE?') out.push('switching person with a try-on does not ask'); else { G.confirmPick(0); if (G.menu.who === 'sarah') out.push('after the question, the switch does not happen'); }
+      void kh;
+      // Sandbox and gigs: no prices, nothing asked
+      G.menu = null; G.openMode('sandbox'); G.menu = null; SS.openStyle(G, 'sarah'); SS.wear(G, 'sarah', unowned().find(d => d.slot === 'top').id); SS.closeStyle(G); if (G.confirm) out.push('Sandbox asks KEEP THESE?'); G.confirm = null;
+      return out;
+    });
+    r.forEach(o => bad.push(o));
+    // nothing tried on survives a reload as owned, and she reopens in what she wore before
+    const pre = await page.evaluate(() => { const G = SSG; G.menu = null; G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.save.coins = 500; const was = JSON.stringify(SS.outfitOf(G, 'sarah')); SS.openStyle(G, 'sarah'); const d = SS.CLOTHES.find(q => q.slot === 'top' && q.price && !(G.save.clothes || []).includes(q.id) && !q.holiday); SS.wear(G, 'sarah', d.id); G.changed(true, true); return { was, id: d.id }; });
+    await reload(page);
+    const post = await page.evaluate(id => { const G = SSG; G.openMode('life'); return { now: JSON.stringify(SS.outfitOf(G, 'sarah')), owned: (G.save.clothes || []).includes(id), coins: G.save.coins, tryOn: !!G.save.tryOn }; }, pre.id);
+    if (post.owned) bad.push('a tried-on piece is owned after a reload');
+    if (post.now !== pre.was) bad.push('after closing mid try-on she does not reopen in what she wore before');
+    if (post.coins !== 500 || post.tryOn) bad.push('a reload mid try-on changes her coins or keeps the try-on');
+    errors.forEach(e => bad.push(e));
+    report('free try-on in Life (spec 002 part B, Dec 10 Job 1): three try-ons cost nothing, KEEP THESE? on leaving by HOME or switching person, Keep all pays, Put back restores, Keep what I can, Sandbox asks nothing, a reload never keeps a try-on', bad);
     await s.ctx.close();
   }
 

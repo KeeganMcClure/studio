@@ -63,6 +63,7 @@
     G.mode = mode; G.save = s; G.away = null; G.build.on = false; G.build.drag = null; G.build.wall = null;
     G.W = SS.World(SS.homeData(s, 'philly'), s.pieces, s.roomLook); SS.setLot(G.W.lot);
     s.stored = s.stored || []; s.made = s.made || [];
+    if (SS.tryOnRestore) SS.tryOnRestore(G);   // closed mid try-on: back in what they wore before (spec 002 part B; Dec 10 Job 1)
     G.undo = []; G.redo = []; G.sel = null; G.paint = null; G.hold = null; G.bubble = null; G.menu = null; G.focus = null; G.copy = null; G.group = null;
     G.look = SS.look(SS.now(), mode);
     if (mode === 'sandbox' && !s.savedAt) G.W.pieces.forEach(function (p) { if (SS.DEF[p.id].lamp) p.lit = true; });
