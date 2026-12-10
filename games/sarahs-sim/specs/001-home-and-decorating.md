@@ -119,6 +119,7 @@ The catalog and placing follow the bible's Decorating section and the approved `
 
 - Tabs: seating, tables, beds, storage, lights, plants, rugs, wall, decor, then **Ours** and **Holiday**.
 - Each card shows the piece, its name and small dots for its swatches. In Life mode it also shows the price (spec 006). Out-of-season holiday pieces follow spec 009.
+- **Roomier cards** (Keegan, Dec 10, 2026, from the UX review; mockup `mockups/tray-cards-v1.png`): on screens tall enough (Sarah's phone), the catalog shows three rows of four cards (12 a page). Each card is about 39 game pixels tall: a bigger picture box (about 49 × 27) on top, then one line under it with the price on the left and a slim row of up to four color dots on the right, so the picture never covers the price. Shorter screens keep two rows. The yard's seed and pot cards and search results follow the same card.
 - **Ours** holds their real things from Keegan's photos (To do, Reference sheet). Until those are drawn it shows a "Coming soon" card.
 
 **Placing** (bible, Decorating, Placing):

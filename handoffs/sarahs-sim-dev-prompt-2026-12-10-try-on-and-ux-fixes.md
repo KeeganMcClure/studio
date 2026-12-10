@@ -1,10 +1,10 @@
-# Sarah's Sim: Developer prompt, Dec 10, 2026: free try-on, a bigger Style screen, sharp words and five small UX fixes
+# Sarah's Sim: Developer prompt, Dec 10, 2026: free try-on, a bigger Style screen, roomier tray cards, sharp words and five small UX fixes
 
 Written by the Game Designer for Keegan, from the Dec 10 UX review (played on the Dev build at 430 × 932, ratio 3, by tap). Sources: spec 002 part B (Trying on in Life mode, new Dec 10), spec 006 (Coins), spec 011 (tips), spec 014, `style.js`, `ui.js`, `guide.js`, `game.js`. Code read on `main` at dda0d2c. Copy everything below the line into the Developer.
 
 ---
 
-You're the Game Developer on KeeganMcClure/studio. This session is Sarah's Sim (`games/sarahs-sim/`). Eight jobs, in order. Jobs 1, 7 and 8 are changes Keegan picked on Dec 10; jobs 2 to 6 are small fixes with no design change. All of it merges before the **Dec 19** feature freeze so the Dec 20 to 22 phone test covers it.
+You're the Game Developer on KeeganMcClure/studio. This session is Sarah's Sim (`games/sarahs-sim/`). Nine jobs, in order. Jobs 1, 7, 8 and 9 are changes Keegan picked on Dec 10; jobs 2 to 6 are small fixes with no design change. All of it merges before the **Dec 19** feature freeze so the Dec 20 to 22 phone test covers it.
 
 Read first: spec 002 part B, **Trying on in Life mode**; spec 006, Coins; the top of `changelog.md`. Test at 430 × 932 at ratio 3 first, then 375 × 667 and 320 × 480, by tap only. Never put Keegan in Sarah's pieces, and never make a contact sheet of him in her clothes (Keegan, Dec 7). If a fix would change a bible rule, a spec or an approved picture, stop and ask Keegan: 2 to 4 options, one marked (Recommended) with a one-line reason, plus "Something else".
 
@@ -57,7 +57,18 @@ Mockup: `mockups/style-2x-v1.png` (now, 2× front, 2× side, rendered from the r
 - Code figures (52 × 124, for made people whose pieces have no picture yet) also draw at 2× where they fit, so switching people doesn't jump sizes.
 - Checks: at 430 × 932 the Style figure is drawn at 2× and fits under the name chip at all four turns, for Sarah and Keegan; at 375 × 667 and 320 × 480 it stays as now; a tap on her top opens the top's colors at 2×.
 
-## Job 8: sharp words (spec 014 part F), last, behind a switch
+## Job 8: roomier tray cards (spec 001 part B, Roomier cards)
+
+Mockup: `mockups/tray-cards-v1.png` (now and roomier, rendered from the real game at 430 × 932). Keegan approved it Dec 10.
+
+- `catalogTray` (`ui.js` line ~178) and `SS.drawCatalogCard` (line ~159): on tall screens (where three rows fit and the room still has at least about 280 game pixels of view), show 3 rows × 4 = 12 cards a page, rows 41 apart, and raise `SS.TRAY_H.catalog` to match (about 175). Shorter screens keep today's 2 rows and 110.
+- Each card about 55 × 39: picture box about 49 × 27 at the top, centered and standing on its bottom edge (`drawThumb` with the bigger box; draw at whole size where the picture fits, so fewer pictures get shrunk and softened); under it one line with the price tag on the left and up to four 5 × 5 color dots on the right, using the same colors as today's squares (`SS.artPieceDot`).
+- Everything else on a card keeps working in the new layout: the New dot, the reward ribbon, the season band, Back in December, the storage count (×2), FREE during a gig, the focus ring, hold to grab, drag into the room.
+- The yard's seed and pot cards (3 wide), ground cards and search results use the same card height. Page size and the "1/2" count follow the new 12.
+- The camera framing (`centerCam`, Job 6) uses the new tray height, so the room stays in the middle above it.
+- Checks: at 430 × 932 the seating tab shows 12 cards with no price under a picture; at 375 × 667 and 320 × 480 nothing is cut off; drag a card into the room from the third row; the existing tray checks pass.
+
+## Job 9: sharp words (spec 014 part F), last, behind a switch
 
 Mockup: `mockups/sharp-text-v1.png`. Keegan picked "try it before Christmas", knowing it's the riskiest job here. Do it **last**, behind one switch, and if it isn't solid by **Dec 19** ship it **off** and say so in the changelog; it comes back in January.
 
@@ -78,4 +89,4 @@ Mockup: `mockups/sharp-text-v1.png`. Keegan picked "try it before Christmas", kn
 - Changelog entry (dated): what was built, anything left, and any change from spec 002 part B under "Changes from the spec".
 - Tick the bible To do line "Free try-on, a bigger Style screen, sharp words and small UX fixes (Keegan, Dec 10)" (if sharp words ships off, leave it unticked and say so) with an indented `Done <date>:` line in plain words.
 - `npm run check` in `src/` passes; rebuild Dev.
-- Tell Keegan what to test on the phone: Style at 2× from all four sides and tap her clothes; read the tray prices (sharp words, if it shipped on); try on three pieces in Life and leave both ways; Bigger text on the tray; tap the small buttons with a thumb.
+- Tell Keegan what to test on the phone: Style at 2× from all four sides and tap her clothes; browse the furniture tray (12 cards) and read the prices; try on three pieces in Life and leave both ways; Bigger text on the tray; tap the small buttons with a thumb.
