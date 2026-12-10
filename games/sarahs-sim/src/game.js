@@ -871,9 +871,9 @@
   function drawHome(H, t, now) {
     var W = G.W, trayH = SS.TRAY_H[G.trayState()];
     G.viewBottom = H - trayH;
-    // outside the room: the dark warm backdrop with gentle snow (look-iso-v1)
-    var g = c.createRadialGradient(W0 / 2, H * .45, 20, W0 / 2, H * .45, W0); g.addColorStop(0, '#3a2633'); g.addColorStop(1, '#22171f');
-    c.fillStyle = g; c.fillRect(0, 0, W0, H);
+    // outside the room: the sky by the clock, with the snowy ground, streets and rowhouses around the lot (spec 001 part B; sky.js;
+    // Dec 10 Job 9), and gentle snow (look-iso-v1). At night it's the old warm dark backdrop
+    G.cam.fit(W0, H); SS.drawSky(c, G, W0, H);
     if (G.look.snow) for (var i = 0; i < 26; i++) { var sx = (i * 37 + t * (i % 3 + 1)) % W0, sy = (i * 53 + t * 2 * (1 + i % 2)) % (H - trayH); c.fillStyle = 'rgba(255,255,255,' + (.25 + (i % 3) * .15) + ')'; c.fillRect(sx, sy, 1 + (i % 4 === 0), 1 + (i % 4 === 0)); }
     // the world, drawn at 1x then zoomed with crisp pixels
     var glows = [], ghost = null;
@@ -917,7 +917,7 @@
     // the hint line
     var hint = G.build.on ? '' : G.hold ? (G.hold.ok ? 'DRAG TO MOVE · TAP IT TO TURN · OK PLACES' : (G.hold.why === 'DOORWAY' ? 'KEEP DOORWAYS CLEAR' : G.hold.why === 'NEEDS A WINDOW' ? 'CURTAINS GO ON A WINDOW' : G.hold.why === 'STAIRS' ? 'KEEP THE STAIRS CLEAR' : G.hold.why === 'OUTDOORS' ? 'IT GOES OUTSIDE, IN THE YARD' : G.hold.why === 'NEEDS A BED' ? 'PLANT IT IN A BED OR A POT' : G.hold.why === 'SEASON' ? 'NOT ITS SEASON OUT HERE' : 'IT DOESN\'T FIT HERE'))
       : G.trayState() === 'catalog' ? (G.brush ? 'TAP OR DRAG TO PAINT THE GROUND' : G.yard ? 'DRAG A PIECE INTO THE YARD' : 'DRAG A PIECE INTO THE ROOM') : G.trayState() === 'closed' && G.mode === 'life' && !G.away ? 'TAP THE FLOOR TO WALK · TAP THINGS TO DO' : G.sel ? (G.W.byUid[G.sel] && SS.DEF[G.W.byUid[G.sel].id].plant ? (G.mode === 'life' ? 'WATER IT · PICK OR CUT IT WHEN IT\'S READY' : 'TAP A STAGE TO GROW IT') : 'TAP A SWATCH · PAINT ANY PART') : '';
-    if (hint && !G.menu) { SS.txt(hint, W0 / 2, H - trayH - 12, 'rgba(255,241,226,.85)', 5, 'center'); SS.tipAvoid(G, 'hint', 0, H - trayH - 15, W0, 12); }
+    if (hint && !G.menu) { SS.txt(hint, W0 / 2, H - trayH - 12, SS.backdropInk(), 5, 'center'); SS.tipAvoid(G, 'hint', 0, H - trayH - 15, W0, 12); }
     // the charger hunt's hint: a bouncing marker over the spot, the first time (spec 006, part D)
     SS.huntMarks(G).forEach(function (hm, i) {
       if (hm.f !== G.floor) return;
@@ -928,7 +928,7 @@
     });
     SS.drawChoreSparkles(G, toScreen);
     if (!G.build.on && !G.gig) SS.drawNoteGlows(G, toScreen, selTop);   // a note from Keegan, glowing softly (spec 007, part C)   // a chore ready on its spot (spec 005, part D)
-    if (G.build.on) { SS.drawBuildOver(G, toScreen); if (!G.build.drag && !G.build.wall && !G.menu) SS.txt(G.build.tool === 'room' ? 'DRAG A BOX TO MAKE A ROOM' : G.build.tool === 'wall' ? 'DRAG A LINE TO BUILD A WALL' : G.build.tool === 'erase' ? 'TAP WHAT TO ERASE' : '', W0 / 2, H - trayH - 12, 'rgba(255,241,226,.85)', 5, 'center'); }
+    if (G.build.on) { SS.drawBuildOver(G, toScreen); if (!G.build.drag && !G.build.wall && !G.menu) SS.txt(G.build.tool === 'room' ? 'DRAG A BOX TO MAKE A ROOM' : G.build.tool === 'wall' ? 'DRAG A LINE TO BUILD A WALL' : G.build.tool === 'erase' ? 'TAP WHAT TO ERASE' : '', W0 / 2, H - trayH - 12, SS.backdropInk(), 5, 'center'); }
     if (G.sleeping) sleepScene(H - trayH, now);
     if (G.gig) SS.drawGigBanner(G, W0); else if (G.copy) SS.drawCopyBanner(G, W0); else if (G.group) SS.drawGroupBanner(G, W0); else SS.drawTopBar(G, W0);   // a gig's banner takes the top bar's place (gig-v1)
     if (G.favUse) SS.drawFavBanner(G, W0, H);

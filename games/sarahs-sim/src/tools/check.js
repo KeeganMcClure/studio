@@ -4542,6 +4542,53 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     await s.ctx.close();
   }
 
+  // ---------- 6bc. the sky by the clock and the neighborhood around the home (spec 001 part B; mockups/sky-v3; Dec 10 Job 9) ----------
+  {
+    const bad = [];
+    const s = await fresh({ w: 430, h: 932 }); const { page, errors } = s;
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], frame = () => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      const px = (x, y) => [...G.c.getImageData(x, y, 1, 1).data].slice(0, 3);
+      const lum = p => .2126 * p[0] + .7152 * p[1] + .0722 * p[2];
+      G.menu = null; G.openMode('life'); G.knock = null; G.menu = null; G.toastT = null; G.reminder = null; SS.setDate(2026, 11, 10);
+      const at = async (h, m) => { SS.setClock(h, m); G.look = SS.look(SS.now(), 'life'); G.changed(false); G.cam.zoom = 1; G.centerCam(false); await frame(); };
+      // the sky's top row (x 1, y 1: left of the top bar's chips) at 3 PM, 6 PM and 11 PM
+      await at(15, 0); let p = px(1, 1); if (!(p[2] > p[0] + 20 && lum(p) > 140)) out.push('at 3 PM the top of the sky is not light blue: ' + p);
+      await at(18, 0); p = px(1, 1); if (!(p[2] > p[1] + 25 && p[0] > p[1] && lum(p) < 110)) out.push('at 6 PM the top of the sky is not violet: ' + p);
+      await at(23, 0); p = px(1, 1);
+      const old = document.createElement('canvas'); old.width = 240; old.height = G.H; const oc = old.getContext('2d'), g = oc.createRadialGradient(120, G.H * .45, 20, 120, G.H * .45, 240); g.addColorStop(0, '#3a2633'); g.addColorStop(1, '#22171f'); oc.fillStyle = g; oc.fillRect(0, 0, 240, G.H);
+      const o = [...oc.getImageData(1, 1, 1, 1).data].slice(0, 3); if (p.some((v, i) => Math.abs(v - o[i]) > 3)) out.push('at 11 PM the sky is not the old night backdrop: ' + p + ' vs ' + o);
+      // blends: 7:50 PM vs 7:10 PM are not a jump (at most half the way between any two minutes)
+      const w1 = SS.skyWeights(new Date(2026, 11, 10, 18, 50)), w2 = SS.skyWeights(new Date(2026, 11, 10, 18, 51)); if (Math.abs(w1.night - w2.night) > .2) out.push('the sky jumps between 6:50 and 6:51 PM');
+      // the hint line contrasts with the sky behind it at all three
+      for (const [h, nm] of [[15, 'day'], [18, 'dusk'], [23, 'night']]) {
+        await at(h, 0); if (G.trayState() !== 'closed') G.toggleTray(); await frame();
+        const ink = SS.backdropInk(), y = G.H - SS.TRAY_H.closed - 12, bgp = px(3, y + 2);
+        const inkL = /rgba/.test(ink) ? 241 : lum([1, 3, 5].map(i => parseInt(ink.substr(i, 2), 16)));
+        if (Math.abs(inkL - lum(bgp)) < 70) out.push(`at ${nm} the hint line's ink (${ink}) does not stand out from the ground behind it (${bgp})`);
+      }
+      // the ground lines up with the lot: the lot's far corner and the ground's tile lines on the same plane at every zoom and turn
+      await at(15, 0);
+      for (const zoom of [1, 2, 3]) for (let k = 0; k < 4; k++) {
+        G.cam.zoom = zoom; G.zoomTo = null; await frame();
+        const L = G.W.lot, C = [[0, 0], [L, 0], [L, L], [0, L]], ground = C.map(q => { const a = SS.I.p(q[0], q[1]); return G.cam.toView(a[0] + SS.OFF[0], a[1] + SS.OFF[1]); }), lot = C.map(q => { const v = SS.vp(q[0], q[1], 0); return G.toScreen(v[0], v[1]); });
+        if (!lot.every(u => ground.some(v => Math.abs(u[0] - v[0]) < .6 && Math.abs(u[1] - v[1]) < .6))) out.push(`zoom ${zoom}, turn ${k}: the ground's plane is off the lot's corners`);
+        G.turnHome(); await new Promise(o2 => setTimeout(o2, 400));
+      }
+      G.cam.zoom = 1;
+      // no green lawn in December: the lot's grass draws in the snow colors
+      for (const h of [15, 18, 23]) { await at(h, 0); const g0 = G.look.snowGround; if (!g0) { out.push('no snow ground in December at ' + h); continue; }
+        const cvs = document.createElement('canvas'), W = G.W; cvs.width = 2000; cvs.height = 1500; const c2 = cvs.getContext('2d');
+        const d = G.c.getImageData(0, 0, 240, G.H).data; let green = 0; for (let i = 0; i < d.length; i += 4) { const [rr, gg, bb] = [d[i], d[i + 1], d[i + 2]]; if ((rr === 0x8b && gg === 0xbd && bb === 0x73) || (rr === 0x86 && gg === 0xb8 && bb === 0x6e) || (rr === 0x79 && gg === 0xa9 && bb === 0x64)) green++; }
+        if (green > 0) out.push(`at ${h}:00 in December ${green} green lawn pixels show`); void W; void c2; }
+      SS.setDate(null); SS.setClock(null);
+      return out;
+    });
+    r.forEach(o => bad.push(o)); errors.forEach(e => bad.push(e));
+    report('the sky by the clock (Dec 10 Job 9): light blue at 3 PM, violet at 6 PM, the old night at 11 PM, blended; the hint line reads on each; the snowy ground on the lot\'s plane at every zoom and turn; no green lawn in December', bad);
+    await s.ctx.close();
+  }
+
   // ---------- 7. test saves ----------
   {
     const dir = path.join(__dirname, '..', 'test-saves'), bad = [];
