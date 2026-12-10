@@ -8,6 +8,10 @@ You're the Game Developer on KeeganMcClure/studio. This session is Sarah's Sim (
 
 Read first: spec 002 part B, **Trying on in Life mode**; spec 006, Coins; the top of `changelog.md`. Test at 430 × 932 at ratio 3 first, then 375 × 667 and 320 × 480, by tap only. Never put Keegan in Sarah's pieces, and never make a contact sheet of him in her clothes (Keegan, Dec 7). If a fix would change a bible rule, a spec or an approved picture, stop and ask Keegan: 2 to 4 options, one marked (Recommended) with a one-line reason, plus "Something else".
 
+## First: a check that fails by itself
+
+On Dec 10 the game checks failed three times in a row on a docs-only PR (#532, no code changed), each time in "the post-switch sweep (Dec 9)" block, with different items: Bigger text overlaps on the gig offer card ("A GIG FOR YOU runs into A GIG FOR YOU", every label against itself), then twice "zoom 3, turn 3: a tap 4 px right of sarah picks louie". `main` at dda0d2c passed the same block an hour earlier, so it likely depends on the clock (where the cats are at that hour) or on chance. Make those checks steady (pin the clock and the cats' spots in the test, or fix the real bug if it is one) before the jobs below, so CI means something again.
+
 ## Job 1: free try-on in Life mode (spec 002 part B)
 
 **Now:** in Life mode, `SS.wear` (`style.js`, around line 400) takes the coins the moment she taps a piece she doesn't own (`G.save.coins -= cost; owned(G).push(d.id)`), and taking it off refunds nothing. On the review run, two taps spent 250 of her 500 starting coins.
