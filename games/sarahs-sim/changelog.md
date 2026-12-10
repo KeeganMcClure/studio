@@ -2,6 +2,12 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 10, 2026: Bug fix, a white line under Louie's feet when he walks (Keegan)
+
+- **The bug:** one frame of Louie's PixelLab walk (`louie-walk.side.f1.png`) had a stray full-width off-white line on its bottom row, left over from the shrink. It showed once per step cycle, so a white line flickered under him now and then.
+- **The fix:** that one row is cleared in the picture and its part map. The green party-hat walk (birthdays) had the same flaw on frame 4 and is fixed the same way. Both recipes note the hand fix. No other pixels changed.
+- I swept every cat, person and neighbor picture for a full-width line on its edge rows; the others flagged are wide poses (the bed pair, hugs) whose bottom rows are real feet and bedding, not strays.
+
 ## Dec 10, 2026: Bug fix, the rowhouses behind the home overlapped (Keegan's phone screenshot)
 
 - **The bug:** the two rows of rowhouses across the back streets both ran through the back corner, and the left row was drawn after the right one, so far houses painted over nearer ones in a jumble.
