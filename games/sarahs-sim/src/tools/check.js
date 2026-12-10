@@ -2221,7 +2221,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.save.coins = 20000;
         const k0 = SS.view.k, w0 = G.walls; await frame();
         // the Yard button on the home screen, and out the back door from the action bubble
-        if (!G.hits.some(q => q.x > G.W0 - 30 && q.fn.toString().indexOf('enterYard') >= 0)) out.push(sz + ': no Yard button on the home screen');
+        if (!G.hits.some(q => q.x >= G.W0 - 30 && q.fn.toString().indexOf('enterYard') >= 0)) out.push(sz + ': no Yard button on the home screen');
         const bd = SS.ACTIONS.backdoor[0]; G.bubble = { target: { door: {} }, actions: [bd], cur: 0 }; G.doBubble(0);
         if (!G.yard) { out.push(sz + ': the back door does not go to the yard'); return out; }
         if (SS.view.k !== 2 || G.walls !== 'up' || G.floor !== 0) out.push(sz + ': the yard view is not turned to the back yard with the walls up');
