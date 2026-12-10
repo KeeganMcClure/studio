@@ -2,6 +2,12 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 10, 2026: Walking about a third faster (Keegan: walking felt very slow)
+
+- Sarah, Keegan and visitors walk 3 tiles a second (was 2.2), Louie 1.9 (was 1.4) and Ralph 1.35 (was 1.0), so Ralph is still the slow one. Party guests and the dog are up by the same share.
+- The legs step by distance walked, so the steps quicken with the speed and nobody slides.
+- No spec or bible sets a walking speed. Say if it's now too fast; it's one number.
+
 ## Dec 10, 2026: Bug fixes from Keegan's Style screenshots (chest lines, a shirt when sitting, the hoodie under a coat)
 
 - **Lines from Keegan's nipples (Style, no top):** in his body picture's part map, the nipples and the crease under the pecs were marked as body hair, so they took his dark hair color and drew dark lines across his chest. Those 29 pixels are skin again (`keegan-body.style.front.parts.png`); the crease now shows as a soft skin shadow. His chest hair is unchanged. The small in-room picture was fine.
