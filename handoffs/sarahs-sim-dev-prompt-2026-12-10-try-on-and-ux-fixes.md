@@ -74,7 +74,7 @@ Mockup: `mockups/tray-cards-v1.png` (now and roomier, rendered from the real gam
 
 ## Job 9: a sky that follows the clock (spec 001 part B, The sky)
 
-Mockup: `mockups/sky-v1.png` (3 PM, 6 PM, 11 PM, rendered from the real game with only the backdrop swapped). Keegan approved it Dec 10.
+Mockups: `mockups/sky-v1.png` (the sky colors) and `mockups/sky-v3.png` (the sky with ground, streets and rowhouses, which is what to build). Keegan approved both Dec 10.
 
 - `drawHome` (`game.js` line ~870) fills the backdrop with a radial gradient `#3a2633` to `#22171f` at every hour. Pick the sky from the real clock (`SS.now()`, so `?date=` and the checks' clock work): day, dusk/dawn or night with the stops in the spec, as a top-to-bottom gradient over the whole screen height. Blend between skies over about 30 minutes.
 - Keep the night exactly as today, including the soft radial glow.
@@ -82,7 +82,9 @@ Mockup: `mockups/sky-v1.png` (3 PM, 6 PM, 11 PM, rendered from the real game wit
 - The hint line under the room ("TAP THE FLOOR TO WALK ...") and any other words drawn straight on the backdrop: tray ink on a light sky, light as now on the night sky.
 - The yard: if it fills the same night backdrop, give it the same sky; the street keeps its own look. Say what you did in the changelog.
 - The page edges outside the canvas and the status bar color stay the night color (spec 014 part D3).
-- Checks: at 3 PM the backdrop's top row is light blue, at 6 PM violet, at 11 PM today's color; the hint line's letters contrast with the sky behind them at all three.
+- **Ground, streets and rowhouses (spec 001 part B, The neighborhood around the home; mockup `mockups/sky-v3.png`, approved Dec 10, replaces sky-v1):** draw them behind the home through the same projection as the room (`SS.I.p` + `SS.OFF` + the camera's `toView`), so they sit on the lot's plane and pan, zoom and turn with it. The mockup drew them onto one backdrop canvas each frame in place of the radial gradient; a cached layer per camera state is better for speed (your call). Order back to front: sky, far towers on the ground's far edges, snow ground with faint lines every 4 tiles, the two back streets with curbs, the rowhouse rows (back-right row faces +y, back-left row faces +x; draw far to near), the corner lamp. The mockup's drawing code is in `games/sarahs-sim/mockups/sky-v3-backdrop.js` if useful.
+- **Snow on the lawn:** in winter the lot's green grass draws in the snow colors (tufts in the line color). Painted ground and yard pieces stay as they are.
+- Checks: at 3 PM the backdrop's top row is light blue, at 6 PM violet, at 11 PM today's color; the ground's near corner lines up with the lot's corner at every zoom and turn; no green lawn pixels in December; the hint line's letters contrast with the sky behind them at all three.
 
 ## Job 11: memory book, found first, then a hint (spec 007 part B)
 

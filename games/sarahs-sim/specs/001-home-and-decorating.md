@@ -98,6 +98,17 @@ These rows already exist in the bible's Screens table. This PR points them at th
 - Words drawn straight on the sky (the hint line under the room) use the tray ink on a light sky and stay light on a dark one, so they always read.
 - The yard and the street keep their own looks. *Claude default:* the yard's backdrop follows the same sky if it uses the same night fill.
 
+**The neighborhood around the home** (Keegan, Dec 10, 2026; mockup `mockups/sky-v3.png`, which replaces `sky-v1.png`'s plain sky): the sky gets a ground and a close Philly skyline, all drawn in code, on the game's own iso ground plane so it reads as one place with the home.
+
+- **Snowy ground:** a flat ground on the same plane and angle as the lot, reaching about 16 tiles past the lot on every side, with faint tile lines every 4 tiles. It's snow in winter (day `#f3f1ee` with `#e1e5ec` lines, dusk `#e8d3d7` / `#d2bccb`, night `#4a4458` / `#3e3a4c`).
+- **The lawn turns white too:** the lot's green grass shows as snow (the same colors) while it's winter, with its little tufts in the line color. Painted ground and anything placed in the yard keep their own looks.
+- **Streets behind the lot:** a street with a curb along both back edges of the lot (about 3.5 tiles wide, curb about half a tile).
+- **Rowhouses across the streets:** a row of 3 to 4 story brick rowhouses facing the home across each back street (blocks about 3 tiles wide and 6 deep, 88 to 108 px tall), with snowy roofs, a trim line, rows of windows and a door. The front toward the left is the lit side and the one toward the right the shaded side, as on the home. At dusk and night about half their windows are lit warm.
+- **Far skyline:** small flat towers along the ground's far edges, with a few lit windows at dusk and night.
+- **A street lamp** at the back corner, lit at dusk and night.
+- Everything moves with the camera like the room does (same projection, pan, zoom and turn), and is drawn behind the home. It's backdrop only: no taps, never blocks the room.
+- Colors by time: day brick `#b98473` lit / `#9c6a5c` shade, windows `#c9d8e4`; dusk `#8a5560` / `#6c4252`, lit windows `#ffd38a`; night `#3a2630` / `#2c1c25`, lit windows `#f3c46a`. Blend with the sky.
+
 **The view** (bible, Building; the same controls on every home screen):
 
 - Pinch to zoom between the whole floor and a close view of one corner. Two fingers drag to slide around. The D-pad slides too.
