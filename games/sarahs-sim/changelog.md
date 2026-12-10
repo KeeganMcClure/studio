@@ -2,6 +2,15 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 9, 2026: Painting an outfit no longer turns her back into code art (Keegan's bug)
+
+- **The bug:** on the Style screen, painting or patterning a part of an outfit that its PixelLab picture doesn't draw as its own area turned that person's whole figure back into code art. Parts like that include sleeves, a collar, a hood, a brim, straps, a hem, buttons or a sole. This was on purpose (Dec 7, Job 1), so the color would still show, but it read as broken. 65 of the 110 clothes with pictures have at least one part like that.
+- **The fix (Keegan's pick, Dec 9: "Only offer drawn parts"):** while she's in pictures, Paint parts offers only the parts that piece's picture has in a front, side or back Style view, the same rule furniture already uses. The main part is always offered. For example, the lilac hoodie gets one button, BODY, and the jeans lose BUTTON (`SS.artClothParts` in `pixart.js`, used by the paint tray and its buttons in `style.js`).
+- **Old saves:** paint already saved on a part the picture lacks is kept in the save. It no longer turns her to code, and it shows again in code art (`?art=code`). In code art every part is offered, as before.
+- **New check** in `tools/art-check.js`: the hoodie's tray offers only its body. Paint on its sleeves, a pattern on its hood or paint on the jeans' button keeps her in her picture from the front, side and back. Painting the body still changes the picture. In code art the hoodie offers all three parts.
+- **Deviation:** the bible says paint mode colors each part. With pictures on, "each part" now means each part the picture has. Splitting sleeves and the rest into their own areas would need new part maps from the art threads, if Keegan wants that later.
+- **Left:** nothing for this bug.
+
 ## Dec 9, 2026: The after-switch-over bug sweep, first pass (Dev prompt Dec 8, post-switch sweep)
 
 ### How it was run

@@ -571,20 +571,20 @@
     return [names[0], main];
   }
   SS.artSolePart = soleArtPart;
-  // can this clothing picture show the paint and patterns she chose? Most pictures have one paintable area where the code has
-  // several (sleeves, collar, brim, straps, hem, buttons, sole...). Painting or patterning a part the picture doesn't have
-  // draws that person in code, so her choice still shows (bible: paint mode colors each part)
-  // (judged on the view being drawn: a part named in the art list may have no pixels in a view, like a button under a top)
-  function showsPaint(id, w, view) {
-    var e = A.entry(id), d = SS.clothById ? SS.clothById(w.id) : null; if (!e || !d) return true;
-    var has = {}, P = A.parts(id, view) || {}; Object.keys(P).forEach(function (k) { if (P[k]) has[k] = 1; });
-    var one = soleArtPart(id, d); if (one) has[one[1]] = 1;
-    var ok = true;
-    Object.keys(w.colors || {}).forEach(function (p) { if (w.colors[p] && !has[p]) ok = false; });
-    Object.keys(w.pats || {}).forEach(function (p) { var pt = w.pats[p]; if (pt && pt.p && pt.p !== 'plain' && !has[p]) ok = false; });
-    return ok;
-  }
-  SS.artShowsPaint = showsPaint;
+  // the clothing parts she can paint (Keegan, Dec 9): most clothing pictures have one paintable area where the code has several
+  // (sleeves, collar, hood, brim, straps, hem, buttons, sole...). While she is in pictures, the paint tray offers only the
+  // parts her piece's picture has in some Style view, the same rule as furniture (SS.artPaintParts), so she stays in her
+  // picture. Paint saved on a part the picture lacks is kept, and shows again in code art (?art=code). In code, every part.
+  SS.artClothParts = function (G, who, d) {
+    var parts = SS.partsOf(d); if (!d || !A.any() || !SS.artPersonOverlay || !A.entry(d.id)) return parts;
+    var o = SS.outfitOf ? SS.outfitOf(G, who) : null; if (!o) return parts;
+    var layers = layersOf(who, o, SS.lookOf ? SS.lookOf(G, who) : null);
+    for (var i = 0; i < layers.length; i++) if (!A.has(layers[i].id, layerView(layers[i].id, who, 'style.front'))) return parts;   // she draws in code
+    var has = {};
+    ['front', 'side', 'back'].forEach(function (v) { var P = A.parts(d.id, layerView(d.id, who, 'style.' + v)) || {}; Object.keys(P).forEach(function (k) { if (P[k]) has[k] = 1; }); });
+    var one = soleArtPart(d.id, d); if (one) has[one[1]] = 1;
+    return parts.filter(function (pt, i) { return i === 0 || has[pt]; });
+  };
   function personPatterns(slot, o) {
     var w = o[slot]; if (!w || !w.pats) return null; var out = null, keys = {};
     Object.keys(w.pats).forEach(function (part) {
@@ -606,7 +606,6 @@
     var layers = layersOf(who, o, L, noHat), v = size + '.' + view, k = who + '|' + v + '|' + JSON.stringify(o) + '|' + JSON.stringify(L) + '|' + H.join() + '|' + A.version;
     if (STACK[k] !== undefined) return STACK[k];
     for (var i = 0; i < layers.length; i++) if (!A.has(layers[i].id, layerView(layers[i].id, who, v))) return (STACK[k] = null);   // every layer, for this body
-    for (var j = 0; j < layers.length; j++) if (layers[j].w && !showsPaint(layers[j].id, layers[j].w, layerView(layers[j].id, who, v))) return (STACK[k] = null);   // paint the picture can't show
     var an = A.anchor('body-' + who, v), bs = A.size('body-' + who, v), cv = document.createElement('canvas'); cv.width = bs[0]; cv.height = bs[1];
     var c = cv.getContext('2d');
     var hb = layerView(o.hair || '', who, v + '.behind');

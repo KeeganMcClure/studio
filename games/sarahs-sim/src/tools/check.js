@@ -1928,7 +1928,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       // every piece takes each swatch, paint on each part and each of the six patterns, on all four sides (part C, Done when)
       SS.CLOTHES.forEach(d => {
         G.save.style.sarah = { hair: 'pinned' }; SS.wear(G, 'sarah', d.id); const o = SS.outfitOf(G, 'sarah');   // each piece on its own
-        const slot = d.slot, parts = SS.partsOf(d), seen = faces.filter(f => !({ glasses: [2], ears: [2], bag: [1, 3] }[slot] || []).includes(f));
+        const slot = d.slot, parts = SS.artClothParts(G, 'sarah', d), seen = faces.filter(f => !({ glasses: [2], ears: [2], bag: [1, 3] }[slot] || []).includes(f));
         const keepStart = JSON.stringify(o[slot]);
         SS.setSwatch(G, 'sarah', slot, 0); const base = faces.map(fig);
         d.sw.forEach((sw, i) => { if (!i) return; SS.setSwatch(G, 'sarah', slot, i); if (faces.every(f => fig(f) === base[f])) out.push(d.name + ': swatch ' + (i + 1) + ' changes nothing'); });
