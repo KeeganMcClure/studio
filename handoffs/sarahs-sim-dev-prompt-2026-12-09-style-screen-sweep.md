@@ -71,11 +71,11 @@ The Designer's probe found these, for both people (each one: paint that part, or
 - **Straps:** pink slip dress, magenta slip dress, eyelet sundress, blue satin maxi dress, pink bralette, yellow crochet halter, black sports bra, coral tank.
 - **Hem:** floral eyelet midi skirt, black mini skirt. **Sole:** strappy heels, sneakers, white sneakers.
 
-**What to build:** Keegan is picking this on a card in the Designer's thread (Dec 9). The Designer recommended **"Only offer parts the picture has"**: while a person draws in pictures, the Paint parts row lists only the parts that piece's picture can show (`StudioArt.parts` for the view, plus `soleArtPart`), and a part it can't show follows the main part's color. Saved colors on hidden parts are kept in the save, untouched, so nothing is lost if a part map gains that part later. In code art (`?art=code`), every part shows as today. **Check the card's answer with Keegan before building this item.** If he picks "keep today's code fallback", skip the fix and keep only checks 3 and 4.
+**What to build (Keegan's pick, Dec 10: "Only offer parts the picture has"):** while a person draws in pictures, the Paint parts row lists only the parts that piece's picture can show (`StudioArt.parts` for the view, plus `soleArtPart`), and a part it can't show follows the main part's color. Saved colors on hidden parts are kept in the save, untouched, so nothing is lost if a part map gains that part later. In code art (`?art=code`), every part shows as today. Patterns, Copy colors and My colors follow the same rule.
 
 **Checks:**
 
-1. For each piece above, on Sarah and on Keegan (where he can wear it): wear it, open Paint parts. *Expected:* only the parts the picture shows are offered (or, under the other pick, every part).
+1. For each piece above, on Sarah and on Keegan (where he can wear it): wear it, open Paint parts. *Expected:* only the parts the picture shows are offered.
 2. Paint and pattern every offered part. *Expected:* the picture changes exactly that part, at all four faces. The person never turns to code.
 3. **An old save** with sleeves, a collar or a brim already painted (make one with `?art=code`, then reopen in pictures). *Expected:* the person draws in pictures; the saved colors are still in `ss.` save data; back in `?art=code` they show again.
 4. **Map and poses with the same outfit:** stand, walk, sit, sleep, the phone, the bath, Cuddle up, cooking (stir), reading, the gift, painting, the cats' bowl and litter, the hug and kiss. *Expected:* pictures in every one, never code standing and picture sitting.
@@ -160,7 +160,7 @@ The Designer's probe dressed a made person of each kind in each piece (`SS.madeA
 ## When you're done
 
 - `npm run check` passes in `games/sarahs-sim/src/`, in both art modes, plus the new checks from A 11, E 1 and the stacking checks you could automate.
-- A dated `changelog.md` entry: each Fail by its number here and its fix; the boot and Style-open times and memory before and after section A's fix; the send-backs for the art threads (C 2, and anything else found); the questions for Keegan (B if not answered yet, D 4, F 1, F 4).
+- A dated `changelog.md` entry: each Fail by its number here and its fix; the boot and Style-open times and memory before and after section A's fix; the send-backs for the art threads (C 2, and anything else found); the questions for Keegan (D 4, F 1, F 4).
 - Tick only a To do or Bugs line a fix closes completely.
 - One PR per group of fixes. Merge each once its checks pass (Keegan's standing OK, Dec 5). Deploy to Dev; don't release.
 - Tell Keegan in plain words what to try on the phone: open Style cold, spin, switch person, paint sleeves, a hoodie under a coat, overalls with a tee, a hat at the side view.
