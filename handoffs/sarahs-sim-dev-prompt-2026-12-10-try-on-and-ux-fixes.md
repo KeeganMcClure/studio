@@ -84,6 +84,18 @@ Mockup: `mockups/sky-v1.png` (3 PM, 6 PM, 11 PM, rendered from the real game wit
 - The page edges outside the canvas and the status bar color stay the night color (spec 014 part D3).
 - Checks: at 3 PM the backdrop's top row is light blue, at 6 PM violet, at 11 PM today's color; the hint line's letters contrast with the sky behind them at all three.
 
+## Job 11: memory book, found first, then a hint (spec 007 part B)
+
+Mockup: `mockups/book-hint-v1.png` (left: today on day one, two pages of empty "???" frames; right: what to build). Keegan approved it Dec 10. Do it before Job 10.
+
+- `book.js` chapter pages (`chapterPage`, the `dotted()` frames): show only found moments, in the order she found them, two to a page as now. Drop the dotted frames and "???" captions.
+- After the last found moment, draw one NEXT TO FIND card as in the mockup: dotted paper card, small heart, "NEXT TO FIND", the moment's hint in handwriting ink, a thin rule, then "N more <chapter> moments to find" in soft ink. If it doesn't fit under the last moment, it goes on its own page.
+- Pick the first moment in table order that isn't found and can happen now (skip out-of-season holidays, visitors not met yet and the like).
+- Add a `hint` field to each moment row and draft the hints yourself from each trigger: one or two short, warm sentences that point the way without naming the exact spot or step. List them all in the changelog so Keegan can read them.
+- A full chapter has no card. The Notes tab never gets a card or a hint.
+- The page count counts only real pages. The reward ribbon and "Next at 3: ..." line stay as now.
+- Checks: a new save's Cats chapter has one page with the card and no "???"; after one cat moment, page 1 shows it and then the card with "9 more"; a full chapter has no card; Notes shows no card; Bigger text and 375 × 667 don't cut off the card's text.
+
 ## Job 10: sharp words (spec 014 part F), last, behind a switch
 
 Mockup: `mockups/sharp-text-v1.png`. Keegan picked "try it before Christmas", knowing it's the riskiest job here. Do it **last**, behind one switch, and if it isn't solid by **Dec 19** ship it **off** and say so in the changelog; it comes back in January.
@@ -103,6 +115,6 @@ Mockup: `mockups/sharp-text-v1.png`. Keegan picked "try it before Christmas", kn
 ## When done
 
 - Changelog entry (dated): what was built, anything left, and any change from spec 002 part B under "Changes from the spec".
-- Tick the bible To do line "Free try-on, a bigger Style screen, sharp words and small UX fixes (Keegan, Dec 10)" (if sharp words ships off, leave it unticked and say so) with an indented `Done <date>:` line in plain words.
+- Tick the bible To do lines "Free try-on, a bigger Style screen, ... small UX fixes (Keegan, Dec 10)" and "Memory book: found first, then a hint" (if sharp words ships off, leave it unticked and say so) with an indented `Done <date>:` line in plain words.
 - `npm run check` in `src/` passes; rebuild Dev.
-- Tell Keegan what to test on the phone: Style at 2× from all four sides and tap her clothes; browse the furniture tray (12 cards) and read the prices; try on three pieces in Life and leave both ways; Bigger text on the tray; tap the small buttons with a thumb.
+- Tell Keegan what to test on the phone: Style at 2× from all four sides and tap her clothes; browse the furniture tray (12 cards) and read the prices; try on three pieces in Life and leave both ways; Bigger text on the tray; tap the small buttons with a thumb; open the memory book's Cats chapter on a fresh save and after a cat moment.
