@@ -2,6 +2,285 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 10, 2026: Free try-on, a bigger Style screen, roomier cards, the sky, the memory book's hint and small fixes (Dev prompt Dec 10, `handoffs/sarahs-sim-dev-prompt-2026-12-10-try-on-and-ux-fixes.md`)
+
+Tested in desktop Chromium at 430 × 932 (ratio 3), 375 × 667 and 320 × 480, by tap. I haven't tested on a real iPhone; that's for Keegan's phone. Sharp words (Job 10) is built but ships **off** (see below).
+
+### First: the flaky check
+
+- The "post-switch sweep (Dec 9)" block failed now and then on its own. Two causes, both in the check, not the game:
+  - **F 89:** the near-tap test only knew a piece drawn in front of the tap. When a cat or person walked in front, it called the tap wrong. It now counts a cat or person in front too.
+  - **F 90:** a word said twice while it waited (a toast drawn on two frames) counted as two words overlapping. It now counts each word once.
+
+### Job 1: free try-on in Life (spec 002 part B)
+
+- In Life, tapping a piece she doesn't own puts it on at once, free, and it never goes into her wardrobe. Its card keeps its price tag. She can try on pieces she can't afford.
+- Taking it off, or swapping it for another, is free.
+- Leaving Style with tried-on pieces still worn (HOME, BACK, the menu, or picking another person) asks **KEEP THESE?** with their names and total ("3 pieces · 330 coins"):
+  - **Keep all** buys them.
+  - **Put back** takes them off and puts back what was worn in those spots before.
+- If she can't afford them all, the card says how many coins she has and offers **Put back** and **Keep what I can**. That keeps pieces in the order she tried them on, while her coins last; the rest go back.
+- A piece she owns never costs again. Sandbox and gigs have no prices, as before.
+- An outfit favorite with pieces she doesn't own goes on as a try-on in Style and asks the same question on leaving. Outside Style it still asks first, as before.
+- If the game closes mid try-on, it reopens in what she wore before. Nothing tried on is kept or paid for.
+- New check (6az). The old checks for Life prices, the map outfit and favorites now follow the try-on rule.
+
+### Job 2: Bigger text stays inside the tray tabs
+
+- HOME, STYLE and BUILD, the tray chips, the floor numbers, CUT, TURN, GROUP, YARD and the book's tabs now fit their words to their chip in Bigger text (squeezed a little, never spilling).
+
+### Job 3: undo and redo
+
+- Undo and redo keep their full cream card at all times; only the arrow dims (soft ink) when there's nothing to undo or redo.
+
+### Job 4: tips never cover what they point at
+
+- A tip now tries above its target, then below, then wherever it covers the fewest buttons, and never covers its target or anything its words name:
+  - the menu button and the hint line on the home;
+  - PAINT on a piece;
+  - the › arrow in Style;
+  - the reward ribbon in the book.
+- The tip's little pointer counts too.
+
+### Job 5: bigger touch areas
+
+- **Right column:**
+  - Every button is now 30 game px wide.
+  - The gaps between buttons are shared out, so there are no dead spots.
+  - The menu button reaches at least 26 px tall.
+- **Other buttons:**
+  - Find Sarah is now 21 × 22.
+  - The search button is 25 × 15.
+  - The page arrows in the furniture tray and in Style are now 24 to 32 × 14.
+- A tap that misses every button still goes to the nearest small button within 24 × 24 game px (was 32 screen px, about 19 game px on her phone).
+- Two fixes to that fallback, found by the "everything by tap" check:
+  - a button already 24 px or bigger is still found under a screen-wide card;
+  - a near miss never reaches past a card's cover to what's under it. In Style at 2×, a near miss by SAVE AND LEAVE could turn Sarah.
+- The Creator's "WHERE DO THEY LIVE?" card: a tap outside it now does what B does (No home yet). Before, the only tap way out was reaching past the card to the menu button.
+
+### Job 6: the home opens centered
+
+- The cause was the camera remembered from older sessions, not a new home. At 1×, opening the home, changing floors and coming back from Style now center on the lit floor.
+
+### Job 7: Style at 2× on tall phones (mockup `style-2x-v1`)
+
+- When the person fits at twice the size between the top bar and the tray (her iPhone 15 Pro Max), Style draws them, the mirror and the rug at 2×. Smaller phones keep 1×.
+- Code-drawn and picture people switch at the same screen size, so a phone never shows one at 2× and the other at 1×.
+- Taps on her clothes still open that piece's colors. The Style camera keeps the same 2× picture the screen shows.
+
+### Job 8: roomier tray cards, 12 a page (mockup `tray-cards-v1`)
+
+- On a tall phone the furniture tray is 175 px tall with 12 cards a page:
+  - 4 across, 3 down, each 39 px tall;
+  - a bigger picture, the price under it, and up to 4 color dots.
+- On smaller phones the tray stays 110 px with the old cards.
+- The yard tab uses the same cards. Dragging a card from the bottom row into the room still works.
+
+### Job 9: the sky by the clock and the neighborhood (mockup `sky-v3`)
+
+- Behind the home, the sky follows the clock:
+  - day: light blue;
+  - dusk: violet and peach, about 6:15 to 8:15 AM and 3:45 to 7:15 PM;
+  - night: the old dark backdrop.
+- Each changes into the next over about 30 minutes, with no jump.
+- Around the lot:
+  - the ground runs 16 tiles past it, with tile lines on the lot's own plane at every zoom and turn;
+  - streets with curbs, close rowhouses, far towers, and a street lamp that glows at dusk and night.
+- In winter the ground and the lot's lawn are snow.
+- The hint line under the home switches to light ink at night so it stays readable.
+- New file `sky.js`.
+
+### Job 11: the memory book, found first, then a hint (spec 007 part B, mockup `book-hint-v1`)
+
+- A chapter shows only the moments she has found, in the order she found them, two to a page. The dotted "???" frames are gone.
+- After them comes one **NEXT TO FIND** card: dotted paper, a small heart, the hint in handwriting, a thin rule, and "N more cat moments to find".
+  - If it doesn't fit under the last moment, it goes on its own page.
+  - On day one a chapter opens to just the card, under the reward ribbon.
+  - A full chapter has no card. Notes never get one.
+- The page count counts only real pages. Tapping a pop card opens the page its moment is on.
+- **Which moment:** the first one in the table that isn't found and can happen now. It skips:
+  - holidays out of season;
+  - visits before anyone has knocked. In Sandbox nobody knocks, so it also skips First visitor.
+- New check (6bd) at all three sizes.
+
+**The hints (Claude default, for Keegan to read on the phone):**
+
+**The cats**
+
+| Moment | Hint |
+| --- | --- |
+| Louie naps on the new piece | Louie loves a new piece. Try one where he naps. |
+| Louie perches on the tub | Louie likes to keep watch over a long soak. |
+| Louie chats for a treat | Louie has a lot to say. Maybe he wants a snack. |
+| Ralph sprawls on his toys | Ralph has a soft spot for his toys. |
+| Ralph turns up while Keegan cooks | Ralph never misses dinner being made. |
+| Ralph steals Louie's warm spot | Ralph has his eye on Louie's warm spot. |
+| Ralph slowly leaves the vacuum | Ralph has opinions about cleaning day. |
+| The feather wand, first time | Ralph would love a game. Something with feathers? |
+| Ralph in his red bowtie | Ralph would look so dapper dressed up. |
+| Both cats asleep together | Now and then both cats nap at the same time. |
+
+**Garden**
+
+| Moment | Hint |
+| --- | --- |
+| First seed planted | Every garden starts small. Plant something. |
+| First sprout | A seed needs water and a little time. |
+| First bloom | Flowers take a while. Keep them watered. |
+| First harvest | Something you grow will be ready to pick. |
+| A full garden bed | Fill every spot in one garden bed. |
+| A houseplant grows up | Houseplants grow best somewhere warm inside. |
+| The greenhouse goes up | A glass house for the plants would be lovely. |
+| Snow on the beds | Leave a garden bed out under winter skies. |
+| A pumpkin grown in fall | Something orange grows well in the fall. |
+| Plants from all four seasons | Grow something in every season of the year. |
+
+**Kitchen**
+
+| Moment | Hint |
+| --- | --- |
+| Cooking together, first time | Make dinner together sometime. |
+| Bean burritos | Something warm, wrapped up with beans. |
+| Spaghetti and meatballs | A red-sauce classic, twirled on a fork. |
+| Eggs on toast | An easy breakfast, sunny side up. |
+| Beef and broccolini | Something green and something seared. |
+| Chicken nachos | A cheesy plate to share. |
+| Breakfast sandwiches | Breakfast you can hold in one hand. |
+| Meatball subs | A big sandwich, saucy and warm. |
+| Ravioli with chicken sausage | Little pasta pillows for dinner. |
+| Chorizo breakfast tacos | A spicy start to the morning. |
+| Shawarma chicken rigatoni alfredo | A creamy pasta with a spiced twist. |
+| Fried chicken sandwiches | Something crispy on a bun. |
+| Elote cups | Street corn, served in a cup. |
+| Chicken pot pie | Comfort food under a golden crust. |
+| Chili and cornbread | A warm pot of something, with bread on the side. |
+| Lasagna soup | A favorite pasta, made into a soup. |
+| Sloppy joe potato skillet | A messy classic, all in one pan. |
+| Japanese curry | A thick, warming curry over rice. |
+| Marry me chicken pasta | A pasta so good it comes with a proposal. |
+| Butter chicken | Something creamy, golden and buttery. |
+
+**Holidays**
+
+| Moment | Hint |
+| --- | --- |
+| First snow | Once winter starts, watch the windows. |
+| The Christmas tree, trimmed | A Christmas tree looks bare without its trimmings. |
+| Christmas morning | Open the game on Christmas morning. |
+| New Year's Eve | Stay up for midnight on New Year's Eve. |
+| Valentine's Day | Something sweet happens on Feb 14. |
+| Spring's first warm day | The first warm day comes with spring. |
+| Fourth of July | Look outside on the Fourth of July, after dark. |
+| Halloween costumes | On Halloween, you both need costumes. |
+| Thanksgiving dinner | Come home for Thanksgiving dinner. |
+| Sarah's birthday | Your birthday is Aug 31. Stop by that day! |
+| Keegan's birthday | Keegan's birthday is Mar 17. |
+| A whole year of holidays | Find every holiday in one year. |
+
+**Home**
+
+| Moment | Hint |
+| --- | --- |
+| First room finished | Finish a room: a rug, a seat, and art on each wall. |
+| First piece bought with coins | Buy a piece with your coins. |
+| First wall on an empty lot | Start fresh on an empty lot. |
+| A whole new home finished | Build a whole new home from the ground up. |
+| First favorite saved | Save a look you love, to use again. |
+| First photo taken | Take a picture of your home. |
+| First outfit designed | Put together a new outfit. |
+| The ORANGE ROCKS tee, worn | A certain orange tee is waiting to be worn. |
+| Ten rooms finished | Keep finishing rooms. Ten is the goal. |
+| Every room in Philly redone | Give every room in Philly a fresh look. |
+
+**Friends**
+
+| Moment | Hint |
+| --- | --- |
+| First visitor | Someone may knock one day. Let them in! |
+| First gig done | A neighbor could use your eye for design. |
+| First visit next door | Take a walk down the street and say hi. |
+| A neighbor's home redone | A friend may ask you to redo their home. |
+| First person made | Make a new person of your own. |
+| A visitor brings a gift | Friends bring gifts once they feel close. |
+| First friend's story finished | Keep seeing one friend. Their story will unfold. |
+| Three friends made | Get close to three friends. |
+| Every neighbor's story | Hear every neighbor's story. |
+| A full house of visitors | Throw a party and fill the house. |
+
+**The two of us**
+
+| Moment | Hint |
+| --- | --- |
+| First note from Keegan | (none: notes stay a surprise) |
+| The note under the tree | (none: notes stay a surprise) |
+| Cuddled up on the couch | Find a cozy seat for two. |
+| A kiss | Show Keegan some love. |
+| A cozy night in | Spend an evening in together. |
+| Winding down together | Unwind together at the end of a long day. |
+| Sarah calls her mom | Your mom would love to hear from you. |
+| Keegan's game night | Keegan is always up for a game. |
+| A slow morning in bed | Some mornings are made for staying in bed. |
+| Our anniversary | Our anniversary is Jul 10. |
+| Every note found | (none: notes stay a surprise) |
+
+### Job 10: sharp words (spec 014 part F, mockup `sharp-text-v1`): built, ships **off**
+
+- **Built behind one switch** (`SHARP_ON` in `game.js`).
+  - With it on, the screen canvas is the phone's real size (1200 × 2795 on her phone, 5 phone pixels a game pixel). Every frame draws through that scale, so words come out at full sharpness. On the tray, 180 no longer reads as 150.
+  - Pictures still land on whole game pixels: a picture drawn at an odd size or position is first drawn at game size, then blown up, so the room, furniture and people match the old screen pixel for pixel.
+  - Layers don't change: it's still one canvas, drawn in the same order.
+  - Bigger text works on top of it.
+  - Taps: the shared touch code (`engine/gesture.js`) gets an optional `space()`, so a game whose canvas holds more pixels than game pixels still gets taps in game pixels. Without it, every tap landed 5× too far.
+- **Why it ships off:** the measure the handoff asked for. In desktop Chromium at 430 × 932 (ratio 3), the main thread was busy about 840 ms of every second with it on, against about 340 ms off: about 2.4× the work, mostly painting a canvas 25× bigger. Memory was about the same (14 to 16 MB of JS heap).
+  - That's clearly worse on a desktop, and the heat test needs a real iPhone, so it ships off. It comes back in January, or sooner if Keegan's phone says it's fine.
+- **To try it on the phone:** open Dev with `?sharp=1` on the address (it stays on for that phone until `?sharp=0`). Then:
+  - play about 15 minutes and feel for heat or a slow screen;
+  - read the tray prices.
+- **Checks:**
+  - New block 6be: a tray price has no blur band around its letters with the switch on (at most a one-phone-pixel edge), and the same test catches the old blur with it off.
+  - With the switch on: the canvas size, Bigger text, and taps on tray cards.
+  - The whole check suite also runs with the switch forced on (`node tools/check.js --sharp=on`): 82 blocks pass, including the random taps. Four blocks failed at first because the checks read word positions in phone pixels; I fixed that in the checks and re-ran those blocks green with the switch on. On a desktop browser at ratio 1, those sizes run at 1 or 2 phone pixels a game pixel; block 6be covers her phone's 5.
+  - The checks now read the screen through `SS.screenPx`, which gives game pixels either way.
+
+### Checks
+
+- New blocks:
+  - 6ay: Jobs 2 to 6 at three sizes;
+  - 6az: try-on;
+  - 6ba: Style at 2×;
+  - 6bb: tray cards;
+  - 6bc: the sky;
+  - 6bd: the book's hint;
+  - 6be: sharp words.
+- The `npm run check` steps (shared-copy check, sound check, build, `check.js --art=code`, `check.js`, `art-check.js`) all ran. The art run and art-check passed whole.
+- In the code-art run two older checks failed at first, both because of the checks themselves:
+  - Job 8 (Dec 7) tap areas counted buttons hidden under a screen's cover;
+  - the December lawn test caught a code-drawn potted plant that shares the lawn tufts' green.
+  I fixed both checks and re-ran those blocks green in both art modes. I didn't re-run the whole suite end to end after those last check-only fixes.
+
+### Changes from the spec
+
+- **Spec 002 part B (try-on):**
+  - On KEEP THESE?, the buttons read PUT BACK (left) and KEEP ALL (right). The cursor starts on KEEP ALL, as the spec says. B on the card means Put back, the safe choice.
+  - On the can't-afford card, the cursor starts on KEEP WHAT I CAN.
+  - A favorite used outside Style (from the home) keeps the old "some aren't yours yet" confirm, since there's no Style to leave.
+- **Spec 002 part A (Style 2×):** the Style camera's photo is 2× too, to match the screen.
+- **Spec 001 part C (tray cards):** search results while typing keep the old 27-tall cards. The live search card has no room for 39-tall ones.
+- **Spec 001 part B (sky):**
+  - The streets and rowhouses are drawn in the view's directions, so they stay behind the home whichever way it's turned. They don't turn with it.
+  - The yard shares the same sky.
+  - The snowy lawn takes the nearest sky's snow colors.
+- **Spec 014 part B (tap areas):** the near-miss padding is now 24 × 24 game px everywhere (was 32 screen px).
+- **Spec 007 part B (book hint):**
+  - A dated moment (a holiday, a birthday, the anniversary) counts as "can happen now" from two weeks before its day, so the hint can point at it in time (*Claude default*).
+  - The note moments in The two of us never get a hint, so notes stay a surprise. When only they are left, the card says "More moments are on their way. Keep living your days."
+  - Photos added to a chapter come after its found moments and before the card.
+- **Spec 014 part F (sharp words):** ships off (above). Arcs and outlines (the turn and undo arrows, Find Sarah's ring) draw smoother with it on. The handoff allowed that.
+
+### What's left
+
+- Keegan's phone test, Dec 20 to 22. Sharp words stays off unless the phone test says to turn it on.
+
 ## Dec 10, 2026: The Style screen sweep (Dev prompt Dec 9, `handoffs/sarahs-sim-dev-prompt-2026-12-09-style-screen-sweep.md`)
 
 Run on desktop Chromium at 430 × 932 with the checks' eager decoding off for section A, plus contact sheets of Sarah and Keegan at all four faces. I haven't tested on a real iPhone; that's for Keegan's phone. Keegan's answers (Dec 10) are noted where they applied.

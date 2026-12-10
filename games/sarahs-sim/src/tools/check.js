@@ -4063,7 +4063,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     await ctx.addInitScript(() => {
       localStorage.setItem('ss.gift', '1');
       const ft = CanvasRenderingContext2D.prototype.fillText; window.__T = [];   // the words drawn, to find a button by what it says
-      CanvasRenderingContext2D.prototype.fillText = function (s, x, y) { if (this.canvas.id === 'cv' && window.__T.length < 4000) { const m = this.getTransform().transformPoint(new DOMPoint(x, y)); window.__T.push([String(s), m.x, m.y]); } return ft.apply(this, arguments); };
+      CanvasRenderingContext2D.prototype.fillText = function (s, x, y) { if (this.canvas.id === 'cv' && window.__T.length < 4000) { const m = this.getTransform().transformPoint(new DOMPoint(x, y)); const K = (window.SSG && SSG.K) || 1; window.__T.push([String(s), m.x / K, m.y / K]); } return ft.apply(this, arguments); };
     });
     const page = await ctx.newPage(), errors = [];
     page.on('pageerror', e => errors.push('page error: ' + e.message));
@@ -4275,7 +4275,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       // F 90: Bigger text
       // only the words each card draws itself (not the home under it)
       const c = G.c, f0 = c.fillText; let said = [], inCard = null;
-      c.fillText = function (t, x, y, mw) { const tr = c.getTransform(); const w = Math.min(c.measureText(t).width, mw === undefined ? 1e9 : mw), al = c.textAlign; const l = al === 'center' ? x - w / 2 : al === 'right' ? x - w : x; if (inCard && tr.a === 1 && tr.e === 0) said.push({ t: String(t), l, r: l + w, y, k: inCard }); return f0.apply(this, arguments); };
+      c.fillText = function (t, x, y, mw) { const tr = c.getTransform(); const w = Math.min(c.measureText(t).width, mw === undefined ? 1e9 : mw), al = c.textAlign; const l = al === 'center' ? x - w / 2 : al === 'right' ? x - w : x; if (inCard && tr.a === SSG.K && tr.e === 0) said.push({ t: String(t), l, r: l + w, y, k: inCard }); return f0.apply(this, arguments); };
       const wrapped = ['drawGigOffer', 'drawGigBanner', 'drawBoard', 'drawTray'].map(k => { const f = SS[k]; SS[k] = function () { const was = inCard; inCard = k; try { return f.apply(this, arguments); } finally { inCard = was; } }; return [k, f]; });
       const only = k => said.filter(q => q.k === k);
       // a card drawn twice in one wait (two animation frames) says each word twice in the same spot: count each once (Dec 10 flake,
@@ -4341,7 +4341,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       const reset = (mode) => { G.menu = null; G.confirm = null; G.tip = null; G.bubble = null; G.sel = null; if (G.yard) SS.leaveYard(G); if (G.build.on) SS.leaveBuild(G); G.openMode(mode); SS.setClock(15, 0); G.toastT = null; G.pop = null; };
       // Job 2
       const c = G.c, f0 = c.fillText; let said = [];
-      c.fillText = function (t, x, y, mw) { const tr = c.getTransform(); if (tr.a === 1 && tr.e === 0) { const w = Math.min(c.measureText(t).width, mw === undefined ? 1e9 : mw), al = c.textAlign, l = al === 'center' ? x - w / 2 : al === 'right' ? x - w : x; said.push({ t: String(t), l, r: l + w, y }); } return f0.apply(this, arguments); };
+      c.fillText = function (t, x, y, mw) { const tr = c.getTransform(); if (tr.a === SSG.K && tr.e === 0) { const w = Math.min(c.measureText(t).width, mw === undefined ? 1e9 : mw), al = c.textAlign, l = al === 'center' ? x - w / 2 : al === 'right' ? x - w : x; said.push({ t: String(t), l, r: l + w, y }); } return f0.apply(this, arguments); };
       SS.setBigText(true);
       reset('life'); if (G.trayState() !== 'closed') G.toggleTray(); said = []; await frame();
       const chips = (where) => ['HOME', 'STYLE', where === 'style' ? null : 'BUILD'].forEach((t, i) => { if (!t) return; const q = said.find(o => o.t === t && o.y > G.H - 200); const x0 = 6 + i * 52; if (!q) out.push('no ' + t + ' tab on the ' + where + ' tray'); else if (q.l < x0 - .5 || q.r > x0 + 48.5) out.push(`in Bigger text the ${where} tray's ${t} runs past its chip (${q.l.toFixed(1)} to ${q.r.toFixed(1)})`); });
