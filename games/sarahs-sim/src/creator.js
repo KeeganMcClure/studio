@@ -106,8 +106,9 @@
   function crop(G, m, key, val, x, y, w, h) {
     var L = JSON.parse(JSON.stringify(m.p.look)), o = JSON.parse(JSON.stringify(m.p.outfit));
     if (key === 'hair') o.hair = val; else L[key] = val;
-    var H = SS.HAIR_SHADES[o.shade || 0], img = SS.figureRaw(L, o, H, 0, 0);
-    var win = { face: [9, 4, 34, 36], eyes: [13, 18, 26, 10], nose: [17, 23, 16, 12], lips: [15, 29, 20, 9], hair: [3, 0, 46, 58], build: [0, 34, 52, 72] }[key];
+    // in pictures where this choice has them (Keegan's pick Dec 10, Style sweep F 4), the same part of the person cropped
+    var H = SS.HAIR_SHADES[o.shade || 0], LF = SS.lookFigure(L, o, H, 0), img = LF.img;
+    var win = LF.win.apply(null, { face: [9, 4, 34, 36], eyes: [13, 18, 26, 10], nose: [17, 23, 16, 12], lips: [15, 29, 20, 9], hair: [3, 0, 46, 58], build: [0, 34, 52, 72] }[key]);
     var k = Math.min(w / win[2], h / win[3]); k = k >= 2 ? Math.floor(k) : k >= 1 ? 1 : k;
     var dw = Math.round(win[2] * k), dh = Math.round(win[3] * k);
     G.c.imageSmoothingEnabled = k < 1;

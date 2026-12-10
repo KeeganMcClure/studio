@@ -792,6 +792,98 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('outfit paint stays in pictures (Dec 9): the paint tray offers only parts the picture has, and old paint on a missing part keeps her in her picture', bad.concat(errors));
     await ctx.close();
   }
+  // ---------- 4f. no code flash on the Style screen with lazy decoding (Dec 9 sweep A 11) ----------
+  {
+    const { ctx, page, errors } = await open('?lazy');
+    const bad = await page.evaluate(async () => {
+      const G = SSG, out = [], frame = () => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      G.confirm = null; G.openMode('sandbox'); SS.stopActions && SS.stopActions(G);
+      // a figure is code when it is the code figure's size (52 wide) while every layer of the look is listed
+      const watch = async (what, n) => {
+        for (let i = 0; i < (n || 30); i++) {
+          await frame(); const m = G.menu; if (!m || m.kind !== 'style') return;
+          const f = SS.figure(G, m.who, m.face, G.t);
+          if (f.width !== SS.ART_FIG_SIZE[0]) { out.push(what + ': a code figure (' + f.width + ' x ' + f.height + ') on frame ' + i); return; }
+        }
+      };
+      SS.openStyle(G, 'sarah'); await watch('open Style (Sarah)');
+      for (const f of [1, 2, 3, 0]) { G.menu.face = f; await frame(); } await watch('a fast spin');
+      G.menu.who = 'keegan'; G.menu.face = 0; SS.styleWarm(G, 'keegan'); await watch('switch to Keegan');
+      for (let i = 0; i < 5; i++) { G.menu.sleep = !G.menu.sleep; await watch('the moon and the sun', 4); }
+      G.menu.sleep = false; G.menu.who = 'sarah';
+      for (const id of ['cable-sweater', 'wide-leg-trousers', 'white-sneakers', 'black-beanie']) { if (SS.clothById(id)) { SS.wear(G, 'sarah', id); await watch('wearing ' + id); } }
+      SS.closeStyle(G); await frame(); SS.openStyle(G, 'sarah'); await watch('leave Style and come back at once');
+      // the card icons: a fresh tab shows picture icons (or an empty spot while decoding), never the code icon
+      const d = SS.clothById('cable-sweater'), ic = SS.artPieceIcon(d, 'sarah', 0, G); if (!ic) out.push('a card icon fell back to code while its picture decoded');
+      SS.closeStyle(G);
+      return out;
+    });
+    report('no code flash on the Style screen with lazy decoding (Dec 9 sweep A 11): open, a fast spin, Keegan, the moon, new pieces, leaving and coming back, card icons', bad.concat(errors));
+    await ctx.close();
+  }
+  // ---------- 4g. the Style screen sweep (Dec 9): every piece in pictures, taps on the picture figure, hats, overalls ----------
+  {
+    const { ctx, page, errors } = await open('');
+    const bad = await page.evaluate(async () => {
+      await (window.StudioArt && StudioArt.ready);
+      const G = SSG, out = [], A = StudioArt; G.confirm = null; G.openMode('sandbox'); SS.openStyle(G, 'sarah');
+      const tabs = SS.STYLE_TABS, held = SS.ART_PEOPLE_WAIT || [];
+      for (const who of ['sarah', 'keegan']) {
+        G.menu.who = who; G.menu.sleep = false;
+        const o = SS.outfitOf(G, who), keep = JSON.parse(JSON.stringify(o)), L = SS.lookOf(G, who), H = SS.hairColors(G, who);
+        // E 1: every piece they can wear, every swatch (front) and all four faces (first swatch), Style and the map
+        const pieces = []; tabs.forEach(t => SS.styleCards(G, who, t).forEach(it => { if (it.piece && pieces.indexOf(it.piece) < 0) pieces.push(it.piece); }));
+        if (pieces.some(d => held.indexOf(d.id) >= 0)) out.push(who + ': a held piece (' + held + ') is on a wardrobe tab (D 4)');
+        for (const d of pieces) {
+          if (!A.entry(d.id)) continue;   // not switched on: code by design
+          const cur = SS.outfitOf(G, who); if ((cur[d.slot] || {}).id !== d.id) SS.wear(G, who, d.id);   // wearing what's on takes it off
+          if ((cur[d.slot] || {}).id !== d.id) { out.push(who + ': ' + d.id + ' does not go on'); continue; }
+          if (cur.dress && (cur.top || cur.bottom)) out.push(who + ': ' + d.id + ' leaves a dress and a top or bottom on together (C 6)');
+          d.sw.forEach((sw, i) => { cur[d.slot].sw = i; if (!SS.artFigure(who, L, cur, H, 0)) out.push(who + ': ' + d.id + ' swatch ' + (i + 1) + ' draws in code'); });
+          cur[d.slot].sw = 0;
+          [1, 2, 3].forEach(f => { if (!SS.artFigure(who, L, cur, H, f)) out.push(who + ': ' + d.id + ' draws in code at face ' + f); });
+          if (!SS.artPersonStack(who, cur, L, H, 'map', 'front', false)) out.push(who + ': ' + d.id + ' draws in code on the map');
+          Object.keys(cur).forEach(k => delete cur[k]); Object.assign(cur, JSON.parse(JSON.stringify(keep)));
+        }
+        // their sleep outfits too
+        G.menu.sleep = true; const so = SS.outfitOf(G, who); [0, 1, 2, 3].forEach(f => { if (!SS.artFigure(who, L, so, H, f)) out.push(who + '\'s sleep outfit draws in code at face ' + f); }); G.menu.sleep = false;
+        // G 1: a tap on each worn piece of the picture figure opens that piece, at all four faces
+        const look = who === 'sarah' ? { top: { id: 'plain-tee', sw: 0 }, bottom: { id: 'straight-jeans', sw: 0 }, shoes: { id: 'white-sneakers', sw: 0 }, hat: { id: 'beanie', sw: 0 } } : { top: { id: 'plain-tee', sw: 0 }, bottom: { id: 'khaki-chinos', sw: 0 }, shoes: { id: 'white-sneakers', sw: 0 }, hat: { id: 'black-cap', sw: 0 } };
+        const tl = Object.assign({ hair: o.hair }, look);
+        [0, 1, 2, 3].forEach(f => {
+          const seen = {}; for (let y = 0; y < 168; y += 2) for (let x = 0; x < 88; x += 2) { const sl = SS.artSlotAt(who, tl, L, f, x, y); if (sl) seen[sl] = 1; }
+          Object.keys(look).forEach(sl => { if (!seen[sl] && !(sl === 'shoes' && f === 2)) out.push(who + ' face ' + f + ': no tap on the figure opens the ' + sl + ' (G 1)'); });
+          if (SS.artSlotAt(who, tl, L, f, 44, 2) === 'shoes') out.push(who + ': a tap on the head opens the shoes');
+        });
+        // D 2: no hair drawn above a hat's crown, any of their hairstyles, every hat, four faces
+        const hats = SS.CLOTHES.filter(d => d.slot === 'hat' && A.entry(d.id) && held.indexOf(d.id) < 0 && SS.wearsPiece(G, who, d));
+        for (const hair of SS.hairFor ? SS.hairFor(who) : [o.hair]) for (const hat of hats) for (const f of [0, 1, 2]) {
+          const v = 'style.' + ['front', 'side', 'back'][f], hv = who + '.' + v; if (!A.has(hat.id, hv)) continue;
+          const wear = { hair, hat: { id: hat.id, sw: 0 }, top: { id: 'plain-tee', sw: 0 }, bottom: look.bottom }, fig = SS.artFigure(who, L, wear, H, f);
+          if (!fig) { out.push(who + ' ' + hair + ' + ' + hat.id + ' face ' + f + ': in code'); continue; }
+          const an = A.anchor('body-' + who, v), ha = A.anchor(hat.id, hv), hp = A.paint(hat.id, hv, {}), hd = hp.getContext('2d').getImageData(0, 0, hp.width, hp.height).data;
+          let top = -1; for (let i = 3; i < hd.length && top < 0; i += 4) if (hd[i] > 128) top = Math.floor((i - 3) / 4 / hp.width);
+          const rows = an[1] - ha[1] + top; if (rows <= 0) continue;
+          const fd = fig.getContext('2d').getImageData(0, 0, fig.width, rows).data; let n = 0; for (let i = 3; i < fd.length; i += 4) if (fd[i] > 128) n++;
+          if (n > 0) out.push(who + ' ' + hair + ' + ' + hat.id + ' face ' + f + ': ' + n + ' pixels above the crown (D 2)');
+        }
+        Object.keys(o).forEach(k => delete o[k]); Object.assign(o, keep);
+      }
+      // D 1: the code face overlay carries no code hair, side face, every hairstyle, with and without a hat
+      const L = SS.lookOf(G, 'sarah'), H = SS.hairColors(G, 'sarah');
+      Object.keys(SS.HAIRSTYLES).forEach(hair => [null, 'beanie'].forEach(hat => { const o = { hair }; if (hat) o.hat = { id: hat, sw: 0 };
+        const cv = SS.codeFace(L, o, H, 1, 'print'), d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++;
+        if (n) out.push('the side code overlay draws ' + n + ' pixels of code hair for ' + hair + (hat ? ' under a ' + hat : '') + ' (D 1)'); }));
+      // C 4: overalls draw over the top (the bib shows on a tee)
+      const so = { hair: SS.outfitOf(G, 'sarah').hair, top: { id: 'plain-tee', sw: 0 } };
+      const a = SS.artFigure('sarah', L, Object.assign({ bottom: { id: 'overalls', sw: 0 } }, so), H, 0), b = SS.artFigure('sarah', L, Object.assign({ bottom: { id: 'straight-jeans', sw: 0 } }, so), H, 0);
+      if (a && b) { const da = a.getContext('2d').getImageData(0, 60, 88, 20).data, db = b.getContext('2d').getImageData(0, 60, 88, 20).data; let diff = 0; for (let i = 0; i < da.length; i++) if (da[i] !== db[i]) diff++; if (diff < 40) out.push('overalls don\'t show over a tee: the chest is the tee (C 4)'); }
+      SS.closeStyle(G);
+      return out;
+    });
+    report('the Style sweep (Dec 9): every piece and swatch in pictures at four faces and on the map, sleep outfits, taps open the piece under the finger, no hair above a hat, no code hair in the overlay, overalls over the top, no dress with a top, the held hat off the tabs', bad.concat(errors));
+    await ctx.close();
+  }
   // ---------- 4d. the last four poses (Dec 8): the phone, the bath, cuddling up and lying in together ----------
   // spec 012 part H on each: both bodies, 10 outfits with a dress and a skirt, all four turns (a front picture flips for the
   // side turns), a picture every time and never a code figure; head points, no code face over the drawn one, Sarah's skirt

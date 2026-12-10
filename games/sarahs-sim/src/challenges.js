@@ -145,7 +145,10 @@
   };
 
   // ---------- drawing: client faces ----------
-  function face(c, look, x, y, sz) { var img = SS.figureRaw(look.look, look.outfit, SS.HAIR_SHADES[look.outfit.shade || 0] || SS.HAIR_SHADES[0], 0, 0), cw = Math.min(img.width, 30); c.imageSmoothingEnabled = false; c.drawImage(img, Math.round((img.width - cw) / 2), 2, cw, cw, x, y, sz, sz); }
+  function face(c, look, x, y, sz) {   // in pictures where the client has them (Keegan's pick Dec 10, Style sweep F 4): the same head crop
+    var LF = SS.lookFigure(look.look, look.outfit, SS.HAIR_SHADES[look.outfit.shade || 0] || SS.HAIR_SHADES[0], 0), img = LF.img, cw = Math.min(img.width, 30), wn = LF.win(Math.round((52 - cw) / 2), 2, cw, cw), side = Math.max(wn[2], wn[3]);
+    c.imageSmoothingEnabled = false; c.drawImage(img, wn[0] - Math.round((side - wn[2]) / 2), wn[1], side, side, x, y, sz, sz);
+  }
   function clientFaces(c, ch, x, y, sz) { R(c, x, y, sz, sz, '#3b2430'); R(c, x + 1, y + 1, sz - 2, sz - 2, '#cfe3d3'); var n = ch.client.length, s = n > 1 ? Math.floor((sz - 2) / 2) : sz - 2; ch.client.forEach(function (l, i) { face(c, l, x + 1 + i * s, y + 1 + (n > 1 ? Math.floor(s / 2) : 0), s); }); }
   function star(c, x, y, on, s) { s = s || 1; var col = on ? '#f3c63e' : '#e8dccd', sh = on ? '#c78f3e' : '#d6c6b4'; c.fillStyle = sh; c.beginPath(); for (var p = 0; p < 10; p++) { var r = (p % 2 ? 2.4 : 5.5) * s, an = -Math.PI / 2 + p * Math.PI / 5; c.lineTo(x + Math.cos(an) * r, y + 1 + Math.sin(an) * r); } c.fill(); c.fillStyle = col; c.beginPath(); for (var q = 0; q < 10; q++) { var r2 = (q % 2 ? 2.4 : 5.5) * s, an2 = -Math.PI / 2 + q * Math.PI / 5; c.lineTo(x + Math.cos(an2) * r2, y + Math.sin(an2) * r2); } c.fill(); }
   function ribbon(c, x, y, col) { R(c, x, y, 5, 7, col); R(c, x, y + 7, 2, 2, col); R(c, x + 3, y + 7, 2, 2, col); R(c, x + 1, y + 1, 3, 2, 'rgba(255,255,255,.5)'); }

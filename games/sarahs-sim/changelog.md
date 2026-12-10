@@ -2,6 +2,91 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 10, 2026: The Style screen sweep (Dev prompt Dec 9, `handoffs/sarahs-sim-dev-prompt-2026-12-09-style-screen-sweep.md`)
+
+Run on desktop Chromium at 430 × 932 with the checks' eager decoding off for section A, plus contact sheets of Sarah and Keegan at all four faces. I haven't tested on a real iPhone; that's for Keegan's phone. Keegan's answers (Dec 10) are noted where they applied.
+
+### A. The loading flash: Fail, fixed
+
+- **Cause:** pictures decode the first time they're asked for (the Dec 7 memory fix), and until every layer had decoded the person drew as the 52 × 124 code figure.
+- **Measured on the old build** (eager decoding off, code frames out of 30): open Style 9, spin to the side 11, to the back 12, switch to Keegan 12, the moon 5.
+- **On the new build: 0 at every step.** The JS heap after those steps went from 35 MB to 28 MB. The art caches keep their Job 2 limits.
+- **Fix, part 1: "not decoded yet" is now told apart from "no picture"** (`StudioArt.state` in `engine/art.js`: 1 ready, 0 still decoding, -1 none).
+  - While a look's layers decode, the person keeps showing the last picture figure drawn for them at that view.
+  - On the very first open with nothing decoded yet, the mirror stays empty for a moment.
+  - Code is still only for a layer with no picture at all (spec 012 part G unchanged).
+  - Made people do the same.
+- **Fix, part 2: warming ahead.** Decoding starts before a picture is needed:
+  - When Style opens: the person on screen and the other one, both outfits (the sun and the moon), front, side and back.
+  - When a person is picked from the name list.
+  - Every frame on the Style screen: whatever they wear now, so a new piece, a favorite or a hair change starts at once.
+  - When a finger lands on a wardrobe card, before the tap ends: that piece's three views.
+  - When Style closes: the map pictures of what they now wear, so the home's figure is a picture on its first frame.
+  - Only these pictures, never the whole wardrobe.
+- **Card icons and the dragged icon** show an empty spot while their picture decodes, never the code icon first.
+- **The Style camera** waits for the real picture (up to 3 seconds) before it keeps a photo, so a photo never keeps a stand-in.
+- **New check** (A 11) in `art-check.js`, with lazy decoding: open, a fast spin, Keegan, the moon five times, four new pieces, leave and come back. It fails on any code-sized figure.
+
+### B. Painting a part the picture can't show: Fail, fixed (merged Dec 10, PR #530)
+
+See the Dec 9 entry below. Style has no Copy colors for clothes, and My colors is only a palette row, so neither needed a change.
+
+### C. Clothes stacking
+
+- **C 1 and C 2, coats with a top drawn into their picture: send-back to the people art thread.** These need open-front pictures:
+  - `slate-puffer-vest`: cream long sleeves.
+  - `hot-pink-jacket`: a rainbow-striped sweater front.
+  - `floral-button-shirt`: a white tank front.
+  - `yellow-raincoat`: a lilac top front.
+  - Until new pictures land, the drawn-in top shows over whatever she picked: a tank, a tee or a dress all look the same under them. Not painted over in code.
+- **C 3, a bulky top poking out (Keegan's pick: "Trim the sleeves only"):**
+  - Under a long-sleeved coat, the top's pixels left or right of the coat are taken away in the coat's rows below its shoulders, so sleeves never poke past the coat's own.
+  - A hood at the back of the neck and a hem below a short jacket stay.
+  - A vest or a short-sleeved coat trims nothing.
+- **C 4, overalls: Fail, fixed.** Overalls now draw over the top, so the bib and straps show over a tee, a shirt, a sweater or a hoodie. A coat still goes over them. The overall dress has its own tee, so it can't be worn with a top.
+- **C 5, scarf and bag:** both now draw over the coat and under hair that falls in front. The stack order is body, …, coat, head, face, scarf, bag, hair, beard, hat.
+- **C 6, a dress with a top or bottom:** Pass. `SS.wear` never leaves both on; the new check confirms it for every piece.
+- **C 7, the grey underlayer:** Pass for Sarah. **Fail for Keegan, fixed:** with no top he drew in code (his body has no under-top picture). He's now bare-chested in pictures.
+- **C 8, shoes under long bottoms and dresses:** Pass. Boots, heels and sneakers show below the wide-leg trousers, the maxi dress and the midi skirt.
+
+### D. Hair and hats
+
+- **D 1, code hair strokes over hats at the side: Fail, fixed.** The code face overlay only blocked rectangles. The side strands and the pinned bun's hook draw as strokes, so they leaked through. The overlay's canvas now ignores strokes and fills outside the face's own features.
+- **D 2, hair poking through hats: Fail, fixed.**
+  - No hat in the art list had `hideHairAbove` rows, so the hair drew whole. I measured them from the pictures instead, as spec 012 allows.
+  - In each column a hat covers, hair above the hat's lowest drawn row is hidden. Beside the hat, the nearest edge column's row is used.
+  - No bun, curl or ponytail pokes up through a crown now, and long hair still hangs below the brim.
+  - A ponytail or the messy updo's loose ends still show below a cap at the back, like real hair under a cap.
+- **D 3:** contact sheets of Sarah's six hairstyles × the beanie, pink cap and green cord cap, and Keegan's buzz and crop × the black cap, beanie and Santa hat, at four faces: all in pictures. The new check covers every hairstyle × every hat × front, side and back.
+- **D 4, the held sage bucket hat (Keegan's pick: "Keep it hidden"):** its card is off every tab while pictures are on. A save already wearing it keeps it (in code).
+- **D 5, hair colors:** not separately re-run this pass. No hair-color code changed.
+- **Found, for Keegan:** the black cap's brim draws bright green on both of them. The cap's first swatch gives the brim a green, and the picture's light shading makes it look neon. This was already there before this pass; I left the swatch as it is.
+
+### E. Every piece
+
+- **E 1, new check:** every piece Sarah and Keegan can wear, every swatch (front) and all four faces (first swatch), Style size and the map, plus both sleep outfits. It fails on any code figure for a switched-on piece, or if the held hat is on a tab.
+- **E 2 to E 6:** covered by E 1 where it's about drawing in pictures. I didn't look at prints, ink colors or code extras one by one this pass.
+
+### F. Made people, kids and the Creator
+
+- **F 1 (Keegan's pick: "Hide them"):** a made person, guest or draft who draws in pictures now sees only the pieces they can wear in pictures, drawn for their body or fitted onto it (`SS.fitCan` in `fit.js`, asked of the art list only, nothing decoded).
+  - What they wear now always shows.
+  - Someone who's in code anyway sees everything.
+  - Kids in pictures no longer see adult pieces.
+- **F 4 (Keegan's pick: "Pictures in all three"):** the Creator's option cards, a made person's Favorites card and the challenge board's client faces now use pictures where the person has them (`SS.lookFigure`). The crop is mapped from the code figure's head box to the picture head's.
+- **F 2, F 3, F 5, F 6:** not separately re-run this pass.
+
+### G. The rest of Style
+
+- **G 1, taps on the picture figure: Fail, fixed.** The tap heights were for the 124 px code figure. A tap now opens the topmost worn piece drawn under the finger (within 2 px), at all four faces and scaled down at 320 × 480. A tap on the face opens glasses, hoops or the clip. The code figure keeps its own heights. The new check scans each face of a full outfit.
+- **G 2 to G 6:** not separately re-run. G 4's guest follows F 1's rule.
+
+### Left
+
+- The four coats with drawn-in tops wait on the people art thread (C 2).
+- Not tried on a real iPhone (A, sizes).
+- D 5, E 2 to E 6, F 2, F 3, F 5, F 6 and G 2 to G 6 weren't separately re-run.
+
 ## Dec 9, 2026: Painting an outfit no longer turns her back into code art (Keegan's bug)
 
 - **The bug:** on the Style screen, painting or patterning a part of an outfit that its PixelLab picture doesn't draw as its own area turned that person's whole figure back into code art. Parts like that include sleeves, a collar, a hood, a brim, straps, a hem, buttons or a sole. This was on purpose (Dec 7, Job 1), so the color would still show, but it read as broken. 65 of the 110 clothes with pictures have at least one part like that.
