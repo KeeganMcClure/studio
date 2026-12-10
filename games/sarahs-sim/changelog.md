@@ -256,7 +256,7 @@ Tested in desktop Chromium at 430 × 932 (ratio 3), 375 × 667 and 320 × 480, b
 - In the code-art run two older checks failed at first, both because of the checks themselves:
   - Job 8 (Dec 7) tap areas counted buttons hidden under a screen's cover;
   - the December lawn test caught a code-drawn potted plant that shares the lawn tufts' green.
-  I fixed both checks and re-ran those blocks green in both art modes. I didn't re-run the whole suite end to end after those last check-only fixes.
+  I fixed both checks. Then I re-ran the whole of `check.js` end to end in both art modes: all pass.
 
 ### Changes from the spec
 
