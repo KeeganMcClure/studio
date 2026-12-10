@@ -10,7 +10,7 @@ Run on desktop Chromium at 430 × 932 with the checks' eager decoding off for se
 
 - **Cause:** pictures decode the first time they're asked for (the Dec 7 memory fix), and until every layer had decoded the person drew as the 52 × 124 code figure.
 - **Measured on the old build** (eager decoding off, code frames out of 30): open Style 9, spin to the side 11, to the back 12, switch to Keegan 12, the moon 5.
-- **On the new build: 0 at every step.** The JS heap after those steps went from 35 MB to 28 MB. The art caches keep their Job 2 limits.
+- **On the new build: 0 at every step.** The JS heap after those steps went from 35 MB to 28 MB. The art check's memory walk peaks at 18.1 million pixels in the caches (about 69 MB), against 18.0 before the change, inside the Job 2 limits.
 - **Fix, part 1: "not decoded yet" is now told apart from "no picture"** (`StudioArt.state` in `engine/art.js`: 1 ready, 0 still decoding, -1 none).
   - While a look's layers decode, the person keeps showing the last picture figure drawn for them at that view.
   - On the very first open with nothing decoded yet, the mirror stays empty for a moment.
