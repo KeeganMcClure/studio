@@ -4871,9 +4871,9 @@ var SS = window.SS = window.SS || {};
 
   // the Paths tab's cards: ground to paint, then the path and patio pieces
   SS.yardGroundCards = function () { return GROUND.map(function (g) { return { ground: g[0], name: g[1], col: g[2] }; }); };
-  SS.drawGroundCard = function (G, it, sx, sy) {
-    var c = G.c, on = G.brush === it.ground;
-    R(c, sx, sy, 55, 27, on ? '#fde3ea' : P.cell); R(c, sx, sy + 26, 55, 1, P.trayEdge);
+  SS.drawGroundCard = function (G, it, sx, sy, ch) {
+    var c = G.c, on = G.brush === it.ground; ch = ch || 27;
+    R(c, sx, sy, 55, ch, on ? '#fde3ea' : P.cell); R(c, sx, sy + ch - 1, 55, 1, P.trayEdge); sy += Math.round((ch - 27) / 2);   // a roomier card: the same, in its middle (Dec 10 Job 8)
     // a small diamond of the ground
     var cx = sx + 14, cy = sy + 12, Pf = function (a, b) { return [cx + (a - b) * 10, cy + (a + b - 1) * 5]; };
     var poly = function (cc, pts, col) { cc.fillStyle = col; cc.beginPath(); pts.forEach(function (p, i) { if (i) cc.lineTo(p[0], p[1]); else cc.moveTo(p[0], p[1]); }); cc.closePath(); cc.fill(); };
@@ -12825,7 +12825,14 @@ var SS = window.SS = window.SS || {};
   function hit(G, x, y, w, h, fn, o) { var e = { x: x, y: y, w: w, h: h, fn: fn }; if (o) for (var k in o) e[k] = o[k]; G.hits.push(e); return e; }
   SS.hit = hit;
   function trayBase(W, y, h) { R(0, y - 2, W, 2, 'rgba(59,36,48,.25)'); R(0, y, W, h, P.tray); R(0, y, W, 1, '#fffaf3'); }
-  SS.TRAY_H = { closed: 22, catalog: 110, piece: 88, paint: 128 };
+  SS.TRAY_H = { closed: 22, piece: 88, paint: 128 };
+  // Roomier cards (spec 001 part C; mockups/tray-cards-v1; Dec 10 Job 8): where three rows fit and the room keeps about 280 game
+  // px of view (Sarah's phone), the catalog is 175 tall with 3 rows of 4 cards 55 x 39, 12 a page. Shorter screens keep 2 rows, 110
+  SS.ROOMY = false;
+  SS.setRoomy = function (H) { SS.ROOMY = H - 22 - 175 >= 280; };
+  Object.defineProperty(SS.TRAY_H, 'catalog', { get: function () { return SS.ROOMY ? 175 : 110; }, enumerable: true });
+  SS.CARD_H = function () { return SS.ROOMY ? 39 : 27; };
+  SS.catalogPer = function (tab) { var wide = tab === 'yseeds' || tab === 'ypots'; return (wide ? 3 : 4) * (SS.ROOMY ? 3 : 2); };
 
   // ---------- top bar ----------
   SS.drawTopBar = function (G, W) {
@@ -12986,23 +12993,28 @@ var SS = window.SS = window.SS || {};
     c.imageSmoothingEnabled = false;
   }
   // one catalog card (the tray's, and search's results: spec 014, part E): its picture, color dots, tags, and a tap or drag takes it
-  SS.drawCatalogCard = function (G, it, sx, sy, cw, focused) {
-    var c = G.c;
-    R(sx, sy, cw, 27, focused ? P.blush : P.cell); R(sx, sy + 26, cw, 1, P.trayEdge);
-    if (it.ground) { SS.drawGroundCard(G, it, sx, sy); if (focused) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx + 1, sy + 1, 53, 25); c.lineWidth = 1; } hit(G, sx, sy, 55, 27, function () { SS.pickGround(G, it.ground); }); return; }   // ground for the yard (yard.js)
-    if (it.def.plant) { var ptag = !it.away && SS.cardTag(G, it); SS.drawPlantCard(G, it, sx, sy, ptag && ptag.coin ? ptag : null); } else   // a seed packet or a pot (plants.js)
-    drawThumb(c, it.id, sx + 3, sy + 3, 28, 21, it.sw, it.colors, it.pats);
+  // ch: the card's height, 27 or the roomier 39 (Dec 10 Job 8): there the picture box is 49 x 27 on top, and one line under it holds
+  // the price on the left and up to four 5 x 5 color dots on the right, so a picture never covers the price
+  SS.drawCatalogCard = function (G, it, sx, sy, cw, focused, ch) {
+    var c = G.c, H2 = ch || 27, big = H2 >= 39, oy = Math.round((H2 - 27) / 2);
+    R(sx, sy, cw, H2, focused ? P.blush : P.cell); R(sx, sy + H2 - 1, cw, 1, P.trayEdge);
+    if (it.ground) { SS.drawGroundCard(G, it, sx, sy, H2); if (focused) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx + 1, sy + 1, 53, H2 - 2); c.lineWidth = 1; } hit(G, sx, sy, 55, H2, function () { SS.pickGround(G, it.ground); }); return; }   // ground for the yard (yard.js)
+    if (it.def.plant) { var ptag = !it.away && SS.cardTag(G, it); SS.drawPlantCard(G, it, sx, sy + oy, ptag && ptag.coin ? ptag : null); } else   // a seed packet or a pot (plants.js)
+    if (big) drawThumb(c, it.id, sx + Math.round((cw - 49) / 2), sy + 2, 49, 27, it.sw, it.colors, it.pats);
+    else drawThumb(c, it.id, sx + 3, sy + 3, 28, 21, it.sw, it.colors, it.pats);
     if (it.def.reward) SS.rewardRibbon(c, sx + 2, sy + 1);   // a memory book reward (spec 007, part D)
     if (SS.isNew(G, it.id)) { SS.newDot(sx + 48, sy + 2); SS.seeNew(G, it.id); }   // the New things dot
     // small dots for its color choices (bible, Decorating, Catalog tabs); a piece in pictures shows its picture's real colors (Job 8)
-    if (it.def.parts.length) it.def.swatches.slice(0, 4).forEach(function (s, k) { var base = (SS.artPieceDot && SS.artPieceDot(it.def, k)) || s[it.def.parts[0] ? it.def.parts[0][0] : 'x'] || '#c88d5a'; R(sx + 34 + (k % 2) * 9, sy + 5 + Math.floor(k / 2) * 9, 7, 7, '#3b2430'); R(sx + 35 + (k % 2) * 9, sy + 6 + Math.floor(k / 2) * 9, 5, 5, base); });
+    if (big && !it.def.plant && it.def.parts.length) { var nd = Math.min(4, it.def.swatches.length); it.def.swatches.slice(0, 4).forEach(function (s, k) { var base = (SS.artPieceDot && SS.artPieceDot(it.def, k)) || s[it.def.parts[0] ? it.def.parts[0][0] : 'x'] || '#c88d5a', dx = sx + cw - 3 - (nd - k) * 6 + 1; R(dx, sy + 31, 5, 5, '#3b2430'); R(dx + 1, sy + 32, 3, 3, base); }); }
+    else if (it.def.parts.length) it.def.swatches.slice(0, 4).forEach(function (s, k) { var base = (SS.artPieceDot && SS.artPieceDot(it.def, k)) || s[it.def.parts[0] ? it.def.parts[0][0] : 'x'] || '#c88d5a'; R(sx + 34 + (k % 2) * 9, sy + 5 + Math.floor(k / 2) * 9, 7, 7, '#3b2430'); R(sx + 35 + (k % 2) * 9, sy + 6 + Math.floor(k / 2) * 9, 5, 5, base); });
     if (it.season) { R(sx + 1, sy + 1, 38, 7, P.rose); txt(it.season, sx + 20, sy + 2, '#fff', 4, 'center'); }
-    if (it.away) { R(sx, sy, cw, 27, 'rgba(251,238,221,.7)'); R(sx + 1, sy + 9, cw - 2, 9, P.trayEdge); txt('BACK IN', sx + cw / 2, sy + 10, P.ink, 4, 'center'); txt(it.away.replace('BACK IN ', ''), sx + cw / 2, sy + 14, P.ink, 4, 'center'); }
-    if (it.stored && !G.gig) { R(sx + 33, sy + 19, 20, 7, P.sage[1]); txt('×' + it.stored, sx + 43, sy + 20, '#fff', 5, 'center'); }
-    var tag = !it.away && !it.def.plant && SS.cardTag(G, it);   // its price in Life, FREE during a gig (spec 006, part F)
-    if (tag) { var tw2 = SS.tw(tag.text, 4) + (tag.coin ? 8 : 4); R(sx + 2, sy + 19, tw2, 7, tag.bg); if (tag.coin) { R(sx + 3, sy + 20, 5, 5, '#e7bb4f'); R(sx + 4, sy + 21, 3, 3, '#ffd56b'); } txt(tag.text, sx + (tag.coin ? 10 : 4), sy + 21, tag.col, 4); }
-    if (focused) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx + 1, sy + 1, cw - 2, 25); c.lineWidth = 1; }
-    hit(G, sx, sy, cw, 27, function () { G.takeCard(it); }, { card: it });
+    if (it.away) { R(sx, sy, cw, H2, 'rgba(251,238,221,.7)'); R(sx + 1, sy + 9 + oy, cw - 2, 9, P.trayEdge); txt('BACK IN', sx + cw / 2, sy + 10 + oy, P.ink, 4, 'center'); txt(it.away.replace('BACK IN ', ''), sx + cw / 2, sy + 14 + oy, P.ink, 4, 'center'); }
+    var sty = big ? sy + 22 : sy + 19;   // the storage count: under the picture's right corner on a roomier card
+    if (it.stored && !G.gig) { R(sx + 33, sty, 20, 7, P.sage[1]); txt('×' + it.stored, sx + 43, sty + 1, '#fff', 5, 'center'); }
+    var tag = !it.away && !it.def.plant && SS.cardTag(G, it), ty = big ? sy + 31 : sy + 19;   // its price in Life, FREE during a gig (spec 006, part F)
+    if (tag) { var tw2 = SS.tw(tag.text, 4) + (tag.coin ? 8 : 4); R(sx + 2, ty, tw2, 7, tag.bg); if (tag.coin) { R(sx + 3, ty + 1, 5, 5, '#e7bb4f'); R(sx + 4, ty + 2, 3, 3, '#ffd56b'); } txt(tag.text, sx + (tag.coin ? 10 : 4), ty + 2, tag.col, 4); }
+    if (focused) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx + 1, sy + 1, cw - 2, H2 - 2); c.lineWidth = 1; }
+    hit(G, sx, sy, cw, H2, function () { G.takeCard(it); }, { card: it });
   };
   function catalogTray(G, W, H, y) {
     var c = G.c, T = G.tray, found = SS.searchShown(G, T), list = found ? { items: SS.catalogSearch(G, found.q) } : G.catalogList(T.tab);   // a search shows its matches in place of a tab (spec 014, part E3)
@@ -13017,12 +13029,12 @@ var SS = window.SS = window.SS || {};
       if (!on && SS.tabHasNew(G, tab)) SS.newDot(tx + bw - 4, y + 21);
       hit(G, tx - 1, y + 18, tw, 20, function () { T.tab = tab; T.page = 0; T.cur = 0; T.search = null; }, { tip: 'tab:' + tab });   // a tab clears the search
     });
-    var wide = !found && (T.tab === 'yseeds' || T.tab === 'ypots'), per = wide ? 6 : 8, cols = wide ? 3 : 4, cw = wide ? 75 : 55;   // seeds and pots: three wider cards a row (mockups/yard-v1)
+    var wide = !found && (T.tab === 'yseeds' || T.tab === 'ypots'), per = SS.catalogPer(found ? null : T.tab), cols = wide ? 3 : 4, cw = wide ? 75 : 55, ch = SS.CARD_H();   // seeds and pots: three wider cards a row (mockups/yard-v1)
     var pages = Math.max(1, Math.ceil(list.items.length / per));
     if (T.page >= pages) T.page = pages - 1;
     if (found) SS.searchChip(G, 4, y + 38, W - 4 - 30 - (pages > 1 ? 56 : 0), found, list.items.length);
     else {
-      var label = T.tab === 'ours' ? 'OURS: OUR REAL THINGS' : T.tab === 'yseeds' || T.tab === 'ypots' ? SS.TAB_NAMES[T.tab] + ': ' + SS.gardenSeason().toUpperCase() : SS.TAB_NAMES[T.tab] + (T.tab === 'storage' && list.items.slice(T.page * 8, T.page * 8 + 8).some(function (it) { return it.def && it.def.row; }) ? ' · KITCHEN AND BATH' : '');
+      var label = T.tab === 'ours' ? 'OURS: OUR REAL THINGS' : T.tab === 'yseeds' || T.tab === 'ypots' ? SS.TAB_NAMES[T.tab] + ': ' + SS.gardenSeason().toUpperCase() : SS.TAB_NAMES[T.tab] + (T.tab === 'storage' && list.items.slice(T.page * per, T.page * per + per).some(function (it) { return it.def && it.def.row; }) ? ' · KITCHEN AND BATH' : '');
       txt(label, 6, y + 42, P.ink, 6);
     }
     if (pages > 1) {
@@ -13034,7 +13046,7 @@ var SS = window.SS = window.SS || {};
     SS.searchButton(G, W - 27, y + 37);
     list.items.slice(T.page * per, T.page * per + per).forEach(function (it, j) {
       var col = j % cols, row = Math.floor(j / cols), idx = T.page * per + j;
-      SS.drawCatalogCard(G, it, 5 + col * (cw + 3), y + 51 + row * 29, cw, G.focus === 'cards' && T.cur === idx);
+      SS.drawCatalogCard(G, it, 5 + col * (cw + 3), y + 51 + row * (ch + 2), cw, G.focus === 'cards' && T.cur === idx, ch);
     });
     if (!list.items.length && found) vt('Nothing matches. Try another word.', 8, y + 56, P.soft, 12);
     else if (!list.items.length) vt(T.tab === 'stored' ? 'Nothing put away yet. Put away sends pieces here.' : 'Nothing here yet.', 8, y + 56, P.soft, 12);
@@ -20673,7 +20685,7 @@ var SS = window.SS = window.SS || {};
     var f = StudioMove.fit(screenEl, cv, MAX_H); if (!f) return;
     var dpr = window.devicePixelRatio || 1, cw = SS.fitScale(f.boxW, dpr), k = cw / W0;
     var h = Math.max(130, Math.min(MAX_H, Math.floor(f.boxH / k + 1e-6))); if (h !== cv.height) cv.height = h;   // as tall as fits at this scale (StudioMove's floor of 130)
-    G.H = cv.height;
+    G.H = cv.height; SS.setRoomy(G.H);
     var px = function (v) { return Math.round(v * dpr) / dpr; };   // edges on whole phone pixels
     cv.style.width = px(cw) + 'px'; cv.style.height = px(G.H * k) + 'px';
     cv.style.left = px(Math.max(0, (f.boxW - cw) / 2)) + 'px';
@@ -21387,7 +21399,7 @@ var SS = window.SS = window.SS || {};
       var T = G.tray, list = G.catalogList(T.tab).items;
       if (k === 'left') T.cur = Math.max(0, T.cur - 1); if (k === 'right') T.cur = Math.min(list.length - 1, T.cur + 1);
       if (k === 'up' || k === 'down') { var TB = SS.catalogTabs(G), ti = TB.indexOf(T.tab); T.tab = TB[(ti + (k === 'down' ? 1 : TB.length - 1)) % TB.length]; T.cur = 0; }
-      T.page = Math.floor(T.cur / (T.tab === 'yseeds' || T.tab === 'ypots' ? 6 : 8));
+      T.page = Math.floor(T.cur / SS.catalogPer(T.tab));
       if (k === 'a' && list[T.cur]) { G.focus = null; G.takeCard(list[T.cur]); }
       if (k === 'b') G.focus = null;
       return;

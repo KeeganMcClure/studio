@@ -4357,7 +4357,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       ['setFloor', 'cycleWalls', 'turnHome', 'doUndo', 'doRedo', 'enterYard', 'openMenu'].forEach(k => need(k, q => q.x >= 200 && q.fn && q.fn.toString().indexOf(k) >= 0, 28, k === 'setFloor' ? 14 : 18));
       const col = G.hits.filter(q => q.x >= 200 && q.w === 30);
       col.forEach((a, i) => col.slice(i + 1).forEach(b => { if (a.y < b.y + b.h && b.y < a.y + a.h) out.push('two right-side buttons\' tap areas overlap'); }));
-      G.toggleTray(); G.tray.tab = 'seating'; await frame();
+      G.toggleTray(); G.tray.tab = SS.catalogTabs(G).find(t => G.catalogList(t).items.length > SS.catalogPer(t)); await frame();
       need('the search button', q => q.tip === 'search', 24, 14);
       need('the page arrow ‹', q => q.fn && /T\.page--/.test(q.fn.toString()), 24, 14);
       need('the page arrow ›', q => q.fn && /T\.page\+\+/.test(q.fn.toString()), 24, 14);
@@ -4493,6 +4493,52 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     }, w === 430);
     r.forEach(o => bad.push(o)); errors.forEach(e => bad.push(e));
     report(`${w} x ${h}: the Style person ${w === 430 ? 'twice as big' : 'at 1x'} (Dec 10 Job 7): Sarah and Keegan at all four turns clear the name chip and the tray, a tap on the top opens its colors`, bad);
+    await s.ctx.close();
+  }
+
+  // ---------- 6bb. roomier tray cards (spec 001 part C, Roomier cards; mockups/tray-cards-v1; Dec 10 Job 8) ----------
+  for (const [w, h] of [[430, 932], [375, 667], [320, 480]]) {
+    const bad = [];
+    const s = await fresh({ w, h }); const { page, errors } = s;
+    const r = await page.evaluate(async (tall) => {
+      const G = SSG, out = [], frame = () => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      G.menu = null; G.openMode('life'); G.knock = null; G.menu = null; G.toastT = null; SS.setClock(15, 0); if (!G.tray.open) G.toggleTray();
+      if (SS.TRAY_H.catalog !== (tall ? 175 : 110)) out.push('the catalog tray is ' + SS.TRAY_H.catalog + ' tall');
+      if (tall && G.H - 22 - SS.TRAY_H.catalog < 280) out.push('the roomier tray leaves the room under 280 px');
+      for (const tab of SS.catalogTabs(G)) {
+        G.tray.tab = tab; G.tray.page = 0; G.tray.search = null; await frame();
+        const items = G.catalogList(tab).items, cards = G.hits.filter(q => q.card), per = SS.catalogPer(tab);
+        if (cards.length !== Math.min(per, items.length)) out.push(`${tab}: ${cards.length} cards on page 1, not ${Math.min(per, items.length)}`);
+        if (per !== (tab === 'yseeds' || tab === 'ypots' ? 3 : 4) * (tall ? 3 : 2)) out.push(tab + ': ' + per + ' a page');
+        cards.forEach(q => { if (q.y + q.h > G.H || q.x + q.w > 240 || q.h !== (tall ? 39 : 27)) out.push(`${tab}: a card is cut off or ${q.h} tall`); });
+      }
+      // seating at 430 x 932: 12 cards a page (or all there are), the price on its own line under the picture
+      G.tray.tab = 'seating'; await frame();
+      const c = G.c, R0 = c.fillRect, drawn = []; c.fillRect = function (x, y, ww, hh) { drawn.push([x, y, ww, hh, String(c.fillStyle)]); return R0.apply(this, arguments); };
+      const D0 = c.drawImage, pics = []; c.drawImage = function (img, x, y, ww, hh) { if (arguments.length === 5) pics.push([x, y, ww, hh]); return D0.apply(this, arguments); };
+      await frame(); c.fillRect = R0; c.drawImage = D0;
+      const cards = G.hits.filter(q => q.card);
+      cards.forEach(q => { const coin = drawn.find(d => d[4] === '#e7bb4f' && d[0] >= q.x && d[0] < q.x + q.w && d[1] >= q.y && d[1] < q.y + q.h); const pic = pics.find(p => p[0] >= q.x && p[0] < q.x + q.w && p[1] >= q.y && p[1] < q.y + q.h);
+        if (tall && coin && pic && coin[1] < pic[1] + pic[3]) out.push(q.card.id + ': the price sits under its picture'); if (!coin) out.push(q.card.id + ': no price in Life'); });
+      return out;
+    }, w === 430);
+    r.forEach(o => bad.push(o));
+    // drag a card from the last row into the room
+    await page.evaluate(() => { SSG.deselect(); SSG.tray.open = true; SSG.tray.tab = 'seating'; SSG.tray.page = 0; SSG.hold = null; SSG.save.coins = 99999; });
+    await page.waitForTimeout(150);
+    const n0 = await page.evaluate(() => SSG.W.pieces.length);
+    const card = await page.evaluate(() => { const cs = SSG.hits.filter(hh => hh.card), lastY = Math.max(...cs.map(q => q.y)), h = cs.find(q => q.y === lastY); return h && [h.x + h.w / 2, h.y + h.h / 2, h.card.id]; });
+    const spot = await page.evaluate(id => { const W = SSG.W, f = SSG.floor; for (let y = W.ay + 1; y < W.ay + W.home.d - 1; y++) for (let x = W.ax + 1; x < W.ax + W.home.w - 1; x++) if (W.check({ id, f, x, y, r: 0 }).ok) { const q = SS.I.p(x + .5, y + .5, f * SS.FH), s = SSG.cam.toView(q[0] + SS.OFF[0], q[1] + SS.OFF[1]); if (s[1] > 30 && s[1] < SSG.H - SS.TRAY_H.catalog - 10 && s[0] > 10 && s[0] < 200) return s; } return null; }, card && card[2]);
+    if (!card || !spot) bad.push('no card in the last row, or no open spot in view');
+    else {
+      const b = await page.locator('#cv').boundingBox(), k = b.width / 240;
+      await page.mouse.move(b.x + card[0] * k, b.y + card[1] * k); await page.mouse.down();
+      for (let i = 1; i <= 12; i++) { await page.mouse.move(b.x + (card[0] + (spot[0] - card[0]) * i / 12) * k, b.y + (card[1] + (spot[1] - card[1]) * i / 12) * k); await page.waitForTimeout(16); }
+      await page.mouse.up(); await page.waitForTimeout(200);
+      if (await page.evaluate(() => SSG.W.pieces.length) !== n0 + 1) bad.push('dragging a card from the last row into the room does not place it');
+    }
+    errors.forEach(e => bad.push(e));
+    report(`${w} x ${h}: tray cards (Dec 10 Job 8): ${w === 430 ? '3 rows, 12 a page, 55 x 39 with the price under the picture' : '2 rows as before'}, nothing cut off, a card from the last row drags into the room`, bad);
     await s.ctx.close();
   }
 

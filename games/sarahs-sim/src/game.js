@@ -31,7 +31,7 @@
     var f = StudioMove.fit(screenEl, cv, MAX_H); if (!f) return;
     var dpr = window.devicePixelRatio || 1, cw = SS.fitScale(f.boxW, dpr), k = cw / W0;
     var h = Math.max(130, Math.min(MAX_H, Math.floor(f.boxH / k + 1e-6))); if (h !== cv.height) cv.height = h;   // as tall as fits at this scale (StudioMove's floor of 130)
-    G.H = cv.height;
+    G.H = cv.height; SS.setRoomy(G.H);
     var px = function (v) { return Math.round(v * dpr) / dpr; };   // edges on whole phone pixels
     cv.style.width = px(cw) + 'px'; cv.style.height = px(G.H * k) + 'px';
     cv.style.left = px(Math.max(0, (f.boxW - cw) / 2)) + 'px';
@@ -745,7 +745,7 @@
       var T = G.tray, list = G.catalogList(T.tab).items;
       if (k === 'left') T.cur = Math.max(0, T.cur - 1); if (k === 'right') T.cur = Math.min(list.length - 1, T.cur + 1);
       if (k === 'up' || k === 'down') { var TB = SS.catalogTabs(G), ti = TB.indexOf(T.tab); T.tab = TB[(ti + (k === 'down' ? 1 : TB.length - 1)) % TB.length]; T.cur = 0; }
-      T.page = Math.floor(T.cur / (T.tab === 'yseeds' || T.tab === 'ypots' ? 6 : 8));
+      T.page = Math.floor(T.cur / SS.catalogPer(T.tab));
       if (k === 'a' && list[T.cur]) { G.focus = null; G.takeCard(list[T.cur]); }
       if (k === 'b') G.focus = null;
       return;
