@@ -10,7 +10,7 @@
 //   A on its card opens the piece tray (style-v1, frame 2): swatches, Paint parts (each part, the 24-color palette, My colors,
 //   a pattern in two colors) and Edit print (frame 3: front and back, 2 lines of 6 letters, the letter color), parts C and D.
 //   Favorites and the camera (part E) come next. The map sprites wear these pieces (part F: SS.mapWear below, drawn in sprites.js).
-//   Life: a piece she doesn't have yet shows its price (50 to 150, bible, Coins and prices); a tap buys it and puts it on.
+//   Life: a piece she doesn't have yet shows its price (50 to 150, bible, Coins and prices); a tap puts it on as a free try-on, paid only on Keep all when she leaves (spec 002 part B, Dec 10).
 (function () {
   var P = SS.P;
   var INK = '#3b2430';

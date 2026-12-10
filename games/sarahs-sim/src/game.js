@@ -27,11 +27,25 @@
     var n = Math.floor(boxW * dpr / W0 + 1e-6), w = n * W0 / dpr;
     return n >= 1 && (boxW - w) / boxW <= .1 ? w : boxW;
   };
+  // Sharp words (spec 014, part F; Dec 10 Job 10): one switch. On, the screen canvas is the phone's real size (the game's size
+  // times K, the whole number of phone pixels per game pixel) and every frame draws through setTransform(K), so words come out
+  // at the phone's full sharpness while pictures, furniture and people still land on whole game pixels, in the same order as
+  // before (a word stays under whatever covers it). Off, the canvas is game size and CSS scales it up, as before.
+  // ?sharp=1 or ?sharp=0 in the address tries it either way (kept on this phone until changed).
+  var SHARP_ON = false;   // the switch (Claude default: off until it's solid on her phone; spec 014 part F, 4)
+  SS.sharp = function () {
+    if (window.SS_SHARP !== undefined) return !!window.SS_SHARP;   // the checks
+    var q = /[?&]sharp=([01])/.exec(location.search || ''); try { if (q) localStorage.setItem('ss-sharp', q[1]); var v = localStorage.getItem('ss-sharp'); if (v === '1' || v === '0') return v === '1'; } catch (e) {}
+    return SHARP_ON;
+  };
+  G.K = 1;
   function fit() {
     var f = StudioMove.fit(screenEl, cv, MAX_H); if (!f) return;
     var dpr = window.devicePixelRatio || 1, cw = SS.fitScale(f.boxW, dpr), k = cw / W0;
-    var h = Math.max(130, Math.min(MAX_H, Math.floor(f.boxH / k + 1e-6))); if (h !== cv.height) cv.height = h;   // as tall as fits at this scale (StudioMove's floor of 130)
-    G.H = cv.height; SS.setRoomy(G.H);
+    var h = Math.max(130, Math.min(MAX_H, Math.floor(f.boxH / k + 1e-6)));   // as tall as fits at this scale (StudioMove's floor of 130)
+    var K = SS.sharp() ? Math.max(1, Math.round(cw * dpr / W0)) : 1;
+    if (cv.width !== W0 * K || cv.height !== h * K) { cv.width = W0 * K; cv.height = h * K; }
+    G.H = h; G.K = K; SS.setRoomy(G.H);
     var px = function (v) { return Math.round(v * dpr) / dpr; };   // edges on whole phone pixels
     cv.style.width = px(cw) + 'px'; cv.style.height = px(G.H * k) + 'px';
     cv.style.left = px(Math.max(0, (f.boxW - cw) / 2)) + 'px';
@@ -39,6 +53,50 @@
     c.imageSmoothingEnabled = false;
   }
   window.addEventListener('resize', fit);
+  // with sharp words on, a picture or block drawn at a part of a game pixel snaps to the whole game pixel, as it did on the game
+  // size canvas, so pictures stay whole game pixels (spec 014 part F, 2). Only on the screen canvas; words are left alone.
+  (function () {
+    var DI = c.drawImage, FR = c.fillRect;
+    function snap(v, K) { return Math.round(v / K) * K; }
+    // a picture drawn at a scale that isn't whole game pixels, or from part of a picture pixel (a thumbnail on a card, a pinch
+    // mid-way, the room under a camera between pixels) is first drawn at game
+    // size on a scratch canvas, then blown up K times, so it looks exactly as it did on the game-size canvas
+    var SCR = document.createElement('canvas'), sc = SCR.getContext('2d');
+    c.drawImage = function (im) {
+      var K = G.K, n = arguments.length; if (K === 1 || (n !== 3 && n !== 5 && n !== 9)) return DI.apply(this, arguments);
+      var T = this.getTransform(); if (T.b || T.c || !T.a || !T.d) return DI.apply(this, arguments);
+      var a = arguments, iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
+      var sx = n === 9 ? a[1] : 0, sy = n === 9 ? a[2] : 0, sw = n === 9 ? a[3] : iw, sh = n === 9 ? a[4] : ih;
+      var dx = n === 9 ? a[5] : a[1], dy = n === 9 ? a[6] : a[2], dw = n === 9 ? a[7] : n === 5 ? a[3] : iw, dh = n === 9 ? a[8] : n === 5 ? a[4] : ih;
+      if (!sw || !sh || !dw || !dh) return;
+      var X0 = snap(T.a * dx + T.e, K), Y0 = snap(T.d * dy + T.f, K), X1 = snap(T.a * (dx + dw) + T.e, K), Y1 = snap(T.d * (dy + dh) + T.f, K);
+      if (X0 === X1 || Y0 === Y1) return;
+      var ux = (X0 - T.e) / T.a, uy = (Y0 - T.f) / T.d, uw = (X1 - X0) / T.a, uh = (Y1 - Y0) / T.d;
+      var kx = Math.abs(X1 - X0) / K / Math.abs(sw), ky = Math.abs(Y1 - Y0) / K / Math.abs(sh);   // game pixels per picture pixel
+      if (Math.abs(kx - Math.round(kx)) < 1e-6 && Math.abs(ky - Math.round(ky)) < 1e-6 && kx >= 1 && ky >= 1 && sx === Math.round(sx) && sy === Math.round(sy)) return DI.call(this, im, sx, sy, sw, sh, ux, uy, uw, uh);
+      var gw = Math.abs(X1 - X0) / K, gh = Math.abs(Y1 - Y0) / K;
+      if (SCR.width < gw || SCR.height < gh) { SCR.width = Math.max(SCR.width, gw); SCR.height = Math.max(SCR.height, gh); }
+      sc.setTransform(1, 0, 0, 1, 0, 0); sc.globalAlpha = 1; sc.globalCompositeOperation = 'source-over'; sc.imageSmoothingEnabled = this.imageSmoothingEnabled; sc.imageSmoothingQuality = this.imageSmoothingQuality;
+      sc.clearRect(0, 0, gw, gh); DI.call(sc, im, sx, sy, sw, sh, 0, 0, gw, gh);
+      return DI.call(this, SCR, 0, 0, gw, gh, ux, uy, uw, uh);
+    };
+    c.fillRect = function (x, y, w, h) {
+      var K = G.K; if (K === 1) return FR.call(this, x, y, w, h);
+      var T = this.getTransform(); if (T.b || T.c || !T.a || !T.d) return FR.call(this, x, y, w, h);
+      var X0 = snap(T.a * x + T.e, K), X1 = snap(T.a * (x + w) + T.e, K), Y0 = snap(T.d * y + T.f, K), Y1 = snap(T.d * (y + h) + T.f, K);
+      if (X0 === X1 && Math.abs(T.a * w) >= K / 2) X1 = X0 + (w * T.a > 0 ? K : -K);   // a thin line keeps one game pixel
+      if (Y0 === Y1 && Math.abs(T.d * h) >= K / 2) Y1 = Y0 + (h * T.d > 0 ? K : -K);
+      if (X0 === X1 || Y0 === Y1) return;
+      return FR.call(this, (X0 - T.e) / T.a, (Y0 - T.f) / T.d, (X1 - X0) / T.a, (Y1 - Y0) / T.d);
+    };
+  })();
+  // the screen read back at game size, one sample from the middle of each game pixel (for the checks, with or without sharp words)
+  SS.screenPx = function (x, y, w, h) {
+    var K = G.K; if (K === 1) return c.getImageData(x, y, w, h);
+    var big = c.getImageData(x * K, y * K, w * K, h * K).data, out = new ImageData(w, h), d = out.data, o = Math.floor(K / 2);
+    for (var j = 0; j < h; j++) for (var i = 0; i < w; i++) { var s0 = ((j * K + o) * w * K + i * K + o) * 4, t0 = (j * w + i) * 4; d[t0] = big[s0]; d[t0 + 1] = big[s0 + 1]; d[t0 + 2] = big[s0 + 2]; d[t0 + 3] = big[s0 + 3]; }
+    return out;
+  };
   // and whenever the screen's own box changes size (bug round J, Dec 8): on a notched iPhone the safe area can settle after the
   // first fit, with no resize event, which left the bottom of the game (the tray, the HOME bar, a card's buttons) under the edge
   var lastBox = '';
@@ -163,7 +221,7 @@
   G.turnHome = function () {
     if (!G.W || G.screen !== 'home') return;
     var Z = G.floor * FH, v = I.tile(G.cam.x - SS.OFF[0], G.cam.y - SS.OFF[1], Z), w = SS.vinv(v[0], v[1]);
-    var snap = document.createElement('canvas'); snap.width = W0; snap.height = G.H; snap.getContext('2d').drawImage(cv, 0, 0, cv.width, cv.height, 0, 0, W0, G.H);
+    var snap = document.createElement('canvas'); snap.width = W0; snap.height = G.H; var sx2 = snap.getContext('2d'); sx2.imageSmoothingEnabled = false; sx2.drawImage(cv, 0, 0, cv.width, cv.height, 0, 0, W0, G.H);
     SS.view.k = (SS.view.k + 1) % 4; if (G.yard) { /* the yard's own turn; the home's comes back on leaving */ } else if (G.away) SS.homeRec(G.save, G.save.home, true).view = SS.view.k; else G.save.view = SS.view.k;
     var v2 = SS.vxy(w[0], w[1]), q = I.p(v2[0], v2[1], Z);
     G.cam.x = q[0] + SS.OFF[0]; G.cam.y = q[1] + SS.OFF[1]; clampCam();
@@ -485,9 +543,11 @@
     var ex = null, i, h;
     for (i = G.hits.length - 1; i >= 0; i--) { h = G.hits[i]; if (p.x >= h.x && p.x < h.x + h.w && p.y >= h.y && p.y < h.y + h.h) { ex = h; break; } }
     if (ex && !ex.block && ex.w * ex.h < W0 * G.H / 4) return ex;
+    // never past a card's cover (a hit with block) under the tap: a near miss by a card's button can't reach what's under the card
+    var lim = -1; for (i = G.hits.length - 1; i >= 0; i--) { h = G.hits[i]; if (h.block && p.x >= h.x && p.x < h.x + h.w && p.y >= h.y && p.y < h.y + h.h) { lim = i; break; } }
     var m = 24, best = null, bd = 1e9;
-    for (i = G.hits.length - 1; i >= 0; i--) {
-      h = G.hits[i]; if (h.block || (h.w >= m && h.h >= m)) continue;
+    for (i = G.hits.length - 1; i > lim; i--) {
+      h = G.hits[i]; if (h.block || h.w * h.h >= W0 * G.H / 4) continue;   // a button already 24 wide and tall gets no padding, but a tap inside it still finds it under a screen-wide catcher
       var px = Math.max(0, (m - h.w) / 2), py = Math.max(0, (m - h.h) / 2);
       if (p.x < h.x - px || p.x >= h.x + h.w + px || p.y < h.y - py || p.y >= h.y + h.h + py) continue;
       var dx = Math.max(h.x - p.x, 0, p.x - (h.x + h.w)), dy = Math.max(h.y - p.y, 0, p.y - (h.y + h.h)), dd = dx * dx + dy * dy;
@@ -679,7 +739,7 @@
       SS.cookPointer(G, ev === 'pointerdown' ? 'down' : ev === 'pointermove' ? 'move' : 'up', p);
     });
   });
-  StudioGesture.attach(cv, { down: onDown, tap: onTap, dragStart: onDragStart, drag: onDrag, dragEnd: onDragEnd, cancel: onCancel, pinch: onPinch, pinchEnd: snapZoom });
+  StudioGesture.attach(cv, { space: function () { return { w: W0, h: G.H }; }, down: onDown, tap: onTap, dragStart: onDragStart, drag: onDrag, dragEnd: onDragEnd, cancel: onCancel, pinch: onPinch, pinchEnd: snapZoom });
 
   // ---------- input: buttons ----------
   function press(k) {
@@ -984,7 +1044,7 @@
       lastDraw = now;
       var t = G.t = Math.floor(now / 250);
       G.hits = []; G.tipAvoid = [];
-      SS.use(c); c.setTransform(1, 0, 0, 1, 0, 0); c.imageSmoothingEnabled = false;
+      SS.use(c); c.setTransform(G.K, 0, 0, G.K, 0, 0); c.imageSmoothingEnabled = false;
       var H = G.H;
       if (G.screen === 'gift') {
         var k = G.giftAnim ? Math.min(1, (now - G.giftAnim) / 1100) : 0;

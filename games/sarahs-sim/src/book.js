@@ -63,6 +63,100 @@
   SS.MOMENT_WAITS = {};
   SS.momentsIn = function (k) { return M.filter(function (m) { return m.ch === k && !SS.MOMENT_WAITS[m.id]; }); };
 
+  // ---------- NEXT TO FIND (spec 007 part B, Keegan Dec 10; mockups/book-hint-v1): a chapter shows only the moments she has
+  // found, then one card with a gentle hint for a moment not found yet. Claude default: the Developer drafted these hints from
+  // each moment's trigger, for Keegan to read on the phone. Notes stay a surprise, so the note moments never get a hint.
+  var HINT = {
+    'louie-nap': 'Louie loves a new piece. Try one where he naps.', 'louie-tub': 'Louie likes to keep watch over a long soak.',
+    'louie-chats': 'Louie has a lot to say. Maybe he wants a snack.', 'ralph-toys': 'Ralph has a soft spot for his toys.',
+    'ralph-cook': 'Ralph never misses dinner being made.', 'ralph-steal': 'Ralph has his eye on Louie\'s warm spot.',
+    'ralph-vacuum': 'Ralph has opinions about cleaning day.', 'wand': 'Ralph would love a game. Something with feathers?',
+    'ralph-bow': 'Ralph would look so dapper dressed up.', 'cats-asleep': 'Now and then both cats nap at the same time.',
+    'seed': 'Every garden starts small. Plant something.', 'sprout': 'A seed needs water and a little time.',
+    'bloom': 'Flowers take a while. Keep them watered.', 'harvest': 'Something you grow will be ready to pick.',
+    'bed-full': 'Fill every spot in one garden bed.', 'houseplant': 'Houseplants grow best somewhere warm inside.',
+    'greenhouse': 'A glass house for the plants would be lovely.', 'snow-beds': 'Leave a garden bed out under winter skies.',
+    'pumpkin': 'Something orange grows well in the fall.', 'four-seasons': 'Grow something in every season of the year.',
+    'cook-first': 'Make dinner together sometime.', 'dish-burritos': 'Something warm, wrapped up with beans.',
+    'dish-spaghetti': 'A red-sauce classic, twirled on a fork.', 'dish-eggs': 'An easy breakfast, sunny side up.',
+    'dish-beef': 'Something green and something seared.', 'dish-nachos': 'A cheesy plate to share.',
+    'dish-sandwiches': 'Breakfast you can hold in one hand.', 'dish-subs': 'A big sandwich, saucy and warm.',
+    'dish-ravioli': 'Little pasta pillows for dinner.', 'dish-tacos': 'A spicy start to the morning.',
+    'dish-shawarma-alfredo': 'A creamy pasta with a spiced twist.', 'dish-fried-chicken-sandwiches': 'Something crispy on a bun.',
+    'dish-elote': 'Street corn, served in a cup.', 'dish-pot-pie': 'Comfort food under a golden crust.',
+    'dish-chili-cornbread': 'A warm pot of something, with bread on the side.', 'dish-lasagna-soup': 'A favorite pasta, made into a soup.',
+    'dish-sloppy-joe-skillet': 'A messy classic, all in one pan.', 'dish-japanese-curry': 'A thick, warming curry over rice.',
+    'dish-marry-me-pasta': 'A pasta so good it comes with a proposal.', 'dish-butter-chicken': 'Something creamy, golden and buttery.',
+    'first-snow': 'Once winter starts, watch the windows.', 'tree-trimmed': 'A Christmas tree looks bare without its trimmings.',
+    'xmas-morning': 'Open the game on Christmas morning.', 'nye': 'Stay up for midnight on New Year\'s Eve.',
+    'valentines': 'Something sweet happens on Feb 14.', 'spring': 'The first warm day comes with spring.',
+    'july4': 'Look outside on the Fourth of July, after dark.', 'halloween': 'On Halloween, you both need costumes.',
+    'thanksgiving': 'Come home for Thanksgiving dinner.', 'bday-sarah': 'Your birthday is Aug 31. Stop by that day!',
+    'bday-keegan': 'Keegan\'s birthday is Mar 17.', 'holiday-year': 'Find every holiday in one year.',
+    'room-finished': 'Finish a room: a rug, a seat, and art on each wall.', 'bought': 'Buy a piece with your coins.',
+    'first-wall': 'Start fresh on an empty lot.', 'new-home': 'Build a whole new home from the ground up.',
+    'favorite': 'Save a look you love, to use again.', 'photo': 'Take a picture of your home.',
+    'outfit': 'Put together a new outfit.', 'orange-rocks': 'A certain orange tee is waiting to be worn.',
+    'rooms-10': 'Keep finishing rooms. Ten is the goal.', 'philly-redone': 'Give every room in Philly a fresh look.',
+    'visitor': 'Someone may knock one day. Let them in!', 'gig': 'A neighbor could use your eye for design.',
+    'visit-neighbor': 'Take a walk down the street and say hi.', 'neighbor-redone': 'A friend may ask you to redo their home.',
+    'creator': 'Make a new person of your own.', 'visitor-gift': 'Friends bring gifts once they feel close.',
+    'story': 'Keep seeing one friend. Their story will unfold.', 'three-friends': 'Get close to three friends.',
+    'all-stories': 'Hear every neighbor\'s story.', 'full-house': 'Throw a party and fill the house.',
+    'cuddle': 'Find a cozy seat for two.', 'kiss': 'Show Keegan some love.', 'cozy-night': 'Spend an evening in together.',
+    'wind-down': 'Unwind together at the end of a long day.', 'video-call': 'Your mom would love to hear from you.',
+    'game-night': 'Keegan is always up for a game.', 'slow-morning': 'Some mornings are made for staying in bed.',
+    'anniversary': 'Our anniversary is Jul 10.'
+  };
+  M.forEach(function (m) { m.hint = HINT[m.id] || ''; });
+  SS.NO_HINT = { 'note-first': 1, 'note-tree': 1, 'notes-all': 1 };   // notes stay a surprise (bible, Play, Keegan's notes)
+  // days from today until the next (month, day), 0 on the day itself
+  function daysTo(d, mo, day) { var t = new Date(d.getFullYear(), d.getMonth(), d.getDate()), n = new Date(d.getFullYear(), mo, day); if (n < t) n = new Date(d.getFullYear() + 1, mo, day); return Math.round((n - t) / 864e5); }
+  var SOON = 14;   // Claude default: a dated moment's hint shows from two weeks before its day
+  var DATED = {
+    'first-snow': function (d) { var m = d.getMonth(); return (m === 11 && d.getDate() >= 21) || m < 2 || daysTo(d, 11, 21) <= SOON; },
+    'tree-trimmed': function (d) { return daysTo(d, 11, 25) <= 40 || (d.getMonth() === 0 && d.getDate() <= 6); },
+    'xmas-morning': function (d) { return daysTo(d, 11, 25) <= SOON; },
+    'nye': function (d) { return daysTo(d, 11, 31) <= SOON || (d.getMonth() === 0 && d.getDate() === 1); },
+    'valentines': function (d) { return daysTo(d, 1, 14) <= SOON; },
+    'spring': function (d) { var m = d.getMonth(), day = d.getDate(); return (m === 2 && day >= 20) || m === 3 || m === 4 || (m === 5 && day < 21) || daysTo(d, 2, 20) <= SOON; },
+    'july4': function (d) { return daysTo(d, 6, 4) <= SOON; },
+    'halloween': function (d) { return daysTo(d, 9, 31) <= SOON; },
+    'thanksgiving': function (d) { var y = d.getFullYear(), t = daysTo(d, 10, nthThursday(y, 10, 4)); if (t > 300) t = daysTo(d, 10, nthThursday(y + 1, 10, 4)); return t <= SOON; },
+    'bday-sarah': function (d) { return daysTo(d, 7, 31) <= SOON; },
+    'bday-keegan': function (d) { return daysTo(d, 2, 17) <= SOON; },
+    'anniversary': function (d) { return daysTo(d, 6, 10) <= SOON; },
+    'holiday-year': function () { return ['first-snow', 'xmas-morning', 'nye', 'valentines', 'spring', 'july4', 'halloween', 'thanksgiving', 'bday-sarah', 'bday-keegan'].every(SS.hasMoment); },
+    'snow-beds': function (d) { return (SS.gardenSeason ? SS.gardenSeason(d) : SS.season(d)) === 'winter'; },
+    'pumpkin': function (d) { var s = SS.gardenSeason ? SS.gardenSeason(d) : SS.season(d); return s === 'summer' || s === 'fall'; }
+  };
+  // moments that need a visitor to have come first (visitors knock in Life only)
+  var AFTER_VISIT = { 'visitor-gift': 1, 'story': 1, 'three-friends': 1, 'all-stories': 1, 'neighbor-redone': 1, 'full-house': 1 };
+  SS.momentCanHappen = function (G, id) {
+    if (SS.NO_HINT[id]) return false;
+    if (DATED[id]) return DATED[id](SS.now());
+    if (id === 'visitor') return !!G && G.mode === 'life';
+    if (AFTER_VISIT[id]) { var v = (G && G.save && G.save.visit) || {}; return Object.keys(v).some(function (k) { return v[k] && v[k].last; }); }
+    return true;
+  };
+  // the card for a chapter: null when it's full, else { m: the moment to hint (or null), left: moments still to find }
+  SS.nextToFind = function (G, k) {
+    var b = SS.book(), todo = SS.momentsIn(k).filter(function (m) { return !b.moments[m.id]; });
+    if (!todo.length) return null;
+    var pick = todo.filter(function (m) { return SS.momentCanHappen(G, m.id); })[0] || null;
+    return { m: pick, left: todo.length };
+  };
+  // a chapter's pages, in order: the moments (and extra pages) she has found, in the order she found them, her photos added
+  // to it, then the NEXT TO FIND card
+  function chapterList(G, k) {
+    var b = SS.book(), found = SS.momentsIn(k).concat(extrasOf(k)).filter(function (m) { return b.moments[m.id]; });
+    found.sort(function (p, q) { return b.moments[p.id].date - b.moments[q.id].date; });
+    var list = found.concat(b.photos.filter(function (p) { return p.ch === k; }).map(function (p) { return { photo: p }; }));
+    var nx = SS.nextToFind(G, k); if (nx) list.push({ next: nx });
+    return list;
+  }
+  SS.chapterList = chapterList;
+
   // ---------- the book's save: one for every mode (spec 007, Saves) ----------
   var BOOK = null;
   SS.book = function () {
@@ -273,7 +367,7 @@
     G.hits.push({ x: x, y: y, w: w, h: h, fn: function () { G.pop = null; SS.openBook(G, m.ch, pageOf(m)); } });
   };
   function bookIcon(c, x, y, col) { c.fillStyle = '#c9637a'; c.fillRect(x, y, 11, 13); c.fillStyle = '#fbf3e4'; c.fillRect(x + 2, y + 1, 8, 11); c.fillStyle = col; c.fillRect(x + 4, y + 3, 4, 3); c.fillStyle = '#e46f8b'; c.fillRect(x + 8, y - 1, 2, 5); }
-  function pageOf(m) { var list = SS.momentsIn(m.ch).concat(extrasOf(m.ch)).map(function (q) { return q.id; }); return Math.max(0, Math.floor(list.indexOf(m.id) / 2)); }
+  function pageOf(m) { var list = chapterList(SS.G, m.ch).map(function (q) { return q.id; }); return Math.max(0, Math.floor(list.indexOf(m.id) / 2)); }
 
   // ---------- the book screen (spec 007, part B; mockups/memory-book-v1) ----------
   var P = {
@@ -288,7 +382,7 @@
   SS.bookPages = function (G, tab) {
     if (tab === 'notes') return Math.max(1, Math.ceil(foundNotes().length / 6));
     if (tab === 'photos') return Math.max(1, Math.ceil(SS.book().photos.length / 4));
-    return Math.ceil((SS.momentsIn(tab).length + SS.book().photos.filter(function (p) { return p.ch === tab; }).length) / 2);
+    return Math.max(1, Math.ceil(chapterList(G, tab).length / 2));   // only pages with found moments, plus the card's page
   };
   SS.bookTurn = function (G, d) { var m = G.menu; var n = SS.bookPages(G, m.tab); m.page = Math.max(0, Math.min(n - 1, m.page + d)); };
   SS.bookTab = function (G, d) { var m = G.menu, i = SS.BOOK_TABS.indexOf(m.tab); m.tab = SS.BOOK_TABS[(i + d + SS.BOOK_TABS.length) % SS.BOOK_TABS.length]; m.page = 0; };
@@ -401,15 +495,16 @@
     return step >= 2 ? 'All three are in your catalog' : chp.rewards[step] + ' is yours · next at ' + [6, 10][step];   // spec 007, part D
   }
   function chapterPage(G, W, H, m) {
+    G.nextCardAt = null;
     var chp = SS.chapterOf(m.tab), moms = SS.momentsIn(m.tab), got = SS.chapterCount(m.tab), b = bookFrame(G, W, H, m.tab), x = b.x + 8, w = b.w - 16, book = SS.book();
-    var extras = book.photos.filter(function (p) { return p.ch === m.tab; }).map(function (p) { return { photo: p }; });   // her photos, added after the moments
-    var list = moms.concat(extrasOf(m.tab)).concat(extras), pages = Math.ceil(list.length / 2); m.page = Math.min(m.page, pages - 1);
+    var list = chapterList(G, m.tab), pages = Math.max(1, Math.ceil(list.length / 2)); m.page = Math.max(0, Math.min(m.page, pages - 1));
     txt(chp.name, x, b.y + 8, P.ink, 8); txt(got + ' OF ' + moms.length, b.x + b.w - 8, b.y + 9, P.soft, 6, 'right');
     var top = b.y + 22;
     if (m.page === 0) { ribbon(G, x, top, w - 6, chp, got); vt(rewardLine(G, chp, got), x + 2, top + 32, P.roseSh, 10); SS.tipAvoid(G, 'ribbon', x - 2, top - 2, w - 2, 46); top += 48; }
     var bottom = b.y + b.h - 24, slot = Math.floor((bottom - top) / 2);
     [0, 1].forEach(function (i) {
       var mo = list[m.page * 2 + i]; if (!mo) return;
+      if (mo.next) { nextCard(G, x, top + i * slot + 6, w, slot - 10, chp, mo.next); return; }
       var e = mo.photo ? null : book.moments[mo.id], sy = top + i * slot, sh = Math.max(30, slot - 34), sw = Math.min(w - 20, Math.round(sh * 1.55));
       var sx = x + Math.round((w - sw) / 2) - 2;
       if (mo.photo) { // a photo she added: an extra page, not counted toward the chapter
@@ -427,6 +522,29 @@
       }
     });
     pageFoot(G, b, m.page + 1, pages);
+  }
+  // the NEXT TO FIND card (mockups/book-hint-v1): dotted paper, a small heart, the title, a gentle hint, a thin rule, and how
+  // many moments are left in the chapter
+  var NOUN = { cats: 'cat', garden: 'garden', kitchen: 'kitchen', holidays: 'holiday', home: 'home', friends: 'friends', us: 'two of us' };
+  function wrapHand(s, maxW) {
+    c.font = '12px "VT323", monospace'; var rows = [], cur = '';
+    var sent = s.match(/[^.?!]+[.?!]+/g);   // one sentence a line when each fits, as in the mockup
+    if (sent && sent.join('').length === s.length && sent.length <= 3 && sent.every(function (t) { return c.measureText(t.trim()).width <= maxW; })) return sent.map(function (t) { return t.trim(); });
+    s.split(' ').forEach(function (w) { var t2 = cur ? cur + ' ' + w : w; if (c.measureText(t2).width > maxW && cur) { rows.push(cur); cur = w; } else cur = t2; });
+    if (cur) rows.push(cur); return rows;
+  }
+  function nextCard(G, x, y, w, room, chp, nx) {
+    var cw = Math.min(w - 16, 168), cx = x + Math.round((w - cw) / 2) - 2;
+    var hint = nx.m ? nx.m.hint : 'More moments are on their way. Keep living your days.', rows = wrapHand(hint, cw - 20).slice(0, 3);
+    var ch = Math.min(room, 46 + rows.length * 12);
+    R(cx + 2, y + 3, cw, ch, 'rgba(90,60,40,.14)'); R(cx, y, cw, ch, P.paper);
+    c.strokeStyle = '#e2cdb0'; c.lineWidth = 1; c.setLineDash([3, 2]); c.strokeRect(cx + 3.5, y + 3.5, cw - 7, ch - 7); c.setLineDash([]);
+    heart(cx + 10, y + 10, P.rose); txt('NEXT TO FIND', cx + 21, y + 10, P.ink, 6);
+    rows.forEach(function (r, i) { hand(c, r, cx + 10, y + 32 + i * 12, 12, P.hand); });
+    var ry = y + ch - 19; R(cx + 10, ry, cw - 20, 1, P.pageLine);
+    var n = nx.left, noun = NOUN[chp.k] || chp.name.toLowerCase();
+    hand(c, n + ' more ' + noun + ' moment' + (n === 1 ? '' : 's') + ' to find', cx + 10, ry + 11, 11, P.handSoft, 'left', cw - 20);
+    G.nextCardAt = { x: cx, y: y, w: cw, h: ch, rows: rows, id: nx.m ? nx.m.id : null, left: n };
   }
   function folded(x, y, w, h, n, k) {
     if (!n) { c.strokeStyle = '#d9c4a6'; c.setLineDash([3, 3]); c.strokeRect(x + .5, y + .5, w - 1, h - 1); c.setLineDash([]); txt('?', x + w / 2, y + h / 2 - 9, '#d9c4a6', 8, 'center'); vt('still hidden', x + w / 2, y + h / 2 + 3, '#c9b49a', 10, 'center'); return; }

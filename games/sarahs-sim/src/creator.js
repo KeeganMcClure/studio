@@ -347,7 +347,8 @@
   };
   SS.drawMoveIn = function (G, W, H) {
     var m = G.menu, R = SS.R, txt = SS.txt, hit = SS.hit, homes = SS.moveInHomes(G).concat([{ id: null, name: 'No home yet' }]), rec = SS.madePeople(G).filter(function (q) { return q.id === m.who; })[0];
-    R(0, 0, W, H, 'rgba(34,18,28,.62)'); hit(G, 0, 0, W, H, function () {}, { block: true });
+    // a tap outside the card does what B does: no home yet (Dec 10: the only tap way out was reaching past the card to the menu)
+    R(0, 0, W, H, 'rgba(34,18,28,.62)'); hit(G, 0, 0, W, H, function () { SS.moveIn(G, m.who, null); }, { block: true });
     var w = 200, rh = 18, h = 40 + homes.length * rh + 6, x = (W - w) / 2, y = Math.max(8, Math.round((H - h) / 2));
     SS.frame(x, y, w, h); SS.header(x, y, w, 'WHERE DO THEY LIVE?', rec ? rec.name : '');
     SS.vt(homes.length > 1 ? 'Pick a home you’ve built.' : 'Build a home first, then move them in.', x + 8, y + 20, P.soft, 11);

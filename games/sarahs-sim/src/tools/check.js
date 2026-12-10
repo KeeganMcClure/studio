@@ -44,6 +44,7 @@ const SIZES = [[320, 480], [375, 550], [375, 667]];
 const SHELL_BITS = ['.shell', '.brand', '[data-pad]', '#bA', '#bB', '#bSel', '#bStart', '#bL', '#bR'];
 const KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'z', 'x', 'Enter', 'Backspace'];
 const ART_CODE = process.argv.includes('--art=code');
+const SHARP = process.argv.includes('--sharp=on') ? true : process.argv.includes('--sharp=off') ? false : undefined;   // sharp words (spec 014 part F): force the switch either way
 const withArt = q => !ART_CODE ? (q || '') : q ? q + '&art=code' : '?art=code';
 console.log(ART_CODE ? 'Art: all code (?art=code)' : 'Art: PixelLab pictures where they exist');
 if (PRIVATE) { if (!fs.existsSync(path.join(DIST, 'index.html'))) { console.log('no private build: put src/private.js in place and run tools/build.js'); process.exit(1); } console.log('Build: dist-private (the private data)'); }
@@ -56,7 +57,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
   const browser = await chromium.launch();
   // first-time tips (spec 011, part D) stay out of every check but the Guide's own, which asks for them with { tips: true }
   const newContext = browser.newContext.bind(browser);
-  browser.newContext = async (o = {}) => { const tips = o.tips; delete o.tips; const ctx = await newContext(o); if (!tips) await ctx.addInitScript(() => { window.SS_CHECK_NOTIPS = true; }); await ctx.addInitScript(() => { window.SS_ART_EAGER = true; window.SS_ALL_COME = true; }); return ctx; };   // SS_ALL_COME: the neighbors and real people in code still visit, so their stories keep being played (spec 008 part D, Neighbors wait for their pictures; block 6ap turns it off)   // every picture decoded before the checks look (the game itself decodes them as they're first drawn: art-check's memory walk)
+  browser.newContext = async (o = {}) => { const tips = o.tips; delete o.tips; const ctx = await newContext(o); if (SHARP !== undefined) await ctx.addInitScript(on => { window.SS_SHARP = on; }, SHARP); if (!tips) await ctx.addInitScript(() => { window.SS_CHECK_NOTIPS = true; }); await ctx.addInitScript(() => { window.SS_ART_EAGER = true; window.SS_ALL_COME = true; }); return ctx; };   // SS_ALL_COME: the neighbors and real people in code still visit, so their stories keep being played (spec 008 part D, Neighbors wait for their pictures; block 6ap turns it off)   // every picture decoded before the checks look (the game itself decodes them as they're first drawn: art-check's memory walk)
   // a reload waits for the game to be ready, as fresh() does, instead of a fixed pause
   async function reload(page) {
     await page.reload();
@@ -3626,7 +3627,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       if (SS.chapterCount('us') !== got0 || SS.momentsIn('us').length !== n0) out.push('the extra pages counted toward the chapter');
       // the book: the chapter's pages show them after its moments
       try { SS.openBook(G, 'us', 0); const pages = Math.ceil((n0 + keys.length) / 2); for (let p = 0; p < pages; p++) { G.menu.page = p; G.hits = []; SS.drawMenu(G, 240, G.H); } G.menu = null; } catch (er) { out.push('the book failed with the extra pages: ' + er.message); }
-      try { G.pop = { id: 'tg-' + keys[0], t0: performance.now(), ch: 'us', cap: 'x' }; G.hits = []; SS.drawPop(G, 240); const h = G.hits[G.hits.length - 1]; h.fn(); if (!G.menu || G.menu.kind !== 'book' || G.menu.tab !== 'us' || G.menu.page !== Math.floor((n0) / 2)) out.push('tapping the pop card did not open its page: ' + JSON.stringify(G.menu && { tab: G.menu.tab, page: G.menu.page })); G.menu = null; } catch (er) { out.push('tapping the pop card failed: ' + er.message); }
+      try { G.pop = { id: 'tg-' + keys[0], t0: performance.now(), ch: 'us', cap: 'x' }; G.hits = []; SS.drawPop(G, 240); const h = G.hits[G.hits.length - 1]; h.fn(); if (!G.menu || G.menu.kind !== 'book' || G.menu.tab !== 'us' || G.menu.page !== Math.floor(SS.chapterList(G, 'us').findIndex(q => q.id === 'tg-' + keys[0]) / 2)) out.push('tapping the pop card did not open its page: ' + JSON.stringify(G.menu && { tab: G.menu.tab, page: G.menu.page })); G.menu = null; } catch (er) { out.push('tapping the pop card failed: ' + er.message); }
       return out;
     }, PRIVATE);
     errors.forEach(e => bad.push(e));
@@ -3910,7 +3911,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     }, ART_CODE);
     bad.push(...r);
     // the screenshot: "The two of us" page with the cuddle portrait
-    if (!ART_CODE) { await page.evaluate(() => { SSG.pop = null; SS.openBook(SSG, 'us', Math.floor(SS.momentsIn('us').findIndex(m => m.id === 'cuddle') / 2)); }); await page.waitForTimeout(400); await page.screenshot({ path: path.join(DIST, 'screen-memory-book-portrait-430x932.png') }); }
+    if (!ART_CODE) { await page.evaluate(() => { SSG.pop = null; SS.openBook(SSG, 'us', Math.max(0, Math.floor(SS.chapterList(SSG, 'us').findIndex(m => m.id === 'cuddle') / 2))); }); await page.waitForTimeout(400); await page.screenshot({ path: path.join(DIST, 'screen-memory-book-portrait-430x932.png') }); }
     bad.push(...errors); await ctx.close();
     // an old save's cuddle page
     {
@@ -4089,12 +4090,12 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         await page.evaluate(() => { window.__T.length = 0; }); await page.waitForTimeout(140);
         const sig0 = await SIG();
         const pick = await page.evaluate(([outOk, homeTabs]) => {
-          const G = SSG, H = G.H, hits = (G.hits || []).filter(h => h.w > 0 && h.h > 0), small = hits.filter(h => !h.block && h.w * h.h < 240 * H * .25).sort((a, b) => a.w * a.h - b.w * b.h);
+          const G = SSG, H = G.H, hits = (G.hits || []).filter(h => h.w > 0 && h.h > 0), small = hits.filter(h => !h.block && h.w * h.h < 240 * H * .25 && SS.uiHit({ x: h.x + h.w / 2, y: h.y + h.h / 2 }) === h).sort((a, b) => a.w * a.h - b.w * b.h);   // only buttons a tap on their middle reaches (not under a card)
           const words = h => window.__T.filter(t => t[1] >= h.x - 2 && t[1] <= h.x + h.w + 2 && t[2] >= h.y - 2 && t[2] <= h.y + h.h + 2).map(t => t[0]).join(' ').toUpperCase();
           const at = (h, why) => ({ x: h.x + h.w / 2, y: h.y + h.h / 2, why });
           for (const re of [/\bBACK\b/, /\bCLOSE\b/, /\bDONE\b/, /NOT NOW/, /\bLATER\b/, /PUT IN THE BOOK/, /\bCANCEL\b/, /\bLEAVE\b/, /\bSTOP\b/, /\bOK\b/]) { const h = small.find(h => h.back || re.test(words(h))); if (h) return at(h, words(h).split(' ').slice(0, 3).join(' ') || 'back'); }
           { const h = small.find(h => h.x < 10 && h.y < 16 && h.w <= 34 && h.h <= 34 && !words(h)); if (h) return at(h, 'the close corner'); }
-          if (outOk) for (const y of [40, H - 30, H / 2, 30, H - 12]) for (const x of [8, 120, 232]) if (!hits.some(h => (h.block || h.w * h.h < 240 * H * .25) && x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h)) return { x, y, why: 'outside' };
+          if (outOk) for (const y of [40, H - 30, H / 2, 30, H - 12]) for (const x of [8, 120, 232]) if (!hits.some(h => ((h.block && /\{\s*\}$/.test(String(h.fn))) || h.w * h.h < 240 * H * .25) && x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h)) return { x, y, why: 'outside' };
           { const h = small.find(h => /^(HOME ?)+$/.test(words(h).trim()) && h.y > H * .6 && homeTabs < 2); if (h) return at(h, 'the HOME tab'); }
           { const h = hits.find(h => /openMenu/.test(String(h.fn))); if (h) return at(h, 'the menu button'); }
           return null;
@@ -4349,7 +4350,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       // Job 3
       reset('sandbox'); G.undo = []; G.redo = []; await frame();
       const ub = G.hits.find(q => q.x >= 200 && q.fn && /doUndo/.test(q.fn.toString()));
-      if (!ub) out.push('no undo button'); else { const px = G.c.getImageData(234, Math.round(ub.y + ub.h / 2), 1, 1).data; if (px[0] < 240 || px[1] < 230) out.push('undo with nothing to undo is no longer drawn in the full card color (' + [...px].slice(0, 3) + ')'); }
+      if (!ub) out.push('no undo button'); else { const px = SS.screenPx(234, Math.round(ub.y + ub.h / 2), 1, 1).data; if (px[0] < 240 || px[1] < 230) out.push('undo with nothing to undo is no longer drawn in the full card color (' + [...px].slice(0, 3) + ')'); }
       // Job 5: tap areas
       const small = []; const need = (name, pick, minW, minH) => { const q = G.hits.find(pick); if (!q) { out.push('no ' + name); return; } small.push([name, q]); if (q.w < minW || q.h < minH) out.push(`${name}'s tap area is ${q.w} x ${q.h}, under ${minW} x ${minH}`); };
       reset('life'); await frame();
@@ -4548,7 +4549,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     const s = await fresh({ w: 430, h: 932 }); const { page, errors } = s;
     const r = await page.evaluate(async () => {
       const G = SSG, out = [], frame = () => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
-      const px = (x, y) => [...G.c.getImageData(x, y, 1, 1).data].slice(0, 3);
+      const px = (x, y) => [...SS.screenPx(x, y, 1, 1).data].slice(0, 3);
       const lum = p => .2126 * p[0] + .7152 * p[1] + .0722 * p[2];
       G.menu = null; G.openMode('life'); G.knock = null; G.menu = null; G.toastT = null; G.reminder = null; SS.setDate(2026, 11, 10);
       const at = async (h, m) => { SS.setClock(h, m); G.look = SS.look(SS.now(), 'life'); G.changed(false); G.cam.zoom = 1; G.centerCam(false); await frame(); };
@@ -4579,7 +4580,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       // no green lawn in December: the lot's grass draws in the snow colors
       for (const h of [15, 18, 23]) { await at(h, 0); const g0 = G.look.snowGround; if (!g0) { out.push('no snow ground in December at ' + h); continue; }
         const cvs = document.createElement('canvas'), W = G.W; cvs.width = 2000; cvs.height = 1500; const c2 = cvs.getContext('2d');
-        const d = G.c.getImageData(0, 0, 240, G.H).data; let green = 0; for (let i = 0; i < d.length; i += 4) { const [rr, gg, bb] = [d[i], d[i + 1], d[i + 2]]; if ((rr === 0x8b && gg === 0xbd && bb === 0x73) || (rr === 0x86 && gg === 0xb8 && bb === 0x6e) || (rr === 0x79 && gg === 0xa9 && bb === 0x64)) green++; }
+        const d = SS.screenPx(0, 0, 240, G.H).data; let green = 0; for (let i = 0; i < d.length; i += 4) { const [rr, gg, bb] = [d[i], d[i + 1], d[i + 2]]; if ((rr === 0x8b && gg === 0xbd && bb === 0x73) || (rr === 0x86 && gg === 0xb8 && bb === 0x6e) || (rr === 0x79 && gg === 0xa9 && bb === 0x64)) green++; }
         if (green > 0) out.push(`at ${h}:00 in December ${green} green lawn pixels show`); void W; void c2; }
       SS.setDate(null); SS.setClock(null);
       return out;
@@ -4587,6 +4588,123 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     r.forEach(o => bad.push(o)); errors.forEach(e => bad.push(e));
     report('the sky by the clock (Dec 10 Job 9): light blue at 3 PM, violet at 6 PM, the old night at 11 PM, blended; the hint line reads on each; the snowy ground on the lot\'s plane at every zoom and turn; no green lawn in December', bad);
     await s.ctx.close();
+  }
+
+  // ---------- 6bd. the memory book: found first, then a NEXT TO FIND hint (spec 007 part B; mockups/book-hint-v1; Dec 10 Job 11) ----------
+  {
+    const bad = [];
+    const s = await fresh({ w: 430, h: 932 }); const { page, errors } = s;
+    for (const [w, h] of [[430, 932], [375, 667], [320, 480]]) {
+      await page.setViewportSize({ width: w, height: h }); await page.evaluate(() => window.dispatchEvent(new Event('resize'))); await page.waitForTimeout(150);
+      const r = await page.evaluate(async () => {
+        const G = SSG, out = [], frame = () => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+        G.menu = null; G.openMode('life'); G.knock = null; G.toastT = null; G.reminder = null; SS.setDate(2026, 11, 10);
+        const B = SS.book(); Object.keys(B.moments).forEach(k => delete B.moments[k]); B.photos.length = 0;
+        const draw = async (tab, pg) => { G.pop = null; SS.openBook(G, tab, pg || 0); await frame(); return G.nextCardAt; };
+        // day one: just the card, on the first page under the reward ribbon
+        let card = await draw('cats');
+        if (SS.bookPages(G, 'cats') !== 1) out.push('day one: the cats chapter has ' + SS.bookPages(G, 'cats') + ' pages, not 1');
+        if (!card) out.push('day one: no NEXT TO FIND card'); else {
+          if (card.id !== 'louie-nap') out.push('day one: the card hints ' + card.id + ', not the first moment');
+          if (card.left !== 10) out.push('day one: the card says ' + card.left + ' left');
+          if (card.y < 24 + 22 + 46) out.push('day one: the card is not under the ribbon');
+        }
+        // found order, not table order: no frames for moments not reached
+        const t0 = SS.now().getTime(); SS.moment(G, 'ralph-bow'); B.moments['ralph-bow'].date = t0; SS.moment(G, 'louie-tub'); B.moments['louie-tub'].date = t0 + 1000; SS.moment(G, 'cats-asleep'); B.moments['cats-asleep'].date = t0 + 2000;
+        const L = SS.chapterList(G, 'cats');
+        if (L.map(q => q.id || (q.next && 'card')).join() !== 'ralph-bow,louie-tub,cats-asleep,card') out.push('the chapter is not found moments in found order, then the card: ' + L.map(q => q.id || (q.next && 'card')).join());
+        if (SS.bookPages(G, 'cats') !== 2) out.push('3 found and the card: ' + SS.bookPages(G, 'cats') + ' pages, not 2');
+        card = await draw('cats', 1); if (!card || card.left !== 7 || card.id !== 'louie-nap') out.push('the card on the second page is wrong: ' + JSON.stringify(card));
+        // the pop card opens the page the moment is on
+        G.pop = { id: 'cats-asleep', t0: performance.now() }; G.menu = null; G.hits = []; SS.drawPop(G, 240); G.hits[G.hits.length - 1].fn(); if (!G.menu || G.menu.page !== 1) out.push('the pop card does not open the page its moment is on');
+        // a full chapter ends with its last moment, no card
+        SS.momentsIn('cats').forEach(m => SS.moment(G, m.id)); card = await draw('cats', 4);
+        if (card || SS.chapterList(G, 'cats').some(q => q.next)) out.push('a full chapter still has a card');
+        if (SS.bookPages(G, 'cats') !== 5) out.push('a full chapter has ' + SS.bookPages(G, 'cats') + ' pages, not 5');
+        // never for notes
+        if (await draw('notes')) out.push('the Notes tab has a card');
+        // not out of season: on Jul 1 the holidays card skips snow and Christmas for the Fourth of July
+        SS.setDate(2026, 6, 1); if ((SS.nextToFind(G, 'holidays').m || {}).id !== 'july4') out.push('on Jul 1 the holidays hint is not the Fourth of July: ' + (SS.nextToFind(G, 'holidays').m || {}).id);
+        SS.setDate(2026, 11, 10); if ((SS.nextToFind(G, 'holidays').m || {}).id !== 'first-snow') out.push('on Dec 10 the holidays hint is not the first snow');
+        // not a visitor who hasn't come: Sandbox has no knocks, and the friends' gift waits for a visit
+        G.openMode('sandbox'); const fs0 = SS.nextToFind(G, 'friends').m; if (!fs0 || ['visitor', 'visitor-gift', 'story', 'three-friends'].includes(fs0.id)) out.push('in Sandbox the friends hint is a visit: ' + (fs0 && fs0.id));
+        G.openMode('life'); SS.moment(G, 'visitor'); SS.moment(G, 'gig'); SS.moment(G, 'visit-neighbor'); SS.moment(G, 'creator'); G.save.visit = {};
+        if ((SS.nextToFind(G, 'friends').m || {}).id !== undefined) out.push('before anyone visits, the friends card hints a visit moment: ' + SS.nextToFind(G, 'friends').m.id);
+        if (!SS.nextToFind(G, 'friends')) out.push('the friends card is gone before the chapter is full');
+        // the note moments never get a hint
+        SS.momentsIn('us').forEach(m => { if (!SS.NO_HINT[m.id]) SS.moment(G, m.id); });
+        const nu = SS.nextToFind(G, 'us'); if (!nu || nu.m) out.push('the two of us card hints a note: ' + JSON.stringify(nu && nu.m));
+        // every moment but the notes has a hint of one or two short sentences that fits the card in at most 3 lines
+        const c = G.c; c.font = '12px "VT323", monospace';
+        SS.MOMENTS.forEach(m => { if (SS.NO_HINT[m.id]) return; if (!m.hint) { out.push(m.id + ' has no hint'); return; }
+          let rows = 1, cur = ''; m.hint.split(' ').forEach(wd => { const t2 = cur ? cur + ' ' + wd : wd; if (c.measureText(t2).width > 148 && cur) { rows++; cur = wd; } else cur = t2; });
+          if (rows > 3) out.push(m.id + ': the hint takes ' + rows + ' lines'); });
+        // the card fits inside the page, above the page foot
+        Object.keys(B.moments).forEach(k => delete B.moments[k]);
+        for (const k of ['cats', 'garden', 'kitchen', 'holidays', 'home', 'friends', 'us']) { card = await draw(k); if (!card) { out.push(k + ': no card on day one'); continue; }
+          if (card.y + card.h > G.H - 10 - 24 || card.x < 8 || card.x + card.w > 240 - 22) out.push(k + ': the card does not fit the page'); }
+        SS.moment(G, 'louie-nap'); card = await draw('cats'); if (!card || card.y + card.h > G.H - 10 - 24) out.push('the card under a moment does not fit the page');
+        G.menu = null; SS.setDate(null);
+        return out;
+      });
+      r.forEach(o => bad.push(w + 'x' + h + ': ' + o));
+      if (w === 430) { await page.evaluate(() => { SS.openBook(SSG, 'cats', 0); }); await page.waitForTimeout(300); await page.screenshot({ path: path.join(DIST, 'screen-book-hint-430x932.png') }); await page.evaluate(() => { SSG.menu = null; }); }
+    }
+    bad.push(...errors); await s.ctx.close();
+    report('the memory book, found first (Dec 10 Job 11): day one is just the card under the ribbon, found moments in found order, then NEXT TO FIND with a hint and the count; no card in a full chapter or Notes; out-of-season and not-yet-visited moments skipped; notes never hinted; fits at 430, 375 and 320', bad);
+  }
+
+  // ---------- 6be. sharp words (spec 014 part F; mockups/sharp-text-v1; Dec 10 Job 10): with the switch on, a price on a tray card has crisp edges ----------
+  {
+    const bad = [];
+    const s = await fresh({ w: 430, h: 932, scale: 3, init: () => { window.SS_SHARP = true; } }); const { page, errors } = s;
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], frame = () => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      G.menu = null; G.openMode('life'); G.knock = null; G.toastT = null; G.reminder = null; SS.setClock(15, 0);
+      if (G.trayState() === 'closed') G.toggleTray(); G.tray.tab = 'seating'; G.tray.page = 0; await frame();
+      const cv = document.getElementById('cv');
+      if (G.K !== 5 || cv.width !== 1200) out.push('on her phone the screen canvas is not 5 phone pixels a game pixel: K ' + G.K + ', ' + cv.width + ' wide');
+      // where a price is drawn on the first card: catch the words as they draw
+      const ft = G.c.fillText, seen = []; G.c.fillText = function (t, x, y) { const m = this.getTransform(); seen.push({ t: String(t), x: m.a * x + m.e, y: m.d * y + m.f, w: this.measureText(String(t)).width * m.a, font: this.font, base: this.textBaseline, align: this.textAlign, col: this.fillStyle }); return ft.apply(this, arguments); };
+      await frame(); G.c.fillText = ft;
+      const p = seen.find(q => /^\d+$/.test(q.t) && q.y > (G.H - SS.TRAY_H.closed - 175) * G.K && /Press Start/.test(q.font));
+      if (!p) { out.push('no price drawn on a tray card'); return out; }
+      // the box around it, in phone pixels (the words draw from the top, left aligned)
+      const size = parseFloat(p.font) * G.K, x0 = Math.floor(p.align === 'center' ? p.x - p.w / 2 : p.align === 'right' ? p.x - p.w : p.x) - 3, y0 = Math.floor(p.base === 'top' ? p.y : p.y - size) - 3, w = Math.ceil(p.w) + 6, h = Math.ceil(size) + 6;
+      const score = (d, w, h) => {   // phone pixels between the ink and the paper that aren't on the letters' very edge (a blur band)
+        const px = (x, y) => { const i = (y * w + x) * 4; return [d[i], d[i + 1], d[i + 2]]; }, lum = q => q[0] * .3 + q[1] * .59 + q[2] * .11;
+        let lo = 255, hi = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const l = lum(px(x, y)); lo = Math.min(lo, l); hi = Math.max(hi, l); }
+        const kind = (x, y) => { const l = lum(px(x, y)); return l <= lo + (hi - lo) * .15 ? 'ink' : l >= hi - (hi - lo) * .15 ? 'bg' : 'mid'; };
+        let mid = 0, band = 0;
+        for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { if (kind(x, y) !== 'mid') continue; mid++; let ink = false, bg = false; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const k = kind(x + dx, y + dy); if (k === 'ink') ink = true; if (k === 'bg') bg = true; } if (!(ink && bg)) band++; }
+        return { mid, band, lo, hi };
+      };
+      const on = score(G.c.getImageData(x0, y0, w, h).data, w, h);
+      if (on.hi - on.lo < 60) out.push('the price box has no contrast: ' + JSON.stringify(on));
+      if (on.band > 2) out.push('with sharp words on, the price "' + p.t + '" has ' + on.band + ' phone pixels of blur around its letters (wanted at most a one-pixel edge)');
+      // and the test bites: the same price with the switch off (the game-size canvas blown up 5x) has a blur band
+      window.SS_SHARP = false; window.dispatchEvent(new Event('resize')); await frame();
+      const K = 5, gx = Math.floor(x0 / K), gy = Math.floor(y0 / K), gw = Math.ceil(w / K) + 1, gh = Math.ceil(h / K) + 1, g = G.c.getImageData(gx, gy, gw, gh).data, big = new Uint8ClampedArray(w * h * 4);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const sx = Math.floor((x0 + x) / K) - gx, sy = Math.floor((y0 + y) / K) - gy, si = (sy * gw + sx) * 4, di = (y * w + x) * 4; for (let k = 0; k < 4; k++) big[di + k] = g[si + k]; }
+      const off = score(big, w, h); if (off.band <= on.band + 10) out.push('the crisp-edge test does not tell sharp words from the old blur (off ' + off.band + ', on ' + on.band + ')');
+      window.SS_SHARP = true; window.dispatchEvent(new Event('resize')); await frame();
+      return out;
+    });
+    r.forEach(o => bad.push(o));
+    // Bigger text still works on top of it, and a tap on the second card selects it
+    const r2 = await page.evaluate(async () => {
+      const G = SSG, out = [], frame = () => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      SS.setBigText(true); G.changed(true); await frame(); if (G.K !== 5) out.push('Bigger text turned sharp words off');
+      SS.setBigText(false); G.changed(true); await frame();
+      return out;
+    });
+    r2.forEach(o => bad.push(o));
+    const card = await page.evaluate(() => { const h = SSG.hits.filter(h => h.card && SS.canBuy(SSG, h.card))[0]; return h && { x: h.x + h.w / 2, y: h.y + h.h / 2 }; });
+    if (card) { const bb = await page.locator('#cv').boundingBox(), k = bb.width / 240; await page.touchscreen.tap(bb.x + card.x * k, bb.y + card.y * k); await page.waitForTimeout(250);
+      if (await page.evaluate(() => !SSG.hold)) bad.push('with sharp words on, a tap on a tray card does not pick it up'); } else bad.push('no tray cards to tap');
+    await page.screenshot({ path: path.join(DIST, 'screen-sharp-words-430x932.png') });
+    bad.push(...errors); await s.ctx.close();
+    report('sharp words (Dec 10 Job 10, switch ' + (SHARP === undefined ? 'as shipped' : SHARP ? 'forced on' : 'forced off') + '): the screen canvas at 5 phone pixels a game pixel, a tray price with crisp edges (and blurred with the switch off), Bigger text keeps it, taps land', bad);
   }
 
   // ---------- 7. test saves ----------
