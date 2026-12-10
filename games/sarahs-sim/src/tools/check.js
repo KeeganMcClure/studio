@@ -4464,6 +4464,38 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     await s.ctx.close();
   }
 
+  // ---------- 6ba. the person twice as big on the Style screen (spec 002 part A, Twice as big on tall phones; Dec 10 Job 7) ----------
+  for (const [w, h] of [[430, 932], [375, 667], [320, 480]]) {
+    const bad = [];
+    const s = await fresh({ w, h }); const { page, errors } = s;
+    const r = await page.evaluate(async (tall) => {
+      const G = SSG, out = [], frame = () => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      G.menu = null; G.openMode('sandbox'); G.menu = null;
+      for (const who of ['sarah', 'keegan']) {
+        SS.openStyle(G, who); G.menu.happy = 0;
+        for (let f = 0; f < 4; f++) {
+          G.menu.face = f; await frame(); const F = G.menu.fig, img = SS.figure(G, who, f, G.t);
+          if (tall && F.s !== 2) out.push(`${who}, turn ${f}: drawn at ${F.s}x, not 2x`);
+          if (!tall && F.s === 2) out.push(`${who}, turn ${f}: drawn at 2x where it doesn't fit`);
+          // its painted top under the name chip (y 42), its feet above the tray
+          const d = img.getContext('2d').getImageData(0, 0, img.width, img.height).data; let top = -1, bot = -1;
+          for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) if (d[(y * img.width + x) * 4 + 3] > 128) { if (top < 0) top = y; bot = y; break; }
+          if (F.y + top * F.s < 42) out.push(`${who}, turn ${f}: the head runs into the name chip`);
+          if (F.y + (bot + 1) * F.s > G.H - SS.STYLE_TRAY) out.push(`${who}, turn ${f}: the feet run into the tray`);
+        }
+        // a tap on the top opens the top's colors
+        G.menu.face = 0; G.menu.edit = null; await frame(); const F = G.menu.fig;
+        const ph = G.hits.filter(q => q.fn && /editPiece/.test(q.fn.toString())).pop();
+        if (!ph) out.push('no tap area on ' + who); else { ph.fn({ x: F.x + F.w / 2, y: F.y + Math.round(F.h * .4) }); if (!G.menu.edit || G.menu.edit.slot !== 'top') out.push(`a tap on ${who}'s top at ${F.s}x opens ${G.menu.edit ? G.menu.edit.slot : 'nothing'}`); }
+        SS.closeStyle(G); G.confirm = null;
+      }
+      return out;
+    }, w === 430);
+    r.forEach(o => bad.push(o)); errors.forEach(e => bad.push(e));
+    report(`${w} x ${h}: the Style person ${w === 430 ? 'twice as big' : 'at 1x'} (Dec 10 Job 7): Sarah and Keegan at all four turns clear the name chip and the tray, a tap on the top opens its colors`, bad);
+    await s.ctx.close();
+  }
+
   // ---------- 7. test saves ----------
   {
     const dir = path.join(__dirname, '..', 'test-saves'), bad = [];

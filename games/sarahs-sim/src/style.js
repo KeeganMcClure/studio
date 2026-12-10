@@ -1330,7 +1330,9 @@
 
   // ---------- drawing ----------
   SS.styleBackdrop = function (c, W, top, bottom, t) { return backdrop(c, W, top, bottom, t); };
-  function backdrop(c, W, top, bottom, t) {
+  // big: the person draws at 2x (spec 002 part A, Twice as big on tall phones; mockups/style-2x-v1), so the mirror and the rug
+  // grow with her: the mirror's ellipses at twice their radii, bottom still on the wainscot; the rug 80 x 12 (Dec 10 Job 7)
+  function backdrop(c, W, top, bottom, t, big) {
     var R = SS.R;
     R(0, top, W, bottom - top, '#f3d2c4');
     for (var i = 0; i < W; i += 12) R(i, top, 6, bottom - top, '#efc8b9');
@@ -1340,10 +1342,11 @@
     R(0, fl - 16, W, 16, '#fff1e2'); R(0, fl - 16, W, 1, '#fffaf3'); for (var p = 6; p < W; p += 24) R(p, fl - 12, 18, 9, '#f6e6d6');
     R(0, fl, W, 34, '#d39a66'); for (var q = fl + 6; q < bottom; q += 7) R(0, q, W, 1, '#93603c'); for (var z = 0; z < 8; z++) R((z * 37 + (z % 2) * 15) % W, fl + 7 * (z % 4) + 1, 1, 6, '#93603c');
     var E = function (cx, cy, rx, ry, col) { for (var yy = -ry; yy <= ry; yy++) { var hw = Math.round(rx * Math.sqrt(Math.max(0, 1 - (yy * yy) / (ry * ry)))); R(cx - hw, cy + yy, hw * 2 + 1, 1, col); } };
-    E(W / 2, fl + 20, 52, 11, '#c78f3e'); E(W / 2, fl + 20, 49, 10, '#e7b75f'); E(W / 2, fl + 20, 38, 7, '#f3d38a'); E(W / 2, fl + 20, 22, 4, '#f39bb0');
-    var mx = W / 2, my = fl - 70;
-    E(mx, my, 40, 56, '#55311d'); E(mx, my, 38, 54, '#b9804f'); E(mx, my, 36, 52, '#8e5a37'); E(mx, my, 34, 50, '#cfe1ec'); E(mx - 6, my - 6, 26, 40, '#ddeaf2');
-    c.fillStyle = 'rgba(255,255,255,.6)'; for (var s = 0; s < 3; s++) c.fillRect(mx - 26 + s * 6, my - 30 + s * 2, 3, 18);
+    if (big) { E(W / 2, fl + 20, 80, 12, '#c78f3e'); E(W / 2, fl + 20, 75, 11, '#e7b75f'); E(W / 2, fl + 20, 58, 8, '#f3d38a'); E(W / 2, fl + 20, 34, 4, '#f39bb0'); }
+    else { E(W / 2, fl + 20, 52, 11, '#c78f3e'); E(W / 2, fl + 20, 49, 10, '#e7b75f'); E(W / 2, fl + 20, 38, 7, '#f3d38a'); E(W / 2, fl + 20, 22, 4, '#f39bb0'); }
+    var k2 = big ? 2 : 1, mx = W / 2, my = fl - 14 - 56 * k2;
+    E(mx, my, 40 * k2, 56 * k2, '#55311d'); E(mx, my, 38 * k2, 54 * k2, '#b9804f'); E(mx, my, 36 * k2, 52 * k2, '#8e5a37'); E(mx, my, 34 * k2, 50 * k2, '#cfe1ec'); E(mx - 6 * k2, my - 6 * k2, 26 * k2, 40 * k2, '#ddeaf2');
+    c.fillStyle = 'rgba(255,255,255,.6)'; for (var s = 0; s < 3; s++) c.fillRect(mx - (26 - s * 6) * k2, my - (30 - s * 2) * k2, 3 * k2, 18 * k2);
     R(12, fl - 14, 14, 14, '#d98a6f'); R(12, fl - 14, 14, 2, '#e8a28c'); E(19, fl - 22, 10, 8, '#6aa361'); E(16, fl - 25, 5, 4, '#8fc47b'); E(23, fl - 18, 4, 3, '#437a47');
     return fl;
   }
@@ -1450,22 +1453,29 @@
     while (top < img.height - 1 && !rowHas(top)) top++; while (bot > 0 && !rowHas(bot)) bot--;
     var out = [top, bot]; if (ROWS) ROWS.set(img, out); return out;
   }
+  // 2x where the stage has room: the painted top of the 2x figure, feet on the same floor line (fl + 26), clears the name chip
+  // (bottom y 42) by a few pixels (spec 002 part A; Dec 10 Job 7). On 375 x 667 and smaller it stays 1x
+  // A code figure (52 x 124, made people whose pieces have no picture yet) follows the same screen rule as a picture figure, so
+  // switching people never jumps sizes
+  SS.styleBig = function (img, fl) { var art = img.height >= SS.ART_FIG_SIZE[1], hh = art ? img.height : SS.ART_FIG_SIZE[1], top = art ? figRows(img)[0] : 10; return fl + 26 - 2 * hh + 2 * top >= 42 + 4; };
   SS.drawStyle = function (G, W, H) {
     var c = G.c, m = G.menu, R = SS.R, txt = SS.txt, hit = SS.hit, t = G.t, now = performance.now();
     var trayTop = H - SS.STYLE_TRAY;
     hit(G, 0, 0, W, H, function () {}, { block: true });
-    var fl = backdrop(c, W, 0, trayTop, t);
+    var img = SS.figure(G, m.who, m.face, t), big = SS.styleBig(img, trayTop - 34);
+    var fl = backdrop(c, W, 0, trayTop, t, big);
     SS.styleWarm(G, m.who);   // what's on now, all three views, and the moon's (Dec 9 sweep A)
     // the person, with a little happy hop when something new goes on (Claude default)
     var hop = m.happy && now - m.happy < 420 ? Math.round(Math.sin((now - m.happy) / 420 * Math.PI) * 5) : 0;
     // the figure's size comes from the figure drawn: 52 x 124 in code, 88 x 168 in PixelLab art (spec 012, part F)
-    var img = SS.figure(G, m.who, m.face, t), FW = img.width, FHt = img.height, fx = Math.round(W / 2 - FW / 2), fy = fl + 22 - FHt + 4 - hop;
+    var FW = img.width, FHt = img.height, fx = Math.round(W / 2 - FW / 2), fy = fl + 22 - FHt + 4 - hop;
     // a tall PixelLab figure (88 x 168) on a short screen (320 x 480): stepped down onto the floor so the head clears the name
     // menu (bottom y 41), never into the tray (art-check: the picture figure fits the Style screen)
     // still too tall once stepped down (Keegan's picture figure at 320 x 480): drawn a little shorter on that screen only,
     // whole pixels, feet on the floor line (Keegan, Dec 7: option A)
     var sc = 1, DW = FW, DH = FHt;
-    if (FHt > SS.FIG_SIZE[1]) {
+    if (big) { sc = 2; DW = FW * 2; DH = FHt * 2; fx = Math.round(W / 2 - DW / 2); fy = fl + 26 - DH - hop * 2; }   // whole pixels, feet where they were
+    else if (FHt > SS.FIG_SIZE[1]) {
       var fr = figRows(img); if (fy + fr[0] < 42) fy = Math.min(42 - fr[0], trayTop - 2 - fr[1]);
       if (fy + fr[0] < 42) { sc = (trayTop - 2 - 42) / (fr[1] - fr[0]); DW = Math.round(FW * sc); DH = Math.round(FHt * sc); fx = Math.round(W / 2 - DW / 2); fy = trayTop - 2 - Math.floor(fr[1] * sc); }
     }
@@ -1483,7 +1493,7 @@
       if (sl) SS.editPiece(G, sl);
     });
     // a swipe across the person spins them (game.js); the arrows spin a quarter turn
-    var ay = Math.min(trayTop - 70, fy + 60);
+    var ay = big ? Math.min(trayTop - 70, fy + Math.round(DH * .5)) : Math.min(trayTop - 70, fy + 60);   // at 2x: beside her middle
     SS.chip(8, ay, '‹', 22); hit(G, 2, ay - 6, 34, 26, function () { SS.spinStyle(G, -1); }, { tip: 'style' });
     SS.chip(W - 30, ay, '›', 22); hit(G, W - 36, ay - 6, 34, 26, function () { SS.spinStyle(G, 1); }, { tip: 'style2' });
     SS.drawTopBar(G, W);
@@ -1601,8 +1611,9 @@
     if (SS.artFigWaiting && (tries || 0) < 60) { SS.styleWarm(G, m.who); setTimeout(function () { SS.styleSnap(G, (tries || 0) + 1); }, 50); return null; }
     var W = G.W0, top = 20, bottom = G.H - SS.STYLE_TRAY, cv = document.createElement('canvas'); cv.width = W; cv.height = bottom - top;
     var c = cv.getContext('2d'); c.imageSmoothingEnabled = false; c.translate(0, -top);
-    var fl = backdrop(c, W, 0, bottom, G.t), fx = Math.round(W / 2 - img.width / 2), fy = fl + 22 - img.height + 4;
-    if (m.face === 3) { c.save(); c.translate(fx + img.width, fy); c.scale(-1, 1); c.drawImage(img, 0, 0); c.restore(); } else c.drawImage(img, fx, fy);
+    // the photo shows her as the screen does: at 2x where the screen has room (Dec 10 Job 7)
+    var big = SS.styleBig(img, bottom - 34), k = big ? 2 : 1, fl = backdrop(c, W, 0, bottom, G.t, big), fw = img.width * k, fh = img.height * k, fx = Math.round(W / 2 - fw / 2), fy = fl + 26 - fh;
+    if (m.face === 3) { c.save(); c.translate(fx + fw, fy); c.scale(-1, 1); c.drawImage(img, 0, 0, fw, fh); c.restore(); } else c.drawImage(img, fx, fy, fw, fh);
     var out = document.createElement('canvas'); out.width = cv.width * 3; out.height = cv.height * 3; var oc = out.getContext('2d'); oc.imageSmoothingEnabled = false; oc.drawImage(cv, 0, 0, out.width, out.height);
     var small = document.createElement('canvas'), k = Math.min(1, 140 / cv.width); small.width = Math.round(cv.width * k); small.height = Math.round(cv.height * k); var sc2 = small.getContext('2d'); sc2.imageSmoothingEnabled = false; sc2.drawImage(cv, 0, 0, small.width, small.height);
     var nm = SS.personName(G, m.who), shot = { img: out, small: small.toDataURL('image/png'), t0: performance.now(), date: SS.now().getTime(), saved: null, name: nm.charAt(0) + nm.slice(1).toLowerCase() + '\'s outfit' };
