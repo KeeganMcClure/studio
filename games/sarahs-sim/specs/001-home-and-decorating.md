@@ -89,6 +89,15 @@ These rows already exist in the bible's Screens table. This PR points them at th
 
 **What she sees.** The home in the diagonal view (bible, Art), the top bar (Sandbox shows the mode and the home's name, bible, Decorating), the view controls on the right, and the tray at the bottom with the Home, Style and Build tabs (`decorate-v1`, `build-v1`).
 
+**The sky** (Keegan, Dec 10, 2026, from the UX review; mockup `mockups/sky-v1.png`): the space around the home follows the real clock in every mode, in place of the night backdrop at all hours.
+
+- Day (about 8 AM to 4 PM): a soft winter-blue sky fading to warm cream at the bottom (top `#9fc3dc`, middle `#c9dbe6`, bottom `#ece3da`).
+- Dusk and dawn (about 4 to 7 PM, 6 to 8 AM): violet at the top through mauve to peach (`#4f4478`, `#9a6f93`, `#eba98c`).
+- Night (about 7 PM to 6 AM): today's backdrop (`#3a2633` to `#22171f`), unchanged.
+- The skies blend over about 30 minutes, never a sudden jump. Falling snow and the lit rooms' glow stay as they are in every sky.
+- Words drawn straight on the sky (the hint line under the room) use the tray ink on a light sky and stay light on a dark one, so they always read.
+- The yard and the street keep their own looks. *Claude default:* the yard's backdrop follows the same sky if it uses the same night fill.
+
 **The view** (bible, Building; the same controls on every home screen):
 
 - Pinch to zoom between the whole floor and a close view of one corner. Two fingers drag to slide around. The D-pad slides too.
@@ -119,6 +128,7 @@ The catalog and placing follow the bible's Decorating section and the approved `
 
 - Tabs: seating, tables, beds, storage, lights, plants, rugs, wall, decor, then **Ours** and **Holiday**.
 - Each card shows the piece, its name and small dots for its swatches. In Life mode it also shows the price (spec 006). Out-of-season holiday pieces follow spec 009.
+- **Roomier cards** (Keegan, Dec 10, 2026, from the UX review; mockup `mockups/tray-cards-v1.png`): on screens tall enough (Sarah's phone), the catalog shows three rows of four cards (12 a page). Each card is about 39 game pixels tall: a bigger picture box (about 49 × 27) on top, then one line under it with the price on the left and a slim row of up to four color dots on the right, so the picture never covers the price. Shorter screens keep two rows. The yard's seed and pot cards and search results follow the same card.
 - **Ours** holds their real things from Keegan's photos (To do, Reference sheet). Until those are drawn it shows a "Coming soon" card.
 
 **Placing** (bible, Decorating, Placing):

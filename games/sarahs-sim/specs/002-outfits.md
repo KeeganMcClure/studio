@@ -49,6 +49,7 @@ Follows the approved `style-v1` mockup: the mirror view on top and the wardrobe 
 **The view:**
 
 - The person stands about 3 times map size in front of a standing mirror, in the same warm room look (bible, Outfits).
+- **Twice as big on tall phones** (Keegan, Dec 10, 2026, from the UX review; mockup `mockups/style-2x-v1.png`): where the stage between the name chip and the tray has room, the person, the mirror and the rug draw at exactly 2× (whole pixels, so the art stays sharp), feet on the same floor line. On Sarah's phone the person is about 290 game pixels tall. Where 2× doesn't fit (375 × 667 and smaller), it stays at 1× as now. Taps on the person still open the piece under the finger.
 - Two arrow buttons spin them a quarter turn at a time: front, side, back, other side. A swipe across the person spins too.
 - `style-v1` draws the front and back. The side views match them in detail: the hair's shape and curls from the side, a nose and chin in profile, and the near arm over the body (Keegan, Nov 29).
 - The name at the top opens a short list of the people in this home, so she can dress someone else without leaving.
@@ -62,6 +63,16 @@ Follows the approved `style-v1` mockup: the mirror view on top and the wardrobe 
 **The wardrobe tray** (bible, Outfits, Wardrobe tabs): hair, tops, bottoms, dresses, shoes, extras, then **Ours** and **Holiday**. Coats sit under Tops. Each card shows the piece and its swatch dots, and a heart if it's from their real clothes. In Life mode it also shows the price (spec 006).
 
 **Putting it on:** tap a card, or drag it onto the person. It goes on right away. Tapping a worn piece's card again takes it off.
+
+**Trying on in Life mode** (Keegan, Dec 10, 2026, from the UX review): trying on is always free.
+
+- Tapping or dragging a piece she doesn't own puts it on right away, with no coins taken. Its card shows a small price tag while it's being tried on.
+- Pieces she can't afford can still be tried on.
+- Taking a tried-on piece off, or swapping it for another, costs nothing.
+- **Leaving Style** (HOME, BACK, the menu, or switching to another person) with tried-on pieces still worn opens a confirm: "KEEP THESE?", the pieces' names and their total ("2 pieces · 250 coins"), with **Keep all** and **Put back**. The cursor starts on Keep all. Keep all buys them, and they're hers from then on. Put back takes them off and puts back what she was wearing in those spots before.
+- If she can't afford all of them, the card says how many coins she has, and offers **Put back** and **Keep what I can** (*Claude default:* keeps them in the order she tried them on, while coins last; the rest go back).
+- A piece she already owns is never charged again. Sandbox and gigs work as now (no prices).
+- Outfit favorites with pieces she doesn't own follow the same rule: they go on as a try-on, and leaving asks the same question (part E).
 
 **What goes with what** (*Claude default*):
 
@@ -118,7 +129,7 @@ The same tools as furniture (spec 001, part D), on the `style-v1` piece tray.
 
 - **The heart** saves the whole outfit, with every piece, color, pattern, print and the hairstyle, as a favorite. She names it, with a short default like "Cozy Sunday".
 - Favorites now have two tabs, Rooms and Outfits. Picking an outfit favorite puts it on whoever is on the Style screen, in any home and any mode.
-- In Life mode, pieces she doesn't own show their total price first (spec 006).
+- In Life mode, pieces she doesn't own go on as a try-on, and leaving Style asks Keep all or Put back with their total (part B, Trying on in Life mode).
 - On Sarah, a favorite with another hair color keeps her ginger (part B).
 - **The camera** takes a clean picture of the person in the mirror view, with no tray or buttons, and saves it like a room picture (spec 001, part E).
 
