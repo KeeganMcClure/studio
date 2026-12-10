@@ -2,6 +2,14 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 10, 2026: Bug fixes from Keegan's Style screenshots (chest lines, a shirt when sitting, the hoodie under a coat)
+
+- **Lines from Keegan's nipples (Style, no top):** in his body picture's part map, the nipples and the crease under the pecs were marked as body hair, so they took his dark hair color and drew dark lines across his chest. Those 29 pixels are skin again (`keegan-body.style.front.parts.png`); the crease now shows as a soft skin shadow. His chest hair is unchanged. The small in-room picture was fine.
+- **A shirt when he sits with no top on:** the sitting, computer, game and other action pose pictures colored his top as the grey undershirt when he wore nothing on top. With no top, coat or dress, Keegan's top in a pose is now his skin, as in Style (`pixart.js` wearColors).
+- **The hoodie peeking under Sarah's arms in a long coat:** the sleeve trim under a long-sleeved coat only cleared what stuck out past the coat's sides. It now also clears the top in the coat's own gaps under the arms, between a sleeve and the coat's side. A gap near the middle (an open front) still shows the top.
+- **The hood didn't show over the coat's collar:** a hood now lies over a coat at the back. The hood's outline is marked by hand in the art list (`"hood"` on `lilac-hoodie`, its Sarah and Keegan back pictures), and the top is drawn again over the coat, clipped to it. Left: other hooded tops (the kid's hoodie) have no hood marked yet, so they draw as before; the in-room pictures are too small to need it.
+- Checked by drawing Sarah and Keegan in the lilac hoodie under the long wool coat (back and front) and Keegan shirtless sitting, at the computer and with the game controller, in the built game.
+
 ## Dec 10, 2026: Bug fix, a white line under Louie's feet when he walks (Keegan)
 
 - **The bug:** one frame of Louie's PixelLab walk (`louie-walk.side.f1.png`) had a stray full-width off-white line on its bottom row, left over from the shrink. It showed once per step cycle, so a white line flickered under him now and then.

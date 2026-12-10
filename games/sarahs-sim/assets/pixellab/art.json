@@ -8730,7 +8730,8 @@
       "keegan",
       "sarah"
     ],
-    "note": "From Sarah's photos. Redraws the ♥ piece already in the game.",
+    "note": "From Sarah's photos. Redraws the ♥ piece already in the game. hood: the hood's outline in the back pictures, marked by hand (Dec 10), so the hood lies over a coat's collar.",
+    "hood": { "sarah.style.back": [[0, 0], [88, 0], [88, 70], [57, 70], [47, 82], [41, 82], [28, 70], [0, 70]], "keegan.style.back": [[0, 0], [88, 0], [88, 51], [59, 51], [48, 67], [41, 67], [25, 51], [0, 51]] },
     "approved": "2026-12-06",
     "map": {
       "views": [
