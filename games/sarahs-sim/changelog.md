@@ -2,6 +2,32 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 10, 2026: Walking about a third faster (Keegan: walking felt very slow)
+
+- Sarah, Keegan and visitors walk 3 tiles a second (was 2.2), Louie 1.9 (was 1.4) and Ralph 1.35 (was 1.0), so Ralph is still the slow one. Party guests and the dog are up by the same share.
+- The legs step by distance walked, so the steps quicken with the speed and nobody slides.
+- No spec or bible sets a walking speed. Say if it's now too fast; it's one number.
+
+## Dec 10, 2026: Bug fixes from Keegan's Style screenshots (chest lines, a shirt when sitting, the hoodie under a coat)
+
+- **Lines from Keegan's nipples (Style, no top):** in his body picture's part map, the nipples and the crease under the pecs were marked as body hair, so they took his dark hair color and drew dark lines across his chest. Those 29 pixels are skin again (`keegan-body.style.front.parts.png`); the crease now shows as a soft skin shadow. His chest hair is unchanged. The small in-room picture was fine.
+- **A shirt when he sits with no top on:** the sitting, computer, game and other action pose pictures colored his top as the grey undershirt when he wore nothing on top. With no top, coat or dress, Keegan's top in a pose is now his skin, as in Style (`pixart.js` wearColors).
+- **The hoodie peeking under Sarah's arms in a long coat:** the sleeve trim under a long-sleeved coat only cleared what stuck out past the coat's sides. It now also clears the top in the coat's own gaps under the arms, between a sleeve and the coat's side. A gap near the middle (an open front) still shows the top.
+- **The hood didn't show over the coat's collar:** a hood now lies over a coat at the back. The hood's outline is marked by hand in the art list (`"hood"` on `lilac-hoodie`, its Sarah and Keegan back pictures), and the top is drawn again over the coat, clipped to it. Left: other hooded tops (the kid's hoodie) have no hood marked yet, so they draw as before; the in-room pictures are too small to need it.
+- Checked by drawing Sarah and Keegan in the lilac hoodie under the long wool coat (back and front) and Keegan shirtless sitting, at the computer and with the game controller, in the built game.
+
+## Dec 10, 2026: Bug fix, a white line under Louie's feet when he walks (Keegan)
+
+- **The bug:** one frame of Louie's PixelLab walk (`louie-walk.side.f1.png`) had a stray full-width off-white line on its bottom row, left over from the shrink. It showed once per step cycle, so a white line flickered under him now and then.
+- **The fix:** that one row is cleared in the picture and its part map. The green party-hat walk (birthdays) had the same flaw on frame 4 and is fixed the same way. Both recipes note the hand fix. No other pixels changed.
+- I swept every cat, person and neighbor picture for a full-width line on its edge rows; the others flagged are wide poses (the bed pair, hugs) whose bottom rows are real feet and bedding, not strays.
+
+## Dec 10, 2026: Bug fix, the rowhouses behind the home overlapped (Keegan's phone screenshot)
+
+- **The bug:** the two rows of rowhouses across the back streets both ran through the back corner, and the left row was drawn after the right one, so far houses painted over nearer ones in a jumble.
+- **The fix (`sky.js`):** the rows now meet in one corner block (windows on both its fronts), and every block is drawn back to front, so no house covers one in front of it. Nothing else about the neighborhood changed: same sizes, heights, colors and windows.
+- Checked by drawing the neighborhood zoomed out at day and night, before and after. No spec or bible change.
+
 ## Dec 10, 2026: Free try-on, a bigger Style screen, roomier cards, the sky, the memory book's hint and small fixes (Dev prompt Dec 10, `handoffs/sarahs-sim-dev-prompt-2026-12-10-try-on-and-ux-fixes.md`)
 
 Tested in desktop Chromium at 430 × 932 (ratio 3), 375 × 667 and 320 × 480, by tap. I haven't tested on a real iPhone; that's for Keegan's phone. Sharp words (Job 10) is built but ships **off** (see below).

@@ -10,7 +10,8 @@
   function rand(a, b) { return a + Math.random() * (b - a); }
 
   function Agent(who, kind, f, x, y) {
-    var a = { who: who, kind: kind, f: f, x: x + .5, y: y + .5, z: 0, path: [], speed: kind === 'cat' ? (who === 'ralph' ? 1.0 : 1.4) : 2.2,
+    // speed in tiles a second, about a third faster than at first (Keegan, Dec 10: walking felt slow); the legs step by distance
+    var a = { who: who, kind: kind, f: f, x: x + .5, y: y + .5, z: 0, path: [], speed: kind === 'cat' ? (who === 'ralph' ? 1.35 : 1.9) : 3.0,
       pose: kind === 'cat' ? 'sit' : 'stand', flip: false, back: false, walked: 0, on: null, bubble: null, bar: null, wait: rand(1, 4), react: null };
     a.tile = function () { return { f: a.f, x: Math.floor(a.x), y: Math.floor(a.y) }; };
     a.draw = function (c, p) {

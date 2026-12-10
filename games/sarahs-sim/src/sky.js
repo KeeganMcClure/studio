@@ -70,7 +70,7 @@
     quad(P(A, -5), P(B, -5), P(B, -1.6), P(A, -1.6), T.street); quad(P(A, -1.6), P(B, -1.6), P(B, -1), P(A, -1), T.curb);
     quad(P(-5, A), P(-1.6, A), P(-1.6, B), P(-5, B), T.street); quad(P(-1.6, A), P(-1, A), P(-1, B), P(-1.6, B), T.curb);
     // rowhouses across the streets: their lit (+y, left) and shaded (+x, right) fronts toward the home, far to near
-    var house = function (x0, y0, x1, y1, h, faceY) {
+    var house = function (x0, y0, x1, y1, h, faceY, both) {
       quad(P(x1, y0), P(x1, y1), P(x1, y1, h), P(x1, y0, h), T.shade);
       quad(P(x0, y1), P(x1, y1), P(x1, y1, h), P(x0, y1, h), T.lit);
       poly([P(x0, y0, h), P(x1, y0, h), P(x1, y1, h), P(x0, y1, h)], T.roofTop);
@@ -78,14 +78,19 @@
       quad(P(x1, y0, h - 3), P(x1, y1, h - 3), P(x1, y1, h), P(x1, y0, h), T.trim);
       for (var f = 0; f < Math.floor(h / 30); f++) {
         var z0 = 10 + f * 30;
-        if (faceY) for (var u = x0 + .5; u < x1 - .6; u += 1.4) { var on = rnd() < .5 && T.lit; quad(P(u, y1, z0), P(u + .7, y1, z0), P(u + .7, y1, z0 + 14), P(u, y1, z0 + 14), on ? T.winLit : T.win); }
-        else for (var v = y0 + .5; v < y1 - .6; v += 1.4) { var on2 = rnd() < .5 && T.lit; quad(P(x1, v, z0), P(x1, v + .7, z0), P(x1, v + .7, z0 + 14), P(x1, v, z0 + 14), on2 ? T.winLit : T.win); }
+        if (faceY || both) for (var u = x0 + .5; u < x1 - .6; u += 1.4) { var on = rnd() < .5 && T.lit; quad(P(u, y1, z0), P(u + .7, y1, z0), P(u + .7, y1, z0 + 14), P(u, y1, z0 + 14), on ? T.winLit : T.win); }
+        if (!faceY || both) for (var v = y0 + .5; v < y1 - .6; v += 1.4) { var on2 = rnd() < .5 && T.lit; quad(P(x1, v, z0), P(x1, v + .7, z0), P(x1, v + .7, z0 + 14), P(x1, v, z0 + 14), on2 ? T.winLit : T.win); }
       }
       if (faceY) quad(P(x1 - 1.2, y1, 0), P(x1 - .6, y1, 0), P(x1 - .6, y1, 18), P(x1 - 1.2, y1, 18), T.door);
       else quad(P(x1, y1 - 1.2, 0), P(x1, y1 - .6, 0), P(x1, y1 - .6, 18), P(x1, y1 - 1.2, 18), T.door);
     };
-    for (var hx = A + 1; hx < B - 1; hx += 3.2) house(hx, -12, hx + 3.2, -6, 88 + Math.floor(rnd() * 3) * 10, true);
-    for (var hy = A + 1; hy < B - 1; hy += 3.2) house(-12, hy, -6, hy + 3.2, 88 + Math.floor(rnd() * 3) * 10, false);
+    // The two rows meet in one corner block (x and y -12 to -6) instead of both running through it, and every block is
+    // drawn far to near (by its nearest corner), so no house paints over one in front of it (Keegan, Dec 10: the rows overlapped)
+    var blocks = [[-12, -12, -6, -6, 88 + Math.floor(rnd() * 3) * 10, true, true]];
+    for (var hx = -6; hx < B - 1; hx += 3.2) blocks.push([hx, -12, hx + 3.2, -6, 88 + Math.floor(rnd() * 3) * 10, true]);
+    for (var hy = -6; hy < B - 1; hy += 3.2) blocks.push([-12, hy, -6, hy + 3.2, 88 + Math.floor(rnd() * 3) * 10, false]);
+    blocks.sort(function (a, b) { return (a[2] + a[3]) - (b[2] + b[3]) || (a[0] + a[1]) - (b[0] + b[1]); });
+    blocks.forEach(function (k) { house.apply(null, k); });
     // the street lamp at the back corner, lit at dusk and night
     var lp = P(-1.4, -1.4), z = cam.zoom; c.fillStyle = T.post; c.fillRect(Math.round(lp[0]), Math.round(lp[1] - 34 * z), Math.round(2 * z), Math.round(34 * z));
     c.fillStyle = T.lit ? T.lamp : T.post; c.fillRect(Math.round(lp[0] - 2 * z), Math.round(lp[1] - 38 * z), Math.round(6 * z), Math.round(5 * z));

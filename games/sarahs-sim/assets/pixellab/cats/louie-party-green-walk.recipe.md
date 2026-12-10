@@ -9,3 +9,5 @@ Louie: walk, in a green party hat.
 - Game size: drawn at 64x64, then shrunk with PixelLab `resize` in one step to 24x24 (Louie), 1 gen per frame. Specks of 2 pixels or fewer removed. Each frame has a `.parts.png` (all `#000000`: cats are never recolored). The 64 px drawings are kept in the Game Designer project files (pixellab-cats/2x-source/lower-v2).
 - Why redrawn (Dec 7, 2026): the game's check found the first walk pictures more than 10% taller than the code cats (tail held up). This walk is low, tail straight back, so it fits the code walk's height.
 - Approved: the base look by Keegan on Dec 6, 2026; Keegan asked for the rest to follow it without more approvals.
+
+- Hand-fixed Dec 10, 2026: frame 4 had a stray full-width light line on its bottom row (row 23), the same flaw as Louie's plain walk frame 1, so a white line flashed under his feet. That row is cleared in the picture and its part map; nothing else changed.

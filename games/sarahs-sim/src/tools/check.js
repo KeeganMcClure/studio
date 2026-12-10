@@ -4600,6 +4600,10 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       const r = await page.evaluate(async () => {
         const G = SSG, out = [], frame = () => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
         G.menu = null; G.openMode('life'); G.knock = null; G.toastT = null; G.reminder = null; SS.setDate(2026, 11, 10);
+        // the house holds still while the book is checked: a live moment (Ralph turning up while Keegan cooks, both cats asleep)
+        // found mid-test would land between the ones the test finds (Dec 10: seen once walking got faster)
+        SS.stopSarahIdle(G); SS.stopActions(G); G.tgIdleT = 1e9; G.kday = null; G.scene = null; G.agents.forEach(a => { a.path = []; a.wait = 1e9; a.arrive = null; });
+        if (!window.__bookTick0) window.__bookTick0 = SS.bookTick; SS.bookTick = function () {};   // the once-a-second watcher waits (put back below)
         const B = SS.book(); Object.keys(B.moments).forEach(k => delete B.moments[k]); B.photos.length = 0;
         const draw = async (tab, pg) => { G.pop = null; SS.openBook(G, tab, pg || 0); await frame(); return G.nextCardAt; };
         // day one: just the card, on the first page under the reward ribbon
@@ -4645,7 +4649,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         for (const k of ['cats', 'garden', 'kitchen', 'holidays', 'home', 'friends', 'us']) { card = await draw(k); if (!card) { out.push(k + ': no card on day one'); continue; }
           if (card.y + card.h > G.H - 10 - 24 || card.x < 8 || card.x + card.w > 240 - 22) out.push(k + ': the card does not fit the page'); }
         SS.moment(G, 'louie-nap'); card = await draw('cats'); if (!card || card.y + card.h > G.H - 10 - 24) out.push('the card under a moment does not fit the page');
-        G.menu = null; SS.setDate(null);
+        G.menu = null; SS.setDate(null); SS.bookTick = window.__bookTick0;
         return out;
       });
       r.forEach(o => bad.push(w + 'x' + h + ': ' + o));

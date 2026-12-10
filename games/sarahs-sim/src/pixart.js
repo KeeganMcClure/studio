@@ -631,14 +631,16 @@
     var hb = layerView(o.hair || '', who, v + '.behind');
     var brim = noHat ? null : brimRow(o, who, v, an[0], an[1]);
     if (view === 'front' && A.has(o.hair || '', hb)) drawHairUnder(c, o.hair, hb, an[0], an[1], { colors: personColors('hair', o, L, H) }, brim);
+    var hood = null;
     layers.sort(byRank).forEach(function (ly) {
       if (ly.slot === 'hair' && hatHides(o, v)) return;
       var pp = personPatterns(ly.slot, o) || {};
       var off = ly.slot === 'hair' ? hairOffset(ly.id, who, size, view) : [0, 0];
       var lo = { colors: personColors(ly.slot, o, L, H), patterns: pp.patterns, patternKey: pp.patternKey };
       if (ly.slot === 'hair') drawHairUnder(c, ly.id, layerView(ly.id, who, v), an[0] + off[0], an[1] + off[1], lo, brim);
-      else if (ly.slot === 'top') drawTopTrimmed(c, ly.id, layerView(ly.id, who, v), an[0], an[1], lo, coatTrim(o, who, v, an[0], an[1]));
+      else if (ly.slot === 'top') { hood = { id: ly.id, v: layerView(ly.id, who, v), x: an[0], y: an[1], opts: lo }; drawTopTrimmed(c, ly.id, hood.v, an[0], an[1], lo, coatTrim(o, who, v, an[0], an[1])); }
       else A.draw(c, ly.id, layerView(ly.id, who, v), an[0] + off[0], an[1] + off[1], lo);
+      if (ly.slot === 'coat') drawHoodOver(c, hood);
     });
     SS.artPersonOverlay(c, who, o, L, H, size, view, an);
     if (Object.keys(STACK).length > 120) STACK = {};
@@ -815,17 +817,33 @@
     var key = 'coat|' + w.id + '|' + cv, b = BRIM[key];
     if (b === undefined) {
       var pic = A.paint(w.id, cv, {}), W = pic.width, Hh = pic.height, dd = pic.getContext('2d').getImageData(0, 0, W, Hh).data, rows = [], top = -1, bot = -1;
-      for (var y = 0; y < Hh; y++) { var l = -1, r = -1; for (var x = 0; x < W; x++) if (dd[(y * W + x) * 4 + 3] > 128) { if (l < 0) l = x; r = x; } rows[y] = [l, r]; if (l >= 0) { if (top < 0) top = y; bot = y; } }
+      for (var y = 0; y < Hh; y++) { var l = -1, r = -1, m = new Uint8Array(W); for (var x = 0; x < W; x++) if (dd[(y * W + x) * 4 + 3] > 128) { m[x] = 1; if (l < 0) l = x; r = x; } rows[y] = [l, r, m]; if (l >= 0) { if (top < 0) top = y; bot = y; } }
       b = BRIM[key] = top < 0 ? null : { rows: rows, from: top + Math.round((bot - top) / 5), to: bot };
     }
     if (!b) return null;
     var an = A.anchor(w.id, cv); return { x0: ax - an[0], y0: ay - an[1], b: b };
   }
+  // a hood lies over a coat's collar at the back (Keegan's bug, Dec 10: the hood didn't show over the coat's collar). The
+  // hood's outline in the top's back picture is marked by hand in the art list ("hood": a polygon in the picture's pixels,
+  // per view); after the coat, the top is drawn again clipped to it. A top with no hood marked draws nothing more
+  function drawHoodOver(c, h) {
+    var e = h && A.entry(h.id), poly = e && e.hood && e.hood[h.v]; if (!poly || !A.has(h.id, h.v)) return;
+    var an = A.anchor(h.id, h.v), x0 = Math.round(h.x) - an[0], y0 = Math.round(h.y) - an[1];
+    c.save(); c.beginPath(); poly.forEach(function (p, i) { if (i) c.lineTo(x0 + p[0], y0 + p[1]); else c.moveTo(x0 + p[0], y0 + p[1]); }); c.closePath(); c.clip();
+    A.draw(c, h.id, h.v, h.x, h.y, h.opts); c.restore();
+  }
   function drawTopTrimmed(c, id, v, x, y, opts, trim) {
     if (!trim) { A.draw(c, id, v, x, y, opts); return; }
     var t = document.createElement('canvas'); t.width = c.canvas.width; t.height = c.canvas.height;
     var tc = t.getContext('2d'); A.draw(tc, id, v, x, y, opts); var B = trim.b;
-    for (var ry = B.from; ry <= B.to; ry++) { var row = B.rows[ry], cy = trim.y0 + ry; if (!row || row[0] < 0 || cy < 0 || cy >= t.height) continue; tc.clearRect(0, cy, Math.max(0, trim.x0 + row[0]), 1); tc.clearRect(trim.x0 + row[1] + 1, cy, t.width, 1); }
+    for (var ry = B.from; ry <= B.to; ry++) {
+      var row = B.rows[ry], cy = trim.y0 + ry; if (!row || row[0] < 0 || cy < 0 || cy >= t.height) continue;
+      tc.clearRect(0, cy, Math.max(0, trim.x0 + row[0]), 1); tc.clearRect(trim.x0 + row[1] + 1, cy, t.width, 1);
+      // and in the gaps inside the coat's own outline away from its middle: under the arms, between a sleeve and the coat's
+      // side (Keegan's bug, Dec 10: the hoodie's color peeked under her arms). A gap near the middle (an open front) stays
+      var mid = (row[0] + row[1]) / 2, q = (row[1] - row[0]) / 4;
+      for (var gx = row[0] + 1; gx < row[1]; gx++) if (!row[2][gx] && Math.abs(gx - mid) > q) tc.clearRect(trim.x0 + gx, cy, 1, 1);
+    }
     c.drawImage(t, 0, 0);
   }
   // a hair layer drawn with everything above the brim taken away
@@ -913,6 +931,9 @@
     var S = SS.SPR, L = SS.lookOf(G, who), skin = L && L.skin ? L.skin[1] : undefined, sl = S.sleeve(D), lw = S.legWear(D);
     // a coat is the top in a pose (its sleeves too, unless it has none, like the puffer vest); then a dress; then the top
     var topSlot = D.coat ? 'coat' : D.dress ? 'dress' : 'top', top = seenColor(D, topSlot, S.topRamp(D)[1]);
+    // Keegan with nothing on top is bare-chested in a pose too, as in Style (Dec 9 sweep C 7), not in the grey undershirt
+    // (Keegan's bug, Dec 10: sitting at the computer put a shirt on him)
+    if (who === 'keegan' && !D.coat && !D.dress && !D.top) top = skin;
     var slSlot = D.coat && D.coatArms !== false ? 'coat' : D.dress ? 'dress' : 'top', sleeves = sl.longS && !sl.bare ? seenColor(D, slSlot, sl.mid) : skin;
     var bottoms = lw.bare ? lw.r[1] : seenColor(D, D.dress && D.dressPants ? 'dress' : D.dress ? 'dress' : 'bottom', lw.r[1]);
     return { top: top, sleeves: sleeves, bottoms: bottoms, shoes: D.shoes ? D.shoes.r[1] : skin, skin: skin,
@@ -1185,6 +1206,7 @@
     var cv = document.createElement('canvas'); cv.width = bs[0]; cv.height = bs[1]; var c = cv.getContext('2d');
     var hb = 'style.' + view + '.behind', brim = brimRow(o, null, (CLOTHES_ON[art.body] || art.body) + '.style.' + view, an[0], an[1]);
     if (view === 'front' && h.id && A.has(h.id, hb)) drawHairUnder(c, h.id, hb, an[0], an[1], { colors: personColors('hair', o, L, H) }, brim);
+    var hood = null;
     artLayers(art, view).sort(byRank).forEach(function (ly) {
       if (ly.slot === 'hair' && hatHides(o, ly.v)) return;
       var pp = personPatterns(ly.slot, o) || {}, cols;
@@ -1196,8 +1218,9 @@
       else cols = personColors(ly.slot, o, L, H);
       var off = ly.slot === 'hair' ? hairOffset(ly.id, null, 'style', view, gender) : [0, 0];
       if (ly.slot === 'hair') drawHairUnder(c, ly.id, ly.v, an[0] + off[0], an[1] + off[1], { colors: cols, patterns: pp.patterns, patternKey: pp.patternKey }, brim);
-      else if (ly.slot === 'top') drawTopTrimmed(c, ly.id, ly.v, an[0], an[1], { colors: cols, patterns: pp.patterns, patternKey: pp.patternKey }, coatTrim(o, null, ly.v, an[0], an[1]));
+      else if (ly.slot === 'top') { hood = { id: ly.id, v: ly.v, x: an[0], y: an[1], opts: { colors: cols, patterns: pp.patterns, patternKey: pp.patternKey } }; drawTopTrimmed(c, ly.id, ly.v, an[0], an[1], hood.opts, coatTrim(o, null, ly.v, an[0], an[1])); }
       else A.draw(c, ly.id, ly.v, an[0] + off[0], an[1] + off[1], { colors: cols, patterns: pp.patterns, patternKey: pp.patternKey });
+      if (ly.slot === 'coat') drawHoodOver(c, hood);
       if (ly.slot === 'head' && h.cap) hairCap(c, art, view, an, tint);
       // no drawn face (and none in the head picture): the code face from their look, under the hair, placed by how far this
       // head sits from Sarah's (women) or Keegan's (men), whose face points are measured
