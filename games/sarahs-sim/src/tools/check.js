@@ -722,8 +722,9 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       const screens = { style: () => { G.menu = null; SS.openStyle(G, 'sarah'); }, catalog: () => { G.menu = null; G.tray.open = true; G.tray.tab = 'seating'; G.tray.page = 0; }, creator: () => { G.menu = null; SS.openCreator(G); G.menu.tab = 'face'; } };
       for (const k in screens) {
         screens[k](); await wait(250); let small = 0, lost = 0;
-        G.hits.slice().forEach(h => {
-          if (h.block || (h.w * sc >= 32 && h.h * sc >= 32)) return; small++;
+        const all = G.hits.slice(), under = h => { const i = all.indexOf(h), cx = h.x + h.w / 2, cy = h.y + h.h / 2; return all.slice(i + 1).some(b => b.block && cx >= b.x && cx < b.x + b.w && cy >= b.y && cy < b.y + b.h); };   // under a screen's cover: not hers to tap (Dec 10)
+        all.forEach(h => {
+          if (h.block || (h.w * sc >= 32 && h.h * sc >= 32) || under(h)) return; small++;
           const cx = h.x + h.w / 2, cy = h.y + h.h / 2, hx = Math.max(h.w / 2, 16 / sc - .5) - .3, hy = Math.max(h.h / 2, 16 / sc - .5) - .3;
           [[cx - hx, cy], [cx + hx, cy], [cx, cy - hy], [cx, cy + hy]].forEach(q => { const g = SS.uiHit({ x: q[0], y: q[1] }); if (!g || g.block || g.w * g.h > 240 * G.H / 4) lost++; });
         });
@@ -4577,10 +4578,10 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         G.turnHome(); await new Promise(o2 => setTimeout(o2, 400));
       }
       G.cam.zoom = 1;
-      // no green lawn in December: the lot's grass draws in the snow colors
+      // no green lawn in December: the lot's grass draws in the snow colors (its two fill greens; the tuft green is shared with a code-drawn potted plant)
       for (const h of [15, 18, 23]) { await at(h, 0); const g0 = G.look.snowGround; if (!g0) { out.push('no snow ground in December at ' + h); continue; }
         const cvs = document.createElement('canvas'), W = G.W; cvs.width = 2000; cvs.height = 1500; const c2 = cvs.getContext('2d');
-        const d = SS.screenPx(0, 0, 240, G.H).data; let green = 0; for (let i = 0; i < d.length; i += 4) { const [rr, gg, bb] = [d[i], d[i + 1], d[i + 2]]; if ((rr === 0x8b && gg === 0xbd && bb === 0x73) || (rr === 0x86 && gg === 0xb8 && bb === 0x6e) || (rr === 0x79 && gg === 0xa9 && bb === 0x64)) green++; }
+        const d = SS.screenPx(0, 0, 240, G.H).data; let green = 0; for (let i = 0; i < d.length; i += 4) { const [rr, gg, bb] = [d[i], d[i + 1], d[i + 2]]; if ((rr === 0x8b && gg === 0xbd && bb === 0x73) || (rr === 0x86 && gg === 0xb8 && bb === 0x6e)) green++; }
         if (green > 0) out.push(`at ${h}:00 in December ${green} green lawn pixels show`); void W; void c2; }
       SS.setDate(null); SS.setClock(null);
       return out;
