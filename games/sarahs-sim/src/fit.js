@@ -158,4 +158,12 @@
     return render(fm.S, pixels(src), fm.w, fm.h);
   };
   SS.fitReady = function (id, body, view) { return A.has(id, body + '.' + view); };
+  // can this piece ever draw on that body, drawn for it or fitted onto it? Asked of the art list only, nothing decoded (the
+  // wardrobe asks it of every card: Keegan's pick Dec 10, a made person's wardrobe shows only what they can wear in pictures)
+  SS.fitCan = function (id, body) {
+    var e = A.list[id]; if (!e || A.code) return false; if (!e.bodies || (e.bodies || []).indexOf(body) >= 0) return true;
+    var d = SS.clothById && SS.clothById(id), srcWho = FIT[body]; if (!srcWho || !d || d.young) return false;
+    if (srcWho === 'keegan' && SS.herOnly && SS.herOnly(d)) return false;
+    return e.bodies.indexOf(srcWho) >= 0;
+  };
 })();

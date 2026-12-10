@@ -288,6 +288,7 @@
   // sarah-curls: her own curly bob with a top bun from her first-test picture (studio PR #471), her day hair from Dec 7
   var HAIR_OF = { sarah: ['sarah-curls', 'pinned', 'bob', 'curls', 'pony', 'messy-updo'], keegan: ['buzz', 'crop', 'bald'], made: Object.keys(HAIR).filter(function (h) { return h !== 'messy-updo' && h !== 'sarah-curls' && PHOTO_HAIR.indexOf(h) < 0; }) };
   SS.MADE_HAIR = HAIR_OF.made;
+  SS.hairFor = function (who) { return (HAIR_OF[who] || HAIR_OF.made).slice(); };
   // four of the photo styles go in the Creator too (Keegan, Dec 6: every asset that can go in the Creator goes there; Dec 8
   // groups prompt, Job 2): the kid bowl cut on kid boys, the kid bob on kid girls (a nonbinary kid gets both), and the bob with
   // bangs and the high and tight on grown-ups. Each keeps its code look to fall back on (HAIR_BASE)
@@ -361,6 +362,7 @@
   // They're left out of his wardrobe, can't be put on him, and come off him in old saves and favorites (his own clothes go back on)
   var HER_ONLY = ['pleated-skirt', 'leggings', 'strappy-heels', 'pink-bralette', 'floral-eyelet-crop-top', 'floral-eyelet-midi-skirt', 'orange-v-neck-blouse',
     'yellow-crochet-halter', 'ditsy-floral-tie-blouse', 'black-sports-bra', 'pink-mesh-top', 'black-mini-skirt', 'green-leggings'];
+  function held(d) { return !!(d && SS.ART_PEOPLE_WAIT && SS.ART_PEOPLE_WAIT.indexOf(d.id) >= 0 && window.StudioArt && StudioArt.any()); }
   SS.herOnly = function (d) { return !!d && (d.slot === 'dress' || HER_ONLY.indexOf(d.id) >= 0); };
   function notHers(G, who, o, sleep) {
     if (who !== 'keegan' || !o) return o;
@@ -524,6 +526,18 @@
   SS.figure = function (G, who, face, t) { var L = SS.lookOf(G, who), o = SS.outfitOf(G, who), H = SS.hairColors(G, who), raw = who !== 'sarah' && who !== 'keegan' && SS.madeArt ? SS.rawLookOf(G, who) : null, ma = raw && SS.madeArt(raw, o);
     return ((who === 'sarah' || who === 'keegan') && SS.artFigure(who, L, o, H, face)) || (ma && SS.artRowFigure(ma, face, raw)) || figureRaw(L, o, H, face, t); };
   // any look and outfit (the Creator's cards draw each choice this way)
+  // any look and outfit in pictures where the pictures cover it, else the code figure (Keegan's pick Dec 10, Style sweep F 4:
+  // the Creator's option cards, a made person's Favorites card and the challenge board's client faces). Returns { img, win }:
+  // win(x, y, w, h) maps a box on the 52 x 124 code figure (its head 9..43 by 4..40) onto this figure, so a crop shows the same
+  // part of the person either way
+  SS.lookFigure = function (rawLook, o, H, face) {
+    var art = SS.madeArt && SS.madeArt(rawLook, o), pic = art && SS.artRowFigure && SS.artRowFigure(art, face || 0, rawLook);
+    if (pic && !pic.waiting && SS.artHeadBox) {
+      var hb = SS.artHeadBox(art.head, 'style.' + (face === 2 ? 'back' : face % 2 ? 'side' : 'front')), sx = (hb[2] - hb[0] + 1) / 34, sy = (hb[3] - hb[1] + 1) / 36;
+      return { img: pic, art: art, win: function (x, y, w, h) { return [Math.round(hb[0] + (x - 9) * sx), Math.round(hb[1] + (y - 4) * sy), Math.max(1, Math.round(w * sx)), Math.max(1, Math.round(h * sy))]; } };
+    }
+    return { img: SS.figureRaw(rawLook, o, H, face || 0, 0), art: null, win: function (x, y, w, h) { return [x, y, w, h]; } };
+  };
   SS.figureRaw = function (rawLook, o, H, face, t) { var L = {}; for (var k in rawLook) L[k] = rawLook[k]; L.skin = SS.SKINS[rawLook.skin || 0]; L.eye = SS.EYE_COLORS[rawLook.eye || 0]; L.lip = rawLook.lip !== undefined ? SS.LIP_COLORS[rawLook.lip] : null; return figureRaw(L, o, H, face, t || 0); };
   // SS.codeFace (spec 012, part D, People: the code face over a PixelLab head): the same drawing as the figure, with only
   // the face's own strokes let through (eyes, brows, nose, mouth, freckles, blush, hoops, the Creator's face extras; not
@@ -539,7 +553,11 @@
     // have no pictures and won't get any (too small for PixelLab; spec 012, part D, step 12)
     var oo = what === 'print' ? o : { hair: 'bald' };
     if (what === 'extras') SS.CODE_EXTRAS.forEach(function (sl) { if (o && o[sl]) oo[sl] = o[sl]; });
-    try { draw(cv.getContext('2d'), L, oo, face === 3 ? 1 : face, 0, H); } finally { FACE = null; }
+    // the face filter is in R(); the code hair's curved strokes (side strands, the pinned bun's hook) draw with stroke() and
+    // fill(), so on this canvas they only draw while the filter is on, never code hair over a picture (Dec 9 sweep D 1)
+    var fc = cv.getContext('2d'), P2 = CanvasRenderingContext2D.prototype;
+    ['stroke', 'fill'].forEach(function (fn) { fc[fn] = function () { if (FACE && FACE.on) return P2[fn].apply(this, arguments); }; });
+    try { draw(fc, L, oo, face === 3 ? 1 : face, 0, H); } finally { FACE = null; }
     if (Object.keys(FACES).length > 60) FACES = {};
     return (FACES[k] = cv);
   };
@@ -1202,6 +1220,18 @@
     owned(G);
     var from = G.menu && G.menu.kind === 'people' ? { kind: 'people', cur: G.menu.cur } : null;
     G.menu = { kind: 'style', who: who || 'sarah', face: 0, tab: 'tops', page: 0, cur: 0, happy: 0, back: from };
+    SS.styleWarm(G, G.menu.who); SS.styleWarm(G, G.menu.who === 'keegan' ? 'sarah' : 'keegan');
+  };
+  // start decoding a person's Style pictures before they show (Dec 9 sweep A 2): both outfits (the sun and the moon), all three
+  // views. Made people and the guest warm through their own figure. Never the whole wardrobe (the Dec 7 memory fix)
+  SS.styleWarm = function (G, who) {
+    if (!SS.artWarmLook) return true;
+    if (who === 'sarah' || who === 'keegan') {
+      var L = SS.lookOf(G, who), ok = SS.artWarmLook(who, SS.outfitOf(G, who), L);   // what they wear now (the moon's, if it's on)
+      return SS.artWarmLook(who, SS.sleepOutfitOf(G, who), L) && ok;   // and the sleep outfit, for the moon
+    }
+    [0, 1, 2].forEach(function (f) { SS.figure(G, who, f, 0); });
+    return true;
   };
   // back: B goes one step back (the People list, if she came from it); HOME and Start go home (Dec 1 sweep)
   SS.closeStyle = function (G, back) {
@@ -1209,6 +1239,8 @@
     if (G.styleGig) { G.confirm = { title: 'LEAVE THIS GIG?', text: 'Hand it in from the banner. Leaving now pays nothing.', options: ['KEEP GOING', 'LEAVE'], cur: 0, pick: function (i) { if (i === 1) SS.gigQuit(G); } }; return; }
     var m = G.menu;
     if (G.moveIn && m && m.who === G.moveIn && SS.openMoveIn(G, m.who)) { G.changed(true); return; }   // a person just made or edited: where do they live? (spec 003, part E)
+    // the home's map pictures of what they now wear, so the map figure is a picture on its first frame (Dec 9 sweep A 10)
+    if (SS.artWarmLook && SS.mapWear) ['sarah', 'keegan'].forEach(function (w) { var D = SS.mapWear(G, w); if (D && D.outfit) SS.artWarmLook(w, D.outfit, SS.lookOf(G, w), ['map.front', 'map.back', 'map.front.walk1', 'map.front.walk2', 'map.back.walk1', 'map.back.walk2']); });
     G.menu = back && m && m.back || null; G.changed(true);
   };
   SS.spinStyle = function (G, d) { var m = G.menu; m.face = (m.face + (d || 1) + 4) % 4; };
@@ -1228,6 +1260,13 @@
     return PIECES.filter(function (d) {
       if (who === 'keegan' && SS.herOnly(d)) return false;   // Sarah's pieces only: never in Keegan's wardrobe (Keegan, Dec 7)
       if (!SS.wearsPiece(G, who, d)) return false;   // Job 5: pieces for made and real people, kid pieces on kids
+      // a piece whose picture is held back (SS.ART_PEOPLE_WAIT: the sage bucket hat) would turn the whole person to code, so its
+      // card is hidden while pictures are on, unless they're wearing it now (a save that wears it keeps it, in code). Dec 9
+      // sweep D 4: hidden until Keegan picks how it should show
+      if (held(d) && !((SS.outfitOf(G, who)[d.slot] || {}).id === d.id)) return false;
+      // a made person in pictures sees only the pieces they can wear in pictures (Keegan's pick Dec 10, Style sweep F 1); what
+      // they wear now always shows
+      if (SS.artMadeCanWear && !SS.artMadeCanWear(G, who, d) && !((SS.outfitOf(G, who)[d.slot] || {}).id === d.id)) return false;
       if (tab === 'holiday') return !!d.holiday && (!inLife || have.indexOf(d.id) >= 0 || !SS.inSeason || SS.inSeason(d.holiday, now));
       if (d.only && d.only !== who && (who === 'sarah' || who === 'keegan')) return false;   // drawn for one body only (its art.json bodies): left out of the other's wardrobe (Keegan, Dec 6)
       return tab === 'ours' ? d.ours : d.tab === tab;
@@ -1368,6 +1407,7 @@
     var trayTop = H - SS.STYLE_TRAY;
     hit(G, 0, 0, W, H, function () {}, { block: true });
     var fl = backdrop(c, W, 0, trayTop, t);
+    SS.styleWarm(G, m.who);   // what's on now, all three views, and the moon's (Dec 9 sweep A)
     // the person, with a little happy hop when something new goes on (Claude default)
     var hop = m.happy && now - m.happy < 420 ? Math.round(Math.sin((now - m.happy) / 420 * Math.PI) * 5) : 0;
     // the figure's size comes from the figure drawn: 52 x 124 in code, 88 x 168 in PixelLab art (spec 012, part F)
@@ -1387,7 +1427,13 @@
     if (hop > 2) { SS.heart(fx + 4, fy + 6 - hop, P.rose); SS.heart(fx + DW - 10, fy + 2 - hop, P.roseHi); }
     m.fig = { x: fx, y: fy, w: DW, h: DH, s: sc };
     // a tap on something they're wearing opens its colors (part C)
-    hit(G, fx + 6, fy + 2, DW - 12, DH - 4, function (p) { var sl = slotAt(SS.outfitOf(G, m.who), p ? (p.y - fy) / sc : 60); if (sl) SS.editPiece(G, sl); });
+    hit(G, fx + 6, fy + 2, DW - 12, DH - 4, function (p) {
+      var o2 = SS.outfitOf(G, m.who), sl = null;
+      // the picture figure: the piece drawn under the finger (Dec 9 sweep G 1); the code figure: its own heights
+      if (p && img.width === SS.ART_FIG_SIZE[0] && SS.artSlotAt) { var lx = Math.floor((p.x - fx) / sc), ly2 = Math.floor((p.y - fy) / sc); if (m.face === 3) lx = FW - 1 - lx; sl = SS.artSlotAt(m.who, o2, SS.lookOf(G, m.who), m.face, lx, ly2); }
+      if (sl === null) sl = slotAt(o2, p ? (p.y - fy) / sc * 124 / FHt : 60);
+      if (sl) SS.editPiece(G, sl);
+    });
     // a swipe across the person spins them (game.js); the arrows spin a quarter turn
     var ay = Math.min(trayTop - 70, fy + 60);
     SS.chip(8, ay, '‹', 22); hit(G, 2, ay - 6, 34, 26, function () { SS.spinStyle(G, -1); }, { tip: 'style' });
@@ -1490,15 +1536,22 @@
     c.fillStyle = '#f3d2c4'; c.fillRect(0, 0, w, h); for (var i = 0; i < w; i += 8) { c.fillStyle = '#efc8b9'; c.fillRect(i, 0, 4, h); }
     c.fillStyle = '#d39a66'; c.fillRect(0, h - 8, w, 8);
     if (fav.whoId === 'sarah' || fav.whoId === 'keegan') SS.person(c, fav.whoId, Math.round(w / 2), h - 2, { look: SS.wearDesc(fav.outfit, fav.H, fav.whoId) });   // their own map sprite, crisp (people-v1)
-    else { var fig = SS.figureRaw(fav.look, fav.outfit, fav.H, 0, 0), fh = Math.min(fig.height, (h - 2) * 2); c.drawImage(fig, 0, 0, fig.width, fh, Math.round(w / 2 - fig.width / 4), 1, fig.width / 2, fh / 2); }   // a made person: the big figure at half size, head to knee
+    else {   // a made person: the big figure head to knee, its head drawn at half the code head's size, in pictures where they have them (Style sweep F 4)
+      var LF = SS.lookFigure(fav.look, fav.outfit, fav.H, 0), fig = LF.img, k2 = 17 / LF.win(9, 4, 34, 36)[2], fh = Math.min(fig.height, Math.floor((h - 2) / k2));
+      c.drawImage(fig, 0, 0, fig.width, fh, Math.round(w / 2 - fig.width * k2 / 2), 1, Math.round(fig.width * k2), Math.round(fh * k2));
+    }   // a made person: the big figure at half size, head to knee
     if (Object.keys(FPIC).length > 60) FPIC = {};
     return (FPIC[k] = cv);
   };
   // the Style camera: a clean picture of the person in the mirror view, no tray or buttons (part E), kept like a room picture
-  SS.styleSnap = function (G) {
-    var m = G.menu, W = G.W0, top = 20, bottom = G.H - SS.STYLE_TRAY, cv = document.createElement('canvas'); cv.width = W; cv.height = bottom - top;
+  SS.styleSnap = function (G, tries) {
+    var m = G.menu; if (!m || m.kind !== 'style') return null;
+    // a photo is kept for good: while the look's pictures still decode, wait for them (up to 3 s), never keep a stand-in figure
+    var img = SS.figure(G, m.who, m.face, G.t);
+    if (SS.artFigWaiting && (tries || 0) < 60) { SS.styleWarm(G, m.who); setTimeout(function () { SS.styleSnap(G, (tries || 0) + 1); }, 50); return null; }
+    var W = G.W0, top = 20, bottom = G.H - SS.STYLE_TRAY, cv = document.createElement('canvas'); cv.width = W; cv.height = bottom - top;
     var c = cv.getContext('2d'); c.imageSmoothingEnabled = false; c.translate(0, -top);
-    var fl = backdrop(c, W, 0, bottom, G.t), img = SS.figure(G, m.who, m.face, G.t), fx = Math.round(W / 2 - img.width / 2), fy = fl + 22 - img.height + 4;
+    var fl = backdrop(c, W, 0, bottom, G.t), fx = Math.round(W / 2 - img.width / 2), fy = fl + 22 - img.height + 4;
     if (m.face === 3) { c.save(); c.translate(fx + img.width, fy); c.scale(-1, 1); c.drawImage(img, 0, 0); c.restore(); } else c.drawImage(img, fx, fy);
     var out = document.createElement('canvas'); out.width = cv.width * 3; out.height = cv.height * 3; var oc = out.getContext('2d'); oc.imageSmoothingEnabled = false; oc.drawImage(cv, 0, 0, out.width, out.height);
     var small = document.createElement('canvas'), k = Math.min(1, 140 / cv.width); small.width = Math.round(cv.width * k); small.height = Math.round(cv.height * k); var sc2 = small.getContext('2d'); sc2.imageSmoothingEnabled = false; sc2.drawImage(cv, 0, 0, small.width, small.height);
@@ -1651,7 +1704,7 @@
   }
   SS.typePrintLine = typeLine;
   // the name opens a short list of the people in this home, made people included (spec 002, part A)
-  function pickWho(G, who) { var m = G.menu; m.who = who; m.face = 0; m.page = 0; m.cur = 0; m.list = false; }
+  function pickWho(G, who) { var m = G.menu; m.who = who; m.face = 0; m.page = 0; m.cur = 0; m.list = false; SS.styleWarm(G, who); }
   function drawNameList(G, W, y) {
     var c = G.c, R = SS.R, m = G.menu, list = SS.styleWho(G), rh = 18, w = 124, x = Math.round(W / 2 - w / 2), h = list.length * rh + 6;
     SS.hit(G, 0, 0, W, G.H, function () { m.list = false; });   // a tap anywhere else closes it

@@ -531,7 +531,12 @@
   // A person draws in pictures only when their body, head and every layer they are wearing right now have pictures at that
   // size and view; otherwise their whole figure draws in code. Layers, back to front: hair behind, body, shoes, bottoms, top or
   // dress, coat, head, (code face), hair, beard, hat, extras, (code prints, tattoos, the phone glow).
-  var ORDER = ['hairBack', 'body', 'under', 'shoes', 'bottom', 'top', 'dress', 'coat', 'head', 'face', 'hair', 'beard', 'hat', 'glasses', 'ears', 'clip', 'scarf', 'bag'];
+  // the scarf sits at the neck and the tote's strap over the coat, both under hair that falls in front (Dec 9 sweep C 5)
+  var ORDER = ['hairBack', 'body', 'under', 'shoes', 'bottom', 'top', 'dress', 'coat', 'head', 'face', 'scarf', 'bag', 'hair', 'beard', 'hat', 'glasses', 'ears', 'clip'];
+  // a layer's place in the stack: overalls go over the top, so the bib and straps show over a tee or a sweater (Dec 9 sweep
+  // C 4); a coat still goes over them
+  function rank(ly) { var i = ORDER.indexOf(ly.slot); if (ly.slot === 'bottom') { var d = SS.clothById && SS.clothById(ly.id); if (d && d.kind === 'overalls') return ORDER.indexOf('top') + .5; } return i; }
+  function byRank(a, b) { return rank(a) - rank(b); }
   function layersOf(who, o, L, noHat) {
     var out = [{ slot: 'body', id: 'body-' + who }, { slot: 'head', id: 'head-' + who }];
     if (o && o.hair && o.hair !== 'bald') out.push({ slot: 'hair', id: o.hair });
@@ -539,7 +544,7 @@
     // glasses, sunglasses, hoops and the claw clip are code extras over the stack (step 12), never picture layers
     SS.WEAR_SLOTS.forEach(function (k) { if (noHat && k === 'hat') return; if (SS.CODE_EXTRAS.indexOf(k) >= 0) return; if (o && o[k] && o[k].id) out.push({ slot: k, id: o[k].id, w: o[k] }); });
     // the plain grey underlayer, its own layer, only where the game draws it today: nothing on top, nothing on the bottom
-    if (o && !o.dress && !o.top) out.push({ slot: 'under', id: 'under-top' });
+    if (o && !o.dress && !o.top && who !== 'keegan') out.push({ slot: 'under', id: 'under-top' });   // Keegan with no top is bare-chested (Dec 9 sweep C 7)
     if (o && !o.dress && !o.bottom) out.push({ slot: 'under', id: 'under-bottom' });
     return out;
   }
@@ -597,7 +602,17 @@
   }
   // size 'style' or 'map'; view front, back, side, plus a pose (.walk1, .walk2) for the map. Returns the stacked picture as
   // { cv, ax, ay } (the anchor is the foot point) or null for code
-  var STACK = {};
+  var STACK = {}, LAST = {}, BLANK = {};
+  // while a look's pictures decode: the last picture figure of this person at this size and view, else an empty one the size
+  // of the picture figure (its anchor from the art list, so it lands where the picture will); waiting: true marks it, so a
+  // photo can wait for the real one. Map size has no empty one (null: the map's own rules, Dec 8 sweep C 48)
+  SS.artWaitFig = function (who, size, view) {
+    var l = LAST[who + '|' + size + '.' + view]; if (l) return { cv: l.cv, ax: l.ax, ay: l.ay, waiting: true };
+    if (size !== 'style') return null;
+    var an = A.anchor('body-' + who, 'style.' + view), k = who + view, b = BLANK[k];
+    if (!b) { b = document.createElement('canvas'); b.width = SS.ART_FIG_SIZE[0]; b.height = SS.ART_FIG_SIZE[1]; BLANK[k] = b; }
+    return { cv: b, ax: an[0], ay: an[1], waiting: true };
+  };
   SS.artPersonStack = function (who, o, L, H, size, view, noHat) {
     if (!A.any() || !o) return null;
     // the code face (eyes, brows, freckles, makeup, blinks), tee prints, tattoos and the phone glow go over the layers at the
@@ -605,20 +620,29 @@
     if (!SS.artPersonOverlay) return null;
     var layers = layersOf(who, o, L, noHat), v = size + '.' + view, k = who + '|' + v + '|' + JSON.stringify(o) + '|' + JSON.stringify(L) + '|' + H.join() + '|' + A.version;
     if (STACK[k] !== undefined) return STACK[k];
-    for (var i = 0; i < layers.length; i++) if (!A.has(layers[i].id, layerView(layers[i].id, who, v))) return (STACK[k] = null);   // every layer, for this body
+    // every layer, for this body: a layer with no picture is code (spec 012 part G); one still decoding keeps the last picture
+    // figure drawn for this person at this size and view on screen, or an empty one, never a moment of code (Dec 9 sweep A)
+    var wait = false;
+    for (var i = 0; i < layers.length; i++) { var s = A.state(layers[i].id, layerView(layers[i].id, who, v)); if (s < 0) return (STACK[k] = null); if (!s) wait = true; }
+    var hbw = layerView(o.hair || '', who, v + '.behind'); if (view === 'front' && A.entry(o.hair || '') && A.state(o.hair, hbw) === 0) wait = true;
+    if (wait) return SS.artWaitFig(who, size, view);
     var an = A.anchor('body-' + who, v), bs = A.size('body-' + who, v), cv = document.createElement('canvas'); cv.width = bs[0]; cv.height = bs[1];
     var c = cv.getContext('2d');
     var hb = layerView(o.hair || '', who, v + '.behind');
-    if (view === 'front' && A.has(o.hair || '', hb)) A.draw(c, o.hair, hb, an[0], an[1], { colors: personColors('hair', o, L, H) });
-    layers.sort(function (a, b) { return ORDER.indexOf(a.slot) - ORDER.indexOf(b.slot); }).forEach(function (ly) {
+    var brim = noHat ? null : brimRow(o, who, v, an[0], an[1]);
+    if (view === 'front' && A.has(o.hair || '', hb)) drawHairUnder(c, o.hair, hb, an[0], an[1], { colors: personColors('hair', o, L, H) }, brim);
+    layers.sort(byRank).forEach(function (ly) {
       if (ly.slot === 'hair' && hatHides(o, v)) return;
       var pp = personPatterns(ly.slot, o) || {};
       var off = ly.slot === 'hair' ? hairOffset(ly.id, who, size, view) : [0, 0];
-      A.draw(c, ly.id, layerView(ly.id, who, v), an[0] + off[0], an[1] + off[1], { colors: personColors(ly.slot, o, L, H), patterns: pp.patterns, patternKey: pp.patternKey });
+      var lo = { colors: personColors(ly.slot, o, L, H), patterns: pp.patterns, patternKey: pp.patternKey };
+      if (ly.slot === 'hair') drawHairUnder(c, ly.id, layerView(ly.id, who, v), an[0] + off[0], an[1] + off[1], lo, brim);
+      else if (ly.slot === 'top') drawTopTrimmed(c, ly.id, layerView(ly.id, who, v), an[0], an[1], lo, coatTrim(o, who, v, an[0], an[1]));
+      else A.draw(c, ly.id, layerView(ly.id, who, v), an[0] + off[0], an[1] + off[1], lo);
     });
     SS.artPersonOverlay(c, who, o, L, H, size, view, an);
     if (Object.keys(STACK).length > 120) STACK = {};
-    return (STACK[k] = { cv: cv, ax: an[0], ay: an[1] });
+    return (LAST[who + '|' + v] = STACK[k] = { cv: cv, ax: an[0], ay: an[1] });
   };
   // photo hair drawn on the other body's head (drawnOn: man or woman, #444) moves onto this one: the man's head sits higher
   // than Sarah's by these, at Style size (Keegan, Dec 6); the map figure is about a quarter the size, so a quarter of it, rounded
@@ -658,10 +682,13 @@
     if (who === 'sarah' || who === 'keegan') return who;
     var raw = SS.rawLookOf && G ? SS.rawLookOf(G, who) : null; return raw && raw.gender === 'man' ? 'keegan' : 'sarah';
   }
+  var WAIT_ICON = null;
   SS.artPieceIcon = function (d, who, sw, G) {
-    if (!d || !A.any() || !A.has('body-sarah', 'style.front')) return null;
-    var body = iconBody(G, who, d), v = body + '.style.front';
-    if (!A.has(d.id, v)) { body = body === 'sarah' ? 'keegan' : body === 'keegan' ? 'sarah' : body; v = body + '.style.front'; if (!A.has(d.id, v)) return null; }
+    if (!d || !A.any() || A.state('body-sarah', 'style.front') < 0) return null;
+    // a picture still decoding shows an empty icon spot for that moment, never the code icon first (Dec 9 sweep A 7)
+    var body = iconBody(G, who, d), v = body + '.style.front', st = A.state(d.id, v);
+    if (st < 0) { body = body === 'sarah' ? 'keegan' : body === 'keegan' ? 'sarah' : body; v = body + '.style.front'; st = A.state(d.id, v); if (st < 0) return null; }
+    if (!st) { if (!WAIT_ICON) { var wc = document.createElement('canvas'); wc.width = wc.height = 1; WAIT_ICON = { cv: wc, dot: null, waiting: true }; } return WAIT_ICON; }
     var k = d.id + '|' + body + '|' + (sw || 0) + '|' + A.version; if (ICON[k] !== undefined) return ICON[k];
     if (++ICON_N > 400) { ICON = {}; ICON_N = 1; }
     var o = {}; o[d.slot] = { id: d.id, sw: sw || 0 };
@@ -755,6 +782,66 @@
   };
   // a hat hides the hair above its brim (hideHairAbove, per view): the hair layer is skipped where the hat says so
   function hatHides(o, v) { var e = o.hat && A.entry(o.hat.id); return !!(e && e.hideHairAbove && e.hideHairAbove[v] === 'all'); }
+  // where a worn hat's brim sits, column by column in the person canvas: in each column the hat covers, its lowest drawn row;
+  // beside the hat, the row of its nearest edge column. Hair above that is hidden, so no curl, bun or ponytail pokes up through
+  // or out around a crown (Dec 9 sweep D 2). No hat in the art list carries hideHairAbove rows yet, so they're measured from
+  // the picture (spec 012 part B: the Developer measures a missing field). null: no hat, or its picture isn't ready
+  var BRIM = {};
+  function brimRow(o, who, v, ax, ay) {
+    var w = o && o.hat; if (!w || !w.id) return null;
+    var hv = who ? layerView(w.id, who, v) : v; if (!A.has(w.id, hv)) return null;
+    var key = w.id + '|' + hv, b = BRIM[key];
+    if (b === undefined) {
+      var pic = A.paint(w.id, hv, {}); b = null;
+      if (pic) {
+        var W = pic.width, Hh = pic.height, d = pic.getContext('2d').getImageData(0, 0, W, Hh).data, cols = [];
+        for (var x = 0; x < W; x++) { cols[x] = -1; for (var y = Hh - 1; y >= 0; y--) if (d[(y * W + x) * 4 + 3] > 128) { cols[x] = y; break; } }
+        var first = cols.findIndex(function (q) { return q >= 0; }), last = W - 1; while (last >= 0 && cols[last] < 0) last--;
+        if (first >= 0) b = { cols: cols, first: first, last: last };
+      }
+      BRIM[key] = b;
+    }
+    if (!b) return null;
+    var an = A.anchor(w.id, hv);
+    return { x0: ax - an[0], y0: ay - an[1], b: b };
+  }
+  // a top under a long-sleeved coat keeps its sleeves inside the coat's own (Keegan's pick, Dec 10: "Trim the sleeves only"):
+  // in the coat's rows, below its shoulders (the top fifth, where a hood sits at the back of the neck) and above its hem,
+  // the top's pixels left or right of the coat's own are taken away. A hood and a hem below a short jacket stay. A vest or a
+  // short-sleeved coat trims nothing: the top's sleeves are meant to show (Dec 9 sweep C 3)
+  function coatTrim(o, who, v, ax, ay) {
+    var w = o && o.coat, d = w && SS.clothById && SS.clothById(w.id); if (!d || d.sleeve === 'none' || d.sleeve === 'short' || /short-sleeve/i.test(d.name) || d.kind === 'vest') return null;
+    var cv = who ? layerView(w.id, who, v) : v; if (!A.has(w.id, cv)) return null;
+    var key = 'coat|' + w.id + '|' + cv, b = BRIM[key];
+    if (b === undefined) {
+      var pic = A.paint(w.id, cv, {}), W = pic.width, Hh = pic.height, dd = pic.getContext('2d').getImageData(0, 0, W, Hh).data, rows = [], top = -1, bot = -1;
+      for (var y = 0; y < Hh; y++) { var l = -1, r = -1; for (var x = 0; x < W; x++) if (dd[(y * W + x) * 4 + 3] > 128) { if (l < 0) l = x; r = x; } rows[y] = [l, r]; if (l >= 0) { if (top < 0) top = y; bot = y; } }
+      b = BRIM[key] = top < 0 ? null : { rows: rows, from: top + Math.round((bot - top) / 5), to: bot };
+    }
+    if (!b) return null;
+    var an = A.anchor(w.id, cv); return { x0: ax - an[0], y0: ay - an[1], b: b };
+  }
+  function drawTopTrimmed(c, id, v, x, y, opts, trim) {
+    if (!trim) { A.draw(c, id, v, x, y, opts); return; }
+    var t = document.createElement('canvas'); t.width = c.canvas.width; t.height = c.canvas.height;
+    var tc = t.getContext('2d'); A.draw(tc, id, v, x, y, opts); var B = trim.b;
+    for (var ry = B.from; ry <= B.to; ry++) { var row = B.rows[ry], cy = trim.y0 + ry; if (!row || row[0] < 0 || cy < 0 || cy >= t.height) continue; tc.clearRect(0, cy, Math.max(0, trim.x0 + row[0]), 1); tc.clearRect(trim.x0 + row[1] + 1, cy, t.width, 1); }
+    c.drawImage(t, 0, 0);
+  }
+  // a hair layer drawn with everything above the brim taken away
+  function drawHairUnder(c, id, v, x, y, opts, brim) {
+    if (!brim) { A.draw(c, id, v, x, y, opts); return; }
+    var t = document.createElement('canvas'); t.width = c.canvas.width; t.height = c.canvas.height;
+    var tc = t.getContext('2d'); A.draw(tc, id, v, x, y, opts);
+    var B = brim.b;
+    for (var cx = 0; cx < t.width; cx++) {
+      var hx = cx - brim.x0, col = B.cols[Math.max(B.first, Math.min(B.last, hx))];
+      if (hx >= B.first && hx <= B.last && col < 0) continue;   // a gap between a hat's parts: leave the hair
+      var row = brim.y0 + col; if (row > 0) tc.clearRect(cx, 0, 1, row);
+    }
+    c.drawImage(t, 0, 0);
+  }
+
 
   // the map person (SS.person): standing and walking only; sitting, lying and action poses stay code until their pose
   // pictures arrive. Returns the head's top (as SS.person does) or null to draw in code
@@ -982,15 +1069,52 @@
     var D = SS.mapWear(G, who); if (!D || !D.outfit) return null;
     var st = SS.artPersonStack(who, D.outfit, SS.lookOf(G, who), SS.hairColors(G, who), 'style', 'front', D.noHat); if (!st) return null;
     var X = Math.round(x) - st.ax, Y = Math.round(y) - st.ay;
-    if (top) { var tp = TOPS[st.cv.width + 'x' + st.cv.height + who]; if (tp === undefined) { tp = 0; var d = st.cv.getContext('2d').getImageData(0, 0, st.cv.width, st.cv.height).data; for (var i = 3; i < d.length; i += 4) if (d[i] > 128) { tp = Math.floor(i / 4 / st.cv.width); break; } TOPS[st.cv.width + 'x' + st.cv.height + who] = tp; } Y = Math.round(y) - tp; }
+    if (top) { var tp = TOPS[st.cv.width + 'x' + st.cv.height + who]; if (tp === undefined && st.waiting) tp = 0; if (tp === undefined) { tp = 0; var d = st.cv.getContext('2d').getImageData(0, 0, st.cv.width, st.cv.height).data; for (var i = 3; i < d.length; i += 4) if (d[i] > 128) { tp = Math.floor(i / 4 / st.cv.width); break; } TOPS[st.cv.width + 'x' + st.cv.height + who] = tp; } Y = Math.round(y) - tp; }
     c.drawImage(st.cv, X, Y); return [X, Y, st.cv.width, st.cv.height];
   };
   // the Style figure (SS.figure): faces 0 front, 1 side, 2 back, 3 side flipped (the caller flips face 3, as today).
   // Returns a canvas the size of the PixelLab figure (88 x 168) or null for code
   SS.artFigure = function (who, L, o, H, face) {
-    if (!A.any()) return null;
+    SS.artFigWaiting = false; if (!A.any()) return null;
     var st = SS.artPersonStack(who, o, L, H, 'style', face === 2 ? 'back' : face % 2 ? 'side' : 'front', false);
+    SS.artFigWaiting = !!(st && st.waiting);
     return st ? st.cv : null;
+  };
+  // which worn piece is under a tap on the Style picture figure (x, y in the figure's own pixels, face 3 already unflipped):
+  // the topmost clothing layer with a drawn pixel there, within 2 px (Dec 9 sweep G 1: the code figure's heights don't fit the
+  // 168 px picture). Code extras (glasses, hoops, the claw clip) are found by the face. '' for no piece; null when the
+  // person isn't in pictures (the caller uses the code heights)
+  SS.artSlotAt = function (who, o, L, face, x, y) {
+    if (!A.any() || (who !== 'sarah' && who !== 'keegan') || !o) return null;
+    var view = face === 2 ? 'back' : face % 2 ? 'side' : 'front', v = 'style.' + view, an = A.anchor('body-' + who, v);
+    var layers = layersOf(who, o, L).filter(function (ly) { return ly.w; }).sort(byRank).reverse();
+    for (var r = 0; r <= 2; r++) for (var i = 0; i < layers.length; i++) {
+      var ly = layers[i], lv = layerView(ly.id, who, v); if (!A.has(ly.id, lv)) return null;
+      var pic = A.paint(ly.id, lv, {}), la = A.anchor(ly.id, lv), px = x - (an[0] - la[0]), py = y - (an[1] - la[1]);
+      if (!pic) continue;
+      var d = pic.getContext('2d').getImageData(Math.max(0, px - r), Math.max(0, py - r), 2 * r + 1, 2 * r + 1).data;
+      for (var k = 3; k < d.length; k += 4) if (d[k] > 128) return ly.slot;
+    }
+    var hb = A.has('head-' + who, v) ? headBox(who, v) : null;
+    if (hb && y >= hb[1] && y <= hb[3] + 4) { var ex = ['glasses', 'ears', 'clip'].filter(function (k2) { return o[k2]; }); if (ex.length) return ex[0]; }
+    return '';
+  };
+  // start decoding a look's pictures before they are drawn (Dec 9 sweep A): its body, head, hair (and hair behind), beard and
+  // every worn layer, at these sizes and views (default Style front, side and back). Only these: never the whole wardrobe, so
+  // the decode caches stay small (Dec 7 memory fix). Returns true when every one is ready now
+  SS.artWarmLook = function (who, o, L, views) {
+    if (!A.any() || !o) return true;
+    var ready = true;
+    (views || ['style.front', 'style.side', 'style.back']).forEach(function (v) {
+      layersOf(who, o, L).forEach(function (ly) { if (A.state(ly.id, layerView(ly.id, who, v)) === 0) ready = false; });
+      if (o.hair && /\.front$/.test(v) && A.entry(o.hair) && A.state(o.hair, layerView(o.hair, who, v + '.behind')) === 0) ready = false;
+    });
+    return ready;
+  };
+  // one piece's own pictures for this person, ahead of wearing it (a card touched in Style)
+  SS.artWarmPiece = function (who, id, views) {
+    if (!A.any() || !A.entry(id)) return;
+    (views || ['style.front', 'style.side', 'style.back']).forEach(function (v) { A.state(id, layerView(id, who, v)); });
   };
 
   // ---------- real people in pictures (Job 6, Dec 8; PRs #482, #483) ----------
@@ -1006,6 +1130,14 @@
   // short cap in code (hair: { cap: true, tint }): the top of their own head picture down to the brow, in the hair color,
   // with a lighter row for shine.
   var CLOTHES_ON = { sarah: 'sarah', man: 'keegan', 'man-sleeves': 'keegan' };   // the man body wears every keegan-body cloth (#444)
+  // would this made person (or guest, or draft) still draw in pictures wearing piece d? true when they're in code anyway, so
+  // nothing is hidden from someone the pictures don't cover (Keegan's pick Dec 10 for Style sweep F 1: hide the rest)
+  SS.artMadeCanWear = function (G, who, d) {
+    if (!A.any() || who === 'sarah' || who === 'keegan' || !SS.rawLookOf) return true;
+    var raw = SS.rawLookOf(G, who), art = raw && SS.madeArt(raw, SS.outfitOf(G, who)); if (!art || SS.artRowMissing(art, 0, true)) return true;
+    if (SS.CODE_EXTRAS.indexOf(d.slot) >= 0) return true;   // glasses, hoops and the clip are code over any picture
+    return SS.fitCan ? SS.fitCan(d.id, CLOTHES_ON[art.body] || art.body) : !!A.entry(d.id);
+  };
   function artGender(b) { return /^(sarah|.*-w|.*-g)$/.test(b) ? 'woman' : 'man'; }
   // hair that falls over the eyes on a head (Job 6 item 4: twists and Sarah's curls on the wide woman's head): that
   // combination isn't offered in pictures, so the person keeps their code look
@@ -1036,19 +1168,24 @@
     var hid = art.hair && art.hair.id; if (hid && (SS.ART_BROW_CLASH[art.head] || []).indexOf(hid) >= 0) miss.push(hid + ' covers the eyes on ' + art.head);
     return miss.join(', ');
   };
-  var ROWFIG = {};
+  var ROWFIG = {}, ROWLAST = {};
   // look: the row's code look (the Creator's shape), which the code extras are drawn from
   SS.artRowFigure = function (art, face, look) {
-    if (!A.any() || SS.artRowMissing(art, face)) return null;
+    if (!A.any() || SS.artRowMissing(art, face, true)) return null;   // a layer with no picture listed: code
     var view = face === 2 ? 'back' : face % 2 ? 'side' : 'front', k = JSON.stringify(art) + '|' + view + '|' + JSON.stringify(look || null) + '|' + A.version;
     if (ROWFIG[k]) return ROWFIG[k];
+    // listed but still decoding: their last picture figure at this view, or an empty one, never a moment of code (Dec 9 sweep A)
+    var lk = art.body + '|' + art.head + '|' + view, wait = false, no = false;
+    artLayers(art, view).forEach(function (ly) { var st = A.state(ly.id, ly.v); if (st < 0) no = true; else if (!st) wait = true; });
+    if (no) return null;
+    if (wait) { if (ROWLAST[lk]) return ROWLAST[lk]; var bl = document.createElement('canvas'); bl.width = SS.ART_FIG_SIZE[0]; bl.height = SS.ART_FIG_SIZE[1]; bl.waiting = true; return bl; }
     var skin = typeof art.skin === 'number' ? SS.SKINS[art.skin][1] : art.skin || SS.SKINS[2][1];
     var h = art.hair || {}, tint = h.tint || '#5e4030', H = [h.hi || lighter(tint, .25), tint], L = { skin: [null, skin], hi: h.hi || null };
     var o = art.clothes || {}, gender = artGender(art.body), bid = 'body-' + art.body, an = A.anchor(bid, 'style.' + view), bs = A.size(bid, 'style.' + view);
     var cv = document.createElement('canvas'); cv.width = bs[0]; cv.height = bs[1]; var c = cv.getContext('2d');
-    var hb = 'style.' + view + '.behind';
-    if (view === 'front' && h.id && A.has(h.id, hb)) A.draw(c, h.id, hb, an[0], an[1], { colors: personColors('hair', o, L, H) });
-    artLayers(art, view).sort(function (a, b) { return ORDER.indexOf(a.slot) - ORDER.indexOf(b.slot); }).forEach(function (ly) {
+    var hb = 'style.' + view + '.behind', brim = brimRow(o, null, (CLOTHES_ON[art.body] || art.body) + '.style.' + view, an[0], an[1]);
+    if (view === 'front' && h.id && A.has(h.id, hb)) drawHairUnder(c, h.id, hb, an[0], an[1], { colors: personColors('hair', o, L, H) }, brim);
+    artLayers(art, view).sort(byRank).forEach(function (ly) {
       if (ly.slot === 'hair' && hatHides(o, ly.v)) return;
       var pp = personPatterns(ly.slot, o) || {}, cols;
       if (ly.slot === 'body' || ly.slot === 'face') cols = { skin: skin };
@@ -1058,7 +1195,9 @@
       else if (ly.slot === 'beard') cols = { hair: art.beardTint || tint, hi: art.beardTint || H[0] };
       else cols = personColors(ly.slot, o, L, H);
       var off = ly.slot === 'hair' ? hairOffset(ly.id, null, 'style', view, gender) : [0, 0];
-      A.draw(c, ly.id, ly.v, an[0] + off[0], an[1] + off[1], { colors: cols, patterns: pp.patterns, patternKey: pp.patternKey });
+      if (ly.slot === 'hair') drawHairUnder(c, ly.id, ly.v, an[0] + off[0], an[1] + off[1], { colors: cols, patterns: pp.patterns, patternKey: pp.patternKey }, brim);
+      else if (ly.slot === 'top') drawTopTrimmed(c, ly.id, ly.v, an[0], an[1], { colors: cols, patterns: pp.patterns, patternKey: pp.patternKey }, coatTrim(o, null, ly.v, an[0], an[1]));
+      else A.draw(c, ly.id, ly.v, an[0] + off[0], an[1] + off[1], { colors: cols, patterns: pp.patterns, patternKey: pp.patternKey });
       if (ly.slot === 'head' && h.cap) hairCap(c, art, view, an, tint);
       // no drawn face (and none in the head picture): the code face from their look, under the hair, placed by how far this
       // head sits from Sarah's (women) or Keegan's (men), whose face points are measured
@@ -1073,7 +1212,7 @@
       c.drawImage(SS.codeFace(codeLook(look, art), o, H, view === 'side' ? 1 : 0, 'extras'), at[0], at[1]);
     }
     if (Object.keys(ROWFIG).length > 40) ROWFIG = {};
-    return (ROWFIG[k] = cv);
+    return (ROWLAST[lk] = ROWFIG[k] = cv);
   };
   // a code look (the Creator's shape) ready for SS.codeFace; facial hair drawn by a picture beard comes out of it
   function codeLook(look, art) {

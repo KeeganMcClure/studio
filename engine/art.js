@@ -9,6 +9,7 @@
 //
 //   StudioArt.has(id, view)       is there an approved, decoded picture (and its part map) for this view? No: draw in code
 //   StudioArt.complete(id, views) every one of these views is there (a thing converts whole or not at all)
+//   StudioArt.state(id, view)     1 ready, 0 listed but still decoding (started now), -1 no picture: draw in code
 //   StudioArt.paint(id, view, colors, opts)  the picture with its parts recolored (cached per combination):
 //       colors  { part: '#hex' }  each part's chosen color; a part with no color is drawn as in the picture
 //       opts.patterns { part: fn(w, h, hex) -> canvas }  a pattern drawn across that part's pixels, then shaded by the picture
@@ -126,6 +127,22 @@
     if (!im || !im.width) return false;
     if (!pm) return false;
     return true;
+  };
+  // has(), told apart: 1 the picture is ready to draw; 0 it is listed and will be, but hasn't decoded yet (decoding is started
+  // now); -1 there is no picture (not listed, failed, never derivable). A game can keep its last picture on screen through a
+  // 0 instead of drawing code for a moment (Sarah's Sim, Dec 9 Style sweep A); -1 still means code.
+  function stateOf(k) {
+    var im = A.img[k]; if (im) return im.width ? 1 : -1;
+    if (SRC[k]) { if (A.failed.indexOf(k) >= 0) return -1; decode(k); return 0; }
+    if (!A.derive) return -1;
+    var dv = DERIVED.get(k); if (dv === undefined) { dv = A.derive(k); if (dv === undefined) return 0; DERIVED.set(k, dv, dv ? dv.width * dv.height : 1); }
+    return dv && dv.width ? 1 : -1;
+  }
+  A.state = function (id, view) {
+    if (A.code) return -1;
+    var e = A.list[id]; if (!e) return -1;
+    var k = id + '.' + view, a = stateOf(k), b = e.parts && Object.keys(e.parts).length ? stateOf(k + '.parts') : 1;
+    return a < 0 || b < 0 ? -1 : a && b ? 1 : 0;
   };
   A.complete = function (id, views) { if (A.code || !A.list[id] || !views || !views.length) return false; for (var i = 0; i < views.length; i++) if (!A.has(id, views[i])) return false; return true; };
   // the anchor for a view: its own, else the same view without the body it was drawn for (clothes per body: <body>.<view>),

@@ -603,6 +603,8 @@
     if (pick && pick.piece && pick.piece.uid === G.sel) { G.startMove(pick.piece); drag = { kind: 'hold', moving: true }; aimHold(p, false); return; }
     drag = { kind: 'pan', last: p };
   }
+  // a finger down on a Style card starts decoding that piece's pictures, before the tap ends (Dec 9 sweep A 3)
+  function onDown(p) { var sh = G.menu && G.menu.kind === 'style' && uiHit(p); if (sh && sh.styleCard && sh.styleCard.piece && SS.artWarmPiece) SS.artWarmPiece(G.menu.who, sh.styleCard.piece.id); return false; }
   function onDrag(p) {
     if (!drag) return;
     if (drag.kind === 'guide') SS.guideDrag(G, drag, p);
@@ -672,7 +674,7 @@
       SS.cookPointer(G, ev === 'pointerdown' ? 'down' : ev === 'pointermove' ? 'move' : 'up', p);
     });
   });
-  StudioGesture.attach(cv, { tap: onTap, dragStart: onDragStart, drag: onDrag, dragEnd: onDragEnd, cancel: onCancel, pinch: onPinch, pinchEnd: snapZoom });
+  StudioGesture.attach(cv, { down: onDown, tap: onTap, dragStart: onDragStart, drag: onDrag, dragEnd: onDragEnd, cancel: onCancel, pinch: onPinch, pinchEnd: snapZoom });
 
   // ---------- input: buttons ----------
   function press(k) {

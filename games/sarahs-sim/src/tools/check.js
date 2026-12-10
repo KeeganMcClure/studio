@@ -1988,7 +1988,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       G.menu = null; SS.openStyle(G, 'sarah'); G.menu.tab = 'tops'; await frame();
       const chip = G.hits.filter(h => h.w === 20 && h.h === 17).pop(); if (!chip) out.push('a worn card has no brush chip'); else { chip.fn(); if (!G.menu.edit) out.push('the brush chip does not open the piece tray'); }
-      G.menu.edit = null; await frame(); const F = G.menu.fig; const tapFig = G.hits.filter(h => h.x === F.x + 6).pop(); if (tapFig) tapFig.fn({ x: F.x + 26, y: F.y + 60 }); if (!G.menu.edit || G.menu.edit.slot !== 'top') out.push('a tap on her top does not open its colors');
+      G.menu.edit = null; await frame(); const F = G.menu.fig; const tapFig = G.hits.filter(h => h.x === F.x + 6).pop(); if (tapFig) tapFig.fn({ x: F.x + Math.round(F.w / 2), y: F.y + Math.round(F.h * .45) });   // the middle of her chest on either figure (code 52 x 124, picture 88 x 168: Dec 9 sweep G 1) if (!G.menu.edit || G.menu.edit.slot !== 'top') out.push('a tap on her top does not open its colors');
       SS.stylePress(G, 'a'); if (G.menu.edit.mode !== 'paint') out.push('A in the piece tray does not open Paint parts');
       SS.stylePress(G, 'right'); SS.stylePress(G, 'a'); if (!(SS.outfitOf(G, 'sarah').top.colors || {}).body) out.push('A in the paint tray does not paint');
       SS.stylePress(G, 'b'); SS.stylePress(G, 'b'); if (G.menu.edit) out.push('B does not go back out of the trays');
