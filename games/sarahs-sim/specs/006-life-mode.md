@@ -189,6 +189,7 @@ The Cooking screen is a short minigame: chop, stir and plate one of Keegan's nin
 
 - She starts with 500 coins. The prices and pay follow the bible's tables.
 - **The shop is the catalog.** In Life mode each card shows its price. Buying puts the piece in her tray, and Put away keeps it in storage, so she never has to buy it again.
+- **Clothes are tried on for free** (Keegan, Dec 10, 2026): on the Style screen she pays only when she leaves and taps Keep all (spec 002, part B, Trying on in Life mode). A tap never buys clothes by itself.
 - **Selling back** refunds every coin she paid. Before anything is sold, she gets a confirm with the cursor on Keep (`studio-bible/play.md`).
 - Special sets (memory book rewards, visitor gifts, holiday pieces) show a little ribbon and how to earn them instead of a price. Holiday pieces go on sale during their holiday and stay hers after.
 - There are no bills, rent or running costs (bible, Nothing is lost).

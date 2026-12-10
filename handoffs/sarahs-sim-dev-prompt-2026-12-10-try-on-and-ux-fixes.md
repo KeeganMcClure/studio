@@ -1,0 +1,54 @@
+# Sarah's Sim: Developer prompt, Dec 10, 2026: free try-on and five small UX fixes
+
+Written by the Game Designer for Keegan, from the Dec 10 UX review (played on the Dev build at 430 × 932, ratio 3, by tap). Sources: spec 002 part B (Trying on in Life mode, new Dec 10), spec 006 (Coins), spec 011 (tips), spec 014, `style.js`, `ui.js`, `guide.js`, `game.js`. Code read on `main` at dda0d2c. Copy everything below the line into the Developer.
+
+---
+
+You're the Game Developer on KeeganMcClure/studio. This session is Sarah's Sim (`games/sarahs-sim/`). Six jobs, in order. Job 1 is a rule change Keegan picked on Dec 10; jobs 2 to 6 are small fixes with no design change. All of it merges before the **Dec 19** feature freeze so the Dec 20 to 22 phone test covers it.
+
+Read first: spec 002 part B, **Trying on in Life mode**; spec 006, Coins; the top of `changelog.md`. Test at 430 × 932 at ratio 3 first, then 375 × 667 and 320 × 480, by tap only. Never put Keegan in Sarah's pieces, and never make a contact sheet of him in her clothes (Keegan, Dec 7). If a fix would change a bible rule, a spec or an approved picture, stop and ask Keegan: 2 to 4 options, one marked (Recommended) with a one-line reason, plus "Something else".
+
+## Job 1: free try-on in Life mode (spec 002 part B)
+
+**Now:** in Life mode, `SS.wear` (`style.js`, around line 400) takes the coins the moment she taps a piece she doesn't own (`G.save.coins -= cost; owned(G).push(d.id)`), and taking it off refunds nothing. On the review run, two taps spent 250 of her 500 starting coins.
+
+**Build it as spec 002 part B says:**
+
+1. A tap or drag on a piece she doesn't own puts it on with no coins taken, even if she can't afford it. Mark it as tried on (not owned) on the outfit, and show a small price tag on its card while it's worn.
+2. Off, or swapped for another piece: free, nothing else happens.
+3. Leaving Style any way (HOME tab, BACK, the menu, switching person, `SS.closeStyle`, the B key) with tried-on pieces still worn opens a confirm in the usual menu card: **KEEP THESE?**, their names, "2 pieces · 250 coins", buttons **Keep all** (cursor starts here) and **Put back**. Keep all pays and adds them to `owned`. Put back restores what she wore in those slots before she opened Style.
+4. Not enough coins for all: the card says how many she has, with **Put back** and **Keep what I can** (keeps them in try-on order while coins last; the rest go back).
+5. Outfit favorites with pieces she doesn't own go on as a try-on and ask the same on leaving (spec 002 part E).
+6. Owned pieces are never charged again. Sandbox, gigs and challenges: no change.
+7. Saves: a tried-on piece is never saved as owned. If the app closes mid try-on, it reopens in what she wore before (no save version change should be needed; flag it if one is).
+8. The "outfit" memory book moment and the ORANGE ROCKS moment still fire when she wears the piece, as now.
+9. The Style tip line ("Tap a piece to try it on") is now true; leave it.
+
+**Checks to add to `npm run check`:** in Life with 500 coins, tapping three unowned pieces leaves 500 coins; leaving by HOME shows KEEP THESE? with the right total; Keep all takes it; Put back restores the old outfit and coins; with 100 coins, Keep what I can keeps only what fits; nothing tried on survives a reload as owned.
+
+## Job 2: Bigger text spills past the HOME / STYLE / BUILD tabs
+
+With Bigger text on, the three tray tab words grow past their 48 px chips and touch each other (home tray `modeTabs` in `ui.js` line ~113, and the Style tray at `style.js` line ~1460). Pass a fit width (about 44) to `txt` so the words stay inside their chips at both sizes. Check every other chip-sized label in Bigger text while you're there.
+
+## Job 3: undo and redo look like blank boxes
+
+When there's nothing to undo or redo, `ui.js` (lines ~73 to 81) draws both buttons at 55% so the arrows almost vanish and they read as two empty grey squares. Keep the button at full card color and draw the arrow in `P.soft` (dim but clearly an arrow), like the page arrows when there's no next page.
+
+## Job 4: tips that cover what they talk about
+
+`SS.drawTip` (`guide.js` line ~469) places the card above its target if it fits, else below. Seen on her phone size: the Style tip covers the ‹ › spin arrows it describes, the home tip covers the "Tap the floor to walk" hint line, and the memory book tip covers the reward strip at the top of the page. Place each tip so it covers neither its target nor any button its words name (try above, then below, then the side with the fewest buttons under it). Check every tip key at all three sizes.
+
+## Job 5: bigger touch areas
+
+Measured on her phone (points; Apple's guide is 44 × 44): right-side buttons (floors, walls, turn, undo, redo, yard, menu) 33 × 23; tray tab icons 32 × 33; page arrows ‹ › 27 × 23; search button 37 × 22; the top bar's Find Sarah face 28 × 28. Grow each **touch area** (the `hit` rectangle), not the drawing, as far as its neighbors allow, without overlapping another button's area. Goal: at least 24 game px in each direction where there's room (40 points on her phone). Re-run the tap tests in check.js and the 600 random taps.
+
+## Job 6: open the home with the room in the middle
+
+On the review run the home opened with the room sitting low and about 40% of the screen empty dark above it (Life, 3 PM, top floor). `centerCam` (`game.js` line ~145) aims for the middle between the top bar and the tray, so look at what moves it: `clampCam`'s top limit, a stored `camRec` from an older screen size, or the tray state used. Opening the home, switching floors with 1/2/3 and coming back from Style should put the lit floor in the middle of that space at 1×. Pinch, slide and Find Sarah work as now.
+
+## When done
+
+- Changelog entry (dated): what was built, anything left, and any change from spec 002 part B under "Changes from the spec".
+- Tick the bible To do line "Free try-on and small UX fixes (Keegan, Dec 10)" with an indented `Done <date>:` line in plain words.
+- `npm run check` in `src/` passes; rebuild Dev.
+- Tell Keegan what to test on the phone: try on three pieces in Life and leave both ways; Bigger text on the tray; tap the small buttons with a thumb.
