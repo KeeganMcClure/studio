@@ -1,10 +1,10 @@
-# Sarah's Sim: Developer prompt, Dec 10, 2026: free try-on, a bigger Style screen, roomier tray cards, sharp words and five small UX fixes
+# Sarah's Sim: Developer prompt, Dec 10, 2026: free try-on, a bigger Style screen, roomier tray cards, a sky by time of day, sharp words and five small UX fixes
 
 Written by the Game Designer for Keegan, from the Dec 10 UX review (played on the Dev build at 430 × 932, ratio 3, by tap). Sources: spec 002 part B (Trying on in Life mode, new Dec 10), spec 006 (Coins), spec 011 (tips), spec 014, `style.js`, `ui.js`, `guide.js`, `game.js`. Code read on `main` at dda0d2c. Copy everything below the line into the Developer.
 
 ---
 
-You're the Game Developer on KeeganMcClure/studio. This session is Sarah's Sim (`games/sarahs-sim/`). Nine jobs, in order. Jobs 1, 7, 8 and 9 are changes Keegan picked on Dec 10; jobs 2 to 6 are small fixes with no design change. All of it merges before the **Dec 19** feature freeze so the Dec 20 to 22 phone test covers it.
+You're the Game Developer on KeeganMcClure/studio. This session is Sarah's Sim (`games/sarahs-sim/`). Ten jobs, in order. Jobs 1 and 7 to 10 are changes Keegan picked on Dec 10; jobs 2 to 6 are small fixes with no design change. All of it merges before the **Dec 19** feature freeze so the Dec 20 to 22 phone test covers it.
 
 Read first: spec 002 part B, **Trying on in Life mode**; spec 006, Coins; the top of `changelog.md`. Test at 430 × 932 at ratio 3 first, then 375 × 667 and 320 × 480, by tap only. Never put Keegan in Sarah's pieces, and never make a contact sheet of him in her clothes (Keegan, Dec 7). If a fix would change a bible rule, a spec or an approved picture, stop and ask Keegan: 2 to 4 options, one marked (Recommended) with a one-line reason, plus "Something else".
 
@@ -68,7 +68,19 @@ Mockup: `mockups/tray-cards-v1.png` (now and roomier, rendered from the real gam
 - The camera framing (`centerCam`, Job 6) uses the new tray height, so the room stays in the middle above it.
 - Checks: at 430 × 932 the seating tab shows 12 cards with no price under a picture; at 375 × 667 and 320 × 480 nothing is cut off; drag a card into the room from the third row; the existing tray checks pass.
 
-## Job 9: sharp words (spec 014 part F), last, behind a switch
+## Job 9: a sky that follows the clock (spec 001 part B, The sky)
+
+Mockup: `mockups/sky-v1.png` (3 PM, 6 PM, 11 PM, rendered from the real game with only the backdrop swapped). Keegan approved it Dec 10.
+
+- `drawHome` (`game.js` line ~870) fills the backdrop with a radial gradient `#3a2633` to `#22171f` at every hour. Pick the sky from the real clock (`SS.now()`, so `?date=` and the checks' clock work): day, dusk/dawn or night with the stops in the spec, as a top-to-bottom gradient over the whole screen height. Blend between skies over about 30 minutes.
+- Keep the night exactly as today, including the soft radial glow.
+- Snow, the lit rooms' glow and everything drawn over the backdrop stay.
+- The hint line under the room ("TAP THE FLOOR TO WALK ...") and any other words drawn straight on the backdrop: tray ink on a light sky, light as now on the night sky.
+- The yard: if it fills the same night backdrop, give it the same sky; the street keeps its own look. Say what you did in the changelog.
+- The page edges outside the canvas and the status bar color stay the night color (spec 014 part D3).
+- Checks: at 3 PM the backdrop's top row is light blue, at 6 PM violet, at 11 PM today's color; the hint line's letters contrast with the sky behind them at all three.
+
+## Job 10: sharp words (spec 014 part F), last, behind a switch
 
 Mockup: `mockups/sharp-text-v1.png`. Keegan picked "try it before Christmas", knowing it's the riskiest job here. Do it **last**, behind one switch, and if it isn't solid by **Dec 19** ship it **off** and say so in the changelog; it comes back in January.
 
