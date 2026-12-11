@@ -94,6 +94,7 @@
         { id: 'mirror', f: 1, wall: [3, 0, 'x'] },
         { id: 'small-succulent', f: 1, x: 7, y: 3, r: 0 },
         { id: 'litter-box', f: 1, x: 2, y: 3, r: 0 },
+        { id: 'laundry-basket', f: 1, x: 7, y: 2, r: 0 },   // Fold laundry's spot and a charger hiding place (Keegan, Dec 11)
         // study
         { id: 'round-rug', f: 1, x: 4, y: 5, r: 0, sw: 1 },
         { id: 'desk', f: 1, x: 5, y: 4, r: 0 },
