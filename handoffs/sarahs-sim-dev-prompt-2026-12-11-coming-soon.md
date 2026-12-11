@@ -16,7 +16,7 @@ COMING SOON with a pushpin icon after MEMORY BOOK in every mode; the rose new-ca
 
 ## Job 2: the card pictures (part C)
 
-Draw each card's picture as part C says, from pictures already in the game or simple code (the mockup's `PICS` shows each one). The Creator card is a made-up Creator person built from Creator options in code, never a photo person's face or hair. And for `neighbors`, Biscuit's picture `neighbors/biscuit-stand.side` (studio PR 557) at 2×, as in the mockup, with the SNEAK PEEK tag; if that picture isn't in yet, the sheet stand-in from `coming-soon-v2`. The other cards use the props from PR 560 as part C lists them (draw them as card pictures only; don't add them to the catalog). Keep each card's picture a data field.
+Draw each card's picture as part C says, from pictures already in the game or simple code (the mockup's `PICS` shows each one). The `creator` card shows Sarah from her Style picture (head and shoulders in the mirror), as in the mockup. And for `neighbors`, Biscuit's picture `neighbors/biscuit-stand.side` (studio PR 557) at 2×, as in the mockup, with the SNEAK PEEK tag; if that picture isn't in yet, the sheet stand-in from `coming-soon-v2`. The other cards use the props from PR 560 as part C lists them (draw them as card pictures only; don't add them to the catalog). Keep each card's picture a data field.
 
 ## Job 3: saving and sending the hearts (part D)
 

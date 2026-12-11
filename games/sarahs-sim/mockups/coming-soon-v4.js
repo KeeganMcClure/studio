@@ -60,9 +60,9 @@
     },
     creator: function (I, x, y, w, h) {
       c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
-      c.imageSmoothingEnabled = false; c.drawImage(I.creator, 6, 0, 99, 100, x + (w - 74) / 2, y - 6, 74, 75); c.restore();
+      c.imageSmoothingEnabled = false; c.drawImage(I.sarah, 6, 0, 99, 100, x + (w - 74) / 2, y - 6, 74, 75); c.restore();
       // hair and face chips along the bottom
-      for (var i = 0; i < 4; i++) { R(x + 4 + i * 11, y + h - 11, 9, 9, P.card); R(x + 5 + i * 11, y + h - 10, 7, 7, ['#2b2220', '#8c4a2f', '#d8a35a', '#b9b3ad'][i]); }
+      for (var i = 0; i < 4; i++) { R(x + 4 + i * 11, y + h - 11, 9, 9, P.card); R(x + 5 + i * 11, y + h - 10, 7, 7, ['#c4612f', '#8c3f24', '#e2a35e', '#4a3328'][i]); }
     },
     walls: function (I, x, y, w, h) {
       var half = Math.floor(w / 2);

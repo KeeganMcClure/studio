@@ -51,7 +51,7 @@ The cards live in one data list in the code (id, month, title lines, note lines,
 | --- | --- | --- | --- | --- |
 | `neighbors` | January | The neighbors / move in | Dot, Marco and Jules, Theo and Priya move in on the block, and Priya brings Biscuit the dog. They knock, chat, ask for gigs and come to your parties. | Biscuit (`neighbors/biscuit-stand.side`, Keegan's pick, try 4) at 2× on blush, three rowhouse doors behind him and a soft shadow; a SNEAK PEEK tag |
 | `sharper` | January | Sharper up / close | Furniture, walls and floors redrawn twice as big, so they stay crisp when you zoom in on a room. | The three-seat sofa at 2×, cropped, with three sparkles |
-| `creator` | January | More faces / and hair | More faces, hair and clothes in the Creator for everyone you make. | A made-up Creator person in the mirror, head and shoulders, with four hair color chips (never a real person's face) |
+| `creator` | January | More faces / and hair | New faces and hairstyles for you first, then for everyone you make in the Creator. | Sarah in the Style mirror, head and shoulders (her own Style picture), with four hair color chips |
 | `walls` | January | New walls / and floors | More wallpapers, floors, doors and stairs to build with. | Two wallpapers side by side (floral, stripes) over planks, with the arched door |
 | `mailbox` | January | A mailbox / (one line) | Letters, postcards and little packages from neighbors, friends and Keegan show up in a mailbox by the door. | `mailbox-flag-up` at 2×, `postcard` and `envelope-heart` at 1×, `package-ribbon` at 2× |
 | `valentine` | February | Valentine's / Day | Valentine's pieces redrawn, ready for Feb 14. | Vase of roses and the hearts painting on blush pink, three hearts |
