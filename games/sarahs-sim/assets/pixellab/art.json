@@ -26616,6 +26616,84 @@
       "note": "Photo size (memory book portraits, spec 007 part A, Portrait photos): the full-size drawing this pose's map picture was shrunk from, kept 1:1. Only the memory book draws it, never the map."
     }
   },
+  "pose-bed-solo": {
+    "kind": "pose",
+    "sizes": [
+      "map",
+      "photo"
+    ],
+    "bodies": [
+      "sarah",
+      "keegan"
+    ],
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#ff0000": "top",
+      "#ff00ff": "skin",
+      "#00ffff": "hair",
+      "#000000": "fixed"
+    },
+    "note": "Pose: asleep alone in bed under the covers, seen from above like pose-bed-pair (Sleep, Nap, and Lie in when the other isn't there). Pillow and the light blue blanket are fixed (the same pixels as pose-bed-pair); the tee recolors (top). Half the width of pose-bed-pair, the same length. Anchor at the bottom middle of the blanket: line it up with the bed's foot of the covers in the sleeper's lane. Body sarah-skirt uses sarah (the covers hide the legs). Keegan has no cap.",
+    "approved": "2026-12-11",
+    "anchor": {
+      "front": [
+        14,
+        32
+      ],
+      "sarah.photo.front": [
+        37,
+        88
+      ],
+      "keegan.photo.front": [
+        37,
+        88
+      ]
+    },
+    "heads": {
+      "sarah.map.front": {
+        "head": [
+          11,
+          1,
+          24,
+          16
+        ],
+        "face": [
+          11,
+          1,
+          24,
+          16
+        ]
+      },
+      "keegan.map.front": {
+        "head": [
+          8,
+          4,
+          17,
+          14
+        ],
+        "face": [
+          8,
+          4,
+          17,
+          14
+        ]
+      }
+    },
+    "photo": {
+      "views": [
+        "front"
+      ],
+      "bodies": [
+        "sarah",
+        "keegan"
+      ],
+      "approved": "2026-12-11",
+      "recipe": "pose-photo",
+      "note": "Photo size (memory book portraits, spec 007 part A, Portrait photos): the full-size drawing this pose's map picture was shrunk from, kept 1:1. Only the memory book draws it, never the map."
+    }
+  },
   "louie-party-box": {
     "kind": "cat",
     "views": [
