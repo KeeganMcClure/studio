@@ -56,8 +56,8 @@
     if ((x + y * 2) % 3 === 0) line(c, P(x, y, Z), P(x, y + 1, Z), ln);
   }
   SS.FLOOR_KINDS = ['planks', 'oak', 'walnut', 'herringbone', 'check', 'hex', 'tile', 'carpet', 'cork', 'stone'];
-  function drawGround(c, W, t, look, ground) { // the lot: grass with a little winter frost, the path to the front, the yard behind
-    var n = W.lot;
+  function drawGround(c, W, t, look, ground, lawnC) { // the lot: grass with a little winter frost, the path to the front, the yard behind
+    var n = W.lot, c0 = c; c = lawnC || c;   // a snowy lawn goes on its own layer, kept out of the light's tint (Job 4)
     // in winter the grass is snow in the ground's colors, its tufts in the line color (spec 001 part B; Dec 10 Job 9)
     var SG = look && look.snowGround, g0 = SG ? SG[0] : '#8bbd73', g1 = SG ? SG[0] : '#86b86e', tuft = SG ? SG[1] : '#79a964', tuftHi = SG ? SG[1] : '#b9e0a2';
     poly(c, [P(0, 0), P(n, 0), P(n, n), P(0, n)], g0);
@@ -66,6 +66,7 @@
       if ((i * 7 + j * 3) % 5 === 0) { var p = P(i + .5, j + .5); R(c, p[0], p[1], 2, 1, tuft); R(c, p[0] + 1, p[1] - 1, 1, 1, tuftHi); }
       if (!SG && look && look.snow && (i * 5 + j * 11) % 4 === 0) { var s = P(i + .3, j + .6); R(c, s[0], s[1], 3, 1, 'rgba(244,241,251,.8)'); }
     }
+    c = c0;
     if (ground && SS.drawYardGround) SS.drawYardGround(c, W, ground, P, poly, look);   // the yard's soil, paths and patio (spec 005, part A)
     // the front path from the door to the street
     var ax = W.ax, ay = W.ay;
@@ -296,9 +297,70 @@
     if (d.use === 'bowl') anim = SS.G && SS.G.catFull ? 1 : 0;
     if (d.use === 'litter') anim = SS.G && SS.G.litterLow ? 1 : 0;
     var free = W ? d.spots.map(function (_, i) { return W.spotFree(p, i) ? 1 : 0; }).join('') : '';
-    var grow = d.plant && SS.plantKey ? SS.plantKey(p) : (d.yard === 'out' || d.seasonal) && SS.gardenSeason ? SS.gardenSeason() : '';   // a plant's stage, thirst and snow; winter on yard pieces (spec 005)
+    var grow = d.plant && SS.plantKey ? SS.plantKey(p) : (d.yard === 'out' || d.seasonal || d.garden) && SS.gardenSeason ? SS.gardenSeason() + (d.garden && W && SS.shelteredPiece && SS.shelteredPiece(W, p) ? 'u' : '') : '';   // a plant's stage, thirst and snow; winter on yard pieces (spec 005)
     return [SS.artVersion(), grow, p.eaten || 0, p.id, p.r || 0, p.wall ? p.wall[2] : '', p.sw || 0, JSON.stringify(p.colors || 0), JSON.stringify(p.pats || 0), p.props === false ? 0 : 1, p.lit ? 1 : 0, (p.work === true ? 3 : p.work || 0) + (p.out ? 'o' : '') + (p.open ? 'O' : '') + (p.opened || '') + (p.craftPic ? 'c' : '') + (p.level !== undefined ? 'l' + p.level : '') + (p.clumps !== undefined ? 'k' + p.clumps : '') + (p.messy ? 'm' : ''), free, anim].join('|');
   };
+  // snow on a picture's soil (minigames prompt Dec 11, Job 4). The top is the picture's outline less its sides (each column's
+  // lowest pixel, up by the sides' height in pixels); the soil is the patch of the top around its middle in one brightness band
+  // (pictures differ in how dark their soil and wood are, so a few bands are tried and the biggest that stays on the top wins).
+  // With no clean patch, the top drawn in a little from the rim is used. The outline's black lines stay.
+  function snowSoil(c, w, h, sx, sy, sidePx, rim) {
+    var img = c.getImageData(0, 0, w, h), a = img.data, at = function (x, y) { return (y * w + x) * 4; };
+    var lum = function (i) { return (a[i] * 3 + a[i + 1] * 6 + a[i + 2]) / 10; }, ink = function (i) { return Math.max(a[i], a[i + 1], a[i + 2]) < 22; };
+    var yb = new Int16Array(w).fill(-1), top = new Uint8Array(w * h), x, y;
+    for (x = 0; x < w; x++) for (y = h - 1; y >= 0; y--) if (a[at(x, y) + 3] > 200) { yb[x] = y; break; }
+    // 1: the top; 2: the sides' upper half, where a patch of soil may still reach when a picture's sides are shorter than the code's
+    for (x = 0; x < w; x++) for (y = 0; y < h; y++) if (yb[x] >= 0 && a[at(x, y) + 3] > 200) top[y * w + x] = y <= yb[x] - sidePx ? 1 : y <= yb[x] - sidePx / 2 ? 2 : 0;
+    var onTop = function (x, y) { return x >= 0 && y >= 0 && x < w && y < h && top[y * w + x] === 1; };
+    var nearTop = function (x, y) { return x >= 0 && y >= 0 && x < w && y < h && top[y * w + x] > 0; };
+    var fill = function (lo, hi) {   // the biggest patch in the band that starts near the top's middle and stays on the top
+      var soil = function (x, y) { var i = at(x, y); return !ink(i) && lum(i) >= lo && lum(i) <= hi && a[i] + 12 >= a[i + 2]; };   // browns and the dark grey of a pot's mouth
+      var tried = new Uint8Array(w * h), best = null;
+      for (var dy = -9; dy <= 9; dy++) for (var dx = -9; dx <= 9; dx++) {
+        var x0 = sx + dx, y0 = sy + dy;
+        if (!onTop(x0, y0) || tried[y0 * w + x0] || !soil(x0, y0)) continue;
+        var seen = new Uint8Array(w * h), st = [[x0, y0]], n = 0, off = false; seen[y0 * w + x0] = 1;
+        while (st.length) {
+          var q = st.pop(); n++; tried[q[1] * w + q[0]] = 1;
+          for (var k = 0; k < 4; k++) {
+            var x1 = q[0] + (k === 0 ? 1 : k === 1 ? -1 : 0), y1 = q[1] + (k === 2 ? 1 : k === 3 ? -1 : 0);
+            if (!nearTop(x1, y1)) { if (x1 >= 0 && y1 >= 0 && x1 < w && y1 < h && a[at(x1, y1) + 3] > 200 && ink(at(x1, y1))) continue; off = true; continue; }   // ran off the top
+            if (seen[y1 * w + x1] || !soil(x1, y1)) continue;
+            seen[y1 * w + x1] = 1; st.push([x1, y1]);
+          }
+        }
+        if (!off && n >= 6 && (!best || n > best.n)) best = { seen: seen, n: n };
+      }
+      if (!best) return null;
+      // close the specks inside the patch (the soil's darker and lighter crumbs)
+      for (var pass = 0; pass < 3; pass++) for (var yy = 1; yy < h - 1; yy++) for (var xx = 1; xx < w - 1; xx++) {
+        var ii = yy * w + xx; if (best.seen[ii] || !onTop(xx, yy) || ink(at(xx, yy))) continue;
+        var nb = best.seen[ii - 1] + best.seen[ii + 1] + best.seen[ii - w] + best.seen[ii + w]; if (nb >= 3) { best.seen[ii] = 1; best.n++; }
+      }
+      return best;
+    };
+    var got = null;
+    [[28, 105], [45, 105], [40, 95], [55, 100], [28, 75], [0, 60], [0, 45]].forEach(function (b) { var f = fill(b[0], b[1]); if (f && (!got || f.n > got.n)) got = f; });
+    var mark;
+    if (got) mark = got.seen;
+    else {
+      mark = new Uint8Array(w * h);
+      for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
+        if (!onTop(x, y) || ink(at(x, y))) continue;
+        var keep = true; for (var ey = -rim; ey <= rim && keep; ey++) for (var ex = -rim * 2; ex <= rim * 2 && keep; ex++) if (!onTop(x + ex, y + ey)) keep = false;
+        if (keep) mark[y * w + x] = 1;
+      }
+    }
+    var n = 0;
+    for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
+      if (!mark[y * w + x]) continue; n++;
+      var j = at(x, y), edge = !mark[Math.max(0, y - 1) * w + x] || !mark[y * w + Math.max(0, x - 1)];
+      var c0 = edge ? [214, 214, 230] : (x * 7 + y * 3) % 23 === 0 ? [226, 226, 240] : [244, 241, 251];
+      a[j] = c0[0]; a[j + 1] = c0[1]; a[j + 2] = c0[2];
+    }
+    c.putImageData(img, 0, 0);
+    return n;
+  }
   SS.pieceSprite = function (p, W, t, place) {
     var d = SS.DEF[p.id], key = SS.spriteKey(p, d, W, t) + '|' + (place.rot || 0);
     var cache = SPR.get(p.uid) || {};
@@ -323,6 +385,16 @@
       d.draw(M, t, free);
       M.draw();
     }
+    // a pictured outdoor bed or planter gets a snow cap in winter (its picture shows bare soil; minigames prompt Dec 11, Job 4):
+    // the picture's own soil, found by filling out from the middle of its top, turns to snow, so it fits every picture and turn
+    if (drewArt && d.garden && W && SS.gardenSeason() === 'winter' && !SS.shelteredPiece(W, p)) {
+      var Ms = SS.Model(null, d, p, { x: 0, y: 0, z: 0, rot: rot }), sideU = Ms.p(0, 0, 0)[1] - Ms.p(0, 0, 1)[1];
+      // the sides' height in the picture: the code's height scaled by how much wider the picture is than the code's footprint
+      var fx = [Ms.p(0, 0, 0)[0], Ms.p(d.w, 0, 0)[0], Ms.p(d.w, d.d, 0)[0], Ms.p(0, d.d, 0)[0]], cw = Math.max.apply(null, fx) - Math.min.apply(null, fx);
+      var abx = SS.artPieceBox(d, p, rot, place.zl), k = abx && cw > 0 ? (abx[2] - abx[0]) / cw : 1;
+      var mid = Ms.p(d.w / 2, d.d / 2, (place.zl || 0) + (d.top || 9));
+      snowSoil(c, wpx, hpx, Math.round(mid[0] + ox), Math.round(mid[1] + oy), Math.round((d.top || d.h || 9) * sideU * k), d.w * d.d > 1 ? 2 : 1);
+    }
     if (p.messy && SS.TG && !(drewArt && /\.messy$/.test(SS.artPieceView(d, p, rot).view))) SS.TG.rumple(c, d, p, rot, place.zl || 0);   // an unmade bed: its picture's own state, or the code rumple over any bed
     c.restore();
     return SPR.set(p.uid, { key: key, cv: cv, ox: ox, oy: oy }, wpx * hpx);
@@ -344,7 +416,11 @@
     if (BASE.key !== key) {
       var b = BASE.cv || (BASE.cv = document.createElement('canvas')); b.width = WORLD[0]; b.height = WORLD[1];
       var bc = b.getContext('2d'); bc.setTransform(1, 0, 0, 1, OFF[0], OFF[1]);
-      drawGround(bc, W, 0, look, o.ground);
+      // in winter the lawn's snow is drawn on its own layer and put behind the home after the light, so it's the same color
+      // as the street's snow at every hour (the light's tint made it sand; minigames prompt Dec 11, Job 4)
+      var lc = null; if (look.snowGround) { var lb = BASE.lawn || (BASE.lawn = document.createElement('canvas')); lb.width = WORLD[0]; lb.height = WORLD[1]; lc = lb.getContext('2d'); lc.setTransform(1, 0, 0, 1, OFF[0], OFF[1]); }
+      BASE.snowLawn = !!lc;
+      drawGround(bc, W, 0, look, o.ground, lc);
       if (F > 0) {
         // every floor below, with its walls always up, so the home reads as one solid building under the floor she's on, and
         // nothing of the rooms below shows through, whatever the walls button says for this floor (Keegan, Nov 29; Nov 26: an
@@ -353,6 +429,7 @@
         for (var fb = 0; fb < F; fb++) drawFloorLayer(bc, W, fb, below, null, true);
         // dim everything drawn so far (the floors below and the ground)
         bc.save(); bc.setTransform(1, 0, 0, 1, 0, 0); bc.globalCompositeOperation = 'source-atop'; bc.fillStyle = 'rgba(34,23,31,.55)'; bc.fillRect(0, 0, WORLD[0], WORLD[1]); bc.restore();
+        if (lc) { lc.save(); lc.setTransform(1, 0, 0, 1, 0, 0); lc.globalCompositeOperation = 'source-atop'; lc.fillStyle = 'rgba(34,23,31,.55)'; lc.fillRect(0, 0, WORLD[0], WORLD[1]); lc.restore(); }
       }
       drawFloorTiles(bc, W, F, F * FH);
       BASE.key = key;
@@ -361,6 +438,7 @@
     drawFloorLayer(c, W, F, o, hits, false, true);
     // light: the time-of-day tint over the home, then the lamps' glow (spec 006, part A)
     applyLight(c, W, F, o);
+    if (BASE.snowLawn) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'destination-over'; c.drawImage(BASE.lawn, 0, 0); c.restore(); c.setTransform(1, 0, 0, 1, OFF[0], OFF[1]); }
     if (SS.TG && !o.camera) { SS.TG.drawLight(c, W, F, F * FH); SS.TG.drawTop(c, W, F, F * FH); }   // a room's warm light, then hearts and props (together.js)
     c.setTransform(1, 0, 0, 1, 0, 0);
     return hits;

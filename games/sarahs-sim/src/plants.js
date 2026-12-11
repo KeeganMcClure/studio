@@ -67,6 +67,12 @@
     if (SS.DEF[h.id].greenhouse) return true;
     var f = W.floorOf(h); return !!W.room(f || 0, h.x, h.y);
   };
+  // a garden piece under cover: the greenhouse itself, or one standing in a room (it gets no snow cap in winter)
+  SS.shelteredPiece = function (W, p) {
+    var d = SS.DEF[p.id]; if (!d || d.greenhouse) return true;
+    if (p.host) { var h = hostOf(W, p); return h ? SS.shelteredPiece(W, h) : false; }
+    return !!W.room(W.floorOf(p) || 0, p.x, p.y);
+  };
   SS.plantResting = function (W, p) {
     var row = SS.plantRow(p); if (!row || SS.plantSheltered(W, p)) return false;
     return SS.gardenSeason() === 'winter' && row.seasons.indexOf('winter') < 0;

@@ -2819,6 +2819,48 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('minigames Job 3: the chore yard follows the season: snow in winter, Water only for what grows, leaves in fall', r.concat(errors)); await ctx.close();
   }
 
+  // ---------- minigames Job 4: snow on the beds and the yard ----------
+  // in winter the yard's lawn and soil show the street's snow color at every hour (the light's tint made it sand), outdoor beds
+  // and planters get a snow cap, one under a roof stays clear, resting plants sit under snow, and June takes it all away
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-12-26&clock=11:00', w: 430, h: 739 });
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 20))));
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; G.toastT = null; G.toastQ.length = 0; const W = G.W;
+      const snowPx = (p) => { SS.forgetSprite(p.uid); const sp = SS.pieceSprite(p, W, 0, { rot: 0 }), d = sp.cv.getContext('2d').getImageData(0, 0, sp.cv.width, sp.cv.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200 && d[i] === 244 && d[i + 1] === 241 && d[i + 2] === 251) n++; return n; };
+      const ts = SS.yardTiles(W).filter(q => W.check({ id: 'raised-bed', f: 0, x: q[0], y: q[1], r: 0 }).ok).sort((a, b) => (b[0] + b[1]) - (a[0] + a[1]));
+      if (!ts.length) return ['no room for a raised bed'];
+      const t = ts[Math.floor(ts.length / 3)], bed = W.add({ id: 'raised-bed', f: 0, x: t[0], y: t[1], r: 0, sw: 0 }), plant = W.add({ id: 'plant-tomatoes', host: bed.uid, spot: 0, f: 0 });
+      const rec = SS.homeRec(G.save, G.save.home, true); rec.ground = rec.ground || {}; const soilAt = [t[0], t[1] + 1]; rec.ground[soilAt.join(',')] = 'soil';
+      G.changed(true);
+      if (snowPx(bed) < 20) out.push('the outdoor raised bed has no snow cap in December');
+      if (!SS.plantResting(W, plant) || !/s$/.test(SS.plantKey(plant))) out.push('a tomato in an outdoor bed is not resting under snow in December');
+      // a planter box in a room stays clear
+      const inTile = (() => { for (let x = W.ax; x < W.ax + W.home.w; x++) for (let y = W.ay; y < W.ay + W.home.d; y++) if (W.room(0, x, y) && W.check({ id: 'planter-box', f: 0, x, y, r: 0 }).ok) return [x, y]; return null; })();
+      if (inTile) { const pb = W.add({ id: 'planter-box', f: 0, x: inTile[0], y: inTile[1], r: 0, sw: 0 }); if (snowPx(pb) > 0) out.push('a planter box in a room has snow on it'); W.remove(pb); }
+      else out.push('no room for a planter box indoors');
+      // the lot's lawn and the soil tile show the street's snow color at 11 AM, 5:30 PM and 10 PM
+      const empty = SS.yardTiles(W).filter(q => !W.pieces.some(p => !p.host && !p.wall && W.foot && (() => { const f = W.foot(p); return q[0] >= f[0] && q[0] < f[2] && q[1] >= f[1] && q[1] < f[3]; })()) && (q[0] * 7 + q[1] * 3) % 5 !== 0 && q.join(',') !== soilAt.join(','));
+      for (const [h, m] of [[11, 0], [17, 30], [22, 0]]) {
+        SS.setClock(h, m); G.look = SS.look(SS.now(), 'life'); G.changed(false); G.cam.zoom = 2; G.centerOn(0, t[0] + 1, t[1] + 1); await frame(); G.pop = null; G.toastT = null; G.toastQ.length = 0; G.reminder = null; await frame(); await frame();
+        const want = [1, 3, 5].map(i => parseInt(G.look.snowGround[0].substr(i, 2), 16));
+        const at = (x, y) => { const v = SS.vp(x, y, 0), s = G.toScreen(v[0], v[1]); return s[0] > 2 && s[0] < 238 && s[1] > 30 && s[1] < G.H - SS.TRAY_H.closed - 4 ? [...SS.screenPx(Math.round(s[0]), Math.round(s[1]), 1, 1).data].slice(0, 3) : null; };
+        const near = (a) => a && a.every((v, i) => Math.abs(v - want[i]) <= 3);
+        const seen = empty.map(q => at(q[0] + .5, q[1] + .85)).filter(Boolean);
+        const ok = seen.filter(near).length;
+        if (!seen.length) out.push(`${h}:${m || '00'}: no lawn in view`); else if (ok < 3) out.push(`${h}:${m || '00'}: only ${ok} of ${seen.length} lawn tiles are the street's snow ${G.look.snowGround[0]} (one: ${seen.find(a => !near(a))})`);
+        const sp = at(soilAt[0] + .5, soilAt[1] + .85); if (sp && !near(sp)) out.push(`${h}:${m || '00'}: the yard's soil tile is not under snow: ${sp}`);
+      }
+      // June: bare soil, no cap, nothing resting
+      SS.setDate(2026, 5, 20); SS.setClock(11, 0); G.look = SS.look(SS.now(), 'life'); G.changed(true); await frame();
+      if (snowPx(bed) > 0) out.push('the raised bed still has snow in June');
+      if (SS.plantResting(W, plant)) out.push('the tomato still rests in June');
+      SS.setDate(null); SS.setClock(null);
+      return out;
+    });
+    report('minigames Job 4: winter snow on outdoor beds and planters, the yard lawn and soil the street\'s snow color morning, dusk and night, clear under a roof, resting plants under snow, gone in June', r.concat(errors)); await ctx.close();
+  }
+
   // ---------- 6v. Keegan's notes hidden around the home (spec 007, part C) ----------
   {
     const bad = [];
