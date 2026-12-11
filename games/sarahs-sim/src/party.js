@@ -184,6 +184,8 @@
     G.menu = null; G.bubble = null; G.knock = null;
     var n = SS.partyDressing(G, D.hol);   // that holiday's decorations, for today (holidays.js)
     G.party = { day: D.day, hol: D.hol, queue: SS.partyGuests(G), t: 0, next: 6, knock: null, said: [], talk: null, talkNext: 4, gifts: [], heard: [], honoree: day === 'keegan-bday' ? 'keegan' : day === 'sarah-bday' ? 'sarah' : null };
+    // the party's start answers her pick, so it shows at once, in place of the day's greeting (the toast queue, first-20-minutes Job 8)
+    G.toastT = null; G.toastQ.length = 0;
     if (day === 'sarah-bday') { // on her birthday the cake comes out first
       var cake = G.W.pieces.filter(function (p) { return p.id === 'birthday-cake'; })[0] || SS.placeDressing(G, 'birthday-cake', { table: true });
       G.party.next = 12; G.party.cake = cake ? cake.uid : null;

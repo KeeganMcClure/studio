@@ -136,6 +136,8 @@
 
   // ---------- modes and saves ----------
   function openMode(mode) {
+    // toasts left from before belong to the last visit: the home opens with none waiting, so what opening it says comes first
+    G.toastT = null; G.toastNow = null; G.toastQ.length = 0;
     var s = SS.modeSave(mode) || SS.newSave(mode);
     // the Philly home is where everyone lives; if she left off on another lot, it opens there after (build.js)
     var cur = s.home || 'philly'; s.home = 'philly'; s.homes = s.homes || {};
