@@ -15,7 +15,9 @@ What the Developer has built, newest first. The Designer reads this before every
 - **Dec 8 Job 7:** built. It was listed as D20 in the Dec 8 entry's Not fixed here. No bible To do line tracks it.
 - **Left:** nothing in the prompt. To see it with the real rows, run `node tools/check.js --private` once `src/private.js` is in place.
 - **Checks:**
-CHECKS
+  - `ok   party guests (Dec 11 prompt, Job 1): with the neighbors' pictures off, the friend let in gets the NYE card, comes in, mingles, talks and gives a gift; Invite over; the group whole with its kids and a full house at 4; at most 8, most hearts first; nobody let in, no card` (code and pictures)
+  - `ok   chore pay (Dec 11 prompt, Job 2): Done at once pays 0, says SAVED FOR LATER and keeps the sparkle; a third done is 1 sparkle; done properly the same day pays 40` (code and pictures)
+  - The full run passed: `all checks passed (art: code)`, `all checks passed`, `all art checks passed` (run on the Dev branch with the later Dec 11 prompts stacked on top; the PR's own Game checks run this one alone).
 
 ### Changes from the prompt
 
