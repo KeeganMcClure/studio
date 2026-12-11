@@ -28,7 +28,8 @@ What the Developer has built, newest first. The Designer reads this before every
   - `sync-shared.js check`: passed. `sound-check.js`: passed. `build.js`: built.
   - `check.js --art=code`: all checks passed (91). `check.js` with pictures: all checks passed (93). `art-check.js`: all art checks passed.
   - The full runs first failed one older check (the Dec 9 sweep looked for TAP TO WALK on Life's tray); it now looks for + CATALOG and passes in both modes.
-  - The lines for this work, ok in both modes:
+  - The lines for this work, ok in both modes (Job 1's runs with pictures only, as it's about pictures decoding):
+    - the first 20 minutes, Job 1: the knock, Style and the Creator with pictures decoding lazily, no page error
     - the first 20 minutes, Job 2: Dec 25 9:30 on a new Life save, the note gift in sight and one tap opens its menu
     - the first 20 minutes, Job 6: four turns on every floor, the home inside the view each time
     - the first 20 minutes, Job 7: at 320 x 480 the longest story line wraps inside the dialog box
