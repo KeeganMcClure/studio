@@ -2,6 +2,14 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 11, 2026: Glasses, boots and caps fitted in Style (Keegan's bugs); a solo sleep picture asked for
+
+- **Glasses:** on Keegan's picture head the glasses sat 4 px right and 2 px low at Style size, over his cheeks. On Sarah's they sat 3 px high, over her brows. They're still drawn in code, and are now moved onto each picture head's own eyes, front and side (sunglasses too). Hoops, the claw clip and shirt prints don't move.
+- **Boots under trousers** (Keegan's bug): the rain boots' tops poked out beside his jeans in Style. Shoes are now cut off above where the trouser leg ends, measured per column from the bottoms picture, so nothing sticks out beside the legs or between them. Under a cuff they still show. Checked with rain boots, suede boots and high-tops under every trouser picture (jeans, cuffed jeans, wide trousers, overalls, joggers, leggings, chinos), front, side and back, on both of them. Shorts and skirts are unchanged. The jeans picture's few light pixels at Keegan's toes from the front were there before and are unchanged.
+- **Keegan's caps from the front** (Keegan's bug: "hats are too big for my head"; his pick "Shrink to fit"): his front Style cap pictures are drawn taller than his picture head, so the brim covered his eyes. From the side and back they fit, and Sarah's fit. The four caps (black, pink, cream, green corduroy) are now squashed to 80% of their height from the front, top kept, so the brim sits above his eyes. The hair under the cap is hidden to the new brim line. A few stitch lines lose a pixel. The beanie fits and is unchanged.
+- **The black cap's brim** (Keegan's pick "Recolor in code"): its Style pictures drew the brim bright neon green, and the part map left it fixed, so it never took a color. Those pixels now take the swatch's brim color (dark green, dark pink or brown) with their shading kept, on both of them and on the Style card.
+- **Asleep in bed alone** is still the old code figure: the code head on the pillow and code covers. It's the last thing Sarah and Keegan show in code. `pose-sleep` shows a figure lying on top of the bed, not under the covers, so it can't stand in. Keegan picked asking the art thread for a picture: `handoffs/sarahs-sim-art-request-2026-12-11-solo-sleep.md` (`pose-bed-solo`, matching `pose-bed-pair`). Left: wire it into `drawLie` once it lands.
+
 ## Dec 10, 2026: Walking about a third faster (Keegan: walking felt very slow)
 
 - Sarah, Keegan and visitors walk 3 tiles a second (was 2.2), Louie 1.9 (was 1.4) and Ralph 1.35 (was 1.0), so Ralph is still the slow one. Party guests and the dog are up by the same share.
