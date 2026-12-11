@@ -1,6 +1,6 @@
 # Spec 016: The Coming soon board
 
-Status: picks approved by Keegan, Dec 11, 2026 (Mountain time); mockup `coming-soon-v3` to approve · Written 2026-12-11 by the Game Designer · Game: Sarah's Sim · To do: Coming soon board
+Status: picks approved by Keegan, Dec 11, 2026 (Mountain time); mockup `coming-soon-v4` to approve · Written 2026-12-11 by the Game Designer · Game: Sarah's Sim · To do: Coming soon board
 
 ## In plain words
 
@@ -8,7 +8,7 @@ A **COMING SOON** row in the Start menu opens a corkboard. Pinned to it are pola
 
 Only big features get a card, never small fixes (Keegan, Dec 11).
 
-Mockup: `mockups/coming-soon-v3.png` (January tab, March tab, an opened card, on her iPhone 15 Pro Max; `coming-soon-v3-430x932.png` is the January board alone). v3 puts Biscuit on the neighbors card. Every picture on a card is one already in the game, or simple code. `coming-soon-v1` was the first draft with two months on one page; `coming-soon-v2` had the sheet stand-in on the neighbors card.
+Mockup: `mockups/coming-soon-v4.png` (January, February and March tabs and an opened card, on her iPhone 15 Pro Max; `coming-soon-v4-430x932.png` is the January board alone). v4 uses Biscuit and the 16 Coming soon props on the cards. Every picture on a card is one already in the game, or simple code. `coming-soon-v1` was the first draft with two months on one page; `coming-soon-v2` had the sheet stand-in on the neighbors card; `coming-soon-v3` had Biscuit but code props.
 
 ## Keegan's picks (Dec 11, 2026)
 
@@ -51,18 +51,18 @@ The cards live in one data list in the code (id, month, title lines, note lines,
 | --- | --- | --- | --- | --- |
 | `neighbors` | January | The neighbors / move in | Dot, Marco and Jules, Theo and Priya move in on the block, and Priya brings Biscuit the dog. They knock, chat, ask for gigs and come to your parties. | Biscuit (`neighbors/biscuit-stand.side`, Keegan's pick, try 4) at 2× on blush, three rowhouse doors behind him and a soft shadow; a SNEAK PEEK tag |
 | `sharper` | January | Sharper up / close | Furniture, walls and floors redrawn twice as big, so they stay crisp when you zoom in on a room. | The three-seat sofa at 2×, cropped, with three sparkles |
-| `creator` | January | More faces / and hair | More faces, hair and clothes in the Creator for everyone you make. | A made-up Creator person in the mirror, head and shoulders, with four hair color chips (never a real person's face) |
+| `creator` | January | More faces / and hair | New faces and hairstyles for you first, then for everyone you make in the Creator. | Sarah in the Style mirror, head and shoulders (her own Style picture), with four hair color chips |
 | `walls` | January | New walls / and floors | More wallpapers, floors, doors and stairs to build with. | Two wallpapers side by side (floral, stripes) over planks, with the arched door |
-| `mailbox` | January | A mailbox / (one line) | Letters, postcards and little packages from neighbors, friends and Keegan show up in a mailbox by the door. | Code: a blue mailbox with its red flag up and a letter peeking out, a postcard and a small package |
+| `mailbox` | January | A mailbox / (one line) | Letters, postcards and little packages from neighbors, friends and Keegan show up in a mailbox by the door. | `mailbox-flag-up` at 2×, `postcard` and `envelope-heart` at 1×, `package-ribbon` at 2× |
 | `valentine` | February | Valentine's / Day | Valentine's pieces redrawn, ready for Feb 14. | Vase of roses and the hearts painting on blush pink, three hearts |
-| `garden` | February | Garden to / kitchen | What you grow in the yard goes into the meals you cook with Keegan, and a recipe book fills in as you cook. | The tomato plant at 2×, a tomato and the spaghetti dish |
-| `hobbies` | February | Hobbies get / better | Your paintings and crafts, and Keegan's crochet, get better the more you make. | The bare easel, a small arrow, then the easel with a finished painting at 2× |
-| `cats` | February | Louie and / Ralph learn | Louie and Ralph learn new tricks, find new favorite spots and get new toys as you play with them. | Louie playing at 2× and the cat toy basket, two hearts |
-| `seasons` | March | Spring and / rain outside | Spring blossoms, summer green and fall leaves outside the windows, and rainy days now and then. | A crop of the spring title street (puddles), with code rain streaks and a few petals |
-| `out` | March | Going out / together | Walk down the street with Keegan to a café, the park or the farmers market. Dress up, and it goes in the memory book. | Park bench and bistro set on grass, a little CAFE sign |
-| `homes` | March | A new home / (one line) | Move to a new place or keep a second home, with a moving day. | Sarah's rowhouse, moving boxes and a key on a tag |
+| `garden` | February | Garden to / kitchen | What you grow in the yard goes into the meals you cook with Keegan, and a recipe book fills in as you cook. | `harvest-basket` and `recipe-book-open` at 2×, `seed-packet` at 1× |
+| `hobbies` | February | Hobbies get / better | Your paintings and crafts, and Keegan's crochet, get better the more you make. | `paint-palette` and `yarn-basket` at 2×, a small sparkle |
+| `cats` | February | Louie and / Ralph learn | Louie and Ralph learn new tricks, find new favorite spots and get new toys as you play with them. | `cat-tunnel` at 2×, Louie playing at 1×, `cat-feather-wand` at 2× |
+| `seasons` | March | Spring and / rain outside | Spring blossoms, summer green and fall leaves outside the windows, and rainy days now and then. | A crop of the spring title street (puddles), code rain streaks and a few petals, `umbrella-open` at 2× |
+| `out` | March | Going out / together | Walk down the street with Keegan to a café, the park or the farmers market. Dress up, and it goes in the memory book. | `cafe-chalkboard` at 2× and the bistro set on grass |
+| `homes` | March | A new home / (one line) | Move to a new place or keep a second home, with a moving day. | Sarah's rowhouse, `moving-box` and `house-key` at 2× |
 
-- **The sneak peek:** Biscuit, Priya's long-haired dachshund, drawn in PixelLab Dec 11 (about 12 gens, Keegan's sign-off) and reused for his January visits. A small props grid Keegan signed off on (mailbox, recipe book, palette and yarn, cat toys, moving box and more, about 15 gens) may replace the code pictures on the February and March cards when it lands; until then, those cards use the pictures above.
+- **New pictures (Dec 11, Keegan's sign-off, about 22 gens in all):** Biscuit, Priya's long-haired dachshund (`neighbors/biscuit-stand.side`), as the neighbors card's sneak peek, and 16 small props in `furniture/` (studio PR 560): `mailbox-flag-up`, `mailbox-flag-down`, `envelope-heart`, `postcard`, `package-ribbon`, `recipe-book-open`, `seed-packet`, `harvest-basket`, `cat-feather-wand`, `cat-tunnel`, `paint-palette`, `yarn-basket`, `moving-box`, `house-key`, `cafe-chalkboard`, `umbrella-open`. Each is reused in its feature when it's built. They aren't catalog pieces yet: each feature's own spec says whether one goes in the catalog.
 - **When a feature ships:** its card gets a HERE NOW! stamp for that update, then is gone in the next one. New cards come with the update that adds them, and light up the new-cards dot.
 - **Each card is a promise:** every feature on it gets its own spec and an approved mockup before it's built, in its month (bible To do, Roadmap to March). A card whose feature slips moves to the next tab, and the board never shows a month past March.
 - No real people, brands or private story on any card. Cards and notes are the same in her private copy and the public build.
