@@ -2,6 +2,29 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 11, 2026: The every-word pass (Dev prompt Dec 11, words)
+
+- **The party card:** "A PICKS · B IS NOT THIS TIME" is gone, because the card's buttons say it. Sandbox's holiday picker reads **TAP ‹ › FOR ANOTHER HOLIDAY**, which matches the arrows already in the card's header. The card says **"Everyone you've met drops by over a / few minutes, each with a little gift."**
+- **Guests, not neighbors:** all four party toasts (the cake, Keegan's party, PARTY TIME with and without decorations) say **"Your guests are on their way."** Sandbox's NOBODY CAN COME YET says **"Let a visitor in first."** The neighbor-only chat lines (Biscuit, the baby, boxes, painting) already play only when that neighbor is the one talking. Checked, no change needed.
+- **Old build notes:** the "come in the next build part" panel in `build.js` was unreachable (every tool has its own help line), so it's deleted. The Style screen's empty tab says **"Nothing here yet."**, and the Holiday tab says **"Holiday clothes show up in their season."**
+- **Other words:**
+  - the Creator's chip says **CUSTOM FACE**
+  - the crash toast says **"(send Keegan a screenshot)"**
+  - a piece with nothing to do says **IT'S JUST FOR LOOKS**
+  - the Guide says **"Tap the desk for FIND A GIG. When someone knocks, tap LET IN."**
+  - the backup toast says **"IMPORT A SAVE on the title screen brings it back."**
+  - the one curly apostrophe is straight (no other curly quotes are left in the game's text)
+  - the two piece names say **Gray crewneck sweatshirt** and **Gray sweat shorts**. Their ids `grey-crewneck` and `grey-sweat-shorts` stay, so saves and art keep working.
+- **Left:** nothing. No To do or Bugs line covers this.
+- **Checks:** a new block in `tools/check.js` searches the built page for every old line the prompt lists, and checks that no piece name says Grey. It also looks at the party card's lines at 320 × 480 and 430 × 932, with Bigger text off and on, and at the Creator's face row.
+CHECKS
+
+### Changes from the prompt
+
+- With Bigger text on, the party card's longer first line didn't fit the card (the old line already ran past it), so both lines step down a size at a time until they fit. That's the nearest fit the prompt allows.
+- The bible's clothing list still spells "Grey" for these two pieces (Clothes). It wasn't changed, so the Designer may update it.
+- The Grey check reads the piece names in the game, not the whole built page, because the art notes in `art.json` still say Grey and aren't shown to her.
+
 ## Dec 11, 2026: Party guests over Christmas and no pay for an untouched chore (Dev prompt Dec 11, party guests and chore pay)
 
 - **Job 1, friends and family come to parties (the Dec 8 Job 7):** the party guest list (`party.js`) is now everyone she has met:
