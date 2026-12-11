@@ -4646,7 +4646,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         await page.evaluate(() => { window.__T.length = 0; }); await page.waitForTimeout(140);
         const sig0 = await SIG();
         const pick = await page.evaluate(([outOk, homeTabs]) => {
-          const G = SSG, H = G.H, hits = (G.hits || []).filter(h => h.w > 0 && h.h > 0), small = hits.filter(h => !h.block && h.w * h.h < 240 * H * .25 && SS.uiHit({ x: h.x + h.w / 2, y: h.y + h.h / 2 }) === h).sort((a, b) => a.w * a.h - b.w * b.h);   // only buttons a tap on their middle reaches (not under a card)
+          const G = SSG, H = G.H, hits = (G.hits || []).filter(h => h.w > 0 && h.h > 0), small = hits.filter(h => !h.block && !/^function\s*\(\)\s*\{\s*\}$/.test(String(h.fn)) && h.w * h.h < 240 * H * .25 && SS.uiHit({ x: h.x + h.w / 2, y: h.y + h.h / 2 }) === h).sort((a, b) => a.w * a.h - b.w * b.h);   // only buttons a tap on their middle reaches (not under a card), and that do something: the gig banner is one do-nothing tap area holding the ask, whose words can say "back" or "done" (Dec 11)
           const words = h => window.__T.filter(t => t[1] >= h.x - 2 && t[1] <= h.x + h.w + 2 && t[2] >= h.y - 2 && t[2] <= h.y + h.h + 2).map(t => t[0]).join(' ').toUpperCase();
           const at = (h, why) => ({ x: h.x + h.w / 2, y: h.y + h.h / 2, why });
           for (const re of [/\bBACK\b/, /\bCLOSE\b/, /\bDONE\b/, /NOT NOW/, /\bLATER\b/, /PUT IN THE BOOK/, /\bCANCEL\b/, /\bLEAVE\b/, /\bSTOP\b/, /\bOK\b/]) { const h = small.find(h => h.back || re.test(words(h))); if (h) return at(h, words(h).split(' ').slice(0, 3).join(' ') || 'back'); }
