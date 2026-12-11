@@ -11,7 +11,9 @@ What the Developer has built, newest first. The Designer reads this before every
 - **Save notes:** pieces can carry `knocked: { host, spot }` (the table's uid and spot it was knocked off). An old save without it loads as before. `shown.chargerMiss` lists the charger lines shown this round.
 - **Left:** nothing. No To do or Bugs line covers these jobs.
 - **Checks:**
-CHECKS
+  - `ok   gentler Job 1: PUT IT BACK, back by itself after a reload, and a knocked piece whose table is gone stays put` (code and pictures)
+  - `ok   gentler Jobs 2 to 4: plants drink over an hour in kinder words, four charger lines without repeats, a low-battery call always finishes` (code and pictures)
+  - The full run passed: `all checks passed (art: code)`, `all checks passed`, `all art checks passed`. The older plants check now waits the full hour before calling a plant thirsty.
 
 ### Changes from the prompt
 
