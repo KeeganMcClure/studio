@@ -5,7 +5,7 @@ Look approved by Keegan Dec 6 (look test v1). Every picture is `<id>.one.png` wi
 ## Cooking (cooking.js)
 - Plated dishes, one per recipe id: `dish-burritos`, `dish-spaghetti`, `dish-eggs`, `dish-beef` (in the pan), `dish-nachos` (in the pan), `dish-sandwiches`, `dish-subs`, `dish-ravioli`, `dish-tacos`. Replaces `dishArt`.
 - Kitchen: `cast-iron-pan` (empty, for `bigPan`; the dish's bits, browning, sizzle and steam stay code on top), `cutting-board` (`boardItem`, `keeganBoard`), `chef-knife`, `utensil-rail`, `pantry-jars`, `herb-pot`. The tiled wall, shelf and cabinets stay code.
-- Keegan's board props (Dec 11): `box-grater` (grating lines), `mixing-bowl-whisk` (mixing and stirring lines), `saucepan` (sauce lines; steam stays code). Each replaces the `chef-knife` over the board when Keegan's line fits it; the knife stays for chopping. Spares in `extras/`: `box-grater-2`, `mixing-bowl-blue-stripe`, `mixing-bowl-spoon`, `saucepan-dark`.
+- Keegan's board props (Dec 11): `box-grater` (grating lines), `mixing-bowl-whisk` (mixing and stirring lines), `saucepan` (sauce lines; steam stays code). Keegan's call (Dec 11): the grater stands centered on the board in place of the `chef-knife`; the bowl and saucepan sit on the counter beside the board (left of it), never on it, with the board left empty. The knife stays for chopping. Mock: project files mockups/gift-life-sim/pixellab-minigames/keegan-board-props-v2.png. Spares in `extras/`: `box-grater-2`, `mixing-bowl-blue-stripe`, `mixing-bowl-spoon`, `saucepan-dark`.
 - Ingredients (what's in the pan or on the board, by recipe):
   - burritos: `tortilla`, `black-beans`, `white-rice`, `shredded-cheese`, `red-salsa`
   - spaghetti: `spaghetti`, `meatball`, `tomato`, `parmesan`

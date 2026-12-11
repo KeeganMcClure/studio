@@ -7,3 +7,4 @@
 - Clean-up: alpha cut at 50%, trimmed, saved as a palette PNG (shrinkpng.py). Original 64x64 try kept in project files gift-life-sim/pixellab-originals-2026-12-11-cooking-props/.
 - Part map: all fixed (nothing recolors).
 - No approval needed (kitchen props, like furniture: Keegan, Dec 5). Not in art.json: cooking switches over whole (spec 012); the Developer picks the prop by Keegan's line (handoffs/sarahs-sim-dev-prompt-2026-12-11-minigames.md, Job 7).
+- Placement (Keegan, Dec 11): on the counter beside the cutting board (left of it), never on the board.
