@@ -2,6 +2,25 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 11, 2026: Keeping her save safe (Dev prompt Dec 11, January safety): the Home Screen card, lost pieces to Storage, a Christmas-week test save, the private file guard, a copy before each update
+
+- **Job 1, the Home Screen card:** on an iPhone or iPad (or a Mac with touch) in Safari, a card comes before the gift's ribbon: **ADD ME TO YOUR HOME SCREEN**, "So your game is always saved, open it from an icon:", the three steps with a small Share icon drawn in code after step 1, and one soft button, **PLAY HERE ANYWAY**, which goes on to the gift and isn't asked again that visit. Opened from the Home Screen icon, the card never shows. In Safari with a save already there, it shows once a day over the title, reading "Your game here and on the icon are kept apart. Make a backup in the menu to move it." with **KEEP PLAYING HERE**. Never on other phones or computers, or in the checks (`?test`, or `SS_CHECK_NOHOME`, which check.js sets for every check but this one's).
+- **Job 2, unknown pieces wait in Storage:** when a save opens, a placed piece whose id this build doesn't know (and anything standing on it) moves into Storage instead of being dropped. The unknown one is flagged `lost: true`. Storage hides it while the id is unknown. A later build that knows the id lists it again as a normal stored piece, and the home says **FOUND IN STORAGE**. The rule for later builds is a new line at the top of `save.js`: renaming or removing a piece id always adds an upgrade step.
+- **Job 3, a Christmas-week test save:** `test-saves/v3-christmas-week.json`, played by clock from Dec 24 to Jan 2 with the public placeholder people. It has the gifts opened and the note read, Ralph's bowtie, 6 pieces bought on two floors, outfits recolored on Sarah and Keegan, the placeholder friend let in twice (two story steps), the placeholder group's visit, a planted winter bed, a built home on an empty lot, a room and an outfit favorite, 3 photos, a New Year's Eve party, the charger hunt part way, and 16 memory book moments. Check part 7 now opens it with the others and checks nothing is lost.
+- **Job 4, the private file:** `node tools/build.js --private` with no `src/private.js` now stops with "No private.js: copy it in from Keegan's safe copy first." With the file, the private build gets a 12-character fingerprint (a hash of the file) in a comment at the top of `dist-private/index.html`, and the build prints it.
+- **Job 5, a copy before each update:** each build stamps a build id (its date and time, UTC). When a save is opened by a different build, before anything loads, every save key (not photos) is copied to `ss.before.<old build id>.<key>`. The last two copies are kept, and if there isn't room, no copy is made and the game goes on. The menu then has a **RESTORE BEFORE LAST UPDATE** row (with a go-back arrow) above TITLE. It asks "Go back to how the game was before the last update?" first, then puts that copy back and returns to the title.
+- **Save notes:** new keys are `ss.build` (the build that last opened this save), `ss.before.<build id>.<key>` (the copies) and `ss.befores` (the list of the copies kept). Stored pieces may carry `lost: true`. An old save without these opens as before. The save version stays 3.
+- **Left:** nothing in the prompt. No To do or Bugs line covers these jobs.
+- **Checks:**
+CHECKS
+
+### Changes from the prompt
+
+- A piece moved to Storage keeps its id, colors, props and everything else, but not its place in the home (x, y, turn, floor, the table it stood on), like any piece she puts away herself.
+- The menu box widens to fit RESTORE BEFORE LAST UPDATE, which is longer than the other rows.
+- The Saves section of the bible (Home Screen) has a smaller default, "a one-line note on the title". The prompt's card replaces it. The bible wasn't changed, so the Designer may update that line.
+- Restoring returns to the title, so she opens her home from the restored save.
+
 ## Dec 11, 2026: Gentler moments (Dev prompt Dec 11, gentler): knocks undone, kinder plant and charger words, the call with Mom always finishes
 
 - **Job 1, a cat's knock is undone:** when a bored cat knocks a small thing off a table, the piece now remembers its table and spot. Tap it and its bubble opens with **PUT IT BACK** (heart icon) first, which sets it back on its old spot, or the nearest free spot on that table. The next time Life opens (a reload), every knocked piece goes back by itself, quietly. If its table was sold or deleted, or the table is full, it stays where it fell and forgets the table (PUT IT BACK says ITS TABLE IS GONE). Moving it by hand in Build clears the memory too.

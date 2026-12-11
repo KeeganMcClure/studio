@@ -13,6 +13,12 @@
 //   ss.guide       the Guide (spec 011, guide.js): the TIPS switch, the first-time tips seen, and the Try this next items done
 //                  in each mode that no memory book moment tracks. Kept once for the whole game; a save without it reads as
 //                  tips on and none seen
+//   ss.build       the build that last opened this save (tools/build.js stamps window.SS_BUILD; January safety, Job 5)
+//   ss.before.<build>.<key>  a copy of every save key above (not photos) made when a new build first opens, before anything
+//                  changes; the last two are kept (ss.befores lists them, oldest first). RESTORE BEFORE LAST UPDATE reads one back
+// A stored piece with lost: true was placed in the home under an id this build doesn't know (a later build renamed or dropped
+// it): it waits in Storage, unlisted, until a build knows its id again (January safety, Job 2).
+// RULE for every later build: renaming or removing a piece id always adds an upgrade step, like SS.RENAMED_IDS and UPGRADES[2].
 // A backup file holds every key above (engine/backup.js), so importing on a new phone keeps every mode, the favorites
 // and the gift.
 (function () {
@@ -35,6 +41,71 @@
   // is there room for n more characters, and some to spare? (tries it, then takes it back)
   function room(n) { var k = PRE + 'room.check'; try { localStorage.setItem(k, new Array(n + 1).join('.')); localStorage.removeItem(k); return true; } catch (e) { try { localStorage.removeItem(k); } catch (e2) {} return false; } }
   SS.store = { get: get, set: set, del: del, room: room };
+
+  // ---------- a copy of her save before a new build runs (January safety, Job 5) ----------
+  // Before SS.loadAll changes anything: when this build isn't the one that last opened the save, every save key is copied to
+  // ss.before.<that build>.<key>, then ss.build is set. The last two copies are kept. No room: no copy, and the game goes on.
+  function saveKeys() {
+    var out = [];
+    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf(PRE) === 0) out.push(k.slice(PRE.length)); } } catch (e) {}
+    return out.filter(function (k) { return !/^(before\.|befores$|build$|photo\.|old\.|room\.)/.test(k); });
+  }
+  function befores() { try { return JSON.parse(get('befores') || '[]'); } catch (e) { return []; } }
+  SS.BUILD = window.SS_BUILD || null;
+  SS.beforeUpdate = function () {
+    var now = SS.BUILD; if (!now) return;
+    var was = get('build'); if (was === now) return;
+    var keys = saveKeys(), has = get('sandbox') || get('life');
+    if (has) {
+      var id = was || 'older', size = 0; keys.forEach(function (k) { size += (get(k) || '').length + k.length + id.length + 8; });
+      if (room(size)) {
+        var list = befores().filter(function (b) { return b !== id; });
+        keys.forEach(function (k) { set('before.' + id + '.' + k, get(k), true); });
+        list.push(id);
+        while (list.length > 2) { var gone = list.shift(); try { for (var i = localStorage.length - 1; i >= 0; i--) { var lk = localStorage.key(i); if (lk && lk.indexOf(PRE + 'before.' + gone + '.') === 0) localStorage.removeItem(lk); } } catch (e) {} }
+        set('befores', JSON.stringify(list), true);
+      }
+    }
+    set('build', now, true);
+  };
+  // the copy made before the last update, if there is one: RESTORE BEFORE LAST UPDATE reads it back
+  SS.beforeLast = function () { var l = befores(); return l.length ? l[l.length - 1] : null; };
+  SS.restoreBefore = function () {
+    var id = SS.beforeLast(); if (!id) return false;
+    var pre = 'before.' + id + '.', keep = [];
+    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf(PRE + pre) === 0) keep.push(k.slice((PRE + pre).length)); } } catch (e) {}
+    if (!keep.length) return false;
+    saveKeys().forEach(function (k) { if (keep.indexOf(k) < 0) del(k); });   // what the update added goes; photos stay
+    keep.forEach(function (k) { set(k, get(pre + k)); });
+    SS.loadAll(); if (SS.forgetBook) SS.forgetBook(); if (SS.forgetGuide) SS.forgetGuide();
+    return true;
+  };
+
+  // ---------- a placed piece this build doesn't know goes to Storage, never away (January safety, Job 2) ----------
+  // It goes into stored exactly as it was (id, colors, props), with lost: true, and anything standing on it goes with it. Once
+  // a build knows the id again, it's an ordinary stored piece. Returns how many were lost and found.
+  var PLACE = ['uid', 'x', 'y', 'r', 'f', 'host', 'spot', 'wall', 'knocked', 'work'];
+  SS.rescueLost = function (s) {
+    var lost = 0, found = 0;
+    s.stored = s.stored || [];
+    function sweep(list) {
+      if (!list || !list.length) return list;
+      var gone = {}, more = true;
+      list.forEach(function (p) { if (!SS.DEF[p.id]) gone[p.uid] = true; });
+      while (more) { more = false; list.forEach(function (p) { if (!gone[p.uid] && p.host !== undefined && gone[p.host]) { gone[p.uid] = true; more = true; } }); }
+      list.forEach(function (p) {
+        if (!gone[p.uid]) return;
+        var q = {}; for (var k in p) if (PLACE.indexOf(k) < 0) q[k] = p[k];
+        if (!SS.DEF[p.id]) { q.lost = true; lost++; }
+        s.stored.push(q);
+      });
+      return list.filter(function (p) { return !gone[p.uid]; });
+    }
+    s.pieces = sweep(s.pieces);
+    Object.keys(s.homes || {}).forEach(function (k) { var h = s.homes[k]; if (h && h.pieces) h.pieces = sweep(h.pieces); });
+    s.stored.forEach(function (q) { if (q.lost && SS.DEF[q.id]) { delete q.lost; found++; } });
+    return { lost: lost, found: found };
+  };
 
   SS.loadAll = function () {
     var v = +get('version') || 0, has = get('sandbox') || get('life');

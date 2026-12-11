@@ -9,13 +9,20 @@
 // PixelLab art (spec 012, part B): every approved entry in assets/pixellab/art.json is packed into the page, each picture and
 // its part map as a data URL, in one script ahead of the game's parts: window.SS_ART = { list, png }. Unlisted or unapproved
 // files are left out. The build prints the art's size beside the bundle's.
-// Usage: node tools/build.js
+//
+// The build id (January safety, Job 5): each build stamps window.SS_BUILD (its date and time, UTC); a save opened by a new
+// build is copied first (save.js, SS.beforeUpdate).
+// The private copy (January safety, Job 4): node tools/build.js --private builds dist-private/ too, and stops with an error
+// if src/private.js is missing, so it never quietly uses the placeholder. Its page starts with a fingerprint of private.js (a
+// hash of the file, not its words), printed at the end, so two builds can be told apart.
+// Usage: node tools/build.js [--private]
 const fs = require('fs');
 const path = require('path');
 const root = path.join(__dirname, '..');
 const ART = path.join(root, '..', 'assets', 'pixellab');
 const { artFiles, readList } = require('./art-files.js');
 const SOUND = path.join(root, '..', 'assets', 'sound');
+const BUILD_ID = new Date().toISOString().slice(0, 16).replace('T', ' ');
 
 // Sound (spec 013): every file in assets/sound/music, cats and fx under a listed name is copied to dist/sound/ (the launcher
 // ships it beside the page) and named in window.SS_SOUND.files, so the game plays it in place of its code-made sound. The
@@ -60,7 +67,7 @@ function bundle(privateFile, art, snd) {
   let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const parts = [];
   const pack = JSON.stringify({ list: art.list, png: art.png });
-  html = html.replace('<script src=', `<script>/* PixelLab art (spec 012) */\nwindow.SS_ART = ${pack};\n</script>\n<script>/* sound files (spec 013) */\nwindow.SS_SOUND = ${JSON.stringify({ list: snd.list, files: snd.files })};\n</script>\n<script src=`);
+  html = html.replace('<script src=', `<script>/* the build id (January safety, Job 5) */\nwindow.SS_BUILD = window.SS_CHECK_BUILD || ${JSON.stringify(BUILD_ID)};   // the checks play builds A, B and C\n</script>\n<script>/* PixelLab art (spec 012) */\nwindow.SS_ART = ${pack};\n</script>\n<script>/* sound files (spec 013) */\nwindow.SS_SOUND = ${JSON.stringify({ list: snd.list, files: snd.files })};\n</script>\n<script src=`);
   html = html.replace(/<script src="([^"]+)"><\/script>/g, (_, src) => {
     const file = src === 'private.example.js' ? privateFile : path.join(root, src);
     if (!fs.existsSync(file)) throw new Error('Missing part: ' + src);
@@ -79,8 +86,9 @@ function bundle(privateFile, art, snd) {
 
 const art = artPack();
 const snd = soundPack();
-function write(dir, privateFile) {
-  const { html, parts } = bundle(privateFile, art, snd);
+function write(dir, privateFile, stamp) {
+  let { html, parts } = bundle(privateFile, art, snd);
+  if (stamp) html = html.replace(/^<!doctype html>/i, d => d + `<!-- private.js fingerprint ${stamp} -->`);   // at the top, after the doctype
   copySound(dir, snd);
   fs.mkdirSync(path.join(root, dir), { recursive: true });
   fs.writeFileSync(path.join(root, dir, 'index.html'), html);
@@ -93,4 +101,10 @@ function write(dir, privateFile) {
 
 write('dist', path.join(root, 'private.example.js'));
 const real = path.join(root, 'private.js');
-if (fs.existsSync(real)) write('dist-private', real);
+if (process.argv.includes('--private') && !fs.existsSync(real)) { console.error('No private.js: copy it in from Keegan\'s safe copy first.'); process.exit(1); }
+if (fs.existsSync(real)) {
+  const stamp = require('crypto').createHash('sha256').update(fs.readFileSync(real)).digest('hex').slice(0, 12);
+  write('dist-private', real, stamp);
+  console.log('dist-private/ built from private.js, fingerprint ' + stamp);
+}
+console.log('Build id ' + BUILD_ID);

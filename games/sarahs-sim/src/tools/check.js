@@ -57,7 +57,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
   const browser = await chromium.launch();
   // first-time tips (spec 011, part D) stay out of every check but the Guide's own, which asks for them with { tips: true }
   const newContext = browser.newContext.bind(browser);
-  browser.newContext = async (o = {}) => { const tips = o.tips, lazy = o.lazy; delete o.tips; delete o.lazy; const ctx = await newContext(o); if (SHARP !== undefined) await ctx.addInitScript(on => { window.SS_SHARP = on; }, SHARP); if (!tips) await ctx.addInitScript(() => { window.SS_CHECK_NOTIPS = true; }); await ctx.addInitScript(lz => { if (!lz) window.SS_ART_EAGER = true; window.SS_ALL_COME = true; }, !!lazy); return ctx; };   // lazy: pictures decode as the game draws them, the way the phone loads them (no SS_ART_EAGER; Dec 10/11 Dev prompts)   // SS_ALL_COME: the neighbors and real people in code still visit, so their stories keep being played (spec 008 part D, Neighbors wait for their pictures; block 6ap turns it off)   // every picture decoded before the checks look (the game itself decodes them as they're first drawn: art-check's memory walk)
+  browser.newContext = async (o = {}) => { const tips = o.tips, lazy = o.lazy, homecard = o.homecard; delete o.tips; delete o.lazy; delete o.homecard; const ctx = await newContext(o); if (!homecard) await ctx.addInitScript(() => { window.SS_CHECK_NOHOME = true; });   /* the Home Screen card (January safety, Job 1) stays out of every check but its own */ if (SHARP !== undefined) await ctx.addInitScript(on => { window.SS_SHARP = on; }, SHARP); if (!tips) await ctx.addInitScript(() => { window.SS_CHECK_NOTIPS = true; }); await ctx.addInitScript(lz => { if (!lz) window.SS_ART_EAGER = true; window.SS_ALL_COME = true; }, !!lazy); return ctx; };   // lazy: pictures decode as the game draws them, the way the phone loads them (no SS_ART_EAGER; Dec 10/11 Dev prompts)   // SS_ALL_COME: the neighbors and real people in code still visit, so their stories keep being played (spec 008 part D, Neighbors wait for their pictures; block 6ap turns it off)   // every picture decoded before the checks look (the game itself decodes them as they're first drawn: art-check's memory walk)
   // a reload waits for the game to be ready, as fresh() does, instead of a fixed pause
   async function reload(page) {
     await page.reload();
@@ -5633,6 +5633,141 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('the every-word pass (Dec 11 prompt, words): none of the old words left in the build; the party card and the Creator\'s face row fit at 320 x 480 and 430 x 932, Bigger text off and on', bad);
   }
 
+  // ---------- 6bj. keeping her save safe (Dec 11 Dev prompt, January safety) ----------
+  {
+    const bad = [];
+    // Job 1: on an iPhone in Safari, the Home Screen card comes before the ribbon; PLAY HERE ANYWAY goes on to the gift.
+    // From the icon (standalone) there's no card. With a save, the card asks once a day and its button reads KEEP PLAYING HERE.
+    const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
+    {
+      const ctx = await browser.newContext({ viewport: { width: 320, height: 480 }, hasTouch: true, userAgent: IPHONE, homecard: true });
+      const { page, errors } = await fresh({ ctx });
+      const a = await page.evaluate(() => ({ screen: SSG.screen, card: SSG.homeCard, next: SSG.homeNext, btn: SSG.hits.filter(h => h.w * h.h < 240 * SSG.H / 4).map(h => [h.x + h.w / 2, h.y + h.h / 2]) }));
+      if (a.screen !== 'home-card' || a.card !== 'fresh') bad.push('a fresh start in Safari on an iPhone does not show the Home Screen card (' + a.screen + ')');
+      if (a.next !== 'gift') bad.push('the card does not come before the gift (' + a.next + ')');
+      await page.screenshot({ path: path.join(DIST, 'shot-home-card.png') });
+      if (a.btn.length !== 1) bad.push('the card has ' + a.btn.length + ' buttons, not one');
+      else { await tapAt(page, a.btn[0][0], a.btn[0][1]); }
+      if ((await page.evaluate(() => SSG.screen)) !== 'gift') bad.push('PLAY HERE ANYWAY does not go on to the gift');
+      await reload(page);
+      if ((await page.evaluate(() => SSG.screen)) === 'home-card') bad.push('the card shows again in the same visit after PLAY HERE ANYWAY');
+      errors.forEach(e => bad.push('home card: ' + e));
+      await ctx.close();
+    }
+    {
+      const ctx = await browser.newContext({ viewport: { width: 320, height: 480 }, hasTouch: true, userAgent: IPHONE, homecard: true });
+      await ctx.addInitScript(() => { Object.defineProperty(navigator, 'standalone', { get: () => true }); });
+      const { page } = await fresh({ ctx });
+      if ((await page.evaluate(() => SSG.screen)) === 'home-card') bad.push('the card shows when she opens the game from the Home Screen icon');
+      await ctx.close();
+    }
+    {
+      const ctx = await browser.newContext({ viewport: { width: 320, height: 480 }, hasTouch: true, userAgent: IPHONE, homecard: true });
+      const { page } = await fresh({ ctx });
+      await page.evaluate(() => { SS.store.set('gift', '1', true); SSG.openMode('life'); SSG.confirm = null; SSG.changed(true); sessionStorage.clear(); });
+      await reload(page);
+      const b = await page.evaluate(() => ({ screen: SSG.screen, card: SSG.homeCard, ask: SS.store.get('homeAsk') }));
+      if (b.screen !== 'home-card' || b.card !== 'again') bad.push('with a save in Safari, the card does not ask again (' + b.screen + ', ' + b.card + ')');
+      await page.screenshot({ path: path.join(DIST, 'shot-home-card-again.png') });
+      // a new visit the same day: no card (once a day)
+      await page.evaluate(() => sessionStorage.removeItem(SS.PRE + 'here'));
+      await reload(page);
+      if ((await page.evaluate(() => SSG.screen)) === 'home-card') bad.push('the card asks twice in one day');
+      await ctx.close();
+    }
+    {
+      // not on Apple devices: never
+      const ctx = await browser.newContext({ viewport: { width: 320, height: 480 }, hasTouch: true, homecard: true });
+      const { page } = await fresh({ ctx });
+      if ((await page.evaluate(() => SSG.screen)) === 'home-card') bad.push('the card shows on a phone that isn\'t an iPhone');
+      await ctx.close();
+    }
+    report('January safety, Job 1: the Home Screen card before the ribbon on an iPhone in Safari, PLAY HERE ANYWAY, none from the icon, once a day with a save', bad);
+  }
+  {
+    // Job 2: a placed piece whose id this build doesn't know waits in Storage (lost), with anything on it; a build that knows
+    // the id lists it again and says FOUND IN STORAGE
+    const bad = [];
+    const { ctx, page, errors } = await fresh({});
+    const r = await page.evaluate(() => {
+      const G = SSG, out = []; G.openMode('life'); G.confirm = null;
+      const W = G.W, sp = W.pieces.find(p => !p.host && !p.wall && SS.DEF[p.id].fp && SS.DEF[p.id].top);
+      const base = sp || W.pieces.find(p => !p.host && !p.wall);
+      // the made-up piece takes the place of a real one, with a vase on top of it
+      const raw = JSON.parse(JSON.stringify(G.save)), q = raw.pieces.find(p => p.uid === base.uid);
+      q.id = 'made-up-id'; q.colors = { body: '#123456' }; q.prop = 7;
+      raw.pieces.push({ id: 'vase', uid: 999901, host: q.uid, spot: 0, f: q.f || 0, x: q.x, y: q.y });
+      SS.store.set('life', JSON.stringify(raw), true);
+      G.screen = 'title'; G.save = null; G.mode = null;   // so leaving the page doesn't save over it
+      return { uid: q.uid };
+    });
+    await reload(page);
+    const a = await page.evaluate((uid) => {
+      const G = SSG; G.openMode('life'); G.confirm = null; G.changed(true); if (SS.saveNow) SS.saveNow(G);
+      const s = JSON.parse(SS.store.get('life')), st = s.pieces.filter(p => p.id === 'made-up-id').length, kept = s.stored.filter(p => p.id === 'made-up-id');
+      const list = SS.qolList(G, 'stored', d => ({ def: d }));
+      return { placed: st, kept: kept.map(p => ({ lost: p.lost, colors: p.colors, prop: p.prop, x: p.x, host: p.host })), vase: s.stored.some(p => p.uid === 999901 || (p.id === 'vase' && !p.host)), drawn: G.W.pieces.some(p => p.id === 'made-up-id'), shown: JSON.stringify(list).indexOf('made-up-id') >= 0 };
+    }, r.uid);
+    if (a.placed || a.drawn) bad.push('the unknown piece is still placed');
+    if (a.kept.length !== 1 || !a.kept[0].lost) bad.push('the unknown piece is not in stored with lost: true (' + JSON.stringify(a.kept) + ')');
+    else if (a.kept[0].colors.body !== '#123456' || a.kept[0].prop !== 7) bad.push('the stored piece lost its colors or props');
+    if (!a.vase) bad.push('the vase on the unknown piece went away instead of into Storage');
+    if (a.shown) bad.push('Storage lists a piece this build does not know');
+    // a later build knows the id again
+    const b = await page.evaluate(() => {
+      const G = SSG; SS.DEF['made-up-id'] = Object.assign({}, SS.DEF['side-table'], { id: 'made-up-id' }); let toast = '';
+      const t0 = G.toast; G.toast = function (m) { toast += m + ' '; return t0.apply(this, arguments); };
+      G.openMode('life'); G.confirm = null; G.toast = t0;
+      const list = SS.qolList(G, 'stored', d => ({ def: d }));
+      const st = G.save.stored.filter(p => p.id === 'made-up-id');
+      return { toast, shown: JSON.stringify(list).indexOf('made-up-id') >= 0, lost: st.some(p => p.lost) };
+    });
+    if (!b.shown) bad.push('once the build knows the id, Storage does not list it again');
+    if (b.lost) bad.push('a known piece is still flagged lost');
+    if (b.toast.indexOf('FOUND IN STORAGE') < 0) bad.push('no FOUND IN STORAGE toast (' + b.toast + ')');
+    errors.forEach(e => bad.push(e));
+    await ctx.close();
+    report('January safety, Job 2: a placed piece this build does not know waits in Storage (lost, as it was, with what was on it), and comes back with FOUND IN STORAGE', bad);
+  }
+  {
+    // Job 5: a new build copies the save first (ss.before.<old build>.*), the menu offers RESTORE BEFORE LAST UPDATE, restoring
+    // brings the old save back, and a third build leaves only the two newest copies
+    const bad = [];
+    const ctx = await browser.newContext({ viewport: { width: 320, height: 480 }, hasTouch: true });
+    await ctx.addInitScript(() => { window.SS_CHECK_BUILD = localStorage.getItem('check.build') || 'build-A'; });
+    const { page, errors } = await fresh({ ctx });
+    await page.evaluate(() => { const G = SSG; G.openMode('life'); G.confirm = null; G.save.coins = 111; G.changed(true); });
+    const a0 = await page.evaluate(() => ({ build: SS.store.get('build'), last: SS.beforeLast() }));
+    if (a0.build !== 'build-A') bad.push('the save does not remember build A (' + a0.build + ')');
+    if (a0.last) bad.push('a first build already offers a restore');
+    // build B: copies A's save, then she plays on
+    await page.evaluate(() => localStorage.setItem('check.build', 'build-B'));
+    await reload(page);
+    const a = await page.evaluate(() => {
+      const G = SSG, copy = SS.store.get('before.build-A.life'), photo = Object.keys(localStorage).some(k => k.indexOf(SS.PRE + 'before.build-A.photo') === 0);
+      G.openMode('life'); G.confirm = null; G.save.coins = 222; G.changed(true); if (SS.saveNow) SS.saveNow(G);
+      G.menu = null; const rows = SS.menuRows(G).map(r => r[0]);
+      return { build: SS.store.get('build'), coins: copy && JSON.parse(copy).coins, photo, rows, last: SS.beforeLast() };
+    });
+    if (a.build !== 'build-B') bad.push('build B does not set ss.build');
+    if (a.coins !== 111) bad.push('ss.before.build-A.life does not hold the old save (' + a.coins + ')');
+    if (a.photo) bad.push('the copy includes photos');
+    if (a.rows.indexOf('RESTORE BEFORE LAST UPDATE') < 0) bad.push('the menu has no RESTORE BEFORE LAST UPDATE row (' + a.rows.join(', ') + ')');
+    await page.evaluate(() => { SSG.screen = 'home'; const rows = SS.menuRows(SSG); SSG.menu = { kind: 'start', cur: rows.map(r => r[1]).indexOf('restore') }; });
+    await page.waitForTimeout(300); await page.screenshot({ path: path.join(DIST, 'shot-restore-row.png') });
+    const c = await page.evaluate(() => {
+      const G = SSG; G.menu = null; SS.restoreBefore(); G.mode = null; G.save = null; G.openMode('life'); G.confirm = null;
+      return { coins: G.save.coins, build: SS.store.get('build') };
+    });
+    if (c.coins !== 111) bad.push('restoring does not bring the old save back (' + c.coins + ' coins)');
+    // builds C and D: only the two newest copies stay
+    for (const id of ['build-C', 'build-D']) { await page.evaluate(id => localStorage.setItem('check.build', id), id); await reload(page); }
+    const d = await page.evaluate(() => { const ids = {}; Object.keys(localStorage).forEach(k => { const m = (k.indexOf(SS.PRE + 'before.') === 0 ? k.slice(SS.PRE.length).match(/^before\.(build-[A-D])\./) : null); if (m) ids[m[1]] = 1; }); return { ids: Object.keys(ids).sort(), list: JSON.parse(SS.store.get('befores') || '[]') }; });
+    if (d.ids.join() !== 'build-B,build-C') bad.push('after four builds the copies are ' + d.ids.join(', ') + ', not the two newest (build-B, build-C)');
+    errors.forEach(e => bad.push(e));
+    await ctx.close();
+    report('January safety, Job 5: a new build copies her save first, RESTORE BEFORE LAST UPDATE brings it back, only the two newest copies stay', bad);
+  }
   // ---------- 7. test saves ----------
   {
     const dir = path.join(__dirname, '..', 'test-saves'), bad = [];

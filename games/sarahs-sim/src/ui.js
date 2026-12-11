@@ -393,7 +393,13 @@
   // ---------- the Start menu (start-menu-v1) ----------
   var ROWS = [['BACK TO HOME', 'home'], ['PEOPLE', 'people', 1], ['HOMES', 'homes', 1], ['FAVORITES', 'fav', 1], ['CAMERA', 'camera'], ['MEMORY BOOK', 'book', 1], ['GUIDE', 'guide', 1], ['SETTINGS', 'settings', 1], ['MAKE A BACKUP', 'backup'], ['TITLE', 'title']];
   // Sandbox adds Throw a party, before Make a backup (spec 009, part C)
-  SS.menuRows = function (G) { if (!G || G.mode !== 'sandbox') return ROWS; var r = ROWS.slice(); r.splice(7, 0, ['THROW A PARTY', 'party'], ['CHORES', 'chores', 1]); return r; };   // and Chores, for fun (spec 005, part D)
+  // a copy from before the last update adds RESTORE BEFORE LAST UPDATE after Make a backup (January safety, Job 5)
+  SS.menuRows = function (G) {
+    var r = ROWS.slice();
+    if (G && G.mode === 'sandbox') r.splice(7, 0, ['THROW A PARTY', 'party'], ['CHORES', 'chores', 1]);   // and Chores, for fun (spec 005, part D)
+    if (SS.beforeLast && SS.beforeLast()) r.splice(r.length - 1, 0, ['RESTORE BEFORE LAST UPDATE', 'restore']);
+    return r;
+  };
   Object.defineProperty(SS, 'MENU_ROWS', { get: function () { return SS.menuRows(SS.G); } });
   SS.drawMenu = function (G, W, H) {
     var c = G.c, m = G.menu;
@@ -420,7 +426,7 @@
     R(0, 0, W, H, 'rgba(34,18,28,.62)');   // the home dims and holds still behind the menu
     hit(G, 0, 0, W, H, function () { G.closeMenu(); });
     if (m.kind === 'start') {
-      var ROWS = SS.menuRows(G), rh = H < 250 ? 15 : 17, w = 184, h = 22 + ROWS.length * rh + 18, x = (W - w) / 2, y = Math.max(4, Math.round((H - h) / 2) - 6);
+      var ROWS = SS.menuRows(G), rh = H < 250 ? 15 : 17, w = Math.min(W - 8, Math.max.apply(null, [184].concat(ROWS.map(function (r) { return SS.tw(r[0], 7) + 40; })))),   /* wide enough for its longest row (RESTORE BEFORE LAST UPDATE) */ h = 22 + ROWS.length * rh + 18, x = (W - w) / 2, y = Math.max(4, Math.round((H - h) / 2) - 6);
       SS.frame(x, y, w, h); SS.header(x, y, w, 'MENU', G.mode === 'life' ? 'LIFE' : 'SANDBOX');
       hit(G, x, y, w, h, function () {}, { block: true });
       ROWS.forEach(function (r, i) {

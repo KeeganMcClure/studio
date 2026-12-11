@@ -144,6 +144,7 @@
     // toasts left from before belong to the last visit: the home opens with none waiting, so what opening it says comes first
     G.toastT = null; G.toastNow = null; G.toastQ.length = 0;
     var s = SS.modeSave(mode) || SS.newSave(mode);
+    var lost = SS.rescueLost(s);   // a piece this build doesn't know waits in Storage; one it knows again comes back (January safety, Job 2)
     // the Philly home is where everyone lives; if she left off on another lot, it opens there after (build.js)
     var cur = s.home || 'philly'; s.home = 'philly'; s.homes = s.homes || {};
     G.mode = mode; G.save = s; G.away = null; G.build.on = false; G.build.drag = null; G.build.wall = null;
@@ -152,6 +153,7 @@
     G.W.pieces.filter(function (p) { return p.knocked; }).forEach(function (p) { SS.putBack(G, p); });   // knocked off by a cat last time: back on its table, quietly (gentler, Job 1)
     if (SS.tryOnRestore) SS.tryOnRestore(G);   // closed mid try-on: back in what they wore before (spec 002 part B; Dec 10 Job 1)
     G.undo = []; G.redo = []; G.sel = null; G.paint = null; G.hold = null; G.bubble = null; G.menu = null; G.focus = null; G.copy = null; G.group = null;
+    if (lost.found) G.toast('FOUND IN STORAGE', 2400, lost.found > 1 ? 'Some pieces are back in Storage.' : 'A piece is back in Storage.');
     G.look = SS.look(SS.now(), mode);
     if (mode === 'sandbox' && !s.savedAt) G.W.pieces.forEach(function (p) { if (SS.DEF[p.id].lamp) p.lit = true; });
     if (mode === 'life') lampPhase(true);
@@ -526,6 +528,8 @@
     else if (r === 'chores') SS.openChoreList(G);   // Sandbox: every chore, for fun (spec 005, part D)   // Sandbox: a party any time, any holiday's decorations (spec 009, part C)
     else if (r === 'homes') G.menu = { kind: 'homes', cur: Math.max(0, SS.homeList(G).map(function (h) { return h.id; }).indexOf(G.save.home)), lotCur: 0 };
     else if (r === 'backup') backup();
+    else if (r === 'restore') G.confirm = { title: 'RESTORE', text: 'Go back to how the game was before the last update?', options: ['NOT NOW', 'GO BACK'], cur: 0,
+      pick: function (i) { if (i !== 1) return; G.menu = null; if (SS.restoreBefore()) { G.mode = null; G.save = null; G.screen = 'title'; G.titleCur = 0; G.toast('RESTORED', 2200, 'Back to how it was before the last update.'); } } };   // January safety, Job 5
     else if (r === 'title') { G.changed(true); G.menu = null; G.screen = 'title'; G.titleCur = null; }
     else if (r === 'book') SS.openBook(G);
     else if (r === 'guide') SS.openGuide(G);   // the Guide (spec 011; guide.js)
@@ -610,6 +614,7 @@
     if (G.longPressed) { G.longPressed = false; return; }
     if (G.screen === 'gift') { openGift(); return; }
     if (G.screen === 'open') { G.screen = 'title'; return; }
+    if (G.screen === 'home-card') { var hc = uiHit(p); if (hc) hc.fn(p); return; }
     var h = uiHit(p);
     if (G.tip && !(h && h.tipCard)) { SS.closeTip(G); h = uiHit(p); if (h && h.tipCard) h = null; }   // a tap anywhere else closes a tip, and still does what it would
     if (h) { SS.snd.tap(); h.fn(p); return; }
@@ -796,6 +801,7 @@
     SS.snd.press(k, G);   // a soft tap (spec 013, part D)
     if (G.screen === 'gift') { if (k === 'a') openGift(); return; }
     if (G.screen === 'open') { if (k === 'a' || k === 'b') G.screen = 'title'; return; }
+    if (G.screen === 'home-card') { if (k === 'a') homeCardGo(); return; }
     if (G.confirm) { var q = G.confirm, qn = q.options.length; if (k === 'left' || k === 'right') q.cur = qn > 2 ? (q.cur + (k === 'right' ? 1 : qn - 1)) % qn : 1 - q.cur; if (k === 'a') G.confirmPick(q.cur); if (k === 'b') G.confirmPick(0); return; }
     if (G.screen === 'title') { titlePress(k); return; }
     if (G.tip && SS.tipPress(G, k)) return;   // a first-time tip: A or B closes it; anything else works the screen under it (spec 011, part D)
@@ -937,6 +943,49 @@
     if (k === 'a') { if (G.titleCur === rows.length) importSave(); else titlePick(rows[G.titleCur]); }
   }
   function reminderPick(i) { if (i === 0) backup(); else SS.notNow(); G.reminder = null; }
+  // ---------- add me to your Home Screen (January safety, Job 1) ----------
+  // On an iPhone or iPad, Safari keeps a page's save apart from the same page opened from a Home Screen icon (WebKit bug
+  // 181849), and wipes it after 7 days without a visit. So in Safari, before the first-open gift, a card asks her to add the
+  // game to her Home Screen and open it from the icon. With a save here already it asks once a day, and says the two are kept
+  // apart. Its one button goes on and doesn't ask again this visit. Never from the icon, off Apple devices, or in the checks.
+  function homeCardWanted() {
+    if (window.SS_CHECK_NOHOME || /[?&]test\b/.test(location.search)) return null;
+    var ua = navigator.userAgent || '', apple = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    if (!apple || navigator.standalone === true) return null;
+    try { if (sessionStorage.getItem(SS.PRE + 'here') === '1') return null; } catch (e) {}
+    if (!SS.hasAnySave() && !SS.giftOpened()) return 'fresh';
+    return SS.store.get('homeAsk') === SS.now().toDateString() ? null : 'again';
+  }
+  function homeCardGo() {
+    try { sessionStorage.setItem(SS.PRE + 'here', '1'); } catch (e) {}
+    G.screen = G.homeNext || (SS.giftOpened() ? 'title' : 'gift'); G.homeCard = null;
+    if (G.screen === 'title' && SS.wantsBackup()) G.reminder = { cur: 0 };
+  }
+  SS.homeCardGo = homeCardGo;   // for the checks
+  function wrapVt(s, maxW, size) { var out = [], cur = ''; s.split(' ').forEach(function (w) { var t2 = cur ? cur + ' ' + w : w; if (cur && SS.vtw(t2, size) > maxW) { out.push(cur); cur = w; } else cur = t2; }); if (cur) out.push(cur); return out; }
+  function shareIcon(x, y, col) {   // the Share button's square with the arrow, drawn in code
+    var R = SS.R; R(x, y + 4, 1, 7, col); R(x + 8, y + 4, 1, 7, col); R(x, y + 10, 9, 1, col); R(x, y + 4, 3, 1, col); R(x + 6, y + 4, 3, 1, col);
+    R(x + 4, y, 1, 8, col); R(x + 3, y + 1, 3, 1, col); R(x + 2, y + 2, 1, 1, col); R(x + 6, y + 2, 1, 1, col);
+  }
+  function drawHomeCard(H, t) {
+    var A = SS.titleArt; A.use(c); SS.use(c);
+    var W = W0; A.setSeason(SS.now()); A.sky(W, H, t, 1); A.moon(W - 34, 62, 9); A.street(W, H, t, H - 100, H - 250); A.titleText(W, 14);
+    SS.use(c);
+    var again = G.homeCard === 'again', w = 224, x = 8, P = SS.P, tx = x + 12, tw = w - 24;
+    var intro = wrapVt(again ? 'Your game here and on the icon are kept apart. Make a backup in the menu to move it.' : 'So your game is always saved, open it from an icon:', tw, 12);
+    var steps = [wrapVt('1. Tap Share (the square with the arrow)', tw - 14, 12), wrapVt('2. Tap Add to Home Screen', tw, 12), wrapVt('3. Open Sarah\'s Sim from the new icon', tw, 12)];
+    var lh = SS.BIG ? 14 : 11, n = intro.length + steps.reduce(function (a, q) { return a + q.length; }, 0);
+    var h = 34 + intro.length * lh + 6 + (n - intro.length) * lh + 4 * 3 + 34, y = Math.max(74, Math.round((H - h) / 2) + 20);
+    SS.frame(x, y, w, h);
+    SS.txt('ADD ME TO YOUR', x + w / 2, y + 8, P.ink, 7, 'center'); SS.txt('HOME SCREEN', x + w / 2, y + 18, P.rose, 7, 'center');
+    SS.R(x + 6, y + 29, w - 12, 1, P.trayEdge);
+    var yy = y + 34;
+    intro.forEach(function (l) { SS.vt(l, tx, yy, P.ink, 12); yy += lh; }); yy += 6;
+    steps.forEach(function (st, i) { st.forEach(function (l, j) { SS.vt(l, tx, yy, P.soft, 12); if (i === 0 && j === 0) shareIcon(tx + SS.vtw(l, 12) + 4, yy, P.rose); yy += lh; }); yy += 4; });
+    var label = again ? 'KEEP PLAYING HERE' : 'PLAY HERE ANYWAY', bw = SS.tw(label, 5) + 16, bx = Math.round(x + (w - bw) / 2), by = y + h - 24;
+    SS.R(bx, by, bw, 15, P.cell); SS.R(bx, by + 14, bw, 1, P.trayEdge); SS.txt(label, x + w / 2, by + 5, P.soft, 5, 'center');
+    SS.hit(G, bx - 6, by - 3, bw + 12, 21, homeCardGo);
+  }
   function drawTitle(H, t) {
     var A = SS.titleArt; A.use(c); SS.use(c);
     var W = W0;
@@ -1127,7 +1176,8 @@
         SS.titleArt.use(c); SS.titleArt.gift(W0, H, t, k);
         if (k > .55) { c.fillStyle = 'rgba(255,246,234,' + Math.min(1, (k - .55) * 2.2) + ')'; c.fillRect(0, 0, W0, H); }
         if (k >= 1) { SS.markGift(); G.screen = 'open'; G.giftAnim = null; }
-      } else if (G.screen === 'open' || G.screen === 'title') drawTitle(H, t);
+      } else if (G.screen === 'home-card') drawHomeCard(H, t);
+      else if (G.screen === 'open' || G.screen === 'title') drawTitle(H, t);
       else {
         if (now - lastSecond > 1000) {
           lastSecond = now; G.look = SS.look(SS.now(), G.mode); if (G.mode === 'life') lampPhase(false);
@@ -1174,10 +1224,12 @@
 
   // ---------- start ----------
   // the PixelLab pictures decode first (spec 012, part B): the gift and the title wait for them; with no pictures this is at once
+  SS.beforeUpdate();   // a new build copies her save first, before anything changes (January safety, Job 5)
   SS.loadAll(); SS.BIG = SS.bigText();   // Bigger text is kept for the whole game
   fit();
   if (!SS.giftOpened()) G.screen = 'gift';
   else G.screen = 'title';
+  G.homeCard = homeCardWanted(); if (G.homeCard) { G.homeNext = G.screen; G.screen = 'home-card'; if (G.homeCard === 'again') SS.store.set('homeAsk', SS.now().toDateString(), true); }
   StudioArt.ready.then(function () {
     if (G.screen === 'title' && !G.mode) { if (SS.wantsBackup()) G.reminder = { cur: 0 }; if (window.Studio && Studio.continued && SS.lastMode()) openMode(SS.lastMode()); }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { SS.forgetAll && SS.forgetAll(); });
