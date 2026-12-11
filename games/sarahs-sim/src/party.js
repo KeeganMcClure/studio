@@ -2,7 +2,8 @@
 //   The card: on a holiday day in Life, when she opens the game, a menu card over the dimmed home: the holiday in the header,
 //     bunting, a face box for each neighbor she has met, "THROW A PARTY?", then Invite everyone and Not this time. The cursor
 //     starts on Not this time, and B is Not this time too. Rows can be tapped. Once she's thrown one, it doesn't ask again that day.
-//   Invite everyone: the neighbors she has met (and friends and family, once spec 008 part D adds them to SS.PARTY_FRIENDS)
+//   Invite everyone: the neighbors she has met, and the friends, family and people she made whom she has let in (spec 008
+//     part D; party-guests prompt, Dec 11): at most 8 at once, kids counted, the most hearts first, a group always whole
 //     knock and come in through the front door one group at a time, over a few minutes. They walk in, mingle around the home,
 //     chat from a holiday line pool and react to her design. Each guest who arrives brings a small holiday piece, once per
 //     party day (saved). Parties never cost coins and can't go wrong (pillar 3). After a while everyone heads home.
@@ -38,19 +39,44 @@
   function rec(G, day) { var S = G.save, all = S.party || (S.party = {}); return all[recKey(day)] || (all[recKey(day)] = { gave: [] }); }
 
   // ---------- who comes ----------
-  // friends and family (spec 008, part D) add themselves here when they're built: { key, people: [...], faces: [...], met(G) }
+  // anyone else can add themselves here: { key, people: [...], faces: [...], met(G) }
   SS.PARTY_FRIENDS = SS.PARTY_FRIENDS || [];
+  SS.PARTY_MAX = 8;   // guests at once, kids counted (Biscuit isn't): Claude default, Dec 8 bug round Job 7
   function metIn(save, key) { var v = save && (save.visit || {})[key]; return !!v && (v.step > 0 || v.pts > 0); }
+  // friends and family (spec 008 part D) and people she made: everyone she has let in at least once (a group once she has let
+  // in the group or one of its grown-ups), whose figure draws in pictures. A group comes whole, with its kids. From people.js,
+  // so the private build's rows join with no extra step (party-guests prompt, Dec 11, Job 1)
+  function friendGuests(G, saves) {
+    if (!SS.VISITORS || !SS.realPeople) return [];
+    var keys = SS.realPeople().map(function (p) { return 'rp-' + p.id; }).concat(SS.madeVisitors ? SS.madeVisitors(G) : []), out = [], taken = {};
+    keys.forEach(function (k) {
+      var V = SS.VISITORS[k]; if (!V || V.kid || V.inGroup) return;
+      if (!saves.some(function (s) { return metIn(s, k) || (V.group || []).some(function (m) { return metIn(s, m); }); }) || !SS.figureReady(k)) return;
+      var ppl = (V.group || [k]).slice();
+      if (V.group && SS.kidsFor) SS.kidsFor(k).forEach(function (kid) { if (!taken[kid] && SS.figureReady(kid)) { taken[kid] = true; ppl.push(kid); } });
+      out.push({ key: k, people: ppl, faces: ppl.slice(), friend: true });
+    });
+    return out;
+  }
+  // too many: the most hearts first, each group whole, up to SS.PARTY_MAX people; they come in the order they're listed
+  function capped(G, list) {
+    var left = SS.PARTY_MAX, keep = [];
+    list.map(function (g, i) { return { g: g, i: i, h: SS.friendHearts ? SS.friendHearts(G, g.key) : 0 }; })
+      .sort(function (a, b) { return b.h - a.h || a.i - b.i; })
+      .forEach(function (o) { var n = o.g.people.length; if (n <= left) { keep.push(o); left -= n; } });
+    return keep.sort(function (a, b) { return a.i - b.i; }).map(function (o) { return o.g; });
+  }
   SS.partyGuests = function (G) {
     var saves = [G.save]; if (G.mode === 'sandbox') saves.push(SS.modeSave('life'));
     // a neighbor waiting for their pictures isn't invited (spec 008 part D, Neighbors wait for their pictures)
     var out = Object.keys(SS.NEIGHBORS).filter(function (k) { return SS.figureReady(k) && saves.some(function (s) { return metIn(s, k); }); }).map(function (k) { var N = SS.NEIGHBORS[k]; return { key: k, people: N.people, dog: N.dog, faces: N.faces }; });
+    out = out.concat(friendGuests(G, saves));
     SS.PARTY_FRIENDS.forEach(function (f) { if (f.met(G)) out.push(f); });
     if (!out.length && G.mode === 'sandbox' && SS.figureReady('dot')) out.push({ key: 'dot', people: ['dot'], faces: ['dot'] });   // a Sandbox party is never empty, once Dot can come
-    return out;
+    return capped(G, out);
   };
-  function nameOf(who) { return (SS.NEIGHBOR_INFO[who] || {}).name || who.toUpperCase(); }
-  function groupName(g) { return g.people.map(function (w) { return cap(nameOf(w)); }).join(' and '); }
+  function nameOf(who) { var V = SS.VISITORS && SS.VISITORS[who]; return (SS.NEIGHBOR_INFO[who] || {}).name || (V && (V.short || V.name)) || who.toUpperCase(); }
+  function groupName(g) { var V = g.friend && SS.VISITORS[g.key]; if (V && V.group) return V.short || cap(V.name); return g.people.map(function (w) { return cap(nameOf(w)); }).join(' and '); }
 
   // ---------- the card (party-v1) ----------
   // Life: on a holiday day, when she opens the game (game.js, openMode), unless she's thrown one today or has met nobody yet
@@ -162,6 +188,15 @@
     thanksgiving: ['Happy Thanksgiving!', 'I\'m so thankful for this street.', 'Something smells wonderful.'],
     any: ['Thanks for having us!', 'It\'s so cozy in here.', 'Your home looks amazing.', 'What a lovely party.']
   };
+  // a real person's lines are private (private.js): their row's own party pool, else their group's, else the general holiday
+  // pool (party: { <holiday>: [...], any: [...] }); with none, the lines above
+  function friendLines(who, hol) {
+    var V = SS.VISITORS && SS.VISITORS[who]; if (!V || !V.real) return null;
+    var pv = window.SS_PRIVATE || {}, rows = SS.realPeople ? SS.realPeople() : [], row = function (k) { return rows.filter(function (p) { return 'rp-' + p.id === k; })[0] || {}; };
+    var own = [who, V.inGroup].concat(V.groups || []).map(function (k) { return k && row(k).party; }).filter(function (q) { return q && q.length; })[0]; if (own) return own.slice();
+    var gen = pv.party || {}, pool = (gen[hol] || []).concat(gen.any || []);
+    return pool.length ? pool : null;
+  }
   var REACT = ['I love your {p}!', 'Where did you find that {p}?', 'That {p} is so you.', 'The {p} is perfect there.', 'Ooh, a {p}. Very nice.'];
   var MINE = { dot: 'Your plants look happy, dear.', marco: 'We\'re still unpacking boxes!', jules: 'The baby\'s kicking. It\'s the music!', theo: 'The light in here is nice to paint.', priya: 'Biscuit, no! Not the cats!' };
   function pickLine(G, a) {
@@ -170,7 +205,7 @@
       var W = G.W, near = W.pieces.filter(function (p) { var d = W.def(p); if (p.dress || d.kind === 'wall' || d.tab === 'none' || W.floorOf(p) !== a.f) return false; var ft = W.foot(p.host ? W.hostOf(p) : p); return Math.abs((ft[0] + ft[2]) / 2 - a.x) < 3 && Math.abs((ft[1] + ft[3]) / 2 - a.y) < 3; });
       if (near.length) { var p = near[Math.floor(Math.random() * near.length)]; return REACT[Math.floor(Math.random() * REACT.length)].replace('{p}', SS.DEF[p.id].name.toLowerCase()); }
     }
-    pool = (LINES[Pt.hol] || []).concat(LINES.any); if (MINE[a.who]) pool.push(MINE[a.who]);
+    pool = friendLines(a.who, Pt.hol) || (LINES[Pt.hol] || []).concat(LINES.any); if (MINE[a.who]) pool.push(MINE[a.who]);
     var left = pool.filter(function (l) { return Pt.said.indexOf(l) < 0; }); if (!left.length) { Pt.said = []; left = pool.slice(); }   // no repeats until the pool runs out
     var l = left[Math.floor(Math.random() * left.length)]; Pt.said.push(l); return l;
   }
