@@ -143,7 +143,11 @@
     var today = m === 11 && day === 24 && h >= 17 ? 'eve' : m === 11 && day === 25 ? 'xmas' : SS.holidayToday(d);
     G.partyHat = today === 'sarah-bday' ? 'pink' : today === 'keegan-bday' ? 'green' : null;   // the cats in party hats (bible, Birthdays)
     // yesterday's dressing goes away, unless she kept it
+    // A Christmas gift from the tree is never day dressing: it stays until she opens it (dates Job 1: the gifts, and Keegan's
+    // note with them, went on Dec 26). One placed the old way loses its day key; the plain ones may go after Jan 6, never the note
+    W.pieces.forEach(function (p) { if (p.id === 'christmas-gift' && p.gift !== undefined && p.dress) delete p.dress; });
     W.pieces.filter(function (p) { return p.dress && p.dress !== today + '.' + d.getFullYear() && p.dress !== SS.partyKey(d); }).forEach(function (p) { W.remove(p); });
+    if (SS.xmasOver(d)) W.pieces.filter(function (p) { return p.id === 'christmas-gift' && p.gift !== undefined && !p.note; }).forEach(function (p) { W.remove(p); });
     G.xmasDay = m === 11 && day === 25;
     // first snow: the first time she opens the game on or after Dec 21 (a weather moment)
     var winterYear = m === 11 ? d.getFullYear() : d.getFullYear() - 1, snowKey = 'snow.' + winterYear;
@@ -164,9 +168,9 @@
     } else {
       var tree = W.pieces.filter(function (p) { return p.id === 'christmas-tree'; })[0];
       if (!tree) tree = place(G, 'christmas-tree', { floor: true }, k);
-      var gifts = 0;
+      var gifts = 0, noteOut = W.pieces.some(function (q) { return q.note; });   // last year's note gift still waiting: no second one
       // the note gift first, on the tile seen best from the view the home opens with, then the other two (first-20-minutes Job 2)
-      for (var i = 0; i < 3; i++) { var g = SS.placeGift(G, tree, k) || place(G, 'christmas-gift', { floor: true, near: tree && tree.uid }, k); if (g) { g.gift = i; if (i === 0) g.note = true; gifts++; } }
+      for (var i = 0; i < 3; i++) { var g = SS.placeGift(G, tree) || place(G, 'christmas-gift', { floor: true, near: tree && tree.uid }, null); if (g) { delete g.dress; g.gift = i; if (i === 0 && !noteOut) g.note = true; gifts++; } }
       // Keegan's special breakfast, on the table with a sparkle
       if (h < 12) { var meal = place(G, 'plated-meal', { table: true }, k); if (meal) meal.special = true; }
       G.toast('MERRY CHRISTMAS', gifts ? 6500 : 3000, gifts ? 'There are gifts under the tree. Tap one to open it.' : 'Keegan made Christmas breakfast.', { top: !!gifts });
@@ -224,6 +228,8 @@
     if (p.host) delete p.f; W.add(p); if (p.host) p.f = W.floorOf(p);
     return p;
   }
+  // the Christmas season is over (Jan 7 to Nov 30): plain gifts left unopened from the tree go quietly (dates Job 1)
+  SS.xmasOver = function (d) { var m = d.getMonth(); return (m === 0 && d.getDate() > 6) || (m > 0 && m < 11); };
   // Christmas Day with a gift from the tree still unopened: the tree (the home opens on it, first-20-minutes Job 4), else null
   SS.isChristmasMorning = function (G) {
     var d = SS.now(), W = G.W; if (!W || d.getMonth() !== 11 || d.getDate() !== 25 || !W.pieces.some(function (p) { return p.id === 'christmas-gift'; })) return null;

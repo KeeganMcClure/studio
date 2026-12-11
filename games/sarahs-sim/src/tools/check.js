@@ -2611,6 +2611,32 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     });
     report('the first 20 minutes, Job 7: at 320 x 480 the longest story line wraps inside the dialog box', r.concat(errors)); await ctx.close();
   }
+  // dates Job 1: an unopened note gift never goes with the day's dressing. Dec 25 without opening a gift, then Dec 26, Dec 31
+  // and Jan 10: the note gift is there each time (the plain ones go after Jan 6), and opening it files the note. A save made
+  // the old way (the gifts gone, the flag set, the note not in the book) gets the note gift back
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-12-25&clock=09:30' });
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], note = () => G.W.pieces.find(p => p.id === 'christmas-gift' && p.note), plain = () => G.W.pieces.filter(p => p.id === 'christmas-gift' && !p.note).length;
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null;
+      if (!note()) out.push('no note gift on Dec 25');
+      for (const [y, mo, d, plainLeft] of [[2026, 11, 26, 2], [2026, 11, 31, 2], [2027, 0, 10, 0]]) {
+        SS.setDate(y, mo, d); SS.setClock(10, 0); G.openMode('life'); G.menu = null; SS.treeNoteWaits(G);
+        const when = `${mo + 1}/${d}`;
+        if (!note()) out.push(`the note gift is gone on ${when}`);
+        if (G.W.pieces.filter(p => p.note).length > 1) out.push(`two note gifts on ${when}`);
+        if (plain() !== plainLeft) out.push(`${plain()} plain gifts on ${when}, not ${plainLeft}`);
+      }
+      const g = note(); if (g) { SS.openGift(G, g); if (!G.menu || G.menu.kind !== 'note') out.push('the note gift does not show the note on Jan 10'); else SS.closeNote(G); }
+      if (!SS.book().notes.tree) out.push('opening it on Jan 10 does not file the note');
+      // the old way: the gifts removed, the flag set, the note not in the book
+      delete SS.book().notes.tree; G.W.pieces.filter(p => p.id === 'christmas-gift').forEach(p => G.W.remove(p)); G.save.treeNoteSet = true;
+      SS.setDate(2027, 0, 11); G.openMode('life'); G.menu = null; SS.treeNoteWaits(G);
+      if (!note()) out.push('a save whose note gift went the old way does not get it back');
+      return out;
+    });
+    report('dates Job 1: the note gift waits from Dec 25 through Dec 26, Dec 31 and Jan 10, files the note, and comes back to an old save', r.concat(errors)); await ctx.close();
+  }
   // the walk-through, run the way the phone runs (no SS_ART_EAGER): a new save, the title cursor on LIFE, Life at Dec 25 9:30,
   // the toasts one at a time, floor 1, tap the note gift, put it in the book, let the friend in, take the gig (tray up),
   // hand it in, and never a page error

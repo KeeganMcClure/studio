@@ -84,9 +84,10 @@
   };
   // the note under the tree waits for her first open, even if that's after Christmas (part C, Christmas)
   SS.treeNoteWaits = function (G) {
-    if (!G.W || G.gig || G.away || G.save.home !== 'philly' || SS.book().notes.tree || G.save.treeNoteSet) return;
+    // it looks for the note itself, not a flag: a save whose note gift went on Dec 26 (before dates Job 1) gets it back
+    if (!G.W || G.gig || G.away || G.save.home !== 'philly' || SS.book().notes.tree) return;
     var W = G.W;
-    if (W.pieces.some(function (q) { return q.note; })) { G.save.treeNoteSet = true; return; }   // Christmas morning already set it out
+    if (W.pieces.some(function (q) { return q.note; })) { G.save.treeNoteSet = true; return; }   // it's out, waiting to be opened
     var d = SS.now(); if (d.getMonth() === 11 && d.getDate() <= 25) return;   // before Christmas it waits for the day itself (holidays.js)
     var near = W.pieces.filter(function (q) { return q.id === 'christmas-tree'; })[0] || W.pieces.filter(function (q) { return SS.DEF[q.id].use === 'sofa'; })[0] || W.pieces[0];
     if (!near) return;
