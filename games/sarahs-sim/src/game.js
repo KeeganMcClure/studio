@@ -1037,7 +1037,20 @@
 
   // ---------- the loop ----------
   var clock = StudioClock.make(), lastT = performance.now(), lastSecond = 0, lastDraw = 0;
+  // one frame; any error in it is caught by loop(), so the next frame always comes (Keegan, Dec 11: the game froze for good
+  // after leaving Style on his phone; a single error in a frame used to stop every frame after it)
+  var lastErrAt = -1e9;
   function loop(now) {
+    try { frame(now); } catch (e) {
+      try { if (G.c && G.c.setTransform) G.c.setTransform(1, 0, 0, 1, 0, 0); } catch (e2) {}
+      var msg = String((e && e.message) || e).slice(0, 90), where = String((e && e.stack) || '').split('\n').slice(0, 3).join(' | ').slice(0, 300);
+      try { localStorage.setItem('ss.lastError', JSON.stringify({ at: new Date().toISOString(), msg: msg, where: where, screen: G.screen, menu: G.menu && G.menu.kind })); } catch (e3) {}
+      if (now - lastErrAt > 8000) { lastErrAt = now; try { G.toast('SOMETHING WENT WRONG', 6000, msg + ' (screenshot this for the Developer)'); } catch (e4) {} }
+      if (window.console) console.error(e);
+    }
+    requestAnimationFrame(loop);
+  }
+  function frame(now) {
     var n = clock.ticks(now);
     var dt = Math.min(.1, (now - lastT) / 1000); lastT = now;
     if (n && now - lastDraw >= 30) {
@@ -1080,7 +1093,6 @@
       SS.searchSync(G);   // the search box follows its card, and goes with it (search.js)
       try { SS.snd.tick(G); } catch (e) {}   // music and sounds (spec 013; music.js): never in the way of the game
     }
-    requestAnimationFrame(loop);
   }
 
   // a save that didn't fit (the phone's space for the page is full): the last copy that did is kept, and she's told gently,
