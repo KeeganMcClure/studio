@@ -11,6 +11,8 @@
 //   stages    a piece that grows: "stages": { "0": "plant-seed", ..., "3": "<its own id>" } borrows a shared picture per stage
 //             (no files of its own but its ready picture); "stages": 4 gives <id>.<view>.stage0.png to .stage3.png, keys <id>.<view>.stage0 and so on
 //   frames    moves that animate: <id>.<view>.f0.png to .f<n-1>.png, keys <id>.<view>.f0 and so on
+//   zoom      the zoom pictures (spec 015): a pose lists "zoom" in its sizes (<id>.<body>.zoom.<view>.png); a cat has "zoom": true
+//             (<id>.zoom.<view>[.fN].png). Each is twice its map picture's canvas, anchor x 2 (the game works the anchor out)
 // Each picture's part map is the same name with .parts before .png.
 //
 // The art threads name a few things their own way; the game asks by its own names (pixart.js, the top of the file). ALIAS maps
@@ -58,6 +60,9 @@ function artFiles(id, e) {
     const frames = e.frames ? Array.from({ length: e.frames }, (_, i) => '.f' + i) : [''];
     frames.forEach(f => out.push({ key: id + '.' + mid + f, file: fid + '.' + mid + f + '.png', parts: fid + '.' + mid + f + '.parts.png', view: v }));
   })));
+  // "zoom": true on a thing with no sizes (the cats, spec 015 part D): <id>.zoom.<view>[.fN].png, twice its picture's size
+  if (e.zoom === true && PEOPLE.indexOf(e.kind) < 0) (e.views || []).forEach(v => (e.frames ? Array.from({ length: e.frames }, (_, i) => '.f' + i) : ['']).forEach(f =>
+    out.push({ key: id + '.zoom.' + v + f, file: fid + '.zoom.' + v + f + '.png', parts: fid + '.zoom.' + v + f + '.parts.png', view: 'zoom.' + v })));
   // the map size and its walk steps, listed apart (a people layer's "map" field)
   if (e.map && PEOPLE.indexOf(e.kind) >= 0) (e.map.views || []).forEach(v => bodies.forEach(b => {
     const mid = (b ? b + '.' : '') + 'map.' + v;

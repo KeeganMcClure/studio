@@ -468,6 +468,9 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     await step(() => { const G = SSG; G.confirm = null; G.openMode('sandbox'); });
     const floors = await page.evaluate(() => SSG.W.floors);
     for (let f = 0; f < floors; f++) for (const [dx, dy] of [[0, 0], [-120, 0], [120, 0], [0, -80], [0, 80]]) await step(a => { const G = SSG; G.menu = null; G.setFloor(a.f); G.cam.x += a.dx; G.cam.y += a.dy; }, { f, dx, dy });
+    // at 2x and 3x the room draws at zoom size (spec 015): the zoom layer, the filtered pieces and the zoom people are kept too
+    for (const z of [2, 3]) for (let f = 0; f < floors; f++) for (const [dx, dy] of [[0, 0], [-60, 0], [60, 0], [0, -40], [0, 40]]) await step(a => { const G = SSG; G.menu = null; G.setFloor(a.f); G.zoomTo = null; G.pinchAt = 0; G.cam.zoom = a.z; G.cam.x += a.dx; G.cam.y += a.dy; }, { f, dx, dy, z });
+    await step(() => { const G = SSG; G.cam.zoom = 1; G.centerCam && G.centerCam(false); });
     await step(() => { const G = SSG; if (SS.enterYard && SS.yardTiles && SS.yardTiles(G.W).length) SS.enterYard(G); });
     await step(() => { const G = SSG; G.yard = null; });
     const tabs = await page.evaluate(() => (SS.TABS || []).slice());
@@ -982,6 +985,33 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       return out;
     });
     report('the memory book\'s photo-size poses (Dec 8): every picture and part map, anchors inside, no head points, never chosen on the map', bad.concat(errors));
+    await ctx.close();
+  }
+
+  // ---------- 4h. the zoom pictures (spec 015 parts C, D and F): every pose and cat zoom picture listed, decoded, part map each, ----------
+  // exactly twice its map picture's size, and its anchor (the map anchor x 2) inside it
+  {
+    const { ctx, page, errors } = await open('');
+    const r = await page.evaluate(async () => {
+      await (window.StudioArt && StudioArt.ready); await StudioArt.loadAll();
+      const out = [], A = StudioArt; let poses = 0, cats = 0;
+      Object.keys(A.src).filter(k => /(^|\.)zoom\./.test(k) && !/\.parts$/.test(k)).forEach(k => {
+        const id = A.ids().find(i => k.indexOf(i + '.') === 0) || k.split('.')[0], v = k.slice(id.length + 1), e = A.entry(id);
+        if (!e) { out.push(k + ': no art list entry'); return; }
+        if (e.kind === 'cat') cats++; else poses++;
+        if (!A.img[k]) { out.push(id + ' ' + v + ': does not decode'); return; }
+        if (e.parts && Object.keys(e.parts).length && !A.img[k + '.parts']) out.push(id + ' ' + v + ': no part map');
+        const mv = v.replace(/(^|\.)zoom\./, '$1map.'), mk = id + '.' + (e.kind === 'cat' ? v.replace(/^zoom\./, '') : mv);
+        const m = A.img[mk]; if (!m) { out.push(id + ' ' + v + ': no map picture beside it (' + mk + ')'); return; }
+        const z = A.img[k]; if (z.width !== m.width * 2 || z.height !== m.height * 2) out.push(id + ' ' + v + ': ' + z.width + ' x ' + z.height + ', not twice the map picture\'s ' + m.width + ' x ' + m.height);
+        const an = A.anchor(id, e.kind === 'cat' ? v.replace(/^zoom\./, '') : mv); if (an && (an[0] * 2 >= z.width || an[1] * 2 >= z.height)) out.push(id + ' ' + v + ': anchor x 2 outside the picture');
+      });
+      return { out, poses, cats };
+    });
+    const bad = r.out.slice();
+    if (r.poses < 51) bad.push('only ' + r.poses + ' pose zoom pictures listed (51 delivered)');
+    if (r.cats < 98) bad.push('only ' + r.cats + ' cat zoom pictures listed (98 in the repo)');
+    report(`the zoom pictures (spec 015): ${r.poses} pose and ${r.cats} cat zoom pictures listed, decoded, part maps, twice the map size`, bad.concat(errors));
     await ctx.close();
   }
 

@@ -547,7 +547,7 @@
     var hw = M.wp(d.w / 2, .12), fw = M.wp(d.w / 2, d.d - .08), hq = SS.vp(hw[0], hw[1], Z + top), fq = SS.vp(fw[0], fw[1], Z + top);
     var x = Math.round((hq[0] + fq[0]) / 2), y = Math.round(fq[1]), mid = M.wp(d.w / 2, d.d / 2), vc = SS.vxy(mid[0], mid[1]), y0 = y - P.an[1];
     return { kind: 'tg', x0: vc[0] - .3, x1: vc[0] + .3, y0: vc[1] - .3, y1: vc[1] + .3, z0: Z + top, z1: Z + top + 4, head: [x, y0 + 2], art: true,
-      draw: function (c) { c.drawImage(P.im, x - P.an[0], y0); } };
+      draw: function (c) { SS.drawPairPic(c, P, x - P.an[0], y0, false); } };   // its zoom picture at zoom (spec 015)
   }
   TG.bedPairArt = bedPairArt;
   // two people standing in one picture (side view, facing right as drawn): on the hug pair's floor line, the far one's feet

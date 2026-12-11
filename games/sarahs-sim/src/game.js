@@ -10,6 +10,11 @@
   var cv = document.getElementById('cv'), c = cv.getContext('2d');
   var world = document.createElement('canvas'); world.width = SS.WORLD[0]; world.height = SS.WORLD[1];
   var wc = world.getContext('2d');
+  // Sharp at zoom (spec 015): settled at 2x or 3x (not while a pinch moves or the zoom eases to its step, not in the room camera,
+  // whose photo is cut from the 1x world), the room is drawn at the zoom's own resolution into this view-sized canvas
+  // (scene.js); otherwise the 1x world, scaled with crisp pixels as before. ?zoomart=off keeps the old way at every zoom
+  var zoomView = document.createElement('canvas'), zvc = zoomView.getContext('2d');
+  function zoomArt() { var z = G.cam.zoom; return SS.ZOOMART_ON && !G.zoomTo && !(G.pinchAt && performance.now() - G.pinchAt < 250) && !G.camera && (z === 2 || z === 3) ? z : 0; }
   var G = SS.G = { c: c, W0: W0, H: 320, screen: 'title', hits: [], t: 0, mode: null, save: null, W: null, floor: 0, walls: 'cut',
     cam: StudioIso.camera({ zoom: 1 }), tray: { open: true, tab: 'seating', page: 0, cur: 0 }, sel: null, paint: null, hold: null, menu: null, confirm: null,
     toastT: null, bubble: null, undo: [], focus: null, build: { on: false, tool: 'room', paper: 'cream', drag: null, wall: null }, away: null, titleCur: 0, look: SS.look(new Date(), 'sandbox'), viewBottom: 200, agents: [] };
@@ -707,7 +712,7 @@
     drag = null;
   }
   function onCancel() { if (drag && drag.kind === 'hold') cancelHold(true); if (drag && drag.kind === 'build') SS.buildCancel(G); drag = null; }
-  function onPinch(g) { if (G.screen !== 'home' || G.menu) return; zoomAt(g.scale, g.mid); G.cam.x -= g.dx / G.cam.zoom; G.cam.y -= g.dy / G.cam.zoom; clampCam(); }
+  function onPinch(g) { if (G.screen !== 'home' || G.menu) return; G.pinchAt = performance.now(); zoomAt(g.scale, g.mid); G.cam.x -= g.dx / G.cam.zoom; G.cam.y -= g.dy / G.cam.zoom; clampCam(); }
   // Hold to grab (spec 001, part G): press and hold a placed piece about half a second and it lifts, ready to drag; a long press
   // on empty floor offers Clear room. A quick tap still opens the piece's buttons, and a drag on the floor still slides the view.
   var press0 = null;
@@ -951,11 +956,13 @@
     }
     var selP = G.sel && W.byUid[G.sel];
     if (selP && !selP.wall && W.floorOf(selP) === G.floor) { var fs = W.foot(selP.host ? W.hostOf(selP) : selP), st = []; for (var sx2 = fs[0]; sx2 < fs[2]; sx2++) for (var sy2 = fs[1]; sy2 < fs[3]; sy2++) st.push([sx2, sy2]); glows.push({ tiles: st, sel: true }); }
-    var hits = SS.drawScene(wc, W, { version: G.version + ':' + (G.hold ? G.hold.from : ''), floor: G.floor, walls: G.walls, t: t, look: G.look, agents: G.agents, glows: glows, ghost: ghost, sel: G.sel, ground: SS.groundOf(G) });
-    G.lastHits = hits;
-    var src = G.cam.src();
+    var src = G.cam.src(), zk = zoomArt(), so = { version: G.version + ':' + (G.hold ? G.hold.from : ''), floor: G.floor, walls: G.walls, t: t, look: G.look, agents: G.agents, glows: glows, ghost: ghost, sel: G.sel, ground: SS.groundOf(G) };
+    // settled at 2x or 3x: the room at the zoom's own resolution, drawn straight into a view-sized canvas (spec 015 part A)
+    if (zk) { if (zoomView.width !== W0 || zoomView.height !== H) { zoomView.width = W0; zoomView.height = H; } so.zoom = { z: zk, sx: src[0], sy: src[1] }; }
+    var hits = SS.drawScene(zk ? zvc : wc, W, so);
+    G.lastHits = hits; G.zoomArt = zk;
     c.imageSmoothingEnabled = false;
-    c.drawImage(world, src[0], src[1], src[2], src[3], 0, 0, W0, H);
+    if (zk) c.drawImage(zoomView, 0, 0); else c.drawImage(world, src[0], src[1], src[2], src[3], 0, 0, W0, H);
     if (G.turnAnim) turnAnim(now, H - trayH);
     if (G.camera) { SS.drawCamera(G, W0, H); return; }   // the camera: just the room, framed (spec 001, part E)
     // a soft ring where she tapped to walk
