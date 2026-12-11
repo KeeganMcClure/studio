@@ -709,6 +709,7 @@
   function without(o, k) { var r = {}; for (var j in o) if (j !== k) r[j] = o[j]; return r; }
   function headBox(who, v) {
     var k = who + v + A.version; if (BOX[k]) return BOX[k];
+    if (!A.has('head-' + who, v)) return null;   // still decoding (first-20-minutes Job 1)
     var id = 'head-' + who, sz = A.size(id, v), an = A.anchor(id, v), cv = document.createElement('canvas'); cv.width = sz[0]; cv.height = sz[1];
     var c = cv.getContext('2d'); A.draw(c, id, v, an[0], an[1], {});
     var d = c.getImageData(0, 0, sz[0], sz[1]).data, x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
@@ -788,11 +789,12 @@
     var hid = A.has('head-' + who, 'style.front') ? 'head-' + who : null;
     if (!hid && SS.G && SS.rawLookOf) { var raw = SS.rawLookOf(SS.G, who), ma = raw && SS.madeArt(raw, SS.outfitOf(SS.G, who)); if (ma) hid = ma.head; }   // a made person (Job 7)
     if (!hid) return [13, sy];
-    var b = headBoxId(hid, 'style.front'); return [Math.round((b[0] + b[2]) / 2) - 13, b[1] + sy - 11];
+    var b = headBoxId(hid, 'style.front'); if (!b) return null;   // the head still decoding: the caller draws no face this frame
+    return [Math.round((b[0] + b[2]) / 2) - 13, b[1] + sy - 11];
   };
   // the map face's points on the head box: eyes, mouth (and Sarah's blush and hoops), as the code sprite has them
   SS.artMapFace = function (who, v) {
-    var b = headBox(who, v), K = who === 'keegan';
+    var b = headBox(who, v), K = who === 'keegan'; if (!b) return null;
     return { eyes: [[b[0] + 2, b[1] + (K ? 3 : 4)], [b[2] - 2, b[1] + (K ? 3 : 4)]], mouth: [b[0] + 3, b[1] + 6, b[2] - b[0] - 5], blush: K ? null : [[b[0] + 1, b[1] + 5], [b[2] - 1, b[1] + 5]], ears: [[b[0], b[1] + 7], [b[2], b[1] + 7]] };
   };
   // does this person's head picture have its face drawn in (art.json face: "drawn")? Then the code face (eyes, brows, nose,
@@ -961,7 +963,7 @@
     // blink, as the code figure does (art-style.md, Animation: 150 ms every few seconds): the eyes closed to a skin pixel
     if (!o.back && o.t !== undefined && StudioRig.blink(o.t, who === 'sarah' ? 3 : 7)) {
       var sk = (SS.lookOf(G, who).skin || [])[1] || '#f2c3a6';
-      SS.artMapFace(who, 'map.' + view).eyes.forEach(function (e) { c.fillStyle = sk; c.fillRect(o.flip ? Math.round(x) + st.ax - e[0] : dx + e[0], dy + e[1], 1, 1); });
+      ((SS.artMapFace(who, 'map.' + view) || { eyes: [] }).eyes).forEach(function (e) { c.fillStyle = sk; c.fillRect(o.flip ? Math.round(x) + st.ax - e[0] : dx + e[0], dy + e[1], 1, 1); });
     }
     SS.lastTop = dy + 2; return SS.lastTop;
   };
@@ -1281,6 +1283,10 @@
     var lk = art.body + '|' + art.head + '|' + view, wait = false, no = false;
     artLayers(art, view).forEach(function (ly) { var st = A.state(ly.id, ly.v); if (st < 0) no = true; else if (!st) wait = true; });
     if (no) return null;
+    // a head with no drawn face places the code face by Sarah's or Keegan's head box: that head must have decoded too
+    if (!art.face && view !== 'back' && look && !A.state('head-' + (artGender(art.body) === 'woman' ? 'sarah' : 'keegan'), 'style.' + view)) wait = true;
+    // so do glasses and hoops, moved by the same head box (first-20-minutes Job 8)
+    if (view !== 'back' && SS.CODE_EXTRAS.some(function (k2) { return (art.clothes || {})[k2]; }) && !A.state('head-' + (artGender(art.body) === 'woman' ? 'sarah' : 'keegan'), 'style.' + view)) wait = true;
     if (wait) { if (ROWLAST[lk]) return ROWLAST[lk]; var bl = document.createElement('canvas'); bl.width = SS.ART_FIG_SIZE[0]; bl.height = SS.ART_FIG_SIZE[1]; bl.waiting = true; return bl; }
     var skin = typeof art.skin === 'number' ? SS.SKINS[art.skin][1] : art.skin || SS.SKINS[2][1];
     var h = art.hair || {}, tint = h.tint || '#5e4030', H = [h.hi || lighter(tint, .25), tint], L = { skin: [null, skin], hi: h.hi || null };
@@ -1308,13 +1314,19 @@
       // head sits from Sarah's (women) or Keegan's (men), whose face points are measured
       if (ly.slot === 'head' && !art.face && view !== 'back' && look && SS.codeFace && !((A.entry(art.head) || {}).face === 'drawn')) {
         var CL0 = codeLook(look, art), ref = gender === 'woman' ? 'sarah' : 'keegan', b0 = headBoxId('head-' + ref, 'style.' + view), b1 = headBoxId(art.head, 'style.' + view), at0 = FACE_AT[ref][view === 'side' ? 'side' : 'front'];
-        c.drawImage(SS.codeFace(CL0, o, H, view === 'side' ? 1 : 0, 'face'), at0[0] + Math.round((b1[0] + b1[2] - b0[0] - b0[2]) / 2), at0[1] + Math.round((b1[1] + b1[3] - b0[1] - b0[3]) / 2));
+        if (b0 && b1) c.drawImage(SS.codeFace(CL0, o, H, view === 'side' ? 1 : 0, 'face'), at0[0] + Math.round((b1[0] + b1[2] - b0[0] - b0[2]) / 2), at0[1] + Math.round((b1[1] + b1[3] - b0[1] - b0[3]) / 2));
       }
     });
     // the code extras (glasses, hoops, the claw clip) at the face point of the body they're nearest
     var ex = SS.CODE_EXTRAS.some(function (k2) { return o[k2]; }), at = FACE_AT[gender === 'woman' ? 'sarah' : 'keegan'][view === 'side' ? 'side' : 'front'];
     if (ex && SS.codeFace && view !== 'back') {
-      c.drawImage(SS.codeFace(codeLook(look, art), o, H, view === 'side' ? 1 : 0, 'extras'), at[0], at[1]);
+      // moved by how far this head sits from the measured one, and the glasses onto the eyes as on Sarah and Keegan
+      // (first-20-minutes Job 8: the placeholder friend's sat on the brow)
+      var refW = gender === 'woman' ? 'sarah' : 'keegan', hb0 = headBoxId('head-' + refW, 'style.' + view), hb1 = art.head && headBoxId(art.head, 'style.' + view);
+      var off = hb0 && hb1 ? [Math.round((hb1[0] + hb1[2] - hb0[0] - hb0[2]) / 2), Math.round((hb1[1] + hb1[3] - hb0[1] - hb0[3]) / 2)] : [0, 0];
+      var fv = view === 'side' ? 1 : 0, CLx = codeLook(look, art);
+      if (SS.CODE_EXTRAS.some(function (k2) { return k2 !== 'glasses' && o[k2]; })) c.drawImage(SS.codeFace(CLx, without(o, 'glasses'), H, fv, 'extras'), at[0] + off[0], at[1] + off[1]);
+      if (o.glasses) { var gn = GLASSES_AT[refW][view === 'side' ? 'side' : 'front']; c.drawImage(SS.codeFace(CLx, { glasses: o.glasses }, H, fv, 'extras'), at[0] + off[0] + gn[0], at[1] + off[1] + gn[1]); }
     }
     if (Object.keys(ROWFIG).length > 40) ROWFIG = {};
     return (ROWLAST[lk] = ROWFIG[k] = cv);
@@ -1379,7 +1391,8 @@
   // a kid's short cap of hair: the head picture's own pixels from its top down to the brow (the face picture's first drawn
   // feature row, less 2; a third of the head without a face), recolored to the hair, outline kept dark
   function hairCap(c, art, view, an, tint) {
-    var b = headBoxId(art.head, 'style.' + view), brow = b[1] + Math.round((b[3] - b[1]) / 3);
+    var b = headBoxId(art.head, 'style.' + view); if (!b) return;
+    var brow = b[1] + Math.round((b[3] - b[1]) / 3);
     if (art.face && view !== 'back') { var fb = featureTop(art.face, 'style.' + view); if (fb !== null) brow = fb - 2; }
     if (view === 'back') brow = b[1] + Math.round((b[3] - b[1]) * .7);
     var x0 = an[0] - A.anchor(art.head, 'style.' + view)[0], y0 = an[1] - A.anchor(art.head, 'style.' + view)[1];
@@ -1391,8 +1404,11 @@
     c.putImageData(d, x0 + b[0], y0 + b[1]);
   }
   var BOXI = {};
+  // null while the head picture (or its part map) is still decoding: lazy decoding (engine/art.js) means a picture asked for
+  // the first time isn't ready yet. Never cached then, so the box is measured once it has decoded (first-20-minutes Job 1)
   function headBoxId(id, v) {
     var k = id + v + A.version; if (BOXI[k]) return BOXI[k];
+    if (!A.has(id, v)) return null;
     var sz = A.size(id, v), an = A.anchor(id, v), cv = document.createElement('canvas'); cv.width = sz[0]; cv.height = sz[1];
     var c = cv.getContext('2d'); A.draw(c, id, v, an[0], an[1], {});
     var d = c.getImageData(0, 0, sz[0], sz[1]).data, x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;

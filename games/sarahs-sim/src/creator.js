@@ -125,9 +125,11 @@
       var z = 3, hx = Math.round(W / 2 - 26 * z), hy = Math.max(46, Math.round(trayTop - 20 - 46 * z));
       // a picture figure (a made person in PixelLab parts, Job 7) is bigger: zoom on its head picture, the code head's spot
       var zx = 0, zy = 0, zw = F[0], ma = F[0] !== SS.FIG_SIZE[0] && SS.madeArt(m.p.look, m.p.outfit);
-      if (ma) { var hb = SS.artHeadBox(ma.head, 'style.' + (m.face % 2 ? 'side' : 'front')); zw = SS.FIG_SIZE[0]; zx = Math.round((hb[0] + hb[2]) / 2) - zw / 2; zy = hb[1] - 11; if (m.face === 3) zx = F[0] - zx - zw; }
+      var hb = ma && SS.artHeadBox(ma.head, 'style.' + (m.face % 2 ? 'side' : 'front'));
+      if (ma && !hb) zw = 0;   // its head still decoding: no person this frame
+      else if (ma) { zw = SS.FIG_SIZE[0]; zx = Math.round((hb[0] + hb[2]) / 2) - zw / 2; zy = hb[1] - 11; if (m.face === 3) zx = F[0] - zx - zw; }
       c.save(); c.beginPath(); c.rect(0, 40, W, trayTop - 40); c.clip();
-      if (m.face === 3) { c.translate(hx + zw * z, hy - hop); c.scale(-1, 1); c.drawImage(img, zx, zy, zw, 50, 0, 0, zw * z, 50 * z); }
+      if (!zw) {} else if (m.face === 3) { c.translate(hx + zw * z, hy - hop); c.scale(-1, 1); c.drawImage(img, zx, zy, zw, 50, 0, 0, zw * z, 50 * z); }
       else c.drawImage(img, zx, zy, zw, 50, hx, hy - hop, zw * z, 50 * z);
       c.restore();
       m.fig = { x: hx, y: hy, w: zw * z, h: 50 * z };
@@ -388,7 +390,7 @@
       if (who === 'new') { SS.addButton(cx, cy + 3, w - 12, 'NEW PERSON'); hit(G, cx, cy, w - 12, rh - 3, function () { m.cur = i; pickRow(G, i); }); return; }
       R(cx, cy, w - 12, rh - 3, on ? P.blush : P.cell); R(cx, cy + rh - 4, w - 12, 1, P.trayEdge); if (on) R(cx, cy, 2, rh - 3, P.rose);
       // their face, from the mirror figure
-      var img = SS.figure(G, who, 0, 0), cr = SS.figCrop ? SS.figCrop(img, who, 8) : [13, 8]; c.drawImage(img, cr[0], cr[1], 26, 22, cx + 4, cy + 1, 26, 22);
+      var img = SS.figure(G, who, 0, 0), cr = SS.figCrop ? SS.figCrop(img, who, 8) : [13, 8]; if (cr) c.drawImage(img, cr[0], cr[1], 26, 22, cx + 4, cy + 1, 26, 22);
       txt(SS.personName(G, who), cx + 36, cy + 5, P.ink, 7);
       var rec = SS.madePeople(G).filter(function (q) { return q.id === who; })[0], where = rec && rec.home && (SS.moveInHomes(G).filter(function (hm) { return hm.id === rec.home; })[0] || {}).name;
       txt(who === 'sarah' || who === 'keegan' ? 'LIVES HERE · STYLE' : (where ? 'LIVES AT ' + String(where).toUpperCase().slice(0, 14) : 'NO HOME YET') + ' · STYLE', cx + 36, cy + 15, P.soft, 5);

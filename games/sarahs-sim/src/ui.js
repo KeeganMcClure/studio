@@ -60,10 +60,10 @@
       h.x = W - 30; h.w = 30;
       var nx = col[i + 1]; if (nx) { var g = nx.y - (h.y + h.h); if (g > 0) { h.h += Math.floor(g / 2); nx.y -= Math.ceil(g / 2); nx.h += Math.ceil(g / 2); } }
     });
-    if (col.length) { col[0].y -= 2; col[0].h += 2; var last = col[col.length - 1]; last.h = Math.max(last.h + 3, 26); }   // the menu button reaches 26 down into the open room
+    if (col.length) { col[0].y -= 2; col[0].h += 2; var last = col[col.length - 1]; last.h = Math.max(last.h + 3, 26); }   // the last button reaches 26 down into the open room
   };
   function viewControls(G, W, top, bottom) {
-    var c = G.c, x = W - 24, y = top, room = bottom - top, small = room < 150;
+    var c = G.c, x = W - 24, y = top, room = G.H - SS.TRAY_H.piece - 16 - top, small = room < 150;   // sized by the screen, not by the tray, so nothing moves when it opens
     var fh = small ? 12 : 14;
     R(x, y, 20, fh * 3 + 4, 'rgba(255,246,234,.95)'); R(x, y + fh * 3 + 3, 20, 1, P.trayEdge);
     [3, 2, 1].forEach(function (f, k) {
@@ -101,6 +101,14 @@
     c.save(); c.translate(x + 20, y); c.scale(-1, 1); SS.ICONS.undo(4, 2, can2 ? P.ink : P.soft); c.restore();
     hit(G, x, y, 20, 16, function () { G.doRedo(); });
     y += 18;
+    // the menu button (the Start menu, spec 001, part A): the top of the bottom group, so it stays in one place whatever the
+    // rail shows under it, tray open or closed (first-20-minutes Job 8: a tap meant for it opened the front door's bubble)
+    y += 2;
+    R(x, y, 20, 16, 'rgba(255,246,234,.95)'); R(x, y + 15, 20, 1, P.trayEdge); SS.ICONS.menu(x + 4, y + 2, P.ink);
+    if (SS.anyNew(G)) SS.newDot(x + 16, y - 1);   // something new to see in the menu
+    hit(G, x, y, 20, 16, function () { G.openMenu(); }, { tip: 'menu' });
+    G.menuBtn = { x: x, y: y, w: 20, h: 16 };
+    y += 20;
     // Group: pick up several pieces together (spec 001, part G)
     if (!G.build.on && !(G.mode === 'life' && G.trayState() === 'closed' && !G.gig && !G.away)) {
       var gon = !!G.group; R(x, y, 20, 16, gon ? P.rose : 'rgba(255,246,234,.95)'); R(x, y + 15, 20, 1, P.trayEdge);
@@ -117,11 +125,6 @@
       hit(G, x, y, 20, 16, function () { SS.enterYard(G); });
       y += 18;
     }
-    y += 2;
-    // the menu button in the corner (the Start menu, spec 001, part A)
-    R(x, y, 20, 16, 'rgba(255,246,234,.95)'); R(x, y + 15, 20, 1, P.trayEdge); SS.ICONS.menu(x + 4, y + 2, P.ink);
-    if (SS.anyNew(G)) SS.newDot(x + 16, y - 1);   // something new to see in the menu
-    hit(G, x, y, 20, 16, function () { G.openMenu(); }, { tip: 'menu' });
   }
 
   // ---------- tray ----------
@@ -131,10 +134,11 @@
       hit(G, G.W0 - 64, y + 2, 60, 16, function () { var tl = G.tileAt({ x: G.W0 / 2, y: (24 + G.viewBottom) / 2 }); SS.clearRoom(G, G.floor, tl[0], tl[1]); });
     }
     ['HOME', 'STYLE', G.yard ? 'YARD' : 'BUILD'].forEach(function (s, i) {   // in the yard, the third tab is the Yard (mockups/yard-v1)
-      var tx = 6 + i * 52, on = G.build.on || G.yard ? i === 2 : i === 0;
-      R(tx, y + 4, 48, 12, on ? P.rose : P.trayEdge); if (on) R(tx, y + 4, 48, 1, P.roseHi);
-      txt(s, tx + 24, y + 6, on ? '#fff' : P.ink, 8, 'center', 44);   // kept inside its 48 px chip in Bigger text (Dec 10 Job 2)
+      var tx = 6 + i * 52, on = G.build.on || G.yard ? i === 2 : i === 0, off = i === 2 && G.gig && !G.yard;   // in a gig, BUILD is greyed (first-20-minutes Job 5)
+      R(tx, y + 4, 48, 12, on ? P.rose : off ? '#efe6dc' : P.trayEdge); if (on) R(tx, y + 4, 48, 1, P.roseHi);
+      txt(s, tx + 24, y + 6, on ? '#fff' : off ? '#c4b4ad' : P.ink, 8, 'center', 44);   // kept inside its 48 px chip in Bigger text (Dec 10 Job 2)
       hit(G, tx, y + 2, 48, 16, function () {
+        if (off) { G.toast('NOT YET', 1600, 'Building waits until the gig is done.'); return; }
         // STYLE opens Style for Sarah, as the Guide's Style step does (bug round Job 3, Dec 8). In the yard the yard stays
         // under it, so closing Style comes back to her place there
         if (G.yard) { if (i === 0) SS.leaveYard(G); else if (i === 2) G.toggleTray(); else SS.openStyle(G, 'sarah'); return; }
@@ -149,6 +153,8 @@
     var c = G.c, st = G.trayState(), h = SS.TRAY_H[st], y = H - h;
     trayBase(W, y, h);
     hit(G, 0, y, W, h, function () {}, { block: true, tip: 'tray' });
+    // in Life with the tray closed, the right side is a real button that opens the catalog (first-20-minutes Job 5)
+    if (st === 'closed' && G.mode === 'life' && !G.yard) { modeTabs(G, y, null); var cbw = Math.min(70, W - 166); SS.btn(W - cbw - 4, y + 3, cbw, '+ CATALOG', false, 14, 5); hit(G, W - cbw - 6, y + 1, cbw + 4, 18, function () { G.toggleTray(); }, { tip: 'catalog-btn' }); return y; }
     if (st === 'closed') { modeTabs(G, y, G.mode === 'life' ? 'TAP TO WALK' : 'CATALOG'); return y; }
     if (st !== 'catalog' && G.tray.search) G.tray.search = null;   // leaving the tray clears a search (spec 014, part E6)
     if (st === 'catalog') return catalogTray(G, W, H, y), y;
@@ -212,6 +218,7 @@
       if (!on && SS.tabHasNew(G, tab)) SS.newDot(tx + bw - 4, y + 21);
       hit(G, tx - 1, y + 18, tw, 20, function () { T.tab = tab; T.page = 0; T.cur = 0; T.search = null; }, { tip: 'tab:' + tab });   // a tab clears the search
     });
+    SS.tipAvoid(G, 'tabs', 2, y + 18, 236, 22);   // the Catalog tip never covers the tabs (first-20-minutes Job 8)
     var wide = !found && (T.tab === 'yseeds' || T.tab === 'ypots'), per = SS.catalogPer(found ? null : T.tab), cols = wide ? 3 : 4, cw = wide ? 75 : 55, ch = SS.CARD_H();   // seeds and pots: three wider cards a row (mockups/yard-v1)
     var pages = Math.max(1, Math.ceil(list.items.length / per));
     if (T.page >= pages) T.page = pages - 1;
@@ -362,9 +369,9 @@
     var x = Math.max(4, Math.min(W - w - 28, tx - w / 2)), y = ty - h - 10;
     if (y < 24) y = Math.min(ty + 14, G.viewBottom - h - 4);
     y = Math.max(24, y);
-    if (G.meters) x = 4;   // the meters sit beside it (cooking-v1)
-    G.bubbleTop = y;
-    SS.card(x, y, w, h);
+    if (G.meters) x = Math.max(2, Math.min(4, W - w - 92));   // the needs card sits beside it (cooking-v1), never over a button (first-20-minutes Job 8)
+    G.bubbleTop = y; G.bubbleRight = x + w + 2;   // + its shadow
+    SS.card(x, y, w, h); SS.tipAvoid(G, 'bubblecard', x, y, w, h);   // the Things to do tip never covers the menu (first-20-minutes Job 8)
     if (ty > y + h) { c.fillStyle = P.tray; c.beginPath(); c.moveTo(Math.max(x + 8, Math.min(x + w - 8, tx)) - 6, y + h - 1); c.lineTo(Math.max(x + 8, Math.min(x + w - 8, tx)) + 6, y + h - 1); c.lineTo(tx, ty); c.closePath(); c.fill(); c.strokeStyle = P.rose; c.beginPath(); c.moveTo(Math.max(x + 8, Math.min(x + w - 8, tx)) - 6, y + h - .5); c.lineTo(tx, ty); c.lineTo(Math.max(x + 8, Math.min(x + w - 8, tx)) + 6, y + h - .5); c.stroke(); }
     var title = b.title, words = title.split(' ');   // a long title drops words from the end rather than spill out of the card
     while (SS.tw(title, 5) > w - 12 && words.length > 2) { words.pop(); title = words.join(' ') + '…'; }
@@ -541,8 +548,9 @@
   // ---------- cards: notes, choices ----------
   SS.drawToast = function (G, W, H, T) {
     var c = G.c, lines = T.line ? wrap(T.line, W - 40) : [], w = W - 24, h = SS.lh(22) + lines.length * SS.lh(11);
-    var x = 12, y = Math.max(26, Math.round(G.viewBottom / 2 - h / 2) - 20);
+    var x = 12, y = T.top ? 26 : Math.max(26, Math.round(G.viewBottom / 2 - h / 2) - 20);   // a holiday toast: the band under the top bar
     var a = Math.min(1, (T.until - performance.now()) / 300); c.globalAlpha = Math.max(0, a);
+    if (T.top) G.hits.push({ x: x, y: y, w: w, h: h, fn: function () { if (G.toastT === T) G.toastT = null; } });   // a tap closes it
     SS.card(x, y, w, h); SS.heart(x + 7, y + 7, P.rose); txt(T.text, x + 18, y + 7, P.ink, 6);
     lines.forEach(function (l, i) { SS.vt(l, x + 8, y + SS.lh(17) + i * SS.lh(11), P.ink, 12); });
     c.globalAlpha = 1;

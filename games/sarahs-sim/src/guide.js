@@ -64,8 +64,9 @@
     { id: 'life', name: 'LIFE MODE', icon: 'life', label: 'DAY · TIME · COINS', life: true,
       steps: ['Life runs on your phone\'s real time and date.', 'Tap Sarah or Keegan to see what they can do together.', 'ENERGY, HUNGER and FUN fill as you do things.', 'Coins buy new pieces from the catalog.'],
       tip: 'Everything waits while you\'re away. Nothing goes wrong.',
-      shot: function (G) { homeShot(G); if (G.mode !== 'life') { var ls = SS.modeSave('life'); G.mode = 'life'; G.save = Object.create(G.save); G.save.coins = ls && ls.coins !== undefined ? ls.coins : 500; G.queue = G.queue || []; G.act = null; G.away = null; } G.tray.open = false; G.sel = null; G.build.on = false; },
-      at: function (G, H) { return [0, 0]; },
+      shot: function (G) { homeShot(G); if (G.mode !== 'life') { var ls = SS.modeSave('life'); G.mode = 'life'; G.save = Object.create(G.save); G.save.coins = ls && ls.coins !== undefined ? ls.coins : 500; G.queue = G.queue || []; G.act = null; G.away = null; } G.tray.open = false; G.sel = null; G.build.on = false; G.yard = null; if (G.centerCam) { G.centerCam(true); G.clampCam(); } },
+      // the top bar on top, then the home in the middle of the view below it, not the backdrop (first-20-minutes Job 8)
+      strip: 22, at: function (G, H) { return [110, (22 + H - SS.TRAY_H.closed) / 2]; },   // left of the view buttons
       can: function (G) { return G.mode === 'life' && !busy(G); }, go: function (G) { G.menu = null; } },
     { id: 'gigs', name: 'GIGS & CHORES', icon: 'gigs', label: 'CHORES', life: true,
       steps: ['Tap the desk for FIND A GIG, or LET IN a visitor.', 'Design what they ask for, then tap HAND IN.', 'A sparkle marks a chore that\'s ready. Tap it, then DO IT.', 'Gigs and chores pay coins.'],
@@ -332,7 +333,13 @@
     }
     if (!drew && S.cv) {
       var at = t.at(G, H), sx = Math.round(Math.max(0, Math.min(240 - pw, at[0] - pw / 2))), sy = Math.round(Math.max(0, Math.min(H - ph, at[1] - ph / 2)));
-      c.imageSmoothingEnabled = false; c.drawImage(S.cv, sx, sy, pw, ph, px, py, pw, ph); drew = true;
+      c.imageSmoothingEnabled = false;
+      if (t.strip) {   // a strip from the top of the screen (the top bar), then the rest of the picture around the spot
+        var st = t.strip, rh = ph - st, sx2 = Math.round(Math.max(0, Math.min(240 - pw, at[0] - pw / 2))), sy2 = Math.round(Math.max(st, Math.min(H - rh, at[1] - rh / 2)));
+        var rw = 56; c.drawImage(S.cv, 0, 0, pw - rw, st, px, py, pw - rw, st); c.drawImage(S.cv, 240 - rw, 0, rw, st, px + pw - rw, py, rw, st);   // both ends of the bar: the day and the coins
+        c.drawImage(S.cv, sx2, sy2, pw, rh, px, py + st, pw, rh);
+      } else c.drawImage(S.cv, sx, sy, pw, ph, px, py, pw, ph);
+      drew = true;
     }
     if (!drew) { R(px, py, pw, ph, P.cell); ICON[t.icon](px + pw / 2 - 6, py + ph / 2 - 6, P.soft, '#fff'); }
     var lw2 = SS.tw(t.label, 5) + 8; R(px, py + ph - 12, lw2, 12, 'rgba(255,246,234,.92)'); txt(t.label, px + 4, py + ph - 9, P.ink, 5);
@@ -402,14 +409,14 @@
   // ---------- first-time tips (part D) ----------
   var TIPS = {
     home: ['THE HOME', 'around', 'tray', 'Drag furniture from the tray into the room. The menu button opens the menu, with a Guide.', ['menu', 'hint']],
-    catalog: ['THE CATALOG', 'decor', 'card', 'Drag a card into the room to place it. Tap it after to turn it or change its colors.'],
+    catalog: ['THE CATALOG', 'decor', 'card', 'Drag a card into the room to place it. Tap it after to turn it or change its colors.', ['tabs']],
     piece: ['A PIECE', 'decor', 'piece', 'Move it or put it away. Swatches and PAINT change its colors.', ['paint']],
-    style: ['STYLE', 'style', 'style', 'Tap a piece to try it on. The arrows spin her round.', ['style2']],
+    style: ['STYLE', 'style', 'style', 'Tap a piece to try it on. The arrows spin her round.', ['style2', 'figure']],
     creator: ['THE CREATOR', 'people', 'random', 'Pick each part from the tabs, or tap Random for a surprise.'],
     build: ['BUILD', 'build', 'tool:room', 'Drag a box to make a room. Then pick DOOR or WINDOW and tap a wall.'],
     yard: ['THE YARD', 'yard', 'tab:ybeds', 'Lay out beds, then plant seeds. In Life they grow over real days.'],
     lifebar: ['LIFE', 'life', 'coins', 'Life runs on your real clock. Gigs and chores earn coins.'],
-    bubble: ['THINGS TO DO', 'life', 'bubble', 'Pick something to do. It fills their ENERGY, HUNGER and FUN.'],
+    bubble: ['THINGS TO DO', 'life', 'bubble', 'Pick something to do. It fills their ENERGY, HUNGER and FUN.', ['bubblecard']],
     street: ['THE STREET', 'street', 'strip', 'Tap a home to walk there.'],
     book: ['MEMORY BOOK', 'book', 'booktab', 'Moments fill in as you play, each with its date.', ['ribbon']],
     fav: ['FAVORITES', 'fav', 'saveroom', 'Save a whole room to use again in any home.'],
@@ -447,7 +454,7 @@
   };
   // the screen she's on now, as a tip key, or null when no tip may show (spec 011, part D, Never)
   function screenKey(G) {
-    if (G.screen !== 'home' || !G.W || G.confirm || G.camera || G.knock || G.hold || G.favUse || G.copy || G.group || G.sleeping || G.turnAnim || G.slideBack || G.toastT || G.pop) return null;
+    if (G.screen !== 'home' || !G.W || G.confirm || G.camera || G.knock || G.hold || G.favUse || G.copy || G.group || G.sleeping || G.turnAnim || G.slideBack || G.toastT || (G.toastQ && G.toastQ.length) || G.pop) return null;
     var m = G.menu, seen = SS.guideState().seen;
     if (m) { var k = { style: 'style', creator: 'creator', street: 'street', book: 'book', fav: 'fav', board: 'board' }[m.kind]; return k && !(m.kind === 'creator' && m.naming) && !(m.kind === 'street' && m.card) ? (seen[k] ? null : k) : null; }
     if (G.bubble) return seen.bubble ? null : 'bubble';
@@ -497,6 +504,7 @@
   SS.tipPress = function (G, k) { if (k === 'a' || k === 'b') { SS.closeTip(G); return true; } return false; };
   SS.drawTip = function (G, W, H, now) {
     var tp = G.tip, info = TIPS[tp.key], c = G.c, tg = findTarget(G, tp.key); SS.use(c);
+    if (tp.key === 'home' && G.mode === 'life') info = info.slice(0, 3).concat(['Tap a person or a thing to see what you can do. + CATALOG opens the furniture.'], info.slice(4));   // Life has no tray up (first-20-minutes Job 5; a Designer draft)
     if (!tg) { G.tip = null; return; }
     // a soft ring pulses round the thing it means
     var pulse = (Math.sin(now / 375) + 1) / 2;

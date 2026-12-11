@@ -579,7 +579,9 @@
   SS.lookFigure = function (rawLook, o, H, face) {
     var art = SS.madeArt && SS.madeArt(rawLook, o), pic = art && SS.artRowFigure && SS.artRowFigure(art, face || 0, rawLook);
     if (pic && !pic.waiting && SS.artHeadBox) {
-      var hb = SS.artHeadBox(art.head, 'style.' + (face === 2 ? 'back' : face % 2 ? 'side' : 'front')), sx = (hb[2] - hb[0] + 1) / 34, sy = (hb[3] - hb[1] + 1) / 36;
+      var hb = SS.artHeadBox(art.head, 'style.' + (face === 2 ? 'back' : face % 2 ? 'side' : 'front'));
+      if (!hb) return { img: pic, art: art, waiting: true, win: function () { return [0, 0, 1, 1]; } };   // its head still decoding: a see-through corner this frame, never the code figure
+      var sx = (hb[2] - hb[0] + 1) / 34, sy = (hb[3] - hb[1] + 1) / 36;
       return { img: pic, art: art, win: function (x, y, w, h) { return [Math.round(hb[0] + (x - 9) * sx), Math.round(hb[1] + (y - 4) * sy), Math.max(1, Math.round(w * sx)), Math.max(1, Math.round(h * sy))]; } };
     }
     return { img: SS.figureRaw(rawLook, o, H, face || 0, 0), art: null, win: function (x, y, w, h) { return [x, y, w, h]; } };
@@ -1483,7 +1485,7 @@
     if (m.face === 3) { c.translate(fx + DW, fy); c.scale(-1, 1); c.drawImage(img, 0, 0, DW, DH); } else c.drawImage(img, fx, fy, DW, DH);
     c.restore();
     if (hop > 2) { SS.heart(fx + 4, fy + 6 - hop, P.rose); SS.heart(fx + DW - 10, fy + 2 - hop, P.roseHi); }
-    m.fig = { x: fx, y: fy, w: DW, h: DH, s: sc };
+    m.fig = { x: fx, y: fy, w: DW, h: DH, s: sc }; SS.tipAvoid(G, 'figure', fx, fy, DW, Math.round(DH * .4));   // the Style tip never covers her head (first-20-minutes Job 8)
     // a tap on something they're wearing opens its colors (part C)
     hit(G, fx + 6, fy + 2, DW - 12, DH - 4, function (p) {
       var o2 = SS.outfitOf(G, m.who), sl = null;
@@ -1773,7 +1775,7 @@
     list.forEach(function (who, i) {
       var ry = y + 3 + i * rh, on = i === m.listCur, here = who === m.who;
       if (on) { R(x + 3, ry, w - 6, rh - 2, P.rose); R(x + 3, ry, w - 6, 1, P.roseHi); }
-      var img = SS.figure(G, who, 0, 0), cr = SS.figCrop ? SS.figCrop(img, who, 10) : [13, 10]; c.drawImage(img, cr[0], cr[1], 26, 16, x + 6, ry, 26, 16);
+      var img = SS.figure(G, who, 0, 0), cr = SS.figCrop ? SS.figCrop(img, who, 10) : [13, 10]; if (cr) c.drawImage(img, cr[0], cr[1], 26, 16, x + 6, ry, 26, 16);
       SS.txt(SS.personName(G, who), x + 36, ry + 5, on ? '#fff' : P.ink, 6);
       if (here) SS.check(x + w - 16, ry + 4, on ? '#fff' : '#437a47');
       SS.hit(G, x + 3, ry, w - 6, rh - 1, function () { pickWho(G, who); });
