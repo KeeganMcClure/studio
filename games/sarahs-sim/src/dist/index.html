@@ -10026,7 +10026,7 @@ var SS = window.SS = window.SS || {};
 //     under Ralph, from a pool that doesn't repeat until it's used up (saved). Finding it is a tap on the right spot; a bouncing
 //     question mark floats over every spot it could be, and a wrong guess loses its mark. A dead phone only means no calls or photos until it's charged; nothing else is lost.
 (function () {
-  var DRAIN = 1 / (15 * 60), CHARGE = 1 / (3 * 60);   // a full battery lasts about 15 minutes of scrolling; charging takes about 3
+  var DRAIN = 1 / (30 * 60), CHARGE = 1 / (3 * 60);   // a full battery lasts about 30 minutes of scrolling (repeats prompt Dec 11, Job 2); charging takes about 3
   SS.phoneOf = function (G) { var S = G.save; if (S.phone === undefined) S.phone = .6; return S.phone; };
   // a dead phone: no calls (or photos) until it's charged (spec 006, Always about to die). Only in Life, where it runs down
   SS.phoneDead = function (G) { return G.mode === 'life' && SS.phoneOf(G) <= 0; };
@@ -10034,12 +10034,26 @@ var SS = window.SS = window.SS || {};
   var HIDES = [
     { key: 'cushion', where: 'under a couch cushion', use: 'sofa' },
     { key: 'sheets', where: 'in the bed sheets', use: 'bed' },
-    { key: 'ralph', where: 'under Ralph', cat: 'ralph' }
+    { key: 'ralph', where: 'under Ralph', cat: 'ralph' },
+    // 8 more (repeats prompt Dec 11, Job 2), each only where the home has that piece
+    { key: 'fridge', where: 'on top of the fridge', use: 'fridge' },
+    { key: 'basket', where: 'in the laundry basket', id: 'laundry-basket' },
+    { key: 'tub', where: 'on the edge of the tub', use: 'tub' },
+    { key: 'desk', where: 'on Keegan\'s desk, under his notes', use: 'desk' },
+    { key: 'shelf', where: 'behind the books', use: 'bookshelf' },
+    { key: 'coat', where: 'in her coat pocket', use: 'wardrobe' },
+    { key: 'tv', where: 'behind the TV', use: 'tv' },
+    { key: 'louie', where: 'under Louie', cat: 'louie' }
   ];
+  function hidesIn(h, p, W) { return h.id ? p.id === h.id : !!h.use && W.def(p).use === h.use; }
+  // the hiding places this home has: a cat's always, a piece's only where that piece stands
+  function hidesHere(G) { return HIDES.filter(function (h) { return h.cat ? !!G.cats[h.cat] : G.W.pieces.some(function (p) { return hidesIn(h, p, G.W); }); }); }
+  SS.chargerHides = hidesHere;
   function pickHide(G) {
     var S = G.save; S.shown = S.shown || {}; var sh = S.shown.charger || (S.shown.charger = []);
-    var ok = HIDES.filter(function (h) { return h.cat || G.W.pieces.some(function (p) { return G.W.def(p).use === h.use; }); });
-    var left = ok.filter(function (h) { return sh.indexOf(h.key) < 0; }); if (!left.length) { sh.length = 0; left = ok.slice(); }
+    var ok = hidesHere(G);
+    var left = ok.filter(function (h) { return sh.indexOf(h.key) < 0; });
+    if (!left.length) { var last = sh[sh.length - 1]; sh.length = 0; left = ok.filter(function (h) { return h.key !== last || ok.length < 2; }); }   // a new round never opens where the last one ended
     var h = left[Math.floor(Math.random() * left.length)]; sh.push(h.key); return h;
   }
   // the idle activity she's in when Life opens
@@ -10080,7 +10094,7 @@ var SS = window.SS = window.SS || {};
   // every place the charger could be in this home: each sofa (its cushions), each bed (its sheets), and Ralph
   function spotsOf(G) {
     var W = G.W, out = [];
-    W.pieces.forEach(function (p) { var u = W.def(p).use; HIDES.forEach(function (h) { if (h.use && h.use === u) out.push({ key: 'p' + p.uid, hide: h, piece: p }); }); });
+    W.pieces.forEach(function (p) { HIDES.forEach(function (h) { if (!h.cat && hidesIn(h, p, W)) out.push({ key: 'p' + p.uid, hide: h, piece: p }); }); });
     HIDES.forEach(function (h) { if (h.cat && G.cats[h.cat]) out.push({ key: 'cat:' + h.cat, hide: h, agent: G.cats[h.cat] }); });
     return out;
   }
@@ -13444,17 +13458,24 @@ var SS = window.SS = window.SS || {};
 
   // ---------- offers: Find a gig at the desk ----------
   SS.findGigs = function (G, who) {   // who: only that visitor's gigs (an ordinary visit, spec 008)
-    var S = G.save; S.shown = S.shown || {}; var sh = S.shown.gigs || (S.shown.gigs = []);
+    // no ask twice in 7 days, at the desk or on a visit (repeats prompt Dec 11, Job 1): every offer's ask is kept with the
+    // time it was shown, and an ask shown in the last 7 days is skipped. When nothing else is left, the oldest shown comes back
+    var S = G.save; S.shown = S.shown || {}; var asks = S.shown.asks || (S.shown.asks = {}), now = SS.now().getTime(), WEEK = 7 * 864e5;
     var mine = POOL.map(function (g, i) { return i; }).filter(function (i) { return !who || POOL[i].who === who; });
-    var left = mine.filter(function (i) { return sh.indexOf(i) < 0; });
-    if (left.length < (who ? 1 : 3)) { sh.length = 0; left = mine.slice(); }
-    var picks = [], whos = {};
-    while (picks.length < 3 && left.length) { var k = left.splice(Math.floor(Math.random() * left.length), 1)[0]; if (whos[POOL[k].who]) continue; whos[POOL[k].who] = 1; picks.push(k); }
+    var fresh = mine.filter(function (i) { var t = asks[POOL[i].ask]; return !(t && now - t < WEEK); });
+    var old = mine.filter(function (i) { return fresh.indexOf(i) < 0; }).sort(function (a, b) { return asks[POOL[a].ask] - asks[POOL[b].ask]; });
+    var picks = [], whos = {}, said = {}, need = who ? 1 : 3;
+    function take(list, rnd) {
+      list = list.slice();
+      while (picks.length < need && list.length) { var k = list.splice(rnd ? Math.floor(Math.random() * list.length) : 0, 1)[0]; if (whos[POOL[k].who] || said[POOL[k].ask]) continue; whos[POOL[k].who] = 1; said[POOL[k].ask] = 1; picks.push(k); }
+    }
+    take(fresh, true); take(old, false);
+    picks.forEach(function (k) { asks[POOL[k].ask] = now; });
+    for (var a in asks) if (now - asks[a] > 30 * 864e5) delete asks[a];   // a month on, forgotten
     G.bubble = null; G.meters = null; G.toastT = null;
     G.menu = { kind: 'gig', offers: picks, cur: 0 };
   };
   SS.acceptGig = function (G, k) {
-    var S = G.save; (S.shown.gigs = S.shown.gigs || []).push(k);
     SS.startGig(G, POOL[k], k);
   };
   // any room gig: an ordinary one, or a visitor's story gig (spec 008, part B), with its own pay and size
@@ -18778,11 +18799,33 @@ var SS = window.SS = window.SS || {};
 // friend's is day 8; the six new stories' days are in the private rows).
 (function () {
   var GENERAL_POOL = ['I was just passing by!', 'Your home looks amazing.', 'Is that a new plant?', 'I brought snacks. Obviously.', 'The cats remember me, I think.', 'I love what you did with the lamps.', 'It\'s so cozy in here.', 'I needed a little visit.'];
+  // the 18 general briefs (repeats prompt Dec 11, Job 1: the 3 from before plus 15 Claude drafts). Each person asks for 3 of
+  // them, chosen from their id alone, so the same person always asks for the same things, in the private build too
   var GENERAL_GIGS = [
     { ask: 'A cozy spot to read on weekends', where: 'Their living room corner', w: 4, d: 4, floor: 'planks', paper: 'cream', likes: ['seating', 'books', 'lights'] },
     { ask: 'A little guest corner for visitors', where: 'Their spare room', w: 4, d: 4, floor: 'planks', paper: 'sage', likes: ['bed', 'soft', 'plants'] },
-    { ask: 'A bright breakfast nook', where: 'By their kitchen window', w: 4, d: 3, floor: 'planks', paper: 'honey', likes: ['table', 'warm', 'plants'] }
+    { ask: 'A bright breakfast nook', where: 'By their kitchen window', w: 4, d: 3, floor: 'planks', paper: 'honey', likes: ['table', 'warm', 'plants'] },
+    { ask: 'A desk corner that makes work feel less like work', where: 'Their spare bedroom', w: 4, d: 4, floor: 'planks', paper: 'blue', likes: ['table', 'lights', 'plants'] },
+    { ask: 'A plant shelf corner that gets the morning sun', where: 'Their front window', w: 4, d: 3, floor: 'planks', paper: 'cream', likes: ['plants', 'art', 'warm'] },
+    { ask: 'Somewhere to watch movies all curled up', where: 'Their den', w: 5, d: 4, floor: 'planks', paper: 'lilac', likes: ['seating', 'soft', 'rug'] },
+    { ask: 'A little game night table for four', where: 'Their dining room', w: 5, d: 5, floor: 'planks', paper: 'honey', likes: ['table', 'seating', 'lights'] },
+    { ask: 'A nursery corner that\'s calm and soft', where: 'The baby\'s room', w: 4, d: 4, floor: 'planks', paper: 'rose', likes: ['soft', 'rug', 'cool'] },
+    { ask: 'A kid\'s reading nook with a fun rug', where: 'Their kid\'s room', w: 4, d: 4, floor: 'planks', paper: 'sage', likes: ['rug', 'books', 'soft'] },
+    { ask: 'An entryway that says welcome home', where: 'Just inside their front door', w: 3, d: 3, floor: 'check', paper: 'cream', likes: ['art', 'plants', 'lights'] },
+    { ask: 'A coffee bar corner for slow mornings', where: 'Their kitchen corner', w: 3, d: 3, floor: 'check', paper: 'honey', likes: ['table', 'warm', 'lights'] },
+    { ask: 'A crafting corner with room to spread out', where: 'Their sunroom', w: 5, d: 4, floor: 'planks', paper: 'cream', likes: ['table', 'art', 'lights'] },
+    { ask: 'A bedroom that feels like a hotel', where: 'Their bedroom', w: 5, d: 5, floor: 'planks', paper: 'blue', likes: ['bed', 'soft', 'cool'] },
+    { ask: 'A gallery wall and a bench to sit by it', where: 'Their hallway', w: 4, d: 3, floor: 'planks', paper: 'cream', likes: ['art', 'seating', 'warm'] },
+    { ask: 'A winter corner for hot cocoa nights', where: 'By their fireplace', w: 4, d: 4, floor: 'planks', paper: 'rose', likes: ['seating', 'soft', 'warm'] },
+    { ask: 'A tiny music corner with a comfy chair', where: 'A corner of their living room', w: 4, d: 3, floor: 'planks', paper: 'lilac', likes: ['seating', 'art', 'lights'] },
+    { ask: 'A pet corner their dog won\'t leave', where: 'Their living room', w: 4, d: 4, floor: 'planks', paper: 'honey', likes: ['rug', 'soft', 'plants'] },
+    { ask: 'A calm corner to stretch and breathe', where: 'Their bedroom window', w: 4, d: 4, floor: 'planks', paper: 'sage', likes: ['rug', 'plants', 'cool'] }
   ];
+  // their 3: the 18 fall into 6 sets of 3 with nothing in common ([n, n+6, n+12]); a stable hash of the id picks the set.
+  // Two people share a brief only when they share the whole set (1 in 6), and no two in a set ask for the same kind of room
+  function hashId(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function gigsFor(key) { var n = hashId(String(key)) % 6; return [n, n + 6, n + 12].map(function (i) { return GENERAL_GIGS[i]; }); }
+  SS.GENERAL_GIGS = GENERAL_GIGS; SS.gigsFor = gigsFor;
   SS.realPeople = function () { var pv = window.SS_PRIVATE || {}; return (pv.people || []).filter(function (p) { return p && p.id && p.name; }); };
   // a visitor drawn from a Creator look: their Style figure (style.js)
   // a real person whose row has an art block (Job 6) draws as a picture figure when every layer has a picture (pixart.js)
@@ -18791,7 +18834,7 @@ var SS = window.SS = window.SS || {};
   function register(key, V) {
     SS.VISITORS[key] = V;
     if (SS.addGigWho) SS.addGigWho(key, { name: V.name, she: 'THEY', rel: V.rel });
-    if (!V.gigs) { V.gigs = true; GENERAL_GIGS.forEach(function (g) { var o = JSON.parse(JSON.stringify(g)); o.who = key; SS.GIGS.push(o); }); }
+    if (!V.gigs) { V.gigs = true; gigsFor(key).forEach(function (g) { var o = JSON.parse(JSON.stringify(g)); o.who = key; SS.GIGS.push(o); }); }
   }
   // a story row's four steps, with the set's two unlocks put in by the code (the pieces are public; the words are private)
   SS.SET_OWNER = SS.SET_OWNER || {};
