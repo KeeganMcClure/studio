@@ -149,6 +149,7 @@
     G.mode = mode; G.save = s; G.away = null; G.build.on = false; G.build.drag = null; G.build.wall = null;
     G.W = SS.World(SS.homeData(s, 'philly'), s.pieces, s.roomLook); SS.setLot(G.W.lot);
     s.stored = s.stored || []; s.made = s.made || [];
+    G.W.pieces.filter(function (p) { return p.knocked; }).forEach(function (p) { SS.putBack(G, p); });   // knocked off by a cat last time: back on its table, quietly (gentler, Job 1)
     if (SS.tryOnRestore) SS.tryOnRestore(G);   // closed mid try-on: back in what they wore before (spec 002 part B; Dec 10 Job 1)
     G.undo = []; G.redo = []; G.sel = null; G.paint = null; G.hold = null; G.bubble = null; G.menu = null; G.focus = null; G.copy = null; G.group = null;
     G.look = SS.look(SS.now(), mode);
@@ -427,7 +428,7 @@
     }
     if (H.from === 'new') G.snapshot(); else { G.undo.push(JSON.stringify({ pieces: W.pieces.concat([H.orig]).concat(H.stack), stored: G.save.stored })); G.redo = []; }
     var p = H.inst, cd = candOf(H);
-    delete p.x; delete p.y; delete p.wall; delete p.host; delete p.spot;
+    delete p.x; delete p.y; delete p.wall; delete p.host; delete p.spot; delete p.knocked;   // placed by her: no longer knocked off (gentler, Job 1)
     p.f = cd.f; p.r = SS.DEF[p.id].kind === 'wall' ? 0 : H.r;
     delete p.side; if (cd.wall) { p.wall = cd.wall; if ((cd.side || 1) < 0) p.side = -1; } else if (cd.host) { p.host = cd.host; p.spot = cd.spot; delete p.f; } else { p.x = cd.x; p.y = cd.y; }
     if (H.from === 'move') { W.add(p); H.stack.forEach(function (q) { W.add(q); }); }
@@ -574,6 +575,7 @@
     if (a.fx === 'style') { G.meters = null; SS.openStyle(G, a.who || 'sarah'); return; }   // the Style screen (spec 002)
     if (a.fx === 'bow') { G.meters = null; SS.ralphBow(G); return; }
     if (a.fx === 'winddown') { G.meters = null; SS.WD.start(G, b.target); return; }   // Wind down together: pick what they share (winddown.js)
+    if (a.fx === 'putback') { if (!SS.putBack(G, b.target.piece)) G.toast('ITS TABLE IS GONE', 1400, 'It stays where it is.'); G.changed(true); return; }   // a cat knocked it off (gentler, Job 1)
     if (a.fx === 'keep') { SS.keepDressing(G, b.target.piece); G.toast('IT\'S YOURS TO KEEP', 1500); return; }
     G.meters = null;
     if (a.run) { a.run(); return; }   // a together moment plays as a scene (together.js)
@@ -648,6 +650,7 @@
       }
       var dr0 = backDoorAt(w); if (dr0) { openBubble({ door: dr0 }, [p.x, p.y]); return; }   // a door to outside wins over a piece in front of it
       if (pick && pick.piece && W.def(pick.piece).plant) { G.select(pick.piece); return; }   // a plant: its card (mockups/yard-v1 frame 2)
+      if (pick && pick.piece && pick.piece.knocked) { openBubble({ piece: pick.piece }, [p.x, p.y - 8]); return; }   // PUT IT BACK (gentler, Job 1)
       if (pick && pick.piece && SS.noteOn(G, pick.piece)) { openBubble({ piece: pick.piece }, [p.x, p.y - 8]); return; }
       if (pick && pick.piece) { var d = W.def(pick.piece); if (d.use) { openBubble({ piece: pick.piece }, [p.x, p.y - 8]); return; } }
       var door = backDoorAt(w); if (door) { openBubble({ door: door }, [p.x, p.y]); return; }

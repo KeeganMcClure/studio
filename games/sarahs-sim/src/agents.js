@@ -288,6 +288,7 @@
         if (!W.byUid[thing.uid] || !thing.host) return;
         var t0 = a.tile(), q = StudioMove.nearestOpen(t0.x, t0.y, W.lot, W.lot, function (x, y) { return W.check({ id: thing.id, f: t0.f, x: x, y: y, r: 0 }, thing).ok; });
         if (!q) return;
+        thing.knocked = { host: thing.host, spot: thing.spot };   // where it came from: it goes back by itself next time, or by PUT IT BACK (gentler, Job 1)
         delete thing.host; delete thing.spot; thing.f = t0.f; thing.x = q[0]; thing.y = q[1]; thing.r = 0; SS.forgetSprite(thing.uid);
         a.bubble = { icon: '!', until: performance.now() + 1800 }; a.wait = 4; G.changed(true);
       };
@@ -303,6 +304,19 @@
     return true;
   }
 
+  // a knocked-off piece back on its table: its old spot, or the nearest free one on that table; false when the table is gone
+  // or full (the piece stays where it is and forgets the table). Gentler moments, Job 1
+  SS.putBack = function (G, p) {
+    var W = G.W, k = p.knocked; if (!k) return false;
+    var host = W.byUid[k.host]; delete p.knocked;
+    if (!host) return false;
+    var spots = (W.def(host).spots || []).map(function (s, i) { return i; }).filter(function (i) { return W.check({ id: p.id, host: host.uid, spot: i }, p).ok; });
+    if (!spots.length) return false;
+    var i = spots.indexOf(k.spot) >= 0 ? k.spot : spots.sort(function (a, b) { return Math.abs(a - k.spot) - Math.abs(b - k.spot); })[0];
+    delete p.x; delete p.y; delete p.r; p.host = host.uid; p.spot = i; p.f = W.floorOf(host);
+    if (SS.forgetSprite) SS.forgetSprite(p.uid);
+    return true;
+  };
   // a new piece: the nearest cat on the same floor walks over to see it, and naps on it if it's cozy (bible, The cats)
   SS.catsNotice = function (G, p) {
     var f = G.W.floorOf(p), cats = [G.cats.louie, G.cats.ralph].filter(function (a) { return a.f === f && !a.held; });
@@ -484,6 +498,7 @@
     if (target.door) return target.door.front ? [{ name: 'GO', sub: 'OUTSIDE', icon: 'star', fx: 'outside', instant: true }] : ACTIONS.backdoor;   // the street, or the yard
     var d = G.W.def(target.piece), own = d.use ? ACTIONS[d.use] : null;
     if (SS.noteOn && SS.noteOn(G, target.piece)) return [{ name: 'LOOK', icon: 'heart', fx: 'look', instant: true }].concat(own || []);   // a note from Keegan hides here (spec 007, part C)
+    if (target.piece.knocked) return [{ name: 'PUT IT BACK', icon: 'heart', fx: 'putback', instant: true }].concat(own || []);   // a cat knocked it off its table (gentler, Job 1)
     if (target.piece.dress && d.use !== 'gift') return [{ name: 'KEEP IT', icon: 'heart', fx: 'keep', instant: true }].concat(own || []);   // day dressing she can keep (spec 009)
     return own;
   };
@@ -586,6 +601,7 @@
     var s = G.people.sarah, A = G.act, W = G.W; if (!A) return;
     var a = A.job.act, tg = A.job.target;
     if (SS.TG && SS.TG.actEnd) SS.TG.actEnd(G, A, cancelled);   // kisses and cuddles (cuddles.js)
+    if (a.fx === 'call' && A.started && G.mode === 'life' && G.save.phone !== undefined && G.save.phone <= .0101) { G.save.phone = 0; G.toast('JUST MADE IT', 2200, 'Her phone died right after. Charge it: tap Sarah, then Charge.'); }   // the call finished on 1% (gentler, Job 4)
     s.bar = null; s.bubble = null; s.extra = null; s.act = null; s.barPos = null; if (tg.agent) tg.agent.petFx = null; if (tg.piece && tg.piece.canvasBack) { tg.piece.canvasBack = false; SS.forgetSprite(tg.piece.uid); } if (G.people.keegan) { G.people.keegan.act = null; G.people.keegan.extra = null; } if (tg.agent) { tg.agent.extra = null; }
     if (A.tv) A.tv.lit = false;
     if (tg.piece && tg.piece.work) { tg.piece.work = false; }
@@ -667,7 +683,7 @@
     if (a.fx === 'chat') { var K = G.people.keegan; var talk = Math.floor(A.t / 1.4) % 2; s.bubble = talk ? { icon: 'dots' } : null; K.bubble = talk ? null : { icon: Math.floor(A.t / 2.8) % 2 ? 'heart' : 'dots' }; }
     if (a.fx === 'hug' || a.fx === 'kiss') hugPose(G, s, G.people.keegan, a.fx === 'kiss', beat);   // one picture of the pair (poses.js)
     if (a.fx === 'call') { // Video-call Mom: her phone up (the phone arms), the call bubble, hearts rising; a dead phone ends the call
-      if (SS.phoneDead(G)) { finishJob(G, true); G.toast('HER PHONE DIED', 1800, 'The call dropped. Charge it: tap Sarah, then Charge.'); return; }
+      // her phone holds at 1% while she talks (phone.js), so the call always plays to the end (gentler, Job 4)
       s.arms = 'phone'; s.bubble = { icon: 'call' }; s.extra = function (c, p) { var r = beat % 8, hx = Math.round(p[0] + (s.flip ? -9 : 9)), hy = Math.round((s.top !== undefined ? s.top : p[1] - 42) - 12); SS.poseHeart(c, hx, hy - r, 1, r > 5 ? .45 : 1); };
     }
     if (a.fx === 'eat') { s.act = { kind: 'eat', bite: beat % 4 >= 2, chew: beat % 4 === 1 }; var ml = A.job.target.piece, st = Math.min(2, Math.floor(A.t / (A.dur || a.dur) * 3)); if (ml && ml.eaten !== st) { ml.eaten = st; SS.forgetSprite(ml.uid); G.version = (G.version || 0) + 1; } }   // fork to mouth; the plate empties

@@ -5370,6 +5370,128 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('sharp at zoom (spec 015 part F): at 2x and 3x the Style stack, the pose and cat zoom pictures and filtered pieces, nothing code that was a picture, taps on people, a cat, a piece and the floor land the same, quick frames at 3x', bad);
   }
 
+  // ---------- 6bg. gentler moments (Dec 11 Dev prompt, gentler) ----------
+  // Job 1: a cat's knock is undone: PUT IT BACK puts it on its table, a reload puts it back by itself, and a knocked piece whose
+  // table is gone just stays where it is
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const prep = () => page.evaluate(() => { const G = SSG; G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; G.toastT = null; G.toastQ.length = 0; });
+    // a bored cat knocks a small thing off; returns its uid, the table's uid and the spot, or a reason
+    const knock = () => page.evaluate(() => {
+      const G = SSG, W = G.W, L = SS.catNeedsOf(G, 'louie'), Rr = SS.catNeedsOf(G, 'ralph');
+      if (!W.pieces.some(p => p.host && W.def(p).kind === 'small' && !W.def(p).lamp)) return 'no small thing on a table';
+      L.play = .05; Rr.play = .05; L.hunger = 1; Rr.hunger = 1; L.litter = 1; Rr.litter = 1;
+      const before = new Map(W.pieces.filter(p => p.host).map(p => [p.uid, [p.host, p.spot]]));
+      for (let i = 0; i < 12000; i++) { SS.updateAgents(G, .05); const p = W.pieces.find(q => q.knocked && before.has(q.uid)); if (p) { L.play = 1; Rr.play = 1; return { uid: p.uid, host: before.get(p.uid)[0], spot: before.get(p.uid)[1], k: p.knocked }; } }
+      return 'a bored cat never knocked a small thing off a table';
+    });
+    const out = [];
+    await prep();
+    let k = await knock();
+    if (typeof k === 'string') out.push(k);
+    else {
+      if (k.k.host !== k.host || k.k.spot !== k.spot) out.push('a knocked piece does not remember its table and spot');
+      // tap it: PUT IT BACK is first, and it's back on its table
+      const r = await page.evaluate(k => {
+        const G = SSG, W = G.W, p = W.byUid[k.uid], o = [];
+        const acts = SS.actionsFor(G, { piece: p }) || [];
+        if (!acts.length || acts[0].name !== 'PUT IT BACK') o.push('a knocked piece\'s bubble does not offer PUT IT BACK first: ' + acts.map(a => a.name).join(', '));
+        G.openBubble({ piece: p }, [120, 160]); const i = G.bubble ? G.bubble.actions.findIndex(a => a.fx === 'putback') : -1;
+        if (i < 0) o.push('no PUT IT BACK in the bubble'); else G.doBubble(i);
+        if (p.host !== k.host || p.spot !== k.spot || p.knocked) o.push('PUT IT BACK does not put it back on its spot (' + p.host + '/' + p.spot + ')');
+        if (p.x !== undefined) o.push('a piece put back still has floor tiles');
+        return o;
+      }, k);
+      r.forEach(x => out.push(x));
+    }
+    // knock again, then reload: it's back by itself
+    k = await knock();
+    if (typeof k === 'string') out.push(k);
+    else {
+      await page.evaluate(() => SSG.changed(true));
+      await reload(page); await prep();
+      const r = await page.evaluate(k => { const p = SSG.W.byUid[k.uid]; return !p ? 'the knocked piece is gone after a reload' : p.host !== k.host || p.knocked ? 'a knocked piece is not back on its table after a reload (' + p.host + ')' : ''; }, k);
+      if (r) out.push(r);
+    }
+    // knock again, take its table away, reload: it stays where it is, quietly
+    k = await knock();
+    if (typeof k === 'string') out.push(k);
+    else {
+      await page.evaluate(k => { const G = SSG, W = G.W; W.remove(W.byUid[k.host]); G.changed(true); }, k);
+      await reload(page); await prep();
+      const r = await page.evaluate(k => {
+        const G = SSG, p = G.W.byUid[k.uid], o = [];
+        if (!p) return ['a knocked piece whose table is gone was lost'];
+        if (p.host || p.x === undefined) o.push('a knocked piece whose table is gone is not on the floor');
+        if (p.knocked) o.push('a knocked piece whose table is gone still remembers it');
+        return o;
+      }, k);
+      r.forEach(x => out.push(x));
+    }
+    report('gentler Job 1: PUT IT BACK, back by itself after a reload, and a knocked piece whose table is gone stays put', out.concat(errors)); await ctx.close();
+  }
+
+  // Jobs 2 to 4: plants drink over an hour and say so kindly; the charger misses don't repeat; a call at a low battery always finishes
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const r = await page.evaluate(() => {
+      const G = SSG, out = [];
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; G.toastT = null; G.toastQ.length = 0;
+      const W = G.W, s = G.people.sarah;
+      // Job 2
+      if (SS.WATER_MS !== 60 * 60e3) out.push('a plant does not take an hour to get thirsty (' + SS.WATER_MS + ')');
+      // a plant that grows in every season, so it never rests under the snow (no need to plant it: the card's words are the check)
+      const pid = Object.keys(SS.DEF).find(id => { const d = SS.DEF[id], row = d.plant && SS.PLANTS.find(q => q.id === d.plant); return row && row.seasons.includes('winter') && row.seasons.includes('summer'); })
+        || Object.keys(SS.DEF).find(id => { const d = SS.DEF[id], row = d.plant && SS.PLANTS.find(q => q.id === d.plant); return row && row.seasons.includes('winter'); });
+      const pot = pid ? { id: pid, uid: -7, w: 1, g: 0 } : null;
+      if (pot) {
+        const words = w => { pot.w = w; return SS.plantStatus(G, pot); };
+        const all = JSON.stringify([words(0), words(.2), words(.5), words(.9)]);
+        if (!/Ready for a drink/.test(all)) out.push('a dry plant does not say Ready for a drink: ' + all);
+        if (!/Could use water soon/.test(all)) out.push('a thirsty plant does not say Could use water soon: ' + all);
+        if (/paused|Getting thirsty/.test(all)) out.push('a plant still says the old words: ' + all);
+        pot.w = 1;
+      } else out.push('no plant that grows in winter to read the words from');
+      // Job 3: four kind misses, none twice until all four showed, and a new round never starts with the line just shown
+      const lines = [], t0 = G.toast; G.toast = (a, b, c) => { if (a === 'NOT THERE') lines.push(c); };
+      for (let i = 0; i < 12; i++) {
+        SS.startHunt(G); const wrong = W.pieces.find(p => SS.huntSpot(G, { piece: p }) && 'p' + p.uid !== G.hunt.spot);
+        if (!wrong) { out.push('no wrong spot to tap in the charger hunt'); break; }
+        SS.huntTap(G, { piece: wrong }); G.hunt = null;
+      }
+      G.toast = t0; G.charging = false; s.bubble = null;
+      const MISS = SS.CHARGER_MISS || [];
+      if (MISS.length !== 4) out.push('there are not four charger miss lines');
+      if (lines.some(l => MISS.indexOf(l) < 0)) out.push('a charger miss line is not one of the four: ' + lines.join(' | '));
+      for (let i = 0; i + 4 <= lines.length; i += 4) if (new Set(lines.slice(i, i + 4)).size !== 4) out.push('a charger miss line repeats before all four showed: ' + lines.slice(i, i + 4).join(' | '));
+      for (let i = 4; i < lines.length; i += 4) if (lines[i] === lines[i - 1]) out.push('a new round of charger lines starts with the one just shown');
+      // Job 4: a call at a low battery plays to the end, then JUST MADE IT and the phone is at 0
+      const desk = W.pieces.find(p => W.def(p).use === 'desk'), call = desk && (SS.actionsFor(G, { piece: desk }) || []).find(x => x.fx === 'call');
+      if (!call) out.push('no Video-call Mom at the desk');
+      else {
+        SS.stopActions(G); G.idle = null; G.hunt = null; G.charging = false; G.save.phone = .015;
+        const toasts = []; G.toast = (a, b, c) => toasts.push(a);
+        if (SS.chooseAction(G, { piece: desk }, call) !== 'now') out.push('Video-call Mom did not start at 1.5%');
+        let t = 0, low = 1;
+        for (let i = 0; i < 2400 && G.act; i++) { SS.updateAgents(G, .05); if (G.act && G.act.started) { t += .05; low = Math.min(low, G.save.phone); } }
+        G.toast = t0;
+        if (G.act) { out.push('the call never ended'); SS.stopActions(G); }
+        if (t < call.dur - .5) out.push('a call at a low battery was cut short (' + t.toFixed(1) + ' of ' + call.dur + ' s)');
+        if (low < .0099) out.push('her phone ran below 1% on the call (' + low + ')');
+        if (toasts.some(x => /DIED/.test(x))) out.push('HER PHONE DIED still shows mid-call');
+        if (!toasts.includes('JUST MADE IT')) out.push('no JUST MADE IT after a call that ran her phone down: ' + toasts.join(', '));
+        if (G.save.phone !== 0) out.push('her phone is not at 0 after JUST MADE IT (' + G.save.phone + ')');
+        // a call with plenty of battery ends without it
+        G.save.phone = .9; toasts.length = 0; G.toast = (a) => toasts.push(a);
+        SS.chooseAction(G, { piece: desk }, call); for (let i = 0; i < 2400 && G.act; i++) SS.updateAgents(G, .05);
+        G.toast = t0;
+        if (toasts.includes('JUST MADE IT')) out.push('JUST MADE IT shows after a call with plenty of battery');
+      }
+      return out;
+    });
+    report('gentler Jobs 2 to 4: plants drink over an hour in kinder words, four charger lines without repeats, a low-battery call always finishes', r.concat(errors)); await ctx.close();
+  }
+
   // ---------- 7. test saves ----------
   {
     const dir = path.join(__dirname, '..', 'test-saves'), bad = [];
