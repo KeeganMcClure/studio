@@ -31,6 +31,39 @@
     { id: 'laundry', title: 'FOLD LAUNDRY', word: 'FOLDED', hint: 'Fold it twice, then stack it', end: 'LAUNDRY FOLDED!', praise: 'Neat little stacks', every: 2 }
   ];
   var BYID = {}; CHORES.forEach(function (q) { BYID[q.id] = q; });
+
+  // ---------- the chores in pictures (Dev prompt Dec 10, chores; minigames/README.md, Chores) ----------
+  // Every chore piece is a PixelLab picture, at a whole-number scale with its anchor (bottom centre) where the code drawing
+  // stood. Like cooking, they switch over whole: the pictures draw only when every piece below is listed (switched on and
+  // not failed); otherwise all eight stay code, and ?art=code keeps them code. A picture still decoding draws nothing for
+  // that moment, never the code drawing (Job 2), and a chore decodes only its own pieces when it opens. The ground, beds,
+  // rooms, snow, water drops, the grime she scrubs and the sparkles stay code. chore-basket is the chore's own laundry
+  // basket picture (minigames/laundry-basket), listed under its own name since the furniture basket has that file name.
+  var ART = SS.CHORE_ART = {
+    mow: ['lawn-mower'], weed: ['weed', 'weed-pulled'], water: ['watering-can'],
+    rake: ['garden-rake', 'leaf-orange', 'leaf-red', 'leaf-yellow', 'leaf-brown', 'leaf-pile'], shovel: ['snow-shovel', 'snow-pile'],
+    dishes: ['sink', 'plate-dirty', 'plate-clean', 'plate-stack', 'sponge', 'suds'], vacuum: ['vacuum', 'dust-bunny'],
+    laundry: ['chore-basket', 'shirt-flat', 'shirt-folded', 'jeans-flat', 'jeans-folded', 'towel-flat', 'towel-folded', 'sweater-flat', 'sweater-folded']
+  };
+  SS.choreArtMissing = function () {
+    var A = window.StudioArt, out = [];
+    Object.keys(ART).forEach(function (k) { ART[k].forEach(function (id) { if (!(A && A.listed && A.listed(id, 'one'))) out.push(k + ': ' + id); }); });
+    return out;
+  };
+  var ARTON = null, ARTV = -1;
+  SS.choreArtOn = function () { var A = window.StudioArt; if (!A || !A.listed) return false; if (ARTV !== A.version) { ARTV = A.version; ARTON = SS.choreArtMissing().length === 0; } return ARTON; };
+  var codeDraws = 0; SS.choreCodeDraws = function () { return codeDraws; };   // for the checks: chore pieces drawn in code
+  function code() { codeDraws++; }
+  // a picture with its anchor at x, y, s times its size; o.flip mirrors it about x, o.alpha fades it. Null while it decodes
+  function pic(id, x, y, s, o) {
+    var A = window.StudioArt, cv = A.paint(id, 'one', {}); if (!cv) return null; var an = A.anchor(id, 'one'); s = s || 1; o = o || {};
+    x = Math.round(x); var X = Math.round(x - an[0] * s), Y = Math.round(y - an[1] * s);
+    c.save(); c.imageSmoothingEnabled = false; if (o.alpha !== undefined) c.globalAlpha = o.alpha;
+    if (o.flip) { c.translate(x * 2, 0); c.scale(-1, 1); }
+    c.drawImage(cv, X, Y, cv.width * s, cv.height * s); c.restore();
+    return [X, Y, cv.width * s, cv.height * s];
+  }
+  SS.choreWarm = function (id) { var A = window.StudioArt; return A && A.warm && SS.choreArtOn() ? A.warm(ART[id] || []) : Promise.resolve(); };
   SS.choreInSeason = function (ch) { return !ch.seasons || ch.seasons.indexOf(SS.gardenSeason()) >= 0; };
   function today() { return SS.now().toDateString(); }
   SS.choreRating = function (pct) { return pct >= .98 ? 3 : pct >= .75 ? 2 : 1; };
@@ -42,6 +75,7 @@
     var m = { kind: 'chore', id: id, ch: ch, t0: performance.now(), pct: 0, end: null, seed: Math.floor(Math.random() * 1000), back: G.menu && G.menu.kind === 'chores' ? G.menu : null };
     SETUP[id](m);
     G.menu = m;
+    SS.choreWarm(id);   // its own pieces only (Job 2)
   };
   function ensure(m) { m.cells = m.cells || {}; }
   var SETUP = {
@@ -69,8 +103,8 @@
   };
   function near(a, b, r) { return Math.hypot(a[0] - b[0], a[1] - b[1]) < r; }
   var MOVE = {
-    mow: function (G, m, type, p) {
-      var q = inv(p); m.tool = q; ensure(m);
+    mow: function (G, m, type, p, last) {
+      var q = inv(p); m.tool = q; ensure(m); if (p.x !== last.x) m.right = p.x > last.x;   // the mower picture faces the way it's pushed
       for (var dx = -.45; dx <= .45; dx += .45) for (var dy = -.45; dy <= .45; dy += .45) { var x = Math.floor(q[0] + dx), y = Math.floor(q[1] + dy); if (x >= 0 && y >= 0 && x < m.n && y < m.n) m.cells[x + ',' + y] = 1; }
       m.pct = Object.keys(m.cells).length / (m.n * m.n);
       if (!m.started) { m.started = performance.now(); }
@@ -251,24 +285,32 @@
       // Ralph leaves the yard as soon as it starts (bible, The cats)
       var k = m.started ? Math.min(1, (now - m.started) / 4000) : 0;
       if (k < 1) { var r = iso(1 - k * 2, m.n - .5 + k * 2); cat('ralph', r[0], r[1], k ? (t % 2 ? 'walk1' : 'walk2') : 'sit', true); }
-      var q = iso(m.tool[0], m.tool[1]); mower(q[0], q[1], m.down ? t : 0); if (!m.end) finger(q[0] + 10, q[1] - 31);
+      var q = iso(m.tool[0], m.tool[1]);
+      if (SS.choreArtOn()) { pic('lawn-mower', q[0], q[1] + 5 + (m.down ? t % 2 : 0), 1, { flip: m.right }); if (!m.end) finger(q[0] + (m.right ? -16 : 16), q[1] - 44); }
+      else { code(); mower(q[0], q[1], m.down ? t : 0); if (!m.end) finger(q[0] + 10, q[1] - 31); }
     },
     vacuum: function (G, m, W, H, t, now) {
       room(m);
-      m.dust.forEach(function (d, i) { if (d.gone) return; var p = iso(d.x, d.y); E(p[0], p[1] - 2, 4, 2.5, 'rgba(160,150,150,.85)'); R(p[0] - 2, p[1] - 4, 2, 1, '#d6cfcf'); R(p[0] + 2, p[1] - 3, 1, 1, '#7a7070'); });
+      var on = SS.choreArtOn();
+      m.dust.forEach(function (d, i) { if (d.gone) return; var p = iso(d.x, d.y); if (on) { pic('dust-bunny', p[0], p[1] + 3, 1, { flip: i % 2 }); return; } code(); E(p[0], p[1] - 2, 4, 2.5, 'rgba(160,150,150,.85)'); R(p[0] - 2, p[1] - 4, 2, 1, '#d6cfcf'); R(p[0] + 2, p[1] - 3, 1, 1, '#7a7070'); });
       // Ralph slowly leaves the room as soon as it starts
       var k = m.started ? Math.min(1, (now - m.started) / 6000) : 0;
       if (k < 1) { var r = iso(4.6 - 0, 3.6 - k * 3.2); cat('ralph', r[0], r[1], k ? (t % 2 ? 'walk1' : 'walk2') : 'sit', false); }
-      var q = iso(m.tool[0], m.tool[1]); vacuum(q[0], q[1], m.down ? t : 0); if (!m.end) finger(q[0] + 2, q[1] - 33);
+      var q = iso(m.tool[0], m.tool[1]);
+      if (on) { pic('vacuum', q[0], q[1] + 3 + (m.down ? t % 2 : 0), 1); if (!m.end) finger(q[0] + 2, q[1] - 50); }
+      else { code(); vacuum(q[0], q[1], m.down ? t : 0); if (!m.end) finger(q[0] + 2, q[1] - 33); }
     },
     weed: function (G, m, W, H, t, now) {
       lawn(m, t);
       [[.3, .8], [.3, 2.4], [.3, 4.0]].forEach(function (b) { var a = iso(b[0], b[1]), bb = iso(b[0] + 5.6, b[1]), cc = iso(b[0] + 5.6, b[1] + 1.1), d = iso(b[0], b[1] + 1.1); poly([d, cc, up(cc, 5), up(d, 5)], '#a8683f'); poly([up(a, 5), up(bb, 5), up(cc, 5), up(d, 5)], '#7a5136'); });
-      m.weeds.forEach(function (w) {
+      var on = SS.choreArtOn();
+      m.weeds.slice().sort(function (a, b) { return (a.x + a.y) - (b.x + b.y); }).forEach(function (w) {
         var p = iso(w.x, w.y); p[1] -= 5;
         if (w.out) { var k = (now - w.fly) / 600; if (k > 1) return; p[1] -= k * 120; }
         else if (w.pull) p[1] -= w.pull * .6;
         var wob = w.loose && now - w.loose < 400 ? Math.sin(now / 30) * 2 : 0;
+        if (on) { pic(w.out ? 'weed-pulled' : 'weed', p[0] + wob, p[1] + 3, 1); if (w.tugs > 1 && !w.out) R(p[0] + 8, p[1] - 30, 3, 3, '#e46f8b'); return; }
+        code();
         R(p[0] + wob, p[1] - 8, 1, 8, '#4f7f3d'); E(p[0] - 3 + wob, p[1] - 6, 3, 1.5, '#6ea353'); E(p[0] + 3 + wob, p[1] - 8, 3, 1.5, '#5c9046'); E(p[0] + wob, p[1] - 10, 2, 2, '#7bb85a');
         if (w.pull || w.out) { R(p[0], p[1], 1, 4, '#c9a27a'); R(p[0] - 1, p[1] + 3, 1, 2, '#c9a27a'); }
         if (w.tugs > 1 && !w.out) R(p[0] + 4, p[1] - 14, 2, 2, '#e46f8b');
@@ -278,19 +320,28 @@
       lawn(m, t);
       [[.4, .8], [.4, 3.4]].forEach(function (b) { var a = iso(b[0], b[1]), bb = iso(b[0] + 5.2, b[1]), cc = iso(b[0] + 5.2, b[1] + 1), d = iso(b[0], b[1] + 1); poly([d, cc, up(cc, 5), up(d, 5)], '#a8683f'); poly([up(a, 5), up(bb, 5), up(cc, 5), up(d, 5)], '#6b452d'); });
       m.plants.forEach(function (q) { var p = iso(q.x, q.y); SS.drawPlantAt(c, p[0], p[1] - 5, q.row, 3, q.w < 1, false); if (q.w > 0 && q.w < 1) { R(p[0] - 6, p[1] + 2, 12, 2, '#3b2430'); R(p[0] - 6, p[1] + 2, Math.round(12 * q.w), 2, '#7fc4dc'); } if (q.w >= 1) SS.choreSparkle(c, p[0] + 6, p[1] - 18, .35); });
-      if (m.can) { var cp = iso(m.can[0], m.can[1]); ICON.water(cp[0] - 10, cp[1] - 34); for (var i = 0; i < 4; i++) R(cp[0] + 8 - i, cp[1] - 22 + ((t * 3 + i * 4) % 14), 1, 2, '#9fd3ea'); }
+      if (m.can) { var cp = iso(m.can[0], m.can[1]);
+        // the picture's spout points left; mirrored, it pours from the right of the can just above the plant
+        if (SS.choreArtOn()) { pic('watering-can', cp[0] - 18, cp[1] - 8, 1, { flip: true }); for (var j = 0; j < 5; j++) R(cp[0] + 7 - j % 3, cp[1] - 38 + ((t * 3 + j * 5) % 26), 1, 2, '#9fd3ea'); }
+        else { code(); ICON.water(cp[0] - 10, cp[1] - 34); for (var i = 0; i < 4; i++) R(cp[0] + 8 - i, cp[1] - 22 + ((t * 3 + i * 4) % 14), 1, 2, '#9fd3ea'); } }
     },
     rake: function (G, m, W, H, t, now) {
       lawn(m, t);
-      var pp = iso(m.pile[0], m.pile[1]), inPile = m.leaves.filter(function (l) { return l.inPile; }).length;
-      E(pp[0], pp[1] - 2, 6 + inPile * .9, 3 + inPile * .45, '#c96f45'); E(pp[0], pp[1] - 4 - inPile * .3, 4 + inPile * .6, 2 + inPile * .35, '#e8862e');
-      m.leaves.forEach(function (l) {
+      var pp = iso(m.pile[0], m.pile[1]), inPile = m.leaves.filter(function (l) { return l.inPile; }).length, on = SS.choreArtOn();
+      // the pile: 1x, then 2x once more than half the leaves are in it
+      if (on) pic('leaf-pile', pp[0], pp[1] + 2, inPile * 2 > m.leaves.length ? 2 : 1);
+      else { code(); E(pp[0], pp[1] - 2, 6 + inPile * .9, 3 + inPile * .45, '#c96f45'); E(pp[0], pp[1] - 4 - inPile * .3, 4 + inPile * .6, 2 + inPile * .35, '#e8862e'); }
+      m.leaves.forEach(function (l, i) {
         var x = l.x, y = l.y;
         if (l.inPile) { var k = Math.min(1, (now - l.t) / 350); if (k >= 1) return; x = l.fx + (m.pile[0] - l.fx) * k; y = l.fy + (m.pile[1] - l.fy) * k; }
-        var p = iso(x, y); R(p[0] - 2, p[1] - 1, 4, 2, l.col); R(p[0] - 1, p[1] - 2, 2, 1, l.col);
+        var p = iso(x, y);
+        if (on) { pic(LEAF[l.col] || 'leaf-orange', p[0], p[1] + 4, 1, { flip: i % 3 === 1 }); return; }
+        code(); R(p[0] - 2, p[1] - 1, 4, 2, l.col); R(p[0] - 1, p[1] - 2, 2, 1, l.col);
       });
       if (m.catJump) { var k2 = Math.min(1, (now - m.catJump) / 900); cat('louie', pp[0], pp[1] - 4 - Math.sin(k2 * Math.PI) * 12, k2 < 1 ? 'stand' : 'lie', false); }
-      if (m.tool && !m.end) { var q = iso(m.tool[0], m.tool[1]); ICON.rake(q[0] - 8, q[1] - 22); finger(q[0], q[1] - 26); }
+      if (m.tool && !m.end) { var q = iso(m.tool[0], m.tool[1]);
+        if (on) { pic('garden-rake', q[0] + 16, q[1] + 9, 1); finger(q[0] + 30, q[1] - 30); }   // the tines on the spot she sweeps
+        else { code(); ICON.rake(q[0] - 8, q[1] - 22); finger(q[0], q[1] - 26); } }
     },
     shovel: function (G, m, W, H, t, now) {
       for (var j = 0; j < m.n; j++) for (var i = 0; i < m.n; i++) { var a = iso(i, j), b = iso(i + 1, j), cc = iso(i + 1, j + 1), d = iso(i, j + 1); poly([a, b, cc, d], (i + j) % 2 ? '#f4f1fb' : '#eaeaf5'); }
@@ -300,34 +351,56 @@
       var piles = 0;
       m.path.forEach(function (s) { var a = iso(s.x, s.y), b = iso(s.x + 1, s.y), cc = iso(s.x + 1, s.y + 1), d = iso(s.x, s.y + 1); if (!s.snow) { piles++; poly([a, b, cc, d], (s.x + s.y) % 2 ? '#c9c1b5' : '#b8ada0'); } else { poly([up(a, 3), up(b, 3), up(cc, 3), up(d, 3)], '#ffffff'); poly([d, cc, up(cc, 3), up(d, 3)], '#dfe4ef'); } });
       // snow piles up at the edges
-      var l = iso(2.4, 4), r = iso(5.6, 4); E(l[0], l[1] - 3, 4 + piles * .7, 2 + piles * .4, '#ffffff'); E(r[0], r[1] - 3, 4 + piles * .7, 2 + piles * .4, '#ffffff');
-      if (m.tool && !m.end) { var q = iso(m.tool[0], m.tool[1]); ICON.shovel(q[0] - 8, q[1] - 20); finger(q[0], q[1] - 24); }
+      var l = iso(2.4, 4), r = iso(5.6, 4), on = SS.choreArtOn();
+      if (on) { var ps = piles * 2 > m.path.length ? 2 : 1; pic('snow-pile', l[0], l[1] + 2, ps); pic('snow-pile', r[0], r[1] + 2, ps, { flip: true }); }   // 1x, then 2x past half the path
+      else { code(); E(l[0], l[1] - 3, 4 + piles * .7, 2 + piles * .4, '#ffffff'); E(r[0], r[1] - 3, 4 + piles * .7, 2 + piles * .4, '#ffffff'); }
+      if (m.tool && !m.end) { var q = iso(m.tool[0], m.tool[1]);
+        if (on) { pic('snow-shovel', q[0] + 15, q[1] + 9, 1); finger(q[0] + 28, q[1] - 34); }   // the blade on the spot she clears
+        else { code(); ICON.shovel(q[0] - 8, q[1] - 20); finger(q[0], q[1] - 24); } }
     },
     dishes: function (G, m, W, H, t, now) {
       var cx = W / 2, cy = plateY(G);
-      // the sink and the counter
-      R(0, cy - 40, W, 110, '#7fa7a0'); R(0, cy - 40, W, 3, '#a8cbc0'); R(20, cy - 26, W - 40, 80, '#c7cfd8'); R(24, cy - 22, W - 48, 72, '#9ea8b3');
+      var on = SS.choreArtOn();
+      // the counter stays code; the sink picture sits in it, centred, behind the plate
+      R(0, cy - 40, W, 110, '#7fa7a0'); R(0, cy - 40, W, 3, '#a8cbc0');
+      if (on) pic('sink', cx, cy + 46, 2); else { code(); R(20, cy - 26, W - 40, 80, '#c7cfd8'); R(24, cy - 22, W - 48, 72, '#9ea8b3'); }
       // the stack (it wobbles but never falls)
       var wob = m.wob && now - m.wob < 700 ? Math.sin((now - m.wob) / 40) * 2 * (1 - (now - m.wob) / 700) : 0;
-      for (var s = 0; s < m.stack; s++) { E(W - 38 + wob * (s / 3), cy + 44 - s * 4, 16, 5, '#e6d3b0'); E(W - 38 + wob * (s / 3), cy + 43 - s * 4, 15, 4, '#fff1e2'); }
+      if (on) { stackPic(W - 30 + wob, cy + 62, m.stack); for (var dq = 0; dq < m.plates - m.cur - 1; dq++) pic('plate-dirty', 24, cy + 62 - dq * 4, 1); }   // the dirty plates still waiting, on the left
+      else for (var s = 0; s < m.stack; s++) { code(); E(W - 38 + wob * (s / 3), cy + 44 - s * 4, 16, 5, '#e6d3b0'); E(W - 38 + wob * (s / 3), cy + 43 - s * 4, 15, 4, '#fff1e2'); }
       if (m.cur < m.plates) {
-        E(cx, cy + 3, 40, 22, 'rgba(59,36,48,.2)'); E(cx, cy, 40, 22, '#fff1e2'); E(cx, cy, 28, 15, '#f3e6d6'); c.strokeStyle = '#e6d3b0'; c.beginPath(); c.ellipse(cx, cy, 34, 18, 0, 0, 7); c.stroke();
+        if (on) { c.fillStyle = 'rgba(59,36,48,.2)'; c.beginPath(); c.ellipse(cx, cy + 4, 30, 14, 0, 0, 7); c.fill(); pic('plate-clean', cx, cy + 31, 2); }
+        else { code(); E(cx, cy + 3, 40, 22, 'rgba(59,36,48,.2)'); E(cx, cy, 40, 22, '#fff1e2'); E(cx, cy, 28, 15, '#f3e6d6'); c.strokeStyle = '#e6d3b0'; c.beginPath(); c.ellipse(cx, cy, 34, 18, 0, 0, 7); c.stroke(); }
+        // the grime is what she scrubs, so it stays code over the clean plate, fading spot by spot
         m.spots.forEach(function (sp) { if (sp.left <= 0) return; var sx = cx + Math.cos(sp.a) * sp.r, sy = cy + Math.sin(sp.a) * sp.r * .55; c.globalAlpha = sp.left; E(sx, sy, 5, 3, '#c78f3e'); E(sx + 1, sy - 1, 2, 1.5, '#8e5a37'); c.globalAlpha = 1; });
         var clean = m.spots.every(function (sp) { return sp.left <= 0; });
-        if (clean) { SS.choreSparkle(c, cx + 26, cy - 14, .5); txt('TAP TO RINSE', cx, cy + 30, '#fff', 5, 'center'); }
+        if (clean) { SS.choreSparkle(c, cx + 26, cy - 14, .5); txt('TAP TO RINSE', cx, cy + 40, '#fff', 5, 'center'); }
+        else if (on) { pic('suds', cx - 22 + (t * 3) % 10, cy - 8 - t % 4, 1, { alpha: .9 }); pic('suds', cx + 20 - (t * 2) % 8, cy + 2 - (t + 2) % 4, 1, { alpha: .9, flip: true }); }
         else for (var b = 0; b < 5; b++) E(cx - 30 + ((t * 7 + b * 13) % 60), cy - 20 - (b * 5 + t) % 10, 2, 2, 'rgba(255,255,255,.7)');
       }
-      if (m.down) finger(m.down.x, m.down.y);
+      // the sponge follows her finger while she scrubs
+      if (m.down && on && m.cur < m.plates && !m.spots.every(function (sp) { return sp.left <= 0; })) pic('sponge', m.down.x, m.down.y + 12, 1);
+      else if (m.down) finger(m.down.x, m.down.y);
     },
     laundry: function (G, m, W, H, t, now) {
       R(0, 40, W, H, '#c88d5a'); for (var y = 46; y < H; y += 12) R(0, y, W, 1, '#93603c');
       var bx = basketX(G), by = basketY(G);
-      E(bx, by + 6, 32, 8, 'rgba(59,36,48,.3)'); R(bx - 28, by - 18, 56, 24, '#e6d3b0'); for (var k = -24; k < 28; k += 6) R(bx + k, by - 18, 2, 24, '#d1b98f'); R(bx - 30, by - 20, 60, 4, '#c9a27a');
+      var on = SS.choreArtOn();
+      E(bx, by + 6, 32, 8, 'rgba(59,36,48,.3)');
+      if (on) pic('chore-basket', bx, by + 8, 1); else { code(); R(bx - 28, by - 18, 56, 24, '#e6d3b0'); for (var k = -24; k < 28; k += 6) R(bx + k, by - 18, 2, 24, '#d1b98f'); R(bx - 30, by - 20, 60, 4, '#c9a27a'); }
       if (m.cat) cat('louie', bx, by - 12, 'curl', false);
       else if (m.catOut && now - m.catOut < 2500) cat('louie', bx + 48, by + 4, 'sit', false);
-      // the stack
-      for (var s = 0; s < m.stack; s++) { var col = COLS[m.items[s]]; R(W - 64, by - s * 6, 44, 6, '#3b2430'); R(W - 63, by - s * 6 + 1, 42, 4, col); R(W - 63, by - s * 6 + 1, 42, 1, '#fff'); }
-      if (m.cur < m.items.length && !m.cat) {
+      // the stack: the folded pictures at 1x
+      for (var s = 0; s < m.stack; s++) { if (on) { pic(CLOTH[m.items[s]] + '-folded', W - 42, by + 6 - s * 9, 1); continue; } code(); var col = COLS[m.items[s]]; R(W - 64, by - s * 6, 44, 6, '#3b2430'); R(W - 63, by - s * 6 + 1, 42, 4, col); R(W - 63, by - s * 6 + 1, 42, 1, '#fff'); }
+      if (m.cur < m.items.length && !m.cat && on) {
+        // flat at 2x; folded in half (the flat picture's top half flipped down over its bottom half); then the folded picture
+        var it2 = CLOTH[m.items[m.cur]], ccx = W / 2, cby = Math.round(40 + (H - 140) / 2) + 66, f2 = m.fold, bb;
+        if (f2 === 0) bb = pic(it2 + '-flat', ccx, cby, 2);
+        else if (f2 === 2) bb = pic(it2 + '-folded', ccx, cby, 2);
+        else bb = foldPic(it2 + '-flat', ccx, cby, 2);
+        if (bb) txt(['FOLD IN HALF', 'FOLD AGAIN', 'ONTO THE STACK'][f2], ccx, cby + 8, '#fff', 5, 'center');
+      } else if (m.cur < m.items.length && !m.cat) {
+        code();
         var it = m.items[m.cur], col2 = COLS[it], cx = W / 2, cy = Math.round(40 + (H - 140) / 2) + 30, f = m.fold, w = f === 0 ? 100 : f === 1 ? 56 : 40, h = f === 0 ? 64 : f === 1 ? 64 : 34;
         R(cx - w / 2 + 2, cy - h / 2 + 3, w, h, 'rgba(59,36,48,.3)'); R(cx - w / 2, cy - h / 2, w, h, col2); R(cx - w / 2, cy - h / 2, w, 3, 'rgba(255,255,255,.4)');
         if (f === 0 && (it === 'shirt' || it === 'sweater')) { R(cx - w / 2 - 18, cy - h / 2, 18, 22, col2); R(cx + w / 2, cy - h / 2, 18, 22, col2); R(cx - 8, cy - h / 2, 16, 4, '#3b2430'); }
@@ -340,6 +413,29 @@
     }
   };
   var COLS = { shirt: '#9cc1b6', pants: '#4f6a9e', towel: '#f3d38a', sweater: '#e46f8b' };
+  var CLOTH = { shirt: 'shirt', pants: 'jeans', towel: 'towel', sweater: 'sweater' };
+  var LEAF = { '#e8862e': 'leaf-orange', '#d2363c': 'leaf-red', '#f7c22e': 'leaf-yellow', '#c96f45': 'leaf-brown' };
+  // a picture folded in half: its bottom half where it lies, and its top half flipped down over it
+  function foldPic(id, x, y, s) {
+    var A = window.StudioArt, cv = A.paint(id, 'one', {}); if (!cv) return null; var an = A.anchor(id, 'one');
+    var X = Math.round(x - an[0] * s), Y = Math.round(y - an[1] * s), w = cv.width, h = cv.height, hh = Math.floor(h / 2), top = h - hh;
+    c.save(); c.imageSmoothingEnabled = false;
+    c.drawImage(cv, 0, top, w, hh, X, Y + top * s, w * s, hh * s);
+    var yF = Y + top * s; c.translate(0, yF * 2); c.scale(1, -1);   // mirrored about the fold line
+    c.drawImage(cv, 0, top - hh, w, hh, X, yF - hh * s, w * s, hh * s);
+    c.restore(); return [X, Y + top * s, w * s, hh * s];
+  }
+  // the rinsed stack from the three-plate picture, a plate at a time: its top plate, a rim band for each plate between, and
+  // its bottom rim (plate-stack.one.png: top plate rows 0 to 23, a 6-row band per plate, the bottom 6 rows); one plate is plate-clean
+  function stackPic(x, y, n) {
+    if (n <= 0) return; if (n === 1) { pic('plate-clean', x, y, 1); return; }
+    var A = window.StudioArt, cv = A.paint('plate-stack', 'one', {}); if (!cv) return; var w = cv.width, h = cv.height, X = Math.round(x - w / 2), Y = Math.round(y) - h + 6 * (3 - n);
+    c.save(); c.imageSmoothingEnabled = false;
+    c.drawImage(cv, 0, 0, w, 24, X, Y, w, 24);
+    for (var b = 0; b < n - 2; b++) c.drawImage(cv, 0, 24, w, 6, X, Y + 24 + b * 6, w, 6);
+    c.drawImage(cv, 0, h - 6, w, 6, X, Y + 24 + (n - 2) * 6, w, 6);
+    c.restore();
+  }
 
   function doneCard(G, m, W, H, t, now) {
     var e = m.end;

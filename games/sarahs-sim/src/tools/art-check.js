@@ -676,9 +676,29 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         });
         ['cast-iron-pan', 'cutting-board', 'chef-knife'].forEach(id => { if (!seen[id]) out.push('cooking: ' + id + ' is never drawn'); });
       } catch (e) { out.push('cooking: ' + e.message); } finally { A.paint = keep; G.menu = null; }
+      // the chores (Dev prompt Dec 10, chores): every piece listed and drawn from its picture, none in code
+      if (SS.choreArtMissing().length) out.push('the chores are missing: ' + SS.choreArtMissing().slice(0, 5).join('; '));
+      if (!SS.choreArtOn()) out.push('the chores are not in pictures');
+      const seen2 = {}; A.paint = function (id) { seen2[id] = 1; return keep.apply(this, arguments); };
+      const k0 = SS.choreCodeDraws();
+      try {
+        SS.CHORES.forEach(ch => {
+          SS.openChore(G, ch.id); const m = G.menu, draw = () => SS.drawChore(G, 240, G.H);
+          m.tool = [3, 3]; m.down = { x: 120, y: 200, x0: 120, y0: 200 }; draw();
+          if (ch.id === 'weed') { m.weeds[0].out = true; m.weeds[0].fly = performance.now(); draw(); }
+          if (ch.id === 'water') { m.can = [1, 1.3]; draw(); }
+          if (ch.id === 'rake') { m.leaves.forEach((l, i) => { l.inPile = i < 12; l.t = 0; }); draw(); }
+          if (ch.id === 'shovel') { m.path.forEach(q => { q.snow = 0; }); draw(); }
+          if (ch.id === 'dishes') { m.stack = 1; draw(); m.stack = 3; draw(); }
+          if (ch.id === 'laundry') { m.cat = false; [0, 1, 2, 3].forEach(i => { m.cur = i; [0, 1, 2].forEach(f => { m.fold = f; draw(); }); }); m.cur = 4; m.stack = 4; draw(); }
+          G.menu = null;
+        });
+        Object.keys(SS.CHORE_ART).forEach(k => SS.CHORE_ART[k].forEach(id => { if (!seen2[id]) out.push('chores: ' + id + ' is never drawn'); }));
+        if (SS.choreCodeDraws() !== k0) out.push('chores: a piece drew in code with the chores in pictures');
+      } catch (e) { out.push('chores: ' + e.message); } finally { A.paint = keep; G.menu = null; }
       return out;
     });
-    report('Christmas morning and cooking (Job 3): every state picture, the fridge notes, the book gap, the typing screen, cooking in pictures', bad.concat(errors));
+    report('Christmas morning, cooking and the chores (Job 3; Dec 10 chores): every state picture, the fridge notes, the book gap, the typing screen, cooking and the chores in pictures', bad.concat(errors));
     await ctx.close();
   }
   // ---------- 4d. people switched on (Job 1, Dec 8): drawn faces, Sarah's day hair, the screens outside the home ----------
@@ -822,6 +842,34 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       return out;
     });
     report('no code flash on the Style screen with lazy decoding (Dec 9 sweep A 11): open, a fast spin, Keegan, the moon, new pieces, leaving and coming back, card icons', bad.concat(errors));
+    await ctx.close();
+  }
+  // ---------- 4j. no code flash when cooking or a chore opens, with lazy decoding (Dev prompt Dec 10, chores, Job 2) ----------
+  {
+    const { ctx, page, errors } = await open('?lazy');
+    const bad = await page.evaluate(async () => {
+      const G = SSG, A = StudioArt, out = [], frame = () => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; SS.stopActions && SS.stopActions(G);
+      if (!SS.cookArtOn()) out.push('cooking is not in pictures with lazy decoding: ' + SS.cookArtMissing().slice(0, 3).join('; '));
+      if (!SS.choreArtOn()) out.push('the chores are not in pictures with lazy decoding: ' + SS.choreArtMissing().slice(0, 3).join('; '));
+      // asking whether the sets are on decodes nothing
+      const dec = Object.keys(A.img).length; SS.cookArtMissing(); SS.choreArtMissing(); if (Object.keys(A.img).length !== dec) out.push('asking whether cooking or the chores are on starts decoding pictures');
+      // what opening warms: its own pieces only
+      const chIds = SS.CHORE_ART.dishes, keep = A.warm; let asked = null; A.warm = ids => { asked = ids; return keep(ids); };
+      SS.openChore(G, 'dishes'); A.warm = keep; if (!asked || asked.join() !== chIds.join()) out.push('opening the dishes warms ' + (asked || []).join(', ') + ', not its own pieces'); G.menu = null;
+      const watch = async (what, codeOf, n) => { const k0 = codeOf(); for (let i = 0; i < (n || 20); i++) { await frame(); if (codeOf() !== k0) { out.push(what + ': drew in code on frame ' + i); return; } } };
+      // three recipes: the card, then a step of each kind it has
+      for (const di of [0, 3, 7]) {
+        SS.openCooking(G, di); await watch(SS.DISHES[di].name + ': the recipe card', SS.cookCodeDraws);
+        SS.cookStart(G); const d = SS.DISHES[di];
+        for (let k = 0; k < d.steps.length; k++) { const m = G.menu; m.step = k; m.game = d.steps[k][1]; m.done = false; m.n = 1; await watch(d.name + ', ' + d.steps[k][0], SS.cookCodeDraws, 8); }
+        G.menu = null;
+      }
+      // all eight chores, each opened fresh, then a few frames of play
+      for (const ch of SS.CHORES) { SS.openChore(G, ch.id); const m = G.menu; if (m.tool === undefined) m.tool = [3, 3]; if (ch.id === 'water') m.can = [1, 1.3]; await watch(ch.id + ' opening', SS.choreCodeDraws); G.menu = null; }
+      return out;
+    });
+    report('no code flash when cooking or a chore opens (Dec 10 chores, Job 2): three recipes and all eight chores from a fresh lazy load, only their own pieces warmed', bad.concat(errors));
     await ctx.close();
   }
   // ---------- 4g. the Style screen sweep (Dec 9): every piece in pictures, taps on the picture figure, hats, overalls ----------

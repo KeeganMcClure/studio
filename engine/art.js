@@ -10,6 +10,7 @@
 //   StudioArt.has(id, view)       is there an approved, decoded picture (and its part map) for this view? No: draw in code
 //   StudioArt.complete(id, views) every one of these views is there (a thing converts whole or not at all)
 //   StudioArt.state(id, view)     1 ready, 0 listed but still decoding (started now), -1 no picture: draw in code
+//   StudioArt.listed(id, view)    will it draw from its picture once decoded? (never starts a decode)
 //   StudioArt.paint(id, view, colors, opts)  the picture with its parts recolored (cached per combination):
 //       colors  { part: '#hex' }  each part's chosen color; a part with no color is drawn as in the picture
 //       opts.patterns { part: fn(w, h, hex) -> canvas }  a pattern drawn across that part's pixels, then shaded by the picture
@@ -58,7 +59,7 @@
     return (LOADING[k] = new Promise(function (done) {
       var im = new Image();
       im.onload = function () { A.img[k] = im; A.loaded++; decoded(); done(); };
-      im.onerror = function () { A.failed.push(k); done(); };
+      im.onerror = function () { A.failed.push(k); decoded(); done(); };
       im.src = SRC[k];
     }));
   }
@@ -143,6 +144,15 @@
     var e = A.list[id]; if (!e) return -1;
     var k = id + '.' + view, a = stateOf(k), b = e.parts && Object.keys(e.parts).length ? stateOf(k + '.parts') : 1;
     return a < 0 || b < 0 ? -1 : a && b ? 1 : 0;
+  };
+  // will this view draw from its picture once it has decoded? Listed, its file (and part map) in the pack, neither failed.
+  // Never starts a decode, so a game can ask it for a whole set without decoding the set (Sarah's Sim, chores and cooking
+  // switch over whole, Dec 10 chores prompt Job 2)
+  A.listed = function (id, view) {
+    if (A.code) return false;
+    var e = A.list[id], k = id + '.' + view; if (!e || !SRC[k] || A.failed.indexOf(k) >= 0) return false;
+    if (e.parts && Object.keys(e.parts).length && (!SRC[k + '.parts'] || A.failed.indexOf(k + '.parts') >= 0)) return false;
+    return true;
   };
   A.complete = function (id, views) { if (A.code || !A.list[id] || !views || !views.length) return false; for (var i = 0; i < views.length; i++) if (!A.has(id, views[i])) return false; return true; };
   // the anchor for a view: its own, else the same view without the body it was drawn for (clothes per body: <body>.<view>),

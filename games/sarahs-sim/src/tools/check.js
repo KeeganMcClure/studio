@@ -2450,7 +2450,12 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
           dishes: m => { for (let k = 0; k < 4 && !m.end; k++) { const cx = G.W0 / 2, cy = Math.round(40 + (G.H - 70) * .48); const pts = []; m.spots.forEach(sp => { const sx = cx + Math.cos(sp.a) * sp.r, sy = cy + Math.sin(sp.a) * sp.r * .55; for (let n = 0; n < 12; n++) pts.push([sx + (n % 2 ? 6 : -6), sy]); }); drag(pts); P('down', [cx, cy]); P('up', [cx, cy]); } },
           laundry: m => { if (m.cat) { P('down', [70, G.H - 62]); P('up', [70, G.H - 62]); } for (let k = 0; k < 15 && !m.end; k++) drag([[60, 140], [100, 140], [150, 140]]); }
         };
+        // the chores in pictures (Dev prompt Dec 10, chores): all pictures with art on, all code with ?art=code, never a mix
+        const codeArt = /[?&]art=code/.test(location.search);
+        if (!codeArt && !SS.choreArtOn()) out.push(sz + ' the chores are not in pictures: ' + SS.choreArtMissing().slice(0, 4).join('; '));
+        if (codeArt && SS.choreArtOn()) out.push(sz + ' ?art=code still draws the chores in pictures');
         for (const ch of SS.CHORES) {
+          const k0 = SS.choreCodeDraws();
           SS.openChore(G, ch.id); await frame(); const m = G.menu;
           if (!G.hits.some(q => /choreDone/.test(q.fn.toString()))) out.push(sz + ' ' + ch.id + ': no Done button');
           G.hits.forEach(q => { if (!q.block && (q.x < -1 || q.x + q.w > G.W0 + 1 || q.y + q.h > G.H + 1)) out.push(sz + ' ' + ch.id + ': a button off screen'); });
@@ -2460,6 +2465,8 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
           SOLVE[ch.id](m); await frame();
           if (!m.end) { out.push(sz + ' ' + ch.id + ': does not finish when the job is done (' + Math.round(m.pct * 100) + '%)'); SS.choreDone(G); }
           else if (m.end.r !== 3) out.push(sz + ' ' + ch.id + ': a full job rates ' + m.end.r + ' sparkles');
+          if (!codeArt && SS.choreArtOn() && SS.choreCodeDraws() !== k0) out.push(sz + ' ' + ch.id + ': a chore piece drew in code with the chores in pictures');
+          if (codeArt && ch.id !== 'water' && SS.choreCodeDraws() === k0) out.push(sz + ' ' + ch.id + ': with ?art=code its pieces are not drawn in code');   // the can shows only while it's held
           if (sz === '375x667' && G.save.coins - c0 !== 40) out.push(ch.id + ': a tidy job pays ' + (G.save.coins - c0) + ' coins, not 40');
           await frame();
           if (!G.hits.some(q => /choreAgain/.test(q.fn.toString())) || !G.hits.some(q => /choreBack/.test(q.fn.toString()))) out.push(ch.id + ': no Play again or Back home');
@@ -2499,7 +2506,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       if (w === 375) { await page.evaluate(() => { SS.openChore(SSG, 'mow'); }); await page.waitForTimeout(150); await page.screenshot({ path: 'dist/screen-chore-375x667.png' }); }
       bad.push(...errors); await ctx.close();
     }
-    report('chores (spec 005 D): all eight played to the end with one thumb at 375 and 320, 3 sparkles and 40 coins once a day, Done early, Ralph leaves, the stubborn weed, Louie in the basket, Water waters the yard, the sparkle and Not now, seasons, Sandbox Chores', bad);
+    report('chores (spec 005 D): all eight played to the end with one thumb at 375 and 320, in pictures (code with ?art=code, never a mix), 3 sparkles and 40 coins once a day, Done early, Ralph leaves, the stubborn weed, Louie in the basket, Water waters the yard, the sparkle and Not now, seasons, Sandbox Chores', bad);
   }
 
   // ---------- 6v. Keegan's notes hidden around the home (spec 007, part C) ----------
