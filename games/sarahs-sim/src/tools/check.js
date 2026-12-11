@@ -4251,6 +4251,11 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     await page.evaluate(() => localStorage.clear()); await reload(page);
     await page.evaluate(t => SS.restoreBackup(SS.readBackup(t)), file); await reload(page);
     const after = await page.evaluate(() => StudioBackup.collect(SS.PRE));
+    // the game keeps playing once it's open again, so a cat can earn a new book moment (ralph-cook) before this reads it:
+    // a moment dated after the backup isn't something the backup had to bring back (Dec 11)
+    const made = await page.evaluate(() => Date.now());
+    Object.keys(after).forEach(k => { if (!/book$/.test(k) || !before[k]) return; try { const b = JSON.parse(after[k]), was = JSON.parse(before[k]), t = Math.max(0, ...Object.values(was.moments || {}).map(m => m.date || 0));
+      Object.keys(b.moments || {}).forEach(id => { if (!(was.moments || {})[id] && b.moments[id].date > t && b.moments[id].date <= made) delete b.moments[id]; }); after[k] = JSON.stringify(b); } catch (e) {} });
     Object.keys(before).forEach(k => { if (after[k] !== before[k]) bad.push('the backup did not bring back ' + k); });
     if (!Object.keys(before).some(k => /photo\./.test(k))) bad.push('the photo was not saved before the backup');
     const back = await page.evaluate(() => { const G = SSG; G.openMode('life'); const b = SS.book(); return { coins: G.save.coins, kiss: !!b.moments.kiss, photos: b.photos.length, photo: SS.photoData(b.photos[0] || {}).length }; });
