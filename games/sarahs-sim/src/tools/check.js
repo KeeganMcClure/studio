@@ -2932,6 +2932,52 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('minigames Job 6: no piece of the starting home draws past a wall it stands against, on every floor at all four turns; the tub lines up with its tiles', r.concat(errors)); await ctx.close();
   }
 
+  // ---------- minigames Job 7: cooking shows the food ----------
+  // with cooking in pictures, every dish's stack steps draw only pictures: the plate (or the pan for a dish served in it),
+  // the dropped ingredients in the order the dish lists them, carried across its stack steps, and the next one swinging.
+  // Keegan's prop follows his line, and the three new props never hold cooking back
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-07-13&clock=09:40', w: 430, h: 739 });
+    const r = await page.evaluate(async (artCode) => {
+      const G = SSG, out = [], A = StudioArt, frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 20))));
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; G.toastT = null;
+      if (artCode) {   // all code: the stack steps keep their code plate and bars
+        if (SS.cookArtOn()) return ['cooking is in pictures with ?art=code'];
+        const c0 = SS.cookCodeDrawn || 0; SS.openCooking(G, 0); SS.cookStart(G); G.menu.step = 2; G.menu.game = 'stack'; await frame();
+        G.menu = null; return (SS.cookCodeDrawn || 0) > c0 ? [] : ['a stack step in code drew nothing'];
+      }
+      if (!SS.cookArtOn()) return ['cooking is not in pictures'];
+      const PAN = { nachos: 1, beef: 1, 'sloppy-joe-skillet': 1 }, code0 = SS.cookCodeDrawn || 0;
+      for (let i = 0; i < SS.DISHES.length; i++) {
+        const d = SS.DISHES[i], L = SS.cookStackIngrs(d); SS.openCooking(G, i); SS.cookStart(G); const m = G.menu; let placed = 0;
+        for (let k = 0; k < d.steps.length; k++) {
+          if (d.steps[k][1] !== 'stack') continue;
+          m.step = k; m.game = 'stack'; m.n = 0; m.done = false; m.swing = 0;
+          for (let j = 0; j < 3; j++) {
+            SS.cookStackPics = null; await frame(); const pics = SS.cookStackPics || [];
+            if (!pics.length) { out.push(d.name + ' step ' + (k + 1) + ': the stack step drew no pictures'); break; }
+            if (pics[0] !== (PAN[d.id] ? 'cast-iron-pan' : 'plate-clean')) out.push(d.name + ': stacks on ' + pics[0]);
+            const want = []; for (let q = 0; q <= placed; q++) want.push(L[q % L.length]);
+            if (pics.slice(1).join() !== want.join()) { out.push(d.name + ' step ' + (k + 1) + ' drop ' + (j + 1) + ': drew ' + pics.slice(1).join(' ') + ', not ' + want.join(' ')); break; }
+            if (pics.some(id => !A.avail(id, 'one'))) out.push(d.name + ': a stack picture that is not in');
+            SS.cookPointer(G, 'tap', {}); placed++;
+          }
+        }
+        G.menu = null;
+      }
+      if ((SS.cookCodeDrawn || 0) !== code0) out.push('a stack step drew in code while cooking was in pictures');
+      const want = { 'Grating the cheese': 'box-grater', 'Mixing the sauces': 'mixing-bowl-whisk', 'Stirring the ricotta': 'mixing-bowl-whisk', 'Mixing the cornbread': 'mixing-bowl-whisk', 'Making the sauce': 'saucepan', 'Warming the tortillas': 'saucepan', 'Making the rice': 'saucepan', 'Buttering the toast': 'toast', 'Cutting the onion': null, 'Mincing the garlic': null, 'Rolling the crust': null };
+      SS.DISHES.forEach(d => { if (d.k in want && SS.cookKeeganProp(d) !== want[d.k]) out.push(d.k + ': Keegan has ' + SS.cookKeeganProp(d) + ', not ' + want[d.k]); });
+      const miss = SS.cookArtMissing().filter(s => /box-grater|mixing-bowl|saucepan/.test(s)); if (miss.length) out.push('the props hold cooking back: ' + miss[0]);
+      // until a prop's picture is in, his line keeps the knife
+      const av = A.avail; A.avail = (id, v) => (/box-grater|mixing-bowl-whisk|saucepan/.test(id) ? false : av.call(A, id, v));
+      SS.DISHES.forEach(d => { const p = SS.cookKeeganProp(d); if (p && p !== 'toast') out.push(d.k + ': ' + p + ' without its picture'); });
+      A.avail = av;
+      return out;
+    }, ART_CODE);
+    report('minigames Job 7: every dish\'s stack steps draw only pictures (the plate or its pan, the ingredients dropped in order and carried across steps, the next one swinging); Keegan\'s prop follows his line, the knife until a prop is in', r.concat(errors)); await ctx.close();
+  }
+
   // ---------- 6v. Keegan's notes hidden around the home (spec 007, part C) ----------
   {
     const bad = [];

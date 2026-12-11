@@ -94,6 +94,11 @@
     return (INGR[d.id] || {})[pick];
   }
   SS.cookChopIngr = chopIngr;
+  // the stack steps' ingredients, in the order the dish lists them, carried across its stack steps (Job 7)
+  var PAN_DISH = { nachos: 1, beef: 1, 'sloppy-joe-skillet': 1 };
+  function stackIngrs(d) { var out = []; d.in.forEach(function (g) { var id = (INGR[d.id] || {})[g]; if (id) out.push(id); }); return out; }
+  function nextIngr(d, m) { var L = stackIngrs(d); return L[((m.stacked || []).length) % L.length]; }
+  SS.cookStackIngrs = stackIngrs;
 
   // the garden's pantry (spec 005): until it's built, nothing comes from the garden
   SS.pantryHas = SS.pantryHas || function () { return false; };
@@ -178,8 +183,30 @@
     R(x + 12, y - 8, w, 8, col); R(x + 12, y - 8, w, 2, 'rgba(255,255,255,.3)');
     for (var k = 0; k < cuts; k++) { R(x + 16 + w + k * 7, y - 6, 5, 6, col); R(x + 16 + w + k * 7, y - 6, 5, 1, 'rgba(255,255,255,.35)'); }
   }
-  function keeganBoard(x, y, t) { // Keegan's half: chopping on his own board
-    if (SS.cookArtOn()) { pic('cutting-board', x + 30, y + 8, 1); c.fillStyle = '#efe0f0'; c.beginPath(); c.ellipse(x + 20, y - 6, 8, 5, 0, Math.PI, 0); c.fill(); pic('chef-knife', x + 44, y - 4 + (t % 2 ? -3 : 0), 1); return; }
+  // Keegan's prop by his line (minigames prompt, Job 7): a grater, a bowl, a saucepan or toast, else the knife (cutting,
+  // chopping, mincing). Each new prop only once its picture is in; until then that line keeps the knife and board
+  function keeganProp(d) {
+    var k = (d && d.k || '').toLowerCase(), A = window.StudioArt, av = function (id) { return !!(A && A.avail && A.avail(id, 'one')); };
+    if (/grat/.test(k)) return av('box-grater') ? 'box-grater' : null;
+    if (/butter/.test(k)) return 'toast';
+    if (/mix|stir|whisk/.test(k)) return av('mixing-bowl-whisk') ? 'mixing-bowl-whisk' : null;
+    if (/warm|sauce|rice|melt/.test(k)) return av('saucepan') ? 'saucepan' : null;
+    return null;
+  }
+  SS.cookKeeganProp = keeganProp;
+  function keeganBoard(x, y, t, d) { // Keegan's half: his own board, and what his line has him doing
+    if (SS.cookArtOn()) {
+      var prop = keeganProp(d), bob = t % 2 ? -3 : 0;
+      pic('cutting-board', x + 30, y + 8, 1);
+      if (prop === 'box-grater') pic('box-grater', x + 30, y + 2 + bob, 1);   // centred on the board, in place of the knife
+      else if (prop === 'mixing-bowl-whisk' || prop === 'saucepan') pic(prop, x - 19, y + 8 + (t % 2 ? -1 : 0), 1);   // on the counter left of the board; the board stays empty
+      else {
+        if (prop === 'toast') pic('toast', x + 20, y + 2, 1);
+        else { c.fillStyle = '#efe0f0'; c.beginPath(); c.ellipse(x + 20, y - 6, 8, 5, 0, Math.PI, 0); c.fill(); }
+        pic('chef-knife', x + 44, y - 4 + bob, 1);
+      }
+      return;
+    }
     R(x, y, 62, 8, '#d9a46e'); R(x, y, 62, 2, '#eac08e'); R(x, y + 7, 62, 1, '#9c6a40');
     c.fillStyle = '#efe0f0'; c.beginPath(); c.ellipse(x + 18, y, 10, 6, 0, Math.PI, 0); c.fill();
     var kb = t % 2 ? -3 : 0; R(x + 44, y - 8 + kb, 14, 2, '#d6dde2'); R(x + 44, y - 8 + kb, 14, 1, '#f2f5f7'); R(x + 56, y - 9 + kb, 8, 4, '#3b2430');
@@ -231,7 +258,7 @@
   // ---------- the flow ----------
   SS.openCooking = function (G, dish) { G.bubble = null; G.meters = null; G.toastT = null; G.menu = { kind: 'cook', state: 'recipe', dish: dish === undefined ? (G.save.lastDish || 0) % D.length : dish }; };
   function startStep(m, i) { var st = D[m.dish].steps[i]; m.state = 'step'; m.step = i; m.game = st[1]; m.v = 0; m.n = 0; m.heat = false; m.angle = 0; m.swing = 0; m.done = false; m.score = m.score || []; }
-  SS.cookStart = function (G) { var m = G.menu; m.score = []; startStep(m, 0); };
+  SS.cookStart = function (G) { var m = G.menu; m.score = []; m.stacked = []; startStep(m, 0); };
   function finishStep(G, sc) {
     var m = G.menu; if (m.done) return; m.done = true; m.score[m.step] = Math.max(0, Math.min(1, sc)); m.word = sc > .8 ? 'JUST RIGHT' : sc > .5 ? 'NICE' : 'IT\'LL DO';
     m.wait = performance.now();
@@ -272,7 +299,7 @@
     else if (m.game === 'stack') drop(G);
   };
   function release(G) { var m = G.menu; m.heat = false; var v = m.v, sc = v >= .52 && v <= .74 ? 1 : 1 - Math.min(1, Math.abs(v - .63) * 2.2); finishStep(G, sc); }
-  function drop(G) { var m = G.menu, off = Math.abs(Math.sin(m.swing)), need = 3; m.n++; m.acc = (m.acc || 0) + (1 - off); if (m.n >= need) finishStep(G, m.acc / need); }
+  function drop(G) { var m = G.menu, off = Math.abs(Math.sin(m.swing)), need = 3; if (m.done) return; m.stacked = m.stacked || []; m.stacked.push({ id: nextIngr(D[m.dish], m), dx: Math.max(-12, Math.min(12, Math.round(Math.sin(m.swing) * 46 * .3))) }); m.n++; m.acc = (m.acc || 0) + (1 - off); if (m.n >= need) finishStep(G, m.acc / need); }
   SS.cookPointer = function (G, type, p) { // raw touches: hold on the pan, circles, swipes, taps (game.js passes them while cooking)
     var m = G.menu; if (!m || m.kind !== 'cook' || m.state !== 'step' || m.done) return;
     if (m.game === 'hold') { if (type === 'down' && p.y > G.H - 160 && p.y < G.H - 40) m.heat = true; if (type === 'up' && m.heat) release(G); }
@@ -304,7 +331,7 @@
     var d = D[m.dish], ids = ['dish-' + d.id, 'dish-' + D[(m.dish + 1) % D.length].id, 'dish-' + D[(m.dish + D.length - 1) % D.length].id];
     d.in.forEach(function (g) { var id = (INGR[d.id] || {})[g]; if (id) ids.push(id); });
     d.steps.forEach(function (st) { (STEP_ART[st[1]] || []).forEach(function (id) { ids.push(id); }); });
-    ids.push('cutting-board', 'chef-knife'); A.warm(ids);
+    ids.push('cutting-board', 'chef-knife', 'plate-clean', 'cast-iron-pan'); var kp = keeganProp(d); if (kp) ids.push(kp); A.warm(ids);
   }
   SS.cookWarm = warmDish;
   function recipe(G, W, H, t, m, d) {
@@ -366,13 +393,24 @@
     if (m.game === 'stir') { var sa = m.angle, spx = 84 + Math.cos(sa) * 22, spy = (SS.cookArtOn() ? ct - 32 + Math.sin(sa) * 11 : ct - 5 + Math.sin(sa) * 6); c.strokeStyle = '#e2b07e'; c.lineWidth = 3; c.beginPath(); c.moveTo(spx, spy); c.lineTo(spx + 10, spy - 26); c.stroke(); c.lineWidth = 1; R(4, 48, W - 8, 14, 'rgba(255,246,234,.92)'); var turns = Math.min(3, m.angle / (Math.PI * 2)); R(8, 52, (W - 16) * turns / 3, 6, P.rose); vt(Math.floor(turns) + ' of 3 times round', W / 2, 50, P.trayInk, 10, 'center'); }
     if (m.game === 'chop') { var cutX = boardItem(30, ct - 2, d, m.n, t, st), kx = cutX !== undefined ? cutX : 40 + (60 - m.n * 6) + 12, ky = ct - 22 - (t % 2 ? 4 : 0); R(kx, ky, 3, 18, '#d6dde2'); R(kx, ky - 6, 3, 7, '#3b2430'); R(4, 48, W - 8, 14, 'rgba(255,246,234,.92)'); vt(m.n + ' of 5 cuts', W / 2, 50, P.trayInk, 10, 'center'); }
     if (m.game === 'stack') {
-      var px0 = 84, py0 = ct - 6; c.fillStyle = '#d9dde2'; c.beginPath(); c.ellipse(px0, py0, 34, 8, 0, 0, 7); c.fill(); c.fillStyle = '#fffaf0'; c.beginPath(); c.ellipse(px0, py0 - 1, 30, 6, 0, 0, 7); c.fill();
-      for (var k = 0; k < m.n; k++) { R(px0 - 18 + k, py0 - 6 - k * 5, 36 - k * 2, 5, d.bits[k % d.bits.length]); R(px0 - 18 + k, py0 - 6 - k * 5, 36 - k * 2, 1, 'rgba(255,255,255,.35)'); }
-      if (!m.done) { var mx = px0 + Math.sin(m.swing) * 46; R(mx - 14, py0 - 40 - m.n * 5, 28, 5, d.bits[m.n % d.bits.length]); R(mx - 1, py0 - 30 - m.n * 5, 2, 18, 'rgba(255,255,255,.6)'); }
+      var px0 = 84, py0 = ct - 6;
+      if (SS.cookArtOn()) {   // in pictures (Job 7): the plate (or the pan), what's been dropped so far, and the next ingredient swinging
+        var inPan = PAN_DISH[d.id], pile = m.stacked || [], drawn = SS.cookStackPics = [];
+        var pp = function (id, x, y, s) { drawn.push(id); return pic(id, x, y, s); };
+        if (inPan) pp('cast-iron-pan', px0 + 10, py0 + 8, 2); else pp('plate-clean', px0, py0 + 14, 2);
+        var floorY = inPan ? py0 - 22 : py0 - 6;
+        pile.forEach(function (it, k) { pp(it.id, px0 + it.dx, floorY - k * 4, 1); });
+        if (!m.done) { var mx = px0 + Math.sin(m.swing) * 46; pp(nextIngr(d, m), mx, floorY - 34 - pile.length * 4, 1); }
+      } else {
+        SS.cookCodeDrawn = (SS.cookCodeDrawn || 0) + 1;
+        c.fillStyle = '#d9dde2'; c.beginPath(); c.ellipse(px0, py0, 34, 8, 0, 0, 7); c.fill(); c.fillStyle = '#fffaf0'; c.beginPath(); c.ellipse(px0, py0 - 1, 30, 6, 0, 0, 7); c.fill();
+        for (var k = 0; k < m.n; k++) { R(px0 - 18 + k, py0 - 6 - k * 5, 36 - k * 2, 5, d.bits[k % d.bits.length]); R(px0 - 18 + k, py0 - 6 - k * 5, 36 - k * 2, 1, 'rgba(255,255,255,.35)'); }
+        if (!m.done) { var mx2 = px0 + Math.sin(m.swing) * 46; R(mx2 - 14, py0 - 40 - m.n * 5, 28, 5, d.bits[m.n % d.bits.length]); R(mx2 - 1, py0 - 30 - m.n * 5, 2, 18, 'rgba(255,255,255,.6)'); }
+      }
       hit(0, 48, W, H - 48 - 26, function () { SS.cookPointer(G, 'tap', {}); });
     }
     if (m.game === 'hold') { R(8, 48, W - 16, 30, 'rgba(255,246,234,.92)'); R(8, 77, W - 16, 1, P.trayEdge); gauge(16, 52, W - 32, m.v); }
-    keeganBoard(162, ct - 2, t);
+    keeganBoard(162, ct - 2, t, d);
     if (m.step === 0) speech(108, ct - 122, d.k + '!', 166); else if (m.done) speech(108, ct - 122, m.word === 'JUST RIGHT' ? 'Perfect!' : 'Smells so good!', 166);
     stepHeader(W, st[0].toUpperCase(), m.step + 1, d.steps.length, m.done ? m.word : null);
     if (!m.done) SS.backChip(G, W - 50, 7, function () { m.state = 'recipe'; });   // what B did: back to the recipe (spec 014, part C; top right, as the step card fills the top left)

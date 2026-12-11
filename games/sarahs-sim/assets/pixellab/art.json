@@ -16731,6 +16731,57 @@
     "approved": "2026-12-06",
     "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
   },
+  "box-grater": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        18,
+        53
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-11",
+    "note": "Keegan's board prop (minigames/README.md; minigames prompt Dec 11, Job 7), picked by his line in cooking.js (keeganBoard). Anchor = bottom centre. An extra: cooking switches to pictures without it (SS.cookArtMissing). Placement (Keegan, Dec 11): centred on his board in place of the knife."
+  },
+  "mixing-bowl-whisk": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        23,
+        51
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-11",
+    "note": "Keegan's board prop (minigames/README.md; minigames prompt Dec 11, Job 7), picked by his line in cooking.js (keeganBoard). Anchor = bottom centre. An extra: cooking switches to pictures without it (SS.cookArtMissing). Placement (Keegan, Dec 11): on the counter left of his board, the board empty."
+  },
+  "saucepan": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        25,
+        44
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-11",
+    "note": "Keegan's board prop (minigames/README.md; minigames prompt Dec 11, Job 7), picked by his line in cooking.js (keeganBoard). Anchor = bottom centre. An extra: cooking switches to pictures without it (SS.cookArtMissing). Placement (Keegan, Dec 11): on the counter left of his board, the board empty."
+  },
   "toast": {
     "kind": "minigame",
     "views": [
