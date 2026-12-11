@@ -184,6 +184,7 @@
     return (ZSCALE[who] = { s: (mb[1] - mh[0] + 1) / (sb[1] - sh[0] + 1), map: A.anchor(b, 'map.front'), mapFeet: mb[1], feet: sb[1], hip: who === 'sarah' ? 29 : 33 });
   }
   SS.artZoomScale = zoomScale;
+  SS.artShrink = function (src, ax, ay, s) { return shrink(src, ax, ay, s); };   // a real person on the map (people.js)
   function shrink(src, ax, ay, s) {
     var W = src.width, H = src.height, d = src.getContext('2d').getImageData(0, 0, W, H).data;
     var axo = Math.ceil((ax + .5) * s), ayo = Math.ceil((ay + .5) * s), w = axo + Math.ceil((W - ax - .5) * s) + 1, h = ayo + Math.ceil((H - ay - .5) * s) + 1;

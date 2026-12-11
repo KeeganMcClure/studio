@@ -1580,9 +1580,15 @@ window.SS_PRIVATE = {
   // real friends and family who visit (spec 008, part D). Each row: id, name, rel (a few words on the knock card), look and
   // outfit in the Creator's shape (spec 003), pool (their chat lines), gift (the line when they bring one). PLACEHOLDER rows
   // only: dummy people with dummy lines. The real people, with their names and photos, are in Keegan's private files.
+  // what real people say at a party (party.js; party-guests prompt, Dec 11): a pool per holiday (the ids in party.js's DAYS:
+  // christmas, newyear, valentines, ...), plus any for every party and Invite over. A row's own party pool comes first, then
+  // its group's. PLACEHOLDER lines only.
+  party: { christmas: ['A placeholder Christmas party line.'], newyear: ['A placeholder New Year line.', 'Another placeholder New Year line.'], any: ['A placeholder party line for anyone.', 'Another placeholder party line.'] },
   people: [
     { id: 'friend', name: 'A friend', rel: 'A placeholder friend', look: { face: 'oval', eyes: 'round', eye: 2, nose: 'button', lips: 'smile', lip: 1, build: 'slim', skin: 3 },
       outfit: { hair: 'curls', shade: 3, top: { id: 'plain-tee', sw: 3 }, bottom: { id: 'straight-jeans', sw: 1 } }, pool: ['A placeholder line.', 'Another placeholder line.', 'A third placeholder line.'],
+      // optional: their own lines at a party (party-guests prompt, Dec 11); without it, the general party pool below
+      party: ['A placeholder party line.', 'Another placeholder party line.'],
       // optional art block (Job 6): the picture layers they draw from when every one has a picture; otherwise the look above
       // plays. body, skin, head, face (drawn for that head), hair (id, tint, hi), beard and beardTint, clothes (wardrobe ids
       // in the outfit's shape; glasses and hoops stay code extras). PLACEHOLDER: generic ids, nobody real
@@ -2142,6 +2148,7 @@ var SS = window.SS = window.SS || {};
     return (ZSCALE[who] = { s: (mb[1] - mh[0] + 1) / (sb[1] - sh[0] + 1), map: A.anchor(b, 'map.front'), mapFeet: mb[1], feet: sb[1], hip: who === 'sarah' ? 29 : 33 });
   }
   SS.artZoomScale = zoomScale;
+  SS.artShrink = function (src, ax, ay, s) { return shrink(src, ax, ay, s); };   // a real person on the map (people.js)
   function shrink(src, ax, ay, s) {
     var W = src.width, H = src.height, d = src.getContext('2d').getImageData(0, 0, W, H).data;
     var axo = Math.ceil((ax + .5) * s), ayo = Math.ceil((ay + .5) * s), w = axo + Math.ceil((W - ax - .5) * s) + 1, h = ayo + Math.ceil((H - ay - .5) * s) + 1;
@@ -6174,7 +6181,8 @@ var SS = window.SS = window.SS || {};
   var BYID = {}; CHORES.forEach(function (q) { BYID[q.id] = q; });
   SS.choreInSeason = function (ch) { return !ch.seasons || ch.seasons.indexOf(SS.gardenSeason()) >= 0; };
   function today() { return SS.now().toDateString(); }
-  SS.choreRating = function (pct) { return pct >= .98 ? 3 : pct >= .75 ? 2 : 1; };
+  // 0: under a third done, saved for later: no pay, no sparkles, still ready (party-guests-and-chore-pay prompt, Job 2)
+  SS.choreRating = function (pct) { return pct >= .98 ? 3 : pct >= .75 ? 2 : pct >= .34 ? 1 : 0; };
 
   // ---------- pictures (spec 012: the chores switch over whole; minigames/README.md, Chores) ----------
   // Each chore's own pieces. The set is on once every piece is listed and none failed (StudioArt.avail, no decoding needed),
@@ -6325,11 +6333,11 @@ var SS = window.SS = window.SS || {};
     var r = SS.choreRating(m.pct), life = G.mode === 'life' && !G.gig, paid = 0;
     SS.guideDid(G, 'chore');   // Try this next (guide.js)
     var S = G.save, day = S.choreDay || (S.choreDay = {});
-    if (life && day[m.id] !== today()) { paid = [0, 20, 30, 40][r]; day[m.id] = today(); S.coins = (S.coins || 0) + paid; }
+    if (life && r && day[m.id] !== today()) { paid = [0, 20, 30, 40][r]; day[m.id] = today(); S.coins = (S.coins || 0) + paid; }
     if (m.pct >= .9) { var last = S.choreDone || (S.choreDone = {}); last[m.id] = SS.now().getTime(); }
     if (m.id === 'water' && m.pct >= .9) SS.waterAll(G, true);   // the Water chore waters the whole yard
-    if (m.id === 'rake' && Math.random() < .7) m.catJump = performance.now();   // a cat may jump in the pile; the rating stays
-    m.end = { r: r, paid: paid, life: life, already: life && !paid };
+    if (m.id === 'rake' && r && Math.random() < .7) m.catJump = performance.now();   // a cat may jump in the pile; the rating stays
+    m.end = { r: r, paid: paid, life: life, already: life && r && !paid, later: !r };
     G.changed(true);
   }
   SS.choreDone = function (G) { var m = G.menu; if (m && m.kind === 'chore' && !m.end) finish(G, m); };
@@ -6579,9 +6587,16 @@ var SS = window.SS = window.SS || {};
   function doneCard(G, m, W, H, t, now) {
     var e = m.end;
     R(0, 0, W, H, 'rgba(34,23,31,.45)');
-    var w = 196, h = 150, x = (W - w) / 2, y = Math.max(40, (H - h) / 2 - 6);
+    var w = 196, h = e.later ? 84 : 150, x = (W - w) / 2, y = Math.max(40, (H - h) / 2 - 6);   // saved for later: a short card
     R(x + 3, y + 4, w, h, 'rgba(34,23,31,.4)'); R(x, y, w, h, C2.tray); R(x, y + h - 1, w, 1, C2.trayEdge); c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(x + 1, y + 1, w - 2, h - 2); c.lineWidth = 1;
-    R(x, y, w, 20, P.rose); R(x, y, w, 1, P.roseHi); txt(m.ch.end, x + w / 2, y + 7, '#fff', 8, 'center');
+    R(x, y, w, 20, P.rose); R(x, y, w, 1, P.roseHi); txt(e.later ? 'SAVED FOR LATER' : m.ch.end, x + w / 2, y + 7, '#fff', 8, 'center');
+    if (e.later) { // under a third done: nothing paid, nothing lost, nothing scolds (pillar 3); its sparkle stays on in the home
+      vt('Come back to it any time.', x + w / 2, y + 33, '#8e6670', 11, 'center');
+      SS.btn(x + 8, y + 60, 86, 'PLAY AGAIN', false, 16, 6); SS.btn(x + 102, y + 60, 86, 'BACK HOME', true, 16, 6);
+      SS.hit(G, x + 6, y + 58, 90, 20, function () { SS.choreAgain(G); });
+      SS.hit(G, x + 100, y + 58, 90, 20, function () { SS.choreBack(G); });
+      return;
+    }
     [0, 1, 2].forEach(function (k) { var b = k === 1 ? -3 : 0, pop = (t + k * 2) % 6 === 0 ? 1.1 : 1; sparkleIcon(x + 58 + k * 40, y + 42 + b, k < e.r, k < e.r ? pop : 1); });
     txt(['', 'A GOOD START', 'NICE WORK', 'TIDY JOB'][e.r], x + w / 2, y + 60, C2.trayInk, 7, 'center');
     vt(e.r === 3 ? m.ch.praise : e.r === 2 ? 'Nearly all of it' : 'Every bit helps', x + w / 2, y + 71, '#8e6670', 11, 'center');
@@ -7173,6 +7188,7 @@ var SS = window.SS = window.SS || {};
   SS.person = function (c, who, x, y, o) {
     o = o || {};
     if (SS.NEIGHBOR_INFO && SS.NEIGHBOR_INFO[who]) { SS.neighbor(c, who, x, y, o); return; }   // the neighbors (neighbors.js)
+    if (SS.VISITORS && SS.VISITORS[who] && SS.drawVisitorMap) { var vm = SS.drawVisitorMap(c, who, x, y, o); if (vm !== null) return vm; }   // a real person or one she made, at a party (people.js)
     if (!o.act || o.act.kind === 'eat') { var at = SS.artMapPerson(c, who, x, y, o); if (at !== null) return at; }   // PixelLab layers (spec 012), when every layer has a picture
     if (SS.artMapPose) { var pa = SS.artMapPose(c, who, x, y, o); if (pa !== null) return pa; }   // an action pose picture (B with recolor), when it has one
     if (SS.zseen) SS.zseen('code-person');
@@ -19224,6 +19240,49 @@ var SS = window.SS = window.SS || {};
   // a real person whose row has an art block (Job 6) draws as a picture figure when every layer has a picture (pixart.js)
   function figureFor(V, t) { var art = V.art || (V.made && SS.madeArt ? SS.madeArt(V.look, V.outfit) : null), pic = art && SS.artRowFigure && SS.artRowFigure(art, 0, V.look); if (pic) return pic; var H = (SS.HAIR_SHADES || [])[V.outfit && V.outfit.shade || 0] || SS.HAIR_SHADES[0]; return SS.figureRaw(V.look, V.outfit, H, 0, t || 0); }
   SS.visitorFigure = figureFor;
+  // ---------- a real person (or one she made) walking in the home: a party guest (party-guests prompt, Dec 11, Job 1) ----------
+  // Their own front-hall figure (the picture figure, or the code one while theirs isn't drawn), shrunk to the map's size by
+  // the same filter that shrinks Sarah and Keegan's Style stacks at zoom (spec 015 part B), at 1x, 2x or 3x. Seen from the
+  // front, or the back walking away; the walk splits the legs at the hip like the zoomed people. Nothing new is drawn.
+  var MAPFIG = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
+  function footOf(cv) {   // the lowest painted row, and the middle of what's painted in the rows just above it
+    var W = cv.width, H = cv.height, d = cv.getContext('2d').getImageData(0, 0, W, H).data, top = -1, bot = -1;
+    for (var i = 3; i < d.length; i += 4) if (d[i] > 128) { var y = Math.floor(i / 4 / W); if (top < 0) top = y; bot = y; }
+    if (bot < 0) return null;
+    var l = W, r = -1; for (var yy = Math.max(0, bot - 8); yy <= bot; yy++) for (var x = 0; x < W; x++) if (d[(yy * W + x) * 4 + 3] > 128) { if (x < l) l = x; if (x > r) r = x; }
+    return { ax: Math.round((l + r) / 2), ay: bot, top: top };
+  }
+  function mapFig(src, s, z, pose) {
+    var all = MAPFIG && MAPFIG.get(src); if (!all) { all = {}; if (MAPFIG) MAPFIG.set(src, all); }
+    var k = s + '|' + z, f = all[k];
+    if (!f) { var ft = footOf(src); if (!ft) return null; f = all[k] = SS.artShrink(src, ft.ax, ft.ay, s * z); f.top = f.ay - Math.round((ft.ay - ft.top) * s * z); }
+    if (pose !== 'walk1' && pose !== 'walk2') return f;
+    if (!f[pose]) { // the legs (the bottom quarter) step: one side lifted a row, the body bobs a row down
+      var cv = document.createElement('canvas'); cv.width = f.cv.width; cv.height = f.cv.height;
+      var c = cv.getContext('2d'), W = cv.width, H = cv.height, hip = f.ay - Math.round((f.ay - f.top) / 4), mid = f.ax;
+      c.drawImage(f.cv, 0, 0, W, hip, 0, z, W, hip);
+      c.drawImage(f.cv, 0, hip, mid, H - hip, 0, hip - (pose === 'walk1' ? z : 0), mid, H - hip);
+      c.drawImage(f.cv, mid, hip, W - mid, H - hip, mid, hip - (pose === 'walk2' ? z : 0), W - mid, H - hip);
+      f[pose] = cv;
+    }
+    return { cv: f[pose], ax: f.ax, ay: f.ay, top: f.top };
+  }
+  SS.drawVisitorMap = function (c, key, x, y, o) {
+    var V = SS.VISITORS[key]; if (!V || !V.look) return null;
+    o = o || {};
+    var art = V.art || (V.made && SS.madeArt ? SS.madeArt(V.look, V.outfit) : null), face = o.back ? 2 : 0;
+    var pic = art && SS.artRowFigure ? SS.artRowFigure(art, face, V.look) : null, src = pic, s;
+    // a picture figure: the scale from Sarah's Style picture to her map picture (0.284 once measured); the code figure is a
+    // little shorter in its canvas
+    if (pic) { var Z = SS.artZoomScale && SS.artZoomScale('sarah'); s = Z ? Z.s : .284; }
+    else { var H = (SS.HAIR_SHADES || [])[V.outfit && V.outfit.shade || 0] || SS.HAIR_SHADES[0]; src = SS.figureRaw(V.look, V.outfit, H, face, 0); s = .336; }
+    var z = SS.zoomZ ? SS.zoomZ() || 1 : 1, X = Math.round(x), Y = Math.round(y);
+    c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); c.ellipse(X, Y, 8, 3, 0, 0, 7); c.fill();
+    if (src.waiting) return (SS.lastTop = Y - 40);   // their picture is still decoding: a moment of nothing, never code
+    var f = mapFig(src, s, z, o.pose); if (!f) return (SS.lastTop = Y - 40);
+    SS.drawZoomPic(c, f.cv, z, [f.ax / z, f.ay / z], X, Y, o.flip);
+    return (SS.lastTop = Y - Math.round((f.ay - f.top) / z) + 2);
+  };
   function register(key, V) {
     SS.VISITORS[key] = V;
     if (SS.addGigWho) SS.addGigWho(key, { name: V.name, she: 'THEY', rel: V.rel });
@@ -19318,7 +19377,8 @@ var SS = window.SS = window.SS || {};
 //   The card: on a holiday day in Life, when she opens the game, a menu card over the dimmed home: the holiday in the header,
 //     bunting, a face box for each neighbor she has met, "THROW A PARTY?", then Invite everyone and Not this time. The cursor
 //     starts on Not this time, and B is Not this time too. Rows can be tapped. Once she's thrown one, it doesn't ask again that day.
-//   Invite everyone: the neighbors she has met (and friends and family, once spec 008 part D adds them to SS.PARTY_FRIENDS)
+//   Invite everyone: the neighbors she has met, and the friends, family and people she made whom she has let in (spec 008
+//     part D; party-guests prompt, Dec 11): at most 8 at once, kids counted, the most hearts first, a group always whole
 //     knock and come in through the front door one group at a time, over a few minutes. They walk in, mingle around the home,
 //     chat from a holiday line pool and react to her design. Each guest who arrives brings a small holiday piece, once per
 //     party day (saved). Parties never cost coins and can't go wrong (pillar 3). After a while everyone heads home.
@@ -19354,19 +19414,44 @@ var SS = window.SS = window.SS || {};
   function rec(G, day) { var S = G.save, all = S.party || (S.party = {}); return all[recKey(day)] || (all[recKey(day)] = { gave: [] }); }
 
   // ---------- who comes ----------
-  // friends and family (spec 008, part D) add themselves here when they're built: { key, people: [...], faces: [...], met(G) }
+  // anyone else can add themselves here: { key, people: [...], faces: [...], met(G) }
   SS.PARTY_FRIENDS = SS.PARTY_FRIENDS || [];
+  SS.PARTY_MAX = 8;   // guests at once, kids counted (Biscuit isn't): Claude default, Dec 8 bug round Job 7
   function metIn(save, key) { var v = save && (save.visit || {})[key]; return !!v && (v.step > 0 || v.pts > 0); }
+  // friends and family (spec 008 part D) and people she made: everyone she has let in at least once (a group once she has let
+  // in the group or one of its grown-ups), whose figure draws in pictures. A group comes whole, with its kids. From people.js,
+  // so the private build's rows join with no extra step (party-guests prompt, Dec 11, Job 1)
+  function friendGuests(G, saves) {
+    if (!SS.VISITORS || !SS.realPeople) return [];
+    var keys = SS.realPeople().map(function (p) { return 'rp-' + p.id; }).concat(SS.madeVisitors ? SS.madeVisitors(G) : []), out = [], taken = {};
+    keys.forEach(function (k) {
+      var V = SS.VISITORS[k]; if (!V || V.kid || V.inGroup) return;
+      if (!saves.some(function (s) { return metIn(s, k) || (V.group || []).some(function (m) { return metIn(s, m); }); }) || !SS.figureReady(k)) return;
+      var ppl = (V.group || [k]).slice();
+      if (V.group && SS.kidsFor) SS.kidsFor(k).forEach(function (kid) { if (!taken[kid] && SS.figureReady(kid)) { taken[kid] = true; ppl.push(kid); } });
+      out.push({ key: k, people: ppl, faces: ppl.slice(), friend: true });
+    });
+    return out;
+  }
+  // too many: the most hearts first, each group whole, up to SS.PARTY_MAX people; they come in the order they're listed
+  function capped(G, list) {
+    var left = SS.PARTY_MAX, keep = [];
+    list.map(function (g, i) { return { g: g, i: i, h: SS.friendHearts ? SS.friendHearts(G, g.key) : 0 }; })
+      .sort(function (a, b) { return b.h - a.h || a.i - b.i; })
+      .forEach(function (o) { var n = o.g.people.length; if (n <= left) { keep.push(o); left -= n; } });
+    return keep.sort(function (a, b) { return a.i - b.i; }).map(function (o) { return o.g; });
+  }
   SS.partyGuests = function (G) {
     var saves = [G.save]; if (G.mode === 'sandbox') saves.push(SS.modeSave('life'));
     // a neighbor waiting for their pictures isn't invited (spec 008 part D, Neighbors wait for their pictures)
     var out = Object.keys(SS.NEIGHBORS).filter(function (k) { return SS.figureReady(k) && saves.some(function (s) { return metIn(s, k); }); }).map(function (k) { var N = SS.NEIGHBORS[k]; return { key: k, people: N.people, dog: N.dog, faces: N.faces }; });
+    out = out.concat(friendGuests(G, saves));
     SS.PARTY_FRIENDS.forEach(function (f) { if (f.met(G)) out.push(f); });
     if (!out.length && G.mode === 'sandbox' && SS.figureReady('dot')) out.push({ key: 'dot', people: ['dot'], faces: ['dot'] });   // a Sandbox party is never empty, once Dot can come
-    return out;
+    return capped(G, out);
   };
-  function nameOf(who) { return (SS.NEIGHBOR_INFO[who] || {}).name || who.toUpperCase(); }
-  function groupName(g) { return g.people.map(function (w) { return cap(nameOf(w)); }).join(' and '); }
+  function nameOf(who) { var V = SS.VISITORS && SS.VISITORS[who]; return (SS.NEIGHBOR_INFO[who] || {}).name || (V && (V.short || V.name)) || who.toUpperCase(); }
+  function groupName(g) { var V = g.friend && SS.VISITORS[g.key]; if (V && V.group) return V.short || cap(V.name); return g.people.map(function (w) { return cap(nameOf(w)); }).join(' and '); }
 
   // ---------- the card (party-v1) ----------
   // Life: on a holiday day, when she opens the game (game.js, openMode), unless she's thrown one today or has met nobody yet
@@ -19478,6 +19563,15 @@ var SS = window.SS = window.SS || {};
     thanksgiving: ['Happy Thanksgiving!', 'I\'m so thankful for this street.', 'Something smells wonderful.'],
     any: ['Thanks for having us!', 'It\'s so cozy in here.', 'Your home looks amazing.', 'What a lovely party.']
   };
+  // a real person's lines are private (private.js): their row's own party pool, else their group's, else the general holiday
+  // pool (party: { <holiday>: [...], any: [...] }); with none, the lines above
+  function friendLines(who, hol) {
+    var V = SS.VISITORS && SS.VISITORS[who]; if (!V || !V.real) return null;
+    var pv = window.SS_PRIVATE || {}, rows = SS.realPeople ? SS.realPeople() : [], row = function (k) { return rows.filter(function (p) { return 'rp-' + p.id === k; })[0] || {}; };
+    var own = [who, V.inGroup].concat(V.groups || []).map(function (k) { return k && row(k).party; }).filter(function (q) { return q && q.length; })[0]; if (own) return own.slice();
+    var gen = pv.party || {}, pool = (gen[hol] || []).concat(gen.any || []);
+    return pool.length ? pool : null;
+  }
   var REACT = ['I love your {p}!', 'Where did you find that {p}?', 'That {p} is so you.', 'The {p} is perfect there.', 'Ooh, a {p}. Very nice.'];
   var MINE = { dot: 'Your plants look happy, dear.', marco: 'We\'re still unpacking boxes!', jules: 'The baby\'s kicking. It\'s the music!', theo: 'The light in here is nice to paint.', priya: 'Biscuit, no! Not the cats!' };
   function pickLine(G, a) {
@@ -19486,7 +19580,7 @@ var SS = window.SS = window.SS || {};
       var W = G.W, near = W.pieces.filter(function (p) { var d = W.def(p); if (p.dress || d.kind === 'wall' || d.tab === 'none' || W.floorOf(p) !== a.f) return false; var ft = W.foot(p.host ? W.hostOf(p) : p); return Math.abs((ft[0] + ft[2]) / 2 - a.x) < 3 && Math.abs((ft[1] + ft[3]) / 2 - a.y) < 3; });
       if (near.length) { var p = near[Math.floor(Math.random() * near.length)]; return REACT[Math.floor(Math.random() * REACT.length)].replace('{p}', SS.DEF[p.id].name.toLowerCase()); }
     }
-    pool = (LINES[Pt.hol] || []).concat(LINES.any); if (MINE[a.who]) pool.push(MINE[a.who]);
+    pool = friendLines(a.who, Pt.hol) || (LINES[Pt.hol] || []).concat(LINES.any); if (MINE[a.who]) pool.push(MINE[a.who]);
     var left = pool.filter(function (l) { return Pt.said.indexOf(l) < 0; }); if (!left.length) { Pt.said = []; left = pool.slice(); }   // no repeats until the pool runs out
     var l = left[Math.floor(Math.random() * left.length)]; Pt.said.push(l); return l;
   }

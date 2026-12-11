@@ -489,6 +489,7 @@
   SS.person = function (c, who, x, y, o) {
     o = o || {};
     if (SS.NEIGHBOR_INFO && SS.NEIGHBOR_INFO[who]) { SS.neighbor(c, who, x, y, o); return; }   // the neighbors (neighbors.js)
+    if (SS.VISITORS && SS.VISITORS[who] && SS.drawVisitorMap) { var vm = SS.drawVisitorMap(c, who, x, y, o); if (vm !== null) return vm; }   // a real person or one she made, at a party (people.js)
     if (!o.act || o.act.kind === 'eat') { var at = SS.artMapPerson(c, who, x, y, o); if (at !== null) return at; }   // PixelLab layers (spec 012), when every layer has a picture
     if (SS.artMapPose) { var pa = SS.artMapPose(c, who, x, y, o); if (pa !== null) return pa; }   // an action pose picture (B with recolor), when it has one
     if (SS.zseen) SS.zseen('code-person');
