@@ -50,17 +50,24 @@
 
   // ---------- offers: Find a gig at the desk ----------
   SS.findGigs = function (G, who) {   // who: only that visitor's gigs (an ordinary visit, spec 008)
-    var S = G.save; S.shown = S.shown || {}; var sh = S.shown.gigs || (S.shown.gigs = []);
+    // no ask twice in 7 days, at the desk or on a visit (repeats prompt Dec 11, Job 1): every offer's ask is kept with the
+    // time it was shown, and an ask shown in the last 7 days is skipped. When nothing else is left, the oldest shown comes back
+    var S = G.save; S.shown = S.shown || {}; var asks = S.shown.asks || (S.shown.asks = {}), now = SS.now().getTime(), WEEK = 7 * 864e5;
     var mine = POOL.map(function (g, i) { return i; }).filter(function (i) { return !who || POOL[i].who === who; });
-    var left = mine.filter(function (i) { return sh.indexOf(i) < 0; });
-    if (left.length < (who ? 1 : 3)) { sh.length = 0; left = mine.slice(); }
-    var picks = [], whos = {};
-    while (picks.length < 3 && left.length) { var k = left.splice(Math.floor(Math.random() * left.length), 1)[0]; if (whos[POOL[k].who]) continue; whos[POOL[k].who] = 1; picks.push(k); }
+    var fresh = mine.filter(function (i) { var t = asks[POOL[i].ask]; return !(t && now - t < WEEK); });
+    var old = mine.filter(function (i) { return fresh.indexOf(i) < 0; }).sort(function (a, b) { return asks[POOL[a].ask] - asks[POOL[b].ask]; });
+    var picks = [], whos = {}, said = {}, need = who ? 1 : 3;
+    function take(list, rnd) {
+      list = list.slice();
+      while (picks.length < need && list.length) { var k = list.splice(rnd ? Math.floor(Math.random() * list.length) : 0, 1)[0]; if (whos[POOL[k].who] || said[POOL[k].ask]) continue; whos[POOL[k].who] = 1; said[POOL[k].ask] = 1; picks.push(k); }
+    }
+    take(fresh, true); take(old, false);
+    picks.forEach(function (k) { asks[POOL[k].ask] = now; });
+    for (var a in asks) if (now - asks[a] > 30 * 864e5) delete asks[a];   // a month on, forgotten
     G.bubble = null; G.meters = null; G.toastT = null;
     G.menu = { kind: 'gig', offers: picks, cur: 0 };
   };
   SS.acceptGig = function (G, k) {
-    var S = G.save; (S.shown.gigs = S.shown.gigs || []).push(k);
     SS.startGig(G, POOL[k], k);
   };
   // any room gig: an ordinary one, or a visitor's story gig (spec 008, part B), with its own pay and size

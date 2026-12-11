@@ -19,11 +19,33 @@
 // friend's is day 8; the six new stories' days are in the private rows).
 (function () {
   var GENERAL_POOL = ['I was just passing by!', 'Your home looks amazing.', 'Is that a new plant?', 'I brought snacks. Obviously.', 'The cats remember me, I think.', 'I love what you did with the lamps.', 'It\'s so cozy in here.', 'I needed a little visit.'];
+  // the 18 general briefs (repeats prompt Dec 11, Job 1: the 3 from before plus 15 Claude drafts). Each person asks for 3 of
+  // them, chosen from their id alone, so the same person always asks for the same things, in the private build too
   var GENERAL_GIGS = [
     { ask: 'A cozy spot to read on weekends', where: 'Their living room corner', w: 4, d: 4, floor: 'planks', paper: 'cream', likes: ['seating', 'books', 'lights'] },
     { ask: 'A little guest corner for visitors', where: 'Their spare room', w: 4, d: 4, floor: 'planks', paper: 'sage', likes: ['bed', 'soft', 'plants'] },
-    { ask: 'A bright breakfast nook', where: 'By their kitchen window', w: 4, d: 3, floor: 'planks', paper: 'honey', likes: ['table', 'warm', 'plants'] }
+    { ask: 'A bright breakfast nook', where: 'By their kitchen window', w: 4, d: 3, floor: 'planks', paper: 'honey', likes: ['table', 'warm', 'plants'] },
+    { ask: 'A desk corner that makes work feel less like work', where: 'Their spare bedroom', w: 4, d: 4, floor: 'planks', paper: 'blue', likes: ['table', 'lights', 'plants'] },
+    { ask: 'A plant shelf corner that gets the morning sun', where: 'Their front window', w: 4, d: 3, floor: 'planks', paper: 'cream', likes: ['plants', 'art', 'warm'] },
+    { ask: 'Somewhere to watch movies all curled up', where: 'Their den', w: 5, d: 4, floor: 'planks', paper: 'lilac', likes: ['seating', 'soft', 'rug'] },
+    { ask: 'A little game night table for four', where: 'Their dining room', w: 5, d: 5, floor: 'planks', paper: 'honey', likes: ['table', 'seating', 'lights'] },
+    { ask: 'A nursery corner that\'s calm and soft', where: 'The baby\'s room', w: 4, d: 4, floor: 'planks', paper: 'rose', likes: ['soft', 'rug', 'cool'] },
+    { ask: 'A kid\'s reading nook with a fun rug', where: 'Their kid\'s room', w: 4, d: 4, floor: 'planks', paper: 'sage', likes: ['rug', 'books', 'soft'] },
+    { ask: 'An entryway that says welcome home', where: 'Just inside their front door', w: 3, d: 3, floor: 'check', paper: 'cream', likes: ['art', 'plants', 'lights'] },
+    { ask: 'A coffee bar corner for slow mornings', where: 'Their kitchen corner', w: 3, d: 3, floor: 'check', paper: 'honey', likes: ['table', 'warm', 'lights'] },
+    { ask: 'A crafting corner with room to spread out', where: 'Their sunroom', w: 5, d: 4, floor: 'planks', paper: 'cream', likes: ['table', 'art', 'lights'] },
+    { ask: 'A bedroom that feels like a hotel', where: 'Their bedroom', w: 5, d: 5, floor: 'planks', paper: 'blue', likes: ['bed', 'soft', 'cool'] },
+    { ask: 'A gallery wall and a bench to sit by it', where: 'Their hallway', w: 4, d: 3, floor: 'planks', paper: 'cream', likes: ['art', 'seating', 'warm'] },
+    { ask: 'A winter corner for hot cocoa nights', where: 'By their fireplace', w: 4, d: 4, floor: 'planks', paper: 'rose', likes: ['seating', 'soft', 'warm'] },
+    { ask: 'A tiny music corner with a comfy chair', where: 'A corner of their living room', w: 4, d: 3, floor: 'planks', paper: 'lilac', likes: ['seating', 'art', 'lights'] },
+    { ask: 'A pet corner their dog won\'t leave', where: 'Their living room', w: 4, d: 4, floor: 'planks', paper: 'honey', likes: ['rug', 'soft', 'plants'] },
+    { ask: 'A calm corner to stretch and breathe', where: 'Their bedroom window', w: 4, d: 4, floor: 'planks', paper: 'sage', likes: ['rug', 'plants', 'cool'] }
   ];
+  // their 3: the 18 fall into 6 sets of 3 with nothing in common ([n, n+6, n+12]); a stable hash of the id picks the set.
+  // Two people share a brief only when they share the whole set (1 in 6), and no two in a set ask for the same kind of room
+  function hashId(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function gigsFor(key) { var n = hashId(String(key)) % 6; return [n, n + 6, n + 12].map(function (i) { return GENERAL_GIGS[i]; }); }
+  SS.GENERAL_GIGS = GENERAL_GIGS; SS.gigsFor = gigsFor;
   SS.realPeople = function () { var pv = window.SS_PRIVATE || {}; return (pv.people || []).filter(function (p) { return p && p.id && p.name; }); };
   // a visitor drawn from a Creator look: their Style figure (style.js)
   // a real person whose row has an art block (Job 6) draws as a picture figure when every layer has a picture (pixart.js)
@@ -32,7 +54,7 @@
   function register(key, V) {
     SS.VISITORS[key] = V;
     if (SS.addGigWho) SS.addGigWho(key, { name: V.name, she: 'THEY', rel: V.rel });
-    if (!V.gigs) { V.gigs = true; GENERAL_GIGS.forEach(function (g) { var o = JSON.parse(JSON.stringify(g)); o.who = key; SS.GIGS.push(o); }); }
+    if (!V.gigs) { V.gigs = true; gigsFor(key).forEach(function (g) { var o = JSON.parse(JSON.stringify(g)); o.who = key; SS.GIGS.push(o); }); }
   }
   // a story row's four steps, with the set's two unlocks put in by the code (the pieces are public; the words are private)
   SS.SET_OWNER = SS.SET_OWNER || {};
