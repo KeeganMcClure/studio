@@ -2341,9 +2341,11 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       T += 2 * DAY; tick();
       if (SS.plantStage(pep) < 1 || pep.w !== 1) out.push('away for 2 days, it does not grow, or its water ran down: stage ' + SS.plantStage(pep) + ', water ' + pep.w);
       if (!moments().sprout) out.push('First sprout is not a moment');
-      // playing: about 20 minutes uses its water; it droops and stops growing; watering perks it up
+      // playing: about an hour uses its water (gentler, Job 2; was 20 minutes); it droops and stops growing; watering perks it up
+      for (let i = 0; i < 2400 && pep.w > 0; i++) { T += 1000; tick(); }
+      if (!(pep.w > .25)) out.push('40 minutes of play leaves it nearly dry (' + pep.w + ')');
       for (let i = 0; i < 1210 && pep.w > 0; i++) { T += 1000; tick(); }
-      if (pep.w > 0) out.push('20 minutes of play does not use up the water'); else if (SS.plantKey(pep).indexOf('d') < 0) out.push('a thirsty plant does not droop');
+      if (pep.w > 0) out.push('an hour of play does not use up the water'); else if (SS.plantKey(pep).indexOf('d') < 0) out.push('a thirsty plant does not droop');
       const g0 = pep.g; T += DAY; tick(); if (pep.g !== g0) out.push('a thirsty plant keeps growing');
       SS.waterPlant(G, pep); if (pep.w !== 1 || SS.plantKey(pep).indexOf('d') >= 0) out.push('watering does not perk it up');
       // never dies: weeks away, it's still there
