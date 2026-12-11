@@ -1,6 +1,6 @@
 # Spec 016: The Coming soon board
 
-Status: picks approved by Keegan, Dec 11, 2026 (Mountain time); mockup `coming-soon-v4` to approve · Written 2026-12-11 by the Game Designer · Game: Sarah's Sim · To do: Coming soon board
+Status: approved by Keegan, Dec 11, 2026 (Mountain time), with mockup `coming-soon-v4` · Written 2026-12-11 by the Game Designer · Game: Sarah's Sim · To do: Coming soon board
 
 ## In plain words
 
