@@ -1,6 +1,6 @@
 # Cooking and chore minigame pictures (PixelLab, Dec 6, 2026)
 
-Look approved by Keegan Dec 6 (look test v1). Every picture is `<id>.one.png` with an all-fixed part map and a recipe. None is in `art.json` yet: cooking and the chores each switch over whole when the Developer wires them (spec 012). Show each at a whole-number scale (1x on the recipe card, 2x on the plated card and in steps).
+Look approved by Keegan Dec 6 (look test v1). Every picture is `<id>.one.png` with an all-fixed part map and a recipe. Cooking and the chores are both in `art.json` and switched on (kind `minigame`); each switches over whole (spec 012): `SS.cookArtMissing` in cooking.js, `SS.choreArtMissing` in chores.js (the chores since Dec 11, 2026, Dev prompt Dec 10, chores). Show each at a whole-number scale (1x on the recipe card, 2x on the plated card and in steps).
 
 ## Cooking (cooking.js)
 - Plated dishes, one per recipe id: `dish-burritos`, `dish-spaghetti`, `dish-eggs`, `dish-beef` (in the pan), `dish-nachos` (in the pan), `dish-sandwiches`, `dish-subs`, `dish-ravioli`, `dish-tacos`. Replaces `dishArt`.
@@ -19,6 +19,7 @@ Look approved by Keegan Dec 6 (look test v1). Every picture is `<id>.one.png` wi
 ## Chores (chores.js)
 - Mow: `lawn-mower`. Weed: `weed`, `weed-pulled`. Water: `watering-can`. Rake: `garden-rake`, `leaf-orange`, `leaf-red`, `leaf-yellow`, `leaf-brown`, `leaf-pile`. Shovel: `snow-shovel`, `snow-pile`.
 - Dishes: `sink`, `plate-dirty`, `plate-clean`, `plate-stack`, `sponge`, `suds`. Vacuum: `vacuum`, `dust-bunny`. Laundry: `laundry-basket`, `shirt-flat`/`-folded`, `jeans-flat`/`-folded`, `towel-flat`/`-folded`, `sweater-flat`/`-folded`.
+- In `art.json` and switched on (Dec 11, 2026). The laundry chore's basket is listed as `chore-basket` (`chore-basket.one.png`, a copy of `laundry-basket.one.png` here), because the furniture's `laundry-basket` entry already has that file name in `furniture/`.
 - Yard ground, beds, plants, fences, rowhouses, room walls and floors come from the walls/yard and furniture threads. Snow on the ground, water drops, dust puffs and sparkles stay code.
 
 ## The ten dishes from Keegan's cookbook (Dec 6; bible, Cooking, More dishes)

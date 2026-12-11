@@ -2,6 +2,51 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 11, 2026: The chores in pictures, and no code flash when cooking or a chore opens (Dev prompt Dec 10, chores)
+
+From `handoffs/sarahs-sim-dev-prompt-2026-12-10-chores-in-pictures.md`. No new PixelLab gens. Tested in desktop Chromium at 430 × 932, 375 × 667 and 320 × 480; I haven't tested on a real iPhone (that's for Keegan's phone).
+
+### Job 1: the eight chores in pictures
+
+- **Listed:** the 28 chore pictures from Dec 6 are now in `art.json` as `minigame` pieces (bottom-centre anchors from their recipes, all-fixed part maps, approved Dec 6), so they switch on with cooking's.
+- **Switched over whole, like cooking:** `SS.choreArtMissing()` / `SS.choreArtOn()` in `chores.js`. The chores draw their pictures only when every piece is listed; if one is missing or fails, all eight stay code. `?art=code` keeps them code.
+- **What each chore shows now** (whole-number scales):
+  - **Mow:** the red mower picture (1x), facing the way she pushes it.
+  - **Weed:** each weed is its dandelion picture; a stubborn one still wobbles and keeps its pink dot; a pulled one flies off as the pulled weed with its roots. The beds stay code.
+  - **Water:** the watering can (1x), mirrored so it pours from the spout onto the plant; the drops stay code.
+  - **Rake:** each leaf is one of the four leaf pictures, keeping its color (1x); the pile is the leaf-pile picture, 1x, then 2x once more than half the leaves are in; the rake picture's tines sit where she sweeps. Louie's jump stays.
+  - **Shovel:** the snow shovel (1x), its blade where she clears; the two snow piles at the path's edges are the snow-pile picture, 1x, then 2x past half the path. The snow on the ground, the path and the door stay code.
+  - **Dishes:** the counter stays code; the sink picture (2x) sits in it behind the plate. The plate is the clean plate picture (2x) with the code grime over it, fading spot by spot as she scrubs. The sponge follows her finger while she scrubs, the suds pictures drift over the plate, and the rinsed stack grows a plate at a time (see Changes).
+  - **Vacuum:** the vacuum picture (1x); each dust spot is a dust bunny. The room stays code; Ralph walks off as before.
+  - **Laundry:** the basket picture with clothes in it (1x); each piece is its flat picture at 2x, then folded in half (the flat picture's top half flipped down over its bottom half, no stretching), then its folded picture at 2x; the stack on the right is the folded pictures at 1x. The code colors are gone. Louie still curls in the basket.
+- **Kept as they were:** every tap area, the touch controls, the progress bar, pay and replays, Done early, the cats' moments, the sparkle on the home, the Sandbox list and both seasons' chores. Tap areas follow the game's positions, not the pictures.
+- **Still code, on purpose:** the small icons in each chore's header and in the Sandbox Chores list (they are UI icons, not the pieces), the yard ground, beds, rooms, snow, drops, grime and sparkles.
+
+### Job 2: no code flash when cooking or a chore opens
+
+- Whether cooking or the chores are "in pictures" now means every piece is listed and none failed, not "already decoded". So a picture that's still decoding draws nothing for that moment, never the code drawing. Before, asking also started decoding every cooking picture at once; now asking decodes nothing (a new `StudioArt.listed()` in `engine/art.js`). A picture that fails to decode now also counts, so the whole set falls back to code.
+- **Decoding ahead:** the recipe card decodes its plated dish, the ones either side and the pan, board and knife; picking a dish decodes its ingredients. A chore decodes only its own pieces when it opens.
+
+### Checks
+
+- `chores (spec 005 D)` now also fails if a chore piece draws in code while the chores are in pictures, and, in the `--art=code` run, if they draw in pictures.
+- art-check: the cooking block also lists and draws every chore picture (all 29 drawn, none in code); new block 4j opens three recipes and all eight chores from a fresh lazy load and fails on any code frame, and checks a chore warms only its own pieces. The 10% size rule is for furniture against its code drawing, so it doesn't apply to minigame pictures; the on-disk block checks their files, part maps and anchors.
+- Passing lines:
+  - `ok   chores (spec 005 D): all eight played to the end with one thumb at 375 and 320, in pictures (code with ?art=code, never a mix), ...` (both art modes)
+  - `ok   cooking (spec 006 E): the nineteen dishes play to the end by buttons at 375 x 667 and 320 x 480, moments, serve, eating fills both, Sandbox` (both art modes)
+  - `ok   Christmas morning, cooking and the chores (Job 3; Dec 10 chores): ... cooking and the chores in pictures`
+  - `ok   no code flash when cooking or a chore opens (Dec 10 chores, Job 2): three recipes and all eight chores from a fresh lazy load, only their own pieces warmed`
+  - art-check: `all art checks passed`
+  - the whole of `node tools/check.js` (pictures on): `all checks passed` (86 blocks). With `--art=code` I ran the cooking and chores blocks, both pass; the engine change does nothing with `?art=code`.
+- `npm run check` itself wasn't used (it exits 216 in this container); I ran its steps with node: the shared-copy check, the sound check and the build pass.
+
+### Changes from the spec
+
+- **The laundry basket** is listed as `chore-basket`: the chore's basket picture is a copy of `minigames/laundry-basket.one.png` under its own name, because the furniture's `laundry-basket` entry already uses that file name (the small furniture basket), and the build takes the first folder that has a name. Nothing redrawn.
+- **The rinsed stack:** `plate-stack` is three plates in one picture, so it can't grow plate by plate as it is. The stack is built from it: one plate is the clean plate picture (1x); two or more are the stack picture's top plate, a rim band for each plate between, and its bottom rim.
+- **`plate-dirty`:** not used as the scrubbed plate's first frame (its own sauce marks would jump to the code grime on her first touch). Instead the dirty plates still waiting sit stacked at the left of the counter (1x), one fewer each time she rinses one.
+- **The optional extras** (dish soap, dish towel): skipped; the counter isn't empty with the sink and the plates.
+
 ## Dec 11, 2026: Glasses, boots and caps fitted in Style, a steady background when zooming, no more frozen game after one error, the wand toward the cat (Keegan's bugs); a solo sleep picture asked for
 
 - **Glasses:** on Keegan's picture head the glasses sat 4 px right and 2 px low at Style size, over his cheeks. On Sarah's they sat 3 px high, over her brows. They're still drawn in code, and are now moved onto each picture head's own eyes, front and side (sunglasses too). Hoops, the claw clip and shirt prints don't move.

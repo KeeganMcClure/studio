@@ -16885,6 +16885,499 @@
     "approved": "2026-12-06",
     "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
   },
+  "lawn-mower": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        27,
+        55
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Chore piece (minigames/README.md). Anchor = bottom centre. The chores switch to pictures whole, once every chore piece is on (chores.js, SS.choreArtMissing)."
+  },
+  "weed": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        15,
+        35
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Chore piece (minigames/README.md). Anchor = bottom centre. The chores switch to pictures whole, once every chore piece is on (chores.js, SS.choreArtMissing)."
+  },
+  "weed-pulled": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        13,
+        36
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Chore piece (minigames/README.md). Anchor = bottom centre. The chores switch to pictures whole, once every chore piece is on (chores.js, SS.choreArtMissing)."
+  },
+  "watering-can": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        25,
+        39
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Chore piece (minigames/README.md). Anchor = bottom centre. The chores switch to pictures whole, once every chore piece is on (chores.js, SS.choreArtMissing)."
+  },
+  "garden-rake": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        28,
+        54
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Chore piece (minigames/README.md). Anchor = bottom centre. The chores switch to pictures whole, once every chore piece is on (chores.js, SS.choreArtMissing)."
+  },
+  "leaf-orange": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        14,
+        31
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Chore piece (minigames/README.md). Anchor = bottom centre. The chores switch to pictures whole, once every chore piece is on (chores.js, SS.choreArtMissing)."
+  },
+  "leaf-red": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        14,
+        31
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Chore piece (minigames/README.md). Anchor = bottom centre. The chores switch to pictures whole, once every chore piece is on (chores.js, SS.choreArtMissing)."
+  },
+  "leaf-yellow": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        14,
+        31
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Chore piece (minigames/README.md). Anchor = bottom centre. The chores switch to pictures whole, once every chore piece is on (chores.js, SS.choreArtMissing)."
+  },
+  "leaf-brown": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        14,
+        28
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Chore piece (minigames/README.md). Anchor = bottom centre. The chores switch to pictures whole, once every chore piece is on (chores.js, SS.choreArtMissing)."
+  },
+  "leaf-pile": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        18,
+        33
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Chore piece (minigames/README.md). Anchor = bottom centre. The chores switch to pictures whole, once every chore piece is on (chores.js, SS.choreArtMissing)."
+  },
+  "snow-shovel": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        27,
+        54
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Chore piece (minigames/README.md). Anchor = bottom centre. The chores switch to pictures whole, once every chore piece is on (chores.js, SS.choreArtMissing)."
+  },
+  "snow-pile": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        18,
+        27
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Chore piece (minigames/README.md). Anchor = bottom centre. The chores switch to pictures whole, once every chore piece is on (chores.js, SS.choreArtMissing)."
+  },
+  "sink": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        29,
+        46
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Chore piece (minigames/README.md). Anchor = bottom centre. The chores switch to pictures whole, once every chore piece is on (chores.js, SS.choreArtMissing)."
+  },
+  "plate-dirty": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        16,
+        28
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Chore piece (minigames/README.md). Anchor = bottom centre. The chores switch to pictures whole, once every chore piece is on (chores.js, SS.choreArtMissing)."
+  },
+  "plate-clean": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        15,
+        31
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Chore piece (minigames/README.md). Anchor = bottom centre. The chores switch to pictures whole, once every chore piece is on (chores.js, SS.choreArtMissing)."
+  },
+  "plate-stack": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        21,
+        35
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Chore piece (minigames/README.md). Anchor = bottom centre. The chores switch to pictures whole, once every chore piece is on (chores.js, SS.choreArtMissing)."
+  },
+  "sponge": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        24,
+        37
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Chore piece (minigames/README.md). Anchor = bottom centre. The chores switch to pictures whole, once every chore piece is on (chores.js, SS.choreArtMissing)."
+  },
+  "suds": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        13,
+        26
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Chore piece (minigames/README.md). Anchor = bottom centre. The chores switch to pictures whole, once every chore piece is on (chores.js, SS.choreArtMissing)."
+  },
+  "vacuum": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        19,
+        58
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Chore piece (minigames/README.md). Anchor = bottom centre. The chores switch to pictures whole, once every chore piece is on (chores.js, SS.choreArtMissing)."
+  },
+  "dust-bunny": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        11,
+        17
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Chore piece (minigames/README.md). Anchor = bottom centre. The chores switch to pictures whole, once every chore piece is on (chores.js, SS.choreArtMissing)."
+  },
+  "shirt-flat": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        17,
+        30
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Chore piece (minigames/README.md). Anchor = bottom centre. The chores switch to pictures whole, once every chore piece is on (chores.js, SS.choreArtMissing)."
+  },
+  "shirt-folded": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        13,
+        26
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Chore piece (minigames/README.md). Anchor = bottom centre. The chores switch to pictures whole, once every chore piece is on (chores.js, SS.choreArtMissing)."
+  },
+  "jeans-flat": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        13,
+        32
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Chore piece (minigames/README.md). Anchor = bottom centre. The chores switch to pictures whole, once every chore piece is on (chores.js, SS.choreArtMissing)."
+  },
+  "jeans-folded": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        14,
+        28
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Chore piece (minigames/README.md). Anchor = bottom centre. The chores switch to pictures whole, once every chore piece is on (chores.js, SS.choreArtMissing)."
+  },
+  "towel-flat": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        16,
+        31
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Chore piece (minigames/README.md). Anchor = bottom centre. The chores switch to pictures whole, once every chore piece is on (chores.js, SS.choreArtMissing)."
+  },
+  "towel-folded": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        14,
+        28
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Chore piece (minigames/README.md). Anchor = bottom centre. The chores switch to pictures whole, once every chore piece is on (chores.js, SS.choreArtMissing)."
+  },
+  "sweater-flat": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        18,
+        31
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Chore piece (minigames/README.md). Anchor = bottom centre. The chores switch to pictures whole, once every chore piece is on (chores.js, SS.choreArtMissing)."
+  },
+  "sweater-folded": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        14,
+        28
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "Chore piece (minigames/README.md). Anchor = bottom centre. The chores switch to pictures whole, once every chore piece is on (chores.js, SS.choreArtMissing)."
+  },
+  "chore-basket": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        24,
+        42
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-06",
+    "note": "The laundry chore's basket: minigames/laundry-basket.one.png under its own file name, since the furniture's laundry-basket entry has that name (the 14 x 15 furniture picture). Anchor = bottom centre. The chores switch to pictures whole (chores.js, SS.choreArtMissing)."
+  },
   "magenta-slip-dress": {
     "kind": "cloth",
     "slot": "dress",
