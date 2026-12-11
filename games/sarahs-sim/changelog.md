@@ -17,7 +17,8 @@ What the Developer has built, newest first. The Designer reads this before every
   - the two piece names say **Gray crewneck sweatshirt** and **Gray sweat shorts**. Their ids `grey-crewneck` and `grey-sweat-shorts` stay, so saves and art keep working.
 - **Left:** nothing. No To do or Bugs line covers this.
 - **Checks:** a new block in `tools/check.js` searches the built page for every old line the prompt lists, and checks that no piece name says Grey. It also looks at the party card's lines at 320 × 480 and 430 × 932, with Bigger text off and on, and at the Creator's face row.
-CHECKS
+  - `ok   the every-word pass (Dec 11 prompt, words): none of the old words left in the build; the party card and the Creator's face row fit at 320 x 480 and 430 x 932, Bigger text off and on` (code and pictures)
+  - The full run passed: `all checks passed (art: code)`, `all checks passed`, `all art checks passed` (run on the Dev branch with the later Dec 11 prompts stacked on top; the PR's own Game checks run this one alone).
 
 ### Changes from the prompt
 
