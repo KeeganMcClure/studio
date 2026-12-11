@@ -1486,7 +1486,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       if (!G.menu || G.menu.day !== 'sarah-bday') out.push('her birthday does not ask for her party');
       SS.partyPick(G, 0);
       if (!G.W.pieces.some(p => p.id === 'birthday-cake')) out.push('the cake is not out on her birthday');
-      if (!G.toastT || !/CAKE/.test(G.toastT.text)) out.push('her party does not start with the cake');
+      if (!G.toastT || !/CAKE/.test(G.toastT.text)) out.push('her party does not start with the cake' + (G.toastT ? ' (showing: ' + G.toastT.text + ')' : ''));
       if (G.agents.some(a => a.guest)) out.push('a guest came before the cake');
       return out;
     });
@@ -1618,13 +1618,14 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     await page.evaluate(() => { SSG.confirm = null; SS.setClock(14, 0); SSG.openMode('sandbox'); SSG.toastT = null; });
     await page.waitForTimeout(200);
     // the turn button under the walls button: a quarter turn, the same spot in the middle and the same zoom
-    const before = await page.evaluate(() => { const G = SSG; G.cam.zoom = 2; const v = SS.I.tile(G.cam.x - SS.OFF[0], G.cam.y - SS.OFF[1], 0); return { k: SS.view.k, w: SS.vinv(v[0], v[1]), zoom: G.cam.zoom, btn: G.turnBtn }; });
+    // the middle: the middle of the space between the top bar and the tray, as she sees it (first-20-minutes Job 6)
+    const before = await page.evaluate(() => { const G = SSG; G.cam.zoom = 2; const m = G.tileAt({ x: G.W0 / 2, y: (22 + G.H - SS.TRAY_H[G.trayState()]) / 2 }); return { k: SS.view.k, w: [m[2], m[3]], zoom: G.cam.zoom, btn: G.turnBtn }; });
     await page.waitForTimeout(100);
     const btn = await page.evaluate(() => SSG.turnBtn);
     if (!btn) bad.push('there is no turn button');
     else {
       await tapAt(page, btn.x + btn.w / 2, btn.y + btn.h / 2);
-      const after = await page.evaluate(() => { const G = SSG; const v = SS.I.tile(G.cam.x - SS.OFF[0], G.cam.y - SS.OFF[1], 0); return { k: SS.view.k, w: SS.vinv(v[0], v[1]), zoom: G.cam.zoom, saved: G.save.view, anim: !!G.turnAnim }; });
+      const after = await page.evaluate(() => { const G = SSG; const m = G.tileAt({ x: G.W0 / 2, y: (22 + G.H - SS.TRAY_H[G.trayState()]) / 2 }); return { k: SS.view.k, w: [m[2], m[3]], zoom: G.cam.zoom, saved: G.save.view, anim: !!G.turnAnim }; });
       if (after.k !== (before.k + 1) % 4) bad.push('the turn button does not turn the home a quarter turn');
       if (Math.hypot(after.w[0] - before.w[0], after.w[1] - before.w[1]) > .6) bad.push('turning moves the spot in the middle of the screen');
       if (after.zoom !== before.zoom) bad.push('turning changes the zoom');

@@ -261,7 +261,31 @@
   SS.placeGift = function (G, near, k) {
     var W = G.W, spots = SS.giftSpots(G, near), s = G.people && G.people.sarah;
     if (s) for (var dx = -1; dx <= 1; dx++) for (var dy = -1; dy <= 1; dy++) if (dx || dy) spots.push({ f: s.f, x: Math.round(s.x) + dx, y: Math.round(s.y) + dy, d: 99 });
-    for (var i = 0; i < spots.length; i++) { var p = { id: 'christmas-gift', sw: 0, props: true, f: spots[i].f, x: spots[i].x, y: spots[i].y, r: 0 }; if (k) p.dress = k; if (W.check(p).ok) { W.add(p); return p; } }
+    // a spot counts only if there's a way to walk up beside it from the floor's main open space (its biggest walkable patch):
+    // a gift tucked behind another gift couldn't be opened
+    var main = {};
+    var reach = function (p) {
+      if (!W.walkable) return true;
+      var f = p.f || 0, n = W.lot;
+      if (!main[f]) {
+        var seen = {}, best = null;
+        for (var x0 = 0; x0 < n; x0++) for (var y0 = 0; y0 < n; y0++) {
+          if (seen[x0 + ',' + y0] || !W.walkable(f, x0, y0)) continue;
+          var part = {}, st = [[x0, y0]], size = 0; seen[x0 + ',' + y0] = 1; part[x0 + ',' + y0] = 1;
+          while (st.length) { var q = st.pop(); size++; [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (o) { var x = q[0] + o[0], y = q[1] + o[1], key = x + ',' + y; if (x < 0 || y < 0 || x >= n || y >= n || seen[key] || !W.walkable(f, x, y) || (W.wallBetween && W.wallBetween(f, q[0], q[1], x, y))) return; seen[key] = 1; part[key] = 1; st.push([x, y]); }); }
+          if (!best || size > best.size) best = { size: size, part: part };
+        }
+        main[f] = best ? best.part : {};
+      }
+      var use = W.useTiles ? W.useTiles(p) : [[1, 0], [-1, 0], [0, 1], [0, -1]].map(function (o) { return [p.x + o[0], p.y + o[1]]; });   // where she stands to open it
+      return use.some(function (q) { return main[f][q[0] + ',' + q[1]]; });
+    };
+    for (var i = 0; i < spots.length; i++) {
+      var p = { id: 'christmas-gift', sw: 0, props: true, f: spots[i].f, x: spots[i].x, y: spots[i].y, r: 0 }; if (k) p.dress = k;
+      if (!W.check(p).ok) continue;
+      // and it mustn't shut in a gift already there
+      W.add(p); main = {}; if (W.pieces.every(function (q) { return q.id !== 'christmas-gift' || (q.f || 0) !== (p.f || 0) || reach(q); })) return p; W.remove(p);
+    }
     return null;
   };
   // opening a gift: the one with Keegan's note shows it; each of the others is a free Christmas piece
