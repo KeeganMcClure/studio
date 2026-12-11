@@ -1227,7 +1227,8 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     if (await page.evaluate(() => SSG.menu.face) !== 1) bad.push('a swipe across the person does not spin them');
     // part F (Keegan's bug, Dec 1): what she puts on in Style is what she wears in the home, straight away and after a reload
     const mapSarah = () => page.evaluate(() => { const G = SSG, a = G.people.sarah; a.path = []; a.pose = 'stand'; a.bubble = null; a.bar = null; a.arms = null;
-      const c = document.createElement('canvas'); c.width = 40; c.height = 60; a.draw(c.getContext('2d'), [20, 56]); return c.toDataURL(); });
+      const c = document.createElement('canvas'); c.width = 40; c.height = 60;
+      const pn = performance.now; performance.now = () => 1000; try { a.draw(c.getContext('2d'), [20, 56]); } finally { performance.now = pn; } return c.toDataURL(); });   // at one fixed time: a blink or idle bob on one draw only made the two differ (CI, Dec 11)
     await page.evaluate(() => { const G = SSG; G.menu = null; G.openMode('sandbox'); G.menu = null; G.confirm = null; });
     const before = await mapSarah();
     await page.evaluate(() => { const G = SSG; SS.openStyle(G, 'sarah'); SS.wear(G, 'sarah', 'pink-slip-dress'); SS.setHair(G, 'sarah', 'pony'); SS.closeStyle ? SS.closeStyle(G) : (G.menu = null); G.menu = null; });
