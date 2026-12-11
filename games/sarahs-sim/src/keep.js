@@ -227,6 +227,9 @@
     var sx = src[0] + fr.x * kx, sy = src[1] + fr.y * ky, sw = fr.w * kx, sh = fr.h * ky, up = Math.max(2, Math.round(4 / G.cam.zoom));
     var out = document.createElement('canvas'); out.width = Math.round(sw * up); out.height = Math.round(sh * up);
     var oc = out.getContext('2d'); oc.imageSmoothingEnabled = false; oc.fillStyle = '#22171f'; oc.fillRect(0, 0, out.width, out.height);
+    // behind the home, the same sky, street and rowhouses as the viewfinder shows, cropped to the frame (minigames prompt Dec 11,
+    // Job 5: the photo showed the home on black)
+    if (SS.drawSky) { var sky = document.createElement('canvas'); sky.width = G.W0; sky.height = G.H; SS.drawSky(sky.getContext('2d'), G, G.W0, G.H); oc.drawImage(sky, fr.x, fr.y, fr.w, fr.h, 0, 0, out.width, out.height); }
     oc.drawImage(G.worldCanvas, sx, sy, sw, sh, 0, 0, out.width, out.height);
     var small = document.createElement('canvas'), k = Math.min(1, 140 / out.width); small.width = Math.round(out.width * k); small.height = Math.round(out.height * k);
     var sc = small.getContext('2d'); sc.imageSmoothingEnabled = false; sc.drawImage(out, 0, 0, small.width, small.height);

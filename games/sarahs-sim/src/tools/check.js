@@ -2861,6 +2861,27 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('minigames Job 4: winter snow on outdoor beds and planters, the yard lawn and soil the street\'s snow color morning, dusk and night, clear under a roof, resting plants under snow, gone in June', r.concat(errors)); await ctx.close();
   }
 
+  // ---------- minigames Job 5: the camera photo has the sky ----------
+  // the photo shows the sky, street and rowhouses behind the home, as the viewfinder does (it was black), and so does every
+  // Guide picture (G.renderShot); sampled at 11 AM, when the sky is light
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-12-26&clock=11:00', w: 430, h: 739 });
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 20))));
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; G.toastT = null;
+      const dark = (cv, rows) => { const d = cv.getContext('2d').getImageData(0, 0, cv.width, rows).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] < 150) n++; return n / (d.length / 4); };
+      SS.openCamera(G); await frame(); await frame(); SS.snap(G); const im = G.camera.shot.img;
+      const k = dark(im, Math.max(4, Math.round(im.height / 20))); if (k > .05) out.push(`the photo is ${Math.round(k * 100)}% dark along its top`);
+      G.camera = null; await frame();
+      for (const t of SS.GUIDE_TOPICS.filter(t => t.shot && !t.pic)) {
+        const cv = G.renderShot(t.shot); if (!cv) { out.push('no Guide picture for ' + t.name); continue; }
+        const g = dark(cv, 6); if (g > .05) out.push(`the Guide picture for ${t.name} is ${Math.round(g * 100)}% dark along its top`);
+      }
+      return out;
+    });
+    report('minigames Job 5: the camera photo and the Guide pictures show the sky and the neighborhood behind the home, not black', r.concat(errors)); await ctx.close();
+  }
+
   // ---------- 6v. Keegan's notes hidden around the home (spec 007, part C) ----------
   {
     const bad = [];
