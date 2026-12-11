@@ -69,7 +69,7 @@
       strip: 22, at: function (G, H) { return [110, (22 + H - SS.TRAY_H.closed) / 2]; },   // left of the view buttons
       can: function (G) { return G.mode === 'life' && !busy(G); }, go: function (G) { G.menu = null; } },
     { id: 'gigs', name: 'GIGS & CHORES', icon: 'gigs', label: 'CHORES', life: true,
-      steps: ['Tap the desk for FIND A GIG, or LET IN a visitor.', 'Design what they ask for, then tap HAND IN.', 'A sparkle marks a chore that\'s ready. Tap it, then DO IT.', 'Gigs and chores pay coins.'],
+      steps: ['Tap the desk for FIND A GIG. When someone knocks, tap LET IN.', 'Design what they ask for, then tap HAND IN.', 'A sparkle marks a chore that\'s ready. Tap it, then DO IT.', 'Gigs and chores pay coins.'],
       tip: 'SELL gives back every coin you paid for a piece.',
       shot: function (G) { homeShot(G); G.menu = { kind: 'chores', cur: 0 }; }, at: function (G, H) { return [120, H / 2]; },
       can: function (G) { return G.mode === 'life' && !busy(G) && !G.away; }, go: function (G) { G.menu = null; SS.findGigs(G); } },

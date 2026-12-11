@@ -167,7 +167,7 @@
     // Each one's parts are named as its picture names them (art.json), so a color painted in code paints the picture too.
     { id: 'pink-bralette', name: 'Pink bralette', tab: 'tops', slot: 'top', kind: 'tank', ours: true, price: 60, sw: rs('#f2aebf', '#f7f3ec', '#3b3236') },
     { id: 'black-tee', name: 'Black tee', tab: 'tops', slot: 'top', kind: 'tee', ours: true, price: 60, sw: rs('#3b3236', '#f7f3ec', '#a19aa0') },
-    { id: 'grey-crewneck', name: 'Grey crewneck sweatshirt', tab: 'tops', slot: 'top', kind: 'tee', sleeve: 'long', ours: true, price: 100, sw: rs('#a19aa0', '#34466e', '#efe4cf'),
+    { id: 'grey-crewneck', name: 'Gray crewneck sweatshirt', tab: 'tops', slot: 'top', kind: 'tee', sleeve: 'long', ours: true, price: 100, sw: rs('#a19aa0', '#34466e', '#efe4cf'),
       print: { front: ['NYC'], back: [], col: '#f7f3ec' } },
     { id: 'light-blue-sweatpants', name: 'Light blue wide-leg sweatpants', tab: 'bottoms', slot: 'bottom', kind: 'wide', parts: ['body'], ours: true, price: 80, sw: rs('#a8c4de', '#a19aa0', '#f3d2c4') },
     { id: 'light-denim-jacket', name: 'Light denim jacket', tab: 'tops', slot: 'coat', kind: 'jacket', len: 'hip', ours: true, price: 130, sw: [['#c9dcee', '#a8c4de', '#8aa9c6', '#6c8aa8']].concat(rs('#3b3236')) },
@@ -182,7 +182,7 @@
     { id: 'white-fisherman-sandals', name: 'White fisherman sandals', tab: 'shoes', slot: 'shoes', kind: 'sandals', parts: ['upper'], ours: true, price: 80, sw: rs('#f7f3ec', '#c9a27a', '#3b3236') },
     { id: 'blue-satin-shirt-dress', name: 'Blue satin shirt dress', tab: 'dresses', slot: 'dress', kind: 'mini', sleeve: 'short', crew: true, ours: true, price: 140, sw: rs('#6a89c0', '#3b3236', '#c8a6d8') },
     { id: 'black-sports-bra', name: 'Black sports bra', tab: 'tops', slot: 'top', kind: 'tank', ours: true, price: 60, sw: rs('#3b3236', '#a19aa0', '#e46f8b') },
-    { id: 'grey-sweat-shorts', name: 'Grey sweat shorts', tab: 'bottoms', slot: 'bottom', kind: 'shorts', parts: ['body', 'button'], ours: true, price: 60, sw: rs('#a19aa0', '#3b3236', '#c8a6d8') },
+    { id: 'grey-sweat-shorts', name: 'Gray sweat shorts', tab: 'bottoms', slot: 'bottom', kind: 'shorts', parts: ['body', 'button'], ours: true, price: 60, sw: rs('#a19aa0', '#3b3236', '#c8a6d8') },
     { id: 'cream-ribbed-tee', name: 'Cream ribbed tee', tab: 'tops', slot: 'top', kind: 'tee', ours: true, price: 60, sw: rs('#efe4cf', '#3b3236', '#9cc1b6') },
     { id: 'forest-green-sweater', name: 'Forest green sweater', tab: 'tops', slot: 'top', kind: 'sweater', ours: true, price: 110, sw: rs('#3c6a55', '#7e2f3e', '#efe4cf') },
     { id: 'yellow-raincoat', name: 'Yellow raincoat', tab: 'tops', slot: 'coat', kind: 'raincoat', parts: ['body', 'sleeves'], ours: true, price: 130, sw: rs('#f3d38a', '#e46f6a', '#7fa7a0') },
@@ -1536,7 +1536,7 @@
     if (pages > 1) { txt((m.page + 1) + '/' + pages, W - 52, y + 41, P.soft, 6, 'center'); hit(G, W - 84, y + 37, 32, 14, function () { if (m.page > 0) m.page--; }); hit(G, W - 52, y + 37, 24, 14, function () { if (m.page < pages - 1) m.page++; }); txt('‹', W - 72, y + 40, P.ink, 7); txt('›', W - 38, y + 40, P.ink, 7); }
     SS.searchButton(G, W - 27, y + 36);
     if (found && !list.length) SS.vt('Nothing matches. Try another word.', 8, y + 56, P.soft, 12);
-    else if (!list.length) { SS.vt(m.tab === 'holiday' ? 'Christmas clothes join with the rest of the wardrobe.' : 'More pieces come with the rest of the wardrobe.', 8, y + 56, P.soft, 12); }
+    else if (!list.length) { SS.vt(m.tab === 'holiday' ? 'Holiday clothes show up in their season.' : 'Nothing here yet.', 8, y + 56, P.soft, 12); }
     list.slice(m.page * 8, m.page * 8 + 8).forEach(function (it, j) {
       var colI = j % 4, row = Math.floor(j / 4);
       drawStyleCard(G, it, 5 + colI * 58, y + 50 + row * 30, m.page * 8 + j, o);

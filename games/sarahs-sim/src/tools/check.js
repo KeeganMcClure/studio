@@ -5598,6 +5598,41 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('chore pay (Dec 11 prompt, Job 2): Done at once pays 0, says SAVED FOR LATER and keeps the sparkle; a third done is 1 sparkle; done properly the same day pays 40', r.concat(errors)); await ctx.close();
   }
 
+  // ---------- 6bi. the every-word pass (Dec 11 Dev prompt, words) ----------
+  // none of the old words are left in the build; the party card and the Creator's face row fit at 320 x 480 and 430 x 932,
+  // with Bigger text off and on
+  {
+    const bad = [], html = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
+    ['for the Developer', 'CODE FACE', 'next build part', 'rest of the wardrobe', 'A PICKS', 'WITH THIS YET', 'neighbors are on their way', 'neighbors drop by', 'aren\\\'t home yet', 'Pick a home you’ve built']
+      .forEach(w => { if (html.includes(w)) bad.push('the build still says "' + w + '"'); });
+    for (const [w, h] of [[320, 480], [430, 932]]) for (const big of [false, true]) {
+      const { ctx, page, errors } = await fresh({ init: b => { localStorage.setItem('ss.gift', '1'); localStorage.setItem('ss.bigtext', b ? '1' : '0'); }, w, h, q: '?date=2026-12-31&clock=18:00' });
+      const r = await page.evaluate(async ([sz, big]) => {
+        const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 20))));
+        SS.setBigText(big); G.confirm = null; G.openMode('sandbox'); G.knock = null; G.menu = null; G.pop = null; G.toastT = null; G.toastQ.length = 0;
+        if (SS.CLOTHES.some(d => /Grey/.test(d.name))) out.push('a piece is still spelled Grey');
+        SS.openPartyCard(G); if (!G.menu || G.menu.kind !== 'party') return [sz + ': no Sandbox party card'];
+        await frame();
+        const k = big ? 1.12 : 1, cardW = 208;
+        // the two lines, at the size the card draws them (a step smaller with Bigger text when they'd run past it)
+        let ls = 13; const L2 = ['Everyone you\'ve met drops by over a', 'few minutes, each with a little gift.']; while (ls > 9 && Math.max(...L2.map(l => SS.vtw(l, ls))) > cardW - 12) ls--;
+        L2.forEach(l => { if (SS.vtw(l, ls) > cardW - 8) out.push(sz + (big ? ' big' : '') + ': "' + l + '" runs past the party card'); });
+        if (!big && ls !== 13) out.push(sz + ': the party card\'s lines are smaller than 13 with Bigger text off');
+        if (SS.tw('TAP ‹ › FOR ANOTHER HOLIDAY', 5) * k > cardW - 8) out.push(sz + (big ? ' big' : '') + ': the holiday hint runs past the party card');
+        G.menu = null; SS.openCreator(G); G.menu.tab = 'face';
+        for (const f of ['round', 'oval', 'heart', 'square', 'long', 'diamond', 'wide', 'soft']) { G.menu.p.look.face = f; if (SS.drawnFaces(G.menu.p.look).length) break; }
+        await frame();
+        if (SS.ART.any() && !SS.drawnFaces(G.menu.p.look).length) out.push(sz + (big ? ' big' : '') + ': no CUSTOM FACE row on the Creator\'s face tab');
+        G.hits.forEach(q => { if (!q.block && (q.x < -1 || q.x + q.w > G.W0 + 1)) out.push(sz + (big ? ' big' : '') + ': a Creator face tap area runs off screen'); });
+        if (SS.tw('CUSTOM FACE', 5) * k > 92) out.push(sz + (big ? ' big' : '') + ': CUSTOM FACE is too wide for its chip');
+        G.menu = null; SS.setBigText(false);
+        return out;
+      }, [w + 'x' + h, big]);
+      bad.push(...r, ...errors); await ctx.close();
+    }
+    report('the every-word pass (Dec 11 prompt, words): none of the old words left in the build; the party card and the Creator\'s face row fit at 320 x 480 and 430 x 932, Bigger text off and on', bad);
+  }
+
   // ---------- 7. test saves ----------
   {
     const dir = path.join(__dirname, '..', 'test-saves'), bad = [];
