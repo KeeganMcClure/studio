@@ -1467,6 +1467,7 @@
   },
   "louie-box": {
     "kind": "cat",
+    "zoom": true,
     "views": [
       "front"
     ],
@@ -1484,6 +1485,7 @@
   },
   "louie-curl": {
     "kind": "cat",
+    "zoom": true,
     "views": [
       "top"
     ],
@@ -1501,6 +1503,7 @@
   },
   "louie-eat": {
     "kind": "cat",
+    "zoom": true,
     "views": [
       "side"
     ],
@@ -1523,6 +1526,7 @@
   },
   "louie-flop": {
     "kind": "cat",
+    "zoom": true,
     "views": [
       "side"
     ],
@@ -1540,6 +1544,7 @@
   },
   "louie-lick": {
     "kind": "cat",
+    "zoom": true,
     "views": [
       "front"
     ],
@@ -1562,6 +1567,7 @@
   },
   "louie-loaf": {
     "kind": "cat",
+    "zoom": true,
     "views": [
       "side"
     ],
@@ -1579,6 +1585,7 @@
   },
   "louie-party-loaf": {
     "kind": "cat",
+    "zoom": true,
     "views": [
       "side"
     ],
@@ -1596,6 +1603,7 @@
   },
   "louie-party-sit": {
     "kind": "cat",
+    "zoom": true,
     "views": [
       "front"
     ],
@@ -1613,6 +1621,7 @@
   },
   "louie-party-sitside": {
     "kind": "cat",
+    "zoom": true,
     "views": [
       "side"
     ],
@@ -1630,6 +1639,7 @@
   },
   "louie-party-walk": {
     "kind": "cat",
+    "zoom": true,
     "views": [
       "side"
     ],
@@ -1652,6 +1662,7 @@
   },
   "louie-play": {
     "kind": "cat",
+    "zoom": true,
     "views": [
       "side"
     ],
@@ -1674,6 +1685,7 @@
   },
   "louie-santa-loaf": {
     "kind": "cat",
+    "zoom": true,
     "views": [
       "side"
     ],
@@ -1691,6 +1703,7 @@
   },
   "louie-santa-sit": {
     "kind": "cat",
+    "zoom": true,
     "views": [
       "front"
     ],
@@ -1708,6 +1721,7 @@
   },
   "louie-santa-sitside": {
     "kind": "cat",
+    "zoom": true,
     "views": [
       "side"
     ],
@@ -1725,6 +1739,7 @@
   },
   "louie-santa-walk": {
     "kind": "cat",
+    "zoom": true,
     "views": [
       "side"
     ],
@@ -1747,6 +1762,7 @@
   },
   "louie-sit": {
     "kind": "cat",
+    "zoom": true,
     "views": [
       "front"
     ],
@@ -1764,6 +1780,7 @@
   },
   "louie-sitside": {
     "kind": "cat",
+    "zoom": true,
     "views": [
       "side"
     ],
@@ -1781,6 +1798,7 @@
   },
   "louie-walk": {
     "kind": "cat",
+    "zoom": true,
     "views": [
       "side"
     ],
@@ -1803,6 +1821,7 @@
   },
   "ralph-bow-loaf": {
     "kind": "cat",
+    "zoom": true,
     "views": [
       "side"
     ],
@@ -1820,6 +1839,7 @@
   },
   "ralph-bow-sit": {
     "kind": "cat",
+    "zoom": true,
     "views": [
       "front"
     ],
@@ -1837,6 +1857,7 @@
   },
   "ralph-bow-sitside": {
     "kind": "cat",
+    "zoom": true,
     "views": [
       "side"
     ],
@@ -1854,6 +1875,7 @@
   },
   "ralph-bow-walk": {
     "kind": "cat",
+    "zoom": true,
     "views": [
       "side"
     ],
@@ -1876,6 +1898,7 @@
   },
   "ralph-box": {
     "kind": "cat",
+    "zoom": true,
     "views": [
       "front"
     ],
@@ -1893,6 +1916,7 @@
   },
   "ralph-curl": {
     "kind": "cat",
+    "zoom": true,
     "views": [
       "top"
     ],
@@ -1910,6 +1934,7 @@
   },
   "ralph-eat": {
     "kind": "cat",
+    "zoom": true,
     "views": [
       "side"
     ],
@@ -1932,6 +1957,7 @@
   },
   "ralph-flop": {
     "kind": "cat",
+    "zoom": true,
     "views": [
       "side"
     ],
@@ -1954,6 +1980,7 @@
   },
   "ralph-lick": {
     "kind": "cat",
+    "zoom": true,
     "views": [
       "front"
     ],
@@ -1976,6 +2003,7 @@
   },
   "ralph-loaf": {
     "kind": "cat",
+    "zoom": true,
     "views": [
       "side"
     ],
@@ -1993,6 +2021,7 @@
   },
   "ralph-party-loaf": {
     "kind": "cat",
+    "zoom": true,
     "views": [
       "side"
     ],
@@ -2010,6 +2039,7 @@
   },
   "ralph-party-sit": {
     "kind": "cat",
+    "zoom": true,
     "views": [
       "front"
     ],
@@ -2027,6 +2057,7 @@
   },
   "ralph-party-sitside": {
     "kind": "cat",
+    "zoom": true,
     "views": [
       "side"
     ],
@@ -2044,6 +2075,7 @@
   },
   "ralph-party-walk": {
     "kind": "cat",
+    "zoom": true,
     "views": [
       "side"
     ],
@@ -2066,6 +2098,7 @@
   },
   "ralph-play": {
     "kind": "cat",
+    "zoom": true,
     "views": [
       "side"
     ],
@@ -2083,6 +2116,7 @@
   },
   "ralph-santa-loaf": {
     "kind": "cat",
+    "zoom": true,
     "views": [
       "side"
     ],
@@ -2100,6 +2134,7 @@
   },
   "ralph-santa-sit": {
     "kind": "cat",
+    "zoom": true,
     "views": [
       "front"
     ],
@@ -2117,6 +2152,7 @@
   },
   "ralph-santa-sitside": {
     "kind": "cat",
+    "zoom": true,
     "views": [
       "side"
     ],
@@ -2134,6 +2170,7 @@
   },
   "ralph-santa-walk": {
     "kind": "cat",
+    "zoom": true,
     "views": [
       "side"
     ],
@@ -2156,6 +2193,7 @@
   },
   "ralph-sit": {
     "kind": "cat",
+    "zoom": true,
     "views": [
       "front"
     ],
@@ -2173,6 +2211,7 @@
   },
   "ralph-sitside": {
     "kind": "cat",
+    "zoom": true,
     "views": [
       "side"
     ],
@@ -2190,6 +2229,7 @@
   },
   "ralph-walk": {
     "kind": "cat",
+    "zoom": true,
     "views": [
       "side"
     ],
@@ -13915,7 +13955,8 @@
     "kind": "pose",
     "sizes": [
       "map",
-      "photo"
+      "photo",
+      "zoom"
     ],
     "bodies": [
       "sarah",
@@ -14029,7 +14070,8 @@
   "pose-sit-low": {
     "kind": "pose",
     "sizes": [
-      "map"
+      "map",
+      "zoom"
     ],
     "bodies": [
       "sarah",
@@ -14089,7 +14131,8 @@
   "pose-kneel": {
     "kind": "pose",
     "sizes": [
-      "map"
+      "map",
+      "zoom"
     ],
     "bodies": [
       "sarah",
@@ -14149,7 +14192,8 @@
   "pose-read": {
     "kind": "pose",
     "sizes": [
-      "map"
+      "map",
+      "zoom"
     ],
     "bodies": [
       "sarah",
@@ -14209,7 +14253,8 @@
   "pose-snack": {
     "kind": "pose",
     "sizes": [
-      "map"
+      "map",
+      "zoom"
     ],
     "bodies": [
       "sarah",
@@ -14269,7 +14314,8 @@
   "pose-paint": {
     "kind": "pose",
     "sizes": [
-      "map"
+      "map",
+      "zoom"
     ],
     "bodies": [
       "sarah",
@@ -14330,7 +14376,8 @@
     "kind": "pose",
     "sizes": [
       "map",
-      "photo"
+      "photo",
+      "zoom"
     ],
     "bodies": [
       "sarah",
@@ -14417,7 +14464,8 @@
     "kind": "pose",
     "sizes": [
       "map",
-      "photo"
+      "photo",
+      "zoom"
     ],
     "bodies": [
       "sarah",
@@ -14503,7 +14551,8 @@
   "pose-bowl": {
     "kind": "pose",
     "sizes": [
-      "map"
+      "map",
+      "zoom"
     ],
     "bodies": [
       "sarah",
@@ -14563,7 +14612,8 @@
   "pose-litter": {
     "kind": "pose",
     "sizes": [
-      "map"
+      "map",
+      "zoom"
     ],
     "bodies": [
       "sarah",
@@ -14623,7 +14673,8 @@
   "pose-type": {
     "kind": "pose",
     "sizes": [
-      "map"
+      "map",
+      "zoom"
     ],
     "bodies": [
       "sarah",
@@ -14684,7 +14735,8 @@
     "kind": "pose",
     "sizes": [
       "map",
-      "photo"
+      "photo",
+      "zoom"
     ],
     "bodies": [
       "sarah",
@@ -14760,7 +14812,8 @@
   "pose-sleep": {
     "kind": "pose",
     "sizes": [
-      "map"
+      "map",
+      "zoom"
     ],
     "bodies": [
       "sarah",
@@ -14807,7 +14860,8 @@
     "kind": "pose",
     "sizes": [
       "map",
-      "photo"
+      "photo",
+      "zoom"
     ],
     "views": [
       "side"
@@ -14878,7 +14932,8 @@
     "kind": "pose",
     "sizes": [
       "map",
-      "photo"
+      "photo",
+      "zoom"
     ],
     "views": [
       "side"
@@ -24491,6 +24546,7 @@
   },
   "louie-party-green-sitside": {
     "kind": "cat",
+    "zoom": true,
     "views": [
       "side"
     ],
@@ -24508,6 +24564,7 @@
   },
   "louie-party-green-loaf": {
     "kind": "cat",
+    "zoom": true,
     "views": [
       "side"
     ],
@@ -24525,6 +24582,7 @@
   },
   "ralph-party-pink-loaf": {
     "kind": "cat",
+    "zoom": true,
     "views": [
       "side"
     ],
@@ -24542,6 +24600,7 @@
   },
   "ralph-party-pink-sitside": {
     "kind": "cat",
+    "zoom": true,
     "views": [
       "side"
     ],
@@ -24559,6 +24618,7 @@
   },
   "louie-party-green-sit": {
     "kind": "cat",
+    "zoom": true,
     "views": [
       "front"
     ],
@@ -24576,6 +24636,7 @@
   },
   "ralph-party-pink-sit": {
     "kind": "cat",
+    "zoom": true,
     "views": [
       "front"
     ],
@@ -25838,7 +25899,8 @@
     "kind": "pose",
     "sizes": [
       "map",
-      "photo"
+      "photo",
+      "zoom"
     ],
     "bodies": [
       "sarah",
@@ -25938,7 +26000,8 @@
   "pose-bath": {
     "kind": "pose",
     "sizes": [
-      "map"
+      "map",
+      "zoom"
     ],
     "bodies": [
       "sarah",
@@ -25970,7 +26033,8 @@
     "kind": "pose",
     "sizes": [
       "map",
-      "photo"
+      "photo",
+      "zoom"
     ],
     "views": [
       "front"
@@ -26041,7 +26105,8 @@
     "kind": "pose",
     "sizes": [
       "map",
-      "photo"
+      "photo",
+      "zoom"
     ],
     "views": [
       "front"

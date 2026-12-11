@@ -491,6 +491,7 @@
     if (SS.NEIGHBOR_INFO && SS.NEIGHBOR_INFO[who]) { SS.neighbor(c, who, x, y, o); return; }   // the neighbors (neighbors.js)
     if (!o.act || o.act.kind === 'eat') { var at = SS.artMapPerson(c, who, x, y, o); if (at !== null) return at; }   // PixelLab layers (spec 012), when every layer has a picture
     if (SS.artMapPose) { var pa = SS.artMapPose(c, who, x, y, o); if (pa !== null) return pa; }   // an action pose picture (B with recolor), when it has one
+    if (SS.zseen) SS.zseen('code-person');
     if (o.act && o.act.kind !== 'eat' && SS.poseImg) { // an action pose (poses.js): kneel, or one of the hugging pair
       var pi = SS.poseImg(who, o.look, o.act);
       if (pi) {
@@ -675,6 +676,7 @@
     o = o || {};
     var pose = o.pose || 'sit', walk = pose === 'walk1' || pose === 'walk2';
     if (SS.artCat(c, who, pose, x, y, o)) return;   // a PixelLab cat pose (spec 012), or the code drawing below
+    if (SS.zseen) SS.zseen('code-cat');
     if (pose === 'box') { catBox(c, x, y, who, o); return; }   // in a box: the box's code version (the picture is box above)
     var img = catImg(who, walk || pose === 'flop' ? 'loaf' : pose, o.bow);   // flopped: the loaf in code
     var bob = walk && pose === 'walk2' ? 1 : 0;

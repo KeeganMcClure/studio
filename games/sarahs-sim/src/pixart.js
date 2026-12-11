@@ -123,6 +123,139 @@
   SS.ART = A;
   SS.artVersion = function () { return A.version; };
 
+  // ---------- sharp at zoom (spec 015) ----------
+  // SS.ZOOM is 2 or 3 while scene.js draws the room at the zoom's own resolution (part A), else 1. A zoom picture is drawn
+  // into the box (in world pixels) its map picture fills, so at 2x one picture pixel is one screen pixel, at 3x 1.5 of them.
+  // ?zoomart=off turns the whole spec off; ?smooth=off keeps the furniture's plain blocks at zoom (part E5); at 3x the
+  // filter is Scale3x (cleaner than MMPX then 1.5 in the Dec 11 side by side); ?smooth=mmpx3 uses MMPX then 1.5 (part E2)
+  var QS = typeof location !== 'undefined' ? location.search : '';
+  SS.ZOOM = 1;
+  SS.ZOOMART_ON = !/[?&]zoomart=off\b/.test(QS);
+  SS.SMOOTH_ON = !/[?&]smooth=off\b/.test(QS);
+  SS.SMOOTH_3X = !/[?&]smooth=mmpx3\b/.test(QS);
+  function zoomZ() { return SS.ZOOM > 1 ? SS.ZOOM : 0; }
+  SS.zoomZ = zoomZ;
+  // what drew how, per zoom (part F's check reads it): SS.ZSEEN['style@3'] counts people drawn from the Style stack at 3x, etc.
+  SS.ZSEEN = {};
+  function seen(k) { k += '@' + SS.ZOOM; SS.ZSEEN[k] = (SS.ZSEEN[k] || 0) + 1; }
+  SS.zseen = seen;
+  // pic is k times the map picture's size; an is the map anchor; X, Y whole world pixels; flipped like A.draw
+  function drawZoomPic(c, pic, k, an, X, Y, flip) {
+    var w = pic.width / k, h = pic.height / k; c.imageSmoothingEnabled = false;
+    if (flip) { c.save(); c.translate(X + an[0] + 1, Y - an[1]); c.scale(-1, 1); c.drawImage(pic, 0, 0, w, h); c.restore(); }
+    else c.drawImage(pic, X - an[0], Y - an[1], w, h);
+  }
+  SS.drawZoomPic = drawZoomPic;
+  // the smoothing filter for a picture at zoom (part E): a function giving the filtered copy (twice the size; three times at
+  // 3x with Scale3x), or null when there's no zoom or it's off. Filtered after recolor, turn and pattern: the copy is kept per
+  // finished canvas (key: anything that redraws that canvas in place)
+  SS.smoothHi = function () {
+    if (!zoomZ() || !SS.SMOOTH_ON || !window.StudioSmooth) return null;
+    var kind = SS.SMOOTH_3X && SS.ZOOM === 3 ? 'scale3x' : 'mmpx';
+    return function (cv, key) { seen('smooth'); return StudioSmooth.cached(cv, kind, key); };
+  };
+  // a picture drawn at its anchor (A.draw), smoothed at zoom: the stairs
+  SS.artDrawSmooth = function (c, id, view, x, y, opts) {
+    var hi = SS.smoothHi(), cv = hi && A.paint(id, view, opts && opts.colors, opts);
+    if (!cv) return A.draw(c, id, view, x, y, opts);
+    drawZoomPic(c, hi(cv), SS.smoothScale(), A.anchor(id, view), Math.round(x), Math.round(y), opts && opts.flip); return true;
+  };
+  SS.smoothScale = function () { return SS.SMOOTH_3X && SS.ZOOM === 3 ? 3 : 2; };
+
+  // people standing and walking at zoom (part B): the Style stack shrunk to the map figure's height x the zoom, with a box
+  // filter on premultiplied color, alpha over .5 kept, colors snapped to the stack's own (up to 32), as the map pictures were
+  // shrunk (README, people/). The scale matches the head's top to the feet: the map head picture's top row over the anchor,
+  // against the Style head's. Kept per Style stack (a new look makes a new stack) and zoom. Returns { cv, ax, ay, z } (the
+  // anchor in the canvas's own pixels) or null while the Style pictures decode (the map picture stands in)
+  var ZSTACK = typeof WeakMap !== 'undefined' ? new WeakMap() : null, ZSCALE = {};
+  function rows(id, v) {   // the first and last rows with paint in a picture
+    var im = A.paint(id, v, {}); if (!im) return null;
+    var d = im.getContext('2d').getImageData(0, 0, im.width, im.height).data, top = -1, bot = -1;
+    for (var i = 3; i < d.length; i += 4) if (d[i] > 128) { var y = Math.floor(i / 4 / im.width); if (top < 0) top = y; bot = y; }
+    return top < 0 ? null : [top, bot];
+  }
+  function zoomScale(who) {
+    if (ZSCALE[who]) return ZSCALE[who];
+    var h = 'head-' + who, b = 'body-' + who;
+    if (!A.has(h, 'map.front') || !A.has(h, 'style.front') || !A.has(b, 'map.front') || !A.has(b, 'style.front')) return null;
+    var mh = rows(h, 'map.front'), sh = rows(h, 'style.front'), mb = rows(b, 'map.front'), sb = rows(b, 'style.front');
+    if (!mh || !sh || !mb || !sb) return null;
+    // feet: the body's last row. The map stack's anchor (A.anchor) is where its feet stand
+    return (ZSCALE[who] = { s: (mb[1] - mh[0] + 1) / (sb[1] - sh[0] + 1), map: A.anchor(b, 'map.front'), mapFeet: mb[1], feet: sb[1], hip: who === 'sarah' ? 29 : 33 });
+  }
+  SS.artZoomScale = zoomScale;
+  function shrink(src, ax, ay, s) {
+    var W = src.width, H = src.height, d = src.getContext('2d').getImageData(0, 0, W, H).data;
+    var axo = Math.ceil((ax + .5) * s), ayo = Math.ceil((ay + .5) * s), w = axo + Math.ceil((W - ax - .5) * s) + 1, h = ayo + Math.ceil((H - ay - .5) * s) + 1;
+    // the stack's own colors, the most used first (up to 32)
+    var count = {};
+    for (var i = 0; i < d.length; i += 4) if (d[i + 3] > 127) { var k = (d[i] << 16) | (d[i + 1] << 8) | d[i + 2]; count[k] = (count[k] || 0) + 1; }
+    var pal = Object.keys(count).sort(function (a, b) { return count[b] - count[a]; }).slice(0, 32).map(function (k) { k = +k; return [k >> 16 & 255, k >> 8 & 255, k & 255]; });
+    var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    var c = cv.getContext('2d'), out = c.createImageData(w, h), o = out.data, inv = 1 / s;
+    for (var y = 0; y < h; y++) {
+      var y0 = ay + .5 + (y - ayo - .5) * inv, y1 = y0 + inv;
+      for (var x = 0; x < w; x++) {
+        var x0 = ax + .5 + (x - axo - .5) * inv, x1 = x0 + inv, r = 0, g = 0, b = 0, a = 0;
+        for (var sy = Math.max(0, Math.floor(y0)); sy < Math.min(H, Math.ceil(y1)); sy++) {
+          var wy = Math.min(y1, sy + 1) - Math.max(y0, sy);
+          for (var sx = Math.max(0, Math.floor(x0)); sx < Math.min(W, Math.ceil(x1)); sx++) {
+            var q = (sy * W + sx) * 4, al = d[q + 3]; if (!al) continue;
+            var wt = (Math.min(x1, sx + 1) - Math.max(x0, sx)) * wy * al; r += d[q] * wt; g += d[q + 1] * wt; b += d[q + 2] * wt; a += wt;
+          }
+        }
+        if (a / (255 * inv * inv) <= .5) continue;
+        var cr = r / a, cg = g / a, cb = b / a, best = null, bd = 1e9;
+        for (var p = 0; p < pal.length; p++) { var e = pal[p], dd = (e[0] - cr) * (e[0] - cr) + (e[1] - cg) * (e[1] - cg) + (e[2] - cb) * (e[2] - cb); if (dd < bd) { bd = dd; best = e; } }
+        var t = (y * w + x) * 4; o[t] = best[0]; o[t + 1] = best[1]; o[t + 2] = best[2]; o[t + 3] = 255;
+      }
+    }
+    c.putImageData(out, 0, 0);
+    return { cv: cv, ax: axo, ay: ayo };
+  }
+  // the walk steps (part B4): the map's split scaled by the zoom, the body above the hip row down z pixels, one leg half up z
+  function zoomWalk(f, pose, z, hipRow) {
+    var cv = document.createElement('canvas'); cv.width = f.cv.width; cv.height = f.cv.height;
+    var c = cv.getContext('2d'), W = cv.width, H = cv.height, hip = hipRow, mid = f.ax;
+    c.drawImage(f.cv, 0, 0, W, hip, 0, z, W, hip);
+    c.drawImage(f.cv, 0, hip, mid, H - hip, 0, hip - (pose === 'walk1' ? z : 0), mid, H - hip);
+    c.drawImage(f.cv, mid, hip, W - mid, H - hip, mid, hip - (pose === 'walk2' ? z : 0), W - mid, H - hip);
+    return cv;
+  }
+  // a blink (part B5): the eye pixels near the map face's eye points, scaled onto the shrunk figure, closed to skin
+  function zoomBlink(who, f, z, back) {
+    if (back || !A.has('head-' + who, 'map.front')) return null;
+    var Z = zoomScale(who), L = SS.lookOf(SS.G, who), skin = (L && L.skin || [])[1] || '#f2c3a6', sk = A.rgb(skin), sl = sk[0] * .299 + sk[1] * .587 + sk[2] * .114;
+    var eyes = SS.artMapFace(who, 'map.front').eyes, W = f.cv.width, H = f.cv.height, d = f.cv.getContext('2d').getImageData(0, 0, W, H).data, px = [];
+    eyes.forEach(function (e) {
+      var cx = f.ax + (e[0] - Z.map[0]) * z + (z - 1) / 2, cy = f.ay + (e[1] - Z.map[1]) * z + (z - 1) / 2;
+      for (var y = Math.round(cy - z); y <= Math.round(cy + z); y++) for (var x = Math.round(cx - z); x <= Math.round(cx + z); x++) {
+        if (x < 0 || y < 0 || x >= W || y >= H) continue; var q = (y * W + x) * 4;
+        if (d[q + 3] && d[q] * .299 + d[q + 1] * .587 + d[q + 2] * .114 < sl * .6) px.push([x, y]);
+      }
+    });
+    if (!px.length) return null;
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H; var c = cv.getContext('2d'); c.drawImage(f.cv, 0, 0);
+    c.fillStyle = skin; px.forEach(function (p) { c.fillRect(p[0], p[1], 1, 1); });
+    return cv;
+  }
+  function zoomPerson(who, outfit, noHat, base, pose, z, blink) {
+    var Z = zoomScale(who); if (!Z) return null;
+    var G = SS.G, st = SS.artPersonStack(who, outfit, SS.lookOf(G, who), SS.hairColors(G, who), 'style', base, noHat);
+    if (!st || st.waiting) return null;
+    var all = ZSTACK && ZSTACK.get(st.cv); if (!all) { all = {}; if (ZSTACK) ZSTACK.set(st.cv, all); }
+    // shrunk about the Style feet row, which then stands where the map's feet do (the map anchor's row, less any gap)
+    var f = all[z]; if (!f) { f = all[z] = shrink(st.cv, st.ax, Z.feet, Z.s * z); f.ay += (Z.map[1] - Z.mapFeet) * z; }
+    var hipRow = f.ay - (Z.map[1] - Z.hip) * z, key = pose + (blink ? 'b' : '');
+    if (!f[key]) {
+      var cv = pose === 'walk1' || pose === 'walk2' ? zoomWalk(f, pose, z, hipRow) : f.cv;
+      if (blink) { var b = zoomBlink(who, { cv: cv, ax: f.ax, ay: f.ay }, z, base === 'back'); if (b) cv = b; }
+      f[key] = cv;
+    }
+    return { cv: f[key], ax: f.ax, ay: f.ay, z: z };
+  }
+  SS.artZoomPerson = zoomPerson;
+
   // ---------- turns (spec 012, part E) ----------
   // front is turn 0 and back is turn 2. The other two are flips, matched to the code's own turns: in the code, turn 3 is the
   // front seen from the other side and turn 1 the back (checked by drawing every piece both ways), so turn 3 is front flipped
@@ -496,11 +629,12 @@
   var PAT = {};
   SS.artTile = function (c, kind, col, a, b, d, alpha, at) {
     var e = A.entry(kind), img = A.paint(kind, 'one', surfaceColors(e, col)); if (!img) return false;
-    var n = e.texelsPerTile || 0;
+    var n = e.texelsPerTile || 0, hi = SS.smoothHi();
+    if (hi) { img = hi(img); n *= SS.smoothScale(); }   // at 2x and 3x zoom: the smoothed tile, twice the texels (spec 015 part E4)
     c.save(); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.lineTo(b[0] + d[0] - a[0], b[1] + d[1] - a[1]); c.lineTo(d[0], d[1]); c.closePath();
     c.imageSmoothingEnabled = false; if (alpha !== undefined) c.globalAlpha = alpha;
     if (n && at) {
-      var pk = kind + '|' + (col || ''), pat = PAT[pk] && PAT[pk].img === img ? PAT[pk].pat : null;
+      var pk = kind + '|' + (col || '') + (hi ? '|hi' : ''), pat = PAT[pk] && PAT[pk].img === img ? PAT[pk].pat : null;
       if (!pat) { pat = c.createPattern(img, 'repeat'); PAT[pk] = { img: img, pat: pat }; }
       var ux = (b[0] - a[0]) / n, uy = (b[1] - a[1]) / n, vx = (d[0] - a[0]) / n, vy = (d[1] - a[1]) / n, ox = at[0] * n, oy = at[1] * n;
       pat.setTransform(new DOMMatrix([ux, uy, vx, vy, a[0] - ux * ox - vx * oy, a[1] - uy * ox - vy * oy]));
@@ -521,7 +655,7 @@
   SS.artOnWall = function (c, id, axis, fa, colors, at) {
     if (!A.has(id, 'front')) return false;
     var u = at ? at[0] : 0, h = at ? at[1] : 0, o = fa(u, h), o1 = fa(u + 1, h);
-    A.drawOnFace(c, id, 'front', o[0], o[1], [o1[0] - o[0], o1[1] - o[1]], { colors: colors || {} }); return true;
+    A.drawOnFace(c, id, 'front', o[0], o[1], [o1[0] - o[0], o1[1] - o[1]], { colors: colors || {}, hi: SS.smoothHi() }); return true;
   };
   SS.artDoor = function (c, s, fa, col) { var D = s.door || {}, id = 'door-' + (D.style || 'wood'); return SS.artOnWall(c, id, s.axis, fa, { col: col }, [.18, 0]); };
   SS.artWindowId = function (s) { return 'window-' + ((s.win && s.win.style) || 'sash'); };
@@ -959,6 +1093,10 @@
     var st = SS.artPersonStack(who, ow, SS.lookOf(G, who), SS.hairColors(G, who), 'map', view, o.look.noHat); if (!st) return null;
     c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); c.ellipse(x, y, 8, 3, 0, 0, 7); c.fill();
     var dx = Math.round(x) - st.ax, dy = Math.round(y) - st.ay;
+    // at 2x and 3x zoom: the Style stack shrunk to the zoom (spec 015 part B); while it decodes, the map picture below
+    var zs = zoomZ() && zoomPerson(who, ow, o.look.noHat, o.back ? 'back' : 'front', pose, zoomZ(), !o.back && o.t !== undefined && StudioRig.blink(o.t, who === 'sarah' ? 3 : 7));
+    seen(zs ? 'style' : 'map-person'); if (zs) seen('style.' + who);
+    if (zs) { drawZoomPic(c, zs.cv, zs.z, [zs.ax / zs.z, zs.ay / zs.z], Math.round(x), Math.round(y), o.flip); SS.lastTop = dy + 2; return SS.lastTop; }
     if (o.flip) { c.save(); c.translate(Math.round(x) + st.ax + 1, dy); c.scale(-1, 1); c.drawImage(st.cv, 0, 0); c.restore(); } else c.drawImage(st.cv, dx, dy);
     // blink, as the code figure does (art-style.md, Animation: 150 ms every few seconds): the eyes closed to a skin pixel
     if (!o.back && o.t !== undefined && StudioRig.blink(o.t, who === 'sarah' ? 3 : 7)) {
@@ -1053,9 +1191,12 @@
     if (!A.has(id, view)) return null;
     var an = A.anchor(id, view);
     c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); c.ellipse(ax, ay, P[1] === 'side' && id === 'pose-sleep' ? 16 : 8, 3, 0, 0, 7); c.fill();
-    // the picture, then the face and the hat at its head points (art.json heads), then on screen, flipped like A.draw
+    // the picture, then the face and the hat at its head points (art.json heads), then on screen, flipped like A.draw. At 2x and
+    // 3x zoom the zoom picture (twice the map's canvas, spec 015 part C) goes under them, and what the code draws over the map
+    // picture is drawn at map size on a clear layer and laid over it scaled up
     var pic = A.paint(id, view, colors, {}), cv = document.createElement('canvas'); cv.width = pic.width; cv.height = pic.height;
-    var pc = cv.getContext('2d'); pc.drawImage(pic, 0, 0);
+    var zv = zoomZ() && view.replace(/(^|\.)map\./, '$1zoom.'), zpic = zv && A.has(id, zv) ? A.paint(id, zv, colors, {}) : null;
+    var pc = cv.getContext('2d'); if (!zpic) pc.drawImage(pic, 0, 0);
     // the skirt pictures share the canvas and anchor of Sarah's (PR #478), so they borrow her head points where they have none
     var hp = (A.entry(id) || {}).heads, hd = hp && (hp[P[2] === 'pair' ? 'map.side' : view] || hp[view.replace(/^sarah-skirt\./, 'sarah.')]);
     if (hd && P[2] === 'pair') ['sarah', 'keegan'].forEach(function (w) { if (hd[w]) poseHat(pc, w, pairWear(G)[w], hd[w], 'side'); });   // eyes closed in a hug and a kiss: no face
@@ -1065,7 +1206,10 @@
     if (id === 'pose-phone' && hd) phoneGlow(pc, hd);
     else if (o.arms === 'phone' && hd && P[1] !== 'back') lapPhone(pc, hd);
     var X = Math.round(ax), Y = Math.round(ay);
-    if (flip) { c.save(); c.translate(X + an[0] + 1, Y - an[1]); c.scale(-1, 1); c.drawImage(cv, 0, 0); c.restore(); } else c.drawImage(cv, X - an[0], Y - an[1]);
+    if (zpic) { var zc = document.createElement('canvas'); zc.width = zpic.width; zc.height = zpic.height; var zx = zc.getContext('2d'); zx.imageSmoothingEnabled = false; zx.drawImage(zpic, 0, 0); zx.drawImage(cv, 0, 0, zc.width, zc.height); cv = zc; }
+    seen(zpic ? 'pose' : 'map-pose');
+    if (zpic) drawZoomPic(c, cv, cv.width / pic.width, an, X, Y, flip);
+    else if (flip) { c.save(); c.translate(X + an[0] + 1, Y - an[1]); c.scale(-1, 1); c.drawImage(cv, 0, 0); c.restore(); } else c.drawImage(cv, X - an[0], Y - an[1]);
     SS.lastTop = Math.round(ay) - an[1] + 2;
     return SS.lastTop;
   };
@@ -1091,9 +1235,12 @@
     if (!A.any() || (who !== 'sarah' && who !== 'keegan')) return false;
     var G = SS.G, D = G && G.save && SS.mapWear && SS.mapWear(G, who), v = who + '.map.front'; if (!D || !D.k || !A.has('pose-bath', v)) return false;
     var cs = wearColors(G, who, D), pic = A.paint('pose-bath', v, { skin: cs.skin, hair: cs.hair }, {}), an = A.anchor('pose-bath', v), X = Math.round(x), Y = Math.round(y);
+    var zv = zoomZ() && who + '.zoom.front', zpic = zv && A.has('pose-bath', zv) ? A.paint('pose-bath', zv, { skin: cs.skin, hair: cs.hair }, {}) : null;
     c.save();
     if (o && o.clip) { c.beginPath(); c.moveTo(o.clip[0][0], o.clip[0][1]); for (var i = 1; i < o.clip.length; i++) c.lineTo(o.clip[i][0], o.clip[i][1]); c.closePath(); c.clip(); }
-    if (o && o.flip) { c.translate(X + an[0] + 1, Y - an[1]); c.scale(-1, 1); c.drawImage(pic, 0, 0); } else c.drawImage(pic, X - an[0], Y - an[1]);
+    seen(zpic ? 'pose' : 'map-pose');
+    if (zpic) drawZoomPic(c, zpic, zpic.width / pic.width, an, X, Y, o && o.flip);   // at zoom (spec 015 part C)
+    else if (o && o.flip) { c.translate(X + an[0] + 1, Y - an[1]); c.scale(-1, 1); c.drawImage(pic, 0, 0); } else c.drawImage(pic, X - an[0], Y - an[1]);
     c.restore(); return true;
   };
   // a pair picture (pose-cuddle, pose-bed-pair), each one's top and bottoms from what they wear now; null for code
@@ -1101,7 +1248,13 @@
     var G = SS.G; if (!A.any() || !G || !G.save || !A.has(id, 'map.front')) return null;
     var W2 = pairWear(G); if (!W2) return null;
     var cs = wearColors(G, 'sarah', W2.sarah), ck = wearColors(G, 'keegan', W2.keegan);
-    return { im: A.paint(id, 'map.front', { 'sarah-top': cs.top, 'keegan-top': ck.top, 'sarah-bottoms': cs.bottoms, 'keegan-bottoms': ck.bottoms }, {}), an: A.anchor(id, 'map.front') };
+    var cols = { 'sarah-top': cs.top, 'keegan-top': ck.top, 'sarah-bottoms': cs.bottoms, 'keegan-bottoms': ck.bottoms };
+    return { im: A.paint(id, 'map.front', cols, {}), an: A.anchor(id, 'map.front'), zim: zoomZ() && A.has(id, 'zoom.front') ? A.paint(id, 'zoom.front', cols, {}) : null };
+  };
+  // draws a pair picture (artPairPic) with its top left at x, y: its zoom picture at zoom (spec 015 part C), flipped or not
+  SS.drawPairPic = function (c, P, x, y, flip) {
+    seen(P.zim ? 'pair' : 'map-pair'); var im = P.zim || P.im, w = P.im.width, h = P.im.height; c.imageSmoothingEnabled = false;
+    if (flip) { c.save(); c.translate(x + w, y); c.scale(-1, 1); c.drawImage(im, 0, 0, w, h); c.restore(); } else c.drawImage(im, x, y, w, h);
   };
   // ---------- the memory book's portraits (spec 007 part A, Portrait photos; mockups/memory-book-photos-v2, option B) ----------
   // The photo-size pose pictures (art.json "photo" size: the full drawings the map poses were shrunk from), 1:1, recolored like
@@ -1458,10 +1611,39 @@
     }); });
     return out;
   };
+  // the hat (or bow) alone from a dressed cat's map picture, on the plain picture's canvas at its anchor: the pixels that differ
+  // from the plain picture where the two line up (the box, curl and flop: a few pixels each), else the pixels in colors the plain
+  // picture never uses (the party walks, drawn on their own). Kept per pair of pictures
+  var HATS = {};
+  function catHat(k, pk) {
+    var key = k.id + '.' + k.view + '|' + pk.view; if (HATS[key] !== undefined) return HATS[key];
+    var hp = A.paint(k.id, k.view, {}), pp = A.paint(pk.id, pk.view, {}); if (!hp || !pp) return null;
+    var ha = A.anchor(k.id, k.view), pa = A.anchor(pk.id, pk.view), hw = hp.width, hh = hp.height, pw = pp.width, ph = pp.height;
+    var hd = hp.getContext('2d').getImageData(0, 0, hw, hh).data, pd = pp.getContext('2d').getImageData(0, 0, pw, ph).data;
+    var same = hw === pw && hh === ph && ha[0] === pa[0] && ha[1] === pa[1], diff = 0, pal = {};
+    for (var i = 0; i < pd.length; i += 4) if (pd[i + 3] > 127) pal[(pd[i] << 16) | (pd[i + 1] << 8) | pd[i + 2]] = 1;
+    if (same) for (i = 0; i < hd.length; i += 4) if (hd[i] !== pd[i] || hd[i + 1] !== pd[i + 1] || hd[i + 2] !== pd[i + 2] || hd[i + 3] !== pd[i + 3]) diff++;
+    var byDiff = same && diff <= 40, cv = document.createElement('canvas'); cv.width = pw; cv.height = ph;
+    var c = cv.getContext('2d'), out = c.createImageData(pw, ph), o = out.data, n = 0;
+    for (var y = 0; y < hh; y++) for (var x = 0; x < hw; x++) {
+      var q = (y * hw + x) * 4; if (hd[q + 3] < 128) continue;
+      var on = byDiff ? (hd[q] !== pd[q] || hd[q + 1] !== pd[q + 1] || hd[q + 2] !== pd[q + 2] || hd[q + 3] !== pd[q + 3]) : !pal[(hd[q] << 16) | (hd[q + 1] << 8) | hd[q + 2]];
+      var X = x - ha[0] + pa[0], Y = y - ha[1] + pa[1]; if (!on || X < 0 || Y < 0 || X >= pw || Y >= ph) continue;
+      var t = (Y * pw + X) * 4; o[t] = hd[q]; o[t + 1] = hd[q + 1]; o[t + 2] = hd[q + 2]; o[t + 3] = hd[q + 3]; n++;
+    }
+    c.putImageData(out, 0, 0);
+    return (HATS[key] = n ? cv : null);
+  }
   SS.artCat = function (c, who, pose, x, y, o) {
     var k = SS.artCatKey(who, pose, o); if (!k) return false;
     c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); var sz = A.size(k.id, k.view); c.ellipse(x, y, sz[0] * .38, 3, 0, 0, 7); c.fill();
-    A.draw(c, k.id, k.view, x, y, { flip: o.flip });
+    // at 2x and 3x zoom: the zoom picture from the 64 px drawing (spec 015 part D); a stamped hat or bow has none: the map picture
+    var e = A.entry(k.id), zv = zoomZ() && e && e.zoom ? 'zoom.' + k.view : null;
+    if (zv && A.has(k.id, zv)) { seen('cat'); drawZoomPic(c, A.paint(k.id, zv, {}), 2, A.anchor(k.id, k.view), Math.round(x), Math.round(y), o.flip); return true; }
+    // a stamped hat or bow (part D3, Claude default): the plain pose's zoom picture with the map hat laid on top, scaled up
+    var pk = zoomZ() && k.id !== who + '-' + (CAT_POSE[pose] || [''])[0] ? SS.artCatKey(who, pose, { t: o.t }) : null, pe = pk && A.entry(pk.id), hat = pe && pe.zoom && A.has(pk.id, 'zoom.' + pk.view) && catHat(k, pk);
+    if (hat) { seen('cat-hat'); var pa = A.anchor(pk.id, pk.view); drawZoomPic(c, A.paint(pk.id, 'zoom.' + pk.view, {}), 2, pa, Math.round(x), Math.round(y), o.flip); drawZoomPic(c, hat, 1, pa, Math.round(x), Math.round(y), o.flip); return true; }
+    seen('map-cat'); A.draw(c, k.id, k.view, x, y, { flip: o.flip });
     return true;
   };
   // a neighbor's whole figure (their looks never change), with its walk

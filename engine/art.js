@@ -249,6 +249,16 @@
     opts = opts || {};
     var cv = A.paint(id, view, opts.colors, opts); if (!cv) return false;
     var an = A.anchor(id, view), X = Math.round(x), Y = Math.round(y), dir = along[0] < 0 ? -1 : 1, slope = along[0] ? along[1] / along[0] : 0;
+    // opts.hi(cv): a copy k times the size (a smoothing filter; Sarah's Sim zoom, spec 015 part E), laid on in 1/k pixel
+    // columns stepping by 1/k pixels, for a context drawing at k x or more
+    var hi = opts.hi && opts.hi(cv), k = hi ? hi.width / cv.width : 1;
+    if (hi) {
+      for (var j = 0; j < hi.width; j++) {
+        var hx = dir > 0 ? X + j / k - an[0] : X - (j + 1) / k + an[0] + 1, hy = Math.round((hx - X) * slope * k) / k;
+        c.drawImage(hi, j, 0, 1, hi.height, hx, Y - an[1] + hy, 1 / k, hi.height / k);
+      }
+      return true;
+    }
     for (var i = 0; i < cv.width; i++) {
       var sx = X + (i - an[0]) * dir, dy = Math.round((sx - X) * slope);
       c.drawImage(cv, i, 0, 1, cv.height, sx, Y - an[1] + dy, 1, cv.height);
@@ -282,6 +292,8 @@
       var mid = (b ? b + '.' : '') + (s && v.indexOf(s + '.') !== 0 ? s + '.' : '') + v;
       if (e.frames) for (var i = 0; i < e.frames; i++) out.push(id + '.' + mid + '.f' + i); else out.push(id + '.' + mid);
     }); }); });
+    // "zoom": true on a thing with no sizes (Sarah's Sim's cats, spec 015 part D): a zoom.<view> copy of each view, twice the size
+    if (e.zoom === true && !e.sizes) A.stageViews(e).forEach(function (v) { if (e.frames) for (var i = 0; i < e.frames; i++) out.push(id + '.zoom.' + v + '.f' + i); else out.push(id + '.zoom.' + v); });
     return out;
   };
   A.stageViews = function (e) { var out = []; (e.views || []).forEach(function (v) { if (e.stages) for (var i = 0; i < e.stages; i++) out.push(v + '.stage' + i); else out.push(v); }); return out; };
