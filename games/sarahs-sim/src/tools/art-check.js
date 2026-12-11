@@ -631,6 +631,49 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     r.info.forEach(l => console.log('     (' + l + ')'));
     await ctx.close();
   }
+  // ---------- 4f2. the chores in pictures (Dec 10 Dev prompt, Job 1) ----------
+  // every chore piece is listed, decodes and is anchored at its bottom centre; each chore draws its pieces from the pictures
+  // (all but plate-stack, which can't grow plate by plate) and none in code. The 10% size rule is for pieces in the room:
+  // a chore picture is drawn at 1x or 2x and must fit the 240 px wide chore screen instead
+  {
+    const { ctx, page, errors } = await open('');
+    const bad = await page.evaluate(async () => {
+      await (window.StudioArt && StudioArt.ready);
+      const out = [], A = StudioArt, G = SSG; G.confirm = null; G.openMode('sandbox'); G.menu = null;
+      const ids = [].concat(...Object.values(SS.CHORE_ART));
+      if (ids.length !== 29) out.push('the chores list ' + ids.length + ' pieces, not 29');
+      ids.forEach(id => {
+        const e = A.list[id]; if (!e) { out.push(id + ': not switched on'); return; }
+        if (e.kind !== 'minigame') out.push(id + ': kind ' + e.kind + ', not minigame');
+        if (!A.has(id, 'one')) { out.push(id + ': does not decode'); return; }
+        const sz = A.size(id, 'one'), an = A.anchor(id, 'one');
+        if (Math.abs(an[0] - (sz[0] - 1) / 2) > 1.5 || an[1] < sz[1] - 3 || an[1] > sz[1]) out.push(id + ': anchor ' + an + ' is not the bottom centre of ' + sz.join(' x '));
+        if (sz[0] * 2 > 240 && sz[0] > 120) out.push(id + ': too wide for the chore screen');
+      });
+      if (!SS.choreArtOn()) out.push('the chores are not in pictures: ' + SS.choreArtMissing().join(', '));
+      const keep = A.paint, seen = {}, code0 = SS.choreCodeDrawn; A.paint = function (id) { seen[id] = 1; return keep.apply(this, arguments); };
+      const draw = () => SS.drawChore(G, 240, G.H);
+      try {
+        const tweak = {
+          mow: m => { draw(); m.faceR = true; },
+          weed: m => { draw(); m.weeds[0].pull = 10; m.weeds[1].out = true; m.weeds[1].fly = performance.now(); },
+          water: m => { m.can = [3, 3]; },
+          rake: m => { m.tool = [2, 2]; draw(); m.leaves.slice(0, 10).forEach(l => { l.inPile = true; l.t = 0; }); },
+          shovel: m => { m.tool = [3, 3]; m.path.slice(0, 9).forEach(s => { s.snow = 0; }); },
+          dishes: m => { draw(); m.spots[0].left = .5; m.down = { x: 120, y: 120, x0: 120, y0: 120 }; m.stack = 2; },
+          vacuum: m => { m.tool = [3, 3]; },
+          laundry: m => { m.cat = false; m.items.forEach((it, i) => [0, 1, 2].forEach(f => { m.cur = i; m.fold = f; m.stack = i; draw(); })); }
+        };
+        SS.CHORES.forEach(ch => { SS.openChore(G, ch.id); tweak[ch.id](G.menu); draw(); G.menu = null; });
+      } catch (e) { out.push('chores: ' + e.message); } finally { A.paint = keep; G.menu = null; }
+      ids.filter(id => id !== 'plate-stack' && !seen[id]).forEach(id => out.push(id + ': never drawn in its chore'));
+      if (SS.choreCodeDrawn !== code0) out.push((SS.choreCodeDrawn - code0) + ' chore pieces drawn in code');
+      return out;
+    });
+    report('the chores in pictures (Dec 10 Job 1): 29 pieces listed, decoded, anchored bottom centre, each drawn in its chore, none in code', bad.concat(errors));
+    await ctx.close();
+  }
+
   // ---------- 4f. Christmas morning and cooking (Job 3, Dec 8): state pictures, the small code touches, cooking in pictures ----------
   {
     const { ctx, page, errors } = await open('');
