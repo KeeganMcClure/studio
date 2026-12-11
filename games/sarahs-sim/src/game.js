@@ -324,7 +324,9 @@
     if (tab === 'ypaths') items = SS.yardGroundCards().concat(items);
     // seeds and pots out of season wait, "Back in June" (spec 005, part B, Seasons; mockups/yard-v1 frame 3)
     if (G.mode === 'life') items.forEach(function (it) { var row = it.def && it.def.plant && SS.PLANTS.filter(function (q) { return q.id === it.def.plant; })[0]; if (!row) return; var s = SS.gardenSeason(); if (row.seasons.indexOf(s) < 0 && row.seasons.indexOf('all') < 0) it.away = 'BACK IN ' + { spring: 'MARCH', summer: 'JUNE', fall: 'SEPTEMBER', winter: 'DECEMBER' }[row.seasons[0]]; });
-    if (tab === 'yseeds' || tab === 'ypots') items.sort(function (a, b) { return (a.away ? 1 : 0) - (b.away ? 1 : 0); });   // this season's first   // ground to paint comes first (spec 005, part A)
+    // all-year seeds in winter: GREENHOUSE OR POT in place of the price, after the winter seeds (minigames Job 2)
+    if (tab === 'yseeds') items.forEach(function (it) { if (!it.away && SS.needsShelter(it.def)) it.shelter = 'GREENHOUSE OR POT'; });
+    if (tab === 'yseeds' || tab === 'ypots') items.sort(function (a, b) { return (a.away ? 2 : a.shelter ? 1 : 0) - (b.away ? 2 : b.shelter ? 1 : 0); });   // this season's first   // ground to paint comes first (spec 005, part A)
     return { items: items, total: SS.CATALOG.filter(function (d) { return !d.craft; }).length };
   };
   // taking a card: the piece comes up held in the middle of the view (buttons) or under the finger (a drag)
@@ -415,7 +417,7 @@
     var H = G.hold, W = G.W;
     checkHold();
     if (!H.ok) {   // "Can't go there", at once, and the card stays in the tray (first-20-minutes Job 8)
-      var why = H.why === 'DOORWAY' ? 'Keep doorways clear.' : H.why === 'STAIRS' ? 'Keep the stairs clear.' : H.why === 'OUTDOORS' ? 'It goes outside.' : H.why === 'NEEDS A BED' ? 'Plant it in a bed or a pot.' : H.why === 'SEASON' ? 'Not its season out here.' : 'It doesn\'t fit there.';
+      var why = H.why === 'DOORWAY' ? 'Keep doorways clear.' : H.why === 'STAIRS' ? 'Keep the stairs clear.' : H.why === 'OUTDOORS' ? 'It goes outside.' : H.why === 'NEEDS A BED' ? 'Plant it in a bed or a pot.' : H.why === 'SEASON' ? (SS.needsShelter && SS.needsShelter(SS.DEF[H.inst.id]) ? 'That one needs the greenhouse or a pot in winter.' : 'Not its season out here.') : 'It doesn\'t fit there.';
       G.toast('CAN\'T GO THERE', 1600, why, { now: true }); SS.snd.fx('bump'); return false;
     }
     if (H.from === 'new') G.snapshot(); else { G.undo.push(JSON.stringify({ pieces: W.pieces.concat([H.orig]).concat(H.stack), stored: G.save.stored })); G.redo = []; }
