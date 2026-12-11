@@ -512,7 +512,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       if (!arms) out.push('Sarah does not hold her phone up on the call');
       if (!bubble) out.push('no call bubble on the call');
       if (!(SS.needsOf(G, 'sarah').fun > .35)) out.push('the call does not fill fun');
-      if (!(G.save.phone < .9 - 15 / (15 * 60))) out.push('the call does not run her battery down like scrolling (' + G.save.phone + ')');
+      if (!(G.save.phone < .9 - 15 / (30 * 60))) out.push('the call does not run her battery down like scrolling (' + G.save.phone + ')');
       if (!B.moments['video-call']) out.push('the call does not fire the video-call moment');
       // a dead phone: no call, and the reason says so
       G.save.phone = 0; G.bubble = null; const toasts = []; const t0 = G.toast; G.toast = function (x) { toasts.push(x); };
@@ -2976,6 +2976,81 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       return out;
     }, ART_CODE);
     report('minigames Job 7: every dish\'s stack steps draw only pictures (the plate or its pan, the ingredients dropped in order and carried across steps, the next one swinging); Keegan\'s prop follows his line, the knife until a prop is in', r.concat(errors)); await ctx.close();
+  }
+
+  // ---------- repeats Job 1: 18 gig briefs, 3 each, no ask twice in 7 days ----------
+  // 20 test people join the private rows; over 14 days of one desk visit and one visit gig a day, no ask comes back within
+  // 7 days unless nothing else was left (then the oldest); each person keeps the same 3 briefs after a reload
+  {
+    const bad = [];
+    const TEST = Array.from({ length: 20 }, (_, i) => ({ id: 'test-' + (i + 1), name: 'Test' + (i + 1), rel: 'A test friend' }));
+    const init = people => {
+      localStorage.setItem('ss.gift', '1');
+      let pv; Object.defineProperty(window, 'SS_PRIVATE', { configurable: true, get: () => pv, set: v => { pv = v; if (v) v.people = (v.people || []).concat(people); } });
+    };
+    const { ctx, page, errors } = await fresh({ init: () => {}, q: '?date=2026-12-26&clock=10:00' });
+    await page.addInitScript(init, TEST); await page.reload(); await page.waitForFunction(() => window.SSG && document.getElementById('cv').width > 0, null, { timeout: 20000 }).catch(e => bad.push('no game after a reload: ' + errors.join(' | ')));
+    const briefs = () => page.evaluate(() => { const o = {}; SS.GIGS.forEach(g => { if (/^rp-test-/.test(g.who)) (o[g.who] = o[g.who] || []).push(g.ask); }); return o; });
+    const b1 = await briefs();
+    const r = await page.evaluate(() => {
+      const G = SSG, out = [], log = [], DAY = 864e5;
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null;
+      if (SS.GENERAL_GIGS.length !== 18) out.push(SS.GENERAL_GIGS.length + ' general briefs, not 18');
+      const asks = new Set(SS.GENERAL_GIGS.map(g => g.ask)); if (asks.size !== 18) out.push('two general briefs share an ask');
+      SS.GENERAL_GIGS.forEach(g => { if (!SS.PAPERS[g.paper]) out.push(g.ask + ': no paper ' + g.paper); if (SS.FLOOR_KINDS.indexOf(g.floor) < 0) out.push(g.ask + ': no floor ' + g.floor); g.likes.forEach(k => { if (!SS.GIG_LIKES[k]) out.push(g.ask + ': no like ' + k); }); });
+      const test = Object.keys(SS.VISITORS).filter(k => /^rp-test-/.test(k)); if (test.length !== 20) out.push(test.length + ' test people, not 20');
+      test.forEach(k => { const n = SS.GIGS.filter(g => g.who === k).length; if (n !== 3) out.push(k + ' has ' + n + ' briefs'); });
+      const t0 = new Date(2026, 11, 26).getTime(); G.save.shown = {};
+      const fresh = (day, list, need) => { const seen = {}, whos = {}; let n = 0; list.forEach(i => { const g = SS.GIGS[i], last = log.filter(e => e.ask === g.ask).pop(); if (last && day - last.day < 7) return; if (whos[g.who] || seen[g.ask]) return; whos[g.who] = seen[g.ask] = 1; n++; }); return n >= need; };
+      for (let day = 0; day < 14; day++) {
+        const d = new Date(t0 + day * DAY); SS.setDate(d.getFullYear(), d.getMonth(), d.getDate()); SS.setClock(10, 0);
+        const visitor = test[day % 20];
+        [[null, 3], [visitor, 1]].forEach(([who, need]) => {
+          const cand = SS.GIGS.map((g, i) => i).filter(i => !who || SS.GIGS[i].who === who), roomy = fresh(day, cand, need);
+          G.menu = null; SS.findGigs(G, who); const offers = G.menu.offers;
+          if (offers.length !== need) out.push('day ' + (day + 1) + (who ? ' visit' : ' desk') + ': ' + offers.length + ' offers');
+          offers.forEach(i => {
+            const ask = SS.GIGS[i].ask, last = log.filter(e => e.ask === ask).pop();
+            if (last && day - last.day < 7 && roomy) out.push('day ' + (day + 1) + ': "' + ask + '" again after ' + (day - last.day) + ' days, with others left');
+            log.push({ ask, day });
+          });
+          if (!who && new Set(offers.map(i => SS.GIGS[i].ask)).size !== offers.length) out.push('day ' + (day + 1) + ': the desk offers one ask twice');
+        });
+      }
+      G.menu = null; G.changed(true);
+      return out.concat(log.length < 50 ? ['only ' + log.length + ' offers made'] : []);
+    });
+    r.forEach(x => bad.push(x));
+    await page.reload(); await page.waitForFunction(() => window.SSG && document.getElementById('cv').width > 0, null, { timeout: 20000 }).catch(e => bad.push('no game after a reload: ' + errors.join(' | ')));
+    const b2 = await briefs();
+    if (JSON.stringify(b1) !== JSON.stringify(b2)) bad.push('a test person\'s 3 briefs change after a reload');
+    report('repeats Job 1: 18 general briefs, 3 each by id, 14 days of a desk visit and a visit gig with no ask twice in 7 days while others are left, the same 3 after a reload', bad.concat(errors)); await ctx.close();
+  }
+
+  // ---------- repeats Job 2: the charger hides in 11 places, the battery lasts about 30 minutes ----------
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-12-26&clock=10:00' });
+    const r = await page.evaluate(() => {
+      const G = SSG, out = [];
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null;
+      // the starting home has every piece but a laundry basket, so 10 spots; one set down makes 11
+      const home = SS.chargerHides(G).map(h => h.key), want = ['cushion', 'sheets', 'ralph', 'fridge', 'tub', 'desk', 'shelf', 'coat', 'tv', 'louie'];
+      want.forEach(k => { if (home.indexOf(k) < 0) out.push('the starting home has no ' + k + ' spot'); });
+      if (home.indexOf('basket') < 0) {
+        const W = G.W; let put = null;
+        for (let y = W.ay; y < W.ay + W.home.d && !put; y++) for (let x = W.ax; x < W.ax + W.home.w && !put; x++) if (W.check({ id: 'laundry-basket', f: 0, x, y, r: 0 }).ok) put = W.add({ id: 'laundry-basket', f: 0, x, y, r: 0, sw: 0 });
+        if (!put) out.push('no room for a laundry basket');
+      }
+      const all = SS.chargerHides(G).map(h => h.key); if (all.length !== 11 || all.indexOf('basket') < 0) out.push('with a laundry basket, ' + all.length + ' spots: ' + all.join(' '));
+      G.save.shown.charger = []; const keys = [];
+      for (let i = 0; i < 11; i++) { SS.startHunt(G); keys.push(G.hunt.hide.key); if (!SS.huntMarks(G).some(m => m.key === G.hunt.spot)) out.push(G.hunt.hide.key + ': no question mark on the spot'); G.hunt = null; }
+      if (new Set(keys).size !== 11) out.push('11 hunts repeat a spot: ' + keys.join(' '));
+      SS.startHunt(G); if (G.hunt.hide.key === keys[10]) out.push('a new round starts where the last one ended'); G.hunt = null;
+      G.idle = { phone: true }; G.save.phone = 1; for (let i = 0; i < 600; i++) SS.tickPhone(G, 1);   // 10 minutes of scrolling
+      const left = G.save.phone; G.idle = null; if (Math.abs(left - (1 - 600 / 1800)) > .02) out.push('10 minutes of scrolling leaves ' + Math.round(left * 100) + '%, not about 67%');
+      return out;
+    });
+    report('repeats Job 2: the starting home has 10 charger spots and a laundry basket makes 11, 11 hunts never repeat one, and a full battery lasts about 30 minutes of scrolling', r.concat(errors)); await ctx.close();
   }
 
   // ---------- 6v. Keegan's notes hidden around the home (spec 007, part C) ----------
