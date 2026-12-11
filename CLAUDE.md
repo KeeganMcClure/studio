@@ -15,6 +15,10 @@ Keegan is the designer and isn't a programmer. Explain choices briefly in plain 
 - New work deploys to Dev. Release only when Keegan says so.
 - When you ask Keegan a question, use multiple choice with 2-4 options and mark the recommended one with (Recommended) and a one-line reason.
 
+## Mailbox
+
+At the start of every session, read the open files in `handoffs/mailbox/to-developer/` and do what they say. When a job ends, or you need an answer, write a file in `handoffs/mailbox/to-designer/` (format in `handoffs/mailbox/README.md`) instead of waiting for Keegan to relay it. The Designer answers there and brings only real decisions to Keegan. Public repo: nothing secret or private in the mailbox.
+
 ## Bugs
 
 Keegan reports a bug, and you fix it on Dev, log it in the changelog, and release when Keegan says so. No spec is needed.

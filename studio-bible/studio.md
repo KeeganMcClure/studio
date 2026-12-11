@@ -54,6 +54,15 @@ Set Nov 23, 2026, after Black Lantern's intro was built without any spec coverin
 - It is an inbox, not a bible: the Designer moves each item into the repo, ticks it, and replies in its comment thread with where it went.
 - Its New game ideas section is a parking lot for future games and is never cleared.
 
+## Mailbox
+
+Set Dec 11, 2026 (Keegan's call), so Keegan stops carrying messages between the Designer and the Developer.
+
+- The two talk through `handoffs/mailbox/` in this repo: the Developer writes reports and questions in `to-designer/`, and the Designer writes answers and approvals in `to-developer/`. One file per message, dated, with a status (open, answered, done). The format is in `handoffs/mailbox/README.md`.
+- The Developer reads `to-developer/` at the start of every session and writes a report there when a job ends or it needs an answer. The Designer reads `to-designer/` at the start of every chat.
+- The Designer answers what the bibles and specs settle. Only design or goal choices, PixelLab generations and anything else Keegan must approve go to Keegan, one question at a time, and his answer is written back to the mailbox.
+- The repo is public, so nothing secret or private goes in the mailbox.
+
 ## Playtests
 
 Set Nov 23, 2026, after Rushlight's look fell well behind Black Lantern's and nobody saw it until all five slice parts were built.
