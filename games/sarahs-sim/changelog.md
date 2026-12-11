@@ -2,6 +2,22 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 11, 2026: Fewer repeats: gig briefs and the charger hunt (Dev prompt Dec 11, Jobs 1 and 2)
+
+- **Job 1, more gig briefs, no ask twice in a week:** `GENERAL_GIGS` (people.js) is now the 18 briefs from the prompt: the 3 from before and the 15 drafts, word for word. All their floors, papers and likes are ones the game has, so nothing was swapped. Each real or made person asks for 3 of the 18, chosen from their id alone with a stable hash, so the same person always asks for the same things, in the private build too. `findGigs` keeps each offered ask with the time it was shown (`S.shown.asks`). At the desk and on a visit, it skips any ask shown in the last 7 days. When nothing else is left, the oldest shown comes back. The desk never offers one ask twice at once. Asks older than a month are dropped from the save. Pay, likes, hand-in and hearts are unchanged.
+  - Deviation: the 18 fall into 6 fixed sets of 3 (briefs n, n+6, n+12), and the hash picks a set. The prompt asks that two people met close together don't share a brief where it can be avoided. But a choice made from the id alone can't know who was met when. With fixed sets, two people share briefs only 1 time in 6 (a free pick of 3 would share at least one about 4 times in 10). The 7-day rule keeps a shared ask from coming up twice in a week anyway.
+  - The check's 14 days: a desk visit and a visit gig a day make 4 offers a day, 28 a week, from 26 different asks (18 general plus the 8 neighbor briefs). So by the end of a week, the fallback must bring back the oldest. The check allows a repeat only when no unshown ask was left for that pick.
+- **Job 2, the charger:** a full battery lasts about 30 minutes of scrolling (`DRAIN = 1 / (30 * 60)`); charging is unchanged. 8 more hiding spots (fridge, laundry basket, tub, desk, bookshelf, wardrobe as her coat pocket, TV, Louie), each only where the home has that piece, with question marks and the found line as before. Picks don't repeat until every spot the home has was used, and a new round never opens on the spot the last one ended.
+  - Deviation, needs Keegan: the starting home has no laundry basket, so it has 10 spots, not 11. The check sets a basket down to reach 11. (Fold laundry has no spot in the starting home for the same reason.)
+  - Older checks updated for the new spots and battery: the call drains like 30-minute scrolling; the hunt's question marks cover all the spots the home has; the stove (not the desk or the fridge, both spots now) stands in as a place that isn't one.
+- **Left:** whether the starting home gets a laundry basket (asked). No bible To do line closes.
+- **Checks:**
+  - `sync-shared.js check`: passed. `sound-check.js`: passed. `build.js`: built. `art-check.js`: all art checks passed.
+  - `check.js --art=code`: 100 passed, `check.js` with pictures: 102 passed. Each had 3 problems, all in two older checks that still assumed the 3 old hiding spots (spec 006's question marks and wrong guess, and the Nov 26 playtest's "the fridge isn't a guess"). Those were updated, and both blocks pass on their own in both modes.
+  - The lines for this work, ok in both modes:
+    - repeats Job 1: 18 general briefs, 3 each by id, 14 days of a desk visit and a visit gig with no ask twice in 7 days while others are left, the same 3 after a reload
+    - repeats Job 2: the starting home has 10 charger spots and a laundry basket makes 11, 11 hunts never repeat one, and a full battery lasts about 30 minutes of scrolling
+
 ## Dec 11, 2026: Fixes from the minigame review (Dev prompt Dec 11, Jobs 1 to 7)
 
 - **Job 1, chores on her first day:** confirmed the cause. `SS.choreReady` stamped `choreStart` the first time it was asked and counted every chore as last done `every − 1` days before that, so nothing was ready for a day. Now a new save marks the daily chores (Water, Dishes) and one in-season yard chore (the season's own first: Shovel snow in winter, Rake in fall) ready from the first open. After that the timing is the same. Old saves keep their stamp and get no list.

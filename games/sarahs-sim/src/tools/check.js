@@ -445,11 +445,12 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       G.save.phone = .1;
       if (!SS.actionsFor(G, { agent: G.people.sarah })) out.push('tapping Sarah with a low phone does not show Charge');
       SS.startHunt(G); const h = G.hunt.hide;
-      // a question mark over every spot in the pool: each sofa, each bed, Ralph (spec 006, Hiding spots show)
+      // a question mark over every spot in the pool: each sofa, bed, fridge, tub, desk, bookshelf, wardrobe, TV and laundry
+      // basket, Ralph and Louie (spec 006, Hiding spots show; the 11 spots of the repeats prompt, Dec 11, Job 2)
       const pickOf = key => key.startsWith('cat:') ? { agent: G.cats[key.slice(4)] } : { piece: W.byUid[+key.slice(1)] };
-      const marks = SS.huntMarks(G).map(m => m.key), want = W.pieces.filter(p => ['sofa', 'bed'].includes(W.def(p).use)).map(p => 'p' + p.uid).concat(['cat:ralph']);
+      const marks = SS.huntMarks(G).map(m => m.key), want = W.pieces.filter(p => ['sofa', 'bed', 'fridge', 'tub', 'desk', 'bookshelf', 'wardrobe', 'tv'].includes(W.def(p).use) || p.id === 'laundry-basket').map(p => 'p' + p.uid).concat(['cat:ralph', 'cat:louie']);
       if (want.some(k => !marks.includes(k)) || marks.length !== want.length) out.push('the hunt\'s question marks are not over every hiding spot: ' + marks.length + ' of ' + want.length);
-      const wrong = W.pieces.find(p => W.def(p).use === 'desk');
+      const wrong = W.pieces.find(p => W.def(p).use === 'stove');   // not a hiding spot (the desk is one since the repeats prompt, Dec 11, Job 2)
       SS.huntTap(G, { piece: wrong }); if (!G.hunt) out.push('a wrong guess finds the charger');
       const wrongSpot = marks.find(k => k !== G.hunt.spot);
       SS.huntTap(G, pickOf(wrongSpot)); if (!G.hunt) out.push('a wrong hiding spot finds the charger');
@@ -632,8 +633,9 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       bath.forEach(o => bad.push(o));
       if (!r.walking) bad.push('a tap on the floor during the charger hunt does not walk Sarah there');
       const spots = await page.evaluate(() => { const G = SSG, W = G.W, by = u => ({ piece: W.pieces.find(p => W.def(p).use === u) });
-        return { keegan: SS.huntSpot(G, { agent: G.people.keegan }), fridge: SS.huntSpot(G, by('fridge')), sofa: SS.huntSpot(G, by('sofa')), bed: SS.huntSpot(G, by('bed')), cat: SS.huntSpot(G, { agent: G.cats.ralph }), floor: SS.huntSpot(G, null) }; });
-      if (spots.keegan || spots.fridge || spots.floor) bad.push('Keegan, the fridge or the floor count as charger guesses');
+        return { keegan: SS.huntSpot(G, { agent: G.people.keegan }), stove: SS.huntSpot(G, by('stove')), fridge: SS.huntSpot(G, by('fridge')), sofa: SS.huntSpot(G, by('sofa')), bed: SS.huntSpot(G, by('bed')), cat: SS.huntSpot(G, { agent: G.cats.ralph }), floor: SS.huntSpot(G, null) }; });
+      if (spots.keegan || spots.stove || spots.floor) bad.push('Keegan, the stove or the floor count as charger guesses');   // the fridge is a hiding spot since the repeats prompt (Dec 11, Job 2)
+      if (!spots.fridge) bad.push('the fridge does not count as a charger guess');
       if (!spots.sofa || !spots.bed || !spots.cat) bad.push('a sofa, a bed or a cat does not count as a charger guess');
       // 3. wall pieces never draw over a piece standing in front of them (the kitchen curtains over the counter)
       const over = await page.evaluate(async () => {
