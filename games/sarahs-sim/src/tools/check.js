@@ -2789,6 +2789,36 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('minigames Job 2: in winter the all-year seeds say GREENHOUSE OR POT, after the winter seeds, and one dropped outside says so and stays in the tray', r.concat(errors)); await ctx.close();
   }
 
+  // Job 3: winter chores: every in-season yard chore opens on snow; Water waters only what's growing (in pots), and with
+  // nothing growing there's no Water sparkle. Fall's chores show leaves on the lawn
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-12-26&clock=11:00', w: 430, h: 739 });
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 20))));
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; const W = G.W;
+      W.pieces.filter(p => SS.DEF[p.id].plant).forEach(p => W.remove(p));
+      if (SS.choreSpot(G, 'water')) out.push('a Water sparkle in winter with nothing growing');
+      // a bed outside (resting) and basil in the greenhouse (growing)
+      const t = SS.yardTiles(W).find(q => W.check({ id: 'raised-bed', f: 0, x: q[0], y: q[1], r: 0 }).ok), bed = W.add({ id: 'raised-bed', f: 0, x: t[0], y: t[1], r: 0, sw: 0 });
+      W.add({ id: 'plant-tomatoes', host: bed.uid, spot: 0, f: 0 });
+      const gt = SS.yardTiles(W).find(q => W.check({ id: 'greenhouse', f: 0, x: q[0], y: q[1], r: 0 }).ok); if (!gt) { out.push('no room for a greenhouse'); return out; }
+      const gh = W.add({ id: 'greenhouse', f: 0, x: gt[0], y: gt[1], r: 0, sw: 0 }), bq = { id: 'plant-basil', host: gh.uid, spot: 0, f: 0 };
+      if (!W.check(bq).ok) { out.push('basil does not go in the greenhouse in winter'); return out; } W.add(bq);
+      const grow = SS.choreGrowing(G).map(r => r.id);
+      if (grow.includes('tomatoes')) out.push('a resting outdoor bed counts as growing');
+      if (!SS.choreSpot(G, 'water')) out.push('no Water sparkle with a potted plant growing in winter');
+      for (const ch of SS.CHORES.filter(c => c.yard && SS.choreInSeason(c))) {
+        SS.openChore(G, ch.id); await frame(); await frame();
+        if (G.menu.ground !== 'snow') out.push(ch.id + ' does not open on snow in winter (' + G.menu.ground + ')');
+        if (ch.id === 'water' && G.menu.plants.some(q => !grow.includes(q.row.id))) out.push('Water shows a plant that is not growing: ' + G.menu.plants.map(q => q.row.id).join(', '));
+        SS.choreBack(G); G.menu = null;
+      }
+      SS.setDate(2026, 9, 20); for (const id of ['mow', 'weed', 'water']) { SS.openChore(G, id); await frame(); if (G.menu.ground !== 'leaves') out.push(id + ' has no fall leaves in October'); SS.choreBack(G); G.menu = null; }
+      return out;
+    });
+    report('minigames Job 3: the chore yard follows the season: snow in winter, Water only for what grows, leaves in fall', r.concat(errors)); await ctx.close();
+  }
+
   // ---------- 6v. Keegan's notes hidden around the home (spec 007, part C) ----------
   {
     const bad = [];
