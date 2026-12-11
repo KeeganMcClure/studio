@@ -7,7 +7,7 @@
 //     under Ralph, from a pool that doesn't repeat until it's used up (saved). Finding it is a tap on the right spot; a bouncing
 //     question mark floats over every spot it could be, and a wrong guess loses its mark. A dead phone only means no calls or photos until it's charged; nothing else is lost.
 (function () {
-  var DRAIN = 1 / (15 * 60), CHARGE = 1 / (3 * 60);   // a full battery lasts about 15 minutes of scrolling; charging takes about 3
+  var DRAIN = 1 / (30 * 60), CHARGE = 1 / (3 * 60);   // a full battery lasts about 30 minutes of scrolling (repeats prompt Dec 11, Job 2); charging takes about 3
   SS.phoneOf = function (G) { var S = G.save; if (S.phone === undefined) S.phone = .6; return S.phone; };
   // a dead phone: no calls (or photos) until it's charged (spec 006, Always about to die). Only in Life, where it runs down
   SS.phoneDead = function (G) { return G.mode === 'life' && SS.phoneOf(G) <= 0; };
@@ -15,12 +15,26 @@
   var HIDES = [
     { key: 'cushion', where: 'under a couch cushion', use: 'sofa' },
     { key: 'sheets', where: 'in the bed sheets', use: 'bed' },
-    { key: 'ralph', where: 'under Ralph', cat: 'ralph' }
+    { key: 'ralph', where: 'under Ralph', cat: 'ralph' },
+    // 8 more (repeats prompt Dec 11, Job 2), each only where the home has that piece
+    { key: 'fridge', where: 'on top of the fridge', use: 'fridge' },
+    { key: 'basket', where: 'in the laundry basket', id: 'laundry-basket' },
+    { key: 'tub', where: 'on the edge of the tub', use: 'tub' },
+    { key: 'desk', where: 'on Keegan\'s desk, under his notes', use: 'desk' },
+    { key: 'shelf', where: 'behind the books', use: 'bookshelf' },
+    { key: 'coat', where: 'in her coat pocket', use: 'wardrobe' },
+    { key: 'tv', where: 'behind the TV', use: 'tv' },
+    { key: 'louie', where: 'under Louie', cat: 'louie' }
   ];
+  function hidesIn(h, p, W) { return h.id ? p.id === h.id : !!h.use && W.def(p).use === h.use; }
+  // the hiding places this home has: a cat's always, a piece's only where that piece stands
+  function hidesHere(G) { return HIDES.filter(function (h) { return h.cat ? !!G.cats[h.cat] : G.W.pieces.some(function (p) { return hidesIn(h, p, G.W); }); }); }
+  SS.chargerHides = hidesHere;
   function pickHide(G) {
     var S = G.save; S.shown = S.shown || {}; var sh = S.shown.charger || (S.shown.charger = []);
-    var ok = HIDES.filter(function (h) { return h.cat || G.W.pieces.some(function (p) { return G.W.def(p).use === h.use; }); });
-    var left = ok.filter(function (h) { return sh.indexOf(h.key) < 0; }); if (!left.length) { sh.length = 0; left = ok.slice(); }
+    var ok = hidesHere(G);
+    var left = ok.filter(function (h) { return sh.indexOf(h.key) < 0; });
+    if (!left.length) { var last = sh[sh.length - 1]; sh.length = 0; left = ok.filter(function (h) { return h.key !== last || ok.length < 2; }); }   // a new round never opens where the last one ended
     var h = left[Math.floor(Math.random() * left.length)]; sh.push(h.key); return h;
   }
   // the idle activity she's in when Life opens
@@ -61,7 +75,7 @@
   // every place the charger could be in this home: each sofa (its cushions), each bed (its sheets), and Ralph
   function spotsOf(G) {
     var W = G.W, out = [];
-    W.pieces.forEach(function (p) { var u = W.def(p).use; HIDES.forEach(function (h) { if (h.use && h.use === u) out.push({ key: 'p' + p.uid, hide: h, piece: p }); }); });
+    W.pieces.forEach(function (p) { HIDES.forEach(function (h) { if (!h.cat && hidesIn(h, p, W)) out.push({ key: 'p' + p.uid, hide: h, piece: p }); }); });
     HIDES.forEach(function (h) { if (h.cat && G.cats[h.cat]) out.push({ key: 'cat:' + h.cat, hide: h, agent: G.cats[h.cat] }); });
     return out;
   }
