@@ -6,17 +6,17 @@ Written by the Game Designer for Keegan. Keegan wants Sarah to see what's coming
 
 You're the Game Developer on KeeganMcClure/studio. This session is Sarah's Sim (`games/sarahs-sim/`). Build `specs/016-coming-soon.md` before the **Dec 19** freeze. Finish any older open Sarah's Sim prompt first.
 
-Read first: spec 016 (all), the bible's Saves and Saves, Delivery, the top of `changelog.md`, and `src/private.example.js`. Mockup: `mockups/coming-soon-v1.png` (board and opened card) and `mockups/coming-soon-v1-430x932.png`; its drawing code is `mockups/coming-soon-v1.js`, reuse what helps. Test at 430 × 932 at ratio 3 first (her iPhone 15 Pro Max), then 375 × 667 and 320 × 480, by tap only. If a fix would change a bible rule, a spec or an approved picture, stop and ask Keegan: 2 to 4 options, one marked (Recommended) with a one-line reason, plus "Something else". **Never spend PixelLab gens.**
+Read first: spec 016 (all), the bible's Saves and Saves, Delivery, the top of `changelog.md`, and `src/private.example.js`. Mockup: `mockups/coming-soon-v2.png` (January tab, March tab, opened card) and `mockups/coming-soon-v2-430x932.png`; its drawing code is `mockups/coming-soon-v2.js`, reuse what helps. Test at 430 × 932 at ratio 3 first (her iPhone 15 Pro Max), then 375 × 667 and 320 × 480, by tap only. If a fix would change a bible rule, a spec or an approved picture, stop and ask Keegan: 2 to 4 options, one marked (Recommended) with a one-line reason, plus "Something else". **Never spend PixelLab gens.**
 
 Where things are today: the Start menu rows are `ROWS` / `SS.menuRows` in `ui.js` (~line 394); the memory book page frame, polaroids, tape and hearts are in `book.js`; saves in `save.js`.
 
 ## Job 1: the row, the dot and the board (spec 016 parts A and B)
 
-COMING SOON with a pushpin icon after MEMORY BOOK in every mode; the rose new-cards dot on that row and the menu button; the corkboard page over the dimmed home with the month strips, the five polaroid cards from part C, the sticky note, CLOSE and the heart count; the opened card with I WANT THIS / WANTED. Hearts toggle by the card's heart or the button. The cork scrolls by drag only when the cards don't fit. Cards are one data list.
+COMING SOON with a pushpin icon after MEMORY BOOK in every mode; the rose new-cards dot on that row and the menu button; the corkboard page over the dimmed home with a tab per month (opening on the current month), the twelve polaroid cards from part C, the sticky note, CLOSE and the heart count; the opened card with I WANT THIS / WANTED. Hearts toggle by the card's heart or the button. The cork scrolls by drag only when the cards don't fit. Cards are one data list.
 
 ## Job 2: the card pictures (part C)
 
-Draw from pictures already in the game: sofa at 2× cropped, floral and stripes papers with planks and the arched door, vase of roses and hearts painting, a made-up Creator person (build one from Creator options in code; never a photo person's face or hair), and for `neighbors` the code stand-in from the mockup (people and dog under sheets, question marks, SNEAK PEEK tag). Leave a clear spot in the data so an approved picture id can replace the stand-in later with no other change.
+Draw each card's picture as part C says, from pictures already in the game or simple code (the mockup's `PICS` shows each one). The Creator card is a made-up Creator person built from Creator options in code, never a photo person's face or hair. And for `neighbors` the code stand-in from the mockup (people and dog under sheets, question marks, SNEAK PEEK tag). Leave a clear spot in the data so an approved picture id can replace the stand-in later with no other change.
 
 ## Job 3: saving and sending the hearts (part D)
 

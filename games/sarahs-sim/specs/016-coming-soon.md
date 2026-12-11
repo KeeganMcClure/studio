@@ -1,6 +1,6 @@
 # Spec 016: The Coming soon board
 
-Status: picks approved by Keegan, Dec 11, 2026 (Mountain time); mockup `coming-soon-v1` to approve · Written 2026-12-11 by the Game Designer · Game: Sarah's Sim · To do: Coming soon board
+Status: picks approved by Keegan, Dec 11, 2026 (Mountain time); mockup `coming-soon-v2` to approve · Written 2026-12-11 by the Game Designer · Game: Sarah's Sim · To do: Coming soon board
 
 ## In plain words
 
@@ -8,14 +8,15 @@ A **COMING SOON** row in the Start menu opens a corkboard. Pinned to it are pola
 
 Only big features get a card, never small fixes (Keegan, Dec 11).
 
-Mockup: `mockups/coming-soon-v1.png` (two states, on her iPhone 15 Pro Max; `coming-soon-v1-430x932.png` is the board alone). The cork, sofa, wallpapers, door, roses, painting and Creator person are pictures already in the game.
+Mockup: `mockups/coming-soon-v2.png` (January tab, March tab, an opened card, on her iPhone 15 Pro Max; `coming-soon-v2-430x932.png` is the January board alone). Every picture on a card is one already in the game, or simple code. `coming-soon-v1` was the first draft with two months on one page.
 
 ## Keegan's picks (Dec 11, 2026)
 
 1. Form: a corkboard page in the Start menu (not a piece in the home, not a memory book letter).
 2. Contents: only planned features, plus Sarah's heart votes, sent to Keegan without her doing anything.
 3. Only big features get a card.
-4. Pictures: cards reuse pictures already drawn. A few sneak-peek pictures may be drawn that become January's real art, but **no PixelLab gens are spent until Keegan signs off on exactly which pieces** (see Part C).
+4. **Everything on the board lands by the end of March 2027** (Keegan, Dec 11), so the board covers January, February and March only.
+5. Pictures: cards reuse pictures already drawn. A few sneak-peek pictures may be drawn that become January's real art, but **no PixelLab gens are spent until Keegan signs off on exactly which pieces** (see Part C).
 
 ## Bible sections this spec relies on
 
@@ -30,11 +31,11 @@ Mockup: `mockups/coming-soon-v1.png` (two states, on her iPhone 15 Pro Max; `com
 1. **The row:** COMING SOON, with a pushpin icon, in the Start menu right after MEMORY BOOK, in every mode.
 2. **A new-cards dot:** when the board has a card she hasn't seen, a small rose dot shows on the COMING SOON row (and on the menu button). Opening the board clears it. No toast, no pop-up, nothing on the title.
 3. **The page:** the same cream card as the memory book, full height: a heart and COMING SOON at the top, the season on the right (WINTER), and one soft line, "Heart what you want most". Inside, the cork paper (`building/cork`) tiled in a thin wood frame.
-4. **Months:** each month is a paper strip pinned to the cork (JANUARY, FEBRUARY, ...). Under it, its cards two across, each a little tilted, held by a pin or a strip of tape, alternating.
+4. **Months:** one paper tab per month across the top of the cork (JAN, FEB, MAR). The open month's tab is cream with a rose underline; the others are darker. A tab with a hearted card shows a small heart. It opens on the current month (January until Feb 1, and so on). Under the tabs, that month's cards two across, each a little tilted, held by a pin or a strip of tape, alternating.
 5. **A card:** a polaroid with its picture on top, a two-line title in VT323, and a heart at the bottom right: outlined when not hearted, filled rose when hearted. Tapping the heart toggles it with a small pop. Tapping anywhere else on the card opens it.
-6. **The sticky note:** the last spot on the board is a yellow sticky note: "More on the way! Tap a card to read about it. Tap the heart to tell Keegan you want it soonest."
-7. **The bottom line:** CLOSE on the left (B or a tap outside also closes), and the heart count on the right ("2 OF 5").
-8. If the cards don't fit her screen, the cork scrolls by drag, like the memory book's pages. *Claude default:* five cards and the note fit at 430 × 932 and 375 × 667; at 320 × 480 it scrolls.
+6. **The sticky note:** the next free spot after a month's cards holds a yellow sticky note: "More on the way! Tap a card to read about it. Tap the heart to tell Keegan you want it soonest." On the last month's tab: "All by the end of March! Tap a card to read about it. Tap the heart to tell Keegan."
+7. **The bottom line:** CLOSE on the left (B or a tap outside also closes), and the heart count on the right ("3 OF 12": hearted cards of all cards).
+8. If the cards don't fit her screen, the cork scrolls by drag, like the memory book's pages. *Claude default:* a month's cards and the note fit at 430 × 932 and 375 × 667; at 320 × 480 it scrolls.
 
 ## Part B: an opened card
 
@@ -52,10 +53,18 @@ The cards live in one data list in the code (id, month, title lines, note lines,
 | `sharper` | January | Sharper up / close | Furniture, walls and floors redrawn twice as big, so they stay crisp when you zoom in on a room. | The three-seat sofa at 2×, cropped, with three sparkles |
 | `creator` | January | More faces / and hair | More faces, hair and clothes in the Creator for everyone you make. | A made-up Creator person in the mirror, head and shoulders, with four hair color chips (never a real person's face) |
 | `walls` | January | New walls / and floors | More wallpapers, floors, doors and stairs to build with. | Two wallpapers side by side (floral, stripes) over planks, with the arched door |
+| `mailbox` | January | A mailbox / (one line) | Letters, postcards and little packages from neighbors, friends and Keegan show up in a mailbox by the door. | Code: a blue mailbox with its red flag up and a letter peeking out, a postcard and a small package |
 | `valentine` | February | Valentine's / Day | Valentine's pieces redrawn, ready for Feb 14. | Vase of roses and the hearts painting on blush pink, three hearts |
+| `garden` | February | Garden to / kitchen | What you grow in the yard goes into the meals you cook with Keegan, and a recipe book fills in as you cook. | The tomato plant at 2×, a tomato and the spaghetti dish |
+| `hobbies` | February | Hobbies get / better | Your paintings and crafts, and Keegan's crochet, get better the more you make. | The bare easel, a small arrow, then the easel with a finished painting at 2× |
+| `cats` | February | Louie and / Ralph learn | Louie and Ralph learn new tricks, find new favorite spots and get new toys as you play with them. | Louie playing at 2× and the cat toy basket, two hearts |
+| `seasons` | March | Spring and / rain outside | Spring blossoms, summer green and fall leaves outside the windows, and rainy days now and then. | A crop of the spring title street (puddles), with code rain streaks and a few petals |
+| `out` | March | Going out / together | Walk down the street with Keegan to a café, the park or the farmers market. Dress up, and it goes in the memory book. | Park bench and bistro set on grass, a little CAFE sign |
+| `homes` | March | A new home / (one line) | Move to a new place or keep a second home, with a moving day. | Sarah's rowhouse, moving boxes and a key on a tag |
 
 - **The sneak peek:** until Keegan signs off on gens for it, the neighbors card shows the code stand-in from the mockup (a person and a dog under white sheets with question marks, the dog's tail peeking out). If Keegan approves picture(s) for it, they replace the stand-in with no other change.
 - **When a feature ships:** its card gets a HERE NOW! stamp for that update, then is gone in the next one. New cards come with the update that adds them, and light up the new-cards dot.
+- **Each card is a promise:** every feature on it gets its own spec and an approved mockup before it's built, in its month (bible To do, Roadmap to March). A card whose feature slips moves to the next tab, and the board never shows a month past March.
 - No real people, brands or private story on any card. Cards and notes are the same in her private copy and the public build.
 
 ## Part D: her hearts reach Keegan
