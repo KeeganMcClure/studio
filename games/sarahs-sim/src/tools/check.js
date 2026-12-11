@@ -3035,15 +3035,11 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     const r = await page.evaluate(() => {
       const G = SSG, out = [];
       G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null;
-      // the starting home has every piece but a laundry basket, so 10 spots; one set down makes 11
-      const home = SS.chargerHides(G).map(h => h.key), want = ['cushion', 'sheets', 'ralph', 'fridge', 'tub', 'desk', 'shelf', 'coat', 'tv', 'louie'];
-      want.forEach(k => { if (home.indexOf(k) < 0) out.push('the starting home has no ' + k + ' spot'); });
-      if (home.indexOf('basket') < 0) {
-        const W = G.W; let put = null;
-        for (let y = W.ay; y < W.ay + W.home.d && !put; y++) for (let x = W.ax; x < W.ax + W.home.w && !put; x++) if (W.check({ id: 'laundry-basket', f: 0, x, y, r: 0 }).ok) put = W.add({ id: 'laundry-basket', f: 0, x, y, r: 0, sw: 0 });
-        if (!put) out.push('no room for a laundry basket');
-      }
-      const all = SS.chargerHides(G).map(h => h.key); if (all.length !== 11 || all.indexOf('basket') < 0) out.push('with a laundry basket, ' + all.length + ' spots: ' + all.join(' '));
+      // the starting home has all 11: the laundry basket by the tub came in with the repeats prompt (Keegan, Dec 11)
+      const all = SS.chargerHides(G).map(h => h.key), want = ['cushion', 'sheets', 'ralph', 'fridge', 'basket', 'tub', 'desk', 'shelf', 'coat', 'tv', 'louie'];
+      want.forEach(k => { if (all.indexOf(k) < 0) out.push('the starting home has no ' + k + ' spot'); });
+      if (all.length !== 11) out.push('the starting home has ' + all.length + ' charger spots, not 11');
+      if (!SS.choreSpot(G, 'laundry')) out.push('Fold laundry has no spot in the starting home');
       G.save.shown.charger = []; const keys = [];
       for (let i = 0; i < 11; i++) { SS.startHunt(G); keys.push(G.hunt.hide.key); if (!SS.huntMarks(G).some(m => m.key === G.hunt.spot)) out.push(G.hunt.hide.key + ': no question mark on the spot'); G.hunt = null; }
       if (new Set(keys).size !== 11) out.push('11 hunts repeat a spot: ' + keys.join(' '));
@@ -3052,7 +3048,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       const left = G.save.phone; G.idle = null; if (Math.abs(left - (1 - 600 / 1800)) > .02) out.push('10 minutes of scrolling leaves ' + Math.round(left * 100) + '%, not about 67%');
       return out;
     });
-    report('repeats Job 2: the starting home has 10 charger spots and a laundry basket makes 11, 11 hunts never repeat one, and a full battery lasts about 30 minutes of scrolling', r.concat(errors)); await ctx.close();
+    report('repeats Job 2: the starting home has all 11 charger spots (its laundry basket too, and Fold laundry\'s spot), 11 hunts never repeat one, and a full battery lasts about 30 minutes of scrolling', r.concat(errors)); await ctx.close();
   }
 
   // ---------- 6v. Keegan's notes hidden around the home (spec 007, part C) ----------
