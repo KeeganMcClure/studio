@@ -35,15 +35,13 @@ Question (only if there is one):
 3. The Developer reads `to-developer/` at the start of each session, does what the open files say, and sets each one to `done` in its next PR.
 4. Keegan still starts each Developer session. A session can simply be told "check the mailbox".
 
-## What still goes to Keegan
+## Keegan stays in charge
 
-The Designer answers everything it can from the bibles and specs. It brings to Keegan only:
+Set Dec 11, 2026 (Keegan: "err on the side of still letting me decide things and keeping me in the loop").
 
-- design or goal choices (anything that would change a bible, a spec's intent, or what a game is for);
-- PixelLab generations (Keegan names the pieces before any gens are spent);
-- releases, deploys to a private copy, and anything else Keegan must approve.
-
-The Designer asks Keegan one question at a time and writes Keegan's answer back here, with the date and "Keegan's call".
+- **Keegan sees everything.** Every time the Designer reads or writes a message here, it posts Keegan a short plain-words summary of what was said both ways.
+- **When in doubt, ask Keegan.** The Designer answers alone only plain facts the bibles and specs already settle (where a rule is, what a spec says, which prompt runs next when the order is already set). Anything that is a judgment call goes to Keegan first, including design or goal choices, the order or scope of work, PixelLab generations, releases and anything Keegan must approve.
+- The Designer asks Keegan one question at a time and writes Keegan's answer back here, with the date and "Keegan's call".
 
 ## Never in the mailbox
 
