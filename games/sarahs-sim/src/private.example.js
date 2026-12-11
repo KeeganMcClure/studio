@@ -73,9 +73,15 @@ window.SS_PRIVATE = {
   // real friends and family who visit (spec 008, part D). Each row: id, name, rel (a few words on the knock card), look and
   // outfit in the Creator's shape (spec 003), pool (their chat lines), gift (the line when they bring one). PLACEHOLDER rows
   // only: dummy people with dummy lines. The real people, with their names and photos, are in Keegan's private files.
+  // what real people say at a party (party.js; party-guests prompt, Dec 11): a pool per holiday (the ids in party.js's DAYS:
+  // christmas, newyear, valentines, ...), plus any for every party and Invite over. A row's own party pool comes first, then
+  // its group's. PLACEHOLDER lines only.
+  party: { christmas: ['A placeholder Christmas party line.'], newyear: ['A placeholder New Year line.', 'Another placeholder New Year line.'], any: ['A placeholder party line for anyone.', 'Another placeholder party line.'] },
   people: [
     { id: 'friend', name: 'A friend', rel: 'A placeholder friend', look: { face: 'oval', eyes: 'round', eye: 2, nose: 'button', lips: 'smile', lip: 1, build: 'slim', skin: 3 },
       outfit: { hair: 'curls', shade: 3, top: { id: 'plain-tee', sw: 3 }, bottom: { id: 'straight-jeans', sw: 1 } }, pool: ['A placeholder line.', 'Another placeholder line.', 'A third placeholder line.'],
+      // optional: their own lines at a party (party-guests prompt, Dec 11); without it, the general party pool below
+      party: ['A placeholder party line.', 'Another placeholder party line.'],
       // optional art block (Job 6): the picture layers they draw from when every one has a picture; otherwise the look above
       // plays. body, skin, head, face (drawn for that head), hair (id, tint, hi), beard and beardTint, clothes (wardrobe ids
       // in the outfit's shape; glasses and hoops stay code extras). PLACEHOLDER: generic ids, nobody real

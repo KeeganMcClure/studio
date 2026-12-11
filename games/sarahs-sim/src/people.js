@@ -51,6 +51,49 @@
   // a real person whose row has an art block (Job 6) draws as a picture figure when every layer has a picture (pixart.js)
   function figureFor(V, t) { var art = V.art || (V.made && SS.madeArt ? SS.madeArt(V.look, V.outfit) : null), pic = art && SS.artRowFigure && SS.artRowFigure(art, 0, V.look); if (pic) return pic; var H = (SS.HAIR_SHADES || [])[V.outfit && V.outfit.shade || 0] || SS.HAIR_SHADES[0]; return SS.figureRaw(V.look, V.outfit, H, 0, t || 0); }
   SS.visitorFigure = figureFor;
+  // ---------- a real person (or one she made) walking in the home: a party guest (party-guests prompt, Dec 11, Job 1) ----------
+  // Their own front-hall figure (the picture figure, or the code one while theirs isn't drawn), shrunk to the map's size by
+  // the same filter that shrinks Sarah and Keegan's Style stacks at zoom (spec 015 part B), at 1x, 2x or 3x. Seen from the
+  // front, or the back walking away; the walk splits the legs at the hip like the zoomed people. Nothing new is drawn.
+  var MAPFIG = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
+  function footOf(cv) {   // the lowest painted row, and the middle of what's painted in the rows just above it
+    var W = cv.width, H = cv.height, d = cv.getContext('2d').getImageData(0, 0, W, H).data, top = -1, bot = -1;
+    for (var i = 3; i < d.length; i += 4) if (d[i] > 128) { var y = Math.floor(i / 4 / W); if (top < 0) top = y; bot = y; }
+    if (bot < 0) return null;
+    var l = W, r = -1; for (var yy = Math.max(0, bot - 8); yy <= bot; yy++) for (var x = 0; x < W; x++) if (d[(yy * W + x) * 4 + 3] > 128) { if (x < l) l = x; if (x > r) r = x; }
+    return { ax: Math.round((l + r) / 2), ay: bot, top: top };
+  }
+  function mapFig(src, s, z, pose) {
+    var all = MAPFIG && MAPFIG.get(src); if (!all) { all = {}; if (MAPFIG) MAPFIG.set(src, all); }
+    var k = s + '|' + z, f = all[k];
+    if (!f) { var ft = footOf(src); if (!ft) return null; f = all[k] = SS.artShrink(src, ft.ax, ft.ay, s * z); f.top = f.ay - Math.round((ft.ay - ft.top) * s * z); }
+    if (pose !== 'walk1' && pose !== 'walk2') return f;
+    if (!f[pose]) { // the legs (the bottom quarter) step: one side lifted a row, the body bobs a row down
+      var cv = document.createElement('canvas'); cv.width = f.cv.width; cv.height = f.cv.height;
+      var c = cv.getContext('2d'), W = cv.width, H = cv.height, hip = f.ay - Math.round((f.ay - f.top) / 4), mid = f.ax;
+      c.drawImage(f.cv, 0, 0, W, hip, 0, z, W, hip);
+      c.drawImage(f.cv, 0, hip, mid, H - hip, 0, hip - (pose === 'walk1' ? z : 0), mid, H - hip);
+      c.drawImage(f.cv, mid, hip, W - mid, H - hip, mid, hip - (pose === 'walk2' ? z : 0), W - mid, H - hip);
+      f[pose] = cv;
+    }
+    return { cv: f[pose], ax: f.ax, ay: f.ay, top: f.top };
+  }
+  SS.drawVisitorMap = function (c, key, x, y, o) {
+    var V = SS.VISITORS[key]; if (!V || !V.look) return null;
+    o = o || {};
+    var art = V.art || (V.made && SS.madeArt ? SS.madeArt(V.look, V.outfit) : null), face = o.back ? 2 : 0;
+    var pic = art && SS.artRowFigure ? SS.artRowFigure(art, face, V.look) : null, src = pic, s;
+    // a picture figure: the scale from Sarah's Style picture to her map picture (0.284 once measured); the code figure is a
+    // little shorter in its canvas
+    if (pic) { var Z = SS.artZoomScale && SS.artZoomScale('sarah'); s = Z ? Z.s : .284; }
+    else { var H = (SS.HAIR_SHADES || [])[V.outfit && V.outfit.shade || 0] || SS.HAIR_SHADES[0]; src = SS.figureRaw(V.look, V.outfit, H, face, 0); s = .336; }
+    var z = SS.zoomZ ? SS.zoomZ() || 1 : 1, X = Math.round(x), Y = Math.round(y);
+    c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); c.ellipse(X, Y, 8, 3, 0, 0, 7); c.fill();
+    if (src.waiting) return (SS.lastTop = Y - 40);   // their picture is still decoding: a moment of nothing, never code
+    var f = mapFig(src, s, z, o.pose); if (!f) return (SS.lastTop = Y - 40);
+    SS.drawZoomPic(c, f.cv, z, [f.ax / z, f.ay / z], X, Y, o.flip);
+    return (SS.lastTop = Y - Math.round((f.ay - f.top) / z) + 2);
+  };
   function register(key, V) {
     SS.VISITORS[key] = V;
     if (SS.addGigWho) SS.addGigWho(key, { name: V.name, she: 'THEY', rel: V.rel });
