@@ -80,12 +80,27 @@
     G.menu = m;
     var A = window.StudioArt; if (A && A.warm && SS.choreArtOn()) A.warm(ART_SETS[id]);   // only this chore's pieces (Job 2)
   };
+  // the plants growing in her home now (not resting under the snow), one row each
+  function growingRows(G) {
+    var W = G && G.W, out = []; if (!W) return out;
+    W.pieces.forEach(function (p) { var d = SS.DEF[p.id]; if (!d || !d.plant || SS.plantResting(W, p)) return; var r = SS.plantRow(p); if (r && out.indexOf(r) < 0) out.push(r); });
+    return out;
+  }
+  SS.choreGrowing = function (G) { return growingRows(G); };
   function ensure(m) { m.cells = m.cells || {}; }
   var SETUP = {
     mow: function (m) { m.n = 7; m.cells = {}; m.tool = [3.5, 6.5]; },
     vacuum: function (m) { m.n = 6; m.dust = []; for (var i = 0; i < 12; i++) m.dust.push({ x: .5 + hash(i, m.seed) * 5, y: .5 + hash(m.seed, i * 3) * 5, gone: false }); m.tool = [3, 3]; m.ralph = 0; },
     weed: function (m) { m.n = 6; m.weeds = []; for (var i = 0; i < 9; i++) m.weeds.push({ x: .6 + (i % 3) * 2 + hash(i, 2) * .6, y: 1.2 + Math.floor(i / 3) * 1.6 + hash(2, i) * .4, tugs: i === 4 ? 2 : 1, out: false, fly: 0 }); },
-    water: function (m) { m.n = 6; var rows = SS.PLANTS.filter(function (r) { return r.kind !== 'houseplant'; }); m.plants = []; for (var i = 0; i < 6; i++) m.plants.push({ x: 1 + (i % 3) * 2, y: 1.3 + Math.floor(i / 3) * 2.6, row: rows[(i * 5 + m.seed) % rows.length], w: 0 }); },
+    water: function (m) {
+      m.n = 6; m.winter = SS.gardenSeason() === 'winter';
+      // in winter it waters what is actually growing: her greenhouse and potted plants, in pots on the snow; never the beds
+      // resting under it (minigames Job 3). Other seasons: this season's plants in the beds
+      var rows = m.winter ? growingRows(SS.G) : SS.PLANTS.filter(function (r) { return r.kind !== 'houseplant' && !r.pot && (r.seasons.indexOf(SS.gardenSeason()) >= 0 || r.seasons.indexOf('all') >= 0); });
+      if (!rows.length) rows = SS.PLANTS.filter(function (r) { return r.kind !== 'houseplant'; });
+      var n = m.winter ? Math.min(6, Math.max(1, rows.length)) : 6;
+      m.plants = []; for (var i = 0; i < n; i++) m.plants.push({ x: 1 + (i % 3) * 2, y: 1.3 + Math.floor(i / 3) * 2.6, row: rows[m.winter ? i % rows.length : (i * 5 + m.seed) % rows.length], w: 0 });
+    },
     rake: function (m) { m.n = 7; m.leaves = []; for (var i = 0; i < 16; i++) m.leaves.push({ x: .5 + hash(i, m.seed) * 6, y: .5 + hash(m.seed, i * 7) * 6, col: ['#e8862e', '#d2363c', '#f7c22e', '#c96f45'][i % 4], k: i % 4, inPile: false, t: 0 }); m.pile = [4.8, 4.8]; },
     shovel: function (m) { m.n = 7; m.path = []; for (var i = 0; i < 7; i++) m.path.push({ x: 3, y: 6 - i, snow: 1 }); for (var j = 0; j < 7; j++) m.path.push({ x: 4, y: 6 - j, snow: 1 }); },
     dishes: function (m) { m.plates = 4; m.cur = 0; m.stack = 0; m.spots = newSpots(m); m.wob = 0; },
@@ -214,6 +229,10 @@
     laundry: function (x, y) { R(x + 2, y + 13, 14, 5, '#e6d3b0'); R(x + 3, y + 9, 12, 4, '#9cc1b6'); R(x + 3, y + 5, 12, 4, '#e46f8b'); R(x + 3, y + 5, 12, 1, '#f39bb0'); }
   };
   function lawn(m, t) {
+    // the season's ground, as the yard has it (minigames Job 3): snow in winter, fallen leaves in fall (Rake has its own)
+    var sea = SS.gardenSeason();
+    m.ground = sea === 'winter' ? 'snow' : sea === 'fall' && m.id !== 'rake' ? 'leaves' : 'grass';
+    if (sea === 'winter') { snowGround(m.n); return; }
     for (var j = 0; j < m.n; j++) for (var i = 0; i < m.n; i++) {
       var mowed = m.id !== 'mow' || m.cells[i + ',' + j] || (m.end && m.pct >= .98);
       var a = iso(i, j), b = iso(i + 1, j), cc = iso(i + 1, j + 1), d = iso(i, j + 1);
@@ -221,14 +240,21 @@
       if (!mowed) for (var k = 0; k < 8; k++) { var p = iso(i + hash(i * 3 + k, j) * .95, j + hash(i, j * 5 + k) * .95), sw = Math.round(Math.sin((t + k) / 2)); R(p[0], p[1] - 5, 1, 5, C2.tall[2]); R(p[0] + 1 + sw, p[1] - 6, 1, 3, C2.grassHi); R(p[0] - 1, p[1] - 3, 1, 3, C2.tall[0]); }
       else for (var k2 = 0; k2 < 3; k2++) { var p2 = iso(i + hash(k2, i + j) * .9, j + hash(j, k2 + i) * .9); R(p2[0], p2[1] - 1, 2, 1, j % 2 ? '#7db35e' : '#c4e39a'); }
     }
+    if (sea === 'fall' && m.id !== 'rake') for (var f = 0; f < m.n * 3; f++) { var lp = iso(hash(f, 7) * m.n, hash(11, f) * m.n), lc = ['#e8862e', '#d2363c', '#f7c22e', '#c96f45'][f % 4]; R(lp[0] - 1, lp[1] - 1, 3, 2, lc); R(lp[0], lp[1] - 2, 1, 1, lc); }
     edge(m.n, '#6b4a30', '#523621');
     fence(m.n);
+  }
+  function snowGround(n) {
+    for (var j = 0; j < n; j++) for (var i = 0; i < n; i++) { var a = iso(i, j), b = iso(i + 1, j), cc = iso(i + 1, j + 1), d = iso(i, j + 1); poly([a, b, cc, d], (i + j) % 2 ? '#f4f1fb' : '#eaeaf5'); }
+    edge(n, '#8e9aa8', '#6f7a88'); fence(n);
   }
   function edge(n, a, b) { var D = iso(0, n), C = iso(n, n), B = iso(n, 0); poly([D, C, [C[0], C[1] + 8], [D[0], D[1] + 8]], a); poly([B, C, [C[0], C[1] + 8], [B[0], B[1] + 8]], b); }
   function fence(n) {
     for (var x = 0; x < n; x += .34) { var q = iso(x, 0), q2 = iso(x + .34, 0); poly([q, q2, up(q2, 24), up([(q[0] + q2[0]) / 2, (q[1] + q2[1]) / 2], 27), up(q, 24)], ['#e7c79a', '#d8b283', '#c9a271'][Math.round(x * 3) % 3]); }
     for (var y = 0; y < n; y += .34) { var r = iso(0, y), r2 = iso(0, y + .34); poly([r, r2, up(r2, 24), up([(r[0] + r2[0]) / 2, (r[1] + r2[1]) / 2], 27), up(r, 24)], ['#f0d4aa', '#e7c79a', '#dcbb8c'][Math.round(y * 3) % 3]); }
-    for (var f = 0; f < 18; f++) { var fp = f < 9 ? iso(.3 + f * .7, .15) : iso(.15, .3 + (f - 9) * .7); R(fp[0] - 2, fp[1] - 5, 4, 4, '#5c9046'); R(fp[0] - 1, fp[1] - 7, 3, 3, ['#e46f8b', '#ffd56b', '#c8a6d8', '#f39bb0'][f % 4]); }
+    var win = SS.gardenSeason() === 'winter';   // in winter, snow along the fence foot in place of the flowers (minigames Job 3)
+    for (var f = 0; f < 18; f++) { var fp = f < 9 ? iso(.3 + f * .7, .15) : iso(.15, .3 + (f - 9) * .7); if (win) { R(fp[0] - 3, fp[1] - 3, 6, 3, '#ffffff'); R(fp[0] - 2, fp[1] - 4, 4, 1, '#f4f1fb'); continue; } R(fp[0] - 2, fp[1] - 5, 4, 4, '#5c9046'); R(fp[0] - 1, fp[1] - 7, 3, 3, ['#e46f8b', '#ffd56b', '#c8a6d8', '#f39bb0'][f % 4]); }
+    if (win) { for (var x2 = 0; x2 < n; x2 += .34) { var s0 = up(iso(x2, 0), 24); R(s0[0] - 1, s0[1] - 2, 9, 2, '#ffffff'); } for (var y2 = 0; y2 < n; y2 += .34) { var s1 = up(iso(0, y2), 24); R(s1[0] - 8, s1[1] - 2, 9, 2, '#ffffff'); } }   // and on its top
   }
   function sky(W, H, t, winter) {
     var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, winter ? '#b9cbe2' : '#9cc8ea'); g.addColorStop(1, winter ? '#eef3f9' : '#d8ecf6'); c.fillStyle = g; c.fillRect(0, 0, W, H);
@@ -323,8 +349,9 @@
     },
     water: function (G, m, W, H, t, now) {
       lawn(m, t);
-      [[.4, .8], [.4, 3.4]].forEach(function (b) { var a = iso(b[0], b[1]), bb = iso(b[0] + 5.2, b[1]), cc = iso(b[0] + 5.2, b[1] + 1), d = iso(b[0], b[1] + 1); poly([d, cc, up(cc, 5), up(d, 5)], '#a8683f'); poly([up(a, 5), up(bb, 5), up(cc, 5), up(d, 5)], '#6b452d'); });
-      m.plants.forEach(function (q) { var p = iso(q.x, q.y); SS.drawPlantAt(c, p[0], p[1] - 5, q.row, 3, q.w < 1, false); if (q.w > 0 && q.w < 1) { R(p[0] - 6, p[1] + 2, 12, 2, '#3b2430'); R(p[0] - 6, p[1] + 2, Math.round(12 * q.w), 2, '#7fc4dc'); } if (q.w >= 1) SS.choreSparkle(c, p[0] + 6, p[1] - 18, .35); });
+      if (!m.winter) [[.4, .8], [.4, 3.4]].forEach(function (b) { var a = iso(b[0], b[1]), bb = iso(b[0] + 5.2, b[1]), cc = iso(b[0] + 5.2, b[1] + 1), d = iso(b[0], b[1] + 1); poly([d, cc, up(cc, 5), up(d, 5)], '#a8683f'); poly([up(a, 5), up(bb, 5), up(cc, 5), up(d, 5)], '#6b452d'); });
+      m.plants.forEach(function (q) { var p = iso(q.x, q.y); if (m.winter) { R(p[0] - 5, p[1] - 5, 10, 7, '#c96f45'); R(p[0] - 6, p[1] - 6, 12, 2, '#d98a5c'); R(p[0] - 4, p[1] + 2, 8, 1, '#a8573a'); }   // in its pot on the snow (minigames Job 3)
+        SS.drawPlantAt(c, p[0], p[1] - 5, q.row, 3, q.w < 1, false); if (q.w > 0 && q.w < 1) { R(p[0] - 6, p[1] + 2, 12, 2, '#3b2430'); R(p[0] - 6, p[1] + 2, Math.round(12 * q.w), 2, '#7fc4dc'); } if (q.w >= 1) SS.choreSparkle(c, p[0] + 6, p[1] - 18, .35); });
       if (m.can) {
         var cp = iso(m.can[0], m.can[1]);
         if (ON) { pic('watering-can', cp[0] + 25, cp[1] - 10, 1); for (var i2 = 0; i2 < 5; i2++) R(cp[0] + 1 - i2 % 2 * 2, cp[1] - 36 + ((t * 3 + i2 * 5) % 26), 1, 2, '#9fd3ea'); }   // the spout's tip is over the held spot
@@ -346,8 +373,7 @@
       if (m.tool && !m.end) { var q = iso(m.tool[0], m.tool[1]); if (ON) pic('garden-rake', q[0] + 13, q[1] + 2, 1); else { codePiece(); ICON.rake(q[0] - 8, q[1] - 22); } finger(q[0], q[1] - 26); }
     },
     shovel: function (G, m, W, H, t, now) {
-      for (var j = 0; j < m.n; j++) for (var i = 0; i < m.n; i++) { var a = iso(i, j), b = iso(i + 1, j), cc = iso(i + 1, j + 1), d = iso(i, j + 1); poly([a, b, cc, d], (i + j) % 2 ? '#f4f1fb' : '#eaeaf5'); }
-      edge(m.n, '#8e9aa8', '#6f7a88'); fence(m.n);
+      snowGround(m.n); m.ground = 'snow';
       // the back door the path leads to
       var d0 = iso(3, 0), d1 = iso(5, 0); poly([d0, d1, up(d1, 40), up(d0, 40)], '#b9584a'); var e0 = iso(3.4, 0), e1 = iso(4.6, 0); poly([e0, e1, up(e1, 32), up(e0, 32)], '#3d6b5c');
       var piles = 0;
@@ -436,10 +462,22 @@
 
   // ---------- finding them in Life: a sparkle on the spot (part D, How she finds them) ----------
   // ready when it's in season and it's been long enough since she last did it properly (or never)
+  function firstChores() {
+    var out = CHORES.filter(function (c) { return c.every === 1; }).map(function (c) { return c.id; });
+    var yard = CHORES.filter(function (c) { return c.yard && c.every > 1 && SS.choreInSeason(c); }).sort(function (a, b) { return (a.seasons || [1, 2, 3, 4]).length - (b.seasons || [1, 2, 3, 4]).length; })[0];   // the season's own first: snow, leaves, then the lawn
+    if (yard) out.push(yard.id);
+    return out;
+  }
   SS.choreReady = function (G, id) {
     var ch = BYID[id]; if (!ch || !SS.choreInSeason(ch)) return false;
     var last = (G.save.choreDone || {})[id] || 0;
-    if (!last) { var first = G.save.choreStart || (G.save.choreStart = SS.now().getTime()); last = first - (ch.every - 1) * DAY; }
+    if (!last) {
+      // a new save: the daily chores and one in-season yard chore are ready from the first open (minigames Job 1); the rest
+      // count from then, as before. Old saves keep their stamp and have no list
+      if (!G.save.choreStart) { G.save.choreStart = SS.now().getTime(); G.save.choreFirst = firstChores(); }
+      if ((G.save.choreFirst || []).indexOf(id) >= 0) return true;
+      last = G.save.choreStart - (ch.every - 1) * DAY;
+    }
     return SS.now().getTime() - last >= ch.every * DAY;
   };
   // where each chore's sparkle goes, in lot tiles on floor 1: the yard ones on the open ground (weeding and watering need
@@ -449,7 +487,12 @@
     var piece = function (test) { var p = W.pieces.filter(function (q) { return test(q, SS.DEF[q.id]); })[0]; if (!p) return null; var f = W.floorOf(p) || 0, h = p.host ? W.hostOf(p) : p; return { f: f, x: h.x + .5, y: h.y + .5 }; };
     if (id === 'mow' || id === 'rake' || id === 'shovel') { var open = SS.yardTiles(W).filter(function (t) { return t[1] < W.ay; }); if (!open.length) return null; var t = open[Math.floor(open.length / 2)]; return { f: 0, x: t[0] + .5, y: t[1] + .5, yard: true }; }
     if (id === 'weed') { var b = piece(function (q, d) { return d.garden && d.yard === 'out'; }); return b && (b.yard = true, b); }
-    if (id === 'water') { var pl = piece(function (q, d) { return d.plant && !SS.plantSheltered(W, q); }); return pl && (pl.yard = true, pl); }
+    if (id === 'water') {
+      if (SS.gardenSeason() === 'winter') {   // only what's growing: no sparkle when everything outside rests (minigames Job 3)
+        var gp = piece(function (q, d) { return d.plant && !SS.plantResting(W, q); }); if (!gp) return null;
+        gp.yard = !W.inside(gp.f, Math.floor(gp.x), Math.floor(gp.y)); return gp;
+      }
+      var pl = piece(function (q, d) { return d.plant && !SS.plantSheltered(W, q); }); return pl && (pl.yard = true, pl); }
     if (id === 'dishes') return piece(function (q, d) { return d.use === 'sink' && d.row === 'kitchen'; });
     if (id === 'laundry') return piece(function (q) { return q.id === 'laundry-basket'; });
     if (id === 'vacuum') return { f: 0, x: W.ax + W.home.w / 2, y: W.ay + W.home.d - 2 };

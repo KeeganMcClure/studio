@@ -25,6 +25,46 @@ What the Developer has built, newest first. The Designer reads this before every
 - The code-drawn pieces are filtered too, not only pictures, so a code piece beside a filtered picture doesn't look blockier. Steam, glows, sparkles, lights and the sky are not filtered; an effect painted into a piece's own sprite (a lit lamp's shade) is.
 - Party guests and visitors (the neighbors) are one PixelLab figure picture each, not Style layers, and have no bigger drawing, so at zoom they keep today's blown-up map picture (not filtered either: the filter is for furniture). Say if they look out of place beside Sarah and Keegan; the MMPX filter could go on them too.
 
+## Dec 11, 2026: Fixes from the minigame review (Dev prompt Dec 11, Jobs 1 to 7)
+
+- **Job 1, chores on her first day:** confirmed the cause. `SS.choreReady` stamped `choreStart` the first time it was asked and counted every chore as last done `every − 1` days before that, so nothing was ready for a day. Now a new save marks the daily chores (Water, Dishes) and one in-season yard chore (the season's own first: Shovel snow in winter, Rake in fall) ready from the first open. After that the timing is the same. Old saves keep their stamp and get no list.
+- **Job 2, winter seeds:** in winter the all-year seed cards say GREENHOUSE OR POT in place of the price, and sort after the winter seeds. Dropping one on an outdoor bed shows "That one needs the greenhouse or a pot in winter." and the card stays in the tray. Planting in the greenhouse or a pot works as before.
+- **Job 3, the chore scenes follow the season:** the chore yard uses the season's ground: snow in winter (Shovel's snow), with snow along the fence foot, and fallen leaves in fall. In winter, Water waters what is actually growing (her greenhouse and potted plants, in their pots on the snow), never the resting beds. With nothing growing, Water's sparkle doesn't show. Mow and Weed stay out of season. Rake keeps its fall look.
+- **Job 4, snow on the beds and the yard:** in winter the yard's lawn is drawn in the street's snow colour. It is drawn on its own layer behind the home, so the light tint doesn't turn it tan at dusk. Soil and gravel tiles show the snow with a speck. Outdoor beds, planters and the like get a snow cap on their soil, and resting plants sit under it as a small snowy mound. The greenhouse, anything in a room and anything standing in a sheltered piece stay clear. June has no snow.
+  - Deviation: the cap is found from each picture's own soil (its top face, by shape and colour) and painted snow-white, not drawn as a separate code shape. A drawn shape didn't line up with the five garden pictures at all four turns.
+- **Job 5, the camera photo's black sky:** the cause was `SS.snap` (the live camera's shot), not `G.renderShot`, which already drew the sky. The photo now draws the sky by the clock under the home, cropped to the frame, as the viewfinder shows. The Guide's pictures (`renderShot`) were checked and were already right.
+- **Job 6, the tub through the wall:** two causes. The tub's pictures carried a one-tile `shift` from Dec 6, made for the old pictures; the pictures redrawn in PR #484 already run along the tub's tiles, so the shift pushed it over the wall. The shift is gone (art list note updated). Also, any floor piece standing against a front wall (one between it and the camera) is now clipped at that wall's outside face, so no picture hangs over the bricks at any turn.
+- **Job 7, cooking shows the food:** the stack steps draw `plate-clean` at 2x, or `cast-iron-pan` for nachos, beef and the sloppy joe skillet. The marker that swings is the next ingredient's picture, in the order the dish lists them. Each drop leaves it on the plate, and the pile carries across the dish's stack steps; the last step ends on the plated dish as before. Keegan's prop follows his line: the box grater stands centred on his board for grating; the mixing bowl for mixing, stirring and whisking, and the saucepan for warming, the sauce, the rice and melting, both on the counter left of his board with the board empty; toast with the knife for buttering; otherwise the knife. The three props landed from the art thread on Dec 11 (box-grater, mixing-bowl-whisk, saucepan in the art list, approved). They don't count toward `SS.cookArtOn()`, and a line keeps the knife if its prop's picture isn't in.
+  - Deviation: the ingredients stack at 1x on the 2x plate. At 2x each is about 60 px and six of them cover the scene.
+- **Left:** nothing from this prompt. Waiting for the money pacing review, as the prompt says: Done at 0% still pays 20 coins, parties say "Nobody can come yet" all Christmas week, and the stack game is the same for Fill, Roll and Plate.
+- **Checks** (`npm run check` in `src/`, its steps run one by one):
+  - `sync-shared.js check`: passed. `sound-check.js`: passed. `build.js`: built.
+  - `check.js` with pictures: all checks passed (102). `art-check.js`: all art checks passed.
+  - `check.js --art=code`: 99 passed and 1 failed once: the older saves check (bug round I28, I29) said "the backup did not bring back book". It passed 6 times out of 6 on its own afterwards, 4 of them run side by side, so it looks like a timing race in that check, not this work. Left as it is.
+  - The lines for this work, ok in both modes:
+    - minigames Job 1: a new Life save on Dec 25, Dishes ready at the sink on floor 1 and Shovel snow in the yard
+    - minigames Job 2: in winter the all-year seeds say GREENHOUSE OR POT, after the winter seeds, and one dropped outside says so and stays in the tray
+    - minigames Job 3: the chore yard follows the season: snow in winter, Water only for what grows, leaves in fall
+    - minigames Job 4: winter snow on outdoor beds and planters, the yard lawn and soil the street's snow color morning, dusk and night, clear under a roof, resting plants under snow, gone in June
+    - minigames Job 5: the camera photo and the Guide pictures show the sky and the neighborhood behind the home, not black
+    - minigames Job 6: no piece of the starting home draws past a wall it stands against, on every floor at all four turns; the tub lines up with its tiles
+    - minigames Job 7: every dish's stack steps draw only pictures (the plate or its pan, the ingredients dropped in order and carried across steps, the next one swinging); Keegan's prop follows his line, the knife until a prop is in
+
+## Dec 11, 2026: Holidays open on their things, and midnight on New Year's Eve (dates prompt, Jobs 2 and 3)
+
+- **Job 2, open on the floor with the day's things:** the first open of a day with a holiday's dressing out, or Christmas gifts from the tree waiting, opens on the floor holding them, at 1x, centred on the tree (or the first gift) or on the middle of the dressing. After that first open, the home opens as before. It is kept once a day in the save. This takes over first-20-minutes Job 4's Christmas-morning opening.
+- **Job 3, midnight on New Year's Eve:**
+  1. The streamers and cider stay up until 6 AM on Jan 1, then go as before.
+  2. At 12:00 AM Jan 1 with the game open on the home: the toast HAPPY NEW YEAR, "Here's to another year together." (the Designer's draft), and the Fourth of July fireworks over the street from 12:00 to 12:30 AM. In the same room, Sarah and Keegan hug (a kiss where kisses are on); otherwise they cheer. Once a year.
+  3. The `nye` moment fires only for the midnight moment (open between 11:59 PM and 12:30 AM). Old saves that have it keep it.
+- **Left:** nothing from these two jobs. No bible To do line closes.
+- **Checks:**
+  - `sync-shared.js check`: passed. `sound-check.js`: passed. `build.js`: built.
+  - `check.js --art=code`: all checks passed (93). `check.js` with pictures: all checks passed (95). `art-check.js`: all art checks passed.
+  - The lines for this work, ok in both modes:
+    - dates Job 2: on Christmas Eve, Christmas night and New Year's Eve the first open is on the floor with the day's things, centred; the next opens as always
+    - dates Job 3: midnight on New Year's Eve brings the toast, fireworks and a hug or a cheer; the streamers stay till 6 AM; nye only for midnight
+
 ## Dec 11, 2026: The first 20 minutes as Sarah (Dev prompt Dec 11, Jobs 1 to 8) and the lost Christmas note (dates prompt, Job 1)
 
 - **Job 1, "SOMETHING WENT WRONG" when the first friend knocked:** confirmed the Designer's cause. On the phone a picture decodes the first time it's drawn, and while a head was still decoding `headBoxId` read its size (null) and threw. It now returns nothing until the picture is ready, and caches no box until then. Every caller copes: the knock bubble and face draw an empty box for that frame, Style and the Creator wait, and no code face shows for a moment. The visitor's head, body, face, hair and clothes start decoding 15 seconds before a knock.

@@ -4442,8 +4442,7 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles. shift 1 (Developer, Dec 6): the pictures run across the tub's tiles at turn 0, so its turns start one step on.",
-    "shift": 1,
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles. No shift (Developer, Dec 11): the Dec 6 shift 1 was for the first pictures; the redrawn ones (PR #484) already run along the tub's tiles, and the shift turned them across, so the tub hung past the wall (minigames prompt Dec 11, Job 6).",
     "props": [
       {
         "id": "prop-bubble-bath",
@@ -16786,6 +16785,57 @@
     },
     "approved": "2026-12-06",
     "note": "Cooking ingredient (minigames/README.md). Anchor = bottom centre. Cooking switches to pictures whole, once every dish, ingredient and step has one (cooking.js, SS.cookArtMissing)."
+  },
+  "box-grater": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        18,
+        53
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-11",
+    "note": "Keegan's board prop (minigames/README.md; minigames prompt Dec 11, Job 7), picked by his line in cooking.js (keeganBoard). Anchor = bottom centre. An extra: cooking switches to pictures without it (SS.cookArtMissing). Placement (Keegan, Dec 11): centred on his board in place of the knife."
+  },
+  "mixing-bowl-whisk": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        23,
+        51
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-11",
+    "note": "Keegan's board prop (minigames/README.md; minigames prompt Dec 11, Job 7), picked by his line in cooking.js (keeganBoard). Anchor = bottom centre. An extra: cooking switches to pictures without it (SS.cookArtMissing). Placement (Keegan, Dec 11): on the counter left of his board, the board empty."
+  },
+  "saucepan": {
+    "kind": "minigame",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        25,
+        44
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-11",
+    "note": "Keegan's board prop (minigames/README.md; minigames prompt Dec 11, Job 7), picked by his line in cooking.js (keeganBoard). Anchor = bottom centre. An extra: cooking switches to pictures without it (SS.cookArtMissing). Placement (Keegan, Dec 11): on the counter left of his board, the board empty."
   },
   "toast": {
     "kind": "minigame",

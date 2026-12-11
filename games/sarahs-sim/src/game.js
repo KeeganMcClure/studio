@@ -165,9 +165,10 @@
     if (cur !== 'philly' && s.homes[cur]) SS.goHome(G, cur);
     G.styleGig = null; SS.scheduleKnock(G);   // a visitor may knock after a few minutes (spec 008, part A)
     SS.askParty(G);   // on a holiday day, the Party card (spec 009, part C; party.js)
-    // Christmas morning, with the gifts still unopened: it opens on the tree's floor, centred on the tree (first-20-minutes Job 4)
-    var tr = mode === 'life' && SS.isChristmasMorning && SS.isChristmasMorning(G);
-    if (tr) { var tf = G.W.floorOf(tr), tft = G.W.foot(tr); G.cam.zoom = 1; G.centerOn(tf, (tft[0] + tft[2]) / 2, (tft[1] + tft[3]) / 2); }
+    // a holiday's things out, or Christmas gifts waiting: the first open that day is on their floor, centred on the tree or the
+    // dressing (first-20-minutes Job 4, dates Job 2)
+    var tr = mode === 'life' && SS.holidayFocus(G);
+    G.holFocus = tr || null; if (tr) { G.cam.zoom = 1; G.centerOn(tr.f, tr.x, tr.y); G.changed(true); }   // kept: once a day
     // Sandbox on Dec 25 to Jan 6 while Keegan's note is still under the tree in Life: one toast, once (first-20-minutes Job 3)
     var dn = SS.now(), xmas = (dn.getMonth() === 11 && dn.getDate() >= 25) || (dn.getMonth() === 0 && dn.getDate() <= 6);
     if (mode === 'sandbox' && xmas && !SS.book().notes.tree && !localStorage.getItem('ss.giftHint')) { localStorage.setItem('ss.giftHint', '1'); G.toast('MERRY CHRISTMAS', 6500, 'Your Christmas gifts are waiting in Life.', { top: true }); }
@@ -328,7 +329,9 @@
     if (tab === 'ypaths') items = SS.yardGroundCards().concat(items);
     // seeds and pots out of season wait, "Back in June" (spec 005, part B, Seasons; mockups/yard-v1 frame 3)
     if (G.mode === 'life') items.forEach(function (it) { var row = it.def && it.def.plant && SS.PLANTS.filter(function (q) { return q.id === it.def.plant; })[0]; if (!row) return; var s = SS.gardenSeason(); if (row.seasons.indexOf(s) < 0 && row.seasons.indexOf('all') < 0) it.away = 'BACK IN ' + { spring: 'MARCH', summer: 'JUNE', fall: 'SEPTEMBER', winter: 'DECEMBER' }[row.seasons[0]]; });
-    if (tab === 'yseeds' || tab === 'ypots') items.sort(function (a, b) { return (a.away ? 1 : 0) - (b.away ? 1 : 0); });   // this season's first   // ground to paint comes first (spec 005, part A)
+    // all-year seeds in winter: GREENHOUSE OR POT in place of the price, after the winter seeds (minigames Job 2)
+    if (tab === 'yseeds') items.forEach(function (it) { if (!it.away && SS.needsShelter(it.def)) it.shelter = 'GREENHOUSE OR POT'; });
+    if (tab === 'yseeds' || tab === 'ypots') items.sort(function (a, b) { return (a.away ? 2 : a.shelter ? 1 : 0) - (b.away ? 2 : b.shelter ? 1 : 0); });   // this season's first   // ground to paint comes first (spec 005, part A)
     return { items: items, total: SS.CATALOG.filter(function (d) { return !d.craft; }).length };
   };
   // taking a card: the piece comes up held in the middle of the view (buttons) or under the finger (a drag)
@@ -419,7 +422,7 @@
     var H = G.hold, W = G.W;
     checkHold();
     if (!H.ok) {   // "Can't go there", at once, and the card stays in the tray (first-20-minutes Job 8)
-      var why = H.why === 'DOORWAY' ? 'Keep doorways clear.' : H.why === 'STAIRS' ? 'Keep the stairs clear.' : H.why === 'OUTDOORS' ? 'It goes outside.' : H.why === 'NEEDS A BED' ? 'Plant it in a bed or a pot.' : H.why === 'SEASON' ? 'Not its season out here.' : 'It doesn\'t fit there.';
+      var why = H.why === 'DOORWAY' ? 'Keep doorways clear.' : H.why === 'STAIRS' ? 'Keep the stairs clear.' : H.why === 'OUTDOORS' ? 'It goes outside.' : H.why === 'NEEDS A BED' ? 'Plant it in a bed or a pot.' : H.why === 'SEASON' ? (SS.needsShelter && SS.needsShelter(SS.DEF[H.inst.id]) ? 'That one needs the greenhouse or a pot in winter.' : 'Not its season out here.') : 'It doesn\'t fit there.';
       G.toast('CAN\'T GO THERE', 1600, why, { now: true }); SS.snd.fx('bump'); return false;
     }
     if (H.from === 'new') G.snapshot(); else { G.undo.push(JSON.stringify({ pieces: W.pieces.concat([H.orig]).concat(H.stack), stored: G.save.stored })); G.redo = []; }
@@ -1129,7 +1132,7 @@
           // the holidays' day follows the clock while she plays, not only when the home opens: past midnight into Christmas the
           // gifts and the note come, and 5 PM on Christmas Eve hangs the stockings (bug round A2, Dec 8). Each day's dressing
           // still comes once (its key in the save)
-          if (!G.gig && !G.away) { SS.bookTick(G); SS.treeNoteWaits(G); }
+          if (!G.gig && !G.away) { SS.bookTick(G); SS.treeNoteWaits(G); SS.newYearTick(G); }   // midnight on New Year's Eve (dates Job 3)
           SS.rewardsCheck(G);   // the memory book's rewards (spec 007, part D)
           if (!G.gig) { SS.gardenTick(G); SS.gardenRain(G); }   // plants grow, thirst and rest; rain some spring and summer days (spec 005)
           SS.knockTick(G);

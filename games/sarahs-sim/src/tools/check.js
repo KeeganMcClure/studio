@@ -2641,6 +2641,64 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     });
     report('dates Job 1: the note gift waits from Dec 25 through Dec 26, Dec 31 and Jan 10, files the note, and comes back to an old save', r.concat(errors)); await ctx.close();
   }
+  // dates Job 2: on a holiday the first open of the day is on the floor with the day's things, centred on them; the next open
+  // that day is where she left it
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-12-24&clock=12:00' });
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 20))));
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null;
+      const top = () => G.W.floors - 1, leaveUp = () => { G.setFloor(top()); G.changed(true); }, bot = () => G.H - SS.TRAY_H[G.trayState()];
+      if (G.W.floors < 2) { out.push('the home has one floor; nothing to test'); return out; }
+      const mid = p => { const f = G.W.floorOf(p), ft = p.wall ? [p.wall[0], p.wall[1], p.wall[0] + 1, p.wall[1] + 1] : G.W.foot(p.host ? G.W.hostOf(p) : p), v = SS.vp((ft[0] + ft[2]) / 2, (ft[1] + ft[3]) / 2, f * SS.FH), sc = G.toScreen(v[0], v[1]); return [sc[0] - 120, sc[1] - (22 + G.H - SS.TRAY_H[G.trayState()]) / 2]; };
+      for (const [when, mo, d, hh, mm, id] of [['Christmas Eve 7 PM', 11, 24, 19, 0, 'stockings'], ['Christmas 11 PM', 11, 25, 23, 0, 'christmas-tree'], ['New Year\'s Eve 11:30 PM', 11, 31, 23, 30, 'party-streamers']]) {
+        leaveUp(); SS.setDate(2026, mo, d); SS.setClock(hh, mm); G.openMode('life'); G.menu = null; await frame();
+        const p = G.W.pieces.find(q => q.id === id); if (!p) { out.push(when + ': no ' + id); continue; }
+        if (G.floor !== G.W.floorOf(p)) out.push(`${when}: it opens on floor ${G.floor + 1}, the ${id} are on floor ${G.W.floorOf(p) + 1}`);
+        // the day's things on that floor, each inside the view (under the top bar, above the tray), their middle near the view's
+        const ps = G.holFocus ? G.holFocus.pieces : [p], ms = ps.map(mid);
+        ms.forEach((m, i) => { const y = m[1] + (22 + bot()) / 2, x = m[0] + 120; if (x < 0 || x > 240 || y < 22 || y > bot()) out.push(`${when}: the ${ps[i].id} are outside the view`); });
+        const cx = ms.reduce((a, m) => a + m[0], 0) / ms.length, cy = ms.reduce((a, m) => a + m[1], 0) / ms.length;
+        if (Math.abs(cx) > 40 || Math.abs(cy) > 40) out.push(`${when}: the day's things are ${Math.round(cx)}, ${Math.round(cy)} px from the middle of the view`);
+        // the next open that day opens as it always does (on Sarah's floor), not on the holiday's again
+        G.holFocus = null; G.openMode('life'); G.menu = null; if (G.holFocus) out.push(`${when}: the second open that day centres on the holiday again`);
+      }
+      G.W.pieces.filter(q => q.id === 'christmas-gift').forEach(q => { SS.openGift(G, q); if (G.menu && G.menu.kind === 'note') SS.closeNote(G); });   // the gifts opened
+      SS.setDate(2026, 6, 13); SS.setClock(15, 0); G.holFocus = null; G.openMode('life'); if (G.holFocus) out.push('an ordinary day centres on something');
+      return out;
+    });
+    report('dates Job 2: on Christmas Eve, Christmas night and New Year\'s Eve the first open is on the floor with the day\'s things, centred; the next opens as always', r.concat(errors)); await ctx.close();
+  }
+  // dates Job 3: the game open at 11:58 PM on Dec 31; at 12:00 the HAPPY NEW YEAR toast and fireworks, the two of them hug or
+  // cheer, the nye moment; the streamers still up at 12:30 AM and gone at 6 AM. Opening at 10 AM on Jan 1 doesn't earn nye
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-12-31&clock=23:58' });
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], wait = ms => new Promise(r => setTimeout(r, ms)), streamers = () => G.W.pieces.some(p => p.id === 'party-streamers');
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; await wait(1300);
+      if (!streamers()) { out.push('no streamers on New Year\'s Eve'); return out; }
+      if (SS.hasMoment('nye')) out.push('nye fired before midnight');
+      G.toastT = null; G.toastQ.length = 0;
+      SS.setDate(2027, 0, 1); SS.setClock(0, 0); await wait(2300);
+      const seen = [G.toastT && G.toastT.text].concat(G.toastQ.map(q => q.text));
+      if (!seen.includes('HAPPY NEW YEAR')) out.push('no HAPPY NEW YEAR toast at midnight: ' + seen.join(' / '));
+      if (!G.look.fireworks) out.push('no fireworks at midnight');
+      if (!(G.tgLight && G.tgLight.name === 'newyear') && !(G.people.sarah.bubble && /New Year/.test(G.people.sarah.bubble.text || ''))) out.push('Sarah and Keegan neither hug nor cheer at midnight');
+      if (!SS.hasMoment('nye')) out.push('staying up for midnight does not fire nye');
+      if (!streamers()) out.push('the streamers came down at midnight');
+      SS.setClock(0, 30); SS.applyHolidays(G); await wait(1300);
+      if (!streamers()) out.push('the streamers are gone at 12:30 AM');
+      if (G.look.fireworks) out.push('the fireworks are still going at 12:30 AM');
+      SS.setClock(6, 0); await wait(1300);
+      if (streamers()) out.push('the streamers are still up at 6 AM');
+      return out;
+    });
+    await ctx.close();
+    const late = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2027-01-01&clock=10:00' });
+    const r2 = await late.page.evaluate(async () => { const G = SSG; G.confirm = null; G.openMode('life'); await new Promise(r => setTimeout(r, 1300)); SS.bookDay(G); return SS.hasMoment('nye') ? ['opening at 10 AM on Jan 1 fires nye'] : []; });
+    await late.ctx.close();
+    report('dates Job 3: midnight on New Year\'s Eve brings the toast, fireworks and a hug or a cheer; the streamers stay till 6 AM; nye only for midnight', r.concat(r2, errors, late.errors));
+  }
   // the walk-through, run the way the phone runs (no SS_ART_EAGER): a new save, the title cursor on LIFE, Life at Dec 25 9:30,
   // the toasts one at a time, floor 1, tap the note gift, put it in the book, let the friend in, take the gig (tray up),
   // hand it in, and never a page error
@@ -2680,6 +2738,245 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       return out;
     });
     report('the first 20 minutes walk-through, decoding lazily: title, Christmas morning, the note into the book, the friend, the gig handed in', r.concat(errors)); await ctx.close();
+  }
+
+  // ---------- 6u4. the minigame review (Dec 11 Dev prompt, minigames) ----------
+  // Job 1: a new Life save on Dec 25 at 9:30: the Dishes sparkle at the sink on floor 1, Shovel snow in the yard
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-12-25&clock=09:30' });
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 20))));
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; G.toastT = null; G.toastQ.length = 0;
+      const asks = async () => { await frame(); const t = []; for (const h of G.hits.filter(q => /askChore/.test(q.fn.toString()))) { h.fn(); if (G.confirm) t.push(G.confirm.title); G.confirm = null; } return t; };
+      if (G.floor !== 0) G.setFloor(0);
+      const home = await asks(); if (!home.includes('DO THE DISHES?')) out.push('no Dishes sparkle on floor 1 on her first day: ' + home.join(', '));
+      const sp = SS.choreSpot(G, 'dishes'); if (!sp || sp.f !== 0) out.push('the Dishes sparkle is not at the sink on floor 1');
+      SS.enterYard(G); const yard = await asks(); if (!yard.includes('SHOVEL SNOW?')) out.push('no Shovel snow sparkle in the yard on her first day: ' + yard.join(', '));
+      SS.leaveYard(G);
+      return out;
+    });
+    report('minigames Job 1: a new Life save on Dec 25, Dishes ready at the sink on floor 1 and Shovel snow in the yard', r.concat(errors)); await ctx.close();
+  }
+
+  // Job 2: winter's SEEDS tab: the all-year seeds say GREENHOUSE OR POT, after the winter seeds; one dropped on an outdoor
+  // bed says so and stays in the tray
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-12-26&clock=11:00' });
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 20))));
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; G.toastT = null; G.toastQ.length = 0; G.save.coins = 500;
+      SS.enterYard(G); G.tray.open = true; G.tray.tab = 'yseeds'; G.tray.page = 0; await frame();
+      const items = G.catalogList('yseeds').items, row = it => SS.PLANTS.find(q => q.id === it.def.plant), all = items.filter(it => !it.away && row(it).seasons.includes('all') && !row(it).seasons.includes('winter'));
+      if (!all.length) { out.push('no all-year seeds'); return out; }
+      if (!all.every(it => it.shelter === 'GREENHOUSE OR POT')) out.push('an all-year seed in winter does not say GREENHOUSE OR POT');
+      const lastWinter = items.map(it => !it.away && !it.shelter).lastIndexOf(true), firstShelter = items.findIndex(it => it.shelter);
+      if (lastWinter > firstShelter) out.push('the all-year seeds are not after the winter seeds');
+      const W = G.W, t = SS.yardTiles(W).find(q => W.check({ id: 'raised-bed', f: 0, x: q[0], y: q[1], r: 0 }).ok);
+      if (!t) { out.push('no room for a bed'); return out; }
+      const bed = W.add({ id: 'raised-bed', f: 0, x: t[0], y: t[1], r: 0, sw: 0 });
+      const coins = G.save.coins, n = W.pieces.length; G.takeCard(all[0]); await frame();
+      if (!G.hold) { out.push('the seed card does not come up'); return out; }
+      G.hold.cand = { host: bed.uid, spot: 0 }; return out.concat(['__drop']);
+    });
+    if (r.includes('__drop')) {
+      await page.keyboard.press('z'); await page.waitForTimeout(150);
+      const r2 = await page.evaluate(() => { const G = SSG, out = [], T = G.toastNow || G.toastT;
+        if (!T || !/greenhouse or a pot in winter/.test(T.line || '')) out.push('no "needs the greenhouse or a pot in winter" toast: ' + (T ? T.text + ' / ' + T.line : 'none'));
+        if (G.W.pieces.some(p => SS.DEF[p.id].plant)) out.push('the seed was planted outside in winter');
+        if (!G.tray.open || G.tray.tab !== 'yseeds') out.push('the card does not stay in the tray');
+        return out; });
+      r.splice(r.indexOf('__drop'), 1); r.push(...r2);
+    }
+    report('minigames Job 2: in winter the all-year seeds say GREENHOUSE OR POT, after the winter seeds, and one dropped outside says so and stays in the tray', r.concat(errors)); await ctx.close();
+  }
+
+  // Job 3: winter chores: every in-season yard chore opens on snow; Water waters only what's growing (in pots), and with
+  // nothing growing there's no Water sparkle. Fall's chores show leaves on the lawn
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-12-26&clock=11:00', w: 430, h: 739 });
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 20))));
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; const W = G.W;
+      W.pieces.filter(p => SS.DEF[p.id].plant).forEach(p => W.remove(p));
+      if (SS.choreSpot(G, 'water')) out.push('a Water sparkle in winter with nothing growing');
+      // a bed outside (resting) and basil in the greenhouse (growing)
+      const t = SS.yardTiles(W).find(q => W.check({ id: 'raised-bed', f: 0, x: q[0], y: q[1], r: 0 }).ok), bed = W.add({ id: 'raised-bed', f: 0, x: t[0], y: t[1], r: 0, sw: 0 });
+      W.add({ id: 'plant-tomatoes', host: bed.uid, spot: 0, f: 0 });
+      const gt = SS.yardTiles(W).find(q => W.check({ id: 'greenhouse', f: 0, x: q[0], y: q[1], r: 0 }).ok); if (!gt) { out.push('no room for a greenhouse'); return out; }
+      const gh = W.add({ id: 'greenhouse', f: 0, x: gt[0], y: gt[1], r: 0, sw: 0 }), bq = { id: 'plant-basil', host: gh.uid, spot: 0, f: 0 };
+      if (!W.check(bq).ok) { out.push('basil does not go in the greenhouse in winter'); return out; } W.add(bq);
+      const grow = SS.choreGrowing(G).map(r => r.id);
+      if (grow.includes('tomatoes')) out.push('a resting outdoor bed counts as growing');
+      if (!SS.choreSpot(G, 'water')) out.push('no Water sparkle with a potted plant growing in winter');
+      for (const ch of SS.CHORES.filter(c => c.yard && SS.choreInSeason(c))) {
+        SS.openChore(G, ch.id); await frame(); await frame();
+        if (G.menu.ground !== 'snow') out.push(ch.id + ' does not open on snow in winter (' + G.menu.ground + ')');
+        if (ch.id === 'water' && G.menu.plants.some(q => !grow.includes(q.row.id))) out.push('Water shows a plant that is not growing: ' + G.menu.plants.map(q => q.row.id).join(', '));
+        SS.choreBack(G); G.menu = null;
+      }
+      SS.setDate(2026, 9, 20); for (const id of ['mow', 'weed', 'water']) { SS.openChore(G, id); await frame(); if (G.menu.ground !== 'leaves') out.push(id + ' has no fall leaves in October'); SS.choreBack(G); G.menu = null; }
+      return out;
+    });
+    report('minigames Job 3: the chore yard follows the season: snow in winter, Water only for what grows, leaves in fall', r.concat(errors)); await ctx.close();
+  }
+
+  // ---------- minigames Job 4: snow on the beds and the yard ----------
+  // in winter the yard's lawn and soil show the street's snow color at every hour (the light's tint made it sand), outdoor beds
+  // and planters get a snow cap, one under a roof stays clear, resting plants sit under snow, and June takes it all away
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-12-26&clock=11:00', w: 430, h: 739 });
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 20))));
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; G.toastT = null; G.toastQ.length = 0; const W = G.W;
+      const snowPx = (p) => { SS.forgetSprite(p.uid); const sp = SS.pieceSprite(p, W, 0, { rot: 0 }), d = sp.cv.getContext('2d').getImageData(0, 0, sp.cv.width, sp.cv.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200 && d[i] === 244 && d[i + 1] === 241 && d[i + 2] === 251) n++; return n; };
+      const ts = SS.yardTiles(W).filter(q => W.check({ id: 'raised-bed', f: 0, x: q[0], y: q[1], r: 0 }).ok).sort((a, b) => (b[0] + b[1]) - (a[0] + a[1]));
+      if (!ts.length) return ['no room for a raised bed'];
+      const t = ts[Math.floor(ts.length / 3)], bed = W.add({ id: 'raised-bed', f: 0, x: t[0], y: t[1], r: 0, sw: 0 }), plant = W.add({ id: 'plant-tomatoes', host: bed.uid, spot: 0, f: 0 });
+      const rec = SS.homeRec(G.save, G.save.home, true); rec.ground = rec.ground || {}; const soilAt = [t[0], t[1] + 1]; rec.ground[soilAt.join(',')] = 'soil';
+      G.changed(true);
+      if (snowPx(bed) < 20) out.push('the outdoor raised bed has no snow cap in December');
+      if (!SS.plantResting(W, plant) || !/s$/.test(SS.plantKey(plant))) out.push('a tomato in an outdoor bed is not resting under snow in December');
+      // a planter box in a room stays clear
+      const inTile = (() => { for (let x = W.ax; x < W.ax + W.home.w; x++) for (let y = W.ay; y < W.ay + W.home.d; y++) if (W.room(0, x, y) && W.check({ id: 'planter-box', f: 0, x, y, r: 0 }).ok) return [x, y]; return null; })();
+      if (inTile) { const pb = W.add({ id: 'planter-box', f: 0, x: inTile[0], y: inTile[1], r: 0, sw: 0 }); if (snowPx(pb) > 0) out.push('a planter box in a room has snow on it'); W.remove(pb); }
+      else out.push('no room for a planter box indoors');
+      // the lot's lawn and the soil tile show the street's snow color at 11 AM, 5:30 PM and 10 PM
+      const empty = SS.yardTiles(W).filter(q => !W.pieces.some(p => !p.host && !p.wall && W.foot && (() => { const f = W.foot(p); return q[0] >= f[0] && q[0] < f[2] && q[1] >= f[1] && q[1] < f[3]; })()) && (q[0] * 7 + q[1] * 3) % 5 !== 0 && q.join(',') !== soilAt.join(','));
+      for (const [h, m] of [[11, 0], [17, 30], [22, 0]]) {
+        SS.setClock(h, m); G.look = SS.look(SS.now(), 'life'); G.changed(false); G.cam.zoom = 2; G.centerOn(0, t[0] + 1, t[1] + 1); await frame(); G.pop = null; G.toastT = null; G.toastQ.length = 0; G.reminder = null; await frame(); await frame();
+        const want = [1, 3, 5].map(i => parseInt(G.look.snowGround[0].substr(i, 2), 16));
+        const at = (x, y) => { const v = SS.vp(x, y, 0), s = G.toScreen(v[0], v[1]); return s[0] > 2 && s[0] < 238 && s[1] > 30 && s[1] < G.H - SS.TRAY_H.closed - 4 ? [...SS.screenPx(Math.round(s[0]), Math.round(s[1]), 1, 1).data].slice(0, 3) : null; };
+        const near = (a) => a && a.every((v, i) => Math.abs(v - want[i]) <= 3);
+        const seen = empty.map(q => at(q[0] + .5, q[1] + .85)).filter(Boolean);
+        const ok = seen.filter(near).length;
+        if (!seen.length) out.push(`${h}:${m || '00'}: no lawn in view`); else if (ok < 3) out.push(`${h}:${m || '00'}: only ${ok} of ${seen.length} lawn tiles are the street's snow ${G.look.snowGround[0]} (one: ${seen.find(a => !near(a))})`);
+        const sp = at(soilAt[0] + .5, soilAt[1] + .85); if (sp && !near(sp)) out.push(`${h}:${m || '00'}: the yard's soil tile is not under snow: ${sp}`);
+      }
+      // June: bare soil, no cap, nothing resting
+      SS.setDate(2026, 5, 20); SS.setClock(11, 0); G.look = SS.look(SS.now(), 'life'); G.changed(true); await frame();
+      if (snowPx(bed) > 0) out.push('the raised bed still has snow in June');
+      if (SS.plantResting(W, plant)) out.push('the tomato still rests in June');
+      SS.setDate(null); SS.setClock(null);
+      return out;
+    });
+    report('minigames Job 4: winter snow on outdoor beds and planters, the yard lawn and soil the street\'s snow color morning, dusk and night, clear under a roof, resting plants under snow, gone in June', r.concat(errors)); await ctx.close();
+  }
+
+  // ---------- minigames Job 5: the camera photo has the sky ----------
+  // the photo shows the sky, street and rowhouses behind the home, as the viewfinder does (it was black), and so does every
+  // Guide picture (G.renderShot); sampled at 11 AM, when the sky is light
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-12-26&clock=11:00', w: 430, h: 739 });
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 20))));
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; G.toastT = null;
+      const dark = (cv, rows) => { const d = cv.getContext('2d').getImageData(0, 0, cv.width, rows).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] < 150) n++; return n / (d.length / 4); };
+      SS.openCamera(G); await frame(); await frame(); SS.snap(G); const im = G.camera.shot.img;
+      const k = dark(im, Math.max(4, Math.round(im.height / 20))); if (k > .05) out.push(`the photo is ${Math.round(k * 100)}% dark along its top`);
+      G.camera = null; await frame();
+      for (const t of SS.GUIDE_TOPICS.filter(t => t.shot && !t.pic)) {
+        const cv = G.renderShot(t.shot); if (!cv) { out.push('no Guide picture for ' + t.name); continue; }
+        const g = dark(cv, 6); if (g > .05) out.push(`the Guide picture for ${t.name} is ${Math.round(g * 100)}% dark along its top`);
+      }
+      return out;
+    });
+    report('minigames Job 5: the camera photo and the Guide pictures show the sky and the neighborhood behind the home, not black', r.concat(errors)); await ctx.close();
+  }
+
+  // ---------- minigames Job 6: no picture through a wall ----------
+  // every floor piece of the starting home that stands against a wall, on every floor at all four turns: the scene drawn with
+  // and without it, and none of what it adds lies outside a wall it stands against at floor level (the bath tub's feet hung
+  // over the bricks); the tub's picture also lines up with its tiles at every turn
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-06-20&clock=11:00', w: 430, h: 739 });
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], W0 = G, wait = ms => new Promise(r => setTimeout(r, ms)); void W0;
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; const W = G.W;
+      const look = { tint: null, glow: 0, snow: false, snowGround: null, sky: ['#7f9fcf', '#d6e4f3'], dark: 0 };
+      const cvA = document.createElement('canvas'), cvB = document.createElement('canvas');
+      const p00 = SS.I.p(0, 0, 0), ax = SS.I.p(1, 0, 0), ay = SS.I.p(0, 1, 0), a = [ax[0] - p00[0], ax[1] - p00[1]], b = [ay[0] - p00[0], ay[1] - p00[1]], det = a[0] * b[1] - a[1] * b[0];
+      const ground = (x, y, Z) => { const sx = x + .5 - SS.OFF[0] - p00[0], sy = y + .5 - SS.OFF[1] - p00[1] + Z; return [(sx * b[1] - sy * b[0]) / det, (a[0] * sy - a[1] * sx) / det]; };
+      let n = 0, ver = 0;
+      for (let k = 0; k < 4; k++) {
+        for (const p of W.pieces) {
+          const d = SS.DEF[p.id]; if (!d || d.kind !== 'floor' || p.host || p.wall) continue;
+          const f = W.floorOf(p) || 0, Z = f * SS.FH, ft = W.foot(p), vf = SS.vrect(ft[0], ft[1], ft[2], ft[3]);
+          const roomAt = (vx, vy) => { const w = SS.vxy(vx, vy, (4 - SS.view.k) % 4); return W.room(f, Math.floor(w[0]), Math.floor(w[1])) || null; };
+          let wx = null, wy = null;
+          for (let vy = vf[1] + .5; vy < vf[3]; vy++) if (roomAt(vf[2] - .5, vy) !== roomAt(vf[2] + .5, vy)) wx = vf[2];
+          for (let vx = vf[0] + .5; vx < vf[2]; vx++) if (roomAt(vx, vf[3] - .5) !== roomAt(vx, vf[3] + .5)) wy = vf[3];
+          if (wx === null && wy === null) continue;
+          n++;
+          const o = { version: 'job6-' + (ver++), floor: f, walls: 'cut', t: 0, look, agents: [], camera: true };
+          SS.drawScene(cvA.getContext('2d'), W, o); SS.drawScene(cvB.getContext('2d'), W, Object.assign({}, o, { hidden: p.uid }));
+          const A = cvA.getContext('2d').getImageData(0, 0, cvA.width, cvA.height).data, B = cvB.getContext('2d').getImageData(0, 0, cvB.width, cvB.height).data;
+          let worst = 0;
+          for (let y = 0; y < cvA.height; y++) for (let x = 0; x < cvA.width; x++) {
+            const i = (y * cvA.width + x) * 4; if (A[i] === B[i] && A[i + 1] === B[i + 1] && A[i + 2] === B[i + 2] && A[i + 3] === B[i + 3]) continue;
+            const g = ground(x, y, Z);
+            if (wx !== null && g[1] > vf[1] - .5 && g[1] < vf[3] + .5) worst = Math.max(worst, g[0] - (wx + .07));
+            if (wy !== null && g[0] > vf[0] - .5 && g[0] < vf[2] + .5) worst = Math.max(worst, g[1] - (wy + .07));
+          }
+          if (worst > .1) out.push(`turn ${k}, floor ${f + 1}: ${p.id} draws ${worst.toFixed(2)} of a tile past the wall it stands against`);
+        }
+        G.turnHome(); await wait(450);
+      }
+      if (n < 8) out.push('only ' + n + ' pieces against walls were found');
+      // the tub's picture runs along its tiles at every turn (its box spans the same side as the code drawing's footprint)
+      const d = SS.DEF['bath-tub'];
+      for (let rot = 0; rot < 4; rot++) {
+        const sw = rot % 2 ? d.d : d.w, sd = rot % 2 ? d.w : d.d, C = [[0, 0], [sw, 0], [sw, sd], [0, sd]].map(q => SS.I.p(q[0], q[1], 0)), mid = (Math.min(...C.map(c => c[0])) + Math.max(...C.map(c => c[0]))) / 2;
+        if (SS.artPieceReady(d)) { const bx = SS.artPieceBox(d, { id: 'bath-tub' }, rot, 0), pm = (bx[0] + bx[2]) / 2; if (Math.abs(pm - mid) > 4) out.push(`turn ${rot}: the tub's picture runs across its tiles (middle ${pm} vs ${mid})`); }
+      }
+      return out;
+    });
+    report('minigames Job 6: no piece of the starting home draws past a wall it stands against, on every floor at all four turns; the tub lines up with its tiles', r.concat(errors)); await ctx.close();
+  }
+
+  // ---------- minigames Job 7: cooking shows the food ----------
+  // with cooking in pictures, every dish's stack steps draw only pictures: the plate (or the pan for a dish served in it),
+  // the dropped ingredients in the order the dish lists them, carried across its stack steps, and the next one swinging.
+  // Keegan's prop follows his line, and the three new props never hold cooking back
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-07-13&clock=09:40', w: 430, h: 739 });
+    const r = await page.evaluate(async (artCode) => {
+      const G = SSG, out = [], A = StudioArt, frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 20))));
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; G.toastT = null;
+      if (artCode) {   // all code: the stack steps keep their code plate and bars
+        if (SS.cookArtOn()) return ['cooking is in pictures with ?art=code'];
+        const c0 = SS.cookCodeDrawn || 0; SS.openCooking(G, 0); SS.cookStart(G); G.menu.step = 2; G.menu.game = 'stack'; await frame();
+        G.menu = null; return (SS.cookCodeDrawn || 0) > c0 ? [] : ['a stack step in code drew nothing'];
+      }
+      if (!SS.cookArtOn()) return ['cooking is not in pictures'];
+      const PAN = { nachos: 1, beef: 1, 'sloppy-joe-skillet': 1 }, code0 = SS.cookCodeDrawn || 0;
+      for (let i = 0; i < SS.DISHES.length; i++) {
+        const d = SS.DISHES[i], L = SS.cookStackIngrs(d); SS.openCooking(G, i); SS.cookStart(G); const m = G.menu; let placed = 0;
+        for (let k = 0; k < d.steps.length; k++) {
+          if (d.steps[k][1] !== 'stack') continue;
+          m.step = k; m.game = 'stack'; m.n = 0; m.done = false; m.swing = 0;
+          for (let j = 0; j < 3; j++) {
+            SS.cookStackPics = null; await frame(); const pics = SS.cookStackPics || [];
+            if (!pics.length) { out.push(d.name + ' step ' + (k + 1) + ': the stack step drew no pictures'); break; }
+            if (pics[0] !== (PAN[d.id] ? 'cast-iron-pan' : 'plate-clean')) out.push(d.name + ': stacks on ' + pics[0]);
+            const want = []; for (let q = 0; q <= placed; q++) want.push(L[q % L.length]);
+            if (pics.slice(1).join() !== want.join()) { out.push(d.name + ' step ' + (k + 1) + ' drop ' + (j + 1) + ': drew ' + pics.slice(1).join(' ') + ', not ' + want.join(' ')); break; }
+            if (pics.some(id => !A.avail(id, 'one'))) out.push(d.name + ': a stack picture that is not in');
+            SS.cookPointer(G, 'tap', {}); placed++;
+          }
+        }
+        G.menu = null;
+      }
+      if ((SS.cookCodeDrawn || 0) !== code0) out.push('a stack step drew in code while cooking was in pictures');
+      const want = { 'Grating the cheese': 'box-grater', 'Mixing the sauces': 'mixing-bowl-whisk', 'Stirring the ricotta': 'mixing-bowl-whisk', 'Mixing the cornbread': 'mixing-bowl-whisk', 'Making the sauce': 'saucepan', 'Warming the tortillas': 'saucepan', 'Making the rice': 'saucepan', 'Buttering the toast': 'toast', 'Cutting the onion': null, 'Mincing the garlic': null, 'Rolling the crust': null };
+      SS.DISHES.forEach(d => { if (d.k in want && SS.cookKeeganProp(d) !== want[d.k]) out.push(d.k + ': Keegan has ' + SS.cookKeeganProp(d) + ', not ' + want[d.k]); });
+      const miss = SS.cookArtMissing().filter(s => /box-grater|mixing-bowl|saucepan/.test(s)); if (miss.length) out.push('the props hold cooking back: ' + miss[0]);
+      // until a prop's picture is in, his line keeps the knife
+      const av = A.avail; A.avail = (id, v) => (/box-grater|mixing-bowl-whisk|saucepan/.test(id) ? false : av.call(A, id, v));
+      SS.DISHES.forEach(d => { const p = SS.cookKeeganProp(d); if (p && p !== 'toast') out.push(d.k + ': ' + p + ' without its picture'); });
+      A.avail = av;
+      return out;
+    }, ART_CODE);
+    report('minigames Job 7: every dish\'s stack steps draw only pictures (the plate or its pan, the ingredients dropped in order and carried across steps, the next one swinging); Keegan\'s prop follows his line, the knife until a prop is in', r.concat(errors)); await ctx.close();
   }
 
   // ---------- 6v. Keegan's notes hidden around the home (spec 007, part C) ----------

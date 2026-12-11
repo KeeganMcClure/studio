@@ -687,7 +687,7 @@
   SS.bookDay = function (G) {
     var d = SS.now(), mo = d.getMonth(), day = d.getDate(), fire = function (id) { SS.moment(G, id); };
     if (mo === 11 && day === 25) fire('xmas-morning');
-    if ((mo === 11 && day === 31 && d.getHours() === 23 && d.getMinutes() === 59) || (mo === 0 && day === 1)) fire('nye');
+    if ((mo === 11 && day === 31 && d.getHours() === 23 && d.getMinutes() === 59) || (mo === 0 && day === 1 && d.getHours() === 0 && d.getMinutes() < 30)) fire('nye');   // only the midnight moment (dates Job 3)
     if (mo === 1 && day === 14) fire('valentines');
     if ((mo === 2 && day >= 20) || mo === 3 || mo === 4 || (mo === 5 && day < 21)) fire('spring');
     if (mo === 6 && day === 4 && (d.getHours() >= 21 || d.getHours() < 4)) fire('july4');   // she sees the fireworks: open after dark

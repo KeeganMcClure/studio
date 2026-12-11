@@ -146,7 +146,9 @@
     // A Christmas gift from the tree is never day dressing: it stays until she opens it (dates Job 1: the gifts, and Keegan's
     // note with them, went on Dec 26). One placed the old way loses its day key; the plain ones may go after Jan 6, never the note
     W.pieces.forEach(function (p) { if (p.id === 'christmas-gift' && p.gift !== undefined && p.dress) delete p.dress; });
-    W.pieces.filter(function (p) { return p.dress && p.dress !== today + '.' + d.getFullYear() && p.dress !== SS.partyKey(d); }).forEach(function (p) { W.remove(p); });
+    // New Year's Eve's streamers and cider stay up until 6 AM on Jan 1, so staying up for midnight keeps the party (dates Job 3)
+    var nyKeep = m === 0 && day === 1 && h < 6 ? 'newyear.' + (d.getFullYear() - 1) : null;
+    W.pieces.filter(function (p) { return p.dress && p.dress !== today + '.' + d.getFullYear() && p.dress !== SS.partyKey(d) && p.dress !== nyKeep; }).forEach(function (p) { W.remove(p); });
     if (SS.xmasOver(d)) W.pieces.filter(function (p) { return p.id === 'christmas-gift' && p.gift !== undefined && !p.note; }).forEach(function (p) { W.remove(p); });
     G.xmasDay = m === 11 && day === 25;
     // first snow: the first time she opens the game on or after Dec 21 (a weather moment)
@@ -228,6 +230,16 @@
     if (p.host) delete p.f; W.add(p); if (p.host) p.f = W.floorOf(p);
     return p;
   }
+  // 12:00 to 12:29 AM on Jan 1: the New Year's fireworks over the street and the midnight moment (dates Job 3)
+  SS.newYearMidnight = function (d) { return d.getMonth() === 0 && d.getDate() === 1 && d.getHours() === 0 && d.getMinutes() < 30; };
+  // at midnight with the game open on the home: the toast, the fireworks (clock.js) and the two of them (touches.js), once a year
+  SS.newYearTick = function (G) {
+    var d = SS.now(), S = G.save; if (G.mode !== 'life' || G.screen !== 'home' || G.gig || G.away || !SS.newYearMidnight(d)) return false;
+    S.hol = S.hol || {}; var k = 'midnight.' + d.getFullYear(); if (S.hol[k]) return false; S.hol[k] = Date.now();
+    G.toast('HAPPY NEW YEAR', 6500, 'Here\'s to another year together.', { top: true });
+    if (SS.TG && SS.TG.newYear) SS.TG.newYear(G);
+    SS.moment(G, 'nye'); G.changed(true); return true;
+  };
   // the Christmas season is over (Jan 7 to Nov 30): plain gifts left unopened from the tree go quietly (dates Job 1)
   SS.xmasOver = function (d) { var m = d.getMonth(); return (m === 0 && d.getDate() > 6) || (m > 0 && m < 11); };
   // Christmas Day with a gift from the tree still unopened: the tree (the home opens on it, first-20-minutes Job 4), else null
@@ -235,6 +247,27 @@
     var d = SS.now(), W = G.W; if (!W || d.getMonth() !== 11 || d.getDate() !== 25 || !W.pieces.some(function (p) { return p.id === 'christmas-gift'; })) return null;
     return W.pieces.filter(function (p) { return p.id === 'christmas-tree'; })[0] || null;
   };
+  // what the home opens on, the first open of a day with a holiday's things out (dates Job 2, generalising first-20-minutes
+  // Job 4): with gifts from the tree waiting, the tree (or the first gift); else the day's dressing. null otherwise, and after
+  // the first open that day
+  SS.holidayFocus = function (G) {
+    var W = G.W, d = SS.now(), S = G.save; if (!W || G.mode !== 'life') return null;
+    var gift = W.pieces.filter(function (p) { return p.id === 'christmas-gift' && p.gift !== undefined; })[0];
+    var tree = gift && W.pieces.filter(function (p) { return p.id === 'christmas-tree' && W.floorOf(p) === W.floorOf(gift); })[0];
+    var dress = W.pieces.filter(function (p) { return p.dress && p.dress !== SS.partyKey(d); });
+    var at = gift ? [tree || gift] : dress, f = null;
+    if (!at.length) return null;
+    // the floor with most of them, and the middle of those on it
+    var cnt = {}; at.forEach(function (p) { var pf = W.floorOf(p); cnt[pf] = (cnt[pf] || 0) + 1; if (f === null || cnt[pf] > cnt[f]) f = pf; });
+    S.hol = S.hol || {}; var k = 'open.' + d.toDateString(); if (S.hol[k]) return null;
+    for (var o in S.hol) if (/^open\./.test(o)) delete S.hol[o];   // only today's is kept
+    S.hol[k] = 1;
+    var on = at.filter(function (p) { return W.floorOf(p) === f; }), x = 0, y = 0;
+    on.forEach(function (p) { var c = SS.pieceMid(W, p); x += c[0]; y += c[1]; });
+    return { f: f, x: x / on.length, y: y / on.length, pieces: on };
+  };
+  // a piece's middle on its floor, in lot tiles (a wall piece: the middle of its wall tile)
+  SS.pieceMid = function (W, p) { if (p.wall) return [p.wall[0] + .5, p.wall[1] + .5]; var ft = W.foot(p.host ? W.hostOf(p) : p); return [(ft[0] + ft[2]) / 2, (ft[1] + ft[3]) / 2]; };
   // where a gift on the floor shows from the view the home is at (the one it opens with, on Christmas morning): open floor
   // tiles on the tree's floor, best first (first-20-minutes Job 2). A tile with a wall between it and the tile in front of it
   // on screen (the cut front walls, or a cut wall inside) is hidden, and so is one with a tall piece standing just in front of
