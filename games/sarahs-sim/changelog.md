@@ -11,6 +11,16 @@ What the Developer has built, newest first. The Designer reads this before every
 - **Job 5, a copy before each update:** each build stamps a build id (its date and time, UTC). When a save is opened by a different build, before anything loads, every save key (not photos) is copied to `ss.before.<old build id>.<key>`. The last two copies are kept, and if there isn't room, no copy is made and the game goes on. The menu then has a **RESTORE BEFORE LAST UPDATE** row (with a go-back arrow) above TITLE. It asks "Go back to how the game was before the last update?" first, then puts that copy back and returns to the title.
 - **Save notes:** new keys are `ss.build` (the build that last opened this save), `ss.before.<build id>.<key>` (the copies) and `ss.befores` (the list of the copies kept). Stored pieces may carry `lost: true`. An old save without these opens as before. The save version stays 3.
 - **Left:** nothing in the prompt. No To do or Bugs line covers these jobs.
+- **Checks:**
+CHECKS
+
+### Changes from the prompt
+
+- A piece moved to Storage keeps its id, colors, props and everything else, but not its place in the home (x, y, turn, floor, the table it stood on), like any piece she puts away herself.
+- The menu box widens to fit RESTORE BEFORE LAST UPDATE, which is longer than the other rows.
+- The Saves section of the bible (Home Screen) has a smaller default, "a one-line note on the title". The prompt's card replaces it. The bible wasn't changed, so the Designer may update that line.
+- Restoring returns to the title, so she opens her home from the restored save.
+
 ## Dec 11, 2026: The every-word pass (Dev prompt Dec 11, words)
 
 - **The party card:** "A PICKS · B IS NOT THIS TIME" is gone, because the card's buttons say it. Sandbox's holiday picker reads **TAP ‹ › FOR ANOTHER HOLIDAY**, which matches the arrows already in the card's header. The card says **"Everyone you've met drops by over a / few minutes, each with a little gift."**
@@ -51,15 +61,8 @@ CHECKS
 
 ### Changes from the prompt
 
-<<<<<<< HEAD
-- A piece moved to Storage keeps its id, colors, props and everything else, but not its place in the home (x, y, turn, floor, the table it stood on), like any piece she puts away herself.
-- The menu box widens to fit RESTORE BEFORE LAST UPDATE, which is longer than the other rows.
-- The Saves section of the bible (Home Screen) has a smaller default, "a one-line note on the title". The prompt's card replaces it. The bible wasn't changed, so the Designer may update that line.
-- Restoring returns to the title, so she opens her home from the restored save.
-=======
 - A real person's party lines come from their own row's `party` pool, then their group's, then the private holiday pool. The prompt named the row pool and the holiday pool. The group step is between them so a family shares its lines.
 - The chores check that used to expect 1 sparkle for Done at once now expects SAVED FOR LATER.
->>>>>>> p8-words
 
 ## Dec 11, 2026: Gentler moments (Dev prompt Dec 11, gentler): knocks undone, kinder plant and charger words, the call with Mom always finishes
 
