@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Sarah's Sim: Coming soon board v4</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
+<style>
+body{margin:0;background:#2a1d24;font-family:"Press Start 2P",monospace;color:#fbeedd}
+.sheet{display:flex;gap:28px;padding:20px 24px 24px}
+.phone{position:relative;width:430px;height:932px;overflow:hidden;border-radius:6px}
+.phone img.bg{position:absolute;inset:0;width:430px;height:932px;image-rendering:pixelated}
+.phone canvas{position:absolute;inset:0;width:430px;height:932px;image-rendering:pixelated}
+h1{font-size:12px;margin:18px 24px 0}
+.cap{font-family:VT323,monospace;font-size:20px;margin-top:8px;width:430px;color:#e7cfc3}
+</style></head><body>
+<h1>SARAH'S SIM: COMING SOON BOARD v4 (DEC 11, 2026) - iPHONE 15 PRO MAX, 430 x 932</h1>
+<div class="sheet">
+ <div><div class="phone"><img class="bg" src="coming-soon-v1-backdrop.png"><canvas id="a" width="215" height="466"></canvas></div>
+ <div class="cap">1. Start menu, COMING SOON: one tab per month, January open. Big features only. Filled heart = she wants it; a heart on a tab means she hearted something there.</div></div>
+ <div><div class="phone"><img class="bg" src="coming-soon-v1-backdrop.png"><canvas id="f" width="215" height="466"></canvas></div>
+ <div class="cap">2. The February tab.</div></div>
+ <div><div class="phone"><img class="bg" src="coming-soon-v1-backdrop.png"><canvas id="c" width="215" height="466"></canvas></div>
+ <div class="cap">3. The March tab. Everything on the board lands by the end of March. Card pictures: Biscuit and 16 PixelLab props (Dec 11), the rest already in the game.</div></div>
+ <div><div class="phone"><img class="bg" src="coming-soon-v1-backdrop.png"><canvas id="b" width="215" height="466"></canvas></div>
+ <div class="cap">4. Tap a card: the note, and I WANT THIS hearts it. The sneak peek is Biscuit, Priya's long-haired dachshund (PixelLab, try 4).</div></div>
+</div>
+<script src="coming-soon-v4.js"></script>
+<script>
+var names={cork:'../assets/pixellab/building/cork.one.png',sofa:'../assets/pixellab/furniture/three-seat-sofa.front.png',
+floral:'../assets/pixellab/building/floral.one.png',stripes:'../assets/pixellab/building/stripes.one.png',
+door:'../assets/pixellab/building/door-arched.front.png',vase:'../assets/pixellab/furniture/vase-roses.one.png',
+painting:'../assets/pixellab/furniture/painting-hearts.one.png',
+tomatoes:'../assets/pixellab/plants/plant-tomatoes.one.png',tomato:'../assets/pixellab/minigames/tomato.one.png',spaghetti:'../assets/pixellab/minigames/dish-spaghetti.one.png',
+easel0:'../assets/pixellab/furniture/easel.front.png',easel3:'../assets/pixellab/furniture/easel.front.work3.png',louie:'../assets/pixellab/cats/louie-play.side.f2.png',
+toys:'../assets/pixellab/furniture/cat-toy-basket.one.png',spring:'../assets/pixellab/scenes/title-street.spring.png',bench:'../assets/pixellab/street/park-bench.one.png',
+bistro:'../assets/pixellab/furniture/bistro-set.front.png',home:'../assets/pixellab/street/home-sarah.one.png',biscuit:'../assets/pixellab/neighbors/biscuit-stand.side.png','mailbox-flag-up':'../assets/pixellab/furniture/mailbox-flag-up.one.png','envelope-heart':'../assets/pixellab/furniture/envelope-heart.one.png','package-ribbon':'../assets/pixellab/furniture/package-ribbon.one.png','harvest-basket':'../assets/pixellab/furniture/harvest-basket.one.png','recipe-book-open':'../assets/pixellab/furniture/recipe-book-open.one.png','seed-packet':'../assets/pixellab/furniture/seed-packet.one.png','paint-palette':'../assets/pixellab/furniture/paint-palette.one.png','yarn-basket':'../assets/pixellab/furniture/yarn-basket.one.png','cat-tunnel':'../assets/pixellab/furniture/cat-tunnel.one.png','cat-feather-wand':'../assets/pixellab/furniture/cat-feather-wand.one.png','umbrella-open':'../assets/pixellab/furniture/umbrella-open.one.png','cafe-chalkboard':'../assets/pixellab/furniture/cafe-chalkboard.one.png','moving-box':'../assets/pixellab/furniture/moving-box.one.png','house-key':'../assets/pixellab/furniture/house-key.one.png',postcard:'../assets/pixellab/furniture/postcard.one.png',creator:'coming-soon-v1-creator-crop.png'};
+var I={},n=0,k=Object.keys(names);
+k.forEach(function(key){var im=new Image();im.onload=function(){if(++n===k.length)go();};im.src=names[key];I[key]=im;});
+function go(){document.fonts.load('8px "Press Start 2P"').then(function(){return document.fonts.load('12px VT323');}).then(function(){
+drawComingSoon(document.getElementById('a').getContext('2d'),'board',I,0);drawComingSoon(document.getElementById('c').getContext('2d'),'board',I,2);drawComingSoon(document.getElementById('f').getContext('2d'),'board',I,1);
+drawComingSoon(document.getElementById('b').getContext('2d'),'card',I);document.title+=' ready';});}
+</script></body></html>
