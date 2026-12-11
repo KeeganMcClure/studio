@@ -5722,10 +5722,10 @@ var SS = window.SS = window.SS || {};
 // `garden` and their spots). Each plant row below is one plant (spec 005, Plant data), so a new plant is a new row.
 // Its state lives on the placed piece: g (growth so far, ms), w (water, 0 to 1), at (the real time it was last brought
 // up to date), t0 (when it was planted). Growing counts real time while she's away; water only runs down while the game is
-// open (about 20 minutes from full to empty); an empty plant droops and stops growing until she waters it. Nothing dies.
+// open (about an hour from full to empty); an empty plant droops and stops growing until she waters it. Nothing dies.
 (function () {
   var C = SS.CATALOG, P = SS.P, INK = 'rgba(59,36,48,.85)';
-  var DAY = SS.DAY_MS = 864e5, WATER_MS = 20 * 60e3;
+  var DAY = SS.DAY_MS = 864e5, WATER_MS = SS.WATER_MS = 60 * 60e3;   // an hour of play from full to empty (gentler, Job 2; was 20 minutes)
   function R(c, x, y, w, h, col) { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
   function E(c, x, y, rx, ry, col) { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, Math.max(.5, rx), Math.max(.5, ry), 0, 0, 7); c.fill(); }
 
@@ -6093,7 +6093,7 @@ var SS = window.SS = window.SS || {};
     var left = Math.max(0, SS.plantFull(row) - (p.g || 0)), days = Math.ceil(left / DAY), hrs = Math.ceil(left / 36e5);
     var when = st === 3 ? 'ready now' : left < DAY ? 'ready in ' + hrs + (hrs === 1 ? ' hour' : ' hours') : 'ready in ' + days + (days === 1 ? ' day' : ' days');
     var line = (p.t0 ? 'Planted ' + fmtDate(p.t0) + ' · ' : '') + when;
-    var water = G.mode !== 'life' ? 'Sandbox: no watering' : SS.plantResting(W, p) ? 'Resting under the snow' : p.w <= 0 ? 'Thirsty, paused' : p.w > .66 ? 'Happy' : p.w > .33 ? 'Doing fine' : 'Getting thirsty';
+    var water = G.mode !== 'life' ? 'Sandbox: no watering' : SS.plantResting(W, p) ? 'Resting under the snow' : p.w <= 0 ? 'Ready for a drink' : p.w > .66 ? 'Happy' : p.w > .33 ? 'Doing fine' : 'Could use water soon';   // softer words (gentler, Job 2)
     return { row: row, st: st, line: line, water: water };
   };
   SS.drawPlantTray = function (G, W, H, y, modeTabs) {
@@ -6119,7 +6119,7 @@ var SS = window.SS = window.SS || {};
     txt('WATER', 15, wy + 2, P.ink, 5);
     var bw = 70, bx = 46; R2(bx, wy + 1, bw, 7, '#3b2430'); R2(bx + 1, wy + 2, bw - 2, 5, P.cell);
     if (life) R2(bx + 1, wy + 2, Math.round((bw - 2) * Math.max(0, Math.min(1, p.w))), 5, p.w <= 0 ? '#e46f8b' : '#7fc4dc');
-    SS.vt(S.water, W - 6 - SS.vtw(S.water, 10), wy, p.w <= 0 && life ? P.rose : P.soft, 10);
+    SS.vt(S.water, W - 6 - SS.vtw(S.water, 10), wy, P.soft, 10);   // soft ink, never rose (gentler, Job 2)
     // the buttons: Water it (Life), Pick or Cut when it's Ready, Move, Done
     var btns = [];
     if (S.st === 3 && row.harvest) btns.push(['PICK', function () { SS.pickPlant(G, p); }, true]);
@@ -9952,6 +9952,7 @@ var SS = window.SS = window.SS || {};
         if (!W.byUid[thing.uid] || !thing.host) return;
         var t0 = a.tile(), q = StudioMove.nearestOpen(t0.x, t0.y, W.lot, W.lot, function (x, y) { return W.check({ id: thing.id, f: t0.f, x: x, y: y, r: 0 }, thing).ok; });
         if (!q) return;
+        thing.knocked = { host: thing.host, spot: thing.spot };   // where it came from: it goes back by itself next time, or by PUT IT BACK (gentler, Job 1)
         delete thing.host; delete thing.spot; thing.f = t0.f; thing.x = q[0]; thing.y = q[1]; thing.r = 0; SS.forgetSprite(thing.uid);
         a.bubble = { icon: '!', until: performance.now() + 1800 }; a.wait = 4; G.changed(true);
       };
@@ -9967,6 +9968,19 @@ var SS = window.SS = window.SS || {};
     return true;
   }
 
+  // a knocked-off piece back on its table: its old spot, or the nearest free one on that table; false when the table is gone
+  // or full (the piece stays where it is and forgets the table). Gentler moments, Job 1
+  SS.putBack = function (G, p) {
+    var W = G.W, k = p.knocked; if (!k) return false;
+    var host = W.byUid[k.host]; delete p.knocked;
+    if (!host) return false;
+    var spots = (W.def(host).spots || []).map(function (s, i) { return i; }).filter(function (i) { return W.check({ id: p.id, host: host.uid, spot: i }, p).ok; });
+    if (!spots.length) return false;
+    var i = spots.indexOf(k.spot) >= 0 ? k.spot : spots.sort(function (a, b) { return Math.abs(a - k.spot) - Math.abs(b - k.spot); })[0];
+    delete p.x; delete p.y; delete p.r; p.host = host.uid; p.spot = i; p.f = W.floorOf(host);
+    if (SS.forgetSprite) SS.forgetSprite(p.uid);
+    return true;
+  };
   // a new piece: the nearest cat on the same floor walks over to see it, and naps on it if it's cozy (bible, The cats)
   SS.catsNotice = function (G, p) {
     var f = G.W.floorOf(p), cats = [G.cats.louie, G.cats.ralph].filter(function (a) { return a.f === f && !a.held; });
@@ -10148,6 +10162,7 @@ var SS = window.SS = window.SS || {};
     if (target.door) return target.door.front ? [{ name: 'GO', sub: 'OUTSIDE', icon: 'star', fx: 'outside', instant: true }] : ACTIONS.backdoor;   // the street, or the yard
     var d = G.W.def(target.piece), own = d.use ? ACTIONS[d.use] : null;
     if (SS.noteOn && SS.noteOn(G, target.piece)) return [{ name: 'LOOK', icon: 'heart', fx: 'look', instant: true }].concat(own || []);   // a note from Keegan hides here (spec 007, part C)
+    if (target.piece.knocked) return [{ name: 'PUT IT BACK', icon: 'heart', fx: 'putback', instant: true }].concat(own || []);   // a cat knocked it off its table (gentler, Job 1)
     if (target.piece.dress && d.use !== 'gift') return [{ name: 'KEEP IT', icon: 'heart', fx: 'keep', instant: true }].concat(own || []);   // day dressing she can keep (spec 009)
     return own;
   };
@@ -10250,6 +10265,7 @@ var SS = window.SS = window.SS || {};
     var s = G.people.sarah, A = G.act, W = G.W; if (!A) return;
     var a = A.job.act, tg = A.job.target;
     if (SS.TG && SS.TG.actEnd) SS.TG.actEnd(G, A, cancelled);   // kisses and cuddles (cuddles.js)
+    if (a.fx === 'call' && A.started && G.mode === 'life' && G.save.phone !== undefined && G.save.phone <= .0101) { G.save.phone = 0; G.toast('JUST MADE IT', 2200, 'Her phone died right after. Charge it: tap Sarah, then Charge.'); }   // the call finished on 1% (gentler, Job 4)
     s.bar = null; s.bubble = null; s.extra = null; s.act = null; s.barPos = null; if (tg.agent) tg.agent.petFx = null; if (tg.piece && tg.piece.canvasBack) { tg.piece.canvasBack = false; SS.forgetSprite(tg.piece.uid); } if (G.people.keegan) { G.people.keegan.act = null; G.people.keegan.extra = null; } if (tg.agent) { tg.agent.extra = null; }
     if (A.tv) A.tv.lit = false;
     if (tg.piece && tg.piece.work) { tg.piece.work = false; }
@@ -10331,7 +10347,7 @@ var SS = window.SS = window.SS || {};
     if (a.fx === 'chat') { var K = G.people.keegan; var talk = Math.floor(A.t / 1.4) % 2; s.bubble = talk ? { icon: 'dots' } : null; K.bubble = talk ? null : { icon: Math.floor(A.t / 2.8) % 2 ? 'heart' : 'dots' }; }
     if (a.fx === 'hug' || a.fx === 'kiss') hugPose(G, s, G.people.keegan, a.fx === 'kiss', beat);   // one picture of the pair (poses.js)
     if (a.fx === 'call') { // Video-call Mom: her phone up (the phone arms), the call bubble, hearts rising; a dead phone ends the call
-      if (SS.phoneDead(G)) { finishJob(G, true); G.toast('HER PHONE DIED', 1800, 'The call dropped. Charge it: tap Sarah, then Charge.'); return; }
+      // her phone holds at 1% while she talks (phone.js), so the call always plays to the end (gentler, Job 4)
       s.arms = 'phone'; s.bubble = { icon: 'call' }; s.extra = function (c, p) { var r = beat % 8, hx = Math.round(p[0] + (s.flip ? -9 : 9)), hy = Math.round((s.top !== undefined ? s.top : p[1] - 42) - 12); SS.poseHeart(c, hx, hy - r, 1, r > 5 ? .45 : 1); };
     }
     if (a.fx === 'eat') { s.act = { kind: 'eat', bite: beat % 4 >= 2, chew: beat % 4 === 1 }; var ml = A.job.target.piece, st = Math.min(2, Math.floor(A.t / (A.dur || a.dur) * 3)); if (ml && ml.eaten !== st) { ml.eaten = st; SS.forgetSprite(ml.uid); G.version = (G.version || 0) + 1; } }   // fork to mouth; the plate empties
@@ -10424,6 +10440,14 @@ var SS = window.SS = window.SS || {};
     if (!left.length) { var last = sh[sh.length - 1]; sh.length = 0; left = ok.filter(function (h) { return h.key !== last || ok.length < 2; }); }   // a new round never opens where the last one ended
     var h = left[Math.floor(Math.random() * left.length)]; sh.push(h.key); return h;
   }
+  // a wrong guess: a kind line, none twice until all four have shown (gentler, Job 3; kept in S.shown like the hides)
+  var MISS = ['Not under there. Try another spot.', 'Just crumbs. And a hair tie.', 'Nope. Ralph is no help.', 'It was here a minute ago...'];
+  SS.CHARGER_MISS = MISS;
+  function notThere(G) {
+    var S = G.save; S.shown = S.shown || {}; var sh = S.shown.chargerMiss || (S.shown.chargerMiss = []);
+    var left = MISS.filter(function (l) { return sh.indexOf(l) < 0; }); if (!left.length) { var last = sh[sh.length - 1]; sh.length = 0; left = MISS.filter(function (l) { return l !== last; }); }
+    var l = left[Math.floor(Math.random() * left.length)]; sh.push(l); return l;
+  }
   // the idle activity she's in when Life opens
   SS.startSarahIdle = function (G) {
     if (G.mode !== 'life') return;
@@ -10447,7 +10471,8 @@ var SS = window.SS = window.SS || {};
     var s = G.people.sarah, S = G.save;
     SS.phoneOf(G);
     if (G.charging) { S.phone = Math.min(1, S.phone + CHARGE * dt); if (S.phone >= 1) { G.charging = false; s.bubble = { icon: 'heart', until: performance.now() + 2000 }; G.toast('PHONE CHARGED', 1600); } }
-    else if ((G.idle && G.idle.phone) || calling(G)) S.phone = Math.max(0, S.phone - DRAIN * dt);   // scrolling, or on a call with Mom
+    else if (calling(G)) S.phone = Math.max(Math.min(S.phone, .01), S.phone - DRAIN * dt);   // on a call with Mom it holds at 1%: the call always finishes (gentler, Job 4)
+    else if (G.idle && G.idle.phone) S.phone = Math.max(0, S.phone - DRAIN * dt);   // scrolling
     var low = S.phone < .2;
     // scrolling on her phone, and the low-battery despair
     // scrolling: both hands at her chest, eyes on the screen (sprites.js, the phone arms); the low-battery despair holds it up
@@ -10487,7 +10512,7 @@ var SS = window.SS = window.SS || {};
     var sp = spotOfPick(G, pick), h = G.hunt.hide;
     if (!sp || sp.key !== G.hunt.spot) {
       if (sp && G.hunt.gone.indexOf(sp.key) < 0) G.hunt.gone.push(sp.key);
-      G.toast('NOT THERE', 900, 'She looks, and sighs.'); G.people.sarah.bubble = { icon: 'dots', until: performance.now() + 1200 }; return false;
+      G.toast('NOT THERE', 900, notThere(G)); G.people.sarah.bubble = { icon: 'dots', until: performance.now() + 1200 }; return false;
     }
     G.hunt = null; G.charging = true;
     G.people.sarah.bubble = { icon: '!', until: performance.now() + 1500 };
@@ -21786,7 +21811,7 @@ var SS = window.SS = window.SS || {};
     c.arrive = function () {
       if (W.byUid[thing.uid] && thing.host) {
         var t0 = c.tile(), q = StudioMove.nearestOpen(t0.x, t0.y, W.lot, W.lot, function (x, y) { return W.check({ id: thing.id, f: t0.f, x: x, y: y, r: 0 }, thing).ok; });
-        if (q) { delete thing.host; delete thing.spot; thing.f = t0.f; thing.x = q[0]; thing.y = q[1]; thing.r = 0; SS.forgetSprite(thing.uid); c.bubble = { icon: '!', until: now() + 1500 }; G.changed(true); G.tgKnocked = thing.uid; }
+        if (q) { thing.knocked = { host: thing.host, spot: thing.spot }; delete thing.host; delete thing.spot; thing.f = t0.f; thing.x = q[0]; thing.y = q[1]; thing.r = 0; SS.forgetSprite(thing.uid); c.bubble = { icon: '!', until: now() + 1500 }; G.changed(true); G.tgKnocked = thing.uid; }
       }
       setTimeout(curl, 2500);
     };
@@ -22039,6 +22064,7 @@ var SS = window.SS = window.SS || {};
     G.mode = mode; G.save = s; G.away = null; G.build.on = false; G.build.drag = null; G.build.wall = null;
     G.W = SS.World(SS.homeData(s, 'philly'), s.pieces, s.roomLook); SS.setLot(G.W.lot);
     s.stored = s.stored || []; s.made = s.made || [];
+    G.W.pieces.filter(function (p) { return p.knocked; }).forEach(function (p) { SS.putBack(G, p); });   // knocked off by a cat last time: back on its table, quietly (gentler, Job 1)
     if (SS.tryOnRestore) SS.tryOnRestore(G);   // closed mid try-on: back in what they wore before (spec 002 part B; Dec 10 Job 1)
     G.undo = []; G.redo = []; G.sel = null; G.paint = null; G.hold = null; G.bubble = null; G.menu = null; G.focus = null; G.copy = null; G.group = null;
     G.look = SS.look(SS.now(), mode);
@@ -22317,7 +22343,7 @@ var SS = window.SS = window.SS || {};
     }
     if (H.from === 'new') G.snapshot(); else { G.undo.push(JSON.stringify({ pieces: W.pieces.concat([H.orig]).concat(H.stack), stored: G.save.stored })); G.redo = []; }
     var p = H.inst, cd = candOf(H);
-    delete p.x; delete p.y; delete p.wall; delete p.host; delete p.spot;
+    delete p.x; delete p.y; delete p.wall; delete p.host; delete p.spot; delete p.knocked;   // placed by her: no longer knocked off (gentler, Job 1)
     p.f = cd.f; p.r = SS.DEF[p.id].kind === 'wall' ? 0 : H.r;
     delete p.side; if (cd.wall) { p.wall = cd.wall; if ((cd.side || 1) < 0) p.side = -1; } else if (cd.host) { p.host = cd.host; p.spot = cd.spot; delete p.f; } else { p.x = cd.x; p.y = cd.y; }
     if (H.from === 'move') { W.add(p); H.stack.forEach(function (q) { W.add(q); }); }
@@ -22464,6 +22490,7 @@ var SS = window.SS = window.SS || {};
     if (a.fx === 'style') { G.meters = null; SS.openStyle(G, a.who || 'sarah'); return; }   // the Style screen (spec 002)
     if (a.fx === 'bow') { G.meters = null; SS.ralphBow(G); return; }
     if (a.fx === 'winddown') { G.meters = null; SS.WD.start(G, b.target); return; }   // Wind down together: pick what they share (winddown.js)
+    if (a.fx === 'putback') { if (!SS.putBack(G, b.target.piece)) G.toast('ITS TABLE IS GONE', 1400, 'It stays where it is.'); G.changed(true); return; }   // a cat knocked it off (gentler, Job 1)
     if (a.fx === 'keep') { SS.keepDressing(G, b.target.piece); G.toast('IT\'S YOURS TO KEEP', 1500); return; }
     G.meters = null;
     if (a.run) { a.run(); return; }   // a together moment plays as a scene (together.js)
@@ -22538,6 +22565,7 @@ var SS = window.SS = window.SS || {};
       }
       var dr0 = backDoorAt(w); if (dr0) { openBubble({ door: dr0 }, [p.x, p.y]); return; }   // a door to outside wins over a piece in front of it
       if (pick && pick.piece && W.def(pick.piece).plant) { G.select(pick.piece); return; }   // a plant: its card (mockups/yard-v1 frame 2)
+      if (pick && pick.piece && pick.piece.knocked) { openBubble({ piece: pick.piece }, [p.x, p.y - 8]); return; }   // PUT IT BACK (gentler, Job 1)
       if (pick && pick.piece && SS.noteOn(G, pick.piece)) { openBubble({ piece: pick.piece }, [p.x, p.y - 8]); return; }
       if (pick && pick.piece) { var d = W.def(pick.piece); if (d.use) { openBubble({ piece: pick.piece }, [p.x, p.y - 8]); return; } }
       var door = backDoorAt(w); if (door) { openBubble({ door: door }, [p.x, p.y]); return; }

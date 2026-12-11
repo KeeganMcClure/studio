@@ -2,6 +2,25 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 11, 2026: Gentler moments (Dev prompt Dec 11, gentler): knocks undone, kinder plant and charger words, the call with Mom always finishes
+
+- **Job 1, a cat's knock is undone:** when a bored cat knocks a small thing off a table, the piece now remembers its table and spot. Tap it and its bubble opens with **PUT IT BACK** (heart icon) first, which sets it back on its old spot, or the nearest free spot on that table. The next time Life opens (a reload), every knocked piece goes back by itself, quietly. If its table was sold or deleted, or the table is full, it stays where it fell and forgets the table (PUT IT BACK says ITS TABLE IS GONE). Moving it by hand in Build clears the memory too.
+- **Job 2, plants:** a full plant now takes an hour of play to get dry (was 20 minutes). Its card says **Ready for a drink** (was "Thirsty, paused") and **Could use water soon** (was "Getting thirsty"), and the water line is the card's soft color now, never rose.
+- **Job 3, the charger hunt:** a wrong guess says one of the four lines from the prompt (NOT THERE stays as the title, and the dots bubble stays). None repeats until all four have shown, and a new round never starts with the line just shown. Which ones have shown is kept in the save, like the hiding spots.
+- **Job 4, the call with Mom:** on a call her battery stops at 1% instead of reaching 0, so the call always plays to the end. If it ended at 1%, the phone dies right then with **JUST MADE IT**, "Her phone died right after. Charge it: tap Sarah, then Charge." The old mid-call HER PHONE DIED is gone. Starting a call on a dead phone is still refused (HER PHONE IS DEAD).
+- **Save notes:** pieces can carry `knocked: { host, spot }` (the table's uid and spot it was knocked off). An old save without it loads as before. `shown.chargerMiss` lists the charger lines shown this round.
+- **Left:** nothing. No To do or Bugs line covers these jobs.
+- **Checks:**
+  - `ok   gentler Job 1: PUT IT BACK, back by itself after a reload, and a knocked piece whose table is gone stays put` (code and pictures)
+  - `ok   gentler Jobs 2 to 4: plants drink over an hour in kinder words, four charger lines without repeats, a low-battery call always finishes` (code and pictures)
+  - The full run passed: `all checks passed (art: code)`, `all checks passed`, `all art checks passed`. The older plants check now waits the full hour before calling a plant thirsty.
+
+### Changes from the prompt
+
+- The night-time cat patrol (lived.js) knocks things off too, so those pieces also remember their table and go back the same way. The prompt only named the bored-cat knock.
+- The call check starts at 1.5%, not 5%: since the fewer-repeats change (a full battery lasts about 30 minutes), a 20-second call uses about 1%, so a call started at 5% ends near 4% and never reaches the 1% stop. A call at 1.5% does, and plays to the end with JUST MADE IT and the phone at 0. A call with plenty of battery is checked to end without it.
+- The plant word check reads the card's words for a winter plant (holly) at four water levels, without planting it.
+
 ## Dec 11, 2026: Sharp at zoom (spec 015): big people, pose and cat drawings, and smoothed furniture at 2× and 3×
 
 - **The room at zoom size (part A):** once a pinch settles at 2× or 3×, the room is drawn straight into a view-sized canvas at the zoom's own resolution (the camera's transform), instead of blowing up the 1× world. Floors and walls are kept in one zoom layer (at most 1260 × 1560 at 3×, freed again at 1×). While the fingers are moving, and for a quarter second after, it's today's blown-up drawing. Depth order, tap areas, bubbles, bars and effects are where they were: the tap areas are still measured in the 1× world. `?zoomart=off` turns it all off. 1× is unchanged.

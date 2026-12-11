@@ -3,10 +3,10 @@
 // `garden` and their spots). Each plant row below is one plant (spec 005, Plant data), so a new plant is a new row.
 // Its state lives on the placed piece: g (growth so far, ms), w (water, 0 to 1), at (the real time it was last brought
 // up to date), t0 (when it was planted). Growing counts real time while she's away; water only runs down while the game is
-// open (about 20 minutes from full to empty); an empty plant droops and stops growing until she waters it. Nothing dies.
+// open (about an hour from full to empty); an empty plant droops and stops growing until she waters it. Nothing dies.
 (function () {
   var C = SS.CATALOG, P = SS.P, INK = 'rgba(59,36,48,.85)';
-  var DAY = SS.DAY_MS = 864e5, WATER_MS = 20 * 60e3;
+  var DAY = SS.DAY_MS = 864e5, WATER_MS = SS.WATER_MS = 60 * 60e3;   // an hour of play from full to empty (gentler, Job 2; was 20 minutes)
   function R(c, x, y, w, h, col) { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
   function E(c, x, y, rx, ry, col) { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, Math.max(.5, rx), Math.max(.5, ry), 0, 0, 7); c.fill(); }
 
@@ -374,7 +374,7 @@
     var left = Math.max(0, SS.plantFull(row) - (p.g || 0)), days = Math.ceil(left / DAY), hrs = Math.ceil(left / 36e5);
     var when = st === 3 ? 'ready now' : left < DAY ? 'ready in ' + hrs + (hrs === 1 ? ' hour' : ' hours') : 'ready in ' + days + (days === 1 ? ' day' : ' days');
     var line = (p.t0 ? 'Planted ' + fmtDate(p.t0) + ' · ' : '') + when;
-    var water = G.mode !== 'life' ? 'Sandbox: no watering' : SS.plantResting(W, p) ? 'Resting under the snow' : p.w <= 0 ? 'Thirsty, paused' : p.w > .66 ? 'Happy' : p.w > .33 ? 'Doing fine' : 'Getting thirsty';
+    var water = G.mode !== 'life' ? 'Sandbox: no watering' : SS.plantResting(W, p) ? 'Resting under the snow' : p.w <= 0 ? 'Ready for a drink' : p.w > .66 ? 'Happy' : p.w > .33 ? 'Doing fine' : 'Could use water soon';   // softer words (gentler, Job 2)
     return { row: row, st: st, line: line, water: water };
   };
   SS.drawPlantTray = function (G, W, H, y, modeTabs) {
@@ -400,7 +400,7 @@
     txt('WATER', 15, wy + 2, P.ink, 5);
     var bw = 70, bx = 46; R2(bx, wy + 1, bw, 7, '#3b2430'); R2(bx + 1, wy + 2, bw - 2, 5, P.cell);
     if (life) R2(bx + 1, wy + 2, Math.round((bw - 2) * Math.max(0, Math.min(1, p.w))), 5, p.w <= 0 ? '#e46f8b' : '#7fc4dc');
-    SS.vt(S.water, W - 6 - SS.vtw(S.water, 10), wy, p.w <= 0 && life ? P.rose : P.soft, 10);
+    SS.vt(S.water, W - 6 - SS.vtw(S.water, 10), wy, P.soft, 10);   // soft ink, never rose (gentler, Job 2)
     // the buttons: Water it (Life), Pick or Cut when it's Ready, Move, Done
     var btns = [];
     if (S.st === 3 && row.harvest) btns.push(['PICK', function () { SS.pickPlant(G, p); }, true]);

@@ -222,7 +222,7 @@
     c.arrive = function () {
       if (W.byUid[thing.uid] && thing.host) {
         var t0 = c.tile(), q = StudioMove.nearestOpen(t0.x, t0.y, W.lot, W.lot, function (x, y) { return W.check({ id: thing.id, f: t0.f, x: x, y: y, r: 0 }, thing).ok; });
-        if (q) { delete thing.host; delete thing.spot; thing.f = t0.f; thing.x = q[0]; thing.y = q[1]; thing.r = 0; SS.forgetSprite(thing.uid); c.bubble = { icon: '!', until: now() + 1500 }; G.changed(true); G.tgKnocked = thing.uid; }
+        if (q) { thing.knocked = { host: thing.host, spot: thing.spot }; delete thing.host; delete thing.spot; thing.f = t0.f; thing.x = q[0]; thing.y = q[1]; thing.r = 0; SS.forgetSprite(thing.uid); c.bubble = { icon: '!', until: now() + 1500 }; G.changed(true); G.tgKnocked = thing.uid; }
       }
       setTimeout(curl, 2500);
     };

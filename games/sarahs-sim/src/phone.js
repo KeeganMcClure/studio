@@ -37,6 +37,14 @@
     if (!left.length) { var last = sh[sh.length - 1]; sh.length = 0; left = ok.filter(function (h) { return h.key !== last || ok.length < 2; }); }   // a new round never opens where the last one ended
     var h = left[Math.floor(Math.random() * left.length)]; sh.push(h.key); return h;
   }
+  // a wrong guess: a kind line, none twice until all four have shown (gentler, Job 3; kept in S.shown like the hides)
+  var MISS = ['Not under there. Try another spot.', 'Just crumbs. And a hair tie.', 'Nope. Ralph is no help.', 'It was here a minute ago...'];
+  SS.CHARGER_MISS = MISS;
+  function notThere(G) {
+    var S = G.save; S.shown = S.shown || {}; var sh = S.shown.chargerMiss || (S.shown.chargerMiss = []);
+    var left = MISS.filter(function (l) { return sh.indexOf(l) < 0; }); if (!left.length) { var last = sh[sh.length - 1]; sh.length = 0; left = MISS.filter(function (l) { return l !== last; }); }
+    var l = left[Math.floor(Math.random() * left.length)]; sh.push(l); return l;
+  }
   // the idle activity she's in when Life opens
   SS.startSarahIdle = function (G) {
     if (G.mode !== 'life') return;
@@ -60,7 +68,8 @@
     var s = G.people.sarah, S = G.save;
     SS.phoneOf(G);
     if (G.charging) { S.phone = Math.min(1, S.phone + CHARGE * dt); if (S.phone >= 1) { G.charging = false; s.bubble = { icon: 'heart', until: performance.now() + 2000 }; G.toast('PHONE CHARGED', 1600); } }
-    else if ((G.idle && G.idle.phone) || calling(G)) S.phone = Math.max(0, S.phone - DRAIN * dt);   // scrolling, or on a call with Mom
+    else if (calling(G)) S.phone = Math.max(Math.min(S.phone, .01), S.phone - DRAIN * dt);   // on a call with Mom it holds at 1%: the call always finishes (gentler, Job 4)
+    else if (G.idle && G.idle.phone) S.phone = Math.max(0, S.phone - DRAIN * dt);   // scrolling
     var low = S.phone < .2;
     // scrolling on her phone, and the low-battery despair
     // scrolling: both hands at her chest, eyes on the screen (sprites.js, the phone arms); the low-battery despair holds it up
@@ -100,7 +109,7 @@
     var sp = spotOfPick(G, pick), h = G.hunt.hide;
     if (!sp || sp.key !== G.hunt.spot) {
       if (sp && G.hunt.gone.indexOf(sp.key) < 0) G.hunt.gone.push(sp.key);
-      G.toast('NOT THERE', 900, 'She looks, and sighs.'); G.people.sarah.bubble = { icon: 'dots', until: performance.now() + 1200 }; return false;
+      G.toast('NOT THERE', 900, notThere(G)); G.people.sarah.bubble = { icon: 'dots', until: performance.now() + 1200 }; return false;
     }
     G.hunt = null; G.charging = true;
     G.people.sarah.bubble = { icon: '!', until: performance.now() + 1500 };
