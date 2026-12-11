@@ -2,6 +2,22 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 11, 2026: The eight chores in pictures, and no code flash when cooking or a chore opens (Dev prompt Dec 10, Jobs 1 and 2)
+
+- **Job 1, the chores in pictures:** all eight chores now draw with the 29 PixelLab chore pieces in `assets/pixellab/minigames/`: the mower (it faces the way you drag), weeds and pulled weeds, the watering can, the rake and the four leaf colors with the leaf pile, the snow shovel and snow piles, the sink with dirty and clean plates, the sponge and suds, the vacuum and dust bunnies, the laundry basket and the four clothes, flat and folded (with a half-fold frame in between). The pieces are listed in `art.json` with their anchors (bottom centre) and switch on as a set: a chore shows in pictures only when every piece it uses is there.
+- Sizes: tools, leaves, dust and weeds at 1x; the leaf pile and snow piles grow from 1x to 2x as you work; the sink, plates and laundry at 2x; folded clothes stack at 1x.
+- **Job 2, no code flash:** cooking and the chores no longer check "is this picture decoded?" (which was false for a moment on the phone, so the code drawing showed first). They check "is this picture there?" (`StudioArt.avail` in `engine/art.js`), then warm what they need: a chore its pieces when it opens, a recipe its dish, its neighbours' dishes, its steps' pictures and the board and knife.
+- **Changes from the prompt:**
+  - The basket is `chore-basket`, not `laundry-basket`: a furniture picture already had that name, and the build found the furniture one first (14 × 15, the wrong picture). The files and recipe were renamed; the recipe notes it.
+  - `plate-stack` is listed but not drawn: the rinsed plates stack as `plate-clean` pictures one by one, so the stack grows as you wash.
+  - The small chore icons in headers and lists stay in code (not in the prompt's piece list).
+- **Left:** the real iPhone test (Dec 20 to 22). No bible To do line closes with this prompt.
+- **Checks** (run step by step: `npm run check` stops at once in the cloud container, a known exit 216, so its steps were run one by one):
+  - `sync-shared check`: Shared copies match their sources. `sound-check`: ok. `build`: ok.
+  - `check.js --art=code`: all checks passed (art: code), 86 lines, including "ok chores (spec 005 D): in code with ?art=code, all eight played to the end with one thumb at 375 and 320…".
+  - `check.js` (pictures): all checks passed, 87 lines, including "ok chores (spec 005 D): in pictures, none drawn in code, all eight played to the end…" and "ok no code flash (Dec 10 Job 2): lazy decoding, three recipes and every step, all eight chores, never a frame in code".
+  - `art-check.js`: all art checks passed, including "ok the chores in pictures (Dec 10 Job 1): 29 pieces listed, decoded, anchored bottom centre, each drawn in its chore, none in code".
+
 ## Dec 11, 2026: Glasses, boots and caps fitted in Style, a steady background when zooming, no more frozen game after one error, the wand toward the cat (Keegan's bugs); a solo sleep picture asked for
 
 - **Glasses:** on Keegan's picture head the glasses sat 4 px right and 2 px low at Style size, over his cheeks. On Sarah's they sat 3 px high, over her brows. They're still drawn in code, and are now moved onto each picture head's own eyes, front and side (sunglasses too). Hoops, the claw clip and shirt prints don't move.
