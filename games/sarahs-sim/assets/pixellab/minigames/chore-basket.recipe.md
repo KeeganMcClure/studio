@@ -1,4 +1,6 @@
-# laundry-basket (PixelLab), Dec 6, 2026
+# chore-basket (PixelLab), Dec 6, 2026
+
+- Renamed Dec 11, 2026 from `laundry-basket` (files only, pixels unchanged): the furniture thread's 14x15 in-room `laundry-basket` has the same name and the build finds the furniture folder first, so this one could never be reached.
 
 - What: Fold laundry chore basket.
 - one: 49x43 px, trimmed. Drawn at the size PixelLab made it; show it at 1x on the recipe card and 2x on the plated card or in a step (whole-number scale keeps the pixels crisp). Anchor = bottom centre [24, 42].

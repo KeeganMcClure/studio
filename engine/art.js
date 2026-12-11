@@ -144,6 +144,14 @@
     var k = id + '.' + view, a = stateOf(k), b = e.parts && Object.keys(e.parts).length ? stateOf(k + '.parts') : 1;
     return a < 0 || b < 0 ? -1 : a && b ? 1 : 0;
   };
+  // is this picture there to draw, decoded or not, without starting a decode? Listed, its files packed and none failed. A game
+  // that switches a whole set over at once asks this, then warms only the part of the set on screen (Sarah's Sim chores, Dec 11)
+  A.avail = function (id, view) {
+    if (A.code) return false;
+    var e = A.list[id]; if (!e) return false;
+    var ok = function (k) { return !!(A.img[k] ? A.img[k].width : SRC[k]) && A.failed.indexOf(k) < 0; }, k = id + '.' + view;
+    return ok(k) && (!(e.parts && Object.keys(e.parts).length) || ok(k + '.parts'));
+  };
   A.complete = function (id, views) { if (A.code || !A.list[id] || !views || !views.length) return false; for (var i = 0; i < views.length; i++) if (!A.has(id, views[i])) return false; return true; };
   // the anchor for a view: its own, else the same view without the body it was drawn for (clothes per body: <body>.<view>),
   // else the view without its state (front.lit takes front's anchor)

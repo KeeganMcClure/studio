@@ -66,7 +66,8 @@
   SS.COOK_INGR = INGR;
   // what still keeps cooking in code: [] once every dish, ingredient and step has a picture that's switched on
   SS.cookArtMissing = function () {
-    var A = window.StudioArt, has = function (id) { return !!(A && A.has && A.has(id, 'one')); }, out = [];
+    // listed and not failed, decoded or not (StudioArt.avail): asking must not decode the whole set (Dec 10 Dev prompt, Job 2)
+    var A = window.StudioArt, has = function (id) { return !!(A && (A.avail ? A.avail(id, 'one') : A.has && A.has(id, 'one'))); }, out = [];
     D.forEach(function (d) {
       if (!has('dish-' + d.id)) out.push(d.name + ': the plated dish');
       d.in.forEach(function (g) { var id = (INGR[d.id] || {})[g]; if (!id || !has(id)) out.push(d.name + ': ' + g); });
@@ -296,7 +297,18 @@
     else if (m.state === 'step') step(G, W, H, t, m, d);
     else platedCard(G, W, H, t, m, d);
   };
+  // decode ahead of drawing (Job 2): the recipe page's dish, its neighbours' plated dishes, and the shown dish's ingredients,
+  // pan, board and knife, so the steps never open on a picture still decoding. A picture still decoding draws nothing
+  function warmDish(m) {
+    var A = window.StudioArt; if (!A || !A.warm || m.warmed === m.dish || !SS.cookArtOn()) return; m.warmed = m.dish;
+    var d = D[m.dish], ids = ['dish-' + d.id, 'dish-' + D[(m.dish + 1) % D.length].id, 'dish-' + D[(m.dish + D.length - 1) % D.length].id];
+    d.in.forEach(function (g) { var id = (INGR[d.id] || {})[g]; if (id) ids.push(id); });
+    d.steps.forEach(function (st) { (STEP_ART[st[1]] || []).forEach(function (id) { ids.push(id); }); });
+    ids.push('cutting-board', 'chef-knife'); A.warm(ids);
+  }
+  SS.cookWarm = warmDish;
   function recipe(G, W, H, t, m, d) {
+    warmDish(m);
     counterScene(W, H, t, { keegan: true, ralph: true });
     R(0, 0, W, H, 'rgba(34,23,31,.45)');
     // what goes in: up to 9 rows, a long one wrapped onto a second line (the Dec 6 dishes have more), so the card grows to fit

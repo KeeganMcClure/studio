@@ -57,7 +57,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
   const browser = await chromium.launch();
   // first-time tips (spec 011, part D) stay out of every check but the Guide's own, which asks for them with { tips: true }
   const newContext = browser.newContext.bind(browser);
-  browser.newContext = async (o = {}) => { const tips = o.tips; delete o.tips; const ctx = await newContext(o); if (SHARP !== undefined) await ctx.addInitScript(on => { window.SS_SHARP = on; }, SHARP); if (!tips) await ctx.addInitScript(() => { window.SS_CHECK_NOTIPS = true; }); await ctx.addInitScript(() => { window.SS_ART_EAGER = true; window.SS_ALL_COME = true; }); return ctx; };   // SS_ALL_COME: the neighbors and real people in code still visit, so their stories keep being played (spec 008 part D, Neighbors wait for their pictures; block 6ap turns it off)   // every picture decoded before the checks look (the game itself decodes them as they're first drawn: art-check's memory walk)
+  browser.newContext = async (o = {}) => { const tips = o.tips, lazy = o.lazy; delete o.tips; delete o.lazy; const ctx = await newContext(o); if (SHARP !== undefined) await ctx.addInitScript(on => { window.SS_SHARP = on; }, SHARP); if (!tips) await ctx.addInitScript(() => { window.SS_CHECK_NOTIPS = true; }); await ctx.addInitScript(lz => { if (!lz) window.SS_ART_EAGER = true; window.SS_ALL_COME = true; }, !!lazy); return ctx; };   // lazy: pictures decode as the game draws them, the way the phone loads them (no SS_ART_EAGER; Dec 10/11 Dev prompts)   // SS_ALL_COME: the neighbors and real people in code still visit, so their stories keep being played (spec 008 part D, Neighbors wait for their pictures; block 6ap turns it off)   // every picture decoded before the checks look (the game itself decodes them as they're first drawn: art-check's memory walk)
   // a reload waits for the game to be ready, as fresh() does, instead of a fixed pause
   async function reload(page) {
     await page.reload();
@@ -66,7 +66,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     await page.waitForTimeout(300);
   }
   async function fresh(o = {}) {
-    const ctx = o.ctx || await browser.newContext({ viewport: { width: o.w || 375, height: o.h || 667 }, hasTouch: true, deviceScaleFactor: o.scale || 1, tips: o.tips });
+    const ctx = o.ctx || await browser.newContext({ viewport: { width: o.w || 375, height: o.h || 667 }, hasTouch: true, deviceScaleFactor: o.scale || 1, tips: o.tips, lazy: o.lazy });
     if (o.init) await ctx.addInitScript(o.init);
     const page = await ctx.newPage(), errors = [];
     page.on('pageerror', e => errors.push('page error: ' + e.message));
@@ -2433,9 +2433,13 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     const bad = [];
     for (const [w, h] of [[375, 667], [320, 480]]) {
       const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), w, h, q: '?date=2026-07-13&clock=09:40' });
-      const r = await page.evaluate(async (sz) => {
+      const r = await page.evaluate(async ([sz, artCode]) => {
         const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30))));
         G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; G.save.coins = 100;
+        // the chores in pictures (Dec 10 Dev prompt, Job 1): on as a whole set, or all code with ?art=code; a piece drawn in
+        // code while they're on counts in SS.choreCodeDrawn
+        if (artCode ? SS.choreArtOn() : !SS.choreArtOn()) out.push(sz + ': the chores ' + (artCode ? 'use pictures with ?art=code' : 'are not in pictures: ' + SS.choreArtMissing().join(', ')));
+        const code0 = SS.choreCodeDrawn;
         const P = (t, q) => SS.chorePointer(G, t, { x: q[0], y: q[1] });
         const drag = pts => { P('down', pts[0]); pts.forEach(q => P('move', q)); P('up', pts[pts.length - 1]); };
         const at = (x, y) => SS.choreIso(x, y);
@@ -2458,6 +2462,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
           if (ch.id === 'weed') { const st = m.weeds.find(q => q.tugs > 1), q0 = at(st.x, st.y); drag([q0, [q0[0], q0[1] - 40]]); if (st.out) out.push('the stubborn weed comes out in one tug'); }
           const c0 = G.save.coins;
           SOLVE[ch.id](m); await frame();
+          if (SS.choreCodeDrawn !== code0) out.push(sz + ' ' + ch.id + ': ' + (SS.choreCodeDrawn - code0) + ' chore pieces drawn in code while the pictures are on');
           if (!m.end) { out.push(sz + ' ' + ch.id + ': does not finish when the job is done (' + Math.round(m.pct * 100) + '%)'); SS.choreDone(G); }
           else if (m.end.r !== 3) out.push(sz + ' ' + ch.id + ': a full job rates ' + m.end.r + ' sparkles');
           if (sz === '375x667' && G.save.coins - c0 !== 40) out.push(ch.id + ': a tidy job pays ' + (G.save.coins - c0) + ' coins, not 40');
@@ -2494,12 +2499,38 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
           SS.openChore(G, 'shovel'); await frame(); const s0 = G.save.coins; SOLVE.shovel(G.menu); if (!G.menu.end || G.menu.end.life || G.save.coins !== s0) out.push('a Sandbox chore pays coins'); SS.choreBack(G); }
         G.menu = null; G.changed(true);
         return out;
-      }, w + 'x' + h);
+      }, [w + 'x' + h, ART_CODE]);
       bad.push(...r);
       if (w === 375) { await page.evaluate(() => { SS.openChore(SSG, 'mow'); }); await page.waitForTimeout(150); await page.screenshot({ path: 'dist/screen-chore-375x667.png' }); }
       bad.push(...errors); await ctx.close();
     }
-    report('chores (spec 005 D): all eight played to the end with one thumb at 375 and 320, 3 sparkles and 40 coins once a day, Done early, Ralph leaves, the stubborn weed, Louie in the basket, Water waters the yard, the sparkle and Not now, seasons, Sandbox Chores', bad);
+    report('chores (spec 005 D): ' + (ART_CODE ? 'in code with ?art=code' : 'in pictures, none drawn in code') + ', all eight played to the end with one thumb at 375 and 320, 3 sparkles and 40 coins once a day, Done early, Ralph leaves, the stubborn weed, Louie in the basket, Water waters the yard, the sparkle and Not now, seasons, Sandbox Chores', bad);
+  }
+
+  // ---------- 6u2. no code flash when cooking or a chore opens (Dec 10 Dev prompt, Job 2) ----------
+  // the way the game runs on the phone: pictures decode the first time they're drawn (no SS_ART_EAGER). From a fresh load,
+  // three recipes (the card and every step) and all eight chores never draw a frame in code while their pictures are on
+  if (!ART_CODE) {
+    const bad = [];
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-07-13&clock=09:40', lazy: true });
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], A = StudioArt, frame = () => new Promise(r => requestAnimationFrame(() => r()));
+      if (A.eager) out.push('the pass is not lazy (SS_ART_EAGER is set)');
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null;
+      const code0 = SS.choreCodeDrawn; let codeFrames = 0, frames = 0;
+      const watch = async (n, what) => { for (let i = 0; i < n; i++) { await frame(); frames++; if (G.menu && G.menu.kind === 'cook' && !SS.cookArtOn()) { codeFrames++; out.push(what + ': a frame of cooking in code'); return; } } };
+      for (const d of [0, 3, 7]) {
+        SS.openCooking(G, d); await watch(8, 'recipe ' + d);
+        SS.cookStart(G); const m = G.menu;
+        for (let k = 0; k < SS.DISHES[d].steps.length; k++) { m.step = k; m.game = SS.DISHES[d].steps[k][1]; m.done = false; await watch(4, 'recipe ' + d + ' step ' + (k + 1)); }
+        G.menu = null;
+      }
+      for (const ch of SS.CHORES) { SS.openChore(G, ch.id); for (let i = 0; i < 8; i++) { await frame(); frames++; } if (!SS.choreArtOn()) out.push(ch.id + ': the chores are not in pictures while loading lazily'); SS.choreBack(G); G.menu = null; }
+      if (SS.choreCodeDrawn !== code0) out.push((SS.choreCodeDrawn - code0) + ' chore pieces drawn in code while their pictures decoded');
+      return out.concat(frames < 100 ? ['only ' + frames + ' frames watched'] : []);
+    });
+    bad.push(...r, ...errors); await ctx.close();
+    report('no code flash (Dec 10 Job 2): lazy decoding, three recipes and every step, all eight chores, never a frame in code', bad);
   }
 
   // ---------- 6v. Keegan's notes hidden around the home (spec 007, part C) ----------
