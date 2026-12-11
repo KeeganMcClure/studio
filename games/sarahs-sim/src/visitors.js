@@ -145,7 +145,12 @@
     // new stories start on days 3, 5, 7, 9, 10 and 12
     if (SS.storyFriends) SS.storyFriends().forEach(function (k) { var d0 = CAST[k].day || 8; if (day >= d0 && SS.figureReady(k) && V(G, k).step < CAST[k].story.length) open.push(k); });
     var free = open.filter(function (k) { var v = V(G, k); return v.last !== today() && v.wait !== today(); });
-    var story = free.filter(function (k) { return V(G, k).step < CAST[k].story.length; }).sort(function (a, b) { return V(G, a).step - V(G, b).step; });
+    // the oldest started story goes first (story order, Dec 11): most visits done first, then the earlier start day, then the
+    // order above, so each story finishes before the next passes its first visit. A friend's start day is their own day; a
+    // neighbor's is day 1, 2, 4 or 6, but one who hasn't visited yet counts as starting today (they start from the day they can
+    // come, and that day isn't saved), so they come after the friends whose day has already come
+    var start = function (k) { var i = order.indexOf(k); return i < 0 ? (CAST[k].day || 8) : V(G, k).step ? (NDAYS[i] || 1) : Math.max(NDAYS[i] || 1, day); };
+    var story = free.filter(function (k) { return V(G, k).step < CAST[k].story.length; }).sort(function (a, b) { return (V(G, b).step - V(G, a).step) || (start(a) - start(b)) || (open.indexOf(a) - open.indexOf(b)); });
     if (story.length && S.storyDay !== today()) return story[0];
     // real friends and family, and people she made who live in a home she built (part D): ordinary visits only, once their
     // figure is in pictures (people she made always). Simple visitors from day 3 of Life (part D, Pacing); while the neighbors

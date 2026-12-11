@@ -2,6 +2,29 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 11, 2026: Friends' stories finish one at a time (Dev prompt Dec 11, story order)
+
+- **The oldest started story goes first** (`visitors.js` `SS.visitorDue`): the day's story visit now goes to the open story with the most visits done. Ties go to the earlier start day, then the order they're listed. Everything else is as before: one story visit a day in all, at most one visitor each time she opens the game, Not now waits a day, a neighbor waiting for pictures is skipped, and ordinary visits work as now on days with no story visit due.
+- **Played daily from day 1 to day 40**, with seven friend stories starting on days 3, 5, 7, 8, 9, 10 and 12 and the neighbors switched on from day 17, the stories finished on these days:
+  - the placeholder group (day 3): day 6
+  - the day-5 story: day 10
+  - the day-7 story: day 14
+  - the placeholder story friend (day 8): day 18
+  - the day-9 story: day 22
+  - the day-10 story: day 26
+  - the day-12 story: day 30
+  - Dot: day 34
+  - Marco and Jules: day 38 (Priya and Theo follow after day 40)
+- **Saves:** nothing changes. A save part way just carries on in the new order.
+- **Left:** nothing. No To do or Bugs line covers this.
+- **Checks:** a new block plays Life by clock from day 1 to day 40, opening once a day and letting everyone in. It checks that no two stories are ever part way at once, that a story visit never comes twice in one day, that every friend's story finishes, and that no neighbor starts before day 17 or while a friend's story is part way. The placeholder rows have two stories, so five copies of the story friend stand in for the private build's other days. Four older checks expected the old order (a neighbor knocking on day 2 while Dot's story was part way, and the story friend going before the group). They now expect the new order.
+CHECKS
+
+### Changes from the prompt
+
+- **A neighbor who hasn't visited yet counts as starting today**, not on their old day 1, 2, 4 or 6. The game doesn't save the day their pictures switch on, and the prompt says nothing in the save changes. Without this, a neighbor switched on at day 17 would tie at no visits with the friends still waiting, and win on its day-1 start. So with this, they come after every friend whose day has already come (the prompt's "then the neighbors once they're on").
+- **Spec 008's neighbor pacing** (part B Pacing, a Claude default: Marco and Jules on day 2, Priya on day 4, Theo on day 6, "with the four stories overlapping") no longer happens once the neighbors are on, because each story now finishes before the next one starts. The spec wasn't changed, so the Designer may update that line.
+
 ## Dec 11, 2026: Keeping her save safe (Dev prompt Dec 11, January safety): the Home Screen card, lost pieces to Storage, a Christmas-week test save, the private file guard, a copy before each update
 
 - **Job 1, the Home Screen card:** on an iPhone or iPad (or a Mac with touch) in Safari, a card comes before the gift's ribbon: **ADD ME TO YOUR HOME SCREEN**, "So your game is always saved, open it from an icon:", the three steps with a small Share icon drawn in code after step 1, and one soft button, **PLAY HERE ANYWAY**, which goes on to the gift and isn't asked again that visit. Opened from the Home Screen icon, the card never shows. In Safari with a save already there, it shows once a day over the title, reading "Your game here and on the icon are kept apart. Make a backup in the menu to move it." with **KEEP PLAYING HERE**. Never on other phones or computers, or in the checks (`?test`, or `SS_CHECK_NOHOME`, which check.js sets for every check but this one's).
