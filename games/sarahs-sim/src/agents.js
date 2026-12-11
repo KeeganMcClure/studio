@@ -102,6 +102,19 @@
     if (headNear) { mound(); head(); } else { head(); mound(); }
     return [hp[0], dy - 2];
   }
+  // the feather wand (PLAY with a cat): held out from her hand toward the cat, the stick swishing side to side and the
+  // feather on its string dancing just over the cat's head (Keegan, Dec 11: it always pointed up and right, away from the cat)
+  function wandToward(c, p, s, cat, t) {
+    var q0 = SS.vp(s.x, s.y, s.z || 0), q1 = SS.vp(cat.x, cat.y, cat.z || 0), cx = p[0] + q1[0] - q0[0], cy = p[1] + q1[1] - q0[1];
+    var dir = cx >= p[0] ? 1 : -1, hx = p[0] + dir * 5, hy = p[1] - 20, tx = cx, ty = cy - 14;   // her hand; just over the cat's head
+    var vx = tx - hx, vy = ty - hy, d = Math.max(1, Math.hypot(vx, vy)), L = Math.min(18, d), ux = vx / d, uy = vy / d;
+    var k = Math.sin(t * 5), ex = hx + ux * L - uy * k * 3, ey = hy + uy * L + ux * k * 3;   // the tip swings across the line
+    c.strokeStyle = '#8e5a37'; c.lineWidth = 1; c.beginPath(); c.moveTo(Math.round(hx) + .5, Math.round(hy) + .5); c.lineTo(Math.round(ex) + .5, Math.round(ey) + .5); c.stroke();
+    var fx = ex + Math.sin(t * 7) * 2, fy = ey + 5 + Math.abs(Math.cos(t * 5)) * 2;   // the string, and the feather bobbing on it
+    c.strokeStyle = 'rgba(255,246,234,.8)'; c.beginPath(); c.moveTo(Math.round(ex) + .5, Math.round(ey) + .5); c.lineTo(Math.round(fx) + .5, Math.round(fy) + .5); c.stroke();
+    c.fillStyle = '#e46f8b'; c.fillRect(Math.round(fx) - 1, Math.round(fy), 3, 4); c.fillStyle = '#f7a8bd'; c.fillRect(Math.round(fx) - 1, Math.round(fy), 1, 3);
+  }
+  SS.wandToward = wandToward;   // for the checks
   // Sarah in the bath: drawn from her water line, clipped at the tub's front rim (its basin's lower edges on screen)
   function drawBath(c, a, p, flip) {
     var G = SS.G, W = G && G.W, tub = W && a.on && W.byUid[a.on], clip = null, water = [p[0], p[1] - 7];
@@ -650,7 +663,7 @@
     var beat = Math.floor(A.t * 4);   // the game's beat: 4 a second (action-poses-v1)
     if (a.fx === 'pet' || a.fx === 'treat') kneelPose(G, s, A.job.target.agent, a.fx === 'treat', beat);   // kneeling by the cat (poses.js)
     if (a.fx === 'treat' && A.t > 2) A.job.target.agent.bubble = { icon: 'heart', until: now + 1500 };
-    if (a.fx === 'play') { var tgt = A.job.target.agent; tgt.pose = Math.floor(A.t * 2) % 2 ? 'sit' : 'loaf'; s.extra = function (c, p) { var k = Math.sin(A.t * 5); c.strokeStyle = '#8e5a37'; c.beginPath(); c.moveTo(p[0] + 4, p[1] - 22); c.lineTo(p[0] + 14 + k * 3, p[1] - 30); c.stroke(); c.fillStyle = '#e46f8b'; c.fillRect(Math.round(p[0] + 13 + k * 3), Math.round(p[1] - 32), 3, 4); }; }
+    if (a.fx === 'play') { var tgt = A.job.target.agent; tgt.pose = Math.floor(A.t * 2) % 2 ? 'sit' : 'loaf'; s.extra = function (c, p) { wandToward(c, p, s, tgt, A.t); }; }
     if (a.fx === 'chat') { var K = G.people.keegan; var talk = Math.floor(A.t / 1.4) % 2; s.bubble = talk ? { icon: 'dots' } : null; K.bubble = talk ? null : { icon: Math.floor(A.t / 2.8) % 2 ? 'heart' : 'dots' }; }
     if (a.fx === 'hug' || a.fx === 'kiss') hugPose(G, s, G.people.keegan, a.fx === 'kiss', beat);   // one picture of the pair (poses.js)
     if (a.fx === 'call') { // Video-call Mom: her phone up (the phone arms), the call bubble, hearts rising; a dead phone ends the call
