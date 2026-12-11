@@ -2,6 +2,21 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 11, 2026: Holidays open on their things, and midnight on New Year's Eve (dates prompt, Jobs 2 and 3)
+
+- **Job 2, open on the floor with the day's things:** the first open of a day with a holiday's dressing out, or Christmas gifts from the tree waiting, opens on the floor holding them, at 1x, centred on the tree (or the first gift) or on the middle of the dressing. After that first open, the home opens as before. It is kept once a day in the save. This takes over first-20-minutes Job 4's Christmas-morning opening.
+- **Job 3, midnight on New Year's Eve:**
+  1. The streamers and cider stay up until 6 AM on Jan 1, then go as before.
+  2. At 12:00 AM Jan 1 with the game open on the home: the toast HAPPY NEW YEAR, "Here's to another year together." (the Designer's draft), and the Fourth of July fireworks over the street from 12:00 to 12:30 AM. In the same room, Sarah and Keegan hug (a kiss where kisses are on); otherwise they cheer. Once a year.
+  3. The `nye` moment fires only for the midnight moment (open between 11:59 PM and 12:30 AM). Old saves that have it keep it.
+- **Left:** nothing from these two jobs. No bible To do line closes.
+- **Checks:**
+  - `sync-shared.js check`: passed. `sound-check.js`: passed. `build.js`: built.
+  - `check.js --art=code`: all checks passed (93). `check.js` with pictures: all checks passed (95). `art-check.js`: all art checks passed.
+  - The lines for this work, ok in both modes:
+    - dates Job 2: on Christmas Eve, Christmas night and New Year's Eve the first open is on the floor with the day's things, centred; the next opens as always
+    - dates Job 3: midnight on New Year's Eve brings the toast, fireworks and a hug or a cheer; the streamers stay till 6 AM; nye only for midnight
+
 ## Dec 11, 2026: The first 20 minutes as Sarah (Dev prompt Dec 11, Jobs 1 to 8) and the lost Christmas note (dates prompt, Job 1)
 
 - **Job 1, "SOMETHING WENT WRONG" when the first friend knocked:** confirmed the Designer's cause. On the phone a picture decodes the first time it's drawn, and while a head was still decoding `headBoxId` read its size (null) and threw. It now returns nothing until the picture is ready, and caches no box until then. Every caller copes: the knock bubble and face draw an empty box for that frame, Style and the Creator wait, and no code face shows for a moment. The visitor's head, body, face, hair and clothes start decoding 15 seconds before a knock.

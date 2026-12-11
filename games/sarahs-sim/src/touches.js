@@ -119,6 +119,14 @@
     return [{ k: 'meet' }, { k: 'call', fn: function () { TG.faceEach(k, s); k.lean = now() + 900; TG.heartOver(G, s, { life: 1400, s: 1 }); say(s, null, 1.4, 'heart'); }, secs: 1.4 }, { k: 'back' }];
   }
   TG.headKiss = headKiss;
+  // midnight on New Year's Eve (dates Job 3): in the same room they hug (a kiss where kisses are on); otherwise they just cheer
+  TG.newYear = function (G) {
+    var s = G.people && G.people.sarah, k = G.people && G.people.keegan; if (!s || !k) return null;
+    var W = G.W, rs = W.room(s.f, Math.floor(s.x), Math.floor(s.y)), rk = W.room(k.f, Math.floor(k.x), Math.floor(k.y));
+    if (TG.on('flirt') && s.f === k.f && rs && rs === rk && !G.scene && !G.tgRest && !s.hidden && !k.hidden && kFree(G) &&
+      TG.play(G, [{ k: 'meet' }, { k: 'pose', secs: 4, kiss: TG.on('kisses'), noPop: true }, { k: 'call', fn: function () { TG.heartOver(G, s, { life: 1400 }); } }, { k: 'back' }], { name: 'newyear' })) return 'hug';
+    say(s, 'Happy New Year!', 2.4); say(k, 'Happy New Year!', 2.4); return 'cheer';
+  };
   // wait2: wait until one of them stops walking
   K.wait2 = { tick: function (G, S, st) { return !G.people[st.who || 'sarah'].path.length; }, max: 20 };
   function segDist(p, a, b) { var dx = b.x - a.x, dy = b.y - a.y, L = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / L)); return Math.hypot(a.x + t * dx - p.x, a.y + t * dy - p.y); }

@@ -2640,6 +2640,64 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     });
     report('dates Job 1: the note gift waits from Dec 25 through Dec 26, Dec 31 and Jan 10, files the note, and comes back to an old save', r.concat(errors)); await ctx.close();
   }
+  // dates Job 2: on a holiday the first open of the day is on the floor with the day's things, centred on them; the next open
+  // that day is where she left it
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-12-24&clock=12:00' });
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 20))));
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null;
+      const top = () => G.W.floors - 1, leaveUp = () => { G.setFloor(top()); G.changed(true); }, bot = () => G.H - SS.TRAY_H[G.trayState()];
+      if (G.W.floors < 2) { out.push('the home has one floor; nothing to test'); return out; }
+      const mid = p => { const f = G.W.floorOf(p), ft = p.wall ? [p.wall[0], p.wall[1], p.wall[0] + 1, p.wall[1] + 1] : G.W.foot(p.host ? G.W.hostOf(p) : p), v = SS.vp((ft[0] + ft[2]) / 2, (ft[1] + ft[3]) / 2, f * SS.FH), sc = G.toScreen(v[0], v[1]); return [sc[0] - 120, sc[1] - (22 + G.H - SS.TRAY_H[G.trayState()]) / 2]; };
+      for (const [when, mo, d, hh, mm, id] of [['Christmas Eve 7 PM', 11, 24, 19, 0, 'stockings'], ['Christmas 11 PM', 11, 25, 23, 0, 'christmas-tree'], ['New Year\'s Eve 11:30 PM', 11, 31, 23, 30, 'party-streamers']]) {
+        leaveUp(); SS.setDate(2026, mo, d); SS.setClock(hh, mm); G.openMode('life'); G.menu = null; await frame();
+        const p = G.W.pieces.find(q => q.id === id); if (!p) { out.push(when + ': no ' + id); continue; }
+        if (G.floor !== G.W.floorOf(p)) out.push(`${when}: it opens on floor ${G.floor + 1}, the ${id} are on floor ${G.W.floorOf(p) + 1}`);
+        // the day's things on that floor, each inside the view (under the top bar, above the tray), their middle near the view's
+        const ps = G.holFocus ? G.holFocus.pieces : [p], ms = ps.map(mid);
+        ms.forEach((m, i) => { const y = m[1] + (22 + bot()) / 2, x = m[0] + 120; if (x < 0 || x > 240 || y < 22 || y > bot()) out.push(`${when}: the ${ps[i].id} are outside the view`); });
+        const cx = ms.reduce((a, m) => a + m[0], 0) / ms.length, cy = ms.reduce((a, m) => a + m[1], 0) / ms.length;
+        if (Math.abs(cx) > 40 || Math.abs(cy) > 40) out.push(`${when}: the day's things are ${Math.round(cx)}, ${Math.round(cy)} px from the middle of the view`);
+        // the next open that day opens as it always does (on Sarah's floor), not on the holiday's again
+        G.holFocus = null; G.openMode('life'); G.menu = null; if (G.holFocus) out.push(`${when}: the second open that day centres on the holiday again`);
+      }
+      G.W.pieces.filter(q => q.id === 'christmas-gift').forEach(q => { SS.openGift(G, q); if (G.menu && G.menu.kind === 'note') SS.closeNote(G); });   // the gifts opened
+      SS.setDate(2026, 6, 13); SS.setClock(15, 0); G.holFocus = null; G.openMode('life'); if (G.holFocus) out.push('an ordinary day centres on something');
+      return out;
+    });
+    report('dates Job 2: on Christmas Eve, Christmas night and New Year\'s Eve the first open is on the floor with the day\'s things, centred; the next opens as always', r.concat(errors)); await ctx.close();
+  }
+  // dates Job 3: the game open at 11:58 PM on Dec 31; at 12:00 the HAPPY NEW YEAR toast and fireworks, the two of them hug or
+  // cheer, the nye moment; the streamers still up at 12:30 AM and gone at 6 AM. Opening at 10 AM on Jan 1 doesn't earn nye
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-12-31&clock=23:58' });
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], wait = ms => new Promise(r => setTimeout(r, ms)), streamers = () => G.W.pieces.some(p => p.id === 'party-streamers');
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; await wait(1300);
+      if (!streamers()) { out.push('no streamers on New Year\'s Eve'); return out; }
+      if (SS.hasMoment('nye')) out.push('nye fired before midnight');
+      G.toastT = null; G.toastQ.length = 0;
+      SS.setDate(2027, 0, 1); SS.setClock(0, 0); await wait(2300);
+      const seen = [G.toastT && G.toastT.text].concat(G.toastQ.map(q => q.text));
+      if (!seen.includes('HAPPY NEW YEAR')) out.push('no HAPPY NEW YEAR toast at midnight: ' + seen.join(' / '));
+      if (!G.look.fireworks) out.push('no fireworks at midnight');
+      if (!(G.tgLight && G.tgLight.name === 'newyear') && !(G.people.sarah.bubble && /New Year/.test(G.people.sarah.bubble.text || ''))) out.push('Sarah and Keegan neither hug nor cheer at midnight');
+      if (!SS.hasMoment('nye')) out.push('staying up for midnight does not fire nye');
+      if (!streamers()) out.push('the streamers came down at midnight');
+      SS.setClock(0, 30); SS.applyHolidays(G); await wait(1300);
+      if (!streamers()) out.push('the streamers are gone at 12:30 AM');
+      if (G.look.fireworks) out.push('the fireworks are still going at 12:30 AM');
+      SS.setClock(6, 0); await wait(1300);
+      if (streamers()) out.push('the streamers are still up at 6 AM');
+      return out;
+    });
+    await ctx.close();
+    const late = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2027-01-01&clock=10:00' });
+    const r2 = await late.page.evaluate(async () => { const G = SSG; G.confirm = null; G.openMode('life'); await new Promise(r => setTimeout(r, 1300)); SS.bookDay(G); return SS.hasMoment('nye') ? ['opening at 10 AM on Jan 1 fires nye'] : []; });
+    await late.ctx.close();
+    report('dates Job 3: midnight on New Year\'s Eve brings the toast, fireworks and a hug or a cheer; the streamers stay till 6 AM; nye only for midnight', r.concat(r2, errors, late.errors));
+  }
   // the walk-through, run the way the phone runs (no SS_ART_EAGER): a new save, the title cursor on LIFE, Life at Dec 25 9:30,
   // the toasts one at a time, floor 1, tap the note gift, put it in the book, let the friend in, take the gig (tray up),
   // hand it in, and never a page error
