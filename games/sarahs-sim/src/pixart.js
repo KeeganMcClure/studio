@@ -631,7 +631,8 @@
     var hb = layerView(o.hair || '', who, v + '.behind');
     var brim = noHat ? null : brimRow(o, who, v, an[0], an[1]);
     if (view === 'front' && A.has(o.hair || '', hb)) drawHairUnder(c, o.hair, hb, an[0], an[1], { colors: personColors('hair', o, L, H) }, brim);
-    var hood = null;
+    var hood = null, botL = layers.filter(function (ly) { return ly.slot === 'bottom'; })[0];
+    var bot = botL && { id: botL.id, v: layerView(botL.id, who, v), opts: { colors: personColors('bottom', o, L, H) } };
     layers.sort(byRank).forEach(function (ly) {
       if (ly.slot === 'hair' && hatHides(o, v)) return;
       var pp = personPatterns(ly.slot, o) || {};
@@ -639,6 +640,8 @@
       var lo = { colors: personColors(ly.slot, o, L, H), patterns: pp.patterns, patternKey: pp.patternKey };
       if (ly.slot === 'hair') drawHairUnder(c, ly.id, layerView(ly.id, who, v), an[0] + off[0], an[1] + off[1], lo, brim);
       else if (ly.slot === 'top') { hood = { id: ly.id, v: layerView(ly.id, who, v), x: an[0], y: an[1], opts: lo }; drawTopTrimmed(c, ly.id, hood.v, an[0], an[1], lo, coatTrim(o, who, v, an[0], an[1])); }
+      else if (ly.slot === 'hat') drawHat(c, ly, layerView(ly.id, who, v), an[0], an[1], lo, hatSquash(ly.id, who, size, view));
+      else if (ly.slot === 'shoes' && bot) drawShoesUnder(c, ly.id, layerView(ly.id, who, v), an[0], an[1], lo, bot, view);
       else A.draw(c, ly.id, layerView(ly.id, who, v), an[0] + off[0], an[1] + off[1], lo);
       if (ly.slot === 'coat') drawHoodOver(c, hood);
     });
@@ -646,6 +649,42 @@
     if (Object.keys(STACK).length > 120) STACK = {};
     return (LAST[who + '|' + v] = STACK[k] = { cv: cv, ax: an[0], ay: an[1] });
   };
+  // shoes under trousers (Keegan's bug, Dec 11: the rain boots' shafts poked out beside his jeans): the shoe picture is cut
+  // off above where the trouser leg ends: under a leg each column keeps its own hem (a slanted cuff opens no hole), and beside
+  // the legs and between them the nearest leg column's hem. Sides are the two sides of the anchor (one side from the side
+  // view). Shorts and skirts end above the shoes, so nothing is cut there
+  function drawShoesUnder(c, id, view, x, y, opts, bot, face) {
+    var W = c.canvas.width, Hh = c.canvas.height, sc = document.createElement('canvas'); sc.width = W; sc.height = Hh;
+    var bc = document.createElement('canvas'); bc.width = W; bc.height = Hh;
+    A.draw(sc.getContext('2d'), id, view, x, y, opts); A.draw(bc.getContext('2d'), bot.id, bot.v, x, y, bot.opts);
+    var bd = bc.getContext('2d').getImageData(0, 0, W, Hh).data, hemCol = [], half = [-1, -1], side = String(face) === 'side';
+    for (var cx = 0; cx < W; cx++) {
+      // the bottom of the column's lowest run at least 8 px tall (a 1 px gap allowed): small bits lower down (the feet the
+      // jeans picture has drawn under its hem from the front) aren't the hem, and see-through rows inside a leg don't end it
+      var h = -1, r0 = -1, r1 = -1, gap = 0;
+      for (var cy = 0; cy <= Hh; cy++) {
+        if (cy < Hh && bd[(cy * W + cx) * 4 + 3] > 128) { if (r0 < 0) r0 = cy; r1 = cy; gap = 0; }
+        else if (r0 >= 0 && (++gap > 1 || cy === Hh)) { if (r1 - r0 >= 7) h = r1; r0 = r1 = -1; gap = 0; }
+      }
+      hemCol[cx] = h; var k = side || cx < x ? 0 : 1; if (h > half[k]) half[k] = h;
+    }
+    var sctx = sc.getContext('2d'), im = sctx.getImageData(0, 0, W, Hh), d = im.data;
+    // leg columns: the bottoms reach down near that leg's lowest row; beside the legs and in the gap between them (nothing,
+    // or only the seat above), the shoe is cut at the nearest leg columns' hem on that side
+    var leg = function (cx) { var hh = half[side || cx < x ? 0 : 1]; return hh >= 0 && hemCol[cx] >= hh - (side ? 15 : 6); };   // from the side the far leg ends a few rows higher
+    for (cx = 0; cx < W; cx++) {
+      var lim = -1, ka = side || cx < x ? 0 : 1, same = function (q) { return side || (q < x ? 0 : 1) === ka; };
+      if (leg(cx)) lim = hemCol[cx];
+      else {   // the nearest leg column on each hand, and the higher of their hems (cut less, so no bare heel shows)
+        var la = -1, lb = -1;
+        for (var a = cx - 1; a >= 0; a--) if (same(a) && leg(a)) { la = hemCol[a]; break; }
+        for (var b2 = cx + 1; b2 < W; b2++) if (same(b2) && leg(b2)) { lb = hemCol[b2]; break; }
+        lim = la >= 0 && lb >= 0 ? Math.min(la, lb) : Math.max(la, lb);
+      }
+      for (cy = 0; cy < lim; cy++) d[(cy * W + cx) * 4 + 3] = 0;
+    }
+    sctx.putImageData(im, 0, 0); c.drawImage(sc, 0, 0);
+  }
   // photo hair drawn on the other body's head (drawnOn: man or woman, #444) moves onto this one: the man's head sits higher
   // than Sarah's by these, at Style size (Keegan, Dec 6); the map figure is about a quarter the size, so a quarter of it, rounded
   var MAN_TO_WOMAN = { style: { front: [2, 16], side: [0, 17], back: [0, 9] }, map: { front: [0, 4], side: [0, 4], back: [0, 2] } };
@@ -664,6 +703,10 @@
   // Sarah's blush and hoops), placed on the head picture's own box, so walk frames carry them. Tattoos are the Creator's
   // (made people, who stay code) and Keegan's own are painted into his body picture; the phone pose stays code (artMapPerson)
   var FACE_AT = { sarah: { front: [19, 19], side: [16, 19] }, keegan: { front: [20, 3], side: [15, 2] } }, BOX = {};
+  // the code glasses moved onto the picture heads' eyes at Style size, measured on the figures (Keegan's bug, Dec 11: on his
+  // face they sat 4 px right and 2 low, on his cheeks; Sarah's sat 3 px high, over her brows)
+  var GLASSES_AT = { sarah: { front: [0, 3], side: [0, 3] }, keegan: { front: [-4, -2], side: [-1, 0] } };
+  function without(o, k) { var r = {}; for (var j in o) if (j !== k) r[j] = o[j]; return r; }
   function headBox(who, v) {
     var k = who + v + A.version; if (BOX[k]) return BOX[k];
     var id = 'head-' + who, sz = A.size(id, v), an = A.anchor(id, v), cv = document.createElement('canvas'); cv.width = sz[0]; cv.height = sz[1];
@@ -695,7 +738,7 @@
     if (++ICON_N > 400) { ICON = {}; ICON_N = 1; }
     var o = {}; o[d.slot] = { id: d.id, sw: sw || 0 };
     var sz = A.size(d.id, v), an = A.anchor(d.id, v), cv = document.createElement('canvas'); cv.width = sz[0]; cv.height = sz[1];
-    var c = cv.getContext('2d'); A.draw(c, d.id, v, an[0], an[1], { colors: personColors(d.slot, o) });
+    var c = cv.getContext('2d'); A.draw(c, d.id, v, an[0], an[1], { colors: personColors(d.slot, o) }); brimFix(c, d.id, o[d.slot]);
     var px = c.getImageData(0, 0, sz[0], sz[1]).data, x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
     for (var i = 0; i < px.length; i += 4) {
       if (px[i + 3] < 128) continue; var x = (i / 4) % sz[0], y = Math.floor(i / 4 / sz[0]);
@@ -762,7 +805,9 @@
       var at = FACE_AT[who] && FACE_AT[who][base === 'side' ? 'side' : 'front']; if (!at) return;
       // a head with its face drawn in (face: drawn, PR #471: Sarah's and Keegan's own faces) skips the code face; extras and prints stay
       if (face !== 2 && SS.codeFace && !SS.artDrawnFace(who)) c.drawImage(SS.codeFace(L, o, H, face, 'face'), at[0], at[1]);
-      if (SS.codeFace && SS.CODE_EXTRAS.some(function (k) { return o[k]; })) c.drawImage(SS.codeFace(L, o, H, face, 'extras'), at[0], at[1]);   // step 12: glasses, hoops, the claw clip
+      // step 12: glasses, hoops, the claw clip. The glasses are nudged onto the picture head's own eyes (GLASSES_AT), the rest stay
+      if (SS.codeFace && SS.CODE_EXTRAS.some(function (k) { return k !== 'glasses' && o[k]; })) c.drawImage(SS.codeFace(L, without(o, 'glasses'), H, face, 'extras'), at[0], at[1]);
+      if (SS.codeFace && o.glasses && face !== 2) { var gn = (GLASSES_AT[who] || {})[base === 'side' ? 'side' : 'front'] || [0, 0]; c.drawImage(SS.codeFace(L, { glasses: o.glasses }, H, face, 'extras'), at[0] + gn[0], at[1] + gn[1]); }
       if (SS.codeFace && SS.printOf && SS.printOf(o)) c.drawImage(SS.codeFace(L, o, H, face, 'print'), at[0], at[1] + 1);
       return;
     }
@@ -782,6 +827,42 @@
       if (pr && ((pr.front || []).join('') || (pr.back || []).join(''))) { var px = fb[0] + 1, py = fb[3] + (who === 'keegan' ? 5 : 4), pw = fb[2] - fb[0] - 1; R(px, py, pw, 1, pr.col); R(px, py + 2, pw, 1, pr.col); }
     }
   };
+  // Keegan's caps from the front at Style size (Keegan's bug, Dec 11: "hats are too big for my head"; his pick "Shrink to
+  // fit"): those pictures are drawn taller than his picture head, so the brim sat over his eyes, where from the side and back
+  // they fit. They're squashed to 80% of their height, top row kept, so the brim sits above his eyes (mock hat-fit, column 4)
+  function hatSquash(id, who, size, view) {
+    var d = SS.clothById && SS.clothById(id);
+    return who === 'keegan' && size === 'style' && view === 'front' && d && d.kind === 'cap' ? .8 : 1;
+  }
+  // a picture squashed to k of its drawn height, nearest row, its top row where it was, in a canvas of the same size
+  function squashed(pic, k) {
+    var W = pic.width, Hh = pic.height, d = pic.getContext('2d').getImageData(0, 0, W, Hh).data, top = -1, bot = -1;
+    for (var i = 0; i < d.length; i += 4) if (d[i + 3] > 0) { var y = Math.floor(i / 4 / W); if (top < 0) top = y; bot = y; }
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = Hh; if (top < 0) return cv;
+    var c = cv.getContext('2d'), n = Math.max(1, Math.round((bot - top + 1) * k));
+    for (var r = 0; r < n; r++) c.drawImage(pic, 0, top + Math.min(bot - top, Math.floor((r + .5) / k)), W, 1, 0, top + r, W, 1);
+    return cv;
+  }
+  function drawHat(c, ly, view, x, y, opts, k) {
+    var cv = document.createElement('canvas'); cv.width = c.canvas.width; cv.height = c.canvas.height;
+    var hc = cv.getContext('2d'); A.draw(hc, ly.id, view, x, y, opts); brimFix(hc, ly.id, ly.w);
+    c.drawImage(k !== 1 ? squashed(cv, k) : cv, 0, 0);
+  }
+  // the black cap's brim (Keegan's pick, Dec 11: "Recolor in code"): its Style pictures draw the brim in a bright green the
+  // part map leaves fixed, so it never took a color. Those pixels take the swatch's fourth color (the code cap's brim: dark
+  // green, dark pink or brown), keeping their light and shade
+  var BRIM_FIX = { 'black-cap': true };
+  function brimFix(c, id, w) {
+    if (!BRIM_FIX[id]) return;
+    var d = SS.clothById && SS.clothById(id), sw = d && d.sw && (d.sw[(w && w.sw) || 0] || d.sw[0]), hex = sw && sw[3]; if (!hex) return;
+    var R0 = parseInt(hex.substr(1, 2), 16), G0 = parseInt(hex.substr(3, 2), 16), B0 = parseInt(hex.substr(5, 2), 16);
+    var W = c.canvas.width, Hh = c.canvas.height, im = c.getImageData(0, 0, W, Hh), p = im.data, hit = false;
+    for (var i = 0; i < p.length; i += 4) {
+      if (p[i + 3] < 128 || p[i + 1] < p[i] + 60 || p[i + 1] < p[i + 2] + 60) continue;
+      var f = Math.min(1.15, p[i + 1] / 240); p[i] = Math.min(255, R0 * f); p[i + 1] = Math.min(255, G0 * f); p[i + 2] = Math.min(255, B0 * f); hit = true;
+    }
+    if (hit) c.putImageData(im, 0, 0);
+  }
   // a hat hides the hair above its brim (hideHairAbove, per view): the hair layer is skipped where the hat says so
   function hatHides(o, v) { var e = o.hat && A.entry(o.hat.id); return !!(e && e.hideHairAbove && e.hideHairAbove[v] === 'all'); }
   // where a worn hat's brim sits, column by column in the person canvas: in each column the hat covers, its lowest drawn row;
@@ -794,7 +875,8 @@
     var hv = who ? layerView(w.id, who, v) : v; if (!A.has(w.id, hv)) return null;
     var key = w.id + '|' + hv, b = BRIM[key];
     if (b === undefined) {
-      var pic = A.paint(w.id, hv, {}); b = null;
+      var pic = A.paint(w.id, hv, {}), k = who ? hatSquash(w.id, who, v.split('.')[0], v.split('.')[1]) : 1; b = null;
+      if (pic && k !== 1) pic = squashed(pic, k);
       if (pic) {
         var W = pic.width, Hh = pic.height, d = pic.getContext('2d').getImageData(0, 0, W, Hh).data, cols = [];
         for (var x = 0; x < W; x++) { cols[x] = -1; for (var y = Hh - 1; y >= 0; y--) if (d[(y * W + x) * 4 + 3] > 128) { cols[x] = y; break; } }

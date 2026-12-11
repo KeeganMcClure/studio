@@ -51,13 +51,17 @@
     // the old backdrop)
     var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, T.sky[0]); g.addColorStop(.35, T.sky[1]); g.addColorStop(.6, T.sky[2]); c.fillStyle = g; c.fillRect(0, 0, W, H);
     if (w.night > 0) { var g2 = c.createRadialGradient(W / 2, H * .45, 20, W / 2, H * .45, W); g2.addColorStop(0, '#3a2633'); g2.addColorStop(1, '#22171f'); c.globalAlpha = w.night; c.fillStyle = g2; c.fillRect(0, 0, W, H); c.globalAlpha = 1; }
-    var E = 16, A = -E, B = L + E, s = 7, rnd = function () { return (s = s * 16807 % 2147483647) / 2147483647; };
+    // seeded numbers: one run for the sizes, and each tower's and house's windows their own run from its own number, so the
+    // count of windows (which can change by one with the zoom's rounding) never shifts a later building's size (Keegan,
+    // Dec 11: the background shifted wildly when zooming in and out)
+    var seeded = function (n) { var s = 7 + n * 7919; return function () { return (s = s * 16807 % 2147483647) / 2147483647; }; };
+    var E = 16, A = -E, B = L + E, rnd = seeded(0), wn = 0;
     // far towers standing on the ground's far edges
     for (var t = 0; t <= 1.0001; t += 1 / 14) {
       [P(A + (B - A) * t, A), P(A, A + (B - A) * t)].forEach(function (e) {
-        var h = (26 + Math.floor(rnd() * 50)) * cam.zoom, ww = (7 + Math.floor(rnd() * 6)) * cam.zoom; c.fillStyle = T.far; c.fillRect(Math.round(e[0] - ww / 2), Math.round(e[1] - h), Math.round(ww), Math.round(h + 2));
+        var wr = seeded(++wn), h = (26 + Math.floor(rnd() * 50)) * cam.zoom, ww = (7 + Math.floor(rnd() * 6)) * cam.zoom; c.fillStyle = T.far; c.fillRect(Math.round(e[0] - ww / 2), Math.round(e[1] - h), Math.round(ww), Math.round(h + 2));
         if (h > 60 * cam.zoom) c.fillRect(Math.round(e[0] - cam.zoom), Math.round(e[1] - h - 8 * cam.zoom), Math.round(2 * cam.zoom), Math.round(8 * cam.zoom));
-        for (var yy = e[1] - h + 4 * cam.zoom; yy < e[1] - 3 * cam.zoom; yy += 5 * cam.zoom) for (var xx = e[0] - ww / 2 + 2 * cam.zoom; xx < e[0] + ww / 2 - cam.zoom; xx += 3 * cam.zoom) if (rnd() < .3 && T.lit) { c.fillStyle = T.farWin; c.fillRect(Math.round(xx), Math.round(yy), Math.round(cam.zoom), Math.round(2 * cam.zoom)); }
+        for (var yy = e[1] - h + 4 * cam.zoom; yy < e[1] - 3 * cam.zoom; yy += 5 * cam.zoom) for (var xx = e[0] - ww / 2 + 2 * cam.zoom; xx < e[0] + ww / 2 - cam.zoom; xx += 3 * cam.zoom) if (wr() < .3 && T.lit) { c.fillStyle = T.farWin; c.fillRect(Math.round(xx), Math.round(yy), Math.round(cam.zoom), Math.round(2 * cam.zoom)); }
       });
     }
     // the ground on the lot's own plane, with faint lines every 4 tiles
@@ -70,7 +74,8 @@
     quad(P(A, -5), P(B, -5), P(B, -1.6), P(A, -1.6), T.street); quad(P(A, -1.6), P(B, -1.6), P(B, -1), P(A, -1), T.curb);
     quad(P(-5, A), P(-1.6, A), P(-1.6, B), P(-5, B), T.street); quad(P(-1.6, A), P(-1, A), P(-1, B), P(-1.6, B), T.curb);
     // rowhouses across the streets: their lit (+y, left) and shaded (+x, right) fronts toward the home, far to near
-    var house = function (x0, y0, x1, y1, h, faceY, both) {
+    var house = function (x0, y0, x1, y1, h, faceY, both, n) {
+      var wr = seeded(1000 + n);
       quad(P(x1, y0), P(x1, y1), P(x1, y1, h), P(x1, y0, h), T.shade);
       quad(P(x0, y1), P(x1, y1), P(x1, y1, h), P(x0, y1, h), T.lit);
       poly([P(x0, y0, h), P(x1, y0, h), P(x1, y1, h), P(x0, y1, h)], T.roofTop);
@@ -78,8 +83,8 @@
       quad(P(x1, y0, h - 3), P(x1, y1, h - 3), P(x1, y1, h), P(x1, y0, h), T.trim);
       for (var f = 0; f < Math.floor(h / 30); f++) {
         var z0 = 10 + f * 30;
-        if (faceY || both) for (var u = x0 + .5; u < x1 - .6; u += 1.4) { var on = rnd() < .5 && T.lit; quad(P(u, y1, z0), P(u + .7, y1, z0), P(u + .7, y1, z0 + 14), P(u, y1, z0 + 14), on ? T.winLit : T.win); }
-        if (!faceY || both) for (var v = y0 + .5; v < y1 - .6; v += 1.4) { var on2 = rnd() < .5 && T.lit; quad(P(x1, v, z0), P(x1, v + .7, z0), P(x1, v + .7, z0 + 14), P(x1, v, z0 + 14), on2 ? T.winLit : T.win); }
+        if (faceY || both) for (var u = x0 + .5; u < x1 - .6; u += 1.4) { var on = wr() < .5 && T.lit; quad(P(u, y1, z0), P(u + .7, y1, z0), P(u + .7, y1, z0 + 14), P(u, y1, z0 + 14), on ? T.winLit : T.win); }
+        if (!faceY || both) for (var v = y0 + .5; v < y1 - .6; v += 1.4) { var on2 = wr() < .5 && T.lit; quad(P(x1, v, z0), P(x1, v + .7, z0), P(x1, v + .7, z0 + 14), P(x1, v, z0 + 14), on2 ? T.winLit : T.win); }
       }
       if (faceY) quad(P(x1 - 1.2, y1, 0), P(x1 - .6, y1, 0), P(x1 - .6, y1, 18), P(x1 - 1.2, y1, 18), T.door);
       else quad(P(x1, y1 - 1.2, 0), P(x1, y1 - .6, 0), P(x1, y1 - .6, 18), P(x1, y1 - 1.2, 18), T.door);
@@ -89,6 +94,7 @@
     var blocks = [[-12, -12, -6, -6, 88 + Math.floor(rnd() * 3) * 10, true, true]];
     for (var hx = -6; hx < B - 1; hx += 3.2) blocks.push([hx, -12, hx + 3.2, -6, 88 + Math.floor(rnd() * 3) * 10, true]);
     for (var hy = -6; hy < B - 1; hy += 3.2) blocks.push([-12, hy, -6, hy + 3.2, 88 + Math.floor(rnd() * 3) * 10, false]);
+    blocks.forEach(function (k, i) { k[7] = i; });   // each block's own window seed, before the sort
     blocks.sort(function (a, b) { return (a[2] + a[3]) - (b[2] + b[3]) || (a[0] + a[1]) - (b[0] + b[1]); });
     blocks.forEach(function (k) { house.apply(null, k); });
     // the street lamp at the back corner, lit at dusk and night
