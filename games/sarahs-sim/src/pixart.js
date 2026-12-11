@@ -69,6 +69,9 @@
   // garden plant's stage pictures (the art list maps each stage to a shared picture; see stageMap). A packet card, a thirsty
   // droop and a plant resting under snow stay code
   SS.ART_ON.push('stair-treads', 'home-sign');
+  // the Coming soon board's card pictures (spec 016, part C): Biscuit's sneak peek and the 16 Coming soon props, drawn on the cards only
+  SS.ART_ON = SS.ART_ON.concat(['biscuit-stand', 'mailbox-flag-up', 'mailbox-flag-down', 'envelope-heart', 'postcard', 'package-ribbon', 'recipe-book-open', 'seed-packet',
+    'harvest-basket', 'cat-feather-wand', 'cat-tunnel', 'paint-palette', 'yarn-basket', 'moving-box', 'house-key', 'cafe-chalkboard', 'umbrella-open']);
   // Dec 8 bug round, Job 1: pictures drawn and approved but never switched on. The first-open gift (box, lid and bow, all three
   // or none: title.js gift()), the shelf cover (drawn by assets/cover.js itself; listed here so the lists agree), the title's
   // holiday touches (artTouches, in their holiday's season days), the other eleven papers and floors, and the other doors

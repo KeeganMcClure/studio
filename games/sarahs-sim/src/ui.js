@@ -391,12 +391,12 @@
   };
 
   // ---------- the Start menu (start-menu-v1) ----------
-  var ROWS = [['BACK TO HOME', 'home'], ['PEOPLE', 'people', 1], ['HOMES', 'homes', 1], ['FAVORITES', 'fav', 1], ['CAMERA', 'camera'], ['MEMORY BOOK', 'book', 1], ['GUIDE', 'guide', 1], ['SETTINGS', 'settings', 1], ['MAKE A BACKUP', 'backup'], ['TITLE', 'title']];
+  var ROWS = [['BACK TO HOME', 'home'], ['PEOPLE', 'people', 1], ['HOMES', 'homes', 1], ['FAVORITES', 'fav', 1], ['CAMERA', 'camera'], ['MEMORY BOOK', 'book', 1], ['COMING SOON', 'soon', 1], ['GUIDE', 'guide', 1], ['SETTINGS', 'settings', 1], ['MAKE A BACKUP', 'backup'], ['TITLE', 'title']];
   // Sandbox adds Throw a party, before Make a backup (spec 009, part C)
   // a copy from before the last update adds RESTORE BEFORE LAST UPDATE after Make a backup (January safety, Job 5)
   SS.menuRows = function (G) {
     var r = ROWS.slice();
-    if (G && G.mode === 'sandbox') r.splice(7, 0, ['THROW A PARTY', 'party'], ['CHORES', 'chores', 1]);   // and Chores, for fun (spec 005, part D)
+    if (G && G.mode === 'sandbox') r.splice(r.map(function (q) { return q[1]; }).indexOf('settings'), 0, ['THROW A PARTY', 'party'], ['CHORES', 'chores', 1]);   // and Chores, for fun (spec 005, part D)
     if (SS.beforeLast && SS.beforeLast()) r.splice(r.length - 1, 0, ['RESTORE BEFORE LAST UPDATE', 'restore']);
     return r;
   };
@@ -404,6 +404,7 @@
   SS.drawMenu = function (G, W, H) {
     var c = G.c, m = G.menu;
     if (m.kind === 'book') return SS.drawBook(G, W, H);   // the memory book (book.js)
+    if (m.kind === 'soon') return SS.drawSoon(G, W, H);   // the Coming soon board (soon.js; spec 016)
     if (m.kind === 'note') return SS.drawNote(G, W, H);
     if (m.kind === 'fav') return SS.drawFavorites(G, W, H);   // favorites (keep.js)
     if (m.kind === 'cook') return SS.drawCooking(G, W, H);   // the Cooking screen (cooking.js)
@@ -436,7 +437,8 @@
         txt(r[0], x + 28, ry + (rh - 9) / 2 + 1, on ? '#fff' : P.ink, 7);
         if (r[2]) SS.chev(x + w - 14, ry + (rh - 9) / 2 + 1, on ? '#fff' : P.soft);
         if (r[1] === 'book' && SS.bookHasNew()) SS.newDot(x + w - 24, ry + (rh - 5) / 2);
-        hit(G, x + 5, ry, w - 10, rh - 1, function () { m.cur = i; G.menuPick(i); });
+        if (r[1] === 'soon' && SS.soonHasNew && SS.soonHasNew()) SS.newDot(x + w - 24, ry + (rh - 5) / 2);   // a card she hasn't seen (spec 016, part A2)
+        hit(G, x + 5, ry, w - 10, rh - 1, function () { m.cur = i; G.menuPick(i); }, { row: r[1] });
       });
       var fy = y + 23 + ROWS.length * rh + 3, ago = Math.round((Date.now() - (SS.lastSaved || Date.now())) / 60000);
       SS.check(x + 10, fy + 3, P.sage[1]); txt(ago < 1 ? 'SAVED JUST NOW' : 'SAVED ' + ago + ' MIN AGO', x + 24, fy + 3, P.soft, 6);

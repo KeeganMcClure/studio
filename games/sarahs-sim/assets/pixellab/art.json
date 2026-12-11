@@ -28142,5 +28142,294 @@
     },
     "approved": "2026-12-06",
     "note": "Fold laundry chore basket (minigames/README.md, Chores), delivered as laundry-basket and renamed Dec 11 (the furniture's in-room laundry-basket has that name). Anchor = bottom centre. The chores switch to pictures whole (chores.js, SS.choreArtMissing)."
+  },
+  "mailbox-flag-up": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        7,
+        19
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-11",
+    "note": "A Coming soon prop (studio PR 560): drawn on the Coming soon board's cards only (spec 016, part C), not a catalog piece. Its feature's own spec says whether it joins the catalog."
+  },
+  "mailbox-flag-down": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        7,
+        19
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-11",
+    "note": "A Coming soon prop (studio PR 560): drawn on the Coming soon board's cards only (spec 016, part C), not a catalog piece. Its feature's own spec says whether it joins the catalog."
+  },
+  "envelope-heart": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        7,
+        10
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-11",
+    "note": "A Coming soon prop (studio PR 560): drawn on the Coming soon board's cards only (spec 016, part C), not a catalog piece. Its feature's own spec says whether it joins the catalog."
+  },
+  "postcard": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        7,
+        8
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-11",
+    "note": "A Coming soon prop (studio PR 560): drawn on the Coming soon board's cards only (spec 016, part C), not a catalog piece. Its feature's own spec says whether it joins the catalog."
+  },
+  "package-ribbon": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        6,
+        13
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-11",
+    "note": "A Coming soon prop (studio PR 560): drawn on the Coming soon board's cards only (spec 016, part C), not a catalog piece. Its feature's own spec says whether it joins the catalog."
+  },
+  "recipe-book-open": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        9,
+        10
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-11",
+    "note": "A Coming soon prop (studio PR 560): drawn on the Coming soon board's cards only (spec 016, part C), not a catalog piece. Its feature's own spec says whether it joins the catalog."
+  },
+  "seed-packet": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        5,
+        11
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-11",
+    "note": "A Coming soon prop (studio PR 560): drawn on the Coming soon board's cards only (spec 016, part C), not a catalog piece. Its feature's own spec says whether it joins the catalog."
+  },
+  "harvest-basket": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        8,
+        14
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-11",
+    "note": "A Coming soon prop (studio PR 560): drawn on the Coming soon board's cards only (spec 016, part C), not a catalog piece. Its feature's own spec says whether it joins the catalog."
+  },
+  "cat-feather-wand": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        9,
+        17
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-11",
+    "note": "A Coming soon prop (studio PR 560): drawn on the Coming soon board's cards only (spec 016, part C), not a catalog piece. Its feature's own spec says whether it joins the catalog."
+  },
+  "cat-tunnel": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        7,
+        15
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-11",
+    "note": "A Coming soon prop (studio PR 560): drawn on the Coming soon board's cards only (spec 016, part C), not a catalog piece. Its feature's own spec says whether it joins the catalog."
+  },
+  "paint-palette": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        7,
+        13
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-11",
+    "note": "A Coming soon prop (studio PR 560): drawn on the Coming soon board's cards only (spec 016, part C), not a catalog piece. Its feature's own spec says whether it joins the catalog."
+  },
+  "yarn-basket": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        7,
+        14
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-11",
+    "note": "A Coming soon prop (studio PR 560): drawn on the Coming soon board's cards only (spec 016, part C), not a catalog piece. Its feature's own spec says whether it joins the catalog."
+  },
+  "moving-box": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        6,
+        13
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-11",
+    "note": "A Coming soon prop (studio PR 560): drawn on the Coming soon board's cards only (spec 016, part C), not a catalog piece. Its feature's own spec says whether it joins the catalog."
+  },
+  "house-key": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        7,
+        11
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-11",
+    "note": "A Coming soon prop (studio PR 560): drawn on the Coming soon board's cards only (spec 016, part C), not a catalog piece. Its feature's own spec says whether it joins the catalog."
+  },
+  "cafe-chalkboard": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        7,
+        17
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-11",
+    "note": "A Coming soon prop (studio PR 560): drawn on the Coming soon board's cards only (spec 016, part C), not a catalog piece. Its feature's own spec says whether it joins the catalog."
+  },
+  "umbrella-open": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        9,
+        16
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-11",
+    "note": "A Coming soon prop (studio PR 560): drawn on the Coming soon board's cards only (spec 016, part C), not a catalog piece. Its feature's own spec says whether it joins the catalog."
+  },
+  "biscuit-stand": {
+    "kind": "prop",
+    "views": [
+      "side"
+    ],
+    "anchor": {
+      "side": [
+        14,
+        24
+      ]
+    },
+    "parts": {
+      "#000000": "fixed"
+    },
+    "approved": "2026-12-11",
+    "note": "Biscuit, Priya's long-haired dachshund (Keegan's pick, try 4), facing right: the Coming soon board's neighbors card sneak peek at 2x (spec 016, part C). Listed as a prop for the card only; the neighbors convert in January with his walk frames."
   }
 }

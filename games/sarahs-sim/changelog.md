@@ -2,6 +2,41 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 11, 2026: The Coming soon board (spec 016, mockup coming-soon-v4)
+
+- **The row and the dot (part A):** COMING SOON, with a pushpin icon, sits right after MEMORY BOOK in the Start menu in every mode. A rose dot shows on the row, and on the menu button, while any card hasn't been seen. Opening the board clears it.
+- **The board (part A):** a cream card over the dimmed home with a heart, COMING SOON and the season (WINTER), and the line "Heart what you want most". The cork (`building/cork`) sits in a thin wood frame, with JAN, FEB and MAR paper tabs. The open tab is cream with a rose underline, and a tab with a hearted card wears a small heart. It opens on the current month (January until Feb 1, and so on). Cards sit two across, each a little tilted, pinned or taped by turns, with the sticky note in the next free spot (the March note says "All by the end of March!"). At the bottom are CLOSE and the heart count ("3 OF 12"). A tap outside the card also closes it.
+- **An opened card (part B):** the card grows to the middle over a darker board, with the picture twice the size, the month, the title in caps, the note (up to five lines) and one big rose button, I WANT THIS. Once hearted it reads WANTED with a filled heart, and tapping it again un-hearts it. Tapping outside closes the card. Tapping a card's small heart on the board toggles it with a little pop.
+- **The cards (part C):** one data list in `soon.js` (`SS.SOON_CARDS`: id, month, title lines, note, picture), with the twelve cards from the spec. Each picture is a data field, drawn as in the mockup:
+  - Biscuit's picture (`neighbors/biscuit-stand.side`) at 2× with the SNEAK PEEK tag
+  - Sarah's own Style picture, head and shoulders in the mirror
+  - the sofa, wallpapers, arched door, roses, hearts painting, bistro set, Louie, the spring title street and her rowhouse, all already in the game
+  - the 16 props from PR 560
+  Biscuit and the props are listed in `art.json` as props and allowed in `pixart.js` for the cards only. They aren't in the catalog. With the pictures off (`?art=code`) every card draws a simple code stand-in.
+- **Her hearts (part D):** saved under `ss.soon` (`{ v: 1, hearts: { id: time }, seen: [ids], sentHash }`). They're shared across modes and go in backups and Import a save. A missing key means no hearts, and there's no upgrade step.
+- **The send (part D):** it's switched on only by `soonSend: true` in `private.js`. `private.example.js` has the line turned off, with a comment, so the public and Dev builds never send. When the hearts change, and when the game opens with unsent changes, it sends one `POST /hearts` to its own address with only `{ hearts: [card ids], at: time }`. A failure or being offline is silent, and it tries again on the next open. Nothing waits on it.
+- **The receiver (part D):** `src/private-build/_worker.js` is copied into `dist-private/` only. The public `dist/` never gets it. `POST /hearts` keeps the hearts under `latest` and a dated `history:<time>` key in the `HEARTS` KV binding. Every other path is the game's own file (`env.ASSETS.fetch`). The private build now also writes the `_headers` noindex file (bible, Saves, Delivery), and the worker adds the same noindex header to everything it answers, so the address stays hidden either way.
+- **What I saw at 430 × 932 (ratio 3):** January shows the neighbors card with Biscuit and the SNEAK PEEK tag, the sofa with sparkles, Sarah's face in the mirror with the four hair chips, the floral and striped papers with the arched door, the mailbox with its postcard, envelope and package, and the sticky note beside it. The whole month fits with cork to spare. February and March match the mockup. The opened neighbors card shows Biscuit big, JANUARY, THE NEIGHBORS MOVE IN, the five-line note and I WANT THIS (WANTED once hearted). At 375 × 667 January fits. At 320 × 480 the third row is below the cork's edge and a drag scrolls it, with a thin scroll bar.
+- **Keegan's one-time setup (Cloudflare dashboard):**
+  1. **Storage & Databases → Workers KV → Create a namespace.** Any plain name, such as `hearts`.
+  2. **Workers & Pages → your Pages project → Settings → Bindings → Add → KV namespace.** Variable name `HEARTS`, then pick the namespace you just made, and save. Do it for Production. A binding takes effect from the next upload.
+  3. **To read her hearts:** Storage & Databases → Workers KV → the namespace → KV Pairs → `latest`. The `history:` keys are the dated copies.
+  - I couldn't open Cloudflare's dashboard or docs from here, so the menu names above may be worded a little differently.
+- **Does drag-and-drop run `_worker.js`? Not confirmed from here** (spec part D7). I couldn't reach Cloudflare's docs, and I can't upload. At the first upload, heart a card on the uploaded copy, then look for the `latest` key. If it isn't there, upload from Keegan's computer with `npx wrangler pages deploy dist-private --project-name <the project's name>` instead, or leave sending off. The board and hearts work the same either way.
+- **Left:** nothing in the spec. The HERE NOW! stamp is built (`here: true` on a card) and waits for the first feature to ship.
+- **Checks:**
+CHECKS
+  - The receiver also ran under Cloudflare's own local tool (`wrangler pages dev` with a local `HEARTS` KV) on a stand-in folder. `POST /hearts` answered 204 and landed two KV entries, `latest` and a dated copy, each `{"hearts":["neighbors","garden"],"at":...,"got":...}`. `GET /` served the page with `x-robots-tag: noindex, nofollow`.
+
+### Changes from the prompt and spec
+
+- **"TAP OUTSIDE TO CLOSE":** the mockup's line under an opened card says "TAP OUTSIDE OR B TO CLOSE". The game has no B button since spec 014, and the Dec 11 words pass took button names off the screens, so it says "TAP OUTSIDE TO CLOSE". The keyboard's B still closes it.
+- **Card size:** the board is 240 game pixels wide (the mockup drew it at 215), so the cards are a little bigger: 96 wide with an 88 × 54 picture.
+- **The Guide's row moves down one:** spec 011 put GUIDE right after MEMORY BOOK, and spec 016 now puts COMING SOON there. The newer spec wins, so the order is MEMORY BOOK, COMING SOON, GUIDE, and check 6ag now expects that. The Designer may want to update spec 011's line.
+- **Check 6an:** it said nothing in the game may say COMING SOON (bug round Job 3, Dec 8: no placeholder features). Spec 016 makes the words the board's own. The check now lets `soon.js`, the Start menu row and the board say them, and still checks that nothing else does.
+- **Start menu rows tagged:** each row's tap area is tagged with its row (`row: 'soon'`), so the checks tap the real row.
+- **Backups:** `ss.soon` goes in backups with every other `ss.` key, through the existing backup code, with no change needed.
+
 ## Dec 11, 2026: Friends' stories finish one at a time (Dev prompt Dec 11, story order)
 
 - **The oldest started story goes first** (`visitors.js` `SS.visitorDue`): the day's story visit now goes to the open story with the most visits done. Ties go to the earlier start day, then the order they're listed. Everything else is as before: one story visit a day in all, at most one visitor each time she opens the game, Not now waits a day, a neighbor waiting for pictures is skipped, and ordinary visits work as now on days with no story visit due.

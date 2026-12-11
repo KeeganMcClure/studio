@@ -4,6 +4,10 @@
 // src/private.js (git ignores it) with exactly this shape, and tools/build.js builds dist-private/ from it.
 // Every field below is dummy text, so the game builds and its checks run without the real data.
 window.SS_PRIVATE = {
+  // the Coming soon board's hearts (spec 016, part D): in Keegan's private.js this line is on, without the //, so her copy sends
+  // her hearts (only the card ids and a time) to its own address, where dist-private/_worker.js keeps them. It stays off here,
+  // so the public and Dev builds never send anything.
+  // soonSend: true,
   // the first-open gift card (spec 001, part A): lines in order, then who signed it
   christmas: { lines: ['Merry Christmas,', 'Sarah.'], sign: 'Keegan' },
   // for later specs; the placeholder keeps the shape so nothing breaks when they're built

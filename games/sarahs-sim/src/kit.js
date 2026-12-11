@@ -118,6 +118,7 @@ var SS = window.SS = window.SS || {};
     menu: function (x, y, k) { R(x + 1, y + 2, 10, 2, k); R(x + 1, y + 5, 10, 2, k); R(x + 1, y + 8, 10, 2, k); },
     settings: function (x, y, k, k2) { R(x + 1, y + 4, 2, 4, k); R(x + 3, y + 3, 1, 6, k); R(x + 4, y + 2, 1, 8, k); R(x + 5, y + 1, 1, 10, k); R(x + 7, y + 4, 1, 4, k2); R(x + 9, y + 2, 1, 8, k2); },
     bigtext: function (x, y, k, k2) { R(x, y + 2, 7, 2, k); R(x + 2, y + 4, 3, 8, k); R(x + 7, y + 6, 5, 1, k2); R(x + 9, y + 7, 1, 5, k2); },
+    soon: function (x, y, k, k2) { R(x + 3, y, 6, 5, k); R(x + 4, y + 1, 2, 2, k2); R(x + 2, y + 5, 8, 2, k); R(x + 5, y + 7, 2, 5, k); },   // COMING SOON: a pushpin (spec 016, part A1)
     restore: function (x, y, k) { SS.ICONS.undo(x, y, k); },   // RESTORE BEFORE LAST UPDATE: a go-back arrow (January safety, Job 5)
     undo: function (x, y, k) { c.strokeStyle = k; c.lineWidth = 1.5; c.beginPath(); c.arc(x + 6.5, y + 7, 4, -2.8, 1.6); c.stroke(); c.lineWidth = 1; R(x + 1, y + 2, 1, 4, k); R(x + 1, y + 5, 4, 1, k); }
   };

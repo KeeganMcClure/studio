@@ -105,6 +105,9 @@ if (process.argv.includes('--private') && !fs.existsSync(real)) { console.error(
 if (fs.existsSync(real)) {
   const stamp = require('crypto').createHash('sha256').update(fs.readFileSync(real)).digest('hex').slice(0, 12);
   write('dist-private', real, stamp);
+  // her copy's Cloudflare files (bible, Saves, Delivery; spec 016 part D): the noindex _headers, and the hearts receiver
+  fs.writeFileSync(path.join(root, 'dist-private', '_headers'), '/*\n  X-Robots-Tag: noindex, nofollow\n');
+  fs.copyFileSync(path.join(root, 'private-build', '_worker.js'), path.join(root, 'dist-private', '_worker.js'));
   console.log('dist-private/ built from private.js, fingerprint ' + stamp);
 }
 console.log('Build id ' + BUILD_ID);

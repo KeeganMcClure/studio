@@ -532,6 +532,7 @@
       pick: function (i) { if (i !== 1) return; G.menu = null; if (SS.restoreBefore()) { G.mode = null; G.save = null; G.screen = 'title'; G.titleCur = 0; G.toast('RESTORED', 2200, 'Back to how it was before the last update.'); } } };   // January safety, Job 5
     else if (r === 'title') { G.changed(true); G.menu = null; G.screen = 'title'; G.titleCur = null; }
     else if (r === 'book') SS.openBook(G);
+    else if (r === 'soon') SS.openSoon(G);   // the Coming soon board (spec 016)
     else if (r === 'guide') SS.openGuide(G);   // the Guide (spec 011; guide.js)
     else if (r === 'fav') SS.openFavorites(G);
     else if (r === 'camera') SS.openCamera(G);
@@ -698,6 +699,7 @@
   function onDragStart(p0, p) {
     if (G.tip) SS.closeTip(G);
     if (G.screen === 'home' && G.menu && G.menu.kind === 'guide' && !G.confirm) { drag = { kind: 'guide', x0: p0.x, y0: p0.y, last: p0 }; SS.guideDrag(G, drag, p); return; }
+    if (G.screen === 'home' && G.menu && G.menu.kind === 'soon' && !G.confirm) { drag = { kind: 'soon', last: p0 }; SS.soonDrag(G, p.y - p0.y); drag.last = p; return; }   // the cork scrolls by drag (spec 016, part A8)
     if (G.screen === 'home' && G.menu && (G.menu.kind === 'book' || (G.menu.kind === 'cook' && G.menu.state === 'recipe'))) { drag = { kind: 'swipe', x0: p0.x }; return; }
     if (G.screen === 'home' && G.menu && G.menu.kind === 'creator' && !G.confirm) {
       var ch = uiHit(p0); if (ch && ch.slider) { drag = { kind: 'slider', h: ch }; return; }   // a tuning slider follows the thumb (spec 003, part C)
@@ -736,9 +738,11 @@
     if (drag.kind === 'stylecard' && G.menu) G.menu.drag = { it: drag.it, at: p };
     if (drag.kind === 'mark' && G.menu && G.menu.kind === 'creator') SS.creatorDragMark(G, p);
     if (drag.kind === 'slider' && G.menu && G.menu.kind === 'creator') { var sh = drag.h, nv = Math.max(-3, Math.min(3, Math.round(((p.x - sh.tx) / sh.tw) * 6) - 3)); if (((G.menu.p.look.tune || {})[sh.slider] || 0) !== nv) SS.creatorTune(G, sh.slider, nv); }
+    if (drag.kind === 'soon') { SS.soonDrag(G, p.y - drag.last.y); drag.last = p; }
     if (drag.kind === 'pan') { G.cam.x -= (p.x - drag.last.x) / G.cam.zoom; G.cam.y -= (p.y - drag.last.y) / G.cam.zoom; drag.last = p; clampCam(); }
   }
   function onDragEnd(p) {
+    if (drag && drag.kind === 'soon') { drag = null; return; }
     if (drag && drag.kind === 'guide') { SS.guideDragEnd(G, drag, p); drag = null; return; }
     if (drag && drag.kind === 'swipe') {
       var dx = p.x - drag.x0;
@@ -812,6 +816,7 @@
       if (k === 'b') SS.closeBook(G); else if (k === 'start') G.menu = null; return;
     }
     if (G.menu && G.menu.kind === 'note') { if (k === 'a' || k === 'b') SS.closeNote(G); return; }
+    if (G.menu && G.menu.kind === 'soon') { SS.soonPress(G, k); return; }   // the Coming soon board (spec 016)
     if (G.menu && G.menu.kind === 'fav') { SS.favPress(G, k); return; }
     if (G.menu && G.menu.kind === 'cook') { SS.cookPress(G, k); return; }
     if (G.menu && G.menu.kind === 'chore') { SS.chorePress(G, k); return; }
@@ -1225,6 +1230,7 @@
   // ---------- start ----------
   // the PixelLab pictures decode first (spec 012, part B): the gift and the title wait for them; with no pictures this is at once
   SS.beforeUpdate();   // a new build copies her save first, before anything changes (January safety, Job 5)
+  setTimeout(function () { if (SS.soonSend) SS.soonSend(); }, 0);   // her private copy sends hearts that didn't go last time (spec 016, part D2)
   SS.loadAll(); SS.BIG = SS.bigText();   // Bigger text is kept for the whole game
   fit();
   if (!SS.giftOpened()) G.screen = 'gift';

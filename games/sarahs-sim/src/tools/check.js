@@ -3747,7 +3747,8 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     // the Start menu: GUIDE right after MEMORY BOOK, and the menu fits with Sandbox's extra rows
     await page.evaluate(() => { SSG.toastT = null; SSG.openMenu(); }); await frame();
     const rows = await page.evaluate(() => SS.MENU_ROWS.map(r => r[1]));
-    if (rows.indexOf('guide') !== rows.indexOf('book') + 1) bad.push('GUIDE is not right after MEMORY BOOK: ' + rows.join(','));
+    // Spec 016 (Dec 11) puts COMING SOON right after MEMORY BOOK, so GUIDE now follows COMING SOON.
+    if (rows.indexOf('soon') !== rows.indexOf('book') + 1 || rows.indexOf('guide') !== rows.indexOf('soon') + 1) bad.push('GUIDE is not right after MEMORY BOOK and COMING SOON: ' + rows.join(','));
     if (rows.indexOf('party') < 0 || rows.indexOf('chores') < 0) bad.push('the Sandbox menu lost its party or chores row');
     if (await inScreen()) bad.push('the Start menu does not fit');
     const gi = rows.indexOf('guide');
@@ -4192,14 +4193,16 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
   }
 
   // ---------- 6an. no Coming soon (bug round Job 3, Dec 8) ----------
+  // Since spec 016 (Dec 11) the words belong to the Coming soon board alone: its file (soon.js), its Start menu row and the board
+  // itself say them (checked in 6bl). Nothing else may, and no unbuilt feature is a Coming soon placeholder.
   // nothing can say COMING SOON or COMES NEXT: no string in the game's code says it, and in both modes no screen, tray tab,
   // catalog tab, Start menu row, build tool or action bubble draws it or toasts it. The tray's STYLE tab opens Style for Sarah,
   // in the house and in the yard (where closing Style leaves her in the yard)
   {
     const bad = [], SAY = /COMING SOON|COMES NEXT/i;
-    fs.readdirSync(path.join(__dirname, '..')).filter(f => /\.js$/.test(f)).forEach(f => {
+    fs.readdirSync(path.join(__dirname, '..')).filter(f => /\.js$/.test(f) && f !== 'soon.js').forEach(f => {
       const src = fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
-      (src.match(/'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`/g) || []).forEach(q => { if (SAY.test(q)) bad.push(f + ' has the words ' + q.slice(0, 60)); });
+      (src.match(/'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`/g) || []).forEach(q => { if (SAY.test(q) && !(f === 'ui.js' && q === "'COMING SOON'")) bad.push(f + ' has the words ' + q.slice(0, 60)); });
     });
     const s = await fresh(); const { page, errors } = s;
     await page.evaluate(() => { window.__said = []; const ft = CanvasRenderingContext2D.prototype.fillText; CanvasRenderingContext2D.prototype.fillText = function (t) { if (/SOON|COMES NEXT/i.test(String(t))) window.__said.push(String(t)); return ft.apply(this, arguments); }; });
@@ -4227,7 +4230,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       // every Start menu row but the backup (a file dialog) and the title
       const rows = await page.evaluate(() => SS.MENU_ROWS.map(r => r[1]));
       for (let i = 0; i < rows.length; i++) {
-        if (rows[i] === 'backup' || rows[i] === 'title') continue;
+        if (rows[i] === 'backup' || rows[i] === 'title' || rows[i] === 'soon') continue;   // the Coming soon board is checked in 6bl
         await page.evaluate((i) => { const G = SSG; G.menu = null; G.confirm = null; G.menuPick(i); }, i); await frame();
         await page.evaluate(() => { const G = SSG; G.menu = null; G.confirm = null; G.camera = null; });
       }
@@ -5820,6 +5823,166 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     bad.push(...r.out); errors.forEach(e => bad.push(e));
     await ctx.close();
     report('story order: the oldest started story goes first, one story visit a day, each finishes before the next passes visit 1, the neighbors after (days 1 to 40)', bad);
+  }
+  // ---------- 6bl. the Coming soon board (spec 016) ----------
+  {
+    // part A and B by tap at 430 x 932 (ratio 3), 375 x 667 and 320 x 480: the row opens the board, every card opens and closes,
+    // each heart toggles by its heart and by I WANT THIS, the dot, the drag on a small screen, hearts through a reload and a
+    // backup, and 200 random taps and keys at each size with the board open (600 in all)
+    for (const [w, h, sc] of [[430, 932, 3], [375, 667, 1], [320, 480, 1]]) {
+      const bad = [];
+      const { ctx, page, errors } = await fresh({ w, h, scale: sc });
+      const hitOf = (flag, val) => page.evaluate(([f, v]) => { const hh = SSG.hits.filter(q => q[f] !== undefined && (v === undefined || q[f] === v)).pop(); return hh ? [hh.x + hh.w / 2, hh.y + hh.h / 2] : null; }, [flag, val]);
+      const frame = () => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+      await page.evaluate(() => { const G = SSG; G.openMode('life'); G.screen = 'home'; G.confirm = null; G.knock = null; G.pop = null; SS.stopSarahIdle && SS.stopSarahIdle(G); localStorage.removeItem(SS.PRE + 'soon'); G.menu = { kind: 'start', cur: 0 }; });
+      await frame();
+      // the new-cards dot: every card is new at first, then one unseen card after the others have been seen
+      if (!(await page.evaluate(() => SS.soonHasNew() && SS.anyNew(SSG)))) bad.push('no new-cards dot before the board was opened');
+      const row = await hitOf('row', 'soon');
+      const rows = await page.evaluate(() => SS.menuRows(SSG).map(r => r[1]));
+      if (rows.indexOf('soon') !== rows.indexOf('book') + 1) bad.push('COMING SOON is not right after MEMORY BOOK: ' + rows.join(', '));
+      if (!row) bad.push('no COMING SOON row'); else await tapAt(page, row[0], row[1]);
+      await frame();
+      if ((await page.evaluate(() => SSG.menu && SSG.menu.kind)) !== 'soon') { bad.push('tapping COMING SOON does not open the board'); report(`${w} x ${h}: the Coming soon board (spec 016)`, bad); await ctx.close(); continue; }
+      if (await page.evaluate(() => SS.soonHasNew())) bad.push('opening the board does not clear the new-cards dot');
+      await page.evaluate(() => { const s = JSON.parse(localStorage.getItem(SS.PRE + 'soon')); s.seen = s.seen.slice(1); localStorage.setItem(SS.PRE + 'soon', JSON.stringify(s)); });
+      if (!(await page.evaluate(() => SS.soonHasNew()))) bad.push('an unseen card does not light the dot');
+      if ((await page.evaluate(() => SSG.menu.month)) !== 0) bad.push('the board does not open on January in December');
+      if (w === 430) await page.screenshot({ path: path.join(DIST, 'shot-coming-soon-430x932.png') });
+      const cards = await page.evaluate(() => SS.soonCards().map(cd => ({ id: cd.id, month: cd.month })));
+      if (cards.length !== 12 || [0, 1, 2].some(m => !cards.some(cd => cd.month === m))) bad.push('the board does not have 12 cards over three months');
+      // a small screen scrolls by drag
+      const maxS = await page.evaluate(() => SSG.menu.maxScroll);
+      if (w === 320 && !(maxS > 0)) bad.push('at 320 x 480 the cork does not scroll');
+      if (w !== 320 && maxS > 0) bad.push(`at ${w} x ${h} January's cards and the note do not fit (scrolls ${maxS})`);
+      if (maxS > 0) {
+        const b = await page.locator('#cv').boundingBox(), k = b.width / 240, cork = await page.evaluate(() => SSG.soonCork);
+        const x0 = b.x + (cork.x + cork.w / 2) * k, y0 = b.y + (cork.y + cork.h - 20) * k;
+        await page.mouse.move(x0, y0); await page.mouse.down(); for (let i = 1; i <= 8; i++) await page.mouse.move(x0, y0 - i * 10 * k); await page.mouse.up(); await frame();
+        if (!(await page.evaluate(() => SSG.menu && SSG.menu.scroll > 0))) bad.push('a drag does not scroll the cork');
+        if (await page.evaluate(() => SSG.menu && SSG.menu.open)) bad.push('a drag opened a card');
+      }
+      for (let mo = 0; mo < 3; mo++) {
+        const tab = await hitOf('soonTab', mo); if (!tab) { bad.push('no tab for month ' + mo); continue; }
+        await tapAt(page, tab[0], tab[1]); await frame();
+        if ((await page.evaluate(() => SSG.menu.month)) !== mo) bad.push('tapping tab ' + mo + ' does not open that month');
+        for (const cd of cards.filter(q => q.month === mo)) {
+          let at = await hitOf('soonCard', cd.id);
+          if (!at || !(await hitOf('soonHeart', cd.id))) { await page.evaluate(() => { SSG.menu.scroll = SSG.menu.maxScroll; }); await frame(); at = await hitOf('soonCard', cd.id); }
+          if (!at) { bad.push(cd.id + ': no card to tap'); continue; }
+          // its heart, by tap: on, then off
+          const ht = await hitOf('soonHeart', cd.id);
+          if (!ht) bad.push(cd.id + ': no heart to tap');
+          else {
+            await tapAt(page, ht[0], ht[1]);
+            if (!(await page.evaluate(id => SS.soonHearted(id) && !SSG.menu.open, cd.id))) bad.push(cd.id + ': tapping its heart does not heart it');
+            await tapAt(page, ht[0], ht[1]);
+            if (await page.evaluate(id => SS.soonHearted(id), cd.id)) bad.push(cd.id + ': tapping its heart again does not un-heart it');
+          }
+          // the card opens; I WANT THIS hearts it and reads WANTED; tapping outside closes it
+          await tapAt(page, at[0], at[1]); await frame();
+          if ((await page.evaluate(() => SSG.menu.open)) !== cd.id) { bad.push(cd.id + ': tapping the card does not open it'); continue; }
+          const want = await hitOf('soonWant', cd.id);
+          if (!want) bad.push(cd.id + ': no I WANT THIS');
+          else {
+            await tapAt(page, want[0], want[1]); await frame();
+            if (!(await page.evaluate(id => SS.soonHearted(id), cd.id))) bad.push(cd.id + ': I WANT THIS does not heart it');
+            if (cd.id === 'neighbors' && w === 430) await page.screenshot({ path: path.join(DIST, 'shot-coming-soon-card-430x932.png') });
+            if (cd.id === 'valentine' || cd.id === 'homes') { await tapAt(page, want[0], want[1]); if (await page.evaluate(id => SS.soonHearted(id), cd.id)) bad.push(cd.id + ': tapping WANTED does not un-heart it'); }
+          }
+          await tapAt(page, 120, 6); await frame();
+          if (await page.evaluate(() => SSG.menu && SSG.menu.open)) bad.push(cd.id + ': tapping outside does not close the card');
+          if ((await page.evaluate(() => SSG.menu && SSG.menu.kind)) !== 'soon') { bad.push(cd.id + ': closing the card closed the board'); await page.evaluate(() => SS.openSoon(SSG)); }
+          await page.evaluate(m => { SSG.menu.month = m; }, mo);
+        }
+      }
+      const want = await page.evaluate(() => SS.soonCards().filter(cd => SS.soonHearted(cd.id)).map(cd => cd.id).join());
+      if (want !== 'neighbors,sharper,creator,walls,mailbox,garden,hobbies,cats,seasons,out') bad.push('the hearts after the walk are ' + want);
+      // the count, and CLOSE
+      const close = await hitOf('back'); if (close) { await tapAt(page, close[0], close[1]); await frame(); }
+      if (!close || (await page.evaluate(() => SSG.menu && SSG.menu.kind === 'soon'))) bad.push('CLOSE does not close the board');
+      // hearts through a reload and a backup round trip
+      await page.evaluate(() => SSG.changed(true)); await reload(page);
+      if ((await page.evaluate(() => SS.soonCount())) !== 10) bad.push('hearts do not survive a reload');
+      const file = await page.evaluate(() => JSON.stringify({ game: 'sarahs-sim', version: SS.SAVE_VERSION, made: '', keys: StudioBackup.collect(SS.PRE) }));
+      await page.evaluate(() => localStorage.clear()); await reload(page);
+      if ((await page.evaluate(() => SS.soonCount())) !== 0) bad.push('hearts are still there after clearing');
+      await page.evaluate(t => SS.restoreBackup(SS.readBackup(t)), file); await reload(page);
+      if ((await page.evaluate(() => SS.soonCount())) !== 10) bad.push('hearts do not come back with Import a save');
+      // 200 random taps and keys with the board open (it reopens whenever they close it)
+      await page.evaluate(() => { const G = SSG; G.openMode(SS.lastMode() || 'life'); G.screen = 'home'; G.confirm = null; SS.openSoon(G); });
+      let seed = w * 31 + 7; const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+      const cvB = await page.locator('#cv').boundingBox();
+      for (let i = 0; i < 200; i++) {
+        if (i % 4 === 3) await page.keyboard.press(KEYS[Math.floor(rnd() * KEYS.length)]);
+        else await page.touchscreen.tap(cvB.x + rnd() * cvB.width, cvB.y + rnd() * cvB.height);
+        if (i % 10 === 9) await page.evaluate(() => { const G = SSG; if (G.screen !== 'home' || !G.save) { G.openMode(SS.lastMode() || 'life'); G.screen = 'home'; } G.confirm = null; if (!G.menu || G.menu.kind !== 'soon') SS.openSoon(G); });
+      }
+      await frame();
+      if (await blank(page)) bad.push('the screen is blank after the random taps');
+      report(`${w} x ${h}: the Coming soon board (spec 016): the row after MEMORY BOOK, the dot, every card opens and closes, hearts by tap and by I WANT THIS, ${w === 320 ? 'the cork scrolls by drag, ' : 'a month fits, '}a reload and a backup keep the hearts, 200 random taps and keys`, bad.concat(errors));
+      await ctx.close();
+    }
+  }
+  {
+    // part D: the send. With a stubbed fetch: off (the public build), nothing is ever sent; on (her private.js), a heart change
+    // sends once with only the card ids and a time; offline, it's sent when the game next opens
+    const bad = [];
+    const ctx = await browser.newContext({ viewport: { width: 375, height: 667 }, hasTouch: true });
+    await ctx.addInitScript(() => {
+      window.__sent = [];
+      window.fetch = (u, o) => { window.__sent.push({ u: String(u), method: o && o.method, body: o && o.body }); return localStorage.getItem('check.offline') ? Promise.reject(new TypeError('offline')) : Promise.resolve({ ok: true, status: 204 }); };
+      if (localStorage.getItem('check.soonon')) { try { Object.defineProperty(window, 'SS_PRIVATE', { configurable: true, set(v) { v.soonSend = true; Object.defineProperty(window, 'SS_PRIVATE', { value: v, writable: true, configurable: true }); }, get() { return undefined; } }); } catch (e) {} }
+    });
+    const { page, errors } = await fresh({ ctx });
+    const wait = () => page.evaluate(() => new Promise(r => setTimeout(r, 50)));
+    const r0 = await page.evaluate(() => { SSG.openMode('life'); SS.openSoon(SSG); SS.soonToggle(SSG, 'garden'); SS.soonToggle(SSG, 'cats'); return { on: SS.soonSendOn(), example: window.SS_PRIVATE.soonSend }; });
+    await wait();
+    if (r0.on || r0.example !== undefined) bad.push('the public build has the send switched on');
+    if ((await page.evaluate(() => window.__sent.length)) !== 0) bad.push('the public build sends hearts');
+    // on
+    await page.evaluate(() => { window.SS_PRIVATE.soonSend = true; SS.soonToggle(SSG, 'mailbox'); });
+    await wait();
+    const s1 = await page.evaluate(() => window.__sent.slice());
+    if (s1.length !== 1) bad.push('a heart change sends ' + s1.length + ' times, not once');
+    else {
+      const b = JSON.parse(s1[0].body);
+      if (s1[0].u !== '/hearts' || s1[0].method !== 'POST') bad.push('the send is not POST /hearts on the same address: ' + s1[0].method + ' ' + s1[0].u);
+      if (Object.keys(b).sort().join() !== 'at,hearts' || b.hearts.join() !== 'mailbox,garden,cats' || isNaN(Date.parse(b.at))) bad.push('the send holds more than the card ids and a time: ' + s1[0].body);
+    }
+    await page.evaluate(() => SS.soonSend()); await wait();
+    if ((await page.evaluate(() => window.__sent.length)) !== 1) bad.push('the same hearts are sent twice');
+    // offline: it fails quietly, and goes on the next open
+    await page.evaluate(() => { localStorage.setItem('check.offline', '1'); SS.soonToggle(SSG, 'out'); }); await wait();
+    if ((await page.evaluate(() => window.__sent.length)) !== 2) bad.push('offline, the heart change does not try to send');
+    if (await page.evaluate(() => SSG.confirm || /ERROR|WRONG/i.test(String(SSG.toastNow && SSG.toastNow.text || '')))) bad.push('a failed send shows something');
+    await page.evaluate(() => { localStorage.removeItem('check.offline'); localStorage.setItem('check.soonon', '1'); SSG.changed(true); });
+    await reload(page); await wait();
+    const s2 = await page.evaluate(() => window.__sent.slice());
+    if (s2.length !== 1 || JSON.parse(s2[0].body).hearts.join() !== 'mailbox,garden,cats,out') bad.push('the unsent hearts are not sent on the next open: ' + JSON.stringify(s2));
+    await reload(page); await wait();
+    if ((await page.evaluate(() => window.__sent.length)) !== 0) bad.push('hearts already sent are sent again on open');
+    errors.forEach(e => bad.push(e));
+    await ctx.close();
+    // part D4: the receiver, run with a stand-in KV and the game's files: POST /hearts lands in KV (latest and a dated line),
+    // every other path is the game's own file, every answer has the noindex header; the public dist/ has no worker
+    {
+      const src = fs.readFileSync(path.join(__dirname, '..', 'private-build', '_worker.js'), 'utf8').replace('export default', 'module.exports =');
+      const mod = { exports: {} }; new Function('module', 'Response', 'URL', src)(mod, Response, URL);
+      const kv = {}, env = { HEARTS: { put: async (k, v) => { kv[k] = v; } }, ASSETS: { fetch: async req => new Response('<!doctype html>game', { status: 200, headers: { 'Content-Type': 'text/html' } }) } };
+      const post = await mod.exports.fetch(new Request('https://x.example/hearts', { method: 'POST', body: JSON.stringify({ hearts: ['neighbors', 'garden', '<b>'], at: '2026-12-26T10:00:00Z' }) }), env);
+      if (post.status !== 204) bad.push('the receiver answers POST /hearts with ' + post.status);
+      const latest = kv.latest && JSON.parse(kv.latest);
+      if (!latest || latest.hearts.join() !== 'neighbors,garden') bad.push('POST /hearts does not keep the card ids under latest: ' + kv.latest);
+      if (Object.keys(kv).filter(k => /^history:/.test(k)).length !== 1) bad.push('POST /hearts does not keep a dated history line');
+      const page2 = await mod.exports.fetch(new Request('https://x.example/index.html'), env);
+      if (page2.status !== 200 || !/game/.test(await page2.text())) bad.push('the receiver does not serve the game files');
+      if (page2.headers.get('X-Robots-Tag') !== 'noindex, nofollow' || post.headers.get('X-Robots-Tag') !== 'noindex, nofollow') bad.push('the receiver\'s answers do not say noindex');
+      const get = await mod.exports.fetch(new Request('https://x.example/hearts'), env);
+      if (get.status !== 405 || Object.keys(kv).length !== 2) bad.push('GET /hearts is not turned away');
+      if (fs.existsSync(path.join(__dirname, '..', 'dist', '_worker.js'))) bad.push('the public dist/ has a _worker.js');
+    }
+    report('the Coming soon hearts (spec 016 part D): never sent from the public build; from her private copy once per change with only the card ids and a time, offline on the next open; the receiver keeps them in KV and serves the game, noindex', bad);
   }
   // ---------- 7. test saves ----------
   {
