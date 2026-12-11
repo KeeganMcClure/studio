@@ -4475,8 +4475,9 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         if (!only('drawGigBanner').length) out.push('no gig banner' + tag);
         overlaps(only('drawGigBanner'), ' on the gig banner' + tag);
         G.gig = null; fresh('life'); if (G.trayState() !== 'closed') G.toggleTray(); said = []; await frame();
-        const tab = only('drawTray').find(q => q.t === 'BUILD'), walk = only('drawTray').find(q => q.t === 'TAP TO WALK');
-        if (!tab || !walk) out.push('no Build tab or TAP TO WALK on the tray' + tag); else if (walk.l < 6 + 2 * 52 + 48) out.push('TAP TO WALK runs into the Build tab' + tag);
+        // Life's closed tray: + CATALOG in place of TAP TO WALK (first-20-minutes Job 5)
+        const tab = only('drawTray').find(q => q.t === 'BUILD'), walk = only('drawTray').find(q => q.t.trim() === '+ CATALOG');
+        if (!tab || !walk) out.push('no Build tab or + CATALOG on the tray' + tag); else if (walk.l < 6 + 2 * 52 + 48) out.push('+ CATALOG runs into the Build tab' + tag);
         G.menu = null; G.screen = 'title'; SS.openChallenges(G); said = []; await frame();
         const cw = (240 - 24) / 2;
         if (!only('drawBoard').length) out.push('no challenge board' + tag);
