@@ -11,15 +11,55 @@ What the Developer has built, newest first. The Designer reads this before every
 - **Job 5, a copy before each update:** each build stamps a build id (its date and time, UTC). When a save is opened by a different build, before anything loads, every save key (not photos) is copied to `ss.before.<old build id>.<key>`. The last two copies are kept, and if there isn't room, no copy is made and the game goes on. The menu then has a **RESTORE BEFORE LAST UPDATE** row (with a go-back arrow) above TITLE. It asks "Go back to how the game was before the last update?" first, then puts that copy back and returns to the title.
 - **Save notes:** new keys are `ss.build` (the build that last opened this save), `ss.before.<build id>.<key>` (the copies) and `ss.befores` (the list of the copies kept). Stored pieces may carry `lost: true`. An old save without these opens as before. The save version stays 3.
 - **Left:** nothing in the prompt. No To do or Bugs line covers these jobs.
+## Dec 11, 2026: The every-word pass (Dev prompt Dec 11, words)
+
+- **The party card:** "A PICKS · B IS NOT THIS TIME" is gone, because the card's buttons say it. Sandbox's holiday picker reads **TAP ‹ › FOR ANOTHER HOLIDAY**, which matches the arrows already in the card's header. The card says **"Everyone you've met drops by over a / few minutes, each with a little gift."**
+- **Guests, not neighbors:** all four party toasts (the cake, Keegan's party, PARTY TIME with and without decorations) say **"Your guests are on their way."** Sandbox's NOBODY CAN COME YET says **"Let a visitor in first."** The neighbor-only chat lines (Biscuit, the baby, boxes, painting) already play only when that neighbor is the one talking. Checked, no change needed.
+- **Old build notes:** the "come in the next build part" panel in `build.js` was unreachable (every tool has its own help line), so it's deleted. The Style screen's empty tab says **"Nothing here yet."**, and the Holiday tab says **"Holiday clothes show up in their season."**
+- **Other words:**
+  - the Creator's chip says **CUSTOM FACE**
+  - the crash toast says **"(send Keegan a screenshot)"**
+  - a piece with nothing to do says **IT'S JUST FOR LOOKS**
+  - the Guide says **"Tap the desk for FIND A GIG. When someone knocks, tap LET IN."**
+  - the backup toast says **"IMPORT A SAVE on the title screen brings it back."**
+  - the one curly apostrophe is straight (no other curly quotes are left in the game's text)
+  - the two piece names say **Gray crewneck sweatshirt** and **Gray sweat shorts**. Their ids `grey-crewneck` and `grey-sweat-shorts` stay, so saves and art keep working.
+- **Left:** nothing. No To do or Bugs line covers this.
+- **Checks:** a new block in `tools/check.js` searches the built page for every old line the prompt lists, and checks that no piece name says Grey. It also looks at the party card's lines at 320 × 480 and 430 × 932, with Bigger text off and on, and at the Creator's face row.
+CHECKS
+
+### Changes from the prompt
+
+- With Bigger text on, the party card's longer first line didn't fit the card (the old line already ran past it), so both lines step down a size at a time until they fit. That's the nearest fit the prompt allows.
+- The bible's clothing list still spells "Grey" for these two pieces (Clothes). It wasn't changed, so the Designer may update it.
+- The Grey check reads the piece names in the game, not the whole built page, because the art notes in `art.json` still say Grey and aren't shown to her.
+
+## Dec 11, 2026: Party guests over Christmas and no pay for an untouched chore (Dev prompt Dec 11, party guests and chore pay)
+
+- **Job 1, friends and family come to parties (the Dec 8 Job 7):** the party guest list (`party.js`) is now everyone she has met:
+  - neighbors, once their pictures are on
+  - every real person she has let in at least once whose figure draws
+  - Creator people she has met
+  - groups come together with their kids
+  Real people come from `people.js`, so the private build's real rows join with no extra step. There are at most 8 guests, kids counted (`SS.PARTY_MAX`). If more have been met, the ones with the most hearts come first, and a group is never split. Guests arrive over a few minutes, mingle, chat and give one small holiday gift each, and 4 or more at once fire "A full house of visitors". Real and made people now draw on the map as a shrunk copy of their own figure, walking and standing (they used to share one stand-in figure). Invite over uses the same list, so it works from her first let-in visit. The party card on New Year's Eve (and later holidays) shows once she has let anyone in, and not before.
+- **Their party lines:** a person's own `party` pool comes first, then their group's, then a general holiday pool in the private file (`party.christmas`, `party.newyear`, `party.any`), then the public lines. `private.example.js` has dummy pools for all of these.
+- **Job 2, Done on an untouched chore:** under a third done, Done pays nothing and doesn't use up today's pay. The card says **SAVED FOR LATER**, "Come back to it any time.", with no sparkles and no praise line. The chore stays ready, its sparkle stays on, and the rake's cat doesn't jump. A third done or more pays as before (1 to 3 sparkles, 20 to 40 coins once a day).
+- **Dec 8 Job 7:** built. It was listed as D20 in the Dec 8 entry's Not fixed here. No bible To do line tracks it.
+- **Left:** nothing in the prompt. To see it with the real rows, run `node tools/check.js --private` once `src/private.js` is in place.
 - **Checks:**
 CHECKS
 
 ### Changes from the prompt
 
+<<<<<<< HEAD
 - A piece moved to Storage keeps its id, colors, props and everything else, but not its place in the home (x, y, turn, floor, the table it stood on), like any piece she puts away herself.
 - The menu box widens to fit RESTORE BEFORE LAST UPDATE, which is longer than the other rows.
 - The Saves section of the bible (Home Screen) has a smaller default, "a one-line note on the title". The prompt's card replaces it. The bible wasn't changed, so the Designer may update that line.
 - Restoring returns to the title, so she opens her home from the restored save.
+=======
+- A real person's party lines come from their own row's `party` pool, then their group's, then the private holiday pool. The prompt named the row pool and the holiday pool. The group step is between them so a family shares its lines.
+- The chores check that used to expect 1 sparkle for Done at once now expects SAVED FOR LATER.
+>>>>>>> p8-words
 
 ## Dec 11, 2026: Gentler moments (Dev prompt Dec 11, gentler): knocks undone, kinder plant and charger words, the call with Mom always finishes
 
@@ -953,7 +993,7 @@ A test pass over everything built since the Dec 1 sweep. Tested at 430 × 932 wi
 ### Not fixed here
 
 - **C11, poses without pictures.** The phone pose stays code: doomscrolling and Video-call Mom. So do the bath, cuddling up and sharing the bed. There's no PixelLab picture for any of them yet, so they need art from the Designer. Every other pose draws in pictures.
-- **D20, parties.** Real friends and family have never come to parties. Only the neighbors do, and they now wait for their pictures (Job 5). So there are no party guests until January. That's a question for Keegan.
+- **D20, parties** (built Dec 11, see Party guests over Christmas). Real friends and family have never come to parties. Only the neighbors do, and they now wait for their pictures (Job 5). So there are no party guests until January. That's a question for Keegan.
 
 ### Couldn't be tested here
 
