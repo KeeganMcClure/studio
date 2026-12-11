@@ -160,9 +160,10 @@
     if (cur !== 'philly' && s.homes[cur]) SS.goHome(G, cur);
     G.styleGig = null; SS.scheduleKnock(G);   // a visitor may knock after a few minutes (spec 008, part A)
     SS.askParty(G);   // on a holiday day, the Party card (spec 009, part C; party.js)
-    // Christmas morning, with the gifts still unopened: it opens on the tree's floor, centred on the tree (first-20-minutes Job 4)
-    var tr = mode === 'life' && SS.isChristmasMorning && SS.isChristmasMorning(G);
-    if (tr) { var tf = G.W.floorOf(tr), tft = G.W.foot(tr); G.cam.zoom = 1; G.centerOn(tf, (tft[0] + tft[2]) / 2, (tft[1] + tft[3]) / 2); }
+    // a holiday's things out, or Christmas gifts waiting: the first open that day is on their floor, centred on the tree or the
+    // dressing (first-20-minutes Job 4, dates Job 2)
+    var tr = mode === 'life' && SS.holidayFocus(G);
+    G.holFocus = tr || null; if (tr) { G.cam.zoom = 1; G.centerOn(tr.f, tr.x, tr.y); G.changed(true); }   // kept: once a day
     // Sandbox on Dec 25 to Jan 6 while Keegan's note is still under the tree in Life: one toast, once (first-20-minutes Job 3)
     var dn = SS.now(), xmas = (dn.getMonth() === 11 && dn.getDate() >= 25) || (dn.getMonth() === 0 && dn.getDate() <= 6);
     if (mode === 'sandbox' && xmas && !SS.book().notes.tree && !localStorage.getItem('ss.giftHint')) { localStorage.setItem('ss.giftHint', '1'); G.toast('MERRY CHRISTMAS', 6500, 'Your Christmas gifts are waiting in Life.', { top: true }); }
@@ -1122,7 +1123,7 @@
           // the holidays' day follows the clock while she plays, not only when the home opens: past midnight into Christmas the
           // gifts and the note come, and 5 PM on Christmas Eve hangs the stockings (bug round A2, Dec 8). Each day's dressing
           // still comes once (its key in the save)
-          if (!G.gig && !G.away) { SS.bookTick(G); SS.treeNoteWaits(G); }
+          if (!G.gig && !G.away) { SS.bookTick(G); SS.treeNoteWaits(G); SS.newYearTick(G); }   // midnight on New Year's Eve (dates Job 3)
           SS.rewardsCheck(G);   // the memory book's rewards (spec 007, part D)
           if (!G.gig) { SS.gardenTick(G); SS.gardenRain(G); }   // plants grow, thirst and rest; rain some spring and summer days (spec 005)
           SS.knockTick(G);
