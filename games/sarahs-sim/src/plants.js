@@ -349,12 +349,15 @@
   };
 
   // a seed or pot card (mockups/yard-v1): the packet, the name, its price and how many days it takes
+  // an all-year plant in winter: only under glass or in a pot (SS.plantInSeason), so its card says so (minigames Job 2)
+  SS.needsShelter = function (d) { var row = d && d.plant && BYID[d.plant]; return !!(row && !row.pot && SS.gardenSeason() === 'winter' && row.seasons.indexOf('all') >= 0 && row.seasons.indexOf('winter') < 0); };
   SS.drawPlantCard = function (G, it, sx, sy, tag) {
     var c = G.c, row = BYID[it.def.plant], R2 = SS.R;
     if (row.pot) { R2(sx + 4, sy + 16, 9, 6, '#c96f45'); R2(sx + 3, sy + 15, 11, 2, '#d98a5c'); drawPlant(c, sx + 8, sy + 15, row, 3, false, false); }
     else packet(c, sx + 9, sy + 23, row);
     SS.txt(row.card || row.name.toUpperCase(), sx + 18, sy + 4, P.ink, 4, null, true);
-    if (tag) { R2(sx + 18, sy + 11, 5, 5, '#e7bb4f'); R2(sx + 19, sy + 12, 3, 3, '#ffd56b'); SS.txt(tag.text, sx + 25, sy + 12, P.ink, 4); }
+    if (it.shelter) SS.txt(it.shelter, sx + 18, sy + 12, '#4f7a8a', 4, null, true);   // in place of the price (minigames Job 2)
+    else if (tag) { R2(sx + 18, sy + 11, 5, 5, '#e7bb4f'); R2(sx + 19, sy + 12, 3, 3, '#ffd56b'); SS.txt(tag.text, sx + 25, sy + 12, P.ink, 4); }
     SS.txt(row.days + (row.days === 1 ? ' DAY' : ' DAYS'), sx + 18, sy + 19, P.soft, 4);
   };
 

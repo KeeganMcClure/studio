@@ -2739,6 +2739,56 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('the first 20 minutes walk-through, decoding lazily: title, Christmas morning, the note into the book, the friend, the gig handed in', r.concat(errors)); await ctx.close();
   }
 
+  // ---------- 6u4. the minigame review (Dec 11 Dev prompt, minigames) ----------
+  // Job 1: a new Life save on Dec 25 at 9:30: the Dishes sparkle at the sink on floor 1, Shovel snow in the yard
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-12-25&clock=09:30' });
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 20))));
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; G.toastT = null; G.toastQ.length = 0;
+      const asks = async () => { await frame(); const t = []; for (const h of G.hits.filter(q => /askChore/.test(q.fn.toString()))) { h.fn(); if (G.confirm) t.push(G.confirm.title); G.confirm = null; } return t; };
+      if (G.floor !== 0) G.setFloor(0);
+      const home = await asks(); if (!home.includes('DO THE DISHES?')) out.push('no Dishes sparkle on floor 1 on her first day: ' + home.join(', '));
+      const sp = SS.choreSpot(G, 'dishes'); if (!sp || sp.f !== 0) out.push('the Dishes sparkle is not at the sink on floor 1');
+      SS.enterYard(G); const yard = await asks(); if (!yard.includes('SHOVEL SNOW?')) out.push('no Shovel snow sparkle in the yard on her first day: ' + yard.join(', '));
+      SS.leaveYard(G);
+      return out;
+    });
+    report('minigames Job 1: a new Life save on Dec 25, Dishes ready at the sink on floor 1 and Shovel snow in the yard', r.concat(errors)); await ctx.close();
+  }
+
+  // Job 2: winter's SEEDS tab: the all-year seeds say GREENHOUSE OR POT, after the winter seeds; one dropped on an outdoor
+  // bed says so and stays in the tray
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-12-26&clock=11:00' });
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 20))));
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; G.toastT = null; G.toastQ.length = 0; G.save.coins = 500;
+      SS.enterYard(G); G.tray.open = true; G.tray.tab = 'yseeds'; G.tray.page = 0; await frame();
+      const items = G.catalogList('yseeds').items, row = it => SS.PLANTS.find(q => q.id === it.def.plant), all = items.filter(it => !it.away && row(it).seasons.includes('all') && !row(it).seasons.includes('winter'));
+      if (!all.length) { out.push('no all-year seeds'); return out; }
+      if (!all.every(it => it.shelter === 'GREENHOUSE OR POT')) out.push('an all-year seed in winter does not say GREENHOUSE OR POT');
+      const lastWinter = items.map(it => !it.away && !it.shelter).lastIndexOf(true), firstShelter = items.findIndex(it => it.shelter);
+      if (lastWinter > firstShelter) out.push('the all-year seeds are not after the winter seeds');
+      const W = G.W, t = SS.yardTiles(W).find(q => W.check({ id: 'raised-bed', f: 0, x: q[0], y: q[1], r: 0 }).ok);
+      if (!t) { out.push('no room for a bed'); return out; }
+      const bed = W.add({ id: 'raised-bed', f: 0, x: t[0], y: t[1], r: 0, sw: 0 });
+      const coins = G.save.coins, n = W.pieces.length; G.takeCard(all[0]); await frame();
+      if (!G.hold) { out.push('the seed card does not come up'); return out; }
+      G.hold.cand = { host: bed.uid, spot: 0 }; return out.concat(['__drop']);
+    });
+    if (r.includes('__drop')) {
+      await page.keyboard.press('z'); await page.waitForTimeout(150);
+      const r2 = await page.evaluate(() => { const G = SSG, out = [], T = G.toastNow || G.toastT;
+        if (!T || !/greenhouse or a pot in winter/.test(T.line || '')) out.push('no "needs the greenhouse or a pot in winter" toast: ' + (T ? T.text + ' / ' + T.line : 'none'));
+        if (G.W.pieces.some(p => SS.DEF[p.id].plant)) out.push('the seed was planted outside in winter');
+        if (!G.tray.open || G.tray.tab !== 'yseeds') out.push('the card does not stay in the tray');
+        return out; });
+      r.splice(r.indexOf('__drop'), 1); r.push(...r2);
+    }
+    report('minigames Job 2: in winter the all-year seeds say GREENHOUSE OR POT, after the winter seeds, and one dropped outside says so and stays in the tray', r.concat(errors)); await ctx.close();
+  }
+
   // ---------- 6v. Keegan's notes hidden around the home (spec 007, part C) ----------
   {
     const bad = [];

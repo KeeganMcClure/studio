@@ -5717,12 +5717,15 @@ var SS = window.SS = window.SS || {};
   };
 
   // a seed or pot card (mockups/yard-v1): the packet, the name, its price and how many days it takes
+  // an all-year plant in winter: only under glass or in a pot (SS.plantInSeason), so its card says so (minigames Job 2)
+  SS.needsShelter = function (d) { var row = d && d.plant && BYID[d.plant]; return !!(row && !row.pot && SS.gardenSeason() === 'winter' && row.seasons.indexOf('all') >= 0 && row.seasons.indexOf('winter') < 0); };
   SS.drawPlantCard = function (G, it, sx, sy, tag) {
     var c = G.c, row = BYID[it.def.plant], R2 = SS.R;
     if (row.pot) { R2(sx + 4, sy + 16, 9, 6, '#c96f45'); R2(sx + 3, sy + 15, 11, 2, '#d98a5c'); drawPlant(c, sx + 8, sy + 15, row, 3, false, false); }
     else packet(c, sx + 9, sy + 23, row);
     SS.txt(row.card || row.name.toUpperCase(), sx + 18, sy + 4, P.ink, 4, null, true);
-    if (tag) { R2(sx + 18, sy + 11, 5, 5, '#e7bb4f'); R2(sx + 19, sy + 12, 3, 3, '#ffd56b'); SS.txt(tag.text, sx + 25, sy + 12, P.ink, 4); }
+    if (it.shelter) SS.txt(it.shelter, sx + 18, sy + 12, '#4f7a8a', 4, null, true);   // in place of the price (minigames Job 2)
+    else if (tag) { R2(sx + 18, sy + 11, 5, 5, '#e7bb4f'); R2(sx + 19, sy + 12, 3, 3, '#ffd56b'); SS.txt(tag.text, sx + 25, sy + 12, P.ink, 4); }
     SS.txt(row.days + (row.days === 1 ? ' DAY' : ' DAYS'), sx + 18, sy + 19, P.soft, 4);
   };
 
@@ -6217,10 +6220,22 @@ var SS = window.SS = window.SS || {};
 
   // ---------- finding them in Life: a sparkle on the spot (part D, How she finds them) ----------
   // ready when it's in season and it's been long enough since she last did it properly (or never)
+  function firstChores() {
+    var out = CHORES.filter(function (c) { return c.every === 1; }).map(function (c) { return c.id; });
+    var yard = CHORES.filter(function (c) { return c.yard && c.every > 1 && SS.choreInSeason(c); }).sort(function (a, b) { return (a.seasons || [1, 2, 3, 4]).length - (b.seasons || [1, 2, 3, 4]).length; })[0];   // the season's own first: snow, leaves, then the lawn
+    if (yard) out.push(yard.id);
+    return out;
+  }
   SS.choreReady = function (G, id) {
     var ch = BYID[id]; if (!ch || !SS.choreInSeason(ch)) return false;
     var last = (G.save.choreDone || {})[id] || 0;
-    if (!last) { var first = G.save.choreStart || (G.save.choreStart = SS.now().getTime()); last = first - (ch.every - 1) * DAY; }
+    if (!last) {
+      // a new save: the daily chores and one in-season yard chore are ready from the first open (minigames Job 1); the rest
+      // count from then, as before. Old saves keep their stamp and have no list
+      if (!G.save.choreStart) { G.save.choreStart = SS.now().getTime(); G.save.choreFirst = firstChores(); }
+      if ((G.save.choreFirst || []).indexOf(id) >= 0) return true;
+      last = G.save.choreStart - (ch.every - 1) * DAY;
+    }
     return SS.now().getTime() - last >= ch.every * DAY;
   };
   // where each chore's sparkle goes, in lot tiles on floor 1: the yard ones on the open ground (weeding and watering need
@@ -21609,7 +21624,9 @@ var SS = window.SS = window.SS || {};
     if (tab === 'ypaths') items = SS.yardGroundCards().concat(items);
     // seeds and pots out of season wait, "Back in June" (spec 005, part B, Seasons; mockups/yard-v1 frame 3)
     if (G.mode === 'life') items.forEach(function (it) { var row = it.def && it.def.plant && SS.PLANTS.filter(function (q) { return q.id === it.def.plant; })[0]; if (!row) return; var s = SS.gardenSeason(); if (row.seasons.indexOf(s) < 0 && row.seasons.indexOf('all') < 0) it.away = 'BACK IN ' + { spring: 'MARCH', summer: 'JUNE', fall: 'SEPTEMBER', winter: 'DECEMBER' }[row.seasons[0]]; });
-    if (tab === 'yseeds' || tab === 'ypots') items.sort(function (a, b) { return (a.away ? 1 : 0) - (b.away ? 1 : 0); });   // this season's first   // ground to paint comes first (spec 005, part A)
+    // all-year seeds in winter: GREENHOUSE OR POT in place of the price, after the winter seeds (minigames Job 2)
+    if (tab === 'yseeds') items.forEach(function (it) { if (!it.away && SS.needsShelter(it.def)) it.shelter = 'GREENHOUSE OR POT'; });
+    if (tab === 'yseeds' || tab === 'ypots') items.sort(function (a, b) { return (a.away ? 2 : a.shelter ? 1 : 0) - (b.away ? 2 : b.shelter ? 1 : 0); });   // this season's first   // ground to paint comes first (spec 005, part A)
     return { items: items, total: SS.CATALOG.filter(function (d) { return !d.craft; }).length };
   };
   // taking a card: the piece comes up held in the middle of the view (buttons) or under the finger (a drag)
@@ -21700,7 +21717,7 @@ var SS = window.SS = window.SS || {};
     var H = G.hold, W = G.W;
     checkHold();
     if (!H.ok) {   // "Can't go there", at once, and the card stays in the tray (first-20-minutes Job 8)
-      var why = H.why === 'DOORWAY' ? 'Keep doorways clear.' : H.why === 'STAIRS' ? 'Keep the stairs clear.' : H.why === 'OUTDOORS' ? 'It goes outside.' : H.why === 'NEEDS A BED' ? 'Plant it in a bed or a pot.' : H.why === 'SEASON' ? 'Not its season out here.' : 'It doesn\'t fit there.';
+      var why = H.why === 'DOORWAY' ? 'Keep doorways clear.' : H.why === 'STAIRS' ? 'Keep the stairs clear.' : H.why === 'OUTDOORS' ? 'It goes outside.' : H.why === 'NEEDS A BED' ? 'Plant it in a bed or a pot.' : H.why === 'SEASON' ? (SS.needsShelter && SS.needsShelter(SS.DEF[H.inst.id]) ? 'That one needs the greenhouse or a pot in winter.' : 'Not its season out here.') : 'It doesn\'t fit there.';
       G.toast('CAN\'T GO THERE', 1600, why, { now: true }); SS.snd.fx('bump'); return false;
     }
     if (H.from === 'new') G.snapshot(); else { G.undo.push(JSON.stringify({ pieces: W.pieces.concat([H.orig]).concat(H.stack), stored: G.save.stored })); G.redo = []; }

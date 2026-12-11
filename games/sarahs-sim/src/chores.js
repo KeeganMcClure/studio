@@ -436,10 +436,22 @@
 
   // ---------- finding them in Life: a sparkle on the spot (part D, How she finds them) ----------
   // ready when it's in season and it's been long enough since she last did it properly (or never)
+  function firstChores() {
+    var out = CHORES.filter(function (c) { return c.every === 1; }).map(function (c) { return c.id; });
+    var yard = CHORES.filter(function (c) { return c.yard && c.every > 1 && SS.choreInSeason(c); }).sort(function (a, b) { return (a.seasons || [1, 2, 3, 4]).length - (b.seasons || [1, 2, 3, 4]).length; })[0];   // the season's own first: snow, leaves, then the lawn
+    if (yard) out.push(yard.id);
+    return out;
+  }
   SS.choreReady = function (G, id) {
     var ch = BYID[id]; if (!ch || !SS.choreInSeason(ch)) return false;
     var last = (G.save.choreDone || {})[id] || 0;
-    if (!last) { var first = G.save.choreStart || (G.save.choreStart = SS.now().getTime()); last = first - (ch.every - 1) * DAY; }
+    if (!last) {
+      // a new save: the daily chores and one in-season yard chore are ready from the first open (minigames Job 1); the rest
+      // count from then, as before. Old saves keep their stamp and have no list
+      if (!G.save.choreStart) { G.save.choreStart = SS.now().getTime(); G.save.choreFirst = firstChores(); }
+      if ((G.save.choreFirst || []).indexOf(id) >= 0) return true;
+      last = G.save.choreStart - (ch.every - 1) * DAY;
+    }
     return SS.now().getTime() - last >= ch.every * DAY;
   };
   // where each chore's sparkle goes, in lot tiles on floor 1: the yard ones on the open ground (weeding and watering need
