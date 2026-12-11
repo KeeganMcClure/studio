@@ -57,7 +57,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
   const browser = await chromium.launch();
   // first-time tips (spec 011, part D) stay out of every check but the Guide's own, which asks for them with { tips: true }
   const newContext = browser.newContext.bind(browser);
-  browser.newContext = async (o = {}) => { const tips = o.tips; delete o.tips; const ctx = await newContext(o); if (SHARP !== undefined) await ctx.addInitScript(on => { window.SS_SHARP = on; }, SHARP); if (!tips) await ctx.addInitScript(() => { window.SS_CHECK_NOTIPS = true; }); await ctx.addInitScript(() => { window.SS_ART_EAGER = true; window.SS_ALL_COME = true; }); return ctx; };   // SS_ALL_COME: the neighbors and real people in code still visit, so their stories keep being played (spec 008 part D, Neighbors wait for their pictures; block 6ap turns it off)   // every picture decoded before the checks look (the game itself decodes them as they're first drawn: art-check's memory walk)
+  browser.newContext = async (o = {}) => { const tips = o.tips, lazy = o.lazy; delete o.tips; delete o.lazy; const ctx = await newContext(o); if (SHARP !== undefined) await ctx.addInitScript(on => { window.SS_SHARP = on; }, SHARP); if (!tips) await ctx.addInitScript(() => { window.SS_CHECK_NOTIPS = true; }); await ctx.addInitScript(lz => { if (!lz) window.SS_ART_EAGER = true; window.SS_ALL_COME = true; }, !!lazy); return ctx; };   // lazy: pictures decode as the game draws them, the way the phone loads them (no SS_ART_EAGER; Dec 10/11 Dev prompts)   // SS_ALL_COME: the neighbors and real people in code still visit, so their stories keep being played (spec 008 part D, Neighbors wait for their pictures; block 6ap turns it off)   // every picture decoded before the checks look (the game itself decodes them as they're first drawn: art-check's memory walk)
   // a reload waits for the game to be ready, as fresh() does, instead of a fixed pause
   async function reload(page) {
     await page.reload();
@@ -66,7 +66,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     await page.waitForTimeout(300);
   }
   async function fresh(o = {}) {
-    const ctx = o.ctx || await browser.newContext({ viewport: { width: o.w || 375, height: o.h || 667 }, hasTouch: true, deviceScaleFactor: o.scale || 1, tips: o.tips });
+    const ctx = o.ctx || await browser.newContext({ viewport: { width: o.w || 375, height: o.h || 667 }, hasTouch: true, deviceScaleFactor: o.scale || 1, tips: o.tips, lazy: o.lazy });
     if (o.init) await ctx.addInitScript(o.init);
     const page = await ctx.newPage(), errors = [];
     page.on('pageerror', e => errors.push('page error: ' + e.message));
@@ -121,7 +121,9 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     if (await page.evaluate(() => SSG.screen) !== 'title') bad.push('A on the Christmas card does not go to the title');
     await reload(page);
     if (await page.evaluate(() => SSG.screen) !== 'title') bad.push('the gift shows again after a reload');
-    // the title by buttons: no save yet, so Sandbox is the first row
+    // the title by buttons: no save yet, so the cursor starts on Life (first-20-minutes Job 3); up once is Sandbox, the first row
+    if (await page.evaluate(() => SS.titleStart()) !== 'life') bad.push('with no save the title cursor does not start on Life');
+    await page.keyboard.press('ArrowUp'); await page.waitForTimeout(100);
     await page.keyboard.press('z'); await page.waitForTimeout(200);
     if (await page.evaluate(() => SSG.screen + SSG.mode) !== 'homesandbox') bad.push('A on the first row does not open Sandbox');
     // a change in Sandbox: put the armchair away
@@ -1484,7 +1486,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       if (!G.menu || G.menu.day !== 'sarah-bday') out.push('her birthday does not ask for her party');
       SS.partyPick(G, 0);
       if (!G.W.pieces.some(p => p.id === 'birthday-cake')) out.push('the cake is not out on her birthday');
-      if (!G.toastT || !/CAKE/.test(G.toastT.text)) out.push('her party does not start with the cake');
+      if (!G.toastT || !/CAKE/.test(G.toastT.text)) out.push('her party does not start with the cake' + (G.toastT ? ' (showing: ' + G.toastT.text + ')' : ''));
       if (G.agents.some(a => a.guest)) out.push('a guest came before the cake');
       return out;
     });
@@ -1616,13 +1618,14 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     await page.evaluate(() => { SSG.confirm = null; SS.setClock(14, 0); SSG.openMode('sandbox'); SSG.toastT = null; });
     await page.waitForTimeout(200);
     // the turn button under the walls button: a quarter turn, the same spot in the middle and the same zoom
-    const before = await page.evaluate(() => { const G = SSG; G.cam.zoom = 2; const v = SS.I.tile(G.cam.x - SS.OFF[0], G.cam.y - SS.OFF[1], 0); return { k: SS.view.k, w: SS.vinv(v[0], v[1]), zoom: G.cam.zoom, btn: G.turnBtn }; });
+    // the middle: the middle of the space between the top bar and the tray, as she sees it (first-20-minutes Job 6)
+    const before = await page.evaluate(() => { const G = SSG; G.cam.zoom = 2; const m = G.tileAt({ x: G.W0 / 2, y: (22 + G.H - SS.TRAY_H[G.trayState()]) / 2 }); return { k: SS.view.k, w: [m[2], m[3]], zoom: G.cam.zoom, btn: G.turnBtn }; });
     await page.waitForTimeout(100);
     const btn = await page.evaluate(() => SSG.turnBtn);
     if (!btn) bad.push('there is no turn button');
     else {
       await tapAt(page, btn.x + btn.w / 2, btn.y + btn.h / 2);
-      const after = await page.evaluate(() => { const G = SSG; const v = SS.I.tile(G.cam.x - SS.OFF[0], G.cam.y - SS.OFF[1], 0); return { k: SS.view.k, w: SS.vinv(v[0], v[1]), zoom: G.cam.zoom, saved: G.save.view, anim: !!G.turnAnim }; });
+      const after = await page.evaluate(() => { const G = SSG; const m = G.tileAt({ x: G.W0 / 2, y: (22 + G.H - SS.TRAY_H[G.trayState()]) / 2 }); return { k: SS.view.k, w: [m[2], m[3]], zoom: G.cam.zoom, saved: G.save.view, anim: !!G.turnAnim }; });
       if (after.k !== (before.k + 1) % 4) bad.push('the turn button does not turn the home a quarter turn');
       if (Math.hypot(after.w[0] - before.w[0], after.w[1] - before.w[1]) > .6) bad.push('turning moves the spot in the middle of the screen');
       if (after.zoom !== before.zoom) bad.push('turning changes the zoom');
@@ -2433,9 +2436,13 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     const bad = [];
     for (const [w, h] of [[375, 667], [320, 480]]) {
       const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), w, h, q: '?date=2026-07-13&clock=09:40' });
-      const r = await page.evaluate(async (sz) => {
+      const r = await page.evaluate(async ([sz, artCode]) => {
         const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30))));
         G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; G.save.coins = 100;
+        // the chores in pictures (Dec 10 Dev prompt, Job 1): on as a whole set, or all code with ?art=code; a piece drawn in
+        // code while they're on counts in SS.choreCodeDrawn
+        if (artCode ? SS.choreArtOn() : !SS.choreArtOn()) out.push(sz + ': the chores ' + (artCode ? 'use pictures with ?art=code' : 'are not in pictures: ' + SS.choreArtMissing().join(', ')));
+        const code0 = SS.choreCodeDrawn;
         const P = (t, q) => SS.chorePointer(G, t, { x: q[0], y: q[1] });
         const drag = pts => { P('down', pts[0]); pts.forEach(q => P('move', q)); P('up', pts[pts.length - 1]); };
         const at = (x, y) => SS.choreIso(x, y);
@@ -2450,12 +2457,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
           dishes: m => { for (let k = 0; k < 4 && !m.end; k++) { const cx = G.W0 / 2, cy = Math.round(40 + (G.H - 70) * .48); const pts = []; m.spots.forEach(sp => { const sx = cx + Math.cos(sp.a) * sp.r, sy = cy + Math.sin(sp.a) * sp.r * .55; for (let n = 0; n < 12; n++) pts.push([sx + (n % 2 ? 6 : -6), sy]); }); drag(pts); P('down', [cx, cy]); P('up', [cx, cy]); } },
           laundry: m => { if (m.cat) { P('down', [70, G.H - 62]); P('up', [70, G.H - 62]); } for (let k = 0; k < 15 && !m.end; k++) drag([[60, 140], [100, 140], [150, 140]]); }
         };
-        // the chores in pictures (Dev prompt Dec 10, chores): all pictures with art on, all code with ?art=code, never a mix
-        const codeArt = /[?&]art=code/.test(location.search);
-        if (!codeArt && !SS.choreArtOn()) out.push(sz + ' the chores are not in pictures: ' + SS.choreArtMissing().slice(0, 4).join('; '));
-        if (codeArt && SS.choreArtOn()) out.push(sz + ' ?art=code still draws the chores in pictures');
         for (const ch of SS.CHORES) {
-          const k0 = SS.choreCodeDraws();
           SS.openChore(G, ch.id); await frame(); const m = G.menu;
           if (!G.hits.some(q => /choreDone/.test(q.fn.toString()))) out.push(sz + ' ' + ch.id + ': no Done button');
           G.hits.forEach(q => { if (!q.block && (q.x < -1 || q.x + q.w > G.W0 + 1 || q.y + q.h > G.H + 1)) out.push(sz + ' ' + ch.id + ': a button off screen'); });
@@ -2463,10 +2465,9 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
           if (ch.id === 'weed') { const st = m.weeds.find(q => q.tugs > 1), q0 = at(st.x, st.y); drag([q0, [q0[0], q0[1] - 40]]); if (st.out) out.push('the stubborn weed comes out in one tug'); }
           const c0 = G.save.coins;
           SOLVE[ch.id](m); await frame();
+          if (SS.choreCodeDrawn !== code0) out.push(sz + ' ' + ch.id + ': ' + (SS.choreCodeDrawn - code0) + ' chore pieces drawn in code while the pictures are on');
           if (!m.end) { out.push(sz + ' ' + ch.id + ': does not finish when the job is done (' + Math.round(m.pct * 100) + '%)'); SS.choreDone(G); }
           else if (m.end.r !== 3) out.push(sz + ' ' + ch.id + ': a full job rates ' + m.end.r + ' sparkles');
-          if (!codeArt && SS.choreArtOn() && SS.choreCodeDraws() !== k0) out.push(sz + ' ' + ch.id + ': a chore piece drew in code with the chores in pictures');
-          if (codeArt && ch.id !== 'water' && SS.choreCodeDraws() === k0) out.push(sz + ' ' + ch.id + ': with ?art=code its pieces are not drawn in code');   // the can shows only while it's held
           if (sz === '375x667' && G.save.coins - c0 !== 40) out.push(ch.id + ': a tidy job pays ' + (G.save.coins - c0) + ' coins, not 40');
           await frame();
           if (!G.hits.some(q => /choreAgain/.test(q.fn.toString())) || !G.hits.some(q => /choreBack/.test(q.fn.toString()))) out.push(ch.id + ': no Play again or Back home');
@@ -2501,12 +2502,183 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
           SS.openChore(G, 'shovel'); await frame(); const s0 = G.save.coins; SOLVE.shovel(G.menu); if (!G.menu.end || G.menu.end.life || G.save.coins !== s0) out.push('a Sandbox chore pays coins'); SS.choreBack(G); }
         G.menu = null; G.changed(true);
         return out;
-      }, w + 'x' + h);
+      }, [w + 'x' + h, ART_CODE]);
       bad.push(...r);
       if (w === 375) { await page.evaluate(() => { SS.openChore(SSG, 'mow'); }); await page.waitForTimeout(150); await page.screenshot({ path: 'dist/screen-chore-375x667.png' }); }
       bad.push(...errors); await ctx.close();
     }
-    report('chores (spec 005 D): all eight played to the end with one thumb at 375 and 320, in pictures (code with ?art=code, never a mix), 3 sparkles and 40 coins once a day, Done early, Ralph leaves, the stubborn weed, Louie in the basket, Water waters the yard, the sparkle and Not now, seasons, Sandbox Chores', bad);
+    report('chores (spec 005 D): ' + (ART_CODE ? 'in code with ?art=code' : 'in pictures, none drawn in code') + ', all eight played to the end with one thumb at 375 and 320, 3 sparkles and 40 coins once a day, Done early, Ralph leaves, the stubborn weed, Louie in the basket, Water waters the yard, the sparkle and Not now, seasons, Sandbox Chores', bad);
+  }
+
+  // ---------- 6u2. no code flash when cooking or a chore opens (Dec 10 Dev prompt, Job 2) ----------
+  // the way the game runs on the phone: pictures decode the first time they're drawn (no SS_ART_EAGER). From a fresh load,
+  // three recipes (the card and every step) and all eight chores never draw a frame in code while their pictures are on
+  if (!ART_CODE) {
+    const bad = [];
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-07-13&clock=09:40', lazy: true });
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], A = StudioArt, frame = () => new Promise(r => requestAnimationFrame(() => r()));
+      if (A.eager) out.push('the pass is not lazy (SS_ART_EAGER is set)');
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null;
+      const code0 = SS.choreCodeDrawn; let codeFrames = 0, frames = 0;
+      const watch = async (n, what) => { for (let i = 0; i < n; i++) { await frame(); frames++; if (G.menu && G.menu.kind === 'cook' && !SS.cookArtOn()) { codeFrames++; out.push(what + ': a frame of cooking in code'); return; } } };
+      for (const d of [0, 3, 7]) {
+        SS.openCooking(G, d); await watch(8, 'recipe ' + d);
+        SS.cookStart(G); const m = G.menu;
+        for (let k = 0; k < SS.DISHES[d].steps.length; k++) { m.step = k; m.game = SS.DISHES[d].steps[k][1]; m.done = false; await watch(4, 'recipe ' + d + ' step ' + (k + 1)); }
+        G.menu = null;
+      }
+      for (const ch of SS.CHORES) { SS.openChore(G, ch.id); for (let i = 0; i < 8; i++) { await frame(); frames++; } if (!SS.choreArtOn()) out.push(ch.id + ': the chores are not in pictures while loading lazily'); SS.choreBack(G); G.menu = null; }
+      if (SS.choreCodeDrawn !== code0) out.push((SS.choreCodeDrawn - code0) + ' chore pieces drawn in code while their pictures decoded');
+      return out.concat(frames < 100 ? ['only ' + frames + ' frames watched'] : []);
+    });
+    bad.push(...r, ...errors); await ctx.close();
+    report('no code flash (Dec 10 Job 2): lazy decoding, three recipes and every step, all eight chores, never a frame in code', bad);
+  }
+
+  // ---------- 6u3. the first 20 minutes (Dec 11 Dev prompt, first-20-minutes) ----------
+  // Job 1: the visitor knock, Style and the Creator the way the phone runs them (no SS_ART_EAGER): no page error, ever
+  if (!ART_CODE) {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-07-13&clock=10:00', lazy: true });
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => r()));
+      if (StudioArt.eager) out.push('the pass is not lazy (SS_ART_EAGER is set)');
+      G.confirm = null; G.openMode('life'); G.menu = null; G.pop = null;
+      for (const who of Object.keys(SS.VISITORS).filter(k => !SS.VISITORS[k].group).slice(0, 8)) { SS.forceKnock(G, who); for (let i = 0; i < 6; i++) await frame(); G.knock = null; }
+      SS.openStyle(G, 'sarah'); for (let i = 0; i < 10; i++) await frame(); SS.spinStyle(G, 1); for (let i = 0; i < 6; i++) await frame(); SS.closeStyle(G);
+      SS.openCreator(G); for (let i = 0; i < 10; i++) await frame(); G.menu = null; await frame();
+      return out;
+    });
+    report('the first 20 minutes, Job 1: the knock, Style and the Creator with pictures decoding lazily, no page error', r.concat(errors)); await ctx.close();
+  }
+  // Job 2: a new Life save on Christmas morning, from the opening view: the note gift shows (no wall or tall piece in front)
+  // and one tap on it opens its menu
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-12-25&clock=09:30', w: 430, h: 739 });
+    const bad = [];
+    const pt = await page.evaluate(async () => {
+      const G = SSG, frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 20))));
+      G.confirm = null; G.openMode('life'); G.knock = null; G.pop = null; G.toastT = null; G.toastQ.length = 0; await frame(); await frame();
+      const g = G.W.pieces.find(p => p.id === 'christmas-gift' && p.note); if (!g) return { err: 'no note gift on Christmas morning' };
+      if (G.floor !== G.W.floorOf(g)) return { err: 'the home does not open on the floor with the gifts' };
+      const spots = SS.giftSpots(G, G.W.pieces.find(p => p.id === 'christmas-tree'));
+      if (!spots.some(q => q.x === g.x && q.y === g.y && q.f === G.W.floorOf(g))) return { err: 'the note gift stands where a wall or a tall piece covers it' };
+      const v = SS.vp(g.x + .5, g.y + .5, G.W.floorOf(g) * SS.FH), c0 = G.toScreen(v[0], v[1]);
+      for (let r = 0; r <= 16; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+        const x = Math.round(c0[0] + dx), y = Math.round(c0[1] + dy - 6); if (x < 2 || x > 214 || y < 24 || y > G.viewBottom - 2) continue;
+        const q = G.cam.toWorld(x, y), pk = SS.pick(G.lastHits || [], q[0] - SS.OFF[0], q[1] - SS.OFF[1], { near: 5 / G.cam.zoom });
+        if (pk && pk.piece === g && !SS.uiHit({ x, y })) return { x, y };
+      }
+      return { err: 'no spot on the screen picks the note gift' };
+    });
+    if (pt.err) bad.push(pt.err);
+    else {
+      await tapAt(page, pt.x, pt.y); await page.waitForTimeout(150);
+      const ok = await page.evaluate(() => { const b = SSG.bubble; return !!(b && b.target && b.target.piece && b.target.piece.id === 'christmas-gift' && b.target.piece.note); });
+      if (!ok) bad.push('one tap on the note gift does not open its menu');
+    }
+    report('the first 20 minutes, Job 2: Dec 25 9:30 on a new Life save, the note gift in sight and one tap opens its menu', bad.concat(errors)); await ctx.close();
+  }
+  // Job 6: after each of the four turns on each floor, the home's floor box is inside the view: under the top bar, above the
+  // tray and clear of the right rail
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-07-13&clock=15:00' });
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], W0 = () => G.W, frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 20))));
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; await frame();
+      const W = W0(), rail = () => { const hs = G.hits.filter(h => h.x >= 200 && h.w === 30); return hs.length ? [Math.min(...hs.map(h => h.y)), Math.max(...hs.map(h => h.y + h.h))] : [0, 0]; };
+      for (let f = 0; f < W.floors; f++) {
+        G.setFloor(f); await frame();
+        for (let t = 0; t < 4; t++) {
+          G.turnHome(); await frame(); await frame();
+          const Z = f * SS.FH, bot = G.H - SS.TRAY_H[G.trayState()], rl = rail();
+          [[W.ax, W.ay], [W.ax + W.home.w, W.ay], [W.ax, W.ay + W.home.d], [W.ax + W.home.w, W.ay + W.home.d]].forEach(q => {
+            const v = SS.vp(q[0], q[1], Z), sc = G.toScreen(v[0], v[1]), x = Math.round(sc[0]), y = Math.round(sc[1]);
+            if (x < 0 || x > 240 || y < 22 || y > bot || (x > 216 && y > rl[0] && y < rl[1])) out.push(`floor ${f + 1}, turn ${t + 1}: a floor corner at ${x}, ${y} is outside the view`);
+          });
+        }
+      }
+      return out;
+    });
+    report('the first 20 minutes, Job 6: four turns on every floor, the home inside the view each time', r.concat(errors)); await ctx.close();
+  }
+  // Job 7: at 320 x 480 every visitor's story and pool line wraps inside the dialog box, 4 lines a page
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), w: 320, h: 480 });
+    const r = await page.evaluate(() => {
+      const out = [], H = SSG.H; SS.use(SSG.c); let longest = '';
+      Object.keys(SS.VISITORS).forEach(k => { const V = SS.VISITORS[k]; const all = (V.pool || []).concat(...(V.story || []).map(s => (s.lines || []).concat(s.ask || []))); all.forEach(l => { const t = typeof l === 'string' ? l : (l.text || l[1] || ''); if (String(t).length > longest.length) longest = String(t); }); });
+      const w = SS.wrapChat([longest]); w.forEach(l => { if (SS.vtw(l, 13) > 210) out.push('a story line runs past the box: ' + l); });
+      const bh = 16 + SS.VISIT_PAGE * SS.lh(13); if (H - bh - 4 < 22) out.push('the dialog box does not fit under the top bar');
+      return out;
+    });
+    report('the first 20 minutes, Job 7: at 320 x 480 the longest story line wraps inside the dialog box', r.concat(errors)); await ctx.close();
+  }
+  // dates Job 1: an unopened note gift never goes with the day's dressing. Dec 25 without opening a gift, then Dec 26, Dec 31
+  // and Jan 10: the note gift is there each time (the plain ones go after Jan 6), and opening it files the note. A save made
+  // the old way (the gifts gone, the flag set, the note not in the book) gets the note gift back
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-12-25&clock=09:30' });
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], note = () => G.W.pieces.find(p => p.id === 'christmas-gift' && p.note), plain = () => G.W.pieces.filter(p => p.id === 'christmas-gift' && !p.note).length;
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null;
+      if (!note()) out.push('no note gift on Dec 25');
+      for (const [y, mo, d, plainLeft] of [[2026, 11, 26, 2], [2026, 11, 31, 2], [2027, 0, 10, 0]]) {
+        SS.setDate(y, mo, d); SS.setClock(10, 0); G.openMode('life'); G.menu = null; SS.treeNoteWaits(G);
+        const when = `${mo + 1}/${d}`;
+        if (!note()) out.push(`the note gift is gone on ${when}`);
+        if (G.W.pieces.filter(p => p.note).length > 1) out.push(`two note gifts on ${when}`);
+        if (plain() !== plainLeft) out.push(`${plain()} plain gifts on ${when}, not ${plainLeft}`);
+      }
+      const g = note(); if (g) { SS.openGift(G, g); if (!G.menu || G.menu.kind !== 'note') out.push('the note gift does not show the note on Jan 10'); else SS.closeNote(G); }
+      if (!SS.book().notes.tree) out.push('opening it on Jan 10 does not file the note');
+      // the old way: the gifts removed, the flag set, the note not in the book
+      delete SS.book().notes.tree; G.W.pieces.filter(p => p.id === 'christmas-gift').forEach(p => G.W.remove(p)); G.save.treeNoteSet = true;
+      SS.setDate(2027, 0, 11); G.openMode('life'); G.menu = null; SS.treeNoteWaits(G);
+      if (!note()) out.push('a save whose note gift went the old way does not get it back');
+      return out;
+    });
+    report('dates Job 1: the note gift waits from Dec 25 through Dec 26, Dec 31 and Jan 10, files the note, and comes back to an old save', r.concat(errors)); await ctx.close();
+  }
+  // the walk-through, run the way the phone runs (no SS_ART_EAGER): a new save, the title cursor on LIFE, Life at Dec 25 9:30,
+  // the toasts one at a time, floor 1, tap the note gift, put it in the book, let the friend in, take the gig (tray up),
+  // hand it in, and never a page error
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-12-25&clock=09:30', lazy: true, w: 430, h: 739 });
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 20))));
+      if (SS.titleStart() !== 'life') out.push('the title cursor is not on LIFE for a new save');
+      G.confirm = null; G.openMode('life'); G.knock = null; G.pop = null; for (let i = 0; i < 4; i++) await frame();
+      if (G.toastT && G.toastQ.some(q => q.text === G.toastT.text)) out.push('the same toast is waiting behind itself');
+      const seen = []; for (let i = 0; i < 6 && (G.toastT || G.toastQ.length); i++) { if (G.toastT) seen.push(G.toastT.text); G.toastT = null; await frame(); }
+      if (new Set(seen).size !== seen.length) out.push('a toast showed twice: ' + seen.join(' / '));
+      if (G.floor !== 0) out.push('it opens on floor ' + (G.floor + 1) + ', not floor 1');
+      const g = G.W.pieces.find(p => p.id === 'christmas-gift' && p.note);
+      if (!g) out.push('no note gift'); else {
+        G.openBubble({ piece: g }, [120, 200]); await frame();
+        const i = G.bubble ? G.bubble.actions.findIndex(a => a.fx === 'open') : -1;
+        if (i < 0) out.push('the note gift\'s menu has no OPEN'); else { G.bubble = null; SS.openGift(G, g); await frame(); }   // what OPEN does once she's walked there (agents.js)
+        if (!G.menu || G.menu.kind !== 'note') out.push('the note gift does not show the note'); else { SS.closeNote(G); await frame(); }
+        if (!SS.book().notes.tree) out.push('the note is not in the book');
+      }
+      G.toastT = null; G.toastQ.length = 0;
+      SS.forceKnock(G, 'rp-friend'); await frame(); SS.letIn(G); await frame();
+      if (!G.menu || G.menu.kind !== 'visit') out.push('the friend does not come in');
+      for (let i = 0; i < 40 && G.menu && G.menu.kind === 'visit' && !G.menu.asking; i++) { SS.visitNext(G); await frame(); }
+      if (G.menu && G.menu.kind === 'visit') { SS.visitPick(G, 0); await frame(); }
+      if (G.menu && G.menu.offers) { SS.acceptGig(G, G.menu.offers[G.menu.cur]); await frame(); }
+      if (G.styleGig) { SS.handInOutfit(G); }
+      else if (!G.gig) out.push('no gig after the friend\'s visit');
+      else {
+        if (!G.tray.open) out.push('the gig opens with the tray down');
+        for (let i = 0; i < 4; i++) await frame();
+        SS.handIn(G); await frame(); if (!G.menu || G.menu.kind !== 'gigdone') out.push('the gig does not hand in'); else { SS.gigDone(G); await frame(); }
+        if (G.gig) out.push('the gig is still open after handing it in');
+      }
+      for (let i = 0; i < 6; i++) await frame();
+      return out;
+    });
+    report('the first 20 minutes walk-through, decoding lazily: title, Christmas morning, the note into the book, the friend, the gig handed in', r.concat(errors)); await ctx.close();
   }
 
   // ---------- 6v. Keegan's notes hidden around the home (spec 007, part C) ----------
@@ -4303,8 +4475,9 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         if (!only('drawGigBanner').length) out.push('no gig banner' + tag);
         overlaps(only('drawGigBanner'), ' on the gig banner' + tag);
         G.gig = null; fresh('life'); if (G.trayState() !== 'closed') G.toggleTray(); said = []; await frame();
-        const tab = only('drawTray').find(q => q.t === 'BUILD'), walk = only('drawTray').find(q => q.t === 'TAP TO WALK');
-        if (!tab || !walk) out.push('no Build tab or TAP TO WALK on the tray' + tag); else if (walk.l < 6 + 2 * 52 + 48) out.push('TAP TO WALK runs into the Build tab' + tag);
+        // Life's closed tray: + CATALOG in place of TAP TO WALK (first-20-minutes Job 5)
+        const tab = only('drawTray').find(q => q.t === 'BUILD'), walk = only('drawTray').find(q => q.t.trim() === '+ CATALOG');
+        if (!tab || !walk) out.push('no Build tab or + CATALOG on the tray' + tag); else if (walk.l < 6 + 2 * 52 + 48) out.push('+ CATALOG runs into the Build tab' + tag);
         G.menu = null; G.screen = 'title'; SS.openChallenges(G); said = []; await frame();
         const cw = (240 - 24) / 2;
         if (!only('drawBoard').length) out.push('no challenge board' + tag);
@@ -4370,10 +4543,15 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       need('the search button', q => q.tip === 'search', 24, 14);
       need('the page arrow ‹', q => q.fn && /T\.page--/.test(q.fn.toString()), 24, 14);
       need('the page arrow ›', q => q.fn && /T\.page\+\+/.test(q.fn.toString()), 24, 14);
-      // a tap 5 px under the menu button's drawing still opens the menu
+      // a tap 5 px into the room beside the menu button's drawing still opens the menu (it sits at the top of the rail's bottom
+      // group since first-20-minutes Job 8, with Group and Yard under it)
       G.toggleTray(); await frame();
-      const mb = G.hits.find(q => q.tip === 'menu'), hit5 = mb && SS.uiHit({ x: 236 - 22, y: mb.y + 2 + 16 + 5 });
+      const mb = G.hits.find(q => q.tip === 'menu'), hit5 = mb && SS.uiHit({ x: G.menuBtn.x - 5, y: G.menuBtn.y + 8 });
       if (!mb || !hit5 || hit5.tip !== 'menu') out.push('a tap just off the menu button does not find it');
+      // first-20-minutes Job 8: the menu button in one place, tray open or closed, in Life and Sandbox
+      { const ys = []; reset('life'); await frame(); ys.push(['life', G.menuBtn.y]); G.toggleTray(); await frame(); ys.push(['life, tray open', G.menuBtn.y]); G.toggleTray();
+        reset('sandbox'); await frame(); ys.push(['sandbox', G.menuBtn.y]); if (!G.tray.open) G.toggleTray(); await frame(); ys.push(['sandbox, tray open', G.menuBtn.y]);
+        if (ys.some(q => q[1] !== ys[0][1])) out.push('the menu button moves: ' + ys.map(q => q[0] + ' ' + q[1]).join(', ')); }
       // Job 6: centered at 1x
       const mid = () => { const top = 22, bot = G.H - SS.TRAY_H[G.trayState()], W = G.W, q = SS.vp(W.ax + W.home.w / 2, W.ay + W.home.d / 2, G.floor * SS.FH + 18), sc = G.toScreen(q[0], q[1]); return sc[1] - (top + bot) / 2; };
       reset('life'); G.save.cam = { x: 9999, y: -9999, z: 1, f: 2, w: 'cut' }; G.openMode('life'); SS.setClock(15, 0); await frame();

@@ -17,7 +17,7 @@
   function zoomArt() { var z = G.cam.zoom; return SS.ZOOMART_ON && !G.zoomTo && !(G.pinchAt && performance.now() - G.pinchAt < 250) && !G.camera && (z === 2 || z === 3) ? z : 0; }
   var G = SS.G = { c: c, W0: W0, H: 320, screen: 'title', hits: [], t: 0, mode: null, save: null, W: null, floor: 0, walls: 'cut',
     cam: StudioIso.camera({ zoom: 1 }), tray: { open: true, tab: 'seating', page: 0, cur: 0 }, sel: null, paint: null, hold: null, menu: null, confirm: null,
-    toastT: null, bubble: null, undo: [], focus: null, build: { on: false, tool: 'room', paper: 'cream', drag: null, wall: null }, away: null, titleCur: 0, look: SS.look(new Date(), 'sandbox'), viewBottom: 200, agents: [] };
+    toastT: null, bubble: null, undo: [], focus: null, build: { on: false, tool: 'room', paper: 'cream', drag: null, wall: null }, away: null, titleCur: null, look: SS.look(new Date(), 'sandbox'), viewBottom: 200, agents: [] };
   window.SSG = G;   // for the checks
 
   // ---------- sizing: 240 px wide and as tall as the screen allows, crisp pixels ----------
@@ -108,7 +108,28 @@
   if (window.ResizeObserver) new ResizeObserver(function () { var r = screenEl.getBoundingClientRect(), k = Math.round(r.width) + 'x' + Math.round(r.height); if (k !== lastBox) { lastBox = k; fit(); } }).observe(screenEl);
 
   // ---------- toasts and helpers ----------
-  G.toast = function (text, ms, line) { G.toastT = { text: text, line: line || '', until: performance.now() + (ms || 1600) }; };
+  // toasts take turns (first-20-minutes Job 4): one that comes while another shows waits in a short line, unless the one
+  // showing is a plain note that has had a second and a half (then the new one replaces it, so a tap's answer is never late).
+  // opts.top: a holiday toast that tells her to do something; it sits in the clear band under the top bar, stays at least
+  // 6 seconds, and a tap closes it
+  G.toastQ = [];
+  G.toast = function (text, ms, line, opts) {
+    var now = performance.now(), T = { text: text, line: line || '', ms: ms || 1600, top: !!(opts && opts.top), t0: now };
+    T.until = now + T.ms;
+    var cur = G.toastT;
+    if (opts && opts.now) {   // an answer to what she just did: shown at once, never queued (first-20-minutes Job 8)
+      if (cur && now < cur.until && cur.top) G.toastNow = T; else G.toastT = T;
+      return;
+    }
+    if (cur && now < cur.until && (cur.top || now - cur.t0 < 1500)) {
+      if (cur.text === text || G.toastQ.some(function (q) { return q.text === text; })) return;
+      if (G.toastQ.length >= 3) G.toastQ.shift();
+      G.toastQ.push(T); return;
+    }
+    G.toastT = T;
+  };
+  // the next waiting toast, when the one showing is done or was closed
+  function nextToast(now) { var T = G.toastQ.shift(); if (T) { T.t0 = now; T.until = now + T.ms; G.toastT = T; } }
   G.hasProps = function (d) { // does the Props switch change anything? (drawn both ways once, then remembered)
     if (d._props === undefined) {
       var a = SS.pieceSprite({ uid: 'pa', id: d.id, r: 0, sw: 0, props: true }, null, 0, { rot: 0 }).cv.toDataURL();
@@ -120,6 +141,8 @@
 
   // ---------- modes and saves ----------
   function openMode(mode) {
+    // toasts left from before belong to the last visit: the home opens with none waiting, so what opening it says comes first
+    G.toastT = null; G.toastNow = null; G.toastQ.length = 0;
     var s = SS.modeSave(mode) || SS.newSave(mode);
     // the Philly home is where everyone lives; if she left off on another lot, it opens there after (build.js)
     var cur = s.home || 'philly'; s.home = 'philly'; s.homes = s.homes || {};
@@ -142,6 +165,12 @@
     if (cur !== 'philly' && s.homes[cur]) SS.goHome(G, cur);
     G.styleGig = null; SS.scheduleKnock(G);   // a visitor may knock after a few minutes (spec 008, part A)
     SS.askParty(G);   // on a holiday day, the Party card (spec 009, part C; party.js)
+    // Christmas morning, with the gifts still unopened: it opens on the tree's floor, centred on the tree (first-20-minutes Job 4)
+    var tr = mode === 'life' && SS.isChristmasMorning && SS.isChristmasMorning(G);
+    if (tr) { var tf = G.W.floorOf(tr), tft = G.W.foot(tr); G.cam.zoom = 1; G.centerOn(tf, (tft[0] + tft[2]) / 2, (tft[1] + tft[3]) / 2); }
+    // Sandbox on Dec 25 to Jan 6 while Keegan's note is still under the tree in Life: one toast, once (first-20-minutes Job 3)
+    var dn = SS.now(), xmas = (dn.getMonth() === 11 && dn.getDate() >= 25) || (dn.getMonth() === 0 && dn.getDate() <= 6);
+    if (mode === 'sandbox' && xmas && !SS.book().notes.tree && !localStorage.getItem('ss.giftHint')) { localStorage.setItem('ss.giftHint', '1'); G.toast('MERRY CHRISTMAS', 6500, 'Your Christmas gifts are waiting in Life.', { top: true }); }
   }
   G.changed = function (save, keepSel) {
     G.version = (G.version || 0) + 1;
@@ -219,17 +248,24 @@
   }
   function clampCam() { var W = G.W, l = I.p(0, W.lot)[0] + SS.OFF[0] + 40, r = I.p(W.lot, 0)[0] + SS.OFF[0] - 40, t = I.p(0, 0, (G.floor + 1) * FH + 20)[1] + SS.OFF[1], b = I.p(W.lot, W.lot)[1] + SS.OFF[1] - 30; G.cam.clamp(l, t, r, b); }
   G.centerCam = centerCam; G.clampCam = clampCam;
+  // the camera on a lot point (x, y) of floor f, in the middle of the space between the top bar and the tray
+  G.centerOn = function (f, x, y) { G.floor = f; var q = SS.vp(x, y, f * FH), vc = (22 + G.H - SS.TRAY_H[G.trayState()]) / 2; G.cam.x = q[0] + SS.OFF[0] - 10; G.cam.y = q[1] + SS.OFF[1] + (G.H / 2 - vc) / G.cam.zoom; clampCam(); };
   // building, there's one empty floor above to build on (spec 004, part D)
   G.setFloor = function (f) { if (G.yard || f === G.floor || f >= (G.build.on ? Math.min(3, G.W.floors + 1) : G.W.floors)) return; G.build.wall = null; G.cam.y -= (f - G.floor) * FH; G.floor = f; G.bubble = null; if (G.cam.zoom === 1 && !G.zoomTo) centerCam(false); clampCam(); };   // at 1x the new floor in the middle (Dec 10 Job 6)
   // turning the home a quarter turn clockwise (bible, Building, Turning the home): the same spot stays in the middle of the
   // screen at the same zoom, the walls nearest her follow the view, and the home remembers it (spec 001, part B)
   G.turnHome = function () {
     if (!G.W || G.screen !== 'home') return;
-    var Z = G.floor * FH, v = I.tile(G.cam.x - SS.OFF[0], G.cam.y - SS.OFF[1], Z), w = SS.vinv(v[0], v[1]);
+    // the spot in the middle of the space between the top bar and the tray (not the camera's own point, which sits off it)
+    var vc = (22 + G.H - SS.TRAY_H[G.trayState()]) / 2, mid = toWorld({ x: W0 / 2, y: vc });
+    var Z = G.floor * FH, v = I.tile(mid[0], mid[1], Z), w = SS.vinv(v[0], v[1]);
     var snap = document.createElement('canvas'); snap.width = W0; snap.height = G.H; var sx2 = snap.getContext('2d'); sx2.imageSmoothingEnabled = false; sx2.drawImage(cv, 0, 0, cv.width, cv.height, 0, 0, W0, G.H);
     SS.view.k = (SS.view.k + 1) % 4; if (G.yard) { /* the yard's own turn; the home's comes back on leaving */ } else if (G.away) SS.homeRec(G.save, G.save.home, true).view = SS.view.k; else G.save.view = SS.view.k;
-    var v2 = SS.vxy(w[0], w[1]), q = I.p(v2[0], v2[1], Z);
-    G.cam.x = q[0] + SS.OFF[0]; G.cam.y = q[1] + SS.OFF[1]; clampCam();
+    // at 1x the whole home is in view, so it's centred again after every turn; zoomed in, the spot that was in the middle stays
+    // there (first-20-minutes Job 6: the turn kept the camera's own point, off the middle, so the home drifted off the screen)
+    if (G.cam.zoom <= 1.001 && !G.yard && !G.zoomTo) centerCam(false);
+    else { var v2 = SS.vxy(w[0], w[1]), q = I.p(v2[0], v2[1], Z); G.cam.x = q[0] + SS.OFF[0]; G.cam.y = q[1] + SS.OFF[1]; var a2 = toWorld({ x: W0 / 2, y: vc }); G.cam.x += q[0] - a2[0]; G.cam.y += q[1] - a2[1]; }
+    clampCam();
     G.turnAnim = { t0: performance.now(), img: snap };
     G.changed(true, true);
   };
@@ -382,7 +418,10 @@
   function placeHold() {
     var H = G.hold, W = G.W;
     checkHold();
-    if (!H.ok) { G.toast(H.why === 'DOORWAY' ? 'KEEP DOORWAYS CLEAR' : H.why === 'STAIRS' ? 'KEEP THE STAIRS CLEAR' : H.why === 'OUTDOORS' ? 'IT GOES OUTSIDE' : H.why === 'NEEDS A BED' ? 'PLANT IT IN A BED OR A POT' : H.why === 'SEASON' ? 'NOT ITS SEASON OUT HERE' : 'IT DOESN\'T FIT THERE', 1100); SS.snd.fx('bump'); return false; }
+    if (!H.ok) {   // "Can't go there", at once, and the card stays in the tray (first-20-minutes Job 8)
+      var why = H.why === 'DOORWAY' ? 'Keep doorways clear.' : H.why === 'STAIRS' ? 'Keep the stairs clear.' : H.why === 'OUTDOORS' ? 'It goes outside.' : H.why === 'NEEDS A BED' ? 'Plant it in a bed or a pot.' : H.why === 'SEASON' ? 'Not its season out here.' : 'It doesn\'t fit there.';
+      G.toast('CAN\'T GO THERE', 1600, why, { now: true }); SS.snd.fx('bump'); return false;
+    }
     if (H.from === 'new') G.snapshot(); else { G.undo.push(JSON.stringify({ pieces: W.pieces.concat([H.orig]).concat(H.stack), stored: G.save.stored })); G.redo = []; }
     var p = H.inst, cd = candOf(H);
     delete p.x; delete p.y; delete p.wall; delete p.host; delete p.spot;
@@ -483,7 +522,7 @@
     else if (r === 'chores') SS.openChoreList(G);   // Sandbox: every chore, for fun (spec 005, part D)   // Sandbox: a party any time, any holiday's decorations (spec 009, part C)
     else if (r === 'homes') G.menu = { kind: 'homes', cur: Math.max(0, SS.homeList(G).map(function (h) { return h.id; }).indexOf(G.save.home)), lotCur: 0 };
     else if (r === 'backup') backup();
-    else if (r === 'title') { G.changed(true); G.menu = null; G.screen = 'title'; G.titleCur = 0; }
+    else if (r === 'title') { G.changed(true); G.menu = null; G.screen = 'title'; G.titleCur = null; }
     else if (r === 'book') SS.openBook(G);
     else if (r === 'guide') SS.openGuide(G);   // the Guide (spec 011; guide.js)
     else if (r === 'fav') SS.openFavorites(G);
@@ -870,16 +909,21 @@
   function titleRows() {
     var rows = [];
     var last = SS.lastMode(); if (last) rows.push({ k: 'continue', label: 'CONTINUE', right: last === 'life' ? 'LIFE · ' + SS.weekday(new Date()) : 'SANDBOX' });
-    rows.push({ k: 'sandbox', label: 'SANDBOX' }, { k: 'life', label: 'LIFE' }, { k: 'challenges', label: 'CHALLENGES' });
+    // a short grey line under each mode (first-20-minutes Job 3; Designer drafts Keegan can change)
+    rows.push({ k: 'sandbox', label: 'SANDBOX', sub: 'Design anything. Everything\'s free.' }, { k: 'life', label: 'LIFE', sub: 'Your days together, on the real clock.' }, { k: 'challenges', label: 'CHALLENGES', sub: 'Design jobs for a small reward.' });
     return rows;
   }
+  // where the title's cursor starts: on the very first open (no save yet) on LIFE, where Christmas morning happens; after
+  // that on Continue (first-20-minutes Job 3)
+  function titleStart(rows) { if (SS.lastMode()) return 0; for (var i = 0; i < rows.length; i++) if (rows[i].k === 'life') return i; return 0; }
+  SS.titleStart = function () { var rows = titleRows(); return rows[titleStart(rows)].k; };   // for the checks: the row the cursor starts on
   function titlePick(r) {
     if (r.k === 'continue') openMode(SS.lastMode());
     else if (r.k === 'challenges') SS.openChallenges(G);   // spec 010 (challenges.js)
     else openMode(r.k);
   }
   function titlePress(k) {
-    var rows = titleRows();
+    var rows = titleRows(); if (G.titleCur === null) G.titleCur = titleStart(rows);
     if (G.reminder) { if (k === 'left' || k === 'right') G.reminder.cur = 1 - G.reminder.cur; if (k === 'a') reminderPick(G.reminder.cur); if (k === 'b') reminderPick(1); return; }
     if (k === 'up') G.titleCur = (G.titleCur + rows.length) % (rows.length + 1);
     if (k === 'down') G.titleCur = (G.titleCur + 1) % (rows.length + 1);
@@ -906,16 +950,22 @@
       return;
     }
     // the menu card: Continue (when there's a save), Sandbox, Life, Challenges and the small Import a save link
-    var rows = titleRows(), mw = 150, mx = (W - mw) / 2, rh = 15, my = H - 8 - rows.length * rh - 20;
-    A.R(mx, my, mw, rows.length * rh + 20, 'rgba(255,246,234,.96)'); A.R(mx, my + rows.length * rh + 19, mw, 1, A.P.trayEdge); c.strokeStyle = A.P.rose; c.strokeRect(mx + .5, my + .5, mw - 1, rows.length * rh + 19);
+    var rows = titleRows(); if (G.titleCur === null) G.titleCur = titleStart(rows);
+    // each mode's line shows under it; on a short screen (320 x 480) only the line of the row under the cursor
+    var all = H >= 360, subOn = function (r, i) { return r.sub && (all || i === G.titleCur); };
+    var mw = 196, mx = (W - mw) / 2, rh = 15, sh = 10, rowY = [], tot = 0;
+    rows.forEach(function (r, i) { rowY.push(tot); tot += rh + (subOn(r, i) ? sh : 0); });
+    var my = H - 8 - tot - 20;
+    A.R(mx, my, mw, tot + 20, 'rgba(255,246,234,.96)'); A.R(mx, my + tot + 19, mw, 1, A.P.trayEdge); c.strokeStyle = A.P.rose; c.strokeRect(mx + .5, my + .5, mw - 1, tot + 19);
     rows.forEach(function (r, i) {
-      var y = my + 4 + i * rh, on = i === G.titleCur && !G.reminder;
+      var y = my + 4 + rowY[i], on = i === G.titleCur && !G.reminder, ex = subOn(r, i) ? sh : 0;
+      if (ex) SS.vt(r.sub, mx + 20, y + rh - 3, A.P.soft, 10);
       if (on) { A.R(mx + 4, y, mw - 8, rh - 2, A.P.rose); A.R(mx + 4, y + rh - 3, mw - 8, 1, A.P.roseSh); A.heart(mx + 9, y + 4, '#fff'); }
       A.txt(r.label, mx + 20, y + 4, on ? '#fff' : A.P.ink, 7);
       if (r.right) A.txt(r.right, mx + mw - 9, y + 5, on ? '#ffe0e8' : A.P.soft, 5, 'right');
-      SS.hit(G, mx + 4, y - 1, mw - 8, rh, function () { G.titleCur = i; titlePick(r); });
+      SS.hit(G, mx + 4, y - 1, mw - 8, rh + ex, function () { G.titleCur = i; titlePick(r); });
     });
-    var iy = my + rows.length * rh + 8, on2 = G.titleCur === rows.length;
+    var iy = my + tot + 8, on2 = G.titleCur === rows.length;
     A.txt('IMPORT A SAVE', W / 2, iy, on2 ? A.P.rose : A.P.soft, 5, 'center'); A.R(W / 2 - 32, iy + 6, 64, 1, on2 ? A.P.rose : A.P.soft);
     SS.hit(G, W / 2 - 40, iy - 4, 80, 13, function () { G.titleCur = rows.length; importSave(); });
     // the small speaker in the corner: all sound off or on (spec 013, part F)
@@ -983,7 +1033,7 @@
     }
     // the hint line
     var hint = G.build.on ? '' : G.hold ? (G.hold.ok ? 'DRAG TO MOVE · TAP IT TO TURN · OK PLACES' : (G.hold.why === 'DOORWAY' ? 'KEEP DOORWAYS CLEAR' : G.hold.why === 'NEEDS A WINDOW' ? 'CURTAINS GO ON A WINDOW' : G.hold.why === 'STAIRS' ? 'KEEP THE STAIRS CLEAR' : G.hold.why === 'OUTDOORS' ? 'IT GOES OUTSIDE, IN THE YARD' : G.hold.why === 'NEEDS A BED' ? 'PLANT IT IN A BED OR A POT' : G.hold.why === 'SEASON' ? 'NOT ITS SEASON OUT HERE' : 'IT DOESN\'T FIT HERE'))
-      : G.trayState() === 'catalog' ? (G.brush ? 'TAP OR DRAG TO PAINT THE GROUND' : G.yard ? 'DRAG A PIECE INTO THE YARD' : 'DRAG A PIECE INTO THE ROOM') : G.trayState() === 'closed' && G.mode === 'life' && !G.away ? 'TAP THE FLOOR TO WALK · TAP THINGS TO DO' : G.sel ? (G.W.byUid[G.sel] && SS.DEF[G.W.byUid[G.sel].id].plant ? (G.mode === 'life' ? 'WATER IT · PICK OR CUT IT WHEN IT\'S READY' : 'TAP A STAGE TO GROW IT') : 'TAP A SWATCH · PAINT ANY PART') : '';
+      : G.trayState() === 'catalog' ? (G.brush ? 'TAP OR DRAG TO PAINT THE GROUND' : G.yard ? 'DRAG A PIECE INTO THE YARD' : 'DRAG A PIECE INTO THE ROOM') : G.trayState() === 'closed' && G.mode === 'life' && !G.away && !G.gig ? 'TAP THE FLOOR TO WALK · TAP THINGS TO DO' : G.trayState() === 'closed' && G.gig ? 'DRAG A PIECE INTO THE ROOM' : G.sel ? (G.W.byUid[G.sel] && SS.DEF[G.W.byUid[G.sel].id].plant ? (G.mode === 'life' ? 'WATER IT · PICK OR CUT IT WHEN IT\'S READY' : 'TAP A STAGE TO GROW IT') : 'TAP A SWATCH · PAINT ANY PART') : '';
     if (hint && !G.menu) { SS.txt(hint, W0 / 2, H - trayH - 12, SS.backdropInk(), 5, 'center'); SS.tipAvoid(G, 'hint', 0, H - trayH - 15, W0, 12); }
     // the charger hunt's hint: a bouncing marker over the spot, the first time (spec 006, part D)
     SS.huntMarks(G).forEach(function (hm, i) {
@@ -1002,12 +1052,12 @@
     if (G.build.on && !G.gig) SS.drawBuildLabel(G);
     if (G.knock && !G.menu) SS.drawKnock(G, W0, H, toScreen);   // a visitor at the door
     if (G.party && !G.menu) SS.drawPartyOver(G, W0, H, toScreen);   // party guests knocking and chatting (party.js)
-    SS.drawViewControls(G, W0, G.mode === 'life' && (G.act || G.queue.length) ? 40 : 24, H - trayH - 16);
+    SS.drawViewControls(G, W0, 24, H - trayH - 16);   // one place always: her action icons sit at the left (first-20-minutes Job 8)
     SS.drawTray(G, W0, H);
     SS.drawSearchCard(G, W0, H);   // the search card while she types (spec 014, part E; search.js)
     if (G.slideBack) slideBackAnim(now, H);
     if (G.bubble) SS.drawBubble2(G, W0, G.bubble);
-    if (G.meters && G.mode === 'life') SS.drawMeters(G, G.bubble ? W0 - 92 : 4, G.bubble ? G.bubbleTop + 2 : 40, G.meters);   // beside the bubble, as in cooking-v1
+    if (G.meters && G.mode === 'life') SS.drawMeters(G, G.bubble ? Math.max(G.bubbleRight || 0, W0 - 92) : 4, G.bubble ? G.bubbleTop + 2 : 40, G.meters);   // beside the bubble, as in cooking-v1
   }
   function markFit(x, y, ok) { if (ok) SS.check(x - 4, y + 2, '#8fd08c'); else SS.cross(x - 3, y + 2, '#e46f8b'); }
   function selTop(p) { var W = G.W, d = W.def(p), f = W.floorOf(p), Z = f * FH; if (p.wall) { var wp = W.wallPlace(p); return SS.vp(wp.x + (p.wall[2] === 'x' ? d.w / 2 : 0), wp.y + (p.wall[2] === 'y' ? d.w / 2 : 0), Z + wp.z + d.h); } if (p.host) { var pos = W.spotPos(W.hostOf(p), p.spot); return SS.vp(pos.x, pos.y, Z + pos.z + d.h + 6); } var ft = W.foot(p); return SS.vp((ft[0] + ft[2]) / 2, (ft[1] + ft[3]) / 2, Z + Math.min(60, d.h + 8)); }
@@ -1094,7 +1144,10 @@
         if (G.rain && !G.menu) SS.drawRain(G, c, W0, H - SS.TRAY_H[G.trayState()], now);   // the soft shower (spec 005, part B)
         if (G.menu) SS.drawMenu(G, W0, H);
       }
-      if (G.toastT) { if (now > G.toastT.until) G.toastT = null; else SS.drawToast(G, W0, H, G.toastT); }
+      if (G.toastT && now > G.toastT.until) G.toastT = null;
+      if (!G.toastT && G.toastQ.length) nextToast(now);
+      if (G.toastT) SS.drawToast(G, W0, H, G.toastT);
+      if (G.toastNow) { if (performance.now() < G.toastNow.until) SS.drawToast(G, W0, H, G.toastNow); else G.toastNow = null; }
       if (G.screen === 'home') { SS.guideTick(G, now); if (G.tip) SS.drawTip(G, W0, H, now); } else G.tip = null;   // first-time tips (guide.js)
       if (G.confirm) SS.drawConfirm(G, W0, H, G.confirm);
       SS.searchSync(G);   // the search box follows its card, and goes with it (search.js)

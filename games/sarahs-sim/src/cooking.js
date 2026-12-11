@@ -65,9 +65,9 @@
   var STEP_ART = { hold: ['cast-iron-pan'], stir: ['cast-iron-pan'], chop: ['cutting-board', 'chef-knife'], stack: ['cutting-board'] };
   SS.COOK_INGR = INGR;
   // what still keeps cooking in code: [] once every dish, ingredient and step has a picture that's switched on
-  // (listed, not decoded: a picture still decoding draws nothing for a moment, never the code drawing; Dec 10 chores prompt Job 2)
   SS.cookArtMissing = function () {
-    var A = window.StudioArt, has = function (id) { return !!(A && A.listed && A.listed(id, 'one')); }, out = [];
+    // listed and not failed, decoded or not (StudioArt.avail): asking must not decode the whole set (Dec 10 Dev prompt, Job 2)
+    var A = window.StudioArt, has = function (id) { return !!(A && (A.avail ? A.avail(id, 'one') : A.has && A.has(id, 'one'))); }, out = [];
     D.forEach(function (d) {
       if (!has('dish-' + d.id)) out.push(d.name + ': the plated dish');
       d.in.forEach(function (g) { var id = (INGR[d.id] || {})[g]; if (!id || !has(id)) out.push(d.name + ': ' + g); });
@@ -80,7 +80,6 @@
   // so his half fits beside her
   var ARTON = null, ARTV = -1;
   SS.cookArtOn = function () { var A = window.StudioArt; if (!A || !A.has) return false; if (ARTV !== A.version) { ARTV = A.version; ARTON = SS.cookArtMissing().length === 0; } return ARTON; };
-  var codeDraws = 0; SS.cookCodeDraws = function () { return codeDraws; };   // for the checks: pan, board or plated dish drawn in code
   function pic(id, x, y, s) {
     var A = window.StudioArt, cv = A.paint(id, 'one', {}); if (!cv) return null; var an = A.anchor(id, 'one'); s = s || 1;
     var X = Math.round(x - an[0] * s), Y = Math.round(y - an[1] * s);
@@ -147,7 +146,6 @@
     if (SS.cookArtOn()) {   // the picture sits on the burner, 2x; its bowl's middle is (cx, cy - 28). The bits, sizzle and steam stay code
       pic('cast-iron-pan', cx + 10, cy + 8, 2); panBits(cx, cy - 28, d, done, t, spin, .55); return;
     }
-    codeDraws++;
     c.fillStyle = 'rgba(30,20,25,.4)'; c.beginPath(); c.ellipse(cx + 2, cy + 6, 46, 14, 0, 0, 7); c.fill();
     R(cx - 82, cy - 3, 40, 6, P.iron[1]); R(cx - 82, cy - 3, 40, 2, P.iron[0]); R(cx - 86, cy - 4, 6, 8, P.iron[2]);
     c.fillStyle = P.iron[2]; c.beginPath(); c.ellipse(cx, cy, 44, 15, 0, 0, 7); c.fill();
@@ -175,7 +173,6 @@
       for (var q = 0; q < cuts; q++) c.drawImage(cv, keep + q * sw, 0, sw, h, X + (keep + q * sw) * s + (q + 1) * 3, Y, sw * s, h * s);
       c.restore(); return X + keep * s + 1;   // where the knife comes down
     }
-    codeDraws++;
     R(x, y, 110, 9, '#d9a46e'); R(x, y, 110, 2, '#eac08e'); R(x, y + 8, 110, 1, '#9c6a40');
     var col = d.bits[0], w = 60 - cuts * 6;
     R(x + 12, y - 8, w, 8, col); R(x + 12, y - 8, w, 2, 'rgba(255,255,255,.3)');
@@ -183,7 +180,6 @@
   }
   function keeganBoard(x, y, t) { // Keegan's half: chopping on his own board
     if (SS.cookArtOn()) { pic('cutting-board', x + 30, y + 8, 1); c.fillStyle = '#efe0f0'; c.beginPath(); c.ellipse(x + 20, y - 6, 8, 5, 0, Math.PI, 0); c.fill(); pic('chef-knife', x + 44, y - 4 + (t % 2 ? -3 : 0), 1); return; }
-    codeDraws++;
     R(x, y, 62, 8, '#d9a46e'); R(x, y, 62, 2, '#eac08e'); R(x, y + 7, 62, 1, '#9c6a40');
     c.fillStyle = '#efe0f0'; c.beginPath(); c.ellipse(x + 18, y, 10, 6, 0, Math.PI, 0); c.fill();
     var kb = t % 2 ? -3 : 0; R(x + 44, y - 8 + kb, 14, 2, '#d6dde2'); R(x + 44, y - 8 + kb, 14, 1, '#f2f5f7'); R(x + 56, y - 9 + kb, 8, 4, '#3b2430');
@@ -195,7 +191,6 @@
       pic('dish-' + d.id, box[0] + box[2] / 2, box[1] + box[3] - 3, k); c.restore();
       steam(box[0] + box[2] / 2, box[1] + box[3] - 3 - (k === 2 ? 60 : 30), t, 3, 14 * k); return;
     }
-    if (box) codeDraws++;
     c.fillStyle = 'rgba(30,20,25,.3)'; c.beginPath(); c.ellipse(cx + 2, cy + 5 * s, 30 * s, 10 * s, 0, 0, 7); c.fill();
     var pan = d.id === 'nachos' || d.id === 'beef' || d.id === 'sloppy-joe-skillet';
     c.fillStyle = pan ? P.iron[2] : '#d9dde2'; c.beginPath(); c.ellipse(cx, cy, 28 * s, 10 * s, 0, 0, 7); c.fill();
@@ -294,27 +289,26 @@
   };
 
   // ---------- drawing ----------
-  // decode ahead (Dec 10 chores prompt Job 2): on the recipe card its plated dish and the ones either side, plus the kitchen
-  // pieces on the counter; once a dish is picked, its ingredients and the pan, board and knife. Only those, never the whole set
-  function warm(m, d) {
-    var A = window.StudioArt; if (!A || !A.warm || !SS.cookArtOn()) return;
-    var key = m.state === 'recipe' ? 'r' + m.dish : 's' + m.dish; if (m.warmed === key) return; m.warmed = key;
-    var ids = ['cast-iron-pan', 'cutting-board', 'chef-knife'];
-    if (m.state === 'recipe') [-1, 0, 1].forEach(function (k) { ids.push('dish-' + D[(m.dish + k + D.length) % D.length].id); });
-    else { ids.push('dish-' + d.id); d.in.forEach(function (g) { var id = (INGR[d.id] || {})[g]; if (id) ids.push(id); }); }
-    A.warm(ids);
-  }
-  SS.cookWarmIds = function (G) { var m = G.menu, d = D[m.dish], A = window.StudioArt, keep = A.warm, got = []; A.warm = function (ids) { got = ids; return Promise.resolve(); }; try { m.warmed = null; warm(m, d); } finally { A.warm = keep; m.warmed = null; } return got; };   // for the checks
   SS.drawCooking = function (G, W, H) {
     c = G.c; G0 = G; var m = G.menu, t = G.t || 0, d = D[m.dish];
-    warm(m, d);
     hit(0, 0, W, H, function () {});
     c.fillStyle = '#22171f'; c.fillRect(0, 0, W, H);
     if (m.state === 'recipe') recipe(G, W, H, t, m, d);
     else if (m.state === 'step') step(G, W, H, t, m, d);
     else platedCard(G, W, H, t, m, d);
   };
+  // decode ahead of drawing (Job 2): the recipe page's dish, its neighbours' plated dishes, and the shown dish's ingredients,
+  // pan, board and knife, so the steps never open on a picture still decoding. A picture still decoding draws nothing
+  function warmDish(m) {
+    var A = window.StudioArt; if (!A || !A.warm || m.warmed === m.dish || !SS.cookArtOn()) return; m.warmed = m.dish;
+    var d = D[m.dish], ids = ['dish-' + d.id, 'dish-' + D[(m.dish + 1) % D.length].id, 'dish-' + D[(m.dish + D.length - 1) % D.length].id];
+    d.in.forEach(function (g) { var id = (INGR[d.id] || {})[g]; if (id) ids.push(id); });
+    d.steps.forEach(function (st) { (STEP_ART[st[1]] || []).forEach(function (id) { ids.push(id); }); });
+    ids.push('cutting-board', 'chef-knife'); A.warm(ids);
+  }
+  SS.cookWarm = warmDish;
   function recipe(G, W, H, t, m, d) {
+    warmDish(m);
     counterScene(W, H, t, { keegan: true, ralph: true });
     R(0, 0, W, H, 'rgba(34,23,31,.45)');
     // what goes in: up to 9 rows, a long one wrapped onto a second line (the Dec 6 dishes have more), so the card grows to fit

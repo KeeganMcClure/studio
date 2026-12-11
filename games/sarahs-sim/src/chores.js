@@ -31,42 +31,45 @@
     { id: 'laundry', title: 'FOLD LAUNDRY', word: 'FOLDED', hint: 'Fold it twice, then stack it', end: 'LAUNDRY FOLDED!', praise: 'Neat little stacks', every: 2 }
   ];
   var BYID = {}; CHORES.forEach(function (q) { BYID[q.id] = q; });
+  SS.choreInSeason = function (ch) { return !ch.seasons || ch.seasons.indexOf(SS.gardenSeason()) >= 0; };
+  function today() { return SS.now().toDateString(); }
+  SS.choreRating = function (pct) { return pct >= .98 ? 3 : pct >= .75 ? 2 : 1; };
 
-  // ---------- the chores in pictures (Dev prompt Dec 10, chores; minigames/README.md, Chores) ----------
-  // Every chore piece is a PixelLab picture, at a whole-number scale with its anchor (bottom centre) where the code drawing
-  // stood. Like cooking, they switch over whole: the pictures draw only when every piece below is listed (switched on and
-  // not failed); otherwise all eight stay code, and ?art=code keeps them code. A picture still decoding draws nothing for
-  // that moment, never the code drawing (Job 2), and a chore decodes only its own pieces when it opens. The ground, beds,
-  // rooms, snow, water drops, the grime she scrubs and the sparkles stay code. chore-basket is the chore's own laundry
-  // basket picture (minigames/laundry-basket), listed under its own name since the furniture basket has that file name.
-  var ART = SS.CHORE_ART = {
+  // ---------- pictures (spec 012: the chores switch over whole; minigames/README.md, Chores) ----------
+  // Each chore's own pieces. The set is on once every piece is listed and none failed (StudioArt.avail, no decoding needed),
+  // so the chores never mix pictures and code. Opening a chore decodes only its own pieces; a piece still decoding draws
+  // nothing for that frame, never its code drawing (Dec 10 Dev prompt, Job 2). ?art=code keeps the code chores.
+  var ART_SETS = SS.CHORE_ART = {
     mow: ['lawn-mower'], weed: ['weed', 'weed-pulled'], water: ['watering-can'],
     rake: ['garden-rake', 'leaf-orange', 'leaf-red', 'leaf-yellow', 'leaf-brown', 'leaf-pile'], shovel: ['snow-shovel', 'snow-pile'],
     dishes: ['sink', 'plate-dirty', 'plate-clean', 'plate-stack', 'sponge', 'suds'], vacuum: ['vacuum', 'dust-bunny'],
     laundry: ['chore-basket', 'shirt-flat', 'shirt-folded', 'jeans-flat', 'jeans-folded', 'towel-flat', 'towel-folded', 'sweater-flat', 'sweater-folded']
   };
-  SS.choreArtMissing = function () {
-    var A = window.StudioArt, out = [];
-    Object.keys(ART).forEach(function (k) { ART[k].forEach(function (id) { if (!(A && A.listed && A.listed(id, 'one'))) out.push(k + ': ' + id); }); });
-    return out;
-  };
-  var ARTON = null, ARTV = -1;
-  SS.choreArtOn = function () { var A = window.StudioArt; if (!A || !A.listed) return false; if (ARTV !== A.version) { ARTV = A.version; ARTON = SS.choreArtMissing().length === 0; } return ARTON; };
-  var codeDraws = 0; SS.choreCodeDraws = function () { return codeDraws; };   // for the checks: chore pieces drawn in code
-  function code() { codeDraws++; }
-  // a picture with its anchor at x, y, s times its size; o.flip mirrors it about x, o.alpha fades it. Null while it decodes
-  function pic(id, x, y, s, o) {
-    var A = window.StudioArt, cv = A.paint(id, 'one', {}); if (!cv) return null; var an = A.anchor(id, 'one'); s = s || 1; o = o || {};
-    x = Math.round(x); var X = Math.round(x - an[0] * s), Y = Math.round(y - an[1] * s);
-    c.save(); c.imageSmoothingEnabled = false; if (o.alpha !== undefined) c.globalAlpha = o.alpha;
-    if (o.flip) { c.translate(x * 2, 0); c.scale(-1, 1); }
-    c.drawImage(cv, X, Y, cv.width * s, cv.height * s); c.restore();
-    return [X, Y, cv.width * s, cv.height * s];
+  var ART_ALL = []; Object.keys(ART_SETS).forEach(function (k) { ART_ALL = ART_ALL.concat(ART_SETS[k]); });
+  SS.choreArtMissing = function () { var A = window.StudioArt; return ART_ALL.filter(function (id) { return !(A && A.avail && A.avail(id, 'one')); }); };
+  SS.choreArtOn = function () { return SS.choreArtMissing().length === 0; };
+  SS.choreCodeDrawn = 0;   // the checks: a chore piece drawn in code while the pictures are on (should stay 0)
+  var ON = false;
+  function codePiece() { if (ON) SS.choreCodeDrawn++; }
+  // a picture at a whole-number scale with its anchor (bottom centre) at x, y; flip mirrors it around the anchor. Null while
+  // it decodes (nothing drawn)
+  function pic(id, x, y, s, flip, alpha) {
+    var A = window.StudioArt, cv = A && A.paint(id, 'one', {}); if (!cv) return null; var an = A.anchor(id, 'one'); s = s || 1;
+    var X = Math.round(x - an[0] * s), Y = Math.round(y - an[1] * s), w = cv.width * s, h = cv.height * s;
+    c.save(); c.imageSmoothingEnabled = false; if (alpha !== undefined) c.globalAlpha = alpha;
+    if (flip) { c.translate(Math.round(x) * 2, 0); c.scale(-1, 1); }
+    c.drawImage(cv, X, Y, w, h); c.restore(); return [X, Y, w, h];
   }
-  SS.choreWarm = function (id) { var A = window.StudioArt; return A && A.warm && SS.choreArtOn() ? A.warm(ART[id] || []) : Promise.resolve(); };
-  SS.choreInSeason = function (ch) { return !ch.seasons || ch.seasons.indexOf(SS.gardenSeason()) >= 0; };
-  function today() { return SS.now().toDateString(); }
-  SS.choreRating = function (pct) { return pct >= .98 ? 3 : pct >= .75 ? 2 : 1; };
+  // a piece of laundry folded in half: the flat picture's bottom half where it lay, its top half flipped down over it
+  function halfFold(id, x, y, s) {
+    var A = window.StudioArt, cv = A && A.paint(id, 'one', {}); if (!cv) return null; var an = A.anchor(id, 'one');
+    var w = cv.width, h = cv.height, hh = Math.floor(h / 2), X = Math.round(x - an[0] * s), Y = Math.round(y - an[1] * s), F = Y + hh * s;
+    c.save(); c.imageSmoothingEnabled = false;
+    c.drawImage(cv, 0, hh, w, h - hh, X, F, w * s, (h - hh) * s);
+    c.translate(0, F * 2); c.scale(1, -1); c.drawImage(cv, 0, 0, w, hh, X, Y, w * s, hh * s);
+    c.restore(); return [X, F, w * s, (h - hh) * s];
+  }
+  var LEAF = ['leaf-orange', 'leaf-red', 'leaf-yellow', 'leaf-brown'], WEAR = { shirt: 'shirt', pants: 'jeans', towel: 'towel', sweater: 'sweater' };
 
   // ---------- starting one ----------
   SS.openChore = function (G, id) {
@@ -75,7 +78,7 @@
     var m = { kind: 'chore', id: id, ch: ch, t0: performance.now(), pct: 0, end: null, seed: Math.floor(Math.random() * 1000), back: G.menu && G.menu.kind === 'chores' ? G.menu : null };
     SETUP[id](m);
     G.menu = m;
-    SS.choreWarm(id);   // its own pieces only (Job 2)
+    var A = window.StudioArt; if (A && A.warm && SS.choreArtOn()) A.warm(ART_SETS[id]);   // only this chore's pieces (Job 2)
   };
   function ensure(m) { m.cells = m.cells || {}; }
   var SETUP = {
@@ -83,7 +86,7 @@
     vacuum: function (m) { m.n = 6; m.dust = []; for (var i = 0; i < 12; i++) m.dust.push({ x: .5 + hash(i, m.seed) * 5, y: .5 + hash(m.seed, i * 3) * 5, gone: false }); m.tool = [3, 3]; m.ralph = 0; },
     weed: function (m) { m.n = 6; m.weeds = []; for (var i = 0; i < 9; i++) m.weeds.push({ x: .6 + (i % 3) * 2 + hash(i, 2) * .6, y: 1.2 + Math.floor(i / 3) * 1.6 + hash(2, i) * .4, tugs: i === 4 ? 2 : 1, out: false, fly: 0 }); },
     water: function (m) { m.n = 6; var rows = SS.PLANTS.filter(function (r) { return r.kind !== 'houseplant'; }); m.plants = []; for (var i = 0; i < 6; i++) m.plants.push({ x: 1 + (i % 3) * 2, y: 1.3 + Math.floor(i / 3) * 2.6, row: rows[(i * 5 + m.seed) % rows.length], w: 0 }); },
-    rake: function (m) { m.n = 7; m.leaves = []; for (var i = 0; i < 16; i++) m.leaves.push({ x: .5 + hash(i, m.seed) * 6, y: .5 + hash(m.seed, i * 7) * 6, col: ['#e8862e', '#d2363c', '#f7c22e', '#c96f45'][i % 4], inPile: false, t: 0 }); m.pile = [4.8, 4.8]; },
+    rake: function (m) { m.n = 7; m.leaves = []; for (var i = 0; i < 16; i++) m.leaves.push({ x: .5 + hash(i, m.seed) * 6, y: .5 + hash(m.seed, i * 7) * 6, col: ['#e8862e', '#d2363c', '#f7c22e', '#c96f45'][i % 4], k: i % 4, inPile: false, t: 0 }); m.pile = [4.8, 4.8]; },
     shovel: function (m) { m.n = 7; m.path = []; for (var i = 0; i < 7; i++) m.path.push({ x: 3, y: 6 - i, snow: 1 }); for (var j = 0; j < 7; j++) m.path.push({ x: 4, y: 6 - j, snow: 1 }); },
     dishes: function (m) { m.plates = 4; m.cur = 0; m.stack = 0; m.spots = newSpots(m); m.wob = 0; },
     laundry: function (m) { m.items = ['shirt', 'pants', 'towel', 'sweater', 'shirt']; m.cur = 0; m.fold = 0; m.stack = 0; m.cat = Math.random() < .34; m.drag = null; }
@@ -104,7 +107,8 @@
   function near(a, b, r) { return Math.hypot(a[0] - b[0], a[1] - b[1]) < r; }
   var MOVE = {
     mow: function (G, m, type, p, last) {
-      var q = inv(p); m.tool = q; ensure(m); if (p.x !== last.x) m.right = p.x > last.x;   // the mower picture faces the way it's pushed
+      var q = inv(p); m.tool = q; ensure(m);
+      if (type !== 'down' && Math.abs(p.x - last.x) > .5) m.faceR = p.x > last.x;   // the picture turns to the way it's pushed
       for (var dx = -.45; dx <= .45; dx += .45) for (var dy = -.45; dy <= .45; dy += .45) { var x = Math.floor(q[0] + dx), y = Math.floor(q[1] + dy); if (x >= 0 && y >= 0 && x < m.n && y < m.n) m.cells[x + ',' + y] = 1; }
       m.pct = Object.keys(m.cells).length / (m.n * m.n);
       if (!m.started) { m.started = performance.now(); }
@@ -238,12 +242,14 @@
   }
   var curN = 7; function m0n() { return curN; }
   function mower(px, py, t) {
+    codePiece();
     var j = t % 2; c.fillStyle = 'rgba(40,60,30,.3)'; c.beginPath(); c.ellipse(px, py + 4, 16, 5, 0, 0, 7); c.fill();
     R(px - 13, py - 10 + j, 26, 12, '#3b2430'); R(px - 12, py - 9 + j, 24, 10, '#e46f6a'); R(px - 12, py - 9 + j, 24, 3, '#f39089'); R(px - 4, py - 13 + j, 8, 4, '#55313f'); R(px - 3, py - 12 + j, 6, 2, '#8e8a90');
     [[-11, 1], [7, 1]].forEach(function (w) { R(px + w[0], py + w[1], 6, 6, '#2b2226'); R(px + w[0] + 2, py + w[1] + 2, 2, 2, '#8e8a90'); });
     R(px + 9, py - 30, 2, 22, '#55313f'); R(px + 3, py - 32, 14, 3, '#3b2430'); R(px + 4, py - 31, 12, 1, '#6b4250');
   }
   function vacuum(px, py, t) {
+    codePiece();
     var j = t % 2; c.fillStyle = 'rgba(90,45,40,.3)'; c.beginPath(); c.ellipse(px, py + 2, 16, 5, 0, 0, 7); c.fill();
     R(px - 14, py - 4 + j, 28, 6, '#3b2430'); R(px - 13, py - 3 + j, 26, 4, '#5d8580');
     R(px - 2, py - 30, 3, 28, '#55313f'); R(px - 9, py - 26, 16, 18, '#3b2430'); R(px - 8, py - 25, 14, 16, '#7fa7a0'); R(px - 8, py - 25, 14, 4, '#a8cbc0'); R(px - 5, py - 18, 8, 6, '#5d8580');
@@ -266,6 +272,7 @@
   SS.drawChore = function (G, W, H) {
     var m = G.menu, ch = m.ch, now = performance.now(), t = Math.floor(now / 250);
     c = G.c; SS.hit(G, 0, 0, W, H, function () {}, { block: true });
+    ON = SS.choreArtOn();
     var winter = SS.gardenSeason() === 'winter' || m.id === 'shovel';
     curN = m.n;
     TW = Math.floor((W + 90) / m.n); TH = TW / 2;   // a little wider than the screen, as in the mockup
@@ -286,31 +293,29 @@
       var k = m.started ? Math.min(1, (now - m.started) / 4000) : 0;
       if (k < 1) { var r = iso(1 - k * 2, m.n - .5 + k * 2); cat('ralph', r[0], r[1], k ? (t % 2 ? 'walk1' : 'walk2') : 'sit', true); }
       var q = iso(m.tool[0], m.tool[1]);
-      if (SS.choreArtOn()) { pic('lawn-mower', q[0], q[1] + 5 + (m.down ? t % 2 : 0), 1, { flip: m.right }); if (!m.end) finger(q[0] + (m.right ? -16 : 16), q[1] - 44); }
-      else { code(); mower(q[0], q[1], m.down ? t : 0); if (!m.end) finger(q[0] + 10, q[1] - 31); }
+      if (ON) { var fr = !!m.faceR, sg = fr ? -1 : 1; pic('lawn-mower', q[0] + 6 * sg, q[1] + 8 + (m.down ? t % 2 : 0), 1, fr); if (!m.end) finger(q[0] + 26 * sg, q[1] - 42); }
+      else { mower(q[0], q[1], m.down ? t : 0); if (!m.end) finger(q[0] + 10, q[1] - 31); }
     },
     vacuum: function (G, m, W, H, t, now) {
       room(m);
-      var on = SS.choreArtOn();
-      m.dust.forEach(function (d, i) { if (d.gone) return; var p = iso(d.x, d.y); if (on) { pic('dust-bunny', p[0], p[1] + 3, 1, { flip: i % 2 }); return; } code(); E(p[0], p[1] - 2, 4, 2.5, 'rgba(160,150,150,.85)'); R(p[0] - 2, p[1] - 4, 2, 1, '#d6cfcf'); R(p[0] + 2, p[1] - 3, 1, 1, '#7a7070'); });
+      m.dust.forEach(function (d, i) { if (d.gone) return; var p = iso(d.x, d.y); if (ON) { pic('dust-bunny', p[0], p[1] + 1, 1); return; } codePiece(); E(p[0], p[1] - 2, 4, 2.5, 'rgba(160,150,150,.85)'); R(p[0] - 2, p[1] - 4, 2, 1, '#d6cfcf'); R(p[0] + 2, p[1] - 3, 1, 1, '#7a7070'); });
       // Ralph slowly leaves the room as soon as it starts
       var k = m.started ? Math.min(1, (now - m.started) / 6000) : 0;
       if (k < 1) { var r = iso(4.6 - 0, 3.6 - k * 3.2); cat('ralph', r[0], r[1], k ? (t % 2 ? 'walk1' : 'walk2') : 'sit', false); }
       var q = iso(m.tool[0], m.tool[1]);
-      if (on) { pic('vacuum', q[0], q[1] + 3 + (m.down ? t % 2 : 0), 1); if (!m.end) finger(q[0] + 2, q[1] - 50); }
-      else { code(); vacuum(q[0], q[1], m.down ? t : 0); if (!m.end) finger(q[0] + 2, q[1] - 33); }
+      if (ON) { pic('vacuum', q[0] + 3, q[1] + 3 + (m.down ? t % 2 : 0), 1); if (!m.end) finger(q[0] + 4, q[1] - 50); }
+      else { vacuum(q[0], q[1], m.down ? t : 0); if (!m.end) finger(q[0] + 2, q[1] - 33); }
     },
     weed: function (G, m, W, H, t, now) {
       lawn(m, t);
       [[.3, .8], [.3, 2.4], [.3, 4.0]].forEach(function (b) { var a = iso(b[0], b[1]), bb = iso(b[0] + 5.6, b[1]), cc = iso(b[0] + 5.6, b[1] + 1.1), d = iso(b[0], b[1] + 1.1); poly([d, cc, up(cc, 5), up(d, 5)], '#a8683f'); poly([up(a, 5), up(bb, 5), up(cc, 5), up(d, 5)], '#7a5136'); });
-      var on = SS.choreArtOn();
-      m.weeds.slice().sort(function (a, b) { return (a.x + a.y) - (b.x + b.y); }).forEach(function (w) {
+      m.weeds.forEach(function (w) {
         var p = iso(w.x, w.y); p[1] -= 5;
         if (w.out) { var k = (now - w.fly) / 600; if (k > 1) return; p[1] -= k * 120; }
         else if (w.pull) p[1] -= w.pull * .6;
         var wob = w.loose && now - w.loose < 400 ? Math.sin(now / 30) * 2 : 0;
-        if (on) { pic(w.out ? 'weed-pulled' : 'weed', p[0] + wob, p[1] + 3, 1); if (w.tugs > 1 && !w.out) R(p[0] + 8, p[1] - 30, 3, 3, '#e46f8b'); return; }
-        code();
+        if (ON) { pic(w.pull > 4 || w.out ? 'weed-pulled' : 'weed', p[0] + wob, p[1] + (w.pull > 4 || w.out ? 6 : 3), 1); if (w.tugs > 1 && !w.out) R(p[0] + 8, p[1] - 34, 2, 2, '#e46f8b'); return; }
+        codePiece();
         R(p[0] + wob, p[1] - 8, 1, 8, '#4f7f3d'); E(p[0] - 3 + wob, p[1] - 6, 3, 1.5, '#6ea353'); E(p[0] + 3 + wob, p[1] - 8, 3, 1.5, '#5c9046'); E(p[0] + wob, p[1] - 10, 2, 2, '#7bb85a');
         if (w.pull || w.out) { R(p[0], p[1], 1, 4, '#c9a27a'); R(p[0] - 1, p[1] + 3, 1, 2, '#c9a27a'); }
         if (w.tugs > 1 && !w.out) R(p[0] + 4, p[1] - 14, 2, 2, '#e46f8b');
@@ -320,28 +325,25 @@
       lawn(m, t);
       [[.4, .8], [.4, 3.4]].forEach(function (b) { var a = iso(b[0], b[1]), bb = iso(b[0] + 5.2, b[1]), cc = iso(b[0] + 5.2, b[1] + 1), d = iso(b[0], b[1] + 1); poly([d, cc, up(cc, 5), up(d, 5)], '#a8683f'); poly([up(a, 5), up(bb, 5), up(cc, 5), up(d, 5)], '#6b452d'); });
       m.plants.forEach(function (q) { var p = iso(q.x, q.y); SS.drawPlantAt(c, p[0], p[1] - 5, q.row, 3, q.w < 1, false); if (q.w > 0 && q.w < 1) { R(p[0] - 6, p[1] + 2, 12, 2, '#3b2430'); R(p[0] - 6, p[1] + 2, Math.round(12 * q.w), 2, '#7fc4dc'); } if (q.w >= 1) SS.choreSparkle(c, p[0] + 6, p[1] - 18, .35); });
-      if (m.can) { var cp = iso(m.can[0], m.can[1]);
-        // the picture's spout points left; mirrored, it pours from the right of the can just above the plant
-        if (SS.choreArtOn()) { pic('watering-can', cp[0] - 18, cp[1] - 8, 1, { flip: true }); for (var j = 0; j < 5; j++) R(cp[0] + 7 - j % 3, cp[1] - 38 + ((t * 3 + j * 5) % 26), 1, 2, '#9fd3ea'); }
-        else { code(); ICON.water(cp[0] - 10, cp[1] - 34); for (var i = 0; i < 4; i++) R(cp[0] + 8 - i, cp[1] - 22 + ((t * 3 + i * 4) % 14), 1, 2, '#9fd3ea'); } }
+      if (m.can) {
+        var cp = iso(m.can[0], m.can[1]);
+        if (ON) { pic('watering-can', cp[0] + 25, cp[1] - 10, 1); for (var i2 = 0; i2 < 5; i2++) R(cp[0] + 1 - i2 % 2 * 2, cp[1] - 36 + ((t * 3 + i2 * 5) % 26), 1, 2, '#9fd3ea'); }   // the spout's tip is over the held spot
+        else { codePiece(); ICON.water(cp[0] - 10, cp[1] - 34); for (var i = 0; i < 4; i++) R(cp[0] + 8 - i, cp[1] - 22 + ((t * 3 + i * 4) % 14), 1, 2, '#9fd3ea'); }
+      }
     },
     rake: function (G, m, W, H, t, now) {
       lawn(m, t);
-      var pp = iso(m.pile[0], m.pile[1]), inPile = m.leaves.filter(function (l) { return l.inPile; }).length, on = SS.choreArtOn();
-      // the pile: 1x, then 2x once more than half the leaves are in it
-      if (on) pic('leaf-pile', pp[0], pp[1] + 2, inPile * 2 > m.leaves.length ? 2 : 1);
-      else { code(); E(pp[0], pp[1] - 2, 6 + inPile * .9, 3 + inPile * .45, '#c96f45'); E(pp[0], pp[1] - 4 - inPile * .3, 4 + inPile * .6, 2 + inPile * .35, '#e8862e'); }
-      m.leaves.forEach(function (l, i) {
+      var pp = iso(m.pile[0], m.pile[1]), inPile = m.leaves.filter(function (l) { return l.inPile; }).length;
+      if (ON) pic('leaf-pile', pp[0], pp[1] + 4, inPile > m.leaves.length / 2 ? 2 : 1);   // grows a whole step past half the leaves
+      else { codePiece(); E(pp[0], pp[1] - 2, 6 + inPile * .9, 3 + inPile * .45, '#c96f45'); E(pp[0], pp[1] - 4 - inPile * .3, 4 + inPile * .6, 2 + inPile * .35, '#e8862e'); }
+      m.leaves.forEach(function (l) {
         var x = l.x, y = l.y;
         if (l.inPile) { var k = Math.min(1, (now - l.t) / 350); if (k >= 1) return; x = l.fx + (m.pile[0] - l.fx) * k; y = l.fy + (m.pile[1] - l.fy) * k; }
-        var p = iso(x, y);
-        if (on) { pic(LEAF[l.col] || 'leaf-orange', p[0], p[1] + 4, 1, { flip: i % 3 === 1 }); return; }
-        code(); R(p[0] - 2, p[1] - 1, 4, 2, l.col); R(p[0] - 1, p[1] - 2, 2, 1, l.col);
+        var p = iso(x, y); if (ON) { pic(LEAF[l.k || 0], p[0], p[1] + 4, 1); return; }
+        codePiece(); R(p[0] - 2, p[1] - 1, 4, 2, l.col); R(p[0] - 1, p[1] - 2, 2, 1, l.col);
       });
       if (m.catJump) { var k2 = Math.min(1, (now - m.catJump) / 900); cat('louie', pp[0], pp[1] - 4 - Math.sin(k2 * Math.PI) * 12, k2 < 1 ? 'stand' : 'lie', false); }
-      if (m.tool && !m.end) { var q = iso(m.tool[0], m.tool[1]);
-        if (on) { pic('garden-rake', q[0] + 16, q[1] + 9, 1); finger(q[0] + 30, q[1] - 30); }   // the tines on the spot she sweeps
-        else { code(); ICON.rake(q[0] - 8, q[1] - 22); finger(q[0], q[1] - 26); } }
+      if (m.tool && !m.end) { var q = iso(m.tool[0], m.tool[1]); if (ON) pic('garden-rake', q[0] + 13, q[1] + 2, 1); else { codePiece(); ICON.rake(q[0] - 8, q[1] - 22); } finger(q[0], q[1] - 26); }
     },
     shovel: function (G, m, W, H, t, now) {
       for (var j = 0; j < m.n; j++) for (var i = 0; i < m.n; i++) { var a = iso(i, j), b = iso(i + 1, j), cc = iso(i + 1, j + 1), d = iso(i, j + 1); poly([a, b, cc, d], (i + j) % 2 ? '#f4f1fb' : '#eaeaf5'); }
@@ -351,91 +353,61 @@
       var piles = 0;
       m.path.forEach(function (s) { var a = iso(s.x, s.y), b = iso(s.x + 1, s.y), cc = iso(s.x + 1, s.y + 1), d = iso(s.x, s.y + 1); if (!s.snow) { piles++; poly([a, b, cc, d], (s.x + s.y) % 2 ? '#c9c1b5' : '#b8ada0'); } else { poly([up(a, 3), up(b, 3), up(cc, 3), up(d, 3)], '#ffffff'); poly([d, cc, up(cc, 3), up(d, 3)], '#dfe4ef'); } });
       // snow piles up at the edges
-      var l = iso(2.4, 4), r = iso(5.6, 4), on = SS.choreArtOn();
-      if (on) { var ps = piles * 2 > m.path.length ? 2 : 1; pic('snow-pile', l[0], l[1] + 2, ps); pic('snow-pile', r[0], r[1] + 2, ps, { flip: true }); }   // 1x, then 2x past half the path
-      else { code(); E(l[0], l[1] - 3, 4 + piles * .7, 2 + piles * .4, '#ffffff'); E(r[0], r[1] - 3, 4 + piles * .7, 2 + piles * .4, '#ffffff'); }
-      if (m.tool && !m.end) { var q = iso(m.tool[0], m.tool[1]);
-        if (on) { pic('snow-shovel', q[0] + 15, q[1] + 9, 1); finger(q[0] + 28, q[1] - 34); }   // the blade on the spot she clears
-        else { code(); ICON.shovel(q[0] - 8, q[1] - 20); finger(q[0], q[1] - 24); } }
+      var l = iso(2.4, 4), r = iso(5.6, 4);
+      if (ON) { if (piles) { var ps = piles > m.path.length / 2 ? 2 : 1; var lp = iso(1.7, 4.4), rp = iso(6.3, 3.6); pic('snow-pile', lp[0], lp[1] + 2, ps); pic('snow-pile', rp[0], rp[1] + 2, ps, true); } }   // a whole step bigger past half the path
+      else { codePiece(); E(l[0], l[1] - 3, 4 + piles * .7, 2 + piles * .4, '#ffffff'); E(r[0], r[1] - 3, 4 + piles * .7, 2 + piles * .4, '#ffffff'); }
+      if (m.tool && !m.end) { var q = iso(m.tool[0], m.tool[1]); if (ON) pic('snow-shovel', q[0] + 11, q[1] + 2, 1); else { codePiece(); ICON.shovel(q[0] - 8, q[1] - 20); } finger(q[0], q[1] - 24); }
     },
     dishes: function (G, m, W, H, t, now) {
       var cx = W / 2, cy = plateY(G);
-      var on = SS.choreArtOn();
-      // the counter stays code; the sink picture sits in it, centred, behind the plate
+      // the sink and the counter
       R(0, cy - 40, W, 110, '#7fa7a0'); R(0, cy - 40, W, 3, '#a8cbc0');
-      if (on) pic('sink', cx, cy + 46, 2); else { code(); R(20, cy - 26, W - 40, 80, '#c7cfd8'); R(24, cy - 22, W - 48, 72, '#9ea8b3'); }
+      if (ON) pic('sink', cx, cy + 54, 2); else { codePiece(); R(20, cy - 26, W - 40, 80, '#c7cfd8'); R(24, cy - 22, W - 48, 72, '#9ea8b3'); }
       // the stack (it wobbles but never falls)
       var wob = m.wob && now - m.wob < 700 ? Math.sin((now - m.wob) / 40) * 2 * (1 - (now - m.wob) / 700) : 0;
-      if (on) { stackPic(W - 30 + wob, cy + 62, m.stack); for (var dq = 0; dq < m.plates - m.cur - 1; dq++) pic('plate-dirty', 24, cy + 62 - dq * 4, 1); }   // the dirty plates still waiting, on the left
-      else for (var s = 0; s < m.stack; s++) { code(); E(W - 38 + wob * (s / 3), cy + 44 - s * 4, 16, 5, '#e6d3b0'); E(W - 38 + wob * (s / 3), cy + 43 - s * 4, 15, 4, '#fff1e2'); }
+      if (ON) for (var s2 = 0; s2 < m.stack; s2++) pic('plate-clean', W - 34 + wob * (s2 / 3), cy + 62 - s2 * 5, 1);   // one plate per rinse (the stack picture can't grow plate by plate)
+      else for (var s = 0; s < m.stack; s++) { codePiece(); E(W - 38 + wob * (s / 3), cy + 44 - s * 4, 16, 5, '#e6d3b0'); E(W - 38 + wob * (s / 3), cy + 43 - s * 4, 15, 4, '#fff1e2'); }
       if (m.cur < m.plates) {
-        if (on) { c.fillStyle = 'rgba(59,36,48,.2)'; c.beginPath(); c.ellipse(cx, cy + 4, 30, 14, 0, 0, 7); c.fill(); pic('plate-clean', cx, cy + 31, 2); }
-        else { code(); E(cx, cy + 3, 40, 22, 'rgba(59,36,48,.2)'); E(cx, cy, 40, 22, '#fff1e2'); E(cx, cy, 28, 15, '#f3e6d6'); c.strokeStyle = '#e6d3b0'; c.beginPath(); c.ellipse(cx, cy, 34, 18, 0, 0, 7); c.stroke(); }
-        // the grime is what she scrubs, so it stays code over the clean plate, fading spot by spot
-        m.spots.forEach(function (sp) { if (sp.left <= 0) return; var sx = cx + Math.cos(sp.a) * sp.r, sy = cy + Math.sin(sp.a) * sp.r * .55; c.globalAlpha = sp.left; E(sx, sy, 5, 3, '#c78f3e'); E(sx + 1, sy - 1, 2, 1.5, '#8e5a37'); c.globalAlpha = 1; });
+        var touched = m.spots.some(function (sp) { return sp.left < 1; });
+        if (ON) pic(touched ? 'plate-clean' : 'plate-dirty', cx, cy + 30, 2);   // dirty until she touches it, then the spots fade one by one
+        else { codePiece(); E(cx, cy + 3, 40, 22, 'rgba(59,36,48,.2)'); E(cx, cy, 40, 22, '#fff1e2'); E(cx, cy, 28, 15, '#f3e6d6'); c.strokeStyle = '#e6d3b0'; c.beginPath(); c.ellipse(cx, cy, 34, 18, 0, 0, 7); c.stroke(); }
+        if (!(ON && !touched)) m.spots.forEach(function (sp) { if (sp.left <= 0) return; var sx = cx + Math.cos(sp.a) * sp.r, sy = cy + Math.sin(sp.a) * sp.r * .55; c.globalAlpha = sp.left; E(sx, sy, 5, 3, '#c78f3e'); E(sx + 1, sy - 1, 2, 1.5, '#8e5a37'); c.globalAlpha = 1; });
         var clean = m.spots.every(function (sp) { return sp.left <= 0; });
-        if (clean) { SS.choreSparkle(c, cx + 26, cy - 14, .5); txt('TAP TO RINSE', cx, cy + 40, '#fff', 5, 'center'); }
-        else if (on) { pic('suds', cx - 22 + (t * 3) % 10, cy - 8 - t % 4, 1, { alpha: .9 }); pic('suds', cx + 20 - (t * 2) % 8, cy + 2 - (t + 2) % 4, 1, { alpha: .9, flip: true }); }
-        else for (var b = 0; b < 5; b++) E(cx - 30 + ((t * 7 + b * 13) % 60), cy - 20 - (b * 5 + t) % 10, 2, 2, 'rgba(255,255,255,.7)');
+        if (clean) { SS.choreSparkle(c, cx + 26, cy - 14, .5); txt('TAP TO RINSE', cx, cy + 30, '#fff', 5, 'center'); }
+        else if (ON) { for (var b2 = 0; b2 < 3; b2++) pic('suds', cx - 30 + ((t * 7 + b2 * 21) % 60), cy - 8 - (b2 * 5 + t) % 10, 1, b2 % 2 === 1, .9); if (m.down) pic('sponge', m.down.x, m.down.y + 18, 1); }
+        else { codePiece(); for (var b = 0; b < 5; b++) E(cx - 30 + ((t * 7 + b * 13) % 60), cy - 20 - (b * 5 + t) % 10, 2, 2, 'rgba(255,255,255,.7)'); }
       }
-      // the sponge follows her finger while she scrubs
-      if (m.down && on && m.cur < m.plates && !m.spots.every(function (sp) { return sp.left <= 0; })) pic('sponge', m.down.x, m.down.y + 12, 1);
-      else if (m.down) finger(m.down.x, m.down.y);
+      if (m.down) finger(m.down.x, m.down.y);
     },
     laundry: function (G, m, W, H, t, now) {
       R(0, 40, W, H, '#c88d5a'); for (var y = 46; y < H; y += 12) R(0, y, W, 1, '#93603c');
       var bx = basketX(G), by = basketY(G);
-      var on = SS.choreArtOn();
-      E(bx, by + 6, 32, 8, 'rgba(59,36,48,.3)');
-      if (on) pic('chore-basket', bx, by + 8, 1); else { code(); R(bx - 28, by - 18, 56, 24, '#e6d3b0'); for (var k = -24; k < 28; k += 6) R(bx + k, by - 18, 2, 24, '#d1b98f'); R(bx - 30, by - 20, 60, 4, '#c9a27a'); }
+      if (ON) pic('chore-basket', bx, by + 8, 1);
+      else { codePiece(); E(bx, by + 6, 32, 8, 'rgba(59,36,48,.3)'); R(bx - 28, by - 18, 56, 24, '#e6d3b0'); for (var k = -24; k < 28; k += 6) R(bx + k, by - 18, 2, 24, '#d1b98f'); R(bx - 30, by - 20, 60, 4, '#c9a27a'); }
       if (m.cat) cat('louie', bx, by - 12, 'curl', false);
       else if (m.catOut && now - m.catOut < 2500) cat('louie', bx + 48, by + 4, 'sit', false);
-      // the stack: the folded pictures at 1x
-      for (var s = 0; s < m.stack; s++) { if (on) { pic(CLOTH[m.items[s]] + '-folded', W - 42, by + 6 - s * 9, 1); continue; } code(); var col = COLS[m.items[s]]; R(W - 64, by - s * 6, 44, 6, '#3b2430'); R(W - 63, by - s * 6 + 1, 42, 4, col); R(W - 63, by - s * 6 + 1, 42, 1, '#fff'); }
-      if (m.cur < m.items.length && !m.cat && on) {
-        // flat at 2x; folded in half (the flat picture's top half flipped down over its bottom half); then the folded picture
-        var it2 = CLOTH[m.items[m.cur]], ccx = W / 2, cby = Math.round(40 + (H - 140) / 2) + 66, f2 = m.fold, bb;
-        if (f2 === 0) bb = pic(it2 + '-flat', ccx, cby, 2);
-        else if (f2 === 2) bb = pic(it2 + '-folded', ccx, cby, 2);
-        else bb = foldPic(it2 + '-flat', ccx, cby, 2);
-        if (bb) txt(['FOLD IN HALF', 'FOLD AGAIN', 'ONTO THE STACK'][f2], ccx, cby + 8, '#fff', 5, 'center');
-      } else if (m.cur < m.items.length && !m.cat) {
-        code();
+      // the stack
+      if (ON) for (var s2 = 0; s2 < m.stack; s2++) pic(WEAR[m.items[s2]] + '-folded', W - 42, by + 6 - s2 * 7, 1);
+      else for (var s = 0; s < m.stack; s++) { codePiece(); var col = COLS[m.items[s]]; R(W - 64, by - s * 6, 44, 6, '#3b2430'); R(W - 63, by - s * 6 + 1, 42, 4, col); R(W - 63, by - s * 6 + 1, 42, 1, '#fff'); }
+      if (m.cur < m.items.length && !m.cat) {
         var it = m.items[m.cur], col2 = COLS[it], cx = W / 2, cy = Math.round(40 + (H - 140) / 2) + 30, f = m.fold, w = f === 0 ? 100 : f === 1 ? 56 : 40, h = f === 0 ? 64 : f === 1 ? 64 : 34;
+        if (ON) {   // flat 2x, then folded in half (a real fold), then its folded picture
+          var wid = WEAR[it]; if (f === 0) pic(wid + '-flat', cx, cy + 32, 2); else if (f === 1) halfFold(wid + '-flat', cx, cy + 32, 2); else pic(wid + '-folded', cx, cy + 30, 2);
+          txt(['FOLD IN HALF', 'FOLD AGAIN', 'ONTO THE STACK'][f], cx, cy + 40, '#fff', 5, 'center');
+        } else {
+        codePiece();
         R(cx - w / 2 + 2, cy - h / 2 + 3, w, h, 'rgba(59,36,48,.3)'); R(cx - w / 2, cy - h / 2, w, h, col2); R(cx - w / 2, cy - h / 2, w, 3, 'rgba(255,255,255,.4)');
         if (f === 0 && (it === 'shirt' || it === 'sweater')) { R(cx - w / 2 - 18, cy - h / 2, 18, 22, col2); R(cx + w / 2, cy - h / 2, 18, 22, col2); R(cx - 8, cy - h / 2, 16, 4, '#3b2430'); }
         if (f === 0 && it === 'pants') { R(cx - 2, cy - h / 2 + 22, 4, h - 22, '#3b2430'); }
         if (it === 'towel') for (var st = 0; st < 3; st++) R(cx - w / 2, cy + h / 2 - 8 - st * 4, w, 1, 'rgba(255,255,255,.5)');
         c.strokeStyle = INK; c.strokeRect(cx - w / 2 + .5, cy - h / 2 + .5, w - 1, h - 1);
         txt(['FOLD IN HALF', 'FOLD AGAIN', 'ONTO THE STACK'][f], cx, cy + h / 2 + 8, '#fff', 5, 'center');
+        }
       } else if (m.cat) txt('LIFT LOUIE OUT FIRST', W / 2, 60, '#fff', 5, 'center');
       if (m.down) finger(m.down.x, m.down.y);
     }
   };
   var COLS = { shirt: '#9cc1b6', pants: '#4f6a9e', towel: '#f3d38a', sweater: '#e46f8b' };
-  var CLOTH = { shirt: 'shirt', pants: 'jeans', towel: 'towel', sweater: 'sweater' };
-  var LEAF = { '#e8862e': 'leaf-orange', '#d2363c': 'leaf-red', '#f7c22e': 'leaf-yellow', '#c96f45': 'leaf-brown' };
-  // a picture folded in half: its bottom half where it lies, and its top half flipped down over it
-  function foldPic(id, x, y, s) {
-    var A = window.StudioArt, cv = A.paint(id, 'one', {}); if (!cv) return null; var an = A.anchor(id, 'one');
-    var X = Math.round(x - an[0] * s), Y = Math.round(y - an[1] * s), w = cv.width, h = cv.height, hh = Math.floor(h / 2), top = h - hh;
-    c.save(); c.imageSmoothingEnabled = false;
-    c.drawImage(cv, 0, top, w, hh, X, Y + top * s, w * s, hh * s);
-    var yF = Y + top * s; c.translate(0, yF * 2); c.scale(1, -1);   // mirrored about the fold line
-    c.drawImage(cv, 0, top - hh, w, hh, X, yF - hh * s, w * s, hh * s);
-    c.restore(); return [X, Y + top * s, w * s, hh * s];
-  }
-  // the rinsed stack from the three-plate picture, a plate at a time: its top plate, a rim band for each plate between, and
-  // its bottom rim (plate-stack.one.png: top plate rows 0 to 23, a 6-row band per plate, the bottom 6 rows); one plate is plate-clean
-  function stackPic(x, y, n) {
-    if (n <= 0) return; if (n === 1) { pic('plate-clean', x, y, 1); return; }
-    var A = window.StudioArt, cv = A.paint('plate-stack', 'one', {}); if (!cv) return; var w = cv.width, h = cv.height, X = Math.round(x - w / 2), Y = Math.round(y) - h + 6 * (3 - n);
-    c.save(); c.imageSmoothingEnabled = false;
-    c.drawImage(cv, 0, 0, w, 24, X, Y, w, 24);
-    for (var b = 0; b < n - 2; b++) c.drawImage(cv, 0, 24, w, 6, X, Y + 24 + b * 6, w, 6);
-    c.drawImage(cv, 0, h - 6, w, 6, X, Y + 24 + (n - 2) * 6, w, 6);
-    c.restore();
-  }
 
   function doneCard(G, m, W, H, t, now) {
     var e = m.end;

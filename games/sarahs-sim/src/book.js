@@ -356,7 +356,9 @@
 
   // ---------- the pop card: slides in at the top for about 3 seconds; tap opens the page ----------
   SS.drawPop = function (G, W) {
-    var P0 = G.pop; if (!P0) return; var age = performance.now() - P0.t0; if (age > 3300) { G.pop = null; return; }
+    var P0 = G.pop; if (!P0) return;
+    if (G.toastT && G.toastT.top) { P0.t0 = performance.now(); return; }   // never over a holiday toast: it waits, then slides in (first-20-minutes Job 4)
+    var age = performance.now() - P0.t0; if (age > 3300) { G.pop = null; return; }
     var m = BYID[P0.id] || { ch: P0.ch, id: P0.id, cap: P0.cap || '', extra: true }, chp = SS.chapterOf(m.ch), k = Math.min(1, age / 250, (3300 - age) / 250), c = G.c;
     var w = 200, h = 26, x = (W - w) / 2, y = Math.round(-h + (24 + h) * k);
     c.fillStyle = 'rgba(34,23,31,.35)'; c.fillRect(x + 2, y + 3, w, h);
@@ -377,7 +379,13 @@
   };
   var TABS = CH.map(function (c) { return { k: c.k, col: c.col }; }).concat([{ k: 'notes', col: '#c9a27a' }, { k: 'photos', col: '#5d7fa6' }]);
   SS.BOOK_TABS = TABS.map(function (t) { return t.k; });
-  SS.openBook = function (G, tab, page) { SS.guideDid(G, 'book'); G.bubble = null; G.toastT = null; if (SS.bookSeen) SS.bookSeen(); G.menu = { kind: 'book', tab: tab || 'cats', page: page || 0, back: G.menu && G.menu.kind === 'start' ? G.menu : null }; };
+  // with something new (the book's dot), the book opens on the chapter and page of the newest moment (first-20-minutes Job 8)
+  SS.newestMoment = function () {
+    var b = SS.book(), ms = b.moments || {}, ids = Object.keys(ms); if (ids.length <= (b.seenCount || 0)) return null;
+    var best = null; ids.forEach(function (id) { var e = ms[id], m = BYID[id] || (e.ch ? { ch: e.ch, id: id } : null); if (m && SS.chapterOf(m.ch) && (!best || e.date > ms[best.id].date)) best = m; });
+    return best;
+  };
+  SS.openBook = function (G, tab, page) { if (!tab) { var nm = SS.newestMoment(); if (nm) { tab = nm.ch; page = pageOf(nm); } } SS.guideDid(G, 'book'); G.bubble = null; G.toastT = null; if (SS.bookSeen) SS.bookSeen(); G.menu = { kind: 'book', tab: tab || 'cats', page: page || 0, back: G.menu && G.menu.kind === 'start' ? G.menu : null }; };
   SS.closeBook = function (G) { var m = G.menu; G.menu = m && m.back || null; };   // one step back: the Start menu if she came from it (Dec 1 sweep)
   SS.bookPages = function (G, tab) {
     if (tab === 'notes') return Math.max(1, Math.ceil(foundNotes().length / 6));

@@ -143,7 +143,11 @@
     var today = m === 11 && day === 24 && h >= 17 ? 'eve' : m === 11 && day === 25 ? 'xmas' : SS.holidayToday(d);
     G.partyHat = today === 'sarah-bday' ? 'pink' : today === 'keegan-bday' ? 'green' : null;   // the cats in party hats (bible, Birthdays)
     // yesterday's dressing goes away, unless she kept it
+    // A Christmas gift from the tree is never day dressing: it stays until she opens it (dates Job 1: the gifts, and Keegan's
+    // note with them, went on Dec 26). One placed the old way loses its day key; the plain ones may go after Jan 6, never the note
+    W.pieces.forEach(function (p) { if (p.id === 'christmas-gift' && p.gift !== undefined && p.dress) delete p.dress; });
     W.pieces.filter(function (p) { return p.dress && p.dress !== today + '.' + d.getFullYear() && p.dress !== SS.partyKey(d); }).forEach(function (p) { W.remove(p); });
+    if (SS.xmasOver(d)) W.pieces.filter(function (p) { return p.id === 'christmas-gift' && p.gift !== undefined && !p.note; }).forEach(function (p) { W.remove(p); });
     G.xmasDay = m === 11 && day === 25;
     // first snow: the first time she opens the game on or after Dec 21 (a weather moment)
     var winterYear = m === 11 ? d.getFullYear() : d.getFullYear() - 1, snowKey = 'snow.' + winterYear;
@@ -164,11 +168,12 @@
     } else {
       var tree = W.pieces.filter(function (p) { return p.id === 'christmas-tree'; })[0];
       if (!tree) tree = place(G, 'christmas-tree', { floor: true }, k);
-      var gifts = 0;
-      for (var i = 0; i < 3; i++) { var g = place(G, 'christmas-gift', { floor: true, near: tree && tree.uid }, k); if (g) { g.gift = i; if (i === 0) g.note = true; gifts++; } }
+      var gifts = 0, noteOut = W.pieces.some(function (q) { return q.note; });   // last year's note gift still waiting: no second one
+      // the note gift first, on the tile seen best from the view the home opens with, then the other two (first-20-minutes Job 2)
+      for (var i = 0; i < 3; i++) { var g = SS.placeGift(G, tree) || place(G, 'christmas-gift', { floor: true, near: tree && tree.uid }, null); if (g) { delete g.dress; g.gift = i; if (i === 0 && !noteOut) g.note = true; gifts++; } }
       // Keegan's special breakfast, on the table with a sparkle
       if (h < 12) { var meal = place(G, 'plated-meal', { table: true }, k); if (meal) meal.special = true; }
-      G.toast('MERRY CHRISTMAS', 3000, gifts ? 'There are gifts under the tree. Tap one to open it.' : 'Keegan made Christmas breakfast.');
+      G.toast('MERRY CHRISTMAS', gifts ? 6500 : 3000, gifts ? 'There are gifts under the tree. Tap one to open it.' : 'Keegan made Christmas breakfast.', { top: !!gifts });
     }
     G.changed(true);
   };
@@ -223,6 +228,66 @@
     if (p.host) delete p.f; W.add(p); if (p.host) p.f = W.floorOf(p);
     return p;
   }
+  // the Christmas season is over (Jan 7 to Nov 30): plain gifts left unopened from the tree go quietly (dates Job 1)
+  SS.xmasOver = function (d) { var m = d.getMonth(); return (m === 0 && d.getDate() > 6) || (m > 0 && m < 11); };
+  // Christmas Day with a gift from the tree still unopened: the tree (the home opens on it, first-20-minutes Job 4), else null
+  SS.isChristmasMorning = function (G) {
+    var d = SS.now(), W = G.W; if (!W || d.getMonth() !== 11 || d.getDate() !== 25 || !W.pieces.some(function (p) { return p.id === 'christmas-gift'; })) return null;
+    return W.pieces.filter(function (p) { return p.id === 'christmas-tree'; })[0] || null;
+  };
+  // where a gift on the floor shows from the view the home is at (the one it opens with, on Christmas morning): open floor
+  // tiles on the tree's floor, best first (first-20-minutes Job 2). A tile with a wall between it and the tile in front of it
+  // on screen (the cut front walls, or a cut wall inside) is hidden, and so is one with a tall piece standing just in front of
+  // it on screen (the tree, the TV, a sofa back). The rest go nearest the tree first, in front of it before behind it
+  SS.giftSpots = function (G, near) {
+    var W = G.W, f = near ? W.floorOf(near) : (G.floor || 0), ft = near ? W.foot(near.host ? W.hostOf(near) : near) : null;
+    var cx = ft ? (ft[0] + ft[2]) / 2 : W.ax + W.home.w / 2, cy = ft ? (ft[1] + ft[3]) / 2 : W.ay + W.home.d / 2, nv = SS.vxy(cx, cy), out = [];
+    var tall = []; W.pieces.forEach(function (p) {
+      if (p.f !== f || p.host || p.wall || p.id === 'christmas-gift') return; var d = W.def(p); if (!d || (d.h || 20) < 14 || d.kind === 'rug') return;
+      var pf = W.foot(p); for (var x = pf[0]; x < pf[2]; x++) for (var y = pf[1]; y < pf[3]; y++) { var v = SS.vxy(x + .5, y + .5); tall.push({ c: v[0] - v[1], dep: v[0] + v[1], h: d.h || 20 }); }
+    });
+    for (var x = W.ax; x < W.ax + W.home.w; x++) for (var y = W.ay; y < W.ay + W.home.d; y++) {
+      if (!W.inside(f, x, y)) continue;
+      var v = SS.vxy(x + .5, y + .5), col = v[0] - v[1], dep = v[0] + v[1], hid = false;
+      // the tiles in front of it on screen (a step toward the camera on either view axis): a wall between hides it
+      [[1, 0], [0, 1]].forEach(function (s) { var q = SS.vinv(v[0] + s[0], v[1] + s[1]), nx = Math.floor(q[0]), ny = Math.floor(q[1]); if (!W.inside(f, nx, ny) || W.wallBetween(f, x, y, nx, ny)) hid = true; });
+      if (!hid) hid = tall.some(function (q) { return q.dep > dep && Math.abs(q.c - col) < 1.5 && q.dep - dep <= 1 + q.h / 10; });
+      if (hid) continue;
+      out.push({ f: f, x: x, y: y, d: Math.hypot(x + .5 - cx, y + .5 - cy) - (dep > nv[0] + nv[1] ? .4 : 0) });
+    }
+    return out.sort(function (a, b) { return a.d - b.d; });
+  };
+  // a gift on the best tile free for it, else on the floor next to Sarah (null if neither)
+  SS.placeGift = function (G, near, k) {
+    var W = G.W, spots = SS.giftSpots(G, near), s = G.people && G.people.sarah;
+    if (s) for (var dx = -1; dx <= 1; dx++) for (var dy = -1; dy <= 1; dy++) if (dx || dy) spots.push({ f: s.f, x: Math.round(s.x) + dx, y: Math.round(s.y) + dy, d: 99 });
+    // a spot counts only if there's a way to walk up beside it from the floor's main open space (its biggest walkable patch):
+    // a gift tucked behind another gift couldn't be opened
+    var main = {};
+    var reach = function (p) {
+      if (!W.walkable) return true;
+      var f = p.f || 0, n = W.lot;
+      if (!main[f]) {
+        var seen = {}, best = null;
+        for (var x0 = 0; x0 < n; x0++) for (var y0 = 0; y0 < n; y0++) {
+          if (seen[x0 + ',' + y0] || !W.walkable(f, x0, y0)) continue;
+          var part = {}, st = [[x0, y0]], size = 0; seen[x0 + ',' + y0] = 1; part[x0 + ',' + y0] = 1;
+          while (st.length) { var q = st.pop(); size++; [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (o) { var x = q[0] + o[0], y = q[1] + o[1], key = x + ',' + y; if (x < 0 || y < 0 || x >= n || y >= n || seen[key] || !W.walkable(f, x, y) || (W.wallBetween && W.wallBetween(f, q[0], q[1], x, y))) return; seen[key] = 1; part[key] = 1; st.push([x, y]); }); }
+          if (!best || size > best.size) best = { size: size, part: part };
+        }
+        main[f] = best ? best.part : {};
+      }
+      var use = W.useTiles ? W.useTiles(p) : [[1, 0], [-1, 0], [0, 1], [0, -1]].map(function (o) { return [p.x + o[0], p.y + o[1]]; });   // where she stands to open it
+      return use.some(function (q) { return main[f][q[0] + ',' + q[1]]; });
+    };
+    for (var i = 0; i < spots.length; i++) {
+      var p = { id: 'christmas-gift', sw: 0, props: true, f: spots[i].f, x: spots[i].x, y: spots[i].y, r: 0 }; if (k) p.dress = k;
+      if (!W.check(p).ok) continue;
+      // and it mustn't shut in a gift already there
+      W.add(p); main = {}; if (W.pieces.every(function (q) { return q.id !== 'christmas-gift' || (q.f || 0) !== (p.f || 0) || reach(q); })) return p; W.remove(p);
+    }
+    return null;
+  };
   // opening a gift: the one with Keegan's note shows it; each of the others is a free Christmas piece
   SS.openGift = function (G, gift) {
     var W = G.W, S = G.save;

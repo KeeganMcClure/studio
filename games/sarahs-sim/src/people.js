@@ -92,12 +92,25 @@
     var img = figureFor(V, t); c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); c.ellipse(160, feet, 22, 7, 0, 0, 7); c.fill();
     c.imageSmoothingEnabled = false; c.drawImage(img, Math.round(160 - img.width / 2), Math.round(feet - img.height + 4)); return true;
   };
+  // decode a visitor's pictures ahead of their knock (first-20-minutes Job 1): head, body, face, hair, beard and clothes, and
+  // Sarah's or Keegan's head, which places a code face on a head with none drawn
+  SS.warmVisitor = function (key) {
+    var A = window.StudioArt, V = SS.VISITORS[key]; if (!A || !A.warm || !V) return;
+    if (V.group) { V.group.forEach(SS.warmVisitor); return; }
+    var art = V.art || (V.made && SS.madeArt && V.look ? SS.madeArt(V.look, V.outfit) : null); if (!art) return;
+    var ids = [art.head, 'body-' + art.body, art.face, art.beard, art.hair && art.hair.id, 'head-sarah', 'head-keegan'];
+    Object.keys(art.clothes || {}).forEach(function (k) { var w = art.clothes[k]; ids.push(w && w.id || w); });
+    A.warm(ids.filter(function (id) { return typeof id === 'string' && id; }));
+  };
   SS.drawFigureFace = function (c, key, x, y, sz, t) {
     var V = SS.VISITORS[key]; if (V && V.group) return SS.drawFigureFace(c, V.group[0], x, y, sz, t);   // a group's one face box: its first grown-up
     if (!V || !V.look) return false;
     var img = figureFor(V, t), cw = Math.min(img.width, 30), ch = cw, cx = Math.round((img.width - cw) / 2), cy = 2;
     var art = V.art || (V.made && SS.madeArt ? SS.madeArt(V.look, V.outfit) : null);
-    if (art && img.width === SS.ART_FIG_SIZE[0] && SS.artHeadBox) { var hb = SS.artHeadBox(art.head, 'style.front'); cw = ch = Math.max(30, hb[2] - hb[0] + 8); cx = Math.round((hb[0] + hb[2] - cw) / 2); cy = hb[1] - 3; }   // a picture figure: round its own head
+    if (art && img.width === SS.ART_FIG_SIZE[0] && SS.artHeadBox) {
+      var hb = SS.artHeadBox(art.head, 'style.front');
+      if (!hb) { c.fillStyle = '#e6efdf'; c.fillRect(x, y, sz, sz); c.strokeStyle = SS.P.rose; c.strokeRect(x + .5, y + .5, sz - 1, sz - 1); return true; }   // the head still decoding: the empty box this frame, never a code face
+      cw = ch = Math.max(30, hb[2] - hb[0] + 8); cx = Math.round((hb[0] + hb[2] - cw) / 2); cy = hb[1] - 3; }   // a picture figure: round its own head
     c.fillStyle = '#e6efdf'; c.fillRect(x, y, sz, sz); c.imageSmoothingEnabled = false;
     c.drawImage(img, cx, cy, cw, ch, x, y, sz, sz);
     c.strokeStyle = SS.P.rose; c.strokeRect(x + .5, y + .5, sz - 1, sz - 1); return true;

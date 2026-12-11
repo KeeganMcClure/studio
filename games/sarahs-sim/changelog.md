@@ -9,7 +9,7 @@ What the Developer has built, newest first. The Designer reads this before every
 - **Action poses (part C):** all 51 pose zoom pictures are listed and load (`"zoom"` added to each pose's sizes in `art.json`). Drawn where the map picture goes, 1:1 at 2×, 1.5 scale with no smoothing at 3×, recolored by the same rules. Hats, the phone glow and the other things drawn over a pose are drawn over it, scaled up. The cuddle, bed pair, hugs and bath use theirs too.
 - **The cats (part D):** the 98 cat zoom pictures are listed (`"zoom": true` on 46 cat entries) and draw like the poses. The stamped hats and bow have no zoom picture; beside a sharp cat the old blocky map picture looked wrong, so (the spec's Claude default) they draw the plain pose's zoom picture with the map hat or bow laid on top, scaled to the zoom.
 - **Furniture, walls, floors and the rest (part E):** every piece, rug, wall, wallpaper strip, floor tile, door, window, stair, plant and yard piece is filtered after its recolor, turn and pattern. **2×: MMPX** (McGuire and Gagiu's own JavaScript, MIT license, rewritten as `engine/smooth.js` so any game can use it). **3×: Scale3x.** I compared both on the 430 × 932 build (Keegan at the stove, the cuddle on the sofa): MMPX then 1.5 scale made uneven 1-and-2-pixel steps along the counter and sink edges; Scale3x keeps them straight, so it's the 3× pick (`?smooth=mmpx3` shows the other). Tiles are filtered, then tiled. The filtered copies sit in one capped cache (16 million pixels). `?smooth=off` keeps the plain blocks.
-- **Checks (part F):** a new block in `tools/check.js` at 430 × 932, ratio 3; a zoom picture block and zoom stops on the memory walk in `tools/art-check.js`. Run on the build with the chores merged in (steps run with node, as `npm run check` exits at once in the cloud): `check.js --art=code` all 87 passed, `check.js` all 87 passed, `art-check.js` all 32 passed. The new lines:
+- **Checks (part F):** a new block in `tools/check.js` at 430 × 932, ratio 3; a zoom picture block and zoom stops on the memory walk in `tools/art-check.js`. Run on the build with Dev's chores merged in (steps run with node, as `npm run check` exits at once in the cloud): `check.js --art=code` all 87 passed, `check.js` all 87 passed, `art-check.js` all 32 passed. The new lines:
   - `ok   sharp at zoom (spec 015 part F): at 2x and 3x the Style stack, the pose and cat zoom pictures and filtered pieces, nothing code that was a picture, taps on people, a cat, a piece and the floor land the same, quick frames at 3x` (3x walking: 2.2 ms a frame in the middle, 4.3 ms for 9 in 10; filtered copies 5.6 of their 16 million pixel cap)
   - `ok   the zoom pictures (spec 015): 51 pose and 98 cat zoom pictures listed, decoded, part maps, twice the map size`
   - `ok   memory (Job 2): lazy loading, every cache under its pixel limit through the home, catalog, Style, cooking and the street` (now with 2x and 3x stops on every floor)
@@ -24,50 +24,56 @@ What the Developer has built, newest first. The Designer reads this before every
 - The code-drawn pieces are filtered too, not only pictures, so a code piece beside a filtered picture doesn't look blockier. Steam, glows, sparkles, lights and the sky are not filtered; an effect painted into a piece's own sprite (a lit lamp's shade) is.
 - Party guests and visitors (the neighbors) are one PixelLab figure picture each, not Style layers, and have no bigger drawing, so at zoom they keep today's blown-up map picture (not filtered either: the filter is for furniture). Say if they look out of place beside Sarah and Keegan; the MMPX filter could go on them too.
 
-## Dec 11, 2026: The chores in pictures, and no code flash when cooking or a chore opens (Dev prompt Dec 10, chores)
+## Dec 11, 2026: The first 20 minutes as Sarah (Dev prompt Dec 11, Jobs 1 to 8) and the lost Christmas note (dates prompt, Job 1)
 
-From `handoffs/sarahs-sim-dev-prompt-2026-12-10-chores-in-pictures.md`. No new PixelLab gens. Tested in desktop Chromium at 430 × 932, 375 × 667 and 320 × 480; I haven't tested on a real iPhone (that's for Keegan's phone).
+- **Job 1, "SOMETHING WENT WRONG" when the first friend knocked:** confirmed the Designer's cause. On the phone a picture decodes the first time it's drawn, and while a head was still decoding `headBoxId` read its size (null) and threw. It now returns nothing until the picture is ready, and caches no box until then. Every caller copes: the knock bubble and face draw an empty box for that frame, Style and the Creator wait, and no code face shows for a moment. The visitor's head, body, face, hair and clothes start decoding 15 seconds before a knock.
+  - The search for other unguarded reads: `A.size(...)` was read with no check in `headBox` and `headBoxId` (fixed). The others (`pixart.js` the body stack, the clothes icon, `artRowFigure`, the cats, `featureTop`) are only reached once their picture has decoded, so they're safe. `A.anchor` reads the art list, not the picture, so it's never null for a listed picture.
+- **Job 2, the note gift behind the front wall:** the note gift goes first, on the floor tile seen best from the view the home opens with: no wall between it and the camera, no tall piece in front, the side in front of the tree preferred. The other two take the next best tiles. If none is free, it goes beside Sarah. The note that waits after Christmas uses the same spots. A gift's tap area is now 16 × 16.
+- **Job 3, the title:** on the first open (no save yet) the cursor starts on LIFE. Each mode has its grey line under it (the Designer's drafts). At 320 × 480 only the row under the cursor shows its line. In Sandbox from Dec 25 to Jan 6, with the note not yet found, one toast says the gifts are waiting in Life (once).
+- **Job 4, the opening moment:** toasts take turns (a short line of up to 3, no repeats). MERRY CHRISTMAS stays 6.5 seconds, sits under the top bar, and a tap closes it. The memory book's toast and the first-time tips wait until it's done. On Christmas morning, with a gift unopened, Life opens on the tree's floor, centred on the tree.
+- **Job 5, the catalog and the gig:** in Life with the tray closed, the bar's right side is a **+ CATALOG** button, in place of "TAP TO WALK". The Home tip reads the Designer's draft. A gig opens with the tray up and the room centred (the cause: those lines had ended up inside a comment). The hint line says DRAG A PIECE INTO THE ROOM, and BUILD is greyed with "Building waits until the gig is done."
+- **Job 6, Turn:** every turn re-centres the home at 1x. Zoomed in, it keeps whatever was in the middle of the view.
+- **Job 7, visitor speech:** the box shows 4 lines a page, one speaker per page, breaking at the end of a sentence when a page is full, with a blinking ▼ while more is waiting.
+- **Job 8, the small things:**
+  1. Tips keep clear of what they point at: the open action menu, Sarah's figure in Style and the catalog's tabs.
+  2. The needs card sits beside the action menu without covering it.
+  3. With something new in the memory book, it opens on the chapter and page of the newest moment.
+  4. The Guide's Life picture shows the top bar (day, time and coins) and the home under it, not the backdrop.
+  5. A drop where a piece can't go says CAN'T GO THERE with the reason, at once even while a holiday toast is up, and the card stays in the tray.
+  6. The code glasses on picture figures of real and made people move with that head, onto the eyes (the placeholder friend's sat on her brow), in the portrait, the knock bubble and the visitor scene.
+  7. The menu button keeps one place on the right rail: it's at the top of the bottom group now, with Group and Yard under it, and the rail no longer moves down when an action is lined up.
+- **Dates Job 1, the lost Christmas note:** the gifts were placed as the day's dressing, so the next day took them away, the note with them, and a flag stopped it coming back. A gift from the tree now has no day key and stays until she opens it. The note's return looks for the note itself, not the flag, so a save that lost it gets it back on its next open. Plain gifts still unopened after Jan 6 go quietly; the note gift never does. A second Christmas doesn't add a second note gift while the first still waits.
+- **Found by the full checks and fixed:** a party's start and a fresh open no longer wait behind older toasts in the new toast line. The Build tool's answers (CAN'T GO THERE and the rest) show at once. A gift is never placed where it's shut in: every gift on that floor must still be reachable. The turning check now reads the middle of what's on screen, not the camera point, and the title check expects LIFE for a new save (Job 3).
+- **Changes from the prompts:** "TAP TO WALK" is gone from Life's bar (+ CATALOG takes its place). The menu button moved above Group and Yard rather than staying last. The rail starts at the same height when an action is lined up, since her action icons are at the left.
+- **Left:** dates Jobs 2 and 3 come next, in their own PR. The real iPhone test is Dec 20 to 22. Money pacing was not in this prompt. No bible To do line closes.
+- **Checks:**
+  - `sync-shared.js check`: passed. `sound-check.js`: passed. `build.js`: built.
+  - `check.js --art=code`: all checks passed (91). `check.js` with pictures: all checks passed (93). `art-check.js`: all art checks passed.
+  - The full runs first failed one older check (the Dec 9 sweep looked for TAP TO WALK on Life's tray); it now looks for + CATALOG and passes in both modes.
+  - The lines for this work, ok in both modes (Job 1's runs with pictures only, as it's about pictures decoding):
+    - the first 20 minutes, Job 1: the knock, Style and the Creator with pictures decoding lazily, no page error
+    - the first 20 minutes, Job 2: Dec 25 9:30 on a new Life save, the note gift in sight and one tap opens its menu
+    - the first 20 minutes, Job 6: four turns on every floor, the home inside the view each time
+    - the first 20 minutes, Job 7: at 320 x 480 the longest story line wraps inside the dialog box
+    - dates Job 1: the note gift waits from Dec 25 through Dec 26, Dec 31 and Jan 10, files the note, and comes back to an old save
+    - the first 20 minutes walk-through, decoding lazily: title, Christmas morning, the note into the book, the friend, the gig handed in
+    - the post-switch sweep (Dec 9): a knock waits while she's mid-something (B 29), near taps pick the cat, person or piece (F 89), Bigger text stays in the gig and challenge cards (F 90), the reminder follows ?date= (G 97), the yard opens at the home's 1x, 2x or 3x (F 83)
 
-### Job 1: the eight chores in pictures
+## Dec 11, 2026: The eight chores in pictures, and no code flash when cooking or a chore opens (Dev prompt Dec 10, Jobs 1 and 2)
 
-- **Listed:** the 28 chore pictures from Dec 6 are now in `art.json` as `minigame` pieces (bottom-centre anchors from their recipes, all-fixed part maps, approved Dec 6), so they switch on with cooking's.
-- **Switched over whole, like cooking:** `SS.choreArtMissing()` / `SS.choreArtOn()` in `chores.js`. The chores draw their pictures only when every piece is listed; if one is missing or fails, all eight stay code. `?art=code` keeps them code.
-- **What each chore shows now** (whole-number scales):
-  - **Mow:** the red mower picture (1x), facing the way she pushes it.
-  - **Weed:** each weed is its dandelion picture; a stubborn one still wobbles and keeps its pink dot; a pulled one flies off as the pulled weed with its roots. The beds stay code.
-  - **Water:** the watering can (1x), mirrored so it pours from the spout onto the plant; the drops stay code.
-  - **Rake:** each leaf is one of the four leaf pictures, keeping its color (1x); the pile is the leaf-pile picture, 1x, then 2x once more than half the leaves are in; the rake picture's tines sit where she sweeps. Louie's jump stays.
-  - **Shovel:** the snow shovel (1x), its blade where she clears; the two snow piles at the path's edges are the snow-pile picture, 1x, then 2x past half the path. The snow on the ground, the path and the door stay code.
-  - **Dishes:** the counter stays code; the sink picture (2x) sits in it behind the plate. The plate is the clean plate picture (2x) with the code grime over it, fading spot by spot as she scrubs. The sponge follows her finger while she scrubs, the suds pictures drift over the plate, and the rinsed stack grows a plate at a time (see Changes).
-  - **Vacuum:** the vacuum picture (1x); each dust spot is a dust bunny. The room stays code; Ralph walks off as before.
-  - **Laundry:** the basket picture with clothes in it (1x); each piece is its flat picture at 2x, then folded in half (the flat picture's top half flipped down over its bottom half, no stretching), then its folded picture at 2x; the stack on the right is the folded pictures at 1x. The code colors are gone. Louie still curls in the basket.
-- **Kept as they were:** every tap area, the touch controls, the progress bar, pay and replays, Done early, the cats' moments, the sparkle on the home, the Sandbox list and both seasons' chores. Tap areas follow the game's positions, not the pictures.
-- **Still code, on purpose:** the small icons in each chore's header and in the Sandbox Chores list (they are UI icons, not the pieces), the yard ground, beds, rooms, snow, drops, grime and sparkles.
-
-### Job 2: no code flash when cooking or a chore opens
-
-- Whether cooking or the chores are "in pictures" now means every piece is listed and none failed, not "already decoded". So a picture that's still decoding draws nothing for that moment, never the code drawing. Before, asking also started decoding every cooking picture at once; now asking decodes nothing (a new `StudioArt.listed()` in `engine/art.js`). A picture that fails to decode now also counts, so the whole set falls back to code.
-- **Decoding ahead:** the recipe card decodes its plated dish, the ones either side and the pan, board and knife; picking a dish decodes its ingredients. A chore decodes only its own pieces when it opens.
-
-### Checks
-
-- `chores (spec 005 D)` now also fails if a chore piece draws in code while the chores are in pictures, and, in the `--art=code` run, if they draw in pictures.
-- art-check: the cooking block also lists and draws every chore picture (all 29 drawn, none in code); new block 4j opens three recipes and all eight chores from a fresh lazy load and fails on any code frame, and checks a chore warms only its own pieces. The 10% size rule is for furniture against its code drawing, so it doesn't apply to minigame pictures; the on-disk block checks their files, part maps and anchors.
-- Passing lines:
-  - `ok   chores (spec 005 D): all eight played to the end with one thumb at 375 and 320, in pictures (code with ?art=code, never a mix), ...` (both art modes)
-  - `ok   cooking (spec 006 E): the nineteen dishes play to the end by buttons at 375 x 667 and 320 x 480, moments, serve, eating fills both, Sandbox` (both art modes)
-  - `ok   Christmas morning, cooking and the chores (Job 3; Dec 10 chores): ... cooking and the chores in pictures`
-  - `ok   no code flash when cooking or a chore opens (Dec 10 chores, Job 2): three recipes and all eight chores from a fresh lazy load, only their own pieces warmed`
-  - art-check: `all art checks passed`
-  - the whole of `node tools/check.js` (pictures on): `all checks passed` (86 blocks). With `--art=code` I ran the cooking and chores blocks, both pass; the engine change does nothing with `?art=code`.
-- `npm run check` itself wasn't used (it exits 216 in this container); I ran its steps with node: the shared-copy check, the sound check and the build pass.
-
-### Changes from the spec
-
-- **The laundry basket** is listed as `chore-basket`: the chore's basket picture is a copy of `minigames/laundry-basket.one.png` under its own name, because the furniture's `laundry-basket` entry already uses that file name (the small furniture basket), and the build takes the first folder that has a name. Nothing redrawn.
-- **The rinsed stack:** `plate-stack` is three plates in one picture, so it can't grow plate by plate as it is. The stack is built from it: one plate is the clean plate picture (1x); two or more are the stack picture's top plate, a rim band for each plate between, and its bottom rim.
-- **`plate-dirty`:** not used as the scrubbed plate's first frame (its own sauce marks would jump to the code grime on her first touch). Instead the dirty plates still waiting sit stacked at the left of the counter (1x), one fewer each time she rinses one.
-- **The optional extras** (dish soap, dish towel): skipped; the counter isn't empty with the sink and the plates.
+- **Job 1, the chores in pictures:** all eight chores now draw with the 29 PixelLab chore pieces in `assets/pixellab/minigames/`: the mower (it faces the way you drag), weeds and pulled weeds, the watering can, the rake and the four leaf colors with the leaf pile, the snow shovel and snow piles, the sink with dirty and clean plates, the sponge and suds, the vacuum and dust bunnies, the laundry basket and the four clothes, flat and folded (with a half-fold frame in between). The pieces are listed in `art.json` with their anchors (bottom centre) and switch on as a set: a chore shows in pictures only when every piece it uses is there.
+- Sizes: tools, leaves, dust and weeds at 1x; the leaf pile and snow piles grow from 1x to 2x as you work; the sink, plates and laundry at 2x; folded clothes stack at 1x.
+- **Job 2, no code flash:** cooking and the chores no longer check "is this picture decoded?" (which was false for a moment on the phone, so the code drawing showed first). They check "is this picture there?" (`StudioArt.avail` in `engine/art.js`), then warm what they need: a chore its pieces when it opens, a recipe its dish, its neighbours' dishes, its steps' pictures and the board and knife.
+- **Changes from the prompt:**
+  - The basket is `chore-basket`, not `laundry-basket`: a furniture picture already had that name, and the build found the furniture one first (14 × 15, the wrong picture). The files and recipe were renamed; the recipe notes it.
+  - `plate-stack` is listed but not drawn: the rinsed plates stack as `plate-clean` pictures one by one, so the stack grows as you wash.
+  - The small chore icons in headers and lists stay in code (not in the prompt's piece list).
+- **Left:** the real iPhone test (Dec 20 to 22). No bible To do line closes with this prompt.
+- **Checks** (run step by step: `npm run check` stops at once in the cloud container, a known exit 216, so its steps were run one by one):
+  - `sync-shared check`: Shared copies match their sources. `sound-check`: ok. `build`: ok.
+  - `check.js --art=code`: all checks passed (art: code), 86 lines, including "ok chores (spec 005 D): in code with ?art=code, all eight played to the end with one thumb at 375 and 320…".
+  - `check.js` (pictures): all checks passed, 87 lines, including "ok chores (spec 005 D): in pictures, none drawn in code, all eight played to the end…" and "ok no code flash (Dec 10 Job 2): lazy decoding, three recipes and every step, all eight chores, never a frame in code".
+  - `art-check.js`: all art checks passed, including "ok the chores in pictures (Dec 10 Job 1): 29 pieces listed, decoded, anchored bottom centre, each drawn in its chore, none in code".
 
 ## Dec 11, 2026: Glasses, boots and caps fitted in Style, a steady background when zooming, no more frozen game after one error, the wand toward the cat (Keegan's bugs); a solo sleep picture asked for
 

@@ -73,7 +73,10 @@
     SS.HOMES.gig = home;
     G.gig = { k: k, offer: o, home: { W: G.W, agents: G.agents, floor: G.floor, view: SS.view.k, undo: G.undo, cam: { x: G.cam.x, y: G.cam.y, zoom: G.cam.zoom }, walls: G.walls, tray: G.tray.open }, start: Date.now() };
     G.menu = null; G.sel = null; G.hold = null; G.paint = null;
-    G.W = SS.World(home, []); (o.keep || []).forEach(function (p) { G.W.add(JSON.parse(JSON.stringify(p))); }); G.agents = []; G.floor = 0;   // a home redo opens with her design kept (spec 008, part C) SS.view.k = 0; G.undo = []; G.walls = 'cut'; G.tray.open = true; G.tray.tab = 'seating'; G.tray.page = 0;
+    G.W = SS.World(home, []); (o.keep || []).forEach(function (p) { G.W.add(JSON.parse(JSON.stringify(p))); }); G.agents = []; G.floor = 0;   // a home redo opens with her design kept (spec 008, part C)
+    // it opens with the catalog tray up and the room centred above it (first-20-minutes Job 5: these were lost inside the
+    // comment above, so a gig opened turned as her home was, with the tray closed and the room off to the side)
+    SS.view.k = 0; G.undo = []; G.walls = 'cut'; G.tray.open = true; G.tray.tab = 'seating'; G.tray.page = 0;
     SS.view.L = G.W.lot; G.centerCam(true); G.changed(false);
   };
   function leave(G) {

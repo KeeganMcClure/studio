@@ -14,6 +14,9 @@
 //   Doors, windows, floors, papers and stairs are parts C and D (after Keegan's playtest of A and B).
 (function () {
   var FH = SS.FH, P = SS.P;
+  // every toast here answers what she just did with the build tools, so it shows at once and never waits behind another
+  // (the toast queue, first-20-minutes Job 4)
+  function say(G, text, ms, line) { G.toast(text, ms, line, { now: true }); }
   var LOTS = SS.LOTS = { 16: 'SMALL LOT', 24: 'MEDIUM LOT', 32: 'LARGE LOT' };
   SS.STREET = [{ id: 'lot-small', lot: 16 }, { id: 'lot-medium', lot: 24 }, { id: 'lot-large', lot: 32 }];
   var TILE_PRICE = 5;
@@ -71,7 +74,7 @@
     var S = G.save, k = 1; while ((S.homes || {})['new-' + k]) k++;
     var id = 'new-' + k; SS.homeRec(S, id, true); S.homes[id].data = emptyLot(id, n); S.homes[id].pieces = [];
     SS.goHome(G, id); SS.enterBuild(G);
-    G.toast('A NEW ' + LOTS[n], 1800, n + ' by ' + n + ' tiles. Drag a box to make a room.');
+    say(G, 'A NEW ' + LOTS[n], 1800, n + ' by ' + n + ' tiles. Drag a box to make a room.');
   };
 
   // going to another home: her own home (and everyone in it) waits as it was, like a gig (gig.js)
@@ -254,7 +257,7 @@
   }
   SS.placeStairs = function (G, x, y) {
     var B = G.build, D = SS.toLotForm(SS.homeData(G.save, G.save.home)), r = stairsEdit(D, G.W, G.floor, x, y, B.stairs || 'straight', B.stairRot || 0);
-    if (r.D) commit(G, r.D, 'STAIRS BUILT'); else G.toast(r.why, 1500);
+    if (r.D) commit(G, r.D, 'STAIRS BUILT'); else say(G, r.why, 1500);
     return !!r.D;
   };
   // ---------- part D: floors and papers, by room (a tap fills the room; Claude default) ----------
@@ -370,7 +373,7 @@
   function commit(G, D, label) {
     var S = G.save, rec = SS.homeRec(S, S.home, true), before = SS.homeData(S, S.home);
     var cost = G.mode === 'life' ? worth(D) - worth(before) : 0, spent = (before.spent || 0);
-    if (cost > 0 && (S.coins || 0) < cost) { G.toast('NOT ENOUGH COINS', 2000, 'That\'s ' + cost + ' coins and you have ' + (S.coins || 0) + '. Gigs at the desk pay 100 to 200.'); return false; }
+    if (cost > 0 && (S.coins || 0) < cost) { say(G, 'NOT ENOUGH COINS', 2000, 'That\'s ' + cost + ' coins and you have ' + (S.coins || 0) + '. Gigs at the desk pay 100 to 200.'); return false; }
     G.snapshot();
     var refund = cost < 0 ? Math.min(-cost, spent) : 0;
     D.spent = Math.max(0, spent + (cost > 0 ? cost : -refund));
@@ -391,7 +394,7 @@
     var line = [];
     if (cost > 0) line.push('-' + cost + ' coins'); if (refund) line.push('+' + refund + ' coins back');
     if (gone.length) line.push(gone.length + (gone.length === 1 ? ' piece went' : ' pieces went') + ' to storage');
-    if (label || line.length) G.toast(label || 'DONE', 1300, line.join(' · '));
+    if (label || line.length) say(G, label || 'DONE', 1300, line.join(' · '));
     if (S.home !== 'philly' && SS.moment && (before.floors.every(function (fl) { return !fl.rooms.length && !(fl.walls || []).length; }))) SS.moment(G, 'first-wall');
     SS.checkNewHome(G);
     return true;
@@ -403,7 +406,7 @@
     var D = SS.toLotForm(SS.homeData(S, S.home));
     if (name === undefined) { try { if (!navigator.webdriver && window.prompt) name = window.prompt('Name this home', D.name === 'NEW HOME' ? '' : D.name.charAt(0) + D.name.slice(1).toLowerCase()); } catch (e) {} }
     if (!name || !String(name).trim()) return;
-    D.name = String(name).trim().slice(0, 16).toUpperCase(); SS.homeRec(S, S.home, true).data = D; G.W.home.name = D.name; G.changed(true); G.toast(D.name, 1400, 'Your home has a name.');
+    D.name = String(name).trim().slice(0, 16).toUpperCase(); SS.homeRec(S, S.home, true).data = D; G.W.home.name = D.name; G.changed(true); say(G, D.name, 1400, 'Your home has a name.');
   };
   // "A whole new home finished" (spec 004, part E, Claude default): a built home with at least 3 rooms, a front door, a window in
   // every room and furniture in every room
@@ -443,7 +446,7 @@
   SS.TRAY_H.build = 92;
   SS.enterBuild = function (G) {
     if (G.yard) SS.leaveYard(G);
-    if (G.gig) { G.toast('GIGS ARE FOR DECORATING', 1600, 'Their walls stay as they are.'); return; }
+    if (G.gig) { say(G, 'GIGS ARE FOR DECORATING', 1600, 'Their walls stay as they are.'); return; }
     if (G.hold && G.cancelHold) G.cancelHold(false);
     G.deselect(); G.bubble = null; G.meters = null; G.focus = null;
     G.build.on = true; G.build.wall = null; G.build.drag = null; G.tray.open = true; G.walls = 'cut';   // walls cut away while building (Claude default)
@@ -503,7 +506,7 @@
     var cy = y + 53;
     if (B.tool === 'room' || B.tool === 'wall') {
       var cw = (W - 8) / PAPER_KEYS.length;
-      PAPER_KEYS.forEach(function (k, i) { var cx = 4 + i * cw; paperCard(c, k, cx + 1, cy, cw - 2, B.paper === k); hit(G, cx, cy - 2, cw, 28, function () { B.paper = k; G.toast((SS.PAPERS[k].name || k.toUpperCase() + ' STRIPE').toUpperCase(), 800, 'New rooms get this wall style.'); }); });
+      PAPER_KEYS.forEach(function (k, i) { var cx = 4 + i * cw; paperCard(c, k, cx + 1, cy, cw - 2, B.paper === k); hit(G, cx, cy - 2, cw, 28, function () { B.paper = k; say(G, (SS.PAPERS[k].name || k.toUpperCase() + ' STRIPE').toUpperCase(), 800, 'New rooms get this wall style.'); }); });
     } else if (B.tool === 'door' || B.tool === 'window' || B.tool === 'floor' || B.tool === 'paper') {
       var isD = B.tool === 'door', isW = B.tool === 'window', isF = B.tool === 'floor';
       var kinds = isD ? DOORS.map(function (d) { return d[0]; }) : isW ? WINDOWS.map(function (d) { return d[0]; }) : isF ? SS.FLOOR_KINDS : SS.PAPER_KINDS;
@@ -539,7 +542,7 @@
         if (on) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(kx + 2, cy + 1, sw2 - 4, 18); c.lineWidth = 1; }
         hit(G, kx, cy - 1, sw2, 22, function () { B.stairs = k; });
       });
-      SS.btn(6, cy + 23, 70, 'TURN ↻', false, 12, 5); hit(G, 6, cy + 22, 70, 14, function () { B.stairRot = ((B.stairRot || 0) + 1) % 4; G.toast('TURNED', 600); });
+      SS.btn(6, cy + 23, 70, 'TURN ↻', false, 12, 5); hit(G, 6, cy + 22, 70, 14, function () { B.stairRot = ((B.stairRot || 0) + 1) % 4; say(G, 'TURNED', 600); });
       SS.vt(G.floor >= 2 ? 'No floor above this one.' : 'Up to a room on floor ' + (G.floor + 2) + '.', 82, cy + 25, P.soft, 11);
     } else if (B.tool === 'erase') {
       SS.vt('Tap a wall to erase it, or a floor tile to take it out.', 8, cy + 2, P.ink, 12);
@@ -580,7 +583,7 @@
   SS.buildDragEnd = function (G) {
     var d = G.build.drag; if (!d) return; G.build.drag = null;
     var r = tryShape(G, d);
-    if (!r.D) { G.toast(r.why || 'NOT THERE', 1300); return; }
+    if (!r.D) { say(G, r.why || 'NOT THERE', 1300); return; }
     commit(G, r.D, d.tool === 'room' ? 'ROOM BUILT' : 'WALL BUILT');
   };
   SS.buildCancel = function (G) { G.build.drag = null; };
@@ -599,11 +602,11 @@
   // a door or window onto a wall segment (the door and window tools; the checks call it too)
   SS.placeOnWall = function (G, s) {
     var B = G.build, W = G.W, D0 = function () { return SS.toLotForm(SS.homeData(G.save, G.save.home)); };
-    if (!s) { G.toast('TAP A WALL', 1000, B.tool === 'door' ? 'Doors snap onto any wall.' : 'Windows snap onto any wall.'); return; }
+    if (!s) { say(G, 'TAP A WALL', 1000, B.tool === 'door' ? 'Doors snap onto any wall.' : 'Windows snap onto any wall.'); return; }
     var Dd = D0();
-    if (B.tool === 'door' && B.pickFront) { B.pickFront = false; if (s.op === 'door' && s.ext && G.floor === 0) { Dd.front = [s.x, s.y, s.axis]; commit(G, Dd, 'THE FRONT DOOR'); } else G.toast('TAP AN OUTSIDE DOOR', 1400, 'On the first floor.'); return; }
+    if (B.tool === 'door' && B.pickFront) { B.pickFront = false; if (s.op === 'door' && s.ext && G.floor === 0) { Dd.front = [s.x, s.y, s.axis]; commit(G, Dd, 'THE FRONT DOOR'); } else say(G, 'TAP AN OUTSIDE DOOR', 1400, 'On the first floor.'); return; }
       var rr = B.tool === 'door' ? placeDoor(Dd, W, G.floor, s, B.door || 'wood', B.doorCol || null) : placeWindow(Dd, W, G.floor, s, B.win || 'sash', B.winCol || null);
-      if (rr.D) commit(G, rr.D, rr.label); else G.toast(rr.why, 1400);
+      if (rr.D) commit(G, rr.D, rr.label); else say(G, rr.why, 1400);
       return;
   };
   SS.buildTap = function (G, w, tl) {
@@ -611,7 +614,7 @@
     if (B.tool === 'door' || B.tool === 'window') { SS.placeOnWall(G, s); return; }
     if (B.tool === 'stairs') { SS.placeStairs(G, tl[0], tl[1]); return; }
     if (B.tool === 'floor' || B.tool === 'paper') {
-      var Dp = D0(), rm = roomIn(Dp, G.floor, tl[0], tl[1]); if (!rm) { G.toast('TAP A ROOM', 1000); return; }
+      var Dp = D0(), rm = roomIn(Dp, G.floor, tl[0], tl[1]); if (!rm) { say(G, 'TAP A ROOM', 1000); return; }
       if (B.tool === 'floor') { rm.floor = B.floorKind || 'planks'; if (B.floorCol) rm.floorCol = B.floorCol; else delete rm.floorCol; commit(G, Dp, 'FLOOR LAID'); }
       else { rm.paper = B.paperKind || 'paint'; rm.paperCol = B.paperCol || (B.paperKind === 'nina' ? null : '#ecc1b2'); if (!rm.paperCol) delete rm.paperCol; commit(G, Dp, 'PAPERED'); }
       return;
@@ -620,9 +623,9 @@
       var st0 = W.stairAt(G.floor, tl[0], tl[1]);   // erasing stairs closes the stairwell again
       if (st0) { var Ds = D0(); Ds.stairs = (Ds.stairs || []).filter(function (q) { return !(q.floor === G.floor && q.tiles.some(function (t) { return t[0] === tl[0] && t[1] === tl[1]; })); }); commit(G, Ds, 'STAIRS TAKEN OUT'); return; }
       if (s && (s.op === 'door' || s.win)) { var De = D0(); if (removeOn(De, G.floor, s)) { commit(G, De, s.op === 'door' ? 'DOOR TAKEN OUT' : 'WINDOW TAKEN OUT'); return; } }
-      if (s) { var r = eraseRun(SS.toLotForm(SS.homeData(G.save, G.save.home)), G.floor, SS.wallRun(W, G.floor, s)); if (r.D) commit(G, r.D, 'WALL ERASED'); else G.toast(r.why, 1400); return; }
+      if (s) { var r = eraseRun(SS.toLotForm(SS.homeData(G.save, G.save.home)), G.floor, SS.wallRun(W, G.floor, s)); if (r.D) commit(G, r.D, 'WALL ERASED'); else say(G, r.why, 1400); return; }
       var r2 = eraseTile(SS.toLotForm(SS.homeData(G.save, G.save.home)), G.floor, tl[0], tl[1]);
-      if (r2.D) commit(G, r2.D, 'FLOOR TILE ERASED'); else G.toast(r2.why, 1200);
+      if (r2.D) commit(G, r2.D, 'FLOOR TILE ERASED'); else say(G, r2.why, 1200);
       return;
     }
     if (s && (B.tool === 'room' || B.tool === 'wall')) { B.wall = { f: G.floor, run: SS.wallRun(W, G.floor, s).map(function (q) { return [q.x, q.y, q.axis]; }) }; return; }
@@ -633,14 +636,14 @@
   SS.moveWall = function (G, dir) {
     var run = pickedRun(G); if (!run) return;
     var r = moveRun(SS.toLotForm(SS.homeData(G.save, G.save.home)), G.floor, run, dir);
-    if (!r.D) { G.toast(r.why, 1200); return; }
+    if (!r.D) { say(G, r.why, 1200); return; }
     var keep = G.build.wall;
     if (commit(G, r.D, null)) { keep.run = keep.run.map(function (q) { return q[2] === 'x' ? [q[0], q[1] + dir, q[2]] : [q[0] + dir, q[1], q[2]]; }); G.build.wall = keep; if (!pickedRun(G)) G.build.wall = null; }
   };
   SS.eraseWall = function (G) {
     var run = pickedRun(G); if (!run) return;
     var r = eraseRun(SS.toLotForm(SS.homeData(G.save, G.save.home)), G.floor, run);
-    if (r.D) commit(G, r.D, 'WALL ERASED'); else G.toast(r.why, 1400);
+    if (r.D) commit(G, r.D, 'WALL ERASED'); else say(G, r.why, 1400);
   };
   // the D-pad moves a picked wall: a press across it moves it that way, in the view she's looking from
   SS.wallPress = function (G, k) {
