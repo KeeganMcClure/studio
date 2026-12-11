@@ -1,6 +1,6 @@
 # Spec 016: The Coming soon board
 
-Status: picks approved by Keegan, Dec 11, 2026 (Mountain time); mockup `coming-soon-v2` to approve · Written 2026-12-11 by the Game Designer · Game: Sarah's Sim · To do: Coming soon board
+Status: picks approved by Keegan, Dec 11, 2026 (Mountain time); mockup `coming-soon-v3` to approve · Written 2026-12-11 by the Game Designer · Game: Sarah's Sim · To do: Coming soon board
 
 ## In plain words
 
@@ -8,7 +8,7 @@ A **COMING SOON** row in the Start menu opens a corkboard. Pinned to it are pola
 
 Only big features get a card, never small fixes (Keegan, Dec 11).
 
-Mockup: `mockups/coming-soon-v2.png` (January tab, March tab, an opened card, on her iPhone 15 Pro Max; `coming-soon-v2-430x932.png` is the January board alone). Every picture on a card is one already in the game, or simple code. `coming-soon-v1` was the first draft with two months on one page.
+Mockup: `mockups/coming-soon-v3.png` (January tab, March tab, an opened card, on her iPhone 15 Pro Max; `coming-soon-v3-430x932.png` is the January board alone). v3 puts Biscuit on the neighbors card. Every picture on a card is one already in the game, or simple code. `coming-soon-v1` was the first draft with two months on one page; `coming-soon-v2` had the sheet stand-in on the neighbors card.
 
 ## Keegan's picks (Dec 11, 2026)
 
@@ -49,7 +49,7 @@ The cards live in one data list in the code (id, month, title lines, note lines,
 
 | id | Month | Title | Note | Picture |
 | --- | --- | --- | --- | --- |
-| `neighbors` | January | The neighbors / move in | Dot, Marco and Jules, Theo and Priya move in on the block, and Priya brings Biscuit the dog. They knock, chat, ask for gigs and come to your parties. | Sneak peek (below); a SNEAK PEEK tag |
+| `neighbors` | January | The neighbors / move in | Dot, Marco and Jules, Theo and Priya move in on the block, and Priya brings Biscuit the dog. They knock, chat, ask for gigs and come to your parties. | Biscuit (`neighbors/biscuit-stand.side`, Keegan's pick, try 4) at 2× on blush, three rowhouse doors behind him and a soft shadow; a SNEAK PEEK tag |
 | `sharper` | January | Sharper up / close | Furniture, walls and floors redrawn twice as big, so they stay crisp when you zoom in on a room. | The three-seat sofa at 2×, cropped, with three sparkles |
 | `creator` | January | More faces / and hair | More faces, hair and clothes in the Creator for everyone you make. | A made-up Creator person in the mirror, head and shoulders, with four hair color chips (never a real person's face) |
 | `walls` | January | New walls / and floors | More wallpapers, floors, doors and stairs to build with. | Two wallpapers side by side (floral, stripes) over planks, with the arched door |
@@ -62,7 +62,7 @@ The cards live in one data list in the code (id, month, title lines, note lines,
 | `out` | March | Going out / together | Walk down the street with Keegan to a café, the park or the farmers market. Dress up, and it goes in the memory book. | Park bench and bistro set on grass, a little CAFE sign |
 | `homes` | March | A new home / (one line) | Move to a new place or keep a second home, with a moving day. | Sarah's rowhouse, moving boxes and a key on a tag |
 
-- **The sneak peek:** until Keegan signs off on gens for it, the neighbors card shows the code stand-in from the mockup (a person and a dog under white sheets with question marks, the dog's tail peeking out). If Keegan approves picture(s) for it, they replace the stand-in with no other change.
+- **The sneak peek:** Biscuit, Priya's long-haired dachshund, drawn in PixelLab Dec 11 (about 12 gens, Keegan's sign-off) and reused for his January visits. A small props grid Keegan signed off on (mailbox, recipe book, palette and yarn, cat toys, moving box and more, about 15 gens) may replace the code pictures on the February and March cards when it lands; until then, those cards use the pictures above.
 - **When a feature ships:** its card gets a HERE NOW! stamp for that update, then is gone in the next one. New cards come with the update that adds them, and light up the new-cards dot.
 - **Each card is a promise:** every feature on it gets its own spec and an approved mockup before it's built, in its month (bible To do, Roadmap to March). A card whose feature slips moves to the next tab, and the board never shows a month past March.
 - No real people, brands or private story on any card. Cards and notes are the same in her private copy and the public build.
