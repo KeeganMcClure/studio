@@ -502,12 +502,28 @@
     });
     StudioIso.sort(items).forEach(function (it) {
       if (it.kind === 'piece') {
-        var sp = it.sp; c.drawImage(sp.cv, it.dx, it.dy);
+        var sp = it.sp;
+        if (it.clip) { c.save(); clipFront(c, it.clip); c.drawImage(sp.cv, it.dx, it.dy); c.restore(); } else c.drawImage(sp.cv, it.dx, it.dy);
         if (o.sel === it.p.uid) { c.save(); c.globalCompositeOperation = 'source-atop'; c.restore(); }
         if (hits) hits.push({ p: it.p, sp: sp, x: it.dx, y: it.dy });
       } else it.draw(c);
       if (it.kind === 'agent' && hits) hits.push({ agent: it.a, box: [it.l, it.t, it.r, it.b] });
     });
+  }
+  // the front walls (as the view sees them) a floor piece stands against: its picture is clipped at each one's outer face along
+  // the floor, so a picture a little bigger than its tiles never hangs out over the wall (minigames prompt Dec 11, Job 6: the
+  // bath tub's feet over the bricks). Nothing inside the room reaches below that line on screen, so only what pokes out goes
+  function frontWalls(W, p, ft, Z) {
+    var f = W.floorOf(p) || 0, k = SS.view.k, vf = SS.vrect(ft[0], ft[1], ft[2], ft[3]), out = null;
+    var roomAt = function (vx, vy) { var w = SS.vxy(vx, vy, (4 - k) % 4); return W.room(f, Math.floor(w[0]), Math.floor(w[1])) || null; };
+    for (var vy = vf[1] + .5; vy < vf[3]; vy++) if (roomAt(vf[2] - .5, vy) !== roomAt(vf[2] + .5, vy)) { (out = out || { Z: Z }).x = vf[2] + .07; break; }
+    for (var vx = vf[0] + .5; vx < vf[2]; vx++) if (roomAt(vx, vf[3] - .5) !== roomAt(vx, vf[3] + .5)) { (out = out || { Z: Z }).y = vf[3] + .07; break; }
+    return out;
+  }
+  function clipFront(c, cl) {   // keep what's above each front wall's floor line on screen
+    var half = function (a, b) { c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.lineTo(b[0], b[1] - 4000); c.lineTo(a[0], a[1] - 4000); c.closePath(); c.clip(); };
+    if (cl.x !== undefined) half(Q(cl.x, -200, cl.Z), Q(cl.x, 200, cl.Z));
+    if (cl.y !== undefined) half(Q(-200, cl.y, cl.Z), Q(200, cl.y, cl.Z));
   }
   function isUnder(W, p, uid) { var h = W.hostOf(p); return !!h && (h.uid === uid || isUnder(W, h, uid)); }
   function pieceItem(W, p, d, Z, t, mode) {
@@ -533,7 +549,7 @@
     // the sort box sits inside the walls' thickness (.07 each side), so a piece pushed against a wall never overlaps it and
     // always sorts on the right side of it (Keegan's playtest, Nov 26: pieces by the front walls drew over them with walls up)
     var ins = d.kind === 'small' ? .3 : .1, vb2 = SS.vrect(ft[0] + ins, ft[1] + ins, ft[2] - ins, ft[3] - ins);
-    return { kind: 'piece', p: p, sp: sp, dx: Math.round(q[0] - sp.ox), dy: Math.round(q[1] - sp.oy), x0: vb2[0], x1: vb2[2], y0: vb2[1], y1: vb2[3], z0: Z, z1: Z + (d.h || 20) };
+    return { kind: 'piece', p: p, sp: sp, dx: Math.round(q[0] - sp.ox), dy: Math.round(q[1] - sp.oy), x0: vb2[0], x1: vb2[2], y0: vb2[1], y1: vb2[3], z0: Z, z1: Z + (d.h || 20), clip: frontWalls(W, p, ft, Z) };
   }
 
   // ---------- light ----------

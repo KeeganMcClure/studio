@@ -4402,8 +4402,7 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles. shift 1 (Developer, Dec 6): the pictures run across the tub's tiles at turn 0, so its turns start one step on.",
-    "shift": 1,
+    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles. No shift (Developer, Dec 11): the Dec 6 shift 1 was for the first pictures; the redrawn ones (PR #484) already run along the tub's tiles, and the shift turned them across, so the tub hung past the wall (minigames prompt Dec 11, Job 6).",
     "props": [
       {
         "id": "prop-bubble-bath",

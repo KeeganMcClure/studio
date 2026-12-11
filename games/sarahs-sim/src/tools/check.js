@@ -2882,6 +2882,56 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('minigames Job 5: the camera photo and the Guide pictures show the sky and the neighborhood behind the home, not black', r.concat(errors)); await ctx.close();
   }
 
+  // ---------- minigames Job 6: no picture through a wall ----------
+  // every floor piece of the starting home that stands against a wall, on every floor at all four turns: the scene drawn with
+  // and without it, and none of what it adds lies outside a wall it stands against at floor level (the bath tub's feet hung
+  // over the bricks); the tub's picture also lines up with its tiles at every turn
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-06-20&clock=11:00', w: 430, h: 739 });
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], W0 = G, wait = ms => new Promise(r => setTimeout(r, ms)); void W0;
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; const W = G.W;
+      const look = { tint: null, glow: 0, snow: false, snowGround: null, sky: ['#7f9fcf', '#d6e4f3'], dark: 0 };
+      const cvA = document.createElement('canvas'), cvB = document.createElement('canvas');
+      const p00 = SS.I.p(0, 0, 0), ax = SS.I.p(1, 0, 0), ay = SS.I.p(0, 1, 0), a = [ax[0] - p00[0], ax[1] - p00[1]], b = [ay[0] - p00[0], ay[1] - p00[1]], det = a[0] * b[1] - a[1] * b[0];
+      const ground = (x, y, Z) => { const sx = x + .5 - SS.OFF[0] - p00[0], sy = y + .5 - SS.OFF[1] - p00[1] + Z; return [(sx * b[1] - sy * b[0]) / det, (a[0] * sy - a[1] * sx) / det]; };
+      let n = 0, ver = 0;
+      for (let k = 0; k < 4; k++) {
+        for (const p of W.pieces) {
+          const d = SS.DEF[p.id]; if (!d || d.kind !== 'floor' || p.host || p.wall) continue;
+          const f = W.floorOf(p) || 0, Z = f * SS.FH, ft = W.foot(p), vf = SS.vrect(ft[0], ft[1], ft[2], ft[3]);
+          const roomAt = (vx, vy) => { const w = SS.vxy(vx, vy, (4 - SS.view.k) % 4); return W.room(f, Math.floor(w[0]), Math.floor(w[1])) || null; };
+          let wx = null, wy = null;
+          for (let vy = vf[1] + .5; vy < vf[3]; vy++) if (roomAt(vf[2] - .5, vy) !== roomAt(vf[2] + .5, vy)) wx = vf[2];
+          for (let vx = vf[0] + .5; vx < vf[2]; vx++) if (roomAt(vx, vf[3] - .5) !== roomAt(vx, vf[3] + .5)) wy = vf[3];
+          if (wx === null && wy === null) continue;
+          n++;
+          const o = { version: 'job6-' + (ver++), floor: f, walls: 'cut', t: 0, look, agents: [], camera: true };
+          SS.drawScene(cvA.getContext('2d'), W, o); SS.drawScene(cvB.getContext('2d'), W, Object.assign({}, o, { hidden: p.uid }));
+          const A = cvA.getContext('2d').getImageData(0, 0, cvA.width, cvA.height).data, B = cvB.getContext('2d').getImageData(0, 0, cvB.width, cvB.height).data;
+          let worst = 0;
+          for (let y = 0; y < cvA.height; y++) for (let x = 0; x < cvA.width; x++) {
+            const i = (y * cvA.width + x) * 4; if (A[i] === B[i] && A[i + 1] === B[i + 1] && A[i + 2] === B[i + 2] && A[i + 3] === B[i + 3]) continue;
+            const g = ground(x, y, Z);
+            if (wx !== null && g[1] > vf[1] - .5 && g[1] < vf[3] + .5) worst = Math.max(worst, g[0] - (wx + .07));
+            if (wy !== null && g[0] > vf[0] - .5 && g[0] < vf[2] + .5) worst = Math.max(worst, g[1] - (wy + .07));
+          }
+          if (worst > .1) out.push(`turn ${k}, floor ${f + 1}: ${p.id} draws ${worst.toFixed(2)} of a tile past the wall it stands against`);
+        }
+        G.turnHome(); await wait(450);
+      }
+      if (n < 8) out.push('only ' + n + ' pieces against walls were found');
+      // the tub's picture runs along its tiles at every turn (its box spans the same side as the code drawing's footprint)
+      const d = SS.DEF['bath-tub'];
+      for (let rot = 0; rot < 4; rot++) {
+        const sw = rot % 2 ? d.d : d.w, sd = rot % 2 ? d.w : d.d, C = [[0, 0], [sw, 0], [sw, sd], [0, sd]].map(q => SS.I.p(q[0], q[1], 0)), mid = (Math.min(...C.map(c => c[0])) + Math.max(...C.map(c => c[0]))) / 2;
+        if (SS.artPieceReady(d)) { const bx = SS.artPieceBox(d, { id: 'bath-tub' }, rot, 0), pm = (bx[0] + bx[2]) / 2; if (Math.abs(pm - mid) > 4) out.push(`turn ${rot}: the tub's picture runs across its tiles (middle ${pm} vs ${mid})`); }
+      }
+      return out;
+    });
+    report('minigames Job 6: no piece of the starting home draws past a wall it stands against, on every floor at all four turns; the tub lines up with its tiles', r.concat(errors)); await ctx.close();
+  }
+
   // ---------- 6v. Keegan's notes hidden around the home (spec 007, part C) ----------
   {
     const bad = [];
