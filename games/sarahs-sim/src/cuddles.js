@@ -175,7 +175,7 @@
     if (left < Math.min.apply(null, xs) - 4 || right > Math.max.apply(null, xs) + 4) return;
     var vc = SS.vxy((s.x + k.x) / 2, (s.y + k.y) / 2), top = y - P.an[1];
     var it = { kind: 'tg', x0: vc[0] - .2, x1: vc[0] + .2, y0: vc[1] - .2, y1: vc[1] + .2, z0: Z + (d.seat || 15), z1: Z + (d.seat || 15) + 30, head: [x, top + 2],
-      draw: function (c) { if (flip) { c.save(); c.translate(x + P.an[0] + 1, top); c.scale(-1, 1); c.drawImage(P.im, 0, 0); c.restore(); } else c.drawImage(P.im, x - P.an[0], top); } };
+      draw: function (c) { SS.drawPairPic(c, P, flip ? x + P.an[0] + 1 - P.im.width : x - P.an[0], top, flip); } };   // its zoom picture at zoom (spec 015)
     if (byUid && byUid[so.uid]) it.after = byUid[so.uid];
     items.push(it); s.inPic = k.inPic = it.head; T.pic = true; T.drawn = [left, top, P.im.width, P.im.height];
   }

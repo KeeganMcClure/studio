@@ -122,7 +122,8 @@
       var tex = SS.paperTexture(paper.texture, 11 * 32, SS.WALL_UP), O = fa(0, hi), U1 = fa(1, hi), along = (s.axis === 'x' ? s.x : s.y) % 32;
       c.save(); poly(c, face, paper.base); c.clip();
       c.transform((U1[0] - O[0]) / 11, (U1[1] - O[1]) / 11, 0, 1, O[0], O[1]);
-      c.imageSmoothingEnabled = false; c.drawImage(tex, along * 11, SS.WALL_UP - hi, 11, hi - lo, 0, 0, 11, hi - lo);
+      var th2 = SS.smoothHi(), tk = th2 ? SS.smoothScale() : 1, tx = th2 ? th2(tex) : tex;   // at zoom, the smoothed strip (spec 015 part E4)
+      c.imageSmoothingEnabled = false; c.drawImage(tx, along * 11 * tk, (SS.WALL_UP - hi) * tk, 11 * tk, (hi - lo) * tk, 0, 0, 11, hi - lo);
       c.restore();
     } else if (paper) {
       poly(c, face, paper.base);
@@ -251,7 +252,7 @@
     var xs = s.tiles.map(function (q) { return q[0]; }), ys = s.tiles.map(function (q) { return q[1]; });
     var x0 = Math.min.apply(0, xs), x1 = Math.max.apply(0, xs) + 1, y0 = Math.min.apply(0, ys), y1 = Math.max.apply(0, ys) + 1;
     var dx = Math.sign(s.to[0] - s.tiles[0][0]), dy = Math.sign(s.to[1] - s.tiles[0][1]), rot = dy < 0 ? 0 : dx < 0 ? 1 : dy > 0 ? 2 : 3, tv = SS.artTurn(SS.ART.entry(id), rot);
-    items.push({ kind: 'step', x0: x0, x1: x1, y0: y0, y1: y1, z0: Z, z1: Z + FH, draw: function (c) { var o = Q(x0, y0, Z); SS.ART.draw(c, id, tv.view, o[0], o[1], { flip: tv.flip }); } });
+    items.push({ kind: 'step', x0: x0, x1: x1, y0: y0, y1: y1, z0: Z, z1: Z + FH, draw: function (c) { var o = Q(x0, y0, Z); SS.artDrawSmooth(c, id, tv.view, o[0], o[1], { flip: tv.flip }); } });
     return true;
   }
   // a ladder (spec 004, part D): two rails leaning up to the floor above, with rungs, over its one tile
@@ -403,23 +404,43 @@
 
   // ---------- the whole scene ----------
   // o = {floor, walls: 'up'|'cut'|'down', t, look, agents: [...], ghost, glows: [{f, tiles, ok}], sel, hidden (uid), mode}
-  var BASE = {};
+  // a piece's picture: at 2x and 3x zoom the smoothed copy (spec 015 part E), in the same box; its taps stay on the 1x picture
+  function drawSp(c, sp, x, y) {
+    var hi = SS.smoothHi(), big = hi && hi(sp.cv, sp.key);
+    if (big) { c.imageSmoothingEnabled = false; c.drawImage(big, x, y, sp.cv.width, sp.cv.height); } else c.drawImage(sp.cv, x, y);
+  }
+  // Sharp at zoom (spec 015 part A): with o.zoom = { z, sx, sy } (the zoom, 2 or 3, and the world canvas point at the view's top
+  // left), the room is drawn into c, a canvas the size of the view in screen game pixels, at the zoom's own resolution: every
+  // world point lands where the 1x world canvas scaled by the camera would put it (rounded to a whole screen pixel), so depth
+  // order, taps, bubbles and effects don't move. Only what's on screen is drawn. The floors below and the ground are kept in
+  // their own layer at the zoom (the world's size times the zoom: at most about 2300 x 2100 on the largest lot at 3x, under
+  // the iPhone's canvas limit), and given back at 1x. ZM holds the zoom while drawing; set() puts a world-canvas transform on.
+  var BASE = {}, BASEZ = {}, ZM = null;
+  function set(c, x, y) { if (ZM) c.setTransform(ZM.z, 0, 0, ZM.z, ZM.tx + x * ZM.z, ZM.ty + y * ZM.z); else c.setTransform(1, 0, 0, 1, x, y); }
   SS.drawScene = function (c, W, o) {
-    var F = o.floor, t = o.t, look = o.look;
-    SS.setLot(W.lot); if (c.canvas.width !== WORLD[0] || c.canvas.height !== WORLD[1]) { c.canvas.width = WORLD[0]; c.canvas.height = WORLD[1]; }
-    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, WORLD[0], WORLD[1]);
-    c.setTransform(1, 0, 0, 1, OFF[0], OFF[1]);
+    var F = o.floor, t = o.t, look = o.look, Zo = o.zoom && o.zoom.z > 1 ? o.zoom : null;
+    SS.setLot(W.lot);
+    if (!Zo && (c.canvas.width !== WORLD[0] || c.canvas.height !== WORLD[1])) { c.canvas.width = WORLD[0]; c.canvas.height = WORLD[1]; }
+    if (!Zo && BASEZ.cv && BASEZ.cv.width > 1) { BASEZ.cv.width = BASEZ.cv.height = 1; if (BASEZ.lawn) BASEZ.lawn.width = BASEZ.lawn.height = 1; BASEZ.key = null; }   // back at 1x: free the zoom layer
+    ZM = Zo ? { z: Zo.z, tx: -Math.round(Zo.sx * Zo.z), ty: -Math.round(Zo.sy * Zo.z) } : null;
+    SS.ZOOM = Zo ? Zo.z : 1;
+    try { return drawSceneAt(c, W, o, F, t, look); } finally { ZM = null; SS.ZOOM = 1; c.setTransform(1, 0, 0, 1, 0, 0); }
+  };
+  function drawSceneAt(c, W, o, F, t, look) {
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, c.canvas.width, c.canvas.height);
+    set(c, OFF[0], OFF[1]);
     var hits = [];
     // the ground, the floor below (dimmed) and this floor's tiles only change when something is placed or the view
     // changes, so they're drawn once into a layer and reused (o.version counts changes to the home)
     var key = [F, o.version, look.snow ? 1 : 0, look.snowGround ? look.snowGround[0] : '', W.pieces.length, SS.view.k, o.walls, o.ground ? JSON.stringify(o.ground).length : 0].join('|');
-    if (BASE.key !== key) {
-      var b = BASE.cv || (BASE.cv = document.createElement('canvas')); b.width = WORLD[0]; b.height = WORLD[1];
-      var bc = b.getContext('2d'); bc.setTransform(1, 0, 0, 1, OFF[0], OFF[1]);
+    var L = ZM ? BASEZ : BASE, zk = ZM ? ZM.z : 1; if (ZM) key += '|' + zk + (SS.SMOOTH_ON ? '' : 'p') + '|' + SS.artVersion();
+    if (L.key !== key) {
+      var b = L.cv || (L.cv = document.createElement('canvas')); b.width = WORLD[0] * zk; b.height = WORLD[1] * zk;
+      var bc = b.getContext('2d'); bc.imageSmoothingEnabled = false; bc.setTransform(zk, 0, 0, zk, OFF[0] * zk, OFF[1] * zk);
       // in winter the lawn's snow is drawn on its own layer and put behind the home after the light, so it's the same color
       // as the street's snow at every hour (the light's tint made it sand; minigames prompt Dec 11, Job 4)
-      var lc = null; if (look.snowGround) { var lb = BASE.lawn || (BASE.lawn = document.createElement('canvas')); lb.width = WORLD[0]; lb.height = WORLD[1]; lc = lb.getContext('2d'); lc.setTransform(1, 0, 0, 1, OFF[0], OFF[1]); }
-      BASE.snowLawn = !!lc;
+      var lc = null; if (look.snowGround) { var lb = L.lawn || (L.lawn = document.createElement('canvas')); lb.width = WORLD[0] * zk; lb.height = WORLD[1] * zk; lc = lb.getContext('2d'); lc.imageSmoothingEnabled = false; lc.setTransform(zk, 0, 0, zk, OFF[0] * zk, OFF[1] * zk); }
+      L.snowLawn = !!lc;
       drawGround(bc, W, 0, look, o.ground, lc);
       if (F > 0) {
         // every floor below, with its walls always up, so the home reads as one solid building under the floor she's on, and
@@ -428,21 +449,21 @@
         var below = {}; for (var kk in o) below[kk] = o[kk]; below.walls = 'up';
         for (var fb = 0; fb < F; fb++) drawFloorLayer(bc, W, fb, below, null, true);
         // dim everything drawn so far (the floors below and the ground)
-        bc.save(); bc.setTransform(1, 0, 0, 1, 0, 0); bc.globalCompositeOperation = 'source-atop'; bc.fillStyle = 'rgba(34,23,31,.55)'; bc.fillRect(0, 0, WORLD[0], WORLD[1]); bc.restore();
-        if (lc) { lc.save(); lc.setTransform(1, 0, 0, 1, 0, 0); lc.globalCompositeOperation = 'source-atop'; lc.fillStyle = 'rgba(34,23,31,.55)'; lc.fillRect(0, 0, WORLD[0], WORLD[1]); lc.restore(); }
+        bc.save(); bc.setTransform(1, 0, 0, 1, 0, 0); bc.globalCompositeOperation = 'source-atop'; bc.fillStyle = 'rgba(34,23,31,.55)'; bc.fillRect(0, 0, b.width, b.height); bc.restore();
+        if (lc) { lc.save(); lc.setTransform(1, 0, 0, 1, 0, 0); lc.globalCompositeOperation = 'source-atop'; lc.fillStyle = 'rgba(34,23,31,.55)'; lc.fillRect(0, 0, lc.canvas.width, lc.canvas.height); lc.restore(); }
       }
       drawFloorTiles(bc, W, F, F * FH);
-      BASE.key = key;
+      L.key = key;
     }
-    c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(BASE.cv, 0, 0); c.setTransform(1, 0, 0, 1, OFF[0], OFF[1]);
+    c.setTransform(1, 0, 0, 1, ZM ? ZM.tx : 0, ZM ? ZM.ty : 0); c.drawImage(L.cv, 0, 0); set(c, OFF[0], OFF[1]);
     drawFloorLayer(c, W, F, o, hits, false, true);
     // light: the time-of-day tint over the home, then the lamps' glow (spec 006, part A)
     applyLight(c, W, F, o);
-    if (BASE.snowLawn) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'destination-over'; c.drawImage(BASE.lawn, 0, 0); c.restore(); c.setTransform(1, 0, 0, 1, OFF[0], OFF[1]); }
+    if (L.snowLawn) { c.save(); c.setTransform(1, 0, 0, 1, ZM ? ZM.tx : 0, ZM ? ZM.ty : 0); c.globalCompositeOperation = 'destination-over'; c.drawImage(L.lawn, 0, 0); c.restore(); set(c, OFF[0], OFF[1]); }
     if (SS.TG && !o.camera) { SS.TG.drawLight(c, W, F, F * FH); SS.TG.drawTop(c, W, F, F * FH); }   // a room's warm light, then hearts and props (together.js)
     c.setTransform(1, 0, 0, 1, 0, 0);
     return hits;
-  };
+  }
 
   function drawFloorLayer(c, W, f, o, hits, dimmed, tilesDone) {
     var Z = f * FH, t = o.t, look = o.look, mode = o.walls;
@@ -457,7 +478,7 @@
     W.pieces.forEach(function (p) {
       var d = W.def(p); if (p.f !== f || d.kind !== 'rug' || p.uid === o.hidden) return;
       var vq = SS.vplace(p.x, p.y, p.r || 0, d.w, d.d), sp = SS.pieceSprite(p, W, t, { rot: vq.rot }), q = Q(vq.x, vq.y, Z);
-      c.drawImage(sp.cv, Math.round(q[0] - sp.ox), Math.round(q[1] - sp.oy));
+      drawSp(c, sp, Math.round(q[0] - sp.ox), Math.round(q[1] - sp.oy));
       if (hits) hits.push({ p: p, sp: sp, x: Math.round(q[0] - sp.ox), y: Math.round(q[1] - sp.oy), rug: true });
     });
     // walls
@@ -503,7 +524,7 @@
     StudioIso.sort(items).forEach(function (it) {
       if (it.kind === 'piece') {
         var sp = it.sp;
-        if (it.clip) { c.save(); clipFront(c, it.clip); c.drawImage(sp.cv, it.dx, it.dy); c.restore(); } else c.drawImage(sp.cv, it.dx, it.dy);
+        if (it.clip) { c.save(); clipFront(c, it.clip); drawSp(c, sp, it.dx, it.dy); c.restore(); } else drawSp(c, sp, it.dx, it.dy);
         if (o.sel === it.p.uid) { c.save(); c.globalCompositeOperation = 'source-atop'; c.restore(); }
         if (hits) hits.push({ p: it.p, sp: sp, x: it.dx, y: it.dy });
       } else it.draw(c);
@@ -554,12 +575,12 @@
 
   // ---------- light ----------
   var MASK = null;
-  function maskCanvas() { if (!MASK || MASK.width !== WORLD[0] || MASK.height !== WORLD[1]) { MASK = document.createElement('canvas'); MASK.width = WORLD[0]; MASK.height = WORLD[1]; } return MASK; }
+  function maskCanvas(w, h) { if (!MASK || MASK.width !== w || MASK.height !== h) { MASK = document.createElement('canvas'); MASK.width = w; MASK.height = h; } return MASK; }
   function applyLight(c, W, F, o) {
     var L = o.look;
     if (L.tint) { // multiply the light's color over what's drawn (masked, so empty parts of the world canvas stay empty)
-      var m = maskCanvas(), mc = m.getContext('2d');
-      mc.globalCompositeOperation = 'copy'; mc.fillStyle = L.tint; mc.fillRect(0, 0, WORLD[0], WORLD[1]);
+      var m = maskCanvas(c.canvas.width, c.canvas.height), mc = m.getContext('2d');
+      mc.globalCompositeOperation = 'copy'; mc.fillStyle = L.tint; mc.fillRect(0, 0, m.width, m.height);
       mc.globalCompositeOperation = 'destination-in'; mc.drawImage(c.canvas, 0, 0);
       c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'multiply'; c.drawImage(m, 0, 0); c.restore();
     }

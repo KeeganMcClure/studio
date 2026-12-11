@@ -74,3 +74,9 @@ Mockups (rendered from the real game, Sarah's iPhone 15 Pro Max):
 ## Changes from the spec
 
 (The Developer lists anything built differently here.)
+
+- Dec 11, 2026 (Developer): 98 cat zoom pictures are in the repo, not 100, so the art check expects 51 pose and 98 cat zoom pictures (149, not 151). The ones without are the stamped hats and bows of part D3.
+- Part D3: the stamped-hat and bow cats use the Claude default (the plain pose's zoom picture with the map hat or bow on top, scaled up); the map picture looked wrong beside the sharp cats.
+- Part E2: 3× uses Scale3x. MMPX then 1.5 scale made uneven steps along straight edges on the 430 × 932 build; Scale3x kept them straight. `?smooth=mmpx3` shows MMPX then 1.5.
+- Part E3: code-drawn pieces are filtered too, not only pictures. Effects painted into a piece's own sprite (a lit lamp's shade) are filtered with it; steam, glows, sparkles, lights and the sky are not.
+- Part B1: the neighbors (party guests, visitors) are single figure pictures, not Style layers, with no bigger drawing, so they keep today's map picture at zoom, unfiltered.
