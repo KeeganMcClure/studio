@@ -496,6 +496,8 @@
     for (var i = hits.length - 1; i >= 0; i--) {
       var h = hits[i];
       if (h.agent) { if (opts.noAgents) continue; var b = h.box; if (wx >= b[0] - px && wx <= b[2] + px && wy >= b[1] - py && wy <= b[3] + py) return { agent: h.agent }; continue; }
+      // a gift is small: its tap area is at least 16 x 16 round its foot, wherever nothing in front of it was hit (first-20-minutes Job 2)
+      if (h.p && h.p.id === 'christmas-gift' && h.sp.ox !== undefined && Math.abs(wx - (h.x + h.sp.ox)) <= 8 && wy >= h.y + h.sp.oy - 14 && wy <= h.y + h.sp.oy + 2) return { piece: h.p };
       var lx = Math.floor(wx - h.x), ly = Math.floor(wy - h.y);
       if (lx < 0 || ly < 0 || lx >= h.sp.cv.width || ly >= h.sp.cv.height) continue;
       if (!h.sp.alpha) { h.sp.alpha = h.sp.cv.getContext('2d').getImageData(0, 0, h.sp.cv.width, h.sp.cv.height).data; h.sp.aw = h.sp.cv.width; }

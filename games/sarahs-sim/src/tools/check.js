@@ -2533,6 +2533,125 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('no code flash (Dec 10 Job 2): lazy decoding, three recipes and every step, all eight chores, never a frame in code', bad);
   }
 
+  // ---------- 6u3. the first 20 minutes (Dec 11 Dev prompt, first-20-minutes) ----------
+  // Job 1: the visitor knock, Style and the Creator the way the phone runs them (no SS_ART_EAGER): no page error, ever
+  if (!ART_CODE) {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-07-13&clock=10:00', lazy: true });
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => r()));
+      if (StudioArt.eager) out.push('the pass is not lazy (SS_ART_EAGER is set)');
+      G.confirm = null; G.openMode('life'); G.menu = null; G.pop = null;
+      for (const who of Object.keys(SS.VISITORS).filter(k => !SS.VISITORS[k].group).slice(0, 8)) { SS.forceKnock(G, who); for (let i = 0; i < 6; i++) await frame(); G.knock = null; }
+      SS.openStyle(G, 'sarah'); for (let i = 0; i < 10; i++) await frame(); SS.spinStyle(G, 1); for (let i = 0; i < 6; i++) await frame(); SS.closeStyle(G);
+      SS.openCreator(G); for (let i = 0; i < 10; i++) await frame(); G.menu = null; await frame();
+      return out;
+    });
+    report('the first 20 minutes, Job 1: the knock, Style and the Creator with pictures decoding lazily, no page error', r.concat(errors)); await ctx.close();
+  }
+  // Job 2: a new Life save on Christmas morning, from the opening view: the note gift shows (no wall or tall piece in front)
+  // and one tap on it opens its menu
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-12-25&clock=09:30', w: 430, h: 739 });
+    const bad = [];
+    const pt = await page.evaluate(async () => {
+      const G = SSG, frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 20))));
+      G.confirm = null; G.openMode('life'); G.knock = null; G.pop = null; G.toastT = null; G.toastQ.length = 0; await frame(); await frame();
+      const g = G.W.pieces.find(p => p.id === 'christmas-gift' && p.note); if (!g) return { err: 'no note gift on Christmas morning' };
+      if (G.floor !== G.W.floorOf(g)) return { err: 'the home does not open on the floor with the gifts' };
+      const spots = SS.giftSpots(G, G.W.pieces.find(p => p.id === 'christmas-tree'));
+      if (!spots.some(q => q.x === g.x && q.y === g.y && q.f === G.W.floorOf(g))) return { err: 'the note gift stands where a wall or a tall piece covers it' };
+      const v = SS.vp(g.x + .5, g.y + .5, G.W.floorOf(g) * SS.FH), c0 = G.toScreen(v[0], v[1]);
+      for (let r = 0; r <= 16; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+        const x = Math.round(c0[0] + dx), y = Math.round(c0[1] + dy - 6); if (x < 2 || x > 214 || y < 24 || y > G.viewBottom - 2) continue;
+        const q = G.cam.toWorld(x, y), pk = SS.pick(G.lastHits || [], q[0] - SS.OFF[0], q[1] - SS.OFF[1], { near: 5 / G.cam.zoom });
+        if (pk && pk.piece === g && !SS.uiHit({ x, y })) return { x, y };
+      }
+      return { err: 'no spot on the screen picks the note gift' };
+    });
+    if (pt.err) bad.push(pt.err);
+    else {
+      await tapAt(page, pt.x, pt.y); await page.waitForTimeout(150);
+      const ok = await page.evaluate(() => { const b = SSG.bubble; return !!(b && b.target && b.target.piece && b.target.piece.id === 'christmas-gift' && b.target.piece.note); });
+      if (!ok) bad.push('one tap on the note gift does not open its menu');
+    }
+    report('the first 20 minutes, Job 2: Dec 25 9:30 on a new Life save, the note gift in sight and one tap opens its menu', bad.concat(errors)); await ctx.close();
+  }
+  // Job 6: after each of the four turns on each floor, the home's floor box is inside the view: under the top bar, above the
+  // tray and clear of the right rail
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-07-13&clock=15:00' });
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], W0 = () => G.W, frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 20))));
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; await frame();
+      const W = W0(), rail = () => { const hs = G.hits.filter(h => h.x >= 200 && h.w === 30); return hs.length ? [Math.min(...hs.map(h => h.y)), Math.max(...hs.map(h => h.y + h.h))] : [0, 0]; };
+      for (let f = 0; f < W.floors; f++) {
+        G.setFloor(f); await frame();
+        for (let t = 0; t < 4; t++) {
+          G.turnHome(); await frame(); await frame();
+          const Z = f * SS.FH, bot = G.H - SS.TRAY_H[G.trayState()], rl = rail();
+          [[W.ax, W.ay], [W.ax + W.home.w, W.ay], [W.ax, W.ay + W.home.d], [W.ax + W.home.w, W.ay + W.home.d]].forEach(q => {
+            const v = SS.vp(q[0], q[1], Z), sc = G.toScreen(v[0], v[1]), x = Math.round(sc[0]), y = Math.round(sc[1]);
+            if (x < 0 || x > 240 || y < 22 || y > bot || (x > 216 && y > rl[0] && y < rl[1])) out.push(`floor ${f + 1}, turn ${t + 1}: a floor corner at ${x}, ${y} is outside the view`);
+          });
+        }
+      }
+      return out;
+    });
+    report('the first 20 minutes, Job 6: four turns on every floor, the home inside the view each time', r.concat(errors)); await ctx.close();
+  }
+  // Job 7: at 320 x 480 every visitor's story and pool line wraps inside the dialog box, 4 lines a page
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), w: 320, h: 480 });
+    const r = await page.evaluate(() => {
+      const out = [], H = SSG.H; SS.use(SSG.c); let longest = '';
+      Object.keys(SS.VISITORS).forEach(k => { const V = SS.VISITORS[k]; const all = (V.pool || []).concat(...(V.story || []).map(s => (s.lines || []).concat(s.ask || []))); all.forEach(l => { const t = typeof l === 'string' ? l : (l.text || l[1] || ''); if (String(t).length > longest.length) longest = String(t); }); });
+      const w = SS.wrapChat([longest]); w.forEach(l => { if (SS.vtw(l, 13) > 210) out.push('a story line runs past the box: ' + l); });
+      const bh = 16 + SS.VISIT_PAGE * SS.lh(13); if (H - bh - 4 < 22) out.push('the dialog box does not fit under the top bar');
+      return out;
+    });
+    report('the first 20 minutes, Job 7: at 320 x 480 the longest story line wraps inside the dialog box', r.concat(errors)); await ctx.close();
+  }
+  // the walk-through, run the way the phone runs (no SS_ART_EAGER): a new save, the title cursor on LIFE, Life at Dec 25 9:30,
+  // the toasts one at a time, floor 1, tap the note gift, put it in the book, let the friend in, take the gig (tray up),
+  // hand it in, and never a page error
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-12-25&clock=09:30', lazy: true, w: 430, h: 739 });
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 20))));
+      if (SS.titleStart() !== 'life') out.push('the title cursor is not on LIFE for a new save');
+      G.confirm = null; G.openMode('life'); G.knock = null; G.pop = null; for (let i = 0; i < 4; i++) await frame();
+      if (G.toastT && G.toastQ.some(q => q.text === G.toastT.text)) out.push('the same toast is waiting behind itself');
+      const seen = []; for (let i = 0; i < 6 && (G.toastT || G.toastQ.length); i++) { if (G.toastT) seen.push(G.toastT.text); G.toastT = null; await frame(); }
+      if (new Set(seen).size !== seen.length) out.push('a toast showed twice: ' + seen.join(' / '));
+      if (G.floor !== 0) out.push('it opens on floor ' + (G.floor + 1) + ', not floor 1');
+      const g = G.W.pieces.find(p => p.id === 'christmas-gift' && p.note);
+      if (!g) out.push('no note gift'); else {
+        G.openBubble({ piece: g }, [120, 200]); await frame();
+        const i = G.bubble ? G.bubble.actions.findIndex(a => a.fx === 'open') : -1;
+        if (i < 0) out.push('the note gift\'s menu has no OPEN'); else { G.bubble = null; SS.openGift(G, g); await frame(); }   // what OPEN does once she's walked there (agents.js)
+        if (!G.menu || G.menu.kind !== 'note') out.push('the note gift does not show the note'); else { SS.closeNote(G); await frame(); }
+        if (!SS.book().notes.tree) out.push('the note is not in the book');
+      }
+      G.toastT = null; G.toastQ.length = 0;
+      SS.forceKnock(G, 'rp-friend'); await frame(); SS.letIn(G); await frame();
+      if (!G.menu || G.menu.kind !== 'visit') out.push('the friend does not come in');
+      for (let i = 0; i < 40 && G.menu && G.menu.kind === 'visit' && !G.menu.asking; i++) { SS.visitNext(G); await frame(); }
+      if (G.menu && G.menu.kind === 'visit') { SS.visitPick(G, 0); await frame(); }
+      if (G.menu && G.menu.offers) { SS.acceptGig(G, G.menu.offers[G.menu.cur]); await frame(); }
+      if (G.styleGig) { SS.handInOutfit(G); }
+      else if (!G.gig) out.push('no gig after the friend\'s visit');
+      else {
+        if (!G.tray.open) out.push('the gig opens with the tray down');
+        for (let i = 0; i < 4; i++) await frame();
+        SS.handIn(G); await frame(); if (!G.menu || G.menu.kind !== 'gigdone') out.push('the gig does not hand in'); else { SS.gigDone(G); await frame(); }
+        if (G.gig) out.push('the gig is still open after handing it in');
+      }
+      for (let i = 0; i < 6; i++) await frame();
+      return out;
+    });
+    report('the first 20 minutes walk-through, decoding lazily: title, Christmas morning, the note into the book, the friend, the gig handed in', r.concat(errors)); await ctx.close();
+  }
+
   // ---------- 6v. Keegan's notes hidden around the home (spec 007, part C) ----------
   {
     const bad = [];
@@ -4394,10 +4513,15 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       need('the search button', q => q.tip === 'search', 24, 14);
       need('the page arrow ‹', q => q.fn && /T\.page--/.test(q.fn.toString()), 24, 14);
       need('the page arrow ›', q => q.fn && /T\.page\+\+/.test(q.fn.toString()), 24, 14);
-      // a tap 5 px under the menu button's drawing still opens the menu
+      // a tap 5 px into the room beside the menu button's drawing still opens the menu (it sits at the top of the rail's bottom
+      // group since first-20-minutes Job 8, with Group and Yard under it)
       G.toggleTray(); await frame();
-      const mb = G.hits.find(q => q.tip === 'menu'), hit5 = mb && SS.uiHit({ x: 236 - 22, y: mb.y + 2 + 16 + 5 });
+      const mb = G.hits.find(q => q.tip === 'menu'), hit5 = mb && SS.uiHit({ x: G.menuBtn.x - 5, y: G.menuBtn.y + 8 });
       if (!mb || !hit5 || hit5.tip !== 'menu') out.push('a tap just off the menu button does not find it');
+      // first-20-minutes Job 8: the menu button in one place, tray open or closed, in Life and Sandbox
+      { const ys = []; reset('life'); await frame(); ys.push(['life', G.menuBtn.y]); G.toggleTray(); await frame(); ys.push(['life, tray open', G.menuBtn.y]); G.toggleTray();
+        reset('sandbox'); await frame(); ys.push(['sandbox', G.menuBtn.y]); if (!G.tray.open) G.toggleTray(); await frame(); ys.push(['sandbox, tray open', G.menuBtn.y]);
+        if (ys.some(q => q[1] !== ys[0][1])) out.push('the menu button moves: ' + ys.map(q => q[0] + ' ' + q[1]).join(', ')); }
       // Job 6: centered at 1x
       const mid = () => { const top = 22, bot = G.H - SS.TRAY_H[G.trayState()], W = G.W, q = SS.vp(W.ax + W.home.w / 2, W.ay + W.home.d / 2, G.floor * SS.FH + 18), sc = G.toScreen(q[0], q[1]); return sc[1] - (top + bot) / 2; };
       reset('life'); G.save.cam = { x: 9999, y: -9999, z: 1, f: 2, w: 'cut' }; G.openMode('life'); SS.setClock(15, 0); await frame();

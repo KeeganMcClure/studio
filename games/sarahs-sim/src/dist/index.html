@@ -2505,6 +2505,7 @@ var SS = window.SS = window.SS || {};
   function without(o, k) { var r = {}; for (var j in o) if (j !== k) r[j] = o[j]; return r; }
   function headBox(who, v) {
     var k = who + v + A.version; if (BOX[k]) return BOX[k];
+    if (!A.has('head-' + who, v)) return null;   // still decoding (first-20-minutes Job 1)
     var id = 'head-' + who, sz = A.size(id, v), an = A.anchor(id, v), cv = document.createElement('canvas'); cv.width = sz[0]; cv.height = sz[1];
     var c = cv.getContext('2d'); A.draw(c, id, v, an[0], an[1], {});
     var d = c.getImageData(0, 0, sz[0], sz[1]).data, x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
@@ -2584,11 +2585,12 @@ var SS = window.SS = window.SS || {};
     var hid = A.has('head-' + who, 'style.front') ? 'head-' + who : null;
     if (!hid && SS.G && SS.rawLookOf) { var raw = SS.rawLookOf(SS.G, who), ma = raw && SS.madeArt(raw, SS.outfitOf(SS.G, who)); if (ma) hid = ma.head; }   // a made person (Job 7)
     if (!hid) return [13, sy];
-    var b = headBoxId(hid, 'style.front'); return [Math.round((b[0] + b[2]) / 2) - 13, b[1] + sy - 11];
+    var b = headBoxId(hid, 'style.front'); if (!b) return null;   // the head still decoding: the caller draws no face this frame
+    return [Math.round((b[0] + b[2]) / 2) - 13, b[1] + sy - 11];
   };
   // the map face's points on the head box: eyes, mouth (and Sarah's blush and hoops), as the code sprite has them
   SS.artMapFace = function (who, v) {
-    var b = headBox(who, v), K = who === 'keegan';
+    var b = headBox(who, v), K = who === 'keegan'; if (!b) return null;
     return { eyes: [[b[0] + 2, b[1] + (K ? 3 : 4)], [b[2] - 2, b[1] + (K ? 3 : 4)]], mouth: [b[0] + 3, b[1] + 6, b[2] - b[0] - 5], blush: K ? null : [[b[0] + 1, b[1] + 5], [b[2] - 1, b[1] + 5]], ears: [[b[0], b[1] + 7], [b[2], b[1] + 7]] };
   };
   // does this person's head picture have its face drawn in (art.json face: "drawn")? Then the code face (eyes, brows, nose,
@@ -2757,7 +2759,7 @@ var SS = window.SS = window.SS || {};
     // blink, as the code figure does (art-style.md, Animation: 150 ms every few seconds): the eyes closed to a skin pixel
     if (!o.back && o.t !== undefined && StudioRig.blink(o.t, who === 'sarah' ? 3 : 7)) {
       var sk = (SS.lookOf(G, who).skin || [])[1] || '#f2c3a6';
-      SS.artMapFace(who, 'map.' + view).eyes.forEach(function (e) { c.fillStyle = sk; c.fillRect(o.flip ? Math.round(x) + st.ax - e[0] : dx + e[0], dy + e[1], 1, 1); });
+      ((SS.artMapFace(who, 'map.' + view) || { eyes: [] }).eyes).forEach(function (e) { c.fillStyle = sk; c.fillRect(o.flip ? Math.round(x) + st.ax - e[0] : dx + e[0], dy + e[1], 1, 1); });
     }
     SS.lastTop = dy + 2; return SS.lastTop;
   };
@@ -3077,6 +3079,10 @@ var SS = window.SS = window.SS || {};
     var lk = art.body + '|' + art.head + '|' + view, wait = false, no = false;
     artLayers(art, view).forEach(function (ly) { var st = A.state(ly.id, ly.v); if (st < 0) no = true; else if (!st) wait = true; });
     if (no) return null;
+    // a head with no drawn face places the code face by Sarah's or Keegan's head box: that head must have decoded too
+    if (!art.face && view !== 'back' && look && !A.state('head-' + (artGender(art.body) === 'woman' ? 'sarah' : 'keegan'), 'style.' + view)) wait = true;
+    // so do glasses and hoops, moved by the same head box (first-20-minutes Job 8)
+    if (view !== 'back' && SS.CODE_EXTRAS.some(function (k2) { return (art.clothes || {})[k2]; }) && !A.state('head-' + (artGender(art.body) === 'woman' ? 'sarah' : 'keegan'), 'style.' + view)) wait = true;
     if (wait) { if (ROWLAST[lk]) return ROWLAST[lk]; var bl = document.createElement('canvas'); bl.width = SS.ART_FIG_SIZE[0]; bl.height = SS.ART_FIG_SIZE[1]; bl.waiting = true; return bl; }
     var skin = typeof art.skin === 'number' ? SS.SKINS[art.skin][1] : art.skin || SS.SKINS[2][1];
     var h = art.hair || {}, tint = h.tint || '#5e4030', H = [h.hi || lighter(tint, .25), tint], L = { skin: [null, skin], hi: h.hi || null };
@@ -3104,13 +3110,19 @@ var SS = window.SS = window.SS || {};
       // head sits from Sarah's (women) or Keegan's (men), whose face points are measured
       if (ly.slot === 'head' && !art.face && view !== 'back' && look && SS.codeFace && !((A.entry(art.head) || {}).face === 'drawn')) {
         var CL0 = codeLook(look, art), ref = gender === 'woman' ? 'sarah' : 'keegan', b0 = headBoxId('head-' + ref, 'style.' + view), b1 = headBoxId(art.head, 'style.' + view), at0 = FACE_AT[ref][view === 'side' ? 'side' : 'front'];
-        c.drawImage(SS.codeFace(CL0, o, H, view === 'side' ? 1 : 0, 'face'), at0[0] + Math.round((b1[0] + b1[2] - b0[0] - b0[2]) / 2), at0[1] + Math.round((b1[1] + b1[3] - b0[1] - b0[3]) / 2));
+        if (b0 && b1) c.drawImage(SS.codeFace(CL0, o, H, view === 'side' ? 1 : 0, 'face'), at0[0] + Math.round((b1[0] + b1[2] - b0[0] - b0[2]) / 2), at0[1] + Math.round((b1[1] + b1[3] - b0[1] - b0[3]) / 2));
       }
     });
     // the code extras (glasses, hoops, the claw clip) at the face point of the body they're nearest
     var ex = SS.CODE_EXTRAS.some(function (k2) { return o[k2]; }), at = FACE_AT[gender === 'woman' ? 'sarah' : 'keegan'][view === 'side' ? 'side' : 'front'];
     if (ex && SS.codeFace && view !== 'back') {
-      c.drawImage(SS.codeFace(codeLook(look, art), o, H, view === 'side' ? 1 : 0, 'extras'), at[0], at[1]);
+      // moved by how far this head sits from the measured one, and the glasses onto the eyes as on Sarah and Keegan
+      // (first-20-minutes Job 8: the placeholder friend's sat on the brow)
+      var refW = gender === 'woman' ? 'sarah' : 'keegan', hb0 = headBoxId('head-' + refW, 'style.' + view), hb1 = art.head && headBoxId(art.head, 'style.' + view);
+      var off = hb0 && hb1 ? [Math.round((hb1[0] + hb1[2] - hb0[0] - hb0[2]) / 2), Math.round((hb1[1] + hb1[3] - hb0[1] - hb0[3]) / 2)] : [0, 0];
+      var fv = view === 'side' ? 1 : 0, CLx = codeLook(look, art);
+      if (SS.CODE_EXTRAS.some(function (k2) { return k2 !== 'glasses' && o[k2]; })) c.drawImage(SS.codeFace(CLx, without(o, 'glasses'), H, fv, 'extras'), at[0] + off[0], at[1] + off[1]);
+      if (o.glasses) { var gn = GLASSES_AT[refW][view === 'side' ? 'side' : 'front']; c.drawImage(SS.codeFace(CLx, { glasses: o.glasses }, H, fv, 'extras'), at[0] + off[0] + gn[0], at[1] + off[1] + gn[1]); }
     }
     if (Object.keys(ROWFIG).length > 40) ROWFIG = {};
     return (ROWLAST[lk] = ROWFIG[k] = cv);
@@ -3175,7 +3187,8 @@ var SS = window.SS = window.SS || {};
   // a kid's short cap of hair: the head picture's own pixels from its top down to the brow (the face picture's first drawn
   // feature row, less 2; a third of the head without a face), recolored to the hair, outline kept dark
   function hairCap(c, art, view, an, tint) {
-    var b = headBoxId(art.head, 'style.' + view), brow = b[1] + Math.round((b[3] - b[1]) / 3);
+    var b = headBoxId(art.head, 'style.' + view); if (!b) return;
+    var brow = b[1] + Math.round((b[3] - b[1]) / 3);
     if (art.face && view !== 'back') { var fb = featureTop(art.face, 'style.' + view); if (fb !== null) brow = fb - 2; }
     if (view === 'back') brow = b[1] + Math.round((b[3] - b[1]) * .7);
     var x0 = an[0] - A.anchor(art.head, 'style.' + view)[0], y0 = an[1] - A.anchor(art.head, 'style.' + view)[1];
@@ -3187,8 +3200,11 @@ var SS = window.SS = window.SS || {};
     c.putImageData(d, x0 + b[0], y0 + b[1]);
   }
   var BOXI = {};
+  // null while the head picture (or its part map) is still decoding: lazy decoding (engine/art.js) means a picture asked for
+  // the first time isn't ready yet. Never cached then, so the box is measured once it has decoded (first-20-minutes Job 1)
   function headBoxId(id, v) {
     var k = id + v + A.version; if (BOXI[k]) return BOXI[k];
+    if (!A.has(id, v)) return null;
     var sz = A.size(id, v), an = A.anchor(id, v), cv = document.createElement('canvas'); cv.width = sz[0]; cv.height = sz[1];
     var c = cv.getContext('2d'); A.draw(c, id, v, an[0], an[1], {});
     var d = c.getImageData(0, 0, sz[0], sz[1]).data, x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
@@ -4765,10 +4781,11 @@ var SS = window.SS = window.SS || {};
       var tree = W.pieces.filter(function (p) { return p.id === 'christmas-tree'; })[0];
       if (!tree) tree = place(G, 'christmas-tree', { floor: true }, k);
       var gifts = 0;
-      for (var i = 0; i < 3; i++) { var g = place(G, 'christmas-gift', { floor: true, near: tree && tree.uid }, k); if (g) { g.gift = i; if (i === 0) g.note = true; gifts++; } }
+      // the note gift first, on the tile seen best from the view the home opens with, then the other two (first-20-minutes Job 2)
+      for (var i = 0; i < 3; i++) { var g = SS.placeGift(G, tree, k) || place(G, 'christmas-gift', { floor: true, near: tree && tree.uid }, k); if (g) { g.gift = i; if (i === 0) g.note = true; gifts++; } }
       // Keegan's special breakfast, on the table with a sparkle
       if (h < 12) { var meal = place(G, 'plated-meal', { table: true }, k); if (meal) meal.special = true; }
-      G.toast('MERRY CHRISTMAS', 3000, gifts ? 'There are gifts under the tree. Tap one to open it.' : 'Keegan made Christmas breakfast.');
+      G.toast('MERRY CHRISTMAS', gifts ? 6500 : 3000, gifts ? 'There are gifts under the tree. Tap one to open it.' : 'Keegan made Christmas breakfast.', { top: !!gifts });
     }
     G.changed(true);
   };
@@ -4823,6 +4840,40 @@ var SS = window.SS = window.SS || {};
     if (p.host) delete p.f; W.add(p); if (p.host) p.f = W.floorOf(p);
     return p;
   }
+  // Christmas Day with a gift from the tree still unopened: the tree (the home opens on it, first-20-minutes Job 4), else null
+  SS.isChristmasMorning = function (G) {
+    var d = SS.now(), W = G.W; if (!W || d.getMonth() !== 11 || d.getDate() !== 25 || !W.pieces.some(function (p) { return p.id === 'christmas-gift'; })) return null;
+    return W.pieces.filter(function (p) { return p.id === 'christmas-tree'; })[0] || null;
+  };
+  // where a gift on the floor shows from the view the home is at (the one it opens with, on Christmas morning): open floor
+  // tiles on the tree's floor, best first (first-20-minutes Job 2). A tile with a wall between it and the tile in front of it
+  // on screen (the cut front walls, or a cut wall inside) is hidden, and so is one with a tall piece standing just in front of
+  // it on screen (the tree, the TV, a sofa back). The rest go nearest the tree first, in front of it before behind it
+  SS.giftSpots = function (G, near) {
+    var W = G.W, f = near ? W.floorOf(near) : (G.floor || 0), ft = near ? W.foot(near.host ? W.hostOf(near) : near) : null;
+    var cx = ft ? (ft[0] + ft[2]) / 2 : W.ax + W.home.w / 2, cy = ft ? (ft[1] + ft[3]) / 2 : W.ay + W.home.d / 2, nv = SS.vxy(cx, cy), out = [];
+    var tall = []; W.pieces.forEach(function (p) {
+      if (p.f !== f || p.host || p.wall || p.id === 'christmas-gift') return; var d = W.def(p); if (!d || (d.h || 20) < 14 || d.kind === 'rug') return;
+      var pf = W.foot(p); for (var x = pf[0]; x < pf[2]; x++) for (var y = pf[1]; y < pf[3]; y++) { var v = SS.vxy(x + .5, y + .5); tall.push({ c: v[0] - v[1], dep: v[0] + v[1], h: d.h || 20 }); }
+    });
+    for (var x = W.ax; x < W.ax + W.home.w; x++) for (var y = W.ay; y < W.ay + W.home.d; y++) {
+      if (!W.inside(f, x, y)) continue;
+      var v = SS.vxy(x + .5, y + .5), col = v[0] - v[1], dep = v[0] + v[1], hid = false;
+      // the tiles in front of it on screen (a step toward the camera on either view axis): a wall between hides it
+      [[1, 0], [0, 1]].forEach(function (s) { var q = SS.vinv(v[0] + s[0], v[1] + s[1]), nx = Math.floor(q[0]), ny = Math.floor(q[1]); if (!W.inside(f, nx, ny) || W.wallBetween(f, x, y, nx, ny)) hid = true; });
+      if (!hid) hid = tall.some(function (q) { return q.dep > dep && Math.abs(q.c - col) < 1.5 && q.dep - dep <= 1 + q.h / 10; });
+      if (hid) continue;
+      out.push({ f: f, x: x, y: y, d: Math.hypot(x + .5 - cx, y + .5 - cy) - (dep > nv[0] + nv[1] ? .4 : 0) });
+    }
+    return out.sort(function (a, b) { return a.d - b.d; });
+  };
+  // a gift on the best tile free for it, else on the floor next to Sarah (null if neither)
+  SS.placeGift = function (G, near, k) {
+    var W = G.W, spots = SS.giftSpots(G, near), s = G.people && G.people.sarah;
+    if (s) for (var dx = -1; dx <= 1; dx++) for (var dy = -1; dy <= 1; dy++) if (dx || dy) spots.push({ f: s.f, x: Math.round(s.x) + dx, y: Math.round(s.y) + dy, d: 99 });
+    for (var i = 0; i < spots.length; i++) { var p = { id: 'christmas-gift', sw: 0, props: true, f: spots[i].f, x: spots[i].x, y: spots[i].y, r: 0 }; if (k) p.dress = k; if (W.check(p).ok) { W.add(p); return p; } }
+    return null;
+  };
   // opening a gift: the one with Keegan's note shows it; each of the others is a free Christmas piece
   SS.openGift = function (G, gift) {
     var W = G.W, S = G.save;
@@ -8663,6 +8714,8 @@ var SS = window.SS = window.SS || {};
     for (var i = hits.length - 1; i >= 0; i--) {
       var h = hits[i];
       if (h.agent) { if (opts.noAgents) continue; var b = h.box; if (wx >= b[0] - px && wx <= b[2] + px && wy >= b[1] - py && wy <= b[3] + py) return { agent: h.agent }; continue; }
+      // a gift is small: its tap area is at least 16 x 16 round its foot, wherever nothing in front of it was hit (first-20-minutes Job 2)
+      if (h.p && h.p.id === 'christmas-gift' && h.sp.ox !== undefined && Math.abs(wx - (h.x + h.sp.ox)) <= 8 && wy >= h.y + h.sp.oy - 14 && wy <= h.y + h.sp.oy + 2) return { piece: h.p };
       var lx = Math.floor(wx - h.x), ly = Math.floor(wy - h.y);
       if (lx < 0 || ly < 0 || lx >= h.sp.cv.width || ly >= h.sp.cv.height) continue;
       if (!h.sp.alpha) { h.sp.alpha = h.sp.cv.getContext('2d').getImageData(0, 0, h.sp.cv.width, h.sp.cv.height).data; h.sp.aw = h.sp.cv.width; }
@@ -10215,7 +10268,9 @@ var SS = window.SS = window.SS || {};
 
   // ---------- the pop card: slides in at the top for about 3 seconds; tap opens the page ----------
   SS.drawPop = function (G, W) {
-    var P0 = G.pop; if (!P0) return; var age = performance.now() - P0.t0; if (age > 3300) { G.pop = null; return; }
+    var P0 = G.pop; if (!P0) return;
+    if (G.toastT && G.toastT.top) { P0.t0 = performance.now(); return; }   // never over a holiday toast: it waits, then slides in (first-20-minutes Job 4)
+    var age = performance.now() - P0.t0; if (age > 3300) { G.pop = null; return; }
     var m = BYID[P0.id] || { ch: P0.ch, id: P0.id, cap: P0.cap || '', extra: true }, chp = SS.chapterOf(m.ch), k = Math.min(1, age / 250, (3300 - age) / 250), c = G.c;
     var w = 200, h = 26, x = (W - w) / 2, y = Math.round(-h + (24 + h) * k);
     c.fillStyle = 'rgba(34,23,31,.35)'; c.fillRect(x + 2, y + 3, w, h);
@@ -10236,7 +10291,13 @@ var SS = window.SS = window.SS || {};
   };
   var TABS = CH.map(function (c) { return { k: c.k, col: c.col }; }).concat([{ k: 'notes', col: '#c9a27a' }, { k: 'photos', col: '#5d7fa6' }]);
   SS.BOOK_TABS = TABS.map(function (t) { return t.k; });
-  SS.openBook = function (G, tab, page) { SS.guideDid(G, 'book'); G.bubble = null; G.toastT = null; if (SS.bookSeen) SS.bookSeen(); G.menu = { kind: 'book', tab: tab || 'cats', page: page || 0, back: G.menu && G.menu.kind === 'start' ? G.menu : null }; };
+  // with something new (the book's dot), the book opens on the chapter and page of the newest moment (first-20-minutes Job 8)
+  SS.newestMoment = function () {
+    var b = SS.book(), ms = b.moments || {}, ids = Object.keys(ms); if (ids.length <= (b.seenCount || 0)) return null;
+    var best = null; ids.forEach(function (id) { var e = ms[id], m = BYID[id] || (e.ch ? { ch: e.ch, id: id } : null); if (m && SS.chapterOf(m.ch) && (!best || e.date > ms[best.id].date)) best = m; });
+    return best;
+  };
+  SS.openBook = function (G, tab, page) { if (!tab) { var nm = SS.newestMoment(); if (nm) { tab = nm.ch; page = pageOf(nm); } } SS.guideDid(G, 'book'); G.bubble = null; G.toastT = null; if (SS.bookSeen) SS.bookSeen(); G.menu = { kind: 'book', tab: tab || 'cats', page: page || 0, back: G.menu && G.menu.kind === 'start' ? G.menu : null }; };
   SS.closeBook = function (G) { var m = G.menu; G.menu = m && m.back || null; };   // one step back: the Start menu if she came from it (Dec 1 sweep)
   SS.bookPages = function (G, tab) {
     if (tab === 'notes') return Math.max(1, Math.ceil(foundNotes().length / 6));
@@ -10713,7 +10774,7 @@ var SS = window.SS = window.SS || {};
     var d = SS.now(); if (d.getMonth() === 11 && d.getDate() <= 25) return;   // before Christmas it waits for the day itself (holidays.js)
     var near = W.pieces.filter(function (q) { return q.id === 'christmas-tree'; })[0] || W.pieces.filter(function (q) { return SS.DEF[q.id].use === 'sofa'; })[0] || W.pieces[0];
     if (!near) return;
-    var g = SS.placeNear(G, 'christmas-gift', near) && W.pieces[W.pieces.length - 1];
+    var g = (SS.placeGift && SS.placeGift(G, near)) || (SS.placeNear(G, 'christmas-gift', near) && W.pieces[W.pieces.length - 1]);   // where it shows (first-20-minutes Job 2)
     if (g && g.id === 'christmas-gift') { g.note = true; g.gift = 0; G.save.treeNoteSet = true; G.changed(true); }
   };
 })();
@@ -13140,7 +13201,10 @@ var SS = window.SS = window.SS || {};
     SS.HOMES.gig = home;
     G.gig = { k: k, offer: o, home: { W: G.W, agents: G.agents, floor: G.floor, view: SS.view.k, undo: G.undo, cam: { x: G.cam.x, y: G.cam.y, zoom: G.cam.zoom }, walls: G.walls, tray: G.tray.open }, start: Date.now() };
     G.menu = null; G.sel = null; G.hold = null; G.paint = null;
-    G.W = SS.World(home, []); (o.keep || []).forEach(function (p) { G.W.add(JSON.parse(JSON.stringify(p))); }); G.agents = []; G.floor = 0;   // a home redo opens with her design kept (spec 008, part C) SS.view.k = 0; G.undo = []; G.walls = 'cut'; G.tray.open = true; G.tray.tab = 'seating'; G.tray.page = 0;
+    G.W = SS.World(home, []); (o.keep || []).forEach(function (p) { G.W.add(JSON.parse(JSON.stringify(p))); }); G.agents = []; G.floor = 0;   // a home redo opens with her design kept (spec 008, part C)
+    // it opens with the catalog tray up and the room centred above it (first-20-minutes Job 5: these were lost inside the
+    // comment above, so a gig opened turned as her home was, with the tray closed and the room off to the side)
+    SS.view.k = 0; G.undo = []; G.walls = 'cut'; G.tray.open = true; G.tray.tab = 'seating'; G.tray.page = 0;
     SS.view.L = G.W.lot; G.centerCam(true); G.changed(false);
   };
   function leave(G) {
@@ -13319,10 +13383,10 @@ var SS = window.SS = window.SS || {};
       h.x = W - 30; h.w = 30;
       var nx = col[i + 1]; if (nx) { var g = nx.y - (h.y + h.h); if (g > 0) { h.h += Math.floor(g / 2); nx.y -= Math.ceil(g / 2); nx.h += Math.ceil(g / 2); } }
     });
-    if (col.length) { col[0].y -= 2; col[0].h += 2; var last = col[col.length - 1]; last.h = Math.max(last.h + 3, 26); }   // the menu button reaches 26 down into the open room
+    if (col.length) { col[0].y -= 2; col[0].h += 2; var last = col[col.length - 1]; last.h = Math.max(last.h + 3, 26); }   // the last button reaches 26 down into the open room
   };
   function viewControls(G, W, top, bottom) {
-    var c = G.c, x = W - 24, y = top, room = bottom - top, small = room < 150;
+    var c = G.c, x = W - 24, y = top, room = G.H - SS.TRAY_H.piece - 16 - top, small = room < 150;   // sized by the screen, not by the tray, so nothing moves when it opens
     var fh = small ? 12 : 14;
     R(x, y, 20, fh * 3 + 4, 'rgba(255,246,234,.95)'); R(x, y + fh * 3 + 3, 20, 1, P.trayEdge);
     [3, 2, 1].forEach(function (f, k) {
@@ -13360,6 +13424,14 @@ var SS = window.SS = window.SS || {};
     c.save(); c.translate(x + 20, y); c.scale(-1, 1); SS.ICONS.undo(4, 2, can2 ? P.ink : P.soft); c.restore();
     hit(G, x, y, 20, 16, function () { G.doRedo(); });
     y += 18;
+    // the menu button (the Start menu, spec 001, part A): the top of the bottom group, so it stays in one place whatever the
+    // rail shows under it, tray open or closed (first-20-minutes Job 8: a tap meant for it opened the front door's bubble)
+    y += 2;
+    R(x, y, 20, 16, 'rgba(255,246,234,.95)'); R(x, y + 15, 20, 1, P.trayEdge); SS.ICONS.menu(x + 4, y + 2, P.ink);
+    if (SS.anyNew(G)) SS.newDot(x + 16, y - 1);   // something new to see in the menu
+    hit(G, x, y, 20, 16, function () { G.openMenu(); }, { tip: 'menu' });
+    G.menuBtn = { x: x, y: y, w: 20, h: 16 };
+    y += 20;
     // Group: pick up several pieces together (spec 001, part G)
     if (!G.build.on && !(G.mode === 'life' && G.trayState() === 'closed' && !G.gig && !G.away)) {
       var gon = !!G.group; R(x, y, 20, 16, gon ? P.rose : 'rgba(255,246,234,.95)'); R(x, y + 15, 20, 1, P.trayEdge);
@@ -13376,11 +13448,6 @@ var SS = window.SS = window.SS || {};
       hit(G, x, y, 20, 16, function () { SS.enterYard(G); });
       y += 18;
     }
-    y += 2;
-    // the menu button in the corner (the Start menu, spec 001, part A)
-    R(x, y, 20, 16, 'rgba(255,246,234,.95)'); R(x, y + 15, 20, 1, P.trayEdge); SS.ICONS.menu(x + 4, y + 2, P.ink);
-    if (SS.anyNew(G)) SS.newDot(x + 16, y - 1);   // something new to see in the menu
-    hit(G, x, y, 20, 16, function () { G.openMenu(); }, { tip: 'menu' });
   }
 
   // ---------- tray ----------
@@ -13390,10 +13457,11 @@ var SS = window.SS = window.SS || {};
       hit(G, G.W0 - 64, y + 2, 60, 16, function () { var tl = G.tileAt({ x: G.W0 / 2, y: (24 + G.viewBottom) / 2 }); SS.clearRoom(G, G.floor, tl[0], tl[1]); });
     }
     ['HOME', 'STYLE', G.yard ? 'YARD' : 'BUILD'].forEach(function (s, i) {   // in the yard, the third tab is the Yard (mockups/yard-v1)
-      var tx = 6 + i * 52, on = G.build.on || G.yard ? i === 2 : i === 0;
-      R(tx, y + 4, 48, 12, on ? P.rose : P.trayEdge); if (on) R(tx, y + 4, 48, 1, P.roseHi);
-      txt(s, tx + 24, y + 6, on ? '#fff' : P.ink, 8, 'center', 44);   // kept inside its 48 px chip in Bigger text (Dec 10 Job 2)
+      var tx = 6 + i * 52, on = G.build.on || G.yard ? i === 2 : i === 0, off = i === 2 && G.gig && !G.yard;   // in a gig, BUILD is greyed (first-20-minutes Job 5)
+      R(tx, y + 4, 48, 12, on ? P.rose : off ? '#efe6dc' : P.trayEdge); if (on) R(tx, y + 4, 48, 1, P.roseHi);
+      txt(s, tx + 24, y + 6, on ? '#fff' : off ? '#c4b4ad' : P.ink, 8, 'center', 44);   // kept inside its 48 px chip in Bigger text (Dec 10 Job 2)
       hit(G, tx, y + 2, 48, 16, function () {
+        if (off) { G.toast('NOT YET', 1600, 'Building waits until the gig is done.'); return; }
         // STYLE opens Style for Sarah, as the Guide's Style step does (bug round Job 3, Dec 8). In the yard the yard stays
         // under it, so closing Style comes back to her place there
         if (G.yard) { if (i === 0) SS.leaveYard(G); else if (i === 2) G.toggleTray(); else SS.openStyle(G, 'sarah'); return; }
@@ -13408,6 +13476,8 @@ var SS = window.SS = window.SS || {};
     var c = G.c, st = G.trayState(), h = SS.TRAY_H[st], y = H - h;
     trayBase(W, y, h);
     hit(G, 0, y, W, h, function () {}, { block: true, tip: 'tray' });
+    // in Life with the tray closed, the right side is a real button that opens the catalog (first-20-minutes Job 5)
+    if (st === 'closed' && G.mode === 'life' && !G.yard) { modeTabs(G, y, null); var cbw = Math.min(70, W - 166); SS.btn(W - cbw - 4, y + 3, cbw, '+ CATALOG', false, 14, 5); hit(G, W - cbw - 6, y + 1, cbw + 4, 18, function () { G.toggleTray(); }, { tip: 'catalog-btn' }); return y; }
     if (st === 'closed') { modeTabs(G, y, G.mode === 'life' ? 'TAP TO WALK' : 'CATALOG'); return y; }
     if (st !== 'catalog' && G.tray.search) G.tray.search = null;   // leaving the tray clears a search (spec 014, part E6)
     if (st === 'catalog') return catalogTray(G, W, H, y), y;
@@ -13471,6 +13541,7 @@ var SS = window.SS = window.SS || {};
       if (!on && SS.tabHasNew(G, tab)) SS.newDot(tx + bw - 4, y + 21);
       hit(G, tx - 1, y + 18, tw, 20, function () { T.tab = tab; T.page = 0; T.cur = 0; T.search = null; }, { tip: 'tab:' + tab });   // a tab clears the search
     });
+    SS.tipAvoid(G, 'tabs', 2, y + 18, 236, 22);   // the Catalog tip never covers the tabs (first-20-minutes Job 8)
     var wide = !found && (T.tab === 'yseeds' || T.tab === 'ypots'), per = SS.catalogPer(found ? null : T.tab), cols = wide ? 3 : 4, cw = wide ? 75 : 55, ch = SS.CARD_H();   // seeds and pots: three wider cards a row (mockups/yard-v1)
     var pages = Math.max(1, Math.ceil(list.items.length / per));
     if (T.page >= pages) T.page = pages - 1;
@@ -13621,9 +13692,9 @@ var SS = window.SS = window.SS || {};
     var x = Math.max(4, Math.min(W - w - 28, tx - w / 2)), y = ty - h - 10;
     if (y < 24) y = Math.min(ty + 14, G.viewBottom - h - 4);
     y = Math.max(24, y);
-    if (G.meters) x = 4;   // the meters sit beside it (cooking-v1)
-    G.bubbleTop = y;
-    SS.card(x, y, w, h);
+    if (G.meters) x = Math.max(2, Math.min(4, W - w - 92));   // the needs card sits beside it (cooking-v1), never over a button (first-20-minutes Job 8)
+    G.bubbleTop = y; G.bubbleRight = x + w + 2;   // + its shadow
+    SS.card(x, y, w, h); SS.tipAvoid(G, 'bubblecard', x, y, w, h);   // the Things to do tip never covers the menu (first-20-minutes Job 8)
     if (ty > y + h) { c.fillStyle = P.tray; c.beginPath(); c.moveTo(Math.max(x + 8, Math.min(x + w - 8, tx)) - 6, y + h - 1); c.lineTo(Math.max(x + 8, Math.min(x + w - 8, tx)) + 6, y + h - 1); c.lineTo(tx, ty); c.closePath(); c.fill(); c.strokeStyle = P.rose; c.beginPath(); c.moveTo(Math.max(x + 8, Math.min(x + w - 8, tx)) - 6, y + h - .5); c.lineTo(tx, ty); c.lineTo(Math.max(x + 8, Math.min(x + w - 8, tx)) + 6, y + h - .5); c.stroke(); }
     var title = b.title, words = title.split(' ');   // a long title drops words from the end rather than spill out of the card
     while (SS.tw(title, 5) > w - 12 && words.length > 2) { words.pop(); title = words.join(' ') + '…'; }
@@ -13800,8 +13871,9 @@ var SS = window.SS = window.SS || {};
   // ---------- cards: notes, choices ----------
   SS.drawToast = function (G, W, H, T) {
     var c = G.c, lines = T.line ? wrap(T.line, W - 40) : [], w = W - 24, h = SS.lh(22) + lines.length * SS.lh(11);
-    var x = 12, y = Math.max(26, Math.round(G.viewBottom / 2 - h / 2) - 20);
+    var x = 12, y = T.top ? 26 : Math.max(26, Math.round(G.viewBottom / 2 - h / 2) - 20);   // a holiday toast: the band under the top bar
     var a = Math.min(1, (T.until - performance.now()) / 300); c.globalAlpha = Math.max(0, a);
+    if (T.top) G.hits.push({ x: x, y: y, w: w, h: h, fn: function () { if (G.toastT === T) G.toastT = null; } });   // a tap closes it
     SS.card(x, y, w, h); SS.heart(x + 7, y + 7, P.rose); txt(T.text, x + 18, y + 7, P.ink, 6);
     lines.forEach(function (l, i) { SS.vt(l, x + 8, y + SS.lh(17) + i * SS.lh(11), P.ink, 12); });
     c.globalAlpha = 1;
@@ -15107,7 +15179,9 @@ var SS = window.SS = window.SS || {};
   SS.lookFigure = function (rawLook, o, H, face) {
     var art = SS.madeArt && SS.madeArt(rawLook, o), pic = art && SS.artRowFigure && SS.artRowFigure(art, face || 0, rawLook);
     if (pic && !pic.waiting && SS.artHeadBox) {
-      var hb = SS.artHeadBox(art.head, 'style.' + (face === 2 ? 'back' : face % 2 ? 'side' : 'front')), sx = (hb[2] - hb[0] + 1) / 34, sy = (hb[3] - hb[1] + 1) / 36;
+      var hb = SS.artHeadBox(art.head, 'style.' + (face === 2 ? 'back' : face % 2 ? 'side' : 'front'));
+      if (!hb) return { img: pic, art: art, waiting: true, win: function () { return [0, 0, 1, 1]; } };   // its head still decoding: a see-through corner this frame, never the code figure
+      var sx = (hb[2] - hb[0] + 1) / 34, sy = (hb[3] - hb[1] + 1) / 36;
       return { img: pic, art: art, win: function (x, y, w, h) { return [Math.round(hb[0] + (x - 9) * sx), Math.round(hb[1] + (y - 4) * sy), Math.max(1, Math.round(w * sx)), Math.max(1, Math.round(h * sy))]; } };
     }
     return { img: SS.figureRaw(rawLook, o, H, face || 0, 0), art: null, win: function (x, y, w, h) { return [x, y, w, h]; } };
@@ -16011,7 +16085,7 @@ var SS = window.SS = window.SS || {};
     if (m.face === 3) { c.translate(fx + DW, fy); c.scale(-1, 1); c.drawImage(img, 0, 0, DW, DH); } else c.drawImage(img, fx, fy, DW, DH);
     c.restore();
     if (hop > 2) { SS.heart(fx + 4, fy + 6 - hop, P.rose); SS.heart(fx + DW - 10, fy + 2 - hop, P.roseHi); }
-    m.fig = { x: fx, y: fy, w: DW, h: DH, s: sc };
+    m.fig = { x: fx, y: fy, w: DW, h: DH, s: sc }; SS.tipAvoid(G, 'figure', fx, fy, DW, Math.round(DH * .4));   // the Style tip never covers her head (first-20-minutes Job 8)
     // a tap on something they're wearing opens its colors (part C)
     hit(G, fx + 6, fy + 2, DW - 12, DH - 4, function (p) {
       var o2 = SS.outfitOf(G, m.who), sl = null;
@@ -16301,7 +16375,7 @@ var SS = window.SS = window.SS || {};
     list.forEach(function (who, i) {
       var ry = y + 3 + i * rh, on = i === m.listCur, here = who === m.who;
       if (on) { R(x + 3, ry, w - 6, rh - 2, P.rose); R(x + 3, ry, w - 6, 1, P.roseHi); }
-      var img = SS.figure(G, who, 0, 0), cr = SS.figCrop ? SS.figCrop(img, who, 10) : [13, 10]; c.drawImage(img, cr[0], cr[1], 26, 16, x + 6, ry, 26, 16);
+      var img = SS.figure(G, who, 0, 0), cr = SS.figCrop ? SS.figCrop(img, who, 10) : [13, 10]; if (cr) c.drawImage(img, cr[0], cr[1], 26, 16, x + 6, ry, 26, 16);
       SS.txt(SS.personName(G, who), x + 36, ry + 5, on ? '#fff' : P.ink, 6);
       if (here) SS.check(x + w - 16, ry + 4, on ? '#fff' : '#437a47');
       SS.hit(G, x + 3, ry, w - 6, rh - 1, function () { pickWho(G, who); });
@@ -16665,9 +16739,11 @@ var SS = window.SS = window.SS || {};
       var z = 3, hx = Math.round(W / 2 - 26 * z), hy = Math.max(46, Math.round(trayTop - 20 - 46 * z));
       // a picture figure (a made person in PixelLab parts, Job 7) is bigger: zoom on its head picture, the code head's spot
       var zx = 0, zy = 0, zw = F[0], ma = F[0] !== SS.FIG_SIZE[0] && SS.madeArt(m.p.look, m.p.outfit);
-      if (ma) { var hb = SS.artHeadBox(ma.head, 'style.' + (m.face % 2 ? 'side' : 'front')); zw = SS.FIG_SIZE[0]; zx = Math.round((hb[0] + hb[2]) / 2) - zw / 2; zy = hb[1] - 11; if (m.face === 3) zx = F[0] - zx - zw; }
+      var hb = ma && SS.artHeadBox(ma.head, 'style.' + (m.face % 2 ? 'side' : 'front'));
+      if (ma && !hb) zw = 0;   // its head still decoding: no person this frame
+      else if (ma) { zw = SS.FIG_SIZE[0]; zx = Math.round((hb[0] + hb[2]) / 2) - zw / 2; zy = hb[1] - 11; if (m.face === 3) zx = F[0] - zx - zw; }
       c.save(); c.beginPath(); c.rect(0, 40, W, trayTop - 40); c.clip();
-      if (m.face === 3) { c.translate(hx + zw * z, hy - hop); c.scale(-1, 1); c.drawImage(img, zx, zy, zw, 50, 0, 0, zw * z, 50 * z); }
+      if (!zw) {} else if (m.face === 3) { c.translate(hx + zw * z, hy - hop); c.scale(-1, 1); c.drawImage(img, zx, zy, zw, 50, 0, 0, zw * z, 50 * z); }
       else c.drawImage(img, zx, zy, zw, 50, hx, hy - hop, zw * z, 50 * z);
       c.restore();
       m.fig = { x: hx, y: hy, w: zw * z, h: 50 * z };
@@ -16928,7 +17004,7 @@ var SS = window.SS = window.SS || {};
       if (who === 'new') { SS.addButton(cx, cy + 3, w - 12, 'NEW PERSON'); hit(G, cx, cy, w - 12, rh - 3, function () { m.cur = i; pickRow(G, i); }); return; }
       R(cx, cy, w - 12, rh - 3, on ? P.blush : P.cell); R(cx, cy + rh - 4, w - 12, 1, P.trayEdge); if (on) R(cx, cy, 2, rh - 3, P.rose);
       // their face, from the mirror figure
-      var img = SS.figure(G, who, 0, 0), cr = SS.figCrop ? SS.figCrop(img, who, 8) : [13, 8]; c.drawImage(img, cr[0], cr[1], 26, 22, cx + 4, cy + 1, 26, 22);
+      var img = SS.figure(G, who, 0, 0), cr = SS.figCrop ? SS.figCrop(img, who, 8) : [13, 8]; if (cr) c.drawImage(img, cr[0], cr[1], 26, 22, cx + 4, cy + 1, 26, 22);
       txt(SS.personName(G, who), cx + 36, cy + 5, P.ink, 7);
       var rec = SS.madePeople(G).filter(function (q) { return q.id === who; })[0], where = rec && rec.home && (SS.moveInHomes(G).filter(function (hm) { return hm.id === rec.home; })[0] || {}).name;
       txt(who === 'sarah' || who === 'keegan' ? 'LIVES HERE · STYLE' : (where ? 'LIVES AT ' + String(where).toUpperCase().slice(0, 14) : 'NO HOME YET') + ' · STYLE', cx + 36, cy + 15, P.soft, 5);
@@ -17102,8 +17178,11 @@ var SS = window.SS = window.SS || {};
     else if (h % 2) return null;   // now and then: about every other day
     return done[h % done.length];
   };
-  SS.scheduleKnock = function (G) { G.knockAt = performance.now() + (120 + Math.random() * 180) * 1000; G.knock = null; G.knocked = false; };
+  SS.scheduleKnock = function (G) { G.knockAt = performance.now() + (120 + Math.random() * 180) * 1000; G.knock = null; G.knocked = false; G.knockWarm = false; };
   SS.knockTick = function (G) {
+    // 15 seconds before a knock is due, decode who's coming (their head, body, face, hair and clothes), so the bubble's face
+    // is ready when they knock (first-20-minutes Job 1)
+    if (!G.knocked && !G.knock && G.knockAt && !G.knockWarm && performance.now() > G.knockAt - 15000) { G.knockWarm = true; var due = SS.visitorDue(G); if (due && SS.warmVisitor) SS.warmVisitor(due); }
     if (G.knocked || G.knock || !G.knockAt || performance.now() < G.knockAt || G.menu || G.confirm || G.build.on || G.camera || G.sleeping) return;
     // the knock also waits while she's in the middle of something with a banner, chips or a card of its own (holding a piece,
     // Copy colors, Move a group, a favorite, the charger hunt, an action bubble, the yard, a together scene, typing a search),
@@ -17111,6 +17190,7 @@ var SS = window.SS = window.SS || {};
     if (G.hold || G.copy || G.group || G.favUse || G.hunt || G.bubble || G.yard || G.scene || G.turnAnim || (G.tray && G.tray.search && G.tray.search.typing)) return;
     var who = SS.visitorDue(G); if (!who) { G.knocked = true; return; }
     G.knock = knockOf(G, who); G.knocked = true;
+    if (SS.warmVisitor) G.knock.faces.forEach(SS.warmVisitor);
   };
   // who's at the door: one visitor, or a group (people.js). A group comes as a whole, with any of its kids tagging along at
   // random (1 in 2, Claude default); on a simple visit, 1 in 4 one of its grown-ups comes alone instead (Claude default)
@@ -17152,10 +17232,20 @@ var SS = window.SS = window.SS || {};
   // the chat's lines, wrapped to the dialog box (Bigger text wraps sooner)
   function wrapAll(lines, maxw) { maxw = maxw || 210; var words = lines.map(lineText).join(' ').split(' '), out = [], cur = ''; words.forEach(function (w) { var t = cur ? cur + ' ' + w : w; if (SS.vtw(t, 13) > maxw && cur) { out.push(cur); cur = w; } else cur = t; }); if (cur) out.push(cur); return out; }
   SS.wrapChat = wrapAll;
-  // the chat: two lines at a time; then the ask and its choices
+  // the chat: a page at a time, as many lines as the box holds (4), one speaker per page, a page ending at the end of a
+  // sentence where it can (first-20-minutes Job 7: two lines at a time broke sentences across taps); then the ask
+  var PAGE = SS.VISIT_PAGE = 4;
+  function pageLen(m) {
+    var L = m.lines, i = m.i, sp = m.by ? m.by[i] : null, n = 0, end = 0;
+    while (i + n < L.length && n < PAGE) { if (n && m.by && m.by[i + n] !== sp) break; if (L[i + n] === '' && n) break; n++; if (/[.!?…]["'’)]?$/.test(L[i + n - 1])) end = n; }
+    var more = i + n < L.length && L[i + n] !== '' && (!m.by || m.by[i + n] === sp);
+    if (n === PAGE && more && end) n = end;   // full mid-sentence: the page ends at its last full stop
+    return Math.max(1, n);
+  }
+  SS.visitPageLines = function (m) { return m.lines.slice(m.i, m.i + pageLen(m)).filter(function (l) { return l !== ''; }); };
   SS.visitNext = function (G) {
     var m = G.menu; if (m.asking) return;
-    m.i += 2;
+    m.i += pageLen(m); while (m.i < m.lines.length && m.lines[m.i] === '') m.i++;
     if (m.i >= m.lines.length) { if (m.hi) { G.menu = m.back || null; return; } m.asking = true; m.cur = 0; }   // saying hi ends back on the street
   };
   SS.visitPick = function (G, i) {
@@ -17253,23 +17343,23 @@ var SS = window.SS = window.SS || {};
     SS.drawHallVisitor(c, m.who, feet, t, m.with);   // the visitor at 3x with their prop (neighbors.js)
     SS.drawTopBar(G, W);
     // the dialog box: name tab, hearts and Friends; two lines at a time; then the ask with two choices
-    var lines = m.asking ? wrapAll(m.ask || ['Have you got time for a little job, dear?'], W - 30) : m.lines.slice(m.i, m.i + 2), choices = m.asking ? ['I\'d love to!', 'Maybe another time'] : null;
+    var lines = m.asking ? wrapAll(m.ask || ['Have you got time for a little job, dear?'], W - 30) : SS.visitPageLines(m), choices = m.asking ? ['I\'d love to!', 'Maybe another time'] : null;
     if (m.asking && !m.story) lines = wrapAll([m.who === 'dot' ? 'Have you got time for a little job, dear?' : 'Have you got time for a little job?'], W - 30);
-    var bh = choices ? 14 + lines.length * 13 + 42 : 62, by = H - bh - 4, spk = m.asking ? (m.story && m.ask ? lineWho(m.ask[0]) : null) : m.by && m.by[m.i], name = (spk && SS.speakerName && SS.speakerName(spk)) || CAST[m.who].name;   // who's talking, in a group   // the ask grows to fit its lines (Bigger text too)
+    var lh = SS.lh(13), bh = choices ? 14 + lines.length * lh + 42 : 16 + PAGE * lh, by = H - bh - 4, spk = m.asking ? (m.story && m.ask ? lineWho(m.ask[0]) : null) : m.by && m.by[m.i], name = (spk && SS.speakerName && SS.speakerName(spk)) || CAST[m.who].name;   // who's talking, in a group   // the ask grows to fit its lines (Bigger text too)
     R(4, by, W - 8, bh, P.tray); R(4, by + bh - 1, W - 8, 1, P.trayEdge); c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(5, by + 1, W - 10, bh - 2); c.lineWidth = 1;
     c.font = '7px "Press Start 2P", monospace'; var tw = Math.ceil(c.measureText(name).width) + 14;
     R(10, by - 13, tw, 14, P.rose); R(10, by - 13, tw, 1, P.roseHi); txt(name, 17, by - 9, '#fff', 7);
     var hw = Math.max(86, 52 + SS.vtw('Friends', 11)); R(tw + 16, by - 12, hw, 12, P.tray); R(tw + 16, by - 1, hw, 1, P.trayEdge);   // wide enough for Friends in Bigger text (bug round J)
     var hearts = SS.friendHearts(G, m.who); for (var i = 0; i < 5; i++) heart(tw + 20 + i * 9, by - 9, i < hearts);
     SS.vt('Friends', tw + 66, by - 13, P.soft, 11);
-    lines.forEach(function (l, i) { SS.vt(l, 14, by + 6 + i * 13, '#3b2430', 13); });
+    lines.forEach(function (l, i) { SS.vt(l, 14, by + 6 + i * lh, '#3b2430', 13); });
     if (choices) choices.forEach(function (ch, i) {
-      var cy = by + 10 + lines.length * 13 + i * 20, sel = i === m.cur;
+      var cy = by + 10 + lines.length * lh + i * 20, sel = i === m.cur;
       R(18, cy, W - 36, 17, sel ? '#fde3ea' : '#fbeedd'); R(18, cy + 16, W - 36, 1, P.trayEdge); if (sel) { c.strokeStyle = P.rose; c.strokeRect(18.5, cy + .5, W - 37, 16); c.fillStyle = P.rose; c.beginPath(); c.moveTo(24, cy + 4); c.lineTo(30, cy + 8.5); c.lineTo(24, cy + 13); c.closePath(); c.fill(); }
       SS.vt(ch, 36, cy + 2, P.ink, 13);
       hit(G, 18, cy - 1, W - 36, 19, function () { SS.visitPick(G, i); });
     });
-    else if (t % 2 === 0) { c.fillStyle = P.rose; c.beginPath(); c.moveTo(W - 22, by + bh - 14); c.lineTo(W - 14, by + bh - 14); c.lineTo(W - 18, by + bh - 9); c.closePath(); c.fill(); }
+    else if (t % 2 === 0) { c.fillStyle = P.rose; c.beginPath(); c.moveTo(W - 22, by + bh - 9); c.lineTo(W - 14, by + bh - 9); c.lineTo(W - 18, by + bh - 4); c.closePath(); c.fill(); }   // ▼: more is waiting, under the last line
   };
   SS.visitPress = function (G, k) {
     var m = G.menu;
@@ -18492,12 +18582,25 @@ var SS = window.SS = window.SS || {};
     var img = figureFor(V, t); c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); c.ellipse(160, feet, 22, 7, 0, 0, 7); c.fill();
     c.imageSmoothingEnabled = false; c.drawImage(img, Math.round(160 - img.width / 2), Math.round(feet - img.height + 4)); return true;
   };
+  // decode a visitor's pictures ahead of their knock (first-20-minutes Job 1): head, body, face, hair, beard and clothes, and
+  // Sarah's or Keegan's head, which places a code face on a head with none drawn
+  SS.warmVisitor = function (key) {
+    var A = window.StudioArt, V = SS.VISITORS[key]; if (!A || !A.warm || !V) return;
+    if (V.group) { V.group.forEach(SS.warmVisitor); return; }
+    var art = V.art || (V.made && SS.madeArt && V.look ? SS.madeArt(V.look, V.outfit) : null); if (!art) return;
+    var ids = [art.head, 'body-' + art.body, art.face, art.beard, art.hair && art.hair.id, 'head-sarah', 'head-keegan'];
+    Object.keys(art.clothes || {}).forEach(function (k) { var w = art.clothes[k]; ids.push(w && w.id || w); });
+    A.warm(ids.filter(function (id) { return typeof id === 'string' && id; }));
+  };
   SS.drawFigureFace = function (c, key, x, y, sz, t) {
     var V = SS.VISITORS[key]; if (V && V.group) return SS.drawFigureFace(c, V.group[0], x, y, sz, t);   // a group's one face box: its first grown-up
     if (!V || !V.look) return false;
     var img = figureFor(V, t), cw = Math.min(img.width, 30), ch = cw, cx = Math.round((img.width - cw) / 2), cy = 2;
     var art = V.art || (V.made && SS.madeArt ? SS.madeArt(V.look, V.outfit) : null);
-    if (art && img.width === SS.ART_FIG_SIZE[0] && SS.artHeadBox) { var hb = SS.artHeadBox(art.head, 'style.front'); cw = ch = Math.max(30, hb[2] - hb[0] + 8); cx = Math.round((hb[0] + hb[2] - cw) / 2); cy = hb[1] - 3; }   // a picture figure: round its own head
+    if (art && img.width === SS.ART_FIG_SIZE[0] && SS.artHeadBox) {
+      var hb = SS.artHeadBox(art.head, 'style.front');
+      if (!hb) { c.fillStyle = '#e6efdf'; c.fillRect(x, y, sz, sz); c.strokeStyle = SS.P.rose; c.strokeRect(x + .5, y + .5, sz - 1, sz - 1); return true; }   // the head still decoding: the empty box this frame, never a code face
+      cw = ch = Math.max(30, hb[2] - hb[0] + 8); cx = Math.round((hb[0] + hb[2] - cw) / 2); cy = hb[1] - 3; }   // a picture figure: round its own head
     c.fillStyle = '#e6efdf'; c.fillRect(x, y, sz, sz); c.imageSmoothingEnabled = false;
     c.drawImage(img, cx, cy, cw, ch, x, y, sz, sz);
     c.strokeStyle = SS.P.rose; c.strokeRect(x + .5, y + .5, sz - 1, sz - 1); return true;
@@ -19864,8 +19967,9 @@ var SS = window.SS = window.SS || {};
     { id: 'life', name: 'LIFE MODE', icon: 'life', label: 'DAY · TIME · COINS', life: true,
       steps: ['Life runs on your phone\'s real time and date.', 'Tap Sarah or Keegan to see what they can do together.', 'ENERGY, HUNGER and FUN fill as you do things.', 'Coins buy new pieces from the catalog.'],
       tip: 'Everything waits while you\'re away. Nothing goes wrong.',
-      shot: function (G) { homeShot(G); if (G.mode !== 'life') { var ls = SS.modeSave('life'); G.mode = 'life'; G.save = Object.create(G.save); G.save.coins = ls && ls.coins !== undefined ? ls.coins : 500; G.queue = G.queue || []; G.act = null; G.away = null; } G.tray.open = false; G.sel = null; G.build.on = false; },
-      at: function (G, H) { return [0, 0]; },
+      shot: function (G) { homeShot(G); if (G.mode !== 'life') { var ls = SS.modeSave('life'); G.mode = 'life'; G.save = Object.create(G.save); G.save.coins = ls && ls.coins !== undefined ? ls.coins : 500; G.queue = G.queue || []; G.act = null; G.away = null; } G.tray.open = false; G.sel = null; G.build.on = false; G.yard = null; if (G.centerCam) { G.centerCam(true); G.clampCam(); } },
+      // the top bar on top, then the home in the middle of the view below it, not the backdrop (first-20-minutes Job 8)
+      strip: 22, at: function (G, H) { return [110, (22 + H - SS.TRAY_H.closed) / 2]; },   // left of the view buttons
       can: function (G) { return G.mode === 'life' && !busy(G); }, go: function (G) { G.menu = null; } },
     { id: 'gigs', name: 'GIGS & CHORES', icon: 'gigs', label: 'CHORES', life: true,
       steps: ['Tap the desk for FIND A GIG, or LET IN a visitor.', 'Design what they ask for, then tap HAND IN.', 'A sparkle marks a chore that\'s ready. Tap it, then DO IT.', 'Gigs and chores pay coins.'],
@@ -20132,7 +20236,13 @@ var SS = window.SS = window.SS || {};
     }
     if (!drew && S.cv) {
       var at = t.at(G, H), sx = Math.round(Math.max(0, Math.min(240 - pw, at[0] - pw / 2))), sy = Math.round(Math.max(0, Math.min(H - ph, at[1] - ph / 2)));
-      c.imageSmoothingEnabled = false; c.drawImage(S.cv, sx, sy, pw, ph, px, py, pw, ph); drew = true;
+      c.imageSmoothingEnabled = false;
+      if (t.strip) {   // a strip from the top of the screen (the top bar), then the rest of the picture around the spot
+        var st = t.strip, rh = ph - st, sx2 = Math.round(Math.max(0, Math.min(240 - pw, at[0] - pw / 2))), sy2 = Math.round(Math.max(st, Math.min(H - rh, at[1] - rh / 2)));
+        var rw = 56; c.drawImage(S.cv, 0, 0, pw - rw, st, px, py, pw - rw, st); c.drawImage(S.cv, 240 - rw, 0, rw, st, px + pw - rw, py, rw, st);   // both ends of the bar: the day and the coins
+        c.drawImage(S.cv, sx2, sy2, pw, rh, px, py + st, pw, rh);
+      } else c.drawImage(S.cv, sx, sy, pw, ph, px, py, pw, ph);
+      drew = true;
     }
     if (!drew) { R(px, py, pw, ph, P.cell); ICON[t.icon](px + pw / 2 - 6, py + ph / 2 - 6, P.soft, '#fff'); }
     var lw2 = SS.tw(t.label, 5) + 8; R(px, py + ph - 12, lw2, 12, 'rgba(255,246,234,.92)'); txt(t.label, px + 4, py + ph - 9, P.ink, 5);
@@ -20202,14 +20312,14 @@ var SS = window.SS = window.SS || {};
   // ---------- first-time tips (part D) ----------
   var TIPS = {
     home: ['THE HOME', 'around', 'tray', 'Drag furniture from the tray into the room. The menu button opens the menu, with a Guide.', ['menu', 'hint']],
-    catalog: ['THE CATALOG', 'decor', 'card', 'Drag a card into the room to place it. Tap it after to turn it or change its colors.'],
+    catalog: ['THE CATALOG', 'decor', 'card', 'Drag a card into the room to place it. Tap it after to turn it or change its colors.', ['tabs']],
     piece: ['A PIECE', 'decor', 'piece', 'Move it or put it away. Swatches and PAINT change its colors.', ['paint']],
-    style: ['STYLE', 'style', 'style', 'Tap a piece to try it on. The arrows spin her round.', ['style2']],
+    style: ['STYLE', 'style', 'style', 'Tap a piece to try it on. The arrows spin her round.', ['style2', 'figure']],
     creator: ['THE CREATOR', 'people', 'random', 'Pick each part from the tabs, or tap Random for a surprise.'],
     build: ['BUILD', 'build', 'tool:room', 'Drag a box to make a room. Then pick DOOR or WINDOW and tap a wall.'],
     yard: ['THE YARD', 'yard', 'tab:ybeds', 'Lay out beds, then plant seeds. In Life they grow over real days.'],
     lifebar: ['LIFE', 'life', 'coins', 'Life runs on your real clock. Gigs and chores earn coins.'],
-    bubble: ['THINGS TO DO', 'life', 'bubble', 'Pick something to do. It fills their ENERGY, HUNGER and FUN.'],
+    bubble: ['THINGS TO DO', 'life', 'bubble', 'Pick something to do. It fills their ENERGY, HUNGER and FUN.', ['bubblecard']],
     street: ['THE STREET', 'street', 'strip', 'Tap a home to walk there.'],
     book: ['MEMORY BOOK', 'book', 'booktab', 'Moments fill in as you play, each with its date.', ['ribbon']],
     fav: ['FAVORITES', 'fav', 'saveroom', 'Save a whole room to use again in any home.'],
@@ -20247,7 +20357,7 @@ var SS = window.SS = window.SS || {};
   };
   // the screen she's on now, as a tip key, or null when no tip may show (spec 011, part D, Never)
   function screenKey(G) {
-    if (G.screen !== 'home' || !G.W || G.confirm || G.camera || G.knock || G.hold || G.favUse || G.copy || G.group || G.sleeping || G.turnAnim || G.slideBack || G.toastT || G.pop) return null;
+    if (G.screen !== 'home' || !G.W || G.confirm || G.camera || G.knock || G.hold || G.favUse || G.copy || G.group || G.sleeping || G.turnAnim || G.slideBack || G.toastT || (G.toastQ && G.toastQ.length) || G.pop) return null;
     var m = G.menu, seen = SS.guideState().seen;
     if (m) { var k = { style: 'style', creator: 'creator', street: 'street', book: 'book', fav: 'fav', board: 'board' }[m.kind]; return k && !(m.kind === 'creator' && m.naming) && !(m.kind === 'street' && m.card) ? (seen[k] ? null : k) : null; }
     if (G.bubble) return seen.bubble ? null : 'bubble';
@@ -20297,6 +20407,7 @@ var SS = window.SS = window.SS || {};
   SS.tipPress = function (G, k) { if (k === 'a' || k === 'b') { SS.closeTip(G); return true; } return false; };
   SS.drawTip = function (G, W, H, now) {
     var tp = G.tip, info = TIPS[tp.key], c = G.c, tg = findTarget(G, tp.key); SS.use(c);
+    if (tp.key === 'home' && G.mode === 'life') info = info.slice(0, 3).concat(['Tap a person or a thing to see what you can do. + CATALOG opens the furniture.'], info.slice(4));   // Life has no tray up (first-20-minutes Job 5; a Designer draft)
     if (!tg) { G.tip = null; return; }
     // a soft ring pulses round the thing it means
     var pulse = (Math.sin(now / 375) + 1) / 2;
@@ -21109,7 +21220,7 @@ var SS = window.SS = window.SS || {};
   var wc = world.getContext('2d');
   var G = SS.G = { c: c, W0: W0, H: 320, screen: 'title', hits: [], t: 0, mode: null, save: null, W: null, floor: 0, walls: 'cut',
     cam: StudioIso.camera({ zoom: 1 }), tray: { open: true, tab: 'seating', page: 0, cur: 0 }, sel: null, paint: null, hold: null, menu: null, confirm: null,
-    toastT: null, bubble: null, undo: [], focus: null, build: { on: false, tool: 'room', paper: 'cream', drag: null, wall: null }, away: null, titleCur: 0, look: SS.look(new Date(), 'sandbox'), viewBottom: 200, agents: [] };
+    toastT: null, bubble: null, undo: [], focus: null, build: { on: false, tool: 'room', paper: 'cream', drag: null, wall: null }, away: null, titleCur: null, look: SS.look(new Date(), 'sandbox'), viewBottom: 200, agents: [] };
   window.SSG = G;   // for the checks
 
   // ---------- sizing: 240 px wide and as tall as the screen allows, crisp pixels ----------
@@ -21200,7 +21311,28 @@ var SS = window.SS = window.SS || {};
   if (window.ResizeObserver) new ResizeObserver(function () { var r = screenEl.getBoundingClientRect(), k = Math.round(r.width) + 'x' + Math.round(r.height); if (k !== lastBox) { lastBox = k; fit(); } }).observe(screenEl);
 
   // ---------- toasts and helpers ----------
-  G.toast = function (text, ms, line) { G.toastT = { text: text, line: line || '', until: performance.now() + (ms || 1600) }; };
+  // toasts take turns (first-20-minutes Job 4): one that comes while another shows waits in a short line, unless the one
+  // showing is a plain note that has had a second and a half (then the new one replaces it, so a tap's answer is never late).
+  // opts.top: a holiday toast that tells her to do something; it sits in the clear band under the top bar, stays at least
+  // 6 seconds, and a tap closes it
+  G.toastQ = [];
+  G.toast = function (text, ms, line, opts) {
+    var now = performance.now(), T = { text: text, line: line || '', ms: ms || 1600, top: !!(opts && opts.top), t0: now };
+    T.until = now + T.ms;
+    var cur = G.toastT;
+    if (opts && opts.now) {   // an answer to what she just did: shown at once, never queued (first-20-minutes Job 8)
+      if (cur && now < cur.until && cur.top) G.toastNow = T; else G.toastT = T;
+      return;
+    }
+    if (cur && now < cur.until && (cur.top || now - cur.t0 < 1500)) {
+      if (cur.text === text || G.toastQ.some(function (q) { return q.text === text; })) return;
+      if (G.toastQ.length >= 3) G.toastQ.shift();
+      G.toastQ.push(T); return;
+    }
+    G.toastT = T;
+  };
+  // the next waiting toast, when the one showing is done or was closed
+  function nextToast(now) { var T = G.toastQ.shift(); if (T) { T.t0 = now; T.until = now + T.ms; G.toastT = T; } }
   G.hasProps = function (d) { // does the Props switch change anything? (drawn both ways once, then remembered)
     if (d._props === undefined) {
       var a = SS.pieceSprite({ uid: 'pa', id: d.id, r: 0, sw: 0, props: true }, null, 0, { rot: 0 }).cv.toDataURL();
@@ -21234,6 +21366,12 @@ var SS = window.SS = window.SS || {};
     if (cur !== 'philly' && s.homes[cur]) SS.goHome(G, cur);
     G.styleGig = null; SS.scheduleKnock(G);   // a visitor may knock after a few minutes (spec 008, part A)
     SS.askParty(G);   // on a holiday day, the Party card (spec 009, part C; party.js)
+    // Christmas morning, with the gifts still unopened: it opens on the tree's floor, centred on the tree (first-20-minutes Job 4)
+    var tr = mode === 'life' && SS.isChristmasMorning && SS.isChristmasMorning(G);
+    if (tr) { var tf = G.W.floorOf(tr), tft = G.W.foot(tr); G.cam.zoom = 1; G.centerOn(tf, (tft[0] + tft[2]) / 2, (tft[1] + tft[3]) / 2); }
+    // Sandbox on Dec 25 to Jan 6 while Keegan's note is still under the tree in Life: one toast, once (first-20-minutes Job 3)
+    var dn = SS.now(), xmas = (dn.getMonth() === 11 && dn.getDate() >= 25) || (dn.getMonth() === 0 && dn.getDate() <= 6);
+    if (mode === 'sandbox' && xmas && !SS.book().notes.tree && !localStorage.getItem('ss.giftHint')) { localStorage.setItem('ss.giftHint', '1'); G.toast('MERRY CHRISTMAS', 6500, 'Your Christmas gifts are waiting in Life.', { top: true }); }
   }
   G.changed = function (save, keepSel) {
     G.version = (G.version || 0) + 1;
@@ -21311,17 +21449,24 @@ var SS = window.SS = window.SS || {};
   }
   function clampCam() { var W = G.W, l = I.p(0, W.lot)[0] + SS.OFF[0] + 40, r = I.p(W.lot, 0)[0] + SS.OFF[0] - 40, t = I.p(0, 0, (G.floor + 1) * FH + 20)[1] + SS.OFF[1], b = I.p(W.lot, W.lot)[1] + SS.OFF[1] - 30; G.cam.clamp(l, t, r, b); }
   G.centerCam = centerCam; G.clampCam = clampCam;
+  // the camera on a lot point (x, y) of floor f, in the middle of the space between the top bar and the tray
+  G.centerOn = function (f, x, y) { G.floor = f; var q = SS.vp(x, y, f * FH), vc = (22 + G.H - SS.TRAY_H[G.trayState()]) / 2; G.cam.x = q[0] + SS.OFF[0] - 10; G.cam.y = q[1] + SS.OFF[1] + (G.H / 2 - vc) / G.cam.zoom; clampCam(); };
   // building, there's one empty floor above to build on (spec 004, part D)
   G.setFloor = function (f) { if (G.yard || f === G.floor || f >= (G.build.on ? Math.min(3, G.W.floors + 1) : G.W.floors)) return; G.build.wall = null; G.cam.y -= (f - G.floor) * FH; G.floor = f; G.bubble = null; if (G.cam.zoom === 1 && !G.zoomTo) centerCam(false); clampCam(); };   // at 1x the new floor in the middle (Dec 10 Job 6)
   // turning the home a quarter turn clockwise (bible, Building, Turning the home): the same spot stays in the middle of the
   // screen at the same zoom, the walls nearest her follow the view, and the home remembers it (spec 001, part B)
   G.turnHome = function () {
     if (!G.W || G.screen !== 'home') return;
-    var Z = G.floor * FH, v = I.tile(G.cam.x - SS.OFF[0], G.cam.y - SS.OFF[1], Z), w = SS.vinv(v[0], v[1]);
+    // the spot in the middle of the space between the top bar and the tray (not the camera's own point, which sits off it)
+    var vc = (22 + G.H - SS.TRAY_H[G.trayState()]) / 2, mid = toWorld({ x: W0 / 2, y: vc });
+    var Z = G.floor * FH, v = I.tile(mid[0], mid[1], Z), w = SS.vinv(v[0], v[1]);
     var snap = document.createElement('canvas'); snap.width = W0; snap.height = G.H; var sx2 = snap.getContext('2d'); sx2.imageSmoothingEnabled = false; sx2.drawImage(cv, 0, 0, cv.width, cv.height, 0, 0, W0, G.H);
     SS.view.k = (SS.view.k + 1) % 4; if (G.yard) { /* the yard's own turn; the home's comes back on leaving */ } else if (G.away) SS.homeRec(G.save, G.save.home, true).view = SS.view.k; else G.save.view = SS.view.k;
-    var v2 = SS.vxy(w[0], w[1]), q = I.p(v2[0], v2[1], Z);
-    G.cam.x = q[0] + SS.OFF[0]; G.cam.y = q[1] + SS.OFF[1]; clampCam();
+    // at 1x the whole home is in view, so it's centred again after every turn; zoomed in, the spot that was in the middle stays
+    // there (first-20-minutes Job 6: the turn kept the camera's own point, off the middle, so the home drifted off the screen)
+    if (G.cam.zoom <= 1.001 && !G.yard && !G.zoomTo) centerCam(false);
+    else { var v2 = SS.vxy(w[0], w[1]), q = I.p(v2[0], v2[1], Z); G.cam.x = q[0] + SS.OFF[0]; G.cam.y = q[1] + SS.OFF[1]; var a2 = toWorld({ x: W0 / 2, y: vc }); G.cam.x += q[0] - a2[0]; G.cam.y += q[1] - a2[1]; }
+    clampCam();
     G.turnAnim = { t0: performance.now(), img: snap };
     G.changed(true, true);
   };
@@ -21474,7 +21619,10 @@ var SS = window.SS = window.SS || {};
   function placeHold() {
     var H = G.hold, W = G.W;
     checkHold();
-    if (!H.ok) { G.toast(H.why === 'DOORWAY' ? 'KEEP DOORWAYS CLEAR' : H.why === 'STAIRS' ? 'KEEP THE STAIRS CLEAR' : H.why === 'OUTDOORS' ? 'IT GOES OUTSIDE' : H.why === 'NEEDS A BED' ? 'PLANT IT IN A BED OR A POT' : H.why === 'SEASON' ? 'NOT ITS SEASON OUT HERE' : 'IT DOESN\'T FIT THERE', 1100); SS.snd.fx('bump'); return false; }
+    if (!H.ok) {   // "Can't go there", at once, and the card stays in the tray (first-20-minutes Job 8)
+      var why = H.why === 'DOORWAY' ? 'Keep doorways clear.' : H.why === 'STAIRS' ? 'Keep the stairs clear.' : H.why === 'OUTDOORS' ? 'It goes outside.' : H.why === 'NEEDS A BED' ? 'Plant it in a bed or a pot.' : H.why === 'SEASON' ? 'Not its season out here.' : 'It doesn\'t fit there.';
+      G.toast('CAN\'T GO THERE', 1600, why, { now: true }); SS.snd.fx('bump'); return false;
+    }
     if (H.from === 'new') G.snapshot(); else { G.undo.push(JSON.stringify({ pieces: W.pieces.concat([H.orig]).concat(H.stack), stored: G.save.stored })); G.redo = []; }
     var p = H.inst, cd = candOf(H);
     delete p.x; delete p.y; delete p.wall; delete p.host; delete p.spot;
@@ -21575,7 +21723,7 @@ var SS = window.SS = window.SS || {};
     else if (r === 'chores') SS.openChoreList(G);   // Sandbox: every chore, for fun (spec 005, part D)   // Sandbox: a party any time, any holiday's decorations (spec 009, part C)
     else if (r === 'homes') G.menu = { kind: 'homes', cur: Math.max(0, SS.homeList(G).map(function (h) { return h.id; }).indexOf(G.save.home)), lotCur: 0 };
     else if (r === 'backup') backup();
-    else if (r === 'title') { G.changed(true); G.menu = null; G.screen = 'title'; G.titleCur = 0; }
+    else if (r === 'title') { G.changed(true); G.menu = null; G.screen = 'title'; G.titleCur = null; }
     else if (r === 'book') SS.openBook(G);
     else if (r === 'guide') SS.openGuide(G);   // the Guide (spec 011; guide.js)
     else if (r === 'fav') SS.openFavorites(G);
@@ -21962,16 +22110,21 @@ var SS = window.SS = window.SS || {};
   function titleRows() {
     var rows = [];
     var last = SS.lastMode(); if (last) rows.push({ k: 'continue', label: 'CONTINUE', right: last === 'life' ? 'LIFE · ' + SS.weekday(new Date()) : 'SANDBOX' });
-    rows.push({ k: 'sandbox', label: 'SANDBOX' }, { k: 'life', label: 'LIFE' }, { k: 'challenges', label: 'CHALLENGES' });
+    // a short grey line under each mode (first-20-minutes Job 3; Designer drafts Keegan can change)
+    rows.push({ k: 'sandbox', label: 'SANDBOX', sub: 'Design anything. Everything\'s free.' }, { k: 'life', label: 'LIFE', sub: 'Your days together, on the real clock.' }, { k: 'challenges', label: 'CHALLENGES', sub: 'Design jobs for a small reward.' });
     return rows;
   }
+  // where the title's cursor starts: on the very first open (no save yet) on LIFE, where Christmas morning happens; after
+  // that on Continue (first-20-minutes Job 3)
+  function titleStart(rows) { if (SS.lastMode()) return 0; for (var i = 0; i < rows.length; i++) if (rows[i].k === 'life') return i; return 0; }
+  SS.titleStart = function () { var rows = titleRows(); return rows[titleStart(rows)].k; };   // for the checks: the row the cursor starts on
   function titlePick(r) {
     if (r.k === 'continue') openMode(SS.lastMode());
     else if (r.k === 'challenges') SS.openChallenges(G);   // spec 010 (challenges.js)
     else openMode(r.k);
   }
   function titlePress(k) {
-    var rows = titleRows();
+    var rows = titleRows(); if (G.titleCur === null) G.titleCur = titleStart(rows);
     if (G.reminder) { if (k === 'left' || k === 'right') G.reminder.cur = 1 - G.reminder.cur; if (k === 'a') reminderPick(G.reminder.cur); if (k === 'b') reminderPick(1); return; }
     if (k === 'up') G.titleCur = (G.titleCur + rows.length) % (rows.length + 1);
     if (k === 'down') G.titleCur = (G.titleCur + 1) % (rows.length + 1);
@@ -21998,16 +22151,22 @@ var SS = window.SS = window.SS || {};
       return;
     }
     // the menu card: Continue (when there's a save), Sandbox, Life, Challenges and the small Import a save link
-    var rows = titleRows(), mw = 150, mx = (W - mw) / 2, rh = 15, my = H - 8 - rows.length * rh - 20;
-    A.R(mx, my, mw, rows.length * rh + 20, 'rgba(255,246,234,.96)'); A.R(mx, my + rows.length * rh + 19, mw, 1, A.P.trayEdge); c.strokeStyle = A.P.rose; c.strokeRect(mx + .5, my + .5, mw - 1, rows.length * rh + 19);
+    var rows = titleRows(); if (G.titleCur === null) G.titleCur = titleStart(rows);
+    // each mode's line shows under it; on a short screen (320 x 480) only the line of the row under the cursor
+    var all = H >= 360, subOn = function (r, i) { return r.sub && (all || i === G.titleCur); };
+    var mw = 196, mx = (W - mw) / 2, rh = 15, sh = 10, rowY = [], tot = 0;
+    rows.forEach(function (r, i) { rowY.push(tot); tot += rh + (subOn(r, i) ? sh : 0); });
+    var my = H - 8 - tot - 20;
+    A.R(mx, my, mw, tot + 20, 'rgba(255,246,234,.96)'); A.R(mx, my + tot + 19, mw, 1, A.P.trayEdge); c.strokeStyle = A.P.rose; c.strokeRect(mx + .5, my + .5, mw - 1, tot + 19);
     rows.forEach(function (r, i) {
-      var y = my + 4 + i * rh, on = i === G.titleCur && !G.reminder;
+      var y = my + 4 + rowY[i], on = i === G.titleCur && !G.reminder, ex = subOn(r, i) ? sh : 0;
+      if (ex) SS.vt(r.sub, mx + 20, y + rh - 3, A.P.soft, 10);
       if (on) { A.R(mx + 4, y, mw - 8, rh - 2, A.P.rose); A.R(mx + 4, y + rh - 3, mw - 8, 1, A.P.roseSh); A.heart(mx + 9, y + 4, '#fff'); }
       A.txt(r.label, mx + 20, y + 4, on ? '#fff' : A.P.ink, 7);
       if (r.right) A.txt(r.right, mx + mw - 9, y + 5, on ? '#ffe0e8' : A.P.soft, 5, 'right');
-      SS.hit(G, mx + 4, y - 1, mw - 8, rh, function () { G.titleCur = i; titlePick(r); });
+      SS.hit(G, mx + 4, y - 1, mw - 8, rh + ex, function () { G.titleCur = i; titlePick(r); });
     });
-    var iy = my + rows.length * rh + 8, on2 = G.titleCur === rows.length;
+    var iy = my + tot + 8, on2 = G.titleCur === rows.length;
     A.txt('IMPORT A SAVE', W / 2, iy, on2 ? A.P.rose : A.P.soft, 5, 'center'); A.R(W / 2 - 32, iy + 6, 64, 1, on2 ? A.P.rose : A.P.soft);
     SS.hit(G, W / 2 - 40, iy - 4, 80, 13, function () { G.titleCur = rows.length; importSave(); });
     // the small speaker in the corner: all sound off or on (spec 013, part F)
@@ -22073,7 +22232,7 @@ var SS = window.SS = window.SS || {};
     }
     // the hint line
     var hint = G.build.on ? '' : G.hold ? (G.hold.ok ? 'DRAG TO MOVE · TAP IT TO TURN · OK PLACES' : (G.hold.why === 'DOORWAY' ? 'KEEP DOORWAYS CLEAR' : G.hold.why === 'NEEDS A WINDOW' ? 'CURTAINS GO ON A WINDOW' : G.hold.why === 'STAIRS' ? 'KEEP THE STAIRS CLEAR' : G.hold.why === 'OUTDOORS' ? 'IT GOES OUTSIDE, IN THE YARD' : G.hold.why === 'NEEDS A BED' ? 'PLANT IT IN A BED OR A POT' : G.hold.why === 'SEASON' ? 'NOT ITS SEASON OUT HERE' : 'IT DOESN\'T FIT HERE'))
-      : G.trayState() === 'catalog' ? (G.brush ? 'TAP OR DRAG TO PAINT THE GROUND' : G.yard ? 'DRAG A PIECE INTO THE YARD' : 'DRAG A PIECE INTO THE ROOM') : G.trayState() === 'closed' && G.mode === 'life' && !G.away ? 'TAP THE FLOOR TO WALK · TAP THINGS TO DO' : G.sel ? (G.W.byUid[G.sel] && SS.DEF[G.W.byUid[G.sel].id].plant ? (G.mode === 'life' ? 'WATER IT · PICK OR CUT IT WHEN IT\'S READY' : 'TAP A STAGE TO GROW IT') : 'TAP A SWATCH · PAINT ANY PART') : '';
+      : G.trayState() === 'catalog' ? (G.brush ? 'TAP OR DRAG TO PAINT THE GROUND' : G.yard ? 'DRAG A PIECE INTO THE YARD' : 'DRAG A PIECE INTO THE ROOM') : G.trayState() === 'closed' && G.mode === 'life' && !G.away && !G.gig ? 'TAP THE FLOOR TO WALK · TAP THINGS TO DO' : G.trayState() === 'closed' && G.gig ? 'DRAG A PIECE INTO THE ROOM' : G.sel ? (G.W.byUid[G.sel] && SS.DEF[G.W.byUid[G.sel].id].plant ? (G.mode === 'life' ? 'WATER IT · PICK OR CUT IT WHEN IT\'S READY' : 'TAP A STAGE TO GROW IT') : 'TAP A SWATCH · PAINT ANY PART') : '';
     if (hint && !G.menu) { SS.txt(hint, W0 / 2, H - trayH - 12, SS.backdropInk(), 5, 'center'); SS.tipAvoid(G, 'hint', 0, H - trayH - 15, W0, 12); }
     // the charger hunt's hint: a bouncing marker over the spot, the first time (spec 006, part D)
     SS.huntMarks(G).forEach(function (hm, i) {
@@ -22092,12 +22251,12 @@ var SS = window.SS = window.SS || {};
     if (G.build.on && !G.gig) SS.drawBuildLabel(G);
     if (G.knock && !G.menu) SS.drawKnock(G, W0, H, toScreen);   // a visitor at the door
     if (G.party && !G.menu) SS.drawPartyOver(G, W0, H, toScreen);   // party guests knocking and chatting (party.js)
-    SS.drawViewControls(G, W0, G.mode === 'life' && (G.act || G.queue.length) ? 40 : 24, H - trayH - 16);
+    SS.drawViewControls(G, W0, 24, H - trayH - 16);   // one place always: her action icons sit at the left (first-20-minutes Job 8)
     SS.drawTray(G, W0, H);
     SS.drawSearchCard(G, W0, H);   // the search card while she types (spec 014, part E; search.js)
     if (G.slideBack) slideBackAnim(now, H);
     if (G.bubble) SS.drawBubble2(G, W0, G.bubble);
-    if (G.meters && G.mode === 'life') SS.drawMeters(G, G.bubble ? W0 - 92 : 4, G.bubble ? G.bubbleTop + 2 : 40, G.meters);   // beside the bubble, as in cooking-v1
+    if (G.meters && G.mode === 'life') SS.drawMeters(G, G.bubble ? Math.max(G.bubbleRight || 0, W0 - 92) : 4, G.bubble ? G.bubbleTop + 2 : 40, G.meters);   // beside the bubble, as in cooking-v1
   }
   function markFit(x, y, ok) { if (ok) SS.check(x - 4, y + 2, '#8fd08c'); else SS.cross(x - 3, y + 2, '#e46f8b'); }
   function selTop(p) { var W = G.W, d = W.def(p), f = W.floorOf(p), Z = f * FH; if (p.wall) { var wp = W.wallPlace(p); return SS.vp(wp.x + (p.wall[2] === 'x' ? d.w / 2 : 0), wp.y + (p.wall[2] === 'y' ? d.w / 2 : 0), Z + wp.z + d.h); } if (p.host) { var pos = W.spotPos(W.hostOf(p), p.spot); return SS.vp(pos.x, pos.y, Z + pos.z + d.h + 6); } var ft = W.foot(p); return SS.vp((ft[0] + ft[2]) / 2, (ft[1] + ft[3]) / 2, Z + Math.min(60, d.h + 8)); }
@@ -22184,7 +22343,10 @@ var SS = window.SS = window.SS || {};
         if (G.rain && !G.menu) SS.drawRain(G, c, W0, H - SS.TRAY_H[G.trayState()], now);   // the soft shower (spec 005, part B)
         if (G.menu) SS.drawMenu(G, W0, H);
       }
-      if (G.toastT) { if (now > G.toastT.until) G.toastT = null; else SS.drawToast(G, W0, H, G.toastT); }
+      if (G.toastT && now > G.toastT.until) G.toastT = null;
+      if (!G.toastT && G.toastQ.length) nextToast(now);
+      if (G.toastT) SS.drawToast(G, W0, H, G.toastT);
+      if (G.toastNow) { if (performance.now() < G.toastNow.until) SS.drawToast(G, W0, H, G.toastNow); else G.toastNow = null; }
       if (G.screen === 'home') { SS.guideTick(G, now); if (G.tip) SS.drawTip(G, W0, H, now); } else G.tip = null;   // first-time tips (guide.js)
       if (G.confirm) SS.drawConfirm(G, W0, H, G.confirm);
       SS.searchSync(G);   // the search box follows its card, and goes with it (search.js)

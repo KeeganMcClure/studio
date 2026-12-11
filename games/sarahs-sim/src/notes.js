@@ -90,7 +90,7 @@
     var d = SS.now(); if (d.getMonth() === 11 && d.getDate() <= 25) return;   // before Christmas it waits for the day itself (holidays.js)
     var near = W.pieces.filter(function (q) { return q.id === 'christmas-tree'; })[0] || W.pieces.filter(function (q) { return SS.DEF[q.id].use === 'sofa'; })[0] || W.pieces[0];
     if (!near) return;
-    var g = SS.placeNear(G, 'christmas-gift', near) && W.pieces[W.pieces.length - 1];
+    var g = (SS.placeGift && SS.placeGift(G, near)) || (SS.placeNear(G, 'christmas-gift', near) && W.pieces[W.pieces.length - 1]);   // where it shows (first-20-minutes Job 2)
     if (g && g.id === 'christmas-gift') { g.note = true; g.gift = 0; G.save.treeNoteSet = true; G.changed(true); }
   };
 })();

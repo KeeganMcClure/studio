@@ -158,8 +158,11 @@
     else if (h % 2) return null;   // now and then: about every other day
     return done[h % done.length];
   };
-  SS.scheduleKnock = function (G) { G.knockAt = performance.now() + (120 + Math.random() * 180) * 1000; G.knock = null; G.knocked = false; };
+  SS.scheduleKnock = function (G) { G.knockAt = performance.now() + (120 + Math.random() * 180) * 1000; G.knock = null; G.knocked = false; G.knockWarm = false; };
   SS.knockTick = function (G) {
+    // 15 seconds before a knock is due, decode who's coming (their head, body, face, hair and clothes), so the bubble's face
+    // is ready when they knock (first-20-minutes Job 1)
+    if (!G.knocked && !G.knock && G.knockAt && !G.knockWarm && performance.now() > G.knockAt - 15000) { G.knockWarm = true; var due = SS.visitorDue(G); if (due && SS.warmVisitor) SS.warmVisitor(due); }
     if (G.knocked || G.knock || !G.knockAt || performance.now() < G.knockAt || G.menu || G.confirm || G.build.on || G.camera || G.sleeping) return;
     // the knock also waits while she's in the middle of something with a banner, chips or a card of its own (holding a piece,
     // Copy colors, Move a group, a favorite, the charger hunt, an action bubble, the yard, a together scene, typing a search),
@@ -167,6 +170,7 @@
     if (G.hold || G.copy || G.group || G.favUse || G.hunt || G.bubble || G.yard || G.scene || G.turnAnim || (G.tray && G.tray.search && G.tray.search.typing)) return;
     var who = SS.visitorDue(G); if (!who) { G.knocked = true; return; }
     G.knock = knockOf(G, who); G.knocked = true;
+    if (SS.warmVisitor) G.knock.faces.forEach(SS.warmVisitor);
   };
   // who's at the door: one visitor, or a group (people.js). A group comes as a whole, with any of its kids tagging along at
   // random (1 in 2, Claude default); on a simple visit, 1 in 4 one of its grown-ups comes alone instead (Claude default)
@@ -208,10 +212,20 @@
   // the chat's lines, wrapped to the dialog box (Bigger text wraps sooner)
   function wrapAll(lines, maxw) { maxw = maxw || 210; var words = lines.map(lineText).join(' ').split(' '), out = [], cur = ''; words.forEach(function (w) { var t = cur ? cur + ' ' + w : w; if (SS.vtw(t, 13) > maxw && cur) { out.push(cur); cur = w; } else cur = t; }); if (cur) out.push(cur); return out; }
   SS.wrapChat = wrapAll;
-  // the chat: two lines at a time; then the ask and its choices
+  // the chat: a page at a time, as many lines as the box holds (4), one speaker per page, a page ending at the end of a
+  // sentence where it can (first-20-minutes Job 7: two lines at a time broke sentences across taps); then the ask
+  var PAGE = SS.VISIT_PAGE = 4;
+  function pageLen(m) {
+    var L = m.lines, i = m.i, sp = m.by ? m.by[i] : null, n = 0, end = 0;
+    while (i + n < L.length && n < PAGE) { if (n && m.by && m.by[i + n] !== sp) break; if (L[i + n] === '' && n) break; n++; if (/[.!?…]["'’)]?$/.test(L[i + n - 1])) end = n; }
+    var more = i + n < L.length && L[i + n] !== '' && (!m.by || m.by[i + n] === sp);
+    if (n === PAGE && more && end) n = end;   // full mid-sentence: the page ends at its last full stop
+    return Math.max(1, n);
+  }
+  SS.visitPageLines = function (m) { return m.lines.slice(m.i, m.i + pageLen(m)).filter(function (l) { return l !== ''; }); };
   SS.visitNext = function (G) {
     var m = G.menu; if (m.asking) return;
-    m.i += 2;
+    m.i += pageLen(m); while (m.i < m.lines.length && m.lines[m.i] === '') m.i++;
     if (m.i >= m.lines.length) { if (m.hi) { G.menu = m.back || null; return; } m.asking = true; m.cur = 0; }   // saying hi ends back on the street
   };
   SS.visitPick = function (G, i) {
@@ -309,23 +323,23 @@
     SS.drawHallVisitor(c, m.who, feet, t, m.with);   // the visitor at 3x with their prop (neighbors.js)
     SS.drawTopBar(G, W);
     // the dialog box: name tab, hearts and Friends; two lines at a time; then the ask with two choices
-    var lines = m.asking ? wrapAll(m.ask || ['Have you got time for a little job, dear?'], W - 30) : m.lines.slice(m.i, m.i + 2), choices = m.asking ? ['I\'d love to!', 'Maybe another time'] : null;
+    var lines = m.asking ? wrapAll(m.ask || ['Have you got time for a little job, dear?'], W - 30) : SS.visitPageLines(m), choices = m.asking ? ['I\'d love to!', 'Maybe another time'] : null;
     if (m.asking && !m.story) lines = wrapAll([m.who === 'dot' ? 'Have you got time for a little job, dear?' : 'Have you got time for a little job?'], W - 30);
-    var bh = choices ? 14 + lines.length * 13 + 42 : 62, by = H - bh - 4, spk = m.asking ? (m.story && m.ask ? lineWho(m.ask[0]) : null) : m.by && m.by[m.i], name = (spk && SS.speakerName && SS.speakerName(spk)) || CAST[m.who].name;   // who's talking, in a group   // the ask grows to fit its lines (Bigger text too)
+    var lh = SS.lh(13), bh = choices ? 14 + lines.length * lh + 42 : 16 + PAGE * lh, by = H - bh - 4, spk = m.asking ? (m.story && m.ask ? lineWho(m.ask[0]) : null) : m.by && m.by[m.i], name = (spk && SS.speakerName && SS.speakerName(spk)) || CAST[m.who].name;   // who's talking, in a group   // the ask grows to fit its lines (Bigger text too)
     R(4, by, W - 8, bh, P.tray); R(4, by + bh - 1, W - 8, 1, P.trayEdge); c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(5, by + 1, W - 10, bh - 2); c.lineWidth = 1;
     c.font = '7px "Press Start 2P", monospace'; var tw = Math.ceil(c.measureText(name).width) + 14;
     R(10, by - 13, tw, 14, P.rose); R(10, by - 13, tw, 1, P.roseHi); txt(name, 17, by - 9, '#fff', 7);
     var hw = Math.max(86, 52 + SS.vtw('Friends', 11)); R(tw + 16, by - 12, hw, 12, P.tray); R(tw + 16, by - 1, hw, 1, P.trayEdge);   // wide enough for Friends in Bigger text (bug round J)
     var hearts = SS.friendHearts(G, m.who); for (var i = 0; i < 5; i++) heart(tw + 20 + i * 9, by - 9, i < hearts);
     SS.vt('Friends', tw + 66, by - 13, P.soft, 11);
-    lines.forEach(function (l, i) { SS.vt(l, 14, by + 6 + i * 13, '#3b2430', 13); });
+    lines.forEach(function (l, i) { SS.vt(l, 14, by + 6 + i * lh, '#3b2430', 13); });
     if (choices) choices.forEach(function (ch, i) {
-      var cy = by + 10 + lines.length * 13 + i * 20, sel = i === m.cur;
+      var cy = by + 10 + lines.length * lh + i * 20, sel = i === m.cur;
       R(18, cy, W - 36, 17, sel ? '#fde3ea' : '#fbeedd'); R(18, cy + 16, W - 36, 1, P.trayEdge); if (sel) { c.strokeStyle = P.rose; c.strokeRect(18.5, cy + .5, W - 37, 16); c.fillStyle = P.rose; c.beginPath(); c.moveTo(24, cy + 4); c.lineTo(30, cy + 8.5); c.lineTo(24, cy + 13); c.closePath(); c.fill(); }
       SS.vt(ch, 36, cy + 2, P.ink, 13);
       hit(G, 18, cy - 1, W - 36, 19, function () { SS.visitPick(G, i); });
     });
-    else if (t % 2 === 0) { c.fillStyle = P.rose; c.beginPath(); c.moveTo(W - 22, by + bh - 14); c.lineTo(W - 14, by + bh - 14); c.lineTo(W - 18, by + bh - 9); c.closePath(); c.fill(); }
+    else if (t % 2 === 0) { c.fillStyle = P.rose; c.beginPath(); c.moveTo(W - 22, by + bh - 9); c.lineTo(W - 14, by + bh - 9); c.lineTo(W - 18, by + bh - 4); c.closePath(); c.fill(); }   // ▼: more is waiting, under the last line
   };
   SS.visitPress = function (G, k) {
     var m = G.menu;
