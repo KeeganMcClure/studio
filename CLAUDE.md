@@ -17,7 +17,7 @@ Keegan is the designer and isn't a programmer. Explain choices briefly in plain 
 
 ## Mailbox
 
-At the start of every session, read the open files in `handoffs/mailbox/to-developer/` and do what they say. When a job ends, or you need an answer, write a file in `handoffs/mailbox/to-designer/` (format in `handoffs/mailbox/README.md`) instead of waiting for Keegan to relay it. The Designer answers there and brings only real decisions to Keegan. Public repo: nothing secret or private in the mailbox.
+At the start of every session, read the open files in `handoffs/mailbox/to-developer/` and do what they say. When a job ends, or you need an answer, write a file in `handoffs/mailbox/to-designer/` (format in `handoffs/mailbox/README.md`) instead of waiting for Keegan to relay it. The Designer answers there, shows Keegan every exchange, and takes any judgment call to Keegan. Public repo: nothing secret or private in the mailbox.
 
 ## Bugs
 
