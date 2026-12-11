@@ -121,7 +121,9 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     if (await page.evaluate(() => SSG.screen) !== 'title') bad.push('A on the Christmas card does not go to the title');
     await reload(page);
     if (await page.evaluate(() => SSG.screen) !== 'title') bad.push('the gift shows again after a reload');
-    // the title by buttons: no save yet, so Sandbox is the first row
+    // the title by buttons: no save yet, so the cursor starts on Life (first-20-minutes Job 3); up once is Sandbox, the first row
+    if (await page.evaluate(() => SS.titleStart()) !== 'life') bad.push('with no save the title cursor does not start on Life');
+    await page.keyboard.press('ArrowUp'); await page.waitForTimeout(100);
     await page.keyboard.press('z'); await page.waitForTimeout(200);
     if (await page.evaluate(() => SSG.screen + SSG.mode) !== 'homesandbox') bad.push('A on the first row does not open Sandbox');
     // a change in Sandbox: put the armchair away
