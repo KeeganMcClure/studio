@@ -4382,9 +4382,10 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         G.menu = null; G.bubble = null; const grp = SS.realPeople().filter(p => p.members)[0], r0 = Math.random; Math.random = () => .3; SS.forceKnock(G, 'rp-' + grp.id); Math.random = r0;
         said = []; await frame(); const kk = said.filter(q => q.t === 'KNOCK'); if (!kk.length) out.push('no knock bubble' + tag);
         kk.forEach(q => { if (q.r > 240 - 26) out.push('the four-face knock bubble runs under the floor buttons' + tag + ' (' + Math.round(q.r) + ')'); });
-        // the chat's Friends box
+        // the chat's Friends box: the last frame's text against the last frame's box (two frames are drawn; comparing the first
+        // frame's text with a later frame's box failed once in CI, Dec 12)
         SS.letIn(G); rects = []; said = []; await frame();
-        const fr = said.find(q => q.t === 'Friends'), box = rects.filter(q => q.h === 12 && fr && q.x < fr.l && q.x + q.w > fr.l).pop();
+        const fr = said.filter(q => q.t === 'Friends').pop(), box = rects.filter(q => q.h === 12 && fr && q.x < fr.l && q.x + q.w > fr.l).pop();
         if (!fr || !box) out.push('no Friends box in the chat' + tag); else if (fr.r > box.x + box.w) out.push('Friends runs out of its box in the chat' + tag);
         // a thing's bubble: every label inside its button
         G.menu = null; G.knock = null; const desk = G.W.pieces.find(p => G.W.def(p).use === 'desk');
@@ -5531,7 +5532,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       else {
         await frame();
         if (!G.hits.some(h => /partyPick/.test(h.fn.toString()))) out.push('the party card has no rows to tap');
-        const st0 = G.save.stored.length; SS.partyPick(G, 0);
+        const st0 = G.save.stored.length; SS.partyPick(G, 0); const pt = G.party;
         if (!G.party || G.party.day !== 'newyear') out.push('Invite everyone does not start a New Year\'s Eve party');
         run(60, () => G.agents.some(a => a.who === 'rp-friend' && a.inside));
         const a = G.agents.find(q => q.who === 'rp-friend');
@@ -5544,11 +5545,11 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
           if (!(n > 150) || !(top > 15 && top < 45)) out.push('the friend is not drawn as a small figure on the map (' + n + ' px, top ' + top + ')');
           const x0 = a.x, y0 = a.y; let moved = false; for (let i = 0; i < 1500 && !moved; i++) { SS.partyTick(G, .1); SS.updateAgents(G, .1); moved = Math.hypot(a.x - x0, a.y - y0) > 1; }
           if (!moved) out.push('the friend does not mingle');
-          // Keep hold of this party's lines: the party can wind down on its own (four minutes after the last guest) while we listen,
-          // if the friend took a while to start mingling.
-          const own = ['A placeholder party line.', 'Another placeholder party line.'], Pt = G.party;
-          if (Pt) run(120, () => Pt.heard.some(l => own.includes(l)));
-          if (!Pt || !Pt.heard.some(l => own.includes(l))) out.push('the friend never says one of their own party lines: ' + (Pt ? Pt.heard.join(' | ') : 'party over'));
+          // the party this friend came to, kept even if it ends while they mingle (the check used to read G.party after it had
+          // ended, about 2 runs in 5: Dec 12)
+          const own = ['A placeholder party line.', 'Another placeholder party line.'];
+          if (G.party === pt) run(120, () => pt.heard.some(l => own.includes(l)));
+          if (!pt || !pt.heard.some(l => own.includes(l))) out.push('the friend never says one of their own party lines: ' + (pt ? pt.heard.join(' | ') || 'nothing heard' : 'no party'));
           await frame();
         }
       }
