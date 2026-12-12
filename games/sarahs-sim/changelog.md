@@ -2,6 +2,37 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 12, 2026: Keeping her save safe: Christmas morning and the January update (Dev prompt Dec 11, january-safety)
+
+- **Job 1, the Home Screen card (homeask.js):** on an iPhone or iPad (or a Mac with touch) in Safari, not from the Home Screen icon, a card comes before the first-open gift: **ADD ME TO YOUR HOME SCREEN**, "So your game is always saved, open it from an icon:", the three steps with a small Share icon drawn in code after step 1, and one smaller soft-ink button, **PLAY HERE ANYWAY**, which sets a flag for this visit and goes on to the gift. With a save already here, it shows once a day before the title, says "Your game here and on the icon are kept apart. Make a backup in the menu to move it.", and its button reads **KEEP PLAYING HERE**. From the icon (`navigator.standalone`), on other phones, with `?test`, or in the checks (`SS_CHECK_NOHOME`), it never shows. Screenshot: `dist/screen-home-ask-430x932.png`.
+- **Job 2, unknown pieces go to storage (`SS.keepLost`, save.js):** when a mode opens, a placed piece whose id this build doesn't know isn't drawn and moves into `stored` with its id, colors, patterns, props and swatch, flagged `lost: true`. A piece stacked on it goes to storage too. This covers the Philly home and every home she built on. Storage already hid unknown ids and still does. Once a build knows the id, the flag comes off, the piece is listed again, and a toast says **FOUND IN STORAGE**. The rule for later builds is at the top of save.js: renaming or removing a piece id always adds an upgrade step.
+- **Job 3, a Christmas-week test save:** `test-saves/v3-christmas-week.json` (182 KB), made by `node tools/make-christmas-save.js`. The script plays a Life save on this build from Dec 24 7 PM to Jan 2 by the game clock, using the game's own functions, then exports it with Make a backup. It contains:
+  - The gifts opened and the tree note found.
+  - 6 pieces bought and placed on the ground, second and top floors.
+  - Both people's outfits recolored.
+  - A 4 × 4 home on the small lot.
+  - Winter plants at seed, growing and ready.
+  - 2 favorites and 3 photos.
+  - Dot let in twice (two story steps), the placeholder family's visit, the NYE party, Ralph's bowtie and a charger hunt.
+  - 17 moments.
+  
+  Check part 7 now opens 4 test saves. The hunt can't be saved mid-way (the game never saves a hunt in progress), so the save holds the hunt's after-state.
+- **Job 4, the private build:** `node tools/build.js --private` (also `npm run build-private`) stops at once with "No private.js: copy it in from Keegan's safe copy first." when `src/private.js` is missing, before anything is written. Whenever `private.js` is there, `dist-private/index.html` carries `<!-- private.js fingerprint xxxxxxxxxxxx -->` right after the doctype (the first 12 characters of a SHA-256 of the file), and the build prints it.
+- **Job 5, a copy before a new build:** each build is stamped with a build id (`window.SS_BUILD`, UTC date and time, like `20261212-0001`).
+  - On open, before anything changes the save, if `ss.build` differs from this build's id, every `ss.` save key except photos is copied to `ss.before.<old build id>.<key>`, then `ss.build` is set. Older copies and backups are not copied again.
+  - Only the two newest copies are kept. With no room the copy is skipped quietly. A save from before this change has no `ss.build`, so its copy is named `00000000-0000`.
+  - **RESTORE BEFORE LAST UPDATE** sits in the Start menu after MAKE A BACKUP, only while a copy is kept. It asks "Go back to how the game was before the last update?", puts the newest copy back and goes to the title. Photos stay.
+- **Save notes:** new keys `ss.build` and `ss.before.<build>.<key>`, and `lost: true` on stored pieces. No version change. A backup file holds the `before` copies too, since it takes every `ss.` key.
+- **Left:** nothing. No To do or Bugs line covers this. For the Dec 19 freeze, rerun `node tools/make-christmas-save.js` on the final pre-Christmas build so the test save is from that build (check it all).
+- **Checks:** new `6bi` and part 7 with the new save, ok. The full run is below.
+
+### Changes from the prompt
+
+- The private build stops only when asked for (`--private`). A plain `node tools/build.js` builds `dist/` and, as before, `dist-private/` only when `private.js` is there. Otherwise every public build in the cloud would fail.
+- The test save was made with the checks' switch that lets the neighbors visit before their pictures, so the visitor let in twice is Dot. Sarah's real Christmas game won't have Dot yet. The save still covers a story mid-way in the visit data, which is what part 7 guards.
+- The card's step 1 wraps to two lines on the 240-wide screen, so the Share icon sits after "arrow)" at the end of the step.
+- RESTORE BEFORE LAST UPDATE is a row in the Start menu right after MAKE A BACKUP. The menu has no separate backup area.
+
 ## Dec 11, 2026: The every-word pass (Dev prompt Dec 11, words)
 
 - **Wrong now:**

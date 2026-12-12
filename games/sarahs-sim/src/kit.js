@@ -112,6 +112,7 @@ var SS = window.SS = window.SS || {};
     camera: function (x, y, k, k2) { R(x + 4, y + 2, 4, 1, k); R(x, y + 3, 12, 8, k); R(x + 4, y + 5, 4, 4, k2); R(x + 5, y + 6, 2, 2, k); R(x + 9, y + 4, 2, 1, k2); },
     book: function (x, y, k, k2) { R(x + 1, y + 1, 10, 10, k); R(x + 3, y + 2, 7, 8, k2); R(x + 2, y + 1, 1, 10, k2); heartTiny(x + 5, y + 4, k); },
     backup: function (x, y, k, k2) { R(x + 1, y + 6, 10, 5, k); R(x + 2, y + 7, 8, 1, k2); R(x + 5, y, 2, 5, k); R(x + 3, y + 3, 6, 1, k); R(x + 4, y + 4, 4, 1, k); },
+    restore: function (x, y, k, k2) { R(x + 1, y + 6, 10, 5, k); R(x + 2, y + 7, 8, 1, k2); R(x + 5, y + 1, 2, 5, k); R(x + 3, y + 2, 6, 1, k); R(x + 4, y + 1, 4, 1, k); R(x + 5, y, 2, 1, k); },   // an arrow up out of the tray (January safety, Job 5)
     title: function (x, y, k, k2) { R(x + 5, y, 2, 12, k); R(x + 2, y + 3, 8, 1, k); R(x + 3, y + 2, 1, 3, k2); R(x + 8, y + 2, 1, 3, k2); R(x + 1, y + 5, 10, 1, k); R(x + 4, y + 8, 4, 1, k2); R(x + 3, y + 9, 6, 1, k); },
     party: function (x, y, k) { SS.balloonsIcon(x, y + 1, k === '#fff'); },   // the Party card's balloons (party.js)
     chores: function (x, y, k, k2) { R(x + 5, y, 2, 8, k); R(x + 1, y + 8, 10, 2, k); R(x + 1, y + 10, 1, 2, k2); R(x + 4, y + 10, 1, 2, k2); R(x + 7, y + 10, 1, 2, k2); R(x + 10, y + 10, 1, 2, k2); },   // a broom (spec 005, part D)

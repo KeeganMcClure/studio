@@ -393,7 +393,14 @@
   // ---------- the Start menu (start-menu-v1) ----------
   var ROWS = [['BACK TO HOME', 'home'], ['PEOPLE', 'people', 1], ['HOMES', 'homes', 1], ['FAVORITES', 'fav', 1], ['CAMERA', 'camera'], ['MEMORY BOOK', 'book', 1], ['GUIDE', 'guide', 1], ['SETTINGS', 'settings', 1], ['MAKE A BACKUP', 'backup'], ['TITLE', 'title']];
   // Sandbox adds Throw a party, before Make a backup (spec 009, part C)
-  SS.menuRows = function (G) { if (!G || G.mode !== 'sandbox') return ROWS; var r = ROWS.slice(); r.splice(7, 0, ['THROW A PARTY', 'party'], ['CHORES', 'chores', 1]); return r; };   // and Chores, for fun (spec 005, part D)
+  // and Chores, for fun (spec 005, part D). RESTORE BEFORE LAST UPDATE after Make a backup, only while a copy is kept
+  // (January safety, Job 5; save.js)
+  SS.menuRows = function (G) {
+    var r = ROWS.slice();
+    if (G && G.mode === 'sandbox') r.splice(7, 0, ['THROW A PARTY', 'party'], ['CHORES', 'chores', 1]);
+    if (SS.hasBeforeCopy && SS.hasBeforeCopy()) { var b = r.map(function (q) { return q[1]; }).indexOf('backup'); r.splice(b + 1, 0, ['RESTORE BEFORE LAST UPDATE', 'restore']); }
+    return r;
+  };
   Object.defineProperty(SS, 'MENU_ROWS', { get: function () { return SS.menuRows(SS.G); } });
   SS.drawMenu = function (G, W, H) {
     var c = G.c, m = G.menu;
