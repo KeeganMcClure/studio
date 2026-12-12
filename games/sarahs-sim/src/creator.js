@@ -177,7 +177,7 @@
       var dfs = m.tab === 'face' && SS.drawnFaces ? SS.drawnFaces(m.p.look) : [];
       if (dfs.length) {
         txt('DRAWN', 6, cy + 71, P.soft, 5);
-        chipRow(G, 40, cy + 68, [[null, 'CODE FACE']].concat(dfs.map(function (id) { return [id, id.replace(/^face-/, '').replace(/-/g, ' ').toUpperCase()]; })),
+        chipRow(G, 40, cy + 68, [[null, 'CUSTOM FACE']].concat(dfs.map(function (id) { return [id, id.replace(/^face-/, '').replace(/-/g, ' ').toUpperCase()]; })),
           function (k) { return (SS.drawnFaceFits(m.p.look, m.p.look.drawnFace) ? m.p.look.drawnFace : null) === k; }, function (k) { SS.creatorSet(G, 'drawnFace', k); });
       }
       if (L.colors) {
@@ -353,7 +353,7 @@
     R(0, 0, W, H, 'rgba(34,18,28,.62)'); hit(G, 0, 0, W, H, function () { SS.moveIn(G, m.who, null); }, { block: true });
     var w = 200, rh = 18, h = 40 + homes.length * rh + 6, x = (W - w) / 2, y = Math.max(8, Math.round((H - h) / 2));
     SS.frame(x, y, w, h); SS.header(x, y, w, 'WHERE DO THEY LIVE?', rec ? rec.name : '');
-    SS.vt(homes.length > 1 ? 'Pick a home you’ve built.' : 'Build a home first, then move them in.', x + 8, y + 20, P.soft, 11);
+    SS.vt(homes.length > 1 ? 'Pick a home you\'ve built.' : 'Build a home first, then move them in.', x + 8, y + 20, P.soft, 11);
     homes.forEach(function (hm, i) {
       var ry = y + 36 + i * rh, on = i === m.cur;
       if (on) { R(x + 4, ry, w - 8, rh - 2, P.rose); R(x + 4, ry, w - 8, 1, P.roseHi); }

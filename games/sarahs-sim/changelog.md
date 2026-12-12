@@ -28,6 +28,57 @@ What the Developer has built, newest first. The Designer reads this before every
 - The private build writes `_headers` itself, and the worker also adds the noindex header to every game file, in case Pages skips `_headers` when a `_worker.js` is present.
 - Check 6an ("no Coming soon", Dec 8) now allows the words COMING SOON on the board and its Start menu row only. COMES NEXT is still banned everywhere.
 
+## Dec 12, 2026: Keeping her save safe: Christmas morning and the January update (Dev prompt Dec 11, january-safety)
+
+- **Job 1, the Home Screen card (homeask.js):** on an iPhone or iPad (or a Mac with touch) in Safari, not from the Home Screen icon, a card comes before the first-open gift: **ADD ME TO YOUR HOME SCREEN**, "So your game is always saved, open it from an icon:", the three steps with a small Share icon drawn in code after step 1, and one smaller soft-ink button, **PLAY HERE ANYWAY**, which sets a flag for this visit and goes on to the gift. With a save already here, it shows once a day before the title, says "Your game here and on the icon are kept apart. Make a backup in the menu to move it.", and its button reads **KEEP PLAYING HERE**. From the icon (`navigator.standalone`), on other phones, with `?test`, or in the checks (`SS_CHECK_NOHOME`), it never shows. Screenshot: `dist/screen-home-ask-430x932.png`.
+- **Job 2, unknown pieces go to storage (`SS.keepLost`, save.js):** when a mode opens, a placed piece whose id this build doesn't know isn't drawn and moves into `stored` with its id, colors, patterns, props and swatch, flagged `lost: true`. A piece stacked on it goes to storage too. This covers the Philly home and every home she built on. Storage already hid unknown ids and still does. Once a build knows the id, the flag comes off, the piece is listed again, and a toast says **FOUND IN STORAGE**. The rule for later builds is at the top of save.js: renaming or removing a piece id always adds an upgrade step.
+- **Job 3, a Christmas-week test save:** `test-saves/v3-christmas-week.json` (182 KB), made by `node tools/make-christmas-save.js`. The script plays a Life save on this build from Dec 24 7 PM to Jan 2 by the game clock, using the game's own functions, then exports it with Make a backup. It contains:
+  - The gifts opened and the tree note found.
+  - 6 pieces bought and placed on the ground, second and top floors.
+  - Both people's outfits recolored.
+  - A 4 × 4 home on the small lot.
+  - Winter plants at seed, growing and ready.
+  - 2 favorites and 3 photos.
+  - Dot let in twice (two story steps), the placeholder family's visit, the NYE party, Ralph's bowtie and a charger hunt.
+  - 17 moments.
+  
+  Check part 7 now opens 4 test saves. The hunt can't be saved mid-way (the game never saves a hunt in progress), so the save holds the hunt's after-state.
+- **Job 4, the private build:** `node tools/build.js --private` (also `npm run build-private`) stops at once with "No private.js: copy it in from Keegan's safe copy first." when `src/private.js` is missing, before anything is written. Whenever `private.js` is there, `dist-private/index.html` carries `<!-- private.js fingerprint xxxxxxxxxxxx -->` right after the doctype (the first 12 characters of a SHA-256 of the file), and the build prints it.
+- **Job 5, a copy before a new build:** each build is stamped with a build id (`window.SS_BUILD`, UTC date and time, like `20261212-0001`).
+  - On open, before anything changes the save, if `ss.build` differs from this build's id, every `ss.` save key except photos is copied to `ss.before.<old build id>.<key>`, then `ss.build` is set. Older copies and backups are not copied again.
+  - Only the two newest copies are kept. With no room the copy is skipped quietly. A save from before this change has no `ss.build`, so its copy is named `00000000-0000`.
+  - **RESTORE BEFORE LAST UPDATE** sits in the Start menu after MAKE A BACKUP, only while a copy is kept. It asks "Go back to how the game was before the last update?", puts the newest copy back and goes to the title. Photos stay.
+- **Save notes:** new keys `ss.build` and `ss.before.<build>.<key>`, and `lost: true` on stored pieces. No version change. A backup file holds the `before` copies too, since it takes every `ss.` key.
+- **Left:** nothing. No To do or Bugs line covers this. For the Dec 19 freeze, rerun `node tools/make-christmas-save.js` on the final pre-Christmas build so the test save is from that build (check it all).
+- **Checks:** new `6bi` and part 7 with the new save, ok. The full run is below.
+
+### Changes from the prompt
+
+- The private build stops only when asked for (`--private`). A plain `node tools/build.js` builds `dist/` and, as before, `dist-private/` only when `private.js` is there. Otherwise every public build in the cloud would fail.
+- The test save was made with the checks' switch that lets the neighbors visit before their pictures, so the visitor let in twice is Dot. Sarah's real Christmas game won't have Dot yet. The save still covers a story mid-way in the visit data, which is what part 7 guards.
+- The card's step 1 wraps to two lines on the 240-wide screen, so the Share icon sits after "arrow)" at the end of the step.
+- RESTORE BEFORE LAST UPDATE is a row in the Start menu right after MAKE A BACKUP. The menu has no separate backup area.
+
+## Dec 11, 2026: The every-word pass (Dev prompt Dec 11, words)
+
+- **Wrong now:**
+  1. The party card: "A PICKS · B IS NOT THIS TIME" is gone (the card's own buttons say it). Sandbox's holiday picker has ‹ › arrows on the card, so its line reads **TAP ‹ › FOR ANOTHER HOLIDAY**. With the hint line gone the card is a little shorter (172 tall, 192 with the picker).
+  2. The party lines now mean everyone: the card says **"Everyone you've met drops by over a / few minutes, each with a little gift."**, all four toasts say **"Your guests are on their way."**, and Sandbox's NOBODY CAN COME YET says **"Let a visitor in first."** Checked: a neighbor's own lines (Biscuit, the baby, boxes, painting) are picked only for that neighbor's own chat (party.js `MINE[a.who]`), so they play only when that neighbor is a guest.
+  3. The Build tray's old note ("Upper floors and the four kinds of stairs" / "come in the next build part") is deleted: every one of the 8 tools has its own help, so nothing reached it. Style's empty tab says **Nothing here yet.** (Holiday tab: **Holiday clothes show up in their season.**)
+  4. The Creator's chip is **CUSTOM FACE**.
+  5. The crash toast ends **(send Keegan a screenshot)**.
+  6. **IT'S JUST FOR LOOKS** in place of NOTHING TO DO WITH THIS YET.
+- **Small polish:** 7. the Guide's Gigs & chores line; 8. the backup toast (**IMPORT A SAVE on the title screen brings it back.**); 9. the one curly apostrophe (the Creator's "Pick a home you've built."). No other curly quotes are in the game's words (the two left in style.js and visitors.js are code that straightens or reads them). 10. **Gray crewneck sweatshirt**, **Gray sweat shorts**; ids unchanged.
+- **Left:** nothing. No To do or Bugs line covers this.
+
+### Changes from the prompt
+
+- In Bigger text the two party card lines ran a few pixels past the card at every width, so they now shrink a size there to stay inside (`SS.vtFit`). At the usual size they draw as the prompt says.
+- "Grey sweat shorts" is still in the built file once, in a PixelLab art note that is never shown. The check leaves the art list out of its search.
+- **Checks:** the new line, ok in code and picture modes:
+  - `ok   the every-word pass (Dec 11): none of the old phrases are left in the build; the party card and the Creator's face row fit at 320 x 480 and 430 x 932, Bigger text off and on`
+  - Looked at the party card at 320 × 480 and 430 × 932 with Bigger text on: everything inside the card.
+
 ## Dec 11, 2026: Party guests over Christmas and no pay for an untouched chore (Dev prompt Dec 11, party guests and chore pay)
 
 - **Job 1, friends and family come to parties (the Dec 8 Job 7):** the party guest list (`party.js`) is now everyone she has met:

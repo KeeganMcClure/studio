@@ -147,6 +147,7 @@
     // the Philly home is where everyone lives; if she left off on another lot, it opens there after (build.js)
     var cur = s.home || 'philly'; s.home = 'philly'; s.homes = s.homes || {};
     G.mode = mode; G.save = s; G.away = null; G.build.on = false; G.build.drag = null; G.build.wall = null;
+    var found = SS.keepLost(s);   // pieces this build doesn't know go to storage, never away (January safety, Job 2)
     G.W = SS.World(SS.homeData(s, 'philly'), s.pieces, s.roomLook); SS.setLot(G.W.lot);
     s.stored = s.stored || []; s.made = s.made || [];
     G.W.pieces.filter(function (p) { return p.knocked; }).forEach(function (p) { SS.putBack(G, p); });   // knocked off by a cat last time: back on its table, quietly (gentler, Job 1)
@@ -173,6 +174,8 @@
     // Sandbox on Dec 25 to Jan 6 while Keegan's note is still under the tree in Life: one toast, once (first-20-minutes Job 3)
     var dn = SS.now(), xmas = (dn.getMonth() === 11 && dn.getDate() >= 25) || (dn.getMonth() === 0 && dn.getDate() <= 6);
     if (mode === 'sandbox' && xmas && !SS.book().notes.tree && !localStorage.getItem('ss.giftHint')) { localStorage.setItem('ss.giftHint', '1'); G.toast('MERRY CHRISTMAS', 6500, 'Your Christmas gifts are waiting in Life.', { top: true }); }
+    // pieces an older build couldn't show are known again: back in Storage (January safety, Job 2)
+    if (found) { G.toast('FOUND IN STORAGE', 3000, found === 1 ? 'A piece is back in your storage.' : found + ' pieces are back in your storage.'); G.changed(true); }
   }
   G.changed = function (save, keepSel) {
     G.version = (G.version || 0) + 1;
@@ -526,10 +529,12 @@
     else if (r === 'chores') SS.openChoreList(G);   // Sandbox: every chore, for fun (spec 005, part D)   // Sandbox: a party any time, any holiday's decorations (spec 009, part C)
     else if (r === 'homes') G.menu = { kind: 'homes', cur: Math.max(0, SS.homeList(G).map(function (h) { return h.id; }).indexOf(G.save.home)), lotCur: 0 };
     else if (r === 'backup') backup();
+    else if (r === 'restore') G.confirm = { title: 'RESTORE BEFORE LAST UPDATE', text: 'Go back to how the game was before the last update?', options: ['NOT NOW', 'GO BACK'], cur: 0,
+      pick: function (i) { if (i !== 1) return; G.menu = null; if (SS.restoreBeforeUpdate()) { G.screen = 'title'; G.W = null; G.save = null; G.titleCur = 0; G.toast('BACK TO BEFORE THE UPDATE', 2200); } } };   // January safety, Job 5
     else if (r === 'title') { G.changed(true); G.menu = null; G.screen = 'title'; G.titleCur = null; }
     else if (r === 'book') SS.openBook(G);
-    else if (r === 'guide') SS.openGuide(G);
-    else if (r === 'soon') SS.openSoon(G);   // the Coming soon board (spec 016; soon.js)   // the Guide (spec 011; guide.js)
+    else if (r === 'guide') SS.openGuide(G);   // the Guide (spec 011; guide.js)
+    else if (r === 'soon') SS.openSoon(G);   // the Coming soon board (spec 016; soon.js)
     else if (r === 'fav') SS.openFavorites(G);
     else if (r === 'camera') SS.openCamera(G);
     else if (r === 'people') SS.openPeople(G);
@@ -539,7 +544,7 @@
   };
   function backup() {
     G.changed(true);
-    SS.makeBackup().then(function (how) { G.toast(how === 'cancelled' ? 'NO BACKUP MADE' : 'BACKUP MADE', 2200, how === 'cancelled' ? '' : 'Keep the file somewhere safe, like Files. Import a save on the title reads it back.'); });
+    SS.makeBackup().then(function (how) { G.toast(how === 'cancelled' ? 'NO BACKUP MADE' : 'BACKUP MADE', 2200, how === 'cancelled' ? '' : 'Keep the file somewhere safe, like Files. IMPORT A SAVE on the title screen brings it back.'); });
   }
   function importSave() {
     StudioBackup.pick().then(function (text) {
@@ -555,7 +560,7 @@
   // ---------- Life: the action bubble ----------
   function openBubble(target, tip) {
     var acts = SS.actionsFor(G, target), isSarah = target.agent && target.agent.who === 'sarah';
-    if (!acts && !isSarah) { G.toast('NOTHING TO DO WITH THIS YET', 1000); return; }
+    if (!acts && !isSarah) { G.toast('IT\'S JUST FOR LOOKS', 1000); return; }
     // Sarah's bubble: her name and what she's doing, with her phone battery under it (spec 006, part C, What she's doing)
     var doing = isSarah && SS.sarahDoing(G);
     var title = isSarah ? 'SARAH' + (doing ? ' · ' + doing.toUpperCase() : '') : target.agent ? (target.agent.who.toUpperCase() + (target.agent.who === 'keegan' ? ' · AT HIS DESK' : '')) : target.door ? (target.door.front ? 'FRONT DOOR' : 'BACK DOOR') : SS.DEF[target.piece.id].name.toUpperCase();
@@ -798,6 +803,7 @@
   function press(k) {
     SS.snd.press(k, G);   // a soft tap (spec 013, part D)
     if (G.screen === 'gift') { if (k === 'a') openGift(); return; }
+    if (G.screen === 'homeask') { if (k === 'a') homeAskPick(); return; }
     if (G.screen === 'open') { if (k === 'a' || k === 'b') G.screen = 'title'; return; }
     if (G.confirm) { var q = G.confirm, qn = q.options.length; if (k === 'left' || k === 'right') q.cur = qn > 2 ? (q.cur + (k === 'right' ? 1 : qn - 1)) % qn : 1 - q.cur; if (k === 'a') G.confirmPick(q.cur); if (k === 'b') G.confirmPick(0); return; }
     if (G.screen === 'title') { titlePress(k); return; }
@@ -915,6 +921,9 @@
   StudioInput.start({ press: press });
 
   // ---------- the title ----------
+  // the Home Screen card's one button: on to the gift (first open), or to the title (January safety, Job 1)
+  function homeAskPick() { var kind = G.homeAsk; SS.homeAskDone(kind); G.homeAsk = null; G.screen = kind === 'first' && !SS.giftOpened() ? 'gift' : 'title'; }
+  G.homeAskPick = homeAskPick;
   function openGift() { if (G.giftAnim) return; G.giftAnim = performance.now(); SS.snd.fx('gift', true); }
   function titleRows() {
     var rows = [];
@@ -1112,7 +1121,7 @@
       try { if (G.c && G.c.setTransform) G.c.setTransform(1, 0, 0, 1, 0, 0); } catch (e2) {}
       var msg = String((e && e.message) || e).slice(0, 90), where = String((e && e.stack) || '').split('\n').slice(0, 3).join(' | ').slice(0, 300);
       try { localStorage.setItem('ss.lastError', JSON.stringify({ at: new Date().toISOString(), msg: msg, where: where, screen: G.screen, menu: G.menu && G.menu.kind })); } catch (e3) {}
-      if (now - lastErrAt > 8000) { lastErrAt = now; try { G.toast('SOMETHING WENT WRONG', 6000, msg + ' (screenshot this for the Developer)'); } catch (e4) {} }
+      if (now - lastErrAt > 8000) { lastErrAt = now; try { G.toast('SOMETHING WENT WRONG', 6000, msg + ' (send Keegan a screenshot)'); } catch (e4) {} }
       if (window.console) console.error(e);
     }
     requestAnimationFrame(loop);
@@ -1126,7 +1135,10 @@
       G.hits = []; G.tipAvoid = [];
       SS.use(c); c.setTransform(G.K, 0, 0, G.K, 0, 0); c.imageSmoothingEnabled = false;
       var H = G.H;
-      if (G.screen === 'gift') {
+      if (G.screen === 'homeask') {
+        if (G.homeAsk === 'first') { SS.titleArt.use(c); SS.titleArt.gift(W0, H, t, 0); SS.use(c); } else drawTitle(H, t);
+        SS.drawHomeAsk(G, W0, H, G.homeAsk, homeAskPick);
+      } else if (G.screen === 'gift') {
         var k = G.giftAnim ? Math.min(1, (now - G.giftAnim) / 1100) : 0;
         SS.titleArt.use(c); SS.titleArt.gift(W0, H, t, k);
         if (k > .55) { c.fillStyle = 'rgba(255,246,234,' + Math.min(1, (k - .55) * 2.2) + ')'; c.fillRect(0, 0, W0, H); }
@@ -1178,10 +1190,14 @@
 
   // ---------- start ----------
   // the PixelLab pictures decode first (spec 012, part B): the gift and the title wait for them; with no pictures this is at once
-  SS.loadAll(); SS.BIG = SS.bigText();
-  SS.soonSend();   // her Coming soon hearts, if a send didn't land last time (spec 016 part D2; only in her private copy)   // Bigger text is kept for the whole game
+  SS.copyBeforeUpdate();   // a copy of her save before this build changes anything (January safety, Job 5)
+  SS.loadAll(); SS.BIG = SS.bigText();   // Bigger text is kept for the whole game
+  SS.soonSend();   // her Coming soon hearts, if a send didn't land last time (spec 016 part D2; only in her private copy)
   fit();
-  if (!SS.giftOpened()) G.screen = 'gift';
+  // on an iPhone in Safari, the Home Screen card comes first (January safety, Job 1; homeask.js)
+  G.homeAsk = SS.homeAskKind();
+  if (G.homeAsk) G.screen = 'homeask';
+  else if (!SS.giftOpened()) G.screen = 'gift';
   else G.screen = 'title';
   StudioArt.ready.then(function () {
     if (G.screen === 'title' && !G.mode) { if (SS.wantsBackup()) G.reminder = { cur: 0 }; if (window.Studio && Studio.continued && SS.lastMode()) openMode(SS.lastMode()); }

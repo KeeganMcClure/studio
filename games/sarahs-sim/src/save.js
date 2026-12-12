@@ -21,6 +21,8 @@
   var VERSION = SS.SAVE_VERSION = 3;
   var PRE = SS.PRE = (window.Studio ? Studio.savePrefix('ss.') : 'ss.');
   // upgrade steps: UPGRADES[n] turns a version n save into version n + 1. Old steps are never changed.
+  // RULE for every later build (January safety, Job 2, Dec 11): renaming or removing a piece id ALWAYS adds an upgrade step
+  // (like SS.RENAMED_IDS and UPGRADES[2]), so her placed pieces keep their place. SS.keepLost is only the safety net.
   SS.RENAMED_IDS = [['crib', 'nursery-crib'], ['baby-mobile', 'cloud-mobile'], ['loft-easel', 'studio-easel'], ['hanging-gallery', 'gallery-rail'], ['calm-reading-chair', 'calm-wingback'], ['biscuit-bed', 'dog-bed']];
   var UPGRADES = {
     // 1 to 2 (Nov 28, the Build screen, spec 004): a save keeps the homes she builds on, apart from the Philly home's pieces
@@ -38,6 +40,50 @@
   function room(n) { var k = PRE + 'room.check'; try { localStorage.setItem(k, new Array(n + 1).join('.')); localStorage.removeItem(k); return true; } catch (e) { try { localStorage.removeItem(k); } catch (e2) {} return false; } }
   SS.store = { get: get, set: set, del: del, room: room };
 
+  // ---------- a copy of her save before a new build runs (January safety, Job 5) ----------
+  // Each build is stamped with a build id (tools/build.js: window.SS_BUILD, its date and time). On open, before anything
+  // changes the save, if the stored ss.build differs from this build's, every ss. save key (not photos, not older copies)
+  // is copied to ss.before.<old build id>.<key>, then ss.build is set. Only the last two copies are kept. With no room,
+  // the copy is skipped quietly; it never blocks the game. The menu's RESTORE BEFORE LAST UPDATE puts the newest back.
+  SS.BUILD = window.SS_BUILD || 'source';
+  function keysNow() {
+    var out = [];
+    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k.indexOf(PRE) === 0) out.push(k.slice(PRE.length)); } } catch (e) {}
+    return out;
+  }
+  function saveKey(k) { return !/^(photo\.|before\.|old\.|room\.check$|build$)/.test(k); }
+  SS.beforeIds = function () {   // the build ids that have a copy, oldest first
+    var ids = {}; keysNow().forEach(function (k) { var m = /^before\.([^.]+)\./.exec(k); if (m) ids[m[1]] = 1; });
+    return Object.keys(ids).sort();
+  };
+  SS.copyBeforeUpdate = function () {
+    var was = get('build');
+    if (was === SS.BUILD) return false;
+    var did = false;
+    if (SS.hasAnySave()) {
+      var id = (was || '00000000-0000').replace(/[^0-9A-Za-z-]/g, ''), keys = keysNow().filter(saveKey), size = 0;
+      keys.forEach(function (k) { size += (get(k) || '').length + k.length + 20; });
+      if (room(size)) {
+        keys.forEach(function (k) { set('before.' + id + '.' + k, get(k), true); });
+        did = true;
+        var ids = SS.beforeIds();
+        ids.slice(0, Math.max(0, ids.length - 2)).forEach(function (old) { keysNow().forEach(function (k) { if (k.indexOf('before.' + old + '.') === 0) del(k); }); });
+      }
+    }
+    set('build', SS.BUILD, true);
+    return did;
+  };
+  SS.hasBeforeCopy = function () { return SS.beforeIds().length > 0; };
+  SS.restoreBeforeUpdate = function () {   // the newest copy back in place of the save; photos stay
+    var ids = SS.beforeIds(); if (!ids.length) return false;
+    var id = ids[ids.length - 1], pre = 'before.' + id + '.', all = keysNow(), kept = {};
+    all.forEach(function (k) { if (k.indexOf(pre) === 0) kept[k.slice(pre.length)] = get(k); });
+    all.filter(saveKey).forEach(function (k) { if (!(k in kept)) del(k); });
+    Object.keys(kept).forEach(function (k) { set(k, kept[k], true); });
+    SS.loadAll(); if (SS.forgetSoon) SS.forgetSoon(); if (SS.forgetBook) SS.forgetBook(); if (SS.forgetGuide) SS.forgetGuide();
+    return true;
+  };
+
   SS.loadAll = function () {
     var v = +get('version') || 0, has = get('sandbox') || get('life');
     if (has && v < VERSION) {
@@ -48,6 +94,35 @@
     }
     set('version', String(VERSION));
     if (!get('favorites')) set('favorites', '[]');
+  };
+  // a placed piece whose id this build doesn't know (a later build renamed or dropped it) is never thrown away (January
+  // safety, Job 2): it isn't drawn, and moves into storage exactly as it was, flagged lost: true. Storage hides it while its
+  // id is unknown (qol.js) and lists it again once a build knows the id. A piece stacked on it goes to storage too (as a
+  // plain stored piece, if its own id is known). Every home in the save, the Philly home and the ones she built on.
+  // Returns how many lost pieces a build now knows again (they go back to normal stored pieces).
+  SS.keepLost = function (s) {
+    s.stored = s.stored || [];
+    function sweep(list) {
+      if (!list) return list;
+      var gone = {}, out = list, more = true;
+      while (more) {
+        more = false;
+        out = out.filter(function (p) {
+          var lost = !SS.DEF[p.id];
+          if (!lost && !(p.host && gone[p.host])) return true;
+          gone[p.uid] = 1; more = true;
+          var q = { id: p.id, sw: p.sw || 0, colors: p.colors, pats: p.pats, props: p.props, paid: p.paid };
+          if (lost) q.lost = true;
+          s.stored.push(q); return false;
+        });
+      }
+      return out;
+    }
+    s.pieces = sweep(s.pieces);
+    Object.keys(s.homes || {}).forEach(function (h) { var r = s.homes[h]; if (r && r.pieces) r.pieces = sweep(r.pieces); });
+    var found = 0;
+    s.stored.forEach(function (q) { if (q.lost && SS.DEF[q.id]) { delete q.lost; found++; } });
+    return found;
   };
   SS.modeSave = function (mode) {
     var s = get(mode);
