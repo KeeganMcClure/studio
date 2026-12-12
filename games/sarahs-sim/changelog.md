@@ -2,6 +2,17 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 12, 2026: Check it all, fix 1: letting a friend in counts as meeting them (Dev prompt Dec 11, check-it-all, Part B)
+
+- **What broke:** in the check-it-all play-through (one Life save by clock, Dec 24 to Jan 22, from the Home Screen icon), she let the placeholder friend and family in on Christmas Eve, and on New Year's Eve at 11:58 PM no party card came and nobody arrived. The cause is older than the Dec 11 prompts: since Dec 7, in `visitors.js` (`SS.letIn`), the heart a visit gives and the save after it sat inside a comment at the end of the line before, so they never ran. A friend she let in got no heart, so she had never "met" them: they weren't party guests (party guests prompt, Job 1), their hearts didn't grow (spec 008, Friendship), and the visit wasn't saved until something else saved. Story friends hid it, since a story step counts as met, and the party check set a heart by hand.
+- **The fix:** the two calls are back on their own line. One visit is one heart again, saved at once.
+- **Failing proof, then passing proof:** new check `6bn` lets the friend in at the door, then reloads:
+  - before: `FAIL check it all: letting a friend in is one heart, kept, and makes them a party guest` (`letting the friend in gives no heart (pts 0)`, `the friend let in is not a party guest`, `the visit's heart is not kept through a reload (0)`)
+  - after: `ok   check it all: letting a friend in is one heart, kept, and makes them a party guest`
+  - The visitor, story, party and story-order checks (6l, 6x, 6aa, 6aa2, 6ap, 6ax, 6bh, 6bm) all passed again in both modes. In the play-through, the friend now gets the New Year's Eve card and comes in.
+- **Other lines like it:** I searched every game file for code after a `//` on the same line and found none.
+- **Left:** the rest of the check-it-all pass (results table, Parts B to D) comes in its own entry.
+
 ## Dec 12, 2026: Two flaky checks steadied
 
 - **Fixed:** the party guests check (Dec 11, Job 1) failed about 2 runs in 5 in pictures mode, with "the friend never says one of their own party lines: party over". It read the party after the party had already ended while the friend mingled. The game was fine. The check now keeps hold of the party the friend came to and listens until one of their own lines is heard. It failed PR #571's Game checks after merge, and passed 11 runs in a row after the fix (8 in pictures mode, 3 in code). PR #570 fixed the same spot by keeping the party when the listening starts; this keeps it from the moment the party starts, so a party that ends during the mingle wait still counts.
