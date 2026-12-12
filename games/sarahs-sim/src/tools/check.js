@@ -3170,7 +3170,8 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       SS.forceKnock(G, 'dot'); SS.letIn(G); G.menu = null;
       if (due() !== null) out.push('a second story visit the same day: ' + due());
       T += DAY; if (due() !== 'dot') out.push('Marco and Jules come before Dot\'s first gig is done: ' + due());
-      V('dot').step = 1; if (due() !== 'marco-jules') out.push('Marco and Jules do not come after Dot\'s first gig: ' + due()); V('dot').step = 0;
+      V('dot').step = 1; if (due() !== 'dot') out.push('Dot\'s story does not go on first once started (story order, Dec 11): ' + due());
+      V('dot').step = 4; if (due() !== 'marco-jules') out.push('Marco and Jules do not come after Dot\'s story: ' + due()); V('dot').step = 0;
       if (SS.setLocked(G, SS.DEF['nursery-crib']) !== true) out.push('the nursery set is not locked in Life before the story');
       // each story from visit 1 to a finished home, with its pay and its set in two steps
       const play = (who) => {
@@ -3364,6 +3365,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         if (SS.extraVisitors(G).indexOf(key) >= 0) out.push('the story friend drops by before their story');
         T += 3 * 864e5; for (let i = 0; i < 4; i++) { if (SS.visitorDue(G) === key) { out.push('the story friend knocks before day 8'); break; } }
         T += 4 * 864e5; V('theo').step = 0; V('theo').pts = 0; V('theo').home = 'closed';
+        SS.storyFriends().filter(k => k !== key).forEach(k => { V(k).step = SS.VISITORS[k].story.length; });   // the group's story (day 3) is done: it would go first by its earlier day (story order, Dec 11)
         { const w = SS.visitorDue(G); if (w !== key && w !== 'theo') out.push('the story friend waits for all four neighbors to have met her: ' + w); }
         V('theo').step = 4; V('theo').home = 'done';
         if (SS.visitorDue(G) !== key) out.push('the story friend does not knock on day 8: ' + SS.visitorDue(G));
@@ -3424,7 +3426,8 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       G.save.visit = {}; G.save.lifeFirst = day(); G.save.storyDay = null;
       if (SS.visitorDue(G) !== 'dot') out.push('Dot is not first on day 1: ' + SS.visitorDue(G));
       V('dot').step = 1; V('dot').last = day(); if (SS.visitorDue(G) === 'marco-jules') out.push('Marco and Jules knock on day 1');
-      T += 864e5; V('dot').last = null; if (SS.visitorDue(G) !== 'marco-jules') out.push('Marco and Jules do not knock on day 2: ' + SS.visitorDue(G));
+      T += 864e5; V('dot').last = null; if (SS.visitorDue(G) !== 'dot') out.push('Dot\'s story does not go on first on day 2 (story order, Dec 11): ' + SS.visitorDue(G));
+      V('dot').step = 4; V('dot').home = 'done'; if (SS.visitorDue(G) !== 'marco-jules') out.push('Marco and Jules do not knock once Dot\'s story is done: ' + SS.visitorDue(G));
       ['dot', 'marco-jules', 'priya', 'theo'].forEach(k => { V(k).step = 4; V(k).home = 'done'; V(k).last = null; });
       const early = []; for (let i = 0; i < 4; i++) { const w = SS.visitorDue(G); if (w) early.push(w); }
       if (early.some(w => w.indexOf('rp-') === 0)) out.push('a real person knocks before day 3: ' + early);
@@ -4296,7 +4299,11 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       G.save.storyDay = null; Object.keys(G.save.visit).forEach(k => { V(k).last = 'x'; });
       if (SS.visitorDue(G) !== 'dot') out.push('Dot does not come first once her picture is on: ' + SS.visitorDue(G));
       V('dot').step = 1; V('dot').last = SS.now().toDateString(); G.save.storyDay = SS.now().toDateString(); T += 864e5; G.save.storyDay = null;
-      if (SS.visitorDue(G) !== 'marco-jules') out.push('Marco and Jules do not come the day after Dot: ' + SS.visitorDue(G));
+      if (SS.visitorDue(G) !== 'dot') out.push('Dot\'s story does not go on the day after her first visit (story order, Dec 11): ' + SS.visitorDue(G));
+      // once Dot's story is done, Marco and Jules are the next neighbor (after any friend's story whose day has come)
+      V('dot').step = 4; V('dot').home = 'done';
+      { let w = SS.visitorDue(G); for (let i = 0; i < 12 && w && NB.indexOf(w) < 0; i++) { V(w).step = 99; w = SS.visitorDue(G); }
+        if (w !== 'marco-jules') out.push('Marco and Jules do not come after Dot: ' + w); }
       added.forEach(p => delete L[p]);
       SS.now = now0; Math.random = rnd; SS.ALL_COME = true; G.save.visit = {};
       return out;
@@ -5537,9 +5544,11 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
           if (!(n > 150) || !(top > 15 && top < 45)) out.push('the friend is not drawn as a small figure on the map (' + n + ' px, top ' + top + ')');
           const x0 = a.x, y0 = a.y; let moved = false; for (let i = 0; i < 1500 && !moved; i++) { SS.partyTick(G, .1); SS.updateAgents(G, .1); moved = Math.hypot(a.x - x0, a.y - y0) > 1; }
           if (!moved) out.push('the friend does not mingle');
-          run(120);
-          const own = ['A placeholder party line.', 'Another placeholder party line.'];
-          if (!G.party || !G.party.heard.some(l => own.includes(l))) out.push('the friend never says one of their own party lines: ' + (G.party ? G.party.heard.join(' | ') : 'party over'));
+          // Keep hold of this party's lines: the party can wind down on its own (four minutes after the last guest) while we listen,
+          // if the friend took a while to start mingling.
+          const own = ['A placeholder party line.', 'Another placeholder party line.'], Pt = G.party;
+          if (Pt) run(120, () => Pt.heard.some(l => own.includes(l)));
+          if (!Pt || !Pt.heard.some(l => own.includes(l))) out.push('the friend never says one of their own party lines: ' + (Pt ? Pt.heard.join(' | ') : 'party over'));
           await frame();
         }
       }
@@ -5748,6 +5757,52 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('the every-word pass (Dec 11): none of the old phrases are left in the build; the party card and the Creator\'s face row fit at 320 x 480 and 430 x 932, Bigger text off and on', bad);
   }
 
+  // ---------- 6bm. friends' stories finish one at a time (Dec 11 Dev prompt, story order) ----------
+  {
+    const bad = [];
+    const { ctx, page, errors } = await fresh({});
+    const r = await page.evaluate(() => {
+      const G = SSG, out = [], real0 = SS.now, fig0 = SS.figureReady, sf0 = SS.storyFriends;
+      G.openMode('life'); G.confirm = null; G.menu = null; G.gig = null;
+      // seven friend stories, starting on days 3, 5, 7, 8, 9, 10 and 12: the placeholder group (day 3) and story friend (day 8),
+      // and five copies of the story friend for the other days (the private build's real rows)
+      const base = 'rp-story-friend', grp = 'rp-placeholder-family', copies = [5, 7, 9, 10, 12].map(d => 'rp-check-story-' + d);
+      copies.forEach((k, i) => { SS.VISITORS[k] = Object.assign({}, SS.VISITORS[base], { day: [5, 7, 9, 10, 12][i] }); });
+      const friends = [grp, base].concat(copies);
+      if (SS.VISITORS[grp].day !== 3 || (SS.VISITORS[base].day || 8) !== 8) out.push('the placeholder stories do not start on days 3 and 8');
+      SS.storyFriends = () => sf0().concat(copies);   // the placeholder group and story friend, and the copies
+      // the neighbors switch on from day 17
+      let T = new Date(2027, 0, 4, 12).getTime(), dayN = 1;
+      SS.now = () => new Date(T);
+      const NB = SS.STORY_ORDER.slice();
+      SS.figureReady = k => NB.indexOf(k) >= 0 ? dayN >= 17 : true;
+      G.save.lifeFirst = SS.now().toDateString(); G.save.storyDay = null; G.save.visit = {};
+      const V = k => SS.visitOf(G, k), len = k => SS.VISITORS[k].story.length, all = friends.concat(NB);
+      const finish = {}, started = {}, log = [];
+      for (dayN = 1; dayN <= 40; dayN++, T += 864e5) {
+        const today = SS.now().toDateString();
+        const who = SS.visitorDue(G); if (!who) continue;
+        const v = V(who), story = v.step < len(who);
+        // she lets them in: a story visit moves their story on, one a day
+        v.last = today; if (story) { v.step++; v.pts = (v.pts || 0) + 1; G.save.storyDay = today; if (v.step === 1) started[who] = dayN; if (v.step === len(who)) { finish[who] = dayN; v.home = 'done'; } }
+        log.push(dayN + ':' + who.replace('rp-', '') + (story ? '#' + v.step : ''));
+        // a second open the same day: never a second story visit
+        const again = SS.visitorDue(G); if (again && V(again).step < len(again)) out.push('a second story visit on day ' + dayN + ' (' + again + ')');
+        // each story finishes before the next one passes its first visit
+        const mid = all.filter(k => V(k).step >= 1 && V(k).step < len(k));
+        if (mid.length > 1) out.push('day ' + dayN + ': two stories part way (' + mid.map(k => k + ' ' + V(k).step).join(', ') + ')');
+        if (NB.indexOf(who) >= 0 && story && v.step === 1 && friends.some(k => V(k).step >= 1 && V(k).step < len(k))) out.push('a neighbor starts while a friend\'s story is part way, day ' + dayN);
+      }
+      friends.forEach(k => { if (!finish[k]) out.push(k + ' never finished by day 40'); });
+      NB.forEach(k => { if (started[k] && started[k] < 17) out.push(k + ' came before the neighbors switched on'); });
+      SS.now = real0; SS.figureReady = fig0; SS.storyFriends = sf0; copies.forEach(k => delete SS.VISITORS[k]);
+      return { out, finish, log };
+    });
+    console.log('     story finish days: ' + Object.keys(r.finish).sort((a, b) => r.finish[a] - r.finish[b]).map(k => k.replace('rp-', '') + ' ' + r.finish[k]).join(', '));
+    bad.push(...r.out); errors.forEach(e => bad.push(e));
+    await ctx.close();
+    report('story order: the oldest started story goes first, one story visit a day, each finishes before the next passes visit 1, the neighbors after (days 1 to 40)', bad);
+  }
   // ---------- 6bk. the Coming soon board (spec 016) ----------
   // the COMING SOON row opens the board by tap on three phones; every card opens and closes; hearts toggle by tap and by I WANT
   // THIS, survive a reload and a backup round trip; the new-cards dot shows and clears; 600 random presses; the quiet send
