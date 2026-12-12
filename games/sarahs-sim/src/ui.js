@@ -397,7 +397,7 @@
   // (January safety, Job 5; save.js)
   SS.menuRows = function (G) {
     var r = ROWS.slice();
-    if (G && G.mode === 'sandbox') r.splice(7, 0, ['THROW A PARTY', 'party'], ['CHORES', 'chores', 1]);
+    if (G && G.mode === 'sandbox') r.splice(r.map(function (q) { return q[1]; }).indexOf('guide') + 1, 0, ['THROW A PARTY', 'party'], ['CHORES', 'chores', 1]);   // after GUIDE, as before COMING SOON came in
     if (SS.hasBeforeCopy && SS.hasBeforeCopy()) { var b = r.map(function (q) { return q[1]; }).indexOf('backup'); r.splice(b + 1, 0, ['RESTORE BEFORE LAST UPDATE', 'restore']); }
     return r;
   };

@@ -3744,7 +3744,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     // the Start menu: GUIDE right after MEMORY BOOK, and the menu fits with Sandbox's extra rows
     await page.evaluate(() => { SSG.toastT = null; SSG.openMenu(); }); await frame();
     const rows = await page.evaluate(() => SS.MENU_ROWS.map(r => r[1]));
-    if (rows.indexOf('guide') !== rows.indexOf('book') + 1) bad.push('GUIDE is not right after MEMORY BOOK: ' + rows.join(','));
+    if (rows.indexOf('soon') !== rows.indexOf('book') + 1 || rows.indexOf('guide') !== rows.indexOf('soon') + 1) bad.push('the menu does not read MEMORY BOOK, COMING SOON, GUIDE (Keegan, Dec 11): ' + rows.join(','));
     if (rows.indexOf('party') < 0 || rows.indexOf('chores') < 0) bad.push('the Sandbox menu lost its party or chores row');
     if (await inScreen()) bad.push('the Start menu does not fit');
     const gi = rows.indexOf('guide');
@@ -5758,8 +5758,8 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       await page.evaluate(() => { const G = SSG; G.menu = null; G.confirm = null; G.bubble = null; G.openMenu(); }); await frame();
       const r = await page.evaluate(() => { const i = SS.menuRows(SSG).findIndex(r => r[1] === 'soon'), rows = SSG.hits.filter(e => e.w === 174 && !e.block); const e = rows[i]; return e ? [e.x + e.w / 2, e.y + e.h / 2, i] : null; });
       if (!r) return 'no COMING SOON row';
-      const prev = await page.evaluate(() => SS.menuRows(SSG).findIndex(r => r[1] === 'soon') === SS.menuRows(SSG).findIndex(r => r[1] === 'book') + 1 && SS.menuRows(SSG).findIndex(r => r[1] === 'guide') > SS.menuRows(SSG).findIndex(r => r[1] === 'soon'));
-      if (!prev) bad.push('the row is not right after MEMORY BOOK and before GUIDE');
+      const prev = await page.evaluate(() => SS.menuRows(SSG).findIndex(r => r[1] === 'soon') === SS.menuRows(SSG).findIndex(r => r[1] === 'book') + 1 && SS.menuRows(SSG).findIndex(r => r[1] === 'guide') === SS.menuRows(SSG).findIndex(r => r[1] === 'soon') + 1);
+      if (!prev) bad.push('the row is not between MEMORY BOOK and GUIDE');
       await tapAt(page, r[0], r[1]); await frame();
       return (await page.evaluate(() => SSG.menu && SSG.menu.kind)) === 'soon' ? '' : 'tapping COMING SOON does not open the board';
     };
