@@ -18,7 +18,9 @@ What the Developer has built, newest first. The Designer reads this before every
 - **Saves:** nothing changes. A save part way just carries on in the new order.
 - **Left:** nothing. No To do or Bugs line covers this.
 - **Checks:** a new block plays Life by clock from day 1 to day 40, opening once a day and letting everyone in. It checks that no two stories are ever part way at once, that a story visit never comes twice in one day, that every friend's story finishes, and that no neighbor starts before day 17 or while a friend's story is part way. The placeholder rows have two stories, so five copies of the story friend stand in for the private build's other days. Four older checks expected the old order (a neighbor knocking on day 2 while Dot's story was part way, and the story friend going before the group). They now expect the new order.
-CHECKS
+  - `ok   story order: the oldest started story goes first, one story visit a day, each finishes before the next passes visit 1, the neighbors after (days 1 to 40)` (code and pictures)
+  - `ok   party guests (Dec 11 prompt, Job 1): with the neighbors' pictures off, the friend let in gets the NYE card, comes in, mingles, talks and gives a gift; Invite over; the group whole with its kids and a full house at 4; at most 8, most hearts first; nobody let in, no card` (code and pictures, with the check fix)
+  - The older checks this changed, run alone in both modes, all passed: stories, real people, group visits, the neighbors wait, visitors, the post-switch sweep, chore pay. The full run is the PR's Game checks.
 
 - **A check fix found on the way:** the online run once failed the party guests check (prompt 7) with `the friend never says one of their own party lines: party over`. The game was fine. The party winds down on its own four minutes after the last guest arrives, and when the friend took a while to start mingling, the check was still listening when everyone went home. The check now keeps that party's lines and stops listening once the friend says one.
 
