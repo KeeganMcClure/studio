@@ -33,6 +33,28 @@ What the Developer has built, newest first. The Designer reads this before every
 - The card's step 1 wraps to two lines on the 240-wide screen, so the Share icon sits after "arrow)" at the end of the step.
 - RESTORE BEFORE LAST UPDATE is a row in the Start menu right after MAKE A BACKUP. The menu has no separate backup area.
 
+## Dec 11, 2026: Party guests over Christmas and no pay for an untouched chore (Dev prompt Dec 11, party guests and chore pay)
+
+- **Job 1, friends and family come to parties (the Dec 8 Job 7):** the party guest list (`party.js`) is now everyone she has met:
+  - neighbors, once their pictures are on
+  - every real person she has let in at least once whose figure draws
+  - Creator people she has met
+  - groups come together with their kids
+  Real people come from `people.js`, so the private build's real rows join with no extra step. There are at most 8 guests, kids counted (`SS.PARTY_MAX`). If more have been met, the ones with the most hearts come first, and a group is never split. Guests arrive over a few minutes, mingle, chat and give one small holiday gift each, and 4 or more at once fire "A full house of visitors". Real and made people now draw on the map as a shrunk copy of their own figure, walking and standing (they used to share one stand-in figure). Invite over uses the same list, so it works from her first let-in visit. The party card on New Year's Eve (and later holidays) shows once she has let anyone in, and not before.
+- **Their party lines:** a person's own `party` pool comes first, then their group's, then a general holiday pool in the private file (`party.christmas`, `party.newyear`, `party.any`), then the public lines. `private.example.js` has dummy pools for all of these.
+- **Job 2, Done on an untouched chore:** under a third done, Done pays nothing and doesn't use up today's pay. The card says **SAVED FOR LATER**, "Come back to it any time.", with no sparkles and no praise line. The chore stays ready, its sparkle stays on, and the rake's cat doesn't jump. A third done or more pays as before (1 to 3 sparkles, 20 to 40 coins once a day).
+- **Dec 8 Job 7:** built. It was listed as D20 in the Dec 8 entry's Not fixed here. No bible To do line tracks it.
+- **Left:** nothing in the prompt. To see it with the real rows, run `node tools/check.js --private` once `src/private.js` is in place.
+- **Checks:**
+  - `ok   party guests (Dec 11 prompt, Job 1): with the neighbors' pictures off, the friend let in gets the NYE card, comes in, mingles, talks and gives a gift; Invite over; the group whole with its kids and a full house at 4; at most 8, most hearts first; nobody let in, no card` (code and pictures)
+  - `ok   chore pay (Dec 11 prompt, Job 2): Done at once pays 0, says SAVED FOR LATER and keeps the sparkle; a third done is 1 sparkle; done properly the same day pays 40` (code and pictures)
+  - The full run passed: `all checks passed (art: code)`, `all checks passed`, `all art checks passed` (run on the Dev branch with the later Dec 11 prompts stacked on top; the PR's own Game checks run this one alone).
+
+### Changes from the prompt
+
+- A real person's party lines come from their own row's `party` pool, then their group's, then the private holiday pool. The prompt named the row pool and the holiday pool. The group step is between them so a family shares its lines.
+- The chores check that used to expect 1 sparkle for Done at once now expects SAVED FOR LATER.
+
 ## Dec 11, 2026: Gentler moments (Dev prompt Dec 11, gentler): knocks undone, kinder plant and charger words, the call with Mom always finishes
 
 - **Job 1, a cat's knock is undone:** when a bored cat knocks a small thing off a table, the piece now remembers its table and spot. Tap it and its bubble opens with **PUT IT BACK** (heart icon) first, which sets it back on its old spot, or the nearest free spot on that table. The next time Life opens (a reload), every knocked piece goes back by itself, quietly. If its table was sold or deleted, or the table is full, it stays where it fell and forgets the table (PUT IT BACK says ITS TABLE IS GONE). Moving it by hand in Build clears the memory too.
@@ -967,7 +989,7 @@ A test pass over everything built since the Dec 1 sweep. Tested at 430 × 932 wi
 ### Not fixed here
 
 - **C11, poses without pictures.** The phone pose stays code: doomscrolling and Video-call Mom. So do the bath, cuddling up and sharing the bed. There's no PixelLab picture for any of them yet, so they need art from the Designer. Every other pose draws in pictures.
-- **D20, parties.** Real friends and family have never come to parties. Only the neighbors do, and they now wait for their pictures (Job 5). So there are no party guests until January. That's a question for Keegan.
+- **D20, parties** (built Dec 11, see Party guests over Christmas). Real friends and family have never come to parties. Only the neighbors do, and they now wait for their pictures (Job 5). So there are no party guests until January. That's a question for Keegan.
 
 ### Couldn't be tested here
 

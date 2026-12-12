@@ -33,7 +33,8 @@
   var BYID = {}; CHORES.forEach(function (q) { BYID[q.id] = q; });
   SS.choreInSeason = function (ch) { return !ch.seasons || ch.seasons.indexOf(SS.gardenSeason()) >= 0; };
   function today() { return SS.now().toDateString(); }
-  SS.choreRating = function (pct) { return pct >= .98 ? 3 : pct >= .75 ? 2 : 1; };
+  // 0: under a third done, saved for later: no pay, no sparkles, still ready (party-guests-and-chore-pay prompt, Job 2)
+  SS.choreRating = function (pct) { return pct >= .98 ? 3 : pct >= .75 ? 2 : pct >= .34 ? 1 : 0; };
 
   // ---------- pictures (spec 012: the chores switch over whole; minigames/README.md, Chores) ----------
   // Each chore's own pieces. The set is on once every piece is listed and none failed (StudioArt.avail, no decoding needed),
@@ -184,11 +185,11 @@
     var r = SS.choreRating(m.pct), life = G.mode === 'life' && !G.gig, paid = 0;
     SS.guideDid(G, 'chore');   // Try this next (guide.js)
     var S = G.save, day = S.choreDay || (S.choreDay = {});
-    if (life && day[m.id] !== today()) { paid = [0, 20, 30, 40][r]; day[m.id] = today(); S.coins = (S.coins || 0) + paid; }
+    if (life && r && day[m.id] !== today()) { paid = [0, 20, 30, 40][r]; day[m.id] = today(); S.coins = (S.coins || 0) + paid; }
     if (m.pct >= .9) { var last = S.choreDone || (S.choreDone = {}); last[m.id] = SS.now().getTime(); }
     if (m.id === 'water' && m.pct >= .9) SS.waterAll(G, true);   // the Water chore waters the whole yard
-    if (m.id === 'rake' && Math.random() < .7) m.catJump = performance.now();   // a cat may jump in the pile; the rating stays
-    m.end = { r: r, paid: paid, life: life, already: life && !paid };
+    if (m.id === 'rake' && r && Math.random() < .7) m.catJump = performance.now();   // a cat may jump in the pile; the rating stays
+    m.end = { r: r, paid: paid, life: life, already: life && r && !paid, later: !r };
     G.changed(true);
   }
   SS.choreDone = function (G) { var m = G.menu; if (m && m.kind === 'chore' && !m.end) finish(G, m); };
@@ -438,9 +439,16 @@
   function doneCard(G, m, W, H, t, now) {
     var e = m.end;
     R(0, 0, W, H, 'rgba(34,23,31,.45)');
-    var w = 196, h = 150, x = (W - w) / 2, y = Math.max(40, (H - h) / 2 - 6);
+    var w = 196, h = e.later ? 84 : 150, x = (W - w) / 2, y = Math.max(40, (H - h) / 2 - 6);   // saved for later: a short card
     R(x + 3, y + 4, w, h, 'rgba(34,23,31,.4)'); R(x, y, w, h, C2.tray); R(x, y + h - 1, w, 1, C2.trayEdge); c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(x + 1, y + 1, w - 2, h - 2); c.lineWidth = 1;
-    R(x, y, w, 20, P.rose); R(x, y, w, 1, P.roseHi); txt(m.ch.end, x + w / 2, y + 7, '#fff', 8, 'center');
+    R(x, y, w, 20, P.rose); R(x, y, w, 1, P.roseHi); txt(e.later ? 'SAVED FOR LATER' : m.ch.end, x + w / 2, y + 7, '#fff', 8, 'center');
+    if (e.later) { // under a third done: nothing paid, nothing lost, nothing scolds (pillar 3); its sparkle stays on in the home
+      vt('Come back to it any time.', x + w / 2, y + 33, '#8e6670', 11, 'center');
+      SS.btn(x + 8, y + 60, 86, 'PLAY AGAIN', false, 16, 6); SS.btn(x + 102, y + 60, 86, 'BACK HOME', true, 16, 6);
+      SS.hit(G, x + 6, y + 58, 90, 20, function () { SS.choreAgain(G); });
+      SS.hit(G, x + 100, y + 58, 90, 20, function () { SS.choreBack(G); });
+      return;
+    }
     [0, 1, 2].forEach(function (k) { var b = k === 1 ? -3 : 0, pop = (t + k * 2) % 6 === 0 ? 1.1 : 1; sparkleIcon(x + 58 + k * 40, y + 42 + b, k < e.r, k < e.r ? pop : 1); });
     txt(['', 'A GOOD START', 'NICE WORK', 'TIDY JOB'][e.r], x + w / 2, y + 60, C2.trayInk, 7, 'center');
     vt(e.r === 3 ? m.ch.praise : e.r === 2 ? 'Nearly all of it' : 'Every bit helps', x + w / 2, y + 71, '#8e6670', 11, 'center');

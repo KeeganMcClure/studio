@@ -2476,9 +2476,9 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
           if (sz === '375x667' && G.save.coins - c0 !== 40) out.push(ch.id + ': a tidy job pays ' + (G.save.coins - c0) + ' coins, not 40');
           await frame();
           if (!G.hits.some(q => /choreAgain/.test(q.fn.toString())) || !G.hits.some(q => /choreBack/.test(q.fn.toString()))) out.push(ch.id + ': no Play again or Back home');
-          // play again: no more coins today; Done early is 1 sparkle
+          // play again: no more coins today; Done at once is saved for later (no sparkles: party-guests-and-chore-pay, Job 2)
           SS.choreAgain(G); const c1 = G.save.coins; SS.choreDone(G);
-          if (G.menu.end.r !== 1 || G.save.coins !== c1) out.push(ch.id + ': playing again pays again, or Done early does not rate 1 sparkle');
+          if (G.menu.end.r !== 0 || !G.menu.end.later || G.save.coins !== c1) out.push(ch.id + ': playing again pays again, or Done at once is not saved for later');
           SS.choreBack(G);
           if (G.menu) out.push(ch.id + ': Back home does not close it');
         }
@@ -2512,7 +2512,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       if (w === 375) { await page.evaluate(() => { SS.openChore(SSG, 'mow'); }); await page.waitForTimeout(150); await page.screenshot({ path: 'dist/screen-chore-375x667.png' }); }
       bad.push(...errors); await ctx.close();
     }
-    report('chores (spec 005 D): ' + (ART_CODE ? 'in code with ?art=code' : 'in pictures, none drawn in code') + ', all eight played to the end with one thumb at 375 and 320, 3 sparkles and 40 coins once a day, Done early, Ralph leaves, the stubborn weed, Louie in the basket, Water waters the yard, the sparkle and Not now, seasons, Sandbox Chores', bad);
+    report('chores (spec 005 D): ' + (ART_CODE ? 'in code with ?art=code' : 'in pictures, none drawn in code') + ', all eight played to the end with one thumb at 375 and 320, 3 sparkles and 40 coins once a day, Done at once saved for later, Ralph leaves, the stubborn weed, Louie in the basket, Water waters the yard, the sparkle and Not now, seasons, Sandbox Chores', bad);
   }
 
   // ---------- 6u2. no code flash when cooking or a chore opens (Dec 10 Dev prompt, Job 2) ----------
@@ -5492,6 +5492,110 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       return out;
     });
     report('gentler Jobs 2 to 4: plants drink over an hour in kinder words, four charger lines without repeats, a low-battery call always finishes', r.concat(errors)); await ctx.close();
+  }
+
+  // ---------- 6bh. party guests over Christmas, and no pay for an untouched chore (Dec 11 Dev prompt, party-guests-and-chore-pay) ----------
+  // Job 1, with the neighbors' pictures off (no SS_ALL_COME): the dummy friend let in gets New Year's Eve's card, knocks, comes
+  // in, mingles, talks from their own party lines and brings a gift; Invite over brings them too. The dummy group (its grown-ups'
+  // pictures taken as on) comes whole with its kids, and four in at once is a full house. At most 8, the most hearts first,
+  // a group whole. Nobody let in: no card, and Invite over says NOBODY TO INVITE YET
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-12-31&clock=18:00' });
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 20))));
+      SS.ALL_COME = false;
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; G.toastT = null; G.toastQ.length = 0;
+      if (SS.figureReady('dot') || SS.figureReady('marco')) out.push('(the neighbors have their pictures now: this check assumes they wait)');
+      const fr0 = SS.figureReady; SS.figureReady = k => /^(dot|marco|jules|theo|priya|biscuit)$/.test(k) ? false : fr0(k);
+      if (!SS.figureReady('rp-friend')) out.push('the dummy friend\'s figure is not in pictures');
+      const toasts = [], t0 = G.toast; G.toast = (a, b, c) => { toasts.push(a + (c ? ' / ' + c : '')); };
+      const reset = () => { G.party = null; G.agents = G.agents.filter(a => !a.guest); G.menu = null; G.save.party = {}; toasts.length = 0; };
+      const run = (sec, until) => { for (let i = 0; i < sec * 10 && !(until && until()); i++) { SS.partyTick(G, .1); SS.updateAgents(G, .1); if (!G.party) break; } };
+      // nobody let in
+      G.save.visit = {}; reset();
+      if (SS.partyGuests(G).length) out.push('guests with nobody let in: ' + SS.partyGuests(G).map(g => g.key).join(', '));
+      if (SS.askParty(G)) out.push('a party card on New Year\'s Eve with nobody let in');
+      G.menu = null; SS.inviteOver(G); if (G.party || !toasts.some(x => /^NOBODY TO INVITE YET/.test(x))) out.push('Invite over with nobody let in does not say NOBODY TO INVITE YET: ' + toasts.join(' | '));
+      // the dummy friend let in once
+      reset(); G.save.visit = { 'rp-friend': { step: 0, pts: 1 } };
+      const g1 = SS.partyGuests(G); if (g1.length !== 1 || g1[0].key !== 'rp-friend') out.push('the friend let in is not the one guest: ' + g1.map(g => g.key).join(', '));
+      if (!SS.askParty(G) || !G.menu || G.menu.kind !== 'party') out.push('no party card on New Year\'s Eve with the friend let in');
+      else {
+        await frame();
+        if (!G.hits.some(h => /partyPick/.test(h.fn.toString()))) out.push('the party card has no rows to tap');
+        const st0 = G.save.stored.length; SS.partyPick(G, 0);
+        if (!G.party || G.party.day !== 'newyear') out.push('Invite everyone does not start a New Year\'s Eve party');
+        run(60, () => G.agents.some(a => a.who === 'rp-friend' && a.inside));
+        const a = G.agents.find(q => q.who === 'rp-friend');
+        if (!a || !a.inside) out.push('the friend never comes in');
+        else {
+          if (!toasts.some(x => /^A FRIEND IS HERE/.test(x))) out.push('no toast when the friend arrives: ' + toasts.join(' | '));
+          if (G.save.stored.length - st0 !== 1) out.push('the friend does not bring one gift (' + (G.save.stored.length - st0) + ')');
+          const cv = document.createElement('canvas'); cv.width = 60; cv.height = 80; const top = SS.person(cv.getContext('2d'), 'rp-friend', 30, 70, { pose: 'walk1' });
+          const d = cv.getContext('2d').getImageData(0, 0, 60, 80).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 128) n++;
+          if (!(n > 150) || !(top > 15 && top < 45)) out.push('the friend is not drawn as a small figure on the map (' + n + ' px, top ' + top + ')');
+          const x0 = a.x, y0 = a.y; let moved = false; for (let i = 0; i < 1500 && !moved; i++) { SS.partyTick(G, .1); SS.updateAgents(G, .1); moved = Math.hypot(a.x - x0, a.y - y0) > 1; }
+          if (!moved) out.push('the friend does not mingle');
+          run(120);
+          const own = ['A placeholder party line.', 'Another placeholder party line.'];
+          if (!G.party || !G.party.heard.some(l => own.includes(l))) out.push('the friend never says one of their own party lines: ' + (G.party ? G.party.heard.join(' | ') : 'party over'));
+          await frame();
+        }
+      }
+      // Invite over brings the friend too
+      reset(); SS.inviteOver(G);
+      if (!G.party || !G.party.invite || !G.party.queue.some(g => g.key === 'rp-friend')) out.push('Invite over does not bring the friend');
+      // the group and the friend: a full house at 4
+      reset(); delete SS.book().moments['full-house'];
+      SS.figureReady = k => /^(dot|marco|jules|theo|priya|biscuit)$/.test(k) ? false : /^rp-(grown-up-[ab]|placeholder-family)$/.test(k) ? true : fr0(k);
+      G.save.visit = { 'rp-friend': { step: 0, pts: 1 }, 'rp-placeholder-family': { step: 1, pts: 2 } };
+      const g2 = SS.partyGuests(G), fam = g2.find(g => g.key === 'rp-placeholder-family');
+      if (!fam) out.push('the group let in does not come');
+      else if (['rp-grown-up-a', 'rp-grown-up-b', 'rp-little-one', 'rp-little-two'].some(k => !fam.people.includes(k))) out.push('the group does not come whole with its kids: ' + fam.people.join(', '));
+      SS.startParty(G, 'newyear'); run(240, () => SS.hasMoment('full-house'));
+      if (!SS.hasMoment('full-house')) out.push('four guests in at once is not a full house (' + G.agents.filter(a => a.guest && a.inside).length + ' in)');
+      if (!toasts.some(x => /^THE PLACEHOLDERS ARE HERE/.test(x))) out.push('the group\'s arrival does not say its name: ' + toasts.join(' | '));
+      await frame();
+      // too many: the most hearts first, a group whole
+      reset(); const max0 = SS.PARTY_MAX;
+      if (max0 !== 8) out.push('at most ' + max0 + ' guests, not 8');
+      SS.PARTY_MAX = 4; G.save.visit['rp-placeholder-family'].pts = 9;
+      let keys = SS.partyGuests(G).map(g => g.key).join(','); if (keys !== 'rp-placeholder-family') out.push('with room for 4, the group with more hearts does not come alone: ' + keys);
+      SS.PARTY_MAX = 3; keys = SS.partyGuests(G).map(g => g.key).join(','); if (keys !== 'rp-friend') out.push('with room for 3, the group of 4 is split or the friend left out: ' + keys);
+      SS.PARTY_MAX = max0; reset();
+      G.toast = t0; SS.figureReady = fr0; SS.ALL_COME = true; G.save.visit = {};
+      return out;
+    });
+    report('party guests (Dec 11 prompt, Job 1): with the neighbors\' pictures off, the friend let in gets the NYE card, comes in, mingles, talks and gives a gift; Invite over; the group whole with its kids and a full house at 4; at most 8, most hearts first; nobody let in, no card', r.concat(errors)); await ctx.close();
+  }
+
+  // Job 2: Done on an untouched chore pays nothing, says SAVED FOR LATER and keeps its sparkle; done properly after, it pays
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-12-26&clock=10:00' });
+    const r = await page.evaluate(async () => {
+      const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 20))));
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; G.toastT = null; G.toastQ.length = 0;
+      G.save.choreDay = {}; G.save.choreDone = {}; G.save.coins = 100;
+      if (!SS.choreReady(G, 'dishes')) out.push('the dishes are not ready on a new save');
+      SS.openChore(G, 'dishes'); await frame(); SS.choreDone(G); await frame();
+      const e = G.menu && G.menu.end;
+      if (!e || e.r !== 0 || !e.later) out.push('Done at once is not saved for later: ' + JSON.stringify(e));
+      if (G.save.coins !== 100) out.push('Done at once pays ' + (G.save.coins - 100) + ' coins');
+      if ((G.save.choreDay || {}).dishes) out.push('Done at once uses up today\'s pay');
+      if (!G.hits.some(h => /choreAgain/.test(h.fn.toString())) || !G.hits.some(h => /choreBack/.test(h.fn.toString()))) out.push('the saved-for-later card has no Play again or Back home');
+      SS.choreBack(G);
+      if (!SS.choreReady(G, 'dishes')) out.push('the dishes sparkle is gone after Done at once');
+      // a third done: 1 sparkle, as before
+      SS.openChore(G, 'dishes'); G.menu.pct = .34; SS.choreDone(G);
+      if (G.menu.end.r !== 1 || G.save.coins !== 120) out.push('a third done is not 1 sparkle and 20 coins (' + G.menu.end.r + ', ' + (G.save.coins - 100) + ')');
+      SS.choreBack(G); G.save.choreDay = {}; G.save.coins = 100;
+      // done properly the same day: it pays
+      SS.openChore(G, 'dishes'); G.menu.pct = 1; SS.choreDone(G);
+      if (G.menu.end.r !== 3 || G.save.coins !== 140) out.push('done properly after Done at once does not pay 40 (' + (G.save.coins - 100) + ')');
+      SS.choreBack(G);
+      return out;
+    });
+    report('chore pay (Dec 11 prompt, Job 2): Done at once pays 0, says SAVED FOR LATER and keeps the sparkle; a third done is 1 sparkle; done properly the same day pays 40', r.concat(errors)); await ctx.close();
   }
 
   // ---------- 6bi. January safety (Dec 11 Dev prompt, january-safety): the Home Screen card, lost pieces, the private build, the copy before an update ----------
