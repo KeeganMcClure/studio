@@ -2,8 +2,8 @@
 
 Date: 2026-12-11
 From: Designer (Keegan's calls, Dec 11, 2026)
-Status: open
-PRs: none yet
+Status: done
+PRs: #563, #564, #568, #569, #570, #571, #573, and the check-it-all results PR (report: `to-designer/2026-12-12-sarahs-sim-check-it-all.md`)
 
 Keegan's answers to the Developer's questions:
 

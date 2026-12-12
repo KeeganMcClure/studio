@@ -2,6 +2,115 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 12, 2026: Check it all, the results (Dev prompt Dec 11, check-it-all)
+
+Every Dec 10 and 11 prompt is built and merged on Dev. This pass checked them in the built game (`dist`), fixed the one thing that was broken, and redid three older reviews. No new features. How it was seen:
+- **The full check on Dev** (merge `2ea917bc`, build `20261212-0306`): sync, sounds, build, `check.js --art=code`, `check.js`, `art-check.js`. 263 `ok` lines and no `FAIL`. The fix in #573 then passed the same full check online before it merged. Each check runs at 430 × 932 with the safe area, 375 × 667 and 320 × 480 where it says so, and Bigger text on and off where words changed.
+- **A play-through by clock** (Part B) on the built game: iPhone Safari, opened from the Home Screen icon (standalone), pictures decoding lazily the way the phone does it (no `SS_ART_EAGER`), at 430 × 932 with the 59 px and 34 px safe area. Screenshots are in the session scratchpad, not the repo.
+- **A memory run** (Part C3) on `test-saves/v3-christmas-week.json`, same phone setup.
+
+### The results table
+
+| # | Job | Result | How it was seen |
+|---|-----|--------|-----------------|
+| A1 | Chores in pictures (Dec 10) | ✓ works | `the chores in pictures (Dec 10 Job 1): 29 pieces ... none in code`; `chores (spec 005 D): in pictures, none drawn in code, all eight played to the end ...`; `no code flash (Dec 10 Job 2): lazy decoding ... all eight chores, never a frame in code`. Pay and the cats' moments are in the same chores line. |
+| A2 | First 20 minutes, Jobs 1 to 8 | ✓ works | `the first 20 minutes, Job 1` (knock with lazy pictures, no page error), `Job 2` (note gift in sight from the opening camera), `Job 6` (Turn re-centres), `Job 7` (speech wraps in the box), and `the first 20 minutes walk-through, decoding lazily` (title on LIFE, toasts in turn, the note into the book, the friend, the gig and its tray). + CATALOG and the steady menu button are in `the Dec 10 small fixes` at all three sizes. Part B saw the toasts take turns (MERRY CHRISTMAS 6.5 s) and the game open on the tree's floor. |
+| A3 | Dates | ✓ works | `dates Job 1: the note gift waits from Dec 25 through Dec 26, Dec 31 and Jan 10 ... comes back to an old save`; `dates Job 3: midnight on New Year's Eve brings the toast, fireworks ... the streamers stay till 6 AM`. Part B saw the same on one save, the gift still there on Jan 22. |
+| A4 | Minigames, Jobs 1 to 7 | ✓ works | `minigames Job 1` (chores ready on day 1) to `Job 7` (cooking's stack steps and Keegan's prop), every line `ok` in both art modes. |
+| A5 | Repeats | ✓ works | `repeats Job 1: 18 general briefs, 3 each by id ... no ask twice in 7 days`; `repeats Job 2: ... all 11 charger spots ... 11 hunts never repeat one, and a full battery lasts about 30 minutes`. |
+| A6 | Gentler | ✓ works | `gentler Job 1: PUT IT BACK, back by itself after a reload`; `gentler Jobs 2 to 4: plants drink over an hour in kinder words, four charger lines without repeats, a low-battery call always finishes`. Part B: a call with Mom finished with its moment, and a piece a cat knocked off during the NYE party was back on its table when the game reopened. |
+| A7 | Party guests and chore pay | ✗ fixed (#573) | The checks passed, but Part B found a bug from Dec 7: letting a friend in didn't count as meeting them, so the friends she let in on Christmas Eve got no NYE card. The heart and save were stuck inside a code comment. Fixed in #573 with a new check. After it: `ok party guests (Dec 11 prompt, Job 1)`, `ok chore pay (Dec 11 prompt, Job 2)`, and in Part B the friend came to NYE. |
+| A8 | Words | ✓ works | `the every-word pass (Dec 11): none of the old phrases are left in the build; the party card and the Creator's face row fit at 320 x 480 and 430 x 932, Bigger text off and on`. Part B's NYE card said neither "neighbors" nor any old phrase. |
+| A9 | January safety | ✓ works | `January safety (Dec 11): the Home Screen card in iPhone Safari before the ribbon and never from the icon; unknown placed pieces go to storage as lost ...`; check part 7 loads `v3-christmas-week.json`. Part B, opened from the icon: no Home Screen card. The private build itself can't run here (see D). |
+| A10 | Story order | ✓ works | `story order: the oldest started story goes first, one story visit a day, each finishes before the next passes visit 1, the neighbors after (days 1 to 40)`. |
+| B | Playing it together | ✗ fixed (#573) | See Part B below. The visit bug above was the only break. |
+| C1 | Every memory book moment can be earned | ✓ works (Life) | `every memory book moment can be earned ...` with nothing listed as waiting. In Sandbox, the moments that belong to Life-only systems can't come, by design (see C1 below). |
+| C2 | Style screen sweep | ✓ works | `no code flash on the Style screen with lazy decoding`, `the Style sweep (Dec 9)`, `outfit paint stays in pictures`, `free try-on in Life` (Keep all, Put back), `sharp at zoom (spec 015 part F)`. |
+| C3 | iPhone memory and load | ? needs Keegan | Nothing broke, but memory grew a lot since Dec 8, and two caches sit at their limits. Numbers and the question below. |
+| — | The NYE midnight card | ? needs Keegan | At midnight the "NEW IN YOUR CATALOG" card pops over the fireworks. Question below. |
+
+### Part B: playing one Life save by clock
+
+Dec 24 7 PM → Dec 25 9:30 AM → Dec 26 → Dec 31 11:58 PM → Jan 1 → Jan 8 → Jan 22, from the Home Screen icon. On the build with #573: **no page errors, and nothing broke where the jobs meet.**
+- **Christmas Eve:** no Home Screen card (opened from the icon), the title on LIFE, stockings and cookies up. She let in the placeholder friend and the placeholder family.
+- **Christmas morning:** the toasts took turns (MERRY CHRISTMAS, 6.5 s). It opened on the tree's floor with the note gift and 3 gifts in view. The first knock opened its visit with no error, the note gift's menu said OPEN, and a call with Mom finished with its moment.
+- **Dec 26:** the unopened note gift is still under the tree.
+- **New Year's Eve, 11:58 PM:** the party card came and the friend came in. Streamers were up. At midnight came the HAPPY NEW YEAR toast, fireworks and the moment, with the party still going. A cat knocked a small succulent off during the party.
+- **Jan 1, reopened after closing mid-party:** the succulent was back on its table, nobody was stuck at the party, and the streamers were up until 6:30 AM, then gone.
+- **A gig:** both cats in the gig room for 10 minutes, bored, with a mug on the lent counter. Nothing of the gig's was knocked.
+- **Closed mid-chore, mid-hunt and mid-call:** each time it reopened on the home with no menu or hunt stuck, coins the same, and the chore still ready.
+- **Jan 8 and Jan 22, the memory book:** first snow, Ralph turning up while Keegan cooks, a visitor, Christmas morning, a call with Mom and New Year's Eve, each dated on its day. Not earned in this run: Ralph and the vacuum (no vacuuming chore was played), the full house (it needs 4 guests and she had let in one friend and one family), the note under the tree (the run left the gift unopened on purpose, to test that it waits), and a friend's finished story (which takes days of visits). Each has its own check in the full run.
+
+### C1: every memory book moment
+
+- **Life:** every moment can be earned (check `6ao`, nothing waiting).
+- **Sandbox:** it's one book (spec 007), and Sandbox moments count. These can't come in Sandbox, because the systems behind them only run in Life:
+  - holiday dressing;
+  - visitors and friends' stories;
+  - Keegan's day and the together moments;
+  - needs.
+  They're earned in Life and show in the same book. I found this by reading the code, not by playing every moment in Sandbox.
+
+### C3: iPhone memory and load
+
+The Christmas-week save, iPhone 15 Pro Max size, pictures decoding lazily:
+
+| When | Pictures decoded | Their memory | Caches (peak) |
+|------|------------------|--------------|---------------|
+| Title (shown after 678 ms) | 466 | 7 MB | 1 MB |
+| Home open | 640 | 7 MB | 4 MB |
+| After 10 min of play | 990 | 12 MB | 7 MB |
+| + Style, every tab | 1,138 | 21 MB | 26 MB |
+| + cooking, every chore, the book, a party | 1,208 | 21 MB | 27 MB |
+
+The JS heap stayed at 10 to 17 MB, and there were no errors.
+
+**Next to Dec 8:**
+- **Start:**
+  - Dec 8: 14 of 3,828 pictures in 307 ms.
+  - Now: 466 of 8,702 in about 50 ms. The cats' pictures are decoded at boot on purpose, so they never flash in code.
+- **The art-check walk, every screen, including the 2× and 3× zoom stops:**
+  - Dec 8: 252 pictures decoded and caches at about 1.6 Mpx (6 MB).
+  - Now: 1,722 decoded and caches at a peak of 34.3 Mpx (about 131 MB).
+  - **That's far more than a quarter more.** Most of it is new since Dec 8: the zoom pictures, smooth edges (Dec 11), chores, the cats and pose pictures.
+- **At their limits:**
+  - `art.prep` hit its 4 Mpx limit and let go of 319.
+  - `smooth` hit its 16 Mpx limit and let go of 135.
+  - Neither grows past its limit (old ones are dropped and redrawn when needed), so memory stays capped. A dropped picture costs a little time when it's drawn again.
+  - All the other caches are under half their limits.
+- **Normal play stays far lower:** 21 MB of pictures plus 27 MB of caches.
+- The Designer will redo this on the built version.
+
+### D
+
+- **The full check:** each step's last line, from the run on Dev:
+  ```
+  Shared copies match their sources: shelf.js (Shared Shelf 1796271524-fad8), dialog.js (Asset Library core page 1795278788-111e)
+  ok   sound files: 0 of 32 real, the rest made in code, all listed in sources.md
+  Built dist/index.html from 74 parts (6883.0 KB; PixelLab art 912 entries, 4208.0 KB packed from 3007.7 KB of PNGs, 61.1% of the file)
+  all checks passed (art: code)
+  all checks passed
+  all art checks passed
+  ```
+  `npm run check` itself exits at once with code 216 in the cloud, so I ran its steps with node.
+- **`node tools/check.js --private`:** not run. `private.js` isn't in the repo and never will be. Keegan runs it once `private.js` is in.
+
+### Left
+
+- The two questions below.
+- The stray branch `p16-soon` I pushed by mistake. The proxy won't let me delete it. Keegan can delete it on GitHub.
+
+### Questions for Keegan
+
+1. **The NYE midnight card:** at midnight, the "NEW IN YOUR CATALOG" card for the garland can pop over the fireworks.
+   - A (Recommended): hold the card until the fireworks end, because midnight is the moment to watch, and the card still comes.
+   - B: leave it as it is.
+   - Something else.
+2. **Memory:**
+   - A (Recommended): leave it as it is, and check on her phone on Dec 20 to 22, because the caches are capped, normal play stays under about 50 MB, and nothing failed.
+   - B: lower the limits now. It saves memory, but pictures get redrawn more often.
+   - Something else.
+
 ## Dec 12, 2026: Check it all, fix 1: letting a friend in counts as meeting them (Dev prompt Dec 11, check-it-all, Part B)
 
 - **What broke:** in the check-it-all play-through (one Life save by clock, Dec 24 to Jan 22, from the Home Screen icon), she let the placeholder friend and family in on Christmas Eve, and on New Year's Eve at 11:58 PM no party card came and nobody arrived. The cause is older than the Dec 11 prompts: since Dec 7, in `visitors.js` (`SS.letIn`), the heart a visit gives and the save after it sat inside a comment at the end of the line before, so they never ran. A friend she let in got no heart, so she had never "met" them: they weren't party guests (party guests prompt, Job 1), their hearts didn't grow (spec 008, Friendship), and the visit wasn't saved until something else saved. Story friends hid it, since a story step counts as met, and the party check set a heart by hand.
