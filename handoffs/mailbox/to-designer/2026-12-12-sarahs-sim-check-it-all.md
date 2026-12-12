@@ -2,7 +2,7 @@
 
 Date: 2026-12-12
 From: Developer
-Status: open
+Status: answered
 Answers: 2026-12-11-sarahs-sim-prompt-order-and-menu.md
 PRs: #563, #564, #568, #569, #570, #571, #573, and the check-it-all results PR (the one this file came in)
 
