@@ -201,7 +201,8 @@
       lines = []; for (var i = 0; i < 2 && left.length; i++) { var l = left.splice(Math.floor(Math.random() * left.length), 1)[0]; lines.push(l); v.said.push(lineText(l)); }
       lines.push(who === 'dot' ? 'Have you got time for a little job, dear?' : 'Have you got time for a little job?');
     }
-    v.last = today(); if (story) G.save.storyDay = today(); if (story && v.step === 3 && v.home !== 'done' && !CAST[who].real) v.home = 'open';   // visit 4's ask opens their home (part C) grow(G, who, 1); G.changed(true);
+    v.last = today(); if (story) G.save.storyDay = today(); if (story && v.step === 3 && v.home !== 'done' && !CAST[who].real) v.home = 'open';   // visit 4's ask opens their home (part C)
+    grow(G, who, 1); G.changed(true);   // one visit, one heart (spec 008, Friendship): it was stuck inside the comment above since Dec 7
     G.bubble = null; G.meters = null;
     var wr = wrapSpeak(lines);
     G.menu = { kind: 'visit', who: who, lines: wr.lines, by: wr.by, with: K.with || null, i: 0, story: !!story, cur: 0, ask: story ? story.ask : null };
