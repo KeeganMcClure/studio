@@ -391,7 +391,7 @@
   };
 
   // ---------- the Start menu (start-menu-v1) ----------
-  var ROWS = [['BACK TO HOME', 'home'], ['PEOPLE', 'people', 1], ['HOMES', 'homes', 1], ['FAVORITES', 'fav', 1], ['CAMERA', 'camera'], ['MEMORY BOOK', 'book', 1], ['GUIDE', 'guide', 1], ['SETTINGS', 'settings', 1], ['MAKE A BACKUP', 'backup'], ['TITLE', 'title']];
+  var ROWS = [['BACK TO HOME', 'home'], ['PEOPLE', 'people', 1], ['HOMES', 'homes', 1], ['FAVORITES', 'fav', 1], ['CAMERA', 'camera'], ['MEMORY BOOK', 'book', 1], ['COMING SOON', 'soon', 1], ['GUIDE', 'guide', 1], ['SETTINGS', 'settings', 1], ['MAKE A BACKUP', 'backup'], ['TITLE', 'title']];
   // Sandbox adds Throw a party, before Make a backup (spec 009, part C)
   SS.menuRows = function (G) { if (!G || G.mode !== 'sandbox') return ROWS; var r = ROWS.slice(); r.splice(7, 0, ['THROW A PARTY', 'party'], ['CHORES', 'chores', 1]); return r; };   // and Chores, for fun (spec 005, part D)
   Object.defineProperty(SS, 'MENU_ROWS', { get: function () { return SS.menuRows(SS.G); } });
@@ -416,6 +416,7 @@
     if (m.kind === 'reward') return SS.drawRewardCard(G, W, H);   // New in your catalog (rewards.js)   // a chore (chores.js)
     if (m.kind === 'chores') return SS.drawChoreList(G, W, H);
     if (m.kind === 'guide') return SS.drawGuide(G, W, H);   // the Guide (guide.js)
+    if (m.kind === 'soon') return SS.drawSoon(G, W, H);   // the Coming soon board (spec 016; soon.js)
     if (m.kind === 'settings') return drawSettings(G, W, H, m);   // Settings (spec 013, part F)
     R(0, 0, W, H, 'rgba(34,18,28,.62)');   // the home dims and holds still behind the menu
     hit(G, 0, 0, W, H, function () { G.closeMenu(); });
@@ -430,6 +431,7 @@
         txt(r[0], x + 28, ry + (rh - 9) / 2 + 1, on ? '#fff' : P.ink, 7);
         if (r[2]) SS.chev(x + w - 14, ry + (rh - 9) / 2 + 1, on ? '#fff' : P.soft);
         if (r[1] === 'book' && SS.bookHasNew()) SS.newDot(x + w - 24, ry + (rh - 5) / 2);
+        if (r[1] === 'soon' && SS.soonHasNew && SS.soonHasNew()) SS.newDot(x + w - 24, ry + (rh - 5) / 2);   // a card she hasn't seen (spec 016 part A2)
         hit(G, x + 5, ry, w - 10, rh - 1, function () { m.cur = i; G.menuPick(i); });
       });
       var fy = y + 23 + ROWS.length * rh + 3, ago = Math.round((Date.now() - (SS.lastSaved || Date.now())) / 60000);

@@ -28142,5 +28142,277 @@
     },
     "approved": "2026-12-06",
     "note": "Fold laundry chore basket (minigames/README.md, Chores), delivered as laundry-basket and renamed Dec 11 (the furniture's in-room laundry-basket has that name). Anchor = bottom centre. The chores switch to pictures whole (chores.js, SS.choreArtMissing)."
+  },
+  "mailbox-flag-up": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        7,
+        19
+      ]
+    },
+    "parts": {},
+    "approved": "2026-12-11",
+    "soon": true,
+    "note": "Coming soon card picture only (spec 016 part C; Dev prompt Dec 11, coming soon). Not a catalog piece: its feature's spec decides where it goes."
+  },
+  "mailbox-flag-down": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        7,
+        19
+      ]
+    },
+    "parts": {},
+    "approved": "2026-12-11",
+    "soon": true,
+    "note": "Coming soon card picture only (spec 016 part C; Dev prompt Dec 11, coming soon). Not a catalog piece: its feature's spec decides where it goes."
+  },
+  "envelope-heart": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        7,
+        10
+      ]
+    },
+    "parts": {},
+    "approved": "2026-12-11",
+    "soon": true,
+    "note": "Coming soon card picture only (spec 016 part C; Dev prompt Dec 11, coming soon). Not a catalog piece: its feature's spec decides where it goes."
+  },
+  "postcard": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        7,
+        8
+      ]
+    },
+    "parts": {},
+    "approved": "2026-12-11",
+    "soon": true,
+    "note": "Coming soon card picture only (spec 016 part C; Dev prompt Dec 11, coming soon). Not a catalog piece: its feature's spec decides where it goes."
+  },
+  "package-ribbon": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        6,
+        13
+      ]
+    },
+    "parts": {},
+    "approved": "2026-12-11",
+    "soon": true,
+    "note": "Coming soon card picture only (spec 016 part C; Dev prompt Dec 11, coming soon). Not a catalog piece: its feature's spec decides where it goes."
+  },
+  "recipe-book-open": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        9,
+        10
+      ]
+    },
+    "parts": {},
+    "approved": "2026-12-11",
+    "soon": true,
+    "note": "Coming soon card picture only (spec 016 part C; Dev prompt Dec 11, coming soon). Not a catalog piece: its feature's spec decides where it goes."
+  },
+  "seed-packet": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        5,
+        11
+      ]
+    },
+    "parts": {},
+    "approved": "2026-12-11",
+    "soon": true,
+    "note": "Coming soon card picture only (spec 016 part C; Dev prompt Dec 11, coming soon). Not a catalog piece: its feature's spec decides where it goes."
+  },
+  "harvest-basket": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        8,
+        14
+      ]
+    },
+    "parts": {},
+    "approved": "2026-12-11",
+    "soon": true,
+    "note": "Coming soon card picture only (spec 016 part C; Dev prompt Dec 11, coming soon). Not a catalog piece: its feature's spec decides where it goes."
+  },
+  "cat-feather-wand": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        9,
+        17
+      ]
+    },
+    "parts": {},
+    "approved": "2026-12-11",
+    "soon": true,
+    "note": "Coming soon card picture only (spec 016 part C; Dev prompt Dec 11, coming soon). Not a catalog piece: its feature's spec decides where it goes."
+  },
+  "cat-tunnel": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        7,
+        15
+      ]
+    },
+    "parts": {},
+    "approved": "2026-12-11",
+    "soon": true,
+    "note": "Coming soon card picture only (spec 016 part C; Dev prompt Dec 11, coming soon). Not a catalog piece: its feature's spec decides where it goes."
+  },
+  "paint-palette": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        7,
+        13
+      ]
+    },
+    "parts": {},
+    "approved": "2026-12-11",
+    "soon": true,
+    "note": "Coming soon card picture only (spec 016 part C; Dev prompt Dec 11, coming soon). Not a catalog piece: its feature's spec decides where it goes."
+  },
+  "yarn-basket": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        7,
+        14
+      ]
+    },
+    "parts": {},
+    "approved": "2026-12-11",
+    "soon": true,
+    "note": "Coming soon card picture only (spec 016 part C; Dev prompt Dec 11, coming soon). Not a catalog piece: its feature's spec decides where it goes."
+  },
+  "moving-box": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        6,
+        13
+      ]
+    },
+    "parts": {},
+    "approved": "2026-12-11",
+    "soon": true,
+    "note": "Coming soon card picture only (spec 016 part C; Dev prompt Dec 11, coming soon). Not a catalog piece: its feature's spec decides where it goes."
+  },
+  "house-key": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        7,
+        11
+      ]
+    },
+    "parts": {},
+    "approved": "2026-12-11",
+    "soon": true,
+    "note": "Coming soon card picture only (spec 016 part C; Dev prompt Dec 11, coming soon). Not a catalog piece: its feature's spec decides where it goes."
+  },
+  "cafe-chalkboard": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        7,
+        17
+      ]
+    },
+    "parts": {},
+    "approved": "2026-12-11",
+    "soon": true,
+    "note": "Coming soon card picture only (spec 016 part C; Dev prompt Dec 11, coming soon). Not a catalog piece: its feature's spec decides where it goes."
+  },
+  "umbrella-open": {
+    "kind": "prop",
+    "views": [
+      "one"
+    ],
+    "anchor": {
+      "one": [
+        9,
+        16
+      ]
+    },
+    "parts": {},
+    "approved": "2026-12-11",
+    "soon": true,
+    "note": "Coming soon card picture only (spec 016 part C; Dev prompt Dec 11, coming soon). Not a catalog piece: its feature's spec decides where it goes."
+  },
+  "biscuit-stand": {
+    "kind": "prop",
+    "views": [
+      "side"
+    ],
+    "anchor": {
+      "side": [
+        14,
+        24
+      ]
+    },
+    "parts": {},
+    "approved": "2026-12-11",
+    "soon": true,
+    "note": "Biscuit, the neighbors card's SNEAK PEEK on the Coming soon board (spec 016 part C). Faces right. Becomes his January base: not wired to the code dog yet."
   }
 }

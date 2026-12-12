@@ -64,7 +64,7 @@
     'garden-bench', 'rose-arbor', 'retro-fridge', 'dog-bed', 'cat-tree-big',
     'felt-ornaments', 'paper-star-lantern', 'snowflake-garland', 'pinecone-wreath'
   ]);
-  (function () { var L = (window.SS_ART && window.SS_ART.list) || {}; Object.keys(L).forEach(function (id) { if ((L[id].kind === 'prop' && /^prop-/.test(id)) || L[id].kind === 'minigame') SS.ART_ON.push(id); }); })();
+  (function () { var L = (window.SS_ART && window.SS_ART.list) || {}; Object.keys(L).forEach(function (id) { if ((L[id].kind === 'prop' && /^prop-/.test(id)) || L[id].kind === 'minigame' || L[id].soon) SS.ART_ON.push(id); }); })();   // soon: the Coming soon card pictures (spec 016 part C), drawn only on the board
   // Job 5 (Dec 8): pictures that were drawn but stuck on a name. The step tops of all four stair kinds (stair-treads), and every
   // garden plant's stage pictures (the art list maps each stage to a shared picture; see stageMap). A packet card, a thirsty
   // droop and a plant resting under snow stay code
