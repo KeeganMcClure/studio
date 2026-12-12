@@ -5933,6 +5933,27 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     await s.ctx.close();
   }
 
+  // ---------- 6bn. check it all (Dec 12): letting a friend in counts as meeting them ----------
+  // Found by the check-it-all walk (Part B): a friend let in at the door got no heart, so she had never "met" them and they
+  // weren't asked to the New Year's Eve party. One visit is one heart (spec 008, Friendship), kept through a reload, and the
+  // friend is then a party guest (party-guests prompt, Job 1)
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-12-24&clock=19:00' });
+    const bad = await page.evaluate(async () => {
+      const G = SSG, out = [], wait = ms => new Promise(r => setTimeout(r, ms));
+      G.confirm = null; G.openMode('life'); G.menu = null; G.knock = null; G.save.visit = {};
+      SS.forceKnock(G, 'rp-friend'); SS.letIn(G); await wait(200); G.menu = null;
+      const v = (G.save.visit || {})['rp-friend'];
+      if (!v || !(v.pts > 0)) out.push('letting the friend in gives no heart (pts ' + (v && v.pts) + ')');
+      if (!SS.partyGuests(G).some(g => g.key === 'rp-friend')) out.push('the friend let in is not a party guest');
+      return out;
+    });
+    await reload(page);
+    const kept = await page.evaluate(() => { SSG.confirm = null; SSG.openMode('life'); const v = (SSG.save.visit || {})['rp-friend']; return v ? v.pts : null; });
+    if (!(kept > 0)) bad.push('the visit\'s heart is not kept through a reload (' + kept + ')');
+    report('check it all: letting a friend in is one heart, kept, and makes them a party guest', bad.concat(errors)); await ctx.close();
+  }
+
   // ---------- 7. test saves ----------
   {
     const dir = path.join(__dirname, '..', 'test-saves'), bad = [];
