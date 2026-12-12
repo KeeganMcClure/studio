@@ -9,8 +9,14 @@
 // PixelLab art (spec 012, part B): every approved entry in assets/pixellab/art.json is packed into the page, each picture and
 // its part map as a data URL, in one script ahead of the game's parts: window.SS_ART = { list, png }. Unlisted or unapproved
 // files are left out. The build prints the art's size beside the bundle's.
-// Usage: node tools/build.js
+// Each build is stamped with a build id, its date and time (window.SS_BUILD): on open, a save from another build is copied
+// first (save.js, SS.copyBeforeUpdate; January safety, Job 5).
+// The private build (January safety, Job 4): `node tools/build.js --private` stops with an error when src/private.js is
+// missing, never quietly building the private copy from the placeholder. dist-private/index.html starts with a comment
+// holding a short fingerprint of private.js (a hash of the file, not its contents), printed at the end of the build too.
+// Usage: node tools/build.js [--private]
 const fs = require('fs');
+const crypto = require('crypto');
 const path = require('path');
 const root = path.join(__dirname, '..');
 const ART = path.join(root, '..', 'assets', 'pixellab');
@@ -60,7 +66,7 @@ function bundle(privateFile, art, snd) {
   let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const parts = [];
   const pack = JSON.stringify({ list: art.list, png: art.png });
-  html = html.replace('<script src=', `<script>/* PixelLab art (spec 012) */\nwindow.SS_ART = ${pack};\n</script>\n<script>/* sound files (spec 013) */\nwindow.SS_SOUND = ${JSON.stringify({ list: snd.list, files: snd.files })};\n</script>\n<script src=`);
+  html = html.replace('<script src=', `<script>/* the build id (January safety, Job 5) */\nwindow.SS_BUILD = ${JSON.stringify(BUILD_ID)};\n</script>\n<script>/* PixelLab art (spec 012) */\nwindow.SS_ART = ${pack};\n</script>\n<script>/* sound files (spec 013) */\nwindow.SS_SOUND = ${JSON.stringify({ list: snd.list, files: snd.files })};\n</script>\n<script src=`);
   html = html.replace(/<script src="([^"]+)"><\/script>/g, (_, src) => {
     const file = src === 'private.example.js' ? privateFile : path.join(root, src);
     if (!fs.existsSync(file)) throw new Error('Missing part: ' + src);
@@ -77,10 +83,13 @@ function bundle(privateFile, art, snd) {
   return { html, parts };
 }
 
+// the build id: the date and time of this build, like 20261211-2359 (UTC)
+const BUILD_ID = new Date().toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 13);
 const art = artPack();
 const snd = soundPack();
-function write(dir, privateFile) {
-  const { html, parts } = bundle(privateFile, art, snd);
+function write(dir, privateFile, stamp) {
+  let { html, parts } = bundle(privateFile, art, snd);
+  if (stamp) html = html.replace(/^(<!DOCTYPE html>\n?)?/i, m => m + `<!-- private.js fingerprint ${stamp} -->\n`);   // after the doctype, so the page stays in standards mode
   copySound(dir, snd);
   fs.mkdirSync(path.join(root, dir), { recursive: true });
   fs.writeFileSync(path.join(root, dir, 'index.html'), html);
@@ -91,6 +100,19 @@ function write(dir, privateFile) {
   if (html.length > 10 * 1024 * 1024) console.log('NOTE: the game file is over 10 MB: tell Keegan (spec 012, part B)');
 }
 
-write('dist', path.join(root, 'private.example.js'));
 const real = path.join(root, 'private.js');
-if (fs.existsSync(real)) write('dist-private', real);
+if (process.argv.includes('--private') && !fs.existsSync(real)) {   // before anything is written
+  console.error('No private.js: copy it in from Keegan\'s safe copy first.');
+  process.exit(1);
+}
+write('dist', path.join(root, 'private.example.js'));
+if (fs.existsSync(real)) {
+  const print = crypto.createHash('sha256').update(fs.readFileSync(real)).digest('hex').slice(0, 12);
+  write('dist-private', real, print);
+  console.log('Private build: private.js fingerprint ' + print);
+  // the Coming soon hearts receiver (spec 016 part D4): in the private build only, never in the public dist/
+  fs.copyFileSync(path.join(__dirname, 'hearts-worker.js'), path.join(root, 'dist-private', '_worker.js'));
+  fs.writeFileSync(path.join(root, 'dist-private', '_headers'), '/*\n  X-Robots-Tag: noindex, nofollow\n');   // hidden from search (bible, Delivery)
+}
+fs.rmSync(path.join(root, 'dist', '_worker.js'), { force: true });
+console.log('Build id ' + BUILD_ID);

@@ -57,7 +57,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
   const browser = await chromium.launch();
   // first-time tips (spec 011, part D) stay out of every check but the Guide's own, which asks for them with { tips: true }
   const newContext = browser.newContext.bind(browser);
-  browser.newContext = async (o = {}) => { const tips = o.tips, lazy = o.lazy; delete o.tips; delete o.lazy; const ctx = await newContext(o); if (SHARP !== undefined) await ctx.addInitScript(on => { window.SS_SHARP = on; }, SHARP); if (!tips) await ctx.addInitScript(() => { window.SS_CHECK_NOTIPS = true; }); await ctx.addInitScript(lz => { if (!lz) window.SS_ART_EAGER = true; window.SS_ALL_COME = true; }, !!lazy); return ctx; };   // lazy: pictures decode as the game draws them, the way the phone loads them (no SS_ART_EAGER; Dec 10/11 Dev prompts)   // SS_ALL_COME: the neighbors and real people in code still visit, so their stories keep being played (spec 008 part D, Neighbors wait for their pictures; block 6ap turns it off)   // every picture decoded before the checks look (the game itself decodes them as they're first drawn: art-check's memory walk)
+  browser.newContext = async (o = {}) => { const tips = o.tips, lazy = o.lazy, homeCard = o.homeCard; delete o.tips; delete o.lazy; delete o.homeCard; const ctx = await newContext(o); if (!homeCard) await ctx.addInitScript(() => { window.SS_CHECK_NOHOME = true; });   /* the Home Screen card only in its own check (January safety, Job 1) */ if (SHARP !== undefined) await ctx.addInitScript(on => { window.SS_SHARP = on; }, SHARP); if (!tips) await ctx.addInitScript(() => { window.SS_CHECK_NOTIPS = true; }); await ctx.addInitScript(lz => { if (!lz) window.SS_ART_EAGER = true; window.SS_ALL_COME = true; }, !!lazy); return ctx; };   // lazy: pictures decode as the game draws them, the way the phone loads them (no SS_ART_EAGER; Dec 10/11 Dev prompts)   // SS_ALL_COME: the neighbors and real people in code still visit, so their stories keep being played (spec 008 part D, Neighbors wait for their pictures; block 6ap turns it off)   // every picture decoded before the checks look (the game itself decodes them as they're first drawn: art-check's memory walk)
   // a reload waits for the game to be ready, as fresh() does, instead of a fixed pause
   async function reload(page) {
     await page.reload();
@@ -3747,7 +3747,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     // the Start menu: GUIDE right after MEMORY BOOK, and the menu fits with Sandbox's extra rows
     await page.evaluate(() => { SSG.toastT = null; SSG.openMenu(); }); await frame();
     const rows = await page.evaluate(() => SS.MENU_ROWS.map(r => r[1]));
-    if (rows.indexOf('guide') !== rows.indexOf('book') + 1) bad.push('GUIDE is not right after MEMORY BOOK: ' + rows.join(','));
+    if (rows.indexOf('soon') !== rows.indexOf('book') + 1 || rows.indexOf('guide') !== rows.indexOf('soon') + 1) bad.push('the menu does not read MEMORY BOOK, COMING SOON, GUIDE (Keegan, Dec 11): ' + rows.join(','));
     if (rows.indexOf('party') < 0 || rows.indexOf('chores') < 0) bad.push('the Sandbox menu lost its party or chores row');
     if (await inScreen()) bad.push('the Start menu does not fit');
     const gi = rows.indexOf('guide');
@@ -4192,17 +4192,18 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
   }
 
   // ---------- 6an. no Coming soon (bug round Job 3, Dec 8) ----------
+  // since spec 016 (Dec 12): the COMING SOON board (soon.js) and its Start menu row are the one allowed place; COMES NEXT stays out everywhere
   // nothing can say COMING SOON or COMES NEXT: no string in the game's code says it, and in both modes no screen, tray tab,
   // catalog tab, Start menu row, build tool or action bubble draws it or toasts it. The tray's STYLE tab opens Style for Sarah,
   // in the house and in the yard (where closing Style leaves her in the yard)
   {
     const bad = [], SAY = /COMING SOON|COMES NEXT/i;
-    fs.readdirSync(path.join(__dirname, '..')).filter(f => /\.js$/.test(f)).forEach(f => {
+    fs.readdirSync(path.join(__dirname, '..')).filter(f => /\.js$/.test(f) && f !== 'soon.js').forEach(f => {
       const src = fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
-      (src.match(/'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`/g) || []).forEach(q => { if (SAY.test(q)) bad.push(f + ' has the words ' + q.slice(0, 60)); });
+      (src.match(/'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`/g) || []).forEach(q => { if (SAY.test(q) && !(f === 'ui.js' && q === "'COMING SOON'")) bad.push(f + ' has the words ' + q.slice(0, 60)); });
     });
     const s = await fresh(); const { page, errors } = s;
-    await page.evaluate(() => { window.__said = []; const ft = CanvasRenderingContext2D.prototype.fillText; CanvasRenderingContext2D.prototype.fillText = function (t) { if (/SOON|COMES NEXT/i.test(String(t))) window.__said.push(String(t)); return ft.apply(this, arguments); }; });
+    await page.evaluate(() => { window.__said = []; const ft = CanvasRenderingContext2D.prototype.fillText; CanvasRenderingContext2D.prototype.fillText = function (t) { const m = window.SSG && SSG.menu; if (/COMES NEXT/i.test(String(t)) || (/SOON/i.test(String(t)) && !(m && (m.kind === 'soon' || m.kind === 'start')))) window.__said.push(String(t)); return ft.apply(this, arguments); }; });
     const frame = () => page.waitForTimeout(70);
     for (const mode of ['life', 'sandbox']) {
       await page.evaluate((m) => { const G = SSG; G.openMode(m); SS.stopSarahIdle && SS.stopSarahIdle(G); G.pop = null; const t0 = G.toast; if (!t0.__hooked) { G.toast = function (a, b, c) { const t = String(a) + ' ' + String(c || ''); if (/COMING SOON|COMES NEXT/i.test(t)) window.__said.push(t); return t0.apply(this, arguments); }; G.toast.__hooked = true; } }, mode);
@@ -5607,6 +5608,122 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('chore pay (Dec 11 prompt, Job 2): Done at once pays 0, says SAVED FOR LATER and keeps the sparkle; a third done is 1 sparkle; done properly the same day pays 40', r.concat(errors)); await ctx.close();
   }
 
+  // ---------- 6bi. January safety (Dec 11 Dev prompt, january-safety): the Home Screen card, lost pieces, the private build, the copy before an update ----------
+  {
+    const bad = [], IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1';
+    // Job 1: in iPhone Safari a fresh start shows the card before the ribbon; PLAY HERE ANYWAY (by tap) goes to the gift; a
+    // reload in the same visit doesn't ask again; from the Home Screen icon there's no card; with a save here, once a day,
+    // KEEP PLAYING HERE; never on other phones
+    const said = page => page.evaluate(() => { const out = []; const ft = SSG.c.fillText; SSG.c.fillText = function (t) { out.push(String(t)); return ft.apply(this, arguments); }; return new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(() => { SSG.c.fillText = ft; ok(out); }))); });
+    const tapBtn = async page => { const h = await page.evaluate(() => { const h = SSG.hits[SSG.hits.length - 1]; return { x: h.x + h.w / 2, y: h.y + h.h / 2 }; }); await tapAt(page, h.x, h.y); await page.waitForTimeout(150); };
+    for (const standalone of [false, true]) {
+      const ctx = await browser.newContext({ viewport: { width: 430, height: 932 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true, userAgent: IPHONE, homeCard: true });
+      await ctx.addInitScript(sa => { Object.defineProperty(navigator, 'standalone', { get: () => sa, configurable: true }); }, standalone);
+      const s = await fresh({ ctx }); const { page, errors } = s;
+      const scr = await page.evaluate(() => SSG.screen);
+      if (standalone) { if (scr !== 'gift') bad.push('Job 1: from the Home Screen icon the first open is ' + scr + ', not the gift'); }
+      else {
+        if (scr !== 'homeask') bad.push('Job 1: a fresh start in iPhone Safari opens on ' + scr + ', not the Home Screen card');
+        const t = await said(page);
+        ['ADD ME TO YOUR HOME SCREEN', 'PLAY HERE ANYWAY', '2. Tap Add to Home Screen'].forEach(w => { if (t.indexOf(w) < 0) bad.push('Job 1: the card does not say ' + w); });
+        await page.screenshot({ path: path.join(DIST, 'screen-home-ask-430x932.png') });
+        await tapBtn(page);
+        if (await page.evaluate(() => SSG.screen) !== 'gift') bad.push('Job 1: PLAY HERE ANYWAY does not go on to the gift');
+        await reload(page);
+        if (await page.evaluate(() => SSG.screen) !== 'gift') bad.push('Job 1: the card asks again in the same visit');
+        // played here before: once a day, KEEP PLAYING HERE, to the title
+        await page.evaluate(() => { localStorage.setItem(SS.PRE + 'gift', '1'); SSG.openMode('life'); SSG.changed(true); });
+        await reload(page);
+        if (await page.evaluate(() => SSG.screen + ' ' + SSG.homeAsk) !== 'homeask again') bad.push('Job 1: with a save here the card does not show');
+        const t2 = await said(page);
+        if (t2.indexOf('KEEP PLAYING HERE') < 0 || !/kept apart/.test(t2.join(' '))) bad.push('Job 1: the second card does not say KEEP PLAYING HERE and that the two games are kept apart: ' + t2.join(' / '));
+        await tapBtn(page);
+        if (await page.evaluate(() => SSG.screen) !== 'title') bad.push('Job 1: KEEP PLAYING HERE does not go to the title');
+        await reload(page);
+        if (await page.evaluate(() => SSG.screen) === 'homeask') bad.push('Job 1: the card shows twice in a day');
+      }
+      errors.forEach(e => bad.push('Job 1: ' + e)); await ctx.close();
+    }
+    { const ctx = await browser.newContext({ viewport: { width: 375, height: 667 }, hasTouch: true, homeCard: true }); const s = await fresh({ ctx });
+      if (await s.page.evaluate(() => SSG.screen) !== 'gift') bad.push('Job 1: the card shows on a phone that is not an iPhone'); await ctx.close(); }
+    // Job 2: a placed piece the build doesn't know (and one stacked on it) go to storage, never away; it comes back once known
+    {
+      const s = await fresh({ init: () => localStorage.setItem('ss.gift', '1') }); const { page, errors } = s;
+      const r = await page.evaluate(() => {
+        const G = SSG, out = [], toasts = [], t0 = G.toast; G.toast = function (t) { toasts.push(t); return t0.apply(this, arguments); };
+        G.openMode('life'); G.changed(true);
+        const S = JSON.parse(localStorage.getItem(SS.PRE + 'life')), host = S.pieces.find(p => !p.host && !p.wall && SS.DEF[p.id].kind === 'floor'), small = SS.CATALOG.find(d => d.kind === 'small' && !d.craft);
+        S.pieces.push({ uid: 9001, id: 'made-up-id', f: 0, x: host.x, y: host.y, r: 0, sw: 1, colors: { a: '#123456' }, props: true });
+        S.pieces.push({ uid: 9002, id: small.id, host: 9001, spot: 0, sw: 0 });
+        localStorage.setItem(SS.PRE + 'life', JSON.stringify(S));
+        G.openMode('life');
+        if (G.W.pieces.some(p => p.id === 'made-up-id' || p.uid === 9002)) out.push('Job 2: the unknown piece or the one on it is still placed');
+        G.changed(true);
+        const st = JSON.parse(localStorage.getItem(SS.PRE + 'life')).stored, lost = st.find(q => q.id === 'made-up-id');
+        if (!lost || lost.lost !== true || lost.sw !== 1 || !lost.colors || lost.colors.a !== '#123456') out.push('Job 2: after a save made-up-id is not in storage as it was with lost: true: ' + JSON.stringify(lost));
+        if (!st.some(q => q.id === small.id && !q.lost)) out.push('Job 2: the piece stacked on it is not in storage');
+        if (SS.qolList(G, 'stored', x => x).some(it => it.id === 'made-up-id')) out.push('Job 2: Storage lists the unknown piece');
+        G.openMode('life'); G.changed(true);
+        if (JSON.parse(localStorage.getItem(SS.PRE + 'life')).stored.filter(q => q.id === 'made-up-id').length !== 1) out.push('Job 2: the lost piece is not kept exactly once over another open');
+        SS.DEF['made-up-id'] = Object.assign({}, SS.DEF[host.id], { id: 'made-up-id' });   // test only: a later build knows it
+        G.openMode('life');
+        if (toasts.indexOf('FOUND IN STORAGE') < 0) out.push('Job 2: no FOUND IN STORAGE toast');
+        if (!SS.qolList(G, 'stored', x => x).some(it => it.id === 'made-up-id')) out.push('Job 2: once known, Storage does not list it');
+        if (G.save.stored.some(q => q.lost)) out.push('Job 2: once known, it is still flagged lost');
+        delete SS.DEF['made-up-id']; G.toast = t0;
+        return out;
+      });
+      r.forEach(x => bad.push(x)); errors.forEach(e => bad.push('Job 2: ' + e)); await s.ctx.close();
+    }
+    // Job 4: the private build stops without private.js (before writing anything), and its page carries the fingerprint
+    {
+      const real = path.join(__dirname, '..', 'private.js');
+      if (!fs.existsSync(real)) {
+        const t0 = fs.statSync(path.join(__dirname, '..', 'dist', 'index.html')).mtimeMs;
+        const b = require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'build.js'), '--private'], { encoding: 'utf8' });
+        if (b.status === 0 || !/No private\.js: copy it in from Keegan's safe copy first\./.test(b.stderr)) bad.push('Job 4: the private build without private.js does not stop with the error: ' + b.status + ' ' + b.stderr);
+        if (fs.statSync(path.join(__dirname, '..', 'dist', 'index.html')).mtimeMs !== t0) bad.push('Job 4: the failed private build wrote dist');
+      }
+      if (PRIVATE) {
+        const want = require('crypto').createHash('sha256').update(fs.readFileSync(real)).digest('hex').slice(0, 12);
+        if (fs.readFileSync(path.join(DIST, 'index.html'), 'utf8').slice(0, 300).indexOf('private.js fingerprint ' + want) < 0) bad.push('Job 4: dist-private does not start with the fingerprint of this private.js');
+      }
+      if (!/window\.SS_BUILD = "\d{8}-\d{4}"/.test(fs.readFileSync(path.join(DIST, 'index.html'), 'utf8'))) bad.push('Job 5: the build has no build id');
+    }
+    // Job 5: open with build A, change, open with this build: ss.before.A.* holds the old save; RESTORE BEFORE LAST UPDATE (a
+    // confirm first) brings it back; a third and fourth build keep only the two newest copies
+    {
+      const s = await fresh({ init: () => localStorage.setItem('ss.gift', '1') }); const { page, errors } = s;
+      await page.evaluate(() => { SSG.openMode('life'); SSG.save.coins = 111; SSG.changed(true); localStorage.setItem(SS.PRE + 'build', '20261201-0000'); });
+      await reload(page);
+      const r = await page.evaluate(() => {
+        const G = SSG, out = [], P = SS.PRE;
+        const old = localStorage.getItem(P + 'before.20261201-0000.life');
+        if (!old || JSON.parse(old).coins !== 111) out.push('Job 5: ss.before.<old build>.life does not hold the old save');
+        if (localStorage.getItem(P + 'build') !== SS.BUILD) out.push('Job 5: ss.build is not set to this build');
+        if (Object.keys(localStorage).some(k => k.indexOf(P + 'before.') === 0 && /\.photo\./.test(k))) out.push('Job 5: photos were copied');
+        G.openMode('life'); G.save.coins = 222; G.changed(true);
+        G.menu = { kind: 'start', cur: 0 }; const rows = SS.menuRows(G), i = rows.findIndex(q => q[1] === 'restore');
+        if (i < 0 || rows[i][0] !== 'RESTORE BEFORE LAST UPDATE' || rows[i - 1][1] !== 'backup') out.push('Job 5: no RESTORE BEFORE LAST UPDATE row after Make a backup');
+        else {
+          G.menuPick(i);
+          if (!G.confirm || !/before the last update/.test(G.confirm.text)) out.push('Job 5: Restore does not ask first');
+          G.confirmPick(1); G.openMode('life');
+          if (G.save.coins !== 111) out.push('Job 5: restoring does not bring the old save back (coins ' + G.save.coins + ')');
+        }
+        return out;
+      });
+      r.forEach(x => bad.push(x));
+      for (const b of ['20261205-0000', '20261208-0000']) { await page.evaluate(b => localStorage.setItem(SS.PRE + 'build', b), b); await reload(page); }
+      const ids = await page.evaluate(() => SS.beforeIds());
+      if (ids.join() !== '20261205-0000,20261208-0000') bad.push('Job 5: after more builds the copies kept are ' + ids + ', not the two newest');
+      // a fresh phone (no save) makes no copy, and there is no Restore row
+      const s2 = await fresh({}); if (await s2.page.evaluate(() => SS.beforeIds().length || SS.menuRows(SSG).some(q => q[1] === 'restore'))) bad.push('Job 5: a fresh phone has a copy or a Restore row'); await s2.ctx.close();
+      errors.forEach(e => bad.push('Job 5: ' + e)); await s.ctx.close();
+    }
+    report('January safety (Dec 11): the Home Screen card in iPhone Safari before the ribbon and never from the icon; unknown placed pieces go to storage as lost and come back; the private build stops without private.js and is fingerprinted; a copy before each new build, the last two kept, and Restore', bad);
+  }
+
   // ---------- 6bj. the every-word pass (Dec 11 Dev prompt, words): no old phrase left; the party card and the Creator's face row fit ----------
   {
     const bad = [], html = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8').replace(/window\.SS_ART = .*\n/, '');   // the art list's notes are never shown
@@ -5640,7 +5757,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('the every-word pass (Dec 11): none of the old phrases are left in the build; the party card and the Creator\'s face row fit at 320 x 480 and 430 x 932, Bigger text off and on', bad);
   }
 
-  // ---------- 6bk. friends' stories finish one at a time (Dec 11 Dev prompt, story order) ----------
+  // ---------- 6bm. friends' stories finish one at a time (Dec 11 Dev prompt, story order) ----------
   {
     const bad = [];
     const { ctx, page, errors } = await fresh({});
@@ -5686,6 +5803,136 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     await ctx.close();
     report('story order: the oldest started story goes first, one story visit a day, each finishes before the next passes visit 1, the neighbors after (days 1 to 40)', bad);
   }
+  // ---------- 6bk. the Coming soon board (spec 016) ----------
+  // the COMING SOON row opens the board by tap on three phones; every card opens and closes; hearts toggle by tap and by I WANT
+  // THIS, survive a reload and a backup round trip; the new-cards dot shows and clears; 600 random presses; the quiet send
+  // (stubbed fetch, a pretend private.js switch); and the receiver (tools/hearts-worker.js) with a pretend KV and ASSETS
+  for (const [w, h] of [[430, 932], [375, 667], [320, 480]]) {
+    const bad = [], s = await fresh({ w, h }), { page, errors } = s, frame = () => page.waitForTimeout(90);
+    const openByTap = async () => {
+      await page.evaluate(() => { const G = SSG; G.menu = null; G.confirm = null; G.bubble = null; G.openMenu(); }); await frame();
+      const r = await page.evaluate(() => { const i = SS.menuRows(SSG).findIndex(r => r[1] === 'soon'), rows = SSG.hits.filter(e => e.w === 174 && !e.block); const e = rows[i]; return e ? [e.x + e.w / 2, e.y + e.h / 2, i] : null; });
+      if (!r) return 'no COMING SOON row';
+      const prev = await page.evaluate(() => SS.menuRows(SSG).findIndex(r => r[1] === 'soon') === SS.menuRows(SSG).findIndex(r => r[1] === 'book') + 1 && SS.menuRows(SSG).findIndex(r => r[1] === 'guide') === SS.menuRows(SSG).findIndex(r => r[1] === 'soon') + 1);
+      if (!prev) bad.push('the row is not between MEMORY BOOK and GUIDE');
+      await tapAt(page, r[0], r[1]); await frame();
+      return (await page.evaluate(() => SSG.menu && SSG.menu.kind)) === 'soon' ? '' : 'tapping COMING SOON does not open the board';
+    };
+    await page.evaluate(() => { localStorage.removeItem(SS.PRE + 'soon'); SS.forgetSoon(); SSG.openMode('sandbox'); SSG.pop = null; });
+    // the dot: shows for an unseen card, clears on open
+    if (!(await page.evaluate(() => SS.soonHasNew()))) bad.push('no new-cards dot on a fresh phone');
+    const o1 = await openByTap(); if (o1) bad.push(o1);
+    if (await page.evaluate(() => SS.soonHasNew())) bad.push('opening the board does not clear the dot');
+    if (w === 430 || w === 320) await page.screenshot({ path: path.join(DIST, `screen-soon-board-${w}x${h}.png`) });
+    // every card in every month opens by tap and closes by tapping outside
+    const months = await page.evaluate(() => [0, 1, 2].map(k => SS.SOON_CARDS.filter(c => c.m === k).map(c => c.id)));
+    for (let k = 0; k < 3; k++) {
+      const tab = await page.evaluate((k) => { const e = SSG.hits.filter(e => e.soonTab === k)[0]; return e && [e.x + e.w / 2, e.y + e.h / 2]; }, k);
+      if (!tab) { bad.push('no tab for month ' + k); continue; }
+      await tapAt(page, tab[0], tab[1]); await frame();
+      if ((await page.evaluate(() => SSG.menu.month)) !== k) bad.push('tapping tab ' + k + ' does not change month');
+      for (const id of months[k]) {
+        let at = null;
+        for (let tries = 0; tries < 6 && !at; tries++) {
+          at = await page.evaluate((id) => { const e = SSG.hits.filter(e => e.soonCard === id && e.h >= 30)[0]; return e && [e.x + e.w / 2, e.y + Math.min(20, e.h / 2)]; }, id);
+          if (!at) { await page.evaluate(() => { const m = SSG.menu; m.scroll = Math.min(m.maxScroll || 0, (m.scroll || 0) + 60); }); await frame(); }
+        }
+        if (!at) { bad.push(id + ' cannot be reached on the board'); continue; }
+        await tapAt(page, at[0], at[1]); await frame();
+        if ((await page.evaluate(() => SSG.menu.open)) !== id) { bad.push('tapping ' + id + ' does not open it'); continue; }
+        if (w === 320 && id === 'neighbors') await page.screenshot({ path: path.join(DIST, `screen-soon-open-${w}x${h}.png`) });
+        const want = await page.evaluate((id) => { const e = SSG.hits.filter(e => e.soonWant === id)[0]; return e && [e.x + e.w / 2, e.y + e.h / 2]; }, id);
+        if (!want) bad.push(id + ' has no I WANT THIS button');
+        else {
+          const was = await page.evaluate((id) => SS.soonHearted(id), id);
+          await tapAt(page, want[0], want[1]); await frame();
+          if ((await page.evaluate((id) => SS.soonHearted(id), id)) === was) bad.push('I WANT THIS does not toggle ' + id);
+          await tapAt(page, want[0], want[1]); await frame();
+          if ((await page.evaluate((id) => SS.soonHearted(id), id)) !== was) bad.push('I WANT THIS a second time does not undo ' + id);
+        }
+        await tapAt(page, 3, 3); await frame();
+        if (await page.evaluate(() => SSG.menu && SSG.menu.open)) bad.push('tapping outside does not close ' + id);
+        if ((await page.evaluate(() => SSG.menu && SSG.menu.kind)) !== 'soon') bad.push('closing ' + id + ' also closed the board');
+      }
+      await page.evaluate(() => { SSG.menu.scroll = 0; }); await frame();
+    }
+    // the small heart on a card toggles by tap
+    await page.evaluate(() => { SSG.menu.month = 0; SSG.menu.scroll = 0; }); await frame();
+    const hr = await page.evaluate(() => { const e = SSG.hits.filter(e => e.soonHeart === 'neighbors')[0]; return e && [e.x + e.w / 2, e.y + e.h / 2]; });
+    if (!hr) bad.push('no heart on the neighbors card');
+    else { await tapAt(page, hr[0], hr[1]); await frame(); if (!(await page.evaluate(() => SS.soonHearted('neighbors')))) bad.push('tapping the card heart does not heart it'); if (await page.evaluate(() => SSG.menu.open)) bad.push('tapping the heart also opened the card'); }
+    if (w === 430) { await page.evaluate(() => { SS.soonToggle(SSG, 'walls'); SSG.menu.open = 'neighbors'; }); await frame(); await page.screenshot({ path: path.join(DIST, `screen-soon-open-${w}x${h}.png`) }); await page.evaluate(() => { SSG.menu.open = null; SS.soonToggle(SSG, 'walls'); }); }
+    // the count on the bottom line
+    const cnt = await page.evaluate(() => SS.soonCount() + ' OF ' + SS.SOON_CARDS.length);
+    if (cnt !== '1 OF 12') bad.push('the count reads ' + cnt + ', not 1 OF 12');
+    // CLOSE goes back to the menu
+    const cl = await page.evaluate(() => { const e = SSG.hits.filter(e => e.soonClose)[0]; return e && [e.x + e.w / 2, e.y + e.h / 2]; });
+    if (!cl) bad.push('no CLOSE'); else { await tapAt(page, cl[0], cl[1]); await frame(); if ((await page.evaluate(() => SSG.menu && SSG.menu.kind)) !== 'start') bad.push('CLOSE does not go back to the menu'); }
+    // hearts survive a reload and a backup round trip
+    await page.evaluate(() => { SSG.menu = null; SS.soonToggle(SSG, 'cats'); SSG.changed(true); });
+    await reload(page);
+    if (!(await page.evaluate(() => SS.soonHearted('neighbors') && SS.soonHearted('cats') && !SS.soonHasNew()))) bad.push('hearts or seen cards do not survive a reload');
+    const rt = await page.evaluate(() => { const file = JSON.stringify({ game: 'sarahs-sim', version: SS.SAVE_VERSION, made: '', keys: StudioBackup.collect(SS.PRE) });
+      if (!StudioBackup.collect(SS.PRE).soon) return 'no ss.soon in the backup';
+      localStorage.removeItem(SS.PRE + 'soon'); SS.forgetSoon(); if (SS.soonHearted('cats')) return 'clearing did not clear';
+      SS.restoreBackup(SS.readBackup(file)); return SS.soonHearted('neighbors') && SS.soonHearted('cats') ? '' : 'Import a save does not bring the hearts back'; });
+    if (rt) bad.push(rt);
+    // 600 random presses with the board open
+    await page.evaluate(() => { SSG.openMenu(); SS.openSoon(SSG); });
+    const pr = await page.evaluate(async () => { const K = ['up', 'down', 'left', 'right', 'a', 'b', 'a', 'a']; let seed = 7;
+      for (let i = 0; i < 600; i++) { seed = (seed * 16807) % 2147483647; if (!SSG.menu || SSG.menu.kind !== 'soon') SS.openSoon(SSG); SS.soonPress(SSG, K[seed % K.length]); if (i % 25 === 0) await new Promise(ok => requestAnimationFrame(ok)); }
+      return SS.soonCount() >= 0 && SS.soonCount() <= 12 ? '' : 'the count went out of range'; });
+    if (pr) bad.push(pr);
+    await frame();
+    bad.push(...errors);
+    report(`${w} x ${h}: the Coming soon board (spec 016): the row opens it by tap, every card opens and closes, hearts by tap and I WANT THIS, the count, CLOSE, the dot, hearts kept through a reload and a backup, 600 random presses`, bad);
+    await s.ctx.close();
+  }
+  // the quiet send: only with the private switch on, once per change, only card ids; a failed send goes again on the next open
+  {
+    const bad = [], s = await fresh(), { page, errors } = s;
+    const r = await page.evaluate(async () => {
+      const out = [], wait = () => new Promise(ok => setTimeout(ok, 60)); let calls = [], fail = false;
+      window.fetch = (u, o) => { calls.push({ u, body: o && o.body }); return fail ? Promise.reject(new Error('offline')) : Promise.resolve({ ok: true }); };
+      localStorage.removeItem(SS.PRE + 'soon'); SS.forgetSoon();
+      // switch off (the public copy): never sends
+      window.SS_PRIVATE = undefined; SS.soonToggle(SSG, 'mailbox'); SS.soonSend(); await wait();
+      window.SS_PRIVATE = { soonSend: false }; SS.soonToggle(SSG, 'mailbox'); SS.soonSend(); await wait();
+      if (calls.length) out.push('sent with the switch off');
+      // switch on: one send per change, with only the ids
+      window.SS_PRIVATE = { soonSend: true }; SS.soonToggle(SSG, 'garden'); await wait();
+      if (calls.length !== 1) out.push('a heart change sent ' + calls.length + ' times');
+      else { const b = JSON.parse(calls[0].body); if (calls[0].u !== '/hearts') out.push('sent to ' + calls[0].u); if (Object.keys(b).sort().join() !== 'at,hearts' || b.hearts.join() !== 'garden') out.push('the send carries ' + calls[0].body); }
+      SS.soonSend(); await wait(); if (calls.length !== 1) out.push('the same hearts sent twice');
+      // offline: fails quietly, sends on the next open
+      fail = true; SS.soonToggle(SSG, 'out'); await wait(); const n = calls.length; fail = false;
+      SS.soonSend(); await wait();   // what game.js does when the game opens
+      if (calls.length !== n + 1) out.push('a failed send does not go again on the next open');
+      else if (JSON.parse(calls[calls.length - 1].body).hearts.join() !== 'garden,out') out.push('the resend carries ' + calls[calls.length - 1].body);
+      window.SS_PRIVATE = undefined;
+      return out; });
+    bad.push(...r);
+    // the public build has the switch off and no receiver
+    const pub = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
+    if (!PRIVATE && /soonSend:\s*true/.test(pub)) bad.push('the public build has the send switched on');
+    if (fs.existsSync(path.join(__dirname, '..', 'dist', '_worker.js'))) bad.push('the public dist has a _worker.js');
+    // the receiver, with a pretend KV and ASSETS (no wrangler here)
+    try {
+      const mod = await import('data:text/javascript,' + encodeURIComponent(fs.readFileSync(path.join(__dirname, 'hearts-worker.js'), 'utf8'))), kv = {}, env = { HEARTS: { put: async (k, v) => { kv[k] = v; } }, ASSETS: { fetch: async () => new Response('<!DOCTYPE html>game', { status: 200 }) } };
+      const post = b => mod.default.fetch(new Request('https://x.example/hearts', { method: 'POST', body: b }), env);
+      const r1 = await post(JSON.stringify({ hearts: ['neighbors', 'cats'], at: '2026-12-12T10:00:00Z' }));
+      if (r1.status !== 200 || JSON.parse(kv.latest || '{}').hearts.join() !== 'neighbors,cats' || !Object.keys(kv).some(k => /^history:/.test(k))) bad.push('a POST does not land in KV (' + r1.status + ')');
+      const r2 = await post('not json'); if (r2.status !== 400) bad.push('a bad body gets ' + r2.status);
+      const r3 = await post(JSON.stringify({ hearts: ['<script>', 'cats'] })); if (JSON.parse(kv.latest).hearts.join() !== 'cats') bad.push('a bad id is kept');
+      const g = await mod.default.fetch(new Request('https://x.example/'), env);
+      if (g.status !== 200 || !/game/.test(await g.text()) || g.headers.get('X-Robots-Tag') !== 'noindex, nofollow') bad.push('the game files are not served with noindex');
+      const g2 = await mod.default.fetch(new Request('https://x.example/hearts'), env); if (g2.status !== 405) bad.push('a GET /hearts gets ' + g2.status);
+    } catch (e) { bad.push('the receiver: ' + e.message); }
+    bad.push(...errors);
+    report('the Coming soon send: never with the switch off or in the public build, once per change with only card ids, again on the next open after a failure; the receiver saves a POST in KV and still serves the game with noindex', bad);
+    await s.ctx.close();
+  }
+
   // ---------- 7. test saves ----------
   {
     const dir = path.join(__dirname, '..', 'test-saves'), bad = [];

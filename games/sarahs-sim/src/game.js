@@ -147,6 +147,7 @@
     // the Philly home is where everyone lives; if she left off on another lot, it opens there after (build.js)
     var cur = s.home || 'philly'; s.home = 'philly'; s.homes = s.homes || {};
     G.mode = mode; G.save = s; G.away = null; G.build.on = false; G.build.drag = null; G.build.wall = null;
+    var found = SS.keepLost(s);   // pieces this build doesn't know go to storage, never away (January safety, Job 2)
     G.W = SS.World(SS.homeData(s, 'philly'), s.pieces, s.roomLook); SS.setLot(G.W.lot);
     s.stored = s.stored || []; s.made = s.made || [];
     G.W.pieces.filter(function (p) { return p.knocked; }).forEach(function (p) { SS.putBack(G, p); });   // knocked off by a cat last time: back on its table, quietly (gentler, Job 1)
@@ -173,6 +174,8 @@
     // Sandbox on Dec 25 to Jan 6 while Keegan's note is still under the tree in Life: one toast, once (first-20-minutes Job 3)
     var dn = SS.now(), xmas = (dn.getMonth() === 11 && dn.getDate() >= 25) || (dn.getMonth() === 0 && dn.getDate() <= 6);
     if (mode === 'sandbox' && xmas && !SS.book().notes.tree && !localStorage.getItem('ss.giftHint')) { localStorage.setItem('ss.giftHint', '1'); G.toast('MERRY CHRISTMAS', 6500, 'Your Christmas gifts are waiting in Life.', { top: true }); }
+    // pieces an older build couldn't show are known again: back in Storage (January safety, Job 2)
+    if (found) { G.toast('FOUND IN STORAGE', 3000, found === 1 ? 'A piece is back in your storage.' : found + ' pieces are back in your storage.'); G.changed(true); }
   }
   G.changed = function (save, keepSel) {
     G.version = (G.version || 0) + 1;
@@ -526,9 +529,12 @@
     else if (r === 'chores') SS.openChoreList(G);   // Sandbox: every chore, for fun (spec 005, part D)   // Sandbox: a party any time, any holiday's decorations (spec 009, part C)
     else if (r === 'homes') G.menu = { kind: 'homes', cur: Math.max(0, SS.homeList(G).map(function (h) { return h.id; }).indexOf(G.save.home)), lotCur: 0 };
     else if (r === 'backup') backup();
+    else if (r === 'restore') G.confirm = { title: 'RESTORE BEFORE LAST UPDATE', text: 'Go back to how the game was before the last update?', options: ['NOT NOW', 'GO BACK'], cur: 0,
+      pick: function (i) { if (i !== 1) return; G.menu = null; if (SS.restoreBeforeUpdate()) { G.screen = 'title'; G.W = null; G.save = null; G.titleCur = 0; G.toast('BACK TO BEFORE THE UPDATE', 2200); } } };   // January safety, Job 5
     else if (r === 'title') { G.changed(true); G.menu = null; G.screen = 'title'; G.titleCur = null; }
     else if (r === 'book') SS.openBook(G);
     else if (r === 'guide') SS.openGuide(G);   // the Guide (spec 011; guide.js)
+    else if (r === 'soon') SS.openSoon(G);   // the Coming soon board (spec 016; soon.js)
     else if (r === 'fav') SS.openFavorites(G);
     else if (r === 'camera') SS.openCamera(G);
     else if (r === 'people') SS.openPeople(G);
@@ -693,6 +699,7 @@
   function onDragStart(p0, p) {
     if (G.tip) SS.closeTip(G);
     if (G.screen === 'home' && G.menu && G.menu.kind === 'guide' && !G.confirm) { drag = { kind: 'guide', x0: p0.x, y0: p0.y, last: p0 }; SS.guideDrag(G, drag, p); return; }
+    if (G.screen === 'home' && G.menu && G.menu.kind === 'soon' && !G.confirm) { drag = { kind: 'soon', y0: p0.y, s0: G.menu.scroll || 0 }; SS.soonDrag(G, drag, p); return; }   // the cork scrolls by drag (spec 016 part A8)
     if (G.screen === 'home' && G.menu && (G.menu.kind === 'book' || (G.menu.kind === 'cook' && G.menu.state === 'recipe'))) { drag = { kind: 'swipe', x0: p0.x }; return; }
     if (G.screen === 'home' && G.menu && G.menu.kind === 'creator' && !G.confirm) {
       var ch = uiHit(p0); if (ch && ch.slider) { drag = { kind: 'slider', h: ch }; return; }   // a tuning slider follows the thumb (spec 003, part C)
@@ -723,6 +730,7 @@
   function onDrag(p) {
     if (!drag) return;
     if (drag.kind === 'guide') SS.guideDrag(G, drag, p);
+    if (drag.kind === 'soon') SS.soonDrag(G, drag, p);
     if (drag.kind === 'hold' && G.hold) aimHold(p, false);
     if (drag.kind === 'build') SS.buildDrag(G, tileAt(p));
     if (drag.kind === 'brush') { var bt2 = tileAt(p, 0); SS.paintGround(G, bt2[0], bt2[1]); }
@@ -795,12 +803,14 @@
   function press(k) {
     SS.snd.press(k, G);   // a soft tap (spec 013, part D)
     if (G.screen === 'gift') { if (k === 'a') openGift(); return; }
+    if (G.screen === 'homeask') { if (k === 'a') homeAskPick(); return; }
     if (G.screen === 'open') { if (k === 'a' || k === 'b') G.screen = 'title'; return; }
     if (G.confirm) { var q = G.confirm, qn = q.options.length; if (k === 'left' || k === 'right') q.cur = qn > 2 ? (q.cur + (k === 'right' ? 1 : qn - 1)) % qn : 1 - q.cur; if (k === 'a') G.confirmPick(q.cur); if (k === 'b') G.confirmPick(0); return; }
     if (G.screen === 'title') { titlePress(k); return; }
     if (G.tip && SS.tipPress(G, k)) return;   // a first-time tip: A or B closes it; anything else works the screen under it (spec 011, part D)
     if (G.menu && G.menu.kind === 'guide') { SS.guidePress(G, k); return; }   // the Guide (guide.js)
     if (G.menu && G.menu.kind === 'settings') { SS.settingsPress(G, k); return; }   // Settings (ui.js)
+    if (G.menu && G.menu.kind === 'soon') { SS.soonPress(G, k); return; }   // the Coming soon board (soon.js)
     if (G.menu && G.menu.kind === 'book') { // pages with left and right, chapters with up and down, B closes (spec 007, part B)
       if (k === 'left') SS.bookTurn(G, -1); if (k === 'right') SS.bookTurn(G, 1); if (k === 'up') SS.bookTab(G, -1); if (k === 'down') SS.bookTab(G, 1);
       if (k === 'b') SS.closeBook(G); else if (k === 'start') G.menu = null; return;
@@ -911,6 +921,9 @@
   StudioInput.start({ press: press });
 
   // ---------- the title ----------
+  // the Home Screen card's one button: on to the gift (first open), or to the title (January safety, Job 1)
+  function homeAskPick() { var kind = G.homeAsk; SS.homeAskDone(kind); G.homeAsk = null; G.screen = kind === 'first' && !SS.giftOpened() ? 'gift' : 'title'; }
+  G.homeAskPick = homeAskPick;
   function openGift() { if (G.giftAnim) return; G.giftAnim = performance.now(); SS.snd.fx('gift', true); }
   function titleRows() {
     var rows = [];
@@ -1122,7 +1135,10 @@
       G.hits = []; G.tipAvoid = [];
       SS.use(c); c.setTransform(G.K, 0, 0, G.K, 0, 0); c.imageSmoothingEnabled = false;
       var H = G.H;
-      if (G.screen === 'gift') {
+      if (G.screen === 'homeask') {
+        if (G.homeAsk === 'first') { SS.titleArt.use(c); SS.titleArt.gift(W0, H, t, 0); SS.use(c); } else drawTitle(H, t);
+        SS.drawHomeAsk(G, W0, H, G.homeAsk, homeAskPick);
+      } else if (G.screen === 'gift') {
         var k = G.giftAnim ? Math.min(1, (now - G.giftAnim) / 1100) : 0;
         SS.titleArt.use(c); SS.titleArt.gift(W0, H, t, k);
         if (k > .55) { c.fillStyle = 'rgba(255,246,234,' + Math.min(1, (k - .55) * 2.2) + ')'; c.fillRect(0, 0, W0, H); }
@@ -1174,9 +1190,14 @@
 
   // ---------- start ----------
   // the PixelLab pictures decode first (spec 012, part B): the gift and the title wait for them; with no pictures this is at once
+  SS.copyBeforeUpdate();   // a copy of her save before this build changes anything (January safety, Job 5)
   SS.loadAll(); SS.BIG = SS.bigText();   // Bigger text is kept for the whole game
+  SS.soonSend();   // her Coming soon hearts, if a send didn't land last time (spec 016 part D2; only in her private copy)
   fit();
-  if (!SS.giftOpened()) G.screen = 'gift';
+  // on an iPhone in Safari, the Home Screen card comes first (January safety, Job 1; homeask.js)
+  G.homeAsk = SS.homeAskKind();
+  if (G.homeAsk) G.screen = 'homeask';
+  else if (!SS.giftOpened()) G.screen = 'gift';
   else G.screen = 'title';
   StudioArt.ready.then(function () {
     if (G.screen === 'title' && !G.mode) { if (SS.wantsBackup()) G.reminder = { cur: 0 }; if (window.Studio && Studio.continued && SS.lastMode()) openMode(SS.lastMode()); }

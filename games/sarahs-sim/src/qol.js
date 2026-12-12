@@ -40,7 +40,7 @@
   SS.tabHasNew = function (G, tab) { if (!(G.save.fresh || []).length) return false; if (tab === 'stored') return G.save.stored.some(function (s) { return SS.isNew(G, s.id); }); if (tab === 'recent') return false; return SS.CATALOG.some(function (d) { return d.tab === tab && SS.isNew(G, d.id); }); };
   SS.bookHasNew = function () { var b = SS.book ? SS.book() : null; if (!b) return false; var n = Object.keys(b.moments || {}).length; return n > (b.seenCount || 0); };
   SS.bookSeen = function () { var b = SS.book(); b.seenCount = Object.keys(b.moments || {}).length; if (SS.saveBookNow) SS.saveBookNow(); };
-  SS.anyNew = function (G) { return (G.save.fresh || []).length > 0 || SS.bookHasNew(); };
+  SS.anyNew = function (G) { return (G.save.fresh || []).length > 0 || SS.bookHasNew() || !!(SS.soonHasNew && SS.soonHasNew()); };   // and an unseen Coming soon card (spec 016 part A2)
 
   // ---------- Copy colors ----------
   // a piece's colors part by part: what she painted, else its swatch's

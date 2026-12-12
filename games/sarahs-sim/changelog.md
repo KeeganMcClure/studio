@@ -29,6 +29,64 @@ What the Developer has built, newest first. The Designer reads this before every
 - **A neighbor who hasn't visited yet counts as starting today**, not on their old day 1, 2, 4 or 6. The game doesn't save the day their pictures switch on, and the prompt says nothing in the save changes. Without this, a neighbor switched on at day 17 would tie at no visits with the friends still waiting, and win on its day-1 start. So with this, they come after every friend whose day has already come (the prompt's "then the neighbors once they're on").
 - **Spec 008's neighbor pacing** (part B Pacing, a Claude default: Marco and Jules on day 2, Priya on day 4, Theo on day 6, "with the four stories overlapping") no longer happens once the neighbors are on, because each story now finishes before the next one starts. The spec wasn't changed, so the Designer may update that line.
 
+## Dec 12, 2026: The Coming soon board (spec 016, Dev prompt Dec 11, coming soon)
+
+- **Job 1, the row and the board:** the Start menu now reads MEMORY BOOK, then COMING SOON (pushpin icon), then GUIDE, in both modes (in Sandbox, THROW A PARTY and CHORES still come right after GUIDE). A rose dot shows on the row and the menu button while any card is unseen, and opening the board clears it. The board is a corkboard page over the dimmed home with JAN, FEB and MAR tabs. It opens on the current month (Feb opens FEB, March to November open MAR, the rest open JAN). Each card is a polaroid with a two-line title and a heart, plus a sticky note. CLOSE and the heart count ("1 OF 12") are on the bottom line. The cork scrolls by drag only when the cards don't fit (on 320 x 480 and 375 x 667). Tapping a card opens it big in the middle: the picture at twice the size, the month, the title, the note and an **I WANT THIS** / **WANTED** button. Tapping the small heart on a card hearts it without opening it. The twelve cards are one data list in `soon.js` (`SS.SOON_CARDS`), each with its picture as a data field.
+- **Job 2, the pictures:** every picture is art already in the repo, drawn by code at card size. The neighbors card shows Biscuit (`neighbors/biscuit-stand.side`) at twice the size with SNEAK PEEK. The creator card shows Sarah's Style picture cropped to head and shoulders in an oval mirror. The rest use the furniture and the 16 props from PR 560 as part C lists them. The props are card pictures only. They are not in the catalog.
+- **Job 3, saving and sending:** `ss.soon` holds the hearts, the cards she has seen and what was last sent. It is shared by both modes and travels in backups and Import a save. The send only happens when `private.js` says `soonSend: true` (a new commented line in `private.example.js`). Public and Dev builds never send. It is a same-origin `POST /hearts` with only the hearted card ids and a time, sent once per change. It never shows an error and never blocks. A failed send goes again the next time the game opens. The private build now also writes `dist-private/_worker.js` (from `tools/hearts-worker.js`) and a `dist-private/_headers` noindex file. The public `dist/` never gets a `_worker.js`.
+- **Keegan's one-time clicks in Cloudflare** (once, before her copy can send):
+  1. Workers & Pages → KV (under Storage & Databases) → Create a namespace. Any name, for example `sarah-hearts`.
+  2. Open the Pages project her copy is on → Settings → Bindings → Add → KV namespace. Variable name `HEARTS`, pick the namespace from step 1, and save. Then upload the private build again so the binding takes effect.
+  3. To read her hearts: Storage & Databases → KV → the namespace → the key `latest`. It holds the card ids she hearted and when. Each send also leaves a `history:<time>` key.
+- **Does dashboard drag-and-drop run `_worker.js`? I can't confirm it from here** (spec D7). Cloudflare's docs say a `_worker.js` at the top of the uploaded folder runs in advanced mode. I couldn't test a real dashboard upload from this session. The first upload checks it: after uploading, open her site and check the game loads, then heart a card on a phone with the private build and look for `latest` in KV. If nothing arrives, the fallback is `npx wrangler pages deploy dist-private` from a computer, which does run `_worker.js`. Until the binding exists, the receiver answers 503 and the game ignores it.
+- **The receiver, run locally:** I ran `wrangler pages dev` (wrangler 3) on a folder with the built game and `_worker.js`, with a local KV bound as `HEARTS`. A `POST /hearts` answered `ok 200` and two keys landed in the local KV (`latest` and a `history:` key). `GET /` served the game with `X-Robots-Tag: noindex, nofollow`.
+- **Seen on the board at 430 x 932:** the JAN tab shows four cards and the sticky note: Biscuit with SNEAK PEEK, the green sofa, Sarah in the mirror with three swatches, and the wallpaper strips. The mailbox card and the note are just below, reached by a short scroll. An opened card fills the middle with Biscuit at twice the size, the words and the rose button. MAR shows three cards and the "All by the end of March!" note. At 320 x 480 everything fits, and the opened card covers the board with "TAP OUTSIDE TO CLOSE" below it.
+- **Left:** Keegan's clicks above, and the first real upload to confirm D7. The "HERE NOW!" stamp from spec 016's Claude defaults isn't needed until a card's feature ships, so it isn't built yet.
+- **Checks:**
+  - `ok   430 x 932: the Coming soon board (spec 016): the row opens it by tap, every card opens and closes, hearts by tap and I WANT THIS, the count, CLOSE, the dot, hearts kept through a reload and a backup, 600 random presses` (also at 375 x 667 and 320 x 480)
+  - `ok   the Coming soon send: never with the switch off or in the public build, once per change with only card ids, again on the next open after a failure; the receiver saves a POST in KV and still serves the game with noindex`
+  - `ok   no Coming soon: no code, screen, tray tab, catalog card, Start menu row, build tool or action bubble says COMING SOON or COMES NEXT, ...` (now allows the board and its row)
+  - Screenshots: `dist/screen-soon-board-430x932.png`, `dist/screen-soon-open-430x932.png`, `dist/screen-soon-board-320x480.png`, `dist/screen-soon-open-320x480.png`.
+
+### Changes from the prompt
+
+- The 16 props and Biscuit's standing picture are now listed in `assets/pixellab/art.json` with `soon: true`, so the game loads them (only listed art is switched on). They stay out of the catalog.
+- The opened card says "TAP OUTSIDE TO CLOSE" instead of the mockup's "OR B", since there's no handheld since spec 014. The B key still closes it.
+- The private build writes `_headers` itself, and the worker also adds the noindex header to every game file, in case Pages skips `_headers` when a `_worker.js` is present.
+- The Guide check (6ag) expected GUIDE right after MEMORY BOOK; it now checks the approved order MEMORY BOOK, COMING SOON, GUIDE.
+- Check 6an ("no Coming soon", Dec 8) now allows the words COMING SOON on the board and its Start menu row only. COMES NEXT is still banned everywhere.
+
+## Dec 12, 2026: Keeping her save safe: Christmas morning and the January update (Dev prompt Dec 11, january-safety)
+
+- **Job 1, the Home Screen card (homeask.js):** on an iPhone or iPad (or a Mac with touch) in Safari, not from the Home Screen icon, a card comes before the first-open gift: **ADD ME TO YOUR HOME SCREEN**, "So your game is always saved, open it from an icon:", the three steps with a small Share icon drawn in code after step 1, and one smaller soft-ink button, **PLAY HERE ANYWAY**, which sets a flag for this visit and goes on to the gift. With a save already here, it shows once a day before the title, says "Your game here and on the icon are kept apart. Make a backup in the menu to move it.", and its button reads **KEEP PLAYING HERE**. From the icon (`navigator.standalone`), on other phones, with `?test`, or in the checks (`SS_CHECK_NOHOME`), it never shows. Screenshot: `dist/screen-home-ask-430x932.png`.
+- **Job 2, unknown pieces go to storage (`SS.keepLost`, save.js):** when a mode opens, a placed piece whose id this build doesn't know isn't drawn and moves into `stored` with its id, colors, patterns, props and swatch, flagged `lost: true`. A piece stacked on it goes to storage too. This covers the Philly home and every home she built on. Storage already hid unknown ids and still does. Once a build knows the id, the flag comes off, the piece is listed again, and a toast says **FOUND IN STORAGE**. The rule for later builds is at the top of save.js: renaming or removing a piece id always adds an upgrade step.
+- **Job 3, a Christmas-week test save:** `test-saves/v3-christmas-week.json` (182 KB), made by `node tools/make-christmas-save.js`. The script plays a Life save on this build from Dec 24 7 PM to Jan 2 by the game clock, using the game's own functions, then exports it with Make a backup. It contains:
+  - The gifts opened and the tree note found.
+  - 6 pieces bought and placed on the ground, second and top floors.
+  - Both people's outfits recolored.
+  - A 4 × 4 home on the small lot.
+  - Winter plants at seed, growing and ready.
+  - 2 favorites and 3 photos.
+  - Dot let in twice (two story steps), the placeholder family's visit, the NYE party, Ralph's bowtie and a charger hunt.
+  - 17 moments.
+  
+  Check part 7 now opens 4 test saves. The hunt can't be saved mid-way (the game never saves a hunt in progress), so the save holds the hunt's after-state.
+- **Job 4, the private build:** `node tools/build.js --private` (also `npm run build-private`) stops at once with "No private.js: copy it in from Keegan's safe copy first." when `src/private.js` is missing, before anything is written. Whenever `private.js` is there, `dist-private/index.html` carries `<!-- private.js fingerprint xxxxxxxxxxxx -->` right after the doctype (the first 12 characters of a SHA-256 of the file), and the build prints it.
+- **Job 5, a copy before a new build:** each build is stamped with a build id (`window.SS_BUILD`, UTC date and time, like `20261212-0001`).
+  - On open, before anything changes the save, if `ss.build` differs from this build's id, every `ss.` save key except photos is copied to `ss.before.<old build id>.<key>`, then `ss.build` is set. Older copies and backups are not copied again.
+  - Only the two newest copies are kept. With no room the copy is skipped quietly. A save from before this change has no `ss.build`, so its copy is named `00000000-0000`.
+  - **RESTORE BEFORE LAST UPDATE** sits in the Start menu after MAKE A BACKUP, only while a copy is kept. It asks "Go back to how the game was before the last update?", puts the newest copy back and goes to the title. Photos stay.
+- **Save notes:** new keys `ss.build` and `ss.before.<build>.<key>`, and `lost: true` on stored pieces. No version change. A backup file holds the `before` copies too, since it takes every `ss.` key.
+- **Left:** nothing. No To do or Bugs line covers this. For the Dec 19 freeze, rerun `node tools/make-christmas-save.js` on the final pre-Christmas build so the test save is from that build (check it all).
+- **Checks:** new `6bi` and part 7 with the new save, ok. The full run is below.
+
+### Changes from the prompt
+
+- The private build stops only when asked for (`--private`). A plain `node tools/build.js` builds `dist/` and, as before, `dist-private/` only when `private.js` is there. Otherwise every public build in the cloud would fail.
+- The test save was made with the checks' switch that lets the neighbors visit before their pictures, so the visitor let in twice is Dot. Sarah's real Christmas game won't have Dot yet. The save still covers a story mid-way in the visit data, which is what part 7 guards.
+- The card's step 1 wraps to two lines on the 240-wide screen, so the Share icon sits after "arrow)" at the end of the step.
+- RESTORE BEFORE LAST UPDATE is a row in the Start menu right after MAKE A BACKUP. The menu has no separate backup area.
+
 ## Dec 11, 2026: The every-word pass (Dev prompt Dec 11, words)
 
 - **Wrong now:**
