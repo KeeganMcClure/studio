@@ -13,6 +13,8 @@
 //   ss.guide       the Guide (spec 011, guide.js): the TIPS switch, the first-time tips seen, and the Try this next items done
 //                  in each mode that no memory book moment tracks. Kept once for the whole game; a save without it reads as
 //                  tips on and none seen
+//   ss.soon        the Coming soon board (spec 016, soon.js): { v: 1, hearts: { <cardId>: <time> }, seen: [<cardIds>],
+//                  sentHash }. Shared by every mode; a save without it has no hearts and every card unseen
 // A backup file holds every key above (engine/backup.js), so importing on a new phone keeps every mode, the favorites
 // and the gift.
 (function () {
@@ -78,7 +80,7 @@
     all.forEach(function (k) { if (k.indexOf(pre) === 0) kept[k.slice(pre.length)] = get(k); });
     all.filter(saveKey).forEach(function (k) { if (!(k in kept)) del(k); });
     Object.keys(kept).forEach(function (k) { set(k, kept[k], true); });
-    SS.loadAll(); if (SS.forgetBook) SS.forgetBook(); if (SS.forgetGuide) SS.forgetGuide();
+    SS.loadAll(); if (SS.forgetSoon) SS.forgetSoon(); if (SS.forgetBook) SS.forgetBook(); if (SS.forgetGuide) SS.forgetGuide();
     return true;
   };
 
@@ -154,5 +156,5 @@
     return StudioBackup.file({ game: 'sarahs-sim', prefix: PRE, version: VERSION, name: name });
   };
   SS.readBackup = function (text) { return StudioBackup.read(text, 'sarahs-sim'); };
-  SS.restoreBackup = function (obj) { StudioBackup.restore(obj, PRE); SS.loadAll(); if (SS.forgetBook) SS.forgetBook(); if (SS.forgetGuide) SS.forgetGuide(); };
+  SS.restoreBackup = function (obj) { StudioBackup.restore(obj, PRE); SS.loadAll(); if (SS.forgetSoon) SS.forgetSoon(); if (SS.forgetBook) SS.forgetBook(); if (SS.forgetGuide) SS.forgetGuide(); };
 })();

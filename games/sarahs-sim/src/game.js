@@ -534,6 +534,7 @@
     else if (r === 'title') { G.changed(true); G.menu = null; G.screen = 'title'; G.titleCur = null; }
     else if (r === 'book') SS.openBook(G);
     else if (r === 'guide') SS.openGuide(G);   // the Guide (spec 011; guide.js)
+    else if (r === 'soon') SS.openSoon(G);   // the Coming soon board (spec 016; soon.js)
     else if (r === 'fav') SS.openFavorites(G);
     else if (r === 'camera') SS.openCamera(G);
     else if (r === 'people') SS.openPeople(G);
@@ -698,6 +699,7 @@
   function onDragStart(p0, p) {
     if (G.tip) SS.closeTip(G);
     if (G.screen === 'home' && G.menu && G.menu.kind === 'guide' && !G.confirm) { drag = { kind: 'guide', x0: p0.x, y0: p0.y, last: p0 }; SS.guideDrag(G, drag, p); return; }
+    if (G.screen === 'home' && G.menu && G.menu.kind === 'soon' && !G.confirm) { drag = { kind: 'soon', y0: p0.y, s0: G.menu.scroll || 0 }; SS.soonDrag(G, drag, p); return; }   // the cork scrolls by drag (spec 016 part A8)
     if (G.screen === 'home' && G.menu && (G.menu.kind === 'book' || (G.menu.kind === 'cook' && G.menu.state === 'recipe'))) { drag = { kind: 'swipe', x0: p0.x }; return; }
     if (G.screen === 'home' && G.menu && G.menu.kind === 'creator' && !G.confirm) {
       var ch = uiHit(p0); if (ch && ch.slider) { drag = { kind: 'slider', h: ch }; return; }   // a tuning slider follows the thumb (spec 003, part C)
@@ -728,6 +730,7 @@
   function onDrag(p) {
     if (!drag) return;
     if (drag.kind === 'guide') SS.guideDrag(G, drag, p);
+    if (drag.kind === 'soon') SS.soonDrag(G, drag, p);
     if (drag.kind === 'hold' && G.hold) aimHold(p, false);
     if (drag.kind === 'build') SS.buildDrag(G, tileAt(p));
     if (drag.kind === 'brush') { var bt2 = tileAt(p, 0); SS.paintGround(G, bt2[0], bt2[1]); }
@@ -807,6 +810,7 @@
     if (G.tip && SS.tipPress(G, k)) return;   // a first-time tip: A or B closes it; anything else works the screen under it (spec 011, part D)
     if (G.menu && G.menu.kind === 'guide') { SS.guidePress(G, k); return; }   // the Guide (guide.js)
     if (G.menu && G.menu.kind === 'settings') { SS.settingsPress(G, k); return; }   // Settings (ui.js)
+    if (G.menu && G.menu.kind === 'soon') { SS.soonPress(G, k); return; }   // the Coming soon board (soon.js)
     if (G.menu && G.menu.kind === 'book') { // pages with left and right, chapters with up and down, B closes (spec 007, part B)
       if (k === 'left') SS.bookTurn(G, -1); if (k === 'right') SS.bookTurn(G, 1); if (k === 'up') SS.bookTab(G, -1); if (k === 'down') SS.bookTab(G, 1);
       if (k === 'b') SS.closeBook(G); else if (k === 'start') G.menu = null; return;
@@ -1188,6 +1192,7 @@
   // the PixelLab pictures decode first (spec 012, part B): the gift and the title wait for them; with no pictures this is at once
   SS.copyBeforeUpdate();   // a copy of her save before this build changes anything (January safety, Job 5)
   SS.loadAll(); SS.BIG = SS.bigText();   // Bigger text is kept for the whole game
+  SS.soonSend();   // her Coming soon hearts, if a send didn't land last time (spec 016 part D2; only in her private copy)
   fit();
   // on an iPhone in Safari, the Home Screen card comes first (January safety, Job 1; homeask.js)
   G.homeAsk = SS.homeAskKind();

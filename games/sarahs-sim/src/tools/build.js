@@ -110,5 +110,9 @@ if (fs.existsSync(real)) {
   const print = crypto.createHash('sha256').update(fs.readFileSync(real)).digest('hex').slice(0, 12);
   write('dist-private', real, print);
   console.log('Private build: private.js fingerprint ' + print);
+  // the Coming soon hearts receiver (spec 016 part D4): in the private build only, never in the public dist/
+  fs.copyFileSync(path.join(__dirname, 'hearts-worker.js'), path.join(root, 'dist-private', '_worker.js'));
+  fs.writeFileSync(path.join(root, 'dist-private', '_headers'), '/*\n  X-Robots-Tag: noindex, nofollow\n');   // hidden from search (bible, Delivery)
 }
+fs.rmSync(path.join(root, 'dist', '_worker.js'), { force: true });
 console.log('Build id ' + BUILD_ID);
