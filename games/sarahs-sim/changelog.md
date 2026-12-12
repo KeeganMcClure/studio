@@ -2,6 +2,11 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 12, 2026: A flaky party check steadied
+
+- **Fixed:** the party guests check (Dec 11, Job 1) failed about 2 runs in 5 in pictures mode, with "the friend never says one of their own party lines: party over". It read the party after the party had already ended while the friend mingled. The game was fine. The check now keeps hold of the party the friend came to and listens until one of their own lines is heard. It failed PR #571's Game checks after merge, and passed 11 runs in a row after the fix (8 in pictures mode, 3 in code).
+- **Left:** nothing.
+
 ## Dec 12, 2026: The Coming soon board (spec 016, Dev prompt Dec 11, coming soon)
 
 - **Job 1, the row and the board:** the Start menu now reads MEMORY BOOK, then COMING SOON (pushpin icon), then GUIDE, in both modes (in Sandbox, THROW A PARTY and CHORES still come right after GUIDE). A rose dot shows on the row and the menu button while any card is unseen, and opening the board clears it. The board is a corkboard page over the dimmed home with JAN, FEB and MAR tabs. It opens on the current month (Feb opens FEB, March to November open MAR, the rest open JAN). Each card is a polaroid with a two-line title and a heart, plus a sticky note. CLOSE and the heart count ("1 OF 12") are on the bottom line. The cork scrolls by drag only when the cards don't fit (on 320 x 480 and 375 x 667). Tapping a card opens it big in the middle: the picture at twice the size, the month, the title, the note and an **I WANT THIS** / **WANTED** button. Tapping the small heart on a card hearts it without opening it. The twelve cards are one data list in `soon.js` (`SS.SOON_CARDS`), each with its picture as a data field.

@@ -18,4 +18,6 @@ Left:
 - Spec 016 D7: I can't confirm from here that a dashboard drag-and-drop upload runs `_worker.js`. The first upload checks it. The fallback is `npx wrangler pages deploy`.
 - Story order and check-it-all: per Keegan's split, the other Developer session (PR #570) has these. I haven't opened a PR for either. So the prompt-order file stays open until check-it-all is done, and that session sets it to `done`.
 
+After #571 merged, its Game checks failed once in the party guests check (a check timing problem, not the game). Fixed in this PR. See the changelog, Dec 12, "A flaky party check steadied".
+
 No question for now.
