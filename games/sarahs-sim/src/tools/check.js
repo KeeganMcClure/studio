@@ -5536,9 +5536,11 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
           if (!(n > 150) || !(top > 15 && top < 45)) out.push('the friend is not drawn as a small figure on the map (' + n + ' px, top ' + top + ')');
           const x0 = a.x, y0 = a.y; let moved = false; for (let i = 0; i < 1500 && !moved; i++) { SS.partyTick(G, .1); SS.updateAgents(G, .1); moved = Math.hypot(a.x - x0, a.y - y0) > 1; }
           if (!moved) out.push('the friend does not mingle');
-          run(120);
-          const own = ['A placeholder party line.', 'Another placeholder party line.'];
-          if (!G.party || !G.party.heard.some(l => own.includes(l))) out.push('the friend never says one of their own party lines: ' + (G.party ? G.party.heard.join(' | ') : 'party over'));
+          // Keep hold of this party's lines: the party can wind down on its own (four minutes after the last guest) while we listen,
+          // if the friend took a while to start mingling.
+          const own = ['A placeholder party line.', 'Another placeholder party line.'], Pt = G.party;
+          if (Pt) run(120, () => Pt.heard.some(l => own.includes(l)));
+          if (!Pt || !Pt.heard.some(l => own.includes(l))) out.push('the friend never says one of their own party lines: ' + (Pt ? Pt.heard.join(' | ') : 'party over'));
           await frame();
         }
       }

@@ -19,6 +19,7 @@ What the Developer has built, newest first. The Designer reads this before every
 - **Checks:** a new block in `tools/check.js` searches the built page for every old line the prompt lists, and checks that no piece name says Grey. It also looks at the party card's lines at 320 × 480 and 430 × 932, with Bigger text off and on, and at the Creator's face row.
   - `ok   the every-word pass (Dec 11 prompt, words): none of the old words left in the build; the party card and the Creator's face row fit at 320 x 480 and 430 x 932, Bigger text off and on` (code and pictures)
   - The full run passed: `all checks passed (art: code)`, `all checks passed`, `all art checks passed` (run on the Dev branch with the later Dec 11 prompts stacked on top; the PR's own Game checks run this one alone).
+  - **A check fix found on this PR:** the online run failed once on the party guests check (prompt 7): `FAIL party guests ... the friend never says one of their own party lines: party over`. The game was fine. The party winds down on its own four minutes after the last guest arrives, and when the friend took a while to start mingling, the check was still listening when everyone went home. The check now keeps that party's lines and stops listening once the friend says one. It passed 3 times in code and once in pictures, run alone.
 
 ### Changes from the prompt
 
