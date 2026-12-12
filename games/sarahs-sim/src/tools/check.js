@@ -5954,6 +5954,28 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     if (!(kept > 0)) bad.push('the visit\'s heart is not kept through a reload (' + kept + ')');
     report('check it all: letting a friend in is one heart, kept, and makes them a party guest', bad.concat(errors)); await ctx.close();
   }
+  // ---------- 6bo. the New Year's catalog card waits for the fireworks (Keegan, Dec 12, check-it-all question 1: A) ----------
+  // With two holiday moments already in the book, midnight's nye moment earns the season garland. Its NEW IN YOUR CATALOG card
+  // used to pop over the fireworks; now it waits while they go (12:00 to 12:29 AM) and comes once they've stopped
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-12-31&clock=23:58' });
+    const bad = await page.evaluate(async () => {
+      const G = SSG, out = [], wait = ms => new Promise(r => setTimeout(r, ms)), b = SS.book();
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; await wait(1300);
+      ['first-snow', 'xmas-morning'].forEach(id => { b.moments[id] = b.moments[id] || { date: Date.now(), mode: 'life' }; });
+      delete b.moments.nye; G.save.made = G.save.made.filter(id => id !== 'season-garland'); G.menu = null;
+      SS.setDate(2027, 0, 1); SS.setClock(0, 0); await wait(2600); G.pop = null;
+      if (!SS.hasMoment('nye')) { out.push('midnight did not fire nye'); return out; }
+      if (!G.look.fireworks) out.push('no fireworks at midnight');
+      for (let i = 0; i < 3; i++) { await wait(1100); if (G.menu && G.menu.kind === 'reward') { out.push('the catalog card pops over the fireworks at 12:0' + i); break; } }
+      if (G.save.made.includes('season-garland') && !(G.menu && G.menu.kind === 'reward')) out.push('the garland was unlocked with no card');
+      SS.setClock(0, 30); await wait(2300);
+      if (G.look.fireworks) out.push('the fireworks are still going at 12:30 AM');
+      if (!(G.menu && G.menu.kind === 'reward' && G.menu.ids.includes('season-garland'))) out.push('no catalog card for the garland after the fireworks');
+      return out;
+    });
+    report('the New Year\'s catalog card waits for the fireworks, then comes (Keegan, Dec 12)', bad.concat(errors)); await ctx.close();
+  }
 
   // ---------- 7. test saves ----------
   {

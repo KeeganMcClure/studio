@@ -267,6 +267,8 @@
   // Life: unlock what the book has earned (once a second from game.js); the newest step gets its card
   SS.rewardsCheck = function (G) {
     if (G.mode !== 'life' || G.gig || G.menu || G.confirm) return false;
+    // New Year's midnight: the card waits while the fireworks go (12:00 to 12:29 AM), then comes (Keegan, Dec 12)
+    if (SS.newYearMidnight && SS.newYearMidnight(SS.now())) return false;
     var S = G.save, fresh = [];
     Object.keys(STEPS).forEach(function (k) {
       var n = SS.rewardSteps(k);
