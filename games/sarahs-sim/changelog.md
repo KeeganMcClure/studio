@@ -2,6 +2,21 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 12, 2026: The New Year's catalog card waits for the fireworks (Keegan's answers to the check-it-all questions)
+
+Keegan answered both check-it-all questions with A.
+- **1. The NYE midnight card (A): built.**
+  - A new catalog card no longer pops while the New Year's fireworks are going (12:00 to 12:29 AM on Jan 1).
+  - At midnight she gets the HAPPY NEW YEAR toast, the fireworks and the two of them. The card (usually the season garland, from the nye moment) waits and comes once the fireworks stop at 12:30.
+  - If she closes the game before then, it comes on her next open, as before.
+  - The change is in `rewards.js` (`SS.rewardsCheck`).
+- **2. Memory (A): no change.** It's left as it is, with a check on her phone during the Dec 20 to 22 sweep: play about 15 minutes, open Style, zoom to 3×, and feel for heat or slowness.
+- **Failing proof, then passing proof:** new check `6bo` puts two holiday moments in the book, plays midnight on New Year's Eve, watches the first few seconds, then moves the clock to 12:30.
+  - Before: `FAIL the New Year's catalog card waits for the fireworks, then comes (Keegan, Dec 12)` (`the catalog card pops over the fireworks at 12:00`).
+  - After: `ok   the New Year's catalog card waits for the fireworks, then comes (Keegan, Dec 12)`, in both art modes.
+  - These blocks also passed again in both modes: the first 20 minutes and dates (6u3), the rewards (6w), every moment can be earned (6ao), and party guests and chore pay (6bh). The full run is the PR's Game checks.
+- **Left:** nothing. No To do or Bugs line covers this.
+
 ## Dec 12, 2026: Check it all, the results (Dev prompt Dec 11, check-it-all)
 
 Every Dec 10 and 11 prompt is built and merged on Dev. This pass checked them in the built game (`dist`), fixed the one thing that was broken, and redid three older reviews. No new features. How it was seen:
