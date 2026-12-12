@@ -13,6 +13,12 @@ What the Developer has built, newest first. The Designer reads this before every
 - **Other lines like it:** I searched every game file for code after a `//` on the same line and found none.
 - **Left:** the rest of the check-it-all pass (results table, Parts B to D) comes in its own entry.
 
+## Dec 12, 2026: Two flaky checks steadied
+
+- **Fixed:** the party guests check (Dec 11, Job 1) failed about 2 runs in 5 in pictures mode, with "the friend never says one of their own party lines: party over". It read the party after the party had already ended while the friend mingled. The game was fine. The check now keeps hold of the party the friend came to and listens until one of their own lines is heard. It failed PR #571's Game checks after merge, and passed 11 runs in a row after the fix (8 in pictures mode, 3 in code). PR #570 fixed the same spot by keeping the party when the listening starts; this keeps it from the moment the party starts, so a party that ends during the mingle wait still counts.
+- **Also fixed:** the words-in-their-boxes check (6ar) failed once in this PR's Game checks with "Friends runs out of its box in the chat". It drew two frames, then compared the first frame's Friends text with the last frame's box. If the text font finished loading in between, the two had different widths. It now compares the same frame. The game draws each frame consistently, so nothing changed in the game.
+- **Left:** nothing.
+
 ## Dec 11, 2026: Friends' stories finish one at a time (Dev prompt Dec 11, story order)
 
 - **The oldest started story goes first** (`visitors.js` `SS.visitorDue`): the day's story visit now goes to the open story with the most visits done. Ties go to the earlier start day, then the order they're listed. Everything else is as before: one story visit a day in all, at most one visitor each time she opens the game, Not now waits a day, a neighbor waiting for pictures is skipped, and ordinary visits work as now on days with no story visit due.
