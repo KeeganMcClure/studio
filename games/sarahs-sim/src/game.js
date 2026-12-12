@@ -543,7 +543,7 @@
   };
   function backup() {
     G.changed(true);
-    SS.makeBackup().then(function (how) { G.toast(how === 'cancelled' ? 'NO BACKUP MADE' : 'BACKUP MADE', 2200, how === 'cancelled' ? '' : 'Keep the file somewhere safe, like Files. Import a save on the title reads it back.'); });
+    SS.makeBackup().then(function (how) { G.toast(how === 'cancelled' ? 'NO BACKUP MADE' : 'BACKUP MADE', 2200, how === 'cancelled' ? '' : 'Keep the file somewhere safe, like Files. IMPORT A SAVE on the title screen brings it back.'); });
   }
   function importSave() {
     StudioBackup.pick().then(function (text) {
@@ -559,7 +559,7 @@
   // ---------- Life: the action bubble ----------
   function openBubble(target, tip) {
     var acts = SS.actionsFor(G, target), isSarah = target.agent && target.agent.who === 'sarah';
-    if (!acts && !isSarah) { G.toast('NOTHING TO DO WITH THIS YET', 1000); return; }
+    if (!acts && !isSarah) { G.toast('IT\'S JUST FOR LOOKS', 1000); return; }
     // Sarah's bubble: her name and what she's doing, with her phone battery under it (spec 006, part C, What she's doing)
     var doing = isSarah && SS.sarahDoing(G);
     var title = isSarah ? 'SARAH' + (doing ? ' · ' + doing.toUpperCase() : '') : target.agent ? (target.agent.who.toUpperCase() + (target.agent.who === 'keegan' ? ' · AT HIS DESK' : '')) : target.door ? (target.door.front ? 'FRONT DOOR' : 'BACK DOOR') : SS.DEF[target.piece.id].name.toUpperCase();
@@ -1117,7 +1117,7 @@
       try { if (G.c && G.c.setTransform) G.c.setTransform(1, 0, 0, 1, 0, 0); } catch (e2) {}
       var msg = String((e && e.message) || e).slice(0, 90), where = String((e && e.stack) || '').split('\n').slice(0, 3).join(' | ').slice(0, 300);
       try { localStorage.setItem('ss.lastError', JSON.stringify({ at: new Date().toISOString(), msg: msg, where: where, screen: G.screen, menu: G.menu && G.menu.kind })); } catch (e3) {}
-      if (now - lastErrAt > 8000) { lastErrAt = now; try { G.toast('SOMETHING WENT WRONG', 6000, msg + ' (screenshot this for the Developer)'); } catch (e4) {} }
+      if (now - lastErrAt > 8000) { lastErrAt = now; try { G.toast('SOMETHING WENT WRONG', 6000, msg + ' (send Keegan a screenshot)'); } catch (e4) {} }
       if (window.console) console.error(e);
     }
     requestAnimationFrame(loop);

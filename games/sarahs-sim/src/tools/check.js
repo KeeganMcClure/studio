@@ -5714,6 +5714,39 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('January safety (Dec 11): the Home Screen card in iPhone Safari before the ribbon and never from the icon; unknown placed pieces go to storage as lost and come back; the private build stops without private.js and is fingerprinted; a copy before each new build, the last two kept, and Restore', bad);
   }
 
+  // ---------- 6bj. the every-word pass (Dec 11 Dev prompt, words): no old phrase left; the party card and the Creator's face row fit ----------
+  {
+    const bad = [], html = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8').replace(/window\.SS_ART = .*\n/, '');   // the art list's notes are never shown
+    ['for the Developer', 'CODE FACE', 'next build part', 'rest of the wardrobe', 'A PICKS', 'WITH THIS YET', 'neighbors are on their way', 'Grey crewneck', 'Grey sweat', 'you’ve built'].forEach(w => { if (html.indexOf(w) >= 0) bad.push('the build still has "' + w + '"'); });
+    for (const [w, h] of [[320, 480], [430, 932]]) for (const big of [false, true]) {
+      const s = await fresh({ w, h, init: () => localStorage.setItem('ss.gift', '1') }); const { page, errors } = s, tag = w + 'x' + h + (big ? ' bigger text' : '');
+      const r = await page.evaluate(async big => {
+        const G = SSG, out = [], frame = () => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+        SS.setBigText(big); G.openMode('sandbox');
+        // every word drawn, with where it starts and ends
+        const grab = async () => { const got = [], ft = G.c.fillText; G.c.fillText = function (t, x, y, mw) { const m = this.measureText(String(t)).width, wd = mw ? Math.min(mw, m) : m, a = this.textAlign, l = a === 'center' ? x - wd / 2 : a === 'right' || a === 'end' ? x - wd : x; const k = this.getTransform().a / G.K; got.push({ t: String(t), l: l * k, r: (l + wd) * k }); return ft.apply(this, arguments); }; await frame(); G.c.fillText = ft; return got; };
+        SS.openPartyCard(G); const pw = 208, px = Math.round((240 - pw) / 2);
+        const said = await grab();
+        ['Everyone you\'ve met drops by over a', 'few minutes, each with a little gift.', 'TAP ‹ › FOR ANOTHER HOLIDAY'].forEach(l => { const q = said.find(o => o.t === l); if (!q) out.push('the party card does not say ' + l); else if (q.l < px + 2 || q.r > px + pw - 2) out.push('the party card\'s "' + l + '" runs past its edge (' + Math.round(q.l) + ' to ' + Math.round(q.r) + ')'); });
+        G.menu = null; SS.openCreator(G);
+        const said2 = await grab(), cf = said2.find(o => o.t === 'CUSTOM FACE');
+        if (SS.drawnFaces(G.menu.p.look).length) {
+          if (!cf) out.push('the Creator\'s face row has no CUSTOM FACE chip');
+          const row = said2.filter(o => o === cf || said2.indexOf(o) > said2.indexOf(cf) && Math.abs(o.l - cf.l) < 240 && /^[A-Z0-9 ]+$/.test(o.t)).slice(0, 8);
+          const chips = G.hits.filter(hh => cf && hh.h === 15 && hh.y > 0).map(hh => hh.x + hh.w);
+          if (chips.some(r => r > 240) || (cf && cf.r > 240)) out.push('the Creator\'s face row runs off the screen');
+          void row;
+        }
+        G.menu = null; SS.setBigText(false);
+        return out;
+      }, big);
+      await page.evaluate(() => { SSG.menu = null; SS.openPartyCard(SSG); });
+      if (w === 320 || w === 430) await page.screenshot({ path: path.join(DIST, 'screen-words-party-' + w + (big ? '-big' : '') + '.png') });
+      r.forEach(x => bad.push(tag + ': ' + x)); errors.forEach(e => bad.push(tag + ': ' + e)); await s.ctx.close();
+    }
+    report('the every-word pass (Dec 11): none of the old phrases are left in the build; the party card and the Creator\'s face row fit at 320 x 480 and 430 x 932, Bigger text off and on', bad);
+  }
+
   // ---------- 7. test saves ----------
   {
     const dir = path.join(__dirname, '..', 'test-saves'), bad = [];

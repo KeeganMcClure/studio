@@ -92,7 +92,7 @@
   SS.openPartyCard = function (G) {
     if (G.party) { G.menu = null; G.toast('THE PARTY IS ON', 1600, 'Everyone is already here.'); return; }
     // nobody to come: every neighbor is waiting for their pictures (spec 008 part D) and she's met nobody else who comes
-    if (!SS.partyGuests(G).length) { G.menu = null; G.toast('NOBODY CAN COME YET', 1800, 'The neighbors aren\'t home yet.'); return; }
+    if (!SS.partyGuests(G).length) { G.menu = null; G.toast('NOBODY CAN COME YET', 1800, 'Let a visitor in first.'); return; }
     var pd = SS.partyDayFor(SS.now());
     G.menu = { kind: 'party', cur: 1, day: pd ? pd.day : 'eve', pick: true };
   };
@@ -150,7 +150,7 @@
     SS.hit(G, 0, 0, W, H, function () {});
     var n0 = G.hits.length; SS.drawTopBar(G, W); G.hits.length = n0;   // the top bar stays bright over the dim (party-v1), but takes no taps
     SS.use(c);
-    var w = 208, h = m.pick ? 202 : 194, x = Math.round((W - w) / 2), y = Math.max(30, Math.round((H - h) / 2) - 6);
+    var w = 208, h = m.pick ? 192 : 172, x = Math.round((W - w) / 2), y = Math.max(30, Math.round((H - h) / 2) - 6);
     SS.frame(x, y, w, h); SS.header(x, y, w, 'PARTY', m.pick ? null : D.name);
     if (m.pick) { // Sandbox: any holiday's decorations, with left and right
       var sw = SS.tw(D.name, 6), sx = x + w - 18;
@@ -166,12 +166,11 @@
     faces.forEach(function (f, i) { var fx = gx + i * 30, fy = y + 40 + ((Math.floor(t / 3) + i) % 6 === 0 ? -1 : 0); R(fx - 1, fy - 1, 26, 26, P.trayEdge); SS.neighborFace(c, f, fx, fy, 24, t); });
     SS.use(c);
     txt(m.day === 'keegan-bday' ? 'THROW KEEGAN A PARTY?' : m.day === 'sarah-bday' ? 'A PARTY FOR YOU?' : 'THROW A PARTY?', x + w / 2, y + 74, P.ink, 8, 'center');
-    SS.vt('Your neighbors drop by over a few', x + w / 2, y + 88, P.soft, 13, 'center');
-    SS.vt('minutes, each with a little gift.', x + w / 2, y + 100, P.soft, 13, 'center');
+    SS.vtFit('Everyone you\'ve met drops by over a', x + w / 2, y + 88, P.soft, 13, w - 12, 'center');   // a size smaller in Bigger text, inside the card
+    SS.vtFit('few minutes, each with a little gift.', x + w / 2, y + 100, P.soft, 13, w - 12, 'center');
     row(G, x + 8, y + 122, w - 16, 'INVITE EVERYONE', 'balloons', m.cur === 0, green, function () { m.cur = 0; SS.partyPick(G, 0); });
     row(G, x + 8, y + 145, w - 16, 'NOT THIS TIME', 'mug', m.cur === 1, green, function () { m.cur = 1; SS.partyPick(G, 1); });
-    txt('A PICKS · B IS NOT THIS TIME', x + w / 2, y + 176, P.soft, 5, 'center');
-    if (m.pick) txt('LEFT AND RIGHT: ANOTHER HOLIDAY', x + w / 2, y + 186, P.soft, 5, 'center');
+    if (m.pick) txt('TAP ‹ › FOR ANOTHER HOLIDAY', x + w / 2, y + 176, P.soft, 5, 'center');   // the card's own buttons say the rest (words pass, Dec 11)
   };
 
   // ---------- the chat: a holiday line pool, lines for a birthday, and reactions to her design (placeholders, Claude draft) ----------
@@ -224,9 +223,9 @@
     if (day === 'sarah-bday') { // on her birthday the cake comes out first
       var cake = G.W.pieces.filter(function (p) { return p.id === 'birthday-cake'; })[0] || SS.placeDressing(G, 'birthday-cake', { table: true });
       G.party.next = 12; G.party.cake = cake ? cake.uid : null;
-      G.toast('THE CAKE COMES FIRST', 3000, 'Candles lit, and the neighbors are on their way.');
-    } else if (day === 'keegan-bday') G.toast('A PARTY FOR KEEGAN', 2600, 'Green for St. Patrick\'s Day. The neighbors are on their way.');
-    else G.toast('PARTY TIME', 2200, n ? 'Decorations are up, and the neighbors are on their way.' : 'The neighbors are on their way.');
+      G.toast('THE CAKE COMES FIRST', 3000, 'Candles lit, and your guests are on their way.');
+    } else if (day === 'keegan-bday') G.toast('A PARTY FOR KEEGAN', 2600, 'Green for St. Patrick\'s Day. Your guests are on their way.');
+    else G.toast('PARTY TIME', 2200, n ? 'Decorations are up, and your guests are on their way.' : 'Your guests are on their way.');
     G.changed(true);
   };
   // the front door, from inside and out (the knock bubble shows over it)
