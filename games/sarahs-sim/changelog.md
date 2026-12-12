@@ -2,6 +2,26 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 11, 2026: The every-word pass (Dev prompt Dec 11, words)
+
+- **Wrong now:**
+  1. The party card: "A PICKS · B IS NOT THIS TIME" is gone (the card's own buttons say it). Sandbox's holiday picker has ‹ › arrows on the card, so its line reads **TAP ‹ › FOR ANOTHER HOLIDAY**. With the hint line gone the card is a little shorter (172 tall, 192 with the picker).
+  2. The party lines now mean everyone: the card says **"Everyone you've met drops by over a / few minutes, each with a little gift."**, all four toasts say **"Your guests are on their way."**, and Sandbox's NOBODY CAN COME YET says **"Let a visitor in first."** Checked: a neighbor's own lines (Biscuit, the baby, boxes, painting) are picked only for that neighbor's own chat (party.js `MINE[a.who]`), so they play only when that neighbor is a guest.
+  3. The Build tray's old note ("Upper floors and the four kinds of stairs" / "come in the next build part") is deleted: every one of the 8 tools has its own help, so nothing reached it. Style's empty tab says **Nothing here yet.** (Holiday tab: **Holiday clothes show up in their season.**)
+  4. The Creator's chip is **CUSTOM FACE**.
+  5. The crash toast ends **(send Keegan a screenshot)**.
+  6. **IT'S JUST FOR LOOKS** in place of NOTHING TO DO WITH THIS YET.
+- **Small polish:** 7. the Guide's Gigs & chores line; 8. the backup toast (**IMPORT A SAVE on the title screen brings it back.**); 9. the one curly apostrophe (the Creator's "Pick a home you've built."). No other curly quotes are in the game's words (the two left in style.js and visitors.js are code that straightens or reads them). 10. **Gray crewneck sweatshirt**, **Gray sweat shorts**; ids unchanged.
+- **Left:** nothing. No To do or Bugs line covers this.
+
+### Changes from the prompt
+
+- In Bigger text the two party card lines ran a few pixels past the card at every width, so they now shrink a size there to stay inside (`SS.vtFit`). At the usual size they draw as the prompt says.
+- "Grey sweat shorts" is still in the built file once, in a PixelLab art note that is never shown. The check leaves the art list out of its search.
+- **Checks:** the new line, ok in code and picture modes:
+  - `ok   the every-word pass (Dec 11): none of the old phrases are left in the build; the party card and the Creator's face row fit at 320 x 480 and 430 x 932, Bigger text off and on`
+  - Looked at the party card at 320 × 480 and 430 × 932 with Bigger text on: everything inside the card.
+
 ## Dec 11, 2026: Party guests over Christmas and no pay for an untouched chore (Dev prompt Dec 11, party guests and chore pay)
 
 - **Job 1, friends and family come to parties (the Dec 8 Job 7):** the party guest list (`party.js`) is now everyone she has met:

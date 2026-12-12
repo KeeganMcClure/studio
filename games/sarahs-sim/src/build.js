@@ -547,10 +547,7 @@
     } else if (B.tool === 'erase') {
       SS.vt('Tap a wall to erase it, or a floor tile to take it out.', 8, cy + 2, P.ink, 12);
       SS.vt(G.mode === 'life' ? 'You get back the coins you paid.' : 'Furniture that no longer fits goes to storage.', 8, cy + 14, P.soft, 12);
-    } else {
-      SS.vt(B.tool === 'stairs' ? 'Upper floors and the four kinds of stairs' : 'Doors, windows, floors and wallpapers', 8, cy + 2, P.ink, 12);
-      SS.vt('come in the next build part, after you play this one.', 8, cy + 14, P.soft, 12);
-    }
+    }   // every one of the 8 tools has its own help above (the old note about a later build part is gone: words pass, Dec 11)
     // kinds in two or three rows push the color row down: the tray takes the height it needs from the next frame (Dec 6: the
     // color row of floors and papers sat partly off the bottom)
     if (SS.TRAY_H.build !== needH) { SS.TRAY_H.build = needH; G.dirty = true; }

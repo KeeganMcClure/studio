@@ -15142,10 +15142,7 @@ var SS = window.SS = window.SS || {};
     } else if (B.tool === 'erase') {
       SS.vt('Tap a wall to erase it, or a floor tile to take it out.', 8, cy + 2, P.ink, 12);
       SS.vt(G.mode === 'life' ? 'You get back the coins you paid.' : 'Furniture that no longer fits goes to storage.', 8, cy + 14, P.soft, 12);
-    } else {
-      SS.vt(B.tool === 'stairs' ? 'Upper floors and the four kinds of stairs' : 'Doors, windows, floors and wallpapers', 8, cy + 2, P.ink, 12);
-      SS.vt('come in the next build part, after you play this one.', 8, cy + 14, P.soft, 12);
-    }
+    }   // every one of the 8 tools has its own help above (the old note about a later build part is gone: words pass, Dec 11)
     // kinds in two or three rows push the color row down: the tray takes the height it needs from the next frame (Dec 6: the
     // color row of floors and papers sat partly off the bottom)
     if (SS.TRAY_H.build !== needH) { SS.TRAY_H.build = needH; G.dirty = true; }
@@ -15466,7 +15463,7 @@ var SS = window.SS = window.SS || {};
     // Each one's parts are named as its picture names them (art.json), so a color painted in code paints the picture too.
     { id: 'pink-bralette', name: 'Pink bralette', tab: 'tops', slot: 'top', kind: 'tank', ours: true, price: 60, sw: rs('#f2aebf', '#f7f3ec', '#3b3236') },
     { id: 'black-tee', name: 'Black tee', tab: 'tops', slot: 'top', kind: 'tee', ours: true, price: 60, sw: rs('#3b3236', '#f7f3ec', '#a19aa0') },
-    { id: 'grey-crewneck', name: 'Grey crewneck sweatshirt', tab: 'tops', slot: 'top', kind: 'tee', sleeve: 'long', ours: true, price: 100, sw: rs('#a19aa0', '#34466e', '#efe4cf'),
+    { id: 'grey-crewneck', name: 'Gray crewneck sweatshirt', tab: 'tops', slot: 'top', kind: 'tee', sleeve: 'long', ours: true, price: 100, sw: rs('#a19aa0', '#34466e', '#efe4cf'),
       print: { front: ['NYC'], back: [], col: '#f7f3ec' } },
     { id: 'light-blue-sweatpants', name: 'Light blue wide-leg sweatpants', tab: 'bottoms', slot: 'bottom', kind: 'wide', parts: ['body'], ours: true, price: 80, sw: rs('#a8c4de', '#a19aa0', '#f3d2c4') },
     { id: 'light-denim-jacket', name: 'Light denim jacket', tab: 'tops', slot: 'coat', kind: 'jacket', len: 'hip', ours: true, price: 130, sw: [['#c9dcee', '#a8c4de', '#8aa9c6', '#6c8aa8']].concat(rs('#3b3236')) },
@@ -15481,7 +15478,7 @@ var SS = window.SS = window.SS || {};
     { id: 'white-fisherman-sandals', name: 'White fisherman sandals', tab: 'shoes', slot: 'shoes', kind: 'sandals', parts: ['upper'], ours: true, price: 80, sw: rs('#f7f3ec', '#c9a27a', '#3b3236') },
     { id: 'blue-satin-shirt-dress', name: 'Blue satin shirt dress', tab: 'dresses', slot: 'dress', kind: 'mini', sleeve: 'short', crew: true, ours: true, price: 140, sw: rs('#6a89c0', '#3b3236', '#c8a6d8') },
     { id: 'black-sports-bra', name: 'Black sports bra', tab: 'tops', slot: 'top', kind: 'tank', ours: true, price: 60, sw: rs('#3b3236', '#a19aa0', '#e46f8b') },
-    { id: 'grey-sweat-shorts', name: 'Grey sweat shorts', tab: 'bottoms', slot: 'bottom', kind: 'shorts', parts: ['body', 'button'], ours: true, price: 60, sw: rs('#a19aa0', '#3b3236', '#c8a6d8') },
+    { id: 'grey-sweat-shorts', name: 'Gray sweat shorts', tab: 'bottoms', slot: 'bottom', kind: 'shorts', parts: ['body', 'button'], ours: true, price: 60, sw: rs('#a19aa0', '#3b3236', '#c8a6d8') },
     { id: 'cream-ribbed-tee', name: 'Cream ribbed tee', tab: 'tops', slot: 'top', kind: 'tee', ours: true, price: 60, sw: rs('#efe4cf', '#3b3236', '#9cc1b6') },
     { id: 'forest-green-sweater', name: 'Forest green sweater', tab: 'tops', slot: 'top', kind: 'sweater', ours: true, price: 110, sw: rs('#3c6a55', '#7e2f3e', '#efe4cf') },
     { id: 'yellow-raincoat', name: 'Yellow raincoat', tab: 'tops', slot: 'coat', kind: 'raincoat', parts: ['body', 'sleeves'], ours: true, price: 130, sw: rs('#f3d38a', '#e46f6a', '#7fa7a0') },
@@ -16835,7 +16832,7 @@ var SS = window.SS = window.SS || {};
     if (pages > 1) { txt((m.page + 1) + '/' + pages, W - 52, y + 41, P.soft, 6, 'center'); hit(G, W - 84, y + 37, 32, 14, function () { if (m.page > 0) m.page--; }); hit(G, W - 52, y + 37, 24, 14, function () { if (m.page < pages - 1) m.page++; }); txt('‹', W - 72, y + 40, P.ink, 7); txt('›', W - 38, y + 40, P.ink, 7); }
     SS.searchButton(G, W - 27, y + 36);
     if (found && !list.length) SS.vt('Nothing matches. Try another word.', 8, y + 56, P.soft, 12);
-    else if (!list.length) { SS.vt(m.tab === 'holiday' ? 'Christmas clothes join with the rest of the wardrobe.' : 'More pieces come with the rest of the wardrobe.', 8, y + 56, P.soft, 12); }
+    else if (!list.length) { SS.vt(m.tab === 'holiday' ? 'Holiday clothes show up in their season.' : 'Nothing here yet.', 8, y + 56, P.soft, 12); }
     list.slice(m.page * 8, m.page * 8 + 8).forEach(function (it, j) {
       var colI = j % 4, row = Math.floor(j / 4);
       drawStyleCard(G, it, 5 + colI * 58, y + 50 + row * 30, m.page * 8 + j, o);
@@ -17490,7 +17487,7 @@ var SS = window.SS = window.SS || {};
       var dfs = m.tab === 'face' && SS.drawnFaces ? SS.drawnFaces(m.p.look) : [];
       if (dfs.length) {
         txt('DRAWN', 6, cy + 71, P.soft, 5);
-        chipRow(G, 40, cy + 68, [[null, 'CODE FACE']].concat(dfs.map(function (id) { return [id, id.replace(/^face-/, '').replace(/-/g, ' ').toUpperCase()]; })),
+        chipRow(G, 40, cy + 68, [[null, 'CUSTOM FACE']].concat(dfs.map(function (id) { return [id, id.replace(/^face-/, '').replace(/-/g, ' ').toUpperCase()]; })),
           function (k) { return (SS.drawnFaceFits(m.p.look, m.p.look.drawnFace) ? m.p.look.drawnFace : null) === k; }, function (k) { SS.creatorSet(G, 'drawnFace', k); });
       }
       if (L.colors) {
@@ -17666,7 +17663,7 @@ var SS = window.SS = window.SS || {};
     R(0, 0, W, H, 'rgba(34,18,28,.62)'); hit(G, 0, 0, W, H, function () { SS.moveIn(G, m.who, null); }, { block: true });
     var w = 200, rh = 18, h = 40 + homes.length * rh + 6, x = (W - w) / 2, y = Math.max(8, Math.round((H - h) / 2));
     SS.frame(x, y, w, h); SS.header(x, y, w, 'WHERE DO THEY LIVE?', rec ? rec.name : '');
-    SS.vt(homes.length > 1 ? 'Pick a home you’ve built.' : 'Build a home first, then move them in.', x + 8, y + 20, P.soft, 11);
+    SS.vt(homes.length > 1 ? 'Pick a home you\'ve built.' : 'Build a home first, then move them in.', x + 8, y + 20, P.soft, 11);
     homes.forEach(function (hm, i) {
       var ry = y + 36 + i * rh, on = i === m.cur;
       if (on) { R(x + 4, ry, w - 8, rh - 2, P.rose); R(x + 4, ry, w - 8, 1, P.roseHi); }
@@ -19467,7 +19464,7 @@ var SS = window.SS = window.SS || {};
   SS.openPartyCard = function (G) {
     if (G.party) { G.menu = null; G.toast('THE PARTY IS ON', 1600, 'Everyone is already here.'); return; }
     // nobody to come: every neighbor is waiting for their pictures (spec 008 part D) and she's met nobody else who comes
-    if (!SS.partyGuests(G).length) { G.menu = null; G.toast('NOBODY CAN COME YET', 1800, 'The neighbors aren\'t home yet.'); return; }
+    if (!SS.partyGuests(G).length) { G.menu = null; G.toast('NOBODY CAN COME YET', 1800, 'Let a visitor in first.'); return; }
     var pd = SS.partyDayFor(SS.now());
     G.menu = { kind: 'party', cur: 1, day: pd ? pd.day : 'eve', pick: true };
   };
@@ -19525,7 +19522,7 @@ var SS = window.SS = window.SS || {};
     SS.hit(G, 0, 0, W, H, function () {});
     var n0 = G.hits.length; SS.drawTopBar(G, W); G.hits.length = n0;   // the top bar stays bright over the dim (party-v1), but takes no taps
     SS.use(c);
-    var w = 208, h = m.pick ? 202 : 194, x = Math.round((W - w) / 2), y = Math.max(30, Math.round((H - h) / 2) - 6);
+    var w = 208, h = m.pick ? 192 : 172, x = Math.round((W - w) / 2), y = Math.max(30, Math.round((H - h) / 2) - 6);
     SS.frame(x, y, w, h); SS.header(x, y, w, 'PARTY', m.pick ? null : D.name);
     if (m.pick) { // Sandbox: any holiday's decorations, with left and right
       var sw = SS.tw(D.name, 6), sx = x + w - 18;
@@ -19541,12 +19538,11 @@ var SS = window.SS = window.SS || {};
     faces.forEach(function (f, i) { var fx = gx + i * 30, fy = y + 40 + ((Math.floor(t / 3) + i) % 6 === 0 ? -1 : 0); R(fx - 1, fy - 1, 26, 26, P.trayEdge); SS.neighborFace(c, f, fx, fy, 24, t); });
     SS.use(c);
     txt(m.day === 'keegan-bday' ? 'THROW KEEGAN A PARTY?' : m.day === 'sarah-bday' ? 'A PARTY FOR YOU?' : 'THROW A PARTY?', x + w / 2, y + 74, P.ink, 8, 'center');
-    SS.vt('Your neighbors drop by over a few', x + w / 2, y + 88, P.soft, 13, 'center');
-    SS.vt('minutes, each with a little gift.', x + w / 2, y + 100, P.soft, 13, 'center');
+    SS.vtFit('Everyone you\'ve met drops by over a', x + w / 2, y + 88, P.soft, 13, w - 12, 'center');   // a size smaller in Bigger text, inside the card
+    SS.vtFit('few minutes, each with a little gift.', x + w / 2, y + 100, P.soft, 13, w - 12, 'center');
     row(G, x + 8, y + 122, w - 16, 'INVITE EVERYONE', 'balloons', m.cur === 0, green, function () { m.cur = 0; SS.partyPick(G, 0); });
     row(G, x + 8, y + 145, w - 16, 'NOT THIS TIME', 'mug', m.cur === 1, green, function () { m.cur = 1; SS.partyPick(G, 1); });
-    txt('A PICKS · B IS NOT THIS TIME', x + w / 2, y + 176, P.soft, 5, 'center');
-    if (m.pick) txt('LEFT AND RIGHT: ANOTHER HOLIDAY', x + w / 2, y + 186, P.soft, 5, 'center');
+    if (m.pick) txt('TAP ‹ › FOR ANOTHER HOLIDAY', x + w / 2, y + 176, P.soft, 5, 'center');   // the card's own buttons say the rest (words pass, Dec 11)
   };
 
   // ---------- the chat: a holiday line pool, lines for a birthday, and reactions to her design (placeholders, Claude draft) ----------
@@ -19599,9 +19595,9 @@ var SS = window.SS = window.SS || {};
     if (day === 'sarah-bday') { // on her birthday the cake comes out first
       var cake = G.W.pieces.filter(function (p) { return p.id === 'birthday-cake'; })[0] || SS.placeDressing(G, 'birthday-cake', { table: true });
       G.party.next = 12; G.party.cake = cake ? cake.uid : null;
-      G.toast('THE CAKE COMES FIRST', 3000, 'Candles lit, and the neighbors are on their way.');
-    } else if (day === 'keegan-bday') G.toast('A PARTY FOR KEEGAN', 2600, 'Green for St. Patrick\'s Day. The neighbors are on their way.');
-    else G.toast('PARTY TIME', 2200, n ? 'Decorations are up, and the neighbors are on their way.' : 'The neighbors are on their way.');
+      G.toast('THE CAKE COMES FIRST', 3000, 'Candles lit, and your guests are on their way.');
+    } else if (day === 'keegan-bday') G.toast('A PARTY FOR KEEGAN', 2600, 'Green for St. Patrick\'s Day. Your guests are on their way.');
+    else G.toast('PARTY TIME', 2200, n ? 'Decorations are up, and your guests are on their way.' : 'Your guests are on their way.');
     G.changed(true);
   };
   // the front door, from inside and out (the knock bubble shows over it)
@@ -20773,7 +20769,7 @@ var SS = window.SS = window.SS || {};
       strip: 22, at: function (G, H) { return [110, (22 + H - SS.TRAY_H.closed) / 2]; },   // left of the view buttons
       can: function (G) { return G.mode === 'life' && !busy(G); }, go: function (G) { G.menu = null; } },
     { id: 'gigs', name: 'GIGS & CHORES', icon: 'gigs', label: 'CHORES', life: true,
-      steps: ['Tap the desk for FIND A GIG, or LET IN a visitor.', 'Design what they ask for, then tap HAND IN.', 'A sparkle marks a chore that\'s ready. Tap it, then DO IT.', 'Gigs and chores pay coins.'],
+      steps: ['Tap the desk for FIND A GIG. When someone knocks, tap LET IN.', 'Design what they ask for, then tap HAND IN.', 'A sparkle marks a chore that\'s ready. Tap it, then DO IT.', 'Gigs and chores pay coins.'],
       tip: 'SELL gives back every coin you paid for a piece.',
       shot: function (G) { homeShot(G); G.menu = { kind: 'chores', cur: 0 }; }, at: function (G, H) { return [120, H / 2]; },
       can: function (G) { return G.mode === 'life' && !busy(G) && !G.away; }, go: function (G) { G.menu = null; SS.findGigs(G); } },
@@ -22547,7 +22543,7 @@ var SS = window.SS = window.SS || {};
   };
   function backup() {
     G.changed(true);
-    SS.makeBackup().then(function (how) { G.toast(how === 'cancelled' ? 'NO BACKUP MADE' : 'BACKUP MADE', 2200, how === 'cancelled' ? '' : 'Keep the file somewhere safe, like Files. Import a save on the title reads it back.'); });
+    SS.makeBackup().then(function (how) { G.toast(how === 'cancelled' ? 'NO BACKUP MADE' : 'BACKUP MADE', 2200, how === 'cancelled' ? '' : 'Keep the file somewhere safe, like Files. IMPORT A SAVE on the title screen brings it back.'); });
   }
   function importSave() {
     StudioBackup.pick().then(function (text) {
@@ -22563,7 +22559,7 @@ var SS = window.SS = window.SS || {};
   // ---------- Life: the action bubble ----------
   function openBubble(target, tip) {
     var acts = SS.actionsFor(G, target), isSarah = target.agent && target.agent.who === 'sarah';
-    if (!acts && !isSarah) { G.toast('NOTHING TO DO WITH THIS YET', 1000); return; }
+    if (!acts && !isSarah) { G.toast('IT\'S JUST FOR LOOKS', 1000); return; }
     // Sarah's bubble: her name and what she's doing, with her phone battery under it (spec 006, part C, What she's doing)
     var doing = isSarah && SS.sarahDoing(G);
     var title = isSarah ? 'SARAH' + (doing ? ' · ' + doing.toUpperCase() : '') : target.agent ? (target.agent.who.toUpperCase() + (target.agent.who === 'keegan' ? ' · AT HIS DESK' : '')) : target.door ? (target.door.front ? 'FRONT DOOR' : 'BACK DOOR') : SS.DEF[target.piece.id].name.toUpperCase();
@@ -23117,7 +23113,7 @@ var SS = window.SS = window.SS || {};
       try { if (G.c && G.c.setTransform) G.c.setTransform(1, 0, 0, 1, 0, 0); } catch (e2) {}
       var msg = String((e && e.message) || e).slice(0, 90), where = String((e && e.stack) || '').split('\n').slice(0, 3).join(' | ').slice(0, 300);
       try { localStorage.setItem('ss.lastError', JSON.stringify({ at: new Date().toISOString(), msg: msg, where: where, screen: G.screen, menu: G.menu && G.menu.kind })); } catch (e3) {}
-      if (now - lastErrAt > 8000) { lastErrAt = now; try { G.toast('SOMETHING WENT WRONG', 6000, msg + ' (screenshot this for the Developer)'); } catch (e4) {} }
+      if (now - lastErrAt > 8000) { lastErrAt = now; try { G.toast('SOMETHING WENT WRONG', 6000, msg + ' (send Keegan a screenshot)'); } catch (e4) {} }
       if (window.console) console.error(e);
     }
     requestAnimationFrame(loop);
