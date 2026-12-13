@@ -2,6 +2,17 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 13, 2026: Free animation fixes, 5 of 8: asleep alone in pictures, with a slow breath (Designer mailbox, 2026-12-13-sarahs-sim-free-animation-fixes.md)
+
+- **Before:** `pose-bed-solo` (studio PR #539) was in the art list but nothing drew it, so Sarah or Keegan asleep alone was the old code head and a code bump of covers.
+- **Now,** as the art request's For the Developer says: sleeping alone (Sleep, Nap, Lie in without the other), they are the solo picture, recolored from what they sleep in, with the pillow at the bed's head end in their lane and the anchor at the foot of the covers. Single and double beds, either lane. It has no zoom drawing, so at 2× and 3× the map picture is scaled up.
+- **A slow breath:** about every 4 seconds the blanket's top rows rise 1 px for a second and a half. The same on `pose-bed-pair` when they sleep together.
+- **Deviation:** the picture is seen from above with the pillow at its top. In the two bed turns where the head end points toward you (down the screen), it would float above the bed with the pillow at the foot, so those keep the code head and covers, as before. Scrolling in bed (the phone over her face) stays code, as the request says.
+- **Lose nothing:** with `?art=code` the code head and covers, as before. No save key changed.
+- **Files:** `agents.js` (`drawLie`), `pixart.js` (`SS.artBedSolo`, the breath), `together.js` (one line: the pair's breath).
+- **What I saw** (Sarah and Keegan on the double bed and a single bed, all four bed turns, home turned 0 and 2, at 1× and 3×): the picture on the pillow in turns 0 and 3, the code figure in turns 1 and 2, the blanket edge lifting a pixel.
+- **Checks.** New check `6cd`, both art modes: `ok   asleep alone in pictures, single and double beds, every turn (head toward you stays code), with the slow breath alone and together (Keegan, Dec 13, fix 5)`. Also passed again in both modes: turning the home (6c), together moments (6ah, 6aj).
+
 ## Dec 13, 2026: Free animation fixes, 3 of 8: Sarah and Keegan breathe while standing (Designer mailbox, 2026-12-13-sarahs-sim-free-animation-fixes.md)
 
 - **Before:** their standing picture stood dead still, while the code figure and the neighbors took a small breath.

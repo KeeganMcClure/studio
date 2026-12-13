@@ -1271,9 +1271,37 @@
     return { im: A.paint(id, 'map.front', cols, {}), an: A.anchor(id, 'map.front'), zim: zoomZ() && A.has(id, 'zoom.front') ? A.paint(id, 'zoom.front', cols, {}) : null };
   };
   // draws a pair picture (artPairPic) with its top left at x, y: its zoom picture at zoom (spec 015 part C), flipped or not
-  SS.drawPairPic = function (c, P, x, y, flip) {
+  SS.drawPairPic = function (c, P, x, y, flip, breath) {
     seen(P.zim ? 'pair' : 'map-pair'); var im = P.zim || P.im, w = P.im.width, h = P.im.height; c.imageSmoothingEnabled = false;
+    if (breath) im = SS.bedBreath(im, im.width / w);   // asleep together: the slow breath (free animation fixes, Job 5)
     if (flip) { c.save(); c.translate(x + w, y); c.scale(-1, 1); c.drawImage(im, 0, 0, w, h); c.restore(); } else c.drawImage(im, x, y, w, h);
+  };
+  // asleep alone in bed (pose-bed-solo, studio PR #539; free animation fixes, Job 5): seen from above like pose-bed-pair, the
+  // tee, skin and hair from what they sleep in, the pillow and light blue blanket as drawn. { im, an } or null for the code
+  // head and covers. It has no zoom size: at 2x and 3x the map picture is drawn scaled up
+  SS.artBedSolo = function (who) {
+    var G = SS.G; if (!A.any() || !G || !G.save || (who !== 'sarah' && who !== 'keegan')) return null;
+    var v = who + '.map.front', D = SS.mapWear && SS.mapWear(G, who, true); if (!D || !D.k || !A.has('pose-bed-solo', v)) return null;
+    var cs = wearColors(G, who, D); seen('bed-solo');
+    return { im: A.paint('pose-bed-solo', v, { top: cs.top, skin: cs.skin, hair: cs.hair }, {}), an: A.anchor('pose-bed-solo', v) };
+  };
+  // a slow breath under the blanket (Job 5): about every 4 seconds the blanket's top rows rise 1 px (k pixels of a picture k
+  // times the map's size) for a second and a half. The blanket is the light blue below the pillow; each column's top few blue
+  // pixels move up. Kept per picture
+  var BREATH = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
+  SS.bedBreathing = function (t) { return ((t || 0) % 4000) < 1500; };
+  SS.bedBreath = function (cv, k) {
+    k = Math.max(1, Math.round(k || 1)); var got = BREATH && BREATH.get(cv); if (got && got[k]) return got[k];
+    var w = cv.width, h = cv.height, src = cv.getContext('2d').getImageData(0, 0, w, h), d = src.data, out = document.createElement('canvas'); out.width = w; out.height = h;
+    var oc = out.getContext('2d'), od = oc.createImageData(w, h); od.data.set(d);
+    var blue = function (i) { return d[i + 3] > 127 && d[i + 2] > 140 && d[i + 2] > d[i] + 25 && d[i + 2] >= d[i + 1]; };
+    for (var x = 0; x < w; x++) for (var y = Math.floor(h * .4); y < h - 3 * k; y++) {
+      if (!blue((y * w + x) * 4)) continue;
+      for (var j = 0; j < 3 * k; j++) { var a = ((y + j) * w + x) * 4, b = ((y - k + j) * w + x) * 4; if (y - k + j < 0) continue; for (var q = 0; q < 4; q++) od.data[b + q] = d[a + q]; }
+      break;
+    }
+    oc.putImageData(od, 0, 0); if (BREATH) { if (!got) BREATH.set(cv, got = {}); got[k] = out; }
+    return out;
   };
   // ---------- the memory book's portraits (spec 007 part A, Portrait photos; mockups/memory-book-photos-v2, option B) ----------
   // The photo-size pose pictures (art.json "photo" size: the full drawings the map poses were shrunk from), 1:1, recolored like

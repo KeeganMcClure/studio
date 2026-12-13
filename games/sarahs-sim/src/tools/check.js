@@ -6175,6 +6175,52 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('Sarah and Keegan breathe while standing: the whole picture dips 1 px every 2 to 3 seconds at 1x, 2x and 3x, not while walking, in four outfits (Keegan, Dec 13, fix 3)', bad.concat(errors)); await ctx.close();
   }
 
+  // ---------- 6cd. asleep alone in pictures, with a slow breath (Keegan, Dec 13, free animation fixes 5) ----------
+  // Sleeping alone in a bed whose head end is up the screen, Sarah and Keegan are the pose-bed-solo picture (pillow at the head
+  // end in their lane, anchor at the foot of the covers), on a single and a double bed, in both turns of the home that show it;
+  // a bed with its head toward you, or scrolling in bed, keeps the code. The blanket's top rises 1 px every 4 seconds, alone
+  // and in pose-bed-pair. ?art=code keeps the code head and covers
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const bad = await page.evaluate(async () => {
+      await StudioArt.ready; if (StudioArt.loadAll) await StudioArt.loadAll();
+      const G = SSG, out = [], art = StudioArt.any(), frame = () => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      G.confirm = null; G.menu = null; G.openMode('life'); SS.setClock(23, 30); G.knock = null; G.tray.open = false; SS.stopActions(G);
+      const u = SS.updateAgents; SS.updateAgents = function () {};
+      const W = G.W, bed = W.pieces.find(p => W.def(p).use === 'bed'), id0 = bed.id, r0 = bed.r || 0, k0 = SS.view.k;
+      const solo = SS.artBedSolo; let calls = 0, drawn = 0; SS.artBedSolo = function () { calls++; const r = solo.apply(this, arguments); if (r) drawn++; return r; };
+      try {
+        for (const id of ['double-bed', 'single-bed']) for (const k of [0, 2]) for (const r of [0, 1, 2, 3]) for (const who of ['sarah', 'keegan']) {
+          bed.id = id; bed.r = r; SS.forgetSprite(bed.uid); SS.view.k = k;
+          const a = G.people[who], o = G.people[who === 'sarah' ? 'keegan' : 'sarah']; o.hidden = true; a.hidden = false; SS.agentGetUp(G, a); a.f = W.floorOf(bed); a.path = []; a.act = null; a.arms = null; SS.seatPerson(G, a, bed, 'lie'); G.setFloor(a.f);
+          calls = 0; drawn = 0; G.version++; await frame();
+          const d = W.def(bed), M = SS.Model(null, d, bed, { x: bed.x, y: bed.y, rot: r }), lane = d.w >= 2 ? [d.w * .3, d.w * .7] : [d.w / 2];
+          const near = lane.map(l => M.wp(l, d.d * .5)).sort((p, q) => Math.hypot(p[0] - a.x, p[1] - a.y) - Math.hypot(q[0] - a.x, q[1] - a.y))[0];
+          const ln = lane.find(l => { const q = M.wp(l, d.d * .5); return q[0] === near[0] && q[1] === near[1]; });
+          const hq = SS.vp(...M.wp(ln, .12), 0), fq = SS.vp(...M.wp(ln, d.d - .08), 0), up = hq[1] < fq[1] - 4, tag = who + ' on the ' + id + ' turned ' + r + ', home turn ' + k;
+          if (!calls && up) out.push(tag + ': not drawn in bed');
+          if (art && up && !drawn) out.push(tag + ': asleep alone is not the picture');
+          if (!up && drawn) out.push(tag + ': head toward you, but the picture is drawn');
+          if (!art && drawn) out.push('with ?art=code, ' + tag + ' is a picture');
+          if (art && up && drawn && a.lieHead && Math.abs(a.lieHead[0] - (hq[0] + fq[0]) / 2) > 2) out.push(tag + ': the picture is not in her lane');
+          a.arms = 'phone'; drawn = 0; G.version++; await frame(); if (drawn) out.push(tag + ': scrolling in bed is the picture'); a.arms = null;
+          o.hidden = false;
+        }
+        // the slow breath: the blanket's top rises about every 4 seconds, alone and together
+        if (art) {
+          const P = SS.artBedSolo('sarah'); const b = SS.bedBreath(P.im, 1);
+          if (b.toDataURL() === P.im.toDataURL()) out.push('the solo blanket does not rise');
+          const on = [0, 1000, 2000, 3000, 4000, 5000].map(t => SS.bedBreathing(t)); if (!on[0] || on[2] || !on[4]) out.push('the slow breath is not about every 4 seconds: ' + on.join(' '));
+          const PP = SS.artPairPic('pose-bed-pair'); if (!PP) out.push('no pose-bed-pair picture'); else {
+            const draw = br => { const cv = document.createElement('canvas'); cv.width = 80; cv.height = 50; SS.drawPairPic(cv.getContext('2d'), PP, 4, 4, false, br); return cv.toDataURL(); };
+            if (draw(true) === draw(false)) out.push('asleep together, the blanket does not rise'); }
+        }
+      } finally { SS.updateAgents = u; SS.artBedSolo = solo; bed.id = id0; bed.r = r0; SS.forgetSprite(bed.uid); SS.view.k = k0; G.people.sarah.hidden = false; G.people.keegan.hidden = false; }
+      return out;
+    });
+    report('asleep alone in pictures, single and double beds, every turn (head toward you stays code), with the slow breath alone and together (Keegan, Dec 13, fix 5)', bad.concat(errors)); await ctx.close();
+  }
+
   // ---------- 6bw. on the sofa together, and a cat past the stairs (Keegan, Dec 13, couch-stairs-shelf 1, 2 and 4) ----------
   // Keegan gaming on the sofa sat side-on beside Sarah sitting front on: on a sofa people sit from the front, so he games in the
   // sit picture with the controller in his lap. Sarah, nearer the camera, drew under him: a person's or a cat's drawing now
