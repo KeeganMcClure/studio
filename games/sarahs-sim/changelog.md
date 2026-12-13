@@ -2,6 +2,23 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 13, 2026: Ralph runs away from the vacuum (Designer mailbox, 2026-12-13-sarahs-sim-ralph-runs-from-vacuum.md)
+
+Keegan: "On the vacuum minigame, Ralph should run away from the vacuum." Built to the new Vacuum lines in the bible's Chores table and spec 005's chores table. No PixelLab gens: Ralph's own sit and walk pictures (and his code drawing with `?art=code`).
+- **What he does now** (`chores.js`, the vacuum room):
+  - He sits on the floor until the vacuum comes within 1.5 tiles of him.
+  - Then he runs, about six times faster than his old slow walk, with quick walk-frame swaps, to a spot away from the vacuum (along the line from it through him, kept in the room; a far corner if that would still be close to it). He faces the way he runs, flipping his picture.
+  - He sits again where he stops. After the second chase, or 8 seconds after the first drag, whichever comes first, he runs out of the door at the back and stays gone.
+  - He never blocks dust: the dust under him still vacuums.
+  - The `ralph-vacuum` moment still fires on the first drag, as before.
+  - The blender and the mower are unchanged: Ralph still slowly leaves there.
+- **Checked:** new check `6br` opens the vacuum, drags far from him (he stays put, the moment fires), drags near him (he runs, flipped the way he goes, fast, then sits away from the vacuum), vacuums the dust under him, chases him a second time (he leaves and doesn't come back), then opens it again and never chases him (he stays past 6.5 seconds and is gone soon after 8).
+  - `ok   Ralph sits, runs from the vacuum facing the way he goes, and leaves after two chases or 8 seconds (Keegan, Dec 13)`, in both art modes.
+  - These blocks passed again in both art modes: the eight chores (6u, including Ralph leaving the yard when the mower starts) and the minigame review (6u4).
+- **Frames of the chase:** sitting, running right from the vacuum, sitting again, running left (flipped) on the second chase, heading for the door, gone; in pictures and in code (in the session scratchpad, not the repo).
+- **Seen, not changed:** the bible's line on Ralph in The cats ("When the vacuum, the blender or the mower starts, he slowly leaves the room") still says slowly for the vacuum too. The Chores table and spec 005 now say he runs, and this follows them.
+- **Left:** nothing. No To do or Bugs line covers this.
+
 ## Dec 13, 2026: An easier-to-see chore sparkle, with a glowing floor square (Designer mailbox, 2026-12-13-sarahs-sim-chore-sparkle.md)
 
 Keegan: "The diamond over the sink is difficult to see. Maybe also highlighting the square as well?" Built to the new line in spec 005, How she finds them. All code, no PixelLab gens.

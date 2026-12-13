@@ -6196,6 +6196,60 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('the chore sparkle is bigger and outlined, its floor square glows and takes a tap, at 1x, 2x and 3x (Keegan, Dec 13)', bad.concat(errors)); await ctx.close();
   }
 
+  // ---------- 6br. Ralph runs away from the vacuum (Keegan, Dec 13; bible and spec 005, the chores table) ----------
+  // He sits until the vacuum comes within about 1.5 tiles, then runs (fast walk frames) to a spot away from it, facing the way he
+  // runs; after two chases, or 8 seconds from the first drag, he runs out of the room and stays gone. The dust under him still
+  // vacuums, and the ralph-vacuum moment still fires the first time
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const bad = await page.evaluate(async () => {
+      const G = SSG, out = [], wait = ms => new Promise(r => setTimeout(r, ms)), frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null;
+      const b = SS.book(); delete b.moments['ralph-vacuum'];
+      const open = async () => { G.menu = null; SS.openChore(G, 'vacuum'); await frame(); return G.menu; };
+      const to = (m, x, y, type) => { const q = SS.choreIso(x, y); SS.chorePointer(G, type || 'move', { x: q[0], y: q[1] }); };
+      const drag = (m, x, y) => { to(m, m.tool[0], m.tool[1], 'down'); to(m, x, y); to(m, x, y, 'up'); };
+      const far = (m, R) => Math.hypot(R.x - m.tool[0], R.y - m.tool[1]);
+      // 1. he sits before the first drag, and while the vacuum is far off
+      let m = await open(); await wait(400); let R = m.ralph;
+      if (!R || R.mode !== 'sit') out.push('Ralph is not sitting when the vacuum opens');
+      const r0 = [R.x, R.y];
+      drag(m, .8, .8); await wait(500);
+      if (!SS.hasMoment('ralph-vacuum')) out.push('the ralph-vacuum moment does not fire on the first drag');
+      if (R.mode !== 'sit' || R.x !== r0[0] || R.y !== r0[1]) out.push('Ralph moves before the vacuum comes near (' + R.mode + ')');
+      // 2. the vacuum comes near: he runs off, away from it, flipped the way he runs, fast; then sits again
+      const before = [R.x, R.y]; drag(m, R.x - 1, R.y + .2); await frame();
+      if (R.mode !== 'run') out.push('Ralph does not run when the vacuum comes within 1.5 tiles (' + R.mode + ')');
+      const goesLeft = (R.tx - R.ty) < (before[0] - before[1]);
+      if (R.flip !== goesLeft) out.push('Ralph does not face the way he runs (going ' + (goesLeft ? 'left' : 'right') + ', flip ' + R.flip + ')');
+      await wait(250); if (Math.hypot(R.x - before[0], R.y - before[1]) < .4) out.push('Ralph runs no faster than a slow walk');
+      for (let i = 0; i < 30 && R.mode === 'run'; i++) await wait(100);
+      if (R.mode !== 'sit') out.push('Ralph does not sit again after the first chase (' + R.mode + ')');
+      if (far(m, R) < 1.5) out.push('Ralph ran to a spot still near the vacuum (' + far(m, R).toFixed(2) + ' tiles)');
+      if (R.chases !== 1) out.push('one chase counted as ' + R.chases);
+      // 3. the dust under him still vacuums
+      m.dust[0].gone = false; m.dust[0].x = R.x; m.dust[0].y = R.y; const dx = R.x, dy = R.y;
+      drag(m, dx, dy); if (!m.dust[0].gone) out.push('the dust under Ralph cannot be vacuumed');
+      await frame();
+      // 4. the second chase: he leaves the room and stays gone
+      for (let i = 0; i < 30 && R.mode === 'run'; i++) await wait(100);
+      if (R.mode === 'sit') { drag(m, R.x + .5, R.y); await frame(); }
+      if (R.chases < 2) out.push('the second chase did not count (' + R.chases + ')');
+      for (let i = 0; i < 50 && R.mode !== 'gone'; i++) await wait(100);
+      if (R.mode !== 'gone') out.push('Ralph does not leave the room after two chases (' + R.mode + ')');
+      drag(m, 3, 3); await wait(300); if (R.mode !== 'gone') out.push('Ralph comes back after leaving');
+      SS.choreBack ? SS.choreBack(G) : null; G.menu = null;
+      // 5. never chased: he leaves 8 seconds after the first drag
+      m = await open(); R = m.ralph; drag(m, .8, .8); const t0 = performance.now();
+      await wait(6500); if (R.mode !== 'sit') out.push('unchased, Ralph leaves before 8 seconds (' + Math.round((performance.now() - t0) / 100) / 10 + ' s, ' + R.mode + ')');
+      for (let i = 0; i < 60 && R.mode !== 'gone'; i++) await wait(100);
+      if (R.mode !== 'gone') out.push('unchased, Ralph has not left 12 seconds after the first drag');
+      G.menu = null;
+      return out;
+    });
+    report('Ralph sits, runs from the vacuum facing the way he goes, and leaves after two chases or 8 seconds (Keegan, Dec 13)', bad.concat(errors)); await ctx.close();
+  }
+
   // ---------- 7. test saves ----------
   {
     const dir = path.join(__dirname, '..', 'test-saves'), bad = [];
