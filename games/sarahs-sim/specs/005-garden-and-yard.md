@@ -168,7 +168,7 @@ The eight chores in the bible's table (Garden, Chore minigames) share one frame,
 
 **How she finds them** (Life mode):
 
-- A chore shows up on its spot as a soft sparkle when it's ready to do. The lawn grows long after a few real days. Dishes stack up after Keegan cooks. The laundry basket fills, and so on.
+- A chore shows up on its spot as a sparkle when it's ready to do, and the floor square in front of it glows softly, so it's easy to see even over a busy counter (Keegan, Dec 13). The lawn grows long after a few real days. Dishes stack up after Keegan cooks. The laundry basket fills, and so on.
 - Tapping the spot asks **Do it / Not now**, with the cursor on Not now.
 - Seasonal chores only show up in their season: mowing and weeding from spring to fall, raking in fall and shoveling snow in winter.
 - Nothing bad happens if she leaves a chore. Long grass is just long grass (pillar 3).
@@ -184,7 +184,7 @@ The eight chores in the bible's table (Garden, Chore minigames) share one frame,
 | Rake leaves | Drag to sweep leaves into one pile | When it's done, a cat may jump in the pile and scatter a few. That doesn't lower the rating |
 | Shovel snow | Drag along the path to the door to clear it | Snow piles up at the edges |
 | Dishes | Drag to scrub each plate, then tap to rinse and stack | The stack wobbles but never falls |
-| Vacuum | Drag over the floor until the dust is gone | Ralph slowly leaves the room on screen as soon as it starts |
+| Vacuum | Drag over the floor until the dust is gone | Ralph runs away from the vacuum: when it comes near him he scampers off in the other direction, and once it has chased him a couple of times he leaves the room (Keegan, Dec 13) |
 | Fold laundry | Drag each piece to fold it in two steps, then onto the stack | Sometimes a cat is asleep in the basket and has to be lifted out first |
 
 **Done when:**
