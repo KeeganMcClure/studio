@@ -6030,6 +6030,76 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('cats walk with all five drawn frames: f1 to f4 in order, at 1x, 2x and 3x, bare, in each hat and Ralph\'s bowtie, across the home and in the mowing (Keegan, Dec 13)', bad.concat(errors)); await ctx.close();
   }
 
+  // ---------- 6ca. the cat moves already drawn (Keegan, Dec 13, free animation fixes 1) ----------
+  // Eating, grooming and playing play every loop frame, one a beat; Ralph's flop plays once and holds its last frame; the side
+  // sit is its own picture. In every hat and Ralph's bowtie they stay pictures (a hat laid on where none is drawn), at 1x, 2x
+  // and 3x. In the home: after FILL the hungry cats eat at the bowl, then get up; the wand has the cat in its play picture until
+  // the play ends; a sitting cat grooms now and then; a cat sits side-on after a walk half the time. ?art=code keeps code cats
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const bad = await page.evaluate(async () => {
+      await StudioArt.ready; if (StudioArt.loadAll) await StudioArt.loadAll();
+      const G = SSG, out = [], art = StudioArt.any(), run = n => { for (let i = 0; i < n; i++) SS.updateAgents(G, .05); };
+      const looks = [['bare', {}], ['in the Santa hat', { hat: true }], ['in the pink party hat', { hat: 'pink' }], ['in the green party hat', { hat: 'green' }], ['in his bowtie', { bow: true }]];
+      const draw = (who, o, z) => { const cv = document.createElement('canvas'); cv.width = 120; cv.height = 120; const c = cv.getContext('2d'); SS.ZOOM = z; SS.ZSEEN = {}; try { c.scale(z, z); SS.cat(c, who, 18, 34, o); } finally { SS.ZOOM = 1; } return [cv.toDataURL(), Object.keys(SS.ZSEEN).join(',')]; };
+      ['louie', 'ralph'].forEach(who => looks.forEach(([name, look]) => {
+        if (look.bow && who !== 'ralph') return;
+        ['eat', 'lick', 'play', 'sitside'].forEach(pose => {
+          const e = StudioArt.entry(who + '-' + pose), ts = e && e.frames ? [0, 250, 500, 750] : [0];
+          if (art) { const vs = ts.map(t => (SS.artCatKey(who, pose, Object.assign({ t: 40000 + t }, look)) || {}).view); if (vs.some(v => !v)) out.push(who + ' ' + pose + ' ' + name + ': no picture'); else if (new Set(vs).size < ts.length) out.push(who + ' ' + pose + ' ' + name + ': ' + new Set(vs).size + ' frames over ' + ts.length + ' beats'); }
+          [1, 2, 3].forEach(z => { const ps = ts.map(t => draw(who, Object.assign({ pose, t: 40000 + t }, look), z));
+            if (art && ps.some(p => /code-cat/.test(p[1]))) out.push(who + ' ' + pose + ' ' + name + ' at ' + z + 'x: drawn in code');
+            if (art && z > 1 && ps.some(p => !/(^|,)cat@/.test(p[1]))) out.push(who + ' ' + pose + ' ' + name + ' at ' + z + 'x: not from its zoom picture');
+            if (art && ts.length > 1 && new Set(ps.map(p => p[0])).size < ts.length) out.push(who + ' ' + pose + ' ' + name + ' at ' + z + 'x: only ' + new Set(ps.map(p => p[0])).size + ' different frames');
+            if (art && look !== looks[0][1] && pose !== 'sitside' && !ps.every(p => /cat-layhat/.test(p[1]))) out.push(who + ' ' + pose + ' ' + name + ' at ' + z + 'x: no hat laid on');
+            if (!art && ps.some(p => !/code-cat/.test(p[1]))) out.push(who + ' ' + pose + ' with ?art=code: not the code cat'); });
+        });
+      }));
+      if (art) { const fv = d => (SS.artCatKey('ralph', 'flop', { t: 50000 + d, since: 50000 }) || {}).view, got = [0, 250, 500, 750, 3000].map(fv).join(' ');
+        if (got !== 'side.f1 side.f2 side.f3 side.f4 side.f4') out.push('Ralph\'s flop plays ' + got + ', not f1 to f4 once and then f4'); }
+      // in the home, Life
+      G.confirm = null; G.menu = null; G.openMode('life'); SS.setClock(14, 0); G.knock = null; G.tray.open = false; SS.stopActions(G);
+      const W = G.W, L = G.cats.louie, R = G.cats.ralph, nL = SS.catNeedsOf(G, 'louie'), nR = SS.catNeedsOf(G, 'ralph');
+      const cat = SS.cat; let seen = []; SS.cat = function (c, who, x, y, o) { seen.push([who, o.pose, o.since]); return cat.apply(this, arguments); };
+      const frame = () => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      try {
+        // FILL: both hungry, both eat by the bowl, then get up
+        const bowl = W.pieces.find(p => p.id === 'cat-bowls');
+        if (!bowl) out.push('no cat bowls in the home'); else {
+          nL.hunger = .3; nR.hunger = .3; nL.play = nR.play = nL.litter = nR.litter = 1;
+          SS.chooseAction(G, { piece: bowl }, SS.ACTIONS.bowl[0]); for (let i = 0; i < 3000 && (G.act || G.people.sarah.path.length); i++) SS.updateAgents(G, .05);
+          const ate = { louie: 0, ralph: 0 }; let t = 0;
+          for (; t < 1200 && !(ate.louie && ate.ralph); t++) { SS.updateAgents(G, .05); [L, R].forEach(c => { if (c.pose === 'eat' && !c.path.length) ate[c.who] = ate[c.who] || t; }); }
+          ['louie', 'ralph'].forEach(w => { if (!ate[w]) out.push('after FILL, a hungry ' + w + ' does not eat at the bowl'); });
+          const ec = [L, R].filter(c => c.pose === 'eat'); if (ec.some(c => Math.hypot(c.x - (W.foot(bowl)[0] + W.foot(bowl)[2]) / 2, c.y - (W.foot(bowl)[1] + W.foot(bowl)[3]) / 2) > 1.6)) out.push('a cat eats away from the bowl');
+          seen = []; G.setFloor(W.floorOf(bowl)); { const u = SS.updateAgents; SS.updateAgents = function () {}; try { G.version++; await frame(); } finally { SS.updateAgents = u; } } if (art && !seen.some(s => s[1] === 'eat')) out.push('an eating cat is not drawn eating');
+          run(160); if ([L, R].some(c => c.pose === 'eat')) out.push('a cat is still eating 8 seconds after it started');
+          // a cat that isn't hungry stays where it is
+          SS.stopActions(G); nL.hunger = .95; nR.hunger = .95; L.path = []; R.path = []; SS.catsEat(G, bowl); if (L.path.length || R.path.length) out.push('a full cat goes to the bowl after FILL');
+        }
+        // the feather wand: the play picture while playing, then sitting again
+        [L, R].forEach(c => { c.held = false; c.path = []; c.arrive = null; c.on = null; c.z = 0; c.pose = 'sit'; c.f = G.people.sarah.f; });
+        SS.chooseAction(G, { agent: L }, SS.ACTIONS.cat[2]); let played = false;
+        for (let i = 0; i < 3000 && G.act; i++) { SS.updateAgents(G, .05); if (G.act && G.act.started && L.pose === 'play') played = true; }
+        if (!played) out.push('playing with the wand, Louie is not in his play pose');
+        if (L.pose === 'play') out.push('Louie is still in his play pose after the play');
+        // grooming: a sitting cat picking a new idle grooms about one time in four
+        const rnd = Math.random, pick = r => { Math.random = () => r; try { L.held = false; L.path = []; L.react = null; L.next = null; L.on = null; L.pose = 'sit'; L.side = false; L.wait = 0; nL.hunger = nL.play = nL.litter = 1; SS.updateAgents(G, .01); return [L.pose, L.wait]; } finally { Math.random = rnd; } };
+        const g1 = pick(.2), g2 = pick(.3);
+        if (g1[0] !== 'lick') out.push('a sitting cat does not groom when the one-in-four roll comes up (' + g1[0] + ')');
+        else if (g1[1] < 2.9 || g1[1] > 5) out.push('grooming lasts ' + g1[1].toFixed(1) + ' s, not 3 to 5');
+        if (g2[0] === 'lick') out.push('a sitting cat grooms on a roll over one in four');
+        // the side sit and the flop's start time reach the drawing
+        L.path = []; L.pose = 'sit'; L.side = true; L.held = true; R.held = true; R.path = []; R.pose = 'flop'; R.f = L.f; R.x = L.x + 1; R.y = L.y; R.on = null; R.z = 0; seen = []; G.setFloor(L.f); const u = SS.updateAgents; SS.updateAgents = function () {}; try { G.version++; await frame(); } finally { SS.updateAgents = u; }
+        if (!seen.some(s => s[0] === 'louie' && s[1] === 'sitside')) out.push('a cat sitting side-on is not drawn in its side sit');
+        if (!seen.some(s => s[0] === 'ralph' && s[1] === 'flop' && s[2] > 0)) out.push('Ralph\'s flop is drawn with no start time');
+        L.held = false; R.held = false; L.side = false; R.pose = 'sit';
+      } finally { SS.cat = cat; }
+      return out;
+    });
+    report('the cat moves already drawn: eat, groom and play loops, the flop once, the side sit, in every hat at 1x, 2x and 3x; eating after FILL, the wand, grooming (Keegan, Dec 13, fix 1)', bad.concat(errors)); await ctx.close();
+  }
+
   // ---------- 6bw. on the sofa together, and a cat past the stairs (Keegan, Dec 13, couch-stairs-shelf 1, 2 and 4) ----------
   // Keegan gaming on the sofa sat side-on beside Sarah sitting front on: on a sofa people sit from the front, so he games in the
   // sit picture with the controller in his lap. Sarah, nearer the camera, drew under him: a person's or a cat's drawing now

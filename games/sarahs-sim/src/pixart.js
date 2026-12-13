@@ -1650,19 +1650,31 @@
   var CAT_POSE = { sit: ['sit', 'front'], loaf: ['loaf', 'side'], curl: ['curl', 'top'], flop: ['flop', 'side'], box: ['box', 'front'], walk1: ['walk', 'side', 1], walk2: ['walk', 'side', 3] };
   // a party hat in the other cat's color has its own pictures (<who>-party-<color>-<pose>: Louie's green, Ralph's pink; #479)
   var PARTY = { louie: 'pink', ralph: 'green' };
+  // the cat moves already drawn (free animation fixes, Job 1): eating at the bowl and playing with the wand (side), grooming
+  // (front), and sitting side-on. They play their loop frames one per beat (4 a second). Kept apart from CAT_POSE, whose every
+  // pose has a picture for each hat: these have hats only on the side sit, so a hat is laid on from the sit (CAT_LAYON)
+  var CAT_MORE = { eat: ['eat', 'side'], lick: ['lick', 'front'], play: ['play', 'side'], sitside: ['sitside', 'side'] };
+  var CAT_LAYON = { side: 'sitside', front: 'sit' };
+  function catTime(o) { return o.t !== undefined ? o.t : (typeof performance !== 'undefined' ? performance.now() : 0); }
   SS.artCatKey = function (who, pose, o) {
-    var P = CAT_POSE[pose]; if (!P) return null; o = o || {};
+    var P = CAT_POSE[pose] || CAT_MORE[pose]; if (!P) return null; o = o || {};
     var extra = o.hat === true ? 'santa-' : o.hat && o.hat === PARTY[who] ? 'party-' : o.hat ? 'party-' + o.hat + '-' : '';
     if (o.bow && who === 'ralph') extra = extra === '' ? 'bow-' : null;   // no picture has both: code
     if (extra === null) return null;
-    var id = who + '-' + extra + P[0], e = A.entry(id); if (!e) return null;
-    var f = P[2] || 0;
+    var id = who + '-' + extra + P[0], e = A.entry(id), lay = null;
+    // a new move with no picture in this hat: the plain picture, with the hat (or bow) from the sit picture laid on its head
+    if (!e && extra && CAT_MORE[pose]) { var ref = CAT_LAYON[P[1]], rid = who + '-' + extra + ref, pid = who + '-' + ref; id = who + '-' + P[0]; e = A.entry(id); if (!e || !A.has(rid, P[1]) || !A.has(pid, P[1])) return null; lay = { id: rid, pid: pid, view: P[1] }; }
+    if (!e) return null;
+    var f = P[2] || 0, t = catTime(o);
     // walking: the loop frames in order (f1, f2, f3, f4, then f1 again), one per walk beat (o.step, counted by distance in agents.js;
     // Keegan, Dec 12). Without a step, walk1 and walk2 are f1 and f3 as before
     if (P[0] === 'walk' && e.frames && e.loop && o.step !== undefined) { var wl = e.loop, wn = wl[1] - wl[0] + 1; f = wl[0] + ((Math.floor(o.step) % wn) + wn) % wn; }
-    if (pose === 'flop' && e.frames && e.loop) { var lp = e.loop, t = o.t !== undefined ? o.t : (typeof performance !== 'undefined' ? performance.now() : 0); f = lp[0] + Math.floor(t / 260) % (lp[1] - lp[0] + 1); }   // Ralph's bare flop wiggles; a dressed flop is one picture (Finish-art Job 1)
+    if (CAT_MORE[pose] && e.frames && e.loop) { var ml = e.loop; f = ml[0] + Math.floor(t / 250) % (ml[1] - ml[0] + 1); }   // eat, groom, play: round the loop, one frame a beat
+    // Ralph's bare flop: with o.since (when he flopped) it plays its loop once and holds the last frame (free animation fixes,
+    // Job 1); without, it wiggles round the loop as before. A dressed flop is one picture (Finish-art Job 1)
+    if (pose === 'flop' && e.frames && e.loop) { var lp = e.loop; f = o.since !== undefined ? Math.min(lp[1], lp[0] + Math.max(0, Math.floor((t - o.since) / 250))) : lp[0] + Math.floor(t / 260) % (lp[1] - lp[0] + 1); }
     var view = P[1] + (e.frames ? '.f' + Math.min(f, e.frames - 1) : '');
-    return A.has(id, view) ? { id: id, view: view } : null;
+    return A.has(id, view) ? (lay ? { id: id, view: view, lay: lay } : { id: id, view: view }) : null;
   };
   // what the game draws a cat in: every pose, bare, in the Santa hat, in either party hat, Ralph in his bowtie. Still code by
   // design (#479): a hat on the curl, and Ralph with a hat and his bowtie together. Returns the picture ids that are missing
@@ -1679,6 +1691,52 @@
     }); });
     return out;
   };
+  // the top of a cat's head in a picture, from its anchor: the highest drawn pixel at the front (the right part of a side
+  // picture, which faces right; the middle of a front one). A laid-on hat goes from one picture's head to the other's
+  var HEADS = {};
+  function catHead(id, view, side) {
+    var key = id + '.' + view; if (HEADS[key]) return HEADS[key];
+    var cv = A.paint(id, view, {}); if (!cv) return null;
+    var w = cv.width, h = cv.height, d = cv.getContext('2d').getImageData(0, 0, w, h).data, an = A.anchor(id, view), x0 = Math.floor(w * (side ? .55 : .25)), x1 = Math.ceil(w * (side ? 1 : .75));
+    for (var y = 0; y < h; y++) { var sx = 0, n = 0; for (var x = x0; x < x1; x++) if (d[(y * w + x) * 4 + 3] > 127) { sx += x; n++; } if (n) return (HEADS[key] = [Math.round(sx / n) - an[0], y - an[1]]); }
+    return null;
+  }
+  // the hat (or bow) alone from a dressed sit picture, by its colors: the sit pictures were drawn one by one, so the plain and
+  // the dressed fur don't match pixel for pixel. Hat colors are the saturated reds, pinks, greens and yellows (not the orange
+  // and brown of fur); the white trim and the outline count where they touch the hat. On the dressed picture's own canvas
+  var HATONLY = {};
+  function hatOnly(id, view) {
+    var key = id + '.' + view; if (HATONLY[key] !== undefined) return HATONLY[key];
+    var src = A.paint(id, view, {}); if (!src) return null;
+    var w = src.width, h = src.height, d = src.getContext('2d').getImageData(0, 0, w, h).data, on = new Uint8Array(w * h), i, x, y;
+    function hue(q) { var r = d[q], g = d[q + 1], b = d[q + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b), c = mx - mn; if (c < 60) return -1; var hh = mx === r ? ((g - b) / c) % 6 : mx === g ? (b - r) / c + 2 : (r - g) / c + 4; hh *= 60; return hh < 0 ? hh + 360 : hh; }
+    for (i = 0; i < w * h; i++) { var q = i * 4; if (d[q + 3] < 128) continue; var hh = hue(q); if (hh >= 0 && (hh < 14 || hh > 290 || (hh > 75 && hh < 175) || (hh > 46 && hh < 64 && d[q] > 200))) on[i] = 1; }
+    // only the biggest patch of hat colors (8 neighbors): a few reddish fur pixels on Ralph are not the hat
+    var lab = new Int32Array(w * h), best = 0, bestN = 0, nl = 0;
+    for (i = 0; i < w * h; i++) if (on[i] && !lab[i]) { nl++; var st = [i], cnt = 0; lab[i] = nl;
+      while (st.length) { var u = st.pop(), ux = u % w, uy = (u - ux) / w; cnt++;
+        for (var oy = -1; oy <= 1; oy++) for (var ox = -1; ox <= 1; ox++) { var vx = ux + ox, vy = uy + oy, v = vy * w + vx; if (vx < 0 || vy < 0 || vx >= w || vy >= h || !on[v] || lab[v]) continue; lab[v] = nl; st.push(v); } }
+      if (cnt > bestN) { bestN = cnt; best = nl; } }
+    for (i = 0; i < w * h; i++) if (on[i] && lab[i] !== best) on[i] = 0;
+    for (var pass = 0; pass < 2; pass++) {   // the white trim and the dark outline next to the hat, twice for a trim two pixels deep
+      var add = [];
+      for (y = 0; y < h; y++) for (x = 0; x < w; x++) { i = y * w + x; var q2 = i * 4; if (on[i] || d[q2 + 3] < 128) continue;
+        var lum = d[q2] + d[q2 + 1] + d[q2 + 2], white = lum > 650, dark = lum < 200; if (!white && !dark) continue;
+        var near = (x > 0 && on[i - 1] === 1) || (x < w - 1 && on[i + 1] === 1) || (y > 0 && on[i - w] === 1) || (y < h - 1 && on[i + w] === 1); if (near) add.push(i); }
+      add.forEach(function (k) { on[k] = 1; });
+    }
+    var cv = document.createElement('canvas'); cv.width = w; cv.height = h; var c = cv.getContext('2d'), out = c.createImageData(w, h), n = 0;
+    for (i = 0; i < w * h; i++) if (on[i]) { for (var k = 0; k < 4; k++) out.data[i * 4 + k] = d[i * 4 + k]; n++; }
+    c.putImageData(out, 0, 0);
+    return (HATONLY[key] = n ? cv : null);
+  }
+  // the hat laid on (k.lay): the hat alone from the dressed sit, moved from the sit's head to this picture's head. Returns
+  // [canvas, anchor] for drawZoomPic at scale 1, or null
+  function layHat(k) {
+    var L = k.lay, hat = hatOnly(L.id, L.view); if (!hat) return null;
+    var side = L.view === 'side', a = catHead(k.id, k.view, side), b = catHead(L.pid, L.view, side), da = A.anchor(L.id, L.view); if (!a || !b) return null;
+    return [hat, [da[0] - (a[0] - b[0]), da[1] - (a[1] - b[1])]];
+  }
   // the hat (or bow) alone from a dressed cat's map picture, on the plain picture's canvas at its anchor: the pixels that differ
   // from the plain picture where the two line up (the box, curl and flop: a few pixels each), else the pixels in colors the plain
   // picture never uses (the party walks, drawn on their own). Kept per pair of pictures
@@ -1707,9 +1765,16 @@
     c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); var sz = A.size(k.id, k.view); c.ellipse(x, y, sz[0] * .38, 3, 0, 0, 7); c.fill();
     // at 2x and 3x zoom: the zoom picture from the 64 px drawing (spec 015 part D); a stamped hat or bow has none: the map picture
     var e = A.entry(k.id), zv = zoomZ() && e && e.zoom ? 'zoom.' + k.view : null;
+    if (k.lay) {   // a new move with the hat laid on: the plain picture (its zoom one at 2x and 3x), then the hat over the head
+      var lh = layHat(k), X = Math.round(x), Y = Math.round(y);
+      if (zv && A.has(k.id, zv)) { seen('cat'); drawZoomPic(c, A.paint(k.id, zv, {}), 2, A.anchor(k.id, k.view), X, Y, o.flip); }
+      else { seen('map-cat'); A.draw(c, k.id, k.view, x, y, { flip: o.flip }); }
+      if (lh) { seen('cat-layhat'); drawZoomPic(c, lh[0], 1, lh[1], X, Y, o.flip); }
+      return true;
+    }
     if (zv && A.has(k.id, zv)) { seen('cat'); drawZoomPic(c, A.paint(k.id, zv, {}), 2, A.anchor(k.id, k.view), Math.round(x), Math.round(y), o.flip); return true; }
     // a stamped hat or bow (part D3, Claude default): the plain pose's zoom picture with the map hat laid on top, scaled up
-    var pk = zoomZ() && k.id !== who + '-' + (CAT_POSE[pose] || [''])[0] ? SS.artCatKey(who, pose, { t: o.t, step: o.step }) : null, pe = pk && A.entry(pk.id), hat = pe && pe.zoom && A.has(pk.id, 'zoom.' + pk.view) && catHat(k, pk);
+    var pk = zoomZ() && k.id !== who + '-' + (CAT_POSE[pose] || CAT_MORE[pose] || [''])[0] ? SS.artCatKey(who, pose, { t: o.t, step: o.step, since: o.since }) : null, pe = pk && A.entry(pk.id), hat = pe && pe.zoom && A.has(pk.id, 'zoom.' + pk.view) && catHat(k, pk);
     if (hat) { seen('cat-hat'); var pa = A.anchor(pk.id, pk.view); drawZoomPic(c, A.paint(pk.id, 'zoom.' + pk.view, {}), 2, pa, Math.round(x), Math.round(y), o.flip); drawZoomPic(c, hat, 1, pa, Math.round(x), Math.round(y), o.flip); return true; }
     seen('map-cat'); A.draw(c, k.id, k.view, x, y, { flip: o.flip });
     return true;

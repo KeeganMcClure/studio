@@ -19,6 +19,7 @@
       if (a.hop && performance.now() < a.hop) p = [p[0], p[1] - 2];   // a little hop (together.js)
       if (a.sway) p = [p[0] + Math.floor(performance.now() / 500) % 2, p[1]];   // a 1 px sway side to side
       var walking = a.path.length > 0, beat = Math.floor(a.walked * 4) % 4;
+      if (a.pose !== a.poseWas) { a.poseWas = a.pose; a.poseAt = performance.now(); }   // when this pose began: a flop plays once from it
       var pose = walking ? (beat === 0 ? 'walk1' : beat === 2 ? 'walk2' : (a.kind === 'cat' ? 'walk2' : 'stand')) : a.pose;
       // facings are kept in the home's own directions; the view turns them (view.js). Standing still, people face the front
       var fc = SS.vface(a.flip, walking && a.back);
@@ -43,7 +44,7 @@
         if (chairBack && a.top !== undefined) drawChairBack(c, chairBack, a.top + (SS.SIT_BODY[a.who] || SS.SIT_BODY.sarah).hip - 12);   // the desk chair's back over the lower back
       }
       else if (a.petFx && !walking && SS.catPose) SS.catPose(c, a.who, p[0], p[1], { flip: SS.vface(a.flip, a.back).flip, happy: a.petFx.happy, lean: a.petFx.lean, lick: a.petFx.lick });   // petted: eyes shut, leaning in (action-poses-v1)
-      else SS.cat(c, a.who, p[0], p[1], { pose: walking ? (beat < 2 ? 'walk1' : 'walk2') : a.pose, step: walking ? beat : undefined, flip: SS.vface(a.flip, a.back).flip, hat: SS.G && (SS.G.xmasDay || SS.G.partyHat), bow: a.who === 'ralph' && SS.G && SS.G.save && !!SS.G.save.ralphBow });
+      else SS.cat(c, a.who, p[0], p[1], { pose: walking ? (beat < 2 ? 'walk1' : 'walk2') : a.pose === 'sit' && a.side ? 'sitside' : a.pose, step: walking ? beat : undefined, since: a.poseAt, flip: SS.vface(a.flip, a.back).flip, hat: SS.G && (SS.G.xmasDay || SS.G.partyHat), bow: a.who === 'ralph' && SS.G && SS.G.save && !!SS.G.save.ralphBow });
       // Ralph in his red bowtie, seen on the map for the first time: the memory book moment (bug round Job 4, Dec 8)
       if (a.who === 'ralph' && SS.G && SS.G.save && SS.G.save.ralphBow && !SS.G.menu && SS.G.screen === 'home' && SS.moment) SS.moment(SS.G, 'ralph-bow', { f: a.f, x: a.x, y: a.y });
       var headY = p[1] - (a.kind === 'cat' || a.kind === 'dog' ? 22 : a.pose === 'lie' ? 16 : a.pose === 'bath' ? 34 : 42);
@@ -175,10 +176,10 @@
     if (!W.walkable(st.f, st.x, st.y)) { var q = StudioMove.nearestOpen(st.x, st.y, W.lot, W.lot, function (x, y) { return W.walkable(st.f, x, y); }); if (q) { a.x = q[0] + .5; a.y = q[1] + .5; a.z = 0; st = a.tile(); } }
     var nodes = W.path({ f: st.f, x: st.x, y: st.y }, goal);
     if (!nodes) return false;
-    a.path = waypoints(nodes);
+    a.path = waypoints(nodes); a.side = false;
     return true;
   }
-  function getUp(W, a) { if (a.on || a.pose === 'bath' || a.pose === 'sit' || a.pose === 'lie' || a.pose === 'loaf' || a.pose === 'curl') { var u = a.onTile; a.on = null; a.z = 0; a.pose = a.kind === 'cat' ? 'sit' : 'stand'; if (u) { a.x = u[0] + .5; a.y = u[1] + .5; } a.onTile = null; } a.face = null; a.table = null; }
+  function getUp(W, a) { if (a.on || a.pose === 'bath' || a.pose === 'sit' || a.pose === 'lie' || a.pose === 'loaf' || a.pose === 'curl' || a.pose === 'eat' || a.pose === 'lick' || a.pose === 'play') { var u = a.onTile; a.on = null; a.z = 0; a.pose = a.kind === 'cat' ? 'sit' : 'stand'; if (u) { a.x = u[0] + .5; a.y = u[1] + .5; } a.onTile = null; } a.face = null; a.table = null; }
   function step(a, dt) {
     if (!a.path.length) { if (a.arrive) { var done = a.arrive; a.arrive = null; done(); } return; }   // already there
     var wp = a.path[0];
@@ -253,7 +254,9 @@
     if (a.wait <= 0 && catNudge(G, a)) return;
     if (a.wait > 0) return;
     if (a.next) { var np = W.byUid[a.next]; a.next = null; a.react = null; if (np && (W.def(np).nap || W.def(np).kind === 'rug')) { seatOn(W, a, np, a.who === 'louie' ? 'curl' : 'loaf'); if (a.who === 'louie') SS.moment(G, 'louie-nap', { f: a.f, x: a.x, y: a.y }); a.bubble = { icon: 'z', until: performance.now() + 9000 }; a.wait = rand(14, 30); return; } }
-    getUp(W, a); a.bubble = null;
+    // a cat sitting a while grooms now and then, about one time in four, for 3 to 5 seconds (free animation fixes, Job 1)
+    if (a.pose === 'sit' && !a.side && !a.on && Math.random() < .25) { a.pose = 'lick'; a.wait = rand(3, 5); return; }
+    getUp(W, a); a.bubble = null; a.side = false;
     var roll = Math.random();
     // Louie naps most of the day in the coziest spot; Ralph flops in the middle of the floor and lies on rugs
     var naps = W.pieces.filter(function (p) { var d = W.def(p); return !p.host && !p.wall && (d.nap || (a.who === 'ralph' && d.kind === 'rug')); });
@@ -268,9 +271,25 @@
     // wander: mostly on this floor, now and then up or down the stairs
     var f = roll > .92 ? Math.floor(Math.random() * W.floors) : a.f, tries = 0, gx, gy;
     do { gx = W.ax + Math.floor(Math.random() * W.home.w); gy = W.ay + Math.floor(Math.random() * W.home.d); tries++; } while (!W.walkable(f, gx, gy) && tries < 30);
-    if (tries < 30 && walkTo(W, a, function (ff, x, y) { return ff === f && x === gx && y === gy; })) a.arrive = function () { a.pose = 'sit'; a.wait = rand(3, 9); };
+    if (tries < 30 && walkTo(W, a, function (ff, x, y) { return ff === f && x === gx && y === gy; })) a.arrive = function () { a.pose = 'sit'; a.side = Math.random() < .5; a.wait = rand(3, 9); };   // half the time it sits side-on, the way it walked
     else a.wait = rand(2, 5);
   }
+  // after FILL, each hungry cat walks to the bowl and eats for about 6 seconds, its eat picture facing the bowl (free animation
+  // fixes, Job 1). Two cats take two sides of the bowl when it has them
+  var EAT_HUNGRY = .6;
+  function catsEat(G, bowl) {
+    var W = G.W; if (!bowl || !W.byUid[bowl.uid] || G.mode !== 'life') return;
+    var tiles = W.useTiles(bowl), n = 0, ft = W.foot(bowl), bx = (ft[0] + ft[2]) / 2, by = (ft[1] + ft[3]) / 2;
+    [G.cats.louie, G.cats.ralph].forEach(function (cat) {
+      if (!cat || cat.held || cat.hidden || SS.catNeedsOf(G, cat.who).hunger >= EAT_HUNGRY) return;
+      var ut = tiles[Math.min(n, tiles.length - 1)]; if (!ut) return;
+      getUp(W, cat); cat.arrive = null; cat.react = null;
+      if (!walkTo(W, cat, function (f, x, y) { return f === W.floorOf(bowl) && x === ut[0] && y === ut[1]; })) return;
+      n++;
+      cat.arrive = function () { if (!W.byUid[bowl.uid]) return; var dx = bx - cat.x, dy = by - cat.y; cat.flip = (dx - dy) < 0; cat.back = (dx + dy) < 0; cat.pose = 'eat'; cat.wait = 6; };
+    });
+  }
+  SS.catsEat = catsEat;
   // a cat with a low need nudges her (spec 006, part D): hungry, Louie sits by the bowl and chats and Ralph flops by the
   // fridge; bored, a cat knocks a small thing off a table (it can always be picked back up); a dirty box, a grumpy face by it
   function catNudge(G, a) {
@@ -609,7 +628,7 @@
     if (tg.piece && (tg.piece.level !== undefined || tg.piece.clumps !== undefined)) { delete tg.piece.level; delete tg.piece.clumps; SS.forgetSprite(tg.piece.uid); }   // the bowl and the litter box follow the cats' needs again
     if (tg.piece && (tg.piece.out || tg.piece.open)) { tg.piece.out = false; tg.piece.open = false; SS.forgetSprite(tg.piece.uid); }   // the book goes back, the fridge door shuts
     if (A.louie) { A.louie.held = false; A.louie.z = 0; A.louie.wait = 2; }
-    if (tg.agent && tg.agent.kind === 'cat') { tg.agent.held = false; tg.agent.wait = 3; }
+    if (tg.agent && tg.agent.kind === 'cat') { tg.agent.held = false; tg.agent.wait = 3; if (tg.agent.pose === 'play') tg.agent.pose = 'sit'; }
     if (A.keegan) { var K = G.people.keegan; K.bubble = null; K.extra = null; K.path = []; K.arrive = null; getUp(W, K); var seat = A.keegan.seat && W.byUid[A.keegan.seat]; if (G.kday && G.kday.piece && W.byUid[G.kday.piece]) { G.kday.left = Math.max(G.kday.left, 60); startActivityBack(G); seat = null; } if (seat && !seat.host) { var ut = W.useTiles(seat)[0]; if (ut) { K.f = W.floorOf(seat); K.x = ut[0] + .5; K.y = ut[1] + .5; } seatOn(W, K, seat, 'sit'); } }
     if (!cancelled && A.started) effect(G, a, tg);
     if (a.how === 'sit' || a.how === 'lie' || a.how === 'tub' || (a.fx === 'eat' && s.on)) getUp(W, s);
@@ -680,7 +699,7 @@
     var beat = Math.floor(A.t * 4);   // the game's beat: 4 a second (action-poses-v1)
     if (a.fx === 'pet' || a.fx === 'treat') kneelPose(G, s, A.job.target.agent, a.fx === 'treat', beat);   // kneeling by the cat (poses.js)
     if (a.fx === 'treat' && A.t > 2) A.job.target.agent.bubble = { icon: 'heart', until: now + 1500 };
-    if (a.fx === 'play') { var tgt = A.job.target.agent; tgt.pose = Math.floor(A.t * 2) % 2 ? 'sit' : 'loaf'; s.extra = function (c, p) { wandToward(c, p, s, tgt, A.t); }; }
+    if (a.fx === 'play') { var tgt = A.job.target.agent; tgt.pose = 'play'; tgt.side = false; s.extra = function (c, p) { wandToward(c, p, s, tgt, A.t); }; }   // the cat's play picture, facing the wand (in code: the sit and the loaf by turns)
     if (a.fx === 'chat') { var K = G.people.keegan; var talk = Math.floor(A.t / 1.4) % 2; s.bubble = talk ? { icon: 'dots' } : null; K.bubble = talk ? null : { icon: Math.floor(A.t / 2.8) % 2 ? 'heart' : 'dots' }; }
     if (a.fx === 'hug' || a.fx === 'kiss') hugPose(G, s, G.people.keegan, a.fx === 'kiss', beat);   // one picture of the pair (poses.js)
     if (a.fx === 'call') { // Video-call Mom: her phone up (the phone arms), the call bubble, hearts rising; a dead phone ends the call
@@ -706,6 +725,7 @@
     if (a.fx === 'pet') tg.agent.bubble = { icon: 'heart', until: performance.now() + 2000 };
     if (a.fx === 'play') SS.fillCats(G, 'play', tg.agent.who === 'ralph' ? 1 : .5, tg.agent.who);   // the feather wand: Ralph's favorite, double
     if (a.fx === 'treat') SS.fillCats(G, 'hunger', .2, tg.agent.who);
+    if (a.fx === 'fill') catsEat(G, tg.piece);   // the hungry cats come and eat (before the bowl fills their need)
     if (a.fx === 'fill') { SS.guideDid(G, 'bowl'); SS.fillCats(G, 'hunger', 1); [G.cats.louie, G.cats.ralph].forEach(function (cat) { cat.bubble = { icon: 'heart', until: performance.now() + 2500 }; cat.wait = Math.min(cat.wait, .5); }); G.catFull = true; G.version++; }
     if (a.fx === 'open') SS.openGift(G, tg.piece);
     if (a.fx === 'eat') { W.remove(tg.piece); SS.fillNeeds(G, 'keegan', { hunger: .6 }, 1); G.changed(true); }   // a meal fills hunger for both of them (spec 006, part E)

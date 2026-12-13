@@ -2,6 +2,21 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 13, 2026: Free animation fixes, 1 of 8: the cat moves already drawn (Designer mailbox, 2026-12-13-sarahs-sim-free-animation-fixes.md)
+
+0 PixelLab gens: every picture was already in `art.json`.
+- **Eat.** No cat ever ate at the bowl before. Now, after FILL, each cat whose hunger was under 60% walks to the bowl and eats for 6 seconds, facing it, then goes back to its day. Two cats take two sides of the bowl. A full cat stays put.
+- **Groom.** A sitting cat that is about to pick something new grooms instead about one time in four, for 3 to 5 seconds.
+- **Play.** With the feather wand the cat plays its play picture, facing Sarah and the wand. It sits again when the play ends. (Ralph's play is one drawn frame, so his stays still; Louie's has the 5-frame loop.)
+- **Ralph's flop** plays its loop once when he flops, then holds the last frame. Without a start time (the contact sheet, the art check) it still wiggles as before.
+- **Side sit.** After a wander, a cat sits side-on, the way it walked, half the time (its `sitside` picture), and faces you the other half. The bible doesn't say when a cat is "seen side-on", so this is my reading; easy to change.
+- **Hats.** The eat, groom and play pictures were drawn bare only. In a hat or Ralph's bowtie, the game takes the hat alone from that cat's dressed sit picture (by its colors) and lays it on the head of the move's picture. The side sit has real hat pictures. No cat falls back to code for a hat. At 3× the laid-on hat sits a little roughly on Ralph's lowered head when he eats, and his bow hangs at his chin. It reads at 1× and 2×.
+- **Loops** play one frame per beat (4 a second). Zoom pictures (2× and 3×) the same way.
+- **Lose nothing.** With `?art=code`, eating, grooming and the side sit are the code sit, and play swaps the sit and the loaf as before. No save key changed.
+- **Files:** `pixart.js` (the new moves, the laid-on hat, the flop), `sprites.js` (code fallbacks), `agents.js` (eating after FILL, grooming, the side sit, the wand).
+- **What I saw** (every move, both cats, bare, Santa, both party hats and the bowtie, at 1× and 3×, four beats each): four different frames in each loop, the flop settling and holding, hats on heads. Louie's laid-on hats look drawn; Ralph's look right at 1×.
+- **Checks.** New check `6ca`, in both art modes: `ok   the cat moves already drawn: eat, groom and play loops, the flop once, the side sit, in every hat at 1x, 2x and 3x; eating after FILL, the wand, grooming (Keegan, Dec 13, fix 1)`. Also passed again in both modes: spec 006 (6), action poses batch 3 (6ae), everyday moments (6al), sharp at zoom (6bf), cats walk (6bz).
+
 ## Dec 13, 2026: Cats walk with all five drawn frames (Designer mailbox, 2026-12-12-sarahs-sim-cat-walk-frames.md)
 
 Keegan's call, Dec 12: the cats walk with every walk frame they already have. 0 PixelLab gens.
