@@ -168,7 +168,7 @@ The eight chores in the bible's table (Garden, Chore minigames) share one frame,
 
 **How she finds them** (Life mode):
 
-- A chore shows up on its spot as a soft sparkle when it's ready to do. The lawn grows long after a few real days. Dishes stack up after Keegan cooks. The laundry basket fills, and so on.
+- A chore shows up on its spot as a sparkle when it's ready to do, and the floor square in front of it glows softly, so it's easy to see even over a busy counter (Keegan, Dec 13). The lawn grows long after a few real days. Dishes stack up after Keegan cooks. The laundry basket fills, and so on.
 - Tapping the spot asks **Do it / Not now**, with the cursor on Not now.
 - Seasonal chores only show up in their season: mowing and weeding from spring to fall, raking in fall and shoveling snow in winter.
 - Nothing bad happens if she leaves a chore. Long grass is just long grass (pillar 3).
