@@ -2,6 +2,14 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 13, 2026: Free animation fixes, 3 of 8: Sarah and Keegan breathe while standing (Designer mailbox, 2026-12-13-sarahs-sim-free-animation-fixes.md)
+
+- **Before:** their standing picture stood dead still, while the code figure and the neighbors took a small breath.
+- **Now:** standing, the whole picture (every layer at once, so nothing slips) dips 1 px for about a third of a second every 2 to 3 seconds, the same timing as the code figure (`art-style.md`, Animation). At 2× and 3× it is the same 1 px of the map, so 2 or 3 screen pixels. The shadow stays put. Walking, no breath.
+- **File:** `pixart.js` (`SS.artMapPerson`, 3 lines).
+- **What I saw** (Sarah and Keegan, plain outfit, the pink slip dress, the long coat with a beanie, the Christmas pajamas; still and mid-breath at 1× and 3×): the whole figure one pixel lower on the breath, hat and coat moving with it.
+- **Checks.** New check `6cc`, both art modes: `ok   Sarah and Keegan breathe while standing: the whole picture dips 1 px every 2 to 3 seconds at 1x, 2x and 3x, not while walking, in four outfits (Keegan, Dec 13, fix 3)`.
+
 ## Dec 13, 2026: Free animation fixes, 2 of 8: a petted cat stays its picture (Designer mailbox, 2026-12-13-sarahs-sim-free-animation-fixes.md)
 
 - **Before:** during Pet and Treat the cat turned into the old code cat for a few seconds, without its hat or bowtie.

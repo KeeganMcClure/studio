@@ -6139,6 +6139,42 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('a petted cat stays its picture: its sit with the hat or bowtie, shut eyes and the lick at its face points, the head leaning, at 1x, 2x and 3x (Keegan, Dec 13, fix 2)', bad.concat(errors)); await ctx.close();
   }
 
+  // ---------- 6cc. Sarah and Keegan breathe while standing (Keegan, Dec 13, free animation fixes 3) ----------
+  // Standing, their picture dips 1 px for the idle breath (every 2 to 3 seconds, as the code figure), the whole stack together:
+  // the breath frame is the still frame moved down one pixel (z pixels at 2x and 3x). Walking, no breath. In a plain outfit, a
+  // dress, a coat with a hat and the Christmas pajamas
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const bad = await page.evaluate(async () => {
+      await StudioArt.ready; if (StudioArt.loadAll) await StudioArt.loadAll();
+      const G = SSG, out = [], art = StudioArt.any(); G.confirm = null; G.menu = null; G.openMode('life'); SS.setClock(14, 0);
+      const outfits = [['a plain outfit', null], ['a dress', { dress: { id: 'pink-slip-dress', sw: 0 }, top: null, bottom: null }], ['a coat and a hat', { coat: { id: 'long-wool-coat', sw: 0 }, hat: { id: 'beanie', sw: 0 } }], ['the Christmas pajamas', { dress: { id: 'christmas-pajamas', sw: 0 }, top: null, bottom: null }]];
+      const shot = (who, o, z) => { const cv = document.createElement('canvas'); cv.width = 60 * z; cv.height = 80 * z; const c = cv.getContext('2d'); SS.ZOOM = z; try { c.scale(z, z); SS.person(c, who, 30, 70, o); } finally { SS.ZOOM = 1; } return cv; };
+      const px = cv => cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+      const moved = (a, b, k) => { const A = px(a), B = px(b), w = a.width, h = a.height; let diff = 0, n = 0; for (let y = 0; y < h - k; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4, j = ((y + k) * w + x) * 4; if (A[i + 3] > 127 && y < h - 12 * k) { n++; if (A[i] !== B[j] || A[i + 1] !== B[j + 1] || A[i + 2] !== B[j + 2]) diff++; } } return [diff, n]; };
+      for (const who of ['sarah', 'keegan']) {
+        const seed = who === 'sarah' ? 1 : 2; let tb = null, ts = null; for (let t = 0; t < 6000 && (tb === null || ts === null); t += 10) { if (StudioRig.idle(t, seed)) { if (tb === null) tb = t + 5; } else if (ts === null && t > 400) ts = t; }
+        for (const [name, o] of outfits) {
+          const keep = JSON.parse(JSON.stringify(SS.outfitOf(G, who))); if (o) { Object.assign(SS.outfitOf(G, who), o); Object.keys(SS.outfitOf(G, who)).forEach(k => { if (SS.outfitOf(G, who)[k] === null) delete SS.outfitOf(G, who)[k]; }); }
+          try {
+            const look = SS.mapWear(G, who);
+            for (const z of [1, 2, 3]) {
+              shot(who, { pose: 'stand', look, t: ts }, z); await new Promise(r => setTimeout(r, 30));   // the zoom stack decodes
+              const still = shot(who, { pose: 'stand', look, t: ts }, z), br = shot(who, { pose: 'stand', look, t: tb }, z);
+              const [d, n] = moved(still, br, z); if (!n) { out.push(who + ' in ' + name + ' at ' + z + 'x: nothing drawn'); continue; }
+              if (art && d > n * .02) out.push(who + ' in ' + name + ' at ' + z + 'x: the breath frame is not the still frame moved down 1 px (' + d + ' of ' + n + ' pixels differ)');
+              if (still.toDataURL() === br.toDataURL()) out.push(who + ' in ' + name + ' at ' + z + 'x: no breath while standing');
+              const w1 = shot(who, { pose: 'walk1', look, t: ts }, z), w2 = shot(who, { pose: 'walk1', look, t: tb }, z);
+              if (w1.toDataURL() !== w2.toDataURL()) out.push(who + ' in ' + name + ' at ' + z + 'x: breathes while walking');
+            }
+          } finally { G.save.style[who] = keep; }
+        }
+      }
+      return out;
+    });
+    report('Sarah and Keegan breathe while standing: the whole picture dips 1 px every 2 to 3 seconds at 1x, 2x and 3x, not while walking, in four outfits (Keegan, Dec 13, fix 3)', bad.concat(errors)); await ctx.close();
+  }
+
   // ---------- 6bw. on the sofa together, and a cat past the stairs (Keegan, Dec 13, couch-stairs-shelf 1, 2 and 4) ----------
   // Keegan gaming on the sofa sat side-on beside Sarah sitting front on: on a sofa people sit from the front, so he games in the
   // sit picture with the controller in his lap. Sarah, nearer the camera, drew under him: a person's or a cat's drawing now

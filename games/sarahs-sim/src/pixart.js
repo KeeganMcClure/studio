@@ -1096,6 +1096,9 @@
     var view = (o.back ? 'back' : 'front') + (pose === 'stand' ? '' : '.' + pose);
     var st = SS.artPersonStack(who, ow, SS.lookOf(G, who), SS.hairColors(G, who), 'map', view, o.look.noHat); if (!st) return null;
     c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); c.ellipse(x, y, 8, 3, 0, 0, 7); c.fill();
+    // the idle breath, as the code figure (art-style.md, Animation: every 2 to 3 seconds): standing still, the whole stack dips
+    // 1 px (1 px of the map at 2x and 3x too, so z screen pixels), the shadow staying put. Not while walking (free animation fixes, Job 3)
+    var bob = pose === 'stand' && o.t !== undefined && StudioRig.idle(o.t, who === 'sarah' ? 1 : 2) ? 1 : 0; y = Math.round(y) + bob;
     var dx = Math.round(x) - st.ax, dy = Math.round(y) - st.ay;
     // at 2x and 3x zoom: the Style stack shrunk to the zoom (spec 015 part B); while it decodes, the map picture below
     var zs = zoomZ() && zoomPerson(who, ow, o.look.noHat, o.back ? 'back' : 'front', pose, zoomZ(), !o.back && o.t !== undefined && StudioRig.blink(o.t, who === 'sarah' ? 3 : 7));
