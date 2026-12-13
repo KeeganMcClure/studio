@@ -2,6 +2,24 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 13, 2026: A street in front of the home (Designer mailbox, 2026-12-13-sarahs-sim-front-street.md)
+
+- **Built:** a flat street along the home's front edge, as in the approved mockup `mockups/street-front-v1.png`.
+  - From the lot out: a brick sidewalk (1.2 tiles) with faint lines every tile and one down its middle, a curb, the road (3.5 tiles) with a faint dashed middle line, the far curb, and a strip of far sidewalk. Then snow.
+  - It runs the whole snowy ground, uses the back streets' road and curb colors, and adds the spec's sidewalk, sidewalk line and middle line colors for day, dusk and night. They blend with the clock like every other sky color.
+  - Ground only: no cars, no houses across it, nothing to tap. It's part of the backdrop, drawn before the home, so it never covers the room or the yard.
+  - Like the back streets, it's drawn in the view's directions, so it stays on the lower right when the home turns.
+  - The code is the mockup's own lines, in `src/sky.js` (`paint()`, after the back streets, before the rowhouses). The backdrop's saved picture now also redraws if the street colors change.
+- **Checked:** new check `6bu` looks at the home at day (11 AM), dusk (5:30 PM) and night (11 PM), at 1×, 2× and 3×, at all 4 turns and with the yard open (45 views). In each it finds the street's pixels by painting it over in snow, and checks that:
+  - every street pixel sits on the lot's front edge (or the back streets), so it never jumps when zooming,
+  - none of them lands where the home or the yard is drawn solid,
+  - the road and both sidewalks are the right colors for the hour.
+  - With the street moved 3 tiles onto the lot on purpose, it fails (`street pixels are off the lot's front edge`). As built:
+  - `ok   a street in front of the home (Keegan, Dec 13): along the front edge at day, dusk and night, 1x to 3x, every turn and the yard, never over the home`, in both art modes.
+  - These also passed again in both art modes: turning the home (6c) and the sky by the clock (6bc). Sync, sounds and build passed.
+  - Screenshots of day and night at 2× (375 × 667) were looked at in the session scratchpad, not the repo.
+- **Left:** nothing.
+- **Deviation:** none. One small reading: the spec lists a "middle line" color with the sidewalk colors; as in the mockup's code, that color is the road's dashed middle line, and the sidewalk's own middle line is its line color, faint.
 ## Dec 13, 2026: Softer outlines on the furniture pictures (Designer mailbox, 2026-12-13-sarahs-sim-selective-outline.md)
 
 Keegan's call: soften the heavy black outline round every PixelLab furniture picture in code first, with no new PixelLab gens.

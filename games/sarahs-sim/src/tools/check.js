@@ -81,7 +81,6 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
   async function tapAt(page, x, y) { const b = await page.locator('#cv').boundingBox(), k = b.width / 240; await page.touchscreen.tap(b.x + x * k, b.y + y * k); await page.waitForTimeout(80); }
   // run the game's clock fast: people walk and actions finish without waiting in real time
   const fast = (page, secs) => page.evaluate(s => { for (let i = 0; i < s * 20; i++) SS.updateAgents(SSG, .05); }, secs);
-
   // ---------- 1. sizes ----------
   for (const [w, h] of SIZES) {
     const { ctx, page, errors } = await fresh({ w, h, init: () => localStorage.setItem('ss.gift', '1') });
@@ -5975,6 +5974,80 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       return out;
     });
     report('the New Year\'s catalog card waits for the fireworks, then comes (Keegan, Dec 12)', bad.concat(errors)); await ctx.close();
+  }
+
+  // ---------- 6bu. a street in front of the home (Keegan, Dec 13) ----------
+  // spec 001 part B, A street in front (mockups/street-front-v1): a flat street along the lot's +y edge in the view's directions,
+  // sidewalk, curb, road with a dashed middle line, curb, sidewalk. At day, dusk and night, at 1x, 2x and 3x, at every turn and
+  // with the yard open: the street shows in its own place in front of the lot (it moves with the lot, so it never jumps when
+  // zooming), in the sky's colors, and only where nothing of the home or yard is drawn (it never covers the lot)
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-12-13&clock=11:00' });
+    const bad = await page.evaluate(async () => {
+      const G = SSG, out = [], wait = ms => new Promise(r => setTimeout(r, ms));
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; G.bubble = null; G.toastT = null; G.reminder = null; await wait(300);
+      ['day', 'dusk', 'night'].forEach(t => ['walk', 'walkLine', 'line'].forEach(k => { if (!/^#[0-9a-f]{6}$/.test(SS.SKY_PAL[t][k] || '')) out.push(t + ' has no ' + k + ' color'); }));
+      const L = G.W.lot, E = 16, A = -E, B = L + E, t0 = performance.now(), realNow = performance.now;
+      const skyAt = SS.skyAt, drawSky = SS.drawSky;
+      const P = (x, y) => { const q = SS.I.p(x, y, 0); return G.cam.toView(q[0] + SS.OFF[0], q[1] + SS.OFF[1]); };
+      const inQuad = (q, x, y) => { let s = 0; for (let i = 0; i < 4; i++) { const a = q[i], b = q[(i + 1) % 4], cr = (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]); if (Math.abs(cr) < 1e-9) continue; if (s && Math.sign(cr) !== s) return false; s = Math.sign(cr); } return true; };
+      const hexOf = d => '#' + [0, 1, 2].map(i => ('0' + d[i].toString(16)).slice(-2)).join('');
+      const near = (d, h) => [1, 3, 5].every((j, i) => Math.abs(d[i] - parseInt(h.substr(j, 2), 16)) <= 3);
+      // where the backdrop shows (the light's tint, snow and glows lie over it, so magenta comes out a little changed)
+      const isMag = (d, i) => d[i] > 120 && d[i + 2] > 120 && d[i + 1] < 70 && Math.abs(d[i] - d[i + 2]) < 60;
+      let shown = 0;
+      const one = (label, setup) => {
+        performance.now = () => t0;
+        const shot = () => { const cv = G.renderShot(setup); return cv.getContext('2d').getImageData(0, 0, cv.width, cv.height); };
+        const a = shot();
+        // the same view with the streets painted over in snow: the pixels that change are the streets
+        SS.skyAt = d => { const T = skyAt(d); ['walk', 'walkLine', 'line', 'street', 'curb'].forEach(k => { T[k] = T.snow; }); return T; };
+        const b = shot(); SS.skyAt = skyAt;
+        // and with the whole backdrop magenta, then green: a pixel the same in both is solid home or yard
+        SS.drawSky = (c) => { c.fillStyle = '#ff00ff'; c.fillRect(0, 0, G.W0, G.H); };
+        const m = shot(); SS.drawSky = (c) => { c.fillStyle = '#00ff00'; c.fillRect(0, 0, G.W0, G.H); };
+        const g = shot(); SS.drawSky = drawSky; performance.now = realNow;
+        // the camera as the shot had it: set it up again to know where the street lands on screen
+        const keepCam = { x: G.cam.x, y: G.cam.y, zoom: G.cam.zoom }, keepFloor = G.floor, keepK = SS.view.k; setup(G); G.cam.fit(G.W0, G.H);
+        const pad = 1.5 / G.cam.zoom, front = [P(A, L - pad), P(B, L - pad), P(B, L + 6.9 + pad), P(A, L + 6.9 + pad)];
+        const backs = [[P(A, -5 - pad), P(B, -5 - pad), P(B, -1 + pad), P(A, -1 + pad)], [P(-5 - pad, A), P(-1 + pad, A), P(-1 + pad, B), P(-5 - pad, B)]];
+        const T = skyAt(SS.now()), W = a.width, samples = [];
+        for (let x = A + 1.5; x < B; x += 2) samples.push([P(x, L + 2.5), T.street, 'road'], [P(x + 1, L + .3), T.walk, 'sidewalk'], [P(x + 1, L + 6.5), T.walk, 'far sidewalk']);
+        const sky = document.createElement('canvas'); sky.width = G.W0; sky.height = G.H; drawSky(sky.getContext('2d'), G, G.W0, G.H); const sd = sky.getContext('2d').getImageData(0, 0, G.W0, G.H).data;
+        G.cam.x = keepCam.x; G.cam.y = keepCam.y; G.cam.zoom = keepCam.zoom; G.floor = keepFloor; SS.view.k = keepK;
+        let inFront = 0, over = 0, astray = 0;
+        for (let i = 0; i < a.data.length; i += 4) {
+          if (a.data[i] === b.data[i] && a.data[i + 1] === b.data[i + 1] && a.data[i + 2] === b.data[i + 2]) continue;
+          const x = (i / 4) % W + .5, y = Math.floor(i / 4 / W) + .5;
+          if (m.data[i] === g.data[i] && m.data[i + 1] === g.data[i + 1] && m.data[i + 2] === g.data[i + 2]) over++;   // the home or yard is solid there
+          if (inQuad(front, x, y)) inFront++; else if (!backs.some(q => inQuad(q, x, y))) astray++;
+        }
+        if (over) out.push(label + ': the street shows over ' + over + ' pixels of the home or yard');
+        if (astray) out.push(label + ': ' + astray + ' street pixels are off the lot\'s front edge (it moved)');
+        if (inFront < 40) out.push(label + ': the street in front barely shows (' + inFront + ' pixels)');
+        let checked = 0;
+        for (const [p, col, what] of samples) {
+          const px = Math.floor(p[0]), py = Math.floor(p[1]); if (px < 2 || py < 24 || px >= W - 2 || py >= a.height - 2) continue;
+          const j = (py * W + px) * 4; if (!isMag(m.data, j)) continue;
+          const d = sd.slice(j, j + 3); checked++; if (!near(d, col)) { out.push(`${label}: the ${what} is ${hexOf(d)}, not ${col}`); break; }
+        }
+        if (!checked) out.push(label + ': no open piece of street to sample'); else shown++;
+      };
+      for (const [h, m, nm] of [[11, 0, 'day'], [17, 30, 'dusk'], [23, 0, 'night']]) {
+        SS.setClock(h, m); G.look = SS.look(SS.now(), 'life'); await wait(50);
+        for (const z of [1, 2, 3]) {
+          const frontMid = () => { const v = SS.vinv(L / 2, L + 1); return v; };
+          for (let k = 0; k < 4; k++) one(`${nm}, ${z}x, turn ${k}`, g => { SS.view.k = k; g.cam.zoom = z; g.zoomTo = null; if (z === 1) g.centerCam(false); else { const v = frontMid(); g.centerOn(g.floor, v[0], v[1]); } });
+          SS.enterYard(G); await wait(50);
+          one(`${nm}, ${z}x, the yard`, g => { g.cam.zoom = z; g.zoomTo = null; const v = frontMid(); g.centerOn(0, v[0], v[1]); });
+          SS.leaveYard(G); await wait(50);
+        }
+      }
+      if (shown !== 45) out.push('only ' + shown + ' of 45 views checked');
+      SS.setClock(null);
+      return out;
+    });
+    report('a street in front of the home (Keegan, Dec 13): along the front edge at day, dusk and night, 1x to 3x, every turn and the yard, never over the home', bad.concat(errors)); await ctx.close();
   }
 
   // ---------- 6ci. the selective outline on the furniture pictures (Keegan, Dec 13) ----------
