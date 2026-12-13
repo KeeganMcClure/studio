@@ -190,6 +190,7 @@
     if (m.id === 'water' && m.pct >= .9) SS.waterAll(G, true);   // the Water chore waters the whole yard
     if (m.id === 'rake' && r && Math.random() < .7) m.catJump = performance.now();   // a cat may jump in the pile; the rating stays
     m.end = { r: r, paid: paid, life: life, already: life && r && !paid, later: !r };
+    if (life && r && SS.moodDid) SS.moodDid(G, 'sarah', 'chore');   // PROUD (spec 006 part C)
     G.changed(true);
   }
   SS.choreDone = function (G) { var m = G.menu; if (m && m.kind === 'chore' && !m.end) finish(G, m); };

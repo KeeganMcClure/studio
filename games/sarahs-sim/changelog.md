@@ -2,6 +2,25 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 13, 2026: A mood with a reason (Designer mailbox, 2026-12-13-sarahs-sim-mood-with-a-reason.md)
+
+- **Built:** tapping Sarah (or Keegan) in Life now shows one gentle mood line on the meters card, under the name: the mood word in caps, a dot, and why. For example `COZY · fresh out of a bath`.
+  - It picks the first that fits: what they finished in the last 10 minutes of play (the spec's table), else the lowest need under a quarter (`SLEEPY · could use a nap`, `PECKISH · something to eat?`, `RESTLESS · wants something fun`), else `CONTENT · all's well`.
+  - The moods come from the actions where their needs fill (bath, sleep and nap, cuddle and lie in, chat, hug and kiss, paint and craft, read, a show, game night, petting, treats or play with each cat by name, a meal or snack, the call with Mom, a gift, winding down), plus a finished gig, a finished chore, planting, watering and picking, a found note, and the night in.
+  - Keegan's card uses the same rules: what he finished in his day (cooking dinner `PROUD · made dinner`, school work, reading, gaming, crochet, sleeping) and what he did with her.
+  - A mood changes nothing else. It isn't saved (no new save key), so after a reload it starts from the needs. Sandbox has no meters, so no mood.
+  - The line wraps to the card's width and is never cut: 2 lines usually, up to 4 with Bigger text. The card grows to fit and stays above the tray.
+  - Code: the moods and the card are in `src/needs.js`. One-line hooks where things finish: `agents.js` (her actions, Keegan's day), `together.js` (the night in), `gig.js`, `chores.js`, `plants.js`, `notes.js`.
+- **Checked:** new check `6bv` plays a bath (and 9 and 11 more minutes), petting Louie and Ralph, his meal and one cooked together, a chat, a gig, a chore, watering, his school work, and each need low. It checks the line each time, that it isn't saved, that Sandbox shows none, and that every mood fits the card for both of them at 320, 375 and 430 px with Bigger text off and on.
+  - `ok   a mood with a reason (Keegan, Dec 13): from what they just did, a low need or CONTENT; Keegan's too; not saved, none in Sandbox; fits 320 to 430 with Bigger text`, in both art modes.
+  - These also passed again in both art modes: Life actions and needs (6), cooking (6f), gigs (6g), plants (6t), chores (6u), notes (6v), Keegan's idle poses (6ae), the night in (6ah), kisses and cuddles (6aj), together moments (6ak), Wind down (6aw), and chore pay (6bh). Sync, sounds and build passed.
+  - Screenshots of the card after a bath and with low hunger at 375 × 667 were looked at in the session scratchpad, not the repo.
+- **Left:** nothing in the job. The words are the spec's Claude draft, open to Keegan.
+- **Deviations (Claude defaults):**
+  - On Keegan's own card, the two rows that name him say Sarah instead: `COZY · cuddled up with Sarah` and `LOVED · time with Sarah`.
+  - A meal shows `FULL · cooked together` when it came from the Cooking screen (they cook together), and `FULL · Keegan's cooking` when Keegan made it in his day. Finishing the cooking itself doesn't set a mood; eating does.
+  - The night in uses `LOVED · time with Keegan`, or its own line if the private file gives the night in a `mood` (a word and a reason). The placeholder has none.
+
 ## Dec 13, 2026: A street in front of the home (Designer mailbox, 2026-12-13-sarahs-sim-front-street.md)
 
 - **Built:** a flat street along the home's front edge, as in the approved mockup `mockups/street-front-v1.png`.

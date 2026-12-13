@@ -225,7 +225,7 @@
     var now = SS.now().getTime();
     p.t0 = now; p.at = now; p.w = 1; p.g = G.mode === 'sandbox' ? SS.plantFull(row) : 0;
     SS.forgetSprite(p.uid);
-    gardenMoment(G, 'seed', p);
+    gardenMoment(G, 'seed', p); if (SS.moodDid) SS.moodDid(G, 'sarah', 'garden');   // PROUD (spec 006 part C)
     SS.gardenCheck(G);
   };
   function gardenMoment(G, id, p) {
@@ -291,7 +291,7 @@
     if (G.mode !== 'life') { G.toast('NO WATER NEEDED IN SANDBOX', 1200); return; }
     bringUp(G, p, SS.now().getTime());
     var was = p.w; p.w = 1; SS.forgetSprite(p.uid); SS.snd.fx('water');
-    G.toast(was <= 0 ? 'PERKED RIGHT UP' : 'WATERED', 900);
+    G.toast(was <= 0 ? 'PERKED RIGHT UP' : 'WATERED', 900); if (SS.moodDid) SS.moodDid(G, 'sarah', 'garden');
     G.changed(true, true);
   };
   SS.waterAll = function (G, outdoorsOnly) {
@@ -313,7 +313,7 @@
     var pan = G.save.pantry || (G.save.pantry = {}); pan[row.harvest] = (pan[row.harvest] || 0) + 1;
     if (row.regrow) { p.g = SS.plantFull(row) / 3; p.at = SS.now().getTime(); SS.forgetSprite(p.uid); }   // herbs and greens grow back from Sprout
     else { G.W.remove(p); SS.forgetSprite(p.uid); }
-    gardenMoment(G, 'harvest', p);
+    gardenMoment(G, 'harvest', p); if (SS.moodDid) SS.moodDid(G, 'sarah', 'garden');
     G.deselect(); G.changed(true);
     G.toast('PICKED ' + row.name.toUpperCase(), 1500, row.regrow ? 'It grows back. It\'s in the pantry for cooking.' : 'It\'s in the pantry for cooking.');
     return true;

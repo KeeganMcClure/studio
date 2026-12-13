@@ -299,6 +299,7 @@
     start: function (G, S, st) {
       ['sarah', 'keegan'].forEach(function (w) { var n = SS.needsOf(G, w); if (st.fun) n.fun = Math.min(1, n.fun + st.fun); if (st.energy) n.energy = Math.min(1, n.energy + st.energy); if (st.hunger) n.hunger = Math.max(.1, Math.min(1, n.hunger + st.hunger)); });
       if (st.glow) TG.state(G).glowUntil = Date.now() + st.glow * 60000;
+      if (SS.moodDid) SS.moodDid(G, 'both', st.mood || 'keegan');   // LOVED, or the moment's own [word, reason] from the private file (spec 006 part C)
       G.changed && G.changed(true);
       return false;
     }
@@ -641,7 +642,7 @@
       { k: 'hearts', n: 3 },
       { k: 'catDoor', talker: 'louie', flopper: 'ralph', lines: cats.door || [] },
       { k: 'fade', secs: 1, line: TG.pick(G, 'nightLine', r.line || []) },
-      { k: 'stake', fun: 1, energy: .15, hunger: -.25, glow: 60 },   // the clock stays real (Keegan, Dec 7); needs move as if an hour went by
+      { k: 'stake', fun: 1, energy: .15, hunger: -.25, glow: 60, mood: r.mood },   // the clock stays real (Keegan, Dec 7); needs move as if an hour went by
       { k: 'call', fn: function () { TG.state(G).nightDay = today(); SS.moment(G, 'cozy-night'); TG.page(G, 'nightIn'); } },
       { k: 'end' },
       { k: 'unfade' }

@@ -154,6 +154,7 @@
     if ((o.home || o.free) && SS.visitOf) SS.visitOf(G, o.who).design = JSON.parse(JSON.stringify(G.W.pieces.map(function (p) { var q = {}; for (var k in p) if (k !== 'work') q[k] = p[k]; return q; })));   // their home keeps her design
     if (G.gig.outfit) { G.gig = null; G.styleGig = null; } else leave(G);
     SS.moment(G, 'gig');
+    if (SS.moodDid) SS.moodDid(G, 'sarah', 'gig');   // PROUD (spec 006 part C)
     if (o.story !== undefined) SS.storyGigDone(G, o, r.hearts);
     G.toast(r.pay ? '+' + r.pay + ' COINS' : 'THANK YOU', 2200, WHO[o.who].name.charAt(0) + WHO[o.who].name.slice(1).toLowerCase() + ' will remember this. Friendship grew.');
   };

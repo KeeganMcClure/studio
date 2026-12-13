@@ -6050,6 +6050,93 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('a street in front of the home (Keegan, Dec 13): along the front edge at day, dusk and night, 1x to 3x, every turn and the yard, never over the home', bad.concat(errors)); await ctx.close();
   }
 
+  // ---------- 6bv. a mood with a reason on the meters card (Keegan, Dec 13) ----------
+  // spec 006 part C: one MOOD · reason line under the name. The last finished thing in the last 10 minutes of play, else the
+  // lowest need under a quarter (gentle words only), else CONTENT. Keegan's card uses the same rules from his idle life. Not
+  // saved, nothing in Sandbox, and the line wraps (never cut) at 320, 375 and 430 px with Bigger text on and off
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-12-13&clock=15:00' });
+    const bad = await page.evaluate(async () => {
+      const G = SSG, out = [], wait = ms => new Promise(r => setTimeout(r, ms));
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; G.bubble = null; G.toastT = null; G.reminder = null; await wait(300);
+      const W = G.W, mood = who => (SS.moodOf(G, who) || []).join(' · ');
+      const full = () => ['sarah', 'keegan'].forEach(w => { const n = SS.needsOf(G, w); n.energy = .8; n.hunger = .8; n.fun = .8; });
+      const run = () => { for (let i = 0; i < 4000 && (G.act || G.queue.length || G.people.sarah.path.length); i++) SS.updateAgents(G, .05); };
+      const doAct = (target, act) => { full(); G.kday && (G.kday.busy = false); const r = SS.chooseAction(G, target, act); if (r !== 'now' && r !== 'queued') out.push(act.name + ' did not start (' + r + ')'); run(); full(); };
+      const expect = (who, want, what) => { const m = mood(who); if (m !== want) out.push(`${what}: ${who}'s mood is "${m}", not "${want}"`); };
+      const piece = re => W.pieces.find(p => re.test(p.id) || re.test(SS.DEF[p.id].use || ''));
+      full(); G.moods = null; G.kday.left = 1e9;
+      expect('sarah', 'CONTENT · all\'s well', 'a fresh start');
+      // a bath, then 9 and 11 more minutes of play
+      const tub = W.pieces.find(p => SS.ACTIONS.tub && SS.DEF[p.id].use === 'tub');
+      if (!tub) out.push('no tub in the home'); else { doAct({ piece: tub }, SS.ACTIONS.tub[0]); expect('sarah', 'COZY · fresh out of a bath', 'after a bath');
+        G.playT += 9 * 60; expect('sarah', 'COZY · fresh out of a bath', '9 minutes after a bath');
+        G.playT += 2 * 60; expect('sarah', 'CONTENT · all\'s well', '11 minutes after a bath'); }
+      // each cat, by name
+      doAct({ agent: G.cats.louie }, SS.ACTIONS.cat[0]); expect('sarah', 'HAPPY · Louie purred', 'after petting Louie');
+      doAct({ agent: G.cats.ralph }, SS.ACTIONS.cat[0]); expect('sarah', 'HAPPY · Ralph purred', 'after petting Ralph');
+      // a meal Keegan made, and one they cooked together: both of them full
+      let meal = SS.serveMeal(G, true); if (!meal) out.push('no table for a meal'); else { doAct({ piece: meal }, SS.ACTIONS.meal[0]); expect('sarah', 'FULL · Keegan\'s cooking', 'after his meal'); expect('keegan', 'FULL · Keegan\'s cooking', 'after his meal'); }
+      meal = SS.serveMeal(G, true); if (meal) { meal.dish = 0; doAct({ piece: meal }, SS.ACTIONS.meal[0]); expect('sarah', 'FULL · cooked together', 'after a meal cooked together'); }
+      // time with Keegan: his card names her
+      doAct({ agent: G.people.keegan }, SS.ACTIONS.keegan[0]); expect('sarah', 'LOVED · time with Keegan', 'after a chat'); expect('keegan', 'LOVED · time with Sarah', 'after a chat');
+      // a gig, a chore and the garden
+      G.menu = { kind: 'gig', offers: [0, 1], cur: 0 }; SS.acceptGig(G, 0); SS.handIn(G); SS.gigDone(G); G.menu = null; expect('sarah', 'PROUD · a happy client', 'after a gig');
+      SS.openChore(G, 'vacuum'); G.menu.pct = 1; SS.choreDone(G); G.menu = null; expect('sarah', 'PROUD · got it done', 'after a chore');
+      const plant = W.pieces.find(p => SS.DEF[p.id].plant); if (plant) { SS.waterPlant(G, plant); expect('sarah', 'PROUD · the garden\'s growing', 'after watering'); }
+      // Keegan's idle life: school work at the desk
+      G.moods.keegan = null; G.kday.at = 'desk'; G.kday.text = 'Doing school work'; G.kday.left = 0; SS.updateAgents(G, .05); G.kday.left = 1e9; expect('keegan', 'FOCUSED · school work', 'after his school work');
+      // low needs, gently, once the last mood is over 10 minutes old
+      G.playT += 11 * 60;
+      for (const [k, want] of [['energy', 'SLEEPY · could use a nap'], ['hunger', 'PECKISH · something to eat?'], ['fun', 'RESTLESS · wants something fun']]) {
+        full(); const n = SS.needsOf(G, 'sarah'); n[k] = .1; const before = JSON.stringify(G.save.needs); expect('sarah', want, k + ' low');
+        if (JSON.stringify(G.save.needs) !== before) out.push('reading the mood changed the needs');
+      }
+      full();
+      // every word fits its limits (9 letters, 22 for a reason)
+      Object.keys(SS.MOODS).forEach(k => { const m = SS.MOODS[k]; if (m[0].length > 9 || m[1].length > 22) out.push('the ' + k + ' mood is too long: ' + m.join(' · ')); });
+      // not saved
+      G.changed(true); await wait(100);
+      const saved = localStorage.getItem(SS.PRE + 'life') || ''; if (/"moods?"|playT/.test(saved) || G.save.moods || G.save.mood) out.push('the mood is in the save');
+      // Sandbox: no mood
+      G.openMode('sandbox'); await wait(100); if (SS.moodOf(G, 'sarah') !== null) out.push('Sandbox shows a mood'); SS.moodDid(G, 'sarah', 'bath'); if (G.moods && G.moods.sarah && G.moods.sarah.what === 'bath') out.push('Sandbox records a mood');
+      G.openMode('life'); G.knock = null; G.menu = null;
+      return out;
+    });
+    // fits the card: every mood, Sarah's card and Keegan's, at three widths, Bigger text off and on
+    for (const [w, h] of [[320, 480], [375, 667], [430, 932]]) {
+      await page.setViewportSize({ width: w, height: h }); await page.evaluate(() => window.dispatchEvent(new Event('resize'))); await page.waitForTimeout(200);
+      for (const big of [false, true]) for (const who of ['sarah', 'keegan']) {
+        // her (or his) bubble and meters card, opened the way a tap on them does (game.js)
+        await page.evaluate(async ([big, who]) => {
+          const G = SSG, wait = ms => new Promise(r => setTimeout(r, ms)); SS.setBigText(big);
+          G.menu = null; G.bubble = null; G.meters = null; G.knock = null; G.pop = null; G.toastT = null; G.reminder = null;
+          const a = G.people[who]; G.kday.left = 1e9; G.cam.zoom = 1; G.zoomTo = null; G.setFloor(a.f); G.centerOn(a.f, a.x, a.y); await wait(250);
+          const q = SS.vp(a.x, a.y, a.f * SS.FH), p = G.toScreen(q[0], q[1]); G.openBubble({ agent: a }, [p[0], p[1] - 8]); G.meters = who; await wait(100);
+        }, [big, who]);
+        const r = await page.evaluate(async ([big, who]) => {
+          const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+          if (G.meters !== who || !G.bubble) return [`${who}'s bubble and meters card did not open`];
+          const rows = Object.keys(SS.MOODS).map(k => ({ what: k })).concat([{ low: 'energy' }, { low: 'hunger' }, { low: 'fun' }, {}]);
+          for (const row of rows) {
+            ['sarah', 'keegan'].forEach(w => { const n = SS.needsOf(G, w); n.energy = n.hunger = n.fun = .8; if (row.low && w === who) n[row.low] = .1; });
+            G.moods = row.what ? { [who]: { what: row.what, at: G.playT || 0 } } : null; await frame();
+            const b = G.metersBox, m = SS.moodOf(G, who), L = SS.moodLines(G, who, 76)[0], label = `${who}, ${big ? 'Bigger text' : 'usual text'}, ${m.join(' · ')}`;
+            if (!b) { out.push(label + ': no card'); continue; }
+            if (L.join(' ') !== m.join(' · ')) out.push(label + ': the line is cut: ' + L.join(' / '));
+            if (L.some(l => SS.vtw(l, 11) > 76)) out.push(label + ': a line runs past the card: ' + L.join(' / '));
+            if (L.length > (big ? 4 : 3)) out.push(label + ': ' + L.length + ' lines');
+            if (b.x < 0 || b.x + b.w > G.W0 || b.y < 22 || b.y + b.h > G.viewBottom) out.push(label + `: the card is off the view (${b.x},${b.y} ${b.w}x${b.h}, view to ${G.viewBottom})`);
+          }
+          G.bubble = null; G.meters = null; return out;
+        }, [big, who]);
+        r.forEach(o => bad.push(`${w} x ${h}: ${o}`));
+      }
+    }
+    await page.evaluate(() => SS.setBigText(false));
+    report('a mood with a reason (Keegan, Dec 13): from what they just did, a low need or CONTENT; Keegan\'s too; not saved, none in Sandbox; fits 320 to 430 with Bigger text', bad.concat(errors)); await ctx.close();
+  }
+
   // ---------- 6ci. the selective outline on the furniture pictures (Keegan, Dec 13) ----------
   // Designer mailbox 2026-12-13-sarahs-sim-selective-outline: a piece or plant picture's near-black edge on the lit side (see-through
   // to its left or above it; to its right before a flip) takes the nearest inside color at 0.6, once, in the paint cache. The

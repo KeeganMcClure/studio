@@ -413,6 +413,7 @@
     kd.left -= dt;
     if (kd.left > 0) return;
     if (kd.at === 'stove' && /cook|dinner|breakfast|lunch/i.test(kd.text)) serveMeal(G);
+    if (SS.moodKeegan) SS.moodKeegan(G, kd);   // the mood it leaves him (needs.js; spec 006 part C)
     if (kd.tv && G.W.byUid[kd.tv]) G.W.byUid[kd.tv].lit = false; K.act = null;   // the TV goes off when he stops
     startActivity(G, false);
     if (G.waitK0) { var job = G.waitK0; G.waitK0 = null; SS.chooseAction(G, job.target, job.act); }
@@ -698,6 +699,7 @@
   }
   function effect(G, a, tg) {
     var W = G.W, s = G.people.sarah;
+    if (SS.moodAct) SS.moodAct(G, a, tg);   // the mood it leaves (needs.js; spec 006 part C)
     if (a.fx === 'lamp') { SS.snd.fx('lamp'); tg.piece.lit = !tg.piece.lit; tg.piece.manual = SS.dayText(SS.now()); G.changed(true); }
     if (a.fx === 'paint') makeCraft(G, 'painting', tg.piece);
     if (a.fx === 'craft') makeCraft(G, SS.season(SS.now()), tg.piece);
