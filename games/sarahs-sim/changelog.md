@@ -2,6 +2,25 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 13, 2026: Softer outlines on the furniture pictures (Designer mailbox, 2026-12-13-sarahs-sim-selective-outline.md)
+
+Keegan's call: soften the heavy black outline round every PixelLab furniture picture in code first, with no new PixelLab gens.
+- **What it does now:** each piece and plant picture keeps its dark outline on the shadow side and along the bottom. On the lit side (the left and the top, as light comes from the upper left), the outline takes the piece's own color, darkened to 0.6. This is the Selective outline rule in `studio-bible/art-style.md`, Craft.
+  - It follows her paint, the swatch and the pattern, because it's worked out after those.
+  - A turned piece that is drawn mirrored works it out after the mirror, so the soft side is always the left on screen.
+  - Inner dark lines (drawer gaps, door seams, the stove top, piano keys) stay. Only pixels on the piece's edge change.
+  - An edge pixel never comes out darker than it was. On a dark wood piece, where the darkened color would be darker than the outline, the outline stays.
+- **Costs nothing per frame:** it's done once, when a picture is first painted, and kept in the same paint cache. The 2x and 3x smoothed copies are made from that, so they have it too.
+- **Unchanged:** people, cats, walls, floors, doors, windows, the title, props that sit on a piece, and `?art=code`. `?outline=off` in the address shows the old full outline, to compare.
+- **Where:** the softening is a new option on the shared picture painter, `engine/art.js` (`outline`), so Rushlight's PixelLab art can use it later. Other games don't turn it on, so they don't change. `pixart.js` turns it on for piece and plant pictures (`SS.artPiece`).
+- **Checked by eye** on `test-saves/v3-christmas-week.json`, floor 1, kitchen and living room, at 1x, 2x and 3x, with a painted kitchen counter (sage), a painted armchair and the three-seat sofa in plaid. The fridge, counters, stove and sofa keep a clear edge against the floor and the wall, with the black only on the right and bottom. Nothing looks washed out. The before and after pictures of the kitchen at 2x are in the PR.
+- **Speed:** painting all 433 switched-on piece and plant pictures (280 pieces and plants) once took a median of 23 ms plain and 28 ms with the outline (9 runs each, part maps ready). With the part maps made fresh, as in the game the first time, it was 141 to 178 ms either way. That's too small to notice.
+- **New check `6ci`:** every switched-on piece and plant picture, both ways round. Only near-black pixels on the lit-side edge change. None on the shadow side, the bottom or inside. None gets darker or changes see-through. The result is kept in the paint cache, and the stove's soft side is its left (its right before a mirror). In the home, only piece and plant pictures get the outline. The first paint with the outline is not much slower. With `?art=code`, the pieces draw in code.
+  - `ok   the selective outline (Keegan, Dec 13): only lit-side edge pixels of the piece and plant pictures soften, both ways round, kept in the paint cache, nothing else outlined, no slower to paint`
+  - `ok   the selective outline (Keegan, Dec 13): ?art=code draws the code pieces`
+  - These blocks also passed again in both art modes: sharp at zoom (6bf) and the Style card pictures and catalog dots (6c2). `tools/art-check.js` passed (32 `ok` lines, `all art checks passed`). Only Sarah's Sim loads `engine/art.js`, so no other game's checks are affected (Life After's full check also passed).
+- **Left:** Keegan looks on the phone and decides if the 8 pieces still need redrawing (fridge, wardrobe, breakfast-nook, bathroom-sink, round-chair, club-armchair, snack-table, corner-counter). Their art files weren't touched. No To do or Bugs line covers this.
+- **Deviation:** one small addition to the spec: an edge pixel never gets darker than it was. Without it, a few dark pieces (iron railing, curio cabinet, some plants) would have had a darker lit edge.
 ## Dec 13, 2026: Ralph runs away from the vacuum (Designer mailbox, 2026-12-13-sarahs-sim-ralph-runs-from-vacuum.md)
 
 Keegan: "On the vacuum minigame, Ralph should run away from the vacuum." Built to the new Vacuum lines in the bible's Chores table and spec 005's chores table. No PixelLab gens: Ralph's own sit and walk pictures (and his code drawing with `?art=code`).

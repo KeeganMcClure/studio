@@ -14,6 +14,9 @@
 //       colors  { part: '#hex' }  each part's chosen color; a part with no color is drawn as in the picture
 //       opts.patterns { part: fn(w, h, hex) -> canvas }  a pattern drawn across that part's pixels, then shaded by the picture
 //       opts.snap  fn(hex) -> [tones]  snap each recolored pixel to the nearest tone of this ramp (the muddy-look fallback)
+//       opts.outline  true: the selective outline (studio-bible/art-style.md, Craft): a near-black edge pixel on the lit side
+//                  (see-through to its left or above; to its right with opts.flip, worked out after the flip) takes the
+//                  nearest inside color, darkened. The shadow side, the bottom (see-through below) and inner dark lines stay
 //   StudioArt.draw(c, id, view, x, y, opts)  draws it 1:1 with its anchor at x, y; opts.flip mirrors it left to right
 //       (the anchor flips with it); opts.colors, opts.patterns, opts.snap as paint
 //   StudioArt.code   true when the page was opened with ?art=code: every has() is false, so everything draws in code
@@ -205,7 +208,7 @@
     if (!A.has(id, view)) return null;
     opts = opts || {}; colors = colors || {};
     var pk = opts.patterns ? Object.keys(opts.patterns).map(function (p) { return p + ':' + (opts.patternKey ? opts.patternKey[p] : 1); }).join(',') : '';
-    var key = id + '.' + view + '|' + JSON.stringify(colors) + '|' + pk + '|' + (opts.snap ? 's' : '');
+    var key = id + '.' + view + '|' + JSON.stringify(colors) + '|' + pk + '|' + (opts.snap ? 's' : '') + (opts.outline ? (opts.flip ? '|of' : '|o') : '');
     var hit = PAINT.get(key); if (hit) return hit;
     var P = prep(id, view), w = P.w, h = P.h, cv = canvas(w, h), c = cv.getContext('2d'), out = c.createImageData(w, h), d = out.data;
     var col = {}, pat = {}, tones = {};
@@ -228,9 +231,36 @@
       }
       d[o] = r; d[o + 1] = g; d[o + 2] = b; d[o + 3] = a;
     }
+    if (opts.outline) softOutline(d, w, h, !!opts.flip);
     c.putImageData(out, 0, 0);
     return PAINT.set(key, cv);
   };
+  // the selective outline (opts.outline), on the painted pixels so it follows her paint, swatch and pattern. An outline pixel:
+  // opaque, near black (lightness under 45) and touching a see-through pixel (or the picture's edge). It is on the lit side
+  // when the see-through pixel is to its left or above it (light from the upper left; flip: to its right, which lands on the
+  // left once mirrored) and not on the bottom (nothing below it); it takes the nearest pixel inside the piece that isn't near
+  // black, at 0.6 of its lightness
+  A.OUTLINE = { dark: 45, k: .6, reach: 4 };
+  function softOutline(d, w, h, flip) {
+    var O = A.OUTLINE, see = function (x, y) { return x < 0 || y < 0 || x >= w || y >= h || d[(y * w + x) * 4 + 3] < 128; };
+    var dark = function (j) { return lum(d[j], d[j + 1], d[j + 2]) < O.dark; }, side = flip ? 1 : -1, fix = [];
+    for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
+      var j = (y * w + x) * 4; if (d[j + 3] < 128 || !dark(j)) continue;
+      if (!see(x + side, y) && !see(x, y - 1)) continue;   // not on the lit side (or not on the edge at all)
+      if (see(x, y + 1)) continue;   // the bottom keeps its dark line
+      var best = -1, bd = 1e9;
+      for (var r = 1; r <= O.reach && best < 0; r++) for (var dy = -r; dy <= r; dy++) for (var dx = -r; dx <= r; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+        var X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= w || Y >= h) continue;
+        var q = (Y * w + X) * 4; if (d[q + 3] < 128 || dark(q)) continue;
+        var dd = dx * dx + dy * dy; if (dd < bd) { bd = dd; best = q; }
+      }
+      if (best >= 0 && lum(d[best], d[best + 1], d[best + 2]) * O.k > lum(d[j], d[j + 1], d[j + 2]) + 2) fix.push(j, best);   // never darker than it was (a dark wood piece)
+    }
+    // read every source before writing, so a softened pixel never feeds its neighbor
+    var cols = []; for (var i = 0; i < fix.length; i += 2) cols.push(d[fix[i + 1]] * O.k, d[fix[i + 1] + 1] * O.k, d[fix[i + 1] + 2] * O.k);
+    for (i = 0; i < fix.length; i += 2) { var t = fix[i], u = i / 2 * 3; d[t] = Math.round(cols[u]); d[t + 1] = Math.round(cols[u + 1]); d[t + 2] = Math.round(cols[u + 2]); }
+  }
 
   // draws a picture 1:1 with its anchor at (x, y); flip mirrors it left to right around the anchor
   A.draw = function (c, id, view, x, y, opts) {

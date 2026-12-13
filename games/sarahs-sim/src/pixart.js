@@ -133,6 +133,7 @@
   SS.ZOOMART_ON = !/[?&]zoomart=off\b/.test(QS);
   SS.SMOOTH_ON = !/[?&]smooth=off\b/.test(QS);
   SS.SMOOTH_3X = !/[?&]smooth=mmpx3\b/.test(QS);
+  SS.OUTLINE_ON = !/[?&]outline=off\b/.test(QS);   // the furniture's selective outline (art-style.md, Craft; see SS.artPiece)
   function zoomZ() { return SS.ZOOM > 1 ? SS.ZOOM : 0; }
   SS.zoomZ = zoomZ;
   // what drew how, per zoom (part F's check reads it): SS.ZSEEN['style@3'] counts people drawn from the Style stack at 3x, etc.
@@ -583,7 +584,9 @@
     var v = SS.artPieceView(d, p, rot), e = v.e, pp = piecePatterns(d, p, e) || {}, pid = v.id || d.id;
     if (!A.has(pid, v.view)) return false;
     var oy = -(zl || 0);
-    A.draw(c, pid, v.view, 0, oy, { flip: v.flip, colors: pieceColors(d, p, e), patterns: pp.patterns, patternKey: pp.patternKey, snap: snapOf(e) });
+    // the selective outline (Designer mailbox Dec 13): the lit side's black edge softened to the piece's own dark tone, done
+    // once in the paint cache (engine/art.js), so the smoothed zoom copy takes it too; ?outline=off shows the old full outline
+    A.draw(c, pid, v.view, 0, oy, { flip: v.flip, colors: pieceColors(d, p, e), patterns: pp.patterns, patternKey: pp.patternKey, snap: snapOf(e), outline: SS.OUTLINE_ON && (e.kind === 'piece' || e.kind === 'plant') });
     // props: their own pictures at the piece's prop points, only with the Props switch on (and not where something stacks)
     var placed = {};
     if (!p || p.props !== false) (e.props || []).forEach(function (q) {

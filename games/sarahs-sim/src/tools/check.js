@@ -5977,6 +5977,69 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('the New Year\'s catalog card waits for the fireworks, then comes (Keegan, Dec 12)', bad.concat(errors)); await ctx.close();
   }
 
+  // ---------- 6ci. the selective outline on the furniture pictures (Keegan, Dec 13) ----------
+  // Designer mailbox 2026-12-13-sarahs-sim-selective-outline: a piece or plant picture's near-black edge on the lit side (see-through
+  // to its left or above it; to its right before a flip) takes the nearest inside color at 0.6, once, in the paint cache. The
+  // shadow side, the bottom and inner dark lines stay; people, cats and walls don't change; ?art=code draws as before; painting
+  // every switched-on piece picture the first time isn't noticeably slower
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const bad = await page.evaluate(async (code) => {
+      const A = StudioArt, out = [], wait = ms => new Promise(r => setTimeout(r, ms));
+      if (code) {   // ?art=code: no picture, the code drawing
+        if (SS.artPieceReady(SS.DEF['stove'])) out.push('?art=code: the stove is a picture');
+        if (A.paint('stove', 'front', {}, { outline: true })) out.push('?art=code: a piece picture painted');
+        return out;
+      }
+      const lum = (d, j) => d[j] * .299 + d[j + 1] * .587 + d[j + 2] * .114;
+      const ids = SS.ART_ON.filter(id => A.list[id] && (A.list[id].kind === 'piece' || A.list[id].kind === 'plant'));
+      const jobs = []; ids.forEach(id => Object.keys(A.src).forEach(k => { if (k.indexOf(id + '.') !== 0 || /\.parts$/.test(k)) return; const v = k.slice(id.length + 1); if (A.has(id, v)) jobs.push([id, v]); }));
+      if (jobs.length < 200) out.push('only ' + jobs.length + ' piece pictures switched on');
+      // every picture, both ways round: only lit-side edge pixels change, to a lighter tone with the same alpha
+      let changed = 0, pics = 0;
+      for (const [id, v] of jobs) for (const flip of [false, true]) {
+        const a = A.paint(id, v, {}, {}), b = A.paint(id, v, {}, { outline: true, flip });
+        if (A.paint(id, v, {}, { outline: true, flip }) !== b) { out.push(id + '.' + v + ': the softened picture is not kept in the paint cache'); continue; }
+        const w = a.width, h = a.height, da = a.getContext('2d').getImageData(0, 0, w, h).data, db = b.getContext('2d').getImageData(0, 0, w, h).data;
+        const see = (x, y) => x < 0 || y < 0 || x >= w || y >= h || da[(y * w + x) * 4 + 3] < 128, side = flip ? 1 : -1;
+        let n = 0, wrong = '';
+        for (let y = 0; y < h && !wrong; y++) for (let x = 0; x < w; x++) {
+          const j = (y * w + x) * 4; if (da[j] === db[j] && da[j + 1] === db[j + 1] && da[j + 2] === db[j + 2] && da[j + 3] === db[j + 3]) continue;
+          n++;
+          if (da[j + 3] !== db[j + 3]) { wrong = 'alpha changed at ' + x + ',' + y; break; }
+          if (lum(da, j) >= 45) { wrong = 'a pixel that is not near black changed at ' + x + ',' + y; break; }
+          if (!see(x + side, y) && !see(x, y - 1)) { wrong = (see(x - side, y) ? 'a shadow-side' : 'an inner') + ' pixel changed at ' + x + ',' + y; break; }
+          if (see(x, y + 1)) { wrong = 'a bottom edge pixel changed at ' + x + ',' + y; break; }
+          if (lum(db, j) < lum(da, j)) { wrong = 'a softened pixel came out darker at ' + x + ',' + y; break; }
+        }
+        if (wrong) out.push(id + '.' + v + (flip ? ' flipped' : '') + ': ' + wrong);
+        changed += n; pics++;
+      }
+      if (!changed) out.push('no outline pixel was softened in ' + pics + ' pictures');
+      // the stove: its lit side (top left) softened, its right side still dark, and mirrored when flipped
+      const st = (flip) => { const c = A.paint('stove', 'front', {}, { outline: true, flip }), w = c.width, h = c.height, d = c.getContext('2d').getImageData(0, 0, w, h).data, o = A.paint('stove', 'front', {}, {}).getContext('2d').getImageData(0, 0, w, h).data; let l = 0, r = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const j = (y * w + x) * 4; if (d[j] !== o[j] || d[j + 1] !== o[j + 1]) { if (x < w / 2) l++; else r++; } } return [l, r]; };
+      const s0 = st(false), s1 = st(true);
+      if (!(s0[0] > s0[1])) out.push('the stove: the softened pixels are not on its left (' + s0 + ')');
+      if (!(s1[1] > s1[0])) out.push('the stove flipped: the softened pixels are not on its right before the flip (' + s1 + ')');
+      // the game asks for it: every piece and plant picture drawn in the home is painted with the outline, nothing else is
+      const G = SSG; G.confirm = null; G.openMode('sandbox'); G.knock = null; G.menu = null; await wait(600);
+      const paint = A.paint, asked = []; A.paint = function (id, view, colors, opts) { asked.push([id, !!(opts && opts.outline)]); return paint.apply(this, arguments); };
+      try { G.W.pieces.forEach(p => SS.forgetSprite(p.uid)); G.version++; await wait(500); for (let f = 0; f < G.W.floors; f++) { G.setFloor(f); G.version++; await wait(300); } } finally { A.paint = paint; }
+      const kindOf = id => (A.list[id] || {}).kind, pieceOn = asked.filter(q => q[1]), wrongOn = pieceOn.filter(q => kindOf(q[0]) !== 'piece' && kindOf(q[0]) !== 'plant');
+      if (pieceOn.length < 20) out.push('only ' + pieceOn.length + ' piece pictures were painted with the outline in the home');
+      if (wrongOn.length) out.push('pictures that are not furniture got the outline: ' + [...new Set(wrongOn.map(q => q[0]))].slice(0, 5).join(', '));
+      // the first paint of every switched-on piece picture, with and without (the part maps ready, as after a room's first frame)
+      const time = (o) => { A.caches.paint.clear(); const t0 = performance.now(); jobs.forEach(j => A.paint(j[0], j[1], {}, o)); return performance.now() - t0; };
+      const off = [], on = []; for (let i = 0; i < 5; i++) { off.push(time({})); on.push(time({ outline: true })); }
+      off.sort((a, b) => a - b); on.sort((a, b) => a - b);
+      out.push('#time ' + jobs.length + ' pictures: ' + Math.round(off[2]) + ' ms plain, ' + Math.round(on[2]) + ' ms with the outline');
+      if (on[2] > off[2] * 2 + 40) out.push('painting with the outline is much slower: ' + Math.round(on[2]) + ' ms against ' + Math.round(off[2]) + ' ms');
+      return out;
+    }, ART_CODE);
+    const info = bad.filter(b => /^#time /.test(b)); info.forEach(t => console.log('     ' + t.slice(1)));
+    report('the selective outline (Keegan, Dec 13): ' + (ART_CODE ? '?art=code draws the code pieces' : 'only lit-side edge pixels of the piece and plant pictures soften, both ways round, kept in the paint cache, nothing else outlined, no slower to paint'), bad.filter(b => !/^#time /.test(b)).concat(errors)); await ctx.close();
+  }
+
   // ---------- 6bp. the charger hunt's question marks are easy to tap (Keegan, Dec 13) ----------
   // A tap on a question mark (or just beside it, within a 44 x 44 point box that follows its bob) counts as looking there; a tap
   // between two marks goes to the nearer one; a tap near a mark never stops the hunt. At 1x, 2x and 3x zoom on a 375 x 667 screen
