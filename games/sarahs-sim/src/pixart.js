@@ -1127,7 +1127,10 @@
     if (a) {
       if (a.kind === 'kneel') return ['pose-kneel', 'side'];
       if (a.kind === 'type') return ['pose-type', 'side'];
-      if (a.kind === 'game') return ['pose-game', 'side'];
+      // gaming on the sofa (Keegan's bug, Dec 13): on a sofa people sit from the front (bible, Homes and people, Sitting), so he
+      // games in the sit picture with the controller drawn in his lap in code (lapPad), like the phone on the sofa; pose-game's
+      // side picture only if he ever games standing
+      if (a.kind === 'game') { if (pose !== 'sit') return ['pose-game', 'side']; var gm = o.sit || ((o.seatH || 0) < 9 ? 'low' : 'front'); return gm === 'back' ? ['pose-sit', 'back'] : gm === 'low' ? ['pose-sit-low', 'front', 'game'] : ['pose-sit', 'front', 'game']; }
       if (a.kind === 'eat') return pose === 'sit' ? ['pose-snack', 'side'] : null;
       if (a.kind === 'hugFar' || a.kind === 'hugNear') return [a.blush ? 'pose-kiss' : 'pose-hug', 'side', 'pair'];
       if (a.kind !== 'arms') return null;
@@ -1209,6 +1212,7 @@
     else if (hd && id !== 'pose-sleep') { if (POSE_CODE_FACE) poseFace(pc, who, G, o, hd, P[1], a0(o)); poseHat(pc, who, D, hd, P[1]); }
     if (id === 'pose-phone' && hd) phoneGlow(pc, hd);
     else if (o.arms === 'phone' && hd && P[1] !== 'back') lapPhone(pc, hd);
+    if (P[2] === 'game' && hd) lapPad(pc, hd, colors.skin, (o.act && o.act.t) || 0);
     var X = Math.round(ax), Y = Math.round(ay);
     if (zpic) { var zc = document.createElement('canvas'); zc.width = zpic.width; zc.height = zpic.height; var zx = zc.getContext('2d'); zx.imageSmoothingEnabled = false; zx.drawImage(zpic, 0, 0); zx.drawImage(cv, 0, 0, zc.width, zc.height); cv = zc; }
     seen(zpic ? 'pose' : 'map-pose');
@@ -1232,6 +1236,14 @@
     c.fillStyle = '#3b2430'; c.fillRect(mx - 2, y, 4, 5); c.fillStyle = '#5a4650'; c.fillRect(mx - 1, y + 1, 2, 3); c.fillStyle = '#7a6670'; c.fillRect(mx - 1, y + 1, 2, 1);
     c.fillStyle = 'rgba(200,235,255,.7)'; c.fillRect(mx - 2, y - 1, 4, 1);
     c.fillStyle = 'rgba(190,225,255,.18)'; c.fillRect(mx - 3, h[3] - 2, 6, 2);
+  }
+  // gaming on the sofa (Keegan's bug, Dec 13): the controller held in the lap, 11 rows under the chin (the lap and the hands on
+  // the sit pictures), a hand on each end and its two buttons blinking with his thumbs, as the code pose draws it (poses.js)
+  function lapPad(c, hd, skin, t) {
+    var h = hd.head, mx = Math.round((h[0] + h[2]) / 2), y = h[3] + 11, R = function (x, y2, w, hh, col) { c.fillStyle = col; c.fillRect(x, y2, w, hh); };
+    R(mx - 3, y, 7, 3, '#3b2430'); R(mx - 2, y + 1, 5, 1, '#5a5056');
+    R(mx - 1, y + 1, 1, 1, t % 2 ? '#e46f8b' : '#3b3236'); R(mx + 1, y + 1, 1, 1, t % 2 ? '#3b3236' : '#7fa7a0');
+    R(mx - 5, y + 1, 2, 2, skin || '#f2c3a6'); R(mx + 4, y + 1, 2, 2, skin || '#f2c3a6');
   }
   // in the bath (pose-bath): the head and bare shoulders over the bubbles, only the skin and hair recolored. Feet of the
   // picture (its anchor) at the water line x, y; clip is the tub's front rim on screen. True when drawn, false for code
@@ -1302,14 +1314,27 @@
     if (!K) { R(x0 - 1, ey + 1, 1, 1, '#f2aaa2'); R(x1 + 1, ey + 1, 1, 1, '#f2aaa2'); }
   }
   // the hat they wear, pasted from the standing map picture onto the pose's head: the standing head's middle (the head
-  // picture's box) goes to the pose head's middle, and its chin to the pose face's chin (Sarah: her bun tops the pose head)
-  // or its crown to the pose head's top (Keegan: his short hair hugs the head, and his chin is under the beard line). A side pose wears the front picture (the
-  // hats have no side map picture), from behind the back one
+  // picture's box) goes to the pose head's middle. Keegan: its crown to the pose head's top (his short hair hugs the head).
+  // Sarah (Keegan's bug, Dec 13: the Santa hat sat over her eyes when she sat): by the top of her head too, the hat's brim (its
+  // lowest row over the head's middle) on the pose face's top row, as it sits on her forehead standing, so her bun goes under
+  // it; it used to go by the chin, and the pose heads are smaller than the standing one. From behind (no face), by the crown
+  // like Keegan's. A side pose wears the front picture (the hats have no side map picture), from behind the back one
+  var BRIM = {};
+  function hatBrim(id, hv, sb) {   // the lowest drawn row of a hat picture over the standing head's middle three columns
+    var k = id + hv + A.version; if (BRIM[k] !== undefined) return BRIM[k];
+    var sz = A.size(id, hv), an = A.anchor(id, hv), cv = document.createElement('canvas'); cv.width = sz[0]; cv.height = sz[1];
+    var c = cv.getContext('2d'); A.draw(c, id, hv, an[0], an[1], {}); var d = c.getImageData(0, 0, sz[0], sz[1]).data, mid = Math.round((sb[0] + sb[2]) / 2), lo = null;
+    for (var y = 0; y < sz[1]; y++) for (var x = mid - 1; x <= mid + 1; x++) if (d[(y * sz[0] + x) * 4 + 3] > 128) lo = y;
+    return (BRIM[k] = lo === null ? null : lo - an[1]);   // rows from the anchor
+  }
+  SS.artHatBrim = hatBrim;
   function poseHat(c, who, D, hd, side) {
     var w = D && !D.noHat && D.outfit && D.outfit.hat; if (!w || !w.id || !hd.head) return;
     var hv = layerView(w.id, who, side === 'back' ? 'map.back' : 'map.front'); if (!A.has(w.id, hv) || !A.has('head-' + who, 'map.front')) return;
-    var sb = headBox(who, 'map.front'), anH = A.anchor('head-' + who, 'map.front'), h = hd.head, chin = hd.face ? hd.face[3] : h[3];
-    var x = Math.round((h[0] + h[2]) / 2 - (sb[0] + sb[2]) / 2) + anH[0], y = (who === 'keegan' ? h[1] - sb[1] : chin - sb[3]) + anH[1];
+    var sb = headBox(who, 'map.front'), anH = A.anchor('head-' + who, 'map.front'), h = hd.head;
+    var x = Math.round((h[0] + h[2]) / 2 - (sb[0] + sb[2]) / 2) + anH[0], y = h[1] - sb[1] + anH[1];
+    var brim = who !== 'keegan' && hd.face && side !== 'back' ? hatBrim(w.id, hv, sb) : null;
+    if (brim !== null) y = hd.face[1] - brim;
     var G = SS.G, pp = personPatterns('hat', D.outfit) || {};
     A.draw(c, w.id, hv, x, y, { colors: personColors('hat', D.outfit, SS.lookOf(G, who), SS.hairColors(G, who)), patterns: pp.patterns, patternKey: pp.patternKey });
   }
@@ -1483,11 +1508,47 @@
       var off = hb0 && hb1 ? [Math.round((hb1[0] + hb1[2] - hb0[0] - hb0[2]) / 2), Math.round((hb1[1] + hb1[3] - hb0[1] - hb0[3]) / 2)] : [0, 0];
       var fv = view === 'side' ? 1 : 0, CLx = codeLook(look, art);
       if (SS.CODE_EXTRAS.some(function (k2) { return k2 !== 'glasses' && o[k2]; })) c.drawImage(SS.codeFace(CLx, without(o, 'glasses'), H, fv, 'extras'), at[0] + off[0], at[1] + off[1]);
-      if (o.glasses) { var gn = GLASSES_AT[refW][view === 'side' ? 'side' : 'front']; c.drawImage(SS.codeFace(CLx, { glasses: o.glasses }, H, fv, 'extras'), at[0] + off[0] + gn[0], at[1] + off[1] + gn[1]); }
+      if (o.glasses) {
+        // with a drawn face, from the front, the lenses go on that face's own eyes: the middle of the two lenses on the middle
+        // of the picture's eyes (Keegan's bug, Dec 13: on another Creator head the measured Sarah point put them 3 px right of
+        // the eyes, across the hair). Otherwise as on Sarah and Keegan (GLASSES_AT)
+        var gim = SS.codeFace(CLx, { glasses: o.glasses }, H, fv, 'extras'), pe = art.face && view === 'front' ? faceEyes(art.face, 'style.front') : null;
+        var ce = pe ? lensMid(gim) : null;
+        if (pe && ce) c.drawImage(gim, Math.round(pe[0] + an[0] - ce[0]), Math.round(pe[1] + an[1] - ce[1]));
+        else { var gn = GLASSES_AT[refW][view === 'side' ? 'side' : 'front']; c.drawImage(gim, at[0] + off[0] + gn[0], at[1] + off[1] + gn[1]); }
+      }
     }
     if (Object.keys(ROWFIG).length > 40) ROWFIG = {};
     return (ROWLAST[lk] = ROWFIG[k] = cv);
   };
+  // the middle of the eyes in a drawing: its dark pixels (eyes, brows, a mouth) in bands of rows; the eyes are the bigger of the
+  // first two bands (the brows are thinner), the mouth comes after. [x, y] in the drawing's own pixels, null with no dark pixels
+  function canvasEyes(cv) {
+    if (!cv || !cv.width) return null;
+    var w = cv.width, h = cv.height, d = cv.getContext('2d').getImageData(0, 0, w, h).data, rows = [], bands = [], cur = null;
+    for (var y = 0; y < h; y++) { var xs = []; for (var x = 0; x < w; x++) { var i = (y * w + x) * 4; if (d[i + 3] > 128 && d[i] + d[i + 1] + d[i + 2] < 200) xs.push(x); } rows.push(xs); }
+    rows.forEach(function (xs, y) { if (xs.length) { if (!cur || cur.y1 !== y - 1) bands.push(cur = { y0: y, y1: y, px: [] }); cur.y1 = y; xs.forEach(function (x) { cur.px.push([x, y]); }); } });
+    if (!bands.length) return null;
+    var b = bands.length > 1 && bands[1].px.length > bands[0].px.length ? bands[1] : bands[0], sx = 0, sy = 0;
+    b.px.forEach(function (q) { sx += q[0]; sy += q[1]; });
+    return [sx / b.px.length, sy / b.px.length];
+  }
+  SS.artCanvasEyes = canvasEyes;
+  function lensMid(cv) {   // the middle of what's drawn (the code glasses: two lenses and the bridge)
+    var w = cv.width, h = cv.height, d = cv.getContext('2d').getImageData(0, 0, w, h).data, x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
+    for (var i = 0; i < d.length; i += 4) if (d[i + 3] > 128) { var x = (i / 4) % w, y = Math.floor(i / 4 / w); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    return x1 < 0 ? null : [(x0 + x1) / 2, (y0 + y1) / 2];
+  }
+  SS.artLensMid = lensMid;
+  var EYES = {};
+  function faceEyes(id, v) {   // a face picture's eyes, from its anchor ([x, y] - anchor), or null while it decodes
+    var k = id + v + A.version; if (EYES[k] !== undefined) return EYES[k];
+    if (!A.has(id, v)) return null;
+    var sz = A.size(id, v), an = A.anchor(id, v), cv = document.createElement('canvas'); cv.width = sz[0]; cv.height = sz[1];
+    A.draw(cv.getContext('2d'), id, v, an[0], an[1], {}); var e = canvasEyes(cv);
+    return (EYES[k] = e ? [e[0] - an[0], e[1] - an[1]] : null);
+  }
+  SS.artFaceEyes = faceEyes;
   // a code look (the Creator's shape) ready for SS.codeFace; facial hair drawn by a picture beard comes out of it
   function codeLook(look, art) {
     var raw = look || {}, CL = {}; for (var lk in raw) CL[lk] = raw[lk];

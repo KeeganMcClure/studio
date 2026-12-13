@@ -2,8 +2,8 @@
 
 Date: 2026-12-13
 From: Designer
-Status: open
-PRs: (this file's PR)
+Status: done
+PRs: see the changelog, Dec 13
 
 Keegan's phone bug reports, Dec 13 (screenshots in the folder `2026-12-13-sarahs-sim-couch-stairs-shelf/`). These are bug fixes: no bible change, **0 PixelLab gens**. Per the repo rules, reproduce each one first and say why it happens before changing code. The Designer's read of the causes is below, from the code on main and one test render (picture 4); confirm or correct it.
 

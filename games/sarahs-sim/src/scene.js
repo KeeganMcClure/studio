@@ -505,13 +505,24 @@
       byUid[p.uid] = it; items.push(it);
     });
     items.forEach(function (it) { if (it.p && it.p.host && byUid[it.p.host]) it.after = byUid[it.p.host]; });
-    // people and cats
+    // people and cats. Their sort box is nearly a point where they stand (FB): what's drawn decides which other items they're
+    // compared with (figure, below), the box only which is in front. A box .2 wide each side reached into the stairs beside
+    // a cat walking along the flight, so the step nearer the foot counted as in front and its stringer cut the cat in half
+    // (Keegan's bug, Dec 13, floor 2)
+    var FB = .04;
     if (!dimmed && o.agents) o.agents.forEach(function (a) {
       if (a.hidden || (a.f !== f && !(a.climb && a.climb.floor + 1 === f))) return;   // hidden: behind a shut door (together.js)
       var at = a.at || { x: a.x, y: a.y };
       var vc = SS.vxy(at.x, at.y);
-      var it = { kind: 'agent', a: a, x0: vc[0] - .2, x1: vc[0] + .2, y0: vc[1] - .2, y1: vc[1] + .2, z0: Z + (a.z || 0), z1: Z + (a.z || 0) + 30, draw: function (c) { a.draw(c, P(at.x, at.y, Z + (a.z || 0))); } };
+      var it = { kind: 'agent', a: a, x0: vc[0] - FB, x1: vc[0] + FB, y0: vc[1] - FB, y1: vc[1] + FB, z0: Z + (a.z || 0), z1: Z + (a.z || 0) + 30, draw: function (c) { a.draw(c, P(at.x, at.y, Z + (a.z || 0))); } };
       if (a.on && byUid[a.on]) it.after = byUid[a.on];
+      // a person's or a cat's picture is far wider than its box: what's drawn sorts it against everything (engine/iso.js figure),
+      // so two people side by side on a sofa draw nearest last (Keegan's bug, Dec 13: he drew over Sarah, who sat in front)
+      var fp = P(at.x, at.y, Z + (a.z || 0)), cat = a.kind === 'cat';
+      it.figure = true; it.drawn = [fp[0] - (cat ? 10 : 11), fp[1] - (cat ? 18 : 44), fp[0] + (cat ? 10 : 11), fp[1] + (a.z || 0) + 3];
+      // taps keep the box .2 wide each side and 30 px tall they always had (SS.pick)
+      var hz0 = Z + (a.z || 0), hb = SS.bounds([Q(vc[0] - .2, vc[1] - .2, hz0 + 30), Q(vc[0] + .2, vc[1] - .2, hz0 + 30), Q(vc[0] + .2, vc[1] + .2, hz0), Q(vc[0] - .2, vc[1] + .2, hz0), Q(vc[0] + .2, vc[1] + .2, hz0 + 30), Q(vc[0] - .2, vc[1] + .2, hz0 + 30), Q(vc[0] + .2, vc[1] - .2, hz0)]);
+      it.hit = hb;
       items.push(it);
     });
     if (!dimmed && o.ghost && o.ghost.f === f) items.push(o.ghost.item(Z));
@@ -531,7 +542,7 @@
         if (o.sel === it.p.uid) { c.save(); c.globalCompositeOperation = 'source-atop'; c.restore(); }
         if (hits) hits.push({ p: it.p, sp: sp, x: it.dx, y: it.dy });
       } else it.draw(c);
-      if (it.kind === 'agent' && hits) hits.push({ agent: it.a, box: [it.l, it.t, it.r, it.b] });
+      if (it.kind === 'agent' && hits) hits.push({ agent: it.a, box: it.hit || [it.l, it.t, it.r, it.b] });
     });
   }
   // the front walls (as the view sees them) a floor piece stands against: its picture is clipped at each one's outer face along

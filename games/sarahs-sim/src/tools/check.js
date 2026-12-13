@@ -5976,6 +5976,135 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('the New Year\'s catalog card waits for the fireworks, then comes (Keegan, Dec 12)', bad.concat(errors)); await ctx.close();
   }
 
+  // ---------- 6bw. on the sofa together, and a cat past the stairs (Keegan, Dec 13, couch-stairs-shelf 1, 2 and 4) ----------
+  // Keegan gaming on the sofa sat side-on beside Sarah sitting front on: on a sofa people sit from the front, so he games in the
+  // sit picture with the controller in his lap. Sarah, nearer the camera, drew under him: a person's or a cat's drawing now
+  // sorts it against everything (engine/iso.js figure), in every turn. And a cat walking along the flight's open side was cut
+  // by the stringer: its box reached into the steps; now it's nearly a point, so the steps beside it draw first
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?clock=11:00' });
+    const bad = await page.evaluate(async () => {
+      const G = SSG, A = StudioArt, out = [], wait = ms => new Promise(r => setTimeout(r, ms));
+      G.confirm = null; G.openMode('life'); G.menu = null; G.knock = null; G.kday = null; G.pop = null;
+      const W = G.W, upd = SS.updateAgents, k0 = SS.view.k, sort = StudioIso.sort; let last = null; SS.updateAgents = () => {};
+      const S = G.people.sarah, K = G.people.keegan, sofa = W.pieces.find(p => p.id === 'two-seat-sofa');
+      const seat = (a, i) => { const ut = W.useTiles(sofa); a.f = W.floorOf(sofa); a.x = ut[i][0] + .5; a.y = ut[i][1] + .5; a.path = []; a.act = null; SS.seatPerson(G, a, sofa, 'sit'); };
+      seat(K, 0); seat(S, 1); K.act = { kind: 'game', t: 1 };
+      if (A.any()) {   // with pictures: the front sit picture and the controller, never pose-game's side picture
+        const asked = [], paint = A.paint; A.paint = function (id, v) { asked.push(id + ' ' + v); return paint.apply(this, arguments); };
+        const cv = document.createElement('canvas'); cv.width = 60; cv.height = 70; SS.person(cv.getContext('2d'), 'keegan', 30, 50, { pose: 'sit', seatH: K.z, sit: 'front', look: SS.mapWear(G, 'keegan'), act: K.act, t: 0 });
+        A.paint = paint;
+        if (!asked.some(s => s === 'pose-sit keegan.map.front')) out.push('gaming on the sofa is not the front sit picture: ' + asked.filter(s => /^pose-/.test(s)).join(', '));
+        if (asked.some(s => /^pose-game/.test(s))) out.push('gaming on the sofa still uses the side gaming picture');
+      }
+      StudioIso.sort = items => (last = sort(items));
+      for (let k = 0; k < 4; k++) {
+        SS.view.k = k; G.setFloor(W.floorOf(sofa)); last = null; await wait(150);
+        if (!last) { out.push('view ' + k + ': nothing drawn'); continue; }
+        const iS = last.findIndex(it => it.a === S), iK = last.findIndex(it => it.a === K), vs = SS.vxy(S.x, S.y), vk = SS.vxy(K.x, K.y), d = vs[0] + vs[1] - vk[0] - vk[1];
+        if (iS < 0 || iK < 0) { out.push('view ' + k + ': the couple is not drawn'); continue; }
+        if (Math.abs(d) > .5 && (d > 0) !== (iS > iK)) out.push('view ' + k + ': ' + (d > 0 ? 'Sarah' : 'Keegan') + ', nearer the camera, draws under the other one on the sofa');
+      }
+      SS.view.k = 0;
+      // the cat along the open side of the floor 2 flight, near its foot: every step on the far side of it draws first
+      const st = W.stairs.find(s => s.floor === 1 && s.tiles.length > 1), xs = st.tiles.map(q => q[0]), ys = st.tiles.map(q => q[1]), R = G.cats.ralph;
+      Object.values(G.cats).forEach(c => { c.f = 2; });   // the couple stay on their sofa (the view follows her floor)
+      const along = xs[0] === xs[xs.length - 1];   // a flight along y has its stringer on the +x side
+      for (const off of [.06, .1, .2]) {
+        R.f = 1; R.on = null; R.pose = 'stand'; R.z = 0; R.path = [];
+        if (along) { R.x = Math.max(...xs) + 1 + off; R.y = Math.max(...ys) + .3; } else { R.x = Math.max(...xs) + .3; R.y = Math.max(...ys) + 1 + off; }
+        G.setFloor(1); G.cam.zoom = 3; const q = SS.vp(R.x, R.y, SS.FH); G.cam.x = q[0] + SS.OFF[0]; G.cam.y = q[1] + SS.OFF[1] - 20; last = null; await wait(150);
+        const iR = (last || []).findIndex(it => it.a === R);
+        if (iR < 0) { out.push('the cat by the stairs is not drawn '); continue; }
+        last.forEach((it, i) => { if (it.kind === 'step' && (along ? it.x1 <= R.x : it.y1 <= R.y) && i > iR) out.push('a step draws over the cat beside the flight (' + off + ' tiles off its side)'); });
+      }
+      StudioIso.sort = sort; SS.view.k = k0; SS.updateAgents = upd;
+      return [...new Set(out)];
+    });
+    report('on the sofa together: he games facing front, the nearer one draws last in every turn; a cat beside the stairs is never cut by the steps (Keegan, Dec 13)', bad.concat(errors)); await ctx.close();
+  }
+  // ---------- 6bx. Sarah's hat on her head in every pose; the pose pictures' head points (Keegan, Dec 13, couch-stairs-shelf 3) ----------
+  // Her Santa hat sat over her eyes when she sat: it was placed by her chin, and most of her poses' head points (art.json heads)
+  // were measured on older pictures. Now: every pose's head points match its picture (the head's and the face's top rows, from
+  // its part map), and in every pose with a face, in both her bodies, the hat's brim is never below the face's top row
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const bad = await page.evaluate(async () => {
+      const G = SSG, A = StudioArt, out = []; G.confirm = null; G.openMode('sandbox'); G.menu = null;
+      if (!A.any()) return out;   // with ?art=code there are no pose pictures
+      await A.ready;
+      const POSE = { 'pose-sit front': { pose: 'sit', seatH: 0, sit: 'front' }, 'pose-sit-low front': { pose: 'sit', seatH: 0, sit: 'low' }, 'pose-game side': { act: { kind: 'game', t: 0 } },
+        'pose-kneel side': { act: { kind: 'kneel' } }, 'pose-type side': { act: { kind: 'type' } }, 'pose-snack side': { pose: 'sit', seatH: 0, act: { kind: 'eat' } }, 'pose-read side': { pose: 'sit', seatH: 0, act: { kind: 'arms', name: 'read' } },
+        'pose-paint side': { act: { kind: 'arms', name: 'paint' } }, 'pose-stir front': { act: { kind: 'arms', name: 'stir' } }, 'pose-gift front': { act: { kind: 'arms', name: 'gift' } }, 'pose-bowl side': { act: { kind: 'arms', name: 'bowl' } },
+        'pose-litter side': { act: { kind: 'arms', name: 'litter' } }, 'pose-phone front': { arms: 'phone' } };
+      const px = (cv) => cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+      // a part of a pose picture: the pixels that change when only that part's color changes
+      const part = (id, v, name) => { const a = px(A.paint(id, v, { [name]: '#000000' }, {})), b = px(A.paint(id, v, { [name]: '#ffffff' }, {})), w = A.size(id, v)[0], set = []; for (let i = 0; i < a.length; i += 4) if (a[i + 3] > 128 && (a[i] !== b[i] || a[i + 1] !== b[i + 1])) set.push([(i / 4) % w, Math.floor(i / 4 / w)]); return set; };
+      Object.keys(POSE).forEach(key => {
+        const [id, view] = key.split(' '), e = A.entry(id);
+        ['sarah', 'sarah-skirt', 'keegan'].forEach(body => {
+          const v = body + '.map.' + view; if (!A.has(id, v)) return;
+          const hd = e.heads && (e.heads[v] || e.heads[v.replace(/^sarah-skirt\./, 'sarah.')]); if (!hd || !hd.face) { out.push(key + ' ' + body + ': no head points'); return; }
+          // the head points match the picture: the face's top row is the first skin row over the face's columns, the head's
+          // top the first hair or skin row over the head's columns
+          const skin = part(id, v, 'skin'), hair = part(id, v, 'hair'), f = hd.face, h = hd.head;
+          const ft = Math.min(...skin.filter(q => q[0] >= f[0] && q[0] <= f[2] && q[1] <= f[3]).map(q => q[1])), ht = Math.min(...skin.concat(hair).filter(q => q[0] >= h[0] && q[0] <= h[2]).map(q => q[1]));
+          if (!(Math.abs(ft - f[1]) <= 1)) out.push(key + ' ' + body + ': the face\'s top row is ' + f[1] + ' in the head points, ' + ft + ' in the picture');
+          if (!(Math.abs(ht - h[1]) <= 1)) out.push(key + ' ' + body + ': the head\'s top row is ' + h[1] + ' in the head points, ' + ht + ' in the picture');
+          if (body === 'keegan') return;
+          // her Santa hat: the pixels it adds, over the face's middle columns, never below the face's top row
+          const o = SS.outfitOf(G, 'sarah'), keep = JSON.parse(JSON.stringify(o));
+          delete o.dress; o.top = { id: 'plain-tee', sw: 0 }; o.bottom = { id: body === 'sarah-skirt' ? 'pleated-skirt' : 'straight-jeans', sw: 0 };
+          const draw = () => { const cv = document.createElement('canvas'); cv.width = 60; cv.height = 70; SS.artMapPose(cv.getContext('2d'), 'sarah', 30, 55, Object.assign({ look: SS.mapWear(G, 'sarah'), t: 0 }, POSE[key])); return px(cv); };
+          delete o.hat; const a = draw(); o.hat = { id: 'santa-hat', sw: 0 }; const b = draw();
+          Object.keys(o).forEach(x => delete o[x]); Object.assign(o, keep);
+          const an = A.anchor(id, v), x0 = 30 - an[0], y0 = 55 - an[1], mid = Math.round((f[0] + f[2]) / 2); let brim = null;
+          for (let y = 0; y < 70; y++) for (let x = mid - 1; x <= mid + 1; x++) { const i = (y * 60 + x0 + x) * 4; if (a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 3] !== b[i + 3]) brim = y - y0; }
+          if (brim === null) out.push(key + ' ' + body + ': no hat drawn over her face\'s middle');
+          else if (brim > f[1]) out.push(key + ' ' + body + ': the hat\'s brim is ' + (brim - f[1]) + ' rows below her face\'s top row');
+        });
+      });
+      return out;
+    });
+    report('Sarah\'s hat sits on top of her head in every pose, in jeans and in a skirt; the pose pictures\' head points match them (Keegan, Dec 13)' + (ART_CODE ? ' (no pose pictures with ?art=code)' : ''), bad.concat(errors)); await ctx.close();
+  }
+  // ---------- 6by. a visitor's glasses on the eyes of every face picture (Keegan, Dec 13, couch-stairs-shelf 6) ----------
+  // The placeholder friend's code glasses sat 3 px right of her drawn eyes, across her hair: they were placed by Sarah's
+  // measured point. Now, on every head and face picture a visitor can wear, the lenses' middle is on the face's eyes
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const bad = await page.evaluate(async () => {
+      const G = SSG, A = StudioArt, out = []; G.confirm = null; G.openMode('life'); G.menu = null;
+      if (!A.any()) return out;
+      await A.ready;
+      const look = { face: 'round', eyes: 'almond', eye: 1, nose: 'button', lips: 'smile', lip: 0, build: 'slim', skin: 1 };
+      const faces = Object.keys(A.list).filter(id => (A.entry(id) || {}).kind === 'face' && A.entry(id).fits);
+      if (!faces.length) out.push('no face pictures');
+      for (const fid of faces) {
+        const head = A.entry(fid).fits, m = head.match(/-(kid-[bg]|teen-[wm]|[wm])$/), body = !m ? null : m[1] === 'w' ? 'sarah' : m[1] === 'm' ? 'keegan' : m[1];
+        if (!body) { out.push(fid + ': no body for ' + head); continue; }
+        const art = g => ({ body, skin: 3, head, face: fid, clothes: Object.assign({}, g ? { glasses: { id: 'clear-glasses', sw: 0 } } : {}) });
+        let a = null, b = null;
+        for (let t = 0; t < 20 && (!a || a.waiting || !b || b.waiting); t++) { a = SS.artRowFigure(art(false), 0, look); b = SS.artRowFigure(art(true), 0, look); if (!a || a.waiting || !b || b.waiting) await new Promise(r => setTimeout(r, 100)); }
+        if (!a || !b || a.waiting || b.waiting) { out.push(fid + ': no picture figure'); continue; }
+        const da = a.getContext('2d').getImageData(0, 0, a.width, a.height).data, db = b.getContext('2d').getImageData(0, 0, b.width, b.height).data;
+        let x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1;
+        for (let i = 0; i < da.length; i += 4) if (da[i] !== db[i] || da[i + 1] !== db[i + 1] || da[i + 3] !== db[i + 3]) { const x = (i / 4) % a.width, y = Math.floor(i / 4 / a.width); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+        // the face picture's eyes: its dark pixels in bands of rows, the bigger of the first two bands (the brows are thinner)
+        const fz = A.size(fid, 'style.front'), fa = A.anchor(fid, 'style.front'), fc = document.createElement('canvas'); fc.width = fz[0]; fc.height = fz[1]; A.draw(fc.getContext('2d'), fid, 'style.front', fa[0], fa[1], {});
+        const fd = fc.getContext('2d').getImageData(0, 0, fz[0], fz[1]).data, bands = []; let cur = null;
+        for (let y = 0; y < fz[1]; y++) for (let x = 0; x < fz[0]; x++) { const i = (y * fz[0] + x) * 4; if (fd[i + 3] > 128 && fd[i] + fd[i + 1] + fd[i + 2] < 200) { if (!cur || (cur.y1 !== y && cur.y1 !== y - 1)) bands.push(cur = { y1: y, px: [] }); cur.y1 = y; cur.px.push([x, y]); } }
+        const eb = bands.length > 1 && bands[1].px.length > bands[0].px.length ? bands[1] : bands[0];
+        const e = eb ? [eb.px.reduce((t, q) => t + q[0], 0) / eb.px.length - fa[0], eb.px.reduce((t, q) => t + q[1], 0) / eb.px.length - fa[1]] : null, an = A.anchor('body-' + body, 'style.front');
+        if (x1 < 0 || !e) { out.push(fid + ': ' + (x1 < 0 ? 'no glasses drawn' : 'no eyes found')); continue; }
+        const ex = e[0] + an[0], ey = e[1] + an[1], gx = (x0 + x1) / 2, gy = (y0 + y1) / 2;
+        if (Math.abs(gx - ex) > 1.5 || Math.abs(gy - ey) > 1.5) out.push(fid + ' on ' + head + ': the lenses\' middle is ' + Math.round(gx - ex) + ' px across and ' + Math.round(gy - ey) + ' px down from the eyes');
+      }
+      return out;
+    });
+    report('a visitor\'s glasses sit on the eyes of every face picture (Keegan, Dec 13)' + (ART_CODE ? ' (no face pictures with ?art=code)' : ''), bad.concat(errors)); await ctx.close();
+  }
+
   // ---------- 6bu. a street in front of the home (Keegan, Dec 13) ----------
   // spec 001 part B, A street in front (mockups/street-front-v1): a flat street along the lot's +y edge in the view's directions,
   // sidewalk, curb, road with a dashed middle line, curb, sidewalk. At day, dusk and night, at 1x, 2x and 3x, at every turn and

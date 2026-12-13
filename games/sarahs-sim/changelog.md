@@ -2,6 +2,42 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 13, 2026: The couch pair, Sarah's Santa hat in her poses, the stairs and a cat, the bookshelf, a visitor's glasses (Designer mailbox, 2026-12-13-sarahs-sim-couch-stairs-shelf.md)
+
+Keegan's six phone bugs. Each one was reproduced in the built game before any code changed. No bible change, 0 PixelLab gens.
+- **1. Keegan gamed side-on beside Sarah sitting front-on: fixed.**
+  - Why: gaming always used the `pose-game` picture, which only has a side view. Sarah's sit used the front sit picture.
+  - Now: gaming while seated uses the front sit picture with a small controller drawn in his lap in code, like the phone on the sofa (`pixart.js` `poseOf`, new `lapPad`). On a floor cushion it's the low sit picture with the controller. If the sofa faces away, it's the sit-from-behind picture. `pose-game` side only shows if he ever games standing (he doesn't today).
+  - The other seated side pictures: `pose-snack` only shows on a chair pulled up to a table (the chair turns to face the table, so side-on is right there), and `pose-read` only shows seated if someone reads sitting down, which the game doesn't do today (reading is standing at the shelf). Neither can sit beside someone on a sofa now.
+- **2. Sarah, nearer the camera, drew under Keegan on the sofa: fixed.**
+  - Why: the Designer's guess was right. People had sort boxes 0.4 tiles wide, so two people one seat apart never overlapped by box, were never compared, and drew in list order (Keegan last).
+  - Now: the engine sort (`engine/iso.js`) has a `figure` flag. For a person or a cat, what's drawn decides which other things it's compared with (as `drawn` already did for walls), and the boxes decide which is in front. Checked in all four turns.
+  - Other games: no other game loads `engine/iso.js` (Rushlight, Black Lantern, Life After and the test cart don't), so there were no other checks to run.
+- **3. Sarah's Santa hat sat over her eyes when she sat: fixed.**
+  - Why: two causes. Her hat was placed by her chin. Most of her pose pictures' head points in `art.json` (`heads`) were also out of date: measured on older drawings, up to 7 rows too low (sit, game, kneel, read, snack, paint, gift, stir, litter, sit-low). So her chin "point" was on her collar, and the hat landed on her eyes.
+  - Now: her hat goes by the top of her head. The hat's brim (its lowest row over the head's middle) sits on the face's top row, as it does standing, and the bun goes under it (`pixart.js` `poseHat`, new `hatBrim`). From behind it goes by the crown, like Keegan's. Keegan's placement is unchanged.
+  - The head points were measured again from each picture's part map and fixed in `art.json` for 12 of Sarah's views and 6 of Keegan's (his kneel, game, read, paint, bowl and sit-low were off sideways). Sarah's skirt pictures got their own head points where they differ from the trousers ones (13 new). Her lap phone hangs from the new chin, between her hands.
+- **4. The stairs cut into someone walking past: fixed, but the cause was different.**
+  - Why: there is no PixelLab stairs picture yet (no `stairs-straight` in the art list), so the flight is the code one, already one box per step. What cut in was a person's or cat's own box (0.2 tiles each side). A cat walking right along the flight's open side had its box reach into the steps. The step nearer the foot then counted as in front, and its stringer drew over the cat's back half. That's Keegan's picture 2: the cat's back end is cut off by the board.
+  - Now: a person's or cat's sort box is nearly a point (0.04 each side). With the `figure` flag from bug 2, its drawing still decides what it's compared with. Taps keep the old, bigger box.
+- **5. The bookshelf clipped by the wall: found, not fixed (a question for Keegan).**
+  - It isn't the walls or the draw order. The bookshelf's front picture itself (`assets/pixellab/furniture/bookshelf.front.png`, 17 x 44) is cut off along its left edge: the top board and the left side panel run straight off the picture. The back picture (24 x 44) is whole. Both bookshelves stand in a front turn, so both show the cut. It shows in every place the bookshelf stands, against a wall or not.
+  - Fixing it means new art (a PixelLab regen of the bookshelf front) or hand-mending the PNG. Both are art calls, so this waits for Keegan.
+- **6. A visitor's glasses sat crooked across her eyes and hair: fixed.**
+  - Why: the code glasses on a visitor's picture head were placed by Sarah's measured glasses point, moved by the head box. On `head-round-w` with `face-bright-smile` that put them 3 px right of the drawn eyes. On the other faces they were 1 to 3 px off.
+  - Now: from the front, on a drawn face, the middle of the two lenses goes on the middle of that face picture's own eyes, found from its dark pixels (`pixart.js` `artRowFigure`, new `faceEyes` and `lensMid`). The chat, the street, the party and the memory book all draw visitors from this figure. Side views keep the old point.
+  - **Hair: not changed (a question for Keegan).** The placeholder friend's hair is tinted dark brown with a grey highlight, as asked. The pixie picture's highlight part covers 40% of the hair (298 of 765 pixels), so a light grey highlight there reads as mostly grey. The paint does what the art block asks: the highlight isn't overriding the tint. Making it read browner would change how the highlight field works for the real visitors too.
+- **Checks:** three new blocks, each failing on the old build first.
+  - `6bw`: Keegan gaming on the sofa is the front sit picture, the nearer of the two draws last in all four turns, and a cat 0.06 to 0.2 tiles beside the stairs' open side draws over every step beside it. Before: `FAIL` (`pose-game keegan.map.side`, `view 0: Sarah, nearer the camera, draws under the other one on the sofa`, `a step draws over the cat beside the flight`).
+  - `6bx`: every pose picture's head points match the picture (the face's and head's top rows, from the part map), and in every pose with a face, in jeans and in a skirt, Sarah's Santa hat's brim is never below her face's top row. Before: `FAIL`, 30 head points off (for example `pose-sit front sarah: the face's top row is 13 in the head points, 6 in the picture`).
+  - `6by`: on all 21 face pictures a visitor can wear, the lenses' middle is within 1.5 px of the eyes. Before: `FAIL`, 12 faces off (for example `face-bright-smile on head-round-w: the lenses' middle is 2 px across`).
+  - After, in both art modes:
+    - `ok   on the sofa together: he games facing front, the nearer one draws last in every turn; a cat beside the stairs is never cut by the steps (Keegan, Dec 13)`
+    - `ok   Sarah's hat sits on top of her head in every pose, in jeans and in a skirt; the pose pictures' head points match them (Keegan, Dec 13)`
+    - `ok   a visitor's glasses sit on the eyes of every face picture (Keegan, Dec 13)`
+  - These blocks also passed again in both modes: Sarah's playtest walls and sorting (6b), turning the home in all 4 views (6c), tap areas (6c2) and visitors (6l). `art-check.js`: 32 `ok` lines, `all art checks passed`.
+- **Seen but not mine to fix here:** at 2x and 3x zoom, Keegan's sit picture shows his beard light grey. The zoom picture's part map marks the beard as hair, and its lighter shading comes out grey. This is older than this change.
+- **Left:** the bookshelf picture (5) and the friend's hair (6) wait for Keegan's answers. No To do or Bugs line covers these bugs, so nothing is ticked.
 ## Dec 13, 2026: A mood with a reason (Designer mailbox, 2026-12-13-sarahs-sim-mood-with-a-reason.md)
 
 - **Built:** tapping Sarah (or Keegan) in Life now shows one gentle mood line on the meters card, under the name: the mood word in caps, a dot, and why. For example `COZY · fresh out of a bath`.
