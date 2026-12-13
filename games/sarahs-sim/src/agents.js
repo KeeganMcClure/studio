@@ -7,7 +7,12 @@
 (function () {
   var FH = SS.FH;
   function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
-  var SETTLE_MS = 250;   // the soft settle's dip: one beat of the game's four a second (Job 6)
+  var SETTLE_MS = 250;
+  // a cat's slow blink (free animation fixes, Job 7): while the slow-blink bubble shows (2.6 s, together.js), its eyes shut for
+  // about 600 ms near the middle, at the sit picture's eye points (Job 2). Sitting front-on only; with no picture, as before
+  var BLINK_SHUT = [900, 1500];
+  function catBlinking(a, walking) { var b = a.bubble; if (walking || !b || b.icon !== 'blink' || !b.until || a.pose !== 'sit' || a.side) return false; var shown = 2600 - (b.until - performance.now()); return shown >= BLINK_SHUT[0] && shown < BLINK_SHUT[1]; }
+  SS.catBlinking = catBlinking;   // the soft settle's dip: one beat of the game's four a second (Job 6)
   function rand(a, b) { return a + Math.random() * (b - a); }
 
   function Agent(who, kind, f, x, y) {
@@ -45,13 +50,16 @@
           var ch = SS.G.W.byUid[a.on]; if (away && ch && /desk-chair/.test(ch.id)) chairBack = ch;
         }
         var act = walking ? null : a.act; if (act && !/^(eat|type|game)$/.test(act.kind)) fc = { flip: !!act.flip, back: !!act.back };   // an action pose keeps its own view (poses.js)
-        a.top = SS.person(c, a.who, p[0], p[1], { pose: pose, back: fc.back, flip: fc.flip, t: performance.now(), arms: walking || sitMode === 'back' ? null : a.arms, seatH: a.z || 0, sit: sitMode, look: SS.mapWear ? SS.mapWear(SS.G, a.who) : null, act: act });
+        var gl = a.glance; if (gl && !walking && !act && !sitMode && performance.now() < gl.until && gl.at.f === a.f) { var gq = SS.vp(gl.at.x, gl.at.y, 0), mq = SS.vp(a.x, a.y, 0); if (gq[0] !== mq[0]) fc = { flip: gq[0] < mq[0], back: false }; }   // a glance at the other, or a cat going by (free animation fixes, Job 7)
+        var wink = a.wink && a.wink - performance.now() > 600 ? 1 : 0;   // the wink touch (touches.js): one eye shut for its first 300 ms
+        a.top = SS.person(c, a.who, p[0], p[1], { pose: pose, back: fc.back, flip: fc.flip, t: performance.now(), wink: wink, arms: walking || sitMode === 'back' ? null : a.arms, seatH: a.z || 0, sit: sitMode, look: SS.mapWear ? SS.mapWear(SS.G, a.who) : null, act: act });
         a.lastP = p;   // in their Style outfit (spec 002, part F)
         a.sitMode = pose === 'sit' ? (sitMode || ((a.z || 0) < 9 ? 'low' : 'front')) : null;
         if (chairBack && a.top !== undefined) drawChairBack(c, chairBack, a.top + (SS.SIT_BODY[a.who] || SS.SIT_BODY.sarah).hip - 12);   // the desk chair's back over the lower back
       }
       else if (a.petFx && !walking && SS.catPose) { var pf = { flip: SS.vface(a.flip, a.back).flip, happy: a.petFx.happy, lean: a.petFx.lean, lick: a.petFx.lick, hat: SS.G && (SS.G.xmasDay || SS.G.partyHat), bow: a.who === 'ralph' && SS.G && SS.G.save && !!SS.G.save.ralphBow };   // petted: eyes shut, leaning in (action-poses-v1)
         if (!(SS.artCatPet && SS.artCatPet(c, a.who, p[0], p[1], pf))) SS.catPose(c, a.who, p[0], p[1], pf); }   // its sit picture, hat and bow kept (free animation fixes, Job 2); the code cat with no picture
+      else if (catBlinking(a, walking) && SS.artCatPet && SS.artCatPet(c, a.who, p[0], p[1], { flip: SS.vface(a.flip, a.back).flip, happy: true, hat: SS.G && (SS.G.xmasDay || SS.G.partyHat), bow: a.who === 'ralph' && SS.G && SS.G.save && !!SS.G.save.ralphBow })) {}   // the slow blink: its sit picture, eyes shut (Job 7)
       else SS.cat(c, a.who, p[0], p[1], { pose: walking ? (beat < 2 ? 'walk1' : 'walk2') : a.pose === 'sit' && a.side ? 'sitside' : a.pose, step: walking ? beat : undefined, since: a.poseAt, flip: SS.vface(a.flip, a.back).flip, hat: SS.G && (SS.G.xmasDay || SS.G.partyHat), bow: a.who === 'ralph' && SS.G && SS.G.save && !!SS.G.save.ralphBow });
       if (settle) c.restore();
       // Ralph in his red bowtie, seen on the map for the first time: the memory book moment (bug round Job 4, Dec 8)
@@ -458,6 +466,23 @@
     if (G.waitK0) { var job = G.waitK0; G.waitK0 = null; SS.chooseAction(G, job.target, job.act); }
   }
 
+  // small cute touches (free animation fixes, Job 7): both idle within 4 tiles, now and then one turns to face the other for
+  // a few seconds, then back to what they were doing; a cat walking by within 2 tiles can get the same glance. Only the
+  // facing they're drawn with changes (the draw above), so nothing they're doing waits on it, and nothing is saved
+  var GLANCE_NEAR = 4, GLANCE_CAT = 2, GLANCE_EVERY = 12;   // tiles; about once in this many seconds while they're close
+  function idleNow(G, a) { return !a.hidden && !a.inPic && !a.path.length && !a.act && !a.face && (a.pose === 'stand' || a.pose === 'sit') && !(a === G.people.sarah && G.act); }
+  function glances(G, dt, now) {
+    if (G.scene || G.tgRest) return;
+    var S = G.people.sarah, K = G.people.keegan; if (!S || !K) return;
+    var near = function (a, b, r) { return a.f === b.f && Math.abs(a.x - b.x) + Math.abs(a.y - b.y) <= r; }, busy = function (a) { return a.glance && now < a.glance.until; };
+    [S, K].forEach(function (a) { if (a.glance && (now >= a.glance.until || !idleNow(G, a))) a.glance = null; });
+    if (!busy(S) && !busy(K) && idleNow(G, S) && idleNow(G, K) && near(S, K, GLANCE_NEAR) && Math.random() < dt / GLANCE_EVERY) { var by = Math.random() < .5 ? S : K; by.glance = { at: by === S ? K : S, until: now + rand(2, 4) * 1000 }; }
+    [G.cats && G.cats.louie, G.cats && G.cats.ralph].forEach(function (cat) {
+      if (!cat || !cat.path.length || cat.glanced) { if (cat && !cat.path.length) cat.glanced = false; return; }
+      [S, K].forEach(function (a) { if (!cat.glanced && !busy(a) && idleNow(G, a) && near(a, cat, GLANCE_CAT)) { cat.glanced = true; if (Math.random() < .5) a.glance = { at: cat, until: now + 2000 }; } });   // one chance a walk
+    });
+  }
+  SS.glances = glances;
   SS.updateAgents = function (G, dt) {
     var now = performance.now();
     G.agents.forEach(function (a) {
@@ -466,6 +491,7 @@
       if (a.kind === 'cat') catThink(G, a, dt);
       if (a.on && !G.W.byUid[a.on]) getUp(G.W, a);   // her seat was moved or put away
     });
+    if (G.mode === 'life') glances(G, dt, now);
     if (G.mode === 'life') { runActions(G, dt); SS.tickNeeds(G, dt); keeganDay(G, dt); SS.tickPhone(G, dt); if (SS.TG) SS.TG.update(G, dt); }
     if (G.party) SS.partyTick(G, dt);   // guests arriving and mingling (party.js)
   };

@@ -225,11 +225,12 @@
     return cv;
   }
   // a blink (part B5): the eye pixels near the map face's eye points, scaled onto the shrunk figure, closed to skin
-  function zoomBlink(who, f, z, back) {
+  function zoomBlink(who, f, z, back, one) {   // one: only that eye (a wink)
     if (back || !A.has('head-' + who, 'map.front')) return null;
     var Z = zoomScale(who), L = SS.lookOf(SS.G, who), skin = (L && L.skin || [])[1] || '#f2c3a6', sk = A.rgb(skin), sl = sk[0] * .299 + sk[1] * .587 + sk[2] * .114;
     var eyes = SS.artMapFace(who, 'map.front').eyes, W = f.cv.width, H = f.cv.height, d = f.cv.getContext('2d').getImageData(0, 0, W, H).data, px = [];
-    eyes.forEach(function (e) {
+    eyes.forEach(function (e, i) {
+      if (one !== undefined && i !== one) return;
       var cx = f.ax + (e[0] - Z.map[0]) * z + (z - 1) / 2, cy = f.ay + (e[1] - Z.map[1]) * z + (z - 1) / 2;
       for (var y = Math.round(cy - z); y <= Math.round(cy + z); y++) for (var x = Math.round(cx - z); x <= Math.round(cx + z); x++) {
         if (x < 0 || y < 0 || x >= W || y >= H) continue; var q = (y * W + x) * 4;
@@ -248,10 +249,10 @@
     var all = ZSTACK && ZSTACK.get(st.cv); if (!all) { all = {}; if (ZSTACK) ZSTACK.set(st.cv, all); }
     // shrunk about the Style feet row, which then stands where the map's feet do (the map anchor's row, less any gap)
     var f = all[z]; if (!f) { f = all[z] = shrink(st.cv, st.ax, Z.feet, Z.s * z); f.ay += (Z.map[1] - Z.mapFeet) * z; }
-    var hipRow = f.ay - (Z.map[1] - Z.hip) * z, key = pose + (blink ? 'b' : '');
+    var hipRow = f.ay - (Z.map[1] - Z.hip) * z, key = pose + (blink === 'wink' ? 'w' : blink ? 'b' : '');
     if (!f[key]) {
       var cv = pose === 'walk1' || pose === 'walk2' ? zoomWalk(f, pose, z, hipRow) : f.cv;
-      if (blink) { var b = zoomBlink(who, { cv: cv, ax: f.ax, ay: f.ay }, z, base === 'back'); if (b) cv = b; }
+      if (blink) { var b = zoomBlink(who, { cv: cv, ax: f.ax, ay: f.ay }, z, base === 'back', blink === 'wink' ? 0 : undefined); if (b) cv = b; }
       f[key] = cv;
     }
     return { cv: f[key], ax: f.ax, ay: f.ay, z: z };
@@ -1101,14 +1102,15 @@
     var bob = pose === 'stand' && o.t !== undefined && StudioRig.idle(o.t, who === 'sarah' ? 1 : 2) ? 1 : 0; y = Math.round(y) + bob;
     var dx = Math.round(x) - st.ax, dy = Math.round(y) - st.ay;
     // at 2x and 3x zoom: the Style stack shrunk to the zoom (spec 015 part B); while it decodes, the map picture below
-    var zs = zoomZ() && zoomPerson(who, ow, o.look.noHat, o.back ? 'back' : 'front', pose, zoomZ(), !o.back && o.t !== undefined && StudioRig.blink(o.t, who === 'sarah' ? 3 : 7));
+    var blinkNow = !o.back && o.t !== undefined && StudioRig.blink(o.t, who === 'sarah' ? 3 : 7), winkNow = !o.back && !blinkNow && !!o.wink;   // a wink (free animation fixes, Job 7): one eye
+    var zs = zoomZ() && zoomPerson(who, ow, o.look.noHat, o.back ? 'back' : 'front', pose, zoomZ(), blinkNow || (winkNow && 'wink'));
     seen(zs ? 'style' : 'map-person'); if (zs) seen('style.' + who);
     if (zs) { drawZoomPic(c, zs.cv, zs.z, [zs.ax / zs.z, zs.ay / zs.z], Math.round(x), Math.round(y), o.flip); SS.lastTop = dy + 2; return SS.lastTop; }
     if (o.flip) { c.save(); c.translate(Math.round(x) + st.ax + 1, dy); c.scale(-1, 1); c.drawImage(st.cv, 0, 0); c.restore(); } else c.drawImage(st.cv, dx, dy);
     // blink, as the code figure does (art-style.md, Animation: 150 ms every few seconds): the eyes closed to a skin pixel
-    if (!o.back && o.t !== undefined && StudioRig.blink(o.t, who === 'sarah' ? 3 : 7)) {
+    if (blinkNow || winkNow) {
       var sk = (SS.lookOf(G, who).skin || [])[1] || '#f2c3a6';
-      ((SS.artMapFace(who, 'map.' + view) || { eyes: [] }).eyes).forEach(function (e) { c.fillStyle = sk; c.fillRect(o.flip ? Math.round(x) + st.ax - e[0] : dx + e[0], dy + e[1], 1, 1); });
+      ((SS.artMapFace(who, 'map.' + view) || { eyes: [] }).eyes).forEach(function (e, i) { if (winkNow && i) return; c.fillStyle = sk; c.fillRect(o.flip ? Math.round(x) + st.ax - e[0] : dx + e[0], dy + e[1], 1, 1); });
     }
     SS.lastTop = dy + 2; return SS.lastTop;
   };
@@ -1340,7 +1342,7 @@
     var f = hd.face, K = who === 'keegan', ey = Math.max(f[1] + 1, f[3] - 4) + low, my = f[3] - 1, R = function (x, y, w, h, col) { c.fillStyle = col; c.fillRect(x, y, w, h); };
     var blink = o.t !== undefined && window.StudioRig && StudioRig.blink(o.t, who === 'sarah' ? 3 : 7), eye = blink ? ((SS.lookOf(G, who).skin || [])[1] || '#f2c3a6') : '#3b2430', mouth = K ? '#b86a62' : '#c8707c';
     if (side === 'side') { R(f[2] - 2, ey, 1, 1, eye); if (my > ey + 1) R(f[2] - 1, my, 1, 1, mouth); return; }
-    var x0 = f[0] + 2, x1 = f[2] - 2; R(x0, ey, 1, 1, eye); R(x1, ey, 1, 1, eye);
+    var x0 = f[0] + 2, x1 = f[2] - 2; R(x0, ey, 1, 1, !blink && o.wink ? ((SS.lookOf(G, who).skin || [])[1] || '#f2c3a6') : eye); R(x1, ey, 1, 1, eye);   // a wink: the first eye (Job 7)
     if (my > ey + 1) R(x0 + 1, my, Math.max(1, x1 - x0 - 1), 1, mouth);
     if (!K) { R(x0 - 1, ey + 1, 1, 1, '#f2aaa2'); R(x1 + 1, ey + 1, 1, 1, '#f2aaa2'); }
   }

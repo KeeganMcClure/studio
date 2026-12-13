@@ -2,6 +2,17 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 13, 2026: Free animation fixes, 7 of 8: small cute touches (Designer mailbox, 2026-12-13-sarahs-sim-free-animation-fixes.md)
+
+- **A glance:** when Sarah and Keegan are both idle (standing, or sitting not at a desk or table) within 4 tiles, now and then (about once in 12 seconds) one turns to face the other for 2 to 4 seconds, then goes back. A cat walking past within 2 tiles gets the same glance half the time, once a walk. Only the way they face changes, so nothing waits on it, and nothing is saved. While Sarah is doing an action, or Keegan is stirring, typing, gaming or reading, no glance.
+- **Deviation, a small one:** standing, the figures are front-on, so turning to face the other is the picture mirrored. It shows on Keegan's tattoos and Sarah's hair, but it is quiet, more a lean of attention than a turn of the head.
+- **A real wink:** the wink touch already set a wink time that nothing read. Now one eye shuts for the first 300 ms, with the bubble as before. On the standing map picture and the zoom picture. The pose pictures have their own drawn faces (no code face on them since studio PR #473), so sitting or in a pose the wink is the bubble alone, as before.
+- **The cats' slow blink:** while the slow-blink bubble shows (the cats at the shut door), the cat's eyes shut for 600 ms in the middle, using its sit picture with the shut eyes and the eye points from fix 2. Hats and Ralph's bowtie stay.
+- **Lose nothing:** with `?art=code` the code figure and the code cat draw exactly as before (no wink or blink added there). No save key changed.
+- **Files:** `agents.js` (the glance, the wink and blink handed to the drawing), `pixart.js` (the one-eye wink in `SS.artMapPerson`, its zoom blink, and the pose face).
+- **What I saw** (Sarah and Keegan in tees and joggers, Louie and Ralph sitting; plain, glancing, winking, blinking; 1x and 3x): at 1x the wink is one eye pixel gone to skin; at 3x one eye shut. The cats' eyes closed to lines under the bubble.
+- **Checks.** New check `6cf`, both art modes: `ok   small cute touches: a glance at the other or a passing cat, a one-eye wink for 300 ms, the cats' slow blink at 1x and 3x (Keegan, Dec 13, fix 7)`.
+
 ## Dec 13, 2026: Free animation fixes, 6 of 8: a soft sit, stand and lie down (Designer mailbox, 2026-12-13-sarahs-sim-free-animation-fixes.md)
 
 - **Before:** sitting down, standing up or lying down snapped from one picture to the next.

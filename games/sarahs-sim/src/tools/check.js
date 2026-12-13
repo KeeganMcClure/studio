@@ -6235,7 +6235,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       const down1 = (a, b) => { const A = px(a), B = px(b), w = a.width, h = a.height; let n = 0, diff = 0; for (let y = 0; y < h - 1; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4, j = ((y + 1) * w + x) * 4; if (A[i + 3] > 127) { n++; if (A[i] !== B[j] || A[i + 1] !== B[j + 1] || A[i + 2] !== B[j + 2]) diff++; } } return n && diff <= n * .03; };
       const sofa = W.pieces.find(p => W.def(p).use === 'sofa' || W.def(p).use === 'chair'), bed = W.pieces.find(p => W.def(p).use === 'bed');
       for (const a of [s, K]) for (const [name, go] of [['sitting down', () => { a.f = W.floorOf(sofa); SS.seatPerson(G, a, sofa, 'sit'); }], ['lying down', () => { a.f = W.floorOf(bed); SS.seatPerson(G, a, bed, 'lie'); }], ['getting up', () => { SS.agentGetUp(G, a); }]]) {
-        if (name !== 'getting up') SS.agentGetUp(G, a); a.path = []; a.act = null; a.arms = null; shot(a);   // the pose before
+        if (name !== 'getting up') SS.agentGetUp(G, a); a.path = []; a.act = null; a.arms = null; a.glance = null; a.bubble = null; shot(a);   // the pose before (no glance from fix 7 turning them, and no bubble: it stays put while they settle)
         go(); const t0 = performance.now(), first = shot(a), dip = a.settleAt && performance.now() - a.settleAt < 250;
         a.settleAt = t0 - 1000; const after = shot(a);
         if (!dip) { out.push(a.who + ' ' + name + ': no settle'); continue; }
@@ -6248,6 +6248,66 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       return out;
     });
     report('a soft sit, stand and lie down: one beat 1 px lower, the pose at once (Keegan, Dec 13, fix 6)', bad.concat(errors)); await ctx.close();
+  }
+
+  // ---------- 6cf. small cute touches (Keegan, Dec 13, free animation fixes 7) ----------
+  // Both idle within 4 tiles: now and then one turns to face the other for a few seconds, then back (a cat walking by within
+  // 2 tiles can get the glance too). The wink touch shuts one eye for 300 ms; the cats' slow blink shuts the eyes for about
+  // 600 ms at the sit picture's eye points. ?art=code: no wink or blink drawn, as before
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const bad = await page.evaluate(async () => {
+      await StudioArt.ready; if (StudioArt.loadAll) await StudioArt.loadAll();
+      const G = SSG, out = [], art = StudioArt.any(); G.confirm = null; G.menu = null; G.openMode('life'); SS.setClock(14, 0); G.knock = null; SS.stopActions(G);
+      const W = G.W, s = G.people.sarah, K = G.people.keegan, L = G.cats.louie, rnd = Math.random, blink = StudioRig.blink;
+      const shot = (a, z) => { const cv = document.createElement('canvas'); cv.width = 100 * z; cv.height = 100 * z; const c = cv.getContext('2d'); SS.ZOOM = z; try { c.scale(z, z); a.draw(c, [50, 80]); } finally { SS.ZOOM = 1; } return cv.toDataURL(); };
+      const free = (f, x, y) => W.walkable(f, x, y) && !W.stairAt(f, x, y);
+      let spot = null; for (let y = 1; y < 30 && !spot; y++) for (let x = 1; x < 30 && !spot; x++) if (free(0, x, y) && free(0, x + 2, y) && free(0, x + 1, y)) spot = [x, y];
+      if (!spot) return ['no room for the two of them'];
+      const put = (a, x, y) => { SS.agentGetUp(G, a); a.f = 0; a.x = x + .5; a.y = y + .5; a.path = []; a.act = null; a.arms = null; a.face = null; a.glance = null; a.wink = 0; a.settleAt = 0; a.poseWas = a.pose; };
+      StudioRig.blink = () => false;
+      try {
+        put(s, spot[0], spot[1]); put(K, spot[0] + 2, spot[1]);
+        // the glance: idle and close, one of them turns to face the other for 2 to 4 seconds
+        Math.random = () => 0; const now = performance.now(); SS.glances(G, 1, now);
+        const by = s.glance ? s : K.glance ? K : null;
+        if (!by) out.push('both idle 2 tiles apart: no glance');
+        else {
+          const g = by.glance, len = g.until - now; if (g.at !== (by === s ? K : s)) out.push('the glance is not at the other'); if (len < 2000 || len > 4000) out.push('the glance lasts ' + Math.round(len) + ' ms');
+          // drawn facing them: the other put on each side, the glancer drawn mirrored
+          const t = g.at, tx = t.x; t.x = by.x - 2; const left = shot(by, 1); t.x = by.x + 2; const right = shot(by, 1); t.x = tx;
+          if (left === right) out.push('the glance does not turn ' + by.who + ' toward the other');
+          Math.random = () => .99; SS.glances(G, .05, now + 5000); if (by.glance) out.push('the glance does not end'); Math.random = () => 0;
+          by.glance = g; by.path = [[0, 0, 0]]; SS.glances(G, .05, now); if (by.glance) out.push('walking off, the glance stays'); by.path = [];
+        }
+        put(s, spot[0], spot[1]); put(K, spot[0] + 2, spot[1]); Math.random = () => .99; SS.glances(G, 1, performance.now()); if (s.glance || K.glance) out.push('a glance when the dice say no');
+        Math.random = () => 0; G.act = { job: { act: {}, target: {} } }; SS.glances(G, 1, performance.now()); G.act = null; if (s.glance || K.glance) out.push('a glance while she is busy');
+        // far apart: none
+        let far = null; for (let x = spot[0] + 5; x < 40 && !far; x++) if (free(0, x, spot[1])) far = x;
+        if (far !== null) { put(K, far, spot[1]); SS.glances(G, 1, performance.now()); if (s.glance || K.glance) out.push('a glance from ' + (far - spot[0]) + ' tiles'); }
+        // a cat walking by within 2 tiles
+        put(K, spot[0] + 2, spot[1]); K.pose = 'sit'; K.face = [1, 0]; L.f = 0; L.x = spot[0] + 1.5; L.y = spot[1] + .5; L.path = [[0, spot[0] + 1, spot[1]]]; L.glanced = false;
+        Math.random = () => .2; SS.glances(G, .05, performance.now()); if (!s.glance || s.glance.at !== L) out.push('a cat walking by: no glance'); if (K.glance) out.push('a glance from a desk seat');
+        L.path = []; put(K, spot[0] + 2, spot[1]);
+        // the wink: one eye shut for 300 ms
+        Math.random = rnd; put(s, spot[0], spot[1]); s.flip = false; s.back = false;
+        for (const z of [1, 3]) { const open = shot(s, z); s.wink = performance.now() + 900; const shut = shot(s, z); s.wink = performance.now() + 500; const after = shot(s, z); s.wink = 0;
+          if (art && open === shut) out.push('the wink at ' + z + 'x shuts no eye'); if (!art && open !== shut) out.push('with ?art=code the wink changes the code figure'); if (after !== open) out.push('the wink at ' + z + 'x lasts past 300 ms'); }
+        // the cats' slow blink, as the door scene shows it
+        put(L, spot[0] + 1, spot[1] + 1); L.pose = 'sit'; L.side = false; L.flip = false; L.back = false; L.petFx = null;
+        const pet = SS.artCatPet; let shutN = 0, picN = 0; SS.artCatPet = function (c, w, x, y, o) { const r = pet.apply(this, arguments); if (o.happy) { shutN++; if (r) picN++; } return r; };   // the bubble bobs, so the eyes are counted, not compared
+        try {
+          for (const z of [1, 3]) for (const [left, want] of [[2500, 0], [1400, 1], [600, 0]]) { L.bubble = { icon: 'blink', until: performance.now() + left }; shutN = 0; picN = 0; shot(L, z); L.bubble = null;
+            const when = 'the slow blink at ' + z + 'x, ' + (2600 - left) + ' ms in';
+            if (want && !shutN) out.push(when + ': the eyes stay open'); if (!want && shutN) out.push(when + ': the eyes are shut');
+            if (want && art && !picN) out.push(when + ': not its sit picture'); if (!art && picN) out.push('with ?art=code the slow blink is a picture'); }
+          L.side = true; L.bubble = { icon: 'blink', until: performance.now() + 1400 }; shutN = 0; shot(L, 1); L.bubble = null; L.side = false; if (shutN) out.push('a cat sitting side-on blinks with the front sit picture');
+        } finally { SS.artCatPet = pet; }
+        L.bubble = null; const plain = shot(L, 3); if (!plain) out.push('the cat does not draw');
+      } finally { Math.random = rnd; StudioRig.blink = blink; }
+      return out;
+    });
+    report('small cute touches: a glance at the other or a passing cat, a one-eye wink for 300 ms, the cats\' slow blink at 1x and 3x (Keegan, Dec 13, fix 7)', bad.concat(errors)); await ctx.close();
   }
 
   // ---------- 6bw. on the sofa together, and a cat past the stairs (Keegan, Dec 13, couch-stairs-shelf 1, 2 and 4) ----------
