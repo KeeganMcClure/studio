@@ -470,6 +470,7 @@
     if (!tilesDone) drawFloorTiles(c, W, f, Z);
     // tile glows under a piece being placed (green fits, rose doesn't; a check or a cross too, so color isn't the only sign)
     if (!dimmed && o.glows) o.glows.forEach(function (g) {
+      if (g.col) return;   // a glow of its own color goes on top of the rugs, below
       g.tiles.forEach(function (q) { poly(c, [P(q[0], q[1], Z), P(q[0] + 1, q[1], Z), P(q[0] + 1, q[1] + 1, Z), P(q[0], q[1] + 1, Z)], g.sel ? 'rgba(228,111,139,.25)' : g.ok ? 'rgba(143,208,140,.5)' : 'rgba(228,111,139,.45)', g.sel ? null : 'rgba(255,255,255,.85)'); });
     });
     var items = [];
@@ -481,6 +482,8 @@
       drawSp(c, sp, Math.round(q[0] - sp.ox), Math.round(q[1] - sp.oy));
       if (hits) hits.push({ p: p, sp: sp, x: Math.round(q[0] - sp.ox), y: Math.round(q[1] - sp.oy), rug: true });
     });
+    // a ready chore's floor square (chores.js, SS.choreGlows): over the rugs, under people and furniture
+    if (!dimmed && o.glows) o.glows.forEach(function (g) { if (g.col) g.tiles.forEach(function (q) { poly(c, [P(q[0], q[1], Z), P(q[0] + 1, q[1], Z), P(q[0] + 1, q[1] + 1, Z), P(q[0], q[1] + 1, Z)], g.col, g.edge || null); }); });
     // walls
     // walls go in back to front: the far outside walls, the inside walls, then the near outside walls, each by depth, since the
     // sort never compares two walls (engine/iso.js); a near wall then always covers the end of an inside wall, in every turn

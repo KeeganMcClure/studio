@@ -661,6 +661,7 @@
         }
         openBubble({ agent: pick.agent }, [p.x, p.y - 8]); G.meters = pick.agent.who === 'keegan' ? 'keegan' : null; return;
       }
+      var ctl = tileAt(p), chg = SS.choreAtTile(G, ctl[0], ctl[1]); if (chg) { SS.askChore(G, chg); return; }   // a ready chore's glowing square: Do it / Not now, as its sparkle (Keegan, Dec 13)
       var dr0 = backDoorAt(w); if (dr0) { openBubble({ door: dr0 }, [p.x, p.y]); return; }   // a door to outside wins over a piece in front of it
       if (pick && pick.piece && W.def(pick.piece).plant) { G.select(pick.piece); return; }   // a plant: its card (mockups/yard-v1 frame 2)
       if (pick && pick.piece && pick.piece.knocked) { openBubble({ piece: pick.piece }, [p.x, p.y - 8]); return; }   // PUT IT BACK (gentler, Job 1)
@@ -682,6 +683,7 @@
       if (pick.agent.kind === 'cat') { var a = pick.agent; SS.snd.cat(a.who, 'meow'); if (a.who === 'ralph') { SS.ralphBow(G); return; } a.bubble = { icon: '!', until: performance.now() + 1500 }; return; }
       SS.openStyle(G, pick.agent.who); return;   // tap a person to dress them (spec 002, part A)
     }
+    if (G.mode === 'life') { var ctl2 = tileAt(p), chg2 = SS.choreAtTile(G, ctl2[0], ctl2[1]); if (chg2) { SS.askChore(G, chg2); return; } }   // a ready chore's glowing square, with the tray open too (its sparkle shows then as well)
     var dr = !G.gig && backDoorAt(w); if (dr) { openBubble({ door: dr }, [p.x, p.y]); return; }   // a door to outside, in Sandbox too (spec 008 part C, spec 005 part A); its tap box is small, so it wins over a piece in front
     if (pick && pick.piece) { G.select(pick.piece); return; }
     G.deselect(); G.focus = null;
@@ -1038,6 +1040,7 @@
       if (G.group.box) { var gb = G.group.box, gt = []; for (var gx = Math.min(gb[0][0], gb[1][0]); gx <= Math.max(gb[0][0], gb[1][0]); gx++) for (var gy = Math.min(gb[0][1], gb[1][1]); gy <= Math.max(gb[0][1], gb[1][1]); gy++) gt.push([gx, gy]); glows.push({ tiles: gt, ok: true }); }
       if (G.group.stage === 'got') { var go = G.group.off || [0, 0]; glows.push({ tiles: SS.groupTiles(G).map(function (q) { return [q[0] + go[0], q[1] + go[1]]; }), ok: true }); }
     }
+    SS.choreGlows(G).forEach(function (g) { glows.push(g); });   // a ready chore's floor square glows softly, under people and furniture (spec 005, How she finds them)
     var selP = G.sel && W.byUid[G.sel];
     if (selP && !selP.wall && W.floorOf(selP) === G.floor) { var fs = W.foot(selP.host ? W.hostOf(selP) : selP), st = []; for (var sx2 = fs[0]; sx2 < fs[2]; sx2++) for (var sy2 = fs[1]; sy2 < fs[3]; sy2++) st.push([sx2, sy2]); glows.push({ tiles: st, sel: true }); }
     var src = G.cam.src(), zk = zoomArt(), so = { version: G.version + ':' + (G.hold ? G.hold.from : ''), floor: G.floor, walls: G.walls, t: t, look: G.look, agents: G.agents, glows: glows, ghost: ghost, sel: G.sel, ground: SS.groundOf(G) };

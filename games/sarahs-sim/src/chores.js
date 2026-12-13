@@ -492,7 +492,7 @@
   // something planted), the dishes at the sink, vacuuming in the middle of the house, laundry at the basket
   SS.choreSpot = function (G, id) {
     var W = G.W; if (!W) return null;
-    var piece = function (test) { var p = W.pieces.filter(function (q) { return test(q, SS.DEF[q.id]); })[0]; if (!p) return null; var f = W.floorOf(p) || 0, h = p.host ? W.hostOf(p) : p; return { f: f, x: h.x + .5, y: h.y + .5 }; };
+    var piece = function (test) { var p = W.pieces.filter(function (q) { return test(q, SS.DEF[q.id]); })[0]; if (!p) return null; var f = W.floorOf(p) || 0, h = p.host ? W.hostOf(p) : p; return { f: f, x: h.x + .5, y: h.y + .5, piece: p }; };
     if (id === 'mow' || id === 'rake' || id === 'shovel') { var open = SS.yardTiles(W).filter(function (t) { return t[1] < W.ay; }); if (!open.length) return null; var t = open[Math.floor(open.length / 2)]; return { f: 0, x: t[0] + .5, y: t[1] + .5, yard: true }; }
     if (id === 'weed') { var b = piece(function (q, d) { return d.garden && d.yard === 'out'; }); return b && (b.yard = true, b); }
     if (id === 'water') {
@@ -506,16 +506,39 @@
     if (id === 'vacuum') return { f: 0, x: W.ax + W.home.w / 2, y: W.ay + W.home.d - 2 };
     return null;
   };
-  SS.drawChoreSparkles = function (G, toScreen) {
-    if (G.mode !== 'life' || G.gig || G.away || G.build.on || G.menu || G.hold || G.camera) return;
-    var c0 = G.c, t = performance.now();
+  // the ready chores she can see right now, each with its spot, the floor square she'd stand on to do it, and its pulse (0 to 1,
+  // slow and gentle; the sparkle and the square breathe together). None in Build, a gig, away, a card or the camera
+  var INK = '#3b2430';
+  SS.choreMarks = function (G) {
+    if (G.mode !== 'life' || G.gig || G.away || G.build.on || G.menu || G.hold || G.camera || !G.W) return [];
+    var W = G.W, t = performance.now(), out = [];
     CHORES.forEach(function (ch, i) {
       if (!SS.choreReady(G, ch.id)) return;
       var s = SS.choreSpot(G, ch.id); if (!s || s.f !== G.floor || !!s.yard !== !!G.yard) return;
-      var q = SS.vp(s.x, s.y, s.f * SS.FH + 26), p = toScreen(q[0], q[1]), k = .55 + Math.sin(t / 300 + i) * .12;
-      c0.fillStyle = 'rgba(255,241,200,.35)'; c0.beginPath(); c0.arc(p[0], p[1], 9, 0, 7); c0.fill();
-      SS.choreSparkle(c0, p[0], p[1], k);
-      SS.hit(G, p[0] - 11, p[1] - 11, 22, 22, function () { SS.askChore(G, ch.id); }, { spot: true });   // a spot in the room: a hunt's question mark wins over it (game.js onTap)
+      var tile = [Math.floor(s.x), Math.floor(s.y)];
+      if (s.piece) { var u = W.useTiles(s.piece) || [], u0 = u[0]; if (u0) tile = u0.length ? [u0[0], u0[1]] : [u0.x, u0.y]; }
+      out.push({ id: ch.id, spot: s, tile: tile, pulse: .5 + Math.sin(t / 650 + i * 1.3) * .5 });
+    });
+    return out;
+  };
+  // the floor squares glow softly, drawn on the floor under people and furniture (game.js passes them to the scene as glows)
+  SS.choreGlows = function (G) {
+    return SS.choreMarks(G).map(function (m) { var a = .4 + m.pulse * .2; return { tiles: [m.tile], col: 'rgba(255,190,72,' + a.toFixed(3) + ')', edge: 'rgba(255,248,226,' + (a + .3).toFixed(3) + ')' }; });
+  };
+  // the ready chore whose glowing square is this tile, if any: a tap there asks Do it / Not now, as the sparkle does
+  SS.choreAtTile = function (G, x, y) {
+    var m = SS.choreMarks(G).filter(function (q) { return q.tile[0] === x && q.tile[1] === y; })[0];
+    return m ? m.id : null;
+  };
+  // the sparkle over the spot: bigger than before, with a dark outline so it reads over a busy counter (Keegan, Dec 13)
+  SS.drawChoreSparkles = function (G, toScreen) {
+    var c0 = G.c;
+    SS.choreMarks(G).forEach(function (m) {
+      var s = m.spot, q = SS.vp(s.x, s.y, s.f * SS.FH + 26), p = toScreen(q[0], q[1]), k = .78 + m.pulse * .1, x = Math.round(p[0]), y = Math.round(p[1]);
+      c0.fillStyle = 'rgba(255,241,200,' + (.3 + m.pulse * .15).toFixed(3) + ')'; c0.beginPath(); c0.arc(x, y, 11, 0, 7); c0.fill();
+      c0.fillStyle = INK; c0.beginPath(); for (var j = 0; j < 8; j++) { var r = j % 2 ? 3 * k + 2 : 9 * k + 2.4, an = -Math.PI / 2 + j * Math.PI / 4; c0.lineTo(x + Math.cos(an) * r, y + Math.sin(an) * r); } c0.fill();   // the outline: the same star, a little bigger, in the outline color
+      SS.choreSparkle(c0, x, y, k);
+      SS.hit(G, x - 12, y - 12, 24, 24, function () { SS.askChore(G, m.id); }, { spot: true });   // a spot in the room: a hunt's question mark wins over it (game.js onTap)
     });
   };
   SS.askChore = function (G, id) {

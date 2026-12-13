@@ -6128,6 +6128,74 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('room to breathe (Keegan, Dec 13): gig rooms open at 6 x 6 (bigger stay, old work keeps its size), the comfy rule takes one heart (never below 1), the room-to-walk tick', bad.concat(errors)); await ctx.close();
   }
 
+  // ---------- 6bq. the chore sparkle reads at a glance, and its floor square glows (Keegan, Dec 13; spec 005, How she finds them) ----------
+  // A ready chore's sparkle is bigger, outlined and pulsing gently; the square she'd stand on glows on the floor under people and
+  // furniture, pulsing with it. Tapping the square asks Do it / Not now, as the sparkle does. Neither shows when the chore isn't
+  // ready or in Build. At 1x, 2x and 3x, on every chore spot (the sink, the vacuum spot, the laundry basket, a yard chore)
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const bad = await page.evaluate(async () => {
+      const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; SS.setClock(11, 0); SS.stopSarahIdle(G); SS.stopActions(G);
+      const yardId = SS.CHORES.find(c => c.yard && c.id !== 'water' && SS.choreInSeason(c)).id, ago = SS.now().getTime() - 30 * 864e5;
+      const allReady = () => { G.save.choreDone = {}; SS.CHORES.forEach(c => { G.save.choreDone[c.id] = ago; }); };
+      // everyone out of the room while it looks, so nobody stands on a square (a tap on a cat picks the cat); back at the end
+      const allAgents = G.agents.slice(); G.agents.length = 0; const clear = () => {};
+      const pix = (x, y) => { const d = G.c.getImageData(Math.round(x), Math.round(y), 1, 1).data; return [d[0], d[1], d[2]]; };
+      for (const id of ['dishes', 'vacuum', 'laundry', yardId]) {
+        const yard = !!SS.CHORES.find(c => c.id === id).yard;
+        if (yard) SS.enterYard(G); else if (G.yard) SS.leaveYard(G);
+        const sp = SS.choreSpot(G, id); if (!sp) { out.push(id + ': no spot'); continue; }
+        G.setFloor(sp.f); allReady();
+        for (const z of [1, 2, 3]) {
+          G.zoomTo = null; G.cam.zoom = z; G.bubble = null; G.confirm = null; G.toastT = null;
+          const m0 = SS.choreMarks(G).find(m => m.id === id); if (!m0) { out.push(`${id} ${z}x: not marked though ready`); break; }
+          clear(m0.tile); G.centerOn(sp.f, m0.tile[0] + .5, m0.tile[1] + .5); await frame();
+          const m = SS.choreMarks(G).find(q => q.id === id);
+          if (!G.W.walkable(sp.f, m.tile[0], m.tile[1]) && !yard) out.push(`${id}: its glowing square ${m.tile} is not a square she can stand on`);
+          // the sparkle: a 24 x 24 tap box, drawn with the outline color around it
+          const hit = G.hits.find(h => h.spot && /askChore/.test(h.fn.toString()) && h.fn.toString().indexOf('m.id') >= 0 && Math.abs(h.x + 12 - G.toScreen(...SS.vp(sp.x, sp.y, sp.f * SS.FH + 26))[0]) < 2);
+          if (!hit) out.push(`${id} ${z}x: no sparkle to tap`);
+          else {
+            if (z === 1) { let ink = 0; for (let yy = hit.y; yy < hit.y + 24; yy++) for (let xx = hit.x; xx < hit.x + 24; xx++) { const q = pix(xx, yy); if (q[0] < 80 && q[1] < 60 && q[2] < 70) ink++; } if (ink < 12) out.push(`${id}: the sparkle has no dark outline (${ink} px)`); }
+            hit.fn(); if (!G.confirm || G.confirm.options[0] !== 'NOT NOW' || G.confirm.cur !== 0) out.push(`${id} ${z}x: tapping the sparkle does not ask Do it / Not now`); G.confirm = null;
+          }
+          // the square: a tap on its middle asks the same
+          const c = G.toScreen(...SS.vp(m.tile[0] + .5, m.tile[1] + .5, sp.f * SS.FH)), H0 = G.viewBottom;
+          if (c[1] > 30 && c[1] < H0 - 10 && c[0] > 8 && c[0] < 232 && !SS.uiHit({ x: c[0], y: c[1] })) {
+            const ev = (type, x, y) => { const r = G.c.canvas.getBoundingClientRect(), k = r.width / 240; G.c.canvas.dispatchEvent(new PointerEvent(type, { clientX: r.left + x * k, clientY: r.top + y * k, pointerId: 7, pointerType: 'touch', isPrimary: true, bubbles: true })); };
+            ev('pointerdown', c[0], c[1]); ev('pointerup', c[0], c[1]); await frame();
+            if (!G.confirm || G.confirm.title !== SS.CHORES.find(q => q.id === id).title + '?') out.push(`${id} ${z}x: tapping the glowing square does not ask Do it / Not now (${G.confirm ? G.confirm.title : G.bubble ? 'a bubble' : 'nothing'})`);
+            G.confirm = null; G.bubble = null; SS.stopActions(G);
+            // the glow shows: the square's middle is warmer with the chore ready than once it's done
+            if (z === 1) {
+              G.cam.zoom = 1; G.centerOn(sp.f, m.tile[0] + .5, m.tile[1] + .5); clear(m.tile); await frame();
+              const pts = [[.5, .5], [.3, .5], [.7, .5], [.5, .3], [.5, .7]].map(d => G.toScreen(...SS.vp(m.tile[0] + d[0], m.tile[1] + d[1], sp.f * SS.FH)));
+              const warm = q => q[0] + q[1] - 2 * q[2], on = pts.map(q => pix(q[0], q[1]));
+              G.save.choreDone[id] = SS.now().getTime(); await frame(); const off = pts.map(q => pix(q[0], q[1])); allReady();
+              const n = on.filter((q, j) => warm(q) > warm(off[j]) + 6).length;
+              if (n < 3) out.push(`${id}: the square does not glow warm (${n} of 5 points warmer)`);
+            }
+          } else out.push(`${id} ${z}x: its square is off the screen or under a button`);
+        }
+        // not ready: no sparkle and no glow
+        G.save.choreDone[id] = SS.now().getTime(); await frame();
+        if (SS.choreMarks(G).some(m => m.id === id) || SS.choreGlows(G).length !== SS.choreMarks(G).length) out.push(id + ': still marked once done');
+        allReady();
+      }
+      // Build: none at all
+      if (G.yard) SS.leaveYard(G);
+      G.setFloor(0); allReady(); SS.enterBuild(G); await frame();
+      if (SS.choreMarks(G).length || SS.choreGlows(G).length || G.hits.some(h => /askChore/.test(h.fn.toString()))) out.push('a chore sparkle or glow in Build');
+      G.agents.push(...allAgents);
+      // the pulse is gentle: the glow's strength changes slowly (well under a step a frame)
+      SS.leaveBuild(G); await frame();
+      const a = SS.choreMarks(G)[0]; if (!a) out.push('no mark after Build'); else { const p0 = a.pulse; await new Promise(r => setTimeout(r, 50)); const p1 = SS.choreMarks(G)[0].pulse; if (Math.abs(p1 - p0) > .15) out.push('the pulse is not gentle (' + p0.toFixed(2) + ' to ' + p1.toFixed(2) + ' in 50 ms)'); }
+      return out;
+    });
+    report('the chore sparkle is bigger and outlined, its floor square glows and takes a tap, at 1x, 2x and 3x (Keegan, Dec 13)', bad.concat(errors)); await ctx.close();
+  }
+
   // ---------- 7. test saves ----------
   {
     const dir = path.join(__dirname, '..', 'test-saves'), bad = [];

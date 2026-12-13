@@ -2,6 +2,21 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 13, 2026: An easier-to-see chore sparkle, with a glowing floor square (Designer mailbox, 2026-12-13-sarahs-sim-chore-sparkle.md)
+
+Keegan: "The diamond over the sink is difficult to see. Maybe also highlighting the square as well?" Built to the new line in spec 005, How she finds them. All code, no PixelLab gens.
+- **The sparkle** (`chores.js`): a bit bigger than before, with a dark outline in the game's outline color, on a soft light halo. It pulses slowly and gently (about a 4-second breath), never flashing. Its tap box grew from 22 to 24 game pixels.
+- **The glowing square:** the floor square she'd stand on to do the chore (the one in front of the sink, the basket or the plant; the spot itself for the vacuum and the lawn) gets a soft warm diamond. It pulses with the sparkle.
+  - It's drawn on the floor: over rugs, under people and furniture (`scene.js` draws a glow of its own color after the rugs; `game.js` hands it over with the other floor glows).
+  - Tapping the square asks **Do it / Not now**, the same as the sparkle, with the tray closed or open. A cat or person standing on it still gets the tap first.
+- **When they show:** both go away when the chore isn't ready, and in Build, a gig, the camera, or while a card is open.
+- **Checked:** new check `6bq`. On the sink, the vacuum spot, the laundry basket and a yard chore (mowing, in this fall date), at 1x, 2x and 3x, it taps the sparkle and the square, checks the outline's dark pixels and that the square is warmer while the chore is ready than once it's done, then checks Build and a done chore show nothing.
+  - `ok   the chore sparkle is bigger and outlined, its floor square glows and takes a tap, at 1x, 2x and 3x (Keegan, Dec 13)`, in both art modes.
+  - These blocks passed again in both art modes: the eight chores (6u), the minigame review (6u4), and the charger hunt's marks (6bp).
+- **Screenshot:** the sink chore ready at 1x on a 375 × 667 phone, with the outlined star over the sink and the warm square in front of it (in the session scratchpad, not the repo).
+- **Seen, not changed:** the vacuum's spot is the middle of the house, which in the starting home is on the rug behind the coffee table, so the table hides part of its square. That spot comes from spec 005's chores section and isn't part of this change.
+- **Left:** nothing. No To do or Bugs line covers this.
+
 ## Dec 13, 2026: The charger hunt's question marks are easy to tap (Designer mailbox, 2026-12-13-sarahs-sim-charger-marks-tap.md)
 
 Keegan: "it is very difficult to click the question marks." A bug fix, no rule change, no PixelLab gens.
