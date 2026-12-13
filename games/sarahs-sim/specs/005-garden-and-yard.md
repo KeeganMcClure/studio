@@ -184,7 +184,7 @@ The eight chores in the bible's table (Garden, Chore minigames) share one frame,
 | Rake leaves | Drag to sweep leaves into one pile | When it's done, a cat may jump in the pile and scatter a few. That doesn't lower the rating |
 | Shovel snow | Drag along the path to the door to clear it | Snow piles up at the edges |
 | Dishes | Drag to scrub each plate, then tap to rinse and stack | The stack wobbles but never falls |
-| Vacuum | Drag over the floor until the dust is gone | Ralph slowly leaves the room on screen as soon as it starts |
+| Vacuum | Drag over the floor until the dust is gone | Ralph runs away from the vacuum: when it comes near him he scampers off in the other direction, and once it has chased him a couple of times he leaves the room (Keegan, Dec 13) |
 | Fold laundry | Drag each piece to fold it in two steps, then onto the stack | Sometimes a cat is asleep in the basket and has to be lifted out first |
 
 **Done when:**

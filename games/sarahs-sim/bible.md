@@ -332,7 +332,7 @@ Sarah has a major green thumb and loves her back yard (Keegan, Nov 25).
 | Rake leaves | Fall | Sweep leaves into a pile, and the cats might jump in |
 | Shovel snow | Winter | Clear the path to the door |
 | Dishes | All year | Scrub, rinse and stack |
-| Vacuum | All year | Drag over the floor. Ralph slowly leaves the room |
+| Vacuum | All year | Drag over the floor. Ralph runs away from the vacuum, then leaves the room (Keegan, Dec 13) |
 | Fold laundry | All year | Fold and stack clothes from the basket |
 
 ### Visitors
