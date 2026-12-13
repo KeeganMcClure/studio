@@ -14460,6 +14460,7 @@
   },
   "pose-stir": {
     "kind": "pose",
+    "hands": { "sarah.map.front": [[3, 19, 8, 21]], "sarah.zoom.front": [[6, 38, 16, 42]], "sarah-skirt.map.front": [[3, 19, 8, 21]], "sarah-skirt.zoom.front": [[6, 38, 16, 42]] },
     "sizes": [
       "map",
       "photo",

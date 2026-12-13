@@ -1222,6 +1222,7 @@
     if (P[2] === 'game' && hd) lapPad(pc, hd, colors.skin, (o.act && o.act.t) || 0);
     var X = Math.round(ax), Y = Math.round(ay);
     if (zpic) { var zc = document.createElement('canvas'); zc.width = zpic.width; zc.height = zpic.height; var zx = zc.getContext('2d'); zx.imageSmoothingEnabled = false; zx.drawImage(zpic, 0, 0); if (beard) poseBeard(zx, zpic, G, hd, zpic.width / pic.width, id + '.' + zv); zx.drawImage(cv, 0, 0, zc.width, zc.height); cv = zc; }
+    if (P[2] !== 'pair') cv = poseMove(cv, id, zpic ? zv : view, o, hd, zpic ? zpic.width / pic.width : 1);   // a pose that moves a little (Job 4)
     seen(zpic ? 'pose' : 'map-pose');
     if (zpic) drawZoomPic(c, cv, cv.width / pic.width, an, X, Y, flip);
     else if (flip) { c.save(); c.translate(X + an[0] + 1, Y - an[1]); c.scale(-1, 1); c.drawImage(cv, 0, 0); c.restore(); } else c.drawImage(cv, X - an[0], Y - an[1]);
@@ -1229,6 +1230,26 @@
     return SS.lastTop;
   };
   var POSE_CODE_FACE = false;
+  // poses that move a little (free animation fixes, Job 4): on the game's beat (o.act.t, 4 a second) a part of the finished
+  // picture is cut out and laid back 1 px over (a pixel of the picture it's drawn at: the map's, or the zoom picture's at 2x
+  // and 3x), never redrawn. The hand areas are kept per pose and view in art.json (hands: boxes [x0, y0, x1, y1], the right
+  // and bottom edges included), measured from the pictures. A pose with no motion here, or no box, stays still
+  //   stir: the stirring hand and spoon round a 1 px circle, one step a beat
+  //   eat (sitting at the table, or a snack): the head (its heads box, with the hat and beard on it) dips 1 px on each bite
+  var POSE_MOVES = {
+    'pose-stir': function (o) { var t = o.act && o.act.t; return t === undefined ? null : { box: 'hands', d: [[1, 0], [0, 1], [-1, 0], [0, -1]][t % 4] }; },
+    'pose-snack': function (o) { var a = o.act; if (!a) return null; var bite = a.kind === 'eat' ? a.bite : a.t !== undefined && (a.t % 4) < 2; return bite ? { box: 'head', d: [0, 1] } : null; }
+  };
+  SS.POSE_MOVES = POSE_MOVES;
+  function poseMove(cv, id, view, o, hd, s) {
+    var mv = POSE_MOVES[id] && POSE_MOVES[id](o); if (!mv || (!mv.d[0] && !mv.d[1])) return cv;
+    var boxes = mv.box === 'head' ? (hd && hd.head ? [hd.head.map(function (v) { return v * s; })].map(function (b) { return [b[0], b[1], b[2] + s - 1, b[3] + s - 1]; }) : null) : ((A.entry(id) || {}).hands || {})[view];
+    if (!boxes || !boxes.length) return cv;
+    var out = document.createElement('canvas'); out.width = cv.width; out.height = cv.height; var c = out.getContext('2d'); c.drawImage(cv, 0, 0);
+    boxes.forEach(function (b) { var w = b[2] - b[0] + 1, h = b[3] - b[1] + 1; c.drawImage(cv, b[0], b[1], w, h, b[0] + mv.d[0], b[1] + mv.d[1], w, h); });
+    seen('pose-move');
+    return out;
+  }
   // Keegan's beard on a pose picture (free animation fixes, Job 8): the pose pictures drew his beard in a flat grey (they have
   // no beard part to recolor), so it read as a bare chin. In his head box, from the face's top down, the pixels of that grey
   // go to his beard color (his hair's, as his map beard), as the map face draws its eyes and mouth: the drawn beard's own

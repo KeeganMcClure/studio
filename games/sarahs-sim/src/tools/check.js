@@ -6354,6 +6354,42 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('Keegan\'s beard in poses: his hair color on the drawn beard in every front and side pose, in his head, at 1x, 2x and 3x; not from behind (Keegan, Dec 13, fix 8)', bad.concat(errors)); await ctx.close();
   }
 
+  // ---------- 6ch. poses that move a little (Keegan, Dec 13, free animation fixes 4) ----------
+  // Sarah stirring: her hand and spoon (art.json hands) go round a 1 px circle, a new place each beat, at 1x, 2x and 3x, and
+  // nothing outside that hand changes. Eating at the table: the head dips 1 px on a bite. Keegan's stir (no hand of its own
+  // to move: it smeared) stays still, as do the poses with no motion yet
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const bad = await page.evaluate(async () => {
+      await StudioArt.ready; if (StudioArt.loadAll) await StudioArt.loadAll();
+      const G = SSG, out = [], art = StudioArt.any(), A = StudioArt; G.confirm = null; G.menu = null; G.openMode('life');
+      const draw = (who, o, z) => { const cv = document.createElement('canvas'); cv.width = 40 * z; cv.height = 60 * z; const c = cv.getContext('2d'); SS.ZOOM = z; let r; try { c.scale(z, z); r = SS.artMapPose(c, who, 20, 50, Object.assign({ look: SS.mapWear(G, who), t: 0 }, o)); } finally { SS.ZOOM = 1; } return { d: c.getImageData(0, 0, cv.width, cv.height).data, w: cv.width, r }; };
+      if (!art) { if (draw('sarah', { act: { kind: 'arms', name: 'stir', t: 1 } }, 1).r !== null) out.push('with ?art=code a pose is a picture'); return out; }
+      const blink = StudioRig.blink; StudioRig.blink = () => false;
+      const diff = (a, b) => { const px = []; for (let i = 0; i < a.d.length; i += 4) if (a.d[i] !== b.d[i] || a.d[i + 1] !== b.d[i + 1] || a.d[i + 2] !== b.d[i + 2] || a.d[i + 3] !== b.d[i + 3]) px.push([(i / 4) % a.w, Math.floor(i / 4 / a.w)]); return px; };
+      try {
+        const an = A.anchor('pose-stir', 'sarah.map.front');
+        for (const z of [1, 2, 3]) {
+          const still = draw('sarah', { act: { kind: 'arms', name: 'stir' } }, z), fr = [0, 1, 2, 3].map(t => draw('sarah', { act: { kind: 'arms', name: 'stir', t } }, z));
+          if (!still.r) { out.push('Sarah stirring at ' + z + 'x is not a picture'); continue; }
+          const keys = new Set(fr.map(f => f.d.join(''))); if (keys.size < 4) out.push('Sarah stirring at ' + z + 'x: ' + keys.size + ' different places over 4 beats, not 4');
+          const box = A.entry('pose-stir').hands[(z === 1 ? 'sarah.map' : 'sarah.zoom') + '.front'][0], k = z === 1 ? 1 : 2, sc = z / k;   // picture pixels to screen
+          fr.forEach((f, t) => { const far = diff(still, f).filter(([x, y]) => { const px = (x - (20 - an[0]) * z) / sc, py = (y - (50 - an[1]) * z) / sc; return px < box[0] - 1.01 || px > box[2] + 2.01 || py < box[1] - 1.01 || py > box[3] + 2.01; });
+            if (far.length) out.push('Sarah stirring at ' + z + 'x, beat ' + t + ': ' + far.length + ' pixels change outside her hand'); });
+          const k0 = draw('keegan', { act: { kind: 'arms', name: 'stir' } }, z), k1 = draw('keegan', { act: { kind: 'arms', name: 'stir', t: 1 } }, z);
+          if (diff(k0, k1).length) out.push('Keegan stirring at ' + z + 'x moves (left still)');
+          for (const who of ['sarah', 'keegan']) { const e0 = draw(who, { pose: 'sit', seatH: 10, act: { kind: 'eat', bite: false } }, z), e1 = draw(who, { pose: 'sit', seatH: 10, act: { kind: 'eat', bite: true } }, z);
+            if (!e0.r) { out.push(who + ' eating at ' + z + 'x is not a picture'); continue; }
+            const hd = A.entry('pose-snack').heads[who + '.map.side'].head, ae = A.anchor('pose-snack', who + '.map.side'), ch = diff(e0, e1);
+            if (!ch.length) out.push(who + ' eating at ' + z + 'x: no head dip on a bite');
+            const below = ch.filter(([x, y]) => (y - (60 - ae[1]) * z) / z > hd[3] + 2.01); if (below.length) out.push(who + ' eating at ' + z + 'x: ' + below.length + ' pixels change under the head'); }
+        }
+      } finally { StudioRig.blink = blink; }
+      return out;
+    });
+    report('poses that move a little: Sarah\'s stir round a 1 px circle in her hand, the head dipping on a bite, at 1x, 2x and 3x (Keegan, Dec 13, fix 4)', bad.concat(errors)); await ctx.close();
+  }
+
   // ---------- 6bw. on the sofa together, and a cat past the stairs (Keegan, Dec 13, couch-stairs-shelf 1, 2 and 4) ----------
   // Keegan gaming on the sofa sat side-on beside Sarah sitting front on: on a sofa people sit from the front, so he games in the
   // sit picture with the controller in his lap. Sarah, nearer the camera, drew under him: a person's or a cat's drawing now

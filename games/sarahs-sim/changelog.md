@@ -2,6 +2,18 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 13, 2026: Free animation fixes, 4 of 8, in part: poses that move a little (Designer mailbox, 2026-12-13-sarahs-sim-free-animation-fixes.md)
+
+- **How:** on the game's beat (4 a second), a part of the finished pose picture is cut out and laid back 1 px over, never redrawn. That is 1 px of whichever picture is drawn: the map picture, or the zoom picture at 2x and 3x. The hand areas are measured from the pictures and kept per pose and view in `art.json` (`hands`), as the mailbox asks. The part maps can't find hands on their own (the arms, the bowl and the body are all one part there), so each box was measured by eye.
+- **Stir, Sarah (in jeans or a skirt):** her spoon hand goes round a 1 px circle, one step a beat. Judged from 1x and 2x: it reads as stirring, her spoon tip moving over the bowl. **Kept.**
+- **Stir, Keegan: left still.** His stirring hand isn't drawn apart from the bowl's rim and his shirt. Cut out and moved, it smeared the shirt edge over the bowl and looked jittery, not alive.
+- **Eat** (sitting at the table, or a snack sitting): the head, with its hat and beard, dips 1 px on each bite, as the code's back view did. The chew is as before. Sarah and Keegan, judged at 1x and 2x: **kept.**
+- **Not done yet, still as before:** type, game, paint and craft, the read page flick, and the phone thumb flick. Each needs its hand boxes measured (map and zoom, Sarah, Sarah in a skirt, Keegan) and then judging. This is why the bible's To do line "Free animation fixes" stays unticked.
+- **Lose nothing:** a pose with no motion or no box stays still. `?art=code` is as before. No save key changed.
+- **Files:** `pixart.js` (`poseMove`, `POSE_MOVES`, one line in `SS.artMapPose`), `assets/pixellab/art.json` (`hands` on `pose-stir`).
+- **What I saw:** Sarah and Keegan stirring at 1x and 2x, the four beats and the still, the boxes drawn on the six stir pictures. Both eating, bite and no bite, at 1x and 2x.
+- **Checks.** New check `6ch`, both art modes: `ok   poses that move a little: Sarah's stir round a 1 px circle in her hand, the head dipping on a bite, at 1x, 2x and 3x (Keegan, Dec 13, fix 4)`.
+
 ## Dec 13, 2026: Free animation fixes, 8 of 8 built: Keegan's beard in poses (Designer mailbox, 2026-12-13-sarahs-sim-free-animation-fixes.md)
 
 - **Cause:** the pose pictures do draw his beard, but in a flat grey: their part maps have no beard part, so the outfit recolor never gave it a color. On the map it read as a bare chin, and at 2x and 3x as a pale grey beard.
