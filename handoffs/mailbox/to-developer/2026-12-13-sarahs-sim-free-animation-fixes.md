@@ -3,7 +3,7 @@
 Date: 2026-12-13
 From: Designer
 Status: open
-PRs: none yet
+PRs: see the changelog, Dec 13 (fix 4 in part: type, game, paint, read and phone still to do)
 
 Keegan's call, Dec 13, 2026 ("All 8 free fixes now"): make the game feel more alive before Christmas with work that costs **0 PixelLab gens**. Every picture used here is already in the game. Review page: the Designer's animation review (Dec 13), summed up below. Checked on main `origin/main` Dec 13.
 
