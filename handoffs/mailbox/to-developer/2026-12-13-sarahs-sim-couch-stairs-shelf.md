@@ -1,4 +1,4 @@
-# Sarah's Sim: couch pair, Santa hat on poses, stairs and bookshelf draw order
+# Sarah's Sim: couch pair, Santa hat on poses, stairs and bookshelf draw order, a visitor's glasses
 
 Date: 2026-12-13
 From: Designer
@@ -42,6 +42,14 @@ Picture 3 (floor 1, the bookshelf against the left wall). Keegan also called the
 
 - Reproduce first. It may be the same box-versus-drawing problem as 4: a tall piece against a wall, sorted by its box where its picture spills past it. Say what you find.
 
+## 6. The visitor's glasses are drawn wrong in the chat
+
+Picture 5 (the placeholder "A friend" from `private.example.js` at the door, chat size). The glasses sit crooked and broken across the eyes and hair instead of over the eyes.
+
+- Likely cause: `pixart.js` places code glasses on a visitor's picture head by Sarah's or Keegan's measured glasses point (`GLASSES_AT[refW]`) moved by the head-box offset. That works on Sarah's and Keegan's own heads; on another Creator head (`head-round-w` with `face-bright-smile`) the drawn eyes aren't where that offset puts them.
+- Fix: place the glasses on the eyes of the face picture actually worn (its own eye points, measured like `SS.artMapFace` does for the map), at every size the chat, the street and the party use. Add a check: on every head + face pair a visitor can wear, the glasses' lenses cover the face's eyes.
+- Also check the hair color on the same figure: its art block asks for the pixie hair tinted dark brown (`#4a3a30`) with grey highlights, but it reads as mostly grey on the phone. If the highlight is winning over the tint, fix it, because the real visitors in the private build use the same tint and highlight fields.
+
 ## Show it working
 
-Paste the passing `npm run check` lines, and a screenshot of each fix: the couple on a sofa (both facing front, Sarah in front, her Santa hat on top of her head), someone walking past the foot of the stairs, and the bookshelf against the wall. Tick nothing in the bible (these aren't To do lines); log it in the changelog. Set this file to `done` in your PR.
+Paste the passing `npm run check` lines, and a screenshot of each fix: the couple on a sofa (both facing front, Sarah in front, her Santa hat on top of her head), someone walking past the foot of the stairs, the bookshelf against the wall, and the friend at the door with glasses on the eyes. Tick nothing in the bible (these aren't To do lines); log it in the changelog. Set this file to `done` in your PR.
