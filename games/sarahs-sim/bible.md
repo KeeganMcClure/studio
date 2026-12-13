@@ -233,7 +233,7 @@ Moments approved by Keegan as starters (Nov 25). The reward pieces are a *Claude
 
 | Chapter | Moments | Rewards: at 3 · at 6 · all 10 |
 | --- | --- | --- |
-| The cats | Louie naps on something she placed · Louie sits on the edge of the tub during a bath · Louie chats until he gets a treat · Ralph sprawls on his toy pile · Ralph shows up while Keegan cooks · Ralph steals Louie's warm spot · Ralph slowly leaves when the vacuum starts · first time with the feather wand · Ralph in his red bowtie · both cats asleep together | A pair of cat beds · a gallery wall of cat art and a cat tapestry · a big cat tree |
+| The cats | Louie naps on something she placed · Louie sits on the edge of the tub during a bath · Louie chats until he gets a treat · Ralph sprawls on his toy pile · Ralph shows up while Keegan cooks · Ralph steals Louie's warm spot · Ralph runs from the vacuum · first time with the feather wand · Ralph in his red bowtie · both cats asleep together | A pair of cat beds · a gallery wall of cat art and a cat tapestry · a big cat tree |
 | Garden | First seed planted · first sprout · first bloom · first harvest · a full bed · a houseplant grows up · the greenhouse goes up · snow on the beds · a pumpkin grown in fall · plants from all four seasons grown | A birdbath · a garden bench and string lights · a rose arbor |
 | Kitchen | Cooking together for the first time · one moment for each of Keegan's dishes, the first time it's made (19) | A herb rail · open shelves and a breakfast nook · a retro fridge |
 | Holidays | First snow · the Christmas tree trimmed · Christmas morning · New Year's Eve · Valentine's Day · spring's first warm day · Fourth of July · Halloween costumes · Thanksgiving dinner · Sarah's birthday · Keegan's birthday · a whole year of holidays | A garland for every season · an ornament shelf · a lit-up holiday village |
@@ -291,7 +291,7 @@ Moments approved by Keegan as starters (Nov 25). The reward pieces are a *Claude
 - **Ralph's personality** (Keegan, Nov 25): a goofy food lover.
   - He shows up in the kitchen whenever Keegan cooks, flops over in the middle of the floor, and steals Louie's warm spot.
   - He's a big cuddler but very picky about it. Some laps and moments are right and some aren't, and he'll leave if it's wrong.
-  - He hates loud noises. When the vacuum, the blender or the mower starts, he slowly leaves the room. It shows on screen as well as in sound, so it reads on a muted phone too.
+  - He hates loud noises. When the vacuum starts, he runs away from it, then leaves the room (Keegan, Dec 13, 2026; Chores table). When the blender or the mower starts, he slowly leaves the room. It shows on screen as well as in sound, so it reads on a muted phone too.
   - He moves slowly and on purpose, never in a rush.
   - He loves lying on his pile of toys, and feathers are his favorite. A feather wand is his best toy, and toys she gives him join the pile.
 - *Claude default:* in Sandbox the cats wander, nap and react, with no needs.
