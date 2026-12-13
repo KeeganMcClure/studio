@@ -515,7 +515,7 @@
       var q = SS.vp(s.x, s.y, s.f * SS.FH + 26), p = toScreen(q[0], q[1]), k = .55 + Math.sin(t / 300 + i) * .12;
       c0.fillStyle = 'rgba(255,241,200,.35)'; c0.beginPath(); c0.arc(p[0], p[1], 9, 0, 7); c0.fill();
       SS.choreSparkle(c0, p[0], p[1], k);
-      SS.hit(G, p[0] - 11, p[1] - 11, 22, 22, function () { SS.askChore(G, ch.id); });
+      SS.hit(G, p[0] - 11, p[1] - 11, 22, 22, function () { SS.askChore(G, ch.id); }, { spot: true });   // a spot in the room: a hunt's question mark wins over it (game.js onTap)
     });
   };
   SS.askChore = function (G, id) {

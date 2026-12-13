@@ -618,6 +618,13 @@
     if (G.screen === 'open') { G.screen = 'title'; return; }
     var h = uiHit(p);
     if (G.tip && !(h && h.tipCard)) { SS.closeTip(G); h = uiHit(p); if (h && h.tipCard) h = null; }   // a tap anywhere else closes a tip, and still does what it would
+    // the charger hunt: a question mark takes a tap anywhere in a 44 x 44 point box around it, following its bob; between two
+    // marks the nearer one wins, and a tap that near a mark never stops looking (Keegan, Dec 13: they were hard to hit). Only a
+    // button right under the finger wins over it; a chore's sparkle or a button's padded edge doesn't
+    if (G.hunt && G.screen === 'home' && G.mode === 'life' && !G.menu && !G.confirm && !G.scene && G.trayState() === 'closed') {
+      var hm = huntMarkAt(p), under = h && !h.spot && p.x >= h.x && p.x < h.x + h.w && p.y >= h.y && p.y < h.y + h.h;
+      if (hm && !under) { G.bubble = null; G.meters = null; SS.huntTap(G, hm.pick); return; }
+    }
     if (h) { SS.snd.tap(); h.fn(p); return; }
     if (G.screen !== 'home') return;
     worldTap(p);
@@ -678,6 +685,14 @@
     var dr = !G.gig && backDoorAt(w); if (dr) { openBubble({ door: dr }, [p.x, p.y]); return; }   // a door to outside, in Sandbox too (spec 008 part C, spec 005 part A); its tap box is small, so it wins over a piece in front
     if (pick && pick.piece) { G.select(pick.piece); return; }
     G.deselect(); G.focus = null;
+  }
+  function huntMarkAt(p) {
+    var r = cv.getBoundingClientRect(), half = Math.max(12, 22 * W0 / (r.width || W0)), best = null, bd = 1e9;   // 22 points each way, in game px
+    (G.huntPts || []).forEach(function (q) {
+      if (Math.abs(q.x - p.x) > half || Math.abs(q.y - p.y) > half) return;
+      var d = Math.hypot(q.x - p.x, q.y - p.y); if (d < bd) { bd = d; best = q; }
+    });
+    return best;
   }
   function backDoorAt(w) {
     var W = G.W, f = G.floor, hit = null;
@@ -1055,10 +1070,12 @@
       : G.trayState() === 'catalog' ? (G.brush ? 'TAP OR DRAG TO PAINT THE GROUND' : G.yard ? 'DRAG A PIECE INTO THE YARD' : 'DRAG A PIECE INTO THE ROOM') : G.trayState() === 'closed' && G.mode === 'life' && !G.away && !G.gig ? 'TAP THE FLOOR TO WALK · TAP THINGS TO DO' : G.trayState() === 'closed' && G.gig ? 'DRAG A PIECE INTO THE ROOM' : G.sel ? (G.W.byUid[G.sel] && SS.DEF[G.W.byUid[G.sel].id].plant ? (G.mode === 'life' ? 'WATER IT · PICK OR CUT IT WHEN IT\'S READY' : 'TAP A STAGE TO GROW IT') : 'TAP A SWATCH · PAINT ANY PART') : '';
     if (hint && !G.menu) { SS.txt(hint, W0 / 2, H - trayH - 12, SS.backdropInk(), 5, 'center'); SS.tipAvoid(G, 'hint', 0, H - trayH - 15, W0, 12); }
     // the charger hunt's hint: a bouncing marker over the spot, the first time (spec 006, part D)
+    G.huntPts = [];   // where each question mark is drawn this frame (its box's center, bob and all), for its tap box
     SS.huntMarks(G).forEach(function (hm, i) {
       if (hm.f !== G.floor) return;
       var hp = hm.agent ? SS.vp(hm.agent.x, hm.agent.y, hm.f * FH + (hm.agent.z || 0) + 26) : selTop(hm.piece), hs = toScreen(hp[0], hp[1]), bob = Math.round(Math.sin(now / 200 + i * 1.7) * 2);
       var mx = Math.round(hs[0]), my = Math.round(hs[1] - 6 + bob);
+      G.huntPts.push({ key: hm.key, x: mx + .5, y: my - 6, pick: hm.agent ? { agent: hm.agent } : { piece: hm.piece } });
       SS.R(mx - 5, my - 11, 11, 10, '#3b2430'); SS.R(mx - 4, my - 10, 9, 8, SS.P.rose); SS.txt('?', mx + 1, my - 9, '#fff', 6, 'center');
       SS.R(mx - 1, my - 2, 3, 2, SS.P.rose); SS.R(mx, my, 1, 2, SS.P.rose);
     });

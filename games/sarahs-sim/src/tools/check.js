@@ -5977,6 +5977,54 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('the New Year\'s catalog card waits for the fireworks, then comes (Keegan, Dec 12)', bad.concat(errors)); await ctx.close();
   }
 
+  // ---------- 6bp. the charger hunt's question marks are easy to tap (Keegan, Dec 13) ----------
+  // A tap on a question mark (or just beside it, within a 44 x 44 point box that follows its bob) counts as looking there; a tap
+  // between two marks goes to the nearer one; a tap near a mark never stops the hunt. At 1x, 2x and 3x zoom on a 375 x 667 screen
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const bad = [];
+    await page.evaluate(() => { const G = SSG; G.confirm = null; SS.setClock(14, 0); G.openMode('life'); SS.stopSarahIdle(G); SS.stopActions(G); G.setFloor(0); G.knock = null; G.menu = null; G.pop = null; });
+    const frame = () => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const cvB = await page.locator('#cv').boundingBox(), half = 22 * 240 / cvB.width;   // 44 points across, in game px
+    let tried = 0;
+    for (const zoom of [1, 2, 3]) {
+      const keys = await page.evaluate(z => { const G = SSG; G.zoomTo = null; G.cam.zoom = z; G.bubble = null; SS.startHunt(G); G.hunt.spot = 'nowhere'; G.toastT = null; return SS.huntMarks(G).filter(m => m.f === 0).map(m => m.key); }, zoom);
+      if (!keys.length) { bad.push(zoom + 'x: no question marks on the ground floor'); continue; }
+      for (const key of keys) {
+        for (const [ox, oy] of [[0, 0], [10, 0], [-10, 0], [0, 10], [0, -10]]) {
+          const at = await page.evaluate(([key, z]) => {
+            const G = SSG; if (!G.hunt) { SS.startHunt(G); G.hunt.spot = 'nowhere'; } G.hunt.gone = []; const m = SS.huntMarks(G).find(q => q.key === key); if (!m) return false; G.bubble = null; G.toastT = null; G.toastQ && (G.toastQ.length = 0); G.cam.zoom = z; G.zoomTo = null;
+            const t = m.agent ? [m.agent.x, m.agent.y] : [m.piece.x + .5, m.piece.y + .5]; G.centerOn(0, t[0], t[1]);
+            if (m.agent) { m.agent.path = []; m.agent.wait = 99; }
+            return true;
+          }, [key, zoom]);
+          if (!at) continue;
+          await frame();
+          const want = await page.evaluate(([key, ox, oy, half]) => {
+            const G = SSG, me = (G.huntPts || []).find(q => q.key === key); if (!me) return { skip: 'not drawn' };
+            const x = me.x + ox, y = me.y + oy;
+            if (x < 6 || x > 234 || y < 30 || y > G.viewBottom - 20) return { skip: 'off the play area' };
+            { const u = SS.uiHit({ x, y }); if (u && !u.spot && x >= u.x && x < u.x + u.w && y >= u.y && y < u.y + u.h) return { skip: 'under a button' }; }
+            let best = null, bd = 1e9; G.huntPts.forEach(q => { if (Math.abs(q.x - x) > half || Math.abs(q.y - y) > half) return; const d = Math.hypot(q.x - x, q.y - y); if (d < bd) { bd = d; best = q.key; } });
+            return { x, y, key: best };
+          }, [key, ox, oy, half]);
+          if (want.skip) continue;
+          tried++;
+          await tapAt(page, want.x, want.y);
+          const r = await page.evaluate(() => ({ hunt: !!SSG.hunt, gone: SSG.hunt ? SSG.hunt.gone.slice() : [] }));
+          if (!r.hunt) { bad.push(`${zoom}x: a tap ${ox || oy ? '10 px off' : 'on'} the ${key} mark stopped the hunt`); await page.evaluate(() => { SS.startHunt(SSG); SSG.hunt.spot = 'nowhere'; }); }
+          else if (r.gone.length !== 1 || r.gone[0] !== want.key) bad.push(`${zoom}x: a tap ${ox || oy ? `${ox},${oy} px off` : 'on'} the ${key} mark looked at ${r.gone.join(', ') || 'nothing'}, not ${want.key}`);
+        }
+      }
+    }
+    if (tried < 15) bad.push('only ' + tried + ' mark taps could be tried');
+    // a real guess on the right spot's mark finds the charger
+    const found = await page.evaluate(async () => { const G = SSG; G.cam.zoom = 1; G.hunt = null; SS.startHunt(G); const m = SS.huntMarks(G).find(q => q.key === G.hunt.spot); if (!m || m.f !== 0) return 'skip'; const t = m.agent ? [m.agent.x, m.agent.y] : [m.piece.x + .5, m.piece.y + .5]; G.centerOn(0, t[0], t[1]); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); const q = G.huntPts.find(p => p.key === G.hunt.spot); return q ? [q.x, q.y] : 'skip'; });
+    if (found !== 'skip') { await tapAt(page, found[0], found[1]); if (!(await page.evaluate(() => !SSG.hunt && SSG.charging))) bad.push('a tap on the right spot\'s mark does not find the charger'); }
+    report(`the charger hunt's question marks take a tap within 44 points, at 1x, 2x and 3x (${tried} taps; Keegan, Dec 13)`, bad.concat(errors)); await ctx.close();
+    await ctx.close();
+  }
+
   // ---------- 6bs. room likes count the right pieces (Keegan, Dec 13) ----------
   // "soft things" needs two soft pieces and now says so: "2 soft things", and "soft things 1/2" with one. A short per-piece
   // list fixes pieces that counted for the wrong like (a vase of flowers is a plant, a mirror isn't art, a stool isn't soft)

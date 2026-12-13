@@ -2,8 +2,8 @@
 
 Date: 2026-12-13
 From: Designer
-Status: open
-PRs: (this file's PR)
+Status: done
+PRs: see the changelog, Dec 13
 
 Keegan, Dec 13: "On the charge your phone game, it is very difficult to click the question marks." This is a bug fix with no rule change and 0 gens. Reproduce it first.
 

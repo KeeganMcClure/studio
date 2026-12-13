@@ -2,6 +2,22 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 13, 2026: The charger hunt's question marks are easy to tap (Designer mailbox, 2026-12-13-sarahs-sim-charger-marks-tap.md)
+
+Keegan: "it is very difficult to click the question marks." A bug fix, no rule change, no PixelLab gens.
+- **Why it happened:** the question marks were only drawn. A tap only counted if it landed on the sofa, bed or cat itself. A tap on the mark (which floats above the piece) landed on empty floor or wall, so it read as "tap the floor to stop" and ended the hunt.
+- **The fix** (`game.js`):
+  - Each mark now has a tap box 44 × 44 points (the iPhone minimum), centered on the mark and moving with its bob. On a 375 × 667 phone that's about 29 × 29 game pixels.
+  - A tap in a box counts as looking there. Between two marks, the nearer one wins. A tap that near a mark never stops the hunt.
+  - Only a real button right under the finger beats a mark. A chore's sparkle, or a button's padded edge, doesn't (`chores.js` marks the sparkle's tap box as a spot in the room).
+  - Tapping the sofa, bed or cat itself still counts, as before. A tap away from every mark still stops looking.
+- **Failing proof, then passing proof:** new check `6bp` starts a hunt on a 375 × 667 screen and, at 1x, 2x and 3x zoom, taps each mark's drawn center and 10 px left, right, above and below it.
+  - Before: `FAIL the charger hunt's question marks take a tap within 44 points, at 1x, 2x and 3x` (`1x: a tap on the p2 mark stopped the hunt`, and the same for every mark at every zoom).
+  - After: `ok   the charger hunt's question marks take a tap within 44 points, at 1x, 2x and 3x (85 taps; Keegan, Dec 13)`, in both art modes. A tap on the right spot's mark finds the charger.
+  - These blocks passed again in both art modes: Sarah's playtest (6b, the hunt's taps), spec 006 (6), no handheld (6au), the post-switch sweep (6ax, near taps), gentler (6bg, the charger lines).
+- **On the phone (375 × 667):** six marks on the ground floor. A tap about 14 points right of and below each one looked there each time, and the hunt kept going.
+- **Seen, not changed:** the marks over tall pieces (the fridge, the bookshelf) float quite high above them. That's how they were drawn before; the tap box follows the drawing.
+- **Left:** nothing. No To do or Bugs line covers this.
 ## Dec 13, 2026: Bigger gig spaces and the comfy rule (Designer mailbox, 2026-12-13-sarahs-sim-gig-room-to-breathe.md)
 
 From spec 006 part F (Room to breathe, The comfy rule, Judging it).
