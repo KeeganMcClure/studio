@@ -73,10 +73,10 @@
       story: [
         { lines: ['Well hello, dear! I\'m Dot, from two doors up.', 'I\'ve been watching your home come together.', 'Lovely work. I was a florist for forty years,', 'so I notice these things.'],
           ask: ['Would you put together an arrangement', 'for my table? Something cheerful.'],
-          gig: { kind: 'room', ask: 'A cheerful arrangement for her table', where: 'The corner of her front room', w: 4, d: 3, floor: 'planks', paper: 'rose', likes: ['plants', 'table', 'warm'] } },
+          gig: { kind: 'room', ask: 'A cheerful arrangement for her table', where: 'The corner of her front room', w: 6, d: 6, floor: 'planks', paper: 'rose', likes: ['plants', 'table', 'warm'] } },
         { lines: ['Your plants look happy, dear. A little secret:', 'talk to them in the morning. And the cats,', 'I may have slipped them a treat on the step.'],
           ask: ['My window box is a sorry sight. Would you', 'make it bloom for me?'],
-          gig: { kind: 'room', ask: 'A window box full of color', where: 'Under her front window', w: 4, d: 2, floor: 'planks', paper: 'sage', likes: ['plants', 'warm', 'lights'] },
+          gig: { kind: 'room', ask: 'A window box full of color', where: 'Under her front window', w: 6, d: 6, floor: 'planks', paper: 'sage', likes: ['plants', 'warm', 'lights'] },
           unlock: ['potting-bench'] },
         { lines: ['Guess who\'s coming to stay! My granddaughter,', 'on the train next week. She\'s twenty-two and', 'thinks her nana has no style.'],
           ask: ['Would you help me pick something for her to', 'wear for the trip? Warm, comfy, and bright.'],

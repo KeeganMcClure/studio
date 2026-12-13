@@ -6019,6 +6019,67 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('room likes (Keegan, Dec 13): "2 soft things" with 1/2 at one piece, a vase of flowers is a plant, a mirror is not art, the list\'s ids are real', bad.concat(errors)); await ctx.close();
   }
 
+  // ---------- 6bt. room to breathe: 6 x 6 gig spaces and the comfy rule (Keegan, Dec 13) ----------
+  // spec 006 part F: a 4 x 4 or 5 x 5 room gig (or a story's smaller one, the private rows too) opens at 6 x 6, bigger ones stay;
+  // a design with no walk from the open edge to every seat, bed and table and across loses one heart, never below 1, with a
+  // crowded line; the banner's "room to walk" tick follows it live; a saved design in progress keeps its old size
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const bad = await page.evaluate(() => {
+      const G = SSG, out = [], cp = o => JSON.parse(JSON.stringify(o));
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.save.coins = 500;
+      const size = () => [SS.HOMES.gig.w, SS.HOMES.gig.d].join(' x ');
+      // sizes
+      SS.GIGS.forEach((g, i) => { if (g.w < 6 || g.d < 6) out.push('ordinary gig ' + i + ' is ' + g.w + ' x ' + g.d); });
+      SS.GENERAL_GIGS.forEach((g, i) => { if (g.w < 6 || g.d < 6) out.push('general brief ' + i + ' is ' + g.w + ' x ' + g.d); });
+      Object.keys(SS.VISITORS).forEach(k => (SS.VISITORS[k].story || []).forEach((st, i) => { const g = st.gig; if (g && g.kind !== 'outfit' && g.w !== undefined && Math.max(g.w, g.d) <= 5) out.push(k + ' story gig ' + (i + 1) + ' is still ' + g.w + ' x ' + g.d); }));
+      SS.startGig(G, { who: 'dot', ask: 'A small private row', where: 'x', w: 4, d: 3, floor: 'planks', paper: 'cream', likes: ['plants', 'warm', 'books'] });
+      if (size() !== '6 x 6') out.push('a 4 x 3 row (like a private one) opens at ' + size());
+      SS.leaveGig(G);
+      SS.startGig(G, { who: 'dot', ask: 'A 5 x 5 row', where: 'x', w: 5, d: 5, floor: 'planks', paper: 'cream', likes: ['plants', 'warm', 'books'] });
+      if (size() !== '6 x 6') out.push('a 5 x 5 row opens at ' + size());
+      SS.leaveGig(G);
+      const big = cp(SS.VISITORS.dot.story[3].gig); big.who = 'dot';
+      SS.startGig(G, big); if (size() !== big.w + ' x ' + big.d) out.push('Dot\'s ' + big.w + ' x ' + big.d + ' home opens at ' + size()); SS.leaveGig(G);
+      // an old save's work in progress: a saved design reopened keeps its old size
+      SS.startGig(G, { who: 'dot', ask: 'Old work', where: 'x', w: 4, d: 4, floor: 'planks', paper: 'cream', likes: ['plants'], free: true, keep: [{ id: 'monstera', f: 0, x: 3, y: 3, r: 0, sw: 0 }] });
+      if (size() !== '4 x 4') out.push('a saved design in a 4 x 4 space reopens at ' + size());
+      SS.leaveGig(G);
+      // the comfy rule
+      const play = (k, put) => { G.menu = { kind: 'gig', offers: [k], cur: 0 }; SS.acceptGig(G, k); const W = G.W; put(W); const walk = SS.gigRoomToWalk(G); SS.handIn(G); const r = { walk, hearts: G.menu.hearts, pay: G.menu.pay, crowded: G.menu.crowded }; G.menu = null; SS.leaveGig(G); return r; };
+      const add = (W, id, x, y, r) => { const p = { id, f: 0, x: W.ax + x, y: W.ay + y, r: r || 0, sw: 0 }; if (W.check(p).ok) { W.add(p); return true; } return false; };
+      const red = W => W.pieces.forEach(p => { const d = SS.DEF[p.id], part = d.parts[0] && d.parts[0][0]; if (part) p.colors = { [part]: '#e46f6a' }; });
+      const k0 = SS.GIGS.findIndex(g => g.likes.join() === 'plants,warm,books');
+      // open: a plant, a bookshelf and an armchair against the back walls, all warm: 3 hearts, the tick on
+      const open = play(k0, W => { add(W, 'monstera', 0, 0); add(W, 'bookshelf', 2, 0); add(W, 'club-armchair', 0, 2); red(W); });
+      if (!open.walk || open.crowded || open.hearts !== 3) out.push('an open room: room to walk ' + open.walk + ', hearts ' + open.hearts + ' (want the tick on and 3)');
+      // packed: the same, then every free tile filled with plants: one heart less
+      const packed = play(k0, W => { add(W, 'monstera', 0, 0); add(W, 'bookshelf', 2, 0); add(W, 'club-armchair', 0, 2); for (let x = 0; x < 6; x++) for (let y = 0; y < 6; y++) add(W, 'monstera', x, y); red(W); });
+      if (packed.walk || !packed.crowded || packed.hearts !== 2 || packed.pay !== 150) out.push('a packed room: room to walk ' + packed.walk + ', hearts ' + packed.hearts + ', pay ' + packed.pay + ' (want the tick off, 2 hearts and 150)');
+      // a walled-in armchair in an otherwise open room is crowded too
+      const walled = play(k0, W => { add(W, 'club-armchair', 0, 0); add(W, 'monstera', 1, 0); add(W, 'monstera', 0, 1); add(W, 'bookshelf', 2, 2); red(W); });
+      if (walled.walk || walled.hearts !== 2) out.push('an armchair walled in by plants: room to walk ' + walled.walk + ', hearts ' + walled.hearts + ' (want off and 2)');
+      // packed with only one like matched: never below 1
+      const one = play(k0, W => { for (let x = 0; x < 6; x++) for (let y = 0; y < 6; y++) add(W, 'monstera', x, y); W.pieces.forEach(p => { const d = SS.DEF[p.id]; p.colors = {}; d.parts.forEach(q => { p.colors[q[0]] = '#888888'; }); }); if (SS.gigMatches(G).filter(Boolean).length !== 1) out.push('the plants-only room does not match exactly one like'); });
+      if (one.walk || one.hearts !== 1 || one.pay !== 100) out.push('a room full of plants: hearts ' + one.hearts + ', pay ' + one.pay + ' (want 1 and 100)');
+      // an empty room has room to walk
+      const empty = play(k0, () => {});
+      if (!empty.walk || empty.crowded) out.push('an empty room has no room to walk');
+      // the tick follows her as she places pieces, and the crowded line is on the verdict
+      G.menu = { kind: 'gig', offers: [k0], cur: 0 }; SS.acceptGig(G, k0); const W = G.W;
+      const t0 = SS.gigRoomToWalk(G); for (let x = 0; x < 6; x++) for (let y = 0; y < 6; y++) add(W, 'monstera', x, y); const t1 = SS.gigRoomToWalk(G);
+      W.remove(W.pieces[W.pieces.length - 1]); W.remove(W.pieces.find(p => p.x === W.ax + 5 && p.y === W.ay + 4)); W.remove(W.pieces.find(p => p.x === W.ax + 4 && p.y === W.ay + 5));
+      if (!(t0 && !t1)) out.push('the room-to-walk tick does not turn off as the room fills (' + t0 + ', ' + t1 + ')');
+      for (let x = 0; x < 6; x++) for (let y = 0; y < 6; y++) { const p = W.pieces.find(q => q.x === W.ax + x && q.y === W.ay + y); if (p && (x === 3 || y === 3 || x === 5 || y === 5)) W.remove(p); }
+      if (!SS.gigRoomToWalk(G)) out.push('the tick does not come back on once paths are cleared');
+      for (let x = 0; x < 6; x++) for (let y = 0; y < 6; y++) add(W, 'monstera', x, y);
+      SS.handIn(G); if (!G.menu.crowded || !/crowded/.test(SS.GIG_CROWDED)) out.push('the verdict has no crowded line');
+      G.menu = null; SS.leaveGig(G);
+      return out;
+    });
+    report('room to breathe (Keegan, Dec 13): gig rooms open at 6 x 6 (bigger stay, old work keeps its size), the comfy rule takes one heart (never below 1), the room-to-walk tick', bad.concat(errors)); await ctx.close();
+  }
+
   // ---------- 7. test saves ----------
   {
     const dir = path.join(__dirname, '..', 'test-saves'), bad = [];

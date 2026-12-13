@@ -2,6 +2,28 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 13, 2026: Bigger gig spaces and the comfy rule (Designer mailbox, 2026-12-13-sarahs-sim-gig-room-to-breathe.md)
+
+From spec 006 part F (Room to breathe, The comfy rule, Judging it).
+- **6 × 6 spaces:** every room gig with both sides 5 or less now opens at 6 × 6. That's the 8 ordinary desk gigs, the 18 general briefs friends ask for, and the smaller story gigs (Dot's, Marco and Jules's, Priya's and Theo's, and the placeholder rows in `private.example.js`). The rows themselves were changed to 6 × 6 too.
+  - The real private rows aren't in the repo, so nobody has to edit them: the same rule runs when a gig opens (`SS.gigSize` in `gig.js`). A 4 × 3 row opens at 6 × 6.
+  - Bigger spaces stay as they are: visit 4's room across town (7 × 6), and each neighbor's home redo (6 × 5, 6 × 6, 7 × 6). Outfit gigs and challenges don't change.
+- **The comfy rule at Hand in:** from where the space opens, the game's own walking path-finder (the one Sarah walks with) has to reach a free tile beside every seat, bed and table, and get across the room.
+  - A gig room has no door, so "where it opens" is its two open front edges (the sides away from the two walls). "Across" means reaching the back half of the room, near the walls (Claude default).
+  - If it can't, the design gets one heart less, never below 1, and the pay follows the hearts. The visitor adds the line "It feels a bit crowded, though." (placeholder wording; in their own voice later).
+- **"room to walk" tick:** the gig banner shows a small "room to walk" chip at the top right. It's ticked and green while there's room, and grey once a piece blocks the way, so the lost heart is never a surprise.
+- **Old saves:** a room gig in progress was never kept in a save (closing the game ends it), so there is nothing old to resize. The only saved designs that reopen in a gig space are a neighbor's finished home and challenge work. The rule leaves a reopened saved design at the size it was made in, and challenges keep their own sizes.
+- **Checked:** new check `6bt`:
+  - sizes: every ordinary gig, general brief and smaller story gig is 6 × 6, a 4 × 3 or 5 × 5 row opens at 6 × 6, Dot's 7 × 6 home stays 7 × 6, and a saved 4 × 4 design reopens at 4 × 4;
+  - an open room (plant, bookshelf, armchair, all warm) keeps its 3 hearts; the same room packed with plants gets 2 and 150 coins; an armchair walled in by plants in an otherwise open room loses a heart; a room full of plants with one like matched stays at 1 heart and 100 coins; an empty room has room to walk;
+  - the tick turns off as the room fills and back on once a path is cleared, and the verdict has the crowded line.
+  - A test run with the rule switched off failed 5 of these, so the check catches it.
+  - `ok   room to breathe (Keegan, Dec 13): gig rooms open at 6 x 6 (bigger stay, old work keeps its size), the comfy rule takes one heart (never below 1), the room-to-walk tick`, in both art modes.
+  - Also passed again in both modes: coins, the shop and gigs (6g), visitors and Dot's story (6l), the other neighbors' stories (6x), real people and groups (6aa, 6aa2), challenges (6ab), the first 20 minutes with the repeat-briefs check (6u3, 6u4), friends' stories one at a time (6bm) and the room likes (6bs).
+  - Screenshots (375 × 667 at 2×) are in the session scratchpad: a 6 × 6 gig with the tick on, the same room packed with the tick off, the crowded verdict, and the 1/2 soft chip.
+- **Deviation to check:** Dot's story gig "A window box full of color" (4 × 2, under her front window) also opens at 6 × 6, because the rule says every smaller room gig grows. If a window box should stay small, that's a rules call for Keegan.
+- **Left:** nothing else. No To do line covers this job.
+
 ## Dec 13, 2026: Room likes count the right pieces (Designer mailbox, 2026-12-13-sarahs-sim-room-likes.md)
 
 - **"2 soft things":** the soft like still needs two soft pieces, and now it says so. Its label is "2 soft things" on the gig card, the banner, the hand-in hint ("Hint: she likes 2 soft things.") and a challenge's "I was hoping for ..." line.

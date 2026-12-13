@@ -5,6 +5,10 @@
 //   and goes back when she hands it in, so her own coins and her own home are never touched. A banner shows the ask, the tags
 //   ticking off as the design matches them, and Hand in.
 //   Judging: 1 to 3 hearts, one per tag matched (at least one, there's no wrong answer); 100, 150 or 200 coins; +1 friendship.
+//   Room to breathe (spec 006 part F; Keegan, Dec 13: "comfy, not a storage simulator"): a room gig's space is 6 x 6. A smaller
+//   row (4 x 4, 5 x 5, a story's 4 x 3) opens at 6 x 6, the private rows too, by the rule in SS.gigSize; bigger spaces stay.
+//   The comfy rule: from the open edge, the game's path-finder must reach a free tile beside every seat, bed and table and
+//   cross the room. If not, one heart less (never below 1) and a crowded line. The banner's "room to walk" tick shows it live.
 //   Try again goes back into the room to change it; Done pays, and she's home.
 //   Outfit gigs come with Style (spec 002); a visitor at the door bringing a gig comes with Visitors (spec 008).
 (function () {
@@ -19,14 +23,14 @@
   WHO.challenge = { name: 'CHALLENGE', she: 'THEY', rel: 'A client' };   // challenges (challenges.js)   // real people and people she made (people.js)   // their story's gigs use the visitor key (spec 008, part B)
   // ordinary room gigs (a Claude default pool): who, the ask, where, the room's size, floor and paper, and three likes
   var POOL = [
-    { who: 'dot', ask: 'A reading corner that feels like fall', where: 'Her sunroom, by the big windows', w: 5, d: 5, floor: 'planks', paper: 'honey', likes: ['plants', 'warm', 'books'] },
-    { who: 'dot', ask: 'A sitting spot for her afternoon tea', where: 'The corner of her front room', w: 4, d: 5, floor: 'planks', paper: 'rose', likes: ['seating', 'table', 'plants'] },
-    { who: 'mj', ask: 'A cozy corner to sit in, finally', where: 'Behind the wall of boxes', w: 5, d: 4, floor: 'planks', paper: 'cream', likes: ['seating', 'rug', 'lights'] },
-    { who: 'mj', ask: 'Somewhere soft to put their feet up', where: 'Their half-unpacked den', w: 5, d: 5, floor: 'planks', paper: 'sage', likes: ['soft', 'rug', 'cool'] },
-    { who: 'theo', ask: 'A spot by the window to paint in', where: 'His tiny studio', w: 4, d: 4, floor: 'planks', paper: 'cream', likes: ['art', 'lights', 'plants'] },
-    { who: 'theo', ask: 'A wall of art he\'s proud of', where: 'The studio\'s back room', w: 5, d: 4, floor: 'planks', paper: 'lilac', likes: ['art', 'seating', 'warm'] },
-    { who: 'priya', ask: 'A calm corner for after night shifts', where: 'Her bedroom window', w: 5, d: 5, floor: 'planks', paper: 'sage', likes: ['cool', 'soft', 'lights'] },
-    { who: 'priya', ask: 'A dog-proof place to curl up', where: 'Her living room, Biscuit\'s favorite', w: 5, d: 5, floor: 'planks', paper: 'honey', likes: ['rug', 'seating', 'books'] }
+    { who: 'dot', ask: 'A reading corner that feels like fall', where: 'Her sunroom, by the big windows', w: 6, d: 6, floor: 'planks', paper: 'honey', likes: ['plants', 'warm', 'books'] },
+    { who: 'dot', ask: 'A sitting spot for her afternoon tea', where: 'The corner of her front room', w: 6, d: 6, floor: 'planks', paper: 'rose', likes: ['seating', 'table', 'plants'] },
+    { who: 'mj', ask: 'A cozy corner to sit in, finally', where: 'Behind the wall of boxes', w: 6, d: 6, floor: 'planks', paper: 'cream', likes: ['seating', 'rug', 'lights'] },
+    { who: 'mj', ask: 'Somewhere soft to put their feet up', where: 'Their half-unpacked den', w: 6, d: 6, floor: 'planks', paper: 'sage', likes: ['soft', 'rug', 'cool'] },
+    { who: 'theo', ask: 'A spot by the window to paint in', where: 'His tiny studio', w: 6, d: 6, floor: 'planks', paper: 'cream', likes: ['art', 'lights', 'plants'] },
+    { who: 'theo', ask: 'A wall of art he\'s proud of', where: 'The studio\'s back room', w: 6, d: 6, floor: 'planks', paper: 'lilac', likes: ['art', 'seating', 'warm'] },
+    { who: 'priya', ask: 'A calm corner for after night shifts', where: 'Her bedroom window', w: 6, d: 6, floor: 'planks', paper: 'sage', likes: ['cool', 'soft', 'lights'] },
+    { who: 'priya', ask: 'A dog-proof place to curl up', where: 'Her living room, Biscuit\'s favorite', w: 6, d: 6, floor: 'planks', paper: 'honey', likes: ['rug', 'seating', 'books'] }
   ];
   SS.GIGS = POOL;
   // the likes, and how a design matches each one
@@ -89,7 +93,11 @@
     SS.startGig(G, POOL[k], k);
   };
   // any room gig: an ordinary one, or a visitor's story gig (spec 008, part B), with its own pay and size
+  // the space's size (Room to breathe, spec 006 part F): anything with both sides 5 or less opens at 6 x 6; bigger spaces,
+  // challenges (their own rows), and a saved design reopened in its space (an old save's work in progress) keep their size
+  SS.gigSize = function (o) { if (o.challenge || o.keep || o.w > 5 || o.d > 5) return { w: o.w, d: o.d }; return { w: 6, d: 6 }; };
   SS.startGig = function (G, o, k) {
+    var sz = SS.gigSize(o); if (sz.w !== o.w || sz.d !== o.d) { o = Object.assign({}, o); o.w = sz.w; o.d = sz.d; }   // a copy: the row itself stays as written
     var lot = Math.max(o.w, o.d) + 4;
     // the gig's space: one small empty room of theirs, with windows, on its own little lot
     var home = { id: 'gig', name: WHO[o.who].name, lot: lot, lotName: '', at: [2, 2], w: o.w, d: o.d,
@@ -104,18 +112,40 @@
     SS.view.k = 0; G.undo = []; G.walls = 'cut'; G.tray.open = true; G.tray.tab = 'seating'; G.tray.page = 0;
     SS.view.L = G.W.lot; G.centerCam(true); G.changed(false);
   };
+  // ---------- the comfy rule (spec 006 part F): room to walk ----------
+  // From where the space opens (a gig room has no door: its two open front edges, the far x and far y sides), the game's own
+  // walking path-finder (W.path) must reach a free tile beside every seat, bed and table, and reach the back half of the
+  // room ("across the space"). Kept until a piece moves, so the banner can ask every frame
+  var walkMemo = { key: null, ok: true };
+  SS.gigRoomToWalk = function (G) {
+    var W = G.W, f = 0, o = G.gig.offer, key = (G.gig.start || 0) + '|' + W.pieces.map(function (p) { return p.id + ':' + p.x + ',' + p.y + ',' + (p.r || 0) + (p.wall ? 'w' + p.wall.join() : '') + (p.host ? 'h' : ''); }).join('|');
+    if (walkMemo.key === key) return walkMemo.ok;
+    var w = o.w, d = o.d, x0 = W.ax, y0 = W.ay, starts = [], goals = [];
+    for (var x = x0; x < x0 + w; x++) for (var y = y0; y < y0 + d; y++) if ((x === x0 + w - 1 || y === y0 + d - 1) && W.walkable(f, x, y)) starts.push({ f: f, x: x, y: y });
+    W.pieces.forEach(function (p) {
+      var dd = SS.DEF[p.id]; if (!dd || p.wall || p.host) return;
+      if (dd.use === 'sofa' || dd.use === 'chair' || dd.use === 'bed' || dd.tab === 'tables') { var t = {}; W.useTiles(p).forEach(function (q) { t[q[0] + ',' + q[1]] = 1; }); goals.push(t); }
+    });
+    // across: any tile in the back half (nearer the two walls than the open edges)
+    goals.push({ back: true });
+    var reach = function (s, g) { return !!W.path(s, function (ff, xx, yy) { return g.back ? (xx - x0) / Math.max(1, w - 1) + (yy - y0) / Math.max(1, d - 1) < 1 : !!g[xx + ',' + yy]; }); };
+    var ok = starts.some(function (s) { return goals.every(function (g) { return reach(s, g); }); });
+    walkMemo = { key: key, ok: ok };
+    return ok;
+  };
   function leave(G) {
     var h = G.gig.home; G.W = h.W; G.agents = h.agents; G.floor = h.floor; SS.view.k = h.view; SS.view.L = G.W.lot; G.undo = h.undo; G.walls = h.walls; G.tray.open = h.tray;
     G.cam.x = h.cam.x; G.cam.y = h.cam.y; G.cam.zoom = h.cam.zoom; G.gig = null; G.sel = null; G.hold = null; G.paint = null; G.changed(true);
   }
   SS.handIn = function (G) {
     if (G.gig && G.gig.offer.challenge) { if (!G.hold) SS.challengeHandIn(G); return; }   // a challenge's result card (challenges.js)
-    var m = SS.gigMatches(G), n = m.filter(Boolean).length, hearts = Math.max(1, n), o = G.gig.offer;
     if (G.hold) return;
+    var m = SS.gigMatches(G), n = m.filter(Boolean).length, o = G.gig.offer;
+    var crowded = !G.gig.outfit && !SS.gigRoomToWalk(G), hearts = Math.max(1, n - (crowded ? 1 : 0));   // the comfy rule: one heart less, never below 1
     var pic = { home: 'gig', f: 0, x: G.W.ax + o.w / 2, y: G.W.ay + o.d / 2, k: SS.view.k, pieces: JSON.parse(JSON.stringify(G.W.pieces)), agents: [], span: 22 * Math.max(o.w, o.d) + 30 };
     var missed = o.likes.filter(function (k, i) { return !m[i]; });
     var pay = o.free ? 0 : o.story !== undefined ? (G.mode === 'life' ? (o.pay || 250) : 0) : [100, 150, 200][hearts - 1];   // story gigs pay 250 (a home 600); Sandbox's story pays none
-    G.menu = { kind: 'gigdone', hearts: hearts, pay: pay, missed: missed, pic: pic, img: null };
+    G.menu = { kind: 'gigdone', hearts: hearts, pay: pay, missed: missed, pic: pic, img: null, crowded: crowded };
   };
   SS.gigDone = function (G) {
     var r = G.menu, o = G.gig.offer, S = G.save; G.menu = null;
@@ -180,6 +210,9 @@
     hit(G, x, y, w, h, function () {});   // taps on the banner stay off the room; set first, so Hand in sits on top of it (fix, Dec 8)
     portrait(G, o.who, x + 4, y + 4, 26, 26);
     txt('FOR ' + WHO[o.who].name, x + 34, y + 5, P.soft, 4);
+    // the comfy rule's "room to walk" tick (spec 006 part F), top right, on and off as she places pieces
+    var walk = SS.gigRoomToWalk(G), ww = 62; R(x + w - ww - 4, y + 2, ww, 9, walk ? '#e8f3dd' : P.cell); if (walk) SS.check(x + w - ww - 3, y + 3, '#437a47');
+    SS.vtFit('room to walk', x + w - ww + 6, y + 1, walk ? '#437a47' : P.soft, 10, ww - 11);
     SS.vtFit(o.ask.length > 34 ? o.ask.slice(0, 33) + '…' : o.ask, x + 34, y + 10, P.ink, 11, w - 38);   // inside the banner in Bigger text (sweep F 90)
     var chips = o.likes.map(function (k) { return SS.likeChip(k, G.W.pieces); }), tx = x + 34, lw = SS.chipWidths(chips, 10, 12, 3, w - 38); o.likes.forEach(function (k, i) { var tw = lw[i]; R(tx, y + 24, tw, 10, m[i] ? '#e8f3dd' : P.cell); if (m[i]) SS.check(tx + 1, y + 25, '#437a47'); SS.vtFit(chips[i], tx + 9, y + 23, m[i] ? '#437a47' : P.soft, 10, tw - 10); tx += tw + 3; });
     var n = m.filter(Boolean).length; SS.vtFit(n + ' of 3 likes matched', x + 34, y + 36, '#437a47', 11, w - 34 - 60);
@@ -192,6 +225,8 @@
     2: ['"Oh, it\'s lovely! It\'s nearly just', 'what I pictured."'],
     3: ['"It\'s perfect. I could live in this', 'corner forever. Thank you!"']
   };
+  var CROWDED = '"It feels a bit crowded, though."';
+  SS.GIG_CROWDED = CROWDED;
   SS.drawGigDone = function (G, W, H) {
     var c = G.c, r = G.menu, o = G.gig.offer, wh = WHO[o.who];
     R(0, 0, W, H, 'rgba(34,18,28,.62)'); hit(G, 0, 0, W, H, function () {});
@@ -204,6 +239,7 @@
     for (var i = 0; i < 3; i++) bigHeart(c, x + w / 2 - 40 + i * 30, y + 102, i < r.hearts);
     portrait(G, o.who, x + 8, y + 128, 34, 34);
     SAYS[r.hearts].forEach(function (l, i) { SS.vtFit(l, x + 48, y + 128 + i * 12, P.ink, 12, w - 54); });
+    if (r.crowded) SS.vtFit(CROWDED, x + 48, y + 152, P.soft, 12, w - 54);   // the comfy rule (placeholder wording; in their voice later)
     R(x + 8, y + 170, w - 16, 1, P.trayEdge);
     var bw = (w - 24) / 2;
     R(x + 8, y + 178, bw, 18, '#fbeedd'); R(x + 12, y + 183, 7, 7, '#e7bb4f'); R(x + 13, y + 184, 5, 5, '#ffd56b'); txt('+' + r.pay, x + 24, y + 183, P.ink, 7);
