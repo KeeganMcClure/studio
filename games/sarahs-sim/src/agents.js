@@ -7,6 +7,7 @@
 (function () {
   var FH = SS.FH;
   function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+  var SETTLE_MS = 250;   // the soft settle's dip: one beat of the game's four a second (Job 6)
   function rand(a, b) { return a + Math.random() * (b - a); }
 
   function Agent(who, kind, f, x, y) {
@@ -19,7 +20,13 @@
       if (a.hop && performance.now() < a.hop) p = [p[0], p[1] - 2];   // a little hop (together.js)
       if (a.sway) p = [p[0] + Math.floor(performance.now() / 500) % 2, p[1]];   // a 1 px sway side to side
       var walking = a.path.length > 0, beat = Math.floor(a.walked * 4) % 4;
-      if (a.pose !== a.poseWas) { a.poseWas = a.pose; a.poseAt = performance.now(); }   // when this pose began: a flop plays once from it
+      if (a.pose !== a.poseWas) {   // when this pose began: a flop plays once from it
+        // sitting down, lying down or getting up: a soft settle, one beat dipped 1 px, then the pose (free animation fixes, Job 6)
+        if (a.kind === 'person' && a.poseWas && (/^(sit|lie)$/.test(a.pose) || /^(sit|lie)$/.test(a.poseWas))) a.settleAt = performance.now();
+        a.poseWas = a.pose; a.poseAt = performance.now();
+      }
+      var settle = a.settleAt && performance.now() - a.settleAt < SETTLE_MS ? 1 : 0;   // nothing waits on it: taps work as now
+      if (settle) { c.save(); c.translate(0, 1); }
       var pose = walking ? (beat === 0 ? 'walk1' : beat === 2 ? 'walk2' : (a.kind === 'cat' ? 'walk2' : 'stand')) : a.pose;
       // facings are kept in the home's own directions; the view turns them (view.js). Standing still, people face the front
       var fc = SS.vface(a.flip, walking && a.back);
@@ -46,6 +53,7 @@
       else if (a.petFx && !walking && SS.catPose) { var pf = { flip: SS.vface(a.flip, a.back).flip, happy: a.petFx.happy, lean: a.petFx.lean, lick: a.petFx.lick, hat: SS.G && (SS.G.xmasDay || SS.G.partyHat), bow: a.who === 'ralph' && SS.G && SS.G.save && !!SS.G.save.ralphBow };   // petted: eyes shut, leaning in (action-poses-v1)
         if (!(SS.artCatPet && SS.artCatPet(c, a.who, p[0], p[1], pf))) SS.catPose(c, a.who, p[0], p[1], pf); }   // its sit picture, hat and bow kept (free animation fixes, Job 2); the code cat with no picture
       else SS.cat(c, a.who, p[0], p[1], { pose: walking ? (beat < 2 ? 'walk1' : 'walk2') : a.pose === 'sit' && a.side ? 'sitside' : a.pose, step: walking ? beat : undefined, since: a.poseAt, flip: SS.vface(a.flip, a.back).flip, hat: SS.G && (SS.G.xmasDay || SS.G.partyHat), bow: a.who === 'ralph' && SS.G && SS.G.save && !!SS.G.save.ralphBow });
+      if (settle) c.restore();
       // Ralph in his red bowtie, seen on the map for the first time: the memory book moment (bug round Job 4, Dec 8)
       if (a.who === 'ralph' && SS.G && SS.G.save && SS.G.save.ralphBow && !SS.G.menu && SS.G.screen === 'home' && SS.moment) SS.moment(SS.G, 'ralph-bow', { f: a.f, x: a.x, y: a.y });
       var headY = p[1] - (a.kind === 'cat' || a.kind === 'dog' ? 22 : a.pose === 'lie' ? 16 : a.pose === 'bath' ? 34 : 42);

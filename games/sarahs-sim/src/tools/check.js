@@ -6221,6 +6221,35 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('asleep alone in pictures, single and double beds, every turn (head toward you stays code), with the slow breath alone and together (Keegan, Dec 13, fix 5)', bad.concat(errors)); await ctx.close();
   }
 
+  // ---------- 6ce. a soft sit, stand and lie down (Keegan, Dec 13, free animation fixes 6) ----------
+  // Sitting down, lying down in bed and getting up, the figure spends one beat 1 px lower, then takes the pose. Nothing waits:
+  // the pose itself changes at once, as before
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const bad = await page.evaluate(async () => {
+      await StudioArt.ready; if (StudioArt.loadAll) await StudioArt.loadAll();
+      const G = SSG, out = []; G.confirm = null; G.menu = null; G.openMode('life'); SS.setClock(14, 0); G.knock = null; SS.stopActions(G);
+      const W = G.W, s = G.people.sarah, K = G.people.keegan;
+      const shot = a => { const cv = document.createElement('canvas'); cv.width = 240; cv.height = 200; const c = cv.getContext('2d'); const q = SS.vp(a.x, a.y, W.floorOf(bed) * SS.FH); c.translate(120 - Math.round(q[0]), 120 - Math.round(q[1])); a.draw(c, [Math.round(q[0]), Math.round(q[1])]); return cv; };   // in the room's own pixels, so the bed's lying figure lands on it too
+      const px = cv => cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+      const down1 = (a, b) => { const A = px(a), B = px(b), w = a.width, h = a.height; let n = 0, diff = 0; for (let y = 0; y < h - 1; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4, j = ((y + 1) * w + x) * 4; if (A[i + 3] > 127) { n++; if (A[i] !== B[j] || A[i + 1] !== B[j + 1] || A[i + 2] !== B[j + 2]) diff++; } } return n && diff <= n * .03; };
+      const sofa = W.pieces.find(p => W.def(p).use === 'sofa' || W.def(p).use === 'chair'), bed = W.pieces.find(p => W.def(p).use === 'bed');
+      for (const a of [s, K]) for (const [name, go] of [['sitting down', () => { a.f = W.floorOf(sofa); SS.seatPerson(G, a, sofa, 'sit'); }], ['lying down', () => { a.f = W.floorOf(bed); SS.seatPerson(G, a, bed, 'lie'); }], ['getting up', () => { SS.agentGetUp(G, a); }]]) {
+        if (name !== 'getting up') SS.agentGetUp(G, a); a.path = []; a.act = null; a.arms = null; shot(a);   // the pose before
+        go(); const t0 = performance.now(), first = shot(a), dip = a.settleAt && performance.now() - a.settleAt < 250;
+        a.settleAt = t0 - 1000; const after = shot(a);
+        if (!dip) { out.push(a.who + ' ' + name + ': no settle'); continue; }
+        if (first.toDataURL() === after.toDataURL()) out.push(a.who + ' ' + name + ': the settle beat looks the same as the pose');
+        else if (!down1(after, first)) out.push(a.who + ' ' + name + ': the settle beat is not the pose 1 px lower');
+        if (a.pose !== { 'sitting down': 'sit', 'lying down': 'lie', 'getting up': 'stand' }[name]) out.push(a.who + ' ' + name + ': the pose waits for the settle');
+      }
+      // walking and standing still: no settle
+      SS.agentGetUp(G, s); s.settleAt = 0; s.poseWas = s.pose; shot(s); if (s.settleAt) out.push('standing still settles');
+      return out;
+    });
+    report('a soft sit, stand and lie down: one beat 1 px lower, the pose at once (Keegan, Dec 13, fix 6)', bad.concat(errors)); await ctx.close();
+  }
+
   // ---------- 6bw. on the sofa together, and a cat past the stairs (Keegan, Dec 13, couch-stairs-shelf 1, 2 and 4) ----------
   // Keegan gaming on the sofa sat side-on beside Sarah sitting front on: on a sofa people sit from the front, so he games in the
   // sit picture with the controller in his lap. Sarah, nearer the camera, drew under him: a person's or a cat's drawing now

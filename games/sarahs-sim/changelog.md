@@ -2,6 +2,15 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 13, 2026: Free animation fixes, 6 of 8: a soft sit, stand and lie down (Designer mailbox, 2026-12-13-sarahs-sim-free-animation-fixes.md)
+
+- **Before:** sitting down, standing up or lying down snapped from one picture to the next.
+- **Now:** for one beat (a quarter second) after Sarah or Keegan sits, lies down or gets up, the figure is drawn 1 px lower, then settles. The new pose shows at once, so no action waits. Thought bubbles and the action bar don't move. Picture and code figures alike. The cats are left as they are.
+- **No reduced motion:** the game has no reduced-motion setting yet, so there is nothing to switch it off with. It is one pixel for a quarter second.
+- **File:** `agents.js` (the draw, a few lines).
+- **What I saw** (Sarah and Keegan standing, the beat after sitting on the sofa, settled, the beat after standing up, settled; 1× and 3×): one pixel lower on the beat, then back.
+- **Checks.** New check `6ce`, both art modes: `ok   a soft sit, stand and lie down: one beat 1 px lower, the pose at once (Keegan, Dec 13, fix 6)`.
+
 ## Dec 13, 2026: Free animation fixes, 5 of 8: asleep alone in pictures, with a slow breath (Designer mailbox, 2026-12-13-sarahs-sim-free-animation-fixes.md)
 
 - **Before:** `pose-bed-solo` (studio PR #539) was in the art list but nothing drew it, so Sarah or Keegan asleep alone was the old code head and a code bump of covers.
