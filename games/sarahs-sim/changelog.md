@@ -2,6 +2,18 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 13, 2026: Free animation fixes, 8 of 8 built: Keegan's beard in poses (Designer mailbox, 2026-12-13-sarahs-sim-free-animation-fixes.md)
+
+- **Cause:** the pose pictures do draw his beard, but in a flat grey: their part maps have no beard part, so the outfit recolor never gave it a color. On the map it read as a bare chin, and at 2x and 3x as a pale grey beard.
+- **Now:** on every pose seen from the front or the side, the grey pixels in his head box (from the face's top down, using the `heads` boxes in `art.json`) take his beard color, his hair's, as his map beard does. So it is the drawn beard's own shape, sideburns to chin. His clothes are kept out by the part map, so a grey or white tee at the neck stays. At 2x and 3x the zoom picture is done the same way at its own size. Found once a picture, so it costs nothing per frame.
+- **Not:** from behind, in the hug and the kiss (no face), asleep, or when Style has him without a beard.
+- **Deviation:** the mailbox said to draw it in code at the face points. Recoloring the grey the pictures already drew follows his real jaw in each pose (the face boxes were measured to different chins), so it never sits off his face. A few map pictures (sitting low, kneeling, painting, the gift, the bowl, the litter, the phone) drew the beard dark already, and so did the bowl's zoom picture. Those stay as drawn.
+- **Lose nothing:** with `?art=code` the code figure, as before. Sarah is unchanged. No save key changed.
+- **File:** `pixart.js` (`poseBeard`, two lines in `SS.artMapPose`).
+- **What I saw** (Keegan in his tee and lavender joggers, all 13 front and side poses, at 1x, 2x and 3x): a brown beard on each, with sideburns. The stirring, gift and sitting faces changed most. The bowl and litter beards stay a little lighter (drawn brown-grey).
+- **Seen, not mine:** at 2x and 3x a few pose pictures show lavender specks on his arms and face, where the joggers' color lands on pixels the part maps mark as bottoms. It was there before this fix.
+- **Checks.** New check `6cg`, both art modes: `ok   Keegan's beard in poses: his hair color on the drawn beard in every front and side pose, in his head, at 1x, 2x and 3x; not from behind (Keegan, Dec 13, fix 8)`.
+
 ## Dec 13, 2026: Free animation fixes, 7 of 8: small cute touches (Designer mailbox, 2026-12-13-sarahs-sim-free-animation-fixes.md)
 
 - **A glance:** when Sarah and Keegan are both idle (standing, or sitting not at a desk or table) within 4 tiles, now and then (about once in 12 seconds) one turns to face the other for 2 to 4 seconds, then goes back. A cat walking past within 2 tiles gets the same glance half the time, once a walk. Only the way they face changes, so nothing waits on it, and nothing is saved. While Sarah is doing an action, or Keegan is stirring, typing, gaming or reading, no glance.

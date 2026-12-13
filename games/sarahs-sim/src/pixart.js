@@ -1215,11 +1215,13 @@
     // the pose pictures have their own drawn faces since studio PR #473, so the code map face isn't added on them any more
     // (POSE_CODE_FACE turns it back on); asleep: the cap off in bed
     else if (hd && id !== 'pose-sleep') { if (POSE_CODE_FACE) poseFace(pc, who, G, o, hd, P[1], a0(o)); poseHat(pc, who, D, hd, P[1]); }
+    var beard = hd && who === 'keegan' && P[2] !== 'pair' && id !== 'pose-sleep' && P[1] !== 'back' && (hd.face || hd.head);   // his beard (free animation fixes, Job 8)
+    if (beard && !zpic) poseBeard(pc, pic, G, hd, 1, id + '.' + view);
     if (id === 'pose-phone' && hd) phoneGlow(pc, hd);
     else if (o.arms === 'phone' && hd && P[1] !== 'back') lapPhone(pc, hd);
     if (P[2] === 'game' && hd) lapPad(pc, hd, colors.skin, (o.act && o.act.t) || 0);
     var X = Math.round(ax), Y = Math.round(ay);
-    if (zpic) { var zc = document.createElement('canvas'); zc.width = zpic.width; zc.height = zpic.height; var zx = zc.getContext('2d'); zx.imageSmoothingEnabled = false; zx.drawImage(zpic, 0, 0); zx.drawImage(cv, 0, 0, zc.width, zc.height); cv = zc; }
+    if (zpic) { var zc = document.createElement('canvas'); zc.width = zpic.width; zc.height = zpic.height; var zx = zc.getContext('2d'); zx.imageSmoothingEnabled = false; zx.drawImage(zpic, 0, 0); if (beard) poseBeard(zx, zpic, G, hd, zpic.width / pic.width, id + '.' + zv); zx.drawImage(cv, 0, 0, zc.width, zc.height); cv = zc; }
     seen(zpic ? 'pose' : 'map-pose');
     if (zpic) drawZoomPic(c, cv, cv.width / pic.width, an, X, Y, flip);
     else if (flip) { c.save(); c.translate(X + an[0] + 1, Y - an[1]); c.scale(-1, 1); c.drawImage(cv, 0, 0); c.restore(); } else c.drawImage(cv, X - an[0], Y - an[1]);
@@ -1227,6 +1229,33 @@
     return SS.lastTop;
   };
   var POSE_CODE_FACE = false;
+  // Keegan's beard on a pose picture (free animation fixes, Job 8): the pose pictures drew his beard in a flat grey (they have
+  // no beard part to recolor), so it read as a bare chin. In his head box, from the face's top down, the pixels of that grey
+  // go to his beard color (his hair's, as his map beard), as the map face draws its eyes and mouth: the drawn beard's own
+  // shape, sideburns to chin. His clothes stay (the part map), and skin, hair and outline aren't grey, so they stay too. At 2x
+  // and 3x the zoom picture the same way, at its own size. Not from behind, not in the hug and the kiss (no face), not
+  // asleep, and not when he has no beard (Style)
+  function poseBeard(c, pic, G, hd, s, k) {
+    var L = SS.lookOf(G, 'keegan'); if (!L || !L.beard) return;
+    var f = hd.face || hd.head, h = hd.head, H = SS.hairColors(G, 'keegan') || [], col = H[1] || '#4a3226';
+    var y0 = f[1] * s, y1 = (h[3] + 1) * s, x0 = h[0] * s, x1 = (h[2] + 1) * s, W = pic.width;
+    if (y1 <= y0 || x1 <= x0) return;
+    var memo = BEARD_AT && BEARD_AT.get(pic), key = f.join() + '/' + s, px = memo && memo[key];
+    if (!px) {   // found once a picture (it is painted once a look)
+      px = []; var d = pic.getContext('2d').getImageData(0, 0, W, pic.height).data, pm = A.imgOf(k + '.parts'), m = null;
+      if (pm && pm.width === W) { var mc = document.createElement('canvas'); mc.width = W; mc.height = pic.height; mc.getContext('2d').drawImage(pm, 0, 0); m = mc.getContext('2d').getImageData(0, 0, W, pic.height).data; }
+      for (var y = y0; y < y1; y++) for (var x = x0; x < x1; x++) {
+        var i = (y * W + x) * 4, r = d[i], g = d[i + 1], b = d[i + 2]; if (d[i + 3] < 128) continue;
+        var lo = Math.min(r, g, b), hi = Math.max(r, g, b);
+        if (m && m[i + 3] > 127) { var rb = m[i] > 127, gb = m[i + 1] > 127, bb = m[i + 2] > 127; if (rb + gb + bb === 1 || (rb && gb && !bb)) continue; }   // his clothes (top, sleeves, bottoms, shoes: a grey or white tee at the neck) stay
+        if (lo > 90 && hi - lo < 40) px.push(x, y);   // the grey his beard was drawn in
+      }
+      if (BEARD_AT) { if (!memo) BEARD_AT.set(pic, memo = {}); memo[key] = px; }
+    }
+    c.fillStyle = col; for (var j = 0; j < px.length; j += 2) c.fillRect(px[j], px[j + 1], 1, 1);
+  }
+  var BEARD_AT = typeof WeakMap === 'function' ? new WeakMap() : null;
+  SS.artPoseBeard = poseBeard;
   // the phone's glow over pose-phone (code, spec 012 part D, People 13): the screen faces her, so its light spills up over the
   // phone's top edge between her hands, just under the head box, and lights her chin from below
   function phoneGlow(c, hd) {

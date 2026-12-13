@@ -6310,6 +6310,50 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('small cute touches: a glance at the other or a passing cat, a one-eye wink for 300 ms, the cats\' slow blink at 1x and 3x (Keegan, Dec 13, fix 7)', bad.concat(errors)); await ctx.close();
   }
 
+  // ---------- 6cg. Keegan's beard in poses (Keegan, Dec 13, free animation fixes 8) ----------
+  // The pose pictures drew his beard in a flat grey, a bare chin on the map. On each pose seen from the front or the side his
+  // beard is his hair color, only in his head box, at 1x, 2x and 3x (the phone's glow lies over it). A few pictures drew it dark
+  // already, at 1x or (filling the bowl) at every size: those stay. Not from behind, not when he has no beard
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const bad = await page.evaluate(async () => {
+      await StudioArt.ready; if (StudioArt.loadAll) await StudioArt.loadAll();
+      const G = SSG, out = [], art = StudioArt.any(), A = StudioArt; G.confirm = null; G.menu = null; G.openMode('life');
+      if (!art) { if (SS.artMapPose(document.createElement('canvas').getContext('2d'), 'keegan', 30, 50, { look: SS.mapWear(G, 'keegan'), act: { kind: 'kneel' } }) !== null) out.push('with ?art=code a pose is a picture'); return out; }
+      const blink = StudioRig.blink; StudioRig.blink = () => false;
+      const look = SS.lookOf, H = SS.hairColors(G, 'keegan'), hex = H[1].toLowerCase(); let shaved = false;
+      SS.lookOf = function (g, who) { const l = look.apply(this, arguments); return shaved && who === 'keegan' && l ? Object.assign({}, l, { beard: false }) : l; };
+      if (!look(G, 'keegan').beard) out.push('Keegan has no beard to start with');
+      const cases = [['sitting', { pose: 'sit', seatH: 10 }, 'pose-sit', 'front'], ['sitting low', { pose: 'sit', seatH: 4 }, 'pose-sit-low', 'front'], ['kneeling', { act: { kind: 'kneel' } }, 'pose-kneel', 'side'], ['reading', { pose: 'sit', seatH: 10, act: { kind: 'arms', name: 'read' } }, 'pose-read', 'side'], ['eating', { pose: 'sit', seatH: 10, act: { kind: 'eat' } }, 'pose-snack', 'side'],
+        ['painting', { act: { kind: 'arms', name: 'paint' } }, 'pose-paint', 'side'], ['stirring', { act: { kind: 'arms', name: 'stir' } }, 'pose-stir', 'front'], ['with a gift', { act: { kind: 'arms', name: 'gift' } }, 'pose-gift', 'front'], ['filling the bowl', { act: { kind: 'arms', name: 'bowl' } }, 'pose-bowl', 'side'],
+        ['scooping', { act: { kind: 'arms', name: 'litter' } }, 'pose-litter', 'side'], ['typing', { pose: 'sit', seatH: 10, act: { kind: 'type' } }, 'pose-type', 'side'], ['gaming', { pose: 'sit', seatH: 10, act: { kind: 'game' } }, 'pose-game', 'side'], ['on the phone', { arms: 'phone' }, 'pose-phone', 'front']];
+      const draw = (who, o, z) => { const cv = document.createElement('canvas'); cv.width = 60 * z; cv.height = 60 * z; const c = cv.getContext('2d'); SS.ZOOM = z; let r; try { c.scale(z, z); r = SS.artMapPose(c, who, 30, 50, Object.assign({ look: SS.mapWear(G, who), t: 0 }, o)); } finally { SS.ZOOM = 1; } return { d: c.getImageData(0, 0, cv.width, cv.height).data, w: cv.width, r }; };
+      const rgb = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)), hc = rgb(hex);
+      try {
+        for (const [name, o, id, side] of cases) for (const z of [1, 2, 3]) {
+          shaved = true; const bare = draw('keegan', o, z); shaved = false; const bd = draw('keegan', o, z);
+          if (bare.r === null) { out.push(name + ' at ' + z + 'x: not a picture'); continue; }
+          const hd = A.entry(id).heads['keegan.map.' + side], an = A.anchor(id, 'keegan.map.' + side), sc = z, X0 = (30 - an[0]) * sc, Y0 = (50 - an[1] + (o.pose === 'sit' ? o.seatH : 0)) * sc;
+          let n = 0, outside = 0, wrong = 0;
+          for (let i = 0; i < bd.d.length; i += 4) { if (bd.d[i] === bare.d[i] && bd.d[i + 1] === bare.d[i + 1] && bd.d[i + 2] === bare.d[i + 2]) continue; n++;
+            const x = (i / 4) % bd.w, y = Math.floor(i / 4 / bd.w), mx = (x - X0) / sc, my = (y - Y0) / sc, h = hd.head;
+            if (mx < h[0] - 3 || mx > h[2] + 4 || my < h[1] - 3 || my > h[3] + 4) outside++;
+            if (Math.abs(bd.d[i] - hc[0]) > 6 || Math.abs(bd.d[i + 1] - hc[1]) > 6 || Math.abs(bd.d[i + 2] - hc[2]) > 6) wrong++; }
+          const drawnDark = (z === 1 && /^(sitting low|kneeling|painting|with a gift|filling the bowl|scooping|on the phone)$/.test(name)) || name === 'filling the bowl';   // their pictures drew the beard dark already, no grey to recolor
+          if (!n && !drawnDark) out.push(name + ' at ' + z + 'x: no beard');
+          if (outside) out.push(name + ' at ' + z + 'x: ' + outside + ' beard pixels outside his head');
+          if (wrong > n * .1 && name !== 'on the phone') out.push(name + ' at ' + z + 'x: the beard is not his hair color');
+        }
+        // from behind, and Sarah: nothing changes
+        shaved = true; const b0 = draw('keegan', { pose: 'sit', seatH: 10, sit: 'back' }, 1); shaved = false; const b1 = draw('keegan', { pose: 'sit', seatH: 10, sit: 'back' }, 1);
+        if (b1.r !== null && b0.d.join() !== b1.d.join()) out.push('a beard from behind');
+        const s0 = draw('sarah', { act: { kind: 'arms', name: 'stir' } }, 3); if (!s0.r) out.push('Sarah stirring is not a picture');
+      } finally { SS.lookOf = look; StudioRig.blink = blink; }
+      return out;
+    });
+    report('Keegan\'s beard in poses: his hair color on the drawn beard in every front and side pose, in his head, at 1x, 2x and 3x; not from behind (Keegan, Dec 13, fix 8)', bad.concat(errors)); await ctx.close();
+  }
+
   // ---------- 6bw. on the sofa together, and a cat past the stairs (Keegan, Dec 13, couch-stairs-shelf 1, 2 and 4) ----------
   // Keegan gaming on the sofa sat side-on beside Sarah sitting front on: on a sofa people sit from the front, so he games in the
   // sit picture with the controller in his lap. Sarah, nearer the camera, drew under him: a person's or a cat's drawing now
