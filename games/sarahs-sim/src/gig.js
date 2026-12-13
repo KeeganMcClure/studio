@@ -32,19 +32,37 @@
   // the likes, and how a design matches each one
   function hue(hex) { var n = parseInt((hex || '#888888').slice(1), 16), r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, h = 0; if (!d) return { h: 0, s: 0 }; h = mx === r ? (g - b) / d % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; if (h < 0) h += 360; return { h: h, s: d / (1 - Math.abs(mx + mn - 1)) }; }
   function mainColor(p) { var d = SS.DEF[p.id], part = d.parts[0] && d.parts[0][0]; return (p.colors && p.colors[part]) || ((d.swatches[p.sw || 0] || d.swatches[0] || {})[part]); }
+  // a short per-piece list, checked before each like's rule (Keegan, Dec 13, room likes job): pieces the rule got wrong.
+  // not: never counts for that like; add: always counts. Challenges use the same tests (SS.GIG_LIKES), so they get it too
+  var LIKE_FIX = {
+    soft: { not: ['floor-lamp', 'table-lamp', 'ring-lamp', 'kitchen-stool', 'desk-chair', 'dining-chair', 'mood-board', 'pet-stairs', 'cat-tree', 'cat-tree-big', 'dress-form', 'family-christmas-tree', 'baby-swing'],
+      add: ['sheepskin', 'braided-rug', 'cat-tapestry', 'blanket-basket', 'felt-ornaments', 'crochet-bouquet', 'cloud-mobile'] },
+    art: { not: ['mirror', 'silver-mirror', 'gothic-mirror', 'wall-clock', 'kitchen-clock', 'curtains', 'blackout-curtains', 'mounted-tv', 'floating-shelf', 'open-shelves', 'mug-shelf', 'ornament-shelf', 'window-plants-shelf', 'string-lights', 'party-lights', 'star-lights', 'holiday-garland', 'pothos-shelf', 'hanging-plant', 'kitchen-hanging-planter', 'herb-rail'],
+      add: ['easel', 'studio-easel', 'picture-frame'] },
+    plants: { not: [], add: ['vase-of-flowers', 'vase-tulips', 'vase-daffodils', 'vase-sunflowers', 'vase-roses', 'vase-mums', 'vase-poinsettia', 'poinsettia', 'shamrock-pot', 'tulip-pot', 'window-plants-shelf', 'flower-cart', 'rose-bouquet', 'herb-rail'] },
+    seating: { not: ['kitchen-stool', 'dining-chair', 'desk-chair', 'sewing-table', 'drafting-table'], add: [] }
+  };
+  SS.LIKE_FIX = LIKE_FIX;
+  // one piece and one like: the list first, then the like's own rule
+  function counts(k, rule) { var fx = LIKE_FIX[k]; return function (p) { if (fx && fx.add.indexOf(p.id) >= 0) return true; if (fx && fx.not.indexOf(p.id) >= 0) return false; return rule(p); }; }
+  function some(k, rule) { var f = counts(k, rule); return function (ps) { return ps.some(f); }; }
+  var isSoft = counts('soft', function (p) { return SS.DEF[p.id].parts.some(function (q) { return q[1] === 'fab'; }); });
   var LIKES = {
-    plants: { label: 'plants', test: function (ps) { return ps.some(function (p) { return SS.DEF[p.id].tab === 'plants'; }); } },
+    plants: { label: 'plants', test: some('plants', function (p) { return SS.DEF[p.id].tab === 'plants'; }) },
     books: { label: 'books', test: function (ps) { return ps.some(function (p) { return /book/.test(p.id); }); } },
-    seating: { label: 'a comfy seat', test: function (ps) { return ps.some(function (p) { var u = SS.DEF[p.id].use; return u === 'sofa' || u === 'chair'; }); } },
+    seating: { label: 'a comfy seat', test: some('seating', function (p) { var u = SS.DEF[p.id].use; return u === 'sofa' || u === 'chair'; }) },
     table: { label: 'a little table', test: function (ps) { return ps.some(function (p) { return SS.DEF[p.id].tab === 'tables'; }); } },
     bed: { label: 'a bed to sleep in', test: function (ps) { return ps.some(function (p) { return SS.DEF[p.id].use === 'bed'; }); } },
     rug: { label: 'a rug', test: function (ps) { return ps.some(function (p) { return SS.DEF[p.id].kind === 'rug'; }); } },
     lights: { label: 'soft light', test: function (ps) { return ps.some(function (p) { var d = SS.DEF[p.id]; return d.lamp || d.light; }); } },
-    art: { label: 'art', test: function (ps) { return ps.some(function (p) { var d = SS.DEF[p.id]; return d.kind === 'wall' && !d.window; }); } },
-    soft: { label: 'soft things', test: function (ps) { return ps.filter(function (p) { return SS.DEF[p.id].parts.some(function (q) { return q[1] === 'fab'; }); }).length >= 2; } },
+    art: { label: 'art', test: some('art', function (p) { var d = SS.DEF[p.id]; return d.kind === 'wall' && !d.window; }) },
+    // two soft pieces (Keegan, Dec 13: keep two, and the tag says so); with one in the room the chip shows 1/2
+    soft: { label: '2 soft things', need: 2, half: 'soft things', count: function (ps) { return ps.filter(isSoft).length; }, test: function (ps) { return ps.filter(isSoft).length >= 2; } },
     warm: { label: 'warm colors', test: function (ps) { var c = ps.map(mainColor).map(hue).filter(function (h) { return h.s > .25; }); return c.length >= 2 && c.filter(function (h) { return h.h < 60 || h.h > 330; }).length * 2 >= c.length; } },
     cool: { label: 'cool colors', test: function (ps) { var c = ps.map(mainColor).map(hue).filter(function (h) { return h.s > .2; }); return c.length >= 2 && c.filter(function (h) { return h.h >= 150 && h.h <= 270; }).length * 2 >= c.length; } }
   };
+  // a like's chip in the banner: "soft things 1/2" while she's halfway, its own label otherwise
+  SS.likeChip = function (k, ps) { var L = LIKES[k], n = L.count ? L.count(ps) : 0; return L.need && n > 0 && n < L.need ? L.half + ' ' + n + '/' + L.need : L.label; };
   SS.GIG_LIKES = LIKES;
   SS.gigMatches = function (G) { var g = G.gig, ps = G.W.pieces; return g.offer.likes.map(function (k) { return LIKES[k].test(ps); }); };
 
@@ -163,7 +181,7 @@
     portrait(G, o.who, x + 4, y + 4, 26, 26);
     txt('FOR ' + WHO[o.who].name, x + 34, y + 5, P.soft, 4);
     SS.vtFit(o.ask.length > 34 ? o.ask.slice(0, 33) + '…' : o.ask, x + 34, y + 10, P.ink, 11, w - 38);   // inside the banner in Bigger text (sweep F 90)
-    var tx = x + 34, lw = SS.chipWidths(o.likes.map(function (k) { return LIKES[k].label; }), 10, 12, 3, w - 38); o.likes.forEach(function (k, i) { var tw = lw[i]; R(tx, y + 24, tw, 10, m[i] ? '#e8f3dd' : P.cell); if (m[i]) SS.check(tx + 1, y + 25, '#437a47'); SS.vtFit(LIKES[k].label, tx + 9, y + 23, m[i] ? '#437a47' : P.soft, 10, tw - 10); tx += tw + 3; });
+    var chips = o.likes.map(function (k) { return SS.likeChip(k, G.W.pieces); }), tx = x + 34, lw = SS.chipWidths(chips, 10, 12, 3, w - 38); o.likes.forEach(function (k, i) { var tw = lw[i]; R(tx, y + 24, tw, 10, m[i] ? '#e8f3dd' : P.cell); if (m[i]) SS.check(tx + 1, y + 25, '#437a47'); SS.vtFit(chips[i], tx + 9, y + 23, m[i] ? '#437a47' : P.soft, 10, tw - 10); tx += tw + 3; });
     var n = m.filter(Boolean).length; SS.vtFit(n + ' of 3 likes matched', x + 34, y + 36, '#437a47', 11, w - 34 - 60);
     R(x + w - 54, y + 35, 50, 12, P.rose); R(x + w - 54, y + 46, 50, 1, P.roseSh); txt('HAND IN', x + w - 29, y + 38, '#fff', 5, 'center');
     hit(G, x + w - 56, y + 33, 54, 16, function () { SS.handIn(G); });

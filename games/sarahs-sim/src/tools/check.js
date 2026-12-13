@@ -5977,6 +5977,48 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('the New Year\'s catalog card waits for the fireworks, then comes (Keegan, Dec 12)', bad.concat(errors)); await ctx.close();
   }
 
+  // ---------- 6bs. room likes count the right pieces (Keegan, Dec 13) ----------
+  // "soft things" needs two soft pieces and now says so: "2 soft things", and "soft things 1/2" with one. A short per-piece
+  // list fixes pieces that counted for the wrong like (a vase of flowers is a plant, a mirror isn't art, a stool isn't soft)
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const bad = await page.evaluate(() => {
+      const G = SSG, out = [], L = SS.GIG_LIKES, mk = (id, x, y) => ({ id, f: 0, x, y, r: 0, sw: 0 });
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null;
+      if (L.soft.label !== '2 soft things') out.push('the soft like is labelled "' + L.soft.label + '"');
+      const nook = SS.GENERAL_GIGS.find(g => /reading nook with a fun rug/.test(g.ask));
+      if (!nook) { out.push('no kid\'s reading nook gig'); return out; }
+      SS.startGig(G, Object.assign(JSON.parse(JSON.stringify(nook)), { who: 'dot' }));
+      const W = G.W, si = G.gig.offer.likes.indexOf('soft');
+      W.add(mk('club-armchair', W.ax + 1, W.ay + 1));
+      if (SS.gigMatches(G)[si]) out.push('one club armchair ticks soft things');
+      if (SS.likeChip('soft', W.pieces) !== 'soft things 1/2') out.push('one soft piece shows "' + SS.likeChip('soft', W.pieces) + '", not "soft things 1/2"');
+      W.add(mk('throw-pillow', W.ax + 4, W.ay + 4));
+      if (!SS.gigMatches(G)[si]) out.push('a club armchair and a throw pillow do not tick soft things');
+      if (SS.likeChip('soft', W.pieces) !== '2 soft things') out.push('two soft pieces show "' + SS.likeChip('soft', W.pieces) + '"');
+      SS.leaveGig(G);
+      if (SS.likeChip('soft', []) !== '2 soft things') out.push('the gig card\'s soft chip is not "2 soft things"');
+      // one piece at a time against each like
+      const only = (id, k) => L[k].test([mk(id, 0, 0)]);
+      if (!only('vase-of-flowers', 'plants')) out.push('a vase of flowers alone does not tick plants');
+      if (only('mirror', 'art')) out.push('a mirror alone ticks art');
+      if (only('wall-clock', 'art')) out.push('a wall clock alone ticks art');
+      if (!only('easel', 'art')) out.push('an easel alone does not tick art');
+      if (only('kitchen-stool', 'seating')) out.push('a kitchen stool is a comfy seat');
+      if (!only('club-armchair', 'seating')) out.push('a club armchair is not a comfy seat');
+      if (L.soft.test([mk('floor-lamp', 0, 0), mk('table-lamp', 1, 0)])) out.push('two lamp shades count as soft things');
+      if (!L.soft.test([mk('sheepskin', 0, 0), mk('braided-rug', 1, 0)])) out.push('a sheepskin and a braided rug are not soft things');
+      // every id on the list is a real piece
+      Object.keys(SS.LIKE_FIX).forEach(k => SS.LIKE_FIX[k].not.concat(SS.LIKE_FIX[k].add).forEach(id => { if (!SS.DEF[id]) out.push('the ' + k + ' list names ' + id + ', which is not in the catalog'); }));
+      // challenges use the same tests: Tiny studio (soft) with one vase of flowers ticks plants
+      const c2 = SS.CHALLENGES.find(c => c.id === 2);
+      if (!SS.GIG_LIKES.plants.test([mk('vase-tulips', 0, 0)])) out.push('a vase of tulips does not tick plants for challenges');
+      if (!c2.likes.includes('soft')) out.push('challenge 2 has no soft like to show');
+      return out;
+    });
+    report('room likes (Keegan, Dec 13): "2 soft things" with 1/2 at one piece, a vase of flowers is a plant, a mirror is not art, the list\'s ids are real', bad.concat(errors)); await ctx.close();
+  }
+
   // ---------- 7. test saves ----------
   {
     const dir = path.join(__dirname, '..', 'test-saves'), bad = [];

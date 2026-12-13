@@ -2,6 +2,23 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 13, 2026: Room likes count the right pieces (Designer mailbox, 2026-12-13-sarahs-sim-room-likes.md)
+
+- **"2 soft things":** the soft like still needs two soft pieces, and now it says so. Its label is "2 soft things" on the gig card, the banner, the hand-in hint ("Hint: she likes 2 soft things.") and a challenge's "I was hoping for ..." line.
+  - While only one soft piece is in the room, the banner chip reads "soft things 1/2". At two or more it ticks, as before.
+- **A short per-piece list** in `src/gig.js` (`LIKE_FIX`) is checked before each like's own rule. Each piece is either "never counts" or "always counts" for that like, exactly as the mailbox's table says:
+  - soft: lamp shades, kitchen stools, desk and dining chairs, the mood board, pet stairs, cat trees, the dress form, the family Christmas tree and the baby swing stop counting. The sheepskin, braided rug, cat tapestry, blanket basket, felt ornaments, crochet bouquet and cloud mobile start.
+  - art: mirrors, clocks, curtains, the mounted TV, shelves, string and party lights, the garland and hanging plants stop counting. The easels and the picture frame start.
+  - plants: every vase of flowers, the poinsettia, shamrock and tulip pots, the window plants shelf, the flower cart, the rose bouquet and the herb rail start counting.
+  - a comfy seat: the kitchen stool, dining and desk chairs, the sewing table and the drafting table stop counting.
+  - Challenges use the same tests, so they get the fix too. Books, rug, little table, soft light, warm and cool colors are unchanged.
+  - Every id on the list is still in the catalog under the same name (the check makes sure), so nothing was matched by name.
+- **Checked:** new check `6bs` places one club armchair in the kid's reading nook gig (soft shows 1/2, not ticked), adds a throw pillow (ticks), then tries single pieces (a vase of flowers ticks plants, a mirror or a wall clock alone doesn't tick art, a kitchen stool isn't a comfy seat, two lamps aren't soft things).
+  - Before (the old `gig.js`): the check stopped at once, as there was no 1/2 chip yet.
+  - After: `ok   room likes (Keegan, Dec 13): "2 soft things" with 1/2 at one piece, a vase of flowers is a plant, a mirror is not art, the list's ids are real`, in both art modes.
+  - Also passed again in both modes: coins, the shop and gigs (6g) and challenges (6ab).
+- **Left:** nothing. Bible To do "Room likes count the right pieces" is ticked.
+
 ## Dec 12, 2026: The New Year's catalog card waits for the fireworks (Keegan's answers to the check-it-all questions)
 
 Keegan answered both check-it-all questions with A.
