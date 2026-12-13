@@ -324,7 +324,7 @@
     return R0;
   }
   SS.choreIso = function (x, y) { return iso(x, y); };   // for the checks: where a chore room's tile point shows on the screen
-  function cat(who, x, y, pose, flip) { SS.cat(c, who, x, y, { pose: pose, flip: flip }); }
+  function cat(who, x, y, pose, flip) { SS.cat(c, who, x, y, { pose: pose, flip: flip, step: Math.floor(performance.now() / 250) }); }   // walking: all the walk frames, one a beat
 
   SS.drawChore = function (G, W, H) {
     var m = G.menu, ch = m.ch, now = performance.now(), t = Math.floor(now / 250);

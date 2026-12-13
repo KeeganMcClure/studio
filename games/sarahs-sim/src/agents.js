@@ -43,7 +43,7 @@
         if (chairBack && a.top !== undefined) drawChairBack(c, chairBack, a.top + (SS.SIT_BODY[a.who] || SS.SIT_BODY.sarah).hip - 12);   // the desk chair's back over the lower back
       }
       else if (a.petFx && !walking && SS.catPose) SS.catPose(c, a.who, p[0], p[1], { flip: SS.vface(a.flip, a.back).flip, happy: a.petFx.happy, lean: a.petFx.lean, lick: a.petFx.lick });   // petted: eyes shut, leaning in (action-poses-v1)
-      else SS.cat(c, a.who, p[0], p[1], { pose: walking ? (beat < 2 ? 'walk1' : 'walk2') : a.pose, flip: SS.vface(a.flip, a.back).flip, hat: SS.G && (SS.G.xmasDay || SS.G.partyHat), bow: a.who === 'ralph' && SS.G && SS.G.save && !!SS.G.save.ralphBow });
+      else SS.cat(c, a.who, p[0], p[1], { pose: walking ? (beat < 2 ? 'walk1' : 'walk2') : a.pose, step: walking ? beat : undefined, flip: SS.vface(a.flip, a.back).flip, hat: SS.G && (SS.G.xmasDay || SS.G.partyHat), bow: a.who === 'ralph' && SS.G && SS.G.save && !!SS.G.save.ralphBow });
       // Ralph in his red bowtie, seen on the map for the first time: the memory book moment (bug round Job 4, Dec 8)
       if (a.who === 'ralph' && SS.G && SS.G.save && SS.G.save.ralphBow && !SS.G.menu && SS.G.screen === 'home' && SS.moment) SS.moment(SS.G, 'ralph-bow', { f: a.f, x: a.x, y: a.y });
       var headY = p[1] - (a.kind === 'cat' || a.kind === 'dog' ? 22 : a.pose === 'lie' ? 16 : a.pose === 'bath' ? 34 : 42);

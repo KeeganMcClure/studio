@@ -2,6 +2,21 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 13, 2026: Cats walk with all five drawn frames (Designer mailbox, 2026-12-12-sarahs-sim-cat-walk-frames.md)
+
+Keegan's call, Dec 12: the cats walk with every walk frame they already have. 0 PixelLab gens.
+- **What changed.** A walking cat now plays its loop frames in order, f1, f2, f3, f4, then f1 again, one frame per walk beat. The beat is counted by distance, as the legs already were, so a cat never slides. Before, it showed only f1 and f3, which looked like hopping.
+  - The same in the zoom pictures at 2× and 3× (the `.zoom.side.f1` to `f4` pictures), and in every hat: Santa, both party hats, and Ralph in his bowtie.
+  - Ralph leaving the mowing and the vacuuming (`chores.js`) steps through all four frames too, one per quarter second.
+  - A cat with no walk picture for what it wears still draws in code, so nothing is dropped. `?art=code` is unchanged.
+  - Files: `pixart.js` (`SS.artCatKey` takes the walk beat), `agents.js` (passes the beat), `chores.js` (one line, its little `cat` helper).
+- **f0, my call:** the cat does not stop on f0. When a cat stops, it goes straight to its sit or loaf as before. f0 would only show for one beat (about a tenth of a second) before the sit picture, so it would barely be seen. The walk is the loop alone. Easy to add if Keegan wants it.
+- **What I saw** (Louie bare, in the Santa hat and the pink party hat; Ralph in the green party hat, in his bowtie and in the Santa hat; at 1×, 2× and 3×, four beats each, at 430 × 932): four different steps in each row, legs crossing and the tail swinging, with the hat riding on the head every frame. One thing to know: in Ralph's bowtie walk at 3×, frames f3 and f4 draw the bow a little lower and smaller than f1 and f2. That is how the pictures were drawn, not the code. It reads fine at 1× and 2×.
+- **Checks.** New check `6bz`. Before the change: `FAIL cats walk with all five drawn frames ...` (57 problems, such as `louie bare at 1x: only 2 different walk frames over 4 beats`). After, in both art modes:
+  - `ok   cats walk with all five drawn frames: f1 to f4 in order, at 1x, 2x and 3x, bare, in each hat and Ralph's bowtie, across the home and in the mowing (Keegan, Dec 13)`
+  - Also passed again in both modes: `ok   chores (spec 005 D) ...` (6u) and `ok   sharp at zoom (spec 015 part F) ...` (6bf).
+  - Frame time at 3× (6bf, Sarah walking across the home): 2.4 ms in the middle before, 2.4 to 3.5 ms after (the machine was shared with other work, so it moves about that much from run to run).
+- **Left:** nothing. People walks are not part of this (the January pilot). There is no To do line of its own: the "Real walks" line stays open for the people.
 ## Dec 13, 2026: The couch pair, Sarah's Santa hat in her poses, the stairs and a cat, the bookshelf, a visitor's glasses (Designer mailbox, 2026-12-13-sarahs-sim-couch-stairs-shelf.md)
 
 Keegan's six phone bugs. Each one was reproduced in the built game before any code changed. No bible change, 0 PixelLab gens.

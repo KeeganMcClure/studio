@@ -1657,6 +1657,9 @@
     if (extra === null) return null;
     var id = who + '-' + extra + P[0], e = A.entry(id); if (!e) return null;
     var f = P[2] || 0;
+    // walking: the loop frames in order (f1, f2, f3, f4, then f1 again), one per walk beat (o.step, counted by distance in agents.js;
+    // Keegan, Dec 12). Without a step, walk1 and walk2 are f1 and f3 as before
+    if (P[0] === 'walk' && e.frames && e.loop && o.step !== undefined) { var wl = e.loop, wn = wl[1] - wl[0] + 1; f = wl[0] + ((Math.floor(o.step) % wn) + wn) % wn; }
     if (pose === 'flop' && e.frames && e.loop) { var lp = e.loop, t = o.t !== undefined ? o.t : (typeof performance !== 'undefined' ? performance.now() : 0); f = lp[0] + Math.floor(t / 260) % (lp[1] - lp[0] + 1); }   // Ralph's bare flop wiggles; a dressed flop is one picture (Finish-art Job 1)
     var view = P[1] + (e.frames ? '.f' + Math.min(f, e.frames - 1) : '');
     return A.has(id, view) ? { id: id, view: view } : null;
@@ -1706,7 +1709,7 @@
     var e = A.entry(k.id), zv = zoomZ() && e && e.zoom ? 'zoom.' + k.view : null;
     if (zv && A.has(k.id, zv)) { seen('cat'); drawZoomPic(c, A.paint(k.id, zv, {}), 2, A.anchor(k.id, k.view), Math.round(x), Math.round(y), o.flip); return true; }
     // a stamped hat or bow (part D3, Claude default): the plain pose's zoom picture with the map hat laid on top, scaled up
-    var pk = zoomZ() && k.id !== who + '-' + (CAT_POSE[pose] || [''])[0] ? SS.artCatKey(who, pose, { t: o.t }) : null, pe = pk && A.entry(pk.id), hat = pe && pe.zoom && A.has(pk.id, 'zoom.' + pk.view) && catHat(k, pk);
+    var pk = zoomZ() && k.id !== who + '-' + (CAT_POSE[pose] || [''])[0] ? SS.artCatKey(who, pose, { t: o.t, step: o.step }) : null, pe = pk && A.entry(pk.id), hat = pe && pe.zoom && A.has(pk.id, 'zoom.' + pk.view) && catHat(k, pk);
     if (hat) { seen('cat-hat'); var pa = A.anchor(pk.id, pk.view); drawZoomPic(c, A.paint(pk.id, 'zoom.' + pk.view, {}), 2, pa, Math.round(x), Math.round(y), o.flip); drawZoomPic(c, hat, 1, pa, Math.round(x), Math.round(y), o.flip); return true; }
     seen('map-cat'); A.draw(c, k.id, k.view, x, y, { flip: o.flip });
     return true;

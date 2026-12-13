@@ -5976,6 +5976,60 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('the New Year\'s catalog card waits for the fireworks, then comes (Keegan, Dec 12)', bad.concat(errors)); await ctx.close();
   }
 
+  // ---------- 6bz. cats walk with all five drawn frames (Keegan, Dec 13) ----------
+  // Every cat walk picture has 5 frames (f0 to f4, the loop f1 to f4). Walking, a cat plays f1, f2, f3, f4 in order, one per walk
+  // beat: at 1x, and from the zoom pictures at 2x and 3x; bare, in the Santa hat, in both party hats and Ralph in his bowtie. A
+  // cat walking across the home and Ralph leaving the mowing both step through all four. With ?art=code the code cat still walks
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const bad = await page.evaluate(async () => {
+      await StudioArt.ready; if (StudioArt.loadAll) await StudioArt.loadAll();
+      const G = SSG, out = [], art = StudioArt.any(), frame = () => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      const looks = [['bare', {}], ['in the Santa hat', { hat: true }], ['in the pink party hat', { hat: 'pink' }], ['in the green party hat', { hat: 'green' }], ['in his bowtie', { bow: true }]];
+      const empty = (() => { const cv = document.createElement('canvas'); cv.width = 90; cv.height = 90; return cv.toDataURL(); })();
+      const pic = (who, o, z) => { const cv = document.createElement('canvas'); cv.width = 90; cv.height = 90; const c = cv.getContext('2d'); SS.ZOOM = z; SS.ZSEEN = {}; try { c.scale(z, z); SS.cat(c, who, 15, 28, Object.assign({ pose: o.step < 2 ? 'walk1' : 'walk2' }, o)); } finally { SS.ZOOM = 1; } return [cv.toDataURL(), Object.keys(SS.ZSEEN).join(',')]; };
+      ['louie', 'ralph'].forEach(who => looks.forEach(([name, look]) => {
+        if (look.bow && who !== 'ralph') return;
+        const keys = [0, 1, 2, 3, 4].map(step => SS.artCatKey(who, 'walk1', Object.assign({ step }, look)));
+        if (art) keys.forEach((k, i) => { const want = 'side.f' + (i % 4 + 1); if (!k) out.push(who + ' ' + name + ': no walk picture on beat ' + i); else if (k.view !== want) out.push(who + ' ' + name + ': beat ' + i + ' shows ' + k.view + ', not ' + want); });
+        [1, 2, 3].forEach(z => {
+          const ps = [0, 1, 2, 3].map(step => pic(who, Object.assign({ step }, look), z));
+          if (ps.some(p => p[0] === empty)) out.push(who + ' ' + name + ' at ' + z + 'x: a walk beat draws nothing');
+          if (art && new Set(ps.map(p => p[0])).size < 4) out.push(who + ' ' + name + ' at ' + z + 'x: only ' + new Set(ps.map(p => p[0])).size + ' different walk frames over 4 beats');
+          if (art && z > 1 && ps.some(p => !/(^|,)cat(-hat)?@/.test(p[1]))) out.push(who + ' ' + name + ' at ' + z + 'x: a walk frame is not from a zoom picture (' + ps.map(p => p[1]).join(' / ') + ')');
+          if (!art && ps.some(p => !/code-cat/.test(p[1]))) out.push(who + ' ' + name + ': with ?art=code the cat is not the code cat');
+        });
+      }));
+      // walking across the home: every beat's frame turns up, in order
+      const views = [], cat = SS.cat, key = SS.artCatKey; let steps = [];
+      SS.cat = function (c, who, x, y, o) { if (who === 'louie' && o && /^walk/.test(o.pose)) steps.push(o.step); return cat.apply(this, arguments); };
+      SS.artCatKey = function (who, pose, o) { const k = key.apply(this, arguments); if (k && /^louie-walk$/.test(k.id)) views.push(k.view); return k; };
+      try {
+        G.confirm = null; G.menu = null; G.openMode('life'); G.knock = null; G.tray.open = false;
+        const W = G.W, L = G.cats.louie, f = L.f;
+        let best = null; for (let x = W.ax; x < W.ax + W.home.w; x++) for (let y = W.ay; y < W.ay + W.home.d; y++) if (W.walkable(f, x, y)) { const d = Math.hypot(x + .5 - L.x, y + .5 - L.y); if (!best || d > best[2]) best = [x, y, d]; }
+        L.held = false; L.on = null; L.z = 0; L.act = null; L.petFx = null; L.path = [{ x: best[0] + .5, y: best[1] + .5, f }]; L.walked = 0; G.setFloor(f);
+        const u = SS.updateAgents; SS.updateAgents = function () {};   // the walk moves only by the check's steps
+        try { for (let i = 0; i < 60; i++) { L.walked += .1; G.version++; await frame(); } } finally { SS.updateAgents = u; }
+        L.path = [];
+        const order = steps.filter((s, i) => i === 0 || s !== steps[i - 1]);
+        if (new Set(steps).size < 4) out.push('Louie walking across the home used beats ' + [...new Set(steps)].join(', ') + ', not all four');
+        if (order.some((s, i) => i && s !== (order[i - 1] + 1) % 4)) out.push('Louie\'s walk beats come out of order: ' + order.slice(0, 12).join(' '));
+        if (art && new Set(views).size < 4) out.push('Louie walking across the home showed ' + [...new Set(views)].join(', ') + ', not all four loop frames');
+        // Ralph leaving the yard when the mowing starts (chores.js)
+        steps = []; views.length = 0; const rv = [];
+        SS.artCatKey = function (who, pose, o) { const k = key.apply(this, arguments); if (k && /^ralph-walk$/.test(k.id)) rv.push(k.view); return k; };
+        SS.openChore(G, 'mow'); const m = G.menu; m.started = performance.now() - 500;
+        const t0 = performance.now(); while (performance.now() - t0 < 1600) { G.version++; await frame(); }
+        SS.choreBack(G);
+        if (art && new Set(rv).size < 4) out.push('Ralph leaving the mowing showed ' + [...new Set(rv)].join(', ') + ', not all four loop frames');
+        if (!rv.length && art) out.push('Ralph leaving the mowing drew no walk picture');
+      } finally { SS.cat = cat; SS.artCatKey = key; }
+      return out;
+    });
+    report('cats walk with all five drawn frames: f1 to f4 in order, at 1x, 2x and 3x, bare, in each hat and Ralph\'s bowtie, across the home and in the mowing (Keegan, Dec 13)', bad.concat(errors)); await ctx.close();
+  }
+
   // ---------- 6bw. on the sofa together, and a cat past the stairs (Keegan, Dec 13, couch-stairs-shelf 1, 2 and 4) ----------
   // Keegan gaming on the sofa sat side-on beside Sarah sitting front on: on a sofa people sit from the front, so he games in the
   // sit picture with the controller in his lap. Sarah, nearer the camera, drew under him: a person's or a cat's drawing now
