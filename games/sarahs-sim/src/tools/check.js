@@ -6100,6 +6100,45 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('the cat moves already drawn: eat, groom and play loops, the flop once, the side sit, in every hat at 1x, 2x and 3x; eating after FILL, the wand, grooming (Keegan, Dec 13, fix 1)', bad.concat(errors)); await ctx.close();
   }
 
+  // ---------- 6cb. a petted cat stays its picture (Keegan, Dec 13, free animation fixes 2) ----------
+  // During Pet and Treat the cat is its sit picture with its hat or bowtie, not the old code cat: shut eyes and the lick at the
+  // picture's eye and mouth points (art.json face), the head leaning a pixel. ?art=code keeps the code cat
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const bad = await page.evaluate(async () => {
+      await StudioArt.ready; if (StudioArt.loadAll) await StudioArt.loadAll();
+      const G = SSG, out = [], art = StudioArt.any(), A = StudioArt, frame = () => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      const looks = [['bare', {}], ['in the Santa hat', { hat: true }], ['in the pink party hat', { hat: 'pink' }], ['in the green party hat', { hat: 'green' }], ['in his bowtie', { bow: true }]];
+      const draw = (who, o, z) => { const cv = document.createElement('canvas'); cv.width = 120; cv.height = 120; const c = cv.getContext('2d'); SS.ZOOM = z; SS.ZSEEN = {}; let pic; try { c.scale(z, z); pic = SS.artCatPet(c, who, 18, 34, o); } finally { SS.ZOOM = 1; } return [cv.toDataURL(), pic]; };
+      ['louie', 'ralph'].forEach(who => looks.forEach(([name, look]) => {
+        if (look.bow && who !== 'ralph') return;
+        const k = SS.artCatKey(who, 'sit', look);
+        if (!art) { if (draw(who, look, 1)[1]) out.push('with ?art=code a petted ' + who + ' is a picture'); return; }
+        if (!k) { out.push(who + ' ' + name + ': no sit picture'); return; }
+        const f = ((A.entry(k.id) || {}).face || {}).front;
+        if (!f || f.eyes.length !== 2 || !f.mouth) out.push(k.id + ' has no eye and mouth points in art.json');
+        [1, 2, 3].forEach(z => { const p0 = draw(who, look, z), ph = draw(who, Object.assign({ happy: true }, look), z), pl = draw(who, Object.assign({ lean: 1 }, look), z), pk = draw(who, Object.assign({ lick: true }, look), z);
+          if (!p0[1]) out.push(who + ' ' + name + ' petted at ' + z + 'x: not a picture');
+          if (ph[0] === p0[0]) out.push(who + ' ' + name + ' at ' + z + 'x: the happy eyes do not shut');
+          if (pl[0] === p0[0]) out.push(who + ' ' + name + ' at ' + z + 'x: the head does not lean');
+          if (pk[0] === p0[0]) out.push(who + ' ' + name + ' at ' + z + 'x: no lick'); });
+      }));
+      // a real Pet and Treat in the home: the picture, its hat kept
+      G.confirm = null; G.menu = null; G.openMode('life'); SS.setClock(14, 0); G.knock = null; G.tray.open = false; SS.stopActions(G); G.xmasDay = true;
+      const L = G.cats.louie, cat = SS.catPose, pet = SS.artCatPet; let codeN = 0, picN = 0, hats = 0;
+      SS.catPose = function () { codeN++; return cat.apply(this, arguments); }; SS.artCatPet = function (c, w, x, y, o) { const r = pet.apply(this, arguments); if (r) { picN++; if (o.hat) hats++; } return r; };
+      try {
+        for (const fx of [0, 1]) { SS.chooseAction(G, { agent: L }, SS.ACTIONS.cat[fx]); for (let i = 0; i < 3000 && G.act && !(G.act.started && L.petFx); i++) SS.updateAgents(G, .05);
+          if (!L.petFx) { out.push(['Pet', 'Treat'][fx] + ' never started'); continue; } G.setFloor(L.f); const u = SS.updateAgents; SS.updateAgents = function () {}; try { G.version++; await frame(); } finally { SS.updateAgents = u; } SS.stopActions(G); }
+        if (art && (!picN || codeN)) out.push('a petted cat in the home is drawn ' + picN + ' times as its picture and ' + codeN + ' times as the code cat');
+        if (art && picN && hats < picN) out.push('a petted cat on Christmas loses its Santa hat');
+        if (!art && !codeN) out.push('with ?art=code a petted cat is not the code cat');
+      } finally { SS.catPose = cat; SS.artCatPet = pet; G.xmasDay = false; }
+      return out;
+    });
+    report('a petted cat stays its picture: its sit with the hat or bowtie, shut eyes and the lick at its face points, the head leaning, at 1x, 2x and 3x (Keegan, Dec 13, fix 2)', bad.concat(errors)); await ctx.close();
+  }
+
   // ---------- 6bw. on the sofa together, and a cat past the stairs (Keegan, Dec 13, couch-stairs-shelf 1, 2 and 4) ----------
   // Keegan gaming on the sofa sat side-on beside Sarah sitting front on: on a sofa people sit from the front, so he games in the
   // sit picture with the controller in his lap. Sarah, nearer the camera, drew under him: a person's or a cat's drawing now

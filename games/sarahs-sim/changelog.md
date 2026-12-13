@@ -2,6 +2,16 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 13, 2026: Free animation fixes, 2 of 8: a petted cat stays its picture (Designer mailbox, 2026-12-13-sarahs-sim-free-animation-fixes.md)
+
+- **Before:** during Pet and Treat the cat turned into the old code cat for a few seconds, without its hat or bowtie.
+- **Now:** the cat stays its sit picture, with its Santa hat, party hat or bowtie. The happy shut eyes and the lick are drawn in code at the picture's eye and mouth points, and the lean moves the head rows (down to two rows under the mouth) one pixel toward her hand. At 2× and 3× it is the zoom picture, with the same touches.
+- **The points** were measured once from each of the 9 sit pictures (Louie bare, Santa, both party hats; Ralph bare, Santa, both party hats, bowtie) and kept in `art.json` as `face` (two eye boxes and the mouth), like the people poses keep `heads`. A sit picture with no points would be drawn with no eye change, never the code cat. Some sit pictures already have their eyes drawn shut (Louie's party sits, Ralph's Santa sit); the shut line just lands on them.
+- **Lose nothing:** with `?art=code` the petted cat is the code cat as before. No save key changed.
+- **Files:** `pixart.js` (`SS.artCatPet`), `agents.js` (one line), `assets/pixellab/art.json` (9 `face` lines).
+- **What I saw** (both cats, bare, every hat and the bowtie, at 1× and 3×; still, happy, leaning, happy with the lick, and turned the other way): eyes shut where the eyes are, the head leaning a pixel, the hat riding with the head. At 3× Ralph's zoom picture has its eyes about where his map eyes are, so the shut line lands on them.
+- **Checks.** New check `6cb`, both art modes: `ok   a petted cat stays its picture: its sit with the hat or bowtie, shut eyes and the lick at its face points, the head leaning, at 1x, 2x and 3x (Keegan, Dec 13, fix 2)`. Also passed again in both modes: action poses, the four finishing touches (6af), the cat moves (6ca).
+
 ## Dec 13, 2026: Free animation fixes, 1 of 8: the cat moves already drawn (Designer mailbox, 2026-12-13-sarahs-sim-free-animation-fixes.md)
 
 0 PixelLab gens: every picture was already in `art.json`.

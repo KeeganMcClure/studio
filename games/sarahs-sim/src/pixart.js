@@ -1779,6 +1779,36 @@
     seen('map-cat'); A.draw(c, k.id, k.view, x, y, { flip: o.flip });
     return true;
   };
+  // a petted cat (Pet and Treat; free animation fixes, Job 2): its sit picture, hat and bow kept, with the head rows moved a
+  // pixel toward her hand (o.lean), the happy shut eyes (o.happy) and the lick (o.lick) drawn in code at the picture's eye and
+  // mouth points (art.json face, measured once from each sit picture). A picture with no face points is drawn with no eye
+  // change. False when there is no sit picture: the code cat (SS.catPose) then
+  var PETCV = null;
+  SS.artCatPet = function (c, who, x, y, o) {
+    o = o || {}; var k = SS.artCatKey(who, 'sit', o); if (!k) return false;
+    var sz = A.size(k.id, k.view), an = A.anchor(k.id, k.view), z = SS.ZOOM > 1 ? SS.ZOOM : 1, fl = o.flip ? -1 : 1;
+    var ox = sz[0] + 4, oy = an[1] + 4, W = sz[0] * 2 + 8, H = sz[1] + 10;
+    if (!PETCV) PETCV = document.createElement('canvas');
+    var cv = PETCV; if (cv.width < W * z || cv.height < H * z) { cv.width = Math.max(cv.width, W * z); cv.height = Math.max(cv.height, H * z); }
+    var q = cv.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, cv.width, cv.height); q.imageSmoothingEnabled = false; q.setTransform(z, 0, 0, z, 0, 0);
+    SS.cat(q, who, ox, oy, { pose: 'sit', flip: o.flip, hat: o.hat, bow: o.bow, t: o.t });
+    var face = ((A.entry(k.id) || {}).face || {})[k.view], X0 = ox - an[0], px = function (u, w) { return o.flip ? ox + an[0] - u - (w - 1) : X0 + u; };
+    if (face && o.happy) {   // shut, happy eyes: the eye filled with the fur just above it, and a dark line along its bottom
+      var e = A.entry(k.id), zv = z > 1 && e.zoom && A.has(k.id, 'zoom.' + k.view) ? 'zoom.' + k.view : null, pic = A.paint(k.id, zv || k.view, {}), m = zv ? 2 : 1, pd = pic && pic.getContext('2d');
+      face.eyes.forEach(function (ey) {
+        var fur = pd ? pd.getImageData(Math.round((ey[0] + ey[2] / 2) * m), Math.max(0, (ey[1] - 1) * m), 1, 1).data : null;
+        q.fillStyle = fur && fur[3] > 127 ? 'rgb(' + fur[0] + ',' + fur[1] + ',' + fur[2] + ')' : '#8a7f86'; q.fillRect(px(ey[0], ey[2]), oy - an[1] + ey[1], ey[2], ey[3]);
+        q.fillStyle = '#2d2326'; q.fillRect(px(ey[0], ey[2]), oy - an[1] + ey[1] + ey[3] - 1, ey[2], 1);
+      });
+    }
+    if (face && o.lick) { q.fillStyle = '#e2828f'; q.fillRect(px(face.mouth[0], 2), oy - an[1] + face.mouth[1], 2, 1); }
+    // the head rows (down to two rows under the mouth) lean toward her hand; the body stays put
+    var neck = oy - an[1] + (face ? face.mouth[1] + 2 : Math.round(sz[1] * .45)), lean = Math.round(o.lean || 0) * fl, dx = Math.round(x) - ox, dy = Math.round(y) - oy;
+    c.drawImage(cv, 0, 0, W * z, neck * z, dx + lean, dy, W, neck);
+    c.drawImage(cv, 0, neck * z, W * z, (H - neck) * z, dx, dy + neck, W, H - neck);
+    seen('cat-pet');
+    return true;
+  };
   // a neighbor's whole figure (their looks never change), with its walk
   SS.artNeighbor = function (c, who, x, y, o) {
     var view = (o.back ? 'back' : 'front') + (o.pose === 'walk1' || o.pose === 'walk2' ? '.' + o.pose : '');

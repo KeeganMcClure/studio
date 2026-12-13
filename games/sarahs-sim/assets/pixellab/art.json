@@ -1602,6 +1602,7 @@
     "who": "louie"
   },
   "louie-party-sit": {
+    "face": { "front": { "eyes": [[7, 7, 2, 1], [11, 7, 2, 1]], "mouth": [9, 10] } },
     "kind": "cat",
     "zoom": true,
     "views": [
@@ -1702,6 +1703,7 @@
     "who": "louie"
   },
   "louie-santa-sit": {
+    "face": { "front": { "eyes": [[7, 7, 2, 2], [11, 7, 2, 2]], "mouth": [9, 11] } },
     "kind": "cat",
     "zoom": true,
     "views": [
@@ -1761,6 +1763,7 @@
     "who": "louie"
   },
   "louie-sit": {
+    "face": { "front": { "eyes": [[8, 7, 2, 2], [12, 7, 2, 2]], "mouth": [10, 11] } },
     "kind": "cat",
     "zoom": true,
     "views": [
@@ -1838,6 +1841,7 @@
     "who": "ralph"
   },
   "ralph-bow-sit": {
+    "face": { "front": { "eyes": [[8, 8, 3, 2], [15, 8, 2, 2]], "mouth": [12, 11] } },
     "kind": "cat",
     "zoom": true,
     "views": [
@@ -2038,6 +2042,7 @@
     "who": "ralph"
   },
   "ralph-party-sit": {
+    "face": { "front": { "eyes": [[9, 8, 2, 2], [15, 8, 2, 2]], "mouth": [12, 12] } },
     "kind": "cat",
     "zoom": true,
     "views": [
@@ -2133,6 +2138,7 @@
     "who": "ralph"
   },
   "ralph-santa-sit": {
+    "face": { "front": { "eyes": [[10, 8, 2, 1], [15, 8, 2, 1]], "mouth": [12, 11] } },
     "kind": "cat",
     "zoom": true,
     "views": [
@@ -2192,6 +2198,7 @@
     "who": "ralph"
   },
   "ralph-sit": {
+    "face": { "front": { "eyes": [[9, 8, 2, 2], [15, 8, 2, 2]], "mouth": [12, 11] } },
     "kind": "cat",
     "zoom": true,
     "views": [
@@ -24780,6 +24787,7 @@
     "who": "ralph"
   },
   "louie-party-green-sit": {
+    "face": { "front": { "eyes": [[7, 7, 2, 1], [11, 7, 2, 1]], "mouth": [9, 10] } },
     "kind": "cat",
     "zoom": true,
     "views": [
@@ -24798,6 +24806,7 @@
     "who": "louie"
   },
   "ralph-party-pink-sit": {
+    "face": { "front": { "eyes": [[9, 8, 2, 2], [15, 8, 2, 2]], "mouth": [12, 12] } },
     "kind": "cat",
     "zoom": true,
     "views": [
