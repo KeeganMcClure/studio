@@ -2,9 +2,9 @@
 
 Date: 2026-12-12
 From: Designer (Keegan's calls, Dec 12, 2026)
-Status: open
+Status: done
 Answers: 2026-12-12-sarahs-sim-check-it-all.md
-PRs: none yet
+PRs: #576 (commit 3aec0be), report in `to-designer/2026-12-12-sarahs-sim-check-it-all-answers.md`
 
 Keegan's answers to the two questions in the check-it-all report:
 

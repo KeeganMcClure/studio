@@ -91,7 +91,7 @@
   function ensure(m) { m.cells = m.cells || {}; }
   var SETUP = {
     mow: function (m) { m.n = 7; m.cells = {}; m.tool = [3.5, 6.5]; },
-    vacuum: function (m) { m.n = 6; m.dust = []; for (var i = 0; i < 12; i++) m.dust.push({ x: .5 + hash(i, m.seed) * 5, y: .5 + hash(m.seed, i * 3) * 5, gone: false }); m.tool = [3, 3]; m.ralph = 0; },
+    vacuum: function (m) { m.n = 6; m.dust = []; for (var i = 0; i < 12; i++) m.dust.push({ x: .5 + hash(i, m.seed) * 5, y: .5 + hash(m.seed, i * 3) * 5, gone: false }); m.tool = [3, 3]; m.ralph = null; },
     weed: function (m) { m.n = 6; m.weeds = []; for (var i = 0; i < 9; i++) m.weeds.push({ x: .6 + (i % 3) * 2 + hash(i, 2) * .6, y: 1.2 + Math.floor(i / 3) * 1.6 + hash(2, i) * .4, tugs: i === 4 ? 2 : 1, out: false, fly: 0 }); },
     water: function (m) {
       m.n = 6; m.winter = SS.gardenSeason() === 'winter';
@@ -129,7 +129,7 @@
       m.pct = Object.keys(m.cells).length / (m.n * m.n);
       if (!m.started) { m.started = performance.now(); }
     },
-    vacuum: function (G, m, type, p) { var q = inv(p); m.tool = q; m.dust.forEach(function (d) { if (!d.gone && near([d.x, d.y], q, .9)) d.gone = true; }); m.pct = m.dust.filter(function (d) { return d.gone; }).length / m.dust.length; if (!m.started) { m.started = performance.now(); if (G.cats && G.cats.ralph) SS.moment(G, 'ralph-vacuum'); } },   // Ralph slowly leaves as it starts: the moment, the first time (bug round Job 4, Dec 8)
+    vacuum: function (G, m, type, p) { var q = inv(p); m.tool = q; m.dust.forEach(function (d) { if (!d.gone && near([d.x, d.y], q, .9)) d.gone = true; }); m.pct = m.dust.filter(function (d) { return d.gone; }).length / m.dust.length; if (!m.started) { m.started = performance.now(); if (G.cats && G.cats.ralph) SS.moment(G, 'ralph-vacuum'); } },   // the first drag: the ralph-vacuum moment, the first time (bug round Job 4, Dec 8); Ralph runs once it comes near (ralphTick)
     weed: function (G, m, type, p) {
       if (type === 'down') { var q = inv(p); m.grab = null; m.weeds.forEach(function (w) { if (!w.out && near([w.x, w.y], q, .75) && !m.grab) m.grab = w; }); if (m.grab) m.grab.pull = 0; return; }
       var w = m.grab; if (!w) return;
@@ -190,6 +190,7 @@
     if (m.id === 'water' && m.pct >= .9) SS.waterAll(G, true);   // the Water chore waters the whole yard
     if (m.id === 'rake' && r && Math.random() < .7) m.catJump = performance.now();   // a cat may jump in the pile; the rating stays
     m.end = { r: r, paid: paid, life: life, already: life && r && !paid, later: !r };
+    if (life && r && SS.moodDid) SS.moodDid(G, 'sarah', 'chore');   // PROUD (spec 006 part C)
     G.changed(true);
   }
   SS.choreDone = function (G) { var m = G.menu; if (m && m.kind === 'chore' && !m.end) finish(G, m); };
@@ -294,7 +295,36 @@
     edge(n, '#7d4c30', '#5e3822');
     poly([iso(1, 1.5), iso(4.4, 1.5), iso(4.4, 4.4), iso(1, 4.4)], '#c78f3e'); poly([iso(1.2, 1.7), iso(4.2, 1.7), iso(4.2, 4.2), iso(1.2, 4.2)], '#e7b75f');
   }
-  function cat(who, x, y, pose, flip) { SS.cat(c, who, x, y, { pose: pose, flip: flip }); }
+  // Ralph in the vacuum room: { x, y, mode: sit / run / leave / gone, chases, flip }. Room tiles 0 to m.n; the door is on the
+  // back wall at x 4.2 to 5.3. Runs at 3 tiles a second, about six times his old slow walk
+  var RALPH_NEAR = 1.5, RALPH_RUN = 3, RALPH_CHASES = 2, RALPH_STAY = 8000, DOOR = [4.75, .15];
+  function ralphTick(m, now) {
+    var R0 = m.ralph && m.ralph.mode ? m.ralph : (m.ralph = { x: 4.6, y: 3.6, mode: 'sit', chases: 0, flip: false, at: now });
+    var dt = Math.min(.1, Math.max(0, (now - R0.at) / 1000)); R0.at = now;
+    if (R0.mode === 'gone') return R0;
+    var n = m.n, tool = m.tool, lo = .6, hi = n - .6;
+    if (m.started && R0.mode !== 'leave' && now - m.started >= RALPH_STAY) { R0.mode = 'leave'; R0.tx = DOOR[0]; R0.ty = DOOR[1]; }
+    if (m.started && R0.mode === 'sit' && Math.hypot(R0.x - tool[0], R0.y - tool[1]) < RALPH_NEAR) {
+      // away from the vacuum: along the line from it through him, kept in the room; a corner if that lands too close to it
+      R0.chases++;
+      var dx = R0.x - tool[0], dy = R0.y - tool[1], dl = Math.hypot(dx, dy) || 1, tx = Math.max(lo, Math.min(hi, R0.x + dx / dl * 2.4)), ty = Math.max(lo, Math.min(hi, R0.y + dy / dl * 2.4));
+      if (Math.hypot(tx - tool[0], ty - tool[1]) < RALPH_NEAR + .4) [[lo, lo], [hi, lo], [lo, hi], [hi, hi]].forEach(function (q) { if (Math.hypot(q[0] - tool[0], q[1] - tool[1]) > Math.hypot(tx - tool[0], ty - tool[1])) { tx = q[0]; ty = q[1]; } });
+      R0.mode = 'run'; R0.tx = tx; R0.ty = ty;
+    }
+    if (R0.mode === 'run' || R0.mode === 'leave') {
+      var ex = R0.tx - R0.x, ey = R0.ty - R0.y, el = Math.hypot(ex, ey), step = RALPH_RUN * dt;
+      if (el > .01) { var sx = (ex - ey), turn = Math.abs(sx) > .05; if (turn) R0.flip = sx < 0; }   // facing the way he runs: left on screen is flipped
+      if (el <= step) {
+        R0.x = R0.tx; R0.y = R0.ty;
+        if (R0.mode === 'leave') R0.mode = 'gone';
+        else if (R0.chases >= RALPH_CHASES) { R0.mode = 'leave'; R0.tx = DOOR[0]; R0.ty = DOOR[1]; }
+        else R0.mode = 'sit';
+      } else { R0.x += ex / el * step; R0.y += ey / el * step; }
+    }
+    return R0;
+  }
+  SS.choreIso = function (x, y) { return iso(x, y); };   // for the checks: where a chore room's tile point shows on the screen
+  function cat(who, x, y, pose, flip) { SS.cat(c, who, x, y, { pose: pose, flip: flip, step: Math.floor(performance.now() / 250) }); }   // walking: all the walk frames, one a beat
 
   SS.drawChore = function (G, W, H) {
     var m = G.menu, ch = m.ch, now = performance.now(), t = Math.floor(now / 250);
@@ -326,9 +356,10 @@
     vacuum: function (G, m, W, H, t, now) {
       room(m);
       m.dust.forEach(function (d, i) { if (d.gone) return; var p = iso(d.x, d.y); if (ON) { pic('dust-bunny', p[0], p[1] + 1, 1); return; } codePiece(); E(p[0], p[1] - 2, 4, 2.5, 'rgba(160,150,150,.85)'); R(p[0] - 2, p[1] - 4, 2, 1, '#d6cfcf'); R(p[0] + 2, p[1] - 3, 1, 1, '#7a7070'); });
-      // Ralph slowly leaves the room as soon as it starts
-      var k = m.started ? Math.min(1, (now - m.started) / 6000) : 0;
-      if (k < 1) { var r = iso(4.6 - 0, 3.6 - k * 3.2); cat('ralph', r[0], r[1], k ? (t % 2 ? 'walk1' : 'walk2') : 'sit', false); }
+      // Ralph runs away from the vacuum (Keegan, Dec 13; spec 005, the chores table): he sits until it comes near, scampers off
+      // the other way, and after about two chases (or 8 seconds) runs out of the room for good. He never blocks the dust
+      var rl = ralphTick(m, now);
+      if (rl.mode !== 'gone') { var r = iso(rl.x, rl.y); cat('ralph', r[0], r[1], rl.mode === 'sit' ? 'sit' : (Math.floor(now / 90) % 2 ? 'walk1' : 'walk2'), rl.flip); }
       var q = iso(m.tool[0], m.tool[1]);
       if (ON) { pic('vacuum', q[0] + 3, q[1] + 3 + (m.down ? t % 2 : 0), 1); if (!m.end) finger(q[0] + 4, q[1] - 50); }
       else { vacuum(q[0], q[1], m.down ? t : 0); if (!m.end) finger(q[0] + 2, q[1] - 33); }
@@ -492,7 +523,7 @@
   // something planted), the dishes at the sink, vacuuming in the middle of the house, laundry at the basket
   SS.choreSpot = function (G, id) {
     var W = G.W; if (!W) return null;
-    var piece = function (test) { var p = W.pieces.filter(function (q) { return test(q, SS.DEF[q.id]); })[0]; if (!p) return null; var f = W.floorOf(p) || 0, h = p.host ? W.hostOf(p) : p; return { f: f, x: h.x + .5, y: h.y + .5 }; };
+    var piece = function (test) { var p = W.pieces.filter(function (q) { return test(q, SS.DEF[q.id]); })[0]; if (!p) return null; var f = W.floorOf(p) || 0, h = p.host ? W.hostOf(p) : p; return { f: f, x: h.x + .5, y: h.y + .5, piece: p }; };
     if (id === 'mow' || id === 'rake' || id === 'shovel') { var open = SS.yardTiles(W).filter(function (t) { return t[1] < W.ay; }); if (!open.length) return null; var t = open[Math.floor(open.length / 2)]; return { f: 0, x: t[0] + .5, y: t[1] + .5, yard: true }; }
     if (id === 'weed') { var b = piece(function (q, d) { return d.garden && d.yard === 'out'; }); return b && (b.yard = true, b); }
     if (id === 'water') {
@@ -506,16 +537,39 @@
     if (id === 'vacuum') return { f: 0, x: W.ax + W.home.w / 2, y: W.ay + W.home.d - 2 };
     return null;
   };
-  SS.drawChoreSparkles = function (G, toScreen) {
-    if (G.mode !== 'life' || G.gig || G.away || G.build.on || G.menu || G.hold || G.camera) return;
-    var c0 = G.c, t = performance.now();
+  // the ready chores she can see right now, each with its spot, the floor square she'd stand on to do it, and its pulse (0 to 1,
+  // slow and gentle; the sparkle and the square breathe together). None in Build, a gig, away, a card or the camera
+  var INK = '#3b2430';
+  SS.choreMarks = function (G) {
+    if (G.mode !== 'life' || G.gig || G.away || G.build.on || G.menu || G.hold || G.camera || !G.W) return [];
+    var W = G.W, t = performance.now(), out = [];
     CHORES.forEach(function (ch, i) {
       if (!SS.choreReady(G, ch.id)) return;
       var s = SS.choreSpot(G, ch.id); if (!s || s.f !== G.floor || !!s.yard !== !!G.yard) return;
-      var q = SS.vp(s.x, s.y, s.f * SS.FH + 26), p = toScreen(q[0], q[1]), k = .55 + Math.sin(t / 300 + i) * .12;
-      c0.fillStyle = 'rgba(255,241,200,.35)'; c0.beginPath(); c0.arc(p[0], p[1], 9, 0, 7); c0.fill();
-      SS.choreSparkle(c0, p[0], p[1], k);
-      SS.hit(G, p[0] - 11, p[1] - 11, 22, 22, function () { SS.askChore(G, ch.id); });
+      var tile = [Math.floor(s.x), Math.floor(s.y)];
+      if (s.piece) { var u = W.useTiles(s.piece) || [], u0 = u[0]; if (u0) tile = u0.length ? [u0[0], u0[1]] : [u0.x, u0.y]; }
+      out.push({ id: ch.id, spot: s, tile: tile, pulse: .5 + Math.sin(t / 650 + i * 1.3) * .5 });
+    });
+    return out;
+  };
+  // the floor squares glow softly, drawn on the floor under people and furniture (game.js passes them to the scene as glows)
+  SS.choreGlows = function (G) {
+    return SS.choreMarks(G).map(function (m) { var a = .4 + m.pulse * .2; return { tiles: [m.tile], col: 'rgba(255,190,72,' + a.toFixed(3) + ')', edge: 'rgba(255,248,226,' + (a + .3).toFixed(3) + ')' }; });
+  };
+  // the ready chore whose glowing square is this tile, if any: a tap there asks Do it / Not now, as the sparkle does
+  SS.choreAtTile = function (G, x, y) {
+    var m = SS.choreMarks(G).filter(function (q) { return q.tile[0] === x && q.tile[1] === y; })[0];
+    return m ? m.id : null;
+  };
+  // the sparkle over the spot: bigger than before, with a dark outline so it reads over a busy counter (Keegan, Dec 13)
+  SS.drawChoreSparkles = function (G, toScreen) {
+    var c0 = G.c;
+    SS.choreMarks(G).forEach(function (m) {
+      var s = m.spot, q = SS.vp(s.x, s.y, s.f * SS.FH + 26), p = toScreen(q[0], q[1]), k = .78 + m.pulse * .1, x = Math.round(p[0]), y = Math.round(p[1]);
+      c0.fillStyle = 'rgba(255,241,200,' + (.3 + m.pulse * .15).toFixed(3) + ')'; c0.beginPath(); c0.arc(x, y, 11, 0, 7); c0.fill();
+      c0.fillStyle = INK; c0.beginPath(); for (var j = 0; j < 8; j++) { var r = j % 2 ? 3 * k + 2 : 9 * k + 2.4, an = -Math.PI / 2 + j * Math.PI / 4; c0.lineTo(x + Math.cos(an) * r, y + Math.sin(an) * r); } c0.fill();   // the outline: the same star, a little bigger, in the outline color
+      SS.choreSparkle(c0, x, y, k);
+      SS.hit(G, x - 12, y - 12, 24, 24, function () { SS.askChore(G, m.id); }, { spot: true });   // a spot in the room: a hunt's question mark wins over it (game.js onTap)
     });
   };
   SS.askChore = function (G, id) {

@@ -2,8 +2,8 @@
 
 Date: 2026-12-13
 From: Designer
-Status: open
-PRs: this one
+Status: done
+PRs: see the changelog, Dec 13
 
 Keegan's call, Dec 13, 2026: "Can we get a street in front of the house? Just on the ground." Keegan approved mockup `games/sarahs-sim/mockups/street-front-v1.png` as drawn. It costs 0 PixelLab gens, because it's all drawn in code.
 

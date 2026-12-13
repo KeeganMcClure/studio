@@ -22,24 +22,24 @@
   // the 18 general briefs (repeats prompt Dec 11, Job 1: the 3 from before plus 15 Claude drafts). Each person asks for 3 of
   // them, chosen from their id alone, so the same person always asks for the same things, in the private build too
   var GENERAL_GIGS = [
-    { ask: 'A cozy spot to read on weekends', where: 'Their living room corner', w: 4, d: 4, floor: 'planks', paper: 'cream', likes: ['seating', 'books', 'lights'] },
-    { ask: 'A little guest corner for visitors', where: 'Their spare room', w: 4, d: 4, floor: 'planks', paper: 'sage', likes: ['bed', 'soft', 'plants'] },
-    { ask: 'A bright breakfast nook', where: 'By their kitchen window', w: 4, d: 3, floor: 'planks', paper: 'honey', likes: ['table', 'warm', 'plants'] },
-    { ask: 'A desk corner that makes work feel less like work', where: 'Their spare bedroom', w: 4, d: 4, floor: 'planks', paper: 'blue', likes: ['table', 'lights', 'plants'] },
-    { ask: 'A plant shelf corner that gets the morning sun', where: 'Their front window', w: 4, d: 3, floor: 'planks', paper: 'cream', likes: ['plants', 'art', 'warm'] },
-    { ask: 'Somewhere to watch movies all curled up', where: 'Their den', w: 5, d: 4, floor: 'planks', paper: 'lilac', likes: ['seating', 'soft', 'rug'] },
-    { ask: 'A little game night table for four', where: 'Their dining room', w: 5, d: 5, floor: 'planks', paper: 'honey', likes: ['table', 'seating', 'lights'] },
-    { ask: 'A nursery corner that\'s calm and soft', where: 'The baby\'s room', w: 4, d: 4, floor: 'planks', paper: 'rose', likes: ['soft', 'rug', 'cool'] },
-    { ask: 'A kid\'s reading nook with a fun rug', where: 'Their kid\'s room', w: 4, d: 4, floor: 'planks', paper: 'sage', likes: ['rug', 'books', 'soft'] },
-    { ask: 'An entryway that says welcome home', where: 'Just inside their front door', w: 3, d: 3, floor: 'check', paper: 'cream', likes: ['art', 'plants', 'lights'] },
-    { ask: 'A coffee bar corner for slow mornings', where: 'Their kitchen corner', w: 3, d: 3, floor: 'check', paper: 'honey', likes: ['table', 'warm', 'lights'] },
-    { ask: 'A crafting corner with room to spread out', where: 'Their sunroom', w: 5, d: 4, floor: 'planks', paper: 'cream', likes: ['table', 'art', 'lights'] },
-    { ask: 'A bedroom that feels like a hotel', where: 'Their bedroom', w: 5, d: 5, floor: 'planks', paper: 'blue', likes: ['bed', 'soft', 'cool'] },
-    { ask: 'A gallery wall and a bench to sit by it', where: 'Their hallway', w: 4, d: 3, floor: 'planks', paper: 'cream', likes: ['art', 'seating', 'warm'] },
-    { ask: 'A winter corner for hot cocoa nights', where: 'By their fireplace', w: 4, d: 4, floor: 'planks', paper: 'rose', likes: ['seating', 'soft', 'warm'] },
-    { ask: 'A tiny music corner with a comfy chair', where: 'A corner of their living room', w: 4, d: 3, floor: 'planks', paper: 'lilac', likes: ['seating', 'art', 'lights'] },
-    { ask: 'A pet corner their dog won\'t leave', where: 'Their living room', w: 4, d: 4, floor: 'planks', paper: 'honey', likes: ['rug', 'soft', 'plants'] },
-    { ask: 'A calm corner to stretch and breathe', where: 'Their bedroom window', w: 4, d: 4, floor: 'planks', paper: 'sage', likes: ['rug', 'plants', 'cool'] }
+    { ask: 'A cozy spot to read on weekends', where: 'Their living room corner', w: 6, d: 6, floor: 'planks', paper: 'cream', likes: ['seating', 'books', 'lights'] },
+    { ask: 'A little guest corner for visitors', where: 'Their spare room', w: 6, d: 6, floor: 'planks', paper: 'sage', likes: ['bed', 'soft', 'plants'] },
+    { ask: 'A bright breakfast nook', where: 'By their kitchen window', w: 6, d: 6, floor: 'planks', paper: 'honey', likes: ['table', 'warm', 'plants'] },
+    { ask: 'A desk corner that makes work feel less like work', where: 'Their spare bedroom', w: 6, d: 6, floor: 'planks', paper: 'blue', likes: ['table', 'lights', 'plants'] },
+    { ask: 'A plant shelf corner that gets the morning sun', where: 'Their front window', w: 6, d: 6, floor: 'planks', paper: 'cream', likes: ['plants', 'art', 'warm'] },
+    { ask: 'Somewhere to watch movies all curled up', where: 'Their den', w: 6, d: 6, floor: 'planks', paper: 'lilac', likes: ['seating', 'soft', 'rug'] },
+    { ask: 'A little game night table for four', where: 'Their dining room', w: 6, d: 6, floor: 'planks', paper: 'honey', likes: ['table', 'seating', 'lights'] },
+    { ask: 'A nursery corner that\'s calm and soft', where: 'The baby\'s room', w: 6, d: 6, floor: 'planks', paper: 'rose', likes: ['soft', 'rug', 'cool'] },
+    { ask: 'A kid\'s reading nook with a fun rug', where: 'Their kid\'s room', w: 6, d: 6, floor: 'planks', paper: 'sage', likes: ['rug', 'books', 'soft'] },
+    { ask: 'An entryway that says welcome home', where: 'Just inside their front door', w: 6, d: 6, floor: 'check', paper: 'cream', likes: ['art', 'plants', 'lights'] },
+    { ask: 'A coffee bar corner for slow mornings', where: 'Their kitchen corner', w: 6, d: 6, floor: 'check', paper: 'honey', likes: ['table', 'warm', 'lights'] },
+    { ask: 'A crafting corner with room to spread out', where: 'Their sunroom', w: 6, d: 6, floor: 'planks', paper: 'cream', likes: ['table', 'art', 'lights'] },
+    { ask: 'A bedroom that feels like a hotel', where: 'Their bedroom', w: 6, d: 6, floor: 'planks', paper: 'blue', likes: ['bed', 'soft', 'cool'] },
+    { ask: 'A gallery wall and a bench to sit by it', where: 'Their hallway', w: 6, d: 6, floor: 'planks', paper: 'cream', likes: ['art', 'seating', 'warm'] },
+    { ask: 'A winter corner for hot cocoa nights', where: 'By their fireplace', w: 6, d: 6, floor: 'planks', paper: 'rose', likes: ['seating', 'soft', 'warm'] },
+    { ask: 'A tiny music corner with a comfy chair', where: 'A corner of their living room', w: 6, d: 6, floor: 'planks', paper: 'lilac', likes: ['seating', 'art', 'lights'] },
+    { ask: 'A pet corner their dog won\'t leave', where: 'Their living room', w: 6, d: 6, floor: 'planks', paper: 'honey', likes: ['rug', 'soft', 'plants'] },
+    { ask: 'A calm corner to stretch and breathe', where: 'Their bedroom window', w: 6, d: 6, floor: 'planks', paper: 'sage', likes: ['rug', 'plants', 'cool'] }
   ];
   // their 3: the 18 fall into 6 sets of 3 with nothing in common ([n, n+6, n+12]); a stable hash of the id picks the set.
   // Two people share a brief only when they share the whole set (1 in 6), and no two in a set ask for the same kind of room

@@ -2,8 +2,8 @@
 
 Date: 2026-12-13
 From: Designer
-Status: open
-PRs: (this file's PR)
+Status: done
+PRs: see the changelog, Dec 13
 
 Keegan, Dec 13: the room gigs felt like "fitting all the things into such a small space". Keegan's call: make them a bit bigger, but "it would still need to be comfy though, not a storage simulator". The rule changed in this PR: spec 006, part F (Room to breathe, The comfy rule, Judging it). 0 PixelLab gens.
 

@@ -2,8 +2,8 @@
 
 Date: 2026-12-13
 From: Designer
-Status: open
-PRs: none yet
+Status: done
+PRs: see the changelog, Dec 13
 
 Keegan's call, Dec 13, 2026: soften the outlines on the PixelLab furniture in code first (0 PixelLab gens), then Keegan looks on the phone before any piece is redrawn.
 

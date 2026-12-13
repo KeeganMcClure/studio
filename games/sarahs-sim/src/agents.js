@@ -7,6 +7,12 @@
 (function () {
   var FH = SS.FH;
   function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+  var SETTLE_MS = 250;
+  // a cat's slow blink (free animation fixes, Job 7): while the slow-blink bubble shows (2.6 s, together.js), its eyes shut for
+  // about 600 ms near the middle, at the sit picture's eye points (Job 2). Sitting front-on only; with no picture, as before
+  var BLINK_SHUT = [900, 1500];
+  function catBlinking(a, walking) { var b = a.bubble; if (walking || !b || b.icon !== 'blink' || !b.until || a.pose !== 'sit' || a.side) return false; var shown = 2600 - (b.until - performance.now()); return shown >= BLINK_SHUT[0] && shown < BLINK_SHUT[1]; }
+  SS.catBlinking = catBlinking;   // the soft settle's dip: one beat of the game's four a second (Job 6)
   function rand(a, b) { return a + Math.random() * (b - a); }
 
   function Agent(who, kind, f, x, y) {
@@ -19,6 +25,13 @@
       if (a.hop && performance.now() < a.hop) p = [p[0], p[1] - 2];   // a little hop (together.js)
       if (a.sway) p = [p[0] + Math.floor(performance.now() / 500) % 2, p[1]];   // a 1 px sway side to side
       var walking = a.path.length > 0, beat = Math.floor(a.walked * 4) % 4;
+      if (a.pose !== a.poseWas) {   // when this pose began: a flop plays once from it
+        // sitting down, lying down or getting up: a soft settle, one beat dipped 1 px, then the pose (free animation fixes, Job 6)
+        if (a.kind === 'person' && a.poseWas && (/^(sit|lie)$/.test(a.pose) || /^(sit|lie)$/.test(a.poseWas))) a.settleAt = performance.now();
+        a.poseWas = a.pose; a.poseAt = performance.now();
+      }
+      var settle = a.settleAt && performance.now() - a.settleAt < SETTLE_MS ? 1 : 0;   // nothing waits on it: taps work as now
+      if (settle) { c.save(); c.translate(0, 1); }
       var pose = walking ? (beat === 0 ? 'walk1' : beat === 2 ? 'walk2' : (a.kind === 'cat' ? 'walk2' : 'stand')) : a.pose;
       // facings are kept in the home's own directions; the view turns them (view.js). Standing still, people face the front
       var fc = SS.vface(a.flip, walking && a.back);
@@ -37,13 +50,18 @@
           var ch = SS.G.W.byUid[a.on]; if (away && ch && /desk-chair/.test(ch.id)) chairBack = ch;
         }
         var act = walking ? null : a.act; if (act && !/^(eat|type|game)$/.test(act.kind)) fc = { flip: !!act.flip, back: !!act.back };   // an action pose keeps its own view (poses.js)
-        a.top = SS.person(c, a.who, p[0], p[1], { pose: pose, back: fc.back, flip: fc.flip, t: performance.now(), arms: walking || sitMode === 'back' ? null : a.arms, seatH: a.z || 0, sit: sitMode, look: SS.mapWear ? SS.mapWear(SS.G, a.who) : null, act: act });
+        var gl = a.glance; if (gl && !walking && !act && !sitMode && performance.now() < gl.until && gl.at.f === a.f) { var gq = SS.vp(gl.at.x, gl.at.y, 0), mq = SS.vp(a.x, a.y, 0); if (gq[0] !== mq[0]) fc = { flip: gq[0] < mq[0], back: false }; }   // a glance at the other, or a cat going by (free animation fixes, Job 7)
+        var wink = a.wink && a.wink - performance.now() > 600 ? 1 : 0;   // the wink touch (touches.js): one eye shut for its first 300 ms
+        a.top = SS.person(c, a.who, p[0], p[1], { pose: pose, back: fc.back, flip: fc.flip, t: performance.now(), wink: wink, arms: walking || sitMode === 'back' ? null : a.arms, seatH: a.z || 0, sit: sitMode, look: SS.mapWear ? SS.mapWear(SS.G, a.who) : null, act: act });
         a.lastP = p;   // in their Style outfit (spec 002, part F)
         a.sitMode = pose === 'sit' ? (sitMode || ((a.z || 0) < 9 ? 'low' : 'front')) : null;
         if (chairBack && a.top !== undefined) drawChairBack(c, chairBack, a.top + (SS.SIT_BODY[a.who] || SS.SIT_BODY.sarah).hip - 12);   // the desk chair's back over the lower back
       }
-      else if (a.petFx && !walking && SS.catPose) SS.catPose(c, a.who, p[0], p[1], { flip: SS.vface(a.flip, a.back).flip, happy: a.petFx.happy, lean: a.petFx.lean, lick: a.petFx.lick });   // petted: eyes shut, leaning in (action-poses-v1)
-      else SS.cat(c, a.who, p[0], p[1], { pose: walking ? (beat < 2 ? 'walk1' : 'walk2') : a.pose, flip: SS.vface(a.flip, a.back).flip, hat: SS.G && (SS.G.xmasDay || SS.G.partyHat), bow: a.who === 'ralph' && SS.G && SS.G.save && !!SS.G.save.ralphBow });
+      else if (a.petFx && !walking && SS.catPose) { var pf = { flip: SS.vface(a.flip, a.back).flip, happy: a.petFx.happy, lean: a.petFx.lean, lick: a.petFx.lick, hat: SS.G && (SS.G.xmasDay || SS.G.partyHat), bow: a.who === 'ralph' && SS.G && SS.G.save && !!SS.G.save.ralphBow };   // petted: eyes shut, leaning in (action-poses-v1)
+        if (!(SS.artCatPet && SS.artCatPet(c, a.who, p[0], p[1], pf))) SS.catPose(c, a.who, p[0], p[1], pf); }   // its sit picture, hat and bow kept (free animation fixes, Job 2); the code cat with no picture
+      else if (catBlinking(a, walking) && SS.artCatPet && SS.artCatPet(c, a.who, p[0], p[1], { flip: SS.vface(a.flip, a.back).flip, happy: true, hat: SS.G && (SS.G.xmasDay || SS.G.partyHat), bow: a.who === 'ralph' && SS.G && SS.G.save && !!SS.G.save.ralphBow })) {}   // the slow blink: its sit picture, eyes shut (Job 7)
+      else SS.cat(c, a.who, p[0], p[1], { pose: walking ? (beat < 2 ? 'walk1' : 'walk2') : a.pose === 'sit' && a.side ? 'sitside' : a.pose, step: walking ? beat : undefined, since: a.poseAt, flip: SS.vface(a.flip, a.back).flip, hat: SS.G && (SS.G.xmasDay || SS.G.partyHat), bow: a.who === 'ralph' && SS.G && SS.G.save && !!SS.G.save.ralphBow });
+      if (settle) c.restore();
       // Ralph in his red bowtie, seen on the map for the first time: the memory book moment (bug round Job 4, Dec 8)
       if (a.who === 'ralph' && SS.G && SS.G.save && SS.G.save.ralphBow && !SS.G.menu && SS.G.screen === 'home' && SS.moment) SS.moment(SS.G, 'ralph-bow', { f: a.f, x: a.x, y: a.y });
       var headY = p[1] - (a.kind === 'cat' || a.kind === 'dog' ? 22 : a.pose === 'lie' ? 16 : a.pose === 'bath' ? 34 : 42);
@@ -78,6 +96,17 @@
     var lanes = d.w >= 2 ? [d.w * .3, d.w * .7] : [d.w / 2], u = lanes[0], best = 1e9;
     lanes.forEach(function (l) { var q = M.wp(l, d.d * .5), dd = Math.hypot(q[0] - a.x, q[1] - a.y); if (dd < best) { best = dd; u = l; } });
     var vHead = Math.min(.5, d.d * .25), top = (d.seat || 13) + 2, half = Math.min(.24, d.w / 4 - .04);
+    // asleep alone in pictures (pose-bed-solo; the art request's For the Developer): the pillow at the bed's head end in her
+    // lane, the anchor at the foot of the covers, with a slow breath. Scrolling in bed stays code (free animation fixes, Job 5)
+    // The picture is seen from above with the pillow at its top, so it fits a bed whose head end is up the screen; a bed turned
+    // with its head end toward you keeps the code head and covers
+    var sh = M.wp(u, .12), sf = M.wp(u, d.d - .08), shq = SS.vp(sh[0], sh[1], Z + top), sfq = SS.vp(sf[0], sf[1], Z + top);
+    var solo = a.arms !== 'phone' && shq[1] < sfq[1] - 4 && SS.artBedSolo && SS.artBedSolo(a.who);
+    if (solo) {
+      var sx = Math.round((shq[0] + sfq[0]) / 2), sy = Math.round(sfq[1]);
+      var sim = SS.bedBreathing(performance.now()) ? SS.bedBreath(solo.im, 1) : solo.im; c.imageSmoothingEnabled = false; c.drawImage(sim, sx - solo.an[0], sy - solo.an[1]);
+      return [sx, sy - solo.an[1] + 2];
+    }
     var hw = M.wp(u, vHead), hv = SS.vxy(hw[0], hw[1]);
     var f0 = M.wp(u - half, vHead + .24), f1 = M.wp(u + half, d.d - .12), vr = SS.vrect(Math.min(f0[0], f1[0]), Math.min(f0[1], f1[1]), Math.max(f0[0], f1[0]), Math.max(f0[1], f1[1]));
     var feet = M.wp(u, d.d - .2), fv = SS.vxy(feet[0], feet[1]), headNear = hv[0] + hv[1] > fv[0] + fv[1];
@@ -175,10 +204,10 @@
     if (!W.walkable(st.f, st.x, st.y)) { var q = StudioMove.nearestOpen(st.x, st.y, W.lot, W.lot, function (x, y) { return W.walkable(st.f, x, y); }); if (q) { a.x = q[0] + .5; a.y = q[1] + .5; a.z = 0; st = a.tile(); } }
     var nodes = W.path({ f: st.f, x: st.x, y: st.y }, goal);
     if (!nodes) return false;
-    a.path = waypoints(nodes);
+    a.path = waypoints(nodes); a.side = false;
     return true;
   }
-  function getUp(W, a) { if (a.on || a.pose === 'bath' || a.pose === 'sit' || a.pose === 'lie' || a.pose === 'loaf' || a.pose === 'curl') { var u = a.onTile; a.on = null; a.z = 0; a.pose = a.kind === 'cat' ? 'sit' : 'stand'; if (u) { a.x = u[0] + .5; a.y = u[1] + .5; } a.onTile = null; } a.face = null; a.table = null; }
+  function getUp(W, a) { if (a.on || a.pose === 'bath' || a.pose === 'sit' || a.pose === 'lie' || a.pose === 'loaf' || a.pose === 'curl' || a.pose === 'eat' || a.pose === 'lick' || a.pose === 'play') { var u = a.onTile; a.on = null; a.z = 0; a.pose = a.kind === 'cat' ? 'sit' : 'stand'; if (u) { a.x = u[0] + .5; a.y = u[1] + .5; } a.onTile = null; } a.face = null; a.table = null; }
   function step(a, dt) {
     if (!a.path.length) { if (a.arrive) { var done = a.arrive; a.arrive = null; done(); } return; }   // already there
     var wp = a.path[0];
@@ -253,7 +282,9 @@
     if (a.wait <= 0 && catNudge(G, a)) return;
     if (a.wait > 0) return;
     if (a.next) { var np = W.byUid[a.next]; a.next = null; a.react = null; if (np && (W.def(np).nap || W.def(np).kind === 'rug')) { seatOn(W, a, np, a.who === 'louie' ? 'curl' : 'loaf'); if (a.who === 'louie') SS.moment(G, 'louie-nap', { f: a.f, x: a.x, y: a.y }); a.bubble = { icon: 'z', until: performance.now() + 9000 }; a.wait = rand(14, 30); return; } }
-    getUp(W, a); a.bubble = null;
+    // a cat sitting a while grooms now and then, about one time in four, for 3 to 5 seconds (free animation fixes, Job 1)
+    if (a.pose === 'sit' && !a.side && !a.on && Math.random() < .25) { a.pose = 'lick'; a.wait = rand(3, 5); return; }
+    getUp(W, a); a.bubble = null; a.side = false;
     var roll = Math.random();
     // Louie naps most of the day in the coziest spot; Ralph flops in the middle of the floor and lies on rugs
     var naps = W.pieces.filter(function (p) { var d = W.def(p); return !p.host && !p.wall && (d.nap || (a.who === 'ralph' && d.kind === 'rug')); });
@@ -268,9 +299,25 @@
     // wander: mostly on this floor, now and then up or down the stairs
     var f = roll > .92 ? Math.floor(Math.random() * W.floors) : a.f, tries = 0, gx, gy;
     do { gx = W.ax + Math.floor(Math.random() * W.home.w); gy = W.ay + Math.floor(Math.random() * W.home.d); tries++; } while (!W.walkable(f, gx, gy) && tries < 30);
-    if (tries < 30 && walkTo(W, a, function (ff, x, y) { return ff === f && x === gx && y === gy; })) a.arrive = function () { a.pose = 'sit'; a.wait = rand(3, 9); };
+    if (tries < 30 && walkTo(W, a, function (ff, x, y) { return ff === f && x === gx && y === gy; })) a.arrive = function () { a.pose = 'sit'; a.side = Math.random() < .5; a.wait = rand(3, 9); };   // half the time it sits side-on, the way it walked
     else a.wait = rand(2, 5);
   }
+  // after FILL, each hungry cat walks to the bowl and eats for about 6 seconds, its eat picture facing the bowl (free animation
+  // fixes, Job 1). Two cats take two sides of the bowl when it has them
+  var EAT_HUNGRY = .6;
+  function catsEat(G, bowl) {
+    var W = G.W; if (!bowl || !W.byUid[bowl.uid] || G.mode !== 'life') return;
+    var tiles = W.useTiles(bowl), n = 0, ft = W.foot(bowl), bx = (ft[0] + ft[2]) / 2, by = (ft[1] + ft[3]) / 2;
+    [G.cats.louie, G.cats.ralph].forEach(function (cat) {
+      if (!cat || cat.held || cat.hidden || SS.catNeedsOf(G, cat.who).hunger >= EAT_HUNGRY) return;
+      var ut = tiles[Math.min(n, tiles.length - 1)]; if (!ut) return;
+      getUp(W, cat); cat.arrive = null; cat.react = null;
+      if (!walkTo(W, cat, function (f, x, y) { return f === W.floorOf(bowl) && x === ut[0] && y === ut[1]; })) return;
+      n++;
+      cat.arrive = function () { if (!W.byUid[bowl.uid]) return; var dx = bx - cat.x, dy = by - cat.y; cat.flip = (dx - dy) < 0; cat.back = (dx + dy) < 0; cat.pose = 'eat'; cat.wait = 6; };
+    });
+  }
+  SS.catsEat = catsEat;
   // a cat with a low need nudges her (spec 006, part D): hungry, Louie sits by the bowl and chats and Ralph flops by the
   // fridge; bored, a cat knocks a small thing off a table (it can always be picked back up); a dirty box, a grumpy face by it
   function catNudge(G, a) {
@@ -413,11 +460,29 @@
     kd.left -= dt;
     if (kd.left > 0) return;
     if (kd.at === 'stove' && /cook|dinner|breakfast|lunch/i.test(kd.text)) serveMeal(G);
+    if (SS.moodKeegan) SS.moodKeegan(G, kd);   // the mood it leaves him (needs.js; spec 006 part C)
     if (kd.tv && G.W.byUid[kd.tv]) G.W.byUid[kd.tv].lit = false; K.act = null;   // the TV goes off when he stops
     startActivity(G, false);
     if (G.waitK0) { var job = G.waitK0; G.waitK0 = null; SS.chooseAction(G, job.target, job.act); }
   }
 
+  // small cute touches (free animation fixes, Job 7): both idle within 4 tiles, now and then one turns to face the other for
+  // a few seconds, then back to what they were doing; a cat walking by within 2 tiles can get the same glance. Only the
+  // facing they're drawn with changes (the draw above), so nothing they're doing waits on it, and nothing is saved
+  var GLANCE_NEAR = 4, GLANCE_CAT = 2, GLANCE_EVERY = 12;   // tiles; about once in this many seconds while they're close
+  function idleNow(G, a) { return !a.hidden && !a.inPic && !a.path.length && !a.act && !a.face && (a.pose === 'stand' || a.pose === 'sit') && !(a === G.people.sarah && G.act); }
+  function glances(G, dt, now) {
+    if (G.scene || G.tgRest) return;
+    var S = G.people.sarah, K = G.people.keegan; if (!S || !K) return;
+    var near = function (a, b, r) { return a.f === b.f && Math.abs(a.x - b.x) + Math.abs(a.y - b.y) <= r; }, busy = function (a) { return a.glance && now < a.glance.until; };
+    [S, K].forEach(function (a) { if (a.glance && (now >= a.glance.until || !idleNow(G, a))) a.glance = null; });
+    if (!busy(S) && !busy(K) && idleNow(G, S) && idleNow(G, K) && near(S, K, GLANCE_NEAR) && Math.random() < dt / GLANCE_EVERY) { var by = Math.random() < .5 ? S : K; by.glance = { at: by === S ? K : S, until: now + rand(2, 4) * 1000 }; }
+    [G.cats && G.cats.louie, G.cats && G.cats.ralph].forEach(function (cat) {
+      if (!cat || !cat.path.length || cat.glanced) { if (cat && !cat.path.length) cat.glanced = false; return; }
+      [S, K].forEach(function (a) { if (!cat.glanced && !busy(a) && idleNow(G, a) && near(a, cat, GLANCE_CAT)) { cat.glanced = true; if (Math.random() < .5) a.glance = { at: cat, until: now + 2000 }; } });   // one chance a walk
+    });
+  }
+  SS.glances = glances;
   SS.updateAgents = function (G, dt) {
     var now = performance.now();
     G.agents.forEach(function (a) {
@@ -426,6 +491,7 @@
       if (a.kind === 'cat') catThink(G, a, dt);
       if (a.on && !G.W.byUid[a.on]) getUp(G.W, a);   // her seat was moved or put away
     });
+    if (G.mode === 'life') glances(G, dt, now);
     if (G.mode === 'life') { runActions(G, dt); SS.tickNeeds(G, dt); keeganDay(G, dt); SS.tickPhone(G, dt); if (SS.TG) SS.TG.update(G, dt); }
     if (G.party) SS.partyTick(G, dt);   // guests arriving and mingling (party.js)
   };
@@ -608,7 +674,7 @@
     if (tg.piece && (tg.piece.level !== undefined || tg.piece.clumps !== undefined)) { delete tg.piece.level; delete tg.piece.clumps; SS.forgetSprite(tg.piece.uid); }   // the bowl and the litter box follow the cats' needs again
     if (tg.piece && (tg.piece.out || tg.piece.open)) { tg.piece.out = false; tg.piece.open = false; SS.forgetSprite(tg.piece.uid); }   // the book goes back, the fridge door shuts
     if (A.louie) { A.louie.held = false; A.louie.z = 0; A.louie.wait = 2; }
-    if (tg.agent && tg.agent.kind === 'cat') { tg.agent.held = false; tg.agent.wait = 3; }
+    if (tg.agent && tg.agent.kind === 'cat') { tg.agent.held = false; tg.agent.wait = 3; if (tg.agent.pose === 'play') tg.agent.pose = 'sit'; }
     if (A.keegan) { var K = G.people.keegan; K.bubble = null; K.extra = null; K.path = []; K.arrive = null; getUp(W, K); var seat = A.keegan.seat && W.byUid[A.keegan.seat]; if (G.kday && G.kday.piece && W.byUid[G.kday.piece]) { G.kday.left = Math.max(G.kday.left, 60); startActivityBack(G); seat = null; } if (seat && !seat.host) { var ut = W.useTiles(seat)[0]; if (ut) { K.f = W.floorOf(seat); K.x = ut[0] + .5; K.y = ut[1] + .5; } seatOn(W, K, seat, 'sit'); } }
     if (!cancelled && A.started) effect(G, a, tg);
     if (a.how === 'sit' || a.how === 'lie' || a.how === 'tub' || (a.fx === 'eat' && s.on)) getUp(W, s);
@@ -679,7 +745,7 @@
     var beat = Math.floor(A.t * 4);   // the game's beat: 4 a second (action-poses-v1)
     if (a.fx === 'pet' || a.fx === 'treat') kneelPose(G, s, A.job.target.agent, a.fx === 'treat', beat);   // kneeling by the cat (poses.js)
     if (a.fx === 'treat' && A.t > 2) A.job.target.agent.bubble = { icon: 'heart', until: now + 1500 };
-    if (a.fx === 'play') { var tgt = A.job.target.agent; tgt.pose = Math.floor(A.t * 2) % 2 ? 'sit' : 'loaf'; s.extra = function (c, p) { wandToward(c, p, s, tgt, A.t); }; }
+    if (a.fx === 'play') { var tgt = A.job.target.agent; tgt.pose = 'play'; tgt.side = false; s.extra = function (c, p) { wandToward(c, p, s, tgt, A.t); }; }   // the cat's play picture, facing the wand (in code: the sit and the loaf by turns)
     if (a.fx === 'chat') { var K = G.people.keegan; var talk = Math.floor(A.t / 1.4) % 2; s.bubble = talk ? { icon: 'dots' } : null; K.bubble = talk ? null : { icon: Math.floor(A.t / 2.8) % 2 ? 'heart' : 'dots' }; }
     if (a.fx === 'hug' || a.fx === 'kiss') hugPose(G, s, G.people.keegan, a.fx === 'kiss', beat);   // one picture of the pair (poses.js)
     if (a.fx === 'call') { // Video-call Mom: her phone up (the phone arms), the call bubble, hearts rising; a dead phone ends the call
@@ -698,12 +764,14 @@
   }
   function effect(G, a, tg) {
     var W = G.W, s = G.people.sarah;
+    if (SS.moodAct) SS.moodAct(G, a, tg);   // the mood it leaves (needs.js; spec 006 part C)
     if (a.fx === 'lamp') { SS.snd.fx('lamp'); tg.piece.lit = !tg.piece.lit; tg.piece.manual = SS.dayText(SS.now()); G.changed(true); }
     if (a.fx === 'paint') makeCraft(G, 'painting', tg.piece);
     if (a.fx === 'craft') makeCraft(G, SS.season(SS.now()), tg.piece);
     if (a.fx === 'pet') tg.agent.bubble = { icon: 'heart', until: performance.now() + 2000 };
     if (a.fx === 'play') SS.fillCats(G, 'play', tg.agent.who === 'ralph' ? 1 : .5, tg.agent.who);   // the feather wand: Ralph's favorite, double
     if (a.fx === 'treat') SS.fillCats(G, 'hunger', .2, tg.agent.who);
+    if (a.fx === 'fill') catsEat(G, tg.piece);   // the hungry cats come and eat (before the bowl fills their need)
     if (a.fx === 'fill') { SS.guideDid(G, 'bowl'); SS.fillCats(G, 'hunger', 1); [G.cats.louie, G.cats.ralph].forEach(function (cat) { cat.bubble = { icon: 'heart', until: performance.now() + 2500 }; cat.wait = Math.min(cat.wait, .5); }); G.catFull = true; G.version++; }
     if (a.fx === 'open') SS.openGift(G, tg.piece);
     if (a.fx === 'eat') { W.remove(tg.piece); SS.fillNeeds(G, 'keegan', { hunger: .6 }, 1); G.changed(true); }   // a meal fills hunger for both of them (spec 006, part E)

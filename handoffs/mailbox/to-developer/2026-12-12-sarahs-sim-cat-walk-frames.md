@@ -2,8 +2,8 @@
 
 Date: 2026-12-12
 From: Designer
-Status: open
-PRs: none yet
+Status: done
+PRs: see the changelog, Dec 13
 
 Keegan's call, Dec 12, 2026: the cats should walk with every walk frame they already have. 0 PixelLab gens: the pictures are already in.
 

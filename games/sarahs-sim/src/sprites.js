@@ -4,7 +4,8 @@
 // (studio-bible/art-style.md, Animation: one body rig, poses move its parts).
 //   SS.person(c, who, x, y, o)   who 'sarah' | 'keegan'; x, y = the point between the feet; o = {pose: 'stand' 'walk1' 'walk2'
 //                                'sit' 'lie', back: true (seen from behind), flip: true (facing the other way), t}
-//   SS.cat(c, who, x, y, o)      who 'louie' | 'ralph'; o = {pose: 'sit' 'loaf' 'curl' 'walk1' 'walk2', flip, t}
+//   SS.cat(c, who, x, y, o)      who 'louie' | 'ralph'; o = {pose: 'sit' 'loaf' 'curl' 'walk1' 'walk2' (step: the walk beat)
+//                                'eat' 'lick' 'play' 'sitside' 'flop' (since: when the pose began), flip, t}
 (function () {
   var C = {
     o: '#3b2430',
@@ -678,6 +679,10 @@
     var pose = o.pose || 'sit', walk = pose === 'walk1' || pose === 'walk2';
     if (SS.artCat(c, who, pose, x, y, o)) return;   // a PixelLab cat pose (spec 012), or the code drawing below
     if (SS.zseen) SS.zseen('code-cat');
+    // the moves drawn only as pictures (free animation fixes, Job 1) are what they were in code: eating, grooming and the side
+    // sit are the sit; playing with the wand swaps the sit and the loaf every half second
+    if (pose === 'play') pose = Math.floor((o.t !== undefined ? o.t : performance.now()) / 500) % 2 ? 'sit' : 'loaf';
+    else if (pose === 'eat' || pose === 'lick' || pose === 'sitside') pose = 'sit';
     if (pose === 'box') { catBox(c, x, y, who, o); return; }   // in a box: the box's code version (the picture is box above)
     var img = catImg(who, walk || pose === 'flop' ? 'loaf' : pose, o.bow);   // flopped: the loaf in code
     var bob = walk && pose === 'walk2' ? 1 : 0;

@@ -101,11 +101,11 @@ window.SS_PRIVATE = {
       set: 'curio', thanks: 'A placeholder thank-you line.',
       story: [
         { lines: ['Placeholder visit 1, line one.', 'Placeholder visit 1, line two.'], ask: ['A placeholder ask for gig 1?'],
-          gig: { ask: 'Placeholder gig 1', where: 'Their place', w: 4, d: 3, floor: 'planks', paper: 'cream', likes: ['seating', 'lights'] } },
+          gig: { ask: 'Placeholder gig 1', where: 'Their place', w: 6, d: 6, floor: 'planks', paper: 'cream', likes: ['seating', 'lights'] } },
         { lines: ['Placeholder visit 2, line one.', 'Placeholder visit 2, line two.'], ask: ['A placeholder ask for gig 2?'],
-          gig: { ask: 'Placeholder gig 2', where: 'Their place', w: 4, d: 3, floor: 'planks', paper: 'sage', likes: ['books', 'table'] } },
+          gig: { ask: 'Placeholder gig 2', where: 'Their place', w: 6, d: 6, floor: 'planks', paper: 'sage', likes: ['books', 'table'] } },
         { lines: ['Placeholder visit 3, line one.', 'Placeholder visit 3, line two.'], ask: ['A placeholder ask for gig 3?'],
-          gig: { ask: 'Placeholder gig 3', where: 'Their place', w: 4, d: 4, floor: 'planks', paper: 'honey', likes: ['plants', 'warm'] } },
+          gig: { ask: 'Placeholder gig 3', where: 'Their place', w: 6, d: 6, floor: 'planks', paper: 'honey', likes: ['plants', 'warm'] } },
         { lines: ['Placeholder visit 4, line one.', 'Placeholder visit 4, line two.'], ask: ['A placeholder ask for the big room?'],
           gig: { ask: 'Placeholder big room', where: 'Their place across town', w: 7, d: 6, floor: 'planks', paper: 'cream', likes: ['seating', 'table', 'lights'] } }
       ] },
@@ -132,11 +132,11 @@ window.SS_PRIVATE = {
       set: 'kitchen', thanks: 'A placeholder thank-you from the group.',
       story: [
         { lines: [{ who: 'grown-up-a', line: 'Placeholder group visit 1.' }, { who: 'grown-up-b', line: 'Placeholder reply 1.' }], ask: [{ who: 'grown-up-a', line: 'A placeholder ask for gig 1?' }],
-          gig: { ask: 'Placeholder group gig 1', where: 'Their place', w: 4, d: 3, floor: 'planks', paper: 'cream', likes: ['table', 'lights'] } },
+          gig: { ask: 'Placeholder group gig 1', where: 'Their place', w: 6, d: 6, floor: 'planks', paper: 'cream', likes: ['table', 'lights'] } },
         { lines: [{ who: 'grown-up-b', line: 'Placeholder group visit 2.' }, { who: 'grown-up-a', line: 'Placeholder reply 2.' }], ask: [{ who: 'grown-up-b', line: 'A placeholder ask for gig 2?' }],
-          gig: { ask: 'Placeholder group gig 2', where: 'Their place', w: 4, d: 3, floor: 'planks', paper: 'sage', likes: ['plants', 'warm'] } },
+          gig: { ask: 'Placeholder group gig 2', where: 'Their place', w: 6, d: 6, floor: 'planks', paper: 'sage', likes: ['plants', 'warm'] } },
         { lines: [{ who: 'grown-up-a', line: 'Placeholder group visit 3.' }, { who: 'grown-up-b', line: 'Placeholder reply 3.' }], ask: [{ who: 'grown-up-a', line: 'A placeholder ask for gig 3?' }],
-          gig: { ask: 'Placeholder group gig 3', where: 'Their place', w: 4, d: 4, floor: 'planks', paper: 'honey', likes: ['seating', 'books'] } },
+          gig: { ask: 'Placeholder group gig 3', where: 'Their place', w: 6, d: 6, floor: 'planks', paper: 'honey', likes: ['seating', 'books'] } },
         { lines: [{ who: 'grown-up-b', line: 'Placeholder group visit 4.' }, { who: 'grown-up-a', line: 'Placeholder reply 4.' }], ask: [{ who: 'grown-up-b', line: 'A placeholder ask for the big room?' }],
           gig: { ask: 'Placeholder big family room', where: 'Their place across town', w: 7, d: 6, floor: 'planks', paper: 'cream', likes: ['seating', 'table', 'lights'] } }
       ] }

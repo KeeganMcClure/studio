@@ -299,6 +299,7 @@
     start: function (G, S, st) {
       ['sarah', 'keegan'].forEach(function (w) { var n = SS.needsOf(G, w); if (st.fun) n.fun = Math.min(1, n.fun + st.fun); if (st.energy) n.energy = Math.min(1, n.energy + st.energy); if (st.hunger) n.hunger = Math.max(.1, Math.min(1, n.hunger + st.hunger)); });
       if (st.glow) TG.state(G).glowUntil = Date.now() + st.glow * 60000;
+      if (SS.moodDid) SS.moodDid(G, 'both', st.mood || 'keegan');   // LOVED, or the moment's own [word, reason] from the private file (spec 006 part C)
       G.changed && G.changed(true);
       return false;
     }
@@ -547,7 +548,7 @@
     var hw = M.wp(d.w / 2, .12), fw = M.wp(d.w / 2, d.d - .08), hq = SS.vp(hw[0], hw[1], Z + top), fq = SS.vp(fw[0], fw[1], Z + top);
     var x = Math.round((hq[0] + fq[0]) / 2), y = Math.round(fq[1]), mid = M.wp(d.w / 2, d.d / 2), vc = SS.vxy(mid[0], mid[1]), y0 = y - P.an[1];
     return { kind: 'tg', x0: vc[0] - .3, x1: vc[0] + .3, y0: vc[1] - .3, y1: vc[1] + .3, z0: Z + top, z1: Z + top + 4, head: [x, y0 + 2], art: true,
-      draw: function (c) { SS.drawPairPic(c, P, x - P.an[0], y0, false); } };   // its zoom picture at zoom (spec 015)
+      draw: function (c) { SS.drawPairPic(c, P, x - P.an[0], y0, false, SS.bedBreathing(performance.now())); } };   // its zoom picture at zoom (spec 015), with the slow breath
   }
   TG.bedPairArt = bedPairArt;
   // two people standing in one picture (side view, facing right as drawn): on the hug pair's floor line, the far one's feet
@@ -641,7 +642,7 @@
       { k: 'hearts', n: 3 },
       { k: 'catDoor', talker: 'louie', flopper: 'ralph', lines: cats.door || [] },
       { k: 'fade', secs: 1, line: TG.pick(G, 'nightLine', r.line || []) },
-      { k: 'stake', fun: 1, energy: .15, hunger: -.25, glow: 60 },   // the clock stays real (Keegan, Dec 7); needs move as if an hour went by
+      { k: 'stake', fun: 1, energy: .15, hunger: -.25, glow: 60, mood: r.mood },   // the clock stays real (Keegan, Dec 7); needs move as if an hour went by
       { k: 'call', fn: function () { TG.state(G).nightDay = today(); SS.moment(G, 'cozy-night'); TG.page(G, 'nightIn'); } },
       { k: 'end' },
       { k: 'unfade' }
