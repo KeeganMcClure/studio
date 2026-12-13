@@ -105,6 +105,46 @@ People have three soft needs (bible, Needs):
 - **Keegan's needs:** he has the same three, but he looks after them himself as part of idle life. They're shown only when she taps him.
 - **Sandbox:** no needs (bible, Modes).
 
+### A mood with a reason
+
+Keegan's call, Dec 13, 2026, from the life-sim comparison (Sarah's favorite game is The Sims 4, where every Sim shows how they feel and why). 0 PixelLab gens: words only.
+
+1. **Where:** the meters card (tap Sarah, or tap Keegan for his) gets one line under the name and what they're doing: the mood word in caps, a dot, and a short reason. For example `COZY · fresh out of a bath`. The meters stay as they are. Nowhere else shows it: no icon over her head, no toast.
+2. **Which mood:** the first that fits, in this order:
+   1. **Something nice just happened:** the last finished action in the table below, if it ended within the last 10 minutes of play.
+   2. **A need is low:** the lowest need under a quarter (the same need `SS.lowNeed` already picks).
+   3. **Otherwise:** `CONTENT · all's well`.
+3. **Moods from actions** (*Claude draft*, words open to Keegan):
+
+| Finished action | Mood · reason |
+| --- | --- |
+| Bath | COZY · fresh out of a bath |
+| Cuddle up, lie in | COZY · cuddled up with Keegan |
+| Sleep, nap, go to bed | RESTED · a good sleep |
+| Hug, kiss, chat with Keegan | LOVED · time with Keegan |
+| A note from Keegan found | LOVED · found a note |
+| Paint, seasonal craft | INSPIRED · made something |
+| Read | CONTENT · lost in a book |
+| Watch a show, play a game | HAPPY · a good show (or · game night) |
+| Pet, treat or play with a cat | HAPPY · Louie purred (or Ralph, whoever it was) |
+| Eat a meal, cook together | FULL · Keegan's cooking (or · cooked together) |
+| Snack | FULL · a little snack |
+| Video-call Mom | CHEERFUL · talked to Mom |
+| A gig finished | PROUD · a happy client |
+| A chore minigame | PROUD · got it done |
+| Plant, water, harvest | PROUD · the garden's growing |
+| Open a gift | HAPPY · a surprise |
+| Wind down together | GIGGLY · winding down |
+
+4. **Low needs, always gentle:** energy `SLEEPY · could use a nap`, hunger `PECKISH · something to eat?`, fun `RESTLESS · wants something fun`. Never sad, angry or upset words, and a mood never changes what she can do (pillar 3).
+5. **Keegan's card:** the same rules, from what he last finished on his own or with her: cooking `PROUD · made dinner`, gaming `HAPPY · game night`, school work `FOCUSED · school work`, reading `CONTENT · lost in a book`, crochet `INSPIRED · made something`, plus the shared rows above.
+6. **Together moments** (`together.js`) use `LOVED · time with Keegan` unless the private file gives a moment its own line. No private words go in the repo; the placeholder file has none.
+7. **Fits the card:** a mood word is at most 9 letters and a reason at most 22, so it fits the card at 320 px wide and with Bigger text (wrap to a second line rather than cut it).
+8. **Not saved** (*Claude default*): after a reload the mood starts from the needs, so there's no new save key and no save upgrade.
+9. **Sandbox:** no meters, so no mood.
+
+**Done when:** tapping Sarah or Keegan in Life shows a mood line that matches what they just did, falls back to a gentle low-need line and then to CONTENT, fits at 320, 375 and 430 px with Bigger text on and off, and changes nothing else.
+
 **Done when:** each need goes down only while the game is open, fills from the actions above, and only makes Sarah yawn, sigh or slow down when it's low. In Sandbox, there are no meters.
 
 ## Part D: Keegan, the cats and idle life
