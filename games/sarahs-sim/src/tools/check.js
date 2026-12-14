@@ -6390,6 +6390,51 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('poses that move a little: Sarah\'s stir round a 1 px circle in her hand, the head dipping on a bite, at 1x, 2x and 3x (Keegan, Dec 13, fix 4)', bad.concat(errors)); await ctx.close();
   }
 
+  // ---------- 6ci. the rest of the poses that move a little (Keegan, Dec 13, free animation fixes 4) ----------
+  // typing (both hands drop 1 px every other beat), gaming standing (the hands and controller dip now and then), painting (the
+  // brush hand dabs 1 px toward the easel), the phone (her thumb hand flicks up about once a second), each only inside its
+  // hand box in art.json; reading: a page turns over at the book's top edge (art.json page) every 8 seconds. Sarah in jeans,
+  // Sarah in a dress, Keegan, at 1x, 2x and 3x
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const bad = await page.evaluate(async () => {
+      await StudioArt.ready; if (StudioArt.loadAll) await StudioArt.loadAll();
+      const G = SSG, out = [], art = StudioArt.any(), A = StudioArt; G.confirm = null; G.menu = null; G.openMode('life');
+      const X = 30, Y = 50;
+      const draw = (who, o, z) => { const cv = document.createElement('canvas'); cv.width = 60 * z; cv.height = 70 * z; const c = cv.getContext('2d'); SS.ZOOM = z; let r; try { c.scale(z, z); r = SS.artMapPose(c, who, X, Y, Object.assign({ look: SS.mapWear(G, who) }, o)); } finally { SS.ZOOM = 1; } return { d: c.getImageData(0, 0, cv.width, cv.height).data, w: cv.width, r }; };
+      if (!art) { if (draw('sarah', { pose: 'sit', seatH: 10, act: { kind: 'type', t: 1 } }, 1).r !== null) out.push('with ?art=code a pose is a picture'); return out; }
+      const blink = StudioRig.blink; StudioRig.blink = () => false;
+      const diff = (a, b) => { const px = []; for (let i = 0; i < a.d.length; i += 4) if (a.d[i] !== b.d[i] || a.d[i + 1] !== b.d[i + 1] || a.d[i + 2] !== b.d[i + 2] || a.d[i + 3] !== b.d[i + 3]) px.push([(i / 4) % a.w, Math.floor(i / 4 / a.w)]); return px; };
+      const sit = { pose: 'sit', seatH: 10 };
+      const moves = [['typing', 'pose-type', 'side', Object.assign({ act: { kind: 'type', t: 0 } }, sit), Object.assign({ act: { kind: 'type', t: 1 } }, sit)],
+        ['gaming standing', 'pose-game', 'side', { act: { kind: 'game', t: 0 } }, { act: { kind: 'game', t: 2 } }],
+        ['painting', 'pose-paint', 'side', { act: { kind: 'arms', name: 'paint', t: 0 } }, { act: { kind: 'arms', name: 'paint', t: 1 } }],
+        ['on the phone', 'pose-phone', 'front', { arms: 'phone', t: 500 }, { arms: 'phone', t: 1100 }],
+        ['reading', 'pose-read', 'side', Object.assign({ act: { kind: 'arms', name: 'read', t: 0 }, t: 4000 }, sit), Object.assign({ act: { kind: 'arms', name: 'read', t: 0 }, t: 8000 }, sit)]];
+      try {
+        for (const body of ['sarah', 'sarah-skirt', 'keegan']) {
+          const who = body === 'keegan' ? 'keegan' : 'sarah', o0 = SS.outfitOf(G, 'sarah');
+          if (body === 'sarah-skirt' && !o0.dress) SS.wear(G, 'sarah', 'pink-slip-dress'); else if (body === 'sarah' && o0.dress) SS.wear(G, 'sarah', o0.dress.id);
+          for (const [name, id, v, a, b] of moves) {
+            const e = A.entry(id), mv = name === 'reading' ? e.page : e.hands, an = A.anchor(id, body + '.map.' + v), ay = Y + (a.pose === 'sit' ? 10 : 0);
+            for (const z of [1, 2, 3]) {
+              const f0 = draw(who, a, z), f1 = draw(who, b, z), k = z === 1 ? 1 : 2, sc = z / k, key = body + (z === 1 ? '.map.' : '.zoom.') + v;
+              if (!f0.r) { out.push(body + ' ' + name + ' at ' + z + 'x is not a picture'); continue; }
+              const ch = diff(f0, f1); if (!ch.length) { out.push(body + ' ' + name + ' at ' + z + 'x does not move'); continue; }
+              const bx = name === 'reading' ? [mv[key][0] - k, mv[key][1] - 2 * k, mv[key][0] + k, mv[key][1] - 1] : mv[key][0];
+              const far = ch.filter(([x, y]) => { const px = (x - (X - an[0]) * z) / sc, py = (y - (ay - an[1]) * z) / sc; return px < bx[0] - 1.01 || px > bx[2] + 2.01 || py < bx[1] - 1.01 || py > bx[3] + 2.01; });
+              if (far.length) out.push(body + ' ' + name + ' at ' + z + 'x: ' + far.length + ' pixels change outside its ' + (name === 'reading' ? 'page' : 'hand'));
+            }
+          }
+          const st = draw(who, Object.assign({ act: { kind: 'type', t: 0 } }, sit), 1), st2 = draw(who, Object.assign({ act: { kind: 'type', t: 2 } }, sit), 1);
+          if (diff(st, st2).length) out.push(body + ' typing: the hands are not back in place on the next even beat');
+        }
+      } finally { StudioRig.blink = blink; }
+      return out;
+    });
+    report('poses that move a little, the rest: typing, gaming, painting and the phone in their hands, the read page turn, Sarah, Sarah in a dress and Keegan at 1x, 2x and 3x (Keegan, Dec 13, fix 4)', bad.concat(errors)); await ctx.close();
+  }
+
   // ---------- 6bw. on the sofa together, and a cat past the stairs (Keegan, Dec 13, couch-stairs-shelf 1, 2 and 4) ----------
   // Keegan gaming on the sofa sat side-on beside Sarah sitting front on: on a sofa people sit from the front, so he games in the
   // sit picture with the controller in his lap. Sarah, nearer the camera, drew under him: a person's or a cat's drawing now

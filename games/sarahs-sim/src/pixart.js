@@ -1225,7 +1225,7 @@
     if (P[2] === 'game' && hd) lapPad(pc, hd, colors.skin, (o.act && o.act.t) || 0);
     var X = Math.round(ax), Y = Math.round(ay);
     if (zpic) { var zc = document.createElement('canvas'); zc.width = zpic.width; zc.height = zpic.height; var zx = zc.getContext('2d'); zx.imageSmoothingEnabled = false; zx.drawImage(zpic, 0, 0); if (beard) poseBeard(zx, zpic, G, hd, zpic.width / pic.width, id + '.' + zv); zx.drawImage(cv, 0, 0, zc.width, zc.height); cv = zc; }
-    if (P[2] !== 'pair') cv = poseMove(cv, id, zpic ? zv : view, o, hd, zpic ? zpic.width / pic.width : 1);   // a pose that moves a little (Job 4)
+    if (P[2] !== 'pair') { cv = poseMove(cv, id, zpic ? zv : view, o, hd, zpic ? zpic.width / pic.width : 1); posePage(cv.getContext('2d'), id, zpic ? zv : view, o, zpic ? zpic.width / pic.width : 1); }   // a pose that moves a little (Job 4)
     seen(zpic ? 'pose' : 'map-pose');
     if (zpic) drawZoomPic(c, cv, cv.width / pic.width, an, X, Y, flip);
     else if (flip) { c.save(); c.translate(X + an[0] + 1, Y - an[1]); c.scale(-1, 1); c.drawImage(cv, 0, 0); c.restore(); } else c.drawImage(cv, X - an[0], Y - an[1]);
@@ -1241,15 +1241,39 @@
   //   eat (sitting at the table, or a snack): the head (its heads box, with the hat and beard on it) dips 1 px on each bite
   var POSE_MOVES = {
     'pose-stir': function (o) { var t = o.act && o.act.t; return t === undefined ? null : { box: 'hands', d: [[1, 0], [0, 1], [-1, 0], [0, -1]][t % 4] }; },
-    'pose-snack': function (o) { var a = o.act; if (!a) return null; var bite = a.kind === 'eat' ? a.bite : a.t !== undefined && (a.t % 4) < 2; return bite ? { box: 'head', d: [0, 1] } : null; }
+    'pose-snack': function (o) { var a = o.act; if (!a) return null; var bite = a.kind === 'eat' ? a.bite : a.t !== undefined && (a.t % 4) < 2; return bite ? { box: 'head', d: [0, 1] } : null; },
+    // type: both hands drop 1 px on alternate beats (his act's beat, 0 to 5)
+    'pose-type': function (o) { var t = o.act && o.act.t; return t === undefined ? null : { box: 'hands', d: [0, t % 2], clean: true }; },
+    // game (standing; on a sofa the controller is drawn in the lap and blinks, lapPad): the hands and controller dip 1 px now and then
+    'pose-game': function (o) { var t = o.act && o.act.t; return t === undefined ? null : { box: 'hands', d: [0, t % 6 === 2 || t % 6 === 5 ? 1 : 0], clean: true }; },
+    // paint and craft: the brush hand dabs 1 px toward the easel (the side pictures face it)
+    'pose-paint': function (o) { var t = o.act && o.act.t; return t === undefined ? null : { box: 'hands', d: [t % 2, 0], clean: true }; },
+    // the phone: her thumb hand flicks up the screen about once a second, as the code's thumb did (sprites.js phoneLight)
+    'pose-phone': function (o) { var t = o.t; return t === undefined ? null : { box: 'hands', d: [0, t % 1100 < 180 ? -1 : 0], clean: true }; }
   };
+  // read: a page turned over in code at the book's top edge (art.json page: [x, y], the middle of the book's top), every 8
+  // seconds, over two beats, as the code's read pose flicks it (poses.js)
+  function posePage(c, id, view, o, s) {
+    if (id !== 'pose-read' || o.t === undefined) return;
+    var pg = ((A.entry(id) || {}).page || {})[view], k = Math.floor((o.t % 8000) / 250); if (!pg || k > 1) return;
+    var x = pg[0] + k * s, y = pg[1] - 2 * s, R = function (a, b, w, h, col) { c.fillStyle = col; c.fillRect(a, b, w, h); };
+    R(x - s, y, 2 * s, 2 * s, '#3b2430'); R(k ? x : x - s, y, s, 2 * s, '#fff6ea');
+    seen('pose-move');
+  }
   SS.POSE_MOVES = POSE_MOVES;
   function poseMove(cv, id, view, o, hd, s) {
     var mv = POSE_MOVES[id] && POSE_MOVES[id](o); if (!mv || (!mv.d[0] && !mv.d[1])) return cv;
     var boxes = mv.box === 'head' ? (hd && hd.head ? [hd.head.map(function (v) { return v * s; })].map(function (b) { return [b[0], b[1], b[2] + s - 1, b[3] + s - 1]; }) : null) : ((A.entry(id) || {}).hands || {})[view];
     if (!boxes || !boxes.length) return cv;
     var out = document.createElement('canvas'); out.width = cv.width; out.height = cv.height; var c = out.getContext('2d'); c.drawImage(cv, 0, 0);
-    boxes.forEach(function (b) { var w = b[2] - b[0] + 1, h = b[3] - b[1] + 1; c.drawImage(cv, b[0], b[1], w, h, b[0] + mv.d[0], b[1] + mv.d[1], w, h); });
+    boxes.forEach(function (b) {
+      var w = b[2] - b[0] + 1, h = b[3] - b[1] + 1;
+      // clean: the part leaves its old place instead of smearing (a brush over the background, hands over the lap). The box is
+      // cleared but for its back edge (the row or column it moves away from, where it joins the arm), so the arm stays joined
+      // and what was under the part shows where the moved part doesn't cover it again
+      if (mv.clean) { var dx = mv.d[0], dy = mv.d[1]; c.clearRect(b[0] + (dx > 0 ? 1 : 0), b[1] + (dy > 0 ? 1 : 0), w - (dx ? 1 : 0), h - (dy ? 1 : 0)); c.drawImage(cv, b[0], b[1], w, h, b[0] + dx, b[1] + dy, w, h); return; }
+      c.drawImage(cv, b[0], b[1], w, h, b[0] + mv.d[0], b[1] + mv.d[1], w, h);
+    });
     seen('pose-move');
     return out;
   }
