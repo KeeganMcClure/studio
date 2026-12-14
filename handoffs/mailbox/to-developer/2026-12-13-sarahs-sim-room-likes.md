@@ -2,8 +2,8 @@
 
 Date: 2026-12-13
 From: Designer
-Status: open
-PRs: (this file's PR)
+Status: done
+PRs: see the changelog, Dec 13
 
 Keegan's call, Dec 13, 2026. In a gig ("A kid's reading nook with a fun rug"), a club armchair didn't tick "soft things". The armchair does count. The `soft` like in `src/gig.js` (LIKES) needs **two** pieces with a `fab` part, and the chip never says so. Keegan picked: keep two, and the tag says so. A check of all 295 pieces on main also found pieces that count for the wrong like. 0 PixelLab gens. Merges by Dec 19.
 

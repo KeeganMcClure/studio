@@ -2,6 +2,288 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 13, 2026: Free animation fixes, 4 of 8, in part: poses that move a little (Designer mailbox, 2026-12-13-sarahs-sim-free-animation-fixes.md)
+
+- **How:** on the game's beat (4 a second), a part of the finished pose picture is cut out and laid back 1 px over, never redrawn. That is 1 px of whichever picture is drawn: the map picture, or the zoom picture at 2x and 3x. The hand areas are measured from the pictures and kept per pose and view in `art.json` (`hands`), as the mailbox asks. The part maps can't find hands on their own (the arms, the bowl and the body are all one part there), so each box was measured by eye.
+- **Stir, Sarah (in jeans or a skirt):** her spoon hand goes round a 1 px circle, one step a beat. Judged from 1x and 2x: it reads as stirring, her spoon tip moving over the bowl. **Kept.**
+- **Stir, Keegan: left still.** His stirring hand isn't drawn apart from the bowl's rim and his shirt. Cut out and moved, it smeared the shirt edge over the bowl and looked jittery, not alive.
+- **Eat** (sitting at the table, or a snack sitting): the head, with its hat and beard, dips 1 px on each bite, as the code's back view did. The chew is as before. Sarah and Keegan, judged at 1x and 2x: **kept.**
+- **Not done yet, still as before:** type, game, paint and craft, the read page flick, and the phone thumb flick. Each needs its hand boxes measured (map and zoom, Sarah, Sarah in a skirt, Keegan) and then judging. This is why the bible's To do line "Free animation fixes" stays unticked.
+- **Lose nothing:** a pose with no motion or no box stays still. `?art=code` is as before. No save key changed.
+- **Files:** `pixart.js` (`poseMove`, `POSE_MOVES`, one line in `SS.artMapPose`), `assets/pixellab/art.json` (`hands` on `pose-stir`).
+- **What I saw:** Sarah and Keegan stirring at 1x and 2x, the four beats and the still, the boxes drawn on the six stir pictures. Both eating, bite and no bite, at 1x and 2x.
+- **Checks.** New check `6ch`, both art modes: `ok   poses that move a little: Sarah's stir round a 1 px circle in her hand, the head dipping on a bite, at 1x, 2x and 3x (Keegan, Dec 13, fix 4)`.
+
+## Dec 13, 2026: Free animation fixes, 8 of 8 built: Keegan's beard in poses (Designer mailbox, 2026-12-13-sarahs-sim-free-animation-fixes.md)
+
+- **Cause:** the pose pictures do draw his beard, but in a flat grey: their part maps have no beard part, so the outfit recolor never gave it a color. On the map it read as a bare chin, and at 2x and 3x as a pale grey beard.
+- **Now:** on every pose seen from the front or the side, the grey pixels in his head box (from the face's top down, using the `heads` boxes in `art.json`) take his beard color, his hair's, as his map beard does. So it is the drawn beard's own shape, sideburns to chin. His clothes are kept out by the part map, so a grey or white tee at the neck stays. At 2x and 3x the zoom picture is done the same way at its own size. Found once a picture, so it costs nothing per frame.
+- **Not:** from behind, in the hug and the kiss (no face), asleep, or when Style has him without a beard.
+- **Deviation:** the mailbox said to draw it in code at the face points. Recoloring the grey the pictures already drew follows his real jaw in each pose (the face boxes were measured to different chins), so it never sits off his face. A few map pictures (sitting low, kneeling, painting, the gift, the bowl, the litter, the phone) drew the beard dark already, and so did the bowl's zoom picture. Those stay as drawn.
+- **Lose nothing:** with `?art=code` the code figure, as before. Sarah is unchanged. No save key changed.
+- **File:** `pixart.js` (`poseBeard`, two lines in `SS.artMapPose`).
+- **What I saw** (Keegan in his tee and lavender joggers, all 13 front and side poses, at 1x, 2x and 3x): a brown beard on each, with sideburns. The stirring, gift and sitting faces changed most. The bowl and litter beards stay a little lighter (drawn brown-grey).
+- **Seen, not mine:** at 2x and 3x a few pose pictures show lavender specks on his arms and face, where the joggers' color lands on pixels the part maps mark as bottoms. It was there before this fix.
+- **Checks.** New check `6cg`, both art modes: `ok   Keegan's beard in poses: his hair color on the drawn beard in every front and side pose, in his head, at 1x, 2x and 3x; not from behind (Keegan, Dec 13, fix 8)`.
+
+## Dec 13, 2026: Free animation fixes, 7 of 8: small cute touches (Designer mailbox, 2026-12-13-sarahs-sim-free-animation-fixes.md)
+
+- **A glance:** when Sarah and Keegan are both idle (standing, or sitting not at a desk or table) within 4 tiles, now and then (about once in 12 seconds) one turns to face the other for 2 to 4 seconds, then goes back. A cat walking past within 2 tiles gets the same glance half the time, once a walk. Only the way they face changes, so nothing waits on it, and nothing is saved. While Sarah is doing an action, or Keegan is stirring, typing, gaming or reading, no glance.
+- **Deviation, a small one:** standing, the figures are front-on, so turning to face the other is the picture mirrored. It shows on Keegan's tattoos and Sarah's hair, but it is quiet, more a lean of attention than a turn of the head.
+- **A real wink:** the wink touch already set a wink time that nothing read. Now one eye shuts for the first 300 ms, with the bubble as before. On the standing map picture and the zoom picture. The pose pictures have their own drawn faces (no code face on them since studio PR #473), so sitting or in a pose the wink is the bubble alone, as before.
+- **The cats' slow blink:** while the slow-blink bubble shows (the cats at the shut door), the cat's eyes shut for 600 ms in the middle, using its sit picture with the shut eyes and the eye points from fix 2. Hats and Ralph's bowtie stay.
+- **Lose nothing:** with `?art=code` the code figure and the code cat draw exactly as before (no wink or blink added there). No save key changed.
+- **Files:** `agents.js` (the glance, the wink and blink handed to the drawing), `pixart.js` (the one-eye wink in `SS.artMapPerson`, its zoom blink, and the pose face).
+- **What I saw** (Sarah and Keegan in tees and joggers, Louie and Ralph sitting; plain, glancing, winking, blinking; 1x and 3x): at 1x the wink is one eye pixel gone to skin; at 3x one eye shut. The cats' eyes closed to lines under the bubble.
+- **Checks.** New check `6cf`, both art modes: `ok   small cute touches: a glance at the other or a passing cat, a one-eye wink for 300 ms, the cats' slow blink at 1x and 3x (Keegan, Dec 13, fix 7)`.
+
+## Dec 13, 2026: Free animation fixes, 6 of 8: a soft sit, stand and lie down (Designer mailbox, 2026-12-13-sarahs-sim-free-animation-fixes.md)
+
+- **Before:** sitting down, standing up or lying down snapped from one picture to the next.
+- **Now:** for one beat (a quarter second) after Sarah or Keegan sits, lies down or gets up, the figure is drawn 1 px lower, then settles. The new pose shows at once, so no action waits. Thought bubbles and the action bar don't move. Picture and code figures alike. The cats are left as they are.
+- **No reduced motion:** the game has no reduced-motion setting yet, so there is nothing to switch it off with. It is one pixel for a quarter second.
+- **File:** `agents.js` (the draw, a few lines).
+- **What I saw** (Sarah and Keegan standing, the beat after sitting on the sofa, settled, the beat after standing up, settled; 1× and 3×): one pixel lower on the beat, then back.
+- **Checks.** New check `6ce`, both art modes: `ok   a soft sit, stand and lie down: one beat 1 px lower, the pose at once (Keegan, Dec 13, fix 6)`.
+
+## Dec 13, 2026: Free animation fixes, 5 of 8: asleep alone in pictures, with a slow breath (Designer mailbox, 2026-12-13-sarahs-sim-free-animation-fixes.md)
+
+- **Before:** `pose-bed-solo` (studio PR #539) was in the art list but nothing drew it, so Sarah or Keegan asleep alone was the old code head and a code bump of covers.
+- **Now,** as the art request's For the Developer says: sleeping alone (Sleep, Nap, Lie in without the other), they are the solo picture, recolored from what they sleep in, with the pillow at the bed's head end in their lane and the anchor at the foot of the covers. Single and double beds, either lane. It has no zoom drawing, so at 2× and 3× the map picture is scaled up.
+- **A slow breath:** about every 4 seconds the blanket's top rows rise 1 px for a second and a half. The same on `pose-bed-pair` when they sleep together.
+- **Deviation:** the picture is seen from above with the pillow at its top. In the two bed turns where the head end points toward you (down the screen), it would float above the bed with the pillow at the foot, so those keep the code head and covers, as before. Scrolling in bed (the phone over her face) stays code, as the request says.
+- **Lose nothing:** with `?art=code` the code head and covers, as before. No save key changed.
+- **Files:** `agents.js` (`drawLie`), `pixart.js` (`SS.artBedSolo`, the breath), `together.js` (one line: the pair's breath).
+- **What I saw** (Sarah and Keegan on the double bed and a single bed, all four bed turns, home turned 0 and 2, at 1× and 3×): the picture on the pillow in turns 0 and 3, the code figure in turns 1 and 2, the blanket edge lifting a pixel.
+- **Checks.** New check `6cd`, both art modes: `ok   asleep alone in pictures, single and double beds, every turn (head toward you stays code), with the slow breath alone and together (Keegan, Dec 13, fix 5)`. Also passed again in both modes: turning the home (6c), together moments (6ah, 6aj).
+
+## Dec 13, 2026: Free animation fixes, 3 of 8: Sarah and Keegan breathe while standing (Designer mailbox, 2026-12-13-sarahs-sim-free-animation-fixes.md)
+
+- **Before:** their standing picture stood dead still, while the code figure and the neighbors took a small breath.
+- **Now:** standing, the whole picture (every layer at once, so nothing slips) dips 1 px for about a third of a second every 2 to 3 seconds, the same timing as the code figure (`art-style.md`, Animation). At 2× and 3× it is the same 1 px of the map, so 2 or 3 screen pixels. The shadow stays put. Walking, no breath.
+- **File:** `pixart.js` (`SS.artMapPerson`, 3 lines).
+- **What I saw** (Sarah and Keegan, plain outfit, the pink slip dress, the long coat with a beanie, the Christmas pajamas; still and mid-breath at 1× and 3×): the whole figure one pixel lower on the breath, hat and coat moving with it.
+- **Checks.** New check `6cc`, both art modes: `ok   Sarah and Keegan breathe while standing: the whole picture dips 1 px every 2 to 3 seconds at 1x, 2x and 3x, not while walking, in four outfits (Keegan, Dec 13, fix 3)`.
+
+## Dec 13, 2026: Free animation fixes, 2 of 8: a petted cat stays its picture (Designer mailbox, 2026-12-13-sarahs-sim-free-animation-fixes.md)
+
+- **Before:** during Pet and Treat the cat turned into the old code cat for a few seconds, without its hat or bowtie.
+- **Now:** the cat stays its sit picture, with its Santa hat, party hat or bowtie. The happy shut eyes and the lick are drawn in code at the picture's eye and mouth points, and the lean moves the head rows (down to two rows under the mouth) one pixel toward her hand. At 2× and 3× it is the zoom picture, with the same touches.
+- **The points** were measured once from each of the 9 sit pictures (Louie bare, Santa, both party hats; Ralph bare, Santa, both party hats, bowtie) and kept in `art.json` as `face` (two eye boxes and the mouth), like the people poses keep `heads`. A sit picture with no points would be drawn with no eye change, never the code cat. Some sit pictures already have their eyes drawn shut (Louie's party sits, Ralph's Santa sit); the shut line just lands on them.
+- **Lose nothing:** with `?art=code` the petted cat is the code cat as before. No save key changed.
+- **Files:** `pixart.js` (`SS.artCatPet`), `agents.js` (one line), `assets/pixellab/art.json` (9 `face` lines).
+- **What I saw** (both cats, bare, every hat and the bowtie, at 1× and 3×; still, happy, leaning, happy with the lick, and turned the other way): eyes shut where the eyes are, the head leaning a pixel, the hat riding with the head. At 3× Ralph's zoom picture has its eyes about where his map eyes are, so the shut line lands on them.
+- **Checks.** New check `6cb`, both art modes: `ok   a petted cat stays its picture: its sit with the hat or bowtie, shut eyes and the lick at its face points, the head leaning, at 1x, 2x and 3x (Keegan, Dec 13, fix 2)`. Also passed again in both modes: action poses, the four finishing touches (6af), the cat moves (6ca).
+
+## Dec 13, 2026: Free animation fixes, 1 of 8: the cat moves already drawn (Designer mailbox, 2026-12-13-sarahs-sim-free-animation-fixes.md)
+
+0 PixelLab gens: every picture was already in `art.json`.
+- **Eat.** No cat ever ate at the bowl before. Now, after FILL, each cat whose hunger was under 60% walks to the bowl and eats for 6 seconds, facing it, then goes back to its day. Two cats take two sides of the bowl. A full cat stays put.
+- **Groom.** A sitting cat that is about to pick something new grooms instead about one time in four, for 3 to 5 seconds.
+- **Play.** With the feather wand the cat plays its play picture, facing Sarah and the wand. It sits again when the play ends. (Ralph's play is one drawn frame, so his stays still; Louie's has the 5-frame loop.)
+- **Ralph's flop** plays its loop once when he flops, then holds the last frame. Without a start time (the contact sheet, the art check) it still wiggles as before.
+- **Side sit.** After a wander, a cat sits side-on, the way it walked, half the time (its `sitside` picture), and faces you the other half. The bible doesn't say when a cat is "seen side-on", so this is my reading; easy to change.
+- **Hats.** The eat, groom and play pictures were drawn bare only. In a hat or Ralph's bowtie, the game takes the hat alone from that cat's dressed sit picture (by its colors) and lays it on the head of the move's picture. The side sit has real hat pictures. No cat falls back to code for a hat. At 3× the laid-on hat sits a little roughly on Ralph's lowered head when he eats, and his bow hangs at his chin. It reads at 1× and 2×.
+- **Loops** play one frame per beat (4 a second). Zoom pictures (2× and 3×) the same way.
+- **Lose nothing.** With `?art=code`, eating, grooming and the side sit are the code sit, and play swaps the sit and the loaf as before. No save key changed.
+- **Files:** `pixart.js` (the new moves, the laid-on hat, the flop), `sprites.js` (code fallbacks), `agents.js` (eating after FILL, grooming, the side sit, the wand).
+- **What I saw** (every move, both cats, bare, Santa, both party hats and the bowtie, at 1× and 3×, four beats each): four different frames in each loop, the flop settling and holding, hats on heads. Louie's laid-on hats look drawn; Ralph's look right at 1×.
+- **Checks.** New check `6ca`, in both art modes: `ok   the cat moves already drawn: eat, groom and play loops, the flop once, the side sit, in every hat at 1x, 2x and 3x; eating after FILL, the wand, grooming (Keegan, Dec 13, fix 1)`. Also passed again in both modes: spec 006 (6), action poses batch 3 (6ae), everyday moments (6al), sharp at zoom (6bf), cats walk (6bz).
+
+## Dec 13, 2026: Cats walk with all five drawn frames (Designer mailbox, 2026-12-12-sarahs-sim-cat-walk-frames.md)
+
+Keegan's call, Dec 12: the cats walk with every walk frame they already have. 0 PixelLab gens.
+- **What changed.** A walking cat now plays its loop frames in order, f1, f2, f3, f4, then f1 again, one frame per walk beat. The beat is counted by distance, as the legs already were, so a cat never slides. Before, it showed only f1 and f3, which looked like hopping.
+  - The same in the zoom pictures at 2× and 3× (the `.zoom.side.f1` to `f4` pictures), and in every hat: Santa, both party hats, and Ralph in his bowtie.
+  - Ralph leaving the mowing and the vacuuming (`chores.js`) steps through all four frames too, one per quarter second.
+  - A cat with no walk picture for what it wears still draws in code, so nothing is dropped. `?art=code` is unchanged.
+  - Files: `pixart.js` (`SS.artCatKey` takes the walk beat), `agents.js` (passes the beat), `chores.js` (one line, its little `cat` helper).
+- **f0, my call:** the cat does not stop on f0. When a cat stops, it goes straight to its sit or loaf as before. f0 would only show for one beat (about a tenth of a second) before the sit picture, so it would barely be seen. The walk is the loop alone. Easy to add if Keegan wants it.
+- **What I saw** (Louie bare, in the Santa hat and the pink party hat; Ralph in the green party hat, in his bowtie and in the Santa hat; at 1×, 2× and 3×, four beats each, at 430 × 932): four different steps in each row, legs crossing and the tail swinging, with the hat riding on the head every frame. One thing to know: in Ralph's bowtie walk at 3×, frames f3 and f4 draw the bow a little lower and smaller than f1 and f2. That is how the pictures were drawn, not the code. It reads fine at 1× and 2×.
+- **Checks.** New check `6bz`. Before the change: `FAIL cats walk with all five drawn frames ...` (57 problems, such as `louie bare at 1x: only 2 different walk frames over 4 beats`). After, in both art modes:
+  - `ok   cats walk with all five drawn frames: f1 to f4 in order, at 1x, 2x and 3x, bare, in each hat and Ralph's bowtie, across the home and in the mowing (Keegan, Dec 13)`
+  - Also passed again in both modes: `ok   chores (spec 005 D) ...` (6u) and `ok   sharp at zoom (spec 015 part F) ...` (6bf).
+  - Frame time at 3× (6bf, Sarah walking across the home): 2.4 ms in the middle before, 2.4 to 3.5 ms after (the machine was shared with other work, so it moves about that much from run to run).
+- **Left:** nothing. People walks are not part of this (the January pilot). There is no To do line of its own: the "Real walks" line stays open for the people.
+## Dec 13, 2026: The couch pair, Sarah's Santa hat in her poses, the stairs and a cat, the bookshelf, a visitor's glasses (Designer mailbox, 2026-12-13-sarahs-sim-couch-stairs-shelf.md)
+
+Keegan's six phone bugs. Each one was reproduced in the built game before any code changed. No bible change, 0 PixelLab gens.
+- **1. Keegan gamed side-on beside Sarah sitting front-on: fixed.**
+  - Why: gaming always used the `pose-game` picture, which only has a side view. Sarah's sit used the front sit picture.
+  - Now: gaming while seated uses the front sit picture with a small controller drawn in his lap in code, like the phone on the sofa (`pixart.js` `poseOf`, new `lapPad`). On a floor cushion it's the low sit picture with the controller. If the sofa faces away, it's the sit-from-behind picture. `pose-game` side only shows if he ever games standing (he doesn't today).
+  - The other seated side pictures: `pose-snack` only shows on a chair pulled up to a table (the chair turns to face the table, so side-on is right there), and `pose-read` only shows seated if someone reads sitting down, which the game doesn't do today (reading is standing at the shelf). Neither can sit beside someone on a sofa now.
+- **2. Sarah, nearer the camera, drew under Keegan on the sofa: fixed.**
+  - Why: the Designer's guess was right. People had sort boxes 0.4 tiles wide, so two people one seat apart never overlapped by box, were never compared, and drew in list order (Keegan last).
+  - Now: the engine sort (`engine/iso.js`) has a `figure` flag. For a person or a cat, what's drawn decides which other things it's compared with (as `drawn` already did for walls), and the boxes decide which is in front. Checked in all four turns.
+  - Other games: no other game loads `engine/iso.js` (Rushlight, Black Lantern, Life After and the test cart don't), so there were no other checks to run.
+- **3. Sarah's Santa hat sat over her eyes when she sat: fixed.**
+  - Why: two causes. Her hat was placed by her chin. Most of her pose pictures' head points in `art.json` (`heads`) were also out of date: measured on older drawings, up to 7 rows too low (sit, game, kneel, read, snack, paint, gift, stir, litter, sit-low). So her chin "point" was on her collar, and the hat landed on her eyes.
+  - Now: her hat goes by the top of her head. The hat's brim (its lowest row over the head's middle) sits on the face's top row, as it does standing, and the bun goes under it (`pixart.js` `poseHat`, new `hatBrim`). From behind it goes by the crown, like Keegan's. Keegan's placement is unchanged.
+  - The head points were measured again from each picture's part map and fixed in `art.json` for 12 of Sarah's views and 6 of Keegan's (his kneel, game, read, paint, bowl and sit-low were off sideways). Sarah's skirt pictures got their own head points where they differ from the trousers ones (13 new). Her lap phone hangs from the new chin, between her hands.
+- **4. The stairs cut into someone walking past: fixed, but the cause was different.**
+  - Why: there is no PixelLab stairs picture yet (no `stairs-straight` in the art list), so the flight is the code one, already one box per step. What cut in was a person's or cat's own box (0.2 tiles each side). A cat walking right along the flight's open side had its box reach into the steps. The step nearer the foot then counted as in front, and its stringer drew over the cat's back half. That's Keegan's picture 2: the cat's back end is cut off by the board.
+  - Now: a person's or cat's sort box is nearly a point (0.04 each side). With the `figure` flag from bug 2, its drawing still decides what it's compared with. Taps keep the old, bigger box.
+- **5. The bookshelf clipped by the wall: found, not fixed (a question for Keegan).**
+  - It isn't the walls or the draw order. The bookshelf's front picture itself (`assets/pixellab/furniture/bookshelf.front.png`, 17 x 44) is cut off along its left edge: the top board and the left side panel run straight off the picture. The back picture (24 x 44) is whole. Both bookshelves stand in a front turn, so both show the cut. It shows in every place the bookshelf stands, against a wall or not.
+  - Fixing it means new art (a PixelLab regen of the bookshelf front) or hand-mending the PNG. Both are art calls, so this waits for Keegan.
+- **6. A visitor's glasses sat crooked across her eyes and hair: fixed.**
+  - Why: the code glasses on a visitor's picture head were placed by Sarah's measured glasses point, moved by the head box. On `head-round-w` with `face-bright-smile` that put them 3 px right of the drawn eyes. On the other faces they were 1 to 3 px off.
+  - Now: from the front, on a drawn face, the middle of the two lenses goes on the middle of that face picture's own eyes, found from its dark pixels (`pixart.js` `artRowFigure`, new `faceEyes` and `lensMid`). The chat, the street, the party and the memory book all draw visitors from this figure. Side views keep the old point.
+  - **Hair: not changed (a question for Keegan).** The placeholder friend's hair is tinted dark brown with a grey highlight, as asked. The pixie picture's highlight part covers 40% of the hair (298 of 765 pixels), so a light grey highlight there reads as mostly grey. The paint does what the art block asks: the highlight isn't overriding the tint. Making it read browner would change how the highlight field works for the real visitors too.
+- **Checks:** three new blocks, each failing on the old build first.
+  - `6bw`: Keegan gaming on the sofa is the front sit picture, the nearer of the two draws last in all four turns, and a cat 0.06 to 0.2 tiles beside the stairs' open side draws over every step beside it. Before: `FAIL` (`pose-game keegan.map.side`, `view 0: Sarah, nearer the camera, draws under the other one on the sofa`, `a step draws over the cat beside the flight`).
+  - `6bx`: every pose picture's head points match the picture (the face's and head's top rows, from the part map), and in every pose with a face, in jeans and in a skirt, Sarah's Santa hat's brim is never below her face's top row. Before: `FAIL`, 30 head points off (for example `pose-sit front sarah: the face's top row is 13 in the head points, 6 in the picture`).
+  - `6by`: on all 21 face pictures a visitor can wear, the lenses' middle is within 1.5 px of the eyes. Before: `FAIL`, 12 faces off (for example `face-bright-smile on head-round-w: the lenses' middle is 2 px across`).
+  - After, in both art modes:
+    - `ok   on the sofa together: he games facing front, the nearer one draws last in every turn; a cat beside the stairs is never cut by the steps (Keegan, Dec 13)`
+    - `ok   Sarah's hat sits on top of her head in every pose, in jeans and in a skirt; the pose pictures' head points match them (Keegan, Dec 13)`
+    - `ok   a visitor's glasses sit on the eyes of every face picture (Keegan, Dec 13)`
+  - These blocks also passed again in both modes: Sarah's playtest walls and sorting (6b), turning the home in all 4 views (6c), tap areas (6c2) and visitors (6l). `art-check.js`: 32 `ok` lines, `all art checks passed`.
+- **Seen but not mine to fix here:** at 2x and 3x zoom, Keegan's sit picture shows his beard light grey. The zoom picture's part map marks the beard as hair, and its lighter shading comes out grey. This is older than this change.
+- **Left:** the bookshelf picture (5) and the friend's hair (6) wait for Keegan's answers. No To do or Bugs line covers these bugs, so nothing is ticked.
+## Dec 13, 2026: A mood with a reason (Designer mailbox, 2026-12-13-sarahs-sim-mood-with-a-reason.md)
+
+- **Built:** tapping Sarah (or Keegan) in Life now shows one gentle mood line on the meters card, under the name: the mood word in caps, a dot, and why. For example `COZY · fresh out of a bath`.
+  - It picks the first that fits: what they finished in the last 10 minutes of play (the spec's table), else the lowest need under a quarter (`SLEEPY · could use a nap`, `PECKISH · something to eat?`, `RESTLESS · wants something fun`), else `CONTENT · all's well`.
+  - The moods come from the actions where their needs fill (bath, sleep and nap, cuddle and lie in, chat, hug and kiss, paint and craft, read, a show, game night, petting, treats or play with each cat by name, a meal or snack, the call with Mom, a gift, winding down), plus a finished gig, a finished chore, planting, watering and picking, a found note, and the night in.
+  - Keegan's card uses the same rules: what he finished in his day (cooking dinner `PROUD · made dinner`, school work, reading, gaming, crochet, sleeping) and what he did with her.
+  - A mood changes nothing else. It isn't saved (no new save key), so after a reload it starts from the needs. Sandbox has no meters, so no mood.
+  - The line wraps to the card's width and is never cut: 2 lines usually, up to 4 with Bigger text. The card grows to fit and stays above the tray.
+  - Code: the moods and the card are in `src/needs.js`. One-line hooks where things finish: `agents.js` (her actions, Keegan's day), `together.js` (the night in), `gig.js`, `chores.js`, `plants.js`, `notes.js`.
+- **Checked:** new check `6bv` plays a bath (and 9 and 11 more minutes), petting Louie and Ralph, his meal and one cooked together, a chat, a gig, a chore, watering, his school work, and each need low. It checks the line each time, that it isn't saved, that Sandbox shows none, and that every mood fits the card for both of them at 320, 375 and 430 px with Bigger text off and on.
+  - `ok   a mood with a reason (Keegan, Dec 13): from what they just did, a low need or CONTENT; Keegan's too; not saved, none in Sandbox; fits 320 to 430 with Bigger text`, in both art modes.
+  - These also passed again in both art modes: Life actions and needs (6), cooking (6f), gigs (6g), plants (6t), chores (6u), notes (6v), Keegan's idle poses (6ae), the night in (6ah), kisses and cuddles (6aj), together moments (6ak), Wind down (6aw), and chore pay (6bh). Sync, sounds and build passed.
+  - Screenshots of the card after a bath and with low hunger at 375 × 667 were looked at in the session scratchpad, not the repo.
+- **Left:** nothing in the job. The words are the spec's Claude draft, open to Keegan.
+- **Deviations (Claude defaults):**
+  - On Keegan's own card, the two rows that name him say Sarah instead: `COZY · cuddled up with Sarah` and `LOVED · time with Sarah`.
+  - A meal shows `FULL · cooked together` when it came from the Cooking screen (they cook together), and `FULL · Keegan's cooking` when Keegan made it in his day. Finishing the cooking itself doesn't set a mood; eating does.
+  - The night in uses `LOVED · time with Keegan`, or its own line if the private file gives the night in a `mood` (a word and a reason). The placeholder has none.
+
+## Dec 13, 2026: A street in front of the home (Designer mailbox, 2026-12-13-sarahs-sim-front-street.md)
+
+- **Built:** a flat street along the home's front edge, as in the approved mockup `mockups/street-front-v1.png`.
+  - From the lot out: a brick sidewalk (1.2 tiles) with faint lines every tile and one down its middle, a curb, the road (3.5 tiles) with a faint dashed middle line, the far curb, and a strip of far sidewalk. Then snow.
+  - It runs the whole snowy ground, uses the back streets' road and curb colors, and adds the spec's sidewalk, sidewalk line and middle line colors for day, dusk and night. They blend with the clock like every other sky color.
+  - Ground only: no cars, no houses across it, nothing to tap. It's part of the backdrop, drawn before the home, so it never covers the room or the yard.
+  - Like the back streets, it's drawn in the view's directions, so it stays on the lower right when the home turns.
+  - The code is the mockup's own lines, in `src/sky.js` (`paint()`, after the back streets, before the rowhouses). The backdrop's saved picture now also redraws if the street colors change.
+- **Checked:** new check `6bu` looks at the home at day (11 AM), dusk (5:30 PM) and night (11 PM), at 1×, 2× and 3×, at all 4 turns and with the yard open (45 views). In each it finds the street's pixels by painting it over in snow, and checks that:
+  - every street pixel sits on the lot's front edge (or the back streets), so it never jumps when zooming,
+  - none of them lands where the home or the yard is drawn solid,
+  - the road and both sidewalks are the right colors for the hour.
+  - With the street moved 3 tiles onto the lot on purpose, it fails (`street pixels are off the lot's front edge`). As built:
+  - `ok   a street in front of the home (Keegan, Dec 13): along the front edge at day, dusk and night, 1x to 3x, every turn and the yard, never over the home`, in both art modes.
+  - These also passed again in both art modes: turning the home (6c) and the sky by the clock (6bc). Sync, sounds and build passed.
+  - Screenshots of day and night at 2× (375 × 667) were looked at in the session scratchpad, not the repo.
+- **Left:** nothing.
+- **Deviation:** none. One small reading: the spec lists a "middle line" color with the sidewalk colors; as in the mockup's code, that color is the road's dashed middle line, and the sidewalk's own middle line is its line color, faint.
+## Dec 13, 2026: Softer outlines on the furniture pictures (Designer mailbox, 2026-12-13-sarahs-sim-selective-outline.md)
+
+Keegan's call: soften the heavy black outline round every PixelLab furniture picture in code first, with no new PixelLab gens.
+- **What it does now:** each piece and plant picture keeps its dark outline on the shadow side and along the bottom. On the lit side (the left and the top, as light comes from the upper left), the outline takes the piece's own color, darkened to 0.6. This is the Selective outline rule in `studio-bible/art-style.md`, Craft.
+  - It follows her paint, the swatch and the pattern, because it's worked out after those.
+  - A turned piece that is drawn mirrored works it out after the mirror, so the soft side is always the left on screen.
+  - Inner dark lines (drawer gaps, door seams, the stove top, piano keys) stay. Only pixels on the piece's edge change.
+  - An edge pixel never comes out darker than it was. On a dark wood piece, where the darkened color would be darker than the outline, the outline stays.
+- **Costs nothing per frame:** it's done once, when a picture is first painted, and kept in the same paint cache. The 2x and 3x smoothed copies are made from that, so they have it too.
+- **Unchanged:** people, cats, walls, floors, doors, windows, the title, props that sit on a piece, and `?art=code`. `?outline=off` in the address shows the old full outline, to compare.
+- **Where:** the softening is a new option on the shared picture painter, `engine/art.js` (`outline`), so Rushlight's PixelLab art can use it later. Other games don't turn it on, so they don't change. `pixart.js` turns it on for piece and plant pictures (`SS.artPiece`).
+- **Checked by eye** on `test-saves/v3-christmas-week.json`, floor 1, kitchen and living room, at 1x, 2x and 3x, with a painted kitchen counter (sage), a painted armchair and the three-seat sofa in plaid. The fridge, counters, stove and sofa keep a clear edge against the floor and the wall, with the black only on the right and bottom. Nothing looks washed out. The before and after pictures of the kitchen at 2x are in the PR.
+- **Speed:** painting all 433 switched-on piece and plant pictures (280 pieces and plants) once took a median of 23 ms plain and 28 ms with the outline (9 runs each, part maps ready). With the part maps made fresh, as in the game the first time, it was 141 to 178 ms either way. That's too small to notice.
+- **New check `6ci`:** every switched-on piece and plant picture, both ways round. Only near-black pixels on the lit-side edge change. None on the shadow side, the bottom or inside. None gets darker or changes see-through. The result is kept in the paint cache, and the stove's soft side is its left (its right before a mirror). In the home, only piece and plant pictures get the outline. The first paint with the outline is not much slower. With `?art=code`, the pieces draw in code.
+  - `ok   the selective outline (Keegan, Dec 13): only lit-side edge pixels of the piece and plant pictures soften, both ways round, kept in the paint cache, nothing else outlined, no slower to paint`
+  - `ok   the selective outline (Keegan, Dec 13): ?art=code draws the code pieces`
+  - These blocks also passed again in both art modes: sharp at zoom (6bf) and the Style card pictures and catalog dots (6c2). `tools/art-check.js` passed (32 `ok` lines, `all art checks passed`). Only Sarah's Sim loads `engine/art.js`, so no other game's checks are affected (Life After's full check also passed).
+- **Left:** Keegan looks on the phone and decides if the 8 pieces still need redrawing (fridge, wardrobe, breakfast-nook, bathroom-sink, round-chair, club-armchair, snack-table, corner-counter). Their art files weren't touched. No To do or Bugs line covers this.
+- **Deviation:** one small addition to the spec: an edge pixel never gets darker than it was. Without it, a few dark pieces (iron railing, curio cabinet, some plants) would have had a darker lit edge.
+## Dec 13, 2026: Ralph runs away from the vacuum (Designer mailbox, 2026-12-13-sarahs-sim-ralph-runs-from-vacuum.md)
+
+Keegan: "On the vacuum minigame, Ralph should run away from the vacuum." Built to the new Vacuum lines in the bible's Chores table and spec 005's chores table. No PixelLab gens: Ralph's own sit and walk pictures (and his code drawing with `?art=code`).
+- **What he does now** (`chores.js`, the vacuum room):
+  - He sits on the floor until the vacuum comes within 1.5 tiles of him.
+  - Then he runs, about six times faster than his old slow walk, with quick walk-frame swaps, to a spot away from the vacuum (along the line from it through him, kept in the room; a far corner if that would still be close to it). He faces the way he runs, flipping his picture.
+  - He sits again where he stops. After the second chase, or 8 seconds after the first drag, whichever comes first, he runs out of the door at the back and stays gone.
+  - He never blocks dust: the dust under him still vacuums.
+  - The `ralph-vacuum` moment still fires on the first drag, as before.
+  - The blender and the mower are unchanged: Ralph still slowly leaves there.
+- **Checked:** new check `6br` opens the vacuum, drags far from him (he stays put, the moment fires), drags near him (he runs, flipped the way he goes, fast, then sits away from the vacuum), vacuums the dust under him, chases him a second time (he leaves and doesn't come back), then opens it again and never chases him (he stays past 6.5 seconds and is gone soon after 8).
+  - `ok   Ralph sits, runs from the vacuum facing the way he goes, and leaves after two chases or 8 seconds (Keegan, Dec 13)`, in both art modes.
+  - These blocks passed again in both art modes: the eight chores (6u, including Ralph leaving the yard when the mower starts) and the minigame review (6u4).
+- **Frames of the chase:** sitting, running right from the vacuum, sitting again, running left (flipped) on the second chase, heading for the door, gone; in pictures and in code (in the session scratchpad, not the repo).
+- **Seen, not changed:** the bible's line on Ralph in The cats ("When the vacuum, the blender or the mower starts, he slowly leaves the room") still says slowly for the vacuum too. The Chores table and spec 005 now say he runs, and this follows them.
+- **Left:** nothing. No To do or Bugs line covers this.
+
+## Dec 13, 2026: An easier-to-see chore sparkle, with a glowing floor square (Designer mailbox, 2026-12-13-sarahs-sim-chore-sparkle.md)
+
+Keegan: "The diamond over the sink is difficult to see. Maybe also highlighting the square as well?" Built to the new line in spec 005, How she finds them. All code, no PixelLab gens.
+- **The sparkle** (`chores.js`): a bit bigger than before, with a dark outline in the game's outline color, on a soft light halo. It pulses slowly and gently (about a 4-second breath), never flashing. Its tap box grew from 22 to 24 game pixels.
+- **The glowing square:** the floor square she'd stand on to do the chore (the one in front of the sink, the basket or the plant; the spot itself for the vacuum and the lawn) gets a soft warm diamond. It pulses with the sparkle.
+  - It's drawn on the floor: over rugs, under people and furniture (`scene.js` draws a glow of its own color after the rugs; `game.js` hands it over with the other floor glows).
+  - Tapping the square asks **Do it / Not now**, the same as the sparkle, with the tray closed or open. A cat or person standing on it still gets the tap first.
+- **When they show:** both go away when the chore isn't ready, and in Build, a gig, the camera, or while a card is open.
+- **Checked:** new check `6bq`. On the sink, the vacuum spot, the laundry basket and a yard chore (mowing, in this fall date), at 1x, 2x and 3x, it taps the sparkle and the square, checks the outline's dark pixels and that the square is warmer while the chore is ready than once it's done, then checks Build and a done chore show nothing.
+  - `ok   the chore sparkle is bigger and outlined, its floor square glows and takes a tap, at 1x, 2x and 3x (Keegan, Dec 13)`, in both art modes.
+  - These blocks passed again in both art modes: the eight chores (6u), the minigame review (6u4), and the charger hunt's marks (6bp).
+- **Screenshot:** the sink chore ready at 1x on a 375 × 667 phone, with the outlined star over the sink and the warm square in front of it (in the session scratchpad, not the repo).
+- **Seen, not changed:** the vacuum's spot is the middle of the house, which in the starting home is on the rug behind the coffee table, so the table hides part of its square. That spot comes from spec 005's chores section and isn't part of this change.
+- **Left:** nothing. No To do or Bugs line covers this.
+
+## Dec 13, 2026: The charger hunt's question marks are easy to tap (Designer mailbox, 2026-12-13-sarahs-sim-charger-marks-tap.md)
+
+Keegan: "it is very difficult to click the question marks." A bug fix, no rule change, no PixelLab gens.
+- **Why it happened:** the question marks were only drawn. A tap only counted if it landed on the sofa, bed or cat itself. A tap on the mark (which floats above the piece) landed on empty floor or wall, so it read as "tap the floor to stop" and ended the hunt.
+- **The fix** (`game.js`):
+  - Each mark now has a tap box 44 × 44 points (the iPhone minimum), centered on the mark and moving with its bob. On a 375 × 667 phone that's about 29 × 29 game pixels.
+  - A tap in a box counts as looking there. Between two marks, the nearer one wins. A tap that near a mark never stops the hunt.
+  - Only a real button right under the finger beats a mark. A chore's sparkle, or a button's padded edge, doesn't (`chores.js` marks the sparkle's tap box as a spot in the room).
+  - Tapping the sofa, bed or cat itself still counts, as before. A tap away from every mark still stops looking.
+- **Failing proof, then passing proof:** new check `6bp` starts a hunt on a 375 × 667 screen and, at 1x, 2x and 3x zoom, taps each mark's drawn center and 10 px left, right, above and below it.
+  - Before: `FAIL the charger hunt's question marks take a tap within 44 points, at 1x, 2x and 3x` (`1x: a tap on the p2 mark stopped the hunt`, and the same for every mark at every zoom).
+  - After: `ok   the charger hunt's question marks take a tap within 44 points, at 1x, 2x and 3x (85 taps; Keegan, Dec 13)`, in both art modes. A tap on the right spot's mark finds the charger.
+  - These blocks passed again in both art modes: Sarah's playtest (6b, the hunt's taps), spec 006 (6), no handheld (6au), the post-switch sweep (6ax, near taps), gentler (6bg, the charger lines).
+- **On the phone (375 × 667):** six marks on the ground floor. A tap about 14 points right of and below each one looked there each time, and the hunt kept going.
+- **Seen, not changed:** the marks over tall pieces (the fridge, the bookshelf) float quite high above them. That's how they were drawn before; the tap box follows the drawing.
+- **Left:** nothing. No To do or Bugs line covers this.
+## Dec 13, 2026: Bigger gig spaces and the comfy rule (Designer mailbox, 2026-12-13-sarahs-sim-gig-room-to-breathe.md)
+
+From spec 006 part F (Room to breathe, The comfy rule, Judging it).
+- **6 × 6 spaces:** every room gig with both sides 5 or less now opens at 6 × 6. That's the 8 ordinary desk gigs, the 18 general briefs friends ask for, and the smaller story gigs (Dot's, Marco and Jules's, Priya's and Theo's, and the placeholder rows in `private.example.js`). The rows themselves were changed to 6 × 6 too.
+  - The real private rows aren't in the repo, so nobody has to edit them: the same rule runs when a gig opens (`SS.gigSize` in `gig.js`). A 4 × 3 row opens at 6 × 6.
+  - Bigger spaces stay as they are: visit 4's room across town (7 × 6), and each neighbor's home redo (6 × 5, 6 × 6, 7 × 6). Outfit gigs and challenges don't change.
+- **The comfy rule at Hand in:** from where the space opens, the game's own walking path-finder (the one Sarah walks with) has to reach a free tile beside every seat, bed and table, and get across the room.
+  - A gig room has no door, so "where it opens" is its two open front edges (the sides away from the two walls). "Across" means reaching the back half of the room, near the walls (Claude default).
+  - If it can't, the design gets one heart less, never below 1, and the pay follows the hearts. The visitor adds the line "It feels a bit crowded, though." (placeholder wording; in their own voice later).
+- **"room to walk" tick:** the gig banner shows a small "room to walk" chip at the top right. It's ticked and green while there's room, and grey once a piece blocks the way, so the lost heart is never a surprise.
+- **Old saves:** a room gig in progress was never kept in a save (closing the game ends it), so there is nothing old to resize. The only saved designs that reopen in a gig space are a neighbor's finished home and challenge work. The rule leaves a reopened saved design at the size it was made in, and challenges keep their own sizes.
+- **Checked:** new check `6bt`:
+  - sizes: every ordinary gig, general brief and smaller story gig is 6 × 6, a 4 × 3 or 5 × 5 row opens at 6 × 6, Dot's 7 × 6 home stays 7 × 6, and a saved 4 × 4 design reopens at 4 × 4;
+  - an open room (plant, bookshelf, armchair, all warm) keeps its 3 hearts; the same room packed with plants gets 2 and 150 coins; an armchair walled in by plants in an otherwise open room loses a heart; a room full of plants with one like matched stays at 1 heart and 100 coins; an empty room has room to walk;
+  - the tick turns off as the room fills and back on once a path is cleared, and the verdict has the crowded line.
+  - A test run with the rule switched off failed 5 of these, so the check catches it.
+  - `ok   room to breathe (Keegan, Dec 13): gig rooms open at 6 x 6 (bigger stay, old work keeps its size), the comfy rule takes one heart (never below 1), the room-to-walk tick`, in both art modes.
+  - Also passed again in both modes: coins, the shop and gigs (6g), visitors and Dot's story (6l), the other neighbors' stories (6x), real people and groups (6aa, 6aa2), challenges (6ab), the first 20 minutes with the repeat-briefs check (6u3, 6u4), friends' stories one at a time (6bm) and the room likes (6bs).
+  - Screenshots (375 × 667 at 2×) are in the session scratchpad: a 6 × 6 gig with the tick on, the same room packed with the tick off, the crowded verdict, and the 1/2 soft chip.
+- **Deviation to check:** Dot's story gig "A window box full of color" (4 × 2, under her front window) also opens at 6 × 6, because the rule says every smaller room gig grows. If a window box should stay small, that's a rules call for Keegan.
+- **Left:** nothing else. No To do line covers this job.
+
+## Dec 13, 2026: Room likes count the right pieces (Designer mailbox, 2026-12-13-sarahs-sim-room-likes.md)
+
+- **"2 soft things":** the soft like still needs two soft pieces, and now it says so. Its label is "2 soft things" on the gig card, the banner, the hand-in hint ("Hint: she likes 2 soft things.") and a challenge's "I was hoping for ..." line.
+  - While only one soft piece is in the room, the banner chip reads "soft things 1/2". At two or more it ticks, as before.
+- **A short per-piece list** in `src/gig.js` (`LIKE_FIX`) is checked before each like's own rule. Each piece is either "never counts" or "always counts" for that like, exactly as the mailbox's table says:
+  - soft: lamp shades, kitchen stools, desk and dining chairs, the mood board, pet stairs, cat trees, the dress form, the family Christmas tree and the baby swing stop counting. The sheepskin, braided rug, cat tapestry, blanket basket, felt ornaments, crochet bouquet and cloud mobile start.
+  - art: mirrors, clocks, curtains, the mounted TV, shelves, string and party lights, the garland and hanging plants stop counting. The easels and the picture frame start.
+  - plants: every vase of flowers, the poinsettia, shamrock and tulip pots, the window plants shelf, the flower cart, the rose bouquet and the herb rail start counting.
+  - a comfy seat: the kitchen stool, dining and desk chairs, the sewing table and the drafting table stop counting.
+  - Challenges use the same tests, so they get the fix too. Books, rug, little table, soft light, warm and cool colors are unchanged.
+  - Every id on the list is still in the catalog under the same name (the check makes sure), so nothing was matched by name.
+- **Checked:** new check `6bs` places one club armchair in the kid's reading nook gig (soft shows 1/2, not ticked), adds a throw pillow (ticks), then tries single pieces (a vase of flowers ticks plants, a mirror or a wall clock alone doesn't tick art, a kitchen stool isn't a comfy seat, two lamps aren't soft things).
+  - Before (the old `gig.js`): the check stopped at once, as there was no 1/2 chip yet.
+  - After: `ok   room likes (Keegan, Dec 13): "2 soft things" with 1/2 at one piece, a vase of flowers is a plant, a mirror is not art, the list's ids are real`, in both art modes.
+  - Also passed again in both modes: coins, the shop and gigs (6g) and challenges (6ab).
+- **Left:** nothing. Bible To do "Room likes count the right pieces" is ticked.
+
 ## Dec 12, 2026: The New Year's catalog card waits for the fireworks (Keegan's answers to the check-it-all questions)
 
 Keegan answered both check-it-all questions with A.

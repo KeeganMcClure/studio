@@ -9,9 +9,9 @@
 // Backdrop only: no taps.
 (function () {
   var PAL = {
-    day: { sky: ['#9fc3dc', '#c9dbe6', '#ece3da'], far: '#b7c6d3', farWin: '#b7c6d3', lit: '#b98473', shade: '#9c6a5c', roofTop: '#f4f1ee', trim: '#efe6dc', win: '#c9d8e4', winLit: '#c9d8e4', door: '#5b6b5e', snow: '#f3f1ee', snowSh: '#e1e5ec', street: '#cfd3da', curb: '#bfc4cc', lamp: '#f3e2b0', post: '#3b2a35' },
-    dusk: { sky: ['#4f4478', '#9a6f93', '#eba98c'], far: '#7a6388', farWin: '#f3c98a', lit: '#8a5560', shade: '#6c4252', roofTop: '#e6cdd2', trim: '#c9a3a3', win: '#5b4560', winLit: '#ffd38a', door: '#3d3040', snow: '#e8d3d7', snowSh: '#d2bccb', street: '#bfa9bd', curb: '#ad97ad', lamp: '#ffd38a', post: '#3b2a35' },
-    night: { sky: ['#3a2633', '#2c1d28', '#22171f'], far: '#33232f', farWin: '#c9955a', lit: '#3a2630', shade: '#2c1c25', roofTop: '#4a4458', trim: '#3b2a35', win: '#2a1e28', winLit: '#f3c46a', door: '#1d131a', snow: '#4a4458', snowSh: '#3e3a4c', street: '#34303f', curb: '#2c2836', lamp: '#f3c46a', post: '#1d131a' }
+    day: { sky: ['#9fc3dc', '#c9dbe6', '#ece3da'], far: '#b7c6d3', farWin: '#b7c6d3', lit: '#b98473', shade: '#9c6a5c', roofTop: '#f4f1ee', trim: '#efe6dc', win: '#c9d8e4', winLit: '#c9d8e4', door: '#5b6b5e', snow: '#f3f1ee', snowSh: '#e1e5ec', street: '#cfd3da', curb: '#bfc4cc', lamp: '#f3e2b0', post: '#3b2a35', walk: '#e6dcd6', walkLine: '#d5c8c1', line: '#ece6da' },
+    dusk: { sky: ['#4f4478', '#9a6f93', '#eba98c'], far: '#7a6388', farWin: '#f3c98a', lit: '#8a5560', shade: '#6c4252', roofTop: '#e6cdd2', trim: '#c9a3a3', win: '#5b4560', winLit: '#ffd38a', door: '#3d3040', snow: '#e8d3d7', snowSh: '#d2bccb', street: '#bfa9bd', curb: '#ad97ad', lamp: '#ffd38a', post: '#3b2a35', walk: '#d9c0c6', walkLine: '#c6abb6', line: '#d8c6cf' },
+    night: { sky: ['#3a2633', '#2c1d28', '#22171f'], far: '#33232f', farWin: '#c9955a', lit: '#3a2630', shade: '#2c1c25', roofTop: '#4a4458', trim: '#3b2a35', win: '#2a1e28', winLit: '#f3c46a', door: '#1d131a', snow: '#4a4458', snowSh: '#3e3a4c', street: '#34303f', curb: '#2c2836', lamp: '#f3c46a', post: '#1d131a', walk: '#46404f', walkLine: '#3b3545', line: '#4a4556' }
   };
   SS.SKY_PAL = PAL;
   // minute of the day -> how much of each sky; the edges are 30 minutes wide, centered on the hour named in the spec
@@ -37,7 +37,7 @@
   // draws the sky and the neighborhood over the whole screen (W x H) for camera cam, lot size L
   SS.drawSky = function (c, G, W, H) {
     var d = SS.now(), T = SS.skyAt(d), cam = G.cam, L = G.W.lot;
-    var key = [W, H, Math.round(cam.x * 4), Math.round(cam.y * 4), cam.zoom.toFixed(3), L, T.sky.join(), T.lit ? 1 : 0, SS.OFF.join()].join('|');
+    var key = [W, H, Math.round(cam.x * 4), Math.round(cam.y * 4), cam.zoom.toFixed(3), L, T.sky.join(), T.street + T.walk, T.lit ? 1 : 0, SS.OFF.join()].join('|');
     if (cache.key !== key) { cache.key = key; cache.cv = paint(W, H, T, cam, L); }
     c.drawImage(cache.cv, 0, 0);
   };
@@ -73,6 +73,19 @@
     // the streets behind the lot on both back sides, each with a curb
     quad(P(A, -5), P(B, -5), P(B, -1.6), P(A, -1.6), T.street); quad(P(A, -1.6), P(B, -1.6), P(B, -1), P(A, -1), T.curb);
     quad(P(-5, A), P(-1.6, A), P(-1.6, B), P(-5, B), T.street); quad(P(-1.6, A), P(-1, A), P(-1, B), P(-1.6, B), T.curb);
+    // the street in front (spec 001 part B, A street in front; mockup street-front-v1, Keegan Dec 13): flat ground along the lot's
+    // +y edge in the view's directions, from the lot out: a brick sidewalk, a curb, the road with a faint dashed middle line, the
+    // far curb and a strip of sidewalk. Ground only: no cars, no houses, no taps, and the home is drawn over it
+    var F = L, walkLines = function (y0, y1) { for (var sy = A; sy <= B; sy += 1) { var w1 = P(sy, y0), w2 = P(sy, y1); c.beginPath(); c.moveTo(w1[0], w1[1]); c.lineTo(w2[0], w2[1]); c.stroke(); } };
+    quad(P(A, F), P(A, F + 1.2), P(B, F + 1.2), P(B, F), T.walk);
+    c.strokeStyle = T.walkLine; c.lineWidth = 1; walkLines(F, F + 1.2);
+    var wm1 = P(A, F + .6), wm2 = P(B, F + .6); c.globalAlpha = .6; c.beginPath(); c.moveTo(wm1[0], wm1[1]); c.lineTo(wm2[0], wm2[1]); c.stroke(); c.globalAlpha = 1;
+    quad(P(A, F + 1.2), P(A, F + 1.7), P(B, F + 1.7), P(B, F + 1.2), T.curb);
+    quad(P(A, F + 1.7), P(A, F + 5.2), P(B, F + 5.2), P(B, F + 1.7), T.street);
+    for (var dy = A + .5; dy < B; dy += 2) quad(P(dy, F + 3.4), P(dy, F + 3.5), P(dy + 1, F + 3.5), P(dy + 1, F + 3.4), T.line);
+    quad(P(A, F + 5.2), P(A, F + 5.7), P(B, F + 5.7), P(B, F + 5.2), T.curb);
+    quad(P(A, F + 5.7), P(A, F + 6.9), P(B, F + 6.9), P(B, F + 5.7), T.walk);
+    walkLines(F + 5.7, F + 6.9);
     // rowhouses across the streets: their lit (+y, left) and shaded (+x, right) fronts toward the home, far to near
     var house = function (x0, y0, x1, y1, h, faceY, both, n) {
       var wr = seeded(1000 + n);

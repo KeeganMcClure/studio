@@ -133,6 +133,7 @@
   SS.ZOOMART_ON = !/[?&]zoomart=off\b/.test(QS);
   SS.SMOOTH_ON = !/[?&]smooth=off\b/.test(QS);
   SS.SMOOTH_3X = !/[?&]smooth=mmpx3\b/.test(QS);
+  SS.OUTLINE_ON = !/[?&]outline=off\b/.test(QS);   // the furniture's selective outline (art-style.md, Craft; see SS.artPiece)
   function zoomZ() { return SS.ZOOM > 1 ? SS.ZOOM : 0; }
   SS.zoomZ = zoomZ;
   // what drew how, per zoom (part F's check reads it): SS.ZSEEN['style@3'] counts people drawn from the Style stack at 3x, etc.
@@ -224,11 +225,12 @@
     return cv;
   }
   // a blink (part B5): the eye pixels near the map face's eye points, scaled onto the shrunk figure, closed to skin
-  function zoomBlink(who, f, z, back) {
+  function zoomBlink(who, f, z, back, one) {   // one: only that eye (a wink)
     if (back || !A.has('head-' + who, 'map.front')) return null;
     var Z = zoomScale(who), L = SS.lookOf(SS.G, who), skin = (L && L.skin || [])[1] || '#f2c3a6', sk = A.rgb(skin), sl = sk[0] * .299 + sk[1] * .587 + sk[2] * .114;
     var eyes = SS.artMapFace(who, 'map.front').eyes, W = f.cv.width, H = f.cv.height, d = f.cv.getContext('2d').getImageData(0, 0, W, H).data, px = [];
-    eyes.forEach(function (e) {
+    eyes.forEach(function (e, i) {
+      if (one !== undefined && i !== one) return;
       var cx = f.ax + (e[0] - Z.map[0]) * z + (z - 1) / 2, cy = f.ay + (e[1] - Z.map[1]) * z + (z - 1) / 2;
       for (var y = Math.round(cy - z); y <= Math.round(cy + z); y++) for (var x = Math.round(cx - z); x <= Math.round(cx + z); x++) {
         if (x < 0 || y < 0 || x >= W || y >= H) continue; var q = (y * W + x) * 4;
@@ -247,10 +249,10 @@
     var all = ZSTACK && ZSTACK.get(st.cv); if (!all) { all = {}; if (ZSTACK) ZSTACK.set(st.cv, all); }
     // shrunk about the Style feet row, which then stands where the map's feet do (the map anchor's row, less any gap)
     var f = all[z]; if (!f) { f = all[z] = shrink(st.cv, st.ax, Z.feet, Z.s * z); f.ay += (Z.map[1] - Z.mapFeet) * z; }
-    var hipRow = f.ay - (Z.map[1] - Z.hip) * z, key = pose + (blink ? 'b' : '');
+    var hipRow = f.ay - (Z.map[1] - Z.hip) * z, key = pose + (blink === 'wink' ? 'w' : blink ? 'b' : '');
     if (!f[key]) {
       var cv = pose === 'walk1' || pose === 'walk2' ? zoomWalk(f, pose, z, hipRow) : f.cv;
-      if (blink) { var b = zoomBlink(who, { cv: cv, ax: f.ax, ay: f.ay }, z, base === 'back'); if (b) cv = b; }
+      if (blink) { var b = zoomBlink(who, { cv: cv, ax: f.ax, ay: f.ay }, z, base === 'back', blink === 'wink' ? 0 : undefined); if (b) cv = b; }
       f[key] = cv;
     }
     return { cv: f[key], ax: f.ax, ay: f.ay, z: z };
@@ -583,7 +585,9 @@
     var v = SS.artPieceView(d, p, rot), e = v.e, pp = piecePatterns(d, p, e) || {}, pid = v.id || d.id;
     if (!A.has(pid, v.view)) return false;
     var oy = -(zl || 0);
-    A.draw(c, pid, v.view, 0, oy, { flip: v.flip, colors: pieceColors(d, p, e), patterns: pp.patterns, patternKey: pp.patternKey, snap: snapOf(e) });
+    // the selective outline (Designer mailbox Dec 13): the lit side's black edge softened to the piece's own dark tone, done
+    // once in the paint cache (engine/art.js), so the smoothed zoom copy takes it too; ?outline=off shows the old full outline
+    A.draw(c, pid, v.view, 0, oy, { flip: v.flip, colors: pieceColors(d, p, e), patterns: pp.patterns, patternKey: pp.patternKey, snap: snapOf(e), outline: SS.OUTLINE_ON && (e.kind === 'piece' || e.kind === 'plant') });
     // props: their own pictures at the piece's prop points, only with the Props switch on (and not where something stacks)
     var placed = {};
     if (!p || p.props !== false) (e.props || []).forEach(function (q) {
@@ -1093,16 +1097,20 @@
     var view = (o.back ? 'back' : 'front') + (pose === 'stand' ? '' : '.' + pose);
     var st = SS.artPersonStack(who, ow, SS.lookOf(G, who), SS.hairColors(G, who), 'map', view, o.look.noHat); if (!st) return null;
     c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); c.ellipse(x, y, 8, 3, 0, 0, 7); c.fill();
+    // the idle breath, as the code figure (art-style.md, Animation: every 2 to 3 seconds): standing still, the whole stack dips
+    // 1 px (1 px of the map at 2x and 3x too, so z screen pixels), the shadow staying put. Not while walking (free animation fixes, Job 3)
+    var bob = pose === 'stand' && o.t !== undefined && StudioRig.idle(o.t, who === 'sarah' ? 1 : 2) ? 1 : 0; y = Math.round(y) + bob;
     var dx = Math.round(x) - st.ax, dy = Math.round(y) - st.ay;
     // at 2x and 3x zoom: the Style stack shrunk to the zoom (spec 015 part B); while it decodes, the map picture below
-    var zs = zoomZ() && zoomPerson(who, ow, o.look.noHat, o.back ? 'back' : 'front', pose, zoomZ(), !o.back && o.t !== undefined && StudioRig.blink(o.t, who === 'sarah' ? 3 : 7));
+    var blinkNow = !o.back && o.t !== undefined && StudioRig.blink(o.t, who === 'sarah' ? 3 : 7), winkNow = !o.back && !blinkNow && !!o.wink;   // a wink (free animation fixes, Job 7): one eye
+    var zs = zoomZ() && zoomPerson(who, ow, o.look.noHat, o.back ? 'back' : 'front', pose, zoomZ(), blinkNow || (winkNow && 'wink'));
     seen(zs ? 'style' : 'map-person'); if (zs) seen('style.' + who);
     if (zs) { drawZoomPic(c, zs.cv, zs.z, [zs.ax / zs.z, zs.ay / zs.z], Math.round(x), Math.round(y), o.flip); SS.lastTop = dy + 2; return SS.lastTop; }
     if (o.flip) { c.save(); c.translate(Math.round(x) + st.ax + 1, dy); c.scale(-1, 1); c.drawImage(st.cv, 0, 0); c.restore(); } else c.drawImage(st.cv, dx, dy);
     // blink, as the code figure does (art-style.md, Animation: 150 ms every few seconds): the eyes closed to a skin pixel
-    if (!o.back && o.t !== undefined && StudioRig.blink(o.t, who === 'sarah' ? 3 : 7)) {
+    if (blinkNow || winkNow) {
       var sk = (SS.lookOf(G, who).skin || [])[1] || '#f2c3a6';
-      ((SS.artMapFace(who, 'map.' + view) || { eyes: [] }).eyes).forEach(function (e) { c.fillStyle = sk; c.fillRect(o.flip ? Math.round(x) + st.ax - e[0] : dx + e[0], dy + e[1], 1, 1); });
+      ((SS.artMapFace(who, 'map.' + view) || { eyes: [] }).eyes).forEach(function (e, i) { if (winkNow && i) return; c.fillStyle = sk; c.fillRect(o.flip ? Math.round(x) + st.ax - e[0] : dx + e[0], dy + e[1], 1, 1); });
     }
     SS.lastTop = dy + 2; return SS.lastTop;
   };
@@ -1124,7 +1132,10 @@
     if (a) {
       if (a.kind === 'kneel') return ['pose-kneel', 'side'];
       if (a.kind === 'type') return ['pose-type', 'side'];
-      if (a.kind === 'game') return ['pose-game', 'side'];
+      // gaming on the sofa (Keegan's bug, Dec 13): on a sofa people sit from the front (bible, Homes and people, Sitting), so he
+      // games in the sit picture with the controller drawn in his lap in code (lapPad), like the phone on the sofa; pose-game's
+      // side picture only if he ever games standing
+      if (a.kind === 'game') { if (pose !== 'sit') return ['pose-game', 'side']; var gm = o.sit || ((o.seatH || 0) < 9 ? 'low' : 'front'); return gm === 'back' ? ['pose-sit', 'back'] : gm === 'low' ? ['pose-sit-low', 'front', 'game'] : ['pose-sit', 'front', 'game']; }
       if (a.kind === 'eat') return pose === 'sit' ? ['pose-snack', 'side'] : null;
       if (a.kind === 'hugFar' || a.kind === 'hugNear') return [a.blush ? 'pose-kiss' : 'pose-hug', 'side', 'pair'];
       if (a.kind !== 'arms') return null;
@@ -1204,10 +1215,14 @@
     // the pose pictures have their own drawn faces since studio PR #473, so the code map face isn't added on them any more
     // (POSE_CODE_FACE turns it back on); asleep: the cap off in bed
     else if (hd && id !== 'pose-sleep') { if (POSE_CODE_FACE) poseFace(pc, who, G, o, hd, P[1], a0(o)); poseHat(pc, who, D, hd, P[1]); }
+    var beard = hd && who === 'keegan' && P[2] !== 'pair' && id !== 'pose-sleep' && P[1] !== 'back' && (hd.face || hd.head);   // his beard (free animation fixes, Job 8)
+    if (beard && !zpic) poseBeard(pc, pic, G, hd, 1, id + '.' + view);
     if (id === 'pose-phone' && hd) phoneGlow(pc, hd);
     else if (o.arms === 'phone' && hd && P[1] !== 'back') lapPhone(pc, hd);
+    if (P[2] === 'game' && hd) lapPad(pc, hd, colors.skin, (o.act && o.act.t) || 0);
     var X = Math.round(ax), Y = Math.round(ay);
-    if (zpic) { var zc = document.createElement('canvas'); zc.width = zpic.width; zc.height = zpic.height; var zx = zc.getContext('2d'); zx.imageSmoothingEnabled = false; zx.drawImage(zpic, 0, 0); zx.drawImage(cv, 0, 0, zc.width, zc.height); cv = zc; }
+    if (zpic) { var zc = document.createElement('canvas'); zc.width = zpic.width; zc.height = zpic.height; var zx = zc.getContext('2d'); zx.imageSmoothingEnabled = false; zx.drawImage(zpic, 0, 0); if (beard) poseBeard(zx, zpic, G, hd, zpic.width / pic.width, id + '.' + zv); zx.drawImage(cv, 0, 0, zc.width, zc.height); cv = zc; }
+    if (P[2] !== 'pair') cv = poseMove(cv, id, zpic ? zv : view, o, hd, zpic ? zpic.width / pic.width : 1);   // a pose that moves a little (Job 4)
     seen(zpic ? 'pose' : 'map-pose');
     if (zpic) drawZoomPic(c, cv, cv.width / pic.width, an, X, Y, flip);
     else if (flip) { c.save(); c.translate(X + an[0] + 1, Y - an[1]); c.scale(-1, 1); c.drawImage(cv, 0, 0); c.restore(); } else c.drawImage(cv, X - an[0], Y - an[1]);
@@ -1215,6 +1230,53 @@
     return SS.lastTop;
   };
   var POSE_CODE_FACE = false;
+  // poses that move a little (free animation fixes, Job 4): on the game's beat (o.act.t, 4 a second) a part of the finished
+  // picture is cut out and laid back 1 px over (a pixel of the picture it's drawn at: the map's, or the zoom picture's at 2x
+  // and 3x), never redrawn. The hand areas are kept per pose and view in art.json (hands: boxes [x0, y0, x1, y1], the right
+  // and bottom edges included), measured from the pictures. A pose with no motion here, or no box, stays still
+  //   stir: the stirring hand and spoon round a 1 px circle, one step a beat
+  //   eat (sitting at the table, or a snack): the head (its heads box, with the hat and beard on it) dips 1 px on each bite
+  var POSE_MOVES = {
+    'pose-stir': function (o) { var t = o.act && o.act.t; return t === undefined ? null : { box: 'hands', d: [[1, 0], [0, 1], [-1, 0], [0, -1]][t % 4] }; },
+    'pose-snack': function (o) { var a = o.act; if (!a) return null; var bite = a.kind === 'eat' ? a.bite : a.t !== undefined && (a.t % 4) < 2; return bite ? { box: 'head', d: [0, 1] } : null; }
+  };
+  SS.POSE_MOVES = POSE_MOVES;
+  function poseMove(cv, id, view, o, hd, s) {
+    var mv = POSE_MOVES[id] && POSE_MOVES[id](o); if (!mv || (!mv.d[0] && !mv.d[1])) return cv;
+    var boxes = mv.box === 'head' ? (hd && hd.head ? [hd.head.map(function (v) { return v * s; })].map(function (b) { return [b[0], b[1], b[2] + s - 1, b[3] + s - 1]; }) : null) : ((A.entry(id) || {}).hands || {})[view];
+    if (!boxes || !boxes.length) return cv;
+    var out = document.createElement('canvas'); out.width = cv.width; out.height = cv.height; var c = out.getContext('2d'); c.drawImage(cv, 0, 0);
+    boxes.forEach(function (b) { var w = b[2] - b[0] + 1, h = b[3] - b[1] + 1; c.drawImage(cv, b[0], b[1], w, h, b[0] + mv.d[0], b[1] + mv.d[1], w, h); });
+    seen('pose-move');
+    return out;
+  }
+  // Keegan's beard on a pose picture (free animation fixes, Job 8): the pose pictures drew his beard in a flat grey (they have
+  // no beard part to recolor), so it read as a bare chin. In his head box, from the face's top down, the pixels of that grey
+  // go to his beard color (his hair's, as his map beard), as the map face draws its eyes and mouth: the drawn beard's own
+  // shape, sideburns to chin. His clothes stay (the part map), and skin, hair and outline aren't grey, so they stay too. At 2x
+  // and 3x the zoom picture the same way, at its own size. Not from behind, not in the hug and the kiss (no face), not
+  // asleep, and not when he has no beard (Style)
+  function poseBeard(c, pic, G, hd, s, k) {
+    var L = SS.lookOf(G, 'keegan'); if (!L || !L.beard) return;
+    var f = hd.face || hd.head, h = hd.head, H = SS.hairColors(G, 'keegan') || [], col = H[1] || '#4a3226';
+    var y0 = f[1] * s, y1 = (h[3] + 1) * s, x0 = h[0] * s, x1 = (h[2] + 1) * s, W = pic.width;
+    if (y1 <= y0 || x1 <= x0) return;
+    var memo = BEARD_AT && BEARD_AT.get(pic), key = f.join() + '/' + s, px = memo && memo[key];
+    if (!px) {   // found once a picture (it is painted once a look)
+      px = []; var d = pic.getContext('2d').getImageData(0, 0, W, pic.height).data, pm = A.imgOf(k + '.parts'), m = null;
+      if (pm && pm.width === W) { var mc = document.createElement('canvas'); mc.width = W; mc.height = pic.height; mc.getContext('2d').drawImage(pm, 0, 0); m = mc.getContext('2d').getImageData(0, 0, W, pic.height).data; }
+      for (var y = y0; y < y1; y++) for (var x = x0; x < x1; x++) {
+        var i = (y * W + x) * 4, r = d[i], g = d[i + 1], b = d[i + 2]; if (d[i + 3] < 128) continue;
+        var lo = Math.min(r, g, b), hi = Math.max(r, g, b);
+        if (m && m[i + 3] > 127) { var rb = m[i] > 127, gb = m[i + 1] > 127, bb = m[i + 2] > 127; if (rb + gb + bb === 1 || (rb && gb && !bb)) continue; }   // his clothes (top, sleeves, bottoms, shoes: a grey or white tee at the neck) stay
+        if (lo > 90 && hi - lo < 40) px.push(x, y);   // the grey his beard was drawn in
+      }
+      if (BEARD_AT) { if (!memo) BEARD_AT.set(pic, memo = {}); memo[key] = px; }
+    }
+    c.fillStyle = col; for (var j = 0; j < px.length; j += 2) c.fillRect(px[j], px[j + 1], 1, 1);
+  }
+  var BEARD_AT = typeof WeakMap === 'function' ? new WeakMap() : null;
+  SS.artPoseBeard = poseBeard;
   // the phone's glow over pose-phone (code, spec 012 part D, People 13): the screen faces her, so its light spills up over the
   // phone's top edge between her hands, just under the head box, and lights her chin from below
   function phoneGlow(c, hd) {
@@ -1229,6 +1291,14 @@
     c.fillStyle = '#3b2430'; c.fillRect(mx - 2, y, 4, 5); c.fillStyle = '#5a4650'; c.fillRect(mx - 1, y + 1, 2, 3); c.fillStyle = '#7a6670'; c.fillRect(mx - 1, y + 1, 2, 1);
     c.fillStyle = 'rgba(200,235,255,.7)'; c.fillRect(mx - 2, y - 1, 4, 1);
     c.fillStyle = 'rgba(190,225,255,.18)'; c.fillRect(mx - 3, h[3] - 2, 6, 2);
+  }
+  // gaming on the sofa (Keegan's bug, Dec 13): the controller held in the lap, 11 rows under the chin (the lap and the hands on
+  // the sit pictures), a hand on each end and its two buttons blinking with his thumbs, as the code pose draws it (poses.js)
+  function lapPad(c, hd, skin, t) {
+    var h = hd.head, mx = Math.round((h[0] + h[2]) / 2), y = h[3] + 11, R = function (x, y2, w, hh, col) { c.fillStyle = col; c.fillRect(x, y2, w, hh); };
+    R(mx - 3, y, 7, 3, '#3b2430'); R(mx - 2, y + 1, 5, 1, '#5a5056');
+    R(mx - 1, y + 1, 1, 1, t % 2 ? '#e46f8b' : '#3b3236'); R(mx + 1, y + 1, 1, 1, t % 2 ? '#3b3236' : '#7fa7a0');
+    R(mx - 5, y + 1, 2, 2, skin || '#f2c3a6'); R(mx + 4, y + 1, 2, 2, skin || '#f2c3a6');
   }
   // in the bath (pose-bath): the head and bare shoulders over the bubbles, only the skin and hair recolored. Feet of the
   // picture (its anchor) at the water line x, y; clip is the tub's front rim on screen. True when drawn, false for code
@@ -1253,9 +1323,37 @@
     return { im: A.paint(id, 'map.front', cols, {}), an: A.anchor(id, 'map.front'), zim: zoomZ() && A.has(id, 'zoom.front') ? A.paint(id, 'zoom.front', cols, {}) : null };
   };
   // draws a pair picture (artPairPic) with its top left at x, y: its zoom picture at zoom (spec 015 part C), flipped or not
-  SS.drawPairPic = function (c, P, x, y, flip) {
+  SS.drawPairPic = function (c, P, x, y, flip, breath) {
     seen(P.zim ? 'pair' : 'map-pair'); var im = P.zim || P.im, w = P.im.width, h = P.im.height; c.imageSmoothingEnabled = false;
+    if (breath) im = SS.bedBreath(im, im.width / w);   // asleep together: the slow breath (free animation fixes, Job 5)
     if (flip) { c.save(); c.translate(x + w, y); c.scale(-1, 1); c.drawImage(im, 0, 0, w, h); c.restore(); } else c.drawImage(im, x, y, w, h);
+  };
+  // asleep alone in bed (pose-bed-solo, studio PR #539; free animation fixes, Job 5): seen from above like pose-bed-pair, the
+  // tee, skin and hair from what they sleep in, the pillow and light blue blanket as drawn. { im, an } or null for the code
+  // head and covers. It has no zoom size: at 2x and 3x the map picture is drawn scaled up
+  SS.artBedSolo = function (who) {
+    var G = SS.G; if (!A.any() || !G || !G.save || (who !== 'sarah' && who !== 'keegan')) return null;
+    var v = who + '.map.front', D = SS.mapWear && SS.mapWear(G, who, true); if (!D || !D.k || !A.has('pose-bed-solo', v)) return null;
+    var cs = wearColors(G, who, D); seen('bed-solo');
+    return { im: A.paint('pose-bed-solo', v, { top: cs.top, skin: cs.skin, hair: cs.hair }, {}), an: A.anchor('pose-bed-solo', v) };
+  };
+  // a slow breath under the blanket (Job 5): about every 4 seconds the blanket's top rows rise 1 px (k pixels of a picture k
+  // times the map's size) for a second and a half. The blanket is the light blue below the pillow; each column's top few blue
+  // pixels move up. Kept per picture
+  var BREATH = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
+  SS.bedBreathing = function (t) { return ((t || 0) % 4000) < 1500; };
+  SS.bedBreath = function (cv, k) {
+    k = Math.max(1, Math.round(k || 1)); var got = BREATH && BREATH.get(cv); if (got && got[k]) return got[k];
+    var w = cv.width, h = cv.height, src = cv.getContext('2d').getImageData(0, 0, w, h), d = src.data, out = document.createElement('canvas'); out.width = w; out.height = h;
+    var oc = out.getContext('2d'), od = oc.createImageData(w, h); od.data.set(d);
+    var blue = function (i) { return d[i + 3] > 127 && d[i + 2] > 140 && d[i + 2] > d[i] + 25 && d[i + 2] >= d[i + 1]; };
+    for (var x = 0; x < w; x++) for (var y = Math.floor(h * .4); y < h - 3 * k; y++) {
+      if (!blue((y * w + x) * 4)) continue;
+      for (var j = 0; j < 3 * k; j++) { var a = ((y + j) * w + x) * 4, b = ((y - k + j) * w + x) * 4; if (y - k + j < 0) continue; for (var q = 0; q < 4; q++) od.data[b + q] = d[a + q]; }
+      break;
+    }
+    oc.putImageData(od, 0, 0); if (BREATH) { if (!got) BREATH.set(cv, got = {}); got[k] = out; }
+    return out;
   };
   // ---------- the memory book's portraits (spec 007 part A, Portrait photos; mockups/memory-book-photos-v2, option B) ----------
   // The photo-size pose pictures (art.json "photo" size: the full drawings the map poses were shrunk from), 1:1, recolored like
@@ -1294,19 +1392,32 @@
     var f = hd.face, K = who === 'keegan', ey = Math.max(f[1] + 1, f[3] - 4) + low, my = f[3] - 1, R = function (x, y, w, h, col) { c.fillStyle = col; c.fillRect(x, y, w, h); };
     var blink = o.t !== undefined && window.StudioRig && StudioRig.blink(o.t, who === 'sarah' ? 3 : 7), eye = blink ? ((SS.lookOf(G, who).skin || [])[1] || '#f2c3a6') : '#3b2430', mouth = K ? '#b86a62' : '#c8707c';
     if (side === 'side') { R(f[2] - 2, ey, 1, 1, eye); if (my > ey + 1) R(f[2] - 1, my, 1, 1, mouth); return; }
-    var x0 = f[0] + 2, x1 = f[2] - 2; R(x0, ey, 1, 1, eye); R(x1, ey, 1, 1, eye);
+    var x0 = f[0] + 2, x1 = f[2] - 2; R(x0, ey, 1, 1, !blink && o.wink ? ((SS.lookOf(G, who).skin || [])[1] || '#f2c3a6') : eye); R(x1, ey, 1, 1, eye);   // a wink: the first eye (Job 7)
     if (my > ey + 1) R(x0 + 1, my, Math.max(1, x1 - x0 - 1), 1, mouth);
     if (!K) { R(x0 - 1, ey + 1, 1, 1, '#f2aaa2'); R(x1 + 1, ey + 1, 1, 1, '#f2aaa2'); }
   }
   // the hat they wear, pasted from the standing map picture onto the pose's head: the standing head's middle (the head
-  // picture's box) goes to the pose head's middle, and its chin to the pose face's chin (Sarah: her bun tops the pose head)
-  // or its crown to the pose head's top (Keegan: his short hair hugs the head, and his chin is under the beard line). A side pose wears the front picture (the
-  // hats have no side map picture), from behind the back one
+  // picture's box) goes to the pose head's middle. Keegan: its crown to the pose head's top (his short hair hugs the head).
+  // Sarah (Keegan's bug, Dec 13: the Santa hat sat over her eyes when she sat): by the top of her head too, the hat's brim (its
+  // lowest row over the head's middle) on the pose face's top row, as it sits on her forehead standing, so her bun goes under
+  // it; it used to go by the chin, and the pose heads are smaller than the standing one. From behind (no face), by the crown
+  // like Keegan's. A side pose wears the front picture (the hats have no side map picture), from behind the back one
+  var BRIM = {};
+  function hatBrim(id, hv, sb) {   // the lowest drawn row of a hat picture over the standing head's middle three columns
+    var k = id + hv + A.version; if (BRIM[k] !== undefined) return BRIM[k];
+    var sz = A.size(id, hv), an = A.anchor(id, hv), cv = document.createElement('canvas'); cv.width = sz[0]; cv.height = sz[1];
+    var c = cv.getContext('2d'); A.draw(c, id, hv, an[0], an[1], {}); var d = c.getImageData(0, 0, sz[0], sz[1]).data, mid = Math.round((sb[0] + sb[2]) / 2), lo = null;
+    for (var y = 0; y < sz[1]; y++) for (var x = mid - 1; x <= mid + 1; x++) if (d[(y * sz[0] + x) * 4 + 3] > 128) lo = y;
+    return (BRIM[k] = lo === null ? null : lo - an[1]);   // rows from the anchor
+  }
+  SS.artHatBrim = hatBrim;
   function poseHat(c, who, D, hd, side) {
     var w = D && !D.noHat && D.outfit && D.outfit.hat; if (!w || !w.id || !hd.head) return;
     var hv = layerView(w.id, who, side === 'back' ? 'map.back' : 'map.front'); if (!A.has(w.id, hv) || !A.has('head-' + who, 'map.front')) return;
-    var sb = headBox(who, 'map.front'), anH = A.anchor('head-' + who, 'map.front'), h = hd.head, chin = hd.face ? hd.face[3] : h[3];
-    var x = Math.round((h[0] + h[2]) / 2 - (sb[0] + sb[2]) / 2) + anH[0], y = (who === 'keegan' ? h[1] - sb[1] : chin - sb[3]) + anH[1];
+    var sb = headBox(who, 'map.front'), anH = A.anchor('head-' + who, 'map.front'), h = hd.head;
+    var x = Math.round((h[0] + h[2]) / 2 - (sb[0] + sb[2]) / 2) + anH[0], y = h[1] - sb[1] + anH[1];
+    var brim = who !== 'keegan' && hd.face && side !== 'back' ? hatBrim(w.id, hv, sb) : null;
+    if (brim !== null) y = hd.face[1] - brim;
     var G = SS.G, pp = personPatterns('hat', D.outfit) || {};
     A.draw(c, w.id, hv, x, y, { colors: personColors('hat', D.outfit, SS.lookOf(G, who), SS.hairColors(G, who)), patterns: pp.patterns, patternKey: pp.patternKey });
   }
@@ -1480,11 +1591,47 @@
       var off = hb0 && hb1 ? [Math.round((hb1[0] + hb1[2] - hb0[0] - hb0[2]) / 2), Math.round((hb1[1] + hb1[3] - hb0[1] - hb0[3]) / 2)] : [0, 0];
       var fv = view === 'side' ? 1 : 0, CLx = codeLook(look, art);
       if (SS.CODE_EXTRAS.some(function (k2) { return k2 !== 'glasses' && o[k2]; })) c.drawImage(SS.codeFace(CLx, without(o, 'glasses'), H, fv, 'extras'), at[0] + off[0], at[1] + off[1]);
-      if (o.glasses) { var gn = GLASSES_AT[refW][view === 'side' ? 'side' : 'front']; c.drawImage(SS.codeFace(CLx, { glasses: o.glasses }, H, fv, 'extras'), at[0] + off[0] + gn[0], at[1] + off[1] + gn[1]); }
+      if (o.glasses) {
+        // with a drawn face, from the front, the lenses go on that face's own eyes: the middle of the two lenses on the middle
+        // of the picture's eyes (Keegan's bug, Dec 13: on another Creator head the measured Sarah point put them 3 px right of
+        // the eyes, across the hair). Otherwise as on Sarah and Keegan (GLASSES_AT)
+        var gim = SS.codeFace(CLx, { glasses: o.glasses }, H, fv, 'extras'), pe = art.face && view === 'front' ? faceEyes(art.face, 'style.front') : null;
+        var ce = pe ? lensMid(gim) : null;
+        if (pe && ce) c.drawImage(gim, Math.round(pe[0] + an[0] - ce[0]), Math.round(pe[1] + an[1] - ce[1]));
+        else { var gn = GLASSES_AT[refW][view === 'side' ? 'side' : 'front']; c.drawImage(gim, at[0] + off[0] + gn[0], at[1] + off[1] + gn[1]); }
+      }
     }
     if (Object.keys(ROWFIG).length > 40) ROWFIG = {};
     return (ROWLAST[lk] = ROWFIG[k] = cv);
   };
+  // the middle of the eyes in a drawing: its dark pixels (eyes, brows, a mouth) in bands of rows; the eyes are the bigger of the
+  // first two bands (the brows are thinner), the mouth comes after. [x, y] in the drawing's own pixels, null with no dark pixels
+  function canvasEyes(cv) {
+    if (!cv || !cv.width) return null;
+    var w = cv.width, h = cv.height, d = cv.getContext('2d').getImageData(0, 0, w, h).data, rows = [], bands = [], cur = null;
+    for (var y = 0; y < h; y++) { var xs = []; for (var x = 0; x < w; x++) { var i = (y * w + x) * 4; if (d[i + 3] > 128 && d[i] + d[i + 1] + d[i + 2] < 200) xs.push(x); } rows.push(xs); }
+    rows.forEach(function (xs, y) { if (xs.length) { if (!cur || cur.y1 !== y - 1) bands.push(cur = { y0: y, y1: y, px: [] }); cur.y1 = y; xs.forEach(function (x) { cur.px.push([x, y]); }); } });
+    if (!bands.length) return null;
+    var b = bands.length > 1 && bands[1].px.length > bands[0].px.length ? bands[1] : bands[0], sx = 0, sy = 0;
+    b.px.forEach(function (q) { sx += q[0]; sy += q[1]; });
+    return [sx / b.px.length, sy / b.px.length];
+  }
+  SS.artCanvasEyes = canvasEyes;
+  function lensMid(cv) {   // the middle of what's drawn (the code glasses: two lenses and the bridge)
+    var w = cv.width, h = cv.height, d = cv.getContext('2d').getImageData(0, 0, w, h).data, x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
+    for (var i = 0; i < d.length; i += 4) if (d[i + 3] > 128) { var x = (i / 4) % w, y = Math.floor(i / 4 / w); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    return x1 < 0 ? null : [(x0 + x1) / 2, (y0 + y1) / 2];
+  }
+  SS.artLensMid = lensMid;
+  var EYES = {};
+  function faceEyes(id, v) {   // a face picture's eyes, from its anchor ([x, y] - anchor), or null while it decodes
+    var k = id + v + A.version; if (EYES[k] !== undefined) return EYES[k];
+    if (!A.has(id, v)) return null;
+    var sz = A.size(id, v), an = A.anchor(id, v), cv = document.createElement('canvas'); cv.width = sz[0]; cv.height = sz[1];
+    A.draw(cv.getContext('2d'), id, v, an[0], an[1], {}); var e = canvasEyes(cv);
+    return (EYES[k] = e ? [e[0] - an[0], e[1] - an[1]] : null);
+  }
+  SS.artFaceEyes = faceEyes;
   // a code look (the Creator's shape) ready for SS.codeFace; facial hair drawn by a picture beard comes out of it
   function codeLook(look, art) {
     var raw = look || {}, CL = {}; for (var lk in raw) CL[lk] = raw[lk];
@@ -1586,16 +1733,31 @@
   var CAT_POSE = { sit: ['sit', 'front'], loaf: ['loaf', 'side'], curl: ['curl', 'top'], flop: ['flop', 'side'], box: ['box', 'front'], walk1: ['walk', 'side', 1], walk2: ['walk', 'side', 3] };
   // a party hat in the other cat's color has its own pictures (<who>-party-<color>-<pose>: Louie's green, Ralph's pink; #479)
   var PARTY = { louie: 'pink', ralph: 'green' };
+  // the cat moves already drawn (free animation fixes, Job 1): eating at the bowl and playing with the wand (side), grooming
+  // (front), and sitting side-on. They play their loop frames one per beat (4 a second). Kept apart from CAT_POSE, whose every
+  // pose has a picture for each hat: these have hats only on the side sit, so a hat is laid on from the sit (CAT_LAYON)
+  var CAT_MORE = { eat: ['eat', 'side'], lick: ['lick', 'front'], play: ['play', 'side'], sitside: ['sitside', 'side'] };
+  var CAT_LAYON = { side: 'sitside', front: 'sit' };
+  function catTime(o) { return o.t !== undefined ? o.t : (typeof performance !== 'undefined' ? performance.now() : 0); }
   SS.artCatKey = function (who, pose, o) {
-    var P = CAT_POSE[pose]; if (!P) return null; o = o || {};
+    var P = CAT_POSE[pose] || CAT_MORE[pose]; if (!P) return null; o = o || {};
     var extra = o.hat === true ? 'santa-' : o.hat && o.hat === PARTY[who] ? 'party-' : o.hat ? 'party-' + o.hat + '-' : '';
     if (o.bow && who === 'ralph') extra = extra === '' ? 'bow-' : null;   // no picture has both: code
     if (extra === null) return null;
-    var id = who + '-' + extra + P[0], e = A.entry(id); if (!e) return null;
-    var f = P[2] || 0;
-    if (pose === 'flop' && e.frames && e.loop) { var lp = e.loop, t = o.t !== undefined ? o.t : (typeof performance !== 'undefined' ? performance.now() : 0); f = lp[0] + Math.floor(t / 260) % (lp[1] - lp[0] + 1); }   // Ralph's bare flop wiggles; a dressed flop is one picture (Finish-art Job 1)
+    var id = who + '-' + extra + P[0], e = A.entry(id), lay = null;
+    // a new move with no picture in this hat: the plain picture, with the hat (or bow) from the sit picture laid on its head
+    if (!e && extra && CAT_MORE[pose]) { var ref = CAT_LAYON[P[1]], rid = who + '-' + extra + ref, pid = who + '-' + ref; id = who + '-' + P[0]; e = A.entry(id); if (!e || !A.has(rid, P[1]) || !A.has(pid, P[1])) return null; lay = { id: rid, pid: pid, view: P[1] }; }
+    if (!e) return null;
+    var f = P[2] || 0, t = catTime(o);
+    // walking: the loop frames in order (f1, f2, f3, f4, then f1 again), one per walk beat (o.step, counted by distance in agents.js;
+    // Keegan, Dec 12). Without a step, walk1 and walk2 are f1 and f3 as before
+    if (P[0] === 'walk' && e.frames && e.loop && o.step !== undefined) { var wl = e.loop, wn = wl[1] - wl[0] + 1; f = wl[0] + ((Math.floor(o.step) % wn) + wn) % wn; }
+    if (CAT_MORE[pose] && e.frames && e.loop) { var ml = e.loop; f = ml[0] + Math.floor(t / 250) % (ml[1] - ml[0] + 1); }   // eat, groom, play: round the loop, one frame a beat
+    // Ralph's bare flop: with o.since (when he flopped) it plays its loop once and holds the last frame (free animation fixes,
+    // Job 1); without, it wiggles round the loop as before. A dressed flop is one picture (Finish-art Job 1)
+    if (pose === 'flop' && e.frames && e.loop) { var lp = e.loop; f = o.since !== undefined ? Math.min(lp[1], lp[0] + Math.max(0, Math.floor((t - o.since) / 250))) : lp[0] + Math.floor(t / 260) % (lp[1] - lp[0] + 1); }
     var view = P[1] + (e.frames ? '.f' + Math.min(f, e.frames - 1) : '');
-    return A.has(id, view) ? { id: id, view: view } : null;
+    return A.has(id, view) ? (lay ? { id: id, view: view, lay: lay } : { id: id, view: view }) : null;
   };
   // what the game draws a cat in: every pose, bare, in the Santa hat, in either party hat, Ralph in his bowtie. Still code by
   // design (#479): a hat on the curl, and Ralph with a hat and his bowtie together. Returns the picture ids that are missing
@@ -1612,6 +1774,52 @@
     }); });
     return out;
   };
+  // the top of a cat's head in a picture, from its anchor: the highest drawn pixel at the front (the right part of a side
+  // picture, which faces right; the middle of a front one). A laid-on hat goes from one picture's head to the other's
+  var HEADS = {};
+  function catHead(id, view, side) {
+    var key = id + '.' + view; if (HEADS[key]) return HEADS[key];
+    var cv = A.paint(id, view, {}); if (!cv) return null;
+    var w = cv.width, h = cv.height, d = cv.getContext('2d').getImageData(0, 0, w, h).data, an = A.anchor(id, view), x0 = Math.floor(w * (side ? .55 : .25)), x1 = Math.ceil(w * (side ? 1 : .75));
+    for (var y = 0; y < h; y++) { var sx = 0, n = 0; for (var x = x0; x < x1; x++) if (d[(y * w + x) * 4 + 3] > 127) { sx += x; n++; } if (n) return (HEADS[key] = [Math.round(sx / n) - an[0], y - an[1]]); }
+    return null;
+  }
+  // the hat (or bow) alone from a dressed sit picture, by its colors: the sit pictures were drawn one by one, so the plain and
+  // the dressed fur don't match pixel for pixel. Hat colors are the saturated reds, pinks, greens and yellows (not the orange
+  // and brown of fur); the white trim and the outline count where they touch the hat. On the dressed picture's own canvas
+  var HATONLY = {};
+  function hatOnly(id, view) {
+    var key = id + '.' + view; if (HATONLY[key] !== undefined) return HATONLY[key];
+    var src = A.paint(id, view, {}); if (!src) return null;
+    var w = src.width, h = src.height, d = src.getContext('2d').getImageData(0, 0, w, h).data, on = new Uint8Array(w * h), i, x, y;
+    function hue(q) { var r = d[q], g = d[q + 1], b = d[q + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b), c = mx - mn; if (c < 60) return -1; var hh = mx === r ? ((g - b) / c) % 6 : mx === g ? (b - r) / c + 2 : (r - g) / c + 4; hh *= 60; return hh < 0 ? hh + 360 : hh; }
+    for (i = 0; i < w * h; i++) { var q = i * 4; if (d[q + 3] < 128) continue; var hh = hue(q); if (hh >= 0 && (hh < 14 || hh > 290 || (hh > 75 && hh < 175) || (hh > 46 && hh < 64 && d[q] > 200))) on[i] = 1; }
+    // only the biggest patch of hat colors (8 neighbors): a few reddish fur pixels on Ralph are not the hat
+    var lab = new Int32Array(w * h), best = 0, bestN = 0, nl = 0;
+    for (i = 0; i < w * h; i++) if (on[i] && !lab[i]) { nl++; var st = [i], cnt = 0; lab[i] = nl;
+      while (st.length) { var u = st.pop(), ux = u % w, uy = (u - ux) / w; cnt++;
+        for (var oy = -1; oy <= 1; oy++) for (var ox = -1; ox <= 1; ox++) { var vx = ux + ox, vy = uy + oy, v = vy * w + vx; if (vx < 0 || vy < 0 || vx >= w || vy >= h || !on[v] || lab[v]) continue; lab[v] = nl; st.push(v); } }
+      if (cnt > bestN) { bestN = cnt; best = nl; } }
+    for (i = 0; i < w * h; i++) if (on[i] && lab[i] !== best) on[i] = 0;
+    for (var pass = 0; pass < 2; pass++) {   // the white trim and the dark outline next to the hat, twice for a trim two pixels deep
+      var add = [];
+      for (y = 0; y < h; y++) for (x = 0; x < w; x++) { i = y * w + x; var q2 = i * 4; if (on[i] || d[q2 + 3] < 128) continue;
+        var lum = d[q2] + d[q2 + 1] + d[q2 + 2], white = lum > 650, dark = lum < 200; if (!white && !dark) continue;
+        var near = (x > 0 && on[i - 1] === 1) || (x < w - 1 && on[i + 1] === 1) || (y > 0 && on[i - w] === 1) || (y < h - 1 && on[i + w] === 1); if (near) add.push(i); }
+      add.forEach(function (k) { on[k] = 1; });
+    }
+    var cv = document.createElement('canvas'); cv.width = w; cv.height = h; var c = cv.getContext('2d'), out = c.createImageData(w, h), n = 0;
+    for (i = 0; i < w * h; i++) if (on[i]) { for (var k = 0; k < 4; k++) out.data[i * 4 + k] = d[i * 4 + k]; n++; }
+    c.putImageData(out, 0, 0);
+    return (HATONLY[key] = n ? cv : null);
+  }
+  // the hat laid on (k.lay): the hat alone from the dressed sit, moved from the sit's head to this picture's head. Returns
+  // [canvas, anchor] for drawZoomPic at scale 1, or null
+  function layHat(k) {
+    var L = k.lay, hat = hatOnly(L.id, L.view); if (!hat) return null;
+    var side = L.view === 'side', a = catHead(k.id, k.view, side), b = catHead(L.pid, L.view, side), da = A.anchor(L.id, L.view); if (!a || !b) return null;
+    return [hat, [da[0] - (a[0] - b[0]), da[1] - (a[1] - b[1])]];
+  }
   // the hat (or bow) alone from a dressed cat's map picture, on the plain picture's canvas at its anchor: the pixels that differ
   // from the plain picture where the two line up (the box, curl and flop: a few pixels each), else the pixels in colors the plain
   // picture never uses (the party walks, drawn on their own). Kept per pair of pictures
@@ -1640,11 +1848,48 @@
     c.fillStyle = 'rgba(90,45,40,.25)'; c.beginPath(); var sz = A.size(k.id, k.view); c.ellipse(x, y, sz[0] * .38, 3, 0, 0, 7); c.fill();
     // at 2x and 3x zoom: the zoom picture from the 64 px drawing (spec 015 part D); a stamped hat or bow has none: the map picture
     var e = A.entry(k.id), zv = zoomZ() && e && e.zoom ? 'zoom.' + k.view : null;
+    if (k.lay) {   // a new move with the hat laid on: the plain picture (its zoom one at 2x and 3x), then the hat over the head
+      var lh = layHat(k), X = Math.round(x), Y = Math.round(y);
+      if (zv && A.has(k.id, zv)) { seen('cat'); drawZoomPic(c, A.paint(k.id, zv, {}), 2, A.anchor(k.id, k.view), X, Y, o.flip); }
+      else { seen('map-cat'); A.draw(c, k.id, k.view, x, y, { flip: o.flip }); }
+      if (lh) { seen('cat-layhat'); drawZoomPic(c, lh[0], 1, lh[1], X, Y, o.flip); }
+      return true;
+    }
     if (zv && A.has(k.id, zv)) { seen('cat'); drawZoomPic(c, A.paint(k.id, zv, {}), 2, A.anchor(k.id, k.view), Math.round(x), Math.round(y), o.flip); return true; }
     // a stamped hat or bow (part D3, Claude default): the plain pose's zoom picture with the map hat laid on top, scaled up
-    var pk = zoomZ() && k.id !== who + '-' + (CAT_POSE[pose] || [''])[0] ? SS.artCatKey(who, pose, { t: o.t }) : null, pe = pk && A.entry(pk.id), hat = pe && pe.zoom && A.has(pk.id, 'zoom.' + pk.view) && catHat(k, pk);
+    var pk = zoomZ() && k.id !== who + '-' + (CAT_POSE[pose] || CAT_MORE[pose] || [''])[0] ? SS.artCatKey(who, pose, { t: o.t, step: o.step, since: o.since }) : null, pe = pk && A.entry(pk.id), hat = pe && pe.zoom && A.has(pk.id, 'zoom.' + pk.view) && catHat(k, pk);
     if (hat) { seen('cat-hat'); var pa = A.anchor(pk.id, pk.view); drawZoomPic(c, A.paint(pk.id, 'zoom.' + pk.view, {}), 2, pa, Math.round(x), Math.round(y), o.flip); drawZoomPic(c, hat, 1, pa, Math.round(x), Math.round(y), o.flip); return true; }
     seen('map-cat'); A.draw(c, k.id, k.view, x, y, { flip: o.flip });
+    return true;
+  };
+  // a petted cat (Pet and Treat; free animation fixes, Job 2): its sit picture, hat and bow kept, with the head rows moved a
+  // pixel toward her hand (o.lean), the happy shut eyes (o.happy) and the lick (o.lick) drawn in code at the picture's eye and
+  // mouth points (art.json face, measured once from each sit picture). A picture with no face points is drawn with no eye
+  // change. False when there is no sit picture: the code cat (SS.catPose) then
+  var PETCV = null;
+  SS.artCatPet = function (c, who, x, y, o) {
+    o = o || {}; var k = SS.artCatKey(who, 'sit', o); if (!k) return false;
+    var sz = A.size(k.id, k.view), an = A.anchor(k.id, k.view), z = SS.ZOOM > 1 ? SS.ZOOM : 1, fl = o.flip ? -1 : 1;
+    var ox = sz[0] + 4, oy = an[1] + 4, W = sz[0] * 2 + 8, H = sz[1] + 10;
+    if (!PETCV) PETCV = document.createElement('canvas');
+    var cv = PETCV; if (cv.width < W * z || cv.height < H * z) { cv.width = Math.max(cv.width, W * z); cv.height = Math.max(cv.height, H * z); }
+    var q = cv.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, cv.width, cv.height); q.imageSmoothingEnabled = false; q.setTransform(z, 0, 0, z, 0, 0);
+    SS.cat(q, who, ox, oy, { pose: 'sit', flip: o.flip, hat: o.hat, bow: o.bow, t: o.t });
+    var face = ((A.entry(k.id) || {}).face || {})[k.view], X0 = ox - an[0], px = function (u, w) { return o.flip ? ox + an[0] - u - (w - 1) : X0 + u; };
+    if (face && o.happy) {   // shut, happy eyes: the eye filled with the fur just above it, and a dark line along its bottom
+      var e = A.entry(k.id), zv = z > 1 && e.zoom && A.has(k.id, 'zoom.' + k.view) ? 'zoom.' + k.view : null, pic = A.paint(k.id, zv || k.view, {}), m = zv ? 2 : 1, pd = pic && pic.getContext('2d');
+      face.eyes.forEach(function (ey) {
+        var fur = pd ? pd.getImageData(Math.round((ey[0] + ey[2] / 2) * m), Math.max(0, (ey[1] - 1) * m), 1, 1).data : null;
+        q.fillStyle = fur && fur[3] > 127 ? 'rgb(' + fur[0] + ',' + fur[1] + ',' + fur[2] + ')' : '#8a7f86'; q.fillRect(px(ey[0], ey[2]), oy - an[1] + ey[1], ey[2], ey[3]);
+        q.fillStyle = '#2d2326'; q.fillRect(px(ey[0], ey[2]), oy - an[1] + ey[1] + ey[3] - 1, ey[2], 1);
+      });
+    }
+    if (face && o.lick) { q.fillStyle = '#e2828f'; q.fillRect(px(face.mouth[0], 2), oy - an[1] + face.mouth[1], 2, 1); }
+    // the head rows (down to two rows under the mouth) lean toward her hand; the body stays put
+    var neck = oy - an[1] + (face ? face.mouth[1] + 2 : Math.round(sz[1] * .45)), lean = Math.round(o.lean || 0) * fl, dx = Math.round(x) - ox, dy = Math.round(y) - oy;
+    c.drawImage(cv, 0, 0, W * z, neck * z, dx + lean, dy, W, neck);
+    c.drawImage(cv, 0, neck * z, W * z, (H - neck) * z, dx, dy + neck, W, H - neck);
+    seen('cat-pet');
     return true;
   };
   // a neighbor's whole figure (their looks never change), with its walk

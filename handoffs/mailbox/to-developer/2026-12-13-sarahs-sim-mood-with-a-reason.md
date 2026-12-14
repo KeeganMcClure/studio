@@ -2,8 +2,8 @@
 
 Date: 2026-12-13
 From: Designer
-Status: open
-PRs: this one
+Status: done
+PRs: see the changelog, Dec 13
 
 Keegan's call, Dec 13, 2026: from the life-sim comparison (Sarah's favorite game is The Sims 4), add one mood line with a reason to the meters card before the Dec 19 freeze. Words only, 0 PixelLab gens.
 

@@ -618,6 +618,13 @@
     if (G.screen === 'open') { G.screen = 'title'; return; }
     var h = uiHit(p);
     if (G.tip && !(h && h.tipCard)) { SS.closeTip(G); h = uiHit(p); if (h && h.tipCard) h = null; }   // a tap anywhere else closes a tip, and still does what it would
+    // the charger hunt: a question mark takes a tap anywhere in a 44 x 44 point box around it, following its bob; between two
+    // marks the nearer one wins, and a tap that near a mark never stops looking (Keegan, Dec 13: they were hard to hit). Only a
+    // button right under the finger wins over it; a chore's sparkle or a button's padded edge doesn't
+    if (G.hunt && G.screen === 'home' && G.mode === 'life' && !G.menu && !G.confirm && !G.scene && G.trayState() === 'closed') {
+      var hm = huntMarkAt(p), under = h && !h.spot && p.x >= h.x && p.x < h.x + h.w && p.y >= h.y && p.y < h.y + h.h;
+      if (hm && !under) { G.bubble = null; G.meters = null; SS.huntTap(G, hm.pick); return; }
+    }
     if (h) { SS.snd.tap(); h.fn(p); return; }
     if (G.screen !== 'home') return;
     worldTap(p);
@@ -654,6 +661,7 @@
         }
         openBubble({ agent: pick.agent }, [p.x, p.y - 8]); G.meters = pick.agent.who === 'keegan' ? 'keegan' : null; return;
       }
+      var ctl = tileAt(p), chg = SS.choreAtTile(G, ctl[0], ctl[1]); if (chg) { SS.askChore(G, chg); return; }   // a ready chore's glowing square: Do it / Not now, as its sparkle (Keegan, Dec 13)
       var dr0 = backDoorAt(w); if (dr0) { openBubble({ door: dr0 }, [p.x, p.y]); return; }   // a door to outside wins over a piece in front of it
       if (pick && pick.piece && W.def(pick.piece).plant) { G.select(pick.piece); return; }   // a plant: its card (mockups/yard-v1 frame 2)
       if (pick && pick.piece && pick.piece.knocked) { openBubble({ piece: pick.piece }, [p.x, p.y - 8]); return; }   // PUT IT BACK (gentler, Job 1)
@@ -675,9 +683,18 @@
       if (pick.agent.kind === 'cat') { var a = pick.agent; SS.snd.cat(a.who, 'meow'); if (a.who === 'ralph') { SS.ralphBow(G); return; } a.bubble = { icon: '!', until: performance.now() + 1500 }; return; }
       SS.openStyle(G, pick.agent.who); return;   // tap a person to dress them (spec 002, part A)
     }
+    if (G.mode === 'life') { var ctl2 = tileAt(p), chg2 = SS.choreAtTile(G, ctl2[0], ctl2[1]); if (chg2) { SS.askChore(G, chg2); return; } }   // a ready chore's glowing square, with the tray open too (its sparkle shows then as well)
     var dr = !G.gig && backDoorAt(w); if (dr) { openBubble({ door: dr }, [p.x, p.y]); return; }   // a door to outside, in Sandbox too (spec 008 part C, spec 005 part A); its tap box is small, so it wins over a piece in front
     if (pick && pick.piece) { G.select(pick.piece); return; }
     G.deselect(); G.focus = null;
+  }
+  function huntMarkAt(p) {
+    var r = cv.getBoundingClientRect(), half = Math.max(12, 22 * W0 / (r.width || W0)), best = null, bd = 1e9;   // 22 points each way, in game px
+    (G.huntPts || []).forEach(function (q) {
+      if (Math.abs(q.x - p.x) > half || Math.abs(q.y - p.y) > half) return;
+      var d = Math.hypot(q.x - p.x, q.y - p.y); if (d < bd) { bd = d; best = q; }
+    });
+    return best;
   }
   function backDoorAt(w) {
     var W = G.W, f = G.floor, hit = null;
@@ -1023,6 +1040,7 @@
       if (G.group.box) { var gb = G.group.box, gt = []; for (var gx = Math.min(gb[0][0], gb[1][0]); gx <= Math.max(gb[0][0], gb[1][0]); gx++) for (var gy = Math.min(gb[0][1], gb[1][1]); gy <= Math.max(gb[0][1], gb[1][1]); gy++) gt.push([gx, gy]); glows.push({ tiles: gt, ok: true }); }
       if (G.group.stage === 'got') { var go = G.group.off || [0, 0]; glows.push({ tiles: SS.groupTiles(G).map(function (q) { return [q[0] + go[0], q[1] + go[1]]; }), ok: true }); }
     }
+    SS.choreGlows(G).forEach(function (g) { glows.push(g); });   // a ready chore's floor square glows softly, under people and furniture (spec 005, How she finds them)
     var selP = G.sel && W.byUid[G.sel];
     if (selP && !selP.wall && W.floorOf(selP) === G.floor) { var fs = W.foot(selP.host ? W.hostOf(selP) : selP), st = []; for (var sx2 = fs[0]; sx2 < fs[2]; sx2++) for (var sy2 = fs[1]; sy2 < fs[3]; sy2++) st.push([sx2, sy2]); glows.push({ tiles: st, sel: true }); }
     var src = G.cam.src(), zk = zoomArt(), so = { version: G.version + ':' + (G.hold ? G.hold.from : ''), floor: G.floor, walls: G.walls, t: t, look: G.look, agents: G.agents, glows: glows, ghost: ghost, sel: G.sel, ground: SS.groundOf(G) };
@@ -1055,10 +1073,12 @@
       : G.trayState() === 'catalog' ? (G.brush ? 'TAP OR DRAG TO PAINT THE GROUND' : G.yard ? 'DRAG A PIECE INTO THE YARD' : 'DRAG A PIECE INTO THE ROOM') : G.trayState() === 'closed' && G.mode === 'life' && !G.away && !G.gig ? 'TAP THE FLOOR TO WALK · TAP THINGS TO DO' : G.trayState() === 'closed' && G.gig ? 'DRAG A PIECE INTO THE ROOM' : G.sel ? (G.W.byUid[G.sel] && SS.DEF[G.W.byUid[G.sel].id].plant ? (G.mode === 'life' ? 'WATER IT · PICK OR CUT IT WHEN IT\'S READY' : 'TAP A STAGE TO GROW IT') : 'TAP A SWATCH · PAINT ANY PART') : '';
     if (hint && !G.menu) { SS.txt(hint, W0 / 2, H - trayH - 12, SS.backdropInk(), 5, 'center'); SS.tipAvoid(G, 'hint', 0, H - trayH - 15, W0, 12); }
     // the charger hunt's hint: a bouncing marker over the spot, the first time (spec 006, part D)
+    G.huntPts = [];   // where each question mark is drawn this frame (its box's center, bob and all), for its tap box
     SS.huntMarks(G).forEach(function (hm, i) {
       if (hm.f !== G.floor) return;
       var hp = hm.agent ? SS.vp(hm.agent.x, hm.agent.y, hm.f * FH + (hm.agent.z || 0) + 26) : selTop(hm.piece), hs = toScreen(hp[0], hp[1]), bob = Math.round(Math.sin(now / 200 + i * 1.7) * 2);
       var mx = Math.round(hs[0]), my = Math.round(hs[1] - 6 + bob);
+      G.huntPts.push({ key: hm.key, x: mx + .5, y: my - 6, pick: hm.agent ? { agent: hm.agent } : { piece: hm.piece } });
       SS.R(mx - 5, my - 11, 11, 10, '#3b2430'); SS.R(mx - 4, my - 10, 9, 8, SS.P.rose); SS.txt('?', mx + 1, my - 9, '#fff', 6, 'center');
       SS.R(mx - 1, my - 2, 3, 2, SS.P.rose); SS.R(mx, my, 1, 2, SS.P.rose);
     });

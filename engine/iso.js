@@ -20,6 +20,9 @@
 //                                        one wholly on the near side in front (exact for a flat wall); the boxes decide the rest.
 //                                        Two walls are never compared: give them in back-to-front order. Item.drawn = [l, t, r, b] is
 //                                        the drawing's own screen bounds when it spills past its box; it counts against walls.
+//                                        Item.figure (a person or an animal: a picture much wider than its small box) makes what's
+//                                        drawn count against everything: two figures side by side, or a figure and a piece, whose
+//                                        drawings overlap are ordered by their boxes even when the boxes don't overlap on screen.
 //   StudioIso.ramp(hex)                  a four-tone ramp [light, base, shade, deep] built from one color, for shading any
 //                                        painted part (art-style.md, Quality bar: Volume)
 //   StudioIso.camera(o)                  a zoom and pan camera over a world drawn at 1x: {zoom, x, y} is the world point at
@@ -81,9 +84,11 @@
       var a = items[i], b = items[j];
       if (b.after === a) { deps[j].push(i); continue; }
       if (a.after === b) { deps[i].push(j); continue; }
-      // against a wall, what's drawn counts (item.drawn = [l, t, r, b], when a drawing spills past its box); else the boxes
+      // against a wall or a figure, what's drawn counts (item.drawn = [l, t, r, b], when a drawing spills past its box); else
+      // the boxes
       if (a.plane && b.plane) continue;   // two walls only ever meet at a corner: they keep the order given (no loops)
-      var ra = (a.plane || b.plane) && a.drawn || [a.l, a.t, a.r, a.b], rb = (a.plane || b.plane) && b.drawn || [b.l, b.t, b.r, b.b];
+      var wide = a.plane || b.plane || a.figure || b.figure;
+      var ra = wide && a.drawn || [a.l, a.t, a.r, a.b], rb = wide && b.drawn || [b.l, b.t, b.r, b.b];
       if (ra[2] <= rb[0] || rb[2] <= ra[0] || ra[3] <= rb[1] || rb[3] <= ra[1]) continue;
       if (behind(a, b)) deps[j].push(i); else deps[i].push(j);
     }

@@ -80,6 +80,7 @@
     var n = SS.noteOn(G, piece); if (!n) return false;
     var b = SS.book(); if (b.noteAt) delete b.noteAt[n.id];
     SS.showNote(G, n.id, true);
+    if (SS.moodDid) SS.moodDid(G, 'sarah', 'note');   // LOVED (spec 006 part C)
     return true;
   };
   // the note under the tree waits for her first open, even if that's after Christmas (part C, Christmas)

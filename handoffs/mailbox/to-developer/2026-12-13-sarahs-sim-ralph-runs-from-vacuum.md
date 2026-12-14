@@ -2,8 +2,8 @@
 
 Date: 2026-12-13
 From: Designer
-Status: open
-PRs: (this file's PR)
+Status: done
+PRs: see the changelog, Dec 13
 
 Keegan's ask, Dec 13: "On the vacuum minigame, Ralph should run away from the vacuum." 0 PixelLab gens: use Ralph's existing sit and walk pictures.
 

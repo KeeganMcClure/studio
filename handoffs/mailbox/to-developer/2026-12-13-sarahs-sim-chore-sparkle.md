@@ -2,8 +2,8 @@
 
 Date: 2026-12-13
 From: Designer
-Status: open
-PRs: (this file's PR)
+Status: done
+PRs: see the changelog, Dec 13
 
 Keegan, Dec 13: "The diamond over the sink is difficult to see. Maybe also highlighting the square as well?" Screenshot: `2026-12-13-sarahs-sim-chore-sparkle-sink.png` (the small yellow sparkle over the sink almost disappears against the counter, the plant and the window). 0 PixelLab gens: all code.
 

@@ -81,7 +81,6 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
   async function tapAt(page, x, y) { const b = await page.locator('#cv').boundingBox(), k = b.width / 240; await page.touchscreen.tap(b.x + x * k, b.y + y * k); await page.waitForTimeout(80); }
   // run the game's clock fast: people walk and actions finish without waiting in real time
   const fast = (page, secs) => page.evaluate(s => { for (let i = 0; i < s * 20; i++) SS.updateAgents(SSG, .05); }, secs);
-
   // ---------- 1. sizes ----------
   for (const [w, h] of SIZES) {
     const { ctx, page, errors } = await fresh({ w, h, init: () => localStorage.setItem('ss.gift', '1') });
@@ -5975,6 +5974,1046 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       return out;
     });
     report('the New Year\'s catalog card waits for the fireworks, then comes (Keegan, Dec 12)', bad.concat(errors)); await ctx.close();
+  }
+
+  // ---------- 6bz. cats walk with all five drawn frames (Keegan, Dec 13) ----------
+  // Every cat walk picture has 5 frames (f0 to f4, the loop f1 to f4). Walking, a cat plays f1, f2, f3, f4 in order, one per walk
+  // beat: at 1x, and from the zoom pictures at 2x and 3x; bare, in the Santa hat, in both party hats and Ralph in his bowtie. A
+  // cat walking across the home and Ralph leaving the mowing both step through all four. With ?art=code the code cat still walks
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const bad = await page.evaluate(async () => {
+      await StudioArt.ready; if (StudioArt.loadAll) await StudioArt.loadAll();
+      const G = SSG, out = [], art = StudioArt.any(), frame = () => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      const looks = [['bare', {}], ['in the Santa hat', { hat: true }], ['in the pink party hat', { hat: 'pink' }], ['in the green party hat', { hat: 'green' }], ['in his bowtie', { bow: true }]];
+      const empty = (() => { const cv = document.createElement('canvas'); cv.width = 90; cv.height = 90; return cv.toDataURL(); })();
+      const pic = (who, o, z) => { const cv = document.createElement('canvas'); cv.width = 90; cv.height = 90; const c = cv.getContext('2d'); SS.ZOOM = z; SS.ZSEEN = {}; try { c.scale(z, z); SS.cat(c, who, 15, 28, Object.assign({ pose: o.step < 2 ? 'walk1' : 'walk2' }, o)); } finally { SS.ZOOM = 1; } return [cv.toDataURL(), Object.keys(SS.ZSEEN).join(',')]; };
+      ['louie', 'ralph'].forEach(who => looks.forEach(([name, look]) => {
+        if (look.bow && who !== 'ralph') return;
+        const keys = [0, 1, 2, 3, 4].map(step => SS.artCatKey(who, 'walk1', Object.assign({ step }, look)));
+        if (art) keys.forEach((k, i) => { const want = 'side.f' + (i % 4 + 1); if (!k) out.push(who + ' ' + name + ': no walk picture on beat ' + i); else if (k.view !== want) out.push(who + ' ' + name + ': beat ' + i + ' shows ' + k.view + ', not ' + want); });
+        [1, 2, 3].forEach(z => {
+          const ps = [0, 1, 2, 3].map(step => pic(who, Object.assign({ step }, look), z));
+          if (ps.some(p => p[0] === empty)) out.push(who + ' ' + name + ' at ' + z + 'x: a walk beat draws nothing');
+          if (art && new Set(ps.map(p => p[0])).size < 4) out.push(who + ' ' + name + ' at ' + z + 'x: only ' + new Set(ps.map(p => p[0])).size + ' different walk frames over 4 beats');
+          if (art && z > 1 && ps.some(p => !/(^|,)cat(-hat)?@/.test(p[1]))) out.push(who + ' ' + name + ' at ' + z + 'x: a walk frame is not from a zoom picture (' + ps.map(p => p[1]).join(' / ') + ')');
+          if (!art && ps.some(p => !/code-cat/.test(p[1]))) out.push(who + ' ' + name + ': with ?art=code the cat is not the code cat');
+        });
+      }));
+      // walking across the home: every beat's frame turns up, in order
+      const views = [], cat = SS.cat, key = SS.artCatKey; let steps = [];
+      SS.cat = function (c, who, x, y, o) { if (who === 'louie' && o && /^walk/.test(o.pose)) steps.push(o.step); return cat.apply(this, arguments); };
+      SS.artCatKey = function (who, pose, o) { const k = key.apply(this, arguments); if (k && /^louie-walk$/.test(k.id)) views.push(k.view); return k; };
+      try {
+        G.confirm = null; G.menu = null; G.openMode('life'); G.knock = null; G.tray.open = false;
+        const W = G.W, L = G.cats.louie, f = L.f;
+        let best = null; for (let x = W.ax; x < W.ax + W.home.w; x++) for (let y = W.ay; y < W.ay + W.home.d; y++) if (W.walkable(f, x, y)) { const d = Math.hypot(x + .5 - L.x, y + .5 - L.y); if (!best || d > best[2]) best = [x, y, d]; }
+        L.held = false; L.on = null; L.z = 0; L.act = null; L.petFx = null; L.path = [{ x: best[0] + .5, y: best[1] + .5, f }]; L.walked = 0; G.setFloor(f);
+        const u = SS.updateAgents; SS.updateAgents = function () {};   // the walk moves only by the check's steps
+        try { for (let i = 0; i < 60; i++) { L.walked += .1; G.version++; await frame(); } } finally { SS.updateAgents = u; }
+        L.path = [];
+        const order = steps.filter((s, i) => i === 0 || s !== steps[i - 1]);
+        if (new Set(steps).size < 4) out.push('Louie walking across the home used beats ' + [...new Set(steps)].join(', ') + ', not all four');
+        if (order.some((s, i) => i && s !== (order[i - 1] + 1) % 4)) out.push('Louie\'s walk beats come out of order: ' + order.slice(0, 12).join(' '));
+        if (art && new Set(views).size < 4) out.push('Louie walking across the home showed ' + [...new Set(views)].join(', ') + ', not all four loop frames');
+        // Ralph leaving the yard when the mowing starts (chores.js)
+        steps = []; views.length = 0; const rv = [];
+        SS.artCatKey = function (who, pose, o) { const k = key.apply(this, arguments); if (k && /^ralph-walk$/.test(k.id)) rv.push(k.view); return k; };
+        SS.openChore(G, 'mow'); const m = G.menu; m.started = performance.now() - 500;
+        const t0 = performance.now(); while (performance.now() - t0 < 1600) { G.version++; await frame(); }
+        SS.choreBack(G);
+        if (art && new Set(rv).size < 4) out.push('Ralph leaving the mowing showed ' + [...new Set(rv)].join(', ') + ', not all four loop frames');
+        if (!rv.length && art) out.push('Ralph leaving the mowing drew no walk picture');
+      } finally { SS.cat = cat; SS.artCatKey = key; }
+      return out;
+    });
+    report('cats walk with all five drawn frames: f1 to f4 in order, at 1x, 2x and 3x, bare, in each hat and Ralph\'s bowtie, across the home and in the mowing (Keegan, Dec 13)', bad.concat(errors)); await ctx.close();
+  }
+
+  // ---------- 6ca. the cat moves already drawn (Keegan, Dec 13, free animation fixes 1) ----------
+  // Eating, grooming and playing play every loop frame, one a beat; Ralph's flop plays once and holds its last frame; the side
+  // sit is its own picture. In every hat and Ralph's bowtie they stay pictures (a hat laid on where none is drawn), at 1x, 2x
+  // and 3x. In the home: after FILL the hungry cats eat at the bowl, then get up; the wand has the cat in its play picture until
+  // the play ends; a sitting cat grooms now and then; a cat sits side-on after a walk half the time. ?art=code keeps code cats
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const bad = await page.evaluate(async () => {
+      await StudioArt.ready; if (StudioArt.loadAll) await StudioArt.loadAll();
+      const G = SSG, out = [], art = StudioArt.any(), run = n => { for (let i = 0; i < n; i++) SS.updateAgents(G, .05); };
+      const looks = [['bare', {}], ['in the Santa hat', { hat: true }], ['in the pink party hat', { hat: 'pink' }], ['in the green party hat', { hat: 'green' }], ['in his bowtie', { bow: true }]];
+      const draw = (who, o, z) => { const cv = document.createElement('canvas'); cv.width = 120; cv.height = 120; const c = cv.getContext('2d'); SS.ZOOM = z; SS.ZSEEN = {}; try { c.scale(z, z); SS.cat(c, who, 18, 34, o); } finally { SS.ZOOM = 1; } return [cv.toDataURL(), Object.keys(SS.ZSEEN).join(',')]; };
+      ['louie', 'ralph'].forEach(who => looks.forEach(([name, look]) => {
+        if (look.bow && who !== 'ralph') return;
+        ['eat', 'lick', 'play', 'sitside'].forEach(pose => {
+          const e = StudioArt.entry(who + '-' + pose), ts = e && e.frames ? [0, 250, 500, 750] : [0];
+          if (art) { const vs = ts.map(t => (SS.artCatKey(who, pose, Object.assign({ t: 40000 + t }, look)) || {}).view); if (vs.some(v => !v)) out.push(who + ' ' + pose + ' ' + name + ': no picture'); else if (new Set(vs).size < ts.length) out.push(who + ' ' + pose + ' ' + name + ': ' + new Set(vs).size + ' frames over ' + ts.length + ' beats'); }
+          [1, 2, 3].forEach(z => { const ps = ts.map(t => draw(who, Object.assign({ pose, t: 40000 + t }, look), z));
+            if (art && ps.some(p => /code-cat/.test(p[1]))) out.push(who + ' ' + pose + ' ' + name + ' at ' + z + 'x: drawn in code');
+            if (art && z > 1 && ps.some(p => !/(^|,)cat@/.test(p[1]))) out.push(who + ' ' + pose + ' ' + name + ' at ' + z + 'x: not from its zoom picture');
+            if (art && ts.length > 1 && new Set(ps.map(p => p[0])).size < ts.length) out.push(who + ' ' + pose + ' ' + name + ' at ' + z + 'x: only ' + new Set(ps.map(p => p[0])).size + ' different frames');
+            if (art && look !== looks[0][1] && pose !== 'sitside' && !ps.every(p => /cat-layhat/.test(p[1]))) out.push(who + ' ' + pose + ' ' + name + ' at ' + z + 'x: no hat laid on');
+            if (!art && ps.some(p => !/code-cat/.test(p[1]))) out.push(who + ' ' + pose + ' with ?art=code: not the code cat'); });
+        });
+      }));
+      if (art) { const fv = d => (SS.artCatKey('ralph', 'flop', { t: 50000 + d, since: 50000 }) || {}).view, got = [0, 250, 500, 750, 3000].map(fv).join(' ');
+        if (got !== 'side.f1 side.f2 side.f3 side.f4 side.f4') out.push('Ralph\'s flop plays ' + got + ', not f1 to f4 once and then f4'); }
+      // in the home, Life
+      G.confirm = null; G.menu = null; G.openMode('life'); SS.setClock(14, 0); G.knock = null; G.tray.open = false; SS.stopActions(G);
+      const W = G.W, L = G.cats.louie, R = G.cats.ralph, nL = SS.catNeedsOf(G, 'louie'), nR = SS.catNeedsOf(G, 'ralph');
+      const cat = SS.cat; let seen = []; SS.cat = function (c, who, x, y, o) { seen.push([who, o.pose, o.since]); return cat.apply(this, arguments); };
+      const frame = () => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      try {
+        // FILL: both hungry, both eat by the bowl, then get up
+        const bowl = W.pieces.find(p => p.id === 'cat-bowls');
+        if (!bowl) out.push('no cat bowls in the home'); else {
+          nL.hunger = .3; nR.hunger = .3; nL.play = nR.play = nL.litter = nR.litter = 1;
+          SS.chooseAction(G, { piece: bowl }, SS.ACTIONS.bowl[0]); for (let i = 0; i < 3000 && (G.act || G.people.sarah.path.length); i++) SS.updateAgents(G, .05);
+          const ate = { louie: 0, ralph: 0 }; let t = 0;
+          for (; t < 1200 && !(ate.louie && ate.ralph); t++) { SS.updateAgents(G, .05); [L, R].forEach(c => { if (c.pose === 'eat' && !c.path.length) ate[c.who] = ate[c.who] || t; }); }
+          ['louie', 'ralph'].forEach(w => { if (!ate[w]) out.push('after FILL, a hungry ' + w + ' does not eat at the bowl'); });
+          const ec = [L, R].filter(c => c.pose === 'eat'); if (ec.some(c => Math.hypot(c.x - (W.foot(bowl)[0] + W.foot(bowl)[2]) / 2, c.y - (W.foot(bowl)[1] + W.foot(bowl)[3]) / 2) > 1.6)) out.push('a cat eats away from the bowl');
+          seen = []; G.setFloor(W.floorOf(bowl)); { const u = SS.updateAgents; SS.updateAgents = function () {}; try { G.version++; await frame(); } finally { SS.updateAgents = u; } } if (art && !seen.some(s => s[1] === 'eat')) out.push('an eating cat is not drawn eating');
+          run(160); if ([L, R].some(c => c.pose === 'eat')) out.push('a cat is still eating 8 seconds after it started');
+          // a cat that isn't hungry stays where it is
+          SS.stopActions(G); nL.hunger = .95; nR.hunger = .95; L.path = []; R.path = []; SS.catsEat(G, bowl); if (L.path.length || R.path.length) out.push('a full cat goes to the bowl after FILL');
+        }
+        // the feather wand: the play picture while playing, then sitting again
+        [L, R].forEach(c => { c.held = false; c.path = []; c.arrive = null; c.on = null; c.z = 0; c.pose = 'sit'; c.f = G.people.sarah.f; });
+        SS.chooseAction(G, { agent: L }, SS.ACTIONS.cat[2]); let played = false;
+        for (let i = 0; i < 3000 && G.act; i++) { SS.updateAgents(G, .05); if (G.act && G.act.started && L.pose === 'play') played = true; }
+        if (!played) out.push('playing with the wand, Louie is not in his play pose');
+        if (L.pose === 'play') out.push('Louie is still in his play pose after the play');
+        // grooming: a sitting cat picking a new idle grooms about one time in four
+        const rnd = Math.random, pick = r => { Math.random = () => r; try { L.held = false; L.path = []; L.react = null; L.next = null; L.on = null; L.pose = 'sit'; L.side = false; L.wait = 0; nL.hunger = nL.play = nL.litter = 1; SS.updateAgents(G, .01); return [L.pose, L.wait]; } finally { Math.random = rnd; } };
+        const g1 = pick(.2), g2 = pick(.3);
+        if (g1[0] !== 'lick') out.push('a sitting cat does not groom when the one-in-four roll comes up (' + g1[0] + ')');
+        else if (g1[1] < 2.9 || g1[1] > 5) out.push('grooming lasts ' + g1[1].toFixed(1) + ' s, not 3 to 5');
+        if (g2[0] === 'lick') out.push('a sitting cat grooms on a roll over one in four');
+        // the side sit and the flop's start time reach the drawing
+        L.path = []; L.pose = 'sit'; L.side = true; L.held = true; R.held = true; R.path = []; R.pose = 'flop'; R.f = L.f; R.x = L.x + 1; R.y = L.y; R.on = null; R.z = 0; seen = []; G.setFloor(L.f); const u = SS.updateAgents; SS.updateAgents = function () {}; try { G.version++; await frame(); } finally { SS.updateAgents = u; }
+        if (!seen.some(s => s[0] === 'louie' && s[1] === 'sitside')) out.push('a cat sitting side-on is not drawn in its side sit');
+        if (!seen.some(s => s[0] === 'ralph' && s[1] === 'flop' && s[2] > 0)) out.push('Ralph\'s flop is drawn with no start time');
+        L.held = false; R.held = false; L.side = false; R.pose = 'sit';
+      } finally { SS.cat = cat; }
+      return out;
+    });
+    report('the cat moves already drawn: eat, groom and play loops, the flop once, the side sit, in every hat at 1x, 2x and 3x; eating after FILL, the wand, grooming (Keegan, Dec 13, fix 1)', bad.concat(errors)); await ctx.close();
+  }
+
+  // ---------- 6cb. a petted cat stays its picture (Keegan, Dec 13, free animation fixes 2) ----------
+  // During Pet and Treat the cat is its sit picture with its hat or bowtie, not the old code cat: shut eyes and the lick at the
+  // picture's eye and mouth points (art.json face), the head leaning a pixel. ?art=code keeps the code cat
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const bad = await page.evaluate(async () => {
+      await StudioArt.ready; if (StudioArt.loadAll) await StudioArt.loadAll();
+      const G = SSG, out = [], art = StudioArt.any(), A = StudioArt, frame = () => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      const looks = [['bare', {}], ['in the Santa hat', { hat: true }], ['in the pink party hat', { hat: 'pink' }], ['in the green party hat', { hat: 'green' }], ['in his bowtie', { bow: true }]];
+      const draw = (who, o, z) => { const cv = document.createElement('canvas'); cv.width = 120; cv.height = 120; const c = cv.getContext('2d'); SS.ZOOM = z; SS.ZSEEN = {}; let pic; try { c.scale(z, z); pic = SS.artCatPet(c, who, 18, 34, o); } finally { SS.ZOOM = 1; } return [cv.toDataURL(), pic]; };
+      ['louie', 'ralph'].forEach(who => looks.forEach(([name, look]) => {
+        if (look.bow && who !== 'ralph') return;
+        const k = SS.artCatKey(who, 'sit', look);
+        if (!art) { if (draw(who, look, 1)[1]) out.push('with ?art=code a petted ' + who + ' is a picture'); return; }
+        if (!k) { out.push(who + ' ' + name + ': no sit picture'); return; }
+        const f = ((A.entry(k.id) || {}).face || {}).front;
+        if (!f || f.eyes.length !== 2 || !f.mouth) out.push(k.id + ' has no eye and mouth points in art.json');
+        [1, 2, 3].forEach(z => { const p0 = draw(who, look, z), ph = draw(who, Object.assign({ happy: true }, look), z), pl = draw(who, Object.assign({ lean: 1 }, look), z), pk = draw(who, Object.assign({ lick: true }, look), z);
+          if (!p0[1]) out.push(who + ' ' + name + ' petted at ' + z + 'x: not a picture');
+          if (ph[0] === p0[0]) out.push(who + ' ' + name + ' at ' + z + 'x: the happy eyes do not shut');
+          if (pl[0] === p0[0]) out.push(who + ' ' + name + ' at ' + z + 'x: the head does not lean');
+          if (pk[0] === p0[0]) out.push(who + ' ' + name + ' at ' + z + 'x: no lick'); });
+      }));
+      // a real Pet and Treat in the home: the picture, its hat kept
+      G.confirm = null; G.menu = null; G.openMode('life'); SS.setClock(14, 0); G.knock = null; G.tray.open = false; SS.stopActions(G); G.xmasDay = true;
+      const L = G.cats.louie, cat = SS.catPose, pet = SS.artCatPet; let codeN = 0, picN = 0, hats = 0;
+      SS.catPose = function () { codeN++; return cat.apply(this, arguments); }; SS.artCatPet = function (c, w, x, y, o) { const r = pet.apply(this, arguments); if (r) { picN++; if (o.hat) hats++; } return r; };
+      try {
+        for (const fx of [0, 1]) { SS.chooseAction(G, { agent: L }, SS.ACTIONS.cat[fx]); for (let i = 0; i < 3000 && G.act && !(G.act.started && L.petFx); i++) SS.updateAgents(G, .05);
+          if (!L.petFx) { out.push(['Pet', 'Treat'][fx] + ' never started'); continue; } G.setFloor(L.f); const u = SS.updateAgents; SS.updateAgents = function () {}; try { G.version++; await frame(); } finally { SS.updateAgents = u; } SS.stopActions(G); }
+        if (art && (!picN || codeN)) out.push('a petted cat in the home is drawn ' + picN + ' times as its picture and ' + codeN + ' times as the code cat');
+        if (art && picN && hats < picN) out.push('a petted cat on Christmas loses its Santa hat');
+        if (!art && !codeN) out.push('with ?art=code a petted cat is not the code cat');
+      } finally { SS.catPose = cat; SS.artCatPet = pet; G.xmasDay = false; }
+      return out;
+    });
+    report('a petted cat stays its picture: its sit with the hat or bowtie, shut eyes and the lick at its face points, the head leaning, at 1x, 2x and 3x (Keegan, Dec 13, fix 2)', bad.concat(errors)); await ctx.close();
+  }
+
+  // ---------- 6cc. Sarah and Keegan breathe while standing (Keegan, Dec 13, free animation fixes 3) ----------
+  // Standing, their picture dips 1 px for the idle breath (every 2 to 3 seconds, as the code figure), the whole stack together:
+  // the breath frame is the still frame moved down one pixel (z pixels at 2x and 3x). Walking, no breath. In a plain outfit, a
+  // dress, a coat with a hat and the Christmas pajamas
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const bad = await page.evaluate(async () => {
+      await StudioArt.ready; if (StudioArt.loadAll) await StudioArt.loadAll();
+      const G = SSG, out = [], art = StudioArt.any(); G.confirm = null; G.menu = null; G.openMode('life'); SS.setClock(14, 0);
+      const outfits = [['a plain outfit', null], ['a dress', { dress: { id: 'pink-slip-dress', sw: 0 }, top: null, bottom: null }], ['a coat and a hat', { coat: { id: 'long-wool-coat', sw: 0 }, hat: { id: 'beanie', sw: 0 } }], ['the Christmas pajamas', { dress: { id: 'christmas-pajamas', sw: 0 }, top: null, bottom: null }]];
+      const shot = (who, o, z) => { const cv = document.createElement('canvas'); cv.width = 60 * z; cv.height = 80 * z; const c = cv.getContext('2d'); SS.ZOOM = z; try { c.scale(z, z); SS.person(c, who, 30, 70, o); } finally { SS.ZOOM = 1; } return cv; };
+      const px = cv => cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+      const moved = (a, b, k) => { const A = px(a), B = px(b), w = a.width, h = a.height; let diff = 0, n = 0; for (let y = 0; y < h - k; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4, j = ((y + k) * w + x) * 4; if (A[i + 3] > 127 && y < h - 12 * k) { n++; if (A[i] !== B[j] || A[i + 1] !== B[j + 1] || A[i + 2] !== B[j + 2]) diff++; } } return [diff, n]; };
+      for (const who of ['sarah', 'keegan']) {
+        const seed = who === 'sarah' ? 1 : 2; let tb = null, ts = null; for (let t = 0; t < 6000 && (tb === null || ts === null); t += 10) { if (StudioRig.idle(t, seed)) { if (tb === null) tb = t + 5; } else if (ts === null && t > 400) ts = t; }
+        for (const [name, o] of outfits) {
+          const keep = JSON.parse(JSON.stringify(SS.outfitOf(G, who))); if (o) { Object.assign(SS.outfitOf(G, who), o); Object.keys(SS.outfitOf(G, who)).forEach(k => { if (SS.outfitOf(G, who)[k] === null) delete SS.outfitOf(G, who)[k]; }); }
+          try {
+            const look = SS.mapWear(G, who);
+            for (const z of [1, 2, 3]) {
+              shot(who, { pose: 'stand', look, t: ts }, z); await new Promise(r => setTimeout(r, 30));   // the zoom stack decodes
+              const still = shot(who, { pose: 'stand', look, t: ts }, z), br = shot(who, { pose: 'stand', look, t: tb }, z);
+              const [d, n] = moved(still, br, z); if (!n) { out.push(who + ' in ' + name + ' at ' + z + 'x: nothing drawn'); continue; }
+              if (art && d > n * .02) out.push(who + ' in ' + name + ' at ' + z + 'x: the breath frame is not the still frame moved down 1 px (' + d + ' of ' + n + ' pixels differ)');
+              if (still.toDataURL() === br.toDataURL()) out.push(who + ' in ' + name + ' at ' + z + 'x: no breath while standing');
+              const w1 = shot(who, { pose: 'walk1', look, t: ts }, z), w2 = shot(who, { pose: 'walk1', look, t: tb }, z);
+              if (w1.toDataURL() !== w2.toDataURL()) out.push(who + ' in ' + name + ' at ' + z + 'x: breathes while walking');
+            }
+          } finally { G.save.style[who] = keep; }
+        }
+      }
+      return out;
+    });
+    report('Sarah and Keegan breathe while standing: the whole picture dips 1 px every 2 to 3 seconds at 1x, 2x and 3x, not while walking, in four outfits (Keegan, Dec 13, fix 3)', bad.concat(errors)); await ctx.close();
+  }
+
+  // ---------- 6cd. asleep alone in pictures, with a slow breath (Keegan, Dec 13, free animation fixes 5) ----------
+  // Sleeping alone in a bed whose head end is up the screen, Sarah and Keegan are the pose-bed-solo picture (pillow at the head
+  // end in their lane, anchor at the foot of the covers), on a single and a double bed, in both turns of the home that show it;
+  // a bed with its head toward you, or scrolling in bed, keeps the code. The blanket's top rises 1 px every 4 seconds, alone
+  // and in pose-bed-pair. ?art=code keeps the code head and covers
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const bad = await page.evaluate(async () => {
+      await StudioArt.ready; if (StudioArt.loadAll) await StudioArt.loadAll();
+      const G = SSG, out = [], art = StudioArt.any(), frame = () => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      G.confirm = null; G.menu = null; G.openMode('life'); SS.setClock(23, 30); G.knock = null; G.tray.open = false; SS.stopActions(G);
+      const u = SS.updateAgents; SS.updateAgents = function () {};
+      const W = G.W, bed = W.pieces.find(p => W.def(p).use === 'bed'), id0 = bed.id, r0 = bed.r || 0, k0 = SS.view.k;
+      const solo = SS.artBedSolo; let calls = 0, drawn = 0; SS.artBedSolo = function () { calls++; const r = solo.apply(this, arguments); if (r) drawn++; return r; };
+      try {
+        for (const id of ['double-bed', 'single-bed']) for (const k of [0, 2]) for (const r of [0, 1, 2, 3]) for (const who of ['sarah', 'keegan']) {
+          bed.id = id; bed.r = r; SS.forgetSprite(bed.uid); SS.view.k = k;
+          const a = G.people[who], o = G.people[who === 'sarah' ? 'keegan' : 'sarah']; o.hidden = true; a.hidden = false; SS.agentGetUp(G, a); a.f = W.floorOf(bed); a.path = []; a.act = null; a.arms = null; SS.seatPerson(G, a, bed, 'lie'); G.setFloor(a.f);
+          calls = 0; drawn = 0; G.version++; await frame();
+          const d = W.def(bed), M = SS.Model(null, d, bed, { x: bed.x, y: bed.y, rot: r }), lane = d.w >= 2 ? [d.w * .3, d.w * .7] : [d.w / 2];
+          const near = lane.map(l => M.wp(l, d.d * .5)).sort((p, q) => Math.hypot(p[0] - a.x, p[1] - a.y) - Math.hypot(q[0] - a.x, q[1] - a.y))[0];
+          const ln = lane.find(l => { const q = M.wp(l, d.d * .5); return q[0] === near[0] && q[1] === near[1]; });
+          const hq = SS.vp(...M.wp(ln, .12), 0), fq = SS.vp(...M.wp(ln, d.d - .08), 0), up = hq[1] < fq[1] - 4, tag = who + ' on the ' + id + ' turned ' + r + ', home turn ' + k;
+          if (!calls && up) out.push(tag + ': not drawn in bed');
+          if (art && up && !drawn) out.push(tag + ': asleep alone is not the picture');
+          if (!up && drawn) out.push(tag + ': head toward you, but the picture is drawn');
+          if (!art && drawn) out.push('with ?art=code, ' + tag + ' is a picture');
+          if (art && up && drawn && a.lieHead && Math.abs(a.lieHead[0] - (hq[0] + fq[0]) / 2) > 2) out.push(tag + ': the picture is not in her lane');
+          a.arms = 'phone'; drawn = 0; G.version++; await frame(); if (drawn) out.push(tag + ': scrolling in bed is the picture'); a.arms = null;
+          o.hidden = false;
+        }
+        // the slow breath: the blanket's top rises about every 4 seconds, alone and together
+        if (art) {
+          const P = SS.artBedSolo('sarah'); const b = SS.bedBreath(P.im, 1);
+          if (b.toDataURL() === P.im.toDataURL()) out.push('the solo blanket does not rise');
+          const on = [0, 1000, 2000, 3000, 4000, 5000].map(t => SS.bedBreathing(t)); if (!on[0] || on[2] || !on[4]) out.push('the slow breath is not about every 4 seconds: ' + on.join(' '));
+          const PP = SS.artPairPic('pose-bed-pair'); if (!PP) out.push('no pose-bed-pair picture'); else {
+            const draw = br => { const cv = document.createElement('canvas'); cv.width = 80; cv.height = 50; SS.drawPairPic(cv.getContext('2d'), PP, 4, 4, false, br); return cv.toDataURL(); };
+            if (draw(true) === draw(false)) out.push('asleep together, the blanket does not rise'); }
+        }
+      } finally { SS.updateAgents = u; SS.artBedSolo = solo; bed.id = id0; bed.r = r0; SS.forgetSprite(bed.uid); SS.view.k = k0; G.people.sarah.hidden = false; G.people.keegan.hidden = false; }
+      return out;
+    });
+    report('asleep alone in pictures, single and double beds, every turn (head toward you stays code), with the slow breath alone and together (Keegan, Dec 13, fix 5)', bad.concat(errors)); await ctx.close();
+  }
+
+  // ---------- 6ce. a soft sit, stand and lie down (Keegan, Dec 13, free animation fixes 6) ----------
+  // Sitting down, lying down in bed and getting up, the figure spends one beat 1 px lower, then takes the pose. Nothing waits:
+  // the pose itself changes at once, as before
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const bad = await page.evaluate(async () => {
+      await StudioArt.ready; if (StudioArt.loadAll) await StudioArt.loadAll();
+      const G = SSG, out = []; G.confirm = null; G.menu = null; G.openMode('life'); SS.setClock(14, 0); G.knock = null; SS.stopActions(G);
+      const W = G.W, s = G.people.sarah, K = G.people.keegan;
+      const shot = a => { const cv = document.createElement('canvas'); cv.width = 240; cv.height = 200; const c = cv.getContext('2d'); const q = SS.vp(a.x, a.y, W.floorOf(bed) * SS.FH); c.translate(120 - Math.round(q[0]), 120 - Math.round(q[1])); a.draw(c, [Math.round(q[0]), Math.round(q[1])]); return cv; };   // in the room's own pixels, so the bed's lying figure lands on it too
+      const px = cv => cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+      const down1 = (a, b) => { const A = px(a), B = px(b), w = a.width, h = a.height; let n = 0, diff = 0; for (let y = 0; y < h - 1; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4, j = ((y + 1) * w + x) * 4; if (A[i + 3] > 127) { n++; if (A[i] !== B[j] || A[i + 1] !== B[j + 1] || A[i + 2] !== B[j + 2]) diff++; } } return n && diff <= n * .03; };
+      const sofa = W.pieces.find(p => W.def(p).use === 'sofa' || W.def(p).use === 'chair'), bed = W.pieces.find(p => W.def(p).use === 'bed');
+      for (const a of [s, K]) for (const [name, go] of [['sitting down', () => { a.f = W.floorOf(sofa); SS.seatPerson(G, a, sofa, 'sit'); }], ['lying down', () => { a.f = W.floorOf(bed); SS.seatPerson(G, a, bed, 'lie'); }], ['getting up', () => { SS.agentGetUp(G, a); }]]) {
+        if (name !== 'getting up') SS.agentGetUp(G, a); a.path = []; a.act = null; a.arms = null; a.glance = null; a.bubble = null; shot(a);   // the pose before (no glance from fix 7 turning them, and no bubble: it stays put while they settle)
+        go(); const t0 = performance.now(), first = shot(a), dip = a.settleAt && performance.now() - a.settleAt < 250;
+        a.settleAt = t0 - 1000; const after = shot(a);
+        if (!dip) { out.push(a.who + ' ' + name + ': no settle'); continue; }
+        if (first.toDataURL() === after.toDataURL()) out.push(a.who + ' ' + name + ': the settle beat looks the same as the pose');
+        else if (!down1(after, first)) out.push(a.who + ' ' + name + ': the settle beat is not the pose 1 px lower');
+        if (a.pose !== { 'sitting down': 'sit', 'lying down': 'lie', 'getting up': 'stand' }[name]) out.push(a.who + ' ' + name + ': the pose waits for the settle');
+      }
+      // walking and standing still: no settle
+      SS.agentGetUp(G, s); s.settleAt = 0; s.poseWas = s.pose; shot(s); if (s.settleAt) out.push('standing still settles');
+      return out;
+    });
+    report('a soft sit, stand and lie down: one beat 1 px lower, the pose at once (Keegan, Dec 13, fix 6)', bad.concat(errors)); await ctx.close();
+  }
+
+  // ---------- 6cf. small cute touches (Keegan, Dec 13, free animation fixes 7) ----------
+  // Both idle within 4 tiles: now and then one turns to face the other for a few seconds, then back (a cat walking by within
+  // 2 tiles can get the glance too). The wink touch shuts one eye for 300 ms; the cats' slow blink shuts the eyes for about
+  // 600 ms at the sit picture's eye points. ?art=code: no wink or blink drawn, as before
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const bad = await page.evaluate(async () => {
+      await StudioArt.ready; if (StudioArt.loadAll) await StudioArt.loadAll();
+      const G = SSG, out = [], art = StudioArt.any(); G.confirm = null; G.menu = null; G.openMode('life'); SS.setClock(14, 0); G.knock = null; SS.stopActions(G);
+      const W = G.W, s = G.people.sarah, K = G.people.keegan, L = G.cats.louie, rnd = Math.random, blink = StudioRig.blink;
+      const shot = (a, z) => { const cv = document.createElement('canvas'); cv.width = 100 * z; cv.height = 100 * z; const c = cv.getContext('2d'); SS.ZOOM = z; try { c.scale(z, z); a.draw(c, [50, 80]); } finally { SS.ZOOM = 1; } return cv.toDataURL(); };
+      const free = (f, x, y) => W.walkable(f, x, y) && !W.stairAt(f, x, y);
+      let spot = null; for (let y = 1; y < 30 && !spot; y++) for (let x = 1; x < 30 && !spot; x++) if (free(0, x, y) && free(0, x + 2, y) && free(0, x + 1, y)) spot = [x, y];
+      if (!spot) return ['no room for the two of them'];
+      const put = (a, x, y) => { SS.agentGetUp(G, a); a.f = 0; a.x = x + .5; a.y = y + .5; a.path = []; a.act = null; a.arms = null; a.face = null; a.glance = null; a.wink = 0; a.settleAt = 0; a.poseWas = a.pose; };
+      StudioRig.blink = () => false;
+      try {
+        put(s, spot[0], spot[1]); put(K, spot[0] + 2, spot[1]);
+        // the glance: idle and close, one of them turns to face the other for 2 to 4 seconds
+        Math.random = () => 0; const now = performance.now(); SS.glances(G, 1, now);
+        const by = s.glance ? s : K.glance ? K : null;
+        if (!by) out.push('both idle 2 tiles apart: no glance');
+        else {
+          const g = by.glance, len = g.until - now; if (g.at !== (by === s ? K : s)) out.push('the glance is not at the other'); if (len < 2000 || len > 4000) out.push('the glance lasts ' + Math.round(len) + ' ms');
+          // drawn facing them: the other put on each side, the glancer drawn mirrored
+          const t = g.at, tx = t.x; t.x = by.x - 2; const left = shot(by, 1); t.x = by.x + 2; const right = shot(by, 1); t.x = tx;
+          if (left === right) out.push('the glance does not turn ' + by.who + ' toward the other');
+          Math.random = () => .99; SS.glances(G, .05, now + 5000); if (by.glance) out.push('the glance does not end'); Math.random = () => 0;
+          by.glance = g; by.path = [[0, 0, 0]]; SS.glances(G, .05, now); if (by.glance) out.push('walking off, the glance stays'); by.path = [];
+        }
+        put(s, spot[0], spot[1]); put(K, spot[0] + 2, spot[1]); Math.random = () => .99; SS.glances(G, 1, performance.now()); if (s.glance || K.glance) out.push('a glance when the dice say no');
+        Math.random = () => 0; G.act = { job: { act: {}, target: {} } }; SS.glances(G, 1, performance.now()); G.act = null; if (s.glance || K.glance) out.push('a glance while she is busy');
+        // far apart: none
+        let far = null; for (let x = spot[0] + 5; x < 40 && !far; x++) if (free(0, x, spot[1])) far = x;
+        if (far !== null) { put(K, far, spot[1]); SS.glances(G, 1, performance.now()); if (s.glance || K.glance) out.push('a glance from ' + (far - spot[0]) + ' tiles'); }
+        // a cat walking by within 2 tiles
+        put(K, spot[0] + 2, spot[1]); K.pose = 'sit'; K.face = [1, 0]; L.f = 0; L.x = spot[0] + 1.5; L.y = spot[1] + .5; L.path = [[0, spot[0] + 1, spot[1]]]; L.glanced = false;
+        Math.random = () => .2; SS.glances(G, .05, performance.now()); if (!s.glance || s.glance.at !== L) out.push('a cat walking by: no glance'); if (K.glance) out.push('a glance from a desk seat');
+        L.path = []; put(K, spot[0] + 2, spot[1]);
+        // the wink: one eye shut for 300 ms
+        Math.random = rnd; put(s, spot[0], spot[1]); s.flip = false; s.back = false;
+        for (const z of [1, 3]) { const open = shot(s, z); s.wink = performance.now() + 900; const shut = shot(s, z); s.wink = performance.now() + 500; const after = shot(s, z); s.wink = 0;
+          if (art && open === shut) out.push('the wink at ' + z + 'x shuts no eye'); if (!art && open !== shut) out.push('with ?art=code the wink changes the code figure'); if (after !== open) out.push('the wink at ' + z + 'x lasts past 300 ms'); }
+        // the cats' slow blink, as the door scene shows it
+        put(L, spot[0] + 1, spot[1] + 1); L.pose = 'sit'; L.side = false; L.flip = false; L.back = false; L.petFx = null;
+        const pet = SS.artCatPet; let shutN = 0, picN = 0; SS.artCatPet = function (c, w, x, y, o) { const r = pet.apply(this, arguments); if (o.happy) { shutN++; if (r) picN++; } return r; };   // the bubble bobs, so the eyes are counted, not compared
+        try {
+          for (const z of [1, 3]) for (const [left, want] of [[2500, 0], [1400, 1], [600, 0]]) { L.bubble = { icon: 'blink', until: performance.now() + left }; shutN = 0; picN = 0; shot(L, z); L.bubble = null;
+            const when = 'the slow blink at ' + z + 'x, ' + (2600 - left) + ' ms in';
+            if (want && !shutN) out.push(when + ': the eyes stay open'); if (!want && shutN) out.push(when + ': the eyes are shut');
+            if (want && art && !picN) out.push(when + ': not its sit picture'); if (!art && picN) out.push('with ?art=code the slow blink is a picture'); }
+          L.side = true; L.bubble = { icon: 'blink', until: performance.now() + 1400 }; shutN = 0; shot(L, 1); L.bubble = null; L.side = false; if (shutN) out.push('a cat sitting side-on blinks with the front sit picture');
+        } finally { SS.artCatPet = pet; }
+        L.bubble = null; const plain = shot(L, 3); if (!plain) out.push('the cat does not draw');
+      } finally { Math.random = rnd; StudioRig.blink = blink; }
+      return out;
+    });
+    report('small cute touches: a glance at the other or a passing cat, a one-eye wink for 300 ms, the cats\' slow blink at 1x and 3x (Keegan, Dec 13, fix 7)', bad.concat(errors)); await ctx.close();
+  }
+
+  // ---------- 6cg. Keegan's beard in poses (Keegan, Dec 13, free animation fixes 8) ----------
+  // The pose pictures drew his beard in a flat grey, a bare chin on the map. On each pose seen from the front or the side his
+  // beard is his hair color, only in his head box, at 1x, 2x and 3x (the phone's glow lies over it). A few pictures drew it dark
+  // already, at 1x or (filling the bowl) at every size: those stay. Not from behind, not when he has no beard
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const bad = await page.evaluate(async () => {
+      await StudioArt.ready; if (StudioArt.loadAll) await StudioArt.loadAll();
+      const G = SSG, out = [], art = StudioArt.any(), A = StudioArt; G.confirm = null; G.menu = null; G.openMode('life');
+      if (!art) { if (SS.artMapPose(document.createElement('canvas').getContext('2d'), 'keegan', 30, 50, { look: SS.mapWear(G, 'keegan'), act: { kind: 'kneel' } }) !== null) out.push('with ?art=code a pose is a picture'); return out; }
+      const blink = StudioRig.blink; StudioRig.blink = () => false;
+      const look = SS.lookOf, H = SS.hairColors(G, 'keegan'), hex = H[1].toLowerCase(); let shaved = false;
+      SS.lookOf = function (g, who) { const l = look.apply(this, arguments); return shaved && who === 'keegan' && l ? Object.assign({}, l, { beard: false }) : l; };
+      if (!look(G, 'keegan').beard) out.push('Keegan has no beard to start with');
+      const cases = [['sitting', { pose: 'sit', seatH: 10 }, 'pose-sit', 'front'], ['sitting low', { pose: 'sit', seatH: 4 }, 'pose-sit-low', 'front'], ['kneeling', { act: { kind: 'kneel' } }, 'pose-kneel', 'side'], ['reading', { pose: 'sit', seatH: 10, act: { kind: 'arms', name: 'read' } }, 'pose-read', 'side'], ['eating', { pose: 'sit', seatH: 10, act: { kind: 'eat' } }, 'pose-snack', 'side'],
+        ['painting', { act: { kind: 'arms', name: 'paint' } }, 'pose-paint', 'side'], ['stirring', { act: { kind: 'arms', name: 'stir' } }, 'pose-stir', 'front'], ['with a gift', { act: { kind: 'arms', name: 'gift' } }, 'pose-gift', 'front'], ['filling the bowl', { act: { kind: 'arms', name: 'bowl' } }, 'pose-bowl', 'side'],
+        ['scooping', { act: { kind: 'arms', name: 'litter' } }, 'pose-litter', 'side'], ['typing', { pose: 'sit', seatH: 10, act: { kind: 'type' } }, 'pose-type', 'side'], ['gaming', { pose: 'sit', seatH: 10, act: { kind: 'game' } }, 'pose-game', 'side'], ['on the phone', { arms: 'phone' }, 'pose-phone', 'front']];
+      const draw = (who, o, z) => { const cv = document.createElement('canvas'); cv.width = 60 * z; cv.height = 60 * z; const c = cv.getContext('2d'); SS.ZOOM = z; let r; try { c.scale(z, z); r = SS.artMapPose(c, who, 30, 50, Object.assign({ look: SS.mapWear(G, who), t: 0 }, o)); } finally { SS.ZOOM = 1; } return { d: c.getImageData(0, 0, cv.width, cv.height).data, w: cv.width, r }; };
+      const rgb = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)), hc = rgb(hex);
+      try {
+        for (const [name, o, id, side] of cases) for (const z of [1, 2, 3]) {
+          shaved = true; const bare = draw('keegan', o, z); shaved = false; const bd = draw('keegan', o, z);
+          if (bare.r === null) { out.push(name + ' at ' + z + 'x: not a picture'); continue; }
+          const hd = A.entry(id).heads['keegan.map.' + side], an = A.anchor(id, 'keegan.map.' + side), sc = z, X0 = (30 - an[0]) * sc, Y0 = (50 - an[1] + (o.pose === 'sit' ? o.seatH : 0)) * sc;
+          let n = 0, outside = 0, wrong = 0;
+          for (let i = 0; i < bd.d.length; i += 4) { if (bd.d[i] === bare.d[i] && bd.d[i + 1] === bare.d[i + 1] && bd.d[i + 2] === bare.d[i + 2]) continue; n++;
+            const x = (i / 4) % bd.w, y = Math.floor(i / 4 / bd.w), mx = (x - X0) / sc, my = (y - Y0) / sc, h = hd.head;
+            if (mx < h[0] - 3 || mx > h[2] + 4 || my < h[1] - 3 || my > h[3] + 4) outside++;
+            if (Math.abs(bd.d[i] - hc[0]) > 6 || Math.abs(bd.d[i + 1] - hc[1]) > 6 || Math.abs(bd.d[i + 2] - hc[2]) > 6) wrong++; }
+          const drawnDark = (z === 1 && /^(sitting low|kneeling|painting|with a gift|filling the bowl|scooping|on the phone)$/.test(name)) || name === 'filling the bowl';   // their pictures drew the beard dark already, no grey to recolor
+          if (!n && !drawnDark) out.push(name + ' at ' + z + 'x: no beard');
+          if (outside) out.push(name + ' at ' + z + 'x: ' + outside + ' beard pixels outside his head');
+          if (wrong > n * .1 && name !== 'on the phone') out.push(name + ' at ' + z + 'x: the beard is not his hair color');
+        }
+        // from behind, and Sarah: nothing changes
+        shaved = true; const b0 = draw('keegan', { pose: 'sit', seatH: 10, sit: 'back' }, 1); shaved = false; const b1 = draw('keegan', { pose: 'sit', seatH: 10, sit: 'back' }, 1);
+        if (b1.r !== null && b0.d.join() !== b1.d.join()) out.push('a beard from behind');
+        const s0 = draw('sarah', { act: { kind: 'arms', name: 'stir' } }, 3); if (!s0.r) out.push('Sarah stirring is not a picture');
+      } finally { SS.lookOf = look; StudioRig.blink = blink; }
+      return out;
+    });
+    report('Keegan\'s beard in poses: his hair color on the drawn beard in every front and side pose, in his head, at 1x, 2x and 3x; not from behind (Keegan, Dec 13, fix 8)', bad.concat(errors)); await ctx.close();
+  }
+
+  // ---------- 6ch. poses that move a little (Keegan, Dec 13, free animation fixes 4) ----------
+  // Sarah stirring: her hand and spoon (art.json hands) go round a 1 px circle, a new place each beat, at 1x, 2x and 3x, and
+  // nothing outside that hand changes. Eating at the table: the head dips 1 px on a bite. Keegan's stir (no hand of its own
+  // to move: it smeared) stays still, as do the poses with no motion yet
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const bad = await page.evaluate(async () => {
+      await StudioArt.ready; if (StudioArt.loadAll) await StudioArt.loadAll();
+      const G = SSG, out = [], art = StudioArt.any(), A = StudioArt; G.confirm = null; G.menu = null; G.openMode('life');
+      const draw = (who, o, z) => { const cv = document.createElement('canvas'); cv.width = 40 * z; cv.height = 60 * z; const c = cv.getContext('2d'); SS.ZOOM = z; let r; try { c.scale(z, z); r = SS.artMapPose(c, who, 20, 50, Object.assign({ look: SS.mapWear(G, who), t: 0 }, o)); } finally { SS.ZOOM = 1; } return { d: c.getImageData(0, 0, cv.width, cv.height).data, w: cv.width, r }; };
+      if (!art) { if (draw('sarah', { act: { kind: 'arms', name: 'stir', t: 1 } }, 1).r !== null) out.push('with ?art=code a pose is a picture'); return out; }
+      const blink = StudioRig.blink; StudioRig.blink = () => false;
+      const diff = (a, b) => { const px = []; for (let i = 0; i < a.d.length; i += 4) if (a.d[i] !== b.d[i] || a.d[i + 1] !== b.d[i + 1] || a.d[i + 2] !== b.d[i + 2] || a.d[i + 3] !== b.d[i + 3]) px.push([(i / 4) % a.w, Math.floor(i / 4 / a.w)]); return px; };
+      try {
+        const an = A.anchor('pose-stir', 'sarah.map.front');
+        for (const z of [1, 2, 3]) {
+          const still = draw('sarah', { act: { kind: 'arms', name: 'stir' } }, z), fr = [0, 1, 2, 3].map(t => draw('sarah', { act: { kind: 'arms', name: 'stir', t } }, z));
+          if (!still.r) { out.push('Sarah stirring at ' + z + 'x is not a picture'); continue; }
+          const keys = new Set(fr.map(f => f.d.join(''))); if (keys.size < 4) out.push('Sarah stirring at ' + z + 'x: ' + keys.size + ' different places over 4 beats, not 4');
+          const box = A.entry('pose-stir').hands[(z === 1 ? 'sarah.map' : 'sarah.zoom') + '.front'][0], k = z === 1 ? 1 : 2, sc = z / k;   // picture pixels to screen
+          fr.forEach((f, t) => { const far = diff(still, f).filter(([x, y]) => { const px = (x - (20 - an[0]) * z) / sc, py = (y - (50 - an[1]) * z) / sc; return px < box[0] - 1.01 || px > box[2] + 2.01 || py < box[1] - 1.01 || py > box[3] + 2.01; });
+            if (far.length) out.push('Sarah stirring at ' + z + 'x, beat ' + t + ': ' + far.length + ' pixels change outside her hand'); });
+          const k0 = draw('keegan', { act: { kind: 'arms', name: 'stir' } }, z), k1 = draw('keegan', { act: { kind: 'arms', name: 'stir', t: 1 } }, z);
+          if (diff(k0, k1).length) out.push('Keegan stirring at ' + z + 'x moves (left still)');
+          for (const who of ['sarah', 'keegan']) { const e0 = draw(who, { pose: 'sit', seatH: 10, act: { kind: 'eat', bite: false } }, z), e1 = draw(who, { pose: 'sit', seatH: 10, act: { kind: 'eat', bite: true } }, z);
+            if (!e0.r) { out.push(who + ' eating at ' + z + 'x is not a picture'); continue; }
+            const hd = A.entry('pose-snack').heads[who + '.map.side'].head, ae = A.anchor('pose-snack', who + '.map.side'), ch = diff(e0, e1);
+            if (!ch.length) out.push(who + ' eating at ' + z + 'x: no head dip on a bite');
+            const below = ch.filter(([x, y]) => (y - (60 - ae[1]) * z) / z > hd[3] + 2.01); if (below.length) out.push(who + ' eating at ' + z + 'x: ' + below.length + ' pixels change under the head'); }
+        }
+      } finally { StudioRig.blink = blink; }
+      return out;
+    });
+    report('poses that move a little: Sarah\'s stir round a 1 px circle in her hand, the head dipping on a bite, at 1x, 2x and 3x (Keegan, Dec 13, fix 4)', bad.concat(errors)); await ctx.close();
+  }
+
+  // ---------- 6bw. on the sofa together, and a cat past the stairs (Keegan, Dec 13, couch-stairs-shelf 1, 2 and 4) ----------
+  // Keegan gaming on the sofa sat side-on beside Sarah sitting front on: on a sofa people sit from the front, so he games in the
+  // sit picture with the controller in his lap. Sarah, nearer the camera, drew under him: a person's or a cat's drawing now
+  // sorts it against everything (engine/iso.js figure), in every turn. And a cat walking along the flight's open side was cut
+  // by the stringer: its box reached into the steps; now it's nearly a point, so the steps beside it draw first
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?clock=11:00' });
+    const bad = await page.evaluate(async () => {
+      const G = SSG, A = StudioArt, out = [], wait = ms => new Promise(r => setTimeout(r, ms));
+      G.confirm = null; G.openMode('life'); G.menu = null; G.knock = null; G.kday = null; G.pop = null;
+      const W = G.W, upd = SS.updateAgents, k0 = SS.view.k, sort = StudioIso.sort; let last = null; SS.updateAgents = () => {};
+      const S = G.people.sarah, K = G.people.keegan, sofa = W.pieces.find(p => p.id === 'two-seat-sofa');
+      const seat = (a, i) => { const ut = W.useTiles(sofa); a.f = W.floorOf(sofa); a.x = ut[i][0] + .5; a.y = ut[i][1] + .5; a.path = []; a.act = null; SS.seatPerson(G, a, sofa, 'sit'); };
+      seat(K, 0); seat(S, 1); K.act = { kind: 'game', t: 1 };
+      if (A.any()) {   // with pictures: the front sit picture and the controller, never pose-game's side picture
+        const asked = [], paint = A.paint; A.paint = function (id, v) { asked.push(id + ' ' + v); return paint.apply(this, arguments); };
+        const cv = document.createElement('canvas'); cv.width = 60; cv.height = 70; SS.person(cv.getContext('2d'), 'keegan', 30, 50, { pose: 'sit', seatH: K.z, sit: 'front', look: SS.mapWear(G, 'keegan'), act: K.act, t: 0 });
+        A.paint = paint;
+        if (!asked.some(s => s === 'pose-sit keegan.map.front')) out.push('gaming on the sofa is not the front sit picture: ' + asked.filter(s => /^pose-/.test(s)).join(', '));
+        if (asked.some(s => /^pose-game/.test(s))) out.push('gaming on the sofa still uses the side gaming picture');
+      }
+      StudioIso.sort = items => (last = sort(items));
+      for (let k = 0; k < 4; k++) {
+        SS.view.k = k; G.setFloor(W.floorOf(sofa)); last = null; await wait(150);
+        if (!last) { out.push('view ' + k + ': nothing drawn'); continue; }
+        const iS = last.findIndex(it => it.a === S), iK = last.findIndex(it => it.a === K), vs = SS.vxy(S.x, S.y), vk = SS.vxy(K.x, K.y), d = vs[0] + vs[1] - vk[0] - vk[1];
+        if (iS < 0 || iK < 0) { out.push('view ' + k + ': the couple is not drawn'); continue; }
+        if (Math.abs(d) > .5 && (d > 0) !== (iS > iK)) out.push('view ' + k + ': ' + (d > 0 ? 'Sarah' : 'Keegan') + ', nearer the camera, draws under the other one on the sofa');
+      }
+      SS.view.k = 0;
+      // the cat along the open side of the floor 2 flight, near its foot: every step on the far side of it draws first
+      const st = W.stairs.find(s => s.floor === 1 && s.tiles.length > 1), xs = st.tiles.map(q => q[0]), ys = st.tiles.map(q => q[1]), R = G.cats.ralph;
+      Object.values(G.cats).forEach(c => { c.f = 2; });   // the couple stay on their sofa (the view follows her floor)
+      const along = xs[0] === xs[xs.length - 1];   // a flight along y has its stringer on the +x side
+      for (const off of [.06, .1, .2]) {
+        R.f = 1; R.on = null; R.pose = 'stand'; R.z = 0; R.path = [];
+        if (along) { R.x = Math.max(...xs) + 1 + off; R.y = Math.max(...ys) + .3; } else { R.x = Math.max(...xs) + .3; R.y = Math.max(...ys) + 1 + off; }
+        G.setFloor(1); G.cam.zoom = 3; const q = SS.vp(R.x, R.y, SS.FH); G.cam.x = q[0] + SS.OFF[0]; G.cam.y = q[1] + SS.OFF[1] - 20; last = null; await wait(150);
+        const iR = (last || []).findIndex(it => it.a === R);
+        if (iR < 0) { out.push('the cat by the stairs is not drawn '); continue; }
+        last.forEach((it, i) => { if (it.kind === 'step' && (along ? it.x1 <= R.x : it.y1 <= R.y) && i > iR) out.push('a step draws over the cat beside the flight (' + off + ' tiles off its side)'); });
+      }
+      StudioIso.sort = sort; SS.view.k = k0; SS.updateAgents = upd;
+      return [...new Set(out)];
+    });
+    report('on the sofa together: he games facing front, the nearer one draws last in every turn; a cat beside the stairs is never cut by the steps (Keegan, Dec 13)', bad.concat(errors)); await ctx.close();
+  }
+  // ---------- 6bx. Sarah's hat on her head in every pose; the pose pictures' head points (Keegan, Dec 13, couch-stairs-shelf 3) ----------
+  // Her Santa hat sat over her eyes when she sat: it was placed by her chin, and most of her poses' head points (art.json heads)
+  // were measured on older pictures. Now: every pose's head points match its picture (the head's and the face's top rows, from
+  // its part map), and in every pose with a face, in both her bodies, the hat's brim is never below the face's top row
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const bad = await page.evaluate(async () => {
+      const G = SSG, A = StudioArt, out = []; G.confirm = null; G.openMode('sandbox'); G.menu = null;
+      if (!A.any()) return out;   // with ?art=code there are no pose pictures
+      await A.ready;
+      const POSE = { 'pose-sit front': { pose: 'sit', seatH: 0, sit: 'front' }, 'pose-sit-low front': { pose: 'sit', seatH: 0, sit: 'low' }, 'pose-game side': { act: { kind: 'game', t: 0 } },
+        'pose-kneel side': { act: { kind: 'kneel' } }, 'pose-type side': { act: { kind: 'type' } }, 'pose-snack side': { pose: 'sit', seatH: 0, act: { kind: 'eat' } }, 'pose-read side': { pose: 'sit', seatH: 0, act: { kind: 'arms', name: 'read' } },
+        'pose-paint side': { act: { kind: 'arms', name: 'paint' } }, 'pose-stir front': { act: { kind: 'arms', name: 'stir' } }, 'pose-gift front': { act: { kind: 'arms', name: 'gift' } }, 'pose-bowl side': { act: { kind: 'arms', name: 'bowl' } },
+        'pose-litter side': { act: { kind: 'arms', name: 'litter' } }, 'pose-phone front': { arms: 'phone' } };
+      const px = (cv) => cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+      // a part of a pose picture: the pixels that change when only that part's color changes
+      const part = (id, v, name) => { const a = px(A.paint(id, v, { [name]: '#000000' }, {})), b = px(A.paint(id, v, { [name]: '#ffffff' }, {})), w = A.size(id, v)[0], set = []; for (let i = 0; i < a.length; i += 4) if (a[i + 3] > 128 && (a[i] !== b[i] || a[i + 1] !== b[i + 1])) set.push([(i / 4) % w, Math.floor(i / 4 / w)]); return set; };
+      Object.keys(POSE).forEach(key => {
+        const [id, view] = key.split(' '), e = A.entry(id);
+        ['sarah', 'sarah-skirt', 'keegan'].forEach(body => {
+          const v = body + '.map.' + view; if (!A.has(id, v)) return;
+          const hd = e.heads && (e.heads[v] || e.heads[v.replace(/^sarah-skirt\./, 'sarah.')]); if (!hd || !hd.face) { out.push(key + ' ' + body + ': no head points'); return; }
+          // the head points match the picture: the face's top row is the first skin row over the face's columns, the head's
+          // top the first hair or skin row over the head's columns
+          const skin = part(id, v, 'skin'), hair = part(id, v, 'hair'), f = hd.face, h = hd.head;
+          const ft = Math.min(...skin.filter(q => q[0] >= f[0] && q[0] <= f[2] && q[1] <= f[3]).map(q => q[1])), ht = Math.min(...skin.concat(hair).filter(q => q[0] >= h[0] && q[0] <= h[2]).map(q => q[1]));
+          if (!(Math.abs(ft - f[1]) <= 1)) out.push(key + ' ' + body + ': the face\'s top row is ' + f[1] + ' in the head points, ' + ft + ' in the picture');
+          if (!(Math.abs(ht - h[1]) <= 1)) out.push(key + ' ' + body + ': the head\'s top row is ' + h[1] + ' in the head points, ' + ht + ' in the picture');
+          if (body === 'keegan') return;
+          // her Santa hat: the pixels it adds, over the face's middle columns, never below the face's top row
+          const o = SS.outfitOf(G, 'sarah'), keep = JSON.parse(JSON.stringify(o));
+          delete o.dress; o.top = { id: 'plain-tee', sw: 0 }; o.bottom = { id: body === 'sarah-skirt' ? 'pleated-skirt' : 'straight-jeans', sw: 0 };
+          const draw = () => { const cv = document.createElement('canvas'); cv.width = 60; cv.height = 70; SS.artMapPose(cv.getContext('2d'), 'sarah', 30, 55, Object.assign({ look: SS.mapWear(G, 'sarah'), t: 0 }, POSE[key])); return px(cv); };
+          delete o.hat; const a = draw(); o.hat = { id: 'santa-hat', sw: 0 }; const b = draw();
+          Object.keys(o).forEach(x => delete o[x]); Object.assign(o, keep);
+          const an = A.anchor(id, v), x0 = 30 - an[0], y0 = 55 - an[1], mid = Math.round((f[0] + f[2]) / 2); let brim = null;
+          for (let y = 0; y < 70; y++) for (let x = mid - 1; x <= mid + 1; x++) { const i = (y * 60 + x0 + x) * 4; if (a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 3] !== b[i + 3]) brim = y - y0; }
+          if (brim === null) out.push(key + ' ' + body + ': no hat drawn over her face\'s middle');
+          else if (brim > f[1]) out.push(key + ' ' + body + ': the hat\'s brim is ' + (brim - f[1]) + ' rows below her face\'s top row');
+        });
+      });
+      return out;
+    });
+    report('Sarah\'s hat sits on top of her head in every pose, in jeans and in a skirt; the pose pictures\' head points match them (Keegan, Dec 13)' + (ART_CODE ? ' (no pose pictures with ?art=code)' : ''), bad.concat(errors)); await ctx.close();
+  }
+  // ---------- 6by. a visitor's glasses on the eyes of every face picture (Keegan, Dec 13, couch-stairs-shelf 6) ----------
+  // The placeholder friend's code glasses sat 3 px right of her drawn eyes, across her hair: they were placed by Sarah's
+  // measured point. Now, on every head and face picture a visitor can wear, the lenses' middle is on the face's eyes
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const bad = await page.evaluate(async () => {
+      const G = SSG, A = StudioArt, out = []; G.confirm = null; G.openMode('life'); G.menu = null;
+      if (!A.any()) return out;
+      await A.ready;
+      const look = { face: 'round', eyes: 'almond', eye: 1, nose: 'button', lips: 'smile', lip: 0, build: 'slim', skin: 1 };
+      const faces = Object.keys(A.list).filter(id => (A.entry(id) || {}).kind === 'face' && A.entry(id).fits);
+      if (!faces.length) out.push('no face pictures');
+      for (const fid of faces) {
+        const head = A.entry(fid).fits, m = head.match(/-(kid-[bg]|teen-[wm]|[wm])$/), body = !m ? null : m[1] === 'w' ? 'sarah' : m[1] === 'm' ? 'keegan' : m[1];
+        if (!body) { out.push(fid + ': no body for ' + head); continue; }
+        const art = g => ({ body, skin: 3, head, face: fid, clothes: Object.assign({}, g ? { glasses: { id: 'clear-glasses', sw: 0 } } : {}) });
+        let a = null, b = null;
+        for (let t = 0; t < 20 && (!a || a.waiting || !b || b.waiting); t++) { a = SS.artRowFigure(art(false), 0, look); b = SS.artRowFigure(art(true), 0, look); if (!a || a.waiting || !b || b.waiting) await new Promise(r => setTimeout(r, 100)); }
+        if (!a || !b || a.waiting || b.waiting) { out.push(fid + ': no picture figure'); continue; }
+        const da = a.getContext('2d').getImageData(0, 0, a.width, a.height).data, db = b.getContext('2d').getImageData(0, 0, b.width, b.height).data;
+        let x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1;
+        for (let i = 0; i < da.length; i += 4) if (da[i] !== db[i] || da[i + 1] !== db[i + 1] || da[i + 3] !== db[i + 3]) { const x = (i / 4) % a.width, y = Math.floor(i / 4 / a.width); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+        // the face picture's eyes: its dark pixels in bands of rows, the bigger of the first two bands (the brows are thinner)
+        const fz = A.size(fid, 'style.front'), fa = A.anchor(fid, 'style.front'), fc = document.createElement('canvas'); fc.width = fz[0]; fc.height = fz[1]; A.draw(fc.getContext('2d'), fid, 'style.front', fa[0], fa[1], {});
+        const fd = fc.getContext('2d').getImageData(0, 0, fz[0], fz[1]).data, bands = []; let cur = null;
+        for (let y = 0; y < fz[1]; y++) for (let x = 0; x < fz[0]; x++) { const i = (y * fz[0] + x) * 4; if (fd[i + 3] > 128 && fd[i] + fd[i + 1] + fd[i + 2] < 200) { if (!cur || (cur.y1 !== y && cur.y1 !== y - 1)) bands.push(cur = { y1: y, px: [] }); cur.y1 = y; cur.px.push([x, y]); } }
+        const eb = bands.length > 1 && bands[1].px.length > bands[0].px.length ? bands[1] : bands[0];
+        const e = eb ? [eb.px.reduce((t, q) => t + q[0], 0) / eb.px.length - fa[0], eb.px.reduce((t, q) => t + q[1], 0) / eb.px.length - fa[1]] : null, an = A.anchor('body-' + body, 'style.front');
+        if (x1 < 0 || !e) { out.push(fid + ': ' + (x1 < 0 ? 'no glasses drawn' : 'no eyes found')); continue; }
+        const ex = e[0] + an[0], ey = e[1] + an[1], gx = (x0 + x1) / 2, gy = (y0 + y1) / 2;
+        if (Math.abs(gx - ex) > 1.5 || Math.abs(gy - ey) > 1.5) out.push(fid + ' on ' + head + ': the lenses\' middle is ' + Math.round(gx - ex) + ' px across and ' + Math.round(gy - ey) + ' px down from the eyes');
+      }
+      return out;
+    });
+    report('a visitor\'s glasses sit on the eyes of every face picture (Keegan, Dec 13)' + (ART_CODE ? ' (no face pictures with ?art=code)' : ''), bad.concat(errors)); await ctx.close();
+  }
+
+  // ---------- 6bu. a street in front of the home (Keegan, Dec 13) ----------
+  // spec 001 part B, A street in front (mockups/street-front-v1): a flat street along the lot's +y edge in the view's directions,
+  // sidewalk, curb, road with a dashed middle line, curb, sidewalk. At day, dusk and night, at 1x, 2x and 3x, at every turn and
+  // with the yard open: the street shows in its own place in front of the lot (it moves with the lot, so it never jumps when
+  // zooming), in the sky's colors, and only where nothing of the home or yard is drawn (it never covers the lot)
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-12-13&clock=11:00' });
+    const bad = await page.evaluate(async () => {
+      const G = SSG, out = [], wait = ms => new Promise(r => setTimeout(r, ms));
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; G.bubble = null; G.toastT = null; G.reminder = null; await wait(300);
+      ['day', 'dusk', 'night'].forEach(t => ['walk', 'walkLine', 'line'].forEach(k => { if (!/^#[0-9a-f]{6}$/.test(SS.SKY_PAL[t][k] || '')) out.push(t + ' has no ' + k + ' color'); }));
+      const L = G.W.lot, E = 16, A = -E, B = L + E, t0 = performance.now(), realNow = performance.now;
+      const skyAt = SS.skyAt, drawSky = SS.drawSky;
+      const P = (x, y) => { const q = SS.I.p(x, y, 0); return G.cam.toView(q[0] + SS.OFF[0], q[1] + SS.OFF[1]); };
+      const inQuad = (q, x, y) => { let s = 0; for (let i = 0; i < 4; i++) { const a = q[i], b = q[(i + 1) % 4], cr = (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]); if (Math.abs(cr) < 1e-9) continue; if (s && Math.sign(cr) !== s) return false; s = Math.sign(cr); } return true; };
+      const hexOf = d => '#' + [0, 1, 2].map(i => ('0' + d[i].toString(16)).slice(-2)).join('');
+      const near = (d, h) => [1, 3, 5].every((j, i) => Math.abs(d[i] - parseInt(h.substr(j, 2), 16)) <= 3);
+      // where the backdrop shows (the light's tint, snow and glows lie over it, so magenta comes out a little changed)
+      const isMag = (d, i) => d[i] > 120 && d[i + 2] > 120 && d[i + 1] < 70 && Math.abs(d[i] - d[i + 2]) < 60;
+      let shown = 0;
+      const one = (label, setup) => {
+        performance.now = () => t0;
+        const shot = () => { const cv = G.renderShot(setup); return cv.getContext('2d').getImageData(0, 0, cv.width, cv.height); };
+        const a = shot();
+        // the same view with the streets painted over in snow: the pixels that change are the streets
+        SS.skyAt = d => { const T = skyAt(d); ['walk', 'walkLine', 'line', 'street', 'curb'].forEach(k => { T[k] = T.snow; }); return T; };
+        const b = shot(); SS.skyAt = skyAt;
+        // and with the whole backdrop magenta, then green: a pixel the same in both is solid home or yard
+        SS.drawSky = (c) => { c.fillStyle = '#ff00ff'; c.fillRect(0, 0, G.W0, G.H); };
+        const m = shot(); SS.drawSky = (c) => { c.fillStyle = '#00ff00'; c.fillRect(0, 0, G.W0, G.H); };
+        const g = shot(); SS.drawSky = drawSky; performance.now = realNow;
+        // the camera as the shot had it: set it up again to know where the street lands on screen
+        const keepCam = { x: G.cam.x, y: G.cam.y, zoom: G.cam.zoom }, keepFloor = G.floor, keepK = SS.view.k; setup(G); G.cam.fit(G.W0, G.H);
+        const pad = 1.5 / G.cam.zoom, front = [P(A, L - pad), P(B, L - pad), P(B, L + 6.9 + pad), P(A, L + 6.9 + pad)];
+        const backs = [[P(A, -5 - pad), P(B, -5 - pad), P(B, -1 + pad), P(A, -1 + pad)], [P(-5 - pad, A), P(-1 + pad, A), P(-1 + pad, B), P(-5 - pad, B)]];
+        const T = skyAt(SS.now()), W = a.width, samples = [];
+        for (let x = A + 1.5; x < B; x += 2) samples.push([P(x, L + 2.5), T.street, 'road'], [P(x + 1, L + .3), T.walk, 'sidewalk'], [P(x + 1, L + 6.5), T.walk, 'far sidewalk']);
+        const sky = document.createElement('canvas'); sky.width = G.W0; sky.height = G.H; drawSky(sky.getContext('2d'), G, G.W0, G.H); const sd = sky.getContext('2d').getImageData(0, 0, G.W0, G.H).data;
+        G.cam.x = keepCam.x; G.cam.y = keepCam.y; G.cam.zoom = keepCam.zoom; G.floor = keepFloor; SS.view.k = keepK;
+        let inFront = 0, over = 0, astray = 0;
+        for (let i = 0; i < a.data.length; i += 4) {
+          if (a.data[i] === b.data[i] && a.data[i + 1] === b.data[i + 1] && a.data[i + 2] === b.data[i + 2]) continue;
+          const x = (i / 4) % W + .5, y = Math.floor(i / 4 / W) + .5;
+          if (m.data[i] === g.data[i] && m.data[i + 1] === g.data[i + 1] && m.data[i + 2] === g.data[i + 2]) over++;   // the home or yard is solid there
+          if (inQuad(front, x, y)) inFront++; else if (!backs.some(q => inQuad(q, x, y))) astray++;
+        }
+        if (over) out.push(label + ': the street shows over ' + over + ' pixels of the home or yard');
+        if (astray) out.push(label + ': ' + astray + ' street pixels are off the lot\'s front edge (it moved)');
+        if (inFront < 40) out.push(label + ': the street in front barely shows (' + inFront + ' pixels)');
+        let checked = 0;
+        for (const [p, col, what] of samples) {
+          const px = Math.floor(p[0]), py = Math.floor(p[1]); if (px < 2 || py < 24 || px >= W - 2 || py >= a.height - 2) continue;
+          const j = (py * W + px) * 4; if (!isMag(m.data, j)) continue;
+          const d = sd.slice(j, j + 3); checked++; if (!near(d, col)) { out.push(`${label}: the ${what} is ${hexOf(d)}, not ${col}`); break; }
+        }
+        if (!checked) out.push(label + ': no open piece of street to sample'); else shown++;
+      };
+      for (const [h, m, nm] of [[11, 0, 'day'], [17, 30, 'dusk'], [23, 0, 'night']]) {
+        SS.setClock(h, m); G.look = SS.look(SS.now(), 'life'); await wait(50);
+        for (const z of [1, 2, 3]) {
+          const frontMid = () => { const v = SS.vinv(L / 2, L + 1); return v; };
+          for (let k = 0; k < 4; k++) one(`${nm}, ${z}x, turn ${k}`, g => { SS.view.k = k; g.cam.zoom = z; g.zoomTo = null; if (z === 1) g.centerCam(false); else { const v = frontMid(); g.centerOn(g.floor, v[0], v[1]); } });
+          SS.enterYard(G); await wait(50);
+          one(`${nm}, ${z}x, the yard`, g => { g.cam.zoom = z; g.zoomTo = null; const v = frontMid(); g.centerOn(0, v[0], v[1]); });
+          SS.leaveYard(G); await wait(50);
+        }
+      }
+      if (shown !== 45) out.push('only ' + shown + ' of 45 views checked');
+      SS.setClock(null);
+      return out;
+    });
+    report('a street in front of the home (Keegan, Dec 13): along the front edge at day, dusk and night, 1x to 3x, every turn and the yard, never over the home', bad.concat(errors)); await ctx.close();
+  }
+
+  // ---------- 6bv. a mood with a reason on the meters card (Keegan, Dec 13) ----------
+  // spec 006 part C: one MOOD · reason line under the name. The last finished thing in the last 10 minutes of play, else the
+  // lowest need under a quarter (gentle words only), else CONTENT. Keegan's card uses the same rules from his idle life. Not
+  // saved, nothing in Sandbox, and the line wraps (never cut) at 320, 375 and 430 px with Bigger text on and off
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-12-13&clock=15:00' });
+    const bad = await page.evaluate(async () => {
+      const G = SSG, out = [], wait = ms => new Promise(r => setTimeout(r, ms));
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; G.bubble = null; G.toastT = null; G.reminder = null; await wait(300);
+      const W = G.W, mood = who => (SS.moodOf(G, who) || []).join(' · ');
+      const full = () => ['sarah', 'keegan'].forEach(w => { const n = SS.needsOf(G, w); n.energy = .8; n.hunger = .8; n.fun = .8; });
+      const run = () => { for (let i = 0; i < 4000 && (G.act || G.queue.length || G.people.sarah.path.length); i++) SS.updateAgents(G, .05); };
+      const doAct = (target, act) => { full(); G.kday && (G.kday.busy = false); const r = SS.chooseAction(G, target, act); if (r !== 'now' && r !== 'queued') out.push(act.name + ' did not start (' + r + ')'); run(); full(); };
+      const expect = (who, want, what) => { const m = mood(who); if (m !== want) out.push(`${what}: ${who}'s mood is "${m}", not "${want}"`); };
+      const piece = re => W.pieces.find(p => re.test(p.id) || re.test(SS.DEF[p.id].use || ''));
+      full(); G.moods = null; G.kday.left = 1e9;
+      expect('sarah', 'CONTENT · all\'s well', 'a fresh start');
+      // a bath, then 9 and 11 more minutes of play
+      const tub = W.pieces.find(p => SS.ACTIONS.tub && SS.DEF[p.id].use === 'tub');
+      if (!tub) out.push('no tub in the home'); else { doAct({ piece: tub }, SS.ACTIONS.tub[0]); expect('sarah', 'COZY · fresh out of a bath', 'after a bath');
+        G.playT += 9 * 60; expect('sarah', 'COZY · fresh out of a bath', '9 minutes after a bath');
+        G.playT += 2 * 60; expect('sarah', 'CONTENT · all\'s well', '11 minutes after a bath'); }
+      // each cat, by name
+      doAct({ agent: G.cats.louie }, SS.ACTIONS.cat[0]); expect('sarah', 'HAPPY · Louie purred', 'after petting Louie');
+      doAct({ agent: G.cats.ralph }, SS.ACTIONS.cat[0]); expect('sarah', 'HAPPY · Ralph purred', 'after petting Ralph');
+      // a meal Keegan made, and one they cooked together: both of them full
+      let meal = SS.serveMeal(G, true); if (!meal) out.push('no table for a meal'); else { doAct({ piece: meal }, SS.ACTIONS.meal[0]); expect('sarah', 'FULL · Keegan\'s cooking', 'after his meal'); expect('keegan', 'FULL · Keegan\'s cooking', 'after his meal'); }
+      meal = SS.serveMeal(G, true); if (meal) { meal.dish = 0; doAct({ piece: meal }, SS.ACTIONS.meal[0]); expect('sarah', 'FULL · cooked together', 'after a meal cooked together'); }
+      // time with Keegan: his card names her
+      doAct({ agent: G.people.keegan }, SS.ACTIONS.keegan[0]); expect('sarah', 'LOVED · time with Keegan', 'after a chat'); expect('keegan', 'LOVED · time with Sarah', 'after a chat');
+      // a gig, a chore and the garden
+      G.menu = { kind: 'gig', offers: [0, 1], cur: 0 }; SS.acceptGig(G, 0); SS.handIn(G); SS.gigDone(G); G.menu = null; expect('sarah', 'PROUD · a happy client', 'after a gig');
+      SS.openChore(G, 'vacuum'); G.menu.pct = 1; SS.choreDone(G); G.menu = null; expect('sarah', 'PROUD · got it done', 'after a chore');
+      const plant = W.pieces.find(p => SS.DEF[p.id].plant); if (plant) { SS.waterPlant(G, plant); expect('sarah', 'PROUD · the garden\'s growing', 'after watering'); }
+      // Keegan's idle life: school work at the desk
+      G.moods.keegan = null; G.kday.at = 'desk'; G.kday.text = 'Doing school work'; G.kday.left = 0; SS.updateAgents(G, .05); G.kday.left = 1e9; expect('keegan', 'FOCUSED · school work', 'after his school work');
+      // low needs, gently, once the last mood is over 10 minutes old
+      G.playT += 11 * 60;
+      for (const [k, want] of [['energy', 'SLEEPY · could use a nap'], ['hunger', 'PECKISH · something to eat?'], ['fun', 'RESTLESS · wants something fun']]) {
+        full(); const n = SS.needsOf(G, 'sarah'); n[k] = .1; const before = JSON.stringify(G.save.needs); expect('sarah', want, k + ' low');
+        if (JSON.stringify(G.save.needs) !== before) out.push('reading the mood changed the needs');
+      }
+      full();
+      // every word fits its limits (9 letters, 22 for a reason)
+      Object.keys(SS.MOODS).forEach(k => { const m = SS.MOODS[k]; if (m[0].length > 9 || m[1].length > 22) out.push('the ' + k + ' mood is too long: ' + m.join(' · ')); });
+      // not saved
+      G.changed(true); await wait(100);
+      const saved = localStorage.getItem(SS.PRE + 'life') || ''; if (/"moods?"|playT/.test(saved) || G.save.moods || G.save.mood) out.push('the mood is in the save');
+      // Sandbox: no mood
+      G.openMode('sandbox'); await wait(100); if (SS.moodOf(G, 'sarah') !== null) out.push('Sandbox shows a mood'); SS.moodDid(G, 'sarah', 'bath'); if (G.moods && G.moods.sarah && G.moods.sarah.what === 'bath') out.push('Sandbox records a mood');
+      G.openMode('life'); G.knock = null; G.menu = null;
+      return out;
+    });
+    // fits the card: every mood, Sarah's card and Keegan's, at three widths, Bigger text off and on
+    for (const [w, h] of [[320, 480], [375, 667], [430, 932]]) {
+      await page.setViewportSize({ width: w, height: h }); await page.evaluate(() => window.dispatchEvent(new Event('resize'))); await page.waitForTimeout(200);
+      for (const big of [false, true]) for (const who of ['sarah', 'keegan']) {
+        // her (or his) bubble and meters card, opened the way a tap on them does (game.js)
+        await page.evaluate(async ([big, who]) => {
+          const G = SSG, wait = ms => new Promise(r => setTimeout(r, ms)); SS.setBigText(big);
+          G.menu = null; G.bubble = null; G.meters = null; G.knock = null; G.pop = null; G.toastT = null; G.reminder = null;
+          const a = G.people[who]; G.kday.left = 1e9; G.cam.zoom = 1; G.zoomTo = null; G.setFloor(a.f); G.centerOn(a.f, a.x, a.y); await wait(250);
+          const q = SS.vp(a.x, a.y, a.f * SS.FH), p = G.toScreen(q[0], q[1]); G.openBubble({ agent: a }, [p[0], p[1] - 8]); G.meters = who; await wait(100);
+        }, [big, who]);
+        const r = await page.evaluate(async ([big, who]) => {
+          const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+          if (G.meters !== who || !G.bubble) return [`${who}'s bubble and meters card did not open`];
+          const rows = Object.keys(SS.MOODS).map(k => ({ what: k })).concat([{ low: 'energy' }, { low: 'hunger' }, { low: 'fun' }, {}]);
+          for (const row of rows) {
+            ['sarah', 'keegan'].forEach(w => { const n = SS.needsOf(G, w); n.energy = n.hunger = n.fun = .8; if (row.low && w === who) n[row.low] = .1; });
+            G.moods = row.what ? { [who]: { what: row.what, at: G.playT || 0 } } : null; await frame();
+            const b = G.metersBox, m = SS.moodOf(G, who), L = SS.moodLines(G, who, 76)[0], label = `${who}, ${big ? 'Bigger text' : 'usual text'}, ${m.join(' · ')}`;
+            if (!b) { out.push(label + ': no card'); continue; }
+            if (L.join(' ') !== m.join(' · ')) out.push(label + ': the line is cut: ' + L.join(' / '));
+            if (L.some(l => SS.vtw(l, 11) > 76)) out.push(label + ': a line runs past the card: ' + L.join(' / '));
+            if (L.length > (big ? 4 : 3)) out.push(label + ': ' + L.length + ' lines');
+            if (b.x < 0 || b.x + b.w > G.W0 || b.y < 22 || b.y + b.h > G.viewBottom) out.push(label + `: the card is off the view (${b.x},${b.y} ${b.w}x${b.h}, view to ${G.viewBottom})`);
+          }
+          G.bubble = null; G.meters = null; return out;
+        }, [big, who]);
+        r.forEach(o => bad.push(`${w} x ${h}: ${o}`));
+      }
+    }
+    await page.evaluate(() => SS.setBigText(false));
+    report('a mood with a reason (Keegan, Dec 13): from what they just did, a low need or CONTENT; Keegan\'s too; not saved, none in Sandbox; fits 320 to 430 with Bigger text', bad.concat(errors)); await ctx.close();
+  }
+
+  // ---------- 6ci. the selective outline on the furniture pictures (Keegan, Dec 13) ----------
+  // Designer mailbox 2026-12-13-sarahs-sim-selective-outline: a piece or plant picture's near-black edge on the lit side (see-through
+  // to its left or above it; to its right before a flip) takes the nearest inside color at 0.6, once, in the paint cache. The
+  // shadow side, the bottom and inner dark lines stay; people, cats and walls don't change; ?art=code draws as before; painting
+  // every switched-on piece picture the first time isn't noticeably slower
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const bad = await page.evaluate(async (code) => {
+      const A = StudioArt, out = [], wait = ms => new Promise(r => setTimeout(r, ms));
+      if (code) {   // ?art=code: no picture, the code drawing
+        if (SS.artPieceReady(SS.DEF['stove'])) out.push('?art=code: the stove is a picture');
+        if (A.paint('stove', 'front', {}, { outline: true })) out.push('?art=code: a piece picture painted');
+        return out;
+      }
+      const lum = (d, j) => d[j] * .299 + d[j + 1] * .587 + d[j + 2] * .114;
+      const ids = SS.ART_ON.filter(id => A.list[id] && (A.list[id].kind === 'piece' || A.list[id].kind === 'plant'));
+      const jobs = []; ids.forEach(id => Object.keys(A.src).forEach(k => { if (k.indexOf(id + '.') !== 0 || /\.parts$/.test(k)) return; const v = k.slice(id.length + 1); if (A.has(id, v)) jobs.push([id, v]); }));
+      if (jobs.length < 200) out.push('only ' + jobs.length + ' piece pictures switched on');
+      // every picture, both ways round: only lit-side edge pixels change, to a lighter tone with the same alpha
+      let changed = 0, pics = 0;
+      for (const [id, v] of jobs) for (const flip of [false, true]) {
+        const a = A.paint(id, v, {}, {}), b = A.paint(id, v, {}, { outline: true, flip });
+        if (A.paint(id, v, {}, { outline: true, flip }) !== b) { out.push(id + '.' + v + ': the softened picture is not kept in the paint cache'); continue; }
+        const w = a.width, h = a.height, da = a.getContext('2d').getImageData(0, 0, w, h).data, db = b.getContext('2d').getImageData(0, 0, w, h).data;
+        const see = (x, y) => x < 0 || y < 0 || x >= w || y >= h || da[(y * w + x) * 4 + 3] < 128, side = flip ? 1 : -1;
+        let n = 0, wrong = '';
+        for (let y = 0; y < h && !wrong; y++) for (let x = 0; x < w; x++) {
+          const j = (y * w + x) * 4; if (da[j] === db[j] && da[j + 1] === db[j + 1] && da[j + 2] === db[j + 2] && da[j + 3] === db[j + 3]) continue;
+          n++;
+          if (da[j + 3] !== db[j + 3]) { wrong = 'alpha changed at ' + x + ',' + y; break; }
+          if (lum(da, j) >= 45) { wrong = 'a pixel that is not near black changed at ' + x + ',' + y; break; }
+          if (!see(x + side, y) && !see(x, y - 1)) { wrong = (see(x - side, y) ? 'a shadow-side' : 'an inner') + ' pixel changed at ' + x + ',' + y; break; }
+          if (see(x, y + 1)) { wrong = 'a bottom edge pixel changed at ' + x + ',' + y; break; }
+          if (lum(db, j) < lum(da, j)) { wrong = 'a softened pixel came out darker at ' + x + ',' + y; break; }
+        }
+        if (wrong) out.push(id + '.' + v + (flip ? ' flipped' : '') + ': ' + wrong);
+        changed += n; pics++;
+      }
+      if (!changed) out.push('no outline pixel was softened in ' + pics + ' pictures');
+      // the stove: its lit side (top left) softened, its right side still dark, and mirrored when flipped
+      const st = (flip) => { const c = A.paint('stove', 'front', {}, { outline: true, flip }), w = c.width, h = c.height, d = c.getContext('2d').getImageData(0, 0, w, h).data, o = A.paint('stove', 'front', {}, {}).getContext('2d').getImageData(0, 0, w, h).data; let l = 0, r = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const j = (y * w + x) * 4; if (d[j] !== o[j] || d[j + 1] !== o[j + 1]) { if (x < w / 2) l++; else r++; } } return [l, r]; };
+      const s0 = st(false), s1 = st(true);
+      if (!(s0[0] > s0[1])) out.push('the stove: the softened pixels are not on its left (' + s0 + ')');
+      if (!(s1[1] > s1[0])) out.push('the stove flipped: the softened pixels are not on its right before the flip (' + s1 + ')');
+      // the game asks for it: every piece and plant picture drawn in the home is painted with the outline, nothing else is
+      const G = SSG; G.confirm = null; G.openMode('sandbox'); G.knock = null; G.menu = null; await wait(600);
+      const paint = A.paint, asked = []; A.paint = function (id, view, colors, opts) { asked.push([id, !!(opts && opts.outline)]); return paint.apply(this, arguments); };
+      try { G.W.pieces.forEach(p => SS.forgetSprite(p.uid)); G.version++; await wait(500); for (let f = 0; f < G.W.floors; f++) { G.setFloor(f); G.version++; await wait(300); } } finally { A.paint = paint; }
+      const kindOf = id => (A.list[id] || {}).kind, pieceOn = asked.filter(q => q[1]), wrongOn = pieceOn.filter(q => kindOf(q[0]) !== 'piece' && kindOf(q[0]) !== 'plant');
+      if (pieceOn.length < 20) out.push('only ' + pieceOn.length + ' piece pictures were painted with the outline in the home');
+      if (wrongOn.length) out.push('pictures that are not furniture got the outline: ' + [...new Set(wrongOn.map(q => q[0]))].slice(0, 5).join(', '));
+      // the first paint of every switched-on piece picture, with and without (the part maps ready, as after a room's first frame)
+      const time = (o) => { A.caches.paint.clear(); const t0 = performance.now(); jobs.forEach(j => A.paint(j[0], j[1], {}, o)); return performance.now() - t0; };
+      const off = [], on = []; for (let i = 0; i < 5; i++) { off.push(time({})); on.push(time({ outline: true })); }
+      off.sort((a, b) => a - b); on.sort((a, b) => a - b);
+      out.push('#time ' + jobs.length + ' pictures: ' + Math.round(off[2]) + ' ms plain, ' + Math.round(on[2]) + ' ms with the outline');
+      if (on[2] > off[2] * 2 + 40) out.push('painting with the outline is much slower: ' + Math.round(on[2]) + ' ms against ' + Math.round(off[2]) + ' ms');
+      return out;
+    }, ART_CODE);
+    const info = bad.filter(b => /^#time /.test(b)); info.forEach(t => console.log('     ' + t.slice(1)));
+    report('the selective outline (Keegan, Dec 13): ' + (ART_CODE ? '?art=code draws the code pieces' : 'only lit-side edge pixels of the piece and plant pictures soften, both ways round, kept in the paint cache, nothing else outlined, no slower to paint'), bad.filter(b => !/^#time /.test(b)).concat(errors)); await ctx.close();
+  }
+
+  // ---------- 6bp. the charger hunt's question marks are easy to tap (Keegan, Dec 13) ----------
+  // A tap on a question mark (or just beside it, within a 44 x 44 point box that follows its bob) counts as looking there; a tap
+  // between two marks goes to the nearer one; a tap near a mark never stops the hunt. At 1x, 2x and 3x zoom on a 375 x 667 screen
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const bad = [];
+    await page.evaluate(() => { const G = SSG; G.confirm = null; SS.setClock(14, 0); G.openMode('life'); SS.stopSarahIdle(G); SS.stopActions(G); G.setFloor(0); G.knock = null; G.menu = null; G.pop = null; });
+    const frame = () => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const cvB = await page.locator('#cv').boundingBox(), half = 22 * 240 / cvB.width;   // 44 points across, in game px
+    let tried = 0;
+    for (const zoom of [1, 2, 3]) {
+      const keys = await page.evaluate(z => { const G = SSG; G.zoomTo = null; G.cam.zoom = z; G.bubble = null; SS.startHunt(G); G.hunt.spot = 'nowhere'; G.toastT = null; return SS.huntMarks(G).filter(m => m.f === 0).map(m => m.key); }, zoom);
+      if (!keys.length) { bad.push(zoom + 'x: no question marks on the ground floor'); continue; }
+      for (const key of keys) {
+        for (const [ox, oy] of [[0, 0], [10, 0], [-10, 0], [0, 10], [0, -10]]) {
+          const at = await page.evaluate(([key, z]) => {
+            const G = SSG; if (!G.hunt) { SS.startHunt(G); G.hunt.spot = 'nowhere'; } G.hunt.gone = []; const m = SS.huntMarks(G).find(q => q.key === key); if (!m) return false; G.bubble = null; G.toastT = null; G.toastQ && (G.toastQ.length = 0); G.cam.zoom = z; G.zoomTo = null;
+            const t = m.agent ? [m.agent.x, m.agent.y] : [m.piece.x + .5, m.piece.y + .5]; G.centerOn(0, t[0], t[1]);
+            if (m.agent) { m.agent.path = []; m.agent.wait = 99; }
+            return true;
+          }, [key, zoom]);
+          if (!at) continue;
+          await frame();
+          const want = await page.evaluate(([key, ox, oy, half]) => {
+            const G = SSG, me = (G.huntPts || []).find(q => q.key === key); if (!me) return { skip: 'not drawn' };
+            const x = me.x + ox, y = me.y + oy;
+            if (x < 6 || x > 234 || y < 30 || y > G.viewBottom - 20) return { skip: 'off the play area' };
+            { const u = SS.uiHit({ x, y }); if (u && !u.spot && x >= u.x && x < u.x + u.w && y >= u.y && y < u.y + u.h) return { skip: 'under a button' }; }
+            let best = null, bd = 1e9; G.huntPts.forEach(q => { if (Math.abs(q.x - x) > half || Math.abs(q.y - y) > half) return; const d = Math.hypot(q.x - x, q.y - y); if (d < bd) { bd = d; best = q.key; } });
+            return { x, y, key: best };
+          }, [key, ox, oy, half]);
+          if (want.skip) continue;
+          tried++;
+          await tapAt(page, want.x, want.y);
+          const r = await page.evaluate(() => ({ hunt: !!SSG.hunt, gone: SSG.hunt ? SSG.hunt.gone.slice() : [] }));
+          if (!r.hunt) { bad.push(`${zoom}x: a tap ${ox || oy ? '10 px off' : 'on'} the ${key} mark stopped the hunt`); await page.evaluate(() => { SS.startHunt(SSG); SSG.hunt.spot = 'nowhere'; }); }
+          else if (r.gone.length !== 1 || r.gone[0] !== want.key) bad.push(`${zoom}x: a tap ${ox || oy ? `${ox},${oy} px off` : 'on'} the ${key} mark looked at ${r.gone.join(', ') || 'nothing'}, not ${want.key}`);
+        }
+      }
+    }
+    if (tried < 15) bad.push('only ' + tried + ' mark taps could be tried');
+    // a real guess on the right spot's mark finds the charger
+    const found = await page.evaluate(async () => { const G = SSG; G.cam.zoom = 1; G.hunt = null; SS.startHunt(G); const m = SS.huntMarks(G).find(q => q.key === G.hunt.spot); if (!m || m.f !== 0) return 'skip'; const t = m.agent ? [m.agent.x, m.agent.y] : [m.piece.x + .5, m.piece.y + .5]; G.centerOn(0, t[0], t[1]); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); const q = G.huntPts.find(p => p.key === G.hunt.spot); return q ? [q.x, q.y] : 'skip'; });
+    if (found !== 'skip') { await tapAt(page, found[0], found[1]); if (!(await page.evaluate(() => !SSG.hunt && SSG.charging))) bad.push('a tap on the right spot\'s mark does not find the charger'); }
+    report(`the charger hunt's question marks take a tap within 44 points, at 1x, 2x and 3x (${tried} taps; Keegan, Dec 13)`, bad.concat(errors)); await ctx.close();
+    await ctx.close();
+  }
+
+  // ---------- 6bs. room likes count the right pieces (Keegan, Dec 13) ----------
+  // "soft things" needs two soft pieces and now says so: "2 soft things", and "soft things 1/2" with one. A short per-piece
+  // list fixes pieces that counted for the wrong like (a vase of flowers is a plant, a mirror isn't art, a stool isn't soft)
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const bad = await page.evaluate(() => {
+      const G = SSG, out = [], L = SS.GIG_LIKES, mk = (id, x, y) => ({ id, f: 0, x, y, r: 0, sw: 0 });
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null;
+      if (L.soft.label !== '2 soft things') out.push('the soft like is labelled "' + L.soft.label + '"');
+      const nook = SS.GENERAL_GIGS.find(g => /reading nook with a fun rug/.test(g.ask));
+      if (!nook) { out.push('no kid\'s reading nook gig'); return out; }
+      SS.startGig(G, Object.assign(JSON.parse(JSON.stringify(nook)), { who: 'dot' }));
+      const W = G.W, si = G.gig.offer.likes.indexOf('soft');
+      W.add(mk('club-armchair', W.ax + 1, W.ay + 1));
+      if (SS.gigMatches(G)[si]) out.push('one club armchair ticks soft things');
+      if (SS.likeChip('soft', W.pieces) !== 'soft things 1/2') out.push('one soft piece shows "' + SS.likeChip('soft', W.pieces) + '", not "soft things 1/2"');
+      W.add(mk('throw-pillow', W.ax + 4, W.ay + 4));
+      if (!SS.gigMatches(G)[si]) out.push('a club armchair and a throw pillow do not tick soft things');
+      if (SS.likeChip('soft', W.pieces) !== '2 soft things') out.push('two soft pieces show "' + SS.likeChip('soft', W.pieces) + '"');
+      SS.leaveGig(G);
+      if (SS.likeChip('soft', []) !== '2 soft things') out.push('the gig card\'s soft chip is not "2 soft things"');
+      // one piece at a time against each like
+      const only = (id, k) => L[k].test([mk(id, 0, 0)]);
+      if (!only('vase-of-flowers', 'plants')) out.push('a vase of flowers alone does not tick plants');
+      if (only('mirror', 'art')) out.push('a mirror alone ticks art');
+      if (only('wall-clock', 'art')) out.push('a wall clock alone ticks art');
+      if (!only('easel', 'art')) out.push('an easel alone does not tick art');
+      if (only('kitchen-stool', 'seating')) out.push('a kitchen stool is a comfy seat');
+      if (!only('club-armchair', 'seating')) out.push('a club armchair is not a comfy seat');
+      if (L.soft.test([mk('floor-lamp', 0, 0), mk('table-lamp', 1, 0)])) out.push('two lamp shades count as soft things');
+      if (!L.soft.test([mk('sheepskin', 0, 0), mk('braided-rug', 1, 0)])) out.push('a sheepskin and a braided rug are not soft things');
+      // every id on the list is a real piece
+      Object.keys(SS.LIKE_FIX).forEach(k => SS.LIKE_FIX[k].not.concat(SS.LIKE_FIX[k].add).forEach(id => { if (!SS.DEF[id]) out.push('the ' + k + ' list names ' + id + ', which is not in the catalog'); }));
+      // challenges use the same tests: Tiny studio (soft) with one vase of flowers ticks plants
+      const c2 = SS.CHALLENGES.find(c => c.id === 2);
+      if (!SS.GIG_LIKES.plants.test([mk('vase-tulips', 0, 0)])) out.push('a vase of tulips does not tick plants for challenges');
+      if (!c2.likes.includes('soft')) out.push('challenge 2 has no soft like to show');
+      return out;
+    });
+    report('room likes (Keegan, Dec 13): "2 soft things" with 1/2 at one piece, a vase of flowers is a plant, a mirror is not art, the list\'s ids are real', bad.concat(errors)); await ctx.close();
+  }
+
+  // ---------- 6bt. room to breathe: 6 x 6 gig spaces and the comfy rule (Keegan, Dec 13) ----------
+  // spec 006 part F: a 4 x 4 or 5 x 5 room gig (or a story's smaller one, the private rows too) opens at 6 x 6, bigger ones stay;
+  // a design with no walk from the open edge to every seat, bed and table and across loses one heart, never below 1, with a
+  // crowded line; the banner's "room to walk" tick follows it live; a saved design in progress keeps its old size
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const bad = await page.evaluate(() => {
+      const G = SSG, out = [], cp = o => JSON.parse(JSON.stringify(o));
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.save.coins = 500;
+      const size = () => [SS.HOMES.gig.w, SS.HOMES.gig.d].join(' x ');
+      // sizes
+      SS.GIGS.forEach((g, i) => { if (g.w < 6 || g.d < 6) out.push('ordinary gig ' + i + ' is ' + g.w + ' x ' + g.d); });
+      SS.GENERAL_GIGS.forEach((g, i) => { if (g.w < 6 || g.d < 6) out.push('general brief ' + i + ' is ' + g.w + ' x ' + g.d); });
+      Object.keys(SS.VISITORS).forEach(k => (SS.VISITORS[k].story || []).forEach((st, i) => { const g = st.gig; if (g && g.kind !== 'outfit' && g.w !== undefined && Math.max(g.w, g.d) <= 5) out.push(k + ' story gig ' + (i + 1) + ' is still ' + g.w + ' x ' + g.d); }));
+      SS.startGig(G, { who: 'dot', ask: 'A small private row', where: 'x', w: 4, d: 3, floor: 'planks', paper: 'cream', likes: ['plants', 'warm', 'books'] });
+      if (size() !== '6 x 6') out.push('a 4 x 3 row (like a private one) opens at ' + size());
+      SS.leaveGig(G);
+      SS.startGig(G, { who: 'dot', ask: 'A 5 x 5 row', where: 'x', w: 5, d: 5, floor: 'planks', paper: 'cream', likes: ['plants', 'warm', 'books'] });
+      if (size() !== '6 x 6') out.push('a 5 x 5 row opens at ' + size());
+      SS.leaveGig(G);
+      const big = cp(SS.VISITORS.dot.story[3].gig); big.who = 'dot';
+      SS.startGig(G, big); if (size() !== big.w + ' x ' + big.d) out.push('Dot\'s ' + big.w + ' x ' + big.d + ' home opens at ' + size()); SS.leaveGig(G);
+      // an old save's work in progress: a saved design reopened keeps its old size
+      SS.startGig(G, { who: 'dot', ask: 'Old work', where: 'x', w: 4, d: 4, floor: 'planks', paper: 'cream', likes: ['plants'], free: true, keep: [{ id: 'monstera', f: 0, x: 3, y: 3, r: 0, sw: 0 }] });
+      if (size() !== '4 x 4') out.push('a saved design in a 4 x 4 space reopens at ' + size());
+      SS.leaveGig(G);
+      // the comfy rule
+      const play = (k, put) => { G.menu = { kind: 'gig', offers: [k], cur: 0 }; SS.acceptGig(G, k); const W = G.W; put(W); const walk = SS.gigRoomToWalk(G); SS.handIn(G); const r = { walk, hearts: G.menu.hearts, pay: G.menu.pay, crowded: G.menu.crowded }; G.menu = null; SS.leaveGig(G); return r; };
+      const add = (W, id, x, y, r) => { const p = { id, f: 0, x: W.ax + x, y: W.ay + y, r: r || 0, sw: 0 }; if (W.check(p).ok) { W.add(p); return true; } return false; };
+      const red = W => W.pieces.forEach(p => { const d = SS.DEF[p.id], part = d.parts[0] && d.parts[0][0]; if (part) p.colors = { [part]: '#e46f6a' }; });
+      const k0 = SS.GIGS.findIndex(g => g.likes.join() === 'plants,warm,books');
+      // open: a plant, a bookshelf and an armchair against the back walls, all warm: 3 hearts, the tick on
+      const open = play(k0, W => { add(W, 'monstera', 0, 0); add(W, 'bookshelf', 2, 0); add(W, 'club-armchair', 0, 2); red(W); });
+      if (!open.walk || open.crowded || open.hearts !== 3) out.push('an open room: room to walk ' + open.walk + ', hearts ' + open.hearts + ' (want the tick on and 3)');
+      // packed: the same, then every free tile filled with plants: one heart less
+      const packed = play(k0, W => { add(W, 'monstera', 0, 0); add(W, 'bookshelf', 2, 0); add(W, 'club-armchair', 0, 2); for (let x = 0; x < 6; x++) for (let y = 0; y < 6; y++) add(W, 'monstera', x, y); red(W); });
+      if (packed.walk || !packed.crowded || packed.hearts !== 2 || packed.pay !== 150) out.push('a packed room: room to walk ' + packed.walk + ', hearts ' + packed.hearts + ', pay ' + packed.pay + ' (want the tick off, 2 hearts and 150)');
+      // a walled-in armchair in an otherwise open room is crowded too
+      const walled = play(k0, W => { add(W, 'club-armchair', 0, 0); add(W, 'monstera', 1, 0); add(W, 'monstera', 0, 1); add(W, 'bookshelf', 2, 2); red(W); });
+      if (walled.walk || walled.hearts !== 2) out.push('an armchair walled in by plants: room to walk ' + walled.walk + ', hearts ' + walled.hearts + ' (want off and 2)');
+      // packed with only one like matched: never below 1
+      const one = play(k0, W => { for (let x = 0; x < 6; x++) for (let y = 0; y < 6; y++) add(W, 'monstera', x, y); W.pieces.forEach(p => { const d = SS.DEF[p.id]; p.colors = {}; d.parts.forEach(q => { p.colors[q[0]] = '#888888'; }); }); if (SS.gigMatches(G).filter(Boolean).length !== 1) out.push('the plants-only room does not match exactly one like'); });
+      if (one.walk || one.hearts !== 1 || one.pay !== 100) out.push('a room full of plants: hearts ' + one.hearts + ', pay ' + one.pay + ' (want 1 and 100)');
+      // an empty room has room to walk
+      const empty = play(k0, () => {});
+      if (!empty.walk || empty.crowded) out.push('an empty room has no room to walk');
+      // the tick follows her as she places pieces, and the crowded line is on the verdict
+      G.menu = { kind: 'gig', offers: [k0], cur: 0 }; SS.acceptGig(G, k0); const W = G.W;
+      const t0 = SS.gigRoomToWalk(G); for (let x = 0; x < 6; x++) for (let y = 0; y < 6; y++) add(W, 'monstera', x, y); const t1 = SS.gigRoomToWalk(G);
+      W.remove(W.pieces[W.pieces.length - 1]); W.remove(W.pieces.find(p => p.x === W.ax + 5 && p.y === W.ay + 4)); W.remove(W.pieces.find(p => p.x === W.ax + 4 && p.y === W.ay + 5));
+      if (!(t0 && !t1)) out.push('the room-to-walk tick does not turn off as the room fills (' + t0 + ', ' + t1 + ')');
+      for (let x = 0; x < 6; x++) for (let y = 0; y < 6; y++) { const p = W.pieces.find(q => q.x === W.ax + x && q.y === W.ay + y); if (p && (x === 3 || y === 3 || x === 5 || y === 5)) W.remove(p); }
+      if (!SS.gigRoomToWalk(G)) out.push('the tick does not come back on once paths are cleared');
+      for (let x = 0; x < 6; x++) for (let y = 0; y < 6; y++) add(W, 'monstera', x, y);
+      SS.handIn(G); if (!G.menu.crowded || !/crowded/.test(SS.GIG_CROWDED)) out.push('the verdict has no crowded line');
+      G.menu = null; SS.leaveGig(G);
+      return out;
+    });
+    report('room to breathe (Keegan, Dec 13): gig rooms open at 6 x 6 (bigger stay, old work keeps its size), the comfy rule takes one heart (never below 1), the room-to-walk tick', bad.concat(errors)); await ctx.close();
+  }
+
+  // ---------- 6bq. the chore sparkle reads at a glance, and its floor square glows (Keegan, Dec 13; spec 005, How she finds them) ----------
+  // A ready chore's sparkle is bigger, outlined and pulsing gently; the square she'd stand on glows on the floor under people and
+  // furniture, pulsing with it. Tapping the square asks Do it / Not now, as the sparkle does. Neither shows when the chore isn't
+  // ready or in Build. At 1x, 2x and 3x, on every chore spot (the sink, the vacuum spot, the laundry basket, a yard chore)
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const bad = await page.evaluate(async () => {
+      const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; SS.setClock(11, 0); SS.stopSarahIdle(G); SS.stopActions(G);
+      const yardId = SS.CHORES.find(c => c.yard && c.id !== 'water' && SS.choreInSeason(c)).id, ago = SS.now().getTime() - 30 * 864e5;
+      const allReady = () => { G.save.choreDone = {}; SS.CHORES.forEach(c => { G.save.choreDone[c.id] = ago; }); };
+      // everyone out of the room while it looks, so nobody stands on a square (a tap on a cat picks the cat); back at the end
+      const allAgents = G.agents.slice(); G.agents.length = 0; const clear = () => {};
+      const pix = (x, y) => { const d = G.c.getImageData(Math.round(x), Math.round(y), 1, 1).data; return [d[0], d[1], d[2]]; };
+      for (const id of ['dishes', 'vacuum', 'laundry', yardId]) {
+        const yard = !!SS.CHORES.find(c => c.id === id).yard;
+        if (yard) SS.enterYard(G); else if (G.yard) SS.leaveYard(G);
+        const sp = SS.choreSpot(G, id); if (!sp) { out.push(id + ': no spot'); continue; }
+        G.setFloor(sp.f); allReady();
+        for (const z of [1, 2, 3]) {
+          G.zoomTo = null; G.cam.zoom = z; G.bubble = null; G.confirm = null; G.toastT = null;
+          const m0 = SS.choreMarks(G).find(m => m.id === id); if (!m0) { out.push(`${id} ${z}x: not marked though ready`); break; }
+          clear(m0.tile); G.centerOn(sp.f, m0.tile[0] + .5, m0.tile[1] + .5); await frame();
+          const m = SS.choreMarks(G).find(q => q.id === id);
+          if (!G.W.walkable(sp.f, m.tile[0], m.tile[1]) && !yard) out.push(`${id}: its glowing square ${m.tile} is not a square she can stand on`);
+          // the sparkle: a 24 x 24 tap box, drawn with the outline color around it
+          const hit = G.hits.find(h => h.spot && /askChore/.test(h.fn.toString()) && h.fn.toString().indexOf('m.id') >= 0 && Math.abs(h.x + 12 - G.toScreen(...SS.vp(sp.x, sp.y, sp.f * SS.FH + 26))[0]) < 2);
+          if (!hit) out.push(`${id} ${z}x: no sparkle to tap`);
+          else {
+            if (z === 1) { let ink = 0; for (let yy = hit.y; yy < hit.y + 24; yy++) for (let xx = hit.x; xx < hit.x + 24; xx++) { const q = pix(xx, yy); if (q[0] < 80 && q[1] < 60 && q[2] < 70) ink++; } if (ink < 12) out.push(`${id}: the sparkle has no dark outline (${ink} px)`); }
+            hit.fn(); if (!G.confirm || G.confirm.options[0] !== 'NOT NOW' || G.confirm.cur !== 0) out.push(`${id} ${z}x: tapping the sparkle does not ask Do it / Not now`); G.confirm = null;
+          }
+          // the square: a tap on its middle asks the same
+          const c = G.toScreen(...SS.vp(m.tile[0] + .5, m.tile[1] + .5, sp.f * SS.FH)), H0 = G.viewBottom;
+          if (c[1] > 30 && c[1] < H0 - 10 && c[0] > 8 && c[0] < 232 && !SS.uiHit({ x: c[0], y: c[1] })) {
+            const ev = (type, x, y) => { const r = G.c.canvas.getBoundingClientRect(), k = r.width / 240; G.c.canvas.dispatchEvent(new PointerEvent(type, { clientX: r.left + x * k, clientY: r.top + y * k, pointerId: 7, pointerType: 'touch', isPrimary: true, bubbles: true })); };
+            ev('pointerdown', c[0], c[1]); ev('pointerup', c[0], c[1]); await frame();
+            if (!G.confirm || G.confirm.title !== SS.CHORES.find(q => q.id === id).title + '?') out.push(`${id} ${z}x: tapping the glowing square does not ask Do it / Not now (${G.confirm ? G.confirm.title : G.bubble ? 'a bubble' : 'nothing'})`);
+            G.confirm = null; G.bubble = null; SS.stopActions(G);
+            // the glow shows: the square's middle is warmer with the chore ready than once it's done
+            if (z === 1) {
+              G.cam.zoom = 1; G.centerOn(sp.f, m.tile[0] + .5, m.tile[1] + .5); clear(m.tile); await frame();
+              const pts = [[.5, .5], [.3, .5], [.7, .5], [.5, .3], [.5, .7]].map(d => G.toScreen(...SS.vp(m.tile[0] + d[0], m.tile[1] + d[1], sp.f * SS.FH)));
+              const warm = q => q[0] + q[1] - 2 * q[2], on = pts.map(q => pix(q[0], q[1]));
+              G.save.choreDone[id] = SS.now().getTime(); await frame(); const off = pts.map(q => pix(q[0], q[1])); allReady();
+              const n = on.filter((q, j) => warm(q) > warm(off[j]) + 6).length;
+              if (n < 3) out.push(`${id}: the square does not glow warm (${n} of 5 points warmer)`);
+            }
+          } else out.push(`${id} ${z}x: its square is off the screen or under a button`);
+        }
+        // not ready: no sparkle and no glow
+        G.save.choreDone[id] = SS.now().getTime(); await frame();
+        if (SS.choreMarks(G).some(m => m.id === id) || SS.choreGlows(G).length !== SS.choreMarks(G).length) out.push(id + ': still marked once done');
+        allReady();
+      }
+      // Build: none at all
+      if (G.yard) SS.leaveYard(G);
+      G.setFloor(0); allReady(); SS.enterBuild(G); await frame();
+      if (SS.choreMarks(G).length || SS.choreGlows(G).length || G.hits.some(h => /askChore/.test(h.fn.toString()))) out.push('a chore sparkle or glow in Build');
+      G.agents.push(...allAgents);
+      // the pulse is gentle: the glow's strength changes slowly (well under a step a frame)
+      SS.leaveBuild(G); await frame();
+      const a = SS.choreMarks(G)[0]; if (!a) out.push('no mark after Build'); else { const p0 = a.pulse; await new Promise(r => setTimeout(r, 50)); const p1 = SS.choreMarks(G)[0].pulse; if (Math.abs(p1 - p0) > .15) out.push('the pulse is not gentle (' + p0.toFixed(2) + ' to ' + p1.toFixed(2) + ' in 50 ms)'); }
+      return out;
+    });
+    report('the chore sparkle is bigger and outlined, its floor square glows and takes a tap, at 1x, 2x and 3x (Keegan, Dec 13)', bad.concat(errors)); await ctx.close();
+  }
+
+  // ---------- 6br. Ralph runs away from the vacuum (Keegan, Dec 13; bible and spec 005, the chores table) ----------
+  // He sits until the vacuum comes within about 1.5 tiles, then runs (fast walk frames) to a spot away from it, facing the way he
+  // runs; after two chases, or 8 seconds from the first drag, he runs out of the room and stays gone. The dust under him still
+  // vacuums, and the ralph-vacuum moment still fires the first time
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const bad = await page.evaluate(async () => {
+      const G = SSG, out = [], wait = ms => new Promise(r => setTimeout(r, ms)), frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null;
+      const b = SS.book(); delete b.moments['ralph-vacuum'];
+      const open = async () => { G.menu = null; SS.openChore(G, 'vacuum'); await frame(); return G.menu; };
+      const to = (m, x, y, type) => { const q = SS.choreIso(x, y); SS.chorePointer(G, type || 'move', { x: q[0], y: q[1] }); };
+      const drag = (m, x, y) => { to(m, m.tool[0], m.tool[1], 'down'); to(m, x, y); to(m, x, y, 'up'); };
+      const far = (m, R) => Math.hypot(R.x - m.tool[0], R.y - m.tool[1]);
+      // 1. he sits before the first drag, and while the vacuum is far off
+      let m = await open(); await wait(400); let R = m.ralph;
+      if (!R || R.mode !== 'sit') out.push('Ralph is not sitting when the vacuum opens');
+      const r0 = [R.x, R.y];
+      drag(m, .8, .8); await wait(500);
+      if (!SS.hasMoment('ralph-vacuum')) out.push('the ralph-vacuum moment does not fire on the first drag');
+      if (R.mode !== 'sit' || R.x !== r0[0] || R.y !== r0[1]) out.push('Ralph moves before the vacuum comes near (' + R.mode + ')');
+      // 2. the vacuum comes near: he runs off, away from it, flipped the way he runs, fast; then sits again
+      const before = [R.x, R.y]; drag(m, R.x - 1, R.y + .2); await frame();
+      if (R.mode !== 'run') out.push('Ralph does not run when the vacuum comes within 1.5 tiles (' + R.mode + ')');
+      const goesLeft = (R.tx - R.ty) < (before[0] - before[1]);
+      if (R.flip !== goesLeft) out.push('Ralph does not face the way he runs (going ' + (goesLeft ? 'left' : 'right') + ', flip ' + R.flip + ')');
+      await wait(250); if (Math.hypot(R.x - before[0], R.y - before[1]) < .4) out.push('Ralph runs no faster than a slow walk');
+      for (let i = 0; i < 30 && R.mode === 'run'; i++) await wait(100);
+      if (R.mode !== 'sit') out.push('Ralph does not sit again after the first chase (' + R.mode + ')');
+      if (far(m, R) < 1.5) out.push('Ralph ran to a spot still near the vacuum (' + far(m, R).toFixed(2) + ' tiles)');
+      if (R.chases !== 1) out.push('one chase counted as ' + R.chases);
+      // 3. the dust under him still vacuums
+      m.dust[0].gone = false; m.dust[0].x = R.x; m.dust[0].y = R.y; const dx = R.x, dy = R.y;
+      drag(m, dx, dy); if (!m.dust[0].gone) out.push('the dust under Ralph cannot be vacuumed');
+      await frame();
+      // 4. the second chase: he leaves the room and stays gone
+      for (let i = 0; i < 30 && R.mode === 'run'; i++) await wait(100);
+      if (R.mode === 'sit') { drag(m, R.x + .5, R.y); await frame(); }
+      if (R.chases < 2) out.push('the second chase did not count (' + R.chases + ')');
+      for (let i = 0; i < 50 && R.mode !== 'gone'; i++) await wait(100);
+      if (R.mode !== 'gone') out.push('Ralph does not leave the room after two chases (' + R.mode + ')');
+      drag(m, 3, 3); await wait(300); if (R.mode !== 'gone') out.push('Ralph comes back after leaving');
+      SS.choreBack ? SS.choreBack(G) : null; G.menu = null;
+      // 5. never chased: he leaves 8 seconds after the first drag
+      m = await open(); R = m.ralph; drag(m, .8, .8); const t0 = performance.now();
+      await wait(6500); if (R.mode !== 'sit') out.push('unchased, Ralph leaves before 8 seconds (' + Math.round((performance.now() - t0) / 100) / 10 + ' s, ' + R.mode + ')');
+      for (let i = 0; i < 60 && R.mode !== 'gone'; i++) await wait(100);
+      if (R.mode !== 'gone') out.push('unchased, Ralph has not left 12 seconds after the first drag');
+      G.menu = null;
+      return out;
+    });
+    report('Ralph sits, runs from the vacuum facing the way he goes, and leaves after two chases or 8 seconds (Keegan, Dec 13)', bad.concat(errors)); await ctx.close();
   }
 
   // ---------- 7. test saves ----------
