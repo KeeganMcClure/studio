@@ -1227,7 +1227,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     await page.mouse.move(bb.x + (pts.fig[0] + 30) * k, bb.y + (pts.fig[1] - 20) * k); await page.mouse.down(); await page.mouse.move(bb.x + (pts.fig[0] - 30) * k, bb.y + (pts.fig[1] - 20) * k, { steps: 6 }); await page.mouse.up();
     if (await page.evaluate(() => SSG.menu.face) !== 1) bad.push('a swipe across the person does not spin them');
     // part F (Keegan's bug, Dec 1): what she puts on in Style is what she wears in the home, straight away and after a reload
-    const mapSarah = () => page.evaluate(() => { const G = SSG, a = G.people.sarah; a.path = []; a.pose = 'stand'; a.bubble = null; a.bar = null; a.arms = null;
+    const mapSarah = () => page.evaluate(() => { const G = SSG, a = G.people.sarah; a.path = []; a.pose = 'stand'; a.bubble = null; a.bar = null; a.arms = null; a.glance = null; a.wink = 0;   // a glance or wink (free animation fix 7) runs in real time, so it never ends at the frozen 1000 below (flaky since #589)
       const c = document.createElement('canvas'); c.width = 40; c.height = 60;
       const pn = performance.now; performance.now = () => 1000; try { a.draw(c.getContext('2d'), [20, 56]); } finally { performance.now = pn; } return c.toDataURL(); });   // at one fixed time: a blink or idle bob on one draw only made the two differ (CI, Dec 11)
     await page.evaluate(() => { const G = SSG; G.menu = null; G.openMode('sandbox'); G.menu = null; G.confirm = null; });

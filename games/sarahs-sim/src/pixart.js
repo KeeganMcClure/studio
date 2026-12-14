@@ -316,11 +316,11 @@
       if ((p && p.eaten) || t % 8 >= 5) return; var q = M.p(.5, .5, 0), x = q[0] + [-6, 5, -2, 4, 0][t % 5], y = q[1] - 9 - (t % 3) * 2;
       c.fillStyle = '#fff3a8'; c.fillRect(x, y, 1, 3); c.fillRect(x - 1, y + 1, 3, 1);
     } },
-    // a book out while she reads: the gap on the middle shelf (catalog.js), on the books' own picture (prop-shelf-books,
-    // anchor [1, 28]: a book two pixels wide at 4 and 5 across, 20 to 24 down). The books show from the front only
+    // a book out while she reads: the gap on a shelf (catalog.js), on the books' own picture (prop-shelf-books, redrawn Dec 13,
+    // anchor [5, 29]: a book two pixels wide at 8 and 9 across, rows 27 and 28). The books show from the front only
     bookshelf: { keys: ['out'], fn: function (M, p, t, d, c, at) {
       var L = at && at['prop-shelf-books']; if (!(p && p.out) || !L || L.base !== 'front') return;
-      c.fillStyle = '#3b2430'; [4, 5].forEach(function (a) { c.fillRect(L.x + (L.flip ? -(a - 1) - 1 : a - 1), L.y + 20 - 28 + (a - 4), 1, 4); });
+      c.fillStyle = '#3b2430'; [8, 9].forEach(function (a) { c.fillRect(L.x + (L.flip ? -(a - 5) - 1 : a - 5), L.y + 27 - 29, 1, 2); });
     } },
     // he types: lines of text fill the laptop's screen; 99 is a cat on the keyboard, one letter over and over (catalog.js). Drawn
     // on the laptop picture's own screen (prop-laptop, 9 x 9: the screen is its pixels 1 to 4 across, 1 to 5 down)
@@ -595,9 +595,12 @@
       if (PROP_HIDE[q.id] && PROP_HIDE[q.id](p)) return;
       var at = q.at && (q.at[v.base] || q.at.front); if (!at) return;
       var an = A.anchor(pid, v.view), dx = at[0] - an[0], dy = at[1] - an[1], pe = A.entry(q.id) || {};
-      var pv = A.has(q.id, 'one') ? { view: 'one', flip: false } : SS.artTurn(pe, rot);
-      A.draw(c, q.id, pv.view, v.flip ? -dx : dx, oy + dy, { flip: v.flip !== pv.flip, colors: pieceColors(d, p, pe) });
-      placed[q.id] = { x: v.flip ? -dx : dx, y: oy + dy, flip: v.flip !== pv.flip, base: v.base };
+      // a prop drawn once (one) mirrors with the piece; a prop with its own turning views takes its own turn's mirror, which
+      // is the piece's (it was v.flip !== pv.flip, so a turning prop drew unmirrored at the mirrored point: the shelf's books
+      // floated off its right side at turn 3, mailbox Dec 13)
+      var pv = A.has(q.id, 'one') ? { view: 'one', flip: v.flip } : SS.artTurn(pe, rot);
+      A.draw(c, q.id, pv.view, v.flip ? -dx : dx, oy + dy, { flip: pv.flip, colors: pieceColors(d, p, pe) });
+      placed[q.id] = { x: v.flip ? -dx : dx, y: oy + dy, flip: pv.flip, base: v.base };
     });
     // moving parts: code effects at the fx points
     ((e.fx && (e.fx[v.base] || e.fx.front)) || []).forEach(function (f) {
