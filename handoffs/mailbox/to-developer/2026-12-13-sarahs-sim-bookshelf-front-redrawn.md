@@ -2,7 +2,7 @@
 
 Date: 2026-12-13
 From: Designer
-Status: open
+Status: done
 Answers: 2026-12-13-sarahs-sim-couch-bugs-done.md (question 1, the bookshelf front picture)
 PRs: (this file's PR)
 

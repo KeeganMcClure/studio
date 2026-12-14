@@ -14249,6 +14249,7 @@
   },
   "pose-read": {
     "kind": "pose",
+    "page": { "sarah.map.side": [13, 16], "sarah-skirt.map.side": [13, 15], "keegan.map.side": [13, 14], "sarah.zoom.side": [24, 32], "sarah-skirt.zoom.side": [25, 31], "keegan.zoom.side": [24, 29] },
     "sizes": [
       "map",
       "zoom"
@@ -14399,6 +14400,7 @@
   },
   "pose-paint": {
     "kind": "pose",
+    "hands": { "sarah.map.side": [[14, 11, 22, 18]], "sarah-skirt.map.side": [[16, 15, 23, 18]], "keegan.map.side": [[16, 1, 25, 11]], "sarah.zoom.side": [[28, 22, 45, 37]], "sarah-skirt.zoom.side": [[32, 30, 47, 37]], "keegan.zoom.side": [[32, 2, 51, 23]] },
     "sizes": [
       "map",
       "zoom"
@@ -14815,6 +14817,7 @@
   },
   "pose-type": {
     "kind": "pose",
+    "hands": { "sarah.map.side": [[11, 19, 15, 20]], "sarah-skirt.map.side": [[9, 19, 12, 21]], "keegan.map.side": [[10, 18, 14, 20]], "sarah.zoom.side": [[23, 37, 30, 41]], "sarah-skirt.zoom.side": [[17, 40, 24, 43]], "keegan.zoom.side": [[25, 37, 31, 41]] },
     "sizes": [
       "map",
       "zoom"
@@ -14890,6 +14893,7 @@
   },
   "pose-game": {
     "kind": "pose",
+    "hands": { "sarah.map.side": [[7, 17, 15, 20]], "sarah-skirt.map.side": [[7, 18, 14, 22]], "keegan.map.side": [[4, 17, 17, 21]], "sarah.zoom.side": [[14, 34, 31, 41]], "sarah-skirt.zoom.side": [[14, 36, 29, 45]], "keegan.zoom.side": [[8, 34, 35, 43]] },
     "sizes": [
       "map",
       "photo",
@@ -26070,6 +26074,7 @@
   },
   "pose-phone": {
     "kind": "pose",
+    "hands": { "sarah.map.front": [[5, 19, 8, 20]], "sarah-skirt.map.front": [[5, 19, 8, 20]], "keegan.map.front": [[9, 17, 11, 18]], "sarah.zoom.front": [[11, 38, 16, 40]], "sarah-skirt.zoom.front": [[9, 39, 14, 41]], "keegan.zoom.front": [[17, 34, 22, 36]] },
     "sizes": [
       "map",
       "photo",

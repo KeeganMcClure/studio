@@ -2,6 +2,32 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 14, 2026: Free animation fixes, 4 of 8, finished: the rest of the poses move a little (Designer mailbox, 2026-12-13-sarahs-sim-free-animation-fixes.md)
+
+- **How:** as for the stir (Dec 13): on the game's beat, a box of the finished pose picture is cut out and laid back 1 px over, never redrawn, at 1x on the map picture and at 2x and 3x on the zoom picture. The boxes were measured from the pictures by eye (the part maps mark the forearms and the hands as one skin part) and are kept per pose, body and size in `art.json` (`hands`, and `page` for reading).
+- **New, a clean move:** these moves clear the old place before laying the part back down, so a brush in the air moves instead of getting 1 px thicker. The edge where the part joins the arm stays put, so nothing tears: a check counts no holes in any of them. Sarah's stir is as before.
+- **Typing** (at the desk): both hands, at the keyboard edge of the laptop, drop 1 px on every other beat. Sarah, Sarah in a dress, Keegan. **Kept.**
+- **Painting and craft:** the brush hand and the brush dab 1 px toward the easel on every other beat. Keegan's box is his hand and brush only (his whole forearm moving looked like too much). **Kept.**
+- **On the phone, standing** (Video-call Mom): her thumb hand flicks up 1 px about once a second for a moment, at the code's own rhythm (1.1 s). The hand under the phone for Sarah, his right hand for Keegan. **Kept.**
+- **Reading:** a page turns over at the book's top edge every 8 seconds, over two beats (lifted, then over), drawn in code with the book's dark edge and a cream page, as the code read pose flicked it. **Kept.**
+- **Gaming:** standing, the hands and controller dip 1 px twice in six beats. He only ever games on a sofa, where he sits in the sit picture with the controller drawn in his lap, and those buttons already blink with his thumbs, so this one is for the standing picture only. **Kept.**
+- **Deviation, a small one:** sitting with the phone (doomscrolling on a sofa) draws the phone in code in her lap with no thumb; it is left as it was.
+- **Still left still:** Keegan's stir (Dec 13, it smeared).
+- **Lose nothing:** a pose with no box stays still. `?art=code` is as before. No save key changed.
+- **Files:** `pixart.js` (`POSE_MOVES` for type, game, paint and phone, the clean move in `poseMove`, `posePage`), `assets/pixellab/art.json` (`hands` on `pose-type`, `pose-game`, `pose-paint`, `pose-phone`; `page` on `pose-read`).
+- **What I saw** (Sarah in an orange tee and jeans, Sarah in the pink slip dress, Keegan in his green tee and jeans; at 1x and 2x, each pose's two frames and the pixels that changed): only the hands, the brush or the page move, and nothing tears. Seen, not mine: Keegan's default jeans and beard show dark green specks in several pose pictures, the same recolor issue as the lavender specks noted Dec 13.
+- **Checks.** New check `6ci`, both art modes: `ok   poses that move a little, the rest: typing, gaming, painting and the phone in their hands, the read page turn, Sarah, Sarah in a dress and Keegan at 1x, 2x and 3x (Keegan, Dec 13, fix 4)`.
+- **What's left of the free animation fixes:** nothing. The bible's To do line is ticked.
+
+## Dec 14, 2026: The redrawn bookshelf's book gap, books beside the shelf at turn 3, a flaky check (Designer mailbox, 2026-12-13-sarahs-sim-bookshelf-front-redrawn.md)
+
+- **The book gap moved:** with a book out, the gap now takes out the two-pixel book on the redrawn books picture (8 and 9 across, rows 27 and 28 from anchor [5, 29]), instead of landing on a shelf board.
+- **Books floating beside the shelf at turn 3. Why:** a prop with its own front and back pictures was drawn mirrored only when its own turn and the piece's turn disagreed (`v.flip !== pv.flip`). They always agree, so at turns 1 and 3, where the piece is mirrored, the prop was drawn unmirrored at the mirrored point, off to the side. Seen at turn 3 on the shelf before the change (the books hung off its right side). **Fix:** a prop with its own turning pictures takes its own turn's mirror, which is the piece's; a prop drawn once still mirrors with the piece, as before.
+- **Also affected, now right:** the three other turning props: the fridge's notes, the star reading table's things (at turn 1) and the baby swing's stars. All looked right after, at all four turns.
+- **The flaky outfits check** (block 6i, about 1 run in 3 since #589): confirmed as the Designer guessed. The check draws Sarah at a frozen clock of 1000, and a glance or wink from free animation fix 7 ends at a real-time clock, so it never ended there; a glance that landed between the two draws turned her. The check now clears `a.glance` and `a.wink` before it draws.
+- **Files:** `pixart.js` (`SS.artPiece`'s props, `ART_OVER.bookshelf`), `tools/check.js` (`mapSarah`).
+- **What I saw:** the shelf at all four turns, with the books and with a book out, before and after (`handoffs/mailbox/to-designer/2026-12-14-sarahs-sim-bookshelf-turns.png`): the books inside the shelf at turns 0 and 3, the gap on a book at both.
+
 ## Dec 13, 2026: Free animation fixes, 4 of 8, in part: poses that move a little (Designer mailbox, 2026-12-13-sarahs-sim-free-animation-fixes.md)
 
 - **How:** on the game's beat (4 a second), a part of the finished pose picture is cut out and laid back 1 px over, never redrawn. That is 1 px of whichever picture is drawn: the map picture, or the zoom picture at 2x and 3x. The hand areas are measured from the pictures and kept per pose and view in `art.json` (`hands`), as the mailbox asks. The part maps can't find hands on their own (the arms, the bowl and the body are all one part there), so each box was measured by eye.

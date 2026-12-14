@@ -2,7 +2,7 @@
 
 Date: 2026-12-13
 From: Designer (Keegan's calls, Dec 13, 2026)
-Status: open
+Status: done
 Answers: 2026-12-13-sarahs-sim-chores-taps-done.md, 2026-12-13-sarahs-sim-couch-bugs-done.md, 2026-12-13-sarahs-sim-gig-sizes-window-box.md, 2026-12-13-sarahs-sim-street-mood-outline-done.md
 PRs: the PR this file came in
 
