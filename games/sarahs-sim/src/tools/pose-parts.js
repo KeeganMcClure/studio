@@ -6,6 +6,9 @@
 const RED = 'r', GREEN = 'g', BLUE = 'b', YELLOW = 'y', MAGENTA = 'm', CYAN = 'c', BLACK = 'k';
 const KEYS = { '100': RED, '010': GREEN, '001': BLUE, '110': YELLOW, '101': MAGENTA, '011': CYAN, '000': BLACK };
 const PAIRS = ['pose-hug', 'pose-kiss', 'pose-cuddle', 'pose-bed-pair'];
+// real bottoms the rules can't tell from a speck: Keegan's far knee in the crouching side poses, cut off from the rest of his
+// jeans by his forearm (boxes [x0, y0, x1, y1], edges included). The same list is in fix-pose-parts.py
+const KEEP = { 'pose-litter.keegan.map.side': [[13, 19, 17, 23]], 'pose-litter.keegan.zoom.side': [[27, 39, 34, 46]], 'pose-bowl.keegan.map.side': [[12, 18, 16, 22]] };
 const lum = c => .299 * c[0] + .587 * c[1] + .114 * c[2];
 const d2 = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
 
@@ -101,6 +104,7 @@ function find(name, pic, parts, W, H, art) {
     const x0 = Math.min(...main.map(p => p[0])) - s, x1 = Math.max(...main.map(p => p[0])) + s, y0 = Math.min(...main.map(p => p[1])) - s, y1 = Math.max(...main.map(p => p[1])) + s;
     cs.forEach(c => {
       if (c.length >= big) return;
+      if ((KEEP[name] || []).some(b => c.every(([x, y]) => b[0] <= x && x <= b[2] && b[1] <= y && y <= b[3]))) return;   // a real knee
       const away = c.some(([x, y]) => !(x0 <= x && x <= x1 && y0 <= y && y <= y1));
       const off = Math.max(...c.map(([x, y]) => Math.min(...ref.map(r => d2(col(x, y), r))))) > 40 ** 2;
       if (away || off) c.forEach(([x, y]) => bad.add(K(x, y)));

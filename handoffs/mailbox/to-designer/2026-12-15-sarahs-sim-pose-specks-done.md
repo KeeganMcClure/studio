@@ -14,7 +14,7 @@ Done, 0 PixelLab gens. Only the part maps changed: no pictures, no save keys. De
 - The hug, kiss, cuddle and bed pictures had the same thing for both of them.
 - Visitors have no pose pictures, so there's nothing of theirs to fix.
 
-**Fix:** 1,850 pixels now carry the right part. Shirt shadows are top. Marks on a face, beard or arm are skin, hair or outline. Shirt specks in the jeans are bottoms. Jeans pixels that kept the drawn blue in every outfit are bottoms. Collars under the chin and a tee hem over the lap stay with the top. Done with a new tool (`tools/fix-pose-parts.py`), then judged by eye on every pose at every size.
+**Fix:** 1,816 pixels now carry the right part. (Keegan's far knee when he crouches to scoop or fill the bowl looked like a speck to the tool; it stays jeans.) Shirt shadows are top. Marks on a face, beard or arm are skin, hair or outline. Shirt specks in the jeans are bottoms. Jeans pixels that kept the drawn blue in every outfit are bottoms. Collars under the chin and a tee hem over the lap stay with the top. Done with a new tool (`tools/fix-pose-parts.py`), then judged by eye on every pose at every size.
 
 **Check added:** art check 1c fails if any pose part map has a clothes mark in the wrong place (bottoms in a head or above the waist, top in a head or below the waist, a stray patch, a hole in the jeans).
 

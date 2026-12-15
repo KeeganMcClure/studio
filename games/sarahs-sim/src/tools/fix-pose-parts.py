@@ -14,7 +14,8 @@
 #      the lap) only when it is drawn nearer the other side's average color. In the pair pictures (hug, kiss, cuddle, bed)
 #      each one has their own waist.
 #   2. A bottoms mark in a head box (art.json heads) is wrong.
-#   3. A small bottoms patch away from the legs, or drawn in a color the legs don't use, is wrong.
+#   3. A small bottoms patch away from the legs, or drawn in a color the legs don't use, is wrong. Not the few real ones in
+#      KEEP (Keegan's far knee when he crouches, cut off from his jeans by his forearm).
 #   4. A top or sleeves mark in a head box is wrong (beard specks), unless it is joined to the rest of its top and drawn in
 #      that top's colors (a collar under the chin).
 #   5. A hole in the legs (a light pixel drawn in jeans blue but marked skin, hair or outline, with 5 of its 8 neighbors
@@ -30,6 +31,9 @@ PEOPLE = os.path.join(HERE, '..', '..', 'assets', 'pixellab', 'people')
 ART = json.load(open(os.path.join(HERE, '..', '..', 'assets', 'pixellab', 'art.json')))
 RED, GREEN, BLUE, YELLOW, MAGENTA, CYAN, BLACK = (255, 0, 0), (0, 255, 0), (0, 0, 255), (255, 255, 0), (255, 0, 255), (0, 255, 255), (0, 0, 0)
 PAIRS = ('pose-hug', 'pose-kiss', 'pose-cuddle', 'pose-bed-pair')
+# real bottoms the rules can't tell from a speck: Keegan's far knee in the crouching side poses, cut off from the rest of his
+# jeans by his forearm (boxes x0, y0, x1, y1, edges included). The same list is in pose-parts.js
+KEEP = {'pose-litter.keegan.map.side': [(13, 19, 17, 23)], 'pose-litter.keegan.zoom.side': [(27, 39, 34, 46)], 'pose-bowl.keegan.map.side': [(12, 18, 16, 22)]}
 
 def key(p): return tuple(255 if v > 127 else 0 for v in p[:3]) if p[3] > 127 else None
 def lum(c): return .299 * c[0] + .587 * c[1] + .114 * c[2]
@@ -130,6 +134,7 @@ def find(name):
         x0 = min(p[0] for p in main) - s; x1 = max(p[0] for p in main) + s; y0 = min(p[1] for p in main) - s; y1 = max(p[1] for p in main) + s
         for c in cs:
             if len(c) >= big: continue
+            if any(all(b[0] <= x <= b[2] and b[1] <= y <= b[3] for x, y in c) for b in KEEP.get(name, ())): continue   # a real knee
             away = any(not (x0 <= x <= x1 and y0 <= y <= y1) for x, y in c)
             off = max(min(d2(col(p), r) for r in ref) for p in c) > 40 ** 2
             if away or off: bad.update((p, None) for p in c)
