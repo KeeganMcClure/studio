@@ -132,7 +132,7 @@ In build priority order. Everything is aimed at Dec 25, 2026.
 
 ### Bugs
 
-- [ ] Sitting faces the wrong way (Keegan, Dec 15, 2026, phone screenshot): on an armchair turned away from the camera Sarah faces you, perched on its back; at the desk Keegan types in his side picture with the desk chair's back laid over his lap, so the chair looks turned around. Fix (Keegan's pick, 0 PixelLab gens): the Turned away rule in Homes and people, Sitting. Developer mailbox `handoffs/mailbox/to-developer/2026-12-15-sarahs-sim-sit-facing.md`.
+- [ ] Sitting faces the wrong way (Keegan, Dec 15, 2026, phone screenshot): on an armchair turned away from the camera Sarah faces you, perched on its back; at the desk Keegan types in his side picture with the desk chair's back laid over his lap, so the chair looks turned around. Fix (Keegan's picks, 0 PixelLab gens): the Facing rule and the Turned away line in Homes and people. Developer mailbox `handoffs/mailbox/to-developer/2026-12-15-sarahs-sim-sit-facing.md`.
 - [x] Sitting looks silly (Keegan, Nov 29): on the desk chair Keegan's legs stick out sideways in a flat blue L, the chair faces away from the desk, and he sits taller than he stands. Fixed by the Sitting To do item and `mockups/sit-v1`.
   Done Nov 29: fixed by the Sitting rebuild. Keegan sits at the desk facing it, seen from behind, legs under the desk, no taller than standing.
 
@@ -474,6 +474,7 @@ Set Dec 4, 2026 (Keegan): help lives in the game, as a Guide plus first-time tip
   - **Keegan:** buzz cut, full beard trimmed to his jaw, open eyes (they only narrow when he grins), nose stud, cap on or off.
   - **Clothes:** their real outfits from Keegan's photos are references for the Style catalog. One must-have: the **ORANGE ROCKS tee**, from Sarah's childhood shirt. Bright orange with white rounded letters, "ORANGE ROCKS" on the front and "AND SO DO I" on the back.
   - **Creator:** lets her make extra people for other homes.
+  - **Facing** (Keegan, Dec 15, 2026): people face the way they really face, standing, sitting or walking. Turned away, they show their backs (the back pictures); nothing turns them round just to show a face. A glance or a chat still turns them toward who they look at.
   - **Sitting** (Keegan, Nov 29; `mockups/sit-v1`): sitting people stay the same size as standing, never taller. They face what they use: a chair at a desk, table or vanity turns to face it, and so do they.
     - **From the front** (sofa, armchair, window seat): a short lap, two knees, shins straight down and feet side by side in front of the seat. Arms stay as drawn, hands resting on the seat.
     - **From behind** (at a desk or table): the back of the head and shirt, elbows out, hands on the desk. The desk chair's back covers the lower back, and the legs are hidden under the desk.
