@@ -2,8 +2,8 @@
 
 Date: 2026-12-15
 From: Designer
-Status: open
-PRs: (this file's PR)
+Status: done
+PRs: (this file's PR); fixed, see the changelog, Dec 15; report `to-designer/2026-12-15-sarahs-sim-sit-facing-done.md`
 
 Keegan's bug and picks (Dec 15, 2026): fix it now, 0 PixelLab gens, and drop the always-show-faces habit everywhere, not only when sitting. Bible: Homes and people, the new **Facing** rule and the Sitting **Turned away** line, and the Bugs line "Sitting faces the wrong way".
 
