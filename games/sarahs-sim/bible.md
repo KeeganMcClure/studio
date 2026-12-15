@@ -132,6 +132,7 @@ In build priority order. Everything is aimed at Dec 25, 2026.
 
 ### Bugs
 
+- [ ] Sitting faces the wrong way (Keegan, Dec 15, 2026, phone screenshot): on an armchair turned away from the camera Sarah faces you, perched on its back; at the desk Keegan types in his side picture with the desk chair's back laid over his lap, so the chair looks turned around. Fix (Keegan's picks, 0 PixelLab gens): the Facing rule and the Turned away line in Homes and people. Developer mailbox `handoffs/mailbox/to-developer/2026-12-15-sarahs-sim-sit-facing.md`.
 - [x] Sitting looks silly (Keegan, Nov 29): on the desk chair Keegan's legs stick out sideways in a flat blue L, the chair faces away from the desk, and he sits taller than he stands. Fixed by the Sitting To do item and `mockups/sit-v1`.
   Done Nov 29: fixed by the Sitting rebuild. Keegan sits at the desk facing it, seen from behind, legs under the desk, no taller than standing.
 
@@ -473,11 +474,13 @@ Set Dec 4, 2026 (Keegan): help lives in the game, as a Guide plus first-time tip
   - **Keegan:** buzz cut, full beard trimmed to his jaw, open eyes (they only narrow when he grins), nose stud, cap on or off.
   - **Clothes:** their real outfits from Keegan's photos are references for the Style catalog. One must-have: the **ORANGE ROCKS tee**, from Sarah's childhood shirt. Bright orange with white rounded letters, "ORANGE ROCKS" on the front and "AND SO DO I" on the back.
   - **Creator:** lets her make extra people for other homes.
+  - **Facing** (Keegan, Dec 15, 2026): people face the way they really face, standing, sitting or walking. Turned away, they show their backs (the back pictures); nothing turns them round just to show a face. A glance or a chat still turns them toward who they look at.
   - **Sitting** (Keegan, Nov 29; `mockups/sit-v1`): sitting people stay the same size as standing, never taller. They face what they use: a chair at a desk, table or vanity turns to face it, and so do they.
     - **From the front** (sofa, armchair, window seat): a short lap, two knees, shins straight down and feet side by side in front of the seat. Arms stay as drawn, hands resting on the seat.
     - **From behind** (at a desk or table): the back of the head and shirt, elbows out, hands on the desk. The desk chair's back covers the lower back, and the legs are hidden under the desk.
+    - **Turned away** (Keegan, Dec 15, 2026): a sofa, armchair or window seat turned away from the camera is sat on from behind too, in the same back-sit picture, never facing you from its back. The seat's back covers the lower back, as a desk chair's does. At the desk Keegan types from behind in the back-sit picture, his hands moving a little in code; the side typing picture shows only when he types where no chair back is laid over him.
     - **Low seats** (floor cushion, rug): cross-legged, knees out wide, a shoe tucked at each knee.
-    - **What covers them:** a table or desk nearer the camera covers their lap. The seat they sit in never covers them, arms and back included, except a desk chair's back seen from behind.
+    - **What covers them:** a table or desk nearer the camera covers their lap. The seat they sit in never covers them, arms and back included, except a desk chair's back, or a turned-away seat's back, seen from behind.
   - **Action poses** (Keegan, Dec 2; `mockups/action-poses-v1`): a Life action shows on the body, not only in a bubble. The same people as standing, in whatever Style outfit they wear, with only what the action needs redrawn (arms, legs, eyes).
     - **Never taller:** like sitting, a pose stays inside the standing size.
     - **Four views:** each pose has a front drawing and a back drawing, and the other two views are those flipped, like walking.
