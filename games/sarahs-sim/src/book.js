@@ -226,7 +226,7 @@
     W.pieces.forEach(function (p) { var h = p.host && W.hostOf(p); while (h && !keep[p.uid]) { if (keep[h.uid]) keep[p.uid] = 1; h = h.host && W.hostOf(h); } });
     var pieces = W.pieces.filter(function (p) { return keep[p.uid]; }).map(function (p) { var q = {}; for (var k in p) if (k !== 'work') q[k] = p[k]; return JSON.parse(JSON.stringify(q)); });
     var agents = (G.agents || []).filter(function (a) { return a.f === f.f && Math.abs(a.x - f.x) < 4.5 && Math.abs(a.y - f.y) < 4.5; }).map(function (a) {
-      return { kind: a.kind, who: a.who, x: a.x, y: a.y, z: a.z || 0, pose: a.path && a.path.length ? 'stand' : a.pose, flip: !!a.flip, back: false, on: a.on || null, arms: a.arms || null, wear: a.kind === 'person' && SS.mapWear ? SS.mapWear(G, a.who) : null };   // what they wore that day
+      return { kind: a.kind, who: a.who, x: a.x, y: a.y, z: a.z || 0, pose: a.path && a.path.length ? 'stand' : a.pose, flip: a.kind === 'person' && a.drawnFace ? a.drawnFace.flip : !!a.flip, back: a.kind === 'person' && a.drawnFace ? a.drawnFace.back : false, on: a.on || null, arms: a.arms || null, wear: a.kind === 'person' && SS.mapWear ? SS.mapWear(G, a.who) : null };   // what they wore that day
     });
     return { home: G.save.home, data: SS.builtData(G), f: f.f, x: f.x, y: f.y, k: SS.view.k, pieces: pieces, agents: agents, xmas: !!G.xmasDay, looks: SS.curLooks(G) };
   }
@@ -336,11 +336,11 @@
     var pieces = JSON.parse(JSON.stringify(r.pieces)).map(function (p) { p.uid += 1e6; if (p.host) p.host += 1e6; return p; });   // their own sprites, apart from the live home's
     var W = SS.World(home, pieces, r.looks);
     var agents = (r.agents || []).map(function (a) {
-      return { kind: a.kind, who: a.who, f: r.f, x: a.x, y: a.y, z: a.z, pose: a.pose, flip: a.flip, back: false, on: a.on ? a.on + 1e6 : null, path: [], walked: 0,
+      return { kind: a.kind, who: a.who, f: r.f, x: a.x, y: a.y, z: a.z, pose: a.pose, flip: a.flip, back: !!a.back, on: a.on ? a.on + 1e6 : null, path: [], walked: 0,
         draw: function (c, p) {
           if (a.kind === 'cat') SS.cat(c, a.who, p[0], p[1], { pose: a.pose === 'walk1' || a.pose === 'walk2' ? 'sit' : a.pose, flip: a.flip, hat: r.xmas });
           else if (a.pose === 'bath') SS.bathPerson(c, p[0], p[1] - 7, { who: a.who, flip: a.flip, t: 0 });
-          else SS.person(c, a.who, p[0], p[1], { pose: a.pose === 'walk1' || a.pose === 'walk2' ? 'stand' : a.pose, flip: a.flip, t: 0, arms: a.arms, seatH: a.z, look: a.wear || null });
+          else SS.person(c, a.who, p[0], p[1], { pose: a.pose === 'walk1' || a.pose === 'walk2' ? 'stand' : a.pose, flip: a.flip, back: !!a.back, sit: a.back && a.pose === 'sit' ? 'back' : undefined, t: 0, arms: a.back ? null : a.arms, seatH: a.z, look: a.wear || null });   // facing as they were seen (Facing, Dec 15)
         } };
     });
     var cv = document.createElement('canvas'); cv.width = SS.WORLD[0]; cv.height = SS.WORLD[1];

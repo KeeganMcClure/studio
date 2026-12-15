@@ -13959,6 +13959,7 @@
     "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
   },
   "pose-sit": {
+    "hands": { "sarah.map.back": [[2, 21, 3, 23], [11, 22, 13, 24]], "sarah.zoom.back": [[4, 40, 7, 45], [21, 45, 28, 50]], "keegan.map.back": [[2, 20, 3, 22], [14, 20, 15, 22]], "keegan.zoom.back": [[3, 42, 8, 47], [29, 42, 33, 47]], "sarah-skirt.map.back": [[4, 20, 5, 22], [12, 20, 13, 22]], "sarah-skirt.zoom.back": [[7, 41, 10, 46], [25, 41, 27, 46]] },
     "kind": "pose",
     "sizes": [
       "map",

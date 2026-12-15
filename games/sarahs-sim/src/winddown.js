@@ -57,6 +57,7 @@
   WD.over = function (c, a, p, lieAt) {
     var G = SS.G, J = on(G); if (!J || (a.who !== 'sarah' && a.who !== 'keegan')) return;
     if (a.who === 'keegan' && J.waitK) return;
+    if (a.sitMode === 'back') return;   // nothing in the hand drawn on a back view (Dec 15)
     var it = WD.item(J.job.act.wind); if (!it) return;
     var t = performance.now(), s = G.people.sarah, tbl = it.table && tableNear(G, s), bx = tbl && boxOf(G, tbl);
     if (bx) { // on the table: drawn once, with Sarah; the bong's smoke rises from it on its turns

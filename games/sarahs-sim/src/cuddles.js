@@ -96,6 +96,7 @@
   function sofaStart(G, so, V) {
     var s = G.people.sarah, k = G.people.keegan, kinds = ['close', 'feet', 'lap'].filter(function (x) { return x !== 'lap' || TG.pic('sofaLap'); });
     var kind = G.tgForceSofa || TG.pick(G, 'sofa', kinds), fit = null;   // the checks pick one
+    if (SS.seatAway && SS.seatAway(G.W, so)) kind = 'close';   // a sofa turned away: sitting close, both from behind (her feet or head in his lap face you; Dec 15)
     if (kind !== 'close') { fit = sofaFit(G, so, kind === 'feet' ? 'sofaFeet' : 'sofaLap'); if (!fit && !(kind === 'feet' && codeFeetFits(G, so))) kind = 'close'; }
     V.kind = kind; V.fit = fit;
     if (fit) { place(G, k, so, fit.kSpot); G.tgSofa = { sofa: so.uid, slot: fit.slot, flip: fit.flip }; s.x = k.x; s.y = k.y; s.z = k.z; }   // both in the one picture
@@ -168,6 +169,7 @@
   function cuddleItem(G, W, f, Z, items, byUid, T) {
     var so = W.byUid[T.sofa], s = G.people.sarah, k = G.people.keegan; T.pic = false;
     if (!so || W.floorOf(so) !== f || k.on !== so.uid || s.on !== so.uid || s.pose !== 'sit' || k.pose !== 'sit' || s.path.length || k.path.length) return;
+    if (SS.seatAway && SS.seatAway(W, so)) return;   // a sofa turned away: each sits from behind (the cuddle picture faces you; Dec 15)
     var P = SS.artPairPic && SS.artPairPic('pose-cuddle'); if (!P) return;
     var d = W.def(so), ps = SS.vp(s.x, s.y, Z), pk = SS.vp(k.x, k.y, Z), flip = ps[0] > pk[0], x = Math.round((ps[0] + pk[0]) / 2), y = Math.round((ps[1] + pk[1]) / 2);
     var M = SS.Model(null, d, so, { x: so.x, y: so.y, rot: so.r || 0 }), xs = [[0, 0], [d.w, 0], [d.w, d.d], [0, d.d]].map(function (u) { var q = M.wp(u[0], u[1]); return SS.vp(q[0], q[1], Z)[0]; });
@@ -182,7 +184,7 @@
   TG.cuddleItem = cuddleItem;
   // sitting close: a throw over both, in a cozy color (not over the cuddle picture: their laps are drawn in it)
   TG.closeOver = function (c, a, p) {
-    var G = SS.G, T = G && G.tgSofa; if (!T || !T.close || T.pic || T.plain || a.who !== 'sarah' || a.pose !== 'sit') return;
+    var G = SS.G, T = G && G.tgSofa; if (!T || !T.close || T.pic || T.plain || a.who !== 'sarah' || a.pose !== 'sit' || a.sitMode === 'back') return;   // no lap throw seen from behind (Dec 15)
     var k = G.people.keegan; if (!k.lastP || k.on !== a.on) return;
     var x0 = Math.round(Math.min(p[0], k.lastP[0]) - 7), x1 = Math.round(Math.max(p[0], k.lastP[0]) + 7), y = Math.round(Math.max(p[1], k.lastP[1]) + (a.z || 15) - 12);
     c.fillStyle = '#3b2430'; c.fillRect(x0 - 1, y - 1, x1 - x0 + 2, 6); c.fillStyle = '#7fa7a0'; c.fillRect(x0, y, x1 - x0, 4); c.fillStyle = '#a7c7c0'; c.fillRect(x0, y, x1 - x0, 1);

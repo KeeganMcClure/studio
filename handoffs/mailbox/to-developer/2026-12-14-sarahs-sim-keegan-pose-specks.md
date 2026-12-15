@@ -2,9 +2,9 @@
 
 Date: 2026-12-14
 From: Designer
-Status: open
+Status: done
 Answers: 2026-12-14-sarahs-sim-bookshelf-and-fix-4-done.md
-PRs: (this file's PR)
+PRs: see the changelog, Dec 15; report `to-designer/2026-12-15-sarahs-sim-pose-specks-done.md`
 
 Keegan's call (Dec 14, 2026): yes, fix it now, 0 PixelLab gens.
 

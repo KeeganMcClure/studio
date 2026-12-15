@@ -132,7 +132,8 @@ In build priority order. Everything is aimed at Dec 25, 2026.
 
 ### Bugs
 
-- [ ] Sitting faces the wrong way (Keegan, Dec 15, 2026, phone screenshot): on an armchair turned away from the camera Sarah faces you, perched on its back; at the desk Keegan types in his side picture with the desk chair's back laid over his lap, so the chair looks turned around. Fix (Keegan's picks, 0 PixelLab gens): the Facing rule and the Turned away line in Homes and people. Developer mailbox `handoffs/mailbox/to-developer/2026-12-15-sarahs-sim-sit-facing.md`.
+- [x] Sitting faces the wrong way (Keegan, Dec 15, 2026, phone screenshot): on an armchair turned away from the camera Sarah faces you, perched on its back; at the desk Keegan types in his side picture with the desk chair's back laid over his lap, so the chair looks turned around. Fix (Keegan's picks, 0 PixelLab gens): the Facing rule and the Turned away line in Homes and people. Developer mailbox `handoffs/mailbox/to-developer/2026-12-15-sarahs-sim-sit-facing.md`.
+  Done Dec 15: fixed. A seat turned away is sat on from behind with its back over the lower back, Keegan types from behind in the back-sit picture, and nobody turns round just to show a face.
 - [x] Sitting looks silly (Keegan, Nov 29): on the desk chair Keegan's legs stick out sideways in a flat blue L, the chair faces away from the desk, and he sits taller than he stands. Fixed by the Sitting To do item and `mockups/sit-v1`.
   Done Nov 29: fixed by the Sitting rebuild. Keegan sits at the desk facing it, seen from behind, legs under the desk, no taller than standing.
 

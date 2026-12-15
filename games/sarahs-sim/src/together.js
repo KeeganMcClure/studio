@@ -466,7 +466,7 @@
   TG.over = function (c, a, p, headY, lieAt) {
     if (a.messy) strayHair(c, a, lieAt ? lieAt[0] : p[0], lieAt ? lieAt[1] + 4 : headY, !!lieAt);
     if (a.towel && !lieAt && a.pose !== 'sit') towel(c, a, p);
-    if ((a.mug === true || a.mug > now()) && !lieAt && a.pose !== 'lie') mug(c, a, p);
+    if ((a.mug === true || a.mug > now()) && !lieAt && a.pose !== 'lie' && a.sitMode !== 'back') mug(c, a, p);   // no props on a back view (Dec 15)
     if (a.flick && now() - a.flick < 900) flick(c, a, p);
     if (a.hand && now() < a.hand.until && a.hand.to.lastP) handPop(c, a, a.hand.to.lastP);
     if (a.blanket) { if (a.pose !== 'lie') a.blanket = null; else throwOver(c, a, p); }

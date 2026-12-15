@@ -1752,6 +1752,32 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       G.W.pieces.filter(p => p.id === 'dining-chair').forEach(p => { const t = SS.tableFor(G.W, p); if (!t) out.push('a dining chair is not at the table'); });
       return out; });
     desk.forEach(o => bad.push(o));
+    // facing (Keegan, Dec 15: bible, Facing and Sitting, Turned away): a sofa turned away is sat on from behind in every view
+    // turn, and one turned toward you from the front; Keegan typing at the desk never has the chair's back laid over a side
+    // picture; standing still with her back to you she shows her back; nothing on a back view turns to show a face
+    const facing = await page.evaluate(() => { const G = SSG, W = G.W, out = [], s = G.people.sarah, K = G.people.keegan, cv = document.createElement('canvas').getContext('2d');
+      const frame = a => { SS.lastPoseDrawn = null; a.draw(cv, SS.vp(a.x, a.y, a.f * SS.FH + (a.z || 0))); };
+      const so = W.pieces.find(p => W.def(p).use === 'sofa' && W.def(p).w >= 2); if (!so) return ['no sofa in the Sandbox home'];
+      for (let k = 0; k < 4; k++) { SS.view.k = k;
+        for (let r = 0; r < 4; r++) { so.r = r; if (SS.forgetSprite) SS.forgetSprite(so.uid); s.path = []; s.act = null; s.f = W.floorOf(so); SS.seatPerson(G, s, so, 'sit'); frame(s);
+          const away = SS.seatAway(W, so); if (away !== SS.vface(r === 0 || r === 1, r === 1 || r === 2).back) out.push('view ' + k + ', sofa turn ' + r + ': SS.seatAway is wrong');
+          if (away && s.sitMode !== 'back') out.push('view ' + k + ': on a sofa turned away (turn ' + r + ') Sarah is not seen from behind (' + s.sitMode + ')');
+          if (!away && s.sitMode !== 'front') out.push('view ' + k + ': on a sofa turned toward you (turn ' + r + ') Sarah does not sit from the front (' + s.sitMode + ')');
+          if (away && (!s.drawnFace || !s.drawnFace.back)) out.push('view ' + k + ': on a sofa turned away Sarah is drawn facing you');
+          if (away && !s.drawnCover) out.push('view ' + k + ': on a sofa turned away its back is not laid over her lower back');
+          if (away && SS.lastPoseDrawn && !/\.back$/.test(SS.lastPoseDrawn)) out.push('view ' + k + ': on a sofa turned away Sarah is drawn in ' + SS.lastPoseDrawn);
+          s.act = { kind: 'arms', name: 'snackEat', back: false, flip: true, t: 1, stage: 0 }; frame(s);   // a snack on the sofa: no side picture on a back view
+          if (away && (!(s.drawnFace || {}).back || (SS.lastPoseDrawn && !/\.back$/.test(SS.lastPoseDrawn)))) out.push('view ' + k + ': snacking on a sofa turned away turns Sarah to face you (' + SS.lastPoseDrawn + ')');
+          s.act = null; }
+        const ch = W.pieces.find(p => p.id === 'desk-chair'); K.path = []; K.f = W.floorOf(ch); SS.seatPerson(G, K, ch, 'sit');
+        for (let t = 0; t < 2; t++) { K.act = { kind: 'type', t }; frame(K);
+          if (K.drawnCover && (K.sitMode !== 'back' || (SS.lastPoseDrawn && !/^pose-sit\..*\.back$/.test(SS.lastPoseDrawn)))) out.push('view ' + k + ': Keegan typing has the desk chair\'s back laid over ' + (SS.lastPoseDrawn || K.sitMode));
+          if (K.sitMode === 'back' && !K.drawnCover) out.push('view ' + k + ': Keegan typing from behind has no chair back over his lower back'); }
+        K.act = null; SS.agentGetUp(G, K);
+        s.act = null; SS.agentGetUp(G, s); s.pose = 'stand'; s.path = []; const dd = SS.vdirInv(-1, 0); s.flip = (dd[0] - dd[1]) < -0.01; s.back = (dd[0] + dd[1]) < -0.01; frame(s);
+        if (!(s.drawnFace || {}).back) out.push('view ' + k + ': standing still with her back to you, Sarah turns round to show her face'); }
+      so.r = 0; if (SS.forgetSprite) SS.forgetSprite(so.uid); SS.view.k = 0; G.version++; return out; });
+    facing.forEach(o => bad.push(o));
     // lying in bed (Keegan, Nov 26): both heads rest on the bed, not off its side, in every view
     await page.evaluate(() => { const G = SSG; SS.setClock(8, 20); G.openMode('life'); SS.stopSarahIdle(G); SS.stopActions(G); G.kday = null;
       const bed = G.W.pieces.find(p => G.W.def(p).use === 'bed' && G.W.def(p).w >= 2); SS.chooseAction(G, { piece: bed }, SS.ACTIONS.bed.find(a => a.name === 'LIE IN'));
@@ -1787,7 +1813,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     // an older save with no view opens from the front
     if (await page.evaluate(() => { const s = SS.modeSave('sandbox'); delete s.view; SS.writeMode('sandbox', s); SSG.openMode('sandbox'); return SS.view.k; }) !== 0) bad.push('an older save does not open from the front');
     bad.push(...errors); await ctx.close();
-    report('turning the home: the button and Select, the same spot and zoom, near walls cut, taps, placing, stacking, the D-pad and wall sides in all 4 views, saved', bad);
+    report('turning the home: the button and Select, the same spot and zoom, near walls cut, taps, placing, stacking, the D-pad and wall sides in all 4 views, saved; facing (Dec 15): a turned-away sofa from behind in every view, Keegan typing at the desk never under the chair back in a side picture, backs shown standing still', bad);
   }
 
   // ---------- 6n. the Dec 1 bug sweep: outfits on the map (spec 002, part F) and each fixed Fail ----------

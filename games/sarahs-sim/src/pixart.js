@@ -1132,9 +1132,13 @@
     // picture with the phone and its glow drawn in her hands (Keegan's pick, Dec 8)
     if (o.arms === 'phone') { if (o.back || (pose !== 'stand' && pose !== 'sit')) return null; if (pose === 'stand') return ['pose-phone', 'front']; }
     else if (o.arms) return null;
+    // sitting from behind (at a desk or table on its far side, or on a seat turned away): the back-sit picture whatever she
+    // does, never a side picture under a chair's back; typing moves the hands in code (Turned away, Dec 15)
+    var backSit = pose === 'sit' && o.sit === 'back';
     if (a) {
       if (a.kind === 'kneel') return ['pose-kneel', 'side'];
-      if (a.kind === 'type') return ['pose-type', 'side'];
+      if (a.kind === 'type') return backSit ? ['pose-sit', 'back', 'type'] : ['pose-type', 'side'];
+      if (backSit && a.kind !== 'eat') return ['pose-sit', 'back'];
       // gaming on the sofa (Keegan's bug, Dec 13): on a sofa people sit from the front (bible, Homes and people, Sitting), so he
       // games in the sit picture with the controller drawn in his lap in code (lapPad), like the phone on the sofa; pose-game's
       // side picture only if he ever games standing
@@ -1226,7 +1230,7 @@
     var X = Math.round(ax), Y = Math.round(ay);
     if (zpic) { var zc = document.createElement('canvas'); zc.width = zpic.width; zc.height = zpic.height; var zx = zc.getContext('2d'); zx.imageSmoothingEnabled = false; zx.drawImage(zpic, 0, 0); if (beard) poseBeard(zx, zpic, G, hd, zpic.width / pic.width, id + '.' + zv); zx.drawImage(cv, 0, 0, zc.width, zc.height); cv = zc; }
     if (P[2] !== 'pair') { cv = poseMove(cv, id, zpic ? zv : view, o, hd, zpic ? zpic.width / pic.width : 1); posePage(cv.getContext('2d'), id, zpic ? zv : view, o, zpic ? zpic.width / pic.width : 1); }   // a pose that moves a little (Job 4)
-    seen(zpic ? 'pose' : 'map-pose');
+    seen(zpic ? 'pose' : 'map-pose'); SS.lastPoseDrawn = id + '.' + view;   // (the checks: which picture was drawn last)
     if (zpic) drawZoomPic(c, cv, cv.width / pic.width, an, X, Y, flip);
     else if (flip) { c.save(); c.translate(X + an[0] + 1, Y - an[1]); c.scale(-1, 1); c.drawImage(cv, 0, 0); c.restore(); } else c.drawImage(cv, X - an[0], Y - an[1]);
     SS.lastTop = Math.round(ay) - an[1] + 2;
@@ -1249,6 +1253,8 @@
     // paint and craft: the brush hand dabs 1 px toward the easel (the side pictures face it)
     'pose-paint': function (o) { var t = o.act && o.act.t; return t === undefined ? null : { box: 'hands', d: [t % 2, 0], clean: true }; },
     // the phone: her thumb hand flicks up the screen about once a second, as the code's thumb did (sprites.js phoneLight)
+    // typing from behind (the back-sit picture at the desk, Dec 15): the forearms tap 1 px down on alternate beats
+    'pose-sit': function (o) { var a = o.act; return a && a.kind === 'type' && a.t !== undefined ? { box: 'hands', d: [0, a.t % 2] } : null; },
     'pose-phone': function (o) { var t = o.t; return t === undefined ? null : { box: 'hands', d: [0, t % 1100 < 180 ? -1 : 0], clean: true }; }
   };
   // read: a page turned over in code at the book's top edge (art.json page: [x, y], the middle of the book's top), every 8
