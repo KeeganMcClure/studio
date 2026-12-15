@@ -2,6 +2,7 @@
 //   1. the art list: every listed file exists; each part map matches its picture's size and transparency; every part-map color
 //      is in the key and named in parts; each part name is one the game uses for that id; each id exists in the game; turning
 //      pieces have 2 or 4 views; anchors are set; each id has a recipe; nothing is listed without an approved date
+//   1c. pose part maps: each outfit color only on its own clothes (tools/pose-parts.js; Keegan, Dec 14)
 //   2. recolor: every converted piece with each swatch, two paint colors per part and each pattern on each part that takes one,
 //      at all 4 turns, props on and off: a recolorable part must change, a fixed part must not, and the picture may not spill
 //      more than 10% past the code drawing's bounds
@@ -76,6 +77,27 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     await page.evaluate(() => StudioArt.ready);
     await page.waitForTimeout(200);
     return { ctx, page, errors };
+  }
+
+  // ---------- 1c. clothes marks on the pose part maps (Designer mailbox 2026-12-14-sarahs-sim-keegan-pose-specks.md) ----------
+  // every pose part map, read from disk: no bottoms mark above the waist, in a head or in a stray patch away from the legs; no
+  // top mark below the waist or in a head (but for a collar); no jeans pixel left out of the bottoms (tools/pose-parts.js, the
+  // same rules tools/fix-pose-parts.py fixes)
+  {
+    const bad = [], { find } = require('./pose-parts.js'), dir = path.join(ART, 'people'), page = await browser.newPage();
+    const names = fs.readdirSync(dir).filter(n => /^pose-.*\.parts\.png$/.test(n)).map(n => n.slice(0, -'.parts.png'.length)).sort();
+    for (const n of names) {
+      const urls = [n + '.png', n + '.parts.png'].map(f => 'data:image/png;base64,' + fs.readFileSync(path.join(dir, f)).toString('base64'));
+      const [pic, parts] = await page.evaluate(async us => Promise.all(us.map(async u => {
+        const i = new Image(); i.src = u; await i.decode();
+        const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0);
+        return { w: i.width, h: i.height, d: Array.from(x.getImageData(0, 0, i.width, i.height).data) };
+      })), urls);
+      const wrong = find(n, pic.d, parts.d, pic.w, pic.h, list || {});
+      if (wrong.length) bad.push(n + ': ' + wrong.length + ' clothes pixels in the wrong place, first at ' + wrong.slice(0, 4).map(p => p.join(',')).join(' ') + ' (python3 tools/fix-pose-parts.py --fix ' + n + ')');
+    }
+    await page.close();
+    report('pose part maps: ' + names.length + ' maps, each outfit color only on its own clothes, no bottoms on a face, beard, arm or shirt, no top in the jeans (Keegan, Dec 14)', bad);
   }
 
   // shared in-page helpers: the code drawing's box, a piece's sprite pixels, the made-up test picture
