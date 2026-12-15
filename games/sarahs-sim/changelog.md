@@ -2,6 +2,18 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 15, 2026: No skin or hair specks on a shirt in pose pictures (Keegan's answer A to the pose-specks report, 2026-12-15-sarahs-sim-pose-specks-done.md)
+
+- **Reproduced first,** in a charcoal plain tee with lavender joggers: light specks on the shirt in Keegan's paint, kneel, game and typing pictures and Sarah's sit, sit-low, gift and game pictures. Some shirt pixels were marked skin (and one hair), so they kept a skin color on any tee.
+- **Fix, in the part maps only** (pictures untouched, 0 PixelLab gens): 90 pixels in 26 maps, 89 skin and 1 hair, now marked top. A new rule 6 in `tools/fix-pose-parts.py` (and the same in `tools/pose-parts.js` for the check): a small skin or hair patch outside the heads, with 60% of its border that top and drawn nearer the top's colors than the real skin's or hair's, is that top. 30 of the 90 only count as in the shirt when the outline is left out of their border, so those must also be drawn close to the shirt's colors and not skin-warm. That keeps a lit arm, a phone screen and the warm pixels at the edge of an arm as they are.
+- **Left, and why (not a marks problem):** a few light patches stay on a dark tee, mostly on Keegan's back and shoulder when he kneels or paints. Those pixels are already marked top. The tees are drawn white with grey shading, and the recolor rule (spec 012, part C) blends pixels lighter than the shirt's average toward white, so the brightest white bits come out light grey on charcoal. Changing that is a rule question, asked in the report. (The white in Sarah's stir picture is the mixing bowl, kept as drawn.)
+- **Not changed (Keegan's answer A):** eating at a table seen from behind keeps the side snack picture.
+- **Lose nothing:** no new pictures, no save key changed, `?art=code` as before.
+- **Files:** 26 `assets/pixellab/people/pose-*.parts.png`, `tools/fix-pose-parts.py`, `tools/pose-parts.js`, `tools/art-check.js` (check `1c`'s label).
+- **What I saw** (`handoffs/mailbox/to-designer/2026-12-15-sarahs-sim-shirt-specks.png`, drawn by the game at 1x and 2x, before and after): Keegan painting, kneeling, at the bowl, gaming and typing; Sarah sitting, sitting low, with the gift, gaming and stirring. 14 of the 20 changed, all cleaner.
+- **Checks.** Art check `1c` now also fails on any skin or hair speck in a shirt. The Python tool and the check find the same 90 pixels on the old maps, picture by picture, and 0 now.
+- **A check that failed late at night, fixed (not a game bug):** "poses that move a little, the rest" (check `6ci`) failed for Sarah in a dress after 10 pm, on the old maps too. At bedtime her map look is her pajamas, so it drew her in a tee and joggers and measured against the dress picture's hand box. The check now sets aside the late-night look while it draws. It passes at night and at 2 pm.
+
 ## Dec 15, 2026: Sitting faces the right way, and nobody turns round just to show a face (Designer mailbox, 2026-12-15-sarahs-sim-sit-facing.md)
 
 - **Reproduced first, in all 4 view turns.** Sarah on an armchair turned away (turns 1 and 2) faced you, perched on its back. Keegan typing at the desk, seen from behind (view turns 0 and 3), was in his side typing picture with the desk chair's back laid over his lap. Standing still with her back to you, Sarah turned round to face you.

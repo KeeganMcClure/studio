@@ -97,7 +97,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       if (wrong.length) bad.push(n + ': ' + wrong.length + ' clothes pixels in the wrong place, first at ' + wrong.slice(0, 4).map(p => p.join(',')).join(' ') + ' (python3 tools/fix-pose-parts.py --fix ' + n + ')');
     }
     await page.close();
-    report('pose part maps: ' + names.length + ' maps, each outfit color only on its own clothes, no bottoms on a face, beard, arm or shirt, no top in the jeans (Keegan, Dec 14)', bad);
+    report('pose part maps: ' + names.length + ' maps, each outfit color only on its own clothes, no bottoms on a face, beard, arm or shirt, no top in the jeans, no skin or hair specks in a shirt (Keegan, Dec 14 and 15)', bad);
   }
 
   // shared in-page helpers: the code drawing's box, a piece's sprite pixels, the made-up test picture
