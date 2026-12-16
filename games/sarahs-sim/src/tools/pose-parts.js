@@ -121,6 +121,29 @@ function find(name, pic, parts, W, H, art) {
       });
     });
   }
+  // 6. skin or hair specks in a shirt: a small patch marked skin or hair, outside the heads, is that top when 60% of its
+  // border is one top's marks and it is drawn nearer that top's colors than the real skin's or hair's (in the heads). A patch
+  // that only gets there with the outline left out of its border must also be close to the top's colors and not skin-warm
+  const warm = c => c[0] - c[2];   // red over blue: skin is warm, a white or grey tee isn't
+  const avg = ps => ps.length ? [0, 1, 2].map(i => ps.reduce((t, [x, y]) => t + col(x, y)[i], 0) / ps.length) : null;
+  for (const K2 of [MAGENTA, CYAN]) {
+    const allk = all.filter(([x, y, k]) => k === K2 && !bad.has(K(x, y))).map(([x, y]) => [x, y]);
+    const inK = allk.filter(([x, y]) => inHead(x, y)), kref = avg(inK.length ? inK : allk);
+    comps(allk.filter(([x, y]) => !inHead(x, y)), W).forEach(c => {
+      if (c.length > 12 * s * s) return;
+      const cs = new Set(c.map(([x, y]) => K(x, y))), edge = [];
+      c.forEach(([x, y]) => [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]].forEach(([nx, ny]) => { if (!(nx >= 0 && ny >= 0 && nx < W && ny < H && cs.has(K(nx, ny)))) edge.push(at(nx, ny)); }));
+      const inner = edge.filter(v => v !== undefined && v !== BLACK);   // the border without the outline and the empty around it
+      for (const T of TOPS) {
+        const tref = avg(all.filter(([x, y, k]) => k === T && !bad.has(K(x, y))));
+        if (!tref || !kref) continue;
+        const near = ([x, y]) => d2(col(x, y), tref) < d2(col(x, y), kref);
+        const close = ([x, y]) => { const v = col(x, y); return near([x, y]) && d2(v, tref) < 48 * 48 && 2 * Math.abs(warm(v) - warm(tref)) < Math.abs(warm(v) - warm(kref)); };
+        const share = (e) => e.filter(v => v === T).length >= .6 * e.length;
+        if ((share(edge) && c.every(near)) || (inner.length && share(inner) && c.every(close))) c.forEach(([x, y]) => bad.add(K(x, y)));
+      }
+    });
+  }
   // 5. holes in the legs
   all.forEach(([x, y, k]) => {
     if (TOPS.includes(k) || BOTS.includes(k) || bad.has(K(x, y))) return;

@@ -6430,6 +6430,8 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       const draw = (who, o, z) => { const cv = document.createElement('canvas'); cv.width = 60 * z; cv.height = 70 * z; const c = cv.getContext('2d'); SS.ZOOM = z; let r; try { c.scale(z, z); r = SS.artMapPose(c, who, X, Y, Object.assign({ look: SS.mapWear(G, who) }, o)); } finally { SS.ZOOM = 1; } return { d: c.getImageData(0, 0, cv.width, cv.height).data, w: cv.width, r }; };
       if (!art) { if (draw('sarah', { pose: 'sit', seatH: 10, act: { kind: 'type', t: 1 } }, 1).r !== null) out.push('with ?art=code a pose is a picture'); return out; }
       const blink = StudioRig.blink; StudioRig.blink = () => false;
+      // not at bedtime: run late at night, her map look was her pajamas (a tee and joggers), not the dress this checks (Dec 15)
+      const look = G.look; G.look = null;
       const diff = (a, b) => { const px = []; for (let i = 0; i < a.d.length; i += 4) if (a.d[i] !== b.d[i] || a.d[i + 1] !== b.d[i + 1] || a.d[i + 2] !== b.d[i + 2] || a.d[i + 3] !== b.d[i + 3]) px.push([(i / 4) % a.w, Math.floor(i / 4 / a.w)]); return px; };
       const sit = { pose: 'sit', seatH: 10 };
       const moves = [['typing', 'pose-type', 'side', Object.assign({ act: { kind: 'type', t: 0 } }, sit), Object.assign({ act: { kind: 'type', t: 1 } }, sit)],
@@ -6455,7 +6457,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
           const st = draw(who, Object.assign({ act: { kind: 'type', t: 0 } }, sit), 1), st2 = draw(who, Object.assign({ act: { kind: 'type', t: 2 } }, sit), 1);
           if (diff(st, st2).length) out.push(body + ' typing: the hands are not back in place on the next even beat');
         }
-      } finally { StudioRig.blink = blink; }
+      } finally { StudioRig.blink = blink; G.look = look; }
       return out;
     });
     report('poses that move a little, the rest: typing, gaming, painting and the phone in their hands, the read page turn, Sarah, Sarah in a dress and Keegan at 1x, 2x and 3x (Keegan, Dec 13, fix 4)', bad.concat(errors)); await ctx.close();

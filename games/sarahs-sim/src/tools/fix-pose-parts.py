@@ -20,6 +20,9 @@
 #      that top's colors (a collar under the chin).
 #   5. A hole in the legs (a light pixel drawn in jeans blue but marked skin, hair or outline, with 5 of its 8 neighbors
 #      bottoms) is bottoms.
+#   6. A small skin or hair patch in a shirt (60% of its border that top, drawn nearer the top's colors than the skin's or
+#      hair's) is that top, so a dark tee has no light specks (Keegan, Dec 15). Measured without the outline, it must also be
+#      close to the top's colors and not skin-warm, so a lit arm or a phone stays as it is.
 # Usage: python3 tools/fix-pose-parts.py [--fix] [--show] [names...]   (names like pose-paint.keegan.map.side; default all)
 # Without --fix it only reports, and exits 1 if anything is wrong. --fix repeats until nothing is left.
 import sys, os, json, glob
@@ -147,6 +150,28 @@ def find(name):
             for p in c:
                 if not any(inbox(p, h) for h, f in heads): continue
                 if not joined or not shirt or min(d2(col(p), r) for r in shirt) > 24 ** 2: bad[p] = (MAGENTA, CYAN, BLACK)
+    # 6. skin or hair specks in a shirt: a small patch marked skin or hair, outside the heads, is that top when 60% of its
+    # border is one top's marks and it is drawn nearer that top's colors than the skin's or hair's (a hand on the tummy is
+    # skin-colored). A patch that only gets there with the outline left out of its border must also be drawn close to the
+    # top's colors and nowhere near the skin's warmth (Keegan, Dec 15: the light specks on a dark tee)
+    def warm(c): return c[0] - c[2]   # red over blue: skin is warm, a white or grey tee isn't
+    def avg(ps): cs = [col(p) for p in ps]; return tuple(sum(c[i] for c in cs) / len(cs) for i in range(3)) if cs else None
+    for K2 in (MAGENTA, CYAN):
+        allk = [p for p, k in lab.items() if k == K2 and p not in bad]
+        # the real skin or hair: in the heads where there are any (the hair on the head, the face), else all of it
+        kref = avg([p for p in allk if any(inbox(p, h) for h, f in heads)] or allk)
+        for c in comps([p for p in allk if not any(inbox(p, h) for h, f in heads)]):
+            if len(c) > 12 * s * s: continue
+            cs = set(c); edge = [lab.get(n) for x, y in c for n in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)) if n not in cs]
+            inner = [k for k in edge if k not in (None, BLACK)]   # the border without the outline and the empty around it
+            for T in TOPS:
+                tref = avg([p for p, k in lab.items() if k == T and p not in bad])
+                if not tref or not kref: continue
+                near = lambda p: d2(col(p), tref) < d2(col(p), kref)
+                close = lambda p: near(p) and d2(col(p), tref) < 48 ** 2 and 2 * abs(warm(col(p)) - warm(tref)) < abs(warm(col(p)) - warm(kref))
+                if (edge.count(T) >= .6 * len(edge) and all(near(p) for p in c)) or (inner and inner.count(T) >= .6 * len(inner) and all(close(p) for p in c)):
+                    if os.environ.get('SPECK_DEBUG'): print('SPECK', name, len(c), sorted(c)[0], 'skin' if K2 == MAGENTA else 'hair', [col(p) for p in c][:3], [int(v) for v in tref], [int(v) for v in kref])
+                    bad.update((p, (T,)) for p in c)
     # holes in the legs: a light pixel drawn in jeans blue, marked skin, hair or outline, with 5 or more of its 8 neighbors
     # one person's bottoms, is that bottoms (it kept the drawn jeans color in every outfit)
     for p, k in lab.items():
