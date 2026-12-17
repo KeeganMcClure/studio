@@ -86,7 +86,7 @@ Each tab has a row of shapes and a row of colors (bible, Creator). Starting list
 
 **Ages** (bible, Creator): kid, teen, adult and elder, each with its own body size.
 
-- Kid is about two-thirds of adult height, teen about nine-tenths, and elder the same as adult with a softer posture. Elders can have grey or white hair and smile lines on by default. *Claude default.*
+- Kid is about three-quarters of adult height (Keegan, Dec 17, 2026, as built: two-thirds left the legs too short to read), teen about nine-tenths, and elder the same as adult with a softer posture. Elders can have grey or white hair and smile lines on by default. *Claude default.*
 - People never age on their own (bible, Creator).
 
 **Gender** (bible, Creator): woman, man or nonbinary.

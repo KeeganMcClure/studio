@@ -53,7 +53,8 @@ The bible wins over this spec (`studio-bible/studio.md`, Specs).
 
 - Dot visits first, on Sarah's first day of Life mode, since she's admiring the garden.
 - The others meet her over the first week: Marco and Jules on day 2, Priya and Biscuit on day 4 and Theo on day 6.
-- Each neighbor's next story visit can come once per real day at most, so each story takes at least four days. With the four stories overlapping, the block fills her first few weeks.
+- Each neighbor's next story visit can come once per real day at most, so each story takes at least four days.
+- **One story at a time** (Keegan, Dec 11 and 17, 2026; replaces the stories overlapping): the day's one story visit goes to the open story with the most visits done, ties to the earlier start day. So each story finishes before the next one starts, and the block fills her first few weeks one neighbor after another.
 
 **Friendship:**
 
@@ -155,7 +156,7 @@ The friend's own figure is drawn by the people art (reference sheet), like every
 - **The cast.** About twenty real friends and family visit, plus the first story friend above. Six of them (single people, couples or families) get a four-visit story, which plays by the rules above. Everyone else gets simple visits: a knock, a chat from their pool, a small gig now and then, a gift at 3 hearts, and holiday parties.
 - **Group knocks.** A private row can name a group: two to four people who knock as one visit, show up together, share one chat and give one gig. Each line in their chat pool or story says who's talking. The knock card shows every face in the group.
 - **Mostly together.** A group usually comes as a whole. Now and then (*Claude default:* 1 visit in 4) one grown-up from the group comes alone, using their own chat pool.
-- **Kids.** A child never knocks alone. Each child's row lists the groups they can come with (for example, their parents or their grandparents), and they join one of those visits at random.
+- **Kids.** A child never knocks alone. Each child's row lists the groups they can come with (for example, their parents or their grandparents), and they join one of those visits at random: about 1 visit in 2 (Keegan, Dec 17, 2026, as built).
 - **Story sets.** Each new story's set is one new signature piece plus three pieces already in the catalog, recolored and renamed for the set. The recolors are catalog rows with their own id, name, set and colors, and they reuse the existing picture with the recolor rule in spec 012. One set's signature piece is a flag that's already drawn (it waits in the private project files' held art), so it costs no new art.
 - **Pacing** (*Claude default*). The neighbors knock first on days 1, 2, 4 and 6, and the first story friend on day 8. The six new stories start on days 3, 5, 7, 9, 10 and 12, so a Christmas-themed story can land near the holidays when she starts on December 25. Simple visitors start dropping by from day 3, about one every couple of days. All stories share the one-story-visit-a-day rule.
 - **What's private:** names, who they are, chat lines, gig wording, gift lines, which set goes with whom, and their story's order. The placeholder file gets one dummy group (two grown-ups and a child) with a dummy story, so the checks can play a group knock and a group story.
