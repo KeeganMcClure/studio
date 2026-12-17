@@ -93,6 +93,7 @@ The holiday calendar follows the real date on her phone. Each holiday has a **se
 - On any holiday day, a **Party** card shows when she opens the game: "Throw a party?" with **Invite everyone** and **Not this time**. The cursor starts on Not this time.
 - When she says yes:
   - Neighbors she has met, plus friends and family (spec 008, part D), arrive over a few minutes.
+  - At most 8 guests at once, kids counted (Biscuit isn't). The friends with the most hearts come first, and a family always comes whole (Keegan, Dec 17, 2026, as built).
   - They mingle, chat from a holiday line pool and react to her design.
   - Four or more guests at once fires "A full house of visitors" (spec 008, part E).
 - On a party day, each guest who arrives gives a small holiday gift piece.

@@ -301,6 +301,7 @@ Moments approved by Keegan as starters (Nov 25). The reward pieces are a *Claude
   - He moves slowly and on purpose, never in a rush.
   - He loves lying on his pile of toys, and feathers are his favorite. A feather wand is his best toy, and toys she gives him join the pile.
 - *Claude default:* in Sandbox the cats wander, nap and react, with no needs.
+- **Sitting after a wander** (Keegan, Dec 17, 2026, as built): when a cat stops, half the time it sits side-on, facing the way it walked, and half the time it sits facing you.
 
 ### Garden
 
@@ -363,6 +364,8 @@ Sarah has a major green thumb and loves her back yard (Keegan, Nov 25).
 | Priya | ER nurse on night shifts, with a goofy rescue dog named Biscuit, a long-haired dachshund (Keegan, Dec 11). Can never relax at home | 1. Biscuit gets loose and runs into Sarah's yard, gig: a dog bed. 2. Gig: off-duty clothes that aren't scrubs. 3. Gig: a calm corner for her morning wind-down after a night shift. 4. Asks for a whole calm bedroom and a reading nook | Bedroom and reading nook | Cozy calm: blackout curtains, a reading chair, a tea cart, a dog bed for Biscuit |
 
 - **After the story:** each neighbor keeps dropping by now and then with an ordinary gig, and comes to Sarah's holiday parties.
+- **One story at a time** (Keegan, Dec 11 and 17, 2026): the day's story visit goes to the story furthest along, so each friend's or neighbor's story finishes before the next one starts.
+- **Party size** (Keegan, Dec 17, 2026, as built): up to 8 guests at a party, kids counted (Biscuit isn't). The friends with the most hearts come first, and a family always comes whole.
 - **Real friends with a story** (Keegan, Dec 6): a real friend can have a four-visit story too, written privately. The last visit is a bigger room gig at their place across town instead of a home on the block, and it ends with their special set. The first one's set is the **Curiosity cabinet**: a curio cabinet of specimen jars, a reading table with a star cloth and a deck of cards, a brass microscope and a moon-and-stars wall hanging. See `specs/008-visitors-and-neighborhood.md`, part D.
 - **More real people** (Keegan, Dec 7-8): about twenty real friends and family visit. Six get a four-visit story and the rest get simple visits. Couples and families mostly knock together, and kids only come with their parents or grandparents. Each new story's set is one new piece plus three recolored catalog pieces. See `specs/008-visitors-and-neighborhood.md`, part D.
 - **Neighbors wait for their pictures** (Keegan, Dec 8): until the neighbors and Biscuit have PixelLab pictures (planned for January), they don't knock, visit or come to parties, and their houses on the street say nobody's home. Real friends and family whose pictures are in take their early visit days, and the first story friend no longer waits for the neighbors. When the neighbors' pictures switch on, they start their stories from the next day she plays. Anyone else without pictures waits the same way. See `specs/008-visitors-and-neighborhood.md`, part D.
