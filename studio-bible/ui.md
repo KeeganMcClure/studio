@@ -53,8 +53,9 @@ For games that cut to a battle screen. A game that fights on the map instead (Li
 - Head-on: big enemy sprites over a still background drawn from the spot where the fight started. The party is seen from behind.
 - Turn order runs in a column at one side, so it never covers sprites.
 
-## Names
+## Names and text
 
 Set Dec 11, 2026 (Keegan's call).
 
 - In-game names lean on clarity but keep their flavor. A player should know what a thing is or does from its name alone, and the name still sounds like the game. Example: **Smoke bomb**, not "Smoking pot".
+- **Card-sized text** (set Dec 19, 2026, from Keegan's Dec 10 call). In-game text is short: event cards with 2 or 3 choices, and one-line barks. No long prose on screen. Writing is drafted and tested at that real size, never as long passages cut down later.

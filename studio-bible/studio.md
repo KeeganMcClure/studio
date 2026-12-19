@@ -81,4 +81,19 @@ Set Nov 23, 2026, after Rushlight's spec 003 said the mercs follow the lead whil
 - **The bible beats a spec.** A spec links to the bible rules it relies on (file and section) instead of writing them out again, so the two can't drift apart.
 - A spec that changes a rule says so on a line starting **Rule change:**, and the bible change goes in first, in its own PR.
 - Before a spec PR opens, the Designer checks every line in it that touches a rule against the bible section it cites.
+- **Decided in build** (set Dec 19, 2026, after a sweep found 6 Sarah's Sim rules the Developer had made that no bible held). When the build has to settle something no spec or bible covers, the Developer keeps building, makes the choice, and lists it under **Decided in build** in that changelog entry, with a mailbox note. The Designer moves each one into the bible or spec, or takes it to Keegan first if it's a judgment call.
 - If the Developer finds a spec and a bible disagree, they stop and ask Keegan before building that part, as `CLAUDE.md` says. The rest of the spec can go ahead.
+
+## Fixes and proof
+
+Set Dec 19, 2026: Hak Nam Bar's rules, now for every game.
+
+- **Find the cause before you fix a bug.** Reproduce it, say why it happens, then change the code. No guess-and-retry fixes.
+- **Show it working before you call it done.** Paste the passing check lines and what you saw when you played it in the changelog entry or PR, not just "tests pass".
+
+## Builds Keegan is playing
+
+Set Dec 19, 2026.
+
+- **Updates wait for Keegan's go.** A new build never replaces one Keegan is playing (a Dev build, a playable demo page) until Keegan says go, because swapping it can wipe the run. Have the changes ready and say what's in them.
+- **Freeze dates before a release.** Every release plan names four dates: last new art, last new features, a bug sweep on the real phone or computer, and the release or install. After each date, only the later steps' work goes in. Sarah's Sim's December plan was the first.
