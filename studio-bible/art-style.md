@@ -7,6 +7,7 @@ A PC game takes its scale, mockup frame and animation minimum from `pc-games.md`
 ## How art is made
 
 - All art is drawn in code on canvas. No image files, no pixel art tool. Exceptions: a PC game's art is drawn with PixelLab (`pc-games.md`, How PC art is made; set Dec 5, 2026), and so is Sarah's Sim's, by the same rules (its `bible.md`, Art made with PixelLab; set Dec 5, 2026).
+- **No generations without sign-off** (Keegan, Dec 11, 2026). In a game whose art is made in PixelLab, no generations are spent until Keegan has signed off on exactly which pieces they are for and about how many generations each will use. A job or thread never starts PixelLab art without that sign-off naming the pieces. Spending is tracked on the studio's one PixelLab budget sheet.
 - Mockups are still images by default. Something playable or in-engine only when Keegan approves it first.
 - Every finished asset is saved with its drawing code, so fixes and remakes never start from scratch.
 - Direction is set at the style level, not sprite by sprite. Claude designs new sprites within the rules without asking; only new style rules go to Keegan.
