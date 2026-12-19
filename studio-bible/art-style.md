@@ -46,6 +46,19 @@ Set Nov 23, 2026 from Keegan's Rushlight sprite review (reference: Rushlight's `
 - **Map sprites count too.** At 14 × 26 they still get three tones, separate arms with hands, a belt, and boots with a highlight.
 - **Checked side by side.** A new sprite is shown next to the reference sheet at the same zoom before it's approved. If it looks flatter than its neighbors, it isn't done.
 
+## Checks before art is shown
+
+Set Dec 18, 2026 (Keegan's call), after pieced-together art (a head from one picture on a body from another) reached Keegan with mismatched faces, skin and necks more than once. It applies to every game and to all art: drawn in code, PixelLab, redrawn, resized or pieced together, from the Designer or the Developer.
+
+Before a sheet, mockup or new picture is shown to Keegan or put in a game, it passes four checks:
+
+1. **Color match (measured).** Every skin and hair color on the body is one of the face's own skin and hair colors. Parts that are recolored in the game (skin, hair, clothes) use the same ramp on every piece.
+2. **Joins line up (measured).** At every seam (neck, waist, wrists, a head on a body, a prop in a hand), the edges are compared row by row and line up within 1 pixel. There is no dark band, gap or stray speck along the join.
+3. **Matches the game.** A person or creature is compared with how it looks in the game right now (the standing figure at the same size, or the approved reference sheet), so faces and proportions stay the same character.
+4. **Seen at real size.** It's looked at the size the game shows it (each zoom the game uses, such as 1x, 2x and 3x), not only blown up.
+
+Every sheet carries a **confidence line** under it: High, Medium or Low, with the checks that passed and the weak spot named, for example "High: colors and joins measured; face match by eye." Checks 1 and 2 are measured; when the weak spot is 3 or 4 (judged by eye), the line says so.
+
 ## Animation
 
 Set Nov 23, 2026. Animation is a system, not a per-sprite job, so quality can't drift.
