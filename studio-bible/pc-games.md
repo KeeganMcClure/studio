@@ -52,7 +52,7 @@ Set Dec 5, 2026, after Keegan's PixelLab tests (a badger kill and a rat hit in t
 - **Code still draws** the UI and text, hit effects (flashes, slashes, damage numbers), light and shadow, moving scenery effects, palette swaps for looks and variants, and anything simpler to draw than to request.
 - **Saved with its recipe.** Each image is saved as a PNG in the game's `assets/`, with a recipe beside it: the prompt, style line, style images, seed and clean-up steps, so a fix or remake starts from the recipe, never from scratch. This replaces "saved with its drawing code" for PixelLab art.
 - **Image files are allowed** in a PC game, as long as they are its own art. Fonts stay Google Fonts only.
-- **The key stays secret.** The PixelLab API key never goes in the repo, a bible, a spec, memory or chat. Whoever generates art uses Keegan's key from a safe place and says how many generations a job will use first. Keegan's plan sets the budget.
+- **The key stays secret.** The PixelLab API key never goes in the repo, a bible, a spec, memory or chat. Whoever generates art uses Keegan's key from a safe place and says how many generations a job will use first, then waits for Keegan's sign-off (`art-style.md`, How art is made). Keegan's plan sets the budget.
 
 ## Code
 

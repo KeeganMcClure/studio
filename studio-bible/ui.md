@@ -52,3 +52,9 @@ For games that cut to a battle screen. A game that fights on the map instead (Li
 - Inside the shell, with the D-pad shown.
 - Head-on: big enemy sprites over a still background drawn from the spot where the fight started. The party is seen from behind.
 - Turn order runs in a column at one side, so it never covers sprites.
+
+## Names
+
+Set Dec 11, 2026 (Keegan's call).
+
+- In-game names lean on clarity but keep their flavor. A player should know what a thing is or does from its name alone, and the name still sounds like the game. Example: **Smoke bomb**, not "Smoking pot".
