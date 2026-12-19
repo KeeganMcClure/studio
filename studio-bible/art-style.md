@@ -1,7 +1,7 @@
 # Art style
 
 House rules for every game. Each game's `bible.md` sets its own look on top: base palette, faces, townsfolk, mood.
-Sources: Black Lantern Art and Rushlight Art (Look, Art across games, Palette), Nov 15–21, 2026; Quality bar and Animation from Keegan's Rushlight review, Nov 23, 2026.
+Sources: Black Lantern Art and Rushlight Art (Look, Art across games, Palette), Nov 15–21, 2026; Quality bar and Animation from Keegan's Rushlight review, Nov 23, 2026; more Animation rules from Keegan's picks, Dec 19, 2026.
 A PC game takes its scale, mockup frame and animation minimum from `pc-games.md` (Art and text); the rest of this file applies as is.
 
 ## How art is made
@@ -61,7 +61,15 @@ Set Nov 23, 2026. Animation is a system, not a per-sprite job, so quality can't 
 | Talk | 2-frame mouth flap | 140 ms a frame, in bursts while text types |
 | Hit (battle) | 3 frames: flinch, hold, recover | 80 ms, 160 ms, 120 ms |
 | Attack (battle) | 3 frames: wind-up, strike, settle | 120 ms, 80 ms, 160 ms |
+| Pose change | 1 in-between frame (stand to sit, sit to lie, and back) | 120 ms |
 
+- **Nothing stands frozen** (set Dec 19, 2026). Every character, creature and pose on screen moves a little:
+  - Every still picture (a pose, a standing figure, a resting cat) gets the code idle: a 1 px breath bob every 2–3 s and blinks where it has a face. This costs no drawing.
+  - A pose where the hands or body do a job (typing, stirring, eating, washing) also gets a drawn second frame, so the job looks done, not paused.
+  - Changing pose (standing to sitting, sitting to lying, and back) shows one drawn in-between frame for 120 ms instead of snapping. It's drawn once per body rig, so every outfit and character inherits it.
+- **Every drawn frame plays.** A batch of frames is wired into the game in the same job that draws them. If a frame truly can't be wired yet, it goes on an **Unused frames** list in the game's `bible.md` To do with the reason, and the contact sheet marks it red until it plays.
+- **Specs list their animations.** Every feature spec has a short **Animation** section: what moves, how many frames, the timing (from the table above, or a reason to differ), and whether each is drawn or code. The Developer ticks each line against the contact sheet before the feature is done, and the rules check confirms it.
+- **PixelLab frames** (games whose art is made in PixelLab, per `pc-games.md`, How PC art is made, or their bible). Every frame starts from the approved still of that character or pose, with the same body, face and outfit layers, so nothing drifts between frames. A new kind of move (a walk, a pose's second frame, an idle) is piloted on 1–2 bodies first. The full batch waits for Keegan's OK on the pilot and its gen count. The usual PixelLab sign-off rule still holds: no gens are spent until Keegan has signed off on exactly what they're for.
 - **Contact sheet every build.** The build check draws every sprite in every frame, side by side, into one image. Keegan reviews that sheet, not the game, to spot anything off model or missing a frame.
 - **Reference strips.** Each approved character's frames are filed with its drawing code (Asset Library), so a remake starts from them.
 
