@@ -22,3 +22,11 @@ The Dec 6 pictures had thick black outlines, bigger heads, no faces and no beard
 ## Skirt version, Dec 7, 2026 (body sarah-skirt)
 
 Keegan picked a dress/skirt version of Sarah's poses (75 gens). Same method as the redraw above, with Sarah's reference figure in a blue knee-length pleated skirt with bare legs (references/pose-redraw/style-sarah-skirt0-2.png; pleated-skirt layer over the tee figure, jeans swapped for bare legs). 5 canvases of 3 poses, PixelLab jobs f98826b9 (sit, stir, read), ca2dcc30 (back sit try 0; floor sit and gift try 1), 5e5ee9f0 (snack, type, game), 5a3151b2 (paint, sleep), 467e43db (kneel, bowl, litter). Part map: the skirt is the bottoms part, so a dress recolors it with the dress color. Pictures sit on the same canvas as Sarah's and Keegan's, so the anchor is shared. Tools: project files mockups/gift-life-sim/pose-skirts-v1/.
+
+## 3x zoom front, Dec 18, 2026 (thread "Fix blurry close-up art in Sandbox mode")
+
+Keegan found the sitting pose blocky up close (the zoom picture is 2x the map and was shown 1.5x at 3x). Keegan picked a big front sit now (Dec 18).
+- PixelLab `/v2/resize` (1 generation per call): each body's `zoom.front` picture (40 x 78) resized to 60 x 117, view side, direction south, no background. 6 generations; picks Sarah try 1, Sarah in a skirt try 0, Keegan try 0 (keeps his arm tattoos).
+- Faces: the resize drew new faces, so each head (down to the chin) is the standing zoom figure at 3x (`SS.artZoomPerson`, default look), pasted on and lined up at the neck row by row (Sarah's head 2 px left of the first try; the neck below the chin is the pose's own). Body skin remapped to the face's skin ramp; Keegan's beard drawn brown.
+- Part map: from the zoom part map scaled 1.5x, each pixel taking the nearest-color part nearby; eyes and Keegan's tattoos fixed, his beard and hair hair, his shoes shoes; lone specks merged.
+- Checked per `studio-bible/art-style.md`, Checks before art is shown: colors and joins measured, faces against the game by eye, seen at 3x. Sheet: project files gift-life-sim/zoom-check-2026-12-18/sit-big-v5.png.

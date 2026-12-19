@@ -13961,6 +13961,7 @@
   "pose-sit": {
     "hands": { "sarah.map.back": [[2, 21, 3, 23], [11, 22, 13, 24]], "sarah.zoom.back": [[4, 40, 7, 45], [21, 45, 28, 50]], "keegan.map.back": [[2, 20, 3, 22], [14, 20, 15, 22]], "keegan.zoom.back": [[3, 42, 8, 47], [29, 42, 33, 47]], "sarah-skirt.map.back": [[4, 20, 5, 22], [12, 20, 13, 22]], "sarah-skirt.zoom.back": [[7, 41, 10, 46], [25, 41, 27, 46]] },
     "kind": "pose",
+    "zoom3": { "views": ["front"], "bodies": ["sarah", "keegan", "sarah-skirt"], "approved": "2026-12-18", "anchor": { "front": [30, 114] }, "note": "Sharp at 3x zoom (Keegan, Dec 18, 2026): the front sit at 3x the map size (60 x 117), drawn 1:1 at 3x zoom in place of the zoom picture shown 1.5x. Same parts and recolor rules as the other sizes. Anchor is 3x the map anchor. Faces and skin are the standing zoom figure's, pieced on and checked per studio-bible/art-style.md, Checks before art is shown." },
     "sizes": [
       "map",
       "photo",
