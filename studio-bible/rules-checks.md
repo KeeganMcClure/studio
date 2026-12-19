@@ -13,6 +13,7 @@ A rules check is how the Designer confirms a build matches the bibles before it 
 - **The spec:** everything the spec asked for is built, and nothing it ruled out was added.
 - **The game's bible:** the feature follows `bible.md`, section by section.
 - **House rules:** the feature follows `studio-bible/`: controls and screen, art style, UI, saves.
+- **Animation:** every line of the spec's Animation section plays, nothing stands frozen, and no drawn frame is left unwired off the Unused frames list (`art-style.md`, Animation).
 - **Saves:** no old save breaks. A change to what a save holds came with a new upgrade step and test saves.
 - **Shared engine:** anything another game could use went into `engine/`, not into this game. A PC game keeps its own code (`pc-games.md`, Code).
 - **Across games:** if the feature touched `engine/` or `studio-bible/`, it doesn't break or contradict another game. The spoiler wall holds: no game's story files were opened for another game.
