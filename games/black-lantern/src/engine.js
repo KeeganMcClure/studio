@@ -62,7 +62,7 @@ function say(name,text,o={}){
   if(o.auto&&Bt&&fastOn())o.auto=Math.round(o.auto*.5);
   dlg={res,text,done:false,keep:o.keep,auto:o.auto};
   box={name:name||'',text,typed:0,more:false,as:!name&&o.as||''};
- if(o.garble){box.real=text;box.text=StudioShift.garble(text,text.length)}  // a garbled line types wrong and settles before it finishes (spec 026)
+ if(o.garble){box.real=text;box.text=o.from!=null?fmt(o.from):StudioShift.garble(text,text.length)}  // o.from: what shows before it settles (a role's name at home, Season 2)  // a garbled line types wrong and settles before it finishes (spec 026)
   if(o.instant||o.keep&&o.instant!==false&&Bt){finishType();return}
   typeNext(dlg);
  });
@@ -164,7 +164,7 @@ async function onStep(){const M=G.M,k=G.x+','+G.y;if(M.warps&&M.warps[k]){held=[
 async function interact(){
  const [tx,ty]=StudioMove.ahead(G),M=G.M,k=tx+','+ty;
  const n=M.npcs.find(n=>(!n.on||n.on())&&n.x===tx&&n.y===ty);
- if(n){n.dir={up:'down',down:'up',left:'right',right:'left'}[G.dir];held=[];await n.talk(n);G.fs.talked[n.id]=G.clues.length;return}
+ if(n){n.dir={up:'down',down:'up',left:'right',right:'left'}[G.dir];held=[];await n.talk(n);if(n.lies&&typeof readRoom==='function')await readRoom(n);G.fs.talked[n.id]=G.clues.length;return}
  const r=roamAt(tx,ty);if(r){held=[];await roamMenu(r);return}  // a roamer: fight, sneak or the rest (field.js)
  // a hotspot is a script (a function) or data that opens the lead's options (field.js, spec 006 A2)
  const h0=hotAt(M,k);if(h0){held=[];const h=h0;if(typeof h==='function')await h();else await hotspot(h,k);return}

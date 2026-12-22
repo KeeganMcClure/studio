@@ -136,7 +136,8 @@ Finished items move to `todo-archive.md` next to this file (since Nov 23, 2026),
   Done Dec 3: the quad, the Whitlow Theater, Hale Hall with its four changeable rooms, Main Street and the day-trip places, by day and at night; townsfolk with faces; Big Hat's booth; the keepsake program; walkable with stand-in lines. The finale area waits for part B.
 - [x] Ghost Light part B (spec 033): the secret case file first, then its story, the changing rooms, fights, boss, marks and endings
   Done Dec 3: Ghost Light plays start to finish, with its secret case file, the dorm rooms changing for real, opening night in the theater, two story fights, a tuned boss in its own finale area, its marks and all three endings.
-- [ ] Season 2 personal arcs and home scene touches (Keegan, Dec 4, 2026, from the Season 2 bug sweep; Systems → Personal arcs, Home scenes): build Season 2's nine arcs and its home scene touches from `story/` into the game, so Season 2 plays its own arc beats. They were written in Season 2 readiness 5 but never built, so Season 2 plays no arc beats yet
+- [x] Season 2 personal arcs and home scene touches (Keegan, Dec 4, 2026, from the Season 2 bug sweep; Systems → Personal arcs, Home scenes): build Season 2's nine arcs and its home scene touches from `story/` into the game, so Season 2 plays its own arc beats. They were written in Season 2 readiness 5 but never built, so Season 2 plays no arc beats yet
+  Done Dec 22: Season 2 plays its own nine arcs, one per motivation, and its home scene touches. One arc's perk waits on a mailbox answer (it needs cases to mark people).
 
 ## Bugs
 

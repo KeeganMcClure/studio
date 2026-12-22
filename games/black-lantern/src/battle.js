@@ -33,7 +33,7 @@ async function battle(types,o={}){
  Bt={en,boss:!!o.boss,story:!!o.story||!!o.boss,roamer:!!o.roamer||(!o.story&&!o.boss),t:0,round:0,queue:[],ui:null,msg:null,res:null,floaties:[],hits:[],bg,
   smoke:0,used:{},loud:0,active:null,phase:1,first:true,sprite:c&&c.sprite,
   place:(G.M&&G.M.bg)||G.map,light:(G.M&&G.M.light)||'day',bd:null,sourF:{}};  // where the fight started, for the case's backdrop
- party.forEach(m=>{Object.assign(m,{defend:false,slip:false,drawFire:false,vanish:false,vanishHit:false,tripwire:false,grap:null,braceB:false,koT:0,koLong:false,wasDowned:false,dead:false,skip:0,lastShot:-9,hatchet:false,shk:0,panUsed:false});
+ party.forEach(m=>{Object.assign(m,{defend:false,slip:false,drawFire:false,vanish:false,vanishHit:false,tripwire:false,grap:null,braceB:false,koT:0,koLong:false,wasDowned:false,dead:false,skip:0,settle:0,lastShot:-9,hatchet:false,shk:0,panUsed:false});
   m.stun=hasSt(m,'stun')?1:0;if(m.ko){m.wasDowned=true}});
  G.fs.fight=(G.fs.fight|0)+1;
  layoutFoes();
@@ -43,7 +43,7 @@ async function battle(types,o={}){
  for(const t of [...new Set(types)]){const E=EN[t]||{};if(E.horror)await horror(Object.assign({id:'sight:'+t,sight:true,ident:'en:'+t,label:`Seeing ${/^The /.test(E.name)?E.name:'the '+E.name}`},E.horror))}
  if(teamDown())return endBattle('lose');
  // Seen it before (an arc perk, spec 008): the first fight against each kind of enemy shows its weakness, as Identify
- const cur=party.find(m=>!m.gone&&m.a.arc&&m.a.arc.perk==='curious');
+ const cur=party.find(m=>!m.gone&&perkHas(m.a,'curious'));
  if(cur){cur.a.seenT=cur.a.seenT||[];for(const e of en){if(cur.a.seenT.includes(e.t))continue;cur.a.seenT.push(e.t);G.fs.ident=G.fs.ident||[];if(!G.fs.ident.includes('en:'+e.t))G.fs.ident.push('en:'+e.t);
   await bsay(fillT(BLS.HOMEW.perkUsed,{p:BLS.HOMEW.perks.curious[0],n:cur.name})+' '+(e.weakLine||''),1400)}}
  if(o.onStart)await o.onStart();
@@ -142,6 +142,9 @@ async function agentTurn(m){
  if(m.skip){m.skip=0;await bsay(fillT(BL_.stunned,{n:m.name}),900);return}
  if(m.grap){if(m.grap.dead||m.grap.gone)m.grap=null;else{await bsay(fillT(BL_.hold,{n:m.name,e:m.grap.name}),900);return}}
  if(m.out)return snapTurn(m);
+ return agentAct(m)}
+// the command row: Fight, Skills, Items, Guard, until one is done (Chain of command hands an ally just this part)
+async function agentAct(m){
  for(;;){
   const c=await uiCmd(m);
   let r;
@@ -162,7 +165,7 @@ const isGun=W=>W&&W.sk!=='Melee'&&!W.thrown&&W.key!=='fists'&&W.sk!=='Athletics'
 // enemy that's hard to hit (Tracking's boss while she dances)
 function attackChance(m,e,W,mod=0,floor=false){
  let p=skillVal(m.a,W.sk)+(W.hit||0)+rollMod(m,W.sk)+mod;
- if(e&&isFoe(e)){if(chip(e,'exposed'))p+=20;if(e.grapBy&&e.grapBy!==m)p+=20;if(e.downedAlly&&m.a.arc&&m.a.arc.perk==='revenge')p+=20;if(e.evade)p-=e.evade}  // Cold head (spec 008)
+ if(e&&isFoe(e)){if(chip(e,'exposed'))p+=20;if(e.grapBy&&e.grapBy!==m)p+=20;if(e.downedAlly&&perkHas(m.a,'revenge'))p+=20;if(e.evade)p-=e.evade}  // Cold head (spec 008)
  if(floor&&!W.thrown)p=Math.max(30,p);return clamp(p,1,99)}
 const fightChance=(m,e)=>attackChance(m,e,m.w,0,true);
 async function doFight(m){
@@ -183,7 +186,8 @@ async function attack(m,t,o={}){
  let dmg=0;
  if(W.key!=='taser'){dmg=Math.max(1,roll(W.dmg[0],W.dmg[1],W.bonus||0));
   if(r.crit)dmg*=2;if(o.double)dmg*=2;if(o.half)dmg=Math.floor(dmg/2);
-  if(W.key==='flaregun'&&isFoe(t)&&t.weak==='fire')dmg*=2}
+  if(W.key==='flaregun'&&isFoe(t)&&t.weak==='fire')dmg*=2;
+  if(m.settle&&isFoe(t)){m.settle=0;const b=roll(1,4);dmg+=b;await bsay(fillT(BLS.HOMEW.perkUsed,{p:BLS.HOMEW.perks.settle[0],n:m.name})+` +${b}.`,800)}}  // Settle up (a Season 2 arc perk)
  await bsay(fillT(r.crit?BL_.crit:BL_.hit,{n:m.name,v:W.verb,e:t.name,h:dmg}),1000);
  if(isFoe(t))await hurtFoe(t,dmg,m);else await hurtAgent(t,dmg,m);
  // weapon extras: machete, nail gun and broken bottle bleed; revolver crits bleed; hockey stick crits Stun;
@@ -209,11 +213,12 @@ async function hurtFoe(e,d,src){
 // damage to an agent: Defend halves (round down), body armor takes 1 off, the frying pan blocks the first hit while Defending
 async function hurtAgent(m,d,src,o={}){
  // Not on my watch (an arc perk, spec 008): once per fight, an ally takes the hit that would Down this agent, at half damage
- if(!o.tick&&!o.cover&&d>0&&!m.ko&&m.hp-d<=0){const p=party.find(x=>x!==m&&!x.ko&&!x.gone&&!x.out&&x.a.arc&&x.a.arc.perk==='protect');
+ if(!o.tick&&!o.cover&&d>0&&!m.ko&&m.hp-d<=0){const p=party.find(x=>x!==m&&!x.ko&&!x.gone&&!x.out&&perkHas(x.a,'protect'));
   if(p&&Bt&&!Bt.used['watch'+p.a.id]){Bt.used['watch'+p.a.id]=1;await bsay(fillT(BLS.HOMEW.perkUsed,{p:BLS.HOMEW.perks.protect[0],n:p.name}),900);return hurtAgent(p,Math.floor(d/2),src,{cover:true})}}
  if(!o.tick){if(m.defend&&m.w.key==='pan'&&!m.panUsed){m.panUsed=true;d=0}
   if(m.defend)d=Math.floor(d/2);if(wearing(m,'armor')&&d>0)d=Math.max(0,d-1)}
- if(d>0)m.hurt=G.fs.fight|0;m.hp=Math.max(0,m.hp-d);m.shk=10;if(d>0||!o.tick)floatOn(m,fillT(BL_.dmgFloat,{h:d}),PC.pump);
+ if(d>0)m.hurt=G.fs.fight|0;m.hp=Math.max(0,m.hp-d);
+ if(d>0&&Bt&&!m.ko&&perkHas(m.a,'settle')&&!Bt.used['settle'+m.a.id]){Bt.used['settle'+m.a.id]=1;m.settle=1}  // Settle up: once per fight, a hit taken arms the next hit dealtm.shk=10;if(d>0||!o.tick)floatOn(m,fillT(BL_.dmgFloat,{h:d}),PC.pump);
  if(m.hp<=0&&!m.ko){m.ko=true;m.koT=0;m.wasDowned=true;if(src&&isFoe(src))src.downedAlly=true;if(m.grap){m.grap.grapBy=null;m.grap=null}
   await bsay(fillT(BL_.downed,{n:m.name}),1000);
   // whoever Downs a snapped teammate makes a Severe violence roll (Losing an agent)
@@ -312,11 +317,19 @@ async function guardList(m){
  add('brace',m.wp<=0||flaring(m,'depression')?BTW.why.brace:'',async()=>{const w=Math.min(m.wp,roll(1,4)*(hasSt(m,'tired')?2:1));m.wp-=w;m.braceB=true;await bsay(fillT(BL_.brace,{n:m.name,w}),900)});
  add('retch',hasSt(m,'sick')&&!m.retched?'':BTW.why.retch,async()=>{m.retched=true;const o=SR.pct(m.a.stats.CON*5+rollMod(m,''));bres('CON',o);if(o.ok){clearStatus(m,'sick');await bsay(fillT(MMW.retched,{n:m.name}),900)}else await bsay(fillT(MMW.retchFail,{n:m.name}),900)});
  add('flee',Bt.roamer?'':BTW.why.flee,async()=>flee(m));
+  // Chain of command (a Season 2 arc perk): once per fight, this turn goes to an ally, who acts right away
+ if(perkHas(m.a,'chain')){const al=upAgents().filter(x=>x!==m&&!x.out&&!(x.stun>0));add('chain',Bt.used['chain'+m.a.id]?BTW.why.once:al.length?'':BTW.why.chainNone,async()=>{
+  const rows=al.map(x=>({label:x.name,right:`${x.hp}/${x.mhp}`,desc:fillT(BTW.chainTo,{n:x.name})}));const i=await uiList(m,'chain',rows);if(i<0)return false;
+  Bt.used['chain'+m.a.id]=1;const x=al[i];await bsay(fillT(BLS.HOMEW.perkUsed,{p:BLS.HOMEW.perks.chain[0],n:m.name})+' '+fillT(BTW.chainGo,{n:x.name}),900);
+  Bt.active=x;const r=await agentAct(x);Bt.active=m;return r==='flee'?'flee':true})}
  const i=await uiList(m,'guard',rows);if(i<0)return false;return acts[i]()}
 // Flee: roamer fights only; the party's lowest Athletics is rolled (Outrun: an agent at 75%+ rolls for everyone;
 // Second wind: once per case, a failed flee succeeds anyway; a smoke grenade makes it succeed)
 async function flee(m){
  if(Bt.smoke){await bsay(BL_.smokeFlee,1000);return'flee'}
+ // Walk you home (a Season 2 arc perk): once per case, while its agent is standing, the party walks out with no roll
+ const wk=party.find(x=>!x.ko&&!x.dead&&!x.gone&&!x.out&&perkHas(x.a,'walk')&&!G.fs.perk['arcwalk'+x.a.id]);
+ if(wk&&perkOn(wk,'walk')){await bsay(fillT(BLS.HOMEW.perkUsed,{p:BLS.HOMEW.perks.walk[0],n:wk.name}),1000);return'flee'}
  const up=party.filter(x=>!x.ko&&!x.dead&&!x.gone&&!x.out),fast=up.filter(x=>skillVal(x.a,'Athletics')>=75).sort((a,b)=>chanceOf(b,'Athletics')-chanceOf(a,'Athletics'));
  const who=fast[0]||up.slice().sort((a,b)=>chanceOf(a,'Athletics')-chanceOf(b,'Athletics'))[0]||m;
  const o=SR.pct(chanceOf(who,'Athletics'));bres('ATHLETICS',o);

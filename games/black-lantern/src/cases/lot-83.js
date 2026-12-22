@@ -402,7 +402,7 @@ const HORRORS={
  patch:{id:'patch',tier:'unsettling',kind:'unnatural',label:TEXT.patchH},
  crawler:{id:'crawler',tier:'unsettling',kind:'unnatural',subj:'grubs',label:TEXT.crawlerH},
  nest:{id:'nest',tier:'shattering',kind:'unnatural',all:true,label:TEXT.nestH},
- read:{id:'read',spec:['1d3','1d3'],kind:'unnatural',label:TEXT.readH}
+ read:{id:'read',spec:['1d3','1d3'],kind:'unnatural',label:TEXT.readH,text:1}
 };
 // this case's own items (case-only: the pin icon; Big Hat sorts them at the debrief). Ledger 83 is the key evidence.
 const CASE_ITEMS={

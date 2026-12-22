@@ -522,7 +522,7 @@ const EN={
 const HORRORS={
  pie:{id:'pie',tier:'unsettling',kind:'unnatural',label:TEXT.pieH},
  lights:{id:'lights',tier:'unsettling',kind:'helplessness',label:'Every call light at 4:09'},
- book:{id:'book',tier:'disturbing',kind:'unnatural',label:TEXT.bookH},
+ book:{id:'book',tier:'disturbing',kind:'unnatural',label:TEXT.bookH,text:1},
  visitor:{id:'visitorHigh',tier:'unsettling',kind:'unnatural',subj:'water',label:TEXT.visitorH},
  yard:{id:'yard',tier:'shattering',kind:'unnatural',all:true,subj:'water',label:TEXT.yardH},
  calls:{id:'calls',tier:'severe',kind:'helplessness',all:true,label:TEXT.callsH},

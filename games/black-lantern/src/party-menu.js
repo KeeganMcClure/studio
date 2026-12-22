@@ -128,8 +128,8 @@ function drawDossier(){
 function dossierInfo(m,a,lead,y){
  // short screens (bug sweep, Dec 2, 2026): the whole backstory must show down to 320 x 440. When it won't fit, the stats
  // go on one line and the bars sit closer (tight 1), then the face shrinks to half size (tight 2)
- const pk=a.arc&&a.arc.perk&&BLS.HOMEW.perks[a.arc.perk];
- const full=a.backstory?pWrap(BLS.pron(a.backstory,{a}),228,15,99).length:1,need=t=>y+(t>1?40:71)+(pk?13:0)+full*12+4+(t?64:84)+(t>1?68:78);
+ const pk=perksOf(a).map(k=>BLS.HOMEW.perks[k]).filter(Boolean);const pks=pk.map(p=>p[0]).join(' · ');
+ const full=a.backstory?pWrap(BLS.pron(a.backstory,{a}),228,15,99).length:1,need=t=>y+(t>1?40:71)+(pk.length?13:0)+full*12+4+(t?64:84)+(t>1?68:78);
  const tight=need(0)<=VH-4?0:need(1)<=VH-4?1:2;
  const main=(a.motives||[])[a.main]||(a.motives||[])[0]||'—';
  if(tight<2){
@@ -147,8 +147,8 @@ function dossierInfo(m,a,lead,y){
  const mw=pW(PW.main,14)+4;pT(PW.main,x,y+26,PC.lav,14);pT(pFit(main,right-x-mw,15),x+mw,y+25,PC.cream,15);
  y+=40;
  }
- // an arc's signature perk, one line (spec 008, A2)
- if(pk){pT(pFit(fillT(BLS.HOMEW.perk,{p:pk[0]}),228,15),8,y,PC.gold,15);y+=13}
+ // an arc's signature perk, one line (spec 008, A2); an agent with perks from more than one arc lists them on it
+ if(pk.length){pT(pFit(fillT(BLS.HOMEW.perk,{p:pks}),228,15),8,y,PC.gold,15);y+=13}
  // the backstory gets every line the screen has left after the boxes below (148 px); it takes the key hints'
  // room first and is cut short only on screens too small for the whole thing (bug fix: it was cut at 2 lines)
  const fitLines=Math.max(1,Math.floor((VH-4-y-(tight>1?132:tight?142:162)-4)/12));

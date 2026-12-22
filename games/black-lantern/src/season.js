@@ -70,6 +70,7 @@ function endLines(s,d){const E=d&&d.text&&d.text.end,f=agencyDefs(s).find(a=>a.f
  if(typeof E==='function')return[].concat(E(e)||[]);if(Array.isArray(E)||!E)return[].concat(E||[]);return[].concat(E[e]||E.costly||E.clean||[])}
 // A on the season end screen: the next season begins. Overstepping goes back to Clean; open regular cases carry over,
 // first in the queue; everyone's survived-case count starts over, except where an arc is still running (spec 008, A2).
+// A finished arc moves to the agent's arcsDone, so its perk stays (Season 2 personal arcs, Dec 22, 2026).
 function nextSeason(){
  const s=loadSeason(),mem=memorial().filter(x=>x.season===s.season).length,steps=BLS.OVERSTEP.open;
  const agencyShut=(s.agency||[]).filter(a=>s.cases[a.id]&&s.cases[a.id].state==='closed').length;
@@ -79,7 +80,7 @@ function nextSeason(){
  const carried=regularIds(s).filter(id=>s.cases[id]&&s.cases[id].state!=='closed');
  const n=freshSeason(s.season+1);n.past=past;n.carried=carried;carried.forEach(id=>{n.cases[id]=Object.assign({},s.cases[id])});
  store.set(seasonKey(),n);
- const R=B.S.roster||[];R.forEach(a=>{const run=a.arc&&a.arc.beat>0&&a.arc.beat<3&&!a.arc.over;if(!run){a.sc=0;if(a.arc&&a.arc.beat>=3)a.arc=null;else if(a.arc)a.arc.base=0}});
+ const R=B.S.roster||[];R.forEach(a=>{const run=a.arc&&a.arc.beat>0&&a.arc.beat<3&&!a.arc.over;if(!run){a.sc=0;if(a.arc&&a.arc.beat>=3)arcArchive(a);else if(a.arc)a.arc=null}});  // an arc not begun yet starts over as the new season's
  store.set(B.key('roster'),R);
  const s2=loadSeason();fillSlots(s2);store.set(seasonKey(),s2);
 }

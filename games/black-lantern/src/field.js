@@ -105,7 +105,7 @@ const resultLine=(word,o)=>SR.line(word,o,SKW.result);
 // ================= STATUSES (A3) =================
 async function addStatus(m,k,o={}){
  if(!m||m.gone||hasSt(m,k))return false;
- if(k==='shaken'&&o.from&&(o.from.tags||[]).includes('human')&&m.a.arc&&m.a.arc.perk==='revenge')return false;  // Cold head (spec 008)
+ if(k==='shaken'&&o.from&&(o.from.tags||[]).includes('human')&&perkHas(m.a,'revenge'))return false;  // Cold head (spec 008)
  if((k==='poison'||k==='sick')&&o.air&&wearing(m,'gasmask'))return false;
  if((k==='poison'||k==='sick')&&!o.noShrug){const r=SR.pct(m.a.stats.CON*5+rollMod(m,''));
   if(r.ok){await say('',`${m.name} shrugs it off. (${resultLine('CON',r)})`,{auto:1300});return false}}
@@ -132,6 +132,9 @@ function sceneEnd(){for(const m of live()){clearStatus(m,'shaken');m.flared={};m
 async function rest(frac=1){
  for(const m of live()){m.hp=Math.min(m.mhp,m.hp+Math.ceil(m.mhp*frac));
   if(!hasSt(m,'tired'))m.wp=Math.min(m.mwp,m.wp+Math.ceil(m.mwp*frac));['bleed','sick','tired'].forEach(k=>clearStatus(m,k))}
+ // Sanctuary (a Season 2 arc perk): once per case, a rest at a safe spot also restores 1d4 SAN to its agent
+ for(const m of live())if(m.san>0&&m.san<m.msan&&perkHas(m.a,'sanct')&&perkOn(m,'sanct')){const g=roll(1,4),b=m.san;m.san=Math.min(m.msan,m.san+g);applySan();
+  await say('',fillT(BLS.HOMEW.perkUsed,{p:BLS.HOMEW.perks.sanct[0],n:m.name})+` SAN ${b} → ${m.san}.`,{auto:1200})}
  await trigger('rest');
 }
 // Status info (Quality of life): one line on what an icon does and when it ends
@@ -185,6 +188,7 @@ async function horror(h,o={}){
   let loss,note='',half=false;
   const adapted=kk&&m.adapt&&m.adapt[kk.toUpperCase()];
   if(h.gore&&skillVal(m.a,'Forensics')>=90){parts.push(fillT(SW.hardened,{n:m.name}));continue}
+  if(h.text&&perkHas(m.a,'footnote')&&perkOn(m,'footnote')){parts.push(fillT(BLS.HOMEW.perkUsed,{p:BLS.HOMEW.perks.footnote[0],n:m.name}));continue}  // Footnotes (a Season 2 arc perk): unnatural writing, once per case (a case marks the read text:1)
   if(h.sight&&!G.fs.charm){const c=holderOf('charm');if(c&&c.m===m){spend(m,c.it);G.fs.charm=1;parts.push(fillT(SW.charm,{n:m.name}));continue}}
   let r=SR.pct(m.san-(m.high==='shrooms'?20:0));
   if(!r.ok&&!adapted&&perkOn(m,'redeem')){note=' '+fillT(BLS.HOMEW.perkUsed,{p:BLS.HOMEW.perks.redeem[0],n:m.name});r=SR.pct(m.san-(m.high==='shrooms'?20:0))}
@@ -202,8 +206,12 @@ async function horror(h,o={}){
     if(s.crit){loss=0;half=false;note=' '+fillT(SW.steadyAll,{h:hp.name,n:m.name})}else if(s.ok&&!half){half=true;note=' '+fillT(SW.steady,{h:hp.name,n:m.name})}else if(!s.ok)tried(hp,'Empathy')}}
   if(half)loss=Math.floor(loss/2);
   if(hasSt(m,'drunk'))loss-=1;
-  if(h.sight&&m.a.arc&&m.a.arc.perk==='faith')loss-=1;  // Steady faith (spec 008)
+  if(h.sight&&perkHas(m.a,'faith'))loss-=1;  // Steady faith (spec 008)
   loss=Math.max(0,loss);
+  // Make it right (a Season 2 arc perk): once per case, when an ally fails, this agent may take the loss instead
+  if(!pass&&loss>0){const t=live().find(x=>x!==m&&x.san>loss&&perkHas(x.a,'makeright')&&!G.fs.perk['arcmakeright'+x.a.id]);
+   if(t&&await ask(t.name.toUpperCase(),fillT(SW.takeIt,{t:t.name,n:m.name,k:loss}),[SW.takeYes,SW.takeNo])===0&&perkOn(t,'makeright')){
+    t.san-=loss;parts.push(`${t.name} −${loss} (${BLS.HOMEW.perks.makeright[0]})`);broke.push([t,'loss']);loss=0;note=''}}
   m.san=Math.max(0,m.san-loss);
   parts.push(`${m.name} −${loss}${note?' ('+note.trim()+')':''}`);
   if(loss>0&&kk&&!adapted){m.adapt=m.adapt||{v:0,h:0};m.adapt[kk]=(m.adapt[kk]||0)+1;if(m.adapt[kk]>=3){m.adapt[kk.toUpperCase()]=true;broke.push([m,'adapt'])}}
@@ -225,7 +233,18 @@ function bondsLose(m,n){const a=m.a;a.bondDmg=a.bondDmg||[];(a.bonds||[]).forEac
 function bondFold(a){(a.bonds||[]).forEach((b,j)=>{b.score=bondNow(a,j)});a.bondDmg=[]}
 // arc perks (spec 008): perkOn spends a once-per-case perk and says so; badge is Duty's (awaited: a line said on the side
 // would be cut off by the next one and never finish, which held G.busy and froze the walk)
-function perkOn(m,id){if(!(m&&m.a&&m.a.arc&&m.a.arc.perk===id))return false;const k='arc'+id+m.a.id;if(G.fs.perk[k])return false;G.fs.perk[k]=1;return true}
+// An agent keeps every perk they earned: the running arc's, and each finished arc's from an earlier season or before a
+// Main swap (a.arcsDone, {m, season, end, perk}; Season 2 personal arcs, Dec 22, 2026: an agent keeps a Season 1 perk
+// and can earn a second). No save step: an agent without the list has no older perks.
+const perkHas=(a,id)=>!!(a&&(a.arc&&a.arc.perk===id||(a.arcsDone||[]).some(x=>x&&x.perk===id)));
+const perksOf=a=>[...new Set([a&&a.arc&&a.arc.perk].concat(((a&&a.arcsDone)||[]).map(x=>x&&x.perk)).filter(Boolean))];
+// a finished or ended arc leaves the agent's arc slot: its record stays (with any perk) and the slot is free
+function arcArchive(a){if(!a||!a.arc)return;const r=a.arc;a.arcsDone=(a.arcsDone||[]).concat([{m:r.m,season:r.season|0||1,end:r.end||'',perk:r.perk||''}]);a.arc=null}
+function perkOn(m,id){if(!(m&&perkHas(m.a,id)))return false;const k='arc'+id+m.a.id;if(G.fs.perk[k])return false;G.fs.perk[k]=1;return true}
+// Read the room (a Season 2 arc perk): someone a case marks lies:true (or a function that says so now) is lying or
+// hiding something; the first one each case, after they talk, the perk's agent says so in one line of narration
+async function readRoom(n){if(!(typeof n.lies==='function'?n.lies():n.lies))return;const m=live().find(x=>perkHas(x.a,'readroom'));if(!m||!perkOn(m,'readroom'))return;
+ await say('',fillT(BLS.HOMEW.readRoom,{n:m.name,'n@':m.a}))}
 async function badge(m){if(!perkOn(m,'duty'))return false;await say('',fillT(BLS.HOMEW.perkUsed,{p:BLS.HOMEW.perks.duty[0],n:m.name}),{auto:1000});return true}
 const bondNow=(a,j)=>{const b=a.bonds[j],cha=a.stats.CHA||10;return Math.max(0,(b.score??cha)-((a.bondDmg||[])[j]||0))};
 // Breaking Point: SAN minus POW, reset after each one (Sanity; SAN loss table)
@@ -241,7 +260,8 @@ async function breakingPoint(m,kind,subj){
    const wasMain=i===(a.main|0),gone=mots.splice(i,1)[0];if(i<(a.main|0))a.main--;if(a.main>=mots.length)a.main=0;await say('',fillT(SW.motLine,{n:m.name,m:gone}));
    if(wasMain&&typeof arcShield==='function')await arcShield(m,gone);break}
   if(r===2){const i=await choose(bonds.map(([b,j,s])=>({label:`${b.name} · ${s}`,dis:s<=1})),{cancel:true,title:SW.lean.toUpperCase(),desc:bonds.map(x=>x[2]<=1?SW.bondLow:'')});if(i<0)continue;
-   const j=bonds[i][1],loss=Math.min(roll(1,6),bondNow(a,j)-1);a.bondDmg=a.bondDmg||[];a.bondDmg[j]=(a.bondDmg[j]||0)+loss;await say('',fillT(SW.bondLine,{n:m.name,b:a.bonds[j].name}));break}
+   const j=bonds[i][1],plus=perkOn(m,'plusone'),loss=Math.min(plus?1:roll(1,6),bondNow(a,j)-1);  // Plus-one (a Season 2 arc perk): once per case, the Bond loses 1
+   if(plus)await say('',fillT(BLS.HOMEW.perkUsed,{p:BLS.HOMEW.perks.plusone[0],n:m.name}),{auto:1000});a.bondDmg=a.bondDmg||[];a.bondDmg[j]=(a.bondDmg[j]||0)+loss;await say('',fillT(SW.bondLine,{n:m.name,b:a.bonds[j].name}));break}
   if(r===0||r<0){await giveDisorder(m,kind,subj);break}
  }
  m.bp=m.san-m.a.stats.POW;if(m.bp<=0){m.bp=0;m.noBP=true;await say('',fillT(SW.noBP,{n:m.name}))}
@@ -327,6 +347,8 @@ async function runOpt(o,r,key){
  if(o.use){const L=r.m||lead(),S=r.S,v=skillVal(L.a,S.skill);let x=SR.pct(r.p),perk='';
   if(!x.ok&&S.skill==='Persuade'&&v>=90&&!G.fs.perk.retry){G.fs.perk.retry=1;await say('',SKW.retry,{auto:900});x=SR.pct(r.p)}
   if(!x.ok&&o.official&&await badge(L))x=Object.assign({},x,{ok:true,fumble:false});  // Badge (an arc perk, spec 008)
+  // Petty cash (a Season 2 arc perk): once per case, a failed Persuade or Bureaucracy roll at a hotspot succeeds: they pay
+  if(!x.ok&&(S.skill==='Persuade'||S.skill==='Bureaucracy')&&perkOn(L,'petty')){await say('',fillT(BLS.HOMEW.perkUsed,{p:BLS.HOMEW.perks.petty[0],n:L.name}),{auto:1000});x=Object.assign({},x,{ok:true,fumble:false})}
   if(!x.ok&&v>=90&&BLS.AUTOPERK[S.skill]&&!G.fs.perk[S.skill]){G.fs.perk[S.skill]=1;perk=fillT(SKW.perk,{p:BLS.AUTOPERK[S.skill]});x=Object.assign({},x,{ok:true,fumble:false})}
   await say('',(L!==lead()?L.name+': ':'')+resultLine(`${(o.label||S.label).toUpperCase()} · ${S.skill.toUpperCase()}`,x)+(perk?' '+perk:''),{auto:1300});
   if(r.loud)noise();if(!x.ok)tried(L,S.skill);
@@ -480,6 +502,9 @@ function fieldStart(){
  if(owe){const R=B.S.roster||[],ids=new Set(party.map(m=>m.a.id));let ch=0;R.forEach(a=>{if(ids.has(a.id)&&a.osNext){delete a.osNext;ch=1}});if(ch)store.set(B.key('roster'),R)}
  if(owe){const s=loadSeason(),st=stepsOf();s.overstep=Math.min(st.length-1,(s.overstep|0)+owe);reqMark(s,st);store.set(seasonKey(),s);G.fs.climbed=1}G.fs.pack=p&&Array.isArray(p.pack)?p.pack.filter(it=>it&&it.k):[];
  party.forEach(fillMember);party.forEach(m=>kitUp(m,true));
+ // an arc choice at home can send an agent into the next case Exhausted (Season 2 personal arcs): once, roster copy too
+ const tired=party.filter(m=>m.a.tiredNext);tired.forEach(m=>{delete m.a.tiredNext;m.st=m.st||[];if(!m.st.includes('tired'))m.st.push('tired')});
+ if(tired.length){const R=B.S.roster||[],ids=new Set(tired.map(m=>m.a.id));R.forEach(a=>{if(ids.has(a.id))delete a.tiredNext});store.set(B.key('roster'),R)}
 }
 function fieldRestore(o){G.fs=Object.assign(freshFs(),o.fs||{});if(!o.fs&&o.items)G.fs.pack=oldPack(o.items);G.fs.start=0;party.forEach(fillMember);party.forEach(m=>kitUp(m,false))}
 // the old shared pack's items, as backpack items (save step 5)
@@ -571,7 +596,7 @@ async function skillsMenu(){
   const hurt=live().filter(m=>m.hurt>m.aided&&m.hp<m.mhp);
   add(MMW.patch,'First Aid',40,hurt.length,MMW.patchWhy,patchUp);
   add(MMW.triage,'First Aid',75,hurt.length,MMW.triageWhy,triage);
-  const ph=(id,fn)=>{const m=live().find(x=>x.a.arc&&x.a.arc.perk===id);if(!m)return;const used=!!G.fs.perk['arc'+id+m.a.id];
+  const ph=(id,fn)=>{const m=live().find(x=>perkHas(x.a,id));if(!m)return;const used=!!G.fs.perk['arc'+id+m.a.id];
    rows.push({label:`${BLS.HOMEW.perks[id][0]} · ${m.name}`,dis:used});desc.push(used?MMW.campUsed.replace('Already camped','Already used'):BLS.HOMEW.perks[id][1]);acts.push(()=>fn(m))};
   ph('family',async m=>{if(!perkOn(m,'family'))return;const bs=(m.a.bonds||[]).map((b,j)=>[b,j]).filter(([b,j])=>bondNow(m.a,j)>0);const x=bs.length?pick(bs):null;
    clearStatus(m,'shaken');const g=roll(1,4);m.wp=Math.min(m.mwp,m.wp+g);if(x)x[0].score=(x[0].score??(m.a.stats.CHA||10))+1;await say('',fillT(BLS.HOMEW.callHome,{n:m.name,b:x?x[0].name:'nobody'})+` +${g} WP.`)});
