@@ -208,6 +208,10 @@ async function horror(h,o={}){
   if(hasSt(m,'drunk'))loss-=1;
   if(h.sight&&perkHas(m.a,'faith'))loss-=1;  // Steady faith (spec 008)
   loss=Math.max(0,loss);
+  // Make it right (a Season 2 arc perk): once per case, when an ally fails, this agent may take the loss instead
+  if(!pass&&loss>0){const t=live().find(x=>x!==m&&x.san>loss&&perkHas(x.a,'makeright')&&!G.fs.perk['arcmakeright'+x.a.id]);
+   if(t&&await ask(t.name.toUpperCase(),fillT(SW.takeIt,{t:t.name,n:m.name,k:loss}),[SW.takeYes,SW.takeNo])===0&&perkOn(t,'makeright')){
+    t.san-=loss;parts.push(`${t.name} −${loss} (${BLS.HOMEW.perks.makeright[0]})`);broke.push([t,'loss']);loss=0;note=''}}
   m.san=Math.max(0,m.san-loss);
   parts.push(`${m.name} −${loss}${note?' ('+note.trim()+')':''}`);
   if(loss>0&&kk&&!adapted){m.adapt=m.adapt||{v:0,h:0};m.adapt[kk]=(m.adapt[kk]||0)+1;if(m.adapt[kk]>=3){m.adapt[kk.toUpperCase()]=true;broke.push([m,'adapt'])}}

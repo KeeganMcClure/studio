@@ -290,7 +290,7 @@ const DISORDERS={
 };
 // Breaking Point (Sanity; Motivations; Leaning on a Bond): the three choices and their straight lines
 const SANW={
- roll:'SAN',brace:'Brace',noBrace:'Don\'t brace',braceAsk:'{n} can see it coming. Brace? (1d4 WP{x})',braced:'{n} braces. −{w} WP.',
+ roll:'SAN',brace:'Brace',noBrace:'Don\'t brace',takeIt:'{n} fails. {t} can take it instead: −{k} SAN. Take it?',takeYes:'Take it',takeNo:'Let it land',braceAsk:'{n} can see it coming. Brace? (1d4 WP{x})',braced:'{n} braces. −{w} WP.',
  steady:'steadied by {h}',steadyAll:'{h} talked {n.them} down',keep:'Everyone keeps it together.',keepOne:'{n} keeps it together.',
  bp:'{n} hits a Breaking Point.',bpAsk:'What gives?',takeDis:'Take a disorder',giveMot:'Give up a motivation',lean:'Lean on a Bond',
  sure:'Can\'t be undone. Sure?',yes:'Yes, give it up',no:'No, go back',bondLow:'Already at 1.',
@@ -517,7 +517,8 @@ const HOMEW={
   settle:['Settle up','Once per fight, after this agent takes damage, their next attack deals +1d4.'],
   chain:['Chain of command','Once per fight, from Guard: give this turn to an ally, who acts right away.'],
   footnote:['Footnotes','The first time each case this agent reads unnatural writing, it costs them no SAN.'],
-  petty:['Petty cash','Once per case, a failed Persuade or Bureaucracy roll at a hotspot succeeds: they pay instead.']},
+  petty:['Petty cash','Once per case, a failed Persuade or Bureaucracy roll at a hotspot succeeds: they pay instead.'],
+  makeright:['Make it right','Once per case, when an ally fails a SAN roll, this agent can take the loss instead.']},
  perkUsed:'{p}: {n}.',readRoom:'{n} doesn\'t buy it.',callHome:'{n} calls {b} from a gas station payphone. Nobody says anything important. It helps.',expense:'{n} expenses a {i}. Big Hat will never read the receipt.',
  noReq:'Your shrink\'s got a real nice office. Real nice filing cabinet.',noReq2:'No requisition. Sit.'
 };
