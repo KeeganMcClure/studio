@@ -14252,9 +14252,11 @@
   },
   "pose-lounge": {
     "kind": "pose",
+    "zoom3": { "views": ["side"], "bodies": ["sarah", "keegan", "sarah-skirt"], "approved": "2026-12-22", "anchor": { "side": [27, 111] }, "note": "Sharp at 3x zoom (Keegan, Dec 22, 2026): the side sit at 3x the map size (54 x 114), drawn 1:1 at 3x zoom in place of the zoom picture shown 1.5x. Same parts and recolor rules as the other sizes. Anchor is 3x the map anchor." },
     "sizes": [
       "map",
-      "zoom"
+      "zoom",
+      "zoom3"
     ],
     "bodies": [
       "sarah",

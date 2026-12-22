@@ -5,7 +5,7 @@ From: Designer
 Status: open
 PRs: #615
 
-Keegan's calls, Dec 22, 2026: the butt is on the cushion, people face the way the seat faces, the near arm of the chair shows in front of them, and this goes in **before the Dec 23 install**. 0 PixelLab gens, no save changes. Bible: Homes and people, Sitting ("From the front", "On the cushion", "What covers them").
+Keegan's calls, Dec 22, 2026: the butt is on the cushion, people face the way the seat faces, the near arm of the chair shows in front of them, and this goes in **before the Dec 23 install**. No save changes. Bible: Homes and people, Sitting ("From the front", "On the cushion", "What covers them").
 
 Picture, round 3 is the target: `2026-12-22-sarahs-sim-sit-on-seats.png`. All of it was tried on a private copy.
 
@@ -17,7 +17,7 @@ Picture, round 3 is the target: `2026-12-22-sarahs-sim-sit-on-seats.png`. All of
 
 ## 1. New side picture for just sitting
 
-`pose-lounge`, view `side`, for sarah, sarah-skirt and keegan, map and zoom sizes, is in `assets/pixellab/people` and `art.json` on this PR. Use it for the plain sit on a seat when `sitMode` isn't `back`. It's drawn facing right, flipped for left, like `pose-read`. From behind stays `pose-sit` back.
+`pose-lounge`, view `side`, for sarah, sarah-skirt and keegan, map, zoom and zoom3 sizes, is in `assets/pixellab/people` and `art.json` on this PR. Use it for the plain sit on a seat when `sitMode` isn't `back`. It's drawn facing right, flipped for left, like `pose-read`. From behind stays `pose-sit` back. At 3x draw zoom3 1:1, as `pose-sit` does now (approved by Keegan, Dec 22).
 
 ## 2. Direction
 
@@ -84,8 +84,8 @@ Cut each arm once and cache it. My copy cut it every frame, which is too slow to
 
 **Looked at on the private copy:** 15 seat types with both people, seen from the front, at 1x. In the starting home, all 4 view turns at 3x: sofa, armchair, desk, dining table, window seat, reading and cuddling.
 
-**Checks on that copy:** `check.js` passed with pictures and with `--art=code`. `art-check.js` had one failure, "sharp at 3x (Dec 19 mailbox)": it expects the `pose-sit` front zoom3 picture, and the plain sit now draws `pose-lounge`. Point that check at `pose-lounge`, and keep its recolor and beard color parts.
+**Checks on that copy:** `check.js` passed with pictures and with `--art=code`. `art-check.js` had one failure, "sharp at 3x (Dec 19 mailbox)": it expects the `pose-sit` front zoom3 picture, and the plain sit now draws `pose-lounge`. That run was before the zoom3 pictures were added. Point that check at `pose-lounge`, and keep its recolor and beard color parts.
 
-**Known limit:** `pose-lounge` has no zoom3 size, so at 3x it's a little blockier than standing. Fine for the install. If a zoom3 size lands later, draw it 1:1 at 3x as `pose-sit` does.
+**Known:** at 3x Sarah's hair is a little darker sitting than standing. Fine for the install.
 
 **Done when:** on every seat the butt is on the cushion, people face the seat's way, the near arm is in front, nobody's feet show under a seat seen from behind, the full checks pass, and a new check covers it. An old check may expect the front sit picture, or expect that a seat never covers its sitter; the bible lines changed, so update those. If anything can't be settled before the install build, leave the whole job out of the install and say so. Log it in `changelog.md`.
