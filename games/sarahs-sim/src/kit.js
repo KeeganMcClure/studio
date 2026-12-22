@@ -83,7 +83,7 @@ var SS = window.SS = window.SS || {};
   // colors. uiHit (game.js) grows a small tap area to a thumb's size, as for every button
   SS.backChip = function (G, x, y, fn) {
     var w = 42, h = 15; R(x, y, w, h, '#fff6ea'); R(x, y + h - 1, w, 1, '#e8cdb4'); R(x, y, 1, h, '#e8cdb4'); R(x + w - 1, y, 1, h, '#e8cdb4'); R(x, y, w, 1, '#e8cdb4');
-    SS.backArrow(x + 3, y + 1, '#6b4250'); txt('BACK', x + 15, y + 5, '#6b4250', 6);
+    SS.backArrow(x + 3, y + 1, '#6b4250'); txt('BACK', x + 15, y + 5, '#6b4250', 6, 'left', w - 17);
     return SS.hit(G, x, y, w, h, fn, { back: true });
   };
   SS.backHint = function (x, y, label) { R(x, y, 12, 12, P.sage[1]); R(x, y + 11, 12, 1, P.sage[2]); SS.backArrow(x, y, '#fff'); txt(label || 'BACK', x + 16, y + 3, P.soft, 6); };

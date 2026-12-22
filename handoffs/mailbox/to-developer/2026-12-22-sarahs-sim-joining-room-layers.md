@@ -2,7 +2,7 @@
 
 Date: 2026-12-22
 From: Designer
-Status: open
+Status: done
 
 Keegan's bug, phone, Sandbox, Dec 22: a room joined to the side of the home doesn't line up with it. Drawing only; the room's data is right.
 

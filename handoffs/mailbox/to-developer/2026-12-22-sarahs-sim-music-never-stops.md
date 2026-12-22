@@ -2,7 +2,7 @@
 
 Date: 2026-12-22
 From: Designer
-Status: open
+Status: done
 PRs: #609
 
 Keegan's call, Dec 22, 2026: the music never stops. Spec 013 part B and the bible's Sound section now say so (PR #609).

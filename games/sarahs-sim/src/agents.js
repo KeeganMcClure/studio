@@ -43,7 +43,10 @@
       else if (a.kind === 'person' && pose === 'bath') drawBath(c, a, p, fc.flip);
       else if (a.kind === 'dog') SS.neighbor(c, a.who, p[0], p[1], { pose: walking ? (beat === 0 ? 'walk1' : beat === 2 ? 'walk2' : 'stand') : 'stand', flip: !SS.vface(a.flip, a.back).flip });   // Biscuit is drawn facing left, the cats right
       else if (a.kind !== 'cat') {   // Sarah, Keegan, and party guests (party.js)
-        var sitMode = null, chairBack = null;
+        var sitMode = null, chairBack = null, look = SS.mapWear ? SS.mapWear(SS.G, a.who) : null;
+        // on a real seat, in pictures: their spot on its cushion, facing the way it faces (seats.js; On the cushion, Dec 22)
+        var seat = pose === 'sit' && a.on && (a.z || 0) >= 9 && SS.G ? SS.G.W.byUid[a.on] : null; if (seat && !(SS.artSits && SS.artSits(a.who, look))) seat = null;
+        if (seat && !a.face) fc = SS.seatFace(seat);
         if (pose === 'sit' && a.face && SS.G) { // at a desk or table: facing it, seen from behind when it's on the far side (sit-v1)
           var vd = SS.vdir(a.face[0], a.face[1]), away = vd[0] < 0 || vd[1] < 0;
           sitMode = away ? 'back' : 'front';
@@ -56,14 +59,18 @@
         // motions are drawn on the back picture, never a prop or a side picture (Dec 15)
         var act = walking ? null : a.act;
         if (act && sitMode === 'back' && !/^(eat|type|game)$/.test(act.kind)) act = null;
-        if (act && !/^(eat|type|game)$/.test(act.kind)) fc = { flip: !!act.flip, back: !!act.back };
-        var gl = a.glance; if (gl && !walking && !act && !sitMode && performance.now() < gl.until && gl.at.f === a.f) { var gq = SS.vp(gl.at.x, gl.at.y, 0), mq = SS.vp(a.x, a.y, 0); if (gq[0] !== mq[0]) fc = { flip: gq[0] < mq[0], back: false }; }   // a glance at the other, or a cat going by (free animation fixes, Job 7)
+        if (act && !seat && !/^(eat|type|game)$/.test(act.kind)) fc = { flip: !!act.flip, back: !!act.back };
+        var gl = a.glance; if (gl && !walking && !act && !sitMode && !seat && performance.now() < gl.until && gl.at.f === a.f) { var gq = SS.vp(gl.at.x, gl.at.y, 0), mq = SS.vp(a.x, a.y, 0); if (gq[0] !== mq[0]) fc = { flip: gq[0] < mq[0], back: false }; }   // a glance at the other, or a cat going by (free animation fixes, Job 7)
         var wink = a.wink && a.wink - performance.now() > 600 ? 1 : 0;   // the wink touch (touches.js): one eye shut for its first 300 ms
-        a.top = SS.person(c, a.who, p[0], p[1], { pose: pose, back: fc.back, flip: fc.flip, t: performance.now(), wink: wink, arms: walking || sitMode === 'back' ? null : a.arms, seatH: a.z || 0, sit: sitMode, look: SS.mapWear ? SS.mapWear(SS.G, a.who) : null, act: act });
+        // from behind: the back picture. Eating at a table seen from behind keeps the side snack picture (Keegan, Dec 15), so it sits like one
+        var behind = sitMode === 'back' && !(act && act.kind === 'eat'); if (seat) p = SS.seatPoint(SS.G.W, seat, p, fc.flip, behind);
+        var figure = function () { return SS.person(c, a.who, p[0], p[1], { pose: pose, back: fc.back, flip: fc.flip, t: performance.now(), wink: wink, arms: walking || sitMode === 'back' ? null : a.arms, seatH: a.z || 0, sit: sitMode, look: look, act: act }); };
+        a.top = seat && behind ? SS.hideLegs(c, seat, p, figure) : figure();
         a.lastP = p;   // in their Style outfit (spec 002, part F)
         a.sitMode = pose === 'sit' ? (sitMode || ((a.z || 0) < 9 ? 'low' : 'front')) : null;
         a.drawnFace = { flip: fc.flip, back: fc.back }; a.drawnCover = !!(chairBack && a.top !== undefined);   // as drawn (the memory book's snapshot, the checks)
-        if (chairBack && a.top !== undefined) drawChairBack(c, chairBack, a.top + (SS.SIT_BODY[a.who] || SS.SIT_BODY.sarah).hip - 12, p[0]);   // the seat's back over the lower back
+        if (chairBack && a.top !== undefined) SS.drawSeatBack(c, SS.G.W, chairBack, a.top + (SS.SIT_BODY[a.who] || SS.SIT_BODY.sarah).hip - 12, p[0]);   // the seat's back over the lower back
+        if (seat && sitMode !== 'back') SS.drawSeatArm(c, SS.G.W, seat);   // its near arm in front of them
       }
       else if (a.petFx && !walking && SS.catPose) { var pf = { flip: SS.vface(a.flip, a.back).flip, happy: a.petFx.happy, lean: a.petFx.lean, lick: a.petFx.lick, hat: SS.G && (SS.G.xmasDay || SS.G.partyHat), bow: a.who === 'ralph' && SS.G && SS.G.save && !!SS.G.save.ralphBow };   // petted: eyes shut, leaning in (action-poses-v1)
         if (!(SS.artCatPet && SS.artCatPet(c, a.who, p[0], p[1], pf))) SS.catPose(c, a.who, p[0], p[1], pf); }   // its sit picture, hat and bow kept (free animation fixes, Job 2); the code cat with no picture
@@ -89,14 +96,6 @@
       if (a.extra) a.extra(c, p);
     };
     return a;
-  }
-  // the desk chair's back drawn again over someone seen from behind, from a line across their lower back down (sit-v1)
-  // only across the one sitting (x: their middle), so it never covers someone beside them on a sofa
-  // The seat is drawn without its props (a throw pillow sits against the far side of its back, under her, not over her)
-  function drawChairBack(c, ch, cutY, x) {
-    var cp = {}; for (var k in ch) cp[k] = ch[k]; cp.uid = 'cover' + ch.uid; cp.props = false;   // its own sprite in the cache
-    var W = SS.G.W, d = W.def(ch), Z = W.floorOf(ch) * FH, vq = SS.vplace(ch.x, ch.y, ch.r || 0, d.w, d.d), sp = SS.pieceSprite(cp, W, SS.G.t || 0, { rot: vq.rot }), q = SS.I.p(vq.x, vq.y, Z);
-    c.save(); c.beginPath(); c.rect(x === undefined ? -5000 : Math.round(x) - 12, cutY, x === undefined ? 10000 : 24, 5000); c.clip(); c.drawImage(sp.cv, Math.round(q[0] - sp.ox), Math.round(q[1] - sp.oy)); c.restore();
   }
   // a seat sat on from behind when it's turned away from the camera: a sofa, an armchair, a window seat, a chair (not a bed,
   // a rug or a floor cushion: those sit cross-legged or lie). Turned away: its front faces away in the current view

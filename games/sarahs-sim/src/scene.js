@@ -83,11 +83,30 @@
       (FLOORS[r.floor] || FLOORS.planks)(c, x, y, Z);
       if (r.floorCol) { c.save(); c.globalCompositeOperation = 'multiply'; c.globalAlpha = .55; poly(c, [P(x, y, Z), P(x + 1, y, Z), P(x + 1, y + 1, Z), P(x, y + 1, Z)], r.floorCol); c.restore(); }   // the palette over it (spec 004, part D)
     }
-    // the slab edge along the open front sides (upper floors read as floors, mockups/build-v1)
-    var vr = SS.vrect(ax, ay, ax + W.home.w, ay + W.home.d), x0 = vr[0], y0 = vr[1], x1 = vr[2], y1 = vr[3];
-    poly(c, [Q(x0, y1, Z), Q(x1, y1, Z), Q(x1, y1, Z - 5), Q(x0, y1, Z - 5)], f ? '#c9a58a' : '#7d4c30');
-    poly(c, [Q(x1, y0, Z), Q(x1, y1, Z), Q(x1, y1, Z - 5), Q(x1, y0, Z - 5)], f ? '#a9866d' : '#5e3822');
+    // the slab edge (upper floors read as floors, mockups/build-v1) runs along this floor's own tiles, wherever the next tile
+    // toward the viewer has no floor, not round the whole home's box: a room joined to the house makes an L, and an upper floor
+    // can be smaller than the one below (Keegan's bug, Dec 22). Each straight stretch is one strip, so a plain rectangle draws as
+    // it always did; where a stretch ends at a nearer tile, its end follows that tile's edge instead of lying over it.
+    var vr = SS.vrect(ax, ay, ax + W.home.w, ay + W.home.d), x0 = vr[0], y0 = vr[1], x1 = vr[2], y1 = vr[3], E = 5 / I.TH;
+    var has = function (vx, vy) { var q = SS.vinv(vx + .5, vy + .5); return !!W.room(f, Math.floor(q[0]), Math.floor(q[1])); };
+    slabRuns(x0, y0, x1, y1, has).forEach(function (r) {
+      if (r.axis === 'x') poly(c, [Q(r.a, r.at, Z), Q(r.b, r.at, Z), r.tuck ? Q(r.b, r.at + E, Z) : Q(r.b, r.at, Z - 5), Q(r.a, r.at, Z - 5)], f ? '#c9a58a' : '#7d4c30');
+      else poly(c, [Q(r.at, r.a, Z), Q(r.at, r.b, Z), r.tuck ? Q(r.at + E, r.b, Z) : Q(r.at, r.b, Z - 5), Q(r.at, r.a, Z - 5)], f ? '#a9866d' : '#5e3822');
+    });
   }
+  // the straight stretches of a floor's front edge, as the view sees it: axis 'x' faces left-front (+y), 'y' right-front (+x);
+  // tuck: a nearer tile starts right at the stretch's end
+  function slabRuns(x0, y0, x1, y1, has) {
+    var out = [], r, x, y;
+    for (y = y0; y < y1; y++) for (x = x0, r = null; x <= x1; x++) {
+      if (x < x1 && has(x, y) && !has(x, y + 1)) { if (!r) r = { axis: 'x', at: y + 1, a: x }; } else if (r) { r.b = x; r.tuck = has(x, y + 1); out.push(r); r = null; }
+    }
+    for (x = x0; x < x1; x++) for (y = y0, r = null; y <= y1; y++) {
+      if (y < y1 && has(x, y) && !has(x + 1, y)) { if (!r) r = { axis: 'y', at: x + 1, a: y }; } else if (r) { r.b = y; r.tuck = has(x + 1, y); out.push(r); r = null; }
+    }
+    return out;
+  }
+  SS._slabRuns = slabRuns;   // for the checks
 
   // ---------- walls ----------
   function wallHeight(s, mode) {
@@ -485,10 +504,12 @@
     // a ready chore's floor square (chores.js, SS.choreGlows): over the rugs, under people and furniture
     if (!dimmed && o.glows) o.glows.forEach(function (g) { if (g.col) g.tiles.forEach(function (q) { poly(c, [P(q[0], q[1], Z), P(q[0] + 1, q[1], Z), P(q[0] + 1, q[1] + 1, Z), P(q[0], q[1] + 1, Z)], g.col, g.edge || null); }); });
     // walls
-    // walls go in back to front: the far outside walls, the inside walls, then the near outside walls, each by depth, since the
-    // sort never compares two walls (engine/iso.js); a near wall then always covers the end of an inside wall, in every turn
+    // walls go in back to front, since the sort keeps the given order for walls side by side (engine/iso.js): by depth,
+    // and at the same depth the far outside walls, the inside walls, then the near outside walls, so a near wall covers the end
+    // of an inside wall in every turn.
+    // Depth comes first because a room joined to the house has a far wall that stands nearer than the house's near wall (Dec 22)
     var rank = function (s) { return s.back ? 0 : s.ext ? 2 : 1; };
-    viewWalls(W, f).slice().sort(function (a, b) { return rank(a) - rank(b) || (a.x + a.y) - (b.x + b.y); }).forEach(function (s) {
+    viewWalls(W, f).slice().sort(function (a, b) { return (a.x + a.y) - (b.x + b.y) || rank(a) - rank(b); }).forEach(function (s) {
       var th = .07, H = wallHeight(s, mode);
       items.push({ kind: 'wall', s: s, plane: { axis: s.axis, at: s.axis === 'x' ? s.y : s.x }, x0: s.axis === 'x' ? s.x : s.x - th, x1: s.axis === 'x' ? s.x + 1 : s.x + th, y0: s.axis === 'x' ? s.y - th : s.y, y1: s.axis === 'x' ? s.y + th : s.y + 1, z0: Z, z1: Z + H,
         draw: function (c) { drawWall(c, W, s, Z, mode, look, t); } });

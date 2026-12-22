@@ -161,9 +161,10 @@
     SS.hit(G, 0, 0, W, H, function () {}, { block: true });
     R(c, 10, 8, W - 20, 22, '#fff6ea'); R(c, 10, 29, W - 20, 1, P.trayEdge); R(c, 14, 7, 3, 4, P.rose); R(c, W - 17, 7, 3, 4, P.rose);
     txt('CHALLENGES', 16, 15, P.ink, 8);
-    var done = SS.challengesDone(); ribbon(c, W - 62, 13, done === CH.length ? '#e7bb4f' : P.rose); txt(done + ' OF ' + CH.length, W - 16, 15, P.soft, 6, 'right');
+    var done = SS.challengesDone(); var dn = done + ' OF ' + CH.length; ribbon(c, Math.min(W - 62, W - 24 - Math.ceil(SS.tw(dn, 6) * (SS.BIG ? 1.12 : 1))), 13, done === CH.length ? '#e7bb4f' : P.rose); txt(dn, W - 16, 15, P.soft, 6, 'right');
     var per = H < 300 ? 4 : 6, pages = Math.ceil(CH.length / per); if (m.page >= pages) m.page = pages - 1;
-    var top = 36; if (m.page === 0) { SS.vt('Start here', 12, top - 3, '#fff6ea', 11); R(c, 64, top + 3, W - 76, 1, '#fff6ea'); top += 10; }
+    var top = 36; if (m.page === 0) { SS.vt('Start here', 12, top - 3, '#fff6ea', 11); var shx = Math.max(64, 16 + SS.vtw('Start here', 11)); R(c, shx, top + 3, W - 12 - shx, 1, '#fff6ea');   // the line starts after the words, in Bigger text too
+      top += 10; }
     var cw = (W - 24) / 2, ch = Math.floor((H - top - 34) / (per / 2)) - 4;
     CH.slice(m.page * per, m.page * per + per).forEach(function (q, j) {
       var idx = m.page * per + j, x = 8 + (j % 2) * (cw + 8), y = top + Math.floor(j / 2) * (ch + 4), on = m.cur === idx, rec = SS.challengeRec(q.id);

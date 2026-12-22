@@ -2,7 +2,7 @@
 
 Date: 2026-12-22
 From: Designer
-Status: open
+Status: done
 
 Keegan reviewed and approved this list Dec 22. **Keegan's order: make it the priority right after the new build.**
 

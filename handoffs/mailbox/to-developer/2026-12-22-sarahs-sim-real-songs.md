@@ -2,7 +2,7 @@
 
 Date: 2026-12-22
 From: Designer
-Status: open
+Status: done
 PRs: (this PR)
 
 All 16 of Keegan's Suno songs for spec 013 part B are now in `games/sarahs-sim/assets/sound/music/`, named by id: title, morning-1, morning-2, afternoon-1 to afternoon-3, evening-1, evening-2, night-1, night-2, xmas-1 to xmas-3, halloween, valentine, anniversary. Each is a 128 kbps stereo MP3, about 1.5 to 3 minutes long, with a 1 s fade in and a 3 s fade out. Every one is listed in `assets/sound/sources.md`, and `tools/sound-check.js` passes (16 of 32 real).

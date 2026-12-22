@@ -323,10 +323,9 @@
       fl.windows = fl.windows.filter(function (o) { return !onEdge(o, k); });
       if (s.single) return;
       var a = roomOf(fl, sd[0][0] + ',' + sd[0][1]), b = roomOf(fl, sd[1][0] + ',' + sd[1][1]);
-      if (a && b && a !== b) { // two rooms open up into one: the bigger one keeps its name, floor and paper
-        var big = a.t.length >= b.t.length ? a : b, small = big === a ? b : a;
-        big.t = big.t.concat(small.t); fl.rooms.splice(fl.rooms.indexOf(small), 1);
-      } else if (a || b) fl.openings.push([s.x, s.y, s.axis, 'open']);   // an outside wall erased: the room stays, open on that side
+      // two rooms open up to each other and stay two rooms, each with its own floor and paper; an outside wall: the room stays,
+      // open on that side (spec 004, part B, Dec 22). Drawing the wall again takes the opening out (wallEdit)
+      if (a || b) fl.openings.push([s.x, s.y, s.axis, 'open']);
     });
     resolve(D, f);
     var why = sound(D); return why ? { why: why } : { D: D };

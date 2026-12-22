@@ -2,7 +2,7 @@
 // 'ambient' audio session, fading on leaving, never an error) are in engine/sound.js (StudioSound). This file says what plays
 // and when:
 //   part B  music: a gentle playlist by the phone's time of day, carols all December, Halloween week, Valentine's Day and their
-//           anniversary, 20 to 40 seconds of quiet between songs, 2 second fades into and out of the title
+//           anniversary, never stopping (the next song fades in 1 to 2 seconds after one ends), 2 second fades into and out of the title
 //   part C  the cats: meow when tapped or asking for a treat, a chirp when they greet her, a purr while petted or napping near
 //   part D  sound effects: taps, menu chimes, pick up and put down, a gentle bump, coins, unlocks, notes, lamps, watering, the
 //           door chime, the gift, page turns, the sizzle, the mower and the vacuum
@@ -167,12 +167,14 @@
   };
 
   // ---------- part B: the player ----------
-  // M.scene: 'title' or 'home'. M.state: 'idle' (nothing yet), 'song', 'gap' (quiet between songs), 'fade' (2 s, on a scene change)
-  var M = snd.M = { scene: null, state: 'idle', song: null, last: null, until: 0, first: true };
+  // M.scene: 'title' or 'home'. M.state: 'idle' (nothing yet), 'song', 'gap' (1 to 2 s between songs), 'fade' (2 s, on a scene change)
+  var M = snd.M = { scene: null, state: 'idle', song: null, last: null, until: 0, first: true, fadeIn: false };
   function startSong(id) {
     var out = Snd.bus('music'), ctx = Snd.ctx; if (!out || !ctx) return false;
-    var g = ctx.createGain(); g.gain.value = 1; g.connect(out);
+    var fade = M.fadeIn; M.fadeIn = false;   // after another song: it fades in, from the moment it really starts
+    var g = ctx.createGain(); g.gain.value = fade ? 0 : 1; g.connect(out);
     var s = { id: id, out: g, t0: Snd.now };
+    var rise = function () { if (!fade) return; try { var t = Snd.now; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 1.5); } catch (e) { g.gain.value = 1; } };
     if (has('music/' + id + '.mp3') && loaded[id]) {
       // played from a copy in memory, fetched (from the phone's offline copy) just before it starts: Safari's player is fussy
       // about songs served straight from the offline cache, and only this one song is held in memory at a time
@@ -180,11 +182,12 @@
       fetch(url('music/' + id + '.mp3')).then(function (r) { if (!r.ok) throw new Error('missing'); return r.blob(); }).then(function (b) {
         if (M.song !== s) return;
         s.blob = URL.createObjectURL(b); s.media = Snd.media(s.blob, g); s.pending = false;
-        if (!s.media) s.failed = true; else s.media.play();
+        if (!s.media) s.failed = true; else { rise(); s.media.play(); }
       }).catch(function () { s.pending = false; s.failed = true; });
     } else {
       var P = SONGS[placeholder(id)]; if (!P) return false;
       s.code = P; s.beat = 60 / P.bpm; s.next = Snd.now + .1;
+      rise();
       s.end = Snd.now + 70;   // a placeholder "song" plays its loop for about a minute and a bit, then ends on the loop
     }
     M.song = s; M.last = id; M.state = 'song';
@@ -211,6 +214,7 @@
     if (scene !== M.scene) {
       var was = M.scene; M.scene = scene;
       if (scene === 'home' && was !== 'home') M.first = true;
+      M.fadeIn = false;
       if (M.song) { stopSong(2); M.state = 'fade'; M.until = Snd.now + 2; } else if (M.state !== 'gap' || was === null) { M.state = 'idle'; }
       if (M.state === 'gap') M.until = Math.min(M.until, Snd.now + 2);
     }
@@ -220,7 +224,7 @@
     else if (M.state === 'song' && M.song) {
       var s = M.song;
       if (s.code) while (s.next < s.end && s.next - Snd.now < 4) { try { var len = s.code.play(s.next, s.beat, s.out); s.next += len; if (s.next >= s.end) { s.end = s.next; } } catch (e) { s.end = s.next; } }
-      if (songDone(s)) { stopSong(.5); M.state = 'gap'; M.until = Snd.now + 20 + Math.random() * 20; }   // the quiet gap
+      if (songDone(s)) { stopSong(.5); M.state = 'gap'; M.until = Snd.now + 1 + Math.random(); M.fadeIn = true; }   // a breath of 1 to 2 s, then the next song fades in (Keegan, Dec 22: the music never stops)
     }
   }
   snd.musicTick = musicTick;

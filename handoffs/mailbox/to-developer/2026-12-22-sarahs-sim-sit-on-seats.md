@@ -2,7 +2,7 @@
 
 Date: 2026-12-22
 From: Designer
-Status: open
+Status: done
 PRs: #615
 
 Keegan's calls, Dec 22, 2026: the butt is on the cushion, people face the way the seat faces, the near arm of the chair shows in front of them, and this goes in **before the Dec 23 install**. No save changes. Bible: Homes and people, Sitting ("From the front", "On the cushion", "What covers them").
