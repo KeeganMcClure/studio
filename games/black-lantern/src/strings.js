@@ -514,7 +514,8 @@ const HOMEW={
   readroom:['Read the room','The first time each case this agent faces someone lying or hiding something, they can tell.'],
   plusone:['Plus-one','Once per case, leaning on a Bond at a Breaking Point costs that Bond 1 instead of 1d6.'],
   sanct:['Sanctuary','Once per case, a rest at a safe spot also restores 1d4 SAN to this agent.'],
-  settle:['Settle up','Once per fight, after this agent takes damage, their next attack deals +1d4.']},
+  settle:['Settle up','Once per fight, after this agent takes damage, their next attack deals +1d4.'],
+  chain:['Chain of command','Once per fight, from Guard: give this turn to an ally, who acts right away.']},
  perkUsed:'{p}: {n}.',readRoom:'{n} doesn\'t buy it.',callHome:'{n} calls {b} from a gas station payphone. Nobody says anything important. It helps.',expense:'{n} expenses a {i}. Big Hat will never read the receipt.',
  noReq:'Your shrink\'s got a real nice office. Real nice filing cabinet.',noReq2:'No requisition. Sit.'
 };
@@ -532,8 +533,9 @@ const BATTLEW={cmds:['FIGHT','SKILLS','ITEMS','GUARD'],free:'free',wp:'{w} WP',n
  detail:'{wn} {d} · {s} {p}% · free',target:'{e} · {p}% to hit · {d}',targetAlly:'{t} · {h}',targetNo:'{e}',
  down:'DOWN · {k} left',downT:'{k} turns',down1:'1 turn',snap:'SNAPPED',gone:'GONE',
  guard:{defend:['Defend','Take half damage until your next turn.'],slip:['Slip','Defend, and roll Dodge against each attack: a success takes no damage.'],
-  brace:['Brace','Spend 1d4 WP: your next SAN loss this fight is halved.'],retch:['Retch','Roll CON × 5 to clear Sickened. Once per scene.'],flee:['Flee','Roamer fights only. The party\'s slowest Athletics is rolled.']},
- why:{wp:'Not enough WP.',gun:'Needs a gun in hand.',flee:'You can\'t run from this one.',retch:'Only when Sickened, once per scene.',once:'Once per fight.',oncecase:'Once per case.',noTarget:'No one to use it on.',twice:'Can\'t fire two turns in a row.',brace:'No WP left to brace.',spent:'Used up. Refills next case.'},
+  brace:['Brace','Spend 1d4 WP: your next SAN loss this fight is halved.'],retch:['Retch','Roll CON × 5 to clear Sickened. Once per scene.'],flee:['Flee','Roamer fights only. The party\'s slowest Athletics is rolled.'],
+  chain:['Hand off','Give this turn to an ally, who acts right away. Once per fight.']},chainTo:'{n} acts now, in this turn.',chainGo:'{n}, go.',
+ why:{wp:'Not enough WP.',gun:'Needs a gun in hand.',flee:'You can\'t run from this one.',retch:'Only when Sickened, once per scene.',once:'Once per fight.',oncecase:'Once per case.',noTarget:'No one to use it on.',twice:'Can\'t fire two turns in a row.',brace:'No WP left to brace.',chainNone:'No ally can act.',spent:'Used up. Refills next case.'},
  start:'{e} {v}!',round:'',
  lines:{miss:'{n} {v}... and misses {e}.',hit:'{n} {v}. {e} takes {h}.',crit:'{n} {v}. Critical! {e} takes {h}.',
   fumbleGun:'The {wn} jams. {n} loses the shot.',fumbleMelee:'{n} swings wide and nearly falls.',fumbleSkill:'Bad luck. Nothing happens.',

@@ -142,6 +142,9 @@ async function agentTurn(m){
  if(m.skip){m.skip=0;await bsay(fillT(BL_.stunned,{n:m.name}),900);return}
  if(m.grap){if(m.grap.dead||m.grap.gone)m.grap=null;else{await bsay(fillT(BL_.hold,{n:m.name,e:m.grap.name}),900);return}}
  if(m.out)return snapTurn(m);
+ return agentAct(m)}
+// the command row: Fight, Skills, Items, Guard, until one is done (Chain of command hands an ally just this part)
+async function agentAct(m){
  for(;;){
   const c=await uiCmd(m);
   let r;
@@ -314,6 +317,11 @@ async function guardList(m){
  add('brace',m.wp<=0||flaring(m,'depression')?BTW.why.brace:'',async()=>{const w=Math.min(m.wp,roll(1,4)*(hasSt(m,'tired')?2:1));m.wp-=w;m.braceB=true;await bsay(fillT(BL_.brace,{n:m.name,w}),900)});
  add('retch',hasSt(m,'sick')&&!m.retched?'':BTW.why.retch,async()=>{m.retched=true;const o=SR.pct(m.a.stats.CON*5+rollMod(m,''));bres('CON',o);if(o.ok){clearStatus(m,'sick');await bsay(fillT(MMW.retched,{n:m.name}),900)}else await bsay(fillT(MMW.retchFail,{n:m.name}),900)});
  add('flee',Bt.roamer?'':BTW.why.flee,async()=>flee(m));
+  // Chain of command (a Season 2 arc perk): once per fight, this turn goes to an ally, who acts right away
+ if(perkHas(m.a,'chain')){const al=upAgents().filter(x=>x!==m&&!x.out&&!(x.stun>0));add('chain',Bt.used['chain'+m.a.id]?BTW.why.once:al.length?'':BTW.why.chainNone,async()=>{
+  const rows=al.map(x=>({label:x.name,right:`${x.hp}/${x.mhp}`,desc:fillT(BTW.chainTo,{n:x.name})}));const i=await uiList(m,'chain',rows);if(i<0)return false;
+  Bt.used['chain'+m.a.id]=1;const x=al[i];await bsay(fillT(BLS.HOMEW.perkUsed,{p:BLS.HOMEW.perks.chain[0],n:m.name})+' '+fillT(BTW.chainGo,{n:x.name}),900);
+  Bt.active=x;const r=await agentAct(x);Bt.active=m;return r==='flee'?'flee':true})}
  const i=await uiList(m,'guard',rows);if(i<0)return false;return acts[i]()}
 // Flee: roamer fights only; the party's lowest Athletics is rolled (Outrun: an agent at 75%+ rolls for everyone;
 // Second wind: once per case, a failed flee succeeds anyway; a smoke grenade makes it succeed)
