@@ -18,11 +18,18 @@
 //                                        Item.plane = {axis: 'x'|'y', at} marks a thin wall standing on the line y = at (axis 'x')
 //                                        or x = at (axis 'y'): an item wholly on the far side of that line draws behind it, and
 //                                        one wholly on the near side in front (exact for a flat wall); the boxes decide the rest.
-//                                        Two walls are never compared: give them in back-to-front order. Item.drawn = [l, t, r, b] is
-//                                        the drawing's own screen bounds when it spills past its box; it counts against walls.
+//                                        Two walls are compared only when one stands wholly nearer than the other and they overlap
+//                                        on screen; give the rest (walls side by side) in back-to-front order.
+//                                        Item.drawn = [l, t, r, b] is the drawing's own screen bounds when it spills past its box; it
+//                                        counts against walls.
 //                                        Item.figure (a person or an animal: a picture much wider than its small box) makes what's
 //                                        drawn count against everything: two figures side by side, or a figure and a piece, whose
 //                                        drawings overlap are ordered by their boxes even when the boxes don't overlap on screen.
+//                                        A link is weak when two items stand side by side and only their drawings touch, not their boxes.
+//                                        If the links ever make a loop (a behind b behind c behind a), the weak ones in it are let go
+//                                        first, so a wall or a piece never lands on the wrong side of another for the sake of a pixel.
+//                                        With a figure in the loop, everything else is ordered without the figures, then each figure
+//                                        goes in where it fits best, so nobody walking past changes how the walls and pieces draw.
 //   StudioIso.ramp(hex)                  a four-tone ramp [light, base, shade, deep] built from one color, for shading any
 //                                        painted part (art-style.md, Quality bar: Volume)
 //   StudioIso.camera(o)                  a zoom and pan camera over a world drawn at 1x: {zoom, x, y} is the world point at
@@ -78,28 +85,72 @@
     return a._k < b._k;   // boxes that cut into each other keep the order given
   }
   function sort(items) {
-    var n = items.length, deps = new Array(n), i, j;
+    var n = items.length, deps = new Array(n), weak = null, i, j, E = 1e-4, V = .1;   // V: past half a wall's thickness, where one ends at a corner
     for (i = 0; i < n; i++) { deps[i] = []; items[i]._k = i; }
     for (i = 0; i < n; i++) for (j = i + 1; j < n; j++) {
       var a = items[i], b = items[j];
       if (b.after === a) { deps[j].push(i); continue; }
       if (a.after === b) { deps[i].push(j); continue; }
+      if (a.plane && b.plane) {   // two walls: only when one is wholly nearer, and more than their thickness overlaps on screen
+        if (a.r <= b.l + 1 || b.r <= a.l + 1 || a.b <= b.t || b.b <= a.t) continue;
+        var T = .2, wx = a.x1 <= b.x0 + T ? 1 : b.x1 <= a.x0 + T ? -1 : 0, wy = a.y1 <= b.y0 + T ? 1 : b.y1 <= a.y0 + T ? -1 : 0;   // T: past a wall's thickness where two meet
+        if (wx * wy < 0 || !(wx || wy)) continue;   // side by side: they keep the order given
+        if (wx + wy > 0) deps[j].push(i); else deps[i].push(j);
+        continue;
+      }
       // against a wall or a figure, what's drawn counts (item.drawn = [l, t, r, b], when a drawing spills past its box); else
       // the boxes
-      if (a.plane && b.plane) continue;   // two walls only ever meet at a corner: they keep the order given (no loops)
       var wide = a.plane || b.plane || a.figure || b.figure;
       var ra = wide && a.drawn || [a.l, a.t, a.r, a.b], rb = wide && b.drawn || [b.l, b.t, b.r, b.b];
       if (ra[2] <= rb[0] || rb[2] <= ra[0] || ra[3] <= rb[1] || rb[3] <= ra[1]) continue;
-      if (behind(a, b)) deps[j].push(i); else deps[i].push(j);
+      var from = behind(a, b) ? i : j, to = from === i ? j : i;
+      deps[to].push(from);
+      if (wide && (a.r <= b.l + 1 || b.r <= a.l + 1 || a.b <= b.t || b.b <= a.t) && ((a.x1 <= b.x0 + V && b.y1 <= a.y0 + V) || (b.x1 <= a.x0 + V && a.y1 <= b.y0 + V))) (weak = weak || {})[to + '<' + from] = 1;
     }
-    var out = [], state = new Array(n);   // 0 new, 1 visiting, 2 done
+    var out = [], state, loop;   // state: 0 new, 1 visiting, 2 done
     function visit(k) {
-      if (state[k] === 2) return; if (state[k] === 1) return;   // a cycle: break it here
+      if (state[k] === 2) return; if (state[k] === 1) { loop = true; return; }   // a loop: break it here
       state[k] = 1; for (var q = 0; q < deps[k].length; q++) visit(deps[k][q]);
       state[k] = 2; out.push(items[k]);
     }
-    for (i = 0; i < n; i++) visit(i);
+    function walk() { out = []; state = new Array(n); loop = false; for (var w = 0; w < n; w++) visit(w); }
+    walk();
+    if (loop && items.some(mover)) return around(items, deps, weak);
+    if (loop && weak) { loosen(deps, weak); walk(); }
     return out;
+  }
+  // someone walking, or a thing tied to them (item.after)
+  function mover(it) { for (var g = 0; it && g < 9; g++) { if (it.figure) return true; it = it.after; } return false; }
+  // a loop with a person or an animal in it: the rest is ordered without them, so nobody walking past can put a table on the
+  // wrong side of a wall, then each of them goes in where the fewest of their own links are broken (a wall counts for more)
+  function around(items, deps, weak) {
+    var still = items.filter(function (it) { return !mover(it); }), out = sort(still);
+    items.forEach(function (it, k) { it._k = k; });
+    var go = items.filter(mover), done = [];
+    function put(it) {
+      if (done.indexOf(it) >= 0) return; done.push(it);
+      if (it.after && go.indexOf(it.after) >= 0) put(it.after);
+      var k = it._k, cost = 0, best, at = 0, w = out.map(function (o) {   // what each one adds when it is drawn before this one, not after
+        var first = deps[k].indexOf(o._k) >= 0, last = deps[o._k].indexOf(k) >= 0; if (!first && !last) return 0;
+        var v = it.after === o || o.after === it ? 1000 : weak && (weak[k + '<' + o._k] || weak[o._k + '<' + k]) ? .5 : o.plane ? 3 : 1;
+        return first ? -v : v;
+      });
+      best = 0; w.forEach(function (v, i) { cost += v; if (cost <= best) { best = cost; at = i + 1; } });
+      out.splice(at, 0, it);
+    }
+    go.sort(function (a, b) { return a.x0 + a.x1 + a.y0 + a.y1 - (b.x0 + b.x1 + b.y0 + b.y1) || a._k - b._k; }).forEach(put);
+    return out;
+  }
+  // let go of the weak links between items that are in a loop together (the strongly connected parts, by Tarjan's method)
+  function loosen(deps, weak) {
+    var at = 0, idx = [], low = [], on = [], part = [], st = [], parts = 0;
+    function go(v) {
+      idx[v] = low[v] = ++at; st.push(v); on[v] = true;
+      deps[v].forEach(function (w) { if (!idx[w]) { go(w); low[v] = Math.min(low[v], low[w]); } else if (on[w]) low[v] = Math.min(low[v], idx[w]); });
+      if (low[v] === idx[v]) { var w; parts++; do { w = st.pop(); on[w] = false; part[w] = parts; } while (w !== v); }
+    }
+    for (var i = 0; i < deps.length; i++) if (!idx[i]) go(i);
+    deps.forEach(function (d, k) { deps[k] = d.filter(function (w) { return part[w] !== part[k] || !weak[k + '<' + w]; }); });
   }
 
   // colors

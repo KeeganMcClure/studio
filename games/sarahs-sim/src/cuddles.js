@@ -157,7 +157,7 @@
     if (T.close) { cuddleItem(G, W, f, Z, items, byUid, T); return; }
     var so = W.byUid[T.sofa], pic = TG.pic(T.slot), k = G.people.keegan, s = G.people.sarah; if (!so || !pic || W.floorOf(so) !== f || k.on !== so.uid || s.on !== so.uid) return;
     var d = W.def(so), meta = ((PV().artFit || {})[T.slot]) || { x: Math.floor(pic.w / 2), hip: pic.h - 15 }, q = SS.vp(k.x, k.y, Z + (d.seat || 15)), floorY = q[1] + (d.seat || 15);
-    var hipY = floorY + 2 - SS.SIT_BODY.keegan.H + SS.SIT_BODY.keegan.hip, x = Math.round(q[0]), y = Math.round(hipY - meta.hip), vc = SS.vxy(k.x, k.y);
+    var hipY = floorY + 2 - SS.SIT_BODY.keegan.H + SS.SIT_BODY.keegan.hip, x = Math.round(q[0]), y = Math.round(hipY - meta.hip) + 4, vc = SS.vxy(k.x, k.y);   // 4 px down, onto the cushion (Dec 22)
     var it = { kind: 'tg', x0: vc[0] - .2, x1: vc[0] + .2, y0: vc[1] - .2, y1: vc[1] + .2, z0: Z + (d.seat || 15), z1: Z + (d.seat || 15) + 30, head: [x, y + 2],
       draw: function (c) { if (T.flip) { c.save(); c.translate(x, 0); c.scale(-1, 1); c.drawImage(pic.im, -meta.x, y); c.restore(); } else c.drawImage(pic.im, x - meta.x, y); } };
     if (byUid && byUid[so.uid]) it.after = byUid[so.uid];
@@ -171,13 +171,13 @@
     if (!so || W.floorOf(so) !== f || k.on !== so.uid || s.on !== so.uid || s.pose !== 'sit' || k.pose !== 'sit' || s.path.length || k.path.length) return;
     if (SS.seatAway && SS.seatAway(W, so)) return;   // a sofa turned away: each sits from behind (the cuddle picture faces you; Dec 15)
     var P = SS.artPairPic && SS.artPairPic('pose-cuddle'); if (!P) return;
-    var d = W.def(so), ps = SS.vp(s.x, s.y, Z), pk = SS.vp(k.x, k.y, Z), flip = ps[0] > pk[0], x = Math.round((ps[0] + pk[0]) / 2), y = Math.round((ps[1] + pk[1]) / 2);
+    var d = W.def(so), ps = SS.vp(s.x, s.y, Z), pk = SS.vp(k.x, k.y, Z), flip = ps[0] > pk[0], x = Math.round((ps[0] + pk[0]) / 2), y = Math.round((ps[1] + pk[1]) / 2) + 4;   // 4 px down, onto the cushion (Dec 22)
     var M = SS.Model(null, d, so, { x: so.x, y: so.y, rot: so.r || 0 }), xs = [[0, 0], [d.w, 0], [d.w, d.d], [0, d.d]].map(function (u) { var q = M.wp(u[0], u[1]); return SS.vp(q[0], q[1], Z)[0]; });
     var left = flip ? x - (P.im.width - 1 - P.an[0]) : x - P.an[0], right = left + P.im.width;
     if (left < Math.min.apply(null, xs) - 4 || right > Math.max.apply(null, xs) + 4) return;
     var vc = SS.vxy((s.x + k.x) / 2, (s.y + k.y) / 2), top = y - P.an[1];
     var it = { kind: 'tg', x0: vc[0] - .2, x1: vc[0] + .2, y0: vc[1] - .2, y1: vc[1] + .2, z0: Z + (d.seat || 15), z1: Z + (d.seat || 15) + 30, head: [x, top + 2],
-      draw: function (c) { SS.drawPairPic(c, P, flip ? x + P.an[0] + 1 - P.im.width : x - P.an[0], top, flip); } };   // its zoom picture at zoom (spec 015)
+      draw: function (c) { SS.drawPairPic(c, P, flip ? x + P.an[0] + 1 - P.im.width : x - P.an[0], top, flip); SS.drawSeatArm(c, W, so); } };   // its zoom picture at zoom (spec 015)
     if (byUid && byUid[so.uid]) it.after = byUid[so.uid];
     items.push(it); s.inPic = k.inPic = it.head; T.pic = true; T.drawn = [left, top, P.im.width, P.im.height];
   }

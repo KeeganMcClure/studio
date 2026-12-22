@@ -579,17 +579,23 @@
     var out = d.parts.filter(function (pt) { return names[pt[0]]; });
     return out.length ? out : d.parts;
   };
+  // a front picture drawn facing the other way from every other seat's, so it's mirrored (Designer mailbox, Dec 22)
+  var FRONT_MIRRORED = { 'desk-chair': 1 };
   SS.artPieceView = function (d, p, rot) {
     var e = A.entry(d.id), tv = SS.artTurn(e, rot), view = tv.view, st = '', SM = stageMap(e);
+    if (FRONT_MIRRORED[d.id] && view === 'front') tv = { view: view, flip: !tv.flip };
     if (SM && d.plant) { var sid = SM[SS.plantStage ? SS.plantStage(p) : 0] || d.id; return { view: 'one', base: 'one', flip: tv.flip, e: A.entry(sid) || e, id: sid }; }
     if (canLight(d) && p && p.lit && !e.litFx) st = '.lit';
     else if (changes(d)) { var rule = stateRule(d), sn = rule ? rule(p, d) : ''; st = sn ? '.' + sn : ''; }
     if (p && p.messy && A.has(d.id, view + '.messy')) st = '.messy';   // an unmade bed (together.js)
     return { view: view + st, base: view, flip: tv.flip, e: e };
   };
+  // a plant's stage pictures are anchored at the foot of their soil, so they go down to the middle of the tile (every other small
+  // piece's anchor is the tile's back corner); without it they floated above their bed or pot (Dec 22)
+  function plantDown(d) { return d.plant && stageMap(A.entry(d.id)) ? 7 : 0; }
   // the box the picture covers at the origin, so the piece's canvas is big enough (a picture may be a little bigger than the
   // code drawing: the check fails one more than 10% bigger)
-  SS.artPieceBox = function (d, p, rot, zl) { var v = SS.artPieceView(d, p, rot); return A.box(v.id || d.id, v.view, 0, -(zl || 0), v.flip); };
+  SS.artPieceBox = function (d, p, rot, zl) { var v = SS.artPieceView(d, p, rot); return A.box(v.id || d.id, v.view, 0, -(zl || 0) + plantDown(d), v.flip); };
   // draws the piece at the origin (its tile 0, 0 at height zl): picture, props, effects. Returns false to use code
   SS.artPiece = function (c, d, p, rot, zl, t, spotFree) {
     if (!SS.artPieceReady(d)) return false;
@@ -598,7 +604,7 @@
     if (d.plant && stageMap(A.entry(d.id)) && (!p || p.g === undefined || (p.w !== undefined && p.w <= 0) || (SS.G && SS.G.W && SS.plantResting && SS.plantResting(SS.G.W, p)))) return false;
     var v = SS.artPieceView(d, p, rot), e = v.e, pp = piecePatterns(d, p, e) || {}, pid = v.id || d.id;
     if (!A.has(pid, v.view)) return false;
-    var oy = -(zl || 0);
+    var oy = -(zl || 0) + plantDown(d);
     // the selective outline (Designer mailbox Dec 13): the lit side's black edge softened to the piece's own dark tone, done
     // once in the paint cache (engine/art.js), so the smoothed zoom copy takes it too; ?outline=off shows the old full outline
     A.draw(c, pid, v.view, 0, oy, { flip: v.flip, colors: pieceColors(d, p, e), patterns: pp.patterns, patternKey: pp.patternKey, snap: snapOf(e), outline: SS.OUTLINE_ON && (e.kind === 'piece' || e.kind === 'plant') });
@@ -1153,10 +1159,9 @@
       if (a.kind === 'kneel') return ['pose-kneel', 'side'];
       if (a.kind === 'type') return backSit ? ['pose-sit', 'back', 'type'] : ['pose-type', 'side'];
       if (backSit && a.kind !== 'eat') return ['pose-sit', 'back'];
-      // gaming on the sofa (Keegan's bug, Dec 13): on a sofa people sit from the front (bible, Homes and people, Sitting), so he
-      // games in the sit picture with the controller drawn in his lap in code (lapPad), like the phone on the sofa; pose-game's
-      // side picture only if he ever games standing
-      if (a.kind === 'game') { if (pose !== 'sit') return ['pose-game', 'side']; var gm = o.sit || ((o.seatH || 0) < 9 ? 'low' : 'front'); return gm === 'back' ? ['pose-sit', 'back'] : gm === 'low' ? ['pose-sit-low', 'front', 'game'] : ['pose-sit', 'front', 'game']; }
+      // gaming: on a seat he sits side-on like everyone (bible, Homes and people, Sitting, Dec 22), so pose-game's side picture;
+      // low on a cushion or rug he faces you, the controller drawn in his lap in code (lapPad)
+      if (a.kind === 'game') { if (pose !== 'sit') return ['pose-game', 'side']; var gm = o.sit || ((o.seatH || 0) < 9 ? 'low' : 'front'); return gm === 'back' ? ['pose-sit', 'back'] : gm === 'low' ? ['pose-sit-low', 'front', 'game'] : ['pose-game', 'side']; }
       if (a.kind === 'eat') return pose === 'sit' ? ['pose-snack', 'side'] : null;
       if (a.kind === 'hugFar' || a.kind === 'hugNear') return [a.blush ? 'pose-kiss' : 'pose-hug', 'side', 'pair'];
       if (a.kind !== 'arms') return null;
@@ -1171,7 +1176,7 @@
       return null;
     }
     if (pose === 'lie') return ['pose-sleep', 'side'];
-    if (pose === 'sit') { var mode = o.sit || ((o.seatH || 0) < 9 ? 'low' : 'front'); return mode === 'low' ? ['pose-sit-low', 'front'] : ['pose-sit', mode === 'back' ? 'back' : 'front']; }
+    if (pose === 'sit') { var mode = o.sit || ((o.seatH || 0) < 9 ? 'low' : 'front'); return mode === 'low' ? ['pose-sit-low', 'front'] : mode === 'back' ? ['pose-sit', 'back'] : ['pose-lounge', 'side']; }   // on a seat: side-on, the way it faces (Dec 22)
     return null;
   }
   // a patterned piece (Keegan's plaid, a floral, the tartan pajamas) shows in a pose as the color you see most of: the
@@ -1182,6 +1187,8 @@
     var on = 0; for (var y = 0; y < 24; y++) for (var x = 0; x < 24; x++) if (SS.patAt(pt.p, x, y, 2)) on++;
     return on > 288 ? pt.b : hex;
   }
+  // someone who sits in the pictures (Sarah or Keegan, dressed from Style), so the seats' cushion spots fit them (seats.js)
+  SS.artSits = function (who, D) { return !!(A.any() && (who === 'sarah' || who === 'keegan') && SS.G && SS.G.save && D && D.k && A.has('pose-lounge', who + '.map.side')); };
   function wearColors(G, who, D) {
     var S = SS.SPR, L = SS.lookOf(G, who), skin = L && L.skin ? L.skin[1] : undefined, sl = S.sleeve(D), lw = S.legWear(D);
     // a coat is the top in a pose (its sleeves too, unless it has none, like the puffer vest); then a dress; then the top
@@ -1242,7 +1249,7 @@
     var beard = hd && who === 'keegan' && P[2] !== 'pair' && id !== 'pose-sleep' && P[1] !== 'back' && (hd.face || hd.head);   // his beard (free animation fixes, Job 8)
     if (beard && !zpic) poseBeard(pc, pic, G, hd, 1, id + '.' + view);
     if (id === 'pose-phone' && hd) phoneGlow(pc, hd);
-    else if (o.arms === 'phone' && hd && P[1] !== 'back') lapPhone(pc, hd);
+    else if (o.arms === 'phone' && hd && P[1] !== 'back') lapPhone(pc, hd, P[1] === 'side');
     if (P[2] === 'game' && hd) lapPad(pc, hd, colors.skin, (o.act && o.act.t) || 0);
     var X = Math.round(ax), Y = Math.round(ay);
     if (zpic) { var zc = document.createElement('canvas'); zc.width = zpic.width; zc.height = zpic.height; var zx = zc.getContext('2d'); zx.imageSmoothingEnabled = false; zx.drawImage(zpic, 0, 0); if (beard) poseBeard(zx, zpic, G, hd, zpic.width / pic.width, id + '.' + zv);   /* on zoom3 too: it marks most of his beard as hair, but its grey highlights, brows and hairline are fixed */ zx.drawImage(cv, 0, 0, zc.width, zc.height); cv = zc; }
@@ -1336,8 +1343,10 @@
   }
   // sitting with the phone: a small phone held upright in her lap between her hands, its back to you, and its light on her
   // chin (from the head box: the hands sit about 8 rows under the chin on the sit pictures)
-  function lapPhone(c, hd) {
+  // Side-on (pose-lounge): the phone on edge at her fingertips, its lit side toward her
+  function lapPhone(c, hd, side) {
     var h = hd.head, mx = Math.round((h[0] + h[2]) / 2), y = h[3] + 8;
+    if (side) { c.fillStyle = '#3b2430'; c.fillRect(h[2] + 2, y - 1, 3, 5); c.fillStyle = 'rgb(200,235,255)'; c.fillRect(h[2] + 2, y, 1, 3); c.fillStyle = '#7a6670'; c.fillRect(h[2] + 3, y, 1, 3); c.fillStyle = 'rgba(190,225,255,.18)'; c.fillRect(h[2] - 1, h[3] - 3, 2, 4); return; }
     c.fillStyle = '#3b2430'; c.fillRect(mx - 2, y, 4, 5); c.fillStyle = '#5a4650'; c.fillRect(mx - 1, y + 1, 2, 3); c.fillStyle = '#7a6670'; c.fillRect(mx - 1, y + 1, 2, 1);
     c.fillStyle = 'rgba(200,235,255,.7)'; c.fillRect(mx - 2, y - 1, 4, 1);
     c.fillStyle = 'rgba(190,225,255,.18)'; c.fillRect(mx - 3, h[3] - 2, 6, 2);

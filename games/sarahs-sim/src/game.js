@@ -995,7 +995,7 @@
     A.R(mx, my, mw, tot + 20, 'rgba(255,246,234,.96)'); A.R(mx, my + tot + 19, mw, 1, A.P.trayEdge); c.strokeStyle = A.P.rose; c.strokeRect(mx + .5, my + .5, mw - 1, tot + 19);
     rows.forEach(function (r, i) {
       var y = my + 4 + rowY[i], on = i === G.titleCur && !G.reminder, ex = subOn(r, i) ? sh : 0;
-      if (ex) SS.vt(r.sub, mx + 20, y + rh - 3, A.P.soft, 10);
+      if (ex) SS.vtFit(r.sub, mx + 20, y + rh - 3, A.P.soft, 10, mw - 26);   // inside the card in Bigger text too (100 tests, no. 90)
       if (on) { A.R(mx + 4, y, mw - 8, rh - 2, A.P.rose); A.R(mx + 4, y + rh - 3, mw - 8, 1, A.P.roseSh); A.heart(mx + 9, y + 4, '#fff'); }
       A.txt(r.label, mx + 20, y + 4, on ? '#fff' : A.P.ink, 7);
       if (r.right) A.txt(r.right, mx + mw - 9, y + 5, on ? '#ffe0e8' : A.P.soft, 5, 'right');

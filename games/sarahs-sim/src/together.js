@@ -489,7 +489,7 @@
     c.fillStyle = '#d9cbb9'; c.fillRect(x + 2, t0 + 1, 1, 3); c.fillRect(x + 3, t0 + 1, 1, b0 - t0 - 1);
     c.fillStyle = '#7fa7a0'; c.fillRect(x - 4, b0 - 3, 8, 1);
   }
-  function mug(c, a, p) { var x = Math.round(p[0] + (a.flip ? -8 : 6)), y = Math.round(p[1] - (a.who === 'sarah' ? 20 : 22)); c.fillStyle = '#3b2430'; c.fillRect(x - 1, y - 1, 6, 6); c.fillStyle = '#fff6ea'; c.fillRect(x, y, 4, 4); c.fillStyle = '#e46f8b'; c.fillRect(x, y + 1, 4, 1); c.fillStyle = 'rgba(255,255,255,.6)'; if ((now() / 300 | 0) % 2) c.fillRect(x + 1, y - 3, 1, 2); else c.fillRect(x + 2, y - 4, 1, 2); }
+  function mug(c, a, p) { var sits = a.pose === 'sit' && a.top !== undefined, x = Math.round(p[0] + ((sits && a.drawnFace ? a.drawnFace.flip : a.flip) ? -8 : 6)), y = Math.round(sits ? a.top + 17 : p[1] - (a.who === 'sarah' ? 20 : 22)); /* sitting: at the hands, measured from the head as drawn */ c.fillStyle = '#3b2430'; c.fillRect(x - 1, y - 1, 6, 6); c.fillStyle = '#fff6ea'; c.fillRect(x, y, 4, 4); c.fillStyle = '#e46f8b'; c.fillRect(x, y + 1, 4, 1); c.fillStyle = 'rgba(255,255,255,.6)'; if ((now() / 300 | 0) % 2) c.fillRect(x + 1, y - 3, 1, 2); else c.fillRect(x + 2, y - 4, 1, 2); }
   // a tiny hand at the other one's hip, on the side facing the one it belongs to
   function handPop(c, a, tp) {
     var side = (a.lastP || tp)[0] < tp[0] ? -1 : 1, x = Math.round(tp[0] + side * 5), y = Math.round(tp[1] - 17), sk = ((SS.lookOf && SS.G ? SS.lookOf(SS.G, a.who).skin : null) || [])[0] || '#f2c3a6';

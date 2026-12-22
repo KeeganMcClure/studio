@@ -2,7 +2,7 @@
 
 Date: 2026-12-22
 From: Designer
-Status: open
+Status: done
 PRs: #615
 
 Found while watching checks. Keegan hasn't reported it, and it doesn't need to hold the Dec 23 install.

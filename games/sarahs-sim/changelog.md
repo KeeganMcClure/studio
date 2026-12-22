@@ -2,6 +2,53 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 22, 2026: The 100 tests, and what they found (Designer mailbox, 2026-12-22-sarahs-sim-100-tests.md)
+
+- **Run on:** build 20261222-1921, starred ones first. The full list, with every number marked, is in `handoffs/mailbox/to-designer/2026-12-22-sarahs-sim-100-tests-report.md`.
+- **Fixed, plants floated above their beds and pots (test 65):** the plant pictures are anchored at the foot of their soil, but were drawn from the tile's back corner like every other small piece, so all 27 plants hung in the air above the soil at every stage. They now go down to the middle of the tile (`pixart.js`, `plantDown`). Plants under snow were drawn in code and were always right.
+- **Fixed, Bigger text ran out of its box in five places (test 90):** the title's grey lines, a tip's IN THE GUIDE, cooking's BACK, and the Challenges page's Start here line and count.
+- **Fixed, a patch of brick showed through a nearer wall (test 5):** where a second joined room met the house's corner by the stairs.
+- **New checks:** plants stand in their soil (every plant, 4 stages, 4 turns), and the words check now covers those five places with Bigger text off and on.
+- **Failing, left for after Christmas (nothing breaks):** small things float above seven low tables (test 30), and four cooking step titles are cut short (test 60). Pictures of both are with the report.
+- **The outfits check that came and went ("not wearing what she had on"):** a fault in the check, not the game. If Sarah happened to be sitting, standing her up for the picture dipped her a pixel in one picture and not the other. Made to sit first, the old check fails and the new one passes.
+- **Songs cut off by a reload** (Designer mailbox, 2026-12-22-sarahs-sim-two-check-failures.md): the main check no longer counts a song download that a reload cut off (`ERR_ABORTED`, songs only). A missing song still fails: tried with one taken out. I couldn't log the error GitHub saw, so its next run is the proof.
+- **The art check** opened the game straight from disk, where the browser won't load the real songs, so nearly all of it failed once the songs were in. It's now served the way the web serves it, like the main check.
+- **Left:** tests 89 and 95 to 98 need a real iPhone; 99 and 100 need the private build.
+- **Lose nothing:** no save key changed.
+
+## Dec 22, 2026: Nobody walking past pulls furniture through a wall (Designer mailbox, 2026-12-22-sarahs-sim-wall-order-check-comes-and-goes.md)
+
+- **Reproduced:** with one cat or one person put at every step of every floor, in 4 turns, walls up and cut, furniture drew on the wrong side of a wall at 1,399 of 17,616 spots. Now it's none.
+- **Why:** the drawing order comes from "this is behind that" pairs. Someone crossing a wall's line could make a circle (cat behind table, table behind wall, wall behind cat), and the circle was broken at whatever link came up first, often one between a table and a wall.
+- **Fix (`engine/iso.js`, `sort`):** when a person or an animal is in the circle, the home is ordered without them, then each of them goes in where they fit best. Nobody walking past can change how the furniture and walls draw. Only Sarah's Sim uses `sort`; no other game changes.
+- **Check:** new check "someone walking past" walks a cat and a person across on purpose, so it no longer depends on luck. It fails on the old code.
+- **Left:** the person or cat can still be on the wrong side of a wall themselves in a few of those spots (149 of the 17,616, from 1,657), mostly right in a doorway.
+
+## Dec 22, 2026: People sit on the cushion, facing the way the seat faces (Designer mailbox, 2026-12-22-sarahs-sim-sit-on-seats.md)
+
+- **Built:** every seat has its cushion spot and, where it has one, its near arm, in one table (`seats.js`). A sitting person's butt is on the cushion, they face the seat's way in all 4 turns, the near arm is drawn over them, and from behind their legs are hidden by the seat. The new side picture (`pose-lounge`) is used for just sitting. The desk chair's front picture is mirrored to match the other seats. Memory Book pictures sit people the same way.
+- **Only the drawing moved:** where people stand, walk and are tapped is the same as before.
+- **Also:** gaming uses its side picture on a seat, the cuddle pictures sit 4 pixels lower with the near arm in front, and a mug follows their hands.
+- **Check:** new check over every seat, 4 turns, both of them, still and reading. Looked at by eye as well: all 22 seats, 4 turns, both people.
+- **Deviations:** the breakfast nook, sewing table, drafting table, garden bench, thrift armchair and nook bench use the plain spot, not one of their own; they looked right by eye. The feet-in-lap and head-in-lap pictures moved the same 4 pixels, but those are only in the private build, so I haven't seen them.
+- **Seen, left (art, not code):** Sarah's reading picture has a few skin-colored pixels in her hair, and her gaming picture a white patch at her shirt tail. Shorts still look like long pants when sitting; that's its own To do.
+
+## Dec 22, 2026: The 16 songs are in, and the music never stops (Designer mailbox, 2026-12-22-sarahs-sim-real-songs.md and 2026-12-22-sarahs-sim-music-never-stops.md)
+
+- **Songs:** all 16 of Keegan's songs play in place of the code-made ones: everyday songs by time of day, the original Christmas songs in December, and one each for the special days.
+- **Never stops:** the next song starts 1 to 2 seconds after one ends and fades in over 1.5 seconds. It used to wait 20 to 40 seconds.
+- **Check:** new check that the next song comes in on time, fades in, is a different one, and is a Christmas song in December. A song that is missing now fails the checks.
+- **Good to know:** the songs come to about 37 MB, downloaded in the background beside the game. Offline play of the songs in the private copy hasn't been tried.
+- **Left:** the cat sounds are still made in code.
+
+## Dec 22, 2026: A joined room draws right (Designer mailbox, 2026-12-22-sarahs-sim-joining-room-layers.md)
+
+- **Walls:** two walls are now compared by which stands nearer, so the house's low brick wall no longer draws over the new room's tall wall (`engine/iso.js`, `scene.js`).
+- **Floor edge:** the brown edge follows each floor's own tiles. It no longer runs round empty corners of the lot, or hangs in the air round the upper floors.
+- **Erasing the wall between two rooms** opens them up and keeps both rooms, each with its own floor and paper (spec 004, part B). It used to merge them into the bigger one's floor and paper. Drawing the wall again closes it.
+- **More than asked:** two joined rooms, and a room on floor 2, draw right too. Those could have waited for January.
+- **Check:** new check for a joined room, 4 turns, 3 floors, walls up and cut.
+
 ## Dec 22, 2026: Pre-install sweep of everything since Dec 12 (Keegan's Dec 22 job; fixes only, 0 PixelLab gens)
 
 - **How:** at 430 x 932, in Life, with a new save, the Christmas-week test save and the Dec 7 test save, at 2 PM and 11:30 PM (and 7:30 PM in the new save, when Keegan is free): the home in all 4 view turns with the street in front, a tap on Sarah (the meters card and its mood line), every action on every kind of piece (sitting, typing, the chores and their sparkles, watching, lying in), each of Keegan's together things (chat, hug, kiss, cuddle up, a game, bed), the charger hunt, a gig in its 6 x 6 space, a reload in the middle of an action and in the middle of a gig. Plus the full checks at night (1:45 AM) and by day (1:45 PM), which cover the pose colors, cat walks, glances and breathing, the charger marks, gig room likes and the rest.

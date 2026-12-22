@@ -21,7 +21,14 @@ const path = require('path');
 const { artFiles, readList } = require('./art-files.js');
 const ROOT = path.join(__dirname, '..');
 const ART = path.join(ROOT, '..', 'assets', 'pixellab');
-const url = 'file://' + path.join(ROOT, 'dist', 'index.html');
+// served over http, as on the web: from a file:// page the browser won't load the real songs (Dec 22)
+let url;
+const DIST = path.join(ROOT, 'dist'), TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.png': 'image/png', '.json': 'application/json', '.css': 'text/css', '.mp3': 'audio/mpeg' };
+const server = require('http').createServer((req, res) => {
+  const file = path.join(DIST, decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, '') || 'index.html');
+  if (!file.startsWith(DIST + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) { res.writeHead(404); res.end(); return; }
+  res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' }); fs.createReadStream(file).pipe(res);
+});
 const KINDS = ['piece', 'prop', 'texture', 'door', 'window', 'stair', 'body', 'head', 'hair', 'cloth', 'pose', 'face', 'cat', 'cat-extra', 'figure', 'face-box', 'plant', 'scene', 'minigame'];   // minigame: the cooking pictures (Dec 6), drawn as delivered
 
 let failed = 0;
@@ -64,6 +71,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('art list on disk: files, part maps, anchors, key colors, recipes, approval dates, turning views', bad);
   }
 
+  await new Promise(ok => server.listen(0, '127.0.0.1', ok)); url = 'http://127.0.0.1:' + server.address().port + '/index.html';
   const browser = await chromium.launch();
   async function open(q, init) {
     const ctx = await browser.newContext({ viewport: { width: 430, height: 932 }, hasTouch: true });
@@ -818,7 +826,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         o.bottom = { id: 'pleated-skirt', sw: 0 }; const sk = pic(); if (!SS.artWearsSkirt(SS.mapWear(G, 'sarah'))) out.push('a skirt is not seen as a skirt');
         delete o.top; delete o.bottom; o.dress = { id: 'wrap-dress', sw: 0 }; const dr = pic(); if (!SS.artWearsSkirt(SS.mapWear(G, 'sarah'))) out.push('a dress is not seen as a skirt');
         o.dress = { id: 'christmas-pajamas', sw: 0 }; if (SS.artWearsSkirt(SS.mapWear(G, 'sarah'))) out.push('the Christmas pajamas (trousers) use the skirt picture');
-        if (StudioArt.has('pose-sit', 'sarah-skirt.map.front') && (sk === jeans || dr === jeans)) out.push('a skirt or a dress sits in the trousers picture');
+        if (StudioArt.has('pose-lounge', 'sarah-skirt.map.side') && (sk === jeans || dr === jeans)) out.push('a skirt or a dress sits in the trousers picture');
         Object.keys(o).forEach(x => delete o[x]); Object.assign(o, keep); }
       // the red tartan pajamas stay red (the plaid lines cover less than half)
       const o = SS.outfitOf(G, 'sarah'), keep = JSON.parse(JSON.stringify(o)); delete o.top; delete o.bottom; o.dress = { id: 'christmas-pajamas', sw: 0, pats: { set: { p: 'plaid', b: '#f3ead8' } } };
@@ -1082,7 +1090,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
 
 
   // ---------- 4h2. sharp at 3x (Designer mailbox, Dec 19): sitting draws the zoom3 picture; Keegan's beard isn't green or grey ----------
-  // 1. at 3x a front sit draws pose-sit's zoom3 picture (three times the map's, 1:1) for Sarah, Sarah in a skirt and Keegan;
+  // 1. at 3x sitting on a seat draws pose-lounge's zoom3 picture (three times the map's, 1:1) for Sarah, Sarah in a skirt and Keegan;
   //    at 2x the zoom picture as before; no grey left in his zoom3 head (his beard his hair shade)
   // 2. the shrunk Style stack (standing at 1x, 2x, 3x): in his green flannel, no shirt green above his collar. The shrink
   //    snapped to the figure's 32 most used colors, his beard's shades weren't among them, and they took the flannel's green
@@ -1100,24 +1108,24 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         const who = body === 'keegan' ? 'keegan' : 'sarah';
         if (who === 'sarah') { delete o.dress; o.top = { id: 'plain-tee', sw: 0 }; o.bottom = { id: body === 'sarah-skirt' ? 'pleated-skirt' : 'straight-jeans', sw: 0 }; }
         const z3 = sit(who, 3), z2 = sit(who, 2), z1 = sit(who, 1);
-        if (z3 !== 'pose-sit.' + body + '.zoom3.front') out.push(body + ' sitting at 3x draws ' + z3 + ', not pose-sit.' + body + '.zoom3.front');
-        if (z2 !== 'pose-sit.' + body + '.zoom.front') out.push(body + ' sitting at 2x draws ' + z2 + ', not its zoom picture');
+        if (z3 !== 'pose-lounge.' + body + '.zoom3.side') out.push(body + ' sitting at 3x draws ' + z3 + ', not pose-lounge.' + body + '.zoom3.side');
+        if (z2 !== 'pose-lounge.' + body + '.zoom.side') out.push(body + ' sitting at 2x draws ' + z2 + ', not its zoom picture');
         if (z1 !== null) out.push(body + ' sitting at 1x draws a zoom picture (' + z1 + ')');
-        const p = A.paint('pose-sit', body + '.zoom3.front', SS.artPoseColors(G, who, SS.mapWear(G, who)), {}), m = A.imgOf('pose-sit.' + body + '.map.front');
+        const p = A.paint('pose-lounge', body + '.zoom3.side', SS.artPoseColors(G, who, SS.mapWear(G, who)), {}), m = A.imgOf('pose-lounge.' + body + '.map.side');
         if (!p || !m || p.width !== m.width * 3 || p.height !== m.height * 3) out.push(body + ': the zoom3 picture is not three times the map picture');
       }
       Object.keys(o).forEach(x => delete o[x]); Object.assign(o, keep);
       // each outfit part covers about as much of the zoom3 picture as of the zoom one (2.25 times the pixels): his zoom3 shoes
       // were marked fixed but for the toes, so his white high-tops sat in brown boots (Dec 22, 143 pixels re-marked shoes)
       const changed = (v, part, col) => { const g = x => { const cv = document.createElement('canvas'); cv.width = x.width; cv.height = x.height; const q = cv.getContext('2d'); q.drawImage(x, 0, 0); return q.getImageData(0, 0, x.width, x.height).data; };
-        const a = g(A.paint('pose-sit', v, Object.assign({}, col, { [part]: '#ff00aa' }), {})), b = g(A.paint('pose-sit', v, Object.assign({}, col, { [part]: '#00aa55' }), {})); let n = 0;
+        const a = g(A.paint('pose-lounge', v, Object.assign({}, col, { [part]: '#ff00aa' }), {})), b = g(A.paint('pose-lounge', v, Object.assign({}, col, { [part]: '#00aa55' }), {})); let n = 0;
         for (let i = 0; i < a.length; i += 4) if (a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2]) n++; return n; };
       for (const body of ['sarah', 'sarah-skirt', 'keegan']) { const who = body === 'keegan' ? 'keegan' : 'sarah', col = SS.artPoseColors(G, who, SS.mapWear(G, who));
-        for (const part of ['top', 'sleeves', 'bottoms', 'shoes', 'skin', 'hair']) { const z = changed(body + '.zoom.front', part, col), z3 = changed(body + '.zoom3.front', part, col);
+        for (const part of ['top', 'sleeves', 'bottoms', 'shoes', 'skin', 'hair']) { const z = changed(body + '.zoom.side', part, col), z3 = changed(body + '.zoom3.side', part, col);
           if (z >= 20 && z3 < z * 2.25 * .5) out.push(body + ' zoom3: the ' + part + ' color reaches ' + z3 + ' pixels, under half of the zoom picture\'s ' + z + ' x 2.25'); } }
       // his zoom3 head with the beard step on it, as the game draws it: no grey left
-      { const hd = A.entry('pose-sit').heads['keegan.map.front'], p = A.paint('pose-sit', 'keegan.zoom3.front', SS.artPoseColors(G, 'keegan', SS.mapWear(G, 'keegan')), {});
-        const b = document.createElement('canvas'); b.width = p.width; b.height = p.height; const bx = b.getContext('2d'); bx.drawImage(p, 0, 0); SS.artPoseBeard(bx, p, G, hd, 3, 'pose-sit.keegan.zoom3.front');
+      { const hd = A.entry('pose-lounge').heads['keegan.map.side'], p = A.paint('pose-lounge', 'keegan.zoom3.side', SS.artPoseColors(G, 'keegan', SS.mapWear(G, 'keegan')), {});
+        const b = document.createElement('canvas'); b.width = p.width; b.height = p.height; const bx = b.getContext('2d'); bx.drawImage(p, 0, 0); SS.artPoseBeard(bx, p, G, hd, 3, 'pose-lounge.keegan.zoom3.side');
         const n = grey(b, [hd.head[0], (hd.face || hd.head)[1], hd.head[2], hd.head[3]], 3); if (n) out.push('Keegan sitting at 3x: ' + n + ' grey pixels left in his face and beard'); }
       // the shrunk Style stack in his green flannel
       const k = SS.outfitOf(G, 'keegan'), kk = JSON.parse(JSON.stringify(k)); k.top = { id: 'green-flannel', sw: 0 }; delete k.coat;
@@ -1277,7 +1285,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     console.log(`     bundle ${(html.length / 1024).toFixed(1)} KB, of which PixelLab art ${(art / 1024).toFixed(1)} KB (${(art / html.length * 100).toFixed(1)}%)` + (html.length > 10 * 1024 * 1024 ? ' -- over 10 MB: tell Keegan' : ''));
   }
 
-  await browser.close();
+  await browser.close(); server.close();
   console.log(failed ? `\n${failed} art problem(s)` : '\nall art checks passed');
   process.exit(failed ? 1 : 0);
 })();

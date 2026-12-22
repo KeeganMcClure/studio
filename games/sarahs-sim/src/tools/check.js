@@ -31,7 +31,7 @@ const DIST = path.join(__dirname, '..', PRIVATE ? 'dist-private' : 'dist');
 // 24 of 24 reloads kept everything.
 let url;
 function serve() {
-  const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.png': 'image/png', '.json': 'application/json', '.css': 'text/css' };
+  const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.png': 'image/png', '.json': 'application/json', '.css': 'text/css', '.mp3': 'audio/mpeg' };
   const server = require('http').createServer((req, res) => {
     const file = path.join(DIST, decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, '') || 'index.html');
     if (!file.startsWith(DIST + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) { res.writeHead(404); res.end(); return; }
@@ -71,7 +71,10 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     const page = await ctx.newPage(), errors = [];
     page.on('pageerror', e => errors.push('page error: ' + e.message));
     page.on('console', m => { if (m.type() === 'error' && !/^Failed to load resource/.test(m.text())) errors.push('console: ' + m.text()); });
-    page.on('requestfailed', r => { if (!/fonts\.(googleapis|gstatic)\.com/.test(r.url())) errors.push('failed to load: ' + r.url()); });
+    // a song still downloading in the background when a check reloads or leaves the page is cut off by the browser (ERR_ABORTED), not
+    // missing; a sound file that isn't there still fails, with any other error or a 404
+    page.on('requestfailed', r => { if (/fonts\.(googleapis|gstatic)\.com/.test(r.url()) || (/\/sound\/music\//.test(r.url()) && /ERR_ABORTED/.test((r.failure() || {}).errorText || ''))) return; errors.push('failed to load: ' + r.url()); });
+    page.on('response', r => { if (/\/sound\//.test(r.url()) && r.status() >= 400) errors.push('missing sound: ' + r.url()); });
     await page.goto(url + withArt(o.q));
     await page.waitForFunction(() => window.SSG && document.getElementById('cv').width > 0, null, { timeout: 5000 }).catch(() => {});
     await page.waitForTimeout(300);
@@ -1070,8 +1073,9 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       const after = await page.evaluate(() => ({ rooms: SSG.W.room(0, 10, 11).t.length, at: SSG.build.wall && SSG.build.wall.run[0][0] }));
       if (before !== 12 || after.rooms !== 18 || after.at !== 13) bad.push('moving a wall a tile does not move it: ' + JSON.stringify([before, after]));
       await page.evaluate(() => SS.eraseWall(SSG));
-      const er = await page.evaluate(() => SSG.W.home.floors[0].rooms.map(r => r.t.length).sort((a, b) => a - b));
-      if (JSON.stringify(er) !== '[9,9,30]') bad.push('erasing the wall between two rooms does not open them into one: ' + JSON.stringify(er));
+      // erased, the two rooms open up to each other and each keeps its own floor and paper (Dec 22)
+      const er = await page.evaluate(() => { const W = SSG.W; return { n: W.home.floors[0].rooms.map(r => r.t.length).sort((a, b) => a - b), open: [12, 13, 14, 15].map(y => { const s = W.seg(0, 13, y, 'y'); return s ? s.op : null; }) }; });
+      if (JSON.stringify(er.n) !== '[9,9,12,18]') bad.push('erasing the wall between two rooms does not leave two rooms: ' + JSON.stringify(er.n));
     }
     // erase a floor tile; undo steps back through the changes
     const un = await page.evaluate(() => {
@@ -1227,7 +1231,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     await page.mouse.move(bb.x + (pts.fig[0] + 30) * k, bb.y + (pts.fig[1] - 20) * k); await page.mouse.down(); await page.mouse.move(bb.x + (pts.fig[0] - 30) * k, bb.y + (pts.fig[1] - 20) * k, { steps: 6 }); await page.mouse.up();
     if (await page.evaluate(() => SSG.menu.face) !== 1) bad.push('a swipe across the person does not spin them');
     // part F (Keegan's bug, Dec 1): what she puts on in Style is what she wears in the home, straight away and after a reload
-    const mapSarah = () => page.evaluate(() => { const G = SSG, a = G.people.sarah; a.path = []; a.pose = 'stand'; a.bubble = null; a.bar = null; a.arms = null; a.glance = null; a.wink = 0;   // a glance or wink (free animation fix 7) runs in real time, so it never ends at the frozen 1000 below (flaky since #589)
+    const mapSarah = () => page.evaluate(() => { const G = SSG, a = G.people.sarah; a.path = []; a.pose = 'stand'; a.bubble = null; a.bar = null; a.arms = null; a.glance = null; a.wink = 0; a.on = null; a.z = 0; a.flip = a.back = false; a.poseWas = 'stand'; a.settleAt = 0;   // if she was sitting, getting up dipped her a pixel in one picture only (Dec 22); a glance or wink (free animation fix 7) runs in real time, so it never ends at the frozen 1000 below (flaky since #589)
       const c = document.createElement('canvas'); c.width = 40; c.height = 60;
       const pn = performance.now; performance.now = () => 1000; try { a.draw(c.getContext('2d'), [20, 56]); } finally { performance.now = pn; } return c.toDataURL(); });   // at one fixed time: a blink or idle bob on one draw only made the two differ (CI, Dec 11)
     await page.evaluate(() => { const G = SSG; G.menu = null; G.openMode('sandbox'); G.menu = null; G.confirm = null; });
@@ -4425,13 +4429,26 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         SS.openCreator(G); G.menu.tab = 'hair'; said = []; await frame();
         const pg = said.find(q => /^‹ /.test(q.t)), ct = said.find(q => / SHAPES$/.test(q.t));
         if (!pg || !ct) out.push('no page arrows or count on the Creator\'s hair tab' + tag); else if (pg.r > ct.l) out.push('the Creator\'s page arrows run into its count' + tag);
-        G.menu = null;
+        // cooking's BACK chip, a tip's IN THE GUIDE button, the Challenges heading and count, and the title's grey lines
+        // (the 100 tests, no. 90, Dec 22: all ran past their box in Bigger text)
+        const inBox = (t, h, what) => { const q = said.filter(z => z.t === t).pop(); if (!q || !h) out.push('no ' + what + tag); else if (q.l < h.x - .5 || q.r > h.x + h.w + .5) out.push(what + ' runs out of its box' + tag + ' (' + Math.round(q.l) + ' to ' + Math.round(q.r) + ' in ' + Math.round(h.x) + ' to ' + Math.round(h.x + h.w) + ')'); };
+        SS.openCooking(G, 0); SS.cookStart(G); said = []; await frame(); inBox('BACK', G.hits.find(h => h.back), 'cooking\'s BACK');
+        G.menu = null; G.tip = { key: 'home' }; said = []; await frame(); inBox('IN THE GUIDE', G.hits.find(h => h.tipGuide), 'a tip\'s IN THE GUIDE'); G.tip = null;
+        SS.openChallenges(G); rects = []; said = []; await frame();
+        const sh = said.filter(q => q.t === 'Start here').pop(), ln = rects.filter(q => q.h === 1 && q.w > 100 && sh && Math.abs(q.y - sh.y - 6) < 3 && q.col === '#fff6ea').pop();
+        if (!sh || !ln) out.push('no Start here line on the Challenges board' + tag); else if (ln.x < sh.r) out.push('the line on the Challenges board runs through Start here' + tag);
+        const n = said.filter(q => / OF 14$/.test(q.t)).pop(), rb = rects.filter(q => q.w === 5 && q.h === 7 && q.y === 13).pop();
+        if (!n || !rb) out.push('no count on the Challenges board' + tag); else if (rb.x + rb.w > n.l) out.push('the ribbon covers the Challenges count' + tag);
+        G.menu = null; G.screen = 'title'; said = []; await frame();
+        const sb = said.filter(q => /real clock\.$|free\.$|reward\.$/.test(q.t)); if (sb.length < 3) out.push('the title shows ' + sb.length + ' grey lines' + tag);
+        sb.forEach(q => { if (q.r > 218) out.push('the title\'s "' + q.t + '" runs past its card' + tag); });
+        G.openMode('life'); SS.stopSarahIdle(G); G.menu = null; G.pop = null;
       }
       SS.setBigText(false); c.fillText = f0; c.fillRect = fr0;
       return out;
     });
     r.forEach(o => bad.push(o)); errors.forEach(e => bad.push(e));
-    report('the new screens\' words stay in their boxes (bug round J): the four-face knock, the chat\'s Friends, every action label, the Creator\'s page arrows, with Bigger text off and on', bad);
+    report('the new screens\' words stay in their boxes (bug round J): the four-face knock, the chat\'s Friends, every action label, the Creator\'s page arrows, cooking\'s BACK, a tip\'s buttons, the Challenges heading and the title\'s lines, with Bigger text off and on', bad);
     await s.ctx.close();
   }
 
@@ -6350,7 +6367,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       const look = SS.lookOf, H = SS.hairColors(G, 'keegan'), hex = H[1].toLowerCase(); let shaved = false;
       SS.lookOf = function (g, who) { const l = look.apply(this, arguments); return shaved && who === 'keegan' && l ? Object.assign({}, l, { beard: false }) : l; };
       if (!look(G, 'keegan').beard) out.push('Keegan has no beard to start with');
-      const cases = [['sitting', { pose: 'sit', seatH: 10 }, 'pose-sit', 'front'], ['sitting low', { pose: 'sit', seatH: 4 }, 'pose-sit-low', 'front'], ['kneeling', { act: { kind: 'kneel' } }, 'pose-kneel', 'side'], ['reading', { pose: 'sit', seatH: 10, act: { kind: 'arms', name: 'read' } }, 'pose-read', 'side'], ['eating', { pose: 'sit', seatH: 10, act: { kind: 'eat' } }, 'pose-snack', 'side'],
+      const cases = [['sitting', { pose: 'sit', seatH: 10 }, 'pose-lounge', 'side'], ['sitting low', { pose: 'sit', seatH: 4 }, 'pose-sit-low', 'front'], ['kneeling', { act: { kind: 'kneel' } }, 'pose-kneel', 'side'], ['reading', { pose: 'sit', seatH: 10, act: { kind: 'arms', name: 'read' } }, 'pose-read', 'side'], ['eating', { pose: 'sit', seatH: 10, act: { kind: 'eat' } }, 'pose-snack', 'side'],
         ['painting', { act: { kind: 'arms', name: 'paint' } }, 'pose-paint', 'side'], ['stirring', { act: { kind: 'arms', name: 'stir' } }, 'pose-stir', 'front'], ['with a gift', { act: { kind: 'arms', name: 'gift' } }, 'pose-gift', 'front'], ['filling the bowl', { act: { kind: 'arms', name: 'bowl' } }, 'pose-bowl', 'side'],
         ['scooping', { act: { kind: 'arms', name: 'litter' } }, 'pose-litter', 'side'], ['typing', { pose: 'sit', seatH: 10, act: { kind: 'type' } }, 'pose-type', 'side'], ['gaming', { pose: 'sit', seatH: 10, act: { kind: 'game' } }, 'pose-game', 'side'], ['on the phone', { arms: 'phone' }, 'pose-phone', 'front']];
       const draw = (who, o, z) => { const cv = document.createElement('canvas'); cv.width = 60 * z; cv.height = 60 * z; const c = cv.getContext('2d'); SS.ZOOM = z; let r; try { c.scale(z, z); r = SS.artMapPose(c, who, 30, 50, Object.assign({ look: SS.mapWear(G, who), t: 0 }, o)); } finally { SS.ZOOM = 1; } return { d: c.getImageData(0, 0, cv.width, cv.height).data, w: cv.width, r }; };
@@ -6477,12 +6494,12 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       const S = G.people.sarah, K = G.people.keegan, sofa = W.pieces.find(p => p.id === 'two-seat-sofa');
       const seat = (a, i) => { const ut = W.useTiles(sofa); a.f = W.floorOf(sofa); a.x = ut[i][0] + .5; a.y = ut[i][1] + .5; a.path = []; a.act = null; SS.seatPerson(G, a, sofa, 'sit'); };
       seat(K, 0); seat(S, 1); K.act = { kind: 'game', t: 1 };
-      if (A.any()) {   // with pictures: the front sit picture and the controller, never pose-game's side picture
+      if (A.any()) {   // with pictures: side-on like everyone on a seat (Dec 22), pose-game's side picture, never the one facing you
         const asked = [], paint = A.paint; A.paint = function (id, v) { asked.push(id + ' ' + v); return paint.apply(this, arguments); };
         const cv = document.createElement('canvas'); cv.width = 60; cv.height = 70; SS.person(cv.getContext('2d'), 'keegan', 30, 50, { pose: 'sit', seatH: K.z, sit: 'front', look: SS.mapWear(G, 'keegan'), act: K.act, t: 0 });
         A.paint = paint;
-        if (!asked.some(s => s === 'pose-sit keegan.map.front')) out.push('gaming on the sofa is not the front sit picture: ' + asked.filter(s => /^pose-/.test(s)).join(', '));
-        if (asked.some(s => /^pose-game/.test(s))) out.push('gaming on the sofa still uses the side gaming picture');
+        if (!asked.some(s => s === 'pose-game keegan.map.side')) out.push('gaming on the sofa is not the side gaming picture: ' + asked.filter(s => /^pose-/.test(s)).join(', '));
+        if (asked.some(s => /^pose-sit/.test(s))) out.push('gaming on the sofa still uses the sit picture that faces you');
       }
       StudioIso.sort = items => (last = sort(items));
       for (let k = 0; k < 4; k++) {
@@ -6520,7 +6537,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       const G = SSG, A = StudioArt, out = []; G.confirm = null; G.openMode('sandbox'); G.menu = null;
       if (!A.any()) return out;   // with ?art=code there are no pose pictures
       await A.ready;
-      const POSE = { 'pose-sit front': { pose: 'sit', seatH: 0, sit: 'front' }, 'pose-sit-low front': { pose: 'sit', seatH: 0, sit: 'low' }, 'pose-game side': { act: { kind: 'game', t: 0 } },
+      const POSE = { 'pose-lounge side': { pose: 'sit', seatH: 0, sit: 'front' }, 'pose-sit-low front': { pose: 'sit', seatH: 0, sit: 'low' }, 'pose-game side': { act: { kind: 'game', t: 0 } },
         'pose-kneel side': { act: { kind: 'kneel' } }, 'pose-type side': { act: { kind: 'type' } }, 'pose-snack side': { pose: 'sit', seatH: 0, act: { kind: 'eat' } }, 'pose-read side': { pose: 'sit', seatH: 0, act: { kind: 'arms', name: 'read' } },
         'pose-paint side': { act: { kind: 'arms', name: 'paint' } }, 'pose-stir front': { act: { kind: 'arms', name: 'stir' } }, 'pose-gift front': { act: { kind: 'arms', name: 'gift' } }, 'pose-bowl side': { act: { kind: 'arms', name: 'bowl' } },
         'pose-litter side': { act: { kind: 'arms', name: 'litter' } }, 'pose-phone front': { arms: 'phone' } };
@@ -7232,6 +7249,159 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       await s.ctx.close();
     }
     report('contact sheet (dist/contact-sheet.png) and screens for the side-by-side (dist/screen-*.png)', errors);
+  }
+
+  // ---------- sitting on seats (Designer mailbox, Dec 22): on the cushion, facing the seat's way, the near arm in front ----------
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?clock=11:00' });
+    const bad = await page.evaluate(async () => {
+      const G = SSG, out = [], art = StudioArt.any(); G.confirm = null; G.menu = null; G.openMode('sandbox'); if (art) await StudioArt.loadAll();
+      const upd = SS.updateAgents, W0 = G.W, k0 = SS.view.k; SS.updateAgents = () => {};
+      const main = ['club-armchair', 'three-seat-sofa', 'two-seat-sofa', 'dining-chair', 'desk-chair', 'window-seat-cushion', 'loveseat', 'reading-chair', 'kitchen-stool', 'daybed', 'round-chair', 'egg-chair', 'wicker-chair', 'rocking-chair', 'loft-daybed', 'calm-wingback'];
+      main.forEach(id => { if (!SS.SEATS[id]) out.push(id + ' has no cushion spot (seats.js)'); });
+      Object.keys(SS.SEATS).forEach(id => { if (!SS.DEF[id]) out.push('a cushion spot for a seat that is not there: ' + id); });
+      const person = SS.person, cv = document.createElement('canvas'); cv.width = 240; cv.height = 240; const c = cv.getContext('2d', { willReadFrequently: true });
+      let at = null; SS.person = function (cc, who, x, y, o) { at = { x, y, flip: !!o.flip, back: !!o.back, sit: o.sit }; return person.apply(this, arguments); };
+      const seats = Object.keys(SS.DEF).filter(id => { const d = SS.DEF[id]; return (d.use === 'chair' || d.use === 'sofa') && (d.seat || 12) >= 9; });
+      try {
+        seats.forEach((id, i) => { const d = SS.DEF[id]; for (let r = 0; r < 4; r++) for (const who of ['sarah', 'keegan']) for (const act of [null, { kind: 'arms', name: 'read', flip: r % 2 === 0, back: false, t: 0 }]) {
+          const p = { uid: 9000 + i * 10 + r, id, x: 6, y: 6, r, f: 0, sw: 0 }, W = SS.World(SS.HOMES.philly, [p]), a = G.people[who], tag = id + ' turn ' + r + ', ' + who + (act ? ' reading' : ''); G.W = W; SS.view.k = 0;
+          a.path = []; a.on = null; a.act = null; a.arms = null; a.glance = { at: G.people[who === 'sarah' ? 'keegan' : 'sarah'], until: performance.now() + 9e5 }; a.x = 6; a.y = 6; a.f = 0; a.bubble = null; a.bar = null; a.extra = null; a.mug = false; SS.seatPerson(G, a, p, 'sit'); a.poseWas = 'sit'; a.settleAt = 0; a.act = act;
+          const q = SS.vp(a.x, a.y, a.z), z0 = [a.x, a.y, a.z].join(), P = [120, 120]; at = null; SS.lastPoseDrawn = null; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 240, 240); c.translate(P[0] - Math.round(q[0]), P[1] - Math.round(q[1])); a.draw(c, q.slice());
+          if (!art) { if (at && (at.x !== q[0] || at.y !== q[1])) out.push(tag + ': a code figure moved off its code seat'); continue; }
+          const back = r === 1 || r === 2, flip = r === 0 || r === 1, s = SS.seatSpot(W, p).at;
+          if (!at) { out.push(tag + ': nobody drawn'); continue; }
+          if (at.flip !== flip || at.back !== back) out.push(tag + ': does not face the way the seat faces');
+          const want = back ? [q[0], q[1] + s[2]] : [q[0] + (flip ? s[0] : -s[0]), q[1] + s[1]];
+          if (Math.abs(at.x - want[0]) > .01 || Math.abs(at.y - want[1]) > .01) out.push(tag + ': not on the cushion: ' + [at.x - q[0], at.y - q[1]]);
+          if ([a.x, a.y, a.z].join() !== z0) out.push(tag + ': sitting moved where they are, not only the drawing');
+          const pic = back ? /^pose-sit\..*\.back$/ : act ? /^pose-read\..*\.side$/ : /^pose-lounge\..*\.side$/; if (!pic.test(SS.lastPoseDrawn || '')) out.push(tag + ': drawn in ' + SS.lastPoseDrawn);
+          // seen from behind, no feet: nothing of theirs is drawn below the seat (their own pixels: the picture without the seat's cover)
+          if (back && !/stool/.test(id)) { c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 240, 240); const bk = SS.drawSeatBack; SS.drawSeatBack = () => {}; c.translate(P[0] - Math.round(q[0]), P[1] - Math.round(q[1])); a.draw(c, q.slice()); SS.drawSeatBack = bk;
+            const px = c.getImageData(0, P[1] + s[2] + 7, 240, 30).data; if (px.some((v, j) => j % 4 === 3 && v)) out.push(tag + ': their feet show under the seat'); }
+          // the near arm is in front of them: drawn again after them, exactly as the seat's own pixels, only seen from the front
+          c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 240, 240); c.translate(120, 120); const has = SS.drawSeatArm(c, W, p), arm = c.getImageData(0, 0, 240, 240).data; c.setTransform(1, 0, 0, 1, 0, 0);
+          if (has !== (!back && !!SS.seatSpot(W, p).arm)) out.push(tag + ': the near arm is ' + (has ? '' : 'not ') + 'drawn in front');
+          if (has) { let n = 0, soft = 0; for (let j = 3; j < arm.length; j += 4) { if (arm[j]) n++; if (arm[j] && arm[j] < 255) soft++; } if (n < 20) out.push(tag + ': the near arm is only ' + n + ' pixels'); if (soft) out.push(tag + ': the near arm has ' + soft + ' see-through edge pixels'); }
+        } });
+        // the desk chair's front picture is mirrored to face its own way; its back pictures aren't
+        if (art) { const d = SS.DEF['desk-chair'], e = StudioArt.entry('desk-chair'); for (let r = 0; r < 4; r++) if ((SS.artPieceView(d, {}, r).flip !== SS.artTurn(e, r).flip) !== (r === 0 || r === 3)) out.push('the desk chair, turn ' + r + ', is mirrored wrong'); }
+      } finally { SS.person = person; G.W = W0; SS.updateAgents = upd; SS.view.k = k0; ['sarah', 'keegan'].forEach(w => { G.people[w].glance = null; G.people[w].act = null; SS.agentGetUp(G, G.people[w]); }); }
+      return [...new Set(out)].slice(0, 30);
+    });
+    report('sitting on seats (Dec 22): every seat in 4 turns, Sarah and Keegan, still and reading: on the cushion, facing the seat\'s way, the near arm in front, no feet from behind; code figures as they were', bad.concat(errors));
+    await ctx.close();
+  }
+
+  // ---------- a room joined to the house (Designer mailbox, Dec 22): walls and floor edges draw in order, and erasing a wall keeps both rooms ----------
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const bad = await page.evaluate(async () => {
+      const G = SSG, out = [], E = SS._build; G.confirm = null; G.menu = null; SS.setClock(14, 0); G.openMode('sandbox');
+      const pieces = G.W.pieces.map(p => { const q = {}; for (const k in p) if (k !== 'work') q[k] = p[k]; return JSON.parse(JSON.stringify(q)); }), sort = StudioIso.sort, k0 = SS.view.k, L0 = SS.view.L;
+      const step = (D, ...a) => { const q = E.roomEdit(D, ...a); if (!q.D) out.push('the test room does not fit: ' + q.why); return q.D || D; };
+      const base = () => SS.toLotForm(SS.HOMES.philly), homes = { 'one room': step(base(), 0, 12, 6, 16, 13, 'nina') };
+      homes['two rooms and upstairs'] = step(step(step(base(), 0, 12, 6, 16, 10, 'nina'), 0, 0, 5, 4, 10), 1, 12, 6, 14, 9);
+      const look = SS.look(new Date(2026, 5, 10, 14, 0), 'sandbox'), box = s => s.axis === 'x' ? [s.x, s.x + 1, s.y, s.y] : [s.x, s.x, s.y, s.y + 1];
+      try { for (const h in homes) { const W = SS.World(homes[h], pieces); for (let k = 0; k < 4; k++) for (let f = 0; f < W.floors; f++) for (const mode of ['up', 'cut']) {
+        SS.view.k = k; SS.view.L = W.lot; let last = null; StudioIso.sort = i => (last = sort(i)); SS.drawScene(document.createElement('canvas').getContext('2d'), W, { floor: f, walls: mode, t: 0, look, agents: [], version: 'join' + h + k + f + mode }); StudioIso.sort = sort;
+        const ws = last.map((q, i) => [q, i]).filter(q => q[0].kind === 'wall'); let n = 0;
+        for (const [a, i] of ws) for (const [b, j] of ws) { if (i >= j || a.r <= b.l + 1 || b.r <= a.l + 1 || a.b <= b.t || b.b <= a.t) continue;
+          const p = box(a.s), q = box(b.s); if (p[0] >= q[1] && p[2] >= q[3] && p[0] + p[1] + p[2] + p[3] > q[0] + q[1] + q[2] + q[3]) n++; }   // a, drawn first, is wholly nearer than b
+        if (n) out.push(h + ', view ' + k + ', floor ' + (f + 1) + ', walls ' + mode + ': ' + n + ' wall(s) drawn over a nearer one');
+      } } } finally { StudioIso.sort = sort; SS.view.k = k0; SS.view.L = L0; }
+      // the floor's front edge follows the tiles: every stretch has floor behind it and none in front, and none is missing
+      const L = { '0,0': 1, '1,0': 1, '2,0': 1, '0,1': 1 }, has = (x, y) => !!L[x + ',' + y], runs = SS._slabRuns(0, 0, 4, 4, has); let len = 0;
+      runs.forEach(r => { for (let i = r.a; i < r.b; i++) { len++; if (!(r.axis === 'x' ? has(i, r.at - 1) && !has(i, r.at) : has(r.at - 1, i) && !has(r.at, i))) out.push('a floor edge where there is no floor: ' + JSON.stringify(r)); } });
+      if (len !== 5) out.push('an L-shaped floor has ' + len + ' tiles of front edge, not 5');
+      return out;
+    });
+    // erase the wall between two rooms in Life: both keep their floor and paper, the coins come back, she can walk through, and it's kept; undo and drawing it again put it back
+    const er = await page.evaluate(async () => {
+      const G = SSG, out = []; G.openMode('life'); G.toastT = null; SS.goHome(G, 'lot-small'); SS.enterBuild(G); G.build.tool = 'room'; G.save.coins = 900;
+      const room = (a, b) => { G.build.tool = 'room'; SS.buildDragStart(G, [a[0], a[1], a[0] + .5, a[1] + .5]); SS.buildDrag(G, [b[0], b[1], b[0] + .5, b[1] + .5]); SS.buildDragEnd(G); };
+      room([2, 2], [4, 4]); room([5, 2], [7, 4]); const R = () => G.W.home.floors[0].rooms; if (R().length !== 2) return ['two rooms side by side did not build: ' + R().length];
+      const looks = () => JSON.stringify(R().map(r => { const o = Object.assign({}, r, { t: r.t.length }); return o; })), l0 = looks(), c0 = G.save.coins, seg = () => G.W.seg(0, 5, 3, 'y'), pick = () => { G.build.wall = { f: 0, run: SS.wallRun(G.W, 0, seg()).map(q => [q.x, q.y, q.axis]) }; };
+      pick(); const len = G.build.wall.run.length; SS.eraseWall(G);
+      if (R().length !== 2 || looks() !== l0) out.push('erasing the wall changes a room: ' + looks() + ' was ' + l0);
+      const op = seg(); if (op && op.op !== 'open') out.push('the erased wall is still there (' + op.op + ')');
+      if (G.save.coins !== c0 + len * 5) out.push('erasing gives back ' + (G.save.coins - c0) + ' coins, not ' + len * 5);
+      const way = G.W.path({ f: 0, x: 4, y: 3 }, (f, x, y) => f === 0 && x === 5 && y === 3); if (!way || way.length > 2) out.push('she can not walk through where the wall was');
+      G.doUndo(); if (!seg() || seg().op === 'open' || G.save.coins !== c0) out.push('undo does not put the wall and the coins back (' + JSON.stringify([seg() && seg().op, G.save.coins, c0]) + ')');
+      pick(); SS.eraseWall(G); window.__l0 = l0; return out;
+    });
+    const l0 = await page.evaluate(() => window.__l0); await page.waitForTimeout(300); await reload(page);
+    const kept = await page.evaluate(l0 => { const G = SSG, out = []; G.confirm = null; G.menu = null; G.openMode('life'); const s = G.W.seg(0, 5, 3, 'y'), l = JSON.stringify(G.W.home.floors[0].rooms.map(r => Object.assign({}, r, { t: r.t.length })));
+      if (l !== l0 || (s && s.op !== 'open')) out.push('after a reload the joined rooms are not as she left them: ' + l);
+      const D = SS._build.wallEdit(SS.toLotForm(SS.homeData(G.save, G.save.home)), 0, 'y', 5, 2, 5).D, w = D && SS.World(D, []).seg(0, 5, 3, 'y'); if (!w || w.op === 'open') out.push('drawing the wall again does not close it');
+      return out; }, l0);
+    report('a joined room (Dec 22): no wall over a nearer one in 4 turns, 3 floors, walls up and cut; floor edges only on floor; an erased wall keeps both rooms\' floor and paper, gives its coins back, undoes, reloads and can be drawn again', bad.concat(er, kept, errors));
+    await ctx.close();
+  }
+
+  // ---------- the music never stops (Keegan, Dec 22): 1 to 2 seconds after a song ends the next fades in ----------
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-12-24&clock=11:00' }), bad = [];
+    await page.evaluate(() => { SSG.confirm = null; SSG.menu = null; SSG.openMode('life'); }); await tapAt(page, 120, 200);
+    const on = await page.waitForFunction(() => StudioSound.ready() && SS.snd.M.song && !SS.snd.M.song.pending, null, { timeout: 20000 }).then(() => true, () => false);
+    if (!on) bad.push('no song plays at home after a tap');
+    else for (let i = 0; i < 2; i++) {
+      const gap = await page.evaluate(() => new Promise(ok => { const M = SS.snd.M, S = StudioSound, was = M.song.id; M.song.failed = true; const t0 = S.now; (function look() { if (M.state === 'gap') return ok({ was, wait: M.until - S.now, scene: M.scene }); if (S.now - t0 > 3) return ok(null); setTimeout(look, 10); })(); }));
+      if (!gap) { bad.push('a song that ends leaves no gap'); break; }
+      if (!(gap.wait > .8 && gap.wait <= 2.05)) bad.push('the next song starts ' + gap.wait.toFixed(2) + ' s after one ends, not 1 to 2');
+      const next = await page.evaluate(() => new Promise(ok => { const M = SS.snd.M, S = StudioSound, t0 = S.now, g = []; (function look() { const s = M.song; if (s && !s.pending) g.push(s.out.gain.value); if (g.length && g[g.length - 1] > .99) return ok({ id: s.id, first: g[0], n: g.length, wait: S.now - t0, media: !!s.media }); if (S.now - t0 > 15) return ok({ id: s && s.id, g: g.slice(-3) }); setTimeout(look, 30); })(); }));
+      if (next.first === undefined) { bad.push('the next song never comes up to full: ' + JSON.stringify(next)); break; }
+      else { if (next.first > .4) bad.push('the next song starts at full instead of fading in (' + next.first + ')'); if (next.id === gap.was) bad.push('the same song plays twice in a row (' + next.id + ')'); if (!/^xmas-[123]$/.test(next.id)) bad.push('in December home plays ' + next.id + ', not a carol'); }
+    }
+    report('the music never stops (Dec 22): the next song fades in 1 to 2 seconds after one ends, a different one, a carol in December', bad.concat(errors));
+    await ctx.close();
+  }
+
+  // ---------- someone walking past never puts furniture through a wall (Dec 22): one cat, then one person, at every step of
+  // every floor on purpose, so it no longer depends on where a cat is when "Sarah's playtest" looks ----------
+  {
+    const { ctx, page, errors } = await fresh({ scale: 1, init: () => localStorage.setItem('ss.gift', '1') });
+    const bad = await page.evaluate(async () => {
+      const G = SSG, out = []; G.confirm = null; G.openMode('sandbox'); G.menu = null; if (window.StudioArt) await StudioArt.loadAll();
+      const W = G.W, sort = StudioIso.sort, k0 = SS.view.k, upd = SS.updateAgents, K = ['x0', 'x1', 'y0', 'y1', 'l', 't', 'r', 'b']; SS.updateAgents = () => {};
+      const cv = document.createElement('canvas'); cv.width = SS.WORLD[0]; cv.height = SS.WORLD[1]; let n = 0, crossed = 0;
+      for (const A of [G.cats.louie, G.people.sarah]) for (let k = 0; k < 4; k++) for (const f of [0, 1, 2]) for (const walls of ['up', 'cut']) {
+        const pts = []; A.on = null; A.z = 0; A.f = f; A.pose = 'walk1'; SS.view.k = k; SS.view.L = W.lot;
+        for (let a = 0; a < W.lot; a++) for (let b = 0; b < W.lot; b++) { if (!W.walkable(f, a, b)) continue; pts.push([a + .5, b + .5]); [[1, 0], [0, 1]].forEach(q => { if (W.walkable(f, a + q[0], b + q[1])) [.25, .5, .75].forEach(t => pts.push([a + .5 + q[0] * t, b + .5 + q[1] * t])); }); }
+        // the drawing list, caught with the walker at three spots: the rest of the steps are worked out from those
+        const cap = (x, y) => { let raw = null; A.x = x; A.y = y; StudioIso.sort = i => { raw = i.slice(); return sort(i); }; SS.drawScene(cv.getContext('2d'), W, { floor: f, walls, t: 0, look: SS.look(new Date(2026, 5, 10, 14), 'sandbox'), agents: [A], version: 'walk' }); StudioIso.sort = sort; return raw; };
+        const L = cap(5.5, 5.5), me = l => l.find(q => q.kind === 'agent'), mv = me(L), a0 = Object.assign({}, mv, { drawn: mv.drawn.slice() }), ax = me(cap(6.5, 5.5)), ay = me(cap(5.5, 6.5));
+        for (const [x, y] of pts) {
+          const u = x - 5.5, v = y - 5.5, at = (o, p, q) => o + u * (p - o) + v * (q - o); K.forEach(q => { mv[q] = at(a0[q], ax[q], ay[q]); }); mv.drawn = a0.drawn.map((o, i) => at(o, ax.drawn[i], ay.drawn[i]));
+          const last = sort(L); n++;
+          last.forEach((w, i) => { if (!w.plane || w.kind !== 'wall') return; last.forEach((o, j) => {
+            const d = o.drawn || [o.l, o.t, o.r, o.b]; if (o.kind !== 'piece' || d[2] <= w.l || w.r <= d[0] || d[3] <= w.t || w.b <= d[1]) return; crossed++;
+            const lo = w.plane.axis === 'x' ? o.y0 : o.x0, hi = w.plane.axis === 'x' ? o.y1 : o.x1, pl = w.plane.at; if (lo < pl - 1e-4 && hi > pl + 1e-4) return;
+            const front = lo >= pl - 1e-4; if (front !== (j > i)) out.push(o.p.id + ' draws ' + (front ? 'behind' : 'over') + ' a wall while ' + A.who + ' walks at ' + [x, y] + ', floor ' + (f + 1) + ', view ' + k + ', walls ' + walls);
+          }); });
+        }
+      }
+      SS.view.k = k0; SS.updateAgents = upd; if (n < 5000 || !crossed) out.push('only ' + n + ' steps looked at');
+      return out.length > 8 ? out.slice(0, 8).concat('... ' + out.length + ' in all') : out;
+    });
+    report('someone walking past (Dec 22): a cat and a person at every step of 3 floors, 4 turns, walls up and cut: no furniture on the wrong side of a wall', bad.concat(errors));
+    await ctx.close();
+  }
+
+  // ---------- a growing plant stands in its bed or pot (Dec 22): its picture's foot is at the middle of the tile, not above it ----------
+  if (!ART_CODE) {
+    const { ctx, page, errors } = await fresh({ scale: 1, init: () => localStorage.setItem('ss.gift', '1') });
+    const bad = await page.evaluate(async () => {
+      const G = SSG, out = []; G.confirm = null; G.openMode('sandbox'); await StudioArt.loadAll(); let n = 0;
+      SS.CATALOG.filter(d => d.plant && SS.artPieceReady(d)).forEach(d => [0, .4, .7, 1].forEach(g => { for (let r = 0; r < 4; r++) {
+        const p = { id: d.id, w: 1 }; p.g = SS.plantFull(SS.plantRow(p)) * g; const b = SS.artPieceBox(d, p, r, 10); n++;   // the soil it stands on: 10 up, the tile's middle 5.5 down
+        if (!b || b[3] < -10 + 5 || b[3] > -10 + 11) out.push(d.id + ' at ' + g + ', turn ' + r + ': its foot is at ' + (b && b[3]) + ', not in the soil at ' + (-10 + 5.5));
+      } }));
+      if (!n) out.push('no plant pictures looked at');
+      return out.slice(0, 8);
+    });
+    report('plants stand in their soil (Dec 22): every plant picture, 4 stages, 4 turns', bad.concat(errors));
+    await ctx.close();
   }
 
   await browser.close(); server.close();

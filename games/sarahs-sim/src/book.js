@@ -340,7 +340,14 @@
         draw: function (c, p) {
           if (a.kind === 'cat') SS.cat(c, a.who, p[0], p[1], { pose: a.pose === 'walk1' || a.pose === 'walk2' ? 'sit' : a.pose, flip: a.flip, hat: r.xmas });
           else if (a.pose === 'bath') SS.bathPerson(c, p[0], p[1] - 7, { who: a.who, flip: a.flip, t: 0 });
-          else SS.person(c, a.who, p[0], p[1], { pose: a.pose === 'walk1' || a.pose === 'walk2' ? 'stand' : a.pose, flip: a.flip, back: !!a.back, sit: a.back && a.pose === 'sit' ? 'back' : undefined, t: 0, arms: a.back ? null : a.arms, seatH: a.z, look: a.wear || null });   // facing as they were seen (Facing, Dec 15)
+          else {
+            // on a seat: on its cushion and facing its way, as in the home (seats.js); anyone else facing as they were seen (Dec 15)
+            var seat = a.pose === 'sit' && a.on && (a.z || 0) >= 9 && SS.artSits(a.who, a.wear) ? W.byUid[a.on + 1e6] : null, fc = seat ? SS.seatFace(seat) : a, behind = a.pose === 'sit' && !!fc.back;
+            if (seat) p = SS.seatPoint(W, seat, p, fc.flip, behind);
+            var figure = function () { return SS.person(c, a.who, p[0], p[1], { pose: a.pose === 'walk1' || a.pose === 'walk2' ? 'stand' : a.pose, flip: fc.flip, back: !!fc.back, sit: behind ? 'back' : undefined, t: 0, arms: fc.back ? null : a.arms, seatH: a.z, look: a.wear || null }); }, top = seat && behind ? SS.hideLegs(c, seat, p, figure) : figure();
+            if (seat && !behind) SS.drawSeatArm(c, W, seat);
+            else if (seat && !/stool/.test(seat.id) && top !== undefined) SS.drawSeatBack(c, W, seat, top + SS.SIT_BODY[a.who].hip - 12, p[0]);
+          }
         } };
     });
     var cv = document.createElement('canvas'); cv.width = SS.WORLD[0]; cv.height = SS.WORLD[1];

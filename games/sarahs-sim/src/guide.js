@@ -518,7 +518,7 @@
     lines.forEach(function (l, j) { SS.vt(l, x + 9, y + 18 + j * lh, P.ink, 12); });
     SS.hit(G, x, y, w, h, function () { SS.closeTip(G); }, { tipCard: true });
     var b1x = x + w - 126, b2x = x + w - 50, bby = y + h - 19;
-    R(b1x, bby, 72, 14, '#fff6ea'); R(b1x, bby + 13, 72, 1, P.trayEdge); c.strokeStyle = P.rose; c.strokeRect(b1x + .5, bby + .5, 71, 13); txt('IN THE GUIDE', b1x + 36, bby + 4, P.rose, 6, 'center');
+    R(b1x, bby, 72, 14, '#fff6ea'); R(b1x, bby + 13, 72, 1, P.trayEdge); c.strokeStyle = P.rose; c.strokeRect(b1x + .5, bby + .5, 71, 13); txt('IN THE GUIDE', b1x + 36, bby + 4, P.rose, 6, 'center', 66);
     SS.hit(G, b1x - 2, bby - 2, 76, 18, function () { var bk = G.menu; SS.closeTip(G); SS.openGuidePage(G, info[1], bk); }, { tipCard: true, tipGuide: true });
     SS.btn(b2x, bby, 42, 'GOT IT', true, 14, 6); SS.hit(G, b2x - 2, bby - 2, 46, 18, function () { SS.closeTip(G); }, { tipCard: true, tipGot: true });
     // its pointer, toward the thing it means
