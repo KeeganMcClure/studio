@@ -62,7 +62,7 @@ function say(name,text,o={}){
   if(o.auto&&Bt&&fastOn())o.auto=Math.round(o.auto*.5);
   dlg={res,text,done:false,keep:o.keep,auto:o.auto};
   box={name:name||'',text,typed:0,more:false,as:!name&&o.as||''};
- if(o.garble){box.real=text;box.text=StudioShift.garble(text,text.length)}  // a garbled line types wrong and settles before it finishes (spec 026)
+ if(o.garble){box.real=text;box.text=o.from!=null?fmt(o.from):StudioShift.garble(text,text.length)}  // o.from: what shows before it settles (a role's name at home, Season 2)  // a garbled line types wrong and settles before it finishes (spec 026)
   if(o.instant||o.keep&&o.instant!==false&&Bt){finishType();return}
   typeNext(dlg);
  });
