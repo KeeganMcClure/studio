@@ -233,6 +233,10 @@ const perksOf=a=>[...new Set([a&&a.arc&&a.arc.perk].concat(((a&&a.arcsDone)||[])
 // a finished or ended arc leaves the agent's arc slot: its record stays (with any perk) and the slot is free
 function arcArchive(a){if(!a||!a.arc)return;const r=a.arc;a.arcsDone=(a.arcsDone||[]).concat([{m:r.m,season:r.season|0||1,end:r.end||'',perk:r.perk||''}]);a.arc=null}
 function perkOn(m,id){if(!(m&&perkHas(m.a,id)))return false;const k='arc'+id+m.a.id;if(G.fs.perk[k])return false;G.fs.perk[k]=1;return true}
+// Read the room (a Season 2 arc perk): someone a case marks lies:true (or a function that says so now) is lying or
+// hiding something; the first one each case, after they talk, the perk's agent says so in one line of narration
+async function readRoom(n){if(!(typeof n.lies==='function'?n.lies():n.lies))return;const m=live().find(x=>perkHas(x.a,'readroom'));if(!m||!perkOn(m,'readroom'))return;
+ await say('',fillT(BLS.HOMEW.readRoom,{n:m.name,'n@':m.a}))}
 async function badge(m){if(!perkOn(m,'duty'))return false;await say('',fillT(BLS.HOMEW.perkUsed,{p:BLS.HOMEW.perks.duty[0],n:m.name}),{auto:1000});return true}
 const bondNow=(a,j)=>{const b=a.bonds[j],cha=a.stats.CHA||10;return Math.max(0,(b.score??cha)-((a.bondDmg||[])[j]||0))};
 // Breaking Point: SAN minus POW, reset after each one (Sanity; SAN loss table)

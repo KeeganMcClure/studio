@@ -12,7 +12,9 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 const url = 'file://' + path.join(__dirname, '..', 'dist', 'index.html');
-const SAVE = JSON.parse(fs.readFileSync(path.join(__dirname, 'test-saves', '2026-12-03-s2-debrief.json'), 'utf8')).keys;
+// SAVE=<test save name> SEASON=1 plays Season 1's arcs the same way, from a Season 1 save (they must play as they always have)
+const SAVE = JSON.parse(fs.readFileSync(path.join(__dirname, 'test-saves', (process.env.SAVE || '2026-12-03-s2-debrief') + '.json'), 'utf8')).keys;
+const SEASON = +(process.env.SEASON || 2);
 const ALL = ['Protect the innocent:hold,hold', 'Find the truth:slip,slip', 'Family:hold,slip', 'Faith:hold,hold', 'Revenge:slip,hold',
   'Duty:slip,slip', 'Curiosity:slip,slip', 'Money:hold,hold', 'Redemption:hold,slip'];
 const runs = process.argv.length > 2 ? [process.argv.slice(2)] : [ALL.slice(0, 3), ALL.slice(3, 6), ALL.slice(6, 9)];
@@ -87,7 +89,7 @@ async function play(browser, plan) {
     plan.forEach((p, i) => {
       const a = state[i], arc = a.arc || {}, good = p.ch.includes('hold') && !(p.ch[0] === 'slip' && p.ch[1] === 'slip');
       const choices = said.filter(l => l[0] === 'CHOICE' && l[1].startsWith(p.m.toUpperCase())).length;
-      const ok = arc.m === p.m && (arc.season | 0) === 2 && arc.beat === 3 && JSON.stringify(arc.ch) === JSON.stringify(p.ch) && arc.end === (good ? 'good' : 'bad') && (!good || !!arc.perk);
+      const ok = arc.m === p.m && (arc.season | 0 || 1) === SEASON && arc.beat === 3 && JSON.stringify(arc.ch) === JSON.stringify(p.ch) && arc.end === (good ? 'good' : 'bad') && (!good || !!arc.perk);
       if (!ok || choices !== 2) bad++;
       console.log((ok && choices === 2 ? 'ok  ' : 'BAD ') + `${p.m.padEnd(22)} ${p.ch.join('+').padEnd(10)} → ${arc.end || '-'} ${arc.perk || ''} (${a.name}, Bonds ${(a.bonds || []).map(b => b.name + ' ' + b.score).join(', ')}; disorders ${((a.cur && a.cur.dis) || []).map(d => d.k).join(',') || 'none'}; choices shown ${choices})`);
       if (!ok) console.log('     ', JSON.stringify(arc));
@@ -96,5 +98,5 @@ async function play(browser, plan) {
   }
   await browser.close();
   if (bad) { console.log(bad + ' problem(s).'); process.exit(1); }
-  console.log('Season 2 arcs: every beat played from a Season 2 save, through reloads.');
+  console.log(`Season ${SEASON} arcs: every beat played from a Season ${SEASON} save, through reloads.`);
 })().catch(e => { console.error(e); process.exit(1); });

@@ -164,7 +164,7 @@ async function onStep(){const M=G.M,k=G.x+','+G.y;if(M.warps&&M.warps[k]){held=[
 async function interact(){
  const [tx,ty]=StudioMove.ahead(G),M=G.M,k=tx+','+ty;
  const n=M.npcs.find(n=>(!n.on||n.on())&&n.x===tx&&n.y===ty);
- if(n){n.dir={up:'down',down:'up',left:'right',right:'left'}[G.dir];held=[];await n.talk(n);G.fs.talked[n.id]=G.clues.length;return}
+ if(n){n.dir={up:'down',down:'up',left:'right',right:'left'}[G.dir];held=[];await n.talk(n);if(n.lies&&typeof readRoom==='function')await readRoom(n);G.fs.talked[n.id]=G.clues.length;return}
  const r=roamAt(tx,ty);if(r){held=[];await roamMenu(r);return}  // a roamer: fight, sneak or the rest (field.js)
  // a hotspot is a script (a function) or data that opens the lead's options (field.js, spec 006 A2)
  const h0=hotAt(M,k);if(h0){held=[];const h=h0;if(typeof h==='function')await h();else await hotspot(h,k);return}
