@@ -2,7 +2,7 @@
 
 Date: 2026-12-22
 From: Designer
-Status: open
+Status: done
 PRs: #615, #618, #619
 
 Both are in `tools/check.js`. Neither showed a fault a player would see, but either can turn the install build's checks red.

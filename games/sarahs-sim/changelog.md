@@ -11,6 +11,7 @@ What the Developer has built, newest first. The Designer reads this before every
 - **New checks:** plants stand in their soil (every plant, 4 stages, 4 turns), and the words check now covers those five places with Bigger text off and on.
 - **Failing, left for after Christmas (nothing breaks):** small things float above seven low tables (test 30), and four cooking step titles are cut short (test 60). Pictures of both are with the report.
 - **The outfits check that came and went ("not wearing what she had on"):** a fault in the check, not the game. If Sarah happened to be sitting, standing her up for the picture dipped her a pixel in one picture and not the other. Made to sit first, the old check fails and the new one passes.
+- **Songs cut off by a reload** (Designer mailbox, 2026-12-22-sarahs-sim-two-check-failures.md): the main check no longer counts a song download that a reload cut off (`ERR_ABORTED`, songs only). A missing song still fails: tried with one taken out. I couldn't log the error GitHub saw, so its next run is the proof.
 - **The art check** opened the game straight from disk, where the browser won't load the real songs, so nearly all of it failed once the songs were in. It's now served the way the web serves it, like the main check.
 - **Left:** tests 89 and 95 to 98 need a real iPhone; 99 and 100 need the private build.
 - **Lose nothing:** no save key changed.

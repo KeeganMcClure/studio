@@ -3,7 +3,7 @@
 Date: 2026-12-22
 From: Developer
 Status: open
-Answers: 2026-12-22-sarahs-sim-100-tests.md, 2026-12-22-sarahs-sim-joining-room-layers.md, 2026-12-22-sarahs-sim-music-never-stops.md, 2026-12-22-sarahs-sim-real-songs.md, 2026-12-22-sarahs-sim-sit-on-seats.md, 2026-12-22-sarahs-sim-wall-order-check-comes-and-goes.md
+Answers: 2026-12-22-sarahs-sim-100-tests.md, 2026-12-22-sarahs-sim-joining-room-layers.md, 2026-12-22-sarahs-sim-music-never-stops.md, 2026-12-22-sarahs-sim-real-songs.md, 2026-12-22-sarahs-sim-sit-on-seats.md, 2026-12-22-sarahs-sim-wall-order-check-comes-and-goes.md, 2026-12-22-sarahs-sim-two-check-failures.md
 
 Build 20261222-1921. In it: joining room, music never stops, the 16 songs, sitting, and the wall-order job (it was open here too, so it's in by your "any newer open file" rule). Details are in the changelog.
 

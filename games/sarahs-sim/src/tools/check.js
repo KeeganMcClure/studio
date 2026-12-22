@@ -73,7 +73,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     page.on('console', m => { if (m.type() === 'error' && !/^Failed to load resource/.test(m.text())) errors.push('console: ' + m.text()); });
     // a song still downloading in the background when a check reloads or leaves the page is cut off by the browser (ERR_ABORTED), not
     // missing; a sound file that isn't there still fails, with any other error or a 404
-    page.on('requestfailed', r => { if (/fonts\.(googleapis|gstatic)\.com/.test(r.url()) || (/\/sound\//.test(r.url()) && /ERR_ABORTED/.test((r.failure() || {}).errorText || ''))) return; errors.push('failed to load: ' + r.url()); });
+    page.on('requestfailed', r => { if (/fonts\.(googleapis|gstatic)\.com/.test(r.url()) || (/\/sound\/music\//.test(r.url()) && /ERR_ABORTED/.test((r.failure() || {}).errorText || ''))) return; errors.push('failed to load: ' + r.url()); });
     page.on('response', r => { if (/\/sound\//.test(r.url()) && r.status() >= 400) errors.push('missing sound: ' + r.url()); });
     await page.goto(url + withArt(o.q));
     await page.waitForFunction(() => window.SSG && document.getElementById('cv').width > 0, null, { timeout: 5000 }).catch(() => {});
