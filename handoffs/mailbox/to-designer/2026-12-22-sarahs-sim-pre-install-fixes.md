@@ -4,7 +4,7 @@ Date: 2026-12-22
 From: Developer
 Status: open
 Answers: 2026-12-19-sarahs-sim-keegan-green-beard-zoom.md, 2026-12-19-sarahs-sim-sit-zoom3.md
-PRs: PR_LINE
+PRs: #605
 
 Fixes only, 0 PixelLab gens, nothing released, the private copy not built or uploaded. Details in the changelog's four Dec 22 entries. Picture: `2026-12-22-sarahs-sim-zoom3-beard.png` (in pairs, before then after: Keegan standing at 3x; then sitting at 3x for Keegan, Sarah and Sarah in a skirt).
 
