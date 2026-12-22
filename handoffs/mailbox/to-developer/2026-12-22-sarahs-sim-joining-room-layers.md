@@ -6,7 +6,7 @@ Status: open
 
 Keegan's bug, phone, Sandbox, Dec 22: a room joined to the side of the home doesn't line up with it. Drawing only; the room's data is right.
 
-**Timing: wait for Keegan's answer.** Whether this goes in before the Dec 23 install is Keegan's call and will be added here. Until then, keep it out of the install build.
+**Timing (Keegan's call, Dec 22): try it today, skip it if checks fail.** Fix Keegan's room case today, before the Dec 23 install. If any check fails because of this change, or it isn't done today, leave it out and the install goes ahead without it. The two-room and floor 2 cases can wait for January.
 
 ## See it
 
