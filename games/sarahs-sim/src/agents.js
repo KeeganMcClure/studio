@@ -662,7 +662,7 @@
     }
     if (a.together && !A.kComing) keeganComes(G, A);
     // face the target
-    var tp = tg.agent ? { x: tg.agent.x, y: tg.agent.y } : tg.piece ? (function () { var ft = W.foot(tg.piece.host ? W.hostOf(tg.piece) : tg.piece.wall ? null : tg.piece) || [0, 0, 0, 0]; return tg.piece.wall ? { x: tg.piece.wall[0] + .5, y: tg.piece.wall[1] } : { x: (ft[0] + ft[2]) / 2, y: (ft[1] + ft[3]) / 2 }; })() : { x: s.x, y: s.y - 1 };
+    var tp = tg.agent ? { x: tg.agent.x, y: tg.agent.y } : tg.piece ? (function () { if (tg.piece.wall) return { x: tg.piece.wall[0] + .5, y: tg.piece.wall[1] };   /* a wall piece (the string lights): its wall spot; W.foot has no floor tiles for it, and threw (pre-install sweep, Dec 22) */ var hp = tg.piece.host ? W.hostOf(tg.piece) : tg.piece, ft = (hp && W.foot(hp)) || [0, 0, 0, 0]; return tg.piece.wall ? { x: tg.piece.wall[0] + .5, y: tg.piece.wall[1] } : { x: (ft[0] + ft[2]) / 2, y: (ft[1] + ft[3]) / 2 }; })() : { x: s.x, y: s.y - 1 };
     var dx = tp.x - s.x, dy = tp.y - s.y; s.flip = (dx - dy) < 0; s.back = (dx + dy) < 0;
     if (a.how === 'sit') seatOn(W, s, tg.piece, 'sit');
     if (a.fx === 'eat' && tg.piece && tg.piece.host) { // eat sitting at the table, on its nearest free chair (action-poses-v1)

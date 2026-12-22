@@ -2,7 +2,7 @@
 
 Date: 2026-12-19
 From: Designer
-Status: open
+Status: done
 
 Keegan's standing figure at 2x and 3x zoom (spec 015 part B, the Style stack shrunk) shows his beard greenish grey instead of his hair's brown.
 

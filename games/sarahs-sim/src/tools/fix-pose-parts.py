@@ -57,7 +57,7 @@ def heads_for(pid, body, size, view):
     # the head boxes for this picture, at its own size (zoom is twice the map), as [(head, face), ...]; none for photos
     hs = ART.get(pid, {}).get('heads') or {}
     if size == 'photo': return []
-    s = 2 if size == 'zoom' else 1
+    s = 2 if size == 'zoom' else (3 if size == 'zoom3' else 1)
     if pid in PAIRS: h = hs.get('map.' + view) or {}; boxes = [h[w] for w in ('sarah', 'keegan') if w in h]
     else:
         h = hs.get('%s.map.%s' % (body, view)) or (hs.get('sarah.map.' + view) if body == 'sarah-skirt' else None)
@@ -80,7 +80,7 @@ def find(name):
     BOTS = (BLUE, YELLOW) if pair else (BLUE,)
     TOPS = (RED, GREEN)   # the top and sleeves (in a pair: each one's top)
     heads = heads_for(pid, body, size, view)
-    s = 2 if size == 'zoom' else (3 if size == 'photo' else 1)
+    s = 2 if size == 'zoom' else (3 if size in ('photo', 'zoom3') else 1)
     col = lambda p: pa[p[0], p[1]][:3]
     bad = {}   # each wrong pixel and the parts it may take instead
     inbox = lambda p, b: b and b[0] <= p[0] <= b[2] and b[1] <= p[1] <= b[3]

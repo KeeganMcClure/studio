@@ -198,7 +198,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       const P = k => document.dispatchEvent(new KeyboardEvent('keydown', { key: K[k] }));
       const n0 = W.pieces.length;
       // a big piece by buttons: take the card, move, turn, place
-      G.tray.open = true; G.tray.tab = 'seating'; G.focus = null;
+      G.tray.open = true; G.tray.tab = 'seating'; G.focus = null; G.toastT = null; G.toastQ.length = 0;   // a dated message (FIRST SNOW, Dec 21 on) takes the first A
       P('a'); if (G.focus !== 'cards') out.push('A does not move the cursor into the catalog');
       P('a'); if (!G.hold) out.push('A on a card does not pick the piece up');
       const r0 = G.hold && G.hold.r; P('sel'); if (G.hold && G.hold.r === r0) out.push('Select does not turn the held piece');
@@ -1892,7 +1892,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         window.__cap = used + 200000;
         await frame(); SS.openCamera(G); SS.snap(G); const shot2 = G.camera.shot; G.camera = null;
         if (shot2.inBook) out.push('a photo was kept with no room to spare for the home');
-        if (!G.toastT || !/NO ROOM/.test(G.toastT.text)) out.push('no gentle note when there is no room for a photo');
+        if (![G.toastT].concat(G.toastQ).some(t => t && /NO ROOM/.test(t.text))) out.push('no gentle note when there is no room for a photo');   // shown, or waiting behind a dated message (FIRST SNOW, Dec 21 on)
         const t0 = JSON.parse(localStorage.getItem(SS.PRE + 'life')).savedAt; G.W.pieces[0].sw = 2; G.changed(true);
         if (JSON.parse(localStorage.getItem(SS.PRE + 'life')).savedAt === t0) out.push('the home stops saving once photos fill the space');
         // a save that can't fit keeps the last one that did, and says so
@@ -7087,6 +7087,29 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       return out;
     });
     report('Ralph sits, runs from the vacuum facing the way he goes, and leaves after two chases or 8 seconds (Keegan, Dec 13)', bad.concat(errors)); await ctx.close();
+  }
+
+  // ---------- 6zz. every action on every piece in the starting home runs (pre-install sweep, Dec 22) ----------
+  // LIGHT on the string lights threw as Sarah got there (a wall piece has no floor tiles to face), so the game showed
+  // SOMETHING WENT WRONG and the action broke half way. Each kind of piece's every action, at 2 PM, with nothing thrown
+  {
+    const { ctx, page, errors } = await fresh({ w: 430, h: 932, init: () => localStorage.setItem('ss.gift', '1') });
+    const bad = await page.evaluate(() => {
+      const G = SSG, out = [], seen = {}; G.confirm = null; SS.setClock(14, 0); G.openMode('life'); G.toastT = null; let n = 0;
+      G.W.pieces.slice().forEach(p => {
+        if (seen[p.id] || !G.W.pieces.includes(p)) return; seen[p.id] = 1;
+        (SS.actionsFor(G, { piece: p }) || []).forEach(a => {
+          if (!a.dur) return; n++;
+          try { G.menu = null; SS.chooseAction(G, { piece: p }, a); for (let k = 0; k < 160; k++) SS.updateAgents(G, .05); }
+          catch (e) { out.push(p.id + ' ' + a.name + ': ' + e.message); G.act = null; G.queue = []; G.people.sarah.path = []; G.people.sarah.arrive = null; }
+          try { if (G.chore && SS.choreBack) SS.choreBack(G); G.menu = null; G.hunt = null; SS.stopActions(G); for (let k = 0; k < 20; k++) SS.updateAgents(G, .05); } catch (e) { out.push(p.id + ' ' + a.name + ', stopping: ' + e.message); }
+        });
+      });
+      if (n < 20) out.push('only ' + n + ' actions found (26 on Dec 22)');
+      return out;
+    });
+    report('every action on every piece in the starting home runs with nothing thrown (string lights, Dec 22 sweep)', bad.concat(errors));
+    await ctx.close();
   }
 
   // ---------- 7. test saves ----------
