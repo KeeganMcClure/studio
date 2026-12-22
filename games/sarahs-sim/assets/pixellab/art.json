@@ -14250,6 +14250,83 @@
       }
     }
   },
+  "pose-lounge": {
+    "kind": "pose",
+    "zoom3": { "views": ["side"], "bodies": ["sarah", "keegan", "sarah-skirt"], "approved": "2026-12-22", "anchor": { "side": [27, 111] }, "note": "Sharp at 3x zoom (Keegan, Dec 22, 2026): the side sit at 3x the map size (54 x 114), drawn 1:1 at 3x zoom in place of the zoom picture shown 1.5x. Same parts and recolor rules as the other sizes. Anchor is 3x the map anchor." },
+    "sizes": [
+      "map",
+      "zoom",
+      "zoom3"
+    ],
+    "bodies": [
+      "sarah",
+      "keegan", "sarah-skirt"
+    ],
+    "views": [
+      "side"
+    ],
+    "parts": {
+      "#ff0000": "top",
+      "#00ff00": "sleeves",
+      "#0000ff": "bottoms",
+      "#ffff00": "shoes",
+      "#ff00ff": "skin",
+      "#00ffff": "hair",
+      "#000000": "fixed"
+    },
+    "note": "Pose: just sitting on a seat, seen from the side, hands in the lap. Made from pose-read with the book taken out (0 generations), Dec 22, 2026. Whole figure, recolored from the outfit (B with recolor).",
+    "approved": "2026-12-22",
+    "anchor": {
+      "side": [
+        9,
+        37
+      ]
+    },
+    "heads": {
+      "keegan.map.side": {
+        "head": [
+          3,
+          1,
+          10,
+          10
+        ],
+        "face": [
+          4,
+          2,
+          9,
+          10
+        ]
+      },
+      "sarah-skirt.map.side": {
+        "head": [
+          0,
+          2,
+          10,
+          11
+        ],
+        "face": [
+          4,
+          7,
+          9,
+          11
+        ]
+      },
+      "sarah.map.side": {
+        "head": [
+          0,
+          1,
+          9,
+          10
+        ],
+        "face": [
+          4,
+          5,
+          8,
+          10
+        ]
+      }
+    }
+  },
   "pose-read": {
     "kind": "pose",
     "page": { "sarah.map.side": [13, 16], "sarah-skirt.map.side": [13, 15], "keegan.map.side": [13, 14], "sarah.zoom.side": [24, 32], "sarah-skirt.zoom.side": [25, 31], "keegan.zoom.side": [24, 29] },
