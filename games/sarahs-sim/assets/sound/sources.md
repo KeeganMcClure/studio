@@ -8,22 +8,22 @@ Every sound file the game can use (spec 013, part B Files, part C, part D). Each
 
 | File | Source | License | Date |
 | --- | --- | --- | --- |
-| `music/title.mp3` | placeholder, code | | |
-| `music/morning-1.mp3` | placeholder, code | | |
-| `music/morning-2.mp3` | placeholder, code | | |
-| `music/afternoon-1.mp3` | placeholder, code | | |
-| `music/afternoon-2.mp3` | placeholder, code | | |
-| `music/afternoon-3.mp3` | placeholder, code | | |
-| `music/evening-1.mp3` | placeholder, code | | |
-| `music/evening-2.mp3` | placeholder, code | | |
-| `music/night-1.mp3` | placeholder, code | | |
-| `music/night-2.mp3` | placeholder, code | | |
+| `music/title.mp3` | Keegan's Suno song "1 Home on Our Street, take C" (Suno Pro, downloaded in the plan); 128 kbps, 1 s fade in, 3 s fade out | Suno Pro: Keegan owns the song | Dec 22, 2026 |
+| `music/morning-1.mp3` | Keegan's Suno song "2 Slow Coffee, lo-fi take B" (Suno Pro, downloaded in the plan); 128 kbps, 1 s fade in, 3 s fade out | Suno Pro: Keegan owns the song | Dec 22, 2026 |
+| `music/morning-2.mp3` | Keegan's Suno song "3 Window Light, take 3B" (Suno Pro, downloaded in the plan); 128 kbps, 1 s fade in, 3 s fade out | Suno Pro: Keegan owns the song | Dec 22, 2026 |
+| `music/afternoon-1.mp3` | Keegan's Suno song "4 Moving the Couch, take 4B" (Suno Pro, downloaded in the plan); 128 kbps, 1 s fade in, 3 s fade out | Suno Pro: Keegan owns the song | Dec 22, 2026 |
+| `music/afternoon-2.mp3` | Keegan's Suno song "5 Pick a Color, lo-fi take A" (Suno Pro, downloaded in the plan); 128 kbps, 1 s fade in, 3 s fade out | Suno Pro: Keegan owns the song | Dec 22, 2026 |
+| `music/afternoon-3.mp3` | Keegan's Suno song "6 Garden Hour, lo-fi take A" (Suno Pro, downloaded in the plan); 128 kbps, 1 s fade in, 3 s fade out | Suno Pro: Keegan owns the song | Dec 22, 2026 |
+| `music/evening-1.mp3` | Keegan's Suno song "7 Lamp Light, lo-fi take A" (Suno Pro, downloaded in the plan); 128 kbps, 1 s fade in, 3 s fade out | Suno Pro: Keegan owns the song | Dec 22, 2026 |
+| `music/evening-2.mp3` | Keegan's Suno song "8 Dinner for Two, lo-fi take B" (Suno Pro, downloaded in the plan); 128 kbps, 1 s fade in, 3 s fade out | Suno Pro: Keegan owns the song | Dec 22, 2026 |
+| `music/night-1.mp3` | Keegan's Suno song "9 Cats Asleep, lo-fi" (Suno Pro, downloaded in the plan); 128 kbps, 1 s fade in, 3 s fade out | Suno Pro: Keegan owns the song | Dec 22, 2026 |
+| `music/night-2.mp3` | Keegan's Suno song "10 Goodnight, Philly, lo-fi" (Suno Pro, downloaded in the plan); 128 kbps, 1 s fade in, 3 s fade out | Suno Pro: Keegan owns the song | Dec 22, 2026 |
 | `music/xmas-1.mp3` | placeholder, code | | |
 | `music/xmas-2.mp3` | placeholder, code | | |
 | `music/xmas-3.mp3` | placeholder, code | | |
-| `music/halloween.mp3` | placeholder, code | | |
-| `music/valentine.mp3` | placeholder, code | | |
-| `music/anniversary.mp3` | placeholder, code | | |
+| `music/halloween.mp3` | Keegan's Suno song "14 Pumpkin on the Stoop, lo-fi" (Suno Pro, downloaded in the plan); 128 kbps, 1 s fade in, 3 s fade out | Suno Pro: Keegan owns the song | Dec 22, 2026 |
+| `music/valentine.mp3` | Keegan's Suno song "15 Hearts in the Window, lo-fi" (Suno Pro, downloaded in the plan); 128 kbps, 1 s fade in, 3 s fade out | Suno Pro: Keegan owns the song | Dec 22, 2026 |
+| `music/anniversary.mp3` | Keegan's Suno song "16 July 10th, lo-fi" (Suno Pro, downloaded in the plan); 128 kbps, 1 s fade in, 3 s fade out | Suno Pro: Keegan owns the song | Dec 22, 2026 |
 | `cats/louie-meow-1.mp3` | placeholder, code | | |
 | `cats/louie-meow-2.mp3` | placeholder, code | | |
 | `cats/louie-meow-3.mp3` | placeholder, code | | |
