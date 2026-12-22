@@ -132,6 +132,9 @@ function sceneEnd(){for(const m of live()){clearStatus(m,'shaken');m.flared={};m
 async function rest(frac=1){
  for(const m of live()){m.hp=Math.min(m.mhp,m.hp+Math.ceil(m.mhp*frac));
   if(!hasSt(m,'tired'))m.wp=Math.min(m.mwp,m.wp+Math.ceil(m.mwp*frac));['bleed','sick','tired'].forEach(k=>clearStatus(m,k))}
+ // Sanctuary (a Season 2 arc perk): once per case, a rest at a safe spot also restores 1d4 SAN to its agent
+ for(const m of live())if(m.san>0&&m.san<m.msan&&perkHas(m.a,'sanct')&&perkOn(m,'sanct')){const g=roll(1,4),b=m.san;m.san=Math.min(m.msan,m.san+g);applySan();
+  await say('',fillT(BLS.HOMEW.perkUsed,{p:BLS.HOMEW.perks.sanct[0],n:m.name})+` SAN ${b} → ${m.san}.`,{auto:1200})}
  await trigger('rest');
 }
 // Status info (Quality of life): one line on what an icon does and when it ends
