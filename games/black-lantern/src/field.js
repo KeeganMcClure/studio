@@ -105,7 +105,7 @@ const resultLine=(word,o)=>SR.line(word,o,SKW.result);
 // ================= STATUSES (A3) =================
 async function addStatus(m,k,o={}){
  if(!m||m.gone||hasSt(m,k))return false;
- if(k==='shaken'&&o.from&&(o.from.tags||[]).includes('human')&&m.a.arc&&m.a.arc.perk==='revenge')return false;  // Cold head (spec 008)
+ if(k==='shaken'&&o.from&&(o.from.tags||[]).includes('human')&&perkHas(m.a,'revenge'))return false;  // Cold head (spec 008)
  if((k==='poison'||k==='sick')&&o.air&&wearing(m,'gasmask'))return false;
  if((k==='poison'||k==='sick')&&!o.noShrug){const r=SR.pct(m.a.stats.CON*5+rollMod(m,''));
   if(r.ok){await say('',`${m.name} shrugs it off. (${resultLine('CON',r)})`,{auto:1300});return false}}
@@ -202,7 +202,7 @@ async function horror(h,o={}){
     if(s.crit){loss=0;half=false;note=' '+fillT(SW.steadyAll,{h:hp.name,n:m.name})}else if(s.ok&&!half){half=true;note=' '+fillT(SW.steady,{h:hp.name,n:m.name})}else if(!s.ok)tried(hp,'Empathy')}}
   if(half)loss=Math.floor(loss/2);
   if(hasSt(m,'drunk'))loss-=1;
-  if(h.sight&&m.a.arc&&m.a.arc.perk==='faith')loss-=1;  // Steady faith (spec 008)
+  if(h.sight&&perkHas(m.a,'faith'))loss-=1;  // Steady faith (spec 008)
   loss=Math.max(0,loss);
   m.san=Math.max(0,m.san-loss);
   parts.push(`${m.name} −${loss}${note?' ('+note.trim()+')':''}`);
@@ -225,7 +225,14 @@ function bondsLose(m,n){const a=m.a;a.bondDmg=a.bondDmg||[];(a.bonds||[]).forEac
 function bondFold(a){(a.bonds||[]).forEach((b,j)=>{b.score=bondNow(a,j)});a.bondDmg=[]}
 // arc perks (spec 008): perkOn spends a once-per-case perk and says so; badge is Duty's (awaited: a line said on the side
 // would be cut off by the next one and never finish, which held G.busy and froze the walk)
-function perkOn(m,id){if(!(m&&m.a&&m.a.arc&&m.a.arc.perk===id))return false;const k='arc'+id+m.a.id;if(G.fs.perk[k])return false;G.fs.perk[k]=1;return true}
+// An agent keeps every perk they earned: the running arc's, and each finished arc's from an earlier season or before a
+// Main swap (a.arcsDone, {m, season, end, perk}; Season 2 personal arcs, Dec 22, 2026: an agent keeps a Season 1 perk
+// and can earn a second). No save step: an agent without the list has no older perks.
+const perkHas=(a,id)=>!!(a&&(a.arc&&a.arc.perk===id||(a.arcsDone||[]).some(x=>x&&x.perk===id)));
+const perksOf=a=>[...new Set([a&&a.arc&&a.arc.perk].concat(((a&&a.arcsDone)||[]).map(x=>x&&x.perk)).filter(Boolean))];
+// a finished or ended arc leaves the agent's arc slot: its record stays (with any perk) and the slot is free
+function arcArchive(a){if(!a||!a.arc)return;const r=a.arc;a.arcsDone=(a.arcsDone||[]).concat([{m:r.m,season:r.season|0||1,end:r.end||'',perk:r.perk||''}]);a.arc=null}
+function perkOn(m,id){if(!(m&&perkHas(m.a,id)))return false;const k='arc'+id+m.a.id;if(G.fs.perk[k])return false;G.fs.perk[k]=1;return true}
 async function badge(m){if(!perkOn(m,'duty'))return false;await say('',fillT(BLS.HOMEW.perkUsed,{p:BLS.HOMEW.perks.duty[0],n:m.name}),{auto:1000});return true}
 const bondNow=(a,j)=>{const b=a.bonds[j],cha=a.stats.CHA||10;return Math.max(0,(b.score??cha)-((a.bondDmg||[])[j]||0))};
 // Breaking Point: SAN minus POW, reset after each one (Sanity; SAN loss table)
@@ -480,6 +487,9 @@ function fieldStart(){
  if(owe){const R=B.S.roster||[],ids=new Set(party.map(m=>m.a.id));let ch=0;R.forEach(a=>{if(ids.has(a.id)&&a.osNext){delete a.osNext;ch=1}});if(ch)store.set(B.key('roster'),R)}
  if(owe){const s=loadSeason(),st=stepsOf();s.overstep=Math.min(st.length-1,(s.overstep|0)+owe);reqMark(s,st);store.set(seasonKey(),s);G.fs.climbed=1}G.fs.pack=p&&Array.isArray(p.pack)?p.pack.filter(it=>it&&it.k):[];
  party.forEach(fillMember);party.forEach(m=>kitUp(m,true));
+ // an arc choice at home can send an agent into the next case Exhausted (Season 2 personal arcs): once, roster copy too
+ const tired=party.filter(m=>m.a.tiredNext);tired.forEach(m=>{delete m.a.tiredNext;m.st=m.st||[];if(!m.st.includes('tired'))m.st.push('tired')});
+ if(tired.length){const R=B.S.roster||[],ids=new Set(tired.map(m=>m.a.id));R.forEach(a=>{if(ids.has(a.id))delete a.tiredNext});store.set(B.key('roster'),R)}
 }
 function fieldRestore(o){G.fs=Object.assign(freshFs(),o.fs||{});if(!o.fs&&o.items)G.fs.pack=oldPack(o.items);G.fs.start=0;party.forEach(fillMember);party.forEach(m=>kitUp(m,false))}
 // the old shared pack's items, as backpack items (save step 5)
@@ -571,7 +581,7 @@ async function skillsMenu(){
   const hurt=live().filter(m=>m.hurt>m.aided&&m.hp<m.mhp);
   add(MMW.patch,'First Aid',40,hurt.length,MMW.patchWhy,patchUp);
   add(MMW.triage,'First Aid',75,hurt.length,MMW.triageWhy,triage);
-  const ph=(id,fn)=>{const m=live().find(x=>x.a.arc&&x.a.arc.perk===id);if(!m)return;const used=!!G.fs.perk['arc'+id+m.a.id];
+  const ph=(id,fn)=>{const m=live().find(x=>perkHas(x.a,id));if(!m)return;const used=!!G.fs.perk['arc'+id+m.a.id];
    rows.push({label:`${BLS.HOMEW.perks[id][0]} · ${m.name}`,dis:used});desc.push(used?MMW.campUsed.replace('Already camped','Already used'):BLS.HOMEW.perks[id][1]);acts.push(()=>fn(m))};
   ph('family',async m=>{if(!perkOn(m,'family'))return;const bs=(m.a.bonds||[]).map((b,j)=>[b,j]).filter(([b,j])=>bondNow(m.a,j)>0);const x=bs.length?pick(bs):null;
    clearStatus(m,'shaken');const g=roll(1,4);m.wp=Math.min(m.mwp,m.wp+g);if(x)x[0].score=(x[0].score??(m.a.stats.CHA||10))+1;await say('',fillT(BLS.HOMEW.callHome,{n:m.name,b:x?x[0].name:'nobody'})+` +${g} WP.`)});

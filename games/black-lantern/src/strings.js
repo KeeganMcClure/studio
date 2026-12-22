@@ -508,7 +508,9 @@ const HOMEW={
   duty:['Badge','Once per case, one roll against police, officials or agency staff succeeds.'],
   curious:['Seen it before','The first fight against each kind of enemy shows its weakness.'],
   money:['Expense account','Once per case, from Skills on the map: one common item.'],
-  redeem:['Second chance','Once per case, reroll a failed SAN roll.']},
+  redeem:['Second chance','Once per case, reroll a failed SAN roll.'],
+  // Season 2's arcs (Dec 22, 2026)
+  walk:['Walk you home','Once per case, the party gets out of a roamer fight with no flee roll while this agent is standing.']},
  perkUsed:'{p}: {n}.',callHome:'{n} calls {b} from a gas station payphone. Nobody says anything important. It helps.',expense:'{n} expenses a {i}. Big Hat will never read the receipt.',
  noReq:'Your shrink\'s got a real nice office. Real nice filing cabinet.',noReq2:'No requisition. Sit.'
 };

@@ -399,8 +399,32 @@ const HT={
    shield:['You never go back to Carla\'s.','You drive past it once, at night. The OPEN sign is on.','You keep driving.'],
    perk:'redeem',badBond:1,dis:'depression'}
  },
+ // ---- personal arcs, season 2 (Dec 22, 2026): the same shape as season 1's, plus b2after (a line after beat 2 that
+ // follows the beat 1 choice), acct (the box an account hears, garbled: 'g'), cameo (Faith's beat 1 Hold), tired (the
+ // beat whose Hold starts the next case Exhausted) and fam (a family arc: only family Bonds star)
+ arcs2:{
+  'Protect the innocent':{
+   b1:['2 a.m. Somebody\'s sitting at the bus stop on your street. Work jacket. Pressed slacks. A lunch pail on his knees.','Ernesto Ocampo, eighty-three, from the yellow house on the corner.',
+    ['ERNESTO','You\'re early too. Good. Foreman counts.'],'He\'s waiting for the 6:10 to the plant.','The plant closed in 1994.',
+    ['ERNESTO','My wife packed bologna. Again. Thirty years of bologna. Don\'t tell her.'],'His wife died in 2011. You were at the funeral. So was he.'],
+   hold1:['Walk him home. Call his daughter.','You walk him home. You call Marisol Ocampo in Phoenix, at two in the morning.','She cries. Then she gets angry. Then she asks if he had his coat.','He had his coat.'],
+   slip1:['Wait for the bus with him','You sit.','"Bus is late, Ernesto." "Bus is always late."','You split the bologna. At 3:30 he decides to call in sick, and walks home happy.'],
+   b2hold:['Marisol thanks you for calling.','Ernesto hasn\'t said a word to you since.'],
+   b2slip:['Ernesto\'s been at the bus stop four nights this month. Marisol doesn\'t know.','He thinks you drive the 6:10.'],
+   b2:['Marisol is in town with brochures. Sunrise Gardens. Memory care. A nice one.','Ernesto catches your sleeve on the porch.',
+    ['ERNESTO','They want to put me somewhere with a puzzle table. I don\'t like puzzles. I like work.'],['ERNESTO','Tell her I\'m fine. She\'ll believe you. You got a work face.'],
+    ['B','You can\'t be his whole night shift, {A}.']],
+   acct:['ERNESTO','Thanks for the lift, {A}.','g'],
+   hold2:['Tell Marisol everything','The nights. The bus stop. The bologna.','You help her pack him. He holds the lunch pail on his lap the whole drive.'],
+   slip2:['Cover for him','You keep walking him home. You tell Marisol he\'s doing great.',['ERNESTO','Night, {A}. You\'re a good kid.'],'He says your name. For once he gets it right.'],
+   good:['Sunrise Gardens, a Saturday.','Ernesto has talked the staff into letting him sweep the parking lot. Every morning. 6:10 sharp. He has a lunch pail.',
+    ['ERNESTO','Foreman\'s a woman now. Tough. I like her.'],'He doesn\'t know your name.','He knows you\'re the one who sits with him. That\'s a name.'],
+   bad:['The bus stop is empty.','The police found him on the shoulder of the state highway, in the cold, walking toward a plant that isn\'t there.','He\'s alive. He doesn\'t remember you, or Marisol, or bologna.','You check the bus stop every night now. Nobody\'s ever there.','You check anyway.'],
+   shield:['The bus stop is empty at 2 a.m.','You don\'t ask where he went.','You check it every night anyway.'],
+   perk:'walk',dis:'depression'}
+ },
  arcGood:'The good ending. A perk: {p}.',arcCost:'{B} paid for it. {B} −{n}.',arcEnds:'{A}\'s story ends here for this season.',
- arcBondBad:'{B} is gone from {A}\'s life.',stand:['Sam','Toni','Lee','Jules','Pat','Robin']
+ arcBondBad:'{B} is gone from {A}\'s life.',cameoH:'Someone by the clothesline',stand:['Sam','Toni','Lee','Jules','Pat','Robin']
 };
 const HW=BLS.HOMEW;
 
@@ -435,7 +459,7 @@ async function hPlay(seq,m,o={}){
  const bond=n=>(m.a.bonds||[]).find(b=>b&&b.name===n)||null;
  fo['A@']=m.a;['B','B2','X'].forEach(k=>{if(!((k+'@') in fo))fo[k+'@']=bond(fo[k])});
  for(const l of [].concat(seq||[])){
-  if(Array.isArray(l)){const who=l[0]==='A'?m.name:l[0]==='B'?fo.B:l[0]==='T'?fo.T:l[0]==='X'?fo.X:l[0];await say(String(who).toUpperCase(),fillT(l[1],fo))}
+  if(Array.isArray(l)){const who=l[0]==='A'?m.name:l[0]==='B'?fo.B:l[0]==='T'?fo.T:l[0]==='X'?fo.X:l[0];await say(String(who).toUpperCase(),fillT(l[1],fo),{garble:l[2]==='g'})}
   else await say('',fillT(l,fo),{as:m.name.toUpperCase()})}}
 // Picks from a pool don't repeat (spec 008 part C; studio-bible/play.md). Each pool remembers what it played for the
 // season, in bl.season.played under '<pool>|<whose memory>': per Bond (Fulfill Responsibilities), the whole party (Back
@@ -465,7 +489,7 @@ const rollWord=x=>x.crit?HW.crit:x.fumble?HW.fumble:x.ok?HW.pass:HW.fail;
 const outKey=x=>x.crit?'crit':x.fumble?'fumble':x.ok?'ok':'fail';
 // a Therapist in the party (not this agent) can run Therapy with their Empathy
 const therapistFor=m=>live().filter(x=>x!==m&&x.a.prof==='therapist').sort((p,q)=>chanceOf(q,'Empathy')-chanceOf(p,'Empathy'))[0]||null;
-const perkOf=(m,id)=>!!(m&&m.a&&m.a.arc&&m.a.arc.perk===id);
+const perkOf=(m,id)=>!!(m&&perkHas(m.a,id));
 const perkHolder=id=>live().find(m=>perkOf(m,id))||null;
 
 // ================= SABBATICAL WHILE AWAY (run once per closed case, from caseCounts) =================
@@ -541,31 +565,46 @@ async function brokenBonds(m){
 // Each season brings its own set of arcs (Personal arcs). An arc remembers the season it started in, so one still running
 // at a season change finishes with its own season's beats; a season whose set isn't in the game yet plays no beats, never
 // an earlier season's again (bug sweep, Dec 3, 2026). Arcs from before this have no season: they began in Season 1.
-const ARC_SETS={1:()=>HT.arcs};
+// Season 2's set is HT.arcs2 (Dec 22, 2026). An arc from an earlier season that has finished leaves the slot (its perk
+// stays, arcArchive) and this season's arc starts, counting from the case after the old one's finale.
+const ARC_SETS={1:()=>HT.arcs,2:()=>HT.arcs2};
 const seasonNow=()=>loadSeason().season|0||1;
 const arcSet=n=>{const f=ARC_SETS[n|0||1];return f?f():null};
-function arcOf(m){const a=m.a,main=(a.motives||[])[a.main|0];if(!main)return null;
+function arcOf(m){const a=m.a,main=(a.motives||[])[a.main|0];if(!main)return null;const now=seasonNow(),old=a.arc;
+ if(old&&(old.season|0||1)<now){
+  // an earlier season's arc that never began (an older save) is this season's now; one that finished leaves the slot
+  if(!(old.beat>0)&&!old.over)a.arc={m:main,beat:0,ch:[],base:old.base|0,season:now};
+  else if(old.beat>=3||old.over){arcArchive(a);a.arc={m:main,beat:0,ch:[],base:old.at&&!old.over?(old.base|0)+(old.at|0):a.sc|0,season:now}}}
  // a first arc counts from the season's start; a Main changed since starts its arc fresh, counting from the next case
- if(!a.arc)a.arc={m:main,beat:0,ch:[],base:0,season:seasonNow()};else if(a.arc.m!==main&&!a.arc.over)a.arc={m:main,beat:0,ch:[],base:a.sc|0,season:seasonNow()};
+ if(!a.arc)a.arc={m:main,beat:0,ch:[],base:0,season:now};else if(a.arc.m!==main&&!a.arc.over)a.arc={m:main,beat:0,ch:[],base:a.sc|0,season:seasonNow()};
  return a.arc.m===main?a.arc:null}
 // who stars: the higher Bond (not broken); an arc that needs an adult skips a Kid; nobody fits: a stand-in
-function arcCast(m,A){const a=m.a,bs=bondsOf(a).filter(x=>x.s>0&&!(A.adult&&x.b.rel==='Kid')).sort((p,q)=>q.s-p.s);
+// From Season 2 on, the Bond who stars is the one chosen when beat 1 plays (arc.b1), while that Bond isn't broken; a
+// family arc (A.fam) casts only family, and with no family Bond a stand-in relative carries it (Season 2 arcs, Shared rules).
+const ARC_FAM=['Partner','Kid','Parent','Sibling'];
+function arcCast(m,A){const a=m.a,s2=(a.arc.season|0)>=2;let bs=bondsOf(a).filter(x=>x.s>0&&!(A.adult&&x.b.rel==='Kid')&&!(A.fam&&!ARC_FAM.includes(x.b.rel))).sort((p,q)=>q.s-p.s);
+ if(s2){const k=a.arc.b1&&bs.findIndex(x=>x.b.name===a.arc.b1);if(k>0)bs=[bs[k]].concat(bs.filter((x,j)=>j!==k));if(!a.arc.b1&&!(a.arc.beat>0)&&bs[0])a.arc.b1=bs[0].b.name}
  const b1=bs[0]?bs[0].b.name:(a.arc.stand=a.arc.stand||pick(HT.stand)),b2=bs[1]?bs[1].b.name:'';
  const par=bondsOf(a).find(x=>x.b.rel==='Parent'&&x.s>0);const X=A.parent?(par?par.b.name:(a.arc.standX=a.arc.standX||pick(HT.stand))):'';
  return{B:b1,B2:b2,X,bond:bs[0]?bs[0].b:null,par:par?par.b:null,'B@':bs[0]?bs[0].b:null,'B2@':bs[1]?bs[1].b:null,'X@':A.parent&&par?par.b:null}}
+// A beat is due once the agent has survived 1, 3 and 5 cases of the arc. One beat plays per break, so an arc that fell
+// behind (a Season 2 save from before Season 2's arcs were in the game) catches up one break at a time.
+const arcDue=n=>[1,3,5].filter(x=>n>=x).length;
 async function arcBeat(m){
  const a=m.a,arc=arcOf(m);if(!arc||arc.over||arc.beat>=3)return;
- const n=(a.sc|0)-(arc.base|0);if(![1,3,5].includes(n)||arc.at===n)return;arc.at=n;
- const A=(arcSet(arc.season)||{})[arc.m];if(!A)return;const cast=arcCast(m,A);castFor(m);setBg(cast.bond?HTYPE(cast.bond.rel):'home',true,'arc');
+ const n=(a.sc|0)-(arc.base|0);if(arc.beat>=arcDue(n))return;
+ const A=(arcSet(arc.season)||{})[arc.m];if(!A)return;arc.at=n;const cast=arcCast(m,A);castFor(m);setBg(cast.bond?HTYPE(cast.bond.rel):'home',true,'arc');
  if(arc.beat===0||arc.beat===1){
   const k=arc.beat===0?1:2;
   if(k===2)await hPlay(arc.ch[0]==='hold'?A.b2hold:A.b2slip,m,cast);
   await hPlay(A['b'+k],m,cast);
+  if(k===2&&A.b2after)await hPlay(A.b2after[arc.ch[0]]||[],m,cast);  // a line that follows the beat 1 choice, after the beat
+  if(k===2&&m.a.account&&A.acct)await hPlay([A.acct],m,cast);  // an account hears a name that isn't theirs, and it settles (Season 2, Accounts)
   const H=A['hold'+k],S=A['slip'+k];
   const i=await choose([fillT(H[0],cast),fillT(S[0],cast)],{title:arc.m.toUpperCase()});
   const c=i===1?'slip':'hold';arc.ch.push(c);arc.beat++;
   await hPlay((c==='hold'?H:S).slice(1),m,cast);
-  if(c==='slip')arcSlip(m,arc,k);
+  if(c==='slip')arcSlip(m,arc,k);else await arcHold(m,arc,k,A,cast);
  }else await arcEnd(m,arc,A,cast);
  setBg();checkpoint();
 }
@@ -574,6 +613,13 @@ function arcSlip(m,arc,k){sanUp(m,1);
  if(arc.m==='Protect the innocent'&&k===1)m.a.osNext=(m.a.osNext|0)+1;
  if(arc.m==='Faith'&&k===2)m.a.acct=1;
  if(arc.m==='Money'&&k===1){const s=loadSeason();s.hidden.push({k:'statue',case:'arc',who:m.a.name});store.set(seasonKey(),s)}}
+// what a Hold costs or brings, where an arc names it (Season 2): the cameo at Faith's beat 1 (the agent's first sighting
+// ever rolls SAN 0/1; after Season 1 ended worst, the tall man), and Family's beat 2 drive (the next case starts Exhausted)
+async function arcHold(m,arc,k,A,cast){
+ if(A.cameo&&k===1){const past=(loadSeason().past||[]).find(x=>x&&x.season===1),tall=past&&past.finale==='worst',key=tall?'sawTall':'sawTatters';
+  await hPlay(tall?A.cameoTall:A.cameo,m,cast);
+  if(!m.a[key]){m.a[key]=1;await horror({id:tall?'cameo:tall':'cameo:tatters',tier:'unsettling',kind:'unnatural',label:HT.cameoH},{who:[m]})}}
+ if(A.tired===k)m.a.tiredNext=1}
 async function arcEnd(m,arc,A,cast){
  arc.beat=3;const good=arc.ch.filter(c=>c==='hold').length>=1&&!(arc.ch[0]==='slip'&&arc.ch[1]==='slip');
  if(arc.m==='Duty'&&arc.ch[1]==='hold')m.a.osNext=(m.a.osNext|0)+1;
@@ -592,6 +638,7 @@ async function arcBad(m,A,cast){
 async function arcShield(m,mot){
  const a=m.a;
  // the Main given up in an agent's first case, before the arc's first beat (bug sweep, Dec 2): the arc starts here, so its bad ending still plays
+ const o=a.arc;if(o&&(o.season|0||1)<seasonNow()){if(o.beat>=3||o.over)arcArchive(a);else if(!(o.beat>0))a.arc=null}  // an earlier season's arc that's done or never began: this season's is the one that ends
  if(!a.arc){if(!(arcSet(seasonNow())||{})[mot])return;a.arc={m:mot,beat:0,ch:[],base:0,season:seasonNow()}}
  if(a.arc.m!==mot||a.arc.beat>=3)return;const A=(arcSet(a.arc.season)||{})[mot];if(!A)return;
  const cast=arcCast(m,A);await hPlay(A.shield,m,cast);a.arc.beat=3;a.arc.end='bad';a.arc.over=1;await arcBad(m,A,cast);await say('',fillT(HT.arcEnds,{A:m.name}),{as:m.name.toUpperCase()})}
@@ -667,7 +714,7 @@ async function actMot(m,r){
  if(mots.length>1){const mi=await choose(mots,{title:HW.mainQ});a.main=mi<0?(a.main|0):mi}else a.main=0;
  setBg(BLHA.motPlace(free[n]),true);await hPlay(HT.newMot,m);
  // a new or swapped Main ends the old arc with no payoff; the new arc starts at beat 1 and counts from the next case
- if(wasMain||(a.arc&&a.arc.m!==mots[a.main])){if(a.arc&&a.arc.beat<3&&a.arc.m!==mots[a.main])await hPlay(HT.newMain,m);a.arc={m:mots[a.main],beat:0,ch:[],base:a.sc|0}}
+ if(wasMain||(a.arc&&a.arc.m!==mots[a.main])){if(a.arc&&a.arc.beat<3&&a.arc.m!==mots[a.main])await hPlay(HT.newMain,m);if(a.arc&&a.arc.beat>=3)arcArchive(a);a.arc={m:mots[a.main],beat:0,ch:[],base:a.sc|0,season:seasonNow()}}  // a finished arc's perk stays (arcsDone)
  await result(m,r.name,[{l:`${HW.newMot}: ${free[n]}`,chip:'✓'}],`[${free[n]}]`);return true}
 async function actUse(m,r){
  castFor(m);setBg('use',true);const a=m.a;await hPlay(poolPick('use',agentKey(a),HT.use).s,m);

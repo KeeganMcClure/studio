@@ -43,7 +43,7 @@ async function battle(types,o={}){
  for(const t of [...new Set(types)]){const E=EN[t]||{};if(E.horror)await horror(Object.assign({id:'sight:'+t,sight:true,ident:'en:'+t,label:`Seeing ${/^The /.test(E.name)?E.name:'the '+E.name}`},E.horror))}
  if(teamDown())return endBattle('lose');
  // Seen it before (an arc perk, spec 008): the first fight against each kind of enemy shows its weakness, as Identify
- const cur=party.find(m=>!m.gone&&m.a.arc&&m.a.arc.perk==='curious');
+ const cur=party.find(m=>!m.gone&&perkHas(m.a,'curious'));
  if(cur){cur.a.seenT=cur.a.seenT||[];for(const e of en){if(cur.a.seenT.includes(e.t))continue;cur.a.seenT.push(e.t);G.fs.ident=G.fs.ident||[];if(!G.fs.ident.includes('en:'+e.t))G.fs.ident.push('en:'+e.t);
   await bsay(fillT(BLS.HOMEW.perkUsed,{p:BLS.HOMEW.perks.curious[0],n:cur.name})+' '+(e.weakLine||''),1400)}}
  if(o.onStart)await o.onStart();
@@ -162,7 +162,7 @@ const isGun=W=>W&&W.sk!=='Melee'&&!W.thrown&&W.key!=='fists'&&W.sk!=='Athletics'
 // enemy that's hard to hit (Tracking's boss while she dances)
 function attackChance(m,e,W,mod=0,floor=false){
  let p=skillVal(m.a,W.sk)+(W.hit||0)+rollMod(m,W.sk)+mod;
- if(e&&isFoe(e)){if(chip(e,'exposed'))p+=20;if(e.grapBy&&e.grapBy!==m)p+=20;if(e.downedAlly&&m.a.arc&&m.a.arc.perk==='revenge')p+=20;if(e.evade)p-=e.evade}  // Cold head (spec 008)
+ if(e&&isFoe(e)){if(chip(e,'exposed'))p+=20;if(e.grapBy&&e.grapBy!==m)p+=20;if(e.downedAlly&&perkHas(m.a,'revenge'))p+=20;if(e.evade)p-=e.evade}  // Cold head (spec 008)
  if(floor&&!W.thrown)p=Math.max(30,p);return clamp(p,1,99)}
 const fightChance=(m,e)=>attackChance(m,e,m.w,0,true);
 async function doFight(m){
@@ -209,7 +209,7 @@ async function hurtFoe(e,d,src){
 // damage to an agent: Defend halves (round down), body armor takes 1 off, the frying pan blocks the first hit while Defending
 async function hurtAgent(m,d,src,o={}){
  // Not on my watch (an arc perk, spec 008): once per fight, an ally takes the hit that would Down this agent, at half damage
- if(!o.tick&&!o.cover&&d>0&&!m.ko&&m.hp-d<=0){const p=party.find(x=>x!==m&&!x.ko&&!x.gone&&!x.out&&x.a.arc&&x.a.arc.perk==='protect');
+ if(!o.tick&&!o.cover&&d>0&&!m.ko&&m.hp-d<=0){const p=party.find(x=>x!==m&&!x.ko&&!x.gone&&!x.out&&perkHas(x.a,'protect'));
   if(p&&Bt&&!Bt.used['watch'+p.a.id]){Bt.used['watch'+p.a.id]=1;await bsay(fillT(BLS.HOMEW.perkUsed,{p:BLS.HOMEW.perks.protect[0],n:p.name}),900);return hurtAgent(p,Math.floor(d/2),src,{cover:true})}}
  if(!o.tick){if(m.defend&&m.w.key==='pan'&&!m.panUsed){m.panUsed=true;d=0}
   if(m.defend)d=Math.floor(d/2);if(wearing(m,'armor')&&d>0)d=Math.max(0,d-1)}
@@ -317,6 +317,9 @@ async function guardList(m){
 // Second wind: once per case, a failed flee succeeds anyway; a smoke grenade makes it succeed)
 async function flee(m){
  if(Bt.smoke){await bsay(BL_.smokeFlee,1000);return'flee'}
+ // Walk you home (a Season 2 arc perk): once per case, while its agent is standing, the party walks out with no roll
+ const wk=party.find(x=>!x.ko&&!x.dead&&!x.gone&&!x.out&&perkHas(x.a,'walk')&&!G.fs.perk['arcwalk'+x.a.id]);
+ if(wk&&perkOn(wk,'walk')){await bsay(fillT(BLS.HOMEW.perkUsed,{p:BLS.HOMEW.perks.walk[0],n:wk.name}),1000);return'flee'}
  const up=party.filter(x=>!x.ko&&!x.dead&&!x.gone&&!x.out),fast=up.filter(x=>skillVal(x.a,'Athletics')>=75).sort((a,b)=>chanceOf(b,'Athletics')-chanceOf(a,'Athletics'));
  const who=fast[0]||up.slice().sort((a,b)=>chanceOf(a,'Athletics')-chanceOf(b,'Athletics'))[0]||m;
  const o=SR.pct(chanceOf(who,'Athletics'));bres('ATHLETICS',o);
