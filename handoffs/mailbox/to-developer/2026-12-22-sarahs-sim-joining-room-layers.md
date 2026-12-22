@@ -39,3 +39,12 @@ Both pieces of code are from when the home was always one rectangle.
 - Confirm the cause, then fix Keegan's case at least. If the two-room and floor 2 cases can't be done safely, say so and leave them for January.
 - Add a check with a joined room (not only the starting home) in all 4 turns, on floors 1 to 3, walls up and cut: no wall over a nearer one, and no floor edge where there's no floor. Check `6c` only looks at the starting home.
 - The starting home must look the same as before. No save key changes.
+
+## Second job: erasing a shared wall keeps each room's floor (Keegan's call, Dec 22)
+
+Same timing: try it today, after the drawing fix, and leave it out of the install if any check fails. The two jobs don't depend on each other, so ship either one alone. Spec 004, part B, Moving and erasing, has the new rule.
+
+- **Now:** `eraseRun` in `build.js` merges two rooms into one when the wall between them goes, and the bigger room's floor and paper spread over both. With Keegan's room, erasing the shared wall in two taps turned the whole floor 1 into kitchen checker and sage paper.
+- **Wanted:** both rooms stay, each with its own floor and paper, and the wall between them is gone. Picture: `2026-12-22-sarahs-sim-joining-room-open.png` (top: erasing now; bottom: wanted).
+- **A way that may work:** add an `open` opening on each erased edge, as the starting home has between the living room and the dining nook. I drew the bottom picture that way, on top of the trial fix. I haven't tried it through the Erase tool, or tested walking, prices or saves.
+- **Check:** erase, undo, redraw the wall, reload, walk through the gap, and the coins given back in Life. Homes already saved must open as they are: rooms merged earlier stay merged.

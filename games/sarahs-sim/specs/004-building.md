@@ -66,6 +66,7 @@ The bible wins over this spec (`studio-bible/studio.md`, Specs). Rules are linke
 **Moving and erasing:**
 
 - Tap a wall to pick it. A wall can be moved one tile at a time or erased.
+- **Erasing a wall between two rooms opens them to each other** (Keegan, Dec 22, 2026). Each room keeps its own floor and wallpaper, with no wall between them. They stay two rooms, so the floor and wallpaper tools still fill one at a time. Drawing the wall again closes them off.
 - The **erase** tool removes whatever she taps: a wall, a door, a window, a floor tile or stairs. Furniture that stood on an erased floor goes to storage, never lost (pillar 3).
 - Undo steps back through the last 10 changes (spec 001, part C).
 
