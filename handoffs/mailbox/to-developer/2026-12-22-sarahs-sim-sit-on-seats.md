@@ -84,6 +84,8 @@ Cut each arm once and cache it. My copy cut it every frame, which is too slow to
 
 **Looked at on the private copy:** 15 seat types with both people, seen from the front, at 1x. In the starting home, all 4 view turns at 3x: sofa, armchair, desk, dining table, window seat, reading and cuddling.
 
-**Known limit:** `pose-lounge` has no zoom3 size, so at 3x it's a little blockier than standing. Fine for the install.
+**Checks on that copy:** `check.js` passed with pictures and with `--art=code`. `art-check.js` had one failure, "sharp at 3x (Dec 19 mailbox)": it expects the `pose-sit` front zoom3 picture, and the plain sit now draws `pose-lounge`. Point that check at `pose-lounge`, and keep its recolor and beard color parts.
+
+**Known limit:** `pose-lounge` has no zoom3 size, so at 3x it's a little blockier than standing. Fine for the install. If a zoom3 size lands later, draw it 1:1 at 3x as `pose-sit` does.
 
 **Done when:** on every seat the butt is on the cushion, people face the seat's way, the near arm is in front, nobody's feet show under a seat seen from behind, the full checks pass, and a new check covers it. An old check may expect the front sit picture, or expect that a seat never covers its sitter; the bible lines changed, so update those. If anything can't be settled before the install build, leave the whole job out of the install and say so. Log it in `changelog.md`.
