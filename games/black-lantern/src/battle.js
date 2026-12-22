@@ -33,7 +33,7 @@ async function battle(types,o={}){
  Bt={en,boss:!!o.boss,story:!!o.story||!!o.boss,roamer:!!o.roamer||(!o.story&&!o.boss),t:0,round:0,queue:[],ui:null,msg:null,res:null,floaties:[],hits:[],bg,
   smoke:0,used:{},loud:0,active:null,phase:1,first:true,sprite:c&&c.sprite,
   place:(G.M&&G.M.bg)||G.map,light:(G.M&&G.M.light)||'day',bd:null,sourF:{}};  // where the fight started, for the case's backdrop
- party.forEach(m=>{Object.assign(m,{defend:false,slip:false,drawFire:false,vanish:false,vanishHit:false,tripwire:false,grap:null,braceB:false,koT:0,koLong:false,wasDowned:false,dead:false,skip:0,lastShot:-9,hatchet:false,shk:0,panUsed:false});
+ party.forEach(m=>{Object.assign(m,{defend:false,slip:false,drawFire:false,vanish:false,vanishHit:false,tripwire:false,grap:null,braceB:false,koT:0,koLong:false,wasDowned:false,dead:false,skip:0,settle:0,lastShot:-9,hatchet:false,shk:0,panUsed:false});
   m.stun=hasSt(m,'stun')?1:0;if(m.ko){m.wasDowned=true}});
  G.fs.fight=(G.fs.fight|0)+1;
  layoutFoes();
@@ -183,7 +183,8 @@ async function attack(m,t,o={}){
  let dmg=0;
  if(W.key!=='taser'){dmg=Math.max(1,roll(W.dmg[0],W.dmg[1],W.bonus||0));
   if(r.crit)dmg*=2;if(o.double)dmg*=2;if(o.half)dmg=Math.floor(dmg/2);
-  if(W.key==='flaregun'&&isFoe(t)&&t.weak==='fire')dmg*=2}
+  if(W.key==='flaregun'&&isFoe(t)&&t.weak==='fire')dmg*=2;
+  if(m.settle&&isFoe(t)){m.settle=0;const b=roll(1,4);dmg+=b;await bsay(fillT(BLS.HOMEW.perkUsed,{p:BLS.HOMEW.perks.settle[0],n:m.name})+` +${b}.`,800)}}  // Settle up (a Season 2 arc perk)
  await bsay(fillT(r.crit?BL_.crit:BL_.hit,{n:m.name,v:W.verb,e:t.name,h:dmg}),1000);
  if(isFoe(t))await hurtFoe(t,dmg,m);else await hurtAgent(t,dmg,m);
  // weapon extras: machete, nail gun and broken bottle bleed; revolver crits bleed; hockey stick crits Stun;
@@ -213,7 +214,8 @@ async function hurtAgent(m,d,src,o={}){
   if(p&&Bt&&!Bt.used['watch'+p.a.id]){Bt.used['watch'+p.a.id]=1;await bsay(fillT(BLS.HOMEW.perkUsed,{p:BLS.HOMEW.perks.protect[0],n:p.name}),900);return hurtAgent(p,Math.floor(d/2),src,{cover:true})}}
  if(!o.tick){if(m.defend&&m.w.key==='pan'&&!m.panUsed){m.panUsed=true;d=0}
   if(m.defend)d=Math.floor(d/2);if(wearing(m,'armor')&&d>0)d=Math.max(0,d-1)}
- if(d>0)m.hurt=G.fs.fight|0;m.hp=Math.max(0,m.hp-d);m.shk=10;if(d>0||!o.tick)floatOn(m,fillT(BL_.dmgFloat,{h:d}),PC.pump);
+ if(d>0)m.hurt=G.fs.fight|0;m.hp=Math.max(0,m.hp-d);
+ if(d>0&&Bt&&!m.ko&&perkHas(m.a,'settle')&&!Bt.used['settle'+m.a.id]){Bt.used['settle'+m.a.id]=1;m.settle=1}  // Settle up: once per fight, a hit taken arms the next hit dealtm.shk=10;if(d>0||!o.tick)floatOn(m,fillT(BL_.dmgFloat,{h:d}),PC.pump);
  if(m.hp<=0&&!m.ko){m.ko=true;m.koT=0;m.wasDowned=true;if(src&&isFoe(src))src.downedAlly=true;if(m.grap){m.grap.grapBy=null;m.grap=null}
   await bsay(fillT(BL_.downed,{n:m.name}),1000);
   // whoever Downs a snapped teammate makes a Severe violence roll (Losing an agent)
