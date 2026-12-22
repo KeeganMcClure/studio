@@ -747,7 +747,7 @@ Set Dec 7, 2026 (Keegan). How Sarah's own copy reaches her phone.
 
 Set Dec 6, 2026 (Keegan, Mountain time). **Named exception** to `studio-bible/art-style.md` (Fonts and sound: no sound or music). Other studio games stay silent. Built from `specs/013-sound.md`.
 
-- **Music:** cozy instrumental songs made with Suno on its paid plan, so they can be used: about 10 everyday songs that follow the time of day, carols all December, and one song each for Halloween, Valentine's Day and their July 10 anniversary. Songs flow one into the next with only a second or two between them, so the music never stops (Keegan, Dec 22).
+- **Music:** cozy instrumental songs made with Suno on its paid plan, so they can be used: about 10 everyday songs that follow the time of day, original cozy Christmas songs all December (Keegan, Dec 22: Suno blocks carol covers), and one song each for Halloween, Valentine's Day and their July 10 anniversary. Songs flow one into the next with only a second or two between them, so the music never stops (Keegan, Dec 22).
 - **The cats:** Louie and Ralph meow, chirp and purr in their own real voices, recorded by Keegan.
 - **Sound effects:** soft taps, chimes and coins made in code. A few sounds code can't make well (page turn, sizzle, fire, mower, vacuum, blender) are free recordings that anyone may use with no credit needed.
 - **Room sounds:** only from things already in the home: a lit fire pit or fireplace, lit candles, a napping cat. No new weather.

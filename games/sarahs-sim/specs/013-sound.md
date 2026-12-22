@@ -6,7 +6,7 @@ Status: draft, for Keegan's review · Written 2026-12-07 by the Game Designer ·
 
 Sarah's Sim gets sound. It has had none until now.
 
-- **Music:** about 10 cozy everyday songs made with Suno. They change with the time of day. In December, carols play. Halloween, Valentine's Day and their July 10 anniversary each get a song of their own.
+- **Music:** about 10 cozy everyday songs made with Suno. They change with the time of day. In December, cozy original Christmas songs play. Halloween, Valentine's Day and their July 10 anniversary each get a song of their own.
 - **The cats:** Louie and Ralph meow, chirp and purr in their own real voices, recorded by Keegan.
 - **Sound effects:** soft taps, chimes and coins are made in code. A few sounds that code can't make well (a page turn, a sizzle, the fire, the mower, the vacuum and the blender) are free real recordings.
 - **Room sounds:** things already in the home make a quiet sound while she's near them. A lit fire pit or fireplace crackles, candles flutter, and a napping cat purrs.
@@ -65,7 +65,7 @@ Made with Suno on its paid plan, so they can be used. Only songs downloaded whil
 | 4-6 | Afternoon 1 to 3 | Noon to 6 PM | Gentle and a little brighter, good for decorating |
 | 7-8 | Evening 1 and 2 | 6 PM to 10 PM | Soft lo-fi keys, lamp light |
 | 9-10 | Night 1 and 2 | 10 PM to 6 AM | Very quiet and sleepy |
-| 11-13 | Christmas 1 to 3 | All of December, in place of the everyday songs except Title | Carols in the game's cozy style: Deck the Halls, Silent Night and Jingle Bells (all traditional and free to use) |
+| 11-13 | Christmas 1 to 3 | All of December, in place of the everyday songs except Title | Original cozy lo-fi Christmas songs: Cocoa by the Fire, First Snow on Our Street and Wrapping Paper. Keegan, Dec 22, 2026: Suno blocks covers of the old carols, so these replace them. The code-made carols play until the files land. |
 | 14 | Halloween | Oct 24 to Oct 31 | Cozy-spooky, never scary |
 | 15 | Valentine's Day | Feb 14 | Sweet and romantic |
 | 16 | Our anniversary | July 10 | Their special song, tender |
