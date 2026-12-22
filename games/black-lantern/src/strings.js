@@ -511,7 +511,8 @@ const HOMEW={
   redeem:['Second chance','Once per case, reroll a failed SAN roll.'],
   // Season 2's arcs (Dec 22, 2026)
   walk:['Walk you home','Once per case, the party gets out of a roamer fight with no flee roll while this agent is standing.'],
-  readroom:['Read the room','The first time each case this agent faces someone lying or hiding something, they can tell.']},
+  readroom:['Read the room','The first time each case this agent faces someone lying or hiding something, they can tell.'],
+  plusone:['Plus-one','Once per case, leaning on a Bond at a Breaking Point costs that Bond 1 instead of 1d6.']},
  perkUsed:'{p}: {n}.',readRoom:'{n} doesn\'t buy it.',callHome:'{n} calls {b} from a gas station payphone. Nobody says anything important. It helps.',expense:'{n} expenses a {i}. Big Hat will never read the receipt.',
  noReq:'Your shrink\'s got a real nice office. Real nice filing cabinet.',noReq2:'No requisition. Sit.'
 };

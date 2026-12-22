@@ -252,7 +252,8 @@ async function breakingPoint(m,kind,subj){
    const wasMain=i===(a.main|0),gone=mots.splice(i,1)[0];if(i<(a.main|0))a.main--;if(a.main>=mots.length)a.main=0;await say('',fillT(SW.motLine,{n:m.name,m:gone}));
    if(wasMain&&typeof arcShield==='function')await arcShield(m,gone);break}
   if(r===2){const i=await choose(bonds.map(([b,j,s])=>({label:`${b.name} · ${s}`,dis:s<=1})),{cancel:true,title:SW.lean.toUpperCase(),desc:bonds.map(x=>x[2]<=1?SW.bondLow:'')});if(i<0)continue;
-   const j=bonds[i][1],loss=Math.min(roll(1,6),bondNow(a,j)-1);a.bondDmg=a.bondDmg||[];a.bondDmg[j]=(a.bondDmg[j]||0)+loss;await say('',fillT(SW.bondLine,{n:m.name,b:a.bonds[j].name}));break}
+   const j=bonds[i][1],plus=perkOn(m,'plusone'),loss=Math.min(plus?1:roll(1,6),bondNow(a,j)-1);  // Plus-one (a Season 2 arc perk): once per case, the Bond loses 1
+   if(plus)await say('',fillT(BLS.HOMEW.perkUsed,{p:BLS.HOMEW.perks.plusone[0],n:m.name}),{auto:1000});a.bondDmg=a.bondDmg||[];a.bondDmg[j]=(a.bondDmg[j]||0)+loss;await say('',fillT(SW.bondLine,{n:m.name,b:a.bonds[j].name}));break}
   if(r===0||r<0){await giveDisorder(m,kind,subj);break}
  }
  m.bp=m.san-m.a.stats.POW;if(m.bp<=0){m.bp=0;m.noBP=true;await say('',fillT(SW.noBP,{n:m.name}))}

@@ -25,7 +25,9 @@ async function play(browser, plan) {
   const page = await (await browser.newContext({ viewport: { width: 375, height: 667 } })).newPage();
   const errors = []; page.on('pageerror', e => errors.push(e.message));
   const wait = async (f, a, ms = 90000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await page.evaluate(f, a)) return true; await page.waitForTimeout(100); } const st = await page.evaluate(() => JSON.stringify({ mode: G.mode, scene: G.scene, scr: SCR && { kind: SCR.kind, v: SCR.v }, menu: menu && { t: menu.title, items: menu.items.map(x => x && (x.label || x)) }, dlg: !!dlg, said: (window.__said || []).slice(-6) })); throw new Error('timed out: ' + f + '\n' + st + '\n' + errors.join('\n')); };
-  const R0 = JSON.parse(SAVE['bl.roster']);
+  // the agents in the field party, in the save's own order (a roster can hold agents who sat this case out)
+  let G0 = JSON.parse(SAVE['bl.game']); if (typeof G0 === 'string') G0 = JSON.parse(G0);
+  const R0 = G0.party.filter(m => !m.late).map(m => m.a);  // a recruit who joined late doesn't count this case
   let state = plan.map(() => null);  // each agent's saved copy, carried between breaks
   const said = [];
   for (const [r, n] of [[0, 1], [1, 3], [2, 5]]) {
@@ -74,6 +76,7 @@ async function play(browser, plan) {
     }
     const RR = await page.evaluate(() => JSON.parse(localStorage.getItem('bl.roster')));
     state = plan.map((p, i) => RR.find(a => a.id === R0[i].id));
+    if (process.env.DEBUG) state.forEach(a => console.log('round', r, a.name, 'sc', a.sc, a.tiredNext ? 'tiredNext' : '', JSON.stringify(a.arc)));
   }
   await page.close();
   return { said, state, errors };
