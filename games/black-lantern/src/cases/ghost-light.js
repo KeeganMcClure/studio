@@ -522,7 +522,7 @@ const HORRORS={
  noraN1:{id:'noraN1',tier:'unsettling',kind:'helplessness',label:'Nora on the dais'},
  dancers:{id:'dancers',tier:'unsettling',kind:'unnatural',label:TEXT.dancersH},
  take:{id:'take',tier:'unsettling',kind:'unnatural',label:TEXT.takeH},
- read:{id:'read',tier:'severe',kind:'unnatural',label:TEXT.readH},
+ read:{id:'read',tier:'severe',kind:'unnatural',label:TEXT.readH,text:1},
  ghost:{id:'ghostHigh',tier:'unsettling',kind:'unnatural',label:TEXT.ghostH},
  court:{id:'court',tier:'shattering',kind:'unnatural',all:true,label:TEXT.courtH},
  calls:{id:'calls',tier:'severe',kind:'helplessness',all:true,label:TEXT.callsH},

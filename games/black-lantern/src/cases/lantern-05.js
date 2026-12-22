@@ -443,7 +443,7 @@ const HORRORS={
  lost:{id:'losttime',tier:'unsettling',kind:'unnatural',all:true,label:TEXT.lostH},
  suns:{id:'twosuns',tier:'disturbing',kind:'unnatural',all:true,label:TEXT.sundogH},
  stand:{id:'stand',tier:'disturbing',kind:'helplessness',all:true,label:TEXT.standH},
- reveal:{id:'lastpage',tier:'unsettling',kind:'unnatural',all:true,label:TEXT.revealH}
+ reveal:{id:'lastpage',tier:'unsettling',kind:'unnatural',all:true,label:TEXT.revealH,text:1}
 };
 // the program's back page: an ad-lib in battle. Persuade or Empathy, whichever is better; once a fight. On anything
 // scripted it stops it a round. Each hidden side from an earlier case is one more, with no roll, in the boss fight (at

@@ -266,7 +266,7 @@ const EN={
 const HORRORS={
  bell:{id:'bell',tier:'disturbing',kind:'unnatural',subj:'scarecrows',label:'Watching the scarecrows move'},
  sutter:{id:'sutter',tier:'disturbing',kind:'helplessness',label:TEXT.sutterH},
- page:{id:'page',tier:'severe',kind:'unnatural',label:TEXT.pageH},
+ page:{id:'page',tier:'severe',kind:'unnatural',label:TEXT.pageH,text:1},
  fourth:{id:'fourth',tier:'severe',kind:'unnatural',subj:'scarecrows',all:true,label:TEXT.fourthH},
  cameo:{id:'cameo:tall',tier:'unsettling',kind:'unnatural',label:TEXT.cameoH}
 };

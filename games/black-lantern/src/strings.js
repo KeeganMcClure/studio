@@ -515,7 +515,8 @@ const HOMEW={
   plusone:['Plus-one','Once per case, leaning on a Bond at a Breaking Point costs that Bond 1 instead of 1d6.'],
   sanct:['Sanctuary','Once per case, a rest at a safe spot also restores 1d4 SAN to this agent.'],
   settle:['Settle up','Once per fight, after this agent takes damage, their next attack deals +1d4.'],
-  chain:['Chain of command','Once per fight, from Guard: give this turn to an ally, who acts right away.']},
+  chain:['Chain of command','Once per fight, from Guard: give this turn to an ally, who acts right away.'],
+  footnote:['Footnotes','The first time each case this agent reads unnatural writing, it costs them no SAN.']},
  perkUsed:'{p}: {n}.',readRoom:'{n} doesn\'t buy it.',callHome:'{n} calls {b} from a gas station payphone. Nobody says anything important. It helps.',expense:'{n} expenses a {i}. Big Hat will never read the receipt.',
  noReq:'Your shrink\'s got a real nice office. Real nice filing cabinet.',noReq2:'No requisition. Sit.'
 };

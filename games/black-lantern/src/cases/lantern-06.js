@@ -478,7 +478,9 @@ const boxHere=()=>!!kitBox()||(G.fs.pack||[]).some(it=>it.k==='boxed');
 const l05=()=>{const e=loadSeason().cases['lantern-05'];return e&&e.state==='closed'&&e.facts&&e.facts.arc||{}};
 const walker=()=>{if(!hasMark('s2-lantern-05.lake-walked'))return null;const id=l05().walker;return id&&live().find(m=>m.a.id===id)||null};
 // the Stranger: whoever the King cast hardest: an account agent, else the agent who walked at LANTERN 05, else nobody
-const stranger=()=>live().find(m=>m.a.account)||walker()||null;
+// an account, or an agent marked by a personal arc for this finale (home.js readPast), until the accounts clear
+const acctOf=m=>!!(m.a.account||readPast(m.a)&&!G.flags.acctClear);
+const stranger=()=>live().find(acctOf)||walker()||null;
 
 // ================= THE TIMES =================
 // G.flags.ph: 0 the afternoon, 1 the evening, 2 midnight. Each turn is at the team's car in the lot, with Go on / Not yet
@@ -850,7 +852,7 @@ async function hallEnter(){const F=G.flags;
  const costly=closedRegular().filter(id=>endOf(id)==='costly');
  const offered=[];
  for(const id of costly){const L=live().filter(m=>m.san>0);if(!L.length)break;
-  const fresh=L.filter(m=>!offered.includes(m)),pool=fresh.length?fresh:L,acc=pool.filter(m=>m.a.account),m=(acc.length?acc:pool)[0];offered.push(m);
+  const fresh=L.filter(m=>!offered.includes(m)),pool=fresh.length?fresh:L,acc=pool.filter(acctOf),m=(acc.length?acc:pool)[0];offered.push(m);
   await playM(TEXT.roleOffer,m,{c:markCaseName(id)});
   // anyone may step in for them (the Redemption moment)
   let who=m;if(L.length>1){const rows=[forM(TEXT.roleTake,m)].concat(L.filter(x=>x!==m).map(x=>forM(TEXT.roleTake,x)));
@@ -861,7 +863,7 @@ async function hallEnter(){const F=G.flags;
  checkpoint()}
 // a casting moment, on the map: an unnatural horror for that agent (Severe for an account); failing it (losing more than
 // a pass costs) is Shaken and a garbled name for the scene
-async function castingMoment(m,id,label){const tier=m.a.account?'severe':'disturbing',s0=m.san;
+async function castingMoment(m,id,label){const tier=acctOf(m)?'severe':'disturbing',s0=m.san;
  await playM(TEXT.roleCast,m);
  await horror({id,tier,kind:'unnatural',label},{who:[m]});
  const lost=s0-m.san,failed=tier==='severe'?lost>1:lost>0;
@@ -889,9 +891,9 @@ async function boxScene(){const F=G.flags;if(F.boxAsked)return;
  F.almoner=1;
  const h=kitBox();if(h){const g=gearOf(h).it,i=g.findIndex(it=>it.k==='boxed');if(i>=0)g.splice(i,1)}G.fs.pack=(G.fs.pack||[]).filter(it=>it.k!=='boxed');
  await play(TEXT.boxOpenDo);
- for(const m of live())if(m.a.account){await say('',forM(TEXT.boxAccounts,m))}
+ for(const m of live())if(acctOf(m)){await say('',forM(TEXT.boxAccounts,m))}
  clearAccounts();checkpoint()}
-function clearAccounts(){live().forEach(m=>{m.a.account=false});const R=B.S.roster||[];R.forEach(a=>{if(a)a.account=false});store.set(B.key('roster'),R)}
+function clearAccounts(){G.flags.acctClear=1;live().forEach(m=>{m.a.account=false});const R=B.S.roster||[];R.forEach(a=>{if(a)a.account=false});store.set(B.key('roster'),R)}
 
 // ================= THE BOSS: THE KING IN YELLOW =================
 // The boss waits for you (Gameplay loop; play.md): Go on / Not yet, cursor on Not yet
@@ -938,10 +940,10 @@ async function bossFight(o={}){
  E.acts={
   cast:async e=>{const ts=party.filter(m=>!m.ko&&!m.dead&&!m.gone&&!m.out);if(!ts.length)return;
    if(F.almoner&&!Bt.used.spared){Bt.used.spared=1;await bsay(TEXT.castSpared,1300);return}
-   const acc=ts.filter(m=>m.a.account),pool=acc.length?acc:ts,t=pool[rnd(pool.length)];
+   const acc=ts.filter(acctOf),pool=acc.length?acc:ts,t=pool[rnd(pool.length)];
    await bsay(fillT(TEXT.cast,{t:t.name,'t@':t.a}),1100);
    if(F.phoneLead===t.a.id){await bsay(fillT(TEXT.castPhone,{t:t.name,'t@':t.a}),1200);return}
-   const x=SR.pct(Math.max(1,t.san-(t.a.account?20:0)));if(x.ok){await bsay(fillT(TEXT.castOk,{t:t.name,'t@':t.a}),1000);return}
+   const x=SR.pct(Math.max(1,t.san-(acctOf(t)?20:0)));if(x.ok){await bsay(fillT(TEXT.castOk,{t:t.name,'t@':t.a}),1000);return}
    t.skip=1;await bsay(fillT(TEXT.castFail,{t:t.name,'t@':t.a}),1300);await addStatus(t,'shaken',{noShrug:true});if(t===lead())garbleLead(900)},
   song:async e=>{await bsay(TEXT.song,1100);const ts=party.filter(m=>!m.ko&&!m.dead&&!m.gone&&!m.out);if(!ts.length)return;
    await horror({spec:['0','1'],label:TEXT.songLabel,kind:'unnatural'},broken?{who:[ts[rnd(ts.length)]]}:{})},

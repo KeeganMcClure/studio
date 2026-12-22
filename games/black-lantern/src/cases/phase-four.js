@@ -551,7 +551,7 @@ const EN={
 const HORRORS={
  draw:{id:'draw',tier:'unsettling',kind:'unnatural',label:TEXT.drawH},
  table:{id:'table',tier:'unsettling',kind:'unnatural',label:TEXT.n1H},
- book:{id:'book',tier:'disturbing',kind:'unnatural',label:TEXT.bookH},
+ book:{id:'book',tier:'disturbing',kind:'unnatural',label:TEXT.bookH,text:1},
  graves:{id:'graves',tier:'unsettling',kind:'helplessness',label:TEXT.gravesH},
  agent:{id:'agentHigh',tier:'unsettling',kind:'unnatural',label:TEXT.agentH},
  lot:{id:'lot1',tier:'shattering',kind:'unnatural',all:true,subj:'dark',label:TEXT.lot1H},

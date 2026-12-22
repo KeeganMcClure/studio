@@ -188,6 +188,7 @@ async function horror(h,o={}){
   let loss,note='',half=false;
   const adapted=kk&&m.adapt&&m.adapt[kk.toUpperCase()];
   if(h.gore&&skillVal(m.a,'Forensics')>=90){parts.push(fillT(SW.hardened,{n:m.name}));continue}
+  if(h.text&&perkHas(m.a,'footnote')&&perkOn(m,'footnote')){parts.push(fillT(BLS.HOMEW.perkUsed,{p:BLS.HOMEW.perks.footnote[0],n:m.name}));continue}  // Footnotes (a Season 2 arc perk): unnatural writing, once per case (a case marks the read text:1)
   if(h.sight&&!G.fs.charm){const c=holderOf('charm');if(c&&c.m===m){spend(m,c.it);G.fs.charm=1;parts.push(fillT(SW.charm,{n:m.name}));continue}}
   let r=SR.pct(m.san-(m.high==='shrooms'?20:0));
   if(!r.ok&&!adapted&&perkOn(m,'redeem')){note=' '+fillT(BLS.HOMEW.perkUsed,{p:BLS.HOMEW.perks.redeem[0],n:m.name});r=SR.pct(m.san-(m.high==='shrooms'?20:0))}
