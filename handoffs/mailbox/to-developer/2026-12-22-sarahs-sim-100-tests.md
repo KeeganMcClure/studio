@@ -6,8 +6,14 @@ Status: open
 
 Keegan reviewed and approved this list Dec 22. **Keegan's order: make it the priority right after the new build.**
 
-1. Finish `2026-12-22-sarahs-sim-joining-room-layers.md` and make the new build.
-2. Run the ★ tests on that build first, before the Dec 23 install.
+1. Finish **every open Sarah's Sim job in this mailbox**, then make the new build (Keegan, Dec 22: the build includes any new development in the mailbox). As of Dec 22 that is:
+   - `2026-12-22-sarahs-sim-joining-room-layers.md` (two jobs)
+   - `2026-12-22-sarahs-sim-music-never-stops.md`
+   - the sitting job in PR #615, which reaches this folder when that PR merges. Wait for it before making the build.
+   - any newer open Sarah's Sim file here. Look again just before you build.
+
+   Each job keeps its own rules. The joining room jobs are still left out if their checks fail.
+2. Run the ★ tests on that build first, plus a quick test of each job from step 1, before the Dec 23 install.
 3. Run the rest next. They don't hold up the install.
 
 ## How to run it
