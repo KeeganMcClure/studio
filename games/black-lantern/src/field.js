@@ -343,6 +343,8 @@ async function runOpt(o,r,key){
  if(o.use){const L=r.m||lead(),S=r.S,v=skillVal(L.a,S.skill);let x=SR.pct(r.p),perk='';
   if(!x.ok&&S.skill==='Persuade'&&v>=90&&!G.fs.perk.retry){G.fs.perk.retry=1;await say('',SKW.retry,{auto:900});x=SR.pct(r.p)}
   if(!x.ok&&o.official&&await badge(L))x=Object.assign({},x,{ok:true,fumble:false});  // Badge (an arc perk, spec 008)
+  // Petty cash (a Season 2 arc perk): once per case, a failed Persuade or Bureaucracy roll at a hotspot succeeds: they pay
+  if(!x.ok&&(S.skill==='Persuade'||S.skill==='Bureaucracy')&&perkOn(L,'petty')){await say('',fillT(BLS.HOMEW.perkUsed,{p:BLS.HOMEW.perks.petty[0],n:L.name}),{auto:1000});x=Object.assign({},x,{ok:true,fumble:false})}
   if(!x.ok&&v>=90&&BLS.AUTOPERK[S.skill]&&!G.fs.perk[S.skill]){G.fs.perk[S.skill]=1;perk=fillT(SKW.perk,{p:BLS.AUTOPERK[S.skill]});x=Object.assign({},x,{ok:true,fumble:false})}
   await say('',(L!==lead()?L.name+': ':'')+resultLine(`${(o.label||S.label).toUpperCase()} · ${S.skill.toUpperCase()}`,x)+(perk?' '+perk:''),{auto:1300});
   if(r.loud)noise();if(!x.ok)tried(L,S.skill);
