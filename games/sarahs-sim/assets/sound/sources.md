@@ -18,9 +18,9 @@ Every sound file the game can use (spec 013, part B Files, part C, part D). Each
 | `music/evening-2.mp3` | Keegan's Suno song "8 Dinner for Two, lo-fi take B" (Suno Pro, downloaded in the plan); 128 kbps, 1 s fade in, 3 s fade out | Suno Pro: Keegan owns the song | Dec 22, 2026 |
 | `music/night-1.mp3` | Keegan's Suno song "9 Cats Asleep, lo-fi" (Suno Pro, downloaded in the plan); 128 kbps, 1 s fade in, 3 s fade out | Suno Pro: Keegan owns the song | Dec 22, 2026 |
 | `music/night-2.mp3` | Keegan's Suno song "10 Goodnight, Philly, lo-fi" (Suno Pro, downloaded in the plan); 128 kbps, 1 s fade in, 3 s fade out | Suno Pro: Keegan owns the song | Dec 22, 2026 |
-| `music/xmas-1.mp3` | placeholder, code | | |
-| `music/xmas-2.mp3` | placeholder, code | | |
-| `music/xmas-3.mp3` | placeholder, code | | |
+| `music/xmas-1.mp3` | Keegan's Suno song "Cocoa by the Fire", original lo-fi Christmas (Suno Pro, downloaded in the plan); 128 kbps, 1 s fade in, 3 s fade out | Suno Pro: Keegan owns the song | Dec 22, 2026 |
+| `music/xmas-2.mp3` | Keegan's Suno song "First Snow on Our Street", original lo-fi Christmas (Suno Pro, downloaded in the plan); 128 kbps, 1 s fade in, 3 s fade out | Suno Pro: Keegan owns the song | Dec 22, 2026 |
+| `music/xmas-3.mp3` | Keegan's Suno song "Wrapping Paper", original lo-fi Christmas (Suno Pro, downloaded in the plan); 128 kbps, 1 s fade in, 3 s fade out | Suno Pro: Keegan owns the song | Dec 22, 2026 |
 | `music/halloween.mp3` | Keegan's Suno song "14 Pumpkin on the Stoop, lo-fi" (Suno Pro, downloaded in the plan); 128 kbps, 1 s fade in, 3 s fade out | Suno Pro: Keegan owns the song | Dec 22, 2026 |
 | `music/valentine.mp3` | Keegan's Suno song "15 Hearts in the Window, lo-fi" (Suno Pro, downloaded in the plan); 128 kbps, 1 s fade in, 3 s fade out | Suno Pro: Keegan owns the song | Dec 22, 2026 |
 | `music/anniversary.mp3` | Keegan's Suno song "16 July 10th, lo-fi" (Suno Pro, downloaded in the plan); 128 kbps, 1 s fade in, 3 s fade out | Suno Pro: Keegan owns the song | Dec 22, 2026 |
