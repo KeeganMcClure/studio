@@ -15,7 +15,7 @@ const d2 = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 
 function headsFor(art, pid, body, size, view) {
   const hs = (art[pid] || {}).heads || {};
   if (size === 'photo') return [];
-  const s = size === 'zoom' ? 2 : 1;
+  const s = size === 'zoom' ? 2 : size === 'zoom3' ? 3 : 1;
   let boxes;
   if (PAIRS.includes(pid)) { const h = hs['map.' + view] || {}; boxes = ['sarah', 'keegan'].filter(w => h[w]).map(w => h[w]); }
   else { const h = hs[body + '.map.' + view] || (body === 'sarah-skirt' ? hs['sarah.map.' + view] : null); boxes = h ? [h] : []; }
@@ -49,7 +49,7 @@ function find(name, pic, parts, W, H, art) {
   }
   const at = (x, y) => (x < 0 || y < 0 || x >= W || y >= H) ? undefined : lab.get(K(x, y));
   const pair = PAIRS.includes(pid), BOTS = pair ? [BLUE, YELLOW] : [BLUE], TOPS = [RED, GREEN];
-  const heads = headsFor(art, pid, body, size, view), s = size === 'zoom' ? 2 : size === 'photo' ? 3 : 1;
+  const heads = headsFor(art, pid, body, size, view), s = size === 'zoom' ? 2 : size === 'zoom3' || size === 'photo' ? 3 : 1;
   const col = (x, y) => { const i = K(x, y) * 4; return [pic[i], pic[i + 1], pic[i + 2]]; };
   const inbox = (x, y, b) => b && b[0] <= x && x <= b[2] && b[1] <= y && y <= b[3];
   const inHead = (x, y) => heads.some(([h]) => inbox(x, y, h));

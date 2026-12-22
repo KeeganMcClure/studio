@@ -13965,7 +13965,8 @@
     "sizes": [
       "map",
       "photo",
-      "zoom"
+      "zoom",
+      "zoom3"
     ],
     "bodies": [
       "sarah",

@@ -2,6 +2,45 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 22, 2026: Pre-install sweep of everything since Dec 12 (Keegan's Dec 22 job; fixes only, 0 PixelLab gens)
+
+- **How:** at 430 x 932, in Life, with a new save, the Christmas-week test save and the Dec 7 test save, at 2 PM and 11:30 PM (and 7:30 PM in the new save, when Keegan is free): the home in all 4 view turns with the street in front, a tap on Sarah (the meters card and its mood line), every action on every kind of piece (sitting, typing, the chores and their sparkles, watching, lying in), each of Keegan's together things (chat, hug, kiss, cuddle up, a game, bed), the charger hunt, a gig in its 6 x 6 space, a reload in the middle of an action and in the middle of a gig. Plus the full checks at night (1:45 AM) and by day (1:45 PM), which cover the pose colors, cat walks, glances and breathing, the charger marks, gig room likes and the rest.
+- **Found and fixed:** LIGHT on the string lights (entry below).
+- **Three checks that only failed from Dec 21 on, fixed (not game bugs):** on Dec 21 the game shows FIRST SNOW (and its memory) when it opens. The buttons check (`3 to 5`) pressed A to step into the catalog, and A first closed that message; the photo check (`Dec 1 bug sweep`) looked for its NO ROOM note on screen while it waited, rightly, in line behind FIRST SNOW; the Guide check (`6ag`, all 6 sizes) looked for the home tip after 1.4 s, while tips rightly wait for the message to go. The first and third now clear the message before they look, the second also looks in the line.
+- **Wall order under load:** with four check runs at once, `6c` (view 2, floor 1) and `6b` (the toilet on floor 2) reported pieces over or under walls, a different list each run. Each passes alone in both art modes, so it's the busy machine, not the game.
+- **Seen, left:** the outfits check (`6i`) "after a reload, Sarah in the home is not wearing what she had on" fails on most runs today, on main as well, and passed on one; both drawings show the same coat, dress and ponytail, differing slightly through the body. Not a lost outfit; left for after the install.
+- **Seen, by design:** a gig in progress isn't kept if the game is closed or reloaded; she's back home and can take one again. No rule asks for more.
+- **All else passed:** no errors in any of the 7 runs, the meters card and mood line on a real tap (sitting on the sofa and in bed too), the charger hunt's marks (15 in the new save), and the Christmas gift added once only across reloads.
+
+## Dec 22, 2026: The string lights' LIGHT no longer says SOMETHING WENT WRONG (pre-install sweep)
+
+- **Found in the sweep, reproduced:** in a new save, LIGHT on the string lights in the starting home threw an error as Sarah got there. The game caught it, showed SOMETHING WENT WRONG and broke the action half way (a second error followed), and the lights didn't come on.
+- **Why:** when an action starts, Sarah turns to face the piece. For a piece hung on a wall, the code asked for its floor tiles with nothing to look up, which throws; it meant to fall back to the wall spot. That came in with the string lights' action (PR #547), and no check ran an action on a wall piece.
+- **Fix:** a wall piece is faced at its wall spot without asking for floor tiles (`agents.js`). Now the lights come on, with no error.
+- **Check:** new check `6zz` runs every action on every kind of piece in the starting home (26 actions) at 430 x 932 and fails on anything thrown. On the old code it finds the string lights.
+- **Lose nothing:** no save key changed.
+
+## Dec 22, 2026: Sharp sitting at 3x (Designer mailbox, 2026-12-19-sarahs-sim-sit-zoom3.md)
+
+- **Built:** at 3x zoom a front sit now draws the new zoom3 picture (3x the map picture, 60 x 117) 1:1 for Sarah, Sarah in a skirt or dress and Keegan, in place of the zoom picture shown 1.5x. At 2x it's the zoom picture as before, at 1x the map picture. Recolor from its own part map, hats on top, the seat point and anchor all the same as the other sizes (the zoom3 anchor is exactly 3x the map's, so nothing moves).
+- **Wiring:** `zoom3` added to `pose-sit`'s `sizes` in `art.json` (the art list already had the zoom3 block), so the build packs the six files (+9 KB). `pixart.js` picks zoom3 at 3x when the pose has it for that body and view. More poses (phone, snack, bed) will work the same way once they're added to their `sizes`.
+- **Moves on zoom3:** none apply. The front sit has no hand boxes and no eating dip, so no touches are skipped; the typing tap is on the back sit, which has no zoom3 picture yet.
+- **Deviation, Keegan's beard:** the job said the grey-to-beard step isn't needed on zoom3. It is still needed: the picture marks most of his beard as hair, but its grey highlights, the grey band at his hairline and bits of his brows are marked fixed, so they stayed grey. With the step on (as at 2x), his face reads clean and brown. Picture: `handoffs/mailbox/to-designer/2026-12-22-sarahs-sim-zoom3-beard.png`.
+- **Fixed, Keegan's shoes at 3x:** his zoom3 part map marked only the toes and soles as shoes; the rest of each shoe was drawn dark brown and marked fixed, so his white high-tops sat in brown boots at 3x (white at 2x). 143 pixels in `pose-sit.keegan.zoom3.front.parts.png` (the shoe body's two dark browns inside the shoes, not the outline) are now marked shoes. Tried in white, charcoal and brown shoes: each reads as that shoe, shaded. The picture itself is untouched, 0 PixelLab gens.
+- **Seen, left (art, not code):** Sarah's skirt zoom3 picture has a few blue pixels drawn on her sleeve edges, marked fixed, so they stay blue on any top. A part map or art touch-up if wanted; not changed the day before the install.
+- **Tools:** `tools/pose-parts.js` and `tools/fix-pose-parts.py` now know zoom3 is 3x the map (they treated it as map size). All 128 pose part maps pass the clothes-marks rules, the three new ones included.
+- **Check:** new art check `4h2`: sitting at 3x draws `pose-sit.<body>.zoom3.front` for all three bodies, 2x draws the zoom picture, 1x none, the zoom3 pictures are 3x their map pictures, each outfit part (top, bottoms, shoes, skin, hair) recolors at least half as much of the zoom3 picture as of the zoom one (2.25 times the pixels; they come out 0.6 to 1.1), and no grey is left on Keegan's 3x face. On the old code it fails; on the old shoe marks it finds his shoes at 0.44.
+- **What I saw at 3x:** sharp, the same size and place as before, feet on the seat point; the pose's own face is clearer than the 1.5x zoom one.
+
+## Dec 22, 2026: Keegan's beard is brown, not green, up close (Designer mailbox, 2026-12-19-sarahs-sim-keegan-green-beard-zoom.md)
+
+- **Reproduced:** in his default green flannel, standing at 1x, 2x and 3x zoom, his beard came out green-grey (`#698c7c`, `#7e9c8e` and others), with green specks round his eyes and on his tattooed arms too.
+- **Why:** the big figure is the Style stack shrunk to size, and each shrunk pixel was snapped to the stack's 32 most used colors. The flannel and tee use many greens, which filled that list, so the beard's browns (ranked 33rd to 155th) were left out. A blend of beard and skin then landed nearest a shirt green. The beard layer's own colors were right all along.
+- **Fix (`pixart.js`, the shrink):** each shrunk pixel snaps to the nearest of the pixels it was made from, or to one of the 32 that is a mix of two of them. A beard-and-skin blend can't turn green, and a white letter on an orange tee still gets its pale orange (tried first with the pixels it was made from alone: Sarah's ORANGE ROCKS letters broke up at 2x, so that was not kept).
+- **Before and after, judged by eye** at 2x and 3x for both of them: his beard and face are brown and clean, tattoos clearer; Sarah is the same, shirt letters included. About a fifth of the figure's pixels change shade slightly, all toward the Style picture's own colors.
+- **Check:** in new art check `4h2`, Keegan standing in his flannel at 1x, 2x and 3x has no shirt-green pixel above his collar. On the old code it finds 21, 46 and 99.
+- **Lose nothing:** no picture or save changed.
+
 ## Dec 15, 2026: No skin or hair specks on a shirt in pose pictures (Keegan's answer A to the pose-specks report, 2026-12-15-sarahs-sim-pose-specks-done.md)
 
 - **Reproduced first,** in a charcoal plain tee with lavender joggers: light specks on the shirt in Keegan's paint, kneel, game and typing pictures and Sarah's sit, sit-low, gift and game pictures. Some shirt pixels were marked skin (and one hair), so they kept a skin color on any tee.

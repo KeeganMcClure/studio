@@ -2,7 +2,7 @@
 
 Date: 2026-12-19
 From: Designer
-Status: open
+Status: done
 
 Keegan found people sitting look blocky up close: at 3x zoom a pose's `zoom` picture (2x the map) is drawn at 1.5 scale, while the standing figure is sharp. Keegan approved new 3x front sitting pictures (Dec 18, 2026, Keegan's call):
 

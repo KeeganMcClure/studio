@@ -198,22 +198,36 @@
     for (var y = 0; y < h; y++) {
       var y0 = ay + .5 + (y - ayo - .5) * inv, y1 = y0 + inv;
       for (var x = 0; x < w; x++) {
-        var x0 = ax + .5 + (x - axo - .5) * inv, x1 = x0 + inv, r = 0, g = 0, b = 0, a = 0;
+        var x0 = ax + .5 + (x - axo - .5) * inv, x1 = x0 + inv, r = 0, g = 0, b = 0, a = 0, own = [];
         for (var sy = Math.max(0, Math.floor(y0)); sy < Math.min(H, Math.ceil(y1)); sy++) {
           var wy = Math.min(y1, sy + 1) - Math.max(y0, sy);
           for (var sx = Math.max(0, Math.floor(x0)); sx < Math.min(W, Math.ceil(x1)); sx++) {
             var q = (sy * W + sx) * 4, al = d[q + 3]; if (!al) continue;
             var wt = (Math.min(x1, sx + 1) - Math.max(x0, sx)) * wy * al; r += d[q] * wt; g += d[q + 1] * wt; b += d[q + 2] * wt; a += wt;
+            if (al > 127) own.push([d[q], d[q + 1], d[q + 2]]);
           }
         }
         if (a / (255 * inv * inv) <= .5) continue;
-        var cr = r / a, cg = g / a, cb = b / a, best = null, bd = 1e9;
-        for (var p = 0; p < pal.length; p++) { var e = pal[p], dd = (e[0] - cr) * (e[0] - cr) + (e[1] - cg) * (e[1] - cg) + (e[2] - cb) * (e[2] - cb); if (dd < bd) { bd = dd; best = e; } }
+        // snapped to the nearest of the pixels it was made from, or of the stack's 32 most used that is a mix of two of them
+        // (a pale orange where a thin white letter meets an orange shirt): a small part's shades (his beard under a green
+        // flannel, 2026-12-19 mailbox) fall out of the 32, and a blend of beard and skin then snapped to a far-away shirt green
+        var cr = r / a, cg = g / a, cb = b / a, best = null, bd = 1e9, cand = own.length ? own.concat(pal.filter(function (e) { return mixOf(e, own); })) : pal;
+        for (var p = 0; p < cand.length; p++) { var e = cand[p], dd = (e[0] - cr) * (e[0] - cr) + (e[1] - cg) * (e[1] - cg) + (e[2] - cb) * (e[2] - cb); if (dd < bd) { bd = dd; best = e; } }
         var t = (y * w + x) * 4; o[t] = best[0]; o[t + 1] = best[1]; o[t + 2] = best[2]; o[t + 3] = 255;
       }
     }
     c.putImageData(out, 0, 0);
     return { cv: cv, ax: axo, ay: ayo };
+  }
+  // is color e (within 24 of) a mix of two of these colors, or one of them?
+  function mixOf(e, own) {
+    for (var i = 0; i < own.length; i++) for (var j = i; j < own.length; j++) {
+      var p = own[i], q = own[j], dx = q[0] - p[0], dy = q[1] - p[1], dz = q[2] - p[2], L = dx * dx + dy * dy + dz * dz;
+      var t = L ? Math.max(0, Math.min(1, ((e[0] - p[0]) * dx + (e[1] - p[1]) * dy + (e[2] - p[2]) * dz) / L)) : 0;
+      var ex = p[0] + t * dx - e[0], ey = p[1] + t * dy - e[1], ez = p[2] + t * dz - e[2];
+      if (ex * ex + ey * ey + ez * ez < 576) return true;
+    }
+    return false;
   }
   // the walk steps (part B4): the map's split scaled by the zoom, the body above the hip row down z pixels, one leg half up z
   function zoomWalk(f, pose, z, hipRow) {
@@ -1214,7 +1228,10 @@
     // 3x zoom the zoom picture (twice the map's canvas, spec 015 part C) goes under them, and what the code draws over the map
     // picture is drawn at map size on a clear layer and laid over it scaled up
     var pic = A.paint(id, view, colors, {}), cv = document.createElement('canvas'); cv.width = pic.width; cv.height = pic.height;
-    var zv = zoomZ() && view.replace(/(^|\.)map\./, '$1zoom.'), zpic = zv && A.has(id, zv) ? A.paint(id, zv, colors, {}) : null;
+    // at 3x a pose's zoom3 picture (three times the map's, Keegan's call Dec 18: sitting) is drawn 1:1 in place of the zoom one
+    var zv = zoomZ() && view.replace(/(^|\.)map\./, '$1zoom.'), z3 = SS.ZOOM === 3 && view.replace(/(^|\.)map\./, '$1zoom3.');
+    if (z3 && A.has(id, z3)) zv = z3;
+    var zpic = zv && A.has(id, zv) ? A.paint(id, zv, colors, {}) : null;
     var pc = cv.getContext('2d'); if (!zpic) pc.drawImage(pic, 0, 0);
     // the skirt pictures share the canvas and anchor of Sarah's (PR #478), so they borrow her head points where they have none
     var hp = (A.entry(id) || {}).heads, hd = hp && (hp[P[2] === 'pair' ? 'map.side' : view] || hp[view.replace(/^sarah-skirt\./, 'sarah.')]);
@@ -1228,9 +1245,9 @@
     else if (o.arms === 'phone' && hd && P[1] !== 'back') lapPhone(pc, hd);
     if (P[2] === 'game' && hd) lapPad(pc, hd, colors.skin, (o.act && o.act.t) || 0);
     var X = Math.round(ax), Y = Math.round(ay);
-    if (zpic) { var zc = document.createElement('canvas'); zc.width = zpic.width; zc.height = zpic.height; var zx = zc.getContext('2d'); zx.imageSmoothingEnabled = false; zx.drawImage(zpic, 0, 0); if (beard) poseBeard(zx, zpic, G, hd, zpic.width / pic.width, id + '.' + zv); zx.drawImage(cv, 0, 0, zc.width, zc.height); cv = zc; }
+    if (zpic) { var zc = document.createElement('canvas'); zc.width = zpic.width; zc.height = zpic.height; var zx = zc.getContext('2d'); zx.imageSmoothingEnabled = false; zx.drawImage(zpic, 0, 0); if (beard) poseBeard(zx, zpic, G, hd, zpic.width / pic.width, id + '.' + zv);   /* on zoom3 too: it marks most of his beard as hair, but its grey highlights, brows and hairline are fixed */ zx.drawImage(cv, 0, 0, zc.width, zc.height); cv = zc; }
     if (P[2] !== 'pair') { cv = poseMove(cv, id, zpic ? zv : view, o, hd, zpic ? zpic.width / pic.width : 1); posePage(cv.getContext('2d'), id, zpic ? zv : view, o, zpic ? zpic.width / pic.width : 1); }   // a pose that moves a little (Job 4)
-    seen(zpic ? 'pose' : 'map-pose'); SS.lastPoseDrawn = id + '.' + view;   // (the checks: which picture was drawn last)
+    seen(zpic ? 'pose' : 'map-pose'); SS.lastPoseDrawn = id + '.' + view; SS.lastPoseZoom = zpic ? id + '.' + zv : null;   // (the checks: which picture was drawn last, and its zoom picture)
     if (zpic) drawZoomPic(c, cv, cv.width / pic.width, an, X, Y, flip);
     else if (flip) { c.save(); c.translate(X + an[0] + 1, Y - an[1]); c.scale(-1, 1); c.drawImage(cv, 0, 0); c.restore(); } else c.drawImage(cv, X - an[0], Y - an[1]);
     SS.lastTop = Math.round(ay) - an[1] + 2;
