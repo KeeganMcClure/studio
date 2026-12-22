@@ -16,7 +16,7 @@ Fixes only, 0 PixelLab gens, nothing released, the private copy not built or upl
    - Also fixed: his zoom3 shoes were marked fixed except the toes, so his white high-tops showed as brown boots at 3x. 143 pixels of the part map now count as shoes (the picture is untouched). They take any shoe color now.
    - No touches skipped: the front sit has no hand boxes or eating dip.
 3. **The string lights (found in the sweep).** In a new save, LIGHT on the string lights showed SOMETHING WENT WRONG and the lights didn't come on. A wall piece had no floor tiles for Sarah to face. Fixed; new check `6zz` runs every action on every piece in the starting home.
-4. **Two checks that only broke from Dec 21** (FIRST SNOW shows when the game opens and takes the first A press; a note waits in line behind it). Check fixes, not game bugs.
+4. **Three checks that only broke from Dec 21** (FIRST SNOW shows when the game opens: it takes the first A press, a note waits in line behind it, and the first tip waits for it). Check fixes, not game bugs.
 
 ## Left
 
@@ -26,7 +26,7 @@ Fixes only, 0 PixelLab gens, nothing released, the private copy not built or upl
 
 ## Swept, all fine
 
-At 430 x 932, with a new save, the Christmas-week save and the Dec 7 save, at 2 PM, 7:30 PM and 11:30 PM: the street in all 4 view turns, every action on every piece (sitting, typing, chores and their sparkles, watching, lying in), Keegan's chat, hug, kiss, cuddle up, game and bed, the meters card and mood line on a real tap (sofa and bed too), the charger hunt, a gig, and a reload in the middle of an action and of a gig. No errors. Full checks: CHECK_LINE
+At 430 x 932, with a new save, the Christmas-week save and the Dec 7 save, at 2 PM, 7:30 PM and 11:30 PM: the street in all 4 view turns, every action on every piece (sitting, typing, chores and their sparkles, watching, lying in), Keegan's chat, hug, kiss, cuddle up, game and bed, the meters card and mood line on a real tap (sofa and bed too), the charger hunt, a gig, and a reload in the middle of an action and of a gig. No errors. Full checks, run directly with node (npm exits at once with code 216 in this container): the art check passes; both check modes at 1:45 AM and the pictures mode at 1:45 PM pass every block but the outfits one above, the three Dec 21 ones (fixed since, each rerun and passing), and two wall-order blocks that only failed with four runs at once (each passes alone).
 
 ## For Keegan to try on the real phone
 

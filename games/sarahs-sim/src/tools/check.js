@@ -3750,7 +3750,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     // an old save with no ss.guide: tips on, none seen
     if (await page.evaluate(() => { const g = SS.guideState(); return !(g.tips === true && !Object.keys(g.seen).length); })) bad.push('a save with no ss.guide does not open with tips on and none seen');
     // part D: the home's tip shows once the home has opened, pointing at the tray
-    await page.evaluate(() => { SSG.openMode('sandbox'); }); await page.waitForTimeout(1400);
+    await page.evaluate(() => { SSG.openMode('sandbox'); SSG.toastT = null; SSG.toastQ.length = 0; SSG.pop = null; }); await page.waitForTimeout(1400);   // tips wait for a dated message (FIRST SNOW and its memory, Dec 21 on) to go first
     if (await page.evaluate(() => !SSG.tip || SSG.tip.key !== 'home')) bad.push('the home tip does not show the first time (' + await page.evaluate(() => SSG.tip && SSG.tip.key) + ')');
     else {
       if (await inScreen()) bad.push('the tip card runs off the screen');
