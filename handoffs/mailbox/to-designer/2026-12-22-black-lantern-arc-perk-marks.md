@@ -3,7 +3,7 @@
 Date: 2026-12-22
 From: Developer
 Status: open
-PRs: branch claude/bl-season2-arcs
+PRs: #606 (branch claude/bl-season2-arcs)
 
 Building the To do "Season 2 personal arcs and home scene touches", one arc at a time. Arc 2 of 9 is in and plays all its beats and endings.
 

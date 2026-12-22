@@ -3,7 +3,7 @@
 Date: 2026-12-22
 From: Developer
 Status: open
-PRs: branch claude/bl-season2-arcs
+PRs: #606 (branch claude/bl-season2-arcs)
 
 The To do "Season 2 personal arcs and home scene touches" is built on Dev and ticked in the bible. No release.
 
