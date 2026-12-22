@@ -44,15 +44,16 @@ const SAVE = JSON.parse(fs.readFileSync(path.join(__dirname, 'test-saves', '2026
     res.walk = endRes === 'flee' && saw(/Walk you home/) && !saw(/ATHLETICS/);
 
     // Chain of command: Guard → Hand off → the second agent acts (a Fight) in the first one's turn
-    none(); give(A, 'chain'); clear(); let handed = 0; endRes = null;
-    await fight(ui => {
+    // (the fight can end before the agent's turn comes: it's fought again, up to six times)
+    none(); give(A, 'chain'); let handed = 0; endRes = null;
+    for (let i = 0; i < 6 && handed < 2; i++) { clear(); handed = 0; await fight(ui => {
       if (ui.kind === 'cmd') { if (ui.m === A && !handed) return 3; if (ui.m === A) return 3; return 0; }
       if (ui.kind === 'list' && ui.m === A && !handed) { handed = 1; return ui.rows.findIndex(r => /Hand off/.test(r.label)); }
       if (ui.kind === 'list' && ui.m === A && handed === 1) { handed = 2; return 0; }  // the ally picker: the first ally
       if (ui.kind === 'list' && ui.m === A) return ui.rows.findIndex(r => /Flee/.test(r.label));
       if (ui.kind === 'list') return 0;
       if (ui.kind === 'target') return ui.opts[0];
-    });
+    }); }
     res.chain = saw(/Chain of command: .*go\./) && log.findIndex(l => /go\./.test(l)) < log.length - 1; res.chainLog = log.slice(0, 14).join(' / ');
 
     // Settle up: hurt, then the next hit deals +1d4

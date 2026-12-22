@@ -28,6 +28,7 @@ async function play(browser, plan) {
   // the agents in the field party, in the save's own order (a roster can hold agents who sat this case out)
   let G0 = JSON.parse(SAVE['bl.game']); if (typeof G0 === 'string') G0 = JSON.parse(G0);
   const R0 = G0.party.filter(m => !m.late).map(m => m.a);  // a recruit who joined late doesn't count this case
+  if (plan.length > R0.length) throw new Error(`this save has ${R0.length} agents whose cases count: give at most ${R0.length} arcs`);
   let state = plan.map(() => null);  // each agent's saved copy, carried between breaks
   const said = [];
   for (const [r, n] of [[0, 1], [1, 3], [2, 5]]) {
