@@ -76,7 +76,7 @@ Made with Suno on its paid plan, so they can be used. Only songs downloaded whil
 ### How songs play
 
 - **Instrumental only,** no singing, so nothing competes with reading.
-- **A gentle playlist:** songs for the current time play in shuffled order, never the same song twice in a row. Between songs there is a quiet gap of 20 to 40 seconds, as in cozy games, so the music never feels like it's always on.
+- **A gentle playlist:** songs for the current time play in shuffled order, never the same song twice in a row. **Always music** (Keegan, Dec 22, 2026): when a song ends, the next one fades in after about 1 to 2 seconds, so the music never stops. (Replaces the 20 to 40 second quiet gap.)
 - **Changes fade:** when the time of day changes, the current song finishes first. Opening the title or a screen with its own song fades over 2 seconds.
 - **Minigames and menus** keep the home's music. Nothing in the game has its own song apart from the title and the holidays.
 
@@ -169,7 +169,6 @@ Soft, short and quiet, so they never get tiring. All of them play under the Soun
 ## Claude defaults (Keegan can change any of these)
 
 - The song list, the time-of-day hours and the Halloween week.
-- The 20 to 40 second quiet gap between songs.
 - BIGGER TEXT moving into the new SETTINGS card.
 - The starting volumes (Music 6, Sounds 7).
 - The speaker button on the title.
