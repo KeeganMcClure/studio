@@ -7,6 +7,8 @@
 //   SS.seatFace(p)        {flip, back} of someone sitting on it, in the current view
 //   SS.seatPoint(...)     the drawing point moved onto the cushion
 //   SS.hideLegs(...)      draws someone seen from behind without their legs: the seat hides them
+//   SS.CAT_SPOTS          where a cat's picture goes on each piece it naps on, and SS.catPoint(...), its drawing point there
+//   SS.drawCatCover(...)  the parts of the piece in front of a cat: its near arm, or its back seen from behind
 //   SS.drawSeatBack(...)  its back over someone seen from behind; SS.drawSeatArm(...) its near arm over someone seen from the front
 (function () {
   var FH = SS.FH, I = SS.I, SMALL = { at: [0, 6, 2] };
@@ -47,11 +49,15 @@
     var d = W.def(seat), vq = SS.vplace(seat.x, seat.y, seat.r || 0, d.w, d.d);
     return { sp: SS.pieceSprite(cp, W, (SS.G && SS.G.t) || 0, { rot: vq.rot }), rot: vq.rot, q: I.p(vq.x, vq.y, W.floorOf(seat) * FH), d: d };
   }
+  function drawBare(c, b) {   // smoothed at zoom, so it matches the seat under it
+    var hi = SS.smoothHi && SS.smoothHi(), src = (hi && hi(b.sp.cv, b.sp.key)) || b.sp.cv;
+    c.drawImage(src, Math.round(b.q[0] - b.sp.ox), Math.round(b.q[1] - b.sp.oy), b.sp.cv.width, b.sp.cv.height);
+  }
   // a seat's back drawn again over someone seen from behind, from a line across their lower back down (sit-v1), only across the
   // one sitting (x: their middle), so it never covers someone beside them on a sofa
   SS.drawSeatBack = function (c, W, seat, cutY, x) {
     var b = bare(W, seat);
-    c.save(); c.beginPath(); c.rect(Math.round(x) - 12, cutY, 24, 5000); c.clip(); c.drawImage(b.sp.cv, Math.round(b.q[0] - b.sp.ox), Math.round(b.q[1] - b.sp.oy)); c.restore();
+    c.save(); c.beginPath(); c.rect(Math.round(x) - 12, cutY, 24, 5000); c.clip(); drawBare(c, b); c.restore();
   };
   // the near arm, drawn over someone seen from the front: the sprite cut to the outline, whole pixels only, once per sprite (and
   // per smoothed copy at zoom, so it matches the seat under it)
@@ -67,6 +73,46 @@
     }
     c.save(); c.imageSmoothingEnabled = false; c.drawImage(cut.cv, Math.round(b.q[0] - b.sp.ox), Math.round(b.q[1] - b.sp.oy), b.sp.cv.width, b.sp.cv.height); c.restore();
     return true;
+  };
+  // ---------- cats lying on things (Keegan, Dec 22; mockups/cats-lying-v1) ----------
+  // The cats' naps used the spots made for the code furniture, so they floated over the pictures. Each piece a cat naps on has
+  // its line here (check.js fails without one): [across, down] in map pixels seen from the front (view turns 0 and 3) and from
+  // behind (1 and 2). across is for turns 0 and 1, mirrored for 3 and 2. over: its back is drawn over the cat from behind
+  // (true), or only its lowest rows (a number). Only the drawing moves: a.x, a.y and a.z (sorting, walking, taps) stay
+  SS.CAT_SPOTS = {
+    'cat-bed': [3, 8, 0, 8], 'cat-tree': [3, 14, 5, 13], 'pet-stairs': [5, 5, 6, 6], 'cat-hammock': [3, 7, 3, 7], 'dog-bed': [0, 10, 0, 10],
+    'floor-cushion': [3, 4, 0, 4], 'cushion-pile': [2, 6, 0, 6], 'jam-floor-cushions': [2, 6, 0, 6], 'window-seat-cushion': [1, 8, 0, 8, 5],
+    'round-chair': [3, 8, 3, 7, true], 'egg-chair': [2, 7, 2, 0, true], 'rocking-chair': [3, 7, 2, 6, true], 'glider-chair': [1, 7, 2, 6, true],
+    'club-armchair': [0, 14, 3, 12, true], 'thrift-armchair': [1, 9, 3, 9, true], 'calm-wingback': [1, 11, 3, 10, true], 'reading-chair': [3, 9, 3, 6, true],
+    'two-seat-sofa': [2, 13, 0, 11, true], 'loveseat': [2, 12, 0, 11, true], 'velvet-loveseat': [2, 12, 0, 11, true], 'three-seat-sofa': [3, 13, 2, 11, true],
+    'daybed': [1, 9, 0, 10], 'loft-daybed': [4, 9, 0, 9], 'nook-bench': [4, 11, 0, 11, true],
+    'single-bed': [3, 8, 2, 7], 'bunk-bed': [4, -9, 4, -9], 'double-bed': [0, 3, 0, 3], 'bath-mat': [1, 2, 1, 2]   // a small rug: 4 down would be off its front edge
+  };
+  var RUG = [1, 4, 1, 4], NO_NAP = { 'nursery-crib': 1 };   // no spot in the crib works, so cats don't nap there
+  SS.catSpot = function (W, p) { var d = W.def(p); return d ? SS.CAT_SPOTS[p.id] || SS.CAT_SPOTS[d.recolorOf] || (d.kind === 'rug' ? RUG : null) : null; };
+  SS.catNaps = function (d) { return !!(d && d.nap && !NO_NAP[d.id]); };
+  // the piece a cat lies on, or null: only in pictures (the code furniture keeps its own spots)
+  function catBed(W, a, pose) { var p = a.on && W && W.byUid[a.on]; return p && /^(curl|loaf|sit)$/.test(pose) && window.StudioArt && StudioArt.any() && SS.artPieceReady(W.def(p)) && SS.catSpot(W, p) ? p : null; }
+  SS.catBed = catBed;
+  SS.catPoint = function (W, a, bed, p) {
+    var lying = a.pose !== 'sit', d = W.def(bed), s = SS.catSpot(W, bed), rot = SS.vplace(bed.x, bed.y, bed.r || 0, d.w, d.d).rot, back = rot === 1 || rot === 2, m = rot === 2 || rot === 3 ? -1 : 1;
+    var x = m * (back ? s[2] : s[0]), y = back ? s[3] : s[1];
+    if (lying && d.kind !== 'rug') y += (a.z || 0) - (d.seat || 12);   // put there by hand a little higher (cuddles.js): on the same cushion
+    if (d.use === 'sofa' && d.w >= 2) {   // on an end place: 5 px in along the seat, so it doesn't hang over the arm (2 with company, so neither hides the other)
+      var M = SS.Model(null, d, bed, { x: bed.x, y: bed.y, rot: bed.r || 0 }), l = M.wp(0, .5), r = M.wp(d.w, .5), u = ((a.x - l[0]) * (r[0] - l[0]) + (a.y - l[1]) * (r[1] - l[1])) / (d.w * d.w);
+      var e = u < 1 / d.w - .01 ? 1 : u > 1 - 1 / d.w + .01 ? -1 : 0, q0 = SS.vp(l[0], l[1], 0), q1 = SS.vp(r[0], r[1], 0);
+      var by = (a.mates || (SS.G && SS.G.agents) || []).some(function (o) { return o.who !== a.who && o.on === bed.uid; }) ? 2 : 5;
+      if (e) { x += e * by * Math.sign(q1[0] - q0[0]); y += e * by / 2 * Math.sign(q1[1] - q0[1]); }
+    }
+    return [p[0] + x, p[1] + y];
+  };
+  // what stands in front of the cat, p: its drawing point
+  SS.drawCatCover = function (c, W, bed, p) {
+    var s = SS.catSpot(W, bed), b = bare(W, bed);
+    if (b.rot === 0 || b.rot === 3) { SS.drawSeatArm(c, W, bed); return; }
+    if (!s[4]) return;
+    var low = b.q[1] + SS.artPieceBox(b.d, bed, b.rot, 0)[3];   // the picture's bottom row
+    c.save(); c.beginPath(); c.rect(Math.round(p[0]) - 20, s[4] === true ? Math.round(p[1]) - 40 : Math.round(low) - s[4], 40, 5000); c.clip(); drawBare(c, b); c.restore();
   };
   // a picture cut to a shape a row at a time, with no soft edge (a canvas clip blends its edge pixels). k: the picture's pixels to one of the shape's
   function cutOut(src, pts, k) {

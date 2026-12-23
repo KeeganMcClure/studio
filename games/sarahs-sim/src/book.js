@@ -338,7 +338,11 @@
     var agents = (r.agents || []).map(function (a) {
       return { kind: a.kind, who: a.who, f: r.f, x: a.x, y: a.y, z: a.z, pose: a.pose, flip: a.flip, back: !!a.back, on: a.on ? a.on + 1e6 : null, path: [], walked: 0,
         draw: function (c, p) {
-          if (a.kind === 'cat') SS.cat(c, a.who, p[0], p[1], { pose: a.pose === 'walk1' || a.pose === 'walk2' ? 'sit' : a.pose, flip: a.flip, hat: r.xmas });
+          if (a.kind === 'cat') {   // lying on a piece: on its spot, as in the home (seats.js, CAT_SPOTS)
+            var me = { on: a.on ? a.on + 1e6 : null, pose: a.pose, x: a.x, y: a.y, z: a.z, who: a.who, mates: agents }, bed = SS.catBed(W, me, a.pose); if (bed) p = SS.catPoint(W, me, bed, p);
+            SS.cat(c, a.who, p[0], p[1], { pose: a.pose === 'walk1' || a.pose === 'walk2' ? 'sit' : a.pose, flip: a.flip, hat: r.xmas });
+            if (bed) SS.drawCatCover(c, W, bed, p);
+          }
           else if (a.pose === 'bath') SS.bathPerson(c, p[0], p[1] - 7, { who: a.who, flip: a.flip, t: 0 });
           else {
             // on a seat: on its cushion and facing its way, as in the home (seats.js); anyone else facing as they were seen (Dec 15)

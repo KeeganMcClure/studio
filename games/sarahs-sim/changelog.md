@@ -2,6 +2,16 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 22, 2026: Cats lie on things, not above them (Designer mailbox, 2026-12-22-sarahs-sim-broken-art.md, Job 2)
+
+- **Built:** every piece a cat naps on, and every rug, has its cat spot in one table (`seats.js`, `CAT_SPOTS`), with the Designer's numbers. The near arm is drawn over the cat from the front, and the piece's back over it from behind where the table says so. The memory book's room photos use the same spots. Only the drawing moves.
+- **The crib:** cats don't nap there any more.
+- **Nudged by eye:** with someone else on the same sofa, a cat on an end place moves 2 px in, not 5: at 5, one cat hid the other on a two-seat sofa. The bath mat is 2 px down, not 4, or the cat was off its front edge.
+- **Also:** a cat sitting on a sofa or a bed in a together moment uses the same spots. A seat's back drawn over someone is now smoothed at 2x and 3x like the seat itself.
+- **Check:** new check over all nap pieces and rugs, both cats, curled and loafing, 4 turns: the piece's own picture is under the cat, and its back is in front from behind. A new nap piece with no line fails it.
+- **Looked at:** every piece in 4 turns at 2x, and eight of them at 1x.
+- **Lose nothing:** no save key changed.
+
 ## Dec 22, 2026: No old code cats on Christmas Day (Designer mailbox, 2026-12-22-sarahs-sim-broken-art.md, Job 1)
 
 - **Built:** curled up, a cat wears no hat: the plain curl, or Ralph's bowtie curl. Ralph in any hat shows the hat and leaves the bowtie off; it's back when the hat comes off. The party hats follow the same two rules (`pixart.js`, `artCatKey`).
