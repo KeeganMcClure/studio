@@ -7404,6 +7404,29 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     await ctx.close();
   }
 
+  // ---------- cats on Christmas Day (Designer mailbox, Dec 22, broken art 1): never a code cat, in any pose, at any zoom ----------
+  if (!ART_CODE) {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-12-25&clock=14:00' });
+    const bad = await page.evaluate(async () => {
+      const G = SSG, out = []; G.confirm = null; G.menu = null; G.openMode('life'); G.knock = null; await StudioArt.loadAll(); G.save.ralphBow = true;
+      if (!G.xmasDay) out.push('Dec 25 is not Christmas Day');
+      const upd = SS.updateAgents, pose0 = SS.catPose, cv = document.createElement('canvas'); cv.width = cv.height = 400; const c = cv.getContext('2d'); let code = 0;
+      SS.updateAgents = () => {}; SS.catPose = function () { code++; return pose0.apply(this, arguments); };
+      try {
+        ['louie', 'ralph'].forEach(who => { const a = G.cats[who]; a.path = []; a.bubble = null; a.petFx = null;
+          ['sit', 'side', 'loaf', 'curl', 'flop', 'box', 'eat', 'lick', 'play', 'walk', 'pet'].forEach(pose => [1, 2, 3].forEach(z => {
+            a.pose = pose === 'side' || pose === 'pet' || pose === 'walk' ? 'sit' : pose; a.side = pose === 'side'; a.petFx = pose === 'pet' ? { happy: true, lean: 1 } : null; a.path = pose === 'walk' ? [{ x: a.x + 1, y: a.y, f: a.f, z: 0 }] : [];
+            code = 0; SS.ZOOM = z; SS.ZSEEN = {}; try { a.draw(c, [60, 60]); } finally { SS.ZOOM = 1; }
+            if (code || SS.ZSEEN['code-cat@' + z]) out.push(who + ' ' + pose + ' at ' + z + 'x is the old code cat');
+            if (!Object.keys(SS.ZSEEN).some(k => /cat/.test(k))) out.push(who + ' ' + pose + ' at ' + z + 'x was not drawn');
+          })); a.path = []; a.petFx = null; a.pose = 'sit'; a.side = false; });
+      } finally { SS.updateAgents = upd; SS.catPose = pose0; G.save.ralphBow = false; }
+      return out;
+    });
+    report('cats on Christmas Day, Ralph with his bowtie on: a picture in every pose, at 1x, 2x and 3x', bad.concat(errors));
+    await ctx.close();
+  }
+
   await browser.close(); server.close();
   console.log(failed ? `\n${failed} problem(s)` + (ART_CODE ? ' (art: code)' : '') : '\nall checks passed' + (ART_CODE ? ' (art: code)' : ''));
   process.exit(failed ? 1 : 0);

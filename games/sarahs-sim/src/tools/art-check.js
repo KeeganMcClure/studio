@@ -636,8 +636,11 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         const k = SS.artCatKey(who, 'sit', { hat }); if (!k || k.id !== want) out.push(who + ' in the ' + hat + ' party hat uses ' + (k ? k.id : 'code') + ', not ' + want);
       });
       // still code by design: a hat on the curl, Ralph with a hat and his bowtie
-      if (SS.artCatKey('louie', 'curl', { hat: true })) out.push('a hat on the curl should stay code');
-      if (SS.artCatKey('ralph', 'sit', { hat: true, bow: true })) out.push('Ralph with a hat and his bowtie should stay code');
+      // Keegan, Dec 22: Ralph in a hat leaves his bowtie off (it's back when the hat comes off), and a curled-up cat wears no hat
+      const kid = (who, pose, o) => (SS.artCatKey(who, pose, o) || {}).id;
+      if (kid('ralph', 'sit', { hat: true, bow: true }) !== 'ralph-santa-sit') out.push('Ralph in a hat and his bowtie is not drawn in the hat');
+      if (kid('ralph', 'sit', { bow: true }) !== 'ralph-bow-sit') out.push('Ralph\'s bowtie does not come back without the hat');
+      SS.CAT_HATS.forEach(hat => { if (kid('louie', 'curl', { hat }) !== 'louie-curl' || kid('ralph', 'curl', { hat }) !== 'ralph-curl' || kid('ralph', 'curl', { hat, bow: true }) !== 'ralph-bow-curl') out.push('curled up in hat ' + hat + ': not the plain curl (Ralph: his bowtie curl)'); });
       // every picture pose stands on its foot point: its lowest solid row within 2 px of it
       ['louie', 'ralph'].forEach(who => ['sit', 'loaf', 'curl', 'flop', 'walk1', 'walk2'].forEach(pose => SS.CAT_HATS.forEach(hat => {
         const k = SS.artCatKey(who, pose, { hat }); if (!k) return;
@@ -646,11 +649,11 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         if (Math.abs(low - 49) > 2) out.push(k.id + ' ' + k.view + ': its feet are ' + (49 - low) + ' px off the floor');
       })));
       // Finish-art Job 1 (Dec 8): every picture is in and the cats are switched on. Every pose, in every hat and Ralph's bowtie,
-      // draws from a picture, except the two that stay code by design
+      // draws from a picture, also a hat with the bowtie and a hat on the curl
       const miss = SS.catArtMissing();
       if (miss.length) out.push('cat pictures missing: ' + miss.join(', '));
-      ['louie', 'ralph'].forEach(who => ['sit', 'loaf', 'curl', 'flop', 'box', 'walk1', 'walk2'].forEach(pose => SS.CAT_HATS.forEach(hat => [false, true].forEach(bow => {
-        if (bow && who !== 'ralph') return; if (hat && (pose === 'curl' || bow)) return;
+      ['louie', 'ralph'].forEach(who => ['sit', 'loaf', 'curl', 'flop', 'box', 'walk1', 'walk2', 'eat', 'lick', 'play', 'sitside'].forEach(pose => SS.CAT_HATS.forEach(hat => [false, true].forEach(bow => {
+        if (bow && who !== 'ralph') return;
         if (!SS.artCatKey(who, pose, { hat, bow })) out.push(who + ' ' + pose + (hat ? ' in the ' + (hat === true ? 'Santa' : hat + ' party') + ' hat' : '') + (bow ? ' in the bowtie' : '') + ' draws in code');
       }))));
       if (!SS.ART_ON.includes('ralph-bow-flop') || !SS.ART_ON.includes('louie-sit')) out.push('the cats are not switched on');
@@ -660,7 +663,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       if (new Set([0, 260, 520].map(fb)).size !== 1) out.push('Ralph\'s bowtie flop should be one picture');
       return { out, info };
     });
-    report('the cats (Job 4, Finish-art Job 1): switched on, every pose in every hat and the bowtie from a picture, both party-hat colors, hats on the curl and the hat with the bowtie stay code, feet on the floor, Ralph\'s flop wiggles', r.out.concat(errors));
+    report('the cats (Job 4, Finish-art Job 1): switched on, every pose in every hat and the bowtie from a picture, both party-hat colors, no hat on the curl, no bowtie under a hat, feet on the floor, Ralph\'s flop wiggles', r.out.concat(errors));
     r.info.forEach(l => console.log('     (' + l + ')'));
     await ctx.close();
   }
