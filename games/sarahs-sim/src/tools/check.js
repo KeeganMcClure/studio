@@ -7759,9 +7759,9 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       G.confirm = null; G.openMode('sandbox'); G.knock = null; G.toastT = null; G.menu = null; SS.openCreator(G);
       const m = G.menu, cv = document.getElementById('cv'), looks = () => m.p.look;
       // 1: the zoomed face, for every age and height: both eyes (a shade of eye nobody else has) are inside the window drawn
-      for (const age of ['kid', 'teen', 'adult', 'elder']) for (const h of [-3, 0, 3]) {
-        looks().age = age; looks().tune = { height: h }; looks().drawnFace = null; m.tab = 'eyes';
-        const img = SS.figure(G, 'draft', 0, 0); if (img.width !== SS.FIG_SIZE[0]) continue;
+      for (const age of ['kid', 'teen', 'adult', 'elder']) for (const h of [-3, 0, 3]) for (const t of [0, 4]) {   // t: both breathing poses, since the Creator draws the one the clock is on
+        looks().age = age; looks().tune = { height: h }; looks().drawnFace = null; m.tab = 'eyes'; G.t = t;
+        const img = SS.figure(G, 'draft', 0, t); if (img.width !== SS.FIG_SIZE[0]) continue;
         const eye = SS.EYE_COLORS[looks().eye || 0].map(q => [1, 3, 5].map(i => parseInt(q.substr(i, 2), 16)).join()), d = img.getContext('2d').getImageData(0, 0, img.width, img.height).data;
         let y0 = 999, y1 = -1; for (let y = 0; y < 90; y++) for (let x = 16; x < 36; x++) { const i = (y * img.width + x) * 4; if (eye.indexOf([d[i], d[i + 1], d[i + 2]].join()) >= 0) { y0 = Math.min(y0, y); y1 = Math.max(y1, y); } }
         const c = G.c, draw0 = c.drawImage; let win = null; c.drawImage = function (im, ...a) { if (im === img && a.length === 8 && a[7] === 150) win = a; return draw0.apply(this, [im, ...a]); };

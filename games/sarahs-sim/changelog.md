@@ -13,6 +13,7 @@ What the Developer has built, newest first. The Designer reads this before every
 - **Check:** new check for the zoom at every age, Random, the ready-made faces, the name and the way out. It fails on the build before this.
 - **Left:** a ready-made face still doesn't show glasses or piercings from the More tab. They weren't on the list. A kid's small face in the People list is still cut off.
 - **Lose nothing:** no save key changed.
+- **Check fixed after its first run on GitHub:** a person has two breathing poses, and the zoom check only passed if the clock was on the first one. It now checks both. The game itself didn't change.
 
 ## Dec 23, 2026: The Block's ground reaches past the screen (Designer mailbox, 2026-12-22-sarahs-sim-lights-that-glow.md, Job 3)
 
