@@ -1677,6 +1677,12 @@
   };
   var ROWFIG = {}, ROWLAST = {};
   // look: the row's code look (the Creator's shape), which the code extras are drawn from
+  // where the code face's canvas (52 x 124) goes on a made person's picture head: [x, y], or null while a head decodes
+  SS.artFaceAt = function (art, view) {
+    if (view === 'back') return null;
+    var ref = artGender(art.body) === 'woman' ? 'sarah' : 'keegan', b0 = headBoxId('head-' + ref, 'style.' + view), b1 = headBoxId(art.head, 'style.' + view), at = FACE_AT[ref][view]; if (!b0 || !b1) return null;
+    return [at[0] + Math.round((b1[0] + b1[2] - b0[0] - b0[2]) / 2), at[1] + Math.round((b1[1] + b1[3] - b0[1] - b0[3]) / 2)];
+  };
   SS.artRowFigure = function (art, face, look) {
     if (!A.any() || SS.artRowMissing(art, face, true)) return null;   // a layer with no picture listed: code
     var view = face === 2 ? 'back' : face % 2 ? 'side' : 'front', k = JSON.stringify(art) + '|' + view + '|' + JSON.stringify(look || null) + '|' + A.version;
@@ -1715,8 +1721,8 @@
       // no drawn face (and none in the head picture): the code face from their look, under the hair, placed by how far this
       // head sits from Sarah's (women) or Keegan's (men), whose face points are measured
       if (ly.slot === 'head' && !art.face && view !== 'back' && look && SS.codeFace && !((A.entry(art.head) || {}).face === 'drawn')) {
-        var CL0 = codeLook(look, art), ref = gender === 'woman' ? 'sarah' : 'keegan', b0 = headBoxId('head-' + ref, 'style.' + view), b1 = headBoxId(art.head, 'style.' + view), at0 = FACE_AT[ref][view === 'side' ? 'side' : 'front'];
-        if (b0 && b1) c.drawImage(SS.codeFace(CL0, o, H, view === 'side' ? 1 : 0, 'face'), at0[0] + Math.round((b1[0] + b1[2] - b0[0] - b0[2]) / 2), at0[1] + Math.round((b1[1] + b1[3] - b0[1] - b0[3]) / 2));
+        var CL0 = codeLook(look, art), at0 = SS.artFaceAt(art, view);
+        if (at0) c.drawImage(SS.codeFace(CL0, o, H, view === 'side' ? 1 : 0, 'face'), at0[0], at0[1]);
       }
     });
     // the code extras (glasses, hoops, the claw clip) at the face point of the body they're nearest

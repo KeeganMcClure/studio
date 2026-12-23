@@ -7751,6 +7751,57 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('the ground on The Block (Dec 22): no sky below the street at 430 x 932 and the three test sizes, winter and summer, day and night, wherever the view slides', bad);
   }
 
+  // ---------- creator fixes 1. the Creator's small fixes (Designer mailbox Dec 22, creator-fixes Job 1) ----------
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const bad = await page.evaluate(async () => {
+      const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      G.confirm = null; G.openMode('sandbox'); G.knock = null; G.toastT = null; G.menu = null; SS.openCreator(G);
+      const m = G.menu, cv = document.getElementById('cv'), looks = () => m.p.look;
+      // 1: the zoomed face, for every age and height: both eyes (a shade of eye nobody else has) are inside the window drawn
+      for (const age of ['kid', 'teen', 'adult', 'elder']) for (const h of [-3, 0, 3]) for (const t of [0, 4]) {   // t: both breathing poses, since the Creator draws the one the clock is on
+        looks().age = age; looks().tune = { height: h }; looks().drawnFace = null; m.tab = 'eyes'; G.t = t;
+        const img = SS.figure(G, 'draft', 0, t); if (img.width !== SS.FIG_SIZE[0]) continue;
+        const eye = SS.EYE_COLORS[looks().eye || 0].map(q => [1, 3, 5].map(i => parseInt(q.substr(i, 2), 16)).join()), d = img.getContext('2d').getImageData(0, 0, img.width, img.height).data;
+        let y0 = 999, y1 = -1; for (let y = 0; y < 90; y++) for (let x = 16; x < 36; x++) { const i = (y * img.width + x) * 4; if (eye.indexOf([d[i], d[i + 1], d[i + 2]].join()) >= 0) { y0 = Math.min(y0, y); y1 = Math.max(y1, y); } }
+        const c = G.c, draw0 = c.drawImage; let win = null; c.drawImage = function (im, ...a) { if (im === img && a.length === 8 && a[7] === 150) win = a; return draw0.apply(this, [im, ...a]); };
+        try { SS.drawCreator(G, 240, G.H); } finally { delete c.drawImage; }
+        if (!win || y1 < 0 || y0 < win[1] + 14 || y1 > win[1] + win[3] - 14) out.push('the zoom misses the face of a ' + age + ', height ' + h + ': eyes at rows ' + y0 + ' to ' + y1 + ', window ' + (win && win[1] + ' to ' + (win[1] + win[3])));
+      }
+      // 2: Random keeps age, gender, pronouns, extras, the switches and what they wear, and rolls the rest
+      m.p.look = { age: 'elder', agedOnce: 1, gender: 'man', pronouns: 'ze/zir', face: 'oval', eyes: 'almond', eye: 1, nose: 'button', lips: 'smile', lip: 0, build: 'slim', skin: 8, switches: { lines: true }, extras: { glasses: { f: 'round', col: '#3b2430' }, facial: { s: 'full' } } };
+      const keep = () => JSON.stringify([looks().age, looks().gender, looks().pronouns, looks().extras, looks().switches, m.p.outfit.top, m.p.outfit.bottom, m.p.outfit.shoes]), k0 = keep(), rolled = {};
+      for (let i = 0; i < 40; i++) { const a = JSON.parse(JSON.stringify(m.p)); SS.creatorRandom(G); if (keep() !== k0) { out.push('Random changes who they are: ' + keep()); break; } ['face', 'eyes', 'nose', 'lips', 'build', 'skin'].forEach(q => { if (a.look[q] !== m.p.look[q]) rolled[q] = 1; }); if (a.outfit.hair !== m.p.outfit.hair) rolled.hair = 1; }
+      if (Object.keys(rolled).length !== 7) out.push('Random rolls only ' + Object.keys(rolled).join());
+      // holding Random on Age or More is a tap: no JUST THE message
+      for (const tab of ['age', 'more', 'hair']) {
+        m.tab = tab; await frame(); G.toastT = null; m.downAt = performance.now() - 900; const b = G.hits.find(q => q.tip === 'random'), u = m.undo.length; b.fn();
+        const said = !!(G.toastT && /JUST THE/.test(G.toastT.text)); if (said !== (tab === 'hair')) out.push('holding Random on ' + tab + (said ? ' says' : ' does not say') + ' JUST THE');
+        if (tab !== 'hair' && keep() !== k0) out.push('holding Random on ' + tab + ' changes who they are');
+      }
+      // 3: with a ready-made face on, any choice that shows on the face goes back to the custom face in one Undo step
+      if (StudioArt.any()) {
+        const L0 = { face: 'heart', gender: 'woman', age: 'adult', eyes: 'almond', eye: 1, nose: 'button', lips: 'smile', lip: 0, build: 'slim', skin: 3 }, df = SS.drawnFaces(L0)[0];
+        if (!df) out.push('no ready-made face to try');
+        else [['eyes', () => SS.creatorSet(G, 'eyes', 'round')], ['eye color', () => SS.creatorSet(G, 'eye', 5)], ['nose', () => SS.creatorSet(G, 'nose', 'wide')], ['lips', () => SS.creatorSet(G, 'lips', 'full')], ['lip color', () => SS.creatorSet(G, 'lip', 4)],
+          ['makeup', () => SS.creatorExtra(G, X => { X.makeup = { lipstick: '#7a3a3e' }; })], ['freckles', () => SS.creatorExtra(G, X => { X.freckles = 2; })], ['the freckles switch', () => SS.creatorTune(G, 'freckles', true)], ['dimples', () => SS.creatorTune(G, 'sw.dimples', true)], ['smile lines', () => SS.creatorTune(G, 'sw.lines', true)], ['tooth gap', () => SS.creatorTune(G, 'sw.gap', true)]]
+          .concat(['eyeGap', 'eyeSize', 'eyeY', 'browY', 'noseSize', 'lipFull'].map(q => ['slider ' + q, () => SS.creatorTune(G, q, 2)])).forEach(([n, fn]) => {
+            m.p.look = Object.assign(JSON.parse(JSON.stringify(L0)), { drawnFace: df }); m.undo = []; G.toastT = null; fn();
+            if (m.p.look.drawnFace) out.push(n + ' leaves the ready-made face on'); if (!G.toastT || G.toastT.text !== 'CUSTOM FACE') out.push(n + ' does not say CUSTOM FACE');
+            if (m.undo.length !== 1) out.push(n + ' takes ' + m.undo.length + ' Undo steps'); SS.creatorUndo(G); if (m.p.look.drawnFace !== df) out.push('Undo after ' + n + ' does not bring the ready-made face back');
+          });
+        // hair, skin and body leave it alone
+        m.p.look = Object.assign({}, L0, { drawnFace: df }); SS.creatorSet(G, 'skin', 5); SS.creatorSet(G, 'hair', 'bob'); if (m.p.look.drawnFace !== df) out.push('a new skin tone takes the ready-made face off');
+      }
+      // 6 and 7: editing shows their name and says the changes aren't saved; the BACK chip does what B does
+      SS.creatorDone(G, 'Robin'); const id = SS.madePeople(G).slice(-1)[0].id; G.menu = null; SS.openCreator(G, id); await frame();
+      const back = G.hits.find(q => q.back); if (!back) out.push('no way out by tap'); else { back.fn(); if (!G.confirm || G.confirm.title !== 'LEAVE THE CREATOR?' || !/Your changes/.test(G.confirm.text)) out.push('leaving an edit says: ' + (G.confirm && G.confirm.text)); }
+      G.confirm = null; void cv; return out;
+    });
+    report('the Creator\'s small fixes (Dec 22): the zoom finds every face, Random keeps who they are, a ready-made face gives way to a choice, their name and a way out', bad.concat(errors));
+    await ctx.close();
+  }
+
   await browser.close(); server.close();
   console.log(failed ? `\n${failed} problem(s)` + (ART_CODE ? ' (art: code)' : '') : '\nall checks passed' + (ART_CODE ? ' (art: code)' : ''));
   process.exit(failed ? 1 : 0);

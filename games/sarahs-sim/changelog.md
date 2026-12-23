@@ -2,6 +2,19 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 23, 2026: Creator, small fixes (Designer mailbox, 2026-12-22-sarahs-sim-creator-fixes.md, Job 1)
+
+- **Kid's face:** the Face, Eyes, Nose and Lips zoom looks where the head really is, at every age and height. The option cards do too.
+- **Random** keeps age, gender, pronouns, extras, the four switches and the outfit, and rolls the rest. The sliders go back to the middle, as before. A hold on Age or More does the same as a tap.
+- **Ready-made faces:** picking an eye, nose, lip or their colors, makeup, freckles, a switch or a face slider goes back to the custom face in the same Undo step, with a CUSTOM FACE toast.
+- **Cards:** nose cards show the nose. Body cards are taller and show the whole person. Names stay inside every card, also with Bigger text on.
+- **Move-in card:** "For <Name>" has its own line, with the new words when No home yet is the only choice.
+- **Editing** shows their name, with its own words on leaving. A BACK chip at the top left does what B does.
+- **Check:** new check for the zoom at every age, Random, the ready-made faces, the name and the way out. It fails on the build before this.
+- **Left:** a ready-made face still doesn't show glasses or piercings from the More tab. They weren't on the list. A kid's small face in the People list is still cut off.
+- **Lose nothing:** no save key changed.
+- **Check fixed after its first run on GitHub:** a person has two breathing poses, and the zoom check only passed if the clock was on the first one. It now checks both. The game itself didn't change.
+
 ## Dec 23, 2026: The Block's ground reaches past the screen (Designer mailbox, 2026-12-22-sarahs-sim-lights-that-glow.md, Job 3)
 
 - **Built:** on a tall phone, the park, the cross street and the snow or grass carry on past the bottom and side of the screen, worked out from the screen's height and where the view stands (`street.js`, `groundEnds`). No sky shows below the street any more.
