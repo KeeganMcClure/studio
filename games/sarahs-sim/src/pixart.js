@@ -602,6 +602,19 @@
   // the box the picture covers at the origin, so the piece's canvas is big enough (a picture may be a little bigger than the
   // code drawing: the check fails one more than 10% bigger)
   SS.artPieceBox = function (d, p, rot, zl) { var v = SS.artPieceView(d, p, rot); return A.box(v.id || d.id, v.view, 0, -(zl || 0) + plantDown(d), v.flip); };
+  // a piece's picture taken apart, for drawing something between its own parts (someone in bed under its quilt, bednight.js):
+  // { cv: as painted, parts: its part map, names: the part each map color is, props: [{ cv, x, y }] in the picture's pixels,
+  // an: its anchor, base: the view, flip, patterned: is its quilt patterned, key }. As drawn, before any turning over
+  SS.artPieceLayers = function (d, p, rot) {
+    var v = SS.artPieceView(d, p, rot), e = v.e, id = v.id || d.id, pp = piecePatterns(d, p, e) || {}, cols = pieceColors(d, p, e), o = { flip: v.flip, colors: cols, patterns: pp.patterns, patternKey: pp.patternKey, snap: snapOf(e), outline: SS.OUTLINE_ON && e.kind === 'piece' }, props = [];
+    if (!p || p.props !== false) (e.props || []).forEach(function (q) {
+      var at = q.at && (q.at[v.base] || q.at.front), pe = A.entry(q.id) || {}, pv = A.has(q.id, 'one') ? 'one' : SS.artTurn(pe, rot).view; if (!at || !A.has(q.id, pv)) return;
+      var an = A.anchor(q.id, pv); props.push({ cv: A.paint(q.id, pv, pieceColors(d, p, pe)), x: at[0] - an[0], y: at[1] - an[1] });
+    });
+    var names = {}; Object.keys(e.parts || {}).forEach(function (k) { names[k.toLowerCase()] = e.parts[k]; });
+    return { cv: A.paint(id, v.view, cols, o), parts: A.imgOf(id + '.' + v.view + '.parts'), names: names, props: props, an: A.anchor(id, v.view), base: v.base, flip: v.flip, patterned: !!(pp.patterns && pp.patterns.quilt),
+      key: [id, v.view, v.flip, JSON.stringify(cols), JSON.stringify(pp.patternKey || 0), props.length, o.outline].join('|') };
+  };
   // draws the piece at the origin (its tile 0, 0 at height zl): picture, props, effects. Returns false to use code
   SS.artPiece = function (c, d, p, rot, zl, t, spotFree) {
     if (!SS.artPieceReady(d)) return false;
@@ -1150,8 +1163,8 @@
   // in the dress color, a skirt the bottoms in the skirt color. The hug and the kiss are one picture of the pair, Sarah on the
   // left: each one's top and bottoms recolor (sarah-top, keegan-top, sarah-bottoms, keegan-bottoms); their skin, hair and
   // shoes stay as drawn. Side pictures face right and flip like the code poses. Anything without a picture stays code
-  // (poses.js): lying in bed under the covers. The phone, the bath, cuddling up on the sofa and lying in together on a double
-  // bed have pictures since Dec 8 (the last poses). Since Dec 22 (no more old code people): with their back to you, a book, a
+  // (poses.js). The phone, the bath, cuddling up on the sofa and lying in together on a double bed have pictures since Dec 8
+  // (the last poses). In a bed, the people are bednight.js (Dec 23): sleeping heads, and soft shapes under the bed's own quilt. Since Dec 22 (no more old code people): with their back to you, a book, a
   // snack, the stove or a gift is the standing picture from behind (BACK_STAND); facing you, Sarah reads and snacks standing in
   // her own pictures, and Keegan, who has none, in his phone picture with a book or an apple drawn over the phone (holds)
   var BACK_STAND = /^(readBack|snackReach|stirBack|giftBack)$/;
@@ -1450,15 +1463,6 @@
     seen(P.zim ? 'pair' : 'map-pair'); var im = P.zim || P.im, w = P.im.width, h = P.im.height; c.imageSmoothingEnabled = false;
     if (breath) im = SS.bedBreath(im, im.width / w);   // asleep together: the slow breath (free animation fixes, Job 5)
     if (flip) { c.save(); c.translate(x + w, y); c.scale(-1, 1); c.drawImage(im, 0, 0, w, h); c.restore(); } else c.drawImage(im, x, y, w, h);
-  };
-  // asleep alone in bed (pose-bed-solo, studio PR #539; free animation fixes, Job 5): seen from above like pose-bed-pair, the
-  // tee, skin and hair from what they sleep in, the pillow and light blue blanket as drawn. { im, an } or null for the code
-  // head and covers. It has no zoom size: at 2x and 3x the map picture is drawn scaled up
-  SS.artBedSolo = function (who) {
-    var G = SS.G; if (!A.any() || !G || !G.save || (who !== 'sarah' && who !== 'keegan')) return null;
-    var v = who + '.map.front', D = SS.mapWear && SS.mapWear(G, who, true); if (!D || !D.k || !A.has('pose-bed-solo', v)) return null;
-    var cs = wearColors(G, who, D); seen('bed-solo');
-    return { im: paintPose('pose-bed-solo', v, { top: cs.top, skin: cs.skin, hair: cs.hair, hairHi: cs.hairHi }), an: A.anchor('pose-bed-solo', v) };
   };
   // a slow breath under the blanket (Job 5): about every 4 seconds the blanket's top rows rise 1 px (k pixels of a picture k
   // times the map's size) for a second and a half. The blanket is the light blue below the pillow; each column's top few blue
