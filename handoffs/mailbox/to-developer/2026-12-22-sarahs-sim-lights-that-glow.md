@@ -7,7 +7,7 @@ PRs: see the PR this file came in
 
 Keegan asked for the lighting now, before Christmas (Dec 22). The finished private copy, made from `7e73ff6e`, stays the one to install unless this passes everything below. **If a check or the iPhone test fails, leave it out: turn the switch off, say so here, and it waits for January.**
 
-Do the jobs in this order, each in its own PR so any one can be left out.
+**First do `2026-12-22-sarahs-sim-broken-art.md`.** Do the jobs in this order, each in its own PR so any one can be left out.
 
 ## Job 1: Lights that glow
 
@@ -25,7 +25,9 @@ From 10 PM, when Sarah is in bed scrolling, she's still the old code head with a
 - **Covers:** each body is a long, soft rounded shape under the bed's own quilt, running from chin to foot along the bed. Same light side and shade side as the bed, no outline round it, no box. It takes the quilt's real color, also after she repaints the bed, and the sheet's color above the quilt's edge. It narrows toward the legs, with a small rise at the feet. The footboard, a throw or a cat on the bed stays in front.
 - **When:** any time one or both of them lie in a bed the usual way, asleep or scrolling, single or double. Scrolling adds a small phone in front of her with a soft glow. One in bed alone uses the same drawing.
 - **Breath:** keep the slow breath, as the covers rising 1 px.
-- **Not changed:** the special moments that draw their own picture, and a bed with its head end toward you, where the headboard hides them as now.
+- **Lie In and Go to Bed:** the two of them together use this look too, in place of the flat `pose-bed-pair` picture on the bed. The memory book keeps that picture.
+- **A bed with its head end toward you:** the covers are floating slabs today, and on the single and bunk beds they're off the bed. The same soft shapes lie on the mattress there, and only the top of a head shows over the headboard.
+- **Not changed:** any other special moment that draws its own picture.
 
 The mockup's numbers, for a start at 2×: each body is .4 of a tile wide each side at the shoulders and .28 at the legs, and about 6 px high.
 
