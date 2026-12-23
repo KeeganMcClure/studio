@@ -40,6 +40,8 @@
   ];
   var CROSS = [22.2, 23.4, 26.6]; // side sidewalk from 22.2, the cross street 23.4 to 26.6
 
+  var PARK = [[-3.6, 14.2], [8.2, 13.6, 1], [6.4, 15.2], [29.6, 10.4], [17.4, 14.4], [1, 21.6], [21.2, 17.6, 1], [32.6, 15.6], [12.4, 21], [20.6, 22.4], [29, 20.4]];   // x, y, and 1 for a bench
+
   // ---------- sky and the rooftops of the next street ----------
   function sky(W, H, t) {
     var g = c.createLinearGradient(0, 0, 0, 200);
@@ -65,11 +67,17 @@
 
   // ---------- ground: brick sidewalk, granite curb, the street, the park side ----------
   function quad(x0, y0, x1, y1, col) { poly([iso(x0, y0), iso(x1, y0), iso(x1, y1), iso(x0, y1)], col); }
-  function ground(t) {
-    var X0 = -14, X1 = 34;
+  // how far the ground runs: at least to the block's own ends, and always past the bottom and right of the screen from where the
+  // view stands now, so a tall phone never sees plain sky under the park (Designer mailbox, Dec 22, lights that glow, Job 3)
+  function groundEnds(W, H) {
+    var low = (H - OY) * 2 / TH, left = -OX * 2 / TW, right = (W - OX) * 2 / TW;   // x + y at the bottom edge, x - y at each side
+    return { x: Math.max(34, Math.ceil((low + right) / 2) + 1), y: Math.max(18, Math.ceil((low - left) / 2) + 1) };
+  }
+  function ground(W, H) {
+    var X0 = -14, END = groundEnds(W, H), X1 = END.x, Y1 = END.y;
     // the road and the cross street
     quad(X0, 2.4, X1, 5.6, WIN ? '#8e8b98' : '#5c5660');
-    quad(CROSS[1], -12, CROSS[2], 18, WIN ? '#8e8b98' : '#5c5660');
+    quad(CROSS[1], -12, CROSS[2], Y1, WIN ? '#8e8b98' : '#5c5660');
     if (WIN) { [3.1, 3.6, 4.4, 4.9].forEach(function (y) { quad(X0, y, X1, y + .18, '#a8a6b2'); }); for (var s = 0; s < 70; s++) { var p = iso(X0 + hash(s, 2) * 48, 2.5 + hash(2, s) * 3); R(p[0], p[1], 3, 1, '#c3c6d4'); } }
     else { for (var g = 0; g < 90; g++) { var q = iso(X0 + hash(g, 4) * 48, 2.5 + hash(4, g) * 3); R(q[0], q[1], 1, 1, hash(g, g) > .5 ? '#6b6570' : '#4f4a54'); } }
     // crosswalk stripes over the main street at the corner
@@ -77,6 +85,7 @@
     // brick sidewalk in front of the homes (and along the corner)
     quad(X0, 0, CROSS[1], 2.4, WIN ? P.snow2 : '#b8614a');
     quad(CROSS[0], -12, CROSS[1], 0, WIN ? P.snow2 : '#b8614a');
+    quad(CROSS[2], 0, X1, 2.4, WIN ? P.snow2 : '#b8614a');   // and past the cross street, in front of the last house
     if (!WIN) {
       for (var yy = .3; yy < 2.4; yy += .3) line(iso(X0, yy), iso(CROSS[1], yy), 'rgba(120,50,35,.55)');
       for (var row = 0; row < 8; row++) for (var xx = X0 + (row % 2) * .3; xx < CROSS[1]; xx += .6) line(iso(xx, row * .3), iso(xx, row * .3 + .3), 'rgba(120,50,35,.45)');
@@ -93,18 +102,29 @@
     quad(X0, 5.6, CROSS[1], 7.2, WIN ? P.snow2 : '#bdb7b0');
     quad(CROSS[2], 5.6, X1, 7.2, WIN ? P.snow2 : '#bdb7b0');
     for (var sx = X0; sx < X1; sx += 1.6) line(iso(sx, 5.6), iso(sx, 7.2), WIN ? 'rgba(170,185,210,.6)' : 'rgba(110,100,95,.5)');
-    quad(X0, 7.2, CROSS[1], 16, WIN ? P.snow : '#86b866');
-    quad(CROSS[2], 7.2, X1, 16, WIN ? P.snow : '#86b866');
+    quad(X0, 7.2, CROSS[1], Y1, WIN ? P.snow : '#86b866');
+    quad(CROSS[2], 7.2, X1, Y1, WIN ? P.snow : '#86b866');
     if (!WIN) for (var gg = 0; gg < 120; gg++) { var gp = iso(X0 + hash(gg, 8) * 37, 7.4 + hash(8, gg) * 6); R(gp[0], gp[1], 1, 2, hash(gg, 3) > .5 ? '#a9d47f' : '#5c9046'); }
+    parkGround(W, H, X0, X1, Y1);
     // fallen leaves in fall
     if (FALL) for (var lf = 0; lf < 70; lf++) { var lp = iso(X0 + hash(lf, 11) * 37, hash(11, lf) * 7.2); if (hash(lf, 12) > .6) R(lp[0], lp[1], 2, 1, P.fall[lf % 4]); }
   }
-  function parkFence() { // the low iron fence along the park, drawn after the far side so it sits in front
-    for (var x = -14; x < 34; x += .5) {
+  // the rest of the park, one tile at a time and only what's on screen: grass blades, or small dips in the snow
+  function parkGround(W, H, X0, X1, Y1) {
+    for (var y = 8; y < Y1; y++) for (var x = X0; x < X1; x++) {
+      if (x > CROSS[1] - 1.1 && x < CROSS[2]) continue;   // the cross street
+      if (!WIN && y < 14 && x < CROSS[1]) continue;       // these have their blades already
+      if (hash(x, y + 50) > (WIN ? .35 : .55)) continue;
+      var p = iso(x + hash(x + 7, y), y + hash(y, x + 7)); if (p[0] < -4 || p[0] > W || p[1] < 0 || p[1] > H) continue;
+      if (WIN) R(p[0], p[1], 3, 1, P.snow2); else R(p[0], p[1], 1, 2, hash(y, x) > .5 ? '#a9d47f' : '#5c9046');
+    }
+  }
+  function parkFence(X1) { // the low iron fence along the park, drawn after the far side so it sits in front
+    for (var x = -14; x < X1; x += .5) {
       if (x > CROSS[1] - .1 && x < CROSS[2]) continue;
       var p = iso(x, 7.3); R(p[0], p[1] - 7, 1, 7, '#2f2a33'); R(p[0], p[1] - 8, 1, 1, '#4a4450');
     }
-    [2, 5].forEach(function (h) { line(up(iso(-14, 7.3), h), up(iso(CROSS[1] - .1, 7.3), h), '#2f2a33'); line(up(iso(CROSS[2], 7.3), h), up(iso(34, 7.3), h), '#2f2a33'); });
+    [2, 5].forEach(function (h) { line(up(iso(-14, 7.3), h), up(iso(CROSS[1] - .1, 7.3), h), '#2f2a33'); line(up(iso(CROSS[2], 7.3), h), up(iso(X1, 7.3), h), '#2f2a33'); });
     if (WIN) line(up(iso(-14, 7.3), 8), up(iso(CROSS[1] - .1, 7.3), 8), '#ffffff', 2);
   }
 
@@ -471,7 +491,7 @@
     PLOTS.forEach(function (q) { if (q.who === 'mj') q.boxes = SS.visitOf(G, 'marco-jules').home !== 'done'; });
     camera(m.x, 1.2, Math.min(H - trayH - 22, m.card ? 176 : 196));
     SS.hit(G, 0, 0, W, H, function () {}, { block: true });
-    sky(W, H, t); ground(t);
+    sky(W, H, t); ground(W, H);
     PLOTS.forEach(function (q) { if (q.k === 'lot') lot(q, t, m.card && q === o); else house(q, t); });
     house({ k: 'home', x: 26.6, w: 3, h: 80, brick: '#9e5a4e', trim: '#e9d6c4', doorCol: '#5d4a6e', doorAt: 'L' }, t);
     if (FALL) { mums(6.15, .5); pumpkin(6.95, .4, 1.2); pumpkin(6.75, .9, .8); mums(10.9, .6); pumpkin(12.45, .5, 1); }
@@ -481,9 +501,11 @@
     items.push({ d: m.x + 1.25, f: function () { var p = iso(m.x, 1.25); sarahAt(p[0], p[1] - (walking && t % 2 ? 1 : 0), t, walking); } });
     if (pr.step > 0 || pr.pts > 0) items.push({ d: 2.3 + .9, f: function () { var p = up(iso(2.3, .9), 3); biscuit(p[0], p[1], t); } });
     items.sort(function (a, b) { return a.d - b.d; }).forEach(function (it) { it.f(); });
-    parkFence();
+    parkFence(groundEnds(W, H).x);
     [[-2, 8.4], [9.6, 8.4], [16.6, 8.4]].forEach(function (b) { bench(b[0], b[1]); });
     [[2.8, 9.4], [13.2, 9.6], [21, 9.2]].forEach(function (p) { tree(p[0], p[1], t + 3); });
+    // deeper in the park, seen only on tall phones: more trees and two benches, back to front, skipped when off the screen
+    PARK.forEach(function (b) { var p = iso(b[0], b[1]); if (p[0] < -40 || p[0] > W + 40 || p[1] > H + 80) return; if (b[2]) bench(b[0], b[1]); else tree(b[0], b[1], t + 3); });
     if (WIN) { for (var i = 0; i < 46; i++) { var sx = (i * 37 + t * (i % 3 + 1)) % W, sy = (i * 53 + t * 2 * (1 + i % 2)) % (H - trayH); c.fillStyle = 'rgba(255,255,255,' + (.5 + (i % 3) * .15) + ')'; c.fillRect(sx, sy, 1 + (i % 4 === 0), 1 + (i % 4 === 0)); } }
     if (look.dark && !NIGHT) { c.fillStyle = 'rgba(40,24,60,' + (look.dark * .5).toFixed(2) + ')'; c.fillRect(0, 0, W, H - trayH); }   // dusk
     // name tags, and a tap on any home walks there

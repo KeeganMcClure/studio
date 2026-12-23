@@ -7724,6 +7724,33 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     await ctx.close();
   }
 
+  // ---------- the ground on The Block (Designer mailbox, Dec 22, lights that glow, Job 3): no sky below the street, however far she slides ----------
+  {
+    const bad = [];
+    for (const [w, h] of [[430, 932]].concat(SIZES)) for (const date of ['2026-12-22', '2026-07-10']) {
+      const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), w, h, q: '?clock=12:00&date=' + date });
+      bad.push(...await page.evaluate(async at => {
+        const G = SSG, out = [], P = SS.STREET_PLOTS, stand = q => q.x + q.w / 2, first = stand(P[0]), last = stand(P[P.length - 1]);
+        G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null;
+        for (const [when, hour, dark] of [['day', 12, 0], ['night', 23, 1]]) {
+          SS.setClock(hour, 0); G.look = SS.look(SS.now(), 'life'); if ((G.look.dark > .35 ? 1 : 0) !== dark) out.push(at + ': the light is not ' + when);
+          SS.openStreet(G); const m = G.menu, name = at + ' ' + when;
+          for (const card of [false, true]) for (let k = 0; k <= 16; k++) {
+            m.x = first + (last - first) * k / 16; m.to = null; m.card = card; G.hits = []; SS.drawStreet(G, G.W0, G.H);
+            // the sky is one flat color from row 200 down; the only sky allowed there is none (the street's back edge is above it on screen)
+            const cv = G.c.canvas, K = cv.width / G.W0, low = Math.floor((G.H - (card ? 100 : 70)) * K), y0 = Math.ceil(202 * K), d = G.c.getImageData(0, y0, cv.width, low - y0).data, sky = dark ? [180, 120, 138] : [246, 199, 155]; let n = 0;
+            for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - sky[0]) < 2 && Math.abs(d[i + 1] - sky[1]) < 2 && Math.abs(d[i + 2] - sky[2]) < 2) n++;
+            if (n) { out.push(name + (card ? ', card open' : '') + ': ' + n + ' sky pixels below the street with the view at ' + m.x.toFixed(1)); break; }
+          }
+          G.menu = null;
+        }
+        return out;
+      }, w + 'x' + h + ' ' + (date.slice(5, 7) === '12' ? 'winter' : 'summer')));
+      bad.push(...errors); await ctx.close();
+    }
+    report('the ground on The Block (Dec 22): no sky below the street at 430 x 932 and the three test sizes, winter and summer, day and night, wherever the view slides', bad);
+  }
+
   await browser.close(); server.close();
   console.log(failed ? `\n${failed} problem(s)` + (ART_CODE ? ' (art: code)' : '') : '\nall checks passed' + (ART_CODE ? ' (art: code)' : ''));
   process.exit(failed ? 1 : 0);

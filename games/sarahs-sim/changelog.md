@@ -2,6 +2,15 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 23, 2026: The Block's ground reaches past the screen (Designer mailbox, 2026-12-22-sarahs-sim-lights-that-glow.md, Job 3)
+
+- **Built:** on a tall phone, the park, the cross street and the snow or grass carry on past the bottom and side of the screen, worked out from the screen's height and where the view stands (`street.js`, `groundEnds`). No sky shows below the street any more.
+- **Also:** the brick sidewalk goes on past the cross street, in front of the last house, where a small corner of sky showed on every phone. The park fence runs on with the ground.
+- **Deeper in the park:** more grass blades, small dips in the snow, nine trees and two benches, so it isn't a bare field. Only what's on screen is drawn.
+- **Check:** new check at 430 x 932 and the three test sizes, winter and summer, day and night, with and without a card open, at 17 spots along the block: not one sky pixel below the street. It fails on the old build at all four sizes.
+- **Speed:** drawing The Block takes 1 to 2 ms more a frame than before in the test browser (3.5 to 5 ms). Not measured on a phone.
+- **Left:** nothing. **Lose nothing:** no save key changed.
+
 ## Dec 23, 2026: The two of them in bed at night (Designer mailbox, 2026-12-22-sarahs-sim-lights-that-glow.md, Job 2)
 
 - **Built:** anyone lying in a bed now has their sleeping head on the bed's own pillow and a long soft shape under the bed's own quilt (`bednight.js`). It's in the quilt's real color or pattern, also after a repaint, with the sheet folded over at the top. The box and the flat pictures over the bed are gone.
@@ -21,7 +30,7 @@ What the Developer has built, newest first. The Designer reads this before every
 - **Floor shadows:** every piece standing on the floor has a soft shadow to its lower right, day and night, over rugs and under furniture, and never falls through a wall into the next room. Code drawings that already have one don't get a second.
 - **How:** `glow.js` works out what shines once and keeps it until the home changes. `engine/lightmap.js`, which any game can use, lays the light over the room.
 - **One switch:** `SS.LIGHTS = false` in `glow.js`. With it off, 144 views (3 floors, 4 turns, 3 wall settings, 4 hours) are the same as the old build, pixel for pixel.
-- **Speed:** on a slowed-down test browser, a night frame at 3x takes about 12% longer than before (the limit is 20%). At 1x it's about 20 to 35% longer. The spec sets no limit there, so it's one to feel for on the iPhone.
+- **Speed:** on a slowed-down test browser, a night frame at 3x takes 2 to 20% longer than before, by run (the limit is about 20%); measured frame by frame, old and new in turn, it's 4% at most. At 1x and 2x it's 10 to 23% longer.
 - **Check:** new check: bulbs at 11 PM in 4 turns, no light on the lawn or brick, no seams, nothing through a person, off lamps, shadows, nothing worked out twice, and the switch.
 - **Deviation:** lamps and the fire pit in the yard still shine, but no longer light the lawn around them, since the spec says lamp light never lands on the lawn.
 - **Left:** Keegan's iPhone test. **Lose nothing:** no save key changed.
