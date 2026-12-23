@@ -32,12 +32,14 @@
   var GREY = [12, 13, 14];
   var NAMES = ['ROBIN', 'SAGE', 'JUNE', 'ELLIS', 'MAYA', 'NOAH', 'IVY', 'REMY', 'NORA', 'ALEX', 'LUCA', 'WREN', 'TESS', 'MILO', 'RUBY', 'SAM'];
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  // the sliders a picture can't follow keep their saved values through Random and RESET, since she can't see them (style.js, SS.HIDDEN_SLIDERS)
+  function hiddenTune(L) { var t = {}; if (SS.creatorSliders().length < SLIDERS.length) SS.HIDDEN_SLIDERS.forEach(function (k) { if ((L.tune || {})[k]) t[k] = L.tune[k]; }); return t; }
   // a whole roll keeps who they are (age, gender, pronouns, extras and the switches) and what they wear, and rolls the face, eyes,
-  // nose, lips, hair, body and skin. The face it rolls is a new one, so a ready-made face and the sliders are let go
+  // nose, lips, hair, body and skin. The face it rolls is a new one, so a ready-made face and the face sliders are let go
   function randomPerson(only, p) {
     var set = pick(SETS), L = JSON.parse(JSON.stringify(p.look)), out = { look: L, outfit: JSON.parse(JSON.stringify(p.outfit)) };
     var all = !only;
-    if (all) { delete L.drawnFace; delete L.tune; }
+    if (all) { delete L.drawnFace; L.tune = hiddenTune(L); }
     if (all || only === 'face') L.face = pick(LISTS.face.shapes);
     if (all || only === 'eyes') { L.eyes = pick(LISTS.eyes.shapes); L.eye = pick(set.eye); }
     if (all || only === 'nose') L.nose = pick(LISTS.nose.shapes);
@@ -152,7 +154,7 @@
     } else {
       var fx = Math.round(W / 2 - F[0] / 2), fy = fl + 22 - F[1] + 4 - hop;
       if (m.face === 3) { c.save(); c.translate(fx + F[0], fy); c.scale(-1, 1); c.drawImage(img, 0, 0); c.restore(); } else c.drawImage(img, fx, fy);
-      m.fig = { x: fx, y: fy, w: F[0], h: F[1] };
+      m.fig = { x: fx, y: fy, w: F[0], h: F[1], art: F[0] !== SS.FIG_SIZE[0] };
     }
     var ay = trayTop - 70;
     SS.chip(8, ay, '‹', 22); hit(G, 2, ay - 6, 34, 26, function () { m.face = (m.face + 3) % 4; });
@@ -227,6 +229,11 @@
   // ---------- part C and D trays (creator-v1 frames 2 and 3) ----------
   var AGES = ['kid', 'teen', 'adult', 'elder'], GENDERS = ['woman', 'man', 'nonbinary'], PRON = { woman: 'she/her', man: 'he/him', nonbinary: 'they/them' };
   var SLIDERS = SS.CREATOR_SLIDERS = [['eyeGap', 'EYE SPACING'], ['eyeSize', 'EYE SIZE'], ['eyeY', 'EYE HEIGHT'], ['browY', 'BROW HEIGHT'], ['noseSize', 'NOSE SIZE'], ['lipFull', 'LIP FULLNESS'], ['jaw', 'JAW WIDTH'], ['cheek', 'CHEEKS'], ['height', 'HEIGHT'], ['build', 'BUILD']];
+  // the sliders on the Age tab: jaw, cheeks, height and build wait while the person is drawn in pictures (creator fixes, Job 3)
+  SS.creatorSliders = function () {
+    var m = SS.G && SS.G.menu, p = m && m.kind === 'creator' && m.p, pic = window.StudioArt && StudioArt.any() && (!p || SS.madeArt(p.look, p.outfit));
+    return pic ? SLIDERS.filter(function (sl) { return SS.HIDDEN_SLIDERS.indexOf(sl[0]) < 0; }) : SLIDERS;
+  };
   var SWITCHES = SS.CREATOR_SWITCHES = [['freckles', 'FRECKLES'], ['dimples', 'DIMPLES'], ['lines', 'SMILE LINES'], ['gap', 'TOOTH GAP']];
   var SUBS = SS.CREATOR_EXTRAS = ['makeup', 'freck', 'beard', 'glass', 'pierce', 'tattoo', 'marks'], SUBN = { makeup: 'MAKEUP', freck: 'FRECK', beard: 'BEARD', glass: 'GLASS', pierce: 'PIERCE', tattoo: 'TATTOO', marks: 'MARKS' };
   var INKS = ['#3b4a6e', '#3b3236', '#b8434a', '#3c6a55', '#7a5c92', '#c78f3e'], MAKEUP_COLS = ['#c8707c', '#b85a64', '#e07a8e', '#7a3a3e', '#9c7bb4', '#7fa7a0', '#d9904f', '#3b3236', '#f2aaa2', '#e8b85a'];
@@ -265,8 +272,8 @@
     txt('GENDER', 6, cy + 18, P.soft, 5);
     GENDERS.forEach(function (g, i) { var bx = 40 + i * 65, bw = 62; SS.btn(bx, cy + 14, bw, g.toUpperCase(), g === gen, 12, 5); hit(G, bx, cy + 12, bw, 16, function () { SS.creatorTune(G, 'gender', g); }); });
     // two sliders at a time, paged (the mockup's tune row), then the switches and the pronouns
-    var pg = m.tunePage || 0, pages = Math.ceil(SLIDERS.length / 2);
-    SLIDERS.slice(pg * 2, pg * 2 + 2).forEach(function (sl, i) { slider(G, 8 + i * 112, cy + 30, 96, sl[0], sl[1]); });
+    var sls = SS.creatorSliders(), pages = Math.ceil(sls.length / 2), pg = Math.min(m.tunePage || 0, pages - 1);
+    sls.slice(pg * 2, pg * 2 + 2).forEach(function (sl, i) { slider(G, 8 + i * 112, cy + 30, 96, sl[0], sl[1]); });
     txt('‹ ' + (pg + 1) + '/' + pages + ' ›', W - 6, cy + 30, P.soft, 4, 'right'); hit(G, W - 44, cy + 26, 42, 12, function () { m.tunePage = (pg + 1) % pages; });
     var sx = 6; SWITCHES.forEach(function (swc) {
       var on = swc[0] === 'freckles' ? !!L.freckles : !!(L.switches || {})[swc[0]], w = swc[1].length * 4 + 16;
@@ -277,7 +284,7 @@
     txt(pr, 6, cy + 71, P.ink, 5); hit(G, 4, cy + 67, pr.length * 5 + 6, 14, function () { var list = ['she/her', 'he/him', 'they/them'], i = list.indexOf(L.pronouns || PRON[gen]); SS.creatorTune(G, 'pronouns', list[(i + 1) % 3]); });
     txt('TAP TO CHANGE', 6 + pr.length * 5 + 6, cy + 72, P.soft, 4);
     txt('EDIT', W - 64, cy + 71, P.rose, 5); hit(G, W - 68, cy + 67, 30, 14, function () { var typed = null; try { if (!navigator.webdriver && window.prompt) typed = window.prompt('Pronouns (up to 3 short words, like ze/zir)', L.pronouns || PRON[gen]); } catch (e) {} if (typed && typed.trim()) SS.creatorTune(G, 'pronouns', typed.trim().split(/\s+/).slice(0, 3).join(' ')); });
-    txt('RESET', W - 6, cy + 71, P.ink, 5, 'right'); hit(G, W - 26, cy + 67, 26, 14, function () { remember(m); L.tune = {}; m.happy = performance.now(); });
+    txt('RESET', W - 6, cy + 71, P.ink, 5, 'right'); hit(G, W - 26, cy + 67, 26, 14, function () { remember(m); L.tune = hiddenTune(L); m.happy = performance.now(); });
   }
   function chipRow(G, x, y, items, on, fn, w) {
     var hit = SS.hit, bx = x; items.forEach(function (it, i) { var bw = w || Math.max(24, it[1].length * 4 + 8); SS.btn(bx, y, bw, it[1], on(it[0]), 11, 4); var bx0 = bx; hit(G, bx0, y - 2, bw, 15, function () { fn(it[0]); }); bx += bw + 3; });
@@ -340,6 +347,9 @@
     var m = G.menu, X = m.p.look.extras, F = m.fig; if (!X || !X.marks || !X.marks.length || !F || m.tab !== 'more' || (m.sub || 'makeup') !== 'marks') return false;
     var k = F.w / 52, mk = X.marks[X.marks.length - 1], fx = Math.round((p.x - F.x) / k), fy = Math.round((p.y - F.y) / k);
     if (m.face === 3) fx = 51 - fx;
+    // a picture person: the finger's place on the picture, turned back into the code figure's place, which is what's saved
+    var art = m.fig.art && SS.madeArt(m.p.look, m.p.outfit), M = art && SS.artMarkMap(art);
+    if (M) { k = F.w / SS.ART_FIG_SIZE[0]; var q = M.from(Math.round((p.x - F.x) / k), Math.round((p.y - F.y) / k), m.face === 2); fx = q[0]; fy = q[1]; }
     mk.x = Math.max(0, Math.min(50, fx)); mk.y = Math.max(0, Math.min(122, fy)); m.happy = 0; return true;
   };
   // buttons: up and down change the tab, left and right move along the shapes, A picks, Select spins, B goes back
@@ -349,9 +359,9 @@
     if (k === 'select') { m.face = (m.face + 1) % 4; return; }
     if (k === 'up' || k === 'down') { var i = TABS.indexOf(m.tab); m.tab = TABS[(i + (k === 'down' ? 1 : TABS.length - 1)) % TABS.length]; m.cur = 0; m.page = 0; m.focus = true; return; }
     if (m.tab === 'age') { // left and right: the slider; A: the next slider
-      var sl = SLIDERS[m.tuneI || 0];
+      var sls = SS.creatorSliders(), sl = sls[(m.tuneI || 0) % sls.length];
       if (k === 'left' || k === 'right') SS.creatorTune(G, sl[0], ((m.p.look.tune || {})[sl[0]] || 0) + (k === 'right' ? 1 : -1));
-      if (k === 'a') { m.tuneI = ((m.tuneI || 0) + 1) % SLIDERS.length; m.tunePage = Math.floor(m.tuneI / 2); }
+      if (k === 'a') { m.tuneI = ((m.tuneI || 0) + 1) % sls.length; m.tunePage = Math.floor(m.tuneI / 2); }
       return;
     }
     if (m.tab === 'more') { // left and right: the extras' sub-tabs; on Marks, A adds a dot and the D-pad... (moving it is by drag)
