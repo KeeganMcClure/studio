@@ -7502,6 +7502,33 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     await ctx.close();
   }
 
+  // ---------- in the bath (Designer mailbox, Dec 22, broken art 4): in the water at the middle of the tub, no bubbles outside it ----------
+  if (!ART_CODE) {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?clock=11:00' });
+    const bad = await page.evaluate(async () => {
+      const G = SSG, out = []; G.confirm = null; G.menu = null; G.openMode('sandbox'); await StudioArt.loadAll();
+      const upd = SS.updateAgents, W0 = G.W, ag0 = G.agents, k0 = SS.view.k, bath = SS.artBath, d = SS.DEF['bath-tub'], cv = document.createElement('canvas'), blank = document.createElement('canvas').getContext('2d'); SS.updateAgents = () => {};
+      let at = null; SS.artBath = function (cc, who, x, y, o) { at = { x, y, o }; return bath.apply(this, arguments); };
+      try {
+        for (const f of [0, 1]) for (let r = 0; r < 4; r++) for (const side of [5, 9]) for (const who of ['sarah', 'keegan']) for (const z of [1, 2, 3]) {
+          const p = { uid: 9100 + f * 4 + r, id: 'bath-tub', x: 6, y: 6, r, f, sw: 0 }, W = SS.World(SS.HOMES.philly, [p]), a = G.people[who], tag = who + ' in the tub, turn ' + r + ', floor ' + f + ', ' + z + 'x'; G.W = W; SS.view.k = 0;
+          a.path = []; a.on = null; a.x = a.y = side; a.f = f; a.bubble = null; a.bar = null; G.agents = [a]; SS.seatPerson(G, a, p, 'bath'); a.poseWas = 'bath'; a.settleAt = 0; at = null; SS.ZOOM = z;
+          try {
+            a.draw(blank, SS.vp(a.x, a.y, f * SS.FH + a.z)); if (!at) { out.push(tag + ': no bath picture'); continue; }
+            const ft = W.foot(p), m = SS.vp((ft[0] + ft[2]) / 2, (ft[1] + ft[3]) / 2, f * SS.FH + 17); if (Math.abs(at.x - m[0]) > .5 || Math.abs(at.y - m[1] - 9) > .5) out.push(tag + ': not in the water at the middle of the tub (' + [at.x - m[0], at.y - m[1]] + ')');
+            // on a clear canvas: her head shows, and every bubble of the picture is on the tub
+            const S = 6, ox = Math.round(at.x) - 40, oy = Math.round(at.y) - 50; cv.width = 80 * S; cv.height = 80 * S; const c = cv.getContext('2d', { willReadFrequently: true }); c.setTransform(S, 0, 0, S, -ox * S, -oy * S); bath(c, who, at.x, at.y, at.o);
+            const px = c.getImageData(0, 0, cv.width, cv.height).data; let body = 0, off = 0; for (let Y = S / 2; Y < cv.height; Y += S) for (let X = S / 2; X < cv.width; X += S) { const i = (Y * cv.width + X) * 4; if (px[i + 3] < 128) continue; body++; if (px[i + 2] >= px[i] && px[i + 2] > 140 && ![[-.6, 0], [.6, 0], [0, .6], [0, -.6], [0, 0]].some(q => at.o.over(X / S + ox + q[0], Y / S + oy + q[1]))) off++; }
+            if (body < 90) out.push(tag + ': hardly drawn (' + body + ')'); if (off) out.push(tag + ': ' + off + ' px of bubbles outside the tub');
+          } finally { SS.ZOOM = 1; }
+        }
+      } finally { SS.artBath = bath; SS.updateAgents = upd; G.W = W0; G.agents = ag0; SS.view.k = k0; ['sarah', 'keegan'].forEach(w => SS.agentGetUp(G, G.people[w])); }
+      return [...new Set(out)].slice(0, 30);
+    });
+    report('in the bath (Dec 22): in the water at the middle of the tub, both of them, climbing in from either end, 4 turns, two floors, 1x, 2x and 3x, no bubbles outside the tub', bad.concat(errors));
+    await ctx.close();
+  }
+
   await browser.close(); server.close();
   console.log(failed ? `\n${failed} problem(s)` + (ART_CODE ? ' (art: code)' : '') : '\nall checks passed' + (ART_CODE ? ' (art: code)' : ''));
   process.exit(failed ? 1 : 0);

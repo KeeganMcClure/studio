@@ -343,7 +343,7 @@
             SS.cat(c, a.who, p[0], p[1], { pose: a.pose === 'walk1' || a.pose === 'walk2' ? 'sit' : a.pose, flip: a.flip, hat: r.xmas });
             if (bed) SS.drawCatCover(c, W, bed, p);
           }
-          else if (a.pose === 'bath') SS.bathPerson(c, p[0], p[1] - 7, { who: a.who, flip: a.flip, t: 0 });
+          else if (a.pose === 'bath') SS.drawBath(c, W, { on: a.on ? a.on + 1e6 : null, who: a.who, x: a.x, y: a.y }, p, a.flip, 0);   // in the water, as in the home (agents.js)
           else {
             // on a seat: on its cushion and facing its way, as in the home (seats.js); anyone else facing as they were seen (Dec 15)
             var seat = a.pose === 'sit' && a.on && (a.z || 0) >= 9 && SS.artSits(a.who, a.wear) ? W.byUid[a.on + 1e6] : null, fc = seat ? SS.seatFace(seat) : a, behind = a.pose === 'sit' && !!fc.back;

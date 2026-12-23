@@ -37,11 +37,11 @@
       // walking, standing or sitting: turned away, they show their backs; nothing turns them round just to show a face
       // (bible, Homes and people, Facing, Keegan Dec 15). Only a glance, a chat, a hug or an action pose's own view turns them
       var fc = SS.vface(a.flip, a.back);
-      var lieAt = null, catOn = a.kind === 'cat' && !walking && SS.G && SS.catBed ? SS.catBed(SS.G.W, a, a.pose) : null;
+      var lieAt = null, bathAt = null, catOn = a.kind === 'cat' && !walking && SS.G && SS.catBed ? SS.catBed(SS.G.W, a, a.pose) : null;
       if (catOn) p = SS.catPoint(SS.G.W, a, catOn, p);   // lying on a piece: its spot on the picture (seats.js, CAT_SPOTS)
       if (a.inPic) lieAt = a.inPic;   // drawn in a pair picture with the other (together.js)
       else if (a.kind === 'person' && pose === 'lie' && a.on && SS.G && SS.G.W.byUid[a.on] && SS.G.W.def(SS.G.W.byUid[a.on]).use === 'bed') lieAt = drawLie(c, a, SS.G.W.byUid[a.on], fc.flip);
-      else if (a.kind === 'person' && pose === 'bath') drawBath(c, a, p, fc.flip);
+      else if (a.kind === 'person' && pose === 'bath') bathAt = drawBath(c, SS.G && SS.G.W, a, p, fc.flip, performance.now());
       else if (a.kind === 'dog') SS.neighbor(c, a.who, p[0], p[1], { pose: walking ? (beat === 0 ? 'walk1' : beat === 2 ? 'walk2' : 'stand') : 'stand', flip: !SS.vface(a.flip, a.back).flip });   // Biscuit is drawn facing left, the cats right
       else if (a.kind !== 'cat') {   // Sarah, Keegan, and party guests (party.js)
         var sitMode = null, chairBack = null, look = SS.mapWear ? SS.mapWear(SS.G, a.who) : null;
@@ -81,7 +81,8 @@
       if (settle) c.restore();
       // Ralph in his red bowtie, seen on the map for the first time: the memory book moment (bug round Job 4, Dec 8)
       if (a.who === 'ralph' && SS.G && SS.G.save && SS.G.save.ralphBow && !SS.G.menu && SS.G.screen === 'home' && SS.moment) SS.moment(SS.G, 'ralph-bow', { f: a.f, x: a.x, y: a.y });
-      var headY = p[1] - (a.kind === 'cat' || a.kind === 'dog' ? 22 : a.pose === 'lie' ? 16 : a.pose === 'bath' ? 34 : 42);
+      var headY = p[1] - (a.kind === 'cat' || a.kind === 'dog' ? 22 : a.pose === 'lie' ? 16 : 42);
+      if (bathAt) { p = [bathAt[0], bathAt[1] + 7]; headY = bathAt[1] - 27; }   // over her head where she sits in the water
       if (a.kind === 'person' && a.top !== undefined && (pose === 'sit' || pose === 'stand' || walking)) headY = a.top;   // over the head as it's drawn (sitting is no taller than standing)
       a.lieHead = lieAt;   // where her head rests on screen (the checks read it)
       if (SS.TG && a.kind !== 'dog' && !a.inPic) SS.TG.over(c, a, p, headY, lieAt);   // small props, a mug, a tail flick (together.js)
@@ -164,17 +165,28 @@
   }
   SS.wandToward = wandToward;   // for the checks
   // Sarah in the bath: drawn from her water line, clipped at the tub's front rim (its basin's lower edges on screen)
-  function drawBath(c, a, p, flip) {
-    var G = SS.G, W = G && G.W, tub = W && a.on && W.byUid[a.on], clip = null, water = [p[0], p[1] - 7];
+  function drawBath(c, W, a, p, flip, t) {
+    var tub = W && a.on && W.byUid[a.on], clip = null, over = null, water = [p[0], p[1] - 7];
     if (tub) {
       var d = W.def(tub), M = SS.Model(null, d, tub, { x: tub.x, y: tub.y, rot: tub.r || 0 }), Z = W.floorOf(tub) * FH + 19;
       var pts = [[.18, .22], [1.82, .22], [1.82, .78], [.18, .78]].map(function (q) { var w = M.wp(q[0], q[1]); return SS.vp(w[0], w[1], Z); });
       var L = pts.reduce(function (m, q) { return q[0] < m[0] ? q : m; }), R = pts.reduce(function (m, q) { return q[0] > m[0] ? q : m; }), B = pts.reduce(function (m, q) { return q[1] > m[1] ? q : m; });
       clip = [L, B, R, [R[0], R[1] - 120], [L[0], L[1] - 120]];
-      var wq = SS.vp(a.x, a.y, Z - 2); water = [wq[0], wq[1]];
+      // the tub's picture (Designer mailbox, Dec 22, broken art 4): she sits at its middle, not at the end she climbed in, and
+      // 9 px lower, in the water; its front rim still covers her, and her bubbles stay on the picture (over: is this point of
+      // the screen on it?). The code tub keeps the code's place
+      var pic = SS.artPieceReady && SS.artPieceReady(d), at = pic ? M.wp(d.w / 2, d.d / 2) : [a.x, a.y], wq = SS.vp(at[0], at[1], Z - 2);
+      water = [wq[0], wq[1] + (pic ? 9 : 0)];
+      if (pic) {
+        var v = SS.vplace(tub.x, tub.y, tub.r || 0, d.w, d.d), sp = SS.pieceSprite(tub, W, 0, { rot: v.rot }), o = SS.I.p(v.x, v.y, 0), ox = Math.round(o[0] - sp.ox), oy = Math.round(o[1] - sp.oy) - W.floorOf(tub) * FH, px = null;
+        over = function (x, y) { px = px || sp.cv.getContext('2d').getImageData(0, 0, sp.cv.width, sp.cv.height).data; x = Math.floor(x - ox); y = Math.floor(y - oy); return x >= 0 && y >= 0 && x < sp.cv.width && y < sp.cv.height && px[(y * sp.cv.width + x) * 4 + 3] > 127; };
+        over.key = [sp.key, v.rot, Math.round(water[0]) - ox, Math.round(water[1]) - oy].join('|');
+      }
     }
-    SS.bathPerson(c, water[0], water[1], { who: a.who, flip: flip, t: performance.now(), clip: clip });
+    SS.bathPerson(c, water[0], water[1], { who: a.who, flip: flip, t: t, clip: clip, over: over });
+    return water;
   }
+  SS.drawBath = drawBath;
   // a small thought bubble over a head: a heart, '!', 'z', '...', a note, a treat
   function drawBubble(c, x, y, b) {
     var t = performance.now(), bob = Math.round(Math.sin(t / 300));
