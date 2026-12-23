@@ -584,7 +584,8 @@
       var sx = (hb[2] - hb[0] + 1) / 34, sy = (hb[3] - hb[1] + 1) / 36;
       return { img: pic, art: art, win: function (x, y, w, h) { return [Math.round(hb[0] + (x - 9) * sx), Math.round(hb[1] + (y - 4) * sy), Math.max(1, Math.round(w * sx)), Math.max(1, Math.round(h * sy))]; } };
     }
-    return { img: SS.figureRaw(rawLook, o, H, face || 0, 0), art: null, win: function (x, y, w, h) { return [x, y, w, h]; } };
+    var down = SS.codeHeadDown(rawLook);   // a crop that starts on the head starts where this person's head is (a kid's is lower)
+    return { img: SS.figureRaw(rawLook, o, H, face || 0, 0), art: null, win: function (x, y, w, h) { return [x, y < 34 ? y + down : y, w, h]; } };
   };
   SS.figureRaw = function (rawLook, o, H, face, t) { var L = {}; for (var k in rawLook) L[k] = rawLook[k]; L.skin = SS.SKINS[rawLook.skin || 0]; L.eye = SS.EYE_COLORS[rawLook.eye || 0]; L.lip = rawLook.lip !== undefined ? SS.LIP_COLORS[rawLook.lip] : null; return figureRaw(L, o, H, face, t || 0); };
   // SS.codeFace (spec 012, part D, People: the code face over a PixelLab head): the same drawing as the figure, with only
@@ -657,15 +658,22 @@
   // ages (spec 003, part D): a kid is about two-thirds as tall and a teen about nine-tenths, by leaving out rows of the body (the
   // head stays its size, so a kid reads young, not shrunk); an elder stoops a little. The height slider adds or leaves out leg rows.
   // The feet stay where they stand.
-  function bodyRows(c, age, h) {
+  // how many rows lower the code figure's head sits than an adult's (up is minus): the Creator's zoom and cards look there
+  // (creator fixes, Job 1: a kid's face was cut off)
+  SS.codeHeadDown = function (look) { var r = rowsOf(look && look.age, look && look.tune && look.tune.height || 0), n = 0, y; for (y in r.dropped) n++; for (y in r.doubled) if (!r.dropped[y]) n--; return n; };
+  function rowsOf(age, h) {
     var drop = [], add = [], band = function (y0, y1, n) { var out = []; for (var i = 0; i < n; i++) out.push(Math.round(y0 + (y1 - y0) * (i + .5) / n)); return out; };
     if (age === 'kid') drop = drop.concat(band(82, 108, 16), band(47, 74, 10), band(38, 43, 2));
     if (age === 'teen') drop = drop.concat(band(84, 106, 4), band(50, 72, 3));
     if (age === 'elder') drop = drop.concat(band(40, 44, 2));
     if (h < 0) drop = drop.concat(band(84, 106, -h * 2)); if (h > 0) add = band(86, 104, h * 2);
-    if (!drop.length && !add.length) return;
-    var src = c.getImageData(0, 0, FIG_W, FIG_H), out = c.createImageData(FIG_W, FIG_H), sy = FIG_H - 1, dropped = {}, doubled = {};
+    var dropped = {}, doubled = {};
     drop.forEach(function (y) { dropped[y] = 1; }); add.forEach(function (y) { doubled[y] = 1; });
+    return { any: drop.length || add.length, dropped: dropped, doubled: doubled };
+  }
+  function bodyRows(c, age, h) {
+    var rows = rowsOf(age, h), dropped = rows.dropped, doubled = rows.doubled; if (!rows.any) return;
+    var src = c.getImageData(0, 0, FIG_W, FIG_H), out = c.createImageData(FIG_W, FIG_H), sy = FIG_H - 1;
     for (var oy = FIG_H - 1; oy >= 0 && sy >= 0; ) {
       if (dropped[sy]) { sy--; continue; }
       var copies = doubled[sy] ? 2 : 1;
@@ -1455,6 +1463,14 @@
     while (top < img.height - 1 && !rowHas(top)) top++; while (bot > 0 && !rowHas(bot)) bot--;
     var out = [top, bot]; if (ROWS) ROWS.set(img, out); return out;
   }
+  // the box a whole figure paints in: [x, y, w, h] (kept per canvas; the Creator's body cards)
+  var BOXES = typeof WeakMap === 'function' ? new WeakMap() : null;
+  SS.figBox = function (img) {
+    var got = BOXES && BOXES.get(img); if (got) return got;
+    var r = figRows(img), d = img.getContext('2d').getImageData(0, 0, img.width, img.height).data, x0 = img.width - 1, x1 = 0;
+    for (var i = 3; i < d.length; i += 4) if (d[i] > 128) { var x = (i >> 2) % img.width; if (x < x0) x0 = x; if (x > x1) x1 = x; }
+    var out = [Math.min(x0, x1), r[0], Math.abs(x1 - x0) + 1, r[1] - r[0] + 1]; if (BOXES) BOXES.set(img, out); return out;
+  };
   // 2x where the stage has room: the painted top of the 2x figure, feet on the same floor line (fl + 26), clears the name chip
   // (bottom y 42) by a few pixels (spec 002 part A; Dec 10 Job 7). On 375 x 667 and smaller it stays 1x
   // A code figure (52 x 124, made people whose pieces have no picture yet) follows the same screen rule as a picture figure, so

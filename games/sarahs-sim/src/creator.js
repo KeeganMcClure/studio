@@ -32,9 +32,12 @@
   var GREY = [12, 13, 14];
   var NAMES = ['ROBIN', 'SAGE', 'JUNE', 'ELLIS', 'MAYA', 'NOAH', 'IVY', 'REMY', 'NORA', 'ALEX', 'LUCA', 'WREN', 'TESS', 'MILO', 'RUBY', 'SAM'];
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  // a whole roll keeps who they are (age, gender, pronouns, extras and the switches) and what they wear, and rolls the face, eyes,
+  // nose, lips, hair, body and skin. The face it rolls is a new one, so a ready-made face and the sliders are let go
   function randomPerson(only, p) {
-    var set = pick(SETS), L = p ? JSON.parse(JSON.stringify(p.look)) : {}, o = p ? p.outfit : null;
+    var set = pick(SETS), L = JSON.parse(JSON.stringify(p.look)), out = { look: L, outfit: JSON.parse(JSON.stringify(p.outfit)) };
     var all = !only;
+    if (all) { delete L.drawnFace; delete L.tune; }
     if (all || only === 'face') L.face = pick(LISTS.face.shapes);
     if (all || only === 'eyes') { L.eyes = pick(LISTS.eyes.shapes); L.eye = pick(set.eye); }
     if (all || only === 'nose') L.nose = pick(LISTS.nose.shapes);
@@ -42,7 +45,6 @@
     if (all || only === 'body') L.build = pick(LISTS.body.shapes);
     if (all || only === 'skin') L.skin = pick(set.skin);
     if (all) L.blush = true;
-    var out = { look: L, outfit: o || { top: { id: 'lilac-hoodie', sw: 1 }, bottom: { id: 'straight-jeans', sw: 0 }, shoes: { id: 'canvas-high-tops', sw: 0 } } };
     if (all || only === 'hair') { out.outfit.hair = pick(LISTS.hair.shapes); out.outfit.shade = Math.random() < .08 ? pick(GREY) : pick(set.shade); }
     return out;
   }
@@ -57,16 +59,25 @@
     G.menu = { kind: 'creator', p: p, tab: 'face', page: 0, face: 0, undo: [], cur: 0, edit: rec ? rec.id : null, back: G.menu && G.menu.kind === 'people' ? { kind: 'people', cur: G.menu.cur } : null };
   };
   function remember(m) { m.undo.push(JSON.stringify(m.p)); if (m.undo.length > 20) m.undo.shift(); }
+  // a ready-made face shows only its own features: changing one goes back to the custom face, in the same Undo step, and says so
+  // (creator fixes, Job 1). A ready-made face kept from another face shape isn't showing, so it stays kept
+  function customFace(G) {
+    var L = G.menu.p.look; if (!L.drawnFace || !SS.drawnFaceFits(L, L.drawnFace)) return;
+    L.drawnFace = null; G.toast('CUSTOM FACE', 1100, '', { now: true });
+  }
+  var FACE_KEYS = ['eyes', 'eye', 'nose', 'lips', 'lip', 'freckles', 'sw.dimples', 'sw.lines', 'sw.gap', 'eyeGap', 'eyeSize', 'eyeY', 'browY', 'noseSize', 'lipFull', 'jaw', 'cheek'];
   SS.creatorSet = function (G, key, val) {
     var m = G.menu; remember(m);
     if (key === 'hair' || key === 'shade') m.p.outfit[key] = val; else m.p.look[key] = val;
+    if (FACE_KEYS.indexOf(key) >= 0) customFace(G);
     m.happy = performance.now();
   };
   SS.creatorRandom = function (G, only) {
     var m = G.menu; remember(m);
-    var r = randomPerson(only && LISTS[only] ? only : null, only && LISTS[only] ? m.p : null);
-    if (only && LISTS[only]) { m.p.look = r.look; if (only === 'hair') { m.p.outfit.hair = r.outfit.hair; m.p.outfit.shade = r.outfit.shade; } }
-    else { m.p.look = r.look; m.p.outfit.hair = r.outfit.hair; m.p.outfit.shade = r.outfit.shade; }
+    if (!LISTS[only]) only = null;   // Age and More have nothing to roll on their own: the whole person
+    var r = randomPerson(only, m.p);
+    m.p.look = r.look; m.p.outfit.hair = r.outfit.hair; m.p.outfit.shade = r.outfit.shade;
+    if (FACE_KEYS.indexOf(only) >= 0) customFace(G);
     m.happy = performance.now();
   };
   SS.creatorUndo = function (G) { var m = G.menu; if (!m.undo.length) { G.toast('NOTHING TO UNDO', 900); return; } m.p = JSON.parse(m.undo.pop()); };
@@ -103,12 +114,16 @@
   var TRAY = SS.CREATOR_TRAY = 132;   // (creator-v1)
   var ZOOM = { face: 1, eyes: 1, nose: 1, lips: 1 };
   // a card's picture: the person with that one choice, cropped to the part
+  // the smaller windows (eyes, nose, lips) are measured on the code face, which sits on a picture head at its own size
+  var WIN = { face: [9, 4, 34, 36], eyes: [12, 18, 26, 12], nose: [19, 22, 13, 11], lips: [15, 29, 20, 9], hair: [3, 0, 46, 58] };
   function crop(G, m, key, val, x, y, w, h) {
     var L = JSON.parse(JSON.stringify(m.p.look)), o = JSON.parse(JSON.stringify(m.p.outfit));
     if (key === 'hair') o.hair = val; else L[key] = val;
     // in pictures where this choice has them (Keegan's pick Dec 10, Style sweep F 4), the same part of the person cropped
     var H = SS.HAIR_SHADES[o.shade || 0], LF = SS.lookFigure(L, o, H, 0), img = LF.img;
-    var win = LF.win.apply(null, { face: [9, 4, 34, 36], eyes: [13, 18, 26, 10], nose: [17, 23, 16, 12], lips: [15, 29, 20, 9], hair: [3, 0, 46, 58], build: [0, 34, 52, 72] }[key]);
+    if (LF.waiting) return;   // the head still decoding: an empty card this frame
+    var at = LF.art && key !== 'face' && key !== 'hair' && key !== 'build' && SS.artFaceAt(LF.art, 'front'), q = WIN[key];
+    var win = key === 'build' ? SS.figBox(img) : at ? [at[0] + q[0], at[1] + q[1], q[2], q[3]] : LF.win.apply(null, q);
     var k = Math.min(w / win[2], h / win[3]); k = k >= 2 ? Math.floor(k) : k >= 1 ? 1 : k;
     var dw = Math.round(win[2] * k), dh = Math.round(win[3] * k);
     G.c.imageSmoothingEnabled = k < 1;
@@ -120,11 +135,12 @@
     hit(G, 0, 0, W, H, function () {}, { block: true });
     SS.styleBackdrop(c, W, 0, trayTop, t);
     // the person (zoomed in on the head for the face tabs)
+    var name = m.edit ? SS.personName(G, m.edit) : 'NEW PERSON';
     var img = SS.figure(G, 'draft', m.face, t), F = [img.width, img.height], fl = trayTop - 34, hop = m.happy && now - m.happy < 380 ? Math.round(Math.sin((now - m.happy) / 380 * Math.PI) * 3) : 0;
     if (ZOOM[m.tab] && m.face !== 2) {
-      var z = 3, hx = Math.round(W / 2 - 26 * z), hy = Math.max(46, Math.round(trayTop - 20 - 46 * z));
+      var z = 3, hx = Math.round(W / 2 - 26 * z), hy = Math.max(46, Math.round(trayTop - 20 - 46 * z));   // the window: 50 rows, the head's own (a kid's code head is lower)
       // a picture figure (a made person in PixelLab parts, Job 7) is bigger: zoom on its head picture, the code head's spot
-      var zx = 0, zy = 0, zw = F[0], ma = F[0] !== SS.FIG_SIZE[0] && SS.madeArt(m.p.look, m.p.outfit);
+      var zx = 0, zy = F[0] === SS.FIG_SIZE[0] ? SS.codeHeadDown(m.p.look) : 0, zw = F[0], ma = F[0] !== SS.FIG_SIZE[0] && SS.madeArt(m.p.look, m.p.outfit);
       var hb = ma && SS.artHeadBox(ma.head, 'style.' + (m.face % 2 ? 'side' : 'front'));
       if (ma && !hb) zw = 0;   // its head still decoding: no person this frame
       else if (ma) { zw = SS.FIG_SIZE[0]; zx = Math.round((hb[0] + hb[2]) / 2) - zw / 2; zy = hb[1] - 11; if (m.face === 3) zx = F[0] - zx - zw; }
@@ -142,7 +158,8 @@
     SS.chip(8, ay, '‹', 22); hit(G, 2, ay - 6, 34, 26, function () { m.face = (m.face + 3) % 4; });
     SS.chip(W - 30, ay, '›', 22); hit(G, W - 36, ay - 6, 34, 26, function () { m.face = (m.face + 1) % 4; });
     SS.drawTopBar(G, W);
-    var nw = 84; R(W / 2 - nw / 2, 26, nw, 15, '#fff6ea'); R(W / 2 - nw / 2, 40, nw, 1, P.trayEdge); txt('NEW PERSON', W / 2, 30, P.ink, 7, 'center');
+    var nw = Math.max(84, SS.tw(name, 7) + 12); R(W / 2 - nw / 2, 26, nw, 15, '#fff6ea'); R(W / 2 - nw / 2, 40, nw, 1, P.trayEdge); txt(name, W / 2, 30, P.ink, 7, 'center', nw - 6);
+    SS.backChip(G, 4, 26, function () { SS.creatorPress(G, 'b'); });   // the way out by tap: what B does
     // ---------- the tray ----------
     var y = trayTop; R(0, y - 2, W, 2, 'rgba(59,36,48,.25)'); R(0, y, W, TRAY, P.tray); R(0, y, W, 1, '#fffaf3');
     var tw = (W - 8) / TABS.length;
@@ -163,15 +180,20 @@
       // the page arrows just left of the count, never over it (bug round J: "1/4 ›" ran into "26 SHAPES")
       var pcx = W - 6 - Math.ceil(SS.tw(count, 5) * (SS.BIG ? 1.12 : 1)) - 8 - Math.ceil(SS.tw('‹ ' + (m.page + 1) + '/' + pages + ' ›', 5) * (SS.BIG ? 1.12 : 1)) / 2;
       if (pages > 1) { txt('‹ ' + (m.page + 1) + '/' + pages + ' ›', pcx, cy + 1, P.ink, 5, 'center'); hit(G, pcx - 24, cy - 3, 48, 12, function () { m.page = (m.page + 1) % pages; }); }
+      // the four bodies fit on one row, so their cards are two rows tall and show the whole person, the name underneath
+      var tall = m.tab === 'body', ch = tall ? 58 : 26;
       L.shapes.slice(m.page * 8, m.page * 8 + 8).forEach(function (sh, j) {
         var sx = 4 + (j % 4) * 58.5, sy = cy + 10 + Math.floor(j / 4) * 28, on = sh === cur, idx = m.page * 8 + j;
-        R(sx, sy, 55, 26, on ? '#fde3ea' : (m.focus && m.cur === idx ? P.blush : '#fbeedd')); R(sx, sy + 25, 55, 1, P.trayEdge);
-        c.save(); c.beginPath(); c.rect(sx + 1, sy + 1, 53, 24); c.clip();
-        crop(G, m, L.key, sh, sx + 2, sy + 1, 30, 24); c.restore();
-        txt(L.names ? L.names[L.shapes.indexOf(sh)] : SS.SHORT_HAIR[sh], sx + 43, sy + 10, P.ink, 4, 'center', 22);   // between the face and the card's edge (sweep F 90)
-        if (on) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx + 1, sy + 1, 53, 24); c.lineWidth = 1; }
-        if (m.focus && m.cur === idx) { c.strokeStyle = P.ink; c.strokeRect(sx + .5, sy + .5, 54, 25); }
-        hit(G, sx, sy, 55, 26, function () { m.cur = idx; SS.creatorSet(G, L.key, sh); });
+        R(sx, sy, 55, ch, on ? '#fde3ea' : (m.focus && m.cur === idx ? P.blush : '#fbeedd')); R(sx, sy + ch - 1, 55, 1, P.trayEdge);
+        c.save(); c.beginPath(); c.rect(sx + 1, sy + 1, 53, ch - 2); c.clip();
+        if (tall) crop(G, m, L.key, sh, sx + 2, sy + 2, 51, 44); else crop(G, m, L.key, sh, sx + 2, sy + 1, 27, 24);
+        c.restore();
+        // between the picture and the card's edge, clear of the picked card's ring, at either text size (sweep F 90; creator fixes, Job 1)
+        var nm = L.names ? L.names[L.shapes.indexOf(sh)] : SS.SHORT_HAIR[sh];
+        if (tall) txt(nm, sx + 27.5, sy + 49, P.ink, 5, 'center', 49); else txt(nm, sx + 41, sy + 10, P.ink, 4, 'center', 22);
+        if (on) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx + 1, sy + 1, 53, ch - 2); c.lineWidth = 1; }
+        if (m.focus && m.cur === idx) { c.strokeStyle = P.ink; c.strokeRect(sx + .5, sy + .5, 54, ch - 1); }
+        hit(G, sx, sy, 55, ch, function () { m.cur = idx; SS.creatorSet(G, L.key, sh); });
       });
       // the drawn faces (PixelLab, Job 7) for this face shape, gender and age, next to the code face
       var dfs = m.tab === 'face' && SS.drawnFaces ? SS.drawnFaces(m.p.look) : [];
@@ -197,7 +219,8 @@
     // Random (hold it to roll just this tab), Undo, Done
     var by = y + TRAY - 20, bw = (W - 16) / 3;
     R(6, by, bw - 2, 14, '#fbeedd'); R(6, by + 13, bw - 2, 1, P.trayEdge); R(10, by + 4, 6, 6, P.ink); R(11, by + 5, 1, 1, '#fff'); R(14, by + 8, 1, 1, '#fff'); txt('RANDOM', 6 + bw / 2 + 5, by + 4, P.ink, 6, 'center');
-    hit(G, 6, by - 2, bw - 2, 18, function () { var held = m.downAt && performance.now() - m.downAt > 450; SS.creatorRandom(G, held ? m.tab : null); if (held) G.toast('JUST THE ' + m.tab.toUpperCase(), 800); }, { tip: 'random' });
+    // Age and More have nothing to roll on their own, so there a hold is a tap
+    hit(G, 6, by - 2, bw - 2, 18, function () { var held = LISTS[m.tab] && m.downAt && performance.now() - m.downAt > 450; SS.creatorRandom(G, held ? m.tab : null); if (held) G.toast('JUST THE ' + m.tab.toUpperCase(), 800); }, { tip: 'random' });
     SS.btn(8 + bw, by, bw - 2, 'UNDO', false); hit(G, 8 + bw, by - 2, bw - 2, 18, function () { SS.creatorUndo(G); });
     SS.btn(10 + bw * 2, by, bw - 2, 'DONE', true); hit(G, 10 + bw * 2, by - 2, bw - 2, 18, function () { SS.creatorDone(G); });
   };
@@ -216,11 +239,17 @@
     else if (key === 'freckles') L.freckles = !!val;
     else if (key.indexOf('sw.') === 0) (L.switches = L.switches || {})[key.slice(3)] = !!val;
     else (L.tune = L.tune || {})[key] = Math.max(-3, Math.min(3, val));
+    if (FACE_KEYS.indexOf(key) >= 0) customFace(G);
     // a hairstyle that doesn't fit the new age or gender (kid hair on a grown-up, say) becomes the style it's drawn from
     if ((key === 'age' || key === 'gender') && SS.madeHairFor && SS.madeHairFor(L).indexOf(m.p.outfit.hair) < 0 && SS.HAIR_BASE[m.p.outfit.hair]) m.p.outfit.hair = SS.HAIR_BASE[m.p.outfit.hair];
     m.happy = performance.now();
   };
-  SS.creatorExtra = function (G, fn) { var m = G.menu; remember(m); m.p.look.extras = m.p.look.extras || {}; fn(m.p.look.extras); m.happy = performance.now(); };
+  SS.creatorExtra = function (G, fn) {
+    var m = G.menu; remember(m);
+    var X = m.p.look.extras = m.p.look.extras || {}, skinDeep = function () { return JSON.stringify([X.makeup, X.freckles, X.rosy]); }, was = skinDeep();
+    fn(X); if (skinDeep() !== was) customFace(G);   // makeup and freckles go on the custom face
+    m.happy = performance.now();
+  };
   function slider(G, x, y, w, key, name) {
     var R = SS.R, m = G.menu, v = (m.p.look.tune || {})[key] || 0, k = (v + 3) / 6;
     SS.txt(name, x, y, P.ink, 4);
@@ -316,7 +345,7 @@
   // buttons: up and down change the tab, left and right move along the shapes, A picks, Select spins, B goes back
   SS.creatorPress = function (G, k) {
     var m = G.menu, L = LISTS[m.tab];
-    if (k === 'b' || k === 'start') { G.confirm = { title: 'LEAVE THE CREATOR?', text: 'This person isn\'t saved yet. Tap Done to keep them.', options: ['KEEP GOING', 'LEAVE'], cur: 0, pick: function (i) { if (i === 1) G.menu = k === 'b' && G.menu && G.menu.back || null; } }; return; }   // B: back to People
+    if (k === 'b' || k === 'start') { G.confirm = { title: 'LEAVE THE CREATOR?', text: m.edit ? 'Your changes aren\'t saved yet. Tap Done to keep them.' : 'This person isn\'t saved yet. Tap Done to keep them.', options: ['KEEP GOING', 'LEAVE'], cur: 0, pick: function (i) { if (i === 1) G.menu = k === 'b' && G.menu && G.menu.back || null; } }; return; }   // B: back to People
     if (k === 'select') { m.face = (m.face + 1) % 4; return; }
     if (k === 'up' || k === 'down') { var i = TABS.indexOf(m.tab); m.tab = TABS[(i + (k === 'down' ? 1 : TABS.length - 1)) % TABS.length]; m.cur = 0; m.page = 0; m.focus = true; return; }
     if (m.tab === 'age') { // left and right: the slider; A: the next slider
@@ -351,11 +380,15 @@
     var m = G.menu, R = SS.R, txt = SS.txt, hit = SS.hit, homes = SS.moveInHomes(G).concat([{ id: null, name: 'No home yet' }]), rec = SS.madePeople(G).filter(function (q) { return q.id === m.who; })[0];
     // a tap outside the card does what B does: no home yet (Dec 10: the only tap way out was reaching past the card to the menu)
     R(0, 0, W, H, 'rgba(34,18,28,.62)'); hit(G, 0, 0, W, H, function () { SS.moveIn(G, m.who, null); }, { block: true });
-    var w = 200, rh = 18, h = 40 + homes.length * rh + 6, x = (W - w) / 2, y = Math.max(8, Math.round((H - h) / 2));
-    SS.frame(x, y, w, h); SS.header(x, y, w, 'WHERE DO THEY LIVE?', rec ? rec.name : '');
-    SS.vt(homes.length > 1 ? 'Pick a home you\'ve built.' : 'Build a home first, then move them in.', x + 8, y + 20, P.soft, 11);
+    // who it's about on its own line, so a name never runs over the title (creator fixes, Job 1)
+    var who = rec ? 'For ' + String(rec.name).toLowerCase().replace(/(^|[\s-])\S/g, function (s) { return s.toUpperCase(); }) : '';
+    SS.use(G.c); var w = 200, rh = 18, lh = SS.lh(10), lines = SS.wrap(homes.length > 1 ? 'Pick a home you\'ve built.' : 'This home is Sarah and Keegan\'s. Start a new lot in Build to move them in.', w - 18);
+    var top = 22 + (lines.length + 1) * lh + 5, h = top + homes.length * rh + 6, x = (W - w) / 2, y = Math.max(8, Math.round((H - h) / 2));
+    SS.frame(x, y, w, h); SS.header(x, y, w, 'WHERE DO THEY LIVE?', '');
+    SS.vt(who, x + 9, y + 21, P.ink, 12);
+    lines.forEach(function (l, j) { SS.vt(l, x + 9, y + 22 + (j + 1) * lh, P.soft, 12); });
     homes.forEach(function (hm, i) {
-      var ry = y + 36 + i * rh, on = i === m.cur;
+      var ry = y + top + i * rh, on = i === m.cur;
       if (on) { R(x + 4, ry, w - 8, rh - 2, P.rose); R(x + 4, ry, w - 8, 1, P.roseHi); }
       txt(String(hm.name).toUpperCase(), x + 12, ry + 5, on ? '#fff' : P.ink, 6);
       hit(G, x + 4, ry, w - 8, rh - 1, function () { SS.moveIn(G, m.who, hm.id); });
