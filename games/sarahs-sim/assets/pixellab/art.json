@@ -13959,9 +13959,167 @@
     "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
   },
   "pose-sit": {
-    "hands": { "sarah.map.back": [[2, 21, 3, 23], [11, 22, 13, 24]], "sarah.zoom.back": [[4, 40, 7, 45], [21, 45, 28, 50]], "keegan.map.back": [[2, 20, 3, 22], [14, 20, 15, 22]], "keegan.zoom.back": [[3, 42, 8, 47], [29, 42, 33, 47]], "sarah-skirt.map.back": [[4, 20, 5, 22], [12, 20, 13, 22]], "sarah-skirt.zoom.back": [[7, 41, 10, 46], [25, 41, 27, 46]] },
+    "hands": {
+      "sarah.map.back": [
+        [
+          2,
+          21,
+          3,
+          23
+        ],
+        [
+          11,
+          22,
+          13,
+          24
+        ]
+      ],
+      "sarah.zoom.back": [
+        [
+          4,
+          40,
+          7,
+          45
+        ],
+        [
+          21,
+          45,
+          28,
+          50
+        ]
+      ],
+      "keegan.map.back": [
+        [
+          2,
+          20,
+          3,
+          22
+        ],
+        [
+          14,
+          20,
+          15,
+          22
+        ]
+      ],
+      "keegan.zoom.back": [
+        [
+          3,
+          42,
+          8,
+          47
+        ],
+        [
+          29,
+          42,
+          33,
+          47
+        ]
+      ],
+      "sarah-skirt.map.back": [
+        [
+          4,
+          20,
+          5,
+          22
+        ],
+        [
+          12,
+          20,
+          13,
+          22
+        ]
+      ],
+      "sarah-skirt.zoom.back": [
+        [
+          7,
+          41,
+          10,
+          46
+        ],
+        [
+          25,
+          41,
+          27,
+          46
+        ]
+      ],
+      "sarah-shorts.map.back": [
+        [
+          2,
+          21,
+          3,
+          23
+        ],
+        [
+          11,
+          22,
+          13,
+          24
+        ]
+      ],
+      "sarah-shorts.zoom.back": [
+        [
+          4,
+          40,
+          7,
+          45
+        ],
+        [
+          21,
+          45,
+          28,
+          50
+        ]
+      ],
+      "keegan-shorts.map.back": [
+        [
+          2,
+          20,
+          3,
+          22
+        ],
+        [
+          14,
+          20,
+          15,
+          22
+        ]
+      ],
+      "keegan-shorts.zoom.back": [
+        [
+          3,
+          42,
+          8,
+          47
+        ],
+        [
+          29,
+          42,
+          33,
+          47
+        ]
+      ]
+    },
     "kind": "pose",
-    "zoom3": { "views": ["front"], "bodies": ["sarah", "keegan", "sarah-skirt"], "approved": "2026-12-18", "anchor": { "front": [30, 114] }, "note": "Sharp at 3x zoom (Keegan, Dec 18, 2026): the front sit at 3x the map size (60 x 117), drawn 1:1 at 3x zoom in place of the zoom picture shown 1.5x. Same parts and recolor rules as the other sizes. Anchor is 3x the map anchor. Faces and skin are the standing zoom figure's, pieced on and checked per studio-bible/art-style.md, Checks before art is shown." },
+    "zoom3": {
+      "views": [
+        "front"
+      ],
+      "bodies": [
+        "sarah",
+        "keegan",
+        "sarah-skirt"
+      ],
+      "approved": "2026-12-18",
+      "anchor": {
+        "front": [
+          30,
+          114
+        ]
+      },
+      "note": "Sharp at 3x zoom (Keegan, Dec 18, 2026): the front sit at 3x the map size (60 x 117), drawn 1:1 at 3x zoom in place of the zoom picture shown 1.5x. Same parts and recolor rules as the other sizes. Anchor is 3x the map anchor. Faces and skin are the standing zoom figure's, pieced on and checked per studio-bible/art-style.md, Checks before art is shown."
+    },
     "sizes": [
       "map",
       "photo",
@@ -13971,7 +14129,9 @@
     "bodies": [
       "sarah",
       "keegan",
-      "sarah-skirt"
+      "sarah-skirt",
+      "sarah-shorts",
+      "keegan-shorts"
     ],
     "views": [
       "front",
@@ -14084,6 +14244,57 @@
           12,
           13
         ]
+      },
+      "keegan-shorts.map.back": {
+        "head": [
+          6,
+          1,
+          12,
+          9
+        ],
+        "face": [
+          6,
+          5,
+          12,
+          9
+        ]
+      },
+      "keegan-shorts.map.front": {
+        "head": [
+          6,
+          1,
+          13,
+          10
+        ],
+        "face": [
+          6,
+          2,
+          13,
+          8
+        ]
+      },
+      "sarah-shorts.map.back": {
+        "head": [
+          1,
+          2,
+          12,
+          12
+        ],
+        "face": null
+      },
+      "sarah-shorts.map.front": {
+        "head": [
+          4,
+          1,
+          14,
+          13
+        ],
+        "face": [
+          6,
+          6,
+          12,
+          13
+        ]
       }
     },
     "photo": {
@@ -14108,7 +14319,10 @@
     ],
     "bodies": [
       "sarah",
-      "keegan", "sarah-skirt"
+      "keegan",
+      "sarah-skirt",
+      "sarah-shorts",
+      "keegan-shorts"
     ],
     "views": [
       "front"
@@ -14160,6 +14374,34 @@
         ]
       },
       "sarah.map.front": {
+        "head": [
+          5,
+          0,
+          16,
+          9
+        ],
+        "face": [
+          8,
+          5,
+          13,
+          9
+        ]
+      },
+      "keegan-shorts.map.front": {
+        "head": [
+          8,
+          1,
+          13,
+          10
+        ],
+        "face": [
+          9,
+          2,
+          12,
+          10
+        ]
+      },
+      "sarah-shorts.map.front": {
         "head": [
           5,
           0,
@@ -14252,7 +14494,26 @@
   },
   "pose-lounge": {
     "kind": "pose",
-    "zoom3": { "views": ["side"], "bodies": ["sarah", "keegan", "sarah-skirt"], "approved": "2026-12-22", "anchor": { "side": [27, 111] }, "note": "Sharp at 3x zoom (Keegan, Dec 22, 2026): the side sit at 3x the map size (54 x 114), drawn 1:1 at 3x zoom in place of the zoom picture shown 1.5x. Same parts and recolor rules as the other sizes. Anchor is 3x the map anchor." },
+    "zoom3": {
+      "views": [
+        "side"
+      ],
+      "bodies": [
+        "sarah",
+        "keegan",
+        "sarah-skirt",
+        "sarah-shorts",
+        "keegan-shorts"
+      ],
+      "approved": "2026-12-22",
+      "anchor": {
+        "side": [
+          27,
+          111
+        ]
+      },
+      "note": "Sharp at 3x zoom (Keegan, Dec 22, 2026): the side sit at 3x the map size (54 x 114), drawn 1:1 at 3x zoom in place of the zoom picture shown 1.5x. Same parts and recolor rules as the other sizes. Anchor is 3x the map anchor."
+    },
     "sizes": [
       "map",
       "zoom",
@@ -14260,7 +14521,10 @@
     ],
     "bodies": [
       "sarah",
-      "keegan", "sarah-skirt"
+      "keegan",
+      "sarah-skirt",
+      "sarah-shorts",
+      "keegan-shorts"
     ],
     "views": [
       "side"
@@ -14324,19 +14588,91 @@
           8,
           10
         ]
+      },
+      "keegan-shorts.map.side": {
+        "head": [
+          3,
+          1,
+          10,
+          10
+        ],
+        "face": [
+          4,
+          2,
+          9,
+          10
+        ]
+      },
+      "sarah-shorts.map.side": {
+        "head": [
+          0,
+          1,
+          9,
+          10
+        ],
+        "face": [
+          4,
+          5,
+          8,
+          10
+        ]
       }
     }
   },
   "pose-read": {
     "kind": "pose",
-    "page": { "sarah.map.side": [13, 16], "sarah-skirt.map.side": [13, 15], "keegan.map.side": [13, 14], "sarah.zoom.side": [24, 32], "sarah-skirt.zoom.side": [25, 31], "keegan.zoom.side": [24, 29] },
+    "page": {
+      "sarah.map.side": [
+        13,
+        16
+      ],
+      "sarah-skirt.map.side": [
+        13,
+        15
+      ],
+      "keegan.map.side": [
+        13,
+        14
+      ],
+      "sarah.zoom.side": [
+        24,
+        32
+      ],
+      "sarah-skirt.zoom.side": [
+        25,
+        31
+      ],
+      "keegan.zoom.side": [
+        24,
+        29
+      ],
+      "sarah-shorts.map.side": [
+        13,
+        16
+      ],
+      "keegan-shorts.map.side": [
+        13,
+        14
+      ],
+      "sarah-shorts.zoom.side": [
+        24,
+        32
+      ],
+      "keegan-shorts.zoom.side": [
+        24,
+        29
+      ]
+    },
     "sizes": [
       "map",
       "zoom"
     ],
     "bodies": [
       "sarah",
-      "keegan", "sarah-skirt"
+      "keegan",
+      "sarah-skirt",
+      "sarah-shorts",
+      "keegan-shorts"
     ],
     "views": [
       "side"
@@ -14400,6 +14736,34 @@
           8,
           10
         ]
+      },
+      "keegan-shorts.map.side": {
+        "head": [
+          3,
+          1,
+          10,
+          10
+        ],
+        "face": [
+          4,
+          2,
+          9,
+          10
+        ]
+      },
+      "sarah-shorts.map.side": {
+        "head": [
+          0,
+          1,
+          9,
+          10
+        ],
+        "face": [
+          4,
+          5,
+          8,
+          10
+        ]
       }
     }
   },
@@ -14411,7 +14775,10 @@
     ],
     "bodies": [
       "sarah",
-      "keegan", "sarah-skirt"
+      "keegan",
+      "sarah-skirt",
+      "sarah-shorts",
+      "keegan-shorts"
     ],
     "views": [
       "side"
@@ -14463,6 +14830,34 @@
         ]
       },
       "sarah.map.side": {
+        "head": [
+          0,
+          3,
+          8,
+          12
+        ],
+        "face": [
+          4,
+          6,
+          7,
+          12
+        ]
+      },
+      "keegan-shorts.map.side": {
+        "head": [
+          5,
+          1,
+          11,
+          10
+        ],
+        "face": [
+          5,
+          2,
+          11,
+          10
+        ]
+      },
+      "sarah-shorts.map.side": {
         "head": [
           0,
           3,
@@ -14897,14 +15292,98 @@
   },
   "pose-type": {
     "kind": "pose",
-    "hands": { "sarah.map.side": [[11, 19, 15, 20]], "sarah-skirt.map.side": [[9, 19, 12, 21]], "keegan.map.side": [[10, 18, 14, 20]], "sarah.zoom.side": [[23, 37, 30, 41]], "sarah-skirt.zoom.side": [[17, 40, 24, 43]], "keegan.zoom.side": [[25, 37, 31, 41]] },
+    "hands": {
+      "sarah.map.side": [
+        [
+          11,
+          19,
+          15,
+          20
+        ]
+      ],
+      "sarah-skirt.map.side": [
+        [
+          9,
+          19,
+          12,
+          21
+        ]
+      ],
+      "keegan.map.side": [
+        [
+          10,
+          18,
+          14,
+          20
+        ]
+      ],
+      "sarah.zoom.side": [
+        [
+          23,
+          37,
+          30,
+          41
+        ]
+      ],
+      "sarah-skirt.zoom.side": [
+        [
+          17,
+          40,
+          24,
+          43
+        ]
+      ],
+      "keegan.zoom.side": [
+        [
+          25,
+          37,
+          31,
+          41
+        ]
+      ],
+      "sarah-shorts.map.side": [
+        [
+          11,
+          19,
+          15,
+          20
+        ]
+      ],
+      "keegan-shorts.map.side": [
+        [
+          10,
+          18,
+          14,
+          20
+        ]
+      ],
+      "sarah-shorts.zoom.side": [
+        [
+          23,
+          37,
+          30,
+          41
+        ]
+      ],
+      "keegan-shorts.zoom.side": [
+        [
+          25,
+          37,
+          31,
+          41
+        ]
+      ]
+    },
     "sizes": [
       "map",
       "zoom"
     ],
     "bodies": [
       "sarah",
-      "keegan", "sarah-skirt"
+      "keegan",
+      "sarah-skirt",
+      "sarah-shorts",
+      "keegan-shorts"
     ],
     "views": [
       "side"
@@ -14968,12 +15447,121 @@
           10,
           10
         ]
+      },
+      "keegan-shorts.map.side": {
+        "head": [
+          3,
+          1,
+          10,
+          10
+        ],
+        "face": [
+          4,
+          2,
+          9,
+          10
+        ]
+      },
+      "sarah-shorts.map.side": {
+        "head": [
+          3,
+          1,
+          11,
+          10
+        ],
+        "face": [
+          6,
+          6,
+          10,
+          10
+        ]
       }
     }
   },
   "pose-game": {
     "kind": "pose",
-    "hands": { "sarah.map.side": [[7, 17, 15, 20]], "sarah-skirt.map.side": [[7, 18, 14, 22]], "keegan.map.side": [[4, 17, 17, 21]], "sarah.zoom.side": [[14, 34, 31, 41]], "sarah-skirt.zoom.side": [[14, 36, 29, 45]], "keegan.zoom.side": [[8, 34, 35, 43]] },
+    "hands": {
+      "sarah.map.side": [
+        [
+          7,
+          17,
+          15,
+          20
+        ]
+      ],
+      "sarah-skirt.map.side": [
+        [
+          7,
+          18,
+          14,
+          22
+        ]
+      ],
+      "keegan.map.side": [
+        [
+          4,
+          17,
+          17,
+          21
+        ]
+      ],
+      "sarah.zoom.side": [
+        [
+          14,
+          34,
+          31,
+          41
+        ]
+      ],
+      "sarah-skirt.zoom.side": [
+        [
+          14,
+          36,
+          29,
+          45
+        ]
+      ],
+      "keegan.zoom.side": [
+        [
+          8,
+          34,
+          35,
+          43
+        ]
+      ],
+      "sarah-shorts.map.side": [
+        [
+          7,
+          17,
+          15,
+          20
+        ]
+      ],
+      "keegan-shorts.map.side": [
+        [
+          4,
+          17,
+          17,
+          21
+        ]
+      ],
+      "sarah-shorts.zoom.side": [
+        [
+          14,
+          34,
+          31,
+          41
+        ]
+      ],
+      "keegan-shorts.zoom.side": [
+        [
+          8,
+          34,
+          35,
+          43
+        ]
+      ]
+    },
     "sizes": [
       "map",
       "photo",
@@ -14982,7 +15570,9 @@
     "bodies": [
       "sarah",
       "keegan",
-      "sarah-skirt"
+      "sarah-skirt",
+      "sarah-shorts",
+      "keegan-shorts"
     ],
     "views": [
       "side"
@@ -15038,6 +15628,34 @@
         ]
       },
       "sarah.map.side": {
+        "head": [
+          6,
+          3,
+          13,
+          12
+        ],
+        "face": [
+          7,
+          7,
+          12,
+          12
+        ]
+      },
+      "keegan-shorts.map.side": {
+        "head": [
+          3,
+          1,
+          11,
+          10
+        ],
+        "face": [
+          7,
+          4,
+          10,
+          10
+        ]
+      },
+      "sarah-shorts.map.side": {
         "head": [
           6,
           3,

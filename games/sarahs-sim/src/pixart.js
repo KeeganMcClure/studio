@@ -1234,6 +1234,9 @@
   SS.artPoseColors = wearColors;
   function wearsSkirt(D) { return !!((D.dress && !D.dressPants) || (D.bottom && D.bottom.kind === 'skirt')); }
   SS.artWearsSkirt = wearsSkirt;
+  // shorts, or nothing on the bottom (soft shorts, as when standing): bare legs from right above the knee
+  function wearsShorts(D) { return !D.dress && (!D.bottom || D.bottom.kind === 'shorts'); }
+  SS.artWearsShorts = wearsShorts;
   function pairWear(G) { var s = SS.mapWear && SS.mapWear(G, 'sarah'), k = SS.mapWear && SS.mapWear(G, 'keegan'); return s && s.k && k && k.k ? { sarah: s, keegan: k } : null; }
   // the hug and the kiss draw as one picture: on when both pictures are there and both are dressed from Style
   SS.artPairOn = function () { var G = SS.G; return !!(A.any() && G && G.save && A.has('pose-hug', 'map.side') && A.has('pose-kiss', 'map.side') && pairWear(G)); };
@@ -1256,6 +1259,9 @@
       // Sarah in a dress or a skirt kneels and sits in a knee-length skirt over bare legs (sarah-skirt, studio PR #478); the
       // Christmas pajamas are a dress with trousers, so they keep the trousers picture
       var body = who === 'sarah' && wearsSkirt(D) && A.has(id, 'sarah-skirt.map.' + P[1]) ? 'sarah-skirt' : who;
+      // either of them in shorts sits in the shorts picture, cut right above the knee (<who>-shorts; Designer mailbox, Dec 22).
+      // A pose without one keeps the trousers picture
+      if (body === who && wearsShorts(D) && A.has(id, who + '-shorts.map.' + P[1])) body = who + '-shorts';
       view = body + '.map.' + P[1];
       // the pose's picture still decoding (its first moment after a fresh start): the standing picture, never the old code figure
       if (!A.has(id, view)) return A.state(id, view) === 0 && (o.pose || 'stand') === 'stand' ? stand(!!(o.act && o.act.back)) : null;
