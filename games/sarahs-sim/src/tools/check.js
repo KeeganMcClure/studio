@@ -7529,6 +7529,36 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     await ctx.close();
   }
 
+  // ---------- hair in pose pictures (Designer mailbox, Dec 22, broken art 5): the color it has standing, never washed out ----------
+  if (!ART_CODE) {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?clock=11:00' });
+    const bad = await page.evaluate(async () => {
+      const G = SSG, A = StudioArt, out = []; G.confirm = null; G.menu = null; G.openMode('sandbox'); await A.loadAll();
+      const rgb = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)), lum = q => .299 * q[0] + .587 * q[1] + .114 * q[2];
+      // the hair pixels of a painted picture (cyan in its part map; a standing hair picture: hair and highlight), near-black left out
+      const hair = (cv, k, both) => { const w = cv.width, h = cv.height, d = cv.getContext('2d').getImageData(0, 0, w, h).data, pm = A.imgOf(k + '.parts'), pc = document.createElement('canvas'); pc.width = w; pc.height = h; const px = pc.getContext('2d'); px.drawImage(pm, 0, 0); const m = px.getImageData(0, 0, w, h).data, l = [];
+        for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 127 && m[i + 3] > 127 && (both ? m[i] + m[i + 1] + m[i + 2] > 0 : m[i] < 128 && m[i + 1] > 127 && m[i + 2] > 127)) { const q = [d[i], d[i + 1], d[i + 2]]; if (lum(q) >= 30) l.push(q); } return l; };
+      const mean = l => [0, 1, 2].map(i => l.reduce((n, q) => n + q[i], 0) / l.length), style0 = JSON.stringify(G.save.style), poses = Object.keys(A.list).filter(id => /^pose-/.test(id));
+      const paint0 = A.paint; let last = null; A.paint = function (id, view, colors, opts) { if (/^pose-/.test(id) && opts && opts.tone) last = { id, view, colors, opts }; return paint0.apply(this, arguments); };
+      try {
+        const looks = [['sarah', 0]].concat(SS.HAIR_SHADES.map((x, i) => ['keegan', i]));
+        // the game's own way of painting a pose (its colors and its hair tone), read off one it draws
+        looks.forEach(([who, sh]) => { SS.outfitOf(G, who).shade = sh; const D = SS.mapWear(G, who), hid = D.outfit.hair, sv = A.has(hid, 'style.front') ? 'style.front' : who + '.style.front'; last = null;
+          SS.person(document.createElement('canvas').getContext('2d'), who, 20, 50, { look: D, act: { kind: 'arms', name: 'stir', t: 0 }, t: 1500 }); if (!last || !last.opts || !last.opts.tone || !last.opts.tone.hair) { out.push(who + ': a pose is painted without the hair tone'); return; }
+          const cs = last.colors, hi = last.opts.tone.hair, top = rgb(hi).map((v, i) => Math.max(v, rgb(cs.hair)[i]) + 2), own = cs.hairHi ? { hair: SS.hairColors(G, who)[1], hi: cs.hairHi } : {}; if (own.hair === '#d9904f') own.hair = '#a3441f';   // ginger is the copper of her drawn hair in pictures (pixart.js, GINGER_ART)
+          const st = mean(hair(paint0(hid, sv, own, {}), hid + '.' + sv, true));
+          poses.forEach(id => ['map', 'zoom'].forEach(z => ['front', 'side', 'back'].forEach(v => { const k = who + '.' + z + '.' + v; if (!A.has(id, k)) return; const P = A.parts(id, k); if (!P || !P.hair || P.hair < 30) return;
+            const l = hair(paint0(id, k, cs, last.opts), id + '.' + k); if (l.length < 20) return; const m = mean(l), off = Math.max(...m.map((q, i) => Math.abs(q - st[i]))), pale = l.filter(q => q.some((t, i) => t > top[i])).length;
+            if (pale) out.push(who + ' ' + sh + ' ' + id + ' ' + z + '.' + v + ': ' + pale + ' hair px lighter than the highlight'); if (off > 70) out.push(who + ' ' + sh + ' ' + id + ' ' + z + '.' + v + ': hair ' + m.map(Math.round) + ', standing ' + st.map(Math.round)); }))); });
+        // on the phone: no pale bar on the chin
+        ['sarah', 'keegan'].forEach(who => { const hd = A.entry('pose-phone').heads[who + '.map.front'].head, an = A.anchor('pose-phone', who + '.map.front'), cv = document.createElement('canvas'); cv.width = cv.height = 100; const c = cv.getContext('2d'); SS.person(c, who, 50, 80, { look: SS.mapWear(G, who), arms: 'phone', t: 1500 }); const d = c.getImageData(50 - an[0] + hd[0], 80 - an[1] + hd[3] - 2, hd[2] - hd[0], 4).data; for (let i = 0; i < d.length; i += 4) if (d[i + 3] && d[i + 2] > d[i] + 8 && d[i + 2] > 120) { out.push(who + ': a pale bar on the chin over the phone'); break; } });
+      } finally { A.paint = paint0; G.save.style = JSON.parse(style0); }
+      return [...new Set(out)].slice(0, 30);
+    });
+    report('hair in pose pictures (Dec 22): Sarah and Keegan in all his hair colors, every pose at map and zoom size, close to their hair standing and never lighter than its highlight; no pale bar on the chin over the phone', bad.concat(errors));
+    await ctx.close();
+  }
+
   await browser.close(); server.close();
   console.log(failed ? `\n${failed} problem(s)` + (ART_CODE ? ' (art: code)' : '') : '\nall checks passed' + (ART_CODE ? ' (art: code)' : ''));
   process.exit(failed ? 1 : 0);
