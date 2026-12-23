@@ -2,6 +2,15 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 22, 2026: No more old code people (Designer mailbox, 2026-12-22-sarahs-sim-broken-art.md, Job 3)
+
+- **Built, facing away:** reading at the shelf, reaching into the fridge, stirring and opening a gift with their back to you is the normal standing picture from behind, for both of them (`pixart.js`, `BACK_STAND`).
+- **Built, facing you:** Sarah reads and snacks standing in her two new pictures, in trousers or a skirt. Keegan does it in his phone picture, with a small open book or an apple in three stages drawn over the phone, and no glow. Their heads nod 1 px now and then over the page, and on each bite.
+- **Also:** walking with the phone draws the walking picture. A pose picture that's still loading shows the standing picture for that moment, not the old figure.
+- **Check:** new check plays every Life action from both sides of the home, then puts every pose on both of them, facing both ways, at 1x, 2x and 3x: the old code person is never drawn. It fails on the build before this.
+- **Left:** someone scrolling in bed, or in a bed turned toward you, still has the old code head. That's Job 2 of the lighting file. Sarah's hair in these poses is still pale (Job 5).
+- **Lose nothing:** no save key changed.
+
 ## Dec 22, 2026: Cats lie on things, not above them (Designer mailbox, 2026-12-22-sarahs-sim-broken-art.md, Job 2)
 
 - **Built:** every piece a cat naps on, and every rug, has its cat spot in one table (`seats.js`, `CAT_SPOTS`), with the Designer's numbers. The near arm is drawn over the cat from the front, and the piece's back over it from behind where the table says so. The memory book's room photos use the same spots. Only the drawing moves.

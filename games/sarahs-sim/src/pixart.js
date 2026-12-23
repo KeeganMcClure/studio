@@ -1114,7 +1114,7 @@
     var pose = o.pose || 'stand'; if (pose !== 'stand' && pose !== 'walk1' && pose !== 'walk2') return null;
     // holding the phone is its own pose (pose-phone, SS.artMapPose); seen from behind there's no phone picture, so she stays
     // the standing back picture (the last poses, Dec 8)
-    if (o.arms && !(o.arms === 'phone' && o.back)) return null;
+    if (o.arms && !(o.arms === 'phone' && (o.back || pose !== 'stand'))) return null;   // walking with it: the walking picture (Dec 22)
     var G = SS.G; if (!G || !G.save) return null;
     var ow = o.look && o.look.outfit; if (!ow) return null;
     var view = (o.back ? 'back' : 'front') + (pose === 'stand' ? '' : '.' + pose);
@@ -1144,9 +1144,12 @@
   // in the dress color, a skirt the bottoms in the skirt color. The hug and the kiss are one picture of the pair, Sarah on the
   // left: each one's top and bottoms recolor (sarah-top, keegan-top, sarah-bottoms, keegan-bottoms); their skin, hair and
   // shoes stay as drawn. Side pictures face right and flip like the code poses. Anything without a picture stays code
-  // (poses.js): standing up to snack, reading or stirring with her back to you, lying in bed under the covers. The phone,
-  // the bath, cuddling up on the sofa and lying in together on a double bed have pictures since Dec 8 (the last poses).
-  function poseOf(o) {
+  // (poses.js): lying in bed under the covers. The phone, the bath, cuddling up on the sofa and lying in together on a double
+  // bed have pictures since Dec 8 (the last poses). Since Dec 22 (no more old code people): with their back to you, a book, a
+  // snack, the stove or a gift is the standing picture from behind (BACK_STAND); facing you, Sarah reads and snacks standing in
+  // her own pictures, and Keegan, who has none, in his phone picture with a book or an apple drawn over the phone (holds)
+  var BACK_STAND = /^(readBack|snackReach|stirBack|giftBack)$/;
+  function poseOf(o, who) {
     var a = o.act, pose = o.pose || 'stand';
     // standing with the phone (Video-call Mom): pose-phone, its glow code. Sitting with it (doomscrolling on the sofa): the sit
     // picture with the phone and its glow drawn in her hands (Keegan's pick, Dec 8)
@@ -1166,8 +1169,8 @@
       if (a.kind === 'hugFar' || a.kind === 'hugNear') return [a.blush ? 'pose-kiss' : 'pose-hug', 'side', 'pair'];
       if (a.kind !== 'arms') return null;
       var n = a.name || '';
-      if (/^read/.test(n)) return pose === 'sit' ? ['pose-read', 'side'] : null;
-      if (n === 'snackEat') return pose === 'sit' ? ['pose-snack', 'side'] : null;
+      if (/^read/.test(n)) return pose === 'sit' ? ['pose-read', 'side'] : who === 'keegan' ? ['pose-phone', 'front', 'book'] : ['pose-read-stand', 'front'];
+      if (n === 'snackEat') return pose === 'sit' ? ['pose-snack', 'side'] : who === 'keegan' ? ['pose-phone', 'front', 'apple'] : ['pose-snack-stand', 'front'];
       if (/^paint/.test(n)) return ['pose-paint', 'side'];
       if (n === 'stir') return ['pose-stir', 'front'];
       if (n === 'gift') return ['pose-gift', 'front'];
@@ -1210,7 +1213,10 @@
   SS.artMapPose = function (c, who, x, y, o) {
     if (!A.any() || (who !== 'sarah' && who !== 'keegan')) return null;
     var G = SS.G, D = o.look; if (!G || !G.save || !D || !D.k) return null;
-    var P = poseOf(o); if (!P) return null;
+    // the standing picture instead: with their back to you at the shelf, the fridge, the stove or a gift
+    var stand = function (back) { return SS.artMapPerson(c, who, x, y, { look: D, pose: 'stand', back: back, flip: o.flip, t: o.t, wink: o.wink }); };
+    if (o.act && o.act.kind === 'arms' && BACK_STAND.test(o.act.name || '') && (o.pose || 'stand') === 'stand') return stand(true);
+    var P = poseOf(o, who); if (!P) return null;
     var id = P[0], view, colors, flip = !!o.flip, ax = x, ay = y;
     if (P[2] === 'pair') {
       if (!SS.artPairOn()) return null;
@@ -1223,7 +1229,9 @@
       // Sarah in a dress or a skirt kneels and sits in a knee-length skirt over bare legs (sarah-skirt, studio PR #478); the
       // Christmas pajamas are a dress with trousers, so they keep the trousers picture
       var body = who === 'sarah' && wearsSkirt(D) && A.has(id, 'sarah-skirt.map.' + P[1]) ? 'sarah-skirt' : who;
-      view = body + '.map.' + P[1]; if (!A.has(id, view)) return null;
+      view = body + '.map.' + P[1];
+      // the pose's picture still decoding (its first moment after a fresh start): the standing picture, never the old code figure
+      if (!A.has(id, view)) return A.state(id, view) === 0 && (o.pose || 'stand') === 'stand' ? stand(!!(o.act && o.act.back)) : null;
       colors = wearColors(G, who, D);
       if (id === 'pose-sleep' && who === 'keegan') flip = !flip;   // his sleep picture lies head to the right; Sarah's, and the code's, head to the left
       if (o.pose === 'sit') ay = y + (o.seatH || 0);   // the seat point: the picture stands on the floor under it
@@ -1248,11 +1256,12 @@
     else if (hd && id !== 'pose-sleep') { if (POSE_CODE_FACE) poseFace(pc, who, G, o, hd, P[1], a0(o)); poseHat(pc, who, D, hd, P[1]); }
     var beard = hd && who === 'keegan' && P[2] !== 'pair' && id !== 'pose-sleep' && P[1] !== 'back' && (hd.face || hd.head);   // his beard (free animation fixes, Job 8)
     if (beard && !zpic) poseBeard(pc, pic, G, hd, 1, id + '.' + view);
-    if (id === 'pose-phone' && hd) phoneGlow(pc, hd);
+    if (id === 'pose-phone') { if (hd && !P[2]) phoneGlow(pc, hd); }
     else if (o.arms === 'phone' && hd && P[1] !== 'back') lapPhone(pc, hd, P[1] === 'side');
     if (P[2] === 'game' && hd) lapPad(pc, hd, colors.skin, (o.act && o.act.t) || 0);
     var X = Math.round(ax), Y = Math.round(ay);
     if (zpic) { var zc = document.createElement('canvas'); zc.width = zpic.width; zc.height = zpic.height; var zx = zc.getContext('2d'); zx.imageSmoothingEnabled = false; zx.drawImage(zpic, 0, 0); if (beard) poseBeard(zx, zpic, G, hd, zpic.width / pic.width, id + '.' + zv);   /* on zoom3 too: it marks most of his beard as hair, but its grey highlights, brows and hairline are fixed */ zx.drawImage(cv, 0, 0, zc.width, zc.height); cv = zc; }
+    if (P[2] === 'book' || P[2] === 'apple') holds(cv.getContext('2d'), P[2], zpic ? zpic.width / pic.width : 1, colors, (o.act && o.act.stage) || 0);
     if (P[2] !== 'pair') { cv = poseMove(cv, id, zpic ? zv : view, o, hd, zpic ? zpic.width / pic.width : 1); posePage(cv.getContext('2d'), id, zpic ? zv : view, o, zpic ? zpic.width / pic.width : 1); }   // a pose that moves a little (Job 4)
     seen(zpic ? 'pose' : 'map-pose'); SS.lastPoseDrawn = id + '.' + view; SS.lastPoseZoom = zpic ? id + '.' + zv : null;   // (the checks: which picture was drawn last, and its zoom picture)
     if (zpic) drawZoomPic(c, cv, cv.width / pic.width, an, X, Y, flip);
@@ -1279,8 +1288,35 @@
     // the phone: her thumb hand flicks up the screen about once a second, as the code's thumb did (sprites.js phoneLight)
     // typing from behind (the back-sit picture at the desk, Dec 15): the forearms tap 1 px down on alternate beats
     'pose-sit': function (o) { var a = o.act; return a && a.kind === 'type' && a.t !== undefined ? { box: 'hands', d: [0, a.t % 2] } : null; },
-    'pose-phone': function (o) { var t = o.t; return t === undefined ? null : { box: 'hands', d: [0, t % 1100 < 180 ? -1 : 0], clean: true }; }
+    // standing with a book or a snack (Dec 22): the head nods 1 px, now and then over the page, on each bite of the apple
+    'pose-read-stand': function (o) { return nod(o); }, 'pose-snack-stand': function (o) { return nod(o); },
+    'pose-phone': function (o) { if (o.act && o.act.kind === 'arms') return nod(o); var t = o.t; return t === undefined ? null : { box: 'hands', d: [0, t % 1100 < 180 ? -1 : 0], clean: true }; }
   };
+  function nod(o) { var a = o.act, t = a && a.t; return t === undefined ? null : (a.name === 'snackEat' ? t % 4 < 2 : t % 16 === 5 || t % 16 === 6 || t % 16 === 13) ? { box: 'head', d: [0, 1] } : null; }
+  // Keegan standing with a book or a snack (Dec 22): his phone picture, the phone covered by a small open book, its covers to
+  // you, or by an apple with its bites (stage 0 to 2), held in the same hands. In the picture's own pixels: s is 1 on the map
+  // picture, 2 on the zoom one
+  function holds(c, what, s, colors, st) {
+    var R = function (x, y, w, h, col) { c.fillStyle = col; c.fillRect(x, y, w, h); }, O = '#3b2430', sk = colors.skin || '#f2c3a6';
+    if (what === 'book') {
+      if (s < 2) { R(3, 12, 12, 6, O); R(4, 12, 10, 1, '#fff6ea'); R(4, 13, 5, 4, '#7fa7a0'); R(9, 13, 5, 4, '#5f8a83'); R(8, 13, 2, 4, '#466b65'); R(2, 15, 2, 2, sk); R(14, 15, 2, 2, sk); return; }
+      R(6, 24, 23, 12, O); R(16, 24, 3, 1, colors.top || '#f6f3ee');                                      // the covers' outline, dipped at the spine
+      R(7, 25, 9, 2, '#fff6ea'); R(19, 25, 9, 2, '#fff6ea'); R(15, 26, 5, 1, '#e8dccd');                 // the pages over the top edge
+      R(7, 27, 9, 8, '#7fa7a0'); R(19, 27, 9, 8, '#7fa7a0'); R(7, 33, 9, 2, '#5f8a83'); R(19, 33, 9, 2, '#5f8a83'); R(16, 27, 3, 8, '#466b65');
+      R(21, 29, 5, 2, '#e7bb4f');                                                                         // the title
+      [[5, 7], [26, 25]].forEach(function (q) { R(q[0] - 1, 30, 6, 6, O); R(q[0], 31, 4, 4, sk); R(q[1], 33, 2, 1, O); });   // a hand on each side
+      return;
+    }
+    if (s < 2) {
+      R(7, 13, 4, 4, colors.top || '#f6f3ee');
+      if (st === 2) { R(7, 12, 4, 5, O); R(8, 13, 2, 3, '#fff1d6'); return; }
+      R(6, 12, 6, 5, O); R(7, 13, 4, 3, '#c9504c'); R(7, 13, 1, 1, '#f39b8f'); R(8, 11, 1, 1, '#8a5c40'); if (st) R(9, 13, 2, 2, '#fff1d6'); return;
+    }
+    R(13, 27, 8, 8, colors.top || '#f6f3ee');
+    if (st === 2) { R(14, 24, 7, 3, O); R(15, 27, 5, 5, O); R(14, 32, 7, 4, O); R(15, 25, 5, 1, '#c9504c'); R(16, 26, 3, 7, '#fff1d6'); R(17, 29, 1, 2, '#8a5c40'); R(15, 33, 5, 2, '#c9504c'); R(17, 22, 1, 2, '#8a5c40'); return; }
+    R(13, 25, 9, 11, O); R(12, 27, 11, 7, O); R(14, 26, 7, 9, '#c9504c'); R(13, 28, 9, 5, '#c9504c'); R(14, 28, 2, 2, '#f39b8f'); R(20, 28, 2, 5, '#a83c3c'); R(17, 23, 1, 3, '#8a5c40'); R(18, 23, 3, 1, '#5f9a5c');
+    if (st) { R(19, 25, 5, 6, colors.top || '#f6f3ee'); R(18, 25, 1, 6, O); R(19, 26, 1, 1, O); R(19, 30, 4, 1, O); R(17, 26, 2, 4, '#fff1d6'); R(19, 28, 1, 2, '#fff1d6'); R(18, 30, 3, 1, '#fff1d6'); }
+  }
   // read: a page turned over in code at the book's top edge (art.json page: [x, y], the middle of the book's top), every 8
   // seconds, over two beats, as the code's read pose flicks it (poses.js)
   function posePage(c, id, view, o, s) {

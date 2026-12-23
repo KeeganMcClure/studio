@@ -7461,6 +7461,47 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     await ctx.close();
   }
 
+  // ---------- no more old code people (Designer mailbox, Dec 22, broken art 3) ----------
+  // every Life action played through from both sides of the home, both of them drawn at 1x, 2x and 3x as it goes; then every
+  // pose that turned up, and every one of Keegan's day, on both of them, facing both ways: the code person is never drawn
+  if (!ART_CODE) {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?clock=13:00' });
+    const bad = await page.evaluate(async () => {
+      const G = SSG, out = [], seen = {}; G.confirm = null; G.menu = null; G.openMode('life'); G.knock = null; await StudioArt.loadAll();
+      const s = G.people.sarah, K = G.people.keegan, cv = document.createElement('canvas'); cv.width = cv.height = 300; const c = cv.getContext('2d'), upd = SS.updateAgents, k0 = SS.view.k, person = SS.person; let tag = '';
+      SS.updateAgents = () => {};   // the page's own frames wait; the check steps the game itself
+      SS.person = function (cc, who, x, y, o) { if (o && (o.act || o.arms || (o.pose && o.pose !== 'stand'))) { const a = o.act, k = [a && a.kind, a && a.name, a && a.stage, o.pose, o.sit, o.arms].join('/'); if (!seen[k]) seen[k] = Object.assign({}, o, { act: a && Object.assign({}, a) }); } return person.apply(this, arguments); };
+      const look = a => [1, 2, 3].forEach(z => { SS.ZOOM = z; SS.ZSEEN = {}; try { a.draw(c, [150, 150]); } finally { SS.ZOOM = 1; } if (SS.ZSEEN['code-person@' + z]) out.push(tag + ': ' + a.who + ' is the old code person at ' + z + 'x (' + JSON.stringify(a.act) + ', ' + a.pose + ', ' + a.arms + ')'); });
+      const play = (tg, a, name) => [0, 2].forEach(k => { SS.view.k = k; tag = name + ' ' + a.name + (k ? ', the home turned round' : ''); SS.stopSarahIdle(G); SS.stopActions(G); s.act = K.act = null; s.arms = K.arms = null; G.kday = null;
+        SS.chooseAction(G, tg, a); let on = 0, n = 0; for (let i = 0; i < 4000 && G.act; i++) { upd(G, .05); G.kday = null; if (G.act && G.act.started) { on++; if (on % 9 === 1) { n++; look(s); look(K); } } else if (i % 40 === 0) { look(s); look(K); } }
+        if (!n) out.push(tag + ' never got going'); });
+      try {
+        const uses = {}; G.W.pieces.forEach(p => { const u = G.W.def(p).use; if (u && !uses[u]) uses[u] = p; });
+        Object.keys(SS.ACTIONS).forEach(k => SS.ACTIONS[k].forEach(a => { if (a.soon || a.instant || !a.dur) return;
+          if (k === 'cat') return play({ agent: G.cats.louie }, a, 'Louie'); if (k === 'keegan') return play({ agent: K }, a, 'Keegan');
+          if (k === 'meal') return [0, 2].forEach(() => { const m = SS.serveMeal(G, true); if (m) { SS.view.k = 0; tag = 'dinner'; SS.stopActions(G); SS.chooseAction(G, { piece: m }, a); for (let i = 0, n = 0; i < 4000 && G.act; i++) { upd(G, .05); G.kday = null; if (G.act && G.act.started && n++ % 9 === 0) { look(s); look(K); } } } });
+          if (k === 'gift') return; const p = uses[k]; if (!p) { out.push('no piece in the home for ' + k); return; } play({ piece: p }, a, p.id); }));
+        SS.stopActions(G); s.act = K.act = null; s.arms = K.arms = null; SS.view.k = k0;
+        // each pose on both of them, facing you and away, left and right; and Keegan's day, a gift, and walking with the phone
+        const A = (name, t, stage) => ({ act: { kind: 'arms', name, back: /Back$|Reach$/.test(name), t: t || 0, stage: stage || 0 } }), more = ['read', 'readBack', 'snackReach', 'stir', 'stirBack', 'gift', 'giftBack', 'paint', 'paintBack', 'bowl', 'bowlBack', 'litter', 'litterBack'].map(n => A(n)).concat([0, 1, 2].map(st => A('snackEat', 2, st)), [A('snackEat', 0)], ['stand', 'walk1', 'walk2'].map(pose => ({ pose, arms: 'phone' })), [{ act: { kind: 'type', t: 1 }, pose: 'sit', seatH: 12 }, { act: { kind: 'game', t: 1 }, pose: 'sit', seatH: 12 }]);
+        Object.keys(seen).filter(k => !/^hug/.test(k)).map(k => seen[k]).concat(more).forEach(q => ['sarah', 'keegan'].forEach(who => [false, true].forEach(back => [false, true].forEach(flip => [1, 2, 3].forEach(z => {
+          const o = Object.assign({}, q, { look: SS.mapWear(G, who), flip, t: 1500 }); if (o.act && o.act.name) o.back = o.act.back; else o.back = back && (o.pose || 'stand') !== 'sit' && o.pose !== 'lie';
+          SS.ZOOM = z; SS.ZSEEN = {}; let top; try { top = person(c, who, 150, 150, o); } finally { SS.ZOOM = 1; }
+          if (SS.ZSEEN['code-person@' + z]) out.push(who + ' is the old code person at ' + z + 'x: ' + JSON.stringify([o.act, o.pose, o.sit, o.arms, o.back]));
+        })))));
+        // the right pictures: her own standing with a book and a snack, his phone picture with neither the phone nor its glow in sight
+        const pic = (who, q) => { SS.lastPoseDrawn = null; cv.width = 300; person(c, who, 150, 150, Object.assign({ look: SS.mapWear(G, who), t: 1500 }, q)); return [SS.lastPoseDrawn, cv.toDataURL()]; };
+        if (!/^pose-read-stand\.sarah/.test(pic('sarah', A('read'))[0])) out.push('Sarah reads standing in ' + pic('sarah', A('read'))[0]);
+        if (!/^pose-snack-stand\.sarah/.test(pic('sarah', A('snackEat', 2))[0])) out.push('Sarah snacks standing in ' + pic('sarah', A('snackEat', 2))[0]);
+        const kp = [pic('keegan', { arms: 'phone' })].concat([A('read'), A('snackEat', 2), A('snackEat', 2, 1), A('snackEat', 2, 2)].map(q => pic('keegan', q))); if (new Set(kp.map(x => x[1])).size !== 5) out.push('Keegan\'s phone, book and three bites of the apple don\'t all look different');
+        ['sarah', 'keegan'].forEach(who => { if (pic(who, A('read', 0))[1] === pic(who, A('read', 5))[1]) out.push(who + ' never moves while reading'); if (pic(who, A('snackEat', 0))[1] === pic(who, A('snackEat', 2))[1]) out.push(who + ' never takes a bite'); });
+      } finally { SS.updateAgents = upd; SS.person = person; SS.view.k = k0; SS.ZOOM = 1; }
+      return [...new Set(out)].slice(0, 30);
+    });
+    report('no more old code people (Dec 22): every Life action, both of them, facing both ways, at 1x, 2x and 3x; a book and a snack standing, the back at the shelf, the fridge, the stove and a gift', bad.concat(errors));
+    await ctx.close();
+  }
+
   await browser.close(); server.close();
   console.log(failed ? `\n${failed} problem(s)` + (ART_CODE ? ' (art: code)' : '') : '\nall checks passed' + (ART_CODE ? ' (art: code)' : ''));
   process.exit(failed ? 1 : 0);
