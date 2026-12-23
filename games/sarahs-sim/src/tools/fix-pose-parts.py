@@ -15,7 +15,7 @@
 #      each one has their own waist.
 #   2. A bottoms mark in a head box (art.json heads) is wrong.
 #   3. A small bottoms patch away from the legs, or drawn in a color the legs don't use, is wrong. Not the few real ones in
-#      KEEP (Keegan's far knee when he crouches, cut off from his jeans by his forearm).
+#      KEEP (Keegan's far knee when he crouches, cut off from his jeans by his forearm; shorts above a bare knee).
 #   4. A top or sleeves mark in a head box is wrong (beard specks), unless it is joined to the rest of its top and drawn in
 #      that top's colors (a collar under the chin).
 #   5. A hole in the legs (a light pixel drawn in jeans blue but marked skin, hair or outline, with 5 of its 8 neighbors
@@ -35,8 +35,15 @@ ART = json.load(open(os.path.join(HERE, '..', '..', 'assets', 'pixellab', 'art.j
 RED, GREEN, BLUE, YELLOW, MAGENTA, CYAN, BLACK = (255, 0, 0), (0, 255, 0), (0, 0, 255), (255, 255, 0), (255, 0, 255), (0, 255, 255), (0, 0, 0)
 PAIRS = ('pose-hug', 'pose-kiss', 'pose-cuddle', 'pose-bed-pair')
 # real bottoms the rules can't tell from a speck: Keegan's far knee in the crouching side poses, cut off from the rest of his
-# jeans by his forearm (boxes x0, y0, x1, y1, edges included). The same list is in pose-parts.js
-KEEP = {'pose-litter.keegan.map.side': [(13, 19, 17, 23)], 'pose-litter.keegan.zoom.side': [(27, 39, 34, 46)], 'pose-bowl.keegan.map.side': [(12, 18, 16, 22)]}
+# jeans by his forearm, and the small patch of shorts above a bare knee (Dec 22; boxes x0, y0, x1, y1, edges included). The same list is in pose-parts.js
+KEEP = {'pose-litter.keegan.map.side': [(13, 19, 17, 23)], 'pose-litter.keegan.zoom.side': [(27, 39, 34, 46)], 'pose-bowl.keegan.map.side': [(12, 18, 16, 22)],
+        'pose-sit-low.keegan-shorts.map.front': [(3, 22, 18, 26)],
+        'pose-sit-low.keegan-shorts.zoom.front': [(7, 43, 36, 52)],
+        'pose-sit-low.sarah-shorts.map.front': [(4, 23, 17, 26)],
+        'pose-sit-low.sarah-shorts.zoom.front': [(8, 44, 36, 53)],
+        'pose-sit.sarah-shorts.zoom.front': [(8, 49, 28, 54)],
+        'pose-type.keegan-shorts.map.side': [(2, 21, 15, 26)],
+        'pose-type.keegan-shorts.zoom.side': [(3, 44, 30, 53)]}
 
 def key(p): return tuple(255 if v > 127 else 0 for v in p[:3]) if p[3] > 127 else None
 def lum(c): return .299 * c[0] + .587 * c[1] + .114 * c[2]

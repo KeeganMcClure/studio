@@ -2,6 +2,15 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 23, 2026: Shorts show when people sit (Designer mailbox, 2026-12-22-sarahs-sim-shorts-sitting.md)
+
+- **Built:** Sarah or Keegan in shorts, or with nothing on the bottom, sits in the Designer's new shorts pictures: sitting, reading, eating, gaming, on the laptop, from behind and on a cushion. The shorts end right above the knee, with bare legs below (`pixart.js`, `wearsShorts`). Keegan gaming on his feet uses his gaming one too.
+- **Art:** 34 pictures and their part maps are in `people/`, listed as two new bodies, `sarah-shorts` and `keegan-shorts`. No PixelLab gens used.
+- **Check:** new check for both of them in all four shorts and with nothing on the bottom, in all seven poses at 1x, 2x and 3x. It fails without the change. The checks on moving hands, hats and 3x sharpness now cover the two new bodies.
+- **Compared with the build before:** jeans, a skirt, a dress and the tartan pajamas are the same pixel for pixel in every one of these poses.
+- **Left:** kneeling, standing up and the other poses keep the long pants, as the file says. When Sarah eats, games or uses the laptop, her shoes still take her hair color and the laptop screen her shorts' color; the file leaves that for after Christmas. Not tried on a phone.
+- **Lose nothing:** no save key changed.
+
 ## Dec 23, 2026: Creator, eyebrows and hair highlights (Designer mailbox, 2026-12-22-sarahs-sim-creator-fixes.md, Job 6; spec 003, part B)
 
 - **Eyebrows:** the Eyes tab has two buttons, EYES and BROWS. BROWS has 8 shapes (straight, soft arch, high arch, rounded, thick, thin, angled, short) and a color row: HAIR (the default) and the 16 hair shades. Straight is the shape everyone had.

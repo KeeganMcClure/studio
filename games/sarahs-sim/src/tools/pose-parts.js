@@ -7,8 +7,15 @@ const RED = 'r', GREEN = 'g', BLUE = 'b', YELLOW = 'y', MAGENTA = 'm', CYAN = 'c
 const KEYS = { '100': RED, '010': GREEN, '001': BLUE, '110': YELLOW, '101': MAGENTA, '011': CYAN, '000': BLACK };
 const PAIRS = ['pose-hug', 'pose-kiss', 'pose-cuddle', 'pose-bed-pair'];
 // real bottoms the rules can't tell from a speck: Keegan's far knee in the crouching side poses, cut off from the rest of his
-// jeans by his forearm (boxes [x0, y0, x1, y1], edges included). The same list is in fix-pose-parts.py
-const KEEP = { 'pose-litter.keegan.map.side': [[13, 19, 17, 23]], 'pose-litter.keegan.zoom.side': [[27, 39, 34, 46]], 'pose-bowl.keegan.map.side': [[12, 18, 16, 22]] };
+// jeans by his forearm, and the small patch of shorts above a bare knee (Dec 22; boxes [x0, y0, x1, y1], edges included). The same list is in fix-pose-parts.py
+const KEEP = { 'pose-litter.keegan.map.side': [[13, 19, 17, 23]], 'pose-litter.keegan.zoom.side': [[27, 39, 34, 46]], 'pose-bowl.keegan.map.side': [[12, 18, 16, 22]],
+  'pose-sit-low.keegan-shorts.map.front': [[3, 22, 18, 26]],
+  'pose-sit-low.keegan-shorts.zoom.front': [[7, 43, 36, 52]],
+  'pose-sit-low.sarah-shorts.map.front': [[4, 23, 17, 26]],
+  'pose-sit-low.sarah-shorts.zoom.front': [[8, 44, 36, 53]],
+  'pose-sit.sarah-shorts.zoom.front': [[8, 49, 28, 54]],
+  'pose-type.keegan-shorts.map.side': [[2, 21, 15, 26]],
+  'pose-type.keegan-shorts.zoom.side': [[3, 44, 30, 53]] };
 const lum = c => .299 * c[0] + .587 * c[1] + .114 * c[2];
 const d2 = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
 

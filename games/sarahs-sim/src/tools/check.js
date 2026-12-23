@@ -6409,7 +6409,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
   // typing (both hands drop 1 px every other beat), gaming standing (the hands and controller dip now and then), painting (the
   // brush hand dabs 1 px toward the easel), the phone (her thumb hand flicks up about once a second), each only inside its
   // hand box in art.json; reading: a page turns over at the book's top edge (art.json page) every 8 seconds. Sarah in jeans,
-  // Sarah in a dress, Keegan, at 1x, 2x and 3x
+  // Sarah in a dress, Keegan, and both in shorts, at 1x, 2x and 3x
   {
     const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
     const bad = await page.evaluate(async () => {
@@ -6429,10 +6429,12 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         ['on the phone', 'pose-phone', 'front', { arms: 'phone', t: 500 }, { arms: 'phone', t: 1100 }],
         ['reading', 'pose-read', 'side', Object.assign({ act: { kind: 'arms', name: 'read', t: 0 }, t: 4000 }, sit), Object.assign({ act: { kind: 'arms', name: 'read', t: 0 }, t: 8000 }, sit)]];
       try {
-        for (const body of ['sarah', 'sarah-skirt', 'keegan']) {
-          const who = body === 'keegan' ? 'keegan' : 'sarah', o0 = SS.outfitOf(G, 'sarah');
+        for (const body of ['sarah', 'sarah-skirt', 'keegan', 'sarah-shorts', 'keegan-shorts']) {
+          const who = /^keegan/.test(body) ? 'keegan' : 'sarah', o0 = SS.outfitOf(G, 'sarah'), sh = /-shorts$/.test(body);
+          if (sh) { const o1 = SS.outfitOf(G, who); delete o1.dress; o1.bottom = { id: 'chino-shorts', sw: 0 }; if (!o1.top) o1.top = { id: 'plain-tee', sw: 0 }; }
           if (body === 'sarah-skirt' && !o0.dress) SS.wear(G, 'sarah', 'pink-slip-dress'); else if (body === 'sarah' && o0.dress) SS.wear(G, 'sarah', o0.dress.id);
           for (const [name, id, v, a, b] of moves) {
+            if (sh && !A.has(id, body + '.map.' + v)) continue;   // painting and the phone have no shorts picture
             const e = A.entry(id), mv = name === 'reading' ? e.page : e.hands, an = A.anchor(id, body + '.map.' + v), ay = Y + (a.pose === 'sit' ? 10 : 0);
             for (const z of [1, 2, 3]) {
               const f0 = draw(who, a, z), f1 = draw(who, b, z), k = z === 1 ? 1 : 2, sc = z / k, key = body + (z === 1 ? '.map.' : '.zoom.') + v;
@@ -6449,7 +6451,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       } finally { StudioRig.blink = blink; G.look = look; }
       return out;
     });
-    report('poses that move a little, the rest: typing, gaming, painting and the phone in their hands, the read page turn, Sarah, Sarah in a dress and Keegan at 1x, 2x and 3x (Keegan, Dec 13, fix 4)', bad.concat(errors)); await ctx.close();
+    report('poses that move a little, the rest: typing, gaming, painting and the phone in their hands, the read page turn, Sarah, Sarah in a dress, Keegan and both in shorts at 1x, 2x and 3x (Keegan, Dec 13, fix 4)', bad.concat(errors)); await ctx.close();
   }
 
   // ---------- 6bw. on the sofa together, and a cat past the stairs (Keegan, Dec 13, couch-stairs-shelf 1, 2 and 4) ----------
@@ -6518,7 +6520,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       const part = (id, v, name) => { const a = px(A.paint(id, v, { [name]: '#000000' }, {})), b = px(A.paint(id, v, { [name]: '#ffffff' }, {})), w = A.size(id, v)[0], set = []; for (let i = 0; i < a.length; i += 4) if (a[i + 3] > 128 && (a[i] !== b[i] || a[i + 1] !== b[i + 1])) set.push([(i / 4) % w, Math.floor(i / 4 / w)]); return set; };
       Object.keys(POSE).forEach(key => {
         const [id, view] = key.split(' '), e = A.entry(id);
-        ['sarah', 'sarah-skirt', 'keegan'].forEach(body => {
+        ['sarah', 'sarah-skirt', 'sarah-shorts', 'keegan', 'keegan-shorts'].forEach(body => {
           const v = body + '.map.' + view; if (!A.has(id, v)) return;
           const hd = e.heads && (e.heads[v] || e.heads[v.replace(/^sarah-skirt\./, 'sarah.')]); if (!hd || !hd.face) { out.push(key + ' ' + body + ': no head points'); return; }
           // the head points match the picture: the face's top row is the first skin row over the face's columns, the head's
@@ -6527,10 +6529,10 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
           const ft = Math.min(...skin.filter(q => q[0] >= f[0] && q[0] <= f[2] && q[1] <= f[3]).map(q => q[1])), ht = Math.min(...skin.concat(hair).filter(q => q[0] >= h[0] && q[0] <= h[2]).map(q => q[1]));
           if (!(Math.abs(ft - f[1]) <= 1)) out.push(key + ' ' + body + ': the face\'s top row is ' + f[1] + ' in the head points, ' + ft + ' in the picture');
           if (!(Math.abs(ht - h[1]) <= 1)) out.push(key + ' ' + body + ': the head\'s top row is ' + h[1] + ' in the head points, ' + ht + ' in the picture');
-          if (body === 'keegan') return;
+          if (/^keegan/.test(body)) return;
           // her Santa hat: the pixels it adds, over the face's middle columns, never below the face's top row
           const o = SS.outfitOf(G, 'sarah'), keep = JSON.parse(JSON.stringify(o));
-          delete o.dress; o.top = { id: 'plain-tee', sw: 0 }; o.bottom = { id: body === 'sarah-skirt' ? 'pleated-skirt' : 'straight-jeans', sw: 0 };
+          delete o.dress; o.top = { id: 'plain-tee', sw: 0 }; o.bottom = { id: body === 'sarah-skirt' ? 'pleated-skirt' : body === 'sarah-shorts' ? 'jean-shorts' : 'straight-jeans', sw: 0 };
           const draw = () => { const cv = document.createElement('canvas'); cv.width = 60; cv.height = 70; SS.artMapPose(cv.getContext('2d'), 'sarah', 30, 55, Object.assign({ look: SS.mapWear(G, 'sarah'), t: 0 }, POSE[key])); return px(cv); };
           delete o.hat; const a = draw(); o.hat = { id: 'santa-hat', sw: 0 }; const b = draw();
           Object.keys(o).forEach(x => delete o[x]); Object.assign(o, keep);
@@ -6542,7 +6544,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       });
       return out;
     });
-    report('Sarah\'s hat sits on top of her head in every pose, in jeans and in a skirt; the pose pictures\' head points match them (Keegan, Dec 13)' + (ART_CODE ? ' (no pose pictures with ?art=code)' : ''), bad.concat(errors)); await ctx.close();
+    report('Sarah\'s hat sits on top of her head in every pose, in jeans, a skirt and shorts; the pose pictures\' head points match them (Keegan, Dec 13)' + (ART_CODE ? ' (no pose pictures with ?art=code)' : ''), bad.concat(errors)); await ctx.close();
   }
   // ---------- 6by. a visitor's glasses on the eyes of every face picture (Keegan, Dec 13, couch-stairs-shelf 6) ----------
   // The placeholder friend's code glasses sat 3 px right of her drawn eyes, across her hair: they were placed by Sarah's
@@ -7982,6 +7984,50 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     }, !ART_CODE);
     bad.push(...errors);
     report('eyebrows and highlights (creator fixes 6): 8 brow shapes, 17 brow colors, 17 highlights, in the mirror, Style and on the map, with Undo, saved', bad); await ctx.close();
+  }
+
+  // ---------- shorts when people sit (Designer mailbox, Dec 22): cut right above the knee; pants, skirts and dresses as before ----------
+  // both of them, in every sitting pose the game draws, at 1x, 2x and 3x: all four shorts and nothing on the bottom draw the
+  // shorts picture, jeans the person's own, a skirt or a dress hers. In the shorts pictures the shorts' color stops well above
+  // where the jeans' does, the shin under it is skin, and nothing above the waist differs from the person's own picture
+  if (!ART_CODE) {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?clock=11:00' });
+    const bad = await page.evaluate(async () => {
+      const G = SSG, A = StudioArt, out = [], z0 = SS.ZOOM; G.confirm = null; G.menu = null; G.openMode('sandbox'); const style0 = JSON.stringify(G.save.style); await A.loadAll();
+      const sit = { pose: 'sit', seatH: 10 }, POSES = [['sitting', 'pose-lounge', 'side', {}], ['reading', 'pose-read', 'side', { act: { kind: 'arms', name: 'read', t: 0 } }], ['eating', 'pose-snack', 'side', { act: { kind: 'eat', t: 0 } }], ['gaming', 'pose-game', 'side', { act: { kind: 'game', t: 0 } }],
+        ['on the laptop', 'pose-type', 'side', { act: { kind: 'type', t: 0 } }], ['from behind', 'pose-sit', 'back', { sit: 'back' }], ['on a cushion', 'pose-sit-low', 'front', { sit: 'low', seatH: 3 }]];
+      const SHORTS = SS.CLOTHES.filter(d => d.kind === 'shorts' && !d.young).map(d => d.id); if (SHORTS.length < 4) out.push('only ' + SHORTS.length + ' shorts tried');
+      // the rows (as a share of the picture's height) a part's color reaches, and its pixels
+      const data = cv => cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+      const part = (id, v, name) => { const a = A.paint(id, v, { [name]: '#000000' }, {}), p = data(a), q = data(A.paint(id, v, { [name]: '#ffffff' }, {})), w = a.width, set = []; for (let i = 0; i < p.length; i += 4) if (p[i + 3] > 128 && (p[i] !== q[i] || p[i + 1] !== q[i + 1] || p[i + 2] !== q[i + 2])) set.push([(i / 4) % w, Math.floor(i / 4 / w)]); return set; };
+      const low = l => l.reduce((m, q) => Math.max(m, q[1]), -1);
+      try {
+        for (const who of ['sarah', 'keegan']) {
+          const o = SS.outfitOf(G, who), wears = SHORTS.map(id => [id, 'bottom', '-shorts']).concat([[null, 'bottom', '-shorts'], ['straight-jeans', 'bottom', '']], who === 'sarah' ? [['pleated-skirt', 'bottom', '-skirt'], ['wrap-dress', 'dress', '-skirt'], ['christmas-pajamas', 'dress', '']] : []);
+          for (const [id, slot, body] of wears) {
+            delete o.dress; delete o.bottom; delete o.coat; o.top = { id: 'plain-tee', sw: 0 }; if (slot === 'dress') delete o.top; if (id) o[slot] = { id, sw: 0 };
+            for (const [name, pid, view, extra] of POSES) for (const z of [1, 2, 3]) {
+              const cv = document.createElement('canvas'); cv.width = cv.height = 100 * z; const c = cv.getContext('2d'); c.scale(z, z); SS.ZOOM = z; SS.lastPoseDrawn = null; SS.lastPoseZoom = null; SS.artMapPose(c, who, 50, 60, Object.assign({ look: SS.mapWear(G, who), t: 0 }, sit, extra));
+              const want = pid + '.' + who + body + '.map.' + view, zoom = SS.lastPoseZoom || '', at = who + ' ' + name + ' in ' + (id || 'nothing on the bottom') + ' at ' + z + 'x';
+              if (SS.lastPoseDrawn !== want) out.push(at + ' draws ' + SS.lastPoseDrawn + ', not ' + want);
+              else if (z > 1 && zoom.indexOf(pid + '.' + who + body + '.zoom')) out.push(at + ' draws the zoom picture ' + zoom);
+            }
+          }
+          SS.ZOOM = z0;
+          for (const [name, pid, view] of POSES) for (const size of ['map', 'zoom'].concat(pid === 'pose-lounge' ? ['zoom3'] : [])) {
+            const s = who + '-shorts.' + size + '.' + view, f = who + '.' + size + '.' + view, at = pid + '.' + s; if (!A.has(pid, s)) { out.push(at + ' is not in the art'); continue; }
+            const hem = low(part(pid, s, 'bottoms')), cuff = low(part(pid, f, 'bottoms')), h = A.size(pid, s)[1], shin = part(pid, s, 'skin').filter(q => q[1] > hem).length, was = part(pid, f, 'skin').filter(q => q[1] > hem).length;
+            if (hem < 0) out.push(at + ': no shorts in it'); else if (view !== 'front' && cuff - hem < h * .1) out.push(at + ': the shorts reach row ' + hem + ' of ' + h + ', the jeans ' + cuff);
+            if (shin <= was) out.push(at + ': no bare leg under the shorts (' + shin + ' skin pixels, ' + was + ' in jeans)');
+            const a = data(A.paint(pid, s, {}, {})), b = data(A.paint(pid, f, {}, {})), w = A.size(pid, s)[0], hd = (A.entry(pid).heads || {})[who + '.map.' + view], k = { map: 1, zoom: 2, zoom3: 3 }[size], neck = (hd.head[3] + 1) * k; let face = 0;
+            for (let i = 0; i < neck * w * 4; i++) if (a[i] !== b[i]) face++; if (face) out.push(at + ': the head is not the same as in jeans');
+          }
+        }
+      } finally { SS.ZOOM = z0; G.save.style = JSON.parse(style0); }
+      return out.slice(0, 30);
+    });
+    report('shorts when people sit (Dec 22): Sarah and Keegan in all four shorts and with nothing on the bottom, in all seven sitting poses at 1x, 2x and 3x, bare from above the knee, the same head; jeans, a skirt, a dress and the tartan pajamas in their own pictures', bad.concat(errors));
+    await ctx.close();
   }
 
   await browser.close(); server.close();
