@@ -578,12 +578,12 @@
     ],
     "anchor": {
       "front": [
-        8,
-        19
+        12,
+        45
       ],
       "back": [
-        8,
-        18
+        12,
+        44
       ]
     },
     "parts": {
@@ -591,19 +591,19 @@
       "#00ff00": "post",
       "#000000": "fixed"
     },
-    "approved": "2026-12-06",
+    "approved": "2026-12-22",
     "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles.",
     "props": [
       {
         "id": "prop-mouse-toy",
         "at": {
           "front": [
-            12,
-            24
+            16,
+            50
           ],
           "back": [
-            2,
-            23
+            6,
+            49
           ]
         }
       }
@@ -746,14 +746,14 @@
     "anchor": {
       "one": [
         4,
-        3
+        4
       ]
     },
     "parts": {
       "#ff0000": "wood",
       "#000000": "fixed"
     },
-    "approved": "2026-12-06",
+    "approved": "2026-12-22",
     "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles.",
     "props": [
       {
@@ -761,7 +761,7 @@
         "at": {
           "one": [
             4,
-            5
+            6
           ]
         }
       },
@@ -770,7 +770,7 @@
         "at": {
           "one": [
             10,
-            4
+            5
           ]
         }
       }
@@ -4513,12 +4513,12 @@
     ],
     "anchor": {
       "front": [
-        6,
-        12
+        7,
+        19
       ],
       "back": [
         8,
-        8
+        18
       ]
     },
     "parts": {
@@ -4526,7 +4526,7 @@
       "#00ff00": "seat",
       "#000000": "fixed"
     },
-    "approved": "2026-12-06",
+    "approved": "2026-12-22",
     "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles."
   },
   "dining-chair": {
@@ -5048,22 +5048,22 @@
     "anchor": {
       "one": [
         7,
-        6
+        1
       ]
     },
     "parts": {
       "#ff0000": "basket",
       "#000000": "fixed"
     },
-    "approved": "2026-12-06",
+    "approved": "2026-12-22",
     "note": "Anchor puts the picture's bottom center on the code drawing's bottom center; fine-tune if it sits off its wall or tile.",
     "props": [
       {
         "id": "prop-laundry-pile",
         "at": {
           "one": [
-            6,
-            3
+            8,
+            6
           ]
         }
       }
@@ -24266,14 +24266,14 @@
     ],
     "anchor": {
       "one": [
-        3,
-        6
+        6,
+        9
       ]
     },
     "parts": {
       "#000000": "fixed"
     },
-    "approved": "2026-12-07",
+    "approved": "2026-12-22",
     "note": "Prop picture (spec 012): drawn over its piece at the piece's prop points when Props is on. Anchor = bottom center. Used by: laundry-basket."
   },
   "prop-mouse-toy": {
@@ -28672,5 +28672,127 @@
     "approved": "2026-12-11",
     "soon": true,
     "note": "Biscuit, the neighbors card's SNEAK PEEK on the Coming soon board (spec 016 part C). Faces right. Becomes his January base: not wired to the code dog yet."
+  },
+  "pose-read-stand": {
+    "kind": "pose",
+    "sizes": [
+      "map",
+      "zoom"
+    ],
+    "bodies": [
+      "sarah",
+      "sarah-skirt"
+    ],
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#ff0000": "top",
+      "#00ff00": "sleeves",
+      "#0000ff": "bottoms",
+      "#ffff00": "shoes",
+      "#ff00ff": "skin",
+      "#00ffff": "hair",
+      "#000000": "fixed"
+    },
+    "note": "Pose: standing, reading an open teal book held in both hands. The book is fixed. Whole figure recolored from the outfit. Same canvas and anchor as pose-phone. Sarah only.",
+    "approved": "2026-12-22",
+    "anchor": {
+      "front": [
+        9,
+        41
+      ]
+    },
+    "heads": {
+      "sarah-skirt.map.front": {
+        "head": [
+          2,
+          3,
+          12,
+          12
+        ],
+        "face": [
+          5,
+          7,
+          10,
+          12
+        ]
+      },
+      "sarah.map.front": {
+        "head": [
+          4,
+          3,
+          14,
+          12
+        ],
+        "face": [
+          6,
+          8,
+          12,
+          12
+        ]
+      }
+    }
+  },
+  "pose-snack-stand": {
+    "kind": "pose",
+    "sizes": [
+      "map",
+      "zoom"
+    ],
+    "bodies": [
+      "sarah",
+      "sarah-skirt"
+    ],
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#ff0000": "top",
+      "#00ff00": "sleeves",
+      "#0000ff": "bottoms",
+      "#ffff00": "shoes",
+      "#ff00ff": "skin",
+      "#00ffff": "hair",
+      "#000000": "fixed"
+    },
+    "note": "Pose: standing, an apple with a bite out of it held up to her mouth. The apple is fixed. Whole figure recolored from the outfit. Same canvas and anchor as pose-phone. Sarah only.",
+    "approved": "2026-12-22",
+    "anchor": {
+      "front": [
+        9,
+        41
+      ]
+    },
+    "heads": {
+      "sarah-skirt.map.front": {
+        "head": [
+          2,
+          3,
+          12,
+          12
+        ],
+        "face": [
+          5,
+          7,
+          10,
+          12
+        ]
+      },
+      "sarah.map.front": {
+        "head": [
+          4,
+          3,
+          14,
+          12
+        ],
+        "face": [
+          6,
+          8,
+          12,
+          12
+        ]
+      }
+    }
   }
 }

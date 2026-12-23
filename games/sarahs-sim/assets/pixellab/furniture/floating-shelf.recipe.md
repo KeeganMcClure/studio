@@ -8,3 +8,8 @@
 - Clean-up: alpha cut at 50% (no half see-through pixels), trimmed to the drawn pixels.
 - Part map: k-means on color (chroma) per picture, clusters matched to the parts of the approved big pick. Outlines and ink (lightness under 38) are `#000000` fixed. Parts in this map: wood.
 - Recolor in the game: each part pixel = swatch color x (pixel lightness / the part's mean lightness), per spec 012.
+
+## Redrawn Dec 22, 2026
+
+Keegan signed off this set (up to 75 gens; 9 used in all). Made with the Creator page, Edit image, Pixen (1 gen a try). Originals: project files gift-life-sim/pixellab-originals-2026-12-22/.
+- one 15x12, from the old picture: "a clean, cozy pixel art wooden wall shelf: one thick warm brown plank slanting gently down to the right, held by two small wooden brackets underneath, empty". The left bracket copied from the right one by hand.
