@@ -7824,8 +7824,8 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
           for (const h of hairs) {
             const art = SS.madeArt(look, o(h)), f = art && SS.artRowFigure(art, v, look); tried++; if (!f || f.waiting) { out.push(name + ', ' + h + ': not a picture (' + (art ? SS.artRowMissing(art, v) : SS.madeArtWhy) + ')'); continue; }
             const d = px(f); let hid = 0; spots.forEach(i => { if (d[i * 4] !== d0[i * 4] || d[i * 4 + 1] !== d0[i * 4 + 1] || d[i * 4 + 2] !== d0[i * 4 + 2]) hid++; }); if (hid) out.push(name + ', ' + h + ': ' + hid + ' of ' + spots.length + ' eye pixels are under the hair');
-            // the headband's strip beside the cheek: no wall between the hair and the face
-            if (h === 'headband' && !v) { const b = SS.artHeadBox(art.head, 'style.front'), mid = (b[0] + b[2]) >> 1; for (let y = b[1] + 4; y <= b[3]; y++) { let x = mid; while (x > 0 && d[(y * W + x) * 4 + 3] > 128) x--; let e = x; while (e > 0 && d[(y * W + e) * 4 + 3] <= 128) e--; if (x > 0 && e > 0) { out.push(name + ': the wall shows beside the cheek with the headband, row ' + y); break; } } }
+            // the strip beside the cheek with the headband and the long styles: no wall between the hair and the face
+            if (SS.CHEEK_GAP[h] !== undefined && !v) { const b = SS.artHeadBox(art.head, 'style.front'), mid = (b[0] + b[2]) >> 1; for (let y = b[1] + 4; y <= b[3]; y++) { let x = mid; while (x > 0 && d[(y * W + x) * 4 + 3] > 128) x--; let e = x; while (e > 0 && d[(y * W + e) * 4 + 3] <= 128) e--; if (x > 0 && e > 0) { out.push(name + ': the wall shows beside the cheek, row ' + y); break; } } }
           }
         }
         await new Promise(r => setTimeout(r));
@@ -7833,7 +7833,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       if (Object.keys(faces).length < 15) out.push('only ' + Object.keys(faces).length + ' ready-made faces tried'); if (tried < 1500) out.push('only ' + tried + ' people tried');
       return out.length > 20 ? out.slice(0, 20).concat(out.length + ' in all') : out;
     });
-    report('hair never hides an eye (bible, Creator): every hairstyle, head shape, gender and view, with custom and ready-made faces; no gap beside the headband', bad.concat(errors));
+    report('hair never hides an eye (bible, Creator): every hairstyle, head shape, gender and view, with custom and ready-made faces; no gap beside the cheek with the headband and the long styles', bad.concat(errors));
     await ctx.close();
   }
 
@@ -7942,6 +7942,46 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     });
     report('elders look older in pictures (creator fixes 5): smile lines, a line under each eye, lighter brows; the switch works; ready-made faces stay as drawn', bad.concat(errors));
     await ctx.close();
+  }
+
+  // ---------- creator fixes 6. eyebrows and hair highlights (spec 003, part B; Designer mailbox Dec 22, creator-fixes Job 6) ----------
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const bad = await page.evaluate(async pics => {
+      const G = SSG, out = [], wait = ms => new Promise(r => setTimeout(r, ms)); G.confirm = null; G.openMode('sandbox'); G.knock = null; G.menu = null; SS.openCreator(G); const m = G.menu, P = () => G.menu.p;
+      Object.assign(P().look, { gender: 'woman', face: 'round', age: 'adult', skin: 3, eyes: 'almond' }); P().outfit.hair = 'bob'; P().outfit.shade = 4;
+      const fig = f => SS.figure(G, 'draft', f, 0).toDataURL(), tap = async (x, y) => { await wait(50); const h = G.hits.slice().reverse().find(q => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h); if (h) h.fn({ x, y }); return !!h; }, cy = () => G.H - SS.CREATOR_TRAY + 20;
+      // the brows: 8 cards behind BROWS on the Eyes tab, each its own drawing from the front and side, one Undo step each
+      P().outfit.hair = 'buzz';   // no fringe: a brow may stay under one
+      m.tab = 'eyes'; m.page = 0; await wait(80); await tap(48, cy() + 3); const seen = [{}, {}];
+      for (let i = 0; i < 8; i++) { const u = m.undo.length; await tap(4 + (i % 4) * 58.5 + 20, cy() + 10 + Math.floor(i / 4) * 28 + 12); if (!P().look.browShape) { out.push('brow card ' + i + ' picks no shape'); break; } if (m.undo.length !== u + 1) out.push('a brow shape is ' + (m.undo.length - u) + ' Undo steps'); [0, 1].forEach(f => { seen[f][fig(f)] = P().look.browShape; }); }
+      [0, 1].forEach(f => { if (Object.keys(seen[f]).length !== 8) out.push('only ' + Object.keys(seen[f]).length + ' brow drawings at turn ' + f + ', not 8'); });
+      // straight is the brow everyone had: picking it changes nothing
+      delete P().look.browShape; const was = fig(0); SS.creatorSet(G, 'browShape', 'straight'); if (fig(0) !== was) out.push('straight is not the brow they had');
+      // the colors: HAIR and the 16 shades, on the brow itself
+      SS.creatorSet(G, 'browShape', 'thick'); const cols = {}, hair0 = fig(0); let n = 0;
+      for (let i = 0; i < 16; i++) { await tap(40 + i * 12 + 4, cy() + 74); if (P().look.brow !== SS.HAIR_SHADES[i][2]) { out.push('brow color ' + (i + 1) + ' is ' + P().look.brow); break; } cols[fig(0)] = 1; n++; }
+      if (n === 16 && Object.keys(cols).length < 16) out.push('only ' + Object.keys(cols).length + ' brow colors show'); await tap(20, cy() + 74); if (P().look.brow) out.push('HAIR does not clear the brow color'); if (fig(0) !== hair0) out.push('HAIR is not the hair\'s color again');
+      if (P().look.browShape) { P().outfit.shade = 14; if (fig(0) === hair0) out.push('brows in the hair\'s color do not follow the hair'); P().outfit.shade = 4; }
+      // highlights: NONE and the 16 shades, from every turn, on every hairstyle that has a highlight part; Undo steps back
+      P().outfit.hair = 'bob'; m.tab = 'hair'; m.page = 0; await tap(60, cy() + 3); const plain = [0, 1, 2].map(fig), hs = {};
+      for (let i = 0; i < 16; i++) { await tap(40 + i * 12 + 4, cy() + 74); if (P().look.hi !== i) { out.push('highlight ' + (i + 1) + ' is ' + P().look.hi); break; } hs[fig(0)] = 1; [0, 1, 2].forEach(f => { if (i === 7 && fig(f) === plain[f]) out.push('highlights do not show at turn ' + f); }); }
+      if (P().look.hi === 15) { if (Object.keys(hs).length < 16) out.push('only ' + Object.keys(hs).length + ' highlights show'); SS.creatorUndo(G); if (P().look.hi !== 14) out.push('Undo does not step back a highlight'); }
+      if (G.menu.p.outfit.shade !== 4) out.push('a highlight changes the hair color'); await tap(20, cy() + 74); if (fig(0) !== plain[0]) out.push('NONE does not take the highlights off');
+      if (pics) { const none = SS.MADE_HAIR.filter(h => { if (h === 'bald') return false; P().outfit.hair = h; P().look.hi = null; const a = [0, 1, 2].map(fig); P().look.hi = 7; return [0, 1, 2].every(f => fig(f) === a[f]); }); if (none.join() !== 'buzz') out.push('no highlight shows on: ' + none.join()); P().outfit.hair = 'bob'; P().look.hi = null; }
+      // a ready-made face gives way to a brow choice, as to any other
+      if (pics) { const id = SS.drawnFaces(P().look)[0]; P().look.drawnFace = id; SS.creatorSet(G, 'browShape', 'high'); if (P().look.drawnFace) out.push('a brow shape does not show over a ready-made face'); }
+      // the buttons all fit, with Bigger text too
+      for (const big of [false, true]) { SS.setBigText(big); for (const [t, p] of [['eyes', 'brows'], ['hair', 'hilite']]) { m.tab = t; (m.part = m.part || {})[t] = p; await wait(60); G.hits.forEach(q => { if (q.x < -2 || q.x + q.w > 242 || q.y + q.h > G.H + 2) out.push(t + ': a button runs off the screen'); }); } } SS.setBigText(false);
+      // saved: Done, Style, the map and a reload of the save keep them
+      Object.assign(P().look, { browShape: 'thick', brow: SS.HAIR_SHADES[10][2], hi: 7 }); P().outfit.hair = 'waves'; const mir = [0, 1, 2].map(fig), id = SS.creatorDone(G, 'Wren'); await wait(150); [0, 1, 2].forEach(f => { if (SS.figure(G, id, f, 0).toDataURL() !== mir[f]) out.push('Style is not the mirror at turn ' + f); });
+      const rec = SS.madePeople(G).find(q => q.id === id); if (rec.look.brow !== SS.HAIR_SHADES[10][2] || rec.look.browShape !== 'thick' || rec.look.hi !== 7) out.push('not saved: ' + JSON.stringify(rec.look));
+      const map = look => { SS.VISITORS.zz = { name: 'Z', look, outfit: SS.outfitOf(G, id), made: true }; const c = document.createElement('canvas'); c.width = c.height = 180; const k = c.getContext('2d'); SS.ZOOM = 3; k.scale(3, 3); SS.drawVisitorMap(k, 'zz', 30, 54, {}); SS.ZOOM = 1; delete SS.VISITORS.zz; return c.toDataURL(); };
+      const all = map(rec.look); if (all === map(Object.assign({}, rec.look, { hi: null }))) out.push('highlights do not show on the map'); if (all === map(Object.assign({}, rec.look, { brow: null }))) out.push('the brow color does not show on the map');
+      G.menu = null; G.changed(true); return [...new Set(out)];
+    }, !ART_CODE);
+    bad.push(...errors);
+    report('eyebrows and highlights (creator fixes 6): 8 brow shapes, 17 brow colors, 17 highlights, in the mirror, Style and on the map, with Undo, saved', bad); await ctx.close();
   }
 
   await browser.close(); server.close();

@@ -3,8 +3,8 @@
 //   nose, lips, hair, body, skin and more. Each tab has a row of shapes and a row of colors; Random rolls a whole new person
 //   from hand-made sets that go together (or only the open tab, when she holds it), Undo steps back through the last 20
 //   changes, and Done asks for a name and opens Style for the new person (bible, Creator).
-//   The starting lists (spec 003 build order step 2): 8 faces, 10 eyes with 12 eye colors, 8 noses, 8 lips with 10 lip colors,
-//   24 hairstyles with 16 natural shades, 4 builds and 16 skin tones. The Age tab (part C and D): kid, teen, adult or elder, the
+//   The starting lists (spec 003 build order step 2): 8 faces, 10 eyes with 12 eye colors, 8 eyebrows in any hair shade, 8 noses, 8 lips with 10 lip colors,
+//   24 hairstyles with 16 natural shades and highlights, 4 builds and 16 skin tones. The Age tab (part C and D): kid, teen, adult or elder, the
 //   gender and pronouns, ten 7-step sliders and four switches. The More tab (part D): makeup, freckles, facial hair, glasses,
 //   piercings, tattoos on six spots and birthmarks moved by a drag. Part E: after Style, where they live; edit them again from People.
 //   Keegan and Sarah are never opened here: they're restyled in Style (spec 003, part E, Claude default).
@@ -17,9 +17,16 @@
     nose: { key: 'nose', shapes: ['button', 'long', 'wide', 'pointed', 'snub', 'roman', 'flat', 'small'], names: ['BUTTON', 'LONG', 'WIDE', 'POINTED', 'SNUB', 'ROMAN', 'FLAT', 'SMALL'] },
     lips: { key: 'lips', shapes: ['smile', 'full', 'small', 'soft', 'heart', 'wide', 'pout', 'thin'], names: ['SMILE', 'FULL', 'SMALL', 'SOFT', 'HEART', 'WIDE', 'POUT', 'THIN'], color: 'lip', colors: function () { return SS.LIP_COLORS; } },
     hair: { key: 'hair', shapes: SS.MADE_HAIR || Object.keys(SS.HAIRSTYLES), color: 'shade', colors: function () { return SS.HAIR_SHADES.map(function (c) { return c[1]; }); } },
+    // the Eyes tab's second page, and the Hair tab's second color row (spec 003 part B; creator fixes, Job 6)
+    brows: { key: 'browShape', shapes: ['straight', 'soft', 'high', 'rounded', 'thick', 'thin', 'angled', 'short'], names: ['STRAIGHT', 'SOFT ARCH', 'HIGH ARCH', 'ROUNDED', 'THICK', 'THIN', 'ANGLED', 'SHORT'], color: 'brow', none: 'HAIR', colors: function () { return SS.HAIR_SHADES.map(function (c) { return c[2]; }); } },
+    hilite: { key: 'hair', shapes: [], color: 'hi', none: 'NONE', colors: function () { return SS.HAIR_SHADES.map(function (c) { return c[1]; }); } },
     body: { key: 'build', shapes: ['slim', 'broad', 'curvy', 'sturdy'], names: ['SLIM', 'BROAD', 'CURVY', 'STURDY'] },
     skin: { key: null, shapes: [], color: 'skin', colors: function () { return SS.SKINS.map(function (c) { return c[1]; }); } }
   };
+  // a tab's list: the Eyes tab shows the eyes or the brows, the Hair tab colors the hair or its highlights
+  var PARTS = { eyes: [[null, 'EYES'], ['brows', 'BROWS']], hair: [[null, 'COLOR'], ['hilite', 'HIGHLIGHTS']] };
+  function part(m) { return PARTS[m.tab] && m.part && m.part[m.tab] || null; }
+  function listOf(m) { return part(m) === 'brows' ? LISTS.brows : LISTS[m.tab]; }
   // the hairstyles offered depend on the person being made: kid hair for kids, two more for grown-ups (style.js, madeHairFor)
   if (SS.madeHairFor) Object.defineProperty(LISTS.hair, 'shapes', { get: function () { var m = SS.G && SS.G.menu; return SS.madeHairFor(m && m.kind === 'creator' && m.p ? m.p.look : null); } });
   // Random picks from sets that go together: a skin tone with hair shades, eye colors and lip colors that suit it
@@ -41,13 +48,13 @@
     var all = !only;
     if (all) { delete L.drawnFace; L.tune = hiddenTune(L); }
     if (all || only === 'face') L.face = pick(LISTS.face.shapes);
-    if (all || only === 'eyes') { L.eyes = pick(LISTS.eyes.shapes); L.eye = pick(set.eye); }
+    if (all || only === 'eyes') { L.eyes = pick(LISTS.eyes.shapes); L.eye = pick(set.eye); L.browShape = pick(LISTS.brows.shapes); delete L.brow; }   // brows in the hair's color
     if (all || only === 'nose') L.nose = pick(LISTS.nose.shapes);
     if (all || only === 'lips') { L.lips = pick(LISTS.lips.shapes); L.lip = pick(set.lip); }
     if (all || only === 'body') L.build = pick(LISTS.body.shapes);
     if (all || only === 'skin') L.skin = pick(set.skin);
     if (all) L.blush = true;
-    if (all || only === 'hair') { out.outfit.hair = pick(LISTS.hair.shapes); out.outfit.shade = Math.random() < .08 ? pick(GREY) : pick(set.shade); }
+    if (all || only === 'hair') { delete L.hi; out.outfit.hair = pick(LISTS.hair.shapes); out.outfit.shade = Math.random() < .08 ? pick(GREY) : pick(set.shade); }
     return out;
   }
   SS.openCreator = function (G, editId) {
@@ -67,7 +74,7 @@
     var L = G.menu.p.look; if (!L.drawnFace || !SS.drawnFaceFits(L, L.drawnFace)) return;
     L.drawnFace = null; G.toast('CUSTOM FACE', 1100, '', { now: true });
   }
-  var FACE_KEYS = ['eyes', 'eye', 'nose', 'lips', 'lip', 'freckles', 'sw.dimples', 'sw.lines', 'sw.gap', 'eyeGap', 'eyeSize', 'eyeY', 'browY', 'noseSize', 'lipFull', 'jaw', 'cheek'];
+  var FACE_KEYS = ['eyes', 'eye', 'brow', 'browShape', 'nose', 'lips', 'lip', 'freckles', 'sw.dimples', 'sw.lines', 'sw.gap', 'eyeGap', 'eyeSize', 'eyeY', 'browY', 'noseSize', 'lipFull', 'jaw', 'cheek'];
   SS.creatorSet = function (G, key, val) {
     var m = G.menu; remember(m);
     if (key === 'hair' || key === 'shade') m.p.outfit[key] = val; else m.p.look[key] = val;
@@ -117,10 +124,11 @@
   var ZOOM = { face: 1, eyes: 1, nose: 1, lips: 1 };
   // a card's picture: the person with that one choice, cropped to the part
   // the smaller windows (eyes, nose, lips) are measured on the code face, which sits on a picture head at its own size
-  var WIN = { face: [9, 4, 34, 36], eyes: [12, 18, 26, 12], nose: [19, 22, 13, 11], lips: [15, 29, 20, 9], hair: [3, 0, 46, 58] };
+  var WIN = { face: [9, 4, 34, 36], eyes: [12, 18, 26, 12], browShape: [12, 15, 26, 12], nose: [19, 22, 13, 11], lips: [15, 29, 20, 9], hair: [3, 0, 46, 58] };
   function crop(G, m, key, val, x, y, w, h) {
     var L = JSON.parse(JSON.stringify(m.p.look)), o = JSON.parse(JSON.stringify(m.p.outfit));
     if (key === 'hair') o.hair = val; else L[key] = val;
+    if (FACE_KEYS.indexOf(key) >= 0) L.drawnFace = null;   // what the tap gives: the custom face
     // in pictures where this choice has them (Keegan's pick Dec 10, Style sweep F 4), the same part of the person cropped
     var H = SS.HAIR_SHADES[o.shade || 0], LF = SS.lookFigure(L, o, H, 0), img = LF.img;
     if (LF.waiting) return;   // the head still decoding: an empty card this frame
@@ -178,12 +186,14 @@
       txt(tb.toUpperCase(), tx + tw / 2, y + 7, on ? '#fff' : P.ink, 4, 'center');
       hit(G, tx, y + 2, tw, 16, function () { m.tab = tb; m.page = 0; m.cur = 0; });
     });
-    var L = LISTS[m.tab], cy = y + 20;
+    var L = listOf(m), cy = y + 20;
     if (m.tab === 'age') drawAge(G, W, cy);
     else if (m.tab === 'more') drawMore(G, W, cy);
     else {
       var cur = L.key ? (L.key === 'hair' ? m.p.outfit.hair : m.p.look[L.key]) : null;
-      txt(m.tab === 'skin' ? 'SKIN' : m.tab.toUpperCase(), 6, cy + 1, P.ink, 6);
+      if (PARTS[m.tab]) chipRow(G, 5, cy - 2, PARTS[m.tab], function (k) { return part(m) === k; }, function (k) { (m.part = m.part || {})[m.tab] = k; m.page = 0; m.cur = 0; });
+      else txt(m.tab === 'skin' ? 'SKIN' : m.tab.toUpperCase(), 6, cy + 1, P.ink, 6);
+      if (m.tab === 'eyes' && !m.p.look.browShape && L === LISTS.brows) cur = 'straight';
       var count = L.shapes.length ? L.shapes.length + ' SHAPES' : SS.SKINS.length + ' TONES'; txt(count, W - 6, cy + 1, P.soft, 5, 'right');
       var pages = Math.max(1, Math.ceil(L.shapes.length / 8)); if (m.page >= pages) m.page = pages - 1;
       // the page arrows just left of the count, never over it (bug round J: "1/4 ›" ran into "26 SHAPES")
@@ -211,7 +221,16 @@
         chipRow(G, 40, cy + 68, [[null, 'CUSTOM FACE']].concat(dfs.map(function (id) { return [id, id.replace(/^face-/, '').replace(/-/g, ' ').toUpperCase()]; })),
           function (k) { return (SS.drawnFaceFits(m.p.look, m.p.look.drawnFace) ? m.p.look.drawnFace : null) === k; }, function (k) { SS.creatorSet(G, 'drawnFace', k); });
       }
-      if (L.colors) {
+      if (part(m) === 'hilite') L = LISTS.hilite;
+      if (L.none) {   // brows and highlights: HAIR or NONE first, then the 16 hair shades. The brow's own color is what the drawing reads
+        var lk = m.p.look, now2 = L.color === 'brow' ? L.colors().indexOf(lk.brow) : lk.hi === undefined || lk.hi === null ? -1 : lk.hi, cs = L.colors();
+        chipRow(G, 5, cy + 68, [[null, L.none]], function () { return now2 < 0; }, function () { SS.creatorSet(G, L.color, null); }, 30);
+        cs.forEach(function (col, i) {
+          var sx = 40 + i * 12, sy = cy + 68; R(sx, sy, 10, 12, '#3b2430'); R(sx + 1, sy + 1, 8, 10, col);
+          if (i === now2) { c.strokeStyle = P.rose; c.lineWidth = 2; c.strokeRect(sx - 1, sy - 1, 12, 14); c.lineWidth = 1; }
+          hit(G, sx - 1, sy - 2, 12, 16, function () { SS.creatorSet(G, L.color, L.color === 'brow' ? col : i); });
+        });
+      } else if (L.colors) {
         var cols = L.colors(), big = m.tab === 'skin', rowY = big ? cy + 12 : cy + 68, per = big ? 8 : cols.length, sw = Math.min(big ? 27 : 24, Math.floor((W - (big ? 12 : 46)) / per));
         var val = L.color === 'shade' ? (m.p.outfit.shade || 0) : (m.p.look[L.color] || 0);
         if (!big) txt('COLOR', 6, rowY + 3, P.soft, 5);
@@ -361,7 +380,7 @@
   };
   // buttons: up and down change the tab, left and right move along the shapes, A picks, Select spins, B goes back
   SS.creatorPress = function (G, k) {
-    var m = G.menu, L = LISTS[m.tab];
+    var m = G.menu, L = listOf(m);
     if (k === 'b' || k === 'start') { G.confirm = { title: 'LEAVE THE CREATOR?', text: m.edit ? 'Your changes aren\'t saved yet. Tap Done to keep them.' : 'This person isn\'t saved yet. Tap Done to keep them.', options: ['KEEP GOING', 'LEAVE'], cur: 0, pick: function (i) { if (i === 1) G.menu = k === 'b' && G.menu && G.menu.back || null; } }; return; }   // B: back to People
     if (k === 'select') { m.face = (m.face + 1) % 4; return; }
     if (k === 'up' || k === 'down') { var i = TABS.indexOf(m.tab); m.tab = TABS[(i + (k === 'down' ? 1 : TABS.length - 1)) % TABS.length]; m.cur = 0; m.page = 0; m.focus = true; return; }

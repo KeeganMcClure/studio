@@ -1719,9 +1719,11 @@
   SS.artEyeMask = function (art, view, look) { var bid = 'body-' + art.body, sz = A.size(bid, 'style.' + view), h = art.hair || {}, t = h.tint || '#5e4030'; return eyeMask(art, view, codeLook(look, art, view), art.clothes || {}, [h.hi || lighter(t, .25), t], sz[0], sz[1], A.anchor(bid, 'style.' + view)); };   // for the checks
   // the curls and band sit wide of the near cheek, and the wall showed between them: that strip, row by row down the head, is
   // the hair's darkest shade, as if more curls hang behind (creator fixes, Job 2)
-  function closeCheekGap(c, art, an, tint) {
+  // the long styles leave a thinner one, most of all on men; how many rows past the chin each is filled
+  var CHEEK_GAP = SS.CHEEK_GAP = { headband: 9, waves: 1, straight: 1, locs: 1, halfup: 1 };
+  function closeCheekGap(c, art, an, tint, more) {
     var b = headBoxId(art.head, 'style.front'); if (!b) return;
-    var ha = A.anchor(art.head, 'style.front'), x0 = an[0] - ha[0], y0 = an[1] - ha[1], mid = x0 + ((b[0] + b[2]) >> 1), W = c.canvas.width, y = y0 + b[1], n = b[3] - b[1] + 9;   // down past the chin, to the shoulders
+    var ha = A.anchor(art.head, 'style.front'), x0 = an[0] - ha[0], y0 = an[1] - ha[1], mid = x0 + ((b[0] + b[2]) >> 1), W = c.canvas.width, y = y0 + b[1], n = b[3] - b[1] + more;
     var im = c.getImageData(0, y, W, n), d = im.data, t = hex2rgb(tint).map(function (v) { return Math.round(v * .5); });
     for (var r = 0; r < n; r++) {
       var x = mid; while (x > 0 && d[(r * W + x) * 4 + 3] > 128) x--;   // left from the face to the first gap
@@ -1771,10 +1773,10 @@
       if (ly.slot === 'hair') drawHairUnder(c, ly.id, ly.v, an[0] + off[0], an[1] + off[1], { colors: cols, patterns: pp.patterns, patternKey: pp.patternKey }, brim);
       else if (ly.slot === 'top') { hood = { id: ly.id, v: ly.v, x: an[0], y: an[1], opts: { colors: cols, patterns: pp.patterns, patternKey: pp.patternKey } }; drawTopTrimmed(c, ly.id, ly.v, an[0], an[1], hood.opts, coatTrim(o, null, ly.v, an[0], an[1])); }
       else A.draw(c, ly.id, ly.v, an[0] + off[0], an[1] + off[1], { colors: cols, patterns: pp.patterns, patternKey: pp.patternKey });
-      if (ly.slot === 'hair' && view === 'front' && /headband$/.test(ly.id)) closeCheekGap(c, art, an, tint);
+      if (ly.slot === 'hair' && view === 'front' && CHEEK_GAP[h.id] !== undefined) closeCheekGap(c, art, an, tint, CHEEK_GAP[h.id]);
       if (em) keepEyes(c, was, em);
       if (ly.slot === 'coat') drawHoodOver(c, hood);
-      if (ly.slot === 'head' && h.cap) hairCap(c, art, view, an, tint);
+      if (ly.slot === 'head' && h.cap) hairCap(c, art, view, an, tint, h.hi);
       // no drawn face (and none in the head picture): the code face from their look, under the hair, placed by how far this
       // head sits from Sarah's (women) or Keegan's (men), whose face points are measured
       if (ly.slot === 'head' && !art.face && view !== 'back' && look && SS.codeFace && !((A.entry(art.head) || {}).face === 'drawn')) {
@@ -1954,8 +1956,10 @@
       CL.extras = Object.assign({}, CL.extras); delete CL.extras.facial;   // a picture beard, or facialHair above
     }
     if (CL.tune) { CL.tune = Object.assign({}, CL.tune); SS.HIDDEN_SLIDERS.forEach(function (k) { delete CL.tune[k]; }); }
-    // an elder looks it: their brows are the hair's, a little lighter, and the code adds the lines (style.js, L.elder; creator fixes, Job 5)
-    if (art && art.made && raw.age === 'elder') { CL.elder = true; CL.brow = lighter(raw.brow || art.brow, .3); }
+    // a made person's brows: the color she picked, else the hair's dark shade (they were black from the front, whatever the hair;
+    // creator fixes, Job 6). An elder looks it: theirs are a little lighter, and the code adds the lines (style.js, L.elder; creator fixes, Job 5)
+    if (art && art.made) CL.brow = raw.brow || art.brow;
+    if (art && art.made && raw.age === 'elder') { CL.elder = true; CL.brow = lighter(CL.brow, .3); }
     var eh = art && !art.face && eyeHold(CL, art, view); if (eh) CL.eyeHold = eh;
     return CL;
   }
@@ -2003,19 +2007,20 @@
     var H = SS.HAIR_SHADES[(o && o.shade) || 0] || SS.HAIR_SHADES[0], hid = o && o.hair;
     var art = { body: yk || BUILD[g][L.build || 'slim'], skin: SS.SKINS[L.skin || 0][1], head: head, face: SS.drawnFaceFits(L, L.drawnFace) ? L.drawnFace : null,
       hair: young ? (SS.KID_HAIR && SS.KID_HAIR[hid] && age === 'kid' ? { id: hid, tint: H[1], hi: H[0] } : { cap: true, tint: H[1] }) : hid && hid !== 'bald' ? { id: hid, tint: H[1], hi: H[0] } : {}, clothes: {}, made: true, brow: H[2] };
+    var HL = L.hi !== undefined && L.hi !== null && SS.HAIR_SHADES[L.hi]; if (HL && (art.hair.id || art.hair.cap)) art.hair.hi = HL[1];   // highlights, in the hair pictures' own hi part (creator fixes, Job 6)
     SS.WEAR_SLOTS.forEach(function (k) { if (o && o[k]) art.clothes[k] = o[k]; });
     if (X.facial && PIC_BEARDS[X.facial.s] && g === 'man') { art.beard = 'beard-' + X.facial.s + (hs === 'oval' ? '' : '-' + hs); art.beardTint = X.facial.col || H[1]; }
     return art;
   };
   // a kid's short cap of hair: the head picture's own pixels from its top down to the brow (the face picture's first drawn
   // feature row, less 2; a third of the head without a face), recolored to the hair, outline kept dark
-  function hairCap(c, art, view, an, tint) {
+  function hairCap(c, art, view, an, tint, hi) {
     var b = headBoxId(art.head, 'style.' + view); if (!b) return;
     var brow = b[1] + Math.round((b[3] - b[1]) / 3);
     if (art.face && view !== 'back') { var fb = featureTop(art.face, 'style.' + view); if (fb !== null) brow = fb - 2; }
     if (view === 'back') brow = b[1] + Math.round((b[3] - b[1]) * .7);
     var x0 = an[0] - A.anchor(art.head, 'style.' + view)[0], y0 = an[1] - A.anchor(art.head, 'style.' + view)[1];
-    var d = c.getImageData(x0 + b[0], y0 + b[1], b[2] - b[0] + 1, Math.max(1, brow - b[1])), px = d.data, w = d.width, hc = hex2rgb(tint), hl = hex2rgb(lighter(tint, .3));
+    var d = c.getImageData(x0 + b[0], y0 + b[1], b[2] - b[0] + 1, Math.max(1, brow - b[1])), px = d.data, w = d.width, hc = hex2rgb(tint), hl = hex2rgb(hi || lighter(tint, .3));
     for (var i = 0; i < px.length; i += 4) {
       if (px[i + 3] < 128 || px[i] + px[i + 1] + px[i + 2] < 150) continue;   // see-through, or the dark outline
       var row = Math.floor(i / 4 / w), cc = row === 1 ? hl : hc; px[i] = cc[0]; px[i + 1] = cc[1]; px[i + 2] = cc[2];
