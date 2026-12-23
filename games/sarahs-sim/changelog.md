@@ -2,6 +2,15 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 23, 2026: Creator, elders look older (Designer mailbox, 2026-12-22-sarahs-sim-creator-fixes.md, Job 5)
+
+- **An elder in the new art** gets longer smile lines from the nose past the mouth, a light line under each eye, and brows in the hair's color, a little lighter. Before, the brows were black even under white hair. Front and side.
+- **The Smile lines switch** still turns the mouth lines off, and only those.
+- **Ready-made faces** stay as drawn.
+- **Check:** new check on every head shape, front and side, with the switch on and off. The build before this fails it.
+- **Left:** on the map the lines are too small to see, but the lighter brows and grey hair carry over.
+- **Lose nothing:** no save key changed. An elder she already made shows the new lines the next time they're drawn.
+
 ## Dec 23, 2026: Creator, a bigger person in the mirror (Designer mailbox, 2026-12-22-sarahs-sim-creator-fixes.md, Job 4)
 
 - **Twice the size** where the screen has room (430 x 932, say), the same way Style does it, with the mirror and rug to match. Shorter screens keep today's size.
