@@ -1395,6 +1395,17 @@
     R(mx - 1, y + 1, 1, 1, t % 2 ? '#e46f8b' : '#3b3236'); R(mx + 1, y + 1, 1, 1, t % 2 ? '#3b3236' : '#7fa7a0');
     R(mx - 5, y + 1, 2, 2, skin || '#f2c3a6'); R(mx + 4, y + 1, 2, 2, skin || '#f2c3a6');
   }
+  // pose-bath's picture without the bubbles that fall where on(x, y) says no (in the picture's pixels). The bubbles are its
+  // light, bluish pixels that aren't skin or hair in the part map. Kept per picture and place (key)
+  var FOAM = typeof WeakMap === 'function' ? new WeakMap() : null;
+  function foamIn(pic, v, on, key) {
+    var W = pic.width, H = pic.height, pm = A.imgOf('pose-bath.' + v + '.parts'); if (!pm || pm.width !== W) return pic;
+    var kept = FOAM && FOAM.get(pic); if (kept && kept.key === key) return kept.cv;
+    var get = function (im) { var cv = document.createElement('canvas'); cv.width = W; cv.height = H; var x = cv.getContext('2d'); x.drawImage(im, 0, 0); return [cv, x, x.getImageData(0, 0, W, H)]; };
+    var a = get(pic), m = get(pm)[2].data, d = a[2].data;
+    for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) { var i = (y * W + x) * 4; if (d[i + 3] && !(m[i] > 127 || m[i + 1] > 127 || m[i + 2] > 127) && d[i + 2] >= d[i] && d[i + 2] > 110 && !on(x + .5, y + .5)) d[i + 3] = 0; }
+    a[1].putImageData(a[2], 0, 0); if (FOAM) FOAM.set(pic, { key: key, cv: a[0] }); return a[0];
+  }
   // in the bath (pose-bath): the head and bare shoulders over the bubbles, only the skin and hair recolored. Feet of the
   // picture (its anchor) at the water line x, y; clip is the tub's front rim on screen. True when drawn, false for code
   SS.artBath = function (c, who, x, y, o) {
@@ -1402,6 +1413,8 @@
     var G = SS.G, D = G && G.save && SS.mapWear && SS.mapWear(G, who), v = who + '.map.front'; if (!D || !D.k || !A.has('pose-bath', v)) return false;
     var cs = wearColors(G, who, D), pic = A.paint('pose-bath', v, { skin: cs.skin, hair: cs.hair }, {}), an = A.anchor('pose-bath', v), X = Math.round(x), Y = Math.round(y);
     var zv = zoomZ() && who + '.zoom.front', zpic = zv && A.has('pose-bath', zv) ? A.paint('pose-bath', zv, { skin: cs.skin, hair: cs.hair }, {}) : null;
+    // the picture's bubbles stay in the tub (Dec 22, broken art 4): any of them off the tub's own picture isn't drawn
+    if (o && o.over) { var kz = zpic ? zpic.width / pic.width : 1, on = function (x, y) { x /= kz; y /= kz; return o.over(o.flip ? X + an[0] + 1 - x : X - an[0] + x, Y - an[1] + y); }, fk = o.over.key + '|' + !!o.flip; if (zpic) zpic = foamIn(zpic, zv, on, fk); else pic = foamIn(pic, v, on, fk); }
     c.save();
     if (o && o.clip) { c.beginPath(); c.moveTo(o.clip[0][0], o.clip[0][1]); for (var i = 1; i < o.clip.length; i++) c.lineTo(o.clip[i][0], o.clip[i][1]); c.closePath(); c.clip(); }
     seen(zpic ? 'pose' : 'map-pose');

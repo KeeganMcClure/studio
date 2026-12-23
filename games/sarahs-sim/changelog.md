@@ -2,6 +2,14 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 22, 2026: In the bath, in the water (Designer mailbox, 2026-12-22-sarahs-sim-broken-art.md, Job 4)
+
+- **Built:** in the bath, Sarah or Keegan sits at the middle of the tub and 9 px lower, whichever end they climbed in from. The front rim still covers them (`agents.js`, `drawBath`). The progress bar and thought bubble moved down with them, and the memory book's photos do the same.
+- **Bubbles:** the few in her bath picture that fell outside the tub aren't drawn. The steam and the three bubbles that drift up are as they were.
+- **Check:** new check for both of them, from either end, in 4 turns, on two floors, at 1x, 2x and 3x.
+- **Found, not changed:** the tub's picture is drawn across its two tiles instead of along them, so one end hangs over the tile next to it. It was like this before and in the mockup too. Asked in the report.
+- **Lose nothing:** no save key changed.
+
 ## Dec 22, 2026: No more old code people (Designer mailbox, 2026-12-22-sarahs-sim-broken-art.md, Job 3)
 
 - **Built, facing away:** reading at the shelf, reaching into the fridge, stirring and opening a gift with their back to you is the normal standing picture from behind, for both of them (`pixart.js`, `BACK_STAND`).
