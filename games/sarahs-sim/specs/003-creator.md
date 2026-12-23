@@ -46,7 +46,7 @@ Follows the approved `creator-v1` mockup: the mirror view on top, the tab row an
 
 **Buttons:** Random, Undo, and Done.
 
-- **Random** rolls the whole person, or only the open tab when she holds it down. *Claude default.* Random always picks parts and colors that go together, from hand-made sets.
+- **Random** rolls the whole person, or only the open tab when she holds it down. *Claude default.* It keeps the age, gender, pronouns and extras she picked (Dec 22, 2026). Random always picks parts and colors that go together, from hand-made sets.
 - **Undo** steps back through the last 20 changes. *Claude default.*
 - **Done** asks for a name, then opens Style for the new person (bible, Creator).
 
@@ -73,6 +73,8 @@ Each tab has a row of shapes and a row of colors (bible, Creator). Starting list
 **Done when:** every shape and color on the lists can be picked on every age, and the person updates straight away in the mirror.
 
 ## Part C: Fine tuning
+
+**Dec 22, 2026:** jaw width, cheek fullness, height and build are hidden for now, because the PixelLab pictures can't change shape. Their saved values are kept for later.
 
 (bible, Creator, Parts from lists plus fine tuning; the `creator-v1` tune tray.)
 
