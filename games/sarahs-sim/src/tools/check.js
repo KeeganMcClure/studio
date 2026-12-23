@@ -7589,6 +7589,38 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     await ctx.close();
   }
 
+  // ---------- the Find Sarah button (Designer mailbox, Dec 22, broken art 7): her picture head in what she's wearing, her whole face ----------
+  if (!ART_CODE) {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?clock=11:00' });
+    const bad = await page.evaluate(async () => {
+      const G = SSG, A = StudioArt, out = [], W = 60, H = 50; G.confirm = null; G.menu = null; G.openMode('sandbox'); await A.loadAll();
+      const style0 = JSON.stringify(G.save.style), c0 = G.c, head0 = SS.headImg; let code = 0; SS.headImg = function (w) { code++; return head0.apply(this, arguments); };
+      const R0 = (c, x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); }, sheet = (f) => { const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d'); R0(c, 0, 0, W, H, '#fff6ea'); f(c); return c.getImageData(0, 0, W, H).data; };
+      const hats = SS.CLOTHES.filter(d => d.slot === 'hat' && A.entry(d.id) && SS.wearsPiece(G, 'sarah', d)), hairs = SS.hairFor('sarah').filter(h => A.entry(h)), seen = {};
+      const look = name => {
+        const D = SS.mapWear(G, 'sarah'), n0 = code; let ok = false; const d = sheet(c => { ok = SS.artHeadIn(c, 'sarah', D, 20, 20, 13, 13); }); if (!ok) { out.push(name + ': no picture head'); return; }
+        // the same standing figure, to find her face in: every skin, eye and mouth pixel of the head picture's face must be in the button
+        const st = SS.artPersonStack('sarah', D.outfit, SS.lookOf(G, 'sarah'), SS.hairColors(G, 'sarah'), 'map', 'front', D.noHat), b = SS.artHeadBox('head-sarah', 'map.front'), an = A.anchor('head-sarah', 'map.front'), sd = st.cv.getContext('2d').getImageData(0, 0, st.cv.width, st.cv.height).data;
+        const ox = 20 + Math.round((13 - (b[0] + b[2] + 1)) / 2), oy = 31 - b[3]; let miss = 0, n = 0;
+        for (let y = Math.max(b[1], b[3] - 9); y <= b[3]; y++) for (let x = b[0]; x <= b[2]; x++) { const i = ((y + st.ay - an[1]) * st.cv.width + x + st.ax - an[0]) * 4; if (sd[i + 3] < 250) continue; n++; const j = ((oy + y) * W + ox + x) * 4; if (oy + y < 20 || oy + y > 32 || ox + x < 20 || ox + x > 32 || Math.abs(d[j] - sd[i]) + Math.abs(d[j + 1] - sd[i + 1]) + Math.abs(d[j + 2] - sd[i + 2]) > 6) miss++; }
+        if (n < 40 || miss) out.push(name + ': ' + miss + ' of ' + n + ' face pixels are cut off');
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const j = (y * W + x) * 4; if ((x < 20 || x > 32 || y < 20 || y > 32) && (d[j] !== 255 || d[j + 1] !== 246 || d[j + 2] !== 234)) { out.push(name + ': drawn outside the button'); y = H; break; } }
+        if (code !== n0) out.push(name + ': the code head is still drawn'); seen[d.join()] = 1;
+      };
+      try {
+        look('as she is'); if (hats.length < 5) out.push('only ' + hats.length + ' hats tried'); if (hairs.length < 3) out.push('only ' + hairs.length + ' hairstyles tried');
+        hats.forEach(d => { G.save.style = JSON.parse(style0); SS.outfitOf(G, 'sarah').hat = { id: d.id, sw: 0 }; look('hat ' + d.id); });
+        hairs.forEach(h => { G.save.style = JSON.parse(style0); const q = SS.outfitOf(G, 'sarah'); q.hat = null; q.hair = h; look('hair ' + h); }); G.save.style = JSON.parse(style0);
+        if (Object.keys(seen).length < 5) out.push('the button does not follow what she wears (' + Object.keys(seen).length + ' looks)');
+        // the button itself, in the top bar, is the picture, and still finds her
+        code = 0; G.hits = []; SS.drawSarahFace(G, 60, 4); if (code) out.push('the top bar button draws the code head'); if (!G.hits.length) out.push('the button cannot be tapped');
+      } finally { SS.headImg = head0; G.save.style = JSON.parse(style0); }
+      return out.slice(0, 20);
+    });
+    report('the Find Sarah button (Dec 22): her picture head in what she is wearing, every hat and hairstyle, her whole face in the button', bad.concat(errors));
+    await ctx.close();
+  }
+
   await browser.close(); server.close();
   console.log(failed ? `\n${failed} problem(s)` + (ART_CODE ? ' (art: code)' : '') : '\nall checks passed' + (ART_CODE ? ' (art: code)' : ''));
   process.exit(failed ? 1 : 0);

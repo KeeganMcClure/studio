@@ -197,7 +197,8 @@
   };
   SS.drawSarahFace = function (G, x, y) { // a little face button in the top bar
     R(x, y, 15, 15, 'rgba(255,246,234,.95)'); R(x, y + 14, 15, 1, P.trayEdge);
-    var img = SS.headImg ? SS.headImg('sarah', false, SS.mapWear ? SS.mapWear(G, 'sarah') : null) : null;
+    var wear = SS.mapWear ? SS.mapWear(G, 'sarah') : null, drawn = SS.artHeadIn && SS.artHeadIn(G.c, 'sarah', wear, x + 1, y + 1, 13, 13);   // her picture head
+    var img = !drawn && SS.headImg ? SS.headImg('sarah', false, wear) : null;
     if (img) { var c = G.c; c.save(); c.beginPath(); c.rect(x + 1, y + 1, 13, 13); c.clip(); c.drawImage(img, Math.round(x + 7.5 - img.width / 2), y + 1); c.restore(); }
     SS.hit(G, x - 3, y - 4, 21, 22, function () { SS.findSarah(G); });   // its tap area fills the gaps beside it (Dec 10 Job 5)
   };

@@ -1506,6 +1506,16 @@
     var st = SS.artPersonStack(who, D.outfit, SS.lookOf(G, who), SS.hairColors(G, who), 'style', 'front', D.noHat);
     return st ? { cv: st.cv, ax: st.ax, ay: st.ay } : null;
   };
+  // her head as she stands on the map, in what she wears, inside a small box (the Find Sarah button, qol.js): her chin sits one
+  // row off the bottom, so her whole face always shows and only a tall hat or bun is cut. false when she's code
+  SS.artHeadIn = function (c, who, D, x, y, w, h) {
+    var G = SS.G; if (!A.any() || !G || !G.save || !D || !D.outfit) return false;
+    var st = SS.artPersonStack(who, D.outfit, SS.lookOf(G, who), SS.hairColors(G, who), 'map', 'front', D.noHat); if (!st) return false;
+    var b = !st.waiting && headBox(who, 'map.front'); if (!b) return true;   // still decoding: the button stays empty a moment, never code
+    var an = A.anchor('head-' + who, 'map.front'), dx = st.ax - an[0], dy = st.ay - an[1];
+    c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
+    c.drawImage(st.cv, x + Math.round((w - (b[0] + b[2] + 1)) / 2) - dx, y + h - 2 - b[3] - dy); c.restore(); return true;
+  };
   function a0(o) { return o.act && o.act.kind === 'arms' && /^read/.test(o.act.name || '') ? 1 : 0; }   // reading: eyes lowered to the page
   // the map face on a pose picture (Dec 7 pose check): the standing figure's two eyes and mouth, placed on the pose's face
   // box (the skin under the hair); a side pose faces right, so one eye and the corner of the mouth near the front of the
