@@ -2,6 +2,13 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 22, 2026: The Find Sarah button shows her picture face (Designer mailbox, 2026-12-22-sarahs-sim-broken-art.md, Job 7)
+
+- **Built:** the small face in the top bar is her head as she stands on the map, in her hair, hat and pajamas. Her chin sits at the bottom of the button, so her whole face always shows. Only the tip of a tall hat is cut.
+- **Check:** new check with every hat that has a picture and every hairstyle of hers.
+- **Left:** the sage bucket hat has no picture yet, so in it she's still the old drawing on the map, and the button matches that.
+- **That's all seven jobs of the file.** No PixelLab gens used. **Lose nothing:** no save key changed.
+
 ## Dec 22, 2026: Catalog cards never stick on old art (Designer mailbox, 2026-12-22-sarahs-sim-broken-art.md, Job 6)
 
 - **Built:** a drawing the game keeps (`SS.keepArt`) is made again when a picture it was waiting for arrives, then kept for good. The engine now says when pictures are still on their way (`StudioArt.busy`).

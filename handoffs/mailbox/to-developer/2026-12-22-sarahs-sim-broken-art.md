@@ -2,7 +2,7 @@
 
 Date: 2026-12-22
 From: Designer
-Status: open
+Status: done
 PRs: #624, #625
 
 **Start here.** Four files are open for before Christmas, 18 jobs. Do them in this order:
