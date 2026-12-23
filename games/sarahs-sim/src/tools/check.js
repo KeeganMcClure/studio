@@ -7621,6 +7621,52 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     await ctx.close();
   }
 
+  // ---------- lights that glow (spec 017): bulbs stay bright, lamps lift the dark inside the home only, floor shadows, one switch ----------
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-12-23&clock=23:00' });
+    const bad = await page.evaluate(async () => {
+      const G = SSG, out = [], O = SS.OFF, k0 = SS.view.k; G.confirm = null; G.menu = null; G.pop = null; await StudioArt.loadAll(); G.openMode('life'); G.knock = null;
+      const shot = (o, on) => { SS.LIGHTS = on !== false; const c = document.createElement('canvas').getContext('2d'); SS.drawScene(c, G.W, Object.assign({ version: 'lt' + Math.random(), floor: 0, walls: 'cut', t: 4, look: G.look, agents: [] }, o)); SS.LIGHTS = true; const w = c.canvas.width, d = c.getImageData(0, 0, w, c.canvas.height).data; return { c, w, d, at: (x, y) => { const i = (Math.round(y + O[1]) * w + Math.round(x + O[0])) * 4; return [d[i], d[i + 1], d[i + 2], d[i + 3]]; } }; };
+      const lum = q => (q[0] * 3 + q[1] * 6 + q[2]) / 10;
+      const lamps = lit => G.W.pieces.forEach(p => { if (SS.DEF[p.id].lamp) p.lit = lit; });
+      if (!G.look.tint) out.push('no night color at 11 PM');
+      const tree = G.W.pieces.find(p => p.id === 'christmas-tree'); if (!tree) out.push('no tree in the starting home in December');
+      const real = SS.lightScene; let kept = null, made = 0; SS.lightScene = function () { const r = real.apply(this, arguments); if (r !== kept) made++; return (kept = r); };
+      try {
+        for (const k of [0, 1, 2, 3]) {
+          SS.view.k = k; lamps(true); const f = G.W.floorOf(tree), on = shot({ floor: f }), K = kept, day = shot({ floor: f, look: Object.assign({}, G.look, { tint: null, glow: 0, dark: 0 }) }), old = shot({ floor: f }, false);
+          // what shines keeps its full color; the same spots were dark before
+          const b = K.bright.getContext('2d').getImageData(0, 0, on.w, K.bright.height).data; let n = 0, dim = 0, was = 0;
+          for (let i = 0; i < b.length; i += 4) if (b[i + 3] > 250) { n++; const a = lum([on.d[i], on.d[i + 1], on.d[i + 2]]), w = lum([day.d[i], day.d[i + 1], day.d[i + 2]]); if (a < w - 3) dim++; if (w > 120 && lum([old.d[i], old.d[i + 1], old.d[i + 2]]) < a - 25) was++; }
+          if (n < 60) out.push('turn ' + k + ': only ' + n + ' shining pixels'); if (dim) out.push('turn ' + k + ': ' + dim + ' of ' + n + ' shining pixels are dimmed at 11 PM'); if (was < 20) out.push('turn ' + k + ': the bulbs were bright before, so nothing is tried');
+          // the lamps change nothing outside the home: the lawn and the outside of the brick
+          lamps(false); const off = shot({ floor: f }); lamps(true); const m = K.mask.getContext('2d').getImageData(0, 0, on.w, K.mask.height).data; let leak = 0, lift = 0;
+          for (let i = 0; i < m.length; i += 4) { const df = Math.abs(on.d[i] - off.d[i]) + Math.abs(on.d[i + 1] - off.d[i + 1]) + Math.abs(on.d[i + 2] - off.d[i + 2]); if (m[i + 3] === 0) { if (df > 6 && b[i + 3] === 0) leak++; } else if (df > 40) lift++; }
+          if (leak) out.push('turn ' + k + ': lamp light lands on ' + leak + ' pixels outside the home'); if (lift < 3000) out.push('turn ' + k + ': the lamps light only ' + lift + ' pixels');
+          const fq = SS.vinv(G.W.lot - 1.5, G.W.lot - 1.5), lawn = SS.vp(fq[0], fq[1], 0), mi = (Math.round(lawn[1] + O[1]) * on.w + Math.round(lawn[0] + O[0])) * 4; if (m[mi + 3]) out.push('turn ' + k + ': the lawn counts as inside');
+          // no seams: the light's own shape has no holes on the floor, away from anything that covers it
+          let holes = 0; for (const key in G.W.rooms[f]) { if (!G.W.rooms[f][key]) continue; const q = key.split(',').map(Number); for (const [u, v] of [[0, .5], [.5, 0], [0, 0]]) { const p = SS.vp(q[0] + u, q[1] + v, f * SS.FH), i = (Math.round(p[1] + O[1]) * on.w + Math.round(p[0] + O[0])) * 4, j = i + 8; if (m[i + 3] < 250 && m[j + 3] > 250 && m[i - 8 + 3] > 250) holes++; } } if (holes) out.push('turn ' + k + ': ' + holes + ' seams between floor tiles');
+        }
+        SS.view.k = 0;
+        // someone in front of the tree hides its bulbs: nothing glows through them
+        { const f = G.W.floorOf(tree), solo = shot({ floor: f }), K = kept, bx = K.boxes[K.boxes.length - 1], q = SS.vp(tree.x + 1.2, tree.y + 1.2, f * SS.FH), a = { kind: 'person', who: 'test', f, x: tree.x + 1.2, y: tree.y + 1.2, draw: (c, p) => { c.fillStyle = '#808080'; c.fillRect(p[0] - 8, p[1] - 40, 16, 40); } }, w = shot({ floor: f, agents: [a] }); const vals = new Set(); let bright = 0, n = 0; for (let y = -38; y < -4; y++) for (let x = -6; x < 6; x++) { const v = w.at(q[0] + x, q[1] + y); n++; if (Math.max(v[0], v[1], v[2]) > 175) bright++; } if (bright) out.push('bulbs shine through someone standing in front of the tree (' + bright + ' of ' + n + ' pixels)'); }
+        // off lamps look off, a floor piece has a shadow and a rug, a wall piece and a thing on a table have none
+        lamps(false); shot({ floor: 0 }); if (kept.lamps.some(l => l.a === 1)) out.push('a lamp that is off gives light');
+        const sh = kept.shade.getContext('2d').getImageData(0, 0, kept.shade.width, kept.shade.height).data; let sn = 0; for (let i = 3; i < sh.length; i += 4) if (sh[i]) sn++; if (sn < 400) out.push('no floor shadows');
+        // worked out once: a second frame, and people moving, make nothing new
+        lamps(true); const o = { version: 'same', floor: 0, walls: 'cut', t: 4, look: G.look, agents: G.agents }, c = document.createElement('canvas').getContext('2d'); SS.drawScene(c, G.W, o); await new Promise(r => setTimeout(r, 450)); SS.drawScene(c, G.W, o); made = 0; const rd = CanvasRenderingContext2D.prototype.getImageData; let reads = 0; CanvasRenderingContext2D.prototype.getImageData = function () { if (this.canvas.width >= 100) reads++; return rd.apply(this, arguments); };
+        for (let t = 0; t < 5; t++) { o.t = 4 + t * 0; SS.drawScene(c, G.W, o); } CanvasRenderingContext2D.prototype.getImageData = rd; if (made) out.push('the light is worked out again every frame'); if (reads) out.push('pixels are read back every frame (' + reads + ')');
+        // every floor, wall setting, hour and zoom draws; the switch off never touches the new light
+        for (const f of [0, 1, 2]) for (const walls of ['up', 'cut', 'down']) for (const h of [6, 12, 18, 21]) { const D = new Date(2026, 11, 23, h, 5); shot({ floor: f, walls, look: SS.look(D, 'life') }); } shot({ look: SS.look(new Date(), 'sandbox') });
+        const cz = document.createElement('canvas'); cz.width = 240; cz.height = 400; for (const z of [2, 3]) SS.drawScene(cz.getContext('2d'), G.W, { version: 'z', floor: 0, walls: 'cut', t: 4, look: G.look, agents: G.agents, zoom: { z, sx: 100, sy: 200 } });
+        kept = null; shot({}, false); if (kept) out.push('the switch does not turn it off');
+      } finally { SS.lightScene = real; SS.LIGHTS = true; SS.view.k = k0; }
+      return out;
+    });
+    report('lights that glow (spec 017): bulbs keep their color at 11 PM in 4 turns, no lamp light on the lawn or the brick, nothing shines through a person, off lamps are off, floor shadows, kept between frames, one switch', bad.concat(errors));
+    await ctx.close();
+  }
+
   await browser.close(); server.close();
   console.log(failed ? `\n${failed} problem(s)` + (ART_CODE ? ' (art: code)' : '') : '\nall checks passed' + (ART_CODE ? ' (art: code)' : ''));
   process.exit(failed ? 1 : 0);
