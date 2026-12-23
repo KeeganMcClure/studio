@@ -7,7 +7,7 @@ PRs: see the PR this file came in
 
 Keegan asked for the lighting now, before Christmas (Dec 22). The finished private copy, made from `7e73ff6e`, stays the one to install unless this passes everything below. **If a check or the iPhone test fails, leave it out: turn the switch off, say so here, and it waits for January.**
 
-Do the jobs in this order, each in its own PR so any one can be left out.
+Do jobs 1 and 3, in this order, each in its own PR so any one can be left out.
 
 ## Job 1: Lights that glow
 
@@ -17,16 +17,9 @@ Where things are today, from reading the code: `applyLight` in `src/scene.js` mu
 
 The test version behind the mockup had faults not to copy: it read pixels back every frame (too slow for a phone), its light broke into triangles when the home was turned, its window patch showed over the brick on upper floors, and lamp light tinted the outside brick.
 
-## Job 2: the two of them in bed at night
+## Job 2: on hold, the two of them in bed at night
 
-From 10 PM, Sarah can be in bed scrolling. She's still the old code head with a plain pink block for covers, next to Keegan's picture. Picture, now and fixed: `games/sarahs-sim/mockups/bed-night-v1.png`.
-
-- When Sarah and Keegan are both lying in the same double bed, draw `pose-bed-pair`, as the lying-in-together moment already does, even if she's scrolling. No phone in that picture.
-- When she's scrolling alone in bed, draw `pose-bed-solo` with a small phone held in front of her and its soft glow.
-- `artBedSolo` only asks for the map picture. Use the `.zoom.` one at 2× and 3×.
-- A bed with its head end toward you keeps the code drawing, as now.
-
-**Done when:** opening the game at 11:30 PM shows no code head or pink block in her starting bedroom, at 1×, 2× and 3×, and tapping either of them still works.
+Don't build this yet. From 10 PM, when Sarah is in bed scrolling, she's still the old code head with a plain pink block for covers. Keegan turned down using `pose-bed-pair` there (Dec 22): it's drawn flat from the front, so it looks pasted onto the bed. A new picture at the bed's own angle may come. If it does, a new mailbox file says how to use it. Go straight on to Job 3.
 
 ## Job 3: The Block's empty corner
 
