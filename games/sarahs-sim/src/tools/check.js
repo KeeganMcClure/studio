@@ -7802,6 +7802,41 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     await ctx.close();
   }
 
+  // ---------- creator fixes 2. hair never hides an eye (bible, Creator; Designer mailbox Dec 22, creator-fixes Job 2) ----------
+  // every hairstyle on every head shape, women and men, front and side, with the custom face and each ready-made one: the eyes
+  // are pixel for pixel what they are with no hair. The code drawing has its own hair, drawn round its own face
+  if (!ART_CODE) {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const bad = await page.evaluate(async () => {
+      const G = SSG, out = [], hairs = Object.keys(SS.HAIRSTYLES).filter(h => h !== 'bald' && SS.madeHairFor({ gender: 'woman', age: 'adult' }).concat(SS.madeHairFor({ gender: 'man', age: 'adult' })).indexOf(h) >= 0);
+      const rgb = q => [1, 3, 5].map(i => parseInt(q.substr(i, 2), 16)).join(), px = f => f.getContext('2d').getImageData(0, 0, f.width, f.height).data;
+      if (hairs.length < 24) out.push('only ' + hairs.length + ' hairstyles tried'); let tried = 0, faces = {};
+      for (const gender of ['woman', 'man']) for (const face of ['round', 'oval', 'heart', 'square', 'long', 'diamond', 'wide', 'soft']) {
+        const L = { gender, face, age: 'adult', eyes: 'almond', eye: 4, nose: 'button', lips: 'smile', lip: 0, build: 'slim', skin: 3 };
+        for (const drawnFace of [null].concat(SS.drawnFaces(L))) for (const v of [0, 1]) {
+          const look = Object.assign({}, L, { drawnFace }), o = h => ({ hair: h, shade: 0, top: { id: 'plain-tee', sw: 0 }, bottom: { id: 'straight-jeans', sw: 0 } }), name = gender + ' ' + face + ' ' + (drawnFace || 'custom') + (v ? ' side' : ' front');
+          const bare = SS.artRowFigure(SS.madeArt(look, o('bald')), v, look); if (!bare || bare.waiting) { out.push(name + ': no picture with no hair'); continue; }
+          // the custom face's iris by its own color; a ready-made face's eyes by their measured rows
+          const d0 = px(bare), W = bare.width, spots = []; if (drawnFace) faces[drawnFace] = 1;
+          if (drawnFace) { const m = SS.artEyeMask && SS.artEyeMask(SS.madeArt(look, o('bald')), v ? 'side' : 'front', look); for (let i = 0; m && i < m.length; i++) if (m[i]) spots.push(i); }
+          else { const eye = SS.EYE_COLORS[4].map(rgb); for (let i = 0; i < d0.length / 4; i++) if (eye.indexOf([d0[i * 4], d0[i * 4 + 1], d0[i * 4 + 2]].join()) >= 0) spots.push(i); }
+          if (spots.length < (v ? drawnFace ? 1 : 4 : 10)) out.push(name + ': only ' + spots.length + ' eye pixels found');
+          for (const h of hairs) {
+            const art = SS.madeArt(look, o(h)), f = art && SS.artRowFigure(art, v, look); tried++; if (!f || f.waiting) { out.push(name + ', ' + h + ': not a picture (' + (art ? SS.artRowMissing(art, v) : SS.madeArtWhy) + ')'); continue; }
+            const d = px(f); let hid = 0; spots.forEach(i => { if (d[i * 4] !== d0[i * 4] || d[i * 4 + 1] !== d0[i * 4 + 1] || d[i * 4 + 2] !== d0[i * 4 + 2]) hid++; }); if (hid) out.push(name + ', ' + h + ': ' + hid + ' of ' + spots.length + ' eye pixels are under the hair');
+            // the headband's strip beside the cheek: no wall between the hair and the face
+            if (h === 'headband' && !v) { const b = SS.artHeadBox(art.head, 'style.front'), mid = (b[0] + b[2]) >> 1; for (let y = b[1] + 4; y <= b[3]; y++) { let x = mid; while (x > 0 && d[(y * W + x) * 4 + 3] > 128) x--; let e = x; while (e > 0 && d[(y * W + e) * 4 + 3] <= 128) e--; if (x > 0 && e > 0) { out.push(name + ': the wall shows beside the cheek with the headband, row ' + y); break; } } }
+          }
+        }
+        await new Promise(r => setTimeout(r));
+      }
+      if (Object.keys(faces).length < 15) out.push('only ' + Object.keys(faces).length + ' ready-made faces tried'); if (tried < 1500) out.push('only ' + tried + ' people tried');
+      return out.length > 20 ? out.slice(0, 20).concat(out.length + ' in all') : out;
+    });
+    report('hair never hides an eye (bible, Creator): every hairstyle, head shape, gender and view, with custom and ready-made faces; no gap beside the headband', bad.concat(errors));
+    await ctx.close();
+  }
+
   await browser.close(); server.close();
   console.log(failed ? `\n${failed} problem(s)` + (ART_CODE ? ' (art: code)' : '') : '\nall checks passed' + (ART_CODE ? ' (art: code)' : ''));
   process.exit(failed ? 1 : 0);

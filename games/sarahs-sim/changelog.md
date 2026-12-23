@@ -2,6 +2,19 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 23, 2026: Creator, hair never hides an eye (Designer mailbox, 2026-12-22-sarahs-sim-creator-fixes.md, Job 2)
+
+- **Men's custom faces** sit 5 px further left from the front (`pixart.js`, `artFaceAt`). Their glasses and hoops move with the eyes. Women's faces and all side views stay.
+- **Eyes over the hair:** the lash line, the white, the iris and 1 px round it go back on top after the hair, front and side. Hats still cover hair and eyes as before. Brows can stay under a fringe.
+- **Ready-made faces** follow the same rule. Their eye rows are measured in one table (`EYE_ROWS`).
+- **Also:** glasses from Style sat 3 px under the eyes of a woman with a custom face. They're on the eyes now.
+- **Twists on the wide woman's head** are drawn in pictures for made people now. The exception stays for real people.
+- **Headband:** the gap beside the near cheek is the hair's darkest shade, down to the shoulders.
+- **The map** uses the same figure made smaller, so it follows. Looked at 1x, 2x and 3x.
+- **Check:** new check over every hairstyle, 8 face shapes, women and men, front and side, with custom and all ready-made faces. The build before this fails it in 463 places. Then all of them looked at on a sheet.
+- **Left:** on men, a thin strip of wall still shows beside the cheek with long waves, locs, long hair and half up. Only the headband was on the list. The same fill would close them.
+- **Lose nothing:** no save key changed.
+
 ## Dec 23, 2026: Creator, small fixes (Designer mailbox, 2026-12-22-sarahs-sim-creator-fixes.md, Job 1)
 
 - **Kid's face:** the Face, Eyes, Nose and Lips zoom looks where the head really is, at every age and height. The option cards do too.
