@@ -156,11 +156,11 @@
     line(c, up(s.axis === 'x' ? D : B), up(C), INK); line(c, up(A), up(s.axis === 'x' ? B : D), 'rgba(59,36,48,.5)');
     // December's string lights along the top of the walls that stay up (look-iso-v1; bible, Title and cover: December lights)
     if (look.december && s.back && hi >= SS.WALL_UP) {
-      for (var k2 = .15; k2 < 1; k2 += .3) {
-        var dip = Math.abs(Math.sin((k2 + s.x + s.y) * 2.2)) * 4, lp = fa(k2, hi - 4 - dip), on = (Math.floor(t / 2) + Math.round(k2 * 10) + s.x + s.y) % 5 !== 0;
+      wallLights(s, Z, hi, function (lx, ly, beat, k2) {
+        var lp = [lx, ly], on = (Math.floor(t / 2) + beat) % 5 !== 0;
         if (on) { c.fillStyle = 'rgba(255,225,150,.35)'; c.beginPath(); c.arc(lp[0], lp[1], 2.5, 0, 7); c.fill(); }
         R(c, lp[0] - .5, lp[1] - .5, 2, 2, on ? ((s.x + k2 * 10) % 2 < 1 ? '#ffd56b' : '#fff3a8') : '#a08880');
-      }
+      });
     }
     if (hi >= SS.WALL_UP && lo === 0) {
       // a window: glass with the sky of this time of day (spec 006, part A: the light looks), snowy rooftops, a sill
@@ -475,15 +475,34 @@
       L.key = key;
     }
     c.setTransform(1, 0, 0, 1, ZM ? ZM.tx : 0, ZM ? ZM.ty : 0); c.drawImage(L.cv, 0, 0); set(c, OFF[0], OFF[1]);
-    drawFloorLayer(c, W, F, o, hits, false, true);
-    // light: the time-of-day tint over the home, then the lamps' glow (spec 006, part A)
-    applyLight(c, W, F, o);
+    // light: the time-of-day tint over the home, lifted by the lamps (spec 006 part A; spec 017, glow.js), or, with SS.LIGHTS off,
+    // the old tint with the glow added on top
+    var S = SS.LIGHTS ? lightScene(W, o) : null, dyn = [], z1 = ZM ? ZM.z : 1, view = { x: ZM ? -ZM.tx / z1 : 0, y: ZM ? -ZM.ty / z1 : 0, z: z1, w: c.canvas.width / z1, h: c.canvas.height / z1 };
+    drawFloorLayer(c, W, F, S ? Object.assign({}, o, { shade: S.shade, view: view, dyn: dyn }) : o, hits, false, true);
+    if (S) SS.lightDraw(c, W, o, S, dyn, view);
+    else applyLight(c, W, F, o);
     if (L.snowLawn) { c.save(); c.setTransform(1, 0, 0, 1, ZM ? ZM.tx : 0, ZM ? ZM.ty : 0); c.globalCompositeOperation = 'destination-over'; c.drawImage(L.lawn, 0, 0); c.restore(); set(c, OFF[0], OFF[1]); }
+    if (S) SS.lightOver(c, o, S, view);   // halos round what shines, and the front windows' warm patches over the snow
     if (SS.TG && !o.camera) { SS.TG.drawLight(c, W, F, F * FH); SS.TG.drawTop(c, W, F, F * FH); }   // a room's warm light, then hearts and props (together.js)
     c.setTransform(1, 0, 0, 1, 0, 0);
     return hits;
   }
 
+  // what glow.js works a home's light out from: its things without people, drawn at 1x whatever the zoom
+  function lightScene(W, o) {
+    var zm = ZM, z = SS.ZOOM; ZM = null; SS.ZOOM = 1;
+    try { return SS.lightScene(W, o, KIT); } finally { ZM = zm; SS.ZOOM = z; }
+  }
+  var KIT = { viewWalls: viewWalls, clipFront: clipFront, lightAt: lightAt, layer: drawFloorLayer,
+    items: function (W, f, o) { var q = { floor: f, walls: o.walls, t: 0, look: Object.assign({}, o.look, { december: false }), hidden: o.hidden, only: [] }; drawFloorLayer(null, W, f, q, null, false, true); return q.only; },
+    wallBulbs: function (s, Z, mode, look) { var out = []; if (look.december && s.back && wallHeight(s, mode) >= SS.WALL_UP) wallLights(s, Z, wallHeight(s, mode), function (x, y, i) { out.push({ x: Math.round(x - .5), y: Math.round(y - .5), i: i }); }); return out; } };
+  // where December's lights hang along the top of a back wall, and each one's own beat
+  function wallLights(s, Z, hi, fn) {
+    for (var k2 = .15; k2 < 1; k2 += .3) {
+      var dip = Math.abs(Math.sin((k2 + s.x + s.y) * 2.2)) * 4, h = Z + hi - 4 - dip, lp = s.axis === 'x' ? Q(s.x + k2, s.y + .07, h) : Q(s.x + .07, s.y + k2, h);
+      fn(lp[0], lp[1], Math.round(k2 * 10) + s.x + s.y, k2);
+    }
+  }
   function drawFloorLayer(c, W, f, o, hits, dimmed, tilesDone) {
     var Z = f * FH, t = o.t, look = o.look, mode = o.walls;
     if (!tilesDone) drawFloorTiles(c, W, f, Z);
@@ -493,6 +512,7 @@
       g.tiles.forEach(function (q) { poly(c, [P(q[0], q[1], Z), P(q[0] + 1, q[1], Z), P(q[0] + 1, q[1] + 1, Z), P(q[0], q[1] + 1, Z)], g.sel ? 'rgba(228,111,139,.25)' : g.ok ? 'rgba(143,208,140,.5)' : 'rgba(228,111,139,.45)', g.sel ? null : 'rgba(255,255,255,.85)'); });
     });
     var items = [];
+    if (!o.only) {
     if (!dimmed && SS.TG) SS.TG.drawFloor(c, W, f, Z);   // small heaps on the floor (together.js)
     // rugs lie flat under everything
     W.pieces.forEach(function (p) {
@@ -501,8 +521,10 @@
       drawSp(c, sp, Math.round(q[0] - sp.ox), Math.round(q[1] - sp.oy));
       if (hits) hits.push({ p: p, sp: sp, x: Math.round(q[0] - sp.ox), y: Math.round(q[1] - sp.oy), rug: true });
     });
+    if (o.shade) StudioLightmap.lay(c, o.shade, o.view);   // every floor piece's soft shadow, over the rugs (spec 017, glow.js)
     // a ready chore's floor square (chores.js, SS.choreGlows): over the rugs, under people and furniture
     if (!dimmed && o.glows) o.glows.forEach(function (g) { if (g.col) g.tiles.forEach(function (q) { poly(c, [P(q[0], q[1], Z), P(q[0] + 1, q[1], Z), P(q[0] + 1, q[1] + 1, Z), P(q[0], q[1] + 1, Z)], g.col, g.edge || null); }); });
+    }
     // walls
     // walls go in back to front, since the sort keeps the given order for walls side by side (engine/iso.js): by depth,
     // and at the same depth the far outside walls, the inside walls, then the near outside walls, so a near wall covers the end
@@ -530,7 +552,7 @@
     // compared with (figure, below), the box only which is in front. A box .2 wide each side reached into the stairs beside
     // a cat walking along the flight, so the step nearer the foot counted as in front and its stringer cut the cat in half
     // (Keegan's bug, Dec 13, floor 2)
-    var FB = .04;
+    var FB = .04, still = items.length;
     if (!dimmed && o.agents) o.agents.forEach(function (a) {
       if (a.hidden || (a.f !== f && !(a.climb && a.climb.floor + 1 === f))) return;   // hidden: behind a shut door (together.js)
       var at = a.at || { x: a.x, y: a.y };
@@ -547,16 +569,20 @@
       items.push(it);
     });
     if (!dimmed && o.ghost && o.ghost.f === f) items.push(o.ghost.item(Z));
-    if (!dimmed && SS.TG) SS.TG.items(W, f, Z, items, byUid);   // a pair picture in bed, a smoke (together.js)
+    if (!dimmed && SS.TG && !o.only) SS.TG.items(W, f, Z, items, byUid);   // a pair picture in bed, a smoke (together.js)
     // project and sort
-    items.forEach(function (it) {
+    items.forEach(function (it, n) {
+      it.moving = n >= still;
       var pts = [Q(it.x0, it.y0, it.z1), Q(it.x1, it.y0, it.z1), Q(it.x1, it.y1, it.z0), Q(it.x0, it.y1, it.z0), Q(it.x1, it.y1, it.z1), Q(it.x0, it.y1, it.z1), Q(it.x1, it.y0, it.z0)];   // the boxes are already in the view
       var bb = SS.bounds(pts); it.l = bb[0]; it.t = bb[1]; it.r = bb[2]; it.b = bb[3];
       // a piece's drawing can spill past its box (a plant's leaves, a lamp's shade, an easel's legs): against walls, sort by
       // what's drawn
       if (it.kind === 'piece') it.drawn = [Math.min(it.l, it.dx), Math.min(it.t, it.dy), Math.max(it.r, it.dx + it.sp.cv.width), Math.max(it.b, it.dy + it.sp.cv.height)];
     });
+    if (o.only) { StudioIso.sort(items).forEach(function (it) { o.only.push(it); }); return; }
     StudioIso.sort(items).forEach(function (it) {
+      if (o.dyn && it.moving) o.dyn.push({ draw: function (x) { if (it.kind === 'piece') x.drawImage(it.sp.cv, it.dx, it.dy); else it.draw(x); }, box: it.drawn || [it.l, it.t, it.r, it.b], in: insideHome(W, f, it) });
+      else if (o.dyn && it.kind === 'piece' && SS.glowsOf(W.def(it.p), it.p)) o.dyn.push({ em: it });
       if (it.kind === 'piece') {
         var sp = it.sp;
         if (it.clip) { c.save(); clipFront(c, it.clip); drawSp(c, sp, it.dx, it.dy); c.restore(); } else drawSp(c, sp, it.dx, it.dy);
@@ -581,6 +607,7 @@
     if (cl.x !== undefined) half(Q(cl.x, -200, cl.Z), Q(cl.x, 200, cl.Z));
     if (cl.y !== undefined) half(Q(-200, cl.y, cl.Z), Q(200, cl.y, cl.Z));
   }
+  function insideHome(W, f, it) { var q = SS.vinv((it.x0 + it.x1) / 2, (it.y0 + it.y1) / 2); return !!W.room(f, Math.floor(q[0]), Math.floor(q[1])); }
   function isUnder(W, p, uid) { var h = W.hostOf(p); return !!h && (h.uid === uid || isUnder(W, h, uid)); }
   function pieceItem(W, p, d, Z, t, mode) {
     // every piece is drawn at its own turn plus the view's, from its footprint's corner as the view sees it (view.js)
@@ -594,18 +621,18 @@
       var ax = p.wall[2] === 'x', wl = ax ? p.wall[1] : p.wall[0], along = ax ? p.wall[0] : p.wall[1], pad = d.window ? .2 : 0;
       var nb = (p.side || 1) < 0 ? [wl - .06, wl] : [wl, wl + .06], a0 = along - pad, a1 = along + d.w + pad;
       var vb = ax ? SS.vrect(a0, nb[0], a1, nb[1]) : SS.vrect(nb[0], a0, nb[1], a1);
-      return { kind: 'piece', p: p, sp: sp0, dx: Math.round(q0[0] - sp0.ox), dy: Math.round(q0[1] - sp0.oy), x0: vb[0], x1: vb[2], y0: vb[1], y1: vb[3], z0: Z + wp.z, z1: Z + wp.z + d.h };
+      return { kind: 'piece', p: p, rot: vw.rot, sp: sp0, dx: Math.round(q0[0] - sp0.ox), dy: Math.round(q0[1] - sp0.oy), x0: vb[0], x1: vb[2], y0: vb[1], y1: vb[3], z0: Z + wp.z, z1: Z + wp.z + d.h };
     }
     if (p.host) {
       var host = W.hostOf(p), pos = W.spotPos(host, p.spot), vh = SS.vplace(pos.x - .5, pos.y - .5, p.r || 0, d.w, d.d), vc = SS.vxy(pos.x, pos.y);
       var sp1 = SS.pieceSprite(p, W, t, { rot: vh.rot }), q1 = Q(vh.x, vh.y, Z + pos.z);
-      return { kind: 'piece', p: p, sp: sp1, dx: Math.round(q1[0] - sp1.ox), dy: Math.round(q1[1] - sp1.oy), x0: vc[0] - .15, x1: vc[0] + .15, y0: vc[1] - .15, y1: vc[1] + .15, z0: Z + pos.z, z1: Z + pos.z + d.h };
+      return { kind: 'piece', p: p, rot: vh.rot, sp: sp1, dx: Math.round(q1[0] - sp1.ox), dy: Math.round(q1[1] - sp1.oy), x0: vc[0] - .15, x1: vc[0] + .15, y0: vc[1] - .15, y1: vc[1] + .15, z0: Z + pos.z, z1: Z + pos.z + d.h };
     }
     var vq = SS.vplace(p.x, p.y, p.r || 0, d.w, d.d), sp = SS.pieceSprite(p, W, t, { rot: vq.rot }), q = Q(vq.x, vq.y, Z), ft = W.foot(p);
     // the sort box sits inside the walls' thickness (.07 each side), so a piece pushed against a wall never overlaps it and
     // always sorts on the right side of it (Keegan's playtest, Nov 26: pieces by the front walls drew over them with walls up)
     var ins = d.kind === 'small' ? .3 : .1, vb2 = SS.vrect(ft[0] + ins, ft[1] + ins, ft[2] - ins, ft[3] - ins);
-    return { kind: 'piece', p: p, sp: sp, dx: Math.round(q[0] - sp.ox), dy: Math.round(q[1] - sp.oy), x0: vb2[0], x1: vb2[2], y0: vb2[1], y1: vb2[3], z0: Z, z1: Z + (d.h || 20), clip: frontWalls(W, p, ft, Z) };
+    return { kind: 'piece', p: p, rot: vq.rot, sp: sp, dx: Math.round(q[0] - sp.ox), dy: Math.round(q[1] - sp.oy), x0: vb2[0], x1: vb2[2], y0: vb2[1], y1: vb2[3], z0: Z, z1: Z + (d.h || 20), clip: frontWalls(W, p, ft, Z) };
   }
 
   // ---------- light ----------
@@ -625,15 +652,20 @@
     c.save(); c.globalCompositeOperation = 'lighter';
     W.pieces.forEach(function (p) {
       var d = W.def(p); if (!d.light || !p.lit || W.floorOf(p) !== F) return;
-      var pos, Z = F * FH;
-      if (p.host) { var sp = W.spotPos(W.hostOf(p), p.spot); pos = P(sp.x, sp.y, Z + sp.z + d.light.h); }
-      else if (p.wall) { var wp = W.wallPlace(p), Mw = SS.Model(null, d, p, { x: wp.x, y: wp.y, rot: wp.rot }), qw = Mw.wp(d.light.u, d.light.v); pos = P(qw[0], qw[1], Z + wp.z + d.light.h); }
-      else { var M = SS.Model(null, d, p, { x: p.x, y: p.y, rot: p.r || 0 }); var q = M.wp(d.light.u, d.light.v); pos = P(q[0], q[1], Z + d.light.h); }
+      var pos = lightAt(W, p, d, d.light, F * FH);
       var a = (.2 + .03 * Math.sin(o.t / 3 + p.uid)) * k, r = d.light.r * (.8 + .5 * Math.min(1.2, k));
       var g = c.createRadialGradient(pos[0], pos[1], 2, pos[0], pos[1] + 10, r); g.addColorStop(0, 'rgba(255,200,120,' + a + ')'); g.addColorStop(1, 'rgba(255,200,120,0)');
       c.fillStyle = g; c.fillRect(pos[0] - r, pos[1] - r, r * 2, r * 2 + 10);
     });
     c.restore();
+  }
+  // where a piece's light is on the world canvas: L its light (u, v, h in the piece)
+  function lightAt(W, p, d, L, Z) {
+    var pos;
+      if (p.host) { var sp = W.spotPos(W.hostOf(p), p.spot); pos = P(sp.x, sp.y, Z + sp.z + L.h); }
+      else if (p.wall) { var wp = W.wallPlace(p), Mw = SS.Model(null, d, p, { x: wp.x, y: wp.y, rot: wp.rot }), qw = Mw.wp(L.u, L.v); pos = P(qw[0], qw[1], Z + wp.z + L.h); }
+      else { var M = SS.Model(null, d, p, { x: p.x, y: p.y, rot: p.r || 0 }); var q = M.wp(L.u, L.v); pos = P(q[0], q[1], Z + L.h); }
+    return pos;
   }
 
   // ---------- picking ----------

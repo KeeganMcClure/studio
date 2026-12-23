@@ -2,6 +2,18 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 22, 2026: Lights that glow (spec 017; Designer mailbox, 2026-12-22-sarahs-sim-lights-that-glow.md, Job 1)
+
+- **Built:** at night the dark stays and lamps lift it, so furniture near them shows its real colors with no haze. Tree bulbs and stars, December's wall lights, string lights, garlands, candles, fires and lit lampshades keep their full color with a small halo. The trees give half a floor lamp's light. Nothing shines through a person, a cat or furniture in front of it.
+- **Inside the home:** lamp light no longer lands on the lawn, the street or the outside brick, in any turn. The front windows throw a faint warm patch on the ground at dusk and night.
+- **Floor shadows:** every piece standing on the floor has a soft shadow to its lower right, day and night, over rugs and under furniture, and never falls through a wall into the next room. Code drawings that already have one don't get a second.
+- **How:** `glow.js` works out what shines once and keeps it until the home changes. `engine/lightmap.js`, which any game can use, lays the light over the room.
+- **One switch:** `SS.LIGHTS = false` in `glow.js`. With it off, 144 views (3 floors, 4 turns, 3 wall settings, 4 hours) are the same as the old build, pixel for pixel.
+- **Speed:** on a slowed-down test browser, a night frame at 3x takes about 12% longer than before (the limit is 20%). At 1x it's about 20 to 35% longer. The spec sets no limit there, so it's one to feel for on the iPhone.
+- **Check:** new check: bulbs at 11 PM in 4 turns, no light on the lawn or brick, no seams, nothing through a person, off lamps, shadows, nothing worked out twice, and the switch.
+- **Deviation:** lamps and the fire pit in the yard still shine, but no longer light the lawn around them, since the spec says lamp light never lands on the lawn.
+- **Left:** Keegan's iPhone test. **Lose nothing:** no save key changed.
+
 ## Dec 22, 2026: The Find Sarah button shows her picture face (Designer mailbox, 2026-12-22-sarahs-sim-broken-art.md, Job 7)
 
 - **Built:** the small face in the top bar is her head as she stands on the map, in her hair, hat and pajamas. Her chin sits at the bottom of the button, so her whole face always shows. Only the tip of a tall hat is cut.
