@@ -113,6 +113,13 @@
   // opts.top: a holiday toast that tells her to do something; it sits in the clear band under the top bar, stays at least
   // 6 seconds, and a tap closes it
   G.toastQ = [];
+  var held = [];   // holiday toasts that came while the Creator was open: they wait until it's closed (creator fixes, Job 4)
+  function holdToasts() {
+    if (G.menu && G.menu.kind === 'creator') {
+      if (G.toastT && G.toastT.top) { held.push(G.toastT); G.toastT = null; }
+      G.toastQ = G.toastQ.filter(function (T) { if (T.top) held.push(T); return !T.top; });
+    } else if (held.length) G.toastQ = held.splice(0).concat(G.toastQ);
+  }
   G.toast = function (text, ms, line, opts) {
     var now = performance.now(), T = { text: text, line: line || '', ms: ms || 1600, top: !!(opts && opts.top), t0: now };
     T.until = now + T.ms;
@@ -142,7 +149,7 @@
   // ---------- modes and saves ----------
   function openMode(mode) {
     // toasts left from before belong to the last visit: the home opens with none waiting, so what opening it says comes first
-    G.toastT = null; G.toastNow = null; G.toastQ.length = 0;
+    G.toastT = null; G.toastNow = null; G.toastQ.length = 0; held.length = 0;
     var s = SS.modeSave(mode) || SS.newSave(mode);
     // the Philly home is where everyone lives; if she left off on another lot, it opens there after (build.js)
     var cur = s.home || 'philly'; s.home = 'philly'; s.homes = s.homes || {};
@@ -1187,6 +1194,7 @@
         if (G.menu) SS.drawMenu(G, W0, H);
       }
       if (G.toastT && now > G.toastT.until) G.toastT = null;
+      holdToasts();
       if (!G.toastT && G.toastQ.length) nextToast(now);
       if (G.toastT) SS.drawToast(G, W0, H, G.toastT);
       if (G.toastNow) { if (performance.now() < G.toastNow.until) SS.drawToast(G, W0, H, G.toastNow); else G.toastNow = null; }

@@ -7887,6 +7887,40 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     await ctx.close();
   }
 
+  // ---------- creator fixes 4. a bigger person in the Creator's mirror (Designer mailbox Dec 22, creator-fixes Job 4) ----------
+  {
+    const bad = [], { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    for (const [w, h] of [[430, 932], [375, 667], [320, 480]]) {
+      await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(80);
+      const r = await page.evaluate(async size => {
+        const G = SSG, out = [], wait = ms => new Promise(q => setTimeout(q, ms)); G.confirm = null; G.openMode('sandbox'); G.knock = null; G.menu = null; G.toastT = null; G.toastQ.length = 0;
+        // a holiday toast before and during the Creator waits; an ordinary one doesn't
+        G.toast('MERRY CHRISTMAS', 6500, 'x', { top: true }); SS.openCreator(G); const m = G.menu; await wait(120);
+        const up = () => !!(G.toastT && /CHRISTMAS|NEW YEAR/.test(G.toastT.text)); if (up()) out.push('the Christmas toast shows over the Creator');
+        G.toast('HAPPY NEW YEAR', 6500, 'y', { top: true }); await wait(120); if (up()) out.push('a holiday toast that comes in the Creator shows over it');
+        G.toast('PLAIN', 100, ''); await wait(60); if (!G.toastT || G.toastT.text !== 'PLAIN') out.push('an ordinary toast does not show in the Creator'); await wait(200);
+        // the person: whole pixels, twice the size at the tall screen, as Style does; clear of the name and on the rug
+        const top = G.H - SS.CREATOR_TRAY; m.p.outfit.hair = 'waves';
+        for (const a of ['adult', 'kid']) for (const f of [0, 1, 2, 3]) {
+          m.p.look.age = a; m.tab = 'body'; m.face = f; await wait(50); const img = SS.figure(G, 'draft', f, G.t), k = m.fig.w / img.width, want = SS.styleBig(img, top - 34) ? 2 : 1;
+          if (k !== want || m.fig.h !== img.height * k) out.push(a + ' turn ' + f + ' is drawn at ' + k + ' times, not ' + want); if (size === '430x932' && k !== 2) out.push(a + ' is not twice the size on a tall screen');
+          const d = img.getContext('2d').getImageData(0, 0, img.width, img.height).data; let y = 0; while (y < img.height && !d.slice(y * img.width * 4, (y + 1) * img.width * 4).some((q, i) => i % 4 === 3 && q > 128)) y++;
+          if (m.fig.y + y * k < 42) out.push(a + ' turn ' + f + ' runs over the name'); if (m.fig.y + m.fig.h > top) out.push(a + ' runs into the tray');
+        }
+        // the arrows: rose, with a white point at least 14 px tall, and they turn the person
+        m.face = 0; m.p.look.age = 'adult'; await wait(60); const cv = document.getElementById('cv'), z = cv.width / 240;
+        [[0, 3], [1, 1]].forEach(([i, want]) => { const h = G.hits.filter(q => q.w === 36 && q.h === 32)[i]; if (!h) { out.push('no big turn arrow'); return; } const d = cv.getContext('2d').getImageData(Math.round((h.x + 5) * z), Math.round((h.y + 3) * z), Math.round(26 * z), Math.round(26 * z)); let y0 = 99, y1 = -1; for (let q = 0; q < d.data.length; q += 4) if (d.data[q] > 250 && d.data[q + 1] > 250 && d.data[q + 2] > 250) { const y = Math.floor(q / 4 / d.width) / z; y0 = Math.min(y0, y); y1 = Math.max(y1, y); } if (y1 - y0 < 13) out.push('the arrow\'s point is ' + (y1 - y0) + ' px tall'); m.face = 0; h.fn(); if (m.face !== want) out.push('an arrow turns to ' + m.face); });
+        // the first tip: over the mirror, never on the tray, from either kind of tab, and never on the zoomed head where there's room
+        for (const tab of ['face', 'body', 'more']) { m.tab = tab; m.face = 0; await wait(60); G.tip = { key: 'creator', t0: 0 }; await wait(60); const T = G.tipAt; if (!G.tip || !T) { out.push('no tip on ' + tab); continue; } if (T.y + T.h > top) out.push('the tip on ' + tab + ' covers the cards: ' + T.y + ' to ' + (T.y + T.h) + ', the tray starts at ' + top); if (T.y < 20) out.push('the tip on ' + tab + ' covers the top bar'); const hd = m.fig.y + (tab === 'face' ? 33 : 0); if ((size !== '320x480' || tab === 'face') && T.y + T.h > hd && T.y < m.fig.y + (tab === 'face' ? m.fig.h : m.fig.h * .4)) out.push('the tip on ' + tab + ' covers the head'); G.tip = null; }
+        // closed: the waiting toasts come, in order
+        G.menu = null; G.tip = null; await wait(150); if (!up() || G.toastT.text !== 'MERRY CHRISTMAS') out.push('the Christmas toast does not come after the Creator closes'); G.toastT = null; await wait(60); if (!G.toastT || G.toastT.text !== 'HAPPY NEW YEAR') out.push('the second waiting toast is lost'); G.toastT = null; return out;
+      }, w + 'x' + h);
+      r.forEach(q => bad.push(w + ' x ' + h + ': ' + q));
+    }
+    bad.push(...errors); await ctx.close();
+    report('a bigger person in the Creator (creator fixes 4): twice the size where there is room, bold arrows, the tip over the mirror, the holiday toast waits', bad);
+  }
+
   await browser.close(); server.close();
   console.log(failed ? `\n${failed} problem(s)` + (ART_CODE ? ' (art: code)' : '') : '\nall checks passed' + (ART_CODE ? ' (art: code)' : ''));
   process.exit(failed ? 1 : 0);
