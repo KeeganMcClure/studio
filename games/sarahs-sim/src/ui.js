@@ -164,7 +164,10 @@
   };
   var THUMB = {};
   SS.thumb = function (id, sw, colors, pats) { // a piece drawn small for its card (in its stored colors, on the Storage tab)
-    var k = id + '|' + (sw || 0) + (colors ? JSON.stringify(colors) : '') + (pats ? JSON.stringify(pats) : ''); if (THUMB[k]) return THUMB[k];
+    var k = id + '|' + (sw || 0) + (colors ? JSON.stringify(colors) : '') + (pats ? JSON.stringify(pats) : '');
+    return SS.keepArt(THUMB, k, function () { return makeThumb(k, id, sw, colors, pats); });
+  };
+  function makeThumb(k, id, sw, colors, pats) {
     var d = SS.DEF[id], tmp = { uid: 'thumb-' + k, id: id, r: 0, sw: sw || 0, props: true, lit: !!d.lamp, colors: colors, pats: pats };
     var sp = SS.pieceSprite(tmp, null, 0, d.kind === 'wall' ? { rot: 0 } : { rot: 0 });
     // trim to what was drawn
@@ -172,8 +175,8 @@
     for (var yy = 0; yy < cv.height; yy++) for (var xx = 0; xx < cv.width; xx++) if (data[(yy * cv.width + xx) * 4 + 3] > 20) { l = Math.min(l, xx); r = Math.max(r, xx); t = Math.min(t, yy); b = Math.max(b, yy); }
     var out = document.createElement('canvas'); out.width = Math.max(1, r - l + 1); out.height = Math.max(1, b - t + 1); out.getContext('2d').drawImage(cv, l, t, out.width, out.height, 0, 0, out.width, out.height);
     SS.forgetSprite(tmp.uid);
-    THUMB[k] = out; return out;
-  };
+    return out;
+  }
   function drawThumb(c, id, x, y, w, h, sw, colors, pats) {
     var th = SS.thumb(id, sw, colors, pats), k = Math.min(w / th.width, h / th.height, 1);
     var dw = Math.round(th.width * k), dh = Math.round(th.height * k);

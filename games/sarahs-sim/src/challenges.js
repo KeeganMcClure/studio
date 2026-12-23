@@ -221,7 +221,7 @@
     var ph = Math.min(90, h - 186), px = x + 12, py = y + 44;
     R(c, px - 2, py - 2, w - 20, ph + 4, '#fff'); R(c, px + (w - 24) / 2 - 1, py - 4, 3, 4, P.rose);
     if (r.outfitImg) { R(c, px, py, w - 24, ph, '#f3d2c4'); c.imageSmoothingEnabled = false; var k = Math.min(1, ph / r.outfitImg.height); c.drawImage(r.outfitImg, Math.round(px + (w - 24) / 2 - r.outfitImg.width * k / 2), py, r.outfitImg.width * k, r.outfitImg.height * k); }
-    else { if (!r.img) r.img = SS.drawRecipe(r.pic, w - 24, ph, SS.look(new Date(2026, 0, 1, 12), 'sandbox'), 'chal:' + ch.id + ':' + r.t0); c.imageSmoothingEnabled = false; c.drawImage(r.img, px, py); }
+    else { var shot = SS.keepArt(r, 'img', function () { return SS.drawRecipe(r.pic, w - 24, ph, SS.look(new Date(2026, 0, 1, 12), 'sandbox'), 'chal:' + ch.id + ':' + r.t0); }); c.imageSmoothingEnabled = false; c.drawImage(shot, px, py); }
     var ly = py + ph + 8;
     clientFaces(c, ch, x + 10, ly, 30);
     var words = ('"' + r.line + '"').split(' '), lines = ['']; words.forEach(function (wd) { var l = lines[lines.length - 1]; if (SS.vtw(l + ' ' + wd, 11) < w - 56) lines[lines.length - 1] = (l ? l + ' ' : '') + wd; else lines.push(wd); });

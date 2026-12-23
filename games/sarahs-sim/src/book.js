@@ -233,20 +233,17 @@
 
   // ---------- drawing a snapshot from its recipe (cached once drawn) ----------
   // Moments about the two of them or one person are portraits (below); the rest, and any portrait whose people have no picture,
-  // are the room shot. A portrait still waiting for its pictures to decode shows the room shot until they have (kept per
-  // A.version, so it's drawn again once), then the portrait is kept
+  // are the room shot. A portrait still waiting for its pictures to decode shows the room shot until they have, and either one
+  // is drawn again when pictures it was waiting for arrive (SS.keepArt)
   var SNAP = {};
   SS.snapshot = function (id, w, h) {
-    var key = id + '|' + w + 'x' + h; if (SNAP[key]) return SNAP[key];
     var e = SS.book().moments[id]; if (!e || !e.snap) return null;
-    var look = SS.look(new Date(e.date), e.mode), pt = portrait(id, e, w, h, look);
-    if (pt) return (SNAP[key] = pt);
-    var A = window.StudioArt, v = pt === false && A ? A.version : -1, wk = key + '|wait';
-    if (v >= 0) { var wt = SNAP[wk]; if (wt && wt.v === v) return wt.im; }
-    var room = SS.drawRecipe(e.snap, w, h, look, 'snap:' + id);
-    if (v >= 0) SNAP[wk] = { v: v, im: room }; else { SNAP[key] = room; delete SNAP[wk]; }
-    return room;
+    return SS.keepArt(SNAP, id + '|' + w + 'x' + h, function () { return makeSnap(id, e, w, h); });
   };
+  function makeSnap(id, e, w, h) {
+    var look = SS.look(new Date(e.date), e.mode), pt = portrait(id, e, w, h, look);
+    return pt || SS.drawRecipe(e.snap, w, h, look, 'snap:' + id);
+  }
 
   // ---------- portraits (spec 007 part A, Portrait photos; mockups/memory-book-photos-v2, option B) ----------
   // Which photo each moment is: a pose picture at photo size (pair: one picture of the two of them; one: a single pose; two:
@@ -292,14 +289,12 @@
       var who = P0.stand === 'wore' ? (e.with && e.with[0] ? [e.with[0]] : ['sarah']) : P0.stand === 'with' ? ['sarah'].concat((e.with || []).filter(function (k) { return k !== 'sarah'; }).slice(0, 2)) : P0.stand;
       for (i = 0; i < who.length; i++) {
         var f = who[i] === 'sarah' || who[i] === 'keegan' ? SS.artStyleFig(who[i], wearIn(r, who[i])) : otherFig(G, who[i]);
-        if (!f) return A.version !== undefined && pendingDecode(A) ? false : null;
+        if (!f) return null;   // no picture, or its layers are still decoding
         figs.push({ stand: f, who: who[i] });
       }
     }
     return drawPortrait(r, w, h, look, id, figs);
   }
-  // any picture still decoding (a figure that isn't there yet may just be waiting for its layers)
-  function pendingDecode(A) { return Object.keys(A.src).length > Object.keys(A.img).length + A.failed.length; }
   var BLUR = null;   // can this browser blur a canvas drawing? Where it can't, the backdrop is left sharp
   function drawPortrait(r, w, h, look, id, figs) {
     var out = document.createElement('canvas'); out.width = w; out.height = h; var oc = out.getContext('2d'); oc.imageSmoothingEnabled = false;
@@ -357,7 +352,7 @@
     var cv = document.createElement('canvas'); cv.width = SS.WORLD[0]; cv.height = SS.WORLD[1];
     var k0 = SS.view.k, L0 = SS.view.L, q, sx, sy, cw = r.span || 176, ch = Math.round(cw * h / w); SS.view.k = r.k || 0; SS.view.L = W.lot;   // drawn in the view it was seen in
     try {
-      SS.drawScene(cv.getContext('2d'), W, { version: tag || 'recipe', floor: r.f, walls: 'cut', t: 0, look: look, agents: agents }); q = SS.vp(r.x, r.y, r.f * SS.FH + 10);
+      SS.drawScene(cv.getContext('2d'), W, { version: (tag || 'recipe') + '|' + SS.artVersion(), floor: r.f, walls: 'cut', t: 0, look: look, agents: agents }); q = SS.vp(r.x, r.y, r.f * SS.FH + 10);
       sx = Math.round(q[0] + OFF[0] - cw / 2); sy = Math.round(q[1] + OFF[1] - ch / 2 - 12);
     } finally { SS.view.k = k0; SS.view.L = L0; SS.setLot(SS.G && SS.G.W ? SS.G.W.lot : 16); }
     var out = document.createElement('canvas'); out.width = w; out.height = h; var oc = out.getContext('2d'); oc.imageSmoothingEnabled = false;

@@ -94,7 +94,7 @@
     return { placed: placed, stored: stored };
   };
   var PICS = {};
-  SS.favPicture = function (fav, i, w, h) { var k = i + ':' + fav.made + ':' + w + 'x' + h; return PICS[k] || (PICS[k] = SS.drawRecipe(fav.pic, w, h, SS.look(new Date(2026, 0, 1, 12), 'sandbox'), 'fav:' + k)); };
+  SS.favPicture = function (fav, i, w, h) { var k = i + ':' + fav.made + ':' + w + 'x' + h; return SS.keepArt(PICS, k, function () { return SS.drawRecipe(fav.pic, w, h, SS.look(new Date(2026, 0, 1, 12), 'sandbox'), 'fav:' + k); }); };
 
   // ---------- the Favorites screen (favorites-v1) ----------
   var P = SS.P, R = SS.R, txt = SS.txt;

@@ -7559,6 +7559,36 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     await ctx.close();
   }
 
+  // ---------- kept drawings and late pictures (Designer mailbox, Dec 22, broken art 6): a catalog card or a memory book photo drawn
+  // before its pictures decoded is drawn again when they have ----------
+  if (!ART_CODE) {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-07-13&clock=11:00', lazy: true });
+    const r = await page.evaluate(async () => {
+      const G = SSG, A = StudioArt, out = [], frame = () => new Promise(r => requestAnimationFrame(() => r())), rest = async () => { for (let i = 0; i < 400; i++) { await new Promise(r => setTimeout(r, 25)); if (!A.busy()) return; } out.push('pictures never finished decoding'); };
+      const px = cv => cv.width + 'x' + cv.height + ':' + cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data.join();
+      if (A.eager) out.push('the pass is not lazy (SS_ART_EAGER is set)');
+      G.confirm = null; G.menu = null; G.pop = null; G.openMode('sandbox');
+      // the memory book first, while the room itself is still decoding: a room photo and a portrait
+      ['cat-sun', 'kiss'].concat(SS.MOMENTS.map(m => m.id)).slice(0, 6).forEach(id => SS.moment(G, id)); G.pop = null;
+      const ids = Object.keys(SS.book().moments), early = ids.map(id => px(SS.snapshot(id, 90, 60)));
+      // every page of every catalog tab, as she flicks through them right after opening the game
+      G.setState ? G.setState('catalog') : (G.state = 'catalog'); const shown = [];
+      for (const tab of SS.catalogTabs(G)) { const list = G.catalogList(tab).items.filter(it => it.def && !it.def.plant && !it.ground && it.def.moves !== 'tick'); G.tray.tab = tab; G.tray.page = 0; await frame(); list.forEach(it => { if (!shown.some(q => q.id === it.id)) shown.push({ id: it.id, sw: it.sw, colors: it.colors, pats: it.pats, first: px(SS.thumb(it.id, it.sw, it.colors, it.pats)) }); }); }
+      // the screen asks for them every frame, and one picture arriving can start the next (a turn, a lamp's light), until none is on its way
+      for (let i = 0; i < 40; i++) { await rest(); shown.forEach(q => SS.thumb(q.id, q.sw, q.colors, q.pats)); ids.forEach(id => SS.snapshot(id, 90, 60)); if (!A.busy()) break; }
+      let late = 0; const kept = shown.map(q => px(SS.thumb(q.id, q.sw, q.colors, q.pats))), snaps = ids.map(id => px(SS.snapshot(id, 90, 60)));
+      await A.loadAll(); await rest();
+      shown.forEach((q, i) => { if (q.first !== kept[i]) late++; const now = px(SS.thumb(q.id, q.sw, q.colors, Object.assign({ fresh: 1 }, q.pats))); if (now !== kept[i]) out.push(q.id + ': its card keeps an old picture'); });
+      SS.forgetBook(); let lateSnaps = 0; ids.forEach((id, i) => { if (early[i] !== snaps[i]) lateSnaps++; if (px(SS.snapshot(id, 90, 60)) !== snaps[i]) out.push(id + ': its memory book photo keeps an old picture'); });
+      if (shown.length < 200) out.push('only ' + shown.length + ' cards looked at'); if (!late) out.push('no card was drawn early, so nothing was tried'); if (!lateSnaps) out.push('no book photo was drawn early, so nothing was tried');
+      // kept once nothing is on its way: the same drawing, not a new one every frame
+      const q = shown[0]; if (SS.thumb(q.id, q.sw, q.colors, q.pats) !== SS.thumb(q.id, q.sw, q.colors, q.pats)) out.push('a card is drawn again every frame');
+      return { out: out.slice(0, 30), n: shown.length, late, lateSnaps };
+    });
+    report('cards and photos drawn before their pictures (Dec 22): ' + r.n + ' catalog cards (' + r.late + ' first drawn early) and the memory book (' + r.lateSnaps + ' early) show the finished pictures', r.out.concat(errors));
+    await ctx.close();
+  }
+
   await browser.close(); server.close();
   console.log(failed ? `\n${failed} problem(s)` + (ART_CODE ? ' (art: code)' : '') : '\nall checks passed' + (ART_CODE ? ' (art: code)' : ''));
   process.exit(failed ? 1 : 0);

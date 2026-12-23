@@ -49,19 +49,23 @@
   // decoded or failed; a failed picture is left out (its thing draws in code) and named in StudioArt.failed.
   // opts.allow: the ids a game has switched on (a list, or '*' for all). A game turns pictures on a batch at a time, after
   // checking them, so an approved picture can sit in the pack and stay unused until then. Left out: every approved id.
-  var SRC = {}, LOADING = {}, bump = null;
+  var SRC = {}, LOADING = {}, bump = null, GOING = 0;
   A.src = SRC;
   // a picture finished decoding: everything keyed by A.version draws again, once for a burst of pictures
   function decoded() { if (bump) return; bump = setTimeout(function () { bump = null; A.version++; }, 30); }
+  // are any pictures on their way (decoding, or decoded and about to move A.version on)? Something drawn now may be missing one,
+  // so a game that keeps the drawing keeps it for this A.version only, and for good once nothing is on its way
+  A.busy = function () { return GOING > 0 || !!bump; };
   // start decoding one picture key (no-op once started); returns a promise that settles when it has decoded or failed
   function decode(k) {
     if (A.img[k]) return Promise.resolve();
     if (LOADING[k]) return LOADING[k];
     if (!SRC[k]) return Promise.resolve();
+    GOING++;
     return (LOADING[k] = new Promise(function (done) {
       var im = new Image();
-      im.onload = function () { A.img[k] = im; A.loaded++; decoded(); done(); };
-      im.onerror = function () { A.failed.push(k); done(); };
+      im.onload = function () { GOING--; A.img[k] = im; A.loaded++; decoded(); done(); };
+      im.onerror = function () { GOING--; A.failed.push(k); done(); };
       im.src = SRC[k];
     }));
   }
