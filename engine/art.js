@@ -177,7 +177,7 @@
     var k = id + '.' + view, got = PREP.get(k); if (got) return got;
     var im = img(k), pm = img(k + '.parts'), w = im.width, h = im.height;
     var cv = canvas(w, h), c = cv.getContext('2d'); c.drawImage(im, 0, 0);
-    var px = c.getImageData(0, 0, w, h).data, part = new Uint8Array(w * h), L = new Float32Array(w * h), sum = [0, 0, 0, 0, 0, 0, 0], n = [0, 0, 0, 0, 0, 0, 0];
+    var px = c.getImageData(0, 0, w, h).data, part = new Uint8Array(w * h), L = new Float32Array(w * h), sum = [0, 0, 0, 0, 0, 0, 0], n = [0, 0, 0, 0, 0, 0, 0], litSum = [0, 0, 0, 0, 0, 0, 0], litN = [0, 0, 0, 0, 0, 0, 0];
     var mp = null;
     if (pm) { var mc = canvas(w, h).getContext('2d'); mc.drawImage(pm, 0, 0); mp = mc.getImageData(0, 0, w, h).data; }
     for (var i = 0; i < w * h; i++) {
@@ -186,35 +186,39 @@
       var p = 255;
       if (mp && mp[i * 4 + 3] > 127) { var mh = hex2(mp[i * 4], mp[i * 4 + 1], mp[i * 4 + 2]), q = KEY.indexOf(mh); if (q >= 0) p = q + 1; }
       part[i] = p;
-      if (p !== 255) { sum[p] += L[i]; n[p]++; }
+      if (p !== 255) { sum[p] += L[i]; n[p]++; if (L[i] >= A.OUTLINE.dark) { litSum[p] += L[i]; litN[p]++; } }
     }
-    var avg = sum.map(function (s, j) { return n[j] ? s / n[j] : 128; });
+    var avg = sum.map(function (s, j) { return n[j] ? s / n[j] : 128; }), lit = litSum.map(function (s, j) { return litN[j] ? s / litN[j] : avg[j]; });   // lit: the average without the near-black pixels (opts.tone)
     // the game's part name for each key color
     var e = A.list[id], names = {};
     Object.keys((e && e.parts) || {}).forEach(function (col) { var q = KEY.indexOf(col.toLowerCase()); if (q >= 0) names[q + 1] = e.parts[col]; });
-    return PREP.set(k, { w: w, h: h, px: px, part: part, L: L, avg: avg, names: names, count: n }, w * h * 2.25);   // about 9 bytes a pixel, counted against a canvas's 4
+    return PREP.set(k, { w: w, h: h, px: px, part: part, L: L, avg: avg, lit: lit, names: names, count: n }, w * h * 2.25);   // about 9 bytes a pixel, counted against a canvas's 4
   }
   A.parts = function (id, view) { if (!A.has(id, view)) return null; var P = prep(id, view), out = {}; for (var q = 1; q <= 6; q++) if (P.count[q] && P.names[q]) out[P.names[q]] = P.count[q]; return out; };
 
   // the lightness rule (spec 012, part C): the chosen color scaled by how light this pixel is against its part's average;
   // darker pixels come out darker, lighter ones blend toward white, never past it
-  function shadeTo(c3, ratio) {
+  function shadeTo(c3, ratio, hi) {   // hi: blend toward this color instead of white
     if (ratio <= 1) return [c3[0] * ratio, c3[1] * ratio, c3[2] * ratio];
-    var k = Math.min(1, ratio - 1); return [c3[0] + (255 - c3[0]) * k, c3[1] + (255 - c3[1]) * k, c3[2] + (255 - c3[2]) * k];
+    var k = Math.min(1, ratio - 1); hi = hi || WHITE; return [c3[0] + (hi[0] - c3[0]) * k, c3[1] + (hi[1] - c3[1]) * k, c3[2] + (hi[2] - c3[2]) * k];
   }
+  var WHITE = [255, 255, 255];
   function nearest(c3, tones) { var best = tones[0], bd = 1e9; tones.forEach(function (t) { var d = (t[0] - c3[0]) * (t[0] - c3[0]) + (t[1] - c3[1]) * (t[1] - c3[1]) + (t[2] - c3[2]) * (t[2] - c3[2]); if (d < bd) { bd = d; best = t; } }); return best; }
 
+  // opts.tone: { part: highlight } for a part whose dark outline is drawn in it (hair in a pose picture): near-black pixels
+  // stay out of its average, and its light pixels blend toward its own highlight color, so it doesn't wash out to white
   A.paint = function (id, view, colors, opts) {
     if (!A.has(id, view)) return null;
     opts = opts || {}; colors = colors || {};
     var pk = opts.patterns ? Object.keys(opts.patterns).map(function (p) { return p + ':' + (opts.patternKey ? opts.patternKey[p] : 1); }).join(',') : '';
-    var key = id + '.' + view + '|' + JSON.stringify(colors) + '|' + pk + '|' + (opts.snap ? 's' : '') + (opts.outline ? (opts.flip ? '|of' : '|o') : '');
+    var key = id + '.' + view + '|' + JSON.stringify(colors) + '|' + pk + '|' + (opts.snap ? 's' : '') + (opts.outline ? (opts.flip ? '|of' : '|o') : '') + (opts.tone ? '|t' + JSON.stringify(opts.tone) : '');
     var hit = PAINT.get(key); if (hit) return hit;
     var P = prep(id, view), w = P.w, h = P.h, cv = canvas(w, h), c = cv.getContext('2d'), out = c.createImageData(w, h), d = out.data;
-    var col = {}, pat = {}, tones = {};
+    var col = {}, pat = {}, tones = {}, tone = {};
     for (var q = 1; q <= 6; q++) {
       var name = P.names[q]; if (!name) continue;
       if (colors[name]) col[q] = rgb(colors[name]);
+      if (opts.tone && opts.tone[name]) tone[q] = rgb(opts.tone[name]);
       if (opts.patterns && opts.patterns[name]) { var pc = opts.patterns[name](w, h, colors[name]); if (pc) pat[q] = pc.getContext('2d').getImageData(0, 0, w, h).data; }
       if (opts.snap && colors[name]) tones[q] = opts.snap(colors[name]).map(rgb);
     }
@@ -225,7 +229,7 @@
       if (p !== 255 && (col[p] || pat[p])) {
         var base = col[p] || [r, g, b];
         if (pat[p] && pat[p][o + 3]) base = [pat[p][o], pat[p][o + 1], pat[p][o + 2]];
-        var s = shadeTo(base, P.L[i] / (P.avg[p] || 1));
+        var s = shadeTo(base, P.L[i] / ((tone[p] ? P.lit[p] : P.avg[p]) || 1), tone[p]);
         if (tones[p] && !pat[p]) s = nearest(s, tones[p]);
         r = s[0]; g = s[1]; b = s[2];
       }

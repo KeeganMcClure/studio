@@ -1192,6 +1192,7 @@
   }
   // someone who sits in the pictures (Sarah or Keegan, dressed from Style), so the seats' cushion spots fit them (seats.js)
   SS.artSits = function (who, D) { return !!(A.any() && (who === 'sarah' || who === 'keegan') && SS.G && SS.G.save && D && D.k && A.has('pose-lounge', who + '.map.side')); };
+  function mixHex(a, b, k) { return '#' + [1, 3, 5].map(function (i) { var x = parseInt(a.substr(i, 2), 16), y = parseInt(b.substr(i, 2), 16); return ('0' + Math.round(x + (y - x) * k).toString(16)).slice(-2); }).join(''); }
   function wearColors(G, who, D) {
     var S = SS.SPR, L = SS.lookOf(G, who), skin = L && L.skin ? L.skin[1] : undefined, sl = S.sleeve(D), lw = S.legWear(D);
     // a coat is the top in a pose (its sleeves too, unless it has none, like the puffer vest); then a dress; then the top
@@ -1201,9 +1202,16 @@
     if (who === 'keegan' && !D.coat && !D.dress && !D.top) top = skin;
     var slSlot = D.coat && D.coatArms !== false ? 'coat' : D.dress ? 'dress' : 'top', sleeves = sl.longS && !sl.bare ? seenColor(D, slSlot, sl.mid) : skin;
     var bottoms = lw.bare ? lw.r[1] : seenColor(D, D.dress && D.dressPants ? 'dress' : D.dress ? 'dress' : 'bottom', lw.r[1]);
-    return { top: top, sleeves: sleeves, bottoms: bottoms, shoes: D.shoes ? D.shoes.r[1] : skin, skin: skin,
-      hair: personColors('hair', null, L, SS.hairColors(G, who)).hair };
+    // the hair: her standing hair picture is part hair, part highlight; a pose picture has the one part, so it takes the two
+    // mixed as they are in the picture of the style she wears, to match her standing
+    var hair = personColors('hair', null, L, SS.hairColors(G, who)), hid = D.outfit && D.outfit.hair, hp = hid && A.has(hid, layerView(hid, who, 'style.front')) && A.parts(hid, layerView(hid, who, 'style.front'));
+    if (hp && hp.hi && hair.hi) hair = { hair: mixHex(hair.hair, hair.hi, hp.hi / (hp.hi + (hp.hair || 0))), hi: hair.hi };
+    return { top: top, sleeves: sleeves, bottoms: bottoms, shoes: D.shoes ? D.shoes.r[1] : skin, skin: skin, hair: hair.hair, hairHi: hair.hi };
   }
+  // a pose picture painted in these colors (wearColors). Its hair's dark outline is part of the hair in the part map, which
+  // washed the hair out to pink or grey: it's shaded without the outline, its light toward the hair's own highlight, never
+  // white (Designer mailbox, Dec 22, broken art 5)
+  function paintPose(id, view, cs) { return A.paint(id, view, cs, { tone: { hair: cs.hairHi } }); }
   SS.artPoseColors = wearColors;
   function wearsSkirt(D) { return !!((D.dress && !D.dressPants) || (D.bottom && D.bottom.kind === 'skirt')); }
   SS.artWearsSkirt = wearsSkirt;
@@ -1242,11 +1250,11 @@
     // the picture, then the face and the hat at its head points (art.json heads), then on screen, flipped like A.draw. At 2x and
     // 3x zoom the zoom picture (twice the map's canvas, spec 015 part C) goes under them, and what the code draws over the map
     // picture is drawn at map size on a clear layer and laid over it scaled up
-    var pic = A.paint(id, view, colors, {}), cv = document.createElement('canvas'); cv.width = pic.width; cv.height = pic.height;
+    var pic = paintPose(id, view, colors), cv = document.createElement('canvas'); cv.width = pic.width; cv.height = pic.height;
     // at 3x a pose's zoom3 picture (three times the map's, Keegan's call Dec 18: sitting) is drawn 1:1 in place of the zoom one
     var zv = zoomZ() && view.replace(/(^|\.)map\./, '$1zoom.'), z3 = SS.ZOOM === 3 && view.replace(/(^|\.)map\./, '$1zoom3.');
     if (z3 && A.has(id, z3)) zv = z3;
-    var zpic = zv && A.has(id, zv) ? A.paint(id, zv, colors, {}) : null;
+    var zpic = zv && A.has(id, zv) ? paintPose(id, zv, colors) : null;
     var pc = cv.getContext('2d'); if (!zpic) pc.drawImage(pic, 0, 0);
     // the skirt pictures share the canvas and anchor of Sarah's (PR #478), so they borrow her head points where they have none
     var hp = (A.entry(id) || {}).heads, hd = hp && (hp[P[2] === 'pair' ? 'map.side' : view] || hp[view.replace(/^sarah-skirt\./, 'sarah.')]);
@@ -1255,12 +1263,12 @@
     // (POSE_CODE_FACE turns it back on); asleep: the cap off in bed
     else if (hd && id !== 'pose-sleep') { if (POSE_CODE_FACE) poseFace(pc, who, G, o, hd, P[1], a0(o)); poseHat(pc, who, D, hd, P[1]); }
     var beard = hd && who === 'keegan' && P[2] !== 'pair' && id !== 'pose-sleep' && P[1] !== 'back' && (hd.face || hd.head);   // his beard (free animation fixes, Job 8)
-    if (beard && !zpic) poseBeard(pc, pic, G, hd, 1, id + '.' + view);
-    if (id === 'pose-phone') { if (hd && !P[2]) phoneGlow(pc, hd); }
+    if (beard && !zpic) poseBeard(pc, pic, G, hd, 1, id + '.' + view, colors);
+    if (id === 'pose-phone') { if (hd && !P[2]) phoneGlow(pc, hd, who === 'sarah' && (((A.entry(id) || {}).hands || {})[view] || [])[0]); }
     else if (o.arms === 'phone' && hd && P[1] !== 'back') lapPhone(pc, hd, P[1] === 'side');
     if (P[2] === 'game' && hd) lapPad(pc, hd, colors.skin, (o.act && o.act.t) || 0);
     var X = Math.round(ax), Y = Math.round(ay);
-    if (zpic) { var zc = document.createElement('canvas'); zc.width = zpic.width; zc.height = zpic.height; var zx = zc.getContext('2d'); zx.imageSmoothingEnabled = false; zx.drawImage(zpic, 0, 0); if (beard) poseBeard(zx, zpic, G, hd, zpic.width / pic.width, id + '.' + zv);   /* on zoom3 too: it marks most of his beard as hair, but its grey highlights, brows and hairline are fixed */ zx.drawImage(cv, 0, 0, zc.width, zc.height); cv = zc; }
+    if (zpic) { var zc = document.createElement('canvas'); zc.width = zpic.width; zc.height = zpic.height; var zx = zc.getContext('2d'); zx.imageSmoothingEnabled = false; zx.drawImage(zpic, 0, 0); if (beard) poseBeard(zx, zpic, G, hd, zpic.width / pic.width, id + '.' + zv, colors);   /* on zoom3 too: it marks most of his beard as hair, but its grey highlights, brows and hairline are fixed */ zx.drawImage(cv, 0, 0, zc.width, zc.height); cv = zc; }
     if (P[2] === 'book' || P[2] === 'apple') holds(cv.getContext('2d'), P[2], zpic ? zpic.width / pic.width : 1, colors, (o.act && o.act.stage) || 0);
     if (P[2] !== 'pair') { cv = poseMove(cv, id, zpic ? zv : view, o, hd, zpic ? zpic.width / pic.width : 1); posePage(cv.getContext('2d'), id, zpic ? zv : view, o, zpic ? zpic.width / pic.width : 1); }   // a pose that moves a little (Job 4)
     seen(zpic ? 'pose' : 'map-pose'); SS.lastPoseDrawn = id + '.' + view; SS.lastPoseZoom = zpic ? id + '.' + zv : null;   // (the checks: which picture was drawn last, and its zoom picture)
@@ -1349,8 +1357,10 @@
   // shape, sideburns to chin. His clothes stay (the part map), and skin, hair and outline aren't grey, so they stay too. At 2x
   // and 3x the zoom picture the same way, at its own size. Not from behind, not in the hug and the kiss (no face), not
   // asleep, and not when he has no beard (Style)
-  function poseBeard(c, pic, G, hd, s, k) {
-    var L = SS.lookOf(G, 'keegan'); if (!L || !L.beard) return;
+  // The grey is read off the picture painted without the hair tone (paintPose washes nothing out, Dec 22); with no beard those
+  // pixels keep that grey, a bare chin, as before
+  function poseBeard(c, pic, G, hd, s, k, cs) {
+    var L = SS.lookOf(G, 'keegan'); if (!L) return; if (cs) pic = A.paint(k.split('.')[0], k.split('.').slice(1).join('.'), cs, {}) || pic; if (!L.beard && !cs) return;
     var f = hd.face || hd.head, h = hd.head, H = SS.hairColors(G, 'keegan') || [], col = H[1] || '#4a3226';
     var y0 = f[1] * s, y1 = (h[3] + 1) * s, x0 = h[0] * s, x1 = (h[2] + 1) * s, W = pic.width;
     if (y1 <= y0 || x1 <= x0) return;
@@ -1366,16 +1376,15 @@
       }
       if (BEARD_AT) { if (!memo) BEARD_AT.set(pic, memo = {}); memo[key] = px; }
     }
-    c.fillStyle = col; for (var j = 0; j < px.length; j += 2) c.fillRect(px[j], px[j + 1], 1, 1);
+    c.fillStyle = col; for (var j = 0; j < px.length; j += 2) { if (L.beard) c.fillRect(px[j], px[j + 1], 1, 1); else c.drawImage(pic, px[j], px[j + 1], 1, 1, px[j], px[j + 1], 1, 1); }
   }
   var BEARD_AT = typeof WeakMap === 'function' ? new WeakMap() : null;
   SS.artPoseBeard = poseBeard;
   // the phone's glow over pose-phone (code, spec 012 part D, People 13): the screen faces her, so its light spills up over the
-  // phone's top edge between her hands, just under the head box, and lights her chin from below
-  function phoneGlow(c, hd) {
-    var h = hd.head, mx = Math.round((h[0] + h[2]) / 2), by = h[3];
-    c.fillStyle = 'rgba(190,225,255,.18)'; c.fillRect(mx - 3, by - 2, 6, 2);
-    c.fillStyle = 'rgba(200,235,255,.7)'; c.fillRect(mx - 2, by + 2, 4, 1);
+  // phone's top edge between her hands (nothing on her chin: it read as a pale bar, Dec 22)
+  function phoneGlow(c, hd, thumb) {   // thumb: her thumb hand's box (art.json hands); Sarah holds hers lower, 3 px over it
+    var h = hd.head, mx = Math.round((h[0] + h[2]) / 2), at = thumb ? [thumb[0], thumb[1] - 3] : [mx - 2, h[3] + 2];
+    c.fillStyle = 'rgba(200,235,255,.7)'; c.fillRect(at[0], at[1], 4, 1);
   }
   // sitting with the phone: a small phone held upright in her lap between her hands, its back to you, and its light on her
   // chin (from the head box: the hands sit about 8 rows under the chin on the sit pictures)
@@ -1411,8 +1420,8 @@
   SS.artBath = function (c, who, x, y, o) {
     if (!A.any() || (who !== 'sarah' && who !== 'keegan')) return false;
     var G = SS.G, D = G && G.save && SS.mapWear && SS.mapWear(G, who), v = who + '.map.front'; if (!D || !D.k || !A.has('pose-bath', v)) return false;
-    var cs = wearColors(G, who, D), pic = A.paint('pose-bath', v, { skin: cs.skin, hair: cs.hair }, {}), an = A.anchor('pose-bath', v), X = Math.round(x), Y = Math.round(y);
-    var zv = zoomZ() && who + '.zoom.front', zpic = zv && A.has('pose-bath', zv) ? A.paint('pose-bath', zv, { skin: cs.skin, hair: cs.hair }, {}) : null;
+    var cs = wearColors(G, who, D), pic = paintPose('pose-bath', v, { skin: cs.skin, hair: cs.hair, hairHi: cs.hairHi }), an = A.anchor('pose-bath', v), X = Math.round(x), Y = Math.round(y);
+    var zv = zoomZ() && who + '.zoom.front', zpic = zv && A.has('pose-bath', zv) ? paintPose('pose-bath', zv, { skin: cs.skin, hair: cs.hair, hairHi: cs.hairHi }) : null;
     // the picture's bubbles stay in the tub (Dec 22, broken art 4): any of them off the tub's own picture isn't drawn
     if (o && o.over) { var kz = zpic ? zpic.width / pic.width : 1, on = function (x, y) { x /= kz; y /= kz; return o.over(o.flip ? X + an[0] + 1 - x : X - an[0] + x, Y - an[1] + y); }, fk = o.over.key + '|' + !!o.flip; if (zpic) zpic = foamIn(zpic, zv, on, fk); else pic = foamIn(pic, v, on, fk); }
     c.save();
@@ -1443,7 +1452,7 @@
     var G = SS.G; if (!A.any() || !G || !G.save || (who !== 'sarah' && who !== 'keegan')) return null;
     var v = who + '.map.front', D = SS.mapWear && SS.mapWear(G, who, true); if (!D || !D.k || !A.has('pose-bed-solo', v)) return null;
     var cs = wearColors(G, who, D); seen('bed-solo');
-    return { im: A.paint('pose-bed-solo', v, { top: cs.top, skin: cs.skin, hair: cs.hair }, {}), an: A.anchor('pose-bed-solo', v) };
+    return { im: paintPose('pose-bed-solo', v, { top: cs.top, skin: cs.skin, hair: cs.hair, hairHi: cs.hairHi }), an: A.anchor('pose-bed-solo', v) };
   };
   // a slow breath under the blanket (Job 5): about every 4 seconds the blanket's top rows rise 1 px (k pixels of a picture k
   // times the map's size) for a second and a half. The blanket is the light blue below the pillow; each column's top few blue
@@ -1470,7 +1479,7 @@
   // Returns { im, an } (the anchor: the feet), null when there's no picture (the moment keeps its room shot), or false while
   // the picture is still decoding (try again)
   function photoPic(id, view, colors) {
-    if (A.has(id, view)) return { im: A.paint(id, view, colors, {}), an: A.anchor(id, view), view: view };
+    if (A.has(id, view)) return { im: paintPose(id, view, colors), an: A.anchor(id, view), view: view };
     return A.src[id + '.' + view] && A.failed.indexOf(id + '.' + view) < 0 ? false : null;
   }
   SS.artPhotoPose = function (id, who, D) {

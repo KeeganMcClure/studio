@@ -2,6 +2,16 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 22, 2026: Hair in poses matches hair standing (Designer mailbox, 2026-12-22-sarahs-sim-broken-art.md, Job 5)
+
+- **Built:** in every pose picture, the bath, bed and the memory book's portraits, hair is shaded without its dark outline, and its light parts go toward the hair's own highlight, never white (`engine/art.js`, `tone`, used only by poses). No furniture color changes.
+- **Matched to standing:** Sarah's hair standing is about half highlight color, so the poses mix in the same share for the style she's wearing.
+- **The phone:** the pale bar on the chin is gone. Sarah's strip of light also sat on her neck, so it's now at the top edge of her phone.
+- **Keegan's beard:** as it was, in his hair color, and a bare chin when Style takes it off.
+- **Check:** new check: Sarah, and Keegan in all 16 hair colors, in every pose at map and zoom size, close to their hair standing and never lighter than the highlight.
+- **Left:** Keegan stirring at the stove at 2x and 3x has hair that's part of the fixed picture, so it stays brown in any other hair color. He's brown-haired, so it only shows if his color is changed.
+- **Lose nothing:** no save key changed.
+
 ## Dec 22, 2026: In the bath, in the water (Designer mailbox, 2026-12-22-sarahs-sim-broken-art.md, Job 4)
 
 - **Built:** in the bath, Sarah or Keegan sits at the middle of the tub and 9 px lower, whichever end they climbed in from. The front rim still covers them (`agents.js`, `drawBath`). The progress bar and thought bubble moved down with them, and the memory book's photos do the same.
