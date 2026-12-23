@@ -135,10 +135,10 @@
   SS.drawCreator = function (G, W, H) {
     var c = G.c, m = G.menu, R = SS.R, txt = SS.txt, hit = SS.hit, t = G.t, now = performance.now(), trayTop = H - TRAY;
     hit(G, 0, 0, W, H, function () {}, { block: true });
-    SS.styleBackdrop(c, W, 0, trayTop, t);
-    // the person (zoomed in on the head for the face tabs)
+    // the person (zoomed in on the head for the face tabs). Twice the size where the screen has room, as in Style, with a mirror to match
     var name = m.edit ? SS.personName(G, m.edit) : 'NEW PERSON';
-    var img = SS.figure(G, 'draft', m.face, t), F = [img.width, img.height], fl = trayTop - 34, hop = m.happy && now - m.happy < 380 ? Math.round(Math.sin((now - m.happy) / 380 * Math.PI) * 3) : 0;
+    var img = SS.figure(G, 'draft', m.face, t), F = [img.width, img.height], fl = trayTop - 34, big = SS.styleBig(img, fl), ay = trayTop - 70, hop = m.happy && now - m.happy < 380 ? Math.round(Math.sin((now - m.happy) / 380 * Math.PI) * 3) : 0;
+    SS.styleBackdrop(c, W, 0, trayTop, t, big);
     if (ZOOM[m.tab] && m.face !== 2) {
       var z = 3, hx = Math.round(W / 2 - 26 * z), hy = Math.max(46, Math.round(trayTop - 20 - 46 * z));   // the window: 50 rows, the head's own (a kid's code head is lower)
       // a picture figure (a made person in PixelLab parts, Job 7) is bigger: zoom on its head picture, the code head's spot
@@ -150,19 +150,26 @@
       if (!zw) {} else if (m.face === 3) { c.translate(hx + zw * z, hy - hop); c.scale(-1, 1); c.drawImage(img, zx, zy, zw, 50, 0, 0, zw * z, 50 * z); }
       else c.drawImage(img, zx, zy, zw, 50, hx, hy - hop, zw * z, 50 * z);
       c.restore();
-      m.fig = { x: hx, y: hy, w: zw * z, h: 50 * z };
+      m.fig = { x: hx, y: hy, w: zw * z, h: 50 * z }; SS.tipAvoid(G, 'creatorhead', hx, hy + 11 * z, 52 * z, trayTop - hy - 11 * z);   // the head itself starts 11 rows down the window
     } else {
-      var fx = Math.round(W / 2 - F[0] / 2), fy = fl + 22 - F[1] + 4 - hop;
-      if (m.face === 3) { c.save(); c.translate(fx + F[0], fy); c.scale(-1, 1); c.drawImage(img, 0, 0); c.restore(); } else c.drawImage(img, fx, fy);
-      m.fig = { x: fx, y: fy, w: F[0], h: F[1], art: F[0] !== SS.FIG_SIZE[0] };
+      var k2 = big ? 2 : 1, DW = F[0] * k2, DH = F[1] * k2, fx = Math.round(W / 2 - DW / 2), fy = fl + 26 - DH - hop * k2;
+      c.save(); c.imageSmoothingEnabled = false;
+      if (m.face === 3) { c.translate(fx + DW, fy); c.scale(-1, 1); c.drawImage(img, 0, 0, DW, DH); } else c.drawImage(img, fx, fy, DW, DH);
+      c.restore();
+      m.fig = { x: fx, y: fy, w: DW, h: DH, art: F[0] !== SS.FIG_SIZE[0] }; SS.tipAvoid(G, 'creatorhead', fx, fy, DW, Math.round(DH * .4));
+      if (big) ay = Math.min(ay, fy + Math.round(DH * .5));   // beside their middle
     }
-    var ay = trayTop - 70;
-    SS.chip(8, ay, '‹', 22); hit(G, 2, ay - 6, 34, 26, function () { m.face = (m.face + 3) % 4; });
-    SS.chip(W - 30, ay, '›', 22); hit(G, W - 36, ay - 6, 34, 26, function () { m.face = (m.face + 1) % 4; });
+    // the turn arrows: big white points on rose, easy to see on the wall
+    [[6, -1, 3], [W - 32, 1, 1]].forEach(function (a) {
+      R(a[0], ay - 6, 26, 26, P.ink); R(a[0] + 1, ay - 5, 24, 24, P.rose); R(a[0] + 1, ay + 17, 24, 2, P.roseSh);
+      for (var i = 0; i < 7; i++) R(a[0] + 13 + a[1] * (3 - i) - (a[1] > 0 ? 3 : 0), ay + 6 - i, 4, i ? 1 : 2, '#fff'), R(a[0] + 13 + a[1] * (3 - i) - (a[1] > 0 ? 3 : 0), ay + 7 + i, 4, 1, '#fff');
+      hit(G, a[0] - 5, ay - 9, 36, 32, function () { m.face = (m.face + a[2]) % 4; });
+    });
     SS.drawTopBar(G, W);
     var nw = Math.max(84, SS.tw(name, 7) + 12); R(W / 2 - nw / 2, 26, nw, 15, '#fff6ea'); R(W / 2 - nw / 2, 40, nw, 1, P.trayEdge); txt(name, W / 2, 30, P.ink, 7, 'center', nw - 6);
     SS.backChip(G, 4, 26, function () { SS.creatorPress(G, 'b'); });   // the way out by tap: what B does
     // ---------- the tray ----------
+    SS.tipAvoid(G, 'creatortray', 0, trayTop, W, TRAY);   // the first tip sits over the mirror, never on the cards
     var y = trayTop; R(0, y - 2, W, 2, 'rgba(59,36,48,.25)'); R(0, y, W, TRAY, P.tray); R(0, y, W, 1, '#fffaf3');
     var tw = (W - 8) / TABS.length;
     TABS.forEach(function (tb, i) {

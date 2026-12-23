@@ -410,7 +410,7 @@
     catalog: ['THE CATALOG', 'decor', 'card', 'Drag a card into the room to place it. Tap it after to turn it or change its colors.', ['tabs']],
     piece: ['A PIECE', 'decor', 'piece', 'Move it or put it away. Swatches and PAINT change its colors.', ['paint']],
     style: ['STYLE', 'style', 'style', 'Tap a piece to try it on. The arrows spin her round.', ['style2', 'figure']],
-    creator: ['THE CREATOR', 'people', 'random', 'Pick each part from the tabs, or tap Random for a surprise.'],
+    creator: ['THE CREATOR', 'people', 'random', 'Pick each part from the tabs, or tap Random for a surprise.', ['creatortray', 'creatorhead']],
     build: ['BUILD', 'build', 'tool:room', 'Drag a box to make a room. Then pick DOOR or WINDOW and tap a wall.'],
     yard: ['THE YARD', 'yard', 'tab:ybeds', 'Lay out beds, then plant seeds. In Life they grow over real days.'],
     lifebar: ['LIFE', 'life', 'coins', 'Life runs on your real clock. Gigs and chores earn coins.'],
@@ -447,6 +447,8 @@
       var d = y + h <= tg.y ? tg.y - (y + h) : y - (tg.y + tg.h);
       if (n < bn || n === bn && d < bd) { best = y; bn = n; bd = d; }
     }
+    // the Creator's tip on a short screen: no room above the head, so it may cover the head, never the cards (creator fixes, Job 4)
+    if (best === null && clear.some(function (r) { return r.tip === 'creatorhead'; })) { clear = clear.filter(function (r) { return r.tip !== 'creatorhead'; }); for (y = 2; y + h <= H - 2; y++) { n = hitsAt(y); if (n >= 0 && n <= bn) { best = y; bn = n; } } }
     if (best === null) return { y: Math.max(2, Math.min(H - h - 2, up >= 2 ? up : down)), above: up >= 2 };   // nothing clears all: the old way
     return { y: best, above: best + h <= tg.y + tg.h / 2 };
   };

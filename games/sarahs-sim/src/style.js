@@ -1349,7 +1349,7 @@
   SS.stylePick = pickCard;
 
   // ---------- drawing ----------
-  SS.styleBackdrop = function (c, W, top, bottom, t) { return backdrop(c, W, top, bottom, t); };
+  SS.styleBackdrop = function (c, W, top, bottom, t, big) { return backdrop(c, W, top, bottom, t, big); };
   // big: the person draws at 2x (spec 002 part A, Twice as big on tall phones; mockups/style-2x-v1), so the mirror and the rug
   // grow with her: the mirror's ellipses at twice their radii, bottom still on the wainscot; the rug 80 x 12 (Dec 10 Job 7)
   function backdrop(c, W, top, bottom, t, big) {

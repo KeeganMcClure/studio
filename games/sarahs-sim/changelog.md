@@ -2,6 +2,16 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 23, 2026: Creator, a bigger person in the mirror (Designer mailbox, 2026-12-22-sarahs-sim-creator-fixes.md, Job 4)
+
+- **Twice the size** where the screen has room (430 x 932, say), the same way Style does it, with the mirror and rug to match. Shorter screens keep today's size.
+- **Turn arrows** are big white points on rose, and their tap areas are bigger. By the bigger person they sit beside the middle.
+- **The first tip** sits over the mirror, never on the cards. It also stays off the head. On the smallest screen (320 x 480) it covers part of the head on the face tabs, since there's no other room.
+- **Holiday toasts** wait until the Creator is closed, then show for their full time. Ordinary notes still show.
+- **Check:** new check at 3 screen sizes for the size, the room above and below, the arrows, the tip and the toast order. The build before this fails it.
+- **Left:** Style's own turn arrows are still the small ones.
+- **Lose nothing:** no save key changed.
+
 ## Dec 23, 2026: Creator, grown-ups stay in the new art (Designer mailbox, 2026-12-22-sarahs-sim-creator-fixes.md, Job 3)
 
 - **No more switching back:** a moved slider, a tattoo, a birthmark, stubble, a mustache or a goatee no longer turns a person into the old drawing. They're pictures in the mirror, Style, the map and People.
