@@ -597,6 +597,11 @@
   // the Creator sliders a picture can't follow (jaw, cheeks, height, build): hidden while people are pictures, their saved values
   // kept but not drawn (spec 003 part C, Dec 22)
   SS.HIDDEN_SLIDERS = ['jaw', 'cheek', 'height', 'build'];
+  // eyebrow shapes (spec 003 part B): the strokes of the left brow, [across from the outer end, down, wide], mirrored for the
+  // right one. straight is the brow everyone had before; thin is one soft row, half brow and half skin
+  var BROWS = SS.BROW_SHAPES = { straight: [[0, 0, 5]], soft: [[1, 0, 4], [0, 1, 1]], high: [[4, 1, 1], [3, 0, 1], [1, -1, 2], [0, 0, 1], [-1, 1, 1]], rounded: [[4, 0, 1], [1, -1, 3], [0, 0, 1]],
+    thick: [[1, -1, 4], [0, 0, 5]], thin: [[0, 0, 5]], angled: [[2, 0, 3], [0, -1, 2], [-1, 0, 1]], short: [[2, 0, 3]] };
+  function halfway(a, b) { var q = function (h, i) { return parseInt(h.substr(1 + i * 2, 2), 16); }; return '#' + [0, 1, 2].map(function (i) { var v = Math.round((q(a, i) + q(b, i)) / 2); return (v < 16 ? '0' : '') + v.toString(16); }).join(''); }
   var FACE = null, FACES = {};
   SS.codeFace = function (L, o, H, face, what) {
     var k = what + '|' + face + '|' + JSON.stringify(L) + '|' + (what === 'print' || what === 'extras' ? JSON.stringify(o) : '') + '|' + H.join();
@@ -615,7 +620,10 @@
     if (Object.keys(FACES).length > 60) FACES = {};
     return (FACES[k] = cv);
   };
+  // highlights (spec 003 part B): the shine and light strands take the shade she picked
+  function withHi(L, H) { var h = L.hi !== undefined && L.hi !== null && SHADES[L.hi]; return h ? [h[0], h[1], H[2], H[3]] : H; }
   function figureRaw(L, o, H, face, t) {
+    H = withHi(L, H);
     var key = (face === 2 ? 'b' : face % 2 ? 's' : 'f') + '|' + JSON.stringify(o) + '|' + JSON.stringify(L) + '|' + H[1] + '|' + (t % 8 < 4 ? 0 : 1);
     if (FIG[key]) return FIG[key];
     var cv = document.createElement('canvas'); cv.width = FIG_W; cv.height = FIG_H;
@@ -968,7 +976,9 @@
       var es = L.eyes === 'small' ? 2 : L.eyes === 'round' ? 4 : 3, only = FACE && FACE.what === 'eyes'; if (only) FACE.on = true;
       R(31, 22 + ey0, 4, 1, INK); R(32, 23 + ey0, 3, es, '#fbf7f4'); R(33, 23 + ey0, 2, es, EC[0]); R(34, 24 + ey0, 1, Math.max(1, es - 1), EC[1]); R(33, 23 + ey0, 1, 1, '#fff'); R(32, 23 + es + ey0, 3, 1, S[2]);
       if (L.eyes === 'lashes') { R(35, 21, 1, 1, INK); R(36, 22, 1, 1, INK); } if (only) FACE.on = false;
-      R(31, 20 + by0, 5, 1, L.brow || H[2]); R(35, 19 + by0, 1, 1, L.brow || H[2]); if (L.eyes === 'sleepy') R(32, 23, 3, 1, S[2]);
+      var browC = L.brow || H[2]; if (L.browShape === 'thin' && browC) browC = halfway(browC, S[1]);
+      if (!BROWS[L.browShape] || L.browShape === 'straight') { R(31, 20 + by0, 5, 1, browC); R(35, 19 + by0, 1, 1, browC); }
+      else BROWS[L.browShape].forEach(function (b) { R(31 + b[0], 20 + by0 + b[1], b[2], 1, browC); }); if (L.eyes === 'sleepy') R(32, 23, 3, 1, S[2]);
       // the nose's underside and nostril, the mouth, the chin and jaw
       var nx = profileEdge(28); R(nx - 1, 29, 2, 1, S[2]); R(nx - 2, 28, 1, 1, S[3]); R(nx - 3, 25, 1, 3, S[0]);
       var lx = profileEdge(32);
@@ -997,7 +1007,8 @@
       E(22, 22, 7, 7, S[0]);
       frontHair();
       var face0 = FACE && FACE.what === 'face'; if (face0) FACE.on = true;   // SS.codeFace: the features only, from here
-      R(eL, 21 + by0, 5, 1, L.brow || H[2]); R(eR, 21 + by0, 5, 1, L.brow || H[2]);
+      var browC0 = L.brow || H[2]; if (L.browShape === 'thin' && browC0) browC0 = halfway(browC0, S[1]);
+      (BROWS[L.browShape] || BROWS.straight).forEach(function (b) { R(eL + b[0], 21 + by0 + b[1], b[2], 1, browC0); R(eR + 5 - b[0] - b[2], 21 + by0 + b[1], b[2], 1, browC0); });
       var only0 = FACE && FACE.what === 'eyes'; if (only0) FACE.on = true;
       [[eL, 24 + ey0], [eR, 24 + ey0]].forEach(function (p) {
         var ex = p[0], ey = p[1];

@@ -2,6 +2,18 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 23, 2026: Creator, eyebrows and hair highlights (Designer mailbox, 2026-12-22-sarahs-sim-creator-fixes.md, Job 6; spec 003, part B)
+
+- **Eyebrows:** the Eyes tab has two buttons, EYES and BROWS. BROWS has 8 shapes (straight, soft arch, high arch, rounded, thick, thin, angled, short) and a color row: HAIR (the default) and the 16 hair shades. Straight is the shape everyone had.
+- **Brow color:** HAIR now means the hair's own dark shade. On the new art brows were black from the front, whatever the hair, so people she already made get brows that match their hair.
+- **Highlights:** the Hair tab has COLOR and HIGHLIGHTS. HIGHLIGHTS is NONE (the default) or any of the 16 shades, in the pictures' own highlight part. The old drawing puts them on its light strands.
+- **Random** rolls a brow shape with the eyes, in the hair's color, and takes highlights off with new hair.
+- **Ready-made faces** have their own brows, so a brow choice goes back to the custom face, like any other face choice. The Eyes, Nose and Lips cards now show that too.
+- **Also:** the sliver of wall beside the cheek is closed on long, long waves, locs and half up too, not only the headband (Job 2's fix, with its check widened).
+- **Check:** new check by tapping the cards and colors: every shape, color and highlight in the mirror, then Undo, Style, the map and the save, in both art modes. The build before this fails it.
+- **Left:** a buzz cut has no highlight part in its picture, so highlights don't show on it. A brow under a fringe stays under it. At map size the brow's color shows, but not its shape.
+- **Lose nothing:** three new optional parts of a saved look (`browShape`, `brow`, `hi`). Old saves have none of them and load as before.
+
 ## Dec 23, 2026: Creator, elders look older (Designer mailbox, 2026-12-22-sarahs-sim-creator-fixes.md, Job 5)
 
 - **An elder in the new art** gets longer smile lines from the nose past the mouth, a light line under each eye, and brows in the hair's color, a little lighter. Before, the brows were black even under white hair. Front and side.
