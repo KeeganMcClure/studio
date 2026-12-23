@@ -37,7 +37,7 @@
       // walking, standing or sitting: turned away, they show their backs; nothing turns them round just to show a face
       // (bible, Homes and people, Facing, Keegan Dec 15). Only a glance, a chat, a hug or an action pose's own view turns them
       var fc = SS.vface(a.flip, a.back);
-      var lieAt = null, bathAt = null, catOn = a.kind === 'cat' && !walking && SS.G && SS.catBed ? SS.catBed(SS.G.W, a, a.pose) : null;
+      var lieAt = null, bathAt = null; a.lieHits = null; var catOn = a.kind === 'cat' && !walking && SS.G && SS.catBed ? SS.catBed(SS.G.W, a, a.pose) : null;
       if (catOn) p = SS.catPoint(SS.G.W, a, catOn, p);   // lying on a piece: its spot on the picture (seats.js, CAT_SPOTS)
       if (a.inPic) lieAt = a.inPic;   // drawn in a pair picture with the other (together.js)
       else if (a.kind === 'person' && pose === 'lie' && a.on && SS.G && SS.G.W.byUid[a.on] && SS.G.W.def(SS.G.W.byUid[a.on]).use === 'bed') lieAt = drawLie(c, a, SS.G.W.byUid[a.on], fc.flip);
@@ -110,23 +110,14 @@
   // lying in bed (Keegan, Nov 26: lying on her side across the screen hung off the bed). The head rests on the pillow and the body is
   // a bump under the covers, both laid along the bed in its own direction, so it reads in every turn of the bed and the home.
   // The far one of the two is drawn first; when the headboard is nearer her than the pillow, it hides the back of the head.
+  // In pictures it's bednight.js: a sleeping head and soft shapes under the bed's own quilt (Dec 22); this is the code's drawing
   function drawLie(c, a, bed, flip) {
+    var night = SS.drawBedNight && SS.drawBedNight(c, a, bed, performance.now()); if (night) { a.lieHits = night.boxes; return night.head; }
     var W = SS.G.W, d = W.def(bed), M = SS.Model(null, d, bed, { x: bed.x, y: bed.y, rot: bed.r || 0 }), Z = W.floorOf(bed) * FH;
     // which lane of the bed: the spot nearest where she is (two lanes on a double bed)
     var lanes = d.w >= 2 ? [d.w * .3, d.w * .7] : [d.w / 2], u = lanes[0], best = 1e9;
     lanes.forEach(function (l) { var q = M.wp(l, d.d * .5), dd = Math.hypot(q[0] - a.x, q[1] - a.y); if (dd < best) { best = dd; u = l; } });
     var vHead = Math.min(.5, d.d * .25), top = (d.seat || 13) + 2, half = Math.min(.24, d.w / 4 - .04);
-    // asleep alone in pictures (pose-bed-solo; the art request's For the Developer): the pillow at the bed's head end in her
-    // lane, the anchor at the foot of the covers, with a slow breath. Scrolling in bed stays code (free animation fixes, Job 5)
-    // The picture is seen from above with the pillow at its top, so it fits a bed whose head end is up the screen; a bed turned
-    // with its head end toward you keeps the code head and covers
-    var sh = M.wp(u, .12), sf = M.wp(u, d.d - .08), shq = SS.vp(sh[0], sh[1], Z + top), sfq = SS.vp(sf[0], sf[1], Z + top);
-    var solo = a.arms !== 'phone' && shq[1] < sfq[1] - 4 && SS.artBedSolo && SS.artBedSolo(a.who);
-    if (solo) {
-      var sx = Math.round((shq[0] + sfq[0]) / 2), sy = Math.round(sfq[1]);
-      var sim = SS.bedBreathing(performance.now()) ? SS.bedBreath(solo.im, 1) : solo.im; c.imageSmoothingEnabled = false; c.drawImage(sim, sx - solo.an[0], sy - solo.an[1]);
-      return [sx, sy - solo.an[1] + 2];
-    }
     var hw = M.wp(u, vHead), hv = SS.vxy(hw[0], hw[1]);
     var f0 = M.wp(u - half, vHead + .24), f1 = M.wp(u + half, d.d - .12), vr = SS.vrect(Math.min(f0[0], f1[0]), Math.min(f0[1], f1[1]), Math.max(f0[0], f1[0]), Math.max(f0[1], f1[1]));
     var feet = M.wp(u, d.d - .2), fv = SS.vxy(feet[0], feet[1]), headNear = hv[0] + hv[1] > fv[0] + fv[1];

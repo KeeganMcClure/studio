@@ -6218,50 +6218,22 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('Sarah and Keegan breathe while standing: the whole picture dips 1 px every 2 to 3 seconds at 1x, 2x and 3x, not while walking, in four outfits (Keegan, Dec 13, fix 3)', bad.concat(errors)); await ctx.close();
   }
 
-  // ---------- 6cd. asleep alone in pictures, with a slow breath (Keegan, Dec 13, free animation fixes 5) ----------
-  // Sleeping alone in a bed whose head end is up the screen, Sarah and Keegan are the pose-bed-solo picture (pillow at the head
-  // end in their lane, anchor at the foot of the covers), on a single and a double bed, in both turns of the home that show it;
-  // a bed with its head toward you, or scrolling in bed, keeps the code. The blanket's top rises 1 px every 4 seconds, alone
-  // and in pose-bed-pair. ?art=code keeps the code head and covers
+  // ---------- 6cd. the slow breath in bed (Keegan, Dec 13, free animation fixes 5) ----------
+  // About every 4 seconds the covers rise 1 px, in pose-bed-pair and in the bed itself (its own check is at the end: in bed at night)
   {
     const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
     const bad = await page.evaluate(async () => {
       await StudioArt.ready; if (StudioArt.loadAll) await StudioArt.loadAll();
-      const G = SSG, out = [], art = StudioArt.any(), frame = () => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
-      G.confirm = null; G.menu = null; G.openMode('life'); SS.setClock(23, 30); G.knock = null; G.tray.open = false; SS.stopActions(G);
-      const u = SS.updateAgents; SS.updateAgents = function () {};
-      const W = G.W, bed = W.pieces.find(p => W.def(p).use === 'bed'), id0 = bed.id, r0 = bed.r || 0, k0 = SS.view.k;
-      const solo = SS.artBedSolo; let calls = 0, drawn = 0; SS.artBedSolo = function () { calls++; const r = solo.apply(this, arguments); if (r) drawn++; return r; };
-      try {
-        for (const id of ['double-bed', 'single-bed']) for (const k of [0, 2]) for (const r of [0, 1, 2, 3]) for (const who of ['sarah', 'keegan']) {
-          bed.id = id; bed.r = r; SS.forgetSprite(bed.uid); SS.view.k = k;
-          const a = G.people[who], o = G.people[who === 'sarah' ? 'keegan' : 'sarah']; o.hidden = true; a.hidden = false; SS.agentGetUp(G, a); a.f = W.floorOf(bed); a.path = []; a.act = null; a.arms = null; SS.seatPerson(G, a, bed, 'lie'); G.setFloor(a.f);
-          calls = 0; drawn = 0; G.version++; await frame();
-          const d = W.def(bed), M = SS.Model(null, d, bed, { x: bed.x, y: bed.y, rot: r }), lane = d.w >= 2 ? [d.w * .3, d.w * .7] : [d.w / 2];
-          const near = lane.map(l => M.wp(l, d.d * .5)).sort((p, q) => Math.hypot(p[0] - a.x, p[1] - a.y) - Math.hypot(q[0] - a.x, q[1] - a.y))[0];
-          const ln = lane.find(l => { const q = M.wp(l, d.d * .5); return q[0] === near[0] && q[1] === near[1]; });
-          const hq = SS.vp(...M.wp(ln, .12), 0), fq = SS.vp(...M.wp(ln, d.d - .08), 0), up = hq[1] < fq[1] - 4, tag = who + ' on the ' + id + ' turned ' + r + ', home turn ' + k;
-          if (!calls && up) out.push(tag + ': not drawn in bed');
-          if (art && up && !drawn) out.push(tag + ': asleep alone is not the picture');
-          if (!up && drawn) out.push(tag + ': head toward you, but the picture is drawn');
-          if (!art && drawn) out.push('with ?art=code, ' + tag + ' is a picture');
-          if (art && up && drawn && a.lieHead && Math.abs(a.lieHead[0] - (hq[0] + fq[0]) / 2) > 2) out.push(tag + ': the picture is not in her lane');
-          a.arms = 'phone'; drawn = 0; G.version++; await frame(); if (drawn) out.push(tag + ': scrolling in bed is the picture'); a.arms = null;
-          o.hidden = false;
-        }
-        // the slow breath: the blanket's top rises about every 4 seconds, alone and together
-        if (art) {
-          const P = SS.artBedSolo('sarah'); const b = SS.bedBreath(P.im, 1);
-          if (b.toDataURL() === P.im.toDataURL()) out.push('the solo blanket does not rise');
-          const on = [0, 1000, 2000, 3000, 4000, 5000].map(t => SS.bedBreathing(t)); if (!on[0] || on[2] || !on[4]) out.push('the slow breath is not about every 4 seconds: ' + on.join(' '));
-          const PP = SS.artPairPic('pose-bed-pair'); if (!PP) out.push('no pose-bed-pair picture'); else {
-            const draw = br => { const cv = document.createElement('canvas'); cv.width = 80; cv.height = 50; SS.drawPairPic(cv.getContext('2d'), PP, 4, 4, false, br); return cv.toDataURL(); };
-            if (draw(true) === draw(false)) out.push('asleep together, the blanket does not rise'); }
-        }
-      } finally { SS.updateAgents = u; SS.artBedSolo = solo; bed.id = id0; bed.r = r0; SS.forgetSprite(bed.uid); SS.view.k = k0; G.people.sarah.hidden = false; G.people.keegan.hidden = false; }
+      const G = SSG, out = []; G.confirm = null; G.menu = null; G.openMode('life');
+      const on = [0, 1000, 2000, 3000, 4000, 5000].map(t => SS.bedBreathing(t)); if (!on[0] || on[2] || !on[4]) out.push('the slow breath is not about every 4 seconds: ' + on.join(' '));
+      if (StudioArt.any()) {
+        const PP = SS.artPairPic('pose-bed-pair'); if (!PP) out.push('no pose-bed-pair picture'); else {
+          const draw = br => { const cv = document.createElement('canvas'); cv.width = 80; cv.height = 50; SS.drawPairPic(cv.getContext('2d'), PP, 4, 4, false, br); return cv.toDataURL(); };
+          if (draw(true) === draw(false)) out.push('asleep together, the blanket does not rise'); }
+      }
       return out;
     });
-    report('asleep alone in pictures, single and double beds, every turn (head toward you stays code), with the slow breath alone and together (Keegan, Dec 13, fix 5)', bad.concat(errors)); await ctx.close();
+    report('the slow breath in bed, about every 4 seconds (Keegan, Dec 13, fix 5)', bad.concat(errors)); await ctx.close();
   }
 
   // ---------- 6ce. a soft sit, stand and lie down (Keegan, Dec 13, free animation fixes 6) ----------
@@ -7664,6 +7636,91 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       return out;
     });
     report('lights that glow (spec 017): bulbs keep their color at 11 PM in 4 turns, no lamp light on the lawn or the brick, nothing shines through a person, off lamps are off, floor shadows, kept between frames, one switch', bad.concat(errors));
+    await ctx.close();
+  }
+
+  // ---------- in bed at night (Designer mailbox, Dec 22, job 2; mockups/bed-night-v2): sleeping heads and soft shapes under the bed's own quilt ----------
+  // Every bed in the catalog, 4 turns, Sarah alone, Keegan alone and both, asleep and scrolling, at 1x, 2x and 3x: never the code
+  // head or its slab, nor the flat pictures; what's drawn stays on the bed; the footboard, the throw and a cat stay in front; the
+  // covers are the quilt's color in every swatch, a painted color and a pattern; a tap on either finds that one, in every turn.
+  // ?art=code keeps the code head and covers
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-12-23' });
+    const r = await page.evaluate(async code => {
+      const A = StudioArt, out = [], G = SSG, frame = () => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok))); let n = 0;
+      await A.ready; await A.loadAll(); G.confirm = null; G.menu = null; G.openMode('sandbox'); SS.setClock(12, 0); G.knock = null; G.tray.open = false; SS.stopActions(G); if (SS.stopSarahIdle) SS.stopSarahIdle(G);
+      const say = m => { if (out.length < 30) out.push(m); }, u0 = SS.updateAgents, head0 = SS.headImg, box0 = SS.I.box, pair0 = SS.drawPairPic, breath0 = SS.bedBreathing, pic0 = SS.TG.pic, W = G.W;
+      let heads = 0, slabs = 0, flat = 0, own = 0; SS.updateAgents = function () {};
+      const s = G.people.sarah, K = G.people.keegan, cats = [G.cats.louie, G.cats.ralph], bed = W.pieces.find(p => W.def(p).use === 'bed' && W.def(p).w >= 2), keep = { id: bed.id, sw: bed.sw, colors: bed.colors, pats: bed.pats }, k0 = SS.view.k;
+      // only the bed, on its own floor in the open
+      const others = W.pieces.slice(); W.pieces.length = 0; W.pieces.push(bed);
+      const cv = document.createElement('canvas'); let ox = 0, oy = 0, hits = [];
+      const lie = (who, phone) => { [s, K].forEach(a => { SS.agentGetUp(G, a); a.path = []; a.act = null; a.arms = null; a.bubble = null; a.bar = null; a.hidden = who.indexOf(a.who) < 0; a.f = W.floorOf(bed); if (!a.hidden) { const q = W.useTiles(bed)[0]; a.x = q[0] + .5; a.y = q[1] + .5; SS.seatPerson(G, a, bed, 'lie'); a.settleAt = 0; a.poseWas = 'lie'; if (phone) a.arms = 'phone'; } }); cats.forEach(c => { c.hidden = true; }); };
+      // the bed and whoever is in it, drawn in the game's order into cv at z times the size: before (bare) and after (d)
+      const view = z => { const f = W.floorOf(bed), it = [], c = cv.getContext('2d', { willReadFrequently: true }), d = W.def(bed), vq = SS.vplace(bed.x, bed.y, bed.r || 0, d.w, d.d), q = SS.I.p(vq.x, vq.y, f * SS.FH); ox = Math.round(q[0]) - 60; oy = Math.round(q[1]) - 45; cv.width = 120 * z; cv.height = 110 * z; heads = slabs = flat = own = 0;
+        SS.ZOOM = z; hits = []; c.setTransform(z, 0, 0, z, -ox * z, -oy * z);
+        try { const sp = SS.pieceSprite(bed, W, 0, { rot: vq.rot }), hi = SS.smoothHi(), big = hi && hi(sp.cv, sp.key), dx = Math.round(q[0] - sp.ox), dy = Math.round(q[1] - sp.oy); c.imageSmoothingEnabled = false; c.drawImage(big || sp.cv, dx, dy, sp.cv.width, sp.cv.height);
+          const bare = c.getImageData(0, 0, cv.width, cv.height), box = { p: bed, sp, dx, dy, kind: 'piece' }, items = [], by = {}; by[bed.uid] = box;
+          [s, K].concat(cats).forEach(a => { if (!a.hidden) { const v = SS.vxy(a.x, a.y); items.push({ kind: 'agent', a, x0: v[0], y0: v[1], after: box }); } });
+          SS.TG.items(W, f, f * SS.FH, items, by);
+          const order = []; const go = i => { if (order.indexOf(i) >= 0 || i === box) return; if (i.after) go(i.after); order.push(i); }; items.forEach(go);
+          order.forEach(i => { if (i.a) { i.a.draw(c, SS.vp(i.a.x, i.a.y, f * SS.FH + (i.a.z || 0))); (i.a.lieHits || []).forEach(b => hits.push({ agent: i.a, box: b, lie: true })); } else if (i.draw) i.draw(c); });
+          return { bare: bare.data, d: c.getImageData(0, 0, cv.width, cv.height).data, w: cv.width, h: cv.height, sp, dx, dy, order: order.map(i => i.a ? i.a.who : 'pic') };
+        } finally { SS.ZOOM = 1; c.setTransform(1, 0, 0, 1, 0, 0); } };
+      const diff = V => { let c = 0, off = 0; for (let y = 0; y < V.h; y++) for (let x = 0; x < V.w; x++) { const i = (y * V.w + x) * 4; if (V.d[i] !== V.bare[i] || V.d[i + 1] !== V.bare[i + 1] || V.d[i + 2] !== V.bare[i + 2] || V.d[i + 3] !== V.bare[i + 3]) { c++; if (!V.bare[i + 3]) off++; } } return [c, off]; };
+      SS.headImg = function () { heads++; return head0.apply(this, arguments); }; SS.I.box = function () { slabs++; return box0.apply(this, arguments); }; SS.drawPairPic = function () { flat++; return pair0.apply(this, arguments); }; SS.bedBreathing = () => false;
+      const turn = (id, k, sw) => { bed.id = id; bed.sw = sw || 0; bed.colors = undefined; bed.pats = undefined; SS.view.k = k; SS.forgetSprite(bed.uid); };
+      const beds = SS.CATALOG ? SS.CATALOG.filter(d => d.use === 'bed') : Object.keys(SS.DEF).map(i => SS.DEF[i]).filter(d => d.use === 'bed');
+      try {
+        if (beds.length < 3) say('only ' + beds.length + ' beds in the catalog');
+        for (const d of beds) for (const k of [0, 1, 2, 3]) for (const who of ['sarah', 'keegan', 'sarah+keegan']) for (const phone of [false, true]) {
+          turn(d.id, k); lie(who, phone); const tag = d.id + ', home turn ' + k + ', ' + who + (phone ? ' scrolling' : ' asleep');
+          for (const z of [1, 2, 3]) {
+            const V = view(z), D = diff(V); n++;
+            if (code) { if (!heads || !slabs) say(tag + ': with ?art=code it is not the code head and covers'); continue; }
+            if (heads || slabs || flat) say(tag + ' at ' + z + 'x: still the ' + (heads ? 'code head' : slabs ? 'code slab' : 'flat picture'));
+            if (D[0] < 90 * z * z) say(tag + ' at ' + z + 'x: hardly anything is drawn (' + D[0] + ' pixels)');
+            if (D[1] > 330 * z * z) say(tag + ' at ' + z + 'x: ' + D[1] + ' pixels off the bed');   // the part of two heads over the headboard
+            // what stands in front of them is as it was: the picture's lowest rows (the bed's near legs and rails)
+            const x0 = (V.dx - ox) * z, y1 = (V.dy - oy + V.sp.cv.height) * z; let low = 0; for (let y = Math.max(0, y1 - 14 * z); y < Math.min(V.h, y1); y++) for (let x = Math.max(0, x0); x < V.w; x++) { const i = (y * V.w + x) * 4; if (V.d[i] !== V.bare[i] || V.d[i + 1] !== V.bare[i + 1]) low++; }
+            if (low) say(tag + ' at ' + z + 'x: ' + low + ' pixels drawn over the near foot of the bed');
+          }
+          if (code) continue;
+          // taps, as a finger's (5 px reach) and exactly: the head and the shoulders find the one lying there
+          view(1); const all = [s, K].filter(a => !a.hidden);
+          all.forEach(a => { const h = a.lieHead; if (!h || !a.lieHits) { say(tag + ': ' + a.who + ' has no place on the pillow to tap'); return; }
+            const near = SS.vp(0, 0, 0) && a.lieHits[a.lieHits.length - 1], bodyBox = a.lieHits[3]; [[(near[0] + near[2]) / 2, near[1] + 3], [(bodyBox[0] + bodyBox[2]) / 2, (bodyBox[1] + bodyBox[3]) / 2]].forEach((q, i) => [{ near: 5 }, {}].forEach(o => { const p = SS.pick(hits, q[0], q[1], o); if (i && all.length > 1 && W.def(bed).w < 2) return; if (!p || p.agent !== a) say(tag + ': a tap on ' + a.who + '\'s ' + (i ? 'shoulders' : 'head') + ' finds ' + (p && p.agent ? p.agent.who : 'nobody')); })); });
+          if (all.length > 1 && Math.hypot(s.lieHead[0] - K.lieHead[0], s.lieHead[1] - K.lieHead[1]) < 5) say(tag + ': their heads are on top of each other');
+        }
+        if (!code) {
+          // the covers are the quilt's color: each swatch, a painted color and a pattern. Counted in the changed pixels
+          const hue = (r, g, b) => { const m = Math.max(r, g, b), l = Math.min(r, g, b), c = m - l; if (c < 14) return null; return ((m === r ? (g - b) / c : m === g ? 2 + (b - r) / c : 4 + (r - g) / c) * 60 + 360) % 360; };
+          const near = (V, hex) => { const h = hue(...A.rgb(hex)); let c = 0; for (let i = 0; i < V.d.length; i += 4) { if (V.d[i] === V.bare[i] && V.d[i + 1] === V.bare[i + 1] && V.d[i + 2] === V.bare[i + 2]) continue; const q = hue(V.d[i], V.d[i + 1], V.d[i + 2]); if (q !== null && Math.min(Math.abs(q - h), 360 - Math.abs(q - h)) < 12) c++; } return c; };
+          for (const d of beds) for (const k of [0, 1]) {
+            const looks = d.swatches.map((q, i) => ['swatch ' + i, q.quilt, () => { bed.sw = i; }]).concat([['painted', '#2f8f4a', () => { bed.colors = { quilt: '#2f8f4a' }; }]]), seen = {};
+            for (const [name, hex, on] of looks) { turn(d.id, k); on(); SS.forgetSprite(bed.uid); lie('sarah', false); const V = view(2), c = near(V, hex); if (c < 60) say(d.id + ', home turn ' + k + ', ' + name + ': the covers are not the quilt\'s color (' + c + ' pixels)'); seen[Array.from(V.d).join()] = 1; }
+            if (Object.keys(seen).length !== looks.length) say(d.id + ': two quilt colors look the same');
+            turn(d.id, k); lie('sarah', false); const plain = Array.from(view(2).d).join(); bed.pats = { quilt: 'plaid' }; SS.forgetSprite(bed.uid); const V2 = view(2), tones = {}; for (let i = 0; i < V2.d.length; i += 4) if (V2.d[i] !== V2.bare[i]) tones[V2.d[i] << 16 | V2.d[i + 1] << 8 | V2.d[i + 2]] = 1; if (Array.from(V2.d).join() === plain || Object.keys(tones).length < 20) say(d.id + ': a plaid quilt does not carry over them');
+          }
+          // hair and beard follow them
+          turn('double-bed', 0); const L = SS.lookOf(G, 'keegan'), look0 = SS.lookOf; lie('keegan', false); const b1 = Array.from(view(2).d).join(); SS.lookOf = function (g, w) { const q = look0.apply(this, arguments); return w === 'keegan' ? Object.assign({}, q, { beard: null }) : q; }; const b2 = Array.from(view(2).d).join(); SS.lookOf = look0; if (L.beard && b1 === b2) say('with no beard in Style he still has one in bed');
+          const hc0 = SS.hairColors; for (const w of ['sarah', 'keegan']) { lie(w, false); const h1 = Array.from(view(2).d).join(); SS.hairColors = function (g, q) { return q === w ? ['#8fd0ff', '#3f7fd0', '#2a5a9a', '#1a3a66'] : hc0.apply(this, arguments); }; const h2 = Array.from(view(2).d).join(); SS.hairColors = hc0; if (h1 === h2) say(w + '\'s hair color does not follow into bed'); }
+          // the breath, the phone, the throw, a cat on the bed
+          for (const d of beds) for (const k of [0, 1]) { turn(d.id, k); lie('sarah', false); const still = Array.from(view(1).d).join(); SS.bedBreathing = () => true; if (Array.from(view(1).d).join() === still) say(d.id + ', turn ' + k + ': no slow breath'); SS.bedBreathing = () => false; lie('sarah', true); if (Array.from(view(1).d).join() === still) say(d.id + ', turn ' + k + ': no phone when she scrolls');
+            const L2 = G.cats.louie; lie('sarah+keegan', false); L2.hidden = false; L2.path = []; L2.f = W.floorOf(bed); SS.seatPerson(G, L2, bed, 'curl'); const o = view(1).order; if (o[o.length - 1] !== 'louie') say(d.id + ', turn ' + k + ': the cat is drawn under them (' + o.join(', ') + ')'); SS.agentGetUp(G, L2); }
+          // lying in together, plain: never the flat picture, also with a private bed picture there; the bed cuddle keeps that picture
+          turn('double-bed', 0); lie('sarah+keegan', false); const im = document.createElement('canvas'); im.width = 40; im.height = 20; SS.TG.pic = function (w) { return w === 'bedPair' ? (own++, { im, w: 40, h: 20, an: [20, 19] }) : pic0.apply(this, arguments); };
+          G.tgBedPair = { bed: bed.uid, plain: true }; let V = view(1); if (V.order.indexOf('pic') >= 0 || s.inPic) say('lying in together draws the private picture'); G.tgBedPair = { bed: bed.uid }; V = view(1); if (V.order.indexOf('pic') < 0 || !s.inPic) say('the bed cuddle lost its own picture'); SS.TG.pic = pic0; G.tgBedPair = { bed: bed.uid }; V = view(1); if (V.order.indexOf('pic') >= 0 || flat) say('with no private picture the bed cuddle is the flat pair picture'); G.tgBedPair = null;
+        }
+      } finally { SS.updateAgents = u0; SS.headImg = head0; SS.I.box = box0; SS.drawPairPic = pair0; SS.bedBreathing = breath0; SS.TG.pic = pic0; G.tgBedPair = null; W.pieces.length = 0; others.forEach(p => W.pieces.push(p)); Object.assign(bed, keep); SS.forgetSprite(bed.uid); SS.view.k = k0; [s, K].forEach(a => { SS.agentGetUp(G, a); a.hidden = false; a.arms = null; }); cats.forEach(c => { c.hidden = false; }); }
+      // in the real room, as she opens it at 11:30 PM: both in bed, tapped where they are on the screen
+      if (!code) { SS.setClock(23, 30); G.openMode('life'); SS.stopActions(G); G.knock = null; G.pop = null; G.tray.open = false; const W2 = G.W, b2 = W2.pieces.find(p => W2.def(p).use === 'bed'), S = G.people.sarah, Q = G.people.keegan; SS.updateAgents = function () {};
+        try { for (const z of [1, 2, 3]) for (let k = 0; k < 4; k++) { SS.view.k = k; [S, Q].forEach(a => { SS.agentGetUp(G, a); a.hidden = false; a.path = []; a.act = null; a.f = W2.floorOf(b2); SS.seatPerson(G, a, b2, 'lie'); }); S.arms = 'phone'; G.zoomTo = null; G.cam.zoom = z; G.centerOn(W2.floorOf(b2), b2.x + 1, b2.y + 1); G.version++; await frame();
+          [S, Q].forEach(a => { const b = a.lieHits && a.lieHits[a.lieHits.length - 1], p = b && SS.pick(G.lastHits, (b[0] + b[2]) / 2, b[1] + 3, { near: 5 / z }); if (!p || p.agent !== a) say('her bedroom at 11:30 PM, ' + z + 'x, turn ' + k + ': a tap on ' + a.who + ' finds ' + (p && p.agent ? p.agent.who : p && p.piece ? p.piece.id : 'nothing')); }); } }
+        finally { SS.updateAgents = u0; SS.view.k = 0; G.cam.zoom = 1; } }
+      return { out, n };
+    }, ART_CODE);
+    report('in bed at night (Dec 22): ' + r.n + ' drawings, every bed in 4 turns at 1x, 2x and 3x, either of them or both, asleep or scrolling: ' + (ART_CODE ? 'the code head and covers, as before' : 'sleeping heads and soft shapes under the bed\'s own quilt, every quilt color, the breath, the phone, a cat in front, taps'), r.out.concat(errors));
     await ctx.close();
   }
 

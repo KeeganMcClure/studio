@@ -589,7 +589,7 @@
         if (o.sel === it.p.uid) { c.save(); c.globalCompositeOperation = 'source-atop'; c.restore(); }
         if (hits) hits.push({ p: it.p, sp: sp, x: it.dx, y: it.dy });
       } else it.draw(c);
-      if (it.kind === 'agent' && hits) hits.push({ agent: it.a, box: it.hit || [it.l, it.t, it.r, it.b] });
+      if (it.kind === 'agent' && hits) { if (it.a.lieHits) it.a.lieHits.forEach(function (b) { hits.push({ agent: it.a, box: b, lie: true }); }); else hits.push({ agent: it.a, box: it.hit || [it.l, it.t, it.r, it.b] }); }   // in bed: the head and the covers (bednight.js)
     });
   }
   // the front walls (as the view sees them) a floor piece stands against: its picture is clipped at each one's outer face along
@@ -608,6 +608,7 @@
     if (cl.y !== undefined) half(Q(-200, cl.y, cl.Z), Q(200, cl.y, cl.Z));
   }
   function insideHome(W, f, it) { var q = SS.vinv((it.x0 + it.x1) / 2, (it.y0 + it.y1) / 2); return !!W.room(f, Math.floor(q[0]), Math.floor(q[1])); }
+  SS.clipFront = clipFront;   // someone in bed is clipped with the bed (bednight.js)
   function isUnder(W, p, uid) { var h = W.hostOf(p); return !!h && (h.uid === uid || isUnder(W, h, uid)); }
   function pieceItem(W, p, d, Z, t, mode) {
     // every piece is drawn at its own turn plus the view's, from its footprint's corner as the view sees it (view.js)
@@ -677,7 +678,7 @@
     var px = opts.near ? Math.max(2, opts.near * .9) : 2, py = opts.near ? opts.near * .9 : 0;
     for (var i = hits.length - 1; i >= 0; i--) {
       var h = hits[i];
-      if (h.agent) { if (opts.noAgents) continue; var b = h.box; if (wx >= b[0] - px && wx <= b[2] + px && wy >= b[1] - py && wy <= b[3] + py) return { agent: h.agent }; continue; }
+      if (h.agent) { if (opts.noAgents) continue; var b = h.box; if (wx >= b[0] - px && wx <= b[2] + px && wy >= b[1] - py && wy <= b[3] + py) return { agent: h.lie ? nearestLying(hits, wx, wy) : h.agent }; continue; }
       // a gift is small: its tap area is at least 16 x 16 round its foot, wherever nothing in front of it was hit (first-20-minutes Job 2)
       if (h.p && h.p.id === 'christmas-gift' && h.sp.ox !== undefined && Math.abs(wx - (h.x + h.sp.ox)) <= 8 && wy >= h.y + h.sp.oy - 14 && wy <= h.y + h.sp.oy + 2) return { piece: h.p };
       var lx = Math.floor(wx - h.x), ly = Math.floor(wy - h.y);
@@ -689,6 +690,12 @@
     }
     return opts.near ? nearest(hits, wx, wy, opts) : null;
   };
+  // side by side in bed, a finger's wider reach covers both of them: the one whose head or covers are nearest
+  function nearestLying(hits, wx, wy) {
+    var best = null, bd = 1e9;
+    for (var i = hits.length - 1; i >= 0; i--) { var h = hits[i]; if (!h.lie) continue; var b = h.box, d = Math.hypot(Math.max(b[0] - wx, 0, wx - b[2]), Math.max(b[1] - wy, 0, wy - b[3])); if (d < bd) { bd = d; best = h.agent; } }
+    return best;
+  }
   // a tap that lands on nothing, just beside a cat, a person or a piece, picks the nearest of them, never the floor beside it:
   // a person or a cat within opts.near world pixels (about 8 points on her phone) first, then the closest piece within 3/5 of
   // that (about 5 points), so a tap on the open floor next to furniture still walks her there (spec 014 phone test, check 8;

@@ -28794,5 +28794,68 @@
         ]
       }
     }
+  },
+  "pose-bed-head": {
+    "kind": "pose",
+    "sizes": [
+      "map",
+      "zoom"
+    ],
+    "bodies": [
+      "sarah",
+      "keegan"
+    ],
+    "views": [
+      "front"
+    ],
+    "parts": {
+      "#ffff00": "beard",
+      "#ff00ff": "skin",
+      "#00ffff": "hair",
+      "#000000": "fixed"
+    },
+    "note": "Sleeping heads for lying in any bed under its own quilt (bednight.js), cut from pose-bed-pair. Upright, no pillow or covers drawn in. Skin, hair and Keegan's beard recolor. Anchor at the chin, in the middle of the head.",
+    "approved": "2026-12-22",
+    "anchor": {
+      "front": [6, 12],
+      "sarah.map.front": [
+        6,
+        12
+      ],
+      "keegan.map.front": [
+        4,
+        9
+      ]
+    },
+    "heads": {
+      "sarah.map.front": {
+        "head": [
+          0,
+          0,
+          12,
+          12
+        ],
+        "face": [
+          3,
+          5,
+          9,
+          12
+        ]
+      },
+      "keegan.map.front": {
+        "head": [
+          0,
+          0,
+          8,
+          9
+        ],
+        "face": [
+          2,
+          2,
+          7,
+          9
+        ]
+      }
+    }
   }
 }

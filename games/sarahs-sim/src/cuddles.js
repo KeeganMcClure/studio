@@ -50,7 +50,8 @@
     }
     if (V.sofa) sofaTick(G, A, V, dt);
     // with the cuddles switched off (the repo's placeholder, so Dev), the pictures alone (Keegan's pick, Dec 8): cuddling up
-    // on the sofa shows the cuddle picture and lying in on a double bed the bed picture; no extras, no cats, no words
+    // on the sofa shows the cuddle picture; lying in on a double bed is the two of them under its own quilt (bednight.js); no
+    // extras, no cats, no words
     if (!TG.on('cuddles') && !V.plain) {
       var on = s.on && W.byUid[s.on], du = on && W.def(on);
       if (a.name === 'CUDDLE UP' && du && du.use === 'sofa' && k.on === on.uid && s.pose === 'sit' && k.pose === 'sit' && !s.path.length && !k.path.length) { V.plain = 'sofa'; G.tgSofa = { sofa: on.uid, close: true, plain: true }; }

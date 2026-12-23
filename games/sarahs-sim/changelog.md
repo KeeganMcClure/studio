@@ -2,6 +2,18 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 23, 2026: The two of them in bed at night (Designer mailbox, 2026-12-22-sarahs-sim-lights-that-glow.md, Job 2)
+
+- **Built:** anyone lying in a bed now has their sleeping head on the bed's own pillow and a long soft shape under the bed's own quilt (`bednight.js`). It's in the quilt's real color or pattern, also after a repaint, with the sheet folded over at the top. The box and the flat pictures over the bed are gone.
+- **When:** asleep or scrolling, one of them or both, in the double, single and bunk bed, in all 4 turns. Scrolling adds a small phone with a soft glow. The covers rise 1 px with the slow breath.
+- **In front:** the footboard, the throw and a cat on the bed stay in front of them. From the head end, you see the tops of their heads behind the headboard.
+- **Lie In and Go to Bed** use this look too. The bed cuddle and the memory book keep their pictures.
+- **Heads:** cut from `pose-bed-pair` into the art list as `pose-bed-head` (map and zoom, with a recipe). Hair, skin and beard colors follow Style. No PixelLab gens used.
+- **Taps:** a tap on a head or the covers finds the person lying there.
+- **Check:** new check: every bed, 4 turns, 1x, 2x and 3x, each of them alone and both, asleep and scrolling, every quilt color, a painted one and plaid, the breath, a cat, taps, and `?art=code` as before. It fails on the old code. The older "asleep alone" check now only tests the breath, since its solo picture is gone.
+- **Left, for the Designer:** in the bunk bed they lie in the top bunk, since a head doesn't fit in the bottom one. The hairstyle in bed is always the one in the picture (Sarah's bun), only its color follows. In the private copy with cuddles on, Lie In and Go to Bed run as the bed cuddle, so they still show its own picture.
+- **Lose nothing:** no save key changed.
+
 ## Dec 22, 2026: Lights that glow (spec 017; Designer mailbox, 2026-12-22-sarahs-sim-lights-that-glow.md, Job 1)
 
 - **Built:** at night the dark stays and lamps lift it, so furniture near them shows its real colors with no haze. Tree bulbs and stars, December's wall lights, string lights, garlands, candles, fires and lit lampshades keep their full color with a small halo. The trees give half a floor lamp's light. Nothing shines through a person, a cat or furniture in front of it.
