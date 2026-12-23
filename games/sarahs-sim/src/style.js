@@ -1163,7 +1163,9 @@
         if (mk.lipstick) R(lx2 - 2, 32, 3, 2, mk.lipstick);
         if (cheekC) R(30, 29, 4, 2, cheekC);
         if (tv('cheek') > 0) E(30, 28, 2 + tv('cheek'), 2, S[0]); else if (tv('cheek') < 0) R(28, 27, 1, 4, S[2]);   // the cheeks in profile
-        if (sw.dimples) R(lx2 - 4, 33, 1, 1, S[2]); if (sw.lines) R(lx2 - 5, 30, 1, 2, S[2]);
+        if (sw.dimples) R(lx2 - 4, 33, 1, 1, S[2]);
+        if (L.elder) { if (sw.lines) { R(lx2 - 4, 30, 1, 1, S[3]); R(lx2 - 5, 31, 1, 2, S[3]); R(lx2 - 4, 33, 1, 1, S[2]); } R(31, 28 + ey0, 3, 1, S[2]); }   // on a picture head (creator fixes, Job 5)
+        else if (sw.lines) R(lx2 - 5, 30, 1, 2, S[2]);
         if (fhx && fhx.s && FACE && FACE.what === 'facial') FACE.on = true;
         if (fhx && fhx.s) { var fc = fhx.col || H[2]; if (fhx.s === 'stubble') for (var sy = 30; sy < 38; sy += 2) for (var sx = 25; sx < profileEdge(sy); sx += 2) R(sx, sy, 1, 1, fc); else { if (fhx.s === 'mustache' || fhx.s === 'goatee' || fhx.s === 'short' || fhx.s === 'full') R(lx2 - 4, 31, 5, 1, fc); if (fhx.s === 'goatee') R(lx2 - 3, 34, 3, 4, fc); if (fhx.s === 'short' || fhx.s === 'full') for (var by2 = 30; by2 <= (fhx.s === 'full' ? 39 : 37); by2++) R(25, by2, profileEdge(by2) - 24, 1, fc); if (fhx.s === 'sideburns' || fhx.s === 'full' || fhx.s === 'short') R(24, 22, 3, 8, fc); } }
         if (FACE && FACE.what === 'facial') FACE.on = false;
@@ -1187,7 +1189,11 @@
       if (mk.lipstick) { R(21, lipY, 8, 1, mk.lipstick); if (L.lips === 'full') R(21, 33, 8, 1, mk.lipstick); }
       if (tv('lipFull') === 1) R(22, lipY + 1, 6, 1, mk.lipstick || lipC); if (tv('lipFull') === -1) R(21, lipY, 1, 1, S[1]);
       if (sw.dimples) { R(19, 34, 1, 1, S[2]); R(30, 34, 1, 1, S[2]); }
-      if (sw.lines) { R(18, 31, 1, 3, S[2]); R(31, 31, 1, 3, S[2]); }
+      // an elder on a picture head: longer smile lines from the nose past the mouth, and a light line under each eye (creator fixes, Job 5)
+      if (L.elder) {
+        eyes.forEach(function (p) { R(p[0] + 1, p[1] + (L.eyes === 'round' ? 7 : 6), 3, 1, S[2]); });
+        if (sw.lines) { R(20, 31, 1, 1, S[3]); R(19, 32, 1, 1, S[3]); R(18, 33, 1, 2, S[3]); R(19, 35, 1, 1, S[2]); R(29, 31, 1, 1, S[3]); R(30, 32, 1, 1, S[3]); R(31, 33, 1, 2, S[3]); R(30, 35, 1, 1, S[2]); }
+      } else if (sw.lines) { R(18, 31, 1, 3, S[2]); R(31, 31, 1, 3, S[2]); }
       if (sw.gap) R(24, lipY, 2, 1, '#fffaf2'), R(25, lipY, 1, 1, INK);
       if (fhx && fhx.s) {
         var fcol = fhx.col || H[2]; if (FACE && FACE.what === 'facial') FACE.on = true;

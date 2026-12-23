@@ -7921,6 +7921,29 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('a bigger person in the Creator (creator fixes 4): twice the size where there is room, bold arrows, the tip over the mirror, the holiday toast waits', bad);
   }
 
+  // ---------- creator fixes 5. elders look older in pictures (Designer mailbox Dec 22, creator-fixes Job 5) ----------
+  if (!ART_CODE) {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const bad = await page.evaluate(async () => {
+      const out = [], o = { hair: 'buzz', shade: 13, top: { id: 'plain-tee', sw: 0 }, bottom: { id: 'straight-jeans', sw: 0 } }, W = SS.ART_FIG_SIZE[0];
+      const look = (gender, face, age, lines, more) => Object.assign({ gender, face, age, switches: { lines }, eyes: 'almond', eye: 4, nose: 'button', lips: 'smile', lip: 0, build: 'slim', skin: 3, blush: true }, more);
+      const px = (L, v) => { const f = SS.lookFigure(L, o, SS.HAIR_SHADES[13], v).img; return f.width === W ? f.getContext('2d').getImageData(0, 0, W, f.height).data : null; };
+      // the changed pixels, by where they are on the code face: brows, under the eyes, round the mouth
+      const parts = (a, b, L, v) => { const at = SS.artFaceAt(SS.madeArt(L, o), v ? 'side' : 'front'), n = { brow: 0, under: 0, mouth: 0, other: 0 }; for (let i = 0; i < a.length; i += 4) if (a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2]) { const x = (i / 4) % W - at[0], y = Math.floor(i / 4 / W) - at[1]; n[y >= 18 && y < 23 ? 'brow' : y >= 27 && y <= 31 && (v ? x > 30 && y === 28 : y === 30 || y === 31 && (x < 17 || x > 32)) ? 'under' : y >= 30 && y <= 35 ? 'mouth' : 'other']++; } return n; };
+      for (const g of ['woman', 'man', 'nonbinary']) for (const f of ['round', 'oval', 'heart', 'square', 'long', 'diamond', 'wide', 'soft']) for (const v of [0, 1]) {
+        const name = g + ' ' + f + (v ? ' side' : ' front'), E = look(g, f, 'elder', true), e = px(E, v), e0 = px(look(g, f, 'elder', false), v), a = px(look(g, f, 'adult', true), v); if (!e || !e0 || !a) { out.push(name + ': no picture'); continue; }
+        const n = parts(e, a, E, v), m = parts(e, e0, E, v);
+        if (n.brow < 4) out.push(name + ': the brows are the adult\'s'); if (n.under < 2) out.push(name + ': no lines under the eyes'); if (n.mouth < 3) out.push(name + ': the smile lines are the adult\'s'); if (n.other) out.push(name + ': ' + n.other + ' pixels change elsewhere');
+        if (m.mouth < 3) out.push(name + ': the Smile lines switch does nothing'); if (m.brow || m.other || m.under) out.push(name + ': the Smile lines switch changes more than the mouth lines');
+      }
+      // a ready-made face stays as drawn
+      for (const g of ['woman', 'man']) for (const f of ['round', 'wide', 'long', 'square']) SS.drawnFaces(look(g, f, 'elder')).forEach(id => [0, 1].forEach(v => { const a = px(look(g, f, 'elder', true, { drawnFace: id }), v), b = px(look(g, f, 'adult', false, { drawnFace: id }), v); if (!a || !b || a.some((q, i) => q !== b[i])) out.push(id + ' changes on an elder'); }));
+      return out.length > 20 ? out.slice(0, 20).concat(out.length + ' in all') : out;
+    });
+    report('elders look older in pictures (creator fixes 5): smile lines, a line under each eye, lighter brows; the switch works; ready-made faces stay as drawn', bad.concat(errors));
+    await ctx.close();
+  }
+
   await browser.close(); server.close();
   console.log(failed ? `\n${failed} problem(s)` + (ART_CODE ? ' (art: code)' : '') : '\nall checks passed' + (ART_CODE ? ' (art: code)' : ''));
   process.exit(failed ? 1 : 0);

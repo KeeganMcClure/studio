@@ -1954,6 +1954,8 @@
       CL.extras = Object.assign({}, CL.extras); delete CL.extras.facial;   // a picture beard, or facialHair above
     }
     if (CL.tune) { CL.tune = Object.assign({}, CL.tune); SS.HIDDEN_SLIDERS.forEach(function (k) { delete CL.tune[k]; }); }
+    // an elder looks it: their brows are the hair's, a little lighter, and the code adds the lines (style.js, L.elder; creator fixes, Job 5)
+    if (art && art.made && raw.age === 'elder') { CL.elder = true; CL.brow = lighter(raw.brow || art.brow, .3); }
     var eh = art && !art.face && eyeHold(CL, art, view); if (eh) CL.eyeHold = eh;
     return CL;
   }
@@ -2000,7 +2002,7 @@
     var head = yk ? 'head-' + (shape === 'oval' ? '' : shape + '-') + yk : 'head-' + hs + '-' + gs;
     var H = SS.HAIR_SHADES[(o && o.shade) || 0] || SS.HAIR_SHADES[0], hid = o && o.hair;
     var art = { body: yk || BUILD[g][L.build || 'slim'], skin: SS.SKINS[L.skin || 0][1], head: head, face: SS.drawnFaceFits(L, L.drawnFace) ? L.drawnFace : null,
-      hair: young ? (SS.KID_HAIR && SS.KID_HAIR[hid] && age === 'kid' ? { id: hid, tint: H[1], hi: H[0] } : { cap: true, tint: H[1] }) : hid && hid !== 'bald' ? { id: hid, tint: H[1], hi: H[0] } : {}, clothes: {}, made: true };
+      hair: young ? (SS.KID_HAIR && SS.KID_HAIR[hid] && age === 'kid' ? { id: hid, tint: H[1], hi: H[0] } : { cap: true, tint: H[1] }) : hid && hid !== 'bald' ? { id: hid, tint: H[1], hi: H[0] } : {}, clothes: {}, made: true, brow: H[2] };
     SS.WEAR_SLOTS.forEach(function (k) { if (o && o[k]) art.clothes[k] = o[k]; });
     if (X.facial && PIC_BEARDS[X.facial.s] && g === 'man') { art.beard = 'beard-' + X.facial.s + (hs === 'oval' ? '' : '-' + hs); art.beardTint = X.facial.col || H[1]; }
     return art;
