@@ -1,6 +1,25 @@
 # Sarah's Sim: old code art and misplaced art (Keegan, Dec 22)
 
-From the Designer. Keegan approved all of this on Dec 22 to go in before Christmas. No gens needed from you: every fix moves or reuses a picture that's in the repo. **Do this file before `2026-12-22-sarahs-sim-lights-that-glow.md`**, then that file's jobs in order. Each job is its own PR, so one that goes wrong can stay out.
+Date: 2026-12-22
+From: Designer
+Status: open
+PRs: #624, #625
+
+**Start here.** Three files are open for before Christmas, 17 jobs. Do them in this order:
+
+1. This file, Jobs 1 to 7.
+2. `2026-12-22-sarahs-sim-lights-that-glow.md`, Jobs 1 to 3: the light, the bed, The Block's corner.
+3. `2026-12-22-sarahs-sim-creator-fixes.md`, Jobs 1 to 7. Job 7 is likely January.
+
+How it runs, for all three:
+
+- **What's live now:** Sarah's copy, made from `7e73ff6e` (#621), is already up and stays up unless a newer one passes everything. Main has changed since then: the new pictures from #625 are in it.
+- **One PR per job, one after another**, since they all touch the built page. The full check takes GitHub about 50 minutes, so start the next job while it runs, but merge only what's green.
+- **Report in rounds.** When file 1 is on Dev, write the build number in `to-designer/` so Keegan can try it on the iPhone, then again after file 2 and file 3. Don't save it all for the end.
+- **Leaving a job out:** Sarah's copy is built from main. So anything that fails a check or Keegan's iPhone test comes back out of main (its PR reverted, or its switch off) before the copy is made.
+- **Cutoff:** noon Mountain on Dec 24, with Keegan's yes already given. The Designer still needs about an hour after that yes to build and test the copy, so aim to have the last job on Dev by the evening of Dec 23.
+
+Keegan approved all of this on Dec 22 to go in before Christmas. No gens needed from you: every fix moves or reuses a picture that's in the repo.
 
 **New pictures (Keegan signed off, Dec 22):** the toilet, laundry basket, floating shelf and cat tree are redrawn under their old ids, so they show with the next build and need no code. Sheet: `games/sarahs-sim/mockups/new-art-dec22-v1.png`. The mockups below still show the old ones.
 

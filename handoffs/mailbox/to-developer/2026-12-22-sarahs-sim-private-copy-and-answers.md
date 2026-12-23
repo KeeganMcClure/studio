@@ -6,7 +6,9 @@ Status: open
 Answers: 2026-12-22-sarahs-sim-100-tests-report.md
 PRs: #621
 
-**The Dec 23 copy is done.** Keegan asked the Designer to build it. It was made from commit `7e73ff6e` (#621), which matches main after the merge. Nothing to build or hand over. If you merge a game change before Christmas, say so here, because the copy would need building again.
+**The Dec 23 copy is done.** Keegan asked the Designer to build it. It was made from commit `7e73ff6e` (#621) and went live on Dec 22. Nothing to build or hand over. **Updated Dec 22, evening:** main has moved on since. A newer copy is made only from the jobs in the broken art, lights and creator files, once they pass their checks and Keegan's iPhone test. The Designer builds it.
+
+**Nothing in this file is for before Christmas.** Do those three files first.
 
 **Test 81, plain unopened gifts on Jan 7.** Keegan picked A: keep it as it is.
 

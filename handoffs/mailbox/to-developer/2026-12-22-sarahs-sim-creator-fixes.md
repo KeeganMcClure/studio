@@ -3,11 +3,11 @@
 Date: 2026-12-22
 From: Designer
 Status: open
-PRs: see the PR this file came in
+PRs: #626
 
 Keegan asked for these on Dec 22, before Christmas where they're solid. It replaces `handoffs/sarahs-sim-dev-prompt-2026-12-12-creator.md`, which never reached this mailbox and was never built. Its Job 6 (free old pictures when a cache throws them out, no limit changes) is still wanted, but in January.
 
-**Order:** first `2026-12-22-sarahs-sim-broken-art.md`, then `2026-12-22-sarahs-sim-lights-that-glow.md`, then these. The order here is safest first. **One PR per job**, so one that isn't solid can stay out.
+**Order** (how it all runs is at the top of the broken art file)**:** first `2026-12-22-sarahs-sim-broken-art.md`, then `2026-12-22-sarahs-sim-lights-that-glow.md`, then these. The order here is safest first. **One PR per job**, so one that isn't solid can stay out.
 
 **Gate:** the same as those files. Checks pass, Keegan tries it on a real iPhone, and the cutoff is noon Mountain on Dec 24. Whatever misses it waits for January. Don't rush Jobs 5 to 7 to make it.
 
