@@ -5,17 +5,18 @@ From: Designer
 Status: open
 PRs: #624, #625
 
-**Start here.** Three files are open for before Christmas, 17 jobs. Do them in this order:
+**Start here.** Four files are open for before Christmas, 18 jobs. Do them in this order:
 
 1. This file, Jobs 1 to 7.
 2. `2026-12-22-sarahs-sim-lights-that-glow.md`, Jobs 1 to 3: the light, the bed, The Block's corner.
 3. `2026-12-22-sarahs-sim-creator-fixes.md`, Jobs 1 to 7. Job 7 is likely January.
+4. `2026-12-22-sarahs-sim-shorts-sitting.md`: one small job, shorts show when people sit. Last, and the first to leave out.
 
-How it runs, for all three:
+How it runs, for all four:
 
 - **What's live now:** Sarah's copy, made from `7e73ff6e` (#621), is already up and stays up unless a newer one passes everything. Main has changed since then: the new pictures from #625 are in it.
 - **One PR per job, one after another**, since they all touch the built page. The full check takes GitHub about 50 minutes, so start the next job while it runs, but merge only what's green.
-- **Report in rounds.** When file 1 is on Dev, write the build number in `to-designer/` so Keegan can try it on the iPhone, then again after file 2 and file 3. Don't save it all for the end.
+- **Report in rounds.** When file 1 is on Dev, write the build number in `to-designer/` so Keegan can try it on the iPhone, then again after files 2, 3 and 4. Don't save it all for the end.
 - **Leaving a job out:** Sarah's copy is built from main. So anything that fails a check or Keegan's iPhone test comes back out of main (its PR reverted, or its switch off) before the copy is made.
 - **Cutoff:** noon Mountain on Dec 24, with Keegan's yes already given. The Designer still needs about an hour after that yes to build and test the copy, so aim to have the last job on Dev by the evening of Dec 23.
 

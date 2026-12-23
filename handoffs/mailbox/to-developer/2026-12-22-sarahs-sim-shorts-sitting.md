@@ -3,7 +3,7 @@
 Date: 2026-12-22
 From: Designer
 Status: open
-PRs: (this PR)
+PRs: #629
 
 Keegan's call, Dec 22, 2026: do this now, not after the install as the bible's To do line says. Shorts look like long pants when someone sits. They should end right above the knee.
 
