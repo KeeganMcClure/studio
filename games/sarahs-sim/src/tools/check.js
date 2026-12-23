@@ -7427,6 +7427,40 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     await ctx.close();
   }
 
+  // ---------- cats lie on things (Designer mailbox, Dec 22, broken art 2): on the piece's picture, never over it ----------
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?clock=11:00' });
+    const bad = await page.evaluate(async () => {
+      const G = SSG, out = [], art = StudioArt.any(); G.confirm = null; G.menu = null; G.openMode('sandbox'); if (art) await StudioArt.loadAll();
+      const upd = SS.updateAgents, W0 = G.W, k0 = SS.view.k, cat = SS.cat, ag0 = G.agents, cv = document.createElement('canvas'); cv.width = cv.height = 300; const c = cv.getContext('2d', { willReadFrequently: true }); SS.updateAgents = () => {};
+      const ids = Object.keys(SS.DEF).filter(id => SS.catNaps(SS.DEF[id]) || SS.DEF[id].kind === 'rug'), none = Object.keys(SS.DEF).filter(id => SS.DEF[id].nap && !SS.catNaps(SS.DEF[id]));
+      if (none.join() !== 'nursery-crib') out.push('cats should skip only the crib, not: ' + none);
+      Object.keys(SS.CAT_SPOTS).forEach(id => { if (!SS.DEF[id] || !(SS.DEF[id].nap || SS.DEF[id].kind === 'rug')) out.push('a cat spot for a piece no cat naps on: ' + id); });
+      let at = null; SS.cat = function (cc, who, x, y) { at = [x, y]; return cat.apply(this, arguments); };
+      try {
+        ids.forEach((id, i) => { const d = SS.DEF[id];
+          for (let r = 0; r < 4; r++) for (const who of ['louie', 'ralph']) for (const pose of ['curl', 'loaf']) for (const side of [0, 9]) {
+            const p = { uid: 9000 + i * 10 + r, id, x: 6, y: 6, r, f: 0, sw: 0 }, W = SS.World(SS.HOMES.philly, [p]), a = G.cats[who], tag = id + ' turn ' + r + ', ' + who + ' ' + pose; G.W = W; SS.view.k = 0;
+            if (!SS.catSpot(W, p)) { out.push(id + ' has no spot for a cat (seats.js, CAT_SPOTS)'); return; }
+            a.path = []; a.on = null; a.x = a.y = side ? 9 : 5; a.f = 0; a.bubble = null; a.bar = null; a.petFx = null; a.hop = 0; a.sway = false; G.agents = [a]; SS.seatPerson(G, a, p, pose); a.poseWas = pose; a.settleAt = 0;
+            const q = SS.vp(a.x, a.y, a.z), was = [a.x, a.y, a.z].join(), P = [150, 150]; at = null; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 300, 300); c.translate(P[0] - Math.round(q[0]), P[1] - Math.round(q[1])); a.draw(c, q.slice());
+            if ([a.x, a.y, a.z].join() !== was) out.push(tag + ': lying moved where it is, not only the drawing');
+            if (!at) { out.push(tag + ': not drawn'); continue; }
+            if (!art) { if (at[0] !== q[0] || at[1] !== q[1]) out.push(tag + ': a code cat moved off its code piece'); continue; }
+            // under the middle of the cat is the piece itself: nothing but the piece's own picture under its feet
+            const v = SS.vplace(p.x, p.y, r, d.w, d.d), sp = SS.pieceSprite(p, W, 0, { rot: v.rot }), o = SS.I.p(v.x, v.y, 0), X = Math.round(at[0] - o[0] + sp.ox), Y = Math.round(at[1] - o[1] + sp.oy);
+            const px = X < 0 || Y < 0 || X >= sp.cv.width || Y >= sp.cv.height ? 0 : sp.cv.getContext('2d').getImageData(X, Y, 1, 1).data[3]; if (px < 128) out.push(tag + ': nothing under it at ' + [X, Y]);
+            // its back, seen from behind, is in front of the cat: the drawing over the cat is the piece's own
+            const s = SS.catSpot(W, p), back = r === 1 || r === 2, own = SS.drawCatCover; let n = 0; if (back && s[4] === true) { c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 300, 300); c.translate(P[0] - Math.round(q[0]), P[1] - Math.round(q[1])); own(c, W, p, at); c.getImageData(0, 0, 300, 300).data.forEach((t, j) => { if (j % 4 === 3 && t) n++; }); if (n < 100) out.push(tag + ': its back is not drawn in front of the cat (' + n + ' pixels)'); }
+          }
+        });
+      } finally { SS.cat = cat; G.W = W0; G.agents = ag0; SS.updateAgents = upd; SS.view.k = k0; ['louie', 'ralph'].forEach(w => SS.agentGetUp(G, G.cats[w])); }
+      return [...new Set(out)].slice(0, 30);
+    });
+    report('cats lie on things (Dec 22): every nap piece and rug has a spot, both cats, curled and loafing, 4 turns, always the piece under them, its back in front from behind; never in the crib', bad.concat(errors));
+    await ctx.close();
+  }
+
   await browser.close(); server.close();
   console.log(failed ? `\n${failed} problem(s)` + (ART_CODE ? ' (art: code)' : '') : '\nall checks passed' + (ART_CODE ? ' (art: code)' : ''));
   process.exit(failed ? 1 : 0);

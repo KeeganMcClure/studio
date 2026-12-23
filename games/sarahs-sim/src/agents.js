@@ -37,7 +37,8 @@
       // walking, standing or sitting: turned away, they show their backs; nothing turns them round just to show a face
       // (bible, Homes and people, Facing, Keegan Dec 15). Only a glance, a chat, a hug or an action pose's own view turns them
       var fc = SS.vface(a.flip, a.back);
-      var lieAt = null;
+      var lieAt = null, catOn = a.kind === 'cat' && !walking && SS.G && SS.catBed ? SS.catBed(SS.G.W, a, a.pose) : null;
+      if (catOn) p = SS.catPoint(SS.G.W, a, catOn, p);   // lying on a piece: its spot on the picture (seats.js, CAT_SPOTS)
       if (a.inPic) lieAt = a.inPic;   // drawn in a pair picture with the other (together.js)
       else if (a.kind === 'person' && pose === 'lie' && a.on && SS.G && SS.G.W.byUid[a.on] && SS.G.W.def(SS.G.W.byUid[a.on]).use === 'bed') lieAt = drawLie(c, a, SS.G.W.byUid[a.on], fc.flip);
       else if (a.kind === 'person' && pose === 'bath') drawBath(c, a, p, fc.flip);
@@ -76,6 +77,7 @@
         if (!(SS.artCatPet && SS.artCatPet(c, a.who, p[0], p[1], pf))) SS.catPose(c, a.who, p[0], p[1], pf); }   // its sit picture, hat and bow kept (free animation fixes, Job 2); the code cat with no picture
       else if (catBlinking(a, walking) && SS.artCatPet && SS.artCatPet(c, a.who, p[0], p[1], { flip: SS.vface(a.flip, a.back).flip, happy: true, hat: SS.G && (SS.G.xmasDay || SS.G.partyHat), bow: a.who === 'ralph' && SS.G && SS.G.save && !!SS.G.save.ralphBow })) {}   // the slow blink: its sit picture, eyes shut (Job 7)
       else SS.cat(c, a.who, p[0], p[1], { pose: walking ? (beat < 2 ? 'walk1' : 'walk2') : a.pose === 'sit' && a.side ? 'sitside' : a.pose, step: walking ? beat : undefined, since: a.poseAt, flip: SS.vface(a.flip, a.back).flip, hat: SS.G && (SS.G.xmasDay || SS.G.partyHat), bow: a.who === 'ralph' && SS.G && SS.G.save && !!SS.G.save.ralphBow });
+      if (catOn) SS.drawCatCover(c, SS.G.W, catOn, p);   // its near arm, or its back from behind, in front of the cat
       if (settle) c.restore();
       // Ralph in his red bowtie, seen on the map for the first time: the memory book moment (bug round Job 4, Dec 8)
       if (a.who === 'ralph' && SS.G && SS.G.save && SS.G.save.ralphBow && !SS.G.menu && SS.G.screen === 'home' && SS.moment) SS.moment(SS.G, 'ralph-bow', { f: a.f, x: a.x, y: a.y });
@@ -298,13 +300,13 @@
     a.wait -= dt;
     if (a.wait <= 0 && catNudge(G, a)) return;
     if (a.wait > 0) return;
-    if (a.next) { var np = W.byUid[a.next]; a.next = null; a.react = null; if (np && (W.def(np).nap || W.def(np).kind === 'rug')) { seatOn(W, a, np, a.who === 'louie' ? 'curl' : 'loaf'); if (a.who === 'louie') SS.moment(G, 'louie-nap', { f: a.f, x: a.x, y: a.y }); a.bubble = { icon: 'z', until: performance.now() + 9000 }; a.wait = rand(14, 30); return; } }
+    if (a.next) { var np = W.byUid[a.next]; a.next = null; a.react = null; if (np && (SS.catNaps(W.def(np)) || W.def(np).kind === 'rug')) { seatOn(W, a, np, a.who === 'louie' ? 'curl' : 'loaf'); if (a.who === 'louie') SS.moment(G, 'louie-nap', { f: a.f, x: a.x, y: a.y }); a.bubble = { icon: 'z', until: performance.now() + 9000 }; a.wait = rand(14, 30); return; } }
     // a cat sitting a while grooms now and then, about one time in four, for 3 to 5 seconds (free animation fixes, Job 1)
     if (a.pose === 'sit' && !a.side && !a.on && Math.random() < .25) { a.pose = 'lick'; a.wait = rand(3, 5); return; }
     getUp(W, a); a.bubble = null; a.side = false;
     var roll = Math.random();
     // Louie naps most of the day in the coziest spot; Ralph flops in the middle of the floor and lies on rugs
-    var naps = W.pieces.filter(function (p) { var d = W.def(p); return !p.host && !p.wall && (d.nap || (a.who === 'ralph' && d.kind === 'rug')); });
+    var naps = W.pieces.filter(function (p) { var d = W.def(p); return !p.host && !p.wall && (SS.catNaps(d) || (a.who === 'ralph' && d.kind === 'rug')); });
     if (roll < (a.who === 'louie' ? .45 : .3) && naps.length) {
       var pref = naps.filter(function (p) { var d = W.def(p); return a.who === 'louie' ? (d.use === 'bed' || p.id === 'cat-bed' || d.use === 'sofa') : (d.kind === 'rug' || d.use === 'sofa'); });
       var target = (pref.length ? pref : naps)[Math.floor(Math.random() * (pref.length || naps.length))];
