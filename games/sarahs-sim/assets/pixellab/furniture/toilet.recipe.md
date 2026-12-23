@@ -7,3 +7,10 @@
 - Clean-up: alpha cut at 50%, trimmed; box-shrunk to fit the code drawing and snapped back to its own colors (front shrunk from 20x29; back shrunk from 23x24).
 - Part map: by color. #ff0000 = ceramic, #00ff00 = seat. Outlines, shadow and anything else are fixed.
 - Recolor in the game: each part pixel = swatch color x (pixel lightness / the part's mean lightness), per spec 012.
+
+## Redrawn Dec 22, 2026
+
+Keegan signed off this set (up to 75 gens; 9 used in all). Made with the Creator page, Edit image, Pixen (1 gen a try). Originals: project files gift-life-sim/pixellab-originals-2026-12-22/.
+- front 17x29, from the code drawing (code-refs/toilet.png, colors rounded): "Change it into a clean, detailed cozy pixel art toilet in light grey ceramic: a tall tank with a flush button behind a rounded bowl, pale blue closed seat lid, thin dark outline, soft light from the upper left". Kept at 1:1, no shrinking.
+- back 17x28, from the old back picture; the tank then made 9 px taller by repeating one row, greys evened out to match the front.
+- Part map by color as before.

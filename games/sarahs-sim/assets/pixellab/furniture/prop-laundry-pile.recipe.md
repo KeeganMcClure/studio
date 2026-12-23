@@ -5,3 +5,7 @@
 - Description: "tiny cozy cute props and decorations for a small apartment in a life sim, isometric, each piece alone on an empty background, no table, no floor, no wall, no extra props, soft light from the upper left, dark outline"; item description "pile of folded laundry, towels and a shirt".
 - Part map: all fixed (props keep their own colors).
 - Placed on: laundry-basket (art.json props, at = a point in the piece's picture, from the code drawing's prop positions scaled onto the picture, then checked by eye).
+
+## Redrawn Dec 22, 2026
+
+The clothes cut out of the laundry chore basket at 15 px wide (see laundry-basket.recipe.md). 0 gens.

@@ -6,3 +6,8 @@
 - Clean-up: alpha cut at 50%, stray bits from neighbouring slots removed, trimmed, shrunk from 20x21 with a box filter, then snapped back to its own colors.
 - Part map: by color. #ff0000 = basket (the description asked for light grey, or pale blue for a second part). Outlines and everything else are fixed.
 - Recolor in the game: each part pixel = swatch color x (pixel lightness / the part's mean lightness), per spec 012.
+
+## Redrawn Dec 22, 2026
+
+Keegan signed off this set (up to 75 gens; 9 used in all). A Pixen try was not used; this is
+ the laundry chore basket (minigames/extras/laundry-basket-2) at 15 px wide, snapped to its own colors: the empty basket here, its clothes as prop-laundry-pile. 0 gens.

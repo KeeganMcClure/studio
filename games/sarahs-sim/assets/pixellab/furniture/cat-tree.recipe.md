@@ -10,3 +10,7 @@
 - Part map: k-means on color (chroma) per picture, clusters matched to the parts of the approved big pick. Outlines and ink (lightness under 38) are `#000000` fixed. Parts in this map: carpet, post.
 - Note: the front/back view is under 80% of the code drawing's size in both directions.
 - Recolor in the game: each part pixel = swatch color x (pixel lightness / the part's mean lightness), per spec 012.
+
+## Redrawn Dec 22, 2026
+
+Keegan signed off a new cat tree. 0 gens: cat-tree-big with 9 (front) and 8 (back) rows taken out of its two posts, so 24x57 and 24x56 px. Same part map.

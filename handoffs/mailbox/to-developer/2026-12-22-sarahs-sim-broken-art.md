@@ -1,6 +1,8 @@
 # Sarah's Sim: old code art and misplaced art (Keegan, Dec 22)
 
-From the Designer. Keegan approved all of this on Dec 22 to go in before Christmas. No gens: every fix moves or reuses a picture you already have. **Do this file before `2026-12-22-sarahs-sim-lights-that-glow.md`**, then that file's jobs in order. Each job is its own PR, so one that goes wrong can stay out.
+From the Designer. Keegan approved all of this on Dec 22 to go in before Christmas. No gens needed from you: every fix moves or reuses a picture that's in the repo. **Do this file before `2026-12-22-sarahs-sim-lights-that-glow.md`**, then that file's jobs in order. Each job is its own PR, so one that goes wrong can stay out.
+
+**New pictures (Keegan signed off, Dec 22):** the toilet, laundry basket, floating shelf and cat tree are redrawn under their old ids, so they show with the next build and need no code. Sheet: `games/sarahs-sim/mockups/new-art-dec22-v1.png`. The mockups below still show the old ones.
 
 Mockups, now and fixed: `games/sarahs-sim/mockups/cats-lying-v1.png`, `room-fixes-v1.png`, `people-fixes-v1.png`.
 
@@ -24,7 +26,7 @@ Move the cat's drawing by these map pixels: across, down. Across is for view tur
 | Piece | Front | Behind | Back over the cat |
 | --- | --- | --- | --- |
 | cat-bed | 3, 8 | 0, 8 |  |
-| cat-tree | 3, 18 | 3, 18 |  |
+| cat-tree (the new picture, Dec 22) | 3, 14 | 5, 13 |  |
 | pet-stairs | 5, 5 | 6, 6 |  |
 | cat-hammock | 3, 7 | 3, 7 |  |
 | dog-bed | 0, 10 | 0, 10 |  |
@@ -67,7 +69,8 @@ These were judged by eye at 2x and 3x. Look at each at 1x too, and nudge a numbe
 `READ` and `SNACK` turn Sarah into the old code figure. So do Keegan's stove and bookshelf, and opening a gift, when they face away.
 
 - Facing away (`readBack`, `snackReach`, `stirBack`, `giftBack`): the normal standing picture from behind.
-- Facing you with a book or a snack (`read`, `snackEat`): the `pose-phone` picture with the phone covered by a small open book, or an apple with its bites, drawn in code in the hands. No phone glow. Hold these two in one place in the code: drawn poses may replace them.
+- Sarah facing you with a book or a snack (`read`, `snackEat`): her own new pictures, `pose-read-stand` and `pose-snack-stand` (front, map and zoom, bodies `sarah` and `sarah-skirt`), in `art.json` since Dec 22 and not used by any code yet. In `poseOf` (`src/pixart.js`), standing `read` that isn't facing away gives `['pose-read-stand', 'front']` and standing `snackEat` gives `['pose-snack-stand', 'front']`. I tried exactly that in a scratch build and both drew right in her clothes at 1x, 2x and 3x. A little life: the book hand or the head moves 1 px now and then, as the phone pose does.
+- Keegan facing you with a book or a snack has no picture of that: use his `pose-phone` with the phone covered by a small open book, or an apple with its bites, drawn in code in the hands. No phone glow.
 - Walking while holding the phone, if that can happen: the normal walking picture.
 
 **Done when:** a check goes through every Life action, for both of them, facing both ways, and the code person is never drawn.
