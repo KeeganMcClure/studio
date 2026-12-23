@@ -613,9 +613,10 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       }
       const bm = SS.madeArt({ gender: 'man', build: 'sturdy', face: 'oval', extras: { facial: { s: 'full' } } }, o);
       if (!bm || bm.beard !== 'beard-full-round') out.push('an oval-faced man\'s beard is not the round head\'s (' + (bm && bm.beard) + ')');
-      // still code: stubble, tattoos, the build slider, a nonbinary kid
-      [[{ gender: 'man', extras: { facial: { s: 'stubble' } } }, 'stubble'], [{ gender: 'woman', extras: { tattoos: [{}] } }, 'tattoos'], [{ gender: 'woman', tune: { build: 2 } }, 'the build slider'], [{ gender: 'nonbinary', age: 'kid', drawnFace: 'face-kid-girl' }, 'a nonbinary kid']]
-        .forEach(([L, what]) => { if (SS.madeArt(Object.assign({ face: 'round' }, L), o)) out.push(what + ' draws in pictures; it should stay code'); });
+      // pictures too (creator fixes, Job 3): stubble, tattoos, a slider; still code: a nonbinary kid
+      [[{ gender: 'man', extras: { facial: { s: 'stubble' } } }, 'stubble'], [{ gender: 'woman', extras: { tattoos: { wrist: { d: 'heart' } } } }, 'tattoos'], [{ gender: 'woman', tune: { build: 2 } }, 'the build slider']]
+        .forEach(([L, what]) => { if (!SS.madeArt(Object.assign({ face: 'round' }, L), o)) out.push(what + ' draws in code; it should be a picture (' + SS.madeArtWhy + ')'); });
+      if (SS.madeArt({ face: 'round', gender: 'nonbinary', age: 'kid', drawnFace: 'face-kid-girl' }, o)) out.push('a nonbinary kid draws in pictures; it should stay code');
       // a drawn face from the Creator, only where its creator field matches
       const df = { gender: 'woman', build: 'slim', face: 'round', drawnFace: 'face-bright-smile' };
       if ((SS.madeArt(df, o) || {}).face !== 'face-bright-smile') out.push('a picked drawn face is not drawn');

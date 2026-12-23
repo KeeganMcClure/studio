@@ -2132,7 +2132,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       const G = SSG, out = []; G.confirm = null; G.openMode('sandbox'); G.knock = null; G.menu = null; SS.openCreator(G);
       const m = G.menu, fig = f => SS.figure(G, 'draft', f, 0).toDataURL(), all4 = () => [0, 1, 2, 3].map(fig);
       // each slider changes the face or body (face sliders from the front and side; height and build from all four), and Undo steps back
-      SS.CREATOR_SLIDERS.forEach(([k, name]) => {
+      SS.creatorSliders().forEach(([k, name]) => {   // (jaw, cheeks, height and build wait while people are pictures: creator fixes 3)
         const b = all4(), u0 = m.undo.length; SS.creatorTune(G, k, 3); const hi = all4(); SS.creatorTune(G, k, -3); const lo = all4();
         const faces = k === 'height' || k === 'build' ? [0, 1, 2, 3] : k === 'eyeGap' ? [0] : [0, 1];   // eye spacing can't be seen in profile
         faces.forEach(f => { if (hi[f] === b[f] && lo[f] === b[f]) out.push(name + ' does not change turn ' + f); });
@@ -7834,6 +7834,56 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       return out.length > 20 ? out.slice(0, 20).concat(out.length + ' in all') : out;
     });
     report('hair never hides an eye (bible, Creator): every hairstyle, head shape, gender and view, with custom and ready-made faces; no gap beside the headband', bad.concat(errors));
+    await ctx.close();
+  }
+
+  // ---------- creator fixes 3. grown-ups stay in the new art (Designer mailbox Dec 22, creator-fixes Job 3) ----------
+  // sliders, tattoos, birthmarks and facial hair never switch a person to the code drawing: mirror, Style, map and People
+  if (!ART_CODE) {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const bad = await page.evaluate(async () => {
+      const G = SSG, out = [], wait = ms => new Promise(r => setTimeout(r, ms)), W = SS.ART_FIG_SIZE[0]; G.confirm = null; G.openMode('sandbox'); G.knock = null;
+      const o = { hair: 'buzz', shade: 0, top: { id: 'tank-top', sw: 0 } }, base = (gender, face) => ({ gender, face, age: 'adult', eyes: 'almond', eye: 4, nose: 'button', lips: 'smile', lip: 0, build: 'slim', skin: 3, blush: true });
+      const px = f => f.getContext('2d').getImageData(0, 0, f.width, f.height).data, diff = (a, b) => { const r = []; for (let i = 0; i < a.length; i += 4) if (a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2]) r.push([(i / 4) % W, Math.floor(i / 4 / W)]); return r; };
+      const fig = (L, v, oo) => { const f = SS.lookFigure(L, oo || o, SS.HAIR_SHADES[(oo || o).shade], v); return f.img; };
+      const tries = { stubble: { extras: { facial: { s: 'stubble' } } }, mustache: { extras: { facial: { s: 'mustache' } } }, goatee: { extras: { facial: { s: 'goatee' } } }, birthmark: { extras: { marks: [{ s: 'heart', x: 20, y: 28 }] } } };
+      SS.CREATOR_SLIDERS.forEach(([k]) => [-3, 3].forEach(n => { tries[k + ' ' + n] = { tune: { [k]: n } }; }));
+      ['forearm', 'upper', 'wrist', 'ankle', 'neck', 'shoulder'].forEach(s => { tries['tattoo ' + s] = { extras: { tattoos: { [s]: { d: 'star', ink: '#0000ff' } } } }; });
+      // on every head shape: a picture, and only the four hidden sliders change nothing
+      for (const g of ['woman', 'man', 'nonbinary']) for (const f of ['round', 'oval', 'heart', 'square', 'long', 'diamond', 'wide', 'soft']) {
+        const b = [0, 1].map(v => px(fig(base(g, f), v)));
+        for (const t in tries) { const L = Object.assign(base(g, f), tries[t]), I = [0, 1].map(v => fig(L, v)); if (I.some(q => q.width !== W || q.waiting)) { out.push(g + ' ' + f + ', ' + t + ': the old drawing'); continue; }
+          const n = I.map((q, v) => diff(px(q), b[v]).length), hidden = /^(jaw|cheek|height|build) /.test(t); if (hidden ? n[0] || n[1] : !(n[0] || n[1])) out.push(g + ' ' + f + ', ' + t + (hidden ? ': changes the picture' : ': shows nothing')); }
+        // the eyes stay inside the face at the slider's ends: all the outline that was there is still there
+        [[3, 0], [3, 3], [3, -3]].forEach(([gap, y]) => { const L = Object.assign(base(g, f), { tune: { eyeGap: gap, eyeY: y, eyeSize: gap } }), d = px(fig(L, 0)), art = SS.madeArt(L, o); if (!art) return; const bald = px(fig(Object.assign(base(g, f), { eyes: 'small', tune: { eyeGap: -3, eyeY: y } }), 0)); const at = SS.artFaceAt(art, 'front'); let hid = 0;
+          for (let yy = at[1] + 24; yy < at[1] + 30; yy++) for (const [x0, step] of [[0, 1], [W - 1, -1]]) { let x = x0; while (x > 0 && x < W && bald[(yy * W + x) * 4 + 3] < 128) x += step; const i = (yy * W + x) * 4; if (d[i] !== bald[i] || d[i + 1] !== bald[i + 1]) hid++; } if (hid) out.push(g + ' ' + f + ': an eye crosses the edge of the face at eye spacing ' + gap + ', height ' + y); });
+        await wait(0);
+      }
+      // facial hair takes the color she picked, else the hair's: a mustache on brown and on red hair, and a green one
+      const main = (L, oo) => { const d = px(fig(L, 0, oo)), b = px(fig(base('man', 'round'), 0, oo)), n = {}; diff(d, b).forEach(([x, y]) => { const i = (y * W + x) * 4, k = [d[i], d[i + 1], d[i + 2]].join(); n[k] = (n[k] || 0) + 1; }); return Object.keys(n).sort((a, b) => n[b] - n[a])[0]; };
+      const rgb = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)).join();
+      [0, 6].forEach(s => { const oo = Object.assign({}, o, { shade: s }); if (main(Object.assign(base('man', 'round'), tries.mustache), oo) !== rgb(SS.HAIR_SHADES[s][1])) out.push('a mustache is not the hair\'s color, shade ' + s); });
+      if (main(Object.assign(base('man', 'round'), { extras: { facial: { s: 'mustache', col: '#118833' } } }), o) !== rgb('#118833')) out.push('a mustache does not take the color she picked');
+      // tattoos: every spot shows bare from the front or side on every build, and nothing shows over long sleeves, trousers and boots
+      const ink = f => { const d = px(f); let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] === 0 && d[i + 1] === 0 && d[i + 2] === 255) n++; return n; };
+      for (const g of ['woman', 'man']) for (const b of ['slim', 'sturdy', 'broad', 'curvy']) ['forearm', 'upper', 'wrist', 'ankle', 'neck', 'shoulder'].forEach(s => {
+        const L = Object.assign(base(g, 'round'), { build: b }, tries['tattoo ' + s]), n = [0, 1, 2].map(v => ink(fig(L, v))); n.forEach((k, v) => { if (k < 3) out.push(g + ' ' + b + ': the ' + s + ' tattoo shows ' + k + ' pixels at turn ' + v); });
+        const cl = { hair: 'buzz', shade: 0, top: { id: 'lilac-hoodie', sw: 0 }, bottom: { id: 'straight-jeans', sw: 0 }, shoes: { id: 'tan-suede-boots', sw: 0 } }; fig(L, 0, cl); if (s !== 'neck') [0, 1, 2].forEach(v => { const k = ink(fig(L, v, cl)); if (k) out.push(g + ' ' + b + ': the ' + s + ' tattoo shows through the clothes at turn ' + v); });
+      });
+      // the Creator: a drag puts the birthmark under the finger, on the face and on the body; hidden sliders keep their values
+      if (!SS.artMarkMap || !SS.creatorSliders) return out.slice(0, 25).concat(out.length + ' in all, and the Creator has no picture marks or sliders');
+      SS.openCreator(G); let m = G.menu; Object.assign(m.p.look, base('woman', 'round'), { tune: { jaw: 2, height: -1, eyeGap: 3 }, extras: { marks: [{ s: 'dot', x: 31, y: 30, col: '#0000ff' }] } }); m.p.outfit = JSON.parse(JSON.stringify(o)); m.tab = 'more'; m.sub = 'marks'; await wait(120);
+      [[0, 38, 50], [0, 38, 47], [0, 28, 87], [0, 52, 130], [2, 36, 132]].forEach(([f, x, y]) => { m.face = f; const F = m.fig, k = F.w / W; SS.creatorDragMark(G, { x: F.x + x * k, y: F.y + y * k }); const im = SS.figure(G, 'draft', f, 0), d = px(im); let at = null; for (let i = 0; i < d.length; i += 4) if (d[i] === 0 && d[i + 1] === 0 && d[i + 2] === 255) at = [(i / 4) % W, Math.floor(i / 4 / W)]; if (!at || Math.abs(at[0] - x) > 1 || Math.abs(at[1] - y) > 1) out.push('a birthmark dragged to ' + [x, y] + ' at turn ' + f + ' draws at ' + at); });
+      m.face = 0; if (SS.creatorSliders().some(s => /jaw|cheek|height|build/.test(s[0]))) out.push('a slider the picture can\'t follow is offered'); if (SS.creatorSliders().length !== 6) out.push(SS.creatorSliders().length + ' sliders, not 6');
+      m.tab = 'age'; await wait(80); const reset = G.hits.filter(h => h.x === 240 - 26 && h.w === 26 && h.h === 14)[0]; if (!reset) out.push('no RESET'); else { reset.fn(); if (m.p.look.tune.jaw !== 2 || m.p.look.tune.height !== -1 || m.p.look.tune.eyeGap) out.push('RESET: ' + JSON.stringify(m.p.look.tune)); }
+      // saved with everything on: the mirror, Style, the map and People all draw the picture person, and the save keeps every value
+      Object.assign(m.p.look, { tune: { jaw: 2, height: -1, eyeGap: 3 }, extras: { facial: { s: 'stubble' }, tattoos: { neck: { d: 'star', ink: '#0000ff' } }, marks: [{ s: 'dot', x: 20, y: 28 }] } });
+      const keep = JSON.stringify([m.p.look.tune, m.p.look.extras]), real = SS.figureRaw; let old = 0; SS.figureRaw = function () { old++; return real.apply(this, arguments); };
+      await wait(100); const id = SS.creatorDone(G, 'Wren'); await wait(200); if (SS.figure(G, id, 0, 0).width !== W) out.push('Style draws the old drawing'); G.menu = null; SS.openPeople(G); await wait(200); if (!SS.lookFigure(SS.rawLookOf(G, id), SS.outfitOf(G, id), SS.HAIR_SHADES[0], 0).art) out.push('People and the map draw the old drawing'); SS.figureRaw = real;
+      if (JSON.stringify([SS.madePeople(G).find(q => q.id === id).look.tune, SS.madePeople(G).find(q => q.id === id).look.extras]) !== keep) out.push('the saved look changed');
+      G.menu = null; return out.length > 25 ? out.slice(0, 25).concat(out.length + ' in all') : out;
+    });
+    report('grown-ups stay in the new art (creator fixes 3): sliders, tattoos, birthmarks, stubble, a mustache and a goatee as pictures on every head and build; colors, drags and hidden sliders kept', bad.concat(errors));
     await ctx.close();
   }
 

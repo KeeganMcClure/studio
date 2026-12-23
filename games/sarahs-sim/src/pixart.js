@@ -1716,7 +1716,7 @@
     }
     return n ? out : null;
   }
-  SS.artEyeMask = function (art, view, look) { var bid = 'body-' + art.body, sz = A.size(bid, 'style.' + view), h = art.hair || {}, t = h.tint || '#5e4030'; return eyeMask(art, view, codeLook(look, art), art.clothes || {}, [h.hi || lighter(t, .25), t], sz[0], sz[1], A.anchor(bid, 'style.' + view)); };   // for the checks
+  SS.artEyeMask = function (art, view, look) { var bid = 'body-' + art.body, sz = A.size(bid, 'style.' + view), h = art.hair || {}, t = h.tint || '#5e4030'; return eyeMask(art, view, codeLook(look, art, view), art.clothes || {}, [h.hi || lighter(t, .25), t], sz[0], sz[1], A.anchor(bid, 'style.' + view)); };   // for the checks
   // the curls and band sit wide of the near cheek, and the wall showed between them: that strip, row by row down the head, is
   // the hair's darkest shade, as if more curls hang behind (creator fixes, Job 2)
   function closeCheekGap(c, art, an, tint) {
@@ -1767,7 +1767,7 @@
       else cols = personColors(ly.slot, o, L, H);
       var off = ly.slot === 'hair' ? hairOffset(ly.id, null, 'style', view, gender) : [0, 0];
       // the eyes as they are before the hair, to go back over it (hats and glasses still go on after)
-      var em = ly.slot === 'hair' && view !== 'back' && (art.face || look && (A.entry(art.head) || {}).face !== 'drawn') ? eyeMask(art, view, codeLook(look, art), o, H, cv.width, cv.height, an) : null, was = em && c.getImageData(0, 0, cv.width, cv.height);
+      var em = ly.slot === 'hair' && view !== 'back' && (art.face || look && (A.entry(art.head) || {}).face !== 'drawn') ? eyeMask(art, view, codeLook(look, art, view), o, H, cv.width, cv.height, an) : null, was = em && c.getImageData(0, 0, cv.width, cv.height);
       if (ly.slot === 'hair') drawHairUnder(c, ly.id, ly.v, an[0] + off[0], an[1] + off[1], { colors: cols, patterns: pp.patterns, patternKey: pp.patternKey }, brim);
       else if (ly.slot === 'top') { hood = { id: ly.id, v: ly.v, x: an[0], y: an[1], opts: { colors: cols, patterns: pp.patterns, patternKey: pp.patternKey } }; drawTopTrimmed(c, ly.id, ly.v, an[0], an[1], hood.opts, coatTrim(o, null, ly.v, an[0], an[1])); }
       else A.draw(c, ly.id, ly.v, an[0] + off[0], an[1] + off[1], { colors: cols, patterns: pp.patterns, patternKey: pp.patternKey });
@@ -1778,9 +1778,10 @@
       // no drawn face (and none in the head picture): the code face from their look, under the hair, placed by how far this
       // head sits from Sarah's (women) or Keegan's (men), whose face points are measured
       if (ly.slot === 'head' && !art.face && view !== 'back' && look && SS.codeFace && !((A.entry(art.head) || {}).face === 'drawn')) {
-        var CL0 = codeLook(look, art), at0 = SS.artFaceAt(art, view);
+        var CL0 = codeLook(look, art, view), at0 = SS.artFaceAt(art, view);
         if (at0) c.drawImage(SS.codeFace(CL0, o, H, view === 'side' ? 1 : 0, 'face'), at0[0], at0[1]);
       }
+      if (view !== 'back' && look && ly.slot === (art.face ? 'face' : 'head')) facialHair(c, look, art, view, an, H);
     });
     // the code extras (glasses, hoops, the claw clip) at the face point of the body they're nearest
     var ex = SS.CODE_EXTRAS.some(function (k2) { return o[k2]; }), at = FACE_AT[gender === 'woman' ? 'sarah' : 'keegan'][view === 'side' ? 'side' : 'front'];
@@ -1789,7 +1790,7 @@
       // (first-20-minutes Job 8: the placeholder friend's sat on the brow)
       var refW = gender === 'woman' ? 'sarah' : 'keegan', hb0 = headBoxId('head-' + refW, 'style.' + view), hb1 = art.head && headBoxId(art.head, 'style.' + view);
       var off = hb0 && hb1 ? [Math.round((hb1[0] + hb1[2] - hb0[0] - hb0[2]) / 2), Math.round((hb1[1] + hb1[3] - hb0[1] - hb0[3]) / 2)] : [0, 0];
-      var fv = view === 'side' ? 1 : 0, CLx = codeLook(look, art), fa = !art.face && look && (A.entry(art.head) || {}).face !== 'drawn' ? SS.artFaceAt(art, view) : null;
+      var fv = view === 'side' ? 1 : 0, CLx = codeLook(look, art, view), fa = !art.face && look && (A.entry(art.head) || {}).face !== 'drawn' ? SS.artFaceAt(art, view) : null;
       if (SS.CODE_EXTRAS.some(function (k2) { return k2 !== 'glasses' && k2 !== 'ears' && o[k2]; })) c.drawImage(SS.codeFace(CLx, without(without(o, 'glasses'), 'ears'), H, fv, 'extras'), at[0] + off[0], at[1] + off[1]);
       if (o.ears) c.drawImage(SS.codeFace(CLx, { ears: o.ears }, H, fv, 'extras'), fa ? fa[0] : at[0] + off[0], fa ? fa[1] : at[1] + off[1]);   // hoops go with the face, the clip with the head
       if (o.glasses) {
@@ -1804,6 +1805,7 @@
         else { var gn = GLASSES_AT[refW][view === 'side' ? 'side' : 'front']; c.drawImage(gim, at[0] + off[0] + gn[0], at[1] + off[1] + gn[1]); }
       }
     }
+    skinDraw(c, look, art, view, an, skin);
     if (Object.keys(ROWFIG).length > 40) ROWFIG = {};
     return (ROWLAST[lk] = ROWFIG[k] = cv);
   };
@@ -1835,11 +1837,124 @@
     return (EYES[k] = e ? [e[0] - an[0], e[1] - an[1]] : null);
   }
   SS.artFaceEyes = faceEyes;
+  // ---------- facial hair, tattoos and birthmarks in code over a picture person (creator fixes, Job 3) ----------
+  function layerData(id, v, x, y, W, HT) { var cv = document.createElement('canvas'); cv.width = W; cv.height = HT; A.draw(cv.getContext('2d'), id, v, x, y, {}); return cv.getContext('2d').getImageData(0, 0, W, HT).data; }
+  // how far a ready-made face's mouth is from the custom face's, front [x, y] then side y: women's, men's, and the ones that differ
+  var MOUTH_OFF = { w: [-3, 5, 5], m: [2, 2, 4], laughing: [-1, 1, 3], 'blue-eyed-grin': [-3, 3, 5], 'warm-smile': [-2, 4, 5], gran: [0, 5, 5], beaming: [1, 5, 5], 'easy-smile': [2, 3, 4] };
+  // stubble, a mustache or a goatee (and any beard with no picture), in the beard's own color or the hair's, only on the head
+  function facialHair(c, look, art, view, an, H) {
+    var F = look.extras && look.extras.facial; if (!F || !F.s || art.beard) return;
+    var at = SS.artFaceAt(art, view), v = 'style.' + view, b = headBoxId(art.head, v); if (!at || !b) return;
+    if (art.face) { var mo = MOUTH_OFF[art.face.replace(/^face-/, '')] || MOUTH_OFF[artGender(art.body) === 'woman' ? 'w' : 'm']; at = view === 'side' ? [at[0], at[1] + mo[2]] : [at[0] + mo[0], at[1] + mo[1]]; }
+    var W = c.canvas.width, HT = c.canvas.height, head = layerData(art.head, v, an[0], an[1], W, HT), col = F.col || (art.hair && art.hair.tint) || '#5e4030';
+    var chin = b[3] + an[1] - A.anchor(art.head, v)[1] - at[1], im = c.getImageData(0, 0, W, HT), d = im.data, x, y, i, k;
+    var onHead = function (i) { return head[i + 3] > 128 && head[i] + head[i + 1] + head[i + 2] > 260; };
+    if (F.s === 'stubble') {   // soft dots along the jaw, round the chin and over the upper lip: half the skin shows through
+      var t = hex2rgb(col), side = view === 'side';
+      for (y = side ? 30 : 31; y < chin; y++) for (x = side ? 25 : 11; x < 40; x++) {
+        if ((x + y) % 2) continue;
+        var lip = side ? x > 30 && y < 32 : y > 31 && y < 34 && x > 19 && x < 31, mouth = side ? x > 30 && y < 35 : y < 37 && x > 18 && x < 32;
+        var jaw = side ? y >= 30 + (x - 25) * .7 && y <= 33 + (x - 25) * 1.2 : y >= 33 - (Math.abs(x - 25) - 8) * .5;
+        i = ((y + at[1]) * W + x + at[0]) * 4; if (!(lip || jaw && !mouth) || !onHead(i)) continue;
+        for (k = 0; k < 3; k++) d[i + k] = Math.round(d[i + k] * .5 + t[k] * .5);
+      }
+      c.putImageData(im, 0, 0); return;
+    }
+    var CL = codeLook(look, art, view); CL.extras = { facial: { s: F.s, col: col } };
+    var fd = SS.codeFace(CL, {}, H, view === 'side' ? 1 : 0, 'facial'), f = fd.getContext('2d').getImageData(0, 0, fd.width, fd.height).data;
+    for (y = 0; y < fd.height; y++) for (x = 0; x < fd.width; x++) {
+      var j = (y * fd.width + x) * 4; if (f[j + 3] < 128) continue;
+      i = ((y + at[1]) * W + x + at[0]) * 4; if (onHead(i)) for (k = 0; k < 3; k++) d[i + k] = f[j + k];
+    }
+    c.putImageData(im, 0, 0);
+  }
+  // the six tattoo spots on each picture body, measured on its front, side and back: [x, y] of the design's top middle, in the
+  // order arm, upper, wrist, ankle, neck, shoulder. The arm is the one nearer in the side view, so from behind it's on the right
+  var SPOT = ['forearm', 'upper', 'wrist', 'ankle', 'neck', 'shoulder'], SPOTS = {
+    'slim-w': { front: [[27, 88], [29, 74], [25, 95], [38, 143], [45, 63], [31, 68]],
+      side: [[39, 86], [39, 77], [41, 95], [41, 143], [41, 62], [39, 70]],
+      back: [[60, 86], [59, 76], [63, 95], [50, 143], [43, 62], [56, 69]] },
+    'sturdy-w': { front: [[27, 88], [28, 73], [24, 95], [38, 143], [45, 63], [30, 68]],
+      side: [[38, 86], [38, 77], [40, 95], [41, 143], [41, 62], [38, 70]],
+      back: [[62, 86], [61, 76], [64, 95], [50, 143], [43, 62], [57, 69]] },
+    'broad-w': { front: [[27, 88], [28, 73], [24, 95], [38, 143], [45, 63], [29, 68]],
+      side: [[38, 86], [39, 77], [39, 95], [41, 143], [41, 62], [39, 70]],
+      back: [[61, 86], [61, 76], [63, 95], [50, 143], [43, 62], [57, 69]] },
+    'slim-m': { front: [[22, 77], [24, 63], [20, 87], [35, 142], [43, 47], [26, 53]],
+      side: [[30, 76], [32, 62], [32, 85], [35, 142], [37, 41], [32, 52]],
+      back: [[66, 76], [62, 63], [68, 87], [53, 142], [43, 44], [61, 53]] },
+    'sturdy-m': { front: [[17, 77], [19, 63], [16, 86], [31, 142], [43, 47], [21, 53]],
+      side: [[31, 76], [32, 62], [33, 85], [36, 142], [37, 41], [33, 52]],
+      back: [[68, 76], [67, 63], [69, 87], [54, 142], [43, 44], [65, 53]] },
+    'curvy-m': { front: [[20, 77], [22, 63], [19, 86], [35, 142], [43, 47], [24, 53]],
+      side: [[32, 76], [32, 62], [34, 85], [35, 142], [37, 41], [33, 52]],
+      back: [[66, 76], [64, 63], [68, 87], [52, 142], [43, 44], [63, 53]] },
+    'kid-g': { front: [[33, 108], [36, 98], [31, 113], [42, 147], [45, 87], [39, 92]],
+      side: [[39, 107], [40, 98], [40, 112], [42, 147], [42, 90], [41, 94]],
+      back: [[58, 108], [56, 98], [60, 113], [51, 147], [45, 89], [53, 93]] },
+    'kid-b': { front: [[33, 108], [35, 98], [31, 113], [42, 147], [45, 87], [39, 92]],
+      side: [[41, 107], [41, 98], [41, 112], [42, 147], [43, 90], [41, 94]],
+      back: [[58, 107], [56, 97], [60, 113], [50, 147], [45, 88], [53, 93]] },
+    'teen-w': { front: [[27, 88], [31, 73], [25, 96], [38, 143], [43, 61], [33, 67]],
+      side: [[35, 88], [36, 75], [35, 97], [39, 143], [42, 63], [38, 68]],
+      back: [[60, 88], [57, 75], [62, 97], [50, 143], [43, 63], [53, 69]] },
+    'teen-m': { front: [[27, 88], [30, 73], [25, 96], [37, 143], [46, 61], [33, 67]],
+      side: [[41, 88], [40, 75], [42, 97], [43, 143], [43, 63], [40, 68]],
+      back: [[61, 88], [58, 75], [63, 97], [51, 143], [43, 62], [54, 69]] }
+  };
+  SS.ART_SPOTS = SPOTS;
+  // Birthmarks are saved on the code figure (52 x 124). On the face they sit where the code face goes; on the body, as far down and
+  // across the picture body as they were on the code one
+  function markMap(art) {
+    var f = SS.artFaceAt(art, 'front'), b = headBoxId('body-' + art.body, 'style.front'), bk = headBoxId('body-' + art.body, 'style.back'), h = headBoxId(art.head, 'style.front'), hk = headBoxId(art.head, 'style.back'); if (!f || !b || !bk || !h || !hk) return null;
+    var cx = (b[0] + b[2]) / 2, sx = (b[2] - b[0]) / 38, sy = (b[3] - b[1]) / 82, seam = f[1] + 38;
+    return { to: function (x, y, back) { var p = y < 38 ? [f[0] + x, f[1] + y] : [Math.round(cx + (x - 25) * sx), Math.round(seam + (y - 38) * sy)]; if (back) p[0] = Math.round(y < 38 ? (h[0] + h[2] + hk[0] + hk[2]) / 2 - p[0] : cx + (bk[0] + bk[2]) / 2 - p[0]); return p; },
+      from: function (x, y, back) { if (back) x = y < seam ? (h[0] + h[2] + hk[0] + hk[2]) / 2 - x : cx + (bk[0] + bk[2]) / 2 - x; return y < seam ? [Math.round(x - f[0]), Math.round(y - f[1])] : [Math.round(25 + (x - cx) / sx), Math.round(38 + (y - seam) / sy)]; } };
+  }
+  SS.artMarkMap = markMap;
+  // only on skin the clothes, hair and hat leave bare: each pixel must still be the body's or head's own, and not an outline
+  function skinDraw(c, look, art, view, an, skin) {
+    var X = look && look.extras || {}, tats = X.tattoos || {}, marks = view === 'side' ? [] : X.marks || []; if (!Object.keys(tats).length && !marks.length) return;
+    var v = 'style.' + view, W = c.canvas.width, HT = c.canvas.height, bid = 'body-' + art.body, cv = document.createElement('canvas'); cv.width = W; cv.height = HT; var q = cv.getContext('2d');
+    A.draw(q, bid, v, an[0], an[1], { colors: { skin: skin } }); A.draw(q, art.head, v, an[0], an[1], { colors: { skin: skin } }); if (art.face && view !== 'back') A.draw(q, art.face, v, an[0], an[1], { colors: { skin: skin } });
+    var bare = q.getImageData(0, 0, W, HT).data, rb = layerData(bid, v, an[0], an[1], W, HT), rh = layerData(art.head, v, an[0], an[1], W, HT), im = c.getImageData(0, 0, W, HT), d = im.data;
+    var dot = function (x, y, col) {
+      if (x < 0 || y < 0 || x >= W || y >= HT) return; var i = (y * W + x) * 4, r = rh[i + 3] > 128 ? rh : rb;
+      if (r[i + 3] < 128 || r[i] + r[i + 1] + r[i + 2] < 260 || d[i + 3] < 128) return;
+      for (var k = 0; k < 3; k++) if (Math.abs(d[i + k] - bare[i + k]) > 2) return;
+      q.fillStyle = col; q.fillRect(x, y, 1, 1);
+    };
+    q.clearRect(0, 0, W, HT);
+    var S = SPOTS[art.body];
+    if (S) SPOT.forEach(function (name, n) { var t = tats[name], at = S[view][n]; if (!t) return; (SS.TATTOOS[t.d] || SS.TATTOOS.heart).forEach(function (row, j) { for (var i = 0; i < row.length; i++) if (row[i] === '#') dot(at[0] - (row.length >> 1) + i, at[1] + j, t.ink || '#3b4a6e'); }); });
+    var M = marks.length && markMap(art);
+    if (M) marks.forEach(function (mk) { var p = M.to(mk.x, mk.y, view === 'back'); (SS.MARKS[mk.s] || SS.MARKS.dot).forEach(function (row, j) { for (var i = 0; i < row.length; i++) if (row[i] === '#') dot(view === 'back' ? p[0] - i : p[0] + i, p[1] + j, mk.col || '#a8745a'); }); });
+    c.drawImage(cv, 0, 0);
+  }
+  // how far each eye comes back so it stays on the face: [the left one right, the right one left] (the eye spacing slider's far
+  // end on a head that looks a little to the side). Measured on the head picture, across the rows the eyes are on
+  var HOLD = {};
+  function eyeHold(CL, art, view) {
+    if (view !== 'front') return null; var tu = CL.tune || {}; if (!(tu.eyeGap > 0)) return null;
+    var at = SS.artFaceAt(art, view), v = 'style.front'; if (!at) return null;
+    var g = Math.round(tu.eyeGap / 1.5), ey = 24 + Math.round((tu.eyeY || 0) / 1.5), k = art.head + '|' + art.body + '|' + g + '|' + ey + '|' + A.version; if (HOLD[k]) return HOLD[k];
+    var W = SS.ART_FIG_SIZE[0], an = A.anchor('body-' + art.body, v), d = layerData(art.head, v, an[0], an[1], W, SS.ART_FIG_SIZE[1]), l = 0, r = 0, mid = at[0] + 25;
+    for (var y = ey + at[1]; y < ey + at[1] + 5; y++) {
+      var skinAt = function (x) { var i = (y * W + x) * 4; return d[i + 3] > 128 && d[i] + d[i + 1] + d[i + 2] > 260; }, a = mid, b = mid;
+      while (skinAt(a - 1)) a--; while (skinAt(b + 1)) b++;
+      l = Math.max(l, a + 1 - (at[0] + 17 - g)); r = Math.max(r, at[0] + 32 + g - (b - 1));
+    }
+    return (HOLD[k] = [Math.max(0, l), Math.max(0, r)]);
+  }
   // a code look (the Creator's shape) ready for SS.codeFace; facial hair drawn by a picture beard comes out of it
-  function codeLook(look, art) {
+  function codeLook(look, art, view) {
     var raw = look || {}, CL = {}; for (var lk in raw) CL[lk] = raw[lk];
     CL.skin = SS.SKINS[raw.skin || 0]; CL.eye = SS.EYE_COLORS[raw.eye || 0]; CL.lip = raw.lip !== undefined ? SS.LIP_COLORS[raw.lip] : null;
-    if (art && art.beard && CL.extras && CL.extras.facial) { CL.extras = Object.assign({}, CL.extras); delete CL.extras.facial; }
+    if (art && CL.extras && CL.extras.facial) {
+      CL.extras = Object.assign({}, CL.extras); delete CL.extras.facial;   // a picture beard, or facialHair above
+    }
+    if (CL.tune) { CL.tune = Object.assign({}, CL.tune); SS.HIDDEN_SLIDERS.forEach(function (k) { delete CL.tune[k]; }); }
+    var eh = art && !art.face && eyeHold(CL, art, view); if (eh) CL.eyeHold = eh;
     return CL;
   }
   // ---------- made people in pictures (Job 7, Dec 8) ----------
@@ -1851,8 +1966,8 @@
   //   face: a drawn face they picked in the Creator (look.drawnFace), else the code face over the blank head
   //   hair: their hairstyle in their shade; kids' and teens' hair is a code cap (no young hairstyles yet)
   //   beard: beard-<short|full|sideburns> on the oval man head, beard-<kind>-<shape> on the others
-  // Code, until a picture or a call exists: a curvy woman's or a broad man's build, a nonbinary person, a teen without a
-  // drawn face, stubble, a mustache or a goatee, tattoos, birthmarks, and any Creator slider (Dec 8: the pictures can't reshape a face or a body).
+  // Code: a nonbinary kid or teen, and a young person without a drawn face. Every grown-up is a picture: stubble, a mustache, a
+  // goatee, tattoos and birthmarks are drawn over it in code, and the jaw, cheeks, height and build sliders wait (Dec 22, Job 3).
   // the drawn faces (face-*) a look can pick in the Creator: their creator field matches its face shape, gender and age
   // (kids: g or b; elders take the adult faces; teens have none yet). A face that stops matching (a new shape, say) is
   // kept in the save but not drawn, so changing back brings it back
@@ -1870,14 +1985,12 @@
   var BUILD = { woman: { slim: 'slim-w', sturdy: 'sturdy-w', broad: 'broad-w', curvy: 'broad-w' }, man: { slim: 'slim-m', sturdy: 'sturdy-m', curvy: 'curvy-m', broad: 'sturdy-m' },
     nonbinary: { slim: 'slim-w', sturdy: 'sturdy-w', curvy: 'broad-w', broad: 'broad-w' } };
   SS.STAND_IN = { 'woman.curvy': 'broad-w', 'man.broad': 'sturdy-m', 'nonbinary.*': 'women\'s bodies', 'oval adult head': 'head-round-<w|m>' };
+  var PIC_BEARDS = { short: 1, full: 1, sideburns: 1 };   // the beards with pictures; stubble, a mustache and a goatee are drawn in code
   SS.madeArt = function (look, o) {
-    var L = look || {}, X = L.extras || {}, TU = L.tune || {}, g = L.gender || 'woman', age = L.age || 'adult', why = '';
+    var L = look || {}, X = L.extras || {}, g = L.gender || 'woman', age = L.age || 'adult', why = '';
     var young = age === 'kid' || age === 'teen', gs = g === 'man' ? 'm' : 'w';
     if (young && g === 'nonbinary') why = 'a nonbinary kid or teen (no young stand-in yet)';
     else if (!young && !BUILD[g][L.build || 'slim']) why = 'build ' + L.build + ' for a ' + g;
-    else if (Object.keys(X.tattoos || {}).length || Object.keys(X.marks || {}).length) why = 'tattoos or marks';   // the Creator keeps tattoos by spot ({ forearm: ... })
-    else if (Object.keys(TU).some(function (k) { return TU[k]; })) why = 'a slider (the pictures can\'t reshape a face or a body)';
-    else if (X.facial && X.facial.s && ['short', 'full', 'sideburns'].indexOf(X.facial.s) < 0) why = 'facial hair ' + X.facial.s;
     else if (young && !SS.drawnFaceFits(L, L.drawnFace)) why = 'a young face without a drawn face';
     SS.madeArtWhy = why; if (why) return null;
     var shape = L.face || 'oval', yk = age === 'kid' ? (gs === 'm' ? 'kid-b' : 'kid-g') : age === 'teen' ? 'teen-' + gs : null;
@@ -1889,7 +2002,7 @@
     var art = { body: yk || BUILD[g][L.build || 'slim'], skin: SS.SKINS[L.skin || 0][1], head: head, face: SS.drawnFaceFits(L, L.drawnFace) ? L.drawnFace : null,
       hair: young ? (SS.KID_HAIR && SS.KID_HAIR[hid] && age === 'kid' ? { id: hid, tint: H[1], hi: H[0] } : { cap: true, tint: H[1] }) : hid && hid !== 'bald' ? { id: hid, tint: H[1], hi: H[0] } : {}, clothes: {}, made: true };
     SS.WEAR_SLOTS.forEach(function (k) { if (o && o[k]) art.clothes[k] = o[k]; });
-    if (X.facial && X.facial.s && g === 'man') { art.beard = 'beard-' + X.facial.s + (hs === 'oval' ? '' : '-' + hs); art.beardTint = X.facial.col || H[1]; }
+    if (X.facial && PIC_BEARDS[X.facial.s] && g === 'man') { art.beard = 'beard-' + X.facial.s + (hs === 'oval' ? '' : '-' + hs); art.beardTint = X.facial.col || H[1]; }
     return art;
   };
   // a kid's short cap of hair: the head picture's own pixels from its top down to the brow (the face picture's first drawn

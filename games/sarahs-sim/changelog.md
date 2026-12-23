@@ -2,6 +2,18 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 23, 2026: Creator, grown-ups stay in the new art (Designer mailbox, 2026-12-22-sarahs-sim-creator-fixes.md, Job 3)
+
+- **No more switching back:** a moved slider, a tattoo, a birthmark, stubble, a mustache or a goatee no longer turns a person into the old drawing. They're pictures in the mirror, Style, the map and People.
+- **Face sliders:** the six face sliders work on the pictures. An eye that would cross the edge of the face stops just inside it.
+- **Facial hair** takes the color she picked, else the hair's. Before, over a picture, it came out lip pink. Stubble is soft dots on the jaw, chin and upper lip. All three also sit right on the ready-made faces.
+- **Tattoos and birthmarks** are drawn over the picture body, only on bare skin. The six spots are measured on each body, front, side and back (`SPOTS` in `pixart.js`). A birthmark still lands under her finger.
+- **Hidden for now:** jaw width, cheeks, height and build, while the person is a picture. Their saved values stay, also through Random and RESET, and pictures ignore them. The Age tab has 3 slider pages, not 5.
+- **Small difference:** from behind, tattoos on the arm and leg are on the right, the same arm as from the front. The old drawing shows them on the left in both.
+- **Check:** new check over every head shape and build with each of these, colors, bare skin and sleeves, drags, RESET and saving. The build before this fails it. Two older checks expected the old drawing here and now expect pictures. `?art=code` gives the same 1,728 test figures as before, pixel for pixel.
+- **Left:** a nonbinary kid or teen, and a young person with no ready-made face, are still the old drawing. A short or full beard on a woman's head has no picture, so it's plain code shapes.
+- **Lose nothing:** no save key changed. Birthmarks are saved the same way as before.
+
 ## Dec 23, 2026: Creator, hair never hides an eye (Designer mailbox, 2026-12-22-sarahs-sim-creator-fixes.md, Job 2)
 
 - **Men's custom faces** sit 5 px further left from the front (`pixart.js`, `artFaceAt`). Their glasses and hoops move with the eyes. Women's faces and all side views stay.

@@ -592,7 +592,11 @@
   // the face's own strokes let through (eyes, brows, nose, mouth, freckles, blush, hoops, the Creator's face extras; not
   // the skin, head, ears, hair or beard, which are pictures), or only the print letters (what: 'print'). Exactly today's
   // face, so every look option keeps working. Takes a look as SS.lookOf gives it; face 0 front, 1 side, 2 back
+  // what 'facial': the Creator's facial hair alone (stubble, a mustache, a goatee: no pictures), so it can go over any face
   // what 'eyes': the eyes alone (lash line, white, iris and lashes, not the skin round them), for the hair rule (pixart.js, eyeMask)
+  // the Creator sliders a picture can't follow (jaw, cheeks, height, build): hidden while people are pictures, their saved values
+  // kept but not drawn (spec 003 part C, Dec 22)
+  SS.HIDDEN_SLIDERS = ['jaw', 'cheek', 'height', 'build'];
   var FACE = null, FACES = {};
   SS.codeFace = function (L, o, H, face, what) {
     var k = what + '|' + face + '|' + JSON.stringify(L) + '|' + (what === 'print' || what === 'extras' ? JSON.stringify(o) : '') + '|' + H.join();
@@ -697,7 +701,7 @@
     function print(s, cx, y, col, sh) { var w = s.length * 4 - 1, x = Math.round(cx - w / 2); for (var i = 0; i < s.length; i++) { var g = GL[s[i]] || GL[' ']; for (var r = 0; r < 5; r++) for (var q = 0; q < 3; q++) if (g[r][q] === '#') { R(x + i * 4 + q, y + r + 1, 1, 1, sh); R(x + i * 4 + q, y + r, 1, 1, col); } } }
     var S = L.skin || SK, side = face === 1, back = face === 2;
     // fine tuning (spec 003, part C): each slider -3 to 3, the middle the default; big steps change a part's shape, small ones nudge it
-    var TU = L.tune || {}, tv = function (k) { return TU[k] || 0; }, eg = Math.round(tv('eyeGap') / 1.5), ey0 = Math.round(tv('eyeY') / 1.5), by0 = Math.round(tv('browY') / 1.5);
+    var TU = L.tune || {}, tv = function (k) { return TU[k] || 0; }, eg = Math.round(tv('eyeGap') / 1.5), hold = L.eyeHold || [0, 0], eL = 17 - eg + hold[0], eR = 28 + eg - hold[1], ey0 = Math.round(tv('eyeY') / 1.5), by0 = Math.round(tv('browY') / 1.5);
     if (tv('eyeSize') >= 2) L.eyes = 'round'; else if (tv('eyeSize') <= -2) L.eyes = 'small';
     if (tv('lipFull') >= 2) L.lips = 'full'; else if (tv('lipFull') <= -2) L.lips = 'small';
     if (tv('noseSize') >= 2) L.nose = 'wide'; else if (tv('noseSize') <= -2) L.nose = 'pointed';
@@ -993,9 +997,9 @@
       E(22, 22, 7, 7, S[0]);
       frontHair();
       var face0 = FACE && FACE.what === 'face'; if (face0) FACE.on = true;   // SS.codeFace: the features only, from here
-      R(17 - eg, 21 + by0, 5, 1, L.brow || H[2]); R(28 + eg, 21 + by0, 5, 1, L.brow || H[2]);
+      R(eL, 21 + by0, 5, 1, L.brow || H[2]); R(eR, 21 + by0, 5, 1, L.brow || H[2]);
       var only0 = FACE && FACE.what === 'eyes'; if (only0) FACE.on = true;
-      [[17 - eg, 24 + ey0], [28 + eg, 24 + ey0]].forEach(function (p) {
+      [[eL, 24 + ey0], [eR, 24 + ey0]].forEach(function (p) {
         var ex = p[0], ey = p[1];
         if (L.eyes === 'small') { R(ex + 1, ey + 1, 3, 1, INK); R(ex + 1, ey + 2, 3, 2, '#fbf7f4'); R(ex + 2, ey + 2, 2, 2, EC[0]); R(ex + 2, ey + 2, 1, 1, '#fff'); return; }
         R(ex, ey, 5, 1, INK); R(ex, ey + 1, 5, 3, '#fbf7f4'); R(ex + 1, ey + 1, 3, 3, EC[0]); R(ex + 2, ey + 2, 1, 2, EC[1]); R(ex + 1, ey + 1, 1, 1, '#fff'); R(ex, ey + 4, 5, 1, S[2]);
@@ -1039,7 +1043,7 @@
       if (face0) FACE.on = false;
     } else backHair();
     hairOver();
-    if (FACE && FACE.what === 'face') FACE.on = true;
+    if (FACE && FACE.what === 'face') FACE.on = true;   // ('facial': the beard strokes alone turn themselves on)
     faceExtras();
     if (FACE) FACE.on = false;
     if (Hat) { if (Hk === 'beanie') beanie(); else if (Hk === 'santa') santa(); else if (Hk === 'witch') witch(); else if (Hk === 'bucket') bucket(); else cap(); }
@@ -1160,13 +1164,15 @@
         if (cheekC) R(30, 29, 4, 2, cheekC);
         if (tv('cheek') > 0) E(30, 28, 2 + tv('cheek'), 2, S[0]); else if (tv('cheek') < 0) R(28, 27, 1, 4, S[2]);   // the cheeks in profile
         if (sw.dimples) R(lx2 - 4, 33, 1, 1, S[2]); if (sw.lines) R(lx2 - 5, 30, 1, 2, S[2]);
+        if (fhx && fhx.s && FACE && FACE.what === 'facial') FACE.on = true;
         if (fhx && fhx.s) { var fc = fhx.col || H[2]; if (fhx.s === 'stubble') for (var sy = 30; sy < 38; sy += 2) for (var sx = 25; sx < profileEdge(sy); sx += 2) R(sx, sy, 1, 1, fc); else { if (fhx.s === 'mustache' || fhx.s === 'goatee' || fhx.s === 'short' || fhx.s === 'full') R(lx2 - 4, 31, 5, 1, fc); if (fhx.s === 'goatee') R(lx2 - 3, 34, 3, 4, fc); if (fhx.s === 'short' || fhx.s === 'full') for (var by2 = 30; by2 <= (fhx.s === 'full' ? 39 : 37); by2++) R(25, by2, profileEdge(by2) - 24, 1, fc); if (fhx.s === 'sideburns' || fhx.s === 'full' || fhx.s === 'short') R(24, 22, 3, 8, fc); } }
+        if (FACE && FACE.what === 'facial') FACE.on = false;
         if (gl && gl.f) { var gc = gl.col || '#3b2430'; if (gl.tint) R(32, eyy, 4, 4, 'rgba(90,70,90,.45)'); R(31, eyy - 1, 6, 1, gc); R(31, eyy + 4, 6, 1, gc); R(31, eyy - 1, 1, 6, gc); R(36, eyy - 1, 1, 6, gc); R(24, eyy + 1, 7, 1, gc); }
         if (pc.ears) { if (pc.ears === 'hoops') { R(24, 30, 1, 3, metal); R(25, 32, 1, 1, metal); } else R(24, 30, 1, 1, metal); }
         if (pc.nose) R(profileEdge(28) - 1, pc.nose === 'ring' ? 30 : 28, 1, 1, metal); if (pc.brow) R(34, 19 + by0, 1, 1, metal); if (pc.lip) R(lx2 - 1, 34, 1, 1, metal);
         return;
       }
-      var eyes = [[17 - eg, 24 + ey0], [28 + eg, 24 + ey0]];
+      var eyes = [[eL, 24 + ey0], [eR, 24 + ey0]];
       eyes.forEach(function (p, i) {
         if (mk.shadow) R(p[0], p[1] - 1, 5, 1, mk.shadow);
         if (mk.liner) { R(p[0], p[1], 5, 1, INK); R(i ? p[0] + 5 : p[0] - 1, p[1] - 1, 1, 1, INK); }
@@ -1184,12 +1190,13 @@
       if (sw.lines) { R(18, 31, 1, 3, S[2]); R(31, 31, 1, 3, S[2]); }
       if (sw.gap) R(24, lipY, 2, 1, '#fffaf2'), R(25, lipY, 1, 1, INK);
       if (fhx && fhx.s) {
-        var fcol = fhx.col || H[2];
+        var fcol = fhx.col || H[2]; if (FACE && FACE.what === 'facial') FACE.on = true;
         if (fhx.s === 'stubble') for (var yy = 30; yy < 38; yy += 2) for (var xx = 16 + (yy % 4 ? 1 : 0); xx < 35; xx += 2) { if (Math.abs(xx - 25) + (yy - 30) < 13 && !(yy === 34 && xx > 20 && xx < 30)) R(xx, yy, 1, 1, fcol); }
         if (fhx.s === 'mustache' || fhx.s === 'goatee') R(20, 32, 10, 2, fcol);
         if (fhx.s === 'goatee') { R(22, 35, 6, 4, fcol); R(23, 39, 4, 1, fcol); }
         if (fhx.s === 'short' || fhx.s === 'full') { E(25, 33, fhx.s === 'full' ? 11 : 10, fhx.s === 'full' ? 6 : 5, fcol); R(14, 26, 3, 7, fcol); R(33, 26, 3, 7, fcol); E(25, 31, 6, 2, S[1]); R(20, 32, 10, 1, fcol); R(21, lipY, 8, 1, mk.lipstick || lipC); }
         if (fhx.s === 'sideburns') { R(14, 22, 2, 9, fcol); R(34, 22, 2, 9, fcol); }
+        if (FACE && FACE.what === 'facial') FACE.on = false;
       }
       if (gl && gl.f) {
         var gcol = gl.col || '#3b2430';
@@ -1201,12 +1208,12 @@
           else if (gl.f === 'half') { R(x0, y0, w, 2, gcol); }
           else { R(x0, y0, w, gl.f === 'cat' ? 2 : 1, gcol); R(x0, y0 + h - 1, w, 1, gcol); R(x0, y0, 1, h, gcol); R(x0 + w - 1, y0, 1, h, gcol); if (gl.f === 'cat') { R(x0 - 1, y0 - 1, 1, 1, gcol); R(x0 + w, y0 - 1, 1, 1, gcol); } }
         });
-        R(22 - eg + 1, 25 + ey0, 6 + eg * 2 - 2, 1, gcol);
+        R(eL + 6, 25 + ey0, eR - eL - 7, 1, gcol);
       }
       if (pc.ears === 'studs') { R(13, 30, 1, 1, metal); R(36, 30, 1, 1, metal); }
       if (pc.ears === 'hoops') { R(13, 29, 1, 3, metal); R(36, 29, 1, 3, metal); R(12, 31, 1, 2, metal); R(37, 31, 1, 2, metal); }
       if (pc.nose === 'stud') R(27, 29, 1, 1, metal); if (pc.nose === 'ring') { R(26, 31, 2, 1, metal); R(27, 30, 1, 1, metal); }
-      if (pc.brow) R(32 + eg, 20 + by0, 1, 2, metal); if (pc.lip) R(26, lipY + 1, 1, 1, metal);
+      if (pc.brow) R(eR + 4, 20 + by0, 1, 2, metal); if (pc.lip) R(26, lipY + 1, 1, 1, metal);
     }
     // tattoos and birthmarks show only on skin the outfit leaves bare (spec 003, Claude default): each pixel checks it's skin
     function skinMarks() {
