@@ -122,6 +122,12 @@
     boot: ['title-*', 'first-gift-*', 'porch-*', 'louie-*', 'ralph-*'], eager: !!window.SS_ART_EAGER });   // the cats at boot too: small, and never a code cat while they load
   SS.ART = A;
   SS.artVersion = function () { return A.version; };
+  // a drawing kept so it isn't made again every frame (a catalog card, a memory book photo): cache[key], or make() it. One made while
+  // pictures were still decoding is made again when they have (Designer mailbox, Dec 22: cards stuck on the code piece)
+  SS.keepArt = function (cache, key, make) {
+    var e = cache[key]; if (e && (e.done || e.v === A.version)) return e.im;
+    var v = A.version, im = make(); cache[key] = { im: im, v: v, done: !(A.busy && A.busy()) }; return im;
+  };
 
   // ---------- sharp at zoom (spec 015) ----------
   // SS.ZOOM is 2 or 3 while scene.js draws the room at the zoom's own resolution (part A), else 1. A zoom picture is drawn

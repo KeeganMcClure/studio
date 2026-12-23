@@ -235,8 +235,8 @@
     R(x + 2, y + 3, w, h, 'rgba(34,23,31,.35)'); R(x, y, w, h, P.tray); c.strokeStyle = P.rose; c.strokeRect(x + .5, y + .5, w - 1, h - 1);
     R(x, y, w, 18, P.rose); txt(wh.name + (r.hearts === 3 ? ' LOVES IT' : r.hearts === 2 ? ' IS HAPPY' : ' SAYS THANKS'), x + w / 2, y + 6, '#fff', 5, 'center');
     if (r.outfitImg) { R(x + 20, y + 24, w - 40, 70, '#f3d2c4'); c.imageSmoothingEnabled = false; c.drawImage(r.outfitImg, 0, 0, 52, 70, x + w / 2 - 26, y + 24, 52, 70); }
-    else { if (!r.img) r.img = SS.drawRecipe(r.pic, w - 40, 70, SS.look(new Date(2026, 0, 1, 12), 'sandbox'), 'gig:' + G.gig.start);
-      c.imageSmoothingEnabled = false; c.drawImage(r.img, x + 20, y + 24); }
+    else { var shot = SS.keepArt(r, 'img', function () { return SS.drawRecipe(r.pic, w - 40, 70, SS.look(new Date(2026, 0, 1, 12), 'sandbox'), 'gig:' + G.gig.start); });
+      c.imageSmoothingEnabled = false; c.drawImage(shot, x + 20, y + 24); }
     for (var i = 0; i < 3; i++) bigHeart(c, x + w / 2 - 40 + i * 30, y + 102, i < r.hearts);
     portrait(G, o.who, x + 8, y + 128, 34, 34);
     SAYS[r.hearts].forEach(function (l, i) { SS.vtFit(l, x + 48, y + 128 + i * 12, P.ink, 12, w - 54); });

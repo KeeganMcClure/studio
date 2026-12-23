@@ -2,6 +2,13 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 22, 2026: Catalog cards never stick on old art (Designer mailbox, 2026-12-22-sarahs-sim-broken-art.md, Job 6)
+
+- **Built:** a drawing the game keeps (`SS.keepArt`) is made again when a picture it was waiting for arrives, then kept for good. The engine now says when pictures are still on their way (`StudioArt.busy`).
+- **Where:** catalog, Storage, search and reward cards, and the memory book's room photos and portraits, which had the same fault. Also Favorites, the photo on a finished challenge or gig, and the Guide's pictures.
+- **Check:** new check, with pictures loading as they do on the phone: every furniture card on every tab and six memory book photos asked for right after a fresh start, then compared with the finished pictures. It fails on the old code.
+- **Left:** nothing. **Lose nothing:** no save key changed.
+
 ## Dec 22, 2026: Hair in poses matches hair standing (Designer mailbox, 2026-12-22-sarahs-sim-broken-art.md, Job 5)
 
 - **Built:** in every pose picture, the bath, bed and the memory book's portraits, hair is shaded without its dark outline, and its light parts go toward the hair's own highlight, never white (`engine/art.js`, `tone`, used only by poses). No furniture color changes.

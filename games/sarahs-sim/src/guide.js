@@ -309,10 +309,8 @@
   }
   function shotFor(G, i, W, H) {
     var m = G.menu, t = T[i], key = i + '|' + H + '|' + (SS.BIG ? 1 : 0) + '|' + W;
-    if (m.shot && m.shot.key === key) return m.shot;
-    var cv = null, pic = null;
-    try { cv = G.renderShot ? G.renderShot(t.shot) : null; } catch (e) { cv = null; }
-    m.shot = { key: key, cv: cv, pic: null, picKey: '' };
+    if (!m.shot || m.shot.key !== key) m.shot = { key: key, pics: {} };
+    m.shot.cv = SS.keepArt(m.shot.pics, 'screen', function () { try { return G.renderShot ? G.renderShot(t.shot) : null; } catch (e) { return null; } });
     return m.shot;
   }
   function drawPage(G, W, H) {
@@ -328,8 +326,8 @@
     R(px - 2, py - 2, pw + 4, ph + 4, P.dark); R(px - 1, py - 1, pw + 2, ph + 2, '#fff1e2');
     var S = shotFor(G, m.topic, W, H), drew = false;
     if (t.pic) {
-      var pk = pw + 'x' + ph; if (S.picKey !== pk) { S.picKey = pk; try { S.pic = t.pic(G, pw, ph); } catch (e) { S.pic = null; } }
-      if (S.pic) { c.drawImage(S.pic, px, py); drew = true; }
+      var tp = SS.keepArt(S.pics, pw + 'x' + ph, function () { try { return t.pic(G, pw, ph); } catch (e) { return null; } });
+      if (tp) { c.drawImage(tp, px, py); drew = true; }
     }
     if (!drew && S.cv) {
       var at = t.at(G, H), sx = Math.round(Math.max(0, Math.min(240 - pw, at[0] - pw / 2))), sy = Math.round(Math.max(0, Math.min(H - ph, at[1] - ph / 2)));
