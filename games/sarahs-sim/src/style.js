@@ -592,6 +592,7 @@
   // the face's own strokes let through (eyes, brows, nose, mouth, freckles, blush, hoops, the Creator's face extras; not
   // the skin, head, ears, hair or beard, which are pictures), or only the print letters (what: 'print'). Exactly today's
   // face, so every look option keeps working. Takes a look as SS.lookOf gives it; face 0 front, 1 side, 2 back
+  // what 'eyes': the eyes alone (lash line, white, iris and lashes, not the skin round them), for the hair rule (pixart.js, eyeMask)
   var FACE = null, FACES = {};
   SS.codeFace = function (L, o, H, face, what) {
     var k = what + '|' + face + '|' + JSON.stringify(L) + '|' + (what === 'print' || what === 'extras' ? JSON.stringify(o) : '') + '|' + H.join();
@@ -691,7 +692,7 @@
     c.putImageData(out, 0, y0);
   }
   function draw(c, L, o, face, bob, H) {
-    function R(x, y, w, h, col) { if (FACE && !FACE.on) return; c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
+    function R(x, y, w, h, col) { if (FACE && (!FACE.on || FACE.what === 'eyes' && S.indexOf(col) >= 0)) return; c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
     function E(cx, cy, rx, ry, col) { for (var yy = -ry; yy <= ry; yy++) { var hw = Math.round(rx * Math.sqrt(Math.max(0, 1 - (yy * yy) / (ry * ry)))); R(cx - hw, cy + yy, hw * 2 + 1, 1, col); } }
     function print(s, cx, y, col, sh) { var w = s.length * 4 - 1, x = Math.round(cx - w / 2); for (var i = 0; i < s.length; i++) { var g = GL[s[i]] || GL[' ']; for (var r = 0; r < 5; r++) for (var q = 0; q < 3; q++) if (g[r][q] === '#') { R(x + i * 4 + q, y + r + 1, 1, 1, sh); R(x + i * 4 + q, y + r, 1, 1, col); } } }
     var S = L.skin || SK, side = face === 1, back = face === 2;
@@ -960,10 +961,10 @@
     if (side) {
       E(30, 21, 5, 4, S[0]); R(36, 18, 1, 5, S[0]);   // light on the cheek and forehead
       var face1 = FACE && FACE.what === 'face'; if (face1) FACE.on = true;   // SS.codeFace: the features only, from here
-      var es = L.eyes === 'small' ? 2 : L.eyes === 'round' ? 4 : 3;
+      var es = L.eyes === 'small' ? 2 : L.eyes === 'round' ? 4 : 3, only = FACE && FACE.what === 'eyes'; if (only) FACE.on = true;
       R(31, 22 + ey0, 4, 1, INK); R(32, 23 + ey0, 3, es, '#fbf7f4'); R(33, 23 + ey0, 2, es, EC[0]); R(34, 24 + ey0, 1, Math.max(1, es - 1), EC[1]); R(33, 23 + ey0, 1, 1, '#fff'); R(32, 23 + es + ey0, 3, 1, S[2]);
-      R(31, 20 + by0, 5, 1, L.brow || H[2]); R(35, 19 + by0, 1, 1, L.brow || H[2]);
-      if (L.eyes === 'lashes') { R(35, 21, 1, 1, INK); R(36, 22, 1, 1, INK); } if (L.eyes === 'sleepy') R(32, 23, 3, 1, S[2]);
+      if (L.eyes === 'lashes') { R(35, 21, 1, 1, INK); R(36, 22, 1, 1, INK); } if (only) FACE.on = false;
+      R(31, 20 + by0, 5, 1, L.brow || H[2]); R(35, 19 + by0, 1, 1, L.brow || H[2]); if (L.eyes === 'sleepy') R(32, 23, 3, 1, S[2]);
       // the nose's underside and nostril, the mouth, the chin and jaw
       var nx = profileEdge(28); R(nx - 1, 29, 2, 1, S[2]); R(nx - 2, 28, 1, 1, S[3]); R(nx - 3, 25, 1, 3, S[0]);
       var lx = profileEdge(32);
@@ -993,6 +994,7 @@
       frontHair();
       var face0 = FACE && FACE.what === 'face'; if (face0) FACE.on = true;   // SS.codeFace: the features only, from here
       R(17 - eg, 21 + by0, 5, 1, L.brow || H[2]); R(28 + eg, 21 + by0, 5, 1, L.brow || H[2]);
+      var only0 = FACE && FACE.what === 'eyes'; if (only0) FACE.on = true;
       [[17 - eg, 24 + ey0], [28 + eg, 24 + ey0]].forEach(function (p) {
         var ex = p[0], ey = p[1];
         if (L.eyes === 'small') { R(ex + 1, ey + 1, 3, 1, INK); R(ex + 1, ey + 2, 3, 2, '#fbf7f4'); R(ex + 2, ey + 2, 2, 2, EC[0]); R(ex + 2, ey + 2, 1, 1, '#fff'); return; }
@@ -1007,6 +1009,7 @@
         if (L.eyes === 'wide') { R(outer, ey, 1, 1, INK); R(outer, ey + 1, 1, 3, '#fbf7f4'); R(outer, ey + 4, 1, 1, S[2]); }
         if (L.eyes === 'monolid') { R(ex, ey, 5, 1, S[1]); R(ex, ey + 1, 5, 1, INK); R(ex, ey + 3, 5, 1, S[1]); R(ex, ey + 4, 5, 1, S[1]); }
       });
+      if (only0) FACE.on = false;
       if (L.nose === 'long') { R(24, 26, 2, 5, S[2]); R(23, 31, 4, 1, S[3]); }
       else if (L.nose === 'wide') { R(24, 28, 2, 2, S[2]); R(22, 30, 6, 1, S[3]); R(22, 29, 1, 1, S[2]); R(27, 29, 1, 1, S[2]); }
       else if (L.nose === 'pointed') { R(25, 26, 1, 4, S[2]); R(24, 30, 3, 1, S[3]); }
