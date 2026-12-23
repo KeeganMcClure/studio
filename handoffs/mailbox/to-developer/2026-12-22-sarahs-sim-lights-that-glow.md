@@ -2,7 +2,7 @@
 
 Date: 2026-12-22
 From: Designer
-Status: open
+Status: done
 PRs: #624
 
 Keegan asked for the lighting now, before Christmas (Dec 22). The finished private copy, made from `7e73ff6e`, is already live and stays up unless this passes everything below. **If a check or the iPhone test fails, leave it out: turn the switch off, say so here, and it waits for January.**
