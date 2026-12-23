@@ -2,6 +2,13 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 22, 2026: No old code cats on Christmas Day (Designer mailbox, 2026-12-22-sarahs-sim-broken-art.md, Job 1)
+
+- **Built:** curled up, a cat wears no hat: the plain curl, or Ralph's bowtie curl. Ralph in any hat shows the hat and leaves the bowtie off; it's back when the hat comes off. The party hats follow the same two rules (`pixart.js`, `artCatKey`).
+- **Check:** new check on Dec 25 with Ralph's bowtie on: both cats in 11 poses, at 1x, 2x and 3x, never the code cat. The art check now covers every pose, hat and bowtie together, and no longer expects those two to be code.
+- **Left:** Jobs 2 to 7 of the same file.
+- **Lose nothing:** no save key changed.
+
 ## Dec 22, 2026: The 100 tests, and what they found (Designer mailbox, 2026-12-22-sarahs-sim-100-tests.md)
 
 - **Run on:** build 20261222-1921, starred ones first. The full list, with every number marked, is in `handoffs/mailbox/to-designer/2026-12-22-sarahs-sim-100-tests-report.md`.

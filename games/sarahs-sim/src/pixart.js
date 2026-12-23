@@ -112,7 +112,7 @@
     'lava-lamp', 'baby-swing', 'picket-fence', 'board-fence', 'iron-railing', 'garden-gate', 'party-streamers', 'paper-bats'],
     [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].map(function (n) { return 'ribbon-' + n; }));
   // Finish-art Job 1 (Dec 8): the cats switch on, now that every pose has its picture in every hat and Ralph's bowtie
-  // (SS.catArtMissing() is empty, studio PR #515). Still code by design: a hat on the curl, Ralph with a hat and the bowtie
+  // (SS.catArtMissing() is empty, studio PR #515). A hat on the curl and Ralph's hat with his bowtie: see SS.artCatKey
   (function () { var L = (window.SS_ART && window.SS_ART.list) || {}; Object.keys(L).forEach(function (id) { if (L[id].kind === 'cat' && SS.ART_ON.indexOf(id) < 0) SS.ART_ON.push(id); }); })();
   // ?art=+rose,planks adds those ids to the list, to look at one batch before it goes on
   var q = typeof location !== 'undefined' ? location.search : '', preview = /[?&]art=all\b/.test(q), plus = (q.match(/[?&]art=\+([^&]*)/) || [])[1];
@@ -1786,8 +1786,8 @@
   // ---------- cats, neighbors, the street, the title ----------
   // a cat pose picture (Louie and Ralph), as the art thread delivered them: each game pose has its own picture and view, and
   // the extras are drawn into the pose (<cat>-santa-<pose>, <cat>-party-<pose>, ralph-bow-<pose>). The side pictures face
-  // right, as the code cats do, and flip the same way. A pose with no picture for what the cat wears now draws in code, so
-  // nothing (the bowtie, a hat) is ever dropped. The party hats are drawn in one color each, Louie's pink (Sarah's birthday)
+  // right, as the code cats do, and flip the same way. Two things have no picture, so part of the outfit waits (Keegan, Dec 22):
+  // curled up, a cat wears no hat, and Ralph in a hat has no bowtie. The party hats are drawn in one color each, Louie's pink (Sarah's birthday)
   // and Ralph's green (Keegan's), so a cat's party picture is used only on the birthday its hat matches.
   var CAT_POSE = { sit: ['sit', 'front'], loaf: ['loaf', 'side'], curl: ['curl', 'top'], flop: ['flop', 'side'], box: ['box', 'front'], walk1: ['walk', 'side', 1], walk2: ['walk', 'side', 3] };
   // a party hat in the other cat's color has its own pictures (<who>-party-<color>-<pose>: Louie's green, Ralph's pink; #479)
@@ -1800,9 +1800,10 @@
   function catTime(o) { return o.t !== undefined ? o.t : (typeof performance !== 'undefined' ? performance.now() : 0); }
   SS.artCatKey = function (who, pose, o) {
     var P = CAT_POSE[pose] || CAT_MORE[pose]; if (!P) return null; o = o || {};
+    // no picture has a hat on a curled-up cat: the plain curl, or Ralph's bowtie curl (Keegan, Dec 22: never a code cat)
+    if (o.hat && pose === 'curl') { var plain = {}; for (var q in o) if (q !== 'hat') plain[q] = o[q]; o = plain; }
     var extra = o.hat === true ? 'santa-' : o.hat && o.hat === PARTY[who] ? 'party-' : o.hat ? 'party-' + o.hat + '-' : '';
-    if (o.bow && who === 'ralph') extra = extra === '' ? 'bow-' : null;   // no picture has both: code
-    if (extra === null) return null;
+    if (o.bow && who === 'ralph' && extra === '') extra = 'bow-';   // no picture has both: the hat shows, and the bowtie is back when it comes off
     var id = who + '-' + extra + P[0], e = A.entry(id), lay = null;
     // a new move with no picture in this hat: the plain picture, with the hat (or bow) from the sit picture laid on its head
     if (!e && extra && CAT_MORE[pose]) { var ref = CAT_LAYON[P[1]], rid = who + '-' + extra + ref, pid = who + '-' + ref; id = who + '-' + P[0]; e = A.entry(id); if (!e || !A.has(rid, P[1]) || !A.has(pid, P[1])) return null; lay = { id: rid, pid: pid, view: P[1] }; }
@@ -1818,8 +1819,8 @@
     var view = P[1] + (e.frames ? '.f' + Math.min(f, e.frames - 1) : '');
     return A.has(id, view) ? (lay ? { id: id, view: view, lay: lay } : { id: id, view: view }) : null;
   };
-  // what the game draws a cat in: every pose, bare, in the Santa hat, in either party hat, Ralph in his bowtie. Still code by
-  // design (#479): a hat on the curl, and Ralph with a hat and his bowtie together. Returns the picture ids that are missing
+  // what the game draws a cat in: every pose, bare, in the Santa hat, in either party hat, Ralph in his bowtie. Not drawn, so
+  // never missing: a hat on the curl (the plain curl), and Ralph's hat and bowtie together (the hat). Returns the missing ids
   SS.CAT_HATS = [false, true, 'pink', 'green'];
   SS.catArtMissing = function (list) {
     var out = [], has = function (id) { return !!(list ? list[id] : A.entry(id)); };
