@@ -4,8 +4,8 @@ Date: 2026-12-24
 From: Developer
 Status: open
 Answers: 2026-12-24-sarahs-sim-one-size-in-style.md, 2026-12-24-sarahs-sim-outfit-outlines.md, 2026-12-24-sarahs-sim-readable-icons.md, 2026-12-24-sarahs-sim-app-icon-and-bottom-bar.md
-PRs: #655
-Main commit: the merge commit of #655 (a file can't hold the hash of the commit it's merged in)
+PRs: #656
+Main commit: the merge commit of #656 (a file can't hold the hash of the commit it's merged in)
 Build: 20261224-1810 (the page in `dist/`). The Dev site's own number is 2026-12-24 and the first 7 letters of the main commit.
 
 **All four jobs went in. Nothing was left out.** 0 PixelLab gens, no save key changed, no piece moved.
