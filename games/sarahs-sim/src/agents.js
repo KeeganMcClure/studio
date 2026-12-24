@@ -159,15 +159,16 @@
   function drawBath(c, W, a, p, flip, t) {
     var tub = W && a.on && W.byUid[a.on], clip = null, over = null, water = [p[0], p[1] - 7];
     if (tub) {
-      var d = W.def(tub), M = SS.Model(null, d, tub, { x: tub.x, y: tub.y, rot: tub.r || 0 }), Z = W.floorOf(tub) * FH + 19;
-      var pts = [[.18, .22], [1.82, .22], [1.82, .78], [.18, .78]].map(function (q) { var w = M.wp(q[0], q[1]); return SS.vp(w[0], w[1], Z); });
+      var d = W.def(tub), M = SS.Model(null, d, tub, { x: tub.x, y: tub.y, rot: tub.r || 0 }), Z = W.floorOf(tub) * FH + 19, pic = SS.artPieceReady && SS.artPieceReady(d);
+      var pts = [[.18, .22], [1.82, .22], [1.82, .78], [.18, .78]].map(function (q) { var w = M.wp(q[0], q[1]); return SS.vp(w[0], w[1], Z - (pic ? 5 : 0)); });   // the picture's front rim is 5 px lower than the code tub's
       var L = pts.reduce(function (m, q) { return q[0] < m[0] ? q : m; }), R = pts.reduce(function (m, q) { return q[0] > m[0] ? q : m; }), B = pts.reduce(function (m, q) { return q[1] > m[1] ? q : m; });
       clip = [L, B, R, [R[0], R[1] - 120], [L[0], L[1] - 120]];
       // the tub's picture (Designer mailbox, Dec 22, broken art 4): she sits at its middle, not at the end she climbed in, and
-      // 9 px lower, in the water; its front rim still covers her, and her bubbles stay on the picture (over: is this point of
-      // the screen on it?). The code tub keeps the code's place
-      var pic = SS.artPieceReady && SS.artPieceReady(d), at = pic ? M.wp(d.w / 2, d.d / 2) : [a.x, a.y], wq = SS.vp(at[0], at[1], Z - 2);
-      water = [wq[0], wq[1] + (pic ? 9 : 0)];
+      // 5 px lower, in the water (it was 9 before the picture was turned and moved up onto its own tiles, Dec 24); its front
+      // rim still covers her, and her bubbles stay on the picture (over: is this point of the screen on it?). The code tub
+      // keeps the code's place
+      var at = pic ? M.wp(d.w / 2, d.d / 2) : [a.x, a.y], wq = SS.vp(at[0], at[1], Z - 2);
+      water = [wq[0], wq[1] + (pic ? 5 : 0)];
       if (pic) {
         var v = SS.vplace(tub.x, tub.y, tub.r || 0, d.w, d.d), sp = SS.pieceSprite(tub, W, 0, { rot: v.rot }), o = SS.I.p(v.x, v.y, 0), ox = Math.round(o[0] - sp.ox), oy = Math.round(o[1] - sp.oy) - W.floorOf(tub) * FH, px = null;
         over = function (x, y) { px = px || sp.cv.getContext('2d').getImageData(0, 0, sp.cv.width, sp.cv.height).data; x = Math.floor(x - ox); y = Math.floor(y - oy); return x >= 0 && y >= 0 && x < sp.cv.width && y < sp.cv.height && px[(y * sp.cv.width + x) * 4 + 3] > 127; };
