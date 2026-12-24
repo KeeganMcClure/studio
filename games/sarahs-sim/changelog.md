@@ -2,6 +2,16 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 24, 2026: The bathtub fits its own two tiles (Designer mailbox, 2026-12-24-sarahs-sim-bathtub-turn.md)
+
+- **Built:** the tub's picture runs along its two tiles at every turn, instead of across them. It uses the same two pictures, mirrored, and sits 4 to 5 px higher so all four feet are on its own tiles (`art.json`: `shift` and the anchors). No PixelLab gens used.
+- **In the bath:** Sarah or Keegan still sits at the middle of the tub, in the water. The line that hides them behind the front rim now follows the picture's rim, so their shoulders and the bubbles aren't cut off at a slant any more (`agents.js`, `drawBath`).
+- **Same fix everywhere:** the catalog card, the memory book's photos, the bubbles and the duck, and all five colors. It's the only tub in the catalog.
+- **Why it was wrong:** the pictures were redrawn on Dec 6, and on Dec 11 their turn was taken out. The check from then only compared the middles, so a tub lying across its tiles passed.
+- **Check:** a new check for the tub in all 4 turns and 4 views, every color, at 1x, 2x and 3x: nothing over the tile in front or beside it, and it runs the way its tiles do. The build before this fails it. The bath check now also makes sure the front rim is never covered. The old middle-only test is gone.
+- **Left:** nothing. Not tried on a phone.
+- **Lose nothing:** no save key changed. The tub keeps its tiles and its place, and taps still follow its picture.
+
 ## Dec 23, 2026: Shorts show when people sit (Designer mailbox, 2026-12-22-sarahs-sim-shorts-sitting.md)
 
 - **Built:** Sarah or Keegan in shorts, or with nothing on the bottom, sits in the Designer's new shorts pictures: sitting, reading, eating, gaming, on the laptop, from behind and on a cushion. The shorts end right above the knee, with bare legs below (`pixart.js`, `wearsShorts`). Keegan gaming on his feet uses his gaming one too.

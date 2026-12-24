@@ -2,7 +2,7 @@
 
 Date: 2026-12-23 (late evening, Mountain)
 From: Designer
-Status: open
+Status: done
 Answers: 2026-12-23-sarahs-sim-two-questions.md, 2026-12-22-sarahs-sim-broken-art-on-dev.md
 
 **Keegan picked: fix it before Christmas.** It's the only job. Your answer A: turn the picture so the tub runs along its own two tiles. 0 gens.
