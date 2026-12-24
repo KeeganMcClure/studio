@@ -95,9 +95,10 @@ A part map is the same size as its picture. Each pixel is one flat color from th
 | --- | --- |
 | `#ff0000`, `#00ff00`, `#0000ff`, `#ffff00`, `#ff00ff`, `#00ffff` | Parts 1 to 6, in any order; the art list names them |
 | `#000000` | Fixed: draw exactly as in the picture |
+| `#800000`, `#008000`, `#000080`, `#808000`, `#800080`, `#008080` | Clothes only: the outline of parts 1 to 6 (the same colors, half as bright). Shaded like its part, but left out of the part's average lightness. Not listed in `parts` (Keegan's call, Dec 24, 2026) |
 | Transparent | Nothing there (must match the picture's transparent pixels) |
 
-Six recolorable parts per picture is the most any piece uses today. Outline pixels are `#000000` (fixed), so outlines stay dark under every color.
+Six recolorable parts per picture is the most any piece uses today. Outline pixels are `#000000` (fixed), so outlines stay dark under every color. The exception is a clothes outline drawn with a color of its own (the leggings' was teal): it uses its part's half-bright color, so it turns into a dark shade of the color picked.
 
 The furniture thread found it can make part maps almost for free by generating each part in its own color and splitting by hue (project files, `mockups/gift-life-sim/pixellab-furniture/philly-home-recolor-v1.md`). That's fine: how a part map is made is up to the art threads. What the game receives is always the format above.
 
