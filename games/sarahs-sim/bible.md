@@ -192,7 +192,7 @@ Every screen you can see, in play order (`studio-bible/studio.md`, Screen list).
 | Action poses, batch 2 (on any home screen) | Read, paint and seasonal craft, snack at the fridge, open a gift | `specs/006-life-mode.md` | `action-poses-v2` (approved Dec 2, 2026) |
 | Action poses, batch 3 (on any home screen) | Fill the cats' bowl, scoop the litter, Keegan's idle life | `specs/006-life-mode.md` | `action-poses-v3` (approved Dec 2, 2026) |
 | Coming soon | See the big features coming next by month, read a card, heart the ones she wants most | `specs/016-coming-soon.md` | `coming-soon-v4` (approved Dec 11, 2026) |
-| Tell Keegan | From Settings: type a line, pick one of the last three screens, and send Keegan a picture | `specs/018-tell-keegan.md` | `tell-keegan-v1` (to approve) |
+| Tell Keegan | From Settings: type a line, pick one of the last three screens, and send Keegan a picture | `specs/018-tell-keegan.md` | `tell-keegan-v1` (approved Dec 24, 2026) |
 | Guide | Try this next, and a short page for each of 16 topics with Try it | `specs/011-guide-and-tips.md` | `guide-v1`, states `menu`, `contents` and `page` (to approve) |
 | First-time tip (on any screen) | One short tip the first time she opens a screen | `specs/011-guide-and-tips.md` | `guide-v1`, state `tip` (to approve) |
 

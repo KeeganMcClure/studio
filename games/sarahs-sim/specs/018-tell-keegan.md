@@ -1,6 +1,6 @@
 # Spec 018: Tell Keegan
 
-Status: draft, for Keegan's review. **For January, not before Christmas** · Written 2026-12-24 by the Game Designer · Game: Sarah's Sim · To do: Tell Keegan
+Status: approved by Keegan, Dec 24, 2026, with mockup `tell-keegan-v1`. **For January, not before Christmas** · Written 2026-12-24 by the Game Designer · Game: Sarah's Sim · To do: Tell Keegan
 
 ## In plain words
 
@@ -115,7 +115,7 @@ Nothing is saved, so no save changes and no upgrade step.
 
 Her pictures show her private copy, so they never go in this public repo, a PR or the mailbox. Keegan drops them in the project chat, and the bug is written up in words.
 
-## Claude defaults to confirm
+## Claude defaults (Keegan can change any of these)
 
 - Three pictures, 120 characters, and the words on the card.
 - The row is in Settings only, not on the title screen or the top bar.
