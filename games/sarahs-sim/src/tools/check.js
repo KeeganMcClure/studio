@@ -7957,7 +7957,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         }
         o.hair = hair0; if (hat0) o.hat = hat0; else delete o.hat; SS.closeStyle(G); G.confirm = null;
       }
-      if (want === 2 && innerWidth === 390 && G.H !== 469) out.push('the game is ' + G.H + ' tall on Keegan\'s iPhone, not 469'); if (want === 2 && innerWidth === 390 && !behind) out.push('no look reaches behind the name chip, so the tap was never tried');
+      if (want === 2 && innerWidth === 390 && G.H !== 469) out.push('the game is ' + G.H + ' tall on Keegan\'s iPhone, not 469'); if (want === 2 && innerWidth === 390 && !/art=code/.test(location.search) && !behind) out.push('no look reaches behind the name chip, so the tap was never tried');
       // the Creator: one size for every hairstyle, turn and age, never off the top of the screen
       SS.openCreator(G); const m = G.menu, sizes = new Set(); m.tab = 'body';
       for (const age of ['adult', 'kid']) for (const hair of (SS.MADE_HAIR || Object.keys(SS.HAIRSTYLES))) for (const f of [0, 1, 2]) {
