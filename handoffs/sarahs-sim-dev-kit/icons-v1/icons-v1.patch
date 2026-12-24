@@ -1,0 +1,384 @@
+diff --git a/games/sarahs-sim/src/book.js b/games/sarahs-sim/src/book.js
+index 507a861..47a0d07 100644
+--- a/games/sarahs-sim/src/book.js
++++ b/games/sarahs-sim/src/book.js
+@@ -430,20 +430,9 @@
+   }
+   SS.hand = function (cc, s, x, y, size, col, align, maxW) { return hand(cc, s, x, y, size, col, align, maxW); };
+   function chev(x, y, col, left) { for (var k = 0; k < 4; k++) R(left ? x + 3 - k : x + k, y + k, 1, 7 - k * 2, col); }
+-  function tabIcon(k, x, y, col) {
+-    var f = {
+-      cats: function () { R(x, y + 2, 7, 5, col); R(x, y, 1, 2, col); R(x + 3, y, 1, 2, col); R(x + 1, y + 3, 1, 1, '#fff'); R(x + 3, y + 3, 1, 1, '#fff'); R(x + 6, y + 1, 1, 3, col); },
+-      garden: function () { R(x + 3, y + 3, 1, 4, col); R(x, y + 1, 3, 2, col); R(x + 4, y, 3, 3, col); },
+-      kitchen: function () { R(x, y + 3, 6, 4, col); R(x - 1, y + 3, 8, 1, col); R(x + 6, y + 4, 2, 1, col); R(x + 1, y, 1, 2, col); R(x + 4, y, 1, 2, col); },
+-      holidays: function () { R(x + 3, y, 1, 1, col); R(x + 2, y + 1, 3, 2, col); R(x + 1, y + 3, 5, 2, col); R(x, y + 5, 7, 1, col); R(x + 3, y + 6, 1, 1, col); },
+-      home: function () { R(x + 3, y, 1, 1, col); R(x + 2, y + 1, 3, 1, col); R(x + 1, y + 2, 5, 1, col); R(x, y + 3, 7, 1, col); R(x + 1, y + 4, 5, 3, col); R(x + 3, y + 5, 1, 2, '#fff'); },
+-      friends: function () { R(x, y + 1, 3, 3, col); R(x - 1, y + 4, 5, 3, col); R(x + 4, y, 3, 3, col); R(x + 3, y + 4, 5, 3, col); },
+-      us: function () { heart(x, y, col); },
+-      notes: function () { R(x, y + 1, 7, 5, col); R(x + 1, y + 2, 2, 1, '#fff'); R(x + 1, y + 4, 4, 1, '#fff'); R(x + 3, y + 1, 1, 5, 'rgba(0,0,0,.15)'); },
+-      photos: function () { R(x, y + 2, 7, 5, col); R(x + 2, y + 1, 3, 1, col); R(x + 2, y + 3, 3, 3, '#fff'); R(x + 3, y + 4, 1, 1, col); }
+-    };
+-    f[k]();
+-  }
++  // its picture, centered in the tab (icons.js); the Us heart is white on its rose tab
++  var TAB_PIC = { kitchen: 'pot', holidays: 'tree', friends: 'people', us: 'heartsm', notes: 'note', photos: 'camera' };
++  function tabIcon(k, x, y, h, on) { SS.pic(TAB_PIC[k] || k, x, y, 13, h, !on); }
+   function bookFrame(G, W, H, active) {
+     var x = 8, y = 24, w = W - 30, h = H - 34;
+     R(0, 0, W, H, 'rgba(34,18,28,.72)');
+@@ -455,7 +444,7 @@
+       var ty = y + 6 + i * th, on = tb.k === active, tx = x + w + (on ? 0 : 1);
+       R(tx, ty, on ? 16 : 13, th - 2, on ? P.page : tb.col); R(tx, ty + th - 3, on ? 16 : 13, 1, 'rgba(0,0,0,.18)');
+       if (!on) R(tx, ty, 13, 1, 'rgba(255,255,255,.3)');
+-      tabIcon(tb.k, tx + (on ? 5 : 3), ty + Math.floor((th - 9) / 2), on ? tb.col : '#fff');
++      tabIcon(tb.k, tx + (on ? 3 : 0), ty, th - 3, on);
+       G.hits.push({ x: tx - 2, y: ty, w: 18, h: th - 1, fn: function () { G.menu.tab = tb.k; G.menu.page = 0; }, tip: 'booktab' });
+     });
+     R(x, y + 2, w, h - 1, P.pageSh); R(x + 1, y + 1, w - 1, h - 1, '#f5ead6');
+diff --git a/games/sarahs-sim/src/build.js b/games/sarahs-sim/src/build.js
+index c6c2ddc..1e72b95 100644
+--- a/games/sarahs-sim/src/build.js
++++ b/games/sarahs-sim/src/build.js
+@@ -457,18 +457,8 @@
+   SS.pickTool = function (G, t) {
+     G.build.tool = t; G.build.wall = null; G.build.drag = null;
+   };
+-  function toolIcon(i, x, y, on) {
+-    var R = SS.R, k = on ? '#fff' : P.ink, k2 = on ? '#ffd9e2' : P.soft;   // mockups/build-v1
+-    [function () { R(x, y + 2, 12, 8, k); R(x + 1, y + 3, 10, 6, k2); },
+-      function () { R(x, y + 4, 12, 3, k); R(x + 1, y + 5, 10, 1, k2); },
+-      function () { R(x + 3, y, 7, 11, k); R(x + 4, y + 1, 5, 10, k2); R(x + 7, y + 6, 1, 1, k); },
+-      function () { R(x + 1, y + 1, 10, 9, k); R(x + 2, y + 2, 8, 7, '#a9c9e8'); R(x + 6, y + 2, 1, 7, k); R(x + 2, y + 5, 8, 1, k); },
+-      function () { for (var a = 0; a < 3; a++) for (var b = 0; b < 3; b++) R(x + a * 4, y + 1 + b * 3, 3, 2, (a + b) % 2 ? k : k2); },
+-      function () { R(x + 1, y + 1, 10, 9, k2); for (var s = 1; s < 10; s += 3) R(x + s, y + 1, 1, 9, k); },
+-      function () { for (var s = 0; s < 4; s++) R(x + s * 3, y + 8 - s * 2, 12 - s * 3, 2, k); },
+-      function () { R(x + 2, y + 3, 8, 6, k); R(x + 4, y + 1, 4, 2, k); R(x + 3, y + 4, 6, 4, k2); }
+-    ][i]();
+-  }
++  // its picture, centered in the 27 x 18 tab (icons.js)
++  function toolIcon(i, x, y, on) { SS.pic(TOOLS[i] === 'wall' ? 'wallb' : TOOLS[i], x - 8, y - 3, 27, 17, on); }
+   // a little picture of each door, window, floor and paper kind on its card
+   function kindIcon(c, tool, k, x, y, h) {
+     var R = SS.R, w = 9;
+diff --git a/games/sarahs-sim/src/chores.js b/games/sarahs-sim/src/chores.js
+index 9728ef3..cad8873 100644
+--- a/games/sarahs-sim/src/chores.js
++++ b/games/sarahs-sim/src/chores.js
+@@ -227,7 +227,7 @@
+     water: function (x, y) { R(x + 3, y + 8, 10, 9, '#7fa7a0'); R(x + 3, y + 8, 10, 2, '#a8cbc0'); R(x + 13, y + 9, 5, 2, '#7fa7a0'); R(x + 17, y + 7, 2, 2, '#7fa7a0'); R(x + 5, y + 5, 6, 2, '#5d8580'); R(x + 18, y + 11, 1, 2, '#9fd3ea'); R(x + 16, y + 13, 1, 2, '#9fd3ea'); },
+     rake: function (x, y) { R(x + 8, y, 2, 14, '#a8683f'); R(x + 3, y + 13, 12, 2, '#7d7f86'); for (var i = 0; i < 6; i++) R(x + 3 + i * 2, y + 15, 1, 3, '#7d7f86'); R(x + 1, y + 6, 4, 3, '#e8862e'); },
+     shovel: function (x, y) { R(x + 8, y, 2, 11, '#a8683f'); R(x + 6, y, 6, 2, '#a8683f'); R(x + 5, y + 11, 8, 7, '#9ea8b3'); R(x + 5, y + 11, 8, 2, '#c7cfd8'); R(x + 1, y + 16, 4, 3, '#f4f1fb'); },
+-    dishes: function (x, y) { E(x + 9, y + 11, 8, 4, '#fff1e2'); E(x + 9, y + 11, 5, 2.5, '#e6d3b0'); R(x + 3, y + 3, 2, 2, '#bfe3ef'); R(x + 13, y + 2, 3, 3, '#bfe3ef'); R(x + 9, y + 4, 1, 1, '#fff'); },
++    dishes: function (x, y) { E(x + 9, y + 12, 9, 6, '#3b2430'); E(x + 9, y + 12, 8, 5, '#fffaf0'); E(x + 9, y + 12, 5, 3, '#a8cbc0'); E(x + 9, y + 12, 4, 2, '#fffaf0'); [[3, 2, 2], [13, 3, 2.6], [8, 1, 1.5]].forEach(function (b) { E(x + b[0], y + b[1] + 1, b[2], b[2], '#6fb2d2'); E(x + b[0] - .5, y + b[1] + .5, b[2] / 2, b[2] / 2, '#e2f3fa'); }); },
+     laundry: function (x, y) { R(x + 2, y + 13, 14, 5, '#e6d3b0'); R(x + 3, y + 9, 12, 4, '#9cc1b6'); R(x + 3, y + 5, 12, 4, '#e46f8b'); R(x + 3, y + 5, 12, 1, '#f39bb0'); }
+   };
+   function lawn(m, t) {
+diff --git a/games/sarahs-sim/src/guide.js b/games/sarahs-sim/src/guide.js
+index 44c262d..17a3771 100644
+--- a/games/sarahs-sim/src/guide.js
++++ b/games/sarahs-sim/src/guide.js
+@@ -181,10 +181,7 @@
+   };
+ 
+   // ---------- icons (mockups/guide-v1) ----------
+-  SS.ICONS.guide = function (x, y, k, k2) {   // a speech bubble with a question mark
+-    R(x + 1, y, 10, 1, k); R(x, y + 1, 12, 7, k); R(x + 1, y + 8, 10, 1, k); R(x + 2, y + 9, 3, 1, k); R(x + 2, y + 10, 1, 1, k);
+-    R(x + 4, y + 2, 4, 1, k2); R(x + 7, y + 3, 1, 1, k2); R(x + 6, y + 4, 1, 1, k2); R(x + 5, y + 5, 1, 1, k2); R(x + 5, y + 7, 1, 1, k2); R(x + 4, y + 3, 1, 1, k2);
+-  };
++  SS.ICONS.guide = function (x, y) { SS.pic('guide', x - 1, y - 1, 14, 14); };
+   var ICON = {
+     around: function (x, y, k, k2) { R(x + 4, y, 4, 12, k); R(x, y + 4, 12, 4, k); R(x + 5, y + 1, 2, 1, k2); R(x + 5, y + 10, 2, 1, k2); R(x + 1, y + 5, 1, 2, k2); R(x + 10, y + 5, 1, 2, k2); },
+     decor: function (x, y, k, k2) { R(x + 1, y + 3, 3, 6, k); R(x + 8, y + 3, 3, 6, k); R(x + 2, y + 2, 8, 4, k); R(x + 3, y + 6, 6, 2, k2); R(x + 1, y + 8, 10, 2, k); R(x + 2, y + 10, 1, 2, k); R(x + 9, y + 10, 1, 2, k); R(x + 1, y + 2, 2, 1, k2); },
+diff --git a/games/sarahs-sim/src/icons.js b/games/sarahs-sim/src/icons.js
+new file mode 100644
+index 0000000..467e288
+--- /dev/null
++++ b/games/sarahs-sim/src/icons.js
+@@ -0,0 +1,81 @@
++// Every small icon on the tabs, the Start menu, the action bubble and the memory book (Keegan, Dec 24: the old one-color shapes were
++// hard to read on a phone). Color with a dark outline, drawn here in code, no picture files. Rows of letters, one letter a game
++// pixel ('.' is clear). SS.pic centers one in a box; a heart turns white on a rose button, so it never fades into it.
++(function () {
++  var SS = window.SS;
++  var COL = { k: '#3b2430', j: '#6b4250', n: '#ffd9e2', h: '#c0602f', H: '#e58f52', d: '#8f3f22', s: '#f9d9c4', o: '#ee8a3c', O: '#f9b06a', D: '#c4642e', b: '#5f83b5', J: '#8fb0d6', B: '#44618f', w: '#fffaf0', x: '#ffffff', g: '#d9cfc4', y: '#f3d38a', Y: '#fbe9b8', z: '#d0a052', t: '#5fa398', T: '#93cbbf', u: '#437f77', l: '#a987cf', L: '#cdb4e8', m: '#7f60a8', r: '#e46f8b', R: '#f9b3c4', q: '#b44f63', e: '#5f9a54', E: '#8fc47b', f: '#437a47', a: '#bfe0f0', c: '#c9dcee', p: '#c08a56', P: '#e0b684', Q: '#8e5a37', i: '#c4604f', I: '#963f38', V: '#dcd9df', G: '#a19aa0' };
++  var PIC = SS.PICS = {
++    hair: ['....kkkkkkk....', '..kkHHHhhhhkk..', '.khHHHhhhhhhhk.', '.khHhhhhhhhhhk.', 'khhhhhdddhhhhhk', 'khhdddsssdddhhk', 'khhdsksssksdhhk', 'khhdsssssssdhhk', 'khhdsssssssdhhk', 'khhhdsssssdhhhk', 'khhhkdddddkhhhk', '.khhk.....khhk.', '..kk.......kk..'],
++    tops: ['....kkk...kkk....', '..kkOookkkoookk..', '.kOoooooooooooDk.', 'kOoooooooooooooDk', 'kOookoooooookoDDk', 'kOokkoooooookkDDk', '.kk.kOooooDDk.kk.', '....kOooooDDk....', '....kOooooDDk....', '....kOooooDDk....', '....kOooooDDk....', '....kkkkkkkkk....'],
++    bottoms: ['.kkkkkkkkk.', '.kJJJyJJJk.', '.kkkkkkkkk.', '.kJbbBbbBk.', '.kJbbBbbBk.', '.kJbbkJbBk.', 'kJbbBkJbbBk', 'kJbBk.kJbBk', 'kJbBk.kJbBk', 'kJbBk.kJbBk', 'kJbBk.kJbBk', 'kccck.kccck', 'kkkkk.kkkkk'],
++    dresses: ['....k.....k....', '....kk...kk....', '....klkkklk....', '....kLlllmk....', '....kLlllmk....', '.....kyyyk.....', '....kLlllmk....', '...kLlllllmk...', '..kLlllLlllmk..', '..kLllLllllmk..', '.kLlllLllllmmk.', '.kLllLlllllmmk.', '.kkkkkkkkkkkkk.'],
++    shoes: ['.kkkkkk..........', '.kTttttk.........', '.kTttttwkk.......', '.kTtttttwtkk.....', '.kTttttttwtwkkk..', '.kTttttttttttwwk.', 'kkuuuttttttttwwwk', 'kwwwwwwwwwwwwwwwk', 'kggggggggggggggwk', '.kkkkkkkkkkkkkkk.'],
++    extras: ['.....kkkkkkk.....', '....kYYyyyyzk....', '....kYyyyyyzk....', '....krrrrrrqk....', '.kkkkrrrrrrqkkkk.', 'kYYyyyyyyyyyyyzzk', '.kkkkkkkkkkkkkkk.', '.................', '..kkkkkk.kkkkkk..', '..kawaakkkawaak..', '..kaaaak.kaaaak..', '...kkkk...kkkk...'],
++    heart: ['..kkk...kkk..', '.krrrk.krrrk.', 'krRRrrkrrrrqk', 'krRrrrrrrrrqk', 'krrrrrrrrrrqk', 'krrrrrrrrrrqk', '.krrrrrrrrqk.', '..krrrrrrqk..', '...krrrrqk...', '....krrqk....', '.....kqk.....', '......k......'],
++    giftbig: ['...kkk...kkk...', '..kyyyk.kyyyk..', '..kykyykyykyk..', '...kkkyyykkk...', 'kkkkkkkkkkkkkkk', 'kEEEEEyyyeeeefk', 'kkkkkkkkkkkkkkk', '.kEeeeyyyeeefk.', '.kEeeeyyyeeefk.', '.kEeeeyyyeeefk.', '.kEeeeyyyeeefk.', '.kkkkkkkkkkkkk.'],
++    seating: ['..kkkkkkkk..', '.ktTTTTTTtk.', '.ktttttttuk.', '.ktttttttuk.', 'kkkttttttkkk', 'kTtkTTTTkTuk', 'kTtkttttktuk', 'kTtkkkkkktuk', 'kTttttttttuk', 'kkkkkkkkkkkk', '.kk......kk.'],
++    tables: ['kkkkkkkkkkkkk', 'kPPPPPPPPPPpk', 'kpppppppppppk', 'kkkkkkkkkkkkk', '.kPk.....kpk.', '.kPk.....kpk.', '.kPk.....kpk.', '.kPk.....kpk.', '.kPk.....kpk.', '.kkk.....kkk.'],
++    beds: ['kk...........', 'kPk..........', 'kpk..........', 'kpkkkkk......', 'kpkwwwwkkkkkk', 'kpkwwwgkRrrrk', 'kpkkkkkRrrrrk', 'kprrrrrrrrrqk', 'kkkkkkkkkkkkk', 'kpk.......kpk', 'kkk.......kkk'],
++    storage: ['kkkkkkkkkkkk', 'kPPPPPPPPPpk', 'kkkkkkkkkkkk', 'kPppppppppQk', 'kPpppyypppQk', 'kkkkkkkkkkkk', 'kPppppppppQk', 'kPpppyypppQk', 'kkkkkkkkkkkk', 'kk........kk'],
++    lights: ['...kkkkk...', '..kYYyyyk..', '..kYyyyzk..', '.kYyyyyyzk.', '.kYyyyyyzk.', 'kkkkkkkkkkk', '....kpk....', '....kpk....', '....kpk....', '..kkkkkkk..', '..kpppppk..', '..kkkkkkk..'],
++    plants: ['...kkk.kkk..', '..keEkkEek..', '.kkeekkeekk.', 'kEekkeekkeek', 'keeekeekeeek', '.kkeefeeekk.', '...kkffkk...', '..kkkkkkkk..', '..kOooooDk..', '..kkkkkkkk..', '...kOooDk...', '...kOooDk...', '...kkkkkk...'],
++    rugs: ['..k.k.k.k.k.k', '..kkkkkkkkkkk', '..krrrrrrrrrk', '..krwwwwwwwrk', '.krwyyyyywrk.', '.krwyyyyywrk.', 'krwwwwwwwrk..', 'krrrrrrrrrk..', 'kkkkkkkkkkk..', 'k.k.k.k.k.k..'],
++    wall: ['kkkkkkkkkkkkk', 'kYyyyyyyyyyzk', 'kykkkkkkkkkzk', 'kykaaaayyakzk', 'kykaeaayyakzk', 'kykeeeaaeakzk', 'kykeeeeeeekzk', 'kykkkkkkkkkzk', 'kyzzzzzzzzzzk', 'kkkkkkkkkkkkk'],
++    decor: ['....k....', '...kok...', '..koyok..', '..koYok..', '...kok...', '..kkkkk..', '..kwwgk..', '..kwwgk..', '..kwwgk..', 'kkkwwgkkk', 'kzyyyyyzk', '.kkkkkkk.'],
++    recent: ['...kkkkkk...', '..kwwwwwwk..', '.kwwwkkwwwk.', 'kwwwwkkwwwwk', 'kwwwwkkwwwwk', 'kwwwwkkkkwwk', 'kwwwwwwwwwwk', 'kwwwwwwwwwgk', '.kwwwwwwwgk.', '..kwwwwggk..', '...kkkkkk...'],
++    stored: ['kkkkkkkkkkkkk', 'kPPPPPPPPPPpk', 'kkkkkkkkkkkkk', '.kPpppppppQk.', '.kPppwwwppQk.', '.kPpppppppQk.', '.kPpppppppQk.', '.kPpppppppQk.', '.kPpppppppQk.', '.kkkkkkkkkkk.'],
++    holiday: ['..kkk...kkk..', '.kyyyk.kyyyk.', '.kykyykyykyk.', '..kkkyyykkk..', 'kkkkkkkkkkkkk', 'kEeeeyyyeeefk', 'kkkkkkkkkkkkk', '.kEeeyyyeefk.', '.kEeeyyyeefk.', '.kEeeyyyeefk.', '.kEeeyyyeefk.', '.kkkkkkkkkkk.'],
++    room: ['........kkk........', '.....kkkRkrkkk.....', '..kkkRRRRkrrrrkkk..', 'kkRRRRRRRkrrrrrrrkk', 'kRRRRRRRRkrrrrrrrrk', 'kRRRRRRRRkrrrrrrrrk', 'kRRRRRRRkkkrrrrrrrk', 'kRRRRkkkPPPkkkrrrrk', 'kRkkkPPPPPPPPPkkkrk', 'kkPPPPPPPPPPPPPPPkk', '..kkkPPPPPPPPPkkk..', '.....kkkPPPkkk.....', '........kkk........'],
++    wallb: ['kkkkkkkkkkkkkkkkk', 'kiiiigiiiiigiiiik', 'kiiiigiiiiigiiiik', 'kgggggggggggggggk', 'kiigiiiigiiiigiik', 'kiigiiiigiiiigiik', 'kgggggggggggggggk', 'kiiiigiiiiigiiiik', 'kiiiigiiiiigiiiik', 'kgggggggggggggggk', 'kiigiiiigiiiigiik', 'kiigiiiigiiiigiik', 'kkkkkkkkkkkkkkkkk'],
++    door: ['kkkkkkkkkkk', 'kPpppppppQk', 'kPkkkkkkkQk', 'kPkaakaakQk', 'kPkaakaakQk', 'kPkkkkkkkQk', 'kPpppppppQk', 'kPpppppyyQk', 'kPpppppyyQk', 'kPpppppppQk', 'kPpppppppQk', 'kPpppppppQk', 'kkkkkkkkkkk'],
++    window: ['kkkkkkkkkkkkkkk', 'kwwwwwwwwwwwwwk', 'kwaaaaawaaaaawk', 'kwaxxaawaxxaawk', 'kwaxaaawaxaaawk', 'kwaaaaawaaaaawk', 'kwwwwwwwwwwwwwk', 'kwaaaaawaaaaawk', 'kwaaaaawaaaaawk', 'kwaaaaawaaaaawk', 'kwwwwwwwwwwwwwk', 'kkkkkkkkkkkkkkk'],
++    floor: ['.........k.........', '.......kkQkk.......', '......kQppppk......', '....kkQppppQPkk....', '...kQppppQPPPPQk...', '.kkQppppQPPPPQppkk.', 'kQppppQPPPPQppppQPk', '.kkppQPPPPQppppQkk.', '...kPPPPQppppQPk...', '....kkPQppppQkk....', '......kpppQPk......', '.......kkQkk.......', '.........k.........'],
++    paper: ['kkkkkkkkkkkkkkk', 'kRrrrrrrrrrrrqk', 'krrrrrrrrrrrrqk', 'kkkkkkkkkkkkkkk', '..kwrwwrwwrwk..', '..kwrwwrwwrwk..', '..kwrwwrwwrwk..', '..kwrwwrwwrwk..', '..kwrwwrwwrwk..', '..kwrwwrwwrwk..', '..kwrwwrwwrwk..', '..kwrwwrwwrwk..', '..kkkkkkkkkkk..'],
++    stairs: ['............kkkkk', '............kPPQk', '............kppQk', '........kkkkkpppk', '........kPPppppQk', '........kppppppQk', '....kkkkkpppppppk', '....kPPppppppppQk', '....kppppppppppQk', 'kkkkkpppppppppppk', 'kPPppppppppppppQk', 'kppppppppppppppQk', 'kkkkkkkkkkkkkkkkk'],
++    erase: ['.....kkkkkkkkk.', '....kRRRRkJJJbk', '...kRRRRkJJJbBk', '..kRRRRkJJJbBBk', '.kkkkkkkkkkbBBk', '.krrrrrkbbbkBk.', '.krrrrrkbbbkk..', '.kkkkkkkkkkk...', '...............', 'k.kk.k.........'],
++    ybeds: ['..krk...kyk..krk.', '.krrrk.kyyykkrrrk', '..krk...kyk..krk.', '...f.....f....f..', '..eee...eee..eee.', 'kkkkkkkkkkkkkkkkk', 'kQQQQQQQQQQQQQQQk', 'kkkkkkkkkkkkkkkkk', 'kPpppppppppppppQk', 'kPpppppppppppppQk', 'kkkkkkkkkkkkkkkkk'],
++    ypaths: ['..kkkkkkkkkkkkk..', '.keeeeeeeeYYeeek.', 'keeeeeeeeYYYeeeek', 'keeeeeeeYYYeeeeek', 'keeeeeYYYYeeeeeek', 'keeeeeYYYYYeeeeek', 'keeeeeeYYYYYYeeek', 'keeeeeeeYYYYYYeek', 'keeeeeeYYYYYYYeek', '.keeeYYYYYYYeeek.', '..kkkkkkkkkkkkk..'],
++    yfences: ['..k...k...k...k..', '.kwk.kwk.kwk.kwk.', 'kwwgkwwgkwwgkwwgk', 'kwwgkwwgkwwgkwwgk', 'kwwwgwwwgwwwgwwwk', 'kwwgkwwgkwwgkwwgk', 'kwwgkwwgkwwgkwwgk', 'kwwgkwwgkwwgkwwgk', 'kwwwgwwwgwwwgwwwk', 'kwwgkwwgkwwgkwwgk', 'kwwgkwwgkwwgkwwgk', 'kkkkkkkkkkkkkkkkk'],
++    ydecor: ['..........kkk....', '.........kookk...', '...kkkkkkkoookk..', '..kaaaaaaaaaaak..', '..kVVVVVVVVVGGk..', '...kkkkVVGkkkk...', '......kVVGk......', '......kVVGk......', '......kVVGk......', '....kkkkkkkkk....', '....kVVVVVVGk....', '....kkkkkkkkk....'],
++    ystruct: ['.......k.......', '.....kkikk.....', '...kkiiiiikk...', '.kkiiiiiiiiikk.', 'kiiiiiiiiiiiiIk', 'kkkkkkkkkkkkkkk', '.kPpppppppppQk.', '.kPkkkkpkkkpQk.', '.kPkQQkpkakpQk.', '.kPkQQkpkkkpQk.', '.kPkQQkppppppk.', '.kkkkkkkkkkkkk.'],
++    yseeds: ['kkkkkkkkkkk', 'kYYYYYYYYzk', 'kkkkkkkkkkk', 'kwwwwrwwwwk', 'kwwwryrwwwk', 'kwwwwrwwwwk', 'kwwwwewwwwk', 'kwwewewewwk', 'kwwweeewwwk', 'kwwwwewwwwk', 'kwwwwwwwwwk', 'kkkkkkkkkkk'],
++    ypots: ['..kkk...kkk..', '.keEk...kEek.', '..keek.keek..', '...kkefekk...', '.....kfk.....', 'kkkkkkkkkkkkk', 'kOoooooooooDk', 'kkkkkkkkkkkkk', '.kOoooooooDk.', '.kOoooooooDk.', '..kOoooooDk..', '..kkkkkkkkk..'],
++    cats: ['kk.......kk', 'kOk.....kOk', 'kOokkkkkoOk', 'koooooooook', 'kookoookook', 'koooooooook', 'koowwqwwook', '.koowwwook.', '..kkkkkkk..'],
++    garden: ['....kkk....', '..kkrrrkk..', '.krrryrrrk.', '.krryyyrrk.', '.krrryrrrk.', '..kkrrrkk..', '....kfk....', '.kkkkfkkkk.', '.keekfkeek.', '..kkeeekk..', '....kkk....'],
++    pot: ['..G...G....', '...G...G...', '.kkkkkkkkk.', 'kTTTTTTTTuk', 'kkkkkkkkkkk', '.kTtttttuk.', '.kTtttttuk.', '.kTtttttuk.', '.kTtttttuk.', '.kkkkkkkkk.'],
++    tree: ['....kyk....', '....kek....', '...kEeek...', '..kEereek..', '...kEeek...', '..kEeeeek..', '.kEyeeerek.', 'kEeeereeefk', 'kkkkkkkkkkk', '....kQk....', '....kkk....'],
++    home: ['.....k.....', '....kik....', '...kiiik...', '..kiiiiik..', '.kiiiiiiik.', 'kkkkkkkkkkk', '.kwwwwwwwk.', '.kaakkkaak.', '.kaakQkaak.', '.kwwkQkwwk.', '.kkkkkkkkk.'],
++    people: ['..kkk.kkk..', '.khhhkyyyk.', '.khsskssyk.', '.khsskssyk.', '..ksk.ksk..', '.kkkkkkkkk.', 'ktttukrrrqk', 'ktttukrrrqk', 'ktttukrrrqk', 'kkkkkkkkkkk'],
++    heartsm: ['.kkk...kkk.', 'krRrk.krrqk', 'kRRrrkrrrqk', 'krrrrrrrrqk', 'krrrrrrrrqk', '.krrrrrrqk.', '..krrrrqk..', '...krrqk...', '....kqk....', '.....k.....'],
++    note: ['kkkkkkkkkkk', 'kkwwwwwwwkk', 'kwkwwwwwkwk', 'kwwkwwwkwwk', 'kwwwkrkwwwk', 'kwwwwkwwwwk', 'kwwwwwwwwwk', 'kkkkkkkkkkk'],
++    camera: ['...kkkkk...', 'kkkkGGGkkkk', 'kVVVVVVVVyk', 'kVVkkkkkVVk', 'kVVkaxakVVk', 'kVVkaaakVVk', 'kVVkkkkkVVk', 'kGGGGGGGGGk', 'kkkkkkkkkkk'],
++    z: ['kkkkkkkkk', 'kLLLLLLLk', 'kkkkkLLLk', '...kLLLk.', '..kLLLk..', '.kLLLk...', 'kLLLkkkkk', 'kmmmmmmmk', 'kkkkkkkkk'],
++    tv: ['kkkkkkkkkkkk', 'kaaaaaaaaaak', 'kaxxaaaaaaak', 'kaxaaaaaaaak', 'kaaaaaaaaaak', 'kaaaaaaaaaak', 'kaaaaaaaaaak', 'kkkkkkkkkkkk', '....kkkk....', '..kkkkkkkk..'],
++    snack: ['.....kk...', '....kek...', '.kkkQkkkk.', 'krRrrrrrqk', 'krRrrrrrqk', 'krrrrrrrqk', 'krrrrrrrqk', 'krrrrrrrqk', '.krrrrrqk.', '..kkkkkk..'],
++    brush: ['.........kk', '........kpk', '.......kpk.', '......kpk..', '.....kpk...', '...kkVk....', '..krrkk....', '.krRrk.....', '.krrrk.....', 'krrrk......', 'kkkk.......'],
++    star: ['.....k.....', '....kyk....', '....kyk....', 'kkkkyyykkkk', 'kYYyyyyyyzk', '.kYyyyyyzk.', '..kyyyyyk..', '..kyyyyyk..', '.kyyykyyyk.', '.kykk.kkyk.', '.kk.....kk.'],
++    bath: ['.JJ...J.....', '.JJ..JJJ.JJ.', '.....JJJ.JJ.', '............', 'kkkkkkkkkkkk', 'kwwwwwwwwwgk', '.kwwwwwwwgk.', '.kwwwwwwwgk.', '..kkkkkkkk..', '..kk....kk..'],
++    openbook: ['.kkkk..kkkk.', 'kwwwwkkwwwwk', 'kwGGwkkwGGwk', 'kwwwwkkwwwwk', 'kwGGwkkwGGwk', 'kwwwwkkwwwwk', 'krrrrkkrrrrk', '.kkkkkkkkkk.'],
++    chat: ['.kkkkkkkkkk.', 'kwwwwwwwwwwk', 'kwwwwwwwwwwk', 'kwrrwrrwrrwk', 'kwrrwrrwrrwk', 'kwwwwwwwwwwk', '.kkwwkkkkkk.', '..kwk.......', '..kk........'],
++    treat: ['...kkkkk..kk', '..kOOooookok', '.kOkoooooook', 'kOoooooooook', '.kooooooooDk', '..kooooDkoDk', '...kkkkk..kk'],
++    homes: ['...k..........', '..kik...kkkkkk', '.kiiik..kBBBBk', 'kiiiiik.kBBBBk', 'kkkkkkkkkkkkkk', 'kwwwwwkbbbbbbk', 'kwaawwkbaabaak', 'kwaawwkbaabaak', 'kwwwwwkbbbbbbk', 'kwkkkwkbbkkbbk', 'kwkQkwkbbkkbbk', 'kkkkkkkkkkkkkk'],
++    book: ['kkkkkkkkkkk', 'kqRrrrrrrrk', 'kqrrrrrrrrk', 'kqrwwrwwrrk', 'kqrwwwwwrrk', 'kqrrwwwrrrk', 'kqrrrwrrrrk', 'kqrrrrrrrrk', 'kkkkkkkkkkk', 'kqwwwwwwwwk', 'kkkkkkkkkkk'],
++    soon: ['..k.....k..', 'kkkkkkkkkkk', 'krrrrrrrrrk', 'kkkkkkkkkkk', 'kwwwwywwwwk', 'kwwyyyyywwk', 'kwwwyyywwwk', 'kwwyywyywwk', 'kwwwwwwwwwk', 'kkkkkkkkkkk'],
++    guide: ['..kkkkkkkk..', '.kttttttttk.', 'ktttwwwwtttk', 'kttwwttwwttk', 'kttttttwwttk', 'ktttttwwtttk', 'ktttttwwtttk', 'kttttttttttk', 'ktttttwwtttk', '.kttttttttk.', '..kkkkkkkk..'],
++    chores: ['....kpk....', '....kpk....', '....kpk....', '....kpk....', '....kpk....', '..kkkkkkk..', '..krrrrqk..', '.kkkkkkkkk.', '.kyyzyyzyk.', 'kyyzyyzyyzk', 'kyzyyzyyzyk', 'kkkkkkkkkkk'],
++    settings: ['....kkk....', '.kk.kVk.kk.', '.kVkVVVkVk.', '..kVVVVVk..', 'kkVVkkkVVkk', 'kVVVkwkVVGk', 'kkVVkkkVGkk', '..kVVVVGk..', '.kVkVVGkGk.', '.kk.kGk.kk.', '....kkk....'],
++    backup: ['....kkkk....', '....keek....', '....keek....', '..kkkeekkk..', '..keeeeeek..', '...keeeek...', 'kk..keek..kk', 'kVk..kk..kVk', 'kVkkkkkkkkVk', 'kVVVVVVVVVGk', 'kkkkkkkkkkkk'],
++    restore: ['.....kk.....', '....kook....', '...kooook...', '..kooooook..', '..kkkookkk..', 'kk..kook..kk', 'kVk.kook.kVk', 'kVkkkkkkkkVk', 'kVVVVVVVVVGk', 'kkkkkkkkkkkk'],
++    title: ['kkkkkkkk....', 'kPPPPPpk....', 'kPpppppk.k..', 'kPpppppk.kk.', 'kPpkkkkkkkok', 'kPpkoooooook', 'kPpkkkkkkkok', 'kPpppppk.kk.', 'kPpppppk.k..', 'kPpppppk....', 'kkkkkkkk....'],
++    turn: ['......j....', '...jjjjj...', '..jjjjjjj..', '.jj...jj...', '.j....j...j', '.j.......jj', '.jj......j.', '..jj...jjj.', '...jjjjjj..', '....jjj....']
++  };
++  var WHITE = { r: 'w', R: 'w', q: 'n' };
++  SS.pic = function (name, x, y, w, h, on) {
++    var g = PIC[name], gw = g[0].length, x0 = Math.round(x) + Math.floor((w - gw) / 2), y0 = Math.round(y) + Math.floor((h - g.length) / 2), white = on && (name === 'heart' || name === 'heartsm');
++    for (var j = 0; j < g.length; j++) for (var a = 0; a < gw;) {   // a run of one color at a time
++      var q = g[j][a], b = a + 1; while (b < gw && g[j][b] === q) b++;
++      if (q !== '.') SS.R(x0 + a, y0 + j, b - a, 1, COL[white && WHITE[q] || q]);
++      a = b;
++    }
++  };
++})();
+diff --git a/games/sarahs-sim/src/index.html b/games/sarahs-sim/src/index.html
+index 26c68d7..525cc67 100644
+--- a/games/sarahs-sim/src/index.html
++++ b/games/sarahs-sim/src/index.html
+@@ -49,6 +49,7 @@ body{margin:0}
+ <script src="../../../engine/sound.js"></script>
+ <script src="private.example.js"></script>
+ <script src="kit.js"></script>
++<script src="icons.js"></script>
+ <script src="model.js"></script>
+ <script src="pixart.js"></script>
+ <script src="view.js"></script>
+diff --git a/games/sarahs-sim/src/kit.js b/games/sarahs-sim/src/kit.js
+index 3c518ac..f2bbb2f 100644
+--- a/games/sarahs-sim/src/kit.js
++++ b/games/sarahs-sim/src/kit.js
+@@ -105,41 +105,24 @@ var SS = window.SS = window.SS || {};
+   // 12 x 12 row icons for the Start menu (mockups/start-menu-v1)
+   function heartTiny(x, y, col) { R(x, y, 1, 1, col); R(x + 2, y, 1, 1, col); R(x, y + 1, 3, 1, col); R(x + 1, y + 2, 1, 1, col); }
+   SS.ICONS = {
+-    home: function (x, y, k, k2) { R(x + 5, y, 2, 1, k); R(x + 3, y + 1, 6, 1, k); R(x + 1, y + 2, 10, 2, k); R(x + 2, y + 4, 8, 7, k); R(x + 5, y + 7, 2, 4, k2); R(x + 3, y + 5, 2, 2, k2); R(x + 8, y + 1, 2, 2, k); },
+-    people: function (x, y, k, k2) { R(x + 2, y + 1, 4, 4, k); R(x + 1, y + 6, 6, 5, k); R(x + 7, y + 2, 4, 4, k2); R(x + 7, y + 7, 5, 4, k2); },
+-    homes: function (x, y, k, k2) { R(x + 2, y + 2, 4, 1, k); R(x + 1, y + 3, 6, 1, k); R(x + 1, y + 4, 6, 7, k); R(x + 3, y + 8, 2, 3, k2); R(x + 8, y + 4, 3, 1, k2); R(x + 7, y + 5, 5, 6, k2); R(x + 9, y + 8, 1, 3, k); },
+-    fav: function (x, y, k) { R(x + 2, y + 2, 3, 1, k); R(x + 7, y + 2, 3, 1, k); R(x + 1, y + 3, 10, 3, k); R(x + 2, y + 6, 8, 1, k); R(x + 3, y + 7, 6, 1, k); R(x + 4, y + 8, 4, 1, k); R(x + 5, y + 9, 2, 1, k); },
+-    camera: function (x, y, k, k2) { R(x + 4, y + 2, 4, 1, k); R(x, y + 3, 12, 8, k); R(x + 4, y + 5, 4, 4, k2); R(x + 5, y + 6, 2, 2, k); R(x + 9, y + 4, 2, 1, k2); },
+-    book: function (x, y, k, k2) { R(x + 1, y + 1, 10, 10, k); R(x + 3, y + 2, 7, 8, k2); R(x + 2, y + 1, 1, 10, k2); heartTiny(x + 5, y + 4, k); },
+-    backup: function (x, y, k, k2) { R(x + 1, y + 6, 10, 5, k); R(x + 2, y + 7, 8, 1, k2); R(x + 5, y, 2, 5, k); R(x + 3, y + 3, 6, 1, k); R(x + 4, y + 4, 4, 1, k); },
+-    restore: function (x, y, k, k2) { R(x + 1, y + 6, 10, 5, k); R(x + 2, y + 7, 8, 1, k2); R(x + 5, y + 1, 2, 5, k); R(x + 3, y + 2, 6, 1, k); R(x + 4, y + 1, 4, 1, k); R(x + 5, y, 2, 1, k); },   // an arrow up out of the tray (January safety, Job 5)
+-    title: function (x, y, k, k2) { R(x + 5, y, 2, 12, k); R(x + 2, y + 3, 8, 1, k); R(x + 3, y + 2, 1, 3, k2); R(x + 8, y + 2, 1, 3, k2); R(x + 1, y + 5, 10, 1, k); R(x + 4, y + 8, 4, 1, k2); R(x + 3, y + 9, 6, 1, k); },
++    home: function (x, y, k) { SS.pic('home', x - 1, y - 1, 14, 14, k === '#fff'); },
++    people: function (x, y, k) { SS.pic('people', x - 1, y - 1, 14, 14, k === '#fff'); },
++    homes: function (x, y, k) { SS.pic('homes', x - 1, y - 1, 14, 14, k === '#fff'); },
++    fav: function (x, y, k) { SS.pic('heartsm', x - 1, y - 1, 14, 14, k === '#fff'); },
++    camera: function (x, y, k) { SS.pic('camera', x - 1, y - 1, 14, 14, k === '#fff'); },
++    book: function (x, y, k) { SS.pic('book', x - 1, y - 1, 14, 14, k === '#fff'); },
++    backup: function (x, y, k) { SS.pic('backup', x - 1, y - 1, 14, 14, k === '#fff'); },
++    restore: function (x, y, k) { SS.pic('restore', x - 1, y - 1, 14, 14, k === '#fff'); },
++    title: function (x, y, k) { SS.pic('title', x - 1, y - 1, 14, 14, k === '#fff'); },
+     party: function (x, y, k) { SS.balloonsIcon(x, y + 1, k === '#fff'); },   // the Party card's balloons (party.js)
+-    chores: function (x, y, k, k2) { R(x + 5, y, 2, 8, k); R(x + 1, y + 8, 10, 2, k); R(x + 1, y + 10, 1, 2, k2); R(x + 4, y + 10, 1, 2, k2); R(x + 7, y + 10, 1, 2, k2); R(x + 10, y + 10, 1, 2, k2); },   // a broom (spec 005, part D)
++    chores: function (x, y, k) { SS.pic('chores', x - 1, y - 1, 14, 14, k === '#fff'); },
+     menu: function (x, y, k) { R(x + 1, y + 2, 10, 2, k); R(x + 1, y + 5, 10, 2, k); R(x + 1, y + 8, 10, 2, k); },
+-    settings: function (x, y, k, k2) { R(x + 1, y + 4, 2, 4, k); R(x + 3, y + 3, 1, 6, k); R(x + 4, y + 2, 1, 8, k); R(x + 5, y + 1, 1, 10, k); R(x + 7, y + 4, 1, 4, k2); R(x + 9, y + 2, 1, 8, k2); },
++    settings: function (x, y, k) { SS.pic('settings', x - 1, y - 1, 14, 14, k === '#fff'); },
+     bigtext: function (x, y, k, k2) { R(x, y + 2, 7, 2, k); R(x + 2, y + 4, 3, 8, k); R(x + 7, y + 6, 5, 1, k2); R(x + 9, y + 7, 1, 5, k2); },
+     undo: function (x, y, k) { c.strokeStyle = k; c.lineWidth = 1.5; c.beginPath(); c.arc(x + 6.5, y + 7, 4, -2.8, 1.6); c.stroke(); c.lineWidth = 1; R(x + 1, y + 2, 1, 4, k); R(x + 1, y + 5, 4, 1, k); }
+   };
+   // catalog tab icons (mockups/decorate-v1), in the bible's tab order
+   SS.TABS = ['seating', 'tables', 'beds', 'storage', 'lights', 'plants', 'rugs', 'wall', 'decor', 'ours', 'holiday'];
+   SS.TAB_NAMES = { seating: 'SEATING', tables: 'TABLES', beds: 'BEDS', storage: 'STORAGE', lights: 'LIGHTS', plants: 'PLANTS', rugs: 'RUGS', wall: 'WALL', decor: 'DECOR', ours: 'OURS', holiday: 'HOLIDAY' };
+-  SS.tabIcon = function (tab, x, y, on) {
+-    var k = on ? '#fff' : P.ink, k2 = on ? '#ffd9e2' : P.soft;
+-    ({
+-      ours: function () { heart(x + 3, y + 3, on ? '#fff' : P.rose); },
+-      seating: function () { R(x + 2, y + 1, 2, 9, k); R(x + 2, y + 6, 8, 2, k); R(x + 8, y + 6, 2, 4, k); R(x + 4, y + 2, 1, 4, k2); },
+-      tables: function () { R(x + 1, y + 3, 11, 2, k); R(x + 2, y + 5, 2, 5, k); R(x + 9, y + 5, 2, 5, k); },
+-      beds: function () { R(x + 1, y + 2, 2, 8, k); R(x + 1, y + 6, 11, 3, k); R(x + 3, y + 4, 4, 2, k2); R(x + 10, y + 5, 2, 5, k); },
+-      storage: function () { R(x + 2, y + 1, 9, 9, k); R(x + 3, y + 2, 7, 3, k2); R(x + 3, y + 6, 7, 3, k2); R(x + 6, y + 3, 1, 1, k); R(x + 6, y + 7, 1, 1, k); },
+-      lights: function () { R(x + 3, y + 1, 7, 4, k); R(x + 6, y + 5, 1, 4, k); R(x + 4, y + 9, 5, 1, k); },
+-      plants: function () { R(x + 4, y + 6, 5, 4, k); R(x + 2, y + 2, 3, 3, k2); R(x + 7, y + 1, 3, 4, k2); R(x + 6, y + 3, 1, 3, k); },
+-      rugs: function () { R(x + 1, y + 3, 11, 5, k); R(x + 3, y + 4, 7, 3, k2); R(x + 1, y + 8, 1, 2, k); R(x + 11, y + 8, 1, 2, k); },
+-      wall: function () { R(x + 2, y + 1, 9, 8, k); R(x + 3, y + 2, 7, 6, k2); R(x + 4, y + 5, 3, 2, k); R(x + 7, y + 4, 2, 3, k); },
+-      decor: function () { R(x + 4, y + 2, 5, 1, k); R(x + 5, y + 3, 3, 1, k); R(x + 3, y + 4, 7, 6, k); R(x + 4, y + 5, 2, 3, k2); },
+-      recent: function () { R(x + 2, y + 1, 9, 9, k); R(x + 3, y + 2, 7, 7, k2); R(x + 6, y + 3, 1, 3, k); R(x + 6, y + 6, 3, 1, k); },
+-      stored: function () { R(x + 1, y + 4, 11, 6, k); R(x, y + 2, 13, 2, k); R(x + 5, y + 6, 3, 1, k2); R(x + 3, y + 1, 7, 1, k2); },
+-      holiday: function () { R(x + 6, y + 1, 1, 2, k); R(x + 4, y + 3, 5, 2, k); R(x + 1, y + 4, 11, 2, k); R(x + 3, y + 6, 7, 2, k); R(x + 2, y + 8, 3, 2, k); R(x + 8, y + 8, 3, 2, k); }
+-    })[tab]();
+-  };
++  SS.tabIcon = function (tab, x, y, on) { SS.pic(tab === 'ours' ? 'heartsm' : tab, x, y - 3, 13, 15, on); };   // its picture, centered in the 16 tall tab (icons.js)
+ })();
+diff --git a/games/sarahs-sim/src/soon.js b/games/sarahs-sim/src/soon.js
+index 8741fc6..0919fc7 100644
+--- a/games/sarahs-sim/src/soon.js
++++ b/games/sarahs-sim/src/soon.js
+@@ -296,5 +296,5 @@
+     if (k === 'b') SS.closeSoon(G); else if (k === 'start') G.menu = null;
+   };
+   // the Start menu's pushpin
+-  SS.ICONS.soon = function (x, y, k, k2) { var R = SS.R; R(x + 3, y, 7, 2, k); R(x + 4, y + 2, 5, 4, k); R(x + 5, y + 3, 3, 2, k2); R(x + 2, y + 6, 9, 2, k); R(x + 6, y + 8, 1, 4, k); };
++  SS.ICONS.soon = function (x, y) { SS.pic('soon', x - 1, y - 1, 14, 14); };
+ })();
+diff --git a/games/sarahs-sim/src/style.js b/games/sarahs-sim/src/style.js
+index c4a852c..0bfbb05 100644
+--- a/games/sarahs-sim/src/style.js
++++ b/games/sarahs-sim/src/style.js
+@@ -1469,18 +1469,8 @@
+       R(x + 5, y + 5, 16, 9, INK); R(x + 6, y + 6, 14, 7, K[1]); R(x + 8, y + 4, 10, 2, INK); R(x + 9, y + 4, 8, 3, K[1]); R(x + 6, y + 13, 18, 3, INK); R(x + 7, y + 13, 16, 2, K[3]); R(x + 9, y + 7, 4, 2, K[0]);
+     }
+   }
+-  function tabIcon(i, x, y, on) {
+-    var R = SS.R, k = on ? '#fff' : P.ink, k2 = on ? '#ffd9e2' : P.soft;   // mockups/style-v1
+-    [function () { R(x + 1, y + 1, 10, 4, k); R(x + 2, y + 5, 2, 5, k); R(x + 9, y + 5, 2, 5, k); R(x + 4, y + 4, 5, 3, k2); },
+-      function () { R(x + 3, y + 1, 7, 9, k); R(x, y + 2, 3, 4, k); R(x + 10, y + 2, 3, 4, k); R(x + 5, y + 1, 3, 1, k2); },
+-      function () { R(x + 2, y + 1, 9, 3, k); R(x + 2, y + 4, 4, 6, k); R(x + 7, y + 4, 4, 6, k); },
+-      function () { R(x + 4, y + 1, 5, 4, k); R(x + 3, y + 5, 7, 2, k); R(x + 2, y + 7, 9, 3, k); },
+-      function () { R(x + 2, y + 2, 4, 5, k); R(x + 2, y + 7, 9, 3, k); R(x + 7, y + 6, 2, 1, k2); },
+-      function () { R(x + 1, y + 5, 11, 2, k); R(x + 3, y + 2, 7, 3, k); R(x + 5, y + 7, 3, 3, k2); },
+-      function () { SS.heart(x + 3, y + 2, on ? '#fff' : P.rose); },
+-      function () { R(x + 6, y + 1, 1, 2, k); R(x + 4, y + 3, 5, 2, k); R(x + 1, y + 4, 11, 2, k); R(x + 3, y + 6, 7, 2, k); R(x + 2, y + 8, 3, 2, k); R(x + 8, y + 8, 3, 2, k); }
+-    ][i]();
+-  }
++  // its picture, centered in the 27 x 16 tab (icons.js)
++  function tabIcon(i, x, y, on) { SS.pic({ ours: 'heart', holiday: 'giftbig' }[TABS[i]] || TABS[i], x - 7, y - 3, 27, 15, on); }
+   SS.STYLE_TRAY = 112;
+   // the first and last rows a figure paints (kept per canvas)
+   var ROWS = typeof WeakMap === 'function' ? new WeakMap() : null;
+diff --git a/games/sarahs-sim/src/ui.js b/games/sarahs-sim/src/ui.js
+index de0f6e7..0839853 100644
+--- a/games/sarahs-sim/src/ui.js
++++ b/games/sarahs-sim/src/ui.js
+@@ -81,10 +81,7 @@
+     y += wh + 4;
+     // the turn button: the whole home a quarter turn clockwise (bible, Building, Turning the home), a curved arrow
+     R(x, y, 20, wh, 'rgba(255,246,234,.95)'); R(x, y + wh - 1, 20, 1, P.trayEdge);
+-    var cx = x + 10, cy = y + (small ? 8 : 9);
+-    c.strokeStyle = P.ink; c.lineWidth = 1.5; c.beginPath(); c.arc(cx, cy, 5, Math.PI * .95, Math.PI * 2.25); c.stroke(); c.lineWidth = 1;
+-    var ax = cx + Math.cos(Math.PI * 2.25) * 5, ay = cy + Math.sin(Math.PI * 2.25) * 5;
+-    c.fillStyle = P.ink; c.beginPath(); c.moveTo(ax + 3, ay - 3); c.lineTo(ax + 1, ay + 3); c.lineTo(ax - 4, ay); c.closePath(); c.fill();
++    SS.pic('turn', x, y, 20, small ? wh - 1 : wh - 7);   // clear of its word (Keegan, Dec 24)
+     if (!small) txt('TURN', x + 10, y + wh - 7, P.ink, 4, 'center', 18);
+     hit(G, x, y, 20, wh, function () { G.turnHome(); });
+     G.turnBtn = { x: x, y: y, w: 20, h: wh };
+@@ -109,21 +106,22 @@
+     hit(G, x, y, 20, 16, function () { G.openMenu(); }, { tip: 'menu' });
+     G.menuBtn = { x: x, y: y, w: 20, h: 16 };
+     y += 20;
++    var wh2 = small ? 16 : 20;   // room for a word she can read (Keegan, Dec 24)
+     // Group: pick up several pieces together (spec 001, part G)
+     if (!G.build.on && !(G.mode === 'life' && G.trayState() === 'closed' && !G.gig && !G.away)) {
+-      var gon = !!G.group; R(x, y, 20, 16, gon ? P.rose : 'rgba(255,246,234,.95)'); R(x, y + 15, 20, 1, P.trayEdge);
++      var gon = !!G.group; R(x, y, 20, wh2, gon ? P.rose : 'rgba(255,246,234,.95)'); R(x, y + wh2 - 1, 20, 1, P.trayEdge);
+       c.strokeStyle = gon ? '#fff' : P.ink; c.setLineDash([2, 1]); c.strokeRect(x + 3.5, y + 2.5, 13, 9); c.setLineDash([]); R(x + 6, y + 6, 3, 3, gon ? '#fff' : P.ink); R(x + 11, y + 5, 3, 4, gon ? '#fff' : P.ink);
+-      if (!small) txt('GROUP', x + 10, y + 12, gon ? '#fff' : P.ink, 3, 'center', 18);
+-      hit(G, x, y, 20, 16, function () { if (G.group) G.group = null; else SS.groupStart(G); });
+-      y += 18;
++      if (!small) txt('GROUP', x + 10, y + 14, gon ? '#fff' : P.ink, 4, 'center', 18);
++      hit(G, x, y, 20, wh2, function () { if (G.group) G.group = null; else SS.groupStart(G); });
++      y += wh2 + 2;
+     }
+     // the Yard button (spec 005, part A): out to the yard behind the house; the HOME tab brings her back in
+     if (!G.build.on && !G.yard && !G.gig && G.W && SS.yardTiles(G.W).length) {
+-      R(x, y, 20, 16, 'rgba(255,246,234,.95)'); R(x, y + 15, 20, 1, P.trayEdge);
++      R(x, y, 20, wh2, 'rgba(255,246,234,.95)'); R(x, y + wh2 - 1, 20, 1, P.trayEdge);
+       R(x + 9, y + 8, 2, 5, '#8e5a37'); c.fillStyle = '#5f9a54'; c.beginPath(); c.arc(x + 10, y + 6, 4, 0, 7); c.fill(); R(x + 8, y + 4, 2, 1, '#8fd08c');
+-      if (!small) txt('YARD', x + 10, y + 12, P.ink, 3, 'center', 18);
+-      hit(G, x, y, 20, 16, function () { SS.enterYard(G); });
+-      y += 18;
++      if (!small) txt('YARD', x + 10, y + 14, P.ink, 4, 'center', 18);
++      hit(G, x, y, 20, wh2, function () { SS.enterYard(G); });
++      y += wh2 + 2;
+     }
+   }
+ 
+@@ -341,22 +339,11 @@
+       [[0, 5, 1], [1, 4, 3], [2, 0, 1], [2, 4, 3], [2, 10, 1], [3, 1, 1], [3, 4, 3], [3, 9, 1], [4, 1, 2], [4, 4, 3], [4, 8, 2],
+        [5, 2, 2], [5, 5, 1], [5, 7, 2], [6, 3, 5], [7, 0, 4], [7, 5, 1], [7, 7, 4], [8, 5, 1], [9, 5, 1]]
+         .forEach(function (r) { R(x + r[1], y + r[0], r[2], 1, g); });   // [row, x, width]
+-    },
+-    z: function (c, x, y, k) { c.font = '7px "Press Start 2P", monospace'; c.fillStyle = k; c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText('z', x + 1, y); },
+-    seat: function (c, x, y, k) { R(x, y + 1, 2, 7, k); R(x, y + 5, 8, 2, k); R(x + 7, y + 5, 2, 4, k); },
+-    tv: function (c, x, y, k) { R(x, y, 10, 7, k); R(x + 1, y + 1, 8, 5, '#a9c9e8'); R(x + 4, y + 7, 2, 2, k); },
+-    heart: function (c, x, y, k) { [[1, 0, 2], [5, 0, 2], [0, 1, 8], [0, 2, 8], [1, 3, 6], [2, 4, 4], [3, 5, 2]].forEach(function (r) { R(x + r[0], y + 1 + r[1], r[2], 1, k); }); },
+-    snack: function (c, x, y, k) { c.fillStyle = k; c.beginPath(); c.arc(x + 4.5, y + 5, 4, 0, 7); c.fill(); R(x + 4, y, 1, 2, '#5f8f4e'); },
+-    pan: function (c, x, y, k) { R(x, y + 3, 8, 5, k); R(x + 8, y + 4, 4, 2, k); R(x + 2, y, 1, 2, k); R(x + 5, y - 1, 1, 2, k); },
+-    brush: function (c, x, y, k) { R(x + 6, y, 2, 6, k); R(x + 5, y + 5, 4, 2, '#e46f8b'); R(x, y + 7, 5, 2, k); },
+-    star: function (c, x, y, k) { R(x + 3, y, 3, 9, k); R(x, y + 3, 9, 3, k); R(x + 1, y + 1, 7, 7, k); },
+-    bath: function (c, x, y, k) { R(x, y + 4, 10, 4, k); R(x + 1, y + 8, 1, 1, k); R(x + 8, y + 8, 1, 1, k); R(x + 2, y + 1, 2, 2, '#a9c9e8'); R(x + 5, y, 2, 2, '#a9c9e8'); },
+-    book: function (c, x, y, k) { R(x, y + 1, 9, 7, k); R(x + 4, y + 1, 1, 7, '#fff6ea'); },
+-    chat: function (c, x, y, k) { R(x, y, 10, 6, k); R(x + 2, y + 6, 2, 2, k); R(x + 2, y + 2, 1, 1, '#fff'); R(x + 5, y + 2, 1, 1, '#fff'); R(x + 8, y + 2, 1, 1, '#fff'); },
+-    lamp: function (c, x, y, k) { R(x + 2, y, 6, 4, k); R(x + 4, y + 4, 2, 4, k); R(x + 2, y + 8, 6, 1, k); },
+-    treat: function (c, x, y, k) { R(x + 1, y + 3, 8, 4, k); R(x + 2, y + 4, 1, 1, '#f3d38a'); R(x + 6, y + 5, 1, 1, '#f3d38a'); }
++    }
+   };
+-  SS.actIcon = function (c, name, x, y, on) { (AICON[name] || AICON.star)(c, x, y, on ? '#fff' : P.ink); };
++  // the rest are pictures from icons.js, centered where the old 10 x 9 shapes sat
++  var ACT_PIC = { seat: 'seating', heart: 'heartsm', pan: 'pot', book: 'openbook', lamp: 'lights' };
++  SS.actIcon = function (c, name, x, y, on) { if (AICON[name]) AICON[name](c, x, y, on ? '#fff' : P.ink); else SS.pic(ACT_PIC[name] || (SS.PICS[name] ? name : 'star'), x - 2, y - 3, 14, 14, on); };
+   // an action's label in its button: squeezed a little rather than run past the edge (WITH KEEGAN, FIND A GIG, VIDEO-CALL are
+   // a few pixels wider than the room beside the icon), taller in Bigger text but never wider
+   function label(s, x, y, col, max) {
+diff --git a/games/sarahs-sim/src/yard.js b/games/sarahs-sim/src/yard.js
+index cb5ff06..569a44a 100644
+--- a/games/sarahs-sim/src/yard.js
++++ b/games/sarahs-sim/src/yard.js
+@@ -15,20 +15,7 @@
+   var TABS = SS.YARD_TABS = ['ybeds', 'ypaths', 'yfences', 'ydecor', 'ystruct', 'yseeds', 'ypots'];
+   SS.TAB_NAMES.ybeds = 'BEDS AND PLANTERS'; SS.TAB_NAMES.ypaths = 'PATHS AND PATIO'; SS.TAB_NAMES.yfences = 'FENCES AND GATES';
+   SS.TAB_NAMES.ydecor = 'GARDEN DECOR'; SS.TAB_NAMES.ystruct = 'STRUCTURES'; SS.TAB_NAMES.yseeds = 'SEEDS'; SS.TAB_NAMES.ypots = 'POTS';
+-  var baseIcon = SS.tabIcon;
+-  SS.tabIcon = function (tab, x, y, on) {
+-    var k = on ? '#fff' : P.ink, k2 = on ? '#ffd9e2' : P.soft;
+-    var I = {
+-      ybeds: function () { SS.R(x + 1, y + 5, 11, 5, k); SS.R(x + 2, y + 6, 9, 1, k2); SS.R(x + 3, y + 1, 1, 4, k); SS.R(x + 6, y + 2, 1, 3, k); SS.R(x + 9, y + 1, 1, 4, k); },
+-      ypaths: function () { SS.R(x + 1, y + 7, 4, 3, k); SS.R(x + 5, y + 4, 4, 3, k); SS.R(x + 9, y + 1, 3, 3, k); },
+-      yfences: function () { for (var i = 0; i < 4; i++) SS.R(x + 1 + i * 3, y + 1, 2, 9, k); SS.R(x, y + 3, 13, 1, k2); SS.R(x, y + 7, 13, 1, k2); },
+-      ydecor: function () { SS.R(x + 2, y + 1, 9, 2, k); SS.R(x + 5, y + 3, 3, 6, k); SS.R(x + 3, y + 9, 7, 1, k); },
+-      yseeds: function () { SS.R(x + 3, y, 7, 10, k); SS.R(x + 4, y + 1, 5, 2, k2); SS.R(x + 6, y + 4, 1, 4, k2); SS.R(x + 5, y + 4, 3, 2, k2); },
+-      ypots: function () { SS.R(x + 3, y + 6, 7, 4, k); SS.R(x + 2, y + 5, 9, 1, k); SS.R(x + 6, y + 1, 1, 4, k); SS.R(x + 4, y + 1, 2, 2, k); SS.R(x + 7, y + 2, 2, 2, k); },
+-      ystruct: function () { SS.R(x + 2, y + 5, 9, 5, k); for (var i = 0; i < 4; i++) SS.R(x + 2 + i, y + 4 - i, 9 - i * 2, 1, k); SS.R(x + 5, y + 7, 3, 3, k2); }
+-    }[tab];
+-    if (I) I(); else baseIcon(tab, x, y, on);
+-  };
++  // their pictures are in icons.js, under these names
+ 
+   // ---------- ground ----------
+   // lawn is the lot's own grass; the others are painted over it (spec 005, part A, Ground)
