@@ -457,18 +457,8 @@
   SS.pickTool = function (G, t) {
     G.build.tool = t; G.build.wall = null; G.build.drag = null;
   };
-  function toolIcon(i, x, y, on) {
-    var R = SS.R, k = on ? '#fff' : P.ink, k2 = on ? '#ffd9e2' : P.soft;   // mockups/build-v1
-    [function () { R(x, y + 2, 12, 8, k); R(x + 1, y + 3, 10, 6, k2); },
-      function () { R(x, y + 4, 12, 3, k); R(x + 1, y + 5, 10, 1, k2); },
-      function () { R(x + 3, y, 7, 11, k); R(x + 4, y + 1, 5, 10, k2); R(x + 7, y + 6, 1, 1, k); },
-      function () { R(x + 1, y + 1, 10, 9, k); R(x + 2, y + 2, 8, 7, '#a9c9e8'); R(x + 6, y + 2, 1, 7, k); R(x + 2, y + 5, 8, 1, k); },
-      function () { for (var a = 0; a < 3; a++) for (var b = 0; b < 3; b++) R(x + a * 4, y + 1 + b * 3, 3, 2, (a + b) % 2 ? k : k2); },
-      function () { R(x + 1, y + 1, 10, 9, k2); for (var s = 1; s < 10; s += 3) R(x + s, y + 1, 1, 9, k); },
-      function () { for (var s = 0; s < 4; s++) R(x + s * 3, y + 8 - s * 2, 12 - s * 3, 2, k); },
-      function () { R(x + 2, y + 3, 8, 6, k); R(x + 4, y + 1, 4, 2, k); R(x + 3, y + 4, 6, 4, k2); }
-    ][i]();
-  }
+  // its picture, centered in the 27 x 18 tab (icons.js)
+  function toolIcon(i, x, y, on) { SS.pic(TOOLS[i] === 'wall' ? 'wallb' : TOOLS[i], x - 8, y - 3, 27, 17, on); }
   // a little picture of each door, window, floor and paper kind on its card
   function kindIcon(c, tool, k, x, y, h) {
     var R = SS.R, w = 9;

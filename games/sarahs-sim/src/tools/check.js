@@ -7969,6 +7969,54 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report(`${w} x ${h}: everyone stays one size (spec 002 part A, Dec 24): every hairstyle and hat, all turns, both people, the Creator and the Style camera`, bad.concat(errors)); await ctx.close();
   }
 
+  // ---------- icons that read on a phone (Designer mailbox Dec 24, readable-icons; icons.js) ----------
+  // Every picture in SS.PICS draws, in known colors; every Style, Build, Yard, Furniture and Memory book tab, every Start menu row
+  // and every action finds its own picture (never the star that stands in for a missing one); picked and not picked, each stays
+  // inside its button, at 320, 375 and 430 wide
+  {
+    const src = path.join(__dirname, '..'), acts = new Set();   // the icon named by every action in the game's files
+    fs.readdirSync(src).filter(f => /\.js$/.test(f) && f !== 'guide.js').forEach(f => { for (const q of fs.readFileSync(path.join(src, f), 'utf8').matchAll(/name: '[^']*'(?:, sub: '[^']*')?, icon: '([^']+)'/g)) acts.add(q[1]); });
+    for (const [w, h] of [[320, 480], [375, 667], [430, 932]]) {
+      const { ctx, page, errors } = await fresh({ w, h, init: () => localStorage.setItem('ss.gift', '1') });
+      const bad = await page.evaluate(async acts => {
+        const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), P0 = SS.pic; let log = [];
+        G.confirm = null; G.openMode('sandbox'); G.knock = null; G.menu = null; G.toastT = null; G.toastQ.length = 0; await frame();
+        // each picture alone: rows of one length, something drawn, nothing in an unknown color
+        const cv = document.createElement('canvas'); cv.width = cv.height = 40; const cc = cv.getContext('2d'), R0 = SS.R;
+        for (const n of Object.keys(SS.PICS)) for (const on of [false, true]) {
+          const g = SS.PICS[n]; if (g.some(r => r.length !== g[0].length)) out.push(n + ': its rows are not one length');
+          let px = 0, odd = 0; SS.R = (x, y, a, b, col) => { px += a * b; if (!/^#[0-9a-f]{6}$/i.test(col || '')) odd++; }; try { P0(n, 5, 5, 27, 20, on); } finally { SS.R = R0; }
+          if (px < 20 || odd) out.push(n + ': ' + px + ' pixels drawn, ' + odd + ' in no known color');
+        }
+        SS.pic = function (n, x, y, bw, bh, on) { log.push([n, x, y, bw, bh]); if (!SS.PICS[n]) { out.push('no picture called ' + n); return; } return P0.apply(this, arguments); };
+        // the pictures drawn this frame that sit in a button, each inside it
+        const look = async (what, want) => {
+          G.toastT = null; await frame(); log = []; await frame(); const seen = new Set(log.map(q => q[0]));
+          want.forEach(n => { if (!seen.has(n)) out.push(what + ': ' + n + ' is not drawn'); });
+          log.filter(q => want.includes(q[0]) && SS.PICS[q[0]]).forEach(([n, x, y, bw, bh]) => {
+            const g = SS.PICS[n], a = Math.round(x) + Math.floor((bw - g[0].length) / 2), b = Math.round(y) + Math.floor((bh - g.length) / 2), mx = a + g[0].length / 2, my = b + g.length / 2;
+            const q = G.hits.filter(k => !k.block && k.w < 236 && k.h < 40 && mx >= k.x && mx < k.x + k.w && my >= k.y && my < k.y + k.h).pop();   // the top one, as a tap finds it
+            if (!q) out.push(what + ': ' + n + ' is not on a button'); else if (a < q.x || b < q.y || a + g[0].length > q.x + q.w || b + g.length > q.y + q.h) out.push(what + ': ' + n + ' spills out of its button (' + [a, b, g[0].length, g.length] + ' in ' + [q.x, q.y, q.w, q.h] + ')');
+          });
+        };
+        try {
+          const named = (list, map) => list.map(t => map[t] || t);
+          for (const t of SS.TABS.concat('stored')) { G.tray.tab = t; await look('Furniture, ' + t + ' picked', named(SS.TABS, { ours: 'heartsm' })); }
+          SS.openStyle(G, 'sarah'); for (const t of SS.STYLE_TABS) { G.menu.tab = t; G.menu.page = 0; await look('Style, ' + t + ' picked', named(SS.STYLE_TABS, { ours: 'heart', holiday: 'giftbig' })); } SS.closeStyle(G); G.confirm = null; G.menu = null;
+          SS.enterBuild(G); for (const t of ['room', 'wall', 'door', 'window', 'floor', 'paper', 'stairs', 'erase']) { SS.pickTool(G, t); await look('Build, ' + t + ' picked', ['room', 'wallb', 'door', 'window', 'floor', 'paper', 'stairs', 'erase']); } SS.leaveBuild(G);
+          SS.enterYard(G); for (const t of SS.YARD_TABS) { G.tray.tab = t; await look('Yard, ' + t + ' picked', SS.YARD_TABS); } SS.leaveYard(G); G.tray.tab = 'seating';
+          SS.openBook(G, 'cats', 0); for (const t of SS.BOOK_TABS) { G.menu.tab = t; G.menu.page = 0; await frame(); log = []; await frame(); if (new Set(log.map(q => q[0])).size < SS.BOOK_TABS.length) out.push('Memory book, ' + t + ' picked: ' + new Set(log.map(q => q[0])).size + ' pictures for ' + SS.BOOK_TABS.length + ' tabs'); await look('Memory book, ' + t + ' picked', [...new Set(log.map(q => q[0]))]); } G.menu = null;
+          const rows = SS.menuRows(G), row = {}; rows.forEach(r => { log = []; if (!SS.ICONS[r[1]]) { out.push('Menu: no icon for ' + r[0]); return; } SS.ICONS[r[1]](0, -99, '#fff', '#fff'); row[r[1]] = log[0] && log[0][0]; if (!row[r[1]] && !/party|menu|undo|redo/.test(r[1])) out.push('Menu: ' + r[0] + ' has no picture'); });
+          for (let i = 0; i < rows.length; i++) { G.menu = { kind: 'start', cur: i }; await look('Menu, ' + rows[i][0] + ' picked', Object.values(row).filter(Boolean)); } G.menu = null;
+          if (acts.length < 10) out.push('only ' + acts.length + ' action icons found');
+          acts.forEach(n => [false, true].forEach(on => { log = []; SS.actIcon(G.c, n, 0, -99, on); if (n === 'leaf') return; if (!log.length || (log[0][0] === 'star' && n !== 'star')) out.push('action ' + n + ' has no picture'); else { const g = SS.PICS[log[0][0]]; if (g.length > 14 || g[0].length > 14) out.push('action ' + n + ' is bigger than its place'); } }));
+        } finally { SS.pic = P0; }
+        return out.length > 25 ? out.slice(0, 25).concat(out.length + ' in all') : out;
+      }, [...acts]);
+      report(`${w} x ${h}: icons that read on a phone (Dec 24): every tab, menu row and action draws its own picture inside its button, picked and not picked`, bad.concat(errors)); await ctx.close();
+    }
+  }
+
   // ---------- creator fixes 4. a bigger person in the Creator's mirror (Designer mailbox Dec 22, creator-fixes Job 4) ----------
   {
     const bad = [], { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });

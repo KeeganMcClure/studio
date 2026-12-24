@@ -1469,18 +1469,8 @@
       R(x + 5, y + 5, 16, 9, INK); R(x + 6, y + 6, 14, 7, K[1]); R(x + 8, y + 4, 10, 2, INK); R(x + 9, y + 4, 8, 3, K[1]); R(x + 6, y + 13, 18, 3, INK); R(x + 7, y + 13, 16, 2, K[3]); R(x + 9, y + 7, 4, 2, K[0]);
     }
   }
-  function tabIcon(i, x, y, on) {
-    var R = SS.R, k = on ? '#fff' : P.ink, k2 = on ? '#ffd9e2' : P.soft;   // mockups/style-v1
-    [function () { R(x + 1, y + 1, 10, 4, k); R(x + 2, y + 5, 2, 5, k); R(x + 9, y + 5, 2, 5, k); R(x + 4, y + 4, 5, 3, k2); },
-      function () { R(x + 3, y + 1, 7, 9, k); R(x, y + 2, 3, 4, k); R(x + 10, y + 2, 3, 4, k); R(x + 5, y + 1, 3, 1, k2); },
-      function () { R(x + 2, y + 1, 9, 3, k); R(x + 2, y + 4, 4, 6, k); R(x + 7, y + 4, 4, 6, k); },
-      function () { R(x + 4, y + 1, 5, 4, k); R(x + 3, y + 5, 7, 2, k); R(x + 2, y + 7, 9, 3, k); },
-      function () { R(x + 2, y + 2, 4, 5, k); R(x + 2, y + 7, 9, 3, k); R(x + 7, y + 6, 2, 1, k2); },
-      function () { R(x + 1, y + 5, 11, 2, k); R(x + 3, y + 2, 7, 3, k); R(x + 5, y + 7, 3, 3, k2); },
-      function () { SS.heart(x + 3, y + 2, on ? '#fff' : P.rose); },
-      function () { R(x + 6, y + 1, 1, 2, k); R(x + 4, y + 3, 5, 2, k); R(x + 1, y + 4, 11, 2, k); R(x + 3, y + 6, 7, 2, k); R(x + 2, y + 8, 3, 2, k); R(x + 8, y + 8, 3, 2, k); }
-    ][i]();
-  }
+  // its picture, centered in the 27 x 16 tab (icons.js)
+  function tabIcon(i, x, y, on) { SS.pic({ ours: 'heart', holiday: 'giftbig' }[TABS[i]] || TABS[i], x - 7, y - 3, 27, 15, on); }
   SS.STYLE_TRAY = 112;
   // the first and last rows a figure paints (kept per canvas)
   var ROWS = typeof WeakMap === 'function' ? new WeakMap() : null;
