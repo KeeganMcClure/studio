@@ -2919,7 +2919,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
   // ---------- minigames Job 6: no picture through a wall ----------
   // every floor piece of the starting home that stands against a wall, on every floor at all four turns: the scene drawn with
   // and without it, and none of what it adds lies outside a wall it stands against at floor level (the bath tub's feet hung
-  // over the bricks); the tub's picture also lines up with its tiles at every turn
+  // over the bricks)
   {
     const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-06-20&clock=11:00', w: 430, h: 739 });
     const r = await page.evaluate(async () => {
@@ -2955,15 +2955,9 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         G.turnHome(); await wait(450);
       }
       if (n < 8) out.push('only ' + n + ' pieces against walls were found');
-      // the tub's picture runs along its tiles at every turn (its box spans the same side as the code drawing's footprint)
-      const d = SS.DEF['bath-tub'];
-      for (let rot = 0; rot < 4; rot++) {
-        const sw = rot % 2 ? d.d : d.w, sd = rot % 2 ? d.w : d.d, C = [[0, 0], [sw, 0], [sw, sd], [0, sd]].map(q => SS.I.p(q[0], q[1], 0)), mid = (Math.min(...C.map(c => c[0])) + Math.max(...C.map(c => c[0]))) / 2;
-        if (SS.artPieceReady(d)) { const bx = SS.artPieceBox(d, { id: 'bath-tub' }, rot, 0), pm = (bx[0] + bx[2]) / 2; if (Math.abs(pm - mid) > 4) out.push(`turn ${rot}: the tub's picture runs across its tiles (middle ${pm} vs ${mid})`); }
-      }
       return out;
     });
-    report('minigames Job 6: no piece of the starting home draws past a wall it stands against, on every floor at all four turns; the tub lines up with its tiles', r.concat(errors)); await ctx.close();
+    report('minigames Job 6: no piece of the starting home draws past a wall it stands against, on every floor at all four turns', r.concat(errors)); await ctx.close();
   }
 
   // ---------- minigames Job 7: cooking shows the food ----------
@@ -4601,6 +4595,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       const r = await page.evaluate(async (k) => {
         await (window.StudioArt && StudioArt.ready);
         const G = SSG, out = [], B = SS.book(); G.confirm = null; G.openMode('life'); SS.setClock(20, 0); SS.stopActions(G); G.idle = null; G.hunt = null; if (G.kday) G.kday.busy = false;
+        G.setFloor(G.people.sarah.f); G.sarahF = G.people.sarah.f;   // reopening the home shows floor 1, and the view only follows her when she changes floors
         delete B.moments['wind-down'];
         // the bubble's button asks which, by tap
         G.openBubble({ agent: G.people.keegan }, [120, 160]); const i = G.bubble.actions.findIndex(a => a.fx === 'winddown'); if (i < 0) return ['no Wind down in Keegan\'s bubble'];
@@ -7476,6 +7471,36 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     await ctx.close();
   }
 
+  // ---------- the tub on its own two tiles (Designer mailbox, Dec 24): in all 4 turns, by its own turn and by the view's, at 1x,
+  // 2x and 3x, its picture runs along them. Every column's lowest pixel is on the tub's own tiles, never in front of them, no
+  // column is beside them, and its long front side slopes the way theirs does ----------
+  if (!ART_CODE) {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?clock=11:00' });
+    const bad = await page.evaluate(async () => {
+      const G = SSG, out = []; G.confirm = null; G.menu = null; G.openMode('sandbox'); await StudioArt.loadAll();
+      const W0 = G.W, k0 = SS.view.k, tubs = Object.keys(SS.DEF).filter(id => SS.DEF[id].use === 'tub' && SS.artPieceReady(SS.DEF[id])); if (!tubs.length) out.push('no tub picture');
+      try {
+        for (const id of tubs) for (let k = 0; k < 4; k++) for (let r = 0; r < 4; r++) for (let sw = 0; sw < SS.DEF[id].swatches.length; sw++) for (const z of [1, 2, 3]) {
+          if (sw && (k || z > 1)) continue;   // the other colors: every turn once
+          const d = SS.DEF[id], p = { uid: 9300, id, x: 6, y: 6, r, f: 0, sw }, W = SS.World(SS.HOMES.philly, [p]), tag = id + ' turn ' + r + ', view ' + k + ', color ' + sw + ', ' + z + 'x'; G.W = W; SS.view.k = k; SS.ZOOM = z; SS.forgetSprite(p.uid);
+          const v = SS.vplace(p.x, p.y, r, d.w, d.d), sp = SS.pieceSprite(p, W, 0, { rot: v.rot }), o = SS.I.p(v.x, v.y, 0), ox = Math.round(o[0] - sp.ox), oy = Math.round(o[1] - sp.oy);
+          const hi = z > 1 && SS.smoothHi(), im = (hi && hi(sp.cv, sp.key)) || sp.cv, q = im.width / sp.cv.width, px = im.getContext('2d').getImageData(0, 0, im.width, im.height).data;
+          const ft = W.foot(p), vf = SS.vrect(ft[0], ft[1], ft[2], ft[3]), L = SS.I.p(vf[0], vf[3], 0), B = SS.I.p(vf[2], vf[3], 0), R = SS.I.p(vf[2], vf[1], 0);
+          let over = 0, beside = 0, n = 0; const low = [];
+          for (let X = 0; X < im.width; X++) { let Y = im.height - 1; while (Y >= 0 && px[(Y * im.width + X) * 4 + 3] < 128) Y--; if (Y < 0) continue; n++;
+            const x = ox + (X + .5) / q, y = oy + (Y + 1) / q; if (x < L[0] || x > R[0]) { beside++; continue; }
+            const e = x < B[0] ? L[1] + (B[1] - L[1]) * (x - L[0]) / (B[0] - L[0]) : B[1] + (R[1] - B[1]) * (x - B[0]) / (R[0] - B[0]); over = Math.max(over, y - e); low.push([x, y]); }
+          if (n < 25 * q) out.push(tag + ': hardly drawn'); if (beside) out.push(tag + ': ' + beside + ' columns beside its tiles'); if (over > 1) out.push(tag + ': hangs ' + over.toFixed(1) + ' px over the tile in front');
+          // the two ends: the end by the tiles' far corner stands higher on screen than the end by their near corner
+          const m = a => a.reduce((s, c) => s + c[1], 0) / a.length, w = low.length >> 2, l = m(low.slice(0, w)), t = m(low.slice(-w)); if (low.length && (l - t) * (L[1] - R[1]) <= 0) out.push(tag + ': runs across its tiles');
+        }
+      } finally { G.W = W0; SS.view.k = k0; SS.ZOOM = 1; SS.forgetSprite(9300); }
+      return [...new Set(out)].slice(0, 30);
+    });
+    report('the tub on its own two tiles (Dec 24): 4 turns, 4 views, every color, 1x, 2x and 3x, nothing over the tile in front or beside it', bad.concat(errors));
+    await ctx.close();
+  }
+
   // ---------- in the bath (Designer mailbox, Dec 22, broken art 4): in the water at the middle of the tub, no bubbles outside it ----------
   if (!ART_CODE) {
     const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?clock=11:00' });
@@ -7489,10 +7514,15 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
           a.path = []; a.on = null; a.x = a.y = side; a.f = f; a.bubble = null; a.bar = null; G.agents = [a]; SS.seatPerson(G, a, p, 'bath'); a.poseWas = 'bath'; a.settleAt = 0; at = null; SS.ZOOM = z;
           try {
             a.draw(blank, SS.vp(a.x, a.y, f * SS.FH + a.z)); if (!at) { out.push(tag + ': no bath picture'); continue; }
-            const ft = W.foot(p), m = SS.vp((ft[0] + ft[2]) / 2, (ft[1] + ft[3]) / 2, f * SS.FH + 17); if (Math.abs(at.x - m[0]) > .5 || Math.abs(at.y - m[1] - 9) > .5) out.push(tag + ': not in the water at the middle of the tub (' + [at.x - m[0], at.y - m[1]] + ')');
+            const ft = W.foot(p), m = SS.vp((ft[0] + ft[2]) / 2, (ft[1] + ft[3]) / 2, f * SS.FH + 17); if (Math.abs(at.x - m[0]) > .5 || Math.abs(at.y - m[1] - 5) > .5) out.push(tag + ': not in the water at the middle of the tub (' + [at.x - m[0], at.y - m[1]] + ')');
             // on a clear canvas: her head shows, and every bubble of the picture is on the tub
             const S = 6, ox = Math.round(at.x) - 40, oy = Math.round(at.y) - 50; cv.width = 80 * S; cv.height = 80 * S; const c = cv.getContext('2d', { willReadFrequently: true }); c.setTransform(S, 0, 0, S, -ox * S, -oy * S); bath(c, who, at.x, at.y, at.o);
             const px = c.getImageData(0, 0, cv.width, cv.height).data; let body = 0, off = 0; for (let Y = S / 2; Y < cv.height; Y += S) for (let X = S / 2; X < cv.width; X += S) { const i = (Y * cv.width + X) * 4; if (px[i + 3] < 128) continue; body++; if (px[i + 2] >= px[i] && px[i + 2] > 140 && ![[-.6, 0], [.6, 0], [0, .6], [0, -.6], [0, 0]].some(q => at.o.over(X / S + ox + q[0], Y / S + oy + q[1]))) off++; }
+            // the front rim stays over her: none of her on it, or on the tub's side below it (going up each column of the tub
+            // without its props: its side, then the gold rim, then the basin)
+            const bare = SS.pieceSprite(Object.assign({}, p, { uid: 9200, props: false }), W, 0, { rot: r }), bd = bare.cv.getContext('2d').getImageData(0, 0, bare.cv.width, bare.cv.height).data, bo = SS.vp(6, 6, f * SS.FH), bx = Math.round(bo[0] - bare.ox), by = Math.round(bo[1] - bare.oy); let rim = 0, rimPx = 0;
+            for (let X = 0; X < bare.cv.width; X++) { let side = 0, on = false; for (let Y = bare.cv.height - 1; Y >= 0; Y--) { const i = (Y * bare.cv.width + X) * 4; if (bd[i + 3] < 128) continue; const gold = bd[i] > bd[i + 2] + 60 && bd[i] > 150; if (gold && side > 4) on = true; if (on && !gold) break; if (!gold) side++; if (on) rimPx++; const j = (Math.floor((by + Y + .5 - oy) * S) * cv.width + Math.floor((bx + X + .5 - ox) * S)) * 4; if (px[j + 3] > 127) rim++; } }
+            SS.forgetSprite(9200); if (rimPx < 30) out.push(tag + ': the front rim was not found (' + rimPx + ')'); if (rim) out.push(tag + ': ' + rim + ' px of the bather over the front rim');
             if (body < 90) out.push(tag + ': hardly drawn (' + body + ')'); if (off) out.push(tag + ': ' + off + ' px of bubbles outside the tub');
           } finally { SS.ZOOM = 1; }
         }

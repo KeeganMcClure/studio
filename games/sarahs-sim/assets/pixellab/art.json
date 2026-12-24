@@ -4435,12 +4435,12 @@
     ],
     "anchor": {
       "front": [
-        10,
-        12
+        20,
+        17
       ],
       "back": [
-        10,
-        14
+        20,
+        18
       ]
     },
     "parts": {
@@ -4449,7 +4449,8 @@
       "#000000": "fixed"
     },
     "approved": "2026-12-06",
-    "note": "Anchor puts the picture's bottom center on the code drawing's bottom center (empty piece, same turn); fine-tune if it sits off its tiles. No shift (Developer, Dec 11): the Dec 6 shift 1 was for the first pictures; the redrawn ones (PR #484) already run along the tub's tiles, and the shift turned them across, so the tub hung past the wall (minigames prompt Dec 11, Job 6).",
+    "shift": 1,
+    "note": "Both pictures run up to the right, so they fit the tub's tiles at turns 1 and 3 as drawn and at turns 0 and 2 mirrored: shift 1 (Designer mailbox, Dec 24). The anchors stand all four feet on the tub's own two tiles.",
     "props": [
       {
         "id": "prop-bubble-bath",
