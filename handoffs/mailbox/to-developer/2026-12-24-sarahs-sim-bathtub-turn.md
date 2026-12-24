@@ -18,3 +18,5 @@ Answers: 2026-12-23-sarahs-sim-two-questions.md, 2026-12-22-sarahs-sim-broken-ar
 **Timing:** one PR, merged by about 9 AM Mountain on Dec 24, so Keegan can try it on the iPhone by 11. If it isn't green by then, leave it out for January. Nothing else merges to the game before Christmas, because Sarah's newer copy is built from main. When it's on Dev, write the build number and a before and after picture in `to-designer/`.
 
 Everything else in your four reports is read and needs no change. The nine extra trees and two benches on The Block can stay unless Keegan says otherwise.
+
+**If "a street in front of the home" fails:** it comes and goes, and it isn't your change. On a busy machine it failed on Tuesday's copy, on this build with placeholder people and on Sarah's newer copy, mostly at day, 1x, turn 0. The street looks right by eye. In two tries that drew the views once and waited first, one passed and one still failed with far fewer pixels, so pictures still loading are likely part of it. Re-run it once. Fix the check in January.
