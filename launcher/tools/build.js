@@ -55,6 +55,9 @@ function buildGame(g, outDir, channel) {
     // only the game page ships: dist/ also holds test screenshots and bot logs, which would
     // otherwise be downloaded onto the phone with every build
     fs.copyFileSync(path.join(src, 'dist', 'index.html'), path.join(outDir, 'index.html'));
+    // a game with its own Home Screen icon ships it beside the page
+    const icon = path.join(src, 'dist', 'apple-touch-icon.png');
+    if (fs.existsSync(icon)) fs.copyFileSync(icon, path.join(outDir, 'apple-touch-icon.png'));
     // a game with sound files (Sarah's Sim, spec 013) ships its dist/sound/ beside the page
     const snd = path.join(src, 'dist', 'sound');
     if (fs.existsSync(snd)) fs.cpSync(snd, path.join(outDir, 'sound'), { recursive: true });

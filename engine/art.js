@@ -24,6 +24,7 @@
 // Part maps: one flat color per pixel from the key below. The art list's entry says which game part each color is.
 (function () {
   var KEY = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff'];   // parts 1 to 6
+  var LINE = ['#800000', '#008000', '#000080', '#808000', '#800080', '#008080'];   // half-bright: that part's outline, shaded with the part but left out of its average (spec 012)
   var FIXED = '#000000';
   var A = {
     KEY: KEY, FIXED: FIXED, list: {}, img: {}, failed: [], version: 0,
@@ -187,10 +188,10 @@
     for (var i = 0; i < w * h; i++) {
       var a = px[i * 4 + 3]; if (!a) continue;
       L[i] = lum(px[i * 4], px[i * 4 + 1], px[i * 4 + 2]);
-      var p = 255;
-      if (mp && mp[i * 4 + 3] > 127) { var mh = hex2(mp[i * 4], mp[i * 4 + 1], mp[i * 4 + 2]), q = KEY.indexOf(mh); if (q >= 0) p = q + 1; }
+      var p = 255, line = false;
+      if (mp && mp[i * 4 + 3] > 127) { var mh = hex2(mp[i * 4], mp[i * 4 + 1], mp[i * 4 + 2]), q = KEY.indexOf(mh); if (q >= 0) p = q + 1; else if ((q = LINE.indexOf(mh)) >= 0) { p = q + 1; line = true; } }
       part[i] = p;
-      if (p !== 255) { sum[p] += L[i]; n[p]++; if (L[i] >= A.OUTLINE.dark) { litSum[p] += L[i]; litN[p]++; } }
+      if (p !== 255 && !line) { sum[p] += L[i]; n[p]++; if (L[i] >= A.OUTLINE.dark) { litSum[p] += L[i]; litN[p]++; } }
     }
     var avg = sum.map(function (s, j) { return n[j] ? s / n[j] : 128; }), lit = litSum.map(function (s, j) { return litN[j] ? s / litN[j] : avg[j]; });   // lit: the average without the near-black pixels (opts.tone)
     // the game's part name for each key color

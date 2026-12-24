@@ -6961,7 +6961,8 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
     const bad = await page.evaluate(async () => {
       const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; SS.setClock(11, 0); SS.stopSarahIdle(G); SS.stopActions(G);
+      // 11 AM before Life opens, or the Christmas Eve message (Dec 24 from 5 PM by the machine's own clock) pops up over the sparkle
+      SS.setClock(11, 0); G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; SS.setClock(11, 0); SS.stopSarahIdle(G); SS.stopActions(G);
       const yardId = SS.CHORES.find(c => c.yard && c.id !== 'water' && SS.choreInSeason(c)).id, ago = SS.now().getTime() - 30 * 864e5;
       const allReady = () => { G.save.choreDone = {}; SS.CHORES.forEach(c => { G.save.choreDone[c.id] = ago; }); };
       // everyone out of the room while it looks, so nobody stands on a square (a tap on a cat picks the cat); back at the end
@@ -7919,6 +7920,113 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     await ctx.close();
   }
 
+  // ---------- one size per phone (spec 002 part A, One size per phone; Keegan, Dec 24) ----------
+  // The screen alone decides the size: every hairstyle and hat on both of them, all four turns, is drawn at the one size for that
+  // phone, on the screen from its first painted row. Tall hair goes behind the name chip and buttons, which still win the tap. The
+  // Creator holds one size too, and the Style camera shows the whole head. 390 x 844 is Keegan's iPhone from the Home Screen
+  for (const [w, h, st, sb, want, scale] of [[390, 844, 47, 34, 2, 3], [430, 932, 59, 34, 2, 3], [375, 667, 0, 0, 1, 2], [320, 480, 0, 0, 0, 2]]) {   // scale: the phone's own pixels, which set how tall the game is (469 on Keegan's, 503 on hers)
+    const { ctx, page, errors } = await fresh({ w, h, scale, init: () => localStorage.setItem('ss.gift', '1') });
+    await page.evaluate(([a, b]) => { document.documentElement.style.setProperty('--safe-top', a + 'px'); document.documentElement.style.setProperty('--safe-bottom', b + 'px'); window.dispatchEvent(new Event('resize')); }, [st, sb]); await page.waitForTimeout(150);
+    const bad = await page.evaluate(async want => {
+      const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const settle = async () => { for (let i = 0; i < 60; i++) { SS.artFigWaiting = false; await frame(); if (!SS.artFigWaiting) return; } };
+      const rows = img => { const d = img.getContext('2d').getImageData(0, 0, img.width, img.height).data; for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) if (d[(y * img.width + x) * 4 + 3] > 128) return y; return 0; };
+      const at = (x, y) => { for (let i = G.hits.length - 1; i >= 0; i--) { const q = G.hits[i]; if (x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h) return q.fn.toString(); } return ''; };
+      G.confirm = null; G.openMode('sandbox'); G.knock = null; G.menu = null; G.toastT = null; G.toastQ.length = 0;
+      const hats = SS.CLOTHES.filter(d => d.slot === 'hat').map(d => d.id); let behind = 0;
+      for (const who of ['sarah', 'keegan']) {
+        SS.openStyle(G, who); G.menu.happy = 0; const o = SS.outfitOf(G, who), hair0 = o.hair, hat0 = o.hat;
+        const looks = SS.styleCards(G, who, 'hair').map(c => c.hair || c.id).filter(k => SS.HAIRSTYLES[k]).map(k => [k, null]).concat(hats.map(k => [hair0, k]));
+        if (looks.length < hats.length + 2) out.push(who + ': only ' + (looks.length - hats.length) + ' hairstyles found');
+        for (const [hair, hat] of looks) {
+          o.hair = hair; if (hat) o.hat = { id: hat, sw: 0 }; else delete o.hat;
+          for (let f = 0; f < 4; f++) {
+            G.menu.face = f; await settle(); const F = G.menu.fig, img = SS.figure(G, who, f, G.t), top = F.y + rows(img) * F.s, name = who + ' ' + (hat || hair) + ' turn ' + f;
+            if (want ? F.s !== want : F.s > 1) out.push(name + ': drawn at ' + F.s + 'x, not ' + (want || 'at most 1') + 'x');
+            if (top < 0) out.push(name + ': cut off at the top of the screen (' + top + ')');
+            if (want === 2 && top < 41) {   // hair behind the chip and the buttons: each still wins its own tap
+              behind++; if (!/m\.list = /.test(at(120, 33))) out.push(name + ': a tap on the name does not open the names'); if (!/styleSnap/.test(at(220, 33))) out.push(name + ': a tap on the camera misses');
+            }
+          }
+        }
+        // the camera: the whole head of the tallest look is in the picture
+        if (want === 2) for (const [hair, hat] of [['pinned', null], [hair0, 'santa-hat']]) {
+          o.hair = SS.HAIRSTYLES[hair] ? hair : hair0; if (hat) o.hat = { id: hat, sw: 0 }; else delete o.hat; G.menu.face = 0; await settle();
+          const img = SS.figure(G, who, 0, G.t), shot = SS.styleSnap(G); G.menu.shot = null; if (!shot) { out.push(who + ': no picture from the camera'); continue; }
+          const head = G.H - SS.STYLE_TRAY - 34 + 26 - (img.height - rows(img)) * want, first = G.H - SS.STYLE_TRAY - shot.img.height / 3; if (first > head) out.push(who + ' ' + (hat || hair) + ': the camera cuts ' + (first - head) + ' px off the top');
+        }
+        o.hair = hair0; if (hat0) o.hat = hat0; else delete o.hat; SS.closeStyle(G); G.confirm = null;
+      }
+      if (want === 2 && innerWidth === 390 && G.H !== 469) out.push('the game is ' + G.H + ' tall on Keegan\'s iPhone, not 469'); if (want === 2 && innerWidth === 390 && !/art=code/.test(location.search) && !behind) out.push('no look reaches behind the name chip, so the tap was never tried');
+      // the Creator: one size for every hairstyle, turn and age, never off the top of the screen
+      SS.openCreator(G); const m = G.menu, sizes = new Set(); m.tab = 'body';
+      for (const age of ['adult', 'kid']) for (const hair of (SS.MADE_HAIR || Object.keys(SS.HAIRSTYLES))) for (const f of [0, 1, 2]) {
+        m.p.look.age = age; m.p.outfit.hair = hair; m.face = f; await settle(); const img = SS.figure(G, 'draft', f, G.t), k = m.fig.w / img.width; sizes.add(k); if (m.fig.y + rows(img) * k < 0) out.push('the Creator cuts off ' + age + ' ' + hair + ' turn ' + f);
+      }
+      if (sizes.size !== 1) out.push('the Creator changes size with the hair: ' + [...sizes]); G.menu = null;
+      return out.length > 25 ? out.slice(0, 25).concat(out.length + ' in all') : out;
+    }, want);
+    report(`${w} x ${h}: everyone stays one size (spec 002 part A, Dec 24): every hairstyle and hat, all turns, both people, the Creator and the Style camera`, bad.concat(errors)); await ctx.close();
+  }
+
+  // ---------- icons that read on a phone (Designer mailbox Dec 24, readable-icons; icons.js) ----------
+  // Every picture in SS.PICS draws, in known colors; every Style, Build, Yard, Furniture and Memory book tab, every Start menu row
+  // and every action finds its own picture (never the star that stands in for a missing one); picked and not picked, each stays
+  // inside its button, at 320, 375 and 430 wide
+  {
+    const src = path.join(__dirname, '..'), acts = new Set();   // the icon named by every action in the game's files
+    fs.readdirSync(src).filter(f => /\.js$/.test(f) && f !== 'guide.js').forEach(f => { for (const q of fs.readFileSync(path.join(src, f), 'utf8').matchAll(/name: '[^']*'(?:, sub: '[^']*')?, icon: '([^']+)'/g)) acts.add(q[1]); });
+    for (const [w, h] of [[320, 480], [375, 667], [430, 932]]) {
+      const { ctx, page, errors } = await fresh({ w, h, init: () => localStorage.setItem('ss.gift', '1') });
+      const bad = await page.evaluate(async acts => {
+        const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), P0 = SS.pic; let log = [];
+        G.confirm = null; G.openMode('sandbox'); G.knock = null; G.menu = null; G.toastT = null; G.toastQ.length = 0; await frame();
+        // each picture alone: rows of one length, something drawn, nothing in an unknown color
+        const cv = document.createElement('canvas'); cv.width = cv.height = 40; const cc = cv.getContext('2d'), R0 = SS.R;
+        for (const n of Object.keys(SS.PICS)) for (const on of [false, true]) {
+          const g = SS.PICS[n]; if (g.some(r => r.length !== g[0].length)) out.push(n + ': its rows are not one length');
+          let px = 0, odd = 0; SS.R = (x, y, a, b, col) => { px += a * b; if (!/^#[0-9a-f]{6}$/i.test(col || '')) odd++; }; try { P0(n, 5, 5, 27, 20, on); } finally { SS.R = R0; }
+          if (px < 20 || odd) out.push(n + ': ' + px + ' pixels drawn, ' + odd + ' in no known color');
+        }
+        SS.pic = function (n, x, y, bw, bh, on) { log.push([n, x, y, bw, bh]); if (!SS.PICS[n]) { out.push('no picture called ' + n); return; } return P0.apply(this, arguments); };
+        // the pictures drawn this frame that sit in a button, each inside it
+        const look = async (what, want) => {
+          G.toastT = null; await frame(); log = []; await frame(); const seen = new Set(log.map(q => q[0]));
+          want.forEach(n => { if (!seen.has(n)) out.push(what + ': ' + n + ' is not drawn'); });
+          log.filter(q => want.includes(q[0]) && SS.PICS[q[0]]).forEach(([n, x, y, bw, bh]) => {
+            const g = SS.PICS[n], a = Math.round(x) + Math.floor((bw - g[0].length) / 2), b = Math.round(y) + Math.floor((bh - g.length) / 2), mx = a + g[0].length / 2, my = b + g.length / 2;
+            const q = G.hits.filter(k => !k.block && k.w < 236 && k.h < 40 && mx >= k.x && mx < k.x + k.w && my >= k.y && my < k.y + k.h).pop();   // the top one, as a tap finds it
+            if (!q) out.push(what + ': ' + n + ' is not on a button'); else if (a < q.x || b < q.y || a + g[0].length > q.x + q.w || b + g.length > q.y + q.h) out.push(what + ': ' + n + ' spills out of its button (' + [a, b, g[0].length, g.length] + ' in ' + [q.x, q.y, q.w, q.h] + ')');
+          });
+        };
+        try {
+          const named = (list, map) => list.map(t => map[t] || t);
+          for (const t of SS.TABS.concat('stored')) { G.tray.tab = t; await look('Furniture, ' + t + ' picked', named(SS.TABS, { ours: 'heartsm' })); }
+          SS.openStyle(G, 'sarah'); for (const t of SS.STYLE_TABS) { G.menu.tab = t; G.menu.page = 0; await look('Style, ' + t + ' picked', named(SS.STYLE_TABS, { ours: 'heart', holiday: 'giftbig' })); } SS.closeStyle(G); G.confirm = null; G.menu = null;
+          SS.enterBuild(G); for (const t of ['room', 'wall', 'door', 'window', 'floor', 'paper', 'stairs', 'erase']) { SS.pickTool(G, t); await look('Build, ' + t + ' picked', ['room', 'wallb', 'door', 'window', 'floor', 'paper', 'stairs', 'erase']); } SS.leaveBuild(G);
+          SS.enterYard(G); for (const t of SS.YARD_TABS) { G.tray.tab = t; await look('Yard, ' + t + ' picked', SS.YARD_TABS); } SS.leaveYard(G); G.tray.tab = 'seating';
+          SS.openBook(G, 'cats', 0); for (const t of SS.BOOK_TABS) { G.menu.tab = t; G.menu.page = 0; await frame(); log = []; await frame(); if (new Set(log.map(q => q[0])).size < SS.BOOK_TABS.length) out.push('Memory book, ' + t + ' picked: ' + new Set(log.map(q => q[0])).size + ' pictures for ' + SS.BOOK_TABS.length + ' tabs'); await look('Memory book, ' + t + ' picked', [...new Set(log.map(q => q[0]))]); } G.menu = null;
+          const rows = SS.menuRows(G), row = {}; rows.forEach(r => { log = []; if (!SS.ICONS[r[1]]) { out.push('Menu: no icon for ' + r[0]); return; } SS.ICONS[r[1]](0, -99, '#fff', '#fff'); row[r[1]] = log[0] && log[0][0]; if (!row[r[1]] && !/party|menu|undo|redo/.test(r[1])) out.push('Menu: ' + r[0] + ' has no picture'); });
+          for (let i = 0; i < rows.length; i++) { G.menu = { kind: 'start', cur: i }; await look('Menu, ' + rows[i][0] + ' picked', Object.values(row).filter(Boolean)); } G.menu = null;
+          if (acts.length < 10) out.push('only ' + acts.length + ' action icons found');
+          acts.forEach(n => [false, true].forEach(on => { log = []; SS.actIcon(G.c, n, 0, -99, on); if (n === 'leaf') return; if (!log.length || (log[0][0] === 'star' && n !== 'star')) out.push('action ' + n + ' has no picture'); else { const g = SS.PICS[log[0][0]]; if (g.length > 14 || g[0].length > 14) out.push('action ' + n + ' is bigger than its place'); } }));
+        } finally { SS.pic = P0; }
+        return out.length > 25 ? out.slice(0, 25).concat(out.length + ' in all') : out;
+      }, [...acts]);
+      report(`${w} x ${h}: icons that read on a phone (Dec 24): every tab, menu row and action draws its own picture inside its button, picked and not picked`, bad.concat(errors)); await ctx.close();
+    }
+  }
+
+  // ---------- the Home Screen icon and bottom bar (Designer mailbox Dec 24, app-icon-and-bottom-bar) ----------
+  {
+    const bad = [], html = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8'), link = (html.match(/<link rel="apple-touch-icon"[^>]*>/) || [''])[0], f = path.join(DIST, 'apple-touch-icon.png');
+    if (!/sizes="180x180"/.test(link) || !/href="apple-touch-icon\.png"/.test(link)) bad.push('the page does not name its Home Screen icon: ' + link);
+    if (!fs.existsSync(f)) bad.push('apple-touch-icon.png is not beside the page');
+    else { const b = fs.readFileSync(f); if (b.toString('latin1', 1, 4) !== 'PNG' || b.readUInt32BE(16) !== 180 || b.readUInt32BE(20) !== 180) bad.push('the icon is not a 180 x 180 PNG'); }
+    if (!/<meta name="apple-mobile-web-app-status-bar-style" content="black">/.test(html)) bad.push('the status bar style is not black, so the bottom bar is too tall from the Home Screen');
+    report('the Home Screen icon ships beside the page, and the status bar style is black (Dec 24)', bad);
+  }
+
   // ---------- creator fixes 4. a bigger person in the Creator's mirror (Designer mailbox Dec 22, creator-fixes Job 4) ----------
   {
     const bad = [], { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
@@ -7934,7 +8042,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         // the person: whole pixels, twice the size at the tall screen, as Style does; clear of the name and on the rug
         const top = G.H - SS.CREATOR_TRAY; m.p.outfit.hair = 'waves';
         for (const a of ['adult', 'kid']) for (const f of [0, 1, 2, 3]) {
-          m.p.look.age = a; m.tab = 'body'; m.face = f; await wait(50); const img = SS.figure(G, 'draft', f, G.t), k = m.fig.w / img.width, want = SS.styleBig(img, top - 34) ? 2 : 1;
+          m.p.look.age = a; m.tab = 'body'; m.face = f; await wait(50); const img = SS.figure(G, 'draft', f, G.t), k = m.fig.w / img.width, want = SS.styleBig(top - 34) ? 2 : 1;
           if (k !== want || m.fig.h !== img.height * k) out.push(a + ' turn ' + f + ' is drawn at ' + k + ' times, not ' + want); if (size === '430x932' && k !== 2) out.push(a + ' is not twice the size on a tall screen');
           const d = img.getContext('2d').getImageData(0, 0, img.width, img.height).data; let y = 0; while (y < img.height && !d.slice(y * img.width * 4, (y + 1) * img.width * 4).some((q, i) => i % 4 === 3 && q > 128)) y++;
           if (m.fig.y + y * k < 42) out.push(a + ' turn ' + f + ' runs over the name'); if (m.fig.y + m.fig.h > top) out.push(a + ' runs into the tray');

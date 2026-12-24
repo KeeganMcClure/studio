@@ -15,20 +15,7 @@
   var TABS = SS.YARD_TABS = ['ybeds', 'ypaths', 'yfences', 'ydecor', 'ystruct', 'yseeds', 'ypots'];
   SS.TAB_NAMES.ybeds = 'BEDS AND PLANTERS'; SS.TAB_NAMES.ypaths = 'PATHS AND PATIO'; SS.TAB_NAMES.yfences = 'FENCES AND GATES';
   SS.TAB_NAMES.ydecor = 'GARDEN DECOR'; SS.TAB_NAMES.ystruct = 'STRUCTURES'; SS.TAB_NAMES.yseeds = 'SEEDS'; SS.TAB_NAMES.ypots = 'POTS';
-  var baseIcon = SS.tabIcon;
-  SS.tabIcon = function (tab, x, y, on) {
-    var k = on ? '#fff' : P.ink, k2 = on ? '#ffd9e2' : P.soft;
-    var I = {
-      ybeds: function () { SS.R(x + 1, y + 5, 11, 5, k); SS.R(x + 2, y + 6, 9, 1, k2); SS.R(x + 3, y + 1, 1, 4, k); SS.R(x + 6, y + 2, 1, 3, k); SS.R(x + 9, y + 1, 1, 4, k); },
-      ypaths: function () { SS.R(x + 1, y + 7, 4, 3, k); SS.R(x + 5, y + 4, 4, 3, k); SS.R(x + 9, y + 1, 3, 3, k); },
-      yfences: function () { for (var i = 0; i < 4; i++) SS.R(x + 1 + i * 3, y + 1, 2, 9, k); SS.R(x, y + 3, 13, 1, k2); SS.R(x, y + 7, 13, 1, k2); },
-      ydecor: function () { SS.R(x + 2, y + 1, 9, 2, k); SS.R(x + 5, y + 3, 3, 6, k); SS.R(x + 3, y + 9, 7, 1, k); },
-      yseeds: function () { SS.R(x + 3, y, 7, 10, k); SS.R(x + 4, y + 1, 5, 2, k2); SS.R(x + 6, y + 4, 1, 4, k2); SS.R(x + 5, y + 4, 3, 2, k2); },
-      ypots: function () { SS.R(x + 3, y + 6, 7, 4, k); SS.R(x + 2, y + 5, 9, 1, k); SS.R(x + 6, y + 1, 1, 4, k); SS.R(x + 4, y + 1, 2, 2, k); SS.R(x + 7, y + 2, 2, 2, k); },
-      ystruct: function () { SS.R(x + 2, y + 5, 9, 5, k); for (var i = 0; i < 4; i++) SS.R(x + 2 + i, y + 4 - i, 9 - i * 2, 1, k); SS.R(x + 5, y + 7, 3, 3, k2); }
-    }[tab];
-    if (I) I(); else baseIcon(tab, x, y, on);
-  };
+  // their pictures are in icons.js, under these names
 
   // ---------- ground ----------
   // lawn is the lot's own grass; the others are painted over it (spec 005, part A, Ground)

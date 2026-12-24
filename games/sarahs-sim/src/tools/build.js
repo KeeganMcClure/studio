@@ -22,6 +22,7 @@ const root = path.join(__dirname, '..');
 const ART = path.join(root, '..', 'assets', 'pixellab');
 const { artFiles, readList } = require('./art-files.js');
 const SOUND = path.join(root, '..', 'assets', 'sound');
+const ICON = path.join(root, '..', 'assets', 'apple-touch-icon.png');
 
 // Sound (spec 013): every file in assets/sound/music, cats and fx under a listed name is copied to dist/sound/ (the launcher
 // ships it beside the page) and named in window.SS_SOUND.files, so the game plays it in place of its code-made sound. The
@@ -92,6 +93,7 @@ function write(dir, privateFile, stamp) {
   if (stamp) html = html.replace(/^(<!DOCTYPE html>\n?)?/i, m => m + `<!-- private.js fingerprint ${stamp} -->\n`);   // after the doctype, so the page stays in standards mode
   copySound(dir, snd);
   fs.mkdirSync(path.join(root, dir), { recursive: true });
+  fs.copyFileSync(ICON, path.join(root, dir, 'apple-touch-icon.png'));   // the Home Screen icon (index.html names it)
   fs.writeFileSync(path.join(root, dir, 'index.html'), html);
   const kb = html.length / 1024, artKb = Object.values(art.png).reduce((n, s) => n + s.length, 0) / 1024;
   console.log(`Built ${dir}/index.html from ${parts.length} parts (${kb.toFixed(1)} KB; PixelLab art ${art.count} entries, ${artKb.toFixed(1)} KB packed from ${(art.bytes / 1024).toFixed(1)} KB of PNGs, ${(kb ? artKb / kb * 100 : 0).toFixed(1)}% of the file)`);

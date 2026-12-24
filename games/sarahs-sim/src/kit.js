@@ -105,41 +105,24 @@ var SS = window.SS = window.SS || {};
   // 12 x 12 row icons for the Start menu (mockups/start-menu-v1)
   function heartTiny(x, y, col) { R(x, y, 1, 1, col); R(x + 2, y, 1, 1, col); R(x, y + 1, 3, 1, col); R(x + 1, y + 2, 1, 1, col); }
   SS.ICONS = {
-    home: function (x, y, k, k2) { R(x + 5, y, 2, 1, k); R(x + 3, y + 1, 6, 1, k); R(x + 1, y + 2, 10, 2, k); R(x + 2, y + 4, 8, 7, k); R(x + 5, y + 7, 2, 4, k2); R(x + 3, y + 5, 2, 2, k2); R(x + 8, y + 1, 2, 2, k); },
-    people: function (x, y, k, k2) { R(x + 2, y + 1, 4, 4, k); R(x + 1, y + 6, 6, 5, k); R(x + 7, y + 2, 4, 4, k2); R(x + 7, y + 7, 5, 4, k2); },
-    homes: function (x, y, k, k2) { R(x + 2, y + 2, 4, 1, k); R(x + 1, y + 3, 6, 1, k); R(x + 1, y + 4, 6, 7, k); R(x + 3, y + 8, 2, 3, k2); R(x + 8, y + 4, 3, 1, k2); R(x + 7, y + 5, 5, 6, k2); R(x + 9, y + 8, 1, 3, k); },
-    fav: function (x, y, k) { R(x + 2, y + 2, 3, 1, k); R(x + 7, y + 2, 3, 1, k); R(x + 1, y + 3, 10, 3, k); R(x + 2, y + 6, 8, 1, k); R(x + 3, y + 7, 6, 1, k); R(x + 4, y + 8, 4, 1, k); R(x + 5, y + 9, 2, 1, k); },
-    camera: function (x, y, k, k2) { R(x + 4, y + 2, 4, 1, k); R(x, y + 3, 12, 8, k); R(x + 4, y + 5, 4, 4, k2); R(x + 5, y + 6, 2, 2, k); R(x + 9, y + 4, 2, 1, k2); },
-    book: function (x, y, k, k2) { R(x + 1, y + 1, 10, 10, k); R(x + 3, y + 2, 7, 8, k2); R(x + 2, y + 1, 1, 10, k2); heartTiny(x + 5, y + 4, k); },
-    backup: function (x, y, k, k2) { R(x + 1, y + 6, 10, 5, k); R(x + 2, y + 7, 8, 1, k2); R(x + 5, y, 2, 5, k); R(x + 3, y + 3, 6, 1, k); R(x + 4, y + 4, 4, 1, k); },
-    restore: function (x, y, k, k2) { R(x + 1, y + 6, 10, 5, k); R(x + 2, y + 7, 8, 1, k2); R(x + 5, y + 1, 2, 5, k); R(x + 3, y + 2, 6, 1, k); R(x + 4, y + 1, 4, 1, k); R(x + 5, y, 2, 1, k); },   // an arrow up out of the tray (January safety, Job 5)
-    title: function (x, y, k, k2) { R(x + 5, y, 2, 12, k); R(x + 2, y + 3, 8, 1, k); R(x + 3, y + 2, 1, 3, k2); R(x + 8, y + 2, 1, 3, k2); R(x + 1, y + 5, 10, 1, k); R(x + 4, y + 8, 4, 1, k2); R(x + 3, y + 9, 6, 1, k); },
+    home: function (x, y, k) { SS.pic('home', x - 1, y - 1, 14, 14, k === '#fff'); },
+    people: function (x, y, k) { SS.pic('people', x - 1, y - 1, 14, 14, k === '#fff'); },
+    homes: function (x, y, k) { SS.pic('homes', x - 1, y - 1, 14, 14, k === '#fff'); },
+    fav: function (x, y, k) { SS.pic('heartsm', x - 1, y - 1, 14, 14, k === '#fff'); },
+    camera: function (x, y, k) { SS.pic('camera', x - 1, y - 1, 14, 14, k === '#fff'); },
+    book: function (x, y, k) { SS.pic('book', x - 1, y - 1, 14, 14, k === '#fff'); },
+    backup: function (x, y, k) { SS.pic('backup', x - 1, y - 1, 14, 14, k === '#fff'); },
+    restore: function (x, y, k) { SS.pic('restore', x - 1, y - 1, 14, 14, k === '#fff'); },
+    title: function (x, y, k) { SS.pic('title', x - 1, y - 1, 14, 14, k === '#fff'); },
     party: function (x, y, k) { SS.balloonsIcon(x, y + 1, k === '#fff'); },   // the Party card's balloons (party.js)
-    chores: function (x, y, k, k2) { R(x + 5, y, 2, 8, k); R(x + 1, y + 8, 10, 2, k); R(x + 1, y + 10, 1, 2, k2); R(x + 4, y + 10, 1, 2, k2); R(x + 7, y + 10, 1, 2, k2); R(x + 10, y + 10, 1, 2, k2); },   // a broom (spec 005, part D)
+    chores: function (x, y, k) { SS.pic('chores', x - 1, y - 1, 14, 14, k === '#fff'); },
     menu: function (x, y, k) { R(x + 1, y + 2, 10, 2, k); R(x + 1, y + 5, 10, 2, k); R(x + 1, y + 8, 10, 2, k); },
-    settings: function (x, y, k, k2) { R(x + 1, y + 4, 2, 4, k); R(x + 3, y + 3, 1, 6, k); R(x + 4, y + 2, 1, 8, k); R(x + 5, y + 1, 1, 10, k); R(x + 7, y + 4, 1, 4, k2); R(x + 9, y + 2, 1, 8, k2); },
+    settings: function (x, y, k) { SS.pic('settings', x - 1, y - 1, 14, 14, k === '#fff'); },
     bigtext: function (x, y, k, k2) { R(x, y + 2, 7, 2, k); R(x + 2, y + 4, 3, 8, k); R(x + 7, y + 6, 5, 1, k2); R(x + 9, y + 7, 1, 5, k2); },
     undo: function (x, y, k) { c.strokeStyle = k; c.lineWidth = 1.5; c.beginPath(); c.arc(x + 6.5, y + 7, 4, -2.8, 1.6); c.stroke(); c.lineWidth = 1; R(x + 1, y + 2, 1, 4, k); R(x + 1, y + 5, 4, 1, k); }
   };
   // catalog tab icons (mockups/decorate-v1), in the bible's tab order
   SS.TABS = ['seating', 'tables', 'beds', 'storage', 'lights', 'plants', 'rugs', 'wall', 'decor', 'ours', 'holiday'];
   SS.TAB_NAMES = { seating: 'SEATING', tables: 'TABLES', beds: 'BEDS', storage: 'STORAGE', lights: 'LIGHTS', plants: 'PLANTS', rugs: 'RUGS', wall: 'WALL', decor: 'DECOR', ours: 'OURS', holiday: 'HOLIDAY' };
-  SS.tabIcon = function (tab, x, y, on) {
-    var k = on ? '#fff' : P.ink, k2 = on ? '#ffd9e2' : P.soft;
-    ({
-      ours: function () { heart(x + 3, y + 3, on ? '#fff' : P.rose); },
-      seating: function () { R(x + 2, y + 1, 2, 9, k); R(x + 2, y + 6, 8, 2, k); R(x + 8, y + 6, 2, 4, k); R(x + 4, y + 2, 1, 4, k2); },
-      tables: function () { R(x + 1, y + 3, 11, 2, k); R(x + 2, y + 5, 2, 5, k); R(x + 9, y + 5, 2, 5, k); },
-      beds: function () { R(x + 1, y + 2, 2, 8, k); R(x + 1, y + 6, 11, 3, k); R(x + 3, y + 4, 4, 2, k2); R(x + 10, y + 5, 2, 5, k); },
-      storage: function () { R(x + 2, y + 1, 9, 9, k); R(x + 3, y + 2, 7, 3, k2); R(x + 3, y + 6, 7, 3, k2); R(x + 6, y + 3, 1, 1, k); R(x + 6, y + 7, 1, 1, k); },
-      lights: function () { R(x + 3, y + 1, 7, 4, k); R(x + 6, y + 5, 1, 4, k); R(x + 4, y + 9, 5, 1, k); },
-      plants: function () { R(x + 4, y + 6, 5, 4, k); R(x + 2, y + 2, 3, 3, k2); R(x + 7, y + 1, 3, 4, k2); R(x + 6, y + 3, 1, 3, k); },
-      rugs: function () { R(x + 1, y + 3, 11, 5, k); R(x + 3, y + 4, 7, 3, k2); R(x + 1, y + 8, 1, 2, k); R(x + 11, y + 8, 1, 2, k); },
-      wall: function () { R(x + 2, y + 1, 9, 8, k); R(x + 3, y + 2, 7, 6, k2); R(x + 4, y + 5, 3, 2, k); R(x + 7, y + 4, 2, 3, k); },
-      decor: function () { R(x + 4, y + 2, 5, 1, k); R(x + 5, y + 3, 3, 1, k); R(x + 3, y + 4, 7, 6, k); R(x + 4, y + 5, 2, 3, k2); },
-      recent: function () { R(x + 2, y + 1, 9, 9, k); R(x + 3, y + 2, 7, 7, k2); R(x + 6, y + 3, 1, 3, k); R(x + 6, y + 6, 3, 1, k); },
-      stored: function () { R(x + 1, y + 4, 11, 6, k); R(x, y + 2, 13, 2, k); R(x + 5, y + 6, 3, 1, k2); R(x + 3, y + 1, 7, 1, k2); },
-      holiday: function () { R(x + 6, y + 1, 1, 2, k); R(x + 4, y + 3, 5, 2, k); R(x + 1, y + 4, 11, 2, k); R(x + 3, y + 6, 7, 2, k); R(x + 2, y + 8, 3, 2, k); R(x + 8, y + 8, 3, 2, k); }
-    })[tab]();
-  };
+  SS.tabIcon = function (tab, x, y, on) { SS.pic(tab === 'ours' ? 'heartsm' : tab, x, y - 3, 13, 15, on); };   // its picture, centered in the 16 tall tab (icons.js)
 })();

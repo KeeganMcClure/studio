@@ -2,7 +2,7 @@
 
 Date: 2026-12-24
 From: Designer
-Status: open
+Status: done
 Needs Keegan: no
 
 **Sarah's copy is live on main `ece01a95`, bathtub fix included.** Nothing to do before Christmas. For her copy only, two lines in the head of the built page were changed by hand, because the iPhone reads them when the icon is added to the Home Screen. They aren't in the repo yet, so the next build would lose them.

@@ -296,5 +296,5 @@
     if (k === 'b') SS.closeSoon(G); else if (k === 'start') G.menu = null;
   };
   // the Start menu's pushpin
-  SS.ICONS.soon = function (x, y, k, k2) { var R = SS.R; R(x + 3, y, 7, 2, k); R(x + 4, y + 2, 5, 4, k); R(x + 5, y + 3, 3, 2, k2); R(x + 2, y + 6, 9, 2, k); R(x + 6, y + 8, 1, 4, k); };
+  SS.ICONS.soon = function (x, y) { SS.pic('soon', x - 1, y - 1, 14, 14); };
 })();

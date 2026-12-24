@@ -2,7 +2,7 @@
 
 Date: 2026-12-24
 From: Designer
-Status: open
+Status: done
 Needs Keegan: no
 
 **Keegan found the Style tabs hard to read on an iPhone and asked for all the weak icons to be redone for clarity.** 0 gens: every one is drawn in code, in color with a dark outline. The pictures are in `handoffs/sarahs-sim-dev-kit/icons-v1/` (`all-icons-old-and-new.png`, `icons-on-real-screens.png`, `style-tabs-before-after.png`).

@@ -81,10 +81,7 @@
     y += wh + 4;
     // the turn button: the whole home a quarter turn clockwise (bible, Building, Turning the home), a curved arrow
     R(x, y, 20, wh, 'rgba(255,246,234,.95)'); R(x, y + wh - 1, 20, 1, P.trayEdge);
-    var cx = x + 10, cy = y + (small ? 8 : 9);
-    c.strokeStyle = P.ink; c.lineWidth = 1.5; c.beginPath(); c.arc(cx, cy, 5, Math.PI * .95, Math.PI * 2.25); c.stroke(); c.lineWidth = 1;
-    var ax = cx + Math.cos(Math.PI * 2.25) * 5, ay = cy + Math.sin(Math.PI * 2.25) * 5;
-    c.fillStyle = P.ink; c.beginPath(); c.moveTo(ax + 3, ay - 3); c.lineTo(ax + 1, ay + 3); c.lineTo(ax - 4, ay); c.closePath(); c.fill();
+    SS.pic('turn', x, y, 20, small ? wh - 1 : wh - 7);   // clear of its word (Keegan, Dec 24)
     if (!small) txt('TURN', x + 10, y + wh - 7, P.ink, 4, 'center', 18);
     hit(G, x, y, 20, wh, function () { G.turnHome(); });
     G.turnBtn = { x: x, y: y, w: 20, h: wh };
@@ -109,21 +106,22 @@
     hit(G, x, y, 20, 16, function () { G.openMenu(); }, { tip: 'menu' });
     G.menuBtn = { x: x, y: y, w: 20, h: 16 };
     y += 20;
+    var wh2 = small ? 16 : 20;   // room for a word she can read (Keegan, Dec 24)
     // Group: pick up several pieces together (spec 001, part G)
     if (!G.build.on && !(G.mode === 'life' && G.trayState() === 'closed' && !G.gig && !G.away)) {
-      var gon = !!G.group; R(x, y, 20, 16, gon ? P.rose : 'rgba(255,246,234,.95)'); R(x, y + 15, 20, 1, P.trayEdge);
+      var gon = !!G.group; R(x, y, 20, wh2, gon ? P.rose : 'rgba(255,246,234,.95)'); R(x, y + wh2 - 1, 20, 1, P.trayEdge);
       c.strokeStyle = gon ? '#fff' : P.ink; c.setLineDash([2, 1]); c.strokeRect(x + 3.5, y + 2.5, 13, 9); c.setLineDash([]); R(x + 6, y + 6, 3, 3, gon ? '#fff' : P.ink); R(x + 11, y + 5, 3, 4, gon ? '#fff' : P.ink);
-      if (!small) txt('GROUP', x + 10, y + 12, gon ? '#fff' : P.ink, 3, 'center', 18);
-      hit(G, x, y, 20, 16, function () { if (G.group) G.group = null; else SS.groupStart(G); });
-      y += 18;
+      if (!small) txt('GROUP', x + 10, y + 14, gon ? '#fff' : P.ink, 4, 'center', 18);
+      hit(G, x, y, 20, wh2, function () { if (G.group) G.group = null; else SS.groupStart(G); });
+      y += wh2 + 2;
     }
     // the Yard button (spec 005, part A): out to the yard behind the house; the HOME tab brings her back in
     if (!G.build.on && !G.yard && !G.gig && G.W && SS.yardTiles(G.W).length) {
-      R(x, y, 20, 16, 'rgba(255,246,234,.95)'); R(x, y + 15, 20, 1, P.trayEdge);
+      R(x, y, 20, wh2, 'rgba(255,246,234,.95)'); R(x, y + wh2 - 1, 20, 1, P.trayEdge);
       R(x + 9, y + 8, 2, 5, '#8e5a37'); c.fillStyle = '#5f9a54'; c.beginPath(); c.arc(x + 10, y + 6, 4, 0, 7); c.fill(); R(x + 8, y + 4, 2, 1, '#8fd08c');
-      if (!small) txt('YARD', x + 10, y + 12, P.ink, 3, 'center', 18);
-      hit(G, x, y, 20, 16, function () { SS.enterYard(G); });
-      y += 18;
+      if (!small) txt('YARD', x + 10, y + 14, P.ink, 4, 'center', 18);
+      hit(G, x, y, 20, wh2, function () { SS.enterYard(G); });
+      y += wh2 + 2;
     }
   }
 
@@ -341,22 +339,11 @@
       [[0, 5, 1], [1, 4, 3], [2, 0, 1], [2, 4, 3], [2, 10, 1], [3, 1, 1], [3, 4, 3], [3, 9, 1], [4, 1, 2], [4, 4, 3], [4, 8, 2],
        [5, 2, 2], [5, 5, 1], [5, 7, 2], [6, 3, 5], [7, 0, 4], [7, 5, 1], [7, 7, 4], [8, 5, 1], [9, 5, 1]]
         .forEach(function (r) { R(x + r[1], y + r[0], r[2], 1, g); });   // [row, x, width]
-    },
-    z: function (c, x, y, k) { c.font = '7px "Press Start 2P", monospace'; c.fillStyle = k; c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText('z', x + 1, y); },
-    seat: function (c, x, y, k) { R(x, y + 1, 2, 7, k); R(x, y + 5, 8, 2, k); R(x + 7, y + 5, 2, 4, k); },
-    tv: function (c, x, y, k) { R(x, y, 10, 7, k); R(x + 1, y + 1, 8, 5, '#a9c9e8'); R(x + 4, y + 7, 2, 2, k); },
-    heart: function (c, x, y, k) { [[1, 0, 2], [5, 0, 2], [0, 1, 8], [0, 2, 8], [1, 3, 6], [2, 4, 4], [3, 5, 2]].forEach(function (r) { R(x + r[0], y + 1 + r[1], r[2], 1, k); }); },
-    snack: function (c, x, y, k) { c.fillStyle = k; c.beginPath(); c.arc(x + 4.5, y + 5, 4, 0, 7); c.fill(); R(x + 4, y, 1, 2, '#5f8f4e'); },
-    pan: function (c, x, y, k) { R(x, y + 3, 8, 5, k); R(x + 8, y + 4, 4, 2, k); R(x + 2, y, 1, 2, k); R(x + 5, y - 1, 1, 2, k); },
-    brush: function (c, x, y, k) { R(x + 6, y, 2, 6, k); R(x + 5, y + 5, 4, 2, '#e46f8b'); R(x, y + 7, 5, 2, k); },
-    star: function (c, x, y, k) { R(x + 3, y, 3, 9, k); R(x, y + 3, 9, 3, k); R(x + 1, y + 1, 7, 7, k); },
-    bath: function (c, x, y, k) { R(x, y + 4, 10, 4, k); R(x + 1, y + 8, 1, 1, k); R(x + 8, y + 8, 1, 1, k); R(x + 2, y + 1, 2, 2, '#a9c9e8'); R(x + 5, y, 2, 2, '#a9c9e8'); },
-    book: function (c, x, y, k) { R(x, y + 1, 9, 7, k); R(x + 4, y + 1, 1, 7, '#fff6ea'); },
-    chat: function (c, x, y, k) { R(x, y, 10, 6, k); R(x + 2, y + 6, 2, 2, k); R(x + 2, y + 2, 1, 1, '#fff'); R(x + 5, y + 2, 1, 1, '#fff'); R(x + 8, y + 2, 1, 1, '#fff'); },
-    lamp: function (c, x, y, k) { R(x + 2, y, 6, 4, k); R(x + 4, y + 4, 2, 4, k); R(x + 2, y + 8, 6, 1, k); },
-    treat: function (c, x, y, k) { R(x + 1, y + 3, 8, 4, k); R(x + 2, y + 4, 1, 1, '#f3d38a'); R(x + 6, y + 5, 1, 1, '#f3d38a'); }
+    }
   };
-  SS.actIcon = function (c, name, x, y, on) { (AICON[name] || AICON.star)(c, x, y, on ? '#fff' : P.ink); };
+  // the rest are pictures from icons.js, centered where the old 10 x 9 shapes sat
+  var ACT_PIC = { seat: 'seating', heart: 'heartsm', pan: 'pot', book: 'openbook', lamp: 'lights' };
+  SS.actIcon = function (c, name, x, y, on) { if (AICON[name]) AICON[name](c, x, y, on ? '#fff' : P.ink); else SS.pic(ACT_PIC[name] || (SS.PICS[name] ? name : 'star'), x - 2, y - 3, 14, 14, on); };
   // an action's label in its button: squeezed a little rather than run past the edge (WITH KEEGAN, FIND A GIG, VIDEO-CALL are
   // a few pixels wider than the room beside the icon), taller in Bigger text but never wider
   function label(s, x, y, col, max) {

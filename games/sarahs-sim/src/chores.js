@@ -227,7 +227,7 @@
     water: function (x, y) { R(x + 3, y + 8, 10, 9, '#7fa7a0'); R(x + 3, y + 8, 10, 2, '#a8cbc0'); R(x + 13, y + 9, 5, 2, '#7fa7a0'); R(x + 17, y + 7, 2, 2, '#7fa7a0'); R(x + 5, y + 5, 6, 2, '#5d8580'); R(x + 18, y + 11, 1, 2, '#9fd3ea'); R(x + 16, y + 13, 1, 2, '#9fd3ea'); },
     rake: function (x, y) { R(x + 8, y, 2, 14, '#a8683f'); R(x + 3, y + 13, 12, 2, '#7d7f86'); for (var i = 0; i < 6; i++) R(x + 3 + i * 2, y + 15, 1, 3, '#7d7f86'); R(x + 1, y + 6, 4, 3, '#e8862e'); },
     shovel: function (x, y) { R(x + 8, y, 2, 11, '#a8683f'); R(x + 6, y, 6, 2, '#a8683f'); R(x + 5, y + 11, 8, 7, '#9ea8b3'); R(x + 5, y + 11, 8, 2, '#c7cfd8'); R(x + 1, y + 16, 4, 3, '#f4f1fb'); },
-    dishes: function (x, y) { E(x + 9, y + 11, 8, 4, '#fff1e2'); E(x + 9, y + 11, 5, 2.5, '#e6d3b0'); R(x + 3, y + 3, 2, 2, '#bfe3ef'); R(x + 13, y + 2, 3, 3, '#bfe3ef'); R(x + 9, y + 4, 1, 1, '#fff'); },
+    dishes: function (x, y) { E(x + 9, y + 12, 9, 6, '#3b2430'); E(x + 9, y + 12, 8, 5, '#fffaf0'); E(x + 9, y + 12, 5, 3, '#a8cbc0'); E(x + 9, y + 12, 4, 2, '#fffaf0'); [[3, 2, 2], [13, 3, 2.6], [8, 1, 1.5]].forEach(function (b) { E(x + b[0], y + b[1] + 1, b[2], b[2], '#6fb2d2'); E(x + b[0] - .5, y + b[1] + .5, b[2] / 2, b[2] / 2, '#e2f3fa'); }); },
     laundry: function (x, y) { R(x + 2, y + 13, 14, 5, '#e6d3b0'); R(x + 3, y + 9, 12, 4, '#9cc1b6'); R(x + 3, y + 5, 12, 4, '#e46f8b'); R(x + 3, y + 5, 12, 1, '#f39bb0'); }
   };
   function lawn(m, t) {

@@ -430,20 +430,9 @@
   }
   SS.hand = function (cc, s, x, y, size, col, align, maxW) { return hand(cc, s, x, y, size, col, align, maxW); };
   function chev(x, y, col, left) { for (var k = 0; k < 4; k++) R(left ? x + 3 - k : x + k, y + k, 1, 7 - k * 2, col); }
-  function tabIcon(k, x, y, col) {
-    var f = {
-      cats: function () { R(x, y + 2, 7, 5, col); R(x, y, 1, 2, col); R(x + 3, y, 1, 2, col); R(x + 1, y + 3, 1, 1, '#fff'); R(x + 3, y + 3, 1, 1, '#fff'); R(x + 6, y + 1, 1, 3, col); },
-      garden: function () { R(x + 3, y + 3, 1, 4, col); R(x, y + 1, 3, 2, col); R(x + 4, y, 3, 3, col); },
-      kitchen: function () { R(x, y + 3, 6, 4, col); R(x - 1, y + 3, 8, 1, col); R(x + 6, y + 4, 2, 1, col); R(x + 1, y, 1, 2, col); R(x + 4, y, 1, 2, col); },
-      holidays: function () { R(x + 3, y, 1, 1, col); R(x + 2, y + 1, 3, 2, col); R(x + 1, y + 3, 5, 2, col); R(x, y + 5, 7, 1, col); R(x + 3, y + 6, 1, 1, col); },
-      home: function () { R(x + 3, y, 1, 1, col); R(x + 2, y + 1, 3, 1, col); R(x + 1, y + 2, 5, 1, col); R(x, y + 3, 7, 1, col); R(x + 1, y + 4, 5, 3, col); R(x + 3, y + 5, 1, 2, '#fff'); },
-      friends: function () { R(x, y + 1, 3, 3, col); R(x - 1, y + 4, 5, 3, col); R(x + 4, y, 3, 3, col); R(x + 3, y + 4, 5, 3, col); },
-      us: function () { heart(x, y, col); },
-      notes: function () { R(x, y + 1, 7, 5, col); R(x + 1, y + 2, 2, 1, '#fff'); R(x + 1, y + 4, 4, 1, '#fff'); R(x + 3, y + 1, 1, 5, 'rgba(0,0,0,.15)'); },
-      photos: function () { R(x, y + 2, 7, 5, col); R(x + 2, y + 1, 3, 1, col); R(x + 2, y + 3, 3, 3, '#fff'); R(x + 3, y + 4, 1, 1, col); }
-    };
-    f[k]();
-  }
+  // its picture, centered in the tab (icons.js); the Us heart is white on its rose tab
+  var TAB_PIC = { kitchen: 'pot', holidays: 'tree', friends: 'people', us: 'heartsm', notes: 'note', photos: 'camera' };
+  function tabIcon(k, x, y, h, on) { SS.pic(TAB_PIC[k] || k, x, y, 13, h, !on); }
   function bookFrame(G, W, H, active) {
     var x = 8, y = 24, w = W - 30, h = H - 34;
     R(0, 0, W, H, 'rgba(34,18,28,.72)');
@@ -455,7 +444,7 @@
       var ty = y + 6 + i * th, on = tb.k === active, tx = x + w + (on ? 0 : 1);
       R(tx, ty, on ? 16 : 13, th - 2, on ? P.page : tb.col); R(tx, ty + th - 3, on ? 16 : 13, 1, 'rgba(0,0,0,.18)');
       if (!on) R(tx, ty, 13, 1, 'rgba(255,255,255,.3)');
-      tabIcon(tb.k, tx + (on ? 5 : 3), ty + Math.floor((th - 9) / 2), on ? tb.col : '#fff');
+      tabIcon(tb.k, tx + (on ? 3 : 0), ty, th - 3, on);
       G.hits.push({ x: tx - 2, y: ty, w: 18, h: th - 1, fn: function () { G.menu.tab = tb.k; G.menu.page = 0; }, tip: 'booktab' });
     });
     R(x, y + 2, w, h - 1, P.pageSh); R(x + 1, y + 1, w - 1, h - 1, '#f5ead6');

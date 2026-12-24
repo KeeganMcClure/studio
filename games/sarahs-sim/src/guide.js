@@ -181,10 +181,7 @@
   };
 
   // ---------- icons (mockups/guide-v1) ----------
-  SS.ICONS.guide = function (x, y, k, k2) {   // a speech bubble with a question mark
-    R(x + 1, y, 10, 1, k); R(x, y + 1, 12, 7, k); R(x + 1, y + 8, 10, 1, k); R(x + 2, y + 9, 3, 1, k); R(x + 2, y + 10, 1, 1, k);
-    R(x + 4, y + 2, 4, 1, k2); R(x + 7, y + 3, 1, 1, k2); R(x + 6, y + 4, 1, 1, k2); R(x + 5, y + 5, 1, 1, k2); R(x + 5, y + 7, 1, 1, k2); R(x + 4, y + 3, 1, 1, k2);
-  };
+  SS.ICONS.guide = function (x, y) { SS.pic('guide', x - 1, y - 1, 14, 14); };
   var ICON = {
     around: function (x, y, k, k2) { R(x + 4, y, 4, 12, k); R(x, y + 4, 12, 4, k); R(x + 5, y + 1, 2, 1, k2); R(x + 5, y + 10, 2, 1, k2); R(x + 1, y + 5, 1, 2, k2); R(x + 10, y + 5, 1, 2, k2); },
     decor: function (x, y, k, k2) { R(x + 1, y + 3, 3, 6, k); R(x + 8, y + 3, 3, 6, k); R(x + 2, y + 2, 8, 4, k); R(x + 3, y + 6, 6, 2, k2); R(x + 1, y + 8, 10, 2, k); R(x + 2, y + 10, 1, 2, k); R(x + 9, y + 10, 1, 2, k); R(x + 1, y + 2, 2, 1, k2); },
