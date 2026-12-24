@@ -24,4 +24,4 @@ At Sarah's phone size (430 x 932, Home Screen app) the game is 503 px tall and e
 - Taps on the person still open the piece under the finger, and the name chip and buttons still win a tap where hair is behind them.
 - A check covers it, and the full check is green. A check that wants tall hair clear of the name chip follows the new rule.
 
-**Timing:** today, Dec 24, one PR, nothing else in it. New tab icons for the same file are being drawn in a Designer thread and share one last upload with this. When it's merged, write the build id and a picture in `to-designer/`. If it can't be green today, leave it out for January and say so.
+**Timing:** today, Dec 24, in the same run as Keegan's other last-minute changes, including the new tab icons in the same file. When it's merged, write the build id and a picture in `to-designer/`. If this job can't be green today, leave it out for January and say so.
