@@ -1498,16 +1498,16 @@
     for (var i = 3; i < d.length; i += 4) if (d[i] > 128) { var x = (i >> 2) % img.width; if (x < x0) x0 = x; if (x > x1) x1 = x; }
     var out = [Math.min(x0, x1), r[0], Math.abs(x1 - x0) + 1, r[1] - r[0] + 1]; if (BOXES) BOXES.set(img, out); return out;
   };
-  // 2x where the stage has room: the painted top of the 2x figure, feet on the same floor line (fl + 26), clears the name chip
-  // (bottom y 42) by a few pixels (spec 002 part A; Dec 10 Job 7). On 375 x 667 and smaller it stays 1x
-  // A code figure (52 x 124, made people whose pieces have no picture yet) follows the same screen rule as a picture figure, so
-  // switching people never jumps sizes
-  SS.styleBig = function (img, fl) { var art = img.height >= SS.ART_FIG_SIZE[1], hh = art ? img.height : SS.ART_FIG_SIZE[1], top = art ? figRows(img)[0] : 10; return fl + 26 - 2 * hh + 2 * top >= 42 + 4; };
+  // One size per phone (spec 002 part A; Keegan, Dec 24): the screen alone decides, 2x where a usual head (painted top row 20) at 2x,
+  // feet on the floor line (fl + 26), clears the name chip (bottom y 42) by a few pixels. Taller hair, hats and heads go behind the
+  // chip and the buttons, never off the screen: a figure painted from its very first row still starts at y 6 or lower
+  SS.STYLE_HEAD = 20;
+  SS.styleBig = function (fl) { return fl + 26 - 2 * SS.ART_FIG_SIZE[1] + 2 * SS.STYLE_HEAD >= 42 + 4; };
   SS.drawStyle = function (G, W, H) {
     var c = G.c, m = G.menu, R = SS.R, txt = SS.txt, hit = SS.hit, t = G.t, now = performance.now();
     var trayTop = H - SS.STYLE_TRAY;
     hit(G, 0, 0, W, H, function () {}, { block: true });
-    var img = SS.figure(G, m.who, m.face, t), big = SS.styleBig(img, trayTop - 34);
+    var img = SS.figure(G, m.who, m.face, t), big = SS.styleBig(trayTop - 34);
     var fl = backdrop(c, W, 0, trayTop, t, big);
     SS.styleWarm(G, m.who);   // what's on now, all three views, and the moon's (Dec 9 sweep A)
     // the person, with a little happy hop when something new goes on (Claude default)
@@ -1654,10 +1654,13 @@
     // a photo is kept for good: while the look's pictures still decode, wait for them (up to 3 s), never keep a stand-in figure
     var img = SS.figure(G, m.who, m.face, G.t);
     if (SS.artFigWaiting && (tries || 0) < 60) { SS.styleWarm(G, m.who); setTimeout(function () { SS.styleSnap(G, (tries || 0) + 1); }, 50); return null; }
-    var W = G.W0, top = 20, bottom = G.H - SS.STYLE_TRAY, cv = document.createElement('canvas'); cv.width = W; cv.height = bottom - top;
+    var W = G.W0, bottom = G.H - SS.STYLE_TRAY;
+    // the photo shows her as the screen does: at 2x where the screen has room (Dec 10 Job 7). It starts below the top bar, or a
+    // little higher when tall hair or a hat reaches up there, so nothing is cut off
+    var big = SS.styleBig(bottom - 34), top = Math.max(0, Math.min(20, bottom - 34 + 26 - (img.height - figRows(img)[0]) * (big ? 2 : 1) - 4));
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = bottom - top;
     var c = cv.getContext('2d'); c.imageSmoothingEnabled = false; c.translate(0, -top);
-    // the photo shows her as the screen does: at 2x where the screen has room (Dec 10 Job 7)
-    var big = SS.styleBig(img, bottom - 34), k = big ? 2 : 1, fl = backdrop(c, W, 0, bottom, G.t, big), fw = img.width * k, fh = img.height * k, fx = Math.round(W / 2 - fw / 2), fy = fl + 26 - fh;
+    var k = big ? 2 : 1, fl = backdrop(c, W, 0, bottom, G.t, big), fw = img.width * k, fh = img.height * k, fx = Math.round(W / 2 - fw / 2), fy = fl + 26 - fh;
     if (m.face === 3) { c.save(); c.translate(fx + fw, fy); c.scale(-1, 1); c.drawImage(img, 0, 0, fw, fh); c.restore(); } else c.drawImage(img, fx, fy, fw, fh);
     var out = document.createElement('canvas'); out.width = cv.width * 3; out.height = cv.height * 3; var oc = out.getContext('2d'); oc.imageSmoothingEnabled = false; oc.drawImage(cv, 0, 0, out.width, out.height);
     var small = document.createElement('canvas'), k = Math.min(1, 140 / cv.width); small.width = Math.round(cv.width * k); small.height = Math.round(cv.height * k); var sc2 = small.getContext('2d'); sc2.imageSmoothingEnabled = false; sc2.drawImage(cv, 0, 0, small.width, small.height);

@@ -145,7 +145,7 @@
     hit(G, 0, 0, W, H, function () {}, { block: true });
     // the person (zoomed in on the head for the face tabs). Twice the size where the screen has room, as in Style, with a mirror to match
     var name = m.edit ? SS.personName(G, m.edit) : 'NEW PERSON';
-    var img = SS.figure(G, 'draft', m.face, t), F = [img.width, img.height], fl = trayTop - 34, big = SS.styleBig(img, fl), ay = trayTop - 70, hop = m.happy && now - m.happy < 380 ? Math.round(Math.sin((now - m.happy) / 380 * Math.PI) * 3) : 0;
+    var img = SS.figure(G, 'draft', m.face, t), F = [img.width, img.height], fl = trayTop - 34, big = SS.styleBig(fl), ay = trayTop - 70, hop = m.happy && now - m.happy < 380 ? Math.round(Math.sin((now - m.happy) / 380 * Math.PI) * 3) : 0;
     SS.styleBackdrop(c, W, 0, trayTop, t, big);
     if (ZOOM[m.tab] && m.face !== 2) {
       var z = 3, hx = Math.round(W / 2 - 26 * z), hy = Math.max(46, Math.round(trayTop - 20 - 46 * z));   // the window: 50 rows, the head's own (a kid's code head is lower)

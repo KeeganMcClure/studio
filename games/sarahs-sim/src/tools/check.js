@@ -7920,6 +7920,55 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     await ctx.close();
   }
 
+  // ---------- one size per phone (spec 002 part A, One size per phone; Keegan, Dec 24) ----------
+  // The screen alone decides the size: every hairstyle and hat on both of them, all four turns, is drawn at the one size for that
+  // phone, on the screen from its first painted row. Tall hair goes behind the name chip and buttons, which still win the tap. The
+  // Creator holds one size too, and the Style camera shows the whole head. 390 x 844 is Keegan's iPhone from the Home Screen
+  for (const [w, h, st, sb, want] of [[390, 844, 47, 34, 2], [430, 932, 59, 34, 2], [375, 667, 0, 0, 1], [320, 480, 0, 0, 0]]) {
+    const { ctx, page, errors } = await fresh({ w, h, init: () => localStorage.setItem('ss.gift', '1') });
+    await page.evaluate(([a, b]) => { document.documentElement.style.setProperty('--safe-top', a + 'px'); document.documentElement.style.setProperty('--safe-bottom', b + 'px'); window.dispatchEvent(new Event('resize')); }, [st, sb]); await page.waitForTimeout(150);
+    const bad = await page.evaluate(async want => {
+      const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const settle = async () => { for (let i = 0; i < 60; i++) { SS.artFigWaiting = false; await frame(); if (!SS.artFigWaiting) return; } };
+      const rows = img => { const d = img.getContext('2d').getImageData(0, 0, img.width, img.height).data; for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) if (d[(y * img.width + x) * 4 + 3] > 128) return y; return 0; };
+      const at = (x, y) => { for (let i = G.hits.length - 1; i >= 0; i--) { const q = G.hits[i]; if (x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h) return q.fn.toString(); } return ''; };
+      G.confirm = null; G.openMode('sandbox'); G.knock = null; G.menu = null; G.toastT = null; G.toastQ.length = 0;
+      const hats = SS.CLOTHES.filter(d => d.slot === 'hat').map(d => d.id); let behind = 0;
+      for (const who of ['sarah', 'keegan']) {
+        SS.openStyle(G, who); G.menu.happy = 0; const o = SS.outfitOf(G, who), hair0 = o.hair, hat0 = o.hat;
+        const looks = SS.styleCards(G, who, 'hair').map(c => c.hair || c.id).filter(k => SS.HAIRSTYLES[k]).map(k => [k, null]).concat(hats.map(k => [hair0, k]));
+        if (looks.length < hats.length + 2) out.push(who + ': only ' + (looks.length - hats.length) + ' hairstyles found');
+        for (const [hair, hat] of looks) {
+          o.hair = hair; if (hat) o.hat = { id: hat, sw: 0 }; else delete o.hat;
+          for (let f = 0; f < 4; f++) {
+            G.menu.face = f; await settle(); const F = G.menu.fig, img = SS.figure(G, who, f, G.t), top = F.y + rows(img) * F.s, name = who + ' ' + (hat || hair) + ' turn ' + f;
+            if (want ? F.s !== want : F.s > 1) out.push(name + ': drawn at ' + F.s + 'x, not ' + (want || 'at most 1') + 'x');
+            if (top < 0) out.push(name + ': cut off at the top of the screen (' + top + ')');
+            if (want === 2 && top < 41) {   // hair behind the chip and the buttons: each still wins its own tap
+              behind++; if (!/m\.list = /.test(at(120, 33))) out.push(name + ': a tap on the name does not open the names'); if (!/styleSnap/.test(at(220, 33))) out.push(name + ': a tap on the camera misses');
+            }
+          }
+        }
+        // the camera: the whole head of the tallest look is in the picture
+        if (want === 2) for (const [hair, hat] of [['pinned', null], [hair0, 'santa-hat']]) {
+          o.hair = SS.HAIRSTYLES[hair] ? hair : hair0; if (hat) o.hat = { id: hat, sw: 0 }; else delete o.hat; G.menu.face = 0; await settle();
+          const img = SS.figure(G, who, 0, G.t), shot = SS.styleSnap(G); G.menu.shot = null; if (!shot) { out.push(who + ': no picture from the camera'); continue; }
+          const head = G.H - SS.STYLE_TRAY - 34 + 26 - (img.height - rows(img)) * want, first = G.H - SS.STYLE_TRAY - shot.img.height / 3; if (first > head) out.push(who + ' ' + (hat || hair) + ': the camera cuts ' + (first - head) + ' px off the top');
+        }
+        o.hair = hair0; if (hat0) o.hat = hat0; else delete o.hat; SS.closeStyle(G); G.confirm = null;
+      }
+      if (want === 2 && G.H < 480 && !behind) out.push('no look reaches behind the name chip, so the tap was never tried');
+      // the Creator: one size for every hairstyle, turn and age, never off the top of the screen
+      SS.openCreator(G); const m = G.menu, sizes = new Set(); m.tab = 'body';
+      for (const age of ['adult', 'kid']) for (const hair of (SS.MADE_HAIR || Object.keys(SS.HAIRSTYLES))) for (const f of [0, 1, 2]) {
+        m.p.look.age = age; m.p.outfit.hair = hair; m.face = f; await settle(); const img = SS.figure(G, 'draft', f, G.t), k = m.fig.w / img.width; sizes.add(k); if (m.fig.y + rows(img) * k < 0) out.push('the Creator cuts off ' + age + ' ' + hair + ' turn ' + f);
+      }
+      if (sizes.size !== 1) out.push('the Creator changes size with the hair: ' + [...sizes]); G.menu = null;
+      return out.length > 25 ? out.slice(0, 25).concat(out.length + ' in all') : out;
+    }, want);
+    report(`${w} x ${h}: everyone stays one size (spec 002 part A, Dec 24): every hairstyle and hat, all turns, both people, the Creator and the Style camera`, bad.concat(errors)); await ctx.close();
+  }
+
   // ---------- creator fixes 4. a bigger person in the Creator's mirror (Designer mailbox Dec 22, creator-fixes Job 4) ----------
   {
     const bad = [], { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
@@ -7935,7 +7984,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         // the person: whole pixels, twice the size at the tall screen, as Style does; clear of the name and on the rug
         const top = G.H - SS.CREATOR_TRAY; m.p.outfit.hair = 'waves';
         for (const a of ['adult', 'kid']) for (const f of [0, 1, 2, 3]) {
-          m.p.look.age = a; m.tab = 'body'; m.face = f; await wait(50); const img = SS.figure(G, 'draft', f, G.t), k = m.fig.w / img.width, want = SS.styleBig(img, top - 34) ? 2 : 1;
+          m.p.look.age = a; m.tab = 'body'; m.face = f; await wait(50); const img = SS.figure(G, 'draft', f, G.t), k = m.fig.w / img.width, want = SS.styleBig(top - 34) ? 2 : 1;
           if (k !== want || m.fig.h !== img.height * k) out.push(a + ' turn ' + f + ' is drawn at ' + k + ' times, not ' + want); if (size === '430x932' && k !== 2) out.push(a + ' is not twice the size on a tall screen');
           const d = img.getContext('2d').getImageData(0, 0, img.width, img.height).data; let y = 0; while (y < img.height && !d.slice(y * img.width * 4, (y + 1) * img.width * 4).some((q, i) => i % 4 === 3 && q > 128)) y++;
           if (m.fig.y + y * k < 42) out.push(a + ' turn ' + f + ' runs over the name'); if (m.fig.y + m.fig.h > top) out.push(a + ' runs into the tray');
