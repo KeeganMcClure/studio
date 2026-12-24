@@ -9,6 +9,7 @@ What the Developer has built, newest first. The Designer reads this before every
 - **Same fix everywhere:** the catalog card, the memory book's photos, the bubbles and the duck, and all five colors. It's the only tub in the catalog.
 - **Why it was wrong:** the pictures were redrawn on Dec 6, and on Dec 11 their turn was taken out. The check from then only compared the middles, so a tub lying across its tiles passed.
 - **Check:** a new check for the tub in all 4 turns and 4 views, every color, at 1x, 2x and 3x: nothing over the tile in front or beside it, and it runs the way its tiles do. The build before this fails it. The bath check now also makes sure the front rim is never covered. The old middle-only test is gone.
+- **Another check fixed:** the Wind down together check failed about half the time, on the build before this too. It could watch the ground floor while they sat on the couch upstairs. It now starts on Sarah's floor. The game itself was right and didn't change.
 - **Left:** nothing. Not tried on a phone.
 - **Lose nothing:** no save key changed. The tub keeps its tiles and its place, and taps still follow its picture.
 

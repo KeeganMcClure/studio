@@ -4595,6 +4595,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       const r = await page.evaluate(async (k) => {
         await (window.StudioArt && StudioArt.ready);
         const G = SSG, out = [], B = SS.book(); G.confirm = null; G.openMode('life'); SS.setClock(20, 0); SS.stopActions(G); G.idle = null; G.hunt = null; if (G.kday) G.kday.busy = false;
+        G.setFloor(G.people.sarah.f); G.sarahF = G.people.sarah.f;   // reopening the home shows floor 1, and the view only follows her when she changes floors
         delete B.moments['wind-down'];
         // the bubble's button asks which, by tap
         G.openBubble({ agent: G.people.keegan }, [120, 160]); const i = G.bubble.actions.findIndex(a => a.fx === 'winddown'); if (i < 0) return ['no Wind down in Keegan\'s bubble'];
