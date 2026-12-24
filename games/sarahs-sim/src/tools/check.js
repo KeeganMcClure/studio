@@ -6961,7 +6961,8 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
     const bad = await page.evaluate(async () => {
       const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; SS.setClock(11, 0); SS.stopSarahIdle(G); SS.stopActions(G);
+      // 11 AM before Life opens, or the Christmas Eve message (Dec 24 from 5 PM by the machine's own clock) pops up over the sparkle
+      SS.setClock(11, 0); G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; SS.setClock(11, 0); SS.stopSarahIdle(G); SS.stopActions(G);
       const yardId = SS.CHORES.find(c => c.yard && c.id !== 'water' && SS.choreInSeason(c)).id, ago = SS.now().getTime() - 30 * 864e5;
       const allReady = () => { G.save.choreDone = {}; SS.CHORES.forEach(c => { G.save.choreDone[c.id] = ago; }); };
       // everyone out of the room while it looks, so nobody stands on a square (a tap on a cat picks the cat); back at the end
