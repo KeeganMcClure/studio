@@ -25,3 +25,7 @@ At Sarah's phone size (430 x 932, Home Screen app) the game is 503 px tall and e
 - A check covers it, and the full check is green. A check that wants tall hair clear of the name chip follows the new rule.
 
 **Timing:** today, Dec 24, in the same run as Keegan's other last-minute changes, including the new tab icons in the same file. When it's merged, write the build id and a picture in `to-designer/`. If this job can't be green today, leave it out for January and say so.
+
+**A check that fails today only, fix it first:** "the chore sparkle is bigger and outlined" fails on Dec 24 from 5 PM by the machine's own clock. GitHub runs on UTC, so that's 10 AM Mountain, and every studio check fails until midnight UTC. The game is fine. The check opens Life before it sets its clock to 11 AM, so the Christmas Eve message pops up over the sparkle. In `tools/check.js`, call `SS.setClock(11, 0)` before `G.openMode('life')` in that check. Tried alone with the clock at 17:26 and 23:00 UTC: 0 dark pixels before, outlined after.
+
+Studio PR #652 (this file and the spec line, words only) is held up by the same check. Merge its branch, `claude/project-thread-mnk10u`, into yours.
