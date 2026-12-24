@@ -270,7 +270,8 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
           const named = Object.keys(e.parts || {}).map(k => k.toLowerCase());
           for (let i = 0; i < a.length; i += 4) {
             if ((a[i + 3] > 0) !== (b[i + 3] > 127)) miss++;
-            if (b[i + 3] > 127) { const h = '#' + [b[i], b[i + 1], b[i + 2]].map(n => n.toString(16).padStart(2, '0')).join(''); if (named.indexOf(h) < 0) odd.add(h); }
+            if (b[i + 3] > 127) { const h = '#' + [b[i], b[i + 1], b[i + 2]].map(n => n.toString(16).padStart(2, '0')).join(''); const k = h.replace(/80/g, 'ff'); if (named.indexOf(h) < 0 && !(e.kind === 'cloth' && k !== h && named.indexOf(k) >= 0)) odd.add(h);   // half-bright: that part's outline (engine/art.js, LINE)
+            }
           }
           if (miss) out.list.push(id + ' ' + v + ': ' + miss + ' pixels where the part map and the picture disagree on transparency');
           // black on a street scene or prop is drawn as is, like fixed (the engine keeps any color it has no name for; Job 5)
