@@ -8017,6 +8017,16 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     }
   }
 
+  // ---------- the Home Screen icon and bottom bar (Designer mailbox Dec 24, app-icon-and-bottom-bar) ----------
+  {
+    const bad = [], html = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8'), link = (html.match(/<link rel="apple-touch-icon"[^>]*>/) || [''])[0], f = path.join(DIST, 'apple-touch-icon.png');
+    if (!/sizes="180x180"/.test(link) || !/href="apple-touch-icon\.png"/.test(link)) bad.push('the page does not name its Home Screen icon: ' + link);
+    if (!fs.existsSync(f)) bad.push('apple-touch-icon.png is not beside the page');
+    else { const b = fs.readFileSync(f); if (b.toString('latin1', 1, 4) !== 'PNG' || b.readUInt32BE(16) !== 180 || b.readUInt32BE(20) !== 180) bad.push('the icon is not a 180 x 180 PNG'); }
+    if (!/<meta name="apple-mobile-web-app-status-bar-style" content="black">/.test(html)) bad.push('the status bar style is not black, so the bottom bar is too tall from the Home Screen');
+    report('the Home Screen icon ships beside the page, and the status bar style is black (Dec 24)', bad);
+  }
+
   // ---------- creator fixes 4. a bigger person in the Creator's mirror (Designer mailbox Dec 22, creator-fixes Job 4) ----------
   {
     const bad = [], { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
