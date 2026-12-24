@@ -2,7 +2,7 @@
 
 Date: 2026-12-24
 From: Designer
-Status: open
+Status: done
 PRs:
 
 Keegan's call (Dec 24, 2026): yes, in today's one batch of last-minute changes. 0 PixelLab gens.

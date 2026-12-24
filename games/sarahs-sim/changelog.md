@@ -2,6 +2,22 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 24, 2026: One last run before Christmas (Designer mailbox, four Dec 24 files)
+
+**Built, 0 PixelLab gens:**
+- **One size on the Style screen** (spec 002, part A): the screen alone decides if people are drawn at 2x. On Keegan's iPhone (390 x 844) Updo, the Santa, witch and bucket hats, the black cap and all of Keegan's looks are no longer half size. Tall hair goes behind the name and the buttons, which still take the tap. The Style camera starts its picture a little higher when hair or a hat reaches up there, so nothing is cut off (`style.js`, `SS.styleBig`).
+- **The Creator follows the same rule.** Its tray is taller, so on 390 x 844 everyone is 1x there, whatever the hair, and on 430 x 932 everyone is 2x.
+- **Outfit outlines** take the color picked, not the color the piece was drawn with: 460 Style-size part maps, plus the outline colors in `engine/art.js`. The striped top cardigan, the ditsy tie blouse and the small map figures are left as they were, as the file says.
+- **Icons that read on a phone:** the whole set, 63 pictures in the new `icons.js`, on the Style, Build, Yard, Furniture and Memory book tabs, the Start menu, the action buttons and the right-edge buttons. The dishes plate has an edge.
+- **App icon:** Louie and Ralph on the Home Screen, shipped beside the page in both builds. The launcher copies it to the Dev site too (`launcher/tools/build.js`).
+- **Bottom bar:** the iPhone status bar style is `black` now, so the bottom bar isn't too tall from the Home Screen icon.
+
+**Checks:** new ones for the one size (every hairstyle and hat, all turns, four screen sizes; the build before fails it), for every icon in its button at 320, 375 and 430 wide, and for the app icon and status bar. The chore sparkle check sets its clock before opening Life, so the Christmas Eve message no longer covers the sparkle.
+
+**Left:** nothing from the four files. Not tried on a phone.
+
+**Lose nothing:** no save key changed, and no piece moved.
+
 ## Dec 24, 2026: The bathtub fits its own two tiles (Designer mailbox, 2026-12-24-sarahs-sim-bathtub-turn.md)
 
 - **Built:** the tub's picture runs along its two tiles at every turn, instead of across them. It uses the same two pictures, mirrored, and sits 4 to 5 px higher so all four feet are on its own tiles (`art.json`: `shift` and the anchors). No PixelLab gens used.

@@ -7924,8 +7924,8 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
   // The screen alone decides the size: every hairstyle and hat on both of them, all four turns, is drawn at the one size for that
   // phone, on the screen from its first painted row. Tall hair goes behind the name chip and buttons, which still win the tap. The
   // Creator holds one size too, and the Style camera shows the whole head. 390 x 844 is Keegan's iPhone from the Home Screen
-  for (const [w, h, st, sb, want] of [[390, 844, 47, 34, 2], [430, 932, 59, 34, 2], [375, 667, 0, 0, 1], [320, 480, 0, 0, 0]]) {
-    const { ctx, page, errors } = await fresh({ w, h, init: () => localStorage.setItem('ss.gift', '1') });
+  for (const [w, h, st, sb, want, scale] of [[390, 844, 47, 34, 2, 3], [430, 932, 59, 34, 2, 3], [375, 667, 0, 0, 1, 2], [320, 480, 0, 0, 0, 2]]) {   // scale: the phone's own pixels, which set how tall the game is (469 on Keegan's, 503 on hers)
+    const { ctx, page, errors } = await fresh({ w, h, scale, init: () => localStorage.setItem('ss.gift', '1') });
     await page.evaluate(([a, b]) => { document.documentElement.style.setProperty('--safe-top', a + 'px'); document.documentElement.style.setProperty('--safe-bottom', b + 'px'); window.dispatchEvent(new Event('resize')); }, [st, sb]); await page.waitForTimeout(150);
     const bad = await page.evaluate(async want => {
       const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -7957,7 +7957,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         }
         o.hair = hair0; if (hat0) o.hat = hat0; else delete o.hat; SS.closeStyle(G); G.confirm = null;
       }
-      if (want === 2 && G.H < 480 && !behind) out.push('no look reaches behind the name chip, so the tap was never tried');
+      if (want === 2 && innerWidth === 390 && G.H !== 469) out.push('the game is ' + G.H + ' tall on Keegan\'s iPhone, not 469'); if (want === 2 && innerWidth === 390 && !behind) out.push('no look reaches behind the name chip, so the tap was never tried');
       // the Creator: one size for every hairstyle, turn and age, never off the top of the screen
       SS.openCreator(G); const m = G.menu, sizes = new Set(); m.tab = 'body';
       for (const age of ['adult', 'kid']) for (const hair of (SS.MADE_HAIR || Object.keys(SS.HAIRSTYLES))) for (const f of [0, 1, 2]) {

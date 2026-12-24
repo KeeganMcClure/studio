@@ -2,7 +2,7 @@
 
 Date: 2026-12-24
 From: Designer
-Status: open
+Status: done
 Needs Keegan: no (Keegan picked "Before tomorrow" on Dec 24)
 
 **Bug, from Keegan's iPhone (390 x 844, Home Screen app):** picking Updo draws Sarah and the mirror at half the size of Pony. Keegan's own figure is always small there.
