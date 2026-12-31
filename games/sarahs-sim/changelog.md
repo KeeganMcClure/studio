@@ -10,9 +10,10 @@ What the Developer has built, newest first. The Designer reads this before every
 - **Together moments:** a sofa turned away must show no pair picture; a facing one may show the sitting-close picture.
 - **Neighbors, group visits and story order** allow for other friends' stories that are ready or still going. The five test copies are only added in the public run.
 - **In bed at night** also expected no private picture; it now takes the picture away for that one step.
+- **Keegan's day:** after dinner a small together moment can keep Keegan busy for about 12 seconds, and the check counted the same activity twice. It now waits until he has moved on.
 - **The backup check** failed once and couldn't be made to fail again in 36 more runs. It read the save twice while the game was playing, so it now reads it once, and a failure names what changed. The cause of that one failure isn't proven.
 
-**Tested on made-up data** with other ids, names and dates, a group of four and five stories, because the real file isn't in the cloud session. The last full run of this version is still going (this line will say how it ended). Four faults put in on purpose (a dated note a day early, a pair picture on a turned-away sofa, two story visits in a day, a kid left out of a party) were all caught.
+**Tested on made-up data** with other ids, names and dates, a group of four and five stories, because the real file isn't in the cloud session. It runs to the end. The last full run had one failure left, Keegan's day, fixed after it (below); that section then passed 48 times out of 48. The public checks passed in full in both art modes before that last fix. Four faults put in on purpose (a dated note a day early, a pair picture on a turned-away sofa, two story visits in a day, a kid left out of a party) were all caught.
 
 **Left:** one run on Keegan's real file, next time a private copy is made.
 

@@ -441,7 +441,9 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       if (!(n.hunger > .6)) out.push('eating Keegan\'s meal does not fill hunger');
       // picks don't repeat until the pool runs out
       const pool = SS_PRIVATE.idleLife.evening.filter(a => a.at !== 'stove'), seen = [];
-      SS.setClock(21, 0); G.save.shown = {}; for (let i = 0; i < pool.length; i++) { G.kday.left = 0; run(1); seen.push(G.kday.text); }
+      SS.setClock(21, 0); G.save.shown = {}; for (let i = 0; i < pool.length; i++) {   // a small together moment (the private build) can hold him where he is: wait until he has moved on
+        const was = G.kday; was.left = 0; run(1); for (let t = 0; t < 1200 && G.kday === was; t++) run(1);   // up to a minute of play
+        if (G.kday === was) out.push('Keegan does not move on from ' + was.text); seen.push(G.kday.text); }
       if (new Set(seen).size !== seen.length) out.push('Keegan repeats an activity before the pool runs out: ' + seen);
       return out;
     });
