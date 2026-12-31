@@ -100,6 +100,7 @@ These rows already exist in the bible's Screens table. This PR points them at th
 
 **The neighborhood around the home** (Keegan, Dec 10, 2026; mockup `mockups/sky-v3.png`, which replaces `sky-v1.png`'s plain sky): the sky gets a ground and a close Philly skyline, all drawn in code, on the game's own iso ground plane so it reads as one place with the home.
 
+- **Seasons:** outside winter, the ground, streets and houses follow `specs/019-seasons-outside.md`, which also replaces the plain rowhouses.
 - **Snowy ground:** a flat ground on the same plane and angle as the lot, reaching about 16 tiles past the lot on every side, with faint tile lines every 4 tiles. It's snow in winter (day `#f3f1ee` with `#e1e5ec` lines, dusk `#e8d3d7` / `#d2bccb`, night `#4a4458` / `#3e3a4c`).
 - **The lawn turns white too:** the lot's green grass shows as snow (the same colors) while it's winter, with its little tufts in the line color. Painted ground and anything placed in the yard keep their own looks.
 - **Streets behind the lot:** a street with a curb along both back edges of the lot (about 3.5 tiles wide, curb about half a tile).
