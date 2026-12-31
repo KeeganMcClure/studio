@@ -56,17 +56,19 @@
     if ((x + y * 2) % 3 === 0) line(c, P(x, y, Z), P(x, y + 1, Z), ln);
   }
   SS.FLOOR_KINDS = ['planks', 'oak', 'walnut', 'herringbone', 'check', 'hex', 'tile', 'carpet', 'cork', 'stone'];
-  function drawGround(c, W, t, look, ground, lawnC) { // the lot: grass with a little winter frost, the path to the front, the yard behind
-    var n = W.lot, c0 = c; c = lawnC || c;   // a snowy lawn goes on its own layer, kept out of the light's tint (Job 4)
+  function drawLawn(c, W, look) { // the lot's grass, in the colors of the ground around it (spec 019); on its own layer, kept out of the light's tint (Job 4)
+    var n = W.lot;
     // in winter the grass is snow in the ground's colors, its tufts in the line color (spec 001 part B; Dec 10 Job 9)
-    var SG = look && look.snowGround, g0 = SG ? SG[0] : '#8bbd73', g1 = SG ? SG[0] : '#86b86e', tuft = SG ? SG[1] : '#79a964', tuftHi = SG ? SG[1] : '#b9e0a2';
+    var SG = look && look.snowGround, g0 = SG ? SG[0] : '#8bbd73', g1 = SG ? SG[3] || SG[0] : '#86b86e', tuft = SG ? SG[1] : '#79a964', tuftHi = SG ? SG[2] || SG[1] : '#b9e0a2';
     poly(c, [P(0, 0), P(n, 0), P(n, n), P(0, n)], g0);
     for (var i = 0; i < n; i++) for (var j = 0; j < n; j++) {
       if ((i + j) % 2) poly(c, [P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)], g1);
       if ((i * 7 + j * 3) % 5 === 0) { var p = P(i + .5, j + .5); R(c, p[0], p[1], 2, 1, tuft); R(c, p[0] + 1, p[1] - 1, 1, 1, tuftHi); }
       if (!SG && look && look.snow && (i * 5 + j * 11) % 4 === 0) { var s = P(i + .3, j + .6); R(c, s[0], s[1], 3, 1, 'rgba(244,241,251,.8)'); }
     }
-    c = c0;
+  }
+  function drawGround(c, W, look, ground, lawnApart) { // the lot: grass (unless it has its own layer), the path to the front, the yard behind
+    var n = W.lot; if (!lawnApart) drawLawn(c, W, look);
     if (ground && SS.drawYardGround) SS.drawYardGround(c, W, ground, P, poly, look);   // the yard's soil, paths and patio (spec 005, part A)
     // the front path from the door to the street
     var ax = W.ax, ay = W.ay;
@@ -188,7 +190,9 @@
           if (ph < 8) for (var ray = 0; ray < 8; ray++) { var an = ray * Math.PI / 4, rr = 1 + ph * .7; R(c, fc[0] + Math.cos(an) * rr, fc[1] + Math.sin(an) * rr * .8, 1, 1, ph > 5 ? 'rgba(255,240,200,.6)' : col); }
         }
         if (look.stars) for (var i = 0; i < 4; i++) { var sp = fa(u0 + .1 + i * .2, b1 - 3 - (i % 2) * 4); R(c, sp[0], sp[1], 1, 1, '#fff'); }
-        if (look.snow) for (var j = 0; j < 5; j++) { var sx = fa(u0 + ((j * .23 + t * .013 * (1 + j % 2)) % 1) * (u1 - u0), b1 - ((j * 7 + t * 1.3) % 24)); R(c, sx[0], sx[1], 1, 1, 'rgba(255,255,255,.9)'); }
+        if (look.falls && look.falls !== 'snow') {   // what falls outside, past the glass too (spec 019, part D2)
+          if (!SS.still()) for (var fj = 0, fs = performance.now() / 1000, wet = look.falls === 'rain', FC = SS.SEASON_DROP[look.falls === 'petals' ? 'spring' : 'fall']; fj < (wet ? 7 : 4); fj++) { var fq = fa(u0 + ((fj * .23 + (wet ? 0 : fs * .05 * (1 + fj % 2))) % 1) * (u1 - u0), b1 - ((fj * 7 + fs * (wet ? 60 : 5)) % 24)); R(c, fq[0], fq[1], wet ? 1 : 2, wet ? 4 : 1, wet ? 'rgba(236,243,250,.7)' : FC[fj % FC.length]); }
+        } else if (look.snow && !(SS.SEASONS_OUT && SS.still())) for (var j = 0; j < 5; j++) { var sx = fa(u0 + ((j * .23 + t * .013 * (1 + j % 2)) % 1) * (u1 - u0), b1 - ((j * 7 + t * 1.3) % 24)); R(c, sx[0], sx[1], 1, 1, 'rgba(255,255,255,.9)'); }
       });
     } else {
       var lit = look.dark > .2;
@@ -317,7 +321,7 @@
     if (d.use === 'bowl') anim = SS.G && SS.G.catFull ? 1 : 0;
     if (d.use === 'litter') anim = SS.G && SS.G.litterLow ? 1 : 0;
     var free = W ? d.spots.map(function (_, i) { return W.spotFree(p, i) ? 1 : 0; }).join('') : '';
-    var grow = d.plant && SS.plantKey ? SS.plantKey(p) : (d.yard === 'out' || d.seasonal || d.garden) && SS.gardenSeason ? SS.gardenSeason() + (d.garden && W && SS.shelteredPiece && SS.shelteredPiece(W, p) ? 'u' : '') : '';   // a plant's stage, thirst and snow; winter on yard pieces (spec 005)
+    var grow = d.plant && SS.plantKey ? SS.plantKey(p) : (d.yard === 'out' || d.seasonal || d.garden) && SS.gardenSeason ? SS.gardenSeason() + SS.outSeason() + (d.garden && W && SS.shelteredPiece && SS.shelteredPiece(W, p) ? 'u' : '') : '';   // a plant's stage, thirst and snow; winter on yard pieces (spec 005)
     return [SS.artVersion(), grow, p.eaten || 0, p.id, p.r || 0, p.wall ? p.wall[2] : '', p.sw || 0, JSON.stringify(p.colors || 0), JSON.stringify(p.pats || 0), p.props === false ? 0 : 1, p.lit ? 1 : 0, (p.work === true ? 3 : p.work || 0) + (p.out ? 'o' : '') + (p.open ? 'O' : '') + (p.opened || '') + (p.craftPic ? 'c' : '') + (p.level !== undefined ? 'l' + p.level : '') + (p.clumps !== undefined ? 'k' + p.clumps : '') + (p.messy ? 'm' : ''), free, anim].join('|');
   };
   // snow on a picture's soil (minigames prompt Dec 11, Job 4). The top is the picture's outline less its sides (each column's
@@ -407,7 +411,7 @@
     }
     // a pictured outdoor bed or planter gets a snow cap in winter (its picture shows bare soil; minigames prompt Dec 11, Job 4):
     // the picture's own soil, found by filling out from the middle of its top, turns to snow, so it fits every picture and turn
-    if (drewArt && d.garden && W && SS.gardenSeason() === 'winter' && !SS.shelteredPiece(W, p)) {
+    if (drewArt && d.garden && W && SS.outSeason() === 'winter' && !SS.shelteredPiece(W, p)) {
       var Ms = SS.Model(null, d, p, { x: 0, y: 0, z: 0, rot: rot }), sideU = Ms.p(0, 0, 0)[1] - Ms.p(0, 0, 1)[1];
       // the sides' height in the picture: the code's height scaled by how much wider the picture is than the code's footprint
       var fx = [Ms.p(0, 0, 0)[0], Ms.p(d.w, 0, 0)[0], Ms.p(d.w, d.d, 0)[0], Ms.p(0, d.d, 0)[0]], cw = Math.max.apply(null, fx) - Math.min.apply(null, fx);
@@ -440,27 +444,34 @@
     var F = o.floor, t = o.t, look = o.look, Zo = o.zoom && o.zoom.z > 1 ? o.zoom : null;
     SS.setLot(W.lot);
     if (!Zo && (c.canvas.width !== WORLD[0] || c.canvas.height !== WORLD[1])) { c.canvas.width = WORLD[0]; c.canvas.height = WORLD[1]; }
-    if (!Zo && BASEZ.cv && BASEZ.cv.width > 1) { BASEZ.cv.width = BASEZ.cv.height = 1; if (BASEZ.lawn) BASEZ.lawn.width = BASEZ.lawn.height = 1; BASEZ.key = null; }   // back at 1x: free the zoom layer
+    if (!Zo && BASEZ.cv && BASEZ.cv.width > 1) { BASEZ.cv.width = BASEZ.cv.height = 1; if (BASEZ.lawn) BASEZ.lawn.width = BASEZ.lawn.height = 1; BASEZ.key = BASEZ.lawnKey = null; }   // back at 1x: free the zoom layer
     ZM = Zo ? { z: Zo.z, tx: -Math.round(Zo.sx * Zo.z), ty: -Math.round(Zo.sy * Zo.z) } : null;
     SS.ZOOM = Zo ? Zo.z : 1;
     try { return drawSceneAt(c, W, o, F, t, look); } finally { ZM = null; SS.ZOOM = 1; c.setTransform(1, 0, 0, 1, 0, 0); }
   };
+  function lawnLayer(L, W, look, F, zk) {
+    var key = [look.snowGround.join(), WORLD.join(), OFF.join(), W.lot, SS.view.k, F > 0 ? 1 : 0, zk].join('|'); if (L.lawnKey === key) return;
+    var b = L.lawn || (L.lawn = document.createElement('canvas')); b.width = WORLD[0] * zk; b.height = WORLD[1] * zk;
+    var c = b.getContext('2d'); c.imageSmoothingEnabled = false; c.setTransform(zk, 0, 0, zk, OFF[0] * zk, OFF[1] * zk); drawLawn(c, W, look);
+    if (F > 0) { c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-atop'; c.fillStyle = 'rgba(34,23,31,.55)'; c.fillRect(0, 0, b.width, b.height); }   // dimmed with the floors below
+    L.lawnKey = key;
+  }
   function drawSceneAt(c, W, o, F, t, look) {
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, c.canvas.width, c.canvas.height);
     set(c, OFF[0], OFF[1]);
     var hits = [];
     // the ground, the floor below (dimmed) and this floor's tiles only change when something is placed or the view
     // changes, so they're drawn once into a layer and reused (o.version counts changes to the home)
-    var key = [F, o.version, look.snow ? 1 : 0, look.snowGround ? look.snowGround[0] : '', W.pieces.length, SS.view.k, o.walls, o.ground ? JSON.stringify(o.ground).length : 0].join('|');
+    var key = [F, o.version, look.snow ? 1 : 0, look.snowGround ? 1 : 0, W.pieces.length, SS.view.k, o.walls, o.ground ? JSON.stringify(o.ground).length : 0].join('|');
     var L = ZM ? BASEZ : BASE, zk = ZM ? ZM.z : 1; if (ZM) key += '|' + zk + (SS.SMOOTH_ON ? '' : 'p') + '|' + SS.artVersion();
     if (L.key !== key) {
       var b = L.cv || (L.cv = document.createElement('canvas')); b.width = WORLD[0] * zk; b.height = WORLD[1] * zk;
       var bc = b.getContext('2d'); bc.imageSmoothingEnabled = false; bc.setTransform(zk, 0, 0, zk, OFF[0] * zk, OFF[1] * zk);
       // in winter the lawn's snow is drawn on its own layer and put behind the home after the light, so it's the same color
       // as the street's snow at every hour (the light's tint made it sand; minigames prompt Dec 11, Job 4)
-      var lc = null; if (look.snowGround) { var lb = L.lawn || (L.lawn = document.createElement('canvas')); lb.width = WORLD[0] * zk; lb.height = WORLD[1] * zk; lc = lb.getContext('2d'); lc.imageSmoothingEnabled = false; lc.setTransform(zk, 0, 0, zk, OFF[0] * zk, OFF[1] * zk); }
-      L.snowLawn = !!lc;
-      drawGround(bc, W, 0, look, o.ground, lc);
+      // (spec 019: in every season; it has its own key, so a blend's steps redraw the lawn and not the home)
+      L.snowLawn = !!look.snowGround;
+      drawGround(bc, W, look, o.ground, L.snowLawn);
       if (F > 0) {
         // every floor below, with its walls always up, so the home reads as one solid building under the floor she's on, and
         // nothing of the rooms below shows through, whatever the walls button says for this floor (Keegan, Nov 29; Nov 26: an
@@ -469,7 +480,6 @@
         for (var fb = 0; fb < F; fb++) drawFloorLayer(bc, W, fb, below, null, true);
         // dim everything drawn so far (the floors below and the ground)
         bc.save(); bc.setTransform(1, 0, 0, 1, 0, 0); bc.globalCompositeOperation = 'source-atop'; bc.fillStyle = 'rgba(34,23,31,.55)'; bc.fillRect(0, 0, b.width, b.height); bc.restore();
-        if (lc) { lc.save(); lc.setTransform(1, 0, 0, 1, 0, 0); lc.globalCompositeOperation = 'source-atop'; lc.fillStyle = 'rgba(34,23,31,.55)'; lc.fillRect(0, 0, lc.canvas.width, lc.canvas.height); lc.restore(); }
       }
       drawFloorTiles(bc, W, F, F * FH);
       L.key = key;
@@ -481,7 +491,7 @@
     drawFloorLayer(c, W, F, S ? Object.assign({}, o, { shade: S.shade, view: view, dyn: dyn }) : o, hits, false, true);
     if (S) SS.lightDraw(c, W, o, S, dyn, view);
     else applyLight(c, W, F, o);
-    if (L.snowLawn) { c.save(); c.setTransform(1, 0, 0, 1, ZM ? ZM.tx : 0, ZM ? ZM.ty : 0); c.globalCompositeOperation = 'destination-over'; c.drawImage(L.lawn, 0, 0); c.restore(); set(c, OFF[0], OFF[1]); }
+    if (L.snowLawn) { lawnLayer(L, W, look, F, zk); c.save(); c.setTransform(1, 0, 0, 1, ZM ? ZM.tx : 0, ZM ? ZM.ty : 0); c.globalCompositeOperation = 'destination-over'; c.drawImage(L.lawn, 0, 0); c.restore(); set(c, OFF[0], OFF[1]); }
     if (S) SS.lightOver(c, o, S, view);   // halos round what shines, and the front windows' warm patches over the snow
     if (SS.TG && !o.camera) { SS.TG.drawLight(c, W, F, F * FH); SS.TG.drawTop(c, W, F, F * FH); }   // a room's warm light, then hearts and props (together.js)
     c.setTransform(1, 0, 0, 1, 0, 0);

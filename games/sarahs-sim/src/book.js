@@ -127,7 +127,7 @@
     'bday-keegan': function (d) { return daysTo(d, 2, 17) <= SOON; },
     'anniversary': function (d) { return daysTo(d, 6, 10) <= SOON; },
     'holiday-year': function () { return ['first-snow', 'xmas-morning', 'nye', 'valentines', 'spring', 'july4', 'halloween', 'thanksgiving', 'bday-sarah', 'bday-keegan'].every(SS.hasMoment); },
-    'snow-beds': function (d) { return (SS.gardenSeason ? SS.gardenSeason(d) : SS.season(d)) === 'winter'; },
+    'snow-beds': function (d) { return SS.outSeason(d) === 'winter'; },
     'pumpkin': function (d) { var s = SS.gardenSeason ? SS.gardenSeason(d) : SS.season(d); return s === 'summer' || s === 'fall'; }
   };
   // moments that need a visitor to have come first (visitors knock in Life only)

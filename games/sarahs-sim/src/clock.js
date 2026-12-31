@@ -27,15 +27,19 @@
     var snow = season(d) === 'winter', december = d.getMonth() === 11;
     // in winter the lot's grass shows as snow, in the ground's colors by the sky (spec 001 part B; Dec 10 Job 9): rounded to
     // the nearest of the three skies, so the scene's cache doesn't redraw every minute of a blend
-    var snowGround = null; if (snow && SS.skyWeights) { var sw = SS.skyWeights(d), sk = sw.day >= sw.dusk && sw.day >= sw.night ? 'day' : sw.dusk >= sw.night ? 'dusk' : 'night'; snowGround = [SS.SKY_PAL[sk].snow, SS.SKY_PAL[sk].snowSh]; }
-    if (mode !== 'life') return { tint: null, sky: ['#7f9fcf', '#d6e4f3'], glow: .55, dark: 0, stars: false, snow: snow, snowGround: snowGround, december: december, name: 'day' };
+    // (spec 019: in every season, the lawn takes the colors of the ground around it: the ground, its lines, the tufts' highlight
+    // and the second square)
+    var out = SS.SEASONS_OUT && SS.skyAt ? SS.skyAt(d) : null, rain = !!(out && out.rain), falls = out ? rain ? 'rain' : { winter: 'snow', spring: 'petals', fall: 'leaves' }[out.sea] || null : snow ? 'snow' : null;
+    var snowGround = null; if (out) snowGround = [out.snow, out.snowSh, out.hi, out.lawn]; else if (snow && SS.skyWeights) { var sw = SS.skyWeights(d), sk = sw.day >= sw.dusk && sw.day >= sw.night ? 'day' : sw.dusk >= sw.night ? 'dusk' : 'night'; snowGround = [SS.SKY_PAL[sk].snow, SS.SKY_PAL[sk].snowSh]; }
+    if (mode !== 'life') return { tint: null, sky: rain ? ['#8b9db4', '#d1d5da'] : ['#7f9fcf', '#d6e4f3'], glow: .55, dark: 0, stars: false, rain: rain, falls: falls, snow: snow, snowGround: snowGround, december: december, name: 'day' };
     var m = d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60;
     for (var i = 0; i < K.length - 1; i++) if (m >= K[i][0] && m <= K[i + 1][0]) break;
     var a = K[i], b = K[i + 1], k = (m - a[0]) / Math.max(1, b[0] - a[0]);
     k = k * k * (3 - 2 * k);   // smooth edges
     var A = a[1], B = b[1], h = d.getHours(), mul = mixHex(A.mul, B.mul, k);
+    var gray = function (col, i) { return rain ? mixHex(col, ['#8f9cab', '#cfd0d2'][i], .75 * (1 - (A.dark + (B.dark - A.dark) * k))) : col; };   // a rainy day's sky in the windows
     return { tint: mul === '#ffffff' ? null : mul,
-      sky: [mixHex(A.sky[0], B.sky[0], k), mixHex(A.sky[1], B.sky[1], k)], glow: A.glow + (B.glow - A.glow) * k, dark: A.dark + (B.dark - A.dark) * k,
+      sky: [gray(mixHex(A.sky[0], B.sky[0], k), 0), gray(mixHex(A.sky[1], B.sky[1], k), 1)], rain: rain, falls: falls, glow: A.glow + (B.glow - A.glow) * k, dark: A.dark + (B.dark - A.dark) * k,
       stars: (A.stars + (B.stars - A.stars) * k) > .5, snow: snow, snowGround: snowGround, december: december, fireworks: (d.getMonth() === 6 && d.getDate() === 4) || (SS.newYearMidnight ? SS.newYearMidnight(d) : false),
       name: h >= 6 && h < 11 ? 'morning' : h >= 11 && h < 17 ? 'daytime' : h >= 17 && h < 22 ? 'evening' : 'late night' };
   };

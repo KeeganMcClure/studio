@@ -6,7 +6,7 @@
 // its card says what she can do: Go in (her homes), Knock to say hi (from their visit 2), Redo their home (from visit 4;
 // the story's 600-coin gig the first time, free changes after), Invite over (Friends, part E), or Build here (an empty lot).
 (function () {
-  var TW = 24, TH = 12, OX = 0, OY = 0, DEEP = 3.5, c, WIN = false, NIGHT = false, FALL = false, ST = { flip: false, wear: null };
+  var TW = 24, TH = 12, OX = 0, OY = 0, DEEP = 3.5, c, WIN = false, NIGHT = false, FALL = false, XMAS = false, RAIN = false, SEA = 'winter', OUT = false, ST = { flip: false, wear: null };
   function iso(x, y) { return [OX + (x - y) * TW / 2, OY + (x + y) * TH / 2]; }
   function up(p, h) { return [p[0], p[1] - h]; }
   function poly(pts, fill, stroke) { c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (var i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]); c.closePath(); if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.strokeStyle = stroke; c.lineWidth = 1; c.stroke(); } }
@@ -45,10 +45,12 @@
   // ---------- sky and the rooftops of the next street ----------
   function sky(W, H, t) {
     var g = c.createLinearGradient(0, 0, 0, 200);
-    if (!NIGHT) { g.addColorStop(0, '#8fbfe6'); g.addColorStop(.7, '#f4d8bd'); g.addColorStop(1, '#f6c79b'); }
+    if (!NIGHT && RAIN) { g.addColorStop(0, '#8f9cab'); g.addColorStop(.7, '#b9bfc7'); g.addColorStop(1, '#c4c4c6'); }
+    else if (!NIGHT) { g.addColorStop(0, '#8fbfe6'); g.addColorStop(.7, '#f4d8bd'); g.addColorStop(1, '#f6c79b'); }
     else { g.addColorStop(0, '#2b2d58'); g.addColorStop(.6, '#5b4a7a'); g.addColorStop(1, '#b4788a'); }
     c.fillStyle = g; c.fillRect(0, 0, W, H);
-    if (!NIGHT) {
+    if (RAIN) { /* grey all over: no sun-white clouds, moon or stars */ }
+    else if (!NIGHT) {
       [[40, 30, 20], [170, 22, 26], [215, 52, 14]].forEach(function (cl, i) { var x = (cl[0] + t * .3 * (i + 1)) % (W + 50) - 25; c.fillStyle = 'rgba(255,250,244,.85)'; c.beginPath(); c.ellipse(x, cl[1], cl[2], cl[2] * .33, 0, 0, 7); c.ellipse(x + cl[2] * .5, cl[1] - 3, cl[2] * .55, cl[2] * .3, 0, 0, 7); c.fill(); });
     } else {
       for (var s = 0; s < 30; s++) { var tw = (Math.floor(t / 2) + s) % 7 === 0; R(hash(s, 9) * W, hash(9, s) * 90, 1, 1, tw ? 'rgba(255,255,255,.4)' : 'rgba(255,255,255,.85)'); }
@@ -165,7 +167,7 @@
     var kb = F(xd + wd - .18, hb + 17); R(kb[0] - 1, kb[1], 2, 2, '#e7bb4f');
     var lamp = F(xd + wd + .32, 34); R(lamp[0] - 1, lamp[1], 3, 6, '#2f2a33'); R(lamp[0], lamp[1] + 1, 1, 4, NIGHT ? '#ffe08a' : '#e8d9b0');
     if (NIGHT) { var g = c.createRadialGradient(lamp[0], lamp[1] + 3, 1, lamp[0], lamp[1] + 3, 20); g.addColorStop(0, P.glow + '.5)'); g.addColorStop(1, P.glow + '0)'); c.fillStyle = g; c.fillRect(lamp[0] - 20, lamp[1] - 17, 40, 40);
-      var wr = F(xd + wd / 2, 32); c.strokeStyle = '#33603a'; c.lineWidth = 3; c.beginPath(); c.arc(wr[0], wr[1], 4, 0, 7); c.stroke(); c.lineWidth = 1; R(wr[0] - 1, wr[1] + 3, 3, 2, '#d2363c'); }
+      if (XMAS) { var wr = F(xd + wd / 2, 32); c.strokeStyle = '#33603a'; c.lineWidth = 3; c.beginPath(); c.arc(wr[0], wr[1], 4, 0, 7); c.stroke(); c.lineWidth = 1; R(wr[0] - 1, wr[1] + 3, 3, 2, '#d2363c'); } }
     var num = F(xd + wd / 2, ht + 3); // a brass house number plate, no real address
     R(num[0] - 2, num[1] - 1, 4, 2, '#e7bb4f');
   }
@@ -175,10 +177,10 @@
     // snow, string lights, door wreath and lamp glow stay code on top (the art list's notes)
     var hid = 'street-' + (o.who || o.k), a0 = F(x0, 0);
     if (o.who && SS.artScene(c, hid, a0[0], a0[1], false, { glass: NIGHT ? (o.blackout ? '#3b3550' : '#ffcf7a') : '#9ec3dc' })) {
-      SS.artTouches(c, 'street', hid, 'one', a0[0], a0[1], SS.gardenSeason());
-      if (WIN) { fq(x0 - .05, x1 + .05, h + 5, h + 7, P.snow); stringLightsOn(x0, x1, h, t); }
+      SS.artTouches(c, 'street', hid, 'one', a0[0], a0[1], SEA);
+      if (WIN) { fq(x0 - .05, x1 + .05, h + 5, h + 7, P.snow); if (XMAS) stringLightsOn(x0, x1, h, t); }
       var xd2 = o.doorAt === 'L' ? x0 + .35 : x1 - 1.15, lp = F(xd2 + .8 + .32, 34);
-      if (NIGHT) { var g2 = c.createRadialGradient(lp[0], lp[1] + 3, 1, lp[0], lp[1] + 3, 20); g2.addColorStop(0, P.glow + '.5)'); g2.addColorStop(1, P.glow + '0)'); c.fillStyle = g2; c.fillRect(lp[0] - 20, lp[1] - 17, 40, 40);
+      if (NIGHT) { var g2 = c.createRadialGradient(lp[0], lp[1] + 3, 1, lp[0], lp[1] + 3, 20); g2.addColorStop(0, P.glow + '.5)'); g2.addColorStop(1, P.glow + '0)'); c.fillStyle = g2; c.fillRect(lp[0] - 20, lp[1] - 17, 40, 40); if (!XMAS) return;
         var wr2 = F(xd2 + .4, 32); c.strokeStyle = '#33603a'; c.lineWidth = 3; c.beginPath(); c.arc(wr2[0], wr2[1], 4, 0, 7); c.stroke(); c.lineWidth = 1; R(wr2[0] - 1, wr2[1] + 3, 3, 2, '#d2363c'); }
       return;
     }
@@ -231,7 +233,7 @@
     if (o.who === 'dot' && !o.corner) windowBox(xw, .9, 14, flowers);
     door(o, xd, wd, t);
     stoop(xd, wd);
-    if (WIN) stringLightsOn(x0, x1, h, t);
+    if (WIN && XMAS) stringLightsOn(x0, x1, h, t);
   }
   function vtF(s, p, col) { c.font = '8px "VT323", monospace'; c.fillStyle = col; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillText(s, p[0] + 1, p[1] + 5); }
   function catInWindow(xa, w, hb) { // Ralph's shape on the sill, watching the street
@@ -286,21 +288,23 @@
   // ---------- the street side: trees, lamps, the corner, the park ----------
   function tree(x, y, t) {
     var b = iso(x, y);
-    if (SS.artScene(c, WIN ? 'street-tree-bare' : 'street-tree', b[0], b[1], false, WIN ? null : { leaves: P.fall[0] })) {   // a PixelLab tree, its leaves in the season's color
-      if (WIN) for (var k0 = 0; k0 < 9; k0++) { var on0 = (Math.floor(t / 2) + k0) % 4 !== 0, lx0 = b[0] - 12 + hash(k0, x) * 24, ly0 = b[1] - 46 + hash(x, k0) * 20; if (on0) { c.fillStyle = 'rgba(255,225,150,.35)'; c.beginPath(); c.arc(lx0, ly0, 3, 0, 7); c.fill(); } R(lx0, ly0, 2, 2, on0 ? '#ffe08a' : '#8a7a80'); }
-      else for (var f0 = 0; f0 < 3; f0++) { var fy0 = (t * 2 + f0 * 13 + x * 7) % 40; R(b[0] - 10 + f0 * 9 + Math.round(Math.sin((t + f0) / 2) * 3), b[1] - 34 + fy0, 2, 1, P.fall[f0]); }
+    var own = OUT && !WIN && SS.streetTree(P.fall[0], SEA), drops = !OUT || (SEA !== 'summer' && !RAIN && !SS.still());   // its pit in stone and no stray orange (spec 019, part C6)
+    if (own) c.drawImage(own.cv, Math.round(b[0]) - own.an[0], Math.round(b[1]) - own.an[1]);
+    if (own || SS.artScene(c, WIN ? 'street-tree-bare' : 'street-tree', b[0], b[1], false, WIN ? null : { leaves: P.fall[0] })) {   // a PixelLab tree, its leaves in the season's color
+      if (WIN) { if (XMAS) for (var k0 = 0; k0 < 9; k0++) { var on0 = (Math.floor(t / 2) + k0) % 4 !== 0, lx0 = b[0] - 12 + hash(k0, x) * 24, ly0 = b[1] - 46 + hash(x, k0) * 20; if (on0) { c.fillStyle = 'rgba(255,225,150,.35)'; c.beginPath(); c.arc(lx0, ly0, 3, 0, 7); c.fill(); } R(lx0, ly0, 2, 2, on0 ? '#ffe08a' : '#8a7a80'); } }
+      else if (drops) for (var f0 = 0; f0 < 3; f0++) { var fy0 = (t * 2 + f0 * 13 + x * 7) % 40; R(b[0] - 10 + f0 * 9 + Math.round(Math.sin((t + f0) / 2) * 3), b[1] - 34 + fy0, 2, 1, P.fall[f0]); }
       return;
     }
     quadAt(b, 'rgba(60,40,30,.25)');
     R(b[0] - 2, b[1] - 34, 4, 34, '#6b4a30'); R(b[0] - 2, b[1] - 34, 1, 34, '#8e6a48');
     poly([iso(x - .45, y - .45), iso(x + .45, y - .45), iso(x + .45, y + .45), iso(x - .45, y + .45)], WIN ? P.snow3 : '#6b4a30');
     if (WIN) { c.strokeStyle = '#4a3a4a'; c.lineWidth = 2; [[-14, -58], [12, -56], [0, -68], [-8, -46], [9, -44]].forEach(function (d) { c.beginPath(); c.moveTo(b[0], b[1] - 32); c.quadraticCurveTo(b[0] + d[0] * .3, b[1] + d[1] * .7, b[0] + d[0], b[1] + d[1]); c.stroke(); R(b[0] + d[0] - 2, b[1] + d[1] - 1, 5, 2, P.snow); }); c.lineWidth = 1;
-      for (var k = 0; k < 9; k++) { var on = (Math.floor(t / 2) + k) % 4 !== 0, lx = b[0] - 12 + hash(k, x) * 24, ly = b[1] - 62 + hash(x, k) * 26; if (on) { c.fillStyle = 'rgba(255,225,150,.35)'; c.beginPath(); c.arc(lx, ly, 3, 0, 7); c.fill(); } R(lx, ly, 2, 2, on ? '#ffe08a' : '#8a7a80'); }
+      if (XMAS) for (var k = 0; k < 9; k++) { var on = (Math.floor(t / 2) + k) % 4 !== 0, lx = b[0] - 12 + hash(k, x) * 24, ly = b[1] - 62 + hash(x, k) * 26; if (on) { c.fillStyle = 'rgba(255,225,150,.35)'; c.beginPath(); c.arc(lx, ly, 3, 0, 7); c.fill(); } R(lx, ly, 2, 2, on ? '#ffe08a' : '#8a7a80'); }
       return; }
     var sway = Math.round(Math.sin((t + x) / 3));
     [[0, -50, 17, 2], [-11, -42, 11, 2], [11, -43, 12, 0], [-3, -61, 11, 0]].forEach(function (q) { c.fillStyle = P.fall[q[3]]; c.beginPath(); c.arc(b[0] + q[0] + sway, b[1] + q[1], q[2], 0, 7); c.fill(); });
     [[-4, -53, 12, 1], [-12, -44, 6, 3], [8, -47, 7, 1], [-5, -63, 6, 3]].forEach(function (q) { c.fillStyle = P.fall[q[3]]; c.beginPath(); c.arc(b[0] + q[0] + sway, b[1] + q[1], q[2], 0, 7); c.fill(); });
-    for (var f = 0; f < 3; f++) { var fy = (t * 2 + f * 13 + x * 7) % 40; R(b[0] - 10 + f * 9 + Math.round(Math.sin((t + f) / 2) * 3), b[1] - 34 + fy, 2, 1, P.fall[f]); }
+    if (drops) for (var f = 0; f < 3; f++) { var fy = (t * 2 + f * 13 + x * 7) % 40; R(b[0] - 10 + f * 9 + Math.round(Math.sin((t + f) / 2) * 3), b[1] - 34 + fy, 2, 1, P.fall[f]); }
   }
   function quadAt(b, col) { c.fillStyle = col; c.beginPath(); c.ellipse(b[0] + 3, b[1] + 1, 12, 5, 0, 0, 7); c.fill(); }
   function lampPost(x, y, t) {
@@ -313,7 +317,8 @@
   // the glow, the light on the sidewalk, the snow cap and the wreath, over either lamp (the art list keeps them code)
   function lampTouches(b) {
     if (NIGHT) { var g = c.createRadialGradient(b[0], b[1] - 45, 2, b[0], b[1] - 45, 40); g.addColorStop(0, P.glow + '.5)'); g.addColorStop(1, P.glow + '0)'); c.fillStyle = g; c.fillRect(b[0] - 40, b[1] - 85, 80, 80);
-      c.fillStyle = 'rgba(255,220,150,.18)'; c.beginPath(); c.ellipse(b[0], b[1], 22, 9, 0, 0, 7); c.fill(); R(b[0] - 5, b[1] - 53, 11, 2, P.snow);
+      c.fillStyle = 'rgba(255,220,150,.18)'; c.beginPath(); c.ellipse(b[0], b[1], 22, 9, 0, 0, 7); c.fill(); if (WIN || !OUT) R(b[0] - 5, b[1] - 53, 11, 2, P.snow);
+      if (!XMAS) return;
       // a wreath on the lamp post
       c.strokeStyle = '#33603a'; c.lineWidth = 2; c.beginPath(); c.arc(b[0] + 0.5, b[1] - 30, 4, 0, 7); c.stroke(); c.lineWidth = 1; R(b[0] - 1, b[1] - 27, 4, 2, '#d2363c'); }
   }
@@ -481,7 +486,9 @@
   SS.drawStreet = function (G, W, H) {
     var m = G.menu, t = G.t || 0, now = performance.now(), dt = Math.min(.1, (now - (m.lt || now)) / 1000); m.lt = now;
     c = G.c; c.imageSmoothingEnabled = false;
-    var season = SS.gardenSeason(), look = G.look || {};
+    var season = SEA = SS.outSeason(), look = G.look || {};
+    // Christmas's lights and wreaths only on its own season days (spec 019, part A4); without the seasons switch, as before
+    OUT = SS.SEASONS_OUT; XMAS = !OUT || !SS.inSeason || SS.inSeason('christmas', SS.now()); RAIN = OUT && SS.rainyDay();
     WIN = season === 'winter'; NIGHT = (look.dark || 0) > .35; FALL = season === 'fall'; P.fall = SEASON_LEAVES[season];
     ST.wear = SS.mapWear ? SS.mapWear(G, 'sarah') : null;
     // walking
@@ -506,7 +513,8 @@
     [[2.8, 9.4], [13.2, 9.6], [21, 9.2]].forEach(function (p) { tree(p[0], p[1], t + 3); });
     // deeper in the park, seen only on tall phones: more trees and two benches, back to front, skipped when off the screen
     PARK.forEach(function (b) { var p = iso(b[0], b[1]); if (p[0] < -40 || p[0] > W + 40 || p[1] > H + 80) return; if (b[2]) bench(b[0], b[1]); else tree(b[0], b[1], t + 3); });
-    if (WIN) { for (var i = 0; i < 46; i++) { var sx = (i * 37 + t * (i % 3 + 1)) % W, sy = (i * 53 + t * 2 * (1 + i % 2)) % (H - trayH); c.fillStyle = 'rgba(255,255,255,' + (.5 + (i % 3) * .15) + ')'; c.fillRect(sx, sy, 1 + (i % 4 === 0), 1 + (i % 4 === 0)); } }
+    if (WIN && !(OUT && SS.still())) { for (var i = 0; i < 46; i++) { var sx = (i * 37 + t * (i % 3 + 1)) % W, sy = (i * 53 + t * 2 * (1 + i % 2)) % (H - trayH); c.fillStyle = 'rgba(255,255,255,' + (.5 + (i % 3) * .15) + ')'; c.fillRect(sx, sy, 1 + (i % 4 === 0), 1 + (i % 4 === 0)); } }
+    if (RAIN) { c.fillStyle = 'rgba(70,80,98,.16)'; c.fillRect(0, 0, W, H - trayH); c.save(); c.beginPath(); c.rect(0, 0, W, H - trayH); c.clip(); SS.rainOver(c, W, H, NIGHT ? 1 : 0); c.restore(); }   // a rainy day (spec 019, part D4)
     if (look.dark && !NIGHT) { c.fillStyle = 'rgba(40,24,60,' + (look.dark * .5).toFixed(2) + ')'; c.fillRect(0, 0, W, H - trayH); }   // dusk
     // name tags, and a tap on any home walks there
     PLOTS.forEach(function (q, i) {

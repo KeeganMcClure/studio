@@ -77,7 +77,9 @@
     var row = SS.plantRow(p); if (!row || SS.plantSheltered(W, p)) return false;
     return SS.gardenSeason() === 'winter' && row.seasons.indexOf('winter') < 0;
   };
-  SS.plantKey = function (p) { var W = SS.G && SS.G.W; return SS.plantStage(p) + (p.w !== undefined && p.w <= 0 ? 'd' : '') + (W && SS.plantResting(W, p) ? 's' : ''); };
+  // resting and drawn under snow: the snow goes on March 1 with the rest of it (spec 019, part A), the rest lasts until spring
+  SS.plantSnowed = function (W, p) { return SS.plantResting(W, p) && SS.outSeason() === 'winter'; };
+  SS.plantKey = function (p) { var W = SS.G && SS.G.W; return SS.plantStage(p) + (p.w !== undefined && p.w <= 0 ? 'd' : '') + (W && SS.plantSnowed(W, p) ? 's' : ''); };
   // can this plant go in now? Outdoors: its own season (or the all-year list outside winter); sheltered: the all-year list
   // and its season. Sandbox: anything, any time (part B, Sandbox)
   SS.plantInSeason = function (row, sheltered) {
@@ -191,7 +193,7 @@
             return;
           }
           var W = SS.G && SS.G.W;
-          drawPlant(c, x, y, row, SS.plantStage(inst), inst.w !== undefined && inst.w <= 0, !!(W && SS.plantResting(W, inst)));
+          drawPlant(c, x, y, row, SS.plantStage(inst), inst.w !== undefined && inst.w <= 0, !!(W && SS.plantSnowed(W, inst)));
         }, [.3, 30]);
       } };
     C.push(d); SS.DEF[d.id] = d;
@@ -277,7 +279,7 @@
     W.pieces.forEach(function (p) { if (SS.DEF[p.id] && SS.DEF[p.id].plant && SS.plantStage(p) === 3) grewSeen(G, p); });
     if (W.pieces.some(function (p) { return p.id === 'greenhouse'; })) gardenMoment(G, 'greenhouse');
     var beds = W.pieces.filter(function (p) { var d = SS.DEF[p.id]; return d && d.garden; });
-    if (SS.gardenSeason() === 'winter' && beds.some(function (b) { return SS.DEF[b.id].yard === 'out' && !W.room(0, b.x, b.y); })) gardenMoment(G, 'snow-beds');
+    if (SS.outSeason() === 'winter' && beds.some(function (b) { return SS.DEF[b.id].yard === 'out' && !W.room(0, b.x, b.y); })) gardenMoment(G, 'snow-beds');
     beds.forEach(function (b) {
       var d = SS.DEF[b.id]; if (d.spots.length < 2) return;
       var kids = W.stacked(b).filter(function (q) { return SS.DEF[q.id].plant && SS.plantStage(q) === 3; });
@@ -374,7 +376,7 @@
     var left = Math.max(0, SS.plantFull(row) - (p.g || 0)), days = Math.ceil(left / DAY), hrs = Math.ceil(left / 36e5);
     var when = st === 3 ? 'ready now' : left < DAY ? 'ready in ' + hrs + (hrs === 1 ? ' hour' : ' hours') : 'ready in ' + days + (days === 1 ? ' day' : ' days');
     var line = (p.t0 ? 'Planted ' + fmtDate(p.t0) + ' · ' : '') + when;
-    var water = G.mode !== 'life' ? 'Sandbox: no watering' : SS.plantResting(W, p) ? 'Resting under the snow' : p.w <= 0 ? 'Ready for a drink' : p.w > .66 ? 'Happy' : p.w > .33 ? 'Doing fine' : 'Could use water soon';   // softer words (gentler, Job 2)
+    var water = G.mode !== 'life' ? 'Sandbox: no watering' : SS.plantSnowed(W, p) ? 'Resting under the snow' : SS.plantResting(W, p) ? 'Resting until spring' : p.w <= 0 ? 'Ready for a drink' : p.w > .66 ? 'Happy' : p.w > .33 ? 'Doing fine' : 'Could use water soon';   // softer words (gentler, Job 2)
     return { row: row, st: st, line: line, water: water };
   };
   SS.drawPlantTray = function (G, W, H, y, modeTabs) {

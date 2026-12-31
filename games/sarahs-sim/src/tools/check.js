@@ -138,8 +138,8 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     const rows = await page.evaluate(() => SSG.hits.filter(hh => hh.y > 100).map(hh => [hh.x + hh.w / 2, hh.y + hh.h / 2]));
     await tapAt(page, rows[2][0], rows[2][1]); await page.waitForTimeout(200);
     if (await page.evaluate(() => SSG.mode) !== 'life') bad.push('tapping Life does not open Life');
-    const lifeCount = await page.evaluate(() => SSG.W.pieces.length);
-    if (lifeCount === sbCount) bad.push('Life shows the change made in Sandbox');
+    // by the piece itself, not a count: from Christmas Day a gift under the tree could make the counts match by chance
+    if (!await page.evaluate(() => SSG.W.pieces.some(q => q.id === 'club-armchair'))) bad.push('Life shows the change made in Sandbox');
     if (await page.evaluate(() => SSG.save.coins) !== 500) bad.push('Life does not start with 500 coins');
     // Continue opens the mode played last
     await reload(page); await page.keyboard.press('z'); await page.waitForTimeout(200);
@@ -574,9 +574,10 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
   // ---------- 6b. Sarah's playtest bugs (Nov 26) ----------
   {
     const bad = [];
+    // (an ordinary day here, in the turned home and at the chore sparkle: on a holiday the game opens looking at its decorations, with a message)
     // 1. the charger hunt never takes over every tap: a tap on the floor stops looking and walks her there
     {
-      const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+      const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-11-10' });
       await page.evaluate(() => { SSG.confirm = null; SS.setClock(14, 0); SSG.openMode('life'); SS.stopSarahIdle(SSG); SS.stopActions(SSG); SSG.setFloor(0); SS.startHunt(SSG); SSG.toastT = null; });
       await page.waitForTimeout(200);
       await tapAt(page, 120, 150);
@@ -1620,7 +1621,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
   // ---------- 6c. turning the home (bible, Building, Turning the home; spec 001, part B) ----------
   {
     const bad = [];
-    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-11-10' });
     await page.evaluate(() => { SSG.confirm = null; SS.setClock(14, 0); SSG.openMode('sandbox'); SSG.toastT = null; });
     await page.waitForTimeout(200);
     // the turn button under the walls button: a quarter turn, the same spot in the middle and the same zoom
@@ -2897,13 +2898,13 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
 
   // ---------- minigames Job 5: the camera photo has the sky ----------
   // the photo shows the sky, street and rowhouses behind the home, as the viewfinder does (it was black), and so does every
-  // Guide picture (G.renderShot); sampled at 11 AM, when the sky is light
+  // Guide picture (G.renderShot); sampled at 11 AM, when the sky is light. Dark means the old black, not a drawn house's brick or window
   {
     const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-12-26&clock=11:00', w: 430, h: 739 });
     const r = await page.evaluate(async () => {
       const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 20))));
       G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; G.toastT = null;
-      const dark = (cv, rows) => { const d = cv.getContext('2d').getImageData(0, 0, cv.width, rows).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] < 150) n++; return n / (d.length / 4); };
+      const dark = (cv, rows) => { const d = cv.getContext('2d').getImageData(0, 0, cv.width, rows).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] < 40) n++; return n / (d.length / 4); };
       SS.openCamera(G); await frame(); await frame(); SS.snap(G); const im = G.camera.shot.img;
       const k = dark(im, Math.max(4, Math.round(im.height / 20))); if (k > .05) out.push(`the photo is ${Math.round(k * 100)}% dark along its top`);
       G.camera = null; await frame();
@@ -6269,13 +6270,13 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     const bad = await page.evaluate(async () => {
       await StudioArt.ready; if (StudioArt.loadAll) await StudioArt.loadAll();
       const G = SSG, out = [], art = StudioArt.any(); G.confirm = null; G.menu = null; G.openMode('life'); SS.setClock(14, 0); G.knock = null; SS.stopActions(G);
-      const W = G.W, s = G.people.sarah, K = G.people.keegan, L = G.cats.louie, rnd = Math.random, blink = StudioRig.blink;
+      const W = G.W, s = G.people.sarah, K = G.people.keegan, L = G.cats.louie, rnd = Math.random, blink = StudioRig.blink, idle = StudioRig.idle;
       const shot = (a, z) => { const cv = document.createElement('canvas'); cv.width = 100 * z; cv.height = 100 * z; const c = cv.getContext('2d'); SS.ZOOM = z; try { c.scale(z, z); a.draw(c, [50, 80]); } finally { SS.ZOOM = 1; } return cv.toDataURL(); };
       const free = (f, x, y) => W.walkable(f, x, y) && !W.stairAt(f, x, y);
       let spot = null; for (let y = 1; y < 30 && !spot; y++) for (let x = 1; x < 30 && !spot; x++) if (free(0, x, y) && free(0, x + 2, y) && free(0, x + 1, y)) spot = [x, y];
       if (!spot) return ['no room for the two of them'];
       const put = (a, x, y) => { SS.agentGetUp(G, a); a.f = 0; a.x = x + .5; a.y = y + .5; a.path = []; a.act = null; a.arms = null; a.face = null; a.glance = null; a.wink = 0; a.settleAt = 0; a.poseWas = a.pose; };
-      StudioRig.blink = () => false;
+      StudioRig.blink = () => false; StudioRig.idle = () => null;   // the breath held too: it moves the figure 1 px and looked like a wink
       try {
         put(s, spot[0], spot[1]); put(K, spot[0] + 2, spot[1]);
         // the glance: idle and close, one of them turns to face the other for 2 to 4 seconds
@@ -6314,7 +6315,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
           L.side = true; L.bubble = { icon: 'blink', until: performance.now() + 1400 }; shutN = 0; shot(L, 1); L.bubble = null; L.side = false; if (shutN) out.push('a cat sitting side-on blinks with the front sit picture');
         } finally { SS.artCatPet = pet; }
         L.bubble = null; const plain = shot(L, 3); if (!plain) out.push('the cat does not draw');
-      } finally { Math.random = rnd; StudioRig.blink = blink; }
+      } finally { Math.random = rnd; StudioRig.blink = blink; StudioRig.idle = idle; }
       return out;
     });
     report('small cute touches: a glance at the other or a passing cat, a one-eye wink for 300 ms, the cats\' slow blink at 1x and 3x (Keegan, Dec 13, fix 7)', bad.concat(errors)); await ctx.close();
@@ -6576,6 +6577,61 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       return out;
     });
     report('a visitor\'s glasses sit on the eyes of every face picture (Keegan, Dec 13)' + (ART_CODE ? ' (no face pictures with ?art=code)' : ''), bad.concat(errors)); await ctx.close();
+  }
+
+  // ---------- seasons outside the home (spec 019) ----------
+  // the lawn is the color of the ground around it in every season and sky, on screen; on Feb 28 everything outside is snowy and on
+  // Mar 1 nothing is; the date picks the rain; Christmas's lights only on its season days; reduced motion stills what falls;
+  // and the switch brings back the old outside, the same all year
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2027-02-28&clock=12:00', w: 430, h: 932 });
+    const bad = await page.evaluate(async code => {
+      await StudioArt.ready; if (StudioArt.loadAll) await StudioArt.loadAll();
+      const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 20)))), rn = performance.now;
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null;
+      const quiet = () => { G.pop = null; G.bubble = null; G.toastT = null; G.toastQ.length = 0; G.reminder = null; G.knock = null; };
+      const go = async (m, d, h, mi) => { SS.setDate(2027, m - 1, d); SS.setClock(h, mi || 0); G.look = SS.look(SS.now(), 'life'); G.changed(false); SS.skyFinish(); quiet(); await frame(); quiet(); await frame(); };
+      const sky = () => { const cv = document.createElement('canvas'); cv.width = G.W0; cv.height = G.H; performance.now = () => 5e5; try { SS.skyFinish(); SS.drawSky(cv.getContext('2d'), G, G.W0, G.H); } finally { performance.now = rn; } return cv; };
+      const px = cv => cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data, hexOf = d => '#' + [0, 1, 2].map(i => ('0' + d[i].toString(16)).slice(-2)).join('');
+      // the color most of a patch of tiles shows on screen (flowers, leaves and what falls are the few)
+      const L = G.W.lot, most = tiles => { const n = {}; tiles.forEach(q => { const p = SS.I.p(q[0], q[1], 0), s = G.cam.toView(p[0] + SS.OFF[0], p[1] + SS.OFF[1]); if (s[0] < 3 || s[0] > 200 || s[1] < 30 || s[1] > G.H - 40) return; const h = hexOf(SS.screenPx(Math.round(s[0]), Math.round(s[1]), 1, 1).data); n[h] = (n[h] || 0) + 1; }); return Object.keys(n).sort((a, b) => n[b] - n[a])[0]; };
+      const near = (a, b) => a && b && [1, 3, 5].every(i => Math.abs(parseInt(a.substr(i, 2), 16) - parseInt(b.substr(i, 2), 16)) <= 2);
+      const lawn = [], round = []; for (let x = 0; x < L; x++) for (let y = 0; y < L; y++) for (const k of [.2, .8]) { const v = SS.vinv(x + .5, y + .5); if (!G.W.room(0, Math.floor(v[0]), Math.floor(v[1])) && (x + y) % 2 === 0) lawn.push([x + k, y + .85]); }
+      for (let x = L + .4; x < L + 4; x += .37) for (let y = 1; y < L - .5; y += .43) round.push([x, y]);
+      G.cam.zoom = 1; G.zoomTo = null;
+      for (const [m, nm] of [[1, 'winter'], [4, 'spring'], [7, 'summer'], [10, 'fall']]) for (const [h, mi, when] of [[12, 0, 'day'], [17, 30, 'dusk'], [22, 0, 'night'], [16, 5, 'the blend']]) {
+        await go(m, 20, h, mi); G.centerOn(0, ...SS.vinv(L - 1, L - 3)); await frame();
+        const a = most(lawn), b = most(round), T = SS.skyAt(SS.now()); if (!near(a, b)) out.push(nm + ', ' + when + ': the lawn is ' + a + ', the ground around it ' + b); else if (!near(a, T.snow)) out.push(nm + ', ' + when + ': the lawn is ' + a + ', not ' + T.snow);
+      }
+      // Feb 28 and Mar 1
+      const W = G.W, spot = SS.yardTiles(W).filter(q => W.check({ id: 'raised-bed', f: 0, x: q[0], y: q[1], r: 0 }).ok)[0], bed = spot && W.add({ id: 'raised-bed', f: 0, x: spot[0], y: spot[1], r: 0, sw: 0 }), plant = bed && W.add({ id: 'plant-tomatoes', host: bed.uid, spot: 0, f: 0 }); if (!bed) out.push('no room for a raised bed');
+      const capped = () => { SS.forgetSprite(bed.uid); const d = px(SS.pieceSprite(bed, W, 0, { rot: 0 }).cv); let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200 && d[i] === 244 && d[i + 1] === 241 && d[i + 2] === 251) n++; return n; };
+      const whites = cv => { const d = px(cv); let n = 0; for (let i = 0; i < d.length; i += 4) if (Math.min(d[i], d[i + 1], d[i + 2]) > 222) n++; return n; };   // the snow's own whites, roofs and ground
+      const block = () => { SS.openStreet(G); G.t = 8; performance.now = () => 5e5; try { SS.drawStreet(G, G.W0, G.H); } finally { performance.now = rn; } const cv = G.c.canvas, d = G.c.getImageData(0, 0, cv.width, Math.floor(cv.height * .8)).data; let snow = 0, wreath = 0; for (let i = 0; i < d.length; i += 4) { if (d[i] === 247 && d[i + 1] === 251 && d[i + 2] === 255) snow++; if (d[i] === 51 && d[i + 1] === 96 && d[i + 2] === 58) wreath++; } G.menu = null; return { snow: snow / (d.length / 4), wreath }; };
+      const seen = {}; for (const [m, d] of [[2, 28], [3, 1]]) { await go(m, d, 12); G.floor = 2; G.centerCam(false); const roofs = whites(sky()); G.floor = 0; G.centerCam(false); seen[m] = { lawn: G.look.snowGround[0], falls: G.look.falls, roofs, bed: bed ? capped() : 0, plant: plant ? SS.plantKey(plant) : '', rest: plant && SS.plantResting(W, plant), block: block().snow, ground: SS.skyAt(SS.now()).snow }; }
+      const F = seen[2], M = seen[3];
+      if (F.ground !== '#f3f1ee' || F.lawn !== F.ground || F.falls !== 'snow' || F.bed < 20 || !/s$/.test(F.plant) || F.block < .1 || F.roofs < 2000) out.push('Feb 28 is not snowy everywhere: ' + JSON.stringify(F));
+      if (M.ground !== '#a5cb8b' || M.lawn !== M.ground || M.falls === 'snow' || M.bed || /s$/.test(M.plant) || M.block > .002 || M.roofs > F.roofs / 8) out.push('Mar 1 still has snow: ' + JSON.stringify(M) + ' (Feb 28: ' + F.roofs + ' white)');
+      if (!M.rest) out.push('what grows follows the look, not the garden\'s own dates: a tomato grows outdoors on Mar 1');
+      // rain: the date picks it, the same twice; about 1 day in 5, 8 and 6; never in winter, on a holiday or a birthday
+      const n = { winter: [0, 0], spring: [0, 0], summer: [0, 0], fall: [0, 0] }; let wet = null;
+      for (let i = 0; i < 365 * 12; i++) { const d = new Date(2027, 0, 1 + i, 9), r = SS.rainyDay(d), s = SS.season(d); n[s][1]++; if (!r) continue; n[s][0]++; if (!wet && d.getMonth() === 3) wet = d; if (SS.holidayToday(d)) out.push('rain on ' + SS.holidayToday(d)); if (!SS.rainyDay(new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59))) out.push('the rain stops in the middle of ' + d.toDateString()); }
+      Object.entries({ winter: 0, spring: .2, summer: .125, fall: 1 / 6 }).forEach(([s, want]) => { const r = n[s][0] / n[s][1]; if (Math.abs(r - want) > .05) out.push('it rains on ' + Math.round(r * 100) + '% of ' + s + ' days'); });
+      await go(wet.getMonth() + 1, wet.getDate(), 12); const r1 = sky().toDataURL(); await go(7, 20, 12); sky(); await go(wet.getMonth() + 1, wet.getDate(), 12); if (sky().toDataURL() !== r1) out.push('the same rainy date looks different the second time'); if (!SS.look(SS.now(), 'sandbox').rain) out.push('no rain past the windows in Sandbox');
+      // The Block's Christmas things: its season days only (the winter window boxes in the code-drawn art share the wreath's green)
+      await go(12, 20, 20); const dec = block().wreath; await go(1, 20, 20); const jan = block().wreath; await go(7, 20, 20); const jul = block().wreath; if (dec < 20 || jan > dec / 2 || jul > dec / 4) out.push('The Block\'s wreaths: ' + [dec, jan, jul] + ' on Dec 20, Jan 20 and Jul 20');
+      // the switch: the old outside, the same in July as in January, with no drawn houses, and today's lawn
+      await go(7, 20, 12); const on = sky().toDataURL(); SS.SEASONS_OUT = false;
+      try { await go(7, 20, 12); const jl = sky().toDataURL(); if (G.look.snowGround) out.push('switched off, the July lawn still has the new colors'); await go(1, 21, 12); if (sky().toDataURL() !== jl) out.push('switched off, the outside still changes with the season'); if (jl === on) out.push('the switch does nothing'); if (SS.rainyDay(wet)) out.push('switched off, it still rains'); if (SS.outSeason(new Date(2027, 2, 5)) !== 'winter') out.push('switched off, The Block does not keep its old dates'); } finally { SS.SEASONS_OUT = true; }
+      void code; SS.setDate(null); SS.setClock(null); return out;
+    }, ART_CODE);
+    // reduced motion: nothing falls
+    for (const still of [false, true]) {
+      await page.emulateMedia({ reducedMotion: still ? 'reduce' : 'no-preference' });
+      const moved = await page.evaluate(() => { const G = SSG, rn = performance.now; SS.setDate(2027, 0, 20); SS.setClock(12, 0); const at = t => { const cv = document.createElement('canvas'); cv.width = G.W0; cv.height = G.H; SS.skyFinish(); performance.now = () => t; try { SS.drawSky(cv.getContext('2d'), G, G.W0, G.H); } finally { performance.now = rn; } return cv.toDataURL(); }; const r = at(1e5) !== at(1.09e5); SS.setDate(null); SS.setClock(null); return r; });
+      if (moved === still) bad.push(still ? 'reduced motion: the snow still falls' : 'the snow does not fall');
+    }
+    report('seasons outside (spec 019): the lawn matches the ground in every season and sky, snow everywhere on Feb 28 and none on Mar 1, rain by the date, The Block\'s Christmas lights only in season, reduced motion, and the switch back', bad.concat(errors)); await ctx.close();
   }
 
   // ---------- 6bu. a street in front of the home (Keegan, Dec 13) ----------
@@ -6958,7 +7014,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
   // furniture, pulsing with it. Tapping the square asks Do it / Not now, as the sparkle does. Neither shows when the chore isn't
   // ready or in Build. At 1x, 2x and 3x, on every chore spot (the sink, the vacuum spot, the laundry basket, a yard chore)
   {
-    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-11-10' });
     const bad = await page.evaluate(async () => {
       const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       // 11 AM before Life opens, or the Christmas Eve message (Dec 24 from 5 PM by the machine's own clock) pops up over the sparkle

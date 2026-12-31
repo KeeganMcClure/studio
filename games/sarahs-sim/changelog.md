@@ -2,6 +2,35 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 31, 2026: Seasons outside the home (spec 019), and five checks fixed
+
+**Built, 0 PixelLab gens, no save changes:**
+- **The street follows the date.** Lawn, ground, road, sidewalks and roofs share one season, so on March 1 the snow goes everywhere at once: around the home, in the yard, on the beds, past the windows and on The Block. `SS.outSeason` in `sky.js` is the one place that decides it.
+- **Drawn houses and trees.** The brick blocks behind the home are now The Block's own rowhouses, with street trees that are bare, in blossom, green or turning, some lit windows at night and roof snow in winter. One tree stands out front, as in the approved picture; the rest are off to the sides.
+- **On the ground:** flowers in spring and summer, fallen leaves in fall, snow banks along the curb in winter. Snow, petals or leaves drift past.
+- **A rainy day now and then:** about 1 day in 5 in spring, 1 in 8 in summer and 1 in 6 in fall, never in winter, on a holiday or on a birthday. The date picks it, so the same day is always the same. Grey sky, rain and puddles, at home and on The Block.
+- **The Block's Christmas lights and wreaths** are up only in Christmas season (Dec 1 to Jan 6), not all winter.
+- **Reduced motion** on the phone stops everything that falls.
+- **One switch** (`SS.SEASONS_OUT` in `sky.js`) brings back the old outside, matched picture for picture with the build before this.
+
+**Checks:**
+- New check: the lawn matches the ground in every season at four times of day, Feb 28 against Mar 1, the rain, the Christmas lights, reduced motion and the switch.
+- The two wrong checks from the Dec 26 mailbox: "Life shows the change made in Sandbox" now looks for the armchair itself, and the wink check holds the breath still.
+- Three checks failed on Dec 31 only, on the old build too, because the game opens looking at the New Year's streamers with its message up: the charger-hunt tap, turning the home, and the chore sparkle. They now run on an ordinary day.
+- The camera check looked for a black strip above the home and mistook dark brick for it; it now looks for black.
+- `npm run check` stops at once in this cloud session, so its steps ran one by one, split into parts side by side, with the clock on Dec 31, in both art modes. The four sections above failed in that run, were fixed, and passed when run again. The art check passes.
+- **Speed**, on a slowed-down computer: about the same as before for a whole picture. The outside alone took up to 1.6 ms longer in one spring view.
+
+**Left:**
+- Keegan hasn't seen it on an iPhone yet.
+- The garden still has its own rain days, which don't match the new ones (asked in the mailbox).
+
+**Deviations and small choices:**
+- The snow-covered plant card says "Resting until spring" on Mar 1 to 19, after the snow is gone but before the garden's own spring. The words are a draft.
+- Shovel Snow keeps the garden's dates, as the spec says, so it can still show up Mar 1 to 19.
+- With `?art=code` the old brick blocks stay, with no trees.
+- The rowhouses on The Block itself still have no snow on their roofs in winter, as before.
+
 ## Dec 24, 2026: One last run before Christmas (Designer mailbox, four Dec 24 files)
 
 **Built, 0 PixelLab gens:**

@@ -67,7 +67,7 @@
       if (kind === 'lawn' || W.room(0, x, y) || x < 0 || y < 0 || x >= W.lot || y >= W.lot) continue;
       // in winter, soil and gravel lie under the same snow as the lawn and the street; paths, stones, patio and deck stay swept
       // (minigames prompt Dec 11, Job 4): the tile is left clear, so the lawn's snow layer behind it shows through
-      if (look && look.snowGround && (kind === 'soil' || kind === 'gravel')) {
+      if (look && look.snow && look.snowGround && (kind === 'soil' || kind === 'gravel')) {
         var sp = Pf(x + .3 + ((x + y) % 3) * .15, y + .5); R(c, sp[0], sp[1], 2, 1, kind === 'soil' ? '#7a5136' : '#b9ab95');
         continue;
       }
@@ -161,7 +161,7 @@
   }
   // winter snow on top of an outdoor piece (spec 005, part B, Seasons; mockups/yard-v1 frame 3), not on its card
   function snowTop(M, u, v, w, d, h) {
-    if (!M.inst || String(M.inst.uid).indexOf('thumb') === 0 || SS.gardenSeason() !== 'winter') return;
+    if (!M.inst || String(M.inst.uid).indexOf('thumb') === 0 || SS.outSeason() !== 'winter') return;
     var Wn = SS.G && SS.G.W; if (Wn && Wn.byUid && Wn.byUid[M.inst.uid] && SS.shelteredPiece && SS.shelteredPiece(Wn, M.inst)) return;   // under cover (Job 4)
     M.spr(u + w / 2, v + d / 2, h, function (c) { var a = M.p(u, v, h), b = M.p(u + w, v, h), e = M.p(u + w, v + d, h), f = M.p(u, v + d, h); c.fillStyle = '#f4f1fb'; c.beginPath(); c.moveTo(a[0], a[1] - 1); c.lineTo(b[0], b[1] - 1); c.lineTo(e[0], e[1] - 1); c.lineTo(f[0], f[1] - 1); c.closePath(); c.fill(); }, [Math.max(w, d) / 2, 2]);
   }

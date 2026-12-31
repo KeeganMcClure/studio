@@ -1032,7 +1032,7 @@
     // outside the room: the sky by the clock, with the snowy ground, streets and rowhouses around the lot (spec 001 part B; sky.js;
     // Dec 10 Job 9), and gentle snow (look-iso-v1). At night it's the old warm dark backdrop
     G.cam.fit(W0, H); SS.drawSky(c, G, W0, H);
-    if (G.look.snow) for (var i = 0; i < 26; i++) { var sx = (i * 37 + t * (i % 3 + 1)) % W0, sy = (i * 53 + t * 2 * (1 + i % 2)) % (H - trayH); c.fillStyle = 'rgba(255,255,255,' + (.25 + (i % 3) * .15) + ')'; c.fillRect(sx, sy, 1 + (i % 4 === 0), 1 + (i % 4 === 0)); }
+    if (G.look.snow && !SS.SEASONS_OUT) for (var i = 0; i < 26; i++) { var sx = (i * 37 + t * (i % 3 + 1)) % W0, sy = (i * 53 + t * 2 * (1 + i % 2)) % (H - trayH); c.fillStyle = 'rgba(255,255,255,' + (.25 + (i % 3) * .15) + ')'; c.fillRect(sx, sy, 1 + (i % 4 === 0), 1 + (i % 4 === 0)); }
     // the world, drawn at 1x then zoomed with crisp pixels
     var glows = [], ghost = null;
     if (G.hold) {
