@@ -4385,7 +4385,8 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       G.changed(true); SS.saveBookNow();
     });
     const before = await page.evaluate(() => StudioBackup.collect(SS.PRE));
-    const file = await page.evaluate(() => JSON.stringify({ game: 'sarahs-sim', version: SS.SAVE_VERSION, made: '', keys: StudioBackup.collect(SS.PRE) }));
+    // the file is made from that same read: the game plays on, and a save between two reads would differ (Dec 31)
+    const file = await page.evaluate(keys => JSON.stringify({ game: 'sarahs-sim', version: SS.SAVE_VERSION, made: '', keys }), before);
     await page.evaluate(() => localStorage.clear()); await reload(page);
     await page.evaluate(t => SS.restoreBackup(SS.readBackup(t)), file); await reload(page);
     const after = await page.evaluate(() => StudioBackup.collect(SS.PRE));
@@ -4394,7 +4395,9 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     const made = await page.evaluate(() => Date.now());
     Object.keys(after).forEach(k => { if (!/book$/.test(k) || !before[k]) return; try { const b = JSON.parse(after[k]), was = JSON.parse(before[k]), t = Math.max(0, ...Object.values(was.moments || {}).map(m => m.date || 0));
       Object.keys(b.moments || {}).forEach(id => { if (!(was.moments || {})[id] && b.moments[id].date > t && b.moments[id].date <= made) delete b.moments[id]; }); after[k] = JSON.stringify(b); } catch (e) {} });
-    Object.keys(before).forEach(k => { if (after[k] !== before[k]) bad.push('the backup did not bring back ' + k); });
+    Object.keys(before).forEach(k => { if (after[k] === before[k]) return; let what = '';
+      try { const a = JSON.parse(before[k]), b = JSON.parse(after[k]); what = ' (changed: ' + Object.keys({ ...a, ...b }).filter(q => JSON.stringify(a[q]) !== JSON.stringify(b[q])).join(', ') + ')'; } catch (e) { }
+      bad.push('the backup did not bring back ' + k + what); });
     if (!Object.keys(before).some(k => /photo\./.test(k))) bad.push('the photo was not saved before the backup');
     const back = await page.evaluate(() => { const G = SSG; G.openMode('life'); const b = SS.book(); return { coins: G.save.coins, kiss: !!b.moments.kiss, photos: b.photos.length, photo: SS.photoData(b.photos[0] || {}).length }; });
     if (back.coins !== 777 || !back.kiss || back.photos !== 1 || back.photo < 4000) bad.push('after the backup came back the game does not show it: ' + JSON.stringify(back));
@@ -7832,7 +7835,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
             const L2 = G.cats.louie; lie('sarah+keegan', false); L2.hidden = false; L2.path = []; L2.f = W.floorOf(bed); SS.seatPerson(G, L2, bed, 'curl'); const o = view(1).order; if (o[o.length - 1] !== 'louie') say(d.id + ', turn ' + k + ': the cat is drawn under them (' + o.join(', ') + ')'); SS.agentGetUp(G, L2); }
           // lying in together, plain: never the flat picture, also with a private bed picture there; the bed cuddle keeps that picture
           turn('double-bed', 0); lie('sarah+keegan', false); const im = document.createElement('canvas'); im.width = 40; im.height = 20; SS.TG.pic = function (w) { return w === 'bedPair' ? (own++, { im, w: 40, h: 20, an: [20, 19] }) : pic0.apply(this, arguments); };
-          G.tgBedPair = { bed: bed.uid, plain: true }; let V = view(1); if (V.order.indexOf('pic') >= 0 || s.inPic) say('lying in together draws the private picture'); G.tgBedPair = { bed: bed.uid }; V = view(1); if (V.order.indexOf('pic') < 0 || !s.inPic) say('the bed cuddle lost its own picture'); SS.TG.pic = pic0; G.tgBedPair = { bed: bed.uid }; V = view(1); if (V.order.indexOf('pic') >= 0 || flat) say('with no private picture the bed cuddle is the flat pair picture'); G.tgBedPair = null;
+          G.tgBedPair = { bed: bed.uid, plain: true }; let V = view(1); if (V.order.indexOf('pic') >= 0 || s.inPic) say('lying in together draws the private picture'); G.tgBedPair = { bed: bed.uid }; V = view(1); if (V.order.indexOf('pic') < 0 || !s.inPic) say('the bed cuddle lost its own picture'); SS.TG.pic = function (w) { return w === 'bedPair' ? null : pic0.apply(this, arguments); }; G.tgBedPair = { bed: bed.uid }; V = view(1); if (V.order.indexOf('pic') >= 0 || flat) say('with no private picture the bed cuddle is the flat pair picture'); G.tgBedPair = null; SS.TG.pic = pic0;
         }
       } finally { SS.updateAgents = u0; SS.headImg = head0; SS.I.box = box0; SS.drawPairPic = pair0; SS.bedBreathing = breath0; SS.TG.pic = pic0; G.tgBedPair = null; W.pieces.length = 0; others.forEach(p => W.pieces.push(p)); Object.assign(bed, keep); SS.forgetSprite(bed.uid); SS.view.k = k0; [s, K].forEach(a => { SS.agentGetUp(G, a); a.hidden = false; a.arms = null; }); cats.forEach(c => { c.hidden = false; }); }
       // in the real room, as she opens it at 11:30 PM: both in bed, tapped where they are on the screen

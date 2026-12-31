@@ -2,6 +2,20 @@
 
 What the Developer has built, newest first. The Designer reads this before every rules check.
 
+## Dec 31, 2026: The private check works with real names (Designer mailbox, Dec 22)
+
+**Built, checks only, nothing in the game changed:**
+- `node tools/check.js --private` picks people and notes by role from the loaded data: the first simple friend, the first friend with a story, the first group with a story and its kids, the first-month notes and the first dated note with its own date. No placeholder id, name or date is expected any more, and no real one is in the repo.
+- **Party guests** reads the friend's name and party lines and the group's size from the data.
+- **Together moments:** a sofa turned away must show no pair picture; a facing one may show the sitting-close picture.
+- **Neighbors, group visits and story order** allow for other friends' stories that are ready or still going. The five test copies are only added in the public run.
+- **In bed at night** also expected no private picture; it now takes the picture away for that one step.
+- **The backup check** failed once and couldn't be made to fail again in 36 more runs. It read the save twice while the game was playing, so it now reads it once, and a failure names what changed. The cause of that one failure isn't proven.
+
+**Tested on made-up data** with other ids, names and dates, a group of four and five stories, because the real file isn't in the cloud session. The last full run of this version is still going (this line will say how it ended). Four faults put in on purpose (a dated note a day early, a pair picture on a turned-away sofa, two story visits in a day, a kid left out of a party) were all caught.
+
+**Left:** one run on Keegan's real file, next time a private copy is made.
+
 ## Dec 31, 2026: Seasons outside the home (spec 019), and five checks fixed
 
 **Built, 0 PixelLab gens, no save changes:**
