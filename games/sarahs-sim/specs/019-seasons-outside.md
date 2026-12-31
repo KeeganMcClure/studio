@@ -1,6 +1,6 @@
 # Spec 019: Seasons outside the home
 
-Status: waiting for Keegan's OK on the mockup · Written 2026-12-31 by the Game Designer · Game: Sarah's Sim · To do: Seasons outside the home · **Must be on Sarah's phone by Mar 1, 2027**
+Status: mockup approved by Keegan, Dec 31, 2026 · Written 2026-12-31 by the Game Designer · Game: Sarah's Sim · To do: Seasons outside the home · **Must be on Sarah's phone by Mar 1, 2027**
 
 ## In plain words
 
