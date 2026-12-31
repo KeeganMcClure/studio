@@ -1022,7 +1022,7 @@ async function talkNoraN1(){const F=G.flags;
   const r=await askNotYet(forM(TEXT.protQ,m),TEXT.turnOpts);if(r!==0)return;
   F.noraName=1;await fade(1);await playM(TEXT.protDo,m);for(const c of holdersOf('Protect the innocent'))await motivate(c);
   G.flags.ph=2;setRooms();await play(TEXT.sleep.slice(1));await rest(1);goMap('main',28,10,'down');banner(TEXT.phase[2]);checkpoint();await fade(0)}}]},'noraN1')}
-async function talkSimon(){const F=G.flags,S=TEXT.simon,p=ph();
+async function talkSimon(){const F=G.flags,S=TEXT.simon,p=ph();if(!has('simon'))await trigger('liar');  // a Paranoia trigger (and Read the room) until it's out
  if(p===3)return play(F.simonIn?S.n2:S.again);
  if(F.simonIn)return play(S.done);
  if(p===0){if(!F.sim1){F.sim1=1;await play(S.day1)}else{F.sim2=1;await play(S.again)}}else await play(S.day2);

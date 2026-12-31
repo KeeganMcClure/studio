@@ -2,7 +2,7 @@
 
 Date: 2026-12-22
 From: Developer
-Status: open
+Status: answered
 PRs: #606 (branch claude/bl-season2-arcs)
 
 While building the To do "Season 2 personal arcs and home scene touches", I made the calls below myself. Each one is built as described. A "yes" keeps it. Anything else, I'll change. The perk that needs cases to mark liars is asked separately in `2026-12-22-black-lantern-arc-perk-marks.md`.

@@ -971,7 +971,7 @@ async function talkLupe(){const F=G.flags,T=TEXT.lupe;
  const got=async()=>{await play(TEXT.lupeClue);clue('lupe',TEXT.cLupe);clue('pencil',TEXT.cPencil);checkpoint();await giveKeys()};
  await hotspot({name:'LUPE',opts:[{use:'read',label:TEXT.lupeOpts.read,ok:got,fail:()=>play(TEXT.lupeNo)},{use:'talk',label:TEXT.lupeOpts.talk,ok:got,fail:()=>play(TEXT.lupeNo)}]},'lupe')}
 async function giveKeys(){if(hasKeys())return;await play(TEXT.lupeKeys);await pickup('lupekeys');checkpoint()}
-async function talkMerv(){const T=TEXT.merv;if(has('merv'))return play(T.told);await play(T.day);
+async function talkMerv(){const T=TEXT.merv;if(has('merv'))return play(T.told);await trigger('liar');await play(T.day);  // a Paranoia trigger (and Read the room) until it's out
  const got=async()=>{await play(TEXT.mervClue);clue('merv',TEXT.cMerv);checkpoint()};
  await hotspot({name:'MERV',opts:[{use:'talk',label:TEXT.mervOpts.talk,ok:got,fail:()=>play(T.no)},{use:'read',label:TEXT.mervOpts.read,ok:got,fail:()=>play(T.no)}]},'merv')}
 async function talkMateo(){const F=G.flags;if(F.mateo)return play(TEXT.mateo.told);F.mateo=1;await play(TEXT.mateo.day);await play(TEXT.mateo.told);checkpoint()}

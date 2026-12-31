@@ -871,7 +871,7 @@ async function findRegister(lines){await play(lines);await regExtras();clue('reg
 async function regExtras(){const F=G.flags;if(F.regX)return;F.regX=1;
  for(const id of closedRegular())if(endOf(id)==='worst'){const[who,y]=CAST[id];await said(TEXT.regCast,{who,y,c:markCaseName(id)})}}
 async function findPell(){await regExtras();await play(TEXT.pellRead);if(s1End()==='worst')await said(TEXT.pellTall);clue('pell',TEXT.cPell);checkpoint()}
-async function talkPastor(){const F=G.flags,T=TEXT.pastor;
+async function talkPastor(){const F=G.flags,T=TEXT.pastor;if(!F.faith)await trigger('liar');  // a Paranoia trigger (and Read the room) until it's out
  if(ph()===3)return play(T.sundog);
  if(F.faith)return play(T.told);
  await play(T.day);
@@ -1023,7 +1023,7 @@ async function talkJory(){const F=G.flags,T=TEXT.jory;
  if(ph()===3){if(F.jory)return play(T.told);F.jory=1;await play(T.sundog);checkpoint();return}
  await play(T.day)}
 async function talkWendell(){const F=G.flags;if(F.wendell)return play(TEXT.wendell.told);F.wendell=1;await play(TEXT.wendell.day);checkpoint()}
-async function talkDodie(){const T=TEXT.dodie;if(G.flags.wallShut)return play(T.shut);await play(isNight()?T.night:T.day)}
+async function talkDodie(){const T=TEXT.dodie;await trigger('liar');if(G.flags.wallShut)return play(T.shut);await play(isNight()?T.night:T.day)}
 async function talkRask(){const T=TEXT.rask;if(stepAt('Local chief'))return play(T.chief);await play(isNight()?T.night:T.day)}
 async function talkCassilda(){await bossAsk()}
 const TALK={kenzie:talkKenzie,bev:talkBev,pastor:talkPastor,marjorie:talkMarjorie,priya:talkPriya,jory:talkJory,joryShop:()=>play(TEXT.jory.day),

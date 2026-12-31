@@ -1020,7 +1020,7 @@ async function redemption(){const F=G.flags;if(F.returned)return;const m=holders
  goMap('dining',8,8,'up');checkpoint();await fade(0)}
 
 // ---- the people ----
-async function talkRuben(){const F=G.flags,p=ph(),R=TEXT.ruben;
+async function talkRuben(){const F=G.flags,p=ph(),R=TEXT.ruben;if(!F.rubBox)await trigger('liar');  // a Paranoia trigger (and Read the room) until it's out
  if(p===3)return play(F.returned?R.done:R.n2);
  if(p===2&&F.returned)return play(R.done);
  if(p===1)await play(has('book')?R.n1told:R.n1);else await play(has('book')?R.day2told:R.day2);
@@ -1030,7 +1030,7 @@ async function talkRuben(){const F=G.flags,p=ph(),R=TEXT.ruben;
   if(p===2&&!F.rubBox)o.push({label:O.box,run:async()=>{F.rubBox=1;await play([TEXT.rubShoe,TEXT.rubShoe2]);checkpoint()}});
   return o}},'rub')}
 async function rubenBook(){await play(TEXT.rubBook);clue('book',TEXT.cBook);checkpoint()}
-async function talkLusk(){const F=G.flags,p=ph(),L=TEXT.lusk;
+async function talkLusk(){const F=G.flags,p=ph(),L=TEXT.lusk;await trigger('liar');
  if(p===2)return play(L.day2);
  if(F.pitched)return play(L.pitched);
  F.pitched=1;await play(L.day1);

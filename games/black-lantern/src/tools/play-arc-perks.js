@@ -1,6 +1,6 @@
 // Checks Season 2's nine arc perks and the arc rules around them in the real build (Season 2 personal arcs, Dec 22,
 // 2026). It opens a Season 2 save mid-case, then calls the game's own code with time sped up and the menus answered:
-//   Walk you home (a roamer fight's Flee with no roll), Read the room (a person marked lies:true), Plus-one (leaning on
+//   Walk you home (a roamer fight's Flee with no roll), Read the room (a talk that sets off trigger('liar')), Plus-one (leaning on
 //   a Bond at a Breaking Point), Sanctuary (a rest), Settle up (the next hit after being hurt), Chain of command (Hand
 //   off under Guard), Footnotes (a reading horror), Petty cash (a failed Persuade at a hotspot), Make it right (taking
 //   an ally's SAN loss), the Exhausted start after an arc choice, the finale's reading of one arc's ending, and a
@@ -90,9 +90,10 @@ const SAVE = JSON.parse(fs.readFileSync(path.join(__dirname, 'test-saves', '2026
     await breakingPoint(A, 'unnatural'); res.plusone = (A.a.bondDmg[0] | 0) === 1 && saw(/Plus-one/);
     picks = [2, 0]; A.a.bondDmg = []; await breakingPoint(A, 'unnatural'); res.plusoneOnce = (A.a.bondDmg[0] | 0) >= 1 && log.filter(l => /Plus-one/.test(l)).length === 1;
 
-    // Read the room: a person marked lies:true
-    none(); give(C, 'readroom'); G.fs.perk = {}; clear(); await readRoom({ lies: true }); await readRoom({ lies: true });
-    res.readroom = log.filter(l => /doesn't buy it/.test(l)).length === 1;
+    // Read the room: a talk that sets off trigger('liar'), once a case
+    none(); give(C, 'readroom'); G.fs.perk = {}; clear(); const dz = live().map(m => m.dis); live().forEach(m => { m.dis = []; });
+    await readRoom(); const quiet = log.filter(l => /doesn't buy it/.test(l)).length; await trigger('liar'); await readRoom(); await trigger('liar'); await readRoom(); live().forEach((m, i) => { m.dis = dz[i]; });
+    res.readroom = quiet === 0 && log.filter(l => /doesn't buy it/.test(l)).length === 1;
 
     // the next case starts Exhausted after an arc choice
     none(); A.a.tiredNext = 1; fieldStart(); res.tired = hasSt(A, 'tired') && !A.a.tiredNext;
@@ -103,11 +104,22 @@ const SAVE = JSON.parse(fs.readFileSync(path.join(__dirname, 'test-saves', '2026
     // a finished arc from Season 1 hands over to this season's, counting from the case after its finale; its perk stays
     none(); A.a.motives = ['Duty', 'Faith']; A.a.main = 0; A.a.sc = 7; A.a.arc = { m: 'Duty', beat: 3, ch: ['hold', 'hold'], base: 1, at: 5, end: 'good', perk: 'duty' };
     const arc = arcOf(A); res.handover = arc.season === 2 && arc.beat === 0 && arc.base === 6 && perkHas(A.a, 'duty') && (A.a.arcsDone || []).length === 1;
+    // Read the room on the map (last here, since talks can change the party): every case has someone to catch. Each person
+    // on each map in each phase is talked to the way a player does (interact), with the perk free each time
+    const hs = hotspot; hotspot = async () => {}; horror = async () => {}; cut = async () => {};
+    const quietCases = [], caught = {}, errs = {};
+    for (const c of CASES.filter(c => !/^test-/.test(c.id))) { let n = 0; const maps = c.maps || MAPS;
+      for (let ph = 0; ph < 5; ph++) for (const name of Object.keys(maps)) {
+        G.case = c.id; G.flags = { ph }; G.map = name; let M; try { M = maps[name](); } catch (e) { errs[c.id + ' map ' + name + ': ' + e.message] = 1; continue; } if (!M || !M.npcs) continue;
+        for (const p of M.npcs.filter(p => p.talk && (!p.on || p.on()))) { G.M = M; G.map = name; G.mode = 'world'; G.flags = { ph }; G.dir = 'up'; G.x = p.x; G.y = p.y + 1; none(); live().forEach(m => { m.dis = []; }); give(live()[0], 'readroom'); G.fs.perk = {}; clear();
+          try { await interact(); } catch (e) { errs[c.id + ' ' + p.id + ': ' + e.message] = 1; continue; } if (saw(/doesn't buy it/)) n++; } }
+      caught[c.id] = n; if (!n) quietCases.push(c.id); }
+    hotspot = hs; res.readroomMap = !quietCases.length; clear(); if (quietCases.length) log.push('nobody to catch in: ' + quietCases.join(', ')); res.caught = [JSON.stringify(caught)].concat(Object.keys(errs)).join('\n');
     return { res, log: log.slice(-5) };
   });
   await browser.close();
   let bad = 0;
-  if (process.env.DEBUG) console.log(out.res.chainLog); delete out.res.chainLog; Object.entries(out.res).forEach(([k, v]) => { if (!v) bad++; console.log((v ? 'ok   ' : 'BAD  ') + k); });
+  if (process.env.DEBUG) console.log(out.res.chainLog); delete out.res.chainLog; const caught = out.res.caught; delete out.res.caught; if (process.env.DEBUG) console.log(caught); Object.entries(out.res).forEach(([k, v]) => { if (!v) bad++; console.log((v ? 'ok   ' : 'BAD  ') + k); });
   if (errors.length) { bad++; console.log(errors.join('\n')); }
   if (bad) { console.log(out.log.join('\n')); process.exit(1); }
   console.log('Season 2 arc perks: all work.');

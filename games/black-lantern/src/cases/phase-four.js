@@ -1130,13 +1130,13 @@ async function talkAdaHouse(){const F=G.flags,p=ph();
 async function reachAda(lines){const F=G.flags;if(F.adaBack||F.adaLost)return;F.adaBack=1;await play(lines);await said(TEXT.adaGo);rebuild();checkpoint()}
 
 // ================= THE PEOPLE =================
-async function talkCourtney(){const F=G.flags,C=TEXT.courtney,p=ph();
+async function talkCourtney(){const F=G.flags,C=TEXT.courtney,p=ph();if(!has('denied'))await trigger('liar');  // a Paranoia trigger (and Read the room) until it's out
  if(chief()||(noticed()&&p===2&&!has('denied')&&F.courtneyShut))return play(C.noticed);
  if(has('denied'))return play(p===0?C.day1:C.told);
  await play(p===0?C.day1:C.day2);if(p!==2)return;
  if(noticed())F.courtneyShut=1;
  await hotspot({name:'COURTNEY',opts:[{use:'read',label:TEXT.courtneyOpt,ok:async()=>{await play(TEXT.courtneyRead);clue('denied',TEXT.cDenied);checkpoint()},fail:()=>play(TEXT.courtneyNo)}]},'courtney')}
-async function talkWade(){const F=G.flags,W=TEXT.wade,p=ph();
+async function talkWade(){const F=G.flags,W=TEXT.wade,p=ph();if(!has('graves'))await trigger('liar');  // a Paranoia trigger (and Read the room) until it's out
  if(p===0)return play(W.day1);
  if(F.reported)return play(W.done);
  if(chief()&&!has('graves')){await play(W.chief);return hotspot({name:'WADE',opts:[{use:'lean',label:TEXT.wadeOpts.lean,ok:wadeGraves,fail:()=>play(TEXT.wadeNo)}]},'wade')}

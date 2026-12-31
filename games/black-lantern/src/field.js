@@ -148,7 +148,9 @@ function chipsOf(m){
 // A trigger the agent must see or hear checks the lead on the map, everyone in cutscenes and battles;
 // one that happens to the whole party (a rest, a death, a new case) checks everyone with that disorder.
 const TRIG={loud:'ptsd',echo:'ptsd',liar:'paranoia',subject:'phobia',death:'depression',rest:'sleep',night:'sleep',start:'addiction'};
+let heardLiar=false;  // set by every trigger('liar'); the talk that set it can fire Read the room (engine.js, interact)
 async function trigger(tag,subj){
+ if(tag==='liar')heardLiar=true;
  const k=TRIG[tag];if(!k)return;
  const whole=['death','rest','start'].includes(tag)||(tag==='night'),who=whole||Bt||G.mode==='scene'?live():[lead()];
  for(const m of who){
@@ -241,9 +243,10 @@ const perksOf=a=>[...new Set([a&&a.arc&&a.arc.perk].concat(((a&&a.arcsDone)||[])
 // a finished or ended arc leaves the agent's arc slot: its record stays (with any perk) and the slot is free
 function arcArchive(a){if(!a||!a.arc)return;const r=a.arc;a.arcsDone=(a.arcsDone||[]).concat([{m:r.m,season:r.season|0||1,end:r.end||'',perk:r.perk||''}]);a.arc=null}
 function perkOn(m,id){if(!(m&&perkHas(m.a,id)))return false;const k='arc'+id+m.a.id;if(G.fs.perk[k])return false;G.fs.perk[k]=1;return true}
-// Read the room (a Season 2 arc perk): someone a case marks lies:true (or a function that says so now) is lying or
-// hiding something; the first one each case, after they talk, the perk's agent says so in one line of narration
-async function readRoom(n){if(!(typeof n.lies==='function'?n.lies():n.lies))return;const m=live().find(x=>perkHas(x.a,'readroom'));if(!m||!perkOn(m,'readroom'))return;
+// Read the room (a Season 2 arc perk): the cases already flag anyone lying or hiding something, with trigger('liar')
+// in the talk (Paranoia's trigger, skipped once they come clean). The first such talk each case, once it's over, the
+// perk's agent says so in one line of narration
+async function readRoom(){if(!heardLiar)return;heardLiar=false;const m=live().find(x=>perkHas(x.a,'readroom'));if(!m||!perkOn(m,'readroom'))return;
  await say('',fillT(BLS.HOMEW.readRoom,{n:m.name,'n@':m.a}))}
 async function badge(m){if(!perkOn(m,'duty'))return false;await say('',fillT(BLS.HOMEW.perkUsed,{p:BLS.HOMEW.perks.duty[0],n:m.name}),{auto:1000});return true}
 const bondNow=(a,j)=>{const b=a.bonds[j],cha=a.stats.CHA||10;return Math.max(0,(b.score??cha)-((a.bondDmg||[])[j]||0))};

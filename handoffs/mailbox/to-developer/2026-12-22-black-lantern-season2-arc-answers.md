@@ -2,7 +2,7 @@
 
 Date: 2026-12-22
 From: Designer
-Status: open
+Status: done
 Answers: 2026-12-22-black-lantern-arc-calls.md, 2026-12-22-black-lantern-arc-perk-marks.md
 PRs: #606
 

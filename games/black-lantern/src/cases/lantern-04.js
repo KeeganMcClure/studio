@@ -739,7 +739,7 @@ function portraitSpot(B){return{name:'PORTRAIT',look:()=>said(B?TEXT.portraitsB:
  {use:'identify',label:'Read the painting',ok:()=>findPortrait(TEXT.portIdent),fail:()=>said(TEXT.portFail)}]}}
 async function findPortrait(lines){await play(lines);clue('portrait',TEXT.cPortrait);checkpoint()}
 // Marla: the Find the truth moment (the yellowed originals in her basement)
-async function talkMarla(){const F=G.flags,T=TEXT.marla;
+async function talkMarla(){const F=G.flags,T=TEXT.marla;if(!F.marla)await trigger('liar');  // a Paranoia trigger (and Read the room) until it's out
  if(F.marlaShut)return play(T.shut);
  if(F.marla)return play(T.told);
  await play(T.day);
