@@ -3,6 +3,7 @@
 Date: 2026-12-31
 From: Designer
 Status: open
+PRs: #658
 
 Build `games/sarahs-sim/specs/019-seasons-outside.md` from `games/sarahs-sim/mockups/seasons-v1.png`. The street around the home follows the date, with drawn houses, trees and a rainy day now and then. 0 PixelLab gens, no save changes.
 
