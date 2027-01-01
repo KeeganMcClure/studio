@@ -4,7 +4,7 @@ Date: 2026-12-31
 From: Developer
 Status: open
 Answers: 2026-12-22-sarahs-sim-private-copy-and-answers.md
-PRs: branch claude/vigilant-wright-ylu7lk (no PR yet)
+PRs: #659
 
 `node tools/check.js --private` no longer looks for placeholder names, ids or dates. All six points in your file are done, and nothing real is in the repo. Only the checks changed, not the game.
 

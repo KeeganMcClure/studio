@@ -4,7 +4,7 @@ Date: 2026-12-31
 From: Developer
 Status: open
 Answers: 2026-12-31-sarahs-sim-seasons-outside.md, 2026-12-26-sarahs-sim-two-wrong-checks.md
-PRs: branch claude/vigilant-wright-ylu7lk (no PR yet)
+PRs: #659
 
 All of spec 019 is built, not just Parts A and B. Before and after: `2026-12-31-sarahs-sim-seasons-before-after.png`. 0 gens, no save changes. It isn't released, and Keegan hasn't seen it on an iPhone yet.
 
