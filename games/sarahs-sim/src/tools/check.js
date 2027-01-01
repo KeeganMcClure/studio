@@ -6709,7 +6709,8 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         const backs = [[P(A, -5 - pad), P(B, -5 - pad), P(B, -1 + pad), P(A, -1 + pad)], [P(-5 - pad, A), P(-1 + pad, A), P(-1 + pad, B), P(-5 - pad, B)]];
         const T = skyAt(SS.now()), W = a.width, samples = [];
         for (let x = A + 1.5; x < B; x += 2) samples.push([P(x, L + 2.5), T.street, 'road'], [P(x + 1, L + .3), T.walk, 'sidewalk'], [P(x + 1, L + 6.5), T.walk, 'far sidewalk']);
-        const sky = document.createElement('canvas'); sky.width = G.W0; sky.height = G.H; drawSky(sky.getContext('2d'), G, G.W0, G.H); const sd = sky.getContext('2d').getImageData(0, 0, G.W0, G.H).data;
+        const sky = document.createElement('canvas'); sky.width = G.W0; sky.height = G.H; { const still = SS.still; SS.still = () => true; drawSky(sky.getContext('2d'), G, G.W0, G.H); SS.still = still; }   // no snow falling: a flake can cross the very spot sampled (CI, Jan 1)
+        const sd = sky.getContext('2d').getImageData(0, 0, G.W0, G.H).data;
         G.cam.x = keepCam.x; G.cam.y = keepCam.y; G.cam.zoom = keepCam.zoom; G.floor = keepFloor; SS.view.k = keepK;
         let inFront = 0, over = 0, astray = 0;
         for (let i = 0; i < a.data.length; i += 4) {
