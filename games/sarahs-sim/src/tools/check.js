@@ -65,15 +65,27 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     await page.evaluate(() => window.StudioArt && StudioArt.ready);   // the pictures are decoded (spec 012, part B)
     await page.waitForTimeout(300);
   }
+  // The people and notes a check needs, picked by role from whatever data the build holds, never by id or name: so the same checks
+  // run on the placeholder and on Keegan's real file (--private), and nothing real is written here. In the page: ROLE().friend (the
+  // first simple friend drawn in pictures), .story (the first friend with a story), .group (the first group with a story), .kids
+  // (its kids), .months (the first-month notes in order), .dated (the first dated note) and .key(row)
+  const addRoles = () => { window.ROLE = () => {
+    const P = SS.realPeople(), N = (SS.noteRows && SS.noteRows()) || [], inGroup = p => P.some(g => (g.members || []).includes(p.id));
+    const simple = P.filter(p => !p.story && !p.members && !p.kid && !inGroup(p)), group = P.find(p => p.members && p.story);
+    return { friend: simple.find(p => p.art && !SS.artRowMissing(p.art, 0, true)) || simple[0], story: P.find(p => p.story && !p.members), group,
+      kids: group ? P.filter(p => p.kid && (p.groups || []).includes(group.id)) : [], months: N.filter(n => n.month).sort((a, b) => a.month - b.month), dated: N.find(n => n.date), key: p => p && 'rp-' + p.id };
+  }; };
   async function fresh(o = {}) {
     const ctx = o.ctx || await browser.newContext({ viewport: { width: o.w || 375, height: o.h || 667 }, hasTouch: true, deviceScaleFactor: o.scale || 1, tips: o.tips, lazy: o.lazy });
     if (o.init) await ctx.addInitScript(o.init);
+    if (!o.ctx) await ctx.addInitScript(addRoles);
     const page = await ctx.newPage(), errors = [];
     page.on('pageerror', e => errors.push('page error: ' + e.message));
     page.on('console', m => { if (m.type() === 'error' && !/^Failed to load resource/.test(m.text())) errors.push('console: ' + m.text()); });
     // a song still downloading in the background when a check reloads or leaves the page is cut off by the browser (ERR_ABORTED), not
     // missing; a sound file that isn't there still fails, with any other error or a 404
-    page.on('requestfailed', r => { if (/fonts\.(googleapis|gstatic)\.com/.test(r.url()) || (/\/sound\/music\//.test(r.url()) && /ERR_ABORTED/.test((r.failure() || {}).errorText || ''))) return; errors.push('failed to load: ' + r.url()); });
+    page.on('requestfailed', r => { const why = (r.failure() || {}).errorText || '', song = /\/sound\/music\//.test(r.url()) || (/^blob:/.test(r.url()) && r.resourceType() === 'media');   // a song plays from a copy in memory (music.js), a blob: address
+      if (/fonts\.(googleapis|gstatic)\.com/.test(r.url()) || (song && /ERR_ABORTED/.test(why))) return; errors.push('failed to load: ' + r.url() + ' (' + why + ')'); });
     page.on('response', r => { if (/\/sound\//.test(r.url()) && r.status() >= 400) errors.push('missing sound: ' + r.url()); });
     await page.goto(url + withArt(o.q));
     await page.waitForFunction(() => window.SSG && document.getElementById('cv').width > 0, null, { timeout: 5000 }).catch(() => {});
@@ -138,8 +150,8 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     const rows = await page.evaluate(() => SSG.hits.filter(hh => hh.y > 100).map(hh => [hh.x + hh.w / 2, hh.y + hh.h / 2]));
     await tapAt(page, rows[2][0], rows[2][1]); await page.waitForTimeout(200);
     if (await page.evaluate(() => SSG.mode) !== 'life') bad.push('tapping Life does not open Life');
-    const lifeCount = await page.evaluate(() => SSG.W.pieces.length);
-    if (lifeCount === sbCount) bad.push('Life shows the change made in Sandbox');
+    // by the piece itself, not a count: from Christmas Day a gift under the tree could make the counts match by chance
+    if (!await page.evaluate(() => SSG.W.pieces.some(q => q.id === 'club-armchair'))) bad.push('Life shows the change made in Sandbox');
     if (await page.evaluate(() => SSG.save.coins) !== 500) bad.push('Life does not start with 500 coins');
     // Continue opens the mode played last
     await reload(page); await page.keyboard.press('z'); await page.waitForTimeout(200);
@@ -430,7 +442,9 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       if (!(n.hunger > .6)) out.push('eating Keegan\'s meal does not fill hunger');
       // picks don't repeat until the pool runs out
       const pool = SS_PRIVATE.idleLife.evening.filter(a => a.at !== 'stove'), seen = [];
-      SS.setClock(21, 0); G.save.shown = {}; for (let i = 0; i < pool.length; i++) { G.kday.left = 0; run(1); seen.push(G.kday.text); }
+      SS.setClock(21, 0); G.save.shown = {}; for (let i = 0; i < pool.length; i++) {   // a small together moment (the private build) can hold him where he is: wait until he has moved on
+        const was = G.kday; was.left = 0; run(1); for (let t = 0; t < 1200 && G.kday === was; t++) run(1);   // up to a minute of play
+        if (G.kday === was) out.push('Keegan does not move on from ' + was.text); seen.push(G.kday.text); }
       if (new Set(seen).size !== seen.length) out.push('Keegan repeats an activity before the pool runs out: ' + seen);
       return out;
     });
@@ -574,9 +588,10 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
   // ---------- 6b. Sarah's playtest bugs (Nov 26) ----------
   {
     const bad = [];
+    // (an ordinary day here, in the turned home and at the chore sparkle: on a holiday the game opens looking at its decorations, with a message)
     // 1. the charger hunt never takes over every tap: a tap on the floor stops looking and walks her there
     {
-      const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+      const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-11-10' });
       await page.evaluate(() => { SSG.confirm = null; SS.setClock(14, 0); SSG.openMode('life'); SS.stopSarahIdle(SSG); SS.stopActions(SSG); SSG.setFloor(0); SS.startHunt(SSG); SSG.toastT = null; });
       await page.waitForTimeout(200);
       await tapAt(page, 120, 150);
@@ -1620,7 +1635,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
   // ---------- 6c. turning the home (bible, Building, Turning the home; spec 001, part B) ----------
   {
     const bad = [];
-    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-11-10' });
     await page.evaluate(() => { SSG.confirm = null; SS.setClock(14, 0); SSG.openMode('sandbox'); SSG.toastT = null; });
     await page.waitForTimeout(200);
     // the turn button under the walls button: a quarter turn, the same spot in the middle and the same zoom
@@ -2754,7 +2769,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         if (!SS.book().notes.tree) out.push('the note is not in the book');
       }
       G.toastT = null; G.toastQ.length = 0;
-      SS.forceKnock(G, 'rp-friend'); await frame(); SS.letIn(G); await frame();
+      SS.forceKnock(G, ROLE().key(ROLE().friend)); await frame(); SS.letIn(G); await frame();
       if (!G.menu || G.menu.kind !== 'visit') out.push('the friend does not come in');
       for (let i = 0; i < 40 && G.menu && G.menu.kind === 'visit' && !G.menu.asking; i++) { SS.visitNext(G); await frame(); }
       if (G.menu && G.menu.kind === 'visit') { SS.visitPick(G, 0); await frame(); }
@@ -2897,13 +2912,13 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
 
   // ---------- minigames Job 5: the camera photo has the sky ----------
   // the photo shows the sky, street and rowhouses behind the home, as the viewfinder does (it was black), and so does every
-  // Guide picture (G.renderShot); sampled at 11 AM, when the sky is light
+  // Guide picture (G.renderShot); sampled at 11 AM, when the sky is light. Dark means the old black, not a drawn house's brick or window
   {
     const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-12-26&clock=11:00', w: 430, h: 739 });
     const r = await page.evaluate(async () => {
       const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 20))));
       G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; G.toastT = null;
-      const dark = (cv, rows) => { const d = cv.getContext('2d').getImageData(0, 0, cv.width, rows).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] < 150) n++; return n / (d.length / 4); };
+      const dark = (cv, rows) => { const d = cv.getContext('2d').getImageData(0, 0, cv.width, rows).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] < 40) n++; return n / (d.length / 4); };
       SS.openCamera(G); await frame(); await frame(); SS.snap(G); const im = G.camera.shot.img;
       const k = dark(im, Math.max(4, Math.round(im.height / 20))); if (k > .05) out.push(`the photo is ${Math.round(k * 100)}% dark along its top`);
       G.camera = null; await frame();
@@ -3086,26 +3101,28 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       const real = SS.now; let T = new Date(2026, 0, 5, 10).getTime(); SS.now = () => new Date(T);
       G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null;
       const b = SS.book(); b.firstPlay = new Date(2026, 0, 5).getTime();
-      const ids = () => SS.findableNotes(G).map(q => q.n.id).sort().join(',');
-      if (SS.noteRows().length < 4) out.push('the placeholder has under 4 notes');
+      const found = () => SS.findableNotes(G).map(q => q.n.id), M = ROLE().months.map(n => n.id), D = ROLE().dated;
+      if (SS.noteRows().length < 4) out.push('the data has under 4 notes');
+      if (M.length < 2 || !D) { out.push('the data has no two first-month notes, or no dated note'); SS.now = real; return out; }
+      const n1 = M[0], n2nd = M[1], first = () => SS.noteRows().find(n => n.id === n1), ids = () => found().filter(id => M.includes(id)).sort().join(','), dated = () => found().includes(D.id);
       // first-month notes: one every 3 days from her first day
       if (ids() !== '') out.push('notes are findable on her first day: ' + ids());
       T += 2 * DAY; if (ids() !== '') out.push('a first-month note shows after 2 days');
-      T += DAY; if (ids() !== 'first-1') out.push('the first first-month note is not findable on day 3: ' + ids());
-      T += 3 * DAY; if (ids() !== 'first-1,first-2') out.push('the second is not findable on day 6: ' + ids());
+      T += DAY; if (ids() !== n1) out.push('the first first-month note is not findable on day 3: ' + ids());
+      T += 3 * DAY; if (ids() !== [n1, n2nd].sort().join(',')) out.push('the second is not findable on day 6: ' + ids());
       // it glows on its piece; tapping it shows Look; Look opens the paper, files it and fires First note found
-      G.floor = (G.W.floorOf(SS.notePiece(G, SS.noteRows().find(n => n.id === 'first-1'))) || 0); await frame();
+      G.floor = (G.W.floorOf(SS.notePiece(G, first())) || 0); await frame();
       const glow = G.hits.filter(h => /openBubble/.test(h.fn.toString()));
       if (!glow.length) out.push('a findable note does not glow on its piece');
       else {
-        const p1 = SS.notePiece(G, SS.noteRows().find(n => n.id === 'first-1'));
+        const p1 = SS.notePiece(G, first());
         G.openBubble({ piece: p1 }, [100, 100]);
         if (!G.bubble || G.bubble.actions[0].name !== 'LOOK') out.push('tapping the note\'s piece does not show Look');
-        else { G.doBubble(0); if (!G.menu || G.menu.kind !== 'note' || G.menu.id !== 'first-1') out.push('Look does not open the Note found paper'); }
-        if (!b.notes['first-1']) out.push('a found note is not filed in the book');
+        else { G.doBubble(0); if (!G.menu || G.menu.kind !== 'note' || G.menu.id !== n1) out.push('Look does not open the Note found paper'); }
+        if (!b.notes[n1]) out.push('a found note is not filed in the book');
         if (!b.moments['note-first']) out.push('First note found is not a moment');
         G.menu = null;
-        if (SS.findableNotes(G).some(q => q.n.id === 'first-1')) out.push('a found note can be found again');
+        if (SS.findableNotes(G).some(q => q.n.id === n1)) out.push('a found note can be found again');
       }
       // a note whose piece is gone moves to a similar one (a dresser note to a bookshelf)
       const n2 = { id: 'test-move', at: 'dresser', month: 1, lines: ['x'] }; SS_PRIVATE.notes.push(n2);
@@ -3113,14 +3130,17 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       const mv = SS.notePiece(G, n2); if (!mv || SS.DEF[mv.id].use !== 'bookshelf') out.push('a dresser note with no dresser does not move to a bookshelf: ' + (mv && mv.id));
       SS_PRIVATE.notes.pop(); delete b.noteAt['test-move'];
       // a dated note: from its date on, and it waits after the day passes
-      T = new Date(2026, 6, 9, 10).getTime(); if (ids().indexOf('pillow-jul') >= 0) out.push('the Jul 10 note shows on Jul 9');
-      T = new Date(2026, 6, 10, 9).getTime(); if (ids().indexOf('pillow-jul') < 0) out.push('the Jul 10 note does not show on Jul 10');
-      T = new Date(2026, 6, 20, 9).getTime(); if (ids().indexOf('pillow-jul') < 0) out.push('the Jul 10 note does not wait after its day');
-      if (SS.notePiece(G, SS.noteRows().find(n => n.id === 'pillow-jul')).id.indexOf('bed') < 0 && SS.DEF[SS.notePiece(G, SS.noteRows().find(n => n.id === 'pillow-jul')).id].use !== 'bed') out.push('the pillow note is not on a bed');
+      // (its own date, in the year after her first day of play)
+      { const q = D.date.split('-').map(Number), day0 = new Date(2026, q[0] - 1, q[1], 9); if (day0.getTime() < T + 2 * DAY) day0.setFullYear(2027);
+        const at = (d, h) => new Date(day0.getFullYear(), day0.getMonth(), day0.getDate() + d, h).getTime();
+        T = at(-1, 10); if (dated()) out.push('a dated note shows the day before its date');
+        T = at(0, 9); if (!dated()) out.push('a dated note does not show on its date');
+        T = at(10, 9); if (!dated()) out.push('a dated note does not wait after its day'); }
+      if (D.at === 'bed' && SS.DEF[SS.notePiece(G, D).id].use !== 'bed') out.push('a note for a bed is not on a bed');
       // Sandbox finds them too, from the same book
-      G.openMode('sandbox'); G.menu = null; if (ids().indexOf('pillow-jul') < 0) out.push('Sandbox does not have the notes');
+      G.openMode('sandbox'); G.menu = null; if (!dated()) out.push('Sandbox does not have the notes');
       // every note found
-      T = new Date(2026, 8, 30, 9).getTime(); SS.noteRows().forEach(n => { if (!b.notes[n.id]) SS.showNote(G, n.id, true); }); G.menu = null;
+      T += 60 * DAY; SS.noteRows().forEach(n => { if (!b.notes[n.id]) SS.showNote(G, n.id, true); }); G.menu = null;
       if (b.moments['notes-all']) out.push('Every note found fires before the tree note');
       SS.showNote(G, 'tree', true); G.menu = null; if (!b.moments['notes-all']) out.push('Every note found does not fire');
       SS.now = real; return out;
@@ -3355,9 +3375,9 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null;
       const real = SS.realPeople(); if (real.length < 2) out.push('the placeholder has under 2 real people');
       // a placeholder real person knocks, chats from their own pool, and brings a small gig of theirs
-      const key = 'rp-' + real[0].id; SS.forceKnock(G, key); await frame();
+      const R0 = ROLE(), fr = R0.friend, key = R0.key(fr); SS.forceKnock(G, key); await frame();
       SS.letIn(G); if (!G.menu || G.menu.kind !== 'visit' || G.menu.story) out.push('a real person\'s visit is not an ordinary chat');
-      else if (!G.menu.lines.some(l => real[0].pool.some(q => l.indexOf(q.split(' ')[0]) >= 0))) out.push('a real person does not chat from their own pool');
+      else if (!G.menu.lines.some(l => fr.pool.some(q => l.indexOf(q.split(' ')[0]) >= 0))) out.push('a real person does not chat from their own pool');
       await frame();
       for (let i = 0; i < 6 && !G.menu.asking; i++) SS.visitNext(G); SS.visitPick(G, 0);
       if (!G.menu || G.menu.kind !== 'gig' || !G.menu.offers.every(k => SS.GIGS[k].who === key)) out.push('a real person does not offer their own small gig');
@@ -3377,21 +3397,21 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       else { SS.acceptGig(G, G.menu.offers[0]); SS.handIn(G); await frame(); SS.gigDone(G); if (G.gig) out.push('a made person\'s gig does not finish'); }
       // a real friend's story (part D): from day 8 of Life, without waiting for the neighbors (Keegan, Dec 8); four story visits at 250 each,
       // visit 4 a bigger room gig (not a home); their set in two steps with a thank-you; then they drop by like anyone
-      const sf = real.filter(p => p.story)[0];
-      if (!sf) out.push('the placeholder has no story friend');
+      const sf = R0.story;
+      if (!sf) out.push('the data has no story friend');
       else {
-        const key = 'rp-' + sf.id, V = k => SS.visitOf(G, k), day = () => SS.now().toDateString();
+        const key = 'rp-' + sf.id, V = k => SS.visitOf(G, k), day = () => SS.now().toDateString(), due = sf.day || 8, wait1 = Math.max(0, Math.min(3, due - 2));
         G.menu = null; G.gig = null; G.save.coins = 0; G.save.lifeFirst = day(); G.save.storyDay = null;
         const set = SS.CATALOG.filter(d => d.set === sf.set).map(d => d.id);
-        if (set.join() !== 'curio-cabinet,star-reading-table,brass-microscope,moon-hanging') out.push('the Curiosity cabinet set is not its four pieces: ' + set);
-        if (!set.every(id => SS.setLocked(G, SS.DEF[id]))) out.push('the Curiosity cabinet is not locked in Life before the story');
+        if (set.length !== 4 || (sf.set === 'curio' && set.join() !== 'curio-cabinet,star-reading-table,brass-microscope,moon-hanging')) out.push('the story friend\'s set is not its four pieces: ' + set);
+        if (!set.every(id => SS.setLocked(G, SS.DEF[id]))) out.push('the story friend\'s set is not locked in Life before the story');
         if (SS.extraVisitors(G).indexOf(key) >= 0) out.push('the story friend drops by before their story');
-        T += 3 * 864e5; for (let i = 0; i < 4; i++) { if (SS.visitorDue(G) === key) { out.push('the story friend knocks before day 8'); break; } }
-        T += 4 * 864e5; V('theo').step = 0; V('theo').pts = 0; V('theo').home = 'closed';
+        T += wait1 * 864e5; for (let i = 0; i < 4; i++) { if (SS.visitorDue(G) === key) { out.push('the story friend knocks before day ' + due); break; } }
+        T += (due - 1 - wait1) * 864e5; V('theo').step = 0; V('theo').pts = 0; V('theo').home = 'closed';
         SS.storyFriends().filter(k => k !== key).forEach(k => { V(k).step = SS.VISITORS[k].story.length; });   // the group's story (day 3) is done: it would go first by its earlier day (story order, Dec 11)
         { const w = SS.visitorDue(G); if (w !== key && w !== 'theo') out.push('the story friend waits for all four neighbors to have met her: ' + w); }
         V('theo').step = 4; V('theo').home = 'done';
-        if (SS.visitorDue(G) !== key) out.push('the story friend does not knock on day 8: ' + SS.visitorDue(G));
+        if (SS.visitorDue(G) !== key) out.push('the story friend does not knock on day ' + due + ': ' + SS.visitorDue(G));
         for (let st = 0; st < 4; st++) {
           G.save.storyDay = null; V(key).last = null; SS.forceKnock(G, key); SS.letIn(G);
           if (!G.menu || !G.menu.story) { out.push('story friend visit ' + (st + 1) + ' is not a story chat'); break; }
@@ -3404,9 +3424,9 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
           SS.gigDone(G);
           if (G.save.coins - c0 !== 250) out.push('story friend visit ' + (st + 1) + ' pays ' + (G.save.coins - c0));
           if (V(key).step !== st + 1) out.push('story friend visit ' + (st + 1) + ' does not move the story on');
-          if (st === 1 && (V(key).unlocked.join() !== 'curio-cabinet' || SS.setLocked(G, SS.DEF['curio-cabinet']) || !SS.setLocked(G, SS.DEF['moon-hanging']))) out.push('visit 2 does not unlock the curio cabinet alone: ' + V(key).unlocked);
+          if (st === 1 && (V(key).unlocked.join() !== set[0] || SS.setLocked(G, SS.DEF[set[0]]) || !SS.setLocked(G, SS.DEF[set[3]]))) out.push('visit 2 does not unlock the set\'s first piece alone: ' + V(key).unlocked);
         }
-        if (set.some(id => SS.setLocked(G, SS.DEF[id]))) out.push('the Curiosity cabinet is not all open after visit 4');
+        if (set.some(id => SS.setLocked(G, SS.DEF[id]))) out.push('the story friend\'s set is not all open after visit 4');
         if (V(key).home === 'open' || V(key).home === 'done') out.push('the story friend got a home on the block');
         if (!SS.book().moments.story) out.push('a friend\'s story finished is not the moment');
         if (SS.extraVisitors(G).indexOf(key) < 0) out.push('the story friend does not drop by after their story');
@@ -3429,8 +3449,8 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     const r = await page.evaluate(async () => {
       const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30))));
       G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; G.gig = null;
-      const rows = SS.realPeople(), grp = rows.filter(p => p.members)[0], kid = rows.filter(p => p.kid)[0];
-      if (!grp || !kid) { out.push('the placeholder has no group or no kid'); return out; }
+      const rows = SS.realPeople(), grp = ROLE().group, kid = ROLE().kids[0];
+      if (!grp || !kid) { out.push('the data has no group with a story, or no kid of theirs'); return out; }
       const key = 'rp-' + grp.id, kkey = 'rp-' + kid.id, mem = grp.members.map(id => 'rp-' + id), V = k => SS.visitOf(G, k), rnd = Math.random;
       const real = SS.now; let T = new Date(2026, 6, 13, 12).getTime(); SS.now = () => new Date(T); const day = () => SS.now().toDateString();
       // the six sets: a signature piece first, then three recolors with their own id, name and colors, drawn as the closest piece
@@ -3454,7 +3474,8 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       ['dot', 'marco-jules', 'priya', 'theo'].forEach(k => { V(k).step = 4; V(k).home = 'done'; V(k).last = null; });
       const early = []; for (let i = 0; i < 4; i++) { const w = SS.visitorDue(G); if (w) early.push(w); }
       if (early.some(w => w.indexOf('rp-') === 0)) out.push('a real person knocks before day 3: ' + early);
-      T += 864e5; if (SS.visitorDue(G) !== key) out.push('the group\'s story does not start on day 3: ' + SS.visitorDue(G));
+      const due = grp.day || 8; SS.storyFriends().filter(k => k !== key).forEach(k => { V(k).step = SS.VISITORS[k].story.length; });   // any other friend's story is done, so the group's is next
+      T += (due - 2) * 864e5; if (SS.visitorDue(G) !== key) out.push('the group\'s story does not start on day ' + due + ': ' + SS.visitorDue(G));
       // a group knocks as one visit, with every face on the card; a kid tags along at random, never alone
       Math.random = () => .9; SS.forceKnock(G, key);
       if (G.knock.who !== key || JSON.stringify(G.knock.faces) !== JSON.stringify(mem)) out.push('the group does not knock as one with every face: ' + JSON.stringify(G.knock));
@@ -3462,14 +3483,16 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       if (G.knock.faces.indexOf(kkey) < 0 || G.knock.faces.length !== mem.length + SS.kidsFor(key).length) out.push('the kid does not tag along with its group: ' + JSON.stringify(G.knock.faces));
       await frame();
       if (SS.extraVisitors(G).some(k => k === kkey || mem.indexOf(k) >= 0)) out.push('a group\'s grown-up or kid drops by on their own');
-      Math.random = () => .3; SS.forceKnock(G, 'rp-' + rows[0].id); if (G.knock.faces.indexOf(kkey) >= 0) out.push('the kid comes with someone outside its groups');
+      Math.random = () => .3; SS.forceKnock(G, ROLE().key(ROLE().friend)); if (G.knock.faces.indexOf(kkey) >= 0) out.push('the kid comes with someone outside its groups');
       // the story: four visits in order, one shared chat that says who's talking, 250 a gig, the set in two steps with the
       // signature piece first and a thank-you
       const set = SS.CATALOG.filter(d => d.set === grp.set).map(d => d.id); G.save.coins = 0;
       for (let st = 0; st < 4; st++) {
         G.save.storyDay = null; V(key).last = null; Math.random = () => .9; SS.forceKnock(G, key); SS.letIn(G); Math.random = rnd;
         if (!G.menu || !G.menu.story || G.menu.who !== key) { out.push('group story visit ' + (st + 1) + ' is not one story chat'); break; }
-        if (st === 0) { await frame(); const by = G.menu.by.filter(Boolean); if (grp.members.some(id => by.indexOf(id) < 0)) out.push('the group\'s chat does not say who\'s talking: ' + G.menu.by); if (SS.visitorDue(G)) out.push('a second story visit the same day as the group\'s'); }
+        if (st === 0) { await frame(); const by = G.menu.by.filter(Boolean); const speak = [...new Set(grp.story[0].lines.map(l => l.who).filter(Boolean))];   // everyone the first visit gives a line to
+          if (speak.length < 2 || speak.some(id => by.indexOf(id) < 0)) out.push('the group\'s chat does not say who\'s talking: ' + G.menu.by);
+          const w = SS.visitorDue(G); if (w && V(w).step < ((SS.VISITORS[w] || {}).story || []).length) out.push('a second story visit the same day as the group\'s'); }
         for (let n = 0; n < 12 && !G.menu.asking; n++) SS.visitNext(G);
         const c0 = G.save.coins; SS.visitPick(G, 0);
         if (!G.gig) { out.push('group story visit ' + (st + 1) + ' starts no gig'); break; }
@@ -4047,7 +4070,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
           const s = G.people.sarah, k = G.people.keegan, ut = W.useTiles(pc), f = W.floorOf(pc);
           [s, k].forEach((a, i) => { SS.agentGetUp(G, a); a.path = []; a.f = f; const q = ut[i] || ut[0]; a.x = q[0] + .5; a.y = q[1] + .5; });
           G.cats.louie.held = false; G.cats.ralph.held = false; let info = {};
-          if (d.use === 'sofa') { SS.seatPerson(G, s, pc, 'sit'); SS.seatPerson(G, k, pc, 'sit'); G.tgForceSofa = kind; const A = { t: 0 }; TG.actTick(G, A, { name: 'CUDDLE UP', how: 'sit', together: true }, .05, 0); G.tgForceSofa = null; info = { kind: A.tg.kind, fit: !!A.tg.fit, lay: !!A.tg.lay }; ['louie', 'ralph'].forEach(c => { G.cats[c].held = false; SS.agentGetUp(G, G.cats[c]); G.cats[c].f = 2; }); }
+          if (d.use === 'sofa') { SS.seatPerson(G, s, pc, 'sit'); SS.seatPerson(G, k, pc, 'sit'); G.tgForceSofa = kind; const A = { t: 0 }; TG.actTick(G, A, { name: 'CUDDLE UP', how: 'sit', together: true }, .05, 0); G.tgForceSofa = null; info = { kind: A.tg.kind, fit: !!A.tg.fit, lay: !!A.tg.lay, away: SS.seatAway(W, pc) }; ['louie', 'ralph'].forEach(c => { G.cats[c].held = false; SS.agentGetUp(G, G.cats[c]); G.cats[c].f = 2; }); }
           else { SS.seatPerson(G, s, pc, 'lie'); SS.seatPerson(G, k, pc, 'lie'); TG.actTick(G, { t: 0 }, { how: 'lie', together: true }, .05, 0); info = { spoon: !!G.tgBedPair }; ['louie', 'ralph'].forEach(c => { G.cats[c].held = false; SS.agentGetUp(G, G.cats[c]); G.cats[c].f = 2; }); }
           G.setFloor(f); const cx = SS.vp(pc.x + d.w / 2, pc.y + d.d / 2, f * SS.FH + 10); G.cam.zoom = 3; G.cam.x = cx[0] + SS.OFF[0]; G.cam.y = cx[1] + SS.OFF[1];
           info.pic = !!TG.pic({ feet: 'sofaFeet', lap: 'sofaLap', spoon: 'bedPair', close: 'none' }[kind]); return info;
@@ -4057,9 +4080,14 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         const inPic = await page.evaluate(() => !!SSG.people.sarah.inPic);
         const tag = `${id} ${kind} turn ${turn}`;
         if (use === 'sofa' && kind !== 'close' && r.kind === kind && !r.fit && !r.lay) bad.push(tag + ': neither the picture nor the code version');
-        if (use === 'sofa' && r.fit !== inPic) bad.push(tag + ': the picture ' + (r.fit ? 'fits but is not drawn' : 'is drawn without a fit'));
+        // a sofa turned away: both from behind, never a pair picture (Dec 15). Facing: the feet or lap picture where it fits, else her
+        // lying along it in code, else the sitting-close picture (Dec 8), which a sofa for two or more has room for
+        if (use === 'sofa' && r.away && (inPic || r.kind !== 'close')) bad.push(tag + ': a pair picture on a sofa turned away');
+        if (use === 'sofa' && !r.away && r.fit && !inPic) bad.push(tag + ': the picture fits but is not drawn');
+        if (use === 'sofa' && !r.away && r.lay && inPic) bad.push(tag + ': a picture drawn over the code version');
+        if (use === 'sofa' && !r.away && !r.fit && !r.lay && w >= 2 && !inPic) bad.push(tag + ': sitting close is not drawn');
         if (kind !== 'close' && !r.pic && !(kind === 'feet')) bad.push(tag + ': no pair picture with ?art=all');
-        if (use === 'sofa' && kind === 'lap' && r.pic && !r.fit) bad.push(tag + ': the lap picture does not fit');
+        if (use === 'sofa' && !r.away && kind === 'lap' && r.pic && !r.fit) bad.push(tag + ': the lap picture does not fit');
         if (use === 'bed' && w >= 2 && (!r.spoon || r.pic !== inPic)) bad.push(tag + ': ' + (r.spoon ? 'the bed picture not drawn' : 'not lying close'));
         if (use === 'bed' && w < 2 && (r.spoon || inPic)) bad.push(tag + ': a pair on a single bed');
         cells.push({ tag, png: (await page.screenshot({ clip: { x: 87, y: 180, width: 200, height: 200 } })).toString('base64') });
@@ -4300,7 +4328,13 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       }
       [1, 2, 4, 6].forEach(d => { if (!days[d].some(w => pic.indexOf(w) >= 0)) out.push('no real person with pictures knocks on day ' + d + ': ' + days[d]); });
       const sf = keys.filter(k => SS.VISITORS[k].storyFriend && !SS.VISITORS[k].day)[0];
-      if (sf && SS.figureReady(sf) && days[8].indexOf(sf) < 0) out.push('the first story friend does not start on day 8 without the neighbors: ' + days[8]);
+      // on day 8 itself, unless another friend's story started earlier and is still going (story order, Dec 11): then that one goes on
+      // that day, and the first story friend is never before day 8
+      if (sf && SS.figureReady(sf)) {
+        const before = SS.storyFriends().filter(k => k !== sf && SS.figureReady(k) && (SS.VISITORS[k].day || 8) < 8);
+        if (!days[8].some(w => w === sf || before.indexOf(w) >= 0) || (!before.length && days[8].indexOf(sf) < 0)) out.push('the first story friend does not start on day 8 without the neighbors: ' + days[8]);
+        for (let d = 1; d < 8; d++) if (days[d].indexOf(sf) >= 0) out.push('the first story friend knocks before day 8, on day ' + d);
+      }
       // a person she made always comes
       const mp = { story: [], pool: ['x'], made: true }; SS.VISITORS['mp-check'] = mp; if (!SS.figureReady('mp-check')) out.push('a person she made waits for pictures'); delete SS.VISITORS['mp-check'];
       // parties and Invite over: no neighbor, even one she met before
@@ -4320,6 +4354,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       ['dot', 'marco', 'jules', 'priya', 'biscuit', 'theo'].forEach(p => { if (!L[p]) { L[p] = fake; added.push(p); } });
       if (SS.neighborsWaiting().length) out.push('neighbors still wait with their pictures listed: ' + SS.neighborsWaiting());
       G.save.storyDay = null; Object.keys(G.save.visit).forEach(k => { V(k).last = 'x'; });
+      SS.storyFriends().forEach(k => { V(k).step = SS.VISITORS[k].story.length; });   // the friends' stories are done: one part way goes on first (story order, Dec 11)
       if (SS.visitorDue(G) !== 'dot') out.push('Dot does not come first once her picture is on: ' + SS.visitorDue(G));
       V('dot').step = 1; V('dot').last = SS.now().toDateString(); G.save.storyDay = SS.now().toDateString(); T += 864e5; G.save.storyDay = null;
       if (SS.visitorDue(G) !== 'dot') out.push('Dot\'s story does not go on the day after her first visit (story order, Dec 11): ' + SS.visitorDue(G));
@@ -4353,7 +4388,8 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       G.changed(true); SS.saveBookNow();
     });
     const before = await page.evaluate(() => StudioBackup.collect(SS.PRE));
-    const file = await page.evaluate(() => JSON.stringify({ game: 'sarahs-sim', version: SS.SAVE_VERSION, made: '', keys: StudioBackup.collect(SS.PRE) }));
+    // the file is made from that same read: the game plays on, and a save between two reads would differ (Dec 31)
+    const file = await page.evaluate(keys => JSON.stringify({ game: 'sarahs-sim', version: SS.SAVE_VERSION, made: '', keys }), before);
     await page.evaluate(() => localStorage.clear()); await reload(page);
     await page.evaluate(t => SS.restoreBackup(SS.readBackup(t)), file); await reload(page);
     const after = await page.evaluate(() => StudioBackup.collect(SS.PRE));
@@ -4362,7 +4398,9 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     const made = await page.evaluate(() => Date.now());
     Object.keys(after).forEach(k => { if (!/book$/.test(k) || !before[k]) return; try { const b = JSON.parse(after[k]), was = JSON.parse(before[k]), t = Math.max(0, ...Object.values(was.moments || {}).map(m => m.date || 0));
       Object.keys(b.moments || {}).forEach(id => { if (!(was.moments || {})[id] && b.moments[id].date > t && b.moments[id].date <= made) delete b.moments[id]; }); after[k] = JSON.stringify(b); } catch (e) {} });
-    Object.keys(before).forEach(k => { if (after[k] !== before[k]) bad.push('the backup did not bring back ' + k); });
+    Object.keys(before).forEach(k => { if (after[k] === before[k]) return; let what = '';
+      try { const a = JSON.parse(before[k]), b = JSON.parse(after[k]); what = ' (changed: ' + Object.keys({ ...a, ...b }).filter(q => JSON.stringify(a[q]) !== JSON.stringify(b[q])).join(', ') + ')'; } catch (e) { }
+      bad.push('the backup did not bring back ' + k + what); });
     if (!Object.keys(before).some(k => /photo\./.test(k))) bad.push('the photo was not saved before the backup');
     const back = await page.evaluate(() => { const G = SSG; G.openMode('life'); const b = SS.book(); return { coins: G.save.coins, kiss: !!b.moments.kiss, photos: b.photos.length, photo: SS.photoData(b.photos[0] || {}).length }; });
     if (back.coins !== 777 || !back.kiss || back.photos !== 1 || back.photo < 4000) bad.push('after the backup came back the game does not show it: ' + JSON.stringify(back));
@@ -5553,7 +5591,9 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null; G.pop = null; G.toastT = null; G.toastQ.length = 0;
       if (SS.figureReady('dot') || SS.figureReady('marco')) out.push('(the neighbors have their pictures now: this check assumes they wait)');
       const fr0 = SS.figureReady; SS.figureReady = k => /^(dot|marco|jules|theo|priya|biscuit)$/.test(k) ? false : fr0(k);
-      if (!SS.figureReady('rp-friend')) out.push('the dummy friend\'s figure is not in pictures');
+      const R0 = ROLE(), FR = R0.key(R0.friend), GR = R0.key(R0.group), whole = R0.group.members.concat(R0.kids.map(k => k.id)).map(id => 'rp-' + id), size = whole.length;
+      const isHere = (row, t) => { const n = (row.short || row.name).toUpperCase(); return t.indexOf(n + ' IS HERE') === 0 || t.indexOf(n + ' ARE HERE') === 0; };
+      if (!SS.figureReady(FR)) out.push('the friend\'s figure is not in pictures');
       const toasts = [], t0 = G.toast; G.toast = (a, b, c) => { toasts.push(a + (c ? ' / ' + c : '')); };
       const reset = () => { G.party = null; G.agents = G.agents.filter(a => !a.guest); G.menu = null; G.save.party = {}; toasts.length = 0; };
       const run = (sec, until) => { for (let i = 0; i < sec * 10 && !(until && until()); i++) { SS.partyTick(G, .1); SS.updateAgents(G, .1); if (!G.party) break; } };
@@ -5563,28 +5603,28 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       if (SS.askParty(G)) out.push('a party card on New Year\'s Eve with nobody let in');
       G.menu = null; SS.inviteOver(G); if (G.party || !toasts.some(x => /^NOBODY TO INVITE YET/.test(x))) out.push('Invite over with nobody let in does not say NOBODY TO INVITE YET: ' + toasts.join(' | '));
       // the dummy friend let in once
-      reset(); G.save.visit = { 'rp-friend': { step: 0, pts: 1 } };
-      const g1 = SS.partyGuests(G); if (g1.length !== 1 || g1[0].key !== 'rp-friend') out.push('the friend let in is not the one guest: ' + g1.map(g => g.key).join(', '));
+      reset(); G.save.visit = { [FR]: { step: 0, pts: 1 } };
+      const g1 = SS.partyGuests(G); if (g1.length !== 1 || g1[0].key !== FR) out.push('the friend let in is not the one guest: ' + g1.map(g => g.key).join(', '));
       if (!SS.askParty(G) || !G.menu || G.menu.kind !== 'party') out.push('no party card on New Year\'s Eve with the friend let in');
       else {
         await frame();
         if (!G.hits.some(h => /partyPick/.test(h.fn.toString()))) out.push('the party card has no rows to tap');
         const st0 = G.save.stored.length; SS.partyPick(G, 0); const pt = G.party;
         if (!G.party || G.party.day !== 'newyear') out.push('Invite everyone does not start a New Year\'s Eve party');
-        run(60, () => G.agents.some(a => a.who === 'rp-friend' && a.inside));
-        const a = G.agents.find(q => q.who === 'rp-friend');
+        run(60, () => G.agents.some(a => a.who === FR && a.inside));
+        const a = G.agents.find(q => q.who === FR);
         if (!a || !a.inside) out.push('the friend never comes in');
         else {
-          if (!toasts.some(x => /^A FRIEND IS HERE/.test(x))) out.push('no toast when the friend arrives: ' + toasts.join(' | '));
+          if (!toasts.some(x => isHere(R0.friend, x))) out.push('no toast when the friend arrives: ' + toasts.join(' | '));
           if (G.save.stored.length - st0 !== 1) out.push('the friend does not bring one gift (' + (G.save.stored.length - st0) + ')');
-          const cv = document.createElement('canvas'); cv.width = 60; cv.height = 80; const top = SS.person(cv.getContext('2d'), 'rp-friend', 30, 70, { pose: 'walk1' });
+          const cv = document.createElement('canvas'); cv.width = 60; cv.height = 80; const top = SS.person(cv.getContext('2d'), FR, 30, 70, { pose: 'walk1' });
           const d = cv.getContext('2d').getImageData(0, 0, 60, 80).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 128) n++;
           if (!(n > 150) || !(top > 15 && top < 45)) out.push('the friend is not drawn as a small figure on the map (' + n + ' px, top ' + top + ')');
           const x0 = a.x, y0 = a.y; let moved = false; for (let i = 0; i < 1500 && !moved; i++) { SS.partyTick(G, .1); SS.updateAgents(G, .1); moved = Math.hypot(a.x - x0, a.y - y0) > 1; }
           if (!moved) out.push('the friend does not mingle');
           // the party this friend came to, kept even if it ends while they mingle (the check used to read G.party after it had
           // ended, about 2 runs in 5: Dec 12)
-          const own = ['A placeholder party line.', 'Another placeholder party line.'];
+          const pv = window.SS_PRIVATE.party || {}, own = R0.friend.party || (pv.newyear || []).concat(pv.any || []);   // their own party lines, or the general ones
           if (G.party === pt) run(120, () => pt.heard.some(l => own.includes(l)));
           if (!pt || !pt.heard.some(l => own.includes(l))) out.push('the friend never says one of their own party lines: ' + (pt ? pt.heard.join(' | ') || 'nothing heard' : 'no party'));
           await frame();
@@ -5592,24 +5632,24 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       }
       // Invite over brings the friend too
       reset(); SS.inviteOver(G);
-      if (!G.party || !G.party.invite || !G.party.queue.some(g => g.key === 'rp-friend')) out.push('Invite over does not bring the friend');
+      if (!G.party || !G.party.invite || !G.party.queue.some(g => g.key === FR)) out.push('Invite over does not bring the friend');
       // the group and the friend: a full house at 4
       reset(); delete SS.book().moments['full-house'];
-      SS.figureReady = k => /^(dot|marco|jules|theo|priya|biscuit)$/.test(k) ? false : /^rp-(grown-up-[ab]|placeholder-family)$/.test(k) ? true : fr0(k);
-      G.save.visit = { 'rp-friend': { step: 0, pts: 1 }, 'rp-placeholder-family': { step: 1, pts: 2 } };
-      const g2 = SS.partyGuests(G), fam = g2.find(g => g.key === 'rp-placeholder-family');
+      SS.figureReady = k => /^(dot|marco|jules|theo|priya|biscuit)$/.test(k) ? false : k === GR || whole.includes(k) ? true : fr0(k);
+      G.save.visit = { [FR]: { step: 0, pts: 1 }, [GR]: { step: 1, pts: 2 } };
+      const g2 = SS.partyGuests(G), fam = g2.find(g => g.key === GR);
       if (!fam) out.push('the group let in does not come');
-      else if (['rp-grown-up-a', 'rp-grown-up-b', 'rp-little-one', 'rp-little-two'].some(k => !fam.people.includes(k))) out.push('the group does not come whole with its kids: ' + fam.people.join(', '));
+      else if (whole.some(k => !fam.people.includes(k))) out.push('the group does not come whole with its kids: ' + fam.people.join(', '));
       SS.startParty(G, 'newyear'); run(240, () => SS.hasMoment('full-house'));
       if (!SS.hasMoment('full-house')) out.push('four guests in at once is not a full house (' + G.agents.filter(a => a.guest && a.inside).length + ' in)');
-      if (!toasts.some(x => /^THE PLACEHOLDERS ARE HERE/.test(x))) out.push('the group\'s arrival does not say its name: ' + toasts.join(' | '));
+      if (!toasts.some(x => isHere(R0.group, x))) out.push('the group\'s arrival does not say its name: ' + toasts.join(' | '));
       await frame();
       // too many: the most hearts first, a group whole
       reset(); const max0 = SS.PARTY_MAX;
       if (max0 !== 8) out.push('at most ' + max0 + ' guests, not 8');
-      SS.PARTY_MAX = 4; G.save.visit['rp-placeholder-family'].pts = 9;
-      let keys = SS.partyGuests(G).map(g => g.key).join(','); if (keys !== 'rp-placeholder-family') out.push('with room for 4, the group with more hearts does not come alone: ' + keys);
-      SS.PARTY_MAX = 3; keys = SS.partyGuests(G).map(g => g.key).join(','); if (keys !== 'rp-friend') out.push('with room for 3, the group of 4 is split or the friend left out: ' + keys);
+      SS.PARTY_MAX = size; G.save.visit[GR].pts = 9;
+      let keys = SS.partyGuests(G).map(g => g.key).join(','); if (keys !== GR) out.push('with room for ' + size + ', the group with more hearts does not come alone: ' + keys);
+      SS.PARTY_MAX = size - 1; keys = SS.partyGuests(G).map(g => g.key).join(','); if (keys !== FR) out.push('with room for ' + (size - 1) + ', the group of ' + size + ' is split or the friend left out: ' + keys);
       SS.PARTY_MAX = max0; reset();
       G.toast = t0; SS.figureReady = fr0; SS.ALL_COME = true; G.save.visit = {};
       return out;
@@ -5799,15 +5839,15 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
   {
     const bad = [];
     const { ctx, page, errors } = await fresh({});
-    const r = await page.evaluate(() => {
+    const r = await page.evaluate(PRIV => {
       const G = SSG, out = [], real0 = SS.now, fig0 = SS.figureReady, sf0 = SS.storyFriends;
       G.openMode('life'); G.confirm = null; G.menu = null; G.gig = null;
-      // seven friend stories, starting on days 3, 5, 7, 8, 9, 10 and 12: the placeholder group (day 3) and story friend (day 8),
-      // and five copies of the story friend for the other days (the private build's real rows)
-      const base = 'rp-story-friend', grp = 'rp-placeholder-family', copies = [5, 7, 9, 10, 12].map(d => 'rp-check-story-' + d);
+      // the placeholder: seven friend stories, starting on days 3, 5, 7, 8, 9, 10 and 12: its group (day 3) and story friend (day 8),
+      // and five copies of the story friend for the other days. The private build plays its own rows, with no copies
+      const base = ROLE().key(ROLE().story), grp = ROLE().key(ROLE().group), copies = PRIV ? [] : [5, 7, 9, 10, 12].map(d => 'rp-check-story-' + d);
       copies.forEach((k, i) => { SS.VISITORS[k] = Object.assign({}, SS.VISITORS[base], { day: [5, 7, 9, 10, 12][i] }); });
-      const friends = [grp, base].concat(copies);
-      if (SS.VISITORS[grp].day !== 3 || (SS.VISITORS[base].day || 8) !== 8) out.push('the placeholder stories do not start on days 3 and 8');
+      const friends = PRIV ? sf0() : [grp, base].concat(copies);
+      if (!PRIV && (SS.VISITORS[grp].day !== 3 || (SS.VISITORS[base].day || 8) !== 8)) out.push('the placeholder stories do not start on days 3 and 8');
       SS.storyFriends = () => sf0().concat(copies);   // the placeholder group and story friend, and the copies
       // the neighbors switch on from day 17
       let T = new Date(2027, 0, 4, 12).getTime(), dayN = 1;
@@ -5835,8 +5875,8 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
       NB.forEach(k => { if (started[k] && started[k] < 17) out.push(k + ' came before the neighbors switched on'); });
       SS.now = real0; SS.figureReady = fig0; SS.storyFriends = sf0; copies.forEach(k => delete SS.VISITORS[k]);
       return { out, finish, log };
-    });
-    console.log('     story finish days: ' + Object.keys(r.finish).sort((a, b) => r.finish[a] - r.finish[b]).map(k => k.replace('rp-', '') + ' ' + r.finish[k]).join(', '));
+    }, PRIVATE);
+    if (!PRIVATE) console.log('     story finish days: ' + Object.keys(r.finish).sort((a, b) => r.finish[a] - r.finish[b]).map(k => k.replace('rp-', '') + ' ' + r.finish[k]).join(', '));
     bad.push(...r.out); errors.forEach(e => bad.push(e));
     await ctx.close();
     report('story order: the oldest started story goes first, one story visit a day, each finishes before the next passes visit 1, the neighbors after (days 1 to 40)', bad);
@@ -5980,14 +6020,14 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     const bad = await page.evaluate(async () => {
       const G = SSG, out = [], wait = ms => new Promise(r => setTimeout(r, ms));
       G.confirm = null; G.openMode('life'); G.menu = null; G.knock = null; G.save.visit = {};
-      SS.forceKnock(G, 'rp-friend'); SS.letIn(G); await wait(200); G.menu = null;
-      const v = (G.save.visit || {})['rp-friend'];
+      const fk = ROLE().key(ROLE().friend); SS.forceKnock(G, fk); SS.letIn(G); await wait(200); G.menu = null;
+      const v = (G.save.visit || {})[fk];
       if (!v || !(v.pts > 0)) out.push('letting the friend in gives no heart (pts ' + (v && v.pts) + ')');
-      if (!SS.partyGuests(G).some(g => g.key === 'rp-friend')) out.push('the friend let in is not a party guest');
+      if (!SS.partyGuests(G).some(g => g.key === fk)) out.push('the friend let in is not a party guest');
       return out;
     });
     await reload(page);
-    const kept = await page.evaluate(() => { SSG.confirm = null; SSG.openMode('life'); const v = (SSG.save.visit || {})['rp-friend']; return v ? v.pts : null; });
+    const kept = await page.evaluate(() => { SSG.confirm = null; SSG.openMode('life'); const v = (SSG.save.visit || {})[ROLE().key(ROLE().friend)]; return v ? v.pts : null; });
     if (!(kept > 0)) bad.push('the visit\'s heart is not kept through a reload (' + kept + ')');
     report('check it all: letting a friend in is one heart, kept, and makes them a party guest', bad.concat(errors)); await ctx.close();
   }
@@ -6269,13 +6309,13 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     const bad = await page.evaluate(async () => {
       await StudioArt.ready; if (StudioArt.loadAll) await StudioArt.loadAll();
       const G = SSG, out = [], art = StudioArt.any(); G.confirm = null; G.menu = null; G.openMode('life'); SS.setClock(14, 0); G.knock = null; SS.stopActions(G);
-      const W = G.W, s = G.people.sarah, K = G.people.keegan, L = G.cats.louie, rnd = Math.random, blink = StudioRig.blink;
+      const W = G.W, s = G.people.sarah, K = G.people.keegan, L = G.cats.louie, rnd = Math.random, blink = StudioRig.blink, idle = StudioRig.idle;
       const shot = (a, z) => { const cv = document.createElement('canvas'); cv.width = 100 * z; cv.height = 100 * z; const c = cv.getContext('2d'); SS.ZOOM = z; try { c.scale(z, z); a.draw(c, [50, 80]); } finally { SS.ZOOM = 1; } return cv.toDataURL(); };
       const free = (f, x, y) => W.walkable(f, x, y) && !W.stairAt(f, x, y);
       let spot = null; for (let y = 1; y < 30 && !spot; y++) for (let x = 1; x < 30 && !spot; x++) if (free(0, x, y) && free(0, x + 2, y) && free(0, x + 1, y)) spot = [x, y];
       if (!spot) return ['no room for the two of them'];
       const put = (a, x, y) => { SS.agentGetUp(G, a); a.f = 0; a.x = x + .5; a.y = y + .5; a.path = []; a.act = null; a.arms = null; a.face = null; a.glance = null; a.wink = 0; a.settleAt = 0; a.poseWas = a.pose; };
-      StudioRig.blink = () => false;
+      StudioRig.blink = () => false; StudioRig.idle = () => null;   // the breath held too: it moves the figure 1 px and looked like a wink
       try {
         put(s, spot[0], spot[1]); put(K, spot[0] + 2, spot[1]);
         // the glance: idle and close, one of them turns to face the other for 2 to 4 seconds
@@ -6314,7 +6354,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
           L.side = true; L.bubble = { icon: 'blink', until: performance.now() + 1400 }; shutN = 0; shot(L, 1); L.bubble = null; L.side = false; if (shutN) out.push('a cat sitting side-on blinks with the front sit picture');
         } finally { SS.artCatPet = pet; }
         L.bubble = null; const plain = shot(L, 3); if (!plain) out.push('the cat does not draw');
-      } finally { Math.random = rnd; StudioRig.blink = blink; }
+      } finally { Math.random = rnd; StudioRig.blink = blink; StudioRig.idle = idle; }
       return out;
     });
     report('small cute touches: a glance at the other or a passing cat, a one-eye wink for 300 ms, the cats\' slow blink at 1x and 3x (Keegan, Dec 13, fix 7)', bad.concat(errors)); await ctx.close();
@@ -6578,6 +6618,61 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
     report('a visitor\'s glasses sit on the eyes of every face picture (Keegan, Dec 13)' + (ART_CODE ? ' (no face pictures with ?art=code)' : ''), bad.concat(errors)); await ctx.close();
   }
 
+  // ---------- seasons outside the home (spec 019) ----------
+  // the lawn is the color of the ground around it in every season and sky, on screen; on Feb 28 everything outside is snowy and on
+  // Mar 1 nothing is; the date picks the rain; Christmas's lights only on its season days; reduced motion stills what falls;
+  // and the switch brings back the old outside, the same all year
+  {
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2027-02-28&clock=12:00', w: 430, h: 932 });
+    const bad = await page.evaluate(async code => {
+      await StudioArt.ready; if (StudioArt.loadAll) await StudioArt.loadAll();
+      const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 20)))), rn = performance.now;
+      G.confirm = null; G.openMode('life'); G.knock = null; G.menu = null;
+      const quiet = () => { G.pop = null; G.bubble = null; G.toastT = null; G.toastQ.length = 0; G.reminder = null; G.knock = null; };
+      const go = async (m, d, h, mi) => { SS.setDate(2027, m - 1, d); SS.setClock(h, mi || 0); G.look = SS.look(SS.now(), 'life'); G.changed(false); SS.skyFinish(); quiet(); await frame(); quiet(); await frame(); };
+      const sky = () => { const cv = document.createElement('canvas'); cv.width = G.W0; cv.height = G.H; performance.now = () => 5e5; try { SS.skyFinish(); SS.drawSky(cv.getContext('2d'), G, G.W0, G.H); } finally { performance.now = rn; } return cv; };
+      const px = cv => cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data, hexOf = d => '#' + [0, 1, 2].map(i => ('0' + d[i].toString(16)).slice(-2)).join('');
+      // the color most of a patch of tiles shows on screen (flowers, leaves and what falls are the few)
+      const L = G.W.lot, most = tiles => { const n = {}; tiles.forEach(q => { const p = SS.I.p(q[0], q[1], 0), s = G.cam.toView(p[0] + SS.OFF[0], p[1] + SS.OFF[1]); if (s[0] < 3 || s[0] > 200 || s[1] < 30 || s[1] > G.H - 40) return; const h = hexOf(SS.screenPx(Math.round(s[0]), Math.round(s[1]), 1, 1).data); n[h] = (n[h] || 0) + 1; }); return Object.keys(n).sort((a, b) => n[b] - n[a])[0]; };
+      const near = (a, b) => a && b && [1, 3, 5].every(i => Math.abs(parseInt(a.substr(i, 2), 16) - parseInt(b.substr(i, 2), 16)) <= 2);
+      const lawn = [], round = []; for (let x = 0; x < L; x++) for (let y = 0; y < L; y++) for (const k of [.2, .8]) { const v = SS.vinv(x + .5, y + .5); if (!G.W.room(0, Math.floor(v[0]), Math.floor(v[1])) && (x + y) % 2 === 0) lawn.push([x + k, y + .85]); }
+      for (let x = L + .4; x < L + 4; x += .37) for (let y = 1; y < L - .5; y += .43) round.push([x, y]);
+      G.cam.zoom = 1; G.zoomTo = null;
+      for (const [m, nm] of [[1, 'winter'], [4, 'spring'], [7, 'summer'], [10, 'fall']]) for (const [h, mi, when] of [[12, 0, 'day'], [17, 30, 'dusk'], [22, 0, 'night'], [16, 5, 'the blend']]) {
+        await go(m, 20, h, mi); G.centerOn(0, ...SS.vinv(L - 1, L - 3)); await frame();
+        const a = most(lawn), b = most(round), T = SS.skyAt(SS.now()); if (!near(a, b)) out.push(nm + ', ' + when + ': the lawn is ' + a + ', the ground around it ' + b); else if (!near(a, T.snow)) out.push(nm + ', ' + when + ': the lawn is ' + a + ', not ' + T.snow);
+      }
+      // Feb 28 and Mar 1
+      const W = G.W, spot = SS.yardTiles(W).filter(q => W.check({ id: 'raised-bed', f: 0, x: q[0], y: q[1], r: 0 }).ok)[0], bed = spot && W.add({ id: 'raised-bed', f: 0, x: spot[0], y: spot[1], r: 0, sw: 0 }), plant = bed && W.add({ id: 'plant-tomatoes', host: bed.uid, spot: 0, f: 0 }); if (!bed) out.push('no room for a raised bed');
+      const capped = () => { SS.forgetSprite(bed.uid); const d = px(SS.pieceSprite(bed, W, 0, { rot: 0 }).cv); let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200 && d[i] === 244 && d[i + 1] === 241 && d[i + 2] === 251) n++; return n; };
+      const whites = cv => { const d = px(cv); let n = 0; for (let i = 0; i < d.length; i += 4) if (Math.min(d[i], d[i + 1], d[i + 2]) > 222) n++; return n; };   // the snow's own whites, roofs and ground
+      const block = () => { SS.openStreet(G); G.t = 8; performance.now = () => 5e5; try { SS.drawStreet(G, G.W0, G.H); } finally { performance.now = rn; } const cv = G.c.canvas, d = G.c.getImageData(0, 0, cv.width, Math.floor(cv.height * .8)).data; let snow = 0, wreath = 0; for (let i = 0; i < d.length; i += 4) { if (d[i] === 247 && d[i + 1] === 251 && d[i + 2] === 255) snow++; if (d[i] === 51 && d[i + 1] === 96 && d[i + 2] === 58) wreath++; } G.menu = null; return { snow: snow / (d.length / 4), wreath }; };
+      const seen = {}; for (const [m, d] of [[2, 28], [3, 1]]) { await go(m, d, 12); G.floor = 2; G.centerCam(false); const roofs = whites(sky()); G.floor = 0; G.centerCam(false); seen[m] = { lawn: G.look.snowGround[0], falls: G.look.falls, roofs, bed: bed ? capped() : 0, plant: plant ? SS.plantKey(plant) : '', rest: plant && SS.plantResting(W, plant), block: block().snow, ground: SS.skyAt(SS.now()).snow }; }
+      const F = seen[2], M = seen[3];
+      if (F.ground !== '#f3f1ee' || F.lawn !== F.ground || F.falls !== 'snow' || F.bed < 20 || !/s$/.test(F.plant) || F.block < .1 || F.roofs < 2000) out.push('Feb 28 is not snowy everywhere: ' + JSON.stringify(F));
+      if (M.ground !== '#a5cb8b' || M.lawn !== M.ground || M.falls === 'snow' || M.bed || /s$/.test(M.plant) || M.block > .002 || M.roofs > F.roofs / 8) out.push('Mar 1 still has snow: ' + JSON.stringify(M) + ' (Feb 28: ' + F.roofs + ' white)');
+      if (!M.rest) out.push('what grows follows the look, not the garden\'s own dates: a tomato grows outdoors on Mar 1');
+      // rain: the date picks it, the same twice; about 1 day in 5, 8 and 6; never in winter, on a holiday or a birthday
+      const n = { winter: [0, 0], spring: [0, 0], summer: [0, 0], fall: [0, 0] }; let wet = null;
+      for (let i = 0; i < 365 * 12; i++) { const d = new Date(2027, 0, 1 + i, 9), r = SS.rainyDay(d), s = SS.season(d); n[s][1]++; if (!r) continue; n[s][0]++; if (!wet && d.getMonth() === 3) wet = d; if (SS.holidayToday(d)) out.push('rain on ' + SS.holidayToday(d)); if (!SS.rainyDay(new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59))) out.push('the rain stops in the middle of ' + d.toDateString()); }
+      Object.entries({ winter: 0, spring: .2, summer: .125, fall: 1 / 6 }).forEach(([s, want]) => { const r = n[s][0] / n[s][1]; if (Math.abs(r - want) > .05) out.push('it rains on ' + Math.round(r * 100) + '% of ' + s + ' days'); });
+      await go(wet.getMonth() + 1, wet.getDate(), 12); const r1 = sky().toDataURL(); await go(7, 20, 12); sky(); await go(wet.getMonth() + 1, wet.getDate(), 12); if (sky().toDataURL() !== r1) out.push('the same rainy date looks different the second time'); if (!SS.look(SS.now(), 'sandbox').rain) out.push('no rain past the windows in Sandbox');
+      // The Block's Christmas things: its season days only (the winter window boxes in the code-drawn art share the wreath's green)
+      await go(12, 20, 20); const dec = block().wreath; await go(1, 20, 20); const jan = block().wreath; await go(7, 20, 20); const jul = block().wreath; if (dec < 20 || jan > dec / 2 || jul > dec / 4) out.push('The Block\'s wreaths: ' + [dec, jan, jul] + ' on Dec 20, Jan 20 and Jul 20');
+      // the switch: the old outside, the same in July as in January, with no drawn houses, and today's lawn
+      await go(7, 20, 12); const on = sky().toDataURL(); SS.SEASONS_OUT = false;
+      try { await go(7, 20, 12); const jl = sky().toDataURL(); if (G.look.snowGround) out.push('switched off, the July lawn still has the new colors'); await go(1, 21, 12); if (sky().toDataURL() !== jl) out.push('switched off, the outside still changes with the season'); if (jl === on) out.push('the switch does nothing'); if (SS.rainyDay(wet)) out.push('switched off, it still rains'); if (SS.outSeason(new Date(2027, 2, 5)) !== 'winter') out.push('switched off, The Block does not keep its old dates'); } finally { SS.SEASONS_OUT = true; }
+      void code; SS.setDate(null); SS.setClock(null); return out;
+    }, ART_CODE);
+    // reduced motion: nothing falls
+    for (const still of [false, true]) {
+      await page.emulateMedia({ reducedMotion: still ? 'reduce' : 'no-preference' });
+      const moved = await page.evaluate(() => { const G = SSG, rn = performance.now; SS.setDate(2027, 0, 20); SS.setClock(12, 0); const at = t => { const cv = document.createElement('canvas'); cv.width = G.W0; cv.height = G.H; SS.skyFinish(); performance.now = () => t; try { SS.drawSky(cv.getContext('2d'), G, G.W0, G.H); } finally { performance.now = rn; } return cv.toDataURL(); }; const r = at(1e5) !== at(1.09e5); SS.setDate(null); SS.setClock(null); return r; });
+      if (moved === still) bad.push(still ? 'reduced motion: the snow still falls' : 'the snow does not fall');
+    }
+    report('seasons outside (spec 019): the lawn matches the ground in every season and sky, snow everywhere on Feb 28 and none on Mar 1, rain by the date, The Block\'s Christmas lights only in season, reduced motion, and the switch back', bad.concat(errors)); await ctx.close();
+  }
+
   // ---------- 6bu. a street in front of the home (Keegan, Dec 13) ----------
   // spec 001 part B, A street in front (mockups/street-front-v1): a flat street along the lot's +y edge in the view's directions,
   // sidewalk, curb, road with a dashed middle line, curb, sidewalk. At day, dusk and night, at 1x, 2x and 3x, at every turn and
@@ -6615,7 +6710,8 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
         const backs = [[P(A, -5 - pad), P(B, -5 - pad), P(B, -1 + pad), P(A, -1 + pad)], [P(-5 - pad, A), P(-1 + pad, A), P(-1 + pad, B), P(-5 - pad, B)]];
         const T = skyAt(SS.now()), W = a.width, samples = [];
         for (let x = A + 1.5; x < B; x += 2) samples.push([P(x, L + 2.5), T.street, 'road'], [P(x + 1, L + .3), T.walk, 'sidewalk'], [P(x + 1, L + 6.5), T.walk, 'far sidewalk']);
-        const sky = document.createElement('canvas'); sky.width = G.W0; sky.height = G.H; drawSky(sky.getContext('2d'), G, G.W0, G.H); const sd = sky.getContext('2d').getImageData(0, 0, G.W0, G.H).data;
+        const sky = document.createElement('canvas'); sky.width = G.W0; sky.height = G.H; { const still = SS.still; SS.still = () => true; drawSky(sky.getContext('2d'), G, G.W0, G.H); SS.still = still; }   // no snow falling: a flake can cross the very spot sampled (CI, Jan 1)
+        const sd = sky.getContext('2d').getImageData(0, 0, G.W0, G.H).data;
         G.cam.x = keepCam.x; G.cam.y = keepCam.y; G.cam.zoom = keepCam.zoom; G.floor = keepFloor; SS.view.k = keepK;
         let inFront = 0, over = 0, astray = 0;
         for (let i = 0; i < a.data.length; i += 4) {
@@ -6958,7 +7054,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
   // furniture, pulsing with it. Tapping the square asks Do it / Not now, as the sparkle does. Neither shows when the chore isn't
   // ready or in Build. At 1x, 2x and 3x, on every chore spot (the sink, the vacuum spot, the laundry basket, a yard chore)
   {
-    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1') });
+    const { ctx, page, errors } = await fresh({ init: () => localStorage.setItem('ss.gift', '1'), q: '?date=2026-11-10' });
     const bad = await page.evaluate(async () => {
       const G = SSG, out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       // 11 AM before Life opens, or the Christmas Eve message (Dec 24 from 5 PM by the machine's own clock) pops up over the sparkle
@@ -7743,7 +7839,7 @@ const report = (name, bad) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${n
             const L2 = G.cats.louie; lie('sarah+keegan', false); L2.hidden = false; L2.path = []; L2.f = W.floorOf(bed); SS.seatPerson(G, L2, bed, 'curl'); const o = view(1).order; if (o[o.length - 1] !== 'louie') say(d.id + ', turn ' + k + ': the cat is drawn under them (' + o.join(', ') + ')'); SS.agentGetUp(G, L2); }
           // lying in together, plain: never the flat picture, also with a private bed picture there; the bed cuddle keeps that picture
           turn('double-bed', 0); lie('sarah+keegan', false); const im = document.createElement('canvas'); im.width = 40; im.height = 20; SS.TG.pic = function (w) { return w === 'bedPair' ? (own++, { im, w: 40, h: 20, an: [20, 19] }) : pic0.apply(this, arguments); };
-          G.tgBedPair = { bed: bed.uid, plain: true }; let V = view(1); if (V.order.indexOf('pic') >= 0 || s.inPic) say('lying in together draws the private picture'); G.tgBedPair = { bed: bed.uid }; V = view(1); if (V.order.indexOf('pic') < 0 || !s.inPic) say('the bed cuddle lost its own picture'); SS.TG.pic = pic0; G.tgBedPair = { bed: bed.uid }; V = view(1); if (V.order.indexOf('pic') >= 0 || flat) say('with no private picture the bed cuddle is the flat pair picture'); G.tgBedPair = null;
+          G.tgBedPair = { bed: bed.uid, plain: true }; let V = view(1); if (V.order.indexOf('pic') >= 0 || s.inPic) say('lying in together draws the private picture'); G.tgBedPair = { bed: bed.uid }; V = view(1); if (V.order.indexOf('pic') < 0 || !s.inPic) say('the bed cuddle lost its own picture'); SS.TG.pic = function (w) { return w === 'bedPair' ? null : pic0.apply(this, arguments); }; G.tgBedPair = { bed: bed.uid }; V = view(1); if (V.order.indexOf('pic') >= 0 || flat) say('with no private picture the bed cuddle is the flat pair picture'); G.tgBedPair = null; SS.TG.pic = pic0;
         }
       } finally { SS.updateAgents = u0; SS.headImg = head0; SS.I.box = box0; SS.drawPairPic = pair0; SS.bedBreathing = breath0; SS.TG.pic = pic0; G.tgBedPair = null; W.pieces.length = 0; others.forEach(p => W.pieces.push(p)); Object.assign(bed, keep); SS.forgetSprite(bed.uid); SS.view.k = k0; [s, K].forEach(a => { SS.agentGetUp(G, a); a.hidden = false; a.arms = null; }); cats.forEach(c => { c.hidden = false; }); }
       // in the real room, as she opens it at 11:30 PM: both in bed, tapped where they are on the screen

@@ -620,7 +620,7 @@
     if (!SS.artPieceReady(d)) return false;
     // a growing plant from its stage pictures: only once planted and well (the seed packet card, a thirsty droop and a plant
     // resting under snow have no pictures, so they stay code)
-    if (d.plant && stageMap(A.entry(d.id)) && (!p || p.g === undefined || (p.w !== undefined && p.w <= 0) || (SS.G && SS.G.W && SS.plantResting && SS.plantResting(SS.G.W, p)))) return false;
+    if (d.plant && stageMap(A.entry(d.id)) && (!p || p.g === undefined || (p.w !== undefined && p.w <= 0) || (SS.G && SS.G.W && SS.plantSnowed && SS.plantSnowed(SS.G.W, p)))) return false;
     var v = SS.artPieceView(d, p, rot), e = v.e, pp = piecePatterns(d, p, e) || {}, pid = v.id || d.id;
     if (!A.has(pid, v.view)) return false;
     var oy = -(zl || 0) + plantDown(d);

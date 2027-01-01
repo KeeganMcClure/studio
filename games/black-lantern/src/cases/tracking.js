@@ -767,7 +767,7 @@ async function room7Door(){const F=G.flags,p=ph();
  if(p>=3&&!royceDealt()){await said(TEXT.r7Gone);return}
  if(F.deduce==='ghost'&&!royceDealt()){await said(TEXT.r7Closed);return}
  if(!has('royce')||royceDealt()){await said(royceDealt()?TEXT.royceLeft:TEXT.r7Shut);return}
- if(!F.royce1){F.royce1=1;await play(TEXT.royce1);await trigger('liar')}
+ if(!F.royce1){F.royce1=1;await play(TEXT.royce1);await trigger('liar');await readRoom()}
  const talk=async()=>{F.royce='talked';F.chant=1;await play(TEXT.royceTalk);await handOver()};
  await hotspot({name:TEXT.royceName,look:TEXT.royceLook,opts:[
   {use:'lean',label:TEXT.royceLean,ok:talk,fail:()=>said(TEXT.royceFail)},

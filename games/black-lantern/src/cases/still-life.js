@@ -788,10 +788,10 @@ async function familyMoment(){const F=G.flags,m=holdersOf('Family')[0]||lead();
 async function takeSide(){const F=G.flags;if(F.side)return;F.side='taken';await pickup('side');checkpoint()}
 
 // ---- the people ----
-async function talkLucien(){const F=G.flags,p=ph(),L=TEXT.lucien;
+async function talkLucien(){const F=G.flags,p=ph(),L=TEXT.lucien;if(!F.crew)await trigger('liar');  // a Paranoia trigger (and Read the room) until it's out
  if(p===0)return play(L.day1);if(p===1)return play(L.night1);
  if(F.crew==='fought')return said(L.fought);if(F.crew)return play(L.after);return play(L.day2)}
-async function talkMireille(){const F=G.flags,M_=TEXT.mireille;
+async function talkMireille(){const F=G.flags,M_=TEXT.mireille;if(!F.side)await trigger('liar');  // a Paranoia trigger (and Read the room) until it's out
  if(!F.mir1){F.mir1=1;await play(M_.first)}else if(F.side)return play(M_.gave);else await play(has('notebook')?M_.told:M_.again);
  if(F.side)return;
  const O=TEXT.mirOpts;

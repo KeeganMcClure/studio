@@ -2,7 +2,7 @@
 
 Date: 2026-12-26
 From: Designer
-Status: open
+Status: done
 PRs: #657 (text only, where both showed up; run 51981530041)
 
 Two checks in `src/tools/check.js` fail with `--art=code` without a game change. Please fix the checks, not the game.

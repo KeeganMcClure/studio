@@ -2,7 +2,7 @@
 
 Date: 2026-12-31
 From: Designer
-Status: open
+Status: done
 PRs: #658
 
 Keegan approved the mockup on Dec 31, 2026. Build `games/sarahs-sim/specs/019-seasons-outside.md` from `games/sarahs-sim/mockups/seasons-v1.png`. The street around the home follows the date, with drawn houses, trees and a rainy day now and then. 0 PixelLab gens, no save changes.
